@@ -53,6 +53,12 @@ async function przezyj(od,fn,opis){
 }
 if(!stan){
   const poczatek=dodaj(poniedzialek(dzien),-7*TYGODNI),opis=ulica(dodaj(poniedzialek(dzien),-28),dodaj(poniedzialek(dzien),69)),przed=dodaj(poczatek,-1)
+  if(process.argv.includes('--director')){
+    // Obie ulice od pierwszego dnia. Dołączenie tylko do Świetlików.
+    const {org,id,nazwa,okno:{start,koniec,limitM,celM}}=opis
+    const d={nazwa,organizator:'Klub laboratoryjny',opis:'Wspólne kilometry studia. Dane syntetyczne.',rodzaj:'Społeczna',aktywnosc:'Biegi One',celM,limitM,start,koniec,prywatnosc:'Organizacja · od 3 osób',miejsce:1,styl:'Las',znak:'Liść'}
+    Object.assign(opis,{soul:true,identity:true,siec:[{org,id,d},{org,id:'fabianka',d:{...d,nazwa:'Ulica Fabianka',celM:100000,miejsce:0,styl:'Bursztyn',znak:'Serce'}}]})
+  }
   await przezyj(Prawdziwy.parse(przed+'T06:00:00Z'),async z=>{
     await z.otworzStudio(przed)
     lap('otwarcie')
@@ -61,7 +67,7 @@ if(!stan){
     await z.przyszlosc(dzien)
     await z.dalszeZajecia(poczatek)
     const suma=await z.sumaUlicy()
-    if(suma)opis.okno.celM=Math.ceil((suma+1500)*8/6/10000)*10000
+    if(suma&&!opis.siec)opis.okno.celM=Math.ceil((suma+1500)*8/6/10000)*10000
     lap('przyszłość')
   },opis)
   for(const p of Object.values(bazy(katalog))){const f=openSync(p,'r+');fsyncSync(f);closeSync(f)}

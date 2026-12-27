@@ -187,7 +187,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
     await zawodnik(id,'ocenaTreningu',{dostawca:'reczny',id:wpis,feel:n[0],comment:pisze?n[kobieta(id)?1:2]:'',wersja:0,dlaTrenera:pisze&&id!==TRENER})
     if(pisze&&id!==TRENER)czekajace.push({cel:id,id:wpis,dzien:d})
   }
-  const dlaUlicy=id=>zawodnik(id,'udzialUlica',{id:ulica.id,op:'dolacz',zgoda:true})
+  const dlaUlicy=id=>zawodnik(id,'udzialUlica',{id:ulica.id,op:'dolacz',zgoda:true,...(ulica.siec?{wersja:ulica.wersja}:{})})
   const biegacze=Object.keys(PODOPIECZNI),klienci=['ania','zosia','marta','hania','ela','piotr','jan','ola','olek']
   const minuty=(g,m)=>{const [h,x]=g.split(':').map(Number),w=h*60+x+m;return String(Math.floor(w/60)).padStart(2,'0')+':'+String(w%60).padStart(2,'0')}
   const wybierz=(lista,...co)=>lista[Math.floor(los(...co)*lista.length)]
@@ -298,7 +298,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
           if(po-przed!==40000||await sumaUlicy()!==po)throw Error('Niespójny wkład: '+przed+' → '+po)
           const post=await her(TRENER,{typ:'post',tresc:'Nad jeziorem z Kasią. Po 20 km, razem 40 km dla Ulicy Świetlików.',widok:'znajomi',klucz:'razem-'+d})
           await her('kasia',{typ:'komentarz',id:post.wpisy[0].id,tresc:'Dzięki za wspólne tempo! Następnym razem wybieram trasę.',klucz:'razem-k-'+d})
-          pisz('Director II '+d+' · 20 + 20 km · licznik ulicy '+przed+' → '+po+' m')
+          pisz('Director III '+d+' · 20 + 20 km · licznik ulicy '+przed+' → '+po+' m')
         })
         continue
       }

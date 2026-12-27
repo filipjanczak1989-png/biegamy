@@ -22,17 +22,19 @@ export function archiwum(i,n=osoby[i][2]){
 }
 const publiczne=['alias','motto','dyscyplina','klub','cel']
 const wolne=[...publiczne,'nazwisko','miasto','opis','wyzwanie','duma','ulubione','trener','rekord','akcent','okladka','styl','sciana','uklad','mapa']
-export function identity(db,{wymagaj,p,rodzaje,demo=false}){
+export function identity(db,{wymagaj,p,rodzaje,demo=false,organizacja,obsada,spotkanie}){
  const dz=dziennikOne(db,p,Date.now,rodzaje)
+ const paraKont=obsada?['filip','kasia']:['id10','id11']
+ const dzien=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
  function dystanse(org){
-  return p.zUczestnikami(org,['id10','id11'],sesje=>{
+  return p.zUczestnikami(org,paraKont,sesje=>{
    const wyniki=[]
    for(const {konto,sesja} of sesje){
     try{
      const z=dz.odczyt({id:sesja,rewizja:p.kontekst(sesja).rewizja})
-     const b=[...new Map(z.zmiany.map(a=>[a.id,a])).values()].filter(a=>a.aktywna&&a.utc===Date.UTC(2026,11,3,8))
+     const b=[...new Map(z.zmiany.map(a=>[a.id,a])).values()].filter(a=>a.aktywna&&(obsada?dzien.format(a.utc)===spotkanie:a.utc===Date.UTC(2026,11,3,8)))
      if(b.length!==1||b[0].metry!==20000)return null
-     wyniki.push({nazwa:konto==='id10'?'Północ':'Południe',metry:b[0].metry})
+     wyniki.push({nazwa:obsada?.get(konto)??osoby[konto==='id10'?10:11][0],metry:b[0].metry})
     }catch{return null}
    }
    return wyniki.length===2?wyniki:null
@@ -43,15 +45,15 @@ export function identity(db,{wymagaj,p,rodzaje,demo=false}){
  const put=db.prepare('INSERT OR REPLACE INTO heritage_identity VALUES(?,?,?,?)')
  const buf=new Map()
  return (k,q)=>{
-  wymagaj(k.org==='bm'&&k.rola==='zawodnik'&&!k.zablokowane,403)
-  const {org,konto}=k,i=osoby.findIndex((_,j)=>konto==='id'+j)
+  wymagaj(typeof organizacja==='string'&&organizacja.length>0&&k.org===organizacja&&k.rola==='zawodnik'&&!k.zablokowane,403)
+  const {org,konto}=k,i=obsada?-1:osoby.findIndex((_,j)=>konto==='id'+j)
   // Brak potwierdzonego dorosłego profilu demonstracyjnego zamyka publikację.
-  const dorosly=i>0,para=i===10||i===11
+  const dorosly=i>0,para=paraKont.includes(konto)
   const tekst=(s,max=96)=>typeof s==='string'&&s.length<=max&&!/[<>@\p{Cc}]|https?:/iu.test(s)
   const w=get(org,konto),v=w?.wersja??0
-  const d=w?JSON.parse(w.dane):{nr:randomUUID().slice(0,8).toUpperCase(),profil:{alias:osoby[i]?.[0]??'Biegacz',dyscyplina:osoby[i]?.[1]??'Bieg'},wpisy:[],foto:{},widoczne:[]}
+  const d=w?JSON.parse(w.dane):{nr:randomUUID().slice(0,8).toUpperCase(),profil:{alias:obsada?.get(konto)??osoby[i]?.[0]??'Biegacz',dyscyplina:osoby[i]?.[1]??'Bieg'},wpisy:[],foto:{},widoczne:[]}
   const zapisz=()=>put.run(org,konto,v+1,JSON.stringify(d))
-  const partner=i===10?'id11':'id10'
+  const partner=paraKont.find(id=>id!==konto)
   if(q.op==='id-widok'){
    const obcy=q.kod?db.prepare("SELECT dane FROM heritage_identity WHERE org=? AND json_extract(dane,'$.kod')=?").get(org,q.kod):null
    wymagaj(!q.kod||obcy,404)
@@ -65,7 +67,7 @@ export function identity(db,{wymagaj,p,rodzaje,demo=false}){
   if(q.op==='id-czytaj'){
    if(!w)zapisz()
    const razem=para&&d.zgoda&&JSON.parse(get(org,partner)?.dane??'{}').zgoda===true
-   return {...d,foto:Object.keys(d.foto),wersja:w?v:1,dorosly,para,razem:razem?dystanse(org):null,
+   return {...d,foto:Object.keys(d.foto),wersja:w?v:1,dorosly,para,...(para?{spotkanie:spotkanie??'2026-12-03'}:{}),razem:razem?dystanse(org):null,
     archiwum:!demo||i<0?[]:archiwum(i)}
   }
   wymagaj(w&&q.wersja===v,409)

@@ -38,6 +38,11 @@ if(!process.exitCode){
   })
   const zapis=JSON.parse(readFileSync(stan,'utf8'))
   const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null
+  if(jest('--director')&&zapis.ulica?.org===ORG){
+    const u=zapis.ulica
+    u.obsada=new Map(OSOBY.map(o=>[o.id,o.nazwa]))
+    u.spotkanie=new Date(Date.parse(u.okno.start)+19*86400000).toISOString().slice(0,10)
+  }
   const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{director:jest('--director'),trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
   console.log(L.adres+' • wspólna sesja One, Heritage i Genesis')
   if(process.platform==='win32'&&jest('--director')&&process.env.BM_DIRECTOR_OPEN==='1'){

@@ -53,6 +53,27 @@ def przycisk(p,a,n):
 try:
     f=osoba('Filip')
     k=osoba('Kasia')
+    profile=[]
+    def ja(p):
+        return czytaj(p,'udzialUlica',{'op':'id-czytaj'})
+    for p,n in [(f,'Filip'),(k,'Kasia')]:
+        click(p,'Ja')
+        expect(p.locator('.bi')).to_contain_text(n,ignore_case=True)
+        a=ja(p)
+        assert a['profil']['alias']==n and a['archiwum']==[] and a['para']
+        profile.append(a['nr'])
+        click(p,'Dzisiaj')
+    assert len(set(profile))==2
+    def zgoda(p,tak):
+        czytaj(p,'udzialUlica',{'op':'id-razem','wersja':ja(p)['wersja'],'tak':tak})
+    zgoda(f,True)
+    assert ja(k)['razem'] is None
+    zgoda(k,True)
+    for p in (f,k):
+        assert sorted((w['nazwa'],w['metry']) for w in ja(p)['razem'])==[('Filip',20000),('Kasia',20000)]
+    zgoda(f,False)
+    assert ja(k)['razem'] is None
+    print('Identity · odrębne profile, bez archiwum, zgody, 40000 m, wycofanie')
     m=sprawdz(f,'Filip')
     assert m==sprawdz(k,'Kasia')
     k.evaluate("""window.BM_GLOS_LOKALNY={zamontuj({miejsce,pole,rozmowa,signal,ustawStan}){
@@ -78,6 +99,7 @@ try:
     srv.postaw()
     for n in ('Kasia','Filip'):
         p=osoba(n)
+        assert ja(p)['nr']==profile[['Filip','Kasia'].index(n)]
         assert sprawdz(p,n)==m
         p.context.close()
     assert not errors,errors

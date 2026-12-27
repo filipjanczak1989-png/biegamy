@@ -23,7 +23,7 @@ export async function otworz({scena,pas,api,port,idz}){
  const info=el(root,'p');info.setAttribute('role','status')
  const mobil=box(root,'mobile'),nav=box(root,'nav'),main=box(root,'main')
  let d,p,m,sport,plan,widok=0,nr=0,foty={},wyborMobilny
- const blad=e=>{info.textContent=e.message==='409'?'Zmiana w drugiej sesji. Otwórz profil ponownie.':'Nie ukończono działania. Sprawdź dane i dostęp.';info.scrollIntoView()}
+ const blad=e=>{info.textContent=e.message==='403'?'Profil prywatny jest dostępny tylko na uprawnionym koncie zawodnika. Sprawdź rolę i klub.':e.message==='409'?'Zmiana w drugiej sesji. Otwórz profil ponownie.':'Nie ukończono działania. Sprawdź dane i dostęp.';info.scrollIntoView()}
  const akcja=(a,n,f)=>btn(a,n,async e=>{
   const b=e.currentTarget;b.disabled=true
   try{info.textContent='';await f()}catch(e){blad(e)}finally{b.disabled=false}
@@ -272,8 +272,8 @@ export async function otworz({scena,pas,api,port,idz}){
  }
  function razem(a){
   h(a,'Biegamy razem')
-  if(!d.para){t(a,'Wspólna próba jest dostępna na kontach Północ i Południe.');return}
-  t(a,'3 grudnia 2026 · Północ × Południe. Potwierdzasz jeden wspólny bieg i udostępnienie drugiej osobie pseudonimu próby oraz dystansu 20 km. Bez GPS, zdjęć i wpływu na sumę ulic.')
+  if(!d.para){t(a,'Wspólna próba jest dostępna na kontach Filipa i Kasi.');return}
+  t(a,d.spotkanie+' · Filip × Kasia. Potwierdzasz jeden wspólny bieg i udostępnienie drugiej osobie pseudonimu próby oraz dystansu 20 km. Bez GPS, zdjęć i wpływu na sumę ulic.')
   if(d.razem){
    const b=box(a);el(b,'b',km(d.razem.reduce((n,x)=>n+x.metry,0)))
    for(const w of d.razem)t(b,w.nazwa+'  /  '+km(w.metry))

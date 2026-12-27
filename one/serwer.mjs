@@ -66,6 +66,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Ulica Miasta Dobra liczona z dzienników One: wyłącznie laboratorium, gdy gospodarz poda jej opis (moduly.mjs, miasto-ulica).
   // Losowy identyfikator uruchomienia, niezależny od użytkownika i sesji.
   const profilDnia=director&&tozsamosc?.laboratorium&&bazaHeritage?globalThis.crypto.randomUUID():null
+  if(profilDnia)for(const plik of ['mowa.mjs','wymowa.mjs'])pliki.set('/'+plik,plik)
   const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?(Array.isArray(ulica.opis.siec)
     ?wymagany('./miasto/siec.mjs').dzielnice(bazaHeritage,{p,rodzaje,...ulica})
     :wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak})):null

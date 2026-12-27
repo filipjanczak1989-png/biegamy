@@ -398,7 +398,11 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     if(przejscia)opcje.append(przejscia)
     opcje.append(stopka)
     for(const x of okno.querySelectorAll('.wi-styl,.wi-pamiec,.cz-pamiec'))opcje.append(x)
-    const glos=globalThis.BM_GLOS_LOKALNY
+    let glos=globalThis.BM_GLOS_LOKALNY
+    if(!glos&&document.documentElement.hasAttribute('data-director')&&location.hostname==='127.0.0.1'&&self===top){
+      try{glos=await import('./mowa.mjs')}catch{// Pozostaje czat tekstowy.
+      }
+    }
     if(glos?.zamontuj){
       const miejsce=el(pisz,'div'),status=el(miejsce,'span')
       status.setAttribute('role','status')

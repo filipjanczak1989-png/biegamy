@@ -109,3 +109,25 @@ test('Director • brak historii demo, odrębne konta, role i organizacje',async
  for(const u of [await s.zaloguj('id9','bm','trener'),await s.zaloguj('id6','inne','zawodnik')])
    assert.ok([403,404].includes((await s.post(typ,q,u)).s))
 })
+test('Director III • Genesis wybiera właściciela, organizację i rolę, blokada ma pierwszeństwo',async()=>{
+ const {identity}=await import('./miasto/identity-db.mjs')
+ const {DatabaseSync}=await import('node:sqlite')
+ const db=new DatabaseSync(':memory:')
+ try{
+  const wymagaj=(v,kod)=>{if(!v)throw Error(String(kod))}
+  const port=organizacja=>identity(db,{organizacja,wymagaj,p:{},obsada:new Map([['filip','Filip']])})
+  const profil=port('swietlik')
+  const k={konto:'filip',rola:'zawodnik',org:'swietlik'}
+  const q={op:'id-czytaj'}
+  const f=profil(k,q)
+  assert.equal(f.profil.alias,'Filip')
+  for(const zmiana of [{org:'bm'},{rola:'wlasciciel'},{rola:'trener'},{zablokowane:true}]){
+   for(const body of [q,{op:'id-zapisz',wersja:1,profil:{alias:'X'}}])
+    assert.throws(()=>profil({...k,...zmiana},body),/403/)
+  }
+  assert.throws(()=>port(undefined)(k,q),/403/)
+  const obcy=port('inna')({...k,org:'inna'},q)
+  assert.notEqual(obcy.nr,f.nr)
+  assert.deepEqual(profil(k,{...q,konto:'kasia',org:'inna'}),f)
+ }finally{db.close()}
+})

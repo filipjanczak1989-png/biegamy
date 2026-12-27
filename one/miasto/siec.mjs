@@ -53,7 +53,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   for(const {org,id,d} of opis.siec)if(!czytaj(org,id))dodaj(org,id,d,'otwarta')
  })
  const soul=opis.soul?dusza(db,{p,rodzaje,wymagaj,pola,czytaj,okno}):null
- const profil=soul&&opis.identity?identity(db,{wymagaj,p,rodzaje,demo:opis.archiwumDemo===true}):null
+ const profil=soul&&opis.identity?identity(db,{wymagaj,p,rodzaje,demo:opis.archiwumDemo===true,organizacja:opis.org,obsada:opis.obsada,spotkanie:opis.spotkanie}):null
  const silnik=u=>ulicaOne(db,{p,rodzaje,znak,filtr:soul?.filtr,ulica:{org:u.org,id:u.id,nazwa:JSON.parse(u.dane).nazwa,okno:okno(JSON.parse(u.dane)),wersja:u.wersja}})
  const jawny=(u,k)=>{
   const w=silnik(u).akcje(k)
