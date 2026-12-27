@@ -98,12 +98,23 @@ def na_obrazie(p, teksty):
             zle.append('czytelne %d%% pola „%s” %s rgb(%d, %d, %d) na obrazie' % (100 * czytelne, t, tag, r, g, b))
     return zle
 
+def do_pulpitu(p):
+    # Nawigacja uruchamia pokaz() i ponownie pobiera dostęp i dane. Pełne wejście
+    # zostaje dla nowej sesji, zmiany użytkownika oraz ekranów bez tej nawigacji.
+    return p.evaluate("""() => {
+        const b=document.querySelector('.sig-nawigacja:not([hidden]) button[data-cel=""]')
+        if(!b || b.disabled || b.closest('[inert]') || document.querySelector('dialog[open]')) return false
+        b.click()
+        return true
+    }""")
+
 def gotowe(p):
     expect(p.locator('[aria-busy=true]')).to_have_count(0, timeout=20000)
     expect(p.locator('[inert]')).to_have_count(0, timeout=20000)
     p.wait_for_timeout(80)
 
 def sprawdz(p, nazwa):
+    if len(ekrany)%10==0:print('Przegląd',len(ekrany),nazwa,flush=True)
     zle, ile = [], 0
     def kontrast():
         nonlocal ile
@@ -158,14 +169,15 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-', ignore_cleanup_errors=Tru
                 try:
                     def okno():
                         k = b.new_context(viewport={'width': 1366, 'height': 900}, locale='pl-PL', timezone_id='Europe/Warsaw', reduced_motion='reduce', color_scheme='null')
-                        k.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('http://127.0.0.1:', 'data:', 'blob:')) else (obce.append(r.request.url), r.abort()))
+                        k.route(re.compile(r'^(?!http://127\.0\.0\.1:[0-9]+/|data:|blob:)'), lambda r: (obce.append(r.request.url), r.abort()))
                         p = k.new_page()
                         p.set_default_timeout(20000)
                         p.on('pageerror', lambda e: bledy.append('strona ' + str(e)[:200]))
                         p.on('response', lambda r: bledy.append(str(r.status) + ' ' + r.url + ' ' + (r.request.post_data or '')[:120]) if r.status >= 400 else None)
                         return p
                     def start(p):
-                        p.goto(url)
+                        if not do_pulpitu(p):
+                            p.goto(url)
                         p.wait_for_selector('header select')
                         gotowe(p)
                     for osoba, wejscie in OSOBY:

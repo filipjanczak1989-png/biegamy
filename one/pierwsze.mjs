@@ -82,7 +82,14 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    })
    inne('Rower, siła i inne','[data-wpis="inny"]')
    if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
-   wpisReczny(okno,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:pokaz})
+   // Zapis odtwarza ekran dnia i usuwa dialog. Podsumowanie należy do nowego widoku.
+   wpisReczny(okno,async()=>(await api('porownaj')).wersja,{
+     el,przycisk,api,odswiez:pokaz,poZapisie:()=>root.querySelector(':scope > .pf-view'),
+     idz:(typ,kto,opcje)=>{
+       history.pushState({pf:typ},'')
+       return sekcja(typ,kto,null,false,opcje?.pytanie)
+     }
+   })
    okno.querySelector('details').open=true
    const dataBiegu=okno.querySelector('input[type=date]')
    dataBiegu.value=data||dzien

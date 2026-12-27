@@ -14,7 +14,9 @@ class Serwer:
         self.katalog, self.proces = katalog, None
     def postaw(self):
         global url
-        self.proces = Popen(['node', '--no-warnings','--import='+str(Path(__file__).resolve().with_name('obsada.mjs')), 'one/zywe/start.mjs'], cwd=GLOWNY, env={**os.environ, 'BM_ZYWE': self.katalog}, stdin=PIPE, stdout=PIPE, stderr=STDOUT, text=True, encoding='utf-8',
+        director = os.getenv('BM_PF_DIRECTOR') == '1'
+        polecenie = ['node', '--no-warnings', 'one/product-first/director.mjs'] if director else ['node', '--no-warnings','--import='+str(Path(__file__).resolve().with_name('obsada.mjs')), 'one/zywe/start.mjs']
+        self.proces = Popen(polecenie, cwd=GLOWNY, env={**os.environ, 'BM_DIRECTOR_HOME': self.katalog, 'BM_ZYWE': self.katalog}, stdin=PIPE, stdout=PIPE, stderr=STDOUT, text=True, encoding='utf-8',
                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         wydruk = []
         for linia in self.proces.stdout:

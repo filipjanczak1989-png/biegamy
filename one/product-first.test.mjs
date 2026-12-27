@@ -23,3 +23,25 @@ test('Product First • konkretna aktywność wymaga zgodności z własnym dzien
   assert.ok((await pytaj('A na piątek?')).propozycja)
   assert.match((await pytaj('Co mam jutro?')).tresc,/Interwały/i)
 })
+
+test('Director • zmiana 14,5 → 9,5 km zmienia dopasowanie, Wiesław rozróżnia dzisiejszy plan, wynik i następny termin',async t=>{
+  const x=await swiat(t,{teraz:Date.parse('2026-12-27T03:45:00Z'),srodowisko:{beta:'Zamknięta Beta'}})
+  const a=await x.wejdz('ania'),tr=await x.wejdz('piotr','trener')
+  const czytaj=()=>x.s.ok('tydzienPlanu',{},a)
+  const pytaj=async tekst=>(await x.s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},a)).tresc
+  const plan=async(data,metry,id=null)=>x.s.ok('zlecBieg',{cel:'ania',data,typ:'Długi bieg',metry,id,wersja:(await czytaj()).wersje.trener},tr)
+  await plan('2026-12-27',14500)
+  await plan('2027-01-03',16000)
+  await x.s.ok('zapiszReczny',{utc:utc('2026-12-27T01:10:00Z'),metry:6200,czas:2040,wersja:0,potwierdzam:true},a)
+  const [przed]=(await czytaj()).jednostki
+  assert.equal(przed.stan,'zaplanowany')
+  assert.match(await pytaj('Kiedy mam długi bieg?'),/14,5 km/)
+  await plan(przed.data,9500,przed.id)
+  const [po]=(await czytaj()).jednostki
+  assert.equal(po.stan,'wykonany')
+  assert.equal(po.wykonanie.metry,6200)
+  const odp=await pytaj('Kiedy mam długi bieg?')
+  assert.match(odp,/Dziś.*9,5 km/)
+  assert.match(odp,/6,2 km/)
+  assert.match(await pytaj('Kiedy mam następny długi bieg?'),/16 km/)
+})

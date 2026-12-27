@@ -68,11 +68,9 @@ def okno(b, szer=1440, wys=900):
     k = b.new_context(viewport={'width': szer, 'height': wys}, locale='pl-PL', timezone_id='Europe/Warsaw')
     def trasa(r):
         # Próbny wydawca kont stoi na tym samym komputerze, na sąsiednim porcie.
-        if r.request.url.startswith(('http://127.0.0.1:', 'data:', 'blob:')):
-            return r.continue_()
         obce.append(r.request.url)
         r.abort()
-    k.route('**/*', trasa)
+    k.route(re.compile(r'^(?!http://127\.0\.0\.1:[0-9]+/|data:|blob:)'), trasa)
     p = k.new_page()
     p.set_default_timeout(20000)
     p.on('pageerror', lambda e: bledy.append('strona ' + str(e)[:200]))
@@ -104,6 +102,16 @@ def rola(p, nazwa):
     p.wait_for_timeout(300)
     gotowe(p)
 
+def do_pulpitu(p):
+    # Nawigacja uruchamia pokaz() i ponownie pobiera dostęp i dane. Pełne wejście
+    # zostaje dla nowej sesji, zmiany użytkownika oraz ekranów bez tej nawigacji.
+    return p.evaluate("""() => {
+        const b=document.querySelector('.sig-nawigacja:not([hidden]) button[data-cel=""]')
+        if(!b || b.disabled || b.closest('[inert]') || document.querySelector('dialog[open]')) return false
+        b.click()
+        return true
+    }""")
+
 def dzis(p):
     p.goto(url)
     p.wait_for_selector('header select')
@@ -131,7 +139,10 @@ def menu(p, pomin):
     return nazwy
 
 def otworz(p, nazwa):
-    dzis(p)
+    if do_pulpitu(p):
+        gotowe(p)
+    else:
+        dzis(p)
     p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].find(b=>b.textContent.trim()===n).click()", nazwa)
     gotowe(p)
     return p.locator('main').inner_text()

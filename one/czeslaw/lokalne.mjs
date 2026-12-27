@@ -120,6 +120,17 @@ export async function kiedyTrening(tekst,daj){
   const p=await daj('plan-tygodnia')
   if(!p?.do)return null
   const q=await daj('plan-dalej'),koniec=q?.do??p.do,l=[...p.jednostki,...(q?.jednostki??[])],wDzien=d=>l.filter(j=>j.data===d&&j.stan!=='odpoczynek')
+  // Po korekcie dystansu dzisiejsza jednostka może zostać dopasowana do wpisu.
+  // Pytanie o plan dotyczy także jej. „Następny” dotyczy tylko tego, co przed nami.
+  if(rodzaj&&!wolne&&!daj.trener&&/\bkiedy (ja )?mam\b/.test(t)&&!/\b(nastepn|kolejn|najbliz|przysz|jutr|za tydzien)/.test(t)){
+    const dzis=wDzien(p.dzis).filter(j=>j.typ===rodzaj)
+    if(dzis.length===1&&dzis[0].stan==='wykonany'){
+      const j=dzis[0],wynik=j.wykonano?.metry?' W dzienniku: '+km(j.wykonano.metry)+'.':''
+      const nastepny=l.find(k=>k.typ===rodzaj&&k.data>p.dzis&&k.stan==='zaplanowany')
+      return {tresc:'Dziś w planie: '+zadanie(j)+'. Trening oznaczony jako wykonany.'+wynik+
+        (nastepny?' Następny termin: '+nastepny.data+' · '+zadanie(nastepny)+'.':''),zrodlo:'lokalna'}
+    }
+  }
   for(let d=p.dzis;d<=koniec;d=przesun(d,1)){
     const kiedy=d===p.dzis?'Dziś':d===przesun(p.dzis,1)?'Jutro':DNI_TYGODNIA[new Date(d+'T12:00:00Z').getUTCDay()][1]+' '+d,j=wDzien(d)
     if(wolne&&!j.length)return {tresc:'Najbliższy dzień bez treningu: '+(d===p.dzis?'dziś':d===przesun(p.dzis,1)?'jutro':NAZWY_DNI[new Date(d+'T12:00:00Z').getUTCDay()]+', '+d)+'.',zrodlo:'lokalna'}

@@ -37,32 +37,36 @@ def C():
  btn('Wróć · Dziennik treningów')
  assert name in p.locator(':focus').inner_text()
 def B():
+ czwartek=date.today()+timedelta(days=10-date.today().weekday())
  nav('Kalendarz')
  btn('Następny tydzień')
  btn('Treningi')
  btn('Otwórz w planie')
  expand('Przesuń na inny dzień')
- fill('Nowy dzień','2026-12-31')
+ fill('Nowy dzień',czwartek.isoformat())
  has('Zmianę potwierdzasz')
  btn('Anuluj przesunięcie')
  expand('Przesuń na inny dzień')
- fill('Nowy dzień','2026-12-31')
+ fill('Nowy dzień',czwartek.isoformat())
  btn('Przesuń trening')
  print(body(p)[450:980])
  btn('Wróć · Kalendarz')
- assert 'Interwały' in body(p).split('31 grudnia')[-1]
+ etykieta=str(czwartek.day)+' '+('stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia'.split()[czwartek.month-1])
+ assert etykieta in body(p) and 'Interwały' in body(p).split(etykieta)[-1]
  btn('Zapytaj Wiesława')
  ask('Co mam w przyszłym tygodniu?')
  has('czwartek: Interwały')
 def H():
+ # Ten sam tygodniowy plan Ani co w syntetycznej obsadzie. Jutro może być wolne.
+ dzien=['woln','Interwały','Spokojny bieg','woln','Rytmy','Mobilność','Długi bieg'][date.today().weekday()]
  nav('Wiesław')
  ask('Co dzisiaj biegam?')
- has('Mobilność')
+ assert dzien.casefold() in body(p).casefold(),dzien
  btn('Otwórz plan i wykonanie')
- has('Mobilność')
+ assert dzien.casefold() in body(p).casefold(),dzien
  btn('Wróć · Wiesław')
  has('Co dzisiaj biegam?')
- ask('Przełóż mi jutrzejszy trening na poniedziałek.')
+ ask('Przełóż trening z wtorku na czwartek.' if date.today().weekday()==6 else 'Przełóż mi jutrzejszy trening na poniedziałek.')
  has('Zatwierdź');has('Odrzuć');btn('Odrzuć')
 def save(wczoraj=False):
  expand('Dodaj bieg ręcznie')

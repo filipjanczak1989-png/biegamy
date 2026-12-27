@@ -380,7 +380,23 @@ try{
   await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
   await ramka("window.zmianyPunktow=0;window.licznikZmian=new MutationObserver(lista=>window.zmianyPunktow+=lista.length);window.licznikZmian.observe(document.querySelector('#punkty'),{childList:true});true")
   const odczyt=()=>ramka("parseInt(document.querySelector('#metry').textContent)")
-  for(let i=0;i<100&&await odczyt()<26;i++)await czekaj(200)
+  // Na CPU pierwsza pauza bezpieczeństwa może nastąpić jeszcze przed 26 m.
+  // Wznowienie przez przycisk tylko przy potwierdzonym opóźnieniu, w dotychczasowym budżecie.
+  const poKlatce=async()=>{
+    const ms=await ramka(`(()=>{
+      const d=document.querySelector('canvas').dataset,b=document.querySelector('#pauza')
+      if(d.pauza!=='klatka')return 0
+      if(!(Number(d.opoznienie)>500)||b.disabled||b.textContent!=='Wznów')throw Error('World: niespójny stan pauzy')
+      const ms=Number(d.opoznienie)
+      b.click()
+      return ms
+    })()`)
+    if(ms)console.log('World · Wznów po pauzie ochronnej',ms)
+  }
+  for(let i=0;i<100&&await odczyt()<26;i++){
+    await poKlatce()
+    await czekaj(200)
+  }
   const dystans=await odczyt()
   const punkty=await ramka("Number(document.querySelector('#punkty').textContent)")
   console.log({dystans,punkty})
@@ -395,7 +411,14 @@ try{
   await foto('world-bieg','Wróć do tygodnia')
   sessionId=graId
   const pauza=()=>ramka("document.querySelector('#pauza').click()")
-  await pauza()
+  // W czasie zrzutu mogła wystąpić kolejna pauza. Nie zamieniaj testu zatrzymania w test wznowienia.
+  await poKlatce()
+  assert.equal(await ramka(`(()=>{
+    const b=document.querySelector('#pauza')
+    if(b.textContent!=='Pauza')return false
+    b.click()
+    return document.querySelector('canvas').dataset.pauza==='reczna'&&b.textContent==='Wznów'
+  })()`),true)
   const przed=await odczyt()
   await ramka("window.rafPauzy=0;window.rafWorld=window.requestAnimationFrame;window.requestAnimationFrame=f=>{window.rafPauzy++;return window.rafWorld(f)};true")
   await czekaj(550)
@@ -423,8 +446,9 @@ try{
   assert.equal(obraz.widoczna,true)
   console.log(obraz)
   // Jednorazowe opóźnienie następnego żądania, bez blokowania głównego wątku.
-  const oczekuj=async warunek=>{
+  const oczekuj=async(warunek,bieg=false)=>{
     for(let i=0;i<80;i++){
+      if(bieg)await poKlatce()
       if(await ramka(warunek))return
       await czekaj(100)
     }
@@ -456,7 +480,7 @@ try{
   assert.equal(await ramka("document.querySelector('#grafika').value"),'Low')
   assert.equal(await odczyt(),przedAwaria)
   await pauza()
-  await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+przedAwaria)
+  await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+przedAwaria,true)
   const rozszerzenie=await ramka("!!(window.symulacjaUtraty=document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'))")
   if(rozszerzenie){
     await ramka("window.symulacjaUtraty.loseContext()")
@@ -468,7 +492,7 @@ try{
     await oczekuj(powod+"==='odzyskano'")
     assert.equal(await odczyt(),zapamietane)
     await pauza()
-    await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+zapamietane)
+    await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+zapamietane,true)
   }
   console.log({opoznienie,rozszerzenie})
   await ramka("document.querySelector('#stop').click()")

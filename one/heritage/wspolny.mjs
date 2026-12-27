@@ -823,7 +823,13 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
       await idz('Profil')
       const profil=[...root.querySelectorAll('.sig-osoby article')].find(x=>x.pfOsoba===o.autor)
       if(!profil)return 'Wyszukaj osobę po nazwie. Widoczność profilu mogła się zmienić.'
-      profil.tabIndex=-1;profil.focus();profil.scrollIntoView({block:'center'})
+      // Gdy trwa odczyt, główny widok jest inert i przeglądarka ignoruje focus().
+      profil.tabIndex=-1
+      requestAnimationFrame(()=>{
+        if(!profil.isConnected||profil.closest('[inert]'))return
+        profil.focus({preventScroll:true})
+        profil.scrollIntoView({block:'center'})
+      })
     })
   }
   let wybrany

@@ -52,11 +52,12 @@ def zablokowane(m):
 def karta(b):
     k = b.new_context(viewport={'width': 390, 'height': 844})
     def trasa(route):
-        if route.request.url.startswith(url):
+        if route.request.url.startswith(url + '/'):
             return route.continue_()
         obce.append(route.request.url)
         route.abort()
-    k.route('**/*', trasa)
+    # Nie transportuj każdego lokalnego pliku i odczytu do Pythona.
+    k.route(re.compile('^(?!' + re.escape(url + '/') + ')'), trasa)
     p = k.new_page()
     p.on('dialog', lambda d: d.dismiss())
     p.on('console', lambda m: bledy.append(m.location.get('url', '')[len(url):] + ' ' + m.text[:220]) if m.type == 'error' and 'status of 4' not in m.text and not awaria and not zablokowane(m) else None)
@@ -67,9 +68,21 @@ def spokoj(p):
     p.wait_for_function("() => document.querySelector('main')?.getAttribute('aria-busy') !== 'true'", timeout=15000)
     p.evaluate("() => document.querySelectorAll('main details:not([open])').forEach(d => d.open = true)")
 
+def do_pulpitu(p):
+    # Nawigacja uruchamia pokaz() i ponownie pobiera dostęp i dane. Pełne wejście
+    # zostaje dla nowej sesji, zmiany użytkownika oraz ekranów bez tej nawigacji.
+    return p.evaluate("""() => {
+        const b=document.querySelector('.sig-nawigacja:not([hidden]) button[data-cel=""]')
+        if(!b || b.disabled || b.closest('[inert]') || document.querySelector('dialog[open]')) return false
+        b.click()
+        return true
+    }""")
+
 def wejdz(p, id):
-    p.evaluate("s => sessionStorage.setItem('one-wejscie', s)", id)
-    p.goto(url)
+    if getattr(p, 'ostatnia_sesja', None) != id or not do_pulpitu(p):
+        p.evaluate("s => sessionStorage.setItem('one-wejscie', s)", id)
+        p.goto(url)
+        p.ostatnia_sesja = id
     expect(p.locator('main h1')).to_be_visible(timeout=15000)
     spokoj(p)
 
@@ -93,6 +106,7 @@ def odpowiedz(kod):
 def obejrzyj(p, gdzie):
     global ekrany
     ekrany += 1
+    if ekrany % 20 == 1:print('Przegląd',ekrany,gdzie,flush=True)
     tekst = p.locator('body').inner_text()
     for w in tekst.splitlines():
         if LABORATORIUM.search(w) and not GLOS.search(w) and w.strip().casefold() not in OZNACZENIA:

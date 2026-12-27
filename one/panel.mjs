@@ -1461,10 +1461,16 @@ async function pokaz(widokStartowy){
   }
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(pelny&&t==='zawodnik'){
-    let prosto=false
-    try{prosto=sessionStorage.getItem('one-uklad')==='dzien'}catch{}
+    const profil=document.documentElement.dataset.director
+    const kluczUkladu=profil?'one-director-uklad':'one-uklad'
+    const prefiks=profil?profil+'/':''
+    let prosto=!!profil
+    try{
+      const ustawienie=sessionStorage.getItem(kluczUkladu)
+      prosto=profil?ustawienie!==prefiks+'tydzien':ustawienie==='dzien'
+    }catch{}
     przycisk(pasek,prosto?'Układ tygodnia':'Układ dnia',async()=>{
-      try{sessionStorage.setItem('one-uklad',prosto?'tydzien':'dzien')}
+      try{sessionStorage.setItem(kluczUkladu,prefiks+(prosto?'tydzien':'dzien'))}
       catch{return 'Przeglądarka nie pozwala zapisać ustawienia w tej karcie.'}
       await pokaz()
     })

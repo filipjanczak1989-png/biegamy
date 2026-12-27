@@ -40,7 +40,7 @@ export function kontaOsob(katalog,osoby){
 // budowa: dostawca testowy, którym historia wchodzi na konta bez haseł. W zwykłym starcie go nie ma.
 // ruch: ten sam dostawca przy otwartym klubie Flagship. Wydaje dowody tylko w tym procesie, dla zmyślonych ludzi na maszynach (ruch.mjs).
 // zegarek: ustawienia próbnego intervals.icu, jak w convergence/start.mjs. ulica: opis ulicy Miasta Dobra (heritage/ulica-one.mjs).
-export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null,ulica=null,trasa=()=>[],port=0}={}){
+export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null,ulica=null,trasa=()=>[],port=0,director=false}={}){
   const pliki=bazy(katalog),g=genesis(pliki.genesis),testowy=budowa||ruch?dostawcaTestowy():null
   let http,straznik=null
   // Znak usunięcia konta: stały dla osoby w tym laboratorium i nie zdradza jej numeru.
@@ -60,7 +60,7 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   // Zasady są tu do przeczytania jako projekty, z miejscami do uzupełnienia. Nikt ich nie przyjmuje, bo nie są jeszcze zatwierdzone.
   wspolna.publiczne=publiczne({podglad:true,zasady:dokumenty()})
   const bledy=dziennikBledow(katalog)
-  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},diagnostyka:bledy})
+  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},diagnostyka:bledy,director})
   http.listen(port,'127.0.0.1')
   await once(http,'listening')
   async function zamknij(){

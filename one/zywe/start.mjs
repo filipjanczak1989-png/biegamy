@@ -38,7 +38,7 @@ if(!process.exitCode){
   })
   const zapis=JSON.parse(readFileSync(stan,'utf8'))
   const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null
-  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
+  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{director:jest("--director"),trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
   console.log(L.adres+' • wspólna sesja One, Heritage i Genesis')
   const klubZywy=flagship?await (async()=>{
     const {ruchy,klubNaZywo}=await import('./ruch.mjs')
