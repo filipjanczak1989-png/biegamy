@@ -31,6 +31,9 @@ const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({bloc
 export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa,k,beta,celZawodnika,dostepTrenera,odprawa,powrotZWorld,doWorld,generatorPlanu,studio,narzedzia}){
  if(signal.aborted||!nav)return
  let dzien,aktywny,ostatni=DOM,wybranyDzien
+ // Dni zostają tylko w pamięci bieżącego konta. Historia ma wyłącznie numer kroku.
+ const terminy=new Map()
+ let krok=0
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
  const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra',LUDZIE,
@@ -49,6 +52,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(n!==stan()){
      ostatni=stan()
      wybranyDzien=zDnia??root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien
+     if(ostatni===PLAN&&wybranyDzien){
+       terminy.set(++krok,wybranyDzien)
+       history.replaceState({pf:PLAN,krok},'')
+     }
      history.pushState({pf:n},'')
    }
    return wykonaj(()=>wejdz(n,d))
@@ -188,12 +195,19 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.open=false},{signal})
  }
  addEventListener('popstate',e=>{
-   if(root.querySelector('dialog[open]')){history.pushState({pf:stan()},'');return}
-   if(!root.inert&&konto?.children.length)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM,e.state?.od))
+   const modal=root.querySelector('dialog[open]')
+   if(modal){
+     history.pushState({pf:stan()},'')
+     if(modal.requestClose)modal.requestClose()
+     else if(modal.dispatchEvent(new Event('cancel',{cancelable:true})))modal.close()
+     return
+   }
+   if(!root.inert&&konto?.children.length)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM,terminy.get(e.state?.krok)))
  },{signal})
  signal.addEventListener('abort',()=>{aktywny?.abort();nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
  const siec=()=>{
    const zapis=document.querySelector('body>aside')
+   if(root.querySelector('.pf-odzysk'))return
    if(!navigator.onLine)zapis.textContent='Brak połączenia. Nie zamykaj karty. Zapis wymaga potwierdzenia.'
    else if(zapis.textContent.startsWith('Brak połączenia. Nie zamykaj'))zapis.textContent='Połączenie wróciło. Sprawdź stan przed ponowieniem.'
  }

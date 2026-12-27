@@ -255,3 +255,20 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
  & h2{margin:0}
  & .sub{margin:4px 0}
 }
+.pf-odzysk{max-width:38rem;margin:12px auto;padding:18px;line-height:1.55;overflow-wrap:anywhere}
+.pf-odzysk h1{font:700 clamp(22px,5vw,32px)/1.15 var(--ds-font);text-transform:none}
+.pf-odzysk strong{color:var(--ds-pop)}
+.pf-odzysk strong+p{font-variant-numeric:tabular-nums}
+.pf-odzysk~button{display:block;width:min(100%,38rem);margin:10px auto;min-height:48px}
+.pf .pf-wynik>small{flex-basis:100%;text-transform:none;letter-spacing:normal;font:inherit;color:var(--cichy)}
+@media(max-width:440px){
+ :root body main.pf .pf-links button{max-width:100%;padding-inline:12px;white-space:normal;overflow-wrap:anywhere}
+ :root body main.pf .pf-post{padding:14px}
+ .pf .pf-post details[open] input{scroll-margin-block:72px 180px}
+ .pf .pf-add input{font-size:16px}
+}
+:root body main.pf .pf-post .pf-komentarz[open]{display:flex;flex-direction:column;gap:6px}
+:root body main.pf .pf-komentarz label{display:block;width:100%;margin:0}
+:root body main.pf .pf-komentarz label input{display:block;width:100%;font-size:16px}
+:root body main.pf .pf-komentarz>button:last-child{order:1}
+:root body main.pf .pf-komentarz>button:first-of-type{order:2;background:none;border:0}

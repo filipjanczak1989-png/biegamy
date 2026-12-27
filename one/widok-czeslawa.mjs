@@ -185,7 +185,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   let zgubiona=false
   const pytaj=async tekst=>{
     const t=tekst.trim()
-    if(!t)return 'Wpisz pytanie.'
+    if(!t)return root.pf?undefined:'Wpisz pytanie.'
     const moje=dymek('czlowiek',t)
     stan('czeka','Analizuję…')
     try{
@@ -239,6 +239,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   // Na komputerze kursor zostaje w polu, żeby pisać dalej. Na telefonie nie, bo klawiatura zasłoniłaby odpowiedź.
   const wroc=()=>{if(globalThis.matchMedia?.('(pointer:fine)').matches)setTimeout(()=>pole.isConnected&&pole.focus({preventScroll:true}))}
   const wyslij=przycisk(pisz,'Zapytaj',async()=>{
+    if(root.pf&&(!pole.value.trim()||pole.readOnly)){if(!pole.readOnly)wroc();return}
     const w=await pytaj(pole.value)
     if(!w)pole.value=''
     wroc()
@@ -426,6 +427,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     }
     if(powrot?.firstElementChild){
       const b=powrot.firstElementChild
+      if(b.textContent.startsWith('Wróć · '))nazwa.querySelector('small').textContent=b.textContent.slice(7)
       kto.prepend(ikona(b,b.textContent,'M20 12H4m7-7-7 7 7 7'))
       powrot.remove()
     }

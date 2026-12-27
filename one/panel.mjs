@@ -524,7 +524,7 @@ root.addEventListener('input',e=>{
 globalThis.addEventListener?.('beforeunload',e=>{
   if(schowek||zmieniono()){e.preventDefault();e.returnValue=true}
 })
-function ukryjSzkic(){
+function ukryjSzkic(niepewny=false){
   if(!zmieniono()||schowek||!sesja||root.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
   const nr=generacja,id=sesja,v=rewizja,koniec=Date.now()+300000
   const formularz=root.querySelector('dialog[open]')
@@ -533,17 +533,33 @@ function ukryjSzkic(){
   root.replaceChildren()
   pasek.replaceChildren()
   if(skroty)skroty.hidden=true
-  stan.textContent='Brak połączenia. Nie znam wyniku zapisu. Czekam na połączenie, aby sprawdzić dostęp. Nie wyślę zmian automatycznie.'
-  el(root,'h2','Formularz czeka na potwierdzenie dostępu')
-  el(root,'p','Masz 5 minut. Zostaw tę kartę otwartą. Odświeżenie, zmiana dostępu lub wylogowanie usunie niezapisane pola.')
+  stan.textContent=''
+  const karta=el(root,'section','','pf-odzysk')
+  el(karta,'h1',niepewny?'Zapis niepotwierdzony':'Formularz nie jest zapisany')
+  el(karta,'p',niepewny?'Nie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.':'Pola są tylko w tej karcie. Nie wyślę ich automatycznie.')
+  el(karta,'strong','Nie zamykaj ani nie odświeżaj tej karty.')
+  const czas=el(karta,'p')
+  const pozostalo=()=>{
+    const s=Math.max(0,Math.ceil((koniec-Date.now())/1000))
+    czas.textContent='Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Wylogowanie lub zmiana dostępu też usunie pola.'
+  }
+  pozostalo()
+  const siec=el(karta,'p')
+  siec.setAttribute('role','status')
+  const lacze=new AbortController()
+  const aktualizuj=()=>{siec.textContent=navigator.onLine?'Wybierz „Odzyskaj formularz”, aby sprawdzić dostęp.':'Brak połączenia. Czekam na sieć, aby sprawdzić dostęp.'}
+  for(const typ of ['online','offline'])addEventListener(typ,aktualizuj,{signal:lacze.signal})
+  aktualizuj()
   const odrzuc=()=>{
     if(schowek!==rekord)return
     wyczysc()
-    stan.textContent='Usunięto kopię formularza z tej karty. Sprawdź stan na serwerze.'
+    el(root,'h2','Szkic został usunięty')
+    el(root,'p','Sprawdź, czy wpis jest w dzienniku. Jeśli go tam nie ma, wprowadź dane ponownie.')
     przycisk(root,'Sprawdź dostęp',pokaz)
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
   }
-  const rekord=schowek={timer:setTimeout(odrzuc,300000)}
+  const timer=setTimeout(odrzuc,300000),zegar=setInterval(pozostalo,1000)
+  const rekord=schowek={zakoncz(){clearTimeout(timer);clearInterval(zegar);lacze.abort()}}
   przycisk(root,'Odzyskaj formularz',async()=>{
     let k
     try{k=await api('kontekst')}catch(e){
@@ -556,20 +572,20 @@ function ukryjSzkic(){
       odrzuc()
       return 'Minął czas albo zmienił się dostęp. Formularz usunięto.'
     }
-    clearTimeout(rekord.timer)
+    rekord.zakoncz()
     schowek=null
     bezOdpowiedzi=0
     pasek.replaceChildren(...menu)
     if(skroty)skroty.hidden=skryte
     root.replaceChildren(...zawartosc)
     formularz?.showModal()
-    return 'Odzyskano pola. Przed ponowieniem sprawdź stan zapisu.'
+    return niepewny?'Formularz odzyskany. Sprawdź zapis przed ponowieniem.':'Formularz odzyskany. Zapisz zmiany przed zamknięciem karty.'
   },'glowny')
   przycisk(root,'Usuń szkic z karty',()=>{if(confirm('Usunąć niezapisane pola?')){odrzuc();return 'Usunięto szkic z karty.'}})
   return true
 }
 function wyczysc(){
-  clearTimeout(schowek?.timer)
+  schowek?.zakoncz()
   schowek=edycja=null
   powroty.clear()
   delete root.zapamietajWidok
@@ -595,7 +611,7 @@ async function wykonaj(akcja){
   const opisAkcji=fokus?.matches('button')&&/^(Zapisz|Zatwierdź|Przesuń trening)/.test(fokus.textContent.trim())?'Zapisywanie…':'Aktualizuję…'
   stan.textContent=opisAkcji
   const czekanie=setTimeout(()=>{
-    if(stan.textContent===opisAkcji)stan.textContent='Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
+    if(stan.textContent===opisAkcji)stan.textContent=opisAkcji==='Zapisywanie…'?'Czekam na potwierdzenie zapisu. Nie zamykaj karty.':'Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
   },1300)
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
@@ -609,8 +625,8 @@ async function wykonaj(akcja){
   }catch(e){
     // Zgubiona odpowiedź, źle wypełnione pole i cudzy zapis w międzyczasie nie zabierają ekranu ani tego, co ktoś wpisał.
     // Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
-    const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. To, co wpisujesz, nadal tu jest. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
-    if(zmiany&&(brakSieci(e)||przerwa(e.message)||e.message==='500')&&nr===generacja&&ukryjSzkic())return
+    const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. Przed odświeżeniem skopiuj swój tekst. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
+    if(zmiany&&(brakSieci(e)||przerwa(e.message)||e.message==='500')&&nr===generacja&&ukryjSzkic(true))return
     if(zmiany&&(brakSieci(e)||mimoOdmowy)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
       stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
       if(!['400','429'].includes(e.message))przycisk(stan,mimoOdmowy?'Pokaż aktualne dane':'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
@@ -619,6 +635,7 @@ async function wykonaj(akcja){
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401'){
+      stan.textContent='Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.'
       glosWorld=null
       delete api.gablota
       sesja=null
@@ -1688,7 +1705,7 @@ async function kontrola(){
 if(!lokalny)setInterval(kontrola,2000)
 // Telefon zasłania stronę także na czas wyboru pliku i aparatu. Otwarta sekcja wraca w całości, gdy serwer potwierdzi, że dostęp
 // się nie zmienił. Po każdej innej odpowiedzi widok zaczyna się od nowa.
-async function tenSamDostep(){
+async function tenSamDostep(rozroznijSiec=false){
   const nr=generacja
   for(let i=0;i<3&&!document.hidden&&nr===generacja;i++){
     try{return (await api('kontekst')).rewizja===rewizja&&nr===generacja}
@@ -1697,20 +1714,25 @@ async function tenSamDostep(){
       await new Promise(ok=>setTimeout(ok,700))
     }
   }
-  return false
+  return rozroznijSiec&&nr===generacja&&!document.hidden?null:false
 }
+let wznowienie=0
 document.addEventListener('visibilitychange',()=>{
+  const numer=++wznowienie
   if(document.hidden)document.body.classList.add('ukryte')
   if(!document.hidden){
     const wznow=async()=>{
+      if(numer!==wznowienie)return
       if(blokada){setTimeout(wznow,100);return}
       if(document.hidden)return
       if(schowek){document.body.classList.remove('ukryte');return}
-      if(sesja&&(root.pf||otwarty&&!otwarty.signal.aborted)){
-        const bezZmian=await tenSamDostep()
-        if(document.hidden)return
+      // Alpha i otwarte widoki współdzielą jeden warunek wznowienia.
+      const aktywny=root.pf?.signal??otwarty?.signal??nasluch?.signal
+      if(sesja&&aktywny&&!aktywny.aborted){
+        const bezZmian=await tenSamDostep(true)
+        if(document.hidden||numer!==wznowienie)return
         if(blokada){setTimeout(wznow,100);return}
-        if(bezZmian){document.body.classList.remove('ukryte');return}
+        if(bezZmian===true||schowek||(bezZmian===null&&ukryjSzkic())){document.body.classList.remove('ukryte');return}
       }
       wyczysc()
       stan.textContent=''
@@ -1726,10 +1748,20 @@ wykonaj(wejscie)
 
 async function generatorPlanu(start={}){
   const {widokGeneratora}=await import('./widok-samodzielny.mjs')
+  const rysuj=async ekran=>{
+    const skad=root.dataset.ekran
+    if(root.pf){
+      const dzien=root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien
+      if(skad==='Ja')przycisk(ekran,'Wróć do profilu',()=>pokaz('Ja'))
+      else if(skad==='Starty')przycisk(ekran,'Wróć do startów',()=>sekcja('Starty'))
+      else przycisk(ekran,'Wróć do planu',()=>sekcja('Plan i wykonanie',null,dzien))
+    }else przycisk(ekran,'Wróć do tygodnia',pokaz)
+    await widokGeneratora({root:ekran,el,przycisk,lista,api},{start,beta,prosbaOZgode,naPlan:od=>sekcja('Plan i wykonanie',null,od)})
+  }
+  if(root.pf)return root.pf.montuj('Generator planu',rysuj)
   root.replaceChildren()
   root.dataset.ekran='Generator planu'
-  przycisk(root,'Wróć do tygodnia',pokaz)
-  await widokGeneratora({root,el,przycisk,lista,api},{start,beta,prosbaOZgode,naPlan:od=>sekcja('Plan i wykonanie',null,od)})
+  await rysuj(root)
 }
 
 function tablicaAreny(k){

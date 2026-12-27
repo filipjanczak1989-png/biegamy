@@ -88,6 +88,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
               miejsce.closest('main').pf.fokus=podsumowanie
             }
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
+            if(miejsce.closest('main')?.pf)el(podsumowanie,'small','Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
             el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
             przycisk(podsumowanie,'Analiza treningu',()=>idz('Forma i analiza'))
             const pf=miejsce.closest('main')?.pf
@@ -135,7 +136,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           if(e.message!=='409')throw e
           if(e.kolizje)return (await import('/widok-fit.mjs')).zapytajOPodobne(decyzja,e.kolizje,{el,przycisk},()=>zapisz(true))
           decyzja.replaceChildren()
-          el(decyzja,'p','Dziennik uległ zmianie albo ten bieg jest wycofany. Sprawdź historię.')
+          el(decyzja,'p','Dziennik się zmienił. Ten zapis nie został przyjęty. Przed odświeżeniem zachowaj dane biegu.')
           przycisk(decyzja,'Odśwież dziennik',odswiez)
         }
       }

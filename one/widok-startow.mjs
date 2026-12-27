@@ -9,9 +9,11 @@ export function wyborDystansu(r,metry,{el,lista},domyslny='wybierz'){
   const opcje=[['wybierz','Wybierz dystans'],['400','400 m'],['800','800 m'],['1609','1 mila (1609 m)'],...DYSTANSE]
   const znany=opcje.some(d=>d[0]===String(metry))
   const w=lista(r,'Dystans startu',opcje,metry?znany?String(metry):'':domyslny)
+  w.setAttribute?.('aria-label','Dystans startu')
   const inny=Object.assign(el(el(r,'label','Dystans w km'),'input'),{type:'text',inputMode:'decimal',maxLength:10,value:metry&&!znany?metry/1000:''})
   const opis=el(r,'output')
   const wartosc=()=>{
+    if(w.value==='wybierz')return null
     if(w.value)return Number(w.value)
     const v=inny.value.trim().replace(',','.')
     if(!/^\d{1,4}(?:\.\d{1,4})?$/.test(v))return null
@@ -186,7 +188,14 @@ export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
     const dystans=wyborDystansu(r,w?.metry,{el,lista}),docelowy=poleCzasu(r,'Docelowy czas startu (opcjonalny)',w?.cel,{el})
     przycisk(d,w?'Zapisz start':'Dodaj start',()=>{
       const metry=dystans()
-      if(![nazwa,dzien,docelowy].every(p=>p.reportValidity())||!nazwa.value.trim()||!metry)return 'Podaj nazwę, dzień i dystans.'
+      if(![nazwa,dzien,docelowy].every(p=>p.reportValidity())||!nazwa.value.trim())return 'Sprawdź nazwę i dzień zawodów.'
+      if(!metry){
+        const pole=r.querySelector('select')
+        const brak=pole.value==='wybierz'
+        const cel=brak?pole:r.querySelector('input[inputmode=decimal]')
+        requestAnimationFrame(()=>cel?.isConnected&&cel.focus())
+        return brak?'Wybierz dystans startu i ponownie dodaj zawody.':'Wpisz dystans od 0,1 do 1000 km.'
+      }
       const c=docelowy.value?zCzasu(docelowy.value):null
       if(c!==null&&(c/metry*1000<120||c/metry*1000>1800))return 'Ten czas nie pasuje do dystansu. Dłuższy czas wpisz razem z sekundami, na przykład 1:45:10.'
       return zmien('zapiszStart',{id,wersja:w?.wersja??0,nazwa:nazwa.value.trim(),dzien:dzien.value,metry,cel:c},w?'Zmieniono start.':'Dodano start.')

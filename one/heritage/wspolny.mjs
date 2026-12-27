@@ -905,7 +905,37 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
         a.scrollIntoView({block:'center'})
         if(k.value)return 'Komentarz czeka pod tym wpisem do opuszczenia widoku.'
       })
-      akcja(komentarz,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
+      const wyslij=akcja(komentarz,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
+      if(root.pf){
+        komentarz.classList.add('pf-komentarz')
+        k.enterKeyHint='send'
+        k.onkeydown=e=>{
+          if(e.key==='Enter'&&!e.isComposing){e.preventDefault();wyslij.click()}
+        }
+        // Po zmianie wysokości klawiatury pokaż obydwie kontrolki razem.
+        const pokazPole=()=>{
+          if(k!==document.activeElement||!k.isConnected)return
+          const klawiatura=window.visualViewport
+          const dol=(klawiatura?.height??innerHeight)+(klawiatura?.offsetTop??0)
+          const nav=document.querySelector('.pf-nav')
+          const granica=nav&&getComputedStyle(nav).position==='fixed'?Math.min(dol,nav.getBoundingClientRect().top):dol
+          const nadmiar=wyslij.getBoundingClientRect().bottom-granica+10
+          if(nadmiar>0)window.scrollBy(0,nadmiar)
+        }
+        let rozmiar
+        const koniec=()=>{
+          rozmiar?.disconnect()
+          window.visualViewport?.removeEventListener('resize',pokazPole)
+          root.zycie?.removeEventListener('abort',koniec)
+        }
+        k.onfocus=()=>{
+          rozmiar=new ResizeObserver(pokazPole)
+          rozmiar.observe(komentarz)
+          root.zycie?.addEventListener('abort',koniec,{once:true})
+          window.visualViewport?.addEventListener('resize',pokazPole)
+        }
+        k.onblur=koniec
+      }
     }
   }
   strony()

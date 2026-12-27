@@ -350,7 +350,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
         pytanie.onclick=async()=>{
           await root.pf.idz('Wiesław',undefined,dzien)
           const pole=document.querySelector('main .cz-pisz input')
-          if(pole){pole.value='Co mam w planie '+dzien+'?';pole.focus()}
+          if(pole){pole.value='Co mam w planie '+dzien+'?';pole.focus({preventScroll:true})}
         }
         if(!t.sam)formularzWlasny(d,t,null,dzien)
       }
