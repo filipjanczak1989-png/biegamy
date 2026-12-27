@@ -1,3 +1,50 @@
+# Director II • odbiór Windows 27.12.2026
+
+Kandydat laboratoryjny, Beta BLOCK. Centrum 4e0afe52ac6c269fd841751d6ec85b428f50b48c, One a968181ff6e692263850999888f982d21c990091, Voice PL 52a93b2047d0eab1980eb9e5522c2156f8099b9b. Poprzednie sekcje poniżej są historyczne. Nie używać obsada-director.mjs w Director II. Kasia ma własne konto.
+
+## Odtworzenie dla integracji
+
+Obok centrum-ii umieścić czyste kopie wskazanych SHA w pf-a968181f i pf-glos-do-integracji. Node 24.12.0, Three 0.180.0. W One wykonać node one/instaluj.mjs i node one/product-first/director.mjs --przygotuj zgodnie z DIRECTOR.md. Używać własnej przestrzeni BiegaMy/Product-First-Director-II/studio w LOCALAPPDATA, bez baz GC IV. Tylko przy pierwszym założeniu, przy wyłączonym serwerze i BM_ZYWE wskazującym ten świeży katalog, z Centrum wykonać node one/delivery/ulica-pf.mjs. Zachowuje kopię konfiguracji przed aktywacją. Powrót przez poprzednie wydanie ffaa4a8f. Starsze katalogi pozostają na dysku.
+
+Centrum sprawdza SHA i 42 składniki, ładuje przypięte skrótami moduły Voice PL wyłącznie w zarządzanym Chrome dla lokalnego origin. Port BM_GLOS_LOKALNY działa w głównym czacie. Zwykłe uruchomienie Director.cmd poza Centrum nie dołącza tego adaptera. Po restarcie świadomie ponowić zgodę na odczyt. Brak trwałego zapisu preferencji urządzenia w zmiennym origin. Bez mikrofonu, bez zdalnego ASR. Pakiet pl-PL wymaga pobrania w ustawieniach głosu i potwierdzenia użytkownika.
+
+## Dowody
+
+- Windows, 42/42, Centrum 11/11 (produkt, start-centrum, centrum), mowa.test.mjs 20/20, product-first.test.mjs 2/2. Testy celowane. Widoczny Chrome ze skrótu BiegaMy Centrum, serwer i klient a968181f, SHA-256 pierwsze.mjs 37705cd71208a99ae522ccc6e96baa38d17d99ed309132e72ccd59c048f4b3b1. Dzisiaj, SW, głos PL i adapter potwierdzone. Chrome headless przy pierwszym odczycie głosów zwrócił pustą listę, dodano oczekiwanie. Po restarcie Microsoft Adam wybrany, Paulina dostępna.
+- Osobne konta, syntetyczny bieg 12 grudnia, po 20 km, licznik Świetlików 815170 → 855170 m. Filip dziś 5,5 km, Kasia mobilność. Sprawdzono znajomość, kalendarz, medale, Ulicę Fabianka, zmianę na trenera i właściciela, powrót do zawodnika. Brak odbioru zapisu nowego biegu i pełnego profilu rekordów. Ja u Kasi nadal 403 przy obu flagach. Sprawdzić warunek bm w identity-db.mjs wobec swietlik. Bez obejścia.
+- Próba Chrome w głównym czacie. Pierwszy test po powitaniu omyłkowo naciskał Tekst. Powtórka ze Stop według etykiety, po zmianie roli i po wyjściu z czatu brak odtwarzania i kolejki. Poniżej start TTS od zlecenia, bez pomiaru odsłuchu i bez STT dla każdego wiersza. Ocena treści według ekranu, bez pełnej walidacji dziennika. Surowe wyniki syntetyczne tylko lokalnie w Product-First-27.
+
+|Pytanie|Rozumienie i odpowiedź|TTS ms|
+|---|---|---:|
+|Cześć Wiesiek.|Powitanie trafne|1179|
+|Jak mam na imię?|Filip, trafnie|92|
+|Co dzisiaj biegam?|5,5 km zgodne|104|
+|A jutro?|8 km, zachowany kontekst|205|
+|Ile kilometrów zrobiłem wczoraj?|19 km, zgodne z ostatnim wpisem|99|
+|Ile przebiegłem w tym tygodniu?|54,3 km, sumy nie przeliczono niezależnie|106|
+|Jak mi poszedł ostatni trening?|Rozpoznał bieg, zbędna klasyfikacja jako zdrowie|92|
+|Kiedy mam następny mocniejszy trening?|Błąd, spokojny bieg zamiast mocniejszego|94|
+|Pokaż mi mój plan.|Do końca tygodnia, 5,5 km|98|
+|Czy mogę przesunąć trening na czwartek?|Rozpoznał własny plan, bez zatwierdzenia zmiany|133|
+|Co się wtedy zmieni?|Utracony kontekst zmiany, odpowiedział że nie wie|201|
+|Pokaż ostatni trening.|26 grudnia 19 km|236|
+|Jaki mam rekord na 10 kilometrów?|43:35, bez niezależnej kontroli rekordu|115|
+|Co w ogóle potrafisz?|Opis możliwości|95|
+|Powiedz jakiś dowcip.|Dowcip na żądanie|204|
+
+Normalizacja prób sportowych poprawnie rozwija dystanse, tempo, interwały, moc, RPM i bpm. Godzina w czasie trwania bez słowa jedna. Do poprawy forma „o godzina 16 40”. Odsłuch, mikrofon i telefony czekają na osobny odbiór.
+
+🟠 ASTRA LOKALNA
+OPERATION PRODUCT FIRST
+Wiesław, przemów!
+Wersja Centrum: 4e0afe52
+Wersja Director II: a968181f
+Wersja Voice PL: 52a93b20
+Synteza mowy: 15 startów
+Rozpoznawanie mowy: pakiet do pobrania
+Stan aplikacji: otwarta w Chrome
+Następny krok: odsłuch i lokalny pakiet PL.
+
 # Product First Director • 27.12.2026 • Windows
 
 Astra Cloud I i II — odbiór laboratoryjny, BLOCK dla Bety. Poniżej tej sekcji pozostawiono poprzedni odbiór fe62012a. Nowy katalog pf-c673966a, czyste One c673966af5fbdacbf8f79486548adbfb817a76ef. Centrum 969c7589ed142889d189403b7efe4880556ce985. Stabilne ffaa4a8f bez zmian. Powrót przez zwykły start One w Centrum. Nie przenosić baz.
