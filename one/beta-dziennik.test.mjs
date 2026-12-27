@@ -113,3 +113,14 @@ test('trening niebiegowy z zegarka trafia do dziennika tylko z decyzji zawodnika
   assert.deepEqual([r.propozycje.map(w=>w.rodzaj),w.metry,w.czas,w.zegarek],[['Trening siłowy'],31200,propozycje[0].czas,true])
   assert.equal(baza(),przed)
 })
+
+test('Bieg ręczny zachowuje rodzaj po utracie odpowiedzi i późniejszej korekcie',async t=>{
+  const x=await swiat(t,BETA),{ok}=x.s,a=await x.wejdz('ania')
+  const q={utc:utc('2026-12-22T07:00:00Z'),metry:6200,czas:2040,wersja:0,potwierdzam:true,rodzaj:'Spokojny'}
+  const wpisy=async()=>(await ok('treningi',{},a)).wpisy.map(w=>w.rodzaj)
+  const {id}=await ok('zapiszReczny',q,a)
+  assert.deepEqual(await wpisy(),['Spokojny'])
+  await ok('rodzajBiegu',{dostawca:'reczny',id,rodzaj:'Tempo',wersja:1},a)
+  assert.equal((await ok('zapiszReczny',q,a)).powtorzenie,true)
+  assert.deepEqual(await wpisy(),['Tempo'])
+})

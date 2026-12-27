@@ -79,10 +79,8 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           const przed=ui&&await ui.ocena(api).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
-          const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          const w=await api('zapiszReczny',{utc,metry,...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           await zamknijSzkic?.()
-          // Drugi zapis tego samego biegu nie zmienia rodzaju, który ktoś już poprawił w dzienniku.
-          if(rodzaj.value)try{await api('rodzajBiegu',{dostawca:'reczny',id:w.id,rodzaj:rodzaj.value,wersja:0})}catch(e){if(e.message!=='409')throw e}
           const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           await odswiez()

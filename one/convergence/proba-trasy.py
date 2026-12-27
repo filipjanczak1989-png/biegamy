@@ -583,11 +583,14 @@ def historia(b, serwer):
     klik(a, 'Zapisz bieg ręczny')
     if a.get_by_role('button', name='To osobny trening, zapisz go').count():
         klik(a, 'To osobny trening, zapisz go')
-    expect(a.locator('body > aside')).to_contain_text('nie wiem, czy to się zapisało')
+    expect(a.locator('main .pf-odzysk h1')).to_have_text('Zapis niepotwierdzony')
+    expect(a.locator('main .pf-odzysk')).to_contain_text('Nie wiem, czy zmiana dotarła')
+    expect(f).to_have_count(0)
+    klik(a, 'Odzyskaj formularz')
     assert zgubione == [200], zgubione
     assert f.locator('[data-pole=dystans]').input_value() == '6.2', 'wpisane dane zostają na ekranie'
     klik(a, 'Zapisz bieg ręczny')
-    expect(a.locator('body > aside')).to_contain_text('Ten bieg jest już w dzienniku')
+    expect(a.locator('body > aside')).to_contain_text('W dzienniku jest już taki bieg. Nie wysłano kopii.')
     dziennik = zrob(a, 'treningi', {})
     assert dziennik['ile'] == wpisow + 1, 'jeden bieg to jeden wpis'
     assert [w['rodzaj'] for w in dziennik['wpisy'] if w['metry'] == 6200 and w['czas'] == 2040][:1] == ['Spokojny'], dziennik['wpisy'][:2]
