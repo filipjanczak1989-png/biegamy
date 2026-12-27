@@ -80,8 +80,8 @@ def profile(imie,width):
  return p
 def verify(p,i):
  login(p)
- p.wait_for_function("document.querySelector('#one-mobile strong')?.textContent.includes('Uruchomiono')")
- a=p.evaluate("""()=>({ver:document.querySelector('meta[name=one-alpha]').content,hash:document.querySelector('meta[name=one-alpha]').dataset.build,
+ expect(p.locator('#one-mobile strong')).to_contain_text('Uruchomiono')
+ a=p.evaluate(r"""()=>({ver:document.querySelector('meta[name=one-alpha]').content,hash:document.querySelector('meta[name=one-alpha]').dataset.build,
  css:getComputedStyle(document.getElementById('one-mobile')).getPropertyValue('--proba'),
  raport:document.getElementById('parametr')?.textContent??'',jasny:document.getElementById('ds-jasny').checked,
  pliki:performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname).filter(x=>/\.(css|mjs)$/.test(x))})""")

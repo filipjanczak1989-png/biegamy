@@ -11,7 +11,7 @@ panel.innerHTML=`<summary><span>BiegaMy · ${current.version}</span><b>Aktualiza
 <button type="button">Sprawdź teraz</button><button type="button">Później</button></div>
 <p id="a-install"></p><button id="a-add" type="button" hidden>Zainstaluj BiegaMy</button>
 <details><summary>Diagnostyka telefonu</summary><p id="a-info"></p></details></div>`
-document.querySelector('header').after(panel)
+;(document.querySelector('body>aside[role=status]')??document.querySelector('header')).after(panel)
 const el=s=>panel.querySelector(s)
 const [apply,check,later]=panel.querySelectorAll('button')
 const info=s=>el('strong').textContent=s
