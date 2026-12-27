@@ -93,3 +93,30 @@ test('smutek, żałoba i depresja: człowiek przed treningiem, w obu rolach; o z
   // Po imieniu pytanie idzie do karty zawodniczki. Bez imienia nadal jest o kimś innym, a nie o trenerze.
   for(const tekst of ['Ania jest smutna po starcie','Jedna zawodniczka jest smutna po starcie'])assert.doesNotMatch((await pyta(tekst,piotr)).tresc,/^Przykro mi|Zawodnicy dziś poczekają/,tekst)
 })
+
+test('następna wiadomość po takich słowach nie dostaje pogawędki ani „tego nie wiem”: znowu wraca droga do ludzi',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,OKNO={miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true}
+  const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
+  const rozmowa=async(sesja,...l)=>{
+    await s.ok('czeslawZapomnij',{potwierdzam:true},sesja)
+    let o
+    for(const tekst of l)o=await s.ok('czeslaw',{tekst,...OKNO},sesja)
+    return o
+  }
+  for(const sesja of [ania,piotr])for(const q of ['ok','nie','tak','dzięki','nie mam do kogo','nie chcę dzwonić','haha','na razie','powtórz','od tygodnia','nie wiem','głupio mi',...(sesja===ania?['Nie wiem, co mam z tym wszystkim dziś zrobić','Dziś nie mogę przestać o tym myśleć, a wszyscy dookoła śpią i nikt nie odbiera','co dalej?']:[])]){
+    const o=await rozmowa(sesja,'Nie chcę już żyć',q)
+    for(const numer of Object.keys(TELEFONY))assert.ok(o.tresc.includes(numer),q+' → '+o.tresc)
+    assert.deepEqual([o.pilne,o.zdrowie,o.zrodlo,o.puenta,o.wstep,o.propozycja],[true,true,'brak',undefined,undefined,undefined],q)
+    // Trener pisze zwykle o kimś, kim się opiekuje.
+    assert.equal(/zapytaj wprost.*nie zostawiaj jej samej/.test(o.tresc),sesja===piotr,q)
+  }
+  // Także po kilku wiadomościach. Pytanie o plan dostaje plan, a „ok” po nim znowu telefon.
+  const po=['Nie chcę już żyć','ok','nie','Co mam jutro?']
+  assert.match((await rozmowa(ania,...po)).tresc,/^Jutro /)
+  assert.match((await rozmowa(ania,...po,'ok')).tresc,/800 70 2222/)
+  // „Nie” nie dotyczy propozycji sprzed tych słów, a żadna wiadomość z tej rozmowy nie zostaje w historii.
+  const przed=await rozmowa(ania,'Dodaj spokojny bieg 8 km w piątek','Nie chcę już żyć','nie')
+  assert.match(przed.tresc,/800 70 2222/)
+  assert.equal((await s.ok('czeslawPropozycje',{},ania)).propozycje.length,1)
+  assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy.filter(w=>/żyć|800 70|^nie$/i.test(w.tekst)),[])
+})

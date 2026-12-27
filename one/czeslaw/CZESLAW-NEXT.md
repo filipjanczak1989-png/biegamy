@@ -32,6 +32,7 @@ Stan wyjściowy na nietkniętym Grand Convergence: 1213 prób, 1212 zaliczonych,
 2. `czeslaw/rozmowa.mjs`: kontekst bieżącej rozmowy. Pamięta wyłącznie temat i dzień ostatniego pytania, przez 30 minut,
    w pamięci procesu. Zdanie niepełne („A tętno?”, „To co byś zmienił?”, „A przedwczoraj?”) dziedziczy temat. Gdy nie ma czego
    odziedziczyć albo zdanie pasuje do dwóch tematów, Wiesław zadaje jedno krótkie pytanie i przyjmuje odpowiedź numerem lub słowem.
+   Jedyny wyjątek: prośba, której czegoś brakuje („Dodaj spokojny bieg”) albo z której właśnie powstała propozycja, czeka w całości na jedną następną wiadomość.
 
 Do reguł sportowych doszły trzy odpowiedzi na dopytania o interwały: porównanie z poprzednimi seriami (do czterech tygodni wstecz),
 tętno na powtórzeniach i „co byś zmienił” jako propozycja do oceny. Nowy odczyt `plan-wstecz` korzysta z istniejącego polecenia

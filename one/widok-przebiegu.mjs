@@ -268,6 +268,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
     d.ontoggle=()=>{
       if(!d.open||d.children.length>1)return
       const b=el(d,'div','Szukam tego treningu w dzienniku…')
+      let gotowe=false
       przycisk.wykonaj(async()=>{
         const wpisy=[]
         for(let od=0,i=0;i<40;i++){
@@ -277,6 +278,7 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
           od=r.dalej
         }
         b.textContent=''
+        gotowe=true
         if(!wpisy.length)return el(b,'p','W dzienniku nie ma treningu z tego dnia. Dodaj go najpierw, wtedy komentarz będzie miał swoje miejsce.')
         const w=lista(b,'Trening w dzienniku',wpisy.map(x=>[x.dostawca+'/'+x.id,[x.rodzaj??'Bieg',x.metry?km(x.metry):zegar(x.czas)].join(' · ')]),wpisy[0].dostawca+'/'+wpisy[0].id),t=el(el(b,'label','Komentarz'),'textarea')
         Object.assign(t,{maxLength:300,rows:2,required:true})
@@ -288,7 +290,8 @@ export async function widokPrzebiegu(cel,{root,el,przycisk,lista,api}){
           t.value=''
           return 'Komentarz jest przy treningu w dzienniku.'
         },'glowny')
-      })
+      // Bez odpowiedzi serwera i w trakcie innej czynności formularz się zamyka, żeby następne otwarcie zaczęło od nowa.
+      }).finally(()=>{if(!gotowe){b.remove();d.open=false}})
     }
   }
 }

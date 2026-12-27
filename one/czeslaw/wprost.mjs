@@ -72,6 +72,8 @@ function startZNazwy(l,t){
   return l.find(x=>plaski(x.nazwa).split(/[^a-z0-9]+/).some(n=>n.length>=4&&!OGOLNE_NAZWY.has(n)&&slowa.some(s=>s.length>=4&&s.startsWith(rdzen(n)))))??null
 }
 async function start(t,daj,oryginal){
+  // „Dodaj start Bieg Noworoczny 1 stycznia 10 km” to prośba, a nie pytanie o starty w styczniu.
+  if(/\b(dodaj|zaplanuj|wpisz|dopisz)\w* (mi )?(start|zawod|bieg na|udzial)/.test(t))return null
   const oCelu=/\b(cel|celu|celuje|celuj\w*|na ile|jaki czas|w jakim czasie|ile (chce|mam) pobiec)\b/.test(t),kiedy=/\bkiedy\b|\bktorego\b|\bile (dni|zostalo|tygodni)\b|\bza ile\b|\bjaka data\b/.test(t)
   // Nazwa własna po słowie „Bieg”, „Maraton” i podobnych: start, którego w danych może nie być.
   const nazwany=/(^|\s)(Bieg|Półmaraton|Maraton|Cross|Ultra|Dycha|Piątka|Parkrun|Memoriał|Puchar)\p{Ll}*\s+(\p{Lu}\p{Ll}+)/u.exec(oryginal)

@@ -82,6 +82,25 @@ test('żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w 
   assert.ok(zdarzenia.filter(z=>z.nowa).length<=8,'dziesięć tygodni powiadomień nie czeka jako nowe')
 })
 
+// Powyższa próba dogania dwa ostatnie dni, więc to, co sprawdza, zależy od dnia tygodnia. Tu zawsze mija poniedziałek, a z nim zapisy na cały nowy tydzień.
+test('studio zamknięte w piątek i otwarte we wtorek: żadnej odmowy, a piątkowy trening Filipa nie czeka na odpowiedź',async t=>{
+  const katalog=mkdtempSync(join(tmpdir(),'one-zywe-')),piatek='2026-12-11'
+  let L
+  t.after(async()=>{
+    await L?.zamknij()
+    rmSync(katalog,{recursive:true,force:true})
+  })
+  for(const d of [piatek,'2026-12-15']){
+    const w=zbuduj(katalog,Date.parse(d+'T14:00:00Z'))
+    assert.deepEqual([w.status,odmowy(w.stdout)],[0,[]],d+' '+w.stdout+w.stderr)
+  }
+  L=await otworz(katalog,kontaOsob(katalog,OSOBY),{budowa:true})
+  const post=async(typ,q,s)=>(await fetch(L.adres+'/v1',{method:'POST',headers:{origin:L.adres,'content-type':'application/json'},body:JSON.stringify({typ,q,...s})})).json()
+  const {zeton}=await post('wejscie',{typ:'zaloguj',dostawca:'test',dowod:L.testowy.wystaw('sub-filip',{waznosc:3600000})}),{sesja}=await post('wejscie',{typ:'wejdz',org:ORG,rola:'zawodnik',zeton})
+  const {rewizja}=await post('kontekst',{},{sesja}),{jednostki}=await post('tydzienPlanu',{od:poniedzialek(piatek)},{sesja,rewizja})
+  assert.deepEqual(jednostki.filter(j=>j.data===piatek).map(j=>j.stan),['wykonany'])
+})
+
 test('start żywego laboratorium: osoby do wyboru, ten komputer i nic poza nim; inne wydanie nie dotyka cudzego studia',async t=>{
   const katalog=mkdtempSync(join(tmpdir(),'one-zywe-'))
   let sprzatanie

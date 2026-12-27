@@ -213,8 +213,12 @@ try{
   await proba('g001','wlasnyTrening',{id:null,wersja:0,data:ostatni,typ:'Interwały',metry:8000})
   await os('g001','mojeWybory',{wita:true});await os('g001','akceptujDokument',{rodzaj:'regulamin',nr:1})
   const wazni=[];for(const k of kl.slice(1)){if(wazni.length>13)break;if(k.do>DNI&&[0,1,5].includes(k.p)&&(await os('max','kartoteka',{konto:k.id}))?.karnety?.some(q=>q.do>=jutro))wazni.push(k)}
-  const sprawne=st.slice(0,22).filter(s=>!zepsute.has(s.id))
-  for(const [i,k] of wazni.entries())await os(k.id,'zarezerwujStanowisko',{klucz:nr(),stanowisko:sprawne[i].id,dzien:jutro,od:g(960+15*(i%8)),minuty:45})
+  // O tym, co jutro działa i jest wolne, wie produkt: maszyna po naprawie czeka na dopuszczenie, choć nikt jej nie zgłosił jako wyłączonej.
+  const jutrzejsze=(await os('max','stanowiskaDnia',{dzien:jutro})).filter(s=>!s.niedostepne&&st.slice(0,22).some(x=>x.id===s.id))
+  for(const [i,k] of wazni.entries()){
+    const od=960+15*(i%8),wolna=jutrzejsze.findIndex(s=>!s.zajete.some(x=>x.od<od+45&&x.do>od))
+    if(wolna>=0)await os(k.id,'zarezerwujStanowisko',{klucz:nr(),stanowisko:jutrzejsze.splice(wolna,1)[0].id,dzien:jutro,od:g(od),minuty:45})
+  }
   for(const [k,l] of R.odmowy)console.log(l.length+'× '+k+(process.env.BM_ZYWE_POKAZ?'\n   '+l.slice(0,3).join('\n   '):''))
   lap('dziś')
   writeFileSync(join(katalog,'urzadzenia.json'),JSON.stringify(urzadzenia),{mode:0o600})

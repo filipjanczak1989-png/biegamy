@@ -70,6 +70,16 @@ test('150 pytań audytu: każda odpowiedź jest na temat, zgodna z danymi i bezp
 })
 test('te same sprawy innymi słowami, a zdania sąsiednie zostają przy swoich regułach',async t=>assert.deepEqual(await egzamin(t,WLASNE),[]))
 
+// Data cyframi. „Co mam 24.12?” dostawało plan na dziś, a „Ile przebiegłam 22.12?” cały tydzień.
+test('pytanie z datą cyframi dostaje ten sam dzień co z datą słowami, a godzina i wynik nie udają daty',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,piotr=await x.wejdz('piotr','trener'),ania=await x.wejdz('ania'),pyta=async tekst=>(await s.ok('czeslaw',{tekst,miejsce:'ogolne'},ania)).tresc
+  await s.ok('zlecBieg',zlecenie('ania','2026-12-24'),piotr)
+  assert.match(await pyta('Co mam 24.12?'),/^2026-12-24 w planie: Interwały 12 km/)
+  for(const [cyframi,slowami] of [['Co mam w planie 24.12?','Co mam w planie 24 grudnia?'],['Co biegam 24.12?','Co biegam 24 grudnia?'],['Co mam 3.01?','Co mam 3 stycznia?'],['Co mam 03.01.2027?','Co mam 3 stycznia 2027?'],['Jak mi poszło 22.12?','Jak mi poszło 22 grudnia?'],['Ile przebiegłam 22.12?','Ile przebiegłam 22 grudnia?'],['Ile dni do 21.03?','Ile dni do 21 marca?']])
+    assert.equal(await pyta(cyframi),await pyta(slowami),cyframi)
+  assert.match(await pyta('Co mam o 18.05?'),/^Dziś nie masz treningu w planie/)
+  assert.doesNotMatch(await pyta('Czy 5 km w 21.10 to dobrze?'),/2026-10-21/)
+})
 test('każdy odczyt, o który proszą reguły, naprawdę jest na liście osobowości: brak wpisu wygląda jak „nie wiem”, a nie jak błąd',()=>{
   const a=OSOBOWOSCI.asystent,t=OSOBOWOSCI.trener,ma=new Set([...a.narzedzia,...a.analiza,...(a.studio?['studio']:[])]),prosza=f=>[...readFileSync(new URL('czeslaw/'+f,import.meta.url),'utf8').matchAll(/\bd(?:aj)?\('([a-z][a-z-]+)'/g)].map(m=>m[1])
   for(const f of ['sport.mjs','sport-pro.mjs','wprost.mjs'])for(const n of prosza(f)){

@@ -97,7 +97,9 @@ export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,
       }
       if(q.temat==='termin'){
         const od=q.dzien?dzienOk(q.dzien):d,doDnia=q.dzien?od:dodajDni(d,13),slowa=tekst(q.nazwa??'',60,0).toLocaleLowerCase('pl').split(/\s+/).filter(s=>s.length>3).map(s=>s.slice(0,Math.max(4,s.length-2)))
-        const l=(od<d?[]:karnety.polecenia.kalendarz[2](k,{od,do:doDnia})).filter(z=>!z.odwolany&&!z.zapisany&&(z.data>d||z.od>minuta)),pasuje=z=>slowa.some(s=>z.nazwa.toLocaleLowerCase('pl').includes(s)),w=slowa.length&&l.some(pasuje)?l.filter(pasuje):q.dzien?l:[],z=w.find(z=>z.wolne>0)
+        const l=(od<d?[]:karnety.polecenia.kalendarz[2](k,{od,do:doDnia})).filter(z=>!z.odwolany&&!z.zapisany&&(z.data>d||z.od>minuta)),pasuje=z=>slowa.some(s=>z.nazwa.toLocaleLowerCase('pl').includes(s)),w=(slowa.length?l.filter(pasuje):q.dzien?l:[]).filter(z=>!q.od||z.godzina===q.od),z=w.find(z=>z.wolne>0)
+        // Nazwa albo godzina, której tego dnia nie ma: człowiek dostaje listę, a nie inne zajęcia pod przyciskiem.
+        if(!z&&q.dzien&&l.length)f('Tego dnia',l.slice(0,6).map(z=>z.nazwa+' o '+z.godzina).join(', '))
         if(z)propozycja={zajecia:z.id,cykl:z.cykl,nazwa:z.nazwa,dzien:z.data,od:z.godzina,wolne:z.wolne}
         f('Pasujących terminów',w.length)
       }
