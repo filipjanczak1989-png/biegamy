@@ -70,7 +70,8 @@ def gate(root, sha, now=None):
             for r in rows
         ):
             return "INCOMPLETE"
-        return "APPROVE WITH CONDITIONS" if any(r["open"] for r in rows) else "PASS"
+        # Legacy aggregate has no executable proof per scope. Never auto-release.
+        return "REVIEW"
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return "INCOMPLETE"
 

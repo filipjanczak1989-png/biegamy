@@ -11,6 +11,8 @@ suites = {
     ],
     "one": [
         "product-first.test.mjs",
+        "zywe-tydzien.test.mjs", "zywienie.test.mjs", "dziennik-jedzenia.test.mjs",
+        "zawody.test.mjs", "heritage-medale.test.mjs", "heritage-spolecznosc.test.mjs", "jedno-konto.test.mjs",
         "identity.test.mjs",
         "fabianka.test.mjs",
         "odznaki.test.mjs",

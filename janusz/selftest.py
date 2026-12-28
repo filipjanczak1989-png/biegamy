@@ -211,7 +211,7 @@ def run(out):
             put(t / "qualification.json", dict(sha=sha, rows=r))
             return gate(t, sha, now)
 
-        if review(rows) != "PASS":
+        if review(rows) != "REVIEW":
             raise ValueError("Brama bazowa")
         for label, patch, expected in [
             ("SHA", dict(sha="0" * 40), "INCOMPLETE"),

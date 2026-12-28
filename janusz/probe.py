@@ -9,7 +9,14 @@ HERE = Path(__file__).resolve().parent
 def put(path, value):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(value, ensure_ascii=False, indent=1), encoding="utf8")
-    tmp.replace(path)
+    for attempt in range(8):
+        try:
+            tmp.replace(path)
+            break
+        except PermissionError:
+            if attempt == 7:
+                raise
+            time.sleep(.025 * 2**attempt)
 
 
 def git(root, *args):

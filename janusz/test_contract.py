@@ -85,11 +85,11 @@ class Contract(unittest.TestCase):
                 put(root / "qualification.json", dict(sha=sha, rows=rows))
                 return gate(root, sha, 40)
 
-            self.assertEqual(review(), "PASS")
+            self.assertEqual(review(), "REVIEW")
             self.assertEqual(gate(root, "b" * 40, 40), "INCOMPLETE")
             self.assertEqual(gate(root, sha, 100000), "STALE")
             rows[1]["open"] = ["P2"]
-            self.assertEqual(review(), "APPROVE WITH CONDITIONS")
+            self.assertEqual(review(), "REVIEW")
             rows[2]["open"] = ["P0"]
             self.assertEqual(review(), "BLOCK")
             rows[2]["open"] = []
