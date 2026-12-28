@@ -62,6 +62,11 @@ with sync_playwright() as pw:
  print('brak PL',p.locator('.cz-kontekst').inner_text())
  assert 'Brak lokalnego głosu' in p.locator('.cz-kontekst').inner_text() and p.evaluate('said.length===3')
  mic.click();czekaj('starts===5')
+ p.evaluate("r.onresult({results:[[{transcript:'Dokończ jutro'}]]});r.onerror({error:'network'});r.onend()")
+ assert pole.input_value()=='Dokończ jutro' and p.evaluate("track.readyState==='ended'&&said.length===3")
+ print('Szkic po błędzie STT zachowany')
+ pole.fill('')
+ mic.click();czekaj('starts===6')
  q=b.new_page();q.bring_to_front();p.wait_for_timeout(500);print('visibility',p.evaluate('document.visibilityState'))
  if not p.evaluate('document.hidden'):
   print('syntetyczne visibilitychange');p.evaluate("Object.defineProperty(document,'hidden',{value:true});document.dispatchEvent(new Event('visibilitychange'))")

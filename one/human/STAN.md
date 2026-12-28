@@ -10,3 +10,5 @@ Astra Cloud II • odrębna gałąź do przekazania Klaudiuszowi II. Baza 6dc693
 5. Poprawiono odczyt tematu w ekranie pamięci po rozdzieleniu sesji i przywrócono obsługę drugiej części polecenia z negacją. Testy 262/262 i 16/16. Wydzielony kontrakt ekranów jest propozycją dla hostów, nie rozszerza API. Próba lokalnego Qwen Q4_K_M w izolacji dała tylko 1/15 poprawnych kodów w wymaganym formacie, w tym 1/3 alarmów. Nie podłączono modelu do One. Dodatkowe trudne rozmowy obnażają mylenie różnicy wyników z czasem ostatniego biegu.
 
 6. Poprawiono mylenie różnicy i tempa z czasem biegu, zwrot „Wiechu”, pożegnania i skróty stylu. 266 testów oraz 16 prób izolacji i zgód przeszło. 1700 tur w 200 dialogach oraz 500 historycznych pytań to 727 różnych sformułowań. W 125 dopytaniach po alarmie 47 → 125 odpowiedzi spełnia mechaniczne kryterium. Nie jest to ocena lekarza ani ślepa próba człowieka. Odbiór fizyczny pozostaje otwarty.
+
+7. Zachowanie fragmentu po błędzie STT i opcjonalne podsumowanie diagnostyki z warsztatu. Sprawdzone w przeglądarce z atrapami Web Speech oraz 64 testami modułów głosu i mobile. Głos syntetyczny testowy nie potwierdza fizycznego odsłuchu.

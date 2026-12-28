@@ -259,7 +259,9 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
         if(stt!==r)return
         const kod=Object.hasOwn(przyczyny,e.error)?e.error:'inne'
         pomiar.blad='stt-'+kod
-        stop((przyczyny[kod]??'Błąd rozpoznawania offline')+' · mikrofon wyłączony')
+        const zachowaj=szkic&&widac()&&kompakt
+        stop((przyczyny[kod]??'Błąd rozpoznawania offline')+(zachowaj?' Sprawdź tekst przed wysłaniem.':'')+' · mikrofon wyłączony')
+        if(zachowaj)pole.value=szkic
       }
       r.onend=()=>{
         if(stt!==r)return
@@ -376,7 +378,16 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
       return w=>{
         if(!w){if(n===nr){etap('bladOne');stop('Nie udało się odpowiedzieć')};return}
         if(!p.isConnected||n!==nr)return
-        etap('odpowiedz');etap('wyswietlono');ostatnia=w.tresc??w.czesci?.map(c=>c.tekst).join(". ")??"";powtorz.disabled=!glos()||!ostatnia
+        etap('odpowiedz')
+        // Mechanizm i zakres odczytów zwraca tylko warsztat. Bez treści, danych i nazw narzędzi.
+        if(pomiar){
+          const d=w.diagnostyka
+          pomiar.intencja=d?.intencja?'rozpoznana':d?'nieustalona':'brak śladu'
+          pomiar.kontekst=d?.narzedzia?.length?'odczyty One':d?'bez odczytów':'brak śladu'
+          if(Number.isFinite(d?.ms))pomiar.serwer=d.ms
+        }
+        etap('wyswietlono')
+        ostatnia=w.tresc??w.czesci?.map(c=>c.tekst).join(". ")??"";powtorz.disabled=!glos()||!ostatnia
         p.dataset.odpowiedzMs=Math.round(performance.now()-start)
         if(n!==nr||!widac())return
         if(kompakt&&!glosowe||!ostatnia||!auto.checked)return stop('Odpowiedź gotowa · mikrofon wyłączony')
