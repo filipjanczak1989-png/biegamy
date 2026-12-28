@@ -146,7 +146,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
         return powiaz({dostawca:'aktywnosc',id},'Trening zapisany w dzienniku jako wykonanie planu.')
       },'glowny')
     }
-    if(j.stan!=='niewykonany'&&j.data<=dzis())przycisk(blok,'Nie zrobiłem lub nie zrobiłam',()=>zmien('wykonanieTreningu',{...q,stan:'niewykonany',dostawca:null,wpis:null},'Zapisano: trening niewykonany.'))
+    if(j.stan!=='niewykonany'&&j.data<=dzis())przycisk(blok,'Oznacz jako pominięty',()=>zmien('wykonanieTreningu',{...q,stan:'niewykonany',dostawca:null,wpis:null},'Zapisano: trening niewykonany.'))
   }
   function przesun(blok,t,j){
     const d=el(blok,'details','','reczny')
@@ -269,7 +269,11 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     if(kalendarz)miesiac(spis,{od:t.od,k:kalendarz,siatka:spis,opisz:opisWpisu,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
     const wybierz=dzien=>{
       wybor=dzien
-      if(prosto)pozycja.od=dzien
+      if(prosto){
+        pozycja.od=dzien
+        const dodaj=root.querySelector('[data-dodaj-dzien]')
+        if(dodaj)dodaj.hidden=dzien>t.dzis
+      }
       for(const d of siatka.children)d.hidden=d.dataset.dzien!==dzien
       for(const [i,b] of [...pas.querySelectorAll('button')].entries())b.setAttribute('aria-pressed',String(dodaj(t.od,i)===dzien))
     }
@@ -346,15 +350,21 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
           const b=el(d,'button','Zapisz aktywność')
           b.onclick=()=>root.pf.dodaj(dzien)
         }
-        const pytanie=el(d,'button','Zapytaj o dzień')
+        if(root.pf.trasy?.includes('Wiesław')){
+          const pytanie=el(d,'button','Zapytaj o dzień')
         pytanie.onclick=async()=>{
           await root.pf.idz('Wiesław',undefined,dzien)
           const pole=document.querySelector('main .cz-pisz input')
           if(pole){pole.value='Co mam w planie '+dzien+'?';pole.focus({preventScroll:true})}
         }
+        }
         if(!t.sam)formularzWlasny(d,t,null,dzien)
       }
       wybierz([wybor,t.dzis].find(x=>x>=t.od&&x<=t.do)??t.od)
+      if(root.pf.dzienNaStart){
+        delete root.pf.dzienNaStart
+        siatka.querySelector('[data-dzien]:not([hidden]) h3').dataset.wybrany=''
+      }
     }
     if(kalendarz?.brakuje.length)el(spis,'p','Nie wczytano: '+kalendarz.brakuje.join(', ')+'. Odśwież widok za chwilę.','uwaga')
     if(t.sam&&!cel)el(spis,'p','Jesteś swoim trenerem lub trenerką. Plan zmienisz w kalendarzu, w roli trenera.')

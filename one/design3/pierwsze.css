@@ -272,3 +272,16 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 :root body main.pf .pf-komentarz label input{display:block;width:100%;font-size:16px}
 :root body main.pf .pf-komentarz>button:last-child{order:1}
 :root body main.pf .pf-komentarz>button:first-of-type{order:2;background:none;border:0}
+
+/* Dzisiaj: plan i forma pod kciukiem, jutro przed odprawą. */
+.pf .pf-today{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+:root body main.pf .pf-today .pf-forma{color:white;background:#101216d9;border:1px solid #ffffff99;min-height:48px;padding:10px 14px;border-radius:32px}
+.pf .pf-grid>.pf-side{grid-column:2;grid-row:1/3}
+.pf .pf-grid>.pf-next{grid-column:1;align-self:stretch;white-space:normal;overflow-wrap:anywhere}
+:root body main.pf .pf-screen :is(button,summary){scroll-margin-block:72px 100px}
+:root body main.pf .pf-screen :is(input,textarea,select){scroll-margin-block:80px 130px}
+@media(max-width:760px){
+ .pf .pf-grid>.pf-side{grid-column:1;grid-row:auto}
+ :root body main.pf .pf-today button{font-size:14px;padding-inline:12px}
+ :root body main.pf .pf-screen :is(input,textarea,select){font-size:max(16px,1rem)}
+}

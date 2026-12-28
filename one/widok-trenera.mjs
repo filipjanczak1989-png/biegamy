@@ -94,8 +94,8 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
     const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
     const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
     s.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pokazGrupe.click()}}
-    if(szukaj||filtr||grupa)przycisk(belka,'Wyczyść filtry',()=>{
-      grupa=filtr=szukaj='';strona=0;return pokaz()
+    if(szukaj||filtr||grupa||sortuj!=='uwaga')przycisk(belka,'Wyczyść filtry',()=>{
+      grupa=filtr=szukaj='';sortuj='uwaga';strona=0;return pokaz()
     })
     if(document.documentElement.hasAttribute('data-beta')){
       widoki??=(await api('teczka',{rodzaj:'widok'})).wpisy

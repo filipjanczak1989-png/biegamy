@@ -63,6 +63,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  const stan=()=>root.dataset.ekran||DOM
  const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:ludzie.includes(stan())?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
  function dodaj(data){
+   if(data>dzien)data=dzien
    const okno=el(root,'dialog','','pf-add')
    okno.setAttribute('aria-label','Dodaj aktywność')
    const komunikat=el(okno,'output')
@@ -127,6 +128,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    okno.querySelector('details').open=true
    const dataBiegu=okno.querySelector('input[type=date]')
    dataBiegu.value=data||dzien
+   dataBiegu.max=dzien
    const czasStartu=okno.querySelector('input[type=time]')
    const [,czasBiegu,sekundy]=okno.querySelectorAll('input[type=number]')
    let zmienionoGodzine=false
@@ -181,7 +183,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
    }
  }
- root.pf={idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
+ root.pf={trasy,idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
@@ -243,9 +245,11 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(ja){
      el(widok,'h1','Ja')
      const skr=linki(widok,['Odznaki','Kronika','Profil sportowy','Cele','Po treningu'])
+     btn(skr,'Starty i rekordy',()=>idz('Starty'))
      btn(skr,'Znajomi',()=>idz('Profil'))
      const ustawienia=rozwin(widok,'Konto i prywatność')
      btn(skr,'Ustawienia',()=>{ustawienia.open=true;cel(ustawienia)})
+     if(beta)btn(ustawienia,'Powiadomienia',()=>idz('Powiadomienia'))
      linki(ustawienia,['Profil','Mój start'])
      dostepTrenera(a,ustawienia)
      if(beta)el(ustawienia,'a','Dostępne funkcje i ograniczenia').href='/ograniczenia'
@@ -272,7 +276,12 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const grid=el(widok,'div','','pf-grid'),hero=el(grid,'section','','pf-hero')
    el(hero,'small',wynik?'Wynik dnia':pora==='Wieczór'?'Na koniec dnia':'Twój dzień')
    el(hero,'h2',tytul);el(hero,'p',opisDnia)
-   btn(hero,akcja,()=>idz(n),'pf-primary')
+   const przyciski=el(hero,'div','','pf-today')
+   btn(przyciski,akcja,()=>{
+     if(n===PLAN)root.pf.dzienNaStart=true
+     return idz(n,n===PLAN?dzien:undefined)
+   },'pf-primary')
+   btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
    celZawodnika(a,widok)
    const celKm=widok.querySelector('.cel-tygodnia')
    if(poczatek){
@@ -300,6 +309,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(pora==='Wieczór'||wynik)jutroBtn.classList.add('pf-evening')
    const inne=t.jednostki.filter(x=>x.data===dzien)
    if(inne.length>1)for(const j of inne)el(hero,'p',opis(j)+' · '+j.stan)
+   grid.append(jutroBtn)
    const boczny=el(grid,'div','','pf-side')
    void odprawa(boczny,api,przycisk,sekcja)
    const tydz=btn(boczny,'',()=>idz(PLAN),'pf-week')
@@ -320,7 +330,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      el(b,'b',[w.rodzaj||w.nazwa||w.grupa,w.metry?km(w.metry):'',w.czas?czas(w.czas):''].filter(Boolean).join(' · ')+' →')
    }else btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
    if(wynik&&w?.dzien===dzien&&w.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
-   for(const [ile,nazwa,cel] of [[info?.nowe,'Wiadomości','Wiadomości'],[info?.spolecznosc,'Powiadomienia',LUDZIE],[info?.podTreningami,'Odpowiedzi pod treningami',HIST]])if(ile)btn(dol,nazwa+' · '+ile,()=>idz(cel))
+   for(const [ile,nazwa,cel] of [[(info?.nowe||0)+(info?.znajomi||0)+(info?.odpowiedzi||0),'Wiadomości','Wiadomości'],[info?.spolecznosc,'Powiadomienia','Powiadomienia'],[info?.podTreningami,'Odpowiedzi pod treningami',HIST]])if(ile)btn(dol,nazwa+' · '+ile,()=>idz(cel))
    const zawod=st.starty.find(x=>x.dzien>dzien&&['plan','zapisany'].includes(x.stan))
    if(zawod)btn(dol,zawod.nazwa+' · '+dzienPl(zawod.dzien),()=>idz('Starty'))
    // Tylko bieżąca, autoryzowana strona. Licznik nie ujawnia autora reakcji.
@@ -347,10 +357,13 @@ export function zakladki(root,typ){
  ludzie.includes(typ)||typ==='Profil'?{'Aktualności':LUDZIE,'Znajomi':'Profil','Wiadomości':'Wiadomości','Powiadomienia':'Powiadomienia','Miasto Dobra':'Miasto Dobra'}:null
  if(grupa){
    for(const [n,t] of Object.entries(grupa)){
+     if(!root.pf.trasy.includes(t))continue
      const b=btn(w,n,()=>root.pf.idz(t))
      if(t===typ)b.setAttribute('aria-current','page')
    }
+   if(typ==='Starty')btn(w,'Medale i odznaki',()=>root.pf.idz('Odznaki'))
    if(typ==='Cele')btn(w,'Moje starty',()=>root.pf.idz('Starty'))
+   if(typ===HIST)btn(w,'Dodaj aktywność',()=>root.pf.dodaj())
    if(typ===HIST)btn(w,'Udostępnij trening',()=>{root.pf.udostepnij=true;root.pf.idz(LUDZIE)})
    if(typ==='Profil')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
    if(typ===LUDZIE){
@@ -358,12 +371,13 @@ export function zakladki(root,typ){
      btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
    }
    if(typ===PLAN){
-     btn(w,'Dodaj aktywność',()=>root.pf.dodaj(root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien))
+     btn(w,'Dodaj aktywność',()=>root.pf.dodaj(root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien)).dataset.dodajDzien=''
      btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz'))
    }
  }else if(typ===CHAT){
    btn(w,'Otwórz kalendarz',()=>root.pf.idz(PLAN))
    btn(w,'Historia treningów',()=>root.pf.idz(HIST))
  }
+ else if(typ==='Odznaki')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
  else btn(w,'Wróć do profilu',()=>root.pf.idz('Ja'))
 }
