@@ -65,3 +65,17 @@ test('Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy',asyn
    assert.deepEqual(await (await sejf(otworz().kod,owner,store,()=>s*1000)).czytaj(),pola)
  }
 })
+
+test('kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy błędnej konfiguracji',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'one-profil-')),plik=join(dir,'klucz')
+ t.after(()=>rmSync(dir,{recursive:true}))
+ const k={org:'lab',konto:'test',rola:'zawodnik',rewizja:2,notatka:'syntetyczna',tetno:143}
+ assert.throws(()=>kluczSzkicu(k,null,plik),{kod:403})
+ writeFileSync(plik,randomBytes(31),{mode:0o600})
+ assert.throws(()=>kluczSzkicu(k,2,plik),{kod:503})
+ writeFileSync(plik,randomBytes(32))
+ const wynik=kluczSzkicu(k,2,plik)
+ assert.deepEqual(Object.keys(wynik).sort(),['kod','owner'])
+ assert.equal(wynik.owner,kontekst(k))
+ assert.match(wynik.kod,/^[a-f0-9]{32}$/)
+})

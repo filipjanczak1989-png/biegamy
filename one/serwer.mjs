@@ -404,7 +404,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         wynik=p.otworz(k.id,org,rola)
       }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)
       else if(typ==='wyjdz') {p.zamknij(sesja);wynik=true}
-      else if(typ==='kluczSzkicu'&&telefon&&tozsamosc){
+      else if(typ==='kluczSzkicu'){
+        if(!telefon||!tozsamosc)throw Object.assign(Error('Brak dostępu'),{kod:403})
         res.setHeader('Cache-Control','private, no-store')
         const k=p.kontekst(sesja)
         wynik=wymagany('./alpha/mobile/klucz.mjs').kluczSzkicu(k,rewizja)
