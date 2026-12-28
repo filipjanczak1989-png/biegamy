@@ -58,7 +58,7 @@ function sasiedzi(p,data,pomin=null){
 }
 
 // Kto prowadzi siebie, układa plan w roli trenera, a serwer odmówiłby tej samej zmiany z roli zawodnika. Lepiej powiedzieć to od razu niż po „Zatwierdź”.
-const samSiebie=dzien=>({brak:[F('Prowadzisz siebie jako trener, więc plan zmieniasz w roli trenera.'),R('Przełącz się na rolę trenera w „Moje konto”, otwórz „Kalendarz”'+(dzien?' i dzień '+dzien:'')+' i zmień trening tam. Tutaj niczego nie przygotowałem, bo serwer by tego nie przyjął.')]})
+const samSiebie=dzien=>({brak:[F('Prowadzisz siebie jako trener, więc plan zmieniasz w roli trenera.'),R('Nie zmieniam Twojej roli ani planu. Jeśli chcesz edytować jako trener, wybierz tę rolę w „Moje konto” i otwórz „Kalendarz”'+(dzien?' i dzień '+dzien:'')+'.')]})
 
 // Każde działanie: wzor (kiedy pasuje), role, przygotuj(t,d,ctx) → {narzedzie,dane,konsekwencje} albo {brak} albo null.
 // Który trening z planu: dzień ze zdania, a bez dnia najbliższy tego rodzaju. Gdy pasują dwa, pyta zamiast zgadywać.

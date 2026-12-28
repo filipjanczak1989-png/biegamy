@@ -1,3 +1,4 @@
+import {wejscieDoWorld} from './laboratorium.mjs'
 import {el,ikona,rysuj} from './signature.mjs'
 import {dzienPl,km,czas,opis} from './widok-planu.mjs'
 import {wpisReczny} from './wpis-biegu.mjs'
@@ -30,6 +31,10 @@ const rozwin=(p,n)=>{const d=el(p,'details','','pf-more');el(d,'summary',n);retu
 const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:'start'})}
 export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa,k,beta,celZawodnika,dostepTrenera,odprawa,powrotZWorld,doWorld,generatorPlanu,studio,narzedzia}){
  if(signal.aborted||!nav)return
+ const jezioro=wejscieDoWorld(doWorld)
+ const skrotWorld=p=>{
+   if(jezioro)btn(p,'World · '+jezioro.oznaczenie,()=>idz('World')).dataset.drzwi='jezioro'
+ }
  let dzien,aktywny,ostatni=DOM,wybranyDzien
  // Dni zostają tylko w pamięci bieżącego konta. Historia ma wyłącznie numer kroku.
  const terminy=new Map()
@@ -41,7 +46,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
   ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
  const wejdz=async(n,d)=>{
    if(n===DOM||n==='Ja')return pokaz(n)
-   if(n==='World')return doWorld()
+   if(n==='World')return jezioro?.otworz()
    if(n==='Generator planu')return generatorPlanu()
    if(n==='Moje studio'&&studio)return studio()
    return sekcja(n,null,d)
@@ -253,7 +258,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      linki(zdrowie,['Ból i dyskomfort','Jedzenie','Dziennik żywieniowy','Sprzęt'])
      const dodatkowe=rozwin(widok,'Planowanie i aktywności')
      const l=linki(dodatkowe,['Mój dzień','Kalendarz','Historia','Siła','Porównywarka','Pojedynki'])
-     for(const nazwa of ['Generator planu','World',...(a.studio?['Moje wizyty',...(studio?['Moje studio']:[])]:[])])btn(l,etykieta[nazwa]??nazwa,()=>idz(nazwa))
+     for(const nazwa of ['Generator planu',...(a.studio?['Moje wizyty',...(studio?['Moje studio']:[])]:[])])btn(l,etykieta[nazwa]??nazwa,()=>idz(nazwa))
+     skrotWorld(l)
      await narzedzia(a,l)
      if(scena){widok.append(scena);await akcje.get('Moja historia')?.()}
      return
@@ -336,7 +342,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(a.maTrenera&&trasy.includes('Wiadomości'))btn(szybkie,'Napisz do trenera',()=>idz('Wiadomości'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
-   btn(szybkie,'World',()=>idz('World'))
+   skrotWorld(szybkie)
  }
  await root.pf.dom(doJa?'Ja':DOM)
 }

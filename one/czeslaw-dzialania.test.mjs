@@ -245,6 +245,7 @@ test('kto prowadzi siebie jako trener, nie dostaje propozycji, której serwer by
     const w=await pyta(q,true)
     assert.equal(w.narzedzie,undefined,q)
     assert.match(w.brak.map(c=>c.tekst).join(' '),/w roli trenera.*„Moje konto”.*„Kalendarz”/s,q)
+    assert.match(w.brak.map(c=>c.tekst).join(' '),/Nie zmieniam Twojej roli ani planu/,q)
     assert.ok((await pyta(q,false)).narzedzie,q+': zawodnik z trenerem dostaje propozycję jak dotąd')
   }
   assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(true),jednostki:[]}).sam,true)
