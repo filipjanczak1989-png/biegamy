@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw.
-const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs'
+const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs',S='alpha/mobile/szkic.test.mjs',M='alpha/mobile/mobile.test.mjs',R='koordynacja/wydanie.test.mjs'
 const lista=[
   // Czego dziennik nie może znać.
   ["diagnostyka.mjs","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??INNY","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??tresc",D],
@@ -76,7 +76,7 @@ const lista=[
   ["serwer.mjs","    diagnostyka?.zglos(e,{praca:'plik strony'})\n    if(res.headersSent)return res.destroy()\n","    if(res.headersSent)return res.destroy()\n",D],
   ["serwer.mjs","    if(res.headersSent)return res.destroy()\n    res.writeHead(500).end()\n","    res.writeHead(500).end()\n",D],
   // Gospodarz, nadzór, polecenie obsługi.
-  ["hosting/gospodarz.mjs","null,{wylaczone,diagnostyka:bledy})","null,{wylaczone})",H],
+  ["hosting/gospodarz.mjs","null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})","null,{wylaczone})",H],
   ["hosting/gospodarz.mjs","dziennikBledow=join(dirname(kopie),'diagnostyka')","dziennikBledow=join(kopie,'diagnostyka')",H],
   ["hosting/gospodarz.mjs","    await trwa\n    bledy.zrzut()\n","    await trwa\n",H],
   ["hosting/gospodarz.mjs","dziennik:()=>g.stan().nr,bledy:bledy.stan,","dziennik:()=>g.stan().nr,",H],
@@ -89,12 +89,22 @@ const lista=[
   ["bramka-fit.mjs","JSON.stringify([utc,metry,czas])","JSON.stringify([utc,metry,czas,wersja])",N],
   ["studio/karnety.mjs","        if(juz){wymagaj(juz.konto===konto&&juz.stanowisko===st.id,409);return {id}}\n","",N],
   ["platforma.mjs","wymagaj(pokryte&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)","wymagaj(pokryte&&!z.lista.includes(k.id),409)",N],
-  ["dziennik-aktywnosci.mjs","&&pola(stara)===pola({...w,zegarek:stara.zegarek}))return {id,nowy:false}","&&false)return {id,nowy:false}",N]
+  ["dziennik-aktywnosci.mjs","&&pola(stara)===pola({...w,zegarek:stara.zegarek}))return {id,nowy:false}","&&false)return {id,nowy:false}",N],
+  // Niezapisany bieg na telefonie, kanał wydań i rejestr, który mówi Centrum, co uruchamiać.
+  ["alpha/mobile/klucz.mjs","||k.rola!=='zawodnik'","",S],
+  ["alpha/mobile/klucz.mjs","plik?readFileSync(plik):doZamkniecia","readFileSync(plik)",S],
+  ["alpha/mobile/szkic.mjs","if(wspolne(store)||!jakas(store))return null","if(!jakas(store))return null",S],
+  ["alpha/mobile/szkic.mjs","doKiedy<=czas()||","",S],
+  ["alpha/mobile/serwer.mjs","'Cache-Control':pamiec","'Cache-Control':'no-store'",M],
+  ["alpha/mobile/serwer.mjs","['/alpha/release','/alpha/numer'].includes(req.url)","req.url==='/alpha/release'",M],
+  ["koordynacja/wydanie.mjs","&&w.odbior.kto!==w.integrator","",R],
+  ["koordynacja/wydanie.mjs","w.wersja===dzialajace.version&&w.sekwencja===dzialajace.sequence","true",R]
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
+// porównanie właściciela klucza w szkic.mjs (konto wchodzi też do nazwy i do sumy kontrolnej kopii, więc cudzy klucz niczego nie otwiera),
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=[D,H,N],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[D,H,N,S,M,R],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

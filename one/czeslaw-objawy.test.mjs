@@ -150,6 +150,9 @@ test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje plan
     assert.match(o.tresc,poczatek)
     assert.match(o.tresc,/nie znaczy, że trzeba go zrobić, gdy coś Ci dolega/,q)
   }
+  // Tak samo, gdy pytanie o plan pada innymi słowami. W ciąży zdanie odsyła do lekarza, który ją prowadzi.
+  for(const q of ['ile mam dziś biec?','pokaż mój plan','w jakim tempie mam dziś biec?'])assert.match((await rozmowa(ania,'Mam gorączkę',q)).tresc,/w planie:.*nie znaczy, że trzeba go zrobić/s,q)
+  for(const q of ['ile mam dziś biec?','Co mam jutro?'])assert.match((await rozmowa(ania,'Jestem w ciąży',q)).tresc,/w planie:.*zdecyduj z lekarzem, który ją prowadzi\.$/s,q)
   assert.doesNotMatch((await rozmowa(ania,'Co mam jutro?')).tresc,/dolega/)
   // Dokładania treningu tuż po objawie z numerem 112 Wiesław nie przygotuje. Przesunięcie i skrócenie tak. Po bólu kolana ostrzega.
   for(const q of ['Dodaj spokojny bieg 8 km jutro','Wydłuż jutrzejszy trening do 10 km'])assert.match((await rozmowa(ania,'Boli mnie w klatce',q)).tresc,/^Przerwij wysiłek.*112/,q)
