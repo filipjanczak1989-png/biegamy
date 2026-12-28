@@ -395,7 +395,9 @@ export async function tydzien({katalog,ustaw,pisz=()=>{}}){
     const poUsunieciu=await pytaj('bartek','zawodnik','treningi',{}).then(r=>r.s,e=>e.kod),slady=[]
     for(const [nazwa,plik] of Object.entries(bazy(katalog))){
       const db=new DatabaseSync(plik,{readOnly:true})
-      try{for(const {name} of db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all())if(/Bartek Dąb|31240|31200/.test(JSON.stringify(db.prepare('SELECT * FROM "'+name+'"').all().map(w=>Object.values(w).filter(v=>typeof v!=='object')))))slady.push(nazwa+'.'+name)}finally{db.close()}
+      try{for(const {name} of db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all())for(const w of db.prepare('SELECT * FROM "'+name+'"').all())for(const [pole,v] of Object.entries(w))
+        // Dystans szukany jako cała liczba: pięć cyfr trafia się też w losowym skrócie i dawało fałszywy alarm (Janusz III, ea8fa7f4).
+        if(v!==null&&typeof v!=='object'&&/Bartek Dąb|(?<![\p{L}\p{N}])(?:31240|31200)(?![\p{L}\p{N}])/u.test(String(v)))slady.push(nazwa+'.'+name+'.'+pole)}finally{db.close()}
     }
     const zespol=(await ok('filip','trener','panelTrenera',{})).osoby.map(a=>a.id)
     await wieczorBezTrenera()

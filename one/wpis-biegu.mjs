@@ -36,13 +36,13 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const alpha=!!globalThis.document?.querySelector?.('meta[name=one-alpha]')
   const wynik=detail=>{if(alpha)dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))}
   let zamknijSzkic
-  if(globalThis.document?.documentElement?.hasAttribute?.('data-beta')){
-    import('/szkic.mjs').then(({szkic})=>{
-      zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj],api)
-    }).catch(()=>el(pole,'p','Nie mogę teraz zachować kopii wpisu. Nie zamykaj formularza przed zapisem.'))
-  }
   const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
   nagrody.type='checkbox'
+  if(globalThis.document?.documentElement?.hasAttribute?.('data-beta')){
+    import('/szkic.mjs').then(({szkic})=>{
+      zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj,nagrody],api)
+    }).catch(()=>el(pole,'p','Nie mogę teraz zachować kopii wpisu. Nie zamykaj formularza przed zapisem.'))
+  }
   if(document.documentElement.dataset.soul){
     nagrody.checked=true
     const a=el(pole,'button','Wybierz ulicę przed biegiem');a.type='button'

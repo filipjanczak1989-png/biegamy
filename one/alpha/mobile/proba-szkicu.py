@@ -242,6 +242,48 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         print('OK schowany formularz: krótki limit od chwili oznaczenia urządzenia', flush=True)
         c.close()
 
+        # 3d. PA3-F1 i dwa formularze naraz: każda karta ma własną kopię, wyłączone sprawdzanie odznak wraca wyłączone, nowy wpis nie zastępuje dawnego.
+        c, karta = telefon('dwa-formularze')
+        a, b = karta(), karta()
+        nagrody = lambda s: s.get_by_label(re.compile('^Po zapisie sprawdź odznaki')).filter(visible=True).first
+        for x, km, m, start in ((a, '4.11', '21', '08:10'), (b, '6.22', '33', '10:10')):
+            x.bring_to_front()
+            wejdz(x, url, 'Kasia')
+            wpisz(x, km, m, start)
+            expect(x.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+            assert not x.locator('.alpha-odzysk:visible').count(), 'żywy wpis z innej karty nie jest porzucony'
+        nagrody(a).set_checked(False)
+        for x, km in ((a, '4.12'), (b, '6.23'), (a, '4.13')):
+            x.bring_to_front()
+            x.locator('[data-pole=dystans]:visible').first.fill(km)
+            x.wait_for_timeout(400)
+            expect(x.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+        assert a.evaluate(kopii) == 2, 'dwa formularze, dwie kopie'
+        foto(a, '5d-dwie-karty')
+        a.close()
+        b.close()
+        trzecia = karta()
+        wejdz(trzecia, url, 'Kasia')
+        trzecia.wait_for_timeout(1500)
+        wpisz(trzecia, '9.99', '59', '12:10')
+        expect(trzecia.locator('.alpha-odzysk:visible')).to_contain_text('Masz niedokończone biegi (2). Najnowszy: 4,13 km')
+        expect(trzecia.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+        assert trzecia.evaluate(kopii) == 3, 'nowy wpis ma własne miejsce'
+        foto(trzecia, '5e-trzeci')
+        klik(trzecia, 'Przywróć ten bieg')
+        expect(trzecia.locator('[data-pole=dystans]:visible').first).to_have_value('4.13')
+        assert not nagrody(trzecia).is_checked(), 'wyłączone sprawdzanie odznak zostaje wyłączone'
+        assert trzecia.evaluate(kopii) == 2
+        klik(trzecia, 'Sprawdź bieg')
+        klik(trzecia, 'Zapisz bieg ręczny')
+        trzecia.wait_for_timeout(2500)
+        foto(trzecia, '5f-po-zapisie')
+        assert [zapisane(trzecia, 4130), trzecia.evaluate(kopii)] == [1, 1], 'po zapisie zostaje tylko drugi bieg'
+        trzecia.close()
+        dokoncz(c, karta, '6.23', '33', 6230)
+        print('OK dwa formularze naraz: dwie kopie, oba biegi zapisane po jednym razie, wybór odznak zachowany', flush=True)
+        c.close()
+
         # 4. Trener układa prawdziwy plan siłowy: wiele pól, dwa bloki, zmieniona kolejność ćwiczeń. Sieć znika na pół godziny.
         c, karta = telefon('trener')
         t = karta()
