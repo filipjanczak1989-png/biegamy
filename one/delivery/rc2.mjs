@@ -1,3 +1,4 @@
+import {zapas} from './dowody.mjs'
 import {potwierdzSerwer} from './kontrola-wydania.mjs'
 import {info,sprawdzBiezace} from './rejestr.mjs'
 import archiwum from './archiwum-one.json' with {type:'json'}
@@ -131,7 +132,7 @@ export function przegladarka(profil,test,adres,oknoOne=false){
     if(czat==='mirror')return czekaj(()=>js("!!document.querySelector('#tryb')?.textContent && !!document.querySelector('#kamera')"))
     await czekaj(()=>js(czat?"!!document.querySelector('.konta button')":"!!document.querySelector('.osoby article button')"))
   }
-  async function osoba(nazwa,jako){
+  async function osoba(nazwa,jako,pierwszyOdczyt=false){
     if(!await js(`(()=>{
       if(location.origin+'/'!==${JSON.stringify(adres)})return false
       const a=[...document.querySelectorAll('.osoby article')].find(a=>a.querySelector('h3').textContent===${JSON.stringify(nazwa)})
@@ -139,7 +140,20 @@ export function przegladarka(profil,test,adres,oknoOne=false){
       b?.click()
       return !!b
     })()`))throw Error('Brak osoby próbnej')
-    await czekaj(()=>js("!!document.querySelector('header select')&&!document.querySelector('header select').closest('[inert]')&&!!document.querySelector('main h1,main h2')&&!document.querySelector('main').inert"))
+    // Tylko pierwsze otwarcie syntetycznego konta, przed edycją. Odśwież raz widok, nigdy zapis.
+    let ponowiono=false
+    await czekaj(async()=>{
+      if(pierwszyOdczyt&&!ponowiono&&await js(`(()=>{
+        const m=document.querySelector('main')
+        if(!m||m.inert||m.querySelector('input,textarea,form')||!m.innerText.includes('Sprawdź połączenie')||!document.body.innerText.includes('Dane się zmieniły'))return false
+        const b=[...m.querySelectorAll('button')].find(x=>x.textContent.trim()==='Odśwież')
+        if(!b)return false
+        b.click()
+        return true
+      })()`)){ponowiono=true;return false}
+      return js("!!document.querySelector('header select')&&!document.querySelector('header select').closest('[inert]')&&!!document.querySelector('main h1,main h2')&&!document.querySelector('main').inert")
+    })
+    return ponowiono
   }
   async function trasa(){
     const gotowy="!document.querySelector('nav').inert&&!document.querySelector('main').inert"
@@ -337,7 +351,8 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
         await w.js(source)
         if(test&&alpha&&nagranie)await nagranie(w)
         try{
-          await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik')
+          const ponowiono=await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik',alpha)
+          if(alpha)w.weryfikacja.ponowiono=ponowiono
         }catch(e){
           if(test&&nagranie)console.log('HTTP',await w.js('window.bledy'))
           if(await w.js("document.body.innerText.includes('Konflikt zmian')").catch(()=>false))throw Object.assign(Error('One zgłasza konflikt zmian po wyborze profilu. Zakończ próbę i sprawdź stan sesji.'),{code:'REJESTR'})
@@ -361,6 +376,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
               if(!r.ok||createHash('sha256').update(b).digest('hex')!==m.files[path]||(await w.cdp('Debugger.getScriptSource',{scriptId})).scriptSource!==b.toString().replace(/^\uFEFF/,''))throw Error('Błąd składnika '+path)
             }
             const sw=(await w.cdp('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:"navigator.serviceWorker.getRegistration().then(r=>[r?.active?.scriptURL===location.origin+'/one-sw.js',navigator.serviceWorker.controller?.scriptURL===location.origin+'/one-sw.js'])"})).result.value
+            w.weryfikacja.zapas=(await w.cdp("Runtime.evaluate",{expression:"("+zapas.toString()+")()",awaitPromise:true,returnByValue:true})).result.value
             const lokalnyGlos=await w.js("!globalThis.BM_GLOS_LOKALNY")
             Object.assign(w.weryfikacja,{glos:lokalnyGlos,voice:shaOne,modul:m.files['/panel.mjs'],dzien:true,sw:!!sw?.[1],worker:!!sw?.[0]})
           }else{

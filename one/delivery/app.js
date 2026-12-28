@@ -35,13 +35,24 @@ function widok(s){
   const para=s.telefonTest
   const poza=brak||s.produkt.live||!s.produkt.alpha
   $('para-filip').hidden=$('para-kasia').hidden=poza
-  $('para-wynik').textContent=poza?'Próba wymaga bieżącego wydania z rejestru i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':''):para.blad)
+  $('para-wynik').textContent=poza?'Próba wymaga bieżącego wydania z rejestru i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'Lokalnie sprawdzono HTTPS, dwie sesje, wersję, odłączenie i ponowne parowanie. Ważność sprawdzono zegarem testowym. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':''):para.blad)
   const head=s.produkt.glowa
   $('kanal-stan').textContent=(brak||head==='blokada'||head==='zmiana'?'Sprawdź rejestr integratora i po zakończeniu pracy uruchom Centrum ponownie. ':head==='offline'?'Brak połączenia. Używany jest lokalny rejestr. ':'')+(reg?.wyjatek??'')+(kand?' Kandydat tylko do oceny na danych syntetycznych.':'')
-  $('produkt-stan').textContent=(!s.produkt.live&&reg?'Przygotowany wybór · '+reg.sha.slice(0,8)+' · ostatni wybór · ':'')+nazwa+' · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.vosk?' · Vosk offline':'')+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
+  const stanowisko=s.produkt.gotowosc
+  $('doctor').textContent='Release Doctor · '+s.produkt.doctor
+  const dev=stanowisko.rozwoj
+  $('produkt-stan').textContent=(s.produkt.live?'Serwer działa':'Serwer wyłączony')+' · telefony zablokowane · '+(s.produkt.klient?.pl?'lokalny głos PL wykryty':'głos do sprawdzenia')+(s.produkt.ram<500?' · mało pamięci, zamknij nieużywane karty':'')
+  $('gotowosc').textContent='RAM wolny '+s.produkt.ram+' MiB · dysk '+(stanowisko.dysk??'—')+' MiB · '+(dev?'Kopia gałęzi integratora '+dev.wersja+' · '+dev.sha+' · sekwencja '+dev.sekwencja+'. '+(dev.zmiany??[]).join(' '):'Brak odczytu gałęzi')+' '+(stanowisko.dane?.powod??'Nie potwierdzono dopuszczenia danych.')
+  if(!$('frazy').options.length&&stanowisko.probki.length){
+    $('proby-wersja').textContent='Wymowa · próba kodu '+dev.wersja+' · '+dev.sha.slice(0,8)+' · ocena słuchowa osobno'
+    for(const p of stanowisko.probki)$('frazy').add(new Option(p.tekst,p.mowa))
+    $('brzmienie').textContent=$('frazy').value
+    glosyLokalne()
+  }
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
-  if(k?.kontrola)$('produkt-stan').textContent+=' · '+k.kontrola+' · serwer '+k.serwer.slice(0,8)+' · Chrome '+k.klient.slice(0,8)
+  $('zgodnosc').textContent=''
+  if(k?.kontrola)$('zgodnosc').textContent=(k.ponowiono?'Odświeżono pierwszy odczyt po konflikcie. ':'')+k.kontrola+' · serwer '+k.serwer.slice(0,8)+' · Chrome '+k.klient.slice(0,8)+(k.zapas?' · zgodne pliki zapasowe PWA '+k.zapas:' · Nie udało się potwierdzić zgodności wersji BiegaMy. Sprawdź aktualizacje w One po zapisaniu pracy. Zamknij One i otwórz ponownie. Nie czyść danych witryny.')
   const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',final:'Tekst do wysłania',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',wyswietlono:'Dymek gotowy',wyborPL:'Wybrano polski głos',wymowa:'Przygotowano wymowę',zleconoTTS:'Zlecono odczyt',synteza:'Synteza rozpoczęta',koniecTTS:'Koniec syntezy',ucho:'Odsłuch potwierdzony osobiście'}
   $('glos-etapy').replaceChildren(...Object.entries(kroki).map(([id,t])=>{
     const li=document.createElement('li')
@@ -205,7 +216,7 @@ async function wykonaj(akcja,cicho=false){
   if(akcja==='zatwierdz'&&!confirm('Czy kopia Live przeszła Twój odbiór? One otworzy dziennik Live. Dotychczasowy dziennik pozostanie w One Demo.'))return
   const msg=$('komunikat')
   wTrakcie=true
-  const btn=document.querySelectorAll('button')
+  const btn=document.querySelectorAll('button:not(#odsluchaj):not(#ucisz)')
   btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wieslaw','nowa-rozmowa','flagship','rozmowa','wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev),'X-Lab':String(labRev),'X-Wydanie':$('wybor-lab').value}})
@@ -232,7 +243,7 @@ async function wykonaj(akcja,cicho=false){
     if(e instanceof TypeError){clearInterval(odczyt);$('status').className='blad';$('status').textContent='Centrum offline'}
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
+document.querySelectorAll('button:not(#odsluchaj):not(#ucisz)').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
 $('stan').onclick=()=>wykonaj('diagnostyka')
 $('polacz').onclick=()=>{$('dom').hidden=!$('dom').hidden;if(!$('dom').hidden)wykonaj('dom-sprawdz')}
 $('glos-sprawdz').onclick=()=>wykonaj('stan')
@@ -260,3 +271,36 @@ window.speechSynthesis?.addEventListener('voiceschanged',mozliwosci)
 mozliwosci()
 wykonaj('stan')
 const odczyt=setInterval(()=>{if(!document.hidden)wykonaj('stan',true)},15000)
+
+function glosyLokalne(){
+ const syn=window.speechSynthesis
+ const sel=$('lokalne-pl'), stary=sel.value
+ const lista=(syn?.getVoices()??[]).filter(v=>v.localService&&/^pl(-PL)?$/i.test(v.lang))
+ sel.replaceChildren(...lista.map(v=>new Option(v.name,v.voiceURI)))
+ sel.value=(lista.find(v=>v.voiceURI===stary)??lista.find(v=>/Adam/i.test(v.name))??lista[0])?.voiceURI??''
+ $('odsluchaj').disabled=!lista.length||!$('frazy').value
+ if(!lista.length)$('test-info').textContent='Brak lokalnego polskiego głosu w tym oknie.'
+}
+let czytanie
+function ucisz(){
+ if(czytanie){czytanie=null;window.speechSynthesis.cancel();$('test-info').textContent='Zatrzymano'}
+}
+$('odsluchaj').onclick=()=>{
+ const syn=window.speechSynthesis
+ const v=syn?.getVoices().find(v=>v.voiceURI===$('lokalne-pl').value&&v.localService&&/^pl(-PL)?$/i.test(v.lang))
+ if(!v||!$('frazy').value)return glosyLokalne()
+ ucisz()
+ const u=czytanie=new SpeechSynthesisUtterance($('frazy').value)
+ u.voice=v;u.lang='pl-PL'
+ const stan=t=>{if(czytanie===u)$('test-info').textContent=t}
+ u.onstart=()=>stan('Odtwarzam próbkę')
+ u.onend=()=>stan('Koniec próbki. Słyszalność oceń osobiście.')
+ u.onerror=()=>stan('Błąd odczytu. Sprawdź wyjście audio i głos.')
+ syn.speak(u)
+}
+$('ucisz').onclick=ucisz
+$('frazy').onchange=()=>{ucisz();$('brzmienie').textContent=$('frazy').value}
+$('glos-test').ontoggle=()=>{if(!$('glos-test').open)ucisz()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ucisz()})
+window.addEventListener('pagehide',ucisz)
+window.speechSynthesis?.addEventListener('voiceschanged',glosyLokalne)

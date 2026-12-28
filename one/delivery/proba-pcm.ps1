@@ -3,7 +3,7 @@ $stary=$env:BM_SAPI_TEST
 Push-Location $PSScriptRoot
 try{
 $env:BM_SAPI_TEST='1'
-if(Get-CimInstance Win32_Process -Filter "name='chrome.exe'"|Where-Object CommandLine -Match 'pf-a968181f-chrome|pa2-.*-chrome'){throw 'zajety profil'};if((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 550000){throw 'RAM'};$ErrorActionPreference='Stop'
+if(Get-CimInstance Win32_Process -Filter "name='chrome.exe'"|Where-Object CommandLine -Match 'pf-a968181f-chrome|pa2?-.*-chrome'){throw 'zajety profil'};if((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 550000){throw 'RAM'};$ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Speech
 $sp=New-Object System.Speech.Synthesis.SpeechSynthesizer
 $fmt=[System.Speech.AudioFormat.SpeechAudioFormatInfo]::new(16000,[System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,[System.Speech.AudioFormat.AudioChannel]::Mono)

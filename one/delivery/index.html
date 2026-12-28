@@ -11,22 +11,33 @@
 <div class="gora"><h1>BiegaMy Centrum</h1><button id="stan">DIAGNOSTYKA</button></div>
 <p role="status" id="komunikat">Weryfikuję pliki…</p>
 <section class="rc"><div><strong id="produkt-nazwa">BiegaMy One</strong><p id="produkt-stan">Filip · zawodnik</p></div><div><button hidden class="glowny wielki" id="produkt">URUCHOM BIEGAMY</button><button id="produkt-kasia" hidden>Kasia · zawodniczka</button></div></section>
-<section class="karta"><button id="alpha-ii" hidden>Kandydat do oceny</button> <button id="polacz">POŁĄCZ TELEFON</button> <button id="kanal">AKTUALIZACJE</button>
+<section class="karta"><button id="alpha-ii" hidden>Kandydat do oceny</button> <button id="polacz">POŁĄCZ TELEFON</button> <button id="kanal">SPRAWDŹ AKTUALIZACJE</button>
 <p id="kanal-stan" role="status"></p><div id="dom" hidden><strong>Połączenie domowe · Wi-Fi wyłączone w bramie</strong><p id="dom-info" role="status"></p><button id="dom-sprawdz">Sprawdź DNS i certyfikat</button>
+<details><summary>Moje urządzenia · Filip i Kasia</summary>
+<p>Filip i Kasia · brak potwierdzonego połączenia i wersji telefonu. Parowanie zablokowane do odbioru bramy. Nie instaluj certyfikatów.</p>
+<ol><li>Po odblokowaniu wybierz swoje konto. Poczekaj na potwierdzenie serwera i HTTPS.</li>
+<li>Zeskanuj własne jednorazowe zaproszenie. Sprawdź konto przed potwierdzeniem. Przerwij, jeśli przeglądarka ostrzega o certyfikacie.</li>
+<li>Android · Chrome → menu → Dodaj do ekranu głównego → Zainstaluj. Sam skrót nie potwierdza instalacji.</li>
+<li>iPhone · Safari → Udostępnij → Do ekranu głównego → Otwórz jako aplikację internetową → Dodaj.</li>
+<li>Uruchom ikonę po zamknięciu przeglądarki. Sprawdź nazwę, konto, wersję, plan i dziennik. Powtórz po restarcie telefonu. Po zapisaniu pracy sprawdź aktualizacje w One.</li></ol></details>
 <p>Komputer musi pozostać włączony. Przed próbą zamknij One po zapisaniu pracy. Test tworzy sesję HTTPS na tym komputerze i od razu ją odłącza. Telefon nie zostanie sparowany.</p>
 <button id="para-filip">Sprawdź parowanie · Filip</button>
 <button id="para-kasia">Sprawdź parowanie · Kasia</button>
 <p id="para-wynik" role="status"></p></div></section>
 <details class="karta" id="zaawansowane"><summary>Zaawansowane · wersje, laboratoria i diagnostyka</summary>
 <section><h2>Wydania One</h2>
-<p id="info-rejestr"></p><div id="kandydat-ii" hidden><button id="alpha-ii-kasia">Kandydat · Kasia</button>
+<p id="gotowosc"></p><p id="zgodnosc"></p><p id="info-rejestr"></p><div id="kandydat-ii" hidden><button id="alpha-ii-kasia">Kandydat · Kasia</button>
 <button id="alpha-ii-vosk">Kandydat · polski głos offline (Vosk)</button>
 
-<button id="alpha-ii-okno">Kandydat · okno aplikacji</button></div><button id="wersja-one" hidden></button><p>Każde wydanie zachowuje własne dane. Wybór obowiązuje do zamknięcia Centrum.</p><details id="glos-test"><summary>Diagnostyka · test urządzeń Wiesława</summary>
+<button id="alpha-ii-okno">Kandydat · okno aplikacji</button></div><button id="wersja-one" hidden></button><p>Każde wydanie zachowuje własne dane. Wybór obowiązuje do zamknięcia Centrum.</p><details id="glos-test"><summary>Sprawdź głos Wiesława</summary>
+<p id="proby-wersja"></p>
+<label>Polski głos lokalny <select id="lokalne-pl"></select></label>
+<label>Próbka <select id="frazy"></select></label>
+<p id="brzmienie"></p><button id="odsluchaj" disabled>Odsłuchaj</button> <button id="ucisz">Przerwij</button><p id="test-info" role="status"></p>
 <p>W rozmowie One naciśnij mikrofon i zadaj jedno pytanie. Tu sprawdzisz wynik ostatniej próby. Bez nagrań i treści rozmowy.</p>
 <p id="glos-origin"></p><ol id="glos-etapy"></ol><p id="glos-blad"></p>
 <button id="glos-sprawdz">Sprawdź wynik</button> <button id="slychac" hidden>Potwierdzam, że słyszę odpowiedź</button></details>
-<p id="wersje-one"></p><h3>Janusz · niezależna kontrola</h3>
+<p id="wersje-one"></p><h3>Raport jakości</h3><p id="doctor">Release Doctor · brak raportu dla tego wydania</p><h3>Janusz · niezależna kontrola</h3>
 <div id="qa-start" hidden><button id="janusz-express">Szybki test aplikacji</button>
 <button id="janusz-full">Pełny odbiór</button><button id="janusz">Panel i dowody Janusza</button><button id="janusz-koniec" hidden>Zamknij bezczynny panel i wróć do One</button></div>
 <details><summary>Ostatni raport Janusza</summary><p id="qa-info"></p></details>

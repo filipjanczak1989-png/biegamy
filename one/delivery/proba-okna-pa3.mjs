@@ -13,7 +13,7 @@ const start=Date.now()
 let n=0
 async function nagraj(w){
  await w.cdp('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false})
- await w.js(`window.bledy=[];const oryginal=window.fetch.bind(window);window.fetch=async(...args)=>{
+ const obserwuj=`window.bledy=[];const oryginal=window.fetch.bind(window);window.fetch=async(...args)=>{
   const r=await oryginal(...args)
   if(!r.ok){
    let typ
@@ -26,7 +26,9 @@ async function nagraj(w){
    if(m&&!m.inert&&m.offsetWidth&&m.querySelector('h1,h2')&&!m.querySelector('.osoby')&&!m.classList.contains('pf')&&document.querySelector('header select'))window.staryPanel++
    window.klatki++
    if(!window.koniecProby)requestAnimationFrame(f)
- })`)
+ })`
+ await w.cdp("Page.addScriptToEvaluateOnNewDocument",{source:obserwuj})
+ await w.js(obserwuj)
  w.klatka(({data,sessionId,metadata})=>{
    w.cdp('Page.screencastFrameAck',{sessionId}).catch(()=>{})
    if(n>=160)return
@@ -40,10 +42,10 @@ const lab=laboratorium(process.env.LOCALAPPDATA,true,'produkt',false,false,kandy
 try{
  const {cdp,js,czekaj}=await lab.otworz(osoba==='kasia'?osoba:undefined)
  await wait(1300)
- const {serwer,klient,kontrola,sw}=lab.wersja()
- console.log({serwer,klient,kontrola,sw,ms:Date.now()-start,freeMiB:Math.round(freemem()/1048576)})
+ const {serwer,klient,kontrola,sw,zapas,ponowiono}=lab.wersja()
+ console.log({serwer,klient,kontrola,sw,zapas,ponowiono,ms:Date.now()-start,freeMiB:Math.round(freemem()/1048576)})
  await cdp('Page.stopScreencast')
- console.log(await js(`(window.koniecProby=true,{klatki,staryPanel,identity:document.documentElement.hasAttribute('data-identity'),nav:document.querySelector('.pf-nav [aria-current]')?.innerText})`))
+ console.log(await js(`(window.koniecProby=true,{klatki:window.klatki??null,staryPanel:window.staryPanel??null,identity:document.documentElement.hasAttribute('data-identity'),nav:document.querySelector('.pf-nav [aria-current]')?.innerText})`))
  if(!n)throw Error('Brak klatek')
  const widok=async()=>console.log(await js(`[...document.querySelectorAll('main button,main h1,main h2')].filter(x=>x.offsetWidth).map(x=>x.innerText.trim()).filter(x=>x.length<45).slice(0,20)`))
  const klik=async t=>{

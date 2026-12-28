@@ -27,12 +27,12 @@ export async function kontrolaTelefonu(profil,sha,id){
   if(!['filip','kasia'].includes(id)||!sha||sha!==produktSha)throw Error('Nieobsługiwane wydanie')
   const cwd=fileURLToPath(new URL('../../../'+katalogProduktu+'/',import.meta.url))
   const baza=join(profil,'BiegaMy-Delivery')
-  const tls=sha!==archiwum.pa?katalogDom(profil):join(baza,'mobile-alpha','tls-dom-01')
+  const tls=katalogDom(profil)
   const studio=join(baza,daneAlpha(false))
   let lock
   try{
     await sprawdz(cwd,sha)
-    const {adres,...info}=sha!==archiwum.pa?{adres:hostDom,...sprawdzDom(tls)}:certyfikaty(tls)
+    const {adres,...info}={adres:hostDom,...sprawdzDom(tls)}
     Object.assign(wynik,info)
     const wydanie=join(studio,'rejestr.json')
     const m=JSON.parse(readFileSync(wydanie,'utf8'))

@@ -15,7 +15,7 @@ function Test-CzystaKopia($dir,$id){
 Test-CzystaKopia $qa 'bdb418b829df78005fb10e30f5ac0ad8ee2d4a7c'
 Test-CzystaKopia $one $sha
 if((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory -lt 600000){throw 'Za malo RAM'}
-if(Get-CimInstance Win32_Process | Where-Object {($_.Name -eq 'chrome.exe' -and $_.CommandLine -match 'pf-a968181f-chrome|pa2-.*-chrome') -or ($_.Name -eq 'python.exe' -and $_.CommandLine -match 'janusz')}){throw 'Trwa sesja'}
+if(Get-CimInstance Win32_Process | Where-Object {($_.Name -eq 'chrome.exe' -and $_.CommandLine -match 'pf-a968181f-chrome|pa2?-.*-chrome') -or ($_.Name -eq 'python.exe' -and $_.CommandLine -match 'janusz')}){throw 'Trwa sesja'}
 if(Get-NetTCPConnection -State Listen | Where-Object LocalPort -eq 8191){throw 'Zajety port'}
 $env:BM_CHROMIUM=Join-Path $env:ProgramFiles 'Google/Chrome/Application/chrome.exe'
 if(!(Test-Path $env:BM_CHROMIUM)){throw 'Chrome'}

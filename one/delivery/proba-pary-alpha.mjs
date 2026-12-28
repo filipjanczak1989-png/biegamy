@@ -6,6 +6,19 @@ import {request} from 'node:https'
 import {strict as assert} from 'node:assert'
 const id=process.argv.at(-1)
 assert.ok(['filip','kasia'].includes(id))
+// Osobna próba logiki czasu na publicznym interfejsie modułu. Bez zmiany zegara systemowego.
+const {parowanie}=await import(pathToFileURL(resolve('one/zywe/parowanie.mjs')))
+{
+ let ms=0
+ const p=parowanie(()=>ms)
+ const stary=p.zapros(id)
+ ms+=120000
+ assert.throws(()=>p.potwierdz(stary,id))
+ const token=p.potwierdz(p.zapros(id),id)
+ assert.equal(p.wniosek(token,()=>true),true)
+ ms+=3600000
+ assert.throws(()=>p.wniosek(token,()=>true))
+}
 const {brama}=await import(pathToFileURL(resolve('one/zywe/brama.mjs')))
 const b=await brama({dom:process.env.BM_TLS_HOST,dir:process.env.BM_ZYWE,tlsDir:process.env.BM_TLS_DIR})
 try{
@@ -44,8 +57,8 @@ try{
   if(!bezpieczneWejscie(kto))console.log("LAN BLOCK")
   assert.deepEqual(kto.osobyProbne.map(x=>x.nazwa.toLowerCase()),[id])
   assert.deepEqual(b.aktywne(),[id])
-  if(process.env.BM_PARA_BIEZACE==='1'){
-    await test('/fonty/bebas-neue.ttf',200)
+  if(process.env.BM_PARA_BIEZACE==='1')await test('/fonty/bebas-neue.ttf',200)
+  {
     const drugi=id==='filip'?'kasia':'filip'
     const pierwsza=cookie
     cookie=''
@@ -61,5 +74,9 @@ try{
   }
   b.wyloguj(id)
   await test('/',403)
+  await test('/para',204,{id,kod:b.zapros(id)})
+  assert.deepEqual(b.aktywne(),[id])
+  b.wyloguj(id)
+  await test('/alpha/release',403)
   console.log('PARA OK',id,rel.sha)
 }finally{await b.zamknij()}
