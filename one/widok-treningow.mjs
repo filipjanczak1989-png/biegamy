@@ -190,7 +190,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         const jutro=new Date(Date.parse(w.dzien)+86400000).toISOString().slice(0,10)
         const b=el(opcje,'button','Plan na następny dzień')
         b.type='button'
-        b.onclick=()=>{root.pf.dzienNaStart=true;root.pf.idz('Plan i wykonanie',jutro)}
+        b.onclick=()=>{
+          root.pf.zapamietaj('Dziennik treningów',{powrotDoWpisu:{
+            id:w.dostawca+'/'+w.id,analiza:true,strona:pozycja.strona??0
+          }})
+          root.pf.dzienNaStart=true
+          root.pf.idz('Plan i wykonanie',jutro)
+        }
       }
       const porownaj=naEkranie.filter(i=>i!==w&&i.grupa===w.grupa&&i.czas&&w.czas)
       if(porownaj.length){
@@ -311,7 +317,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       }
       if(root.pf)celWidoku.dataset.wybrany=''
       else requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
-    }else el(skroty,'p','Ten wpis nie jest już na tej stronie. Sprawdź datę i aktualną listę.','uwaga')
+    }else{
+      const info=el(skroty,'p','Nie widzę tego treningu na tej stronie. Mógł zostać przesunięty lub wycofany.','uwaga')
+      info.setAttribute('role','status')
+      if(root.pf)info.dataset.wybrany=''
+      przycisk(skroty,'Pokaż najnowsze treningi',()=>strona(0))
+    }
   }
   if(cel&&beta)await szablony(root,{el,przycisk,api})
 }

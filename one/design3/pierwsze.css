@@ -341,3 +341,6 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
  :root body main.pf .pf-skrot>.pf-links>button{padding-inline:6px}
 }
 :root:has(#ds-jasny:checked) body .pf-nav button[aria-current]{color:var(--ds-ink)}
+.pf-ostatnie output:empty{display:none}
+.pf-ostatnie output{align-self:center;flex-basis:100%}
+:root body main.pf .pf-daty small{font-family:var(--ds-font);text-transform:none;letter-spacing:normal}
