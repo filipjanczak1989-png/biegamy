@@ -30,3 +30,14 @@ test('raport Janusza tylko dla właściwej wersji i bez zawartości wpisów',t=>
   assert.match(s,/STALE.*do przeglądu: 1/)
   assert.doesNotMatch(s,/sekret/)
 })
+
+import {szkicOffline} from './panel-janusza.mjs'
+test('P1 dla obu treści komunikatu o utracie szkicu, także przy exit 0',()=>{
+  const sha='3'.repeat(40)
+  for(const after of ['Usunięto kopię','Szkic został usunięty']){
+    const r={sha,before:'sekret',after,saved:0}
+    assert.match(szkicOffline(r,sha),/^P1/)
+    assert.equal(szkicOffline(r,'4'.repeat(40)),'')
+    assert.doesNotMatch(szkicOffline({...r,saved:1},sha),/P1|sekret/)
+  }
+})

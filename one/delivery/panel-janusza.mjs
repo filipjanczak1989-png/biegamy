@@ -43,6 +43,21 @@ export function ostatnieProby(sha,root=join(qa,'janusz','runs')){
   }catch{}
   return [...wyniki.values()].join(' / ')
 }
+export function szkicOffline(r,sha){
+  if(r?.sha!==sha||typeof r.after!=='string'||typeof r.before!=='string'||!Number.isInteger(r.saved))return ''
+  const utrata=/Szkic został usunięty|Usunięto kopię/i.test(r.after)
+  if(utrata&&r.saved===0)return 'P1 · po 310 s offline usunięto szkic bez zapisu. Nie zamykaj formularza, sprawdź dziennik po powrocie sieci.'
+  return 'Szkic po 310 s · wymaga sprawdzenia odzyskania treści.'
+}
+function wynikSzkicu(sha){
+  if(!/^[a-f0-9]{40}$/.test(sha))return ''
+  try{
+    const path=join(baza,'qa-python','proba-szkic-'+sha.slice(0,8),'draft.json')
+    const stat=lstatSync(path)
+    if(!stat.isFile()||stat.size>100000)return ''
+    return szkicOffline(JSON.parse(readFileSync(path,'utf8')),sha)
+  }catch{return ''}
+}
 export function kontrolaJanusza(folder,sha){
   let dziecko,url,timer,blad=''
   const koniec=()=>{
@@ -56,11 +71,13 @@ export function kontrolaJanusza(folder,sha){
   }
   async function stan(){
     const pref='Janusz 0.4.1 · '
-    if(!url)return pref+(blad||(!existsSync(python)?'Brak Playwright w środowisku QA. Próby zablokowane.':ostatnieProby(sha)||'Panel wyłączony'))
+    const ostrzezenie=wynikSzkicu(sha)
+    const opis=pref+(ostrzezenie?ostrzezenie+' · ':'')
+    if(!url)return opis+(blad||(!existsSync(python)?'Brak Playwright w środowisku QA. Próby zablokowane.':ostatnieProby(sha)||'Panel wyłączony'))
     try{
       const r=await fetch(url+'/state',{redirect:'error',signal:AbortSignal.timeout(2000)})
       if(!r.ok)throw Error()
-      return pref+podsumowanie(await r.json(),sha)
+      return opis+podsumowanie(await r.json(),sha)
     }catch{return pref+'Brak potwierdzenia stanu'}
   }
   async function otworz(start){
