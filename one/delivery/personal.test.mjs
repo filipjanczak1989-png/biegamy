@@ -1,3 +1,4 @@
+import {info} from './rejestr.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -9,8 +10,8 @@ test('Centrum zachowuje stare identyfikatory oraz oddzielne akcje Personal Alpha
   for(const id of ['produkt','produkt-kasia','wersja-one','polacz','kanal','stan','glos-test','telefon','janusz'])assert.ok(ids.includes(id),id)
 })
 test('Personal Alpha używa osobnej kopii oraz pełnego SHA',{skip:!personal},()=>{
-  assert.equal(produktSha,'6dc69308bc083f9a7c6237d6fa47b196776a35fe')
-  assert.equal(katalogProduktu,'pa-6dc69308')
+  assert.equal(produktSha,info?.sha??'')
+  if(info)assert.ok(katalogProduktu.endsWith(info.sha.slice(0,8)))
 })
 
 import {ostatnieProby} from './panel-janusza.mjs'

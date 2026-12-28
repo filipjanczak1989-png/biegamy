@@ -18,25 +18,30 @@ function widok(s){
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
   $('produkt').textContent=s.produkt.live?'Wróć do BiegaMy':'URUCHOM BIEGAMY'
   const reg=s.produkt.rejestr
-  const brak=s.produkt.druga&&!reg
-  if(s.produkt.druga&&reg?.wyjatek&&!s.produkt.live)$('produkt').textContent='URUCHOM BIEGAMY · TYLKO PRÓBA'
-  if(brak)$('produkt').hidden=$('produkt-kasia').hidden=true
-  const nazwa=brak?'Brak zweryfikowanego rejestru':s.produkt.druga?'Personal Alpha '+reg.wersja+' · '+reg.stan:s.produkt.alpha?'Personal Alpha · archiwum':'Director II'
-  $('info-rejestr').textContent=reg?'Bieżące · '+reg.wersja+' · '+reg.sha.slice(0,8)+' · '+reg.stan+' '+reg.wyjatek+(reg.kandydat?' Kandydat poza startem · '+reg.kandydat.slice(0,8):''):''
-  $('produkt-nazwa').textContent=nazwa
-  $('kandydat-ii').hidden=!reg||!s.produkt.wybor||s.produkt.live
+  const brak=s.produkt.wybor&&!reg
+  const kand=reg?.lista.find(w=>w.sha===reg.kandydat)
+  const wybrane=reg?.lista.find(w=>w.sha===s.produkt.sha)
+  const pokaz=s.produkt.wybor&&!!kand&&!s.produkt.live&&!['zmiana','blokada'].includes(s.produkt.glowa)
+  $('alpha-ii').hidden=$('kandydat-ii').hidden=!pokaz
+  $('alpha-ii').textContent='Kandydat do oceny'+(kand?' · '+kand.wersja:'')
+  if(reg?.wyjatek&&!s.produkt.live)$('produkt').textContent='URUCHOM BIEGAMY · TYLKO PRÓBA'
+  if((brak||['zmiana','blokada'].includes(s.produkt.glowa))&&!s.produkt.live)$('produkt').hidden=$('produkt-kasia').hidden=true
+  const nazwa=brak?'Brak zweryfikowanego rejestru':wybrane?'One '+wybrane.wersja+' · '+wybrane.stan+' · '+(wybrane.wynik??'bez odbioru'):'Director II · archiwum'
+  $('produkt-nazwa').textContent=!s.produkt.live&&reg?'Start · One '+reg.wersja+' · '+reg.stan:nazwa
+  $('info-rejestr').textContent=reg?.lista.map(w=>(w.sha===reg.sha?'Bieżące':w.sha===reg.kandydat?'Kandydat':'Archiwum')+' · '+w.wersja+' · '+w.sha.slice(0,8)+' · '+w.stan+' · '+(w.wynik??'bez odbioru')).join(' / ')??''
   $('wersja-one').hidden=!s.produkt.wybor||s.produkt.live
-  $('wersja-one').textContent=s.produkt.alpha?'Wróć do Director II · archiwum':'Otwórz Personal Alpha · archiwum'
+  $('wersja-one').textContent=wybrane?'Archiwum · Director II':'Wróć do bieżącego One'
   $('dom-info').textContent=s.domInfo??'Sprawdź nazwę domową i certyfikat przed parowaniem.'
   const para=s.telefonTest
-  const poza=brak||s.produkt.live||!s.produkt.druga
+  const poza=brak||s.produkt.live||!s.produkt.alpha
   $('para-filip').hidden=$('para-kasia').hidden=poza
   $('para-wynik').textContent=poza?'Próba wymaga bieżącego wydania z rejestru i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':''):para.blad)
   const head=s.produkt.glowa
-  $('kanal-stan').textContent=brak||head==='blokada'?'Sprawdź rejestr integratora i uruchom Centrum ponownie.':head==='offline'?'Brak połączenia. Używany jest lokalny rejestr.':head&&head!==reg?.sha?'Rejestr wskazuje '+head.slice(0,8)+'. Po zakończeniu pracy uruchom Centrum ponownie.':s.produkt.druga?reg.wyjatek||'Wydanie z rejestru integratora.':'Otwierasz archiwum.'
-  $('produkt-stan').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.vosk?' · Vosk offline':'')+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
+  $('kanal-stan').textContent=(brak||head==='blokada'||head==='zmiana'?'Sprawdź rejestr integratora i po zakończeniu pracy uruchom Centrum ponownie. ':head==='offline'?'Brak połączenia. Używany jest lokalny rejestr. ':'')+(reg?.wyjatek??'')+(kand?' Kandydat tylko do oceny na danych syntetycznych.':'')
+  $('produkt-stan').textContent=(!s.produkt.live&&reg?'Przygotowany wybór · '+reg.sha.slice(0,8)+' · ostatni wybór · ':'')+nazwa+' · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.vosk?' · Vosk offline':'')+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
+  if(k?.kontrola)$('produkt-stan').textContent+=' · '+k.kontrola+' · serwer '+k.serwer.slice(0,8)+' · Chrome '+k.klient.slice(0,8)
   const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',final:'Tekst do wysłania',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',wyswietlono:'Dymek gotowy',wyborPL:'Wybrano polski głos',wymowa:'Przygotowano wymowę',zleconoTTS:'Zlecono odczyt',synteza:'Synteza rozpoczęta',koniecTTS:'Koniec syntezy',ucho:'Odsłuch potwierdzony osobiście'}
   $('glos-etapy').replaceChildren(...Object.entries(kroki).map(([id,t])=>{
     const li=document.createElement('li')
@@ -62,12 +67,11 @@ function widok(s){
   sesjaQA=!!s.produkt.panelQA
   $('janusz-koniec').hidden=!s.produkt.panelQA
   $('qa-info').textContent=s.produkt.qa
-  $('qa-otwarte').textContent=(s.produkt.alpha?'P1 · utrata szkicu po 310 s. Aktualizacja Kasi 115/146, niepotwierdzony powrót C → B. ':s.produkt.druga?'Po 310 s bez ochrony usunięto szkic. Po zerwaniu CSS nadal widoczny komunikat o aktualizacji. ':'')+(s.produkt.live?'Przed próbami zamknij One. ':'')+s.produkt.qa
+  $('qa-otwarte').textContent=(s.produkt.live?'Przed próbami zamknij One. ':'')+s.produkt.qa
   $('qa-start').hidden=s.produkt.live||s.produkt.qa.includes('Brak Playwright')
   const raport=s.produkt.janusz
   $('pf-janusz').textContent=raport?.stan==='odczyt'?'Janusz · ustalenia: '+raport.ile+' · P0: '+raport.p0+' · P1: '+raport.p1+' · '+data(raport.czas):'Raport Janusza · '+(raport?.stan??'brak')
-  const wyd=s.operator.siec?.director
-  $('pf-wersje').textContent='Na dysku · '+s.produkt.sha+' · klient '+(s.produkt.klient?.sha?.slice(0,8)??'niepotwierdzony')+' · '+(wyd?'Director III '+wyd.slice(0,8)+' · bez nominacji':'brak potwierdzenia aktualizacji Personal Alpha')
+  $('pf-wersje').textContent='Wybrane · '+s.produkt.sha+' · klient '+(k?.klient??'niepotwierdzony')+' · serwer '+(k?.serwer??'niepotwierdzony')
   $('pf-telefony').textContent='Filip i Kasia · wersje telefonów niepotwierdzone. Dostęp wyłącznie lokalny.'
   if($('produkt').hidden)$('zaawansowane').open=true
   rev=s.rev
@@ -192,7 +196,7 @@ function widok(s){
 }
 let sesjaQA=false
 async function wykonaj(akcja,cicho=false){
-  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-vosk','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
+  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-kasia','alpha-ii-vosk','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
   if(akcja==='janusz-full'&&!confirm('Pełna próba obciąży komputer. Uruchomić teraz, gdy nikt nie korzysta z One?'))return
   if(wTrakcie)return
   if(akcja==='stop-hpl'&&!confirm('Zamknąć lustro? Najpierw pobierz raport.'))return
@@ -208,6 +212,7 @@ async function wykonaj(akcja,cicho=false){
     if(!r.ok&&akcja==='hpl')throw Error('Sprawdź wersję HPL, pliki modelu i zakończ poprzednią sesję.')
     if(!r.ok&&akcja==='pomiar')throw Error('Brak pełnej próbki. Uruchom trening nad jeziorem, utrzymaj widoczność okna i sprawdź pauzę.')
     if(!r.ok&&akcja==='przygotuj')throw Error('Przygotowanie przerwane. Sprawdź nominację, miejsce na dysku i kompletność kopii. Wybór pozostał bez zmian.')
+    if(r.status===412)throw Error(await r.text())
     if(r.status===424)throw Error('Brak plików startowych One. Uzupełnij kopię wspólnego wydania, potem wykonaj diagnostykę.')
     if(!r.ok&&[422,423].includes(r.status)&&['wieslaw','nowa-rozmowa','flagship','rozmowa','recepcja','stanowiska','podcast','next','lustro','wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
       throw Error('Start zatrzymany. Sprawdź kopię wydania, Chrome i inne otwarte okna. Kliknij „Wykonaj diagnostykę”, aby odblokować ręczny start.')

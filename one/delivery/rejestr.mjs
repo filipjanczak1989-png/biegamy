@@ -18,9 +18,11 @@ export function wybierz(r){
  if(typeof w.sha!=='string'||w.stan!=='dopuszczone'&&!wyjatek)throw Error('Brak wydania do uruchomienia')
  return w
 }
-export function potwierdz(r,m){
- const w=wybierz(r)
- if(m?.sha!==w.sha||!kontrakt.porownaj(r,m).zgodne)throw Error('One nie odpowiada bieżącemu wydaniu')
+export function potwierdz(r,m,kandydat=false){
+ const obecne=wybierz(r)
+ const w=kandydat?r.wydania.find(x=>x.sha===r.kandydat):obecne
+ if(!w||kandydat&&w.sha===obecne.sha)throw Error('Brak odrębnego kandydata')
+ if(m?.sha!==w.sha||!kontrakt.porownaj(r,m).zgodne)throw Error('One nie odpowiada wybranemu wydaniu')
  return true
 }
 function snapshot(){
@@ -37,15 +39,18 @@ try{
  kontrakt=await import('data:text/javascript;base64,'+kod.toString('base64'))
  start=snapshot()
 }catch{ /* Bez zweryfikowanego rejestru pozostaje tylko jawne archiwum. */ }
-export const info=start?{sha:start.w.sha,wersja:start.w.wersja,stan:start.w.stan,wyjatek:start.w.stan==='odrzucone'?start.r.wyjatek:'',kandydat:start.r.kandydat,rev:start.rev}:null
-export function sprawdzBiezace(m){
+export const info=start?{sha:start.w.sha,wersja:start.w.wersja,stan:start.w.stan,wyjatek:start.w.stan==='odrzucone'?start.r.wyjatek:'',kandydat:start.r.kandydat,lista:start.r.wydania.map(({sha,wersja,stan,odbior})=>({sha,wersja,stan,wynik:odbior?.wynik})),rev:start.rev}:null
+export function sprawdzBiezace(m,kandydat=false){
  const {r}=snapshot()
- if(!start||start.r.biezace!==r.biezace)throw Error('Uruchom Centrum ponownie po zmianie wydania')
- return potwierdz(start.r,m)&&potwierdz(r,m)
+ if(!start||JSON.stringify(start.r)!==JSON.stringify(r))throw Object.assign(Error('Rejestr wydań zmienił się. Po zakończeniu pracy uruchom Centrum ponownie.'),{code:'REJESTR'})
+ return potwierdz(start.r,m,kandydat)&&potwierdz(r,m,kandydat)
 }
-export const stanKanalu=()=>snapshot().w.sha
+export const stanKanalu=()=>{
+ const {r}=snapshot()
+ return JSON.stringify(start?.r)===JSON.stringify(r)?r.biezace:'zmiana'
+}
 
 if(process.argv[2]==='--sha'&&fileURLToPath(import.meta.url)===process.argv[1]){
- if(info)console.log(info.sha)
+ if(info?.kandydat)console.log(info.kandydat)
  else process.exitCode=1
 }

@@ -8,7 +8,7 @@ import {networkInterfaces} from 'node:os'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {DatabaseSync} from 'node:sqlite'
-import {sprawdz,folderII,shaII,archiwum,daneAlpha} from './rc2.mjs'
+import {sprawdz,katalogProduktu,produktSha,archiwum,daneAlpha} from './rc2.mjs'
 
 export function certyfikaty(tls,interfejsy=networkInterfaces()){
   const cert=n=>new X509Certificate(readFileSync(join(tls,n+'.pem')))
@@ -24,25 +24,25 @@ export function certyfikaty(tls,interfejsy=networkInterfaces()){
 
 export async function kontrolaTelefonu(profil,sha,id){
   const wynik={id,czas:Date.now(),sha}
-  if(!['filip','kasia'].includes(id)||!sha||sha!==shaII&&sha!==archiwum.pa)throw Error('Nieobsługiwane wydanie')
-  const cwd=fileURLToPath(new URL(sha===shaII?'../../../'+folderII+'/':'../../../pa-'+archiwum.pa.slice(0,8)+'/',import.meta.url))
+  if(!['filip','kasia'].includes(id)||!sha||sha!==produktSha)throw Error('Nieobsługiwane wydanie')
+  const cwd=fileURLToPath(new URL('../../../'+katalogProduktu+'/',import.meta.url))
   const baza=join(profil,'BiegaMy-Delivery')
-  const tls=sha===shaII?katalogDom(profil):join(baza,'mobile-alpha','tls-dom-01')
-  const studio=join(baza,daneAlpha(sha===shaII))
+  const tls=sha!==archiwum.pa?katalogDom(profil):join(baza,'mobile-alpha','tls-dom-01')
+  const studio=join(baza,daneAlpha(false))
   let lock
   try{
     await sprawdz(cwd,sha)
-    const {adres,...info}=sha===shaII?{adres:hostDom,...sprawdzDom(tls)}:certyfikaty(tls)
+    const {adres,...info}=sha!==archiwum.pa?{adres:hostDom,...sprawdzDom(tls)}:certyfikaty(tls)
     Object.assign(wynik,info)
-    const wydanie=join(studio,'wydanie.json')
+    const wydanie=join(studio,'rejestr.json')
     const m=JSON.parse(readFileSync(wydanie,'utf8'))
-    if(sha===shaII)sprawdzBiezace(m)
+    sprawdzBiezace(m)
     if(m.sha!==sha||m.api!==1||m.database?.migration!=='none'||m.channel!=='personal-alpha')throw Error()
     lock=new DatabaseSync(join(cwd,'one/convergence/centrum-lokalne.sqlite'))
     lock.exec('BEGIN EXCLUSIVE')
     const {stdout}=await promisify(execFile)(process.execPath,['--no-warnings','--import=./one/product-first/para.mjs','--import=./one/product-first/obsada.mjs',
       fileURLToPath(new URL('./proba-pary-alpha.mjs',import.meta.url)),'--director',id],{
-      cwd,windowsHide:true,timeout:90000,env:{...process.env,NODE_OPTIONS:'',BM_PARA_SHA:sha,BM_PARA_BIEZACE:sha===shaII?'1':'0',BM_TLS_HOST:adres,BM_TLS_DIR:tls,
+      cwd,windowsHide:true,timeout:90000,env:{...process.env,NODE_OPTIONS:'',BM_PARA_SHA:sha,BM_PARA_BIEZACE:sha!==archiwum.pa?'1':'0',BM_TLS_HOST:adres,BM_TLS_DIR:tls,
         BM_POSTAC:'',BM_ZYWE:join(studio,'studio'),BM_ONE_ALPHA:wydanie,BM_ALPHA_PAKIETY:'',BM_DIRECTOR_OPEN:''}})
     if(!stdout.trim().endsWith('PARA OK '+id+' '+sha))throw Error()
     wynik.blokada=stdout.includes('LAN BLOCK')

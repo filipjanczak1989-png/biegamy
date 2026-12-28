@@ -1,3 +1,4 @@
+import {potwierdzSerwer} from './kontrola-wydania.mjs'
 import {info,sprawdzBiezace} from './rejestr.mjs'
 import archiwum from './archiwum-one.json' with {type:'json'}
 export {archiwum}
@@ -20,8 +21,8 @@ export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 import {createHash} from 'node:crypto'
 const oryginal=process.env.BM_PF_ORIGINAL==='1'
 export const personal=!oryginal&&process.env.BM_PF_DZIEN!=='1'
-export const katalogProduktu=personal?'pa-'+archiwum.pa.slice(0,8):oryginal?'pf-'+archiwum.director.slice(0,8):'pf-dzien'
-export const produktSha=personal?archiwum.pa:!oryginal?archiwum.dzien:archiwum.director
+export const katalogProduktu=personal?folder(info?.sha):oryginal?'pf-'+archiwum.director.slice(0,8):'pf-dzien'
+export const produktSha=personal?info?.sha??'':!oryginal?archiwum.dzien:archiwum.director
 export function zgodnyPF(m,cel=produktSha){
   const k=m?.skladniki
   return m?.wydanie===cel&&m.czyste===true&&m.node===process.versions.node&&m.three==='0.180.0'&&k?.razem===42&&k.rozbieznosci===0&&[k.brak,k.zmienione].every(x=>Array.isArray(x)&&!x.length)
@@ -62,7 +63,7 @@ export function przegladarka(profil,test,adres,oknoOne=false){
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-pipe',
     '--user-data-dir='+profil,...(oknoOne?['--new-window',adres]:['--app='+adres])],{stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:test})
   const zapytania=new Map(),skrypty=new Map()
-  let nr=0,buf='',sesja,dzwiek
+  let nr=0,buf='',sesja,dzwiek,klatka
   chrome.on('error',()=>{})
   chrome.stdio[3].on('error',()=>{})
   chrome.stdio[4].setEncoding('utf8').on('data',d=>{
@@ -71,6 +72,7 @@ export function przegladarka(profil,test,adres,oknoOne=false){
     while((i=buf.indexOf('\0'))>=0){
       const r=JSON.parse(buf.slice(0,i))
       buf=buf.slice(i+1)
+      if(r.method==='Page.screencastFrame'&&r.sessionId===sesja)klatka?.(r.params)
       if(r.method==='Runtime.bindingCalled'&&r.sessionId===sesja)dzwiek?.(r.params)
       if(r.method==='Debugger.scriptParsed'&&r.sessionId===sesja)skrypty.set(r.params.url,r.params.scriptId)
       zapytania.get(r.id)?.(r)
@@ -204,12 +206,16 @@ export function przegladarka(profil,test,adres,oknoOne=false){
       }
     }else await czekaj(()=>js(`document.querySelector('main').innerText.includes('${cel==='podcast'?'Otwórz okno OBS':'Rozpocznij pokaz'}')`))
   }
-  return {chrome,naDzwiek:fn=>{dzwiek=fn},cdp,js,czekaj,skrypty,wejdz,wejscie,osoba,trasa,studio}
+  return {chrome,klatka:fn=>{klatka=fn},naDzwiek:fn=>{dzwiek=fn},cdp,js,czekaj,skrypty,wejdz,wejscie,osoba,trasa,studio}
 }
-export const shaII=info?.sha??''
-export const folderII='pa2-'+shaII.slice(0,8)
-export const daneAlpha=druga=>druga?'PersonalII-'+shaII.slice(0,8):'Personal-'+archiwum.pa.slice(0,8)
-export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=false,drugaAlpha=false,oknoApp=false,vosk=false,probaSerwera=null){
+function folder(sha=''){return (sha===archiwum.pa?'pa-':'pa2-')+sha.slice(0,8)}
+export const shaII=info?.kandydat??''
+export const folderII=folder(shaII)
+export const daneAlpha=druga=>{
+  const sha=druga?shaII:produktSha
+  return (sha===archiwum.pa?'Personal-':'PersonalII-')+sha.slice(0,8)
+}
+export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=false,drugaAlpha=false,oknoApp=false,vosk=false,probaSerwera=null,nagranie=null){
   if(vosk&&!drugaAlpha)throw Error('Vosk tylko w próbie PA II')
   if(drugaAlpha&&(!personal||atleta!=='produkt'||cofnij))throw Error('Nieprawidłowy wariant Personal Alpha II')
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
@@ -228,7 +234,10 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
   let dziecko,okno,zegarek=false
   async function otworz(cel){
     if(cel!==undefined&&(!wspolne||flagship||!(atleta==='produkt'?['kasia']:['jezioro','silownia','rozmowa','next','lustro','recepcja','podcast','stanowiska']).includes(cel)))throw Error('Nieznany cel')
-    if(drugaAlpha&&!okno)sprawdzBiezace(JSON.parse(readFileSync(join(domAlpha,'wydanie.json'),'utf8')))
+    if(alpha&&!okno){
+      if(!shaOne||!existsSync(join(domAlpha,'rejestr.json')))throw Object.assign(Error('Brak przygotowanego wydania'),{code:'NIEPELNE'})
+      sprawdzBiezace(JSON.parse(readFileSync(join(domAlpha,'rejestr.json'),'utf8')),drugaAlpha)
+    }
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko?.stdin.writableEnded)await zamkniete()
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
@@ -249,7 +258,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
     zegarek=atleta!=='produkt'&&atleta!=='kandydat'&&!flagship&&!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
     // Wspólne wydanie to żywe studio. Za pierwszym razem buduje swoją historię, a potem dogania dni, w których było wyłączone.
     const node=spawn(process.execPath,[...(alpha?['--import=./one/product-first/para.mjs','--import=./one/product-first/obsada.mjs','one/zywe/start.mjs','--director']:wspolne?[atleta==='produkt'?'one/product-first/director.mjs':'one/zywe/start.mjs',...(flagship?['--flagship']:[])]:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
-      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,BM_POSTAC:'',...(!test||atleta==='produkt'||atleta==='kandydat'||flagship||atleta==='poprzednie'?{BM_DIRECTOR_OPEN:'',BM_DIRECTOR_HOME:bazaPF,BM_ZYWE:atleta==='produkt'?join(bazaPF,'BiegaMy','Product-First-Director-II','studio'):daneKlubu}:{}),...(alpha?{BM_WIESLAW_WARSZTAT:drugaAlpha?'1':'',BM_ZYWE:join(domAlpha,'studio'),BM_ONE_ALPHA:join(domAlpha,'wydanie.json'),BM_ALPHA_PAKIETY:'',BM_DIRECTOR_OPEN:''}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,BM_POSTAC:'',...(!test||atleta==='produkt'||atleta==='kandydat'||flagship||atleta==='poprzednie'?{BM_DIRECTOR_OPEN:'',BM_DIRECTOR_HOME:bazaPF,BM_ZYWE:atleta==='produkt'?join(bazaPF,'BiegaMy','Product-First-Director-II','studio'):daneKlubu}:{}),...(alpha?{BM_WIESLAW_WARSZTAT:shaOne!==archiwum.pa?'1':'',BM_ZYWE:join(domAlpha,'studio'),BM_ONE_ALPHA:join(domAlpha,'rejestr.json'),BM_ALPHA_PAKIETY:'',BM_DIRECTOR_OPEN:''}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
     node.stdin.on('error',()=>{})
@@ -273,15 +282,16 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      if(test&&drugaAlpha&&probaSerwera){
+      const kontrola=alpha?potwierdzSerwer({port:new URL(adres).port,sha:shaOne}):null
+      if(test&&alpha&&probaSerwera){
         try{
           const m=await (await fetch(new URL('/alpha/release',adres),{redirect:'error',signal:AbortSignal.timeout(10000)})).json()
-          sprawdzBiezace(m)
-          await probaSerwera({port:new URL(adres).port,sha:m.sha})
+          sprawdzBiezace(m,drugaAlpha)
+          await probaSerwera(kontrola)
         }finally{node.stdin.end()}
         return
       }
-      const profilOne=drugaAlpha?folderII+'-chrome':'pf-'+archiwum.director.slice(0,8)+'-chrome'
+      const profilOne=alpha?folderOne+'-chrome':'pf-'+archiwum.director.slice(0,8)+'-chrome'
       const w=przegladarka(join(profil,'BiegaMy-Delivery',atleta==='produkt'?profilOne:wspolne?folderOne+(flagship?'-flagship':'')+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres,alpha&&!oknoApp)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
@@ -290,7 +300,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
         if(alpha){
           const m=await (await fetch(new URL('/alpha/release',adres),{redirect:'error',signal:AbortSignal.timeout(10000)})).json()
           const meta=await w.js("({...document.querySelector('meta[name=one-alpha]')?.dataset})")
-          if(drugaAlpha)sprawdzBiezace(m)
+          sprawdzBiezace(m,drugaAlpha)
           if(m.sha!==shaOne||m.database?.migration!=='none'||m.database.read!=='director-iii'||m.database.write!==m.database.read||m.api!==1||m.channel!=='personal-alpha'||!m.approved||!/^[a-f0-9]{64}$/.test(m.build)||meta?.build!==m.build||meta.sha!==shaOne||Number(meta.api)!==m.api)throw Error('Manifest Alpha')
           const pref='/alpha/v/'+m.build
           await w.cdp('Debugger.enable')
@@ -300,7 +310,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
             if(!id||createHash('sha256').update((await w.cdp('Debugger.getScriptSource',{scriptId:id})).scriptSource).digest('hex')!==m.files['/genesis.mjs'])throw Error('Zasoby logowania Alpha')
           }finally{await w.cdp('Debugger.disable')}
           w.alpha={m,pref}
-          w.weryfikacja={sha:shaOne,serwer:m.sha,build:m.build,api:m.api,version:m.version,czas:Date.now(),sw:await w.js("navigator.serviceWorker?.controller?.scriptURL===location.origin+'/one-sw.js'")}
+          w.weryfikacja={kontrola,klient:meta.sha,sha:shaOne,serwer:m.sha,build:m.build,api:m.api,version:m.version,czas:Date.now(),sw:await w.js("navigator.serviceWorker?.controller?.scriptURL===location.origin+'/one-sw.js'")}
         }else{
         const lokalny=readFileSync(join(dir,'one/convergence/centrum.mjs'))
         const plik=new URL('/genesis.mjs',adres)
@@ -313,7 +323,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
         if(!zrodlo||zrodlo!==lokalny.toString().replace(/^\uFEFF/,''))throw Error('Niezgodny klient One')
         w.weryfikacja={sha:shaOne,serwer:shaOne,modul:createHash('sha256').update(lokalny).digest('hex'),czas:Date.now(),sw:await w.js('!!navigator.serviceWorker?.controller')}
         }
-        const tytul=(drugaAlpha?'BiegaMy · Personal Alpha '+info.wersja+' · dane syntetyczne · ':alpha?'BiegaMy · Personal Alpha · dane syntetyczne · ':atleta==='produkt'?'BiegaMy · Director II · dane syntetyczne · ':'BiegaMy One · ')+shaOne.slice(0,8)+' | '
+        const tytul=(drugaAlpha?'BiegaMy · Personal Alpha '+w.alpha.m.version+' · dane syntetyczne · ':alpha?'BiegaMy · Personal Alpha · dane syntetyczne · ':atleta==='produkt'?'BiegaMy · Director II · dane syntetyczne · ':'BiegaMy One · ')+shaOne.slice(0,8)+' | '
         const tytuly='(()=>{const t='+JSON.stringify(tytul)+';const start=()=>{let obecny;const opis=()=>{const v=document.querySelector("main h1,main h2")?.textContent?.trim();const tekst=t+(document.querySelector("iframe[title=World]")?"World":document.querySelector(".cz-pisz")?"Wiesław":document.querySelector("header select")?.selectedOptions[0]?.textContent?.split(" / ").at(-1)??"Laboratorium");if(obecny!==tekst){obecny=tekst;document.title=tekst}};opis();new MutationObserver(opis).observe(document.body,{childList:true,subtree:true})};if(document.readyState==="loading")addEventListener("DOMContentLoaded",start,{once:true});else start()})()'
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source:tytuly})
         await w.js(tytuly)
@@ -322,10 +332,17 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
       else await w.wejdz(kod)
       if(atleta==='produkt'){
         await w.cdp('Page.enable')
-        const source=vosk?await lokalnyVosk(w,new URL(adres).origin):drugaAlpha?finalizacja(new URL(adres).origin):alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
+        const source=vosk?await lokalnyVosk(w,new URL(adres).origin):alpha&&shaOne!==archiwum.pa?finalizacja(new URL(adres).origin):alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
         await w.js(source)
-        await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik')
+        if(test&&alpha&&nagranie)await nagranie(w)
+        try{
+          await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik')
+        }catch(e){
+          if(test&&nagranie)console.log('HTTP',await w.js('window.bledy'))
+          if(await w.js("document.body.innerText.includes('Konflikt zmian')").catch(()=>false))throw Object.assign(Error('One zgłasza konflikt zmian po wyborze profilu. Zakończ próbę i sprawdź stan sesji.'),{code:'REJESTR'})
+          throw e
+        }
         if(alpha)await w.czekaj(()=>w.js("!!document.querySelector('.pf-view')&&!document.querySelector('main').inert&&document.documentElement.hasAttribute('data-identity')&&document.documentElement.hasAttribute('data-soul')"))
         else await w.czekaj(()=>w.js("(document.querySelector('.pf-nav [aria-current=page]')?.textContent.includes('Dzisiaj')||[...document.querySelectorAll('header button')].some(b=>b.textContent==='Układ dnia'))&&!document.querySelector('main').inert&&!!document.documentElement.dataset.director&&document.documentElement.hasAttribute('data-identity')&&document.documentElement.hasAttribute('data-soul')"))
         await w.cdp('Debugger.enable')

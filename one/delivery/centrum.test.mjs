@@ -49,7 +49,12 @@ test('Odmowa obcego źródła, błędnej sesji i komendy. Start na stałym porci
     const {produkt}=await (await post('stan')).json()
     assert.equal(produkt.sha,info.sha)
     assert.equal(produkt.rejestr.rev,info.rev)
-    assert.equal(produkt.druga,true)
+    assert.equal(produkt.druga,false)
+    assert.equal(produkt.alpha,true)
+    assert.equal(produkt.rejestr.kandydat,info.kandydat)
+    assert.match(html,/id="alpha-ii" hidden>Kandydat do oceny/)
+    assert.equal((await post('alpha-ii',0,c.adres,'obcy')).status,403)
+    assert.equal((await post('alpha-ii',99)).status,409)
   }
   assert.equal((await post('one',0,'https://example.invalid')).status,403)
   assert.equal((await post('one',0,c.adres,'obcy')).status,403)

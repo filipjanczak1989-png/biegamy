@@ -1,4 +1,4 @@
-param([switch]$Vosk)
+param([switch]$Vosk,[switch]$Seria)
 $stary=$env:BM_SAPI_TEST
 Push-Location $PSScriptRoot
 try{
@@ -18,6 +18,7 @@ $m.Dispose()
 })
 $sp.Dispose()
 $opt=if($Vosk){'--vosk'}else{'--chrome'}
+if($Seria){$opt=@($opt,'--seria')}
 ConvertTo-Json -Compress -InputObject $items| node --no-warnings proba-pcm.mjs $opt
-if($LASTEXITCODE){throw 'Brak potwierdzenia obu tur'}
+if($LASTEXITCODE){throw 'Brak potwierdzenia serii'}
 }finally{$env:BM_SAPI_TEST=$stary;Pop-Location}
