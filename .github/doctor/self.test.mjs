@@ -1,0 +1,62 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
+import {grade,suite,matrix,release,independent,panelOK} from './verdict.mjs'
+let total=0
+function check(name,got,wanted){
+ total++
+ test((wanted==='PASS'||wanted===true?'Kontrola • ':'Usterka • ')+name,()=>assert.equal(got,wanted))
+}
+const sha='a'.repeat(40),other='b'.repeat(40)
+const p={sha,sequence:10,version:'1.3.1'},e={...p,attempt:'1',id:'A',run:'123',tool:other,os:'Windows'}
+const job={status:'completed',conclusion:'success',steps:['Wykonanie','Wynik'].map(name=>({name,conclusion:'success'}))}
+const d={...e,code:'0'}
+check('pełna grupa',grade(job,d,e),'PASS')
+for(const [k,v] of Object.entries(e)){
+ for(const bad of [null,v+'x'])check('metryka '+k+' '+bad,grade(job,{...d,[k]:bad},e),'INCOMPLETE')
+}
+for(const [name,patch,status] of [['brak artefaktu',null],['wygasł',{expired:true}],['awaria procesu',{interrupted:true}],['brak Chromium',{infrastructure:true},'INFRA ERROR'],['tylko Linux',{os:'Linux'}],['sprzeczny kod',{code:'1'}],['brak kodu',{code:''}]]){
+ check(name,grade(job,patch&&{...d,...patch},e),status||'INCOMPLETE')
+}
+for(const [conclusion,s] of Object.entries({cancelled:'CANCELLED',timed_out:'INCOMPLETE',skipped:'SKIPPED',failure:'INCOMPLETE',neutral:'INCOMPLETE'}))check(conclusion,grade({...job,conclusion},d,e),s)
+check('brak zadania',grade(null,d,e),'NOT TESTED')
+check('brak końca',grade({...job,steps:job.steps.slice(0,1)},d,e),'INCOMPLETE')
+check('porażka',grade({...job,conclusion:'failure',steps:[job.steps[0],{name:'Wynik',conclusion:'failure'}]},{...d,code:'1'},e),'FAIL')
+const text='ℹ tests 2\nℹ pass 2\nℹ fail 0\nℹ todo 0\nℹ skipped 0\nℹ cancelled 0\nℹ duration_ms 2'
+check('pełny Node',suite(text,0),'PASS')
+for(const [name,l,c,s] of [
+ ['pusto','',0],['zero',text.replaceAll(' 2',' 0'),0],['brak czasu',text.split('ℹ duration')[0],0],['sygnał',text,null],['zawieszenie',text,124],
+ ['licznik',text.replace('pass 2','pass 1'),0],['błąd produktu albo testu',text,1,'FAIL'],
+ ['błąd przy zerze',text.replace('pass 2','pass 1').replace('fail 0','fail 1'),0,'FAIL'],
+ ['pominięcie',text.replace('pass 2','pass 1').replace('skipped 0','skipped 1'),0,'SKIPPED'],
+ ['dysk','ENOSPC',1,'INFRA ERROR'],['port','EADDRINUSE',1,'INFRA ERROR'],['moduł','Cannot find module',1,'INFRA ERROR'],
+ ['python','No module named',1,'INFRA ERROR']])check(name,suite(l,c),s||'INCOMPLETE')
+const row={name:'A',attempt:1,status:'PASS'}
+check('macierz',matrix(['A'],[row]),'PASS')
+check('część',matrix(['A','B'],[row]),'NOT TESTED')
+check('duplikat',matrix(['A'],[row,row]),'INCOMPLETE')
+check('pusty plan',matrix([],[]),'INCOMPLETE')
+check('zła grupa',matrix(['B'],[row]),'INCOMPLETE')
+check('udana powtórka',matrix(['A'],[{...row,status:'FAIL'},{...row,attempt:2}]),'FLAKY')
+const j={...p,role:'Janusz',at:'2027-01-01',expires:'2027-02-01',evidenceSha:other,url:'https://github.com/filipjanczak1989-png/biegamy/commit/'+other,verdict:'PASS'}
+const verify=x=>independent(x,p,'Janusz',Date.parse('2027-01-15'))
+check('zgodny Janusz',verify(j),'PASS')
+check('Janusz nieobecny',verify(null),'NOT TESTED')
+check('odmowa',verify({...j,verdict:'BLOCK'}),'BLOCK')
+for(const [k,v] of Object.entries({at:'2027-01-31',expires:'2027-01-02',sha:other,version:'1.3.0',sequence:9,role:'Janusz II',evidenceSha:'123',url:'javascript:1',verdict:'YES'}))check('Janusz '+k,verify({...j,[k]:v}),'INCOMPLETE')
+const reg={kandydat:sha,wydania:[{sha,stan:'kandydat',wersja:p.version,sekwencja:10}]}
+check('nominacja',release(p,reg).nomination,'PASS')
+check('bez nominacji',release(p,{...reg,kandydat:null}).nomination,'BLOCK')
+check('telefon',release(p,reg).Android,'NOT TESTED')
+check('emulacja',release(p,reg,{Android:j}).Android,'INCOMPLETE')
+check('historyczny sprzęt',release(p,reg,{Windows:{...j,role:'Windows fizyczny',sha:other}}).Windows,'INCOMPLETE')
+check('Centrum',release(p,reg,{Centrum:{...p,sha:other}}).Centrum,'BLOCK')
+const info={...e,mode:'QUICK',regSha:sha}
+const report={...info,product:p,result:'PASS',checks:release(p,reg),rows:['Zależności','Rejestr','Kontrakty','Start, HTTP, klient i serwer'].map(name=>({name,status:'PASS',code:0,hash:sha+'0'.repeat(24)}))}
+check('spójny panel',panelOK(report,info),true)
+for(const [k,v] of Object.entries({rows:[],result:'FAIL',checks:{},product:{...p,sequence:9},run:'0',regSha:other,mode:'FULL'}))check('panel '+k,panelOK({...report,[k]:v},info),false)
+for(const [name,js] of [['awaria','process.exit(2)'],['brak serwera','throw Error("start")'],['zawieszenie','setInterval(()=>{},1000)']]){
+ const r=spawnSync(process.execPath,['-e',js],{timeout:500,encoding:'utf8'})
+ check(name+' proces',suite(r.stdout,r.status),'INCOMPLETE')
+}
+assert(total>=50)

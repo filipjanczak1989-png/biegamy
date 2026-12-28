@@ -55,3 +55,12 @@ export function release(p,reg,evidence={},issues=[]){
     issues:issues.length?'BLOCK':'NOT TESTED'
   }
 }
+export function panelOK(r,expected){
+ if(!r||!same(r.product,expected)||!hex(expected.tool)||['mode','run','tool','sha','regSha'].some(k=>!expected[k]||r[k]!==expected[k]))return false
+ const names=['Zależności','Rejestr','Kontrakty','Start, HTTP, klient i serwer']
+ if(r.mode!=='QUICK')names.push('Dzień i trener','Konta, zgody i PWA','Migracja','Symulacja UTC','Symulacja Europe/Warsaw','Chromium')
+ if(['NIGHT','RELEASE'].includes(r.mode))for(const n of ['--pokaz','historia','konta','trasa-tydzien'])names.push(n+' · 1',n+' · 2')
+ return Array.isArray(r.rows)&&r.rows.length===names.length&&r.rows.every((x,i)=>x.name===names[i]&&x.code===0&&x.status==='PASS'&&/^[a-f0-9]{64}$/.test(x.hash))&&
+ Object.keys(release(expected,{wydania:[]})).every(k=>typeof r.checks?.[k]==='string')&&
+ (['QUICK','DAILY'].includes(r.mode)?r.result==='PASS':['INCOMPLETE','BLOCK'].includes(r.result))
+}

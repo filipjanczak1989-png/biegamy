@@ -1,9 +1,15 @@
 # PA3-09. Wybierz pełny SHA z historii integracji. Nie dopuszcza wydania do użytku.
-name: PA3-09 · Pełny odbiór One
-run-name: PA3-09 · ${{ inputs.sha }}
+name: PA3-09 · Release Doctor
+run-name: PA3-09 · ${{ inputs.mode }} · ${{ inputs.sha }}
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        type: choice
+        description: Zakres kontroli
+        options: [QUICK, DAILY, FULL, NIGHT, RELEASE]
+        default: QUICK
+        required: true
       sha:
         description: Pełny SHA kandydata z gałęzi integracyjnej
         required: true
@@ -13,11 +19,13 @@ permissions:
 env:
   TZ: Europe/Warsaw
   BM_FILM: '0'
+  MODE: ${{ inputs.mode }}
 jobs:
   plan:
     name: Plan
     runs-on: ubuntu-24.04
     outputs:
+      registry: ${{ steps.plan.outputs.registry }}
       sha: ${{ steps.plan.outputs.sha }}
       version: ${{ steps.plan.outputs.version }}
       linux: ${{ steps.plan.outputs.linux }}
@@ -39,17 +47,69 @@ jobs:
           run('git',['merge-base','--is-ancestor',sha,'HEAD'])
           const {version,sequence}=JSON.parse(run('git',['show',sha+':one/alpha/mobile/wydanie.json']))
           if(!/^\d+\.\d+\.\d+$/.test(version)||!Number.isSafeInteger(sequence)) throw Error('Wersja')
+          const mode=process.env.MODE
+          if(!['QUICK','DAILY','FULL','NIGHT','RELEASE'].includes(mode)) throw Error('Tryb')
           const linux=[{id:'bramki',limit:330}]
           for(const h of [29,58,87,106,125,145,174]){
             linux.push({id:'chromium+'+h,h,limit:180},{id:'testy+'+h,h,limit:90})
           }
           for(let n=0;n<20;n++) linux.push({id:'mutacje-'+n,n,limit:330})
           const windows=['studio','centrum',...Array.from({length:8},(_,i)=>'testy-'+(i+1))]
+          if(mode==='FULL')linux.splice(1)
+          if(['QUICK','DAILY'].includes(mode)){linux.length=0;windows.length=0}
+          console.log(sha,version,sequence,mode)
           require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT,
-            'version='+version+' · sekwencja '+sequence+'\nsha='+sha+'\nlinux='+JSON.stringify(linux)+'\nwindows='+JSON.stringify(windows)+'\n')
+            'registry='+run('git',['rev-parse','HEAD']).toString().trim()+'\nversion='+version+' · sekwencja '+sequence+'\nsha='+sha+'\nlinux='+JSON.stringify(linux)+'\nwindows='+JSON.stringify(windows)+'\n')
           JS
 
+  doctor:
+    name: Release Doctor
+    needs: plan
+    runs-on: ubuntu-24.04
+    env:
+      BM_CHROMIUM: /usr/bin/google-chrome
+      SHA: ${{ needs.plan.outputs.sha }}
+      DOCTOR_REGISTRY: ${{ needs.plan.outputs.registry }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: doctor
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.registry }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: product
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - name: Kontrola mechanizmu
+        run: |
+          test "$(git -C doctor rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test doctor/.github/doctor/self.test.mjs
+          git -C product checkout --detach "$SHA"
+          test "$(git -C product rev-parse HEAD)" = "$SHA"
+          if [[ "$MODE" != QUICK ]]; then
+            python3 -m pip install --quiet playwright pillow --break-system-packages
+          fi
+          cd product
+          node one/instaluj.mjs
+      - name: Diagnostyka
+        run: node doctor/.github/doctor/doctor.mjs "$MODE" "$SHA" product panel
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panel-${{ github.run_attempt }}
+          path: |
+            panel/report.json
+            panel/index.html
+          retention-days: 7
+          if-no-files-found: error
+
   linux:
+    if: needs.plan.outputs.linux != '[]'
     needs: plan
     name: Linux / ${{ matrix.id }}
     runs-on: ubuntu-24.04
@@ -169,6 +229,8 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         env:
+          PRODUCT_VERSION: ${{ needs.plan.outputs.version }}
+          SEQUENCE: ${{ needs.plan.outputs.version }}
           CODE: ${{ steps.run.outputs.code }}
         run: |
           node <<'JS'
@@ -185,7 +247,7 @@ jobs:
           if(id.startsWith('chromium')) d.failed=[...log.matchAll(/^PROBA (.+?) +(?:PRZERWANA|kod (?!0 · nieoczekiwane brak · inne ))/gm)].map(r=>r[1])
           const chrome=[...log.matchAll(/^PROBA (.+?) +kod 0 · nieoczekiwane brak · inne /gm)].length
           const ram=Math.max(0,...read('ram').trim().split(/\s+/).map(Number))
-          fs.writeFileSync(path.join(tmp,id+'.json'),JSON.stringify({id,sha,attempt,code,ram,node,chrome,...d}))
+          fs.writeFileSync(path.join(tmp,id+'.json'),JSON.stringify({version:process.env.PRODUCT_VERSION,sequence:process.env.SEQUENCE.split(" ").at(-1),run:process.env.GITHUB_RUN_ID,tool:process.env.GITHUB_SHA,os:process.env.RUNNER_OS,id,sha,attempt,code,ram,node,chrome,...d}))
           JS
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -208,6 +270,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: needs.plan.outputs.windows != '[]'
     needs: plan
     name: Windows / ${{ matrix.id }}
     runs-on: windows-latest
@@ -307,6 +370,8 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         env:
+          PRODUCT_VERSION: ${{ needs.plan.outputs.version }}
+          SEQUENCE: ${{ needs.plan.outputs.version }}
           CODE: ${{ steps.run.outputs.code }}
         run: |
           node <<'JS'
@@ -318,7 +383,7 @@ jobs:
           const node=values.map(m=>m[1]+': '+m[2]).join(', ')
           const chrome=[...log.matchAll(/^PROBA (.+?) +kod 0 · nieoczekiwane brak · inne /gm)].length
           const ram=Math.max(0,...read('ram').trim().split(/\s+/).map(Number))
-          fs.writeFileSync(path.join(tmp,id+'.json'),JSON.stringify({id,sha,attempt,code,ram,node,chrome,...d}))
+          fs.writeFileSync(path.join(tmp,id+'.json'),JSON.stringify({version:process.env.PRODUCT_VERSION,sequence:process.env.SEQUENCE.split(" ").at(-1),run:process.env.GITHUB_RUN_ID,tool:process.env.GITHUB_SHA,os:process.env.RUNNER_OS,id,sha,attempt,code,ram,node,chrome,...d}))
           JS
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -336,24 +401,32 @@ jobs:
   tabela:
     name: Podsumowanie PA3-09
     if: always()
-    needs: [plan, linux, windows]
+    needs: [plan, doctor, linux, windows]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
+      contents: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/doctor
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         if: needs.plan.result == 'success'
         with:
-          pattern: dane-*
+          pattern: "{dane-*,panel-*}"
           path: metryki
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v8
         if: always()
         env:
           SHA: ${{ needs.plan.outputs.sha }}
           VERSION: ${{ needs.plan.outputs.version }}
           LINUX: ${{ needs.plan.outputs.linux }}
           WINDOWS: ${{ needs.plan.outputs.windows }}
-          GROUPS_OK: ${{ needs.linux.result == 'success' && needs.windows.result == 'success' }}
+          REGISTRY: ${{ needs.plan.outputs.registry }}
+          DOCTOR: ${{ needs.doctor.result }}
+          GROUPS_OK: ${{ (needs.linux.result == 'success' && needs.windows.result == 'success') || (needs.plan.outputs.linux == '[]' && needs.windows.result == 'skipped' && needs.linux.result == 'skipped') }}
         with:
           script: |
             const fs=require('node:fs')
@@ -370,31 +443,32 @@ jobs:
               const files=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{...args,per_page:100})
               bytes=files.reduce((n,f)=>n+f.size_in_bytes,0)
             } catch {core.warning('Brak części metadanych GitHub Actions')}
+            const {MODE,GITHUB_SHA,GITHUB_RUN_ID,DOCTOR}=process.env
+            const {panelOK,grade}=require(process.env.GITHUB_WORKSPACE+'/.github/doctor/verdict.mjs')
+            const target={QUICK:0,DAILY:0,FULL:10,NIGHT:44,RELEASE:44}[MODE]
+            let panel
+            try{panel=JSON.parse(fs.readFileSync('metryki/panel-'+GITHUB_RUN_ATTEMPT+'/report.json','utf8'))}catch{}
+            const bound=panel&&panel.sha===SHA&&panel.run===GITHUB_RUN_ID&&panel.tool===GITHUB_SHA&&panel.mode===MODE&&panel.product.version+' · sekwencja '+panel.product.sequence===VERSION
+            const valid=bound&&panelOK(panel,{mode:MODE,run:GITHUB_RUN_ID,tool:GITHUB_SHA,sha:SHA,version:panel.product.version,sequence:panel.product.sequence,regSha:process.env.REGISTRY})
             const spans=[],ram={Linux:[],Windows:[]}
             let total=0,repeat=0
             for(const job of jobs){
-              if(!job.started_at || !job.completed_at || job.conclusion==='skipped') continue
+              if(!job.steps?.some(x=>x.started_at)||!job.started_at || !job.completed_at || job.conclusion==='skipped') continue
               const a=Date.parse(job.started_at),b=Date.parse(job.completed_at)
               if(b>a){total+=b-a;spans.push([a,1],[b,-1])}
             }
             let peak=0,current=0
             for(const [,n] of spans.sort((a,b)=>a[0]-b[0]||a[1]-b[1])) peak=Math.max(peak,current+=n)
             let baseline='Szczegóły głównej regresji niedostępne'
-            const rows=[],issues=[],counts={PASS:0,FAIL:0,INCOMPLETE:0,'NOT TESTED':0,SKIPPED:0}
+            const rows=[],issues=[],counts={CANCELLED:0,'INFRA ERROR':0,PASS:0,FAIL:0,INCOMPLETE:0,'NOT TESTED':0,SKIPPED:0}
             const fmt=x=>String(x).replace(/[|<>\r\n]/g,' ').slice(0,320)
             function assess(job,d){
-              if(!job)return ['NOT TESTED','Brak zadania w API']
-              if(job.conclusion==='skipped')return ['SKIPPED','Pominięte przez GitHub']
-              if(job.status!=='completed'||!job.completed_at||!['success','failure'].includes(job.conclusion))
-                return ['INCOMPLETE','Przerwane lub bez wyniku']
-              const step=n=>job.steps?.find(s=>s.name===n)?.conclusion
-              if(step('Wykonanie')!=='success'||!d||d.sha!==SHA||d.id!==job.name.split(' / ')[1]||d.attempt!==String(job.run_attempt))
-                return ['INCOMPLETE',step('Wykonanie')==='failure'?'Niepełny dowód lub limit czasu':'Infrastruktura lub brak zgodnych danych']
-              if(step('Wynik')==='failure' && d.code && d.code!=='0')
-                return ['FAIL',d.survivors?'Test · niewykryta mutacja':'Przyczyna nieustalona · sprawdź produkt i test']
-              if(job.conclusion==='success'&&step('Wynik')==='success'&&d.code==='0')
-                return ['PASS','']
-              return ['INCOMPLETE','Infrastruktura lub brak końcowej kontroli']
+              const step=n=>job?.steps?.find(s=>s.name===n)?.conclusion
+              if(job?.conclusion==='failure'&&step('Wykonanie')==='skipped')return ['INFRA ERROR','Przygotowanie środowiska']
+              const [os,id]=job?.name.split(' / ')||[]
+              const status=grade(job,d,{sha:SHA,id,attempt:String(job?.run_attempt),os,run:GITHUB_RUN_ID,tool:GITHUB_SHA,version:VERSION,sequence:VERSION.split(' ').at(-1)})
+              const problem={PASS:'',FAIL:d?.survivors?'Test · niewykryta mutacja':'Przyczyna nieustalona · sprawdź produkt i test',INCOMPLETE:'Niepełny dowód lub limit czasu',CANCELLED:'Anulowano',SKIPPED:'Pominięte','NOT TESTED':'Brak zadania','INFRA ERROR':'Infrastruktura'}
+              return [status,problem[status]]
             }
             const centre='Windows / centrum'
             for(const name of expected){
@@ -408,6 +482,7 @@ jobs:
                 try {d=JSON.parse(fs.readFileSync('metryki/dane-'+id+'-'+attempt+'/'+id+'.json','utf8'))} catch {}
                 const [status,problem]=assess(j,d)
                 const first=index===0
+                if(!first&&status==='PASS'&&set.slice(0,index).some(x=>x?.conclusion==='failure'))issues.push('[FLAKY · '+name+']('+j.html_url+')')
                 if(first && name!==centre) counts[status]++
                 const link=j?.html_url||runUrl
                 if(status!=='PASS') issues.push('['+name+' · '+status+']('+link+')')
@@ -429,25 +504,36 @@ jobs:
                 rows.push('| '+label+(first?'':' · powtórka '+attempt)+' | '+status+' | '+time+' | '+(details.filter(Boolean).join(' · ')||'—')+' | [log]('+link+') |')
               }
             }
-            if(!expected.length){
-              counts['NOT TESTED']=44
+            const doctorJobs=jobs.filter(j=>j.name==='Release Doctor').sort((a,b)=>a.run_attempt-b.run_attempt)
+            const docLink=doctorJobs.at(-1)?.html_url||runUrl
+            if(!SHA){
+              counts['NOT TESTED']=target
               const link=jobs.find(j=>j.name==='Plan')?.html_url||runUrl
               issues.push('[Brak poprawnego planu]('+link+')')
               rows.push('| Plan | INCOMPLETE | — | SHA lub przygotowanie | [log]('+link+') |')
             }
-            const missed=counts.INCOMPLETE+counts['NOT TESTED']+counts.SKIPPED
+            if(!valid||DOCTOR!=='success'||doctorJobs.some(j=>j.conclusion!=='success'))issues.push('[Diagnostyka lub brak raportu]('+docLink+')')
+            if(bound){
+              for(const x of panel.rows)rows.unshift('| '+fmt(x.name)+' | '+fmt(x.status)+' | '+min(x.ms)+' | '+fmt(x.counts||'—')+' | [log]('+docLink+') |')
+              for(const [key,value] of Object.entries(panel.checks)){
+                rows.push('| '+fmt(key)+' | '+fmt(value)+' | — | kwalifikacja | [panel]('+runUrl+') |')
+                if(MODE==='RELEASE'&&value!=='PASS')issues.push('['+fmt(key)+' · '+fmt(value)+']('+docLink+')')
+              }
+              if(!target)baseline='Diagnostyka '+MODE+' · '+panel.rows.filter(x=>x.status==='PASS').length+'/'+panel.rows.length+' · bez pełnej regresji'
+            }
+            const missed=counts.CANCELLED+counts['INFRA ERROR']+counts.INCOMPLETE+counts['NOT TESTED']+counts.SKIPPED
             const memory=os=>ram[os].length?Math.max(...ram[os])+' MiB':'brak pomiaru'
-            const text=['# One · '+(VERSION||'wersja niepotwierdzona'),'SHA `'+(SHA||'niepotwierdzony')+'`',
+            const text=['# One · '+MODE+' · '+(VERSION||'wersja niepotwierdzona'),'SHA `'+(SHA||'niepotwierdzony')+'`',
               'Start UTC '+(created||'—')+' · do podsumowania '+(created?min(now-Date.parse(created))+' min':'—')+' · podejście '+GITHUB_RUN_ATTEMPT,
               baseline,
               '**Pierwsze wykonania grup One** · PASS '+counts.PASS+' · FAIL '+counts.FAIL+' · niewykonane w całości '+missed+
-                ' (INCOMPLETE '+counts.INCOMPLETE+', NOT TESTED '+counts['NOT TESTED']+', SKIPPED '+counts.SKIPPED+') · powtórki '+repeat,
+                ' (INCOMPLETE '+counts.INCOMPLETE+', NOT TESTED '+counts['NOT TESTED']+', SKIPPED '+counts.SKIPPED+', CANCELLED '+counts.CANCELLED+', INFRA ERROR '+counts['INFRA ERROR']+') · powtórki '+repeat,
               'Blokady techniczne · '+(issues.join(', ')||'brak zgłoszonych')+'. Decyzja o wydaniu pozostaje oddzielna.',
               'Minuty ukończonych zadań '+(jobs.length?min(total):'—')+' · równoległość do '+peak+' · artefakty '+(bytes==null?'—':(bytes/1048576).toFixed(2)+' MiB'),
               'RAM maszyn z próbek · Linux '+memory('Linux')+' (co 5 s), Windows '+memory('Windows')+' (początek i koniec). To nie jest RSS aplikacji.',
-              'Bramki obejmują Node i 59 prób Chromium bez przesunięcia. Windows to maszyny GitHub. Centrum II a4d82287 z GC II dca63a2a jest poza licznikiem. Pominięcia wewnętrzne pozostają w logach.',
+              target?'Bramki obejmują Node i 59 prób Chromium bez przesunięcia. Windows to maszyny GitHub. Centrum II a4d82287 z GC II dca63a2a jest poza licznikiem. Pominięcia wewnętrzne pozostają w logach.':'QUICK i DAILY nie kwalifikują wydania.',
               '| Obszar | Wynik | Minuty | Problem lub szczegóły | Dowód |\n|---|---|---:|---|---|\n'+rows.join('\n')]
             core.notice([baseline,text[4],text[6],text[7]].join(' / '))
             for(const row of rows) if(!row.includes(' | PASS | ') || row.startsWith('| Linux / bramki'))core.notice(row)
             await core.summary.addRaw(text.join('\n\n')+'\n').write()
-            if(issues.length||counts.PASS!==44||GROUPS_OK!=='true')core.setFailed('Nie ma kompletu potwierdzonych wyników')
+            if(issues.length||counts.PASS!==target||GROUPS_OK!=='true')core.setFailed('Nie ma kompletu potwierdzonych wyników')
