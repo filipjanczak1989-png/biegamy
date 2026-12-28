@@ -52,7 +52,7 @@ addEventListener('one-alpha-wynik',({detail:kod})=>{
   stan.textContent=ryzyko
 })
 const stop=el('#a-stop')
-let transfer,ostatnia=0,bladKontroli=false
+let ponowienie,transfer,ostatnia=0,bladKontroli=false
 stop.onclick=()=>transfer?.abort()
 function bezpiecznie(){
   if(!online())throw Error('Brak internetu. Wróć do kontroli po połączeniu.')
@@ -111,7 +111,13 @@ try{cel=sessionStorage.getItem('one-alpha-cel')||'';sessionStorage.removeItem('o
 async function kontrola(reczna=false){
   if(sprawdzam||wgrywam||document.hidden)return
   const wiek=performance.now()-ostatnia
-  if(!reczna&&ostatnia&&wiek<(bladKontroli?30000:1500))return
+  if(!reczna&&ostatnia&&wiek<(bladKontroli?30000:1500)){
+    if(!bladKontroli&&!ponowienie)ponowienie=setTimeout(()=>{
+      ponowienie=null
+      if(performance.now()-ostatnia>=1450)kontrola()
+    },1550-wiek)
+    return
+  }
   sprawdzam=true;blokuj(true);opis()
   info('Sprawdzam dostępność wydania…')
   try{
@@ -176,6 +182,7 @@ apply.onclick=async()=>{
     if(przed!==ryzyko)throw Error('Sprawdź wynik ostatniej operacji.')
     sessionStorage.setItem('one-alpha-cel',m.build)
     sessionStorage.setItem('one-alpha-czas',JSON.stringify({...pomiar,od:Date.now(),build:m.build}))
+    el('#a-czas').dataset.transfer=JSON.stringify(pomiar)
     nawigacja=true
     stop.hidden=true
     info('Pliki zgodne. Uruchamiam wersję '+m.version+'…')
@@ -193,9 +200,9 @@ later.onclick=()=>{odlozona=oferta?.build;panel.open=false}
 panel.addEventListener('toggle',opis)
 try{
   const t=JSON.parse(sessionStorage.getItem('one-alpha-czas'))
-  sessionStorage.removeItem('one-alpha-czas')
   if(t?.build===current.build){
-    t.nawigacjaMs=Date.now()-t.od
+    t.nawigacjaMs??=Date.now()-t.od
+    sessionStorage.setItem('one-alpha-czas',JSON.stringify(t))
     el('#a-czas').dataset.pomiar=JSON.stringify(t)
     el('#a-czas').textContent='Pliki '+t.pliki+' · pobieranie '+t.pobieranieMs+' ms · suma SHA-256 '+t.shaSumaMs+' ms · start '+t.nawigacjaMs+' ms'
   }
