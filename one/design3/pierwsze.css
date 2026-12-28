@@ -309,3 +309,46 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 .pf .pf-post .pf-wiecej>summary::-webkit-details-marker{display:none}
 .pf .pf-komentarze>div{border-inline-start:2px solid var(--linia);padding-inline-start:12px;margin-block:10px}
 .pf .pf-komentarze p{margin:0;font-size:16px;line-height:1.4}
+
+/* PA3-07 · dzień, skrócony plan i profil */
+:root body .pf-nav button:not([aria-current]){color:var(--tekst);font-weight:500}
+:root body .pf-nav button[aria-current]{color:var(--ds-pop);box-shadow:inset 0 3px var(--ds-pop)}
+.pf .pf-ostatnie{grid-column:1;display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;min-width:0}
+:root body main.pf .pf-ostatnie button{min-height:44px;flex:auto;padding:10px 14px;border-radius:16px;white-space:normal}
+:root body main.pf .pf-ostatnie button:has(b){text-align:left;background:var(--papier);color:var(--tekst)}
+.pf .pf-ostatnie small{display:inline-block;color:var(--ds-pop);font-size:13px;margin-right:10px}
+.pf .pf-ostatnie span{font-size:13px;font-weight:400}
+:root body main.pf .pf-ostatnie b{display:block;font-size:17px;margin-top:5px}
+@media(min-width:761px){.pf .pf-grid:has(.pf-ostatnie)>.pf-side{grid-row:1/4}}
+@media(max-width:760px){.pf .pf-grid>.pf-ostatnie{grid-row:3}}
+:root body main.pf .pf-skrot :is([data-plan="pelny"],.w-obecnosc){display:none}
+.pf .pf-tygodnie{display:flex;gap:6px;align-items:stretch}
+:root body main.pf .pf-tygodnie button{flex:1;min-width:0;padding:7px;min-height:44px;font-size:14px;white-space:normal}
+.pf .pf-daty small{display:block;color:var(--cichy);font-size:14px;line-height:1.45;margin:10px 0}
+.pf .pf-daty{margin-block:12px}
+:root body main.pf .pf-dzien{width:100%;margin-block:4px 12px;min-height:46px;background:var(--papier);color:var(--tekst);border:1px solid var(--linia);font-weight:700}
+:root body main.pf .pf-skrot>h1{margin-top:0}
+:root body main.pf .pf-links [data-dodaj-dzien]:not([hidden]){background:var(--ds-pop);color:var(--czern)}
+:root body main.pf [data-ekran="Ja"]>.pf-view{gap:12px}
+:root body main.pf [data-ekran="Ja"] .pf-view>.pf-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:8px}
+:root body main.pf [data-ekran="Ja"] .pf-view>.pf-links button{border-radius:14px;min-height:46px;font-size:15px}
+:root body main.pf [data-ekran="Ja"] .pf-view>.pf-more>summary{font-size:16px;color:var(--tekst);min-height:44px;padding-block:12px}
+:root body main.pf [data-ekran="Ja"] .so-scena{background:var(--papier);color:var(--tekst);font-family:var(--ds-font);border-radius:18px}
+:root body main.pf [data-ekran="Ja"] .so-scena>:is(details,nav,div:not(.bi)) :is(select,summary){background:var(--papier2);color:var(--tekst);border-color:var(--linia)}
+
+@media(max-width:480px){
+ :root body main.pf .pf-skrot>.pf-links{display:grid;grid-template-columns:1fr 1fr}
+ :root body main.pf .pf-skrot>.pf-links>button{padding-inline:6px}
+}
+:root:has(#ds-jasny:checked) body .pf-nav button[aria-current]{color:var(--ds-ink)}
+.pf-ostatnie output:empty{display:none}
+.pf-ostatnie output{align-self:center;flex-basis:100%}
+:root body main.pf .pf-daty small{font-family:var(--ds-font);text-transform:none;letter-spacing:normal}
+/* Dłuższy napis i powiększony tekst mogą zająć drugi wiersz. */
+:root body main.pf .pf-tygodnie{flex-wrap:wrap}
+:root body main.pf .pf-tygodnie button{min-width:min(100%,6em)}
+:root body main.pf .pf-links button{min-width:44px}
+@media(max-width:760px){
+ :root body .pf-nav{flex-wrap:wrap}
+ :root body .pf-nav button{min-width:44px;white-space:nowrap;flex:1 0 auto;padding-inline:5px}
+}

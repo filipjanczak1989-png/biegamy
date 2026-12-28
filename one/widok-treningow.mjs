@@ -73,7 +73,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     el(d,'summary',tytul)
     const r=el(d,'div','','wiersz'),rodzaj=lista(r,'Rodzaj treningu',Object.keys(AKTYWNOSCI).map(x=>[x,x]),w?.rodzaj??'Trening siłowy')
     const pole=(opis,typ,atrybuty)=>Object.assign(el(el(r,'label',opis),'input'),{type:typ,...atrybuty})
-    const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    const dzis=root.pf?.dzis?.()??new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
     const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
     minuty.dataset.pole='minuty'
@@ -190,7 +190,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         const jutro=new Date(Date.parse(w.dzien)+86400000).toISOString().slice(0,10)
         const b=el(opcje,'button','Plan na następny dzień')
         b.type='button'
-        b.onclick=()=>{root.pf.dzienNaStart=true;root.pf.idz('Plan i wykonanie',jutro)}
+        b.onclick=()=>{
+          root.pf.zapamietaj('Dziennik treningów',{powrotDoWpisu:{
+            id:w.dostawca+'/'+w.id,analiza:true,strona:pozycja.strona??0
+          }})
+          root.pf.dzienNaStart=true
+          root.pf.idz('Plan i wykonanie',jutro)
+        }
       }
       const porownaj=naEkranie.filter(i=>i!==w&&i.grupa===w.grupa&&i.czas&&w.czas)
       if(porownaj.length){
@@ -284,8 +290,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
   }
-  await strona(powrot?.strona??0)
   const celPowrotu=root.pf?.doWpisu
+  await strona(powrot?.strona??celPowrotu?.strona??0)
   if(root.pf)delete root.pf.doWpisu
   const kluczPowrotu=powrot?.wybrany??celPowrotu?.id
   if(kluczPowrotu){
@@ -311,7 +317,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       }
       if(root.pf)celWidoku.dataset.wybrany=''
       else requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
-    }else el(skroty,'p','Ten wpis nie jest już na tej stronie. Sprawdź datę i aktualną listę.','uwaga')
+    }else{
+      const info=el(skroty,'p','Nie widzę tego treningu na tej stronie. Mógł zostać przesunięty lub wycofany.','uwaga')
+      info.setAttribute('role','status')
+      if(root.pf)info.dataset.wybrany=''
+      przycisk(skroty,'Pokaż najnowsze treningi',()=>strona(0))
+    }
   }
   if(cel&&beta)await szablony(root,{el,przycisk,api})
 }

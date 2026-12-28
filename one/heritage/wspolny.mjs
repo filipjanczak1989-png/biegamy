@@ -629,13 +629,15 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     poleFiltra.type='search'
     poleFiltra.maxLength=64
     poleFiltra.enterKeyHint='search'
+    if(kategoria==='osoby')poleFiltra.placeholder='Wpisz imię lub nazwę profilu'
     const btn=przycisk(r,'Szukaj',()=>otworz({szukaj:poleFiltra.value.trim()}))
     poleFiltra.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();btn.click()}}
     if(szukaj)przycisk(r,'Wyczyść',()=>otworz(null))
   }
   const ja=stan.osoby.find(o=>o.id===stan.kto)
   if(typ==='Pojedynki'){
-    el(root,'p','Zaproś zawodnika w Profilu. Po akceptacji porównujemy wyłącznie wyniki z okresu pojedynku.')
+    el(root,'p','Wybierz osobę i rozwiń „Opcje znajomości”. Po przyjęciu zaproszenia porównamy tylko wyniki z okresu pojedynku.')
+    if(root.pf)przycisk(root,'Znajdź znajomych',()=>root.pf.idz('Profil'))
     if(stan.ranking?.length){
       el(root,'h3','Top rywali w pojedynkach z Tobą')
       el(root,'p','Punkty rywala · 3 za wygraną, 1 za remis. Tylko widoczne rozstrzygnięcia.')
@@ -749,7 +751,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     if(ja)wyszukaj()
     if(ja&&stan.osoby.length===1)el(root,'p',szukaj?'Nie znaleziono osoby. Spróbuj wpisać samo imię.':'Nie ma jeszcze innych widocznych profili w organizacji.')
     if(filtr.osoba&&!stan.osoby.some(o=>o.id===filtr.osoba))el(root,'p','Profil nie jest już widoczny na tej stronie.','uwaga')
-    if(!ja)pusty(root,{znak:'ludzie',tytul:'Najpierw zapisz swój profil',tekst:'Dopiero wtedy zobaczysz osoby, które zgodziły się być widoczne.'},przycisk)
+    if(!ja)pusty(root,{znak:'ludzie',tytul:'Chcesz znaleźć znajomych?',tekst:'Zapisz nazwę i wybierz, kto może Cię zobaczyć. Potem wyszukasz osoby po imieniu.'},przycisk)
     const osoby=el(root,'div','','sig-osoby')
     for(const o of stan.osoby.toSorted((a,b)=>Number(!!b.otrzymane)-Number(!!a.otrzymane)))if(ja&&o!==ja){
       const a=el(osoby,'article')
@@ -804,7 +806,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     akcja(d,'Wyślij zgłoszenie','zglos',id,()=>({powod:powod.value,komentarz}))
   }
   if(!ja)pusty(root,{znak:'ludzie',tytul:'Zacznij od uzupełnienia profilu.',tekst:'Wybierzesz nazwę i to, kto Cię widzi. Domyślnie nikt.',akcje:[['Uzupełnij profil',()=>idz('Profil')]]},przycisk)
-  if(ja&&!stan.mozePisac)el(root,'p','Publikowanie jest niedostępne. Sprawdź, czy w dzienniku masz kwalifikującą się aktywność o dystansie co najmniej 1 km.','uwaga')
+  if(ja&&!stan.mozePisac)el(root,'p','Nie możesz teraz opublikować wpisu. Sprawdź, czy masz w dzienniku aktywność na co najmniej 1 km, która spełnia warunki publikacji.','uwaga')
   if(root.pf&&ja&&!stan.mozePisac)przycisk(root,'Sprawdź swój dziennik',()=>idz('Dziennik treningów'))
   if(ja&&stan.mozePisac){
     const nowy=root.pf?el(root,'details','','pf-more'):root
@@ -853,7 +855,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
   if(!wpisy.length&&ja)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:filtr.autor?'Na tej stronie nie ma wpisów tej osoby.':szukaj?'Zmień szukane słowo.':'Otwórz Znajomych, wyszukaj profil i wyślij zaproszenie. Po przyjęciu zobaczysz tu udostępnione wpisy.',akcje:root.pf?(szukaj?[['Wszystkie wpisy',()=>otworz(null)]]:[['Znajdź znajomych',()=>idz('Profil')]]):[]},przycisk)
   const osoba=(a,o,id)=>{
     if(!root.pf||o.autor===stan.kto)return
-    const b=przycisk(a,'Profil',async()=>{
+    const b=przycisk(a,'Profil · '+o.nazwa,async()=>{
       await idz('Profil',null,{tablica:{szukaj,po,id,autor:filtr.autor},filtrTablicy:{szukaj:o.nazwa.slice(0,64),osoba:o.autor}})
     })
     b.setAttribute('aria-label','Profil · '+o.nazwa)
