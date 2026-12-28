@@ -37,7 +37,17 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  let dzien,aktywny,ostatni=DOM,wybranyDzien
  // Dni zostają tylko w pamięci bieżącego konta. Historia ma wyłącznie numer kroku.
- const terminy=new Map()
+ const terminy=new Map(),powroty=new Map()
+ // Historia przeglądarki nie zawiera filtrów, nazw osób ani identyfikatorów wpisów.
+ function zapamietaj(typ,dane){
+   const klucz=crypto.randomUUID()
+   powroty.set(klucz,dane)
+   if(powroty.size>40)powroty.delete(powroty.keys().next().value)
+   history.replaceState({pf:typ,klucz},'')
+ }
+ function dalej(typ){
+   history.pushState({pf:typ},'')
+ }
  let krok=0
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
@@ -66,7 +76,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    return wykonaj(()=>wejdz(n,d))
  }
  const stan=()=>root.dataset.ekran||DOM
- const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:ludzie.includes(stan())?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
+ const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:(ludzie.includes(stan())||stan()==='Profil')?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
  function dodaj(data){
    if(data>dzien)data=dzien
    const okno=el(root,'dialog','','pf-add')
@@ -188,7 +198,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
    }
  }
- root.pf={trasy,idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
+ root.pf={zapamietaj,dalej,trasy,idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
@@ -219,7 +229,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      else if(modal.dispatchEvent(new Event('cancel',{cancelable:true})))modal.close()
      return
    }
-   if(!root.inert&&konto?.children.length)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM,terminy.get(e.state?.krok)))
+   if(root.inert||!konto?.children.length)return
+   const typ=trasy.includes(e.state?.pf)?e.state.pf:DOM
+   const filtr=powroty.get(e.state?.klucz)
+   wykonaj(()=>filtr?sekcja(typ,null,null,false,null,filtr):wejdz(typ,terminy.get(e.state?.krok)))
  },{signal})
  signal.addEventListener('abort',()=>{aktywny?.abort();nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
  const siec=()=>{
@@ -311,7 +324,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
 
    const planJutra=kolejny?.jednostki.filter(j=>j.data===jutro)??[]
    const jutroTekst=!kolejny?'Sprawdź plan':planJutra.length?planJutra.map(j=>j.stan==='odpoczynek'?'Odpoczynek':opis(j).split(' · ').slice(0,2).join(' · ')).join(' + '):'Bez planu'
-   const jutroBtn=btn(widok,'Jutro · '+jutroTekst+' →',()=>idz(PLAN,jutro),'pf-next')
+   const jutroBtn=btn(widok,'Jutro · '+jutroTekst+' →',()=>{root.pf.dzienNaStart=true;return idz(PLAN,jutro)},'pf-next')
    if(pora==='Wieczór'||wynik)jutroBtn.classList.add('pf-evening')
    const inne=t.jednostki.filter(x=>x.data===dzien)
    if(inne.length>1)for(const j of inne)el(hero,'p',opis(j)+' · '+j.stan)
@@ -371,7 +384,13 @@ export function zakladki(root,typ){
    if(typ==='Cele')btn(w,'Moje starty',()=>root.pf.idz('Starty'))
    if(typ===HIST)btn(w,'Dodaj aktywność',()=>root.pf.dodaj())
    if(typ===HIST)btn(w,'Udostępnij trening',()=>{root.pf.udostepnij=true;root.pf.idz(LUDZIE)})
-   if(typ==='Profil')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
+   if(typ==='Profil')btn(w,'Prywatność',()=>{
+     const d=root.querySelector('[data-ustawienia-profilu]')
+     if(!d)return
+     const panel=d.closest('details')
+     if(panel)panel.open=true
+     cel(d)
+   })
    if(typ===LUDZIE){
      btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
      btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
@@ -382,7 +401,7 @@ export function zakladki(root,typ){
    }
  }else if(typ===CHAT){
    btn(w,'Otwórz kalendarz',()=>root.pf.idz(PLAN))
-   btn(w,'Historia treningów',()=>root.pf.idz(HIST))
+   btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
  }
  else if(typ==='Odznaki')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
  else btn(w,'Wróć do profilu',()=>root.pf.idz('Ja'))

@@ -490,6 +490,13 @@ def forma_i_analiza(tr, a):
     for n in range(45):
         w = polecenie(a, 'zapiszAktywnosc', {'id': str(n + 1).zfill(32), 'wersja': 0, 'rodzaj': 'Rower', 'dzien': (dzis - timedelta(days=n)).isoformat(), 'minuty': 40 + n % 3 * 10, 'metry': None})
         assert w['s'] == 200, w
+    # Na początku tygodnia poprzednie etapy mogą rozliczyć cały plan.
+    # Zapewnij nierozliczoną jednostkę niezależnie od dnia uruchomienia.
+    data = (dzis - timedelta(days=10)).isoformat()
+    plan = polecenie(a, 'tydzienPlanu', {'od': data})['j']
+    w = polecenie(a, 'wlasnyTrening', {'id': None, 'wersja': plan['wersje']['wlasny'],
+        'typ': 'Pływanie', 'data': data, 'metry': None, 'minuty': 25})
+    assert w['s'] == 200, w
     expect(ekran(a)).to_have_attribute('data-forma', 'braki')
     expect(a.locator('[data-forma] details').first).to_have_attribute('open', '')
     foto(a, 'forma-braki')
@@ -537,6 +544,11 @@ def do_tygodnia(p, powrot='Wróć do tygodnia'):
         klik(p, powrot)
 
 def samodzielnosc(tr, a):
+    # W poniedziałek generator otwiera tydzień z wcześniejszymi wpisami testu.
+    przed = {}
+    for pon in (start, start + timedelta(days=7)):
+        t = polecenie(a, 'tydzienPlanu', {'od': pon.isoformat()})['j']
+        przed[t['od']] = {str(j['id']) for j in t['jednostki'] if j['autor'] == 'zawodnik'}
     do_tygodnia(a)
     klik(a, 'Starty')
     glowny = a.locator('main')
@@ -569,8 +581,14 @@ def samodzielnosc(tr, a):
     expect(a.locator('h1')).to_have_text('Plan i wykonanie')
     expect(a.locator('[role=status]').first).to_contain_text('Plan jest w kalendarzu')
     jednostki = a.locator('[data-jednostka]').filter(has_text='Własny trening')
+    istniejace = przed[a.locator('[data-dzien]').first.get_attribute('data-dzien')]
+    identyfikatory = lambda: set(jednostki.evaluate_all('l=>l.map(j=>j.dataset.jednostka)'))
+    if identyfikatory() == istniejace:
+        klik(a, 'Następny tydzień')
+        istniejace = przed[a.locator('[data-dzien]').first.get_attribute('data-dzien')]
+    wygenerowane = identyfikatory() - istniejace
     ile = jednostki.count()
-    assert ile >= 3, ile
+    assert wygenerowane and ile >= 3, ile
     foto(a, 'samodzielnosc-kalendarz')
     # Pojedyncza jednostka na inny dzień, potem cały tydzień i cofnięcie całego zapisu.
     j = jednostki.first
@@ -579,6 +597,8 @@ def samodzielnosc(tr, a):
     j.get_by_label('Dzień kopii').fill(dzien_kopii.isoformat())
     j.get_by_role('button', name='Skopiuj trening').click()
     gotowe(a)
+    kopia = identyfikatory() - istniejace - wygenerowane
+    assert len(kopia) == 1
     expect(jednostki).to_have_count(ile + 1)
     a.get_by_text('Skopiuj ten tydzień', exact=True).click()
     a.get_by_label('Do tygodnia od').select_option(index=14)
@@ -589,7 +609,7 @@ def samodzielnosc(tr, a):
     foto(a, 'samodzielnosc-plany')
     a.locator('[data-plan-wlasny="1"]').get_by_role('button').click()
     gotowe(a)
-    expect(jednostki).to_have_count(1)
+    assert identyfikatory() == istniejace | kopia
     # Trener ze zgodą na plan widzi start i niczego w nim nie zmienia.
     do_tygodnia(tr, 'Wróć do planowania')
     klik(tr, 'Zawodnik 02')

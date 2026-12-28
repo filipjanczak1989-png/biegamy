@@ -184,7 +184,14 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(cel)return
     if(idz){
       const opcje=el(blok,'details')
+      opcje.dataset.analizaWpisu=''
       el(opcje,'summary','Analiza i porównanie')
+      if(root.pf){
+        const jutro=new Date(Date.parse(w.dzien)+86400000).toISOString().slice(0,10)
+        const b=el(opcje,'button','Plan na następny dzień')
+        b.type='button'
+        b.onclick=()=>{root.pf.dzienNaStart=true;root.pf.idz('Plan i wykonanie',jutro)}
+      }
       const porownaj=naEkranie.filter(i=>i!==w&&i.grupa===w.grupa&&i.czas&&w.czas)
       if(porownaj.length){
         const pole=el(el(opcje,'label','Porównaj z treningiem z tej strony'),'select')
@@ -282,8 +289,21 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
   if(root.pf)delete root.pf.doWpisu
   const kluczPowrotu=powrot?.wybrany??celPowrotu?.id
   if(kluczPowrotu){
-    const celWidoku=[...spis.querySelectorAll('[data-trening]')].find(x=>x.dataset.trening===kluczPowrotu)
+    let celWidoku=[...spis.querySelectorAll('[data-trening]')].find(x=>x.dataset.trening===kluczPowrotu)
+    if(!celWidoku&&celPowrotu?.reczny&&!cel){
+      const r=await api('treningi',{id:celPowrotu.reczny,dostawca:'reczny'})
+      const w=r.wpisy.find(x=>x.dostawca+'/'+x.id===kluczPowrotu)
+      if(w){
+        celWidoku=el(spis,'section','','zapis')
+        karta(celWidoku,w)
+        spis.prepend(celWidoku)
+      }
+    }
     if(celWidoku){
+      if(celPowrotu?.analiza){
+        const analiza=celWidoku.querySelector('[data-analiza-wpisu]')
+        if(analiza)analiza.open=true
+      }
       celWidoku.tabIndex=-1
       if(celPowrotu?.ocen){
         const ocena=celWidoku.querySelector('details.odczucia')
