@@ -1,4 +1,4 @@
-# Zasady dla agentów w tym repozytorium
+# Zasady dla agentów pracujących nad BiegaMy One
 
 Repozytorium jest publiczne. Push do `main` wdraża stronę biegamy.run. Pełne zasady starej aplikacji: `CLAUDE.md`.
 
