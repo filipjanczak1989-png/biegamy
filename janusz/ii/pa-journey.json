@@ -1,0 +1,126 @@
+[
+  {
+    "goal": "Znajdź ostatni bieg i średnie tempo",
+    "trail": [
+      {
+        "i": 14,
+        "s": "OSTATNI TRENING · NIEDZ., 27 GRUDNIA\nSpokojny · 5,59 km · 26:24 →",
+        "above": false,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 1,
+    "back": 0,
+    "dead": 0,
+    "repeat": 0,
+    "end": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nZapytaj Wiesława\nDziennik treningów\nKalendarz\nHistoria\nAnaliza\nCele i zawody\nDodaj aktywność\nUdostępnij trening\nFiltry, import i wpisy ręczne\nniedz., 27 grudnia 2026\n\nBieg · Spokojny (z planu)\n·\n5,59 km\n·\n26:24\n·\nwpis ręczny\n·\n4:43/km\n\nSamopoczucie · Dobrze\n\nRówno i spokojnie.\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nsob., 26 grudnia 2026\n\nBieg · Długi (z planu)\n·\n18,98 km\n·\n1:32:48\n·\nwpis ręczny\n·\n4:53/km\n\nSamopoczucie · Świetnie\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\npt., 25 grudnia 2026\n\nBieg · Rytmy (z planu)\n·\n8,51 km\n·\n39:31\n·\nwpis ręczny\n·\n4:39/km\n\nSamopoczucie · Świetnie\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nczw., 24 grudnia 2026\n\nBieg · Tempo (z planu)\n·\n9,11 km\n·\n38:42\n·\nwpis ręczny\n·\n4:15/km\n\nSamopoczucie · Ciężko\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nśr., 23 grudnia 2026\n\nTrening siłowy\n·\n43:00\n·\nwpis ręczny\n\nJak poszło?\nAnaliza i porównanie\nUtwórz grafikę\nTeren, pogoda i sprzęt\nPopraw trening\nWycofaj z dziennika\nwt., 22 grudnia 2026\n\nBieg · Interwały (z planu)\n·\n10,06 km\n·\n43:43\n·\nwpis ręczny\n·\n4:21/km\n\nSamopoczucie · Przeciętnie\n\nMało snu, ale zrobione.\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\npon., 21 grudnia 2026\n\nBieg · Spokojny (z planu)\n·\n7,61 km\n·\n35:40\n·\nwpis ręczny\n·\n4:41/km\n\nSamopoczucie · Dobrze\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nniedz",
+    "homeTried": true,
+    "homeBlocked": false,
+    "returned": true,
+    "detours": 0,
+    "elapsed": 2.9912152190008783,
+    "status": "REVIEW",
+    "observed": true,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": "4:43/km"
+  },
+  {
+    "goal": "Zapytaj Wiesława o formę",
+    "trail": [
+      {
+        "i": 3,
+        "s": "Moje konto",
+        "above": true,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      },
+      {
+        "i": 1,
+        "s": "Konto",
+        "above": true,
+        "change": false,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 2,
+    "back": 0,
+    "dead": 1,
+    "repeat": 0,
+    "end": "One\n\nFilip · Zawodnik · BiegaMy Studio\n\nKonto\nZaproszenia\nNowa organizacja\nMoje dane\nKod z aplikacji\nOrganizacja\nZgody\nZegarek\nHistoria\nPowiadomienia\n\nFILIP\n\nKonto filip\n\nTen numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.\n\nImię lub pseudonim\nZapisz nazwę\nTwoje role\nBiegaMy Studio · Trener\nPrzełącz\nBiegaMy Studio · Właściciel\nPrzełącz\nBiegaMy Studio · Zawodnik\naktywna\nOtwórz OneWyloguj\nONE NA TYM URZĄDZENIU\n\nŻeby mieć One jak aplikację, otwórz menu przeglądarki i wybierz „Zainstaluj” albo „Dodaj do ekranu głównego”.\n\nPlan bez internetu\n\nMożesz trzymać tu swój plan na dwa tygodnie i przeczytać go bez zasięgu. Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nie ma tam Twoich wyników, ocen, pomiarów tętna, posiłków, wiadomości ani słów trenera. Po wylogowaniu znika.\n\nDostępne, gdy przy logowaniu zaznaczysz „Zapamiętaj mnie”. Nie rób tego na wspólnym komputerze.\n\nWydanie 101c73dfed9d5328\n\nSprawdź, czy jest nowsze",
+    "homeTried": false,
+    "homeBlocked": false,
+    "returned": false,
+    "detours": 1,
+    "elapsed": 3.129505443999733,
+    "status": "REVIEW",
+    "observed": false,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": null
+  },
+  {
+    "goal": "Dodaj bieg",
+    "trail": [
+      {
+        "i": 4,
+        "s": "Dodaj aktywność",
+        "above": true,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 1,
+    "back": 1,
+    "dead": 0,
+    "repeat": 0,
+    "end": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nDzień dobry\npon., 28 grudnia\nDodaj aktywność\nTWÓJ DZIEŃ\nSPOKOJNY BIEG\n\n8 km · Luz w ramionach, oddech przez nos na pierwszych dwóch kilometrach.\n\nOtwórz trening\nForma i analiza\nJutro · Interwały · 9,8 km →\nWIESŁAW / NA DZIŚ\n\nDziś w planie: Spokojny bieg 8 km.\n\nCała odprawa\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n0 km z 62 km\nZmień cel tygodnia\nOSTATNI TRENING · NIEDZ., 27 GRUDNIA\nSpokojny · 5,59 km · 26:24 →\nWiadomości · 1\nBieg Sylwestrowy · czw., 31 grudnia\nBrawa za wpis · 4\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra\nDodaj aktywność\nZamknij\nRower, siła i inne\nAnalizuj plik FIT, GPX lub TCX\nDodaj bieg ręcznie\n\nWpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.\n\nData biegu\nStart biegu\n· sprawdź godzinę\nDystans biegu (km)\nCzas (minuty)\nSekundy i rodzaj biegu\nSprawdź bieg\nPo zapisie sprawdź odznaki i mój wkład w Miasto Dobra\nWybierz ulicę przed biegiem\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa",
+    "homeTried": true,
+    "homeBlocked": false,
+    "returned": true,
+    "detours": 0,
+    "elapsed": 3.2702551179991133,
+    "status": "REVIEW",
+    "observed": true,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": null
+  },
+  {
+    "goal": "Znajdź medal",
+    "trail": [
+      {
+        "i": 3,
+        "s": "Moje konto",
+        "above": true,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      },
+      {
+        "i": 1,
+        "s": "Konto",
+        "above": true,
+        "change": false,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 2,
+    "back": 0,
+    "dead": 1,
+    "repeat": 0,
+    "end": "One\n\nFilip · Zawodnik · BiegaMy Studio\n\nKonto\nZaproszenia\nNowa organizacja\nMoje dane\nKod z aplikacji\nOrganizacja\nZgody\nZegarek\nHistoria\nPowiadomienia\n\nFILIP\n\nKonto filip\n\nTen numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.\n\nImię lub pseudonim\nZapisz nazwę\nTwoje role\nBiegaMy Studio · Trener\nPrzełącz\nBiegaMy Studio · Właściciel\nPrzełącz\nBiegaMy Studio · Zawodnik\naktywna\nOtwórz OneWyloguj\nONE NA TYM URZĄDZENIU\n\nŻeby mieć One jak aplikację, otwórz menu przeglądarki i wybierz „Zainstaluj” albo „Dodaj do ekranu głównego”.\n\nPlan bez internetu\n\nMożesz trzymać tu swój plan na dwa tygodnie i przeczytać go bez zasięgu. Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nie ma tam Twoich wyników, ocen, pomiarów tętna, posiłków, wiadomości ani słów trenera. Po wylogowaniu znika.\n\nDostępne, gdy przy logowaniu zaznaczysz „Zapamiętaj mnie”. Nie rób tego na wspólnym komputerze.\n\nWydanie 101c73dfed9d5328\n\nSprawdź, czy jest nowsze",
+    "homeTried": false,
+    "homeBlocked": false,
+    "returned": false,
+    "detours": 1,
+    "elapsed": 2.962038786999983,
+    "status": "REVIEW",
+    "observed": false,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": null
+  }
+]

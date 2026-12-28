@@ -1,0 +1,10 @@
+(node:18486) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Filip widok i worker OK
+Kasia widok i worker OK
+odświeżenie i Wiesław [200, 200]
+udzialUlica [200, True]
+czeslaw [200, True]
+odświeżenie i Wiesław [200, 200]
+udzialUlica [200, True]
+czeslaw [200, True]

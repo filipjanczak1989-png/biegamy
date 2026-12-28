@@ -1,0 +1,46 @@
+✔ Katalog ma unikalne nazwy i jawny zakres analizy (1.819215ms)
+✔ Kalibracja od początku po zmianie kamery lub utracie osoby (3.293962ms)
+✔ Regulator wycofuje obciążenie szybko i przywraca je dopiero po trzech oknach (7.423427ms)
+✔ Niska pewność wyklucza wskazówkę techniczną (0.923945ms)
+✔ Bok • jedna kompletna strona, bez składania dwóch częściowych (0.341935ms)
+✔ Jakość dotyczy sygnału, nie ukrywa utraty ani wolnej analizy (1.342161ms)
+✔ Przysiad bez ciężaru • cykle w 18 wariantach (57.129343ms)
+✔ Przysiad bez ciężaru • utrata, bezruch, fałszywy powrót (0.620148ms)
+✔ Pompki • cykle w 18 wariantach (24.451996ms)
+✔ Pompki • utrata, bezruch, fałszywy powrót (0.312833ms)
+✔ Pajacyki • cykle w 18 wariantach (14.412379ms)
+✔ Pajacyki • utrata, bezruch, fałszywy powrót (0.714302ms)
+✔ Wykrok • cykle w 18 wariantach (46.707169ms)
+✔ Wykrok • utrata, bezruch, fałszywy powrót (0.343863ms)
+✔ Wspięcie na palce • cykle w 18 wariantach (10.695338ms)
+✔ Wspięcie na palce • utrata, bezruch, fałszywy powrót (0.424518ms)
+✔ Uginanie ramion • cykle w 18 wariantach (12.632085ms)
+✔ Uginanie ramion • utrata, bezruch, fałszywy powrót (0.260236ms)
+✔ Unoszenie ramion • cykle w 18 wariantach (7.69492ms)
+✔ Unoszenie ramion • utrata, bezruch, fałszywy powrót (0.526929ms)
+✔ Wyciskanie nad głowę • cykle w 18 wariantach (13.458035ms)
+✔ Wyciskanie nad głowę • utrata, bezruch, fałszywy powrót (0.369624ms)
+✔ Przyciąganie kolan • cykle w 18 wariantach (8.169731ms)
+✔ Przyciąganie kolan • utrata, bezruch, fałszywy powrót (0.333357ms)
+✔ Deska • cykle w 18 wariantach (33.342546ms)
+✔ Deska • utrata, bezruch, fałszywy powrót (0.378046ms)
+✔ Zbyt szybkie przejście i niepełny przysiad (0.390894ms)
+✔ 400 m, 25 okrążeń i geometria z próbkowania co 10 cm (27.466565ms)
+✔ Granica pauzy po przerwie (0.420536ms)
+✔ Punkty 1600 ms amplituda 0 (27.039796ms)
+✔ Punkty 1600 ms amplituda 0.08 (1.623331ms)
+✔ Punkty 1600 ms amplituda 1 (1.53729ms)
+✔ Punkty 2400 ms amplituda 0 (4.482826ms)
+✔ Punkty 2400 ms amplituda 0.08 (12.124338ms)
+✔ Punkty 2400 ms amplituda 1 (1.12348ms)
+✔ Punkty 4000 ms amplituda 0 (11.038282ms)
+✔ Punkty 4000 ms amplituda 0.08 (4.657806ms)
+✔ Punkty 4000 ms amplituda 1 (1.307799ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1149.043948

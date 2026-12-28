@@ -1,0 +1,33 @@
+(node:23166) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ Stanowisko jest dobrowolne, zajmowane tylko na aktywną sesję, odporne na ponowienie i restart
+  ✔ dwa wejścia, jeden rower (91.682488ms)
+  ✔ restart, izolacja, zakończenie i ponowne użycie (21.42288ms)
+✔ Stanowisko jest dobrowolne, zajmowane tylko na aktywną sesję, odporne na ponowienie i restart (129.092605ms)
+✔ Dwa połączenia do bazy nie nadpisują sobie wejść i nie zwracają obcej wersji migawki (36.9609ms)
+✔ Dzień recepcji • pięć maszyn, dwa konta obsługi, trzy organizacje i restart w środku zajęć (178.316476ms)
+(node:23173) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Studio OS: każde polecenie wpuszcza dokładnie role z rejestru, a dane klientki widzi tylko ten, kto ma je widzieć (109406.846709ms)
+✔ Studio OS, samokontrola: bramka łapie polecenie bez wpisu, otwarte dla nowej roli, martwy wpis i dane pokazane komuś nowemu (309.796328ms)
+(node:24149) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Studio OS przejmuje strukturę z One raz, a zmiana lokalizacji, sali i stanowiska dochodzi do grafiku i przeżywa restart (4459.110282ms)
+✔ role: manager działa w swojej lokalizacji, technik zna tylko sprzęt, a trener i klient nie czytają kartotek (2730.661028ms)
+✔ zmiany personelu: seria tygodniowa, brak nakładania i każdy widzi swój grafik bez cudzych numerów kont (2165.928421ms)
+✔ awaria i przegląd: klient zgłasza, obsługa wyłącza stanowisko, rezerwujący dostaje wiadomość, a przegląd zeruje licznik (2427.040604ms)
+✔ kartoteka: klient widzi wszystko, co o nim zapisano, a zmiana nie nadpisuje cudzej (2048.124088ms)
+(node:24244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ biblioteka: każdy scenariusz przechodzi własne reguły, ma ciepły początek i koniec, a oddechu nikt nie wstrzymuje (7.057859ms)
+✔ zajęcia na żywo: trener prowadzi, wynik liczy kroki, pseudonim jest dobrowolny, a podsumowanie powstaje samo (3449.637503ms)
+✔ zajęcia Wiesława i World: kwestie ze scenariusza, dystans tylko w zajęciach, porzucone zajęcia kończą się same (2896.340625ms)
+✔ wyzwanie klientów i liga studiów: udział za zgodą, liczby zbiorcze, próg pięciu osób i wyjście z ligi (4280.479503ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138468.533

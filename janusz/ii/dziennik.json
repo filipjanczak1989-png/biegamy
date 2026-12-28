@@ -1,0 +1,98 @@
+{
+ "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+ "start": 1798471700.4669826,
+ "rounds": [
+  {
+   "day": "2026-12-19",
+   "Filip": {
+    "count": 68,
+    "twenties": 1,
+    "identity": 200,
+    "alias": "Filip",
+    "ten": 1,
+    "street": 1187570,
+    "consent": 200,
+    "joint": []
+   },
+   "Kasia": {
+    "count": 36,
+    "twenties": 1,
+    "identity": 200,
+    "alias": "Kasia",
+    "ten": 0,
+    "street": 1187570,
+    "consent": 200,
+    "joint": [
+     [
+      "Filip",
+      20000
+     ],
+     [
+      "Kasia",
+      20000
+     ]
+    ]
+   },
+   "Igor Modrzew": {
+    "count": 1,
+    "twenties": 0,
+    "identity": 200,
+    "alias": "Igor Modrzew",
+    "ten": 0
+   },
+   "ack": [
+    200
+   ],
+   "beforeRetry": 1,
+   "retry": 200,
+   "afterRetry": 1
+  },
+  {
+   "day": "2026-12-19",
+   "Filip": {
+    "count": 68,
+    "twenties": 1,
+    "identity": 200,
+    "alias": "Filip",
+    "ten": 1,
+    "street": 1187570,
+    "joint": [
+     [
+      "Filip",
+      20000
+     ],
+     [
+      "Kasia",
+      20000
+     ]
+    ]
+   },
+   "Kasia": {
+    "count": 36,
+    "twenties": 1,
+    "identity": 200,
+    "alias": "Kasia",
+    "ten": 0,
+    "street": 1187570,
+    "joint": [
+     [
+      "Filip",
+      20000
+     ],
+     [
+      "Kasia",
+      20000
+     ]
+    ]
+   },
+   "Igor Modrzew": {
+    "count": 2,
+    "twenties": 0,
+    "identity": 200,
+    "alias": "Igor Modrzew",
+    "ten": 1
+   }
+  }
+ ],
+ "end": 1798471803.2891243
+}

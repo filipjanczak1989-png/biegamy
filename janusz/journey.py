@@ -29,12 +29,13 @@ def walk(p, goal, terms, evidence):
         for x in options():
             s = x["s"].casefold()
             if s in seen or re.search(
-                "usuń|wyślij|opłać|zapisz|anuluj|publik|wylog|mikrofon|zgod|uruchom|zaproś|kup|zatwierdź|rozłącz",
+                "usuń|wyślij|opłać|zapisz|anuluj|publik|wylog|mikrofon|zgod|uruchom|zaproś|kup|zatwierdź|rozłącz|zmień konto",
                 s,
             ):
                 continue
             score = (
                 sum(5 for t in terms if t in s)
+                + 4 * bool(re.fullmatch("ja|profil", s))
                 + 2 * bool(re.search("menu|więcej|konto|narzędzia|ustawienia", s))
                 + bool(re.search("wróć|wstecz|dzisiaj", s))
             )
@@ -67,6 +68,16 @@ def walk(p, goal, terms, evidence):
         ),
         None,
     )
+    modal = p.get_by_role("dialog").filter(visible=True)
+    if modal.count():
+        close = modal.get_by_role(
+            "button", name=re.compile("zamknij|wróć", re.I)
+        ).filter(visible=True)
+        if close.count():
+            close.first.click(timeout=2000)
+            p.wait_for_timeout(500)
+            back += 1
+            home = next((x for x in options() if x["s"].casefold() == "dzisiaj"), None)
     if home:
         try:
             controls.nth(home["i"]).click(timeout=1800)
@@ -83,7 +94,18 @@ def walk(p, goal, terms, evidence):
         end=end[:1800],
         homeTried=bool(home),
         homeBlocked=bool(home and home.get("blocked")),
-        returned=bool(home and screens and body() == screens[0]),
+        returned=bool(
+            home
+            and not home.get("blocked")
+            and screens
+            and "TWÓJ DZIEŃ" in body().splitlines()
+            and "TWÓJ DZIEŃ" in screens[0].splitlines()
+        ),
+        detours=(
+            sum(t["change"] for t in trail)
+            if not found
+            else sum(t["revisit"] for t in trail)
+        ),
         elapsed=time.monotonic() - start,
         status="REVIEW",
         observed=found,
@@ -109,10 +131,9 @@ def journeys(root, out, sha):
                 (
                     "Znajdź ostatni bieg i średnie tempo",
                     "histori dziennik ostatni bieg trening analiz tempo",
-                    lambda: p.get_by_text(pace, exact=False)
-                    .filter(visible=True)
-                    .count()
-                    > 0,
+                    lambda: pace in p.locator("body").inner_text().splitlines()
+                    and f"{w['czas']//60}:{w['czas']%60:02}"
+                    in p.locator("body").inner_text().splitlines(),
                 ),
                 (
                     "Zapytaj Wiesława o formę",
@@ -150,6 +171,10 @@ def journeys(root, out, sha):
                 if p.locator(".osoby article").count():
                     login(p, "Filip", "Zawodnik")
             try:
+                p.get_by_text("Dzień dobry", exact=True).filter(
+                    visible=True
+                ).first.wait_for(timeout=15000)
+                p.wait_for_timeout(700)
                 r = walk(p, goal, terms.split(), proof)
             except Exception as e:
                 r = dict(goal=goal, status="BLOCKED", error=str(e)[:200])

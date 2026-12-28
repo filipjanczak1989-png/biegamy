@@ -1,3 +1,5 @@
+> **Aktualny odbiór Janusz II** — [werdykt 1.2.3](ii/ODBIOR.md) · [nowy SHA](ii/URUCHOMIENIE.md) · [pokrycie](ii/pokrycie.csv). Poniższe wyniki Janusza I są historyczne.
+
 # 🔴 Janusz 0.4.1 • niezależny odbiór One
 
 [Raport](AUDIT.md) · [Centrum i CI](CENTRUM.md) · [Telefony](TELEFONY.md) · [Rejestr](findings.json)

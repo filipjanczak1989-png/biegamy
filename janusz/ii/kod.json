@@ -1,0 +1,21 @@
+{
+ "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+ "status": "PASS",
+ "private": false,
+ "version": "1.2.3",
+ "before": [
+  "7.31",
+  "43",
+  "Tempo",
+  "Zielony most"
+ ],
+ "offline": "ONE\nDane przykładowe\nMoje konto\nBiegaMy · 1.2.3\nAktualizacje\nNieznany wynik zapisu. Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.\nZapis niepotwierdzony\n\nNie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.\n\nNie zamykaj ani nie odświeżaj tej karty.\n\nPrywatna kopia pozostanie. Po zalogowaniu ",
+ "after": "ONE\nDane przykładowe\nMoje konto\nBiegaMy · 1.2.3\nAktualizacje\nNieznany wynik zapisu. Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.\nOtwórz Dodaj aktywność i przywróć prywatny szkic\n\nSprawdź, czy wpis jest w dzienniku. Jeśli go tam nie ma, wprowadź dane ponownie.\n\nSprawdź dostęp\nZaloguj się",
+ "message": "Odzyskano szkic. Porównaj dziennik przed zapisaniem biegu.",
+ "restored": [
+  "7.31",
+  "43",
+  "Tempo",
+  "Zielony most"
+ ]
+}

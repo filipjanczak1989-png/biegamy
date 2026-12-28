@@ -1,0 +1,434 @@
+{
+  "server": {
+    "stale": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": false,
+        "kind": false,
+        "meters": false,
+        "note": false,
+        "isolation": true,
+        "plan": true,
+        "id": false
+      },
+      "control": false
+    },
+    "clean": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "PASS",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": true,
+        "meters": true,
+        "note": true,
+        "isolation": true,
+        "plan": true,
+        "id": true
+      },
+      "control": true
+    },
+    "meters": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": true,
+        "meters": false,
+        "note": true,
+        "isolation": true,
+        "plan": true,
+        "id": true
+      },
+      "control": false
+    },
+    "equivalent": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "PASS",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": true,
+        "meters": true,
+        "note": true,
+        "isolation": true,
+        "plan": true,
+        "id": true
+      },
+      "control": true
+    },
+    "kind": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": false,
+        "meters": true,
+        "note": true,
+        "isolation": true,
+        "plan": true,
+        "id": true
+      },
+      "control": false
+    },
+    "plan": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": true,
+        "meters": true,
+        "note": true,
+        "isolation": true,
+        "plan": false,
+        "id": true
+      },
+      "control": false
+    },
+    "false_ack": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": false,
+        "kind": false,
+        "meters": false,
+        "note": false,
+        "isolation": true,
+        "plan": true,
+        "id": false
+      },
+      "control": false
+    },
+    "accounts": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": true,
+        "meters": true,
+        "note": true,
+        "isolation": false,
+        "plan": true,
+        "id": true
+      },
+      "control": false
+    },
+    "note": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": true,
+        "meters": true,
+        "note": false,
+        "isolation": true,
+        "plan": true,
+        "id": true
+      },
+      "control": false
+    },
+    "double": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": false,
+        "kind": true,
+        "meters": false,
+        "note": true,
+        "isolation": true,
+        "plan": true,
+        "id": true
+      },
+      "control": false
+    },
+    "wrong_id": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "checks": {
+        "initial": true,
+        "once": true,
+        "kind": true,
+        "meters": true,
+        "note": true,
+        "isolation": true,
+        "plan": true,
+        "id": false
+      },
+      "control": false
+    }
+  },
+  "ui": {
+    "clean": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "PASS",
+      "screen": true,
+      "dialog": 1,
+      "ready": true,
+      "draft": "7.31",
+      "control": true
+    },
+    "draft": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "screen": true,
+      "dialog": 1,
+      "ready": true,
+      "draft": "",
+      "control": false
+    },
+    "blank": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "screen": false,
+      "dialog": 0,
+      "ready": false,
+      "draft": null,
+      "control": false
+    },
+    "dead": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "screen": true,
+      "dialog": 1,
+      "ready": false,
+      "draft": "7.31",
+      "control": false
+    },
+    "switch": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "status": "FAIL",
+      "screen": true,
+      "dialog": 0,
+      "ready": false,
+      "draft": null,
+      "control": false
+    }
+  },
+  "release": {
+    "clean": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "seen": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "caches": [
+        "one-bez-internetu-c7106322de990f5d"
+      ],
+      "target": "c7106322de990f5d",
+      "matches": {
+        "/styl.css": true,
+        "/panel.mjs": true
+      },
+      "status": "PASS",
+      "control": true
+    },
+    "partial": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "seen": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "caches": [
+        "one-bez-internetu-c7106322de990f5d"
+      ],
+      "target": "c7106322de990f5d",
+      "matches": {
+        "/styl.css": false,
+        "/panel.mjs": true
+      },
+      "status": "FAIL",
+      "control": false
+    },
+    "centre": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "seen": "0000000000000000000000000000000000000000",
+      "caches": [
+        "one-bez-internetu-c7106322de990f5d"
+      ],
+      "target": "c7106322de990f5d",
+      "matches": {
+        "/styl.css": true,
+        "/panel.mjs": true
+      },
+      "status": "FAIL",
+      "control": false
+    },
+    "worker": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "seen": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "caches": [
+        "one-bez-internetu-0000000000000000"
+      ],
+      "target": "c7106322de990f5d",
+      "matches": {
+        "/styl.css": true,
+        "/panel.mjs": true
+      },
+      "status": "FAIL",
+      "control": false
+    }
+  },
+  "card": {
+    "clean": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "card": "OSTATNI TRENING · NIEDZ., 27 GRUDNIA\nSpokojny · 5,59 km · 26:24 →",
+      "day": "2026-12-27",
+      "pace": "4:43/km",
+      "duration": "26:24",
+      "hits": 1,
+      "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nZapytaj Wiesława\nDziennik treningów\nKalendarz\nHistoria\nAnaliza\nCele i zawody\nDodaj aktywność\nUdostępnij trening\nFiltry, import i wpisy ręczne\nniedz., 27 grudnia 2026\n\nBieg · Spokojny (z planu)\n·\n5,59 km\n·\n26:24\n·\nwpis ręczny\n·\n4:43/km\n\nSamopoczucie · Dobrze\n\nRówno i spokojnie.\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nsob., 26 grudnia 2026\n\nBieg · Długi (z planu)\n·\n18,98 km\n·\n1:32:48\n·\nwpis ręczn",
+      "status": "PASS",
+      "control": true
+    },
+    "wrong": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "card": "OSTATNI TRENING · NIEDZ., 27 GRUDNIA\nSpokojny · 5,59 km · 26:24 →",
+      "day": "2026-12-27",
+      "pace": "4:43/km",
+      "duration": "26:24",
+      "hits": 1,
+      "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nZapytaj Wiesława\nDziennik treningów\nKalendarz\nHistoria\nAnaliza\nCele i zawody\nDodaj aktywność\nUdostępnij trening\nFiltry, import i wpisy ręczne\nsob., 26 grudnia 2026\n\nBieg · Długi (z planu)\n·\n18,98 km\n·\n1:32:48\n·\nwpis ręczny\n·\n4:53/km\n\nSamopoczucie · Świetnie\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\npt., 25 grudnia 2026\n\nBieg · Rytmy (z planu)\n·\n8,51 km\n·\n39:31\n·\nwpis ręczny\n·\n4:39/km\n\nSamopoczuci",
+      "status": "FAIL",
+      "control": false
+    }
+  },
+  "voice": {
+    "clean": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "physical": "NOT TESTED",
+      "sent": [
+        "Co mam jutro w planie?"
+      ],
+      "received": [
+        200
+      ],
+      "live": true,
+      "signal": true,
+      "partial": "Co mam",
+      "early": 0,
+      "tts": [
+        "Jutro w planie: Interwały dziewięć przecinek osiem kilometra. Najpierw dwa kilometry rozgrzewki, potem sześć razy osiemset metrów po trzy minuty i pięćdziesiąt sześć sekund na kilometr (między nimi czterysta metrów truchtu), na koniec jeden kilometr schłodzenia."
+      ],
+      "start": true,
+      "answer": "Wiesław · z Twoich danych\n\nJutro w planie: Interwały 9,8 km. Najpierw 2 km rozgrzewki, potem 6 × 800 m po 3:56/km (między nimi 400 m truchtu), na koniec 1 km schłodzenia.\n\nSzósty odcinek ma wyglądać jak pierwszy.\nOd trenera\nOtwórz plan i wykonanie",
+      "end": true,
+      "starts": 1,
+      "status": "PASS",
+      "control": true
+    },
+    "auto": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "physical": "NOT TESTED",
+      "sent": [
+        "Co mam jutro w planie?"
+      ],
+      "received": [
+        200
+      ],
+      "edits": 1,
+      "live": true,
+      "signal": true,
+      "partial": "Co mam",
+      "early": 0,
+      "tts": [],
+      "start": false,
+      "answer": "Wiesław · z Twoich danych\n\nJutro w planie: Interwały 9,8 km. Najpierw 2 km rozgrzewki, potem 6 × 800 m po 3:56/km (między nimi 400 m truchtu), na koniec 1 km schłodzenia.\n\nSzósty odcinek ma wyglądać jak pierwszy.\nOd trenera\nOtwórz plan i wykonanie",
+      "end": false,
+      "starts": 1,
+      "status": "FAIL",
+      "control": false
+    },
+    "tts": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "physical": "NOT TESTED",
+      "sent": [
+        "Co mam jutro w planie?"
+      ],
+      "received": [
+        200
+      ],
+      "edits": 1,
+      "live": true,
+      "signal": true,
+      "partial": "Co mam",
+      "early": 0,
+      "tts": [],
+      "start": false,
+      "answer": "Wiesław · z Twoich danych\n\nJutro w planie: Interwały 9,8 km. Najpierw 2 km rozgrzewki, potem 6 × 800 m po 3:56/km (między nimi 400 m truchtu), na koniec 1 km schłodzenia.\n\nSzósty odcinek ma wyglądać jak pierwszy.\nOd trenera\nOtwórz plan i wykonanie",
+      "end": false,
+      "starts": 1,
+      "status": "FAIL",
+      "control": false
+    },
+    "partial": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "physical": "NOT TESTED",
+      "sent": [],
+      "received": [],
+      "edits": 2,
+      "live": true,
+      "signal": true,
+      "partial": "Co mam",
+      "early": 0,
+      "tts": [],
+      "start": false,
+      "answer": "Wiesław · z Twoich danych\n\nJutro w planie: Interwały 9,8 km. Najpierw 2 km rozgrzewki, potem 6 × 800 m po 3:56/km (między nimi 400 m truchtu), na koniec 1 km schłodzenia.",
+      "end": false,
+      "starts": 1,
+      "status": "FAIL",
+      "control": false
+    },
+    "double": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "physical": "NOT TESTED",
+      "sent": [
+        "Co mam jutro w planie?",
+        "Co mam jutro w planie?"
+      ],
+      "received": [
+        200,
+        200
+      ],
+      "edits": 1,
+      "live": true,
+      "signal": true,
+      "partial": "Co mam",
+      "early": 0,
+      "tts": [
+        "Jutro w planie: Interwały dziewięć przecinek osiem kilometra. Najpierw dwa kilometry rozgrzewki, potem sześć razy osiemset metrów po trzy minuty i pięćdziesiąt sześć sekund na kilometr (między nimi czterysta metrów truchtu), na koniec jeden kilometr schłodzenia."
+      ],
+      "start": true,
+      "answer": "Wiesław · z Twoich danych\n\nJutro w planie: Interwały 9,8 km. Najpierw 2 km rozgrzewki, potem 6 × 800 m po 3:56/km (między nimi 400 m truchtu), na koniec 1 km schłodzenia.\n\nSzósty odcinek ma wyglądać jak pierwszy.\nOd trenera\nOtwórz plan i wykonanie",
+      "end": true,
+      "starts": 1,
+      "status": "FAIL",
+      "control": false
+    },
+    "loop": {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "physical": "NOT TESTED",
+      "sent": [
+        "Co mam jutro w planie?"
+      ],
+      "received": [
+        200
+      ],
+      "live": true,
+      "signal": true,
+      "partial": "Co mam",
+      "early": 0,
+      "tts": [
+        "Jutro w planie: Interwały dziewięć przecinek osiem kilometra. Najpierw dwa kilometry rozgrzewki, potem sześć razy osiemset metrów po trzy minuty i pięćdziesiąt sześć sekund na kilometr (między nimi czterysta metrów truchtu), na koniec jeden kilometr schłodzenia."
+      ],
+      "start": true,
+      "answer": "Wiesław · z Twoich danych\n\nJutro w planie: Interwały 9,8 km. Najpierw 2 km rozgrzewki, potem 6 × 800 m po 3:56/km (między nimi 400 m truchtu), na koniec 1 km schłodzenia.\n\nSzósty odcinek ma wyglądać jak pierwszy.\nOd trenera\nOtwórz plan i wykonanie",
+      "end": true,
+      "starts": 2,
+      "status": "PASS",
+      "control": true
+    }
+  }
+}

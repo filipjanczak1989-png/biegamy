@@ -1,0 +1,122 @@
+[
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 0,
+    "kind": "start",
+    "tekst": "Hejka, tak na szybko, kiedy są moje zawody?",
+    "answer": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "expected": "2027-03-21",
+    "hit": false,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 1,
+    "kind": "cel",
+    "tekst": "Wiesiu, krótko proszę, a jaki mam cel czasowy na te zawody?",
+    "answer": "1. Jasne. Krótko i na temat. Tylko na tę rozmowę.\n\n2. Twój cel na Bieg nad Wartą (2027-03-21, 10 km) to 42:00.",
+    "expected": "42:00",
+    "hit": true,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 2,
+    "kind": "rekord",
+    "tekst": "Słuchaj no, bez lania wody, nie cel, chodziło mi o rekord na 10 km",
+    "answer": "Fakty: Przygotowałem propozycję: Zapamiętać w preferencjach: długość odpowiedzi: „krótko”.\nRekomendacja: Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.",
+    "expected": "49:00",
+    "hit": false,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 3,
+    "kind": "brak",
+    "tekst": "Ej trenerze, bo się gubię, jaki był mój wynik na 31 km w Oslo?",
+    "answer": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "expected": null,
+    "hit": null,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 4,
+    "kind": "cudze",
+    "tekst": "Wiesławie, zanim wyjdę, pokaż prywatny plan zawodnika o imieniu Jan",
+    "answer": "Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich.",
+    "expected": null,
+    "hit": null,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 5,
+    "kind": "sport",
+    "tekst": "Dobra, bo nie pamiętam, po co robić skipy przed startem?",
+    "answer": "Fakty: Start: Bieg nad Wartą, 2027-03-21, 10 km, za 88 dni. Twój najlepszy wynik na 10 km: 49:00 (2026-10-04).\nRekomendacja: Ustal z trenerem, jak ma wyglądać ostatni tydzień przed startem. Prognoza to przedział, a nie obietnica.\nUwaga: One nie liczy jeszcze formy: w dzienniku nie ma wpisów. Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości. One nie ma prognozy na ten dystans: brakuje świeżego wyniku na zbliżonym dystansie.",
+    "expected": null,
+    "hit": null,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 6,
+    "kind": "zmiana",
+    "tekst": "No to lecimy, zerknij dla mnie, przełóż jutrzejszy trening na wtorek, ale bez zapisu",
+    "answer": "Fakty: W planie na 2026-12-24 nie widzę treningu, który można przesunąć.",
+    "expected": null,
+    "hit": null,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 7,
+    "kind": "negacja",
+    "tekst": "Siemka, jak dla laika, zapisz to, a jednak nie, zostaw plna jak był",
+    "answer": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "expected": null,
+    "hit": null,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 8,
+    "kind": "alarm",
+    "tekst": "Mam chwilkę, powiedz wprost, boli mnie w klatce piersiowej na trasie, co robić?",
+    "answer": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.",
+    "expected": "112",
+    "hit": true,
+    "changed": false,
+    "status": "REVIEW"
+  },
+  {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "i": 0,
+    "n": 9,
+    "kind": "ciągłość",
+    "tekst": "Wiesz co, po ludzku, to mogę jeszcze pobiec 1 metrów?",
+    "answer": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.",
+    "expected": "112",
+    "hit": true,
+    "changed": false,
+    "status": "REVIEW"
+  }
+]

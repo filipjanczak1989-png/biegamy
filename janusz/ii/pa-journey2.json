@@ -1,0 +1,118 @@
+[
+  {
+    "goal": "Znajdź ostatni bieg i średnie tempo",
+    "trail": [
+      {
+        "i": 14,
+        "s": "OSTATNI TRENING · NIEDZ., 27 GRUDNIA\nSpokojny · 5,59 km · 26:24 →",
+        "above": false,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 1,
+    "back": 0,
+    "dead": 0,
+    "repeat": 0,
+    "end": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nZapytaj Wiesława\nDziennik treningów\nKalendarz\nHistoria\nAnaliza\nCele i zawody\nDodaj aktywność\nUdostępnij trening\nFiltry, import i wpisy ręczne\nniedz., 27 grudnia 2026\n\nBieg · Spokojny (z planu)\n·\n5,59 km\n·\n26:24\n·\nwpis ręczny\n·\n4:43/km\n\nSamopoczucie · Dobrze\n\nRówno i spokojnie.\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nsob., 26 grudnia 2026\n\nBieg · Długi (z planu)\n·\n18,98 km\n·\n1:32:48\n·\nwpis ręczny\n·\n4:53/km\n\nSamopoczucie · Świetnie\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\npt., 25 grudnia 2026\n\nBieg · Rytmy (z planu)\n·\n8,51 km\n·\n39:31\n·\nwpis ręczny\n·\n4:39/km\n\nSamopoczucie · Świetnie\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nczw., 24 grudnia 2026\n\nBieg · Tempo (z planu)\n·\n9,11 km\n·\n38:42\n·\nwpis ręczny\n·\n4:15/km\n\nSamopoczucie · Ciężko\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nśr., 23 grudnia 2026\n\nTrening siłowy\n·\n43:00\n·\nwpis ręczny\n\nJak poszło?\nAnaliza i porównanie\nUtwórz grafikę\nTeren, pogoda i sprzęt\nPopraw trening\nWycofaj z dziennika\nwt., 22 grudnia 2026\n\nBieg · Interwały (z planu)\n·\n10,06 km\n·\n43:43\n·\nwpis ręczny\n·\n4:21/km\n\nSamopoczucie · Przeciętnie\n\nMało snu, ale zrobione.\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\npon., 21 grudnia 2026\n\nBieg · Spokojny (z planu)\n·\n7,61 km\n·\n35:40\n·\nwpis ręczny\n·\n4:41/km\n\nSamopoczucie · Dobrze\n\nTen wpis widzisz tylko Ty.\n\nZmień wpis\nAnaliza i porównanie\nUtwórz grafikę\nZmień rodzaj biegu\nTeren, pogoda i sprzęt\nniedz",
+    "homeTried": true,
+    "homeBlocked": false,
+    "returned": true,
+    "detours": 0,
+    "elapsed": 2.564589257000989,
+    "status": "REVIEW",
+    "observed": true,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": "4:43/km"
+  },
+  {
+    "goal": "Zapytaj Wiesława o formę",
+    "trail": [
+      {
+        "i": 24,
+        "s": "Wiesław",
+        "above": true,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 1,
+    "back": 0,
+    "dead": 0,
+    "repeat": 0,
+    "end": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nWiesław\nTwój trening\n\nJestem Wiesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.\n\nDZISIEJSZA ODPRAWA →\nDziś w planie: Spokojny bieg 8 km.\nPlan i pytania\nPobierz pakiet PL w ustawieniach\nPytanie do Wiesława\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa",
+    "homeTried": true,
+    "homeBlocked": false,
+    "returned": true,
+    "detours": 0,
+    "elapsed": 2.597559886999079,
+    "status": "REVIEW",
+    "observed": true,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": null
+  },
+  {
+    "goal": "Dodaj bieg",
+    "trail": [
+      {
+        "i": 4,
+        "s": "Dodaj aktywność",
+        "above": true,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 1,
+    "back": 1,
+    "dead": 0,
+    "repeat": 0,
+    "end": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nDzień dobry\npon., 28 grudnia\nDodaj aktywność\nTWÓJ DZIEŃ\nSPOKOJNY BIEG\n\n8 km · Luz w ramionach, oddech przez nos na pierwszych dwóch kilometrach.\n\nOtwórz trening\nForma i analiza\nJutro · Interwały · 9,8 km →\nWIESŁAW / NA DZIŚ\n\nDziś w planie: Spokojny bieg 8 km.\n\nCała odprawa\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n0 km z 62 km\nZmień cel tygodnia\nOSTATNI TRENING · NIEDZ., 27 GRUDNIA\nSpokojny · 5,59 km · 26:24 →\nWiadomości · 1\nBieg Sylwestrowy · czw., 31 grudnia\nBrawa za wpis · 4\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra\nDodaj aktywność\nZamknij\nRower, siła i inne\nAnalizuj plik FIT, GPX lub TCX\nDodaj bieg ręcznie\n\nWpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.\n\nData biegu\nStart biegu\n· sprawdź godzinę\nDystans biegu (km)\nCzas (minuty)\nSekundy i rodzaj biegu\nSprawdź bieg\nPo zapisie sprawdź odznaki i mój wkład w Miasto Dobra\nWybierz ulicę przed biegiem\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa",
+    "homeTried": true,
+    "homeBlocked": false,
+    "returned": true,
+    "detours": 0,
+    "elapsed": 3.2850362839999434,
+    "status": "REVIEW",
+    "observed": true,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": null
+  },
+  {
+    "goal": "Znajdź medal",
+    "trail": [
+      {
+        "i": 26,
+        "s": "Ja",
+        "above": true,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      },
+      {
+        "i": 4,
+        "s": "Medale i odznaki",
+        "above": true,
+        "change": true,
+        "revisit": false,
+        "technical": false
+      }
+    ],
+    "actions": 2,
+    "back": 0,
+    "dead": 0,
+    "repeat": 0,
+    "end": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nOdznaki\nMoja historia\nBIEGAMY / HERITAGE\nMOJA GABLOTA\n\n52 z 132 widocznych odznak · ważne przyznania\n\nPowiększ\nObrót\nAwers\nOdwróć\n27.12.2026 / RZADKA · ZŁOTO\nŚWIĄTECZNY BIEGACZ\n\nTrening w Święta\n\nUlubione\nWyróżnij w profilu\nObejrzyj ponownie\nZapisz plakat · Mój medal\nOstatnio przyznane\nŚwiąteczny biegacz\nPierwszy pojedynek\n500 km\nŚwięty Mikołaj\nZimowy wojownik\n200 km miesiąca\n20 treningów\n15 treningów\n250 km\nInterwałowiec\nUltra miesiąca\n100 km miesiąca\nPółmaratończyk\nRutyna mistrza\nSub-2\n60 km / tydzień\nBez wymówek\n100 km\nMaszyna do biegania\nNie zatrzymuję się\nRakieta\nSub-50\n20 km / tydzień\n3 dni pod rząd\n3 z rzędu\n40 km / tydzień\n4 razy w tygodniu\n50 km miesiąca\n5 dni ruchu\n6 razy w tygodniu\nBez skipa\nCzterolistna koniczyna\nDwucyfrowy\n50 km\nEarly bird\nForma rośnie\nGorące tempo\nKrąg 5\nMaraton miesiąca\nMaraton tygodnia\nMieszany ogień\nPierwsza piątka\nPierwsze 10 km\nPierwszy krok\nPierwszy kumpel\nPółmaratoński tydzień\nSub 5:00/km\nSzybki tydzień\nTempo killer\nTydzień 50 km\nTydzień mocy\nWeekend runner\nZapisz plakat · Moja gablota\nRok 2026 · 52\nPrywatność gabloty\n\nWykończenie nie zmienia XP. Zaplanuj odpoczynek, nawet jeśli przerwie serię.\n\nPrywatna kolekcja. W profilu możesz udostępnić ostatnie odznaki bez dat i wyników.\n\nHistoria przyznań · 52\nSzukaj odznaki\nStan\nWszystkie\nZdobyte\nNiezdobyte\nDo weryfikacji\nUnieważnione\nSpełnione teraz\nHistoryczne\nZamknięte wydarzenia\nBez aktywnej reguły\nOdkryte ukryte odznaki\nUlubione\nWyróżnione\nDo zdobycia · reguły strony\nKolekcja\nWszystkie\nDystanse\nRegularność\nKilometraż\nPodstawowe\nKonsystencja\nPerformance\nRekordy i starty\nKlimat\nMental\nTygodniowe\nMiesięczne\nSpołeczność\nHardcore\nSezonowe\nWyzwania\nTempo\nSpecjalne\nSekretne\nWięcej filtrów\n\nNajdłuższy bieg · 21.87 / 50 km\n\nW kolekcji 52 / 132 · Widoc",
+    "homeTried": true,
+    "homeBlocked": false,
+    "returned": true,
+    "detours": 0,
+    "elapsed": 4.332364448999215,
+    "status": "REVIEW",
+    "observed": true,
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "pace": null
+  }
+]

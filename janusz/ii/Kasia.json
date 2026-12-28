@@ -1,0 +1,264 @@
+{
+ "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+ "user": "Kasia",
+ "steps": [
+  {
+   "title": "Logowanie i plan",
+   "begin": 0.0,
+   "completed": true,
+   "at": 10.16,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nDzień dobry\npon., 28 grudnia\nDodaj aktywność\nTWÓJ DZIEŃ\nDZIŚ BEZ PLANU\n\nMasz wolny dzień. Możesz też dopisać własny trening.\n\nZaplanuj trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nSprawdzam plan…\n\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n0 km z 38 km\nZmień cel tygodnia\nOSTATNI TRENING · SOB., 26 GRUDNIA\nDługi · 16,6 km · 1:35:49 →\nPowiadomienia · 2\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa"
+  },
+  {
+   "title": "Przesunięcie",
+   "begin": 11.77,
+   "completed": true,
+   "at": 19.83,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nPrzesunięto na czw., 7 stycznia.\nZapytaj Wiesława\nPlan i wykonanie\nKalendarz\nHistoria\nAnaliza\nCele i zawody\nWydarzenia\npon., 4 stycznia – niedz., 10 stycznia\nPoprzedni tydzień\nNastępny tydzień\nTen tydzień\nNajbliższy w tym tygodniu · czw., 7 stycznia\n\nKalendarz miesięczny\nPon\n4\nWt\n5\nŚr\n6\nCzw\n7\nPt\n8\nSob\n9\nNdz\n10\nczw., 7 stycznia\nSpokojny bieg · 7 km\n\nTrener · Zaplanowany\n\nPrzesunięto z dnia wt., 5 stycznia.\n\nHistoria zmian · 2\nPrzesuń na inny dzień\nSkopiuj do własnego planu\nBieg ciągły · 8,5 km\n\nTrener · Zaplanowany\n\nPrzesuń na inny dzień\nSkopiuj do własnego planu\nZapytaj o dzień\nZaplanuj własny trening\nOtwórz dziennik treningów\nRaport treningów\nOkres raportu\nTydzień\nMiesiąc\nRok\nSezon\nDzień z tego okresu\nPokaż raport\nDrukuj albo zapisz PDF\nPobierz tygodnie (CSV)\npon., 28 grudnia – niedz., 3 stycznia\n\nBrak treningów w dzienniku w tym okresie.\n\nPlan i wykonanie\nBieganie\nplan · 3 treningi · 32,5 km\nwykonano · brak wpisów\nPozostałe\nplan · 1 trening · 20:00\nwykonano · brak wpisów\n\nZaplanowane · 4 / wykonane · 0 / niewykonane · 0 / brak danych · 0 / przed nami · 4\n\nKilometry biegowe mają wyłącznie biegi. Czasu różnych rodzajów nie sumujemy. „Brak danych” to trening bez powiązanego zapisu, a nie opuszczony.\n\nMiesiąc, sezon i zmiana wielu treningów\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa"
+  },
+  {
+   "title": "Zapis i odczyt",
+   "begin": 20.3,
+   "completed": true,
+   "at": 33.4,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nBieg zapisany. Sprawdź wynik i medale.\nBieg zapisany\nBieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.\n\n28.12.2026 · 8,73 km · 48:00 · 5:30 min/km\n\nAnaliza treningu\nZobacz plan i wykonanie\nOmów bieg z Wiesławem\nSprawdź wkład w Miasto Dobra\nPrzejdź do społeczności\nDzień dobry\npon., 28 grudnia\nDodaj aktywność\nWYNIK DNIA\n8,73 KM ZA TOBĄ\n\n48:00 · Zobacz wynik i zapisz, jak Ci poszło.\n\nZobacz trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nDziś nie masz treningu w planie.\n\nCała odprawa\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n8,73 km z 38 km\nJak poszło?\nZmień cel tygodnia\nOSTATNI TRENING · PON., 28 GRUDNIA\nBieg · 8,73 km · 48:00 →\nUdostępnij znajomym\nBrawa za wpis · 3\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra\nTwoje medale i Miasto Dobra\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa"
+  },
+  {
+   "title": "Podsumowanie",
+   "begin": 34.17,
+   "completed": true,
+   "at": 34.24,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nBieg zapisany. Sprawdź wynik i medale.\nBieg zapisany\nBieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.\n\n28.12.2026 · 8,73 km · 48:00 · 5:30 min/km\n\nAnaliza treningu\nZobacz plan i wykonanie\nOmów bieg z Wiesławem\nSprawdź wkład w Miasto Dobra\nPrzejdź do społeczności\nDzień dobry\npon., 28 grudnia\nDodaj aktywność\nWYNIK DNIA\n8,73 KM ZA TOBĄ\n\n48:00 · Zobacz wynik i zapisz, jak Ci poszło.\n\nZobacz trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nDziś nie masz treningu w planie.\n\nCała odprawa\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n8,73 km z 38 km\nJak poszło?\nZmień cel tygodnia\nOSTATNI TRENING · PON., 28 GRUDNIA\nBieg · 8,73 km · 48:00 →\nUdostępnij znajomym\nBrawa za wpis · 3\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra\nTwoje medale i Miasto Dobra\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa"
+  },
+  {
+   "title": "Notatka",
+   "begin": 35.17,
+   "completed": true,
+   "at": 40.51,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nDzień dobry\npon., 28 grudnia\nDodaj aktywność\nWYNIK DNIA\n8,73 KM ZA TOBĄ\n\n48:00 · Zobacz wynik i zapisz, jak Ci poszło.\n\nZobacz trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nDziś nie masz treningu w planie.\n\nCała odprawa\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n8,73 km z 38 km\nZmień cel tygodnia\nOSTATNI TRENING · PON., 28 GRUDNIA\nBieg · 8,73 km · 48:00 →\nUdostępnij znajomym\nBrawa za wpis · 3\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa"
+  },
+  {
+   "title": "Reakcja na trening Filipa",
+   "begin": 41.58,
+   "completed": true,
+   "at": 61.26,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nSpołeczność\nAktualności\nZnajomi\nWiadomości\nPowiadomienia\nMiasto Dobra\nWyzwania\nDziennik treningów\nTreningi znajomych\nSzukaj wpisów\nNapisz coś znajomym\nPokaż znajomym swój trening\nFilipProfil · Filip\nDZIŚ\n\nTrening · 5,59 km\n\nPodsumowanie aktywności\nCofnij brawo\n\nBrawa · 1\n\nZgłoś wpis\nSkomentuj\nHania LisProfil · Hania Lis\nWCZORAJ\n\nTrening · 2,98 km · 21:22\n\nPodsumowanie aktywności\nBrawo\n\nBrawa · 3\n\nZgłoś wpis\n\nAnia Jarzębina · To kiedy razem?\n\nProfil · Ania JarzębinaOdpowiedz\nZgłoś komentarz\nSkomentuj\nFilipProfil · Filip\nWCZORAJ\n\nTrening · 6,1 km · 29:27\n\nPodsumowanie aktywności\nBrawo\n\nBrawa · 4\n\nZgłoś wpis\n\nOlek Sosna · Pięknie!\n\nProfil · Olek SosnaOdpowiedz\nZgłoś komentarz\nSkomentuj\nBartek DąbProfil · Bartek Dąb\nSOBOTA, 26 GRUDNIA\n\nTrening · 9,41 km · 48:27\n\nPodsumowanie aktywności\nCofnij brawo\n\nBrawa · 4\n\nZgłoś wpis\nSkomentuj\nAnia JarzębinaProfil · Ania Jarzębina\nPIĄTEK, 25 GRUDNIA\n\nTrening · 9,75 km · 50:50\n\nPodsumowanie aktywności\nBrawo\n\nBrawa · 1\n\nZgłoś wpis\nSkomentuj\nZosia KlonProfil · Zosia Klon\nCZWARTEK, 24 GRUDNIA\n\nPo pracy na zajęcia, bo umówiłam się z grupą. Działa.\n\nCofnij brawo\n\nBrawa · 5\n\nZgłoś wpis\n\nAnia Jarzębina · To kiedy razem?\n\nProfil · Ania JarzębinaOdpowiedz\nZgłoś komentarz\nSkomentuj\nZosia KlonProfil · Zosia Klon\nCZWARTEK, 24 GRUDNIA\n\nTrening · 4,64 km · 28:13\n\nPodsumowanie aktywności\nBrawo\n\nBrawa · 3\n\nZgłoś wpis\n\nAnia Jarzębina · To kiedy razem?\n\nProfil · Ania JarzębinaOdpowiedz\nZgłoś komentarz\nSkomentuj\nMarta WierzbaProfil · Marta Wierzba\nŚRODA, 23 GRUDNIA\n\nTrening · 4,11 km · 25:31\n\nPodsumowanie aktywności\nCofnij brawo\n\nBrawa · 3\n\nZgłoś wpis\n\nOlek Sosna · Duma!\n\nProfil · Olek SosnaOdpowiedz\nZgłoś komentarz\nSkomentuj\nAnia JarzębinaProfil · Ania Jarzębina\nWTOREK, 22 GRUDNIA\n\nSzesnaście kilometrów i ani razu nie stanęłam. Pierwszy raz w życiu!\n\nBrawo\n\nBrawa · 3\n\nZgłoś wpis\nSkomentuj\nKasia\nWTOREK, 22 GRUDNIA\n\nTrening · 5,03 km · 28:54\n\nPodsumowanie aktywności\n\nBrawa · 3\n\nUsuń wpisCofnij publikację\n\nZosia Klon · Pięknie!\n\nProfil · Zosia KlonOdpowiedzUsuń komentarz\nZgłoś komentarz\nSkomentuj\nBartek DąbProfil · Bartek Dąb\nWTOREK, 22 GRUDNIA\n\nTrening · 9,41 km · 48:27\n\nPodsumowanie aktywności\nBrawo\n\nBrawa · 5\n\nZgłoś wpis\nSkomentuj\nBartek DąbProfil · Bartek Dąb\nPONIEDZIAŁEK, 21 GRUDNIA\n\nTrening · 9,41 km · 48:27\n\nPodsumowanie aktywności\nBrawo\n\nBrawa · 3\n\nZgłoś wpis\n\nAnia Jarzębina · To kiedy razem?\n\nProfil · Ania JarzębinaOdpowiedz\nZgłoś komentarz\nSkomentuj\nNastępna strona\nMobilność grupy · tydzień"
+  },
+  {
+   "title": "Medal",
+   "begin": 62.99,
+   "completed": true,
+   "at": 70.71,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nOdznaki\nMoja historia\nBIEGAMY / HERITAGE\nMOJA GABLOTA\n\n20 z 130 widocznych odznak · ważne przyznania\n\nPowiększ\nObrót\nAwers\nOdwróć\n27.12.2026 / RZADKA · ZŁOTO\nŚWIĄTECZNY BIEGACZ\n\nTrening w Święta\n\nUlubione\nWyróżnij w profilu\nObejrzyj ponownie\nZapisz plakat · Mój medal\nOstatnio przyznane\nŚwiąteczny biegacz\n250 km\nZimowy wojownik\n100 km miesiąca\n50 km miesiąca\n100 km\nMaraton miesiąca\nNie zatrzymuję się\n50 km\nRakieta\n20 km / tydzień\nDwucyfrowy\nPółmaratoński tydzień\nTydzień mocy\nKrąg 5\nPierwsza piątka\nPierwsze 10 km\nPierwszy krok\nPierwszy kumpel\nTempo killer\nZapisz plakat · Moja gablota\nRok 2026 · 20\nPrywatność gabloty\n\nWykończenie nie zmienia XP. Zaplanuj odpoczynek, nawet jeśli przerwie serię.\n\nPrywatna kolekcja. W profilu możesz udostępnić ostatnie odznaki bez dat i wyników.\n\nHistoria przyznań · 20\nSzukaj odznaki\nStan\nWszystkie\nZdobyte\nNiezdobyte\nDo weryfikacji\nUnieważnione\nSpełnione teraz\nHistoryczne\nZamknięte wydarzenia\nBez aktywnej reguły\nOdkryte ukryte odznaki\nUlubione\nWyróżnione\nDo zdobycia · reguły strony\nKolekcja\nWszystkie\nDystanse\nRegularność\nKilometraż\nPodstawowe\nKonsystencja\nPerformance\nRekordy i starty\nKlimat\nMental\nTygodniowe\nMiesięczne\nSpołeczność\nHardcore\nSezonowe\nWyzwania\nTempo\nSpecjalne\nWięcej filtrów\n\nNajdłuższy bieg · 20.12 / 21 km\n\nW kolekcji 20 / 130 · Widoczne odznaki · 1–12 z 130\n\nPODSTAWOWA · BRĄZ · DYSTANSE\nPODSTAWOWE\nPierwszy krok\n\nZapisz pierwszy trening\n\nważna · 25.10.2026\n\nWarunek spełniony teraz\n\nHistoria i źródło\nPODSTAWOWA · BRĄZ · REGULARNOŚĆ\nPODSTAWOWE · POZIOM 1\nWracam do gry\n\nPowrót po 7 dniach przerwy\n\nNIEZDOBYTA\nPODSTAWOWA · BRĄZ · REGULARNOŚĆ\nPODSTAWOWE\n3 z rzędu\n\n3 dni treningów z rzędu\n\nNIEZDOBYTA\nPODSTAWOWA · BRĄZ · KILOMETRAŻ\nPODSTAWOWE\nPierwsze 10 km\n\n10 km łącznie\n\nważna · 25.10.2026\n\nWarunek spełniony teraz\n\nHistoria i źródło\nPODSTAWOWA · BRĄZ · PODSTAWOWE\nPODSTAWOWE\nPlan ukończony\n\nUkończ swój pierwszy plan\n\nBRAK AKTYWNEJ REGUŁY\nRZADKA · ZŁOTO · REGULARNOŚĆ\nKONSYSTENCJA\nStreak 7\n\n7 dni treningów z rzędu\n\nNIEZDOBYTA\nEPICKA · PLATYNA · REGULARNOŚĆ\nKONSYSTENCJA\nStreak 30\n\n30 dni treningów z rzędu\n\nNIEZDOBYTA\nLEGENDARNA · POMARAŃCZOWY RDZEŃ · REGULARNOŚĆ\nKONSYSTENCJA\nStreak 100\n\n100 dni treningów z rzędu\n\nNIEZDOBYTA\nRZADKA · ZŁOTO · KONSYSTENCJA\nKONSYSTENCJA\nNie zatrzymuję się\n\n10 zapisanych treningów\n\nważna · 15.11.2026\n\nWarunek spełniony teraz\n\nHistoria i źródło\nEPICKA · PLATYNA · REGULARNOŚĆ\nKONSYSTENCJA\nRutyna mistrza\n\n4 treningi/tydzień przez 4 tygodnie\n\nNIEZDOBYTA\nPO"
+  },
+  {
+   "title": "Powrót do dnia",
+   "begin": 71.85,
+   "completed": true,
+   "at": 73.35,
+   "screen": "ONE\nDane przykładowe\nKonto i rola\nMoje konto\nDzień dobry\npon., 28 grudnia\nDodaj aktywność\nWYNIK DNIA\n8,73 KM ZA TOBĄ\n\n48:00 · Zobacz wynik i zapisz, jak Ci poszło.\n\nZobacz trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nSprawdzam plan…\n\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n8,73 km z 38 km\nZmień cel tygodnia\nOSTATNI TRENING · PON., 28 GRUDNIA\nBieg · 8,73 km · 48:00 →\nUdostępnij znajomym\nPowiadomienia · 2\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra\nDzisiaj\nTrening\nWiesław\nSpołeczność\nJa"
+  }
+ ],
+ "start": 1798471851.5771348,
+ "errors": [],
+ "render": [
+  {
+   "ms": 440.90000000037253,
+   "source": "dom",
+   "text": "",
+   "buttons": [],
+   "y": 0,
+   "width": 1280,
+   "height": 820,
+   "day": false,
+   "shift": 0
+  },
+  {
+   "ms": 985.1000000014901,
+   "source": "paint",
+   "text": "",
+   "buttons": [],
+   "y": 0,
+   "width": 1280,
+   "height": 820,
+   "day": false,
+   "shift": 0
+  },
+  {
+   "ms": 2837.10000000149,
+   "source": "paint",
+   "text": "",
+   "buttons": [],
+   "y": 0,
+   "width": 1280,
+   "height": 820,
+   "day": false,
+   "shift": 0.058442213477157966
+  },
+  {
+   "ms": 4207.10000000149,
+   "source": "dom",
+   "text": "",
+   "buttons": [],
+   "y": 0,
+   "width": 1280,
+   "height": 820,
+   "day": true,
+   "shift": 0.058442213477157966
+  },
+  {
+   "ms": 4528.4000000003725,
+   "source": "dom",
+   "text": "Dzień dobry\npon., 28 grudnia\nDodaj aktywność\nTWÓJ DZIEŃ\nDZIŚ BEZ PLANU\n\nMasz wolny dzień. Możesz też dopisać własny trening.\n\nZaplanuj trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nSprawdzam plan…\n\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n0 km z 38 km\nZmień cel tygodnia\nOSTATNI TRENING · SOB., 26 GRUDNIA\nDługi · 16,6 km · 1:35:49 →\nPowiadomienia · 2\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra",
+   "buttons": [
+    [
+     "Dodaj aktywność",
+     1088,
+     145
+    ],
+    [
+     "Zaplanuj trening",
+     90,
+     437
+    ],
+    [
+     "Forma i analiza",
+     272,
+     440
+    ],
+    [
+     "Jutro · Spokojny bieg · 6,5 km →",
+     51,
+     558
+    ],
+    [
+     "Porozmawiaj",
+     938,
+     321
+    ],
+    [
+     "TEN TYDZIEŃ · BIEGANIE\n0 km z 38 km",
+     807,
+     432
+    ],
+    [
+     "",
+     166,
+     722
+    ],
+    [
+     "",
+     292,
+     724
+    ],
+    [
+     "OSTATNI TRENING · SOB., 26 GRUDNIA\n",
+     51,
+     717
+    ],
+    [
+     "Powiadomienia · 2",
+     1064,
+     728
+    ],
+    [
+     "Jak się czuję?",
+     51,
+     800
+    ],
+    [
+     "Napisz do trenera",
+     187,
+     800
+    ]
+   ],
+   "y": 0,
+   "width": 1280,
+   "height": 954,
+   "day": true,
+   "shift": 0.058442213477157966
+  },
+  {
+   "ms": 4539.4000000003725,
+   "source": "paint",
+   "text": "Dzień dobry\npon., 28 grudnia\nDodaj aktywność\nTWÓJ DZIEŃ\nDZIŚ BEZ PLANU\n\nMasz wolny dzień. Możesz też dopisać własny trening.\n\nZaplanuj trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nSprawdzam plan…\n\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n0 km z 38 km\nZmień cel tygodnia\nOSTATNI TRENING · SOB., 26 GRUDNIA\nDługi · 16,6 km · 1:35:49 →\nPowiadomienia · 2\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra",
+   "buttons": [
+    [
+     "Dodaj aktywność",
+     1088,
+     145
+    ],
+    [
+     "Zaplanuj trening",
+     90,
+     437
+    ],
+    [
+     "Forma i analiza",
+     272,
+     440
+    ],
+    [
+     "Jutro · Spokojny bieg · 6,5 km →",
+     51,
+     558
+    ],
+    [
+     "Porozmawiaj",
+     938,
+     321
+    ],
+    [
+     "TEN TYDZIEŃ · BIEGANIE\n0 km z 38 km",
+     807,
+     432
+    ],
+    [
+     "",
+     166,
+     722
+    ],
+    [
+     "",
+     292,
+     724
+    ],
+    [
+     "OSTATNI TRENING · SOB., 26 GRUDNIA\n",
+     51,
+     717
+    ],
+    [
+     "Powiadomienia · 2",
+     1064,
+     728
+    ],
+    [
+     "Jak się czuję?",
+     51,
+     800
+    ],
+    [
+     "Napisz do trenera",
+     187,
+     800
+    ]
+   ],
+   "y": 0,
+   "width": 1280,
+   "height": 954,
+   "day": true,
+   "shift": 0.058442213477157966
+  }
+ ],
+ "plan": "Dzień dobry\npon., 28 grudnia\nDodaj aktywność\nTWÓJ DZIEŃ\nDZIŚ BEZ PLANU\n\nMasz wolny dzień. Możesz też dopisać własny trening.\n\nZaplanuj trening\nForma i analiza\nJutro · Spokojny bieg · 6,5 km →\nWIESŁAW / NA DZIŚ\n\nSprawdzam plan…\n\nPorozmawiaj\nTEN TYDZIEŃ · BIEGANIE\n0 km z 38 km\nZmień cel tygodnia\nOSTATNI TRENING · SOB., 26 GRUDNIA\nDługi · 16,6 km · 1:35:49 →\nPowiadomienia · 2\nJak się czuję?\nNapisz do trenera\nMiasto Dobra\nWorld · Laboratorium · gra",
+ "legacy": 0,
+ "before": 0,
+ "after": 1,
+ "noteRead": true,
+ "shared": 5590,
+ "shareStatus": 200,
+ "duration": 74.89,
+ "observed": 74.89,
+ "end": 1798471950.8215606
+}
