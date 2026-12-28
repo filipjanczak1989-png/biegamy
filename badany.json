@@ -1,8 +1,8 @@
 {
- "sha": "aa27874af4f7642e71ffedd22f6b773db86ff7a8",
+ "sha": "dacf4d5c570be938074902d90e1e5195750438e3",
  "odbior": true,
- "usterki": [],
+ "usterki": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
  "proby": ["wszystkie"],
- "godziny": [29],
- "regresjaGodziny": [29]
+ "godziny": [29, 58, 87, 106, 125, 145, 174],
+ "regresjaGodziny": [29, 58, 87, 106, 125, 145, 174]
 }
