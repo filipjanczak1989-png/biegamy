@@ -61,7 +61,11 @@ function bezpiecznie(){
     prace.size?[...prace].join(', '):document.querySelector('dialog[open]')?'otwarty formularz':
     document.querySelector('main[aria-busy=true],main[inert],main input[type=file]:valid:required')?'praca aplikacji':
     !dispatchEvent(e)?e.powod||'edycja':''
-  if(powod)throw Error('Dokończ pracę przed aktualizacją ('+powod+'). Potem ponów.')
+  if(powod){
+    panel.dataset.blokada=powod
+    throw Error('Dokończ pracę przed aktualizacją ('+powod+'). Potem ponów.')
+  }
+  delete panel.dataset.blokada
 
 }
 function komunikat(e){
@@ -106,7 +110,8 @@ let cel=''
 try{cel=sessionStorage.getItem('one-alpha-cel')||'';sessionStorage.removeItem('one-alpha-cel')}catch{}
 async function kontrola(reczna=false){
   if(sprawdzam||wgrywam||document.hidden)return
-  if(!reczna&&(bladKontroli||performance.now()-ostatnia<1500&&ostatnia))return
+  const wiek=performance.now()-ostatnia
+  if(!reczna&&ostatnia&&wiek<(bladKontroli?30000:1500))return
   sprawdzam=true;blokuj(true);opis()
   info('Sprawdzam dostępność wydania…')
   try{
@@ -198,7 +203,14 @@ try{
 addEventListener('offline',()=>{opis();stan.textContent='Oczekiwanie na połączenie. Brak sieci. Brak automatycznej wysyłki. '+ryzyko})
 addEventListener('online',()=>{bladKontroli=false;stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
-let tlo=false
+// Android bywa wznawiany bez pageshow. Po długiej przerwie w pracy zegara
+// tylko sprawdzamy manifest. Instalacja nadal wymaga potwierdzenia.
+let tlo=false,ostatniImpuls=Date.now()
+setInterval(()=>{
+  const teraz=Date.now(),przerwa=teraz-ostatniImpuls
+  ostatniImpuls=teraz
+  if(przerwa>45000&&!document.hidden)kontrola()
+},15000)
 document.addEventListener('freeze',()=>{tlo=true})
 addEventListener('blur',()=>{tlo=true})
 addEventListener('focus',()=>{if(tlo){tlo=false;kontrola()}})
