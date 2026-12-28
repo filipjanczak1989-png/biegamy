@@ -65,13 +65,23 @@ export function szkic(pole,pola,api){
   <small>Notatka nie trafi do dziennika. Po zapisie biegu kopia zostanie usunięta.</small>
   <p role="status">Tylko w otwartym formularzu.</p>`
   pole.append(box)
+  box.querySelector('p').className='zakres'
   const [start,wroc,usun]=box.querySelectorAll('details button')
   const stan=box.querySelector('[role=status]')
   pola.push(box.querySelector('textarea'))
   for(const f of pola)f.autocomplete='off'
   try{sprzataj(localStorage)}catch{}
   let skrytka,kolejka=Promise.resolve(),numer=0,zmiana=false
-  const info=t=>{stan.textContent=t;pole.dataset.kopia=t.startsWith('Zapisano lokalny')?'tak':'nie'}
+  // Pokazuj status nad przyciskiem zapisu także wtedy, gdy dolna część formularza jest poza ekranem.
+  const komunikat=document.createElement('small')
+  komunikat.className='stan-kopii'
+  pole.querySelector('.wiersz').before(komunikat)
+  const info=t=>{
+    stan.textContent=t
+    pole.dataset.kopia=t.startsWith('Zapisano lokalny')?'tak':'nie'
+    komunikat.textContent=pole.dataset.kopia==='tak'?'Zapisano lokalny szkic · brak potwierdzenia w dzienniku':t
+  }
+  info('Edytujesz. Włącz prywatną ochronę poniżej albo pozostań przy schowku karty.')
   const prywatny=box.querySelector('.prywatny'),odzysk=box.querySelector('.przywroc'),wylacz=box.querySelector('.wylacz')
   const opcje=box.querySelector('details')
   let preferencja,schron,aktywny=false
@@ -91,6 +101,7 @@ export function szkic(pole,pola,api){
       if(!pole.isConnected||skrytka||document.hidden)throw Error()
       if(wlacz)localStorage.setItem(preferencja,'1')
       schron=cel
+      box.querySelector('.zakres').textContent='Prywatny profil · kopia do 48 godzin. Wymaga dostępu do tego konta.'
       prywatny.hidden=opcje.hidden=true
       wylacz.hidden=false
       if(cel.istnieje()){
@@ -136,6 +147,7 @@ export function szkic(pole,pola,api){
       localStorage.removeItem(preferencja)
       wylacz.hidden=odzysk.hidden=true
       prywatny.hidden=opcje.hidden=false
+      box.querySelector('.zakres').textContent='Schowek karty · 5 minut po ukryciu formularza.'
       info('Usunięto kopię. Pozostał tylko formularz.')
     }catch{utrata()}
   }
@@ -155,7 +167,7 @@ export function szkic(pole,pola,api){
     }).catch(utrata)
   }
   pole.addEventListener('input',e=>{
-    if(pola.includes(e.target)){zmiana=true;if(!skrytka)info('Edytujesz. Brak kopii nowych pól.');zapisz()}
+    if(pola.includes(e.target)){zmiana=true;if(!skrytka)info(schron?'Przywróć lub usuń wcześniejszy szkic. Nowe pola są tylko w karcie.':'Edytujesz. Brak kopii nowych pól.');zapisz()}
   })
   async function otworz(nowy){
     start.disabled=wroc.disabled=true

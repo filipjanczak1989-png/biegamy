@@ -27,3 +27,7 @@ html:has(#one-mobile) body{padding-top:env(safe-area-inset-top);padding-inline:m
 #one-mobile #a-postep{padding:.75rem 0;font-weight:650}
 #one-mobile #a-postep span{font-variant-numeric:tabular-nums;float:right}
 #one-mobile progress{display:block;width:100%;height:.65rem;accent-color:var(--ds-pop,#ff904a);margin-block:.5rem}
+.reczny .stan-kopii{display:block;border-inline-start:3px solid var(--ds-pop,#ff904a);padding:.45rem .75rem;margin:.5rem 0;line-height:1.45;overflow-wrap:anywhere}
+.reczny[data-kopia=tak] .stan-kopii{border-color:#28a37b}
+#one-mobile #a-czas{display:block;line-height:1.4;margin:.35rem 0;font-variant-numeric:tabular-nums}
+#one-mobile #a-postep span{float:none;display:block}
