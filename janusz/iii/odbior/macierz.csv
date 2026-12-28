@@ -1,0 +1,60 @@
+nr,opis,seria,status,sekundy,Kasia,Filip,komunikat zapisu,uwagi
+1,Offline przed otwarciem,ui,PASS,48.03,1,0,True,
+2,Offline podczas wpisywania,ui,INCOMPLETE,51.91,0,0,False,
+2,Offline podczas wpisywania,recheck,PASS,30.67,1,0,True,
+3,Offline przed zapisem,ui,PASS,53.06,1,0,True,
+4,Odpowiedź utracona po HTTP 200,ui,INCOMPLETE,48.4,1,0,False,
+5,Zamknięcie karty,ui,INCOMPLETE,60.09,0,0,,
+5,Zamknięcie karty,replay,INCOMPLETE,58.34,1,0,False,
+5,Zamknięcie karty,recheck,PASS,54.66,1,0,True,
+6,Odświeżenie,ui,INCOMPLETE,74.67,0,0,,
+6,Odświeżenie,replay,PASS,72.23,1,0,True,
+7,Zamknięcie przeglądarki,ui,INCOMPLETE,47.95,0,0,,
+7,Zamknięcie przeglądarki,replay,INCOMPLETE,73.55,1,0,False,
+7,Zamknięcie przeglądarki,actual,PASS,84.22,1,0,True,
+8,Restart z formularzem,restart,INCOMPLETE,96.1,0,0,,"Locator.input_value: Timeout 40000ms exceeded.
+Call log:
+  - waiting for get_by_label(""Czas (minuty)"", exact=True).filter(visible=True).first
+"
+8,Restart z formularzem,restart2,INCOMPLETE,44.73,1,0,,
+9,Symulowana odpowiedź HTTP 401,actual,INCOMPLETE,38.74,0,0,,
+9,Symulowana odpowiedź HTTP 401,session,PASS,58.76,1,0,True,
+10,310 sekund,ui,PASS,29.73,1,0,True,
+11,Godzina,ui,INCOMPLETE,37.96,1,0,False,
+11,Godzina,actual,PASS,37.35,1,0,True,
+12,Następny dzień,ui,INCOMPLETE,52.93,0,0,,"Locator.click: Timeout 5500ms exceeded.
+Call log:
+  - waiting for get_by_role(""button"", name=""Odzyskaj formularz"", exact=True).filter(visible=True).first
+"
+12,Następny dzień,actual,PASS,64.72,1,0,True,
+13,Dwie karty,ui,INCOMPLETE,70.16,1,0,False,
+13,Dwie karty,recheck,PASS,45.48,1,0,True,
+14,Jednoczesna edycja,ui,INCOMPLETE,70.12,0,0,False,
+14,Jednoczesna edycja,recheck,INCOMPLETE,40.6,1,0,True,
+15,Aktualizacja z otwartą pracą,drafts,NOT TESTED
+16,Powrót C do B z kopią,drafts,INCOMPLETE
+17,Dwuklik zapisu,ui,PASS,28.71,1,0,True,
+18,Wstecz,ui,INCOMPLETE,44.0,0,0,,
+19,Obrót,ui,INCOMPLETE,28.57,1,0,False,['rotate']
+20,Inna karta na wierzchu,ui,PASS,40.16,1,0,True,['background']
+21,"A z kopią, B cofa zgodę",ui,PASS,32.57,–,–,,
+22,Urządzenie wspólne po 310 s,ui,PASS,27.66,–,–,,
+23,Realna notatka trenera,ui,INCOMPLETE,19.43,–,–,,
+23,Realna notatka trenera,replay,INCOMPLETE,29.81,–,–,,"Locator.click: Timeout 5500ms exceeded.
+Call log:
+  - waiting for get_by_role(""button"", name=""Notatki i bloki · Kasia"", exact=True).filter(visible=True).first
+"
+23,Realna notatka trenera,actual,INCOMPLETE,52.17,–,–,,"Locator.wait_for: Timeout 5500ms exceeded.
+Call log:
+  - waiting for locator(""[data-notatka]"").filter(has_text=""Zielony most 310"").first to be visible
+"
+23,Realna notatka trenera,coach,PASS,38.05,–,–,,
+24,Ziarno 334,ui,INCOMPLETE,39.0,1,0,False,"['edit', 'background', 'rotate']"
+25,Ziarno 335,ui,PASS,35.91,1,0,True,"['background', 'edit', 'rotate']"
+26,Ziarno 336,ui,PASS,25.36,1,0,True,"['background', 'edit', 'rotate']"
+27,"Puste A, B cofa zgodę",blank,BLOCK,38.8,–,–,,
+28,Zmiana konta i roli,actual,INCOMPLETE,21.91,–,–,,"Locator.click: Timeout 5500ms exceeded.
+Call log:
+  - waiting for get_by_role(""button"", name=""Zmień konto"", exact=True).filter(visible=True).first
+"
+28,Zmiana konta i roli,session,PASS,24.02,–,–,,

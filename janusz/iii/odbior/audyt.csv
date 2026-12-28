@@ -1,0 +1,47 @@
+Janusz II,stałe etykiety,kliknięcia,atrapy,ponowienia,decyzja,dane,asercje,obszar do kontroli
+adapters.py,,,,,,,,zakres obserwacji
+archive.py,,,,,,,,zakres obserwacji
+assurance.py,,,,55,43 52 62 69 82 95 125 187 188,,1,kryterium oceny
+beyond.mjs,,,,23 24 25,,20 21 33 36 38 41,2 25 38 40 44,zakres obserwacji
+blind.mjs,,,,,44,17,5 20 23 39,kryterium oceny
+centrum.py,,,,,58,,,kryterium oceny
+channel.py,,,,,60 104,,,kryterium oceny
+checks.py,,,64,26 27,,1 28,1,zakres obserwacji
+coach.mjs,,,,,,13 14,,zakres obserwacji
+compare.py,,,,,36,,,kryterium oceny
+control.mjs,,,,,,13 18,,zakres obserwacji
+corpus_report.py,,,,,,,,zakres obserwacji
+destination.py,24 29 50 54,49,,,56 59,16 22 37 41,,kryterium oceny
+draft.py,22 36 43,24,,,,42,,zakres obserwacji
+exams.py,68 79 100 120 206,81 110 128 130 164,,,,144 171 173 181 184,88 93 121 206,zakres obserwacji
+explore.py,11 14 17 49 69 89,46,,10 63,,,,skutek poza UI
+first.py,,,,31,,,,zakres obserwacji
+gate.py,,,,,1 67 74 84,,,kryterium oceny
+historical.py,,,1,,,,,zakres obserwacji
+identity.py,,,,,,21,,zakres obserwacji
+integrity.mjs,,,,,,8 10 14 17,,zakres obserwacji
+journey.py,23 71 73 134 136 141 159 174,49 77 83,,25,86 96 99 110 180,124 127,,kryterium oceny
+lab.py,,,,,74 78,9 25 27,,kryterium oceny
+launch.py,,,,,34,,,kryterium oceny
+ledger.py,123 135 149,127 137 151,,59 76 157 160 161,,56 60 63 76 89 95 100 105 106 120 122 158 162,,zakres obserwacji
+mobile.py,,61,,,,,,skutek poza UI
+mobile_release.py,,,1,23,,,,zakres obserwacji
+observe.js,,,,,,,,zakres obserwacji
+paired.py,,,1,,74,,,kryterium oceny
+phones.py,,,,18,,29 34 44 48 50,,zakres obserwacji
+probe.py,68 69 162 189,69 194,,12 17 19,,,,skutek poza UI
+receive.py,,,,,31,,,kryterium oceny
+recovery.py,54 62 67 91 94 104,56 61 64,9,,31 108,,69 84,skutek poza UI
+review.py,,,,,,,,zakres obserwacji
+runner.py,,,,299,109 113 114 247 251 283 285 302 313 323 339 354 360 362 423 510 538,300,,kryterium oceny
+selftest.py,,,52 135 192,27 121 122 177,205 210 214 225 226 227 229 232,123 177,,kryterium oceny
+smoke.py,29,,,,,,26 27 28,zakres obserwacji
+sport.mjs,,,,,,,2 8 15 16 21 22 33,zakres obserwacji
+suites.py,,,,,,,,zakres obserwacji
+test_contract.py,,,65 73,,79 84 88 92 94 97,,45 46 59 67 88 89 90 92 94 97,kryterium oceny
+test_ii.py,,,,,26 36 37 38 51,,11 24 26 28 41 43 54,kryterium oceny
+ui_lab.py,33 53,38 50,,,23 59 68,,,skutek poza UI
+update.py,,,,,,,,zakres obserwacji
+voice_lab.py,65 67 68 91,22 23 65 67 68 70,3 10 11 12 13 32 138 139,71 97,119 121 147,,,skutek poza UI
+watch.py,,,,,,,,zakres obserwacji
+week.py,15 45 52 57,17 47,,22,23 56 71,38 39 62 63,,kryterium oceny

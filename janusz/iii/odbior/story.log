@@ -1,0 +1,21 @@
+(node:31126) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Bieg ręczny • granice, próba podszycia, dwie sesje, restart, korekta i wycofanie (2764.582396ms)
+✔ Tydzień • atomowość, kolizja dnia wolnego, wynik tylko do biegu, historia zmian (2464.918178ms)
+✔ Plan bez zgody na treningi i odebranie zakresu planu (885.469282ms)
+﹣ Syntetyczny powrót • rodzaje, opis i minuty bez dopisywania kilometrów lub duplikatów (0.178778ms) # wymagany PostgreSQL
+(node:31127) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+﹣ pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, GPX, wiadomości, społeczność i studio (2.356277ms) # brak Postgresa na tym komputerze
+(node:31128) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Sprawdzono składniki 42 Błędy 0
+✔ tydzień platformy: każdy moduł pokazuje to samo, a zgoda i usunięcie konta działają od razu (39193.511384ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 39678.73062

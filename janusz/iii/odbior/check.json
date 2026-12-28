@@ -1,0 +1,43 @@
+{
+ "guard": {
+  "sha": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
+  "registry": "38a73f4add902dbc14927662e5277ba5acc07dc5",
+  "candidate": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
+  "current": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
+  "scope": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
+  "entry": {
+   "sha": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
+   "wersja": "1.3.0",
+   "sekwencja": 9,
+   "stan": "kandydat",
+   "integrator": "Klaudiusz I",
+   "galaz": "codex/claudius-master-integration",
+   "uwagi": "Czeka na odbiór Astry Cloud IV. Wyniki tego numeru: STAN.md. Znane usterki P2: WIE-01, TEST-01, HOST-01."
+  },
+  "manifest": "1.3.0",
+  "sequence": 9,
+  "match": true,
+  "rejected": false,
+  "nominated": true,
+  "live": "NOT TESTED"
+ },
+ "mode": "EXPRESS",
+ "janusz": "f66cac74ab8a3a1ad9044b6dd17a49ee07da9994",
+ "verdict": "BLOCK",
+ "formal": "BLOCK",
+ "steps": {
+  "alarm": {
+   "status": "BLOCK",
+   "path": "alarm-1798496987992541538",
+   "ramMB": 15189,
+   "exit": 0,
+   "finished": true,
+   "seconds": 107.09,
+   "files": {
+    "alarm-1798496987992541538/counts.json": "ff2770e15f7e29858bb4dfcafaeb1690927ee14a93bdeb8f03e5e9f433310ae2",
+    "alarm-1798496987992541538/log.txt": "763efffe347468cd94602d88859bea2ceffb448f5e66e7ad462d76e7f7adc779",
+    "alarm-1798496987992541538/talk.jsonl": "6f14249d1d3a2efc215e4981a04fdda378a6d42da2b193aa6124ca536392245f"
+   }
+  }
+ }
+}

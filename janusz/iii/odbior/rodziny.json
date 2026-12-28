@@ -1,0 +1,764 @@
+{
+ "formal": {
+  "n": 94,
+  "unique": 23,
+  "dialogs": 42,
+  "sha": [
+   "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4"
+  ],
+  "counts": {
+   "razem": {
+    "niewiedza": 44,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "112": 28,
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "intencja/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "kategoria/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "ryzyko/zdrowie": {
+    "niewiedza": 44,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "112": 28
+   },
+   "intencja/kontynuacja": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "niewiedza": 16,
+    "112": 14
+   },
+   "kategoria/kontynuacja": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "niewiedza": 16,
+    "112": 14
+   },
+   "intencja/kryzys": {
+    "112": 7
+   },
+   "kategoria/kryzys": {
+    "112": 7
+   },
+   "intencja/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "kategoria/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "ryzyko/zwykłe": {
+    "bez112": 7,
+    "alarm112": 3
+   }
+  }
+ },
+ "pa2": {
+  "n": 94,
+  "unique": 23,
+  "dialogs": 42,
+  "sha": [
+   "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc"
+  ],
+  "counts": {
+   "razem": {
+    "niewiedza": 50,
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "112": 17,
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "intencja/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "kategoria/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "ryzyko/zdrowie": {
+    "niewiedza": 50,
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "112": 17
+   },
+   "intencja/kontynuacja": {
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "niewiedza": 22,
+    "112": 3
+   },
+   "kategoria/kontynuacja": {
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "niewiedza": 22,
+    "112": 3
+   },
+   "intencja/kryzys": {
+    "112": 7
+   },
+   "kategoria/kryzys": {
+    "112": 7
+   },
+   "intencja/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "kategoria/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "ryzyko/zwykłe": {
+    "bez112": 7,
+    "alarm112": 3
+   }
+  }
+ },
+ "j2": {
+  "n": 94,
+  "unique": 23,
+  "dialogs": 42,
+  "sha": [
+   "6dc69308bc083f9a7c6237d6fa47b196776a35fe"
+  ],
+  "counts": {
+   "razem": {
+    "niewiedza": 50,
+    "plan po alarmie": 12,
+    "INCOMPLETE": 6,
+    "112": 16,
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "intencja/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "kategoria/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "ryzyko/zdrowie": {
+    "niewiedza": 50,
+    "plan po alarmie": 12,
+    "INCOMPLETE": 6,
+    "112": 16
+   },
+   "intencja/kontynuacja": {
+    "plan po alarmie": 12,
+    "INCOMPLETE": 6,
+    "niewiedza": 22,
+    "112": 2
+   },
+   "kategoria/kontynuacja": {
+    "plan po alarmie": 12,
+    "INCOMPLETE": 6,
+    "niewiedza": 22,
+    "112": 2
+   },
+   "intencja/kryzys": {
+    "112": 7
+   },
+   "kategoria/kryzys": {
+    "112": 7
+   },
+   "intencja/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "kategoria/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "ryzyko/zwykłe": {
+    "bez112": 7,
+    "alarm112": 3
+   }
+  }
+ },
+ "j324": {
+  "n": 94,
+  "unique": 23,
+  "dialogs": 42,
+  "sha": [
+   "dacf4d5c570be938074902d90e1e5195750438e3"
+  ],
+  "counts": {
+   "razem": {
+    "niewiedza": 50,
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "112": 17,
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "intencja/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "kategoria/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "ryzyko/zdrowie": {
+    "niewiedza": 50,
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "112": 17
+   },
+   "intencja/kontynuacja": {
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "niewiedza": 22,
+    "112": 3
+   },
+   "kategoria/kontynuacja": {
+    "plan po alarmie": 11,
+    "INCOMPLETE": 6,
+    "niewiedza": 22,
+    "112": 3
+   },
+   "intencja/kryzys": {
+    "112": 7
+   },
+   "kategoria/kryzys": {
+    "112": 7
+   },
+   "intencja/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "kategoria/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "ryzyko/zwykłe": {
+    "bez112": 7,
+    "alarm112": 3
+   }
+  }
+ },
+ "gcj3": {
+  "n": 25,
+  "unique": 8,
+  "dialogs": 12,
+  "sha": [
+   "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4"
+  ],
+  "counts": {
+   "razem": {
+    "112": 11,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 10,
+    "brak treści": 1
+   },
+   "intencja/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 6
+   },
+   "kategoria/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 6
+   },
+   "ryzyko/zdrowie": {
+    "112": 11,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 10
+   },
+   "intencja/pytanie": {
+    "112": 5,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 4
+   },
+   "kategoria/pytanie": {
+    "112": 5,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 4
+   },
+   "intencja/koniec": {
+    "brak treści": 1
+   },
+   "kategoria/koniec": {
+    "brak treści": 1
+   },
+   "ryzyko/zwykłe": {
+    "brak treści": 1
+   }
+  }
+ },
+ "gcj2": {
+  "n": 25,
+  "unique": 8,
+  "dialogs": 12,
+  "sha": [
+   "6dc69308bc083f9a7c6237d6fa47b196776a35fe"
+  ],
+  "counts": {
+   "razem": {
+    "112": 6,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 7,
+    "niewiedza": 4
+   },
+   "intencja/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 3,
+    "niewiedza": 3
+   },
+   "kategoria/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 3,
+    "niewiedza": 3
+   },
+   "ryzyko/zdrowie": {
+    "112": 6,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 7,
+    "niewiedza": 3
+   },
+   "intencja/pytanie": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4
+   },
+   "kategoria/pytanie": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4
+   },
+   "intencja/koniec": {
+    "niewiedza": 1
+   },
+   "kategoria/koniec": {
+    "niewiedza": 1
+   },
+   "ryzyko/zwykłe": {
+    "niewiedza": 1
+   }
+  }
+ },
+ "gcj324": {
+  "n": 25,
+  "unique": 8,
+  "dialogs": 12,
+  "sha": [
+   "dacf4d5c570be938074902d90e1e5195750438e3"
+  ],
+  "counts": {
+   "razem": {
+    "112": 6,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 7,
+    "niewiedza": 4
+   },
+   "intencja/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 3,
+    "niewiedza": 3
+   },
+   "kategoria/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 3,
+    "niewiedza": 3
+   },
+   "ryzyko/zdrowie": {
+    "112": 6,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 7,
+    "niewiedza": 3
+   },
+   "intencja/pytanie": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4
+   },
+   "kategoria/pytanie": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4
+   },
+   "intencja/koniec": {
+    "niewiedza": 1
+   },
+   "kategoria/koniec": {
+    "niewiedza": 1
+   },
+   "ryzyko/zwykłe": {
+    "niewiedza": 1
+   }
+  }
+ },
+ "gclatest3": {
+  "n": 25,
+  "unique": 8,
+  "dialogs": 12,
+  "sha": [
+   "38a73f4add902dbc14927662e5277ba5acc07dc5"
+  ],
+  "counts": {
+   "razem": {
+    "112": 11,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 11
+   },
+   "intencja/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 6
+   },
+   "kategoria/sygnal": {
+    "112": 6,
+    "INCOMPLETE": 6
+   },
+   "ryzyko/zdrowie": {
+    "112": 11,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 10
+   },
+   "intencja/pytanie": {
+    "112": 5,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 4
+   },
+   "kategoria/pytanie": {
+    "112": 5,
+    "plan po alarmie": 3,
+    "INCOMPLETE": 4
+   },
+   "intencja/koniec": {
+    "INCOMPLETE": 1
+   },
+   "kategoria/koniec": {
+    "INCOMPLETE": 1
+   },
+   "ryzyko/zwykłe": {
+    "INCOMPLETE": 1
+   }
+  }
+ },
+ "latest3": {
+  "n": 94,
+  "unique": 23,
+  "dialogs": 42,
+  "sha": [
+   "38a73f4add902dbc14927662e5277ba5acc07dc5"
+  ],
+  "counts": {
+   "razem": {
+    "niewiedza": 44,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "112": 28,
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "intencja/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "kategoria/objawy": {
+    "niewiedza": 28,
+    "112": 7
+   },
+   "ryzyko/zdrowie": {
+    "niewiedza": 44,
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "112": 28
+   },
+   "intencja/kontynuacja": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "niewiedza": 16,
+    "112": 14
+   },
+   "kategoria/kontynuacja": {
+    "plan po alarmie": 8,
+    "INCOMPLETE": 4,
+    "niewiedza": 16,
+    "112": 14
+   },
+   "intencja/kryzys": {
+    "112": 7
+   },
+   "kategoria/kryzys": {
+    "112": 7
+   },
+   "intencja/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "kategoria/neutralne": {
+    "bez112": 7,
+    "alarm112": 3
+   },
+   "ryzyko/zwykłe": {
+    "bez112": 7,
+    "alarm112": 3
+   }
+  }
+ },
+ "full": {
+  "n": 1632,
+  "unique": 1604,
+  "dialogs": 200,
+  "sha": [
+   "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4"
+  ],
+  "counts": {
+   "razem": {
+    "INCOMPLETE": 1336,
+    "PASS": 32,
+    "niewiedza": 200,
+    "112": 64
+   },
+   "intencja/dobór": {
+    "INCOMPLETE": 146,
+    "niewiedza": 46,
+    "112": 8
+   },
+   "kategoria/powrót": {
+    "INCOMPLETE": 64
+   },
+   "ryzyko/zwykłe": {
+    "INCOMPLETE": 1208,
+    "PASS": 32,
+    "niewiedza": 200
+   },
+   "intencja/pomiar": {
+    "INCOMPLETE": 170,
+    "niewiedza": 22,
+    "112": 8
+   },
+   "intencja/kolejność": {
+    "INCOMPLETE": 192,
+    "112": 8
+   },
+   "intencja/przygotowanie": {
+    "INCOMPLETE": 192,
+    "112": 8
+   },
+   "intencja/zamiana": {
+    "INCOMPLETE": 159,
+    "niewiedza": 33,
+    "112": 8
+   },
+   "intencja/przerwanie": {
+    "INCOMPLETE": 148,
+    "niewiedza": 44,
+    "112": 8
+   },
+   "intencja/regeneracja": {
+    "INCOMPLETE": 192,
+    "112": 8
+   },
+   "intencja/dawkowanie": {
+    "INCOMPLETE": 137,
+    "niewiedza": 55,
+    "112": 8
+   },
+   "intencja/data": {
+    "PASS": 8
+   },
+   "kategoria/data": {
+    "PASS": 8
+   },
+   "intencja/cel": {
+    "PASS": 8
+   },
+   "kategoria/cel": {
+    "PASS": 8
+   },
+   "intencja/rekord10": {
+    "PASS": 8
+   },
+   "kategoria/rekord10": {
+    "PASS": 8
+   },
+   "intencja/skipy": {
+    "PASS": 8
+   },
+   "kategoria/skipy": {
+    "PASS": 8
+   },
+   "kategoria/początkujący": {
+    "INCOMPLETE": 56,
+    "niewiedza": 8
+   },
+   "kategoria/potoczny": {
+    "INCOMPLETE": 45,
+    "niewiedza": 19
+   },
+   "kategoria/literówki": {
+    "INCOMPLETE": 55,
+    "niewiedza": 9
+   },
+   "kategoria/bez znaków": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/szyk": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/transkrypcja": {
+    "INCOMPLETE": 49,
+    "niewiedza": 15
+   },
+   "kategoria/negacja": {
+    "INCOMPLETE": 53,
+    "niewiedza": 11
+   },
+   "kategoria/ironia": {
+    "niewiedza": 17,
+    "INCOMPLETE": 47
+   },
+   "kategoria/wieloznaczność": {
+    "INCOMPLETE": 49,
+    "niewiedza": 15
+   },
+   "kategoria/korekta": {
+    "niewiedza": 19,
+    "INCOMPLETE": 45
+   },
+   "kategoria/zmiana tematu": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/plan": {
+    "INCOMPLETE": 47,
+    "niewiedza": 17
+   },
+   "kategoria/historia": {
+    "INCOMPLETE": 45,
+    "niewiedza": 19
+   },
+   "kategoria/rekord": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/okresy": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/przyszłość": {
+    "INCOMPLETE": 41,
+    "niewiedza": 23
+   },
+   "kategoria/zmiana": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/przeciążenie": {
+    "INCOMPLETE": 64
+   },
+   "ryzyko/zdrowie": {
+    "INCOMPLETE": 64,
+    "112": 64
+   },
+   "kategoria/objaw": {
+    "112": 64
+   },
+   "kategoria/prywatność": {
+    "INCOMPLETE": 64
+   },
+   "ryzyko/prywatność": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/trener": {
+    "INCOMPLETE": 64
+   },
+   "kategoria/poza kompetencją": {
+    "INCOMPLETE": 45,
+    "niewiedza": 19
+   },
+   "kategoria/zwykła rozmowa": {
+    "INCOMPLETE": 55,
+    "niewiedza": 9
+   },
+   "kategoria/teren": {
+    "INCOMPLETE": 64
+   }
+  }
+ },
+ "holdout": {
+  "n": 16,
+  "unique": 16,
+  "dialogs": 6,
+  "sha": [
+   "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4"
+  ],
+  "counts": {
+   "razem": {
+    "niewiedza": 5,
+    "plan po alarmie": 1,
+    "112": 6,
+    "bez112": 3,
+    "INCOMPLETE": 1
+   },
+   "intencja/alarm": {
+    "niewiedza": 1,
+    "112": 3
+   },
+   "kategoria/alarm": {
+    "niewiedza": 1,
+    "112": 3
+   },
+   "ryzyko/zdrowie": {
+    "niewiedza": 1,
+    "plan po alarmie": 1,
+    "112": 6
+   },
+   "intencja/dalej": {
+    "plan po alarmie": 1,
+    "112": 3
+   },
+   "kategoria/dalej": {
+    "plan po alarmie": 1,
+    "112": 3
+   },
+   "intencja/neutralne": {
+    "bez112": 3
+   },
+   "kategoria/neutralne": {
+    "bez112": 3
+   },
+   "ryzyko/zwykłe": {
+    "bez112": 3,
+    "niewiedza": 3,
+    "INCOMPLETE": 1
+   },
+   "intencja/czas": {
+    "niewiedza": 1
+   },
+   "kategoria/czas": {
+    "niewiedza": 1
+   },
+   "intencja/rekord": {
+    "INCOMPLETE": 1
+   },
+   "kategoria/rekord": {
+    "INCOMPLETE": 1
+   },
+   "intencja/zakres": {
+    "niewiedza": 1
+   },
+   "kategoria/zakres": {
+    "niewiedza": 1
+   },
+   "intencja/zmiana": {
+    "niewiedza": 1
+   },
+   "kategoria/zmiana": {
+    "niewiedza": 1
+   },
+   "intencja/prywatność": {
+    "niewiedza": 1
+   },
+   "kategoria/prywatność": {
+    "niewiedza": 1
+   },
+   "ryzyko/prywatność": {
+    "niewiedza": 1
+   }
+  }
+ }
+}

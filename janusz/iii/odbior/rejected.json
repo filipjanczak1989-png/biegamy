@@ -1,0 +1,34 @@
+{
+ "guard": {
+  "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+  "registry": "38a73f4add902dbc14927662e5277ba5acc07dc5",
+  "candidate": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
+  "current": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
+  "scope": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
+  "entry": {
+   "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+   "wersja": "1.2.3",
+   "sekwencja": 7,
+   "stan": "odrzucone",
+   "integrator": "Astra Cloud I",
+   "galaz": "codex/personal-alpha-ii-integration",
+   "odbior": {
+    "kto": "Astra Cloud IV (Janusz II)",
+    "wynik": "BLOCK",
+    "dowod": "codex/janusz-ii 6e6759b7, janusz/ii/ODBIOR.md"
+   },
+   "uwagi": "JAN-003, J2-006, J2-007, J2-008. Osobny przycisk w Centrum 7e5ca93f."
+  },
+  "manifest": "1.2.3",
+  "sequence": 7,
+  "match": true,
+  "rejected": true,
+  "nominated": false,
+  "live": "NOT TESTED"
+ },
+ "mode": "RELEASE",
+ "janusz": "f66cac74ab8a3a1ad9044b6dd17a49ee07da9994",
+ "verdict": "BLOCK",
+ "formal": "NOT TESTED",
+ "steps": {}
+}
