@@ -15,7 +15,8 @@ if(!root){
  process.exit()
 }
 const cwd=fs.realpathSync(root),git=(...args)=>exec('git',args,cwd)
-if(git('rev-parse','HEAD')!==sha||git('status','--porcelain')||!git('remote','get-url','origin').replace(/\.git$/,'').endsWith('/'+repo))throw Error('Obce lub zmienione drzewo')
+const remote=git('remote','get-url','origin').replace(/\.git$/,'')
+if(git('rev-parse','HEAD')!==sha||git('status','--porcelain')||!['https://github.com/'+repo,'git@github.com:'+repo,'ssh://git@github.com/'+repo].includes(remote))throw Error('Obce lub zmienione drzewo')
 const tool=exec('git',['rev-parse','HEAD'],toolDir)
 if(exec('git',['status','--porcelain','--','.'],toolDir))throw Error('Niezatwierdzony mechanizm diagnostyki')
 const dir=resolve(out||join(os.tmpdir(),'One-'+randomUUID()))
@@ -27,6 +28,7 @@ if(manifest.sha!==undefined&&manifest.sha!==sha)throw Error('Obcy manifest')
 const product={...manifest,sha}
 const regSha=process.env.DOCTOR_REGISTRY||sha
 if(!hex(regSha))throw Error('Rejestr')
+git('merge-base','--is-ancestor',sha,regSha)
 const registry=JSON.parse(git('show',regSha+':one/koordynacja/REJESTR-WYDAN.json'))
 const issues=git('show',regSha+':one/koordynacja/KNOWN-ISSUES.md').split('\n').filter(l=>/^\| [A-Z].*? \| P[012]/.test(l)).map(l=>l.split('|').slice(1,6).map(x=>x.trim()))
 const version=cmd=>{try{return exec(cmd,['--version'],cwd)}catch{return null}}
@@ -34,9 +36,19 @@ const chrome=process.env.BM_CHROMIUM||'google-chrome',python=process.platform===
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|SystemRoot|HOME|TEMP|TMP|USERPROFILE|LOCALAPPDATA|APPDATA|LD_LIBRARY_PATH|BM_PG_BIN|PLAYWRIGHT_BROWSERS_PATH)$/i.test(k)))
 Object.assign(env,{BM_FILM:'0',BM_CHROMIUM:chrome,PYTHONDONTWRITEBYTECODE:'1',TZ:'Europe/Warsaw'})
 const start=Date.now(),rows=[],run=process.env.GITHUB_RUN_ID||randomUUID()
+const {sprawdzRejestr}=await import(pathToFileURL(join(cwd,'one/koordynacja/wydanie.mjs')))
+if(sprawdzRejestr(registry).length)throw Error('Błąd rejestru integracji')
 const report={repo,mode,run,tool,sha,product,regSha,branch:git('branch','--show-current')||'detached',started:new Date(start),registry:registry.biezace,
  host:{os:os.platform(),runner:process.env.GITHUB_ACTIONS?'GitHub hosted':'lokalne CLI',node:process.version,python:version(python),chrome:version(chrome),cpu:os.availableParallelism(),free:os.freemem(),disk:fs.statfsSync(dir).bavail*fs.statfsSync(dir).bsize},
  issues,checks:release(product,registry,evidence?read(evidence):{},issues.filter(i=>i[2].startsWith('otwarte'))),rows}
+const access=join(cwd,'one/koordynacja/dopuszczenie.mjs')
+if(fs.existsSync(access)){
+ const {dopuszczenie}=await import(pathToFileURL(access))
+ report.access=dopuszczenie(registry,sha)
+}
+report.host.caddy=(()=>{try{return exec('caddy',['version'],cwd).split(' ')[0]}catch{return null}})()
+report.host.platform=process.platform==='win32'&&process.env.GITHUB_ACTIONS?'Windows GitHub':process.platform==='linux'?'Linux':'lokalne, fizyczność niepotwierdzona'
+report.host.browserScope=mode==='QUICK'?'NOT APPLICABLE':'Chromium, w tym emulacja telefonu'
 const prev=prior?read(prior):null
 function save(){
  report.elapsed=Date.now()-start
@@ -57,8 +69,9 @@ function group(name,args,check,extra={}){
  const file='group-'+rows.length+'.txt'
  fs.writeFileSync(join(dir,file),log)
  rows.push({name,status,code:r.status,ms:Date.now()-t,file,hash:createHash('sha256').update(log).digest('hex'),
+ failed:[...log.matchAll(/^PROBA (.+?) +(?:PRZERWANA|kod (?!0 · nieoczekiwane brak · inne ))/gm)].map(x=>x[1]),
  counts:log.match(/^ℹ (pass|fail|skipped|todo|cancelled) \d+/gm),attempt:1})
- console.log(name,status)
+ console.log(name,status,rows.at(-1).failed.join(', '))
  save()
 }
 const browser=names=>(log,code)=>{
@@ -79,8 +92,13 @@ if(mode!=='QUICK'){
  tests('Konta, zgody i PWA','one/genesis-integracja.test.mjs','one/jedno-konto.test.mjs','one/pwa.test.mjs','one/convergence-zdrowie.test.mjs')
  tests('Migracja','one/convergence-migracja.test.mjs')
  for(const tz of ['UTC','Europe/Warsaw'])group('Symulacja '+tz,[at('clock.mjs')],ok(/13\/13/),{TZ:tz,LANG:'en_US.UTF-8'})
- if(!report.host.chrome||!report.host.python||spawnSync(python,['-c','import playwright.sync_api'],{cwd,env,timeout:5000}).status!==0)rows.push({name:'Chromium',status:'INFRA ERROR'})
+ if(!report.host.caddy||!report.host.chrome||!report.host.python||spawnSync(python,['-c','import playwright.sync_api'],{cwd,env,timeout:5000}).status!==0)rows.push({name:'Chromium',status:'INFRA ERROR'})
  else group('Chromium',['one/convergence/proby.mjs','konta','trasa-tydzien','offline'],browser(['konta','trasa-tydzien','offline']))
+}
+if(['FULL','NIGHT','RELEASE'].includes(mode)){
+ const nested=git('ls-files','one/*/*.test.mjs').split('\n').filter(Boolean)
+ if(!nested.length)throw Error('Brak prób zagnieżdżonych')
+ tests('Moduły zagnieżdżone',...nested)
 }
 if(['NIGHT','RELEASE'].includes(mode)){
  const {binPG}=await import(pathToFileURL(join(cwd,'one/supabase-test/bin-pg.mjs')))

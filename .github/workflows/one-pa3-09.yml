@@ -93,6 +93,12 @@ jobs:
           test "$(git -C product rev-parse HEAD)" = "$SHA"
           if [[ "$MODE" != QUICK ]]; then
             python3 -m pip install --quiet playwright pillow --break-system-packages
+            cd "$RUNNER_TEMP"
+            curl -fsSLO https://github.com/caddyserver/caddy/releases/download/v2.10.2/caddy_2.10.2_linux_amd64.tar.gz
+            echo "747df7ee74de188485157a383633a1a963fd9233b71fbb4a69ddcbcc589ce4e2cc82dacf5dbbe136cb51d17e14c59daeb5d9bc92487610b0f3b93680b2646546  caddy_2.10.2_linux_amd64.tar.gz" | sha512sum -c
+            tar -xzf caddy_2.10.2_linux_amd64.tar.gz caddy
+            sudo install caddy /usr/local/bin/caddy
+            cd "$GITHUB_WORKSPACE"
           fi
           cd product
           node one/instaluj.mjs
@@ -526,9 +532,9 @@ jobs:
               issues.push('[Brak poprawnego planu]('+link+')')
               rows.push('| Plan | INCOMPLETE | — | SHA lub przygotowanie | [log]('+link+') |')
             }
-            if(!valid||DOCTOR!=='success'||doctorJobs.some(j=>j.conclusion!=='success'))issues.push('[Diagnostyka lub brak raportu]('+docLink+')')
+            if(!doctorJobs.length||!valid||DOCTOR!=='success'||doctorJobs.some(j=>j.conclusion!=='success'))issues.push('[Diagnostyka lub brak raportu]('+docLink+')')
             if(bound){
-              for(const x of panel.rows)rows.unshift('| '+fmt(x.name)+' | '+fmt(x.status)+' | '+min(x.ms)+' | '+fmt(x.counts||'—')+' | [log]('+docLink+') |')
+              for(const x of panel.rows)rows.unshift('| '+fmt(x.name)+' | '+fmt(x.status)+' | '+min(x.ms)+' | '+fmt(x.failed?.join(', ')||x.counts||'—')+' | [log]('+docLink+') |')
               for(const [key,value] of Object.entries(panel.checks)){
                 rows.push('| '+fmt(key)+' | '+fmt(value)+' | — | kwalifikacja | [panel]('+runUrl+') |')
                 if(MODE==='RELEASE'&&value!=='PASS')issues.push('['+fmt(key)+' · '+fmt(value)+']('+docLink+')')
