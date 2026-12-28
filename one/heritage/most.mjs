@@ -22,9 +22,9 @@ import {dziedzictwo,ulica} from './wydarzenia.mjs'
 // Projekcja do istniejącej skrzynki. Przechowujemy wyłącznie potwierdzenia odczytu.
 export function zdarzenia(org,stan,medale,cele,wyzwania){
   const {kto}=stan,lista=[]
-  const dodaj=(typ,id)=>{
+  const dodaj=(typ,id,wpis)=>{
     const nr=createHash('sha256').update(JSON.stringify([org,kto,typ,id])).digest('hex')
-    lista.push({nr,typ})
+    lista.push(wpis?{nr,typ,wpis}:{nr,typ})
   }
   const widac=id=>stan.osoby.some(o=>o.id===id)
   for(const r of stan.relacje){
@@ -35,7 +35,7 @@ export function zdarzenia(org,stan,medale,cele,wyzwania){
   }
   for(const p of stan.wpisy)if(p.autor===kto&&!p.ukryty&&p.widok!=='prywatny'){
     for(const k of p.komentarze)if(k.autor!==kto&&
-      (p.widok==='publiczny'||stan.osoby.some(o=>o.id===k.autor&&o.znajomy)))dodaj('Komentarz',k.id)
+      (p.widok==='publiczny'||stan.osoby.some(o=>o.id===k.autor&&o.znajomy)))dodaj('Komentarz',k.id,p.id)
   }
   for(const d of stan.pojedynki){
     if(!widac(d.od)||!widac(d.do))continue

@@ -31,9 +31,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio},nr)
   // Ekran otwarty z innego ekranu pamięta drogę, więc „Wróć” prowadzi tam, skąd osoba przyszła, a nie zawsze na start.
   const podstawa={root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio}
-  const pozycja={od,filtr:powrot?.filtr}
+  const pozycja={od,filtr:powrot?.filtr,zespol:powrot?.zespol}
   const otworzZ=(t,kto,opcje)=>root.pf&&(!root.isConnected||root.zycie?.aborted)?undefined:root.pf
-    ?root.pf.montuj(t,ekran=>widok(t,kto,{...podstawa,...opcje,root:ekran}))
+    ?root.pf.montuj(t,ekran=>widok(t,kto,{...podstawa,...opcje,root:ekran},opcje?.filtrTablicy??null))
     :widok(t,kto,{...podstawa,...opcje})
   const idz=(t,kto=null,dodatek={})=>{
     const zrodlo={typ,cel,skad,...pozycja,tablica:dodatek.tablica}
@@ -62,7 +62,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
   if(rozszerzony&&!cel){
     const o=await import('./widok-osoby.mjs')
-    if(o.LUDZIE.includes(typ)&&!(root.pf&&['Profil','Społeczność','Cele'].includes(typ)))o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad}))
+    if(o.LUDZIE.includes(typ)&&!root.pf)o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad}))
   }
   if(beta&&['Starty','Starty zawodnika'].includes(typ)){
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
@@ -94,7 +94,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
     const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
     if(typ==='Poranny przegląd')return m.widokPrzegladu(n,idz,{wiadomosci:beta})
-    return typ==='Zespół'?m.widokZespolu(n,idz):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
+    return typ==='Zespół'?m.widokZespolu(n,idz,pozycja):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
   }
   if(['Profil sportowy','Porównywarka','Porównanie zawodników'].includes(typ)){
     const m=await import('./widok-sportowy.mjs'),n={root,el,przycisk,lista,api}

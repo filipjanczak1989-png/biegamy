@@ -285,3 +285,8 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
  :root body main.pf .pf-today button{font-size:14px;padding-inline:12px}
  :root body main.pf .pf-screen :is(input,textarea,select){font-size:max(16px,1rem)}
 }
+:root body .pf .sig-osoby article[data-wybrany]{outline:2px solid var(--ds-pop);outline-offset:3px}
+:root body .pf :is(.sig-osoby,.pf-post) :is(button,summary){min-height:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.pf .sig-osoby article>details{margin-top:8px}
+.pf .sig-osoby article summary{padding-block:12px;cursor:pointer}
+.pf .pf-post button+button,.pf .sig-osoby button+button{margin-inline-start:4px}
