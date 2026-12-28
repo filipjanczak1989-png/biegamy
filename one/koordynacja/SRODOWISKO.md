@@ -7,7 +7,7 @@ Sprawdzone w dokumentacji 28.12.2026. Nic nie zostało zainstalowane, włączone
 | Narzędzie | Fakty | Wniosek dla nas |
 |---|---|---|
 | Claude Code CLI | Minimum to 4 GB RAM i Windows 10 1809. Na zwykłym Windows nie ma izolacji poleceń, jest w WSL 2. Czyta `CLAUDE.md` | Na komputerze Dyrektora najwyżej jedna sesja, bez Chrome i One obok |
-| Codex CLI i aplikacja | W planach ChatGPT. Windows 11 zalecany, Windows 10 „najlepszym staraniem”. Czyta `AGENTS.md`, a nie `CLAUDE.md` | Astry nie dostawały dotąd żadnych zasad z repozytorium. `AGENTS.md` już jest |
+| Codex CLI i aplikacja | W planach ChatGPT. Windows 11 zalecany, Windows 10 „najlepszym staraniem”. Czyta `AGENTS.md`, a nie `CLAUDE.md` | Astry nie dostawały dotąd żadnych zasad z repozytorium. `one/AGENTS.md` już jest, Codex otwarty w folderze `one` czyta go sam |
 | Codex w chmurze | Każde zadanie ma własną maszynę u dostawcy i kończy się propozycją zmian | Tu powinny pracować Astry chmurowe |
 | Sesje Claude w chmurze | Jak wyżej. Sesje Claude mogą pisać do siebie, także między komputerami i chmurą | Ułatwia pracę Klaudiuszom. Z Codexem nie rozmawiają |
 | Zespoły agentów w Claude Code | Eksperyment, domyślnie wyłączony. Jedna sesja, bez wznawiania pomocników, zużycie rośnie z liczbą członków | Nie nadaje się na nasz stały zespół |
@@ -22,7 +22,7 @@ Sprawdzone w dokumentacji 28.12.2026. Nic nie zostało zainstalowane, włączone
 
 Repozytorium jest jedynym miejscem wymiany. `STAN.md`, `TASKS.md`, `REJESTR-WYDAN.json` i `KNOWN-ISSUES.md` leżą na mojej gałęzi. Dyrektor wkleja agentowi jedno stałe zdanie:
 
-> Pobierz `codex/claudius-master-integration`, przeczytaj `AGENTS.md` i wykonaj swoje zadanie z `one/koordynacja/TASKS.md`. Wynik zapisz na własnej gałęzi i podaj mi jej nazwę oraz pełny numer.
+> Pobierz `codex/claudius-master-integration`, przeczytaj `one/AGENTS.md` i wykonaj swoje zadanie z `one/koordynacja/TASKS.md`. Wynik zapisz na własnej gałęzi i podaj mi jej nazwę oraz pełny numer.
 
 - Rozwiązuje: noszenie dokumentacji, sprzeczne wersje, brak wiedzy o stanie.
 - Nie rozwiązuje: ktoś musi agenta obudzić.
