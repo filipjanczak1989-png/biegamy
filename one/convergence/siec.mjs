@@ -33,6 +33,8 @@ export async function posrednik(){
   })
   serwer.on('connect',(req,gniazdo)=>{
     zapisz('CONNECT',req.url)
+    // Przeglądarka zrywa własne połączenia, kiedy chce. Nieobsłużony błąd gniazda kończył cały zestaw prób.
+    gniazdo.on('error',()=>{})
     gniazdo.end('HTTP/1.1 403 Forbidden\r\n\r\n')
   })
   serwer.listen(0,'127.0.0.1')
@@ -45,8 +47,10 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
   const p=await posrednik()
   const dir=mkdtempSync(join(tmpdir(),'siec-'))
   const opakowanie=join(dir,'chrome-izolowany.sh')
-  // Playwright uruchamia Chromium w oddzielnej grupie. Po limicie kończymy
-  // tylko procesy z własnego opakowania i z bieżącym znacznikiem próby.
+  // Chrome uruchomiony przez root wymaga --no-sandbox, a odbiór chodzi jako root. Bez tego próby, które same otwierają przeglądarkę, czekały na nią do końca limitu.
+  const root=process.getuid()===0?' --no-sandbox':''
+  // Playwright uruchamia Chromium w oddzielnej grupie (codex/astra-product-first). Po próbie kończymy tylko procesy z własnego opakowania
+  // i z bieżącym znacznikiem próby.
   const pidy=join(dir,'pidy'),znacznik='--one-proba='+dir.split('/').at(-1)
   const zamknijChrome=()=>{
     let lista
@@ -60,7 +64,7 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
       }catch{/* proces już zamknięty lub nie można potwierdzić właściciela */}
     }
   }
-  writeFileSync(opakowanie,`#!/bin/sh\necho "$$" >> "${pidy}"\nexec "${chrome}" ${znacznik} --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
+  writeFileSync(opakowanie,`#!/bin/sh\necho "$$" >> "${pidy}"\nexec "${chrome}"${root} ${znacznik} --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
   chmodSync(opakowanie,0o755)
   // Próby w Pythonie szukają przeglądarki po nazwie "chromium" w PATH. Dostają to samo opakowanie.
   const skrot=join(dir,'chromium')
@@ -71,7 +75,8 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
   const zabij=()=>{try{process.kill(-proces.pid,'SIGKILL')}catch{}}
   const koniec=()=>process.exit(1)
   try{
-    proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',detached:true,env:{...process.env,...env,BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}})
+    // Skrypt, który wczytuje sąsiedni, zostawiał w kopii __pycache__. Dawny test o końcach linii ogląda każdy plik na dysku i zatrzymywał przez to następny odbiór.
+    proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',detached:true,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',...env,BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}})
     process.on('exit',zabij)
     for(const s of ['SIGINT','SIGTERM'])process.on(s,koniec)
     zegar=setTimeout(()=>{przerwana=true;zabij()},limit)

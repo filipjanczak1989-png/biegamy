@@ -88,9 +88,10 @@ async function twierdzenie(t,daj){
   if(!m)return null
   return lok(Math.abs((w.metry??0)-m)<=m*.02?'Tak, zgadza się: '+opisWpisu(w)+dnia(w)+'.':'Nie zgadza się. W dzienniku ('+z+') jest '+km(w.metry??0)+', a nie '+km(m)+'.')
 }
-// 4. Rekord w sekundach, z datą, źródłem i na tle celu.
+// 4. Rekord w sekundach, z datą, źródłem i na tle celu. „Pobiłam rekord?” bez dnia i dystansu pyta o ostatni bieg.
+const POBITY=/^\W*(?:(?:a|i|to|czy|ja) )*(?:pobil|poprawil)(?:am|em) (?:nowy |jakis |swoj |moj )?rekord\w*\W*$/
 async function rekord(t,daj){
-  const wCel=/\brekord\w*\b.*\bcel|\bcel\w*\b.*\brekord|\bo ile (musze|trzeba|mam)? ?(jeszcze )?poprawic/.test(t),wSek=/\brekord|\bnajlepsz/.test(t)&&/\bsekund/.test(t),pobity=/\b(pobil\w*|poprawil\w*)\b.*\brekord|\brekord\w*\b.*\bpobi/.test(t)&&/\bostatni|\bwczoraj/.test(t)||/\bbyl\w*\b.*\brekord/.test(t)&&daj.watek?.co==='wpis'
+  const wCel=/\brekord\w*\b.*\bcel|\bcel\w*\b.*\brekord|\bo ile (musze|trzeba|mam)? ?(jeszcze )?poprawic/.test(t),wSek=/\brekord|\bnajlepsz/.test(t)&&/\bsekund/.test(t),pobity=/\b(pobil\w*|poprawil\w*)\b.*\brekord|\brekord\w*\b.*\bpobi/.test(t)&&/\bostatni|\bwczoraj/.test(t)||POBITY.test(t)||/\bbyl\w*\b.*\brekord/.test(t)&&daj.watek?.co==='wpis'
   const zrodlo=/\b(zawod\w*|start\w*)\b.*\b(reczn|trening)\w*|\bwynik z (zawodow|treningu)/.test(t)&&daj.watek?.co==='rekord',data=/\b(z )?jakiej daty|\bz kiedy\b|\bdata rekord/.test(t)&&(/\brekord/.test(t)||daj.watek?.co==='rekord')
   const ponizej=/\b(robil|bieg|pobieg|zrobil|zlamal|zszedl|zeszl)\w*\b.*\bponizej\b/.test(t),jeden=/\brekord/.test(t)&&DYSTANS.some(([r])=>r.test(t))&&t.split(' ').length<=7,sam=daj.watek?.co==='rekord'&&/^\W*(a )?(na )?\d* ?(km|dych\w*|piatk\w*|maraton\w*|polmaraton\w*)\W*$/.test(t)
   const stadion=/\brekord\w*\b.*\bstadion/.test(t)
@@ -101,7 +102,7 @@ async function rekord(t,daj){
   if(stadion)return lok('Rekordów ze stadionu nie wydzielam osobno.'+(z.length?' Zapisane: '+z.map(y=>y.dystans+' '+czas(y.wyniki[0].czas)).join(', ')+'.':''))
   if(pobity){
     const {w}=await bieg(t,daj),nowy=w&&z.find(y=>y.wyniki[0].dzien===w.dzien)
-    return w?lok(nowy?'Tak: '+nowy.dystans+' w '+czas(nowy.wyniki[0].czas)+dnia(w)+'.':'Nie. Żaden zapisany rekord nie ma daty '+w.dzien+'. '+z.slice(0,3).map(y=>y.dystans+' '+czas(y.wyniki[0].czas)).join(', ')+'.'):null
+    return w?lok(nowy?'Tak: '+nowy.dystans+' w '+czas(nowy.wyniki[0].czas)+dnia(w)+'.':'Nie. Żaden zapisany rekord nie ma daty '+w.dzien+'. '+z.slice(0,3).map(y=>y.dystans+' '+czas(y.wyniki[0].czas)).join(', ')+'.'):POBITY.test(t)?lok('W dzienniku nie ma jeszcze biegu, więc rekordu też nie.'):null
   }
   if(dystans&&!a)return lok('Na tym dystansie ('+dystans+') nie masz jeszcze zapisanego wyniku.')
   if(!a)return null

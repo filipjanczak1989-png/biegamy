@@ -5,7 +5,8 @@ import {RODZAJE_STANOWISK} from './obiekt.mjs'
 import {objasnij} from './ruch.mjs'
 import {dzienOk,naMinuty,liczba,tekst,wymagaj,pola,wPolsce,dodajDni,naGodzine,zListy,koniecMiesiaca} from './wspolne.mjs'
 
-const KTO={dzien:'WMRA',godziny:'WMRZ',karnety:'WMR',serwis:'WMRAS',zajecia:'WM',trenerzy:'WM',przychod:'WK',wolne:'WMRAZ',klub:'WMRATZ',miejsce:'Z',termin:'Z',sila:'Z',silaWyniki:'Z',silaZmiany:'Z',silaKiedy:'Z',mojDzien:'T'}
+const KTO={dzien:'WMRA',godziny:'WMRZ',karnety:'WMR',serwis:'WMRAS',zajecia:'WM',trenerzy:'WM',przychod:'WK',wolne:'WMRAZ',klub:'WMRATZ',miejsce:'Z',termin:'Z',sila:'Z',silaWyniki:'Z',silaZmiany:'Z',silaKiedy:'Z',mojKarnet:'Z',mojDzien:'T'}
+const dzienSlownie=d=>+d.slice(8)+' '+['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'][+d.slice(5,7)-1]
 const zl=g=>Math.round(g/100).toLocaleString('pl-PL')+' zł'
 const GODZIN=l=>l.length?naGodzine(l[0])+'–'+naGodzine(l[1]):'zamknięte'
 export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje,witryna,sila,wieslaw}){
@@ -59,6 +60,13 @@ export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,
         if(w.telefon)f('Telefon',w.telefon)
         for(const x of witryna.obowiazujace(k.org))f(DOKUMENTY[x.rodzaj],'wersja '+x.nr+' z '+x.od)
       }
+      // Własny karnet: ten sam opis, który osoba widzi w „Moje studio”.
+      if(q.temat==='mojKarnet'){
+        const {wejscia}=karnety.klientOk(k,k.konto),l=karnety.karnety(k.org,k.konto).map(w=>karnety.opisKarnetu(k,w)).filter(c=>['czynny','przyszly','zawieszony'].includes(c.stan))
+        for(const c of l.slice(0,4))f('Karnet „'+c.nazwa+'”',(c.stan==='zawieszony'?'zawieszony, po przerwie ':c.stan==='przyszly'?'zacznie się '+dzienSlownie(c.od)+', ':'')+'ważny do '+dzienSlownie(c.do)+(c.wejscia===null?', bez limitu wejść':', zostało '+c.zostalo+' z '+c.wejscia+' wejść'))
+        if(!l.length)f('','Nie masz teraz karnetu'+(wejscia?'':'. Zapytaj w recepcji'))
+        if(wejscia)f('Pojedyncze wejścia do wykorzystania',wejscia)
+      }
       // Trening siłowy: tylko osoba, która pyta, i tylko z klubu, w którym pyta.
       if(q.temat.startsWith('sila')){
         wymagaj(k.ma('sila'),403)
@@ -97,7 +105,9 @@ export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,
       }
       if(q.temat==='termin'){
         const od=q.dzien?dzienOk(q.dzien):d,doDnia=q.dzien?od:dodajDni(d,13),slowa=tekst(q.nazwa??'',60,0).toLocaleLowerCase('pl').split(/\s+/).filter(s=>s.length>3).map(s=>s.slice(0,Math.max(4,s.length-2)))
-        const l=(od<d?[]:karnety.polecenia.kalendarz[2](k,{od,do:doDnia})).filter(z=>!z.odwolany&&!z.zapisany&&(z.data>d||z.od>minuta)),pasuje=z=>slowa.some(s=>z.nazwa.toLocaleLowerCase('pl').includes(s)),w=slowa.length&&l.some(pasuje)?l.filter(pasuje):q.dzien?l:[],z=w.find(z=>z.wolne>0)
+        const l=(od<d?[]:karnety.polecenia.kalendarz[2](k,{od,do:doDnia})).filter(z=>!z.odwolany&&!z.zapisany&&(z.data>d||z.od>minuta)),pasuje=z=>slowa.some(s=>z.nazwa.toLocaleLowerCase('pl').includes(s)),w=(slowa.length?l.filter(pasuje):q.dzien?l:[]).filter(z=>!q.od||z.godzina===q.od),z=w.find(z=>z.wolne>0)
+        // Nazwa albo godzina, której tego dnia nie ma: człowiek dostaje listę, a nie inne zajęcia pod przyciskiem.
+        if(!z&&q.dzien&&l.length)f('Tego dnia',l.slice(0,6).map(z=>z.nazwa+' o '+z.godzina).join(', '))
         if(z)propozycja={zajecia:z.id,cykl:z.cykl,nazwa:z.nazwa,dzien:z.data,od:z.godzina,wolne:z.wolne}
         f('Pasujących terminów',w.length)
       }

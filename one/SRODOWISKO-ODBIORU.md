@@ -16,7 +16,7 @@ Powód jest w historii tej gałęzi. W fazie III zgłosiłem 4 porażki testów 
 | age | dowolna | pakiet systemu |
 | sshd | dowolna | pakiet systemu `openssh-server`. Usługi nie trzeba włączać: próba instalatora uruchamia własny serwer na porcie lokalnym. Wymaga konta root |
 | Postgres | 15, 16 albo 17 w `/usr/lib/postgresql/<wersja>/bin` | pakiet systemu. Bez niego testy `migracja-*` i `rc3-*` są pomijane |
-| Chrome albo Chromium | zmienna `BM_CHROMIUM` wskazuje plik | pakiet systemu albo Chrome for Testing |
+| Chrome albo Chromium | zmienna `BM_CHROMIUM` wskazuje plik | pakiet systemu albo Chrome for Testing. Na koncie root próby same dodają `--no-sandbox`, bo bez tego Chrome się nie uruchamia |
 | Python 3 z `Pillow` | 10 lub nowszy | pakiet systemu `python3-pil`. Nie `pip install --user`: serwer woła `python3 -I`, a ten tryb nie widzi pakietów z katalogu użytkownika. Serwer dekoduje nim każde zdjęcie (`heritage/jpeg.py`). Bez niego wysłanie zdjęcia kończy się kodem 415 |
 | Python 3 z `playwright` | 1.4x lub nowszy | `pip install playwright` (bez `playwright install`, przeglądarkę wskazuje `BM_CHROMIUM`) |
 
@@ -44,6 +44,7 @@ Komplet z celowymi błędami trwa na jednym komputerze pół dnia. Gałąź `cla
 
 ## Jak czytać wynik
 
+- Odbiór rób w kopii, w której nikt nie uruchamiał laboratorium. Dawne (`one/convergence/start.mjs`) trzyma bazy obok siebie, a test o końcach linii ogląda każdy plik na dysku i uzna je za obce.
 - Test pominięty (`skipped`) to test niewykonany. W kompletnym środowisku na Linuksie pominięty jest dokładnie 1: „Izolacja POSIX na Windows”, próba tylko dla Windows.
 - Próba Chromium z kodem innym niż 0 jest porażką, dopóki ktoś nie wskaże przyczyny w jej wyjściu. „Na kodzie bazowym też pada” jest dowodem tylko wtedy, gdy kod bazowy w tym samym środowisku przechodzi inne próby tego rodzaju.
 - Porażka, której przyczyną jest brak programu, nie jest ani zaliczeniem, ani błędem kodu. Uzupełnia się środowisko i powtarza całość.

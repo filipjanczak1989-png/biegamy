@@ -10,6 +10,29 @@ import {plaski} from './lokalne.mjs'
 
 const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
 
+// „24.12” i „24.12.2026” → „24 grudnia”, bo tak datę czytają reguły. Bez tego „Co mam 24.12?” dostawało plan na dziś.
+// Bez roku miesiąc ma dwie cyfry: „9.5” w zdaniu o treningu to dystans. Po „o”, „w” i „do”, po słowie o wyniku i przed jednostką
+// to godzina, czas, dystans albo tempo, więc liczba zostaje liczbą.
+const MIESIACE=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','wrzesnia','pazdziernika','listopada','grudnia']
+const Z_KROPKA=/(?<![\d.,:])(\d{1,2})\.(?:(\d{2})|(\d{1,2})\.(20\d{2}))(?![\d:]|[.,]\d| ?(?:km|k|m|kilomet\w*|min\w*|sek\w*|s|h|godz\w*|kg|zl)\b| ?[%\/])/g
+const NIE_DATA=/\b(o|w|od|do|po|pod|nad|ponad|przed|ponizej|powyzej|kolo|okolo|to|godz|godzin\w*|czas\w*|wynik\w*|rekord\w*|zyciow\w*|zlam\w*)[.:]? $/,DO_DNIA=/\b(dni|tygodni\w*|zostal\w*|czasu) do $/
+// Skróty dni: „w pt”, „na sob.”. Sam „pt” zostaje skrótem, bo bywa też „pod tytułem”.
+const SKROTY={pon:'poniedzialek',wt:'wtorek',sr:'srode',czw:'czwartek',pt:'piatek',sob:'sobote',nd:'niedziele',niedz:'niedziele'},SKROT_DNIA=/\b(w|we|na|z|ze|od|do) (pon|wt|sr|czw|pt|sob|nd|niedz)\b\.?/g
+const GODZINA_NA=/\b(zarezerw|rezerw|zapisz mnie|umow|zajec)/,INNY_DZIEN=/\bdzis|\bjutr|\bpojutrz|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel|\b\d{1,2} (stycz|lut|mar|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listop|grud)/
+const datySlownie=t=>t.replace(Z_KROPKA,(liczba,d,mm,m,rok,gdzie)=>{
+  const przed=t.slice(0,gdzie),nr=Number(mm??m)
+  if(NIE_DATA.test(przed)&&!DO_DNIA.test(przed)||/\btemp\w*:? $/.test(przed)&&d<13||/\bna $/.test(przed)&&GODZINA_NA.test(t)&&(INNY_DZIEN.test(t)||/\d\.\d/.test(przed)))return liczba
+  return nr>=1&&nr<=12&&new Date(Date.UTC(rok??2028,nr-1,d)).getUTCDate()===Number(d)?Number(d)+' '+MIESIACE[nr-1]+(rok?' '+rok:''):liczba
+})
+
+// „Osiem kilometrów”, „dwadzieścia jeden km” i samo „osiem” po pytaniu o dystans. Tylko w prośbie o zmianę i w odpowiedzi, która jest samą liczbą:
+// „ostatnie dwa kilometry były ciężkie” zostaje opisem biegu.
+const JEDNOSCI=['jeden','dwa','trzy','cztery','piec','szesc','siedem','osiem','dziewiec'],NASCIE=['dziesiec','jedenascie','dwanascie','trzynascie','czternascie','pietnascie','szesnascie','siedemnascie','osiemnascie','dziewietnascie'],DZIESIATKI=['dwadziescia','trzydziesci','czterdziesci','piecdziesiat','szescdziesiat','siedemdziesiat','osiemdziesiat','dziewiecdziesiat']
+const LICZBA='(?:(?:'+DZIESIATKI.join('|')+')(?: (?:'+JEDNOSCI.join('|')+'))?|'+[...NASCIE,...JEDNOSCI].join('|')+')',SAMA_LICZBA=new RegExp('^((?:(?:a|to|no|nie|jednak|moze|lepiej|niech|bedzie|do|na|o),? )*)('+LICZBA+')((?: (?:km|kilometr\\w*))?[.!?]*)$'),ILE_KM=new RegExp('\\b('+LICZBA+')(?= (?:km|kilometr\\w*)\\b)','g')
+const PROSBA_O_KM=/\b(?:dodaj|dopisz|wpisz|zaplanuj|zlec|skroc|wydluz|zmien|zamien|ustaw|zmniejsz|zwieksz)\w*\b/
+const wartosc=s=>String(s.split(' ').reduce((a,x)=>a+(JEDNOSCI.indexOf(x)+1||(NASCIE.includes(x)?NASCIE.indexOf(x)+10:(DZIESIATKI.indexOf(x)+2)*10)),0))
+const liczbySlownie=t=>PROSBA_O_KM.test(t)?t.replace(ILE_KM,(_,s)=>wartosc(s)):t.replace(SAMA_LICZBA,(_,przed,s,po)=>przed+wartosc(s)+po)
+
 // Język biegaczy i trenerów → słowa, które znają reguły. Kolejność ma znaczenie: dłuższe wyrażenia przed krótszymi.
 export const ZAMIANY=Object.freeze([
   // Odczyty planu i objętości. Bez wprowadzania czasowników zapisu.
@@ -37,9 +60,11 @@ export const ZAMIANY=Object.freeze([
   [/\bile (natluklem|natluklam|nabilem|nabilam|wybiegalem|wybiegalam|nakrecilem|nakrecilam|wykrecilem|wykrecilam|przebieglem|przebieglam|zrobilem|zrobilam)\b/g,'ile kilometrow'],
   [/\bspani[ea]\b|\bwyspan\w*|\bspalo mi sie\b/g,'sen'],[/\bzarci[ea]\b|\bmicha\b|\bszam\w*/g,'jedzenie'],
   [/\bprzygotuj (mi )?pytania (do|dla) trener\w*/g,'co omowic z trenerem'],[/\b(co )?pokazal zegarek w nocy\b/g,'jak spalem'],[/\bpamietasz moje buty\b/g,'jakie mam buty'],
-  [/\bsylwestr\w*|\bostatni\w* dzien\w* roku\b/g,'31 grudnia'],[/\bdzien po jutrzejszym( treningu| biegu)?\b/g,'pojutrze'],
+  [/\bsylwestr\w*|\bostatni\w* dzien\w* roku\b/g,'31 grudnia'],[/\bw nowy rok\b/g,'1 stycznia'],[/\b(w )?(swieto )?trzech kroli\b/g,'6 stycznia'],[/\bpierwsz\w* dzien swiat\b/g,'25 grudnia'],[/\bdrugi\w* dzien swiat\b/g,'26 grudnia'],[/\bdzien po jutrzejszym( treningu| biegu)?\b/g,'pojutrze'],
   [/\btrzy kwadranse\b/g,'45 min'],[/\bpol godziny\b/g,'30 min'],[/\bpiec km\b|\bpiec kilometrow\b/g,'5 km'],[/\bdziesiec km\b|\bdziesiec kilometrow\b/g,'10 km'],
   [/\bscigank\w*/g,'start'],[/\brekort\w*/g,'rekord'],[/\btesb\b|\btbs\b/g,'tsb'],[/\bstartow(ki|ek|kach|kami)\b/g,'buty'],[/\brozkladzie\b/g,'planie'],[/\broznic\w* miedzy planem a\b.*|\bplan kontra wykonanie\b|\bile (\w+ )?(trening\w*|jednost\w*|bieg\w*) z planu\b.*|\bjak (mi |nam |jej |jemu |mu )?(idzie|leci) (ten |moj |nasz )?plan\b(?! na)/g,'realizacja planu w tym tygodniu'],
+  [/(?<!\bpo )\bile (?:kilometrow |km )?(?:(?:dzis|dzisiaj) )?(?:mam|musze|trzeba|powinienem|powinnam) (?:(?:dzis|dzisiaj) )?(?:przebiec|pobiec|biec|zrobic|nabiegac)\b(?: (?:dzis|dzisiaj)\b)?(?! (?:jutr|pojutrz|w |we |na |za |zeby|do ))/g,'co mam w planie dzis'],[/\bkto (?:zalegl|zalega|ma zaleglosci)\b/g,'kto opuscil trening'],[/\bco (?:powinienem|powinnam|mam|warto) (?:dzis )?sprawdzic (?:najpierw|jako pierwsze)\b/g,'kto wymaga uwagi'],
+  [/\bile (?:mi )?(?:zajmie|zajalby|zajmuje)(?: mi)? (?=\d|polmaraton|maraton|dych)/g,'jaki czas na '],
   [/\bobjetosc\w*/g,'kilometraz'],[/\bprzetrenow\w*/g,'za duzo']
 ])
 
@@ -93,7 +118,7 @@ export function normalizuj(tekst){
   const oryginal=String(tekst).trim(),wlasne=new Set()
   oryginal.split(/\s+/).forEach((s,i,l)=>{if(i>0&&/^\p{Lu}\p{Ll}/u.test(s)&&!/[.?!]$/.test(l[i-1]))wlasne.add(plaski(s).replace(/[^a-z0-9]/g,''))})
   // Wigilia bywa pisana wielką literą, a nie jest niczyim imieniem.
-  let t=plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' ')
+  let t=liczbySlownie(datySlownie(plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' '))).replace(SKROT_DNIA,(_,przed,dzien)=>przed+' '+SKROTY[dzien])
   const poprawki=[]
   t=t.split(' ').map(s=>{
     const [,przed,srodek,po]=s.match(/^([^a-z0-9]*)(.*?)([^a-z0-9]*)$/)
@@ -110,6 +135,13 @@ export function normalizuj(tekst){
   })
   return {oryginal,kanon:t.replace(/\bkilometrow kilometr\w*/g,'kilometrow').replace(/\s+/g,' ').trim(),poprawki}
 }
+
+// To samo zdanie znaczy co innego u trenera i na recepcji. „Ile osób dziś trenuje?” mówiło trenerowi o jego zajęciach w klubie.
+const WEDLUG_ROLI={
+  trener:[[/\bile osob (?:dzis |dzisiaj )?trenuje\b/,'kto dzis trenuje'],[/\b(kto|ktos|ktorzy)\b(.*)\bprzemecz/,'$1$2zmecz']],
+  recepcjonista:[[/^\W*co (?:tam |mamy |sie dzieje )?(?:dzis|dzisiaj)\b(?=\W*$)/,'podsumuj dzien'],[/\bczy wszystko (?:dziala|gra)\b/,'urzadzenia online'],[/\bco (?:sie )?(?:zepsul\w*|jest zepsute)\b/,'jakie sa usterki']]
+}
+export const poRoli=(kanon,rola)=>(WEDLUG_ROLI[rola]??[]).reduce((t,[wzor,na])=>t.replace(wzor,na),kanon)
 
 // „Co mam jutro? Tylko niczego nie zmieniaj.”: zastrzeżenie nie jest tematem pytania, a zmiana i tak czeka na człowieka. Odpowiadamy na pytanie.
 // Przy prośbie o zmianę zdanie zostaje całe i czytają je reguły propozycji.

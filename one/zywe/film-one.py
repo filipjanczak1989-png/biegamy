@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 import importlib.util, json, os, re, sys, tempfile, time
 
 TU = Path(__file__).parent
+sys.dont_write_bytecode = True
 def wczytaj(nazwa, plik):
     s = importlib.util.spec_from_file_location(nazwa, TU / plik)
     m = importlib.util.module_from_spec(s)

@@ -203,22 +203,11 @@ def pelny_dziennik(tr, a):
     przed = a.locator('.miary').inner_text()
     klik(a, 'Dziennik treningów')
     bieg = a.locator('[data-grupa=bieg]')
-    # Na dzień wczorajszy w tym planie może przypadać bieg. Przed ręcznym
-    # wyborem rodzaju sprawdzamy dopasowanie i jawnie odpinamy je jako zawodnik.
+    # Bieg jest z wczoraj. W niedzielę i we wtorek wczoraj stał w planie bieg, więc One bierze rodzaj z planu, a zawodnik może go zmienić.
     wczoraj = dzis - timedelta(days=1)
-    if wczoraj.weekday() in (0, 5):
-        expect(bieg).to_contain_text('(z planu) · 8,4 km')
-        klik(a, 'Wróć do tygodnia')
-        klik(a, 'Plan i wykonanie')
-        jednostka = a.locator('[data-dzien="' + wczoraj.isoformat() + '"] [data-jednostka]')
-        expect(jednostka).to_contain_text('Wykonany · 8,4 km')
-        jednostka.get_by_role('button', name='To nie był ten trening').click()
-        gotowe(a)
-        expect(jednostka).to_contain_text('Niewykonany')
-        klik(a, 'Wróć do tygodnia')
-        klik(a, 'Dziennik treningów')
-    expect(bieg).to_contain_text('Bieg · rodzaj nieoznaczony · 8,4 km')
-    bieg.get_by_text('Oznacz rodzaj biegu', exact=True).click()
+    z_planu = {0: 'Spokojny', 5: 'Długi'}.get(wczoraj.weekday()) if wczoraj >= start else None
+    expect(bieg).to_contain_text('Bieg · ' + (z_planu + ' (z planu)' if z_planu else 'rodzaj nieoznaczony') + ' · 8,4 km')
+    bieg.get_by_text('Zmień rodzaj biegu' if z_planu else 'Oznacz rodzaj biegu', exact=True).click()
     bieg.get_by_label('Rodzaj biegu').select_option('Interwały')
     klik(a, 'Zapisz rodzaj')
     expect(bieg).to_contain_text('Bieg · Interwały · 8,4 km')
@@ -490,12 +479,9 @@ def forma_i_analiza(tr, a):
     for n in range(45):
         w = polecenie(a, 'zapiszAktywnosc', {'id': str(n + 1).zfill(32), 'wersja': 0, 'rodzaj': 'Rower', 'dzien': (dzis - timedelta(days=n)).isoformat(), 'minuty': 40 + n % 3 * 10, 'metry': None})
         assert w['s'] == 200, w
-    # Na początku tygodnia poprzednie etapy mogą rozliczyć cały plan.
-    # Zapewnij nierozliczoną jednostkę niezależnie od dnia uruchomienia.
-    data = (dzis - timedelta(days=10)).isoformat()
-    plan = polecenie(a, 'tydzienPlanu', {'od': data})['j']
-    w = polecenie(a, 'wlasnyTrening', {'id': None, 'wersja': plan['wersje']['wlasny'],
-        'typ': 'Pływanie', 'data': data, 'metry': None, 'minuty': 25})
+    # Bieg bez rodzaju sprzed tygodnia. W poniedziałek i we wtorek plan nie ma jeszcze za sobą żadnego dnia bez odpowiedzi, więc brak musi przyjść skądinąd.
+    utc = a.evaluate('d=>Date.parse(d+"T09:00:00Z")', (dzis - timedelta(days=8)).isoformat())
+    w = polecenie(a, 'zapiszReczny', {'utc': utc, 'metry': 4000, 'czas': 1440, 'wersja': polecenie(a, 'porownaj', {})['j']['wersja'], 'potwierdzam': True})
     assert w['s'] == 200, w
     expect(ekran(a)).to_have_attribute('data-forma', 'braki')
     expect(a.locator('[data-forma] details').first).to_have_attribute('open', '')
@@ -580,6 +566,9 @@ def samodzielnosc(tr, a):
     klik(a, 'Zapisz plan w kalendarzu')
     expect(a.locator('h1')).to_have_text('Plan i wykonanie')
     expect(a.locator('[role=status]').first).to_contain_text('Plan jest w kalendarzu')
+    # W poniedziałek plan zaczyna się dopiero za tydzień, a ekran pokazuje bieżący.
+    if dzis.weekday() == 0:
+        klik(a, 'Następny tydzień')
     jednostki = a.locator('[data-jednostka]').filter(has_text='Własny trening')
     istniejace = przed[a.locator('[data-dzien]').first.get_attribute('data-dzien')]
     identyfikatory = lambda: set(jednostki.evaluate_all('l=>l.map(j=>j.dataset.jednostka)'))

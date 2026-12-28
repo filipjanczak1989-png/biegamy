@@ -1,5 +1,7 @@
 // Pamięć bieżącej rozmowy (Wiesław Next, etap 7). Trzyma tylko to, co pozwala nie powtarzać kontekstu: o czym rozmawiamy,
 // o którym dniu i czy Wiesław właśnie o coś dopytał. Żadnych treści odpowiedzi, żadnych liczb, żadnych danych o zdrowiu.
+// Wyjątek: prośba o zmianę, której czegoś brakuje albo z której przed chwilą powstała propozycja, czeka na jedną następną wiadomość
+// (dokoncz i popraw w dzialania.mjs).
 // Żyje w pamięci procesu, wygasa po 30 minutach ciszy i nie trafia do bazy: to nie jest historia rozmów (pamiec.mjs).
 // Rozmowa trenera o jednym zawodniku ma osobny stan, który znika razem z sesją rozmowy.
 import {TEMATY,tematy,niepelne,dzienZTekstu} from './jezyk.mjs'
@@ -53,7 +55,7 @@ export function dopelnij(kanon,stan,dzis){
   // „A mogę to zrobić jutro?” po rozmowie o planie dnia to prośba o przesunięcie dzisiejszego treningu. Powstanie z niej propozycja
   // do zatwierdzenia, nie zmiana.
   // O którym dniu była mowa, wie wątek: po „Co mam w czwartek?” to czwartkowy trening, a nie dzisiejszy.
-  const oDniu=stan?.watek?.co==='plan'?stan.watek.dzien:null,przeloz=stan?.temat==='plan-dnia'||oDniu?/^(a |to |no to |ale )?(czy )?(moge|mozna|da sie|dam rade) (to |go |ja |ten trening )?(zrobic|przelozyc|przesunac|pobiec|przebiec|odrobic)\b.*?\b(jutro|pojutrze|(?:w|we|na) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele))\b/.exec(kanon):null
+  const oDniu=stan?.watek?.co==='plan'?stan.watek.dzien:null,przeloz=stan?.temat==='plan-dnia'||oDniu?/^(a |to |no to |ale )?(czy )?(moge|mozna|da sie|dam rade) (to |go |ja |ten trening )?(zrobic|przelozyc|przesunac|pobiec|przebiec|odrobic)\b.*?\b(jutro|pojutrze|(?:w|we|na) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)|\d{1,2} (?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|wrzesnia|pazdziernika|listopada|grudnia)(?: 20\d{2})?)\b/.exec(kanon):null
   if(przeloz)return {kanon:'przesun '+(oDniu&&oDniu!==dzis?'trening z '+oDniu:'dzisiejszy trening')+' na '+(przeloz[7]??przeloz[6]),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
   // „Skróć go do 5 km”, „Usuń ten trening”, „Przesuń na sobotę” po rozmowie o konkretnym dniu: chodzi o tamten trening. Bez niej Wiesław pyta, o który.
   const go=O_TAMTYM.exec(kanon.trim())

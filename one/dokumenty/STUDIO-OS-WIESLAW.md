@@ -73,7 +73,7 @@ Ruch rysunku ćwiczenia słucha tego samego ustawienia.
 | Kto | Co dostaje | Czego potrzebujemy |
 |---|---|---|
 | Klaudiusz I | dziennik wizyt i przeliczanie ról tylko dla zmienionego klubu; nowy numer budowy bazy (3); próba Chromium `lustro`, razem 51 | złożenia gałęzi i próby na docelowym serwerze |
-| Klaudiusz II | tematy `sila`, `silaWyniki`, `silaZmiany`, `silaKiedy`, `mojDzien` w jednym silniku; zamknięta lista żartów w `studio/wieslaw.mjs` | przyjęcia reguł w `czeslaw/lokalne.mjs` i własnej listy żartów |
+| Klaudiusz II | tematy `sila`, `silaWyniki`, `silaZmiany`, `silaKiedy`, `mojDzien` i `mojKarnet` w jednym silniku; zamknięta lista żartów w `studio/wieslaw.mjs` | przyjęcia reguł w `czeslaw/lokalne.mjs` i własnej listy żartów |
 | Klaudiusz III | sesja siłowa po zakończeniu trafia do zwykłego zapisu aktywności, gdy osoba tak wybierze | wspólnego kształtu zestawu ćwiczeń; dziś używamy `silownia.mjs` bez zmian |
 | Klaudiusz V | miejsce na postać, stany i kadr jak wyżej | przyjętej postaci i licencji głosu |
 | Astra Cloud I | wszystkie teksty Studio OS mówią „Wiesław” | zmiany imienia w reszcie produktu |

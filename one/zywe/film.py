@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 import importlib.util, json, os, re, sys, tempfile, time, urllib.parse
 
 TU = Path(__file__).parent
+sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('lustro', TU.parent / 'convergence' / 'proba-lustra.py')
 Q = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(Q)

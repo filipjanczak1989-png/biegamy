@@ -1,5 +1,6 @@
 """Próba naprawy na syntetycznej bazie: najpierw pokazuje problem, potem sprawdza naprawę, zaległości i wycofanie."""
-import uuid
+import sys, uuid
+sys.dont_write_bytecode = True
 from srodowisko import zbuduj, po_migracjach
 from pathlib import Path
 

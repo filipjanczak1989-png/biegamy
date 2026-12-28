@@ -740,7 +740,7 @@ Odrzuciłem: Przesunąć trening Interwały z 2026-12-24 na 2026-12-25. Nic się
 
 **325. Co mam po tej rozmowie w czwartek?**
 
-W czwartek w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.
+W czwartek w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega.
 
 **326. Zamiast biegu wstaw rower.**
 

@@ -5,10 +5,11 @@ import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {samWzorce} from '../../wzorce-usterek.mjs'
 
-// Celowe usterki World i Areny, których nie widać bez przeglądarki: wznowienie, brama, licznik, układ na telefonie i wspólny pokój.
+// Celowe usterki, których nie widać bez przeglądarki. World i Arena: wznowienie, brama, licznik, układ na telefonie i wspólny pokój.
+// Reszta One: powrót po nowym starcie serwera, formularz, któremu zginęła odpowiedź, i portret, któremu obrazy dochodzą nie po kolei.
 // Każdą musi wykryć próba na prawdziwej stronie. Awaria samej próby (brak Chrome, błąd składni) nie liczy się jako wykrycie.
 //   BM_CHROMIUM=<chrome> node one/world/qa/mutacje.mjs [od-do]
-const W='world/qa/wyprawa.py',A='convergence/proba-areny.py'
+const W='world/qa/wyprawa.py',A='convergence/proba-areny.py',O='hosting/proba-offline.py',P='convergence/proba-przebiegu.py',L='convergence/proba-paczki-postaci.py'
 const lista=[
   ['world/start.mjs',"  if(z?.punkt){g.s.m=z.punkt.m;g.s.t=z.punkt.t}\n","",W],
   ['world/start.mjs',"    if(sam&&!przycisk('bieg').hidden)biegSam(true)\n","",W],
@@ -29,7 +30,10 @@ const lista=[
   ['panel.mjs',"return void el(Object.assign(tab,{textContent:''}),'p','Ten pokój jest już zamknięty. Poproś o nowy kod.')","return",A],
   ['arena.mjs',"brak:!!p.start&&!czas&&teraz-(ostatni??p.start)>20000","brak:false",A],
   ['arena.mjs',"{pokoje.delete(kod);return {zamkniete:true}}","{return {zamkniete:true}}",A],
-  ['arena.mjs',"      u.kiedy=teraz\n","",A]
+  ['arena.mjs',"      u.kiedy=teraz\n","",A],
+  ['panel.mjs',"      else if(e.message==='401')dispatchEvent(new Event('one-wygasla'))\n","",O],
+  ['widok-przebiegu.mjs',"if(!gotowe){b.remove();d.open=false}","",P],
+  ['widok-paczki.mjs',"of l.slice(0,Math.max(0,l.findLastIndex(x=>x.complete&&x.naturalWidth))))","of l.filter(x=>x!==o))",L]
 ]
 const adres=p=>fileURLToPath(new URL('../../'+p,import.meta.url))
 samWzorce(lista.map(([plik,z])=>[adres(plik),z]))

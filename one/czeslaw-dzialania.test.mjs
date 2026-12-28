@@ -5,9 +5,10 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {zlecenie} from './convergence/fit-probny.mjs'
-import {rozpoznajDzialanie,dataZTekstu,metryZTekstu} from './czeslaw/dzialania.mjs'
+import {rozpoznajDzialanie,dataZTekstu,metryZTekstu,oDzien} from './czeslaw/dzialania.mjs'
 import {ODCZYTY,PROPOZYCJE,sprawdzPropozycje} from './czeslaw/narzedzia.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
+import {normalizuj} from './czeslaw/jezyk.mjs'
 import {odpowiedzSportowa} from './czeslaw/sport.mjs'
 import {czeslaw} from './czeslaw/silnik.mjs'
 
@@ -15,10 +16,51 @@ const NR=n=>String(n).padStart(32,'0'),DZIS='2026-12-23'   // środa
 const czesc=(w,r)=>(w.czesci??[]).filter(c=>c.rodzaj===r).map(c=>c.tekst)
 
 test('daty i dystanse z rozmowy: tylko jednoznaczne zapisy; dzień tygodnia to najbliższy taki dzień po dzisiejszym',()=>{
-  const d=t=>dataZTekstu(plaski(t),DZIS)
-  assert.deepEqual(['dziś','dzisiejszy trening','jutro','jutrzejszy','pojutrze','w piątek','na sobotę','w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','2027-01-03','kiedyś','2027-02-30','31 grudnia'].map(d),
-    [DZIS,DZIS,'2026-12-24','2026-12-24','2026-12-25','2026-12-25','2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30','2026-12-24','2027-01-03',null,null,null])
-  assert.deepEqual(['8 km','8km','12,5 km','21.1 km','osiem km','8 kilometrów','0 km'].map(t=>metryZTekstu(plaski(t))),[8000,8000,12500,21100,null,null,0])
+  const d=t=>dataZTekstu(normalizuj(t).kanon,DZIS),sprawdz=l=>{for(const [t,dzien] of l)assert.equal(d(t),dzien,t)}
+  sprawdz([['dziś',DZIS],['dzisiejszy trening',DZIS],['jutro','2026-12-24'],['jutrzejszy','2026-12-24'],['z jutra','2026-12-24'],['pojutrze','2026-12-25'],['pojutrzejszy','2026-12-25'],['w piątek','2026-12-25'],['na sobotę','2026-12-26'],['w niedzielę','2026-12-27'],['w poniedziałek','2026-12-28'],['we wtorek','2026-12-29'],
+    ['w środę','2026-12-30'],['w czwartek','2026-12-24'],['2027-01-03','2027-01-03'],['kiedyś',null],['2027-02-30',null],['w środku dnia',null]])
+  // Data słowami i cyframi. Bez roku to najbliższa taka: „3 stycznia” jest już w następnym roku, „20 grudnia” minęło trzy dni temu, a „11 listopada” to dopiero przyszły.
+  sprawdz([['31 grudnia','2026-12-31'],['3 stycznia','2027-01-03'],['3 stycznia 2027','2027-01-03'],['3.01','2027-01-03'],['03.01','2027-01-03'],['3.1.2027','2027-01-03'],['03.01.2027','2027-01-03'],['w niedzielę 3 stycznia','2027-01-03'],['20.12','2026-12-20'],
+    ['11 listopada','2027-11-11'],['11.11.2026','2026-11-11'],['1.01.2028','2028-01-01'],['31.12.2027','2027-12-31'],['w Wigilię','2026-12-24'],['w sylwestra','2026-12-31'],['w Nowy Rok','2027-01-01'],['w Trzech Króli','2027-01-06']])
+  sprawdz([['za 3 dni','2026-12-26'],['za trzy dni','2026-12-26'],['za tydzień','2026-12-30'],['za dwa tygodnie','2027-01-06'],['w piątek za tydzień','2027-01-01'],['w piątek w przyszłym tygodniu','2027-01-01'],['w przyszły piątek','2027-01-01'],['w następną sobotę','2027-01-02'],['w tym tygodniu w sobotę','2026-12-26']])
+  // Dystans, tempo, czas i godzina to nie dzień, a dnia, którego nie ma w kalendarzu, nikt nie zgaduje.
+  for(const t of ['do 9.5 km','do 10.12 km','10.05 km','o 18.05','od 17.10','tempo 4.10','do 9.5','31 lutego','32 stycznia','31.02'])assert.equal(d(t),null,t)
+  // „12,50 km” to nie 50, „42,195 km” to nie 195, a z dwóch dystansów liczy się ten po „do” albo „na”.
+  for(const [t,m] of [['8 km',8000],['8km',8000],['12,5 km',12500],['21.1 km',21100],['osiem km',null],['0 km',0],['12,50 km',12500],['42,195 km',42195],['z 18 km do 15 km',15000],['z 30 km na 40 km',40000],['bieg na 10 km do 8 km',8000],['interwały 5x1 km',null],['5 x 1 km',null],['6 razy po 1 km',null]])assert.equal(metryZTekstu(plaski(t)),m,t)
+  assert.equal(metryZTekstu(plaski('8 kilometrów')),null)
+})
+test('zdanie, które mówi o dniu niejasno, o dwóch dniach naraz albo wbrew kalendarzowi, kończy się pytaniem, a nie wyborem',()=>{
+  const p=t=>oDzien(normalizuj(t).kanon,DZIS)?.brak[0].tekst??null
+  for(const t of ['31 lutego','31.02','3.1','w styczniu','w przyszłym miesiącu','w święta','po świętach','za osiem tygodni','na początku tygodnia','2027-02-30','30-go','trzeciego stycznia'])assert.match(p(t)??'',/^Nie wiem, o który dzień chodzi/,t)
+  for(const t of ['we wtorek i w czwartek','wtorkowy i czwartkowy bieg','3 i 5 stycznia','28-31.12','28.12-3.01','w każdy wtorek','co drugi dzień','co niedzielę','w kolejnych tygodniach','oba długie biegi','wszystkie interwały','jutrzejszy bieg 3 stycznia'])assert.match(p(t)??'',/^Przygotowuję jedną zmianę naraz/,t)
+  assert.equal(p('w sobotę 3 stycznia'),'Dzień 2027-01-03 to niedziela, a sobota wypada 2027-01-02. O który dzień chodzi?')
+  assert.equal(p('w poniedziałek 3 stycznia'),'Dzień 2027-01-03 to niedziela, a poniedziałek wypada 2027-01-04. O który dzień chodzi?')
+  for(const t of ['w niedzielę 3 stycznia','3.01','jutro','w piątek','w przyszłym tygodniu','do 9.5 km','interwały po 4.10','bieg na piątkę o 18.05','w drugi dzień świąt','za tydzień w piątek'])assert.equal(p(t),null,t)
+})
+
+// Przykłady wyżej stoją w jednym tygodniu. Przełom roku, luty i zmiana czasu wychodzą dopiero, gdy przejdzie się przez wszystkie dni.
+test('ten sam dzień zapisany na siedem sposobów jest tym samym dniem przez trzy lata, a zły dzień tygodnia przy dacie zawsze kończy się pytaniem',()=>{
+  const MIES=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'],DNI=['niedzielę','poniedziałek','wtorek','środę','czwartek','piątek','sobotę']
+  const dodaj=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10),nr=d=>new Date(d+'T12:00:00Z').getUTCDay(),zle=[]
+  let ile=0
+  const spr=(t,dzis,ma)=>{const k=normalizuj(t).kanon,w=oDzien(k,dzis)?'pytanie':dataZTekstu(k,dzis);ile++;if(w!==ma)zle.push([dzis,t,w,ma])}
+  for(let i=0;i<1100;i+=6){
+    const dzis=dodaj('2026-01-01',i),pon=dodaj(dzis,-((nr(dzis)+6)%7))
+    for(const o of [0,1,3,8,45,170,330,-1,-30]){
+      const d=dodaj(dzis,o),[r,m,dd]=d.split('-'),slowami=Number(dd)+' '+MIES[m-1]
+      if(d.endsWith('-02-29'))continue
+      for(const t of [slowami,slowami+' '+r,dd+'.'+m,Number(dd)+'.'+m,Number(dd)+'.'+Number(m)+'.'+r,d,'w '+DNI[nr(d)]+' '+slowami])spr('Skróć długi bieg '+t+' do 8,5 km',dzis,d)
+      spr('Skróć długi bieg w '+DNI[(nr(d)+1)%7]+' '+slowami+' do 8,5 km',dzis,'pytanie')
+    }
+    for(let k=0;k<7;k++){
+      const najblizszy=dodaj(dzis,(k-nr(dzis)+7)%7||7)
+      spr('Usuń trening w '+DNI[k],dzis,najblizszy)
+      spr('Usuń trening w '+DNI[k]+' za tydzień',dzis,dodaj(najblizszy,7))
+      spr('Usuń trening w '+DNI[k]+' w przyszłym tygodniu',dzis,dodaj(pon,7+(k+6)%7))
+    }
+  }
+  assert.ok(ile>15000)
+  assert.deepEqual(zle.slice(0,5),[])
 })
 
 test('zawodnik: cel tygodnia, własny trening, przesunięcie i start powstają jako propozycje z konsekwencjami; zapis dopiero po zatwierdzeniu',async t=>{
@@ -250,6 +292,28 @@ test('kto prowadzi siebie jako trener, nie dostaje propozycji, której serwer by
   }
   assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(true),jednostki:[]}).sam,true)
   assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(false),sam:false,jednostki:[]}).sam,undefined)
+})
+
+// „Przesuń interwały na piątek” brało trening z dziś, a „Dodaj start … 1 stycznia” dostawało odpowiedź o startach w styczniu.
+test('zawodniczka: przesunięcie, start i cel z datą w zdaniu trafiają w ten dzień; słowa z nazwy startu nie są dniem',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,piotr=await x.wejdz('piotr','trener'),ania=await x.wejdz('ania')
+  let w=0
+  for(const [data,typ,metry] of [[DZIS,'Spokojny bieg',6000],['2026-12-27','Długi bieg',18000],['2026-12-29','Interwały',9000],['2027-01-03','Długi bieg',20000]])await s.ok('zlecBieg',{cel:'ania',id:null,wersja:w++,data,typ,metry},piotr)
+  const pyta=tekst=>s.ok('czeslaw',{tekst,miejsce:'kalendarz'},ania)
+  for(const [tekst,opis] of [
+    ['Przesuń interwały na środę','Przesunąć trening Interwały z 2026-12-29 na 2026-12-30.'],['Przesuń długi bieg na poniedziałek','Przesunąć trening Długi bieg z 2026-12-27 na 2026-12-28.'],
+    ['Przesuń długi bieg z 3.01 na 4.01','Przesunąć trening Długi bieg z 2027-01-03 na 2027-01-04.'],['Przesuń trening na sobotę','Przesunąć trening Spokojny bieg z '+DZIS+' na 2026-12-26.'],
+    ['Przesuń długi bieg z 3 na 4 stycznia','Przesunąć trening Długi bieg z 2027-01-03 na 2027-01-04.'],['Przesuń bieg na bieżni z wtorku na środę','Przesunąć trening Interwały z 2026-12-29 na 2026-12-30.'],['Przesuń interwały na środę na rano','Przesunąć trening Interwały z 2026-12-29 na 2026-12-30.'],
+    ['Dodaj spokojny bieg 5 km 28.12','Dodać do Twojego planu: Spokojny bieg, 5 km, 2026-12-28.'],['Zmień cel tygodnia z 30 km na 40 km','Ustawić Twój cel tygodnia na 40 km.'],
+    ['Dodaj start Bieg Noworoczny 1 stycznia 10 km','Dodać do Twoich startów: Bieg Noworoczny, 2027-01-01, 10 km.'],['Dodaj start Cracovia Maraton 25.04.2027 42,195 km','Dodać do Twoich startów: Cracovia Maraton, 2027-04-25, 42,2 km.'],
+    ['Dodaj start Bieg 3 Maja 5 km','Dodać do Twoich startów: Bieg 3 Maja, 2027-05-03, 5 km.'],['Dodaj start Niedzielna Dycha 2 stycznia 10 km','Dodać do Twoich startów: Niedzielna Dycha, 2027-01-02, 10 km.'],
+    ['Dodaj start Bieg w Środzie Wielkopolskiej 3 stycznia 10 km','Dodać do Twoich startów: Bieg w Środzie Wielkopolskiej, 2027-01-03, 10 km.'],['Dodaj start w niedzielę 3.01 Bieg Trzech Mostów 10 km','Dodać do Twoich startów: Bieg Trzech Mostów, 2027-01-03, 10 km.']])
+    assert.equal((await pyta(tekst)).propozycja?.opis,opis,tekst)
+  for(const [tekst,wzor] of [['Dodaj start Niedzielna Dycha 10 km',/potrzebuję jeszcze: data/],['Dodaj start Ultra Bieszczady 5-6 czerwca 80 km',/jedną zmianę naraz/],['Dodaj spokojny bieg 5 km w sobotę 28.12',/to poniedziałek, a sobota wypada 2026-12-26/],['Przesuń trening z 31.02 na sobotę',/o który dzień chodzi/],['Przesuń interwały na styczeń',/na jaki dzień/],['Przesuń interwały z 27.12 na 28.12',/2026-12-27 nie widzę treningu/]]){
+    const w=await pyta(tekst)
+    assert.equal(w.propozycja,undefined,tekst)
+    assert.match(w.tresc,wzor,tekst)
+  }
 })
 
 test('propozycję można odrzucić zdaniem, ale zatwierdzić tylko przyciskiem',async t=>{

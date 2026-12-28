@@ -93,7 +93,7 @@ test('silnik humoru: sytuacja z danych, ustawienia, powaga, odstęp, powierzchni
   // Bez sytuacji nie ma żartu: Wiesław nie żartuje „z niczego”.
   assert.equal(dobierzZart(kontekstHumoru({sygnaly:[],u,ostatnie:[]}),'x'),null)
   // Powaga, wyłączony humor i sygnał trudnej sytuacji zamykają usta.
-  for(const zmiany of [{powaga:true},{u:ustawienia({humor:'wyłączony'})},{u:ustawienia({tryb:'profesjonalny'})},{sygnaly:[{id:'rekord'},{id:'powrot-po-przerwie'}]},{sygnaly:[{id:'rowno'},{id:'zmeczenie'}]}])assert.equal(dobierzZart(k(zmiany),'x'),null,JSON.stringify(zmiany).slice(0,60))
+  for(const zmiany of [{powaga:true},{cisza:true},{u:ustawienia({humor:'wyłączony'})},{u:ustawienia({tryb:'profesjonalny'})},{sygnaly:[{id:'rekord'},{id:'powrot-po-przerwie'}]},{sygnaly:[{id:'rowno'},{id:'zmeczenie'}]}])assert.equal(dobierzZart(k(zmiany),'x'),null,JSON.stringify(zmiany).slice(0,60))
   // Odstęp: przy umiarkowanym humorze najwyżej co trzecia odpowiedź, przy rzadkim co szósta, u kumpla co druga.
   assert.deepEqual([0,1,2,3].map(od=>Boolean(dobierzZart(k({odZartu:od}),'x'))),[false,false,true,true])
   assert.deepEqual([3,4,5].map(od=>Boolean(dobierzZart(k({odZartu:od,u:ustawienia({humor:'rzadko'})}),'x'))),[false,false,true])

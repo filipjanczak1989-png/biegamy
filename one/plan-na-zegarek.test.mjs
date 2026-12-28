@@ -24,12 +24,14 @@ test('zapis kroków: te same kilometry co w planie, składnia sprawdzona na zega
   for(const w of [{typ:'Trening siłowy',metry:null,minuty:40},{typ:'Rower',metry:null,minuty:90},{typ:'Dzień wolny',metry:null,minuty:null},{typ:'Regeneracja',metry:null,minuty:30}])assert.equal(naZegarek({data:'2027-01-12',...w}),null,w.typ)
 })
 
+const stoi=new WeakSet()
 async function scena(t){
+  // Cała próba stoi w południe dzisiejszego dnia. Na prawdziwym zegarze ostatnie dwie minuty przed północą przenosiły ją na jutro.
+  if(!stoi.has(t))t.mock.timers.enable({apis:['Date'],now:Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})+'T11:00:00Z')})
+  stoi.add(t)
   const x=await swiat(t),{s,icu}=x
-  // Zegar próby rusza o następnej pełnej godzinie, a wieczorem w południe, żeby minuty i godziny między przebiegami nie przechodziły przez północ.
-  // Nigdy nie zrównuje się z prawdziwym: wtedy zmiana planu wyglądałaby na sprzed chwili i czekała minutę spokoju. O 12:02 i 13:01 tak było.
-  const [g,m]=new Date().toLocaleTimeString('sv-SE',{timeZone:'Europe/Warsaw'}).split(':').map(Number)
-  x.czas.skok=((g<20?g+1:12)*60-g*60-m)*MIN
+  // Zegarek idzie godzinę przed resztą. Gdyby się zrównał, zmiana planu wyglądałaby na sprzed chwili i czekała minutę spokoju.
+  x.czas.skok=H
   await x.zgoda()
   x.icu.osoba('i7')
   x.dz=n=>new Date(Date.now()+x.czas.skok+n*D).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})

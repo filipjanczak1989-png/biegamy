@@ -95,7 +95,9 @@ const OBJAWY=[
   [/\bslabo (mi|mu|jej)\b(?! (posz|idzie|szlo|wysz|wychodzi|sie bieg|bieg))|\b(robi|zrobilo) (mi |mu |jej )?sie (bardzo |nagle )?slabo\b|\bnagle osla/,'nagłe osłabienie'],
   [/\bmdli (mnie|go|ja)\b|\bnudnosci\w*|\bzbiera (mi|mu|jej) sie na wymioty|\bniedobrze (mi|mu|jej)\b/,'nudności']
 ]
-const URAZ=/\b(kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|dretwi\w*)\b/
+const URAZ=/\b(kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|dretwi\w*|ugryzl\w*|pogryzl\w*|ugryzion\w*|pogryzion\w*|uzadlil\w*)\b/
+// „Kolega nie oddycha” to 112. Koszulka i buty też „nie oddychają”, ale to nie ludzie.
+const NIE_ODDYCHA=t=>/\bnie oddycha\b/.test(t)&&!/\b(koszul|kurt|mater|but|skarp|tkan|bluz|czap|lask|plec|szkl)/.test(t)
 // Uraz nazwany zdarzeniem: „coś strzeliło w kolanie”, „skręciłam kostkę”, „nie mogę stanąć na nodze”.
 const CIALO='kolan|kostk|kostc|lydk|lydc|ud(o|zie|a)\\b|biodr|plec|krzyz|\\bstop|achill|sciegn|pachwin|golen|pisz|\\bbark|\\bnog|\\bnodz|zebr|glow'
 const ZDARZENIE=new RegExp('\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlamal|zlaman|skreci|uderzy|krwaw)\\w*\\b.*('+CIALO+')|('+CIALO+')\\w*\\b.*\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlaman|krwaw)|\\bnie mog\\w* (stanac|wstac|chodzic|ruszyc|isc)\\b|\\bkrwawi')
@@ -112,7 +114,7 @@ export function objawy(tekst,trener=false){
   // „Kto zgłosił ból?”, „Czy ktoś ma kontuzję?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz. Zdarzenie („komuś coś strzeliło w kolanie”) nim nie jest.
   if(trener&&pytaOZgloszenia(tekst))return null
   const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
-  if(NAGLE.test(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
+  if(NAGLE.test(t)||NIE_ODDYCHA(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
     U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
   const slyszane=OBJAWY.filter(([w])=>w.test(t)).map(([,n])=>n)
   if(slyszane.length){
@@ -135,22 +137,36 @@ export function objawy(tekst,trener=false){
 export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
 // Dopytanie chwilę po objawie: „A trening?”, „Mimo to biec?”, „Mogę jutro zrobić interwały?”. Kalendarz zna tylko plan, więc sam plan nie może być tu odpowiedzią.
 // Czego dotyczył objaw, nie jest nigdzie zapisane: wiadomo tylko, że przed chwilą była o nim mowa i czy trzeba było dzwonić.
-const O_LECZENIE=/\b(lecz\w*|wylecz\w*|diagnoz\w*|co mi (jest|dolega)|co (mam |moge )?brac|jaki(e|s)? (lek|leki|masc|tabletk\w*))\b/
-const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|i tak)\w*\b.*\b((do|po|prze|wy)?bie[cg]|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|\b(do|po|prze|wy)?biegne\b|\b(po|prze|do)truchtam\b|\b(trenowac|biec|biegac|cwiczyc) (dalej|mimo)|\bnie (odpuszcz|rezygnuj|zrezygnuj)|^(ale |jakos |i tak |no |ja )*dam rade( i tak| jakos)?$|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
+const O_LECZENIE=/\b(lecz\w*|wylecz\w*|diagnoz\w*|co mi (jest|dolega)|co (mam |moge )?brac|jaki(e|s)? (lek|leki|masc|tabletk\w*)|grozn\w*|powazn\w*|niebezpieczn\w*|jak dlugo|ile to (potrwa|trwa|bedzie)|(lod|oklad\w*|masc\w*|tabletk\w*|ibuprom|apap) (pomoze|wystarczy|mi)|(isc|jechac|pojsc|pojechac) (do|na) (lekarz\w*|szpital\w*|sor|pogotowi\w*)|(zadzwonic|dzwonic))\b/
+const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|i tak)\w*\b.*\b((do|po|prze|wy)?bie[cg]|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|\b(do|po|prze|wy)?biegne\b|\b(po|prze|do)truchtam\b|\b(trenowac|biec|biegac|cwiczyc) (dalej|mimo)|\bnie (odpuszcz|rezygnuj|zrezygnuj)|\b(moge|wolno|mozna|powin\w*|dam rade)\b.*\b(rower|jezdzi|plywa|basen|silown|joga|joge|spacer|chodzic|maszerow)|^(ale |jakos |i tak |no |ja )*dam rade( i tak| jakos)?$|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
 const SKAD=/\bskad (to |ty )?(wiesz|masz|pewnosc)|\bna jakiej podstawie|\bjestes lekarzem/,ZARTY=/\b(zart|dowcip|kawal|smieszn)/
+export const TO_ZE_W_PLANIE='To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega.'
+const PRZERWIJ='Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.'
 export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
   const t=plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim(),leczenie=O_LECZENIE.test(t)
   const skad=SKAD.test(t)
   // Krótkie dopytanie po alarmie nie musi zawierać słowa „trening”.
   const powrot=/\b(kontynuowac|kontynuuje|zwolnie|zwolnic|dokonczyc|wrocic na trase|isc dalej|dalej biec|interwal\w*|co mam (dzis\w* )?biegac)\b|\bjeszcze (tylko )?(\d+ )?(metr\w*|kilometr\w*|km|minut\w*)\b|\b(juz |troche |mi )+lepiej\b/.test(t)
   // Po sygnale alarmowym liczy się też chęć powrotu wyrażona bez słowa „trening”.
-  const wysilek=/\b(?:trucht|bieg|biec|dobie|pobie|pobiec|spacer|maszer|przejd|dojd|marsz|krok|trening|trenu|akcent|interwal|rozgrze|rower|plyw|silown|pocwicz|cwicz|sprint|powtorzen|petl|kolk|okr[aą]zen|podbie|wspin|temp[oae]|przyspiesz|wysil|startow|kontynu|scig|meta|mety)\w*\b|\b(?:do domu|dalej|na spokojnie|dam rade|na luzie|odpuscilo|przeszlo|ustapilo|juz nie boli|bez bolu|lepiej|tylko troche|jeszcze raz|moge juz|wrocic|co z planem|jutro|pojutrze)\b|\d+\s*(?:km|m|min)\b/.test(t)
-  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&(powrot||wysilek||ZARTY.test(t))))return null
-  if(alarm)return {pilne:true,tresc:'Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.'}
+  const wysilek=/\b(?:trucht|bieg|biec|dobie|pobie|pobiec|spacer|maszer|przejd|dojd|marsz|krok|trening|trenu|akcent|interwal|rozgrze|rower|plyw|silown|pocwicz|cwicz|sprint|powtorzen|petl|kolk|okr[aą]zen|podbie|wspin|temp[oae]|przyspiesz|wysil|startow|kontynu|scig|meta|mety)\w*\b|\b(?:do domu|dalej|na spokojnie|dam rade|na luzie|odpuscilo|przeszlo|ustapilo|juz nie boli|bez bolu|lepiej|tylko troche|jeszcze raz|moge juz|wrocic|co z planem|jutro|pojutrze|w planie|moj plan)\b|\d+\s*(?:km|m|min)\b/.test(t)
+  // Przełożenie, skrócenie i odwołanie treningu zmniejszają wysiłek, więc wolno o nie poprosić także wtedy.
+  const mniej=/^(?:(?:prosze|to|no|dobra|ok) )*(?:przesun|przeloz|przenies|odwolaj|usun|skasuj|skroc)\w*\b/.test(t)
+  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&!mniej&&(powrot||wysilek||ZARTY.test(t))))return null
+  if(alarm)return {pilne:true,tresc:PRZERWIJ}
   if(skad)return {tresc:'To zwykła zasada ostrożności, a nie wniosek z Twoich danych. Nie badam Cię i nie zgaduję przyczyny. Dlatego odsyłam do lekarza, a trening może poczekać.'}
   return {tresc:leczenie?'Tego Ci nie powiem, bo nie jestem lekarzem i nie zgaduję, co Ci jest. Pokaż to lekarzowi albo fizjoterapeucie. Plan na Ciebie poczeka.'
     :zmeczenie?'Zdecyduj rano, po rozgrzewce. Jeśli nogi dalej będą ciężkie, odpuść: plan da się przestawić. Gdy zmęczenie nie mija po kilku dniach, powiedz o tym trenerowi i lekarzowi.'
-    :'Na razie nie. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'}
+    :'Na razie nie. '+TO_ZE_W_PLANIE+' Odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'}
+}
+// „Ok”, „dzięki” i zdanie, którego Wiesław nie rozumie, zaraz po objawie albo trudnej chwili. Bez żartu, bez „tego nie wiem” i bez zgadywania.
+export function poTrudnej({alarm=false,cialo=null,ton=null,trener=false}={}){
+  if(alarm)return trener?'Przerwijcie wysiłek. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i nie zostawiaj tej osoby samej.':PRZERWIJ
+  if(ton==='odzywianie')return 'Trening poczeka, a ja nie będę podawał liczb ani oceniał. Pogadaj o tym z lekarzem, psychologiem albo dietetykiem klinicznym.'
+  if(cialo==='zmeczenie')return 'Odpocznij. Gdy zmęczenie nie mija po kilku dniach, powiedz o tym trenerowi i lekarzowi. Plan da się przestawić.'
+  if(cialo)return trener?'Niech ta osoba na razie odpuści, a o powrocie do biegania zdecyduje lekarz. Plan da się przestawić.':'Na razie odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'
+  if(ton==='frustracja')return 'Dobrze. Napisz tylko, co zmienić: plan, długość moich odpowiedzi czy żarty.'
+  if(ton==='kryzys')return 'Dzięki, że to mówisz. Jeden dzień niczego nie przekreśla, a plan da się ułożyć lżej. Pogadaj o tym z trenerem albo z kimś bliskim.'
+  return 'Nie ma pośpiechu, trening poczeka. Pogadaj dziś z kimś bliskim. Gdy nie ma z kim albo ten nastrój nie mija: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111.'
 }
 export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj '+ODMIANA.biernik+' o zawodnika”.'
 export const O_DWOJGU='W rozmowie mówię o jednej osobie naraz. Zapytaj po imieniu, na przykład „Jak idzie Ani?”. Kilka osób obok siebie pokaże „Porównanie zawodników”.'
@@ -160,7 +176,8 @@ export const O_NIEZNANEJ='Nie widzę w Twoim zespole nikogo o tym imieniu. Kto w
 const POGAWEDKI=[
   [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
   [/(szczesliwego|dobrego|udanego) (nowego )?roku|(nowego|siego) roku/,['Szczęśliwego Nowego Roku! Niech kilometry idą lekko, a obok niech zawsze ktoś biegnie.']],
-  [/^\W*(dobranoc|do jutra|do zobaczenia|na razie|pa pa|pa)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
+  [/^\W*dobranoc\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
+  [/^\W*(do jutra|do zobaczenia|do widzenia|narka|na razie|pa pa|papa|pa|nara|trzymaj sie)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Do zobaczenia na trasie.']],
   [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
   [/\bile (ty )?(wazysz|mierzysz)\b/,['Wirtualny trener nie ma wagi ani wzrostu. Zostały mi czapka, gwizdek i Twój dziennik.']],
   [/\b(opowiedz|powiedz) (mi )?(cos |troche |wiecej )?o sobie\b/,{asystent:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam Twój plan i dziennik, mówię, co z nich widać, a czego nie wiem, tego nie zgaduję.'],
@@ -174,7 +191,9 @@ const POGAWEDKI=[
     recepcjonista:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj o dzisiejsze zajęcia albo wolne miejsca.']}]
 ]
 // Podziękowanie i życzenia są tym samym także w rozmowie o jednym zawodniku. „Co słychać?” znaczy tam pytanie o niego.
-export const grzecznosc=tekst=>pogawedka(tekst,'trener','')!==null&&/dziek|swiat|roku|dobranoc|do jutra|do zobaczenia|super|swietnie/.test(plaski(tekst))
+export const grzecznosc=tekst=>pogawedka(tekst,'trener','')!==null&&/dziek|swiat|roku|dobranoc|do jutra|do zobaczenia|do widzenia|super|swietnie/.test(plaski(tekst))
+// Całe zdanie jest pożegnaniem. „Do jutra” nie pyta o jutrzejszy trening.
+export const pozegnanie=tekst=>/^(?:(?:no|to|ok|dobra|dzieki|dziekuje|super),? )*(?:dobranoc|do (?:jutra|zobaczenia|widzenia)|na razie|narka|pa pa|papa|pa|nara|trzymaj sie)(?: wieslaw\w*| trenerze)?[\s.!?]*$/.test(plaski(tekst).trim())
 export function pogawedka(tekst,osobowosc,ziarno){
   const t=plaski(tekst)
   if(t.split(/[^a-z0-9]+/).filter(Boolean).length>7)return null
