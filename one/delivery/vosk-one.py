@@ -1,4 +1,5 @@
 """One PA II. Lokalny proces potomny, tylko stdin/stdout. Bez otwierania urządzeń."""
+import os,time,ctypes
 import base64, json, sys, zipfile, hashlib
 from pathlib import Path
 import vosk
@@ -27,6 +28,7 @@ for line in sys.stdin:
     if msg["op"]=="start":
         id=msg["id"]
         r=vosk.KaldiRecognizer(model,16000)
+        cpu=time.process_time()
         send(id=id,started=True)
     elif msg["id"]==id and r is not None:
         if msg["op"]=="stop":
@@ -37,6 +39,10 @@ for line in sys.stdin:
                 text=json.loads(r.Result())["text"].strip()
                 if text:
                     r=None
+                    if os.environ.get("BM_METRYKI")=="1":
+                        mem=(ctypes.c_size_t*12)()
+                        if ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.c_void_p(-1),ctypes.byref(mem),ctypes.sizeof(mem)):
+                            send(cpuMs=round((time.process_time()-cpu)*1000),peakMiB=mem[1]//1048576,rssMiB=mem[2]//1048576)
                     send(id=id,final=True,text=text)
             else:
                 text=json.loads(r.PartialResult())["partial"].strip()

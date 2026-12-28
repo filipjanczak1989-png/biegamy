@@ -1,3 +1,35 @@
+## PA3-02 · przekazanie Klaudiuszowi I
+
+Na gałęzi Centrum zakres do przeglądu to różnica one/delivery względem 3c7145e94693d24d1c9590c27b1e7064bc100bee. Kod łączymy wyłącznie w dostawie Windows. Bez nakładania gałęzi na wspólne One. Nie zmieniono rejestru ani tablicy zadań. Odbiera Astra Cloud IV.
+
+Przed startem potrzebna jest lokalna referencja origin/codex/claudius-master-integration. Przycisk sprawdzenia pobiera ją z repozytorium projektu. Centrum pobiera dane i weryfikator z tego samego commitu. Wykonuje wyłącznie sprawdzoną wersję wydanie.mjs z ea8fa7f424daedb1ae213eaa5b138ef66a346fa4. Zmiana treści weryfikatora wymaga przeglądu i odnowienia skrótu w rejestr.mjs. Zmiana JSON nie wymaga zmiany kodu. Przy braku rejestru główny start jest niedostępny. Po zmianie wydania zakończyć bieżącą pracę i otworzyć Centrum ponownie.
+
+Centrum korzysta z przygotowanej wcześniej czystej kopii pa2-<8 znaków SHA> obok centrum-ii i osobnego PersonalII-<8 znaków SHA> w BiegaMy-Delivery. Nie tworzy bazy, nie wykonuje migracji i nie pobiera produktu. Wymaga pełnego SHA, zgodnej wersji, sekwencji oraz dotychczasowych kontroli manifestu i zasobów. Odrzucone bieżące z opisanym wyjątkiem wyłącznie dla profilu próbnego. Kandydat nie staje się bieżącym. Archiwum dostępne w Wydaniach One po zamknięciu sesji. Cofnięcie kodu Centrum przez przywrócenie poprzedniego commitu w czystej kopii po zamknięciu, bez zmian danych. To nie jest cofnięcie PWA ani schematu.
+
+Odtworzenie na Windows z katalogu Centrum po zamknięciu sesji
+
+- node --test --test-concurrency=1 one/delivery/rejestr.test.mjs one/delivery/centrum.test.mjs
+- node one/delivery/proba-rejestru.mjs uruchamia serwer One przez istniejący mechanizm Centrum. Wykonuje oryginalne wydanie.mjs sprawdz na porcie procesu i zamyka własny serwer. Przed zmianą główny wybór 6dc69308 nie odpowiadał biezace. Teraz 1.2.3 · 435b9ed0, kod 0. Zgodność wersji nie zmienia BLOCK.
+- one/delivery/proba-pcm.ps1 -Vosk korzysta z syntetycznego PCM z SAPI, nie otwiera mikrofonu. Wymaga modelu i środowiska wskazanego poniżej. Metryki bez nagrań i tekstów. Czas od końca bufora do zdarzenia start syntezy nie jest pomiarem słyszalności.
+
+### Brama · BLOCK przed LAN
+
+Odtworzone na 435b9ed0ec85294e34c8fb07e8a5224a76eb23fc w obu kierunkach. Centrum → diagnostyka połączeń → osobno próba Filipa i Kasi przy zamkniętym One. W proba-pary-alpha.mjs lokalny klient TLS z prawidłowym Origin po POST /para dostaje sesję. Następnie POST /v1 z {"typ":"wejscie","q":{"typ":"dostawcy"}} zwraca 200 i osobyProbne dla przypisanej osoby. W one/zywe/serwer.mjs powstaje kod TOTP, a trasa w one/zywe/brama.mjs zwraca email, haslo i kod. Ten sam zwrot pól jest w kodzie ea8fa7f4, bez próby sieciowej tego checkpointu. Nie wykazano dostępu bez parowania ani odczytu drugiego konta. Próba bez sesji oraz po odłączeniu daje 403. Filtr profilu nie usuwa sekretów. Nie logować treści odpowiedzi.
+
+Rekomendacja dla integratora wspólnego kodu. Po potwierdzeniu pary wymienić zaproszenie po stronie serwera na sesję konkretnego profilu, wystawić publiczny opis bramaParowania bez selektora próbnego i sekretów. Wspólnie zmienić odbiorcę w one/convergence/centrum.mjs, który używa danych próbnych. Dopiero wtedy odwrócić asercję obecności osobyProbne na brak pól w całym JSON, sprawdzić dostęp do planu po zalogowaniu i zachować odcięcie drugiego konta. Bramy nie otwierać na LAN.
+
+### Vosk · tylko adapter laboratoryjny
+
+Porównanie Git dla one/mowa.mjs w 435b9ed0 i ea8fa7f4 daje ten sam blob 0b0ce1f89ccb3516c84610addda81b5be72812a1. Klient wymaga dostępności pakietu Chrome pl-PL, processLocally i start(track). Nie ma tu niezależnego obejścia braku pakietu. Integrator powinien udostępnić jawny wybór jednego dostawcy przed startem zamiast przenosić podmianę prototypu do produktu. Zachować wspólny formularz, jeden strumień i tę samą syntezę. Wariant laboratoryjny przekazuje przez potok CDP identyfikator tury, start, bufory PCM mono 16 kHz int16 po 4096 próbek i stop do izolowanego vosk-pl/Scripts/python.exe. Model vosk-model-small-pl-0.22. Częściowe wyniki tylko do podglądu. Dopiero końcowy wynik idzie do One. Anulowanie unieważnia turę. Po zamknięciu Chrome proces potomny ma zniknąć.
+
+Windows, próba syntetyczna, lokalny Microsoft Adam. Pierwszy pomiar 1485 i 1623 ms. Test przerwania nie nacisnął Stop z powodu przesłoniętego indeksu pętli. Po poprawce 2177 i 980 ms od końca PCM do startu TTS, obie tury zakończone. Trzecia przerwana, kolejka pusta, ścieżka ended. Po zamknięciu zero procesów vosk-one.py i Chrome profilu testowego. Tylko proces Vosk, szczyt 215 MiB, zestaw roboczy po turach 196/197/196 MiB, CPU podczas rozpoznawania 2016/1141/1750 ms. Brak fizycznego odsłuchu i testu mikrofonu. Dwa podejścia zatrzymane przed startem z powodu małej ilości RAM.
+
+ASTRA LOKALNA · PA3-02 · przekazanie do niezależnego odbioru.
+
+---
+
+## Archiwum PA II · poniższe wcześniejsze reguły wyboru wersji zastępuje rejestr
+
 # Personal Alpha II · dla Klaudiusza
 
 28.12.2026 • kod One pozostał bez zmian. Centrum zachowuje 6dc69308 jako domyślną podstawę i 435b9ed0 jako próbę 1.2.3. Powrót przez zamknięcie próby i wybranie 6dc69308 w Wydaniach One lub ponowne otwarcie Centrum. Nie przenosić baz. Kod Centrum sprzed próby 7e5ca93f16c39e6f6676f585683195b15f407243. Aktualizacja ręczna i rollback aplikacji nadal wymagają kwalifikacji PA-05.

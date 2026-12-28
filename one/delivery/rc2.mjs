@@ -1,3 +1,6 @@
+import {info,sprawdzBiezace} from './rejestr.mjs'
+import archiwum from './archiwum-one.json' with {type:'json'}
+export {archiwum}
 import {lokalnyVosk} from './vosk-one.mjs'
 import {finalizacja} from './finalizacja.mjs'
 import {glosAlpha} from './glos-alpha.mjs'
@@ -17,8 +20,8 @@ export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 import {createHash} from 'node:crypto'
 const oryginal=process.env.BM_PF_ORIGINAL==='1'
 export const personal=!oryginal&&process.env.BM_PF_DZIEN!=='1'
-export const katalogProduktu=personal?'pa-6dc69308':oryginal?'pf-a968181f':'pf-dzien'
-export const produktSha=personal?'6dc69308bc083f9a7c6237d6fa47b196776a35fe':!oryginal?'6bac16dab2de0ce5c8a3d195fc9d221e2833df86':'a968181ff6e692263850999888f982d21c990091'
+export const katalogProduktu=personal?'pa-'+archiwum.pa.slice(0,8):oryginal?'pf-'+archiwum.director.slice(0,8):'pf-dzien'
+export const produktSha=personal?archiwum.pa:!oryginal?archiwum.dzien:archiwum.director
 export function zgodnyPF(m,cel=produktSha){
   const k=m?.skladniki
   return m?.wydanie===cel&&m.czyste===true&&m.node===process.versions.node&&m.three==='0.180.0'&&k?.razem===42&&k.rozbieznosci===0&&[k.brak,k.zmienione].every(x=>Array.isArray(x)&&!x.length)
@@ -203,20 +206,21 @@ export function przegladarka(profil,test,adres,oknoOne=false){
   }
   return {chrome,naDzwiek:fn=>{dzwiek=fn},cdp,js,czekaj,skrypty,wejdz,wejscie,osoba,trasa,studio}
 }
-export const shaII='435b9ed0ec85294e34c8fb07e8a5224a76eb23fc'
-export const folderII='pa2-435b9ed0'
-export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=false,drugaAlpha=false,oknoApp=false,vosk=false){
+export const shaII=info?.sha??''
+export const folderII='pa2-'+shaII.slice(0,8)
+export const daneAlpha=druga=>druga?'PersonalII-'+shaII.slice(0,8):'Personal-'+archiwum.pa.slice(0,8)
+export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=false,drugaAlpha=false,oknoApp=false,vosk=false,probaSerwera=null){
   if(vosk&&!drugaAlpha)throw Error('Vosk tylko w próbie PA II')
   if(drugaAlpha&&(!personal||atleta!=='produkt'||cofnij))throw Error('Nieprawidłowy wariant Personal Alpha II')
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
   if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta))throw Error('Nieznane wydanie')
   const alpha=!cofnij&&personal&&atleta==='produkt'
-  const domAlpha=join(profil,'BiegaMy-Delivery',drugaAlpha?'PersonalII-435b9ed0':'Personal-6dc69308')
+  const domAlpha=join(profil,'BiegaMy-Delivery',daneAlpha(drugaAlpha))
   const bazaPF=atleta==='produkt'&&!oryginal?join(profil,'BiegaMy-Delivery','DzienLab'):profil
   const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=['wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta)
   // Duże studio to to samo wydanie z inną obsadą: własna baza, własny profil Chrome i własna blokada, więc może stać otwarte obok żywego.
   const flagship=atleta==='flagship'
-  const [shaOne,folderOne]=atleta==='produkt'?(drugaAlpha?[shaII,folderII]:cofnij?['6bac16dab2de0ce5c8a3d195fc9d221e2833df86','pf-dzien']:[produktSha,katalogProduktu]):atleta==='kandydat'?[kandydatSha,'wspolne-'+kandydatSha.slice(0,8)]:atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
+  const [shaOne,folderOne]=atleta==='produkt'?(drugaAlpha?[shaII,folderII]:cofnij?[archiwum.dzien,'pf-dzien']:[produktSha,katalogProduktu]):atleta==='kandydat'?[kandydatSha,'wspolne-'+kandydatSha.slice(0,8)]:atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
   const tydzien=atleta==='tydzien'
   const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
@@ -224,6 +228,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
   let dziecko,okno,zegarek=false
   async function otworz(cel){
     if(cel!==undefined&&(!wspolne||flagship||!(atleta==='produkt'?['kasia']:['jezioro','silownia','rozmowa','next','lustro','recepcja','podcast','stanowiska']).includes(cel)))throw Error('Nieznany cel')
+    if(drugaAlpha&&!okno)sprawdzBiezace(JSON.parse(readFileSync(join(domAlpha,'wydanie.json'),'utf8')))
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko?.stdin.writableEnded)await zamkniete()
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
@@ -268,7 +273,15 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const profilOne=drugaAlpha?folderII+'-chrome':'pf-a968181f-chrome'
+      if(test&&drugaAlpha&&probaSerwera){
+        try{
+          const m=await (await fetch(new URL('/alpha/release',adres),{redirect:'error',signal:AbortSignal.timeout(10000)})).json()
+          sprawdzBiezace(m)
+          await probaSerwera({port:new URL(adres).port,sha:m.sha})
+        }finally{node.stdin.end()}
+        return
+      }
+      const profilOne=drugaAlpha?folderII+'-chrome':'pf-'+archiwum.director.slice(0,8)+'-chrome'
       const w=przegladarka(join(profil,'BiegaMy-Delivery',atleta==='produkt'?profilOne:wspolne?folderOne+(flagship?'-flagship':'')+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres,alpha&&!oknoApp)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
@@ -277,7 +290,8 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
         if(alpha){
           const m=await (await fetch(new URL('/alpha/release',adres),{redirect:'error',signal:AbortSignal.timeout(10000)})).json()
           const meta=await w.js("({...document.querySelector('meta[name=one-alpha]')?.dataset})")
-          if(drugaAlpha&&(m.version!=='1.2.3'||m.sequence!==7)||m.sha!==shaOne||m.database?.migration!=='none'||m.database.read!=='director-iii'||m.database.write!==m.database.read||m.api!==1||m.channel!=='personal-alpha'||!m.approved||!/^[a-f0-9]{64}$/.test(m.build)||meta?.build!==m.build||meta.sha!==shaOne||Number(meta.api)!==m.api)throw Error('Manifest Alpha')
+          if(drugaAlpha)sprawdzBiezace(m)
+          if(m.sha!==shaOne||m.database?.migration!=='none'||m.database.read!=='director-iii'||m.database.write!==m.database.read||m.api!==1||m.channel!=='personal-alpha'||!m.approved||!/^[a-f0-9]{64}$/.test(m.build)||meta?.build!==m.build||meta.sha!==shaOne||Number(meta.api)!==m.api)throw Error('Manifest Alpha')
           const pref='/alpha/v/'+m.build
           await w.cdp('Debugger.enable')
           try{
@@ -299,7 +313,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
         if(!zrodlo||zrodlo!==lokalny.toString().replace(/^\uFEFF/,''))throw Error('Niezgodny klient One')
         w.weryfikacja={sha:shaOne,serwer:shaOne,modul:createHash('sha256').update(lokalny).digest('hex'),czas:Date.now(),sw:await w.js('!!navigator.serviceWorker?.controller')}
         }
-        const tytul=(drugaAlpha?'BiegaMy · Personal Alpha II · dane syntetyczne · ':alpha?'BiegaMy · Personal Alpha · dane syntetyczne · ':atleta==='produkt'?'BiegaMy · Director II · dane syntetyczne · ':'BiegaMy One · ')+shaOne.slice(0,8)+' | '
+        const tytul=(drugaAlpha?'BiegaMy · Personal Alpha '+info.wersja+' · dane syntetyczne · ':alpha?'BiegaMy · Personal Alpha · dane syntetyczne · ':atleta==='produkt'?'BiegaMy · Director II · dane syntetyczne · ':'BiegaMy One · ')+shaOne.slice(0,8)+' | '
         const tytuly='(()=>{const t='+JSON.stringify(tytul)+';const start=()=>{let obecny;const opis=()=>{const v=document.querySelector("main h1,main h2")?.textContent?.trim();const tekst=t+(document.querySelector("iframe[title=World]")?"World":document.querySelector(".cz-pisz")?"Wiesław":document.querySelector("header select")?.selectedOptions[0]?.textContent?.split(" / ").at(-1)??"Laboratorium");if(obecny!==tekst){obecny=tekst;document.title=tekst}};opis();new MutationObserver(opis).observe(document.body,{childList:true,subtree:true})};if(document.readyState==="loading")addEventListener("DOMContentLoaded",start,{once:true});else start()})()'
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source:tytuly})
         await w.js(tytuly)

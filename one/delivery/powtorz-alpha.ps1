@@ -3,7 +3,8 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $qa=Join-Path $root 'qa-bdb418b8'
 $py=Join-Path $root 'qa-python/Scripts/python.exe'
-$sha='435b9ed0ec85294e34c8fb07e8a5224a76eb23fc'
+$sha=node (Join-Path $PSScriptRoot 'rejestr.mjs') --sha
+if($LASTEXITCODE -or $sha -notmatch '^[a-f0-9]{40}$'){throw 'Rejestr'}
 $one=Join-Path $root ('pa2-'+$sha.Substring(0,8))
 function Test-CzystaKopia($dir,$id){
   $head=git -C $dir rev-parse HEAD

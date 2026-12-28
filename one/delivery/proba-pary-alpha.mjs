@@ -36,7 +36,7 @@ try{
   await test('/para',204,zap)
   await test('/para',403,zap)
   const rel=JSON.parse(await test('/alpha/release',200))
-  assert.equal(rel.sha,process.env.BM_PARA_SHA??'6dc69308bc083f9a7c6237d6fa47b196776a35fe')
+  assert.equal(rel.sha,process.env.BM_PARA_SHA)
   assert.equal(rel.api,1)
   await test('/one-sw.js',200,null,{'service-worker':'script'})
   await test('/v1',426,{}, {'x-one-api':'999'})
@@ -44,7 +44,7 @@ try{
   if(!bezpieczneWejscie(kto))console.log("LAN BLOCK")
   assert.deepEqual(kto.osobyProbne.map(x=>x.nazwa.toLowerCase()),[id])
   assert.deepEqual(b.aktywne(),[id])
-  if(process.env.BM_PARA_SHA==='435b9ed0ec85294e34c8fb07e8a5224a76eb23fc'){
+  if(process.env.BM_PARA_BIEZACE==='1'){
     await test('/fonty/bebas-neue.ttf',200)
     const drugi=id==='filip'?'kasia':'filip'
     const pierwsza=cookie

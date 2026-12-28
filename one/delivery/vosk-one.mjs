@@ -66,7 +66,7 @@ export async function lokalnyVosk(w,origin){
   if(freemem()<330*1024*1024)throw Error('Za mało pamięci dla Vosk')
   const cwd=fileURLToPath(new URL('../../../vosk-pl/',import.meta.url))
   const p=spawn(join(cwd,'Scripts/python.exe'),['-I','-B',fileURLToPath(new URL('./vosk-one.py',import.meta.url))],{
-    cwd,windowsHide:true,stdio:['pipe','pipe','ignore'],env:{SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}
+    cwd,windowsHide:true,stdio:['pipe','pipe','ignore'],env:{BM_METRYKI:process.env.BM_SAPI_TEST==='1'?'1':'0',SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,OPENBLAS_NUM_THREADS:'1',OMP_NUM_THREADS:'1'}
   })
   const binding='pcm'+randomBytes(16).toString('hex'),odbior='pl'+randomBytes(16).toString('hex')
   let id,czas=0,timer
@@ -83,6 +83,7 @@ export async function lokalnyVosk(w,origin){
       createInterface({input:p.stdout}).on('line',line=>{
         try{
           const m=JSON.parse(line)
+          if(process.env.BM_SAPI_TEST==='1'&&Number.isInteger(m.cpuMs))console.log('Vosk CPU ms / peak MiB / RSS MiB',m.cpuMs,m.peakMiB,m.rssMiB)
           if(m.ready){clearTimeout(timer);ok()}
           else if(id&&m.id===id)komunikat(m)
         }catch{koniec()}

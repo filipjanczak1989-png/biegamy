@@ -1,3 +1,5 @@
+import {info} from './rejestr.mjs'
+import {personal} from './rc2.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,mkdirSync,writeFileSync,readFileSync} from 'node:fs'
@@ -42,6 +44,12 @@ test('Odmowa obcego źródła, błędnej sesji i komendy. Start na stałym porci
   const token=html.match(/name="sesja" content="(.*?)"/)[1]
   function post(path,rev=0,origin=c.adres,key=token){
     return fetch(c.adres+'/'+path,{method:'POST',headers:{Origin:origin,'X-Centrum':key,'X-Rev':String(rev)}})
+  }
+  if(personal&&info){
+    const {produkt}=await (await post('stan')).json()
+    assert.equal(produkt.sha,info.sha)
+    assert.equal(produkt.rejestr.rev,info.rev)
+    assert.equal(produkt.druga,true)
   }
   assert.equal((await post('one',0,'https://example.invalid')).status,403)
   assert.equal((await post('one',0,c.adres,'obcy')).status,403)

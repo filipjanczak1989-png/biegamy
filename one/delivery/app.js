@@ -17,18 +17,23 @@ function widok(s){
   $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
   $('produkt').textContent=s.produkt.live?'Wróć do BiegaMy':'URUCHOM BIEGAMY'
-  const nazwa=s.produkt.druga?'Personal Alpha II · próba':s.produkt.alpha?'Personal Alpha · kandydat':'Director II'
+  const reg=s.produkt.rejestr
+  const brak=s.produkt.druga&&!reg
+  if(s.produkt.druga&&reg?.wyjatek&&!s.produkt.live)$('produkt').textContent='URUCHOM BIEGAMY · TYLKO PRÓBA'
+  if(brak)$('produkt').hidden=$('produkt-kasia').hidden=true
+  const nazwa=brak?'Brak zweryfikowanego rejestru':s.produkt.druga?'Personal Alpha '+reg.wersja+' · '+reg.stan:s.produkt.alpha?'Personal Alpha · archiwum':'Director II'
+  $('info-rejestr').textContent=reg?'Bieżące · '+reg.wersja+' · '+reg.sha.slice(0,8)+' · '+reg.stan+' '+reg.wyjatek+(reg.kandydat?' Kandydat poza startem · '+reg.kandydat.slice(0,8):''):''
   $('produkt-nazwa').textContent=nazwa
-  $('kandydat-ii').hidden=!s.produkt.alpha||s.produkt.live
+  $('kandydat-ii').hidden=!reg||!s.produkt.wybor||s.produkt.live
   $('wersja-one').hidden=!s.produkt.wybor||s.produkt.live
-  $('wersja-one').textContent=s.produkt.alpha?'Wróć do Director II · 6bac16da':'Otwórz Personal Alpha · 6dc69308'
+  $('wersja-one').textContent=s.produkt.alpha?'Wróć do Director II · archiwum':'Otwórz Personal Alpha · archiwum'
   $('dom-info').textContent=s.domInfo??'Sprawdź nazwę domową i certyfikat przed parowaniem.'
   const para=s.telefonTest
-  const poza=s.produkt.live||(!s.produkt.alpha&&!s.produkt.druga)
+  const poza=brak||s.produkt.live||!s.produkt.druga
   $('para-filip').hidden=$('para-kasia').hidden=poza
-  $('para-wynik').textContent=poza?'Próba wymaga wybrania Personal Alpha i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':''):para.blad)
+  $('para-wynik').textContent=poza?'Próba wymaga bieżącego wydania z rejestru i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':''):para.blad)
   const head=s.produkt.glowa
-  $('kanal-stan').textContent=(!head?'':head==='offline'?'Brak połączenia z GitHubem. ':head===s.produkt.sha?'Zgodne z gałęzią Personal Alpha. ':'Inny checkpoint na GitHubie · '+head.slice(0,8)+'. ')+'Brak nominacji do automatycznej aktualizacji.'
+  $('kanal-stan').textContent=brak||head==='blokada'?'Sprawdź rejestr integratora i uruchom Centrum ponownie.':head==='offline'?'Brak połączenia. Używany jest lokalny rejestr.':head&&head!==reg?.sha?'Rejestr wskazuje '+head.slice(0,8)+'. Po zakończeniu pracy uruchom Centrum ponownie.':s.produkt.druga?reg.wyjatek||'Wydanie z rejestru integratora.':'Otwierasz archiwum.'
   $('produkt-stan').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.vosk?' · Vosk offline':'')+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'

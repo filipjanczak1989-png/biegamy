@@ -1,3 +1,4 @@
+import {potwierdzSerwer} from './proba-rejestru.mjs'
 // Tylko syntetyczne PCM z lokalnego Windows SAPI. Żadnego fizycznego wejścia.
 import {laboratorium} from './rc2.mjs'
 import {setTimeout as wait} from 'node:timers/promises'
@@ -7,9 +8,10 @@ const samples=JSON.parse(readFileSync(0,'utf8').trim().replace(/^\uFEFF/,''))
 if(!Array.isArray(samples)||samples.length!==2||samples.some(x=>!/^[A-Za-z0-9+/=]{5000,240000}$/.test(x)))throw Error('Brak próbek SAPI')
 const vosk=process.argv.includes('--vosk')
 const lab=laboratorium(process.env.LOCALAPPDATA,true,'produkt',false,false,true,false,vosk)
-try{
+async function test(){
  const {cdp,js,czekaj}=await lab.otworz()
  const {sha,pakiet,pl,sw}=lab.wersja()
+ potwierdzSerwer(lab.wersja())
  console.log({sha,pakiet,pl,sw,vosk})
  if(pakiet!=='available')throw Error('Brak pakietu')
  const run=async expression=>{
@@ -37,28 +39,38 @@ try{
      if(!this.processLocally||this.lang!=='pl-PL'||!t||t!==T.track)throw Error()
      const stop=this.stop.bind(this);this.stop=()=>{T.zdarzenia.push('stop');return stop()}
      const audio=this.onaudiostart
-     this.onaudiostart=e=>{audio?.call(this,e);T.src.start(ctx.currentTime+1.25)}
+     this.onaudiostart=e=>{audio?.call(this,e);T.src.onended=()=>T.koniec=performance.now();T.src.start(ctx.currentTime+1.25)}
      for(const e of ['audiostart','speechstart','result','end','error'])this.addEventListener(e,event=>T.zdarzenia.push(event.error||e))
      return asr.call(this,t)
    }
    const syn=speechSynthesis,speak=syn.speak.bind(syn)
-   syn.speak=u=>{if(!u.voice?.localService||!u.voice.lang.startsWith('pl'))throw Error();T.glos=u.voice.name;return speak(u)}
+   syn.speak=u=>{if(!u.voice?.localService||!u.voice.lang.startsWith('pl'))throw Error();T.glos=u.voice.name;u.addEventListener('start',()=>T.tts??=performance.now(),{once:true});return speak(u)}
    return ctx.resume()
  })()`)
  await js(`[...document.querySelectorAll('button')].find(b=>b.offsetWidth&&b.innerText.trim()==='Wiesław').click()`)
  const mic='.cz-pisz button[data-stop="false"]:not(:disabled)'
- for(const dane of samples){
+ for(const [i,dane] of [...samples,samples[0]].entries()){
    await wait(1250)
    await czekaj(()=>js('!!document.querySelector('+JSON.stringify(mic)+')'))
-   await run(`probaPL.zdarzenia=[];probaPL.glos=null;probaPL.dane=${JSON.stringify(dane)};document.querySelector('${mic}').click()`)
+   await run(`probaPL.zdarzenia=[];probaPL.glos=null;probaPL.koniec=probaPL.tts=null;probaPL.dane=${JSON.stringify(dane)};document.querySelector('${mic}').click()`)
    let r
-   for(let i=0;i<80;i++){
+   for(let poll=0;poll<80;poll++){
      await wait(500)
      r=await lab.glos()
-     if(r?.blad||r?.czasy?.koniecTTS!=null||r?.czasy?.zwolniono&&!r.czasy.final&&i>8)break
+     if(i===2&&await js("!!probaPL.tts&&speechSynthesis.speaking")){
+       await js(`document.querySelector('.cz-pisz button[data-stop="true"]').click()`)
+       await wait(1400)
+       if(await js("speechSynthesis.speaking||speechSynthesis.pending||probaPL.track.readyState!=='ended'"))throw Error("Przerwanie")
+       console.log('Przerwano trzeci odczyt, strumień zamknięty')
+       return
+     }
+     if(r?.blad||r?.czasy?.koniecTTS!=null||r?.czasy?.zwolniono&&!r.czasy.final&&poll>8)break
    }
    const x=await js('[probaPL.zdarzenia,probaPL.track?.readyState,probaPL.glos]')
-   console.log(x,r?.czasy,r?.blad)
+   const ms=await js("probaPL.tts&&probaPL.koniec?Math.round(probaPL.tts-probaPL.koniec):null")
+   console.log(x,r?.czasy,r?.blad,{odKoncaPCMdoTTS:ms})
+   if(i===2||!(ms>0))throw Error("Nie potwierdzono przerwania lub czasu")
    if(r?.blad||r?.czasy?.koniecTTS==null||x[1]!=='ended'||!vosk&&!x[0].includes('result')||r.czasy.final==null||r.czasy.odpowiedz==null)throw Error('Niepełny cykl')
  }
-}finally{await lab.zatrzymaj()}
+}
+try{await test()}finally{await lab.zatrzymaj()}
