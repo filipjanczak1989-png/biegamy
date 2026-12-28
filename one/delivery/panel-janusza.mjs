@@ -50,7 +50,7 @@ export function kontrolaJanusza(folder,sha){
         if(await git('rev-parse','HEAD')!==id||await git('status','--porcelain'))throw Error()
       }
       await wykonaj(python,['-I','-B','-c','import playwright.sync_api'],{windowsHide:true,timeout:10000})
-      const env={...process.env}
+      const env={...process.env,BM_CHROMIUM:join(process.env.ProgramFiles,'Google/Chrome/Application/chrome.exe'),PLAYWRIGHT_BROWSERS_PATH:join(baza,'qa-python','pw'),PYTHONUTF8:'1'}
       delete env.JANUSZ_SEED
       const p=spawn(python,['-E','-s','-B','janusz/centrum.py',join(baza,folder),sha],{cwd:qa,env,windowsHide:true,stdio:['ignore','pipe','ignore']})
       dziecko=p

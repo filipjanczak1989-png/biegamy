@@ -21,12 +21,16 @@ function widok(s){
   $('produkt-nazwa').textContent=nazwa
   $('wersja-one').hidden=!s.produkt.wybor||s.produkt.live
   $('wersja-one').textContent=s.produkt.alpha?'Wróć do Director II · 6bac16da':'Otwórz Personal Alpha · 6dc69308'
+  const para=s.telefonTest
+  const poza=s.produkt.live||!s.produkt.alpha
+  $('para-filip').hidden=$('para-kasia').hidden=poza
+  $('para-wynik').textContent=poza?'Próba wymaga wybrania Personal Alpha i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL'):para.blad)
   const head=s.produkt.glowa
   $('kanal-stan').textContent=(!head?'':head==='offline'?'Brak połączenia z GitHubem. ':head===s.produkt.sha?'Zgodne z gałęzią Personal Alpha. ':'Inny checkpoint na GitHubie · '+head.slice(0,8)+'. ')+'Brak nominacji do automatycznej aktualizacji.'
   $('produkt-stan').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
-  const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',zwolniono:'Zwolnienie urządzenia',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',synteza:'Synteza rozpoczęta',ucho:'Odsłuch potwierdzony osobiście'}
+  const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',synteza:'Synteza rozpoczęta',ucho:'Odsłuch potwierdzony osobiście'}
   $('glos-etapy').replaceChildren(...Object.entries(kroki).map(([id,t])=>{
     const li=document.createElement('li')
     li.textContent=t+' · '+(id==='ucho'&&g&&g.id===odsluch?'potwierdzono':Object.hasOwn(c,id)?'tak ('+c[id]+' ms od kliknięcia)':id==='pakiet'&&k?.pakiet==='available'?'dostępny przy starcie':'brak potwierdzenia')
@@ -35,6 +39,16 @@ function widok(s){
   $('slychac').hidden=c.synteza==null||odsluch===g?.id
   $('slychac').onclick=()=>{if(g&&c.synteza!=null){odsluch=g.id;wykonaj('stan')}}
   $('glos-blad').textContent=g?.blad?g.blad+' · '+(g.blad.startsWith('stt-')?'Wejście otwarte. Sprawdź komunikat rozpoznawania w rozmowie.':g.blad.startsWith('wejscie-')?'Sprawdź wejście i zgodę dla bieżącego portu.':'Sprawdź komunikat w rozmowie i powtórz próbę.'):''
+  if(g&&!g.blad){
+    const wskazowka=c.synteza!=null?'Rozpoczęto odczyt. Potwierdź osobiście, czy słychać odpowiedź.':
+      c.odpowiedz!=null?'Odpowiedź jest w rozmowie, brak rozpoczęcia odczytu. Sprawdź „Czytaj nowe odpowiedzi” i „Sprawdź odczyt”.':
+      c.pytanie!=null?'Pytanie w rozmowie. Oczekiwanie na odpowiedź.':
+      c.klik!=null?'Kliknięcie wysyłki bez potwierdzenia w rozmowie.':
+      c.koniec!=null&&c.transkrypcja!=null?'Rozpoznano tekst. Sprawdź pole pytania i ewentualne polecenie lokalne.':
+      c.koniec!=null?'Rozpoznawanie zamknięte bez pełnego tekstu. Sprawdź szkic.':
+      c.fragment!=null?'Widoczny fragment, oczekiwanie na koniec wypowiedzi.':''
+    $('glos-blad').textContent=wskazowka
+  }
   $('wersje-one').textContent='One · '+(k?.sha===s.produkt.sha&&k.serwer===k.sha?'dysk, moduł serwera i klient zgodne przy starcie':k?'rozbieżność klienta i wydania':'oczekuje na start')+(k?.api?' · API '+k.api+' · PWA '+k.version+' · '+k.build.slice(0,12)+' · Service Worker '+(k.sw?'aktywny':k.worker?'zarejestrowany':'niepotwierdzony'):' · brak potwierdzenia API Alpha')+' · głos '+(k?.voice??'nie sprawdzono')
   $('qa-info').textContent=s.produkt.qa
   $('janusz').hidden=s.produkt.live||s.produkt.qa.includes('Brak Playwright')
