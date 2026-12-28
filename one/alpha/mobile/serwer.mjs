@@ -13,7 +13,7 @@ export function mobilne(plik,opcje){
   return {
     strona:html=>teraz.strona(html),
     obsluz(req,res){
-      if(req.method==='GET'&&req.url==='/alpha/release'){
+      if(req.method==='GET'&&['/alpha/release','/alpha/numer'].includes(req.url)){
         try{
           const m=czytajOpis()
           if(JSON.stringify(m)!==JSON.stringify(teraz.m)){
@@ -99,16 +99,18 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
       .replace('<main></main>','<main><p role="status">Otwieram BiegaMy… Jeśli ekran nie znika, sprawdź sieć i <a href="/">spróbuj ponownie</a>.</p></main>')
   }
   function obsluz(req,res){
-    const wyslij=(typ,b,kod=200)=>{res.writeHead(kod,{'Content-Type':typ,'Cache-Control':'no-store'}).end(b);return true}
+    const wyslij=(typ,b,kod=200,pamiec='no-store')=>{res.writeHead(kod,{'Content-Type':typ,'Cache-Control':pamiec}).end(b);return true}
     const u=req.url
     if(req.method==='POST'&&['/v1','/v1/foto'].includes(u)&&req.headers['x-one-api']!==undefined&&!zgodne(m,Number(req.headers['x-one-api'])))
       return wyslij('application/json','{}',426)
     if(req.method!=='GET')return false
     if(u==='/alpha/release')return wyslij('application/json',JSON.stringify(dane))
+    if(u==='/alpha/numer')return wyslij('application/json',JSON.stringify({build,sequence:m.sequence}))
     if(u==='/aplikacja.webmanifest')return wyslij('application/manifest+json',manifest)
     if(u.startsWith('/alpha/v/')){
       if(zasoby.has(u)&&u.startsWith(pref+'/postac/')){req.url=u.slice(pref.length);return false}
-      if(zasoby.has(u))return wyslij(u.endsWith('.css')?'text/css':'text/javascript',zasoby.get(u))
+      // Treść pod tym adresem nigdy się nie zmienia i nie zawiera danych osoby. Bez pamięci telefon pobierał półtorej setki plików przy każdym starcie.
+      if(zasoby.has(u))return wyslij(u.endsWith('.css')?'text/css':'text/javascript',zasoby.get(u),200,'private, max-age=31536000, immutable')
       // Czcionki i obrazy z reguł względnych CSS wracają wyłącznie do jawnej listy.
       const f=u.slice(pref.length)
       if(u.startsWith(pref+'/')&&/\.(ttf|webp|png)$/.test(f)&&(pliki.has(f)||publicznie.plik(f)))req.url=f

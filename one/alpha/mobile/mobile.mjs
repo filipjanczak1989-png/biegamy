@@ -52,9 +52,23 @@ addEventListener('one-alpha-wynik',({detail:kod})=>{
   stan.textContent=ryzyko
 })
 const stop=el('#a-stop')
-let ponowienie,transfer,ostatnia=0,bladKontroli=false
+// Powód ostatniej nieudanej próby zostaje na ekranie, dopóki człowiek nie spróbuje ponownie. Kontrola w tle dawniej zastępowała go samą ofertą.
+let ponowienie,transfer,ostatnia=0,bladKontroli=false,nieudana=''
 stop.onclick=()=>transfer?.abort()
+// Wysyłany zapis i trwający odczyt kończą się same. Czekamy na nie do ośmiu sekund, zamiast odsyłać człowieka do pracy, której nie widzi.
+const CHWILOWE=new Set(['synchronizacja','operacja','praca aplikacji'])
+async function gotowe(signal){
+  for(const koniec=performance.now()+8000;;){
+    try{return bezpiecznie()}
+    catch(e){
+      if(!CHWILOWE.has(panel.dataset.blokada)||performance.now()>=koniec||signal.aborted)throw e
+      info('Kończę bieżący zapis i odczyt…')
+      await new Promise(ok=>setTimeout(ok,250))
+    }
+  }
+}
 function bezpiecznie(){
+  delete panel.dataset.blokada
   if(!online())throw Error('Brak internetu. Wróć do kontroli po połączeniu.')
   const e=new Event('one-przed-aktualizacja',{cancelable:true})
   const powod=document.hidden?'ukryte okno':window.speechSynthesis?.speaking||glos?.isConnected?'głos':
@@ -65,8 +79,6 @@ function bezpiecznie(){
     panel.dataset.blokada=powod
     throw Error('Dokończ pracę przed aktualizacją ('+powod+'). Potem ponów.')
   }
-  delete panel.dataset.blokada
-
 }
 function komunikat(e){
   if(e.name==='QuotaExceededError')return 'Za mało miejsca. Zwolnij miejsce bez usuwania danych BiegaMy.'
@@ -76,7 +88,8 @@ function komunikat(e){
 const pobierz=(url,partia)=>{
   const limit=AbortSignal.timeout(12000)
   const signal=partia?(AbortSignal.any?AbortSignal.any([partia,limit]):partia):limit
-  return fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal})
+  // Adres pliku zawiera numer wydania, więc jego treść się nie zmienia. Sprawdzony plik zostaje w pamięci przeglądarki i nowa wersja nie pobiera go drugi raz.
+  return fetch(url,{cache:url.startsWith('/alpha/v/')?'reload':'no-store',credentials:'same-origin',redirect:'error',signal})
 }
 async function wydanie(signal){
   const r=await pobierz('/alpha/release',signal)
@@ -101,11 +114,15 @@ function blokuj(v){
 function czas(ok){
   el('#a-data').textContent='Ostatnia kontrola · '+new Date().toLocaleString('pl-PL')+(ok?'':' · nieudana')
 }
-let pole
-document.addEventListener('input',e=>{
-  if(e.target.matches('main textarea,main input,main select,main [contenteditable=true]'))pole=e.target
+// Pracą jest pole o innej treści niż na początku. Puste pole rozmowy po wysłaniu pytania dawniej wstrzymywało aktualizację bez końca.
+const POLA='main textarea,main input,main select,main [contenteditable=true]',poczatkowe=new WeakMap(),zmienione=new Set()
+const tresc=f=>['checkbox','radio'].includes(f.type)?String(f.checked):f.value??f.textContent
+document.addEventListener('focusin',e=>{if(e.target.matches?.(POLA)&&!poczatkowe.has(e.target))poczatkowe.set(e.target,tresc(e.target))})
+document.addEventListener('input',e=>{if(e.target.matches(POLA)&&!e.target.matches('[type=search]'))zmienione.add(e.target)})
+addEventListener('one-przed-aktualizacja',e=>{
+  for(const f of zmienione)if(!f.isConnected)zmienione.delete(f)
+  if([...zmienione].some(f=>tresc(f)!==poczatkowe.get(f)))e.preventDefault()
 })
-addEventListener('one-przed-aktualizacja',e=>{if(pole?.isConnected)e.preventDefault()})
 let cel=''
 try{cel=sessionStorage.getItem('one-alpha-cel')||'';sessionStorage.removeItem('one-alpha-cel')}catch{}
 async function kontrola(reczna=false){
@@ -119,7 +136,8 @@ async function kontrola(reczna=false){
     return
   }
   sprawdzam=true;blokuj(true);opis()
-  info('Sprawdzam dostępność wydania…')
+  if(reczna)nieudana=''
+  if(!nieudana)info('Sprawdzam dostępność wydania…')
   try{
     const m=await wydanie()
     bladKontroli=false
@@ -132,7 +150,7 @@ async function kontrola(reczna=false){
       const t=(m.rollback?'Dostępny powrót do BiegaMy ':'Dostępna aktualizacja BiegaMy ')+m.version
       apply.textContent=m.rollback?'Przywróć wersję':'Aktualizuj'
       el('b').textContent='Nowa wersja '+m.version
-      info(t+(zgodne(m,current.api)?'':' · Obecna wersja nie obsługuje API. Wstrzymaj zapisy.'))
+      info(t+(zgodne(m,current.api)?'':' · Obecna wersja nie obsługuje API. Wstrzymaj zapisy.')+(nieudana?' · Ostatnia próba: '+nieudana:''))
       if(reczna||odlozona!==m.build)panel.open=true
     }else{
       el('b').textContent='Aktualizacje'
@@ -144,6 +162,7 @@ async function kontrola(reczna=false){
     oferta=null;el('#a-wersje').textContent='';apply.hidden=true;czas(false);el('ul').replaceChildren()
     el('b').textContent='Kontrola nieudana'
     info(komunikat(e))
+    if(reczna)nieudana=komunikat(e)
   }finally{ostatnia=performance.now();sprawdzam=false;blokuj(false)}
 }
 apply.onclick=async()=>{
@@ -154,8 +173,9 @@ apply.onclick=async()=>{
   transfer=new AbortController()
   const {signal}=transfer
   wgrywam=true;blokuj(true)
+  nieudana=''
   try{
-    bezpiecznie()
+    await gotowe(signal)
     const przed=ryzyko
     if(przed&&!confirm(przed+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
     info('Sprawdzam pliki wydania '+m.version+'…')
@@ -178,7 +198,7 @@ apply.onclick=async()=>{
     const koniec=await wydanie(signal)
     if(signal.aborted)throw Error('Anulowano.')
     if(JSON.stringify(koniec)!==JSON.stringify(m))throw Error('Wydanie zmieniło się. Sprawdź ponownie.')
-    bezpiecznie()
+    await gotowe(signal)
     if(przed!==ryzyko)throw Error('Sprawdź wynik ostatniej operacji.')
     sessionStorage.setItem('one-alpha-cel',m.build)
     sessionStorage.setItem('one-alpha-czas',JSON.stringify({...pomiar,od:Date.now(),build:m.build}))
@@ -191,7 +211,7 @@ apply.onclick=async()=>{
       info('Nawigacja nie została potwierdzona. Sprawdź wersję przed ponowieniem.')
     },15000)
     location.reload()
-  }catch(e){info(signal.aborted?'Anulowano. Zachowano otwartą wersję.':komunikat(e))}
+  }catch(e){nieudana=signal.aborted?'Anulowano. Zachowano otwartą wersję.':komunikat(e);info(nieudana)}
   finally{aktywny=false;stop.hidden=true;if(!nawigacja){pasek.hidden=true;wgrywam=false;blokuj(false)}}
 
 }
@@ -208,6 +228,15 @@ try{
   }
 }catch{}
 addEventListener('offline',()=>{opis();stan.textContent='Oczekiwanie na połączenie. Brak sieci. Brak automatycznej wysyłki. '+ryzyko})
+// Otwarta i używana aplikacja też ma się dowiedzieć o wydaniu i o powrocie do poprzedniego. Raz na 20 sekund pyta tylko o numer, a cały wykaz
+// pobiera dopiero, gdy numer jest inny niż ten, o którym już wie. Instalacja dalej wymaga kliknięcia.
+setInterval(async()=>{
+  if(document.hidden||!online()||sprawdzam||wgrywam)return
+  try{
+    const r=await pobierz('/alpha/numer')
+    if(r.ok&&(await r.json()).build!==(oferta??current).build)kontrola()
+  }catch{}
+},20000)
 addEventListener('online',()=>{bladKontroli=false;stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
 // Android bywa wznawiany bez pageshow. Po długiej przerwie w pracy zegara

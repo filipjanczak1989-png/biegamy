@@ -27,7 +27,7 @@ import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
 import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
-import {bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
+import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
@@ -195,7 +195,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // o tym, co pamięta, i nie korzysta z preferencji: tam odpowiedź mogą zobaczyć albo usłyszeć inni.
       const {miejsce=null,cel=null,osobiste=true,tylkoRozmowa=false,powierzchnia=null,...reszta}=q??{}
       if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string'||typeof osobiste!=='boolean'||powierzchnia!==null&&typeof powierzchnia!=='string')throw blad(400,'zle-pytanie')
-      const mowa=bezZastrzezenia(bezZwrotu(q.tekst))
+      const bezNiego=bezWstepu(bezZwrotu(q.tekst)),mowa=bezZastrzezenia(bezZwrotu(bezNiego.tekst))
       // cel: zawodnik, o którego pyta trener. Tylko osobowość trenera go przyjmuje. To wskazanie, nie uprawnienie: serwer sprawdzi relację i zgody.
       if(cel!==null&&(typeof cel!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(cel)||!OSOBOWOSCI[q.osobowosc]?.zawodnik))throw blad(400,'zly-cel')
       const k=await kto(sesja),o=osobowosc(k,q.osobowosc)
@@ -247,7 +247,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       delete nastroj.pytanie
       let pytanie=null
       const ziarno=k.konto+dzis+q.tekst
-      let U=ustawienia(mojePref,nastroj.chwila),trudna=null,zBolu=false
+      let U=ustawienia(mojePref,bezNiego.krotko?{...nastroj.chwila,krotko:true}:nastroj.chwila),trudna=null,zBolu=false
       // Jak długo trudne słowa są jeszcze „przed chwilą”: dwie wiadomości, a po objawie z numerem 112 i po niechęci do życia sześć.
       const obok=nastroj.cisza>=CISZA_PO_TRUDNEJ-1||nastroj.alarm===true&&nastroj.cisza>0,poObjaw=obok&&Boolean(nastroj.cialo||nastroj.ton==='ciaza')&&cel===null
       // Jedno pytanie przez wszystkie warstwy reguł. T: zdanie kanoniczne (jezyk.mjs). oryginal: słowa człowieka, dla nazw własnych i modelu.
@@ -290,6 +290,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             wczesna={tresc:otucha(rodzaj,ziarno,!osobista),zrodlo:'brak',zdrowie:true}
           }else if(osobista&&/^(?:(?:wcale|dobra|prosze|to|ja)[, ]+)*nie (?:powiedzial(?:am|em),? ze (?:chce|chcial(?:am|em)) |chce )(?:odwol|kasow|skas|usuw|usun|przesu|przenos|przeloz|zmieni|zamieni)\w*\b/.test(plaski(oryginal).trim())
               &&/\b(?:trening|plan|bieg|jednostk)\w*\b/.test(plaski(oryginal))&&!/\b(?:tylko|ale|lecz|zamiast|ile|jak|co|kiedy|dlaczego)\b/.test(plaski(oryginal))){
+            wczesna={tresc:'Zostawiam plan bez zmian.',zrodlo:'brak'}
+          }else if(osobista&&/\bjednak nie\b|^(?:nie,? )?zostaw\w* (?:(?:ten|moj) )?plan\b/.test(plaski(T))&&/\bzostaw|\bplan/.test(plaski(T))&&!prop.lista(k).length){
             wczesna={tresc:'Zostawiam plan bez zmian.',zrodlo:'brak'}
           }else if(osobista&&/^(?:wcale )?nie chce (?:(?:dzis|dzisiaj|jutro) )?(?:biec|biegac|trenowac)(?: dzis| dzisiaj| jutro)?[!. ]*$/.test(plaski(oryginal).trim())){
             wczesna={tresc:'Co Cię zatrzymuje, brak czasu czy zmęczenie? Na razie zostawiam plan bez zmian.',zrodlo:'brak'}

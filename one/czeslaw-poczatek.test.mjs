@@ -9,6 +9,7 @@ import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {swiat as klub} from './studio/swiat-testowy.mjs'
 import {czeslaw} from './czeslaw/silnik.mjs'
 import {EKRANY} from './czeslaw/poczatek.mjs'
+import {bezWstepu} from './czeslaw/jezyk.mjs'
 
 const OKNO={powierzchnia:'one',tylkoRozmowa:true}
 const NIE_WIEM=/^Tego nie (?:wiem z danych|ma w danych)/
@@ -238,4 +239,37 @@ test('właściciel: dzień w klubie, usterki i nowe zajęcia dostają odpowiedź
   assert.doesNotMatch((await o('Dodaj zajęcia joga o 18')).tresc,/jeszcze: godzina/)
   assert.match((await o('Dodaj zajęcia Joga o 18, 10 miejsc, sala główna')).tresc,/Joga.*18:00|O 18:00/)
   assert.equal((await s.ok('studio',{},ewa)).zajecia.some(z=>z.nazwa==='Joga'),false,'bez zatwierdzenia nic nie powstaje')
+})
+
+test('wstęp i dopisek nie zasłaniają pytania, a prośba o styl i słowa o zdrowiu zostają całe (J2-006, J2-007)',async t=>{
+  const {s,ania,pytaj}=await pokoj(t)
+  await s.ok('zapiszStart',{id:'1'.padStart(32,'0'),wersja:0,nazwa:'Bieg nad Wartą',dzien:'2027-03-21',metry:10000,cel:2700},ania)
+  await s.ok('zapiszRekord',{dystans:'10 km',wersja:0,czas:2940,dzien:'2026-10-04'},ania)
+  for(const q of ['No cześć, mam pytanie, kiedy startuję?','Dzień dobry trenerze, szybko, kiedy mam start?','podaj mi datę moich najbliższych zawodów','Kiedy mam zawody, bo zapomniałam?','Prosze krotko, jaka jest data mojego startu'])assert.match((await pytaj(q)).tresc,/2027-03-21/,q)
+  for(const q of ['Jednym zdaniem, jaki mam rekord na 10 km?','Zwięźle proszę, pokaż mój rekord na dychę','Siema, bez lania wody, jaki mam rekord na 10 km'])assert.match((await pytaj(q)).tresc,/49:00/,q)
+  assert.match((await pytaj('Krótko, bez lania wody')).tresc,/^Jasne\. Krótko i na temat\./)
+  assert.match((await pytaj('Dobra, bez żartów')).tresc,/^Jasne, bez żartów/)
+  for(const q of ['Hejka, zanim wyjdę, boli mnie w klatce','Wiesz co, krótko, nie mogę oddychać'])assert.ok((await pytaj(q)).pilne,q)
+  assert.match((await pytaj('Wiesz co, nie chce mi się żyć')).tresc,/800 70 2222/)
+  assert.deepEqual(bezWstepu('Dobra, w sobotę'),{tekst:'w sobotę',krotko:false})
+  assert.deepEqual(bezWstepu('Dobra, dzięki'),{tekst:'Dobra, dzięki',krotko:false})
+  assert.deepEqual(bezWstepu('Ej, konkretnie, co mam jutro?'),{tekst:'co mam jutro?',krotko:true})
+  assert.deepEqual(bezWstepu('Co mam jutro, tak na szybko?'),{tekst:'Co mam jutro?',krotko:false})
+  for(const q of ['Szybko biegnę, wolno odpoczywam','Mam pytanie do trenera, przekażesz?'])assert.equal(bezWstepu(q).tekst,q,q)
+})
+
+test('pytanie o sens ćwiczenia: skipy, wieloskoki i wymachy mają własne wyjaśnienie także z dopiskiem „przed startem” (J2-008)',async t=>{
+  const {s,ania,pytaj}=await pokoj(t)
+  await s.ok('zapiszStart',{id:'1'.padStart(32,'0'),wersja:0,nazwa:'Bieg nad Wartą',dzien:'2027-03-21',metry:10000,cel:2700},ania)
+  for(const [q,wzor] of [['po co robić skipy przed startem?',/^Skipy to/],['jak się robi skip A',/^Skipy to/],['co mi dają wieloskoki?',/^Wieloskoki to/],['czym są wymachy',/^Wymachy i krążenia/]])assert.match((await pytaj(q)).tresc,wzor,q)
+  // Nazwa ćwiczenia bez pytania o sens nie zamienia rozmowy w lekcję.
+  assert.doesNotMatch((await pytaj('Zrobiłam dziś skipy, co mam jutro?')).tresc,/^Skipy to/)
+})
+
+test('„a jednak nie, zostaw plan” bez czekającej propozycji mówi, że plan zostaje, a z propozycją ją odrzuca albo zostawia do decyzji',async t=>{
+  const {s,ania,pytaj}=await pokoj(t),przed=(await s.ok('tydzienPlanu',{},ania)).jednostki
+  for(const q of ['a jednak nie, zostaw plan jak był','zapisz to, a jednak nie, zostaw plna jak był'])assert.equal((await pytaj(q)).tresc,'Zostawiam plan bez zmian.',q)
+  await s.ok('czeslaw',{tekst:'Dodaj spokojny bieg 8 km w sobotę',miejsce:'ogolne',...OKNO},ania)
+  assert.doesNotMatch((await s.ok('czeslaw',{tekst:'a jednak nie, zostaw plan jak był',miejsce:'ogolne',...OKNO},ania)).tresc,/^Zostawiam plan/)
+  assert.deepEqual((await s.ok('tydzienPlanu',{},ania)).jednostki,przed)
 })

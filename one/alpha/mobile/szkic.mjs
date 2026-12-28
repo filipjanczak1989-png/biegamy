@@ -1,4 +1,6 @@
-// JAN-003 • klucz losowy pozostaje u zawodnika. Nie serializujemy DOM ani sesji.
+// JAN-003 • wpisany bieg nie ginie, gdy znika sieć, karta albo bateria. Ochrona działa sama, bez włączania i bez kluczy do przepisywania.
+// Kopia jest zaszyfrowana kluczem, który zna tylko serwer i który dostaje wyłącznie właściciel konta po zalogowaniu. Na wspólnym telefonie
+// następna osoba nie odczyta więc niczego, a kto chce, wyłącza kopie na tym urządzeniu jednym przyciskiem. Nie serializujemy DOM ani sesji.
 const enc=new TextEncoder()
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')
 const bytes=s=>Uint8Array.from(s.match(/../g),p=>parseInt(p,16))
@@ -33,7 +35,7 @@ export async function sejf(kod,owner,store,czas=Date.now){
       const r=JSON.parse(poprzedni)
       const tekst=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(r.iv),additionalData},key,bytes(r.dane))
       const {pola,doKiedy}=JSON.parse(new TextDecoder().decode(tekst))
-      if(doKiedy<=czas()||doKiedy!==r.doKiedy||!Array.isArray(pola)||pola.length!==7||pola.some(x=>typeof x!=='string'))throw Error('Nieaktualne')
+      if(doKiedy<=czas()||doKiedy!==r.doKiedy||!Array.isArray(pola)||pola.length<6||pola.length>7||pola.some(x=>typeof x!=='string'))throw Error('Nieaktualne')
       return pola
     },
     usun(){
@@ -48,178 +50,136 @@ export function sprzataj(store,teraz=Date.now()){
     try{if(JSON.parse(store.getItem(key)).doKiedy<=teraz)store.removeItem(key)}catch{}
   }
 }
+const WSPOLNE='one-wspolne-urzadzenie'
+export const wspolne=store=>{try{return (store??localStorage).getItem(WSPOLNE)==='1'}catch{return false}}
+const jakas=store=>Object.keys(store).some(k=>k.startsWith(grupa))
+const opisPol=([data,,dystans,min])=>[Number(dystans)?Number(dystans).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km':'',Number(min)?min+' min':'',data?new Date(data+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'}):''].filter(Boolean).join(' · ')
+async function mojaKopia(api,store=localStorage){
+  const owner=kontekst(await api('kontekst')),dane=await api('kluczSzkicu')
+  if(dane.owner!==owner)throw Error('Inne konto')
+  return {owner,cel:await sejf(dane.kod,owner,store)}
+}
+// Ekran Dzisiaj pyta, czy ta osoba ma niedokończony bieg. Bez żadnej kopii na urządzeniu nie pyta nawet serwera.
+export async function niedokonczony(api,store=localStorage){
+  try{
+    sprzataj(store)
+    if(wspolne(store)||!jakas(store))return null
+    const {cel}=await mojaKopia(api,store)
+    return cel.istnieje()?opisPol(await cel.czytaj()):null
+  }catch{return null}
+}
+// Zwraca funkcję, która po potwierdzonym zapisie usuwa kopię.
 export function szkic(pole,pola,api){
   const box=document.createElement('section')
   box.className='alpha-szkic'
-  box.innerHTML=`<h3>Szkic biegu</h3>
-  <p>Urządzenie współdzielone? Pozostań przy schowku karty. Po utracie dostępu do sieci schowek znika po 5 minutach lub po zamknięciu.</p>
-  <button type="button" class="prywatny">To moje prywatne urządzenie</button>
-  <button type="button" hidden class="przywroc">Przywróć mój bieg</button>
-  <button type="button" hidden class="wylacz">Wyłącz ochronę i usuń prywatną kopię</button>
-  <details><summary>Chroń lub odzyskaj wpis</summary>
-  <p>Szyfrowana kopia na tym urządzeniu przez 48 godzin od ostatniej zmiany. Zapisz jednorazowo pokazany klucz poza tym telefonem. Bez niego odzyskanie nie będzie możliwe.</p>
-  <button type="button">Włącz ochronę</button>
-  <button type="button">Odzyskaj szkic</button>
-  <button type="button" hidden>Usuń kopię</button></details>
-  <label>Notatka tylko do szkicu<textarea maxlength="1200" autocomplete="off" spellcheck="false" autocorrect="off"></textarea></label>
-  <small>Notatka nie trafi do dziennika. Po zapisie biegu kopia zostanie usunięta.</small>
-  <p role="status">Tylko w otwartym formularzu.</p>`
+  const odzysk=document.createElement('div')
+  odzysk.className='alpha-odzysk'
+  odzysk.hidden=true
+  odzysk.innerHTML='<strong></strong><button type="button" class="glowny">Przywróć ten bieg</button><button type="button">Usuń</button>'
+  box.innerHTML='<details><summary>Ochrona wpisu</summary><p></p><button type="button"></button></details>'
+  pole.querySelector('.wiersz').before(odzysk)
   pole.append(box)
-  box.querySelector('p').className='zakres'
-  const [start,wroc,usun]=box.querySelector('details').querySelectorAll('button')
-  const stan=box.querySelector('[role=status]')
-  pola.push(box.querySelector('textarea'))
-  for(const f of pola)f.autocomplete='off'
-  try{sprzataj(localStorage)}catch{}
-  let skrytka,kolejka=Promise.resolve(),numer=0,zmiana=false
-  // Pokazuj status nad przyciskiem zapisu także wtedy, gdy dolna część formularza jest poza ekranem.
+  const [przywroc,usun]=odzysk.querySelectorAll('button'),opcja=box.querySelector('details button'),opis=box.querySelector('details p')
   const komunikat=document.createElement('small')
   komunikat.className='stan-kopii'
-  pole.querySelector('.wiersz').before(komunikat)
-  const info=t=>{
-    stan.textContent=t
-    pole.dataset.kopia=t.startsWith('Zapisano lokalny')?'tak':'nie'
-    komunikat.textContent=pole.dataset.kopia==='tak'?'Zapisano lokalny szkic · brak potwierdzenia w dzienniku':t
+  komunikat.setAttribute('role','status')
+  pole.querySelector('.wiersz').after(komunikat)
+  for(const f of pola)f.autocomplete='off'
+  try{sprzataj(localStorage)}catch{}
+  let skrytka=null,czeka=null,kolejka=Promise.resolve(),numer=0,zmiana=false,ladowanie=null,nieudane=-Infinity
+  const serial=(cel,fn)=>navigator.locks?navigator.locks.request(cel.id,fn):fn(),odczyt=()=>pola.map(f=>f.value)
+  const info=(t,kopia=false)=>{komunikat.textContent=t;pole.dataset.kopia=kopia?'tak':'nie'}
+  const utrata=e=>info(e?.message==='Konflikt'?'Ten wpis zmienia też inna karta. Dokończ go w jednej z nich.':'Nie udało się zachować kopii na telefonie. Nie zamykaj tego formularza przed zapisem.')
+  function pokazOpcje(){
+    const w=wspolne()
+    opis.textContent=w?'To urządzenie jest oznaczone jako wspólne. Niezapisany bieg istnieje tylko w otwartej karcie, a po utracie sieci znika po 5 minutach.':'Niezapisany bieg czeka zaszyfrowany na tym urządzeniu do 48 godzin. Otworzy go tylko Twoje konto. Po zapisie w One kopia znika.'
+    opcja.textContent=w?'To moje urządzenie, chroń wpisy':'To wspólne urządzenie, nie zostawiaj kopii'
   }
-  info('Edytujesz. Włącz prywatną ochronę poniżej albo pozostań przy schowku karty.')
-  const prywatny=box.querySelector('.prywatny'),odzysk=box.querySelector('.przywroc'),wylacz=box.querySelector('.wylacz')
-  const opcje=box.querySelector('details')
-  let preferencja,schron,aktywny=false
-  const serial=(cel,fn)=>navigator.locks?navigator.locks.request(cel.id,fn):fn()
-  async function przygotuj(wlacz){
-    if(aktywny||skrytka)return
-    aktywny=true
-    prywatny.disabled=true
-    try{
-      const owner=kontekst(await api('kontekst'))
-      preferencja='one-prywatny-'+hex(await crypto.subtle.digest('SHA-256',enc.encode(owner)))
-      if(!wlacz&&!localStorage.getItem(preferencja))return
-      if(!navigator.locks)throw Error('Brak blokady')
-      const dane=await api('kluczSzkicu')
-      if(dane.owner!==owner||!pole.isConnected||skrytka||document.hidden)throw Error()
-      const cel=await sejf(dane.kod,owner,localStorage)
-      if(!pole.isConnected||skrytka||document.hidden)throw Error()
-      if(wlacz)localStorage.setItem(preferencja,'1')
-      if(localStorage.getItem(preferencja)!=='1')throw Error('Pamięć niedostępna')
-      schron=cel
-      box.querySelector('.zakres').textContent='Prywatny profil · kopia do 48 godzin. Wymaga dostępu do tego konta.'
-      prywatny.hidden=opcje.hidden=true
-      wylacz.hidden=false
-      if(cel.istnieje()){
-        odzysk.hidden=false
-        const przejdz=document.createElement('button')
-        przejdz.type='button'
-        przejdz.textContent='Przejdź do odzyskiwania'
-        przejdz.onclick=()=>{odzysk.scrollIntoView({block:'center'});odzysk.focus()}
-        komunikat.after(przejdz)
-        const obserwator=new MutationObserver(()=>{
-          if(odzysk.hidden){przejdz.remove();obserwator.disconnect()}
-        })
-        obserwator.observe(odzysk,{attributes:true,attributeFilter:['hidden']})
-        info('Masz prywatny szkic. Odzyskaj go albo usuń. Nowe pola nie nadpiszą kopii.')
-      }else{
-        skrytka=cel
-        info('Ochrona prywatna włączona · 48 godzin od ostatniej zmiany.')
-        if(zmiana||Number(pola[2].value)||Number(pola[3].value))zapisz()
-      }
-    }catch{info('Brak ochrony lokalnej. Sprawdź logowanie, dostęp do pamięci i konfigurację One. Nie zamykaj formularza.')}
-    finally{prywatny.disabled=aktywny=false}
-  }
-  prywatny.onclick=()=>{
-    if(confirm('Tylko na własnym profilu. Automatycznie szyfruj jeden szkic biegu z notatką przez 48 godzin od zmiany. Po wylogowaniu kopia pozostanie. Do odzyskania potrzebujesz internetu i tego samego uprawnionego konta. Włączyć?'))przygotuj(true)
-  }
-  odzysk.onclick=async()=>{
-    if(zmiana&&!confirm('Zastąpić bieżące pola własnym szkicem?'))return
-    odzysk.disabled=true
-    try{
-      const przed=odczyt().join('\0')
-      const owner=kontekst(await api('kontekst'))
-      const dane=await api('kluczSzkicu')
-      const cel=await sejf(dane.kod,owner,localStorage)
-      if(dane.owner!==owner||cel.id!==schron.id)throw Error()
-      const wartosci=await cel.czytaj()
-      if(kontekst(await api('kontekst'))!==owner||!pole.isConnected||document.hidden||przed!==odczyt().join('\0')||wylacz.hidden)throw Error()
-      pola.forEach((f,i)=>{f.value=wartosci[i]})
-      pola[1].dispatchEvent(new Event('input',{bubbles:true}))
-      schron=skrytka=cel
-      odzysk.hidden=true
-      info('Zapisano lokalny szkic. Odzyskano pola. Sprawdź dziennik przed wysłaniem.')
-    }catch{info('Nie odtworzono kopii. Sprawdź ważność szkicu, konto i połączenie.')}
-    finally{odzysk.disabled=false}
-  }
-  wylacz.onclick=async()=>{
-    if(!confirm('Usunąć prywatną kopię i wyłączyć automatyczne szkice na tym profilu?'))return
-    try{
-      numer++
-      await kolejka
-      await serial(schron,()=>schron.usun())
-      skrytka=schron=null
-      localStorage.removeItem(preferencja)
-      wylacz.hidden=odzysk.hidden=true
-      prywatny.hidden=opcje.hidden=false
-      box.querySelector('.zakres').textContent='Schowek karty · 5 minut po ukryciu formularza.'
-      info('Usunięto kopię. Pozostał tylko formularz.')
-    }catch{utrata()}
-  }
-  if(pole.closest('dialog')||pole.open)przygotuj(false)
-  else pole.addEventListener('toggle',()=>{if(pole.open&&!schron)przygotuj(false)})
-
-  const utrata=e=>info(e?.message==='Konflikt'?'Konflikt zmian. Inna karta zmieniła kopię. Zachowaj bieżące pola.':'Brak potwierdzenia kopii. Sprawdź miejsce i inne karty. Nie zamykaj formularza.')
-  const odczyt=()=>pola.map(f=>f.value)
+  pokazOpcje()
   function zapisz(){
     if(!skrytka)return
     const cel=skrytka,n=++numer
-    info('Szyfruję zmiany…')
     kolejka=kolejka.then(async()=>{
-      if(n!==numer)return
+      if(n!==numer||skrytka!==cel)return
       await serial(cel,()=>cel.zapisz(odczyt()))
-      if(n===numer)info('Zapisano lokalny szkic · zaszyfrowany na urządzeniu. Trening czeka na zapis w One.')
+      if(n===numer)info('Zachowane na tym urządzeniu. W dzienniku będzie po zapisaniu.',true)
     }).catch(utrata)
+  }
+  // Po nieudanej próbie następna dopiero po pięciu sekundach: bez sieci każda litera pytałaby serwer.
+  const przygotuj=()=>ladowanie??=performance.now()-nieudane<5000?null:(async()=>{
+    if(wspolne())return info('')
+    if(!navigator.locks||!globalThis.crypto?.subtle)throw Error('Bez szyfrowania')
+    const {cel}=await mojaKopia(api)
+    if(!pole.isConnected||wspolne())return
+    let pola2=null
+    if(cel.istnieje())try{pola2=await cel.czytaj()}catch{await serial(cel,()=>cel.usun())}
+    if(!pola2){skrytka=cel;if(zmiana)zapisz();return}
+    czeka={cel,pola:pola2}
+    odzysk.querySelector('strong').textContent='Masz niedokończony bieg: '+(opisPol(pola2)||'bez dystansu i czasu')+'.'
+    odzysk.hidden=false
+    if(pole.dataset.przywroc&&!zmiana)await wczytaj()
+  })().catch(()=>{ladowanie=null;nieudane=performance.now();info(navigator.onLine===false?'Brak sieci, więc nie mogę zachować kopii. Nie zamykaj formularza przed zapisem.':'Kopia na tym urządzeniu jest niedostępna. Nie zamykaj formularza przed zapisem.')})
+  async function wczytaj(){
+    const c=czeka
+    if(!c)return
+    // Dostęp sprawdzamy jeszcze raz: między otwarciem formularza a kliknięciem mogło zmienić się konto.
+    if((await mojaKopia(api)).cel.id!==c.cel.id||!pole.isConnected)throw Error('Inne konto')
+    c.pola.slice(0,pola.length).forEach((v,i)=>{pola[i].value=v})
+    pola[1].dispatchEvent(new Event('input',{bubbles:true}))
+    skrytka=c.cel
+    czeka=null
+    odzysk.hidden=true
+    info('Bieg przywrócony. Sprawdź pola i zapisz.',true)
+  }
+  przywroc.onclick=async()=>{
+    if(zmiana&&!confirm('Zastąpić to, co jest teraz w polach, zachowanym biegiem?'))return
+    przywroc.disabled=true
+    try{await wczytaj()}catch{info('Nie udało się przywrócić biegu. Sprawdź połączenie i spróbuj ponownie. Kopia zostaje.')}
+    finally{przywroc.disabled=false}
+  }
+  usun.onclick=async()=>{
+    if(!czeka||!confirm('Usunąć niedokończony bieg z tego urządzenia?'))return
+    try{
+      const {cel}=czeka
+      await serial(cel,()=>cel.usun())
+      czeka=null;skrytka=cel;odzysk.hidden=true
+      info('Usunięto niedokończony bieg.')
+      if(zmiana)zapisz()
+    }catch(e){utrata(e)}
+  }
+  opcja.onclick=async()=>{
+    const wlacz=!wspolne()
+    if(wlacz&&!confirm('Oznaczyć urządzenie jako wspólne? Usunę zachowane tu biegi i nie będę zostawiać nowych.'))return
+    try{
+      numer++
+      await kolejka
+      if(wlacz){
+        localStorage.setItem(WSPOLNE,'1')
+        for(const k of Object.keys(localStorage))if(k.startsWith(grupa))localStorage.removeItem(k)
+        skrytka=czeka=null
+        odzysk.hidden=true
+      }else localStorage.removeItem(WSPOLNE)
+    }catch{return info('Pamięć przeglądarki jest niedostępna. Wpis istnieje tylko w otwartej karcie.')}
+    pokazOpcje()
+    ladowanie=null
+    info(wlacz?'Kopii nie ma. Wpis istnieje tylko w otwartej karcie.':'')
+    if(!wlacz)przygotuj()
   }
   pole.addEventListener('input',e=>{
-    if(pola.includes(e.target)){zmiana=true;if(!skrytka)info(schron?'Przywróć lub usuń wcześniejszy szkic. Nowe pola są tylko w karcie.':'Edytujesz. Brak kopii nowych pól.');zapisz()}
+    if(!pola.includes(e.target))return
+    zmiana=true
+    if(skrytka)zapisz()
+    else if(czeka)info('Najpierw przywróć albo usuń niedokończony bieg. Nowe pola nie zastąpią go bez Twojej zgody.')
+    else przygotuj()
   })
-  async function otworz(nowy){
-    start.disabled=wroc.disabled=true
-    try{
-      const kto=async()=>kontekst(await api('kontekst'))
-      const owner=await kto()
-      if(!pole.isConnected||document.hidden)return
-      if(!nowy&&zmiana&&!confirm('Zastąpić bieżący formularz odzyskanym wpisem?'))return
-      const kod=nowy?nowyKod():prompt('Podaj klucz szkicu. Nie wpisuj hasła do konta.')
-      if(!kod)return
-      if(nowy&&!confirm('Zapisz ten klucz w bezpiecznym miejscu poza telefonem. Po zamknięciu nie pokażę go ponownie.\n\n'+kod+'\n\nZapisano klucz?'))return
-      const cel=await sejf(kod,owner,localStorage)
-      const wartosci=nowy?null:await cel.czytaj()
-      if(await kto()!==owner||!pole.isConnected||document.hidden)throw Error()
-      if(wartosci){
-        pola.forEach((f,i)=>{f.value=wartosci[i]})
-        pola[1].dispatchEvent(new Event('input',{bubbles:true}))
-        info('Odzyskano szkic. Porównaj dziennik przed zapisaniem biegu.')
-      }
-      skrytka=cel
-      start.hidden=wroc.hidden=true
-      usun.hidden=false
-      if(nowy)zapisz()
-    }catch{info('Sprawdź połączenie, konto, ważność szkicu i klucz. Nie zmieniono wpisu.')}
-    finally{start.disabled=wroc.disabled=false}
-  }
-  start.onclick=()=>otworz(true)
-  wroc.onclick=()=>otworz(false)
-  async function zakoncz(){
-    if(!skrytka)return
+  if(pole.closest('dialog')||pole.open)przygotuj()
+  else pole.addEventListener('toggle',()=>{if(pole.open)przygotuj()})
+  return async()=>{
     const cel=skrytka
+    if(!cel)return
     skrytka=null
     numer++
-    kolejka=kolejka.then(()=>{
-      return serial(cel,()=>cel.usun()).then(()=>{
-      info('Usunięto kopię. Wpis jest tylko w formularzu.')
-      usun.hidden=true
-      start.hidden=wroc.hidden=false
-      })
-    }).catch(utrata)
+    kolejka=kolejka.then(()=>serial(cel,()=>cel.istnieje()&&cel.usun())).then(()=>info('')).catch(utrata)
     return kolejka
   }
-  usun.onclick=()=>{if(confirm('Usunąć zaszyfrowaną kopię z tego urządzenia?'))zakoncz()}
-  return zakoncz
 }

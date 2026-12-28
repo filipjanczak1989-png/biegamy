@@ -77,7 +77,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  const stan=()=>root.dataset.ekran||DOM
  const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:(ludzie.includes(stan())||stan()==='Profil')?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
- function dodaj(data){
+ function dodaj(data,przywroc=false){
    if(data>dzien)data=dzien
    const okno=el(root,'dialog','','pf-add')
    okno.setAttribute('aria-label','Dodaj aktywność')
@@ -140,6 +140,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        return sekcja(typ,kto,null,false,opcje?.pytanie)
      }
    })
+   if(przywroc)okno.querySelector('.reczny').dataset.przywroc='tak'
    okno.querySelector('details').open=true
    const dataBiegu=okno.querySelector('input[type=date]')
    dataBiegu.value=data||dzien
@@ -292,6 +293,17 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    el(gora,'h1',pora==='Wieczór'?'Dobry wieczór':'Dzień dobry')
    el(gora,'span',dzienPl(dzien))
    powrotZWorld(widok)
+   // Bieg wpisany, a nie zapisany: po utracie sieci, zamknięciu aplikacji albo rozładowaniu telefonu czeka tutaj.
+   if(document.querySelector('meta[name=one-alpha]')){
+     const miejsce=el(widok,'div')
+     import('/szkic.mjs').then(m=>m.niedokonczony(api)).then(bieg=>{
+       if(!bieg||!miejsce.isConnected)return miejsce.remove()
+       miejsce.className='pf-start pf-niedokonczony'
+       el(miejsce,'h2','Niedokończony bieg')
+       el(miejsce,'p',bieg+'. Nie ma go jeszcze w dzienniku.')
+       btn(miejsce,'Dokończ bieg',()=>dodaj(undefined,true),'pf-primary')
+     }).catch(()=>miejsce.remove())
+   }
    const grid=el(widok,'div','','pf-grid'),hero=el(grid,'section','','pf-hero')
    el(hero,'small',wynik?'Wynik dnia':pora==='Wieczór'?'Na koniec dnia':'Twój dzień')
    el(hero,'h2',tytul);el(hero,'p',opisDnia)

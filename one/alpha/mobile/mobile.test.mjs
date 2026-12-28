@@ -104,3 +104,24 @@ test('Brak postępu, anulowanie, HTTP 503 i pełna ponowna kontrola',async()=>{
  const r=await zweryfikuj(b,p=>plik('plik',p.endsWith('css')?'text/css':'text/javascript'))
  assert.equal(r.pliki,5)
 })
+
+test('kanał wydań: lekki numer zmienia się razem z wydaniem, pliki wersji zostają w pamięci, a wykaz nigdy',async t=>{
+ const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs'),{tmpdir}=await import('node:os'),{join}=await import('node:path')
+ const dir=mkdtempSync(join(tmpdir(),'one-kanal-')),plik=join(dir,'wydanie.json'),opis=JSON.parse(readFileSync(new URL('przyklad.json',import.meta.url)))
+ t.after(()=>rmSync(dir,{recursive:true}))
+ writeFileSync(plik,JSON.stringify(opis))
+ const {mobilne}=await import('./serwer.mjs'),app=aplikacja('Laboratorium')
+ app.przygotuj({alpha:true})
+ const k=mobilne(plik,{pliki:new Map([['/panel.mjs','panel.mjs'],['/styl.css','styl.css']]),tresc:()=>'a{}',katalog:'const BADGES=[]',app,moduly:{adres:()=>null},
+  publicznie:{plik:()=>({tresc:'b{}'})},skladnik:(q,r)=>r.end('c')})
+ const pobierz=url=>{let w={};assert.ok(k.obsluz({method:'GET',url,headers:{}},{writeHead:(kod,h)=>{w={kod,h};return {end:b=>{w.b=b}}}}),url);return w}
+ const a=JSON.parse(pobierz('/alpha/release').b),n=pobierz('/alpha/numer')
+ assert.deepEqual(JSON.parse(n.b),{build:a.build,sequence:1})
+ assert.deepEqual([pobierz('/alpha/release').h['Cache-Control'],n.h['Cache-Control']],['no-store','no-store'])
+ assert.match(pobierz('/alpha/v/'+a.build+'/styl.css').h['Cache-Control'],/immutable/)
+ writeFileSync(plik,JSON.stringify({...opis,version:'1.0.1',sequence:2}))
+ const nowy=JSON.parse(pobierz('/alpha/numer').b)
+ assert.deepEqual([nowy.sequence,nowy.build===a.build],[2,false])
+ writeFileSync(plik,JSON.stringify({...opis,version:'1.0.2',sequence:1}))
+ assert.equal(pobierz('/alpha/numer').kod,503)
+})

@@ -39,7 +39,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   if(globalThis.document?.querySelector?.('meta[name=one-alpha]')){
     import('/szkic.mjs').then(({szkic})=>{
       zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj],api)
-    }).catch(()=>el(pole,'p','Ochrona szkicu niedostępna. Zamknięcie aplikacji może usunąć wpis.'))
+    }).catch(()=>el(pole,'p','Nie mogę teraz zachować kopii wpisu. Nie zamykaj formularza przed zapisem.'))
   }
   const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
   nagrody.type='checkbox'

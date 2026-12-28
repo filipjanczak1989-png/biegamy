@@ -538,7 +538,10 @@ const beta=globalThis.document?.documentElement?.hasAttribute('data-beta')??fals
 const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','401':'Sesja wygasła. Zaloguj się ponownie.'}
 // Jedna karta. Bez serializacji pól, ponownego wysyłania i zapisu na dysku.
 let schowek=null,edycja=null
-const zmieniono=()=>edycja&&root.contains(edycja)
+// Zmianą jest wartość inna niż ta, od której zaczęła się edycja. Puste pole rozmowy po wysłaniu i cofnięta zmiana niczego nie wstrzymują.
+const poczatkowe=new WeakMap(),wartosc=f=>['checkbox','radio'].includes(f.type)?String(f.checked):f.value
+root.addEventListener('focusin',e=>{if(e.target.matches('textarea,select,input')&&!poczatkowe.has(e.target))poczatkowe.set(e.target,wartosc(e.target))})
+const zmieniono=()=>edycja&&root.contains(edycja)&&(wartosc(edycja)!==(poczatkowe.get(edycja)??null)||[...root.querySelectorAll('textarea,select,input')].some(f=>f!==edycja&&poczatkowe.has(f)&&wartosc(f)!==poczatkowe.get(f)))
 root.addEventListener('input',e=>{
   if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])')){
     edycja=e.target
@@ -548,9 +551,13 @@ root.addEventListener('input',e=>{
 globalThis.addEventListener?.('beforeunload',e=>{
   if(schowek||zmieniono()){e.preventDefault();e.returnValue=true}
 })
+const wspolneUrzadzenie=()=>{try{return localStorage.getItem('one-wspolne-urzadzenie')==='1'}catch{return true}}
 function ukryjSzkic(niepewny=false){
   if(!zmieniono()||schowek||!sesja||root.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
-  const nr=generacja,id=sesja,v=rewizja,koniec=Date.now()+300000
+  const nr=generacja,id=sesja,v=rewizja
+  // Pola wracają na ekran dopiero po sprawdzeniu tej samej sesji i tych samych uprawnień, więc limit czasu nie chroni przed następną osobą:
+  // kto ma czynną sesję, widzi całe konto. Zawodnik i trener mają czas do 12 godzin. Recepcja, właściciel i urządzenie oznaczone jako wspólne mają 5 minut.
+  const wlasne=['zawodnik','trener'].includes(root.dataset.rola??root.querySelector('[data-rola]')?.dataset.rola)&&!wspolneUrzadzenie(),limit=wlasne?43200000:300000,koniec=Date.now()+limit
   const formularz=root.querySelector('dialog[open]')
   const kopia=edycja?.closest('.reczny')
   formularz?.removeAttribute('open')
@@ -562,13 +569,13 @@ function ukryjSzkic(niepewny=false){
   const karta=el(root,'section','','pf-odzysk')
   el(karta,'h1',niepewny?'Zapis niepotwierdzony':'Formularz nie jest zapisany')
   el(karta,'p',niepewny?'Nie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.':'Nie wyślę pól automatycznie. Sprawdź stan ochrony poniżej.')
-  el(karta,'strong','Nie zamykaj ani nie odświeżaj tej karty.')
+  if(kopia?.dataset.kopia!=='tak')el(karta,'strong','Nie zamykaj ani nie odświeżaj tej karty.')
   const ochrona=el(karta,'p')
   const czas=el(karta,'p')
   const pozostalo=()=>{
     const s=Math.max(0,Math.ceil((koniec-Date.now())/1000))
-    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Prywatna kopia pozostanie. Po zalogowaniu otwórz Dodaj aktywność i przywróć bieg.':'Sprawdź połączenie przed upływem czasu.'
-    czas.textContent='Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Dotyczy schowka karty. Wylogowanie lub zmiana dostępu usunie pola z karty.'
+    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Bieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ekranu Dzisiaj.':wlasne?'Nic nie znika. Wróć, gdy będzie sieć.':'Sprawdź połączenie przed upływem czasu.'
+    czas.textContent=wlasne?'Formularz czeka w tej karcie do '+new Date(koniec).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'. Wylogowanie albo zmiana dostępu usunie go z karty.':'Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Dotyczy schowka karty. Wylogowanie lub zmiana dostępu usunie pola z karty.'
   }
   pozostalo()
   const siec=el(karta,'p')
@@ -580,12 +587,13 @@ function ukryjSzkic(niepewny=false){
   const odrzuc=()=>{
     if(schowek!==rekord)return
     wyczysc()
-    el(root,'h2',kopia?.dataset.kopia==='tak'?'Otwórz Dodaj aktywność i przywróć prywatny szkic':'Szkic został usunięty')
+    el(root,'h2',kopia?.dataset.kopia==='tak'?'Twój bieg jest zachowany':'Szkic został usunięty')
+    if(kopia?.dataset.kopia==='tak')el(root,'p','Zaloguj się i wybierz „Dokończ bieg” na ekranie Dzisiaj.')
     el(root,'p','Sprawdź, czy wpis jest w dzienniku. Jeśli go tam nie ma, wprowadź dane ponownie.')
     przycisk(root,'Sprawdź dostęp',pokaz)
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
   }
-  const timer=setTimeout(odrzuc,300000),zegar=setInterval(pozostalo,1000)
+  const timer=setTimeout(odrzuc,limit),zegar=setInterval(pozostalo,1000)
   const rekord=schowek={zakoncz(){clearTimeout(timer);clearInterval(zegar);lacze.abort()}}
   przycisk(root,'Odzyskaj formularz',async()=>{
     let k

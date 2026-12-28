@@ -10,7 +10,7 @@ import {rachunek} from './rachunek.mjs'
 import {szczegol,zdanieWatku} from './watek.mjs'
 import {nazwyZrodel} from './kontekst.mjs'
 import {odprawa} from './glos.mjs'
-import {kalendarzowe,mojKarnet,ostatniBieg,pierwszyDzien,poTreningu,tempoDnia} from './poczatek.mjs'
+import {kalendarzowe,mojKarnet,ostatniBieg,pierwszyDzien,poTreningu,tempoDnia,cwiczenie} from './poczatek.mjs'
 
 const lok=(tresc,wiecej={})=>({tresc,zrodlo:'lokalna',...wiecej}),pomoc=tresc=>({tresc,zrodlo:'brak'})
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
@@ -419,6 +419,8 @@ export async function wprost(T,oryginal,daj,{osobowosc,model=false,prywatnie=fal
   if(p)return p
   const kiedy=kalendarzowe(t,daj)
   if(kiedy)return pomoc(kiedy)
+  const ruch=osobowosc==='recepcjonista'?null:cwiczenie(t)
+  if(ruch)return pomoc(ruch+' Szczegóły ustala trener.')
   const g=granica(t,osobowosc)
   if(g){
     // „Skąd to wiesz?”: gdy wiadomo, co silnik przeczytał do poprzedniej odpowiedzi, mówi dokładnie o tym, a nie o wszystkim, co umie czytać.

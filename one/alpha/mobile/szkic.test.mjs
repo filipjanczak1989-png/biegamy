@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {kontekst,nowyKod,sejf,sprzataj} from './szkic.mjs'
+import {kontekst,nowyKod,sejf,sprzataj,niedokonczony,wspolne} from './szkic.mjs'
 const osoba=(konto='f',org='x')=>kontekst({konto,org,rola:'zawodnik'})
 const pola=['2026-03-01','09:00','12.7','88','50','','prywatny tekst']
 function pamiec(){
@@ -78,4 +78,29 @@ test('kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy bł�
  assert.deepEqual(Object.keys(wynik).sort(),['kod','owner'])
  assert.equal(wynik.owner,kontekst(k))
  assert.match(wynik.kod,/^[a-f0-9]{32}$/)
+})
+
+test('bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta',()=>{
+ const k={org:'lab',konto:'test',rola:'zawodnik',rewizja:2},{kod,owner}=kluczSzkicu(k,2,undefined)
+ assert.match(kod,/^[a-f0-9]{32}$/)
+ assert.equal(kluczSzkicu(k,2,undefined).kod,kod)
+ assert.notEqual(kluczSzkicu({...k,konto:'inny'},2,undefined).kod,kod)
+ assert.equal(owner,kontekst(k))
+ for(const rola of ['trener','pracownik','wlasciciel'])assert.throws(()=>kluczSzkicu({...k,rola},2,undefined),{kod:403})
+})
+test('ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania',async()=>{
+ const p=pamiec(),pytania=[]
+ const jako=konto=>async typ=>{pytania.push(typ);const k={org:'lab',konto,rola:'zawodnik',rewizja:1};return typ==='kontekst'?k:kluczSzkicu(k,1,undefined)}
+ assert.equal(await niedokonczony(jako('kasia'),p),null)
+ assert.deepEqual(pytania,[])
+ const {kod,owner}=await jako('kasia')('kluczSzkicu')
+ await (await sejf(kod,owner,p)).zapisz(['2026-12-28','18:50','7.31','43','0','Tempo'])
+ assert.equal(await niedokonczony(jako('kasia'),p),'7,31 km · 43 min · 28 grudnia')
+ assert.equal(await niedokonczony(jako('filip'),p),null)
+ assert.equal(await niedokonczony(async()=>{throw Error('401')},p),null)
+ // Podmieniona odpowiedź serwera z kluczem innej osoby niczego nie otwiera.
+ assert.equal(await niedokonczony(async typ=>typ==='kontekst'?{org:'lab',konto:'filip',rola:'zawodnik'}:{kod,owner},p),null)
+ p.setItem('one-wspolne-urzadzenie','1')
+ assert.ok(wspolne(p))
+ assert.equal(await niedokonczony(jako('kasia'),p),null)
 })
