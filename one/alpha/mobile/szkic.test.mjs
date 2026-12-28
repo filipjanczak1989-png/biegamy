@@ -40,3 +40,28 @@ test('JAN-003 • konflikt kart, brak miejsca i usunięcie',async()=>{
  a.usun()
  assert.equal(JSON.stringify(p),'{}')
 })
+
+import {kluczSzkicu} from './klucz.mjs'
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {randomBytes} from 'node:crypto'
+test('Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy',async t=>{
+ const d=mkdtempSync(join(tmpdir(),'szkic-')),plik=join(d,'test')
+ t.after(()=>rmSync(d,{recursive:true}))
+ writeFileSync(plik,randomBytes(32),{mode:0o600})
+ const osoba={org:'x',konto:'k',rola:'zawodnik',rewizja:1}
+ const otworz=(p={})=>kluczSzkicu({...osoba,...p},1,plik)
+ const {kod,owner}=otworz()
+ assert.equal(kontekst(osoba),owner)
+ for(const p of [{rewizja:2},{rola:'trener'},{konto:''}])assert.throws(()=>otworz(p))
+ const store=pamiec()
+ await (await sejf(kod,owner,store,()=>0)).zapisz(pola)
+ for(const p of [{konto:'f'},{org:'y'}]){
+   const obcy=otworz(p)
+   await assert.rejects((await sejf(obcy.kod,obcy.owner,store,()=>1)).czytaj())
+ }
+ for(const s of [30,300,310,900,1800,3600,86400]){
+   assert.deepEqual(await (await sejf(otworz().kod,owner,store,()=>s*1000)).czytaj(),pola)
+ }
+})

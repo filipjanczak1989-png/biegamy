@@ -403,6 +403,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         wynik=p.otworz(k.id,org,rola)
       }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)
       else if(typ==='wyjdz') {p.zamknij(sesja);wynik=true}
+      else if(typ==='kluczSzkicu'&&telefon&&tozsamosc){
+        res.setHeader('Cache-Control','private, no-store')
+        const k=p.kontekst(sesja)
+        wynik=wymagany('./alpha/mobile/klucz.mjs').kluczSzkicu(k,rewizja)
+      }
       else if(typ==='kontekst') wynik=p.kontekst(sesja)
       else if(typ==='wyzwania'){
         p.wykonaj(sesja,'wlasne')

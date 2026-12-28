@@ -520,7 +520,7 @@ async function wywolajOne(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['kluczSzkicu','teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -548,6 +548,7 @@ function ukryjSzkic(niepewny=false){
   if(!zmieniono()||schowek||!sesja||root.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
   const nr=generacja,id=sesja,v=rewizja,koniec=Date.now()+300000
   const formularz=root.querySelector('dialog[open]')
+  const kopia=edycja?.closest('.reczny')
   formularz?.removeAttribute('open')
   const zawartosc=[...root.childNodes],menu=[...pasek.childNodes],skryte=skroty?.hidden
   root.replaceChildren()
@@ -556,12 +557,14 @@ function ukryjSzkic(niepewny=false){
   stan.textContent=''
   const karta=el(root,'section','','pf-odzysk')
   el(karta,'h1',niepewny?'Zapis niepotwierdzony':'Formularz nie jest zapisany')
-  el(karta,'p',niepewny?'Nie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.':'Pola są tylko w tej karcie. Nie wyślę ich automatycznie.')
+  el(karta,'p',niepewny?'Nie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.':'Nie wyślę pól automatycznie. Sprawdź stan ochrony poniżej.')
   el(karta,'strong','Nie zamykaj ani nie odświeżaj tej karty.')
+  const ochrona=el(karta,'p')
   const czas=el(karta,'p')
   const pozostalo=()=>{
     const s=Math.max(0,Math.ceil((koniec-Date.now())/1000))
-    czas.textContent='Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Wylogowanie lub zmiana dostępu też usunie pola.'
+    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Prywatna kopia pozostanie. Po zalogowaniu otwórz Dodaj aktywność i przywróć bieg.':'Sprawdź połączenie przed upływem czasu.'
+    czas.textContent='Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Dotyczy schowka karty. Wylogowanie lub zmiana dostępu usunie pola z karty.'
   }
   pozostalo()
   const siec=el(karta,'p')
@@ -573,7 +576,7 @@ function ukryjSzkic(niepewny=false){
   const odrzuc=()=>{
     if(schowek!==rekord)return
     wyczysc()
-    el(root,'h2','Szkic został usunięty')
+    el(root,'h2',kopia?.dataset.kopia==='tak'?'Otwórz Dodaj aktywność i przywróć prywatny szkic':'Szkic został usunięty')
     el(root,'p','Sprawdź, czy wpis jest w dzienniku. Jeśli go tam nie ma, wprowadź dane ponownie.')
     przycisk(root,'Sprawdź dostęp',pokaz)
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
