@@ -303,7 +303,7 @@ export async function otworz({scena,pas,api,port,idz}){
  }
  function wizytowka(a){
   h(a,'Kto to widzi?')
-  t(a,'Profil prywatny. W laboratorium osoba z kodem widzi tylko zatwierdzone pola. To samo ograniczenie dotyczy znajomego i trenera.')
+  t(a,'Profil prywatny. Osoba z kodem widzi tylko zatwierdzone pola. To samo ograniczenie dotyczy znajomego i trenera.')
   const s=wybor(a,'Podgląd',['Ja','Znajomy','Trener','Osoba z zewnątrz'],3)
   const r=box(a),pokaz=async()=>{
    r.replaceChildren()
@@ -483,7 +483,7 @@ export async function otworz({scena,pas,api,port,idz}){
     for(const i of [0,2,3,5,6])btn(nav,strony[i][0],()=>render(i))
     nav.append(mobil)
   }else for(const [i,[n]] of strony.entries())btn(nav,n,()=>render(i))
-  el(root,'small',d.archiwum.length?'Próba • One oraz syntetyczne archiwum do listopada 2026. Rekordy i medale tylko z One.':'Źródło wyników · Twój dziennik')
+  el(root,'small',d.archiwum.length?'Dane przykładowe • One oraz archiwum do listopada 2026. Rekordy i medale tylko z One.':'Źródło wyników · Twój dziennik')
   render(0)
  }catch(e){blad(e)}
 }

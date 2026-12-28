@@ -32,7 +32,7 @@ export function redakcja(root,u,admin,zapisz){
 export function kierunek(root,u,a,zapisz){
  const s=el(root,'details')
  el(s,'summary','Jeden bieg · jedna ulica')
- el(s,'p','Wariant A w laboratorium. Pierwsza zgoda obejmuje także biegi z okresu ulicy. Zmiana wyboru dotyczy kolejnych wpisów w dzienniku. Przy imporcie grupowym wybór jednorazowy obejmuje pierwszy nowy bieg. Przed zapisem sprawdź termin i limit.')
+ el(s,'p','Pierwsza zgoda obejmuje także biegi z okresu ulicy. Zmiana wyboru dotyczy kolejnych wpisów w dzienniku. Przy imporcie grupowym wybór jednorazowy obejmuje pierwszy nowy bieg. Przed zapisem sprawdź termin i limit.')
  el(s,'p','Kilometry wirtualne nie są doliczane. Dystans nie oznacza wpłaty. Po wycofaniu zgody wcześniejsze biegi nie przenoszą się na inną ulicę.')
  if(u.moj){
   for(const [op,n] of [['domyslna','Domyślna'],['nastepna','Tylko następny bieg']]){
@@ -66,7 +66,7 @@ export function swieto(root,u,kolor){
   miejsce.replaceChildren()
   const s=el(miejsce,'section','','so-karta so-swieto')
   const film=n==='Rozwój ulicy',meta=n==='Uroczyste otwarcie'
-  el(s,'small',proba?'SYMULACJA  /  BEZ ZAPISU':'WSPÓLNY ETAP  /  LABORATORIUM')
+  el(s,'small',proba?'SYMULACJA  /  BEZ ZAPISU':'WSPÓLNY ETAP  /  DANE PRZYKŁADOWE')
   btn(s,'Pomiń',()=>miejsce.replaceChildren())
   el(s,'h2',n);el(s,'strong',d.nazwa)
   const c=el(s,'canvas');c.width=1120;c.height=648;c.setAttribute('aria-label',d.nazwa+' · '+n)

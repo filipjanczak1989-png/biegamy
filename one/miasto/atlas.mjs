@@ -5,7 +5,7 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false,szlak}={}){
  const z=m.ulica,u=m.udzial||z,znane=Number.isFinite(z?.metry)&&z.celM>0
  const p=znane?Math.min(z.metry/z.celM,1):null
  const s=el(root,'section','','bm-atlas')
- el(s,'small',lab?'MAKIETA  /  SCENARIUSZ LABORATORYJNY':'MIASTO DOBRA  /  WIRTUALNA BUDOWA')
+ el(s,'small',lab?'MAKIETA  /  DANE PRZYKŁADOWE':'MIASTO DOBRA  /  WIRTUALNA BUDOWA')
  el(s,'h2',u?.nazwa||'Miasto Dobra')
  const metry=el(s,'div','','bm-metry')
  if(znane){

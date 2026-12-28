@@ -25,7 +25,7 @@ export function wspomnienia(s){
   const a=mapa.get(id);a.dni.add(dzien(b));a.m+=b.metry;a.n++
  }
  const top=[...miesiace].sort((a,b)=>b[1].dni.size-a[1].dni.size)[0]
- if(top)w.push({id:'regularny',n:'Najwięcej dni z biegiem',k:top[0],v:String(top[1].dni.size)+' dni'})
+ if(top)w.push({id:'regularny',n:'Najwięcej dni z biegiem',k:top[0],v:top[1].dni.size===1?'1 dzień':top[1].dni.size+' dni'})
  for(const mapa of [lata,miesiace])for(const [id,a] of [...mapa].reverse())w.push({id,n:id.length===4?'Rok '+id:'Miesiąc '+id,k:a.n+' treningów · '+a.dni.size+' dni',v:km(a.m)})
  return w
 }

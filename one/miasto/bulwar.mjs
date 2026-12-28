@@ -284,7 +284,7 @@ export async function bulwar(root,api,medale){
  }
  function plan(){
   const n=el(ramka,'div','','uf-top')
-  el(n,'small','BIEGAMY   /   LABORATORIUM   /   DANE SYNTETYCZNE')
+  el(n,'small','BIEGAMY   /   DANE PRZYKŁADOWE')
   el(n,'h2','Miasto Dobra')
   el(n,'p','Wirtualne ulice · '+lista.length+'   /   Każdy kilometr zostawia ślad.')
   const przyciski=el(n,'div','','uf-tools')
@@ -320,7 +320,7 @@ export async function bulwar(root,api,medale){
   const d=u.d,id=u.id,wersja=u.wersja
   const top=el(ramka,'div','','uf-tools')
   btn(top,'← Plan miasta',()=>otworz(plan))
-  el(top,'small','POLE '+(d.miejsce+1)+'   /   '+stan(u).toUpperCase()+'   /   LABORATORIUM')
+  el(top,'small','POLE '+(d.miejsce+1)+'   /   '+stan(u).toUpperCase()+'   /   DANE PRZYKŁADOWE')
   tablica(ramka,d)
   const opis=el(ramka,'p',d.opis)
   opis.className='uf-lead'
