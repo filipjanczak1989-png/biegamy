@@ -2,7 +2,24 @@ from ledger import *
 from playwright.sync_api import expect
 
 
-def recover(root, out):
+def recover(root, out, private=False):
+    if not private:
+        return execute(root, out, False)
+    with tempfile.TemporaryDirectory() as temp:
+        secret = Path(temp) / "synthetic"
+        secret.write_bytes(os.urandom(32))
+        previous = os.environ.get("BM_ALPHA_DRAFT_SECRET")
+        os.environ["BM_ALPHA_DRAFT_SECRET"] = str(secret)
+        try:
+            return execute(root, out, True)
+        finally:
+            if previous is None:
+                os.environ.pop("BM_ALPHA_DRAFT_SECRET", None)
+            else:
+                os.environ["BM_ALPHA_DRAFT_SECRET"] = previous
+
+
+def execute(root, out, private):
     sha = git(root, "rev-parse", "HEAD")
     verify(root, sha)
     manifest = json.loads(
@@ -11,7 +28,7 @@ def recover(root, out):
     os.environ["BM_ONE_ALPHA"] = str((out / "release.json").resolve())
     out.mkdir()
     put(out / "release.json", dict(manifest, sha=sha))
-    d = dict(sha=sha, status="BLOCKED")
+    d = dict(sha=sha, status="BLOCKED", private=private)
     try:
         with tempfile.TemporaryDirectory() as home, studio(
             root, home
@@ -40,15 +57,19 @@ def recover(root, out):
 
             def form():
                 click(re.compile("^Dodaj( aktywność)?$"))
-                p.locator(".alpha-szkic summary").click()
+                if not private:
+                    p.locator(".alpha-szkic summary").click()
                 p.get_by_text("Sekundy i rodzaj biegu", exact=True).filter(
                     visible=True
                 ).first.click()
 
             form()
-            click("Włącz ochronę")
+            click("To moje prywatne urządzenie" if private else "Włącz ochronę")
             status = p.locator(".alpha-szkic [role=status]")
-            expect(status).to_contain_text("zaszyfrowany", timeout=12000)
+            expect(status).to_contain_text(
+                "Ochrona prywatna włączona" if private else "zaszyfrowany",
+                timeout=15000,
+            )
             fields = [
                 p.locator("[data-pole=dystans]:visible").first,
                 p.get_by_label("Czas (minuty)", exact=True).filter(visible=True).first,
@@ -60,6 +81,7 @@ def recover(root, out):
                     f.select_option(v)
                 else:
                     f.fill(v)
+            expect(status).to_contain_text("zaszyfrowany", timeout=12000)
             p.wait_for_timeout(1200)
             d["before"] = [f.input_value() for f in fields]
             click("Sprawdź bieg")
@@ -77,7 +99,7 @@ def recover(root, out):
             if p.locator(".osoby article").count():
                 login(p, "Kasia", "Wejdź")
             form()
-            click("Odzyskaj szkic")
+            click("Przywróć mój bieg" if private else "Odzyskaj szkic")
             p.wait_for_timeout(2200)
             d["message"] = status.inner_text()
             d["restored"] = [f.input_value() for f in fields]
@@ -88,7 +110,11 @@ def recover(root, out):
                 and d["before"]
                 == d["restored"]
                 == ["7.31", "43", "Tempo", "Zielony most"]
-                and d["message"].startswith("Odzyskano szkic.")
+                and d["message"].startswith(
+                    "Zapisano lokalny szkic. Odzyskano pola."
+                    if private
+                    else "Odzyskano szkic."
+                )
                 else "FAIL"
             )
             b.close()
@@ -97,4 +123,4 @@ def recover(root, out):
 
 
 if __name__ == "__main__":
-    recover(Path(sys.argv[1]), Path(sys.argv[2]))
+    recover(Path(sys.argv[1]), Path(sys.argv[2]), "--private" in sys.argv)

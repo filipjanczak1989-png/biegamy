@@ -1,9 +1,15 @@
 from ledger import *
 
 
-def draft(root, out, sha):
+def draft(root, out, sha, alpha=False):
     verify(root, sha)
     out.mkdir(parents=True)
+    if alpha:
+        manifest = json.loads(
+            (root / "one/alpha/mobile/wydanie.json").read_text(encoding="utf8")
+        )
+        put(out / "release.json", dict(manifest, sha=sha))
+        os.environ["BM_ONE_ALPHA"] = str((out / "release.json").resolve())
     d = dict(sha=sha, start=time.time())
     with tempfile.TemporaryDirectory() as home, studio(
         root, home
@@ -41,4 +47,9 @@ def draft(root, out, sha):
 
 
 if __name__ == "__main__":
-    draft(Path(sys.argv[1]), Path(sys.argv[2]), git(sys.argv[1], "rev-parse", "HEAD"))
+    draft(
+        Path(sys.argv[1]),
+        Path(sys.argv[2]),
+        git(sys.argv[1], "rev-parse", "HEAD"),
+        "--alpha" in sys.argv,
+    )

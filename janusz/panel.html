@@ -13,7 +13,7 @@ header{border-bottom:1px solid #cdd1ce;padding-bottom:18px}strong{letter-spacing
 const $=s=>document.querySelector(s),set=(id,t)=>$('#'+id).textContent=t
 let selected=null,cache=''
 function node(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-const labels={janusz2:'Odbiór Janusz II',week:'Siedem dni',blind:'100 rozmów',recovery:'Odzyskaj szkic',voice_lab:'Próba głosu',standard:'Sprawdź aplikację',express:'Szybki odbiór',full:'Pełny odbiór',night:'Test nocny',delivery:'Aktualizacja A → B → C',phones:'Sprawdź telefon',coach:'Przepytaj Wiesława',world:'Sprawdź World',mirror:'Sprawdź lustro',chaos:'Próby odporności',self:'Samokontrola',release:'Kwalifikuj wydanie'}
+const labels={candidate:'Personal Alpha II',private:'Prywatny szkic',alpha_draft:'Schowek karty',paired:'Parowanie HTTPS',janusz2:'Odbiór Janusz II',week:'Siedem dni',blind:'100 rozmów',recovery:'Odzyskaj szkic',voice_lab:'Próba głosu',standard:'Sprawdź aplikację',express:'Szybki odbiór',full:'Pełny odbiór',night:'Test nocny',delivery:'Aktualizacja A → B → C',phones:'Sprawdź telefon',coach:'Przepytaj Wiesława',world:'Sprawdź World',mirror:'Sprawdź lustro',chaos:'Próby odporności',self:'Samokontrola',release:'Kwalifikuj wydanie'}
 for(const [mode,label] of Object.entries(labels)){
  const b=node($('#controls'),'button',label);b.dataset.mode=mode
  b.onclick=async()=>{const r=await fetch('/start/'+mode,{method:'POST',headers:{'X-Janusz':'__TOKEN__'}});set('error',r.ok?'':'Nie rozpoczęto próby • '+r.status);selected=null;refresh()}

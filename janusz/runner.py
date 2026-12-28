@@ -6,7 +6,19 @@ from watch import read, digest, inspect
 from checks import violations
 import argparse, uuid, signal, shutil
 
-NEW = ["journey", "week", "blind", "recovery", "lab", "channel", "ui_lab", "voice_lab"]
+NEW = [
+    "destination",
+    "private",
+    "alpha_draft",
+    "journey",
+    "week",
+    "blind",
+    "recovery",
+    "lab",
+    "channel",
+    "ui_lab",
+    "voice_lab",
+]
 EXPRESS = ["start"]
 STANDARD = EXPRESS + ["Filip", "Kasia", "trainer", "ledger", "explore"]
 FULL = (
@@ -40,9 +52,40 @@ MODES = {
     "mirror": ["mirror"],
     "chaos": ["ledger", "draft", "beyond"],
 }
+MODES["paired"] = ["paired"]
+MODES["candidate"] = [
+    "destination",
+    "alpha_draft",
+    "private",
+    "recovery",
+    "ledger",
+    "identity",
+    "Filip",
+    "Kasia",
+    "paired",
+    "delivery",
+    "blind",
+    "voice_lab",
+    "journey",
+    "week",
+    "channel",
+    "lab",
+    "ui_lab",
+    "one",
+    "world",
+    "mirror",
+    "studio",
+]
+MODES["release"] = MODES["release"] + ["paired"]
 MODES.update({j: [j] for j in set(FULL + ["pwa"]) if j not in MODES})
 MODES["janusz2"] = ["ledger", "draft"] + NEW
 SCOPE = {
+    "private": "KP",
+    "alpha_draft": "KP",
+    "week": "EFK",
+    "journey": "CE",
+    "blind": "I",
+    "recovery": "KP",
     "start": "ABCQ",
     "Filip": "CDEFIK",
     "Kasia": "DEFJ",
@@ -77,7 +120,19 @@ def worker(job, root, out, sha):
     from suites import suites_run, suites
 
     verify(root, sha)
-    if job in NEW:
+    if job == "paired":
+        from paired import paired
+
+        paired(root, out, sha)
+    elif job == "private":
+        from recovery import recover
+
+        recover(root, out, True)
+    elif job == "alpha_draft":
+        from draft import draft
+
+        draft(root, out, sha, True)
+    elif job in NEW:
         cmd = [sys.executable, HERE / (job + ".py"), root, out]
         if job in ["blind", "voice_lab"]:
             out.mkdir()
@@ -175,6 +230,42 @@ def worker(job, root, out, sha):
 def findings(job, path, sha=None):
     from assurance import validate, draft_issue
 
+    if job == "identity":
+        d = read(path / "identity.json")
+        if (
+            d["sha"] != sha
+            or not d.get("end")
+            or [r["user"] for r in d["users"]]
+            != ["Ania Jarzębina", "Marta Wierzba", "Igor Modrzew"]
+        ):
+            raise ValueError("Niepełny odczyt Identity")
+        return [
+            ["P1", "JAN-002 • " + r["user"]] for r in d["users"] if r["status"] != 200
+        ]
+    if job == "paired":
+        d = read(path / "paired.json")
+        if d["sha"] != sha or d["status"] != "PASS":
+            raise ValueError("Brak wyników HTTPS")
+        return []
+    if job == "destination":
+        for name, expected in [("clean", "PASS"), ("wrong", "FAIL")]:
+            r = read(path / (name + ".json"))
+            if not (
+                r["sha"] == sha
+                and r["hits"] > 0
+                and r["duration"] in r["card"]
+                and r["status"] == expected
+                and all(
+                    (v in r["screen"].splitlines()) == (name == "clean")
+                    for v in [r["pace"], r["duration"]]
+                )
+            ):
+                raise ValueError("Brak rozróżnienia kart")
+        return []
+    if job == "private":
+        job = "recovery"
+    if job == "alpha_draft":
+        job = "draft"
     if job in NEW:
         return validate(job, path, sha)
     if job == "delivery":
@@ -183,6 +274,12 @@ def findings(job, path, sha=None):
         return read(path / "trace.json")["issues"]
     if job in ("Filip", "Kasia"):
         d = read(path / "exam.json")
+        if (
+            d["sha"] != sha
+            or not d.get("end")
+            or len(d["steps"]) != (6 if job == "Filip" else 8)
+        ):
+            raise ValueError("Niepełny egzamin")
         issues = [["review", x["title"]] for x in d["steps"] if not x.get("completed")]
         if d.get("duration", 999) > 120 and job == "Filip":
             issues.append(["review", "120 s"])
@@ -251,6 +348,23 @@ def stop(proc):
     proc.wait()
 
 
+def outcome(row):
+    job = row["job"]
+    return (
+        "BLOCKED"
+        if row["status"] != "DONE"
+        else (
+            "FAIL"
+            if any(p.startswith("P") for p, _ in row["issues"])
+            else (
+                "REVIEW"
+                if row["issues"] or job not in NEW + ["ledger", "identity", "paired"]
+                else "PASS"
+            )
+        )
+    )
+
+
 def batch(root, base, sha, mode, resume=None):
     verify(root, sha)
     work = base / (time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6])
@@ -306,6 +420,7 @@ def batch(root, base, sha, mode, resume=None):
                     prior.get("status") == "DONE"
                     and prior.get("job") == job
                     and prior.get("sha") == sha
+                    and prior.get("result") in {"PASS", "FAIL", "REVIEW"}
                     and prior.get("path") == path.name
                     and old.get("planned") == d["planned"]
                     and prior.get("files")
@@ -326,6 +441,7 @@ def batch(root, base, sha, mode, resume=None):
                     shutil.copytree(resume / path.name, path)
                     row.update(prior, reused=True)
                     row["issues"] = findings(job, path, sha)
+                    row["result"] = outcome(row)
                     pulse()
                     continue
             limit = {
@@ -378,17 +494,7 @@ def batch(root, base, sha, mode, resume=None):
             row.update(files=files, issues=findings(job, path, sha), status="DONE")
         except Exception as e:
             row.update(status="INCOMPLETE", error=str(e))
-        row["result"] = (
-            "BLOCKED"
-            if row["status"] != "DONE"
-            else (
-                "FAIL"
-                if any(p.startswith("P") for p, _ in row["issues"])
-                else (
-                    "REVIEW" if row["issues"] or job not in NEW + ["ledger"] else "PASS"
-                )
-            )
-        )
+        row["result"] = outcome(row)
         row["end"] = time.time()
         pulse()
     rows = []

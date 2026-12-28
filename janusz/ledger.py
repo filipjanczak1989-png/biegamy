@@ -46,7 +46,7 @@ def account(b, url, name, mobile=False):
 
     def call(typ, q=None):
         return p.evaluate(
-            """async body=>{const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return [r.status,await r.json()]}""",
+            """async body=>{const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json','X-One-API':'1'},body:JSON.stringify(body)});return [r.status,await r.json()]}""",
             {**auth, "typ": typ, "q": q or {}},
         )
 

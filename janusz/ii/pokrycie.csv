@@ -1,0 +1,111 @@
+﻿Nr,Cel,Janusz I,Janusz II,Próba II,Granica lub dowód
+1,Odczytaj dzisiejszy dystans,częściowy,częściowy,REVIEW,Filip • tekst planu bez niezależnej sumy
+2,Znajdź godzinę jutrzejszego startu,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+3,Otwórz ostatni trening,opis,pełny,PASS,destination • czas i tempo ostatniej karty oraz błędna karta w drugiej kopii
+4,Przejdź do pełnego układu tygodnia,częściowy,częściowy,REVIEW,Filip • tylko jutro
+5,Zmień preferowany ekran startowy,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+6,Sprawdź wiadomości od zawodników,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+7,Odczytaj postęp celu tygodniowego,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+8,Wróć do właściwej roli po zamknięciu karty,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+9,Zmień motyw na jasny,częściowy,częściowy,REVIEW,delivery • zmiana przez DOM
+10,Znajdź wersję One,częściowy,częściowy,REVIEW,channel • metadane bez oceny odnajdywania
+11,Zaplanuj własny trening,opis,częściowy,REVIEW,beta-plan-wykonanie • API
+12,Przenieś wtorkowe zajęcia na czwartek,częściowy,częściowy,REVIEW,Kasia • komunikat bez odczytu obu dni
+13,Pomiń jednostkę po chorobie,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+14,Przywróć pominięty trening,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+15,Skopiuj poprzedni tydzień,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+16,Ustaw cel objętościowy,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+17,Dodaj zawody docelowe,częściowy,częściowy,REVIEW,blind • zapis i ponowny odczyt API
+18,Zbuduj piramidę interwałów,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+19,Rozpisz rozgrzewkę,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+20,Wyślij plan do symulatora zegarka,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+21,Dodaj ręcznie 10 km,pełny,pełny,PASS,"ledger • 10 km, utrata odpowiedzi, powtórzenie i restart"
+22,Powiąż bieg z planem,częściowy,częściowy,REVIEW,beta-plan-wykonanie • API
+23,Skoryguj czas aktywności,częściowy,częściowy,REVIEW,beta-dziennik • korekta API
+24,Usuń omyłkowy wpis,częściowy,częściowy,REVIEW,beta-dziennik • wycofanie aktywności API
+25,Wpisz trening siłowy,częściowy,częściowy,REVIEW,beta-dziennik • API
+26,Zanotuj samopoczucie,pełny,pełny,PASS,Kasia • zapis oceny i ponowny odczyt notatki
+27,Dopisz prywatną uwagę,pełny,pełny,PASS,Kasia • własna notatka w dzienniku
+28,Udostępnij ocenę trenerowi,opis,częściowy,REVIEW,"integrity • pole dlaTrenera, brak potwierdzenia po stronie trenera"
+29,Importuj syntetyczny GPX,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+30,Rozpoznaj duplikat importu,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+31,Porównaj dwa biegi,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+32,Znajdź ostatni półmaraton,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+33,Odczytaj rekord z zawodów na 5 km,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+34,Sprawdź tempo pojedynczego okrążenia,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+35,Otwórz strefy tętna,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+36,Sprawdź obciążenie ostatnich siedmiu dni,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+37,Odczytaj sumę przewyższeń,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+38,Zobacz rozkład dyscyplin,częściowy,częściowy,REVIEW,beta-dziennik • grupy sportów
+39,Porównaj miesiące,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+40,Odczytaj najszybszy kilometr,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+41,Zapytaj Wiesława o formę,częściowy,częściowy,REVIEW,journey • tylko dojście do pola
+42,Poproś o propozycję zmiany planu,częściowy,częściowy,REVIEW,blind • sama rozmowa
+43,Odrzuć propozycję,częściowy,częściowy,REVIEW,blind • negacja bez potwierdzenia aktywnej propozycji
+44,Poproś o wyjaśnienie skrótu CTL,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+45,Sprawdź ustawienia głosu,opis,częściowy,REVIEW,voice_lab • ustawienia rozmowy
+46,Przerwij odczyt odpowiedzi,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+47,Wyłącz żarty,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+48,Dopytaj o kolejny dzień bez powtarzania tematu,częściowy,częściowy,REVIEW,"control • kontynuacja, brak oceny całej treści"
+49,Zgłoś ból podczas treningu,częściowy,częściowy,REVIEW,"blind + control • ostrzeżenia, potrzebny przegląd"
+50,Sprawdź jakie informacje pamięta trener,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+51,Wyślij zaproszenie do Kasi,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+52,Przyjmij zaproszenie,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+53,Reaguj na aktywność Filipa,częściowy,częściowy,REVIEW,"Kasia • Brawo, stan przycisku bez odczytu zdarzenia"
+54,Skomentuj bieg,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+55,Zgłoś obraźliwy wpis,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+56,Opublikuj podsumowanie bez czasu,częściowy,częściowy,REVIEW,Kasia • API udostępnia tylko dystans
+57,Znajdź prywatną wiadomość,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+58,Wyszukaj klub,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+59,Otwórz profil znajomego,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+60,Wycofaj znajomość,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+61,Dołącz do Ulicy Fabianka,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+62,Sprawdź własny wkład w ulicę,częściowy,częściowy,REVIEW,ledger • licznik wspólny bez własnego wkładu
+63,Wycofaj zgodę na uczestnictwo,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+64,Znajdź następną ulicę,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+65,Potwierdź wspólny bieg,częściowy,częściowy,REVIEW,ledger • odczyt zgód i pary przez API
+66,Rozłącz współdzielenie wyniku,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+67,Odszukaj medal,częściowy,pełny,PASS,"Kasia • Świąteczny biegacz, sprawdzony zapis ekranu"
+68,Otwórz prywatną gablotę,częściowy,pełny,PASS,Kasia • MOJA GABLOTA i przyznania
+69,Zmień alias,opis,częściowy,REVIEW,jedno-konto • zmiana nazwy
+70,Ukryj miasto zamieszkania,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+71,Odczytaj oś czasu,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+72,Pobierz kopię danych,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+73,Zmień rolę na trenera,częściowy,częściowy,NOT TESTED,trainer • wejście w rolę zamiast zmiany w sesji
+74,Odszukaj zawodnika z zaległą odpowiedzią,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+75,Odpowiedz na notatkę zawodnika,częściowy,częściowy,REVIEW,beta-dziennik • odpowiedź przez API
+76,Zleć jednostkę z planu,częściowy,częściowy,REVIEW,integrity • zlecenie i odczyt przez API
+77,Sprawdź konflikty w kalendarzu zespołu,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+78,Otwórz kartę obciążeń grupy,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+79,Cofnij dostęp trenera do historii,opis,częściowy,REVIEW,jedno-konto • cofnięcie zgody
+80,Zapisz termin konsultacji,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+81,Znajdź wolne stanowisko,częściowy,częściowy,REVIEW,studio • zajęcie stanowiska
+82,Zarezerwuj wejście na zajęcia,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+83,Anuluj rezerwację,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+84,Zapisz się na listę oczekujących,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+85,Zarejestruj obecność w recepcji,częściowy,częściowy,REVIEW,studio • dzień recepcji
+86,Przypisz prowadzącego,częściowy,częściowy,REVIEW,studio • grafik zmian
+87,Otwórz grafik sal,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+88,Sprawdź ważność karnetu,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+89,Zgłoś awarię roweru,częściowy,częściowy,REVIEW,studio • awaria urządzenia
+90,Zwolnij stanowisko,częściowy,częściowy,REVIEW,studio • zakończenie sesji
+91,Wybierz środowisko World,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+92,Rozpocznij próbę na stadionie,częściowy,częściowy,REVIEW,sport.mjs • geometria i symulacja
+93,Zmień tor podczas biegu,częściowy,częściowy,REVIEW,world • zmiana toru bez użytkownika
+94,Wznów sesję po utracie sygnału,częściowy,częściowy,REVIEW,"world • Arena, powrót sygnału"
+95,Wróć do One z wynikiem World,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+96,Skalibruj lustro,częściowy,częściowy,REVIEW,mirror • kalibracja syntetyczna
+97,Rozpocznij serię przysiadów,częściowy,częściowy,REVIEW,mirror • cykle syntetyczne
+98,Popraw liczbę powtórzeń,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+99,Zatwierdź wynik serii,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+100,Zakończ podgląd kamery,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+101,Włącz plan offline,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+102,Odczytaj plan bez sieci,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+103,Odzyskaj szkic po rozłączeniu,częściowy,pełny,FAIL,"draft + recovery • dwa warianty, domyślny traci dane"
+104,Wyłącz powiadomienia,opis,opis,NOT TESTED,Brak potwierdzonego wykonawcy celu
+105,Sprawdź dostępność aktualizacji,pełny,pełny,PASS,"delivery • oba profile, wykrycie nowej wersji"
+106,Przeczytaj listę zmian,częściowy,częściowy,REVIEW,delivery • oferta bez oceny czytelności
+107,Zainstaluj wydanie po potwierdzeniu,pełny,pełny,PASS,delivery • potwierdzenie i kontrola zasobów
+108,Przywróć poprzednią wersję,pełny,pełny,PASS,delivery • powrót C do B z historią
+109,Zweryfikuj historię po migracji,częściowy,częściowy,REVIEW,delivery • bez migracji schematu
+110,Wyloguj się i sprawdź usunięcie lokalnego planu,częściowy,częściowy,REVIEW,pwa • sprzątanie planu w symulacji

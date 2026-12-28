@@ -1,0 +1,21 @@
+{
+  "before": {
+    "sha": "b1e3a8ef197deee21f765f89abfe36acbcd22aa0",
+    "jobs": {
+      "00-voice_lab": {
+        "result": "PASS",
+        "issues": []
+      }
+    }
+  },
+  "after": {
+    "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+    "jobs": {
+      "00-voice_lab": {
+        "result": "PASS",
+        "issues": []
+      }
+    }
+  },
+  "different": []
+}
