@@ -29,12 +29,20 @@ with tempfile.TemporaryDirectory() as h,sync_playwright() as pw:
     p.goto(url);auth(p);d['before']=meta(p)
     click(re.compile('^Dodaj( aktywność)?$'));p.locator('[data-pole=dystans]:visible').fill('8.51');p.get_by_label('Czas (minuty)',exact=True).filter(visible=True).fill('48')
     click('Sprawdź bieg');click('Zapisz bieg ręczny');p.get_by_text(re.compile('^Bieg zapisany')).first.wait_for()
+    q,api=account(b,url,'Kasia',True)
+    own=[x for x in history(api) if x.get('metry')==8510 and x.get('czas')==2880]
+    assert len(own)==1
+    d['row']=own[0];q.context.close()
     p.reload();auth(p);p.wait_for_timeout(600);stamp()
    if i==1:
     d['offered']=json.load(urllib.request.urlopen(url+'alpha/release',timeout=6))['sha']
     assert d['offered']==SHA
     if not p.locator('#one-mobile').evaluate('e=>e.open'):p.locator('#one-mobile>summary').click()
-    click('Sprawdź teraz')
+    report=time.monotonic()
+    p.get_by_role('button',name='Aktualizuj',exact=True).wait_for(timeout=25000)
+    d['autoSeconds']=round(time.monotonic()-report,2)
+    d['offerText']=p.locator('#a-wersje').inner_text()
+    stamp()
     def drop(route):
      d['intercepted']=route.request.url;route.abort()
     p.route('**/alpha/v/*/styl.css',drop,times=1)
@@ -53,7 +61,7 @@ with tempfile.TemporaryDirectory() as h,sync_playwright() as pw:
    if i==2:
     for name in ['Kasia','Filip']:
      q,api=account(b,url,name,True);d[name]=[x for x in history(api) if x.get('metry')==8510];q.context.close()
-    if d.get('intercepted') and 'połączyć' in d.get('message','') and d['before']==d['during'] and d.get('after',{}).get('sha')==SHA and len(d['Kasia'])==1 and not d['Filip'] and d['Kasia'][0]['czas']==2880:d['status']='PASS'
+    if d.get('intercepted') and 'połączyć' in d.get('message','') and d['before']==d['during'] and d.get('after',{}).get('sha')==SHA and d['Kasia']==[d['row']] and not any(x['id']==d['row']['id'] for x in d['Filip']) and d['after']['sequence']=='9' and d['after']['version']=='1.3.0' and d['workers']==1 and 'autoSeconds' in d:d['status']='PASS'
   except Exception as e:d['error'+str(i)]=str(e)[:320]
   finally:
    proc.stdin.close()
