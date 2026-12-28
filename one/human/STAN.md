@@ -4,3 +4,5 @@ Astra Cloud II • odrębna gałąź do przekazania Klaudiuszowi II. Baza 6dc693
 2. Przed optymalizacją zamrażamy generator i kryteria. Test HTTP na danych syntetycznych. Nie traktować braku zmian albo odmowy jako trafienia merytorycznego. 
 
 3. Głos. Próba human/glos.py URL --baza z plikami 6dc69308 dała poprawną odpowiedź o interwałach i zero wywołań speak. Bez --baza ta sama próba dała jeden odczyt, potem przeszedł tekst bez TTS, dwie tury swobodne, anulowanie, brak polskiego głosu i syntetyczne zdarzenie ukrycia strony. Prawdziwy serwer i odpowiedzi, sztuczne audio, STT i TTS. Test fizyczny nadal otwarty. Dostęp do diagnostyki w ustawieniach głosu. Nie potwierdzamy słyszalności z kodu.
+
+4. JAN-004. Na bazie zawodziły skróty o powrocie do wysiłku. Pierwsze rozszerzenie zbyt szeroko nadpisywało nowe zgłoszenie objawów. Przywrócono pierwszeństwo nowych objawów, choroby i kryzysu. Próby 150 i 350 pytań oraz nowy test z przeniesieniem, alarmem i zmęczeniem przeszły. Kontekst tematu rozdzielony po sesji i dniu. Bieżące pełne próby w toku.

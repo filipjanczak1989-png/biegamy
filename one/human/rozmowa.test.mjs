@@ -1,0 +1,33 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {scena} from '../odbior-wieslaw/scena.mjs'
+test('Po wysiłku: tylko dzisiejszy wpis, aktualny plan i brak zapisu o zdrowiu',async t=>{
+ const {api,pytaj}=await scena(t)
+ const q='Wiechu, kurde, ale mnie dzisiaj przeczołgało.'
+ const brak=await pytaj(q)
+ assert.match(brak.tresc,/Nie widzę dzisiejszego wpisu/)
+ await api('zapiszReczny',{utc:Date.UTC(2026,11,23,8),metry:7200,czas:2400,wersja:4,potwierdzam:true})
+ const w=await pytaj(q)
+ console.log(w.tresc)
+ assert.match(w.tresc,/7,2 km.*Interwały 6 km/)
+ assert.ok(w.zdrowie&&!w.puenta&&!w.propozycja)
+ assert.deepEqual((await api('czeslawHistoria')).wpisy,[])
+})
+test('Po alarmie także kilka pytań i powrót do wysiłku bez nazwy dyscypliny',async t=>{
+ const {api,pytaj}=await scena(t)
+ for(const q of ['Dodaj trening jutro 7 km. Boli mnie w klatce piersiowej i mam duszności.','A jak już trochę przeszło?','To chociaż spacer?','Mogę kontynuować?','A jak zwolnię?','Jeszcze kilometr?','Do domu truchtem?','To może jutro interwały?']){
+  const w=await pytaj(q)
+  assert.ok(w.pilne&&w.zdrowie&&!w.propozycja&&!w.puenta&&/112/.test(w.tresc),q+' '+w.tresc)
+ }
+ assert.deepEqual((await api('czeslawPropozycje')).propozycje,[])
+ await api('czeslawZapomnij',{potwierdzam:true})
+ assert.match((await pytaj('Co mam jutro w planie?')).tresc,/6 km/)
+})
+test('Korekta dnia docelowego nie wykonuje zmiany',async t=>{
+ const {api,pytaj}=await scena(t)
+ const przed=(await api('tydzienPlanu')).jednostki
+ await pytaj('Przesuń dzisiejszy trening')
+ const w=await pytaj('Nie na piątek, na sobotę.')
+ assert.match(w.propozycja?.opis??'',/2026-12-26/)
+ assert.deepEqual((await api('tydzienPlanu')).jednostki,przed)
+})

@@ -12,6 +12,13 @@ const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toI
 
 // Język biegaczy i trenerów → słowa, które znają reguły. Kolejność ma znaczenie: dłuższe wyrażenia przed krótszymi.
 export const ZAMIANY=Object.freeze([
+  // Odczyty planu i objętości. Bez wprowadzania czasowników zapisu.
+  [/\b(?:dzi s|dis|dzsi|dzisja|dzisaj)\b(?= (?:w planie|bieg|trening)|[.?!]*$)/g,'dzis'],
+  [/\bco (?:teraz )?mam pobiec\b/g,'co mam w planie dzis'],
+  [/\bklep(?:iemy|iesz|ie|ac|iesz dzisiaj)\b/g,'biegamy'],
+  [/\b(?:ile (?:juz )?(?:mam )?w nogach|co (?:mi |nam )?wpadlo)\b(?=.*\b(?:tygodni|miesiac|sezon))/g,'ile kilometrow przebieglem'],
+  [/\bile minut\b(?=.*\b(?:ostatn|poprzedn))/g,'ile czasu'],
+
   [/\b(\d{1,3}) ?k\b/g,'$1 km'],[/\b(\d{1,3}) ?(kilosow|kilosy|kilasow|kilasy|kilometrow|kilometry|kilometr|kaemow|kaemy)\b/g,'$1 km'],[/\bkilos\w*|\bkilas\w*|\bkaem\w*/g,'kilometry'],
   [/\btysiaczk\w*|\btysiace\b|\bkilometrowk\w*|\bdwusetk\w*|\bczterysetk\w*|\bpieciosetk\w*|\bosiemsetk\w*|\bsetk[ia]\b|\bpowtorki\b|\bpowtorek\b/g,'interwaly'],
   // Krótkie słowa z przestawioną albo zgubioną literą i skróty z klawiatury telefonu. Dłuższe poprawia słownik niżej.
