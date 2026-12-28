@@ -3,29 +3,41 @@
 // Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nic więcej: bez wyników, ocen, pomiarów, wiadomości
 // i słów trenera. Zasady: PWA.md.
 const KLUCZ='one-plan-bez-internetu',DOBA=86400000,DNI=14,SWIEZY=60000,LIMIT=60000
+const WSPOLNE='one-wspolne-urzadzenie'
+const alfa=()=>globalThis.document?.querySelector?.('meta[name=one-plan-alpha]')?.content
+export function wspolne(){
+  try{return localStorage.getItem(WSPOLNE)==='1'}catch{return true}
+}
 const magazyn=()=>{try{
-  if(globalThis.document?.documentElement?.hasAttribute?.('data-alpha-offline')||globalThis.document?.querySelector?.('meta[name=one-alpha]'))return null
-  return localStorage}catch{return null}}
+  if(wspolne()||alfa()==='nie'){usunPlan();return null}
+  return localStorage
+}catch{return null}}
 function odczyt(){
   try{
     const w=JSON.parse(magazyn()?.getItem(KLUCZ))
+    if(alfa()==='tak'){
+      if(w?.w!==3||!w.id||!w.publiczny||!w.sejf||typeof w.konto!=='string')return null
+      return w
+    }
     return w?.w===1&&typeof w.konto==='string'?w:null
   }catch{return null}
 }
 function zapis(w){
   const t=JSON.stringify(w)
   if(t.length>LIMIT)return false
-  try{magazyn().setItem(KLUCZ,t);return true}catch{return false}
+  try{magazyn().setItem(KLUCZ,t);return localStorage.getItem(KLUCZ)===t}catch{return false}
 }
-export const usunPlan=()=>{try{magazyn()?.removeItem(KLUCZ)}catch{}}
+export const usunPlan=()=>{try{localStorage.removeItem(KLUCZ)}catch{}}
 export const wlaczony=konto=>odczyt()?.konto===konto
-export const wlacz=konto=>zapis({w:1,konto})
+export const wlacz=konto=>!alfa()&&zapis({w:1,konto})
 // Inna osoba na tym samym urządzeniu: ślad po poprzedniej znika, zanim cokolwiek zobaczy.
 export const tylkoDla=konto=>{const w=odczyt();if(w&&w.konto!==konto)usunPlan()}
 const dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const dodaj=(d,n)=>new Date(Date.parse(d)+n*DOBA).toISOString().slice(0,10)
 
-export async function odswiezPlan({konto,org,nazwa},api,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs')}={}){
+export async function odswiezPlan(k,api,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs')}={}){
+  const {konto,org,nazwa}=k
+  if(alfa())return polacz(k,api)
   tylkoDla(konto)
   const w=odczyt()
   if(!w||w.plan?.org===org&&teraz-w.plan.zapisano<SWIEZY&&teraz>=w.plan.zapisano)return false
@@ -38,8 +50,193 @@ export async function odswiezPlan({konto,org,nazwa},api,{teraz=Date.now(),odcink
   return wlaczony(konto)&&zapis({w:1,konto,plan:{org,klub:nazwa,zapisano:teraz,dni}})
 }
 export function czytajPlan(teraz=Date.now()){
+  if(alfa()){aktualna(teraz);return null}
   const p=odczyt()?.plan
   if(!p)return null
   if(!Number.isFinite(p.zapisano)||teraz-p.zapisano>DNI*DOBA||p.zapisano-teraz>DOBA){usunPlan();return null}
   return {klub:p.klub,zapisano:p.zapisano,dni:Object.entries(p.dni).filter(([d])=>d>=dzien(teraz)).sort(([a],[b])=>a<b?-1:1)}
+}
+
+// Alfa. Klucz publiczny pozwala odświeżać plan bez poznania hasła.
+// Klucz prywatny i treść są szyfrowane oddzielnie. Brak sesji i hasła w magazynie.
+const rsa={name:'RSA-OAEP',hash:'SHA-256'}
+const tekst=s=>new TextEncoder().encode(s)
+const los=n=>crypto.getRandomValues(new Uint8Array(n))
+const kod=b=>btoa(Array.from(new Uint8Array(b),v=>String.fromCharCode(v)).join(''))
+const bajty=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const aes={name:'AES-GCM',length:256}
+const dane=(w,iv)=>({name:aes.name,iv:bajty(iv),additionalData:tekst(JSON.stringify([w.w,w.id,w.konto,w.org,w.publiczny]))})
+async function zHasla(haslo,w){
+  const k=await crypto.subtle.importKey('raw',tekst(haslo),'PBKDF2',false,['deriveKey'])
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:bajty(w.id),iterations:600000,hash:'SHA-256'},k,aes,false,['wrapKey','unwrapKey'])
+}
+export async function zgoda({konto,org},haslo){
+  if(haslo.trim().length<12)throw Error('Użyj co najmniej 12 znaków.')
+  const para=await crypto.subtle.generateKey({...rsa,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt'])
+  const w={w:3,konto,org,id:kod(los(16)),iv:kod(los(12)),publiczny:kod(await crypto.subtle.exportKey('spki',para.publicKey))}
+  w.sejf=kod(await crypto.subtle.wrapKey('pkcs8',para.privateKey,await zHasla(haslo,w),dane(w,w.iv)))
+  return w
+}
+async function zamknij(w,plan){
+  const klucz=await crypto.subtle.generateKey(aes,true,['encrypt'])
+  const pub=await crypto.subtle.importKey('spki',bajty(w.publiczny),rsa,false,['wrapKey'])
+  const ivPlanu=kod(los(12)),k=kod(await crypto.subtle.wrapKey('raw',klucz,pub,rsa))
+  const kopia=kod(await crypto.subtle.encrypt(dane(w,ivPlanu),klucz,tekst(JSON.stringify(plan))))
+  return {...w,ivPlanu,k,kopia,zapisano:plan.zapisano}
+}
+export function aktualna(teraz=Date.now()){
+  const w=odczyt()
+  if(!w)return null
+  if(!Number.isFinite(w.zapisano)||teraz-w.zapisano>=DNI*DOBA||w.zapisano-teraz>DOBA){
+    usunPlan()
+    return null
+  }
+  return w
+}
+export async function otworz(haslo,teraz=Date.now()){
+  const w=aktualna(teraz)
+  if(!w)return null
+  const klucz=await crypto.subtle.unwrapKey('pkcs8',bajty(w.sejf),await zHasla(haslo,w),dane(w,w.iv),rsa,false,['unwrapKey'])
+  const k=await crypto.subtle.unwrapKey('raw',bajty(w.k),klucz,rsa,aes,false,['decrypt'])
+  const p=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(dane(w,w.ivPlanu),k,bajty(w.kopia))))
+  if(aktualna(teraz)?.kopia!==w.kopia||p.zapisano!==w.zapisano)return null
+  return p
+}
+const rodzaje=new Set(['Spokojny bieg','Rytmy','Bieg ciągły','Długi bieg','Interwały','Progresja','Podbiegi','Fartlek','Trening mieszany','Rower','Trening siłowy','Spacer','Pływanie','Joga i mobilność','Narty','Ergometr','Orbitrek','Inna aktywność','Dzień wolny'])
+function jednostka(j,m){
+  const typ=rodzaje.has(j.typ)?j.typ:'Trening'
+  const odcinki=j.odcinki?.map(({strefa,kadencja,...reszta})=>reszta)
+  const czas=m.czasPlanu({odcinki})
+  const cel=Number.isSafeInteger(j.minuty)?j.minuty+' min':m.celBiegu(Number.isSafeInteger(j.metry)?j.metry:null,czas)
+  return {co:[typ,cel].filter(Boolean).join(' · '),...(odcinki?{odcinki:m.rozpisz(odcinki).opis}:{})}
+}
+const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
+// Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.
+export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs'),wazne=()=>true}={}){
+  const stara=aktualna(teraz),w=nowa??stara
+  if(!w||!tenSam(k,w)||nowa&&stara||!wazne())return false
+  const m=await odcinki(),od=dzien(teraz),dni=Object.fromEntries(Array.from({length:DNI},(_,i)=>[dodaj(od,i),[]]))
+  let wersja
+  for(let t=dodaj(od,-((new Date(od).getUTCDay()+6)%7));t<=dodaj(od,DNI-1);t=dodaj(t,7)){
+    const tydzien=await api('tydzienPlanu',{od:t})
+    if(tydzien.od!==t||tydzien.do!==dodaj(t,6)||!tydzien.wersje||!Array.isArray(tydzien.jednostki))throw Error('Niepełny tydzień')
+    const v=JSON.stringify(tydzien.wersje)
+    if(wersja&&v!==wersja)throw Error('Zmiana planu')
+    wersja=v
+    for(const j of tydzien.jednostki){
+      if(j.data<t||j.data>tydzien.do)throw Error('Inny tydzień')
+      if(Object.hasOwn(dni,j.data))dni[j.data].push(jednostka(j,m))
+    }
+  }
+  const wynik=await zamknij(w,{dni,zapisano:teraz})
+  const kto=await api('kontekst')
+  if(!tenSam(kto,w)||kto.rewizja!==k.rewizja)return false
+  return navigator.locks.request(KLUCZ,()=>{
+    const ostatnia=aktualna(teraz)
+    if(!wazne()||ostatnia?.id!==stara?.id||ostatnia?.kopia!==stara?.kopia||wspolne())return false
+    return zapis(wynik)
+  })
+}
+
+const kiedy=t=>new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'long',timeStyle:'short'})
+const data=d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw',weekday:'long',day:'numeric',month:'long'})
+function element(r,typ,t='',klasa=''){
+  const e=document.createElement(typ)
+  e.className=klasa
+  e.textContent=t
+  return r.appendChild(e)
+}
+function przycisk(r,t,f){
+  const b=element(r,'button',t)
+  b.type='button'
+  b.onclick=f
+  return b
+}
+export function poleHasla(r,opis){
+  const l=element(r,'label',opis+' '),p=element(l,'input')
+  p.type='password'
+  p.autocomplete='off'
+  p.size=15
+  p.maxLength=160
+  return p
+}
+export function widokKopii(r){
+  let pokazano=null,nr=0
+  function zablokuj(){
+    nr++
+    pokazano=null
+    r.replaceChildren()
+    const w=aktualna()
+    element(r,'h2','Plan bez internetu')
+    if(!w){
+      element(r,'p',wspolne()?'Na wspólnym urządzeniu nie zapisujemy planu.':'Brak dostępnej kopii. Połącz się z One i włącz plan na swoim urządzeniu.')
+      return
+    }
+    element(r,'p','Ostatnia synchronizacja · '+kiedy(w.zapisano)+'. Plan mógł się zmienić.','cichy')
+    const p=poleHasla(r,'Hasło do planu')
+    const b=przycisk(r,'Otwórz plan',async()=>{
+      const start=nr
+      b.disabled=true
+      try{
+        const wynik=otworz(p.value)
+        p.value=''
+        const plan=await wynik
+        if(start!==nr||document.hidden)return
+        if(!plan)return zablokuj()
+        pokazano={dzien:dzien(Date.now()),kopia:w.kopia}
+        r.replaceChildren()
+        element(r,'h2','Twój plan · kopia')
+        element(r,'p','Ostatnia synchronizacja · '+kiedy(plan.zapisano)+'. Plan mógł się zmienić. Czas polski.','cichy')
+        const dni=Object.entries(plan.dni).filter(([d])=>d>=pokazano.dzien)
+        if(!dni.length)element(r,'p','Kopia nie obejmuje dzisiejszego dnia. Połącz się z One.')
+        for(const [d,lista] of dni){
+          const dzis=d===pokazano.dzien
+          const sekcja=element(r,dzis?'article':'details','',dzis?'dzien dzis':'dzien')
+          sekcja.dataset.dzien=d
+          element(sekcja,dzis?'h3':'summary',(dzis?'Dziś · ':'')+data(d))
+          if(!lista.length)element(sekcja,'p','Bez planu.','cichy')
+          for(const j of lista){
+            element(sekcja,'p',j.co)
+            for(const opis of j.odcinki?.split(' / ')??[])element(sekcja,'p',opis,'cichy')
+          }
+        }
+        przycisk(r,'Zablokuj plan',zablokuj)
+        usuwanie()
+      }catch{blad.textContent='Nie udało się otworzyć kopii. Sprawdź hasło.'}
+      finally{b.disabled=false}
+    })
+    p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();b.click()}}
+    const blad=element(r,'p')
+    blad.setAttribute('role','status')
+    usuwanie()
+  }
+  function usuwanie(){
+    przycisk(r,'Usuń kopię',()=>{
+      if(confirm('Wyłączyć plan bez internetu i usunąć kopię?')){usunPlan();zablokuj()}
+    })
+  }
+  zablokuj()
+  return {zablokuj,sprawdz(){
+    if(pokazano&&(pokazano.dzien!==dzien(Date.now())||pokazano.kopia!==aktualna()?.kopia))zablokuj()
+  }}
+}
+if(globalThis.document?.documentElement?.hasAttribute?.('data-alpha-offline')&&alfa()==='tak'){
+  const r=element(document.querySelector('main'),'section')
+  const widok=widokKopii(r)
+  addEventListener('storage',e=>{if(!e.key||[WSPOLNE,KLUCZ].includes(e.key))widok.zablokuj()})
+  addEventListener('pagehide',widok.zablokuj)
+  document.addEventListener('visibilitychange',widok.zablokuj)
+  setInterval(widok.sprawdz,1000)
+}
+
+// Panel udostępnia tylko wywołania w bieżącym kontekście, bez kopiowania sesji do magazynu.
+let odbiorca
+export function przyPolaczeniu(f){odbiorca=f}
+async function polacz(k,api){
+  if(alfa()!=='tak'){usunPlan();return false}
+  const kto=await api('kontekst')
+  if(!tenSam(kto,k)||kto.rewizja!==k.rewizja)return false
+  const w=aktualna()
+  if(w&&!tenSam(k,w))usunPlan()
+  return odbiorca?.(k,api)??false
 }

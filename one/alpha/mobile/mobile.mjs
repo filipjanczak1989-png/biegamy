@@ -288,3 +288,101 @@ if(motyw&&current.sha){
 const desktopDirector=location.hostname==='127.0.0.1'&&self===top&&document.documentElement.hasAttribute('data-director')
 if(!globalThis.BM_GLOS_LOKALNY&&!desktopDirector&&(location.hostname!=='127.0.0.1'||matchMedia('(pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches))
   globalThis.BM_GLOS_LOKALNY=glosTelefon
+
+import * as plan from '/bez-internetu.mjs'
+if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
+  const blok=document.createElement('details')
+  blok.id='one-plan'
+  blok.innerHTML='<summary>Plan bez internetu</summary><div></div><p role="status"></p><section hidden></section>'
+  blok.hidden=true
+  stan.after(blok)
+  const [naglowek,opcje,komunikat,kopia]=blok.children
+  let sesja=null,numer=0,trwa=false,widok=null
+  function zamknij(){
+    numer++
+    widok=null
+    kopia.hidden=true
+    kopia.replaceChildren()
+    komunikat.textContent=''
+    opcje.replaceChildren()
+  }
+  function koniec(){
+    zamknij()
+    sesja=null
+    blok.hidden=true
+  }
+  function pokaz(){
+    zamknij()
+    if(!sesja)return
+    const w=plan.aktualna()
+    if(w&&(w.konto!==sesja.k.konto||w.org!==sesja.k.org))return koniec()
+    blok.hidden=false
+    naglowek.textContent='Plan bez internetu'+(w?' · '+new Date(w.zapisano).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'short',timeStyle:'short'}):'')
+    if(plan.wspolne()){
+      komunikat.textContent='Wspólne urządzenie. Kopia planu jest wyłączona.'
+      return
+    }
+    if(!navigator.locks||!crypto.subtle||!navigator.serviceWorker){
+      komunikat.textContent='Ta przeglądarka nie obsługuje chronionego planu.'
+      return
+    }
+    if(w){
+      opcje.innerHTML='<p>Kopia z ostatniej synchronizacji może być nieaktualna.</p><button type="button">Odśwież plan</button> <button type="button">Zobacz kopię</button> <button type="button">Wyłącz i usuń plan</button>'
+      const [odswiez,podglad,usun]=opcje.querySelectorAll('button')
+      odswiez.onclick=()=>void pobierz()
+      podglad.onclick=()=>{
+        kopia.hidden=false
+        widok=plan.widokKopii(kopia)
+      }
+      usun.onclick=()=>{plan.usunPlan();pokaz()}
+      return
+    }
+    opcje.innerHTML='<p>Zgadzam się na automatyczny zapis zaszyfrowanego planu na tym prywatnym urządzeniu na 14 dni od odświeżenia.</p><p>Tylko rodzaj, dystans, czas i odcinki. Wylogowanie usuwa kopię. Do otwarcia bez sieci ustaw osobne hasło, co najmniej 12 znaków. Nie używaj hasła konta.</p>'
+    const haslo=plan.poleHasla(opcje,'Nowe hasło do planu')
+    const tak=document.createElement('button')
+    tak.type='button'
+    tak.textContent='Zgadzam się i włączam'
+    tak.onclick=()=>{
+      if(haslo.value.trim().length<12){komunikat.textContent='Użyj co najmniej 12 znaków.';return}
+      void pobierz(haslo.value)
+      haslo.value=''
+    }
+    opcje.append(tak)
+  }
+  async function pobierz(haslo){
+    if(!sesja||trwa||plan.wspolne()||!haslo&&!plan.aktualna())return
+    const start=numer,{k,api}=sesja
+    trwa=true
+    komunikat.textContent='Pobieram plan…'
+    try{
+      const nowa=haslo?await plan.zgoda(k,haslo):null
+      const ok=await plan.synchronizuj(k,api,nowa,{wazne:()=>start===numer})
+      if(start!==numer)return
+      if(!ok)throw Error()
+      pokaz()
+      komunikat.textContent=navigator.serviceWorker.controller?'Zapisano plan na tym urządzeniu.':'Kopia zapisana. Sprawdź ponowne otwarcie po instalacji strony offline.'
+    }catch(e){
+      if(start!==numer)return
+      if(['401','403'].includes(e.message)){plan.usunPlan();koniec();return}
+      komunikat.textContent='Nie potwierdzono odświeżenia. Sprawdź połączenie, wersję i wolne miejsce.'
+    }finally{trwa=false}
+  }
+  plan.przyPolaczeniu((k,api)=>{
+    sesja={k,api}
+    pokaz()
+    return pobierz()
+  })
+  addEventListener('one-przed-aktualizacja',e=>{
+    if(trwa||opcje.querySelector('input')?.value){e.preventDefault();e.powod='plan'}
+  })
+  for(const typ of ['one-wyjscie','one-wygasla'])addEventListener(typ,()=>{plan.usunPlan();koniec()})
+  addEventListener('one-tryb-planu',pokaz)
+  addEventListener('storage',e=>{if(!e.key||e.key==='one-plan-bez-internetu')pokaz()})
+  addEventListener('pagehide',koniec)
+  addEventListener('offline',()=>{if(sesja&&plan.aktualna()){blok.open=true;komunikat.textContent='Bez sieci. Możesz otworzyć ostatnią kopię.'}})
+  const powrot=()=>{if(!document.hidden)void pobierz()}
+  addEventListener('online',powrot)
+  document.addEventListener('resume',powrot)
+  document.addEventListener('visibilitychange',()=>document.hidden?widok?.zablokuj():powrot())
+  setInterval(()=>{widok?.sprawdz();if(sesja&&plan.wspolne()&&plan.aktualna())pokaz()},1000)
+}

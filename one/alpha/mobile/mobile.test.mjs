@@ -45,7 +45,11 @@ test('Alpha nie przejmuje kart podczas instalacji i przepuszcza prywatne odpowie
  ev.install({waitUntil:p=>gotowe=p})
  await gotowe
  assert.equal(dane.size,5)
- assert.equal(app.planBezInternetu,false)
+ assert.equal(app.planBezInternetu,true)
+ assert.match(app.plik('/bez-internetu').tresc,/data-alpha-offline/)
+ const bezZgody=aplikacja('Laboratorium',{strona:()=>''})
+ bezZgody.przygotuj({alpha:true})
+ assert.equal(bezZgody.planBezInternetu,false)
  for(const path of ['/v1','/v1/foto','/alpha/release','/genesis','/panel.mjs','/alpha/v/1/styl.css']){
   for(const method of ['GET','POST'])ev.fetch({request:{method,url:self.location.origin+path,mode:'cors'},respondWith:skip})
  }
