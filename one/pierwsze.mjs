@@ -18,7 +18,7 @@ export function dzisiaj({t,tr,startDzis}){
  if(czeka)return [czeka.typ,opis(czeka).split(' · ').slice(1).join(' · ')||'Sprawdź szczegóły i zapisz wykonanie.','Otwórz trening',PLAN]
  if(plan.some(j=>j.stan==='niewykonany'))return ['Zmiana planów','Trening oznaczono jako pominięty. Sprawdź kolejny dzień.','Przejrzyj tydzień',PLAN]
  if(plan.length)return ['Dzień odpoczynku','Dziś masz wolne. Możesz zajrzeć do planu na kolejne dni.','Zobacz tydzień',PLAN]
- if(tr?.ile===0)return ['Pierwszy bieg','Wybierz dzień na krótki bieg lub spacer. Dystans możesz ustalić później.','Wybierz dzień',PLAN,'poczatek']
+ if(tr?.ile===0)return ['Zacznij od spaceru','Nie masz jeszcze treningów. Po spacerze wystarczy wpisać, ile minut trwał.','Wybierz dzień',PLAN,'poczatek']
  if(w&&Date.parse(t.dzis)-Date.parse(w.dzien)>=14*86400000)return ['Dobrze Cię widzieć','Dziś bez planu. Wybierz, kiedy chcesz wrócić do treningu.','Zaplanuj trening',PLAN]
  return ['Dziś bez planu','Masz wolny dzień. Możesz też dopisać własny trening.','Zaplanuj trening',PLAN]
 }
@@ -132,6 +132,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      }
    })
    inne('Rower, siła i inne','[data-wpis="inny"]')
+   el(opcje,'small','Tutaj zapiszesz też spacer lub pływanie.')
    if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
    // Zapis odtwarza ekran dnia i usuwa dialog. Podsumowanie należy do nowego widoku.
    wpisReczny(okno,async()=>(await api('porownaj')).wersja,{
@@ -187,7 +188,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    try{
      const wynik=await rysuj(ekran)
      if(signal.aborted||!ekran.isConnected||aktywny!==poprzedni)return
-     if(typ===PLAN)uproscPlan(ekran)
+     if(typ===PLAN)uproscPlan(ekran,idz)
      poprzedni?.abort()
      aktywny=nastepny
      ekran.hidden=false
@@ -315,13 +316,25 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(wynik&&w?.dzien===dzien)root.pf.doWpisu={id:w.dostawca+'/'+w.id,analiza:true}
      return idz(n,n===PLAN?dzien:undefined)
    },'pf-primary')
-   btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
+   if(poczatek)btn(przyciski,'Zapisz spacer',async()=>{
+     await idz(HIST)
+     const formularz=root.querySelector('[data-wpis="inny"]')
+     if(!formularz)return
+     const panel=formularz.parentElement.closest('details')
+     if(panel)panel.open=true
+     formularz.open=true
+     const rodzaj=formularz.querySelector('select')
+     rodzaj.value='Spacer'
+     rodzaj.dispatchEvent(new Event('change'))
+     formularz.querySelector('[data-pole=minuty]').focus()
+   })
+   else btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
    celZawodnika(a,widok)
    const celKm=widok.querySelector('.cel-tygodnia')
    if(poczatek){
      const start=el(widok,'section','','pf-start')
      grid.after(start)
-     el(start,'h2','Jak chcesz zacząć?')
+     el(start,'h2','Twój pierwszy tydzień')
      const drogi=el(start,'div','','pf-links')
      if(celKm){
        if(!a.wersjaCelu)celKm.querySelector('input').value=''
@@ -330,6 +343,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        el(celKm,'p','Wybierz własny dystans na cały tydzień. Możesz też usunąć cel i zacząć bez liczb.')
      }
      btn(drogi,'Już trenuję',()=>dodaj())
+     btn(drogi,'Forma i analiza',()=>idz('Forma i analiza'))
      dostepTrenera(a,start)
      const trener=start.querySelector('.sig-dostep')
      const pomoc=rozwin(start,'Mam trenera')
@@ -434,7 +448,7 @@ export function zakladki(root,typ){
    for(const [n,t] of Object.entries(grupa)){
      if(!root.pf.trasy.includes(t))continue
      const b=btn(w,n,()=>root.pf.idz(t))
-     if(typ===PLAN&&(t===HIST||t==='Forma i analiza'))b.classList.add('pf-staly')
+     if(typ===PLAN)b.dataset.plan=t===HIST?'historia':t==='Forma i analiza'?'analiza':'pelny'
      if(t===typ)b.setAttribute('aria-current','page')
    }
    if(typ==='Starty')btn(w,'Medale i odznaki',()=>root.pf.idz('Odznaki'))
@@ -448,63 +462,88 @@ export function zakladki(root,typ){
      if(panel)panel.open=true
      cel(d)
    })
+   if(typ==='Miasto Dobra')btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
    if(typ===LUDZIE){
      btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
      btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
    }
    if(typ===PLAN){
      btn(w,'Dodaj aktywność',()=>root.pf.dodaj(root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien)).dataset.dodajDzien=''
-     btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz'))
+     btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz')).dataset.plan='pelny'
    }
  }else if(typ===CHAT){
    btn(w,'Otwórz kalendarz',()=>root.pf.idz(PLAN))
    btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
  }
- else if(typ==='Odznaki')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
+ else if(typ==='Odznaki'){
+   btn(w,'Moja historia',()=>root.pf.idz('Ja'))
+   btn(w,'Cele',()=>root.pf.idz('Cele'))
+   btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
+ }
  else btn(w,'Wróć do profilu',()=>root.pf.idz('Ja'))
 }
 
-// Jeden wybór dnia korzysta z istniejących akcji i nazw pełnego tygodnia.
-function uproscPlan(ekran){
+
+// Nawigacja po datach cywilnych. Dodanie do północy UTC nie zależy od długości doby w Polsce.
+export function przesunDate(dzien,ile){
+ const data=new Date(dzien+'T00:00:00Z')
+ data.setUTCDate(data.getUTCDate()+ile)
+ return data.toISOString().slice(0,10)
+}
+
+function uproscPlan(ekran,idz){
  const spis=ekran.querySelector('.pf-selected'),linki=ekran.querySelector('.pf-links')
  if(!spis||!linki)return
- const wiecej=btn(linki,'Więcej',()=>rozwin(!otwarty),'pf-staly')
- let otwarty=false
- function rozwin(tak){
-   otwarty=tak
-   ekran.classList.toggle('pf-skrot',!tak)
-   wiecej.setAttribute('aria-expanded',String(tak))
-   wiecej.textContent=tak?'Mniej':'Więcej'
- }
- const wybor=el(spis,'select','','pf-dzien')
+ const dzien=()=>spis.querySelector('[data-dzien]:not([hidden])')
+ const pas=()=>[...spis.querySelectorAll('.sig-dni button')]
+ if(!dzien()||pas().length!==7)return
+ // Pełny edytor zachowuje oryginalne elementy i ich stan. Nie rozpoznajemy akcji po napisach.
+ const panel=el(ekran,'div','','pf-daty')
+ linki.after(panel)
+ const wybor=el(panel,'select','','pf-dzien')
  wybor.setAttribute('aria-label','Dzień tygodnia')
- wybor.onchange=()=>spis.querySelectorAll('.sig-dni button')[wybor.selectedIndex]?.click()
- function odswiez(){
-   const pas=spis.querySelector('.sig-dni')
-   if(!pas)return
-   for(const b of spis.querySelectorAll('[data-dzien]>button')){
-     if(b.textContent==='Zapytaj o dzień')b.classList.add('pf-staly')
-   }
-   if(wybor.nextElementSibling!==pas){
-     pas.before(wybor)
+ wybor.onchange=()=>pas()[wybor.selectedIndex]?.click()
+ const dni=el(panel,'div','','pf-tygodnie')
+ const skok=async ile=>{
+   const cel=ile?przesunDate(dzien().dataset.dzien,ile):undefined
+   return idz(PLAN,cel)
+ }
+ btn(dni,'Poprzedni tydzień',()=>skok(-7))
+ btn(dni,'Dziś',()=>skok(0))
+ btn(dni,'Następny tydzień',()=>skok(7))
+ const opis=el(panel,'small','W „Więcej” znajdziesz edycję dnia, kalendarz i raporty.')
+ opis.id='pf-opis-planu'
+ const wiecej=btn(linki,'Więcej',()=>rozwin(wiecej.getAttribute('aria-expanded')!=='true'))
+ wiecej.setAttribute('aria-describedby',opis.id)
+ function rozwin(tak){
+   if(!tak){
      wybor.replaceChildren()
-     for(const b of pas.querySelectorAll('button')){
+     for(const b of pas()){
        const opis=b.getAttribute('aria-label')
        const opcja=el(wybor,'option',opis.split(' · ')[0])
        opcja.setAttribute('aria-label',opis)
+       opcja.selected=b.getAttribute('aria-pressed')==='true'
+     }
+     for(const blok of ekran.children){
+       if(blok.matches('section.zapis,details.reczny')||blok.querySelector('.s4-kontakt')||
+         blok.matches('.wiersz')&&blok.querySelector('h2'))blok.dataset.plan='pelny'
+     }
+     for(const blok of spis.children){
+       if(blok.matches('.sig-dni,.ds-miesiac,button'))blok.dataset.plan='pelny'
+     }
+     for(const b of spis.querySelectorAll('[data-dzien] button')){
+       if(!b.closest('details'))b.dataset.plan='pelny'
      }
    }
-   wybor.selectedIndex=[...pas.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-pressed')==='true')
+   ekran.classList.toggle('pf-skrot',!tak)
+   panel.hidden=tak
+   wiecej.setAttribute('aria-expanded',String(tak))
+   wiecej.textContent=tak?'Mniej':'Więcej'
  }
- const obserwator=new MutationObserver(odswiez)
- obserwator.observe(spis,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})
- ekran.zycie.addEventListener('abort',()=>obserwator.disconnect(),{once:true})
  ekran.addEventListener('keydown',e=>{
-   if(otwarty&&e.key==='Escape'&&!e.defaultPrevented&&!e.target.closest('dialog,select,input,textarea')){
-     rozwin(false)
-     wiecej.focus()
-   }
+   if(!panel.hidden||e.key!=='Escape'||e.defaultPrevented||e.target.closest('dialog,select,input,textarea'))return
+   rozwin(false)
+   wiecej.focus()
  })
- odswiez()
  rozwin(false)
 }

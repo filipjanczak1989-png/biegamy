@@ -321,14 +321,11 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 :root body main.pf .pf-ostatnie b{display:block;font-size:17px;margin-top:5px}
 @media(min-width:761px){.pf .pf-grid:has(.pf-ostatnie)>.pf-side{grid-row:1/4}}
 @media(max-width:760px){.pf .pf-grid>.pf-ostatnie{grid-row:3}}
-.pf .pf-screen:not(.pf-skrot) .pf-dzien,
-.pf .pf-skrot>.wiersz:has(.s4-kontakt),
-.pf .pf-skrot>.w-obecnosc,
-.pf .pf-skrot>.pf-links>button:not(.pf-staly,[data-dodaj-dzien]),
-.pf .pf-skrot>.wiersz:has(h2)>button:nth-of-type(n+3),
-.pf .pf-skrot>.pf-selected>:is(.sig-dni,.ds-miesiac,button),
-.pf .pf-skrot>.pf-selected~:is(section.zapis,details.reczny),
-.pf .pf-skrot [data-dzien] button:not(.pf-staly,details button){display:none!important}
+:root body main.pf .pf-skrot :is([data-plan="pelny"],.w-obecnosc){display:none}
+.pf .pf-tygodnie{display:flex;gap:6px;align-items:stretch}
+:root body main.pf .pf-tygodnie button{flex:1;min-width:0;padding:7px;min-height:44px;font-size:14px;white-space:normal}
+.pf .pf-daty small{display:block;color:var(--cichy);font-size:14px;line-height:1.45;margin:10px 0}
+.pf .pf-daty{margin-block:12px}
 :root body main.pf .pf-dzien{width:100%;margin-block:4px 12px;min-height:46px;background:var(--papier);color:var(--tekst);border:1px solid var(--linia);font-weight:700}
 :root body main.pf .pf-skrot>h1{margin-top:0}
 :root body main.pf .pf-links [data-dodaj-dzien]:not([hidden]){background:var(--ds-pop);color:var(--czern)}
