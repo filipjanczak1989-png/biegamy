@@ -35,24 +35,46 @@ export function sprawdz(m,current){
     throw Error('Brak zatwierdzenia powrotu do wcześniejszej wersji.')
   return {...dane,build:m.build,files:m.files}
 }
-export async function zweryfikuj(m,pobierz,postep=()=>{}){
+export async function zweryfikuj(m,pobierz,postep=()=>{},{signal,limit=10000}={}){
   const lista=Object.entries(m.files),ile=lista.length
-  let gotowe=0
+  let gotowe=0,pobrane=0,hashMs=0,koniecPobierania=0,zegar
+  const start=performance.now()
   const partia=new AbortController()
+  const anuluj=()=>partia.abort(Error('Anulowano. Poprzednia wersja pozostaje w otwartej karcie.'))
+  const czekaj=()=>{
+    clearTimeout(zegar)
+    zegar=setTimeout(()=>partia.abort(Error('Brak postępu. Sprawdź połączenie i ponów pobieranie.')),limit)
+  }
+  if(signal?.aborted)throw Error('Anulowano.')
+  signal?.addEventListener('abort',anuluj,{once:true})
+  czekaj()
   // Ograniczony równoległy odczyt. Pamięć podręczna nie dostaje aplikacji ani danych osoby.
   async function kolejny(){
     while(lista.length&&!partia.signal.aborted){
       const [f,hash]=lista.pop()
       const r=await pobierz('/alpha/v/'+m.build+f,partia.signal)
+      if(r.status===503)throw Error('Serwer plików niedostępny (HTTP 503). Ponów później.')
       if(r.status!==200||!r.headers.get('content-type')?.includes(f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'javascript'))throw Error('Brak składnika wydania.')
-      const digest=await crypto.subtle.digest('SHA-256',await r.arrayBuffer())
+      const dane=await r.arrayBuffer()
+      koniecPobierania=performance.now()-start
+      pobrane++
+      const t=performance.now()
+      const digest=await crypto.subtle.digest('SHA-256',dane)
+      hashMs+=performance.now()-t
+      if(partia.signal.aborted)throw partia.signal.reason
       if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==hash)
         throw Error('Pliki pochodzą z różnych wydań.')
-      postep(++gotowe,ile)
+      czekaj()
+      postep(++gotowe,ile,pobrane)
     }
   }
   try{await Promise.all(Array.from({length:5},kolejny))}
-  catch(e){partia.abort();throw e}
+  catch(e){
+    if(partia.signal.aborted)throw partia.signal.reason
+    partia.abort()
+    throw e
+  }finally{clearTimeout(zegar);signal?.removeEventListener('abort',anuluj)}
+  return {pliki:gotowe,pobieranieMs:Math.round(koniecPobierania),shaSumaMs:Math.round(hashMs),razemMs:Math.round(performance.now()-start)}
 }
 
 // Ochrona kontroli w otwartej karcie C. Nie zastępuje rejestru wydań operatora.

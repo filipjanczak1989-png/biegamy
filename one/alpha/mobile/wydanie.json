@@ -1,6 +1,19 @@
 {
-  "schema": 1, "channel": "personal-alpha", "approved": true,
-  "version": "1.0.2", "sequence": 3, "api": 1, "minClient": 1, "maxClient": 1,
-  "database": {"read": "director-iii", "write": "director-iii", "migration": "none"},
-  "changes": ["Test Git C · po błędzie pliku zatrzymuję kolejkę pobierania.", "W zgodnych przeglądarkach przerywam także równoległe transfery wadliwego zestawu."]
+  "schema": 1,
+  "channel": "personal-alpha",
+  "approved": true,
+  "version": "1.1.0",
+  "sequence": 1,
+  "api": 1,
+  "minClient": 1,
+  "maxClient": 1,
+  "database": {
+    "read": "director-iii",
+    "write": "director-iii",
+    "migration": "none"
+  },
+  "changes": [
+    "Prywatny szkic biegu i sprawdzanie odpowiedzi serwera.",
+    "Anulowanie pobierania i kontrola postępu."
+  ]
 }

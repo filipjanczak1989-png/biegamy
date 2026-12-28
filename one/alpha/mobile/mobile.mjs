@@ -11,7 +11,7 @@ panel.innerHTML=`<summary><span>BiegaMy · ${current.version}</span><b>Aktualiza
 <div id="a-postep" hidden><label>Sprawdzanie plików <span></span><progress></progress></label></div>
 <div class="a-actions"><button type="button" class="glowny" hidden>Aktualizuj</button>
 <button type="button">Sprawdź teraz</button><button type="button">Później</button></div>
-<p id="a-install"></p><button id="a-add" type="button" hidden>Zainstaluj BiegaMy</button>
+<button id="a-stop" type="button" hidden>Anuluj pobieranie</button><small id="a-czas"></small><p id="a-install"></p><button id="a-add" type="button" hidden>Zainstaluj BiegaMy</button>
 <details><summary>Diagnostyka telefonu</summary><p id="a-info"></p></details></div>`
 ;(document.querySelector('body>aside[role=status]')??document.querySelector('header')).after(panel)
 const el=s=>panel.querySelector(s)
@@ -51,11 +51,18 @@ addEventListener('one-alpha-wynik',({detail:kod})=>{
   ryzyko=stany[kod]||'Nieznany wynik zapisu. Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.'
   stan.textContent=ryzyko
 })
+const stop=el('#a-stop')
+let transfer,ostatnia=0,bladKontroli=false
+stop.onclick=()=>transfer?.abort()
 function bezpiecznie(){
   if(!online())throw Error('Brak internetu. Wróć do kontroli po połączeniu.')
-  if(document.hidden||window.speechSynthesis?.speaking||glos?.isConnected||prace.size||document.querySelector('dialog[open],main[aria-busy=true],main[inert],main input[type=file]:valid:required')||
-    !dispatchEvent(new Event('one-przed-aktualizacja',{cancelable:true})))
-    throw Error('Dokończ edycję, trening, rozmowę i synchronizację. Potem ponów aktualizację.')
+  const e=new Event('one-przed-aktualizacja',{cancelable:true})
+  const powod=document.hidden?'ukryte okno':window.speechSynthesis?.speaking||glos?.isConnected?'głos':
+    prace.size?[...prace].join(', '):document.querySelector('dialog[open]')?'otwarty formularz':
+    document.querySelector('main[aria-busy=true],main[inert],main input[type=file]:valid:required')?'praca aplikacji':
+    !dispatchEvent(e)?e.powod||'edycja':''
+  if(powod)throw Error('Dokończ pracę przed aktualizacją ('+powod+'). Potem ponów.')
+
 }
 function komunikat(e){
   if(e.name==='QuotaExceededError')return 'Za mało miejsca. Zwolnij miejsce bez usuwania danych BiegaMy.'
@@ -64,11 +71,12 @@ function komunikat(e){
 }
 const pobierz=(url,partia)=>{
   const limit=AbortSignal.timeout(12000)
-  const signal=partia&&AbortSignal.any?AbortSignal.any([partia,limit]):limit
+  const signal=partia?(AbortSignal.any?AbortSignal.any([partia,limit]):partia):limit
   return fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal})
 }
-async function wydanie(){
-  const r=await pobierz('/alpha/release')
+async function wydanie(signal){
+  const r=await pobierz('/alpha/release',signal)
+  if(r.status===503)throw Error('Serwer wydań niedostępny (HTTP 503). Ponów ręcznie.')
   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Serwer wydań niedostępny. Spróbuj ponownie.')
   const m=sprawdz(await r.json(),current)
   if(m.sha)kolejnosc(m,localStorage)
@@ -98,9 +106,12 @@ let cel=''
 try{cel=sessionStorage.getItem('one-alpha-cel')||'';sessionStorage.removeItem('one-alpha-cel')}catch{}
 async function kontrola(reczna=false){
   if(sprawdzam||wgrywam||document.hidden)return
+  if(!reczna&&(bladKontroli||performance.now()-ostatnia<1500&&ostatnia))return
   sprawdzam=true;blokuj(true);opis()
+  info('Sprawdzam dostępność wydania…')
   try{
     const m=await wydanie()
+    bladKontroli=false
     czas(true)
     oferta=m.build!==current.build?m:null
     apply.hidden=!oferta
@@ -118,52 +129,79 @@ async function kontrola(reczna=false){
     }
     if(cel){panel.open=true;if(cel!==current.build)info('Wydanie zmieniło się podczas uruchamiania. Sprawdź wersję ponownie.');cel=''}
   }catch(e){
+    bladKontroli=true
     oferta=null;el('#a-wersje').textContent='';apply.hidden=true;czas(false);el('ul').replaceChildren()
     el('b').textContent='Kontrola nieudana'
     info(komunikat(e))
-  }finally{sprawdzam=false;blokuj(false)}
+  }finally{ostatnia=performance.now();sprawdzam=false;blokuj(false)}
 }
 apply.onclick=async()=>{
   if(wgrywam||sprawdzam||!oferta)return
   const m=oferta
   const pasek=el('#a-postep'),licznik=el('#a-postep span'),postep=el('progress')
-  let aktywny=true
+  let aktywny=true,nawigacja=false
+  transfer=new AbortController()
+  const {signal}=transfer
   wgrywam=true;blokuj(true)
   try{
     bezpiecznie()
     const przed=ryzyko
     if(przed&&!confirm(przed+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
     info('Sprawdzam pliki wydania '+m.version+'…')
-    pasek.hidden=false
+    stop.hidden=pasek.hidden=false
     postep.max=Object.keys(m.files).length
     postep.value=0
     licznik.textContent='0 / '+postep.max
-    await zweryfikuj(m,pobierz,(n,ile)=>{
+    const pomiar=await zweryfikuj(m,pobierz,(n,ile,pobrane)=>{
       if(!aktywny)return
       postep.value=n
-      licznik.textContent=n+' / '+ile
-    })
+      licznik.textContent='Pobrano '+pobrane+' · zgodne '+n+' / '+ile
+    },{signal})
+    el('#a-czas').textContent='Pobieranie '+pomiar.pobieranieMs+' ms · suma SHA-256 '+pomiar.shaSumaMs+' ms'
     info('Pliki zgodne. Sprawdzam stronę i stan pracy…')
     // Nie zapisujemy dokumentu. Stary HTML, nawet przy poprawnych JS/CSS, blokuje przejście.
-    const html=await pobierz(location.pathname==='/genesis'?'/genesis':'/')
+    const html=await pobierz(location.pathname==='/genesis'?'/genesis':'/',signal)
     const tekst=await html.text()
     if(!html.ok||m.sha&&!tekst.includes('data-sha="'+m.sha+'"')||!tekst.includes('data-build="'+m.build+'"')||!tekst.includes('/alpha/v/'+m.build+'/mobile.mjs'))
       throw Error('Nieaktualna strona startowa. Spróbuj ponownie.')
-    const koniec=await wydanie()
+    const koniec=await wydanie(signal)
+    if(signal.aborted)throw Error('Anulowano.')
     if(JSON.stringify(koniec)!==JSON.stringify(m))throw Error('Wydanie zmieniło się. Sprawdź ponownie.')
     bezpiecznie()
     if(przed!==ryzyko)throw Error('Sprawdź wynik ostatniej operacji.')
     sessionStorage.setItem('one-alpha-cel',m.build)
+    sessionStorage.setItem('one-alpha-czas',JSON.stringify({...pomiar,od:Date.now(),build:m.build}))
+    nawigacja=true
+    stop.hidden=true
+    info('Pliki zgodne. Uruchamiam wersję '+m.version+'…')
+    setTimeout(()=>{
+      wgrywam=false;blokuj(false);pasek.hidden=true
+      info('Nawigacja nie została potwierdzona. Sprawdź wersję przed ponowieniem.')
+    },15000)
     location.reload()
-  }catch(e){info(komunikat(e))}
-  finally{aktywny=false;pasek.hidden=true;wgrywam=false;blokuj(false)}
+  }catch(e){info(signal.aborted?'Anulowano. Zachowano otwartą wersję.':komunikat(e))}
+  finally{aktywny=false;stop.hidden=true;if(!nawigacja){pasek.hidden=true;wgrywam=false;blokuj(false)}}
+
 }
 check.onclick=()=>kontrola(true)
 later.onclick=()=>{odlozona=oferta?.build;panel.open=false}
 panel.addEventListener('toggle',opis)
+try{
+  const t=JSON.parse(sessionStorage.getItem('one-alpha-czas'))
+  sessionStorage.removeItem('one-alpha-czas')
+  if(t?.build===current.build){
+    t.nawigacjaMs=Date.now()-t.od
+    el('#a-czas').dataset.pomiar=JSON.stringify(t)
+    el('#a-czas').textContent='Pliki '+t.pliki+' · pobieranie '+t.pobieranieMs+' ms · suma SHA-256 '+t.shaSumaMs+' ms · start '+t.nawigacjaMs+' ms'
+  }
+}catch{}
 addEventListener('offline',()=>{opis();stan.textContent='Oczekiwanie na połączenie. Brak sieci. Brak automatycznej wysyłki. '+ryzyko})
-addEventListener('online',()=>{stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
+addEventListener('online',()=>{bladKontroli=false;stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
+let tlo=false
+document.addEventListener('freeze',()=>{tlo=true})
+addEventListener('blur',()=>{tlo=true})
+addEventListener('focus',()=>{if(tlo){tlo=false;kontrola()}})
 document.addEventListener('resume',()=>kontrola())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)kontrola()})
 window.visualViewport?.addEventListener('resize',()=>{

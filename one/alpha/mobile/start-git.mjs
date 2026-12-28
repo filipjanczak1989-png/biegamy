@@ -11,7 +11,7 @@ const [expected,studio,mode]=process.argv.slice(2)
 const sha=git('rev-parse','HEAD')
 if(!studio||expected!==sha||git('status','--porcelain','--untracked-files=normal','--','one'))throw Error('Sprawdź SHA, katalog próby i czystość One.')
 const m=JSON.parse(readFileSync(new URL('wydanie.json',import.meta.url)))
-if(mode==='powrot'&&m.version==='1.0.1'){
+if(mode==='powrot'&&['1.0.1','1.1.1'].includes(m.version)){
   m.sequence=4
   m.rollback=true
   m.changes=['Zgodny powrót z C do B · bez cofania bazy.']

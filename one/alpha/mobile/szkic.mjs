@@ -129,6 +129,7 @@ export function szkic(pole,pola,api){
   wylacz.onclick=async()=>{
     if(!confirm('Usunąć prywatną kopię i wyłączyć automatyczne szkice na tym profilu?'))return
     try{
+      numer++
       await kolejka
       await serial(schron,()=>schron.usun())
       skrytka=schron=null
@@ -141,7 +142,7 @@ export function szkic(pole,pola,api){
   if(pole.closest('dialog')||pole.open)przygotuj(false)
   else pole.addEventListener('toggle',()=>{if(pole.open&&!schron)przygotuj(false)})
 
-  const utrata=()=>info('Brak potwierdzenia kopii. Sprawdź miejsce i inne karty. Nie zamykaj formularza.')
+  const utrata=e=>info(e?.message==='Konflikt'?'Konflikt zmian. Inna karta zmieniła kopię. Zachowaj bieżące pola.':'Brak potwierdzenia kopii. Sprawdź miejsce i inne karty. Nie zamykaj formularza.')
   const odczyt=()=>pola.map(f=>f.value)
   function zapisz(){
     if(!skrytka)return
@@ -183,7 +184,7 @@ export function szkic(pole,pola,api){
   }
   start.onclick=()=>otworz(true)
   wroc.onclick=()=>otworz(false)
-  function zakoncz(){
+  async function zakoncz(){
     if(!skrytka)return
     const cel=skrytka
     skrytka=null
