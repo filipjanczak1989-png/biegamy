@@ -32,7 +32,7 @@ export function aplikacja(srodowisko,dokumenty=null,{offline=true}={}){
     icons:[ikona('/ikona-192.png',192,'any'),ikona('/ikona-512.png',512,'any'),ikona('/ikona-maska-192.png',192,'maskable'),ikona('/ikona-maska-512.png',512,'maskable')]})
   const znaczniki=`<link rel="manifest" href="/aplikacja.webmanifest">\n<meta name="theme-color" content="${KOLOR}">\n<link rel="apple-touch-icon" href="/ikona-ios.png">`
   let zapas=czytaj('bez-internetu.html').toString().replace('<title>',`<meta name="theme-color" content="${KOLOR}">\n<title>`)
-  let wydanie=null,pracownik=null,tryb=null
+  let trybPlanu="",wydanie=null,pracownik=null,tryb=null
   return {
     planBezInternetu:offline&&(!dokumenty||dokumenty.strona('/prywatnosc').includes(ZAPOWIEDZ_PLANU)),
     // Serwer podaje raz, przy starcie, wszystko, co wysyła przeglądarce. Numer wydania to skrót tej treści: ten sam kod ma ten sam numer
@@ -40,8 +40,8 @@ export function aplikacja(srodowisko,dokumenty=null,{offline=true}={}){
     // może mieć tylko jednego pracownika, więc obie role są wtedy w jednym pliku.
     przygotuj({alpha=false,tresci=()=>[],powiadomienia=''}={}){
       if(alpha){
-        this.planBezInternetu=false
-        zapas=zapas.replace('<html lang="pl">','<html lang="pl" data-alpha-offline>')
+        trybPlanu=`<meta name="one-plan-alpha" content="${this.planBezInternetu?'tak':'nie'}">`
+        zapas=zapas.replace('<html lang="pl">','<html lang="pl" data-alpha-offline>').replace('<title>',trybPlanu+'<title>')
       }
       const pliki=Object.fromEntries([[ZAPAS,zapas],...[...ZAPASOWE].map(([a,[,f]])=>[a,czytaj(f)]),[IKONA,obraz('/ikona-192.png')]].map(([a,t])=>[a,suma(t)]))
       tryb=offline?'tak':powiadomienia?'na-zadanie':'nie'
@@ -60,7 +60,7 @@ export function aplikacja(srodowisko,dokumenty=null,{offline=true}={}){
     },
     strona(html){
       const s=html.toString().replace(/<meta name="theme-color"[^>]*>\n/,'')
-      return s.replace('<title>',(s.includes('rel="icon"')?'':'<link rel="icon" href="/ikona-192.png">\n')+znaczniki+
+      return s.replace('<title>',(s.includes('rel="icon"')?'':'<link rel="icon" href="/ikona-192.png">\n')+znaczniki+trybPlanu+
         (wydanie?`\n<meta name="one-wydanie" content="${wydanie}">\n<meta name="one-pracownik" content="${tryb}">\n<link rel="stylesheet" href="/pwa.css">\n<script type="module" src="/pwa.mjs"></script>`:'')+'\n<title>')
     }
   }
