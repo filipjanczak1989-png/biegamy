@@ -106,7 +106,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends caddy age rsync
-      - name: Przygotowanie zakresu 57 prób
+      - name: Przygotowanie zakresu 59 prób
         id: zakres
         env:
           CZESC: ${{ matrix.grupa }}
