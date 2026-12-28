@@ -32,7 +32,7 @@ export function ostatnieProby(sha,root=join(qa,'janusz','runs')){
         const stat=lstatSync(plik)
         if(!stat.isFile()||stat.size>2000000)continue
         const r=JSON.parse(readFileSync(plik,'utf8'))
-        if(r.sha!==sha||!['standard','delivery','release'].includes(r.mode)||wyniki.has(r.mode))continue
+        if(r.sha!==sha||!['standard','delivery','release','express','full'].includes(r.mode)||wyniki.has(r.mode))continue
         if(!Array.isArray(r.planned)||!r.planned.every(x=>/^[a-zA-Z0-9_-]{1,32}$/.test(x))||
           !r.jobs?.every(j=>j.sha===sha&&Array.isArray(j.issues))||!['REVIEW','INCOMPLETE','RUNNING','PASS','BLOCK'].includes(r.status))continue
         const opis=podsumowanie({sha,runs:[r]},sha)
@@ -80,9 +80,30 @@ export function kontrolaJanusza(folder,sha){
       return opis+podsumowanie(await r.json(),sha)
     }catch{return pref+'Brak potwierdzenia stanu'}
   }
+  async function zajety(){
+    if(!url)return !!dziecko
+    try{
+      const r=await fetch(url+'/state',{redirect:'error',signal:AbortSignal.timeout(2500)})
+      const state=await r.json()
+      return !r.ok||state.sha!==sha||state.busy!==false
+    }catch{return true}
+  }
+  async function proba(mode,start){
+    if(!['express','full'].includes(mode))throw Error('Nieznany zakres')
+    await otworz(async adres=>{
+      if(await zajety())throw Error('Sprawdź stan Janusza przed próbą')
+      const opcje=()=>({redirect:'error',signal:AbortSignal.timeout(5000)})
+      const strona=await fetch(adres+'/',opcje())
+      const nonce=(await strona.text()).match(/'X-Janusz':'([A-Za-z0-9_-]{32})'/)?.[1]
+      if(!strona.ok||!nonce)throw Error('Niezgodny panel Janusza')
+      const r=await fetch(adres+'/start/'+mode,{...opcje(),method:'POST',headers:{Origin:adres,'X-Janusz':nonce}})
+      if(r.status!==202)throw Error('Brak potwierdzenia startu Janusza')
+      await start(adres)
+    })
+  }
   async function otworz(start){
     if(url)return start(url)
-    if(dziecko||!existsSync(python))return
+    if(dziecko||!existsSync(python))throw Error('Sprawdź qa-python')
     try{
       for(const [cwd,id] of [[qa,commit],[join(baza,folder),sha]]){
         const git=async(...args)=>(await wykonaj('git',args,{cwd,windowsHide:true,timeout:15000})).stdout.trim()
@@ -101,8 +122,8 @@ export function kontrolaJanusza(folder,sha){
       const info=await fetch(adres+'/state',{redirect:'error',signal:timeout})
       if(!info.ok||(await info.json()).sha!==sha||dziecko!==p)throw Error()
       url=adres;timer=setTimeout(koniec,2*3600000);blad=''
-      await start(url)
-    }catch{blad='Sprawdź SHA, czystość kopii i Playwright. Panel nie został uruchomiony.';koniec()}
+    }catch{blad='Sprawdź SHA, czystość kopii i Playwright. Panel nie został uruchomiony.';koniec();throw Error(blad)}
+    await start(url)
   }
-  return {stan,otworz,koniec,aktywny:()=>!!dziecko}
+  return {stan,otworz,proba,zajety,koniec,aktywny:()=>!!dziecko}
 }

@@ -53,8 +53,11 @@ function widok(s){
     $('glos-blad').textContent=wskazowka
   }
   $('wersje-one').textContent='One · '+(k?.sha===s.produkt.sha&&k.serwer===k.sha?'dysk, moduł serwera i klient zgodne przy starcie':k?'rozbieżność klienta i wydania':'oczekuje na start')+(k?.api?' · API '+k.api+' · PWA '+k.version+' · '+k.build.slice(0,12)+' · Service Worker '+(k.sw?'aktywny':k.worker?'zarejestrowany':'niepotwierdzony'):' · brak potwierdzenia API Alpha')+' · głos '+(k?.voice??'nie sprawdzono')
+  sesjaQA=!!s.produkt.panelQA
+  $('janusz-koniec').hidden=!s.produkt.panelQA
   $('qa-info').textContent=s.produkt.qa
-  $('janusz').hidden=s.produkt.live||s.produkt.qa.includes('Brak Playwright')
+  $('qa-otwarte').textContent=(s.produkt.alpha?'P1 · utrata szkicu po 310 s. Aktualizacja Kasi 115/146, niepotwierdzony powrót C → B. ':s.produkt.druga?'Wymagany ponowny test szkicu i aktualizacji na tym SHA. ':'')+(s.produkt.live?'Przed próbami zamknij One. ':'')+s.produkt.qa
+  $('qa-start').hidden=s.produkt.live||s.produkt.qa.includes('Brak Playwright')
   const raport=s.produkt.janusz
   $('pf-janusz').textContent=raport?.stan==='odczyt'?'Janusz · ustalenia: '+raport.ile+' · P0: '+raport.p0+' · P1: '+raport.p1+' · '+data(raport.czas):'Raport Janusza · '+(raport?.stan??'brak')
   const wyd=s.operator.siec?.director
@@ -181,7 +184,10 @@ function widok(s){
     pola.forEach((row,y)=>row.forEach((v,x)=>{if(v)ctx.fillRect(20+x*5,20+y*5,5,5)}))
   }
 }
+let sesjaQA=false
 async function wykonaj(akcja,cicho=false){
+  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
+  if(akcja==='janusz-full'&&!confirm('Pełna próba obciąży komputer. Uruchomić teraz, gdy nikt nie korzysta z One?'))return
   if(wTrakcie)return
   if(akcja==='stop-hpl'&&!confirm('Zamknąć lustro? Najpierw pobierz raport.'))return
   if(akcja==='stop-m1'&&!confirm('Zakończyć symulację lustra M1?'))return

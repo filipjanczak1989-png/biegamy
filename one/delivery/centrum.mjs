@@ -94,7 +94,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   }
   const zajete=()=>hpl.zajete()||mirror.zajete()||czat.zajete()||duze.zajete?.()||[gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,lab,poprzednie].some(l=>l?.zajete?.()||l?.dziala?.())
   async function otworzProdukt(osoba){
-    if(zajete()||plan.stan().instalacja)throw Error('Zakończ poprzednią sesję')
+    if(qa.aktywny()||zajete()||plan.stan().instalacja)throw Error('Zakończ poprzednią sesję')
     if(osoba&&produkt.dziala())throw Error('Aktywna sesja')
     await produkt.otworz(osoba)
   }
@@ -160,7 +160,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {...komputer,telefonTest,produkt:{sha:aktywny,alpha:personal&&aktywny===produktSha,druga:aktywny===shaII,wybor:personal,glowa,qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...komputer,telefonTest,produkt:{sha:aktywny,alpha:personal&&aktywny===produktSha,druga:aktywny===shaII,wybor:personal,glowa,panelQA:qa.aktywny(),qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
@@ -283,6 +283,15 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
           qa=kontrolaJanusza(druga?folderII:wstecz?'pf-dzien':katalogProduktu,aktywny)
           break
         }
+        case '/janusz-koniec':
+          if(await qa.zajety())return res.writeHead(409).end()
+          qa.koniec()
+          break
+        case '/janusz-express':
+        case '/janusz-full':
+          if(zajete()||produkt.zajete()||plan.stan().trwa)return res.writeHead(409).end()
+          await qa.proba(req.url.slice(8),start)
+          break
         case '/janusz':if(zajete())return res.writeHead(409).end();await qa.otworz(start);break
         case '/produkt':await otworzProdukt();break
         case '/produkt-kasia':await otworzProdukt('kasia');break

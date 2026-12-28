@@ -26,7 +26,7 @@ export async function kontrolaTelefonu(profil,sha,id){
   const cwd=fileURLToPath(new URL(sha===shaII?'../../../'+folderII+'/':'../../../pa-6dc69308/',import.meta.url))
   const baza=join(profil,'BiegaMy-Delivery')
   const tls=join(baza,'mobile-alpha','tls-dom-01')
-  const studio=join(baza,sha===shaII?'PersonalII-b1e3a8ef':'Personal-6dc69308')
+  const studio=join(baza,sha===shaII?'PersonalII-435b9ed0':'Personal-6dc69308')
   let lock
   try{
     await sprawdz(cwd,sha)

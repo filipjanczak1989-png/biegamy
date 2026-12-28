@@ -199,14 +199,14 @@ export function przegladarka(profil,test,adres,oknoOne=false){
   }
   return {chrome,cdp,js,czekaj,skrypty,wejdz,wejscie,osoba,trasa,studio}
 }
-export const shaII='b1e3a8ef197deee21f765f89abfe36acbcd22aa0'
-export const folderII='pa2-b1e3a8ef'
+export const shaII='435b9ed0ec85294e34c8fb07e8a5224a76eb23fc'
+export const folderII='pa2-435b9ed0'
 export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=false,drugaAlpha=false,oknoApp=false){
   if(drugaAlpha&&(!personal||atleta!=='produkt'||cofnij))throw Error('Nieprawidłowy wariant Personal Alpha II')
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
   if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta))throw Error('Nieznane wydanie')
   const alpha=!cofnij&&personal&&atleta==='produkt'
-  const domAlpha=join(profil,'BiegaMy-Delivery',drugaAlpha?'PersonalII-b1e3a8ef':'Personal-6dc69308')
+  const domAlpha=join(profil,'BiegaMy-Delivery',drugaAlpha?'PersonalII-435b9ed0':'Personal-6dc69308')
   const bazaPF=atleta==='produkt'&&!oryginal?join(profil,'BiegaMy-Delivery','DzienLab'):profil
   const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=['wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta)
   // Duże studio to to samo wydanie z inną obsadą: własna baza, własny profil Chrome i własna blokada, więc może stać otwarte obok żywego.
@@ -272,7 +272,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
         if(alpha){
           const m=await (await fetch(new URL('/alpha/release',adres),{redirect:'error',signal:AbortSignal.timeout(10000)})).json()
           const meta=await w.js("({...document.querySelector('meta[name=one-alpha]')?.dataset})")
-          if(drugaAlpha&&(m.version!=='1.1.0'||m.sequence!==5)||m.sha!==shaOne||m.database?.migration!=='none'||m.database.read!=='director-iii'||m.database.write!==m.database.read||m.api!==1||m.channel!=='personal-alpha'||!m.approved||!/^[a-f0-9]{64}$/.test(m.build)||meta?.build!==m.build||meta.sha!==shaOne||Number(meta.api)!==m.api)throw Error('Manifest Alpha')
+          if(drugaAlpha&&(m.version!=='1.2.3'||m.sequence!==7)||m.sha!==shaOne||m.database?.migration!=='none'||m.database.read!=='director-iii'||m.database.write!==m.database.read||m.api!==1||m.channel!=='personal-alpha'||!m.approved||!/^[a-f0-9]{64}$/.test(m.build)||meta?.build!==m.build||meta.sha!==shaOne||Number(meta.api)!==m.api)throw Error('Manifest Alpha')
           const pref='/alpha/v/'+m.build
           await w.cdp('Debugger.enable')
           try{
