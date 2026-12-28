@@ -4,11 +4,10 @@
 const blad=(tekst,dodatek={})=>Object.assign(Error(tekst),dodatek)
 const MAGAZYN='one-konto'
 let ostatni=null
-async function zapytaj({wydawca,klucz,bramaParowania},sciezka,tresc,zeton,metoda='POST'){
+async function zapytaj({wydawca,klucz},sciezka,tresc,zeton,metoda='POST'){
   let r
   try{
-    const para=bramaParowania===true&&globalThis.location?.protocol==='https:'&&/^http:\/\/127\.0\.0\.1:\d+\/auth\/v1$/.test(wydawca)
-    r=await fetch((para?'/auth/v1':wydawca)+sciezka,{method:metoda,credentials:para?'same-origin':'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
+    r=await fetch(wydawca+sciezka,{method:metoda,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
       headers:{'content-type':'application/json',...(klucz?{apikey:klucz}:{}),...(zeton?{authorization:'Bearer '+zeton}:{})},...(tresc?{body:JSON.stringify(tresc)}:{})})
   }catch{throw blad('Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')}
   const w=r.status===204?null:await r.json().catch(()=>null)
@@ -27,7 +26,21 @@ async function sprawdzKod(d,urzadzenia,kod,zeton){
   }
   throw blad('To konto nie ma jeszcze aplikacji z kodami.')
 }
-export async function dowodBiegaMy(d,{email,haslo,kod=''}){
+// Połączony telefon z laboratorium nie zna e-maila, hasła ani kodu. Dowód wydaje mu serwer, bo wie z ciasteczka, czyje to urządzenie.
+async function dowodTelefonu(){
+  let r
+  try{r=await fetch('/para/dowod',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'content-type':'application/json'},body:'{}'})}
+  catch{throw blad('Komputer z BiegaMy nie odpowiada. Spróbuj za chwilę.')}
+  if([401,403].includes(r.status))return null
+  if(!r.ok)throw blad('Komputer z BiegaMy nie odpowiada. Spróbuj za chwilę.',{status:r.status})
+  return {dowod:(await r.json()).dowod,nazwa:''}
+}
+export async function dowodBiegaMy(d,{email,haslo,kod=''}={}){
+  if(d.parowanie){
+    const w=await dowodTelefonu()
+    if(!w)throw blad('Ten telefon nie jest już połączony. Połącz go jeszcze raz kodem z komputera.',{odmowa:true})
+    return {...w,odswiezenie:'telefon',zakoncz:async()=>{}}
+  }
   const przed=ostatni
   let s=await zapytaj(d,'/token?grant_type=password',{email:email.trim().toLowerCase(),password:haslo})
   const urzadzenia=(s.user?.factors??[]).filter(potwierdzone),nazwa=s.user?.user_metadata?.full_name??''
@@ -81,7 +94,7 @@ export const pamiec={
 }
 // Świeży dowód bez hasła albo null, gdy sesji w BiegaMy.run już nie ma. Żeton odświeżania zmienia się przy każdym
 // użyciu, więc karty czekają na siebie: dwie naraz ze starym żetonem dostawca uznałby za kradzież i zamknął sesję.
-export const swiezyDowod=d=>navigator.locks.request(MAGAZYN,async()=>{
+export const swiezyDowod=d=>d.parowanie?dowodTelefonu().then(w=>w??(pamiec.usun(),null)):navigator.locks.request(MAGAZYN,async()=>{
   // Dwa żetony z tej samej sekundy mają identyczną treść, a One każdego dowodu używa raz. Po szybkim przeładowaniu
   // czekamy więc na następną sekundę.
   for(let proba=0;proba<3;proba++){
@@ -136,6 +149,7 @@ export function drugiSkladnik(d,{poKodzie=()=>{}}={}){
 }
 // Najpierw znika z tego urządzenia, potem zamykamy sesję u dostawcy.
 export async function zakonczSesje(d){
+  if(d.parowanie)return pamiec.usun()
   const odswiezenie=gdzie(d)?.zeton()
   pamiec.usun()
   let zeton=ostatni?.do>Date.now()?ostatni.zeton:null

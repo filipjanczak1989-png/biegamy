@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<link rel="icon" href="/ikona-192.png">
+<link rel="apple-touch-icon" href="/ikona-ios.png">
+<link rel="manifest" href="/aplikacja.webmanifest">
+<title>BiegaMy • połącz telefon</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;background:#07070a;color:#f6f4f1;font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center}
+main{box-sizing:border-box;width:min(100%,26rem);padding:max(24px,env(safe-area-inset-top)) 24px 32px}
+img{width:64px;height:64px;border-radius:16px}
+h1{font-size:1.9rem;line-height:1.15;margin:20px 0 8px}
+p{margin:0 0 16px;color:#cfc9c2}
+label{display:block;margin:24px 0 8px;font-weight:600}
+input{box-sizing:border-box;width:100%;font:600 1.5rem/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:16px;border-radius:14px;border:2px solid #6a625b;background:#15141a;color:inherit}
+button{font:600 1.05rem/1.2 system-ui;width:100%;min-height:54px;margin-top:14px;border:0;border-radius:14px;background:#ff803c;color:#160a02}
+input:focus-visible,button:focus-visible{outline:3px solid #ffd3b8;outline-offset:2px}
+button:disabled{opacity:.6}
+[role=status]{min-height:3em;margin-top:16px;color:#ffd3b8}
+</style>
+<main>
+<img src="/ikona-192.png" alt="">
+<h1>Połącz telefon</h1>
+<p id="opis">Przy komputerze otwórz BiegaMy Centrum i wybierz „Połącz telefon”. Zobaczysz tam jednorazowy kod. Działa przez dwie minuty.</p>
+<form>
+<label for="kod">Kod z komputera</label>
+<input id="kod" name="kod" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="14" required>
+<button>Połącz</button>
+</form>
+<div id="wejscia" hidden></div>
+<p role="status" aria-live="polite"></p>
+</main>
+<script src="/para.js"></script>
+</html>

@@ -506,6 +506,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.
     wydawcy:()=>(uwierzytelnienie?.dostawcy()??[]).map(d=>d.publiczne?.wydawca).filter(Boolean).map(a=>new URL(a).origin),
-    odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,wejscieKontem:osobyProbne?'osoby':uwierzytelnienie?.laboratorium===false&&'konto',
+    stronaKonta:()=>(uwierzytelnienie?.dostawcy()??[]).some(d=>d.publiczne),
+    odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,wejscieKontem:osobyProbne||uwierzytelnienie?.dostawcy().some(d=>d.publiczne?.parowanie)?'osoby':uwierzytelnienie?.laboratorium===false&&'konto',
     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

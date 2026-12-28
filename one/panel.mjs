@@ -521,6 +521,8 @@ async function wywolajOne(typ,q){
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
     dispatchEvent(new Event('one-wygasla'))
   }
+  // Brama telefonów (zywe/brama.mjs): to urządzenie odłączono. Szyfrowana kopia formularza zostaje i wróci po ponownym połączeniu.
+  if(r.status===403&&mobilneAPI&&(await r.clone().json().catch(()=>null))?.odlaczony)location.replace('/para')
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})
@@ -1534,7 +1536,7 @@ async function pokaz(widokStartowy){
   const k=await api('kontekst')
   rewizja=k.rewizja
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
-  try{if(sessionStorage.getItem('one-rola'))sessionStorage.setItem('one-rola',JSON.stringify({org:k.org,rola:k.rola}))}catch{}
+  try{for(const [m,n] of [[sessionStorage,'one-rola'],[localStorage,'one-rola-telefon']])if(m.getItem(n))m.setItem(n,JSON.stringify({org:k.org,rola:k.rola}))}catch{}
   nasluch=new AbortController()
   void obserwuj(nasluch.signal)
   if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)

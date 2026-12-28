@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw.
-const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs',S='alpha/mobile/szkic.test.mjs',M='alpha/mobile/mobile.test.mjs',R='koordynacja/wydanie.test.mjs',DP='koordynacja/dopuszczenie.test.mjs'
+const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs',S='alpha/mobile/szkic.test.mjs',M='alpha/mobile/mobile.test.mjs',R='koordynacja/wydanie.test.mjs',DP='koordynacja/dopuszczenie.test.mjs',T='zywe/parowanie.test.mjs'
 const lista=[
   // Czego dziennik nie może znać.
   ["diagnostyka.mjs","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??INNY","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??tresc",D],
@@ -103,6 +103,14 @@ const lista=[
   ["koordynacja/dopuszczenie.mjs","  if(w.stan!=='dopuszczone')return nie(","  if(false)return nie(",DP],
   ["alpha/mobile/serwer.mjs","'Cache-Control':pamiec","'Cache-Control':'no-store'",M],
   ["alpha/mobile/serwer.mjs","['/alpha/release','/alpha/numer'].includes(req.url)","req.url==='/alpha/release'",M],
+  // Połączone telefony: jedno użycie, właściciel, odwołanie i zgadywanie.
+  ["zywe/parowanie.mjs","    kody.delete(klucz)\n","",T],
+  ["zywe/parowanie.mjs","||id!==undefined&&wpis.id!==id","",T],
+  ["zywe/parowanie.mjs","if(nieudane.length>=PROB_NA_MINUTE)kody.clear()","",T],
+  ["zywe/parowanie.mjs","if(ile!==urzadzenia.size)zapisz()","",T],
+  ["zywe/parowanie.mjs","if(x&&x.do>teraz())return x","if(x)return x",T],
+  ["zywe/parowanie.mjs","kiedy:u.od","kiedy:teraz()",T],
+  ["zywe/parowanie.mjs","usun(u=>u.nr===nr)===1","usun(()=>true)>0",T],
   ["koordynacja/wydanie.mjs","&&w.odbior.kto!==w.integrator","",R],
   ["koordynacja/wydanie.mjs","w.wersja===dzialajace.version&&w.sekwencja===dzialajace.sequence","true",R]
 ]
