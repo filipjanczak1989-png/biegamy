@@ -101,7 +101,7 @@ def exam(root, out, sha, name):
             log["legacy"] = (
                 p.locator("details")
                 .filter(has_text="Wszystkie narzędzia")
-                .first.text_content()[:400]
+                .count()
             )
 
         now = datetime.now(ZoneInfo("Europe/Warsaw")).date()
@@ -115,7 +115,7 @@ def exam(root, out, sha, name):
         def ask():
             click("Wiesław", p.locator(".pf-nav"))
             field("Pytanie do Wiesława", "Co mam jutro?")
-            click("Zapytaj")
+            click(re.compile("^(Zapytaj|Wyślij pytanie)$"))
             answer = p.locator(".cz-dymek[data-kto=czeslaw]").last
             log["answer"] = answer.inner_text()
             expect(answer).to_contain_text(

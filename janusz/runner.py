@@ -6,21 +6,26 @@ from watch import read, digest, inspect
 from checks import violations
 import argparse, uuid, signal, shutil
 
+NEW = ["journey", "week", "blind", "recovery", "lab", "channel", "ui_lab", "voice_lab"]
 EXPRESS = ["start"]
 STANDARD = EXPRESS + ["Filip", "Kasia", "trainer", "ledger", "explore"]
-FULL = STANDARD + [
-    "phones",
-    "mobile",
-    "draft",
-    "identity",
-    "beyond",
-    "coach",
-    "world",
-    "mirror",
-    "studio",
-    "one",
-    "self",
-]
+FULL = (
+    STANDARD
+    + NEW
+    + [
+        "phones",
+        "mobile",
+        "draft",
+        "identity",
+        "beyond",
+        "coach",
+        "world",
+        "mirror",
+        "studio",
+        "one",
+        "self",
+    ]
+)
 MODES = {
     "express": EXPRESS,
     "standard": STANDARD,
@@ -35,6 +40,8 @@ MODES = {
     "mirror": ["mirror"],
     "chaos": ["ledger", "draft", "beyond"],
 }
+MODES.update({j: [j] for j in set(FULL + ["pwa"]) if j not in MODES})
+MODES["janusz2"] = ["ledger", "draft"] + NEW
 SCOPE = {
     "start": "ABCQ",
     "Filip": "CDEFIK",
@@ -54,25 +61,40 @@ SCOPE = {
 }
 
 
+def complete_suite(path):
+    log = path.read_text(encoding="utf8", errors="replace")
+    stats = re.findall(r"^ℹ (tests|pass|fail|skipped|todo|cancelled) (\d+)$", log, re.M)
+    d = dict(stats)
+    return (
+        len(stats) == len(d) == 6
+        and int(d["pass"]) > 0
+        and d["pass"] == d["tests"]
+        and all(d[k] == "0" for k in ("fail", "skipped", "todo", "cancelled"))
+    )
+
+
 def worker(job, root, out, sha):
     from suites import suites_run, suites
 
     verify(root, sha)
-    if job == "delivery":
+    if job in NEW:
+        cmd = [sys.executable, HERE / (job + ".py"), root, out]
+        if job in ["blind", "voice_lab"]:
+            out.mkdir()
+            cmd = (
+                ["node", HERE / "blind.mjs", out / "blind.jsonl"]
+                if job == "blind"
+                else [*cmd[:-1], out / "voice.json"]
+            )
+        sp.run(cmd, cwd=root, check=True)
+    elif job == "delivery":
         from mobile_release import delivery
 
         delivery(root, out, sha)
     elif job in suites:
         suites_run(root, out, sha, [job])
         r = read(out / (job + ".json"))
-        if (
-            r["code"]
-            or r["missing"]
-            or not re.search(
-                r"pass [1-9]",
-                (out / (job + ".log")).read_text(encoding="utf8", errors="replace"),
-            )
-        ):
+        if r["code"] or r["missing"] or not complete_suite(out / (job + ".log")):
             raise RuntimeError("Pakiet bez potwierdzenia")
     elif job in ("start", "trainer"):
         out.mkdir()
@@ -94,7 +116,9 @@ def worker(job, root, out, sha):
         from selftest import run as selftest
 
         selftest(out)
-        if not all(r["detected"] for r in read(out / "mutations.json")):
+        if len(read(out / "mutations.json")) != 63 or not all(
+            r["detected"] is True for r in read(out / "mutations.json")
+        ):
             raise RuntimeError("Samokontrola")
     elif job in ("beyond", "coach", "pwa"):
         out.mkdir()
@@ -148,7 +172,11 @@ def worker(job, root, out, sha):
     verify(root, sha)
 
 
-def findings(job, path):
+def findings(job, path, sha=None):
+    from assurance import validate, draft_issue
+
+    if job in NEW:
+        return validate(job, path, sha)
     if job == "delivery":
         return [["P1", f] for f in read(path / "delivery.json")["issues"]]
     if job in ("start", "trainer"):
@@ -162,22 +190,28 @@ def findings(job, path):
             issues.append(["P2", "Mój tydzień → Dzisiaj"])
         return issues
     if job == "ledger":
-        flags = violations(read(path / "ledger.json"))
+        data = read(path / "ledger.json")
+        if data.get("sha") != sha or not data.get("rounds") or not data.get("end"):
+            raise ValueError("Brak obserwacji dziennika")
+        flags = violations(data)
         return [
             [
                 {
                     "identity": "P1",
                     "save": "P1",
-                    "retry": "P0",
-                    "restart": "P0",
-                    "history": "P0",
+                    "retry": "P1",
+                    "restart": "P1",
+                    "history": "P1",
                 }.get(k, "review"),
                 k,
             ]
             for k in sorted(flags)
         ]
-    if job == "draft" and "Usunięto kopię" in read(path / "draft.json")["after"]:
-        return [["P1", "Szkic wygasa offline"]]
+    if job == "draft":
+        data = read(path / "draft.json")
+        if data["sha"] != sha:
+            raise ValueError("SHA")
+        return draft_issue(data)
     if job == "coach":
         from review import control_findings
 
@@ -272,7 +306,15 @@ def batch(root, base, sha, mode, resume=None):
                     prior.get("status") == "DONE"
                     and prior.get("job") == job
                     and prior.get("sha") == sha
+                    and prior.get("path") == path.name
+                    and old.get("planned") == d["planned"]
                     and prior.get("files")
+                    and {
+                        str(f.relative_to(resume))
+                        for f in (resume / path.name).rglob("*")
+                        if f.is_file() and f.stat().st_size
+                    }
+                    == set(prior["files"])
                     and 0 <= time.time() - prior["end"] < 86400
                     and all(
                         (resume / f).resolve().is_relative_to(resume.resolve())
@@ -283,9 +325,14 @@ def batch(root, base, sha, mode, resume=None):
                 ):
                     shutil.copytree(resume / path.name, path)
                     row.update(prior, reused=True)
+                    row["issues"] = findings(job, path, sha)
                     pulse()
                     continue
             limit = {
+                "blind": 1800,
+                "delivery": 1100,
+                "lab": 1100,
+                "voice_lab": 900,
                 "mobile": 900,
                 "one": 750,
                 "studio": 750,
@@ -328,9 +375,20 @@ def batch(root, base, sha, mode, resume=None):
             }
             if not files:
                 raise ValueError("Pusty wynik")
-            row.update(files=files, issues=findings(job, path), status="DONE")
+            row.update(files=files, issues=findings(job, path, sha), status="DONE")
         except Exception as e:
             row.update(status="INCOMPLETE", error=str(e))
+        row["result"] = (
+            "BLOCKED"
+            if row["status"] != "DONE"
+            else (
+                "FAIL"
+                if any(p.startswith("P") for p, _ in row["issues"])
+                else (
+                    "REVIEW" if row["issues"] or job not in NEW + ["ledger"] else "PASS"
+                )
+            )
+        )
         row["end"] = time.time()
         pulse()
     rows = []
@@ -375,3 +433,5 @@ if __name__ == "__main__":
             sys.exit(1)
         if any(j["status"] != "DONE" for j in result["jobs"]):
             sys.exit(2)
+        if any(j.get("result") == "FAIL" for j in result["jobs"]):
+            sys.exit(1)
