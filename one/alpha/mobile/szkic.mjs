@@ -100,12 +100,22 @@ export function szkic(pole,pola,api){
       const cel=await sejf(dane.kod,owner,localStorage)
       if(!pole.isConnected||skrytka||document.hidden)throw Error()
       if(wlacz)localStorage.setItem(preferencja,'1')
+      if(localStorage.getItem(preferencja)!=='1')throw Error('Pamięć niedostępna')
       schron=cel
       box.querySelector('.zakres').textContent='Prywatny profil · kopia do 48 godzin. Wymaga dostępu do tego konta.'
       prywatny.hidden=opcje.hidden=true
       wylacz.hidden=false
       if(cel.istnieje()){
         odzysk.hidden=false
+        const przejdz=document.createElement('button')
+        przejdz.type='button'
+        przejdz.textContent='Przejdź do odzyskiwania'
+        przejdz.onclick=()=>{odzysk.scrollIntoView({block:'center'});odzysk.focus()}
+        komunikat.after(przejdz)
+        const obserwator=new MutationObserver(()=>{
+          if(odzysk.hidden){przejdz.remove();obserwator.disconnect()}
+        })
+        obserwator.observe(odzysk,{attributes:true,attributeFilter:['hidden']})
         info('Masz prywatny szkic. Odzyskaj go albo usuń. Nowe pola nie nadpiszą kopii.')
       }else{
         skrytka=cel

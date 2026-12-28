@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.2.0",
-  "sequence": 1,
+  "version": "1.2.1",
+  "sequence": 2,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,7 +13,6 @@
     "migration": "none"
   },
   "changes": [
-    "Prywatny szkic biegu i sprawdzanie odpowiedzi serwera.",
-    "Anulowanie pobierania i kontrola postępu."
+    "Czytelny stan prywatnej kopii i oczekiwania na sieć."
   ]
 }
