@@ -90,6 +90,8 @@ def violations(d):
             require(k, d[k] == target)
     if "banner" in d:
         require("falseSuccess", not d["banner"] or d["persisted"] == 1)
-    if not set(d).intersection("rounds render upgrade voice ui lap stops meters coach reps zoomOverflow duplicates privateReads wrongDays unapproved foreign banner".split()) or ("render" in d and not d["render"]):
+    if not set(d).intersection(
+        "rounds render upgrade voice ui lap stops meters coach reps zoomOverflow duplicates privateReads wrongDays unapproved foreign banner".split()
+    ) or ("render" in d and not d["render"]):
         raise ValueError("Brak obserwacji")
     return flags
