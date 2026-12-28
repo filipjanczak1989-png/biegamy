@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.2.4",
-  "sequence": 8,
+  "version": "1.3.0",
+  "sequence": 9,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,8 +13,9 @@
     "migration": "none"
   },
   "changes": [
-    "Powrót do analizy po zapisie i kontrola dostępu do prywatnego szkicu.",
-    "Personal Alpha II · Wiesław, parowanie HTTPS, Dzisiaj i odzyskiwanie wpisu.",
-    "Jednoznaczny powód zatrzymania i kontrola wznowienia po powrocie z tła."
+    "Wpisany bieg nie ginie bez sieci. Po powrocie czeka na ekranie Dzisiaj.",
+    "Wiesław rozumie pytanie także wtedy, gdy zaczyna się od „hejka, tak na szybko”.",
+    "Po niepokojącym objawie Wiesław nie wraca do planu, dopóki rozmowa trwa.",
+    "Aktualizacja mówi, dlaczego się nie udała, i nie pobiera dwa razy tego samego."
   ]
 }

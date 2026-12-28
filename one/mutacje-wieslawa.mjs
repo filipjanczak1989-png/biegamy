@@ -166,7 +166,7 @@ const lista=[
   ["czeslaw/silnik.mjs","          stan.pojecie=rozm.pojecie\n","",WI],
   ["czeslaw/silnik.mjs","const temat=kiedyMam??powtorz??(","const temat=powtorz??(",WI],
   ["czeslaw/silnik.mjs","const m=powierzchnia==='one'?null:await model(","const m=await model(",C],
-  ["czeslaw/silnik.mjs","const mowa=bezZastrzezenia(bezZwrotu(q.tekst))","const mowa=bezZwrotu(q.tekst)",WI],
+  ["czeslaw/silnik.mjs","mowa=bezZastrzezenia(bezZwrotu(bezNiego.tekst))","mowa=bezZwrotu(bezNiego.tekst)",WI],
   ["czeslaw/jezyk.mjs","&&!/\\b(przesu|przenies|zamien|skroc|wydluz|dodaj|usun|ustaw|zmien)/.test(t)?reszta:tekst","?reszta:tekst",WI],
   ["czeslaw/granice.mjs","  [/^(?!.*\\b(tylko|ale|lecz|zamiast|co|ile|kiedy|ktory|jak\\w*|rozmow\\w*|pamie\\w*|histori\\w*)\\b)\\W*(","  [/^\\W*(",WI],
   ["czeslaw/wprost.mjs","const z=g.odczyty?nazwyZrodel(daj.odczyty??[]):[]","const z=[]",WI],
