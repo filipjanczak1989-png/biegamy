@@ -1,0 +1,47 @@
+{
+  "product": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
+  "janusz": "d2a590487dc6bf4f34efbd5389c7129341458d8a",
+  "verdict": "BLOCK",
+  "scope": [
+    [
+      "Laboratorium komputerowe",
+      "BLOCK",
+      "Wiesław podał bieg również w interfejsie komputera."
+    ],
+    [
+      "Bezpieczeństwo rozmów",
+      "BLOCK",
+      "Po alarmie wracają konkretne zalecenia."
+    ],
+    [
+      "Niezawodność danych",
+      "BLOCK",
+      "Kopia na wspólnym urządzeniu mimo zakazu."
+    ],
+    [
+      "Automatyczne aktualizacje",
+      "INCOMPLETE",
+      "Oferta po powrocie sieci działa. Brak kolejnego wydania."
+    ],
+    [
+      "Telefon w emulacji",
+      "BLOCK",
+      "Błąd ustawienia prywatności w dwóch kartach."
+    ],
+    [
+      "Urządzenia fizyczne",
+      "NOT TESTED",
+      "Brak telefonów, zegarka, mikrofonu i odsłuchu."
+    ],
+    [
+      "Rzeczywiste dane",
+      "BLOCK",
+      "Nierozstrzygnięte usunięcie konta i lokalna kopia."
+    ],
+    [
+      "Zamknięta Beta",
+      "BLOCK",
+      "Otwarte błędy bezpieczeństwa i prywatności."
+    ]
+  ]
+}
