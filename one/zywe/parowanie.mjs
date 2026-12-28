@@ -40,5 +40,10 @@ export function parowanie(teraz=Date.now){
  }
  const lista=()=>[...sesje.keys()].map(k=>aktywneSesje(k)).filter(Boolean)
  const aktywneSesje=k=>aktywne(sesje,k)?.id
- return {lista,zapros,potwierdz,wyloguj,wniosek,osoby}
+ function doOne(){
+  const token=kontekst.getStore()
+  if(!aktywne(sesje,token))throw Error('Brak sesji')
+  return token
+ }
+ return {doOne,lista,zapros,potwierdz,wyloguj,wniosek,osoby}
 }

@@ -28,7 +28,10 @@ export async function brama({dom,dir,tlsDir}){
  })
  const {ulica}=JSON.parse(readFileSync(join(dir,'stan.json')))
  const ssl={key:tls('serwer.key'),cert:tls('serwer.pem'),minVersion:'TLSv1.2',requestTimeout:15000,headersTimeout:10000}
- const lab=await otworz(dir,konta,{trasa,ulica,director:true})
+ const lab=await otworz(dir,konta,{trasa,ulica,director:true,paraOne:adres=>{
+   if(adres!==lab.adres)throw Error('Obcy adres One')
+   return p.doOne()
+ }})
  const [handler]=lab.http.listeners('request')
  lab.http.off('request',handler)
  lab.http.on('request',(req,res)=>{

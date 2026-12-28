@@ -25,7 +25,9 @@ test('przeplatane żądania, odwołanie w trakcie, domyślna odmowa',async()=>{
  await Promise.all([a,b].map((s,i)=>p.wniosek(s,async()=>{
   await Promise.resolve()
   assert.deepEqual(p.osoby(konta),[konta[i]])
+  assert.equal(p.doOne(),s)
   p.wyloguj(konta[i].konto)
+  assert.throws(()=>p.doOne())
   assert.deepEqual(p.osoby(konta),[])
  })))
 })
