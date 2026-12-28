@@ -21,7 +21,7 @@ async function zywaUlica(m,{root,el,przycisk,api,dalej}){
   s.dataset.ulica=u.id
   const g=el(s,'div','','um-naglowek')
   el(g,'h2',u.nazwa)
-  el(g,'span','Laboratorium · od '+dzien(u.od)+' do '+dzien(u.do),'um-znak')
+  el(g,'span','Dane przykładowe · od '+dzien(u.od)+' do '+dzien(u.do),'um-znak')
   if(m.ulica&&m.ulica.metry!==null){
     const {metry,celM,procent}=m.ulica,n=scenaUlicy(s,{nazwa:u.nazwa,metry,celM},{el}),l=el(s,'div','','um-liczby'),razem=el(l,'div')
     el(razem,'strong',km(metry))
@@ -64,7 +64,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
   async function starsze(f){
     try{return await f()}catch(e){
       if(e.message!=='410')throw e
-      el(root,'p','Odczyt archiwum One wygaszony. Historia pozostaje w One.','uwaga')
+      el(root,'p','Archiwum jest niedostępne. Twoja historia pozostaje zapisana.','uwaga')
     }
   }
   const czytaj=typ=>api('heritage',{typ})
@@ -74,8 +74,16 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     for(const a of pola)a.required=true
     return przycisk(p,nazwa,async()=>{
       if(!pola.every(a=>a.reportValidity()))return 'Uzupełnij zaznaczone pole.'
+      const ostrzezenia={usun:'Usunąć ten wpis?',usunKomentarz:'Usunąć ten komentarz?',blok:'Zablokować tę osobę?',rozlacz:nazwa+'?',cofnij:'Cofnąć publikację tego wpisu?'}
+      if(root.pf&&ostrzezenia[typ]&&!confirm(ostrzezenia[typ]))return
       await api('heritage',{typ,klucz,...(id?{id}:{}),...dane()})
+      if(root.pf&&['reakcja','komentarz','usunKomentarz','edytuj','cofnij'].includes(typ))root.pf.wpis=id
       await dalej()
+      if(root.pf&&id){
+        const karta=[...root.querySelectorAll('.pf-post')].find(x=>x.wpis===id)
+        if(karta)root.pf.fokus=karta
+      }
+      if(root.pf)return ({komentarz:'Dodano komentarz.',profil:'Zapisano profil.',zapros:'Wysłano zaproszenie.',akceptuj:'Przyjęto zaproszenie.',post:'Dodano wpis.'})[typ]
     })
   }
   function pole(p,nazwa,v=''){
@@ -594,12 +602,23 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     return
   }
   const kategoria=typ==='Profil'?'osoby':typ==='Pojedynki'?'pojedynki':'wpisy'
-  const {szukaj='',po=null}=przed??tablica??{}
-  const stan=await api('heritage',{typ:'strona',lista:kategoria,szukaj,po})
+  const filtr=przed??tablica??{}
+  const szukaj=filtr.szukaj??''
+  let po=filtr.po??null
+  const strona=()=>api('heritage',{typ:'strona',lista:kategoria,szukaj,po})
+  let stan=await strona()
+  // Starszy własny wpis: tylko strony zwrócone bieżącemu odbiorcy.
+  if(root.pf&&szukany&&kategoria==='wpisy'){
+    for(let i=0;i<8&&stan.nastepna&&!stan.wpisy.some(w=>w.id===szukany);i++){
+      if(!root.isConnected)return
+      po=stan.nastepna
+      stan=await strona()
+    }
+  }
   function strony(){
     const pasek=el(root,'div','','wiersz')
-    if(po)przycisk(pasek,'Pierwsza strona',()=>otworz({szukaj}))
-    if(stan.nastepna)przycisk(pasek,'Następna strona',()=>otworz({szukaj,po:stan.nastepna}))
+    if(po)przycisk(pasek,'Pierwsza strona',()=>otworz({szukaj,autor:filtr.autor}))
+    if(stan.nastepna)przycisk(pasek,'Następna strona',()=>otworz({szukaj,po:stan.nastepna,autor:filtr.autor}))
   }
   function wyszukaj(){
     const p=root.pf&&typ==='Społeczność'?el(root,'details','','pf-more'):root
@@ -608,8 +627,9 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     const poleFiltra=pole(r,kategoria==='osoby'?'Szukaj osób':'Szukaj wpisów',szukaj)
     poleFiltra.type='search'
     poleFiltra.maxLength=64
-    const btn=przycisk(r,'Szukaj',()=>otworz({szukaj:poleFiltra.value}))
-    poleFiltra.onkeydown=e=>{if(e.key==='Enter')btn.click()}
+    poleFiltra.enterKeyHint='search'
+    const btn=przycisk(r,'Szukaj',()=>otworz({szukaj:poleFiltra.value.trim()}))
+    poleFiltra.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();btn.click()}}
     if(szukaj)przycisk(r,'Wyczyść',()=>otworz(null))
   }
   const ja=stan.osoby.find(o=>o.id===stan.kto)
@@ -725,24 +745,31 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     odznakiProfilu(u,ja)
     akcja(u,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled}),[nazwa]).className='glowny'
     el(root,'h2','Osoby w organizacji')
-    wyszukaj()
-    if(ja&&stan.osoby.length===1)el(root,'p','Brak widocznych osób dla tego wyszukiwania.')
+    if(ja)wyszukaj()
+    if(ja&&stan.osoby.length===1)el(root,'p',szukaj?'Nie znaleziono osoby. Spróbuj wpisać samo imię.':'Nie ma jeszcze innych widocznych profili w organizacji.')
+    if(filtr.osoba&&!stan.osoby.some(o=>o.id===filtr.osoba))el(root,'p','Profil nie jest już widoczny na tej stronie.','uwaga')
     if(!ja)pusty(root,{znak:'ludzie',tytul:'Najpierw zapisz swój profil',tekst:'Dopiero wtedy zobaczysz osoby, które zgodziły się być widoczne.'},przycisk)
     const osoby=el(root,'div','','sig-osoby')
-    for(const o of stan.osoby)if(ja&&o!==ja){
+    for(const o of stan.osoby.toSorted((a,b)=>Number(!!b.otrzymane)-Number(!!a.otrzymane)))if(ja&&o!==ja){
       const a=el(osoby,'article')
-      a.pfOsoba=o.id
+      if(o.id===filtr.osoba)a.dataset.wybrany=''
       miniatura(a,o)
       el(a,'h3',o.nazwa)
       odznakiProfilu(a,o)
       if(o.obserwujeMnie)el(a,'small','Obserwuje Cię')
       if(o.znajomy)el(a,'small','Znajomi')
+      if(o.wyslane)el(a,'small','Zaproszenie wysłane')
+      if(o.otrzymane)el(a,'small','Zaprasza Cię do znajomych')
+      if(root.pf)przycisk(a,'Zobacz wpisy',()=>idz('Społeczność',null,{filtrTablicy:{szukaj:o.nazwa.slice(0,64),autor:o.id},tablica:{szukaj,po,osoba:o.id}}))
+      const opcje=root.pf?el(a,'details'):a
+      if(root.pf)el(opcje,'summary','Opcje znajomości')
       if(o.otrzymane)akcja(a,'Przyjmij','akceptuj',o.id)
-      else if(o.znajomy||o.wyslane)akcja(a,o.znajomy?'Usuń znajomość':'Anuluj zaproszenie','rozlacz',o.id)
+      else if(o.znajomy||o.wyslane)akcja(opcje,o.znajomy?'Usuń znajomość':'Anuluj zaproszenie','rozlacz',o.id)
       else akcja(a,'Zaproś','zapros',o.id)
       akcja(a,o.obserwuje?'Przestań obserwować':'Obserwuj',o.obserwuje?'przestan':'obserwuj',o.id)
-      akcja(a,'Zablokuj','blok',o.id)
-      const d=el(a,'details')
+      akcja(opcje,'Zablokuj','blok',o.id)
+      if(root.pf)a.append(opcje)
+      const d=el(opcje,'details')
       el(d,'summary','Zaproś do pojedynku')
       const rodzaj=lista(d,'Miara',[['km','Kilometry'],['count','Liczba biegów'],['pace_5k','Tempo od 5 km']])
       const dni=pole(d,'Dni (3–60)','7')
@@ -817,31 +844,24 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     }
     await treningi()
   }
-  if(!stan.wpisy.length)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Otwórz Znajomych, wyszukaj profil i wyślij zaproszenie. Po przyjęciu zobaczysz tu udostępnione wpisy.',akcje:root.pf?[['Znajdź znajomych',()=>idz('Profil')]]:[]},przycisk)
+  const wpisy=filtr.autor?stan.wpisy.filter(w=>w.autor===filtr.autor):stan.wpisy
+  if(!wpisy.length&&ja)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:filtr.autor?'Na tej stronie nie ma wpisów tej osoby.':szukaj?'Zmień szukane słowo.':'Otwórz Znajomych, wyszukaj profil i wyślij zaproszenie. Po przyjęciu zobaczysz tu udostępnione wpisy.',akcje:root.pf?(szukaj?[['Wszystkie wpisy',()=>otworz(null)]]:[['Znajdź znajomych',()=>idz('Profil')]]):[]},przycisk)
   const osoba=(a,o,id)=>{
     if(!root.pf||o.autor===stan.kto)return
     przycisk(a,'Profil · '+o.nazwa,async()=>{
-      await idz('Profil',null,{tablica:{szukaj,po,id}})
-      const profil=[...root.querySelectorAll('.sig-osoby article')].find(x=>x.pfOsoba===o.autor)
-      if(!profil)return 'Wyszukaj osobę po nazwie. Widoczność profilu mogła się zmienić.'
-      // Gdy trwa odczyt, główny widok jest inert i przeglądarka ignoruje focus().
-      profil.tabIndex=-1
-      requestAnimationFrame(()=>{
-        if(!profil.isConnected||profil.closest('[inert]'))return
-        profil.focus({preventScroll:true})
-        profil.scrollIntoView({block:'center'})
-      })
+      await idz('Profil',null,{tablica:{szukaj,po,id,autor:filtr.autor},filtrTablicy:{szukaj:o.nazwa.slice(0,64),osoba:o.autor}})
     })
   }
   let wybrany
   const wskazany=szukany??tablica?.id??root.pf?.wpis
   if(root.pf)delete root.pf.wpis
-  for(const w of stan.wpisy){
+  for(const w of wpisy){
     const a=el(root,'article')
     if((w.id===tablica?.id||w.id===szukany&&w.autor===stan.kto)&&!w.ukryty)wybrany=a
     if(root.pf){
       a.classList.add('pf-post')
-      if(w.id===wskazany)a.dataset.wybrany=''
+      a.wpis=w.id
+      if(w.id===wskazany&&!w.ukryty)a.dataset.wybrany=''
     }
     miniatura(a,w)
     el(a,'h3',w.nazwa)
@@ -878,11 +898,17 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       else akcja(a,'Cofnij publikację','cofnij',w.id)
     }else if(ja&&stan.mozePisac)zglos(a,w.id)
     if(w.ukryty)el(a,'p','Wpis ukryty po zgłoszeniach.')
+    let odpowiedz
     function komentarze(dane,po){
       const sekcja=el(a,'div')
       for(const k of dane){
         el(sekcja,'p',k.nazwa+' · '+k.tresc)
         osoba(sekcja,k,w.id)
+        if(root.pf&&!w.ukryty&&ja&&stan.mozePisac&&k.autor!==stan.kto){
+          const b=el(sekcja,'button','Odpowiedz')
+          b.type='button'
+          b.onclick=()=>odpowiedz(k.nazwa)
+        }
         if(k.autor===stan.kto||w.autor===stan.kto)akcja(sekcja,'Usuń komentarz','usunKomentarz',w.id,()=>({komentarz:k.id}))
         if(k.autor!==stan.kto&&ja&&stan.mozePisac)zglos(sekcja,w.id,k.id)
       }
@@ -899,6 +925,12 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       const komentarz=root.pf?el(a,'details'):a
       if(root.pf)el(komentarz,'summary','Skomentuj')
       const k=pole(komentarz,'Komentarz')
+      k.maxLength=280
+      odpowiedz=nazwa=>{
+        komentarz.open=true
+        if(!k.value)k.value='@'+nazwa+' '
+        k.focus()
+      }
       if(root.pf)przycisk(komentarz,'Wróć do wpisu',()=>{
         komentarz.open=false
         komentarz.querySelector('summary').focus()
@@ -944,6 +976,10 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     if(wybrany){
       wybrany.tabIndex=-1
       requestAnimationFrame(()=>{wybrany.focus();wybrany.scrollIntoView({block:'center'})})
-    }else el(root,'p','Tego wpisu już tu nie widać. Sprawdź kolejną stronę lub wróć do powiadomień.','uwaga')
+    }else{
+      const info=el(root,'p',stan.nastepna?'Poszukaj wpisu na kolejnej stronie.':'Wpis nie jest już widoczny.','uwaga')
+      info.dataset.wybrany=''
+      if(stan.nastepna)przycisk(info,'Szukaj dalej',()=>idz('Społeczność',null,{wpis:szukany,filtrTablicy:{po:stan.nastepna,szukaj}}))
+    }
   }
 }

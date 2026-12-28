@@ -1529,6 +1529,8 @@ async function pokaz(widokStartowy){
 
   const t=k.rola
   root.dataset.rola=t
+  const oznaczenie=document.querySelector('header>span')
+  if(oznaczenie?.textContent==='Laboratorium')oznaczenie.textContent='Dane przykładowe'
   if(k.studio)root.dataset.studio=''
   else delete root.dataset.studio
   // Naklejka przy maszynie prowadzi prosto do niej. Adres znika od razu, więc powrót działa zwyczajnie.
