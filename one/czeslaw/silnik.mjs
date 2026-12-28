@@ -314,6 +314,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             else nastroj.chwila={...nastroj.chwila,bezZartow:true}
             U=ustawienia(osobista&&osobiste?pref.aktualne(k):mojePref,nastroj.chwila)
             wczesna={tresc:'Przyjąłem, ten nie wyszedł. Przystopuję z żartami.',zrodlo:'brak'}
+          }else if(osobista&&!nastroj.cisza&&/^(?:do jutra|jak leci|jak sie masz|co tam)[.?! ]*$/.test(plaski(oryginal).trim())){
+            const pozdrowienie=pogawedka(oryginal,q.osobowosc,ziarno)
+            if(pozdrowienie)wczesna={tresc:pozdrowienie,zrodlo:'brak'}
           }else if(prosbaOZart(T)||potwierdza){
             if(!osobiste){
               wczesna={tresc:'O dowcip poproś w prywatnej rozmowie w One.',zrodlo:'brak'}

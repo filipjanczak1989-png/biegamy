@@ -51,10 +51,12 @@ async function jednostki(t,daj){
   const kmgodz=/km\/h|\bkilometr\w* na godzine/.test(t),sekKm=/\bsekund\w* na (km|kilometr)/.test(t),mile=/\bmil(e|i|ach)?\b/.test(t),wSek=/\bw sekundach\b|\bile (to )?sekund\b/.test(t)&&!/rekord|cel/.test(t)
   const minut=/\bliczb\w* minut|\bile minut\b/.test(t)&&/\bostatni|\bbieg|\btrening/.test(t),szybciej=/\b(szybciej|wolniej) niz (\d{1,2})(?::(\d{2}))?/.exec(t)
   if(!kmgodz&&!sekKm&&!mile&&!wSek&&!minut&&!szybciej||/\bplan|\bjutr|\bcel\b/.test(t)||dystansZ(t)&&!/\bostatni|\bwczoraj/.test(t))return null
+  // „Różnica w sekundach” nie jest prośbą o czas ostatniego biegu.
+  if((wSek||sekKm)&&/\b(roznic|urwac|zerwac|zysk|strat|brakuj|odrob|popraw)\w*/.test(t))return lok('Które dwa wyniki mam porównać? Podaj dystans i oba czasy.')
   const {w}=await bieg(t,daj)
   if(!w)return null
   if(mile)return w.metry?lok(km(w.metry)+' to '+lp(w.metry/1609.344,2)+' mili'+dnia(w)+'.'):null
-  if(wSek)return w.czas?lok(w.czas+' s, czyli '+czas(w.czas)+dnia(w)+'.'):null
+  if(wSek&&!sekKm)return w.czas?lok(w.czas+' s, czyli '+czas(w.czas)+dnia(w)+'.'):null
   if(minut)return w.czas?lok(lp(w.czas/60)+' min'+dnia(w)+'.'):null
   if(!w.metry||!w.czas)return lok('Tempa z tego biegu nie policzę: we wpisie brakuje dystansu albo czasu'+dnia(w)+'.')
   const s=naKm(w.czas,w.metry)

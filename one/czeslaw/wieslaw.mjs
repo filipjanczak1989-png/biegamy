@@ -81,6 +81,7 @@ const PROSBY=[
 const NAZWY_TRYBOW=[['profesjonalny',/profesjonaln/],['przyjazny',/przyjazn/],['swojski',/swojsk/],['motywator',/motywator/],['kumpel',/kumpel|kumpl/],['analityk',/analityk|analityczn/],['minimalista',/minimalist/]]
 export function prosbaOStyl(tekst){
   const t=plaski(tekst).replace(/[.!]+$/,'')
+    .replace(/^(?:(?:dobra|okej|no|prosze)[, ]+)?bez (?:owijania(?: w bawelne)?|gadania|lania wody|pierdolenia|zbednych slow)[, ]+(?=konkretnie$|krotko$|zwiezle$)/,'')
   if(t.includes('?')||t.split(/\s+/).length>12)return null
   // Tryb po nazwie: „przełącz się na analityka”, „tryb swojski”, „bądź profesjonalny”.
   if(/\b(tryb|styl|przelacz|badz|zmien)\b/.test(t)){

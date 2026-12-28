@@ -40,3 +40,19 @@ test('Zaprzeczenie nie jest prośbą o odwołanie, niechęć do biegania wymaga 
  }
  assert.deepEqual((await api('czeslawPropozycje')).propozycje,[])
 })
+test('Różnica czasu nie jest czasem biegu, a tempo jest sekundami na kilometr',async t=>{
+ const {pytaj}=await scena(t)
+ for(const q of ['Pokaż różnicę w sekundach','Ile sekund na kilometr muszę urwać?']){
+   const w=await pytaj(q)
+   assert.doesNotMatch(w.tresc,/2240|37:20/)
+   assert.match(w.tresc,/porównać/)
+ }
+ assert.match((await pytaj('Ile sekund na kilometr w ostatnim biegu?')).tresc,/320 s/)
+ assert.doesNotMatch((await pytaj('Wiechu, co tam?')).tresc,/Tego nie wiem/)
+})
+test('Samo pożegnanie nie pyta o jutrzejsze interwały',async t=>{
+ const {pytaj}=await scena(t)
+ await pytaj('Jaki trening na jutro?')
+ assert.doesNotMatch((await pytaj('Do jutra!')).tresc,/Interwały|w planie/)
+ assert.match((await pytaj('A jutro?')).tresc,/6 km/)
+})
