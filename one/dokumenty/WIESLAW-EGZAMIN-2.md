@@ -1038,7 +1038,7 @@ Nie chcę zgadywać, o co chodzi. Wybierz: 1) plan na dziś, 2) ostatni trening,
 
 **396. A jutro ile więcej?**
 
-Jutro w planie 12 km, czyli o 4 km więcej niż 2026-12-22 (8 km).
+Jutro w planie 12 km, czyli o 4 km więcej niż 2026-12-22 (8 km). To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega.
 
 **397. Cofnijmy się do wtorku.**
 
@@ -1316,7 +1316,7 @@ Dziś jest środa, 2026-12-23.
 
 **462. Plan na 24 grudnia 2026?**
 
-2026-12-24 w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.
+2026-12-24 w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega.
 
 **463. Co było 22 grudnia?**
 

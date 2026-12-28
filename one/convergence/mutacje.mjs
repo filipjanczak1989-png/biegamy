@@ -614,7 +614,7 @@ const lista=[
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Wiesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.
   ["../czeslaw/silnik.mjs","czesci:uloz(bol.czesci),zdrowie:true,","czesci:uloz(bol.czesci),",TD],
-  ["../czeslaw/silnik.mjs","const bol=o.dzialania?objawy(T,k.rola!=='zawodnik'):null","const bol=null",TD],
+  ["../czeslaw/silnik.mjs","const bol=o.dzialania?objawy(T,k.rola!=='zawodnik')??objawy(oryginal,k.rola!=='zawodnik'):null","const bol=null",TD],
   ["../czeslaw-most.mjs",":{...dlaPowierzchni(w,powierzchnia),",":{...dlaPowierzchni(w,powierzchnia),...(notatka?{notatka}:{}),",TD],
   // Wiesław nie mówi o dniu, którego nie sprawdził, że jest wolny, i odróżnia to, co było, od tego, co będzie.
   ["../czeslaw/silnik.mjs","          if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')\n","",TD],

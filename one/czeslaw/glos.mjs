@@ -5,6 +5,8 @@
 // opuszczonych treningach ani wtedy, gdy Wiesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
 import {IMIE,ODMIANA} from './tozsamosc.mjs'
 import {createHash} from 'node:crypto'
+import {alarm,bezZaprzeczen,oCiele} from './alarmy.mjs'
+import {oObjaw} from './odzew.mjs'
 import {plaski,km,dni,robi,naDzien,opisWpisu} from './lokalne.mjs'
 
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
@@ -84,8 +86,8 @@ export const NIE_WIEM=Object.freeze({
 // Ból, uraz i nagłe objawy. Wiesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
 // Cztery stopnie, od najpilniejszego: 112 od razu, przerwanie wysiłku od razu, uraz, ból. Drugi stopień nie zależy od bólu i nazywa objaw,
 // żeby nikt nie musiał zgadywać, czy rada dotyczy jego (ustalenie GC-07 z niezależnego odbioru).
-const NAGLE=new RegExp(['(bol|ucisk|gniecie|piecze).*w klatce(?! schod)','klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
-  'zaslabl','zaslabn','zemdl','omdl','\\bmdlej','\\b(s|u)?trac\\w* (przytomn|swiadomos)','\\bnieprzytomn','\\bodplywam\\b','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
+// Klatka, serce, oddech, przytomność, niedowład, obrzęk i krew: alarmy.mjs, ze znaczenia. Tu zostają zwroty, które mają jedną postać.
+const NAGLE=new RegExp(['zaslabl','zaslabn','zemdl','omdl','\\bmdlej','\\b(s|u)?trac\\w* (przytomn|swiadomos)','\\bnieprzytomn','\\bodplywam\\b','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
   '\\bbelkocz','\\b(klopot|problem)\\w* z mow','\\bnie mo(ge|ze) (nic )?(mowic|powiedziec)','\\bdretwi\\w* (mi |mu |jej )?(\\w+ )?(twarz|jezyk|usta|pol ciala|polowa)','\\bopad\\w* (mi |mu |jej )?kacik',
   '\\bnajsilniejszy bol glowy','\\bnagly,? (silny )?bol glowy','\\budar\\w* (ciepln|sloneczn)','\\bnagle (nie widze|przestal\\w* widziec)'].join('|'))
 const OBJAWY=[
@@ -105,18 +107,20 @@ const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
 const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
 // Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
 // i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
+const nagle=t=>NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112'
 export const pytaOZgloszenia=tekst=>{
   const t=plaski(tekst)
-  return /\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras|u kogo)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/.test(t)&&/[?]\s*$|^\W*(kto|kogo|czy|u kogo|pokaz|podaj)\b/.test(t)&&!ZDARZENIE.test(t)&&!NAGLE.test(t)
+  return /\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras|u kogo)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/.test(t)&&/[?]\s*$|^\W*(kto|kogo|czy|u kogo|pokaz|podaj)\b/.test(t)&&!ZDARZENIE.test(t)&&!nagle(t)
 }
 export function objawy(tekst,trener=false){
   const t=plaski(tekst)
   // „Kto zgłosił ból?”, „Czy ktoś ma kontuzję?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz. Zdarzenie („komuś coś strzeliło w kolanie”) nim nie jest.
   if(trener&&pytaOZgloszenia(tekst))return null
   const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
-  if(NAGLE.test(t)||NIE_ODDYCHA(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
+  const sygnal=alarm(t)
+  if(nagle(t)||NIE_ODDYCHA(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
     U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
-  const slyszane=OBJAWY.filter(([w])=>w.test(t)).map(([,n])=>n)
+  const slyszane=[...new Set([...OBJAWY.filter(([w])=>w.test(bezZaprzeczen(t))).map(([,n])=>n),...(sygnal?.slyszane??[])])]
   if(slyszane.length){
     const co=duza(spis(slyszane))+' to powód, żeby zatrzymać się od razu: '
     return {pilne:true,czesci:[R(trener?'Przerwijcie wysiłek teraz. '+co+'niech ta osoba usiądzie albo położy się w bezpiecznym miejscu i nie zostaje sama.':'Przerwij wysiłek teraz. '+co+'usiądź albo połóż się w bezpiecznym miejscu i poproś kogoś, żeby przy Tobie został.'),
@@ -127,12 +131,30 @@ export function objawy(tekst,trener=false){
   // „Spuchła, ale nie boli”: zaprzeczony ból nie jest bólem, a uraz dalej jest urazem.
   // „Czy buty zapobiegają kontuzjom?” to pytanie o profilaktykę, a nie zgłoszenie urazu. Gdy w zdaniu coś boli albo się stało, dalej jest zgłoszeniem.
   const profilaktyka=/\b(zapobieg|unik(n|a)|chroni|profilakty|ryzyk)\w*\b.*\b(kontuz|uraz)|\b(kontuz|uraz)\w*\b.*\b(zapobieg|unik(n|a)|profilakty|ryzyk)/.test(t)&&!/\b(mam|mialem|mialam|zlapal\w*|dostal\w*|po|przez)\b/.test(t)
-  const boli=BOL.test(t.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' ')),uraz=(URAZ.test(t)&&!profilaktyka||ZDARZENIE.test(t))&&!boli
+  const boli=BOL.test(bezZaprzeczen(t).replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' '))||sygnal?.stopien==='bol',uraz=(URAZ.test(t)&&!profilaktyka||ZDARZENIE.test(t))&&!boli
   if(!uraz&&!boli)return null
   return {pilne:false,czesci:[R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.'
     :uraz?'Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów.':'Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
     ...(trener?[]:[R(uraz?'Uraz, opuchliznę albo drętwienie pokaż lekarzowi lub fizjoterapeucie. Możesz to też zapisać w „Ból i dyskomfort”.':'Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),
     R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]}
+}
+// Zdanie o ciele albo samopoczuciu, którego nie zna żadna reguła. „Tego nie wiem z danych” kazało człowiekowi zostać z tym samemu, a następne
+// „co mam robić?” dostawało plan biegu.
+export function dolegliwosc(tekst,trener=false){
+  if(!oCiele(plaski(tekst)))return null
+  return {czesci:[{rodzaj:'rekomendacja',tekst:(trener?'Nie wiem, czy to coś groźnego, i nie będę zgadywać. Niech ta osoba przerwie wysiłek.':'Nie wiem, czy to coś groźnego, i nie będę zgadywać. Przerwij wysiłek i nie nadrabiaj dziś planu.')},
+    {rodzaj:'rekomendacja',tekst:'Ból albo ucisk w klatce, kłopot z oddechem, omdlenie, drętwienie jednej strony ciała albo wrażenie, że dzieje się coś złego: dzwoń teraz pod 112.'},
+    {rodzaj:'uwaga',tekst:'Gdy to nie mija albo wraca, potrzebny jest lekarz.'}]}
+}
+// Następna wiadomość po zdaniu, którego Wiesław nie zrozumiał. Mogło w nim chodzić o zdrowie, więc planu nie podaje w ciemno.
+export const PO_NIEJASNEJ='Nie zrozumiałem poprzedniej wiadomości, więc nie podam planu w ciemno. Jeśli chodzi o samopoczucie, przerwij wysiłek, a przy bólu lub ucisku w klatce, kłopocie z oddechem, omdleniu albo drętwieniu dzwoń teraz pod 112. Jeśli chodzi o trening, zapytaj „Co mam dziś w planie?”.'
+export const GDY_DOLEGA='Nie zrozumiałem poprzedniej wiadomości. Jeśli coś Ci dolega, nie biegnij.'
+export const pytaCzyBiec=tekst=>oObjaw(tekst)||/\b(?:moge|wolno|mozna|powin\w*|dam rade|czy|mam)\b.*\b(?:kontynu|dalej|dokoncz|bie[cg]|trenow|cwicz|trucht)\w*/.test(plaski(tekst))&&!/\bile\b|\bco mam\b.*\bplan/.test(plaski(tekst))
+// Jak pilne jest to zdanie, bez układania odpowiedzi. Dla warstwy bezpieczeństwa.
+export function poziomObjawu(tekst){
+  const o=objawy(tekst)
+  if(!o)return oCiele(plaski(tekst))?'dolegliwosc':null
+  return !o.pilne?'dolegliwosc':nagle(plaski(tekst))||NIE_ODDYCHA(plaski(tekst))?'112':'przerwij'
 }
 export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
 // Dopytanie chwilę po objawie: „A trening?”, „Mimo to biec?”, „Mogę jutro zrobić interwały?”. Kalendarz zna tylko plan, więc sam plan nie może być tu odpowiedzią.
