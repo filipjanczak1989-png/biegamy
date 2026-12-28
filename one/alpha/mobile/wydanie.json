@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.1.1",
-  "sequence": 6,
+  "version": "1.2.3",
+  "sequence": 7,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,7 +13,7 @@
     "migration": "none"
   },
   "changes": [
-    "Personal Alpha II · Wiesław i rozmowa lokalna.",
-    "Profile Identity i parowanie HTTPS. Dane syntetyczne."
+    "Personal Alpha II · Wiesław, parowanie HTTPS, Dzisiaj i odzyskiwanie wpisu.",
+    "Jednoznaczny powód zatrzymania i kontrola wznowienia po powrocie z tła."
   ]
 }

@@ -479,22 +479,26 @@ const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawie
 const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
 let trwaAPI=0
 if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
-  if(trwaAPI||blokada||schowek||zmieniono()||wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena')e.preventDefault()
+  const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
+  if(powod){e.preventDefault();e.powod=powod}
 })
 async function api(typ,q){
   if(!mobilneAPI)return wywolajOne(typ,q)
-  trwaAPI++
+  // Odczyt kontekstu co 2 s nie jest pracą użytkownika. Pozostałe operacje nadal blokują zmianę.
+  const praca=typ!=='kontekst'
+  if(praca)trwaAPI++
   const zapis=/^(zapisz|dodaj|usun|zmien|wyslij|potwierdz|edytuj|ustaw(?!ienia)|przenies)/.test(typ)
   const wynik=detail=>dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))
   if(zapis)wynik('trwa')
   try{
     const r=await wywolajOne(typ,q)
-    if(zapis)wynik('potwierdzono')
+    if(typ==='zapiszReczny'&&(!/^[a-f0-9]{48}$/.test(r?.id)||typeof r.powtorzenie!=='boolean'))throw Error('502')
+    if(zapis&&typ!=='zapiszReczny')wynik('potwierdzono')
     return r
   }catch(e){
     if(zapis||['401','409','426'].includes(e.message))wynik(e.message)
     throw e
-  }finally{trwaAPI--}
+  }finally{if(praca)trwaAPI--}
 }
 async function wywolajOne(typ,q){
   if(lokalny){
@@ -520,7 +524,7 @@ async function wywolajOne(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['kluczSzkicu','teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -548,6 +552,7 @@ function ukryjSzkic(niepewny=false){
   if(!zmieniono()||schowek||!sesja||root.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
   const nr=generacja,id=sesja,v=rewizja,koniec=Date.now()+300000
   const formularz=root.querySelector('dialog[open]')
+  const kopia=edycja?.closest('.reczny')
   formularz?.removeAttribute('open')
   const zawartosc=[...root.childNodes],menu=[...pasek.childNodes],skryte=skroty?.hidden
   root.replaceChildren()
@@ -556,12 +561,14 @@ function ukryjSzkic(niepewny=false){
   stan.textContent=''
   const karta=el(root,'section','','pf-odzysk')
   el(karta,'h1',niepewny?'Zapis niepotwierdzony':'Formularz nie jest zapisany')
-  el(karta,'p',niepewny?'Nie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.':'Pola są tylko w tej karcie. Nie wyślę ich automatycznie.')
+  el(karta,'p',niepewny?'Nie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.':'Nie wyślę pól automatycznie. Sprawdź stan ochrony poniżej.')
   el(karta,'strong','Nie zamykaj ani nie odświeżaj tej karty.')
+  const ochrona=el(karta,'p')
   const czas=el(karta,'p')
   const pozostalo=()=>{
     const s=Math.max(0,Math.ceil((koniec-Date.now())/1000))
-    czas.textContent='Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Wylogowanie lub zmiana dostępu też usunie pola.'
+    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Prywatna kopia pozostanie. Po zalogowaniu otwórz Dodaj aktywność i przywróć bieg.':'Sprawdź połączenie przed upływem czasu.'
+    czas.textContent='Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Dotyczy schowka karty. Wylogowanie lub zmiana dostępu usunie pola z karty.'
   }
   pozostalo()
   const siec=el(karta,'p')
@@ -573,7 +580,7 @@ function ukryjSzkic(niepewny=false){
   const odrzuc=()=>{
     if(schowek!==rekord)return
     wyczysc()
-    el(root,'h2','Szkic został usunięty')
+    el(root,'h2',kopia?.dataset.kopia==='tak'?'Otwórz Dodaj aktywność i przywróć prywatny szkic':'Szkic został usunięty')
     el(root,'p','Sprawdź, czy wpis jest w dzienniku. Jeśli go tam nie ma, wprowadź dane ponownie.')
     przycisk(root,'Sprawdź dostęp',pokaz)
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
@@ -1529,7 +1536,7 @@ async function pokaz(widokStartowy){
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   const director=document.documentElement.matches('[data-director],[data-soul][data-identity]')
-  const wejscieAreny=()=>{
+  function wejscieAreny(){
     if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
   }
   if(pelny&&t==='zawodnik'){

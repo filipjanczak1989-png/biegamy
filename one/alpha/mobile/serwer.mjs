@@ -18,6 +18,8 @@ export function mobilne(plik,opcje){
           const m=czytajOpis()
           if(JSON.stringify(m)!==JSON.stringify(teraz.m)){
             if(m.sequence<=teraz.m.sequence||m.api!==teraz.m.api)throw Error('Niezgodny kanał')
+            if(m.rollback&&m.sha&&!starsze.some(w=>w.m.sha===m.sha&&w.m.version===m.version))
+              throw Error('Powrót poza historią operatora')
             const nowe=przygotuj(m,opcje)
             sprawdz(nowe.dane,teraz.dane)
             starsze.unshift(teraz)
@@ -62,7 +64,7 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
     sprawdz(pakiet.release,pakiet.release)
     for(const f of Object.keys(pakiet.release.files))if(!raw.has(f))throw Error('Składnik poza listą')
     for(const f of raw.keys())if(!Object.hasOwn(pakiet.release.files,f)){
-      if(!['/szkic.mjs','/glos-telefon.mjs'].includes(f))throw Error('Brak składnika')
+      if(!m.version.startsWith('1.0.')||!['/szkic.mjs','/glos-telefon.mjs'].includes(f))throw Error('Brak składnika')
       raw.delete(f)
     }
   }

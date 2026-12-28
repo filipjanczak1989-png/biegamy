@@ -33,6 +33,8 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const rodzaj=el(el(r,'label','Jaki to był bieg'),'select')
   rodzaj.dataset.pole='rodzaj'
   for(const [wartosc,nazwa] of [['','Z planu albo dopiszę później'],...BIEGI.map(x=>[x,x])])el(rodzaj,'option',nazwa).value=wartosc
+  const alpha=!!globalThis.document?.querySelector?.('meta[name=one-alpha]')
+  const wynik=detail=>{if(alpha)dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))}
   let zamknijSzkic
   if(globalThis.document?.querySelector?.('meta[name=one-alpha]')){
     import('/szkic.mjs').then(({szkic})=>{
@@ -63,10 +65,28 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
       let sprawdz=false
+      let trwa=false
       const zapisz=async osobny=>{
+        if(trwa)return
+        trwa=true
+        try{return await wykonaj(osobny)}finally{trwa=false}
+      }
+      const zgodny=w=>w?.dostawca==='reczny'&&w.utc===utc&&w.metry===metry&&w.czas===czasBiegu
+      const wykonaj=async osobny=>{
         if(sprawdz){
-          const {wpisy}=await api('treningi',{})
-          if(wpisy.some(x=>x.utc===utc&&x.metry===metry&&x.czas===czasBiegu)){
+          let od=0,istnieje
+          do{
+            const strona=await api('treningi',{od})
+            istnieje=strona.wpisy.find(zgodny)
+            od=strona.dalej
+          }while(!istnieje&&od!==undefined)
+          if(istnieje){
+            if(rodzaj.value&&istnieje.rodzaj!==rodzaj.value){
+              wynik('409')
+              return 'Konflikt zmian. Bieg ma inny rodzaj. Sprawdź dziennik. Kopia pozostaje bez zmian.'
+            }
+            wynik('potwierdzono')
+            await zamknijSzkic?.()
             await odswiez()
             return 'W dzienniku jest już taki bieg. Nie wysłano kopii. Sprawdź rodzaj biegu w historii.'
           }
@@ -80,6 +100,14 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
           const w=await api('zapiszReczny',{utc,metry,...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          if(alpha&&w.powtorzenie){
+            const {wpisy}=await api('treningi',{dostawca:'reczny',id:w.id})
+            if(!zgodny(wpisy[0])||rodzaj.value&&wpisy[0].rodzaj!==rodzaj.value){
+              wynik('409')
+              return 'Konflikt zmian. Sprawdź istniejący bieg i jego rodzaj. Kopia pozostaje bez zmian.'
+            }
+          }
+          wynik('potwierdzono')
           await zamknijSzkic?.()
           const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
@@ -137,12 +165,17 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           if(nagrody.checked&&!raport&&!w.powtorzenie)return 'Bieg zapisany. Sprawdź odznaki i wkład w swoich zakładkach.'
           return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
         }catch(e){
+          if(sprawdz&&['TypeError','TimeoutError'].includes(e.name))wynik('nieznany')
           if(['400','409','429'].includes(e.message))sprawdz=false
           if(e.message!=='409')throw e
           if(e.kolizje)return (await import('/widok-fit.mjs')).zapytajOPodobne(decyzja,e.kolizje,{el,przycisk},()=>zapisz(true))
           decyzja.replaceChildren()
           el(decyzja,'p','Dziennik się zmienił. Ten zapis nie został przyjęty. Przed odświeżeniem zachowaj dane biegu.')
-          przycisk(decyzja,'Odśwież dziennik',odswiez)
+          if(alpha&&typeof wersja==='function')przycisk(decyzja,'Porównaj przed ponowieniem',async()=>{
+            sprawdz=true
+            return zapisz(false)
+          })
+          else przycisk(decyzja,'Odśwież dziennik',odswiez)
         }
       }
       przycisk(decyzja,etykieta,()=>zapisz(false),'glowny')
