@@ -105,6 +105,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   const dzienDzis=()=>new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
   // Wszystko, co Wiesław wie o osobie, w pięciu osobnych szufladach. Każda mówi, skąd pochodzi i jak długo żyje.
   // Prośby o styl z tej rozmowy. Osoba, która zapisuje ustawienie na stałe, kończy nimi wcześniejsze „tylko na teraz”.
+  const kluczRozmowy=(k,sesja,rola,cel,dzien)=>[k.org,k.konto,rola,cel??'',sesja?.id??sesja,dzien].join('\u0000')
   const kluczStylu=k=>[k.org,k.konto,'wieslaw'].join('\u0000')
   function wyczyscStyl(k){
     const n=nastroje.wez(kluczStylu(k))
@@ -116,7 +117,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       return r?.s===200&&r.j?n.wynik(r.j):null
     }
     const lista=pref.lista(k),plan=await czytaj('plan-tygodnia'),starty=await czytaj('starty'),celT=await czytaj('cel-tygodnia')
-    const stan=stany.wez([k.org,k.konto,'asystent',''].join('\u0000')),przed=(starty?.starty??[]).filter(s=>s.dzien>=starty.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
+    const stan=stany.wez(kluczRozmowy(k,sesja,'asystent',null,dzienDzis())),przed=(starty?.starty??[]).filter(s=>s.dzien>=starty.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
     return {
       rodzaje:Object.entries(RODZAJE),wartosci:{...WARTOSCI,styl:STYLE},teraz:slowami(ustawienia(pref.aktualne(k))),
       // World pyta o sposób przy wejściu: „bez żartów” powiedziane przed chwilą w rozmowie obowiązuje także tam.
@@ -273,6 +274,11 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             trudna=rodzaj
             // Trudna chwila nie trafia do pamięci rozmów (znacznik zdrowia) i nie wychodzi na wspólne powierzchnie.
             wczesna={tresc:otucha(rodzaj,ziarno,!osobista),zrodlo:'brak',zdrowie:true}
+          }else if(osobista&&/^(?:(?:wcale|dobra|prosze|to|ja)[, ]+)*nie (?:powiedzial(?:am|em),? ze (?:chce|chcial(?:am|em)) |chce )(?:odwol|kasow|skas|usuw|usun|przesu|przenos|przeloz|zmieni|zamieni)\w*\b/.test(plaski(oryginal).trim())
+              &&/\b(?:trening|plan|bieg|jednostk)\w*\b/.test(plaski(oryginal))&&!/\b(?:tylko|ale|lecz|zamiast|ile|jak|co|kiedy|dlaczego)\b/.test(plaski(oryginal))){
+            wczesna={tresc:'Zostawiam plan bez zmian.',zrodlo:'brak'}
+          }else if(osobista&&/^(?:wcale )?nie chce (?:(?:dzis|dzisiaj|jutro) )?(?:biec|biegac|trenowac)(?: dzis| dzisiaj| jutro)?[!. ]*$/.test(plaski(oryginal).trim())){
+            wczesna={tresc:'Co Cię zatrzymuje, brak czasu czy zmęczenie? Na razie zostawiam plan bez zmian.',zrodlo:'brak'}
           }else if(styl){
             // Prośba o styl działa od razu. W oknie One na tę rozmowę, a na stałe wtedy, gdy osoba tak powie („od dziś”, „na stałe”) albo potwierdzi przyciskiem.
             // Klient, który takiego przycisku nie ma, zapisuje ją jak dotąd. Trener i powierzchnie wspólne: tylko na tę rozmowę.
@@ -437,7 +443,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       }
       // Rozumienie języka: kanon, podział na pytania, dopełnienie z kontekstu rozmowy, a przy pustej odpowiedzi druga próba pytaniem tematu
       // albo krótkie doprecyzowanie. Stan rozmowy trzyma tylko temat i dzień, nigdy treść.
-      const N=normalizuj(mowa),kluczStanu=[k.org,k.konto,q.osobowosc,cel??'',sesja?.id??sesja,dzis].join('\u0000'),czesciPytania=podziel(N.kanon)
+      const N=normalizuj(mowa),kluczStanu=kluczRozmowy(k,sesja,q.osobowosc,cel,dzis),czesciPytania=podziel(N.kanon)
       // Kontekst rozmowy mają asystent zawodnika i rozmowa trenera o jednym zawodniku. Pytania o zespół i studio są samodzielne.
       const zKontekstem=Boolean(o.analiza)||cel!==null
       let stan=zKontekstem?stany.wez(kluczStanu):null,wynik=null
@@ -465,7 +471,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // „Co to są interwały?”, a potem „A kiedy je mam?”: pojęcie z karty wiedzy staje się pytaniem o własny plan.
         const kiedyMam=stan?.pojecie&&Object.hasOwn(W_PLANIE,stan.pojecie)&&/^(a |to |no )*kiedy (je |go |ja |tak\w+ )?mam( je| go| ja)?\W*$/.test(plaski(p).trim())?'kiedy mam '+W_PLANIE[stan.pojecie]:null
         // Tylko następna wiadomość, ten sam dzień i wyłącznie szkic. Nie zapisujemy treści polecenia.
-        const dokad=stan?.przenies?.dzien===dzis&&stan.przenies.sesja===taSesja&&czesciPytania.length===1&&powierzchnia==='one'&&osobiste&&cel===null
+        const dokad=stan?.przenies?.dzien===dzis&&czesciPytania.length===1&&powierzchnia==='one'&&osobiste&&cel===null
           ?/^(?:a )?(?:nie na (?:poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele),? (?:tylko )?)?na (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)[?.!]*$/.exec(plaski(p).trim()):null
         const temat=kiedyMam??(dokad?'przesun '+stan.przenies.z+' trening na '+dokad[1]:powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
         const rozm=dopelnij(temat??p,stan,dzis),oryginal=temat??(czesciPytania.length===1?mowa:p)
@@ -496,7 +502,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           if(cel===null&&osobiste&&powierzchnia==='one'&&czesciPytania.length===1&&q.osobowosc==='asystent'
             &&w.tresc.includes('na jaki dzień')){
             const z=/^(?:to )?(?:moze )?(?:przeloz|przesun|przenies)\w*(?: mi)? (dzisiejszy|jutrzejszy) trening[.!?]*$/.exec(plaski(oryginal).trim())
-            if(z)stan.przenies={dzien:dzis,z:z[1],sesja:taSesja}
+            if(z)stan.przenies={dzien:dzis,z:z[1]}
           }
           stan.pojecie=rozm.pojecie
           stan.odczyty=zakres.slad().odczyty

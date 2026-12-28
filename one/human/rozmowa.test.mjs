@@ -31,3 +31,12 @@ test('Korekta dnia docelowego nie wykonuje zmiany',async t=>{
  assert.match(w.propozycja?.opis??'',/2026-12-26/)
  assert.deepEqual((await api('tydzienPlanu')).jednostki,przed)
 })
+test('Zaprzeczenie nie jest prośbą o odwołanie, niechęć do biegania wymaga dopytania',async t=>{
+ const {api,pytaj}=await scena(t)
+ for(const q of ['Nie powiedziałam, że chcę odwołać trening','Nie chcę przesuwać biegu na sobotę','Nie chcę dzisiaj biegać.']){
+   const w=await pytaj(q)
+   assert.match(w.tresc,/bez zmian/)
+   assert.ok(!w.propozycja)
+ }
+ assert.deepEqual((await api('czeslawPropozycje')).propozycje,[])
+})

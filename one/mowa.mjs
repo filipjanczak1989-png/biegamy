@@ -70,7 +70,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
   let sesja=false,wypowiedz=false,oczekuje=false,wznow,swobodna
   const diagnostyka=el(panel,'output')
   const raport=()=>{
-    if(!pomiar)return
+    if(!pomiar){diagnostyka.textContent='';return}
     diagnostyka.textContent=Object.entries(pomiar).filter(([k])=>k!=='czas').map(([k,v])=>k+' '+(typeof v==='number'?v+' ms':v)).join(' · ')
   }
   let nr=0,mik,stt,utrata,limit,aktywny,ostatnia='',tryb=0,pakiet='',krotko=false
@@ -196,6 +196,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
   }
   function rozpoznano(t){
     const k=polecenie(t)
+    etap('polecenieLokalne')
     if(k==='stop'){auto.checked=false;return stop()}
     if(k==='powtorz'&&ostatnia)return czytaj(ostatnia)
     if(k==='wolniej'||k==='szybciej'){
@@ -277,7 +278,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
       r.start(track)
     }catch(e){
       if(n!==nr)return
-      pomiar.blad=faza
+      if(pomiar)pomiar.blad=faza
       const msg=faza==='wejscie'?({NotAllowedError:'Chrome nie udostępnił mikrofonu. Sprawdź ustawienia witryny i systemu.',NotFoundError:'Brak urządzenia',NotReadableError:'Nie można otworzyć wejścia audio.'}[e.name]??'Nie udało się otworzyć mikrofonu.'):
         faza==='start'?'Mikrofon dostępny, ale Chrome nie uruchomił rozpoznawania offline.':'Sprawdź pakiet polski offline.'
       stop(msg+' · mikrofon wyłączony')
@@ -393,8 +394,7 @@ export function zamontuj({miejsce,pole,rozmowa,signal,mikrofon,opcje,ustawStan,b
  const lektor=panelMowy({el,pisz,pole,wyslij,rozmowa,kompakt:mikrofon?{mikrofon,opcje,ustawStan,signal,miejsce}:null})
  miejsce.hidden=!mikrofon
  if(bezposrednio){
-   signal.addEventListener('abort',()=>{pomiar=null;panele()},{once:true})
-   function panele(){(opcje??pisz).querySelector('.wi-audio')?.remove()}
+   signal.addEventListener('abort',()=>{pomiar=null;(opcje??pisz).querySelector('.wi-audio')?.remove()},{once:true})
    return lektor
  }
  let czytaj

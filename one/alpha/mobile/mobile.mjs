@@ -188,5 +188,7 @@ if(motyw&&current.sha){
 }
 
 // Korzystaj z jednego kontraktu montowania także w widoku Astry II.
-if(!globalThis.BM_GLOS_LOKALNY&&(location.hostname!=='127.0.0.1'||matchMedia('(pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches))
+// Zainstalowane okno Director na tym komputerze nadal korzysta z lokalnego STT.
+const desktopDirector=location.hostname==='127.0.0.1'&&self===top&&document.documentElement.hasAttribute('data-director')
+if(!globalThis.BM_GLOS_LOKALNY&&!desktopDirector&&(location.hostname!=='127.0.0.1'||matchMedia('(pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches))
   globalThis.BM_GLOS_LOKALNY=glosTelefon
