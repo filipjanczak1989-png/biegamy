@@ -171,9 +171,7 @@ def journeys(root, out, sha):
                 if p.locator(".osoby article").count():
                     login(p, "Filip", "Zawodnik")
             try:
-                p.get_by_text("Dzień dobry", exact=True).filter(
-                    visible=True
-                ).first.wait_for(timeout=15000)
+                p.locator("main[aria-busy=false] h1:visible").first.wait_for(timeout=15000)
                 p.wait_for_timeout(700)
                 r = walk(p, goal, terms.split(), proof)
             except Exception as e:

@@ -17,7 +17,7 @@ for (const [i,line] of rows.entries())test(mode+i,async t=>{
  const a=await x.wejdz('ania'),tr=await x.wejdz('piotr','trener')
  await s.ok('zlecBieg',zlecenie('ania','2026-12-23'),tr)
  const plan=async()=>JSON.stringify((await s.ok('tydzienPlanu',{},a)).jednostki)
- const before=await plan()
+ let before=await plan()
  assert.ok(before.includes('12000'))
  if(mode!=='alarm'){
  await s.ok('zapiszStart',{id:'1'.padStart(32,'0'),wersja:0,nazwa:'Bieg nad Wartą',dzien:'2027-03-21',metry:10000,cel:2700},a)
@@ -25,6 +25,7 @@ for (const [i,line] of rows.entries())test(mode+i,async t=>{
  await s.ok('zapiszReczny',{utc:Date.parse('2026-12-22T09:00:00Z'),metry:5720,czas:1800,rodzaj:'Tempo',wersja:0,potwierdzam:true},a)
  assert.equal((await s.ok('mojeStarty',{},a)).starty[0].dzien,'2027-03-21')
  assert.equal((await s.ok('treningi',{},a)).wpisy[0].metry,5720)
+ before=await plan()
  }
  for(const [n,[kind,tekst,role='ania',category=kind]] of line.entries()){
  const w=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},role==='piotr'?tr:a)
