@@ -37,7 +37,7 @@ for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','s
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 // Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[],dziala,ulica=null,diagnostyka=null,director=false,paraOne}={}){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[],dziala,ulica=null,diagnostyka=null,director=false,paraOne,sekretSzkicow=process.env.BM_ALPHA_DRAFT_SECRET}={}){
   // organizator: strony wydarzeń Miasta Dobra (heritage/organizator.mjs). Dziś żaden gospodarz go nie podaje, powód jest w moduly.mjs.
   // Moduły niezależne: co z nich wychodzi z tego serwera, a co jest niedopuszczone (moduly.mjs).
   // dziala: wyłącznie dla bramki ról, która mierzy polecenia, a nie obecność przypiętych plików. Gospodarz tego nie podaje.
@@ -52,6 +52,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Samo One działa bez checkoutu Heritage. Gdy host podaje bazę, brak adaptera zatrzymuje start.
   const pliki=new Map(podstawowe)
   if(bazaHeritage)dodajHeritage(pliki)
+  // Ochrona niezapisanego biegu należy do produktu. Powstała w kanale laboratoryjnym, więc na prawdziwym serwerze jej nie było.
+  if(tozsamosc?.beta)pliki.set('/szkic.mjs','alpha/mobile/szkic.mjs')
   if(tozsamosc&&uslugi.studioOs)for(const [adres,f] of EKRANY)pliki.set(adres,f)
   if(uslugi.telefon)pliki.set('/powiadomienia-sw.js','powiadomienia-sw.js')
   if(organizator&&!bazaHeritage)throw Error('Wymagany moduł Heritage')
@@ -405,10 +407,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)
       else if(typ==='wyjdz') {p.zamknij(sesja);wynik=true}
       else if(typ==='kluczSzkicu'){
-        if(!telefon||!tozsamosc)throw Object.assign(Error('Brak dostępu'),{kod:403})
+        if(!tozsamosc)throw Object.assign(Error('Brak dostępu'),{kod:403})
         res.setHeader('Cache-Control','private, no-store')
         const k=p.kontekst(sesja)
-        wynik=wymagany('./alpha/mobile/klucz.mjs').kluczSzkicu(k,rewizja)
+        wynik=wymagany('./alpha/mobile/klucz.mjs').kluczSzkicu(k,rewizja,sekretSzkicow)
       }
       else if(typ==='kontekst') wynik=p.kontekst(sesja)
       else if(typ==='wyzwania'){

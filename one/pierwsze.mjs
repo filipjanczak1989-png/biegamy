@@ -294,7 +294,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    el(gora,'span',dzienPl(dzien))
    powrotZWorld(widok)
    // Bieg wpisany, a nie zapisany: po utracie sieci, zamknięciu aplikacji albo rozładowaniu telefonu czeka tutaj.
-   if(document.querySelector('meta[name=one-alpha]')){
+   if(document.documentElement.hasAttribute('data-beta')){
      const miejsce=el(widok,'div')
      import('/szkic.mjs').then(m=>m.niedokonczony(api)).then(bieg=>{
        if(!bieg||!miejsce.isConnected)return miejsce.remove()

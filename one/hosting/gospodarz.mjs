@@ -27,6 +27,7 @@ import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {odcisk} from './usuniecia.mjs'
 import {zachowajPrzyUsunieciu} from '../heritage/akcje.mjs'
 import {oczyscKopie,czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {zalozKlucz} from '../alpha/mobile/klucz.mjs'
 import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA,trybFit} from './decyzje.mjs'
 import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
 import {kluczKopii as odczytajKlucz} from './usuniecia.mjs'
@@ -138,7 +139,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
   const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
-    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy})
+    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
   // Budowa baz zmienia się tylko przy starcie. Wydanie, którego mapa ich nie zna, odpada już przy próbie na kopii.
   const nieznane=osobowe.nieznane()
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.

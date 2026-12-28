@@ -36,7 +36,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const alpha=!!globalThis.document?.querySelector?.('meta[name=one-alpha]')
   const wynik=detail=>{if(alpha)dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))}
   let zamknijSzkic
-  if(globalThis.document?.querySelector?.('meta[name=one-alpha]')){
+  if(globalThis.document?.documentElement?.hasAttribute?.('data-beta')){
     import('/szkic.mjs').then(({szkic})=>{
       zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj],api)
     }).catch(()=>el(pole,'p','Nie mogę teraz zachować kopii wpisu. Nie zamykaj formularza przed zapisem.'))

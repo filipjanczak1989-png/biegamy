@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "opis": "Jedyne miejsce, z którego Centrum, Janusz i ludzie dowiadują się, które wydanie uruchamiać i oceniać. Zmienia je tylko główny integrator, osobnym commitem po zamrożeniu numeru. Zasady: ZASADY.md. Sprawdza: wydanie.mjs.",
+ "biezace": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+ "wyjatek": "Odrzucone przez niezależny odbiór. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
+ "kandydat": null,
+ "wydania": [
+  {
+   "sha": "dacf4d5c570be938074902d90e1e5195750438e3",
+   "wersja": "1.2.4",
+   "sekwencja": 8,
+   "stan": "zastąpione",
+   "integrator": "Astra Cloud I",
+   "galaz": "codex/personal-alpha-ii-integration",
+   "odbior": {
+    "kto": "Klaudiusz I",
+    "wynik": "BLOCK",
+    "dowod": "GitHub Actions 52353621882"
+   },
+   "uwagi": "Bez 22 poprawek z fc6af077, w tym zachowania po objawie. Bez odbioru Janusza na tym numerze."
+  },
+  {
+   "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+   "wersja": "1.2.3",
+   "sekwencja": 7,
+   "stan": "odrzucone",
+   "integrator": "Astra Cloud I",
+   "galaz": "codex/personal-alpha-ii-integration",
+   "odbior": {
+    "kto": "Astra Cloud IV (Janusz II)",
+    "wynik": "BLOCK",
+    "dowod": "codex/janusz-ii 6e6759b7, janusz/ii/ODBIOR.md"
+   },
+   "uwagi": "JAN-003, J2-006, J2-007, J2-008. To wydanie ma dziś wpisane na stałe Centrum 7e5ca93f."
+  }
+ ]
+}

@@ -532,3 +532,16 @@ main[data-ekran=World]>.cel-world:not([hidden]){
  font-size:.9rem;font-weight:650;line-height:1.35;
  border-left:4px solid #ff7738;border-radius:8px;background:#17242c;color:#fff4e8
 }
+/* Niedokończony bieg: ochrona wpisu i powrót do niego (alpha/mobile/szkic.mjs). */
+.alpha-szkic{display:grid;gap:.55rem;min-width:0}
+.alpha-szkic p{margin:0 0 .5rem;line-height:1.45}
+.alpha-odzysk{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;border:1px solid var(--ds-pop,#ff904a);border-radius:.9rem;padding:.8rem}
+.alpha-odzysk[hidden]{display:none}
+.alpha-odzysk button{min-height:44px}
+.alpha-odzysk strong{flex:1 1 100%;line-height:1.35}
+.alpha-szkic details{padding:.3rem 0}
+.alpha-szkic summary,.alpha-szkic button{min-height:44px;cursor:pointer}
+.alpha-szkic [hidden]{display:none!important}
+.reczny .stan-kopii:empty{display:none}
+.reczny .stan-kopii{display:block;text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:500;border-inline-start:3px solid var(--ds-pop,#ff904a);padding:.45rem .75rem;margin:.5rem 0;line-height:1.45;overflow-wrap:anywhere}
+.reczny[data-kopia=tak] .stan-kopii{border-color:#28a37b}

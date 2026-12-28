@@ -102,6 +102,8 @@ One zapisuje też na urządzeniu stronę, którą zobaczysz bez połączenia. Ni
 
 **Plan bez internetu** to osobna opcja w Moim koncie, wyłączona, dopóki sam lub sama jej nie włączysz. Na urządzeniu leży wtedy Twój plan na dwa tygodnie: rodzaj treningu, dystans albo czas, odcinki, nazwa organizacji i to, że trening jest zrobiony. Bez wyników, ocen, pomiarów, wiadomości i słów trenera. Przeczyta go każdy, kto ma dostęp do odblokowanego urządzenia. Plan znika po wyłączeniu i po wylogowaniu, a po dwóch tygodniach bez odświeżenia One przestaje go pokazywać i usuwa go przy najbliższym otwarciu.
 
+**Niezapisany bieg**: gdy wpisujesz bieg i nie zapiszesz go od razu, na przykład bez zasięgu, zaszyfrowana kopia pól formularza czeka na tym urządzeniu najwyżej 48 godzin. Otworzy ją tylko Twoje konto po zalogowaniu. Znika po zapisaniu biegu albo po usunięciu. Na wspólnym urządzeniu wyłączysz to jednym przyciskiem pod formularzem.
+
 ## 12. Bezpieczeństwo
 
 Połączenie jest szyfrowane. Trenerzy, właściciele i obsługa logują się z drugim składnikiem. Serwer nie zapisuje dziennika odwiedzin ani adresów IP w dzienniku błędów. Kopie poza serwerem są zaszyfrowane kluczem, którego na serwerze nie ma. Jeśli dojdzie do naruszenia, które może Ci zaszkodzić, napiszemy do Ciebie.
