@@ -79,3 +79,17 @@ test('Voice PL • serwis sieciowy, sam interfejs i obcy język nie dają zgody'
  assert.ok(b.lektor&&!b.mikrofon&&!b.chmura)
  assert.match(b.offline,/wymaga próby/)
 })
+test('C • po pierwszej awarii przerywa cały transfer, ponowienie ma osobny sygnał',async()=>{
+ const sygnaly=[]
+ await assert.rejects(zweryfikuj(b,async(p,signal)=>{
+   sygnaly.push(signal)
+   if(p.endsWith('panel.mjs'))throw Error('przerwa')
+   return new Promise((ok,blad)=>signal.addEventListener('abort',()=>blad(Error('przerwano')),{once:true}))
+ }),/przerwa/)
+ assert.equal(sygnaly.length,5)
+ assert.ok(sygnaly.every(s=>s.aborted))
+ await zweryfikuj(b,(p,s)=>{
+   assert.ok(!s.aborted)
+   return plik('plik',p.endsWith('css')?'text/css':'text/javascript')
+ })
+})
