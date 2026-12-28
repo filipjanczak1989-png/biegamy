@@ -126,6 +126,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
         b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':(profil?'Powiększ awatar':'Powiększ zdjęcie')
       })
       if(moje)przycisk(a,(profil?'Usuń awatar':'Usuń zdjęcie'),async()=>{
+        if(root.pf&&!confirm(profil?'Usunąć awatar?':'Usunąć zdjęcie z wpisu?'))return
         await api('heritage',{typ:'usunFoto',id,foto:w.fotoId})
         await dalej()
       })
@@ -752,6 +753,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     const osoby=el(root,'div','','sig-osoby')
     for(const o of stan.osoby.toSorted((a,b)=>Number(!!b.otrzymane)-Number(!!a.otrzymane)))if(ja&&o!==ja){
       const a=el(osoby,'article')
+      a.setAttribute('aria-label',o.nazwa)
       if(o.id===filtr.osoba)a.dataset.wybrany=''
       miniatura(a,o)
       el(a,'h3',o.nazwa)
@@ -763,7 +765,10 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       if(root.pf)przycisk(a,'Zobacz wpisy',()=>idz('Społeczność',null,{filtrTablicy:{szukaj:o.nazwa.slice(0,64),autor:o.id},tablica:{szukaj,po,osoba:o.id}}))
       const opcje=root.pf?el(a,'details'):a
       if(root.pf)el(opcje,'summary','Opcje znajomości')
-      if(o.otrzymane)akcja(a,'Przyjmij','akceptuj',o.id)
+      if(o.otrzymane){
+        akcja(a,'Przyjmij','akceptuj',o.id)
+        if(root.pf)akcja(opcje,'Odrzuć zaproszenie','rozlacz',o.id)
+      }
       else if(o.znajomy||o.wyslane)akcja(opcje,o.znajomy?'Usuń znajomość':'Anuluj zaproszenie','rozlacz',o.id)
       else akcja(a,'Zaproś','zapros',o.id)
       akcja(a,o.obserwuje?'Przestań obserwować':'Obserwuj',o.obserwuje?'przestan':'obserwuj',o.id)
@@ -791,7 +796,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     return
   }
   el(root,'h2','Treningi znajomych')
-  wyszukaj()
+  if(ja)wyszukaj()
   function zglos(a,id,komentarz){
     const d=el(a,'details')
     el(d,'summary',komentarz?'Zgłoś komentarz':'Zgłoś wpis')
@@ -853,13 +858,14 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     })
   }
   let wybrany
-  const wskazany=szukany??tablica?.id??root.pf?.wpis
+  const wskazany=szukany??root.pf?.wpis??filtr.id
   if(root.pf)delete root.pf.wpis
   for(const w of wpisy){
     const a=el(root,'article')
     if((w.id===tablica?.id||w.id===szukany&&w.autor===stan.kto)&&!w.ukryty)wybrany=a
     if(root.pf){
       a.classList.add('pf-post')
+      a.setAttribute('aria-label','Wpis · '+w.nazwa)
       a.wpis=w.id
       if(w.id===wskazany&&!w.ukryty)a.dataset.wybrany=''
     }
@@ -907,6 +913,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
         if(root.pf&&!w.ukryty&&ja&&stan.mozePisac&&k.autor!==stan.kto){
           const b=el(sekcja,'button','Odpowiedz')
           b.type='button'
+          b.setAttribute('aria-label','Odpowiedz · '+k.nazwa)
           b.onclick=()=>odpowiedz(k.nazwa)
         }
         if(k.autor===stan.kto||w.autor===stan.kto)akcja(sekcja,'Usuń komentarz','usunKomentarz',w.id,()=>({komentarz:k.id}))

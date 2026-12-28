@@ -39,6 +39,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const zrodlo={typ,cel,skad,...pozycja,tablica:dodatek.tablica}
     const opcje={skad:zrodlo,od:dodatek.od,wpis:dodatek.wpis}
     // Odtworzenie nie może ponownie zadać pytania ani przygotować propozycji.
+    if(root.pf&&['Profil','Społeczność','Powiadomienia'].includes(typ)&&root.pf.trasy.includes(t)){
+      if(dodatek.tablica)root.pf.zapamietaj(typ,dodatek.tablica)
+      root.pf.dalej(t)
+      if(dodatek.filtrTablicy)root.pf.zapamietaj(t,dodatek.filtrTablicy)
+    }
     root.zapamietajWidok?.(()=>otworzZ(t,kto,opcje))
     return otworzZ(t,kto,{...opcje,...dodatek})
   }

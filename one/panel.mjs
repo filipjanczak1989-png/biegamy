@@ -32,7 +32,7 @@ globalThis.addEventListener?.('popstate',e=>{
   }
   wroc()
 })
-async function sekcja(typ,cel=null,od=null,wroc=false,pytanie=null){
+async function sekcja(typ,cel=null,od=null,wroc=false,pytanie=null,filtrTablicy=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
     const a=await api('wlasne')
@@ -48,7 +48,7 @@ async function sekcja(typ,cel=null,od=null,wroc=false,pytanie=null){
   tutaj=()=>sekcja(typ,cel,od,true)
   if(!wroc)zapamietajWidok(tutaj)
   root.zapamietajWidok=zapamietajWidok
-  const rysuj=ekran=>widok(typ,cel,{root:ekran,pytanie,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
+  const rysuj=ekran=>widok(typ,cel,{root:ekran,pytanie,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null},filtrTablicy)
   if(root.pf)return root.pf.montuj(typ,rysuj)
   return rysuj(root)
 }

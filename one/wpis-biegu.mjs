@@ -95,8 +95,12 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
             if(miejsce.closest('main')?.pf)el(podsumowanie,'small','Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
             el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
-            przycisk(podsumowanie,'Analiza treningu',()=>idz('Forma i analiza'))
             const pf=miejsce.closest('main')?.pf
+            przycisk(podsumowanie,'Analiza treningu',()=>{
+              if(!pf||!w.id)return idz('Forma i analiza')
+              pf.doWpisu={id:'reczny/'+w.id,reczny:w.id,analiza:true}
+              return idz('Dziennik treningów')
+            })
             if(pf&&w.id&&raport?.nowe?.length&&!w.powtorzenie){
               pf.ostatnieMedale={ids:new Set(raport.nowe.map(x=>x.b.id)),wpis:'reczny/'+w.id}
               przycisk(podsumowanie,'Zobacz medale',()=>idz('Odznaki'))
