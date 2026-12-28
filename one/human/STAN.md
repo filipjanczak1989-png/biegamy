@@ -12,3 +12,5 @@ Astra Cloud II • odrębna gałąź do przekazania Klaudiuszowi II. Baza 6dc693
 6. Poprawiono mylenie różnicy i tempa z czasem biegu, zwrot „Wiechu”, pożegnania i skróty stylu. 266 testów oraz 16 prób izolacji i zgód przeszło. 1700 tur w 200 dialogach oraz 500 historycznych pytań to 727 różnych sformułowań. W 125 dopytaniach po alarmie 47 → 125 odpowiedzi spełnia mechaniczne kryterium. Nie jest to ocena lekarza ani ślepa próba człowieka. Odbiór fizyczny pozostaje otwarty.
 
 7. Zachowanie fragmentu po błędzie STT i opcjonalne podsumowanie diagnostyki z warsztatu. Sprawdzone w przeglądarce z atrapami Web Speech oraz 64 testami modułów głosu i mobile. Głos syntetyczny testowy nie potwierdza fizycznego odsłuchu.
+
+8. Uruchomienie ze śladem warsztatowym dało intencję, odczyty One i czas serwera 60 ms w pojedynczej próbie. Oddzielny test standalone na dwóch instancjach wykazał zmianę z adaptera mobilnego na jeden aktywny panel PC. Kod 5334f6e przeszedł bramki, testy i one-izolacja na GitHub. Dokumenty są materiałem do przekazania, nie potwierdzeniem integracji przez innych. Kontynuacja od sprzętowego testu Lokalna.md i ślepego odbioru Astra-IV.md.
