@@ -65,8 +65,10 @@ def login(p):
   p.locator('.osoby article',has=p.get_by_role('heading',name=p.imie,exact=True)).get_by_role('button',name='Zawodnik' if p.imie=='Filip' else 'Wejdź',exact=True).click()
  p.wait_for_selector('.pf-view')
  p.wait_for_timeout(600)
+# Film jest dowodem dla człowieka i wymaga ffmpeg z Playwrighta. Zbiorcze próby (convergence/proby.mjs) sprawdzają to samo bez nagrania.
+FILM=os.getenv('BM_FILM')!='0'
 def profile(imie,width):
- ctx=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,locale='pl-PL',timezone_id='Europe/Warsaw',record_video_dir=str(out) if imie=='Filip' else None,record_video_size={'width':width,'height':844})
+ ctx=b.new_context(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,locale='pl-PL',timezone_id='Europe/Warsaw',record_video_dir=str(out) if FILM and imie=='Filip' else None,record_video_size={'width':width,'height':844})
  p=ctx.new_page()
  p.imie=imie
  p.metry=31217 if imie=='Filip' else 24131
@@ -173,7 +175,7 @@ try:
   assert not errors,errors[:3]
   video=f.video
   f.context.close();k.context.close()
-  video.save_as(out/'aktualizacje.webm')
+  if FILM:video.save_as(out/'aktualizacje.webm')
   b.close()
 finally:
  stop()

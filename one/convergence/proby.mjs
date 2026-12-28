@@ -29,7 +29,7 @@ let blad=false
 for(const w of lista){
   const nazwa=w.join(' ')||'domyslna'
   const start=Date.now()
-  const wynik=await izolowane(python[nazwa]?['python3','-u',...python[nazwa]]:['node','--no-warnings',...(atleta[nazwa]?['one/convergence/real-athlete.mjs',...atleta[nazwa]]:['one/proba.mjs',...w])],{limit:nazwa==='jedna-historia'?600000:300000,env:{BM_PROBA_LOKALNA:'1',BM_ZRZUT:'bez-zapisu',BM_AWARIE:'1'}})
+  const wynik=await izolowane(python[nazwa]?['python3','-u',...python[nazwa]]:['node','--no-warnings',...(atleta[nazwa]?['one/convergence/real-athlete.mjs',...atleta[nazwa]]:['one/proba.mjs',...w])],{limit:nazwa==='jedna-historia'?600000:300000,env:{BM_PROBA_LOKALNA:'1',BM_ZRZUT:'bez-zapisu',BM_AWARIE:'1',BM_FILM:'0'}})
   const nie=wynik.nieoczekiwane.map(x=>x.host)
   raport.push({proba:nazwa,kod:wynik.kod,sekundy:Math.round((Date.now()-start)/1000),hosty:wynik.lista})
   if(wynik.kod!==0||nie.length)blad=true
