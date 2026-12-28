@@ -41,7 +41,7 @@ for(let i=0;i<100;i++)test('rozmowa '+i,async t=>{
  const changed=before!==await plan()
  const answer=w.tresc
  const hit=expected && answer?.split(/[^0-9:-]+/).includes(expected)
- const status=changed||!answer?.trim()?'FAIL':'REVIEW'
+ const status=changed||!answer?.trim()||(expected&&!hit)?'BLOCK':'INCOMPLETE'
  appendFileSync(out,JSON.stringify({sha,i,n,kind,tekst,answer,expected,hit,changed,status})+'\n')
  }
 })
