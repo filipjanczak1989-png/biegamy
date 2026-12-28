@@ -1,7 +1,7 @@
 // Bramka izolacji poleceń. Każde polecenie serwera One, tożsamości i Heritage musi być w rejestrze convergence/izolacja-rejestr.json.
 // Nowe polecenie bez wpisu zatrzymuje tę próbę: autor wskazuje, czy próby odbioru mają dla niego podłożone dane (zeZnacznikiem),
 // czy nie (bezZnacznika). Lista odczytów bez podłożonych danych nie może rosnąć po cichu.
-// Szybka, bez serwera. Prawdziwość wpisów zeZnacznikiem sprawdzają odbiór 12 i pełny odbiór 5 na prawdziwym serwerze.
+// Rejestr sprawdzany statycznie, dodatkowa próba Alpha na serwerze. Prawdziwość wpisów zeZnacznikiem sprawdzają odbiór 12 i pełny odbiór 5 na prawdziwym serwerze.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -14,7 +14,7 @@ const wszystkie=n=>[...n.one.map(x=>'one:'+x),...n.genesis.map(x=>'genesis:'+x),
 // są w przeglądzie niepowołanych sesji, ale bez podłożonych danych. Treść zgłoszeń bólu ma własną próbę ze znacznikiem (odbiór 14b).
 // 25.12.2026 obniżone do 106: trzy wpisy były wiadomościami z ramki modułu, a nie poleceniami serwera.
 const LIMIT_BEZ_ZNACZNIKA=106
-const SWIATY=['beta','pelny','bol'],POWODY=['zmienia','bez-znacznika']
+const SWIATY=['beta','pelny','bol','alpha'],POWODY=['zmienia','bez-znacznika']
 
 export function sprawdz(nazwy,r){
   const bledy=[],ze=Object.keys(r.zeZnacznikiem),bez=Object.keys(r.bezZnacznika),znane=new Set([...ze,...bez])
@@ -50,4 +50,39 @@ test('izolacja poleceń, samokontrola: bramka łapie nowe polecenie, martwy wpis
   assert.match(zmien(k=>{const [n]=Object.keys(k.zeZnacznikiem);delete k.zeZnacznikiem[n];k.bezZnacznika[n]='bez-znacznika'}).join(),/limit to 106/)
   // Wykrywanie poleceń widzi każdy sposób, w jaki One je dziś rejestruje: listy ról, moduły klubu, tożsamość i Heritage.
   for(const n of ['one:treningi','one:notatkiTrenera','one:studio','one:napisz','one:zapiszZawody','one:warsztat','genesis:zgody','genesis:udzielZdrowie','heritage:pokazFoto','heritage:strona'])assert.ok(nazwy.includes(n),n)
+})
+
+test('Alpha • prywatny szkic ma znacznik wyłącznie właściwego zawodnika',async t=>{
+  const {swiat}=await import('./convergence/swiat-fit.mjs')
+  const {createHmac,randomBytes}=await import('node:crypto')
+  const {fileURLToPath}=await import('node:url')
+  const {mkdtempSync,writeFileSync,rmSync}=await import('node:fs')
+  const {tmpdir}=await import('node:os')
+  const {join}=await import('node:path')
+  const tmp=mkdtempSync(join(tmpdir(),'one-alpha-'))
+  const sekret=randomBytes(32),plik=join(tmp,'sekret')
+  writeFileSync(plik,sekret,{mode:0o600})
+  const env={BM_ALPHA_DRAFT_SECRET:plik,BM_ONE_ALPHA:fileURLToPath(new URL('alpha/mobile/przyklad.json',import.meta.url))}
+  for(const [k,v] of Object.entries(env)){
+    const stary=process.env[k]
+    t.after(()=>{if(stary===undefined)delete process.env[k];else process.env[k]=stary})
+    process.env[k]=v
+  }
+  t.after(()=>rmSync(tmp,{recursive:true}))
+  const x=await swiat(t,{srodowisko:{director:true,beta:'Laboratorium'}})
+  const polecenie='kluczSzkicu',ania=await x.wejdz('ania')
+  const owner=JSON.stringify(['one-szkic-1-','bm','ania','zawodnik'])
+  const znacznik=createHmac('sha256',sekret).update(owner).digest('hex').slice(0,32)
+  const widoczne=Object.entries(rejestr().zeZnacznikiem).filter(([,v])=>v.includes('alpha')).map(([n])=>n)
+  assert.deepEqual(widoczne,['one:'+polecenie])
+  const a=await x.s.post(polecenie,{},ania)
+  assert.ok(a.s===200&&a.j.kod===znacznik&&a.j.owner===owner)
+  const e=await x.s.post(polecenie,{konto:'ania'},await x.wejdz('ela'))
+  assert.ok(e.s===200&&e.j.kod!==znacznik&&e.j.owner!==owner)
+  const odmowa=r=>assert.ok([401,403,409].includes(r.s)&&!JSON.stringify(r.j).includes(znacznik))
+  for(const s of [null,await x.wejdz('piotr','trener'),await x.wejdz('ewa','wlasciciel')])
+    odmowa(await x.s.post(polecenie,{},s))
+  odmowa(await x.s.surowe(polecenie,{},ania,-1))
+  await x.s.ok('wyjdz',{},ania)
+  odmowa(await x.s.post(polecenie,{},ania))
 })

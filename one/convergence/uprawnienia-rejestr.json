@@ -1,6 +1,7 @@
 {
  "opis": "Kogo serwer One przepuszcza w każdym poleceniu. Litera na rolę: zawodnik, trener, właściciel. T: korzysta z polecenia. -: odmowa 401 albo 403 na każde żądanie. ?: przeszła sprawdzenie roli albo serwer najpierw odrzucił treść, więc z odpowiedzi nie widać roli. Mierzy uprawnienia-polecen.test.mjs na prawdziwym serwerze w ustawieniu Bety, gdzie trener ma zgodę na plan, treningi i odczucia. Ten plik poprawia się ręcznie, świadomie, razem z poleceniem.",
  "role": {
+  "one:kluczSzkicu": "---",
   "genesis:cofnijZaproszenie": "???",
   "genesis:cofnijZdrowie": "???",
   "genesis:czlonkowie": "??T",
