@@ -344,3 +344,11 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 .pf-ostatnie output:empty{display:none}
 .pf-ostatnie output{align-self:center;flex-basis:100%}
 :root body main.pf .pf-daty small{font-family:var(--ds-font);text-transform:none;letter-spacing:normal}
+/* Dłuższy napis i powiększony tekst mogą zająć drugi wiersz. */
+:root body main.pf .pf-tygodnie{flex-wrap:wrap}
+:root body main.pf .pf-tygodnie button{min-width:min(100%,6em)}
+:root body main.pf .pf-links button{min-width:44px}
+@media(max-width:760px){
+ :root body .pf-nav{flex-wrap:wrap}
+ :root body .pf-nav button{min-width:44px;white-space:nowrap;flex:1 0 auto;padding-inline:5px}
+}

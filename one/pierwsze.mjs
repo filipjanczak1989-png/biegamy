@@ -202,7 +202,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
    }
  }
- root.pf={zapamietaj,dalej,trasy,idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
+ root.pf={dzis:()=>dzien,zapamietaj,dalej,trasy,idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
@@ -355,7 +355,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(poczatek){
      const start=el(widok,'section','','pf-start')
      grid.after(start)
-     el(start,'h2','Twój pierwszy tydzień')
+     el(start,'h2','Jak chcesz zacząć?')
      const drogi=el(start,'div','','pf-links')
      if(celKm){
        if(!a.wersjaCelu)celKm.querySelector('input').value=''

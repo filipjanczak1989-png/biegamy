@@ -73,7 +73,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     el(d,'summary',tytul)
     const r=el(d,'div','','wiersz'),rodzaj=lista(r,'Rodzaj treningu',Object.keys(AKTYWNOSCI).map(x=>[x,x]),w?.rodzaj??'Trening siłowy')
     const pole=(opis,typ,atrybuty)=>Object.assign(el(el(r,'label',opis),'input'),{type:typ,...atrybuty})
-    const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    const dzis=root.pf?.dzis?.()??new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
     const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
     minuty.dataset.pole='minuty'
