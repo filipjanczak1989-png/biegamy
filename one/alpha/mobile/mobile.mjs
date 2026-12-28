@@ -22,6 +22,15 @@ const stan=document.createElement('div')
 stan.id='one-sync'
 stan.setAttribute('role','status')
 panel.after(stan)
+// Numer wydania nie zabiera miejsca nad każdym ekranem. Pasek stoi na dole strony, a na górę wraca, gdy jest co zrobić.
+const gora=document.createComment('one-mobile')
+panel.before(gora)
+function ustawPasek(){
+  const wazny=Boolean(oferta||nieudana||wgrywam)
+  if(wazny===(panel.previousSibling===gora))return
+  if(wazny)gora.after(panel)
+  else document.querySelector('main')?.after(panel)
+}
 const prace=new Set()
 let oferta,sprawdzam=false,wgrywam=false,odlozona='',ryzyko='',glos
 const opis=()=>{
@@ -108,6 +117,7 @@ function lista(m){
   }
 }
 function blokuj(v){
+  ustawPasek()
   apply.disabled=check.disabled=v
   later.disabled=wgrywam
 }

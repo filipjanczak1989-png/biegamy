@@ -112,7 +112,7 @@ test('kanał wydań: lekki numer zmienia się razem z wydaniem, pliki wersji zos
  writeFileSync(plik,JSON.stringify(opis))
  const {mobilne}=await import('./serwer.mjs'),app=aplikacja('Laboratorium')
  app.przygotuj({alpha:true})
- const k=mobilne(plik,{pliki:new Map([['/panel.mjs','panel.mjs'],['/styl.css','styl.css']]),tresc:()=>'a{}',katalog:'const BADGES=[]',app,moduly:{adres:()=>null},
+ const k=mobilne(plik,{pliki:new Map([['/panel.mjs','panel.mjs'],['/styl.css','styl.css']]),tresc:()=>'a{}',katalog:'// odznaki',app,moduly:{adres:()=>null},
   publicznie:{plik:()=>({tresc:'b{}'})},skladnik:(q,r)=>r.end('c')})
  const pobierz=url=>{let w={};assert.ok(k.obsluz({method:'GET',url,headers:{}},{writeHead:(kod,h)=>{w={kod,h};return {end:b=>{w.b=b}}}}),url);return w}
  const a=JSON.parse(pobierz('/alpha/release').b),n=pobierz('/alpha/numer')
