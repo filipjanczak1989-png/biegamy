@@ -64,8 +64,15 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
     return i
   }
   const tempo=suwak('Tempo',0.65,1.35,0.95),ton=suwak('Wysokość',0.7,1.3,1),vol=suwak('Głośność',0.05,1,0.85)
-  const auto=el(el(panel,'label','Czytaj nowe odpowiedzi '),'input')
+  const auto=el(el(panel,'label',kompakt?'Czytaj odpowiedzi na pytania głosowe ':'Czytaj nowe odpowiedzi '),'input')
   auto.type='checkbox'
+  auto.checked=!!kompakt
+  let sesja=false,wypowiedz=false,oczekuje=false,wznow,swobodna
+  const diagnostyka=el(panel,'output')
+  const raport=()=>{
+    if(!pomiar)return
+    diagnostyka.textContent=Object.entries(pomiar).filter(([k])=>k!=='czas').map(([k,v])=>k+' '+(typeof v==='number'?v+' ms':v)).join(' · ')
+  }
   let nr=0,mik,stt,utrata,limit,aktywny,ostatnia='',tryb=0,pakiet='',krotko=false
   let kontekst,klatka,zajety=false
   const miernik=el(kompakt?.miejsce??p,'meter')
@@ -93,16 +100,21 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
   function stan(t){
     if(kompakt){
       const b=kompakt.mikrofon
-      zajety=!!(aktywny||mik||t.startsWith('Sprawdzam dostęp'))
+      zajety=!!(aktywny||mik||oczekuje||sesja||t.startsWith('Sprawdzam dostęp'))
       b.disabled=!zajety&&(!lokalnyPC||!navigator.mediaDevices?.getUserMedia||pakiet!=='available')
       b.dataset.stop=String(zajety)
-      b.title=zajety?(aktywny?'Przerwij odczyt':'Anuluj dyktowanie'):b.disabled?'Dyktowanie offline niedostępne':'Dyktuj pytanie i wyślij'
+      b.title=zajety?(sesja?'Zakończ rozmowę swobodną':aktywny?'Przerwij odczyt':oczekuje?'Anuluj odczyt':'Anuluj dyktowanie'):b.disabled?'Dyktowanie offline niedostępne':auto.checked&&glos()?'Dyktuj i usłysz odpowiedź':'Dyktuj pytanie i wyślij'
       b.setAttribute('aria-label',b.title)
       const info=t.split(' · ')[0]
-      kompakt.ustawStan(zajety?(aktywny?'Czytam · przerwij ■':'Słucham · anuluj ■'):
+      kompakt.ustawStan(zajety?(aktywny?(t.startsWith('Przygotowuję')?'Przygotowuję głos · przerwij ■':'Czytam · przerwij ■'):oczekuje?'Przetwarzam · przerwij ■':mik?'Słucham · anuluj ■':info):
         info==='Zastanawiam się'?'Przetwarzam…':/^(Gotowy|Wstrzymano|Odpowiedź gotowa)/.test(t)?(b.disabled?'Brak dyktowania PL':''):info)
       if(t.startsWith('Sprawdzam dostęp'))kompakt.ustawStan('Pytam o dostęp…')
     }
+    if(swobodna){
+      swobodna.textContent=sesja?'Zakończ rozmowę swobodną':'Rozpocznij rozmowę swobodną'
+      swobodna.disabled=!sesja&&(!glos()||!auto.checked||zajety||mow.disabled)
+    }
+    raport()
     opis.textContent=t
     p.dataset.faza=t.split(' ')[0]
     p.dispatchEvent(new CustomEvent('wieslaw-stan',{bubbles:true,detail:{stan:t,ms:performance.now()}}))
@@ -119,7 +131,10 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
     if(mik)etap('zwolniono')
     mik?.getTracks().forEach(x=>x.stop());mik=null
   }
-  function stop(t='Wstrzymano · mikrofon wyłączony'){
+  function stop(t='Wstrzymano · mikrofon wyłączony',kontynuuj=false){
+    clearTimeout(wznow)
+    oczekuje=false
+    if(!kontynuuj){sesja=false;wypowiedz=false}
     nr++
     clearTimeout(utrata);zwolnij()
     if(aktywny){aktywny=null;syn.cancel()}
@@ -140,18 +155,33 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
     if(!kompakt)mow.disabled=!lokalnyPC||pakiet!=='available'||!glos()
     if(!mik&&!aktywny&&!zajety)gotowy()
   }
-  function dalej(){stan('Gotowy · mikrofon wyłączony')}
-  function czytaj(t){
-    stop()
-    if(!widac()||!glos()){return gotowy()}
+  function dalej(){
+    etap('gotowy')
+    stan(sesja?'Czekam na kolejne pytanie · zakończ ■':'Gotowy · mikrofon wyłączony')
+    if(sesja)wznow=setTimeout(()=>{
+      if(!sesja||!widac()||syn?.speaking||syn?.pending||pole.value.trim()||!glos())return stop()
+      sluchaj(true)
+    },500)
+  }
+  function czytaj(t,kolejna=false){
+    stop(undefined,kolejna)
+    if(!widac())return stop()
+    if(!glos()){if(pomiar)pomiar.blad='brak PL';return stop('Brak lokalnego głosu PL. Odpowiedź jest w rozmowie.')}
+    etap('wyborPL')
     const n=nr,tekst=wymowa(t)
     if(!tekst)return stop('Brak treści do odczytu')
+    etap('wymowa')
+    if(!window.SpeechSynthesisUtterance)return stop('Brak obsługi syntezy mowy')
     const u=new SpeechSynthesisUtterance(tekst)
     aktywny=u
     Object.assign(u,{voice:glos(),lang:'pl-PL',rate:+tempo.value,pitch:+ton.value,volume:+vol.value})
     const start=performance.now()
     stan('Przygotowuję odczyt · mikrofon wyłączony')
-    const blad=()=>{if(n===nr)stop('Nie udało się odczytać. Sprawdź głos lub użyj tekstu.')}
+    const blad=e=>{
+      if(n!==nr)return
+      if(pomiar)pomiar.blad='tts-'+(e?.error??'timeout')
+      stop(e?.error==='not-allowed'?'Odtwarzanie zablokowane. Wybierz Powtórz.':'Nie udało się odczytać. Sprawdź głos lub użyj tekstu.')
+    }
     u.onstart=()=>{
       if(n!==nr)return
       clearTimeout(utrata);utrata=setTimeout(blad,180000)
@@ -160,9 +190,9 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
     }
     u.onboundary=e=>{if(n===nr)p.dispatchEvent(new CustomEvent('wieslaw-slowo',{bubbles:true,detail:{indeks:e.charIndex,sekundy:e.elapsedTime}}))}
     u.onerror=blad
-    u.onend=()=>{if(n===nr){clearTimeout(utrata);aktywny=null;dalej()}}
+    u.onend=()=>{if(n===nr){clearTimeout(utrata);aktywny=null;etap('koniecTTS');dalej()}}
     utrata=setTimeout(blad,12000)
-    try{syn.speak(u)}catch{blad()}
+    try{etap('zleconoTTS');syn.speak(u)}catch{blad({error:'wyjatek'})}
   }
   function rozpoznano(t){
     const k=polecenie(t)
@@ -177,15 +207,18 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
       return stop(k==='recznie'?'Decyzje zatwierdzaj ręcznie na karcie.':'Sprawdź tekst i wybierz Zapytaj · mikrofon wyłączony')
     }
     if(wyslij.disabled||pole.closest('[inert]'))return stop('Sprawdź tekst przed wysłaniem')
-    etap('klik');wyslij.click()
+    etap('klik');wypowiedz=true
+    wyslij.click()
+    queueMicrotask(()=>{if(wypowiedz)stop('Sprawdź tekst przed wysłaniem')})
   }
-  async function sluchaj(){
-    stop()
-    if(!widac()||pole.value.trim()||pole.closest('[inert]'))return stan('Dokończ pytanie przed włączeniem mikrofonu.')
+  async function sluchaj(kolejna=false){
+    stop(undefined,kolejna)
+    if(syn?.speaking||syn?.pending)return stop('Poczekaj na koniec odczytu')
+    if(!widac()||pole.value.trim()||pole.closest('[inert]'))return stop('Dokończ pytanie przed włączeniem mikrofonu.')
     const n=nr
-    if(!lokalnyPC||(!kompakt&&!glos())||pakiet!=='available')return gotowy()
+    if(!lokalnyPC||(!kompakt&&!glos())||pakiet!=='available'){stop();return gotowy()}
     if(!kompakt)auto.checked=true
-    pomiar={czas:performance.now()}
+    pomiar={czas:performance.now(),odsluch:'niepotwierdzony'}
     let faza='pakiet'
     stan('Sprawdzam dostęp do mikrofonu…')
     limit=setTimeout(()=>stop('Koniec oczekiwania · mikrofon wyłączony'),30000)
@@ -205,7 +238,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
       etap('mikrofon')
       track.onended=()=>{if(r===stt)stop('Utracono mikrofon')}
       Object.assign(r,{lang:'pl-PL',continuous:false,interimResults:true,maxAlternatives:1})
-      let wynik='',szkic='',poczatek=performance.now()
+      let wynik='',szkic='',pelny=false,poczatek=performance.now()
       r.onstart=()=>{if(stt===r){etap('start');stan('Słucham · mikrofon włączony')}}
       r.onaudiostart=()=>{if(stt===r)etap('audio')}
       r.onspeechstart=()=>{if(stt===r){etap('mowa');stan('Rozpoznaję wypowiedź · mikrofon włączony')}}
@@ -214,7 +247,8 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
         if(stt!==r||!widac())return
         wynik=Array.from(e.results).filter(a=>a.isFinal).map(a=>a[0].transcript).join(' ')
         szkic=Array.from(e.results,a=>a[0].transcript).join(' ').trim()
-        if(szkic)etap(szkic===wynik.trim()?'transkrypcja':'fragment')
+        pelny=e.results.length>0&&Array.from(e.results).every(a=>a.isFinal)
+        if(szkic)etap(pelny?'transkrypcja':'fragment')
         if(kompakt){
           pole.value=szkic
           pole.scrollLeft=pole.scrollWidth
@@ -232,12 +266,12 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
         p.dataset.sttMs=Math.round(performance.now()-poczatek)
         if(!widac())return stop()
         if(!wynik.trim()&&!szkic)return stop('Nie rozpoznano słów. Spróbuj ponownie lub wpisz pytanie.')
-        if(szkic&&szkic!==wynik.trim()){
+        if(szkic&&!pelny){
           pole.value=szkic
           pole.focus()
           return stop('Sprawdź niepełny tekst i wyślij ręcznie.')
         }
-        stan('Gotowy · mikrofon wyłączony')
+        etap('final')
         rozpoznano(wynik.trim())
       }
       r.start(track)
@@ -271,6 +305,14 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
     ust.querySelector('summary').textContent='Głos'
     akcje.append(pasek)
     mow.onclick=()=>zajety?stop('Anulowano'):sluchaj()
+    el(panel,'small','Mikrofon wysyła jedno pełne pytanie. W rozmowie swobodnej po odczycie znów zaczynam słuchać. Zatrzymasz mnie tym samym przyciskiem.')
+    swobodna=guzik(panel,'Rozpocznij rozmowę swobodną',()=>{
+      if(sesja)return stop()
+      if(!auto.checked||!glos()||!widac())return
+      sesja=true
+      kompakt.opcje.closest('dialog')?.close()
+      sluchaj(true)
+    })
     const k=el(el(panel,'label','Krótkie odpowiedzi w treningu '),'input')
     k.type='checkbox'
     k.onchange=()=>{krotko=k.checked}
@@ -291,7 +333,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
     gotowy()
   }
   mow.title='Jedno pytanie. Po rozpoznaniu zostanie wysłane do One, które odczyta odpowiedź.'
-  auto.onchange=()=>{if(!auto.checked)stop()}
+  auto.onchange=()=>{stop();odswiez()}
   const koniec=()=>stop()
   const uwaga=el(akcje,'small',kompakt?'Dyktowanie działa lokalnie i wysyła rozpoznane pytanie do One. Odczyt może usłyszeć ktoś obok.':'Głos odczytuje prywatne odpowiedzi na tym urządzeniu. Mikrofon słucha raz, tylko offline. Stop przerywa mowę.')
   uwaga.style.flexBasis='100%'
@@ -301,6 +343,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
   })
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()},opcje)
   window.addEventListener('pagehide',koniec,opcje)
+  document.addEventListener('freeze',koniec,opcje)
   navigator.mediaDevices?.addEventListener('devicechange',koniec,opcje)
   syn?.addEventListener('voiceschanged',odswiez,opcje)
   pole.addEventListener('input',()=>{if(!kompakt||zajety)koniec()},opcje)
@@ -321,30 +364,39 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
       return k.strona==='World'?()=>doWorld():()=>idz(k.strona)
     },
     pytanie(){
-      stop()
+      const glosowe=wypowiedz
+      wypowiedz=false
+      stop(undefined,glosowe)
+      oczekuje=glosowe
       if(pomiar?.klik!=null&&pomiar.pytanie==null)etap('pytanie')
       else pomiar=null
       const n=nr,start=performance.now()
       stan('Zastanawiam się · mikrofon wyłączony')
       return w=>{
-        if(!w){if(n===nr)stop('Nie udało się odpowiedzieć');return}
+        if(!w){if(n===nr){etap('bladOne');stop('Nie udało się odpowiedzieć')};return}
         if(!p.isConnected||n!==nr)return
-        etap('odpowiedz');ostatnia=w.tresc??w.czesci?.map(c=>c.tekst).join(". ")??"";powtorz.disabled=!glos()||!ostatnia
+        etap('odpowiedz');etap('wyswietlono');ostatnia=w.tresc??w.czesci?.map(c=>c.tekst).join(". ")??"";powtorz.disabled=!glos()||!ostatnia
         p.dataset.odpowiedzMs=Math.round(performance.now()-start)
         if(n!==nr||!widac())return
-        if(!ostatnia||!auto.checked)return stop('Odpowiedź gotowa · mikrofon wyłączony')
+        if(kompakt&&!glosowe||!ostatnia||!auto.checked)return stop('Odpowiedź gotowa · mikrofon wyłączony')
         const skrot=krotko&&!w.pilne&&!w.zdrowie&&!w.propozycja&&ostatnia.split(/(?<=[.!?])\s+/)[0]
-        czytaj(skrot||ostatnia)
+        if(w.pilne||w.zdrowie||w.propozycja)sesja=false
+        czytaj(skrot||ostatnia,glosowe)
       }
     }
   }
 }
-export function zamontuj({miejsce,pole,rozmowa,signal,mikrofon,opcje,ustawStan}){
+export function zamontuj({miejsce,pole,rozmowa,signal,mikrofon,opcje,ustawStan,bezposrednio=false}){
  const pisz=miejsce.closest('.cz-pisz'),wyslij=pisz?.querySelector(':scope > button')
  if(!wyslij||(!mikrofon&&!pisz.querySelector('.cz-skroty'))||signal.aborted)return
  const el=(p,t,v='',c='')=>{const a=document.createElement(t);a.textContent=v;a.className=c;p.append(a);return a}
  const lektor=panelMowy({el,pisz,pole,wyslij,rozmowa,kompakt:mikrofon?{mikrofon,opcje,ustawStan,signal,miejsce}:null})
  miejsce.hidden=!mikrofon
+ if(bezposrednio){
+   signal.addEventListener('abort',()=>{pomiar=null;panele()},{once:true})
+   function panele(){(opcje??pisz).querySelector('.wi-audio')?.remove()}
+   return lektor
+ }
  let czytaj
  const obs=new MutationObserver(lista=>{
   if(!rozmowa.isConnected||signal.aborted)return

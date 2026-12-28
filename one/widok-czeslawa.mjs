@@ -182,10 +182,11 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
   // Po zgubionej odpowiedzi nie wiadomo, czy powstała propozycja: następna udana odpowiedź odświeża listę.
-  let zgubiona=false
+  let zgubiona=false,lektorOne
   const pytaj=async tekst=>{
     const t=tekst.trim()
     if(!t)return root.pf?undefined:'Wpisz pytanie.'
+    const zakonczGlos=lektorOne?.pytanie?.()
     const moje=dymek('czlowiek',t)
     stan('czeka','Analizuję…')
     try{
@@ -194,6 +195,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
       const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,osoba:w.osoba})
+      zakonczGlos?.(w)
       if(idz&&!w.zdrowie&&!w.pilne&&!w.propozycja&&w.zrodlo==='lokalna'){
         const temat=t.toLocaleLowerCase('pl')
         if(/plan|dzis|dziś|jutr|tygod|weekend|biegam/.test(temat))przycisk(odpowiedz,'Otwórz plan i wykonanie',()=>idz('Plan i wykonanie'))
@@ -212,6 +214,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
         czekajace.scrollIntoView?.({block:'end'})
       }
     }catch(e){
+      zakonczGlos?.(null)
       stan('blad','Nie udało się odpowiedzieć')
       // Bez sieci pytanie wraca do pola, żeby nie pisać go drugi raz. Wygasłą sesją i błędem serwera zajmuje się panel.
       if(['TypeError','TimeoutError'].includes(e.name)){
@@ -542,7 +545,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       try{glos=await import('./mowa.mjs')}catch{brak()}
     }
     if(glos?.zamontuj&&!signal.aborted){
-      try{await glos.zamontuj({miejsce:miejsceGlosu,mikrofon,opcje,pole,rozmowa,signal,ustawStan,wyslij})}
+      try{lektorOne=await glos.zamontuj({bezposrednio:true,miejsce:miejsceGlosu,mikrofon,opcje,pole,rozmowa,signal,ustawStan,wyslij})}
       catch{brak()}
     }else brak()
     // Przewija się tylko lista. Zmiana wysokości klawiatury nie odbiera miejsca polu.
