@@ -47,13 +47,20 @@ Brak któregokolwiek punktu oznacza odesłanie, a nie poprawianie za autora. Wyj
 4. PASS od Astry IV: stan `dopuszczone`, pole `biezace`. BLOCK: stan `odrzucone`, a integrator otwiera zadania.
 5. Astra Lokalna uruchamia w Centrum to, co wskazuje `biezace`. Test na telefonach dotyczy tylko tego numeru.
 
+Zgodny numer mówi tylko, co jest uruchomione. O rzeczywistych danych decyduje `node one/koordynacja/dopuszczenie.mjs dane <numer>`: potrzebny jest niezależny odbiór, brak otwartych blokad i zapisana zgoda Dyrektora z datą i zakresem.
+
 Wynik przypisany do innego numeru jest nieważny. Skończony skrypt nie jest wynikiem PASS. Autor poprawki nie zamyka jej odbioru.
 
 ## Powrót do poprzedniej wersji
 
-- Osobista Alfa: opis poprzedniego wydania z wyższą `sequence` i `rollback: true`. Zmieniają się pliki aplikacji, a baza zostaje. Wydanie z migracją bazy nie ma takiego powrotu i musi to mieć napisane w rejestrze.
+Powrót to nowe wydanie: ten sam kod, wyższa sekwencja, znacznik `rollback`. Numeru nie cofamy, bo telefon przyjmuje tylko wyższą sekwencję.
+
+1. `node one/koordynacja/dopuszczenie.mjs manifest <numer poprzedniego>` wypisuje gotowy opis. Zapisz go jako `one/alpha/mobile/wydanie.json` na gałęzi wychodzącej z tamtego numeru i zrób commit. To jest nowy numer.
+2. Na mojej gałęzi: `node one/koordynacja/dopuszczenie.mjs powrot <numer poprzedniego> <nowy numer> <powód>`. Polecenie odmawia, gdy zmieniło się cokolwiek poza opisem albo gdy tamto wydanie nie przeszło odbioru. Wpis staje na początku listy, a wycofane wydanie zostaje z powodem.
+3. `node one/koordynacja/wydanie.mjs`, potem commit rejestru.
+
+- Osobista Alfa: zmieniają się pliki aplikacji, a baza zostaje. Wydanie z migracją bazy nie ma takiego powrotu i musi to mieć napisane w rejestrze.
 - Serwer: `one/hosting/VPS.md`, wymiana wydania z kopią baz tuż przed zmianą.
-- Po powrocie numer dostaje stan `odrzucone` z powodem, a `biezace` wskazuje poprzednika.
 
 ## Gdy przepadnie środowisko
 

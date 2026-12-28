@@ -213,7 +213,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     if(poziom==='112'&&!w.pilne)return oOstroznosci(trescCzesci(objawy(q.tekst).czesci),true)
     const stan=czuwa.stan(k.konto)
     // „Dawaj plan” bez zrozumiałego pytania też nie może skończyć się na „tego nie wiem”.
-    if(stan?.tryb==='blokada'&&(w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ||obciazenie(w,slady.get(w)?.narzedzia,q.tekst))){
+    if(stan?.tryb==='blokada'&&((w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)&&/\b(?:plan|trening|biec|bieg(?:ac|ne)|kilomet|dawaj)/.test(plaski(q.tekst))||obciazenie(w,slady.get(w)?.narzedzia,q.tekst))){
       if(w.propozycja)prop.odrzuc(k,w.propozycja.id)
       return oOstroznosci(BLOKADA,stan.poziom==='112')
     }

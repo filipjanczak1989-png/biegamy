@@ -482,6 +482,8 @@ if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
   const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
   if(powod){e.preventDefault();e.powod=powod}
 })
+// Do porównania, czy to nadal ta sama sesja. Nic nie wychodzi poza kartę.
+api.kto=()=>sesja??null
 async function api(typ,q){
   if(!mobilneAPI)return wywolajOne(typ,q)
   // Odczyt kontekstu co 2 s nie jest pracą użytkownika. Pozostałe operacje nadal blokują zmianę.
@@ -557,7 +559,8 @@ function ukryjSzkic(niepewny=false){
   const nr=generacja,id=sesja,v=rewizja
   // Pola wracają na ekran dopiero po sprawdzeniu tej samej sesji i tych samych uprawnień, więc limit czasu nie chroni przed następną osobą:
   // kto ma czynną sesję, widzi całe konto. Zawodnik i trener mają czas do 12 godzin. Recepcja, właściciel i urządzenie oznaczone jako wspólne mają 5 minut.
-  const wlasne=['zawodnik','trener'].includes(root.dataset.rola??root.querySelector('[data-rola]')?.dataset.rola)&&!wspolneUrzadzenie(),limit=wlasne?43200000:300000,koniec=Date.now()+limit
+  let wlasne=['zawodnik','trener'].includes(root.dataset.rola??root.querySelector('[data-rola]')?.dataset.rola)&&!wspolneUrzadzenie()
+  let koniec=Date.now()+(wlasne?43200000:300000)
   const formularz=root.querySelector('dialog[open]')
   const kopia=edycja?.closest('.reczny')
   formularz?.removeAttribute('open')
@@ -574,7 +577,7 @@ function ukryjSzkic(niepewny=false){
   const czas=el(karta,'p')
   const pozostalo=()=>{
     const s=Math.max(0,Math.ceil((koniec-Date.now())/1000))
-    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Bieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ekranu Dzisiaj.':wlasne?'Nic nie znika. Wróć, gdy będzie sieć.':'Sprawdź połączenie przed upływem czasu.'
+    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Bieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ekranu Dzisiaj.':wlasne?'Pola są tylko w tej otwartej karcie. Jeśli ją zamkniesz, trzeba będzie wpisać je jeszcze raz.':'Sprawdź połączenie przed upływem czasu.'
     czas.textContent=wlasne?'Formularz czeka w tej karcie do '+new Date(koniec).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'. Wylogowanie albo zmiana dostępu usunie go z karty.':'Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Dotyczy schowka karty. Wylogowanie lub zmiana dostępu usunie pola z karty.'
   }
   pozostalo()
@@ -593,7 +596,17 @@ function ukryjSzkic(niepewny=false){
     przycisk(root,'Sprawdź dostęp',pokaz)
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
   }
-  const timer=setTimeout(odrzuc,limit),zegar=setInterval(pozostalo,1000)
+  let timer=setTimeout(odrzuc,koniec-Date.now())
+  const zegar=setInterval(pozostalo,1000)
+  // Druga karta oznaczyła urządzenie jako wspólne: krótszy limit obowiązuje od tej chwili także tutaj.
+  addEventListener('storage',e=>{
+    if(e.key!=='one-wspolne-urzadzenie'||e.newValue!=='1'||!wlasne)return
+    wlasne=false
+    koniec=Math.min(koniec,Date.now()+300000)
+    clearTimeout(timer)
+    timer=setTimeout(odrzuc,koniec-Date.now())
+    pozostalo()
+  },{signal:lacze.signal})
   const rekord=schowek={zakoncz(){clearTimeout(timer);clearInterval(zegar);lacze.abort()}}
   przycisk(root,'Odzyskaj formularz',async()=>{
     let k
@@ -1543,6 +1556,7 @@ async function pokaz(widokStartowy){
   else delete root.dataset.studio
   // Naklejka przy maszynie prowadzi prosto do niej. Adres znika od razu, więc powrót działa zwyczajnie.
   if(maStudioOs&&t!=='operator'&&/^#usterka-[a-z0-9-]{1,64}$/.test(location.hash))return studioOs()
+  przygotujOchrone()
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   const director=document.documentElement.matches('[data-director],[data-soul][data-identity]')
@@ -1717,6 +1731,25 @@ async function obserwuj(sygnal){
 // World i prowadzone ćwiczenia to własny ruch osoby, która właśnie go robi: nie ma tam dziennika ani niczyich danych. Zerwane połączenie nie zabiera
 // biegu w połowie. Dostęp sprawdzamy przy pierwszej odpowiedzi serwera, a odmowa zamyka je tak samo jak każdy inny widok.
 let trwaKontrola=false,bezOdpowiedzi=0
+// Bez sieci widok jest zamknięty, ale własny bieg da się wpisać: kopia jest zaszyfrowana kluczem pobranym zaraz po wejściu (szkic.mjs).
+// Bez klucza i na urządzeniu wspólnym formularza nie dajemy, bo obiecywałby coś, czego nie dotrzymamy.
+let ochrona=null
+const przygotujOchrone=()=>{
+  if(!beta||lokalny||root.dataset.rola!=='zawodnik')return
+  ochrona??=Promise.all([import('/szkic.mjs'),import('/wpis-biegu.mjs')]).catch(()=>{ochrona=null})
+  void ochrona.then(m=>m?.[0].przygotujOchrone(api))
+}
+async function biegBezSieci(rola){
+  const m=rola==='zawodnik'&&beta?await ochrona:null,nr=generacja
+  if(!m?.[0].maOchrone(api)||!sesja||nr!==generacja)return false
+  stan.textContent=''
+  const d=el(root,'section','','importy')
+  d.dataset.bezSieci=''
+  el(d,'h2','Wpisz bieg bez sieci')
+  el(d,'p','Bieg zostanie zaszyfrowany na tym urządzeniu. Gdy wróci połączenie, dokończysz zapis tutaj albo na ekranie Dzisiaj.')
+  m[1].wpisReczny(d,async()=>(await api('porownaj')).wersja,{el,przycisk,lista,api,odswiez:pokaz,idz:pokaz})
+  return true
+}
 const BEZ_SIECI=Object.freeze({World:'Nie ma połączenia. Gra biegnie dalej.','Mobilność':'Nie ma połączenia. Ćwicz dalej, wróci samo.'})
 const wRuchu=()=>otwarty&&!otwarty.signal.aborted?BEZ_SIECI[root.dataset.ekran]:undefined
 const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name),przerwa=kod=>[502,503,504].includes(Number(kod))
@@ -1740,9 +1773,11 @@ async function kontrola(){
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
       if((brakSieci(e)||przerwa(e.message))&&ukryjSzkic())return
+      const rolaPrzed=root.dataset.rola
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
+      if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed))return
       przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
       // Widok jest już pusty, więc gdy serwer wróci, strona może otworzyć się sama (convergence/pwa.mjs).
       if(brakSieci(e)||przerwa(e.message))dispatchEvent(new Event('one-przerwa'))

@@ -55,7 +55,7 @@ let czeka=null
 addEventListener('one-przerwa',()=>{
   if(meta('one-alpha'))return
   czeka??=setInterval(async()=>{
-    if(document.hidden)return
+    if(document.hidden||document.querySelector('[data-bez-sieci] details[open]'))return
     try{if([502,503,504].includes((await fetch('/wydanie',{cache:'no-store'})).status))return}catch{return}
     if(Date.now()-Number(sessionStorage.getItem('one-powrot-sieci'))<60000)return
     sessionStorage.setItem('one-powrot-sieci',String(Date.now()))

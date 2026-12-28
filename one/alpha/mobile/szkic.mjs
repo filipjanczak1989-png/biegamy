@@ -1,11 +1,14 @@
 // JAN-003 • wpisany bieg nie ginie, gdy znika sieć, karta albo bateria. Ochrona działa sama, bez włączania i bez kluczy do przepisywania.
 // Kopia jest zaszyfrowana kluczem, który zna tylko serwer i który dostaje wyłącznie właściciel konta po zalogowaniu. Na wspólnym telefonie
 // następna osoba nie odczyta więc niczego, a kto chce, wyłącza kopie na tym urządzeniu jednym przyciskiem. Nie serializujemy DOM ani sesji.
+// Klucz przychodzi zaraz po wejściu, gdy sieć jeszcze jest, i zostaje tylko w pamięci otwartej karty: formularz otwarty już bez sieci też ma ochronę.
 const enc=new TextEncoder()
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')
 const bytes=s=>Uint8Array.from(s.match(/../g),p=>parseInt(p,16))
 const grupa='one-szkic-1-'
 const limit=48*3600000
+const WSPOLNE='one-wspolne-urzadzenie'
+export const wspolne=store=>{try{return (store??localStorage).getItem(WSPOLNE)==='1'}catch{return false}}
 export function kontekst(k){
   if(k?.rola!=='zawodnik'||!k.konto||!k.org)throw Error('Brak dostępu')
   return JSON.stringify([grupa,k.org,k.konto,k.rola])
@@ -25,6 +28,8 @@ export async function sejf(kod,owner,store,czas=Date.now){
       const doKiedy=czas()+limit
       const tekst=enc.encode(JSON.stringify({pola,doKiedy}))
       const dane=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,tekst)
+      // Inna karta mogła w trakcie szyfrowania oznaczyć urządzenie jako wspólne. Sprawdzenie stoi tuż przy zapisie, bez czekania pomiędzy.
+      if(wspolne(store))throw Error('Wspólne')
       if(store.getItem(id)!==poprzedni)throw Error('Konflikt')
       const zapis=JSON.stringify({iv:hex(iv),dane:hex(dane),doKiedy})
       store.setItem(id,zapis)
@@ -50,15 +55,65 @@ export function sprzataj(store,teraz=Date.now()){
     try{if(JSON.parse(store.getItem(key)).doKiedy<=teraz)store.removeItem(key)}catch{}
   }
 }
-const WSPOLNE='one-wspolne-urzadzenie'
-export const wspolne=store=>{try{return (store??localStorage).getItem(WSPOLNE)==='1'}catch{return false}}
+const BEZ_KOPII='Urządzenie jest oznaczone jako wspólne. Kopii nie ma, a wpis istnieje tylko w otwartej karcie.'
 const jakas=store=>Object.keys(store).some(k=>k.startsWith(grupa))
 const opisPol=([data,,dystans,min])=>[Number(dystans)?Number(dystans).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km':'',Number(min)?min+' min':'',data?new Date(data+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'}):''].filter(Boolean).join(' · ')
-async function mojaKopia(api,store=localStorage){
-  const owner=kontekst(await api('kontekst')),dane=await api('kluczSzkicu')
-  if(dane.owner!==owner)throw Error('Inne konto')
-  return {owner,cel:await sejf(dane.kod,owner,store)}
+// Klucz właściciela tej sesji. Inna sesja, wylogowanie i odmowa serwera kasują go.
+let zapamietany=null
+const bezSieci=e=>['TypeError','TimeoutError','AbortError'].includes(e?.name)||/^50[234]$/.test(e?.message)
+async function pobierz(api){
+  const kto=api.kto?.()??null,owner=kontekst(await api('kontekst')),dane=await api('kluczSzkicu')
+  if(dane.owner!==owner||(api.kto?.()??null)!==kto)throw Error('Inne konto')
+  return {kto,owner,kod:dane.kod}
 }
+const moj=api=>zapamietany&&zapamietany.kto!==null&&zapamietany.kto===(api.kto?.()??null)?zapamietany:null
+export function zapomnijOchrone(){zapamietany=null}
+export async function przygotujOchrone(api){
+  if(wspolne()||!globalThis.navigator?.locks||!globalThis.crypto?.subtle)return false
+  if(moj(api))return true
+  try{zapamietany=await pobierz(api)}catch(e){if(!bezSieci(e))zapamietany=null}
+  return !!moj(api)
+}
+export const maOchrone=api=>!wspolne()&&!!moj(api)
+async function mojaKopia(api,store=localStorage){
+  let k
+  try{k=zapamietany=await pobierz(api)}
+  catch(e){
+    if(!bezSieci(e)){zapamietany=null;throw e}
+    k=moj(api)
+    if(!k)throw e
+  }
+  return {owner:k.owner,cel:await sejf(k.kod,k.owner,store)}
+}
+// Oznaczenie urządzenia jako wspólnego i zapis kopii nie mogą się minąć: zapisy trzymają zamek wspólnie, przełącznik na wyłączność.
+const ZAMEK='one-szkice'
+const usunKopie=store=>{for(const k of Object.keys(store))if(k.startsWith(grupa))store.removeItem(k)}
+export const oznaczWspolne=(wlacz,store=localStorage,zamki=globalThis.navigator?.locks)=>{
+  const zrob=()=>{
+    if(!wlacz)return store.removeItem(WSPOLNE)
+    store.setItem(WSPOLNE,'1')
+    usunKopie(store)
+    zapamietany=null
+  }
+  return zamki?zamki.request(ZAMEK,zrob):zrob()
+}
+// Wiadomość z innej karty. Kopia, która mimo wszystko zdążyła powstać w drugim procesie przeglądarki, znika tutaj.
+const formularze=new WeakMap(),zywe=new Set()
+globalThis.addEventListener?.('storage',e=>{
+  if(e.key!==WSPOLNE)return
+  const wlaczone=e.newValue==='1'
+  if(wlaczone){
+    zapamietany=null
+    try{usunKopie(localStorage)}catch{}
+  }
+  for(const w of zywe){
+    const pole=w.deref()
+    if(pole)formularze.get(pole)?.(wlaczone)
+    else zywe.delete(w)
+  }
+})
+globalThis.addEventListener?.('one-wyjscie',zapomnijOchrone)
+globalThis.addEventListener?.('one-wygasla',zapomnijOchrone)
 // Ekran Dzisiaj pyta, czy ta osoba ma niedokończony bieg. Bez żadnej kopii na urządzeniu nie pyta nawet serwera.
 export async function niedokonczony(api,store=localStorage){
   try{
@@ -87,15 +142,31 @@ export function szkic(pole,pola,api){
   for(const f of pola)f.autocomplete='off'
   try{sprzataj(localStorage)}catch{}
   let skrytka=null,czeka=null,kolejka=Promise.resolve(),numer=0,zmiana=false,ladowanie=null,nieudane=-Infinity
-  const serial=(cel,fn)=>navigator.locks?navigator.locks.request(cel.id,fn):fn(),odczyt=()=>pola.map(f=>f.value)
+  const serial=(cel,fn)=>navigator.locks?navigator.locks.request(ZAMEK,{mode:'shared'},()=>navigator.locks.request(cel.id,fn)):fn(),odczyt=()=>pola.map(f=>f.value)
   const info=(t,kopia=false)=>{komunikat.textContent=t;pole.dataset.kopia=kopia?'tak':'nie'}
-  const utrata=e=>info(e?.message==='Konflikt'?'Ten wpis zmienia też inna karta. Dokończ go w jednej z nich.':'Nie udało się zachować kopii na telefonie. Nie zamykaj tego formularza przed zapisem.')
+  const utrata=e=>e?.message==='Wspólne'?bezKopii():info(e?.message==='Konflikt'?'Ten wpis zmienia też inna karta. Dokończ go w jednej z nich.':'Nie udało się zachować kopii na telefonie. Nie zamykaj tego formularza przed zapisem.')
   function pokazOpcje(){
     const w=wspolne()
     opis.textContent=w?'To urządzenie jest oznaczone jako wspólne. Niezapisany bieg istnieje tylko w otwartej karcie, a po utracie sieci znika po 5 minutach.':'Niezapisany bieg czeka zaszyfrowany na tym urządzeniu do 48 godzin. Otworzy go tylko Twoje konto. Po zapisie w One kopia znika.'
     opcja.textContent=w?'To moje urządzenie, chroń wpisy':'To wspólne urządzenie, nie zostawiaj kopii'
   }
   pokazOpcje()
+  function bezKopii(){
+    numer++
+    skrytka=czeka=ladowanie=null
+    odzysk.hidden=true
+    pokazOpcje()
+    info(BEZ_KOPII)
+  }
+  // Także formularz schowany po utracie sieci: nie ma go wtedy na stronie, a nadal twierdziłby, że kopia istnieje.
+  formularze.set(pole,wlaczone=>{
+    if(wlaczone)return bezKopii()
+    ladowanie=null
+    pokazOpcje()
+    info('')
+    if(pole.isConnected)przygotuj()
+  })
+  zywe.add(new WeakRef(pole))
   function zapisz(){
     if(!skrytka)return
     const cel=skrytka,n=++numer
@@ -107,7 +178,7 @@ export function szkic(pole,pola,api){
   }
   // Po nieudanej próbie następna dopiero po pięciu sekundach: bez sieci każda litera pytałaby serwer.
   const przygotuj=()=>ladowanie??=performance.now()-nieudane<5000?null:(async()=>{
-    if(wspolne())return info('')
+    if(wspolne())return info(BEZ_KOPII)
     if(!navigator.locks||!globalThis.crypto?.subtle)throw Error('Bez szyfrowania')
     const {cel}=await mojaKopia(api)
     if(!pole.isConnected||wspolne())return
@@ -154,15 +225,14 @@ export function szkic(pole,pola,api){
       numer++
       await kolejka
       if(wlacz){
-        localStorage.setItem(WSPOLNE,'1')
-        for(const k of Object.keys(localStorage))if(k.startsWith(grupa))localStorage.removeItem(k)
+        await oznaczWspolne(true)
         skrytka=czeka=null
         odzysk.hidden=true
-      }else localStorage.removeItem(WSPOLNE)
+      }else await oznaczWspolne(false)
     }catch{return info('Pamięć przeglądarki jest niedostępna. Wpis istnieje tylko w otwartej karcie.')}
     pokazOpcje()
     ladowanie=null
-    info(wlacz?'Kopii nie ma. Wpis istnieje tylko w otwartej karcie.':'')
+    info(wlacz?BEZ_KOPII:'')
     if(!wlacz)przygotuj()
   }
   pole.addEventListener('input',e=>{

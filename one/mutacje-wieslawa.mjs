@@ -29,7 +29,7 @@ const lista=[
   ["czeslaw/bezpieczenstwo.mjs","blokada:48*H","blokada:0*H",BE],
   ["czeslaw/bezpieczenstwo.mjs","    if(teraz&&WAGA.indexOf(teraz.poziom)>WAGA.indexOf(poziom))return\n","",BE],
   ["czeslaw/bezpieczenstwo.mjs","NIE_WOLNO.test(t)?null:","",BE],
-  ["czeslaw/bezpieczenstwo.mjs","&&!WPIS.test(wynik.tresc)&&!HISTORIA.test(plaski(tekst))","",BE],
+  ["czeslaw/bezpieczenstwo.mjs","&&!WPIS.test(wynik.tresc)&&!historia","",BE],
   ["czeslaw/silnik.mjs","    if(jak&&!['112','przerwij'].includes(poziomObjawu(q.tekst))){","    if(jak){",BE],
   ["czeslaw/silnik.mjs","      if(w.propozycja)prop.odrzuc(k,w.propozycja.id)\n","",BE],
   ["czeslaw/silnik.mjs","      if(stan?.tryb==='blokada')return {tresc:BLOKADA,","      if(false)return {tresc:BLOKADA,",BE],
