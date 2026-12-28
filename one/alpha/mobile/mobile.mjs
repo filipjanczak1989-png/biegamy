@@ -45,10 +45,10 @@ addEventListener('one-alpha-praca',({detail:d})=>{
   if(d.typ==='sync')stan.textContent=d.aktywna?'Oczekiwanie na synchronizację. Nie zamykaj aplikacji.':ryzyko
 })
 addEventListener('one-alpha-wynik',({detail:kod})=>{
-  const stany={401:'Sesja wygasła. Zaloguj się ponownie.',409:'Dane się zmieniły. Porównaj stan przed ponowieniem.',426:'Wymagana zgodna wersja aplikacji. Otwórz aktualizacje.',400:'Zapis odrzucony. Sprawdź pola.',403:'Brak uprawnień. Zapis nie został wykonany.'}
-  if(kod==='trwa'){stan.textContent='Wysyłam zmiany. Czekam na potwierdzenie.';return}
-  if(kod==='potwierdzono'){stan.textContent=ryzyko||'Zapis potwierdzony przez serwer.';return}
-  ryzyko=stany[kod]||'Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.'
+  const stany={401:'Wymagane ponowne logowanie. Sesja wygasła. Zaloguj się ponownie.',409:'Konflikt zmian. Dane się zmieniły. Porównaj stan przed ponowieniem.',426:'Wymagana zgodna wersja aplikacji. Otwórz aktualizacje.',400:'Zapis odrzucony. Sprawdź pola.',403:'Brak uprawnień. Zapis nie został wykonany.'}
+  if(kod==='trwa'){stan.textContent='Wysyłanie. Wysyłam zmiany. Czekam na potwierdzenie.';return}
+  if(kod==='potwierdzono'){ryzyko='';stan.textContent='Zapis potwierdzony przez serwer.';return}
+  ryzyko=stany[kod]||'Nieznany wynik zapisu. Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.'
   stan.textContent=ryzyko
 })
 function bezpiecznie(){
@@ -161,7 +161,7 @@ apply.onclick=async()=>{
 check.onclick=()=>kontrola(true)
 later.onclick=()=>{odlozona=oferta?.build;panel.open=false}
 panel.addEventListener('toggle',opis)
-addEventListener('offline',()=>{opis();stan.textContent='Brak sieci. Brak automatycznej wysyłki. '+ryzyko})
+addEventListener('offline',()=>{opis();stan.textContent='Oczekiwanie na połączenie. Brak sieci. Brak automatycznej wysyłki. '+ryzyko})
 addEventListener('online',()=>{stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
 document.addEventListener('resume',()=>kontrola())

@@ -479,22 +479,26 @@ const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawie
 const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
 let trwaAPI=0
 if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
-  if(trwaAPI||blokada||schowek||zmieniono()||wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena')e.preventDefault()
+  const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
+  if(powod){e.preventDefault();e.powod=powod}
 })
 async function api(typ,q){
   if(!mobilneAPI)return wywolajOne(typ,q)
-  trwaAPI++
+  // Odczyt kontekstu co 2 s nie jest pracą użytkownika. Pozostałe operacje nadal blokują zmianę.
+  const praca=typ!=='kontekst'
+  if(praca)trwaAPI++
   const zapis=/^(zapisz|dodaj|usun|zmien|wyslij|potwierdz|edytuj|ustaw(?!ienia)|przenies)/.test(typ)
   const wynik=detail=>dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))
   if(zapis)wynik('trwa')
   try{
     const r=await wywolajOne(typ,q)
-    if(zapis)wynik('potwierdzono')
+    if(typ==='zapiszReczny'&&(!/^[a-f0-9]{48}$/.test(r?.id)||typeof r.powtorzenie!=='boolean'))throw Error('502')
+    if(zapis&&typ!=='zapiszReczny')wynik('potwierdzono')
     return r
   }catch(e){
     if(zapis||['401','409','426'].includes(e.message))wynik(e.message)
     throw e
-  }finally{trwaAPI--}
+  }finally{if(praca)trwaAPI--}
 }
 async function wywolajOne(typ,q){
   if(lokalny){
