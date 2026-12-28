@@ -53,6 +53,18 @@ with tempfile.TemporaryDirectory() as h, sync_playwright() as pw:
                 p.wait_for_timeout(800)
                 d["before"] = sum(x.get("metry") == 7310 for x in history(call))
             elif i == 1:
+                d["afterRestart"] = p.locator("body").inner_text()[:400]
+                p.reload()
+                p.wait_for_selector(".osoby article,.pf-view")
+                if p.locator(".osoby article").count():
+                    login(p, "Kasia", "Wejdź")
+                p.get_by_role("button", name="Dokończ bieg", exact=True).first.click(
+                    timeout=5500
+                )
+                p.wait_for_function(
+                    "()=>[...document.querySelectorAll('[data-pole=dystans]')].some(x=>x.offsetWidth&&x.value==='7.31')",
+                    timeout=5500,
+                )
                 d["open"] = [field.input_value(), mins.input_value()]
                 for s in ["Sprawdź bieg", "Zapisz bieg ręczny"]:
                     p.get_by_role("button", name=s, exact=True).filter(

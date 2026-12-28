@@ -119,6 +119,8 @@ def run(i, b, pw, home, d):
                 km(p).fill("7.31")
                 minutes(p).fill("43")
                 snap(p, "typed")
+                click(p, "Zamknij")
+                p.locator(".pf-account summary").first.click()
                 click(p, "Zmień konto")
                 snap(p, "logout")
                 login(p, "Filip", "Trener")
@@ -297,7 +299,12 @@ def run(i, b, pw, home, d):
                 click(p, "Sprawdź bieg")
                 click(p, save)
             if i == 9:
+                for _ in range(25):
+                    if "expired" in d:
+                        break
+                    p.wait_for_timeout(100)
                 assert "expired" in d
+                snap(p, "unauthorized")
                 p.close()
                 p = tab()
                 snap(p, "relogin")
