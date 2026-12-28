@@ -139,9 +139,17 @@ jobs:
           JS
               ;;
             chromium*)
-              test "$(grep -c '^PROBA ' "$log")" = 59
-              if grep -q 'PRZERWANA' "$log"; then exit 2; fi
-              if (( code == 0 )); then grep -qx 'Wszystkie próby czyste: 59' "$log"; fi ;;
+              # Sam prefiks PROBA występuje również w komunikacie proba-zegarka.py.
+              node --input-type=module - "$log" "$code" <<'JS'
+          import fs from 'node:fs'
+          import {nazwyProb} from './one/convergence/warianty.mjs'
+          const log=fs.readFileSync(process.argv[2],'utf8')
+          const rows=[...log.matchAll(/^PROBA (.+?) +kod (\d+) · nieoczekiwane (.+?) · inne /gm)]
+          if(rows.length!==59 || rows.some((r,i)=>r[1]!==nazwyProb[i])) throw Error('Brak pełnej listy Chromium')
+          if(process.argv[3]==='0' && (!/^Wszystkie próby czyste: 59$/m.test(log) ||
+            rows.some(r=>r[2]!=='0'||r[3]!=='brak'))) throw Error('Niespójny wynik Chromium')
+          JS
+              ;;
             testy*)
               grep -Eq '^ℹ tests [1-9][0-9]*' "$log"
               grep -qx 'ℹ cancelled 0' "$log"
@@ -174,6 +182,7 @@ jobs:
           }
           const values=[...log.matchAll(/^ℹ (pass|fail|skipped|cancelled|todo) (\d+)/gm)]
           const node=values.map(m=>m[1]+': '+m[2]).join(', ')
+          if(id.startsWith('chromium')) d.failed=[...log.matchAll(/^PROBA (.+?) +(?:PRZERWANA|kod (?!0 · nieoczekiwane brak · inne ))/gm)].map(r=>r[1])
           const chrome=[...log.matchAll(/^PROBA (.+?) +kod 0 · nieoczekiwane brak · inne /gm)].length
           const ram=Math.max(0,...read('ram').trim().split(/\s+/).map(Number))
           fs.writeFileSync(path.join(tmp,id+'.json'),JSON.stringify({id,sha,attempt,code,ram,node,chrome,...d}))
@@ -405,6 +414,7 @@ jobs:
                 const details=[problem]
                 if(d?.sha===SHA && d.id===id && d.attempt===String(attempt)){
                   if(d.ram>0)ram[os].push(d.ram)
+                  if(d.failed?.length) details.push(fmt(d.failed.join(', ')))
                   if(d.mutation) details.push(fmt(d.mutation))
                   if(d.node) details.push(fmt(d.node))
                   if(id.startsWith('chromium'))details.push('Chromium '+d.chrome+'/59')
@@ -438,6 +448,6 @@ jobs:
               'Bramki obejmują Node i 59 prób Chromium bez przesunięcia. Windows to maszyny GitHub. Centrum II a4d82287 z GC II dca63a2a jest poza licznikiem. Pominięcia wewnętrzne pozostają w logach.',
               '| Obszar | Wynik | Minuty | Problem lub szczegóły | Dowód |\n|---|---|---:|---|---|\n'+rows.join('\n')]
             core.notice([baseline,text[4],text[6],text[7]].join(' / '))
-            for(const row of rows) if(!row.includes(' | PASS | '))core.notice(row)
+            for(const row of rows) if(!row.includes(' | PASS | ') || row.startsWith('| Linux / bramki'))core.notice(row)
             await core.summary.addRaw(text.join('\n\n')+'\n').write()
             if(issues.length||counts.PASS!==44||GROUPS_OK!=='true')core.setFailed('Nie ma kompletu potwierdzonych wyników')
