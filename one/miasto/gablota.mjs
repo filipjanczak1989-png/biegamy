@@ -100,7 +100,7 @@ export function ceremonia(p,lista,sposob,{pierwszy=false,powtorka=false,bieg='',
 }
 export function muzeum(root,zdobyte,ile,stan,api){
  const s=el(root,'section','','bm-skarb')
- el(s,'small','BIEGAMY   /   HERITAGE')
+ el(s,'small','BIEGAMY   /   OSIĄGNIĘCIA')
  el(s,'h2','Moja gablota')
  el(s,'p',zdobyte.length+' z '+ile+' widocznych odznak · ważne przyznania')
  const trwala=Number.isInteger(stan.wersja)
