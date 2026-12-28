@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.1.2",
-  "sequence": 3,
+  "version": "1.2.0",
+  "sequence": 1,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,6 +13,7 @@
     "migration": "none"
   },
   "changes": [
-    "Jednoznaczny powód zatrzymania i kontrola wznowienia po powrocie z tła."
+    "Prywatny szkic biegu i sprawdzanie odpowiedzi serwera.",
+    "Anulowanie pobierania i kontrola postępu."
   ]
 }

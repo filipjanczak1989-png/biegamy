@@ -66,7 +66,7 @@ export function szkic(pole,pola,api){
   <p role="status">Tylko w otwartym formularzu.</p>`
   pole.append(box)
   box.querySelector('p').className='zakres'
-  const [start,wroc,usun]=box.querySelectorAll('details button')
+  const [start,wroc,usun]=box.querySelector('details').querySelectorAll('button')
   const stan=box.querySelector('[role=status]')
   pola.push(box.querySelector('textarea'))
   for(const f of pola)f.autocomplete='off'

@@ -1536,12 +1536,15 @@ async function pokaz(widokStartowy){
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   const director=document.documentElement.matches('[data-director],[data-soul][data-identity]')
+  function wejscieAreny(){
+    if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
+  }
   if(pelny&&t==='zawodnik'){
     // Alpha ma jedno wejście. Poza Alpha respektuj zapisany wybór użytkownika.
     const uklad=director?null:(await api('teczka',{rodzaj:'uklad'})).wpisy[0]
     if(director||uklad?.widok==='dzien'){
       startAreny=null
-      if(maArene)przycisk(pasek,'Arena',()=>tablicaAreny(k))
+      wejscieAreny()
       if(!director)przycisk(pasek,'Układ tygodnia',async()=>{
         const {wersja,kolejnosc,ukryte}=uklad
         await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane:{kolejnosc,ukryte,widok:'tydzien'}})
@@ -1574,7 +1577,7 @@ async function pokaz(widokStartowy){
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})
   if(pelny&&skroty.hidden)przycisk(pasek,'Pulpit',pokaz).dataset.pulpit=''
   startAreny=null
-  if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
+  wejscieAreny()
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
   if(t==='wlasciciel'&&document.documentElement.hasAttribute('data-ulice')){
     przycisk(pasek,'Zarządzaj ulicami',async()=>{

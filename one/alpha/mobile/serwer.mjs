@@ -64,7 +64,7 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
     sprawdz(pakiet.release,pakiet.release)
     for(const f of Object.keys(pakiet.release.files))if(!raw.has(f))throw Error('Składnik poza listą')
     for(const f of raw.keys())if(!Object.hasOwn(pakiet.release.files,f)){
-      if(m.version.startsWith('1.1.')||!['/szkic.mjs','/glos-telefon.mjs'].includes(f))throw Error('Brak składnika')
+      if(!m.version.startsWith('1.0.')||!['/szkic.mjs','/glos-telefon.mjs'].includes(f))throw Error('Brak składnika')
       raw.delete(f)
     }
   }
