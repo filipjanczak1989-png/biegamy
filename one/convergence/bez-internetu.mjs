@@ -115,7 +115,7 @@ function jednostka(j,m){
 }
 const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
 // Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.
-export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs'),wazne=()=>true}={}){
+export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs'),wazne=()=>true,potwierdzono=()=>{}}={}){
   const stara=aktualna(teraz),w=nowa??stara
   if(alfa()!=='tak'||!w||!tenSam(k,w)||nowa&&stara||!wazne())return false
   const m=await odcinki(),od=dzien(teraz),dni=Object.fromEntries(Array.from({length:DNI},(_,i)=>[dodaj(od,i),[]]))
@@ -138,7 +138,10 @@ export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=
   return navigator.locks.request(KLUCZ,()=>{
     const ostatnia=aktualna(teraz)
     if(!wazne()||ostatnia?.id!==stara?.id||ostatnia?.kopia!==stara?.kopia||wspolne())return false
-    return zapis(wynik)
+    if(!zapis(wynik))return false
+    // Numer wersji pozostaje wyłącznie w bieżącym widoku. Samo pobranie nie jest potwierdzeniem.
+    potwierdzono(wersja)
+    return true
   })
 }
 
@@ -166,11 +169,16 @@ export function poleHasla(r,opis){
 }
 export function widokKopii(r,poUsunieciu=()=>{}){
   let pokazano=null,nr=0
+  // Po zasłonięciu karty wróć do tych samych dni dopiero po odblokowaniu tej samej kopii.
+  // Nie utrwalamy wyboru na urządzeniu.
+  let wybor=null
   function zablokuj(){
+    if(pokazano)wybor={id:pokazano.id,dni:new Set([...r.querySelectorAll('details[open][data-dzien]')].map(e=>e.dataset.dzien))}
     nr++
     pokazano=null
     r.replaceChildren()
     const w=aktualna()
+    if(wybor?.id!==w?.id)wybor=null
     element(r,'h2','Plan bez internetu')
     if(!w){
       element(r,'p',wspolne()?'Na wspólnym urządzeniu nie zapisujemy planu.':'Brak dostępnej kopii. Połącz się z One i włącz plan na swoim urządzeniu.')
@@ -187,7 +195,7 @@ export function widokKopii(r,poUsunieciu=()=>{}){
         const plan=await wynik
         if(start!==nr||document.hidden)return
         if(!plan||w.kopia!==aktualna()?.kopia)return zablokuj()
-        pokazano={dzien:dzien(Date.now()),kopia:w.kopia}
+        pokazano={id:w.id,dzien:dzien(Date.now()),kopia:w.kopia}
         r.replaceChildren()
         element(r,'h2','Twój plan · kopia')
         element(r,'p','Ostatnia synchronizacja · '+kiedy(plan.zapisano)+'. Plan mógł się zmienić. Czas polski.')
@@ -197,6 +205,7 @@ export function widokKopii(r,poUsunieciu=()=>{}){
           const dzis=d===pokazano.dzien
           const sekcja=element(r,dzis?'article':'details','','dzien')
           sekcja.dataset.dzien=d
+          if(!dzis&&wybor?.dni.has(d))sekcja.open=true
           element(sekcja,dzis?'h3':'summary',(dzis?'Dziś · ':'')+data(d))
           if(!lista.length)element(sekcja,'p','Bez planu.')
           for(const j of lista){
@@ -225,6 +234,8 @@ export function widokKopii(r,poUsunieciu=()=>{}){
   }}
 }
 if(globalThis.document?.documentElement?.hasAttribute?.('data-alpha-offline')&&alfa()==='tak'){
+  const opis=document.getElementById('opis')
+  opis.textContent='Po ponownym uruchomieniu bez połączenia możesz tylko odczytać zapisaną kopię planu. Wynik wpisz po połączeniu z One. Strona otworzy się wtedy automatycznie.'
   const r=element(document.querySelector('main'),'section')
   const widok=widokKopii(r)
   addEventListener('storage',e=>{if(!e.key||[WSPOLNE,KLUCZ].includes(e.key))widok.zablokuj()})
