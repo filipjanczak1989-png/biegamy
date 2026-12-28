@@ -1,4 +1,4 @@
-# Personal Alpha II · 1.2.3
+# Personal Alpha II · 1.2.4
 
 | Dostawa | SHA | W drzewie przodków | Zakres |
 |---|---|---|---|
@@ -18,3 +18,7 @@
 | Voice PL | 4c3b49a1252d24f5523942f81e82a40866d8d54c | nie | zewnętrzne, pomijamy stary skrypt |
 | Janusz | bdb418b829df78005fb10e30f5ac0ad8ee2d4a7c | nie | zewnętrzny, próba wstępna |
 | Janusz II | cb738ed5b8afd8257ecfac17ac9cb28625564824 | nie | zewnętrzny, dodatkowe próby |
+| Product Recovery 2 | 7df8f570999d68cb2a6eea57202ad4a4b3b74d26 | tak | powroty, analiza i próba dziennika |
+| Mobile Recovery 2 | 3c7b173a9853eac783f829c700a823026760abb3 | tak | rejestry i izolacja Alpha |
+| Centrum PA II | 1e7cb27f6eafc265929d23af34d5e4879b4157ed | nie | zewnętrzne, natywny głos, przypięty b1e3a8ef |
+| Janusz II 3 | 33dc7eb7635a5632475d2bd760b976688b7851ea | nie | zewnętrzny odbiór laboratoryjny |

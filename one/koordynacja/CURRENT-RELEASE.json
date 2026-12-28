@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.2.3",
-  "sequence": 7,
+  "version": "1.2.4",
+  "sequence": 8,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,12 +13,13 @@
     "migration": "none"
   },
   "changes": [
+    "Powrót do analizy po zapisie i kontrola dostępu do prywatnego szkicu.",
     "Personal Alpha II · Wiesław, parowanie HTTPS, Dzisiaj i odzyskiwanie wpisu.",
     "Jednoznaczny powód zatrzymania i kontrola wznowienia po powrocie z tła."
   ],
   "branch": "codex/personal-alpha-ii-integration",
   "stage": "lab",
-  "codeBase": "8bb99e02606ea608398dfa42662664e4575a2887",
+  "codeBase": "8bacfffac4bcac021d6e901cac4f83e1ab1c3b7e",
   "shaSource": "git rev-parse HEAD w czystej kopii zgodnej z manifestem pakietu",
   "components": [
     {
@@ -116,6 +117,30 @@
       "sha": "cb738ed5b8afd8257ecfac17ac9cb28625564824",
       "ancestor": false,
       "note": "zewnętrzny, dodatkowe próby"
+    },
+    {
+      "name": "Product Recovery 2",
+      "sha": "7df8f570999d68cb2a6eea57202ad4a4b3b74d26",
+      "ancestor": true,
+      "note": "powroty, analiza i próba dziennika"
+    },
+    {
+      "name": "Mobile Recovery 2",
+      "sha": "3c7b173a9853eac783f829c700a823026760abb3",
+      "ancestor": true,
+      "note": "rejestry i izolacja Alpha"
+    },
+    {
+      "name": "Centrum PA II",
+      "sha": "1e7cb27f6eafc265929d23af34d5e4879b4157ed",
+      "ancestor": false,
+      "note": "zewnętrzne, natywny głos, przypięty b1e3a8ef"
+    },
+    {
+      "name": "Janusz II 3",
+      "sha": "33dc7eb7635a5632475d2bd760b976688b7851ea",
+      "ancestor": false,
+      "note": "zewnętrzny odbiór laboratoryjny"
     }
   ]
 }

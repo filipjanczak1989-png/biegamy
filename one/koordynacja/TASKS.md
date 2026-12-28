@@ -15,3 +15,6 @@ SHA wskazuje kod poprawki albo badaną bazę. Repozytorium zawiera procedury. Wy
 | PA-10 | I | P1 | retest | 8bb99e02 | powrót w poniedziałek bez drugiej rezerwacji | zywe.test.mjs, sobotnia budowa |
 | PA-11 | II | P2 | retest | 3f786a88 | Dzisiaj, powrót, komentarze i zespół | heritage-most.test.mjs i Chromium |
 | PA-12 | I | P1 | retest | 8bb99e02 | mutacja usuwa tylko rozpoznanie żartu po alarmie | wzorce-usterek.test.mjs |
+| PA-13 | III + I | P1 | w odbiorze | 3c7b173a | izolacja klucza i odmowa dla nieaktywnych sesji | izolacja-polecen.test.mjs, szkic.test.mjs |
+| PA-14 | II | P1 | w odbiorze | 7df8f570 | właściwy wpis po restarcie i powrocie do profilu | product-first/recovery.py |
+| PA-15 | Lokalna | P1 | otwarte | 1e7cb27f | Centrum potwierdza pełny SHA, build i API nowej integracji | porównaj shaII, warunek wersji w rc2.mjs oraz /alpha/release |
