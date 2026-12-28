@@ -49,7 +49,8 @@ test('dane o zdrowiu nie wychodzą do trenera ani do nikogo innego żadnym polec
   await ok('posilek',{data:DZIS,pora:1,kcal:1234,klucz:nr(2)},ania)
   await ok('kuchnia',{title:'KANAREK-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0},ania)
   await ok('wpisPosilku',{data:DZIS,klucz:nr(5),wersja:null,pora:2,nazwa:'KANAREK-POSILEK',kcal:650,etykieta:null,mikro:null},ania)
-  const tajne=/KANAREK|"tetno":\d|"kcal":1234/,cudze=/KANAREK|"tetno":\d|"kcal":1234|7391|21573/
+  // Dystanse 7391 i 21573 to osobne liczby. Losowy numer zdarzenia (64 znaki 0-9a-f) potrafi mieć takie cyfry w środku i nie jest wyciekiem.
+  const tajne=/KANAREK|"tetno":\d|"kcal":1234/,cudze=/KANAREK|"tetno":\d|"kcal":1234|(?<![0-9a-f])(7391|21573)(?![0-9a-f])/
   const moje=await wszystko(x,ania)
   assert.ok(moje.length>=40&&['dzien','kuchnia','pomiary','treningi'].every(n=>gdzie(moje,tajne).includes(n)),'próba widzi dane tam, gdzie są: '+gdzie(moje,tajne))
   const piotr=()=>x.wejdz('piotr','trener')
