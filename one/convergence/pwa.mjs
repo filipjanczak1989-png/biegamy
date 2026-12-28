@@ -75,3 +75,23 @@ export async function zainstaluj(){
   await p.prompt()
   return (await p.userChoice).outcome==='accepted'
 }
+
+// Zmiana trybu w tej samej karcie nie wywołuje zdarzenia storage.
+// Przełącznik szkicu zmienia też tekst i widoczność swoich przycisków.
+if(meta('one-plan-alpha')){
+  const klucz='one-plan-bez-internetu',tryb='one-wspolne-urzadzenie'
+  let ostatni
+  function sprawdz(){
+    try{
+      const wspolne=localStorage.getItem(tryb)==='1'
+      if(wspolne||meta('one-plan-alpha')!=='tak')localStorage.removeItem(klucz)
+      if(wspolne===ostatni)return
+      ostatni=wspolne
+      dispatchEvent(new Event('one-tryb-planu'))
+    }catch{}
+  }
+  sprawdz()
+  new MutationObserver(sprawdz).observe(document.body,{childList:true,subtree:true})
+  addEventListener('storage',e=>{if(!e.key||e.key===tryb)sprawdz()})
+  addEventListener('one-wyjscie',()=>{try{localStorage.removeItem(klucz)}catch{}})
+}
