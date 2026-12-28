@@ -22,7 +22,9 @@ const dir=resolve(out||join(os.tmpdir(),'One-'+randomUUID()))
 if(dir.startsWith(cwd))throw Error('Raport poza produktem')
 fs.mkdirSync(dir,{recursive:false})
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
-const product={...read(join(cwd,'one/alpha/mobile/wydanie.json')),sha}
+const manifest=read(join(cwd,'one/alpha/mobile/wydanie.json'))
+if(manifest.sha!==undefined&&manifest.sha!==sha)throw Error('Obcy manifest')
+const product={...manifest,sha}
 const regSha=process.env.DOCTOR_REGISTRY||sha
 if(!hex(regSha))throw Error('Rejestr')
 const registry=JSON.parse(git('show',regSha+':one/koordynacja/REJESTR-WYDAN.json'))
@@ -50,13 +52,20 @@ function group(name,args,check,extra={}){
  if(git('rev-parse','HEAD')!==sha||git('status','--porcelain'))throw Error('Niezgodna kopia')
  const r=spawnSync(process.execPath,['--no-warnings',...args],{cwd,env:{...env,...extra},encoding:'utf8',timeout:3300000,maxBuffer:64*1024*1024})
  const log=(r.stdout||'')+'\n'+(r.stderr||'')
- const status=r.error||r.signal?'INCOMPLETE':check(log,r.status)
+ const status=r.error||r.signal||/^PROBA .* PRZERWANA,/m.test(log)?'INCOMPLETE':
+   /Cannot find module|No module named|EADDRINUSE|ENOSPC|ERR_MODULE_NOT_FOUND/.test(log)?'INFRA ERROR':check(log,r.status)
  const file='group-'+rows.length+'.txt'
  fs.writeFileSync(join(dir,file),log)
  rows.push({name,status,code:r.status,ms:Date.now()-t,file,hash:createHash('sha256').update(log).digest('hex'),
  counts:log.match(/^ℹ (pass|fail|skipped|todo|cancelled) \d+/gm),attempt:1})
  console.log(name,status)
  save()
+}
+const browser=names=>(log,code)=>{
+ const rows=[...log.matchAll(/^PROBA (.+?) +kod (\d+) · nieoczekiwane (.+?) · inne /gm)]
+ if(rows.length!==names.length||names.some(n=>!rows.some(x=>x[1]===n)))return 'INCOMPLETE'
+ if(code||rows.some(x=>x[2]!=='0'||x[3]!=='brak'))return 'FAIL'
+ return log.split(/\r?\n/).includes('Wszystkie próby czyste: '+names.length)?'PASS':'INCOMPLETE'
 }
 const ok=pattern=>(l,c)=>c?'FAIL':pattern.test(l)?'PASS':'INCOMPLETE'
 const tests=(name,...paths)=>group(name,['--test','--test-concurrency=2','--test-timeout=180000',...paths],suite)
@@ -70,15 +79,22 @@ if(mode!=='QUICK'){
  tests('Konta, zgody i PWA','one/genesis-integracja.test.mjs','one/jedno-konto.test.mjs','one/pwa.test.mjs','one/convergence-zdrowie.test.mjs')
  tests('Migracja','one/convergence-migracja.test.mjs')
  for(const tz of ['UTC','Europe/Warsaw'])group('Symulacja '+tz,[at('clock.mjs')],ok(/13\/13/),{TZ:tz,LANG:'en_US.UTF-8'})
- if(!report.host.chrome||!report.host.python)rows.push({name:'Chromium',status:'INFRA ERROR'})
- else group('Chromium',['one/convergence/proby.mjs','konta','trasa-tydzien','offline'],ok(/^Wszystkie próby czyste: 3$/m))
+ if(!report.host.chrome||!report.host.python||spawnSync(python,['-c','import playwright.sync_api'],{cwd,env,timeout:5000}).status!==0)rows.push({name:'Chromium',status:'INFRA ERROR'})
+ else group('Chromium',['one/convergence/proby.mjs','konta','trasa-tydzien','offline'],browser(['konta','trasa-tydzien','offline']))
 }
 if(['NIGHT','RELEASE'].includes(mode)){
+ const {binPG}=await import(pathToFileURL(join(cwd,'one/supabase-test/bin-pg.mjs')))
  for(const scenario of ['--pokaz','historia','konta','trasa-tydzien']){
-  for(let n=1;n<=2;n++)group(scenario+' · '+n,['one/convergence/proby.mjs',scenario],ok(/^Wszystkie próby czyste: 1$/m))
+  if(scenario==='historia'&&!binPG()){rows.push({name:scenario,status:'INFRA ERROR'});continue}
+  for(let n=1;n<=2;n++)group(scenario+' · '+n,['one/convergence/proby.mjs',scenario],browser([scenario]))
  }
 }
+if(git('rev-parse','HEAD')!==sha||git('status','--porcelain'))throw Error('Zmiana drzewa po wykonaniu')
 report.result=rows.find(x=>x.status!=='PASS')?.status||'PASS'
+for(const row of rows.filter(r=>r.name.endsWith(' · 2'))){
+ const first=rows.find(x=>x.name===row.name.slice(0,-1)+'1')
+ if(first&&[first.status,row.status].sort().join()==='FAIL,PASS')report.result='FLAKY'
+}
 if(!['QUICK','DAILY'].includes(mode)&&report.result==='PASS')report.result='INCOMPLETE'
 if(mode==='RELEASE'&&Object.values(report.checks).some(v=>v!=='PASS'))report.result='BLOCK'
 save()

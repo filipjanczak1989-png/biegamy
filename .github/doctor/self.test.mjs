@@ -60,3 +60,14 @@ for(const [name,js] of [['awaria','process.exit(2)'],['brak serwera','throw Erro
  check(name+' proces',suite(r.stdout,r.status),'INCOMPLETE')
 }
 assert(total>=50)
+import {executions} from './unique.mjs'
+const original={id:1,name:'Linux',started_at:'a',completed_at:'b',conclusion:'failure',run_attempt:1}
+const copy={...original,id:2,run_attempt:2}
+check('kopie GitHub',executions([copy,original]).length,1)
+check('prawdziwa powtórka',executions([original,{...copy,started_at:'c',completed_at:'d'}]).length,2)
+import {readFileSync} from 'node:fs'
+const workflow=readFileSync(new URL('../workflows/one-pa3-09.yml',import.meta.url),'utf8')
+const mutationGuard=new RegExp(workflow.match(/grep -Eq '([^']+NIEROZSTRZYGNIĘTA[^']+)'/)[1],'m')
+check('42 • tekst źródłowy bez przerwania',!mutationGuard.test("42 wykryta przez „bramka kandydata” kandydat.mjs r.signal?'przerwano: '+r.signal:"),true)
+check('rzeczywisty sygnał',mutationGuard.test('NIEZALICZONY mutacje · brak dowodu · przerwano: SIGTERM · 123 s'),true)
+check('sam timeout',mutationGuard.test('42 NIEROZSTRZYGNIĘTA (tylko limit czasu)'),true)

@@ -295,6 +295,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - if: matrix.id == 'studio'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: doctor-windows
+          sparse-checkout: .github/doctor
+          persist-credentials: false
+      - if: matrix.id == 'studio'
+        name: Diagnostyka stanowiska
+        run: |
+          if ((git -C doctor-windows rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'SHA narzędzia' }
+          Move-Item doctor-windows "$env:RUNNER_TEMP/doctor-windows"
+          node "$env:RUNNER_TEMP/doctor-windows/.github/doctor/station.mjs"
       - name: Przygotowanie
         run: |
           if ((git rev-parse HEAD) -ne $env:SHA) { throw 'SHA' }
@@ -439,7 +452,8 @@ jobs:
             let jobs=[],created,bytes
             try {
               created=(await github.rest.actions.getWorkflowRun(args)).data.created_at
-              jobs=await github.paginate(github.rest.actions.listJobsForWorkflowRun,{...args,filter:'all',per_page:100})
+              const {executions}=require(process.env.GITHUB_WORKSPACE+'/.github/doctor/unique.mjs')
+              jobs=executions(await github.paginate(github.rest.actions.listJobsForWorkflowRun,{...args,filter:'all',per_page:100}))
               const files=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{...args,per_page:100})
               bytes=files.reduce((n,f)=>n+f.size_in_bytes,0)
             } catch {core.warning('Brak części metadanych GitHub Actions')}
@@ -523,6 +537,15 @@ jobs:
             }
             const missed=counts.CANCELLED+counts['INFRA ERROR']+counts.INCOMPLETE+counts['NOT TESTED']+counts.SKIPPED
             const memory=os=>ram[os].length?Math.max(...ram[os])+' MiB':'brak pomiaru'
+            const success=!issues.length&&counts.PASS===target&&GROUPS_OK==='true'
+            if(bound){
+              const {panel:render}=require(process.env.GITHUB_WORKSPACE+'/.github/doctor/panel.mjs')
+              const aggregate={...panel,groups:rows,runUrl,counts,repeat,peak,bytes,minutes:min(total),ram,
+                result:success?'PASS':MODE==='RELEASE'?'BLOCK':counts.FAIL||panel.result==='FAIL'?'FAIL':'INCOMPLETE'}
+              fs.mkdirSync('director',{recursive:true})
+              fs.writeFileSync('director/index.html',render(aggregate))
+              fs.writeFileSync('director/result.json',JSON.stringify(aggregate,null,2))
+            }
             const text=['# One · '+MODE+' · '+(VERSION||'wersja niepotwierdzona'),'SHA `'+(SHA||'niepotwierdzony')+'`',
               'Start UTC '+(created||'—')+' · do podsumowania '+(created?min(now-Date.parse(created))+' min':'—')+' · podejście '+GITHUB_RUN_ATTEMPT,
               baseline,
@@ -536,4 +559,12 @@ jobs:
             core.notice([baseline,text[4],text[6],text[7]].join(' / '))
             for(const row of rows) if(!row.includes(' | PASS | ') || row.startsWith('| Linux / bramki'))core.notice(row)
             await core.summary.addRaw(text.join('\n\n')+'\n').write()
-            if(issues.length||counts.PASS!==target||GROUPS_OK!=='true')core.setFailed('Nie ma kompletu potwierdzonych wyników')
+            if(!success)core.setFailed('Nie ma kompletu potwierdzonych wyników')
+
+      - uses: actions/upload-artifact@v4
+        if: always() && needs.plan.result == 'success'
+        with:
+          name: director-${{ github.run_attempt }}
+          path: director
+          retention-days: 14
+          if-no-files-found: error
