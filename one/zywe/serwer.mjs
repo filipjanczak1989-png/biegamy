@@ -74,3 +74,10 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   }
   return {adresWydawcy,http,g,dostawca,testowy,bledy,adres:'http://127.0.0.1:'+http.address().port,straznik:()=>straznik,zamknij}
 }
+
+// Po odczycie JSON oba wejścia muszą odbudować Map używaną przez Identity.
+export function przygotujUlice(u,org,osoby){
+  if(u?.org!==org)return
+  u.obsada=new Map(osoby.map(o=>[o.id,o.nazwa]))
+  u.spotkanie=new Date(Date.parse(u.okno.start)+19*86400000).toISOString().slice(0,10)
+}

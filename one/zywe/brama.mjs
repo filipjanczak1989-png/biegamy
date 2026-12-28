@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {once} from 'node:events'
 import {parowanie} from './parowanie.mjs'
-import {kontaOsob,otworz} from './serwer.mjs'
+import {kontaOsob,otworz,przygotujUlice} from './serwer.mjs'
 import {OSOBY,ORG} from './obsada.mjs'
 const html='<!doctype html><html lang="pl"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><title>BiegaMy Mobile Alpha</title><body style="font:20px system-ui;background:#101014;color:white;padding:8%"><h1>BiegaMy One</h1><p id="opis">Laboratorium domowe</p><button style="font:inherit;background:#ff803c;padding:18px;border-radius:20px">Połącz telefon</button><script src="/para.js"></script>'
 const js=`const id=location.hash.slice(1);history.replaceState(null,'','/para')
@@ -27,6 +27,7 @@ export async function brama({dom,dir,tlsDir}){
    return {nazwa:o.nazwa,opis:'Konto laboratoryjne',email,haslo,kod,wejscia:o.role.map(rola=>({org:ORG,rola,nazwa:rola==='wlasciciel'?'właściciel':rola}))}
  })
  const {ulica}=JSON.parse(readFileSync(join(dir,'stan.json')))
+ przygotujUlice(ulica,ORG,OSOBY)
  const ssl={key:tls('serwer.key'),cert:tls('serwer.pem'),minVersion:'TLSv1.2',requestTimeout:15000,headersTimeout:10000}
  const lab=await otworz(dir,konta,{trasa,ulica,director:true,paraOne:adres=>{
    if(adres!==lab.adres)throw Error('Obcy adres One')

@@ -28,7 +28,7 @@ if(!process.exitCode){
   const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL(flagship?'zbuduj-flagship.mjs':'zbuduj.mjs',import.meta.url)),katalog,...(jest('--director')?['--director']:[])],{stdio:['ignore','inherit','inherit'],timeout:600000,windowsHide:true})
   if(b.status!==0){console.error('Nie udało się przygotować laboratorium.');process.exit(1)}
   if(jest('--przygotuj'))process.exit(0)
-  const {kontaOsob,otworz}=await import('./serwer.mjs')
+  const {kontaOsob,otworz,przygotujUlice}=await import('./serwer.mjs')
   const nazwyRol={trener:'trener',zawodnik:'zawodnik',wlasciciel:'właściciel',administrator:'administrator',pracownik:'recepcja'},nazwyFunkcji={manager:'menedżer',technik:'technik',ksiegowosc:'księgowość',instruktor:'instruktor'}
   // Na stronie logowania stoją tylko osoby, które warto odwiedzić. Reszta żyje w tle.
   const trasa=konta=>OSOBY.filter(o=>o.opis&&konta.some(k=>k.konto===o.id)).map(o=>{
@@ -38,11 +38,7 @@ if(!process.exitCode){
   })
   const zapis=JSON.parse(readFileSync(stan,'utf8'))
   const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null
-  if(jest('--director')&&zapis.ulica?.org===ORG){
-    const u=zapis.ulica
-    u.obsada=new Map(OSOBY.map(o=>[o.id,o.nazwa]))
-    u.spotkanie=new Date(Date.parse(u.okno.start)+19*86400000).toISOString().slice(0,10)
-  }
+  if(jest('--director'))przygotujUlice(zapis.ulica,ORG,OSOBY)
   const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{director:jest('--director'),trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
   console.log(L.adres+' • wspólna sesja One, Heritage i Genesis')
   if(process.platform==='win32'&&jest('--director')&&process.env.BM_DIRECTOR_OPEN==='1'){

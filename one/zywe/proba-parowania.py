@@ -28,6 +28,10 @@ try:
    p.on('pageerror',lambda e: print(str(e)[:120]))
    p.once('dialog',lambda d,code=code:d.accept(code))
    p.on('response',lambda r,p=p: p.brief.append(r.status) if r.url.endswith('/v1') and r.request.post_data_json.get('typ')=='czeslawStart' else None)
+   def sesja(r,p=p):
+    if r.url.endswith('/v1') and r.method=='POST' and r.post_data_json.get('sesja') and 'rewizja' in r.post_data_json:
+     p.auth={k:r.post_data_json[k] for k in ('sesja','rewizja')}
+   p.on('request',sesja)
    p.brief=[]
    p.goto(url+'/para#'+name.lower())
    p.get_by_text('Połącz telefon').click()
@@ -46,6 +50,14 @@ try:
    p.wait_for_timeout(1200)
    assert p.brief==[200,200],p.brief
    print('odświeżenie i Wiesław',p.brief)
+   for typ,q in [('udzialUlica',{'op':'id-czytaj'}),('czeslaw',{'miejsce':'ogolne','powierzchnia':'one','tylkoRozmowa':True,'tekst':'Co mam dziś w planie?'})]:
+    result=p.evaluate('''async data=>{
+      const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json','X-One-API':'1'},body:JSON.stringify(data)})
+      return [r.status,r.ok && (data.typ!=='czeslaw'||!!(await r.json()).tresc)]
+    }''',{**p.auth,'typ':typ,'q':q})
+    print(typ,result)
+    assert result==[200,True]
+  assert pages[0].auth['sesja']!=pages[1].auth['sesja']
   b.close()
 finally:
  proc.stdin.close()

@@ -9,9 +9,13 @@ def sprawdz(p,out,url):
  def button(i):return p.locator('#one-mobile .a-actions button').nth(i)
  def otworz():
   if not p.locator('#one-mobile').evaluate('e=>e.open'):p.locator('#one-mobile>summary').click()
- def klik(i=0):otworz();button(i).click()
+ def klik(i=0,czekaj=False):
+  otworz()
+  if czekaj: p.wait_for_function("dispatchEvent(new Event('one-przed-aktualizacja',{cancelable:true}))",timeout=8000)
+  button(i).click()
  def praca(t,v):p.evaluate("""a=>dispatchEvent(new CustomEvent('one-alpha-praca',{detail:{typ:a[0],aktywna:a[1]}}))""",[t,v])
  def oferta():klik(1);stan('Dostępna aktualizacja')
+ def start():klik(czekaj=True)
  for typ in ['trening','glos','sync','zapis','plan','notatka']:
   praca(typ,True);klik();stan('Dokończ')
   praca(typ,False)
@@ -31,23 +35,23 @@ def sprawdz(p,out,url):
  klik(1);stan('połączyć')
  oferta()
  p.route('**/alpha/v/*/styl.css',lambda r:r.fulfill(content_type='text/css',body='/* inne wydanie */'),times=1)
- klik();stan('różnych wydań')
+ start();stan('różnych wydań')
  p.route('**/alpha/v/*/panel.mjs',lambda r:r.fulfill(status=404),times=1)
- klik();stan('Brak składnika')
+ start();stan('Brak składnika')
  p.route(url+'/',lambda r:r.fulfill(status=200,content_type='text/html',body='<html lang="pl"></html>'),times=1)
- klik();stan('Nieaktualna strona')
+ start();stan('Nieaktualna strona')
  p.route('**/alpha/release',lambda r:r.fulfill(json={**meta,'sequence':3,'build':'f'*64}),times=1)
- klik();stan('zmieniło')
+ start();stan('zmieniło')
  p.evaluate("""()=>{window.poprzedni=Storage.prototype.setItem
  Storage.prototype.setItem=function(k,v){if(k==='one-alpha-cel')throw new DOMException('limit','QuotaExceededError');return poprzedni.call(this,k,v)}}""")
- klik();stan('mało miejsca')
+ start();stan('mało miejsca')
  p.evaluate('()=>{Storage.prototype.setItem=poprzedni}')
  # Zmiana stanu po rozpoczęciu transferu.
  def blokada(route):
   praca('sync',True)
   route.continue_()
  p.route('**/alpha/v/*/mobile.css',blokada,times=1)
- klik();stan('Dokończ');praca('sync',False)
+ start();stan('Dokończ');praca('sync',False)
  assert p.evaluate("""async()=> (await fetch('/v1',{method:'POST',headers:{'X-One-API':'99','Content-Type':'application/json'},body:'{}'})).status""")==426
  print('PRÓBA stary klient HTTP 426')
  for kod,s in [('409','Porównaj'),('401','Zaloguj'),('500','Nie znam wyniku'),('403','Brak uprawnień')]:
