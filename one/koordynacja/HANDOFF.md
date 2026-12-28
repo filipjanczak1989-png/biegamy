@@ -1,0 +1,2 @@
+# Przekazanie
+Pobierz dokładny SHA z manifestu pakietu. Sprawdź SHA256SUMS i git bundle verify. Oddzielny worktree, Node 24.12.0, node one/instaluj.mjs i node one/convergence/manifest.mjs --json. Oczekiwane czyste źródła i 42 składniki. Uruchom node one/alpha/mobile/start-git.mjs SHA NOWY_KATALOG_STUDIA. Używa 127.0.0.1:8191. Po zakończeniu zamknij wejście procesu. Zachowaj poprzedni katalog i profil. Centrum 79c290eb ma przypięte inne wydanie. Dodaj osobną pozycję z nowym SHA i osobnym profilem, zachowując kontrolę wersji. Nie podmieniaj plików poprzedniego produktu.
