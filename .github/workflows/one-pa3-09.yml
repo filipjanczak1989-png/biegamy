@@ -1,8 +1,6 @@
 # PA3-09. Wybierz pełny SHA z historii integracji. Nie dopuszcza wydania do użytku.
-# Dopóki pliku nie ma na gałęzi domyślnej, alternatywą jest pusty commit na
-# astra-cloud-i/PA3-09-proby z jednowierszowym opisem „PA3-09 <pełny SHA>”.
 name: PA3-09 · Pełny odbiór One
-run-name: PA3-09 · ${{ inputs.sha || github.event.head_commit.message }}
+run-name: PA3-09 · ${{ inputs.sha }}
 on:
   workflow_dispatch:
     inputs:
@@ -10,8 +8,6 @@ on:
         description: Pełny SHA kandydata z gałęzi integracyjnej
         required: true
         type: string
-  push:
-    branches: [astra-cloud-i/PA3-09-proby]
 permissions:
   contents: read
 env:
@@ -34,13 +30,11 @@ jobs:
           persist-credentials: false
       - id: plan
         env:
-          REQUEST: ${{ inputs.sha || github.event.head_commit.message }}
+          REQUEST: ${{ inputs.sha }}
         run: |
           node <<'JS'
           const {execFileSync:run}=require('node:child_process')
-          const sha=process.env.GITHUB_EVENT_NAME==='push'
-            ? /^PA3-09 ([a-f0-9]{40})$/.exec(process.env.REQUEST.trim())?.[1]
-            : process.env.REQUEST
+          const sha=process.env.REQUEST
           if(!/^[a-f0-9]{40}$/.test(sha)) throw Error('Wymagany pełny SHA')
           run('git',['merge-base','--is-ancestor',sha,'HEAD'])
           const {version,sequence}=JSON.parse(run('git',['show',sha+':one/alpha/mobile/wydanie.json']))
@@ -135,9 +129,12 @@ jobs:
           if(r.commit!==process.env.SHA || r.bramki.length!==BRAMKI.length ||
             BRAMKI.some((b,i)=>r.bramki[i]?.nazwa!==b.nazwa || /przerwano|ETIMEDOUT/.test(r.bramki[i].powod??''))) throw Error('Niekompletny odbiór')
           if(!r.bramki.find(b=>b.nazwa==='środowisko odbioru kompletne')?.ok) throw Error('Brak zależności')
+          for(const file of fs.readdirSync('/srv/logi').filter(f=>f.endsWith('.log'))){
+            if(/^PROBA .* PRZERWANA,|^ℹ cancelled [1-9]|test timed out after|^Error: Cannot find module/m.test(fs.readFileSync('/srv/logi/'+file,'utf8'))) throw Error('Przerwana próba '+file)
+          }
           const reg=r.bramki.find(b=>b.nazwa==='pełna regresja')
           const chrome=r.bramki.filter(b=>b.nazwa.startsWith('Chromium pod izolacją'))
-          if(chrome.length!==4) throw Error('Brak grupy')
+          if(chrome.length!==4 || chrome.reduce((n,b)=>n+Number(b.wynik.split('/')[1]),0)!==59) throw Error('Brak grupy')
           fs.writeFileSync(process.env.RUNNER_TEMP+'/detail',JSON.stringify({node:reg.wynik,chrome:chrome.map(b=>b.wynik),gates:r.bramki.filter(b=>!b.ok).map(b=>b.nazwa)}))
           JS
               ;;
@@ -154,7 +151,8 @@ jobs:
               fi ;;
             mutacje*)
               grep -Eq '^(NIE)?ZALICZONY ' "$log"
-              if grep -Eq 'przerwano:|ETIMEDOUT|PRZERWANA' "/srv/logi/zestaw-$GROUP_NO.log" "$log"; then exit 2; fi ;;
+              # Opis zmiany zawiera kod źródłowy, czasem dosłowne „przerwano:”.
+              if grep -Eq '^NIEZALICZONY .* · (przerwano:|[^·]*ETIMEDOUT)|^([0-9]+ )?(NIEROZSTRZYGNIĘTA|PRZERWANA)|^Error: ' "/srv/logi/zestaw-$GROUP_NO.log" "$log"; then exit 2; fi ;;
           esac
           test "$(git rev-parse HEAD)" = "$SHA"
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -170,6 +168,10 @@ jobs:
           const {RUNNER_TEMP:tmp,ID:id,SHA:sha,CODE:code,GITHUB_RUN_ATTEMPT:attempt}=process.env
           const read=f=>fs.existsSync(path.join(tmp,f))?fs.readFileSync(path.join(tmp,f),'utf8'):''
           const log=read('test.log'), d=JSON.parse(read('detail')||'{}')
+          if(id.startsWith('mutacje-')) {
+            d.mutation=log.match(/^(?:NIE)?ZALICZONY .+$/m)?.[0]
+            d.survivors=/PRZEŻYŁA|^Niewykryte mutacje: [1-9]/m.test(log)
+          }
           const values=[...log.matchAll(/^ℹ (pass|fail|skipped|cancelled|todo) (\d+)/gm)]
           const node=values.map(m=>m[1]+': '+m[2]).join(', ')
           const chrome=[...log.matchAll(/^PROBA (.+?) +kod 0 · nieoczekiwane brak · inne /gm)].length
@@ -284,6 +286,8 @@ jobs:
             $part = $env:ID.Split('-')[1]
             node --test --test-concurrency=2 --test-timeout=900000 "--test-shard=$part/8" "one/*.test.mjs" one/world/test.mjs one/next/test.mjs | Tee-Object "$env:RUNNER_TEMP/test.log"
             $code = $LASTEXITCODE
+            if (!(Select-String -Path "$env:RUNNER_TEMP/test.log" -Pattern '^ℹ tests [1-9]') -or
+                (Select-String -Path "$env:RUNNER_TEMP/test.log" -Pattern 'test timed out after|ERR_MODULE_NOT_FOUND|Cannot find module')) { throw 'Brak pełnego wykonania' }
             if (!(Select-String -Path "$env:RUNNER_TEMP/test.log" -Pattern '^ℹ cancelled 0$')) { throw 'Przerwana część' }
           }
           $end = Get-CimInstance Win32_OperatingSystem
@@ -378,7 +382,7 @@ jobs:
               if(step('Wykonanie')!=='success'||!d||d.sha!==SHA||d.id!==job.name.split(' / ')[1]||d.attempt!==String(job.run_attempt))
                 return ['INCOMPLETE',step('Wykonanie')==='failure'?'Niepełny dowód lub limit czasu':'Infrastruktura lub brak zgodnych danych']
               if(step('Wynik')==='failure' && d.code && d.code!=='0')
-                return ['FAIL','Przyczyna nieustalona · sprawdź produkt i test']
+                return ['FAIL',d.survivors?'Test · niewykryta mutacja':'Przyczyna nieustalona · sprawdź produkt i test']
               if(job.conclusion==='success'&&step('Wynik')==='success'&&d.code==='0')
                 return ['PASS','']
               return ['INCOMPLETE','Infrastruktura lub brak końcowej kontroli']
@@ -401,11 +405,12 @@ jobs:
                 const details=[problem]
                 if(d?.sha===SHA && d.id===id && d.attempt===String(attempt)){
                   if(d.ram>0)ram[os].push(d.ram)
+                  if(d.mutation) details.push(fmt(d.mutation))
                   if(d.node) details.push(fmt(d.node))
                   if(id.startsWith('chromium'))details.push('Chromium '+d.chrome+'/59')
                   if(id==='bramki'){
-                    if(first && Array.isArray(d.chrome)) baseline='Node '+fmt(d.node)+' · Chromium bez przesunięcia '+d.chrome.reduce((n,x)=>n+Number(x.split('/')[0]),0)+'/59'
-                    details.push('Chromium '+fmt((d.chrome||[]).join(', ')))
+                    if(first && Array.isArray(d.chrome) && d.chrome.length===4) baseline='Node '+fmt(d.node)+' · Chromium bez przesunięcia '+d.chrome.reduce((n,x)=>n+Number(x.split('/')[0]),0)+'/59'
+                    details.push('Chromium '+fmt(Array.isArray(d.chrome)?d.chrome.join(', '):'bez pełnego dowodu'))
                     if(d.gates?.length)details.push(fmt(d.gates.join(', ')))
                   }
                 }
@@ -432,5 +437,7 @@ jobs:
               'RAM maszyn z próbek · Linux '+memory('Linux')+' (co 5 s), Windows '+memory('Windows')+' (początek i koniec). To nie jest RSS aplikacji.',
               'Bramki obejmują Node i 59 prób Chromium bez przesunięcia. Windows to maszyny GitHub. Centrum II a4d82287 z GC II dca63a2a jest poza licznikiem. Pominięcia wewnętrzne pozostają w logach.',
               '| Obszar | Wynik | Minuty | Problem lub szczegóły | Dowód |\n|---|---|---:|---|---|\n'+rows.join('\n')]
+            core.notice([baseline,text[4],text[6],text[7]].join(' / '))
+            for(const row of rows) if(!row.includes(' | PASS | '))core.notice(row)
             await core.summary.addRaw(text.join('\n\n')+'\n').write()
             if(issues.length||counts.PASS!==44||GROUPS_OK!=='true')core.setFailed('Nie ma kompletu potwierdzonych wyników')
