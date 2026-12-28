@@ -1,3 +1,4 @@
+import * as plan from '/bez-internetu.mjs'
 import * as glosTelefon from './glos-telefon.mjs'
 import {sprawdz,zgodne,zweryfikuj,kolejnosc} from './kontrakt.mjs'
 import {zainstalowana,mozeInstalowac,zainstaluj} from '/pwa.mjs'
@@ -289,7 +290,6 @@ const desktopDirector=location.hostname==='127.0.0.1'&&self===top&&document.docu
 if(!globalThis.BM_GLOS_LOKALNY&&!desktopDirector&&(location.hostname!=='127.0.0.1'||matchMedia('(pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches))
   globalThis.BM_GLOS_LOKALNY=glosTelefon
 
-import * as plan from '/bez-internetu.mjs'
 if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   const blok=document.createElement('details')
   blok.id='one-plan'
@@ -332,12 +332,12 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
       odswiez.onclick=()=>void pobierz()
       podglad.onclick=()=>{
         kopia.hidden=false
-        widok=plan.widokKopii(kopia)
+        widok=plan.widokKopii(kopia,pokaz)
       }
       usun.onclick=()=>{plan.usunPlan();pokaz()}
       return
     }
-    opcje.innerHTML='<p>Zgadzam się na automatyczny zapis zaszyfrowanego planu na tym prywatnym urządzeniu na 14 dni od odświeżenia.</p><p>Tylko rodzaj, dystans, czas i odcinki. Wylogowanie usuwa kopię. Do otwarcia bez sieci ustaw osobne hasło, co najmniej 12 znaków. Nie używaj hasła konta.</p>'
+    opcje.innerHTML='<p>Zgadzam się na automatyczny zapis zaszyfrowanego planu na tym prywatnym urządzeniu na 14 dni od odświeżenia.</p><p>Tylko rodzaj, dystans, czas i odcinki. Wylogowanie i nowe logowanie usuwają kopię. Do otwarcia bez sieci ustaw osobne hasło, co najmniej 12 znaków. Nie używaj hasła konta.</p>'
     const haslo=plan.poleHasla(opcje,'Nowe hasło do planu')
     const tak=document.createElement('button')
     tak.type='button'
@@ -351,6 +351,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   }
   async function pobierz(haslo){
     if(!sesja||trwa||plan.wspolne()||!haslo&&!plan.aktualna())return
+    if(!online()){komunikat.textContent='Bez sieci. Nie odświeżono planu.';return}
     const start=numer,{k,api}=sesja
     trwa=true
     komunikat.textContent='Pobieram plan…'
@@ -373,10 +374,16 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
     return pobierz()
   })
   addEventListener('one-przed-aktualizacja',e=>{
-    if(trwa||opcje.querySelector('input')?.value){e.preventDefault();e.powod='plan'}
+    if(trwa||blok.querySelector('input')?.value){e.preventDefault();e.powod='plan'}
   })
   for(const typ of ['one-wyjscie','one-wygasla'])addEventListener(typ,()=>{plan.usunPlan();koniec()})
   addEventListener('one-tryb-planu',pokaz)
+  addEventListener('one-alpha-wynik',e=>{
+    if(e.detail==='401'&&sesja){
+      if(plan.wlaczony(sesja.k.konto))plan.usunPlan()
+      koniec()
+    }
+  })
   addEventListener('storage',e=>{if(!e.key||e.key==='one-plan-bez-internetu')pokaz()})
   addEventListener('pagehide',koniec)
   addEventListener('offline',()=>{if(sesja&&plan.aktualna()){blok.open=true;komunikat.textContent='Bez sieci. Możesz otworzyć ostatnią kopię.'}})
@@ -384,5 +391,5 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   addEventListener('online',powrot)
   document.addEventListener('resume',powrot)
   document.addEventListener('visibilitychange',()=>document.hidden?widok?.zablokuj():powrot())
-  setInterval(()=>{widok?.sprawdz();if(sesja&&plan.wspolne()&&plan.aktualna())pokaz()},1000)
+  setInterval(()=>{widok?.sprawdz();if(sesja&&opcje.querySelector('button')&&!opcje.querySelector('input')&&!plan.aktualna())pokaz()},1000)
 }

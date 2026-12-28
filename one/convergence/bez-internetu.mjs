@@ -1,10 +1,12 @@
-// Plan zawodnika do przeczytania bez internetu. Leży na urządzeniu tylko wtedy, gdy osoba sama to włączyła w Moim koncie, i znika razem
-// z zapamiętanym logowaniem (logowanie.mjs), na innym koncie, po wyłączeniu i po dwóch tygodniach bez odświeżenia.
-// Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nic więcej: bez wyników, ocen, pomiarów, wiadomości
-// i słów trenera. Zasady: PWA.md.
+// Alfa korzysta z osobnej zgody przy planie i szyfrowanego formatu 3.
+// Format 1 i ustawienie w Moim koncie pozostają dla wersji poza Alfą.
 const KLUCZ='one-plan-bez-internetu',DOBA=86400000,DNI=14,SWIEZY=60000,LIMIT=60000
 const WSPOLNE='one-wspolne-urzadzenie'
-const alfa=()=>globalThis.document?.querySelector?.('meta[name=one-plan-alpha]')?.content
+function alfa(){
+  const d=globalThis.document
+  return d?.querySelector?.('meta[name=one-plan-alpha]')?.content??
+    (d?.documentElement?.hasAttribute?.('data-alpha-offline')||d?.querySelector?.('meta[name=one-alpha]')?'nie':null)
+}
 export function wspolne(){
   try{return localStorage.getItem(WSPOLNE)==='1'}catch{return true}
 }
@@ -16,7 +18,8 @@ function odczyt(){
   try{
     const w=JSON.parse(magazyn()?.getItem(KLUCZ))
     if(alfa()==='tak'){
-      if(w?.w!==3||!w.id||!w.publiczny||!w.sejf||typeof w.konto!=='string')return null
+      if(w?.w===1)usunPlan()
+      if(w?.w!==3||!['id','publiczny','sejf','kopia','konto','org','iv','ivPlanu','k'].every(n=>typeof w[n]==='string'&&w[n]))return null
       return w
     }
     return w?.w===1&&typeof w.konto==='string'?w:null
@@ -114,11 +117,12 @@ const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
 // Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.
 export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs'),wazne=()=>true}={}){
   const stara=aktualna(teraz),w=nowa??stara
-  if(!w||!tenSam(k,w)||nowa&&stara||!wazne())return false
+  if(alfa()!=='tak'||!w||!tenSam(k,w)||nowa&&stara||!wazne())return false
   const m=await odcinki(),od=dzien(teraz),dni=Object.fromEntries(Array.from({length:DNI},(_,i)=>[dodaj(od,i),[]]))
   let wersja
   for(let t=dodaj(od,-((new Date(od).getUTCDay()+6)%7));t<=dodaj(od,DNI-1);t=dodaj(t,7)){
     const tydzien=await api('tydzienPlanu',{od:t})
+    if(!wazne()||wspolne())return false
     if(tydzien.od!==t||tydzien.do!==dodaj(t,6)||!tydzien.wersje||!Array.isArray(tydzien.jednostki))throw Error('Niepełny tydzień')
     const v=JSON.stringify(tydzien.wersje)
     if(wersja&&v!==wersja)throw Error('Zmiana planu')
@@ -160,7 +164,7 @@ export function poleHasla(r,opis){
   p.maxLength=160
   return p
 }
-export function widokKopii(r){
+export function widokKopii(r,poUsunieciu=()=>{}){
   let pokazano=null,nr=0
   function zablokuj(){
     nr++
@@ -172,7 +176,7 @@ export function widokKopii(r){
       element(r,'p',wspolne()?'Na wspólnym urządzeniu nie zapisujemy planu.':'Brak dostępnej kopii. Połącz się z One i włącz plan na swoim urządzeniu.')
       return
     }
-    element(r,'p','Ostatnia synchronizacja · '+kiedy(w.zapisano)+'. Plan mógł się zmienić.','cichy')
+    element(r,'p','Ostatnia synchronizacja · '+kiedy(w.zapisano)+'. Plan mógł się zmienić.')
     const p=poleHasla(r,'Hasło do planu')
     const b=przycisk(r,'Otwórz plan',async()=>{
       const start=nr
@@ -182,22 +186,22 @@ export function widokKopii(r){
         p.value=''
         const plan=await wynik
         if(start!==nr||document.hidden)return
-        if(!plan)return zablokuj()
+        if(!plan||w.kopia!==aktualna()?.kopia)return zablokuj()
         pokazano={dzien:dzien(Date.now()),kopia:w.kopia}
         r.replaceChildren()
         element(r,'h2','Twój plan · kopia')
-        element(r,'p','Ostatnia synchronizacja · '+kiedy(plan.zapisano)+'. Plan mógł się zmienić. Czas polski.','cichy')
+        element(r,'p','Ostatnia synchronizacja · '+kiedy(plan.zapisano)+'. Plan mógł się zmienić. Czas polski.')
         const dni=Object.entries(plan.dni).filter(([d])=>d>=pokazano.dzien)
         if(!dni.length)element(r,'p','Kopia nie obejmuje dzisiejszego dnia. Połącz się z One.')
         for(const [d,lista] of dni){
           const dzis=d===pokazano.dzien
-          const sekcja=element(r,dzis?'article':'details','',dzis?'dzien dzis':'dzien')
+          const sekcja=element(r,dzis?'article':'details','','dzien')
           sekcja.dataset.dzien=d
           element(sekcja,dzis?'h3':'summary',(dzis?'Dziś · ':'')+data(d))
-          if(!lista.length)element(sekcja,'p','Bez planu.','cichy')
+          if(!lista.length)element(sekcja,'p','Bez planu.')
           for(const j of lista){
             element(sekcja,'p',j.co)
-            for(const opis of j.odcinki?.split(' / ')??[])element(sekcja,'p',opis,'cichy')
+            for(const opis of j.odcinki?.split(' / ')??[])element(sekcja,'p',opis)
           }
         }
         przycisk(r,'Zablokuj plan',zablokuj)
@@ -212,7 +216,7 @@ export function widokKopii(r){
   }
   function usuwanie(){
     przycisk(r,'Usuń kopię',()=>{
-      if(confirm('Wyłączyć plan bez internetu i usunąć kopię?')){usunPlan();zablokuj()}
+      if(confirm('Wyłączyć plan bez internetu i usunąć kopię?')){usunPlan();zablokuj();poUsunieciu()}
     })
   }
   zablokuj()
@@ -235,7 +239,7 @@ export function przyPolaczeniu(f){odbiorca=f}
 async function polacz(k,api){
   if(alfa()!=='tak'){usunPlan();return false}
   const kto=await api('kontekst')
-  if(!tenSam(kto,k)||kto.rewizja!==k.rewizja)return false
+  if(!k.konto||!k.org||!tenSam(kto,k)||kto.rewizja!==k.rewizja)return false
   const w=aktualna()
   if(w&&!tenSam(k,w))usunPlan()
   return odbiorca?.(k,api)??false
