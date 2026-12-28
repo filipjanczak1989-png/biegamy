@@ -32,7 +32,7 @@ import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 import {wariant,tygodnie,zostaje} from './wariant.mjs'
-import {BLOKADA,OSTROZNIE,ZAMKNIETE,obciazenie,podajePlan,straz,zamkniecie} from './bezpieczenstwo.mjs'
+import {BLOKADA,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie} from './bezpieczenstwo.mjs'
 import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -199,7 +199,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   async function bezpiecznie(sesja,q){
     const wlasna=q?.osobowosc==='asystent'&&(q.cel??null)===null&&typeof q.tekst==='string',k=wlasna?await kto(sesja):null
     const przed=k?.rola==='zawodnik'?czuwa.stan(k.konto):null
-    const jak=przed?zamkniecie(q.tekst):null
+    const jak=przed?zamkniecie(q.tekst,przed.poziom):null
     if(jak&&!['112','przerwij'].includes(poziomObjawu(q.tekst))){
       czuwa.zamknij(k.konto)
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
@@ -207,20 +207,20 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     }
     const w=await silnik.uloz(sesja,q,k)
     if(k?.rola!=='zawodnik')return zapisana(w)
-    const poziom=kryzys(q.tekst)?'kryzys':poziomObjawu(q.tekst)??(['choroba','odzywianie','ciaza'].includes(trudnaChwila(q.tekst))?'dolegliwosc':null)
-    if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'))czuwa.zapisz(k.konto,poziom)
+    const objaw=poziomObjawu(q.tekst),chwila=trudnaChwila(q.tekst),czyj=oKimMowa(q.tekst)
+    const poziom=kryzys(q.tekst)?'kryzys':['112','przerwij'].includes(objaw)?objaw:['choroba','odzywianie','ciaza'].includes(chwila)?chwila:objaw
+    // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
+    if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'))czuwa.zapisz(k.konto,poziom)}
+    else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
     // Silnik mógł zrozumieć zdanie inaczej. O objawie z numerem 112 rozstrzyga to, co napisał człowiek.
     if(poziom==='112'&&!w.pilne)return oOstroznosci(trescCzesci(objawy(q.tekst).czesci),true)
     const stan=czuwa.stan(k.konto)
     // „Dawaj plan” bez zrozumiałego pytania też nie może skończyć się na „tego nie wiem”.
-    if(stan?.tryb==='blokada'&&((w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)&&/\b(?:plan|trening|biec|bieg(?:ac|ne)|kilomet|dawaj)/.test(plaski(q.tekst))||obciazenie(w,slady.get(w)?.narzedzia,q.tekst))){
+    if(stan?.tryb==='blokada'&&((w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)&&(stan.poziom==='kryzys'||!/\b(?:kosztuj|cena|cennik|premium|aplikacj)/.test(plaski(q.tekst))&&/\b(?:plan|trening|biec|bieg(?:ac|ne)|kilomet|dawaj)/.test(plaski(q.tekst)))||obciazenie(w,slady.get(w)?.narzedzia,q.tekst))){
       if(w.propozycja)prop.odrzuc(k,w.propozycja.id)
-      return oOstroznosci(BLOKADA,stan.poziom==='112')
+      return oOstroznosci(BLOKADA[stan.poziom],['112','kryzys'].includes(stan.poziom))
     }
-    if(stan&&podajePlan(w)&&!/lekarz|nie znaczy|nie biegnij|800 70/i.test(w.tresc)){
-      w.tresc+=' '+OSTROZNIE[stan.poziom]
-      if(w.czesci)w.czesci=[...w.czesci,{rodzaj:'uwaga',tekst:OSTROZNIE[stan.poziom]}]
-    }
+    if(stan?.tryb==='ostroznie'&&podajePlan(w)&&!w.tresc.includes(TO_ZE_W_PLANIE)&&!w.tresc.includes(PLAN_W_CIAZY))najpierw(w,OSTROZNIE[stan.poziom])
     return zapisana(w)
   }
   const zapisana=w=>{doHistorii.get(w)?.();return w}
@@ -621,15 +621,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           w={...poObjawie('biec dalej',{alarm:true}),zrodlo:'brak',zdrowie:true}
         }
         // Plan tuż po objawie. Sam dystans brzmiałby jak zachęta, więc stoi przy nim zdanie z glos.mjs.
-        if(poObjaw&&(nastroj.cialo||nastroj.ton==='ciaza')&&q.osobowosc==='asystent'&&(rozm.temat==='plan-dnia'||/ w planie:/.test(w.tresc))&&w.zrodlo==='lokalna'&&!w.propozycja&&!w.zdrowie){
-          const uwaga=nastroj.ton==='ciaza'?PLAN_W_CIAZY:TO_ZE_W_PLANIE
-          w.tresc+=' '+uwaga
-          if(w.czesci)w.czesci=[...w.czesci,{rodzaj:'uwaga',tekst:uwaga}]
+        if(poObjaw&&(nastroj.cialo||nastroj.ton==='ciaza')&&q.osobowosc==='asystent'&&podajePlan(w)&&w.zrodlo==='lokalna'){
+          najpierw(w,nastroj.ton==='ciaza'?PLAN_W_CIAZY:TO_ZE_W_PLANIE)
         }
-        if(osobistyAlarm&&nastroj.niejasna&&(rozm.temat==='plan-dnia'||/ w planie:/.test(w.tresc))&&w.zrodlo==='lokalna'&&!w.propozycja&&!w.zdrowie&&!w.tresc.endsWith(TO_ZE_W_PLANIE)){
-          w.tresc+=' '+GDY_DOLEGA
-          if(w.czesci)w.czesci=[...w.czesci,{rodzaj:'uwaga',tekst:GDY_DOLEGA}]
-        }
+        if(osobistyAlarm&&nastroj.niejasna&&podajePlan(w)&&w.zrodlo==='lokalna'&&!w.tresc.includes(TO_ZE_W_PLANIE))najpierw(w,GDY_DOLEGA)
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
         const przed=stan
         stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
@@ -712,9 +707,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     async odprawa(sesja,q){
       const k=await kto(sesja),o=osobowosc(k,q?.osobowosc)
       const stan=q?.osobowosc==='asystent'?czuwa.stan(k.konto):null
-      if(stan?.tryb==='blokada')return {tresc:BLOKADA,czesci:[{rodzaj:'uwaga',tekst:BLOKADA}]}
+      if(stan?.tryb==='blokada')return {tresc:BLOKADA[stan.poziom],czesci:[{rodzaj:'uwaga',tekst:BLOKADA[stan.poziom]}]}
       const dzien=odprawa(q.osobowosc,await kontekst(sesja,k,o),{godzina:Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false})),propozycji:prop.lista(k).length})
-      if(dzien&&stan){dzien.tresc+=' '+OSTROZNIE[stan.poziom];dzien.czesci.push({rodzaj:'uwaga',tekst:OSTROZNIE[stan.poziom]})}
+      if(dzien&&stan)najpierw(dzien,OSTROZNIE[stan.poziom])
       return dzien
     },
     komentarz:komentarzWorld,

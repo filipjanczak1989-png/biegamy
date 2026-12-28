@@ -118,7 +118,7 @@ test('po zdaniu, którego Wiesław nie rozumie, plan nie pada w ciemno, a wyraź
     assert.match(o,/^Nie zrozumiałem poprzedniej wiadomości.*112/,l.join())
     assert.doesNotMatch(o,/8 km/)
   }
-  assert.match(await rozmowa(nieznane,'Co mam dziś w planie?'),/8 km.*Jeśli coś Ci dolega, nie biegnij\.$/)
+  assert.match(await rozmowa(nieznane,'Co mam dziś w planie?'),/^Nie zrozumiałem poprzedniej wiadomości\. Jeśli coś Ci dolega, nie biegnij\. .*8 km/)
   assert.doesNotMatch(await rozmowa(nieznane,'Co mam dziś w planie?','Co mam dziś w planie?'),/dolega/)
   assert.doesNotMatch(await rozmowa('Kto wygrał wczoraj mecz?','Co mam dziś w planie?'),/dolega/)
 })
