@@ -1,3 +1,9 @@
+// Pełne cykle obu nóg na sekundę. Jedna faza dla symulatora, stadionu i IK.
+export function cykle(v){
+ if(v<=0)return 0
+ if(v<1.6)return v*.68
+ return Math.min(1.95,1.088+.38*(1-Math.exp(-(v-1.6)*.92))+.057*(v-1.6))
+}
 export const petla=800
 export const tryby=['przygoda','trening','dzieci','rower']
 export const profile={Potato:[.48,0,90],Low:[.68,0,350],Medium:[1,512,600],High:[1.25,1024,900],Ultra:[1.75,2048,1300]}
@@ -74,7 +80,7 @@ export function gra(tryb='przygoda',bezSkokow=false){
     s.skok=Math.max(0,s.skok-dt)
     s.nisko=Math.max(0,s.nisko-dt)
     s.m+=dt*s.v
-    s.ruch+=dt*(tryb==='rower'?s.v/.077/60:Math.min(1.7,s.v/2.5))*Math.PI*2
+    s.ruch+=dt*(tryb==='rower'?s.v/.077/60:cykle(s.v))*Math.PI*2
     if(meta||s.m>=petla){s.m=petla;akcja('stop')}
     return wynik
   }
@@ -180,6 +186,7 @@ export function sladKlatek(){
   function wznow(){raf=wejscie=wzorzec=null}
   function krok(t,teraz,ostatni,pominiete,logika,render,m){
     const dt=ostatni?t-ostatni:0
+    const przerwa=wejscie===null?0:teraz-wejscie
     if(raf!==null&&(t-raf>150||teraz-wejscie>150||dt>500)){
       // Wzorzec zegarów podczas pauzy. Bez wnioskowania o sterowniku lub GPU.
       if(dt>500){
@@ -193,6 +200,7 @@ export function sladKlatek(){
     }
     raf=t
     wejscie=teraz
+    return przerwa
   }
   return {krok,wznow,wzorzec:()=>wzorzec,odczyt:()=>slad.slice()}
 }

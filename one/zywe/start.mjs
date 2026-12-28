@@ -10,6 +10,7 @@ import {spawnSync} from 'node:child_process'
 import {existsSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
+import {randomBytes} from 'node:crypto'
 
 const flagship=process.argv.includes('--flagship'),{OSOBY,ORG,TRENER}=await import(flagship?'./flagship-obsada.mjs':'./obsada.mjs')
 
@@ -25,10 +26,10 @@ if(!process.exitCode){
   }
   if(jest('--od-nowa')&&existsSync(katalog))renameSync(katalog,katalog+'-'+new Date().toISOString().replace(/\D/g,'').slice(0,14))
   console.log(flagship?existsSync(stan)?'Otwieram Flagship Studio. Świeżą historię do dziś zbuduje --od-nowa.':'Buduję Flagship Studio: 500 klientów, 56 stanowisk, treningi siłowe i pięć tygodni historii. To potrwa półtorej minuty, tylko za pierwszym razem.':existsSync(stan)?'Sprawdzam, co działo się w studiu od ostatniego razu.':'Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.')
-  const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL(flagship?'zbuduj-flagship.mjs':'zbuduj.mjs',import.meta.url)),katalog],{stdio:['ignore','inherit','inherit'],timeout:600000,windowsHide:true})
+  const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL(flagship?'zbuduj-flagship.mjs':'zbuduj.mjs',import.meta.url)),katalog,...(jest('--director')?['--director']:[])],{stdio:['ignore','inherit','inherit'],timeout:600000,windowsHide:true})
   if(b.status!==0){console.error('Nie udało się przygotować laboratorium.');process.exit(1)}
   if(jest('--przygotuj'))process.exit(0)
-  const {kontaOsob,otworz}=await import('./serwer.mjs')
+  const {kontaOsob,otworz,przygotujUlice}=await import('./serwer.mjs')
   const nazwyRol={trener:'trener',zawodnik:'zawodnik',wlasciciel:'właściciel',administrator:'administrator',pracownik:'recepcja'},nazwyFunkcji={manager:'menedżer',technik:'technik',ksiegowosc:'księgowość',instruktor:'instruktor'}
   // Na stronie logowania stoją tylko osoby, które warto odwiedzić. Reszta żyje w tle.
   const trasa=konta=>OSOBY.filter(o=>o.opis&&konta.some(k=>k.konto===o.id)).map(o=>{
@@ -37,9 +38,23 @@ if(!process.exitCode){
     return {nazwa:o.nazwa,opis:o.opis,email:k.email,haslo:k.haslo,kod:k.kod,wejscia:kolejnosc.filter(r=>o.role.includes(r)).map(rola=>({org:ORG,rola,nazwa:nazwyFunkcji[o.funkcja]??nazwyRol[rola]}))}
   })
   const zapis=JSON.parse(readFileSync(stan,'utf8'))
+  // Klucz niedokończonych biegów na telefonach (alpha/mobile/klucz.mjs). Powstaje raz, zostaje przy studiu i nie trafia do paczek.
+  if(!process.env.BM_ALPHA_DRAFT_SECRET){
+    const klucz=join(katalog,'szkice.klucz')
+    try{writeFileSync(klucz,randomBytes(32),{flag:'wx',mode:0o600})}catch(e){if(e.code!=='EEXIST')throw e}
+    process.env.BM_ALPHA_DRAFT_SECRET=klucz
+  }
   const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null
-  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
+  if(jest('--director'))przygotujUlice(zapis.ulica,ORG,OSOBY)
+  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{director:jest('--director'),trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
   console.log(L.adres+' • wspólna sesja One, Heritage i Genesis')
+  if(process.platform==='win32'&&jest('--director')&&process.env.BM_DIRECTOR_OPEN==='1'){
+    const cel=new URL(L.adres)
+    if(cel.origin==='http://127.0.0.1:'+cel.port&&cel.port){
+      const wynik=spawnSync('rundll32.exe',['url.dll,FileProtocolHandler',cel.origin],{windowsHide:true})
+      if(wynik.status!==0)console.log('Otwórz adres One podany powyżej.')
+    }
+  }
   const klubZywy=flagship?await (async()=>{
     const {ruchy,klubNaZywo}=await import('./ruch.mjs')
     return klubNaZywo(ruchy({adres:L.adres,wystaw:id=>L.testowy.wystaw('sub-'+id,{waznosc:3600000}),org:ORG,osoby:OSOBY}),{urzadzenia:JSON.parse(readFileSync(join(katalog,'urzadzenia.json'),'utf8')),klienci:OSOBY.filter(o=>o.role[0]==='zawodnik').slice(1).map(o=>o.id),pisz:t=>console.log(t)})

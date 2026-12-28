@@ -98,6 +98,8 @@ def na_obrazie(p, teksty):
             zle.append('czytelne %d%% pola „%s” %s rgb(%d, %d, %d) na obrazie' % (100 * czytelne, t, tag, r, g, b))
     return zle
 
+from pulpit import do_pulpitu
+
 def gotowe(p):
     expect(p.locator('[aria-busy=true]')).to_have_count(0, timeout=20000)
     expect(p.locator('[inert]')).to_have_count(0, timeout=20000)
@@ -139,6 +141,7 @@ def sprawdz(p, nazwa):
     kontrast()
     p.set_viewport_size({'width': 1366, 'height': 900})
     wady.extend(nazwa + ': kontrast ' + x for x in zle[:6])
+    if len(ekrany)%10==0:print('Przegląd',len(ekrany)+1,nazwa,flush=True)
     ekrany[nazwa] = {'wlasne': wlasne, 'teksty': ile, 'ramka': p.locator('main iframe').count() > 0}
 
 with tempfile.TemporaryDirectory(prefix='one-wyglad-', ignore_cleanup_errors=True) as tmp:
@@ -158,14 +161,15 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-', ignore_cleanup_errors=Tru
                 try:
                     def okno():
                         k = b.new_context(viewport={'width': 1366, 'height': 900}, locale='pl-PL', timezone_id='Europe/Warsaw', reduced_motion='reduce', color_scheme='null')
-                        k.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('http://127.0.0.1:', 'data:', 'blob:')) else (obce.append(r.request.url), r.abort()))
+                        k.route(re.compile(r'^(?!http://127\.0\.0\.1:[0-9]+/|data:|blob:)'), lambda r: (obce.append(r.request.url), r.abort()))
                         p = k.new_page()
                         p.set_default_timeout(20000)
                         p.on('pageerror', lambda e: bledy.append('strona ' + str(e)[:200]))
                         p.on('response', lambda r: bledy.append(str(r.status) + ' ' + r.url + ' ' + (r.request.post_data or '')[:120]) if r.status >= 400 else None)
                         return p
                     def start(p):
-                        p.goto(url)
+                        if not do_pulpitu(p):
+                            p.goto(url)
                         p.wait_for_selector('header select')
                         gotowe(p)
                     for osoba, wejscie in OSOBY:
@@ -187,7 +191,8 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-', ignore_cleanup_errors=Tru
                         for n in [] if osoba == 'Ela Kalina' else nazwy:
                             if n in ('Tydzień', 'Planowanie', 'Całe menu', 'Mój dzień', 'Moje studio'):
                                 continue
-                            start(p)
+                            if not p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].some(b=>b.textContent.trim()===n&&!b.disabled)",n):
+                                start(p)
                             p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].find(b=>b.textContent.trim()===n).click()", n)
                             gotowe(p)
                             sprawdz(p, rola + ' · ' + n)

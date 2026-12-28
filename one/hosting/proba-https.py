@@ -77,6 +77,12 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
             for nazwa, dowod in [('Kalendarz', 'Wolny dzień.'), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Wiesław Next', 'BiegaMy')]:
                 p.get_by_role('button', name=nazwa, exact=True).click()
                 tresc = p.locator('main') if nazwa == 'Kalendarz' else p.frame_locator('main iframe').locator('body')
+                if nazwa == 'World':
+                    # Domyślnie działa symulator. Instrukcja klawiatury należy do napędu klawiaturowego.
+                    gra = p.frame_locator('main iframe')
+                    expect(gra.locator('#info')).to_contain_text('Symulacja bez sprzętu', timeout=20000)
+                    gra.locator('#konfiguracja > summary').click()
+                    gra.locator('#naped').select_option('klawisze')
                 expect(tresc).to_contain_text(dowod, timeout=20000)
                 if nazwa == 'Kalendarz':
                     # Zawodnik nie ma jeszcze planu. Pusty dzień nie może udawać zaleconego odpoczynku.

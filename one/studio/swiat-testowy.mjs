@@ -88,7 +88,7 @@ export async function swiat(t,{osoby=5,drugie=false,beta=null,nazwy={},nazwa='St
   x.maszyna=async(rola,stanowisko)=>{
     const {id}=await x.os('wiola','dodajUrzadzenie',{rola,nazwa:rola+' '+klucz().slice(0,4),lokalizacja:'a',...(stanowisko?{stanowisko}:{})}),{kod}=await x.os('wiola','parujUrzadzenie',{id}),{zeton}=(await s.surowe('urzadzenie',{wersja:1,paruj:kod})).j
     let nr=0
-    const u={id,proba:(zdarzenie,dane={})=>s.surowe('urzadzenie',{wersja:1,zeton,nr:++nr,zdarzenie,dane})}
+    const u={id,proba:(zdarzenie,dane={},odcinek)=>s.surowe('urzadzenie',{wersja:1,zeton,nr:++nr,zdarzenie,dane,odcinek})}
     u.slij=async(...a)=>{const w=await u.proba(...a);assert.equal(w.s,200,a[0]+' → '+w.s+' '+w.j?.opis);return w.j}
     return u
   }

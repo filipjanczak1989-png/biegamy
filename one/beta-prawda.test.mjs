@@ -75,3 +75,11 @@ test('strona z ograniczeniami otwiera się przed zalogowaniem i nie obiecuje wi�
   assert.equal(await x.st('przesunTrening',{id:1,wersja:1,data:'2027-01-24'},ania),400,'najwyżej 31 dni')
   assert.equal(await x.st('przesunTrening',{id:1,wersja:1,data:'2026-12-25'},ania),409,'wykonanego się nie przesuwa')
 })
+
+test('PA2 • skróty Dzisiaj i Ja respektują wyłączenie World i oznaczają symulację',()=>{
+  const widok=kod('pierwsze.mjs')
+  assert.match(widok,/const jezioro=wejscieDoWorld\(doWorld\)/)
+  assert.match(widok,/if\(jezioro\)btn\(p,'World · '\+jezioro\.oznaczenie/)
+  assert.equal(widok.match(/skrotWorld\(/g)?.length,2)
+  assert.doesNotMatch(widok,/\bdoWorld\(/)
+})

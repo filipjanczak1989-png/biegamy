@@ -1,6 +1,7 @@
+import {cykle} from './gra.mjs'
 import * as T from './three.module.js'
 // Postać jest zwrócona w kierunku lokalnej osi -Z.
-export function zawodnik(wariant='klub'){
+export function zawodnik(wariant='klub',scal=true){
   const grupa=(rodzic,x=0,y=0,z=0)=>{
     const g=new T.Group()
     rodzic?.add(g)
@@ -132,7 +133,7 @@ export function zawodnik(wariant='klub'){
   const zbiorczy=new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
   const ruchome=new Set([...oczy,usta,...korby.map(k=>k.pedal)])
   const wezly=[]
-  baza.traverse(o=>{if(o.isGroup)wezly.push(o)})
+  if(scal)baza.traverse(o=>{if(o.isGroup)wezly.push(o)})
   for(const g of wezly){
     const stale=g.children.filter(o=>o.isMesh&&!ruchome.has(o)&&!o.material.map&&
       o.material!==materialy.get(koszulka)&&o.material!==materialy.get(0x05a6a7))
@@ -172,7 +173,7 @@ export function zawodnik(wariant='klub'){
     const wysilek=Math.min(1,s.t/210)*bieg
     const nachylenie=Math.min(.14,Math.max(-.12,stok))
     const intens=Math.min(1,s.v/5)
-    const stoj=Math.max(0,Math.min(1,(s.v-6.5)/2))
+    const stoj=jazda?Math.max(0,Math.min(1,(nachylenie-.035)*10+(s.v-9)*.14)):0
     const meta=s.stan==='koniec'&&s.m>=800
     const oddech=.007*Math.sin(s.t*3)*(1-bieg)
     const kuc=s.nisko?Math.min(1,s.nisko*5,(1.25-s.nisko)*5):0
@@ -197,7 +198,7 @@ export function zawodnik(wariant='klub'){
         // Faza podporu i powrotu stopy. Biodro i kolano rozwiązane z długości
         // obu kości, pięta wędruje pod pośladek w fazie lotu.
         const cykl=(t/(2*Math.PI))%1
-        const hz=Math.max(.01,Math.min(1.7,s.v/2.5))
+        const hz=Math.max(.01,cykle(s.v))
         const czas=Math.min(.48-.18*intens,.54*hz/Math.max(.01,s.v))
         const podp=cykl<czas
         const u=podp?cykl/czas:(cykl-czas)/(1-czas)
@@ -205,22 +206,23 @@ export function zawodnik(wariant='klub'){
         // Ciągła prędkość w chwili oderwania i tuż przed kontaktem.
         const wymach=3*u*u-2*u*u*u
         const zasieg=podp?wykrok*(1-2*u):wykrok*(2*wymach-1)-Math.min(.83,s.v/hz*(1-czas))*bieg*u*(1-u)*(1-2*u)
-        const palce=podp?Math.max(0,(u-.72)/.28):Math.max(0,1-6*u)
+        const odrywa=podp?Math.max(0,(u-.72)/.28):Math.max(0,1-6*u)
+        const palce=odrywa*odrywa*(3-2*odrywa)
         const podnies=.054*palce*bieg+(podp?0:bieg*Math.sin(Math.PI*u)**2*(.08+.23*Math.max(0,nachylenie)+.31*intens+.14*intens*Math.sin(2*Math.PI*u)))
         // Kompensacja przesunięcia stawu przy skręcie i kołysaniu miednicy.
         const z=zasieg-bok*.096*Math.sin(biodra.rotation.y)
-        const wys=biodra.position.y+bok*.096*Math.sin(biodra.rotation.z)-.087-podnies-.85*lot-.12*lot
+        const wys=biodra.position.y+bok*.096*Math.sin(biodra.rotation.z)-.087-zasieg*nachylenie-podnies-.85*lot-.12*lot
         const d=Math.min(.877,Math.max(.16,Math.hypot(wys,z)))
         const kat=Math.acos((d*d-.443**2-.435**2)/(2*.443*.435))
         udo.rotation.x=Math.atan2(z,wys)+Math.atan2(.435*Math.sin(kat),.443+.435*Math.cos(kat))
         lydka.rotation.x=-kat
-        but.rotation.x=kat-udo.rotation.x-.3*palce*bieg-(podp?0:.96*bieg*Math.sin(Math.PI*u)**2)
+        but.rotation.x=Math.atan(nachylenie)+kat-udo.rotation.x-.3*palce*bieg-(podp?0:.96*bieg*Math.sin(Math.PI*u)**2)
       }
       if(jazda)but.rotation.x=-(udo.rotation.x+lydka.rotation.x)
     }
     for(const {ramie,lokiec,bok} of rece){
-      ramie.rotation.z=(meta||s.kibic?2.54+.28*Math.sin(s.t*6):.1)*bok
-      ramie.rotation.x=jazda?.83:meta||s.kibic?0:-.11-bieg*(.24+(.40+.34*intens+.36*nachylenie-.055*wysilek)*Math.cos(f-.78)*bok)+kuc*.8
+      ramie.rotation.z=(meta||s.kibic?2.54+.28*Math.sin(s.t*6):.1+.036*bieg*Math.sin(f)*bok)*bok
+      ramie.rotation.x=jazda?.83:meta||s.kibic?0:-.11-bieg*(.24+(.40+.34*intens+.36*nachylenie-.055*wysilek)*Math.cos(f-.78-.09*intens)*bok)+kuc*.8
       lokiec.rotation.x=jazda?.57:meta||s.kibic?.32:.19+bieg*(.26+Math.min(.9,intens*1.35)+.15*Math.cos(f+.5)*bok)
       if(jazda&&!meta){
         // Cel dłoni na kierownicy, układ barku w płaszczyźnie strzałkowej.

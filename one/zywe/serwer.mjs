@@ -40,7 +40,7 @@ export function kontaOsob(katalog,osoby){
 // budowa: dostawca testowy, którym historia wchodzi na konta bez haseł. W zwykłym starcie go nie ma.
 // ruch: ten sam dostawca przy otwartym klubie Flagship. Wydaje dowody tylko w tym procesie, dla zmyślonych ludzi na maszynach (ruch.mjs).
 // zegarek: ustawienia próbnego intervals.icu, jak w convergence/start.mjs. ulica: opis ulicy Miasta Dobra (heritage/ulica-one.mjs).
-export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null,ulica=null,trasa=()=>[],port=0}={}){
+export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null,ulica=null,trasa=()=>[],port=0,director=false,paraOne}={}){
   const pliki=bazy(katalog),g=genesis(pliki.genesis),testowy=budowa||ruch?dostawcaTestowy():null
   let http,straznik=null
   // Znak usunięcia konta: stały dla osoby w tym laboratorium i nie zdradza jej numeru.
@@ -49,6 +49,8 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   const adresWydawcy=await wydawca.start(),zrodlo=zrodloKluczy({pobierz:pobieranieKluczy(adresWydawcy,{laboratorium:true})})
   await zrodlo.odswiez()
   const dostawca=dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny})
+  // Jawna cecha zaufanej bramy. Sam HTTPS nie oznacza obsługi /auth/v1 przez One.
+  if(paraOne) dostawca.publiczne.bramaParowania=true
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   const uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
@@ -60,7 +62,7 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   // Zasady są tu do przeczytania jako projekty, z miejscami do uzupełnienia. Nikt ich nie przyjmuje, bo nie są jeszcze zatwierdzone.
   wspolna.publiczne=publiczne({podglad:true,zasady:dokumenty()})
   const bledy=dziennikBledow(katalog)
-  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},diagnostyka:bledy})
+  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},diagnostyka:bledy,director,paraOne})
   http.listen(port,'127.0.0.1')
   await once(http,'listening')
   async function zamknij(){
@@ -72,5 +74,12 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
     await wydawca.zamknij()
     heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()
   }
-  return {http,g,dostawca,testowy,bledy,adres:'http://127.0.0.1:'+http.address().port,straznik:()=>straznik,zamknij}
+  return {adresWydawcy,http,g,dostawca,testowy,bledy,adres:'http://127.0.0.1:'+http.address().port,straznik:()=>straznik,zamknij}
+}
+
+// Po odczycie JSON oba wejścia muszą odbudować Map używaną przez Identity.
+export function przygotujUlice(u,org,osoby){
+  if(u?.org!==org)return
+  u.obsada=new Map(osoby.map(o=>[o.id,o.nazwa]))
+  u.spotkanie=new Date(Date.parse(u.okno.start)+19*86400000).toISOString().slice(0,10)
 }

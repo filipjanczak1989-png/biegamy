@@ -4,7 +4,35 @@ import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
 // Miejsce, które „Sprawdź teraz” czyta od nowa po chwilowej przerwie w sieci.
 let tutaj=pokaz
-async function sekcja(typ,cel=null,od=null){
+// Tylko losowe klucze w historii. Funkcje odczytu żyją do zmiany roli lub sesji.
+// Żadnej kopii DOM, wyników, formularzy, poleceń zapisu ani treści rozmów.
+const powroty=new Map()
+function zapamietajWidok(otworz){
+  if(lokalny||root.pf||!sesja||!globalThis.history?.pushState)return
+  const klucz=crypto.randomUUID()
+  if(!powroty.size){
+    const dom=crypto.randomUUID()
+    history.replaceState({one:dom},'')
+    powroty.set(dom,pokaz)
+  }
+  history.pushState({one:klucz},'')
+  powroty.set(klucz,otworz)
+  if(powroty.size>40)powroty.delete(powroty.keys().next().value)
+}
+globalThis.addEventListener?.('popstate',e=>{
+  if(schowek||!sesja||lokalny||root.pf||!powroty.size)return
+  const nr=generacja,klucz=e.state?.one
+  const wroc=()=>{
+    if(nr!==generacja||history.state?.one!==klucz)return
+    if(blokada){setTimeout(wroc,60);return}
+    wykonaj(async()=>{
+      if(!await tenSamDostep())return pokaz()
+      if(nr===generacja)await (powroty.get(klucz)??pokaz)()
+    })
+  }
+  wroc()
+})
+async function sekcja(typ,cel=null,od=null,wroc=false,pytanie=null,filtrTablicy=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
     const a=await api('wlasne')
@@ -17,8 +45,12 @@ async function sekcja(typ,cel=null,od=null){
   }
   zamknijModul()
   otwarty=new AbortController()
-  tutaj=()=>sekcja(typ,cel,od)
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
+  tutaj=()=>sekcja(typ,cel,od,true)
+  if(!wroc)zapamietajWidok(tutaj)
+  root.zapamietajWidok=zapamietajWidok
+  const rysuj=ekran=>widok(typ,cel,{root:ekran,pytanie,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null},filtrTablicy)
+  if(root.pf)return root.pf.montuj(typ,rysuj)
+  return rysuj(root)
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
 // Co wydarzyło się w World podczas ostatniej wizyty. Ekran startowy pokazuje to raz, od razu po powrocie, i zapomina.
@@ -45,6 +77,7 @@ function zamknijModul(){
   otwarty=null
   root.classList.remove('modul')
 }
+const czyWorld=nazwa=>nazwa==='World'
 async function pokazModul(nazwa,a,postep,dzien,datowane){
   zamknijModul()
   const sterowanie=new AbortController()
@@ -76,10 +109,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   }
   if(LABORATORIUM?.[nazwa]){
     const o=el(root,'section','','uwaga')
-    el(o,'b',nazwa==='World'?'World · wynik wirtualny':'Pokaz · dane przykładowe')
+    el(o,'b',czyWorld(nazwa)?'World · wynik wirtualny':'Pokaz · dane przykładowe')
     el(o,'p',LABORATORIUM[nazwa])
   }
-  const gra=nazwa==='World'
+  const gra=czyWorld(nazwa)
   const tydzien=nazwa==='Kalendarz'
   let biegi
   if(tydzien){
@@ -115,6 +148,9 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   }
   // Wyniki idą po kolei. Zerwane połączenie żadnego nie gubi: ten sam zapis, z tym samym numerem, czeka na odpowiedź serwera.
   let kolejnosc=0,poprzedni=Promise.resolve()
+  function stanWyniku(nr,stan){
+    if(!sygnal.aborted&&sesja===aktualna&&okno.isConnected)okno.contentWindow?.postMessage({typ:'stanWynikuWorld',nr,stan},'*')
+  }
   async function zapiszWynik(q,raport){
     do{
       try{
@@ -122,11 +158,13 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
         if(sesja!==aktualna)return
         zWorld={wykonanie:raport,odcinki:(zWorld?.odcinki??0)+1,metry:(zWorld?.metry??0)+r.metry,punkty:(zWorld?.punkty??0)+r.punkty,zrodlo:q.zrodlo}
         if(sygnal.aborted)return
+        stanWyniku(q.nr,'ok')
         opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
         share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
         return
       }catch(e){
-        if(!brakSieci(e)&&!przerwa(e.message)){opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.';return}
+        if(!brakSieci(e)&&!przerwa(e.message)){stanWyniku(q.nr,'brak');opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.';return}
+        stanWyniku(q.nr,'czeka')
         opis.textContent='Nie ma połączenia. Wynik '+q.metry+' m zapisze się, gdy wróci. Zostań na tym ekranie.'
         await new Promise(ok=>setTimeout(ok,2500))
       }
@@ -150,6 +188,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       }
     }
   }
+  let kolejkaStadionu=Promise.resolve()
   let wydano=0,przyjeto=0
   function obrazAreny(r,n){
     if(n<=przyjeto||sygnal.aborted||sesja!==aktualna||!okno.isConnected)return
@@ -160,6 +199,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
+    if(gra&&w?.typ==='powrotWorld'){wroc();return}
     if(gra&&w?.typ==='glosWorld'&&['0','20','60','120','-1'].includes(w.odstep)&&['Przy trasie','Obok','Wyłącz'].includes(w.portret)){
       glosWorld={sesja:aktualna,wybor:{odstep:w.odstep,portret:w.portret}}
     }
@@ -169,10 +209,29 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       krok.textContent=krok.hidden?'':w.nr===cele.length?wykonanie:
         'Plan · '+(w.nr+1)+'/'+cele.length+' · '+cele[w.nr]+(cele[w.nr+1]?' → '+cele[w.nr+1]:'')
     }
+    if(gra&&w?.typ==='stadionWorld'&&document.documentElement.hasAttribute('data-atlas')){
+      const wazna=()=>!sygnal.aborted&&sesja===aktualna&&okno.isConnected
+      const raport=wykonanie
+      kolejkaStadionu=kolejkaStadionu.then(async()=>{
+        if(!wazna())return
+        try{
+          const {probyStadionu,biegStadionu}=await api('atlas',{op:'stadion',z:w.z})
+          if(!wazna())return
+          const proba=probyStadionu?.[0]
+          if(w.z.meta&&proba?.meta){
+            zWorld={wykonanie:proba.c.typ===2?raport:null,odcinki:(zWorld?.odcinki??0)+1,
+              metry:(zWorld?.metry??0)+proba.m,punkty:zWorld?.punkty??0,zrodlo:'symulator'}
+          }
+          okno.contentWindow?.postMessage({typ:'zapisStadionu',nr:w.nr,probyStadionu,biegStadionu},'*')
+        }catch{
+          if(wazna())okno.contentWindow?.postMessage({typ:'zapisStadionu',nr:w.nr,blad:true},'*')
+        }
+      })
+    }
     if(gra&&['gotowyWorld','etap','duch','ulubione'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
       try{
         const stan=await api('atlas',w?.typ==='gotowyWorld'?{op:'stan'}:w?.typ==='ulubione'?{op:'ulubione',droga:w.droga,usun:w.usun}:w?.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
-        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow?.postMessage({typ:'atlas',stan:{ulubione:stan.ulubione,odwiedzone:stan.odwiedzone,etap:stan.etap,duchy:stan.duchy}},'*')
+        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow?.postMessage({typ:'atlas',stan:{probyStadionu:stan.probyStadionu,biegStadionu:stan.biegStadionu,ulubione:stan.ulubione,odwiedzone:stan.odwiedzone,etap:stan.etap,duchy:stan.duchy}},'*')
       }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
     }
     if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){
@@ -206,9 +265,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   },{signal:sygnal})
   if(gra&&globalThis.BM_STUDIO?.obserwuj){
     okno.addEventListener('load',()=>{
-      globalThis.BM_STUDIO.obserwuj(({typ,ms,gest,t})=>{
-        if(!sygnal.aborted&&sesja===aktualna&&performance.timeOrigin+performance.now()-t<=250)
-          okno.contentWindow?.postMessage({typ:'odczyt',sensor:typ,ms,gest,t},'*')
+      globalThis.BM_STUDIO.obserwuj(({typ,ms,gest,t,okresMs,stan})=>{
+        const wiek=performance.timeOrigin+performance.now()-t
+        if(!sygnal.aborted&&sesja===aktualna&&Number.isFinite(t)&&wiek>=0&&wiek<=250)
+          okno.contentWindow?.postMessage({typ:'odczyt',sensor:typ,ms,gest,t,okresMs,stan},'*')
       },sygnal)
     },{once:true,signal:sygnal})
   }
@@ -334,16 +394,7 @@ async function sciezki(a,datowane){
       nowosc(info.nowe>=30?'30+':info.nowe,'Nieprzeczytane wiadomości','Wiadomości')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
-  // O powtórzeniach rozstrzyga zawodnik w Moim koncie, a pytanie po dogrywce przychodzi, gdy nikt tam już nie zagląda.
-  const konto=document.querySelector('header a[href="/genesis#konto"]')?.getAttribute('href')
-  const pytan=konto?(await api('dawne',{typ:'stan'}).catch(e=>{
-    if(['401','403'].includes(e.message))throw e
-    return {}
-  })).pytan:0
-  if(pytan){
-    const p=el(root,'p',(pytan===1?'Jeden z Twoich treningów mógł':'Kilka Twoich treningów mogło')+' zapisać się dwa razy. Wiesz to tylko Ty. ','uwaga')
-    el(p,'a','Sprawdź w Moim koncie').href=konto
-  }
+  await powtorzenia(root)
   if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
   // Kalendarz zawodnika to ten sam wspólny kalendarz, co u trenera. Osadzony tydzień z dawnej aplikacji zostaje w pokazach bez kont.
   if(!lokalny)przycisk(menu,'Kalendarz',()=>beta?sekcja('Kalendarz'):pokazModul('Kalendarz',a,stan))
@@ -364,6 +415,21 @@ async function sciezki(a,datowane){
     return
   }
   if(!beta||a.plan.includes('Mobilność'))el(root,'p',beta?'Postęp mobilności zapisuje się na Twoim koncie.':stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
+  await historiaWorld(root)
+}
+async function powtorzenia(root){
+  // O powtórzeniach rozstrzyga zawodnik w Moim koncie, a pytanie po dogrywce przychodzi, gdy nikt tam już nie zagląda.
+  const konto=document.querySelector('header a[href="/genesis#konto"]')?.getAttribute('href')
+  const pytan=konto?(await api('dawne',{typ:'stan'}).catch(e=>{
+    if(['401','403'].includes(e.message))throw e
+    return {}
+  })).pytan:0
+  if(pytan){
+    const p=el(root,'p',(pytan===1?'Jeden z Twoich treningów mógł':'Kilka Twoich treningów mogło')+' zapisać się dwa razy. Wiesz to tylko Ty. ','uwaga')
+    el(p,'a','Sprawdź w Moim koncie').href=konto
+  }
+}
+async function historiaWorld(root){
   const w=await api('historiaGry')
   if(w.length){
     const historia=el(root,'details')
@@ -379,7 +445,10 @@ const pasek=document.querySelector('nav')
 const skroty=document.querySelector('.sig-nawigacja')
 const stan=document.querySelector('[role=status]')
 const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
-const nazwy=document.documentElement.hasAttribute('data-warsztat')?{
+const nazwy=document.documentElement.hasAttribute('data-ulice')?{
+ ...(document.documentElement.hasAttribute('data-identity')?Object.fromEntries(['Pierwszy bieg','Pierwsza piątka','Do półmaratonu','Maratończyk','Ultra','Triathlon','Rower','Siła','Powrót','Trener i zawodnik','Północ · para','Południe · para','20 sezonów'].map((n,i)=>['id'+i,n])):{}),
+ ...(document.documentElement.dataset.soul?{trener:'Trener'}:{}),ewa:'Administrator ulic',b2:'Zawodnik 02',ola:'Zawodnik bez zgody',jan:'Administrator drugiego klubu',s1:'Zawodnik 03',solo:'Zawodnik 04'
+}:document.documentElement.hasAttribute('data-warsztat')?{
  s1:'Pierwszy trening',b2:'Maratończyk',b5:'Bieg na 5 km',wraca:'Powrót po przerwie',kola:'Kolarz',sila:'Trening siłowy',tr:'Trener grupy',ewa:'Właścicielka studia'
 }:{demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
 let sesja,wybrany,blokada=false,rewizja=0,generacja=0
@@ -407,20 +476,55 @@ function lista(p,nazwa,opcje,v){
 }
 // Odczyty całego zespołu i odpowiedzi Wiesława. Pierwszy po starcie serwera liczy wszystko od nowa, więc na wolnym komputerze trwa kilka sekund.
 const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
+const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
+let trwaAPI=0
+if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
+  const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
+  if(powod){e.preventDefault();e.powod=powod}
+})
 async function api(typ,q){
+  if(!mobilneAPI)return wywolajOne(typ,q)
+  // Odczyt kontekstu co 2 s nie jest pracą użytkownika. Pozostałe operacje nadal blokują zmianę.
+  const praca=typ!=='kontekst'
+  if(praca)trwaAPI++
+  const zapis=/^(zapisz|dodaj|usun|zmien|wyslij|potwierdz|edytuj|ustaw(?!ienia)|przenies)/.test(typ)
+  const wynik=detail=>dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))
+  if(zapis)wynik('trwa')
+  try{
+    const r=await wywolajOne(typ,q)
+    if(typ==='zapiszReczny'&&(!/^[a-f0-9]{48}$/.test(r?.id)||typeof r.powtorzenie!=='boolean'))throw Error('502')
+    if(zapis&&typ!=='zapiszReczny')wynik('potwierdzono')
+    return r
+  }catch(e){
+    if(zapis||['401','409','426'].includes(e.message))wynik(e.message)
+    throw e
+  }finally{if(praca)trwaAPI--}
+}
+async function wywolajOne(typ,q){
   if(lokalny){
     const {lokalnie}=await import('./lokalnie.mjs')
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
   const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia','zapiszPlanSily','kreatorKlubu'].includes(q?.typ)
-  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json',...(mobilneAPI?{'X-One-API':mobilneAPI}:{})},body:JSON.stringify({typ,q,sesja,rewizja})})
+  // Odmowa może przyjść z automatycznego zapisu przed kontrolą okresową.
+  // Nie zamykaj nowego konta po spóźnionej odpowiedzi z poprzedniej sesji.
+  if(r.status===401&&start.sesja===sesja&&start.generacja===generacja&&!blokada&&czyWorld(root.dataset.ekran)){
+    wyczysc()
+    sesja=null
+    glosWorld=null
+    delete api.gablota
+    stan.textContent='Sesja wygasła. Zaloguj się na to samo konto i otwórz World. Na stadionie wybierz „Wznów zapis”, jeśli jest dostępny. Niepotwierdzony fragment może wymagać powtórzenia.'
+    przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
+    dispatchEvent(new Event('one-wygasla'))
+  }
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['kluczSzkicu','teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -432,11 +536,100 @@ const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie'
 // Prawdziwe konta: bez próbnych biegów i bez słów o danych testowych.
 const beta=globalThis.document?.documentElement?.hasAttribute('data-beta')??false
 const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','401':'Sesja wygasła. Zaloguj się ponownie.'}
+// Jedna karta. Bez serializacji pól, ponownego wysyłania i zapisu na dysku.
+let schowek=null,edycja=null
+// Zmianą jest wartość inna niż ta, od której zaczęła się edycja. Puste pole rozmowy po wysłaniu i cofnięta zmiana niczego nie wstrzymują.
+const poczatkowe=new WeakMap(),wartosc=f=>['checkbox','radio'].includes(f.type)?String(f.checked):f.value
+root.addEventListener('focusin',e=>{if(e.target.matches('textarea,select,input')&&!poczatkowe.has(e.target))poczatkowe.set(e.target,wartosc(e.target))})
+const zmieniono=()=>edycja&&root.contains(edycja)&&(wartosc(edycja)!==(poczatkowe.get(edycja)??null)||[...root.querySelectorAll('textarea,select,input')].some(f=>f!==edycja&&poczatkowe.has(f)&&wartosc(f)!==poczatkowe.get(f)))
+root.addEventListener('input',e=>{
+  if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])')){
+    edycja=e.target
+    if(root.pf&&edycja.closest('dialog.pf-add,.odczucia')&&navigator.onLine&&stan.textContent!=='Niezapisane zmiany')stan.textContent='Niezapisane zmiany'
+  }
+})
+globalThis.addEventListener?.('beforeunload',e=>{
+  if(schowek||zmieniono()){e.preventDefault();e.returnValue=true}
+})
+const wspolneUrzadzenie=()=>{try{return localStorage.getItem('one-wspolne-urzadzenie')==='1'}catch{return true}}
+function ukryjSzkic(niepewny=false){
+  if(!zmieniono()||schowek||!sesja||root.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
+  const nr=generacja,id=sesja,v=rewizja
+  // Pola wracają na ekran dopiero po sprawdzeniu tej samej sesji i tych samych uprawnień, więc limit czasu nie chroni przed następną osobą:
+  // kto ma czynną sesję, widzi całe konto. Zawodnik i trener mają czas do 12 godzin. Recepcja, właściciel i urządzenie oznaczone jako wspólne mają 5 minut.
+  const wlasne=['zawodnik','trener'].includes(root.dataset.rola??root.querySelector('[data-rola]')?.dataset.rola)&&!wspolneUrzadzenie(),limit=wlasne?43200000:300000,koniec=Date.now()+limit
+  const formularz=root.querySelector('dialog[open]')
+  const kopia=edycja?.closest('.reczny')
+  formularz?.removeAttribute('open')
+  const zawartosc=[...root.childNodes],menu=[...pasek.childNodes],skryte=skroty?.hidden
+  root.replaceChildren()
+  pasek.replaceChildren()
+  if(skroty)skroty.hidden=true
+  stan.textContent=''
+  const karta=el(root,'section','','pf-odzysk')
+  el(karta,'h1',niepewny?'Zapis niepotwierdzony':'Formularz nie jest zapisany')
+  el(karta,'p',niepewny?'Nie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.':'Nie wyślę pól automatycznie. Sprawdź stan ochrony poniżej.')
+  if(kopia?.dataset.kopia!=='tak')el(karta,'strong','Nie zamykaj ani nie odświeżaj tej karty.')
+  const ochrona=el(karta,'p')
+  const czas=el(karta,'p')
+  const pozostalo=()=>{
+    const s=Math.max(0,Math.ceil((koniec-Date.now())/1000))
+    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Bieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ekranu Dzisiaj.':wlasne?'Nic nie znika. Wróć, gdy będzie sieć.':'Sprawdź połączenie przed upływem czasu.'
+    czas.textContent=wlasne?'Formularz czeka w tej karcie do '+new Date(koniec).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'. Wylogowanie albo zmiana dostępu usunie go z karty.':'Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Dotyczy schowka karty. Wylogowanie lub zmiana dostępu usunie pola z karty.'
+  }
+  pozostalo()
+  const siec=el(karta,'p')
+  siec.setAttribute('role','status')
+  const lacze=new AbortController()
+  const aktualizuj=()=>{siec.textContent=navigator.onLine?'Wybierz „Odzyskaj formularz”, aby sprawdzić dostęp.':'Brak połączenia. Czekam na sieć, aby sprawdzić dostęp.'}
+  for(const typ of ['online','offline'])addEventListener(typ,aktualizuj,{signal:lacze.signal})
+  aktualizuj()
+  const odrzuc=()=>{
+    if(schowek!==rekord)return
+    wyczysc()
+    el(root,'h2',kopia?.dataset.kopia==='tak'?'Twój bieg jest zachowany':'Szkic został usunięty')
+    if(kopia?.dataset.kopia==='tak')el(root,'p','Zaloguj się i wybierz „Dokończ bieg” na ekranie Dzisiaj.')
+    el(root,'p','Sprawdź, czy wpis jest w dzienniku. Jeśli go tam nie ma, wprowadź dane ponownie.')
+    przycisk(root,'Sprawdź dostęp',pokaz)
+    przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
+  }
+  const timer=setTimeout(odrzuc,limit),zegar=setInterval(pozostalo,1000)
+  const rekord=schowek={zakoncz(){clearTimeout(timer);clearInterval(zegar);lacze.abort()}}
+  przycisk(root,'Odzyskaj formularz',async()=>{
+    let k
+    try{k=await api('kontekst')}catch(e){
+      if(brakSieci(e)||przerwa(e.message))return 'Nadal brak połączenia. Spróbuj sprawdzić dostęp za chwilę.'
+      throw e
+    }
+    if(schowek!==rekord)return
+    if(document.hidden)return 'Wróć do karty i potwierdź dostęp.'
+    if(Date.now()>=koniec||nr!==generacja||id!==sesja||rewizja!==v||k.rewizja!==v||otwarty?.signal.aborted){
+      odrzuc()
+      return 'Minął czas albo zmienił się dostęp. Formularz usunięto.'
+    }
+    rekord.zakoncz()
+    schowek=null
+    bezOdpowiedzi=0
+    pasek.replaceChildren(...menu)
+    if(skroty)skroty.hidden=skryte
+    root.replaceChildren(...zawartosc)
+    formularz?.showModal()
+    return niepewny?'Formularz odzyskany. Sprawdź zapis przed ponowieniem.':'Formularz odzyskany. Zapisz zmiany przed zamknięciem karty.'
+  },'glowny')
+  przycisk(root,'Usuń szkic z karty',()=>{if(confirm('Usunąć niezapisane pola?')){odrzuc();return 'Usunięto szkic z karty.'}})
+  return true
+}
 function wyczysc(){
+  schowek?.zakoncz()
+  schowek=edycja=null
+  powroty.clear()
+  delete root.zapamietajWidok
   nasluch?.abort()
   nasluch=null
   zamknijModul()
   generacja++
+  delete api.soul
+  document.documentElement.classList.remove('so-cicho','so-lekko')
   delete root.dataset.rola
   delete root.dataset.studio
   delete root.dataset.ekran
@@ -447,9 +640,14 @@ function wyczysc(){
 }
 async function wykonaj(akcja){
   if(blokada)return
+  const fokus=document.activeElement
   blokada=true
   root.setAttribute('aria-busy','true')
-  stan.textContent='Aktualizuję…'
+  const opisAkcji=fokus?.matches('button')&&/^(Zapisz|Zatwierdź|Przesuń trening)/.test(fokus.textContent.trim())?'Zapisywanie…':'Aktualizuję…'
+  stan.textContent=opisAkcji
+  const czekanie=setTimeout(()=>{
+    if(stan.textContent===opisAkcji)stan.textContent=opisAkcji==='Zapisywanie…'?'Czekam na potwierdzenie zapisu. Nie zamykaj karty.':'Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
+  },1300)
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
   const nr=generacja
@@ -462,7 +660,8 @@ async function wykonaj(akcja){
   }catch(e){
     // Zgubiona odpowiedź, źle wypełnione pole i cudzy zapis w międzyczasie nie zabierają ekranu ani tego, co ktoś wpisał.
     // Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
-    const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. To, co wpisujesz, nadal tu jest. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
+    const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. Przed odświeżeniem skopiuj swój tekst. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
+    if(zmiany&&(brakSieci(e)||przerwa(e.message)||e.message==='500')&&nr===generacja&&ukryjSzkic(true))return
     if(zmiany&&(brakSieci(e)||mimoOdmowy)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
       stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
       if(!['400','429'].includes(e.message))przycisk(stan,mimoOdmowy?'Pokaż aktualne dane':'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
@@ -471,15 +670,26 @@ async function wykonaj(akcja){
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401'){
+      stan.textContent='Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.'
       glosWorld=null
+      delete api.gablota
       sesja=null
       dispatchEvent(new Event('one-wygasla'))
     }
-    if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
-    const karta=pusty(root,{znak:'uwaga',tytul:'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
+    if(!lokalny&&brakSieci(e))stan.textContent='Brak potwierdzenia z serwera. Po powrocie połączenia odśwież widok i sprawdź zapis przed ponowieniem.'
+    const karta=pusty(root,{znak:'uwaga',tytul:e.message==='401'?'Zaloguj się ponownie':!lokalny&&brakSieci(e)?'Sprawdź połączenie':'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
     przycisk(karta,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(karta,beta?'Zaloguj się':'Wybierz konto',wejscie)
-  }finally{zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false}
+  }finally{clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false
+    const cel=root.pf?.fokus
+    if(cel?.isConnected&&!schowek&&!document.hidden){
+      delete root.pf.fokus
+      cel.tabIndex=-1
+      cel.focus({preventScroll:true})
+      if(cel.matches('[data-wybrany]'))cel.scrollIntoView({block:'center'})
+      else scrollTo(0,0)
+    }else if(root.pf&&fokus?.isConnected&&!schowek&&document.activeElement===document.body)fokus.focus({preventScroll:true})
+  }
 }
 // Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.
 function przekazana(){
@@ -490,6 +700,7 @@ function przekazana(){
   }catch{return null}
 }
 async function wejscie(){
+  delete api.gablota
   if(lokalny)return pokaz()
   wyczysc()
   if(sesja){
@@ -515,9 +726,9 @@ async function wejscie(){
   // Publiczne są tylko stałe fikcyjne persony próby, niezależne od listy kont serwera.
   const konta=Object.keys(nazwy)
   el(root,'small','Środowisko testowe')
-  el(root,'h1','Wybierz perspektywę')
+  el(root,'h1',document.documentElement.dataset.soul?'Witaj w BiegaMy':'Wybierz perspektywę')
   el(root,'a','Centrum odbioru','centrum-link').href='/odbior'
-  el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
+  el(root,'p',document.documentElement.dataset.soul?'Wybierz rolę na próbę. Zawodnik 02 ma już osiem biegów. Studio otworzysz jako administrator ulic. Wszystkie dane są fikcyjne.':'Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
   if(chronione){
     const formularz=el(root,'form','','logowanie')
     const wybor=lista(formularz,'Konto testowe',konta.map(k=>[k,nazwy[k]+' ('+k+')']))
@@ -600,9 +811,9 @@ function karta(a){
 }
 const ileTreningow=n=>n+' '+({one:'trening',few:'treningi'}[new Intl.PluralRules('pl').select(n)]??'treningów')
 // Cel należy do właściciela profilu. Wcześniejsze tygodnie zachowują cel, który wtedy obowiązywał.
-function celZawodnika(a){
+function celZawodnika(a,miejsce=root){
   if(a.wersjaCelu===undefined)return
-  const d=el(root,'details','','cel-tygodnia')
+  const d=el(miejsce,'details','','cel-tygodnia')
   el(d,'summary',a.cel===null?'Ustal cel tygodnia':'Zmień cel tygodnia')
   const r=el(d,'div','','wiersz')
   const pole=el(el(r,'label','Cel tygodnia (km)'),'input')
@@ -1228,12 +1439,15 @@ function edytujImport(d,{historia,wersja},od=0){
     })
   }
 }
-async function importy(){
+async function importy(miejsce=root){
   const wynik=await api('porownaj')
   const {raport,para,wersja,trwale}=wynik
-  const d=el(root,'section','','importy')
+  const d=el(miejsce,'section','','importy')
   el(d,'h2',beta?'Twój dziennik biegów':'Porównanie importów')
-  if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))(await import('/wpis-biegu.mjs')).wpisReczny(d,wersja,{el,przycisk,api,odswiez:pokaz})
+  if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))(await import('/wpis-biegu.mjs')).wpisReczny(d,wersja,{el,przycisk,api,odswiez:pokaz,
+    poZapisie:()=>beta&&root.dataset.rola==='zawodnik'?root.querySelector('.importy'):null,
+    idz:(typ,cel,opcja)=>sekcja(typ,cel,null,false,opcja?.pytanie)
+  })
   if(wynik.historia.some(x=>x.wersje[0].dostawca)){
     if(wynik.historia.every(x=>x.wersje[0].dostawca)){
       podsumowanieBiegu(d,wynik)
@@ -1281,7 +1495,23 @@ async function importy(){
   przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
   przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
 }
-async function pokaz(){
+function dostepTrenera(a,miejsce){
+    // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
+    if(a.maTrenera!==false){
+      const d=el(miejsce,'section','','sig-dostep')
+      if(beta){
+        el(d,'h2','Dostęp trenera')
+        el(d,'p',a.zgoda?'Trener widzi Twój plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępniasz osobno, w zakładce Zgody w Moim koncie.':'Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
+      }
+      przycisk(d,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
+    }
+}
+async function pokaz(widokStartowy){
+  if(root.pf&&!schowek&&await tenSamDostep()){
+    zamknijModul()
+    tutaj=pokaz
+    return root.pf.dom(widokStartowy)
+  }
   wyczysc()
   tutaj=pokaz
   if(lokalny){
@@ -1298,24 +1528,82 @@ async function pokaz(){
   const rola=lista(pasek,'Kontekst',k.role.map((x,i)=>[i,x.nazwa+' / '+role[x.rola]]),k.role.findIndex(x=>x.rola===k.rola&&x.org===k.org))
   rola.onchange=()=>wykonaj(async()=>{
     wyczysc()
+    delete api.gablota
     sesja=await api('zmien',k.role[rola.value])
     if(k.org!==k.role[rola.value].org){wybrany=null;wyzerujTrenera()}
     await pokaz()
   })
   przycisk(pasek,'Zmień konto',wejscie)
-  el(root,'small',k.nazwa+'   /   '+role[k.rola])
+
   const t=k.rola
   root.dataset.rola=t
+  const oznaczenie=document.querySelector('header>span')
+  if(oznaczenie?.textContent==='Laboratorium')oznaczenie.textContent='Dane przykładowe'
   if(k.studio)root.dataset.studio=''
   else delete root.dataset.studio
   // Naklejka przy maszynie prowadzi prosto do niej. Adres znika od razu, więc powrót działa zwyczajnie.
   if(maStudioOs&&t!=='operator'&&/^#usterka-[a-z0-9-]{1,64}$/.test(location.hash))return studioOs()
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
+  const director=document.documentElement.matches('[data-director],[data-soul][data-identity]')
+  function wejscieAreny(){
+    if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
+  }
+  if(pelny&&t==='zawodnik'){
+    // Alpha ma jedno wejście. Poza Alpha respektuj zapisany wybór użytkownika.
+    const teczka=document.documentElement.hasAttribute('data-teczka')
+    const uklad=director||!teczka?null:(await api('teczka',{rodzaj:'uklad'})).wpisy[0]
+    let lokalnyDzien=false
+    if(!director&&!teczka)try{lokalnyDzien=sessionStorage.getItem('one-uklad')==='dzien'}catch{}
+    if(director||lokalnyDzien||uklad?.widok==='dzien'){
+      startAreny=null
+      wejscieAreny()
+      if(!director)przycisk(pasek,'Układ tygodnia',async()=>{
+        if(!teczka){
+          try{sessionStorage.setItem('one-uklad','tydzien')}catch{return 'Nie udało się zmienić układu karty.'}
+          return pokaz()
+        }
+        const {wersja,kolejnosc,ukryte}=uklad
+        await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane:{kolejnosc,ukryte,widok:'tydzien'}})
+        wyczysc()
+        await pokaz()
+      })
+      const signal=nasluch.signal
+      const {start:otworz}=await import('./pierwsze.mjs')
+      if(signal.aborted)return
+      await otworz({root,nav:skroty,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,k,beta,
+        doJa:widokStartowy==='Ja',celZawodnika,dostepTrenera,odprawa:start.odprawa,
+        powrotZWorld:p=>{if(zWorld){start.wynikZWorld(p,zWorld,{przycisk,otworz:sekcja,doWorld});zWorld=null}},
+        doWorld,generatorPlanu,studio:maStudioOs?studioOs:null,
+        narzedzia:async(a,miejsce)=>{
+          await Promise.all([powtorzenia(miejsce.closest('.pf-view')),historiaWorld(miejsce.parentElement)])
+          przycisk(miejsce,'Importy i porównania',()=>root.pf.montuj('Importy',async ekran=>{
+            el(ekran,'h1','Importy i porównania')
+            await importy(ekran)
+          }))
+          if((await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(miejsce,'Moderacja',()=>sekcja('Moderacja'))
+          const [stan,d]=await Promise.all([api('seria'),api('dzien')])
+          for(const [i,t] of a.plan.entries())if(t==='Mobilność'&&!d.tydzien.biegowy[i]?.some(w=>w.typ==='Dzień wolny'))
+            przycisk(miejsce,'Mobilność · '+['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'][i]+' · '+stan.serie[i]+'/16',()=>pokazModul(t,a,stan,i))
+        }})
+      if(beta&&!signal.aborted)void import('/bez-internetu.mjs').then(m=>m.odswiezPlan(k,api)).catch(()=>{})
+      return
+    }
+  }
+  el(root,'small',k.nazwa+'   /   '+role[k.rola])
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})
+  if(pelny&&skroty.hidden)przycisk(pasek,'Pulpit',pokaz).dataset.pulpit=''
   startAreny=null
-  if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
+  wejscieAreny()
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
+  if(t==='wlasciciel'&&document.documentElement.hasAttribute('data-ulice')){
+    przycisk(pasek,'Zarządzaj ulicami',async()=>{
+      root.replaceChildren()
+      przycisk(root,'Wróć do klubu',pokaz)
+      const {bulwar}=await import('./miasto/bulwar.mjs')
+      await bulwar(root,api)
+    })
+  }
   if(t==='trener'){
     await trener(k)
     await wejscieModeracji()
@@ -1349,15 +1637,7 @@ async function pokaz(){
     await importy()
     const lab=root.querySelector(':scope>.laboratorium')
     if(lab)root.append(lab)
-    // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
-    if(a.maTrenera!==false){
-      const d=el(root,'section','','sig-dostep')
-      if(beta){
-        el(d,'h2','Dostęp trenera')
-        el(d,'p',a.zgoda?'Trener widzi Twój plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępniasz osobno, w zakładce Zgody w Moim koncie.':'Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
-      }
-      przycisk(d,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
-    }
+    dostepTrenera(a,root)
     // Kto trzyma plan na tym urządzeniu, dostaje świeży przy każdym otwarciu tygodnia. Ekran na to nie czeka.
     if(beta)void import('/bez-internetu.mjs').then(m=>m.odswiezPlan(k,api)).catch(()=>{})
   }else if(t==='klub'){
@@ -1366,7 +1646,31 @@ async function pokaz(){
     for(const e of wydarzenia)el(root,'p',e)
   }
   else await studio(k)
+  if(document.documentElement.dataset.soul&&['zawodnik','wlasciciel','trener'].includes(t)){
+    const {wejscie}=await import('./miasto/soul.mjs')
+    await wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,przycisk})
+  }
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
+  if(pelny&&t==='zawodnik'){
+    const pref=root.querySelector('.sig-centrum')?.preferencja
+    let prosto=false
+    if(!pref&&!director)try{prosto=sessionStorage.getItem('one-uklad')==='dzien'}catch{}
+    przycisk(pasek,prosto?'Układ tygodnia':'Układ dnia',async()=>{
+      const widok=prosto?'tydzien':'dzien'
+      if(pref){
+        try{await pref.zapisz(widok)}
+        catch(e){
+          if(e.message!=='409')throw e
+          await pokaz()
+          return 'Układ zmienił się w innym oknie. Sprawdź bieżący wybór.'
+        }
+      }else if(director)return 'Nie udało się odczytać ustawień. Odśwież stronę i spróbuj ponownie.'
+      else try{sessionStorage.setItem('one-uklad',widok)}
+      catch{return 'Przeglądarka nie pozwala zapisać ustawienia w tej karcie.'}
+      await pokaz()
+      return pref?'Zapisano układ na Twoim koncie.':'Zmieniono układ w tej karcie.'
+    })
+  }
 }
 let nasluch
 async function obserwuj(sygnal){
@@ -1435,6 +1739,7 @@ async function kontrola(){
     if((brakSieci(e)||przerwa(e.message))&&wRuchu()){stan.textContent=wRuchu();return}
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
+      if((brakSieci(e)||przerwa(e.message))&&ukryjSzkic())return
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
@@ -1449,7 +1754,7 @@ async function kontrola(){
 if(!lokalny)setInterval(kontrola,2000)
 // Telefon zasłania stronę także na czas wyboru pliku i aparatu. Otwarta sekcja wraca w całości, gdy serwer potwierdzi, że dostęp
 // się nie zmienił. Po każdej innej odpowiedzi widok zaczyna się od nowa.
-async function tenSamDostep(){
+async function tenSamDostep(rozroznijSiec=false){
   const nr=generacja
   for(let i=0;i<3&&!document.hidden&&nr===generacja;i++){
     try{return (await api('kontekst')).rewizja===rewizja&&nr===generacja}
@@ -1458,19 +1763,25 @@ async function tenSamDostep(){
       await new Promise(ok=>setTimeout(ok,700))
     }
   }
-  return false
+  return rozroznijSiec&&nr===generacja&&!document.hidden?null:false
 }
+let wznowienie=0
 document.addEventListener('visibilitychange',()=>{
+  const numer=++wznowienie
   if(document.hidden)document.body.classList.add('ukryte')
   if(!document.hidden){
     const wznow=async()=>{
+      if(numer!==wznowienie)return
       if(blokada){setTimeout(wznow,100);return}
       if(document.hidden)return
-      if(sesja&&otwarty&&!otwarty.signal.aborted){
-        const bezZmian=await tenSamDostep()
-        if(document.hidden)return
+      if(schowek){document.body.classList.remove('ukryte');return}
+      // Alpha i otwarte widoki współdzielą jeden warunek wznowienia.
+      const aktywny=root.pf?.signal??otwarty?.signal??nasluch?.signal
+      if(sesja&&aktywny&&!aktywny.aborted){
+        const bezZmian=await tenSamDostep(true)
+        if(document.hidden||numer!==wznowienie)return
         if(blokada){setTimeout(wznow,100);return}
-        if(bezZmian){document.body.classList.remove('ukryte');return}
+        if(bezZmian===true||schowek||(bezZmian===null&&ukryjSzkic())){document.body.classList.remove('ukryte');return}
       }
       wyczysc()
       stan.textContent=''
@@ -1486,10 +1797,20 @@ wykonaj(wejscie)
 
 async function generatorPlanu(start={}){
   const {widokGeneratora}=await import('./widok-samodzielny.mjs')
+  const rysuj=async ekran=>{
+    const skad=root.dataset.ekran
+    if(root.pf){
+      const dzien=root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien
+      if(skad==='Ja')przycisk(ekran,'Wróć do profilu',()=>pokaz('Ja'))
+      else if(skad==='Starty')przycisk(ekran,'Wróć do startów',()=>sekcja('Starty'))
+      else przycisk(ekran,'Wróć do planu',()=>sekcja('Plan i wykonanie',null,dzien))
+    }else przycisk(ekran,'Wróć do tygodnia',pokaz)
+    await widokGeneratora({root:ekran,el,przycisk,lista,api},{start,beta,prosbaOZgode,naPlan:od=>sekcja('Plan i wykonanie',null,od)})
+  }
+  if(root.pf)return root.pf.montuj('Generator planu',rysuj)
   root.replaceChildren()
   root.dataset.ekran='Generator planu'
-  przycisk(root,'Wróć do tygodnia',pokaz)
-  await widokGeneratora({root,el,przycisk,lista,api},{start,beta,prosbaOZgode,naPlan:od=>sekcja('Plan i wykonanie',null,od)})
+  await rysuj(root)
 }
 
 function tablicaAreny(k){

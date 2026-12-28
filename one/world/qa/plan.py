@@ -46,6 +46,7 @@ with tempfile.TemporaryDirectory() as dir, subprocess.Popen(['node','--no-warnin
                 return f
             f=world()
             expect(f.locator('#format option[value=plan]')).to_be_enabled(timeout=8000)
+            f.locator('#konfiguracja summary').first.click()
             for k,v in [('grafika','UHD605'),('tryb','trening'),('naped','symulator'),('czestosc','-1'),('format','plan')]:
                 f.locator('#'+k).select_option(v)
             f.locator('#dopasuj').click()

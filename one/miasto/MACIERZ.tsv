@@ -1,0 +1,321 @@
+Obszar	Warstwa	Plik	Linie	Pierwsze wystąpienie
+Medale	Dane, reguły lub narzędzia	akcje.mjs	3,4	import '../js/odznaki-akcji.mjs'
+Rekordy	Dane, reguły lub narzędzia	analiza.mjs	4,8,25,31,32,46,47,50,64,65,93,94,100,114,154	import {zestaw} from './rekordy.mjs'
+Rekordy	Dane, reguły lub narzędzia	brama-ai.mjs	8,34,36,37,38,40,41,43,45,46,48,49,51,52,57,69,84,87,88,99,123,130,131,136,142,152	e dotyczy jednej osoby. Rekord z numerem innego konta zatrzymuje całość. Model nie dostaje numeru konta ani nazwy.
+Medale	Dane, reguły lub narzędzia	convergence/centrum.mjs	22,911	go i zaakceptuj.',429:'Osiągnięto limit.',500:'Coś zepsuło się po stronie serwera. Zanim powtórzysz, sprawdź, czy zmia
+Wyzwania i sezony	Dane, reguły lub narzędzia	convergence/centrum.mjs	911	// Odznaka i ukończone wyzwanie liczą się przy odczycie sportu, więc nie mają swojej godziny.
+Rekordy	Dane, reguły lub narzędzia	convergence/dawne.mjs	6,8,10,22,81,84,91,142	//   dawne             rekordy osoby w dawnym kształcie, tylko do odczytu. inny: druga osoba rekordu, żeby zniknął raz
+Medale	Dane, reguły lub narzędzia	convergence/dawne.mjs	11,37,102	odznaka:'Dawne odznaki',brawa:'Brawa',wiadomosc:'Rozmowa z trenerem',rozmowa:'Wiadomości',komen
+Wyzwania i sezony	Dane, reguły lub narzędzia	convergence/dawne.mjs	37	ągnięty cel','Ukończone wyzwanie'])
+Miasto i ulice	Dane, reguły lub narzędzia	convergence/dawne.mjs	170,193,197	ritage: ekrany Starty i Miasto Dobra. Wynik oficjalny to wyłącznie czas potwierdzony przez organizatora w starej bazie.
+Medale	Dane, reguły lub narzędzia	convergence/intervals.mjs	29	, porównania z planem i odznak. Trener zobaczy je tylko w zakresie zgód, których mu udzielisz.',
+Rekordy	Dane, reguły lub narzędzia	convergence/intervals.mjs	182,184,191,209,211	nction zapiszPartie(pol,rekordy,znane){
+Medale	Dane, reguły lub narzędzia	convergence/kandydat.mjs	70	treningu w dzienniku i odznakach',kto:'lokalna Astra (przyjęte), odbiór Astra Cloud',stopien:ODBIOR},
+Doświadczenie	Dane, reguły lub narzędzia	convergence/logowanie.mjs	51,107,124	on=>tresc(zeton).iat??0,poziom=zeton=>tresc(zeton).aal??null
+Medale	Dane, reguły lub narzędzia	convergence/mapa-danych.mjs	36,202,203,204,205	k: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:"konto=:k OR autor=:k OR autor='trener:'||:k",
+Rekordy	Dane, reguły lub narzędzia	convergence/mapa-danych.mjs	64,125,140	rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:
+Miasto i ulice	Dane, reguły lub narzędzia	convergence/mapa-danych.mjs	222	to=:k',kopia:{etykieta:'Miasto Dobra: udział w ulicach',gdzie:'konto=:k',wiersz:r=>({ulica:r.id,od:r.kiedy,zgoda:r.teks
+Medale	Dane, reguły lub narzędzia	convergence/proba-aktualizacji.mjs	45,104	izyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, słowa zawodnika dla trenera dopiero
+Wyzwania i sezony	Dane, reguły lub narzędzia	convergence/proby.mjs	9,15	zedzia'],['przebieg'],['sezon'],['signature'],['publiczna'],['aplikacja'],['https'],['offline'],['fit'],['tydzien'],['p
+Wyzwania i sezony	Dane, reguły lub narzędzia	convergence/real-athlete.mjs	155,163,164,269,273	','Społeczność','Raport sezonu','Podcast Studio'].includes(nazwa))await foto(nazwa)
+Miasto i ulice	Dane, reguły lub narzędzia	convergence/real-athlete.mjs	163	','Jedzenie','Odznaki','Miasto Dobra','Społeczność','Profil','Cele','Wyzwania','Pojedynki','Starty','Moje wizyty','Wiad
+Medale	Dane, reguły lub narzędzia	convergence/real-athlete.mjs	163,263,264,265,266,267	,'Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność','Profil','Cele','Wyzwania','Pojedynki','Starty','Moje wiz
+Miasto i ulice	Dane, reguły lub narzędzia	convergence/srodowisko.mjs	37	// ulica: opis ulicy Miasta Dobra liczonej z dzienników (heritage/ulica-one.mjs). Znak usunięcia podaje próba.
+Rekordy	Prezentacja	convergence/widok-historii.mjs	20	rekord:w=>[[w.dystans,w.wynik,w.rok],[]],
+Medale	Prezentacja	convergence/widok-historii.mjs	22	odznaka:w=>[[w.dzien,slowami(w.odznaka)],[]],
+Wyzwania i sezony	Dane, reguły lub narzędzia	convergence/wydawca-probny.mjs	38,198,201,202	),odswiezenia=new Map(),wyzwania=new Map(),odzyskiwanie=new Map(),dziennik=[]
+Doświadczenie	Dane, reguły lub narzędzia	convergence/wydawca-probny.mjs	154	urządzeniem wracają do poziomu samego hasła.
+Medale	Dane, reguły lub narzędzia	convergence/wygaszanie.mjs	17	'medale-one':{domena:'odznaki',odczyt:['medale'],nastepca:'heritage: sport (historia i katalog 1
+Wyzwania i sezony	Dane, reguły lub narzędzia	convergence/wygaszanie.mjs	19	'wyzwania-one':{domena:'wyzwania',odczyt:['wyzwania'],nastepca:'heritage: sport (post) i akcje',
+Rekordy	Dane, reguły lub narzędzia	czeslaw-most.mjs	16	profil:['Jakie mam rekordy?','Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma prze
+Rekordy	Dane, reguły lub narzędzia	czeslaw/dzialania.mjs	123,135	taw)\b(?!.*\b(cel|start|rekord)\w*)[^,;]*\bna \d+([.,]\d+)? ?(km|kilometr\w*)\W*$/,narzedzie:'zmien-dystans',przyklad:'
+Rekordy	Dane, reguły lub narzędzia	czeslaw/glos.mjs	17,29	[/Rekord z tego miesiąca/,['Rekord cieszy. Tylko nie mów, że to zasługa nowych butów.','Taki wyni
+Miasto i ulice	Dane, reguły lub narzędzia	czeslaw/granice.mjs	42,43,53,55	// World i Miasto Dobra.
+Rekordy	Dane, reguły lub narzędzia	czeslaw/granice.mjs	43,45,66,96	iennika, celu tygodnia, rekordów ani do Miasta Dobra.'],
+Doświadczenie	Dane, reguły lub narzędzia	czeslaw/granice.mjs	44	oswiadczenia|\bjaki mam poziom/,A,'Poziom i XP sezonu masz w „Wyzwania”: 10 XP za każdy aktywny dzień, bez kar za przer
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/granice.mjs	44,55	poziom/,A,'Poziom i XP sezonu masz w „Wyzwania”: 10 XP za każdy aktywny dzień, bez kar za przerwę.'],
+Rekordy	Dane, reguły lub narzędzia	czeslaw/jezyk.mjs	4,22,35,42,46,48,151	tysiączki → interwały, życiówka → rekord, BC2 → bieg ciągły, 10k → 10 km,
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/jezyk.mjs	47,51	jblizszy','najblizsze','sezon','historia','cel','celu']
+Rekordy	Dane, reguły lub narzędzia	czeslaw/kontekst.mjs	27,80	rekordy:['rekordy','Dystanse z rekordem w zestawieniu',x=>[x.rekordy.length],'szt.'],
+Miasto i ulice	Dane, reguły lub narzędzia	czeslaw/lokalne.mjs	102,219	[/ulic|miast\w* dobra/,'Miasto Dobra to wspólna ulica, która rośnie od prawdziwych kilometrów. Dokładają się tylko ci,
+Rekordy	Dane, reguły lub narzędzia	czeslaw/lokalne.mjs	142,172,173,175,176,326,332,346,375,377,381	// Plan, starty, rekordy i dziennik: tak samo pyta zawodnik o siebie i trener o jednego zawodnika.
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/lokalne.mjs	381	godn|weekend|miesia|rok|sezon|rozpis|rozklad|harmonogram|kalendarz|woln|odpocz|odpoczyw|interwal|odcin|powtorz|seri|ryt
+Rekordy	Dane, reguły lub narzędzia	czeslaw/narzedzia.mjs	48,49,50,102,103	'rekordy':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]
+Rekordy	Dane, reguły lub narzędzia	czeslaw/osobowosci.mjs	10,12,20	nie-treningi','starty','rekordy','cel-tygodnia','moj-kalendarz'],studio:true,
+Rekordy	Dane, reguły lub narzędzia	czeslaw/preferencje.mjs	63	t|godzin|\d:\d\d|zyciow|rekord|\bmil[ae]/.test(m[2]))return null
+Rekordy	Dane, reguły lub narzędzia	czeslaw/proaktywny.mjs	63,65,67,69,156	// Nowy rekord z ostatnich siedmiu dni: o świeżości rozstrzyga ważność podpowiedzi (wykryj odrzuca prze
+Rekordy	Dane, reguły lub narzędzia	czeslaw/rachunek.mjs	1,51,71,89,90,91,92,93,94,96,98,99,102,106,108,136,222	ekund i mil, porównanie rekordu z celem, rok, miesiąc do miesiąca, dni między datami.
+Rekordy	Dane, reguły lub narzędzia	czeslaw/silnik.mjs	39,90,138,157	ane','zly-ksztalt','zly-rekord','nieznane-pole','brak-tozsamosci'])
+Rekordy	Dane, reguły lub narzędzia	czeslaw/sport-pro.mjs	183,250,251,252,254,256,258	powrót, start, historia rekordów.
+Rekordy	Dane, reguły lub narzędzia	czeslaw/sport.mjs	16,149,150,151,159,218,591,649,717	import {objetosc,rekordy as rekordySily} from '../silownia.mjs'
+Doświadczenie	Dane, reguły lub narzędzia	czeslaw/sport.mjs	312,398,399	rzymało się na podobnym poziomie przez całą serię.')
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/sport.mjs	693,717	iego) )\brok\w*|histori|sezon|od kiedy/,rok],
+Rekordy	Dane, reguły lub narzędzia	czeslaw/stany.mjs	34,37,40	k:'radosc',cel:'radosc',rekord:'gratulacje',meta:'gratulacje',pauza:'sluchanie',sygnal:'ostrzezenie',stop:'pozegnanie'}
+Rekordy	Dane, reguły lub narzędzia	czeslaw/trening.mjs	25,252,315,316,318,353,355	sen\b|\bsnu\b|\bwypil|\brekord|\bzyciow|\bpodcast|\braport|\bstartu\b|\bzawod(?!ni)|\bform[aey]\b|\bprognoz|\bzgod(a|y|
+Doświadczenie	Dane, reguły lub narzędzia	czeslaw/trening.mjs	292,330	razie kilometry na tym poziomie.':'Powiedz o tym trenerowi, zanim dołożysz kilometrów.')}
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/trening.mjs	362	en|\btygodni|\bmiesia|\bsezon|\brok\b/.test(slowa)&&(TRENING.test(tekst)||minal||/\bostatni/.test(slowa)||/^\W*(a |no |
+Rekordy	Dane, reguły lub narzędzia	czeslaw/wariant.mjs	171	\bcel|\bzawod|\bwynik|\brekord|\bzmien|\bprzesun|\bzamien|\bsilow|\bkalor|\bdwa tygodnie temu|\bmiesiac|\brok\b|\bchc|\
+Rekordy	Dane, reguły lub narzędzia	czeslaw/watek.mjs	1,11,105	co (plan, wpis, start, rekord), dzień albo null i dystans rekordu.
+Rekordy	Dane, reguły lub narzędzia	czeslaw/wiedza.mjs	6	likacja: sama liczba to rekord PubMed. pmc i doi stoją tam, gdzie rekordu PubMed nie dało się potwierdzić, a sam artyku
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/wiedza.mjs	19	'gdy układasz sezon pod konkretny termin.','Nie ma jednej długości etapu dobrej dla wszystkich.','tygodnie, o
+Doświadczenie	Dane, reguły lub narzędzia	czeslaw/wiedza.mjs	97,105,107,109	// Zwraca {id,poziom,tresc} albo null. poprzedni: pojęcie z poprzedniej wiadomości, do „rozwiń” i „skąd to wi
+Rekordy	Dane, reguły lub narzędzia	czeslaw/wieslaw.mjs	9,161,196,205,233,249	początek, równa seria, rekord),
+Doświadczenie	Dane, reguły lub narzędzia	czeslaw/wieslaw.mjs	29,180	że mieć żart przy danym poziomie humoru (umiarkowanie: co trzecia). Poziom 0 nie żartuje nigdy.
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/wprost.mjs	68,77	ra','cross','memorial','puchar','dycha','piatka','trail','cup','grand','prix'])
+Rekordy	Dane, reguły lub narzędzia	czeslaw/wprost.mjs	216,218,221,223,225,345,366	// 8. Rekord na jednym dystansie: kiedy, w ile, czy poprawiony, czy złamany czas.
+Wyzwania i sezony	Dane, reguły lub narzędzia	czeslaw/zespol.mjs	10,37,48	ranking:/\b(najwiecej|najmniej)\b.*\b(kilometr\w*|km|biega\w*|przebieg\w*|nabieg\w*)|\bkto\b.*\
+Medale	Prezentacja	design3/obszary.css	26,28,61,62,63,66,67,92	zostaje jasny. Zdobyta odznaka stoi na jasnej karcie jak reszta kolekcji. */
+Doświadczenie	Dane, reguły lub narzędzia	design3/share.mjs	31,45,53,62	ontext('2d'),bok=w*.064,poziom=w>h
+Eksport	Dane, reguły lub narzędzia	design3/share.mjs	77,135	export function share(p,kategoria,pola,scena='tor'){
+Miasto i ulice	Dane, reguły lub narzędzia	diagnostyka.mjs	52	e|panel-ulicy)|^akcje/,'Miasto Dobra'],
+Medale	Dane, reguły lub narzędzia	diagnostyka.mjs	53	[/^(heritage\/|odznaki|port-heritage)/,'Heritage'],
+Medale	Dane, reguły lub narzędzia	dziennik-aktywnosci.mjs	6	rze licznik kilometrów, odznaki ani akcje. Formę i obciążenie liczy forma.mjs.
+Medale	Dane, reguły lub narzędzia	dziennik.mjs	2	muje deklaracji źródła, odznak ani celu zbiórki w rekordzie.
+Rekordy	Dane, reguły lub narzędzia	dziennik.mjs	2,88	znak ani celu zbiórki w rekordzie.
+Rekordy	Dane, reguły lub narzędzia	forma.mjs	5	iążenie, forma, profil, rekordy i sygnały. Same obliczenia na wpisach dziennika, bez bazy i bez zegara. Metodologia: do
+Rekordy	Dane, reguły lub narzędzia	fundament/mapy.mjs	11	atkowo ogranicza liczbę rekordów. Brak lub odmowa to brak danych. Rola jest warunkiem wstępnym. Osobowość, relacja, zgo
+Rekordy	Dane, reguły lub narzędzia	genesis/baza-v4.mjs	31	0e014cf1042b','migracja.rekord',1,NULL,'system','system',1797840000016,'{\"klucz\":\"konto/ola\",\"skrot\":\"aaaaaaaaaa
+Doświadczenie	Dane, reguły lub narzędzia	genesis/dostawca-biegamy.mjs	192	k:{podmiot:d.sub,wygasa,poziom:d.aal,...(hasla.length?{kiedy:Math.min(teraz,Math.max(...hasla))}:{}),
+Rekordy	Dane, reguły lub narzędzia	genesis/genesis.mjs	176,890,893,894,923,926,927,928,932,935,936,951	else if(typ==='migracja.rekord')q('INSERT INTO g_migracje VALUES(?,?,?,?)').run(dane.zrodlo,dane.klucz,dane.skrot??WYMA
+Rekordy	Dane, reguły lub narzędzia	genesis/migracja.mjs	5,6,26,30,37,39,48,50,58,60,66,71,72,73,74,77,78,82,93,97,98,102,103,115,118,120,139,142,148,155,177	óbna migracja wyłącznie rekordów syntetycznych. Plan jest czystą funkcją źródła,
+Wyzwania i sezony	Dane, reguły lub narzędzia	genesis/most-one.mjs	14	',ocenaSerii:'treningi',sezon:'treningi',komentuj:'treningi',rejestrFit:'treningi',
+Doświadczenie	Dane, reguły lub narzędzia	genesis/uwierzytelnienie.mjs	9,15,23,25,36,37,97,137,139,140,153,156,175,176,188	d) -> {podmiot, wygasa, poziom?, kiedy?, znak?} albo null
+Rekordy	Dane, reguły lub narzędzia	genesis/zdarzenia.mjs	11,93,106	// rekordów i decyzje „wymaga potwierdzenia” nie mogą się zmienić dlatego, że One dostał później n
+Medale	Dane, reguły lub narzędzia	genesis/zrodla.mjs	31	d('odznaki','heritage',['one','world'],'heritage/historia.mjs','ustalone','medale i los-medalu w O
+Wyzwania i sezony	Dane, reguły lub narzędzia	genesis/zrodla.mjs	32	d('wyzwania','heritage',['one'],'heritage/postep.mjs','ustalone','wyzwania w one/serwer.mjs'),
+Miasto i ulice	Dane, reguły lub narzędzia	glos.mjs	11	dobro:'Miasto Dobra łączy bieganie z pomocą. Każda akcja ma własne zasady. Podczas pokazu niczego nie
+Doświadczenie	Dane, reguły lub narzędzia	glos.mjs	110,173,265,300	=>{},sterowanie=true,poEmisji=()=>{}}){
+Medale	Dane, reguły lub narzędzia	heritage/audyt-convergence.mjs	31,33	test('Medale • wspólny import, osobne pokrycie historii',async t=>{
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/audyt-convergence.mjs	38,40,41,42	test('Wyzwania • identyfikatory, okres i progi archiwalne zgodne',async t=>{
+Rekordy	Dane, reguły lub narzędzia	heritage/audyt-genesis.mjs	104	for(const z of stara.rekordy)if(z.rodzaj==='zgoda')z.zakresy=['plan','treningi','tetno','odczucia','zywienie','wizyt
+Medale	Dane, reguły lub narzędzia	heritage/ciaglosc.mjs	2,15,80,87,90,105,111	ria,zmiany,nieustalone},medale){
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/ciaglosc.mjs	81,84,85,86,88,103,104	const info=await api('wyzwania')
+Doświadczenie	Dane, reguły lub narzędzia	heritage/dzielnice.mjs	1,2,7,12,15	wy bez zasobów z sieci. Poziomy są projekcją postępu.
+Miasto i ulice	Dane, reguły lub narzędzia	heritage/dzielnice.mjs	7	return `<svg class="dzielnice" viewBox="0 0 640 215" role="img" aria-label="Miasto Dobra. Wybudowano ${poziom} z 4
+Medale	Prezentacja	heritage/galeria.mjs	6,16,35,45,50,59,63,69,77,92,109,149,160,161	share(p,'Moja odznaka',[['Odznaka',b.name]],'dzien')
+Eksport	Prezentacja	heritage/galeria.mjs	6	share(p,'Moja odznaka',[['Odznaka',b.name]],'dzien')
+Doświadczenie	Prezentacja	heritage/galeria.mjs	122	el(a,'small',b.cat+(b.poziom?' · poziom '+b.poziom:''))
+Medale	Dane, reguły lub narzędzia	heritage/historia.mjs	17,20,22,43,78,87	utworzTabeleOdznak(db)
+Rekordy	Dane, reguły lub narzędzia	heritage/magazyn.mjs	11,79,81,94,110,112,121,190,194	mentarzy ani zgłoszeń w rekordzie rodzica.
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/most.mjs	1,23,47,157,186,187,189	import {sezon} from './sezony.mjs'
+Medale	Dane, reguły lub narzędzia	heritage/most.mjs	14,23,45,46,50,72,90,162,185,187,190	t {historia,utworzTabeleOdznak} from './historia.mjs'
+Miasto i ulice	Dane, reguły lub narzędzia	heritage/most.mjs	122,124,126	wynik.udzialUlica=!!porty.organizator.udzial
+Medale	Dane, reguły lub narzędzia	heritage/odbior.mjs	132	ięcie, jedna aktywność, odznaka i wkład 5000 m')
+Medale	Dane, reguły lub narzędzia	heritage/one.mjs	6	// dla reguł odznak. Odróżniamy brak informacji od świadomie wybranego biegu.
+Miasto i ulice	Dane, reguły lub narzędzia	heritage/organizator.mjs	1,100,102,103,108	port {panorama} from './dzielnice.mjs'
+Medale	Dane, reguły lub narzędzia	heritage/organizator.mjs	101	lM/4))+' · '+(i<postep?'osiągnięto':'w planie')+'</li>').join('')
+Miasto i ulice	Prezentacja	heritage/panel-ulicy.html	3,5	<title>Miasto Dobra • lokalny organizator</title>
+Medale	Prezentacja	heritage/panel.js	49,195,216,228,248	atus===429)throw Error('Osiągnięto dzienny limit. Wróć jutro.')
+Wyzwania i sezony	Prezentacja	heritage/panel.js	196,201	ction miasto({mikolajki,wyzwania,przyklady}){
+Miasto i ulice	Prezentacja	heritage/panel.js	197,202	ekran.append(el('h2','Miasto Dobra'),el('p','Archiwum · bez zapisów, zbiórek i danych uczestników.'))
+Doświadczenie	Prezentacja	heritage/panel.js	212	p','pusty'),el('small','Poziom '+u.poziom),
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/postep.mjs	5,8,15,19,22,33	import {WYZWANIA} from '../../supabase/functions/_shared/wyzwania.mjs'
+Medale	Dane, reguły lub narzędzia	heritage/postep.mjs	8	ort {wyzwania} from '../odznaki.mjs'
+Doświadczenie	Dane, reguły lub narzędzia	heritage/postep.mjs	78	{...m.sumaMiasta(ulice),poziomy:ulice.map(m.poziomUlicy)}
+Medale	Dane, reguły lub narzędzia	heritage/proba-migracji.mjs	2,30,35,50,53	ort {wyzwania} from '../odznaki.mjs'
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/proba-migracji.mjs	2,31,48	import {wyzwania} from '../odznaki.mjs'
+Rekordy	Dane, reguły lub narzędzia	heritage/proba-migracji.mjs	7	kt przejścia, wyłącznie rekordy oznaczone jako syntetyczne. Bez połączenia z Supabase.
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/przeniesienie.mjs	9	ypy=['tablica','próba','wyzwanie','world']
+Rekordy	Dane, reguły lub narzędzia	heritage/przeniesienie.mjs	14,22,23,25,26	const rekordy=new Map()
+Medale	Dane, reguły lub narzędzia	heritage/przyklad-archiwum.mjs	1,15,17	ort {wyzwania} from '../odznaki.mjs'
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/przyklad-archiwum.mjs	1,18	import {wyzwania} from '../odznaki.mjs'
+Medale	Dane, reguły lub narzędzia	heritage/reguly.mjs	7,16,18,20,22,25,26,66,67,93,95,97	alog,wyzwania} from '../odznaki.mjs'
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/reguly.mjs	7,24,65	import {katalog,wyzwania} from '../odznaki.mjs'
+Doświadczenie	Dane, reguły lub narzędzia	heritage/reguly.mjs	26	({...b,src,plik,lokalna,poziom:grafiki.bmOdznakaPoziom(b.id)?.poziom??null,
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/sezony.mjs	2	export function sezon(aktywnosci,t,pon){
+Doświadczenie	Dane, reguły lub narzędzia	heritage/sezony.mjs	12,15	const xp=[...dni].filter(d=>d.startsWith(rok)).length*10
+Medale	Dane, reguły lub narzędzia	heritage/spolecznosc.mjs	49	'&&!z.typ.startsWith('__badge__'))
+Rekordy	Dane, reguły lub narzędzia	heritage/starty.mjs	14,36,38	,stan:null,wynikMs:null,rekord:false})
+Miasto i ulice	Dane, reguły lub narzędzia	heritage/ulica-one.mjs	6,17,25	// Ulica Miasta Dobra liczona z dzienników One. Składa gotowe części Heritage: licznik i zachowanie sumy
+Miasto i ulice	Prezentacja	heritage/ulica-scena.mjs	1,12	// Ulica Miasta Dobra na ekranie One: droga rośnie z kilometrami, a po drodze stają kolejne miejsca. Rys
+Miasto i ulice	Prezentacja	heritage/wspolny.mjs	18,24,51,56,271,279,285,288,292,302,312,320,337,339,341,346,398	const {scenaUlicy,MIEJSCA}=await import('./ulica-scena.mjs'),s=el(root,'section','','um')
+Medale	Prezentacja	heritage/wspolny.mjs	61,277,421,425,427,430,436,438,442,444,453,462,485,493,509,521,523,527,532,533,554,563,571,634,646,694,695,696,698,699,703,714	,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
+Rekordy	Prezentacja	heritage/wspolny.mjs	244,257	'wynik','Z wynikiem'],['rekord','Rekordy życiowe'],['DNF','DNF'],['DNS','DNS']])
+Doświadczenie	Prezentacja	heritage/wspolny.mjs	374,392,394,414,479,480,482,496,499	el(a,'p',u.stan+(u.poziom?' · poziom '+u.poziom:''))
+Wyzwania i sezony	Prezentacja	heritage/wspolny.mjs	425,452,453,477,479,480,482,483,484,488,489,496,510,518,557,558,560,598,601,603	i},await api('dzien'),m.wyzwania))
+Medale	Dane, reguły lub narzędzia	heritage/wydarzenia.mjs	4	ort {wyzwania} from '../odznaki.mjs'
+Wyzwania i sezony	Dane, reguły lub narzędzia	heritage/wydarzenia.mjs	4,26	import {wyzwania} from '../odznaki.mjs'
+Doświadczenie	Dane, reguły lub narzędzia	heritage/wydarzenia.mjs	27,33,34,51	a:u.nazwa,forma:u.forma,poziom:stan.poziomy[i],cel:u.cel_km,km:u.suma_km
+Medale	Dane, reguły lub narzędzia	historia-serii.mjs	8,158,159,163	n historiaSerii(db,wpis,medal){
+Wyzwania i sezony	Dane, reguły lub narzędzia	historia-serii.mjs	39	if(typ==='sezon'){
+Medale	Dane, reguły lub narzędzia	hosting/proba-niezawodnosci.mjs	4,208,292,306,308	najwyżej raz. Punkty i odznaki porównujemy z serwerem, który przeżył to samo w spokoju. Same dane zmyślone, tylko ten
+Doświadczenie	Dane, reguły lub narzędzia	hosting/proba-niezawodnosci.mjs	208,306,308	uce((n,b)=>n+b.metry,0),xp:sp.sezon.xp,poziom:sp.sezon.poziom,odznaki:sp.historia.filter(h=>h.stan==='ważna').map(h=>h.
+Wyzwania i sezony	Dane, reguły lub narzędzia	hosting/proba-niezawodnosci.mjs	208	,b)=>n+b.metry,0),xp:sp.sezon.xp,poziom:sp.sezon.poziom,odznaki:sp.historia.filter(h=>h.stan==='ważna').map(h=>h.id).so
+Medale	Dane, reguły lub narzędzia	hosting/przejscie/strona.mjs	6	rofil compare nutrition odznaki prs races raporty wyniki wyzwania gra biegamy biegus janusz bot demo czeslaw-demo inter
+Wyzwania i sezony	Dane, reguły lub narzędzia	hosting/przejscie/strona.mjs	6	rs races raporty wyniki wyzwania gra biegamy biegus janusz bot demo czeslaw-demo intervals-callback offline wzornik')
+Rekordy	Dane, reguły lub narzędzia	hosting/przejscie/strona.mjs	58	imy to samo, jeśli taki rekord istnieje.
+Rekordy	Dane, reguły lub narzędzia	hosting/vps/gotowosc.mjs	29	skazuje na ten serwer','rekord A '+(f.konfiguracja?.domena??'')+' na '+(f.moje?.[0]??'adres serwera')+(f.adresy?.length
+Rekordy	Dane, reguły lub narzędzia	hosting/vps/obsluga.mjs	40,76,122	ie trafia do Caddy: bez rekordu DNS próbowałby na próżno zdobyć certyfikat.
+Miasto i ulice	Dane, reguły lub narzędzia	kalendarz-osoby.mjs	5	// i Miasto Dobra. Pyta tymi samymi poleceniami co ekrany, sesją tej osoby, więc nie pokaże niczego
+Wyzwania i sezony	Dane, reguły lub narzędzia	kalendarz-osoby.mjs	55	t w of studio(p,s,{typ:'wyzwania'}))if(w.od<=koniec&&w.do>=od)wpisy.push({co:'wydarzenie',id:'studio-'+w.id,dzien:w.od<
+Medale	Dane, reguły lub narzędzia	klub.mjs	29,35,109,110,111,115,129,138,146,148,151,153,159,160,469,486	import {dziennikMedali} from './los-medalu.mjs'
+Rekordy	Dane, reguły lub narzędzia	klub.mjs	189,208	by,starty:samemu.starty,rekordy:analizy.rekordy})
+Doświadczenie	Dane, reguły lub narzędzia	klub.mjs	337	dataStartu,dniWTygodniu,poziom:{p10sec:tempo,objetoscTygodniowa:km},bol:bol?{poziom:bol}:null,celCzasowy:cel})
+Wyzwania i sezony	Dane, reguły lub narzędzia	klub.mjs	465,467	=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
+Miasto i ulice	Dane, reguły lub narzędzia	laboratorium.mjs	5	nika, odznak, planu ani Miasta Dobra.'}
+Medale	Dane, reguły lub narzędzia	laboratorium.mjs	5	trafiają do dziennika, odznak, planu ani Miasta Dobra.'}
+Rekordy	Dane, reguły lub narzędzia	lapy.mjs	1	Activity. Współrzędne i rekordy GPS zostają w pliku.
+Rekordy	Dane, reguły lub narzędzia	lokalnie.mjs	134,135,139,146,151,154,155,163	const rekord=odczyt.result===undefined?new Map():odczyt.result
+Medale	Dane, reguły lub narzędzia	los-medalu.mjs	6,7,8,33,36,38	export function dziennikMedali(db,wpis){
+Medale	Dane, reguły lub narzędzia	migracja.mjs	6	odznaki:['konta'],wydarzenia:[],relacje:['konta','znajomy']
+Medale	Dane, reguły lub narzędzia	migracja/biegi.mjs	21,87	aje rodzaj bez własnych odznak, tak jak w Heritage.
+Rekordy	Dane, reguły lub narzędzia	migracja/biegi.mjs	40,46,47,51,52,53,62,82,94,109,158,159,160,161,162,165,166,168	/ Trening z One i stary rekord to jedno, gdy łączy je numer (przeniesiony albo z tego samego zegarka), start i czas trw
+Medale	Dane, reguły lub narzędzia	migracja/mapa-zrodla.mjs	54,55,83,120	// Odznaki, wydarzenia i wyniki.
+Wyzwania i sezony	Dane, reguły lub narzędzia	migracja/mapa-zrodla.mjs	83	egulamin_at zgoda_email ranking_zgoda_at zaliczony_przez odznaka wynik_wskazany wynik_usuniety_at wynik_usuniety_powod
+Rekordy	Dane, reguły lub narzędzia	migracja/polecenie.mjs	62,69	oin(', ')+'\nPoprawione rekordy: '+raport.poprawione+
+Rekordy	Dane, reguły lub narzędzia	migracja/powrot.mjs	12,13,42,160,174	//   dopisuje brakujące rekordy, drugi raz nie dopisze nic
+Medale	Dane, reguły lub narzędzia	migracja/powrot.mjs	115,116,118,177,199	const staraOdznaka=new Set(d.achievements.map(a=>a.athlete_id+'\n'+a.badge_id)),wazna=new Map(czytaj('heri
+Rekordy	Dane, reguły lub narzędzia	migracja/proba.mjs	38	(a,n)=>a+Number(n),0)+' rekordów'})
+Rekordy	Dane, reguły lub narzędzia	migracja/przeklad.mjs	14,17,20,31,34,37,102,115,117,290,305,307,331,465	// Każdy stary rekord dostaje dokładnie jeden los. Rekord bez losu zatrzymuje przejście.
+Medale	Dane, reguły lub narzędzia	migracja/przeklad.mjs	22,27,31,174,177,185,186,187,188,290,292,294,295,296,298,299,467	ning w kalendarzu One'],odznaka:['one','odznaka z dawną datą'],znajomi:['one','znajomość'],zaproszenie:['one','oczekują
+Medale	Dane, reguły lub narzędzia	migracja/rozliczenie.mjs	17,254,255,256,260,262,263,264,266,267,400	const ZNACZNIK='__badge__'
+Rekordy	Dane, reguły lub narzędzia	migracja/rozliczenie.mjs	93,256,257,263,264,325,338,340,342,345,362,363,365,370,376,405	// Rekordy, które powstały w One i wróciły do starej bazy: w One żyją dalej u siebie, więc nie maj
+Medale	Dane, reguły lub narzędzia	migracja/stara-probna.mjs	13,104,105,106,147,148,149,150	d':'text','achievements.badge_id':'text','akcja_biegi.dystanse_km':'integer[]','trainings.steps':'jsonb','akcje.konta_t
+Rekordy	Dane, reguły lub narzędzia	migracja/wczytaj.mjs	68,69,71,75,78,79,84,148,149,157,227,281,284,307,308,309	const rekordy=[],decyzje=[],kluczZgody=(o,t)=>'zgoda/'+org+'/'+o.konto+'/'+t
+Medale	Dane, reguły lub narzędzia	migracja/wczytaj.mjs	225,253,254,255,256	e:0,brawa:0,pojedynki:0,odznaki:0},dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+Rekordy	Dane, reguły lub narzędzia	moduly.mjs	31	// Zapisane wyprawy i rekordy World, drużyny po kodzie i wspólny start. Poza laboratorium nie ma ich serwer, a w bazi
+Doświadczenie	Dane, reguły lub narzędzia	moduly.mjs	33	wyborze koloru awatara poziom sezonu',zapisuje:'wyprawę z punktem wznowienia, ulubione trasy, odwiedzone miejsca, czas
+Wyzwania i sezony	Dane, reguły lub narzędzia	moduly.mjs	33	e koloru awatara poziom sezonu',zapisuje:'wyprawę z punktem wznowienia, ulubione trasy, odwiedzone miejsca, czasy i kod
+Miasto i ulice	Dane, reguły lub narzędzia	moduly.mjs	34,35,36,37	organizacji, na ekranie Miasta Dobra. Bez stron publicznych, drużyn, sponsorów i płatności.
+Medale	Dane, reguły lub narzędzia	odbior.mjs	4	:'Dzień i trening',HER:'Odznaki i wydarzenia',ORG:'Organizacje',BIZ:'Studio i trenerzy',NEXT:'Wiesław',WORLD:'World',DA
+Medale	Dane, reguły lub narzędzia	odznaki.mjs	15,17,29,30,31,32	const katalog=plik('js/odznaki-katalog.js')
+Wyzwania i sezony	Dane, reguły lub narzędzia	odznaki.mjs	23,25	fragment(/const WYZWANIA = \[[\s\S]*?\n\];/),
+Rekordy	Dane, reguły lub narzędzia	odznaki.mjs	44,46,47	const rekord={logged_at:new Date(w.utc).toISOString(),distance_km:w.metry/1000,
+Wyzwania i sezony	Dane, reguły lub narzędzia	okres.mjs	26,27,78,87,113,114,115,116,119,120	if(okres==='sezon'){
+Eksport	Prezentacja	panel.mjs	126	share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],
+Medale	Prezentacja	panel.mjs	230,263,298,423,465,472,839,1178,1248,1259,1260,1261,1262	Odznaki:'M8 11 3 2h6l3 5 3-5h6l-5 9M6 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0',
+Miasto i ulice	Prezentacja	panel.mjs	231,264,298,423	'Miasto Dobra':'M2 21V9h6V3h8v9h6v9ZM8 9v12m8-9v9',
+Wyzwania i sezony	Prezentacja	panel.mjs	235,263,301,423,772	Wyzwania:'M3 21V3l17 5-17 6',
+Rekordy	Prezentacja	panel.mjs	423	if(['teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kale
+Medale	Dane, reguły lub narzędzia	plan-importu.mjs	2	izuje trainings, logów, odznak ani planu trenera.
+Medale	Dane, reguły lub narzędzia	plan-zawodnika.mjs	166	// Dla reguł odznak: rodzaj biegu podany przez zawodnika albo wynikający z planu. Wpis bez rodzaju nie ma tu
+Medale	Dane, reguły lub narzędzia	platforma.mjs	835	nim dałyby kilometry i odznaki, których nikt nie zdobył.
+Doświadczenie	Dane, reguły lub narzędzia	podcast.mjs	74,77,78,79,112,113,116,123	ię po Stop. Odwołujemy emisję, zachowujemy historię decyzji.
+Miasto i ulice	Dane, reguły lub narzędzia	pokaz.mjs	2	ub:'Społeczność',dobro:'Miasto Dobra',koniec:'Twój pierwszy krok'}
+Doświadczenie	Dane, reguły lub narzędzia	pokaz.mjs	127	sterowanie:false,poEmisji:ok=>koniec?.(ok)})
+Rekordy	Dane, reguły lub narzędzia	porownywarka.mjs	5,23,37,41,79	KATEGORIE=['kilometry','rekordy']
+Medale	Dane, reguły lub narzędzia	powiadomienia-sw.js	4	,osiagniecia:'Masz nową odznakę albo cel.',konto:'Jest zmiana na Twoim koncie.'}
+Rekordy	Dane, reguły lub narzędzia	profil-sportowy.mjs	20,30	profilSportowy(db,{plan,rekordy,starty}){
+Rekordy	Dane, reguły lub narzędzia	przebieg.mjs	32,60,64,66,162	const typy=[],rekordy=[],lapy=[],sesje=[],zdarzenia=[]
+Medale	Dane, reguły lub narzędzia	przypiecia.mjs	6	s/styl-biegamy.css','js/odznaki-katalog.js','kalendarz.html','logo_transparent.png','one/czeslaw/lokalne.mjs',
+Rekordy	Dane, reguły lub narzędzia	rekordy.mjs	1,2	// Rekordy na każdym dystansie, z podziałem na to, skąd pochodzi wynik. Same obliczenia, bez bazy
+Wyzwania i sezony	Dane, reguły lub narzędzia	rekordy.mjs	11,12,18,27,28	// Sezon biegowy liczymy od 1 listopada: jesienne starty kończą sezon, a zimowe przygotowanie zacz
+Doświadczenie	Dane, reguły lub narzędzia	samodzielny.mjs	78	m,czas:q.cel,bol:q.bol?{poziom:q.bol}:null})
+Rekordy	Dane, reguły lub narzędzia	samodzielny.mjs	182	la kalendarza zawodów i rekordów. Drugiej tabeli startów nie ma.
+Rekordy	Dane, reguły lub narzędzia	serwer.mjs	26	aly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendar
+Wyzwania i sezony	Dane, reguły lub narzędzia	serwer.mjs	26,70,74,303,386,389,391,491	k-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu
+Miasto i ulice	Dane, reguły lub narzędzia	serwer.mjs	37,62,63,65,321,426	izator: strony wydarzeń Miasta Dobra (heritage/organizator.mjs). Dziś żaden gospodarz go nie podaje, powód jest w modul
+Medale	Dane, reguły lub narzędzia	serwer.mjs	58,95,128,177,178,185,389,496	// Rodzaj biegu dla odznak: ten sam, który zawodnik widzi w dzienniku.
+Doświadczenie	Dane, reguły lub narzędzia	serwer.mjs	74,76	const poziom=sezon(aktywnosci(m.zmiany,t),t,'').poziom
+Wyzwania i sezony	Dane, reguły lub narzędzia	sezon.mjs	1,2,12,19	// Propozycja sezonu: tygodnie i bloki liczone wstecz od najważniejszego startu. Same obliczenia, bez bazy i
+Rekordy	Prezentacja	signature.css	281,282,283	.sig-rekord{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:10px 0;border-t
+Wyzwania i sezony	Prezentacja	signature.css	297,298,299,301	main .wyzwania-hv h3{margin:0 0 6px;display:flex;align-items:center;gap:10px}
+Medale	Prezentacja	signature.css	322,323,324,325,326,327,328	/* Ostatnie odznaki: medale w rzędzie, na telefonie przewijane palcem */
+Miasto i ulice	Prezentacja	signature.css	430	/* Ulica Miasta Dobra */
+Wyzwania i sezony	Prezentacja	signature.mjs	9	9-5 9 5v13M9 21v-7h6v7',puchar:'M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3c0 4 1 6 4 6m10-6h4c0 4-1 6-4 6m-5 4v6m-4 0h8',zegar:'M1
+Doświadczenie	Prezentacja	signature.mjs	30,33	(p,tytul,{znak,klasa='',poziom='h2'}={}){
+Rekordy	Dane, reguły lub narzędzia	silownia.mjs	1,30	estawy, wykonane serie, rekordy. Same obliczenia. Kilogramów nie przeliczamy na kilometry ani na punkty obciążenia bieg
+Rekordy	Dane, reguły lub narzędzia	spis.mjs	68	mjs. Test nie odczytuje rekordów produkcji.')
+Doświadczenie	Dane, reguły lub narzędzia	studio/arena.mjs	1	każda osoba na własnym poziomie. Liczy się procent własnego celu, a nie prędkość.
+Wyzwania i sezony	Dane, reguły lub narzędzia	studio/arena.mjs	137,138	// Sezon areny: ostatnie 90 dni. Punktem jest procent własnego celu, więc początkujący i zaawansow
+Rekordy	Dane, reguły lub narzędzia	studio/asystent.mjs	71	for(const r of x.rekordy.filter(r=>r.ciezar).sort((a,b)=>b.ciezar.wartosc-a.ciezar.wartosc).slice(0,3))f('Najwię
+Wyzwania i sezony	Prezentacja	studio/ekran/arena.mjs	10,19,49,51,52	const [kl,min,sezon]=await Promise.all(['WM'.includes(n.kim)?n.os('klienci'):n.kim==='T'?n.os('podopieczniStu
+Doświadczenie	Prezentacja	studio/ekran/arena.mjs	19	zyn.':'Każdy na własnym poziomie: liczy się procent własnego celu.')
+Wyzwania i sezony	Prezentacja	studio/ekran/firma.mjs	34	n.karta(s,'Wydarzenia i wyzwania klubu')
+Wyzwania i sezony	Prezentacja	studio/ekran/klient.mjs	1,207,208,212	jęcia na żywo i wspólne wyzwania.
+Doświadczenie	Prezentacja	studio/ekran/klient.mjs	86	const i=n.el(h,'i','',x.poziom);i.title=x.h+':00 · '+opis[x.poziom]}}
+Medale	Prezentacja	studio/ekran/klient.mjs	215	n.el(m,'p','Odznaki, pojedynki i znajomi są w Społeczności. Tu liczą się tylko wejścia do studia.')
+Doświadczenie	Prezentacja	studio/ekran/qr.mjs	75	// Poziom M ma w opisie formatu wartość 00.
+Doświadczenie	Prezentacja	studio/ekran/recepcja.mjs	268,278,284	odzaj)+' · '+nazwaZ(P,s.poziom)+(s.wlasny?' · własny':''))
+Wyzwania i sezony	Prezentacja	studio/ekran/recepcja.mjs	291,292,293,294,295	wait Promise.all([n.os('wyzwania'),n.os('ligi')]),s=n.el(m,'div','','studio-siatka'),d=dzisiaj()
+Rekordy	Prezentacja	studio/ekran/sila.mjs	40,41	gu zobaczysz tu serie i rekordy.')
+Wyzwania i sezony	Prezentacja	studio/ekran/wlasciciel.mjs	89	oszt jednej wizyty, zł',sezonowosc:'Wahania sezonowe, %'}
+Doświadczenie	Prezentacja	studio/ekran/wykresy.mjs	63	// Poziome paski z nazwą nad paskiem: nazwy zajęć i stanowisk bywają długie.
+Doświadczenie	Dane, reguły lub narzędzia	studio/innowacje.mjs	82	sz[h]/szczyt);return {h,poziom:p<=prog?'spokojnie':p<=75?'srednio':'tloczno',procent:p}}):[]
+Doświadczenie	Dane, reguły lub narzędzia	studio/kreator.mjs	12	wa powierzenia danych i poziom usług wymagają prawnika.']}
+Rekordy	Dane, reguły lub narzędzia	studio/lustro.mjs	90	ięc nie ma tu historii, rekordów ani uwag do ćwiczeń.
+Doświadczenie	Dane, reguły lub narzędzia	studio/mapa.mjs	25	tu('org,id,nazwa,rodzaj,poziom,opis,kroki,aktywny,wersja','Scenariusze treningowe studia, bez danych osób'),
+Wyzwania i sezony	Dane, reguły lub narzędzia	studio/mapa.mjs	31,32	studio_wyzwania:obiektu('org,id,nazwa,cel,od,do,aktywne','Wspólne wyzwania studia, bez danych osób'),
+Wyzwania i sezony	Dane, reguły lub narzędzia	studio/modele.mjs	6,7,9,29	ale:14500,kosztWizyty:4,sezonowosc:15})
+Rekordy	Dane, reguły lub narzędzia	studio/ruch.mjs	2,5,71,182	wnia.mjs (nazwy, sesje, rekordy, szacunek i progresja). Tu nie powstają drugie wzory na to samo.
+Doświadczenie	Prezentacja	studio/scenariusze.mjs	5,9,10,11,12,13,14,15,16,17,18,31,38,42	'mobilnosc','mieszany'],POZIOMY=['start','sredni','mocny']
+Rekordy	Prezentacja	studio/scenariusze.mjs	17	, łydki. Bez bólu i bez rekordów.',kroki:[k('Kostki i łydki',4,2,'Małe ruchy, pełny zakres.'),k('Biodra',6,2,'Tylko tak
+Rekordy	Dane, reguły lub narzędzia	studio/sila.mjs	7,9,170,284	j chwili. Bez historii, rekordów, uwag i nazwy własnego planu
+Wyzwania i sezony	Dane, reguły lub narzędzia	studio/symulator.mjs	2	ego wynik nie trafia do sezonu areny ani do dziennika jako pomiar.
+Rekordy	Dane, reguły lub narzędzia	studio/wieslaw.mjs	2	zdrowia, pieniędzy ani rekordów.
+Wyzwania i sezony	Dane, reguły lub narzędzia	studio/zywe.mjs	1,26,27,160,163,164,168,170,171,174,175,178,179,180	wyników, podsumowanie, wyzwania i ligi studiów.
+Medale	Dane, reguły lub narzędzia	studio/zywe.mjs	2,3	ją do dziennika sportu, odznak ani akcji.
+Doświadczenie	Prezentacja	styl.css	165,166,167	dialog.emisja{background:#16161b;border:1px solid #44444f;border-radius:16px;padding:24px;color:white;m
+Medale	Prezentacja	styl.css	438,439,440,441,442,443,444,445,446,447	main[data-ekran=Odznaki]>.wiersz:has(input[type=search]){background:var(--papier);padding:16px;border-radius:12
+Miasto i ulice	Prezentacja	styl.css	451,452,453,464	main[data-ekran="Miasto Dobra"]{max-width:980px}
+Doświadczenie	Dane, reguły lub narzędzia	supabase-test/odbior.mjs	91	inny+'.'+p,'podniesiony poziom':h+'.'+b64({...d,aal:'aal2'})+'.'+p,'podpis kluczem publicznym':hs(d),'bez podpisu':b64(
+Rekordy	Dane, reguły lub narzędzia	syntetyczny-fit.mjs	7,10,11,20,21	const rekordy=[64,0,0,0,0,1,0,1,0,0,4,65,0,0,19,0,pola.length,...pola.flat()]
+Doświadczenie	Dane, reguły lub narzędzia	szlaki.mjs	3,22	t function szlakiOne(db,poziom=()=>1){
+Medale	Dane, reguły lub narzędzia	szlaki.mjs	50	ength===z.n&&z.n>1)stan.trofea=[...new Set([...(stan.trofea??[]),z.n])]
+Rekordy	Dane, reguły lub narzędzia	szlaki.mjs	56,58	const rekordy=new Map(stan.duchy.map(d=>[d.szlak,d]))
+Wyzwania i sezony	Dane, reguły lub narzędzia	szlaki.mjs	64	stan.ranking=db.prepare(`WITH wyniki AS (
+Rekordy	Dane, reguły lub narzędzia	teczka.mjs	5	s,wynikMozliwy} from './rekordy.mjs'
+Medale	Dane, reguły lub narzędzia	telefon.mjs	91	p',n===16?'Cel tygodnia osiągnięty.':n?'Wracamy do ostatniego zapisu.':'Dwie serie po osiem powtórzeń. Bez kamery.')
+Doświadczenie	Dane, reguły lub narzędzia	trening-tekst.mjs	15,137,156,160,166,193	const poziom0=(t,znaki)=>{
+Doświadczenie	Dane, reguły lub narzędzia	trening.mjs	7,9,10,11,12,13,14,50,55,57,94,96,97,98,100,101,116,118,119,124,133	czasowym zapisie planu. poziom to umowna wysokość na wykresie.
+Medale	Dane, reguły lub narzędzia	ustawienia-powiadomien.mjs	4,7	dynki'],['osiagniecia','Odznaki, cele i wyzwania'],['konto','Konto, trener i zgody']]
+Wyzwania i sezony	Dane, reguły lub narzędzia	ustawienia-powiadomien.mjs	4,7	iecia','Odznaki, cele i wyzwania'],['konto','Konto, trener i zgody']]
+Wyzwania i sezony	Dane, reguły lub narzędzia	warsztat.mjs	7	od jednego treningu po sezon. Szkic nie zna żadnego zawodnika i nikt poza trenerem go nie widzi.
+Doświadczenie	Dane, reguły lub narzędzia	warsztat.mjs	164	Tygodniu:q.dniWTygodniu,poziom:{p10sec:q.tempo,objetoscTygodniowa:q.km},bol:q.bol??null,celCzasowy:q.czas})
+Rekordy	Prezentacja	widok-analizy.mjs	81,82,84,85,91,99,100,104,108,114,116,117,119,243,246	function czescRekordow(r,x,cel,{el,przycisk,lista,api},odswiez){
+Eksport	Prezentacja	widok-analizy.mjs	91	if(pierwszy&&!cel)share(l,'Rekord życiowy',[['Czas',czas(pierwszy.czas)],['Dystans',w.dystans]])
+Eksport	Prezentacja	widok-czeslawa.mjs	129	.osobowosc==='asystent')share(d,'Wiesław',[['Po treningu',puenta]],'bieg')
+Rekordy	Prezentacja	widok-obecnosci.mjs	10	'rozmowa-o-obciazeniu','rekord','podsumowanie-tygodnia','zmiana-regularnosci'],
+Wyzwania i sezony	Prezentacja	widok-okresu.mjs	6,8,16,37,58,60	import {osSezonu,ukladSezonu} from './widok-sezonu.mjs'
+Medale	Prezentacja	widok-osoby.mjs	4,5,22,36,38,57,75	by przejść z profilu do odznak.
+Wyzwania i sezony	Prezentacja	widok-osoby.mjs	5	'Profil','Społeczność','Wyzwania','Pojedynki','Cele','Starty','Odznaki']
+Rekordy	Prezentacja	widok-osoby.mjs	44,46,51,59	'sig-dwa'),r=karta(dwa,'Rekordy',{znak:'start'}),znane=an?.rekordy.filter(w=>w.wyniki.length)??[]
+Wyzwania i sezony	Prezentacja	widok-planu.mjs	289,334,336,337,338,340,346,347,355	res,'summary','Miesiąc, sezon i zmiana wielu treningów')
+Eksport	Prezentacja	widok-planu.mjs	357	share(karta,nazwa,[...(b.metry&&!b.bezDystansu?[['Bieg',km(b.metry)]]:[]),['Treningi',String(su
+Medale	Prezentacja	widok-planu.mjs	364	kilometrów, ale nie do odznak za rodzaj treningu.')
+Medale	Prezentacja	widok-pomiaru.mjs	85	.nr>=3000)el(panel,'p','Osiągnięto limit wpisów dla tego biegu. Historia pozostaje dostępna.')
+Rekordy	Prezentacja	widok-przebiegu.mjs	192,195,196,198	e kliknięcie i idzie do rekordów treningowych, nigdy do zawodów.
+Rekordy	Prezentacja	widok-rekordow.mjs	1,14,16,18,21,31	YSTANSE,ZRODLA} from './rekordy.mjs'
+Wyzwania i sezony	Prezentacja	widok-rekordow.mjs	32,33,35,37,38,39	if(k.sezon&&k.sezon!==k.zyciowy)wiersz('Najlepszy w tym sezonie',k.sezon)
+Medale	Prezentacja	widok-rozmow.mjs	7,276,277,281,298	e jest za duże.','429':'Osiągnięto dzienny limit. Spróbuj jutro.','423':'Ta wiadomość czeka na decyzję moderatora.','50
+Wyzwania i sezony	Prezentacja	widok-rozmow.mjs	276	gnięte cele','Ukończone wyzwanie':'Ukończone wyzwania','Zaproszenie do pojedynku':'Zaproszenia do pojedynku','Rozstrzyg
+Rekordy	Prezentacja	widok-samodzielny.mjs	145	const {rekordy,profil}=await api('analiza',{}),w=rekordy.find(x=>x.dystans==='10 km')?.wyniki.find(x=>
+Wyzwania i sezony	Prezentacja	widok-sezonu.mjs	1,5,8,9,10,13,35,37,38,50,66,68,70	import {ulozSezon} from './sezon.mjs'
+Rekordy	Prezentacja	widok-silowni.mjs	3,5,12,108,110,112	ort {CWICZENIA,objetosc,rekordy,progresja} from './silownia.mjs'
+Rekordy	Prezentacja	widok-sportowy.mjs	6,36,37,75,90,91	const rekord=r=>r?.czas?czas(r.czas)+' · '+ZRODLA[r.skad]+(r.dzien?' · '+dzienPl(r.dzien)+' '+r.dzien
+Rekordy	Prezentacja	widok-startow.mjs	101,102,104,105	if(x.rekordy.length){
+Medale	Prezentacja	widok-startow.mjs	117,143	.cel)+(w.wynik<=w.cel?' osiągnięty':' nieosiągnięty'):'',w.skad==='organizator'?'potwierdzony przez organizatora w Bieg
+Wyzwania i sezony	Prezentacja	widok-startow.mjs	247	th)pusty(miejsce,{znak:'puchar',tytul:'Nie ma zaplanowanych startów.'})
+Miasto i ulice	Prezentacja	widok-startu.mjs	149	heritage')&&!zamkniety('Miasto Dobra'))l.push(['miasto','Miasto Dobra','Kilometry, które budują ulice',()=>otworz('Mias
+Rekordy	Prezentacja	widok-startu.mjs	239,258,266,268,269,271	ziennik, cel tygodnia i rekordy liczą tylko prawdziwe biegi.')
+Eksport	Prezentacja	widok-startu.mjs	271,276	else if(rekord)share(stan,'Rekord życiowy',[['Dystans',rekord.dystans],['Czas',czas(rekord.wyniki[0].czas)]])
+Medale	Prezentacja	widok-startu.mjs	273,276,326	n,'p',metry>=a.cel?'Cel osiągnięty':'Do celu · '+km(a.cel-metry))
+Eksport	Prezentacja	widok-treningow.mjs	199	share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[
+Doświadczenie	Prezentacja	widok-treningu.mjs	33	(w.dataset,{rola:x.rola,poziom:x.poziom??'',szerokosc:x.szerokosc})
+Medale	Prezentacja	widok.mjs	13,38,59,61,987,989,990,994,995,1002,1003,1005,1010,1012,1017,1032,1054,1291,1311	import {odznaki} from '/katalog.js'
+Miasto i ulice	Prezentacja	widok.mjs	59,1286,1289,1311	','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
+Wyzwania i sezony	Prezentacja	widok.mjs	59,289,292	racja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
+Doświadczenie	Prezentacja	widok.mjs	1032,1033	const poziom=window.bmOdznakaPoziom(o.id)
+Wyzwania i sezony	Dane, reguły lub narzędzia	world/atlas.mjs	18	['trening','zawody','wyzwanie','interwaly','plan','progresja','fartlek','marsz','ciagly','moc'].includes(z.format)&&
+Doświadczenie	Dane, reguły lub narzędzia	world/audio-world.mjs	31,32,41	function impuls(hz,czas,poziom,ton=false){
+Medale	Dane, reguły lub narzędzia	world/gra.mjs	209	z uwzględnieniem chwili osiągnięcia celu.
+Wyzwania i sezony	Prezentacja	world/index.html	21,29,56	ue="dzien">Widok dnia · wyzwanie wirtualne</option><option value="123">Ze Świetlika na przełęcz · 2,4 km</option><optio
+Doświadczenie	Prezentacja	world/index.html	49	io</option><option>Transmisja</option></select></label>
+Wyzwania i sezony	Dane, reguły lub narzędzia	world/kolekcja.mjs	123,125,126,127,128,129	let sezon
+Medale	Dane, reguły lub narzędzia	world/postac.mjs	242,252	const medal=owal(tulow,0xffbd3d,0,.32,-.16,.042,.044,.014)
+Rekordy	Dane, reguły lub narzędzia	world/start.mjs	13,21,22,23,24,148,481,569,606,630,633	ew Map(),best=new Map(),rekordy=new Map()
+Wyzwania i sezony	Dane, reguły lub narzędzia	world/start.mjs	174,252,575,756	$('format').value='wyzwanie'
+Doświadczenie	Prezentacja	world/styl.css	224,225	.gra[data-uklad=Transmisja] header{background:var(--ink);border-bottom:4px solid var(--brand)}
+Doświadczenie	Dane, reguły lub narzędzia	world/swiat.mjs	325,661,663,686,690,698,719,720,774,775,776,777,781,782,783,784,785,904	-ostatnieOdbicie<.13*(1+poziom*2))return
+Wyzwania i sezony	Dane, reguły lub narzędzia	world/swiat.mjs	794	>0?'Kurz':polska&&opcje.sezon==='Zima'?'Śnieg':polska&&opcje.sezon==='Jesień'?'Liście':'Pogodnie'
+Rekordy	Dane, reguły lub narzędzia	world/trasy.mjs	27,30	tion komunikat(rodzaj,s,rekord){
+Wyzwania i sezony	Dane, reguły lub narzędzia	world/trasy.mjs	29	if(rodzaj==='wyzwanie')return s.monety>=12?'Wyzwanie zaliczone!':'Zabrakło obręczy: '+(12-s.monety)
+Doświadczenie	Dane, reguły lub narzędzia	world/zycie.mjs	140,144,148,152,158,159,163,165	let poziom=0,czas=0,proby=0,spoznione=0,okna=0,spokoj=0,blokada=0,cel=34
+Rekordy	Dane, reguły lub narzędzia	zawody.mjs	19,103,149	db,{terminy,plan,starty,rekordy}){
+Wyzwania i sezony	Dane, reguły lub narzędzia	zespol-trenera.mjs	9,130,131,318	grupy, notatki i bloki sezonu.
+Miasto i ulice	Dane, reguły lub narzędzia	zywe/obsada.mjs	5	// Ulica Miasta Dobra: liczy się z dzienników od czwartego tygodnia przed dniem budowy. Daty zapisuje st
+Miasto i ulice	Dane, reguły lub narzędzia	zywe/serwer.mjs	42	.mjs. ulica: opis ulicy Miasta Dobra (heritage/ulica-one.mjs).
+Medale	Dane, reguły lub narzędzia	zywe/tydzien.mjs	165	'Społeczność i odznaki':async id=>{const s=await her(id,{typ:'sport'});return {biegow:s.biegi.length,metry:sum
+Miasto i ulice	Dane, reguły lub narzędzia	zywe/tydzien.mjs	222,277	sprawdz('ulica','Miasto Dobra',{metry:oczekiwanaUlica(),procent:Math.floor(oczekiwanaUlica()/ulica.okno.celM*100
+Miasto i ulice	Dane, reguły lub narzędzia	zywe/zycie.mjs	187	aUlicy=id=>zawodnik(id,'udzialUlica',{id:ulica.id,op:'dolacz',zgoda:true})
+Medale	Dane, reguły lub narzędzia	zywe/zycie.mjs	310,393,394,397,398	// Odznaki liczą się przy odczycie sportu, więc co tydzień każdy zagląda do swojej kolekcji.

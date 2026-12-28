@@ -142,6 +142,8 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
   }
 
   // --- Zwykły dzień.
+  const razem=[TRENER,'kasia']
+  const wspolny=(id,d)=>!!PODOPIECZNI.kasia&&razem.includes(id)&&d===dodaj(ulica.okno.start,19)
   const wersjaPlanu=async cel=>(await trener('tydzienPlanu',{cel}))?.wersje?.trener??0
   // Trener układa plan dwa tygodnie naprzód. Marcie tylko tydzień, więc jej plan zaraz się skończy i poranny przegląd ma to powiedzieć.
   async function zaplanujTydzien(cel,od){
@@ -150,7 +152,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
     let wersja=await wersjaPlanu(cel)
     const k=fala(numer(od))
     for(const [i,w] of o.tydzien.entries())if(w){
-      const metry=w.odcinki||w.metry===null?w.metry:Math.round(w.metry*k/500)*500
+      const metry=wspolny(cel,dodaj(od,i))?20000:w.odcinki||w.metry===null?w.metry:Math.round(w.metry*k/500)*500
       const r=await trener('zlecBieg',{cel,id:null,data:dodaj(od,i),typ:w.typ,metry,wersja,...(w.minuty?{minuty:w.minuty}:{}),...(w.odcinki?{odcinki:w.odcinki}:{}),...(w.opis?{opis:w.opis}:{})})
       if(r)wersja=r.wersja
     }
@@ -158,6 +160,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
   const zaniedbuje=(id,d,ostatni)=>!!PODOPIECZNI[id].zanik&&d>dodaj(ostatni,-PODOPIECZNI[id].zanik)
   function wykonanie(id,d,ostatni){
     const o=PODOPIECZNI[id],w=o?.tydzien[dzienTygodnia(d)]
+    if(wspolny(id,d))return w
     if(!w||w.typ==='Dzień wolny')return null
     return los(id,d,'idzie')<(zaniedbuje(id,d,ostatni)?.25:o.pewnosc)?w:null
   }
@@ -169,7 +172,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
       await zawodnik(id,'zapiszAktywnosc',{id:id32(id,d,'akt'),wersja:0,rodzaj:w.typ==='Mobilność'?'Joga i mobilność':w.typ,dzien:d,minuty,metry:w.typ==='Rower'?Math.round(minuty*430):null})
       return {co:'aktywnosc'}
     }
-    const {metry,czas}=przebieg(id,d,ostatni)
+    const {metry,czas}=wspolny(id,d)?{metry:20000,czas:7000}:przebieg(id,d,ostatni)
     const r=await zawodnik(id,'zapiszReczny',{utc:Date.now()-czas*1000-600000,metry,czas,wersja:(await zawodnik(id,'porownaj',{}))?.wersja??0,potwierdzam:true})
     return r&&{co:'bieg',id:r.id,metry,czas,typ:w.typ}
   }
@@ -184,7 +187,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
     await zawodnik(id,'ocenaTreningu',{dostawca:'reczny',id:wpis,feel:n[0],comment:pisze?n[kobieta(id)?1:2]:'',wersja:0,dlaTrenera:pisze&&id!==TRENER})
     if(pisze&&id!==TRENER)czekajace.push({cel:id,id:wpis,dzien:d})
   }
-  const dlaUlicy=id=>zawodnik(id,'udzialUlica',{id:ulica.id,op:'dolacz',zgoda:true})
+  const dlaUlicy=id=>zawodnik(id,'udzialUlica',{id:ulica.id,op:'dolacz',zgoda:true,...(ulica.siec?{wersja:ulica.wersja}:{})})
   const biegacze=Object.keys(PODOPIECZNI),klienci=['ania','zosia','marta','hania','ela','piotr','jan','ola','olek']
   const minuty=(g,m)=>{const [h,x]=g.split(':').map(Number),w=h*60+x+m;return String(Math.floor(w/60)).padStart(2,'0')+':'+String(w%60).padStart(2,'0')}
   const wybierz=(lista,...co)=>lista[Math.floor(los(...co)*lista.length)]
@@ -282,6 +285,23 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
     o('06:30',()=>karnety(d,h))
     if(ulica&&d===ulica.okno.start)o('06:35',async()=>{for(const id of stali)await dlaUlicy(id)})
     for(const [i,id] of stali.entries()){
+      // Jedno zdarzenie zamiast dwóch zwykłych wpisów dnia. Liczy istniejąca ulica.
+      if(wspolny(id,d)){
+        if(id===TRENER)o('11:00',async()=>{
+          const przed=await sumaUlicy()
+          for(const kto of razem){
+            const t=await trenuj(kto,d,ostatni)
+            if(t?.metry!==20000)throw Error('Nie zapisano wspólnego treningu')
+            await pochwal(kto,d)
+          }
+          const po=await sumaUlicy()
+          if(po-przed!==40000||await sumaUlicy()!==po)throw Error('Niespójny wkład: '+przed+' → '+po)
+          const post=await her(TRENER,{typ:'post',tresc:'Nad jeziorem z Kasią. Po 20 km, razem 40 km dla Ulicy Świetlików.',widok:'znajomi',klucz:'razem-'+d})
+          await her('kasia',{typ:'komentarz',id:post.wpisy[0].id,tresc:'Dzięki za wspólne tempo! Następnym razem wybieram trasę.',klucz:'razem-k-'+d})
+          pisz('Director III '+d+' · 20 + 20 km · licznik ulicy '+przed+' → '+po+' m')
+        })
+        continue
+      }
       // Dzisiejszy trening Filipa czeka na tego, kto usiądzie przed ekranem.
       if(id===TRENER&&doKonca===0)continue
       o(minuty('06:40',i*17+Math.floor(los(id,d,'g')*12)),async()=>{
@@ -370,7 +390,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
       if(z&&!(await os('rita','uczestnicy',{zajecia:z.id}))?.lista.some(x=>x.konto===TRENER))await os('rita','rezerwujDla',{zajecia:z.id,konto:TRENER,cykl:0})
     }
   }
-  const PIATKA=[[TRENER,1185],['ania',1395],['bartek',1262],['zosia',1548]]
+  const PIATKA=[...(PODOPIECZNI.kasia?[['kasia',1493]]:[]),[TRENER,1185],['ania',1395],['bartek',1262],['zosia',1548]]
   async function zapisyNaPiatke(dzien){
     await trener('zapiszZawody',{id:id32('zawody','piatka'),wersja:0,nazwa:'Piątka nad jeziorem',dzien,miejsce:'Jezioro Świetlik',strona:null,dystanse:[5000],stan:'ogłoszone'})
     for(const [id] of PIATKA)await zawodnik(id,'zapiszSie',{id:id32('start','piatka',id),zawody:id32('zawody','piatka'),metry:5000,cel:null})

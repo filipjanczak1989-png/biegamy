@@ -250,6 +250,7 @@ def sam_world():
 
 def srodowiska(p):
     expect(p.locator('#start')).to_be_enabled(timeout=60000)
+    if not p.locator('#konfiguracja').evaluate('e=>e.open'): p.locator('#konfiguracja > summary').click()
     p.locator('#grafika').select_option('High')
     nazwy = p.locator('#szlak option').all_inner_texts()
     assert len(nazwy) == 6, nazwy
@@ -264,6 +265,8 @@ def jezioro(b, ujecie, tylko):
         p.on('pageerror', lambda e: wady.append('World: ' + str(e)[:200]))
         p.goto(adres)
         for i, n in enumerate(srodowiska(p)):
+            if not p.locator('#konfiguracja').evaluate('e=>e.open'): p.locator('#konfiguracja > summary').click()
+            if not p.locator('#trasaPF').is_visible(): p.locator('#wybierzPF').click()
             p.locator('#szlak').select_option(index=i)
             p.locator('#tryb').select_option('trening')
             p.locator('#naped').select_option('symulator')

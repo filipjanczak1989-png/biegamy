@@ -114,8 +114,11 @@ test('godziny ciszy zatrzymują telefon przez północ, a układ dnia jest prywa
   const uklad=(o={})=>({rodzaj:'uklad',id:'dzien',wersja:0,dane:{kolejnosc:['start','cel','tydzien','forma','jedzenie','ostatnie'],ukryte:['jedzenie'],...o}})
   assert.equal(await x.st('zapiszTeczke',uklad({kolejnosc:['start']}),ania),400)
   assert.equal(await x.st('zapiszTeczke',uklad({ukryte:['obcy']}),ania),400)
-  await ok('zapiszTeczke',uklad(),ania)
+  assert.equal(await x.st('zapiszTeczke',uklad({widok:'obcy'}),ania),400)
+  await ok('zapiszTeczke',uklad({widok:'dzien'}),ania)
+  assert.equal(await x.st('zapiszTeczke',uklad({widok:'tydzien'}),ania),409)
   await x.restart()
+  assert.equal((await ok('teczka',{rodzaj:'uklad'},await x.wejdz('ania'))).wpisy[0].widok,'dzien')
   assert.deepEqual((await ok('teczka',{rodzaj:'uklad'},await x.wejdz('ania'))).wpisy[0].ukryte,['jedzenie'])
 })
 

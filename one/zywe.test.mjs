@@ -181,3 +181,12 @@ test('chwila w dniu zmiany czasu wypada o właściwej godzinie w Polsce',()=>{
     assert.equal(f,d+' '+g)
   }
 })
+
+test('sobotnia budowa i poniedziałkowy powrót nie rezerwują powtórnie tej samej środy',t=>{
+  const katalog=mkdtempSync(join(tmpdir(),'one-tydzien-'))
+  t.after(()=>rmSync(katalog,{recursive:true,force:true}))
+  for(const dzien of ['2026-12-26','2026-12-28']){
+    const r=zbuduj(katalog,chwila(dzien,'14:00'))
+    assert.deepEqual([r.status,odmowy(r.stdout)],[0,[]],r.stdout+r.stderr)
+  }
+})

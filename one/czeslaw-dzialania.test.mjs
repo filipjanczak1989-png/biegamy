@@ -107,7 +107,7 @@ test('prośba bez kompletu danych albo nie do wykonania: Wiesław mówi, czego b
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
   const ania=await x.wejdz('ania'),pytaj=tekst=>s.ok('czeslaw',{tekst,miejsce:'ogolne'},ania)
   for(const [tekst,wzor] of [['Ustaw cel tygodnia',/potrzebuję jeszcze: ile kilometrów.*„Ustaw cel tygodnia na 40 km”/],['Dodaj trening w piątek',/potrzebuję jeszcze: dystans/],['Dodaj spokojny bieg 8 km',/potrzebuję jeszcze: dzień/],
-    ['Dodaj start 10 km',/potrzebuję jeszcze: nazwa, data/],['Przesuń dzisiejszy trening',/potrzebuję jeszcze: na jaki dzień/],['Przesuń dzisiejszy trening na sobotę',/W planie na 2026-12-23 nie widzę treningu, który można przesunąć/],
+    ['Dodaj start 10 km',/potrzebuję jeszcze: nazwa, data/],['Przesuń dzisiejszy trening',/na jaki dzień przełożyć dzisiejszy trening/],['Przesuń dzisiejszy trening na sobotę',/W planie na 2026-12-23 nie widzę treningu, który można przesunąć/],
     ['Dodaj spokojny bieg 8 km 2026-12-01',/Nie planuję treningów w przeszłości/],['Dodaj start Stary Bieg 2026-01-01 10 km',/Ta data już minęła/]]){
     const w=await pytaj(tekst)
     assert.match(w.tresc,wzor,tekst)
@@ -287,6 +287,7 @@ test('kto prowadzi siebie jako trener, nie dostaje propozycji, której serwer by
     const w=await pyta(q,true)
     assert.equal(w.narzedzie,undefined,q)
     assert.match(w.brak.map(c=>c.tekst).join(' '),/w roli trenera.*„Moje konto”.*„Kalendarz”/s,q)
+    assert.match(w.brak.map(c=>c.tekst).join(' '),/Nie zmieniam Twojej roli ani planu/,q)
     assert.ok((await pyta(q,false)).narzedzie,q+': zawodnik z trenerem dostaje propozycję jak dotąd')
   }
   assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(true),jednostki:[]}).sam,true)

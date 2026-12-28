@@ -4,10 +4,11 @@
 const blad=(tekst,dodatek={})=>Object.assign(Error(tekst),dodatek)
 const MAGAZYN='one-konto'
 let ostatni=null
-async function zapytaj({wydawca,klucz},sciezka,tresc,zeton,metoda='POST'){
+async function zapytaj({wydawca,klucz,bramaParowania},sciezka,tresc,zeton,metoda='POST'){
   let r
   try{
-    r=await fetch(wydawca+sciezka,{method:metoda,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
+    const para=bramaParowania===true&&globalThis.location?.protocol==='https:'&&/^http:\/\/127\.0\.0\.1:\d+\/auth\/v1$/.test(wydawca)
+    r=await fetch((para?'/auth/v1':wydawca)+sciezka,{method:metoda,credentials:para?'same-origin':'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
       headers:{'content-type':'application/json',...(klucz?{apikey:klucz}:{}),...(zeton?{authorization:'Bearer '+zeton}:{})},...(tresc?{body:JSON.stringify(tresc)}:{})})
   }catch{throw blad('Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')}
   const w=r.status===204?null:await r.json().catch(()=>null)

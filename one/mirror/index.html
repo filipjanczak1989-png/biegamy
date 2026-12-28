@@ -1,0 +1,32 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BiegaMy • Visual Mirror</title><link rel="stylesheet" href="/styl.css">
+<body><header><strong>Biega<span>My</span></strong><small>LUSTRO</small><b id="tryb"></b><button id="cisza">Wycisz</button><button id="opcje">Ustawienia</button><button id="full" aria-label="Pełny ekran">⛶</button></header>
+<main>
+<section><div class="top"><label id="etap"></label><b id="seria"></b></div>
+<h1 id="nazwa">Lustro</h1>
+<progress id="postep" max="1" value="0"></progress><div id="menu"></div>
+<div id="wynik"><strong id="ile"></strong><em id="cel"></em></div>
+<div id="opis"></div>
+<div id="sygnal" hidden></div><div id="dalej"></div><div id="jakosc" role="status"></div><div id="zgoda" hidden><p>Obraz zostaje tutaj. Bez nagrywania. Możesz też ćwiczyć bez kamery.</p>
+<button id="wlacz">Zgadzam się i włączam kamerę</button><span id="stanKam" role="status"></span></div>
+<button id="popraw" hidden>Popraw wynik</button>
+<button id="podglad" hidden>Zobacz podsumowanie</button><p id="koniec" hidden></p>
+<div id="akcje"></div>
+</section>
+<article><div id="zrodlo"></div><div id="instr"></div><div id="scena"><canvas width="640" height="600" id="wzor"></canvas><canvas width="640" height="600" id="ekran"></canvas></div>
+<div id="dane"></div><output id="lab5" hidden></output></article>
+</main>
+<footer><img src="/w.webp" alt=""><div><label>WIESŁAW</label><div id="mowa"></div></div><button id="stop" hidden>Wyłącz kamerę</button></footer>
+<dialog id="panel"><h2>Widok lustra</h2>
+<select id="tryby" aria-label="Stanowisko"><option>HOME</option><option>GYM</option><option>PERSONAL TRAINING</option><option>STUDIO</option><option>PRIVACY</option></select>
+<select id="profil" aria-label="Wydajność"></select>
+<select id="styl" aria-label="Częstotliwość"><option>Cisza</option><option>Tylko najważniejsze</option><option selected>Standard</option><option>Aktywny trener</option></select>
+<select id="widok"  aria-label="Układ"><option>Trener</option><option>Lustro</option><option>Widok dzielony</option><option>Minimalistyczny</option></select>
+<select id="wejscie" aria-label="Źródło"><option>Bez kamery · ręcznie</option><option>Demo · trajektoria syntetyczna</option></select>
+<p><input id="publiczne" type="checkbox"><label for="publiczne"> Stanowisko publiczne · ukryj obraz</label></p>
+<p><input id="stawy" type="checkbox" checked><label for="stawy"> Szkielet, ślad i pomiary</label></p>
+<p><input id="glos" type="checkbox"><label for="glos"> Lokalny głos PL</label></p>
+<p><label><input id="diag" type="checkbox"> Diagnostyka M8 · tylko domowe laboratorium</label></p>
+<button id="wylacz" hidden>Wyłącz kamerę teraz</button><p id="info"></p>
+<p>Obraz jest analizowany na tym urządzeniu, bez nagrywania. Pomiar ruchu nie jest oceną techniki. Zadbaj o pusty kadr wokół siebie.</p>
+<button id="kamera">Zgadzam się i włączam kamerę</button> <button id="zamknij">Gotowe</button></dialog>
+<script type="module" src="/app.mjs"></script></body></html>

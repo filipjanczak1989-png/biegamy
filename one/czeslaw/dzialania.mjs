@@ -98,7 +98,7 @@ function sasiedzi(p,data,pomin=null){
 }
 
 // Kto prowadzi siebie, układa plan w roli trenera, a serwer odmówiłby tej samej zmiany z roli zawodnika. Lepiej powiedzieć to od razu niż po „Zatwierdź”.
-const samSiebie=dzien=>({brak:[F('Prowadzisz siebie jako trener, więc plan zmieniasz w roli trenera.'),R('Przełącz się na rolę trenera w „Moje konto”, otwórz „Kalendarz”'+(dzien?' i dzień '+dzien:'')+' i zmień trening tam. Tutaj niczego nie przygotowałem, bo serwer by tego nie przyjął.')]})
+const samSiebie=dzien=>({brak:[F('Prowadzisz siebie jako trener, więc plan zmieniasz w roli trenera.'),R('Nie zmieniam Twojej roli ani planu. Jeśli chcesz edytować jako trener, wybierz tę rolę w „Moje konto” i otwórz „Kalendarz”'+(dzien?' i dzień '+dzien:'')+'.')]})
 
 // Każde działanie: wzor (kiedy pasuje), role, przygotuj(t,d,ctx) → {narzedzie,dane,konsekwencje} albo {brak} albo null.
 // Który trening z planu: dzień ze zdania, a bez dnia najbliższy tego rodzaju. Gdy pasują dwa, pyta zamiast zgadywać.
@@ -255,7 +255,7 @@ const DZIALANIA=[
     const w=pytanie||!na||!typ&&!zakres(skad,dzis)||dataZTekstu(skad,dzis)?null:await wskazana(skad,d,dzis,wzorek),z=dataZTekstu(skad,dzis)??w?.j?.data??dzis,p=await planDo(d,z,na??z)
     if(!p)return null
     if(pytanie)return pytanie
-    if(!na)return brak('na jaki dzień',wzorek)
+    if(!na)return {brak:[U('Powiedz, na jaki dzień przełożyć '+(typ||zakres(skad,dzis)?'ten trening':z===dzis?'dzisiejszy trening':z===przesun(dzis,1)?'jutrzejszy trening':'trening z '+z)+'.')],pytanie:true}
     if(p.sam)return samSiebie(z)
     if(w?.brak)return {...w,skad:true}
     const kandydaci=wDniu(p,z).filter(j=>j.id!=null&&j.stan==='zaplanowany'&&(!typ||j.typ===typ))
@@ -382,12 +382,15 @@ export async function rozpoznajDzialanie(tekst,daj,{rola,cel=null,dzis,kanon=nul
 // „A na piątek?” też jest odpowiedzią: propozycja mówi od razu, co w piątek stoi w planie.
 const NOWE=/^(?:(?:a|to|no|dobra|ok) )*(?:dodaj|dopisz|wpisz|zaplanuj|zlec|przesun|przeloz|przenies|skroc|wydluz|usun|skasuj|odwolaj|zamien|zmien|ustaw|zapisz|zarezerwuj|anuluj|cofnij|nie|niewazne|zostaw|pokaz|powiedz|podsumuj|przypomnij)\b|\b(?:co|kiedy|ile|jak\w*|czy|ktor\w+|gdzie|kto|dlaczego|czemu)\b/
 const NIESIE=new RegExp('\\d|\\b(?:jutr|pojutrz|dzis|weekend|tydzien|tygodn|polowe|poltorej|godzin|niedziel|poniedzial|wtor|srod|czwart|piat|sobot|sobocie)|'+MIESIAC)
-export const dokancza=t=>{const k=t.trim();return k.split(' ').length<=8&&!NOWE.test(k)&&(NIESIE.test(k)||rodzajZ(k)!==null)}
+// „Nie na piątek, na sobotę”: liczy się dzień po przecinku.
+const bezSprzeciwu=t=>t.trim().replace(/^(?:nie|no nie),? (?:na|w|we) [^\s,]+,? (?:a |ale |tylko |lepiej )*(?=(?:na|w|we) )/,'')
+export const dokancza=t=>{const k=bezSprzeciwu(t);return k.split(' ').length<=8&&!NOWE.test(k)&&(NIESIE.test(k)||rodzajZ(k)!==null)}
 const BEZ_RODZAJU=/\b(?:interwal\w*|rytm\w*|(?:dlug|spokojn|ciagl)\w*(?: bieg\w*)?|bieg\w* ciagl\w*|wybiegani\w*|rozbiegani\w*|progresj\w*|podbieg\w*|fartlek\w*|trucht\w*|silow\w*|rower\w*|mobiln\w*|i|oraz)\b/g
 const bezDnia=t=>t.replace(new RegExp('\\b(?:(?:w|we|z|ze|od|do) )?(?:20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}\\.? '+MIESIAC+'(?: 20\\d{2})?|\\d{1,2}\\.\\d{1,2}(?![\\d.]| ?km)|'+MIESIAC+'|pojutrz\\w*|jutr\\w*|dzis\\w*|niedziel\\w*|poniedzial\\w*|wtor\\w*|srod(?:[aey]|zie|ow\\w*)\\b|czwart(?:ek|k\\w+)|piat(?:ek|ku|kiem|ki|kow\\w*)\\b|sob(?:ot\\w+|ocie))','g'),' ')
 const DYSTANS=/(?:\b(?:do|na|o) )?(?<![\d.,])\d{1,3}(?:[.,]\d+)? ?km\b/g
 // prosba: {kanon, oryginal, tekst pytania, skad: pytanie dotyczyło dnia, z którego przenosimy, dwaDni}. sprawdz: rozpoznajDzialanie na gotowym zdaniu. Zwraca zdanie, z którego powstaje propozycja albo następne pytanie, a gdy nic nie pasuje, null.
 export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
+  t=bezSprzeciwu(t)
   if(!dokancza(t))return null
   // „10” po pytaniu o kilometry to 10 km, a „w sobotę” po pytaniu, na jaki dzień, to „na sobotę”.
   // Gdy Wiesław pytał, czy chodzi o niedzielę, czy o sobotę, nazwa dnia znaczy jeden z tych dwóch dni.
@@ -425,9 +428,10 @@ function zmianaZdania(kanon,t){
   if(!wprost&&!jeszcze&&/^a (?!na )/.test(t)&&dzien&&!dystans&&!typ&&!godzina)return null
   return {dystans,typ,dzien:dzien?z:null,godzina,obok:jeszcze||nowy&&/^a /.test(t)&&dzien&&Boolean(dystans||typ)}
 }
-export const poprawia=(prosba,t)=>Boolean(prosba?.kanon)&&zmianaZdania(prosba.kanon,t.trim())!==null
+export const poprawia=(prosba,t)=>Boolean(prosba?.kanon)&&zmianaZdania(prosba.kanon,bezSprzeciwu(t))!==null
 export async function popraw(prosba,t,slowa,dzis,sprawdz){
-  const z=prosba.kanon?zmianaZdania(prosba.kanon,t.trim()):null,przesuwa=/\b(?:przesun|przeloz|przenies)/.test(prosba.kanon??'')
+  t=bezSprzeciwu(t)
+  const z=prosba.kanon?zmianaZdania(prosba.kanon,t):null,przesuwa=/\b(?:przesun|przeloz|przenies)/.test(prosba.kanon??'')
   // „W sobotę?” pyta o plan, a „10 km?” proponuje inny dystans.
   if(!z||/\?/.test(slowa)&&!z.dystans&&!z.typ&&!z.godzina&&!new RegExp(WPROST.source).test(t)&&!(przesuwa&&/^(?:(?:a|to|no) )*na /.test(t.trim())))return null
   if(z.dzien&&(oDzien(z.dzien,dzis)||/\bcel\b/.test(prosba.kanon)))return null

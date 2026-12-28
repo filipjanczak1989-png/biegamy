@@ -28,7 +28,7 @@ function wiersz(p,czesci,{el}){
 }
 const tempo=w=>w.grupa==='bieg'&&w.metry>=100?czas(Math.round(w.czas/w.metry*1000))+'/km':''
 // Dziennik zawodnika: każdy trening z odczuciami i rozmową. Trener (cel) widzi to samo bez tego, czego zawodnik mu nie pokazał.
-export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
+export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja={},powrot}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
   const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
@@ -40,6 +40,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     d.ontoggle=()=>{if(d.open&&d.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(cel,{root:d,el,przycisk,lista,api}))}
   }
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
+  if(root.pf&&!cel){
+    const d=el(root,'details','','pf-more')
+    el(d,'summary','Filtry, import i wpisy ręczne')
+    d.append(wstep,...root.querySelectorAll('[data-blok=analiza-pliku]'),skroty)
+    spis.before(d)
+  }
   let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
   const wczytajTeczke=async()=>{
     if(!beta)return
@@ -99,7 +105,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       const x=t.grupy[g]
       if(x.ile)wiersz(s,[nazwa,[String(x.ile),'treningi'],x.metry?[km(x.metry),'dystans']:null,[czas(x.czas),'czas']],{el})
     }
-    if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','Brak treningów w dzienniku.')
+    if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','W tym tygodniu nie zapisano jeszcze treningu.')
     if(t.bezRodzaju)el(s,'p','Biegi bez oznaczonego rodzaju · '+t.bezRodzaju)
     el(s,'p','Do kilometrów biegowych liczą się tylko biegi. Formę i obciążenie znajdziesz w „Forma i analiza”.','sub')
   }
@@ -141,29 +147,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       return 'Odpowiedź zapisana.'
     },'glowny')
   }
-  function rozmowaZawodnika(blok,w,odswiez){
-    if(w.ocena){
-      el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
-      if(w.ocena.comment)tekst(blok,w.ocena.comment)
-      el(blok,'p',!w.ocena.dlaTrenera?'Ten wpis widzisz tylko Ty.':wglad?.odczucia===false?'Trener nie ma dziś zgody na odczucia. Gdy mu ją dasz, zapisz ten wpis jeszcze raz, żeby go zobaczył.':'Trener widzi ten wpis.','sub')
-    }
-    for(const o of w.odpowiedzi){
-      const r=el(blok,'div','','uwaga')
-      el(r,'b',(o.nowa?'Nowa odpowiedź trenera · ':'Odpowiedź trenera · ')+kiedy(o.czas)+(o.aktualna?'':' · do wcześniejszego wpisu'))
-      tekst(r,o.tekst)
-      if(o.nowa)przycisk(r,'Przeczytane',async()=>{
-        await api('odczytTreningu',{dostawca:w.dostawca,id:w.id,nr:o.nr})
-        await odswiez()
-      })
-    }
-    formularzOceny(blok,{ocena:w.ocena,mozna:w.mozna,zgoda:zdrowie?.odczucia,wglad,trening:true},{...narzedzia,
-      api:(_,q)=>api('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:q.feel,comment:q.comment,wersja:q.wersja,dlaTrenera:q.dlaTrenera})},odswiez)
-    if(w.historia.length){
-      const h=el(blok,'details')
-      el(h,'summary','Wcześniejsze wersje wpisu · '+w.historia.length)
-      for(const x of w.historia)tekst(h,kiedy(x.czas)+' · '+oddech(x,'bez oceny')+(x.comment?' · '+x.comment:''))
-    }
-  }
+
   // Dwa zapisy jednego treningu. Łączy je zawodnik, oba zostają w dzienniku, a kilometry nie liczą się podwójnie.
   function polacz(blok,w){
     const id=x=>x.dostawca+'/'+x.id,moj=teczka.czesci.find(c=>c.id===id(w)),moje=teczka.czesci.filter(c=>c.do===id(w))
@@ -193,8 +177,38 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')
       rozwinPomiar(blok,w.odcinki,cel,false,narzedzia)
-    }else (cel?rozmowaTrenera:rozmowaZawodnika)(blok,w,odswiez)
+    }else (cel?rozmowaTrenera:rozmowaZawodnika)(blok,w,odswiez,{...narzedzia,odpisz:!cel&&beta&&idz?b=>{
+      pozycja.wybrany=b.dataset.trening
+      return idz('Wiadomości')
+    }:null},zdrowie,wglad)
     if(cel)return
+    if(idz){
+      const opcje=el(blok,'details')
+      opcje.dataset.analizaWpisu=''
+      el(opcje,'summary','Analiza i porównanie')
+      if(root.pf){
+        const jutro=new Date(Date.parse(w.dzien)+86400000).toISOString().slice(0,10)
+        const b=el(opcje,'button','Plan na następny dzień')
+        b.type='button'
+        b.onclick=()=>{root.pf.dzienNaStart=true;root.pf.idz('Plan i wykonanie',jutro)}
+      }
+      const porownaj=naEkranie.filter(i=>i!==w&&i.grupa===w.grupa&&i.czas&&w.czas)
+      if(porownaj.length){
+        const pole=el(el(opcje,'label','Porównaj z treningiem z tej strony'),'select')
+        for(const i of porownaj)el(pole,'option',dzienPelny(i.dzien)+' · '+(i.metry?km(i.metry)+' · ':'')+czas(i.czas))
+        const wynik=el(opcje,'p')
+        wynik.setAttribute('role','status')
+        const opis=i=>czas(i.czas)+(i.metry?' · '+km(i.metry):'')+(tempo(i)?' · '+tempo(i):'')
+        pole.onchange=()=>{wynik.textContent='Wybrany trening: '+opis(w)+'. Dla porównania: '+opis(porownaj[pole.selectedIndex])+'.'}
+        pole.onchange()
+      }else el(opcje,'p','Do porównania potrzeba drugiego treningu tej samej dyscypliny na tej stronie.')
+      if(!cel&&!pozycja.strona&&document.documentElement.hasAttribute('data-czeslaw')&&w.grupa==='bieg'&&w.metry&&w.czas){
+        przycisk(opcje,'Zapytaj o ten bieg',()=>{
+          pozycja.wybrany=blok.dataset.trening
+          return idz('Wiesław',null,{pytanie:'Podsumuj bieg z '+w.dzien+' ('+w.metry+' m, '+w.czas+' s).'})
+        })
+      }
+    }
     const dodatki=el(blok,'div','','dodatki-wpisu')
     share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[
       ...(w.metry?[['Dystans',km(w.metry)]]:[]),...(w.czas?[['Czas',czas(w.czas)]]:[])
@@ -209,7 +223,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const [r]=await Promise.all([api('treningi',{...zakres,dostawca:w.dostawca,id:w.id}),wczytajTeczke()])
     zdrowie=r.zdrowie
     wglad=r.wgladTrenera
-    if(blok.isConnected)karta(blok,r.wpisy[0])
+    if(!blok.isConnected)return
+    if(!r.wpisy.length)return strona(pozycja.strona??0)
+    naEkranie=naEkranie.map(i=>i.dostawca===w.dostawca&&i.id===w.id?r.wpisy[0]:i)
+    karta(blok,r.wpisy[0])
     // Odpowiedź skraca listę czekających od razu, bez odświeżania ekranu.
     if(cel)pokazCzekajace((await api('treningi',{cel})).czekaja)
   }
@@ -228,11 +245,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')
     if(r.tydzien)podsumowanie(r.tydzien)
     if(!cel&&!od){
-      if(document.documentElement.hasAttribute('data-heritage'))wpisReczny(skroty,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:()=>strona(0)})
+      if(document.documentElement.hasAttribute('data-heritage'))wpisReczny(skroty,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:()=>strona(0),idz})
       formularzAktywnosci(skroty,'Dodaj trening inny niż bieg')
       if(r.propozycje.length)zZegarka(r.propozycje)
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
+    pozycja.strona=od
     naEkranie=r.wpisy
     const karty=[]
     for(const w of r.wpisy){
@@ -266,6 +284,61 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
   }
-  await strona(0)
+  await strona(powrot?.strona??0)
+  const celPowrotu=root.pf?.doWpisu
+  if(root.pf)delete root.pf.doWpisu
+  const kluczPowrotu=powrot?.wybrany??celPowrotu?.id
+  if(kluczPowrotu){
+    let celWidoku=[...spis.querySelectorAll('[data-trening]')].find(x=>x.dataset.trening===kluczPowrotu)
+    if(!celWidoku&&celPowrotu?.reczny&&!cel){
+      const r=await api('treningi',{id:celPowrotu.reczny,dostawca:'reczny'})
+      const w=r.wpisy.find(x=>x.dostawca+'/'+x.id===kluczPowrotu)
+      if(w){
+        celWidoku=el(spis,'section','','zapis')
+        karta(celWidoku,w)
+        spis.prepend(celWidoku)
+      }
+    }
+    if(celWidoku){
+      if(celPowrotu?.analiza){
+        const analiza=celWidoku.querySelector('[data-analiza-wpisu]')
+        if(analiza)analiza.open=true
+      }
+      celWidoku.tabIndex=-1
+      if(celPowrotu?.ocen){
+        const ocena=celWidoku.querySelector('details.odczucia')
+        if(ocena)ocena.open=true
+      }
+      if(root.pf)celWidoku.dataset.wybrany=''
+      else requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
+    }else el(skroty,'p','Ten wpis nie jest już na tej stronie. Sprawdź datę i aktualną listę.','uwaga')
+  }
   if(cel&&beta)await szablony(root,{el,przycisk,api})
 }
+
+export function rozmowaZawodnika(blok,w,odswiez,narzedzia,zdrowie,wglad){
+    const {el,przycisk,api}=narzedzia
+    const tekst=(p,t)=>{el(p,'p',t).style.overflowWrap='anywhere'}
+    if(w.ocena){
+      el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
+      if(w.ocena.comment)tekst(blok,w.ocena.comment)
+      el(blok,'p',!w.ocena.dlaTrenera?'Ten wpis widzisz tylko Ty.':wglad?.odczucia===false?'Trener nie ma dziś zgody na odczucia. Gdy mu ją dasz, zapisz ten wpis jeszcze raz, żeby go zobaczył.':'Trener widzi ten wpis.','sub')
+    }
+    for(const o of w.odpowiedzi){
+      const r=el(blok,'div','','uwaga')
+      el(r,'b',(o.nowa?'Nowa odpowiedź trenera · ':'Odpowiedź trenera · ')+kiedy(o.czas)+(o.aktualna?'':' · do wcześniejszego wpisu'))
+      tekst(r,o.tekst)
+      if(o.nowa)przycisk(r,'Przeczytane',async()=>{
+        await api('odczytTreningu',{dostawca:w.dostawca,id:w.id,nr:o.nr})
+        await odswiez()
+      })
+    }
+    if(w.odpowiedzi.length&&narzedzia.odpisz)przycisk(blok,'Odpowiedz w wiadomościach',()=>narzedzia.odpisz(blok))
+    formularzOceny(blok,{ocena:w.ocena,mozna:w.mozna,zgoda:zdrowie?.odczucia,wglad,trening:true},{...narzedzia,
+      api:(_,q)=>api('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:q.feel,comment:q.comment,wersja:q.wersja,dlaTrenera:q.dlaTrenera})},odswiez)
+    if(w.historia.length){
+      const h=el(blok,'details')
+      el(h,'summary','Wcześniejsze wersje wpisu · '+w.historia.length)
+      for(const x of w.historia)tekst(h,kiedy(x.czas)+' · '+oddech(x,'bez oceny')+(x.comment?' · '+x.comment:''))
+    }
+  }

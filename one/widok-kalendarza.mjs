@@ -35,8 +35,8 @@ export function kolizjeTygodnia(p,k,{el}){
   return u
 }
 
-export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=null,zawodnik=false}={}){
-  let od=null,widok='wszystko',gdzie='',przerysujMiesiac=()=>{}
+export async function widokKalendarza({root,el,przycisk,lista,api,pozycja={}},idz,{studio=null,zawodnik=false}={}){
+  let od=pozycja.od??null,widok=pozycja.filtr??'wszystko',gdzie='',przerysujMiesiac=()=>{}
   const widoki=zawodnik?WIDOKI_ZAWODNIKA:WIDOKI,rodzaj=w=>!zawodnik?RODZAJ[w.co]:w.co==='trening'?w.autor==='trener'?'Trening od trenera':'Własny trening':RODZAJ_ZAWODNIKA[w.co]??RODZAJ[w.co]
   el(root,'p',zawodnik?'Plan od trenera, własne treningi, starty, zajęcia w studiu, konsultacje i wydarzenia w jednym miejscu.':'Twoje zajęcia, zmiany, konsultacje, zawody i własne treningi w jednym miejscu. Dzienników zawodników tu nie ma.','sub')
   const belka=el(root,'div','','wiersz'),filtry=el(root,'div','','wiersz sig-filtry'),formularz=el(root,'details','','reczny'),caly=el(root,'div'),uwagi=el(root,'div'),siatka=el(root,'div','','sig-kalendarz'),stopka=el(root,'div')
@@ -49,6 +49,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
     const k=await api('mojKalendarz',od?{od}:{})
     if(!siatka.isConnected)return
     od=k.od
+    pozycja.od=od
     belka.replaceChildren()
     el(belka,'h2',dzienPl(k.od)+' – '+dzienPl(k.do))
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(od,-7);return pokaz()})
@@ -67,7 +68,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
   function rysuj(k,organizacje){
     filtry.replaceChildren()
     for(const [id,nazwa] of widoki){
-      const b=przycisk(filtry,nazwa,()=>{widok=id;rysuj(k,organizacje)})
+      const b=przycisk(filtry,nazwa,()=>{widok=pozycja.filtr=id;rysuj(k,organizacje)})
       b.setAttribute('aria-pressed',String(id===widok))
     }
     if(organizacje.length>1){
@@ -104,7 +105,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
     if(s)el(r,'p',s,'sub')
     for(const t of [w.odcinki?rozpisz(w.odcinki).opis:'',w.opis])if(t)el(r,'p',t).style.overflowWrap='anywhere'
     if(wiele||w.rola==='zawodnik')el(r,'p',[wiele?w.organizacja:'',w.rola==='zawodnik'?'w roli zawodnika':''].filter(Boolean).join(' · '),'sub')
-    if(zawodnik&&!w.organizacja&&MIEJSCE_ZAWODNIKA[w.co])przycisk(r,MIEJSCE_ZAWODNIKA[w.co][0],()=>idz(MIEJSCE_ZAWODNIKA[w.co][1],null,w.co==='trening'?{od}:{}))
+    if(zawodnik&&!w.organizacja&&MIEJSCE_ZAWODNIKA[w.co])przycisk(r,MIEJSCE_ZAWODNIKA[w.co][0],()=>idz(MIEJSCE_ZAWODNIKA[w.co][1],null,w.co==='trening'?{od:w.dzien}:{}))
     if(!w.tutaj)return
     if(w.co==='zawody')przycisk(r,'Otwórz zawody',()=>idz('Zawody'))
     if(studio&&['prowadze','indywidualny','grafik'].includes(w.co))przycisk(r,'Otwórz w studiu',studio)

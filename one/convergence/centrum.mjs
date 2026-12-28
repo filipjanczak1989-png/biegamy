@@ -31,7 +31,8 @@ function el(rodzic,tag,tekst='',klasa=''){
   return e
 }
 async function surowe(typ,q={},sesja,rewizja){
-  const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const api=document.querySelector('meta[name=one-alpha]')?.dataset.api
+  const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json',...(api?{'X-One-API':api}:{})},body:JSON.stringify({typ,q,sesja,rewizja})})
   if(!r.ok){
     // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
     const {numer}=r.status===500?await r.json().catch(()=>({})):{}
@@ -934,6 +935,7 @@ let poInstalacji=null
 addEventListener('one-instalacja',()=>poInstalacji?.())
 async function naUrzadzeniu(){
   if(!wydanie)return
+  if(document.querySelector('meta[name=one-alpha]'))return
   const [aplikacja,plan]=await Promise.all([import('/pwa.mjs'),import('/bez-internetu.mjs')]),r=el(widok,'section'),miejsce=(el(r,'h2','One na tym urządzeniu'),el(r,'div'))
   poInstalacji=()=>{
     if(!miejsce.isConnected)return

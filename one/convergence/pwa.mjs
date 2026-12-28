@@ -42,7 +42,7 @@ function pasek(){
   document.body.append(d)
 }
 async function pilnuj(){
-  if(!MOJE||document.hidden||Date.now()-kiedy<ODSTEP||document.getElementById('one-nowe'))return
+  if(meta('one-alpha')||!MOJE||document.hidden||Date.now()-kiedy<ODSTEP||document.getElementById('one-nowe'))return
   kiedy=Date.now()
   try{if(await jestInne())pasek()}catch{}
 }
@@ -53,6 +53,7 @@ setInterval(()=>void pilnuj(),CO)
 // Najwyżej raz na minutę, żeby słaby zasięg nie zrobił z tego pętli.
 let czeka=null
 addEventListener('one-przerwa',()=>{
+  if(meta('one-alpha'))return
   czeka??=setInterval(async()=>{
     if(document.hidden)return
     try{if([502,503,504].includes((await fetch('/wydanie',{cache:'no-store'})).status))return}catch{return}

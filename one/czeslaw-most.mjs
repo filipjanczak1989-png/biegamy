@@ -26,12 +26,12 @@ const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(
 // Pierwszy odczyt zespołu po starcie serwera liczy wszystkie osoby od nowa. Na wolnym komputerze trwa to dłużej niż zwykłe cztery sekundy,
 // a przerwany odczyt kończył się błędem całej odprawy. Teraz ma czas, a gdy i tego zabraknie, odpowiedzią jest „spróbuj za chwilę” (503).
 const DLUGIE=new Set(['porannyBrief','panelTrenera','zestawienieZespolu'])
-export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000}={}){
+export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
   if(typeof uslugi?.czeslaw!=='function')return null
   // u: {id,rewizja,adres}. Silnik traktuje to jak nieprzezroczysty uchwyt sesji i tylko podaje dalej.
   const wykonaj=async(u,typ,q)=>{
     try{
-      const r=await fetch(u.adres+'/v1',{method:'POST',signal:AbortSignal.timeout(DLUGIE.has(typ)?dlugi:krotki),headers:{origin:u.adres,'content-type':'application/json'},
+      const r=await fetch(u.adres+'/v1',{method:'POST',signal:AbortSignal.timeout(DLUGIE.has(typ)?dlugi:krotki),redirect:'error',headers:{...(paraOne?{'x-pair':paraOne(u.adres)}:{}),origin:u.adres,'content-type':'application/json'},
         body:JSON.stringify({typ,q,sesja:u.id,rewizja:u.rewizja})})
       return {s:r.status,j:r.status===200?await r.json().catch(e=>{if(e?.name==='TimeoutError')throw e;return null}):null}
     }catch(e){

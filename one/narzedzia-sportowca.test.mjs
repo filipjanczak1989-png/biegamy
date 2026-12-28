@@ -75,6 +75,11 @@ test('panel zespołu: szukanie, filtry i kolejność obejmują cały zespół, a
   assert.equal((await wszyscy({szukaj:'nikt taki'})).length,0)
   await ok('ustawGrupe',{cel:'s59',grupa:'Ulubieni',nalezy:true},p)
   assert.deepEqual((await wszyscy({filtr:['ulubieni']})).map(o=>o.id),['s59'],'ulubiony z ostatniej strony')
+  for(const cel of ['s00','s59'])await ok('ustawGrupe',{cel,grupa:'Biegówki',nalezy:true},p)
+  const kryteria={szukaj:'lucja biegowki',grupa:'Biegówki',filtr:['ulubieni']}
+  assert.deepEqual((await wszyscy(kryteria)).map(o=>[o.id,o.grupy]),[['s59',['Biegówki','Ulubieni']]])
+  for(const cel of ['s00','s59'])await ok('ustawGrupe',{cel,grupa:'Biegówki',nalezy:false},p)
+  assert.deepEqual(await wszyscy(kryteria),[])
   const ania=await x.wejdz('ania')
   await ok('zapiszStart',{id:'1'.padStart(32,'0'),wersja:0,nazwa:'Bieg zimowy',dzien:'2027-01-03',metry:5000,cel:null},ania)
   assert.equal((await wszyscy({sortuj:'start'}))[0].id,'ania')

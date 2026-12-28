@@ -9,7 +9,7 @@ export const ZWROTY=Object.freeze([IMIE,ODMIANA.wolacz,...ZDROBNIENIA,'Wieśku',
   'Panie '+ODMIANA.wolacz,'Trenerze','Trenerze '+ODMIANA.wolacz])
 // Reguła silnika II, rozszerzona o pełne zwroty i formy na końcu pytania.
 // Wyłącznie dla roboczej kopii. Ani historii, ani nazw osób nie przepuszczamy przez tę funkcję.
-const formy=[...ZWROTY,'czeslawie','czeslaw','czesiu']
+const formy=[...ZWROTY,'wiechu','czeslawie','czeslaw','czesiu']
   .sort((a,b)=>b.length-a.length)
   .map(s=>s.toLowerCase().replaceAll('ł','l').replaceAll('l','[lł]').replaceAll('ś','[sś]').replaceAll(' ','\\s+')).join('|')
 const poczatek=new RegExp('^\\s*(?:'+formy+')(?=$|[\\s,!:.…?])[\\s,!:.…]*','iu')

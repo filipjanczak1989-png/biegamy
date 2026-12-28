@@ -1,3 +1,7 @@
+import {laboratorium} from './laboratorium.mjs'
+import {swiezy,wazny} from './fitness.mjs'
+let labRM,lukaRM=false
+import {zawody} from './stadion.mjs'
 import {komentarzWorld} from './lokalne.mjs'
 import {szlaki,proba,komunikat as ocena} from './trasy.mjs'
 import {miejsca} from './zycie.mjs'
@@ -26,12 +30,18 @@ function celSesji(){
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='planWorld')return
   odcinki=e.data.odcinki??[]
+  $('planPF').disabled=!odcinki.length||!swiat||arenaOd!==null
+  $('planPF').title=odcinki.length?'Uruchom odcinki z One':'Brak odcinków na dziś'
   $('format').querySelector('[value=plan]').disabled=!odcinki.length
   $('dopasuj').hidden=!odcinki.length||$('format').value!=='plan'
   plan=String(e.data.plan).slice(0,100)
   celSesji()
 })
 // Ustawienia Wiesława z One: bez żartów i krócej. Własny wybór w tym oknie ma pierwszeństwo.
+let archiwumStadionu
+window.addEventListener('message',e=>{
+  if(parent!==window&&e.origin===location.origin&&e.source===parent&&e.data?.typ==='atlas')archiwumStadionu=e.data.stan
+})
 let zarty=true
 function zastosujGlos(w){
   if(!w||$('czestosc').dataset.wybrane)return
@@ -130,6 +140,7 @@ $('lekt').onchange=cisza
 function powiedz(tekst){
   if(!$('lekt').checked||!glos)return
   const w=wypowiedz=new SpeechSynthesisUtterance(tekst)
+  w.volume=+$('glosAt').value/100
   w.voice=glos
   w.lang=glos.lang
   w.onboundary=e=>{
@@ -144,7 +155,11 @@ function powiedz(tekst){
   }
   syn.speak(w)
 }
-const milczy=()=>+$('czestosc').value<0||$('trener3').value==='Wyłącz'
+$('ciszaAt').onchange=()=>{
+  if($('ciszaAt').checked){cisza();fx.ciszej()}
+  if(swiat)widok()
+}
+const milczy=()=>$('ciszaAt').checked||+$('czestosc').value<0||$('trener3').value==='Wyłącz'
 let rekord=false,odkrycia=new Set(),spotkania=new Set(),przekroczenie=0
 function spotkanie(){
   const s=g.s,id=canvas.dataset.trasa
@@ -212,14 +227,24 @@ function mow(t,stan='skupienie',wazne=false){
   if(!document.hidden&&odstep>=0)powiedz(t)
   return true
 }
+function opisStartu(){
+ const dystans=Number($('etapy').value)*800
+ const nap=$('naped').value==='symulator'?'Symulacja':$('naped').selectedOptions[0].textContent
+ napis('opisPF',nap+' · '+dystans+' m'+($('format').value==='trening'?'':' · '+$('format').selectedOptions[0].textContent))
+}
 function ustaw(pomin=false){
+  labRM?.ustaw()
+  $('info').hidden=false
   celSesji()
   atlas()
   const rower=$('tryb').value==='rower'
+  const inter=$('format').value==='interwaly'
+  for(const [id,tak] of [['rowerPF',rower],['biegPF',!rower&&!inter],['interPF',inter]])$(id).setAttribute('aria-pressed',String(tak))
   const sym=$('naped').options[1]
   sym.textContent=rower?'Trenażer • sym.':'Bieżnia • sym.'
   $('naped').options[2].disabled=rower
   if(rower&&$('naped').value==='ruch')$('naped').value='symulator'
+  opisStartu()
   $('skoki').hidden=$('tryb').value!=='przygoda'
   $('kadencja').max=rower?120:190
   $('kadencja').value=rower?80:150
@@ -261,6 +286,7 @@ function widok(){
   $('profilH').setAttribute('d','M0 36L'+p.map((v,i)=>[i*170/160,34-v.y*3]).join('L')+'L170 36')
 }
 function rysuj(dt){
+  if(swiat?.opcje.at)return
   if(brakObrazu)return
   fx.aktualizuj(g.s,canvas.dataset.trasa)
   swiat.rysuj(kadr(g,$('stroj').value,ujecie),dt)
@@ -304,6 +330,7 @@ window.addEventListener('message',e=>{
   }
   if(w?.typ==='arena'){
     arenaOd=performance.now()+w.za
+    for(const id of ['sportPF','skrotyPF','trasaPF'])$(id).hidden=true
     const startAreny=arenaOd
     for(const n of [3,2,1])if(w.za>=n*1000)setTimeout(()=>{
       if(arenaOd===startAreny&&g.s.stan!=='gra'&&!document.hidden&&startAreny>performance.now()&&!milczy())
@@ -319,14 +346,23 @@ window.addEventListener('message',e=>{
     for(const id of ['tryb','naped','szlak','etapy'])$(id).disabled=true
     $('atlas').hidden=true
   }
-  if(w?.typ==='odczyt'&&['kinect','bieznia','rower'].includes(w.sensor)&&Number.isFinite(w.t)&&w.t>ostatnieT){
-    pakiet=w
-    if(!$('naped').querySelector('[value=studio]'))$('naped').add(new Option('Stanowisko • odczyt','studio'))
-  }
+  if(w?.typ==='odczyt')przyjmij(arenaOd===null?w:{...w,okresMs:undefined})
 })
+const terazRM=()=>performance.timeOrigin+performance.now()
+function przyjmij(w){
+  if(!w||!['kinect','bieznia','rower'].includes(w.sensor)||!swiezy(w,terazRM())||w.t<=(pakiet?.t??-1))return
+  if(g.s.stan==='gra'&&$('naped').value==='studio'&&pakiet&&!wazny(pakiet,terazRM()))
+    lukaRM=true
+  pakiet=w
+  if(w.stan==='rozlaczony'){
+    if(g.s.stan==='gra'&&$('naped').value==='studio')pauza('Rozłączono źródło. Połącz ponownie i wznów.','sygnal')
+    return
+  }
+  if(!$('naped').querySelector('[value=studio]'))$('naped').add(new Option('Stanowisko • odczyt','studio'))
+}
 function sprzet(){
-  const p=pakiet,teraz=performance.timeOrigin+performance.now()
-  if(!p||teraz-p.t>250||p.t>teraz||(p.sensor==='rower')!==(g.s.tryb==='rower'))return NaN
+  const p=pakiet,teraz=terazRM()
+  if(lukaRM||!wazny(p,teraz)||(p.sensor==='rower')!==(g.s.tryb==='rower'))return NaN
   if(ostatnieT!==p.t){
     ostatnieT=p.t
     if(p.sensor==='kinect'){
@@ -499,6 +535,10 @@ window.addEventListener('message',e=>{
 })
 
 function start(z=null){
+  if(arenaOd===null&&!z&&$('naped').value==='studio'&&!wazny(pakiet,terazRM())){
+    $('info').hidden=false;napis('info','Połącz źródło i sprawdź sygnał.');return
+  }
+  $('info').hidden=false
   if(arenaOd!==null){
     if(performance.now()<arenaOd){napis('info','Do startu '+Math.ceil((arenaOd-performance.now())/1000)+' s');return}
     if(z||$('szlak').value!=='polska'||$('tryb').value!==trybAreny||$('naped').value!==napedAreny||$('etapy').value!=='1'){
@@ -543,12 +583,16 @@ function start(z=null){
   klatki=od=0
   $('fps').textContent=''
   odczytMS=NaN
+  lukaRM=false
+  ostatnieT=-1
   adapter.reset()
   gest=''
   zatrzymaj()
   ostatni=0
   if(!$('ustawienia').hidden)$('obraz').click()
+  $('metaPF').hidden=true
   $('menu').hidden=true
+  labRM?.start()
   napis('swiatlo',$('pora').selectedOptions[0].textContent)
   document.body.classList.add('gra')
   for(const id of ['pauza','stop','hud'])$(id).hidden=false
@@ -580,6 +624,14 @@ function start(z=null){
   $('dalej').textContent='Ruszamy!'
   wyswietl()
 }
+let nrZapisu=0
+window.addEventListener('message',e=>{
+ if(parent===window||e.source!==parent||e.origin!==location.origin)return
+ const d=e.data
+ if(d?.typ!=='stanWynikuWorld'||d.nr!==nrZapisu)return
+ napis('statusPF',d.stan==='ok'?'Zapisano w historii World w One.':d.stan==='brak'?'Bez potwierdzenia. Sprawdź profil w One.':'Brak połączenia. Ponawiam zapis. Zostań na ekranie.')
+ $('onePF').disabled=d.stan==='czeka'
+})
 function koniec(){
   if(!document.body.classList.contains('gra'))return
   const przedStop=[...trzymane]
@@ -587,6 +639,8 @@ function koniec(){
   zapiszPomiar()
   $('alarm').hidden=true
   fx.ciszej()
+  const dotyczy=arenaOd===null&&!wyprawa.punkt&&g.s.m>=1&&parent!==window
+  if(dotyczy)nrZapisu++
   g.akcja('stop')
   $('oszczedny').hidden=true
   zatrzymaj()
@@ -595,10 +649,12 @@ function koniec(){
   document.body.classList.remove('gra')
   for(const id of ['pauza','stop','hud'])$(id).hidden=true
   $('menu').hidden=false
+  labRM?.koniec()
   $('menu').scrollTop=0
   $('fps').textContent=''
   $('info').textContent='Twój wynik w grze · '+$('metry').textContent+' · '+$('czas').textContent+' · '+g.s.wynik+' pkt · obręcze '+g.s.monety+' · bramki '+g.s.bramy
-  $('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
+  // Plan może zakończyć się wcześniej niż sektor o długości 800 m.
+  if(!pilot||g.s.m>=800)$('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
   if(pilot)$('info').textContent+=' · '+pilot.raport()
   const zapis=arenaOd===null&&przebieg.meta()
   if(zapis){
@@ -622,9 +678,25 @@ function koniec(){
     }
   }
   celSesji()
-  $('start').textContent='Zagraj ponownie'
+  $('start').textContent='Rozpocznij trening　→'
   const podsumowanie=relacja(g.s.m<800?'stop':wyprawa.droga.length===wyprawa.n?'meta':'postep')
   $('info').textContent+=' · '+podsumowanie
+  $('metaPF').hidden=false
+  $('info').hidden=true
+  $('konfiguracja').ontoggle=()=>{if($('konfiguracja').open)$('info').hidden=false}
+  $('konfiguracja').open=false
+  $('trasaPF').hidden=true
+  $('wybierzPF').setAttribute('aria-expanded','false')
+  $('onePF').hidden=parent===window
+  $('onePF').disabled=dotyczy
+  $('detalePF').hidden=true;$('pokazPF').setAttribute('aria-expanded','false')
+  napis('pokazPF','Zobacz podsumowanie')
+  napis('liczbyPF',(g.s.tryb==='rower'?'Rower':'Bieg')+' · '+$('metry').textContent+' · '+$('czas').textContent)
+  napis('detalePF',$('info').textContent)
+  napis('statusPF',dotyczy?'Czekam na zapis w One…':parent===window?'Trening wirtualny tylko w tym oknie.':wyprawa.punkt?'Wznowiony odcinek. Bez drugiego wpisu.':'Brak osobnego zapisu w One.')
+  napis('pozniejPF',zapisana?.punkt&&g.s.m<800?'Możesz wrócić do ostatniej pauzy.':zapisana&&!zapisana.punkt?'Możesz kontynuować wyprawę.':'Bez wznowienia tego odcinka.')
+  if(g.s.m>=800&&wyprawa.droga.length===wyprawa.n){zapisana=null;$('wznow').hidden=true}
+  $('menu').scrollTop=0
   if(zapis&&wyprawa.droga.length===wyprawa.n){
     $('kartka').hidden=false
     napis('kartka',(rekord?'★ Rekord odcinka · ':'✓ Meta · ')+wyprawa.n*800+' m wirtualnie · '+[...odkrycia].map(k=>miejsca[k]).join(' / '))
@@ -635,6 +707,9 @@ function koniec(){
 }
 function pauza(powod,typ='reczna',ms=0){
   if(brakObrazu&&!powod)return
+  if(!powod&&g.s.stan==='pauza'&&$('naped').value==='studio'&&(!wazny(pakiet,terazRM())||pakiet.t<=ostatnieT)){
+    napis('dalej','Poczekaj na nowy pomiar');return
+  }
   if(g.s.stan!=='gra'&&g.s.stan!=='pauza')return
   klatki=od=0
   const stop=g.s.stan==='gra'||powod
@@ -660,7 +735,10 @@ function pauza(powod,typ='reczna',ms=0){
   zatrzymaj()
   gest=''
   komunikat=''
+  if(stop)napis('tempo','')
+  lukaRM=false
   odczytMS=NaN
+  if(stop&&$('naped').value==='studio'&&pakiet)ostatnieT=pakiet.t
   adapter.reset()
   ostatni=0
 }
@@ -691,7 +769,8 @@ function klatka(t){
   const teraz=performance.now()
   const {baza,dt}=czasKlatki(t,teraz,ostatni)
   if(g.s.stan==='gra'){
-    slad.krok(t,teraz,ostatni,pomiar.seria,logikaMs,renderMs,g.s.m)
+    const przerwa=slad.krok(t,teraz,ostatni,pomiar.seria,logikaMs,renderMs,g.s.m)
+    pomiar.maxOdstepMs=Math.max(przerwa,pomiar.maxOdstepMs??0)
     pomiar.klatki++
     if(pomiar.ostatnia!==null){
       const odstep=t-pomiar.ostatnia
@@ -699,6 +778,12 @@ function klatka(t){
       if(odstep>150)pomiar.ponad150++
     }
     pomiar.ostatnia=t
+    // Znacznik RAF sprzed blokady może jeszcze wyglądać poprawnie, choć
+    // pomiar już wygasł. Zatrzymaj przed odczytem i przed krokiem fizyki.
+    if(przerwa>500&&dt<=.5){
+      pauza('Obraz zwolnił. Wznów, gdy będziesz gotowy.','klatka',przerwa)
+      return
+    }
     // Zachowaj rzeczywisty odstęp i limit pauzy również przy przeciążeniu GPU.
     if(!dt){
       ostatni=baza
@@ -796,7 +881,7 @@ function klatka(t){
 async function uruchom(){
   const {krajobraz}=await import('./swiat.mjs')
   for(const n of dystanse)$('etapy').add(new Option(pl(n*.8)+' km · '+n+' × 800 m',n))
-  $('etapy').onchange=bezWlasnejTrasy
+  $('etapy').onchange=()=>{bezWlasnejTrasy();opisStartu()}
   $('szlak').addEventListener('change',bezWlasnejTrasy)
   $('pogoda').onchange=()=>{cykl=-1;pogoda()}
   $('wznow').onclick=()=>{if(zapisana?.punkt){
@@ -808,6 +893,8 @@ async function uruchom(){
     if(j!==undefined){$('szlak').selectedIndex=Number(j);$('szlak').onchange();bezWlasnejTrasy()}
   }
   for(const z of szlaki)$('szlak').add(new Option(z.nazwa,z.id))
+  if(arenaOd===null){$('tryb').value='trening';$('naped').value='symulator'}
+  labRM=laboratorium($,p=>przyjmij({...p,sensor:p.typ}),opisStartu)
   swiat=krajobraz(canvas)
   const trasa=id=>{
     document.body.dataset.trasa=id
@@ -860,7 +947,39 @@ async function uruchom(){
   widok()
   swiat.jakosc($('grafika').value)
   ustaw()
+  zawody({stan:()=>archiwumStadionu,$,widok,fx,mow:(t,stan)=>{
+    if((stan==='witaj'||stan==='brawo'&&t.startsWith('Brawo.'))&&$('czestosc').value==='0')komunikatOd=-Infinity
+    return mow(t,stan)
+  },cisza,wyslij,canvas,one:()=>odcinki,gra:()=>swiat,odswiez:()=>rysuj(0),dostep:()=>arenaOd===null&&!brakObrazu})
   $('start').disabled=false
+  $('planPF').disabled=!odcinki.length||arenaOd!==null
+  if(parent===window)$('planPF').hidden=true
+  $('onePF').onclick=()=>wyslij('powrotWorld',{})
+  $('pokazPF').onclick=()=>{
+   const p=$('detalePF')
+   p.hidden=!p.hidden;$('pokazPF').setAttribute('aria-expanded',String(!p.hidden))
+   napis('pokazPF',p.hidden?'Zobacz podsumowanie':'Zwiń podsumowanie')
+  }
+  $('wybierzPF').onclick=()=>{
+   const panel=$('trasaPF')
+   panel.hidden=!panel.hidden
+   $('wybierzPF').setAttribute('aria-expanded',String(!panel.hidden))
+   if(!panel.hidden){$('szlak').focus();panel.scrollIntoView({block:'nearest'})}
+  }
+  function szybki(tryb,format){
+   if(arenaOd!==null||brakObrazu)return
+   $('tryb').value=tryb;$('format').value=format;$('naped').value='symulator'
+   $('dopasuj').hidden=format!=='plan'
+   ustaw()
+  }
+  $('biegPF').onclick=()=>szybki('trening','trening')
+  $('rowerPF').onclick=()=>szybki('rower','trening')
+  $('interPF').onclick=()=>szybki('trening','interwaly')
+  $('format').addEventListener('change',()=>ustaw())
+  $('planPF').onclick=()=>{
+   if(!odcinki.length||arenaOd!==null||brakObrazu)return
+   szybki('trening','plan');$('dopasuj').click();$('start').click()
+  }
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
   $('stroj').onchange=()=>rysuj(0)
@@ -923,7 +1042,7 @@ async function uruchom(){
   $('plus').onclick=()=>nastaw(sterownik.cel+.5)
   const klawisze={ArrowLeft:'lewo',ArrowRight:'prawo',ArrowDown:'przysiad',Space:'skok',ArrowUp:'bieg',KeyW:'bieg'}
   addEventListener('keydown',e=>{
-    if(e.target.tagName==='SELECT')return
+    if(swiat?.opcje.at||swiat?.opcje.stadionMenu||e.target.tagName==='SELECT')return
     if(e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){
       const k=$('kamera')
       k.selectedIndex=(k.selectedIndex+1)%k.length
@@ -964,6 +1083,11 @@ async function uruchom(){
   function ukryj(){if(g.s.stan==='gra')pauza('Pauza po opuszczeniu gry.','widok')}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)ukryj()})
   addEventListener('blur',ukryj)
+  addEventListener('pagehide',e=>{
+    ukryj()
+    petla.stop()
+    if(!e.persisted)swiat.zwolnij()
+  })
 }
 uruchom().catch(e=>{
   $('info').textContent='Nie można otworzyć trasy. Sprawdź WebGL 2 i instalację Three.js.'

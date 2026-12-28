@@ -1,6 +1,6 @@
 """Jeden plan, rozmowa pod treningiem i dziennik w prawdziwym Chromium: trener na 390 px, zawodnik na 360 px, ekrany jak w Becie.
 Tylko lokalny serwer z danymi prób. Każde żądanie poza jego adres i każda nieoczekiwana odmowa kończy próbę błędem."""
-import os
+import os,re
 from datetime import date, timedelta
 from pathlib import Path
 from subprocess import Popen, PIPE
@@ -30,7 +30,7 @@ def konto(nazwa, szer):
             return r.continue_()
         bledy.append(r.request.url)
         r.abort()
-    p.route('**/*', trasa)
+    p.route(re.compile('^(?!' + re.escape(url + '/') + ')'), trasa)
     p.set_default_timeout(9000)
     p.goto(url)
     p.locator('.konta button').filter(has_text=nazwa).click()
@@ -427,6 +427,14 @@ def warsztat_trenera(tr, a):
     klik(tr, 'Sprawdź przed zatwierdzeniem')
     expect(glowny).to_contain_text('nowe treningi · 4')
     foto(tr, 'szkic-przed-zatwierdzeniem')
+    tr.once('dialog', lambda d: d.dismiss())
+    klik(tr, 'Zatwierdź plan')
+    expect(tr.locator('body>aside')).to_contain_text('Anulowano')
+    expect(tr.locator('[data-wdrozenie]')).to_have_count(0)
+    def zatwierdz(d):
+        assert d.type == 'confirm' and 'Mój tydzień' in d.message
+        d.accept()
+    tr.once('dialog', zatwierdz)
     klik(tr, 'Zatwierdź plan')
     expect(tr.locator('[data-wdrozenie]')).to_contain_text('Mój tydzień')
     foto(tr, 'warsztat')
@@ -522,6 +530,11 @@ def do_tygodnia(p, powrot='Wróć do tygodnia'):
         klik(p, powrot)
 
 def samodzielnosc(tr, a):
+    # W poniedziałek generator otwiera tydzień z wcześniejszymi wpisami testu.
+    przed = {}
+    for pon in (start, start + timedelta(days=7)):
+        t = polecenie(a, 'tydzienPlanu', {'od': pon.isoformat()})['j']
+        przed[t['od']] = {str(j['id']) for j in t['jednostki'] if j['autor'] == 'zawodnik'}
     do_tygodnia(a)
     klik(a, 'Starty')
     glowny = a.locator('main')
@@ -529,6 +542,7 @@ def samodzielnosc(tr, a):
     a.get_by_text('Dodaj start', exact=True).first.click()
     a.get_by_label('Nazwa zawodów').first.fill('Bieg Wiosny')
     a.get_by_label('Dzień startu').fill((dzis + timedelta(days=84)).isoformat())
+    a.get_by_label('Dystans startu', exact=True).select_option('10000')
     a.get_by_label('Docelowy czas startu').fill('52:30')
     klik(a, 'Dodaj start')
     karta = a.locator('[data-start="Bieg Wiosny"]')
@@ -556,8 +570,14 @@ def samodzielnosc(tr, a):
     if dzis.weekday() == 0:
         klik(a, 'Następny tydzień')
     jednostki = a.locator('[data-jednostka]').filter(has_text='Własny trening')
+    istniejace = przed[a.locator('[data-dzien]').first.get_attribute('data-dzien')]
+    identyfikatory = lambda: set(jednostki.evaluate_all('l=>l.map(j=>j.dataset.jednostka)'))
+    if identyfikatory() == istniejace:
+        klik(a, 'Następny tydzień')
+        istniejace = przed[a.locator('[data-dzien]').first.get_attribute('data-dzien')]
+    wygenerowane = identyfikatory() - istniejace
     ile = jednostki.count()
-    assert ile >= 3, ile
+    assert wygenerowane and ile >= 3, ile
     foto(a, 'samodzielnosc-kalendarz')
     # Pojedyncza jednostka na inny dzień, potem cały tydzień i cofnięcie całego zapisu.
     j = jednostki.first
@@ -566,6 +586,8 @@ def samodzielnosc(tr, a):
     j.get_by_label('Dzień kopii').fill(dzien_kopii.isoformat())
     j.get_by_role('button', name='Skopiuj trening').click()
     gotowe(a)
+    kopia = identyfikatory() - istniejace - wygenerowane
+    assert len(kopia) == 1
     expect(jednostki).to_have_count(ile + 1)
     a.get_by_text('Skopiuj ten tydzień', exact=True).click()
     a.get_by_label('Do tygodnia od').select_option(index=14)
@@ -576,7 +598,7 @@ def samodzielnosc(tr, a):
     foto(a, 'samodzielnosc-plany')
     a.locator('[data-plan-wlasny="1"]').get_by_role('button').click()
     gotowe(a)
-    expect(jednostki).to_have_count(1)
+    assert identyfikatory() == istniejace | kopia
     # Trener ze zgodą na plan widzi start i niczego w nim nie zmienia.
     do_tygodnia(tr, 'Wróć do planowania')
     klik(tr, 'Zawodnik 02')
@@ -695,6 +717,7 @@ def zawody(tr, a):
         d.locator('summary').click()
         d.get_by_label('Nazwa zawodów').fill(nazwa)
         d.get_by_label('Dzień startu').fill((dzis - timedelta(days=dni)).isoformat())
+        d.get_by_label('Dystans startu', exact=True).select_option('10000')
         d.get_by_role('button', name='Dodaj start').click()
         gotowe(a)
         a.locator('summary', has_text='Historia startów').click()

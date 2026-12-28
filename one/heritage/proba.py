@@ -62,7 +62,12 @@ with Popen(['node','serwer.mjs','--demo'],cwd=Path(__file__).parent,stdin=PIPE,s
                     expect(a.get_by_text('5 km · 50%',exact=False)).to_be_visible()
                 if n=='Odznaki':
                     expect(a.locator('.kolekcja').get_by_role('heading',name='Pierwszy krok',exact=True)).to_be_visible()
-                    expect(a.locator('.sig-medale').get_by_text('Pierwszy krok',exact=True)).to_be_visible()
+                    # Gablota zastąpiła .sig-medale. Katalog zawiera również niezdobyte wzory.
+                    gablota=a.locator('.bm-skarb')
+                    gablota.get_by_role('combobox',name='Ostatnio przyznane').select_option(label='Pierwszy krok')
+                    medal=gablota.locator('.bm-ekspozycja')
+                    expect(medal.get_by_role('heading',name='Pierwszy krok',exact=True)).to_be_visible()
+                    expect(medal).not_to_contain_text('WZÓR')
                     # Od Heritage VII obrazki ładują się dopiero w polu widzenia. decode() bez przewinięcia czeka bez końca.
                     for obrazek in a.locator('img').all():
                         obrazek.scroll_into_view_if_needed()

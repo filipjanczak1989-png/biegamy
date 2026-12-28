@@ -121,3 +121,20 @@ test('sesja z One ma pierwszeństwo przed dawną, a odmowa dostawcy czyści tele
   assert.equal(await swiezyDowod(d),null)
   assert.equal(localStorage.getItem(K),null)
 })
+
+test('PA2 • HTTPS nie przekierowuje hasła do One poza jawną bramą parowania',async t=>{
+  const poprzednia=Object.getOwnPropertyDescriptor(globalThis,'location')
+  t.after(()=>{if(poprzednia)Object.defineProperty(globalThis,'location',poprzednia)
+    else delete globalThis.location})
+  globalThis.location={protocol:'https:'}
+  const adres='http://127.0.0.1:8123/auth/v1',sciezka='/token?grant_type=password'
+  const zadania=[]
+  t.mock.method(globalThis,'fetch',async(url,o)=>{
+    zadania.push([url,o.credentials,o.redirect])
+    return new Response('{}',{status:401})
+  })
+  for(const [wydawca,bramaParowania,proxy] of [[adres,undefined,false],[adres,false,false],[adres,true,true],['https://login.example.test/auth/v1',true,false]]){
+    await assert.rejects(dowodBiegaMy({wydawca,bramaParowania},{email:'a@example.test',haslo:'syntetyczne'}))
+    assert.deepEqual(zadania.splice(0),[[(proxy?'/auth/v1':wydawca)+sciezka,proxy?'same-origin':'omit','error']])
+  }
+})

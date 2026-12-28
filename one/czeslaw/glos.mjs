@@ -5,7 +5,7 @@
 // opuszczonych treningach ani wtedy, gdy Wiesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
 import {IMIE,ODMIANA} from './tozsamosc.mjs'
 import {createHash} from 'node:crypto'
-import {plaski,km,dni,robi} from './lokalne.mjs'
+import {plaski,km,dni,robi,naDzien,opisWpisu} from './lokalne.mjs'
 
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const wymien=(l,max=4)=>l.slice(0,max).join(', ')+(l.length>max?' i jeszcze '+(l.length-max):'')
@@ -145,7 +145,13 @@ const PRZERWIJ='Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest 
 export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
   const t=plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim(),leczenie=O_LECZENIE.test(t)
   const skad=SKAD.test(t)
-  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&ZARTY.test(t)))return null
+  // Krótkie dopytanie po alarmie nie musi zawierać słowa „trening”.
+  const powrot=/\b(kontynuowac|kontynuuje|zwolnie|zwolnic|dokonczyc|wrocic na trase|isc dalej|dalej biec|interwal\w*|co mam (dzis\w* )?biegac)\b|\bjeszcze (tylko )?(\d+ )?(metr\w*|kilometr\w*|km|minut\w*)\b|\b(juz |troche |mi )+lepiej\b/.test(t)
+  // Po sygnale alarmowym liczy się też chęć powrotu wyrażona bez słowa „trening”.
+  const wysilek=/\b(?:trucht|bieg|biec|dobie|pobie|pobiec|spacer|maszer|przejd|dojd|marsz|krok|trening|trenu|akcent|interwal|rozgrze|rower|plyw|silown|pocwicz|cwicz|sprint|powtorzen|petl|kolk|okr[aą]zen|podbie|wspin|temp[oae]|przyspiesz|wysil|startow|kontynu|scig|meta|mety)\w*\b|\b(?:do domu|dalej|na spokojnie|dam rade|na luzie|odpuscilo|przeszlo|ustapilo|juz nie boli|bez bolu|lepiej|tylko troche|jeszcze raz|moge juz|wrocic|co z planem|jutro|pojutrze|w planie|moj plan)\b|\d+\s*(?:km|m|min)\b/.test(t)
+  // Przełożenie, skrócenie i odwołanie treningu zmniejszają wysiłek, więc wolno o nie poprosić także wtedy.
+  const mniej=/^(?:(?:prosze|to|no|dobra|ok) )*(?:przesun|przeloz|przenies|odwolaj|usun|skasuj|skroc)\w*\b/.test(t)
+  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&!mniej&&(powrot||wysilek||ZARTY.test(t))))return null
   if(alarm)return {pilne:true,tresc:PRZERWIJ}
   if(skad)return {tresc:'To zwykła zasada ostrożności, a nie wniosek z Twoich danych. Nie badam Cię i nie zgaduję przyczyny. Dlatego odsyłam do lekarza, a trening może poczekać.'}
   return {tresc:leczenie?'Tego Ci nie powiem, bo nie jestem lekarzem i nie zgaduję, co Ci jest. Pokaż to lekarzowi albo fizjoterapeucie. Plan na Ciebie poczeka.'
@@ -177,10 +183,10 @@ const POGAWEDKI=[
   [/\b(opowiedz|powiedz) (mi )?(cos |troche |wiecej )?o sobie\b/,{asystent:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam Twój plan i dziennik, mówię, co z nich widać, a czego nie wiem, tego nie zgaduję.'],
     trener:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam to, co pokazują Ci zawodnicy, i przygotowuję zmiany, które zatwierdzasz Ty.'],recepcjonista:['Jestem '+IMIE+', wirtualny pomocnik w studiu. Znam grafik, wolne miejsca i sprzęt.']}],
   [/\b(lubisz|kochasz)\b/,['Najbardziej ten moment, gdy ktoś po raz pierwszy przebiega swoją dychę i jeszcze nie wierzy, że to on.']],
-  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|(?<!\bza (twoja |cala |te )?)pomoc)\b/,{asystent:['Jestem '+IMIE+'. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
+  [/\b(kim jestes|kto (ty )?jestes|z kim (teraz )?(rozmawiam|gadam)|jak (ci|tobie) (na imie|mowia)|jak (ty )?sie nazywasz|przedstaw sie|jak (mam sie do ciebie|sie do ciebie) zwracac|co (w ogole )?(umiesz|potrafisz|wiesz)|jak mi pomozesz|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|(?<!\bza (twoja |cala |te )?)pomoc)\b/,{asystent:['Jestem '+IMIE+'. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
     trener:['Jestem '+IMIE+'. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jedną osobę zapytaj po imieniu, na przykład „Jak idzie Ani?”.'],recepcjonista:['Jestem '+IMIE+'. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
-  [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],
+  [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|^co tam(?: u ciebie)?[?! .]*$|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],
     trener:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj, kto dziś trenuje albo kto czeka na odpowiedź.','Dobrze, że jesteś, trenerze. Zaczynamy od tych, którzy czekają na odpowiedź?'],
     recepcjonista:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj o dzisiejsze zajęcia albo wolne miejsca.']}]
 ]
@@ -196,4 +202,19 @@ export function pogawedka(tekst,osobowosc,ziarno){
     return l?l[createHash('sha256').update(String(ziarno)).digest()[0]%l.length]:null
   }
   return null
+}
+
+// Tylko własny ekran. Nie przypisujemy samopoczucia do przypadkowego wpisu.
+export async function poWysilku(daj){
+  const wpisy=(await daj('ostatnie-treningi'))?.treningi?.filter(t=>t.dzien===daj.dzis)
+  const plan=await daj('plan-tygodnia')
+  const jutro=new Date(Date.parse(daj.dzis+'T12:00Z')+86400000).toISOString().slice(0,10)
+  const p=plan&&jutro>plan.do?await daj('plan-dalej'):plan
+  const jutroPlan=p?naDzien(p,jutro):null
+  const dzis=!wpisy?.length?'Nie widzę dzisiejszego wpisu. Co udało Ci się zrobić?':
+    wpisy.length>1?'Masz kilka wpisów z dzisiaj. O który trening chodzi?':
+    'Dziś w dzienniku masz '+opisWpisu(wpisy[0])+'. Co bardziej dało w kość, tempo czy zmęczenie jeszcze przed wyjściem?'
+  const dalej=!jutroPlan?'Nie mam teraz jutrzejszego planu.':jutroPlan.length?
+    'Jutro w planie '+jutroPlan.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(' i ')+'.':'Jutro nie widzę zaplanowanej jednostki.'
+  return dzis+' '+dalej+' Jeśli rano nadal będziesz bez sił, odpuść mocny wysiłek i odezwij się do trenera.'
 }

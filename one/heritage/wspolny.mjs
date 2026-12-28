@@ -1,3 +1,5 @@
+import {odczytajGablote} from '../miasto/gablota.mjs'
+import {ikona} from '../miasto/medal.mjs'
 import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
 import {zmniejsz} from './aparat.mjs'
@@ -19,7 +21,7 @@ async function zywaUlica(m,{root,el,przycisk,api,dalej}){
   s.dataset.ulica=u.id
   const g=el(s,'div','','um-naglowek')
   el(g,'h2',u.nazwa)
-  el(g,'span','Laboratorium · od '+dzien(u.od)+' do '+dzien(u.do),'um-znak')
+  el(g,'span','Dane przykładowe · od '+dzien(u.od)+' do '+dzien(u.do),'um-znak')
   if(m.ulica&&m.ulica.metry!==null){
     const {metry,celM,procent}=m.ulica,n=scenaUlicy(s,{nazwa:u.nazwa,metry,celM},{el}),l=el(s,'div','','um-liczby'),razem=el(l,'div')
     el(razem,'strong',km(metry))
@@ -58,11 +60,11 @@ async function zywaUlica(m,{root,el,przycisk,api,dalej}){
     pole.onchange=()=>{b.disabled=!pole.checked}
   }
 }
-export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
+export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
   async function starsze(f){
     try{return await f()}catch(e){
       if(e.message!=='410')throw e
-      el(root,'p','Odczyt archiwum One wygaszony. Historia pozostaje w One.','uwaga')
+      el(root,'p','Archiwum jest niedostępne. Twoja historia pozostaje zapisana.','uwaga')
     }
   }
   const czytaj=typ=>api('heritage',{typ})
@@ -72,8 +74,16 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     for(const a of pola)a.required=true
     return przycisk(p,nazwa,async()=>{
       if(!pola.every(a=>a.reportValidity()))return 'Uzupełnij zaznaczone pole.'
+      const ostrzezenia={usun:'Usunąć ten wpis?',usunKomentarz:'Usunąć ten komentarz?',blok:'Zablokować tę osobę?',rozlacz:nazwa+'?',cofnij:'Cofnąć publikację tego wpisu?'}
+      if(root.pf&&ostrzezenia[typ]&&!confirm(ostrzezenia[typ]))return
       await api('heritage',{typ,klucz,...(id?{id}:{}),...dane()})
+      if(root.pf&&['reakcja','komentarz','usunKomentarz','edytuj','cofnij'].includes(typ))root.pf.wpis=id
       await dalej()
+      if(root.pf&&id){
+        const karta=[...root.querySelectorAll('.pf-post')].find(x=>x.wpis===id)
+        if(karta)root.pf.fokus=karta
+      }
+      if(root.pf)return ({komentarz:'Dodano komentarz.',profil:'Zapisano profil.',zapros:'Wysłano zaproszenie.',akceptuj:'Przyjęto zaproszenie.',post:'Dodano wpis.'})[typ]
     })
   }
   function pole(p,nazwa,v=''){
@@ -116,6 +126,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':(profil?'Powiększ awatar':'Powiększ zdjęcie')
       })
       if(moje)przycisk(a,(profil?'Usuń awatar':'Usuń zdjęcie'),async()=>{
+        if(root.pf&&!confirm(profil?'Usunąć awatar?':'Usunąć zdjęcie z wpisu?'))return
         await api('heritage',{typ:'usunFoto',id,foto:w.fotoId})
         await dalej()
       })
@@ -270,11 +281,32 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
-    if(m.udzial){
-      await zywaUlica(m,{root,el,przycisk,api,dalej})
-      // Przy żywej ulicy przykłady, historia i zasady schodzą pod jedno rozwinięcie.
+    if(typeof document!=='undefined'&&document.documentElement.hasAttribute('data-ulice')){
+      const {bulwar}=await import('../miasto/bulwar.mjs')
+      await bulwar(root,api,()=>wykonaj(()=>idz('Odznaki')))
       root=el(root,'details','','um-reszta')
-      el(root,'summary','Historia miasta, przykłady i odznaki')
+      el(root,'summary','Dotychczasowe widoki, zasady i historia')
+    }else{
+      // Sama historia akcji nie jest ulicą. Archiwum pozostaje dostępne
+      // również bez przeglądarkowej makiety i bez aktywnego wydarzenia.
+      const makieta=m.udzial||m.ulica?(await import('../miasto/atlas.mjs')).atlas(root,m):null
+      if(m.udzial){
+        const kontrola=el(root,'details')
+        // Zgoda i wycofanie pozostają w zasięgu po odświeżeniu widoku.
+        kontrola.open=true
+        el(kontrola,'summary','Udział w inicjatywie, moje biegi i widok ulicy')
+        const przejdz=el(makieta,'button','Przejdź do inicjatywy')
+        przejdz.type='button'
+        przejdz.onclick=()=>{
+          kontrola.open=true
+          kontrola.firstChild.focus()
+          kontrola.scrollIntoView({block:'start'})
+        }
+        await zywaUlica(m,{root:kontrola,el,przycisk,api,dalej})
+        // Przy żywej ulicy przykłady, historia i zasady schodzą pod jedno rozwinięcie.
+        root=el(root,'details','','um-reszta')
+        el(root,'summary','Historia miasta, przykłady i odznaki')
+      }
     }
     el(root,'h2','Ulice Miasta Dobra')
     for(const u of m.ulice??[]){
@@ -447,7 +479,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       }
       await pokaz(0,[])
     }
-    return galeria(root,sport)
+    await odczytajGablote(api)
+    return galeria(root,sport,api)
   }
   if(typ==='Cele'||typ==='Wyzwania'){
     const {sezon,cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
@@ -520,13 +553,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           const a=el(siatka,'article')
           const medal=katalog.find(b=>b.id===w.badge)
           const tytul=el(a,'h3')
-          if(medal?.plik){
-            const ikona=el(tytul,'img')
-            ikona.alt=''
-            ikona.width=ikona.height=48
-            ikona.src='/'+medal.plik
-            ikona.style.verticalAlign='middle'
-          }
+          if(medal)ikona(tytul,medal,48)
           tytul.append(' '+w.title)
           const brak=w.target-w.wynik
           el(a,'small',brak<=0?'Cel osiągnięty w tym okresie':'Pozostało '+Number(brak.toFixed(3)).toLocaleString('pl-PL')+' '+w.unit)
@@ -576,20 +603,34 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return
   }
   const kategoria=typ==='Profil'?'osoby':typ==='Pojedynki'?'pojedynki':'wpisy'
-  const {szukaj='',po=null}=przed??{}
-  const stan=await api('heritage',{typ:'strona',lista:kategoria,szukaj,po})
+  const filtr=przed??tablica??{}
+  const szukaj=filtr.szukaj??''
+  let po=filtr.po??null
+  const strona=()=>api('heritage',{typ:'strona',lista:kategoria,szukaj,po})
+  let stan=await strona()
+  // Starszy własny wpis: tylko strony zwrócone bieżącemu odbiorcy.
+  if(root.pf&&szukany&&kategoria==='wpisy'){
+    for(let i=0;i<8&&stan.nastepna&&!stan.wpisy.some(w=>w.id===szukany);i++){
+      if(!root.isConnected)return
+      po=stan.nastepna
+      stan=await strona()
+    }
+  }
   function strony(){
     const pasek=el(root,'div','','wiersz')
-    if(po)przycisk(pasek,'Pierwsza strona',()=>otworz({szukaj}))
-    if(stan.nastepna)przycisk(pasek,'Następna strona',()=>otworz({szukaj,po:stan.nastepna}))
+    if(po)przycisk(pasek,'Pierwsza strona',()=>otworz({szukaj,autor:filtr.autor}))
+    if(stan.nastepna)przycisk(pasek,'Następna strona',()=>otworz({szukaj,po:stan.nastepna,autor:filtr.autor}))
   }
   function wyszukaj(){
-    const r=el(root,'div','','wiersz')
+    const p=root.pf&&typ==='Społeczność'?el(root,'details','','pf-more'):root
+    if(p!==root){el(p,'summary','Szukaj wpisów');p.open=!!szukaj}
+    const r=el(p,'div','','wiersz')
     const poleFiltra=pole(r,kategoria==='osoby'?'Szukaj osób':'Szukaj wpisów',szukaj)
     poleFiltra.type='search'
     poleFiltra.maxLength=64
-    const btn=przycisk(r,'Szukaj',()=>otworz({szukaj:poleFiltra.value}))
-    poleFiltra.onkeydown=e=>{if(e.key==='Enter')btn.click()}
+    poleFiltra.enterKeyHint='search'
+    const btn=przycisk(r,'Szukaj',()=>otworz({szukaj:poleFiltra.value.trim()}))
+    poleFiltra.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();btn.click()}}
     if(szukaj)przycisk(r,'Wyczyść',()=>otworz(null))
   }
   const ja=stan.osoby.find(o=>o.id===stan.kto)
@@ -631,8 +672,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return
   }
   if(typ==='Profil'){
-    if(!przed)await wizytowka(root,stan,odznaki,{api,wykonaj},idz)
-    const u=el(root,'article')
+    const ustawienia=root.pf&&ja?el(root,'details','','pf-more'):root
+    if(ustawienia!==root)el(ustawienia,'summary','Mój profil i widoczność')
+    if(!przed)await wizytowka(ustawienia,stan,odznaki,{api,wykonaj},idz)
+    const u=el(ustawienia,'article')
     u.dataset.ustawieniaProfilu=''
     el(u,'h2',ja?'Ustawienia profilu':'Uzupełnij profil')
     if(ja)await zdjecie(u,{id:'@awatar',rodzaj:'tekst',nazwa:ja.nazwa,zdjecie:ja.awatarStan,fotoId:ja.awatarId},true)
@@ -697,29 +740,41 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       const lista=el(a,'ul')
       for(const id of o.odznaki){
         const b=odznaki.find(x=>x.id===id&&!x.hidden)
-        if(b)el(lista,'li',b.name)
+        if(b)ikona(el(lista,'li',b.name),b,52)
       }
     }
     odznakiProfilu(u,ja)
     akcja(u,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled}),[nazwa]).className='glowny'
     el(root,'h2','Osoby w organizacji')
-    wyszukaj()
-    if(ja&&stan.osoby.length===1)el(root,'p','Brak widocznych osób dla tego wyszukiwania.')
+    if(ja)wyszukaj()
+    if(ja&&stan.osoby.length===1)el(root,'p',szukaj?'Nie znaleziono osoby. Spróbuj wpisać samo imię.':'Nie ma jeszcze innych widocznych profili w organizacji.')
+    if(filtr.osoba&&!stan.osoby.some(o=>o.id===filtr.osoba))el(root,'p','Profil nie jest już widoczny na tej stronie.','uwaga')
     if(!ja)pusty(root,{znak:'ludzie',tytul:'Najpierw zapisz swój profil',tekst:'Dopiero wtedy zobaczysz osoby, które zgodziły się być widoczne.'},przycisk)
     const osoby=el(root,'div','','sig-osoby')
-    for(const o of stan.osoby)if(ja&&o!==ja){
+    for(const o of stan.osoby.toSorted((a,b)=>Number(!!b.otrzymane)-Number(!!a.otrzymane)))if(ja&&o!==ja){
       const a=el(osoby,'article')
+      a.setAttribute('aria-label',o.nazwa)
+      if(o.id===filtr.osoba)a.dataset.wybrany=''
       miniatura(a,o)
       el(a,'h3',o.nazwa)
       odznakiProfilu(a,o)
       if(o.obserwujeMnie)el(a,'small','Obserwuje Cię')
       if(o.znajomy)el(a,'small','Znajomi')
-      if(o.otrzymane)akcja(a,'Przyjmij','akceptuj',o.id)
-      else if(o.znajomy||o.wyslane)akcja(a,o.znajomy?'Usuń znajomość':'Anuluj zaproszenie','rozlacz',o.id)
+      if(o.wyslane)el(a,'small','Zaproszenie wysłane')
+      if(o.otrzymane)el(a,'small','Zaprasza Cię do znajomych')
+      if(root.pf)przycisk(a,'Zobacz wpisy',()=>idz('Społeczność',null,{filtrTablicy:{szukaj:o.nazwa.slice(0,64),autor:o.id},tablica:{szukaj,po,osoba:o.id}}))
+      const opcje=root.pf?el(a,'details'):a
+      if(root.pf)el(opcje,'summary','Opcje znajomości')
+      if(o.otrzymane){
+        akcja(a,'Przyjmij','akceptuj',o.id)
+        if(root.pf)akcja(opcje,'Odrzuć zaproszenie','rozlacz',o.id)
+      }
+      else if(o.znajomy||o.wyslane)akcja(opcje,o.znajomy?'Usuń znajomość':'Anuluj zaproszenie','rozlacz',o.id)
       else akcja(a,'Zaproś','zapros',o.id)
       akcja(a,o.obserwuje?'Przestań obserwować':'Obserwuj',o.obserwuje?'przestan':'obserwuj',o.id)
-      akcja(a,'Zablokuj','blok',o.id)
-      const d=el(a,'details')
+      akcja(opcje,'Zablokuj','blok',o.id)
+      if(root.pf)a.append(opcje)
+      const d=el(opcje,'details')
       el(d,'summary','Zaproś do pojedynku')
       const rodzaj=lista(d,'Miara',[['km','Kilometry'],['count','Liczba biegów'],['pace_5k','Tempo od 5 km']])
       const dni=pole(d,'Dni (3–60)','7')
@@ -741,7 +796,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return
   }
   el(root,'h2','Treningi znajomych')
-  wyszukaj()
+  if(ja)wyszukaj()
   function zglos(a,id,komentarz){
     const d=el(a,'details')
     el(d,'summary',komentarz?'Zgłoś komentarz':'Zgłoś wpis')
@@ -750,8 +805,11 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(!ja)pusty(root,{znak:'ludzie',tytul:'Zacznij od uzupełnienia profilu.',tekst:'Wybierzesz nazwę i to, kto Cię widzi. Domyślnie nikt.',akcje:[['Uzupełnij profil',()=>idz('Profil')]]},przycisk)
   if(ja&&!stan.mozePisac)el(root,'p','Publikowanie jest niedostępne. Sprawdź, czy w dzienniku masz kwalifikującą się aktywność o dystansie co najmniej 1 km.','uwaga')
+  if(root.pf&&ja&&!stan.mozePisac)przycisk(root,'Sprawdź swój dziennik',()=>idz('Dziennik treningów'))
   if(ja&&stan.mozePisac){
-    const wpis=el(root,'article')
+    const nowy=root.pf?el(root,'details','','pf-more'):root
+    if(root.pf)el(nowy,'summary','Napisz coś znajomym')
+    const wpis=el(nowy,'article')
     const poleWpisu=pole(wpis,'Nowy wpis')
     poleWpisu.maxLength=280
     const odbiorcy=lista(wpis,'Widoczność wpisu',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']])
@@ -761,6 +819,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     szuflada.prepend(Object.assign(document.createElement('summary'),{textContent:'Pokaż znajomym swój trening'}))
     wybor.className='treningi-hv'
     wybor.setAttribute('aria-label','Treningi do udostępnienia')
+    if(root.pf?.udostepnij){szuflada.open=true;delete root.pf.udostepnij}
     const format=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short',day:'numeric',month:'long'})
     async function treningi(po=null){
       let sport
@@ -773,7 +832,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         return
       }
       wybor.replaceChildren()
-      if(!po&&sport.biegi.length<=3)szuflada.open=true
+      if(!root.pf&&!po&&sport.biegi.length<=3)szuflada.open=true
       if(po)przycisk(wybor,'Najnowsze treningi',()=>treningi())
       for(const b of sport.biegi){
         const a=el(wybor,'details')
@@ -790,13 +849,40 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
     await treningi()
   }
-  if(!stan.wpisy.length)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Zobaczysz tu wpisy znajomych i organizacji.'},przycisk)
-  for(const w of stan.wpisy){
+  const wpisy=filtr.autor?stan.wpisy.filter(w=>w.autor===filtr.autor):stan.wpisy
+  if(!wpisy.length&&ja)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:filtr.autor?'Na tej stronie nie ma wpisów tej osoby.':szukaj?'Zmień szukane słowo.':'Otwórz Znajomych, wyszukaj profil i wyślij zaproszenie. Po przyjęciu zobaczysz tu udostępnione wpisy.',akcje:root.pf?(szukaj?[['Wszystkie wpisy',()=>otworz(null)]]:[['Znajdź znajomych',()=>idz('Profil')]]):[]},przycisk)
+  const osoba=(a,o,id)=>{
+    if(!root.pf||o.autor===stan.kto)return
+    przycisk(a,'Profil · '+o.nazwa,async()=>{
+      await idz('Profil',null,{tablica:{szukaj,po,id,autor:filtr.autor},filtrTablicy:{szukaj:o.nazwa.slice(0,64),osoba:o.autor}})
+    })
+  }
+  let wybrany
+  const wskazany=szukany??root.pf?.wpis??filtr.id
+  if(root.pf)delete root.pf.wpis
+  for(const w of wpisy){
     const a=el(root,'article')
+    if((w.id===tablica?.id||w.id===szukany&&w.autor===stan.kto)&&!w.ukryty)wybrany=a
+    if(root.pf){
+      a.classList.add('pf-post')
+      a.setAttribute('aria-label','Wpis · '+w.nazwa)
+      a.wpis=w.id
+      if(w.id===wskazany&&!w.ukryty)a.dataset.wybrany=''
+    }
     miniatura(a,w)
     el(a,'h3',w.nazwa)
+    osoba(a,w,w.id)
     if(Number.isFinite(w.kiedy))el(a,'small',dzienSlowem(w.kiedy))
     el(a,'p',w.tresc)
+    if(root.pf&&w.rodzaj==='trening'&&!w.ukryty){
+      const d=el(a,'details')
+      el(d,'summary','Podsumowanie aktywności')
+      const [,dystans,czas]=w.tresc.split(' · ')
+      el(d,'strong',dystans||w.tresc)
+      if(czas)el(d,'p','Czas · '+czas)
+      if(w.autor===stan.kto)el(d,'p','Wynik widzą znajomi. Aby zmienić zakres, cofnij publikację i udostępnij wybrane dane ponownie.')
+      el(d,'small','Tylko dane udostępnione we wpisie. Data u góry oznacza dzień publikacji.')
+    }
     await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
     if(w.autor!==stan.kto&&ja&&stan.mozePisac&&!w.ukryty){
@@ -818,10 +904,18 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       else akcja(a,'Cofnij publikację','cofnij',w.id)
     }else if(ja&&stan.mozePisac)zglos(a,w.id)
     if(w.ukryty)el(a,'p','Wpis ukryty po zgłoszeniach.')
+    let odpowiedz
     function komentarze(dane,po){
       const sekcja=el(a,'div')
       for(const k of dane){
         el(sekcja,'p',k.nazwa+' · '+k.tresc)
+        osoba(sekcja,k,w.id)
+        if(root.pf&&!w.ukryty&&ja&&stan.mozePisac&&k.autor!==stan.kto){
+          const b=el(sekcja,'button','Odpowiedz')
+          b.type='button'
+          b.setAttribute('aria-label','Odpowiedz · '+k.nazwa)
+          b.onclick=()=>odpowiedz(k.nazwa)
+        }
         if(k.autor===stan.kto||w.autor===stan.kto)akcja(sekcja,'Usuń komentarz','usunKomentarz',w.id,()=>({komentarz:k.id}))
         if(k.autor!==stan.kto&&ja&&stan.mozePisac)zglos(sekcja,w.id,k.id)
       }
@@ -835,10 +929,64 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
     komentarze(w.komentarze,w.dalej)
     if(!w.ukryty&&ja&&stan.mozePisac){
-      const k=pole(a,'Komentarz')
-      akcja(a,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
+      const komentarz=root.pf?el(a,'details'):a
+      if(root.pf)el(komentarz,'summary','Skomentuj')
+      const k=pole(komentarz,'Komentarz')
+      k.maxLength=280
+      odpowiedz=nazwa=>{
+        komentarz.open=true
+        if(!k.value)k.value='@'+nazwa+' '
+        k.focus()
+      }
+      if(root.pf)przycisk(komentarz,'Wróć do wpisu',()=>{
+        komentarz.open=false
+        komentarz.querySelector('summary').focus()
+        a.scrollIntoView({block:'center'})
+        if(k.value)return 'Komentarz czeka pod tym wpisem do opuszczenia widoku.'
+      })
+      const wyslij=akcja(komentarz,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
+      if(root.pf){
+        komentarz.classList.add('pf-komentarz')
+        k.enterKeyHint='send'
+        k.onkeydown=e=>{
+          if(e.key==='Enter'&&!e.isComposing){e.preventDefault();wyslij.click()}
+        }
+        // Po zmianie wysokości klawiatury pokaż obydwie kontrolki razem.
+        const pokazPole=()=>{
+          if(k!==document.activeElement||!k.isConnected)return
+          const klawiatura=window.visualViewport
+          const dol=(klawiatura?.height??innerHeight)+(klawiatura?.offsetTop??0)
+          const nav=document.querySelector('.pf-nav')
+          const granica=nav&&getComputedStyle(nav).position==='fixed'?Math.min(dol,nav.getBoundingClientRect().top):dol
+          const nadmiar=wyslij.getBoundingClientRect().bottom-granica+10
+          if(nadmiar>0)window.scrollBy(0,nadmiar)
+        }
+        let rozmiar
+        const koniec=()=>{
+          rozmiar?.disconnect()
+          window.visualViewport?.removeEventListener('resize',pokazPole)
+          root.zycie?.removeEventListener('abort',koniec)
+        }
+        k.onfocus=()=>{
+          rozmiar=new ResizeObserver(pokazPole)
+          rozmiar.observe(komentarz)
+          root.zycie?.addEventListener('abort',koniec,{once:true})
+          window.visualViewport?.addEventListener('resize',pokazPole)
+        }
+        k.onblur=koniec
+      }
     }
   }
   strony()
-  if(!po&&!szukaj)return starsze(()=>mobilnosc({root,el,przycisk,api,dalej,dni}))
+  if(!po&&!szukaj)await starsze(()=>mobilnosc({root,el,przycisk,api,dalej,dni}))
+  if(szukany||tablica?.id){
+    if(wybrany){
+      wybrany.tabIndex=-1
+      requestAnimationFrame(()=>{wybrany.focus();wybrany.scrollIntoView({block:'center'})})
+    }else{
+      const info=el(root,'p',stan.nastepna?'Poszukaj wpisu na kolejnej stronie.':'Wpis nie jest już widoczny.','uwaga')
+      info.dataset.wybrany=''
+      if(stan.nastepna)przycisk(info,'Szukaj dalej',()=>idz('Społeczność',null,{wpis:szukany,filtrTablicy:{po:stan.nastepna,szukaj}}))
+    }
+  }
 }

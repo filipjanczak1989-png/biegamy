@@ -52,11 +52,12 @@ def zablokowane(m):
 def karta(b):
     k = b.new_context(viewport={'width': 390, 'height': 844})
     def trasa(route):
-        if route.request.url.startswith(url):
+        if route.request.url.startswith(url + '/'):
             return route.continue_()
         obce.append(route.request.url)
         route.abort()
-    k.route('**/*', trasa)
+    # Nie transportuj każdego lokalnego pliku i odczytu do Pythona.
+    k.route(re.compile('^(?!' + re.escape(url + '/') + ')'), trasa)
     p = k.new_page()
     p.on('dialog', lambda d: d.dismiss())
     p.on('console', lambda m: bledy.append(m.location.get('url', '')[len(url):] + ' ' + m.text[:220]) if m.type == 'error' and 'status of 4' not in m.text and not awaria and not zablokowane(m) else None)
@@ -67,9 +68,13 @@ def spokoj(p):
     p.wait_for_function("() => document.querySelector('main')?.getAttribute('aria-busy') !== 'true'", timeout=15000)
     p.evaluate("() => document.querySelectorAll('main details:not([open])').forEach(d => d.open = true)")
 
+from pulpit import do_pulpitu
+
 def wejdz(p, id):
-    p.evaluate("s => sessionStorage.setItem('one-wejscie', s)", id)
-    p.goto(url)
+    if getattr(p, 'ostatnia_sesja', None) != id or not do_pulpitu(p):
+        p.evaluate("s => sessionStorage.setItem('one-wejscie', s)", id)
+        p.goto(url)
+        p.ostatnia_sesja = id
     expect(p.locator('main h1')).to_be_visible(timeout=15000)
     spokoj(p)
 
@@ -93,6 +98,7 @@ def odpowiedz(kod):
 def obejrzyj(p, gdzie):
     global ekrany
     ekrany += 1
+    if ekrany % 20 == 1:print('Przegląd',ekrany,gdzie,flush=True)
     tekst = p.locator('body').inner_text()
     for w in tekst.splitlines():
         if LABORATORIUM.search(w) and not GLOS.search(w) and w.strip().casefold() not in OZNACZENIA:
@@ -154,8 +160,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
                 for t in nie_moze:
                     assert t not in tekst, (gdzie, 'nie powinno być', t)
                 pierwsze, rozwiniete = przyciski(p), set()
-                for n in pierwsze:
-                    wejdz(p, id)
+                for i,n in enumerate(pierwsze):
+                    if i:wejdz(p, id)
                     if not klik(p, n):
                         continue
                     obejrzyj(p, gdzie + ' · ' + n)
@@ -165,9 +171,14 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
                     if slad in rozwiniete:
                         continue
                     rozwiniete.add(slad)
-                    for m in dalej[:12]:
-                        wejdz(p, id)
-                        if klik(p, n) and klik(p, m):
+                    # Pierwszy przycisk badamy na właśnie otwartym ekranie.
+                    # Po każdej zmianie wracamy przez pulpit, bez kopii stanu.
+                    for j,m in enumerate(dalej[:12]):
+                        if j:
+                            wejdz(p, id)
+                            if not klik(p, n):
+                                continue
+                        if klik(p, m):
                             obejrzyj(p, gdzie + ' · ' + n + ' · ' + m)
                 p.context.close()
             # Komunikat o błędzie widać dopiero przy awarii, więc awarię podstawiamy: każdy kod serwera i brak sieci.

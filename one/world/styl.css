@@ -317,3 +317,64 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
  #zegar:has(#potem:not(:empty)) #okolica{display:none}
  #potem{font-size:.72rem}
 }
+#ath,#athStart{background:#ff6327;color:#100e10;font-weight:900;letter-spacing:.03em}
+#ath{width:100%;margin-bottom:10px}
+#athMenu,#athStats,#athRail,#athCount{position:fixed;z-index:5;box-sizing:border-box;color:#fff;background:#08121bf2;border-radius:16px;border:1px solid #ffffff36;font-variant-numeric:tabular-nums}
+#athMenu{left:3vw;top:10vh;width:min(510px,94vw);max-height:86dvh;overflow:auto;padding:20px;scrollbar-width:thin}
+.atTop{display:flex;align-items:center;justify-content:space-between}
+#athMenu h2{font-size:clamp(23px,3vw,34px);font-weight:900;letter-spacing:-.05em;margin:8px 0 16px}
+#athMenu em,#athTag,#athNext,#athMenu small{color:#ff9958}
+#athFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#athFields label{font-size:.84rem;color:#c7dce1}
+#athFields :is(input,select){display:block;font:inherit;font-weight:650;margin:4px 0 0;background:#162631;color:white;width:100%;box-sizing:border-box;border:1px solid #49606c;border-radius:8px;min-height:40px;padding:4px 8px}
+#athHistory{padding-top:16px;color:#c8dee9;line-height:1.55}
+#athHistory summary{cursor:pointer}
+#athOpis{color:#8cf0dc;font-weight:600;line-height:1.4}
+.lekko :is(header,progress,footer){display:none}
+#athStats{top:3vh;left:2vw;max-width:min(95vw,680px);padding:14px 18px;font-size:clamp(14px,1.3vw,21px);line-height:1.5;border-top:3px solid #ff682d;background:#07121deb}
+#athStats b{font-size:clamp(23px,2.4vw,48px);letter-spacing:-.04em;margin-right:1em}
+#athLap{color:#9ee6e4;font-size:.88em}
+#athStep{font-weight:700}
+#athTag{font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.85em}
+#athBar{display:flex;align-items:end;gap:3px}
+#athBar i{height:6px;flex:1;background:#657780;border-radius:2px;margin-top:8px}
+#athBar i.wysoki{height:16px}
+#athBar i.bylo{background:#02bda8}
+#athBar i.teraz{background:#ff7229}
+#athRail{bottom:2vh;left:50%;transform:translateX(-50%);align-items:center;display:flex;gap:10px;padding:8px;width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center}
+#athRail button,#athMenu button{padding:9px 13px;min-height:42px}
+#athStop{background:#a82d1f}
+#athCount{top:48%;left:50%;transform:translate(-50%,-50%);font-size:clamp(22px,5vw,54px);padding:14px 28px;text-align:center}
+#athCount:empty,.mini :is(#athLap,#athNext,#athBar){display:none}
+.lekko .trener{bottom:15vh;right:2vw;left:auto;max-width:32vw}
+.lekko #panel{z-index:7;top:3vh}
+@media(max-width:760px),(max-height:550px){
+ #athMenu{top:5vh;max-height:92dvh;padding:14px}
+ #athStats{font-size:12px;padding:8px;max-width:calc(100vw - 90px)}
+ #athStats b{font-size:18px;margin-right:.65em}
+ #athRail{gap:4px;font-size:12px;padding:4px}
+ #athRail button{padding:5px 8px;min-height:35px;font-size:13px}
+ .lekko .trener{font-size:12px;bottom:19vh;max-width:64vw}
+ .lekko #obraz{font-size:0;padding:9px}
+}
+
+#sportPF:not([hidden]),#skrotyPF:not([hidden]),#athMain{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:7px;margin:12px 0}
+#menu :is(#sportPF,#skrotyPF) button{width:auto;margin:0;padding:10px 5px;font:inherit;font-weight:650;font-size:.93rem;min-height:44px}
+#menu #sportPF button[aria-pressed=true]{color:#fff;background:#973513;border:1px solid #ff9859}
+#menu :is(#start,#wznow){width:100%;margin:5px 0}
+#opisPF{display:block;margin:6px 0;opacity:.92}
+#konfiguracja summary,#athSettings summary{cursor:pointer;padding:14px 0;font-weight:650}
+#athEnd,#metaPF{border-left:4px solid #ff793d;padding:12px 16px;margin:12px 0;background:#11252ef5;color:white;border-radius:8px;line-height:1.45}
+#menu #metaPF p,#athEnd p{margin:6px 0;color:#d4ede8}
+#athEnd button,#metaPF button{margin:4px 0;min-height:44px}
+#athMain label{min-width:0}
+#athMain select,#athMain input{display:block;width:100%;margin:6px 0;padding:10px;font:inherit;color:white;background:#162631;border-radius:7px}
+#hud #roznica,#athNext{font-weight:650;text-shadow:0 1px 3px #000}
+@media(max-width:540px){#menu #skrotyPF,#menu #sportPF{grid-template-columns:repeat(3,minmax(0,1fr))}#menu :is(#sportPF,#skrotyPF) button{font-size:.82rem}}
+
+#labRM{margin:8px 0;background:#101e2afa;border:1px solid #679497;border-radius:12px;padding:8px 12px;color:white;font:600 .9rem/1.45 system-ui}
+#labRM summary{cursor:pointer;padding:5px 0;color:#9be9db}
+#labRM label{display:block;margin:6px 0}
+#labRM button{margin:4px 0;width:100%}
+#stanRM{margin:6px 0;font-variant-numeric:tabular-nums}
+body>#labRM{position:fixed;top:15%;right:2%;width:min(224px,65vw);max-height:65vh;overflow:auto;z-index:5}

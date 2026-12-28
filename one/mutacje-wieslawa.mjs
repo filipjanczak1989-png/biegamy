@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs',PO='czeslaw-poczatek.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs',PO='czeslaw-poczatek.test.mjs',HU='human/rozmowa.test.mjs'
 const lista=[
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
@@ -95,8 +95,9 @@ const lista=[
   ["czeslaw/dowcipy.mjs","&&!NIE.test(t)","",W],
   ["czeslaw/dowcipy.mjs","&&!POWAZNE.test(t)","",W],
   ["czeslaw/dowcipy.mjs",".filter(i=>!slyszane.includes(id(i)))","",W],
-  ["czeslaw/silnik.mjs","const d=nastroj.cisza>0?null:dowcip(","const d=dowcip(",W],
-  ["czeslaw/silnik.mjs","(U.humor===0?'Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: ':'')","''",W],
+  ["czeslaw/silnik.mjs","if(nastroj.cisza>0){","if(false){",W],
+  ["czeslaw/silnik.mjs","U.humor===0&&!wyjatek","false",W],
+  ["czeslaw/silnik.mjs","potwierdza&&nastroj.pytanie===kontekstZartu","potwierdza",W],
   ["czeslaw/dzialania.mjs","    if(p.sam)return samSiebie(z)\n","",D],
   ["czeslaw/dzialania.mjs","    if(p.sam)return samSiebie(data)\n","",D],
   ["czeslaw/narzedzia.mjs","...(r.sam===true?{sam:true}:{}),","",D],
@@ -165,13 +166,13 @@ const lista=[
   ["czeslaw/silnik.mjs","          stan.pojecie=rozm.pojecie\n","",WI],
   ["czeslaw/silnik.mjs","const temat=kiedyMam??powtorz??(","const temat=powtorz??(",WI],
   ["czeslaw/silnik.mjs","const m=powierzchnia==='one'?null:await model(","const m=await model(",C],
-  ["czeslaw/silnik.mjs","const mowa=bezZastrzezenia(bezZwrotu(q.tekst))","const mowa=bezZwrotu(q.tekst)",WI],
+  ["czeslaw/silnik.mjs","mowa=bezZastrzezenia(bezZwrotu(bezNiego.tekst))","mowa=bezZwrotu(bezNiego.tekst)",WI],
   ["czeslaw/jezyk.mjs","&&!/\\b(przesu|przenies|zamien|skroc|wydluz|dodaj|usun|ustaw|zmien)/.test(t)?reszta:tekst","?reszta:tekst",WI],
   ["czeslaw/granice.mjs","  [/^(?!.*\\b(tylko|ale|lecz|zamiast|co|ile|kiedy|ktory|jak\\w*|rozmow\\w*|pamie\\w*|histori\\w*)\\b)\\W*(","  [/^\\W*(",WI],
   ["czeslaw/wprost.mjs","const z=g.odczyty?nazwyZrodel(daj.odczyty??[]):[]","const z=[]",WI],
   ["czeslaw/wariant.mjs","const wczesniej=WCZESNIEJ.test(t),","const wczesniej=/poprzedni\\b/.test(t),",WI],
   ["czeslaw/glos.mjs","|\\bnie (odpuszcz|rezygnuj|zrezygnuj)","",WI],
-  ["czeslaw/glos.mjs","&&!(alarm&&ZARTY.test(t)))return null",")return null",WI],
+  ["czeslaw/glos.mjs","||ZARTY.test(t))))return null",")))return null",WI],
   ["czeslaw/glos.mjs","&&!/\\b(mam|mialem|mialam|zlapal\\w*|dostal\\w*|po|przez)\\b/.test(t)\n","\n",WI],
   ["czeslaw/kontekst.mjs"," for(const k of ['id','dzien','jednostka','wartosc'])if(p[k]!==f[k])return odmowa(k)\n","",F],
   ["czeslaw/kontekst.mjs","daj.od=()=>teraz.clear()","daj.od=()=>{}",WI],
@@ -320,7 +321,17 @@ const lista=[
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+lista.push(
+  ["czeslaw/jezyk.mjs","  if(czysty(reszta).split(' ').length<2)return {tekst:String(tekst),krotko:false}\n","",PO],
+  ["czeslaw/jezyk.mjs","  while(koniec>od&&CZLON.test(czysty(czlony[koniec-1])))koniec--\n","",PO],
+  ["czeslaw/silnik.mjs","const bezNiego=bezWstepu(bezZwrotu(q.tekst))","const bezNiego={tekst:bezZwrotu(q.tekst),krotko:false}",PO],
+  ["czeslaw/silnik.mjs","&&!prop.lista(k).length){","){",PO],
+  ["czeslaw/wprost.mjs","  if(ruch)return pomoc(ruch+' Szczegóły ustala trener.')\n","",PO],
+  ["czeslaw/dzialania.mjs","  t=bezSprzeciwu(t)\n  if(!dokancza(t))return null\n","  if(!dokancza(t))return null\n",HU],
+  ["czeslaw/glos.mjs","alarm&&!mniej&&(","alarm&&(",O],
+  ["czeslaw/silnik.mjs","sesjaAlarmu:osobistyAlarm&&wynik.pilne&&zBolu?taSesja:","sesjaAlarmu:",HU]
+)
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

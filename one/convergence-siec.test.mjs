@@ -1,3 +1,4 @@
+import {warianty} from './convergence/warianty.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
@@ -38,7 +39,8 @@ test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna 
   const wspolna=await moduly(s.adres(),'/panel.mjs',true)
   // Trzy moduły ładuje wyłącznie strona zapisana w aplikacji na telefonie (data-lokalnie), nigdy strona z serwera. Plan bez internetu istnieje
   // tylko tam, gdzie One ma nazwę środowiska (data-beta, convergence/PWA.md). Tam musi być podawany razem z całą resztą.
-  const lokalne=['/telefon.mjs','/lokalnie.mjs','/asysta.mjs']
+  // Skaner widzi warunkowe importy głosu Director i szkicu Alpha. Inne profile muszą odmawiać.
+  const lokalne=['/szkic.mjs','/mowa.mjs','/telefon.mjs','/lokalnie.mjs','/asysta.mjs']
   for(const p of [...lokalne,'/bez-internetu.mjs']){assert.equal(wspolna.get(p),403,p);wspolna.delete(p)}
   const b=srodowisko(t,{beta:'Zamknięta Beta'}),beta=new Map()
   await b.start()
@@ -125,12 +127,12 @@ test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija 
 })
 
 test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
-  const proby=readFileSync(new URL('./convergence/proby.mjs',import.meta.url),'utf8')
+  const proby=readFileSync(new URL('./convergence/proby.mjs',import.meta.url),'utf8')+readFileSync(new URL('./convergence/warianty.mjs',import.meta.url),'utf8')
   for(const wzor of ["['--world']","['heritage']","['control-center']","['fit']","['beta-relacje']","['beta-foto']","one/heritage/proba.py","one/convergence/proba.py","one/convergence/proba-fit.py","one/heritage/izolacja-beta.py"])assert.ok(proby.includes(wzor),wzor)
   for(const n of ['proba.py','proba-fit.py'])assert.match(readFileSync(new URL('./convergence/'+n,import.meta.url),'utf8'),/executable_path=os\.environ\.get\('BM_CHROMIUM'\)/)
   assert.match(readFileSync(new URL('./heritage/proba.py',import.meta.url),'utf8'),/shutil\.which\('chromium'\)/,'próba Heritage nadal szuka przeglądarki po nazwie')
   // Bramka wymaga dokładnie tylu czystych prób, ile jest na liście, a każda nazwa prowadzi do pliku, który istnieje.
-  const warianty=new Function('return '+/const warianty=(\[.*\])$/m.exec(proby)[1])(),bramka=Number(/Wszystkie próby czyste: '\+\((\d+)-OBOK/.exec(readFileSync(new URL('./convergence/kandydat.mjs',import.meta.url),'utf8'))[1])
+  const bramka=57 // pełną listę nazw sprawdza convergence-kandydat.test.mjs
   assert.deepEqual([warianty.length,new Set(warianty.map(w=>w.join(' '))).size],[bramka,bramka])
   for(const [,plik] of proby.matchAll(/'(one\/[^']+\.py)'/g))assert.ok(existsSync(new URL('../'+plik,import.meta.url)),plik)
 })

@@ -75,10 +75,10 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
   przycisk(el(root,'div','','wiersz'),'Zespół',()=>otworz('Zespół',null))
 }
 
-export async function widokZespolu({root,el,przycisk,lista,api},otworz){
+export async function widokZespolu({root,el,przycisk,lista,api},otworz,pozycja={}){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
-  let grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr='',widoki=null
+  let {grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
   const kz=el(root,'details','','reczny')
   root.insertBefore(kz,belka)
   el(kz,'summary','Kalendarz całego zespołu')
@@ -89,10 +89,15 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
     const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{}),...(szukaj?{szukaj}:{}),...(sortuj==='uwaga'?{}:{sortuj}),...(filtr?{filtr:[filtr]}:{})})
     if(!spis.isConnected)return
     strona=p.strona
+    pozycja.zespol={grupa,strona,od,szukaj,sortuj,filtr}
     for(const x of [belka,skrot,spis])x.replaceChildren()
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
     const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
-    przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
+    const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
+    s.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pokazGrupe.click()}}
+    if(szukaj||filtr||grupa||sortuj!=='uwaga')przycisk(belka,'Wyczyść filtry',()=>{
+      grupa=filtr=szukaj='';sortuj='uwaga';strona=0;return pokaz()
+    })
     if(document.documentElement.hasAttribute('data-beta')){
       widoki??=(await api('teczka',{rodzaj:'widok'})).wpisy
       const d=el(belka,'details','','reczny')
@@ -174,7 +179,8 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
     }
     if(!p.osoby.length)el(spis,'p',grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){
-      const r=el(spis,'div','','wiersz')
+      const r=el(belka,'div','','wiersz')
+      r.setAttribute('role','group');r.setAttribute('aria-label','Strony zespołu')
       if(strona)przycisk(r,'Poprzednie osoby',()=>{strona--;return pokaz()})
       el(r,'span',(strona+1)+' / '+p.stron)
       if(strona+1<p.stron)przycisk(r,'Kolejne osoby',()=>{strona++;return pokaz()})
@@ -267,16 +273,28 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
     const pasek=el(miejsce,'div','','wiersz'),ostatni=Math.floor(Math.max(0,s.dni-1)/7)
     tydzien=Math.min(tydzien,52)
     przycisk(pasek,'Wróć do szkiców',spis)
+    el(miejsce,'p','Prywatny szkic · zmiany trafią do kalendarzy dopiero po zatwierdzeniu.')
     el(miejsce,'h2',s.nazwa).style.overflowWrap='anywhere'
     el(miejsce,'p',[ZRODLA[s.zrodlo],ile(s.jednostek,'trening','treningi','treningów'),s.metry?km(s.metry):''].filter(Boolean).join(' · '))
     if(s.uwagi.length){const u=el(miejsce,'details');el(u,'summary','Założenia generatora');for(const t of s.uwagi)el(u,'p',t)}
     const zmien=async(typ,q,co,t=tydzien)=>{
       let w
       try{w=await api(typ,{id:s.id,wersja:s.wersja,...q})}catch(e){
-        odmowa(e)
+        if(e.message!=='409'&&!['TypeError','TimeoutError'].includes(e.name)&&!['500','502','503','504'].includes(e.message))throw e
         const teraz=await api('warsztat',{id:s.id})
+        if(e.message==='409'){
+          if(teraz.wersja===s.wersja)return 'Nie zapisano. Sprawdź zajęte dni i treningi. Pola pozostają w formularzu.'
+          if(!pasek.querySelector('[data-konflikt]')){
+            const b=przycisk(pasek,'Wczytaj aktualny szkic',async()=>{
+              if(confirm('Odrzucić niezapisane pola i pobrać bieżącą wersję?'))szkic(await api('warsztat',{id:s.id}),tydzien)
+            })
+            b.dataset.konflikt=''
+          }
+          return 'Konflikt zmian. Pola pozostają w formularzu. Skopiuj poprawki przed wczytaniem aktualnego szkicu.'
+        }
+        if(teraz.wersja===s.wersja)return 'Brak potwierdzenia. Wersja na serwerze bez zmian. Pola pozostają w formularzu.'
         szkic(teraz,tydzien)
-        return teraz.wersja===s.wersja?'Nie zapisano. Dzień wolny musi stać sam, mobilność może być jedna, a tydzień docelowy musi być pusty.':STARE
+        return 'Po przerwie wczytano zmieniony szkic. Porównaj treningi przed kolejną zmianą.'
       }
       szkic(w,t)
       return co
@@ -371,7 +389,10 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
       }
       if(p.osoby.some(a=>a.twarde.length))return 'Wybierz pominięcie albo zastąpienie zajętych dni.'
       if(!p.osoby.some(a=>a.wstaw))return 'Nie ma czego dodać. Sprawdź pierwszy dzień planu.'
+      const adresaci=p.osoby.map(a=>a.nazwa).join(', ')
+      el(decyzja,'p','Plan „'+s.nazwa+'” · '+adresaci)
       przycisk(decyzja,'Zatwierdź plan',async()=>{
+        if(!confirm('Przypisać plan „'+s.nazwa+'” od '+dzienPl(p.od)+'?\n'+adresaci+'\n'+tryb.selectedOptions[0].textContent))return 'Anulowano. Szkic pozostał bez zmian.'
         let w
         try{w=await api('wdrozPlan',{...q,klucz:numer,wersja:s.wersja,osoby:p.osoby.map(a=>({cel:a.cel,wersja:a.wersja}))})}
         catch(e){decyzja.replaceChildren();return odmowa(e,'Plan któregoś zawodnika zmienił się po sprawdzeniu. Nic nie zapisano. Sprawdź ponownie.')}

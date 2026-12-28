@@ -23,7 +23,11 @@ import {mostCzeslawa} from './czeslaw-most.mjs'
 import {paczkaPostaci} from './paczka-postaci.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
 const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-kalendarza.mjs','widok-kalendarza.mjs'],['/widok-miesiaca.mjs','widok-miesiaca.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/widok-postaci.mjs','widok-postaci.mjs'],['/widok-paczki.mjs','widok-paczki.mjs'],['/widok-obecnosci.mjs','widok-obecnosci.mjs'],['/czeslaw/stany.mjs','czeslaw/stany.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
+// Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
+// ulic pozostają za kontrolą zywaUlica i uprawnień bieżącej sesji.
+for(const f of ['identity.mjs','album.mjs','bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','medal.mjs','diorama.mjs','atlas.mjs','pracownia.mjs','gablota.mjs','one.css'])podstawowe.set('/miasto/'+f,'miasto/'+f)
 function dodajHeritage(pliki){
 for(const f of ['aparat.mjs','galeria.mjs','wspolny.mjs','ulica-scena.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
 for(const f of ['budowniczy','domek-1','domek-3','domek-5','drzewo','koparka','latarnia','osiedle','park','pierwszy-plan','plac-budowy','plac-zabaw','slupek','tablica-meta','tablica-start','walec','wzgorza','droga'])pliki.set('/assets/ulica/'+f+'.webp','../assets/ulica/'+f+'.webp')
@@ -33,7 +37,7 @@ for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','s
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 // Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[],dziala,ulica=null,diagnostyka=null}={}){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[],dziala,ulica=null,diagnostyka=null,director=false,paraOne}={}){
   // organizator: strony wydarzeń Miasta Dobra (heritage/organizator.mjs). Dziś żaden gospodarz go nie podaje, powód jest w moduly.mjs.
   // Moduły niezależne: co z nich wychodzi z tego serwera, a co jest niedopuszczone (moduly.mjs).
   // dziala: wyłącznie dla bramki ról, która mierzy polecenia, a nie obecność przypiętych plików. Gospodarz tego nie podaje.
@@ -60,7 +64,15 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p,Date.now,rodzaje)
   const probaUlic=!!(organizator?.udzial&&tozsamosc?.demo&&tozsamosc.laboratorium)
   // Ulica Miasta Dobra liczona z dzienników One: wyłącznie laboratorium, gdy gospodarz poda jej opis (moduly.mjs, miasto-ulica).
-  const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak}):null
+  // Losowy identyfikator uruchomienia, niezależny od użytkownika i sesji.
+  const profilDnia=director&&tozsamosc?.laboratorium&&bazaHeritage?globalThis.crypto.randomUUID():null
+  if(profilDnia)for(const plik of ['mowa.mjs','wymowa.mjs'])pliki.set('/'+plik,plik)
+  const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?(Array.isArray(ulica.opis.siec)
+    ?wymagany('./miasto/siec.mjs').dzielnice(bazaHeritage,{p,rodzaje,...ulica})
+    :wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak})):null
+  if(zywaUlica?.identity)pliki.set('/miasto/identity.css','miasto/identity.css')
+  if(zywaUlica?.soul)pliki.set('/miasto/soul.css','miasto/soul.css')
+  if(zywaUlica?.siec)pliki.set('/miasto/sieci.css','miasto/sieci.css')
   // Gdy tego przeliczenia nie da się zrobić, usunięcie konta i tak idzie dalej: do sumy trafi liczba z poprzedniego.
   tozsamosc?.podlaczZamkniecie?.(konto=>{try{zywaUlica?.przedZamknieciem(konto)}catch(e){diagnostyka?.zglos(e,{typ:'udzialUlica'})}})
   // Wyprawy, drużyny i Arena World: wyłącznie laboratorium (moduly.mjs). Poza nim nie powstają nawet tabele.
@@ -98,7 +110,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
   // Wiesław: tylko w laboratoryjnym One. Czyta i proponuje wyłącznie poleceniami tego serwera, sesją pytającego (czeslaw-most.mjs).
-  const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi):null
+  const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi,{paraOne}):null
   // Przeterminowane rozmowy i propozycje znikają także wtedy, gdy nikt z serwera nie korzysta.
   const sprzatanieCzeslawa=czeslaw?setInterval(()=>{try{czeslaw.sprzataj()}catch(e){diagnostyka?.zglos(e,{praca:'pamięć Wiesława'})}},3600000):null
   sprzatanieCzeslawa?.unref()
@@ -125,7 +137,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const publicznie=tozsamosc?.publiczne??publiczne({podglad:!tozsamosc||tozsamosc.laboratorium,zasady:tozsamosc?.dokumenty??null})
   // Numer wydania liczy się z tego, co serwer wysyła przeglądarce. Po nim strona otwarta przed aktualizacją pozna, że jest starsza.
   const tresc=f=>{try{return readFileSync(new URL(f,import.meta.url))}catch{return ''}}
-  tozsamosc?.aplikacja?.przygotuj({tresci:()=>[moduly.zamkniete.join('|'),wyglad.wydanie??'',...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})
+  const kanal=profilDnia&&process.env.BM_ONE_ALPHA
+  tozsamosc?.aplikacja?.przygotuj({alpha:!!kanal,tresci:()=>[moduly.zamkniete.join('|'),wyglad.wydanie??'',...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})
+  const telefon=kanal&&wymagany('./alpha/mobile/serwer.mjs').mobilne(kanal,{pliki:new Map([...pliki,...strony]),skladnik,moduly,tresc,publicznie,app:tozsamosc.aplikacja,katalog:wymagany('./odznaki.mjs').katalog})
   const piper=adapter(process.env.BM_PIPER)
   // Jedna kontrola uprawnień na sesję. Numer karty służy wyłącznie do zastąpienia jej własnego żądania.
   const czuwanie=new Map()
@@ -164,6 +178,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     res.setHeader('Content-Security-Policy',heritage?"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
+    if(telefon&&telefon.obsluz(req,res))return
     if(organizator&&req.method==='GET'&&/^\/wydarzenia\/[a-z0-9_-]{1,48}$/.test(req.url)){
       try{
         const html=organizator.strona(req.url.split('/')[2])
@@ -219,6 +234,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
       try{
         const tresc=readFileSync(new URL(f,import.meta.url))
+        if(telefon&&strona==='/genesis')return res.writeHead(200,{'Content-Type':typ}).end(telefon.strona(tozsamosc.aplikacja.strona(tresc)))
         return res.writeHead(200,{'Content-Type':typ}).end(f.endsWith('.html')&&tozsamosc.aplikacja?tozsamosc.aplikacja.strona(tresc):tresc)
       }
       catch(e){
@@ -236,6 +252,11 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       try{
         const plik=readFileSync(new URL(f,import.meta.url))
         let wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
+        if(tozsamosc&&uslugi.plan&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-teczka')
+        if(profilDnia&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-director="'+profilDnia+'"')
+        if(zywaUlica?.identity&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-identity').replace('<header>', '<link rel="stylesheet" href="/miasto/identity.css"><header>')
+        if(zywaUlica?.soul&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-soul="'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now())+'"').replace('<header>', '<link rel="stylesheet" href="/miasto/soul.css"><header>')
+        if(zywaUlica?.siec&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-ulice').replace('<header>', '<link rel="stylesheet" href="/miasto/sieci.css"><header>')
         if(moduly.zamkniete.length&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-zamkniete="'+moduly.zamkniete.join('|')+'"')
         if(czeslaw&&!moduly.zamkniete.includes('Wiesław')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-czeslaw'+(process.env.BM_WIESLAW_WARSZTAT==='1'?' data-warsztat':''))
         if(tozsamosc&&!moduly.zamkniete.includes('Studio OS')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-studio-os')
@@ -251,6 +272,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
             .replace('</nav></header>','</nav><a href="/genesis#konto">Moje konto</a></header>')
           res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
         }
+        if(telefon&&f==='index.html')wynik=telefon.strona(wynik)
         return res.writeHead(200,{'Content-Type':typ}).end(wynik)
       }
       catch(e){
@@ -382,6 +404,12 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         wynik=p.otworz(k.id,org,rola)
       }else if(typ==='zmien') wynik=p.przelacz(sesja,q.org,q.rola)
       else if(typ==='wyjdz') {p.zamknij(sesja);wynik=true}
+      else if(typ==='kluczSzkicu'){
+        if(!telefon||!tozsamosc)throw Object.assign(Error('Brak dostępu'),{kod:403})
+        res.setHeader('Cache-Control','private, no-store')
+        const k=p.kontekst(sesja)
+        wynik=wymagany('./alpha/mobile/klucz.mjs').kluczSzkicu(k,rewizja)
+      }
       else if(typ==='kontekst') wynik=p.kontekst(sesja)
       else if(typ==='wyzwania'){
         p.wykonaj(sesja,'wlasne')

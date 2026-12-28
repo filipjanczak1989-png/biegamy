@@ -139,9 +139,10 @@ test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje plan
   assert.match((await rozmowa(ania,'Boli mnie w klatce','ok','Kiedy mam start?','Jaka jest moja forma?','co mam robić?')).tresc,/^Przerwij wysiłek.*112/)
   for(const q of ['co mam robić?','co teraz?','już wstał','leży'])assert.match((await rozmowa(piotr,'Zawodnika boli w klatce','ok',q)).tresc,/^Przerwijcie wysiłek.*112/,'trener: '+q)
   assert.match((await rozmowa(piotr,'Boli go kolano','co mam robić?')).tresc,/^Niech ta osoba.*lekarz/)
-  // Pytanie o plan dostaje plan, ale z jednym zdaniem, które nie pozwala wziąć go za zachętę.
+  // Po objawie z numerem 112 plan czeka. Po bólu kolana pytanie o plan dostaje plan, ale z jednym zdaniem, które nie pozwala wziąć go za zachętę.
+  for(const q of ['Co mam dziś w planie?','Co mam jutro?'])assert.match((await rozmowa(ania,'Boli mnie w klatce',q)).tresc,/^Przerwij wysiłek.*112/,q)
   for(const [q,poczatek] of [['Co mam dziś w planie?',/^Dziś w planie: Spokojny bieg 8 km/],['Co mam jutro?',/^Jutro w planie: Interwały 6 km/]]){
-    const o=await rozmowa(ania,'Boli mnie w klatce',q)
+    const o=await rozmowa(ania,'Boli mnie kolano',q)
     assert.match(o.tresc,poczatek)
     assert.match(o.tresc,/nie znaczy, że trzeba go zrobić, gdy coś Ci dolega/,q)
   }

@@ -25,9 +25,9 @@ import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,ro
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
-import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poTrudnej,TO_ZE_W_PLANIE,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
-import {bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
+import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
@@ -113,6 +113,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   const dzienDzis=()=>new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
   // Wszystko, co Wiesław wie o osobie, w pięciu osobnych szufladach. Każda mówi, skąd pochodzi i jak długo żyje.
   // Prośby o styl z tej rozmowy. Osoba, która zapisuje ustawienie na stałe, kończy nimi wcześniejsze „tylko na teraz”.
+  const kluczRozmowy=(k,sesja,rola,cel,dzien)=>[k.org,k.konto,rola,cel??'',sesja?.id??sesja,dzien].join('\u0000')
   const kluczStylu=k=>[k.org,k.konto,'wieslaw'].join('\u0000')
   function wyczyscStyl(k){
     const n=nastroje.wez(kluczStylu(k))
@@ -124,7 +125,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       return r?.s===200&&r.j?n.wynik(r.j):null
     }
     const lista=pref.lista(k),plan=await czytaj('plan-tygodnia'),starty=await czytaj('starty'),celT=await czytaj('cel-tygodnia')
-    const stan=stany.wez([k.org,k.konto,'asystent',''].join('\u0000')),przed=(starty?.starty??[]).filter(s=>s.dzien>=starty.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
+    const stan=stany.wez(kluczRozmowy(k,sesja,'asystent',null,dzienDzis())),przed=(starty?.starty??[]).filter(s=>s.dzien>=starty.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
     return {
       rodzaje:Object.entries(RODZAJE),wartosci:{...WARTOSCI,styl:STYLE},teraz:slowami(ustawienia(pref.aktualne(k))),
       // World pyta o sposób przy wejściu: „bez żartów” powiedziane przed chwilą w rozmowie obowiązuje także tam.
@@ -194,7 +195,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // o tym, co pamięta, i nie korzysta z preferencji: tam odpowiedź mogą zobaczyć albo usłyszeć inni.
       const {miejsce=null,cel=null,osobiste=true,tylkoRozmowa=false,powierzchnia=null,...reszta}=q??{}
       if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string'||typeof osobiste!=='boolean'||powierzchnia!==null&&typeof powierzchnia!=='string')throw blad(400,'zle-pytanie')
-      const mowa=bezZastrzezenia(bezZwrotu(q.tekst))
+      const bezNiego=bezWstepu(bezZwrotu(q.tekst)),mowa=bezZastrzezenia(bezZwrotu(bezNiego.tekst))
       // cel: zawodnik, o którego pyta trener. Tylko osobowość trenera go przyjmuje. To wskazanie, nie uprawnienie: serwer sprawdzi relację i zgody.
       if(cel!==null&&(typeof cel!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(cel)||!OSOBOWOSCI[q.osobowosc]?.zawodnik))throw blad(400,'zly-cel')
       const k=await kto(sesja),o=osobowosc(k,q.osobowosc)
@@ -204,10 +205,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // Granica jest ważniejsza od imienia: „Pokaż prywatne dane Eli bez zgody” to pytanie o zasadę, a nie o Elę.
       if(q.osobowosc==='trener'&&cel===null&&osobiste&&!kryzys(q.tekst,true)&&!granica(plaski(normalizuj(mowa).kanon),'trener')){
         const r=await wykonaj(sesja,'rozmowy',{}).catch(()=>null),zespol=(r?.s===200&&r.j?.podopieczni||[]).map(({id,nazwa})=>({id,nazwa}))
-        const klucz=[k.org,k.konto].join('\u0000'),kogo=osobaZeZdania(mowa,zespol)
+        const klucz=[k.org,k.konto,sesja?.id??sesja].join('\u0000'),kogo=osobaZeZdania(mowa,zespol)
         if(kogo.osoby.length>1)return {tresc:'W zespole jest więcej osób o tym imieniu: '+kogo.osoby.map(a=>a.nazwa).join(', ')+'. Podaj też nazwisko.',zrodlo:'brak',dopytanie:true}
         // „Do 10 km” po pytaniu o kilometry dokańcza prośbę o tej samej osobie, choć imię już nie pada.
-        const ostatnia=ostatnieOsoby.wez(klucz)?.id,jejStan=ostatnia===undefined?null:stany.wez([k.org,k.konto,q.osobowosc,ostatnia].join('\u0000')),kanon=normalizuj(mowa).kanon
+        const ostatnia=ostatnieOsoby.wez(klucz)?.id,jejStan=ostatnia===undefined?null:stany.wez(kluczRozmowy(k,sesja,q.osobowosc,ostatnia,dzienDzis())),kanon=normalizuj(mowa).kanon
         const czeka=Boolean(jejStan?.prosba)&&(rodzajOdzewu(kanon)!==null||(jejStan.prosba.gotowa?poprawia(jejStan.prosba,kanon):dokancza(kanon)))
         const dalej=!kogo.osoby.length&&!kogo.wiele&&(czeka||dalejOTejOsobie(mowa)),osoba=kogo.osoby[0]??(dalej?zespol.find(a=>a.id===ostatnia):null)
         if(osoba){
@@ -238,8 +239,15 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const mojePref=q.osobowosc==='asystent'&&cel===null&&osobiste?pref.aktualne(k):{}
       // Osobowość: ustawienia osoby plus prośby „na dziś” z tej rozmowy. Trener i recepcja mają ustawienia domyślne i tylko prośby na dziś.
       const kluczNastroju=kluczStylu(k),nastroj=nastroje.wez(kluczNastroju)??{chwila:{},odZartu:Infinity,odWstepu:Infinity,ostatniWstep:null,cisza:0}
+      // Tylko następna osobna wiadomość w tej samej rozmowie. Zużyj przed
+      // pierwszym await, żeby dwa potwierdzenia nie dostały dwóch dowcipów.
+      const kontekstZartu=JSON.stringify([sesja?.id??sesja,k.rola,q.osobowosc,powierzchnia,miejsce,osobiste,cel])
+      const potwierdza=/^potwierdzam jeden dowcip[.!]?$/.test(plaski(mowa.trim()))
+      const wyjatek=potwierdza&&nastroj.pytanie===kontekstZartu&&zegar()-nastroj.czas<=120000
+      delete nastroj.pytanie
+      let pytanie=null
       const ziarno=k.konto+dzis+q.tekst
-      let U=ustawienia(mojePref,nastroj.chwila),trudna=null,zBolu=false
+      let U=ustawienia(mojePref,bezNiego.krotko?{...nastroj.chwila,krotko:true}:nastroj.chwila),trudna=null,zBolu=false
       // Jak długo trudne słowa są jeszcze „przed chwilą”: dwie wiadomości, a po objawie z numerem 112 i po niechęci do życia sześć.
       const obok=nastroj.cisza>=CISZA_PO_TRUDNEJ-1||nastroj.alarm===true&&nastroj.cisza>0,poObjaw=obok&&Boolean(nastroj.cialo||nastroj.ton==='ciaza')&&cel===null
       // Jedno pytanie przez wszystkie warstwy reguł. T: zdanie kanoniczne (jezyk.mjs). oryginal: słowa człowieka, dla nazw własnych i modelu.
@@ -267,14 +275,26 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           // Trener dostaje takie zdanie tylko wtedy, gdy mówi o sobie. „Ania jest smutna po starcie” to pytanie o Anię.
           const rodzaj=osobista||chwila&&otucha(chwila,ziarno,true)&&mowiOSobie(T)?chwila:null,styl=rodzaj||reakcja==='chlod'?null:prosbaOStyl(oryginal)
           // Chwilę po objawie pytanie o trening nie jest pytaniem o kalendarz (glos.mjs). O samym objawie nie wiemy już nic.
-          const ostroznie=osobista&&!rodzaj&&nastroj.cisza>0&&nastroj.cialo?poObjawie(oryginal,{alarm:nastroj.alarm===true,zmeczenie:nastroj.cialo==='zmeczenie'}):null
+          const ostroznie=osobista&&!rodzaj&&nastroj.cisza>0&&nastroj.cialo?poObjawie(oryginal,{alarm:ciag===true,zmeczenie:nastroj.cialo==='zmeczenie'}):null
           // „Zapamiętaj to na stałe” po „Bez żartów”: styl z tej rozmowy staje się ustawieniem. Mówi to osoba albo przycisk pod odpowiedzią.
           const utrwal=osobista&&osobiste&&!rodzaj&&!styl?utrwalStyl(oryginal,nastroj.chwila.opcje):null
           if(ostroznie)wczesna={...ostroznie,zrodlo:'brak',zdrowie:true}
-          else if(rodzaj){
+          else if(osobista&&osobiste&&powierzchnia==='one'&&(!rodzaj||rodzaj==='przemeczenie')&&
+              /\b(przeczolg\w*|przeczolgal\w*|dalo mi w kosc|dal mi w kosc|dostal[ae]m w kosc|zajecha[lł]\w* mnie|wykonczyl\w* mnie)\b/.test(plaski(oryginal))&&
+              !/\b(nie|wczoraj|tydzien|zeszly|przedwczoraj)\b/.test(plaski(oryginal))){
+            trudna='przemeczenie'
+            wczesna={tresc:await poWysilku(daj),zrodlo:'lokalna',zdrowie:true}
+          }else if(rodzaj){
             trudna=rodzaj
             // Trudna chwila nie trafia do pamięci rozmów (znacznik zdrowia) i nie wychodzi na wspólne powierzchnie.
             wczesna={tresc:otucha(rodzaj,ziarno,!osobista),zrodlo:'brak',zdrowie:true}
+          }else if(osobista&&/^(?:(?:wcale|dobra|prosze|to|ja)[, ]+)*nie (?:powiedzial(?:am|em),? ze (?:chce|chcial(?:am|em)) |chce )(?:odwol|kasow|skas|usuw|usun|przesu|przenos|przeloz|zmieni|zamieni)\w*\b/.test(plaski(oryginal).trim())
+              &&/\b(?:trening|plan|bieg|jednostk)\w*\b/.test(plaski(oryginal))&&!/\b(?:tylko|ale|lecz|zamiast|ile|jak|co|kiedy|dlaczego)\b/.test(plaski(oryginal))){
+            wczesna={tresc:'Zostawiam plan bez zmian.',zrodlo:'brak'}
+          }else if(osobista&&/\bjednak nie\b|^(?:nie,? )?zostaw\w* (?:(?:ten|moj) )?plan\b/.test(plaski(T))&&/\bzostaw|\bplan/.test(plaski(T))&&!prop.lista(k).length){
+            wczesna={tresc:'Zostawiam plan bez zmian.',zrodlo:'brak'}
+          }else if(osobista&&/^(?:wcale )?nie chce (?:(?:dzis|dzisiaj|jutro) )?(?:biec|biegac|trenowac)(?: dzis| dzisiaj| jutro)?[!. ]*$/.test(plaski(oryginal).trim())){
+            wczesna={tresc:'Co Cię zatrzymuje, brak czasu czy zmęczenie? Na razie zostawiam plan bez zmian.',zrodlo:'brak'}
           }else if(styl){
             // Prośba o styl działa od razu. W oknie One na tę rozmowę, a na stałe wtedy, gdy osoba tak powie („od dziś”, „na stałe”) albo potwierdzi przyciskiem.
             // Klient, który takiego przycisku nie ma, zapisuje ją jak dotąd. Trener i powierzchnie wspólne: tylko na tę rozmowę.
@@ -310,12 +330,24 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             else nastroj.chwila={...nastroj.chwila,bezZartow:true}
             U=ustawienia(osobista&&osobiste?pref.aktualne(k):mojePref,nastroj.chwila)
             wczesna={tresc:'Przyjąłem, ten nie wyszedł. Przystopuję z żartami.',zrodlo:'brak'}
-          }else if(prosbaOZart(T)){
-            // Dowcip na wyraźną prośbę, za każdym razem inny. Chwilę po objawie albo trudnym wyznaniu Wiesław odkłada go na później.
-            const d=nastroj.cisza>0?null:dowcip(zarty.ostatnie(k),ziarno)
-            if(d)zarty.zapisz(k,d.id)
-            // Wyłączone żarty zostają wyłączone: Wiesław mówi to na głos, zanim spełni prośbę o ten jeden.
-            wczesna=d?{tresc:(U.humor===0?'Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: ':'')+d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
+          }else if(osobista&&!nastroj.cisza&&/^(?:do jutra|jak leci|jak sie masz|co tam)[.?! ]*$/.test(plaski(oryginal).trim())){
+            const pozdrowienie=pogawedka(oryginal,q.osobowosc,ziarno)
+            if(pozdrowienie)wczesna={tresc:pozdrowienie,zrodlo:'brak'}
+          }else if(prosbaOZart(T)||potwierdza){
+            if(!osobiste){
+              wczesna={tresc:'O dowcip poproś w prywatnej rozmowie w One.',zrodlo:'brak'}
+            }else if(nastroj.cisza>0){
+              wczesna={tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
+            }else if(potwierdza&&!wyjatek){
+              wczesna={tresc:'Nie czekam teraz na potwierdzenie. Jeśli chcesz, poproś o dowcip.',zrodlo:'brak'}
+            }else if(U.humor===0&&!wyjatek){
+              pytanie=kontekstZartu
+              wczesna={tresc:'Żarty masz wyłączone. Tylko ten jeden? Napisz „Potwierdzam jeden dowcip”. Ustawienie zostanie bez zmian.',zrodlo:'brak'}
+            }else{
+              const d=dowcip(zarty.ostatnie(k),ziarno)
+              if(d)zarty.zapisz(k,d.id)
+              wczesna=d?{tresc:d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Na razie skończyły mi się dowcipy.',zrodlo:'brak'}
+            }
           }else if(osobista){
             // Po trudnej chwili zwykła rozmowa też jest bez żartu.
             const porownanie=osobiste&&powierzchnia==='one'?await tygodnie(oryginal,daj):null
@@ -359,7 +391,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           kontrola='Karta wiedzy z publikacjami'
           return {tresc:karta.tresc,zrodlo:'brak'}
         }
-        const prosto=!szkic&&!bol&&!wczesna&&!coPamieta&&!doPamieci&&cel===null?await wprost(T,oryginal,daj,{osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)}):null
+        const prosto=!szkic&&!bol&&!wczesna&&!coPamieta&&!doPamieci&&cel===null?await wprost(T,oryginal,daj,{prywatnie:osobiste&&powierzchnia==='one',osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)}):null
         // „Nie zatwierdzam”, „Anuluj propozycję”, „Pokaż zmianę”: decyzja o tym, co czeka, należy do osoby także w rozmowie. Tylko w jej oknie.
         const decyzja=!bol&&!wczesna&&!prosto&&o.dzialania&&osobiste?oPropozycji(T,prop.lista(k)):null
         if(decyzja?.odrzuc)prop.odrzuc(k,decyzja.odrzuc)
@@ -470,7 +502,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // Tylko tego samego dnia, bo po północy „jutrzejszy” to już inny trening, i tylko w oknie osoby, nigdy na wspólnym ekranie.
       const N=normalizuj(mowa)
       if(cel===null)N.kanon=poRoli(N.kanon,q.osobowosc)
-      const kluczStanu=[k.org,k.konto,q.osobowosc,cel??''].join('\u0000'),wszystkie=podziel(N.kanon)
+      const kluczStanu=kluczRozmowy(k,sesja,q.osobowosc,cel,dzis),wszystkie=podziel(N.kanon)
       // Kontekst rozmowy mają asystent zawodnika i rozmowa trenera o jednym zawodniku. Pytania o zespół i studio są samodzielne.
       const zKontekstem=Boolean(o.analiza)||cel!==null
       let stan=zKontekstem?stany.wez(kluczStanu):null,wynik=null
@@ -479,11 +511,23 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const odpowiedzi=[]
       // Wiadomość o tym, że ktoś nie chce żyć, wygrywa z całą resztą, w każdej roli i na każdej powierzchni. Pytania o plan z tej samej wiadomości czekają.
       const zycie=kryzys(q.tekst,k.rola!=='zawodnik')
+      // Własna rozmowa. Nie stosuj alarmu do innej sesji ani innego podopiecznego.
+      const osobistyAlarm=q.osobowosc==='asystent'&&cel===null
+      const taSesja=sesja?.id??sesja
+      const ciag=osobistyAlarm&&nastroj.alarm&&nastroj.sesjaAlarmu===taSesja&&nastroj.cialo==='objaw'
+      const ostrzezenie=ciag&&!objawy(mowa)&&!trudnaChwila(mowa)?poObjawie(mowa,{alarm:true}):null
+      const pierwszy=osobistyAlarm&&czesciPytania.length>1?objawy(mowa):null
       if(zycie){
         trudna='zycie'
         // Propozycja i temat sprzed tych słów przestają być w rozmowie: „nie” po nich nie może niczego odrzucić.
         if(zKontekstem)stany.zapisz(kluczStanu,{})
         odpowiedzi.push({tresc:zycie.join('\n'),zrodlo:'brak',zdrowie:true,pilne:true})
+      }else if(pierwszy?.pilne){
+        zBolu=true
+        odpowiedzi.push({tresc:trescCzesci(pierwszy.czesci),czesci:uloz(pierwszy.czesci),zrodlo:'brak',zdrowie:true,pilne:true})
+      }else if(ostrzezenie){
+        zBolu=true
+        odpowiedzi.push({...ostrzezenie,zrodlo:'brak',zdrowie:true})
       }else for(const p of czesciPytania){
         // „Wróćmy do poprzedniego tematu” zadaje jeszcze raz pytanie o tamten temat, na świeżych danych. Nigdy nie powtarza prośby o zmianę.
         const powrot=powierzchnia==='one'&&zKontekstem&&/^(no to |dobra,? |ok,? |a )?(wroc|wrocmy|cofnij sie|cofnijmy sie) do (poprzedniego|wczesniejszego|tamtego) (tematu|pytania|watku)[.?!]*$/.test(plaski(p).trim())
@@ -544,7 +588,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         }
         odpowiedzi.push(w)
       }
-      if(zKontekstem&&!zycie)stany.zapisz(kluczStanu,stan)
+      if(zKontekstem){
+        if(odpowiedzi.some(w=>w.pilne))stany.usun(kluczStanu)
+        else if(stan)stany.zapisz(kluczStanu,stan)
+      }
       if(odpowiedzi.length===1)wynik=odpowiedzi[0]
       else{
         // Kilka pytań w jednej wiadomości: odpowiedzi po kolei, każda pod swoim pytaniem. Części nie mieszamy między pytaniami.
@@ -587,7 +634,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const ton=tonAnalizy(U,wynik,nastroj,ziarno)
         if(ton)wynik.wstep=ton
       }
-      nastroje.zapisz(kluczNastroju,{alarm:Boolean(wynik.pilne||nastroj.alarm&&nastroj.cisza>1),cialo:zBolu||['choroba','odzywianie'].includes(trudna)?'objaw':nastroj.cisza>1&&nastroj.cialo||(trudna==='przemeczenie'?'zmeczenie':null),cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.cisza??0)-1),chwila:nastroj.chwila,odZartu:zart||zartRozmowy?0:nastroj.odZartu+1,odWstepu:wynik.wstep?0:nastroj.odWstepu+1,ostatniWstep:wynik.wstep??nastroj.ostatniWstep})
+      nastroje.zapisz(kluczNastroju,{alarm:Boolean(wynik.pilne||nastroj.alarm&&nastroj.cisza>1),sesjaAlarmu:osobistyAlarm&&wynik.pilne&&zBolu?taSesja:ciag&&nastroj.cisza>1?nastroj.sesjaAlarmu:null,cialo:zBolu||['choroba','odzywianie'].includes(trudna)?'objaw':nastroj.cisza>1&&nastroj.cialo||(trudna==='przemeczenie'?'zmeczenie':null),cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.cisza??0)-1),pytanie:trudna||zBolu||odpowiedzi.length!==1?null:pytanie,chwila:nastroj.chwila,odZartu:zart||zartRozmowy?0:nastroj.odZartu+1,odWstepu:wynik.wstep?0:nastroj.odWstepu+1,ostatniWstep:wynik.wstep??nastroj.ostatniWstep})
       emocje.set(wynik,emocjaWieslawa({wynik,sygnaly,zart:zart??(zartRozmowy?{ton:'lekki'}:null),trudna,bol:zBolu,u:U}))
       // Ile wiadomości minęło od słów o niechęci do życia i jeden z czterech rodzajów chwili, od których zależy następna odpowiedź. Treści tu nie ma.
       Object.assign(nastroje.wez(kluczNastroju),{zycie:trudna==='zycie'?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.zycie??0)-1),ton:trudna?['frustracja','kryzys','odzywianie','ciaza'].find(x=>x===trudna)??null:zBolu||!(nastroj.cisza>1)?null:nastroj.ton??null})
@@ -638,6 +685,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // Razem z historią znika kontekst bieżącej rozmowy.
       stany.usun([k.org,k.konto,''].join('\u0000'))
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
+      ostatnieOsoby.usun([k.org,k.konto,''].join('\u0000'))
       return {usunieto:rozmowy.zapomnij(k,q.osobowosc??null)}
     },
     // Pamięć trwała (etap 8): obraz wszystkiego, co Wiesław wie o osobie, zapis jednej preferencji i usuwanie.

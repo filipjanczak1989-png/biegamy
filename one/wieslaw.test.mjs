@@ -321,9 +321,36 @@ test('żarty wyłącza każde zwykłe zdanie o tym; ustawienie przeżywa restart
     const r=await pyta(q)
     assert.ok(!r.puenta&&!r.prezentacja.emocja.humor,q)
   }
-  // Dowcip na wyraźną prośbę pada także wtedy, bo o niego poproszono. Wiesław mówi przy tym, że wyłącznik działa dalej, i ustawienie zostaje.
-  const jeden=(await pyta('Opowiedz dowcip')).tresc,wstep='Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: '
-  assert.ok(jeden.startsWith(wstep)&&DOWCIPY.includes(jeden.slice(wstep.length)),jeden)
+  // Wyjątek od wyłączenia wszystkich żartów wymaga drugiej, jednoznacznej wiadomości.
+  const potwierdz='Potwierdzam jeden dowcip'
+  const bez=r=>assert.ok(!r.puenta&&!r.prezentacja.emocja.humor&&!DOWCIPY.some(d=>r.tresc.includes(d)),r.tresc)
+  bez(await pyta(potwierdz))
+  const prosba=async()=>{
+    const r=await pyta('Opowiedz dowcip')
+    bez(r)
+    assert.ok(r.tresc.includes(potwierdz),r.tresc)
+  }
+  await prosba()
+  bez(await pyta('Tak'))
+  bez(await pyta(potwierdz))
+  await prosba()
+  await x.restart()
+  a=await x.wejdz('ania')
+  bez(await pyta(potwierdz))
+  await prosba()
+  x.czas(Date.parse('2026-12-23T17:02:01Z'))
+  bez(await pyta(potwierdz))
+  bez(await s.ok('czeslaw',{tekst:'Opowiedz dowcip',miejsce:'ogolne',powierzchnia:'lustro'},a))
+  await prosba()
+  const druga=await x.wejdz('ania')
+  bez(await s.ok('czeslaw',{tekst:potwierdz,miejsce:'ogolne',powierzchnia:'one'},druga))
+  await prosba()
+  const para=await Promise.all([pyta(potwierdz),pyta(potwierdz)])
+  assert.equal(para.filter(r=>DOWCIPY.includes(r.tresc)).length,1)
+  bez(await pyta(potwierdz))
+  await prosba()
+  const jeden=await pyta(potwierdz)
+  assert.ok(DOWCIPY.includes(jeden.tresc),jeden.tresc)
   assert.equal(await humor(a),'wyłączony')
   assert.ok(!(await pyta('Co mam jutro w planie?')).prezentacja.emocja.humor,'po dowcipie na prośbę wracają same konkrety')
   await pyta('Możesz żartować')

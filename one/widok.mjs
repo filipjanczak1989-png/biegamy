@@ -1,3 +1,4 @@
+import {obraz as medalOne} from './miasto/medal.mjs'
 import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
 import {edytujFit,samodzielnyGpx} from './widok-fit.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
@@ -26,16 +27,33 @@ function dawniej(miejsce,lista,nazwa){
   return gdzie
 }
 const odkryj=e=>{const d=e?.parentElement?.closest('details');if(d)d.open=true}
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio,pytanie=null},przed=null){
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio,pytanie=null,powrot=null,wpis=null},przed=null){
   const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio},nr)
   // Ekran otwarty z innego ekranu pamięta drogę, więc „Wróć” prowadzi tam, skąd osoba przyszła, a nie zawsze na start.
-  const idz=(t,kto=null,dodatek={})=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad:{typ,cel,skad},...dodatek})
+  const podstawa={root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio}
+  const pozycja={od,filtr:powrot?.filtr,zespol:powrot?.zespol}
+  const otworzZ=(t,kto,opcje)=>root.pf&&(!root.isConnected||root.zycie?.aborted)?undefined:root.pf
+    ?root.pf.montuj(t,ekran=>widok(t,kto,{...podstawa,...opcje,root:ekran},opcje?.filtrTablicy??null))
+    :widok(t,kto,{...podstawa,...opcje})
+  const idz=(t,kto=null,dodatek={})=>{
+    const zrodlo={typ,cel,skad,...pozycja,tablica:dodatek.tablica}
+    const opcje={skad:zrodlo,od:dodatek.od,wpis:dodatek.wpis}
+    // Odtworzenie nie może ponownie zadać pytania ani przygotować propozycji.
+    if(root.pf&&['Profil','Społeczność','Powiadomienia'].includes(typ)&&root.pf.trasy.includes(t)){
+      if(dodatek.tablica)root.pf.zapamietaj(typ,dodatek.tablica)
+      root.pf.dalej(t)
+      if(dodatek.filtrTablicy)root.pf.zapamietaj(t,dodatek.filtrTablicy)
+    }
+    root.zapamietajWidok?.(()=>otworzZ(t,kto,opcje))
+    return otworzZ(t,kto,{...opcje,...dodatek})
+  }
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':'Wróć do tygodnia',pokaz)
-  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>widok(skad.typ,skad.cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad:skad.skad}))
-  if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
+  if(!root.pf)przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':root.pf?'Dzisiaj':'Wróć do tygodnia',pokaz)
+  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>otworzZ(skad.typ,skad.cel,{od:skad.od,skad:skad.skad,powrot:skad}))
+  if(root.pf&&typ==='Wiesław'&&!skad)przycisk(pasek,'Wróć',()=>root.pf.wroc())
+  if(!root.pf&&typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   // Wiesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
   // Tylko we własnej sprawie: rozmowa trenera o jednym zawodniku ma osobne zasady pamięci.
   const MIEJSCA_CZESLAWA={'Plan i wykonanie':'kalendarz','Dziennik treningów':'trening','Profil sportowy':'profil','Poranny przegląd':'panel','Zespół':'panel','Forma i analiza':'trening','Kalendarz':'kalendarz','Starty':'profil','Dziennik żywieniowy':'ogolne','Rozmowy':'panel','Zawody':'panel'}
@@ -44,39 +62,44 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(cel&&['Plan i wykonanie','Dziennik treningów','Profil sportowy','Forma i analiza'].includes(typ)&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Wiesława o zawodnika',()=>idz('Wiesław',cel))
   root.dataset.ekran=typ
   el(root,'h1',typ)
-  if(!cel&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})
+  if(root.pf)(await import('./pierwsze.mjs')).zakladki(root,typ)
+  if(!cel&&!(root.pf&&typ==='Wiesław')&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
   if(rozszerzony&&!cel){
     const o=await import('./widok-osoby.mjs')
-    if(o.LUDZIE.includes(typ))o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad}))
+    if(o.LUDZIE.includes(typ)&&!root.pf)o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad}))
   }
   if(beta&&['Starty','Starty zawodnika'].includes(typ)){
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
     if(cel)return
   }
-  if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api},idz,{studio,zawodnik:root.dataset.rola==='zawodnik'})
+  if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api,pozycja},idz,{studio,zawodnik:root.dataset.rola==='zawodnik'})
   if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
+    if(!root.pf&&root.dataset.rola==='zawodnik'&&['Społeczność','Miasto Dobra'].includes(typ)){
+      if(skad?.typ!=='Dziennik treningów')przycisk(pasek,'Mój dziennik treningów',()=>idz('Dziennik treningów'))
+      if(typ==='Społeczność'&&skad?.typ!=='Profil')przycisk(pasek,'Mój profil',()=>idz('Profil'))
+    }
     const {wspolny}=await import('./heritage/wspolny.mjs')
-    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz})
+    await wspolny(typ,{tablica:powrot?.tablica,wpis,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz})
     if(typ==='Moderacja'&&beta)await (await import('./widok-rozmow.mjs')).zgloszoneWiadomosci({root,el,przycisk,api},dalej)
     return
   }
   if(['Rozmowy','Powiadomienia'].includes(typ)){
     const m=await import('./widok-rozmow.mjs'),n={root,el,przycisk,lista,api}
-    return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien(n,t=>idz(t,null),dalej)
+    return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien({...n,reakcje:rozszerzony&&root.dataset.rola==='zawodnik'},(t,wpis)=>idz(t,null,{wpis}),dalej)
   }
-  if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,doDnia:async od=>{
+  if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,idz:!cel&&root.dataset.rola==='zawodnik'?idz:null,doDnia:async od=>{
     await idz('Plan i wykonanie',null,{od})
-    const dzien=root.querySelector('[data-dzien="'+od+'"]')
+    const dzien=(root.pf?document.querySelector('main'):root).querySelector('[data-dzien="'+od+'"]')
     // Ekran jest jeszcze zablokowany na czas przejścia, a zablokowany element nie przyjmie kursora.
     if(dzien){dzien.tabIndex=-1;requestAnimationFrame(()=>{dzien.focus({preventScroll:true});dzien.scrollIntoView({block:'center'})})}
   }},cel)
-  if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
+  if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja,powrot})
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
     const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
     if(typ==='Poranny przegląd')return m.widokPrzegladu(n,idz,{wiadomosci:beta})
-    return typ==='Zespół'?m.widokZespolu(n,idz):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
+    return typ==='Zespół'?m.widokZespolu(n,idz,pozycja):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
   }
   if(['Profil sportowy','Porównywarka','Porównanie zawodników'].includes(typ)){
     const m=await import('./widok-sportowy.mjs'),n={root,el,przycisk,lista,api}
@@ -91,7 +114,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return cel?m.widokDiety(cel,n):m.widokZywienia(n)
   }
   if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},idz)
-  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>idz('Dziennik treningów',cel),od,t=>idz(t))
+  if(typ==='Plan i wykonanie'&&cel&&beta&&root.dataset.rola==='trener')przycisk(pasek,'Zaplanuj dzień zawodnika',()=>idz('Plan treningowy',cel))
+  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api,pozycja},()=>idz('Dziennik treningów',cel),od,t=>idz(t))
   if(['Sprzęt','Sprzęt zawodnika'].includes(typ))return (await import('./widok-teczki.mjs')).widokSprzetu(cel,{root,el,przycisk,lista,api})
   if(['Siła','Siła zawodnika'].includes(typ))return (await import('./widok-silowni.mjs')).widokSilowni(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){
@@ -1009,12 +1033,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       spis.replaceChildren()
       for(const o of odznaki.filter(x=>!rozszerzony||!x.hidden).filter(x=>filtr.value==='proba'?zdobyte.has(x.id):!filtr.value||x.cat===filtr.value)){
         const d=el(spis,'article')
-        const grafika=window.bmOdznakaSrc(o.id,96)
+        const grafika=medalOne({...o,poziom:window.bmOdznakaPoziom(o.id)?.poziom})
         const obraz=el(d,'img')
         obraz.loading='lazy'
         obraz.alt=''
         obraz.onerror=()=>{obraz.remove();el(d,'small',beta?'Grafika niedostępna':'Grafika niedostępna lokalnie')}
-        obraz.src=grafika.startsWith('assets/')?'/'+grafika:'/assets/odznaki/male/'+o.id+'.webp'
+        obraz.src=rozszerzony?grafika:o.plik?"/"+o.plik:"/assets/odznaki/male/"+o.id+".webp"
         const opis=el(d,'div')
         el(opis,'b',o.name)
         el(opis,'p',o.desc)

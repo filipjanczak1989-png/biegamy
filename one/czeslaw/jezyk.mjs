@@ -35,6 +35,13 @@ const liczbySlownie=t=>PROSBA_O_KM.test(t)?t.replace(ILE_KM,(_,s)=>wartosc(s)):t
 
 // Język biegaczy i trenerów → słowa, które znają reguły. Kolejność ma znaczenie: dłuższe wyrażenia przed krótszymi.
 export const ZAMIANY=Object.freeze([
+  // Odczyty planu i objętości. Bez wprowadzania czasowników zapisu.
+  [/\b(?:dzi s|dis|dzsi|dzisja|dzisaj)\b(?= (?:w planie|bieg|trening)|[.?!]*$)/g,'dzis'],
+  [/\bco (?:teraz )?mam pobiec\b/g,'co mam w planie dzis'],
+  [/\bklep(?:iemy|iesz|ie|ac|iesz dzisiaj)\b/g,'biegamy'],
+  [/\b(?:ile (?:juz )?(?:mam )?w nogach|co (?:mi |nam )?wpadlo)\b(?=.*\b(?:tygodni|miesiac|sezon))/g,'ile kilometrow przebieglem'],
+  [/\bile minut\b(?=.*\b(?:ostatn|poprzedn))/g,'ile czasu'],
+
   [/\b(\d{1,3}) ?k\b/g,'$1 km'],[/\b(\d{1,3}) ?(kilosow|kilosy|kilasow|kilasy|kilometrow|kilometry|kilometr|kaemow|kaemy)\b/g,'$1 km'],[/\bkilos\w*|\bkilas\w*|\bkaem\w*/g,'kilometry'],
   [/\btysiaczk\w*|\btysiace\b|\bkilometrowk\w*|\bdwusetk\w*|\bczterysetk\w*|\bpieciosetk\w*|\bosiemsetk\w*|\bsetk[ia]\b|\bpowtorki\b|\bpowtorek\b/g,'interwaly'],
   // Krótkie słowa z przestawioną albo zgubioną literą i skróty z klawiatury telefonu. Dłuższe poprawia słownik niżej.
@@ -47,6 +54,7 @@ export const ZAMIANY=Object.freeze([
   [/\bpuls\w*|\bhr\b|\btetn[auo]m?\b/g,'tetno'],
   // „Trucht” jako nazwa treningu, nie jako przerwa w serii („200 m truchtu”) ani opis w notatce.
   [/\bowb ?1?\b|\bbc ?1\b|\brozbiegank\w*|\bluzik\w*|\bluzn\w+ bieg\w*|\btrucht\b|\btruchcik\b|\bspokojniak\w*|\beasy\b/g,'spokojny bieg'],
+  [/\b(?:jaka (?:jest |to )?data|(?:podasz|podaj|powiedz|znasz|przypomnij|pokaz)(?: mi)? date) (?:(?:moj\w*|moich|moim|najblizsz\w*|nastepn\w*|kolejn\w*) )*(?:startu|startow|zawodow|wyscigu)\b/g,'kiedy mam start'],
   [/\bbc ?2\b|\bwb ?2\b|\btempowk\w*|\bprogow\w*|\btempo run\b/g,'bieg ciagly'],[/\bwb ?3\b/g,'interwaly'],[/\bprzebiezk\w*|\bstrides\b/g,'rytmy'],
   [/\bsila biegowa\b|\bgorki\b/g,'podbiegi'],[/\bbnp\b|\bnarastajac\w*/g,'progresja'],[/\blong ?run\b|\blongiem?\b|\bdlugie wybieganie\b|\bwybieganko\b/g,'dlugi bieg'],
   [/\bwyscig\w*/g,'start'],[/\bcoach\w*/g,'trener'],[/\bdyspozycj\w*/g,'forma'],
@@ -135,6 +143,22 @@ const WEDLUG_ROLI={
   recepcjonista:[[/^\W*co (?:tam |mamy |sie dzieje )?(?:dzis|dzisiaj)\b(?=\W*$)/,'podsumuj dzien'],[/\bczy wszystko (?:dziala|gra)\b/,'urzadzenia online'],[/\bco (?:sie )?(?:zepsul\w*|jest zepsute)\b/,'jakie sa usterki']]
 }
 export const poRoli=(kanon,rola)=>(WEDLUG_ROLI[rola]??[]).reduce((t,[wzor,na])=>t.replace(wzor,na),kanon)
+
+// Wstęp i dopisek nie są treścią: „Hejka, tak na szybko, kiedy są moje zawody?”, „kiedy mam start, krótko proszę”. Odcinamy tylko całe człony z tej
+// listy i tylko wtedy, gdy zostaje zdanie. „Krótko, bez lania wody” to dalej prośba o styl. Prośba o krótką odpowiedź zostaje jako znacznik.
+const KROTKO='(?:(?:tylko |ale |i )?(?:krotko(?: i na temat| i konkretnie)?|konkretnie|zwiezle|w skrocie|najkrocej|jednym zdaniem|bez lania wody)(?: prosze)?|prosze krotko|odpowiedz krotko)'
+const NIC='(?:(?:no )?(?:hej\\w*|czesc|siem\\w*|elo|ej|witaj|yo|dzien dobry|dobry wieczor)(?: (?:trenerze|stary|szefie|wies\\w+|wiech\\w+))?|trenerze|szefie|stary|sluchaj(?: no)?|(?:a )?wiesz co|powiedz(?: mi)?|(?:no )?dobra|ok|okej|no|no to|no to lecimy|(?:mam )?(?:chwilke|(?:jedno |szybkie |male )?pytanie)|(?:tak )?na szybko|szybko|bo (?:sie gubie|nie pamietam|zapomnial[ae]m)|zanim (?:wyjde|pobiegne|zaczne)|zerknij(?: dla mnie)?|(?:tak )?jak dla (?:laika|poczatkujac\\w+)|(?:powiedz )?wprost|(?:tak )?po ludzku|prosze)'
+const CZLON=new RegExp('^(?:'+KROTKO+'|'+NIC+')$'),O_SKROT=new RegExp('^'+KROTKO+'$')
+export function bezWstepu(tekst){
+  const czlony=String(tekst).trim().split(/,\s+/),czysty=c=>plaski(c).replace(/[.!?…\s]+$/,'').trim()
+  let od=0,koniec=czlony.length
+  while(od<koniec&&CZLON.test(czysty(czlony[od])))od++
+  while(koniec>od&&CZLON.test(czysty(czlony[koniec-1])))koniec--
+  const reszta=czlony.slice(od,koniec).join(', ')
+  if(czysty(reszta).split(' ').length<2)return {tekst:String(tekst),krotko:false}
+  const odciete=[...czlony.slice(0,od),...czlony.slice(koniec)]
+  return {tekst:odciete.length?reszta+(/\?\s*$/.test(tekst)&&!/\?\s*$/.test(reszta)?'?':''):String(tekst),krotko:odciete.some(c=>O_SKROT.test(czysty(c)))}
+}
 
 // „Co mam jutro? Tylko niczego nie zmieniaj.”: zastrzeżenie nie jest tematem pytania, a zmiana i tak czeka na człowieka. Odpowiadamy na pytanie.
 // Przy prośbie o zmianę zdanie zostaje całe i czytają je reguły propozycji.

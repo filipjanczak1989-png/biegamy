@@ -116,6 +116,8 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
         p.get_by_text('Zawodnik 02', exact=True).first.click()
         p.get_by_text('World', exact=True).first.click()
         expect(f.locator('#start')).to_be_enabled(timeout=40000)
+        if not f.locator('#konfiguracja').evaluate('e=>e.open'): f.locator('#konfiguracja > summary').click()
+        f.locator('#naped').select_option('klawisze')
         f.locator('#grafika').select_option('Potato')
         plotno.evaluate("c=>{window.zdarzenia=[];addEventListener('czeslaw:world',e=>window.zdarzenia.push(e.detail))}")
 
@@ -186,6 +188,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
 
     # Własna trasa. Sektory, które nie sąsiadują, dostają wyjaśnienie zamiast zapisu.
     world()
+    if not f.locator('#trasaPF').is_visible(): f.locator('#wybierzPF').click()
     f.locator('#atlas summary').click()
     f.locator('#marszruta').fill('14')
     f.locator('#dodaj').click()
@@ -196,6 +199,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     expect(f.locator('#trasy button').first).to_have_text('1 → 2 → 3')
     expect(f.locator('#profil')).to_contain_text('Twoja trasa: 1 → 2 → 3')
     assert zapis(lambda s: s.get('ulubione'), 'ulubione')['ulubione'] == [[0, 1, 2]]
+    if not f.locator('#trasaPF').is_visible(): f.locator('#wybierzPF').click()
     f.locator('#atlas summary').click()
     kroki('własna trasa w ulubionych')
 
@@ -319,10 +323,12 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
 
     # Usunięta ulubiona trasa nie wraca, a wielokrotna zmiana sektora nie zbiera tekstur ani brył.
     world()
+    if not f.locator('#trasaPF').is_visible(): f.locator('#wybierzPF').click()
     f.locator('#atlas summary').click()
     f.get_by_label('Usuń trasę 1 → 2 → 3').click()
     expect(f.locator('#trasy button')).to_have_count(0)
     assert zapis(lambda s: not s.get('ulubione'), 'usunięcie')['ulubione'] == []
+    if not f.locator('#trasaPF').is_visible(): f.locator('#wybierzPF').click()
     f.locator('#atlas summary').click()
     pomiary = []
     for i in range(13):

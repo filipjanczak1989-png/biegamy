@@ -172,8 +172,15 @@ async function ulozDzien(p,r,{api,przycisk}){
   d.dataset.blok='uklad-dnia'
   el(d,'summary','Ułóż swój dzień')
   const l=el(d,'ol')
+  p.preferencja={
+    widok:zapisany?.widok,
+    async zapisz(widok){
+      const dane={kolejnosc,ukryte:[...ukryte],...(widok?{widok}:{})}
+      wersja=(await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane})).wersja
+    }
+  }
   const zapisz=async()=>{
-    try{wersja=(await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane:{kolejnosc,ukryte:[...ukryte]}})).wersja}
+    try{await p.preferencja.zapisz(zapisany?.widok)}
     catch(e){if(e.message!=='409')throw e;return 'Układ zmienił się na innym urządzeniu. Odśwież stronę.'}
     uloz()
     rysuj()
@@ -192,7 +199,7 @@ async function ulozDzien(p,r,{api,przycisk}){
 }
 // Odprawa w granicach roli. Nie przenosimy historii ani stanu do pamięci przeglądarki.
 // nastroj: stan postaci policzony z tego, co i tak stoi na ekranie (czeslaw/stany.mjs). Postać nie wie nic więcej.
-async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}={}){
+export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}={}){
   if(!maja('data-czeslaw'))return
   const b=el(p,'section','','s4-brief'),figura=postac(b)
   figura.stan('namysl',{trwale:true})
@@ -227,7 +234,7 @@ async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}=
 }
 
 // Powrót z World. Dystans i punkty są z zapisanego wyniku gry, a zdanie mówi, co z nimi dalej: nic, czego człowiek sam nie wpisze.
-function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,otworz,doWorld}){
+export function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,otworz,doWorld}){
   const k=el(p,'section','','s4-powrot')
   k.setAttribute('aria-label','Powrót z World')
   const figura=postac(k,{rozmiar:84}),t=el(k,'div')
@@ -255,6 +262,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   const godzina=Number(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
   const pora=godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
   const startDzis=st?.starty?.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
+  p.dane={t,tr,st,startDzis,a,pora,dzien,jutro:pon,kolejny:niedziela?t2:t}
   const rekord=an?.rekordy?.find(w=>w.wyniki[0]?.dzien===dodaj(dzien,-1))
   const metry=a.metry.reduce((n,m)=>n+m,0)
   if(zWorld)wynikZWorld(p,zWorld,{przycisk,otworz,doWorld})
@@ -376,24 +384,39 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     const pas=el(p,'div','','sig-nowe')
     przycisk(pas,'Nowe wiadomości od podopiecznych · '+nowe,()=>otworz('Rozmowy'))
   }
-  drzwiPracy(p,{wykonaj,otworz,studio,trener:true})
   if(ka?.wpisy.length){
     const x=karta(p,'Twój dzień',{znak:'tydzien'})
     dzisWKalendarzu(x,ka,{el,akcja:m=>przycisk(m,'Cały kalendarz',()=>otworz('Kalendarz'))})
     if(x.childElementCount<2)x.remove()
   }
   const siatka=el(p,'div','','sig-dwa')
-  const u=karta(siatka,'Najpierw oni',{znak:'uwaga'})
-  if(!b.uwaga.length)el(u,'p','Nikt nie czeka na odpowiedź ani na plan.')
-  for(const o of b.uwaga.slice(0,6)){
-    const n=el(u,'button','','sig-osoba')
-    el(n,'b',o.nazwa)
-    el(n,'span',o.sygnaly.map(x=>SYGNALY[x.rodzaj](x)).join(' · '))
-    const dokad=o.sygnaly[0].rodzaj==='czeka na odpowiedź'||!o.plan?'Dziennik treningów':'Plan i wykonanie'
-    n.onclick=()=>wykonaj(()=>otworz(dokad,o.id))
+  const u=karta(siatka,'Do sprawdzenia',{znak:'uwaga'})
+  const grupy=el(u,'div','','wiersz')
+  const osobyUW=el(u,'div')
+  const kategorie=[['Wszyscy',null],['Czekają na odpowiedź',['czeka na odpowiedź']],['Bez planu',['brak planu na 7 dni']],['Do rozliczenia',['niewykonane treningi','brak danych o wykonaniu','wykonanie inne niż plan']]]
+  function pokazUwagi(wybor){
+    osobyUW.replaceChildren()
+    const rodzaje=kategorie[wybor][1]
+    const lista=b.uwaga.filter(o=>!rodzaje||o.sygnaly.some(x=>rodzaje.includes(x.rodzaj)))
+    for(const [i,btn] of [...grupy.children].entries())btn.setAttribute('aria-pressed',String(i===wybor))
+    if(!lista.length&&b.uwaga.length)el(osobyUW,'p','W tej kategorii nie ma spraw.')
+    for(const o of lista.slice(0,6)){
+      const n=el(osobyUW,'button','','sig-osoba')
+      el(n,'b',o.nazwa)
+      el(n,'span',o.sygnaly.map(x=>SYGNALY[x.rodzaj](x)).join(' · '))
+      const dokad=wybor===1||(!wybor&&o.sygnaly[0].rodzaj==='czeka na odpowiedź')||!o.plan?'Dziennik treningów':'Plan i wykonanie'
+      n.onclick=()=>wykonaj(()=>otworz(dokad,o.id))
+    }
+    if(lista.length>6)przycisk(osobyUW,'Pełny przegląd zespołu',()=>otworz('Poranny przegląd'))
   }
-  // Kafel wyżej liczy wszystkich, więc lista mówi, gdzie jest reszta.
-  if(b.uwaga.length>6)przycisk(u,'Wszyscy · '+b.uwaga.length,()=>otworz('Poranny przegląd'))
+  if(b.uwaga.length){
+    for(const [i,[opis,rodzaje]] of kategorie.entries()){
+      const ile=b.uwaga.filter(o=>!rodzaje||o.sygnaly.some(x=>rodzaje.includes(x.rodzaj))).length
+      el(grupy,'button',opis+' · '+ile).onclick=()=>pokazUwagi(i)
+    }
+    pokazUwagi(0)
+  }
+  if(!b.uwaga.length)el(u,'p','Nikt nie czeka na odpowiedź ani na plan.')
   const t=karta(siatka,'Realizacja planu w tym tygodniu',{znak:'tydzien'}),osoby=z.osoby.filter(o=>o.tydzien).slice(0,8)
   if(!osoby.length)el(t,'p','Nie ma jeszcze osób, które dały Ci zgodę na plan i treningi.')
   for(const o of osoby){
@@ -410,6 +433,7 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
       x.append(n)
     }
   }
+  drzwiPracy(p,{wykonaj,otworz,studio,trener:true})
   krokiPokaz(p,'Pierwsze kroki trenera',[
     {nazwa:'Zaproś zawodnika',opis:'Zaproszenie wyślesz z zakładki „Zaproszenia organizacji” w Moim koncie. Zawodnik sam decyduje, co Ci pokaże.',gotowe:b.osob>0||b.bezZgody>0,akcja:'Moje konto',adres:'/genesis#konto'},
     {nazwa:'Poczekaj na zgodę',opis:'Dane zobaczysz dopiero, gdy zawodnik udostępni plan i treningi.',gotowe:z.osoby.some(o=>o.zakresy.plan&&o.zakresy.treningi),akcja:'Zobacz zespół',fn:()=>otworz('Zespół')},

@@ -78,11 +78,9 @@ def okno(b, szer=1440, wys=900):
     k = b.new_context(viewport={'width': szer, 'height': wys}, locale='pl-PL', timezone_id='Europe/Warsaw')
     def trasa(r):
         # Próbny wydawca kont stoi na tym samym komputerze, na sąsiednim porcie.
-        if r.request.url.startswith(('http://127.0.0.1:', 'data:', 'blob:')):
-            return r.continue_()
         obce.append(r.request.url)
         r.abort()
-    k.route('**/*', trasa)
+    k.route(re.compile(r'^(?!http://127\.0\.0\.1:[0-9]+/|data:|blob:)'), trasa)
     p = k.new_page()
     p.set_default_timeout(20000)
     p.on('pageerror', lambda e: bledy.append('strona ' + str(e)[:200]))
@@ -114,6 +112,8 @@ def rola(p, nazwa):
     p.wait_for_timeout(300)
     gotowe(p)
 
+from pulpit import do_pulpitu
+
 def dzis(p):
     p.goto(url)
     p.wait_for_selector('header select')
@@ -141,7 +141,11 @@ def menu(p, pomin):
     return nazwy
 
 def otworz(p, nazwa):
-    dzis(p)
+    if not p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].some(b=>b.textContent.trim()===n)", nazwa):
+        if do_pulpitu(p):
+            gotowe(p)
+        else:
+            dzis(p)
     p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].find(b=>b.textContent.trim()===n).click()", nazwa)
     gotowe(p)
     return p.locator('main').inner_text()
@@ -181,10 +185,15 @@ def oczami_trenera(p, osoba, w):
     assert re.search(r'Plan tygodnia · wykonane (\d+) z (\d+)', karta).groups() == w['plan'], (karta, w)
 
 def konto(p, karta=None):
-    dzis(p)
-    p.get_by_role('link', name='Moje konto', exact=True).click()
-    p.wait_for_selector('#zakladki button')
-    gotowe(p)
+    # Jedno otwarcie konta, a potem rzeczywiste przejścia między zakładkami.
+    # Po odwołaniu zgody i po zmianie roli nadal odczytujemy dane od nowa.
+    if not p.locator('#zakladki button').count():
+        link = p.get_by_role('link', name='Moje konto', exact=True)
+        if not link.is_visible():
+            dzis(p)
+        link.click()
+        p.wait_for_selector('#zakladki button')
+        gotowe(p)
     if karta:
         p.locator('#zakladki button').filter(has_text=re.compile('^' + karta + '$')).click()
         gotowe(p)
@@ -248,6 +257,17 @@ def trasa(b):
     dzis(p)
     p.locator('[data-drzwi=miasto]').click()
     gotowe(p)
+    def inicjatywa():
+        expect(p.locator('.bm-atlas canvas')).to_be_visible()
+        p.get_by_role('button', name='Przejdź do inicjatywy', exact=True).click()
+        expect(p.locator('.um')).to_be_visible()
+        api_miasto = zrob(p, 'heritage', {'typ':'akcje'})
+        for idx, sel, m in [(0,'.um-liczby strong',api_miasto['ulica']['metry']),(1,'.um-moje strong',api_miasto['wklad']['metry'])]:
+            atlas = p.locator('.bm-metry strong').nth(idx).inner_text().split('·')[-1]
+            assert round(liczba(atlas)*1000) == m, (atlas,m)
+            licznik = p.locator('.um ' + sel).first.inner_text()
+            assert abs(liczba(licznik)*1000-m) <= 50.0001, (licznik,m)
+    inicjatywa()
     miasto = p.locator('.um')
     expect(miasto).to_be_visible()
     suma, moje = liczba(miasto.locator('.um-liczby strong').first.inner_text()), liczba(miasto.locator('.um-moje strong').inner_text())
@@ -287,6 +307,7 @@ def trasa(b):
         expect(p.locator('.sig-zrobione').first).to_contain_text('Zrobione')
     p.locator('[data-drzwi=miasto]').click()
     gotowe(p)
+    inicjatywa()
     assert abs(liczba(miasto.locator('.um-moje strong').inner_text()) - moje - dystans) < .11, 'mój wkład rośnie o ten bieg'
     assert abs(liczba(miasto.locator('.um-liczby strong').first.inner_text()) - suma - dystans) < .11, 'suma ulicy rośnie o ten bieg'
     assert miasto.locator('.um-dom:not(.um-plac)').count() >= domow
@@ -312,7 +333,6 @@ def trasa(b):
     pasek = gra.locator('#start').bounding_box()
     assert pasek['y'] + pasek['height'] <= 900, 'przycisk startu widać bez przewijania'
     gra.locator('#start').click()
-    gra.locator('[data-akcja=bieg]').click(delay=60)
     print('jezioro', biegnij(p, gra, 5))
     foto(p, 'jezioro')
     dzis(p)
@@ -529,6 +549,8 @@ def historia(b, serwer):
     a.locator('[data-drzwi=jezioro]').click()
     gra = a.frame_locator('iframe[title=World]')
     gra.locator('#start:not([disabled])').wait_for(timeout=90000)
+    gra.locator('#konfiguracja > summary').click()
+    gra.locator('#naped').select_option('klawisze')
     gra.locator('#start').click()
     gra.locator('[data-akcja=bieg]').click(delay=60)
     # Klawisz „+” podnosi cel do 22 km/h, więc odcinek trwa dwie minuty, a nie cztery.
@@ -588,11 +610,14 @@ def historia(b, serwer):
         zapisz = osobny
     zgubione = zgub(a, 'zapiszReczny')
     klik(a, zapisz)
-    expect(a.locator('body > aside')).to_contain_text('nie wiem, czy to się zapisało')
+    expect(a.locator('main .pf-odzysk h1')).to_have_text('Zapis niepotwierdzony')
+    expect(a.locator('main .pf-odzysk')).to_contain_text('Nie wiem, czy zmiana dotarła')
+    expect(f).to_have_count(0)
+    klik(a, 'Odzyskaj formularz')
     assert zgubione == [200], zgubione
     assert f.locator('[data-pole=dystans]').input_value() == '6.2', 'wpisane dane zostają na ekranie'
     klik(a, zapisz)
-    expect(a.locator('body > aside')).to_contain_text('Ten bieg jest już w dzienniku')
+    expect(a.locator('body > aside')).to_contain_text('W dzienniku jest już taki bieg. Nie wysłano kopii.')
     dziennik = zrob(a, 'treningi', {})
     assert dziennik['ile'] == wpisow + 1, 'jeden bieg to jeden wpis'
     assert [w['rodzaj'] for w in dziennik['wpisy'] if w['metry'] == 6200 and w['czas'] == 2040][:1] == ['Spokojny'], dziennik['wpisy'][:2]
@@ -609,7 +634,17 @@ def historia(b, serwer):
 
     # 13. Trener widzi ten sam trening, bo Ania mu go pokazuje.
     t = okno(b)
-    wejdz(t, 'Filip', 'Trener')
+    # Dowód automatycznej odprawy z żądania ekranu, bez ręcznego pytania.
+    def odprawa_trenera(r):
+        return (r.url.endswith('/v1') and r.request.method == 'POST' and r.status == 200
+                and r.request.post_data_json.get('typ') == 'czeslawStart'
+                and r.request.post_data_json.get('q', {}).get('miejsce') == 'panel')
+    with t.expect_response(odprawa_trenera) as odpowiedz:
+        wejdz(t, 'Filip', 'Trener')
+    tresc = odpowiedz.value.json()['odprawa']['czesci'][0]['tekst']
+    assert tresc.strip()
+    expect(t.locator('.s4-brief > div > p').first).to_have_text(tresc)
+    krok('13', 'automatyczna odprawa zgodna z odpowiedzią serwera')
     oczami_trenera(t, 'Ania Jarzębina', tydzien)
     t.locator('section[data-osoba]').filter(has_text='Ania Jarzębina').first.locator('button').filter(has_text=re.compile('^Dziennik$')).first.click()
     gotowe(t)

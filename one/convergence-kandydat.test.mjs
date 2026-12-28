@@ -108,3 +108,21 @@ test('każda blokada ma właściciela i opis zamknięcia w dokumencie',()=>{
   }
   assert.equal(opis.match(/^\| B\d+ \|/gm).length,BLOKADY.length,'dokument i program mają tę samą listę')
 })
+
+test('Chromium wymaga dowodu każdej próby raz, także po podziale',async()=>{
+  const {nazwyProb}=await import('./convergence/warianty.mjs')
+  const {pozaOdbiorem}=await import('./moduly.mjs')
+  const czesci=BRAMKI.filter(b=>b.nazwa.startsWith('Chromium pod izolacją'))
+  assert.deepEqual(czesci.flatMap(b=>b.polecenie.slice(3)),nazwyProb.filter(n=>!pozaOdbiorem().proby.includes(n)))
+  for(const b of czesci){
+    const l=b.polecenie.slice(3),koniec='Wszystkie próby czyste: '+l.length
+    const wpisy=l.map(n=>'PROBA '+n.padEnd(18)+' kod 0 · nieoczekiwane brak · inne brak')
+    const ok=w=>b.dowod([...w,koniec].join('\n')).ok
+    assert.ok(ok(wpisy))
+    assert.ok(!ok(wpisy.slice(1)))
+    assert.ok(!ok([...wpisy,wpisy[0]]))
+    assert.ok(!ok([wpisy.at(-1),...wpisy.slice(1)]))
+    assert.ok(!ok([wpisy[0].replace('kod 0','kod 1'),...wpisy.slice(1)]))
+    assert.ok(!ok([wpisy[0].replace('brak','obcy'),...wpisy.slice(1)]))
+  }
+})

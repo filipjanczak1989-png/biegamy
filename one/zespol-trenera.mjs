@@ -273,8 +273,15 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     wymagaj(klucze(reszta)&&Number.isSafeInteger(strona)&&strona>=0&&(grupa===null||tekst(grupa,40))&&data(od)&&typeof lista==='boolean')
     wymagaj(typeof szukaj==='string'&&szukaj.length<=60&&typeof sortuj==='string'&&Object.hasOwn(PORZADKI,sortuj)&&Array.isArray(filtr)&&filtr.length<=FILTRY.length&&filtr.every(n=>FILTRY.includes(n)))
     const slowa=bezOgonkow(szukaj).split(/\s+/).filter(Boolean)
-    const moje=grupy.all(k.org,k.konto),grupyOsoby=id=>moje.filter(g=>g.konto===id).map(g=>g.grupa)
-    const wGrupie=(a,n)=>moje.some(g=>g.konto===a.id&&g.grupa===n)
+    // Indeks tylko na czas odczytu. Kolejność jak w SQL, bez ponownego
+    // przeglądania wszystkich przypisań dla każdej osoby przy każdym filtrze.
+    const moje=grupy.all(k.org,k.konto),przypisania=new Map()
+    for(const {konto,grupa} of moje){
+      if(!przypisania.has(konto))przypisania.set(konto,[])
+      przypisania.get(konto).push(grupa)
+    }
+    const grupyOsoby=id=>przypisania.get(id)??[]
+    const wGrupie=(a,n)=>grupyOsoby(a.id).includes(n)
     const nalezy=a=>(grupa===null||wGrupie(a,grupa))&&(!filtr.includes('ulubieni')||wGrupie(a,ULUBIENI))&&slowa.every(w=>bezOgonkow(a.nazwa+' '+grupyOsoby(a.id).join(' ')).includes(w))
     // Do listy odbiorców planu wystarczą nazwa, grupa i zgoda na plan.
     const wykaz=(osoby,maPlan)=>{

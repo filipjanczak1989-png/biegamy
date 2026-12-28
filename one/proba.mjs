@@ -380,7 +380,23 @@ try{
   await ramka("document.querySelector('#naped').value='symulator';document.querySelector('#start').click()")
   await ramka("window.zmianyPunktow=0;window.licznikZmian=new MutationObserver(lista=>window.zmianyPunktow+=lista.length);window.licznikZmian.observe(document.querySelector('#punkty'),{childList:true});true")
   const odczyt=()=>ramka("parseInt(document.querySelector('#metry').textContent)")
-  for(let i=0;i<100&&await odczyt()<26;i++)await czekaj(200)
+  // Na CPU pierwsza pauza bezpieczeństwa może nastąpić jeszcze przed 26 m.
+  // Wznowienie przez przycisk tylko przy potwierdzonym opóźnieniu, w dotychczasowym budżecie.
+  const poKlatce=async()=>{
+    const ms=await ramka(`(()=>{
+      const d=document.querySelector('canvas').dataset,b=document.querySelector('#pauza')
+      if(d.pauza!=='klatka')return 0
+      if(!(Number(d.opoznienie)>500)||b.disabled||b.textContent!=='Wznów')throw Error('World: niespójny stan pauzy')
+      const ms=Number(d.opoznienie)
+      b.click()
+      return ms
+    })()`)
+    if(ms)console.log('World · Wznów po pauzie ochronnej',ms)
+  }
+  for(let i=0;i<100&&await odczyt()<26;i++){
+    await poKlatce()
+    await czekaj(200)
+  }
   const dystans=await odczyt()
   const punkty=await ramka("Number(document.querySelector('#punkty').textContent)")
   console.log({dystans,punkty})
@@ -395,12 +411,28 @@ try{
   await foto('world-bieg','Wróć do tygodnia')
   sessionId=graId
   const pauza=()=>ramka("document.querySelector('#pauza').click()")
-  await pauza()
-  const przed=await odczyt()
-  await ramka("window.rafPauzy=0;window.rafWorld=window.requestAnimationFrame;window.requestAnimationFrame=f=>{window.rafPauzy++;return window.rafWorld(f)};true")
-  await czekaj(550)
-  assert.equal(await ramka("window.requestAnimationFrame=window.rafWorld;window.rafPauzy"),0)
-  assert.equal(await odczyt(),przed)
+  // Zdjęcie i odczyt CDP mogą zająć ponad 500 ms. Przycisk jest przełącznikiem.
+  // Ustal stan i zatrzymaj w tym samym zadaniu. Nie wznawiaj pauzy bezpieczeństwa.
+  const sprawdzPostoj=async()=>{
+    const przyczyna=await ramka(`(()=>{
+      const c=document.querySelector('canvas'),p=document.querySelector('#pauza')
+      const powod=c.dataset.pauza
+      if(!powod)p.click()
+      if(!c.dataset.pauza||p.textContent!=='Wznów')throw Error('World nie stoi')
+      window.rafPauzy=0
+      window.rafWorld=window.requestAnimationFrame
+      window.requestAnimationFrame=f=>{window.rafPauzy++;return window.rafWorld(f)}
+      return c.dataset.pauza
+    })()`)
+    const m=await odczyt()
+    await czekaj(550)
+    const raf=await ramka("window.requestAnimationFrame=window.rafWorld;window.rafPauzy")
+    console.log({przyczyna,raf,m})
+    assert.equal(raf,0)
+    assert.equal(await odczyt(),m)
+    return m
+  }
+  const przed=await sprawdzPostoj()
   await pauza()
   // Po wznowieniu bieg rusza. Gdy klatka trwa ponad 500 ms, gra sama staje i czeka na człowieka, więc próba naciska wtedy „Wznów”, jak on.
   // Przy każdym odczycie notuje dystans i powód pauzy, żeby porażka mówiła, czy stanęła gra, czy obraz (GC-11 z niezależnego odbioru).
@@ -423,8 +455,9 @@ try{
   assert.equal(obraz.widoczna,true)
   console.log(obraz)
   // Jednorazowe opóźnienie następnego żądania, bez blokowania głównego wątku.
-  const oczekuj=async warunek=>{
+  const oczekuj=async(warunek,bieg=false)=>{
     for(let i=0;i<80;i++){
+      if(bieg)await poKlatce()
       if(await ramka(warunek))return
       await czekaj(100)
     }
@@ -433,7 +466,7 @@ try{
   await ramka("(()=>{const raf=window.requestAnimationFrame;window.requestAnimationFrame=fn=>{window.requestAnimationFrame=raf;return setTimeout(()=>raf(fn),650)}})()")
   const powod="document.querySelector('canvas').dataset.pauza"
   await oczekuj(powod+"==='klatka'")
-  const przedAwaria=await odczyt()
+  const przedAwaria=await sprawdzPostoj()
   const opoznienie=await ramka("Number(document.querySelector('canvas').dataset.opoznienie)")
   assert.ok(opoznienie>500)
   const diagnostykaKlatki=await ramka("JSON.parse(document.querySelector('canvas').dataset.pomiar)")
@@ -456,7 +489,7 @@ try{
   assert.equal(await ramka("document.querySelector('#grafika').value"),'Low')
   assert.equal(await odczyt(),przedAwaria)
   await pauza()
-  await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+przedAwaria)
+  await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+przedAwaria,true)
   const rozszerzenie=await ramka("!!(window.symulacjaUtraty=document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context'))")
   if(rozszerzenie){
     await ramka("window.symulacjaUtraty.loseContext()")
@@ -468,7 +501,7 @@ try{
     await oczekuj(powod+"==='odzyskano'")
     assert.equal(await odczyt(),zapamietane)
     await pauza()
-    await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+zapamietane)
+    await oczekuj("parseInt(document.querySelector('#metry').textContent)>"+zapamietane,true)
   }
   console.log({opoznienie,rozszerzenie})
   await ramka("document.querySelector('#stop').click()")

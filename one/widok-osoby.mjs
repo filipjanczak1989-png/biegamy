@@ -1,3 +1,4 @@
+import {profil as mojeWyroznienia,odczytajGablote} from './miasto/gablota.mjs'
 import {el,ikona,karta,kafel,plytki,pierscien,wykres,KOLORY} from './signature.mjs'
 import {km,czas,dzienPl} from './widok-planu.mjs'
 
@@ -22,6 +23,9 @@ const bezBledu=p=>p.catch(e=>{if(['401','409'].includes(e.message))throw e;retur
 export async function wizytowka(root,s,odznaki,{api,wykonaj},idz){
   const [sport,an,st,k]=await Promise.all([api('heritage',{typ:'sport'}),api('analiza',{}),api('statystykiStartow',{}),api('kontekst')].map(bezBledu))
   if(!root.isConnected)return
+  if(sport)await odczytajGablote(api)
+  if(!root.isConnected)return
+  if(sport&&api.gablota?.profil.size)mojeWyroznienia(root,api.gablota.profil,sport)
   const ja=s.osoby.find(o=>o.id===s.kto),inni=s.osoby.filter(o=>o!==ja),plus=s.nastepna?'+':''
   const g=el(root,'section','','sig-wizytowka')
   g.dataset.wizytowka=''

@@ -18,6 +18,14 @@ export function kalendarzowe(t,{dzis,teraz}){
   return null
 }
 
+// Ćwiczenia biegowe, których nie ma wśród rodzajów treningu. Opis ruchu i sensu, bez liczby powtórzeń: tę ustala trener.
+const CWICZENIA=[
+  [/\bskip(?:y|ow|ami|ach|u)?\b/,'Skipy to ćwiczenia techniki: szybkie kroki w miejscu albo z małym posuwem, z kolanem w górę (skip A) albo z piętą do pośladka (skip C). Uczą odbicia i ustawienia stopy, a przed startem budzą nogi. Mają być krótkie i lekkie, bez zadyszki.'],
+  [/\bwieloskok\w*/,'Wieloskoki to długie, sprężyste skoki z nogi na nogę. Budują siłę odbicia i mocno obciążają łydki oraz ścięgna, więc nie robi się ich tuż przed startem ani na zmęczonych nogach.'],
+  [/\bwymach\w*|\bkrazeni\w*/,'Wymachy i krążenia przygotowują stawy do ruchu przed szybszym biegiem. Rób je płynnie i w wygodnym zakresie, bez szarpania.']
+]
+export const cwiczenie=t=>/\bpo co\b|\bco to (?:jest|sa)\b|\bczym sa\b|\bco (?:mi )?daj|\bna czym polega|\bjak (?:sie )?(?:robi|robic|zrobic|wykonac)|\bdlaczego\b|\bczemu\b/.test(t)?CWICZENIA.find(([w])=>w.test(t))?.[1]??null:null
+
 // Tempo na dany dzień. Gdy plan go nie podaje, Wiesław mówi to wprost: samo „8 km” nie odpowiada na pytanie „jak szybko?”.
 const O_TEMPO=/\b(?:jakim temp(?:em|ie)|jakie temp[oa]|jak szybko|po ile|za ile minut|ile minut na kilometr)\b/,KIEDY=/\b(?:dzis\w*|jutr\w*|pojutrz\w*|bieg|biec|biegac|biegne|pobiec|trening\w*|kilometr|poniedzial\w*|wtor\w*|srod\w*|czwart\w*|piat(?:ek|ku)|sobot\w*|niedziel\w*)\b/
 const INNE_TEMPO=/\d|\b(?:ostatni\w*|wczoraj\w*|przedwczoraj|byl[aoy]?|mial\w*|biegl\w*|biegal\w*|pobieg\w*|przebieg\w*|sredni\w*|start\w*|zawod\w*|marat\w*|polmarat\w*|dych\w*|cel\w*|odcin\w*|powtorz\w*|interwal\w*|rytm\w*|podbieg\w*|fartlek\w*|progres\w*|ciagl\w*|dlug\w*|spokojn\w*|regenerac\w*|wroc\w*|form\w*|kosztuj\w*)\b/

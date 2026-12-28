@@ -3,6 +3,7 @@
 // Przerwany przebieg wznawia ta sama komenda z tym samym katalogiem logów, także w świeżej kopii tego samego commita.
 // Zielony wynik znaczy wyłącznie „można przekazać do odbioru”. Ten program nigdy nie ogłasza wydania.
 // Bramka przechodzi dopiero z dowodem w wyjściu. Kod 0 bez dowodu, przerwanie i brak narzędzia to niezaliczenie.
+import {nazwyProb} from './warianty.mjs'
 import {pozaOdbiorem} from '../moduly.mjs'
 import {spawnSync} from 'node:child_process'
 import {appendFileSync,closeSync,existsSync,mkdirSync,mkdtempSync,openSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
@@ -13,6 +14,21 @@ import {fileURLToPath} from 'node:url'
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
+  {nazwa:"Identity V",galaz:"codex/astra-biegamy-identity",sha:"b074d004c246dd66250c04da7d12c912afd22a98"},
+  {nazwa:"Poprawki po GC II",galaz:"codex/one-gc2-poprawki",sha:"b53c478724e3764693badb96754fb8bc6fa7998c"},
+  {nazwa:"Mirror M4",galaz:"codex/human-performance-lab",sha:"71c6447b602d1566d2ee1da1bf76b42f46f8357d"},
+  {nazwa:"Soul III",galaz:"codex/astra-biegamy-soul",sha:"9b6b0b3788b65d94b22d8aa36e54d83a9b1955ce"},
+  {nazwa:"M3 i stadion S7, PostgreSQL w laboratorium",galaz:"codex/human-performance-lab",sha:"72a124e7745ac910e4bd458814a0f1ac17bbfe63"},
+  {nazwa:"Soul I",galaz:"codex/astra-biegamy-soul",sha:"4e74ceb1a437665b10577698baca6167cec8edba"},
+  {nazwa:"Human Performance Lab M2",galaz:"codex/human-performance-lab",sha:"fee4b5019e1f338d418e884a0eca9da5af7748a9"},
+  {nazwa:'GC III',galaz:'codex/astra-grand-convergence-iii',sha:'4e89195bc96ae61a6f89d89837ddc7d1c3727181'},
+  {nazwa:'GC II Windows',galaz:'codex/one-grand-convergence-ii',sha:'dca63a2ada247df0494ab4f7a74e023295953299'},
+  {nazwa:'Athletics S6',galaz:'codex/world-athletics-s6',sha:'fc3ef774dc1dc3b320f429b6b53ccec52778cb0c'},
+  {nazwa:'Sieć ulic',galaz:'codex/astra-ulica-fabianka',sha:'e5aec621c2ead4311de9ca8bd875563817eb8316'},
+  {nazwa:'Visual Mirror Next M1',galaz:'codex/visual-mirror-next',sha:'ec88cc2752501a31355c6d9dd07a09c89f425e9c'},
+  {nazwa:'GC II, tydzień i odnowienie kontekstu',galaz:'codex/one-grand-convergence-ii',sha:'215e9bb06b81ae2470ab91174380fdcc21ba2f45'},
+  {nazwa:'Stadion S5',galaz:'codex/world-athletics-stadium',sha:'db94130203577ffb6b1eed1d24ee199cdff16148'},
+  {nazwa:'Pracownia BM 1.0',galaz:'codex/astra-city-of-good-heritage',sha:'4dce608b289e4b12371a891b5d03d241d5156d23'},
   {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'1eba3cb1421a9138dff7d5dde43a5f405319cc29'},
   {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'a63a5f5fc130b603d3c2374c8cf4dab542d94501'},
   {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'5ec25394630f1100e3965c68bfa1e0eacea57596'},
@@ -116,6 +132,14 @@ export const BRAMKI=[
   // Wynik liczy się tylko z kompletnego środowiska (SRODOWISKO-ODBIORU.md). Bez niego braki wyglądają jak błędy, a pominięcia jak sukces.
   {nazwa:'środowisko odbioru kompletne',polecenie:node('one/odbior-srodowisko.mjs'),dowod:zawiera(/^Środowisko kompletne\. Testy na tym komputerze: \d+ plików.*$/m)},
   {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000',...lista(OBOK.testy)),dowod:log=>testy(log,5900,USTALENIA)},
+  {nazwa:'23 kroki w jednej organizacji z restartem i usunięciem konta',polecenie:node('--test','--test-reporter=spec','one/convergence-beta23.test.mjs'),
+    dowod:log=>{
+      const komplet=['One','World'].every(k=>{
+        const kroki=log.split('\n').filter(l=>l.startsWith(k+' ')).map(l=>Number(l.split(' ')[1]))
+        return kroki.length===23&&kroki.every((n,i)=>n===i+1)
+      })
+      return {ok:komplet&&testy(log,2).ok,wynik:komplet?'One 23/23, World 23/23':'brak pełnej ścieżki'}
+    }},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
     dowod:log=>komplet(log,20)},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),
@@ -130,7 +154,17 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(57-OBOK.proby.length)+'$','m'))},
+  // 41/56 przed końcem 3000 s na 53731dd5. Zachowaj limity każdej próby
+  // i osobny dowód każdego zestawu, tak aby wznowić tylko przerwaną część.
+  ...[0,15,30,45].flatMap((od,i)=>{
+    const lista=nazwyProb.slice(od,od+15).filter(n=>!OBOK.proby.includes(n))
+    if(!lista.length)return []
+    return [{nazwa:'Chromium pod izolacją, część '+(i+1),polecenie:node('one/convergence/proby.mjs',...lista),dowod:log=>{
+      const wykonane=[...log.matchAll(/^PROBA (.+?) +kod 0 · nieoczekiwane brak · inne /gm)].map(m=>m[1])
+      const ok=wykonane.length===lista.length&&lista.every((n,j)=>wykonane[j]===n)&&log.split(/\r?\n/).includes('Wszystkie próby czyste: '+lista.length)
+      return {ok,wynik:wykonane.length+'/'+lista.length}
+    }}]
+  }),
   // Czysty serwer od pierwszego polecenia do Bety: instalacja, aktualizacja, powrót, usunięte konto i utrata serwera. Wymaga root i sshd.
   {nazwa:'instalator serwera',polecenie:node('one/hosting/vps/proba-instalatora.mjs'),dowod:zawiera(/^Instalator: 20 z 20$/m)},
   {nazwa:'niezawodność w ruchu',polecenie:node('one/hosting/proba-niezawodnosci.mjs'),dowod:zawiera(/^Niezawodność: \d+ czynności, 10 przerw, \d+ urwanych połączeń, żadnej podwójnej ani zgubionej rzeczy.*$/m)},
@@ -213,8 +247,8 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     }
     // Wyjście idzie prosto do pliku. Przez potok program, który kończy się od razu po wypisaniu wyniku, potrafił zgubić ostatnie wiersze, a z nimi dowód.
     const start=Date.now(),log=plikLogu(b.nazwa),wyjscie=openSync(log,'w')
-    // Każda próba przeglądarkowa ma własny limit. Cały zestaw dostaje dwie godziny, bo pięćdziesiąt siedem prób trwa już około pięćdziesięciu minut.
-    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:7.2e6,env:{...process.env,TZ:'Europe/Warsaw'},stdio:['ignore',wyjscie,'pipe']})
+    // Windows ma dłuższe operacje dyskowe. W Linuksie pozostaje 3000 s na grupę.
+    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:process.platform==="win32"?7.2e6:3e6,env:{...process.env,TZ:'Europe/Warsaw'},stdio:['ignore',wyjscie,'pipe']})
     closeSync(wyjscie)
     r.stdout=readFileSync(log,'utf8')
     appendFileSync(log,['',r.stderr,r.error].join('\n'))

@@ -287,7 +287,7 @@ export async function widokPowiadomien(n,otworz,dalej){
   if(wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.','uwaga')
   const s=el(root,'section')
   s.dataset.centrum='nowe'
-  el(s,'h2','Do zobaczenia')
+  el(s,'h2','Co nowego?')
   const wpisy=[[info.nowe,'Wiadomości od trenera','Wiadomości'],[info.znajomi,'Wiadomości od zawodników','Wiadomości'],[info.odpowiedzi,'Odpowiedzi trenera na oceny biegów','Wiadomości'],
     [info.podTreningami,'Odpowiedzi trenera pod treningami','Dziennik treningów'],[info.biegi?.nieprzeczytane,'Zmiany w planie od trenera','Historia']].filter(w=>w[0])
   for(const [ile,nazwa,ekran] of wpisy){
@@ -295,18 +295,47 @@ export async function widokPowiadomien(n,otworz,dalej){
     el(a,'p',nazwa+' · '+ile)
     przycisk(a,'Otwórz · '+nazwa,()=>otworz(ekran))
   }
+  // Projekcja pierwszej strony tablicy, bez drugiej skrzynki ani flag przeczytania.
+  let saReakcje=false
+  if(n.reakcje){
+    let strona
+    try{strona=await api('heritage',{typ:'strona',lista:'wpisy',szukaj:'',po:null})}
+    catch(e){
+      if(['401','403'].includes(e.message))throw e
+      el(s,'p','Nie udało się sprawdzić reakcji. Odśwież widok lub zajrzyj do społeczności.')
+    }
+    const moje=strona?.wpisy.filter(w=>w.autor===strona.kto&&!w.ukryty&&w.brawa>0)??[]
+    if(moje.length){
+      saReakcje=true
+      el(s,'h3','Brawa pod Twoimi wpisami z pierwszej strony tablicy')
+      for(const w of moje){
+        const r=el(s,'div','','wiersz')
+        el(r,'p',w.tresc.slice(0,90)+' · Brawa · '+w.brawa)
+        przycisk(r,'Otwórz wpis',()=>otworz('Społeczność',w.id))
+      }
+    }
+  }
+  if(root.pf){
+    const cele={'Zaproszenie do znajomych':'Profil','Przyjęte zaproszenie':'Profil','Nowy obserwujący':'Profil','Zaproszenie do pojedynku':'Pojedynki','Rozstrzygnięcie pojedynku':'Pojedynki','Osiągnięty cel':'Cele','Ukończone wyzwanie':'Wyzwania'}
+    for(const cel of new Set(nowe.map(z=>cele[z.typ]).filter(Boolean)))przycisk(s,cel==='Profil'?'Zobacz znajomych':'Zobacz · '+cel,()=>otworz(cel))
+    const komentarze=[...new Set(nowe.filter(z=>z.typ==='Komentarz'&&z.wpis).map(z=>z.wpis))]
+    for(const [i,id] of komentarze.entries())przycisk(s,'Wpis z komentarzem'+(komentarze.length>1?' · '+(i+1):''),()=>otworz('Społeczność',id))
+  }
   noweZdarzenia(s,nowe,{el,przycisk,przeczytaj:nr=>api('zdarzenia',{nr}),dalej,odznaki:()=>otworz('Odznaki')})
   if(nowe.length>1)przycisk(s,'Oznacz zdarzenia jako przeczytane · '+nowe.length,async()=>{
     for(const z of nowe)await api('zdarzenia',{nr:z.nr})
     await dalej()
     return 'Oznaczono jako przeczytane.'
   })
-  if(!wpisy.length&&!nowe.length)pusty(s,{znak:'wiadomosc',tytul:'Nie ma nic nowego.'})
+  if(!saReakcje&&!wpisy.length&&!nowe.length)pusty(s,{znak:'wiadomosc',tytul:'Nie ma nic nowego.'})
   const stare=zdarzenia.filter(z=>!z.nowa)
   if(stare.length){
     const d=el(root,'details')
     el(d,'summary','Wcześniejsze zdarzenia · '+stare.length)
-    for(const z of stare.slice(0,50))el(d,'p',z.typ+(z.czas?' · '+kiedy(z.czas):''))
+    for(const z of stare.slice(0,50)){
+      const w=el(d,'p',z.typ+(z.czas?' · '+kiedy(z.czas):''))
+      if(root.pf&&z.typ==='Komentarz'&&z.wpis)przycisk(w,'Otwórz wpis',()=>otworz('Społeczność',z.wpis))
+    }
   }
   await ustawienia(root,n,dalej)
 }

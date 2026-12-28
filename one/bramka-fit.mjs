@@ -1,3 +1,4 @@
+import {BIEGI} from './rodzaje.mjs'
 import {kalendarzBiegow} from './terminy.mjs'
 import {zestaw} from './plan-importu.mjs'
 import {kluczDnia} from '../supabase/functions/_shared/domknij-plan.mjs'
@@ -168,7 +169,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
   }
   // Ręczny wpis nie potwierdza pomiaru ani nie przyjmuje właściciela z formularza.
   function reczny(p,s,q){
-    const {osobny,...reszta}=q??{}
+    const {osobny,rodzaj,...reszta}=q??{}
+    wymagaj(rodzaj===undefined||BIEGI.includes(rodzaj))
     wymagaj(Object.keys(reszta).sort().join()==='czas,metry,potwierdzam,utc,wersja'&&q.potwierdzam===true&&[undefined,true].includes(osobny))
     const {utc,metry,czas,wersja}=q
     wymagaj([utc,metry,czas,wersja].every(Number.isSafeInteger)&&wersja>=0&&metry>0&&metry<=10000000&&
@@ -186,6 +188,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
       wymagaj(wersja===m.wersja,409)
       zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
+      // Brak odpowiedzi HTTP nie może rozdzielić wpisu od jego rodzaju.
+      if(rodzaj)db.prepare(`INSERT INTO rodzaje_biegow(org,konto,dostawca,wpis,wersja,rodzaj,zapisano)
+        VALUES(?,?,'reczny',?,1,?,?)`).run(k.org,k.konto,id,rodzaj,Date.now())
       return {id,powtorzenie:false}
     })
   }
