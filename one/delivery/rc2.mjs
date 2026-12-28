@@ -1,3 +1,4 @@
+import {glosAlpha} from './glos-alpha.mjs'
 import {konfiguracja} from './glos-pf.mjs'
 import {spawn,execFile} from 'node:child_process'
 import {createInterface} from 'node:readline'
@@ -298,7 +299,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
       else await w.wejdz(kod)
       if(atleta==='produkt'){
         await w.cdp('Page.enable')
-        const source=alpha?'void 0':konfiguracja(new URL(adres).origin)
+        const source=alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
         await w.js(source)
         await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik')
