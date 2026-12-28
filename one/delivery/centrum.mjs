@@ -1,3 +1,4 @@
+import {dom as stanDomu} from './dom.mjs'
 import {kontrolaTelefonu} from './telefon-alpha.mjs'
 import {kontrolaJanusza} from './panel-janusza.mjs'
 import {katalogProduktu,personal} from './rc2.mjs'
@@ -83,7 +84,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   let aktywny=produktSha
   let qa=kontrolaJanusza(katalogProduktu,aktywny)
   let produkt=laboratorium(profil,probaOkien,'produkt')
-  let telefonTest=null
+  let telefonTest=null,domInfo=null
   let glowa=null
   async function sprawdzKanal(){
     const ref=aktywny===shaII?'refs/heads/codex/personal-alpha-ii-integration':'refs/heads/codex/one-personal-alpha'
@@ -160,7 +161,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {...komputer,telefonTest,produkt:{sha:aktywny,alpha:personal&&aktywny===produktSha,druga:aktywny===shaII,wybor:personal,glowa,panelQA:qa.aktywny(),qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...komputer,telefonTest,domInfo,produkt:{sha:aktywny,alpha:personal&&aktywny===produktSha,druga:aktywny===shaII,wybor:personal,glowa,panelQA:qa.aktywny(),qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
@@ -192,7 +193,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       const s=mag.stan()
       if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
       if(req.url!=='/stan'&&String(op.stan().rev)!==(req.headers['x-lab']??'0'))return res.writeHead(409).end()
-      if(produkt.zajete()&&!['/stan','/diagnostyka','/produkt','/kanal'].includes(req.url))return res.writeHead(409).end()
+      if(produkt.zajete()&&!['/stan','/diagnostyka','/produkt','/kanal','/dom-sprawdz'].includes(req.url))return res.writeHead(409).end()
       if(hpl.zajete()&&!['/stan','/diagnostyka','/aktualizacje','/hpl','/stop-hpl'].includes(req.url))return res.writeHead(409).end()
       if(mirror.zajete()&&!['/stan','/diagnostyka','/aktualizacje','/mirror-m1','/stop-m1'].includes(req.url))return res.writeHead(409).end()
       if(['/gc','/mirror-m1','/hpl'].includes(req.url)&&(czat.zajete()||duze.zajete?.()||wspolne.zajete?.()||wspolne.dziala()))return res.writeHead(409).end()
@@ -260,6 +261,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       }
       else if(wydania.has(req.url))await wydania.get(req.url)()
       else switch(req.url){
+        case '/dom-sprawdz':domInfo=await stanDomu(profil);break
         case '/para-filip':
         case '/para-kasia':
           if(!personal||![produktSha,shaII].includes(aktywny)||produkt.zajete()||zajete()||qa.aktywny()||plan.stan().trwa)return res.writeHead(409).end()
@@ -269,14 +271,18 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
           try{glowa=await sprawdzKanal()}catch{glowa='offline'}
           break
         case '/alpha-ii':
+        case '/alpha-ii-vosk':
         case '/alpha-ii-okno':
         case '/wersja-one':{
           if(!personal||produkt.zajete()||zajete()||qa.aktywny()||plan.stan().trwa)return res.writeHead(409).end()
           const wstecz=aktywny===produktSha
           const druga=req.url!=='/wersja-one'
           if(druga&&aktywny!==produktSha)return res.writeHead(409).end()
-          const nowy=laboratorium(profil,probaOkien,'produkt',false,!druga&&wstecz,druga,req.url==='/alpha-ii-okno')
-          await nowy.otworz()
+          const nowy=laboratorium(profil,probaOkien,'produkt',false,!druga&&wstecz,druga,req.url==='/alpha-ii-okno',req.url==='/alpha-ii-vosk')
+          try{await nowy.otworz()}catch(e){
+            if(e.message==='Za mało pamięci dla Vosk')return res.writeHead(507).end()
+            throw e
+          }
           glowa=null
           telefonTest=null;produkt=nowy
           aktywny=druga?shaII:wstecz?'6bac16dab2de0ce5c8a3d195fc9d221e2833df86':produktSha

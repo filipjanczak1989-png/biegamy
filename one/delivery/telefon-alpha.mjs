@@ -1,3 +1,4 @@
+import {sprawdzDom,katalogDom,hostDom} from './dom.mjs'
 import {X509Certificate} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
@@ -25,12 +26,12 @@ export async function kontrolaTelefonu(profil,sha,id){
   if(!['filip','kasia'].includes(id)||sha!==shaII&&sha!=='6dc69308bc083f9a7c6237d6fa47b196776a35fe')throw Error('Nieobsługiwane wydanie')
   const cwd=fileURLToPath(new URL(sha===shaII?'../../../'+folderII+'/':'../../../pa-6dc69308/',import.meta.url))
   const baza=join(profil,'BiegaMy-Delivery')
-  const tls=join(baza,'mobile-alpha','tls-dom-01')
+  const tls=sha===shaII?katalogDom(profil):join(baza,'mobile-alpha','tls-dom-01')
   const studio=join(baza,sha===shaII?'PersonalII-435b9ed0':'Personal-6dc69308')
   let lock
   try{
     await sprawdz(cwd,sha)
-    const {adres,...info}=certyfikaty(tls)
+    const {adres,...info}=sha===shaII?{adres:hostDom,...sprawdzDom(tls)}:certyfikaty(tls)
     Object.assign(wynik,info)
     const wydanie=join(studio,'wydanie.json')
     const m=JSON.parse(readFileSync(wydanie,'utf8'))
@@ -42,6 +43,7 @@ export async function kontrolaTelefonu(profil,sha,id){
       cwd,windowsHide:true,timeout:90000,env:{...process.env,NODE_OPTIONS:'',BM_PARA_SHA:sha,BM_TLS_HOST:adres,BM_TLS_DIR:tls,
         BM_POSTAC:'',BM_ZYWE:join(studio,'studio'),BM_ONE_ALPHA:wydanie,BM_ALPHA_PAKIETY:'',BM_DIRECTOR_OPEN:''}})
     if(!stdout.trim().endsWith('PARA OK '+id+' '+sha))throw Error()
+    wynik.blokada=stdout.includes('LAN BLOCK')
     wynik.ok=true
   }catch(e){
     wynik.blad=e.message.startsWith('Sprawdź ')?e.message:'Nie potwierdzono sesji. Sprawdź kopię One, pliki TLS i zamknij aktywną sesję przed próbą.'

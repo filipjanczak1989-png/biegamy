@@ -22,13 +22,14 @@ function widok(s){
   $('kandydat-ii').hidden=!s.produkt.alpha||s.produkt.live
   $('wersja-one').hidden=!s.produkt.wybor||s.produkt.live
   $('wersja-one').textContent=s.produkt.alpha?'Wróć do Director II · 6bac16da':'Otwórz Personal Alpha · 6dc69308'
+  $('dom-info').textContent=s.domInfo??'Sprawdź nazwę domową i certyfikat przed parowaniem.'
   const para=s.telefonTest
   const poza=s.produkt.live||(!s.produkt.alpha&&!s.produkt.druga)
   $('para-filip').hidden=$('para-kasia').hidden=poza
-  $('para-wynik').textContent=poza?'Próba wymaga wybrania Personal Alpha i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL'):para.blad)
+  $('para-wynik').textContent=poza?'Próba wymaga wybrania Personal Alpha i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':''):para.blad)
   const head=s.produkt.glowa
   $('kanal-stan').textContent=(!head?'':head==='offline'?'Brak połączenia z GitHubem. ':head===s.produkt.sha?'Zgodne z gałęzią Personal Alpha. ':'Inny checkpoint na GitHubie · '+head.slice(0,8)+'. ')+'Brak nominacji do automatycznej aktualizacji.'
-  $('produkt-stan').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
+  $('produkt-stan').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.vosk?' · Vosk offline':'')+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
   const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',final:'Tekst do wysłania',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',wyswietlono:'Dymek gotowy',wyborPL:'Wybrano polski głos',wymowa:'Przygotowano wymowę',zleconoTTS:'Zlecono odczyt',synteza:'Synteza rozpoczęta',koniecTTS:'Koniec syntezy',ucho:'Odsłuch potwierdzony osobiście'}
@@ -186,7 +187,7 @@ function widok(s){
 }
 let sesjaQA=false
 async function wykonaj(akcja,cicho=false){
-  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
+  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-vosk','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
   if(akcja==='janusz-full'&&!confirm('Pełna próba obciąży komputer. Uruchomić teraz, gdy nikt nie korzysta z One?'))return
   if(wTrakcie)return
   if(akcja==='stop-hpl'&&!confirm('Zamknąć lustro? Najpierw pobierz raport.'))return
@@ -206,7 +207,7 @@ async function wykonaj(akcja,cicho=false){
     if(!r.ok&&[422,423].includes(r.status)&&['wieslaw','nowa-rozmowa','flagship','rozmowa','recepcja','stanowiska','podcast','next','lustro','wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
       throw Error('Start zatrzymany. Sprawdź kopię wydania, Chrome i inne otwarte okna. Kliknij „Wykonaj diagnostykę”, aby odblokować ręczny start.')
     }
-    if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
+    if(!r.ok)throw Error(({507:'Za mało pamięci dla Vosk. Zamknij zbędne karty lub wybierz próbę Chrome.',409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
     const s=await r.json()
     widok(s)
     if(akcja==='diagnostyka'){$('zaawansowane').open=true;$('glos-test').open=true;$('wynik').open=true}
@@ -223,7 +224,7 @@ async function wykonaj(akcja,cicho=false){
 }
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
 $('stan').onclick=()=>wykonaj('diagnostyka')
-$('polacz').onclick=()=>{$('dom').hidden=!$('dom').hidden}
+$('polacz').onclick=()=>{$('dom').hidden=!$('dom').hidden;if(!$('dom').hidden)wykonaj('dom-sprawdz')}
 $('glos-sprawdz').onclick=()=>wykonaj('stan')
 $('slychac').onclick=null
 $('raport').onclick=()=>{$('wynik').open=true;$('wynik').scrollIntoView({block:'center'});wykonaj('stan')}

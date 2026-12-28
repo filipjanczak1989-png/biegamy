@@ -1,4 +1,5 @@
 // Wyłącznie lokalny odbiór. Żaden kod, cookie ani treść logowania nie trafia do Centrum.
+import {bezpieczneWejscie} from './dom.mjs'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import {request} from 'node:https'
@@ -40,6 +41,7 @@ try{
   await test('/one-sw.js',200,null,{'service-worker':'script'})
   await test('/v1',426,{}, {'x-one-api':'999'})
   const kto=JSON.parse(await test('/v1',200,{typ:'wejscie',q:{typ:'dostawcy'}}))
+  if(!bezpieczneWejscie(kto))console.log("LAN BLOCK")
   assert.deepEqual(kto.osobyProbne.map(x=>x.nazwa.toLowerCase()),[id])
   assert.deepEqual(b.aktywne(),[id])
   if(process.env.BM_PARA_SHA==='435b9ed0ec85294e34c8fb07e8a5224a76eb23fc'){

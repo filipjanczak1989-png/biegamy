@@ -104,9 +104,9 @@ export async function odczyt(zdalnie){
     return {n,sha}
   })
 }
-export function qr(adres){
+export function qr(adres,para=false){
   const url=new URL(adres)
-  if(url.protocol!=='https:'||url.origin+'/'!==adres)throw Error('Wymagany osobny adres HTTPS')
+  if(url.protocol!=='https:'||(para?!/^https:\/\/biegamy\.home\.arpa:8443\/para#(filip|kasia)$/.test(adres):url.origin+'/'!==adres))throw Error('Wymagany osobny adres HTTPS')
   const require=createRequire(import.meta.url)
   const QR=require(join(dirname(process.execPath),'node_modules/npm/node_modules/qrcode-terminal/vendor/QRCode'))
   const kod=new QR(-1,1)

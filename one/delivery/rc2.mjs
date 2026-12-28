@@ -1,3 +1,5 @@
+import {lokalnyVosk} from './vosk-one.mjs'
+import {finalizacja} from './finalizacja.mjs'
 import {glosAlpha} from './glos-alpha.mjs'
 import {konfiguracja} from './glos-pf.mjs'
 import {spawn,execFile} from 'node:child_process'
@@ -57,7 +59,7 @@ export function przegladarka(profil,test,adres,oknoOne=false){
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-pipe',
     '--user-data-dir='+profil,...(oknoOne?['--new-window',adres]:['--app='+adres])],{stdio:['ignore','ignore','ignore','pipe','pipe'],windowsHide:test})
   const zapytania=new Map(),skrypty=new Map()
-  let nr=0,buf='',sesja
+  let nr=0,buf='',sesja,dzwiek
   chrome.on('error',()=>{})
   chrome.stdio[3].on('error',()=>{})
   chrome.stdio[4].setEncoding('utf8').on('data',d=>{
@@ -66,6 +68,7 @@ export function przegladarka(profil,test,adres,oknoOne=false){
     while((i=buf.indexOf('\0'))>=0){
       const r=JSON.parse(buf.slice(0,i))
       buf=buf.slice(i+1)
+      if(r.method==='Runtime.bindingCalled'&&r.sessionId===sesja)dzwiek?.(r.params)
       if(r.method==='Debugger.scriptParsed'&&r.sessionId===sesja)skrypty.set(r.params.url,r.params.scriptId)
       zapytania.get(r.id)?.(r)
     }
@@ -198,11 +201,12 @@ export function przegladarka(profil,test,adres,oknoOne=false){
       }
     }else await czekaj(()=>js(`document.querySelector('main').innerText.includes('${cel==='podcast'?'Otwórz okno OBS':'Rozpocznij pokaz'}')`))
   }
-  return {chrome,cdp,js,czekaj,skrypty,wejdz,wejscie,osoba,trasa,studio}
+  return {chrome,naDzwiek:fn=>{dzwiek=fn},cdp,js,czekaj,skrypty,wejdz,wejscie,osoba,trasa,studio}
 }
 export const shaII='435b9ed0ec85294e34c8fb07e8a5224a76eb23fc'
 export const folderII='pa2-435b9ed0'
-export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=false,drugaAlpha=false,oknoApp=false){
+export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=false,drugaAlpha=false,oknoApp=false,vosk=false){
+  if(vosk&&!drugaAlpha)throw Error('Vosk tylko w próbie PA II')
   if(drugaAlpha&&(!personal||atleta!=='produkt'||cofnij))throw Error('Nieprawidłowy wariant Personal Alpha II')
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
   if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta))throw Error('Nieznane wydanie')
@@ -304,7 +308,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
       else await w.wejdz(kod)
       if(atleta==='produkt'){
         await w.cdp('Page.enable')
-        const source=drugaAlpha?'void 0':alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
+        const source=vosk?await lokalnyVosk(w,new URL(adres).origin):drugaAlpha?finalizacja(new URL(adres).origin):alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
         await w.js(source)
         await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik')
@@ -354,14 +358,15 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
               const pl={langs:['pl-PL'],processLocally:true}
               const sprawdz=()=>Promise.race([S.available(pl),new Promise(r=>setTimeout(()=>r('unknown'),2000))])
               pakiet=await sprawdz()
-              if(${!drugaAlpha&&zainstalowany}&&pakiet==='downloadable'&&S.install&&location.origin===${JSON.stringify(new URL(adres).origin)}){
+              if(${zainstalowany}&&pakiet==='downloadable'&&S.install&&location.origin===${JSON.stringify(new URL(adres).origin)}){
                 await Promise.race([S.install(pl),new Promise(r=>setTimeout(r,5000))])
                 pakiet=await sprawdz()
               }
             }catch{}
             return {pl:!!glosy().length,pakiet}
           })()`})
-          Object.assign(w.weryfikacja,audio.result.value)
+          if(vosk&&!await w.js("(window.SpeechRecognition||window.webkitSpeechRecognition)?.prototype.start.bmVosk===true"))throw Error("Brak Vosk w One")
+          Object.assign(w.weryfikacja,audio.result.value,{vosk})
           if(!alpha)w.weryfikacja.voice=await w.js('globalThis.BM_GLOS_LOKALNY?.wersja')
           w.weryfikacja.port=new URL(adres).port
           w.weryfikacja.polityka=await w.js("document.featurePolicy?.allowsFeature('microphone')")
