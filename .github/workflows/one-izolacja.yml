@@ -73,7 +73,7 @@ jobs:
         run: node --test --test-concurrency=2 one/privacy-odbior.test.mjs one/privacy-odbior-pelny.test.mjs one/brama-ai.test.mjs one/zgody-osoby.test.mjs
 
   director-chromium:
-    if: github.ref == 'refs/heads/codex/astra-product-first' || github.ref == 'refs/heads/codex/astra-director-iii'
+    if: github.ref == 'refs/heads/codex/astra-product-first' || github.ref == 'refs/heads/codex/astra-director-iii' || github.ref == 'refs/heads/codex/personal-alpha-ii-integration'
     runs-on: ubuntu-24.04
     timeout-minutes: 34
     strategy:
