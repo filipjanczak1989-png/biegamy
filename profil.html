@@ -1028,10 +1028,25 @@ function _profilOffline() {
     const privCheck = pubRow ? { is_public: true, full_name: pubRow.full_name, coach_id: podRow ? _myUserId : null }
       : (podRow ? { is_public: false, full_name: podRow.full_name, coach_id: _myUserId } : null);
     _canSeeFull = !!podRow; // F5: trener-TEGO-zawodnika; own już = true (deklaracja)
-    if (privCheck && !privCheck.is_public) {
-      const initials = (privCheck.full_name||'?').split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
-      document.getElementById('profile-name').textContent = privCheck.full_name || 'Biegacz';
+    /* blizna-642 (28.12.2026): profil prywatny OBCEJ osoby (nie podopieczny) dawał privCheck = null, warunek niżej go nie łapał i kod
+       ładował pusty szkielet („?”, kreski, 0 treningów) — brak wglądu wyglądał jak puste albo podejrzane konto. Teraz: null = prywatny.
+       Imię i awatar bierzemy z wizytowka_relacji (tylko gdy między nami jest wiersz friendships, np. zaproszenie); bez funkcji
+       albo bez relacji zostaje „Biegacz” i kłódka. */
+    let _wiz = null;
+    if (!privCheck) {
+      try { const w = await sb.rpc('wizytowka_relacji', { p_ids: [_targetId] }); _wiz = (w && !w.error && w.data && w.data[0]) || null; } catch (e) {}
+    }
+    const _priv = privCheck || { is_public: false, full_name: _wiz ? _wiz.full_name : null, avatar_url: _wiz ? _wiz.avatar_url : null, coach_id: null };
+    if (!_priv.is_public) {
+      const _pn = _priv.full_name || 'Biegacz';
+      const initials = _pn.split(' ').map(x=>x[0]).join('').toUpperCase().slice(0,2);
+      document.getElementById('profile-name').textContent = _pn;
+      document.title = _pn + ' · BiegaMy';
       document.getElementById('av-initials').textContent = initials;
+      if (_priv.avatar_url) { const _ai = document.getElementById('av-img'); _ai.onerror = function(){ this.style.display = 'none'; document.getElementById('av-initials').style.display = ''; }; _ai.src = _priv.avatar_url; _ai.style.display = 'block'; document.getElementById('av-initials').style.display = 'none'; }
+      /* liczby i „obserwujących” na prywatnym nie są ładowane, więc kreski tylko udawały dane */
+      var _psx = document.querySelector('.profile-stats'); if (_psx) _psx.style.display = 'none';
+      var _fix = document.getElementById('ps-followers-item'); if (_fix) _fix.style.display = 'none';
       document.querySelector('.profile-head').insertAdjacentHTML('beforeend',
         '<div style="text-align:center;padding:32px 20px;color:var(--st-tekst2);font-size:13px;line-height:1.8;">'+
         '<div style="font-size:36px;margin-bottom:12px;color:var(--st-tekst3);">'+ikHtml('klodka')+'</div>'+
@@ -2937,10 +2952,15 @@ async function loadProfileFriends() {
     var inAthRes = await sb.from('public_athletes').select('id,full_name,goal,avatar_url').in('id', inIds);
     var inMap = {};
     (inAthRes.data || []).forEach(function(a){ inMap[a.id] = a; });
+    /* blizna-642: zapraszający z profilem prywatnym nie ma wiersza w public_athletes — wiersz zaproszenia znikał, a licznik pokazywał „1”.
+       Dociągamy imię i awatar z wizytowka_relacji; gdy funkcji nie ma, wiersz i tak się pokazuje jako „Biegacz”. */
+    var inBrak = inIds.filter(function(id){ return !inMap[id]; });
+    if (inBrak.length) {
+      try { var wizRes = await sb.rpc('wizytowka_relacji', { p_ids: inBrak }); (wizRes && !wizRes.error && wizRes.data || []).forEach(function(a){ inMap[a.id] = a; }); } catch (e) {}
+    }
 
     pendingIn.forEach(function(p) {
-      var a = inMap[p.requester_id];
-      if (!a) return;
+      var a = inMap[p.requester_id] || { id: p.requester_id, full_name: null, avatar_url: null };
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--st-linia);';
 
