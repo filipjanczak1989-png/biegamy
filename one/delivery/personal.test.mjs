@@ -12,3 +12,21 @@ test('Personal Alpha używa osobnej kopii oraz pełnego SHA',{skip:!personal},()
   assert.equal(produktSha,'6dc69308bc083f9a7c6237d6fa47b196776a35fe')
   assert.equal(katalogProduktu,'pa-6dc69308')
 })
+
+import {ostatnieProby} from './panel-janusza.mjs'
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+test('raport Janusza tylko dla właściwej wersji i bez zawartości wpisów',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'qa-prywatnosc-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const folder=join(dir,'20261228-135004-db8948')
+  mkdirSync(folder)
+  const sha='1'.repeat(40)
+  const r={sha,mode:'standard',start:10,pulse:11,status:'REVIEW',planned:['ledger'],jobs:[{sha,job:'ledger',status:'DONE',issues:[['review','sekret']]}]}
+  writeFileSync(join(folder,'run.json'),JSON.stringify(r))
+  assert.equal(ostatnieProby('2'.repeat(40),dir),'')
+  const s=ostatnieProby(sha,dir)
+  assert.match(s,/STALE.*do przeglądu: 1/)
+  assert.doesNotMatch(s,/sekret/)
+})

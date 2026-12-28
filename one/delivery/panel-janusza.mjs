@@ -1,6 +1,6 @@
 import {execFile,spawn} from 'node:child_process'
 import {promisify} from 'node:util'
-import {existsSync} from 'node:fs'
+import {existsSync,lstatSync,readdirSync,readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {once} from 'node:events'
@@ -21,6 +21,28 @@ export function podsumowanie(d,sha,teraz=Date.now()/1000){
   const stan=!Number.isFinite(r.pulse)||r.pulse>teraz+60||teraz-r.pulse>86400?'STALE':r.status==='RUNNING'&&teraz-r.pulse>15?'INCOMPLETE':r.status
   return new Date(r.start*1000).toLocaleString('pl-PL')+' · '+sha+' · '+stan+' · P0: '+ile('P0')+' · P1: '+ile('P1')+' · pominięte w próbie: '+(brak.join(', ')||'brak')+' · zakres i dowody w panelu'
 }
+// Lokalne metadane. Raport standardowy i próba dostawy nie kwalifikują wydania.
+export function ostatnieProby(sha,root=join(qa,'janusz','runs')){
+  const wyniki=new Map()
+  try{
+    const dirs=readdirSync(root,{withFileTypes:true}).filter(x=>x.isDirectory()&&/^\d{8}-\d{6}-[a-f0-9]{6}$/.test(x.name))
+    for(const dir of dirs.sort((a,b)=>b.name.localeCompare(a.name)).slice(0,20)){
+      try{
+        const plik=join(root,dir.name,'run.json')
+        const stat=lstatSync(plik)
+        if(!stat.isFile()||stat.size>2000000)continue
+        const r=JSON.parse(readFileSync(plik,'utf8'))
+        if(r.sha!==sha||!['standard','delivery','release'].includes(r.mode)||wyniki.has(r.mode))continue
+        if(!Array.isArray(r.planned)||!r.planned.every(x=>/^[a-zA-Z0-9_-]{1,32}$/.test(x))||
+          !r.jobs?.every(j=>j.sha===sha&&Array.isArray(j.issues))||!['REVIEW','INCOMPLETE','RUNNING','PASS','BLOCK'].includes(r.status))continue
+        const opis=podsumowanie({sha,runs:[r]},sha)
+        const uwagi=r.jobs.flatMap(j=>j.issues).filter(x=>x[0]==='review').length
+        wyniki.set(r.mode,r.mode+' · '+opis+' · do przeglądu: '+uwagi)
+      }catch{}
+    }
+  }catch{}
+  return [...wyniki.values()].join(' / ')
+}
 export function kontrolaJanusza(folder,sha){
   let dziecko,url,timer,blad=''
   const koniec=()=>{
@@ -34,7 +56,7 @@ export function kontrolaJanusza(folder,sha){
   }
   async function stan(){
     const pref='Janusz 0.4.1 · '
-    if(!url)return pref+(blad||(!existsSync(python)?'Brak Playwright w środowisku QA. Próby zablokowane.':'Panel wyłączony'))
+    if(!url)return pref+(blad||(!existsSync(python)?'Brak Playwright w środowisku QA. Próby zablokowane.':ostatnieProby(sha)||'Panel wyłączony'))
     try{
       const r=await fetch(url+'/state',{redirect:'error',signal:AbortSignal.timeout(2000)})
       if(!r.ok)throw Error()
