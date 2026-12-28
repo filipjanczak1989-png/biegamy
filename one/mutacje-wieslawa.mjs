@@ -172,7 +172,7 @@ const lista=[
   ["czeslaw/wprost.mjs","const z=g.odczyty?nazwyZrodel(daj.odczyty??[]):[]","const z=[]",WI],
   ["czeslaw/wariant.mjs","const wczesniej=WCZESNIEJ.test(t),","const wczesniej=/poprzedni\\b/.test(t),",WI],
   ["czeslaw/glos.mjs","|\\bnie (odpuszcz|rezygnuj|zrezygnuj)","",WI],
-  ["czeslaw/glos.mjs","&&!(alarm&&ZARTY.test(t)))return null",")return null",WI],
+  ["czeslaw/glos.mjs","||ZARTY.test(t))))return null",")))return null",WI],
   ["czeslaw/glos.mjs","&&!/\\b(mam|mialem|mialam|zlapal\\w*|dostal\\w*|po|przez)\\b/.test(t)\n","\n",WI],
   ["czeslaw/kontekst.mjs"," for(const k of ['id','dzien','jednostka','wartosc'])if(p[k]!==f[k])return odmowa(k)\n","",F],
   ["czeslaw/kontekst.mjs","daj.od=()=>teraz.clear()","daj.od=()=>{}",WI],

@@ -386,7 +386,10 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
   async function naSile(d,od){
     for(let n=od;n<od+7;n++){
       const z=(await zajeciaDnia(dodaj(d,n))).find(z=>z.nazwa==='Siła dla biegaczy')
-      if(z)await os('rita','rezerwujDla',{zajecia:z.id,konto:TRENER,cykl:0})
+      if(!z)continue
+      // Pierwsze siedem dni od budowy i poniedziałkowy plan mogą obejmować tę samą środę.
+      const zapis=await os('rita','uczestnicy',{zajecia:z.id})
+      if(zapis&&!zapis.lista.some(x=>x.konto===TRENER))await os('rita','rezerwujDla',{zajecia:z.id,konto:TRENER,cykl:0})
     }
   }
   const PIATKA=[...(PODOPIECZNI.kasia?[['kasia',1493]]:[]),[TRENER,1185],['ania',1395],['bartek',1262],['zosia',1548]]
