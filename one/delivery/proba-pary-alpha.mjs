@@ -19,7 +19,7 @@ try{
           if(r.statusCode!==status)return fail(Error('HTTP '+r.statusCode))
           if(status===204){
             const c=r.headers['set-cookie']?.[0]
-            if(!c?.includes('Secure; HttpOnly; SameSite=Strict; Path=/'))return fail(Error('Sesja'))
+            if(!/^__Host-OneLab=[a-zA-Z0-9_-]{43}; Max-Age=3600; Secure; HttpOnly; SameSite=Strict; Path=\/$/.test(c))return fail(Error('Sesja'))
             cookie=c.split(';')[0]
           }
           ok(s)
@@ -42,6 +42,21 @@ try{
   const kto=JSON.parse(await test('/v1',200,{typ:'wejscie',q:{typ:'dostawcy'}}))
   assert.deepEqual(kto.osobyProbne.map(x=>x.nazwa.toLowerCase()),[id])
   assert.deepEqual(b.aktywne(),[id])
+  if(process.env.BM_PARA_SHA==='435b9ed0ec85294e34c8fb07e8a5224a76eb23fc'){
+    await test('/fonty/bebas-neue.ttf',200)
+    const drugi=id==='filip'?'kasia':'filip'
+    const pierwsza=cookie
+    cookie=''
+    await test('/v1',403,{typ:'wejscie',q:{typ:'dostawcy'}})
+    await test('/para',204,{id:drugi,kod:b.zapros(drugi)})
+    assert.ok(cookie!==pierwsza)
+    const stan=async()=>JSON.parse(await test('/v1',200,{typ:'wejscie',q:{typ:'dostawcy'}})).osobyProbne.map(x=>x.nazwa.toLowerCase())
+    assert.deepEqual(await stan(),[drugi])
+    b.wyloguj(drugi)
+    await test('/alpha/release',403)
+    cookie=pierwsza
+    assert.deepEqual(await stan(),[id])
+  }
   b.wyloguj(id)
   await test('/',403)
   console.log('PARA OK',id,rel.sha)

@@ -44,6 +44,7 @@ import net from 'node:net'
 import {DatabaseSync} from 'node:sqlite'
 export const wolny=()=>new Promise(ok=>{const s=net.createServer();s.once('error',()=>ok(false));s.listen(8191,'127.0.0.1',()=>s.close(()=>ok(true)))})
 export async function sprawdz(dir=katalog,oczekiwany=sha){
+  if(oczekiwany===shaII&&!existsSync(join(dir,'assets/fonty/BebasNeue-Regular.ttf')))throw Error('Niepełny katalog zasobów One')
   if([wspolneSha,poprzednieSha].includes(oczekiwany)&&!existsSync(join(dir,'one/zywe/start.mjs')))
     throw Object.assign(Error('Brak plików wspólnego wydania'),{code:'NIEPELNE'})
   const git=async(...args)=>(await promisify(execFile)('git',args,{cwd:dir,windowsHide:true,timeout:20000})).stdout.trim()

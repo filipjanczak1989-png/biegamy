@@ -29,6 +29,11 @@ test('raport Janusza tylko dla właściwej wersji i bez zawartości wpisów',t=>
   const s=ostatnieProby(sha,dir)
   assert.match(s,/STALE.*do przeglądu: 1/)
   assert.doesNotMatch(s,/sekret/)
+  for(const mode of ['express','full']){
+    writeFileSync(join(folder,'run.json'),JSON.stringify({...r,mode,status:'BLOCK',pulse:Date.now()/1000}))
+    assert.match(ostatnieProby(sha,dir),new RegExp('^'+mode+' .*BLOCK'))
+    assert.equal(ostatnieProby('2'.repeat(40),dir),'')
+  }
 })
 
 import {szkicOffline} from './panel-janusza.mjs'

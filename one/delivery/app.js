@@ -56,7 +56,7 @@ function widok(s){
   sesjaQA=!!s.produkt.panelQA
   $('janusz-koniec').hidden=!s.produkt.panelQA
   $('qa-info').textContent=s.produkt.qa
-  $('qa-otwarte').textContent=(s.produkt.alpha?'P1 · utrata szkicu po 310 s. Aktualizacja Kasi 115/146, niepotwierdzony powrót C → B. ':s.produkt.druga?'Wymagany ponowny test szkicu i aktualizacji na tym SHA. ':'')+(s.produkt.live?'Przed próbami zamknij One. ':'')+s.produkt.qa
+  $('qa-otwarte').textContent=(s.produkt.alpha?'P1 · utrata szkicu po 310 s. Aktualizacja Kasi 115/146, niepotwierdzony powrót C → B. ':s.produkt.druga?'Po 310 s bez ochrony usunięto szkic. Po zerwaniu CSS nadal widoczny komunikat o aktualizacji. ':'')+(s.produkt.live?'Przed próbami zamknij One. ':'')+s.produkt.qa
   $('qa-start').hidden=s.produkt.live||s.produkt.qa.includes('Brak Playwright')
   const raport=s.produkt.janusz
   $('pf-janusz').textContent=raport?.stan==='odczyt'?'Janusz · ustalenia: '+raport.ile+' · P0: '+raport.p0+' · P1: '+raport.p1+' · '+data(raport.czas):'Raport Janusza · '+(raport?.stan??'brak')
@@ -186,7 +186,7 @@ function widok(s){
 }
 let sesjaQA=false
 async function wykonaj(akcja,cicho=false){
-  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
+  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
   if(akcja==='janusz-full'&&!confirm('Pełna próba obciąży komputer. Uruchomić teraz, gdy nikt nie korzysta z One?'))return
   if(wTrakcie)return
   if(akcja==='stop-hpl'&&!confirm('Zamknąć lustro? Najpierw pobierz raport.'))return

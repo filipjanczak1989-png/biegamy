@@ -1,3 +1,4 @@
+import {freemem} from 'node:os'
 import {execFile,spawn} from 'node:child_process'
 import {promisify} from 'node:util'
 import {existsSync,lstatSync,readdirSync,readFileSync} from 'node:fs'
@@ -90,6 +91,7 @@ export function kontrolaJanusza(folder,sha){
   }
   async function proba(mode,start){
     if(!['express','full'].includes(mode))throw Error('Nieznany zakres')
+    if(freemem()<600000*1024)throw Error('Za mało wolnej pamięci na test przeglądarkowy')
     await otworz(async adres=>{
       if(await zajety())throw Error('Sprawdź stan Janusza przed próbą')
       const opcje=()=>({redirect:'error',signal:AbortSignal.timeout(5000)})
