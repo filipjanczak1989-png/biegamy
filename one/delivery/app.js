@@ -17,7 +17,13 @@ function widok(s){
   $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
   $('produkt').textContent=s.produkt.live?'Wróć do BiegaMy':'URUCHOM BIEGAMY'
-  $('produkt-stan').textContent='Director II · '+s.produkt.sha.slice(0,8)+' · 27.12.2026 · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'lokalny głos PL dostępny':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
+  const nazwa=s.produkt.alpha?'Personal Alpha · kandydat':'Director II'
+  $('produkt-nazwa').textContent=nazwa
+  $('wersja-one').hidden=!s.produkt.wybor||s.produkt.live
+  $('wersja-one').textContent=s.produkt.alpha?'Wróć do Director II · 6bac16da':'Otwórz Personal Alpha · 6dc69308'
+  const head=s.produkt.glowa
+  $('kanal-stan').textContent=(!head?'':head==='offline'?'Brak połączenia z GitHubem. ':head===s.produkt.sha?'Zgodne z gałęzią Personal Alpha. ':'Inny checkpoint na GitHubie · '+head.slice(0,8)+'. ')+'Brak nominacji do automatycznej aktualizacji.'
+  $('produkt-stan').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
   const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',zwolniono:'Zwolnienie urządzenia',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',synteza:'Synteza rozpoczęta',ucho:'Odsłuch potwierdzony osobiście'}
@@ -29,14 +35,14 @@ function widok(s){
   $('slychac').hidden=c.synteza==null||odsluch===g?.id
   $('slychac').onclick=()=>{if(g&&c.synteza!=null){odsluch=g.id;wykonaj('stan')}}
   $('glos-blad').textContent=g?.blad?g.blad+' · '+(g.blad.startsWith('stt-')?'Wejście otwarte. Sprawdź komunikat rozpoznawania w rozmowie.':g.blad.startsWith('wejscie-')?'Sprawdź wejście i zgodę dla bieżącego portu.':'Sprawdź komunikat w rozmowie i powtórz próbę.'):''
-  $('wersje-one').textContent='One · '+(k?.sha===s.produkt.sha&&k.serwer===k.sha?'dysk, moduł serwera i klient zgodne przy starcie':k?'rozbieżność klienta i wydania':'oczekuje na start')+' · API /v1 bez potwierdzenia wersji Alpha · głos '+(k?.voice??'nie sprawdzono')
+  $('wersje-one').textContent='One · '+(k?.sha===s.produkt.sha&&k.serwer===k.sha?'dysk, moduł serwera i klient zgodne przy starcie':k?'rozbieżność klienta i wydania':'oczekuje na start')+(k?.api?' · API '+k.api+' · PWA '+k.version+' · '+k.build.slice(0,12)+' · Service Worker '+(k.sw?'aktywny':k.worker?'zarejestrowany':'niepotwierdzony'):' · brak potwierdzenia API Alpha')+' · głos '+(k?.voice??'nie sprawdzono')
   $('qa-info').textContent=s.produkt.qa
   $('janusz').hidden=s.produkt.live||s.produkt.qa.includes('Brak Playwright')
   const raport=s.produkt.janusz
   $('pf-janusz').textContent=raport?.stan==='odczyt'?'Janusz · ustalenia: '+raport.ile+' · P0: '+raport.p0+' · P1: '+raport.p1+' · '+data(raport.czas):'Raport Janusza · '+(raport?.stan??'brak')
   const wyd=s.operator.siec?.director
   $('pf-wersje').textContent='Na dysku · '+s.produkt.sha+' · klient '+(s.produkt.klient?.sha?.slice(0,8)??'niepotwierdzony')+' · '+(wyd?'Director III '+wyd.slice(0,8)+' · bez nominacji':'brak potwierdzenia aktualizacji Personal Alpha')
-  $('pf-telefony').textContent='Filip i Kasia · wersje telefonów niepotwierdzone. Director działa tylko na komputerze. Gałąź mobilna 5f7bbc2b jest w osobnej próbie HTTPS, bez nominacji.'
+  $('pf-telefony').textContent='Filip i Kasia · wersje telefonów niepotwierdzone. Dostęp wyłącznie lokalny.'
   if($('produkt').hidden)$('zaawansowane').open=true
   rev=s.rev
   {
@@ -116,8 +122,8 @@ function widok(s){
   }
   if(s.produkt.live){
     for(const id of ['wspolne','wejscia','gc','mirror-m1','hpl','wieslaw','rozmowa','jezioro','silownia','flagship'])if($(id))$(id).hidden=true
-    $('dowod').textContent=s.produkt.klient?.sha?'One · '+s.produkt.sha.slice(0,8)+' · Product First · serwer i klient zgodne':'Sprawdzam Product First…'
-    $('status').textContent='Product First · '+s.produkt.sha.slice(0,8)+' · zamknij okno One przed zmianą wydania'
+    $('dowod').textContent=s.produkt.klient?.sha?'One · '+s.produkt.sha.slice(0,8)+' · '+nazwa+' · serwer i klient zgodne':'Sprawdzam Product First…'
+    $('status').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+' · zamknij okno One przed zmianą wydania'
   }else $('status').textContent='Centrum online · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''
   $('nazwa').textContent=p.nazwa
@@ -180,7 +186,7 @@ async function wykonaj(akcja,cicho=false){
     if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
     const s=await r.json()
     widok(s)
-    if(akcja==='diagnostyka')$('wynik').open=true
+    if(akcja==='diagnostyka'){$('zaawansowane').open=true;$('glos-test').open=true;$('wynik').open=true}
     if(akcja==="aktualizacje")$("wersje").open=true
     if(!cicho){
       msg.className=''
@@ -193,6 +199,8 @@ async function wykonaj(akcja,cicho=false){
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
+$('stan').onclick=()=>wykonaj('diagnostyka')
+$('polacz').onclick=()=>{$('dom').hidden=!$('dom').hidden}
 $('glos-sprawdz').onclick=()=>wykonaj('stan')
 $('slychac').onclick=null
 $('raport').onclick=()=>{$('wynik').open=true;$('wynik').scrollIntoView({block:'center'});wykonaj('stan')}

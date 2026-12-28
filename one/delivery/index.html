@@ -8,11 +8,13 @@
 <script src="/app.js" defer></script>
 <header><div class="wrap"><div class="marka"><img src="/logo.png" width="38" height="38" alt=""> Biega<span>My</span><em>ONE</em></div><div id="status">Sprawdzam połączenie…</div></div></header>
 <main class="wrap">
-<div class="gora"><h1>BiegaMy Centrum</h1><button id="stan">Wykonaj diagnostykę</button></div>
+<div class="gora"><h1>BiegaMy Centrum</h1><button id="stan">DIAGNOSTYKA</button></div>
 <p role="status" id="komunikat">Weryfikuję pliki…</p>
-<section class="rc"><div><strong>Director II · odbiór laboratoryjny</strong><p id="produkt-stan">Filip · zawodnik</p></div><div><button hidden class="glowny wielki" id="produkt">URUCHOM BIEGAMY</button><button id="produkt-kasia" hidden>Kasia · zawodniczka</button></div></section>
+<section class="rc"><div><strong id="produkt-nazwa">BiegaMy One</strong><p id="produkt-stan">Filip · zawodnik</p></div><div><button hidden class="glowny wielki" id="produkt">URUCHOM BIEGAMY</button><button id="produkt-kasia" hidden>Kasia · zawodniczka</button></div></section>
+<section class="karta"><button id="polacz">POŁĄCZ TELEFON</button> <button id="kanal">SPRAWDŹ AKTUALIZACJE</button>
+<p id="kanal-stan" role="status"></p><div id="dom" hidden><strong>Telefony Filipa i Kasi · połączenie zamknięte</strong><p>HTTPS sprawdzono na komputerze. Ta brama nie udostępnia jeszcze One w Wi-Fi. Kody parowania będą dostępne po odbiorze uwierzytelniania i sieci. Podczas testów domowych komputer musi pozostać włączony.</p></div></section>
 <details class="karta" id="zaawansowane"><summary>Zaawansowane · wersje, laboratoria i diagnostyka</summary>
-<section><h2>Odbiór Personal Alpha</h2><details id="glos-test"><summary>Diagnostyka · test urządzeń Wiesława</summary>
+<section><h2>Wydania One</h2><button id="wersja-one" hidden></button><p>Każde wydanie zachowuje własne dane. Wybór obowiązuje do zamknięcia Centrum.</p><details id="glos-test"><summary>Diagnostyka · test urządzeń Wiesława</summary>
 <p>W rozmowie One naciśnij mikrofon i zadaj jedno pytanie. Tu sprawdzisz wynik ostatniej próby. Bez nagrań i treści rozmowy.</p>
 <p id="glos-origin"></p><ol id="glos-etapy"></ol><p id="glos-blad"></p>
 <button id="glos-sprawdz">Sprawdź wynik</button> <button id="slychac" hidden>Potwierdzam, że słyszę odpowiedź</button></details>
