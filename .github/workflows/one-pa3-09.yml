@@ -155,8 +155,12 @@ jobs:
           test -z "$(git status --porcelain)"
           node --input-type=module <<'JS'
           import {nazwyProb} from './one/convergence/warianty.mjs'
-          import {MUTACJE} from './one/convergence/kandydat.mjs'
-          if(nazwyProb.length!==59 || new Set(nazwyProb).size!==59 || MUTACJE.length!==20) throw Error('Sprawdź zakres PA3-09')
+          import {MUTACJE,BRAMKI} from './one/convergence/kandydat.mjs'
+          import fs from 'node:fs'
+          const scheduled=BRAMKI.filter(b=>b.nazwa.startsWith('Chromium pod izolacją')).flatMap(b=>b.polecenie.slice(3))
+          if(nazwyProb.length<59 || new Set(nazwyProb).size!==nazwyProb.length || MUTACJE.length!==20 ||
+             JSON.stringify(scheduled)!==JSON.stringify(nazwyProb)) throw Error('Sprawdź zakres PA3-09')
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/chrome-total',String(nazwyProb.length))
           JS
           if [[ -n "$HOURS" ]]; then
             base=$(date +%s)
@@ -200,7 +204,7 @@ jobs:
           }
           const reg=r.bramki.find(b=>b.nazwa==='pełna regresja')
           const chrome=r.bramki.filter(b=>b.nazwa.startsWith('Chromium pod izolacją'))
-          if(chrome.length!==4 || chrome.reduce((n,b)=>n+Number(b.wynik.split('/')[1]),0)!==59) throw Error('Brak grupy')
+          if(!chrome.length || chrome.reduce((n,b)=>n+Number(b.wynik.split('/')[1]),0)!==Number(fs.readFileSync(process.env.RUNNER_TEMP+'/chrome-total'))) throw Error('Brak grupy')
           fs.writeFileSync(process.env.RUNNER_TEMP+'/detail',JSON.stringify({node:reg.wynik,chrome:chrome.map(b=>b.wynik),gates:r.bramki.filter(b=>!b.ok).map(b=>b.nazwa)}))
           JS
               ;;
@@ -211,8 +215,8 @@ jobs:
           import {nazwyProb} from './one/convergence/warianty.mjs'
           const log=fs.readFileSync(process.argv[2],'utf8')
           const rows=[...log.matchAll(/^PROBA (.+?) +kod (\d+) · nieoczekiwane (.+?) · inne /gm)]
-          if(rows.length!==59 || rows.some((r,i)=>r[1]!==nazwyProb[i])) throw Error('Brak pełnej listy Chromium')
-          if(process.argv[3]==='0' && (!/^Wszystkie próby czyste: 59$/m.test(log) ||
+          if(rows.length!==nazwyProb.length || rows.some((r,i)=>r[1]!==nazwyProb[i])) throw Error('Brak pełnej listy Chromium')
+          if(process.argv[3]==='0' && (!log.split(/\r?\n/).includes('Wszystkie próby czyste: '+nazwyProb.length) ||
             rows.some(r=>r[2]!=='0'||r[3]!=='brak'))) throw Error('Niespójny wynik Chromium')
           JS
               ;;
@@ -244,6 +248,7 @@ jobs:
           const {RUNNER_TEMP:tmp,ID:id,SHA:sha,CODE:code,GITHUB_RUN_ATTEMPT:attempt}=process.env
           const read=f=>fs.existsSync(path.join(tmp,f))?fs.readFileSync(path.join(tmp,f),'utf8'):''
           const log=read('test.log'), d=JSON.parse(read('detail')||'{}')
+          d.total=Number(read('chrome-total'))
           if(id.startsWith('mutacje-')) {
             d.mutation=log.match(/^(?:NIE)?ZALICZONY .+$/m)?.[0]
             d.survivors=/PRZEŻYŁA|^Niewykryte mutacje: [1-9]/m.test(log)
@@ -512,9 +517,9 @@ jobs:
                   if(d.failed?.length) details.push(fmt(d.failed.join(', ')))
                   if(d.mutation) details.push(fmt(d.mutation))
                   if(d.node) details.push(fmt(d.node))
-                  if(id.startsWith('chromium'))details.push('Chromium '+d.chrome+'/59')
+                  if(id.startsWith('chromium'))details.push('Chromium '+d.chrome+'/'+d.total)
                   if(id==='bramki'){
-                    if(first && Array.isArray(d.chrome) && d.chrome.length===4) baseline='Node '+fmt(d.node)+' · Chromium bez przesunięcia '+d.chrome.reduce((n,x)=>n+Number(x.split('/')[0]),0)+'/59'
+                    if(first && Array.isArray(d.chrome) && d.chrome.length>0) baseline='Node '+fmt(d.node)+' · Chromium bez przesunięcia '+d.chrome.reduce((n,x)=>n+Number(x.split('/')[0]),0)+'/'+d.total
                     details.push('Chromium '+fmt(Array.isArray(d.chrome)?d.chrome.join(', '):'bez pełnego dowodu'))
                     if(d.gates?.length)details.push(fmt(d.gates.join(', ')))
                   }
@@ -560,7 +565,7 @@ jobs:
               'Blokady techniczne · '+(issues.join(', ')||'brak zgłoszonych')+'. Decyzja o wydaniu pozostaje oddzielna.',
               'Minuty ukończonych zadań '+(jobs.length?min(total):'—')+' · równoległość do '+peak+' · artefakty '+(bytes==null?'—':(bytes/1048576).toFixed(2)+' MiB'),
               'RAM maszyn z próbek · Linux '+memory('Linux')+' (co 5 s), Windows '+memory('Windows')+' (początek i koniec). To nie jest RSS aplikacji.',
-              target?'Bramki obejmują Node i 59 prób Chromium bez przesunięcia. Windows to maszyny GitHub. Centrum II a4d82287 z GC II dca63a2a jest poza licznikiem. Pominięcia wewnętrzne pozostają w logach.':'QUICK i DAILY nie kwalifikują wydania.',
+              target?'Bramki obejmują Node i pełną listę prób Chromium z badanego SHA bez przesunięcia. Windows to maszyny GitHub. Centrum II a4d82287 z GC II dca63a2a jest poza licznikiem. Pominięcia wewnętrzne pozostają w logach.':'QUICK i DAILY nie kwalifikują wydania.',
               '| Obszar | Wynik | Minuty | Problem lub szczegóły | Dowód |\n|---|---|---:|---|---|\n'+rows.join('\n')]
             core.notice([baseline,text[4],text[6],text[7]].join(' / '))
             for(const row of rows) if(!row.includes(' | PASS | ') || row.startsWith('| Linux / bramki'))core.notice(row)

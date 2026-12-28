@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import {execFileSync,spawnSync} from 'node:child_process'
-import {join,resolve,dirname} from 'node:path'
+import {join,resolve,dirname,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {randomUUID,createHash} from 'node:crypto'
 import {hex,suite,release} from './verdict.mjs'
@@ -20,7 +20,7 @@ if(git('rev-parse','HEAD')!==sha||git('status','--porcelain')||!['https://github
 const tool=exec('git',['rev-parse','HEAD'],toolDir)
 if(exec('git',['status','--porcelain','--','.'],toolDir))throw Error('Niezatwierdzony mechanizm diagnostyki')
 const dir=resolve(out||join(os.tmpdir(),'One-'+randomUUID()))
-if(dir.startsWith(cwd))throw Error('Raport poza produktem')
+if(dir===cwd||dir.startsWith(cwd+sep))throw Error('Raport poza produktem')
 fs.mkdirSync(dir,{recursive:false})
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
 const manifest=read(join(cwd,'one/alpha/mobile/wydanie.json'))
@@ -49,6 +49,9 @@ if(fs.existsSync(access)){
 report.host.caddy=(()=>{try{return exec('caddy',['version'],cwd).split(' ')[0]}catch{return null}})()
 report.host.platform=process.platform==='win32'&&process.env.GITHUB_ACTIONS?'Windows GitHub':process.platform==='linux'?'Linux':'lokalne, fizyczność niepotwierdzona'
 report.host.browserScope=mode==='QUICK'?'NOT APPLICABLE':'Chromium, w tym emulacja telefonu'
+const {nazwyProb}=await import(pathToFileURL(join(cwd,'one/convergence/warianty.mjs')))
+report.scenarios=nazwyProb.length
+const daily=['konta','trasa-tydzien','offline',...(nazwyProb.includes('telefony')?['telefony']:[])]
 const prev=prior?read(prior):null
 function save(){
  report.elapsed=Date.now()-start
@@ -93,7 +96,7 @@ if(mode!=='QUICK'){
  tests('Migracja','one/convergence-migracja.test.mjs')
  for(const tz of ['UTC','Europe/Warsaw'])group('Symulacja '+tz,[at('clock.mjs')],ok(/13\/13/),{TZ:tz,LANG:'en_US.UTF-8'})
  if(!report.host.caddy||!report.host.chrome||!report.host.python||spawnSync(python,['-c','import playwright.sync_api'],{cwd,env,timeout:5000}).status!==0)rows.push({name:'Chromium',status:'INFRA ERROR'})
- else group('Chromium',['one/convergence/proby.mjs','konta','trasa-tydzien','offline'],browser(['konta','trasa-tydzien','offline']))
+ else group('Chromium',['one/convergence/proby.mjs',...daily],browser(daily))
 }
 if(['FULL','NIGHT','RELEASE'].includes(mode)){
  const nested=git('ls-files','one/*/*.test.mjs').split('\n').filter(Boolean)
