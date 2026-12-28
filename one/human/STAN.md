@@ -1,7 +1,7 @@
 # Człowiek po drugiej stronie
 Astra Cloud II • odrębna gałąź do przekazania Klaudiuszowi II. Baza 6dc69308bc083f9a7c6237d6fa47b196776a35fe. Bez produkcji.
 1. Audyt. W mowa.mjs kompakt pomija auto.checked=true, a obsługa odpowiedzi kończy się przy !auto.checked. Przed tym rozpoznana fraza może trafić do One. Test proba-dyktowania.py kończy się na kliknięciu bez odpowiedzi. Stan fizycznego sprzętu nieznany.
-2. Przed optymalizacją zamrażamy generator i kryteria. Test HTTP na danych syntetycznych. Nie traktować braku zmian albo odmowy jako trafienia merytorycznego. 
+2. Przed optymalizacją zamrażamy generator i kryteria. Test HTTP na danych syntetycznych. Nie traktować braku zmian albo odmowy jako trafienia merytorycznego.
 
 3. Głos. Próba human/glos.py URL --baza z plikami 6dc69308 dała poprawną odpowiedź o interwałach i zero wywołań speak. Bez --baza ta sama próba dała jeden odczyt, potem przeszedł tekst bez TTS, dwie tury swobodne, anulowanie, brak polskiego głosu i syntetyczne zdarzenie ukrycia strony. Prawdziwy serwer i odpowiedzi, sztuczne audio, STT i TTS. Test fizyczny nadal otwarty. Dostęp do diagnostyki w ustawieniach głosu. Nie potwierdzamy słyszalności z kodu.
 
