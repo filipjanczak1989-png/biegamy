@@ -1,0 +1,85 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import {execFileSync,spawnSync} from 'node:child_process'
+import {join,resolve,dirname} from 'node:path'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import {randomUUID,createHash} from 'node:crypto'
+import {hex,suite,release} from './verdict.mjs'
+import {panel} from './panel.mjs'
+const [mode,sha,root,out,evidence,prior]=process.argv.slice(2)
+const repo='filipjanczak1989-png/biegamy',branch='astra-cloud-i/PA3-09-proby',toolDir=dirname(fileURLToPath(import.meta.url))
+const exec=(cmd,args,cwd)=>execFileSync(cmd,args,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()
+if(!hex(sha)||!['QUICK','DAILY','FULL','NIGHT','RELEASE'].includes(mode))throw Error('Podaj tryb i pełny SHA')
+if(!root){
+ execFileSync('gh',['workflow','run','472193931','--repo',repo,'--ref',branch,'-f','sha='+sha,'-f','mode='+mode],{stdio:'inherit'})
+ process.exit()
+}
+const cwd=fs.realpathSync(root),git=(...args)=>exec('git',args,cwd)
+if(git('rev-parse','HEAD')!==sha||git('status','--porcelain')||!git('remote','get-url','origin').replace(/\.git$/,'').endsWith('/'+repo))throw Error('Obce lub zmienione drzewo')
+const tool=exec('git',['rev-parse','HEAD'],toolDir)
+if(exec('git',['status','--porcelain','--','.'],toolDir))throw Error('Niezatwierdzony mechanizm diagnostyki')
+const dir=resolve(out||join(os.tmpdir(),'One-'+randomUUID()))
+if(dir.startsWith(cwd))throw Error('Raport poza produktem')
+fs.mkdirSync(dir,{recursive:false})
+const read=f=>JSON.parse(fs.readFileSync(f,'utf8'))
+const product={...read(join(cwd,'one/alpha/mobile/wydanie.json')),sha}
+const regSha=process.env.DOCTOR_REGISTRY||sha
+if(!hex(regSha))throw Error('Rejestr')
+const registry=JSON.parse(git('show',regSha+':one/koordynacja/REJESTR-WYDAN.json'))
+const issues=git('show',regSha+':one/koordynacja/KNOWN-ISSUES.md').split('\n').filter(l=>/^\| [A-Z].*? \| P[012]/.test(l)).map(l=>l.split('|').slice(1,6).map(x=>x.trim()))
+const version=cmd=>{try{return exec(cmd,['--version'],cwd)}catch{return null}}
+const chrome=process.env.BM_CHROMIUM||'google-chrome',python=process.platform==='win32'?'python':'python3'
+const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|SystemRoot|HOME|TEMP|TMP|USERPROFILE|LOCALAPPDATA|APPDATA|LD_LIBRARY_PATH|BM_PG_BIN|PLAYWRIGHT_BROWSERS_PATH)$/i.test(k)))
+Object.assign(env,{BM_FILM:'0',BM_CHROMIUM:chrome,PYTHONDONTWRITEBYTECODE:'1',TZ:'Europe/Warsaw'})
+const start=Date.now(),rows=[],run=process.env.GITHUB_RUN_ID||randomUUID()
+const report={repo,mode,run,tool,sha,product,regSha,branch:git('branch','--show-current')||'detached',started:new Date(start),registry:registry.biezace,
+ host:{os:os.platform(),runner:process.env.GITHUB_ACTIONS?'GitHub hosted':'lokalne CLI',node:process.version,python:version(python),chrome:version(chrome),cpu:os.availableParallelism(),free:os.freemem(),disk:fs.statfsSync(dir).bavail*fs.statfsSync(dir).bsize},
+ issues,checks:release(product,registry,evidence?read(evidence):{},issues.filter(i=>i[2].startsWith('otwarte'))),rows}
+const prev=prior?read(prior):null
+function save(){
+ report.elapsed=Date.now()-start
+ fs.writeFileSync(join(dir,'report.tmp'),JSON.stringify(report,null,2))
+ fs.renameSync(join(dir,'report.tmp'),join(dir,'report.json'))
+ fs.writeFileSync(join(dir,'index.html'),panel(report,prev))
+}
+report.result='INCOMPLETE'
+save()
+console.log(dir)
+function group(name,args,check,extra={}){
+ const t=Date.now()
+ if(git('rev-parse','HEAD')!==sha||git('status','--porcelain'))throw Error('Niezgodna kopia')
+ const r=spawnSync(process.execPath,['--no-warnings',...args],{cwd,env:{...env,...extra},encoding:'utf8',timeout:3300000,maxBuffer:64*1024*1024})
+ const log=(r.stdout||'')+'\n'+(r.stderr||'')
+ const status=r.error||r.signal?'INCOMPLETE':check(log,r.status)
+ const file='group-'+rows.length+'.txt'
+ fs.writeFileSync(join(dir,file),log)
+ rows.push({name,status,code:r.status,ms:Date.now()-t,file,hash:createHash('sha256').update(log).digest('hex'),
+ counts:log.match(/^ℹ (pass|fail|skipped|todo|cancelled) \d+/gm),attempt:1})
+ console.log(name,status)
+ save()
+}
+const ok=pattern=>(l,c)=>c?'FAIL':pattern.test(l)?'PASS':'INCOMPLETE'
+const tests=(name,...paths)=>group(name,['--test','--test-concurrency=2','--test-timeout=180000',...paths],suite)
+const at=f=>join(toolDir,f)
+group('Zależności',['one/przygotuj.mjs'],ok(/Sprawdzono składniki [1-9]\d* Błędy 0/))
+group('Rejestr',['one/koordynacja/wydanie.mjs'],ok(/BIEŻĄCE/))
+tests('Kontrakty','one/koordynacja/wydanie.test.mjs','one/alpha/mobile/mobile.test.mjs')
+group('Start, HTTP, klient i serwer',[at('smoke.mjs'),JSON.stringify(product)],ok(/HTTP 200 · klient i serwer/))
+if(mode!=='QUICK'){
+ tests('Dzień i trener','one/rc3-plan-tygodnia.test.mjs','one/beta-plan-wykonanie.test.mjs','one/dziennik.test.mjs','one/wieslaw.test.mjs')
+ tests('Konta, zgody i PWA','one/genesis-integracja.test.mjs','one/jedno-konto.test.mjs','one/pwa.test.mjs','one/convergence-zdrowie.test.mjs')
+ tests('Migracja','one/convergence-migracja.test.mjs')
+ for(const tz of ['UTC','Europe/Warsaw'])group('Symulacja '+tz,[at('clock.mjs')],ok(/13\/13/),{TZ:tz,LANG:'en_US.UTF-8'})
+ if(!report.host.chrome||!report.host.python)rows.push({name:'Chromium',status:'INFRA ERROR'})
+ else group('Chromium',['one/convergence/proby.mjs','konta','trasa-tydzien','offline'],ok(/^Wszystkie próby czyste: 3$/m))
+}
+if(['NIGHT','RELEASE'].includes(mode)){
+ for(const scenario of ['--pokaz','historia','konta','trasa-tydzien']){
+  for(let n=1;n<=2;n++)group(scenario+' · '+n,['one/convergence/proby.mjs',scenario],ok(/^Wszystkie próby czyste: 1$/m))
+ }
+}
+report.result=rows.find(x=>x.status!=='PASS')?.status||'PASS'
+if(!['QUICK','DAILY'].includes(mode)&&report.result==='PASS')report.result='INCOMPLETE'
+if(mode==='RELEASE'&&Object.values(report.checks).some(v=>v!=='PASS'))report.result='BLOCK'
+save()
+if(rows.some(x=>x.status!=='PASS')||(!process.env.GITHUB_ACTIONS&&report.result!=='PASS'))process.exitCode=1
