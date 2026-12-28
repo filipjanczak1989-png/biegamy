@@ -177,8 +177,8 @@ export const O_NIEZNANEJ='Nie widzę w Twoim zespole nikogo o tym imieniu. Kto w
 const POGAWEDKI=[
   [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
   [/(szczesliwego|dobrego|udanego) (nowego )?roku|(nowego|siego) roku/,['Szczęśliwego Nowego Roku! Niech kilometry idą lekko, a obok niech zawsze ktoś biegnie.']],
-  [/^\W*dobranoc\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
-  [/^\W*(do jutra|do zobaczenia|do widzenia|narka|na razie|pa pa|papa|pa|nara|trzymaj sie)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Do zobaczenia na trasie.']],
+  [/^\W*(?:(?:no|to|ok|dobra|super)\W+)*dobranoc\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
+  [/^\W*(?:(?:no|to|ok|dobra|super)\W+)*(do jutra|do zobaczenia|do widzenia|narka|na razie|pa pa|papa|pa|nara|trzymaj sie)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Do zobaczenia na trasie.']],
   [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
   [/\bile (ty )?(wazysz|mierzysz)\b/,['Wirtualny trener nie ma wagi ani wzrostu. Zostały mi czapka, gwizdek i Twój dziennik.']],
   [/\b(opowiedz|powiedz) (mi )?(cos |troche |wiecej )?o sobie\b/,{asystent:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam Twój plan i dziennik, mówię, co z nich widać, a czego nie wiem, tego nie zgaduję.'],

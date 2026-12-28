@@ -193,3 +193,23 @@ test('jedzenie, gorączka w stopniach, ciąża i ugryzienie: bez liczb, bez plan
   // Zwykłe zdania z tymi słowami zostają zwykłe.
   for(const q of ['Jutro ma być 38 stopni w słońcu, o której biec?','Ta koszulka nie oddycha','Zegarek nie reaguje','Co mam jeść przed długim biegiem?','Żona jest w ciąży, a ja mam jutro trening?'])assert.notEqual((await rozmowa(q)).zdrowie,true,q)
 })
+
+test('po objawie z numerem 112 także z drugiego urządzenia nie powstaje propozycja biegu',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,telefon=await x.wejdz('ania'),komputer=await x.wejdz('ania')
+  const pytaj=(sesja,tekst)=>s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
+  for(const prosba of ['Dodaj bieg 6 km jutro','Zaplanuj interwały na piątek'])for(const sesja of [telefon,komputer]){
+    await s.ok('czeslawZapomnij',{potwierdzam:true},telefon)
+    await pytaj(telefon,'Boli mnie w klatce')
+    const o=await pytaj(sesja,prosba)
+    assert.match(o.tresc,/112/,prosba)
+    assert.deepEqual([o.zdrowie,o.propozycja],[true,undefined],prosba)
+  }
+})
+
+test('każde pożegnanie dostaje odpowiedź, także ze słowem na początku',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),ania=await x.wejdz('ania')
+  for(const poczatek of ['','no to ','ok, ','dobra, ','super, ','dzięki, '])for(const slowo of ['dobranoc','do jutra','na razie','pa pa','trzymaj się']){
+    const o=await x.s.ok('czeslaw',{tekst:poczatek+slowo,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},ania)
+    assert.match(o.tresc??'',poczatek==='dzięki, '?/\p{L}{3}/u:/Do zobaczenia|Dobrej nocy/,poczatek+slowo)
+  }
+})

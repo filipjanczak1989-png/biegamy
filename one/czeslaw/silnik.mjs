@@ -445,7 +445,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         if(!wynik&&cel!==null&&/^\W*(napisz|wyslij|przekaz|powiedz (jej|jemu|mu))\b/.test(plaski(oryginal)))wynik={tresc:'Wiadomości piszesz Ty, w „Rozmowy”. Ja mogę przygotować zmianę w planie, na przykład: „Skróć jutrzejszy bieg do 8 km”.',zrodlo:'brak'}
         // „Zrób plan dla Ani” dostawało dzisiejszy trening Ani.
         if(!wynik&&cel!==null&&/\b(?:zrob|uloz|przygotuj|stworz|napisz|wygeneruj|zaproponuj)\w*\b.*\bplan\b/.test(plaski(oryginal)))wynik={tresc:'Całego planu nie układam za trenera. Ułożysz go w „Warsztat planów”. Ja przygotuję pojedynczą zmianę, na przykład: „Dodaj spokojny bieg 6 km w środę”.',zrodlo:'brak'}
-        if(!wynik&&(cel!==null&&grzecznosc(T)||pozegnanie(T)))wynik={tresc:pogawedka(T,q.osobowosc,k.konto+dzis+oryginal),zrodlo:'brak'}
+        if(!wynik&&(cel!==null&&grzecznosc(T)||pozegnanie(T))){
+          const tresc=pogawedka(T,q.osobowosc,k.konto+dzis+oryginal)
+          if(tresc)wynik={tresc,zrodlo:'brak'}
+        }
         if(!wynik&&cel!==null){
           const tresc=slowko()
           if(tresc)wynik={tresc,zrodlo:'brak',slowko:true}
@@ -519,8 +522,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const pierwszy=osobistyAlarm&&czesciPytania.length>1?objawy(mowa):null
       if(zycie){
         trudna='zycie'
-        // Propozycja i temat sprzed tych słów przestają być w rozmowie: „nie” po nich nie może niczego odrzucić.
-        if(zKontekstem)stany.zapisz(kluczStanu,{})
+        // Propozycja i temat sprzed tych słów przestają być w rozmowie (pilna odpowiedź usuwa stan niżej): „nie” po nich nie może niczego odrzucić.
         odpowiedzi.push({tresc:zycie.join('\n'),zrodlo:'brak',zdrowie:true,pilne:true})
       }else if(pierwszy?.pilne){
         zBolu=true
