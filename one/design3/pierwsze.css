@@ -298,3 +298,14 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
  :root body main.pf .pf-today button{font-size:13px;padding:10px;min-height:44px}
  :root body main.pf .pf-hero{gap:10px;padding:16px 14px}
 }
+
+/* Wpis znajomego: imię, treść i jedno brawo na pierwszym planie. Profil, odpowiedź i zgłoszenie są pod ręką, ale nie krzyczą. */
+:root body main.pf .pf-post button.pf-osoba,:root body main.pf .pf-komentarze button{background:none;border:0;box-shadow:none;padding:4px 10px;min-height:44px;font-size:14px;color:var(--cichy);text-decoration:underline;text-underline-offset:3px}
+:root body main.pf .pf-post .pf-brawa{display:inline-block;margin:8px 12px;font-size:15px;color:var(--cichy)}
+:root body main.pf .pf-post details.pf-wiecej{display:inline-block;margin:0;vertical-align:middle}
+:root body main.pf .pf-post details.pf-wiecej[open]{display:block}
+:root body main.pf .pf-post .pf-wiecej>summary{list-style:none;width:44px;text-align:center;font-size:20px;color:var(--cichy)}
+.pf .pf-post .pf-wiecej>summary::before,.pf .pf-post .pf-wiecej>summary::after{content:none}
+.pf .pf-post .pf-wiecej>summary::-webkit-details-marker{display:none}
+.pf .pf-komentarze>div{border-inline-start:2px solid var(--linia);padding-inline-start:12px;margin-block:10px}
+.pf .pf-komentarze p{margin:0;font-size:16px;line-height:1.4}

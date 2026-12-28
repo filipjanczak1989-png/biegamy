@@ -798,8 +798,8 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
   el(root,'h2','Treningi znajomych')
   if(ja)wyszukaj()
   function zglos(a,id,komentarz){
-    const d=el(a,'details')
-    el(d,'summary',komentarz?'Zgłoś komentarz':'Zgłoś wpis')
+    const d=el(a,'details'),s=el(d,'summary',root.pf?'⋯':komentarz?'Zgłoś komentarz':'Zgłoś wpis')
+    if(root.pf){d.className='pf-wiecej';s.title=komentarz?'Zgłoś komentarz':'Zgłoś wpis';s.setAttribute('aria-label',s.title)}
     const powod=lista(d,'Powód',[['spam','Spam'],['obraza','Obraza'],['prywatnosc','Prywatność'],['nieodpowiednie','Nieodpowiednie'],['inne','Inne']])
     akcja(d,'Wyślij zgłoszenie','zglos',id,()=>({powod:powod.value,komentarz}))
   }
@@ -853,9 +853,11 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
   if(!wpisy.length&&ja)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:filtr.autor?'Na tej stronie nie ma wpisów tej osoby.':szukaj?'Zmień szukane słowo.':'Otwórz Znajomych, wyszukaj profil i wyślij zaproszenie. Po przyjęciu zobaczysz tu udostępnione wpisy.',akcje:root.pf?(szukaj?[['Wszystkie wpisy',()=>otworz(null)]]:[['Znajdź znajomych',()=>idz('Profil')]]):[]},przycisk)
   const osoba=(a,o,id)=>{
     if(!root.pf||o.autor===stan.kto)return
-    przycisk(a,'Profil · '+o.nazwa,async()=>{
+    const b=przycisk(a,'Profil',async()=>{
       await idz('Profil',null,{tablica:{szukaj,po,id,autor:filtr.autor},filtrTablicy:{szukaj:o.nazwa.slice(0,64),osoba:o.autor}})
     })
+    b.setAttribute('aria-label','Profil · '+o.nazwa)
+    b.classList.add('pf-osoba')
   }
   let wybrany
   const wskazany=szukany??root.pf?.wpis??filtr.id
@@ -875,13 +877,8 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     if(Number.isFinite(w.kiedy))el(a,'small',dzienSlowem(w.kiedy))
     el(a,'p',w.tresc)
     if(root.pf&&w.rodzaj==='trening'&&!w.ukryty){
-      const d=el(a,'details')
-      el(d,'summary','Podsumowanie aktywności')
-      const [,dystans,czas]=w.tresc.split(' · ')
-      el(d,'strong',dystans||w.tresc)
-      if(czas)el(d,'p','Czas · '+czas)
-      if(w.autor===stan.kto)el(d,'p','Wynik widzą znajomi. Aby zmienić zakres, cofnij publikację i udostępnij wybrane dane ponownie.')
-      el(d,'small','Tylko dane udostępnione we wpisie. Data u góry oznacza dzień publikacji.')
+      // Dystans i czas stoją już w treści wpisu, więc rozwijane podsumowanie powtarzało to samo.
+      if(w.autor===stan.kto)el(a,'small','Wynik widzą znajomi. Zakres zmienisz, cofając publikację.')
     }
     await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
@@ -889,7 +886,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       const b=akcja(a,w.brawo?'Cofnij brawo':'Brawo','reakcja',w.id,()=>({brawo:!w.brawo}))
       b.setAttribute('aria-pressed',String(w.brawo))
     }
-    if(w.brawa)el(a,'p','Brawa · '+w.brawa)
+    if(w.brawa)el(a,'p','Brawa · '+w.brawa,'pf-brawa')
     if(w.autor===stan.kto){
       if(w.rodzaj==='tekst'&&!w.ukryty&&stan.mozePisac){
         const d=el(a,'details')
@@ -906,8 +903,9 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     if(w.ukryty)el(a,'p','Wpis ukryty po zgłoszeniach.')
     let odpowiedz
     function komentarze(dane,po){
-      const sekcja=el(a,'div')
+      const lista=el(a,'div','',root.pf?'pf-komentarze':'')
       for(const k of dane){
+        const sekcja=root.pf?el(lista,'div'):lista
         el(sekcja,'p',k.nazwa+' · '+k.tresc)
         osoba(sekcja,k,w.id)
         if(root.pf&&!w.ukryty&&ja&&stan.mozePisac&&k.autor!==stan.kto){
@@ -920,7 +918,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
         if(k.autor!==stan.kto&&ja&&stan.mozePisac)zglos(sekcja,w.id,k.id)
       }
       if(po){
-        const btn=przycisk(sekcja,'Dalsze komentarze',async()=>{
+        const btn=przycisk(lista,'Dalsze komentarze',async()=>{
           const r=await api('heritage',{typ:'strona',lista:'komentarze',id:w.id,po})
           btn.remove()
           komentarze(r.komentarze,r.nastepna)

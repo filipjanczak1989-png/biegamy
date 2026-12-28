@@ -14,7 +14,9 @@ def wejdz(p, url, imie, przycisk='Wejdź'):
     if p.locator('.osoby article').count():
         p.locator('.osoby article', has=p.get_by_role('heading', name=imie, exact=True)).get_by_role('button', name=przycisk, exact=True).click()
     p.wait_for_selector('main[data-ekran], main[data-rola]')
-    p.wait_for_timeout(500)
+    # Ekran trenera dochodzi po kilku odczytach. Próba zaczyna się dopiero, gdy praca na ekranie się skończyła.
+    p.wait_for_selector('main[aria-busy=false] h1')
+    p.wait_for_function("()=>new Promise(ok=>{const m=document.querySelector('main'),n=m.innerHTML.length;setTimeout(()=>ok(m.getAttribute('aria-busy')==='false'&&m.innerHTML.length===n),700)})")
 
 def klik(p, nazwa):
     p.get_by_role('button', name=nazwa, exact=True).filter(visible=True).first.click()
@@ -149,11 +151,12 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         t.clock.install()
         t.locator('#proba-pola').fill('Notatka trenera bez sieci')
         c.set_offline(True)
-        for _ in range(12):
+        for _ in range(60):
             t.clock.run_for(1000)
             t.wait_for_timeout(250)
             if t.locator('.pf-odzysk').count():
                 break
+        foto(t, '6-trener')
         expect(t.locator('.pf-odzysk')).to_contain_text('Formularz czeka w tej karcie')
         t.clock.fast_forward(1800000)
         c.set_offline(False)

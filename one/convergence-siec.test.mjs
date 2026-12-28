@@ -39,13 +39,14 @@ test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna 
   const wspolna=await moduly(s.adres(),'/panel.mjs',true)
   // Trzy moduły ładuje wyłącznie strona zapisana w aplikacji na telefonie (data-lokalnie), nigdy strona z serwera. Plan bez internetu istnieje
   // tylko tam, gdzie One ma nazwę środowiska (data-beta, convergence/PWA.md). Tam musi być podawany razem z całą resztą.
-  // Skaner widzi warunkowe importy głosu Director i szkicu Alpha. Inne profile muszą odmawiać.
+  // Skaner widzi warunkowe importy głosu Director i ochrony niezapisanego biegu. Bez nazwy środowiska muszą odmawiać, a w Becie ochrona działa.
   const lokalne=['/szkic.mjs','/mowa.mjs','/telefon.mjs','/lokalnie.mjs','/asysta.mjs']
   for(const p of [...lokalne,'/bez-internetu.mjs']){assert.equal(wspolna.get(p),403,p);wspolna.delete(p)}
   const b=srodowisko(t,{beta:'Zamknięta Beta'}),beta=new Map()
   await b.start()
   for(const m of ['/panel.mjs','/genesis.mjs','/pwa.mjs','/zapas/strona.mjs'])for(const [p,kod] of await moduly(b.adres(),m,true))beta.set(p,kod)
-  for(const p of lokalne){assert.equal(beta.get(p),403,p);beta.delete(p)}
+  assert.equal(beta.get('/szkic.mjs'),200)
+  for(const p of lokalne.slice(1)){assert.equal(beta.get(p),403,p);beta.delete(p)}
   assert.deepEqual([zle(bez),zle(wspolna),zle(beta)],[[],[],[]])
   assert.ok(beta.has('/bez-internetu.mjs')&&beta.has('/zapas/plan.mjs')&&beta.has('/logowanie.mjs'))
   assert.ok(bez.has('/heritage/ciaglosc.mjs')&&wspolna.has('/heritage/wspolny.mjs')&&wspolna.size>bez.size,'próba naprawdę doszła do ekranów')
@@ -132,7 +133,7 @@ test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
   for(const n of ['proba.py','proba-fit.py'])assert.match(readFileSync(new URL('./convergence/'+n,import.meta.url),'utf8'),/executable_path=os\.environ\.get\('BM_CHROMIUM'\)/)
   assert.match(readFileSync(new URL('./heritage/proba.py',import.meta.url),'utf8'),/shutil\.which\('chromium'\)/,'próba Heritage nadal szuka przeglądarki po nazwie')
   // Bramka wymaga dokładnie tylu czystych prób, ile jest na liście, a każda nazwa prowadzi do pliku, który istnieje.
-  const bramka=57 // pełną listę nazw sprawdza convergence-kandydat.test.mjs
+  const bramka=59 // pełną listę nazw sprawdza convergence-kandydat.test.mjs
   assert.deepEqual([warianty.length,new Set(warianty.map(w=>w.join(' '))).size],[bramka,bramka])
   for(const [,plik] of proby.matchAll(/'(one\/[^']+\.py)'/g))assert.ok(existsSync(new URL('../'+plik,import.meta.url)),plik)
 })

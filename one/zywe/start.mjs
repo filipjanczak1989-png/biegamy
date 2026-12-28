@@ -10,7 +10,6 @@ import {spawnSync} from 'node:child_process'
 import {existsSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
-import {randomBytes} from 'node:crypto'
 
 const flagship=process.argv.includes('--flagship'),{OSOBY,ORG,TRENER}=await import(flagship?'./flagship-obsada.mjs':'./obsada.mjs')
 
@@ -38,12 +37,6 @@ if(!process.exitCode){
     return {nazwa:o.nazwa,opis:o.opis,email:k.email,haslo:k.haslo,kod:k.kod,wejscia:kolejnosc.filter(r=>o.role.includes(r)).map(rola=>({org:ORG,rola,nazwa:nazwyFunkcji[o.funkcja]??nazwyRol[rola]}))}
   })
   const zapis=JSON.parse(readFileSync(stan,'utf8'))
-  // Klucz niedokończonych biegów na telefonach (alpha/mobile/klucz.mjs). Powstaje raz, zostaje przy studiu i nie trafia do paczek.
-  if(!process.env.BM_ALPHA_DRAFT_SECRET){
-    const klucz=join(katalog,'szkice.klucz')
-    try{writeFileSync(klucz,randomBytes(32),{flag:'wx',mode:0o600})}catch(e){if(e.code!=='EEXIST')throw e}
-    process.env.BM_ALPHA_DRAFT_SECRET=klucz
-  }
   const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null
   if(jest('--director'))przygotujUlice(zapis.ulica,ORG,OSOBY)
   const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{director:jest('--director'),trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
@@ -60,7 +53,12 @@ if(!process.exitCode){
     return klubNaZywo(ruchy({adres:L.adres,wystaw:id=>L.testowy.wystaw('sub-'+id,{waznosc:3600000}),org:ORG,osoby:OSOBY}),{urzadzenia:JSON.parse(readFileSync(join(katalog,'urzadzenia.json'),'utf8')),klienci:OSOBY.filter(o=>o.role[0]==='zawodnik').slice(1).map(o=>o.id),pisz:t=>console.log(t)})
   })():null
   // Do tej chwili wszystko działo się naprawdę. Następny start dogania dopiero to, co będzie po niej.
-  const zaznacz=()=>{writeFileSync(stan,JSON.stringify({...zapis,do:Date.now()})+'\n');zegarek?.zapisz()}
+  // Najpierw obok, potem podmiana. Janusz trafił na chwilę, w której plik był pusty. Przerwa w zasilaniu w tej samej chwili zostawiłaby studio bez stanu.
+  const zaznacz=()=>{
+    writeFileSync(stan+'.nowy',JSON.stringify({...zapis,do:Date.now()})+'\n')
+    try{renameSync(stan+'.nowy',stan)}catch(e){if(!['EPERM','EBUSY','EACCES'].includes(e.code))throw e}
+    zegarek?.zapisz()
+  }
   const tetno=setInterval(()=>{zaznacz();void L.straznik()?.tura()},60000)
   tetno.unref()
   zaznacz()

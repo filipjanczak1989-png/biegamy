@@ -1,5 +1,6 @@
 // Jeden serwer One na danych żywego laboratorium: te same moduły co w Becie, prawdziwe pliki baz i logowanie u próbnego wydawcy na tym
 // komputerze. Używa go budowa historii (zbuduj.mjs) i zwykły start (start.mjs). Danych prawdziwych osób tu nie ma i nie może być.
+import {zalozKlucz} from '../alpha/mobile/klucz.mjs'
 import '../przygotuj.mjs'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
@@ -62,7 +63,7 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   // Zasady są tu do przeczytania jako projekty, z miejscami do uzupełnienia. Nikt ich nie przyjmuje, bo nie są jeszcze zatwierdzone.
   wspolna.publiczne=publiczne({podglad:true,zasady:dokumenty()})
   const bledy=dziennikBledow(katalog)
-  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},diagnostyka:bledy,director,paraOne})
+  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},sekretSzkicow:zalozKlucz(katalog),diagnostyka:bledy,director,paraOne})
   http.listen(port,'127.0.0.1')
   await once(http,'listening')
   async function zamknij(){

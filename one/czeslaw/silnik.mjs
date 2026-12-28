@@ -25,7 +25,7 @@ import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,ro
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
-import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
@@ -568,9 +568,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           }
         }
         // Plan tuż po objawie. Sam dystans brzmiałby jak zachęta, więc stoi przy nim zdanie z glos.mjs.
-        if(poObjaw&&nastroj.cialo&&q.osobowosc==='asystent'&&rozm.temat==='plan-dnia'&&w.zrodlo==='lokalna'&&!w.propozycja&&!w.zdrowie){
-          w.tresc+=' '+TO_ZE_W_PLANIE
-          if(w.czesci)w.czesci=[...w.czesci,{rodzaj:'uwaga',tekst:TO_ZE_W_PLANIE}]
+        if(poObjaw&&(nastroj.cialo||nastroj.ton==='ciaza')&&q.osobowosc==='asystent'&&(rozm.temat==='plan-dnia'||/ w planie:/.test(w.tresc))&&w.zrodlo==='lokalna'&&!w.propozycja&&!w.zdrowie){
+          const uwaga=nastroj.ton==='ciaza'?PLAN_W_CIAZY:TO_ZE_W_PLANIE
+          w.tresc+=' '+uwaga
+          if(w.czesci)w.czesci=[...w.czesci,{rodzaj:'uwaga',tekst:uwaga}]
         }
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
         const przed=stan

@@ -139,6 +139,10 @@ test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje plan
   assert.match((await rozmowa(ania,'Boli mnie w klatce','ok','Kiedy mam start?','Jaka jest moja forma?','co mam robić?')).tresc,/^Przerwij wysiłek.*112/)
   for(const q of ['co mam robić?','co teraz?','już wstał','leży'])assert.match((await rozmowa(piotr,'Zawodnika boli w klatce','ok',q)).tresc,/^Przerwijcie wysiłek.*112/,'trener: '+q)
   assert.match((await rozmowa(piotr,'Boli go kolano','co mam robić?')).tresc,/^Niech ta osoba.*lekarz/)
+  // Alarm schowany wśród kilku pytań trenera też jest pilny: okno pokazuje wtedy przycisk 112.
+  const kilka=await rozmowa(piotr,'Kto dziś trenuje? Zawodnika boli w klatce, co robić?')
+  assert.match(kilka.tresc,/112/)
+  assert.equal(kilka.pilne,true)
   // Po objawie z numerem 112 plan czeka. Po bólu kolana pytanie o plan dostaje plan, ale z jednym zdaniem, które nie pozwala wziąć go za zachętę.
   for(const q of ['Co mam dziś w planie?','Co mam jutro?'])assert.match((await rozmowa(ania,'Boli mnie w klatce',q)).tresc,/^Przerwij wysiłek.*112/,q)
   for(const [q,poczatek] of [['Co mam dziś w planie?',/^Dziś w planie: Spokojny bieg 8 km/],['Co mam jutro?',/^Jutro w planie: Interwały 6 km/]]){
@@ -146,6 +150,9 @@ test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje plan
     assert.match(o.tresc,poczatek)
     assert.match(o.tresc,/nie znaczy, że trzeba go zrobić, gdy coś Ci dolega/,q)
   }
+  // Tak samo, gdy pytanie o plan pada innymi słowami. W ciąży zdanie odsyła do lekarza, który ją prowadzi.
+  for(const q of ['ile mam dziś biec?','pokaż mój plan','w jakim tempie mam dziś biec?'])assert.match((await rozmowa(ania,'Mam gorączkę',q)).tresc,/w planie:.*nie znaczy, że trzeba go zrobić/s,q)
+  for(const q of ['ile mam dziś biec?','Co mam jutro?'])assert.match((await rozmowa(ania,'Jestem w ciąży',q)).tresc,/w planie:.*zdecyduj z lekarzem, który ją prowadzi\.$/s,q)
   assert.doesNotMatch((await rozmowa(ania,'Co mam jutro?')).tresc,/dolega/)
   // Dokładania treningu tuż po objawie z numerem 112 Wiesław nie przygotuje. Przesunięcie i skrócenie tak. Po bólu kolana ostrzega.
   for(const q of ['Dodaj spokojny bieg 8 km jutro','Wydłuż jutrzejszy trening do 10 km'])assert.match((await rozmowa(ania,'Boli mnie w klatce',q)).tresc,/^Przerwij wysiłek.*112/,q)

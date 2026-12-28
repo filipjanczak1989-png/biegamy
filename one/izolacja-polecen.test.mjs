@@ -86,3 +86,9 @@ test('Alpha • prywatny szkic ma znacznik wyłącznie właściwego zawodnika',a
   await x.s.ok('wyjdz',{},ania)
   odmowa(await x.s.post(polecenie,{},ania))
 })
+test('ochrona niezapisanego biegu działa także poza kanałem Alpha: własny klucz zawodnika, odmowa dla pozostałych ról',async t=>{
+  const {swiat}=await import('./convergence/swiat-fit.mjs'),x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}})
+  const a=await x.s.post('kluczSzkicu',{},await x.wejdz('ania')),e=await x.s.post('kluczSzkicu',{},await x.wejdz('ela'))
+  assert.deepEqual([a.s,e.s,/^[a-f0-9]{32}$/.test(a.j.kod),a.j.kod===e.j.kod],[200,200,true,false])
+  for(const s of [null,await x.wejdz('piotr','trener'),await x.wejdz('ewa','wlasciciel')])assert.ok([401,403].includes((await x.s.post('kluczSzkicu',{},s)).s))
+})

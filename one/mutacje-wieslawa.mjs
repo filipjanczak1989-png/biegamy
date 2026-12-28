@@ -275,7 +275,7 @@ const lista=[
   ["czeslaw/silnik.mjs","||poObjaw&&(oObjaw(rozm.slowa??oryginal)||","||poObjaw&&(false||",O],
   ["czeslaw/silnik.mjs","||osobista&&nastroj.alarm&&doklada(oryginal)","",O],
   ["czeslaw/silnik.mjs","||nastroj.alarm===true&&nastroj.cisza>0,poObjaw=",",poObjaw=",O],
-  ["czeslaw/silnik.mjs","if(poObjaw&&nastroj.cialo&&q.osobowosc==='asystent'","if(false&&q.osobowosc==='asystent'",O],
+  ["czeslaw/silnik.mjs","if(poObjaw&&(nastroj.cialo||nastroj.ton==='ciaza')&&q.osobowosc==='asystent'","if(false&&q.osobowosc==='asystent'",O],
   ["czeslaw/silnik.mjs","...poBolu,","",O],
   ["czeslaw/silnik.mjs","||poObjaw&&oObjaw(p)\n","\n",O],
   ["czeslaw/odzew.mjs","export const oObjaw=tekst=>CO_ROBIC.test(","export const oObjaw=tekst=>/^co robic$/.test(",O],
@@ -329,6 +329,8 @@ lista.push(
   ["czeslaw/wprost.mjs","  if(ruch)return pomoc(ruch+' Szczegóły ustala trener.')\n","",PO],
   ["czeslaw/dzialania.mjs","  t=bezSprzeciwu(t)\n  if(!dokancza(t))return null\n","  if(!dokancza(t))return null\n",HU],
   ["czeslaw/glos.mjs","alarm&&!mniej&&(","alarm&&(",O],
+  ["czeslaw/silnik.mjs","||/ w planie:/.test(w.tresc))",")",O],
+  ["czeslaw/silnik.mjs","nastroj.ton==='ciaza'?PLAN_W_CIAZY:TO_ZE_W_PLANIE","TO_ZE_W_PLANIE",O],
   ["czeslaw/silnik.mjs","sesjaAlarmu:osobistyAlarm&&wynik.pilne&&zBolu?taSesja:","sesjaAlarmu:",HU]
 )
 const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
