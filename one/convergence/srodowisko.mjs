@@ -37,7 +37,7 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // ulica: opis ulicy Miasta Dobra liczonej z dzienników (heritage/ulica-one.mjs). Znak usunięcia podaje próba.
 // zBledami: próba celowo wywołuje błąd serwera. Bez tego każdy wyjątek, którego kod nie przewidział, kończy próbę niepowodzeniem.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false,katalogProby=null}={}){
+export function srodowisko(t,{director=false,beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false,katalogProby=null}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -63,7 +63,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>{http?.wnetrze.ulica?.przedUsunieciem(k);przedUsunieciem?.(k,{pliki:{genesis:join(dir,'genesis.sqlite'),...pliki}});return zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     const zamknij=()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}
     try{
-      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone,dziala,diagnostyka:dziennikProby,ulica:ulica&&{opis:ulica,znak:k=>'znak-usuniecia-'+createHash('sha256').update('proba:'+k).digest('hex')}})
+      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{director,wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone,dziala,diagnostyka:dziennikProby,ulica:ulica&&{opis:ulica,znak:k=>'znak-usuniecia-'+createHash('sha256').update('proba:'+k).digest('hex')}})
     }catch(e){
       uslugi.zamknij()
       zamknij()
