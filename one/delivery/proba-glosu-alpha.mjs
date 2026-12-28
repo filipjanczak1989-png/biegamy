@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {setTimeout as wait} from 'node:timers/promises'
 import {laboratorium,personal} from './rc2.mjs'
 if(!personal||process.env.BM_PROBA_GLOSU!=='syntetyczna')throw Error('Wymagany tryb syntetyczny')
-const lab=laboratorium(process.env.LOCALAPPDATA,true,'produkt')
+const ii=process.argv.includes('--ii')
+const lab=laboratorium(process.env.LOCALAPPDATA,true,'produkt',false,false,ii,process.argv.includes('--app'))
 try{
  const {cdp,js,czekaj}=await lab.otworz()
  const click=async selector=>{
@@ -26,14 +27,16 @@ try{
       const t={test:true,stop(){T.stop++}}
       return {getTracks:()=>[t],getAudioTracks:()=>[t]}
    }})})
-   window.speechSynthesis.speak=u=>{T.spoken++;u.onstart?.();setTimeout(()=>u.onend?.(),100)}
-   document.addEventListener('click',e=>{if(e.target.matches('.cz-pisz > button'))T.sent++},true)
+   window.speechSynthesis.cancel=()=>{T.interrupted=true}
+   window.speechSynthesis.speak=u=>{T.spoken++;u.onstart?.();if(!T.hold)setTimeout(()=>u.onend?.(),100)}
+   document.addEventListener('click',e=>{if(e.target.closest('.cz-pisz > button'))T.sent++},true)
    return true
  })()`),true)
  await js(`[...document.querySelectorAll('button')].find(b=>b.offsetWidth&&b.innerText.trim()==='Wiesław').click()`)
  const mic='.cz-pisz button[data-stop="false"]'
- await czekaj(()=>js("!!document.querySelector('[data-odczyt]')"))
- assert.deepEqual(await js("[document.querySelectorAll('[data-odczyt]').length,document.querySelectorAll('.cz-pisz button[data-stop]').length,!!window.BM_GLOS_LOKALNY]"),[1,1,false])
+ const panel=ii?'.wi-audio':'[data-odczyt]'
+ await czekaj(()=>js(`!!document.querySelector('${panel}')`))
+ assert.deepEqual(await js(`[document.querySelectorAll('${panel}').length,document.querySelectorAll('.cz-pisz button[data-stop]').length,!!window.BM_GLOS_LOKALNY]`),[1,1,false])
  const finish=async final=>{
    await click(mic)
    await czekaj(()=>js('!!testSTT.r'))
@@ -48,10 +51,26 @@ try{
  await wait(450)
  assert.deepEqual(await js("[testSTT.stop,testSTT.sent,testSTT.spoken]"),[2,1,1])
  console.log('Próba 1',await lab.glos())
- await click('[data-odczyt] input')
+ if(ii){
+   await js("testSTT.hold=true;testSTT.interrupted=false")
+   await finish(true)
+   await czekaj(()=>js("testSTT.spoken===2"))
+   await click('.cz-pisz button[data-stop="true"]')
+   assert.equal(await js("testSTT.interrupted"),true)
+   await wait(450)
+   assert.deepEqual(await js("[testSTT.stop,testSTT.sent,testSTT.spoken]"),[3,2,2])
+   const ile=()=>js("document.querySelectorAll('[data-kto=czeslaw]').length")
+   const przed=await ile()
+   await js("const f=document.querySelector('.cz-pisz input');f.value='A jutro?';f.dispatchEvent(new Event('input',{bubbles:true}))")
+   await click('.cz-pisz > button')
+   await czekaj(async()=>await ile()>przed)
+   await wait(400)
+   assert.equal(await js('testSTT.spoken'),2)
+   await js("document.querySelector('.wi-audio input[type=checkbox]').click()")
+ }else await click('[data-odczyt] input')
  await finish(true)
  await czekaj(async()=>Number.isFinite((await lab.glos())?.czasy?.odpowiedz))
  await wait(400)
- assert.deepEqual(await js("[testSTT.stop,testSTT.sent,testSTT.spoken]"),[3,2,1])
- console.log('Próba 2 · wyciszenie',await lab.glos())
+ assert.deepEqual(await js("[testSTT.stop,testSTT.sent,testSTT.spoken]"),ii?[4,4,2]:[3,2,1])
+ console.log('Ostatnia próba · wyciszenie',await lab.glos())
 }finally{await lab.zatrzymaj()}

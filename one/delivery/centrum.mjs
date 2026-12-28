@@ -2,7 +2,7 @@ import {kontrolaTelefonu} from './telefon-alpha.mjs'
 import {kontrolaJanusza} from './panel-janusza.mjs'
 import {katalogProduktu,personal} from './rc2.mjs'
 import {raportJanusza} from './janusz.mjs'
-import {produktSha} from './rc2.mjs'
+import {produktSha,shaII,folderII} from './rc2.mjs'
 import {harmonogram} from './harmonogram.mjs'
 import {rozmowa,wersjaM4} from './rozmowa.mjs'
 import {pomiar} from './pomiar-okna.mjs'
@@ -86,10 +86,11 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   let telefonTest=null
   let glowa=null
   async function sprawdzKanal(){
-    const {stdout}=await promisify(execFile)('git',['ls-remote','--exit-code','https://github.com/filipjanczak1989-png/biegamy.git','refs/heads/codex/one-personal-alpha'],{windowsHide:true,timeout:20000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}})
-    const m=/^([a-f0-9]{40})\s+refs\/heads\/codex\/one-personal-alpha$/.exec(stdout.trim())
-    if(!m)throw Error('Nieznane źródło')
-    return m[1]
+    const ref=aktywny===shaII?'refs/heads/codex/personal-alpha-ii-integration':'refs/heads/codex/one-personal-alpha'
+    const {stdout}=await promisify(execFile)('git',['ls-remote','--exit-code','https://github.com/filipjanczak1989-png/biegamy.git',ref],{windowsHide:true,timeout:20000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}})
+    const m=stdout.trim().split(/\s+/)
+    if(m.length!==2||m[1]!==ref||!/^([a-f0-9]{40})$/.test(m[0]))throw Error('Nieznane źródło')
+    return m[0]
   }
   const zajete=()=>hpl.zajete()||mirror.zajete()||czat.zajete()||duze.zajete?.()||[gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,lab,poprzednie].some(l=>l?.zajete?.()||l?.dziala?.())
   async function otworzProdukt(osoba){
@@ -159,7 +160,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {...komputer,telefonTest,produkt:{sha:aktywny,alpha:personal&&aktywny===produktSha,wybor:personal,glowa,qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...komputer,telefonTest,produkt:{sha:aktywny,alpha:personal&&aktywny===produktSha,druga:aktywny===shaII,wybor:personal,glowa,qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
@@ -261,20 +262,25 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       else switch(req.url){
         case '/para-filip':
         case '/para-kasia':
-          if(!personal||aktywny!==produktSha||produkt.zajete()||zajete()||qa.aktywny()||plan.stan().trwa)return res.writeHead(409).end()
+          if(!personal||![produktSha,shaII].includes(aktywny)||produkt.zajete()||zajete()||qa.aktywny()||plan.stan().trwa)return res.writeHead(409).end()
           telefonTest=await kontrolaTelefonu(profil,aktywny,req.url.slice(6))
           break
         case '/kanal':
           try{glowa=await sprawdzKanal()}catch{glowa='offline'}
           break
+        case '/alpha-ii':
+        case '/alpha-ii-okno':
         case '/wersja-one':{
           if(!personal||produkt.zajete()||zajete()||qa.aktywny()||plan.stan().trwa)return res.writeHead(409).end()
           const wstecz=aktywny===produktSha
-          const nowy=laboratorium(profil,probaOkien,'produkt',false,wstecz)
+          const druga=req.url!=='/wersja-one'
+          if(druga&&aktywny!==produktSha)return res.writeHead(409).end()
+          const nowy=laboratorium(profil,probaOkien,'produkt',false,!druga&&wstecz,druga,req.url==='/alpha-ii-okno')
           await nowy.otworz()
-          produkt=nowy
-          aktywny=wstecz?'6bac16dab2de0ce5c8a3d195fc9d221e2833df86':produktSha
-          qa=kontrolaJanusza(wstecz?'pf-dzien':katalogProduktu,aktywny)
+          glowa=null
+          telefonTest=null;produkt=nowy
+          aktywny=druga?shaII:wstecz?'6bac16dab2de0ce5c8a3d195fc9d221e2833df86':produktSha
+          qa=kontrolaJanusza(druga?folderII:wstecz?'pf-dzien':katalogProduktu,aktywny)
           break
         }
         case '/janusz':if(zajete())return res.writeHead(409).end();await qa.otworz(start);break

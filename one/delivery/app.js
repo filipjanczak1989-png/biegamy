@@ -17,12 +17,13 @@ function widok(s){
   $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
   $('produkt').textContent=s.produkt.live?'Wróć do BiegaMy':'URUCHOM BIEGAMY'
-  const nazwa=s.produkt.alpha?'Personal Alpha · kandydat':'Director II'
+  const nazwa=s.produkt.druga?'Personal Alpha II · próba':s.produkt.alpha?'Personal Alpha · kandydat':'Director II'
   $('produkt-nazwa').textContent=nazwa
+  $('kandydat-ii').hidden=!s.produkt.alpha||s.produkt.live
   $('wersja-one').hidden=!s.produkt.wybor||s.produkt.live
   $('wersja-one').textContent=s.produkt.alpha?'Wróć do Director II · 6bac16da':'Otwórz Personal Alpha · 6dc69308'
   const para=s.telefonTest
-  const poza=s.produkt.live||!s.produkt.alpha
+  const poza=s.produkt.live||(!s.produkt.alpha&&!s.produkt.druga)
   $('para-filip').hidden=$('para-kasia').hidden=poza
   $('para-wynik').textContent=poza?'Próba wymaga wybrania Personal Alpha i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'HTTPS, konto, wersja, blokada ponowienia i odłączenie potwierdzone lokalnie. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL'):para.blad)
   const head=s.produkt.glowa
@@ -30,7 +31,7 @@ function widok(s){
   $('produkt-stan').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+' · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'wykryto lokalny głos PL':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
-  const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',synteza:'Synteza rozpoczęta',ucho:'Odsłuch potwierdzony osobiście'}
+  const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',final:'Tekst do wysłania',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',wyswietlono:'Dymek gotowy',wyborPL:'Wybrano polski głos',wymowa:'Przygotowano wymowę',zleconoTTS:'Zlecono odczyt',synteza:'Synteza rozpoczęta',koniecTTS:'Koniec syntezy',ucho:'Odsłuch potwierdzony osobiście'}
   $('glos-etapy').replaceChildren(...Object.entries(kroki).map(([id,t])=>{
     const li=document.createElement('li')
     li.textContent=t+' · '+(id==='ucho'&&g&&g.id===odsluch?'potwierdzono':Object.hasOwn(c,id)?'tak ('+c[id]+' ms od kliknięcia)':id==='pakiet'&&k?.pakiet==='available'?'dostępny przy starcie':'brak potwierdzenia')
@@ -41,6 +42,8 @@ function widok(s){
   $('glos-blad').textContent=g?.blad?g.blad+' · '+(g.blad.startsWith('stt-')?'Wejście otwarte. Sprawdź komunikat rozpoznawania w rozmowie.':g.blad.startsWith('wejscie-')?'Sprawdź wejście i zgodę dla bieżącego portu.':'Sprawdź komunikat w rozmowie i powtórz próbę.'):''
   if(g&&!g.blad){
     const wskazowka=c.synteza!=null?'Rozpoczęto odczyt. Potwierdź osobiście, czy słychać odpowiedź.':
+      c.zleconoTTS!=null?'Głos wybrany, odczyt zlecony. Brak potwierdzenia rozpoczęcia.':
+      s.produkt.druga&&c.odpowiedz!=null?'Brak odczytu. Pytanie tekstowe pozostaje ciche. Sprawdź głos w ustawieniach rozmowy.':
       c.odpowiedz!=null?'Odpowiedź jest w rozmowie, brak rozpoczęcia odczytu. Sprawdź „Czytaj nowe odpowiedzi” i „Sprawdź odczyt”.':
       c.pytanie!=null?'Pytanie w rozmowie. Oczekiwanie na odpowiedź.':
       c.klik!=null?'Kliknięcie wysyłki bez potwierdzenia w rozmowie.':

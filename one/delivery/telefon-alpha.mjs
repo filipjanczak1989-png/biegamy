@@ -6,7 +6,7 @@ import {networkInterfaces} from 'node:os'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {DatabaseSync} from 'node:sqlite'
-import {sprawdz} from './rc2.mjs'
+import {sprawdz,folderII,shaII} from './rc2.mjs'
 
 export function certyfikaty(tls,interfejsy=networkInterfaces()){
   const cert=n=>new X509Certificate(readFileSync(join(tls,n+'.pem')))
@@ -22,11 +22,11 @@ export function certyfikaty(tls,interfejsy=networkInterfaces()){
 
 export async function kontrolaTelefonu(profil,sha,id){
   const wynik={id,czas:Date.now(),sha}
-  if(!['filip','kasia'].includes(id)||sha!=='6dc69308bc083f9a7c6237d6fa47b196776a35fe')throw Error('Nieobsługiwane wydanie')
-  const cwd=fileURLToPath(new URL('../../../pa-6dc69308/',import.meta.url))
+  if(!['filip','kasia'].includes(id)||sha!==shaII&&sha!=='6dc69308bc083f9a7c6237d6fa47b196776a35fe')throw Error('Nieobsługiwane wydanie')
+  const cwd=fileURLToPath(new URL(sha===shaII?'../../../'+folderII+'/':'../../../pa-6dc69308/',import.meta.url))
   const baza=join(profil,'BiegaMy-Delivery')
   const tls=join(baza,'mobile-alpha','tls-dom-01')
-  const studio=join(baza,'Personal-6dc69308')
+  const studio=join(baza,sha===shaII?'PersonalII-b1e3a8ef':'Personal-6dc69308')
   let lock
   try{
     await sprawdz(cwd,sha)
@@ -39,7 +39,7 @@ export async function kontrolaTelefonu(profil,sha,id){
     lock.exec('BEGIN EXCLUSIVE')
     const {stdout}=await promisify(execFile)(process.execPath,['--no-warnings','--import=./one/product-first/para.mjs','--import=./one/product-first/obsada.mjs',
       fileURLToPath(new URL('./proba-pary-alpha.mjs',import.meta.url)),'--director',id],{
-      cwd,windowsHide:true,timeout:90000,env:{...process.env,NODE_OPTIONS:'',BM_TLS_HOST:adres,BM_TLS_DIR:tls,
+      cwd,windowsHide:true,timeout:90000,env:{...process.env,NODE_OPTIONS:'',BM_PARA_SHA:sha,BM_TLS_HOST:adres,BM_TLS_DIR:tls,
         BM_POSTAC:'',BM_ZYWE:join(studio,'studio'),BM_ONE_ALPHA:wydanie,BM_ALPHA_PAKIETY:'',BM_DIRECTOR_OPEN:''}})
     if(!stdout.trim().endsWith('PARA OK '+id+' '+sha))throw Error()
     wynik.ok=true
