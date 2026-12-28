@@ -31,3 +31,7 @@ Pierwsza wersja próby aktualizacji jest w 181705e3666aaed6c3f512cfe1cab3a8ce9f7
 ## Astra Cloud I
 
 Przed uruchomieniem porównaj SHA z polem kandydat w rejestrze na czubku integracji. Łącz tylko dowody z jednej nominacji. Zachowuj manifest, pliki JSON, pełne rozmowy, czasy i logi oraz wszystkie próby negatywne. Publikuj osobno stan każdego z ośmiu zakresów. Przekazuj wyłącznie wyniki syntetyczne. Zaniechaj promocji przy BLOCK, INCOMPLETE lub NOT TESTED dla wymaganego zakresu. Nie włączono harmonogramu ani usługi. Do cofnięcia integracji wystarczy odpiąć wywołanie pa3. Nie jest wymagana zmiana One ani rejestru.
+
+## Dodatkowe kontrole
+
+Uruchom python pa3/preferences.py "$ONE" "$OUT/prefs", aby sprawdzić odznaczone pole nagród, sekundy i rodzaj biegu. Pierwszą próbę pasywnego oczekiwania na ofertę odtwarza wersja 254ab0616263edacde06c72dd4444c819fd36038. Obecny update.py wymusza utratę i powrót sieci. To inny bodziec i osobna próba. Zmiana została wprowadzona wyłącznie w skrypcie Janusza. Punkt startowy 1.2.4 nie ma timera kontroli numeru co 20 sekund obecnego w kliencie 1.3.0. Nie rozstrzygamy aktualizacji z 1.3.0 bez kolejnego prawdziwego wydania.
