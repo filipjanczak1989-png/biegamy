@@ -1,0 +1,54 @@
+"""PA3-07. Z katalogu repozytorium: DOWODY=/tmp/pa3 python one/design3/codziennie.py"""
+import os
+from pathlib import Path
+import sys
+from playwright.sync_api import expect
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'product-first'))
+os.environ['BM_PF_DIRECTOR'] = '1'
+import baza as lab
+
+
+def konto(imie):
+    p = lab.new()
+    p.set_viewport_size({'width': 390, 'height': 844})
+    osoba = p.locator('.osoby article', has=p.get_by_role('heading', name=imie, exact=True))
+    osoba.get_by_role('button', name='Zawodnik' if imie == 'Filip' else 'Wejdź', exact=True).click()
+    expect(p.locator('.pf-hero')).to_be_visible(timeout=20000)
+    lab.wait(p)
+    return p
+
+
+try:
+    p = konto('Filip')
+    lab.click(p, 'Trening')
+    assert p.locator('button:visible').count() <= 12, lab.buttons(p)
+    wybor = p.get_by_label('Dzień tygodnia', exact=True)
+    wybor.focus()
+    p.keyboard.press('ArrowDown')
+    expect(p.locator('[data-dzien]:visible:not([data-dzis])')).to_have_count(1)
+    p.keyboard.press('ArrowUp')
+    expect(p.locator('[data-dzis]:visible')).to_have_count(1)
+    wiecej = p.get_by_role('button', name='Więcej', exact=True)
+    wiecej.focus()
+    p.keyboard.press('Enter')
+    expect(p.locator('.sig-dni button:visible')).to_have_count(7)
+    expect(p.get_by_text('Pokaż raport', exact=True)).to_be_visible()
+    p.keyboard.press('Escape')
+    expect(wiecej).to_be_focused()
+    lab.click(p, 'Następny tydzień')
+    expect(wybor.locator('option')).to_have_count(7)
+    lab.click(p, 'Dzisiaj')
+    p.get_by_text('Ostatni bieg', exact=True).click()
+    expect(p.locator('[data-wybrany] [data-analiza-wpisu][open]')).to_be_visible()
+    p.go_back()
+    expect(p.locator('.pf-next')).to_be_visible()
+    p.locator('.pf-next').click()
+    expect(p.locator('[data-dzien]:visible:not([data-dzis])')).to_have_count(1)
+    k = konto('Kasia')
+    lab.click(k, 'Napisz do trenera')
+    expect(k.locator('textarea[maxlength="1000"]')).to_be_focused()
+    assert not lab.errors, lab.errors
+    print('OK · tydzień, klawiatura, raport, powrót, analiza, jutro i rozmowa')
+finally:
+    lab.done()

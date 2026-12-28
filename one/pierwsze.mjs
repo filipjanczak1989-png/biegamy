@@ -32,6 +32,7 @@ const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({bloc
 export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa,k,beta,celZawodnika,dostepTrenera,odprawa,powrotZWorld,doWorld,generatorPlanu,studio,narzedzia}){
  if(signal.aborted||!nav)return
  const jezioro=wejscieDoWorld(doWorld)
+ const offline='Brak połączenia. Nie zamykaj karty. Zapis wymaga potwierdzenia.'
  const skrotWorld=p=>{
    if(jezioro)btn(p,'World · '+jezioro.oznaczenie,()=>idz('World')).dataset.drzwi='jezioro'
  }
@@ -99,7 +100,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    for(const widok of [window,window.visualViewport])widok?.addEventListener('resize',pokazPole,{signal:lacze.signal})
    const status=document.querySelector('body>aside')
    const zmiany=new MutationObserver(()=>{
-     komunikat.textContent=status.textContent
+     komunikat.textContent=!navigator.onLine&&status.textContent===offline?'':status.textContent
      if(komunikat.textContent&&!['Aktualizuję…','Niezapisane zmiany','Zapisywanie…'].includes(komunikat.textContent))okno.scrollTop=0
      else if(okno.querySelector('[aria-live] button'))okno.scrollTop=okno.scrollHeight
    })
@@ -186,6 +187,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    try{
      const wynik=await rysuj(ekran)
      if(signal.aborted||!ekran.isConnected||aktywny!==poprzedni)return
+     if(typ===PLAN)uproscPlan(ekran)
      poprzedni?.abort()
      aktywny=nastepny
      ekran.hidden=false
@@ -239,8 +241,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  const siec=()=>{
    const zapis=document.querySelector('body>aside')
    if(root.querySelector('.pf-odzysk'))return
-   if(!navigator.onLine)zapis.textContent='Brak połączenia. Nie zamykaj karty. Zapis wymaga potwierdzenia.'
-   else if(zapis.textContent.startsWith('Brak połączenia. Nie zamykaj'))zapis.textContent='Połączenie wróciło. Sprawdź stan przed ponowieniem.'
+   if(!navigator.onLine)zapis.textContent=offline
+   else if(zapis.textContent===offline)zapis.textContent='Połączenie wróciło. Sprawdź stan przed ponowieniem.'
  }
  for(const typ of ['online','offline'])addEventListener(typ,siec,{signal})
  async function render(ekran,ja){
@@ -305,11 +307,12 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      }).catch(()=>miejsce.remove())
    }
    const grid=el(widok,'div','','pf-grid'),hero=el(grid,'section','','pf-hero')
-   el(hero,'small',wynik?'Wynik dnia':pora==='Wieczór'?'Na koniec dnia':'Twój dzień')
+   el(hero,'small',wynik?'Dzisiaj · zapisano':akcja==='Otwórz trening'?'Dzisiaj · w planie':'Dzisiaj')
    el(hero,'h2',tytul);el(hero,'p',opisDnia)
    const przyciski=el(hero,'div','','pf-today')
    btn(przyciski,akcja,()=>{
      if(n===PLAN)root.pf.dzienNaStart=true
+     if(wynik&&w?.dzien===dzien)root.pf.doWpisu={id:w.dostawca+'/'+w.id,analiza:true}
      return idz(n,n===PLAN?dzien:undefined)
    },'pf-primary')
    btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
@@ -354,12 +357,54 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    }else el(tydz,'span',' · otwórz kalendarz')
    const w=tr?.wpisy[0]
    if(!poczatek&&celKm)widok.append(celKm)
-   const dol=el(widok,'div','','pf-row pf-last')
+   const dol=el(widok,'div','','pf-row')
+   const ostatnie=el(grid,'div','','pf-ostatnie pf-last')
+   const karta=(x,od=0)=>{
+     const b=btn(ostatnie,'',()=>{
+       root.pf.doWpisu={id:x.dostawca+'/'+x.id,analiza:true,strona:od}
+       return idz(HIST)
+     })
+     el(b,'small',x.grupa==='bieg'?'Ostatni bieg':'Ostatni trening')
+     el(b,'span',dzienPl(x.dzien))
+     el(b,'b',[x.rodzaj||x.nazwa||x.grupa,x.metry?km(x.metry):'',x.czas?czas(x.czas):''].filter(Boolean).join(' · ')+' →')
+   }
    if(w){
-     const b=btn(dol,'',()=>idz(HIST))
-     el(b,'small','Ostatni trening · '+dzienPl(w.dzien))
-     el(b,'b',[w.rodzaj||w.nazwa||w.grupa,w.metry?km(w.metry):'',w.czas?czas(w.czas):''].filter(Boolean).join(' · ')+' →')
+     karta(w)
+     if(w.grupa!=='bieg'){
+       // Starsze strony pobieramy dopiero na żądanie.
+       const bieg=tr.wpisy.find(x=>x.grupa==='bieg')
+       if(bieg)karta(bieg)
+       else if(tr.dalej){
+         const szukaj=btn(ostatnie,'Ostatni bieg',async()=>{
+           szukaj.disabled=true
+           szukaj.textContent='Szukam biegu…'
+           try{
+             let od=tr.dalej
+             while(od&&ostatnie.isConnected&&!ekran.zycie.aborted){
+               const r=await api('treningi',{od})
+               if(ekran.zycie.aborted)return
+               const x=r.wpisy.find(w=>w.grupa==='bieg')
+               if(x){
+                 root.pf.doWpisu={id:x.dostawca+'/'+x.id,analiza:true,strona:od}
+                 return idz(HIST)
+               }
+               od=r.dalej
+             }
+             szukaj.textContent='Brak biegów w dzienniku'
+           }catch{
+             szukaj.disabled=false
+             szukaj.textContent='Nie udało się odczytać dziennika. Spróbuj ponownie'
+           }
+         })
+       }
+     }
    }else btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
+   if(a.maTrenera&&!t.sam&&trasy.includes('Wiadomości'))btn(ostatnie,'Napisz do trenera',async()=>{
+     await idz('Wiadomości')
+     if(stan()==='Wiadomości')root.querySelector('textarea[maxlength="1000"]')?.focus()
+   })
+   if(!ostatnie.childElementCount)ostatnie.remove()
+   else if(!w)ostatnie.classList.remove('pf-last')
    if(wynik&&w?.dzien===dzien&&w.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
    for(const [ile,nazwa,cel] of [[(info?.nowe||0)+(info?.znajomi||0)+(info?.odpowiedzi||0),'Wiadomości','Wiadomości'],[info?.spolecznosc,'Powiadomienia','Powiadomienia'],[info?.podTreningami,'Odpowiedzi pod treningami',HIST]])if(ile)btn(dol,nazwa+' · '+ile,()=>idz(cel))
    const zawod=st.starty.find(x=>x.dzien>dzien&&['plan','zapisany'].includes(x.stan))
@@ -375,7 +420,6 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const przeniesiony=inne.find(x=>x.przesunieto)
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
-   if(a.maTrenera&&trasy.includes('Wiadomości'))btn(szybkie,'Napisz do trenera',()=>idz('Wiadomości'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }
@@ -390,6 +434,7 @@ export function zakladki(root,typ){
    for(const [n,t] of Object.entries(grupa)){
      if(!root.pf.trasy.includes(t))continue
      const b=btn(w,n,()=>root.pf.idz(t))
+     if(typ===PLAN&&(t===HIST||t==='Forma i analiza'))b.classList.add('pf-staly')
      if(t===typ)b.setAttribute('aria-current','page')
    }
    if(typ==='Starty')btn(w,'Medale i odznaki',()=>root.pf.idz('Odznaki'))
@@ -417,4 +462,49 @@ export function zakladki(root,typ){
  }
  else if(typ==='Odznaki')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
  else btn(w,'Wróć do profilu',()=>root.pf.idz('Ja'))
+}
+
+// Jeden wybór dnia korzysta z istniejących akcji i nazw pełnego tygodnia.
+function uproscPlan(ekran){
+ const spis=ekran.querySelector('.pf-selected'),linki=ekran.querySelector('.pf-links')
+ if(!spis||!linki)return
+ const wiecej=btn(linki,'Więcej',()=>rozwin(!otwarty),'pf-staly')
+ let otwarty=false
+ function rozwin(tak){
+   otwarty=tak
+   ekran.classList.toggle('pf-skrot',!tak)
+   wiecej.setAttribute('aria-expanded',String(tak))
+   wiecej.textContent=tak?'Mniej':'Więcej'
+ }
+ const wybor=el(spis,'select','','pf-dzien')
+ wybor.setAttribute('aria-label','Dzień tygodnia')
+ wybor.onchange=()=>spis.querySelectorAll('.sig-dni button')[wybor.selectedIndex]?.click()
+ function odswiez(){
+   const pas=spis.querySelector('.sig-dni')
+   if(!pas)return
+   for(const b of spis.querySelectorAll('[data-dzien]>button')){
+     if(b.textContent==='Zapytaj o dzień')b.classList.add('pf-staly')
+   }
+   if(wybor.nextElementSibling!==pas){
+     pas.before(wybor)
+     wybor.replaceChildren()
+     for(const b of pas.querySelectorAll('button')){
+       const opis=b.getAttribute('aria-label')
+       const opcja=el(wybor,'option',opis.split(' · ')[0])
+       opcja.setAttribute('aria-label',opis)
+     }
+   }
+   wybor.selectedIndex=[...pas.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-pressed')==='true')
+ }
+ const obserwator=new MutationObserver(odswiez)
+ obserwator.observe(spis,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})
+ ekran.zycie.addEventListener('abort',()=>obserwator.disconnect(),{once:true})
+ ekran.addEventListener('keydown',e=>{
+   if(otwarty&&e.key==='Escape'&&!e.defaultPrevented&&!e.target.closest('dialog,select,input,textarea')){
+     rozwin(false)
+     wiecej.focus()
+   }
+ })
+ odswiez()
+ rozwin(false)
 }

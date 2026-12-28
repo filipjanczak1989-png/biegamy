@@ -284,8 +284,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
   }
-  await strona(powrot?.strona??0)
   const celPowrotu=root.pf?.doWpisu
+  await strona(powrot?.strona??celPowrotu?.strona??0)
   if(root.pf)delete root.pf.doWpisu
   const kluczPowrotu=powrot?.wybrany??celPowrotu?.id
   if(kluczPowrotu){
