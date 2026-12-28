@@ -26,7 +26,16 @@ def run(i,b,pw,home,d):
     p.wait_for_timeout(520);d[key]=[copies(p),p.locator('body').inner_text()[-1700:]]
    p=tab()
    if i==23:
-    t=tab('Filip','Trener');snap(t,'coach');d['controls']=t.locator('button:visible').all_inner_texts();return
+    t=tab('Filip','Trener');snap(t,'coach');d['controls']=t.locator('button:visible').all_inner_texts()
+    click(t,'Pomiń') if t.get_by_role('button',name='Pomiń',exact=True).is_visible() else None
+    t.get_by_text('Kasia',exact=True).filter(visible=True).last.click();t.locator('button:visible').filter(has_text='Notatki i bloki').last.click();t.get_by_text('Nowa notatka',exact=True).first.click()
+    field=t.get_by_label('Treść notatki').first;field.fill('Zielony most 310');t.clock.install();c.set_offline(True);click(t,'Dodaj notatkę');snap(t,'offline');t.clock.fast_forward(1800000);snap(t,'later');c.set_offline(False)
+    if t.get_by_role('button',name='Odzyskaj formularz').count():click(t,'Odzyskaj formularz')
+    assert field.input_value()=='Zielony most 310'
+    click(t,'Dodaj notatkę');t.locator('[data-notatka]').filter(has_text='Zielony most 310').first.wait_for();snap(t,'saved')
+    t.reload();t.wait_for_selector('.osoby article,main[data-rola]')
+    if t.locator('.osoby article').count():login(t,'Filip','Trener')
+    t.get_by_text('Kasia',exact=True).filter(visible=True).last.click();t.locator('button:visible').filter(has_text='Notatki i bloki').last.click();t.locator('[data-notatka]').filter(has_text='Zielony most 310').first.wait_for();snap(t,'read');d['status']='PASS';return
    if i==1:c.set_offline(True)
    if i in [10,11,12,22]:p.clock.install()
    add=re.compile('^Dodaj( aktywność)?$')
@@ -53,7 +62,7 @@ def run(i,b,pw,home,d):
     if i==7:c.close();c=launch()
     else:p.close()
     f=tab('Filip','Zawodnik');snap(f,'filip');assert not f.locator('.pf-niedokonczony').count();click(f,add);km(f).wait_for();f.wait_for_timeout(700);assert km(f).input_value()!='7.31' and not f.locator('.alpha-odzysk:visible').count();f.close()
-    p=tab();snap(p,'return');click(p,'Dokończ bieg')
+    p=tab();snap(p,'return');click(p,'Dokończ bieg');p.wait_for_function("()=>[...document.querySelectorAll('[data-pole=dystans]')].some(x=>x.offsetWidth&&x.value==='7.31')",timeout=5500)
    if i in (19,20,24,25,26):
     seq=['rotate','background','edit'];random.Random(310+i).shuffle(seq)
     d['order']=seq if i>=24 else [['rotate'],['background']][i-19]
@@ -77,10 +86,17 @@ def run(i,b,pw,home,d):
    snap(p,'attempt')
    if i in [3,10,11,12]:
     if i!=3:p.clock.fast_forward({10:310,11:3600,12:86400}[i]*1000)
-    snap(p,'waiting');c.set_offline(False);click(p,'Odzyskaj formularz');km(p).wait_for()
+    snap(p,'waiting');c.set_offline(False)
+    if i==12 and 'Dokończ bieg' in d['waiting'][1]:
+     p.close();p=tab();click(p,'Dokończ bieg')
+    else:click(p,'Odzyskaj formularz')
+    p.wait_for_function("()=>[...document.querySelectorAll('[data-pole=dystans]')].some(x=>x.offsetWidth&&x.value==='7.31')",timeout=5500)
     assert km(p).input_value()=='7.31' and minutes(p).input_value()=='43'
     click(p,'Sprawdź bieg');click(p,save)
-   p.wait_for_timeout(900);snap(p,'result')
+   if i!=4:
+    try:p.get_by_text(re.compile('^Bieg zapisany')).first.wait_for(timeout=5500)
+    except Exception:d['delayed']=True
+   snap(p,'result')
    d['ack']='Bieg zapisany' in d['result'][1]
    if i==4:assert d.get('lost')==200
    d['ready']=True

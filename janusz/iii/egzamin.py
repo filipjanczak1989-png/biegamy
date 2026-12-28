@@ -20,7 +20,7 @@ def run(name,code):
   assert src.count(send)==1
   if code:
    file=json.dumps(d+'/count')
-   f.write_text(src.replace(send,"{const fs=process.getBuiltinModule('fs'),file="+file+"+typ;let n=1;if(['treningi','czeslaw','mojeStarty','tydzienPlanu','zapiszReczny'].includes(typ)){if(fs.existsSync(file))n+=Number(fs.readFileSync(file,'utf8'));fs.writeFileSync(file,String(n));wynik=structuredClone(wynik);"+code+"}}\n"+send))
+   f.write_text(src.replace(send,"{const fs=process.getBuiltinModule('fs'),file="+file+"+typ;let n=1;if(['treningi','czeslaw','mojeStarty','tydzienPlanu','zapiszReczny'].includes(typ)){if(fs.existsSync(file))n+=Number(fs.readFileSync(file,'utf8'));fs.writeFileSync(file,String(n));wynik=structuredClone(tozsamosc?.dolacz?.(p,sesja,typ,wynik)??wynik);"+code+"}}\n"+"res.end(JSON.stringify(wynik))"))
   p=sp.run(['node','--preserve-symlinks',Path(__file__).resolve().with_name('obserwacje.mjs')],cwd=d,text=True,capture_output=True,timeout=60)
   (out/(name+'.log')).write_text(p.stdout+p.stderr)
   if p.returncode==0:return json.loads(next(l for l in p.stdout.splitlines() if l.startswith('{')))
