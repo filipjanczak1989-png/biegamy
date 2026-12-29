@@ -3,13 +3,18 @@ import json, os, re, shutil, subprocess as sp, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+pelny=os.getenv('BM_RC212_PELNY')=='1'
 root = Path.cwd()
 def git(*args):
     return sp.check_output(['git', *args], text=True).strip()
 
 sha = git('rev-parse', 'HEAD')
-if len(sys.argv)!=3 or sys.argv[2] not in ("--obserwacja","--odswiezenia","--zaslona","--windows") or sha!=sys.argv[1] or git('status','--porcelain'):
+if len(sys.argv)!=3 or sys.argv[2] not in ("--obserwacja","--odswiezenia","--zaslona","--windows","--rc5") or sha!=sys.argv[1] or git('status','--porcelain'):
     sys.exit('Nie potwierdzono kopii')
+rc5=sys.argv[2]=='--rc5'
+if rc5 and (os.getenv('BM_RC5_WOLNE')!='TAK' or os.getenv('BM_RC212_BEZ_OKNA')=='1'):
+    sys.exit('RC5 tylko po zakończeniu użytkowania i potwierdzeniu wolnego pulpitu')
+film=sys.argv[2] not in ('--rc5','--windows')
 seed = Path(os.environ['LOCALAPPDATA'])/'BiegaMy-Delivery'/('PersonalII-'+sha[:8])/'proba-bramy'
 if not (seed/'stan.json').is_file():
     sys.exit('Brak syntetycznej historii')
@@ -58,7 +63,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     ts=x['metadata'].get('timestamp',0)
                     (out/f'{n:06}.jpg').write_bytes(base64.b64decode(x['data']))
                     event('frame',n,ts);n+=1
-                c.on('Page.screencastFrame',saveframe)
+                if film:c.on('Page.screencastFrame',saveframe)
                 system=b.new_browser_cdp_session()
                 gpu=system.send('SystemInfo.getInfo')['gpu']['featureStatus']
                 print('GPU',gpu.get('gpu_compositing'),gpu.get('rasterization'),flush=True)
@@ -133,8 +138,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert m['sha']==sha and m['version']==manifest['version']
                 assert p.locator('meta[name=one-alpha]').get_attribute('data-sha')==sha
                 print('PWA',m['version'],sha,p.evaluate("navigator.serviceWorker.controller?.scriptURL===location.origin+'/one-sw.js'"),flush=True)
+                if rc5:
+                    from porownanie_rc5 import porownanie
+                    porownanie(p,c,system,event)
+                    sys.exit(0)
                 widok('start')
-                c.send('Page.startScreencast',{'format':'jpeg','quality':75,'maxWidth':683,'maxHeight':321,'everyNthFrame':5})
+                if film:c.send('Page.startScreencast',{'format':'jpeg','quality':75,'maxWidth':683,'maxHeight':321,'everyNthFrame':5})
                 if sys.argv[2]=='--odswiezenia':
                     def nav(name):
                         event('klik',name)
@@ -164,7 +173,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     sample(3)
                     print('reprodukcja',p.evaluate("()=>[!!document.querySelector('.pf-nav'),!!document.querySelector('.pf-screen'),document.body.innerText.includes('Sprawdź połączenie')]"),flush=True)
                     widok('po-bledzie')
-                    c.send('Page.stopScreencast')
+                    if film:c.send('Page.stopScreencast')
                     print('frames',n,flush=True)
                 else:
                     przerwy=0
@@ -230,6 +239,14 @@ with tempfile.TemporaryDirectory() as tmp:
                             sample(12)
                             widok('czat'+str(i))
                     sample(12)
+                    if pelny:
+                        if bez_okna or sys.argv[2]!='--windows':raise ValueError('wymagane widoczne okno')
+                        report('spoczynek',0)
+                        while time.monotonic()-ciagle<902:
+                            sample(10)
+                            report('spoczynek',int(time.monotonic()-ciagle),n)
+                        report('aktywnie',0)
+                        ciagle=ostatni=time.monotonic()
                     if sys.argv[2]=='--zaslona':
                         # Tylko karta syntetyczna. Osobna próba identycznego sygnału na dwóch wydaniach.
                         sample(4)
@@ -256,9 +273,41 @@ with tempfile.TemporaryDirectory() as tmp:
                         attempt(n1,lambda:go(n1))
                         sample(6)
                     while time.monotonic()-ciagle<910 and (sys.argv[2]!='--zaslona' or os.getenv('BM_RC212_DLUGA')=='1'):
-                        sample(10)
+                        if pelny:
+                            for nazwa in ['Trening','Ja','Społeczność','Dzisiaj','Wiesław','Dzisiaj']:
+                                if time.monotonic()-ciagle>=910:break
+                                attempt(nazwa,lambda:go(nazwa))
+                                for ods in [350,-350]:
+                                    p.mouse.wheel(0,ods)
+                                    sample(4)
+                        else:sample(10)
                         report('monitor',int(time.monotonic()-ciagle),n,p.evaluate("()=>[document.hidden,!!document.querySelector('.pf-screen'),document.querySelector('.pf-nav [aria-current]')?.textContent?.trim()]"))
-                    c.send('Page.stopScreencast')
+                    if pelny:
+                        report('aktywnie',round(time.monotonic()-ciagle))
+                        event('powrot')
+                        karta=p.context.new_page()
+                        karta.bring_to_front()
+                        karta.wait_for_timeout(1200)
+                        p.bring_to_front()
+                        karta.close()
+                        sample(4)
+                        event('zwloka')
+                        p.evaluate("""()=>{const f=window.fetch;window.fetch=async(...a)=>{
+                            if(a[1]?.body&&typeof a[1].body==='string'&&a[1].body.includes('"mojKalendarz"')){
+                                window.fetch=f;await new Promise(r=>setTimeout(r,1800));console.debug('RC2 '+JSON.stringify([Date.now(),'opoznienie',1800]))}
+                            return f(...a)}}""")
+                        attempt('z-opoznieniem',lambda:go('Trening'))
+                        attempt('do-startu',lambda:go('Dzisiaj'))
+                        event('offline')
+                        try:
+                            p.context.set_offline(True)
+                            sample(8)
+                        finally:p.context.set_offline(False)
+                        event('online')
+                        sample(9)
+                        attempt('po-powrocie',lambda:go('Ja'))
+                        attempt('timeout',fault)
+                    if film:c.send('Page.stopScreencast')
                     report('koniec',n,round(time.monotonic()-ciagle))
             finally:
                 b.close()
