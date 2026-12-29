@@ -45,7 +45,8 @@ export function zbior(wpisy){
   return {biegow:b.length,
     calkowite:{biegow:wazne.length,metry:Number(M(wazne))/1000,sekundy:Number(T(wazne,o=>o.czas))/100,tempo:t(T(wazne,o=>o.czas),M(wazne))},
     wRuchu:{biegow:r.length,metry:Number(M(r))/1000,sekundy:Number(T(r,o=>o.ruch))/100,sekundyCalkowite:Number(T(r,o=>o.czas))/100,tempo:t(T(r,o=>o.ruch),M(r))},
-    postoje:{biegow:r.filter(x=>x.o.ruch<x.o.czas).length,sekundy:Number(T(r,o=>o.czas)-T(r,o=>o.ruch))/100},
+    // Od dogrywki (ESC-21) postoje niosą stan pomiaru, a bez pomiaru sekundy to null. Wzorzec liczy osobna funkcja postoje().
+    postoje:postoje(wpisy),
     zastepcze:{biegow:wazne.length,metry:Number(M(wazne))/1000,sekundy:Number(zs)/100,tempo:t(zs,M(wazne)),podstawa:!wazne.length?null:!bez.length?'ruch':!r.length?'calosc':'mieszana'},
     bezPomiaruRuchu:{biegow:bez.length,metry:Number(M(bez))/1000},
     kompletnosc:{biegowZPomiarem:r.length,biegow:wazne.length,metryZPomiarem:Number(M(r))/1000,metry:Number(M(wazne))/1000,pelna:wazne.length>0&&!bez.length},
@@ -59,10 +60,29 @@ export const tempoSpokojne=wpisy=>{
 }
 export const obciazenie=wpisy=>{const p=wpisy.map(punkty);return {punkty:p.reduce((n,x)=>n+(x??0),0),treningi:wpisy.length,bezPunktow:p.filter(x=>x===null).length,dni:new Set(wpisy.map(w=>w.dzien)).size}}
 export const sumyBiegow=wpisy=>{const l=wpisy.filter(w=>w.grupa==='bieg').map(odczyt);return {ile:l.length,metry:ile(l,o=>mm(o.metry??0))/1000,czas:ile(l,o=>cs(o.ruch??o.czas??0))/100,bezDystansu:l.filter(o=>!(o.metry>0)).length,najdluzszy:Math.max(0,...l.map(o=>o.metry??0))||null}}
-// Podsumowanie dziennika: tempo w ruchu tylko wtedy, gdy każdy bieg ma pomiar.
-export const raport=wpisy=>{
-  const l=wpisy.map(odczyt),metry=ile(l,o=>mm(o.metry??0))/1000,czas=ile(l,o=>cs(o.czas??0))/100,wszystkie=l.length>0&&l.every(o=>o.ruch!==null),ruch=wszystkie?ile(l,o=>cs(o.ruch))/100:null
-  return {metry,czas,ruch,liczba:l.length,tempo:metry&&ruch?wartosc(ulamek(S(l,o=>cs(o.ruch))*10000n,S(l,o=>mm(o.metry??0)))):null}
-}
 // Odcinki: sumy powtórzeń i przerw oraz tempo z sum (nie średnia temp).
 export const sumaOdcinkow=l=>({metry:l.reduce((n,x)=>n+(x.ile??1)*x.metry,0),czas:l.reduce((n,x)=>n+(x.ile??1)*x.czas,0)})
+
+// Dogrywka (ESC-19, ESC-20, ESC-21).
+// Raport dziennika importów: sumy obejmują wszystkie wpisy, a tempo i prędkość tylko wpisy z dystansem, na ich własnym czasie ruchu.
+// Bez pomiaru ruchu choć jednego wpisu z dystansem tempa nie ma. Wyniki jako ułamki skrócone do 9 miejsc.
+const d9=x=>x===null?null:Math.round(x*1e9)/1e9
+export const raportImportow=wpisy=>{
+  const l=wpisy.map(odczyt),zD=l.filter(o=>o.metry>0),M=S(zD,o=>mm(o.metry)),pelny=zD.length>0&&zD.every(o=>o.ruch!==null),RD=pelny?S(zD,o=>cs(o.ruch)):null
+  return {metry:Number(M)/1000,czas:ile(l,o=>cs(o.czas??0))/100,ruch:l.length>0&&l.every(o=>o.ruch!==null)?ile(l,o=>cs(o.ruch))/100:null,liczba:l.length,
+    tempo:RD===null?null:d9(wartosc(ulamek(RD*10000n,M))),kmh:RD===null?null:d9(wartosc(ulamek(M*36n,RD*100n)))}
+}
+// Kierunek zmiany tempa między dwoma okresami {sekundy, metry}: dokładny iloczyn krzyżowy w setnych sekundy i milimetrach.
+export const kierunek=(teraz,wczesniej)=>{
+  const x=cs(teraz.sekundy)*mm(wczesniej.metry),y=cs(wczesniej.sekundy)*mm(teraz.metry)
+  return x<y?'szybciej':x>y?'wolniej':'bez zmiany'
+}
+// Stan wiedzy o postojach w biegach z dystansem i czasem. Zero sekund istnieje tylko przy pełnym pomiarze.
+export const postoje=wpisy=>{
+  const l=wpisy.filter(w=>w.grupa==='bieg').map(odczyt).filter(o=>o.metry>0&&o.czas!==null),r=l.filter(o=>o.ruch!==null),sek=Number(S(r,o=>cs(o.czas)-cs(o.ruch)))/100
+  const stan=!l.length?'brak biegów':!r.length?'brak pomiaru':r.length<l.length?'częściowy pomiar':sek>0?'postoje':'bez postojów'
+  return {stan,biegow:r.filter(o=>o.ruch<o.czas).length,sekundy:r.length?sek:null,zPomiarem:r.length,bezPomiaru:l.length-r.length}
+}
+// Podsumowanie dziennika. Od dogrywki (ESC-19) tempo dzieli czas ruchu wpisów z dystansem przez ich dystans; wcześniej ten wzorzec
+// powtarzał błąd produktu i dzielił czas ruchu wszystkich wpisów przez dystans tylko części z nich.
+export const raport=wpisy=>{const x=raportImportow(wpisy);return {metry:x.metry,czas:x.czas,ruch:x.ruch,liczba:x.liczba,tempo:x.tempo}}

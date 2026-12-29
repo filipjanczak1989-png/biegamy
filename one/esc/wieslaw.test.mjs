@@ -8,7 +8,7 @@ const b=(dzien,metry,czas,ruch,x={})=>({grupa:'bieg',rodzaj:'Spokojny',dzien,met
 const WPISY=[b('2026-12-17',10000,3300,3000),b('2026-12-19',10000,3300,3000),b('2026-12-21',10000,3300,null),b('2026-12-22',null,1800,null),{grupa:'rower',rodzaj:'Rower',dzien:'2026-12-20',metry:30000,czas:4500,ruch:null},b('2026-11-03',10000,3400,3350),b('2026-11-10',8000,2800,null)]
 const d=daneOTempie({wpisy:WPISY,dzis:DZIS})
 test('kontrakt: wersja, okresy i ich granice',()=>{
-  assert.equal(WERSJA,1)
+  assert.equal(WERSJA,2)
   assert.deepEqual(Object.fromEntries(Object.entries(d.okresy).map(([k,o])=>[k,[o.od,o.do,o.treningow,o.biegow]])),{ostatnie7dni:['2026-12-17','2026-12-23',5,4],biezacyTydzien:['2026-12-21','2026-12-23',2,2],poprzedniTydzien:['2026-12-14','2026-12-20',3,2],ostatnie30dni:['2026-11-24','2026-12-23',5,4],poprzednie30dni:['2026-10-25','2026-11-23',2,2]})
 })
 test('kontrakt: każdy okres zgodny z niezależnym kalkulatorem, rower nie wchodzi do tempa',()=>{
@@ -16,7 +16,7 @@ test('kontrakt: każdy okres zgodny z niezależnym kalkulatorem, rower nie wchod
   assert.deepEqual(d.okresy.ostatnie7dni.calkowite,{biegow:3,metry:30000,sekundy:9900,tempo:330})
 })
 test('kontrakt: porównanie z poprzednim miesiącem rozstrzygają sumy, nie zaokrąglone tempa',()=>{
-  assert.deepEqual(d.miesiacDoMiesiaca,{calkowite:{stan:'policzone',teraz:330,wczesniej:344,roznica:-14,kierunek:'szybciej',biegow:[3,2]},wRuchu:{stan:'policzone',teraz:300,wczesniej:335,roznica:-35,kierunek:'szybciej',biegow:[2,1],pelnyPomiar:false}})
+  assert.deepEqual(d.miesiacDoMiesiaca,{calkowite:{stan:'policzone',teraz:330,wczesniej:344,roznica:-14,kierunek:'szybciej',widoczna:true,biegow:[3,2]},wRuchu:{stan:'policzone',teraz:300,wczesniej:335,roznica:-35,kierunek:'szybciej',widoczna:true,biegow:[2,1],pelnyPomiar:false}})
   // 4:59,6 i 5:00,4 zaokrąglają się do tego samego 5:00, a kierunek dalej jest prawdziwy.
   const x=daneOTempie({wpisy:[b('2026-12-20',10000,2996,null),b('2026-11-20',10000,3004,null)],dzis:DZIS}).miesiacDoMiesiaca.calkowite
   assert.deepEqual([x.teraz,x.wczesniej,x.roznica,x.kierunek],[300,300,0,'szybciej'])
@@ -32,7 +32,7 @@ test('wzorcowe odpowiedzi: osiem pytań, każda liczba pochodzi z kontraktu',()=
   assert.deepEqual(wzorcowe(d),[
     'Ostatnie 7 dni: średnie tempo całkowite, z postojami, 5:30/km z 3 biegów, 30 km w 2:45:00. W ruchu 5:00/km. Pomiar czasu ruchu mają 2 z 3 biegów (20 km z 30 km).',
     'W ruchu 1:40:00 w 2 biegach z pomiarem. Biegi bez pomiaru (1, 10 km) nie wchodzą do tej sumy.',
-    'Postoje: 10:00 w 2 biegach z pomiarem. Dla biegów bez pomiaru (1) tego nie wiem.',
+    'Na 2 z 3 treningów zarejestrowano 10 minut postojów. Dla jednego brakuje pomiaru.',
     'Tempo w ruchu: 5:00/km z 20 km. Pomiar czasu ruchu mają 2 z 3 biegów (20 km z 30 km).',
     'Tak. Tempo całkowite z ostatnich 30 dni: 5:30/km teraz wobec 5:44/km wcześniej (3 biegi i 2 biegi). W ruchu: 5:00/km teraz wobec 5:35/km wcześniej (2 biegi i 1 bieg), ale nie każdy bieg ma pomiar czasu ruchu.',
     '20 km z 30 km (2 z 3 biegów).',
@@ -44,5 +44,5 @@ test('wzorcowe odpowiedzi: bez danych Wiesław mówi, czego nie wie, i nie podaj
   const pusto=wzorcowe(daneOTempie({wpisy:[],dzis:DZIS})).map(x=>x.odpowiedz)
   for(const t of pusto)assert.doesNotMatch(t,/\d:\d\d\/km|NaN|null|undefined|Infinity/)
   const bez=wzorcowe(daneOTempie({wpisy:WPISY.map(w=>({...w,ruch:0})),dzis:DZIS})).map(x=>x.odpowiedz)
-  assert.match(bez[2],/^Nie wiem/);assert.match(bez[3],/^Nie podam tempa bez postojów/);assert.match(bez[0],/Żaden bieg nie ma pomiaru czasu ruchu/)
+  assert.equal(bez[2],'Nie mam wystarczających danych, żeby policzyć czas postojów.');assert.match(bez[3],/^Nie podam tempa bez postojów/);assert.match(bez[0],/Żaden bieg nie ma pomiaru czasu ruchu/)
 })

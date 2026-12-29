@@ -1,17 +1,21 @@
-// Dane o tempie dla Wiesława (Every Second Counts, kontrakt w wersji 1). Same liczby i ich podstawa, bez zdań, bez modelu i bez sieci.
+// Dane o tempie dla Wiesława (Every Second Counts, kontrakt w wersji 2: postoje niosą stan pomiaru, porównanie niesie pole widoczna). Same liczby i ich podstawa, bez zdań, bez modelu i bez sieci.
 // Wejście: aktywne wpisy dziennika jednej osoby i dzisiejszy dzień. Każda liczba ma obok biegi i dystans, z których powstała,
 // więc odpowiedź może powiedzieć „z 2 z 3 biegów”, a nie udawać pełnego pomiaru. Opis i wzorcowe odpowiedzi: one/esc/WIESLAW.md.
 import {pomiarTempa} from './rodzaje.mjs'
-export const WERSJA=1
+export const WERSJA=2
 const DOBA=86400000,dodaj=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DOBA).toISOString().slice(0,10)
 const pon=d=>dodaj(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7))
 const okres=(wpisy,od,koniec)=>{const l=wpisy.filter(w=>w.dzien>=od&&w.dzien<=koniec);return {od,do:koniec,treningow:l.length,...pomiarTempa(l)}}
 // Porównanie dwóch okresów na tej samej podstawie. Rozstrzyga iloczyn sum, a nie zaokrąglone tempa: 4:59,6 i 5:00,4 to dwa różne wyniki.
+// Iloczyn liczony dokładnie, w całkowitych setnych sekundy i milimetrach (ESC-20): zmiennoprzecinkowy mylił się na równych tempach,
+// np. 100,02 s na 333,4 m wobec 3000 s na 10 km. BigInt zostaje w środku, dane wychodzą zwykłymi liczbami. widoczna mówi, czy różnicę
+// widać po zaokrągleniu tempa do sekundy: kierunek 'wolniej' przy roznica 0 to zmiana poniżej sekundy na kilometr.
+const calkowite=(x,mnoznik)=>BigInt(Math.round(x*mnoznik))
 function porownaj(teraz,wczesniej,podstawa){
   const a=teraz[podstawa],b=wczesniej[podstawa]
   if(a.tempo===null||b.tempo===null)return {stan:'brak danych',brakuje:[...(a.tempo===null?['teraz']:[]),...(b.tempo===null?['wczesniej']:[])]}
-  const x=a.sekundy*b.metry,y=b.sekundy*a.metry
-  return {stan:'policzone',teraz:a.tempo,wczesniej:b.tempo,roznica:a.tempo-b.tempo,kierunek:x<y?'szybciej':x>y?'wolniej':'bez zmiany',biegow:[a.biegow,b.biegow]}
+  const x=calkowite(a.sekundy,100)*calkowite(b.metry,1000),y=calkowite(b.sekundy,100)*calkowite(a.metry,1000)
+  return {stan:'policzone',teraz:a.tempo,wczesniej:b.tempo,roznica:a.tempo-b.tempo,kierunek:x<y?'szybciej':x>y?'wolniej':'bez zmiany',widoczna:a.tempo!==b.tempo,biegow:[a.biegow,b.biegow]}
 }
 // Dlaczego średnie tempo z One może różnić się od tego, co pokazał zegarek. Kody, nie zdania: każdy ma liczbę, która go uzasadnia.
 function powody(o){

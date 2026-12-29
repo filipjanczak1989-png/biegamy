@@ -1,0 +1,147 @@
+{
+ "sprawdzen": 74,
+ "zgodnych": 74,
+ "zdarzenia": {
+  "Filip": {
+   "biegi zapisane": 78,
+   "wycofania": 5,
+   "powtórzenia rozpoznane": 6,
+   "aktywności poza biegiem": 14,
+   "korekty dystansu": 3,
+   "korekty czasu": 3,
+   "restarty serwera": 1,
+   "wycofania z przywróceniem": 2
+  },
+  "Kasia": {
+   "aktywności poza biegiem": 29,
+   "biegi zapisane": 64,
+   "wycofania z przywróceniem": 4,
+   "powtórzenia rozpoznane": 1,
+   "wycofania": 2,
+   "korekty czasu": 1,
+   "korekty dystansu": 4,
+   "restarty serwera": 1
+  }
+ },
+ "liczby": {
+  "Filip": {
+   "wpisow": 92,
+   "aktywnych": 87,
+   "biegow": 73,
+   "km": 702.877,
+   "zakres": {
+    "biegow": 73,
+    "calkowite": {
+     "biegow": 73,
+     "metry": 702877,
+     "sekundy": 197014,
+     "tempo": 280
+    },
+    "wRuchu": {
+     "biegow": 46,
+     "metry": 454477,
+     "sekundy": 121172,
+     "sekundyCalkowite": 126090,
+     "tempo": 267
+    },
+    "postoje": {
+     "stan": "częściowy pomiar",
+     "biegow": 43,
+     "sekundy": 4918,
+     "zPomiarem": 46,
+     "bezPomiaru": 27
+    },
+    "zastepcze": {
+     "biegow": 73,
+     "metry": 702877,
+     "sekundy": 192096,
+     "tempo": 273,
+     "podstawa": "mieszana"
+    },
+    "bezPomiaruRuchu": {
+     "biegow": 27,
+     "metry": 248400
+    },
+    "kompletnosc": {
+     "biegowZPomiarem": 46,
+     "biegow": 73,
+     "metryZPomiarem": 454477,
+     "metry": 702877,
+     "pelna": false
+    },
+    "pominiete": {
+     "bezDystansu": 0,
+     "bezCzasu": 0
+    },
+    "odrzucone": {
+     "ile": 0,
+     "pola": {
+      "dystans": 0,
+      "czas": 0,
+      "ruch": 0
+     }
+    }
+   }
+  },
+  "Kasia": {
+   "wpisow": 93,
+   "aktywnych": 91,
+   "biegow": 62,
+   "km": 359.077,
+   "zakres": {
+    "biegow": 62,
+    "calkowite": {
+     "biegow": 62,
+     "metry": 359077,
+     "sekundy": 138047,
+     "tempo": 384
+    },
+    "wRuchu": {
+     "biegow": 38,
+     "metry": 227627,
+     "sekundy": 85579,
+     "sekundyCalkowite": 89127,
+     "tempo": 376
+    },
+    "postoje": {
+     "stan": "częściowy pomiar",
+     "biegow": 31,
+     "sekundy": 3548,
+     "zPomiarem": 38,
+     "bezPomiaru": 24
+    },
+    "zastepcze": {
+     "biegow": 62,
+     "metry": 359077,
+     "sekundy": 134499,
+     "tempo": 375,
+     "podstawa": "mieszana"
+    },
+    "bezPomiaruRuchu": {
+     "biegow": 24,
+     "metry": 131450
+    },
+    "kompletnosc": {
+     "biegowZPomiarem": 38,
+     "biegow": 62,
+     "metryZPomiarem": 227627,
+     "metry": 359077,
+     "pelna": false
+    },
+    "pominiete": {
+     "bezDystansu": 0,
+     "bezCzasu": 0
+    },
+    "odrzucone": {
+     "ile": 0,
+     "pola": {
+      "dystans": 0,
+      "czas": 0,
+      "ruch": 0
+     }
+    }
+   }
+  }
+ },
+ "niezgodne": []
+}

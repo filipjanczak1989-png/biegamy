@@ -73,7 +73,10 @@ export function pomiarTempa(wpisy){
   return {biegow:b.length,
     calkowite:{biegow:l.length,metry:M(l)/1000,sekundy:C(l)/100,tempo:tempo(C(l),M(l))},
     wRuchu:{biegow:r.length,metry:M(r)/1000,sekundy:S(r)/100,sekundyCalkowite:C(r)/100,tempo:tempo(S(r),M(r))},
-    postoje:{biegow:r.filter(w=>w.ruch<w.czas).length,sekundy:(C(r)-S(r))/100},
+    // Postoje znamy tylko z biegów z pomiarem czasu ruchu (ESC-21). stan mówi, co wolno z tego wyczytać: 'bez postojów' i 'postoje' przy pełnym pomiarze,
+    // 'częściowy pomiar' (sekundy dotyczą tylko zPomiarem biegów), 'brak pomiaru' i 'brak biegów'. Bez pomiaru sekundy to null, a nie zero.
+    postoje:{stan:!l.length?'brak biegów':!r.length?'brak pomiaru':bez.length?'częściowy pomiar':C(r)>S(r)?'postoje':'bez postojów',
+      biegow:r.filter(w=>w.ruch<w.czas).length,sekundy:r.length?(C(r)-S(r))/100:null,zPomiarem:r.length,bezPomiaru:bez.length},
     zastepcze:{biegow:l.length,metry:M(l)/1000,sekundy:S(l)/100,tempo:tempo(S(l),M(l)),podstawa:!l.length?null:!bez.length?'ruch':!r.length?'calosc':'mieszana'},
     bezPomiaruRuchu:{biegow:bez.length,metry:M(bez)/1000},
     kompletnosc:{biegowZPomiarem:r.length,biegow:l.length,metryZPomiarem:M(r)/1000,metry:M(l)/1000,pelna:l.length>0&&!bez.length},
