@@ -1,0 +1,62 @@
+package run.biegamy.bieg.dziennik
+
+import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.CRC32
+import run.biegamy.bieg.silnik.*
+
+// Dziennik sesji: jeden plik, tylko dopisywanie, suma kontrolna w każdym wierszu. Prawda o treningu jest tutaj, a nie w pamięci usługi.
+class Odczyt(val zdarzenia: List<Zdarzenie>, val uciety: Boolean, val uszkodzony: Int?, val dobrychBajtow: Long)
+
+fun suma(json: ByteArray): String = CRC32().apply { update(json) }.value.toString(16).padStart(8, '0')
+fun wiersz(e: Zdarzenie): ByteArray { val j = Koperta.zapisz(e).toByteArray(); return suma(j).toByteArray() + ' '.code.toByte() + j + '\n'.code.toByte() }
+
+fun odczytaj(dane: ByteArray): Odczyt {
+    val l = ArrayList<Zdarzenie>()
+    var od = 0
+    var nr = 0
+    while (od < dane.size) {
+        var k = od
+        while (k < dane.size && dane[k] != '\n'.code.toByte()) k++
+        if (k == dane.size) return Odczyt(l, true, null, od.toLong())
+        nr++
+        val e = runCatching {
+            require(k - od > 9 && dane[od + 8] == ' '.code.toByte())
+            val json = dane.copyOfRange(od + 9, k)
+            require(String(dane, od, 8, Charsets.US_ASCII) == suma(json))
+            sprawdzZdarzenie(Koperta.czytaj(String(json, Charsets.UTF_8)), l.lastOrNull())
+        }.getOrNull() ?: return if (k == dane.size - 1) Odczyt(l, true, null, od.toLong()) else Odczyt(l, false, nr, od.toLong())
+        l += e
+        od = k + 1
+    }
+    return Odczyt(l, false, null, od.toLong())
+}
+
+// Otwarty dziennik jednej sesji. Dopisuje jeden wątek usługi. utrwal: decyzja człowieka jest na dysku, zanim ktokolwiek ją potwierdzi.
+class Dziennik private constructor(val plik: File, private val wy: FileOutputStream, private var ostatnie: Zdarzenie?) : AutoCloseable {
+    private var utrwalonyT = ostatnie?.t ?: 0L
+    val ostatni get() = ostatnie
+
+    fun dopisz(sesja: String, t: Long, tresc: Tresc): Zdarzenie {
+        val e = sprawdzZdarzenie(Zdarzenie(sesja, (ostatnie?.nr ?: 0) + 1, maxOf(t, ostatnie?.t ?: 0), tresc), ostatnie)
+        wy.write(wiersz(e))
+        ostatnie = e
+        if (tresc !is Polozenie && tresc !is Takt || e.t - utrwalonyT >= CO_ILE) { wy.fd.sync(); utrwalonyT = e.t }
+        return e
+    }
+
+    override fun close() { runCatching { wy.fd.sync() }; wy.close() }
+
+    companion object {
+        const val CO_ILE = 5_000L
+        fun nowy(plik: File): Dziennik { check(plik.createNewFile()) { "Ta sesja już ma dziennik." }; return Dziennik(plik, FileOutputStream(plik, true), null) }
+        // Ucięty ogon znika z pliku dopiero tutaj, przy świadomym wznowieniu. Uszkodzonego w środku pliku nie dotykamy.
+        fun wznow(plik: File): Pair<Dziennik, Odczyt> {
+            val o = odczytaj(plik.readBytes())
+            check(o.uszkodzony == null && o.zdarzenia.isNotEmpty()) { "Dziennik jest uszkodzony." }
+            val wy = FileOutputStream(plik, true)
+            if (o.uciety) { wy.channel.truncate(o.dobrychBajtow); wy.fd.sync() }
+            return Dziennik(plik, wy, o.zdarzenia.last()) to o
+        }
+    }
+}

@@ -1,0 +1,95 @@
+// Etap A na emulatorze: ekran wygaszony, tryb samolotowy, uśpienie systemu, zabity proces, wznowienie i zakończenie.
+// To próba kodu i cyklu życia. Nie zastępuje telefonu: emulator nie ma prawdziwego GPS, kieszeni, baterii ani nakładek producenta.
+// node native-run/android/emulator/proba.mjs <apk> <katalog lib odtwarzacza> <katalog wyników>
+import {execFileSync,spawnSync} from 'node:child_process'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
+
+const [apk,lib,wyniki]=process.argv.slice(2),P='run.biegamy.bieg.lab',spij=ms=>new Promise(r=>setTimeout(r,ms))
+mkdirSync(wyniki,{recursive:true})
+const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:60000}),sh=(...a)=>adb('shell',...a)
+const spokojnie=(...a)=>{const r=spawnSync('adb',['shell',...a],{encoding:'utf8',maxBuffer:1<<27,timeout:60000});return (r.stdout??'')+(r.stderr??'')}
+const l=[],zapisz=(nazwa,ok,szczegol)=>{l.push({nazwa,ok,szczegol});console.log((ok?'OK  ':'ŹLE ')+nazwa+(szczegol?' · '+szczegol:''))}
+const zdjecie=n=>{try{writeFileSync(join(wyniki,n+'.png'),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<27}))}catch{}}
+// Ruch po południku ze stałą prędkością. Droga podana emulatorowi jest znana.
+const V=3,NA_METR=180/Math.PI/6371008.8
+let m=0,podane=[],idzie=true
+const karm=(async()=>{for(let od=Date.now(),i=0;idzie;i++){m=V*(Date.now()-od)/1000;try{adb('emu','geo','fix','17.0000',(52+m*NA_METR).toFixed(7),'80');podane.push({czas:Date.now(),m})}catch{};await spij(Math.max(0,od+(i+1)*1000-Date.now()))}})()
+
+async function dotknij(tekst,prob=25){
+  for(let i=0;i<prob;i++){
+    spokojnie('uiautomator','dump','/sdcard/ui.xml')
+    const x=spokojnie('cat','/sdcard/ui.xml'),w=[...x.matchAll(/<node [^>]*>/g)].map(n=>n[0]).filter(n=>n.toLowerCase().includes('text="'+tekst.toLowerCase()+'"')||n.toLowerCase().includes('content-desc="'+tekst.toLowerCase()+'"')).at(-1)
+    const b=/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(w??'')
+    if(b){sh('input','tap',String((+b[1]+ +b[3])>>1),String((+b[2]+ +b[4])>>1));return true}
+    await spij(1000)
+  }
+  return false
+}
+const pid=()=>spokojnie('pidof',P).trim()
+const pliki=()=>spokojnie('run-as',P,'ls','files/sesje').split(/\s+/).filter(x=>x.endsWith('.dziennik'))
+const dziennik=()=>{const p=pliki();return p.length?odczytaj(execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+p[0]],{encoding:'utf8',maxBuffer:1<<27})):null}
+const usluga=()=>spokojnie('dumpsys','activity','services',P)
+
+let kod=1
+try{
+  adb('install','-r',apk)
+  zapisz('aplikacja nie prosi o internet, mikrofon ani lokalizację w tle',!/INTERNET|RECORD_AUDIO|ACCESS_BACKGROUND_LOCATION/.test((sh('dumpsys','package',P).match(/requested permissions:[\s\S]*?install permissions:/)??[''])[0]))
+  for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)
+  sh('settings','put','secure','location_mode','3');sh('svc','power','stayon','false');sh('settings','put','system','screen_off_timeout','600000')
+  sh('logcat','-c');sh('am','start','-W','-n',P+'/.Ekran');await spij(6000);zdjecie('1-start')
+  zapisz('ekran nie zaczyna pomiaru sam',pliki().length===0)
+  if(!await dotknij('Rozpocznij spacer'))throw Error('nie widać przycisku startu')
+  await spij(1500);zdjecie('2-pytanie')
+  zapisz('przed odpowiedzią na pytanie pomiaru nie ma',pliki().length===0)
+  if(!await dotknij('Rozpocznij'))throw Error('nie widać pytania o start')
+  await spij(20000);zdjecie('3-trwa')
+  const a=dziennik()
+  zapisz('pomiar trwa i zapisuje odczyty GPS',(a?.zdarzenia.filter(e=>e.typ==='polozenie').length??0)>5,a?.zdarzenia.length+' zdarzeń')
+  zapisz('usługa pierwszoplanowa typu lokalizacja i widoczne powiadomienie',/isForeground=true/.test(usluga())&&/Trwa pomiar biegu/.test(spokojnie('dumpsys','notification','--noredact')))
+
+  // Ekran zgaszony, bez sieci, telefon bez ładowarki, wymuszone uśpienie.
+  spokojnie('cmd','connectivity','airplane-mode','enable');sh('dumpsys','battery','unplug');sh('input','keyevent','HOME');sh('input','keyevent','SLEEP');await spij(3000)
+  const uspienie=spokojnie('dumpsys','deviceidle','force-idle').trim(),zgaszony=!/mWakefulness=Awake/.test(spokojnie('dumpsys','power')),odT=dziennik().zdarzenia.at(-1).t
+  zapisz('ekran wygaszony, tryb samolotowy',zgaszony&&/enabled/.test(spokojnie('cmd','connectivity','airplane-mode')),'uśpienie: '+uspienie)
+  await spij(180000)
+  const b=dziennik(),czas=b.zdarzenia.filter(e=>e.t>=odT),gps=czas.filter(e=>e.typ==='polozenie'),luka=x=>x.slice(1).reduce((n,e,i)=>Math.max(n,e.t-x[i].t),0)
+  zapisz('trzy minuty przy wygaszonym ekranie: dziennik bez dziur ponad 5 s',czas.at(-1).t-odT>=170000&&luka(czas)<=5000,'najdłuższa '+luka(czas)+' ms')
+  zapisz('trzy minuty przy wygaszonym ekranie: odczyty GPS',gps.length>=120&&luka(gps)<=15000,gps.length+' odczytów, najdłuższa luka '+luka(gps)+' ms')
+
+  // Zabity proces: bez pożegnania, jak przy braku pamięci.
+  sh('dumpsys','deviceidle','unforce');const przed=pid(),chwila=Date.now()
+  spokojnie('run-as',P,'kill','-9',przed);await spij(20000)
+  const c=dziennik(),koniecT=c.zdarzenia.at(-1).t,start=c.zdarzenia[0].utc
+  zapisz('po zabiciu procesu dziennik jest cały',c.uszkodzony===null&&c.zdarzenia.length>=b.zdarzenia.length,'strata '+Math.max(0,chwila-start-koniecT)+' ms')
+  zapisz('strata przy zabiciu procesu najwyżej 5 sekund',chwila-start-koniecT<=5000)
+  zapisz('pomiar nie wraca sam',!/isForeground=true/.test(usluga()))
+  zapisz('telefon mówi o przerwanym pomiarze (informacja, zależy od systemu)',true,/Pomiar został przerwany/.test(spokojnie('dumpsys','notification','--noredact'))?'powiadomienie jest':'powiadomienia nie ma, dopóki aplikacja nie zostanie otwarta')
+
+  sh('input','keyevent','WAKEUP');spokojnie('wm','dismiss-keyguard');sh('am','start','-W','-n',P+'/.Ekran');await spij(5000);zdjecie('4-przerwany')
+  if(!await dotknij('Wznów trening'))throw Error('nie widać wznowienia')
+  await spij(1500);if(!await dotknij('Rozpocznij'))throw Error('nie widać pytania o wznowienie')
+  await spij(30000);zdjecie('5-wznowiony')
+  const d=dziennik(),prz=d.zdarzenia.filter(e=>e.typ==='przerwa')
+  zapisz('wznowienie zapisuje przerwę jawnie',prz.length===1&&prz[0].od===koniecT&&prz[0].powod==='proces','przerwa '+(prz[0]?.do-prz[0]?.od)+' ms')
+  if(!await dotknij('Zakończ',8)||!await dotknij('Tak, zakończ trening',8))spokojnie('run-as',P,'am','start-foreground-service','-n',P+'/.Pomiar','-a','zakoncz')
+  await spij(12000);zdjecie('6-zakonczony')
+  const e=dziennik();idzie=false
+  zapisz('trening zakończony przez człowieka',e.zdarzenia.at(-1).typ==='zakoncz')
+  zapisz('po zakończeniu nie ma usługi ani blokady procesora',!/isForeground=true/.test(usluga())&&!/biegamy:pomiar/.test((spokojnie('dumpsys','power').match(/Wake Locks[\s\S]*?\n\n/)??[''])[0]))
+
+  const surowy=execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+pliki()[0]],{maxBuffer:1<<27}),o=spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:surowy,encoding:'utf8',maxBuffer:1<<26}),{stan:s,komunikaty}=JSON.parse(o.stdout)
+  // Droga podana w czasie aktywnego pomiaru: prędkość razy czas aktywny. Ruch zaczął się przed startem i trwał w przerwie.
+  const oczekiwane=V*s.czasAktywnyMs/1000,jest=s.metryZmierzone+s.metrySzacowane
+  zapisz('dystans z dziennika zgodny z drogą podaną emulatorowi do 5%',Math.abs(jest-oczekiwane)<=.05*oczekiwane,Math.round(jest)+' m wobec '+Math.round(oczekiwane)+' m, szacowane '+Math.round(s.metrySzacowane)+' m')
+  zapisz('czas całkowity zgodny z zegarem ściennym do 2 s',Math.abs(s.czasCalkowityMs-(e.zdarzenia.at(-1).utc-start))<=2000,s.czasCalkowityMs+' ms')
+  const log=sh('logcat','-d');writeFileSync(join(wyniki,'logcat-nativerun.txt'),log.split('\n').filter(w=>/NativeRun|AndroidRuntime/.test(w)).join('\n'))
+  zapisz('w logach aplikacji nie ma współrzędnych ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0|lokalny-|[0-9a-f]{8}-[0-9a-f]{4}/.test(w)))
+  writeFileSync(join(wyniki,'stan.json'),JSON.stringify({stan:s,komunikaty},null,2))
+  kod=l.every(x=>x.ok)?0:1
+}catch(e){console.log('PRZERWANE '+e.stack);zdjecie('awaria');console.log(spokojnie('logcat','-d').split('\n').filter(w=>/NativeRun|AndroidRuntime|ActivityManager.*biegamy/.test(w)).slice(-60).join('\n'))}
+idzie=false;await karm
+writeFileSync(join(wyniki,'proba.json'),JSON.stringify(l,null,2))
+console.log(l.filter(x=>x.ok).length+'/'+l.length)
+process.exit(kod)

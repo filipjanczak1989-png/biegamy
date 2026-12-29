@@ -37,7 +37,7 @@ flowchart TD
 
 Najważniejsze decyzje:
 
-1. **Silnik w czystym Kotlinie, nie w WebView.** Prototyp Czesław Next liczył bieg w ukrytym WebView wewnątrz usługi. Jego własny opis nazywa to ryzykiem: system może zatrzymać renderer. Zasada tej operacji mówi, że trening nie może od WebView zależeć, więc ta część odpada.
+1. **Silnik w czystym Kotlinie, nie w WebView.** Dawny prototyp (`czeslaw-next`) liczył bieg w ukrytym WebView wewnątrz usługi. Jego własny opis nazywa to ryzykiem: system może zatrzymać renderer. Zasada tej operacji mówi, że trening nie może od WebView zależeć, więc ta część odpada.
 2. **Dziennik zdarzeń zamiast zapisu stanu.** Prototyp zapisywał sumy co 10 sekund w ustawieniach aplikacji. Dziennik da się policzyć od nowa po poprawce silnika i sprawdzić niezależnie.
 3. **Jeden silnik produktu, niezależny wzorzec w JavaScript.** Klaudiusz Cloud pisze wzorzec z definicji, tak jak kalkulator w Every Second Counts. Oba muszą zgadzać się z wektorami policzonymi na kartce.
 4. **Przerwa w działaniu jest jawna.** Po zabiciu procesu człowiek decyduje: wznów, zakończ i zapisz albo usuń. Android nie pozwala uruchomić pomiaru lokalizacji z tła, więc nie obiecujemy, że bieg sam ruszy dalej.
