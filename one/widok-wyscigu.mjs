@@ -50,6 +50,18 @@ export function planStartu(b,w,zapisany,{el,przycisk,lista,api},odswiez,{cel,dzi
   const e=el(d,'details','','reczny')
   el(e,'summary',zapisany?'Zmień plan startu':'Ułóż plan startu')
   const r=el(e,'div','','wiersz'),p=pole(r,el),priorytet=lista(r,'Ważność',Object.entries(PRIORYTETY).map(([k,n])=>[k,k+' · '+n]),x.priorytet)
+  if(x.priorytet!=='C'){
+    const skrot=el(d,'button','Ustaw jako start treningowy')
+    skrot.type='button'
+    e.before(skrot)
+    skrot.onclick=()=>{
+      e.open=true
+      priorytet.value='C'
+      priorytet.dispatchEvent(new Event('input',{bubbles:true}))
+      priorytet.dispatchEvent(new Event('change',{bubbles:true}))
+      priorytet.focus()
+    }
+  }
   const strategia=lista(r,'Strategia',Object.entries(STRATEGIE).map(([k,n])=>[k,n.nazwa]),x.strategia),rozrzut=p('Różnica tempa między początkiem i końcem (%)','number',{min:0,max:20,step:1,value:x.rozrzut,required:true}),limit=poleCzasu(r,'Limit czasu organizatora (opcjonalny)',x.limit,{el})
   const tekst=(n,v,o)=>{const t=el(el(e,'label',n),'textarea');Object.assign(t,{rows:3,value:v,...o});return t}
   const punkty=tekst('Punkty na trasie, jeden w wierszu: km; nazwa; postój w min; metry w górę od poprzedniego; jedzenie',x.punkty.map(v=>[(v.metr/1000).toLocaleString('pl-PL',{maximumFractionDigits:3,useGrouping:false}),v.nazwa,v.postoj/60,v.wGore,v.jedzenie].join('; ')).join('\n'),{maxLength:2500,placeholder:'12,5; Schronisko; 3; 450; żel i woda'})

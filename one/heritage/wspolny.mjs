@@ -616,6 +616,9 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       stan=await strona()
     }
   }
+  if(root.pf&&['Profil','Społeczność'].includes(typ)){
+    root.filtrOsob={szukaj,po,autor:filtr.autor,osoba:filtr.osoba}
+  }
   function strony(){
     const pasek=el(root,'div','','wiersz')
     if(po)przycisk(pasek,'Pierwsza strona',()=>otworz({szukaj,autor:filtr.autor}))
@@ -852,7 +855,12 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     }
     await treningi()
   }
-  const wpisy=filtr.autor?stan.wpisy.filter(w=>w.autor===filtr.autor):stan.wpisy
+  let wpisy=filtr.autor?stan.wpisy.filter(w=>w.autor===filtr.autor):stan.wpisy
+  if(root.pf&&ja&&stan.mozePisac&&!po&&!szukaj&&!filtr.autor&&!szukany&&!tablica?.id){
+    const znajomi=new Set(stan.osoby.filter(o=>o.znajomy).map(o=>o.id))
+    const i=wpisy.findIndex(w=>!w.ukryty&&w.rodzaj==='trening'&&znajomi.has(w.autor))
+    if(i>0)wpisy=[wpisy[i],...wpisy.slice(0,i),...wpisy.slice(i+1)]
+  }
   if(!wpisy.length&&ja)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:filtr.autor?'Na tej stronie nie ma wpisów tej osoby.':szukaj?'Zmień szukane słowo.':'Otwórz Znajomych, wyszukaj profil i wyślij zaproszenie. Po przyjęciu zobaczysz tu udostępnione wpisy.',akcje:root.pf?(szukaj?[['Wszystkie wpisy',()=>otworz(null)]]:[['Znajdź znajomych',()=>idz('Profil')]]):[]},przycisk)
   const osoba=(a,o,id)=>{
     if(!root.pf||o.autor===stan.kto)return

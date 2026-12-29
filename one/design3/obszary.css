@@ -284,3 +284,5 @@
  :root body:has(main.pf)>header:has(.pf-account)>span{flex:0 0 auto;max-width:min(8em,100%);overflow-wrap:anywhere}
  :root body:has(main.pf)>header:has(.pf-account)>nav{min-width:max-content}
 }
+main.pf .pf-add .dr-tempo{grid-column:1/-1;font-weight:700;font-variant-numeric:tabular-nums}
+main.pf .pf-add .dr-tempo:empty{display:none}

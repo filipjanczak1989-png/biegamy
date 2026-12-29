@@ -257,6 +257,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
     pozycja.strona=od
+    if(root.pf&&!cel)root.stronaDziennika=od
     naEkranie=r.wpisy
     const karty=[]
     for(const w of r.wpisy){
