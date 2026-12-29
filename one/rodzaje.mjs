@@ -37,14 +37,46 @@ export const CZESC=70
 export const czesciowo=j=>j.stan==='wykonany'&&(j.wykonanie?.procent?.metry??j.wykonanie?.procent?.sekundy??100)<=CZESC
 // Tempo jednego biegu: z czasu w ruchu, gdy zegarek go podał, a inaczej z całego czasu. Rekord liczy się zawsze z całego czasu.
 export const tempoBiegu=w=>(w.ruch>0?w.ruch:w.czas)/w.metry*1000
-// Czas ruchu jest pomiarem tylko wtedy, gdy jest liczbą większą od zera i nie przekracza czasu całkowitego. Zero, brak i błąd znaczą to samo: pomiaru nie ma.
-export const zmierzonyRuch=w=>Number.isFinite(w.ruch)&&w.ruch>0&&!(w.czas>0&&w.ruch>w.czas)
-// Sekundy treningu do sum: czas ruchu, gdy jest zmierzony, a inaczej czas całkowity. Ta sama zasada co w tempie jednego biegu.
-export const sekundyTreningu=w=>zmierzonyRuch(w)?w.ruch:w.czas
+// Pomiar sportowy w obliczeniach. Pole jest liczbą do użycia albo go nie ma: tekst, NaN, Infinity, wartość ujemna i wartość ponad granicę
+// nie wchodzą do żadnej sumy i nie zamieniają się po cichu w pomiar. wadyPomiaru mówi, które pola odrzucono.
+const liczba=x=>typeof x==='number'&&Number.isFinite(x)
+export const GRANICE_POMIARU=Object.freeze({metry:10000000,sekundy:366*86400})
+export const metryTreningu=w=>liczba(w.metry)&&w.metry>0&&w.metry<=GRANICE_POMIARU.metry?w.metry:null
+export const czasTreningu=w=>liczba(w.czas)&&w.czas>0&&w.czas<=GRANICE_POMIARU.sekundy?w.czas:null
+// Czas ruchu jest pomiarem, gdy jest liczbą większą od zera i nie większą od czasu całkowitego. Zero, null i brak pola to brak pomiaru.
+export const zmierzonyRuch=w=>liczba(w.ruch)&&w.ruch>0&&w.ruch<=GRANICE_POMIARU.sekundy&&!(czasTreningu(w)!==null&&w.ruch>w.czas)
+export const ruchTreningu=w=>zmierzonyRuch(w)?w.ruch:null
+// Sekundy do sum (RCII-03): czas ruchu, gdy jest zmierzony, a inaczej czas całkowity. null: wpis nie ma czasu.
+export const sekundyTreningu=w=>ruchTreningu(w)??czasTreningu(w)
+export const wadyPomiaru=w=>[
+  ...(w.metry!=null&&!(liczba(w.metry)&&w.metry>=0&&w.metry<=GRANICE_POMIARU.metry)?['dystans']:[]),
+  ...(w.czas!=null&&w.czas!==0&&czasTreningu(w)===null?['czas']:[]),
+  ...(w.ruch!=null&&w.ruch!==0&&!zmierzonyRuch(w)?['ruch']:[])]
 // Sumy do tempa okresu (RC8-01): suma czasów przez sumę dystansów tych samych biegów, nigdy średnia temp. Liczą się biegi z dystansem i czasem.
 // wRuchu: osobno biegi, które mają pomiar czasu w ruchu (większy od zera i nie dłuższy od całego czasu), z ich własnym dystansem i całym czasem.
 // Bieg bez takiego pomiaru nie dokłada do tempa w ruchu swojego całego czasu.
+const razem=(l,f)=>l.reduce((n,w)=>n+f(w),0)
 export const tempoOkresu=wpisy=>{
-  const l=wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0),r=l.filter(zmierzonyRuch),suma=(x,k)=>x.reduce((n,w)=>n+w[k],0)
+  const l=wpisy.filter(w=>w.grupa==='bieg'&&metryTreningu(w)!==null&&czasTreningu(w)!==null),r=l.filter(zmierzonyRuch),POLE={metry:metryTreningu,czas:czasTreningu,ruch:ruchTreningu},suma=(x,k)=>x.reduce((n,w)=>n+POLE[k](w),0)
   return {biegow:l.length,metry:suma(l,'metry'),czas:suma(l,'czas'),wRuchu:{biegow:r.length,metry:suma(r,'metry'),czas:suma(r,'czas'),sekundy:suma(r,'ruch')}}
+}
+// Tempo jednego biegu z odczytanego pomiaru: null, gdy nie ma dystansu albo czasu. tempoBiegu zostaje dla wpisów już sprawdzonych przy zapisie.
+export const tempoZPomiaru=w=>{const m=metryTreningu(w),s=sekundyTreningu(w);return m!==null&&s!==null?s*1000/m:null}
+// Kontrakt tempa zbioru biegów (U-02). Trzy tempa stoją osobno i każde niesie biegi, dystans i sekundy, z których powstało:
+// calkowite z czasu całkowitego wszystkich biegów; wRuchu tylko z biegów z pomiarem czasu ruchu, na ich własnym dystansie;
+// zastepcze to dotychczasowe tempo (ruch tam, gdzie zmierzony, reszta z czasu całkowitego) z nazwaną podstawą: 'ruch', 'calosc' albo 'mieszana'.
+// Sumy liczone w setnych sekundy i milimetrach, tempo zaokrąglone raz, na końcu.
+const setne=x=>Math.round(x*100),mm=x=>Math.round(x*1000)
+export function pomiarTempa(wpisy){
+  const b=wpisy.filter(w=>w.grupa==='bieg'),l=b.filter(w=>metryTreningu(w)!==null&&czasTreningu(w)!==null),r=l.filter(zmierzonyRuch),bez=l.filter(w=>!zmierzonyRuch(w)),wadliwe=b.map(wadyPomiaru).filter(x=>x.length)
+  const M=x=>razem(x,w=>mm(metryTreningu(w))),C=x=>razem(x,w=>setne(czasTreningu(w))),S=x=>razem(x,w=>setne(sekundyTreningu(w))),tempo=(cs,m)=>m>0?Math.round(cs*10000/m):null
+  return {biegow:b.length,
+    calkowite:{biegow:l.length,metry:M(l)/1000,sekundy:C(l)/100,tempo:tempo(C(l),M(l))},
+    wRuchu:{biegow:r.length,metry:M(r)/1000,sekundy:S(r)/100,sekundyCalkowite:C(r)/100,tempo:tempo(S(r),M(r))},
+    postoje:{biegow:r.filter(w=>w.ruch<w.czas).length,sekundy:(C(r)-S(r))/100},
+    zastepcze:{biegow:l.length,metry:M(l)/1000,sekundy:S(l)/100,tempo:tempo(S(l),M(l)),podstawa:!l.length?null:!bez.length?'ruch':!r.length?'calosc':'mieszana'},
+    bezPomiaruRuchu:{biegow:bez.length,metry:M(bez)/1000},
+    kompletnosc:{biegowZPomiarem:r.length,biegow:l.length,metryZPomiarem:M(r)/1000,metry:M(l)/1000,pelna:l.length>0&&!bez.length},
+    pominiete:{bezDystansu:b.filter(w=>metryTreningu(w)===null).length,bezCzasu:b.filter(w=>metryTreningu(w)!==null&&czasTreningu(w)===null).length},
+    odrzucone:{ile:wadliwe.length,pola:Object.fromEntries(['dystans','czas','ruch'].map(p=>[p,wadliwe.filter(x=>x.includes(p)).length]))}}
 }

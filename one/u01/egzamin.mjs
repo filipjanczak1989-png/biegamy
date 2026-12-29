@@ -39,7 +39,10 @@ export function obliczenia(){
     z('tempo każdego biegu (s/km, przed zaokrągleniem)',b.filter(w=>w.metry>0&&dziennikowy(w)).map(w=>W.sekundy(w)/w.metry*1000),()=>b.filter(w=>w.metry>0&&dziennikowy(w)).map(tempoBiegu))
     if(b.every(dziennikowy)){const d=b.map(w=>({...w,ruch:w.ruch??null}));z('podsumowanie dziennika: czas ruchu, tempo w ruchu, km/h',W.raport(d),()=>podsumujImporty(d))}
     else wiersz(l,p.nr,p.nazwa,'obliczenia','podsumowanie dziennika','nie dotyczy: dziennik odrzuca taki zapis','nie dotyczy: dziennik odrzuca taki zapis')
-    const czysty=p.wpisy.map(bezPola),obraz=w=>[forma.profil(w,W.DZIS),okresy({wpisy:w,dzis:W.DZIS,skala:'tydzien',ile:20}),okresy({wpisy:w,dzis:W.DZIS,skala:'miesiac',ile:3}),forma.tygodnie(w,W.DZIS),forma.forma(w,[],W.DZIS)]
+    // Egzamin III dodał licznik odrzuconych pól (pomiarSpokojnych.odrzucone). Zły czas ruchu liczy się w nim jako odrzucenie, a brak pola nie,
+    // więc ten jeden licznik wypada z porównania. Każda liczba sportowa dalej musi być taka sama.
+    const bezLicznika=x=>JSON.parse(JSON.stringify(x,(k,v)=>k==='odrzucone'?undefined:v))
+    const czysty=p.wpisy.map(bezPola),obraz=w=>bezLicznika([forma.profil(w,W.DZIS),okresy({wpisy:w,dzis:W.DZIS,skala:'tydzien',ile:20}),okresy({wpisy:w,dzis:W.DZIS,skala:'miesiac',ile:3}),forma.tygodnie(w,W.DZIS),forma.forma(w,[],W.DZIS)])
     z('to samo co zapis bez pola „ruch”',proba(()=>obraz(czysty)),()=>obraz(p.wpisy))
   }
   // Rozkład intensywności i forma potrzebują dłuższej historii niż trzy biegi.

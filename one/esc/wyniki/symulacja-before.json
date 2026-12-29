@@ -1,0 +1,478 @@
+{
+ "sprawdzen": 74,
+ "zgodnych": 18,
+ "zdarzenia": {
+  "Filip": {
+   "biegi zapisane": 78,
+   "wycofania": 5,
+   "powtórzenia rozpoznane": 6,
+   "aktywności poza biegiem": 14,
+   "korekty dystansu": 3,
+   "korekty czasu": 3,
+   "restarty serwera": 1,
+   "wycofania z przywróceniem": 2
+  },
+  "Kasia": {
+   "aktywności poza biegiem": 29,
+   "biegi zapisane": 64,
+   "wycofania z przywróceniem": 4,
+   "powtórzenia rozpoznane": 1,
+   "wycofania": 2,
+   "korekty czasu": 1,
+   "korekty dystansu": 4,
+   "restarty serwera": 1
+  }
+ },
+ "liczby": {
+  "Filip": {
+   "wpisow": 92,
+   "aktywnych": 87,
+   "biegow": 73,
+   "km": 702.877,
+   "zakres": {
+    "biegow": 73,
+    "calkowite": {
+     "biegow": 73,
+     "metry": 702877,
+     "sekundy": 197014,
+     "tempo": 280
+    },
+    "wRuchu": {
+     "biegow": 46,
+     "metry": 454477,
+     "sekundy": 121172,
+     "sekundyCalkowite": 126090,
+     "tempo": 267
+    },
+    "postoje": {
+     "biegow": 43,
+     "sekundy": 4918
+    },
+    "zastepcze": {
+     "biegow": 73,
+     "metry": 702877,
+     "sekundy": 192096,
+     "tempo": 273,
+     "podstawa": "mieszana"
+    },
+    "bezPomiaruRuchu": {
+     "biegow": 27,
+     "metry": 248400
+    },
+    "kompletnosc": {
+     "biegowZPomiarem": 46,
+     "biegow": 73,
+     "metryZPomiarem": 454477,
+     "metry": 702877,
+     "pelna": false
+    },
+    "pominiete": {
+     "bezDystansu": 0,
+     "bezCzasu": 0
+    },
+    "odrzucone": {
+     "ile": 0,
+     "pola": {
+      "dystans": 0,
+      "czas": 0,
+      "ruch": 0
+     }
+    }
+   }
+  },
+  "Kasia": {
+   "wpisow": 93,
+   "aktywnych": 91,
+   "biegow": 62,
+   "km": 359.077,
+   "zakres": {
+    "biegow": 62,
+    "calkowite": {
+     "biegow": 62,
+     "metry": 359077,
+     "sekundy": 138047,
+     "tempo": 384
+    },
+    "wRuchu": {
+     "biegow": 38,
+     "metry": 227627,
+     "sekundy": 85579,
+     "sekundyCalkowite": 89127,
+     "tempo": 376
+    },
+    "postoje": {
+     "biegow": 31,
+     "sekundy": 3548
+    },
+    "zastepcze": {
+     "biegow": 62,
+     "metry": 359077,
+     "sekundy": 134499,
+     "tempo": 375,
+     "podstawa": "mieszana"
+    },
+    "bezPomiaruRuchu": {
+     "biegow": 24,
+     "metry": 131450
+    },
+    "kompletnosc": {
+     "biegowZPomiarem": 38,
+     "biegow": 62,
+     "metryZPomiarem": 227627,
+     "metry": 359077,
+     "pelna": false
+    },
+    "pominiete": {
+     "bezDystansu": 0,
+     "bezCzasu": 0
+    },
+    "odrzucone": {
+     "ile": 0,
+     "pola": {
+      "dystans": 0,
+      "czas": 0,
+      "ruch": 0
+     }
+    }
+   }
+  }
+ },
+ "niezgodne": [
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-10-12",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":47750,\"czas\":13609,\"bezDystansu\":0,\"najdluzszy\":19250},null,{\"punkty\":631,\"treningi\":6,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":3060},{\"biegow\":1,\"calkowite\":{\"biegow\":1,\"metry\":9850,\"sekundy\":2871,\"tempo\":291},\"wRuchu\":{\"biegow\":0,\"metry\":0,\"sekundy\":0,\"sekundyCalkowite\":0,\"tempo\":null},\"postoje\":{\"biegow\":0,\"sekundy\":0},\"zastepcze\":{\"biegow\":1,\"metry\":9850,\"sekundy\":2871,\"tempo\":291,\"podstawa\":\"calosc\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":9850},\"kompletnosc\":{\"biegowZPomiarem\":0,\"biegow\":1,\"metryZPomiarem\":0,\"metry\":9850,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzas",
+   "wynik": "[{\"ile\":5,\"metry\":47750,\"czas\":13609,\"bezDystansu\":0,\"najdluzszy\":19250},null,{\"punkty\":631,\"treningi\":6,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":3060},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-10-19",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":7,\"metry\":57400,\"czas\":15826,\"bezDystansu\":0,\"najdluzszy\":18850},{\"biegow\":3,\"tempo\":278},{\"punkty\":641,\"treningi\":7,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":19200,\"sekundy\":5360,\"tempo\":279},\"wRuchu\":{\"biegow\":1,\"metry\":4000,\"sekundy\":1140,\"sekundyCalkowite\":1170,\"tempo\":285},\"postoje\":{\"biegow\":1,\"sekundy\":30},\"zastepcze\":{\"biegow\":3,\"metry\":19200,\"sekundy\":5330,\"tempo\":278,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":15200},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":3,\"metryZPomiarem\":4000,\"metry\":19200,\"pelna\":false},\"p",
+   "wynik": "[{\"ile\":7,\"metry\":57400,\"czas\":15826,\"bezDystansu\":0,\"najdluzszy\":18850},{\"biegow\":3,\"tempo\":278},{\"punkty\":641,\"treningi\":7,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-10-26",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":7,\"metry\":61250,\"czas\":16908,\"bezDystansu\":0,\"najdluzszy\":18600},{\"biegow\":3,\"tempo\":282},{\"punkty\":762,\"treningi\":8,\"bezPunktow\":0,\"dni\":6},{\"ile\":1,\"czas\":5700},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":23500,\"sekundy\":6793,\"tempo\":289},\"wRuchu\":{\"biegow\":3,\"metry\":23500,\"sekundy\":6625,\"sekundyCalkowite\":6793,\"tempo\":282},\"postoje\":{\"biegow\":2,\"sekundy\":168},\"zastepcze\":{\"biegow\":3,\"metry\":23500,\"sekundy\":6625,\"tempo\":282,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":3,\"metryZPomiarem\":23500,\"metry\":23500,\"pelna\":true},\"pomi",
+   "wynik": "[{\"ile\":7,\"metry\":61250,\"czas\":16908,\"bezDystansu\":0,\"najdluzszy\":18600},{\"biegow\":3,\"tempo\":282},{\"punkty\":762,\"treningi\":8,\"bezPunktow\":0,\"dni\":6},{\"ile\":1,\"czas\":5700},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-11-02",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":4,\"metry\":46650,\"czas\":13239,\"bezDystansu\":0,\"najdluzszy\":19400},null,{\"punkty\":553,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":3420},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":19000,\"sekundy\":5344,\"tempo\":281},\"wRuchu\":{\"biegow\":1,\"metry\":9950,\"sekundy\":2775,\"sekundyCalkowite\":2815,\"tempo\":279},\"postoje\":{\"biegow\":1,\"sekundy\":40},\"zastepcze\":{\"biegow\":2,\"metry\":19000,\"sekundy\":5304,\"tempo\":279,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":9050},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":2,\"metryZPomiarem\":9950,\"metry\":19000,\"pelna\":false},\"pominiete\":{\"bezDys",
+   "wynik": "[{\"ile\":4,\"metry\":46650,\"czas\":13239,\"bezDystansu\":0,\"najdluzszy\":19400},null,{\"punkty\":553,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":3420},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-11-09",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":6,\"metry\":58700,\"czas\":15660,\"bezDystansu\":0,\"najdluzszy\":19350},null,{\"punkty\":747,\"treningi\":9,\"bezPunktow\":0,\"dni\":7},{\"ile\":3,\"czas\":8280},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":18700,\"sekundy\":5251,\"tempo\":281},\"wRuchu\":{\"biegow\":2,\"metry\":18700,\"sekundy\":5040,\"sekundyCalkowite\":5251,\"tempo\":270},\"postoje\":{\"biegow\":2,\"sekundy\":211},\"zastepcze\":{\"biegow\":2,\"metry\":18700,\"sekundy\":5040,\"tempo\":270,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":2,\"biegow\":2,\"metryZPomiarem\":18700,\"metry\":18700,\"pelna\":true},\"pominiete\":{\"bezDystansu",
+   "wynik": "[{\"ile\":6,\"metry\":58700,\"czas\":15660,\"bezDystansu\":0,\"najdluzszy\":19350},null,{\"punkty\":747,\"treningi\":9,\"bezPunktow\":0,\"dni\":7},{\"ile\":3,\"czas\":8280},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-11-16",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":4,\"metry\":35450,\"czas\":9334,\"bezDystansu\":0,\"najdluzszy\":10150},null,{\"punkty\":421,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":2220},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":19350,\"sekundy\":5515,\"tempo\":285},\"wRuchu\":{\"biegow\":1,\"metry\":9200,\"sekundy\":2516,\"sekundyCalkowite\":2653,\"tempo\":273},\"postoje\":{\"biegow\":1,\"sekundy\":137},\"zastepcze\":{\"biegow\":2,\"metry\":19350,\"sekundy\":5378,\"tempo\":278,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":10150},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":2,\"metryZPomiarem\":9200,\"metry\":19350,\"pelna\":false},\"pominiete\":{\"bezDy",
+   "wynik": "[{\"ile\":4,\"metry\":35450,\"czas\":9334,\"bezDystansu\":0,\"najdluzszy\":10150},null,{\"punkty\":421,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":2220},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-11-23",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":3,\"metry\":37500,\"czas\":10407,\"bezDystansu\":0,\"najdluzszy\":19100},null,{\"punkty\":483,\"treningi\":4,\"bezPunktow\":0,\"dni\":3},{\"ile\":1,\"czas\":3600},{\"biegow\":1,\"calkowite\":{\"biegow\":1,\"metry\":10000,\"sekundy\":2772,\"tempo\":277},\"wRuchu\":{\"biegow\":1,\"metry\":10000,\"sekundy\":2709,\"sekundyCalkowite\":2772,\"tempo\":271},\"postoje\":{\"biegow\":1,\"sekundy\":63},\"zastepcze\":{\"biegow\":1,\"metry\":10000,\"sekundy\":2709,\"tempo\":271,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":1,\"metryZPomiarem\":10000,\"metry\":10000,\"pelna\":true},\"pominiete\":{\"bezDystansu\"",
+   "wynik": "[{\"ile\":3,\"metry\":37500,\"czas\":10407,\"bezDystansu\":0,\"najdluzszy\":19100},null,{\"punkty\":483,\"treningi\":4,\"bezPunktow\":0,\"dni\":3},{\"ile\":1,\"czas\":3600},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-11-30",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":6,\"metry\":58500,\"czas\":15752,\"bezDystansu\":0,\"najdluzszy\":18800},{\"biegow\":3,\"tempo\":276},{\"punkty\":640,\"treningi\":6,\"bezPunktow\":0,\"dni\":5},{\"ile\":0,\"czas\":0},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":23550,\"sekundy\":6808,\"tempo\":289},\"wRuchu\":{\"biegow\":3,\"metry\":23550,\"sekundy\":6493,\"sekundyCalkowite\":6808,\"tempo\":276},\"postoje\":{\"biegow\":3,\"sekundy\":315},\"zastepcze\":{\"biegow\":3,\"metry\":23550,\"sekundy\":6493,\"tempo\":276,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":3,\"metryZPomiarem\":23550,\"metry\":23550,\"pelna\":true},\"pominie",
+   "wynik": "[{\"ile\":6,\"metry\":58500,\"czas\":15752,\"bezDystansu\":0,\"najdluzszy\":18800},{\"biegow\":3,\"tempo\":276},{\"punkty\":640,\"treningi\":6,\"bezPunktow\":0,\"dni\":5},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-12-07",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":49950,\"czas\":13444,\"bezDystansu\":0,\"najdluzszy\":19250},null,{\"punkty\":637,\"treningi\":6,\"bezPunktow\":0,\"dni\":6},{\"ile\":1,\"czas\":2640},{\"biegow\":1,\"calkowite\":{\"biegow\":1,\"metry\":9700,\"sekundy\":2753,\"tempo\":284},\"wRuchu\":{\"biegow\":1,\"metry\":9700,\"sekundy\":2668,\"sekundyCalkowite\":2753,\"tempo\":275},\"postoje\":{\"biegow\":1,\"sekundy\":85},\"zastepcze\":{\"biegow\":1,\"metry\":9700,\"sekundy\":2668,\"tempo\":275,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":1,\"metryZPomiarem\":9700,\"metry\":9700,\"pelna\":true},\"pominiete\":{\"bezDystansu\":0,\"b",
+   "wynik": "[{\"ile\":5,\"metry\":49950,\"czas\":13444,\"bezDystansu\":0,\"najdluzszy\":19250},null,{\"punkty\":637,\"treningi\":6,\"bezPunktow\":0,\"dni\":6},{\"ile\":1,\"czas\":2640},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-12-14",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":6,\"metry\":58150,\"czas\":16046,\"bezDystansu\":0,\"najdluzszy\":19150},null,{\"punkty\":690,\"treningi\":8,\"bezPunktow\":0,\"dni\":5},{\"ile\":2,\"czas\":3420},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":19200,\"sekundy\":5464,\"tempo\":285},\"wRuchu\":{\"biegow\":2,\"metry\":19200,\"sekundy\":5280,\"sekundyCalkowite\":5464,\"tempo\":275},\"postoje\":{\"biegow\":2,\"sekundy\":184},\"zastepcze\":{\"biegow\":2,\"metry\":19200,\"sekundy\":5280,\"tempo\":275,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":2,\"biegow\":2,\"metryZPomiarem\":19200,\"metry\":19200,\"pelna\":true},\"pominiete\":{\"bezDystansu",
+   "wynik": "[{\"ile\":6,\"metry\":58150,\"czas\":16046,\"bezDystansu\":0,\"najdluzszy\":19150},null,{\"punkty\":690,\"treningi\":8,\"bezPunktow\":0,\"dni\":5},{\"ile\":2,\"czas\":3420},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-12-21",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":54300,\"czas\":14962,\"bezDystansu\":0,\"najdluzszy\":18900},null,{\"punkty\":629,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":0,\"czas\":0},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":19450,\"sekundy\":5627,\"tempo\":289},\"wRuchu\":{\"biegow\":1,\"metry\":10200,\"sekundy\":2757,\"sekundyCalkowite\":2963,\"tempo\":270},\"postoje\":{\"biegow\":1,\"sekundy\":206},\"zastepcze\":{\"biegow\":2,\"metry\":19450,\"sekundy\":5421,\"tempo\":279,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":9250},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":2,\"metryZPomiarem\":10200,\"metry\":19450,\"pelna\":false},\"pominiete\":{\"bezDys",
+   "wynik": "[{\"ile\":5,\"metry\":54300,\"czas\":14962,\"bezDystansu\":0,\"najdluzszy\":18900},null,{\"punkty\":629,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2026-12-28",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":8,\"metry\":65377,\"czas\":17777,\"bezDystansu\":0,\"najdluzszy\":19550},{\"biegow\":3,\"tempo\":279},{\"punkty\":840,\"treningi\":10,\"bezPunktow\":0,\"dni\":5},{\"ile\":2,\"czas\":7020},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":20927,\"sekundy\":6037,\"tempo\":288},\"wRuchu\":{\"biegow\":2,\"metry\":11777,\"sekundy\":3224,\"sekundyCalkowite\":3425,\"tempo\":274},\"postoje\":{\"biegow\":2,\"sekundy\":201},\"zastepcze\":{\"biegow\":3,\"metry\":20927,\"sekundy\":5836,\"tempo\":279,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":9150},\"kompletnosc\":{\"biegowZPomiarem\":2,\"biegow\":3,\"metryZPomiarem\":11777,\"metry\":20927,\"pelna\":fal",
+   "wynik": "[{\"ile\":8,\"metry\":65377,\"czas\":17777,\"bezDystansu\":0,\"najdluzszy\":19550},{\"biegow\":3,\"tempo\":279},{\"punkty\":840,\"treningi\":10,\"bezPunktow\":0,\"dni\":5},{\"ile\":2,\"czas\":7020},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2027-01-04",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":54750,\"czas\":14812,\"bezDystansu\":0,\"najdluzszy\":19050},null,{\"punkty\":667,\"treningi\":6,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":3900},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":19100,\"sekundy\":5427,\"tempo\":284},\"wRuchu\":{\"biegow\":1,\"metry\":9100,\"sekundy\":2423,\"sekundyCalkowite\":2661,\"tempo\":266},\"postoje\":{\"biegow\":1,\"sekundy\":238},\"zastepcze\":{\"biegow\":2,\"metry\":19100,\"sekundy\":5189,\"tempo\":272,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":10000},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":2,\"metryZPomiarem\":9100,\"metry\":19100,\"pelna\":false},\"pominiete\":{\"bezD",
+   "wynik": "[{\"ile\":5,\"metry\":54750,\"czas\":14812,\"bezDystansu\":0,\"najdluzszy\":19050},null,{\"punkty\":667,\"treningi\":6,\"bezPunktow\":0,\"dni\":5},{\"ile\":1,\"czas\":3900},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · tydzień 2027-01-11",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":2,\"metry\":17150,\"czas\":4320,\"bezDystansu\":0,\"najdluzszy\":9300},null,{\"punkty\":193,\"treningi\":2,\"bezPunktow\":0,\"dni\":2},{\"ile\":0,\"czas\":0},{\"biegow\":1,\"calkowite\":{\"biegow\":1,\"metry\":9300,\"sekundy\":2666,\"tempo\":287},\"wRuchu\":{\"biegow\":1,\"metry\":9300,\"sekundy\":2627,\"sekundyCalkowite\":2666,\"tempo\":282},\"postoje\":{\"biegow\":1,\"sekundy\":39},\"zastepcze\":{\"biegow\":1,\"metry\":9300,\"sekundy\":2627,\"tempo\":282,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":1,\"metryZPomiarem\":9300,\"metry\":9300,\"pelna\":true},\"pominiete\":{\"bezDystansu\":0,\"bezCza",
+   "wynik": "[{\"ile\":2,\"metry\":17150,\"czas\":4320,\"bezDystansu\":0,\"najdluzszy\":9300},null,{\"punkty\":193,\"treningi\":2,\"bezPunktow\":0,\"dni\":2},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · miesiąc 2026-10-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":18,\"metry\":147800,\"czas\":40935,\"bezDystansu\":0,\"najdluzszy\":19250},{\"biegow\":7,\"tempo\":282},{\"punkty\":1809,\"treningi\":20,\"bezPunktow\":0,\"dni\":14},{\"ile\":2,\"czas\":8760},{\"biegow\":7,\"calkowite\":{\"biegow\":7,\"metry\":52550,\"sekundy\":15024,\"tempo\":286},\"wRuchu\":{\"biegow\":4,\"metry\":27500,\"sekundy\":7765,\"sekundyCalkowite\":7963,\"tempo\":282},\"postoje\":{\"biegow\":3,\"sekundy\":198},\"zastepcze\":{\"biegow\":7,\"metry\":52550,\"sekundy\":14826,\"tempo\":282,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":3,\"metry\":25050},\"kompletnosc\":{\"biegowZPomiarem\":4,\"biegow\":7,\"metryZPomiarem\":27500,\"metry\":52550,\"pel",
+   "wynik": "[{\"ile\":18,\"metry\":147800,\"czas\":40935,\"bezDystansu\":0,\"najdluzszy\":19250},{\"biegow\":7,\"tempo\":282},{\"punkty\":1809,\"treningi\":20,\"bezPunktow\":0,\"dni\":14},{\"ile\":2,\"czas\":8760},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · miesiąc 2026-11-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":20,\"metry\":210500,\"czas\":57838,\"bezDystansu\":0,\"najdluzszy\":19400},{\"biegow\":9,\"tempo\":276},{\"punkty\":2524,\"treningi\":26,\"bezPunktow\":0,\"dni\":22},{\"ile\":6,\"czas\":17520},{\"biegow\":9,\"calkowite\":{\"biegow\":9,\"metry\":80650,\"sekundy\":22868,\"tempo\":284},\"wRuchu\":{\"biegow\":7,\"metry\":61450,\"sekundy\":16830,\"sekundyCalkowite\":17477,\"tempo\":274},\"postoje\":{\"biegow\":7,\"sekundy\":647},\"zastepcze\":{\"biegow\":9,\"metry\":80650,\"sekundy\":22221,\"tempo\":276,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":19200},\"kompletnosc\":{\"biegowZPomiarem\":7,\"biegow\":9,\"metryZPomiarem\":61450,\"metry\":80650,\"",
+   "wynik": "[{\"ile\":20,\"metry\":210500,\"czas\":57838,\"bezDystansu\":0,\"najdluzszy\":19400},{\"biegow\":9,\"tempo\":276},{\"punkty\":2524,\"treningi\":26,\"bezPunktow\":0,\"dni\":22},{\"ile\":6,\"czas\":17520},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · miesiąc 2026-12-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":25,\"metry\":243100,\"czas\":65927,\"bezDystansu\":0,\"najdluzszy\":19250},{\"biegow\":8,\"tempo\":276},{\"punkty\":2938,\"treningi\":29,\"bezPunktow\":0,\"dni\":23},{\"ile\":4,\"czas\":9600},{\"biegow\":8,\"calkowite\":{\"biegow\":8,\"metry\":77200,\"sekundy\":22110,\"tempo\":286},\"wRuchu\":{\"biegow\":6,\"metry\":58800,\"sekundy\":16054,\"sekundyCalkowite\":16834,\"tempo\":273},\"postoje\":{\"biegow\":6,\"sekundy\":780},\"zastepcze\":{\"biegow\":8,\"metry\":77200,\"sekundy\":21330,\"tempo\":276,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":18400},\"kompletnosc\":{\"biegowZPomiarem\":6,\"biegow\":8,\"metryZPomiarem\":58800,\"metry\":77200,\"p",
+   "wynik": "[{\"ile\":25,\"metry\":243100,\"czas\":65927,\"bezDystansu\":0,\"najdluzszy\":19250},{\"biegow\":8,\"tempo\":276},{\"punkty\":2938,\"treningi\":29,\"bezPunktow\":0,\"dni\":23},{\"ile\":4,\"czas\":9600},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · miesiąc 2027-01-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":10,\"metry\":101477,\"czas\":27396,\"bezDystansu\":0,\"najdluzszy\":19550},{\"biegow\":4,\"tempo\":276},{\"punkty\":1263,\"treningi\":12,\"bezPunktow\":0,\"dni\":9},{\"ile\":2,\"czas\":7380},{\"biegow\":4,\"calkowite\":{\"biegow\":4,\"metry\":30427,\"sekundy\":8686,\"tempo\":285},\"wRuchu\":{\"biegow\":3,\"metry\":20427,\"sekundy\":5628,\"sekundyCalkowite\":5920,\"tempo\":276},\"postoje\":{\"biegow\":3,\"sekundy\":292},\"zastepcze\":{\"biegow\":4,\"metry\":30427,\"sekundy\":8394,\"tempo\":276,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":10000},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":4,\"metryZPomiarem\":20427,\"metry\":30427,\"pelna\"",
+   "wynik": "[{\"ile\":10,\"metry\":101477,\"czas\":27396,\"bezDystansu\":0,\"najdluzszy\":19550},{\"biegow\":4,\"tempo\":276},{\"punkty\":1263,\"treningi\":12,\"bezPunktow\":0,\"dni\":9},{\"ile\":2,\"czas\":7380},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · rok 2026-01-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":63,\"metry\":601400,\"czas\":164700,\"bezDystansu\":0,\"najdluzszy\":19400},{\"biegow\":24,\"tempo\":277},{\"punkty\":7271,\"treningi\":75,\"bezPunktow\":0,\"dni\":59},{\"ile\":12,\"czas\":35880},{\"biegow\":24,\"calkowite\":{\"biegow\":24,\"metry\":210400,\"sekundy\":60002,\"tempo\":285},\"wRuchu\":{\"biegow\":17,\"metry\":147750,\"sekundy\":40649,\"sekundyCalkowite\":42274,\"tempo\":275},\"postoje\":{\"biegow\":16,\"sekundy\":1625},\"zastepcze\":{\"biegow\":24,\"metry\":210400,\"sekundy\":58377,\"tempo\":277,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":7,\"metry\":62650},\"kompletnosc\":{\"biegowZPomiarem\":17,\"biegow\":24,\"metryZPomiarem\":147750,",
+   "wynik": "[{\"ile\":63,\"metry\":601400,\"czas\":164700,\"bezDystansu\":0,\"najdluzszy\":19400},{\"biegow\":24,\"tempo\":277},{\"punkty\":7271,\"treningi\":75,\"bezPunktow\":0,\"dni\":59},{\"ile\":12,\"czas\":35880},null]"
+  },
+  {
+   "nazwa": "Filip · trendy · rok 2027-01-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":10,\"metry\":101477,\"czas\":27396,\"bezDystansu\":0,\"najdluzszy\":19550},{\"biegow\":4,\"tempo\":276},{\"punkty\":1263,\"treningi\":12,\"bezPunktow\":0,\"dni\":9},{\"ile\":2,\"czas\":7380},{\"biegow\":4,\"calkowite\":{\"biegow\":4,\"metry\":30427,\"sekundy\":8686,\"tempo\":285},\"wRuchu\":{\"biegow\":3,\"metry\":20427,\"sekundy\":5628,\"sekundyCalkowite\":5920,\"tempo\":276},\"postoje\":{\"biegow\":3,\"sekundy\":292},\"zastepcze\":{\"biegow\":4,\"metry\":30427,\"sekundy\":8394,\"tempo\":276,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":10000},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":4,\"metryZPomiarem\":20427,\"metry\":30427,\"pelna\"",
+   "wynik": "[{\"ile\":10,\"metry\":101477,\"czas\":27396,\"bezDystansu\":0,\"najdluzszy\":19550},{\"biegow\":4,\"tempo\":276},{\"punkty\":1263,\"treningi\":12,\"bezPunktow\":0,\"dni\":9},{\"ile\":2,\"czas\":7380},null]"
+  },
+  {
+   "nazwa": "Filip · raport okresu 2026-10-01 – 2026-10-31",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":18,\"metry\":147800,\"czas\":41659,\"wRuchu\":{\"biegow\":10,\"metry\":86150,\"czas\":23359,\"sekundy\":22635}},{\"biegow\":18,\"calkowite\":{\"biegow\":18,\"metry\":147800,\"sekundy\":41659,\"tempo\":282},\"wRuchu\":{\"biegow\":10,\"metry\":86150,\"sekundy\":22635,\"sekundyCalkowite\":23359,\"tempo\":263},\"postoje\":{\"biegow\":8,\"sekundy\":724},\"zastepcze\":{\"biegow\":18,\"metry\":147800,\"sekundy\":40935,\"tempo\":277,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":8,\"metry\":61650},\"kompletnosc\":{\"biegowZPomiarem\":10,\"biegow\":18,\"metryZPomiarem\":86150,\"metry\":147800,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"o",
+   "wynik": "[{\"biegow\":18,\"metry\":147800,\"czas\":41659,\"wRuchu\":{\"biegow\":10,\"metry\":86150,\"czas\":23359,\"sekundy\":22635}},null,{\"punkty\":1809,\"treningi\":20,\"bezPunktow\":0,\"dni\":14},[[18,41659,147800],[1,5700,28000],[0,0,0],[1,3060,600]]]"
+  },
+  {
+   "nazwa": "Filip · raport okresu 2026-11-01 – 2026-11-30",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":20,\"metry\":210500,\"czas\":59126,\"wRuchu\":{\"biegow\":14,\"metry\":139700,\"czas\":38964,\"sekundy\":37676}},{\"biegow\":20,\"calkowite\":{\"biegow\":20,\"metry\":210500,\"sekundy\":59126,\"tempo\":281},\"wRuchu\":{\"biegow\":14,\"metry\":139700,\"sekundy\":37676,\"sekundyCalkowite\":38964,\"tempo\":270},\"postoje\":{\"biegow\":13,\"sekundy\":1288},\"zastepcze\":{\"biegow\":20,\"metry\":210500,\"sekundy\":57838,\"tempo\":275,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":6,\"metry\":70800},\"kompletnosc\":{\"biegowZPomiarem\":14,\"biegow\":20,\"metryZPomiarem\":139700,\"metry\":210500,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":",
+   "wynik": "[{\"biegow\":20,\"metry\":210500,\"czas\":59126,\"wRuchu\":{\"biegow\":14,\"metry\":139700,\"czas\":38964,\"sekundy\":37676}},null,{\"punkty\":2524,\"treningi\":26,\"bezPunktow\":0,\"dni\":22},[[20,59126,210500],[3,11760,55000],[0,0,0],[3,5760,4000]]]"
+  },
+  {
+   "nazwa": "Filip · raport okresu 2026-12-01 – 2026-12-31",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":25,\"metry\":243100,\"czas\":67957,\"wRuchu\":{\"biegow\":14,\"metry\":145150,\"czas\":40298,\"sekundy\":38268}},{\"biegow\":25,\"calkowite\":{\"biegow\":25,\"metry\":243100,\"sekundy\":67957,\"tempo\":280},\"wRuchu\":{\"biegow\":14,\"metry\":145150,\"sekundy\":38268,\"sekundyCalkowite\":40298,\"tempo\":264},\"postoje\":{\"biegow\":14,\"sekundy\":2030},\"zastepcze\":{\"biegow\":25,\"metry\":243100,\"sekundy\":65927,\"tempo\":271,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":11,\"metry\":97950},\"kompletnosc\":{\"biegowZPomiarem\":14,\"biegow\":25,\"metryZPomiarem\":145150,\"metry\":243100,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\"",
+   "wynik": "[{\"biegow\":25,\"metry\":243100,\"czas\":67957,\"wRuchu\":{\"biegow\":14,\"metry\":145150,\"czas\":40298,\"sekundy\":38268}},null,{\"punkty\":2938,\"treningi\":29,\"bezPunktow\":0,\"dni\":23},[[25,67957,243100],[1,1800,33000],[1,2640,0],[2,5160,3000]]]"
+  },
+  {
+   "nazwa": "Filip · raport okresu 2027-01-01 – 2027-01-13",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":10,\"metry\":101477,\"czas\":28272,\"wRuchu\":{\"biegow\":8,\"metry\":83477,\"czas\":23469,\"sekundy\":22593}},{\"biegow\":10,\"calkowite\":{\"biegow\":10,\"metry\":101477,\"sekundy\":28272,\"tempo\":279},\"wRuchu\":{\"biegow\":8,\"metry\":83477,\"sekundy\":22593,\"sekundyCalkowite\":23469,\"tempo\":271},\"postoje\":{\"biegow\":8,\"sekundy\":876},\"zastepcze\":{\"biegow\":10,\"metry\":101477,\"sekundy\":27396,\"tempo\":270,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":18000},\"kompletnosc\":{\"biegowZPomiarem\":8,\"biegow\":10,\"metryZPomiarem\":83477,\"metry\":101477,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrz",
+   "wynik": "[{\"biegow\":10,\"metry\":101477,\"czas\":28272,\"wRuchu\":{\"biegow\":8,\"metry\":83477,\"czas\":23469,\"sekundy\":22593}},null,{\"punkty\":1263,\"treningi\":12,\"bezPunktow\":0,\"dni\":9},[[10,28272,101477],[0,0,0],[0,0,0],[2,7380,0]]]"
+  },
+  {
+   "nazwa": "Filip · raport okresu 2026-10-12 – 2027-01-13",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":73,\"metry\":702877,\"czas\":197014,\"wRuchu\":{\"biegow\":46,\"metry\":454477,\"czas\":126090,\"sekundy\":121172}},{\"biegow\":73,\"calkowite\":{\"biegow\":73,\"metry\":702877,\"sekundy\":197014,\"tempo\":280},\"wRuchu\":{\"biegow\":46,\"metry\":454477,\"sekundy\":121172,\"sekundyCalkowite\":126090,\"tempo\":267},\"postoje\":{\"biegow\":43,\"sekundy\":4918},\"zastepcze\":{\"biegow\":73,\"metry\":702877,\"sekundy\":192096,\"tempo\":273,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":27,\"metry\":248400},\"kompletnosc\":{\"biegowZPomiarem\":46,\"biegow\":73,\"metryZPomiarem\":454477,\"metry\":702877,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"b",
+   "wynik": "[{\"biegow\":73,\"metry\":702877,\"czas\":197014,\"wRuchu\":{\"biegow\":46,\"metry\":454477,\"czas\":126090,\"sekundy\":121172}},null,{\"punkty\":8534,\"treningi\":87,\"bezPunktow\":0,\"dni\":68},[[73,197014,702877],[5,19260,116000],[1,2640,0],[8,21360,7600]]]"
+  },
+  {
+   "nazwa": "Filip · profil",
+   "miara": "okno, liczba biegów, kilometry na tydzień, tempo spokojne, kontrakt tempa",
+   "oczekiwane": "[\"2026-10-19\",\"2027-01-10\",66,53165,{\"biegow\":26,\"tempo\":276},{\"biegow\":26,\"calkowite\":{\"biegow\":26,\"metry\":221677,\"sekundy\":63151,\"tempo\":285},\"wRuchu\":{\"biegow\":19,\"metry\":158877,\"sekundy\":43650,\"sekundyCalkowite\":45528,\"tempo\":275},\"postoje\":{\"biegow\":18,\"sekundy\":1878},\"zastepcze\":{\"biegow\":26,\"metry\":221677,\"sekundy\":61273,\"tempo\":276,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":7,\"metry\":62800},\"kompletnosc\":{\"biegowZPomiarem\":19,\"biegow\":26,\"metryZPomiarem\":158877,\"metry\":221677,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrzucone\":{\"ile\":0,\"pola\":{\"dystans\":0,\"cza",
+   "wynik": "[\"2026-10-19\",\"2027-01-10\",66,53165,{\"biegow\":26,\"tempo\":276},null]"
+  },
+  {
+   "nazwa": "Filip · dane Wiesława",
+   "miara": "pięć okresów kontraktu",
+   "oczekiwane": "{\"ostatnie7dni\":{\"od\":\"2027-01-07\",\"do\":\"2027-01-13\",\"treningow\":6,\"biegow\":5,\"calkowite\":{\"biegow\":5,\"metry\":54400,\"sekundy\":15301,\"tempo\":281},\"wRuchu\":{\"biegow\":4,\"metry\":44400,\"sekundy\":11990,\"sekundyCalkowite\":12535,\"tempo\":270},\"postoje\":{\"biegow\":4,\"sekundy\":545},\"zastepcze\":{\"biegow\":5,\"metry\":54400,\"sekundy\":14756,\"tempo\":271,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":10000},\"kompletnosc\":{\"biegowZPomiarem\":4,\"biegow\":5,\"metryZPomiarem\":44400,\"metry\":54400,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrzucone\":{\"ile\":0,\"pola\":{\"dystans\":0,\"czas\":0,\"ruc",
+   "wynik": "\"!brak funkcji\""
+  },
+  {
+   "nazwa": "Filip · dane Wiesława",
+   "miara": "czy szybciej niż miesiąc temu: tempo całkowite i w ruchu",
+   "oczekiwane": "[[280,280,\"szybciej\"],[268,267,\"wolniej\",false]]",
+   "wynik": "\"!brak funkcji\""
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-10-12",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":4,\"metry\":24700,\"czas\":9306,\"bezDystansu\":0,\"najdluzszy\":9100},{\"biegow\":3,\"tempo\":367},{\"punkty\":416,\"treningi\":7,\"bezPunktow\":0,\"dni\":6},{\"ile\":3,\"czas\":8640},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":15600,\"sekundy\":6136,\"tempo\":393},\"wRuchu\":{\"biegow\":3,\"metry\":15600,\"sekundy\":5726,\"sekundyCalkowite\":6136,\"tempo\":367},\"postoje\":{\"biegow\":3,\"sekundy\":410},\"zastepcze\":{\"biegow\":3,\"metry\":15600,\"sekundy\":5726,\"tempo\":367,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":3,\"metryZPomiarem\":15600,\"metry\":15600,\"pelna\":true},\"pomini",
+   "wynik": "[{\"ile\":4,\"metry\":24700,\"czas\":9306,\"bezDystansu\":0,\"najdluzszy\":9100},{\"biegow\":3,\"tempo\":367},{\"punkty\":416,\"treningi\":7,\"bezPunktow\":0,\"dni\":6},{\"ile\":3,\"czas\":8640},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-10-19",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":6,\"metry\":35250,\"czas\":13304,\"bezDystansu\":0,\"najdluzszy\":9350},{\"biegow\":5,\"tempo\":379},{\"punkty\":391,\"treningi\":6,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},{\"biegow\":5,\"calkowite\":{\"biegow\":5,\"metry\":25900,\"sekundy\":10239,\"tempo\":395},\"wRuchu\":{\"biegow\":4,\"metry\":19900,\"sekundy\":7480,\"sekundyCalkowite\":7899,\"tempo\":376},\"postoje\":{\"biegow\":4,\"sekundy\":419},\"zastepcze\":{\"biegow\":5,\"metry\":25900,\"sekundy\":9820,\"tempo\":379,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":6000},\"kompletnosc\":{\"biegowZPomiarem\":4,\"biegow\":5,\"metryZPomiarem\":19900,\"metry\":25900,\"pelna\":false},",
+   "wynik": "[{\"ile\":6,\"metry\":35250,\"czas\":13304,\"bezDystansu\":0,\"najdluzszy\":9350},{\"biegow\":5,\"tempo\":379},{\"punkty\":391,\"treningi\":6,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-10-26",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":4,\"metry\":24350,\"czas\":9603,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":387},{\"punkty\":537,\"treningi\":8,\"bezPunktow\":0,\"dni\":7},{\"ile\":4,\"czas\":15540},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":15100,\"sekundy\":5852,\"tempo\":388},\"wRuchu\":{\"biegow\":1,\"metry\":5050,\"sekundy\":1953,\"sekundyCalkowite\":1958,\"tempo\":387},\"postoje\":{\"biegow\":1,\"sekundy\":5},\"zastepcze\":{\"biegow\":3,\"metry\":15100,\"sekundy\":5847,\"tempo\":387,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":10050},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":3,\"metryZPomiarem\":5050,\"metry\":15100,\"pelna\":false},\"",
+   "wynik": "[{\"ile\":4,\"metry\":24350,\"czas\":9603,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":387},{\"punkty\":537,\"treningi\":8,\"bezPunktow\":0,\"dni\":7},{\"ile\":4,\"czas\":15540},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-11-02",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":30050,\"czas\":10635,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":355},{\"punkty\":609,\"treningi\":11,\"bezPunktow\":0,\"dni\":6},{\"ile\":6,\"czas\":18480},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":16400,\"sekundy\":6349,\"tempo\":387},\"wRuchu\":{\"biegow\":3,\"metry\":16400,\"sekundy\":5825,\"sekundyCalkowite\":6349,\"tempo\":355},\"postoje\":{\"biegow\":3,\"sekundy\":524},\"zastepcze\":{\"biegow\":3,\"metry\":16400,\"sekundy\":5825,\"tempo\":355,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":3,\"metryZPomiarem\":16400,\"metry\":16400,\"pelna\":true},\"pom",
+   "wynik": "[{\"ile\":5,\"metry\":30050,\"czas\":10635,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":355},{\"punkty\":609,\"treningi\":11,\"bezPunktow\":0,\"dni\":6},{\"ile\":6,\"czas\":18480},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-11-09",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":29850,\"czas\":10700,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":388},{\"punkty\":316,\"treningi\":5,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":16100,\"sekundy\":6390,\"tempo\":397},\"wRuchu\":{\"biegow\":2,\"metry\":9950,\"sekundy\":3913,\"sekundyCalkowite\":4063,\"tempo\":393},\"postoje\":{\"biegow\":1,\"sekundy\":150},\"zastepcze\":{\"biegow\":3,\"metry\":16100,\"sekundy\":6240,\"tempo\":388,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":6150},\"kompletnosc\":{\"biegowZPomiarem\":2,\"biegow\":3,\"metryZPomiarem\":9950,\"metry\":16100,\"pelna\":false},\"po",
+   "wynik": "[{\"ile\":5,\"metry\":29850,\"czas\":10700,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":388},{\"punkty\":316,\"treningi\":5,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-11-16",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":2,\"metry\":10850,\"czas\":4080,\"bezDystansu\":0,\"najdluzszy\":5950},null,{\"punkty\":159,\"treningi\":4,\"bezPunktow\":0,\"dni\":3},{\"ile\":2,\"czas\":6780},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":10850,\"sekundy\":4223,\"tempo\":389},\"wRuchu\":{\"biegow\":1,\"metry\":4900,\"sekundy\":1741,\"sekundyCalkowite\":1884,\"tempo\":355},\"postoje\":{\"biegow\":1,\"sekundy\":143},\"zastepcze\":{\"biegow\":2,\"metry\":10850,\"sekundy\":4080,\"tempo\":376,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":5950},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":2,\"metryZPomiarem\":4900,\"metry\":10850,\"pelna\":false},\"pominiete\":{\"bezDyst",
+   "wynik": "[{\"ile\":2,\"metry\":10850,\"czas\":4080,\"bezDystansu\":0,\"najdluzszy\":5950},null,{\"punkty\":159,\"treningi\":4,\"bezPunktow\":0,\"dni\":3},{\"ile\":2,\"czas\":6780},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-11-23",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":4,\"metry\":18250,\"czas\":6249,\"bezDystansu\":0,\"najdluzszy\":5700},null,{\"punkty\":196,\"treningi\":6,\"bezPunktow\":0,\"dni\":4},{\"ile\":2,\"czas\":7020},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":10950,\"sekundy\":4176,\"tempo\":381},\"wRuchu\":{\"biegow\":2,\"metry\":10950,\"sekundy\":3959,\"sekundyCalkowite\":4176,\"tempo\":362},\"postoje\":{\"biegow\":2,\"sekundy\":217},\"zastepcze\":{\"biegow\":2,\"metry\":10950,\"sekundy\":3959,\"tempo\":362,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":2,\"biegow\":2,\"metryZPomiarem\":10950,\"metry\":10950,\"pelna\":true},\"pominiete\":{\"bezDystansu\":",
+   "wynik": "[{\"ile\":4,\"metry\":18250,\"czas\":6249,\"bezDystansu\":0,\"najdluzszy\":5700},null,{\"punkty\":196,\"treningi\":6,\"bezPunktow\":0,\"dni\":4},{\"ile\":2,\"czas\":7020},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-11-30",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":30650,\"czas\":11809,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":4,\"tempo\":382},{\"punkty\":357,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":0,\"czas\":0},{\"biegow\":4,\"calkowite\":{\"biegow\":4,\"metry\":21250,\"sekundy\":8230,\"tempo\":387},\"wRuchu\":{\"biegow\":2,\"metry\":10100,\"sekundy\":3871,\"sekundyCalkowite\":3982,\"tempo\":383},\"postoje\":{\"biegow\":2,\"sekundy\":111},\"zastepcze\":{\"biegow\":4,\"metry\":21250,\"sekundy\":8119,\"tempo\":382,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":11150},\"kompletnosc\":{\"biegowZPomiarem\":2,\"biegow\":4,\"metryZPomiarem\":10100,\"metry\":21250,\"pelna\":false},",
+   "wynik": "[{\"ile\":5,\"metry\":30650,\"czas\":11809,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":4,\"tempo\":382},{\"punkty\":357,\"treningi\":5,\"bezPunktow\":0,\"dni\":5},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-12-07",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":27850,\"czas\":10989,\"bezDystansu\":0,\"najdluzszy\":9100},{\"biegow\":3,\"tempo\":378},{\"punkty\":493,\"treningi\":8,\"bezPunktow\":0,\"dni\":6},{\"ile\":3,\"czas\":11100},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":15650,\"sekundy\":6073,\"tempo\":388},\"wRuchu\":{\"biegow\":1,\"metry\":6100,\"sekundy\":2217,\"sekundyCalkowite\":2379,\"tempo\":363},\"postoje\":{\"biegow\":1,\"sekundy\":162},\"zastepcze\":{\"biegow\":3,\"metry\":15650,\"sekundy\":5911,\"tempo\":378,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":9550},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":3,\"metryZPomiarem\":6100,\"metry\":15650,\"pelna\":false}",
+   "wynik": "[{\"ile\":5,\"metry\":27850,\"czas\":10989,\"bezDystansu\":0,\"najdluzszy\":9100},{\"biegow\":3,\"tempo\":378},{\"punkty\":493,\"treningi\":8,\"bezPunktow\":0,\"dni\":6},{\"ile\":3,\"czas\":11100},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-12-14",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":31000,\"czas\":11205,\"bezDystansu\":0,\"najdluzszy\":9050},{\"biegow\":3,\"tempo\":366},{\"punkty\":333,\"treningi\":5,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":17450,\"sekundy\":6431,\"tempo\":369},\"wRuchu\":{\"biegow\":3,\"metry\":17450,\"sekundy\":6386,\"sekundyCalkowite\":6431,\"tempo\":366},\"postoje\":{\"biegow\":1,\"sekundy\":45},\"zastepcze\":{\"biegow\":3,\"metry\":17450,\"sekundy\":6386,\"tempo\":366,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":3,\"metryZPomiarem\":17450,\"metry\":17450,\"pelna\":true},\"pominiete",
+   "wynik": "[{\"ile\":5,\"metry\":31000,\"czas\":11205,\"bezDystansu\":0,\"najdluzszy\":9050},{\"biegow\":3,\"tempo\":366},{\"punkty\":333,\"treningi\":5,\"bezPunktow\":0,\"dni\":4},{\"ile\":0,\"czas\":0},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-12-21",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":4,\"metry\":25600,\"czas\":10111,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":3,\"tempo\":386},{\"punkty\":491,\"treningi\":8,\"bezPunktow\":0,\"dni\":6},{\"ile\":4,\"czas\":16680},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":16200,\"sekundy\":6361,\"tempo\":393},\"wRuchu\":{\"biegow\":2,\"metry\":11200,\"sekundy\":4303,\"sekundyCalkowite\":4418,\"tempo\":384},\"postoje\":{\"biegow\":2,\"sekundy\":115},\"zastepcze\":{\"biegow\":3,\"metry\":16200,\"sekundy\":6246,\"tempo\":386,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":5000},\"kompletnosc\":{\"biegowZPomiarem\":2,\"biegow\":3,\"metryZPomiarem\":11200,\"metry\":16200,\"pelna\":fals",
+   "wynik": "[{\"ile\":4,\"metry\":25600,\"czas\":10111,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":3,\"tempo\":386},{\"punkty\":491,\"treningi\":8,\"bezPunktow\":0,\"dni\":6},{\"ile\":4,\"czas\":16680},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2026-12-28",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":7,\"metry\":36627,\"czas\":13475,\"bezDystansu\":0,\"najdluzszy\":8950},{\"biegow\":4,\"tempo\":365},{\"punkty\":552,\"treningi\":9,\"bezPunktow\":0,\"dni\":6},{\"ile\":2,\"czas\":4320},{\"biegow\":4,\"calkowite\":{\"biegow\":4,\"metry\":18977,\"sekundy\":7222,\"tempo\":381},\"wRuchu\":{\"biegow\":3,\"metry\":13777,\"sekundy\":4850,\"sekundyCalkowite\":5147,\"tempo\":352},\"postoje\":{\"biegow\":3,\"sekundy\":297},\"zastepcze\":{\"biegow\":4,\"metry\":18977,\"sekundy\":6925,\"tempo\":365,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":5200},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":4,\"metryZPomiarem\":13777,\"metry\":18977,\"pelna\":false",
+   "wynik": "[{\"ile\":7,\"metry\":36627,\"czas\":13475,\"bezDystansu\":0,\"najdluzszy\":8950},{\"biegow\":4,\"tempo\":365},{\"punkty\":552,\"treningi\":9,\"bezPunktow\":0,\"dni\":6},{\"ile\":2,\"czas\":4320},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2027-01-04",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":5,\"metry\":28650,\"czas\":10984,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":372},{\"punkty\":443,\"treningi\":7,\"bezPunktow\":0,\"dni\":6},{\"ile\":2,\"czas\":8040},{\"biegow\":3,\"calkowite\":{\"biegow\":3,\"metry\":16300,\"sekundy\":6264,\"tempo\":384},\"wRuchu\":{\"biegow\":3,\"metry\":16300,\"sekundy\":6058,\"sekundyCalkowite\":6264,\"tempo\":372},\"postoje\":{\"biegow\":2,\"sekundy\":206},\"zastepcze\":{\"biegow\":3,\"metry\":16300,\"sekundy\":6058,\"tempo\":372,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":3,\"biegow\":3,\"metryZPomiarem\":16300,\"metry\":16300,\"pelna\":true},\"pomin",
+   "wynik": "[{\"ile\":5,\"metry\":28650,\"czas\":10984,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":3,\"tempo\":372},{\"punkty\":443,\"treningi\":7,\"bezPunktow\":0,\"dni\":6},{\"ile\":2,\"czas\":8040},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · tydzień 2027-01-11",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":1,\"metry\":5400,\"czas\":2049,\"bezDystansu\":0,\"najdluzszy\":5400},null,{\"punkty\":72,\"treningi\":2,\"bezPunktow\":0,\"dni\":1},{\"ile\":1,\"czas\":2460},{\"biegow\":1,\"calkowite\":{\"biegow\":1,\"metry\":5400,\"sekundy\":2049,\"tempo\":379},\"wRuchu\":{\"biegow\":1,\"metry\":5400,\"sekundy\":2049,\"sekundyCalkowite\":2049,\"tempo\":379},\"postoje\":{\"biegow\":0,\"sekundy\":0},\"zastepcze\":{\"biegow\":1,\"metry\":5400,\"sekundy\":2049,\"tempo\":379,\"podstawa\":\"ruch\"},\"bezPomiaruRuchu\":{\"biegow\":0,\"metry\":0},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":1,\"metryZPomiarem\":5400,\"metry\":5400,\"pelna\":true},\"pominiete\":{\"bezDystansu\":0,\"bezCza",
+   "wynik": "[{\"ile\":1,\"metry\":5400,\"czas\":2049,\"bezDystansu\":0,\"najdluzszy\":5400},null,{\"punkty\":72,\"treningi\":2,\"bezPunktow\":0,\"dni\":1},{\"ile\":1,\"czas\":2460},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · miesiąc 2026-10-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":13,\"metry\":75050,\"czas\":28457,\"bezDystansu\":0,\"najdluzszy\":9350},{\"biegow\":11,\"tempo\":378},{\"punkty\":1187,\"treningi\":20,\"bezPunktow\":0,\"dni\":16},{\"ile\":7,\"czas\":24180},{\"biegow\":11,\"calkowite\":{\"biegow\":11,\"metry\":56600,\"sekundy\":22227,\"tempo\":393},\"wRuchu\":{\"biegow\":8,\"metry\":40550,\"sekundy\":15159,\"sekundyCalkowite\":15993,\"tempo\":374},\"postoje\":{\"biegow\":8,\"sekundy\":834},\"zastepcze\":{\"biegow\":11,\"metry\":56600,\"sekundy\":21393,\"tempo\":378,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":3,\"metry\":16050},\"kompletnosc\":{\"biegowZPomiarem\":8,\"biegow\":11,\"metryZPomiarem\":40550,\"metry\":5660",
+   "wynik": "[{\"ile\":13,\"metry\":75050,\"czas\":28457,\"bezDystansu\":0,\"najdluzszy\":9350},{\"biegow\":11,\"tempo\":378},{\"punkty\":1187,\"treningi\":20,\"bezPunktow\":0,\"dni\":16},{\"ile\":7,\"czas\":24180},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · miesiąc 2026-11-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":18,\"metry\":103250,\"czas\":37370,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":11,\"tempo\":372},{\"punkty\":1486,\"treningi\":28,\"bezPunktow\":0,\"dni\":19},{\"ile\":10,\"czas\":32280},{\"biegow\":11,\"calkowite\":{\"biegow\":11,\"metry\":59300,\"sekundy\":23149,\"tempo\":390},\"wRuchu\":{\"biegow\":9,\"metry\":47200,\"sekundy\":17388,\"sekundyCalkowite\":18483,\"tempo\":368},\"postoje\":{\"biegow\":8,\"sekundy\":1095},\"zastepcze\":{\"biegow\":11,\"metry\":59300,\"sekundy\":22054,\"tempo\":372,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":12100},\"kompletnosc\":{\"biegowZPomiarem\":9,\"biegow\":11,\"metryZPomiarem\":47200,\"metry\":5",
+   "wynik": "[{\"ile\":18,\"metry\":103250,\"czas\":37370,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":11,\"tempo\":372},{\"punkty\":1486,\"treningi\":28,\"bezPunktow\":0,\"dni\":19},{\"ile\":10,\"czas\":32280},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · miesiąc 2026-12-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":22,\"metry\":130550,\"czas\":49427,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":14,\"tempo\":372},{\"punkty\":1966,\"treningi\":31,\"bezPunktow\":0,\"dni\":23},{\"ile\":9,\"czas\":32100},{\"biegow\":14,\"calkowite\":{\"biegow\":14,\"metry\":77300,\"sekundy\":29425,\"tempo\":381},\"wRuchu\":{\"biegow\":9,\"metry\":51600,\"sekundy\":18886,\"sekundyCalkowite\":19540,\"tempo\":366},\"postoje\":{\"biegow\":7,\"sekundy\":654},\"zastepcze\":{\"biegow\":14,\"metry\":77300,\"sekundy\":28771,\"tempo\":372,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":5,\"metry\":25700},\"kompletnosc\":{\"biegowZPomiarem\":9,\"biegow\":14,\"metryZPomiarem\":51600,\"metry\":773",
+   "wynik": "[{\"ile\":22,\"metry\":130550,\"czas\":49427,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":14,\"tempo\":372},{\"punkty\":1966,\"treningi\":31,\"bezPunktow\":0,\"dni\":23},{\"ile\":9,\"czas\":32100},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · miesiąc 2027-01-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":9,\"metry\":50227,\"czas\":19245,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":6,\"tempo\":379},{\"punkty\":726,\"treningi\":12,\"bezPunktow\":0,\"dni\":10},{\"ile\":3,\"czas\":10500},{\"biegow\":6,\"calkowite\":{\"biegow\":6,\"metry\":28927,\"sekundy\":11194,\"tempo\":387},\"wRuchu\":{\"biegow\":5,\"metry\":23727,\"sekundy\":8898,\"sekundyCalkowite\":9119,\"tempo\":375},\"postoje\":{\"biegow\":3,\"sekundy\":221},\"zastepcze\":{\"biegow\":6,\"metry\":28927,\"sekundy\":10973,\"tempo\":379,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":5200},\"kompletnosc\":{\"biegowZPomiarem\":5,\"biegow\":6,\"metryZPomiarem\":23727,\"metry\":28927,\"pelna\":",
+   "wynik": "[{\"ile\":9,\"metry\":50227,\"czas\":19245,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":6,\"tempo\":379},{\"punkty\":726,\"treningi\":12,\"bezPunktow\":0,\"dni\":10},{\"ile\":3,\"czas\":10500},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · rok 2026-01-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":53,\"metry\":308850,\"czas\":115254,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":36,\"tempo\":374},{\"punkty\":4639,\"treningi\":79,\"bezPunktow\":0,\"dni\":58},{\"ile\":26,\"czas\":88560},{\"biegow\":36,\"calkowite\":{\"biegow\":36,\"metry\":193200,\"sekundy\":74801,\"tempo\":387},\"wRuchu\":{\"biegow\":26,\"metry\":139350,\"sekundy\":51433,\"sekundyCalkowite\":54016,\"tempo\":369},\"postoje\":{\"biegow\":23,\"sekundy\":2583},\"zastepcze\":{\"biegow\":36,\"metry\":193200,\"sekundy\":72218,\"tempo\":374,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":10,\"metry\":53850},\"kompletnosc\":{\"biegowZPomiarem\":26,\"biegow\":36,\"metryZPomiarem\":139350,",
+   "wynik": "[{\"ile\":53,\"metry\":308850,\"czas\":115254,\"bezDystansu\":0,\"najdluzszy\":9400},{\"biegow\":36,\"tempo\":374},{\"punkty\":4639,\"treningi\":79,\"bezPunktow\":0,\"dni\":58},{\"ile\":26,\"czas\":88560},null]"
+  },
+  {
+   "nazwa": "Kasia · trendy · rok 2027-01-01",
+   "miara": "biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa",
+   "oczekiwane": "[{\"ile\":9,\"metry\":50227,\"czas\":19245,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":6,\"tempo\":379},{\"punkty\":726,\"treningi\":12,\"bezPunktow\":0,\"dni\":10},{\"ile\":3,\"czas\":10500},{\"biegow\":6,\"calkowite\":{\"biegow\":6,\"metry\":28927,\"sekundy\":11194,\"tempo\":387},\"wRuchu\":{\"biegow\":5,\"metry\":23727,\"sekundy\":8898,\"sekundyCalkowite\":9119,\"tempo\":375},\"postoje\":{\"biegow\":3,\"sekundy\":221},\"zastepcze\":{\"biegow\":6,\"metry\":28927,\"sekundy\":10973,\"tempo\":379,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":5200},\"kompletnosc\":{\"biegowZPomiarem\":5,\"biegow\":6,\"metryZPomiarem\":23727,\"metry\":28927,\"pelna\":",
+   "wynik": "[{\"ile\":9,\"metry\":50227,\"czas\":19245,\"bezDystansu\":0,\"najdluzszy\":9250},{\"biegow\":6,\"tempo\":379},{\"punkty\":726,\"treningi\":12,\"bezPunktow\":0,\"dni\":10},{\"ile\":3,\"czas\":10500},null]"
+  },
+  {
+   "nazwa": "Kasia · raport okresu 2026-10-01 – 2026-10-31",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":13,\"metry\":75050,\"czas\":29497,\"wRuchu\":{\"biegow\":9,\"metry\":49900,\"czas\":19683,\"sekundy\":18643}},{\"biegow\":13,\"calkowite\":{\"biegow\":13,\"metry\":75050,\"sekundy\":29497,\"tempo\":393},\"wRuchu\":{\"biegow\":9,\"metry\":49900,\"sekundy\":18643,\"sekundyCalkowite\":19683,\"tempo\":374},\"postoje\":{\"biegow\":9,\"sekundy\":1040},\"zastepcze\":{\"biegow\":13,\"metry\":75050,\"sekundy\":28457,\"tempo\":379,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":4,\"metry\":25150},\"kompletnosc\":{\"biegowZPomiarem\":9,\"biegow\":13,\"metryZPomiarem\":49900,\"metry\":75050,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrzuco",
+   "wynik": "[{\"biegow\":13,\"metry\":75050,\"czas\":29497,\"wRuchu\":{\"biegow\":9,\"metry\":49900,\"czas\":19683,\"sekundy\":18643}},null,{\"punkty\":1187,\"treningi\":20,\"bezPunktow\":0,\"dni\":16},[[13,29497,75050],[2,6180,59000],[1,4560,0],[4,13440,12100]]]"
+  },
+  {
+   "nazwa": "Kasia · raport okresu 2026-11-01 – 2026-11-30",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":18,\"metry\":103250,\"czas\":38558,\"wRuchu\":{\"biegow\":11,\"metry\":65700,\"czas\":25818,\"sekundy\":24630}},{\"biegow\":18,\"calkowite\":{\"biegow\":18,\"metry\":103250,\"sekundy\":38558,\"tempo\":373},\"wRuchu\":{\"biegow\":11,\"metry\":65700,\"sekundy\":24630,\"sekundyCalkowite\":25818,\"tempo\":375},\"postoje\":{\"biegow\":10,\"sekundy\":1188},\"zastepcze\":{\"biegow\":18,\"metry\":103250,\"sekundy\":37370,\"tempo\":362,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":7,\"metry\":37550},\"kompletnosc\":{\"biegowZPomiarem\":11,\"biegow\":18,\"metryZPomiarem\":65700,\"metry\":103250,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},",
+   "wynik": "[{\"biegow\":18,\"metry\":103250,\"czas\":38558,\"wRuchu\":{\"biegow\":11,\"metry\":65700,\"czas\":25818,\"sekundy\":24630}},null,{\"punkty\":1486,\"treningi\":28,\"bezPunktow\":0,\"dni\":19},[[18,38558,103250],[2,4320,53000],[2,8280,0],[6,19680,35000]]]"
+  },
+  {
+   "nazwa": "Kasia · raport okresu 2026-12-01 – 2026-12-31",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":22,\"metry\":130550,\"czas\":50301,\"wRuchu\":{\"biegow\":11,\"metry\":70100,\"czas\":27229,\"sekundy\":26355}},{\"biegow\":22,\"calkowite\":{\"biegow\":22,\"metry\":130550,\"sekundy\":50301,\"tempo\":385},\"wRuchu\":{\"biegow\":11,\"metry\":70100,\"sekundy\":26355,\"sekundyCalkowite\":27229,\"tempo\":376},\"postoje\":{\"biegow\":8,\"sekundy\":874},\"zastepcze\":{\"biegow\":22,\"metry\":130550,\"sekundy\":49427,\"tempo\":379,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":11,\"metry\":60450},\"kompletnosc\":{\"biegowZPomiarem\":11,\"biegow\":22,\"metryZPomiarem\":70100,\"metry\":130550,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"",
+   "wynik": "[{\"biegow\":22,\"metry\":130550,\"czas\":50301,\"wRuchu\":{\"biegow\":11,\"metry\":70100,\"czas\":27229,\"sekundy\":26355}},null,{\"punkty\":1966,\"treningi\":31,\"bezPunktow\":0,\"dni\":23},[[22,50301,130550],[1,3540,21000],[1,3840,0],[7,24720,10000]]]"
+  },
+  {
+   "nazwa": "Kasia · raport okresu 2027-01-01 – 2027-01-13",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":9,\"metry\":50227,\"czas\":19691,\"wRuchu\":{\"biegow\":7,\"metry\":41927,\"czas\":16397,\"sekundy\":15951}},{\"biegow\":9,\"calkowite\":{\"biegow\":9,\"metry\":50227,\"sekundy\":19691,\"tempo\":392},\"wRuchu\":{\"biegow\":7,\"metry\":41927,\"sekundy\":15951,\"sekundyCalkowite\":16397,\"tempo\":380},\"postoje\":{\"biegow\":4,\"sekundy\":446},\"zastepcze\":{\"biegow\":9,\"metry\":50227,\"sekundy\":19245,\"tempo\":383,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":2,\"metry\":8300},\"kompletnosc\":{\"biegowZPomiarem\":7,\"biegow\":9,\"metryZPomiarem\":41927,\"metry\":50227,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrzucone\":{\"i",
+   "wynik": "[{\"biegow\":9,\"metry\":50227,\"czas\":19691,\"wRuchu\":{\"biegow\":7,\"metry\":41927,\"czas\":16397,\"sekundy\":15951}},null,{\"punkty\":726,\"treningi\":12,\"bezPunktow\":0,\"dni\":10},[[9,19691,50227],[1,5580,8000],[0,0,0],[2,4920,5000]]]"
+  },
+  {
+   "nazwa": "Kasia · raport okresu 2026-10-12 – 2027-01-13",
+   "miara": "tempo okresu, kontrakt tempa, obciążenie, sumy grup",
+   "oczekiwane": "[{\"biegow\":62,\"metry\":359077,\"czas\":138047,\"wRuchu\":{\"biegow\":38,\"metry\":227627,\"czas\":89127,\"sekundy\":85579}},{\"biegow\":62,\"calkowite\":{\"biegow\":62,\"metry\":359077,\"sekundy\":138047,\"tempo\":384},\"wRuchu\":{\"biegow\":38,\"metry\":227627,\"sekundy\":85579,\"sekundyCalkowite\":89127,\"tempo\":376},\"postoje\":{\"biegow\":31,\"sekundy\":3548},\"zastepcze\":{\"biegow\":62,\"metry\":359077,\"sekundy\":134499,\"tempo\":375,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":24,\"metry\":131450},\"kompletnosc\":{\"biegowZPomiarem\":38,\"biegow\":62,\"metryZPomiarem\":227627,\"metry\":359077,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCz",
+   "wynik": "[{\"biegow\":62,\"metry\":359077,\"czas\":138047,\"wRuchu\":{\"biegow\":38,\"metry\":227627,\"czas\":89127,\"sekundy\":85579}},null,{\"punkty\":5365,\"treningi\":91,\"bezPunktow\":0,\"dni\":68},[[62,138047,359077],[6,19620,141000],[4,16680,0],[19,62760,62100]]]"
+  },
+  {
+   "nazwa": "Kasia · profil",
+   "miara": "okno, liczba biegów, kilometry na tydzień, tempo spokojne, kontrakt tempa",
+   "oczekiwane": "[\"2026-10-19\",\"2027-01-10\",57,27415,{\"biegow\":38,\"tempo\":375},{\"biegow\":38,\"calkowite\":{\"biegow\":38,\"metry\":201127,\"sekundy\":77810,\"tempo\":387},\"wRuchu\":{\"biegow\":27,\"metry\":142077,\"sekundy\":52556,\"sekundyCalkowite\":54950,\"tempo\":370},\"postoje\":{\"biegow\":23,\"sekundy\":2394},\"zastepcze\":{\"biegow\":38,\"metry\":201127,\"sekundy\":75416,\"tempo\":375,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":11,\"metry\":59050},\"kompletnosc\":{\"biegowZPomiarem\":27,\"biegow\":38,\"metryZPomiarem\":142077,\"metry\":201127,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrzucone\":{\"ile\":0,\"pola\":{\"dystans\":0,\"cz",
+   "wynik": "[\"2026-10-19\",\"2027-01-10\",57,27415,{\"biegow\":38,\"tempo\":375},null]"
+  },
+  {
+   "nazwa": "Kasia · dane Wiesława",
+   "miara": "pięć okresów kontraktu",
+   "oczekiwane": "{\"ostatnie7dni\":{\"od\":\"2027-01-07\",\"do\":\"2027-01-13\",\"treningow\":7,\"biegow\":5,\"calkowite\":{\"biegow\":5,\"metry\":29050,\"sekundy\":11337,\"tempo\":390},\"wRuchu\":{\"biegow\":4,\"metry\":25950,\"sekundy\":9973,\"sekundyCalkowite\":10118,\"tempo\":384},\"postoje\":{\"biegow\":1,\"sekundy\":145},\"zastepcze\":{\"biegow\":5,\"metry\":29050,\"sekundy\":11192,\"tempo\":385,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":3100},\"kompletnosc\":{\"biegowZPomiarem\":4,\"biegow\":5,\"metryZPomiarem\":25950,\"metry\":29050,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrzucone\":{\"ile\":0,\"pola\":{\"dystans\":0,\"czas\":0,\"ruch\"",
+   "wynik": "\"!brak funkcji\""
+  },
+  {
+   "nazwa": "Kasia · dane Wiesława",
+   "miara": "czy szybciej niż miesiąc temu: tempo całkowite i w ruchu",
+   "oczekiwane": "[[383,387,\"szybciej\"],[373,380,\"szybciej\",false]]",
+   "wynik": "\"!brak funkcji\""
+  }
+ ]
+}
