@@ -25,18 +25,18 @@ export function odcinki(lista,limit){
   if(!Array.isArray(lista)||!liczba(lista.length,1,100))throw Error('Podaj od 1 do 100 wierszy.')
   let metry=0,czas=0
   const wiersze=lista.map((w,i)=>{
-    const {typ,ile,metry:m,czas:s}=w??{}
-    if(!['powtorzenie','przerwa','miedzyczas'].includes(typ)||Object.keys(w).sort().join()!=='czas,ile,metry,typ'||
-      !liczba(ile,1,typ==='miedzyczas'?1:100)||!liczba(m,typ==='przerwa'?0:1,10000000)||!liczba(s,1,172800))
+    const {rodzajOdcinka,ile,metry:m,czas:s}=w??{}
+    if(!['powtorzenie','przerwa','miedzyczas'].includes(rodzajOdcinka)||Object.keys(w).sort().join()!=='czas,ile,metry,rodzajOdcinka'||
+      !liczba(ile,1,rodzajOdcinka==='miedzyczas'?1:100)||!liczba(m,rodzajOdcinka==='przerwa'?0:1,10000000)||!liczba(s,1,172800))
       throw Error('Sprawdź odcinek nr '+(i+1)+'.')
     metry+=ile*m
     czas+=ile*s
-    return {typ,ile,metry:m,czas:s}
+    return {rodzajOdcinka,ile,metry:m,czas:s}
   })
   if(metry>(limit?.metry??10000000)||czas>(limit?.czas??172800))throw Error('Odcinki przekraczają dystans lub czas biegu.')
   return {wiersze,metry,czas}
 }
-export function opisOdcinka({typ,ile,metry,czas}){
-  const nazwa={powtorzenie:'Powtórzenie',przerwa:'Przerwa',miedzyczas:'Międzyczas'}[typ]
+export function opisOdcinka({rodzajOdcinka,ile,metry,czas}){
+  const nazwa={powtorzenie:'Powtórzenie',przerwa:'Przerwa',miedzyczas:'Międzyczas'}[rodzajOdcinka]
   return nazwa+' · '+ile+' × '+metry+' m · '+minuty(czas)+(metry?' · '+minuty(Math.round(czas*1000/metry))+' min/km':'')
 }

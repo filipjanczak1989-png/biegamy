@@ -37,9 +37,9 @@ function odcinki(w){
   sprawdz(Array.isArray(w.odcinki)&&liczba(w.odcinki.length,1,1000),'odcinki')
   let mm=0,cs=0
   for(const x of w.odcinki){
-    sprawdz(obiekt(x)&&Object.keys(x).sort().join()==='czasCs,ile,metryMm,typ','struktura odcinka')
-    sprawdz(['powtorzenie','miedzyczas','przerwa'].includes(x.typ)&&liczba(x.ile,1,x.typ==='miedzyczas'?1:100),'typ i liczba')
-    sprawdz(liczba(x.metryMm,x.typ==='przerwa'?0:1,1e10)&&liczba(x.czasCs,1,17280000),'pomiar odcinka')
+    sprawdz(obiekt(x)&&Object.keys(x).sort().join()==='czasCs,ile,metryMm,rodzajOdcinka','struktura odcinka')
+    sprawdz(['powtorzenie','miedzyczas','przerwa'].includes(x.rodzajOdcinka)&&liczba(x.ile,1,x.rodzajOdcinka==='miedzyczas'?1:100),'rodzajOdcinka i liczba')
+    sprawdz(liczba(x.metryMm,x.rodzajOdcinka==='przerwa'?0:1,1e10)&&liczba(x.czasCs,1,17280000),'pomiar odcinka')
     mm+=x.ile*x.metryMm
     cs+=x.ile*x.czasCs
   }
@@ -126,7 +126,7 @@ function pelneJednostki(w,opis){
     x[k]=v*n
     x.precyzja[k]=n
   }
-  if(w.odcinkiReczne)x.odcinki=w.odcinkiReczne.map(o=>({typ:o.typ,ile:o.ile,metryMm:o.metry*1000,czasCs:o.czas*100}))
+  if(w.odcinkiReczne)x.odcinki=w.odcinkiReczne.map(o=>({rodzajOdcinka:o.rodzajOdcinka,ile:o.ile,metryMm:o.metry*1000,czasCs:o.czas*100}))
   return dowod(x)
 }
 

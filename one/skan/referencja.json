@@ -747,13 +747,13 @@
         "calkowiteCs": 45496,
         "odcinki": [
           {
-            "typ": "powtorzenie",
+            "rodzajOdcinka": "powtorzenie",
             "ile": 4,
             "metryMm": 400000,
             "czasCs": 7999
           },
           {
-            "typ": "przerwa",
+            "rodzajOdcinka": "przerwa",
             "ile": 3,
             "metryMm": 0,
             "czasCs": 4500
@@ -767,13 +767,13 @@
       "calkowiteCs": 45496,
       "odcinki": [
         {
-          "typ": "powtorzenie",
+          "rodzajOdcinka": "powtorzenie",
           "ile": 4,
           "metryMm": 400000,
           "czasCs": 7999
         },
         {
-          "typ": "przerwa",
+          "rodzajOdcinka": "przerwa",
           "ile": 3,
           "metryMm": 0,
           "czasCs": 4500
@@ -799,13 +799,13 @@
         "calkowiteCs": 45495,
         "odcinki": [
           {
-            "typ": "powtorzenie",
+            "rodzajOdcinka": "powtorzenie",
             "ile": 4,
             "metryMm": 400000,
             "czasCs": 7999
           },
           {
-            "typ": "przerwa",
+            "rodzajOdcinka": "przerwa",
             "ile": 3,
             "metryMm": 0,
             "czasCs": 4500

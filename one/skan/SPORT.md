@@ -15,7 +15,7 @@ Wersja 1. Moduł sport.mjs jest czysty. Nie zapisuje dziennika, nie wyznacza kla
 | nominalneMm, zmierzoneMm | Dwie niezależne liczby całkowite w mm. 21 097 500 mm to 21 097,5 m. Zachowaj 21 097 000 mm z pomiaru, nawet jeśli organizator podał półmaraton. Nazwa wydarzenia nie potwierdza atestu. |
 | calkowiteCs, ruchCs, oficjalneCs | Setne sekundy. Czas oficjalny tylko dla ukończonego startu. Nie wybieraj najmniejszego czasu. Nie rozstrzygaj brutto i netto, jeśli źródła się różnią. |
 | precyzja | Opcjonalna rozdzielczość dla każdego pomiaru w jego jednostkach. 100 cs oznacza pełne sekundy. 1000 mm oznacza pełne metry. Brak informacji nie dowodzi dokładności urządzenia. |
-| fragment, odcinki | calosc lub odcinek. Lista kolejnych części podaje typ, ile, metryMm i czasCs na jedno wykonanie. Przerwa ma własny czas, może mieć 0 m. Grupa powtórzeń nie potwierdza kolejności przerw. Aby odtworzyć kolejność, wpisz oddzielne wiersze z ile=1. |
+| fragment, odcinki | calosc lub odcinek. Lista kolejnych części podaje rodzajOdcinka, ile, metryMm i czasCs na jedno wykonanie. Przerwa ma własny czas, może mieć 0 m. Grupa powtórzeń nie potwierdza kolejności przerw. Aby odtworzyć kolejność, wpisz oddzielne wiersze z ile=1. |
 | potwierdzono | Decyzja o sprawdzeniu dowodu. Sama flaga w JSON nie daje uprawnień. |
 
 ## Wywołania

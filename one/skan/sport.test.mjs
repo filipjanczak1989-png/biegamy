@@ -68,7 +68,7 @@ test('przejście od pomiaru zegarka i ręcznego formularza do pakietu ze znaną 
   const opis={id:'a',idSesji:'s',zakres:'lab/a',potwierdzono:true,charakter:'trening',miejsce:'stadion',status:'ukończony'}
   const dane={metry:7315,czas:2410,dzien:'2026-12-01'}
   const p=zPodgladu(zZegarka({...dane,id:'i13',nazwa:'Bieg',rodzaj:'bieg'}),opis)
-  const r=zPodgladu(podglad('reczny',{...dane,sport:'Bieg',odcinkiReczne:[{typ:'przerwa',ile:1,metry:0,czas:30}]}),opis)
+  const r=zPodgladu(podglad('reczny',{...dane,sport:'Bieg',odcinkiReczne:[{rodzajOdcinka:'przerwa',ile:1,metry:0,czas:30}]}),opis)
   assert.deepEqual(p.precyzja,{zmierzoneMm:1000,calkowiteCs:100})
   assert.equal(pakietSportowy([p,r]).fakty.odcinki[0].czasCs,3000)
 })
