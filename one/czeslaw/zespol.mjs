@@ -18,7 +18,7 @@ export const TEMATY=Object.freeze({
 const MIESIACE=['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrzesniu','pazdzierniku','listopadzie','grudniu']
 // Własny dzień trenera: zajęcia, które prowadzi, konsultacje, zmiany, zawody i jego treningi. To ten sam kalendarz, który widzi na ekranie.
 const MOJ_DZIEN=/\b(co|jaki|jaka|czy|kiedy|ile) (ja )?mam\b.*\b(dzis\w*|jutro|jutrzejsz\w*|pojutrze|tygodni\w*|poniedzial\w*|wtor\w*|srod\w*|czwart\w*|piat\w*|sobot\w*|niedziel\w*|zajec\w*|konsultacj\w*)|\bmoj\w* (dzien|kalendarz|grafik|zajec\w*|konsultacj\w*|tydzien)|\bco (dzis |dzisiaj |jutro )?prowadze\b/
-const DNI=['niedziel','poniedzial','wtor','srod','czwart','piat','sobot'],OPIS={trening:'Twój trening',start:'Twój start',stanowisko:'rezerwacja',zajecia:'Twoje zajęcia',zmiana:'zmiana',zawody:'zawody',wydarzenie:'wydarzenie'}
+const DNI=['niedziel','poniedzial','wtor','srod','czwart','piat','sobot'],OPIS={trening:'Twój trening',aktywnosc:'już zrobione',start:'Twój start',stanowisko:'rezerwacja',zajecia:'Twoje zajęcia',zmiana:'zmiana',zawody:'zawody',wydarzenie:'wydarzenie'}
 async function mojDzien(t,daj,dzis){
   const k=await daj('moj-kalendarz')
   if(!k)return null

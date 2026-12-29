@@ -225,7 +225,15 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
             assert a.evaluate(kopii) == 0
             a.reload()
             a.wait_for_selector('.osoby article, .pf-view')
-            b.evaluate("async()=>{const m=await import('/szkic.mjs');await m.oznaczWspolne(false)}")
+            # Konto ma najwyżej dziesięć sesji. Kolejne przeładowania pierwszej karty zamykają najstarszą, czyli drugą, a ta wraca sama i wczytuje się raz.
+            for podejscie in range(3):
+                try:
+                    b.wait_for_selector('.osoby article, .pf-view')
+                    b.evaluate("async()=>{const m=await import('/szkic.mjs');await m.oznaczWspolne(false)}")
+                    break
+                except Exception as e:
+                    if podejscie == 2 or 'navigation' not in str(e):
+                        raise
             wejdz(a, url, 'Kasia')
         print('OK dwie karty: po oznaczeniu urządzenia jako wspólnego żadna karta nie zostawia kopii, także w trakcie zapisu', flush=True)
         # Formularz schowany na 12 godzin dostaje krótki limit, gdy urządzenie staje się wspólne.
@@ -246,7 +254,8 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         c, karta = telefon('dwa-formularze')
         a, b = karta(), karta()
         nagrody = lambda s: s.get_by_label(re.compile('^Po zapisie sprawdź odznaki')).filter(visible=True).first
-        for x, km, m, start in ((a, '4.11', '21', '08:10'), (b, '6.22', '33', '10:10')):
+        # Godziny wieczorne: w sobotę Kasia ma w danych próbnych długi bieg od rana i One słusznie pyta, czy to nie ten sam trening.
+        for x, km, m, start in ((a, '4.11', '21', '20:10'), (b, '6.22', '33', '21:10')):
             x.bring_to_front()
             wejdz(x, url, 'Kasia')
             wpisz(x, km, m, start)
@@ -265,7 +274,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         trzecia = karta()
         wejdz(trzecia, url, 'Kasia')
         trzecia.wait_for_timeout(1500)
-        wpisz(trzecia, '9.99', '59', '12:10')
+        wpisz(trzecia, '9.99', '59', '22:10')
         expect(trzecia.locator('.alpha-odzysk:visible')).to_contain_text('Masz niedokończone biegi (2). Najnowszy: 4,13 km')
         expect(trzecia.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
         assert trzecia.evaluate(kopii) == 3, 'nowy wpis ma własne miejsce'

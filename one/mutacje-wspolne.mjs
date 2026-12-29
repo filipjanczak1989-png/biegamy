@@ -204,6 +204,12 @@ const lista=[
   ["analiza.mjs","const {kandydaci,dystanse}=skrot(wynikiOsoby(p,s,z).wyniki)","const {kandydaci,dystanse}=skrot(wynikiOsoby(p,s,z).wyniki.filter(w=>!w.id))",IS],
   ["warsztat.mjs",",w.budowa??null,w.pora??null,",",w.budowa??null,",IS],
   ["zespol-trenera.mjs","{wykonano:{metry:j.wykonanie.metry??null,sekundy","{wykonano:{metry:j.cel?.metry??null,sekundy",IS],
+  ["rodzaje.mjs","(w.ruch>0?w.ruch:w.czas)","w.czas",IS],
+  ["rodzaje.mjs","(w.ruch>0?w.ruch:w.czas)","(w.ruch??w.czas)",IS],
+  ["eksport.mjs","Math.round(s/.6)/100","Math.round(s/6)/10",IS],
+  ["czeslaw/narzedzia.mjs","wybierz(x,['dzien','grupa','rodzaj','metry','czas','ruch'])","wybierz(x,['dzien','grupa','rodzaj','metry','czas'])",IS],
+  ["kalendarz-osoby.mjs","for(const w of t.pozaPlanem??[])","for(const w of [])",IS],
+  ["kalendarz-osoby.mjs","{zrobione:{metry:w.metry??null,sekundy:w.sekundy}}","{}",IS],
   ["samodzielny.mjs","!z.trener||odbiorca&&w.odbiorca===odbiorca","true",X],
   // Jadłospis i zakupy.
   ["jadlospis.mjs","wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)","wymagaj(!k.zablokowane,403)",L],

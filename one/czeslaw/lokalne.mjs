@@ -12,7 +12,7 @@ const wymien=(l,ile=5)=>l.slice(0,ile).join(', ')+(l.length>ile?' i jeszcze '+(l
 export const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
 const dystans=m=>m>=1000?km(m):m+' m'
 // Jeden wpis z dziennika słowami: rodzaj, dystans, czas i tempo.
-export const opisWpisu=t=>(t.rodzaj??({bieg:'bieg',rower:'rower'}[t.grupa]??'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+(t.grupa==='bieg'&&t.metry&&t.czas?', '+czas(Math.round(t.czas*1000/t.metry))+'/km':'')
+export const opisWpisu=t=>(t.rodzaj??({bieg:'bieg',rower:'rower'}[t.grupa]??'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+(t.grupa==='bieg'&&t.metry&&t.czas?', '+czas(Math.round((t.ruch>0?t.ruch:t.czas)*1000/t.metry))+'/km':'')
 const zadanie=j=>j.typ+(j.metry?' '+km(j.metry):j.minuty?' '+j.minuty+' min':'')
 export const naDzien=(p,d)=>p.jednostki.filter(j=>j.data===d&&j.stan!=='odpoczynek')
 // Odcinki jednym zdaniem, tak jak powiedziałby je trener na stadionie. Liczby są z planu, Wiesław ich nie układa.

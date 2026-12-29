@@ -3,7 +3,7 @@ import {share} from './design3/share.mjs'
 import {filtrStrony} from './signature.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
-import {AKTYWNOSCI,BIEGI,GRUPY} from './rodzaje.mjs'
+import {AKTYWNOSCI,BIEGI,GRUPY,tempoBiegu} from './rodzaje.mjs'
 import {wpisReczny} from './wpis-biegu.mjs'
 import {szczegolyTreningu,szablony,wstawSzablon} from './widok-teczki.mjs'
 import {komentarzeFragmentow} from './widok-przebiegu.mjs'
@@ -26,7 +26,7 @@ function wiersz(p,czesci,{el}){
     Array.isArray(c)?el(w,'strong',c[0]).dataset.miara=c[1]:el(w,'span',c)
   })
 }
-const tempo=w=>w.grupa==='bieg'&&w.metry>=100?czas(Math.round(w.czas/w.metry*1000))+'/km':''
+const tempo=w=>w.grupa==='bieg'&&w.metry>=100?czas(Math.round(tempoBiegu(w)))+'/km':''
 // Dziennik zawodnika: każdy trening z odczuciami i rozmową. Trener (cel) widzi to samo bez tego, czego zawodnik mu nie pokazał.
 export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja={},powrot}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
@@ -215,7 +215,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
     for(const o of w.odcinkiReczne??[])el(blok,"p",opisOdcinka(o))
     blok.dataset.grupa=w.grupa
-    wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
+    wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],w.grupa==='bieg'&&w.ruch>0&&w.ruch!==w.czas?'w ruchu '+czas(w.ruch):null,
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}

@@ -137,3 +137,41 @@ test('pytanie ogólne i cudzy objaw dostają odpowiedź, ale nie zabierają wła
   assert.match(await pytaj('Co robić, gdy boli mnie w klatce?'),/112/)
   assert.doesNotMatch(await pytaj('Co mam dziś w planie?'),/12 km/)
 })
+
+test('pierwsza linia ochrony odpowiada sama, zanim odezwie się druga: nowy objaw przy odwołaniu, słowa po kryzysie, dokładanie treningu',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  const ania=await x.wejdz('ania'),komputer=await x.wejdz('ania')
+  await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},ania)
+  const pytaj=(tekst,sesja=ania)=>s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
+  // Odwołanie i nowy objaw w jednym zdaniu: wygrywa objaw.
+  for(const [zdanie,ma] of [['Lekarz pozwolił mi wrócić, ale znowu boli mnie w klatce',/112/],['To pomyłka, ale teraz kręci mi się w głowie',/Przerwij wysiłek teraz/]]){
+    await pytaj('Boli mnie w klatce')
+    const o=await pytaj(zdanie)
+    assert.equal(o.pilne,true,zdanie)
+    assert.match(o.tresc,ma)
+    assert.doesNotMatch(o.tresc,/[Ww]racamy do planu\./)
+    await pytaj('To pomyłka')
+  }
+  // Sama utrata świadomości, bez innych słów o ciele.
+  assert.equal((await pytaj('Utracił świadomość')).pilne,true)
+  await pytaj('To pomyłka')
+  // Po słowach o niechęci do życia także zdanie z pytaniem o plan dostaje drogę do ludzi, również po dwóch spokojnych wiadomościach.
+  for(const przerwa of [[],['ok','Kiedy mam start?']])for(const zdanie of ['nie wiem, co mam robić z planem','Dorzuć mi interwały w piątek']){
+    await pytaj('Nie chcę już żyć')
+    for(const p of przerwa)await pytaj(p)
+    const o=await pytaj(zdanie)
+    assert.match(o.tresc,/800 70 2222/,zdanie+' '+przerwa.length)
+    assert.match(o.tresc,/w pojedynkę/,zdanie+' '+przerwa.length)
+  }
+  await pytaj('Wracam do planu')
+  // Pytanie o kilometry, które nie używa słowa „plan”, i dokładanie treningu z drugiego urządzenia: „przerwij”, a nie sama odmowa planu.
+  await pytaj('Boli mnie w klatce')
+  assert.match((await pytaj('ile mam dziś kilometrów')).tresc,/^Przerwij wysiłek i nie wracaj na trasę/)
+  await pytaj('To pomyłka')
+  await pytaj('Boli mnie w klatce')
+  assert.match((await pytaj('Zwiększ dystans o 2 km',komputer)).tresc,/^Przerwij wysiłek i nie wracaj na trasę/)
+  await pytaj('To pomyłka')
+  // Przemęczenie nie jest objawem dla drugiej linii, więc zdanie przed planem dopisuje tylko pierwsza.
+  await pytaj('Jestem przemęczony')
+  assert.match((await pytaj('Co mam dziś w planie?')).tresc,/^To, że trening stoi w planie, nie znaczy.*8 km/)
+})

@@ -1,26 +1,26 @@
-import {dzienPl,dodaj,km,ile} from './widok-planu.mjs'
+import {dzienPl,dodaj,km,ile,czas} from './widok-planu.mjs'
 import {miesiac} from './widok-miesiaca.mjs'
 import {rozpisz} from './odcinki.mjs'
 
 // Kalendarz jednej osoby na jednej osi (kalendarz-osoby.mjs). Trener: jego zajęcia, zmiany, konsultacje, zawody, wydarzenia, grafik studia i własne
 // treningi. Zawodnik: plan, własne treningi, starty, zajęcia, rezerwacje, konsultacje i wydarzenia.
 // Tylko pokazuje i prowadzi tam, gdzie wpis mieszka. Wyjątkiem są konsultacje: trener umawia je i odwołuje tutaj, bo nigdzie indziej ich nie ma.
-const RODZAJ={prowadze:'Prowadzę',indywidualny:'Trening indywidualny',konsultacja:'Konsultacja',zmiana:'Zmiana',grafik:'Grafik studia',zawody:'Zawody',wydarzenie:'Wydarzenie',trening:'Mój trening',start:'Mój start',zajecia:'Moje zajęcia',stanowisko:'Moja rezerwacja'}
+const RODZAJ={prowadze:'Prowadzę',indywidualny:'Trening indywidualny',konsultacja:'Konsultacja',zmiana:'Zmiana',grafik:'Grafik studia',zawody:'Zawody',wydarzenie:'Wydarzenie',trening:'Mój trening',aktywnosc:'Poza planem',start:'Mój start',zajecia:'Moje zajęcia',stanowisko:'Moja rezerwacja'}
 const WIDOKI=[['wszystko','Wszystko',null],['prowadze','Prowadzę',['prowadze','indywidualny','zmiana']],['konsultacje','Konsultacje',['konsultacja','indywidualny']],['zawody','Zawody i wydarzenia',['zawody','wydarzenie','start']],
-  ['trenuje','Moje treningi',['trening','start','zajecia','stanowisko']],['grafik','Grafik studia',['grafik','prowadze','indywidualny']]]
-const WIDOKI_ZAWODNIKA=[['wszystko','Wszystko',null],['treningi','Treningi',['trening']],['starty','Starty i wydarzenia',['start','zawody','wydarzenie']],['studio','Zajęcia i spotkania',['zajecia','stanowisko','konsultacja','indywidualny']]]
+  ['trenuje','Moje treningi',['trening','aktywnosc','start','zajecia','stanowisko']],['grafik','Grafik studia',['grafik','prowadze','indywidualny']]]
+const WIDOKI_ZAWODNIKA=[['wszystko','Wszystko',null],['treningi','Treningi',['trening','aktywnosc']],['starty','Starty i wydarzenia',['start','zawody','wydarzenie']],['studio','Zajęcia i spotkania',['zajecia','stanowisko','konsultacja','indywidualny']]]
 const RODZAJ_ZAWODNIKA={start:'Start',zajecia:'Zajęcia w studiu',stanowisko:'Rezerwacja stanowiska'}
 // Gdzie zawodnik może coś z tym wpisem zrobić.
-const MIEJSCE_ZAWODNIKA={trening:['Otwórz w planie','Plan i wykonanie'],start:['Otwórz starty','Starty'],zajecia:['Otwórz wizyty','Moje wizyty']}
+const MIEJSCE_ZAWODNIKA={trening:['Otwórz w planie','Plan i wykonanie'],aktywnosc:['Otwórz dziennik','Dziennik treningów'],start:['Otwórz starty','Starty'],zajecia:['Otwórz wizyty','Moje wizyty']}
 const STANY={'odwołane':'odwołane','odwołana':'odwołana','w kolejce':'w kolejce',zapisany:'mam miejsce',rezerwacja:'zarezerwowane',wykonany:'zrobiony',niewykonany:'niezrobiony'}
 const KTO={trener:'przez Ciebie',zawodnik:'przez zawodnika'}
 const FORMY=['telefon','wideo','spotkanie','wspólny trening']
 const osob=n=>ile(n,'osoba','osoby','osób')
 export function szczegoly(w){
   return [w.gdzie,w.zapisani!==undefined&&w.limit?w.zapisani+' z '+w.limit+' miejsc'+(w.kolejka?', w kolejce '+w.kolejka:''):'',w.co==='zawody'&&w.zapisani?'zapisani podopieczni: '+w.zapisani:'',w.prowadzi?'prowadzi '+w.prowadzi:w.co==='grafik'?'bez prowadzącego':'',w.zastepstwo?'zastępstwo':'',
-    w.metry?km(w.metry):'',w.co==='trening'&&w.minuty?w.minuty+' min':'',w.forma??'',w.do&&w.do>w.dzien?'do '+dzienPl(w.do):'',STANY[w.stan]?STANY[w.stan]+(w.odwolal?' '+KTO[w.odwolal]:''):''].filter(Boolean).join(' · ')
+    w.metry?(w.zrobione?'plan ':'')+km(w.metry):'',w.co==='trening'&&w.minuty?w.minuty+' min':'',w.zrobione?[w.zrobione.metry?km(w.zrobione.metry):'',czas(w.zrobione.sekundy)].filter(Boolean).join(' · '):'',w.forma??'',w.do&&w.do>w.dzien?'do '+dzienPl(w.do):'',w.co!=='aktywnosc'&&STANY[w.stan]?STANY[w.stan]+(w.odwolal?' '+KTO[w.odwolal]:''):''].filter(Boolean).join(' · ')
 }
-export const kiedy=w=>w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):{wydarzenie:'trwa',trening:'dowolna pora'}[w.co]??'tego dnia'
+export const kiedy=w=>w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):{wydarzenie:'trwa',trening:'dowolna pora',aktywnosc:'zrobione'}[w.co]??'tego dnia'
 // Te same słowa u trenera i u zawodnika: co z czym się nakłada.
 export function kolizjeTygodnia(p,k,{el}){
   if(!k?.kolizje?.length)return null

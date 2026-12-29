@@ -305,7 +305,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
     const pas=pasTygodnia(podglad,t,data=>{
       const plan=t.jednostki.filter(x=>x.data===data)
       const dodatkowe=t.pozaPlanem.filter(x=>x.dzien===data)
-      const inne=(ka?.wpisy??[]).filter(w=>w.dzien===data&&(w.co!=='trening'||w.organizacja))
+      const inne=(ka?.wpisy??[]).filter(w=>w.dzien===data&&(!['trening','aktywnosc'].includes(w.co)||w.organizacja))
       tresc.replaceChildren()
       el(tresc,'b',dzienPl(data))
       for(const x of plan)el(tresc,'p',opis(x)+' · '+(STANY[x.stan]??x.stan))

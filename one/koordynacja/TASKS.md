@@ -34,13 +34,14 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | S28 zgubiony cel | Potwierdzone. Dwa biegi o tej samej nazwie i dniu zlewały się w jeden, a rozliczenie tego nie widziało | naprawione, czeka na odbiór | `migracja-porownanie.test.mjs` |
 | RCII-01, 05, 08 (Astra Cloud I) | Te same błędy co RC2-05, RC2-07, RC2-04 | naprawione, czeka na odbiór | jak wyżej |
 | RCII-02 tempo „4:60” | Potwierdzone, w trzech miejscach | naprawione, czeka na odbiór | `czeslaw-kontrakty.test.mjs` |
-| RCII-03 tempo z czasu ruchu albo z całego | Potwierdzone. Dziennik i eksport liczą z całego czasu, raport i forma z czasu ruchu | otwarte. Zasada: czas ruchu, gdy jest znany, i podpis, z czego policzono. Obliczenia Klaudiusz I, podpis Astra II | `SPOJNOSC.md` na gałęzi Astry I |
-| RCII-04 eksport do 0,1 minuty | Potwierdzone | otwarte, P2, Klaudiusz I | jak wyżej |
-| RCII-06 trening poza planem w kalendarzu osoby | Potwierdzone | otwarte. Kalendarz ma pokazywać też to, co zrobiono poza planem. Dane Klaudiusz I, ekran Astra II | jak wyżej |
+| RCII-03 tempo z czasu ruchu albo z całego | Potwierdzone | naprawione, czeka na odbiór. Jedna reguła `tempoBiegu` w `rodzaje.mjs`: czas w ruchu, gdy zegarek go podał, a obok widać oba czasy. Rekord zawsze z całego czasu | `integralnosc-sportowa.test.mjs` |
+| RCII-04 eksport do 0,1 minuty | Potwierdzone | naprawione, czeka na odbiór. Czas co do sekundy i nowa kolumna „W ruchu (min)” | `integralnosc-sportowa.test.mjs` |
+| RCII-06 trening poza planem w kalendarzu osoby | Potwierdzone | naprawione w danych i na ekranie, czeka na odbiór. Wygląd wpisu może poprawić Astra II | `integralnosc-sportowa.test.mjs` |
 | RCII-07 „100%” obok „1 z 7” | Potwierdzone, liczby są dobre | otwarte, podpis „do dziś” i „cały tydzień”, Astra II | jak wyżej |
+| Pierwsza linia ochrony zdrowia u Wiesława | Odbiór 1e3c2fc6 wykazał osiem celowych usterek, których nic nie wykrywało: od wejścia warstwy bezpieczeństwa zasłaniała je druga linia. Kod działał dobrze, brakowało testu | dopisany test, każda z ośmiu usterek jest wykrywana, czeka na odbiór | `czeslaw-bezpieczenstwo.test.mjs` |
 | RD-OFFLINE-01 | Potwierdzone. Po przerwie strona nie wracała sama | naprawione, czeka na odbiór | próba `offline` |
 
-**RC2-12, właściciel poprawki: Klaudiusz I** (`panel.mjs`). Astra Lokalna mierzy na komputerze Dyrektora: czy miganie zostało, i co godzinowo je poprzedza. W konsoli okna wystarczy `document.addEventListener('visibilitychange',()=>console.log(Date.now(),document.hidden))`. Jeżeli wpisy pojawiają się razem z mignięciem, przyczyną było zasłanianie. Jeżeli miga bez wpisów, przyczyna leży poza aplikacją (sterownik obrazu, nakładka, okno konsoli) i zostaje u Astry Lokalnej.
+**RC2-12, właściciel poprawki: Klaudiusz I** (`panel.mjs`). Astra Lokalna mierzy na komputerze Dyrektora: czy miganie zostało, i co godzinowo je poprzedza. W konsoli okna wystarczy `document.addEventListener('visibilitychange',()=>console.log(Date.now(),document.hidden))`. Jeżeli wpisy pojawiają się razem z mignięciem, przyczyną było zasłanianie. Jeżeli miga bez wpisów, przyczyna leży poza aplikacją (sterownik obrazu, nakładka, okno konsoli) i zostaje u Astry Lokalnej. Sprawdź też liczbę otwartych okien jednej osoby: konto ma najwyżej dziesięć sesji, więc jedenaste okno zamyka najstarsze, a ono wraca samo i wczytuje się od nowa.
 
 ## Granice plików
 

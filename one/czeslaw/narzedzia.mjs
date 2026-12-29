@@ -39,9 +39,9 @@ export const ODCZYTY=Object.freeze({
   'moj-kalendarz':{role:['zawodnik','trener'],typ:'mojKalendarz',q:()=>({}),wynik:r=>({dzis:r.dzis,wpisy:lista(r.wpisy,['co','dzien','godzina','nazwa','stan','organizacja'],40)})},
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
     // odpowiedzi: ile odpowiedzi trenera stoi pod wpisem. Bez treści, bo to słowa człowieka do człowieka.
-    treningi:(Array.isArray(r.wpisy)?r.wpisy:[]).slice(0,10).map(x=>({...wybierz(x,['dzien','grupa','rodzaj','metry','czas']),...(x?.dostawca==='reczny'?{reczny:true}:{}),...(x?.odpowiedzi?.length?{odpowiedzi:x.odpowiedzi.length}:{})}))})},
+    treningi:(Array.isArray(r.wpisy)?r.wpisy:[]).slice(0,10).map(x=>({...wybierz(x,['dzien','grupa','rodzaj','metry','czas','ruch']),...(x?.dostawca==='reczny'?{reczny:true}:{}),...(x?.odpowiedzi?.length?{odpowiedzi:x.odpowiedzi.length}:{})}))})},
   // Dalsze strony dziennika. arg: od którego wpisu. Te same pola co na pierwszej.
-  'dziennik-dalej':{role:['zawodnik'],cel:true,typ:'treningi',q:c=>({od:Math.max(0,Number(c.arg)||0)}),wynik:r=>({treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas'],10)})},
+  'dziennik-dalej':{role:['zawodnik'],cel:true,typ:'treningi',q:c=>({od:Math.max(0,Number(c.arg)||0)}),wynik:r=>({treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas','ruch'],10)})},
   // Własne odczucia przy wpisach dziennika: sama ocena. O notatce wiadomo tylko, że jest; jej słów Wiesław nie czyta i nie powtarza.
   'odczucia':{role:['zawodnik'],zdrowie:true,typ:'treningi',q:()=>({}),wynik:r=>({wpisy:(r.wpisy??[]).slice(0,10).map(x=>({...wybierz(x,['dzien','grupa','rodzaj','metry']),
     feel:typeof x.ocena?.feel==='string'?x.ocena.feel:null,...(x.ocena?.comment?{notatka:true}:{})}))})},
