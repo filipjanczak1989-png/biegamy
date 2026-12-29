@@ -118,9 +118,7 @@ object Koperta {
         return Json.zapisz(m)
     }
 
-    fun planDoMapy(p: Plan): Map<String, Any?> = linkedMapOf("id" to p.id, "wersja" to p.wersja, "odcinki" to p.odcinki.map { o ->
-        linkedMapOf<String, Any?>("rodzaj" to o.rodzaj).apply { o.metry?.let { put("metry", it) }; o.sekundy?.let { put("sekundy", it) }; o.tempo?.let { put("tempo", listOf(it.first, it.last)) } }
-    })
+    fun planDoMapy(p: Plan): Map<String, Any?> = linkedMapOf("id" to p.id, "wersja" to p.wersja, "odcinki" to p.odcinki.map(::odcinek))
 
     fun plan(x: Any?): Plan? {
         if (x == null) return null
@@ -142,6 +140,8 @@ object Koperta {
         fun liczba(k: String) = (m[k] as? Number)?.toDouble() ?: throw BladKontraktu(k)
         fun liczbaLub(k: String) = if (k in m) liczba(k) else null
     }
+
+    fun nowsza(json: String) = runCatching { ((Json.czytaj(json) as Map<*, *>)["v"] as Long) > 1 }.getOrDefault(false)
 
     fun czytaj(json: String): Zdarzenie {
         val calosc = Json.czytaj(json) as? Map<*, *> ?: throw BladKontraktu("koperta")
@@ -169,14 +169,26 @@ object Koperta {
         return Zdarzenie(p.napis("sesja"), p.calk("nr"), p.calk("t"), x)
     }
 
+    private fun odcinek(o: Odcinek) = linkedMapOf<String, Any?>("rodzaj" to o.rodzaj).apply { o.metry?.let { put("metry", it) }; o.sekundy?.let { put("sekundy", it) }; o.tempo?.let { put("tempo", listOf(it.first, it.last)) } }
+
+    // Kształt stanu: kontrakt, punkt 7. Szczegóły mają te same nazwy co wynik wzorca.
     fun stan(s: Stan): Map<String, Any?> = linkedMapOf(
         "sesja" to s.sesja, "stan" to s.stan, "t" to s.t, "czasCalkowityMs" to s.czasCalkowityMs, "czasAktywnyMs" to s.czasAktywnyMs, "czasRuchuMs" to s.czasRuchuMs,
-        "metryZmierzone" to s.metryZmierzone, "metrySzacowane" to s.metrySzacowane, "tempoSrednie" to s.tempoSrednie, "tempoChwilowe" to s.tempoChwilowe,
-        "sygnal" to s.sygnal, "wiekSygnaluMs" to s.wiekSygnaluMs,
-        "kilometry" to s.kilometry.map { linkedMapOf("nr" to it.nr, "czasAktywnyMs" to it.czasAktywnyMs, "szacowany" to it.szacowany) },
-        "okrazenia" to s.okrazenia.map { linkedMapOf("nr" to it.nr, "metry" to it.metry, "czasAktywnyMs" to it.czasAktywnyMs) },
-        "odcinki" to s.odcinki.map { linkedMapOf("nr" to it.nr, "rodzaj" to it.rodzaj, "metry" to it.metry, "czasAktywnyMs" to it.czasAktywnyMs) },
-        "odcinek" to s.odcinek?.let { linkedMapOf("nr" to it.nr, "ile" to it.ile, "rodzaj" to it.rodzaj, "zostaloM" to it.zostaloM, "zostaloMs" to it.zostaloMs) },
-        "przerwy" to s.przerwy.map { linkedMapOf("od" to it.od, "ms" to it.ms, "powod" to it.powod, "zegar" to it.zegar, "metryWLinii" to it.metryWLinii) },
+        "metryZmierzone" to s.metryZmierzone, "metrySzacowane" to s.metrySzacowane, "tempoSrednie" to s.tempoSrednie, "tempoChwilowe" to s.tempoChwilowe, "sygnal" to s.sygnal,
+        "kilometry" to s.kilometry.map { linkedMapOf("nr" to it.nr, "czasAktywnyMs" to it.czasAktywnyMs, "czasRuchuMs" to it.czasRuchuMs, "odStartuMs" to it.odStartuMs, "ruchOdStartuMs" to it.ruchOdStartuMs, "szacowany" to it.szacowany) },
+        "okrazenia" to s.okrazenia.map { linkedMapOf("nr" to it.nr, "metry" to it.metry, "czasAktywnyMs" to Math.round(it.czasAktywnyMs), "czasRuchuMs" to Math.round(it.czasRuchuMs)) },
+        "odcinki" to s.odcinki.map { linkedMapOf("nr" to it.nr, "rodzaj" to it.rodzaj, "metry" to it.metry, "czasAktywnyMs" to it.czasAktywnyMs, "czasRuchuMs" to it.czasRuchuMs, "odStartuMs" to it.odStartuMs, "tMs" to it.tMs) },
+        "przerwy" to s.przerwy.map { linkedMapOf("od" to it.od, "do" to it.`do`, "ms" to it.ms, "powod" to it.powod, "zegar" to it.zegar, "metryWLinii" to it.metryWLinii) },
+        "szczegoly" to s.szczegoly?.let { x -> linkedMapOf(
+            "czas" to linkedMapOf("ruchMs" to x.ruchMs, "postojeMs" to x.postojeMs, "bezPomiaruMs" to x.bezPomiaruMs),
+            "tempo" to x.tempo.let { linkedMapOf("chwilowe" to it.chwilowe, "wygladzone" to it.wygladzone, "ostatniKilometr" to it.ostatniKilometr, "okrazenie" to it.okrazenie, "wRuchu" to it.wRuchu, "zPomiaru" to it.zPomiaru) },
+            "odcinek" to x.odcinek?.let { linkedMapOf("nr" to it.nr, "ile" to it.ile, "rodzaj" to it.rodzaj, "metry" to it.metry, "czasAktywnyMs" to it.czasAktywnyMs, "tempo" to it.tempo, "cel" to it.cel?.let { c -> listOf(c.first, c.last) }, "zostaloM" to it.zostaloM, "zostaloMs" to it.zostaloMs, "nastepny" to it.nastepny?.let(::odcinek)) },
+            "planWykonany" to x.planWykonany, "postoj" to x.postoj, "postojow" to x.postojow,
+            "luki" to x.luki.let { linkedMapOf("razem" to it.razem, "szacowane" to it.szacowane, "bezSzacunku" to it.bezSzacunku, "przeskoki" to it.przeskoki) },
+            "wysokosc" to x.wysokosc.let { linkedMapOf("wzrost" to it.wzrost, "spadek" to it.spadek, "jakosc" to it.jakosc) },
+            "jakosc" to x.jakosc.let { linkedMapOf("odczytow" to it.odczytow, "przyjete" to it.przyjete, "bledne" to it.bledne, "slabe" to it.slabe, "skoki" to it.skoki, "duplikaty" to it.duplikaty, "powtorzone" to it.powtorzone, "szum" to it.szum, "dryf" to it.dryf,
+                "dryfPostoju" to it.dryfPostoju, "ruszeniaOdrzucone" to it.ruszeniaOdrzucone, "wolneOdrzucone" to it.wolneOdrzucone, "metryOgraniczone" to it.metryOgraniczone, "pokrycie" to it.pokrycie, "ocena" to it.ocena) },
+        ) },
     )
+    fun komunikat(k: Komunikat): Map<String, Any?> = linkedMapOf<String, Any?>("t" to k.t, "a" to k.a, "kod" to k.kod).apply { k.dane?.let { put("dane", it) } }
 }

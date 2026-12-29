@@ -44,15 +44,19 @@ export function sprawdzZdarzenie(e,poprzednie=null){
   return e
 }
 export const wiersz=e=>{const j=JSON.stringify(e);return crc32(Buffer.from(j)).toString(16).padStart(8,'0')+' '+j+'\n'}
-// Odczyt dziennika. Ucięty ostatni wiersz jest pomijany (uciety:true). Uszkodzenie w środku kończy odczyt w tym miejscu (uszkodzony: numer wiersza).
+// Odczyt dziennika. Ucięty ostatni wiersz, czyli bez znaku końca, jest pomijany (uciety:true).
+// Pełny wiersz, który się nie zgadza, także ostatni, kończy odczyt w tym miejscu (uszkodzony: numer wiersza).
+// Poprawny wiersz nowszej wersji daje wymagaAktualizacji:true: takiego pliku nie wolno wznowić, obciąć ani usunąć.
 export function odczytaj(tekst){
   const wiersze=tekst.split('\n'),ogon=wiersze.pop(),zdarzenia=[]
   for(const [i,w] of wiersze.entries()){
     try{
       const m=/^([0-9a-f]{8}) (.+)$/.exec(w)
       if(!m||crc32(Buffer.from(m[2])).toString(16).padStart(8,'0')!==m[1])zly('suma')
-      zdarzenia.push(sprawdzZdarzenie(JSON.parse(m[2]),zdarzenia.at(-1)??null))
-    }catch{return {zdarzenia,uciety:i===wiersze.length-1&&!ogon,uszkodzony:i===wiersze.length-1&&!ogon?null:i+1}}
+      const e=JSON.parse(m[2])
+      if(Number.isSafeInteger(e?.v)&&e.v>WERSJA)return {zdarzenia,uciety:false,uszkodzony:null,wymagaAktualizacji:true}
+      zdarzenia.push(sprawdzZdarzenie(e,zdarzenia.at(-1)??null))
+    }catch{return {zdarzenia,uciety:false,uszkodzony:i+1}}
   }
   return {zdarzenia,uciety:ogon!=='',uszkodzony:null}
 }

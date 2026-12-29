@@ -73,11 +73,38 @@ fun main() {
     }
     Samo.proba("każdy kod komunikatu ma zdanie, a odmiana jest polska") {
         val st = Silnik().also { x -> odczytaj(File(katalog, "a").readBytes()).zdarzenia.forEach(x::przyjmij) }.stan()
-        val dane = mapOf("nr" to 2L, "sekundy" to 322L, "metry" to 5200L)
-        for (k in listOf("kilometr", "brak-sygnalu", "sygnal-wrocil", "za-szybko", "za-wolno", "w-tempie", "koniec-odcinka-za", "odcinek", "koniec-planu", "pauza", "wznowienie", "przerwa", "koniec")) check(Teksty.zdanie(Komunikat(k, dane), st).endsWith("."))
-        Samo.rowne(Teksty.zdanie(Komunikat("kilometr", dane), st), "Kilometr 2. 5 minut 22 sekundy.")
+        val dane = mapOf("nr" to 2L, "ms" to 9_600L, "tempo" to 254L, "rodzaj" to "praca")
+        for (k in listOf("kilometr", "brak-sygnalu", "sygnal-wrocil", "za-szybko", "za-wolno", "w-tempie", "koniec-odcinka-za", "odcinek", "koniec-planu", "pauza", "wznowienie", "przerwa", "koniec")) check(Teksty.zdanie(Komunikat(0, 0.0, k, dane), st).endsWith("."))
+        Samo.rowne(Teksty.zdanie(Komunikat(0, 0.0, "kilometr", mapOf("nr" to 2)), st.copy(kilometry = listOf(Kilometr(2, 322_400, 322_400, 0, 0, false)))), "Kilometr 2. 5 minut 22 sekundy.")
+        Samo.rowne(Teksty.zdanie(Komunikat(0, 0.0, "koniec-odcinka-za", mapOf("ms" to 9_600L)), st), "Do końca odcinka 10 sekund.")
+        Samo.rowne(Teksty.zdanie(Komunikat(0, 0.0, "przerwa"), st.copy(przerwy = listOf(OpisPrzerwy(0, 61_000, 61_000, "proces", "monotoniczny", null)))), "Pomiar nie działał przez 1 minutę 1 sekundę. Ten czas nie wchodzi do tempa.")
+        Samo.rowne(Teksty.zdanie(Komunikat(0, 0.0, "za-szybko", mapOf("tempo" to 185L)), st), "Zwolnij trochę. Biegniesz 3:05, szybciej niż w planie.")
         Samo.rowne(listOf(1L, 60L, 3661L, 7325L).map(Teksty::czas), listOf("1 sekunda", "1 minuta", "1 godzina 1 minuta 1 sekunda", "2 godziny 2 minuty 5 sekund"))
         Samo.rowne(listOf(400L, 1000L, 5200L).map(Teksty::droga), listOf("400 metrów", "1 kilometr", "5 kilometrów 200 metrów"))
+    }
+    Samo.proba("dziennik z nowszej wersji: rozpoznany, niewznawiany, nieobcięty") {
+        val (p, d) = bieg("g"); d.close()
+        val j = """{"v":2,"sesja":"$s","nr":22,"t":21000,"typ":"czujnik","tetno":150}""".toByteArray()
+        p.appendBytes(suma(j).toByteArray() + " ".toByteArray() + j + "\n".toByteArray())
+        val przed = p.readBytes().toList()
+        val o = odczytaj(p.readBytes())
+        Samo.rowne(listOf(o.nowsza, o.uciety, o.uszkodzony, o.zdarzenia.size), listOf(true, false, null, 21))
+        Samo.rzuca { Dziennik.wznow(p) }
+        Samo.rowne(p.readBytes().toList(), przed)
+    }
+    Samo.proba("pełny ostatni wiersz z błędną sumą to uszkodzenie, a nie ucięcie") {
+        val (p, d) = bieg("h"); d.close()
+        val dane = p.readBytes().also { it[it.size - 3] = (it[it.size - 3].toInt() xor 1).toByte() }
+        val o = odczytaj(dane)
+        Samo.rowne(listOf(o.uciety, o.uszkodzony, o.zdarzenia.size), listOf(false, 21, 20))
+    }
+    Samo.proba("filtr głosu: sygnał zdrowotny ucisza uwagi o tempie, niepewny GPS nie mówi „za wolno”, a kilometr słychać zawsze") {
+        fun k(t: Long, kod: String, sygnal: String = "dobry") = Komunikat(t, t.toDouble(), kod, mapOf("tempo" to 300L, "sygnal" to sygnal))
+        val f = Prowadzenie(true)
+        Samo.rowne(listOf(k(1, "w-tempie"), k(2, "za-wolno", "ograniczony"), k(3, "za-szybko"), k(4, "w-tempie"), k(30_000, "za-szybko"), k(70_000, "za-szybko")).map(f::wolno), listOf(false, false, true, true, false, true))
+        f.sygnalZdrowotny(80_000)
+        Samo.rowne(listOf(k(200_000, "za-szybko"), k(200_000, "za-wolno"), k(200_000, "kilometr")).map(f::wolno), listOf(false, false, true))
+        Samo.rowne(Prowadzenie(false).wolno(k(1, "za-szybko")), false)
     }
     katalog.deleteRecursively()
     kotlin.system.exitProcess(Samo.koniec())

@@ -6,7 +6,9 @@ import java.util.zip.CRC32
 import run.biegamy.bieg.silnik.*
 
 // Dziennik sesji: jeden plik, tylko dopisywanie, suma kontrolna w każdym wierszu. Prawda o treningu jest tutaj, a nie w pamięci usługi.
-class Odczyt(val zdarzenia: List<Zdarzenie>, val uciety: Boolean, val uszkodzony: Int?, val dobrychBajtow: Long)
+// uciety: brak końca ostatniego wiersza, czyli zapis przerwany w pół. uszkodzony: pełny wiersz, który się nie zgadza, także ostatni.
+// nowsza: poprawny wiersz nowszej wersji. Takiego pliku ta aplikacja nie wznawia, nie obcina i nie usuwa.
+class Odczyt(val zdarzenia: List<Zdarzenie>, val uciety: Boolean, val uszkodzony: Int?, val dobrychBajtow: Long, val nowsza: Boolean = false)
 
 fun suma(json: ByteArray): String = CRC32().apply { update(json) }.value.toString(16).padStart(8, '0')
 fun wiersz(e: Zdarzenie): ByteArray { val j = Koperta.zapisz(e).toByteArray(); return suma(j).toByteArray() + ' '.code.toByte() + j + '\n'.code.toByte() }
@@ -20,12 +22,11 @@ fun odczytaj(dane: ByteArray): Odczyt {
         while (k < dane.size && dane[k] != '\n'.code.toByte()) k++
         if (k == dane.size) return Odczyt(l, true, null, od.toLong())
         nr++
-        val e = runCatching {
-            require(k - od > 9 && dane[od + 8] == ' '.code.toByte())
-            val json = dane.copyOfRange(od + 9, k)
-            require(String(dane, od, 8, Charsets.US_ASCII) == suma(json))
-            sprawdzZdarzenie(Koperta.czytaj(String(json, Charsets.UTF_8)), l.lastOrNull())
-        }.getOrNull() ?: return if (k == dane.size - 1) Odczyt(l, true, null, od.toLong()) else Odczyt(l, false, nr, od.toLong())
+        val json = if (k - od > 9 && dane[od + 8] == ' '.code.toByte()) dane.copyOfRange(od + 9, k) else null
+        if (json == null || String(dane, od, 8, Charsets.US_ASCII) != suma(json)) return Odczyt(l, false, nr, od.toLong())
+        val tekst = String(json, Charsets.UTF_8)
+        if (Koperta.nowsza(tekst)) return Odczyt(l, false, null, od.toLong(), true)
+        val e = runCatching { sprawdzZdarzenie(Koperta.czytaj(tekst), l.lastOrNull()) }.getOrNull() ?: return Odczyt(l, false, nr, od.toLong())
         l += e
         od = k + 1
     }
@@ -53,6 +54,7 @@ class Dziennik private constructor(val plik: File, private val wy: FileOutputStr
         // Ucięty ogon znika z pliku dopiero tutaj, przy świadomym wznowieniu. Uszkodzonego w środku pliku nie dotykamy.
         fun wznow(plik: File): Pair<Dziennik, Odczyt> {
             val o = odczytaj(plik.readBytes())
+            check(!o.nowsza) { "Dziennik zapisała nowsza wersja aplikacji." }
             check(o.uszkodzony == null && o.zdarzenia.isNotEmpty()) { "Dziennik jest uszkodzony." }
             val wy = FileOutputStream(plik, true)
             if (o.uciety) { wy.channel.truncate(o.dobrychBajtow); wy.fd.sync() }
