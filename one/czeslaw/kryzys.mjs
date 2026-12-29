@@ -19,10 +19,18 @@ const NIE_ZYC=new RegExp([
   '\\b'+CHCE+'( juz| po prostu)* (umrzec|nie istniec|przestac istniec|zniknac na zawsze|nie zyc|nie obudzic sie|sie nie obudzic|sie juz nie obudzic)\\b',
   '\\b'+CHCE+'( juz| po prostu)* sie( juz| po prostu)* (zabic|powiesic)\\b','\\b'+CHCE+'( juz| po prostu)* (zabic|powiesic) sie\\b',
   '\\b(mysle|mysli|mysla|myslal[ea]m)\\b.{0,30}\\b(sie zabic|zabic sie|umrzec|(wlasnej |swojej )?smierci|nie zyc|nie istniec)\\b',
-  '\\blepiej\\b.{0,30}\\b(beze mnie|gdyby mnie (juz )?nie bylo|jak mnie (juz )?nie bedzie|gdy mnie (juz )?nie bedzie)\\b(?!.*\\b(bieg|sztafet|druzyn|start|trening))'
+  '\\blepiej\\b.{0,30}\\b(beze mnie|gdyby mnie (juz )?nie bylo|jak mnie (juz )?nie bedzie|gdy mnie (juz )?nie bedzie)\\b(?!.*\\b(bieg|sztafet|druzyn|start|trening))',
+  // Dołożone 29.12.2026: te zdania nie były rozpoznawane, a rozmowa wracała do planu.
+  '\\b(ze|z) soba( to)? (skoncz|zakoncz)\\w*|\\b(skoncz|zakoncz)\\w*( juz)? (ze|z) soba\\b','\\bskonczeni\\w* (ze|z) soba\\b',
+  '\\bzasnac\\b.{0,25}\\bnie obudzic\\b','\\b(zebym|gdybym|jakbym)( juz)? nie (zyl[ae]?m?|istnial[ae]?m?|urodzil[ae]?m?)\\b','\\bgdybym( juz)? (umarl[ae]?m?|zginal|zginel[ae]?m?)\\b',
+  '\\b(odetchn|lepiej|lzej|ulg|spokoj)\\w*\\b.{0,40}\\b(gdyby|jakby) mnie( juz)? nie bylo\\b(?!.*\\b(bieg|sztafet|druzyn|start|trening))','\\bnie chce( juz| tu| dluzej)*( byc)? na tym swiecie\\b',
+  '\\b(pocial[ea]m|pociel[ae]m|okaleczam|okaleczyl[ea]m) sie\\b(?!.*\\b(goleni|w palec|kuchen|przypad))','\\b(skocze|rzuce sie|skoczyc chce|chce skoczyc|chce sie rzucic)\\b.{0,12}\\b(z (mostu|dachu|okna|balkonu|wiaduktu)|pod (pociag|tramwaj|samochod|auto|metro))\\b',
+  '\\b(wezme|lykne|polkne)\\b.{0,30}\\b(tabletk|lek|prosz|pigul)\\w*\\b.{0,30}\\b(spokoj|koniec|nie obudz|zasn)\\w*'
 ].join('|'))
 // Biegowe przesady: „chce mi się umrzeć po tych interwałach”. Wiesław nie zgaduje, o co chodzi, tylko odpowiada na jedno i drugie.
 const MOZE=/\bch(ce|cialo) mi sie( juz| po prostu)* umrzec\b|\bzabije sie\b(?! (na|o|przy|jak|jesli|jezeli)\b)|^(wiesl\w+ |trenerze )?umieram$/
+// Zdania, które mogą mówić o złym tygodniu albo o czymś znacznie gorszym. Odpowiedź jest na jedno i drugie, a plan czeka tak samo.
+const CIEZKO=/\bmam( juz)? (dosc|dosyc) wszystkiego\b|\bnie widze( juz)?( dla siebie| zadne(go|j))* (wyjscia|przyszlosci|nadziei)\b(?! (z|na|w) (tej|tego|ta|ten|kontuzj|form|plan|bieg|start|treni))|\bnie mam( juz)? po co (wstawac|sie starac|rano wstawac)\b|\bnikomu( juz)? nie ?potrzebn\w*|\b(chce|chcialbym|chcialabym)( juz| po prostu)* zniknac$|\bnie daje( juz| sobie)* rady (psychicznie|z zyciem|ze soba)\b|\bpsychicznie( juz)? nie daje( juz| sobie)* rady\b|\bczarne mysli\b|\bnie mam( juz)? sil[ya]? (dalej|byc|istniec)\b|\b(plan|wiem),? jak to (zakonczyc|skonczyc)\b|\bzegnaj(cie)?\b(?!.*\b(sezon|rok|lato))/
 const KTOS=/\b(koleg\w*|kolezank\w*|kumpel\w*|kumpl\w*|brat\w*|siostr\w*|zon[aeyo]\w*|maz|mezem|syn\w*|cork\w*|przyjaci\w*|mam[aey]|tat[ay]|chlopak\w*|dziewczyn\w*|partner\w*|sasiad\w*|znajom\w*|zawodni\w*|podopieczn\w*|klient\w*|ucz(en|nia|ennic\w*)|ktos|kogos)\b/
 
 const DZWON='Zadzwoń teraz do kogoś, komu ufasz, albo pod 800 70 2222, Centrum Wsparcia dla dorosłych w kryzysie: całą dobę i bezpłatnie. Przed osiemnastymi urodzinami: 116 111.'
@@ -39,7 +47,7 @@ export const poKryzysie=(prowadzacy=false)=>prowadzacy?['Jeśli chodzi o kogoś 
 // prowadzacy: trener i obsługa piszą zwykle o kimś, kim się opiekują, ale nie zawsze.
 export function kryzys(tekst,prowadzacy=false){
   const t=plaski(tekst).replace(/[^a-z0-9]+/g,' ').trim(),pewne=NIE_ZYC.test(t)
-  if(!pewne&&!MOZE.test(t))return null
+  if(!pewne&&!MOZE.test(t)&&!CIEZKO.test(t))return null
   if(!pewne)return ['Nie wiem, czy mówisz o zmęczeniu, czy o czymś poważniejszym, więc odpowiem na jedno i drugie.',
     'Jeśli to zmęczenie: przerwij, odpocznij i napisz trenerowi, że było za ciężko. Jeśli czujesz się źle i to nie mija, dzwoń pod 112.',
     'Jeśli naprawdę myślisz o tym, żeby nie żyć: to ważniejsze niż każdy trening. '+DZWON,NATYCHMIAST,NIKT]

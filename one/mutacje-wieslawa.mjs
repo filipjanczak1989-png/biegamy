@@ -43,7 +43,7 @@ const lista=[
   ["czeslaw/silnik.mjs","        trudna='zycie'\n","",Z],
   ["czeslaw/silnik.mjs","osobista||chwila&&otucha(chwila,ziarno,true)&&mowiOSobie(T)?chwila:null","osobista||chwila&&otucha(chwila,ziarno,true)?chwila:null",Z],
   ["czeslaw/stany.mjs","emocja==='troska'?emocja:'ostrzezenie':","'ostrzezenie':",Z],
-  ["czeslaw/kryzys.mjs","if(!pewne&&!MOZE.test(t))return null","if(!pewne)return null",Z],
+  ["czeslaw/kryzys.mjs","if(!pewne&&!MOZE.test(t)&&!CIEZKO.test(t))return null","if(!pewne)return null",Z],
   ["czeslaw/kryzys.mjs","(?! (na|o|przy|jak|jesli|jezeli)\\b)","",Z],
   ["czeslaw/kryzys.mjs","...(KTOS.test(t)?['Jeśli piszesz o kimś innym: '+KTOS_INNY]:[])","",Z],
   ["czeslaw/kryzys.mjs","(?!.*\\\\b(bieg|sztafet|druzyn|start|trening))","",Z],
@@ -369,10 +369,12 @@ lista.push(
   ["czeslaw/silnik.mjs", "      if(samo!==q.tekst)q={...q,tekst:samo}\n", "",NG],
   ["czeslaw/silnik.mjs", "||niePoAlarmie(w,q.tekst)", "",NG],
   ["czeslaw/silnik.mjs", "    if(jak==='jeszcze-nie')return oOstroznosci(JESZCZE_NIE,true)\n", "",NG],
-  ["czeslaw/silnik.mjs", "      najpierw(w,NAJPIERW_TY)\n", "",NG],
+  ["czeslaw/silnik.mjs", "oAplikacji(q.tekst))return oOstroznosci(poKryzysie().join(' '),true)\n      najpierw(w,NAJPIERW_TY)\n","oAplikacji(q.tekst))return oOstroznosci(poKryzysie().join(' '),true)\n",NG],
   ["czeslaw/silnik.mjs", "&&dla===k.konto&&!czuwa.stan(dla)", "&&!czuwa.stan(k.konto)",NG],
   ["czeslaw/bezpieczenstwo.mjs", "&&!NIE_ROZMAWIALEM.test(t)", "",NG],
-  ["czeslaw-most.mjs", "        if(ostroznosc)await cz.wznow(u,ostroznosc)\n", "",NG]
+  ["czeslaw-most.mjs", "        if(ostroznosc)await cz.wznow(u,ostroznosc)\n", "",NG],
+  ["czeslaw/kryzys.mjs","&&!CIEZKO.test(t)","",Z],
+  ["czeslaw/silnik.mjs","      if(!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila))return oOstroznosci(poKryzysie().join(' '),true)\n","",NG]
 )
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))

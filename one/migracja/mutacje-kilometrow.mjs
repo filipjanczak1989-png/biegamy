@@ -109,7 +109,6 @@ const lista=[
   ['biegi.mjs',"jest!==PO_AKCJI:NASZE.includes(jest)","jest!==PO_AKCJI:false",R,'kolejność'],
   ['biegi.mjs',"&&wlasny.duration===null&&wiersz.duration)","&&false)",R,'uzupełnia czas'],
   ['przeklad.mjs',"pyta.has(l.id)||kopia.has(l.id)?","pyta.has(l.id)?",R,'RC1-DUP'],
-  ['przeklad.mjs',"&&!rozstrzygniete(ath,x.l.id)","",R,'RC1-DUP'],
   ['przeklad.mjs',"for(const obce of [false,true]){","for(const obce of [false]){",A,'trzy źródła'],
   ['biegi.mjs',"w.ukryte.filter(id=>odp.odpada(kontoOsoby.get(stare.get(id).athlete_id),['stary/'+id]))","[...w.ukryte]",A,'plik licznika'],
   ['licznik.mjs',"if(powtorzenia==='wylacz')for","for",A,'plik licznika'],

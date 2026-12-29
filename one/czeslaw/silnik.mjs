@@ -233,6 +233,12 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       return oOstroznosci((stan.swiezy&&stan.poziom==='112'?NAJPIERW_POMOC+' ':'')+BLOKADA[stan.poziom],['112','kryzys'].includes(stan.poziom))
     }
     if(stan?.tryb==='blokada')bezCelu(w)
+    // „Nie mam siły” po słowach o niechęci do życia to nie zwykłe zmęczenie po treningu. Ból kolana dostaje swoją odpowiedź, ale po numerze do ludzi.
+    if(stan?.swiezy&&stan.poziom==='kryzys'&&!w.pilne&&w.zdrowie){
+      if(!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila))return oOstroznosci(poKryzysie().join(' '),true)
+      najpierw(w,NAJPIERW_TY)
+      return zapisana(w)
+    }
     if(stan?.swiezy&&stan.poziom==='kryzys'&&!w.pilne&&!w.zdrowie){
       delete w.puenta
       delete w.wstep
@@ -241,7 +247,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       najpierw(w,NAJPIERW_TY)
       return zapisana(w)
     }
-    if(stan?.swiezy&&stan.poziom==='112'&&!w.pilne&&w.zdrowie&&!objaw&&!chwila&&!slady.get(w)?.narzedzia.length)return oOstroznosci(poTrudnej({alarm:true}),true)
+    if(stan?.swiezy&&stan.poziom==='112'&&!w.pilne&&w.zdrowie&&!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila)&&!slady.get(w)?.narzedzia.length)return oOstroznosci(poTrudnej({alarm:true}),true)
     if(stan?.swiezy&&stan.poziom==='112'&&!w.pilne){
       if(w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)return oOstroznosci(NAJPIERW_POMOC+' O resztę zapytasz potem. Gdy lekarz się zgodzi, napisz „Lekarz pozwolił mi wrócić”. Jeśli zaszła pomyłka, napisz „To pomyłka”.',true)
       najpierw(w,NAJPIERW_POMOC)

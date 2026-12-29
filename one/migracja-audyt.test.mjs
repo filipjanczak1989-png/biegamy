@@ -80,7 +80,7 @@ test('plik licznika mówi o nadwyżce, a usuwa ją dopiero po decyzji dyrektora 
   const id=o.p.otworz(k,'biegamy','zawodnik'),pytaj=q=>o.historia.polecenie(id,o.p.kontekst(id).rewizja,q),{lista,wersja}=await pytaj({typ:'pytania'}),p=lista.find(p=>p.dzien==='2026-12-18')
   await pytaj({typ:'powtorzenia',wersja,odpowiedzi:[{nr:p.nr,licza:p.podpowiedz}]})
   // Bieg schowany bez słowa o powtórzeniu to inna sprawa: z licznika go nie zdejmujemy, widzi go dyrektor.
-  const dziennik=o.p.wykonaj(id,'porownaj',{}),schowany=dziennik.wpisy.find(w=>w.dzien>='2026-12-01'&&w.metry!==4257)
+  const dziennik=o.p.wykonaj(id,'porownaj',{}),schowany=dziennik.wpisy.find(w=>w.dzien>='2026-12-14'&&w.metry!==4257)
   await o.uslugi.koryguj(o.p,id,{id:schowany.id,dostawca:schowany.dostawca,operacja:'wycofaj',wersja:dziennik.wersja})
   o.p.zamknij(id);o.zamknij()
   const zostaw=n()
