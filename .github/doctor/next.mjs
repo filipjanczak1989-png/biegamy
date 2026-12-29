@@ -33,9 +33,9 @@ function detectAt(ref){
 }
 function detect(){
  const options=[ref,'refs/heads/codex/claudius-stabilizacja-133'].map(detectAt)
- const fresh=options.filter(r=>r.sha&&r.sha!=='d3617f9e8ec7ee3351771a27522d618a5e8830f0'&&r.sha!=='0b7b19c182ebc90972280793eb5a30a73c1f9093')
+ const fresh=options.filter(r=>r.sha)
  const seq=r=>JSON.parse(git('show',r.sha+':one/alpha/mobile/wydanie.json')).sequence
- const sorted=fresh.filter(r=>seq(r)>15).sort((a,b)=>seq(b)-seq(a))
+ const sorted=fresh.filter(r=>seq(r)>=14).sort((a,b)=>seq(b)-seq(a))
  if(sorted.length===2&&seq(sorted[0])===seq(sorted[1]))assert.equal(sorted[0].sha,sorted[1].sha,'Sprzeczne nominacje')
  return sorted[0]??{rev:options.map(x=>x.rev).join(' '),sha:null}
 }
@@ -81,6 +81,8 @@ async function run(){
  step('evening4',[join(here,'decision3.mjs'),sha,'--evening'])
  step('calendar4',[join(here,'ledger3.mjs'),sha,'late','--no-copy','--calendar'])
  for(const name of ['missing4','cross4','order4','deletion4'])step(name,[join(here,name+'.mjs'),sha])
+ for(const m of ['triple','edit','date'])step('meter5-'+m,[join(here,'meter5.mjs'),sha,m])
+ step('periods5',['--test',join(here,'periods5.test.mjs')])
  step('balance4',['--test',join(here,'balance4.test.mjs')])
  const daily=JSON.parse(fs.readFileSync(join(dir,'daily/report.json')))
  assert.equal(daily.sha,sha)
