@@ -8,7 +8,7 @@ const b=(dzien,metry,czas,ruch,x={})=>({grupa:'bieg',rodzaj:'Spokojny',dzien,met
 const WPISY=[b('2026-12-17',10000,3300,3000),b('2026-12-19',10000,3300,3000),b('2026-12-21',10000,3300,null),b('2026-12-22',null,1800,null),{grupa:'rower',rodzaj:'Rower',dzien:'2026-12-20',metry:30000,czas:4500,ruch:null},b('2026-11-03',10000,3400,3350),b('2026-11-10',8000,2800,null)]
 const d=daneOTempie({wpisy:WPISY,dzis:DZIS})
 test('kontrakt: wersja, okresy i ich granice',()=>{
-  assert.equal(WERSJA,2)
+  assert.equal(WERSJA,3)
   assert.deepEqual(Object.fromEntries(Object.entries(d.okresy).map(([k,o])=>[k,[o.od,o.do,o.treningow,o.biegow]])),{ostatnie7dni:['2026-12-17','2026-12-23',5,4],biezacyTydzien:['2026-12-21','2026-12-23',2,2],poprzedniTydzien:['2026-12-14','2026-12-20',3,2],ostatnie30dni:['2026-11-24','2026-12-23',5,4],poprzednie30dni:['2026-10-25','2026-11-23',2,2]})
 })
 test('kontrakt: każdy okres zgodny z niezależnym kalkulatorem, rower nie wchodzi do tempa',()=>{
@@ -32,7 +32,7 @@ test('wzorcowe odpowiedzi: osiem pytań, każda liczba pochodzi z kontraktu',()=
   assert.deepEqual(wzorcowe(d),[
     'Ostatnie 7 dni: średnie tempo całkowite, z postojami, 5:30/km z 3 biegów, 30 km w 2:45:00. W ruchu 5:00/km. Pomiar czasu ruchu mają 2 z 3 biegów (20 km z 30 km).',
     'W ruchu 1:40:00 w 2 biegach z pomiarem. Biegi bez pomiaru (1, 10 km) nie wchodzą do tej sumy.',
-    'Na 2 z 3 treningów zarejestrowano 10 minut postojów. Dla jednego brakuje pomiaru.',
+    'Na 2 z 4 treningów zarejestrowano 10 minut postojów. Dla pozostałych 2 brakuje pomiaru.',
     'Tempo w ruchu: 5:00/km z 20 km. Pomiar czasu ruchu mają 2 z 3 biegów (20 km z 30 km).',
     'Tak. Tempo całkowite z ostatnich 30 dni: 5:30/km teraz wobec 5:44/km wcześniej (3 biegi i 2 biegi). W ruchu: 5:00/km teraz wobec 5:35/km wcześniej (2 biegi i 1 bieg), ale nie każdy bieg ma pomiar czasu ruchu.',
     '20 km z 30 km (2 z 3 biegów).',

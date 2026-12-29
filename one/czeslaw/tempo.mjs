@@ -80,11 +80,16 @@ export function zdanieOTempieOkresu(o,gdzie,podstawa,ty=true){
   if(podstawa==='ruch'||wszystkie)return gdzie+': średnie '+R+'.'+pomiar+' Z postojami: '+calosc+(wszystkie?'':' ze wszystkich '+x.biegow+' biegów')+'.'
   return gdzie+': średnie '+C+'. W ruchu: '+ruch+'.'+pomiar
 }
-// Czas w ruchu i postoje w okresie. Tylko z biegów, które mają pomiar.
+// Czas w ruchu i postoje w okresie, ze stanem wiedzy z kontraktu pomiaru (pomiarTempa w rodzaje.mjs). Liczą się też biegi bez dystansu.
+// „Bez postojów” pada tylko wtedy, gdy każdy bieg ma pomiar. W pozostałych przypadkach zdanie mówi, czego nie wiadomo.
 export function zdanieOPostojachOkresu(o,gdzie){
-  const x=o?.tempo,r=x?.wRuchu
-  if(!x?.biegow)return null
-  if(!r?.biegow)return gdzie+': '+(x.biegow===1?'ten bieg nie ma':'te biegi nie mają')+' pomiaru czasu w ruchu, więc nie rozdzielę biegu i postojów. Cały czas: '+czas(x.czas)+'.'
-  return gdzie+': w ruchu '+czas(r.sekundy)+', postoje '+(r.czas===r.sekundy?'0:00':czas(r.czas-r.sekundy))+', razem '+czas(r.czas)+(r.biegow===x.biegow?' ('+odmB(x.biegow)+').':'. Pomiar czasu w ruchu '+(r.biegow===1?'ma':'mają')+' '+r.biegow+' z '+x.biegow+' biegów.')
+  const p=o?.postoje
+  if(!p||p.stan==='brak biegów')return null
+  const wszystkich=p.zPomiarem+p.bezPomiaru
+  if(p.stan==='brak pomiaru')return gdzie+': '+(wszystkich===1?'ten bieg nie ma':'te biegi nie mają')+' pomiaru czasu w ruchu, więc nie rozdzielę biegu i postojów.'+(o.bieg?.czas>0?' Cały czas: '+czas(o.bieg.czas)+'.':'')
+  if(p.stan==='bez postojów')return gdzie+': bez postojów. Cały czas w ruchu: '+czas(p.razem)+' ('+odmB(p.zPomiarem)+').'
+  const suma='w ruchu '+czas(p.wRuchu)+', postoje '+czas(p.sekundy)+', razem '+czas(p.razem)
+  if(p.stan==='postoje')return gdzie+': '+suma+' ('+odmB(p.zPomiarem)+').'
+  return gdzie+': pomiar czasu w ruchu '+(p.zPomiarem===1?'ma':'mają')+' '+p.zPomiarem+' z '+wszystkich+' biegów. '+(p.sekundy>0?'Na nich: '+suma:'Na nich postojów nie widać')+'. O '+(p.bezPomiaru===1?'pozostałym biegu':'pozostałych')+' tego nie wiem.'
 }
 const odmB=n=>n+' '+(n===1?'bieg':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'biegi':'biegów')

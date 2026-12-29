@@ -11,7 +11,7 @@ export const POSTOJE={
   'postoje':p=>'Łącznie zatrzymałeś się na '+trwanie(p.sekundy)+'.',
   'częściowy pomiar':p=>{const n=p.zPomiarem+p.bezPomiaru;return (p.sekundy>0?'Na '+p.zPomiarem+' z '+n+' treningów zarejestrowano '+trwanie(p.sekundy)+' postojów.':'Na '+p.zPomiarem+' z '+n+' treningów nie zarejestrowano postojów.')+' Dla '+(p.bezPomiaru===1?'jednego':'pozostałych '+p.bezPomiaru)+' brakuje pomiaru.'},
   'brak pomiaru':()=>'Nie mam wystarczających danych, żeby policzyć czas postojów.',
-  'brak biegów':()=>'W tym okresie nie ma biegów z dystansem i czasem, więc nie ma czego liczyć.'}
+  'brak biegów':()=>'W tym okresie nie ma biegów, więc nie ma czego liczyć.'}
 const tempo=t=>zegar(t)+'/km',km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const biegi=n=>n===1?'1 biegu':n+' biegów',wBiegach=n=>n===1?'1 biegu':n+' biegach',weszlo=n=>n===1?'wszedł':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'weszły':'weszło',bieg=n=>n===1?'1 bieg':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' biegi':n+' biegów'
 export const PYTANIA=['Jakie było moje średnie tempo w ostatnim tygodniu?','Ile czasu byłem faktycznie w ruchu?','Ile czasu straciłem na postojach?','Jakie było moje tempo bez postojów?','Czy jestem szybszy niż miesiąc temu?',

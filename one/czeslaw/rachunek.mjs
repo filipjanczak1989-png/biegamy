@@ -2,7 +2,7 @@
 // Liczby pochodzą z tych samych odczytów co reszta rozmowy (daj). Tutaj jest tylko działanie, o które ktoś poprosił, i jedno zdanie wyniku.
 // Reguła bez danych zwraca null i pytanie idzie dalej. Gdy zdanie zawiera twierdzenie („wczoraj zrobiłam 20 km”), odpowiedź mówi, czy zgadza się z dziennikiem.
 import {km,czas,dni,przesun,dataSlowami} from './lokalne.mjs'
-import {opisWpisu} from './tempo.mjs'
+import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 import {DYSTANS} from './watek.mjs'
 
@@ -60,12 +60,13 @@ async function jednostki(t,daj){
   if(wSek&&!sekKm)return w.czas?lok(w.czas+' s, czyli '+czas(w.czas)+dnia(w)+'.'):null
   if(minut)return w.czas?lok(lp(w.czas/60)+' min'+dnia(w)+'.'):null
   if(!w.metry||!w.czas)return lok('Tempa z tego biegu nie policzę: we wpisie brakuje dystansu albo czasu'+dnia(w)+'.')
-  const s=naKm(w.czas,w.metry)
+  // Ta sama podstawa co w opisie wpisu: czas w ruchu, gdy jest zmierzony, z dopiskiem (E-13).
+  const cz=tempaWpisu(w).ruch===null?w.czas:w.ruch,s=naKm(cz,w.metry),jak=zCzego(w)
   if(szybciej){
     const x=+szybciej[2]*60+ +(szybciej[3]??0),lepiej=szybciej[1]==='szybciej'?s<x:s>x
-    return lok((lepiej?'Tak. ':'Nie. ')+'Średnio '+czas(s)+'/km, czyli '+(s===x?'dokładnie tyle samo':'o '+czas(Math.abs(s-x))+' na kilometr '+(s<x?'szybciej':'wolniej'))+dnia(w)+'.')
+    return lok((lepiej?'Tak. ':'Nie. ')+'Średnio '+czas(s)+'/km'+jak+', czyli '+(s===x?'dokładnie tyle samo':'o '+czas(Math.abs(s-x))+' na kilometr '+(s<x?'szybciej':'wolniej'))+dnia(w)+'.')
   }
-  return lok((sekKm?s+' s na kilometr, czyli '+czas(s)+'/km':kmh(w.czas,w.metry)+' km/h, czyli '+czas(s)+'/km')+dnia(w)+'.')
+  return lok((sekKm?s+' s na kilometr, czyli '+czas(s)+'/km':kmh(cz,w.metry)+' km/h, czyli '+czas(s)+'/km')+jak+dnia(w)+'.')
 }
 // 3. „Czy biegłam ponad godzinę?”, „Wczoraj zrobiłam 20 km, potwierdzisz?”, „Nie biegłam we wtorek, prawda?”.
 async function twierdzenie(t,daj){

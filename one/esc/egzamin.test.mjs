@@ -29,22 +29,23 @@ const ABC=[b('2026-12-07',3300,3000),b('2026-12-09',3300,3000),b('2026-12-11',33
 test('U-02: trzy biegi po 10 km dają trzy osobne tempa i kompletność pomiaru',()=>{
   assert.deepEqual(R.pomiarTempa(ABC),{biegow:3,
     calkowite:{biegow:3,metry:30000,sekundy:9900,tempo:330},
-    wRuchu:{biegow:2,metry:20000,sekundy:6000,sekundyCalkowite:6600,tempo:300},
-    postoje:{stan:'częściowy pomiar',biegow:2,sekundy:600,zPomiarem:2,bezPomiaru:1},
+    wRuchu:{biegow:2,metry:20000,sekundy:6000,sekundyCalkowite:6600,zPostojem:2,tempo:300},
+    postoje:{stan:'częściowy pomiar',biegow:2,sekundy:600,wRuchu:6000,razem:6600,zPomiarem:2,bezPomiaru:1},
     zastepcze:{biegow:3,metry:30000,sekundy:9300,tempo:310,podstawa:'mieszana'},
     bezPomiaruRuchu:{biegow:1,metry:10000},
     kompletnosc:{biegowZPomiarem:2,biegow:3,metryZPomiarem:20000,metry:30000,pelna:false},
     pominiete:{bezDystansu:0,bezCzasu:0},
     odrzucone:{ile:0,pola:{dystans:0,czas:0,ruch:0}}})
 })
-test('U-02: dotychczasowe pole tempa spokojnego zostaje, kontrakt stoi obok i zgadza się z nim',()=>{
+test('U-02: tempo spokojne nie miesza podstaw, a kontrakt stoi obok',()=>{
   const p=profil(ABC,'2026-12-23'),o=okresy({wpisy:ABC,jednostki:[],dzis:'2026-12-23',skala:'miesiac',ile:1})[0]
-  assert.deepEqual(p.tempoSpokojne,{biegow:3,tempo:310})
-  assert.deepEqual(o.tempoSpokojne,{biegow:3,tempo:310})
+  assert.deepEqual(p.tempoSpokojne,{biegow:3,tempo:330,podstawa:'calosc'})
+  assert.deepEqual(o.tempoSpokojne,{biegow:3,tempo:330,podstawa:'calosc'})
   for(const x of [p,o]){
     assert.deepEqual(x.pomiarSpokojnych,R.pomiarTempa(ABC))
-    assert.deepEqual([x.pomiarSpokojnych.zastepcze.tempo,x.pomiarSpokojnych.zastepcze.biegow],[x.tempoSpokojne.tempo,x.tempoSpokojne.biegow])
+    assert.deepEqual([x.pomiarSpokojnych.calkowite.tempo,x.pomiarSpokojnych.calkowite.biegow],[x.tempoSpokojne.tempo,x.tempoSpokojne.biegow])
   }
+  assert.deepEqual(profil([...ABC,b('2026-12-13',3300,3000)],'2026-12-23').tempoSpokojne,{biegow:3,tempo:300,podstawa:'ruch'},'trzy zmierzone biegi: ruch tylko z nich')
   const pelny=ABC.map(x=>({...x,ruch:3000})),zaden=ABC.map(x=>({...x,ruch:0}))
   assert.deepEqual([R.pomiarTempa(pelny).zastepcze.podstawa,R.pomiarTempa(zaden).zastepcze.podstawa,R.pomiarTempa([]).zastepcze.podstawa],['ruch','calosc',null])
   assert.equal(R.pomiarTempa(zaden).wRuchu.tempo,null)

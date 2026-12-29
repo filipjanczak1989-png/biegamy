@@ -85,7 +85,7 @@ export function wykonanie({plan,wpisy:zapisane,biegi=[],reczne=[],czesci=[],seri
   const jednostka=j=>{
     const {w,sposob}=wynik.get(j.id)??{},c=cel(j),stan=w?'wykonany':niewykonane.has(j.id)?'niewykonany':
       j.typ==='Mobilność'&&serie.has(j.data)?'wykonany':j.data>=dzis?'zaplanowany':'brak danych'
-    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(w.ruch>0&&w.ruch!==w.czas?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
+    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(zmierzonyRuch(w)?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
       procent:{metry:procent(w.metry,c.metry),sekundy:c.metry?null:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
       // Wpisy, z których zawodnik może wskazać wykonanie. Obce dni dopiero przy jego własnym wyborze.
       ...(w||stan==='wykonany'?{}:{kandydaci:wpisy.filter(x=>!wziete.has(para(x))&&moze(j,x)&&odleglosc(j.data,x.dzien)<=DNI_WYBORU).map(para)})}

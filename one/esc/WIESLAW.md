@@ -89,3 +89,10 @@ Zdanie o braku postojów wolno powiedzieć tylko przy stanie `bez postojów`. Ze
 Zgodność wstecz: pola `postoje.biegow` i `postoje.sekundy` zostają. Jedyna zmiana wartości: bez żadnego pomiaru `sekundy` było 0, jest `null`. `miesiacDoMiesiaca.*` dostało pole `widoczna`. Reszta kontraktu bez zmian.
 
 Wzorce zdań (`wieslaw-wzorce.mjs`: `POSTOJE`, `trwanie`) są materiałem dla integratora. Rodzaj gramatyczny („Biegłeś”) i zapis liczb słowami zostają po stronie Wiesława.
+
+## Wersja 3 kontraktu (integracja, 29.12.2026)
+
+- `postoje` obejmuje wszystkie biegi z czasem, także bez dystansu. Bieg bez dystansu z 5 minutami postoju nie może dać odpowiedzi „bez postojów”.
+- `postoje` niesie też `wRuchu` i `razem` (sekundy z biegów z pomiarem), a `wRuchu.zPostojem` mówi, ile biegów z dystansem miało postój.
+- Tempo liczy się nadal tylko z biegów z dystansem i czasem.
+- Wiesław korzysta z tego przez odczyty `okres` i `zakres` (`czeslaw/narzedzia.mjs`), a zdanie układa `czeslaw/tempo.mjs` (`zdanieOPostojachOkresu`).

@@ -1508,7 +1508,7 @@ function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
     return
   }
   el(opis,'p','Dystans · '+km(raport.metry)+'   /   Tempo w ruchu · '+(raport.tempo===null?'brak danych':tempo(Math.round(raport.tempo))))
-  for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+czas(w.czas)+' łącznie · '+(w.ruch===null?'brak czasu ruchu':czas(w.ruch)+' ruchu'))
+  for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+czas(w.czas)+' łącznie · '+(w.ruch>0?czas(w.ruch)+' ruchu':'brak czasu ruchu'))
   if(wynik&&wpisy.some(w=>!w.wersja))el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
 }
 // Próby poza Betą czytają dzień w zapisie RRRR-MM-DD, więc tam zostaje bez zmian.
@@ -1536,7 +1536,7 @@ function edytujImport(d,{historia,wersja},od=0){
       const przypisanie=z.przypisanie?'Przypisanie do biegu nr '+z.przypisanie.id+' · wersja '+z.przypisanie.wersja:'Odłączenie od planu'
       const opis={przypisanie,import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta',opis:'Nazwa i czas'}
       el(blok,'p',z.wersja+'. '+opis[z.typ]+' · '+km(z.metry)+(z.nazwa?' · '+z.nazwa:'')+
-        ' · '+czas(z.czas)+' łącznie · '+(z.ruch===null?'brak czasu ruchu':czas(z.ruch)+' ruchu'))
+        ' · '+czas(z.czas)+' łącznie · '+(z.ruch>0?czas(z.ruch)+' ruchu':'brak czasu ruchu'))
     }
     const wiersz=el(blok,'div','','wiersz')
     const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,id:w.id,dostawca:w.dostawca,operacja,...dane},beta?'Zaktualizowano dziennik.':'Zaktualizowano raport i ocenę odznak próbnych.')
@@ -1640,7 +1640,7 @@ async function importy(miejsce=root){
     el(r,'span','Z importu · '+km(w.metry))
     if(w.stan.metry!==w.metry)el(r,'strong','Po korekcie · '+km(w.stan.metry))
     if(w.stan.nazwa)el(r,'span',w.stan.nazwa)
-    if(w.stan.czas!==w.czas||w.stan.ruch!==w.ruch)el(r,'span','Po korekcie czasu · '+czas(w.stan.czas)+' łącznie · '+(w.stan.ruch===null?'brak czasu ruchu':czas(w.stan.ruch)+' ruchu'))
+    if(w.stan.czas!==w.czas||w.stan.ruch!==w.ruch)el(r,'span','Po korekcie czasu · '+czas(w.stan.czas)+' łącznie · '+(w.stan.ruch>0?czas(w.stan.ruch)+' ruchu':'brak czasu ruchu'))
     if(!w.stan.aktywny)el(r,'strong','Wycofano z raportu. Dystans nie będzie doliczony.')
 
   }

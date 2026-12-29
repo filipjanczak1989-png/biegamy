@@ -44,7 +44,7 @@ export function zbior(wpisy){
   const zs=T(wazne,o=>o.ruch??o.czas),wadliwe=b.filter(x=>x.o.wady.length)
   return {biegow:b.length,
     calkowite:{biegow:wazne.length,metry:Number(M(wazne))/1000,sekundy:Number(T(wazne,o=>o.czas))/100,tempo:t(T(wazne,o=>o.czas),M(wazne))},
-    wRuchu:{biegow:r.length,metry:Number(M(r))/1000,sekundy:Number(T(r,o=>o.ruch))/100,sekundyCalkowite:Number(T(r,o=>o.czas))/100,tempo:t(T(r,o=>o.ruch),M(r))},
+    wRuchu:{biegow:r.length,metry:Number(M(r))/1000,sekundy:Number(T(r,o=>o.ruch))/100,sekundyCalkowite:Number(T(r,o=>o.czas))/100,zPostojem:r.filter(x=>x.o.ruch<x.o.czas).length,tempo:t(T(r,o=>o.ruch),M(r))},
     // Od dogrywki (ESC-21) postoje niosą stan pomiaru, a bez pomiaru sekundy to null. Wzorzec liczy osobna funkcja postoje().
     postoje:postoje(wpisy),
     zastepcze:{biegow:wazne.length,metry:Number(M(wazne))/1000,sekundy:Number(zs)/100,tempo:t(zs,M(wazne)),podstawa:!wazne.length?null:!bez.length?'ruch':!r.length?'calosc':'mieszana'},
@@ -54,10 +54,13 @@ export function zbior(wpisy){
     odrzucone:{ile:wadliwe.length,pola:Object.fromEntries(['dystans','czas','ruch'].map(p=>[p,wadliwe.filter(x=>x.o.wady.includes(p)).length]))}}
 }
 // Dotychczasowe wskaźniki produktu, policzone niezależnie na odczytanych wartościach.
-export const tempoSpokojne=wpisy=>{
-  const l=wpisy.filter(w=>w.grupa==='bieg'&&w.rodzaj==='Spokojny').map(odczyt).filter(o=>o.metry>0&&(o.ruch??o.czas)!==null)
-  return l.length>=3?{biegow:l.length,tempo:zaokr(ulamek(S(l,o=>cs(o.ruch??o.czas))*10000n,S(l,o=>mm(o.metry))))}:null
+export const tempoSpokojne=(wpisy,narzucona=null)=>{
+  // Decyzja integratora z 29.12.2026: bez mieszania podstaw. Trzy zmierzone biegi: ruch z nich. Mniej: czas całkowity ze wszystkich.
+  const s=wpisy.filter(w=>w.grupa==='bieg'&&w.rodzaj==='Spokojny').map(odczyt).filter(o=>o.metry>0),z=s.filter(o=>o.ruch!==null),pole=narzucona??(z.length>=3?'ruch':'czas'),l=pole==='ruch'?z:s.filter(o=>o.czas!==null)
+  return l.length>=3?{biegow:l.length,tempo:zaokr(ulamek(S(l,o=>cs(o[pole]))*10000n,S(l,o=>mm(o.metry)))),podstawa:pole==='ruch'?'ruch':'calosc'}:null
 }
+// Seria okresów ma jedną podstawę: ruch tylko wtedy, gdy każdy okres z tempem ma trzy zmierzone biegi.
+export const podstawaSerii=okresy=>{const t=okresy.map(l=>tempoSpokojne(l,'czas')?tempoSpokojne(l):null).filter(Boolean);return t.length&&t.every(x=>x.podstawa==='ruch')?'ruch':'czas'}
 export const obciazenie=wpisy=>{const p=wpisy.map(punkty);return {punkty:p.reduce((n,x)=>n+(x??0),0),treningi:wpisy.length,bezPunktow:p.filter(x=>x===null).length,dni:new Set(wpisy.map(w=>w.dzien)).size}}
 export const sumyBiegow=wpisy=>{const l=wpisy.filter(w=>w.grupa==='bieg').map(odczyt);return {ile:l.length,metry:ile(l,o=>mm(o.metry??0))/1000,czas:ile(l,o=>cs(o.ruch??o.czas??0))/100,bezDystansu:l.filter(o=>!(o.metry>0)).length,najdluzszy:Math.max(0,...l.map(o=>o.metry??0))||null}}
 // Odcinki: sumy powtórzeń i przerw oraz tempo z sum (nie średnia temp).
@@ -77,11 +80,11 @@ export const kierunek=(teraz,wczesniej)=>{
   const x=cs(teraz.sekundy)*mm(wczesniej.metry),y=cs(wczesniej.sekundy)*mm(teraz.metry)
   return x<y?'szybciej':x>y?'wolniej':'bez zmiany'
 }
-// Stan wiedzy o postojach w biegach z dystansem i czasem. Zero sekund istnieje tylko przy pełnym pomiarze.
+// Stan wiedzy o postojach we wszystkich biegach, także bez dystansu (zlecenie Dyrektora po dogrywce, 29.12.2026). Zero sekund istnieje tylko przy pełnym pomiarze.
 export const postoje=wpisy=>{
-  const l=wpisy.filter(w=>w.grupa==='bieg').map(odczyt).filter(o=>o.metry>0&&o.czas!==null),r=l.filter(o=>o.ruch!==null),sek=Number(S(r,o=>cs(o.czas)-cs(o.ruch)))/100
+  const l=wpisy.filter(w=>w.grupa==='bieg').map(odczyt),r=l.filter(o=>o.ruch!==null&&o.czas!==null),sek=Number(S(r,o=>cs(o.czas)-cs(o.ruch)))/100
   const stan=!l.length?'brak biegów':!r.length?'brak pomiaru':r.length<l.length?'częściowy pomiar':sek>0?'postoje':'bez postojów'
-  return {stan,biegow:r.filter(o=>o.ruch<o.czas).length,sekundy:r.length?sek:null,zPomiarem:r.length,bezPomiaru:l.length-r.length}
+  return {stan,biegow:r.filter(o=>o.ruch<o.czas).length,sekundy:r.length?sek:null,wRuchu:Number(S(r,o=>cs(o.ruch)))/100,razem:Number(S(r,o=>cs(o.czas)))/100,zPomiarem:r.length,bezPomiaru:l.length-r.length}
 }
 // Podsumowanie dziennika. Od dogrywki (ESC-19) tempo dzieli czas ruchu wpisów z dystansem przez ich dystans; wcześniej ten wzorzec
 // powtarzał błąd produktu i dzielił czas ruchu wszystkich wpisów przez dystans tylko części z nich.

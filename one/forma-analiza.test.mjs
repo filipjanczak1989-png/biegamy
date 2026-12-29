@@ -47,7 +47,7 @@ test('profil, rekordy i prognozy mają podstawę, a bez niej milczą',()=>{
   assert.deepEqual(profil([bieg(-1)],DZIS),{tygodni:0})
   // 21 grudnia to poniedziałek. Trzy pełne tygodnie przed nim, w środkowym nie było biegania.
   const p=profil([bieg(-23),bieg(-20,{metry:20000,rodzaj:'Długi'}),bieg(-9),bieg(-8,{metry:null}),bieg(-7),bieg(0)],DZIS)
-  assert.deepEqual([p.od,p.do,p.tygodni,p.biegow,p.bezDystansu,p.metryTygodnia,p.najdluzszy.metry,p.tempoSpokojne],[d(-23),d(-3),3,5,1,16667,20000,{biegow:3,tempo:300}])
+  assert.deepEqual([p.od,p.do,p.tygodni,p.biegow,p.bezDystansu,p.metryTygodnia,p.najdluzszy.metry,p.tempoSpokojne],[d(-23),d(-3),3,5,1,16667,20000,{biegow:3,tempo:300,podstawa:'calosc'}])
   assert.deepEqual(tygodnie([bieg(0),bieg(-1,{metry:null})],DZIS,2).map(t=>[t.od,t.trwa,t.metry,t.bezDystansu,t.punkty]),[[d(-9),false,0,0,0],[d(-2),true,10000,1,150]])
   // Bieg krótszy niż dystans albo dłuższy o ponad 2% nie jest rekordem na tym dystansie.
   assert.deepEqual(zDziennika([bieg(0,{metry:9990,czas:2000}),bieg(-1,{metry:10201,czas:2000}),bieg(-2,{metry:10200,czas:2700}),bieg(-3,{metry:10000,czas:2701}),bieg(-4,{metry:5000,czas:1200,grupa:'rower'})]),

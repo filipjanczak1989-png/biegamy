@@ -90,9 +90,9 @@ export async function symulacja(t){
     const biegi=l.filter(p=>p.grupa==='bieg')
     d('dziennik','suma kilometrów i czasu biegów',[K.sumyBiegow(l).metry,biegi.reduce((n,p)=>n+p.czas,0)],[ob.wpisy.filter(e=>e.grupa==='bieg').reduce((n,e)=>n+e.metry,0),ob.wpisy.filter(e=>e.grupa==='bieg').reduce((n,e)=>n+e.czas,0)])
     // Trendy: tygodnie, miesiące (zmiana miesiąca i roku), lata.
-    for(const [nazwa,okresy] of [['tydzień',ob.tyg],['miesiąc',ob.mies],['rok',ob.lata]])for(const p of okresy){
+    for(const [nazwa,okresy] of [['tydzień',ob.tyg],['miesiąc',ob.mies],['rok',ob.lata]])for(const p of okresy){const podst=K.podstawaSerii(okresy.map(q=>wOkresie(q.od,q.do)))
       const x2=wOkresie(p.od,p.do),sp=x2.filter(e=>e.grupa==='bieg'&&e.rodzaj==='Spokojny'),inne=x2.filter(e=>e.grupa!=='bieg')
-      d('trendy · '+nazwa+' '+p.od,'biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa',[K.sumyBiegow(x2),K.tempoSpokojne(x2),K.obciazenie(x2),{ile:inne.length,czas:inne.reduce((n,e)=>n+e.czas,0)},K.zbior(sp)],[p.bieg,p.tempoSpokojne,p.obciazenie,p.inne,p.pomiarSpokojnych])
+      d('trendy · '+nazwa+' '+p.od,'biegi, tempo spokojne, obciążenie, inne aktywności, kontrakt tempa',[K.sumyBiegow(x2),K.tempoSpokojne(x2,podst),K.obciazenie(x2),{ile:inne.length,czas:inne.reduce((n,e)=>n+e.czas,0)},K.zbior(sp)],[p.bieg,p.tempoSpokojne,p.obciazenie,p.inne,p.pomiarSpokojnych])
     }
     // Raport okresu: cztery miesiące i cały zakres.
     for(const rap of [...ob.raporty,ob.zakres]){

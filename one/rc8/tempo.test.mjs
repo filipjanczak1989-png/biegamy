@@ -3,8 +3,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {egzamin,ocen,oczekiwane,tempo,WARIANTY} from './egzamin.mjs'
-import {tempoBiegu,tempoOkresu} from '../rodzaje.mjs'
-import {podstawaTempa,tempaWpisu,zdanieOTempie,zdanieOTempieOkresu,opisWpisu} from '../czeslaw/tempo.mjs'
+import {tempoBiegu,tempoOkresu,pomiarTempa,porownywalneTempo} from '../rodzaje.mjs'
+import {podstawaTempa,tempaWpisu,zdanieOTempie,zdanieOPostojachOkresu,zdanieOTempieOkresu,opisWpisu} from '../czeslaw/tempo.mjs'
 import {plaski,opisWpisu as opisPrzypiety} from '../czeslaw/lokalne.mjs'
 import {pytanieOOkres} from '../czeslaw/okresy.mjs'
 
@@ -84,4 +84,20 @@ test('RC8-01 egzamin na serwerze One: 20 przypadków A–T, warianty pytań, tre
   assert.deepEqual(wiersze.filter(w=>w.bledy.length).map(w=>'['+w.przypadek+'] '+w.pytanie+' → '+w.odpowiedz.slice(0,200)+' !! '+w.bledy.join('; ')),[])
   assert.ok(wiersze.length>=110,'egzamin ma komplet wierszy: '+wiersze.length)
   for(const p of ['A','B','C','D','E','F','G','H','I','J','K','L','M i N','O','P','Q','R','S','T','warianty','trener'])assert.ok(wiersze.some(w=>w.przypadek===p),'przypadek '+p)
+})
+
+test('Postoje okresu u Wiesława: pięć stanów wiedzy, a „bez postojów” tylko przy pełnym pomiarze, także z biegiem bez dystansu',()=>{
+  const w=(metry,czas,ruch)=>({grupa:'bieg',rodzaj:'Spokojny',dzien:'2026-12-22',metry,czas,ruch}),zd=l=>zdanieOPostojachOkresu({postoje:pomiarTempa(l).postoje,bieg:{czas:l.reduce((n,x)=>n+x.czas,0)}},'Ten tydzień')
+  assert.equal(zd([w(10000,3000,3000)]),'Ten tydzień: bez postojów. Cały czas w ruchu: 50:00 (1 bieg).')
+  // Dawniej bieg bez dystansu wypadał z rachunku i odpowiedź brzmiała „bez postojów”.
+  assert.equal(zd([w(10000,3000,3000),w(null,2100,1800)]),'Ten tydzień: w ruchu 1:20:00, postoje 5:00, razem 1:25:00 (2 biegi).')
+  assert.equal(zd([w(10000,3300,3000),w(null,1800,null)]),'Ten tydzień: pomiar czasu w ruchu ma 1 z 2 biegów. Na nich: w ruchu 50:00, postoje 5:00, razem 55:00. O pozostałym biegu tego nie wiem.')
+  assert.equal(zd([w(10000,3000,null)]),'Ten tydzień: ten bieg nie ma pomiaru czasu w ruchu, więc nie rozdzielę biegu i postojów. Cały czas: 50:00.')
+  assert.equal(zd([]),null)
+})
+test('Porównania biegów: jedna podstawa tempa dla wszystkich i łączny czas przez łączny dystans',()=>{
+  const a={metry:10000,czas:3300,ruch:3000},b={metry:5000,czas:1500,ruch:null},c={metry:5000,czas:1800,ruch:1700}
+  assert.deepEqual((({podstawa,jak,jedno,razem})=>[podstawa,jak,jedno(a),jedno(b),razem([a,b])])(porownywalneTempo([a,b])),['calosc',' z postojami',330,300,320])
+  assert.deepEqual((({podstawa,jak,jedno,razem})=>[podstawa,jak,jedno(a),jedno(c),razem([a,c])])(porownywalneTempo([a,c])),['ruch',' w ruchu',300,340,313])
+  assert.equal(porownywalneTempo([b,{...b,ruch:1500}]).jak,'')
 })

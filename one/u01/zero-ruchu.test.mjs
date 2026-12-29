@@ -30,9 +30,9 @@ test('U-01 kontrakt: kiedy czas ruchu jest pomiarem',()=>{
 })
 test('U-01 dyrektorski przypadek: 5:00/km, a nie 3:20/km',()=>{
   const l=[bieg('2026-12-07'),bieg('2026-12-09'),bieg('2026-12-11',{ruch:0})]
-  assert.deepEqual(profil(l,'2026-12-23').tempoSpokojne,{biegow:3,tempo:300})
+  assert.deepEqual(profil(l,'2026-12-23').tempoSpokojne,{biegow:3,tempo:300,podstawa:'calosc'})
   const t=okresy({wpisy:l,dzis:'2026-12-23',skala:'tydzien',ile:3})[0]
-  assert.deepEqual([t.bieg.czas,t.tempoSpokojne,t.obciazenie.punkty,t.obciazenie.bezPunktow],[9000,{biegow:3,tempo:300},225,0])
+  assert.deepEqual([t.bieg.czas,t.tempoSpokojne,t.obciazenie.punkty,t.obciazenie.bezPunktow],[9000,{biegow:3,tempo:300,podstawa:'calosc'},225,0])
   assert.deepEqual(l.map(punkty),[75,75,75])
 })
 test('U-01 dystans nie wchodzi do tempa bez swojego czasu',()=>{
@@ -42,7 +42,7 @@ test('U-01 dystans nie wchodzi do tempa bez swojego czasu',()=>{
   assert.equal(podsumujImporty([bieg('2026-12-07',{czas:3300}),bieg('2026-12-09',{czas:3300})]).tempo,300)
   // Bieg z dystansem, ale bez żadnego czasu, nie liczy się do tempa spokojnego ani licznikiem, ani mianownikiem.
   const l=[bieg('2026-12-07'),bieg('2026-12-08'),bieg('2026-12-09'),bieg('2026-12-11',{czas:0,ruch:0})]
-  assert.deepEqual(profil(l,'2026-12-23').tempoSpokojne,{biegow:3,tempo:300})
+  assert.deepEqual(profil(l,'2026-12-23').tempoSpokojne,{biegow:3,tempo:300,podstawa:'ruch'})
 })
 test('U-01 macierz obliczeń i źródeł',()=>{
   const l=obliczenia()

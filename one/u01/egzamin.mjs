@@ -59,7 +59,7 @@ export function obliczenia(){
   // Źródła: co naprawdę wychodzi z czytników, zanim trafi do dziennika.
   const lap=(start,ms,ruch,cm)=>[start,ms,ruch,cm,null,null,null,null,null],T0=Math.round((Date.parse('2026-12-11T07:00:00Z')-Date.UTC(1989,11,31))/1000)
   const fit=proba(()=>podsumujFit([lap(T0,1650000,0,500000),lap(T0+1650,1650000,0,500000)]))
-  wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','pomiar z pliku (metry, czas, ruch)',[10000,3300,0],[fit?.metry,fit?.czas,fit?.ruch])
+  wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','pomiar z pliku (metry, czas, ruch)',[10000,3300,null],[fit?.metry,fit?.czas,fit?.ruch])
   wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','tempo biegu z takiego pomiaru (s/km)',330,proba(()=>tempoBiegu({metry:fit.metry,czas:fit.czas,ruch:fit.ruch})))
   wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','punkty obciążenia',83,proba(()=>forma.punkty({rodzaj:'Spokojny',czas:fit.czas,ruch:fit.ruch})))
   const fit2=proba(()=>podsumujFit([lap(T0,1650000,1500000,500000),lap(T0+1650,1650000,1500000,500000)]))
@@ -112,7 +112,7 @@ SERWER['S01 ręczny zapis: dwa biegi 50:00 w ruchu i trzeci z zerem ruchu']=asyn
 }
 SERWER['S02 ręczny zapis: postoje (55:00/50:00) i zero ruchu']=async(t,z)=>{
   const l=[B('2026-12-07',{czas:3300}),B('2026-12-09',{czas:3300}),B('2026-12-11',{czas:3300,ruch:0})],[,a]=await scena(t);await zapisz(a,l)
-  z('analiza, trendy, raport okresu',obraz(l),await a.obraz());await rozmowa(z,a,310)
+  z('analiza, trendy, raport okresu',obraz(l),await a.obraz());await rozmowa(z,a,330)
 }
 SERWER['S03 zero, null i brak pola dają ten sam obraz']=async(t,z)=>{
   const [x,a]=await scena(t),e=osoba(x,await x.wejdz('ela'))

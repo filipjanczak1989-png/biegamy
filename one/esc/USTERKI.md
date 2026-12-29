@@ -40,3 +40,23 @@ Numery E-xx odsyłają do `AUDYT.md`.
 - Bieg bez dystansu nie da się zapisać ręcznie (serwer odpowiada 400), więc w symulacji go nie ma. Jest w egzaminie obliczeń.
 - Przypadki „bezpośrednie” z U-03 nie są osiągalne aplikacją: zapis przyjmuje tylko liczby całkowite z zakresu. Walidacja w obliczeniach jest drugą linią obrony na wypadek danych z migracji albo importu.
 - Rekordy, medale, World i wyniki oficjalne: bez zmian.
+
+## Rozstrzygnięcia integratora (29.12.2026, po nominacji 1.4.0)
+
+| Nr | Decyzja | Gdzie |
+|---|---|---|
+| 1, E-01 | Tempo spokojne nie miesza podstaw: od trzech zmierzonych biegów czas w ruchu tylko z nich, w przeciwnym razie czas całkowity ze wszystkich. Podstawa jest nazwana na ekranie i u Wiesława. Seria okresów ma jedną podstawę. | `rodzaje.mjs` tempoSpokojnych, podstawaSpokojnych; `nauka-okresow.mjs` |
+| 2 | Kontrakt postojów podłączony do Wiesława. | `czeslaw/narzedzia.mjs`, `czeslaw/tempo.mjs` |
+| 3, E-07, D-07 | `tempoBiegu` używa tej samej walidacji pomiaru co reszta. Lista mutacji zmieniona razem z linią. | `rodzaje.mjs`, `mutacje-wspolne.mjs` |
+| 4 | Granice pomiaru przyjęte. | `rodzaje.mjs` |
+| 5, E-02 | Przyjęte. Zmiana widoczna, opisana w historii wydania. | `wykonanie.mjs` |
+| 6, E-09, D-09 | Znaczenie bez zmian. CSV trendów ma kolumnę „Biegi bez dystansu” i uczciwy nagłówek czasu. | `widok-trendow.mjs` |
+| 7, E-11 | Bez zmian: wspólny kontrakt punktów. | |
+| 8, E-12, E-13 | Porównania biegów mają jedną podstawę i łączny czas przez łączny dystans, a przeliczenia tempa i km/h podają podstawę. | `rodzaje.mjs` porownywalneTempo, `nauka-biegu.mjs`, `czeslaw/trening.mjs`, `czeslaw/rachunek.mjs` |
+| 9, E-17 | Wykonanie przekazuje czas ruchu także wtedy, gdy równa się całkowitemu. | `wykonanie.mjs` |
+| E-10 | Jedna definicja: bieg bez dystansu to bieg bez dodatniego dystansu. | `forma.mjs`, `plan-zawodnika.mjs` |
+| E-15, E-16, E-18 | Podpis „czas treningów”, „2 h 0 min” zamiast „1 h 60 min”, kolumna „Tempo liczone z” w CSV. | `pierwsze.mjs`, `widok-nauki.mjs`, `eksport.mjs` |
+| D-02, D-04 | Zerowy stoper w pliku FIT to brak pomiaru. Ekran nie pokazuje „0:00 ruchu”. | `lapy.mjs`, `panel.mjs` |
+| D-03 | Bez zmian: zapis nadal przyjmuje zero, a obliczenia czytają je jako brak pomiaru. Zmiana zapisu dotknęłaby powtórzonych poleceń z telefonu. | |
+| E-14 | Otwarte: tempo całej serii i tempo powtórzenia w analizie interwałów. | `interwaly.mjs` |
+| D-05, D-06 | Otwarte, dziś nieosiągalne: `ruch??czas` w Centrum i w porównaniu migracji. | |

@@ -1,5 +1,7 @@
-// Wskaźniki pojedynczego biegu, serii i dwóch okresów. Bez importów, bo tego samego pliku używa przeglądarka. Reszta wskaźników: nauka.mjs.
+// Wskaźniki pojedynczego biegu, serii i dwóch okresów. Tego samego pliku używa przeglądarka, więc jedyny import to rodzaje.mjs, który też tam jest.
+// Reszta wskaźników: nauka.mjs.
 // Każdy wynik ma `stan`. „policzone” niesie liczbę, każdy inny mówi, czego brakuje i ile trzeba. Metodologia: dokumenty/SPORT-SCIENCE.md.
+import {porownywalneTempo} from './rodzaje.mjs'
 export const suma=(l,f=x=>x)=>l.reduce((n,x)=>n+f(x),0)
 export const d1=x=>Math.round(x*10)/10
 export const malo=(jest,trzeba,czego)=>({stan:'za mało danych',jest,trzeba,czego})
@@ -13,8 +15,8 @@ export function wobecPodobnych(bieg,inne){
   const l=bieg.rodzaj?inne.filter(x=>x!==bieg&&x.rodzaj===bieg.rodzaj&&x.metry>0&&x.czas>0&&x.dzien<=bieg.dzien).sort((a,b)=>a.dzien<b.dzien?1:-1).slice(0,3):[]
   if(!(bieg.metry>0&&bieg.czas>0))return malo(0,1,'biegu z dystansem i czasem')
   if(l.length<MINIMUM.podobne)return malo(l.length,MINIMUM.podobne,'wcześniejszych biegów tego rodzaju')
-  const tempo=bieg.czas*1000/bieg.metry,srednie=suma(l,x=>x.czas)*1000/suma(l,x=>x.metry)
-  return {stan:'policzone',tempo,srednie,biegow:l.length,roznica:Math.round(tempo-srednie)}
+  const p=porownywalneTempo([bieg,...l]),tempo=p.jedno(bieg),srednie=p.razem(l)
+  return {stan:'policzone',tempo,srednie,biegow:l.length,roznica:tempo-srednie,podstawa:p.podstawa,jak:p.jak}
 }
 
 // Powtórzenia jednej serii w kolejności. rozrzut: (najwolniejsze − najszybsze) / średnia. trend: ostatnie wobec pierwszego, plus to zwolnienie.

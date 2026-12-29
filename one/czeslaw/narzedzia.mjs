@@ -13,6 +13,7 @@ const liczba=(a,b)=>v=>Number.isSafeInteger(v)&&v>=a&&v<=b
 const wybierz=(o,pola)=>Object.fromEntries(pola.filter(p=>o?.[p]!==undefined&&o[p]!==null).map(p=>[p,o[p]]))
 // Sumy do tempa okresu (RC8-01): same liczby, cały czas i czas w ruchu osobno.
 const tempoDoOdczytu=x=>x?{...wybierz(x,['biegow','metry','czas']),wRuchu:wybierz(x.wRuchu,['biegow','metry','czas','sekundy'])}:null
+const postojeDoOdczytu=x=>x?wybierz(x,['stan','biegow','sekundy','wRuchu','razem','zPomiarem','bezPomiaru']):null
 const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz(o,pola))
 
 const zaTydzien=d=>new Date(Date.parse(d+'T12:00:00Z')+7*86400000).toISOString().slice(0,10)
@@ -58,18 +59,18 @@ export const ODCZYTY=Object.freeze({
     forma:{...wybierz(r.forma,['stan','brakow','ostatni','pelnaOd','monotonia_7d']),dzis:r.forma?.dzis?wybierz(r.forma.dzis,['ctl','atl','tsb']):null,dawniej:lista(r.forma?.dawniej,['dzien','ctl','atl','tsb'],2)},
     tygodnie:lista(r.tygodnie,['od','do','trwa','punkty','treningi','dni','metry'],12),
     profil:r.profil?{...wybierz(r.profil,['tygodni','biegow','metryTygodnia','biegiTygodnia','dniTygodnia']),najdluzszy:r.profil.najdluzszy?wybierz(r.profil.najdluzszy,['dzien','metry']):null,
-      tempoSpokojne:r.profil.tempoSpokojne?wybierz(r.profil.tempoSpokojne,['biegow','tempo']):null}:null,
+      tempoSpokojne:r.profil.tempoSpokojne?wybierz(r.profil.tempoSpokojne,['biegow','tempo','podstawa']):null}:null,
     // Sygnał „kilka ciężkich treningów” powstaje z odczuć, czyli z danych o zdrowiu. Tutaj go nie ma.
     sygnaly:lista((r.sygnaly??[]).filter(x=>x.rodzaj!=='kilka ciężkich treningów'),['rodzaj','metry','srednia','ostatni','tsb','prog','monotonia'],10),
     prognozy:(r.prognozy??[]).filter(p=>p.od).map(p=>({dystans:p.dystans,od:p.od,do:p.do,zrodlo:wybierz(p.zrodlo,['dystans','czas','dzien'])})),
     wagi:Object.fromEntries(Object.entries(r.wagi??{}).filter(([,v])=>typeof v==='number'))})},
   'okres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>{const [rodzaj,d]=String(c.arg??'').split('/');return {rodzaj,dzien:dzien(d)&&d<c.dzis?d:c.dzis}},wynik:r=>{
     const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane','niewykonane','brakDanych','przedNami']),
-      obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,tempo:tempoDoOdczytu(o.tempo),ctl:o.forma?.dzis?.ctl??null})
+      obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,tempo:tempoDoOdczytu(o.tempo),postoje:postojeDoOdczytu(o.pomiar?.postoje),ctl:o.forma?.dzis?.ctl??null})
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   // Dowolne dni od–do z dziennika (okresy.mjs). Same sumy biegów, plan i najdłuższy bieg.
   'zakres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>{const [od,koniec]=String(c.arg??'').split('/');return {rodzaj:'zakres',od:dzien(od)&&od<=c.dzis?od:c.dzis,do:dzien(koniec)&&koniec<c.dzis?koniec:c.dzis}},wynik:r=>{
-    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,tempo:tempoDoOdczytu(o.tempo)})
+    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,tempo:tempoDoOdczytu(o.tempo),postoje:postojeDoOdczytu(o.pomiar?.postoje)})
     return {okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   'odcinki':{role:['zawodnik'],cel:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','metry','sekundy','tempo','kadencja','moc','wCelu'],60),
     serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne','przerwy'])})},

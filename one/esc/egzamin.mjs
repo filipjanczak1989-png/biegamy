@@ -50,7 +50,7 @@ export function obliczenia(){
   dodaj('U-02 tempo mieszane','A, B z pomiarem, C bez','tempo zastępcze 5:10/km opisane jako mieszane',[310,'mieszana'],k?.zastepcze?[k.zastepcze.tempo,k.zastepcze.podstawa]:k)
   dodaj('U-02 tempo mieszane','A, B z pomiarem, C bez','kompletność 2 z 3 treningów i 20 z 30 km',{biegowZPomiarem:2,biegow:3,metryZPomiarem:20000,metry:30000,pelna:false},k?.kompletnosc??k)
   dodaj('U-02 tempo mieszane','A, B z pomiarem, C bez','biegi bez pomiaru: 1 bieg, 10 km',{biegow:1,metry:10000},k?.bezPomiaruRuchu??k)
-  dodaj('U-02 tempo mieszane','A, B z pomiarem, C bez','dotychczasowe tempo spokojne profilu bez zmiany',{biegow:3,tempo:310},wolaj(F.profil,u2,DZIS)?.tempoSpokojne)
+  dodaj('U-02 tempo mieszane','A, B z pomiarem, C bez','tempo spokojne profilu: jedna podstawa, czas całkowity',{biegow:3,tempo:330,podstawa:'calosc'},wolaj(F.profil,u2,DZIS)?.tempoSpokojne)
   dodaj('U-02 tempo mieszane','A, B z pomiarem, C bez','profil niesie kontrakt obok starego pola',K.zbior(u2),wolaj(F.profil,u2,DZIS)?.pomiarSpokojnych??'!brak pola')
   dodaj('U-02 tempo mieszane','A, B z pomiarem, C bez','okres niesie kontrakt obok starego pola',K.zbior(u2),miesiac(u2)?.pomiarSpokojnych??'!brak pola')
   const odmiany={'wszystkie z pomiarem':[A(),B(),{...C(),ruch:3000}],'żaden z pomiarem':[A(),B(),C()].map(x=>({...x,ruch:null})),'pomiar tylko na krótkim':[bieg('2026-12-07',2000,700,600),bieg('2026-12-09',20000,6600,null),C()],
