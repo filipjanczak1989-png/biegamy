@@ -27,6 +27,7 @@ import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
 import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {pytanieOOkres} from './okresy.mjs'
+import {negocjuj,przepisz} from './negocjacje.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
@@ -334,6 +335,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         daj.watek=rozm.watek??null
         daj.slowa=rozm.slowa
         daj.okres=rozm.okres??null
+        daj.negocjacja=rozm.negocjacja??null
         // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
         // Ból ma pierwszeństwo przed planem, formą i każdą prośbą o zmianę.
         const bol=o.dzialania?objawy(T,k.rola!=='zawodnik')??objawy(oryginal,k.rola!=='zawodnik'):null
@@ -431,7 +433,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           }
         }
         // Zaraz po propozycji „tak”, „nie” i „za dużo” mówią o niej, a po pytaniu Wiesława o nim. „Tak” niczego nie zapisuje: zatwierdza przycisk.
-        const oNiej=bol||wczesna||rozm.prosba?null:rozm.swieze?.length?poPropozycji(rozm.slowa,rozm.swieze):rozm.czegoBrak?poPytaniu(rozm.slowa,rozm.czegoBrak.tekst):null
+        const oNiej=bol||wczesna||rozm.prosba||rozm.negocjacja?null:rozm.swieze?.length?poPropozycji(rozm.slowa,rozm.swieze):rozm.czegoBrak?poPytaniu(rozm.slowa,rozm.czegoBrak.tekst):null
         if(oNiej){
           for(const id of oNiej.odrzuc??[])prop.odrzuc(k,id)
           wczesna={tresc:oNiej.tresc,zrodlo:'brak',...(oNiej.odrzuc?{odrzucono:true}:rozm.swieze?.length||oNiej.dalej?{prosba:rozm.poprzednia}:{})}
@@ -510,8 +512,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           const pozaDniami=dzienPlanu&&mojePref.dni&&!mojePref.dni.split(', ').includes(dzienPlanu)?[{rodzaj:'uwaga',tekst:'To '+dzienPlanu+', a Twoje preferowane dni treningowe to: '+mojePref.dni+'.'}]:[]
           const wiecej=dzialanie.narzedzie==='dodaj-trening'||dzialanie.narzedzie==='zmien-dystans'&&dzialanie.dane.metry>dzialanie.dane.bylo
           const poBolu=osobista&&poObjaw&&nastroj.cialo==='objaw'&&wiecej?[{rodzaj:'uwaga',tekst:'Przed chwilą była mowa o dolegliwości. O powrocie do biegania zdecyduj z lekarzem i trenerem.'}]:[]
-          const czesci=uloz([{rodzaj:'fakt',tekst:(poprawiona.length?'Poprawiłem':'Przygotowałem')+' propozycję: '+p.opis},...dzialanie.konsekwencje,...poBolu,...pozaDniami,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
-          wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p,...(osobiste?{prosba:{kanon:T,oryginal,dzis,gotowa:[p.id]}}:{})}
+          const czesci=uloz([{rodzaj:'fakt',tekst:(poprawiona.length?'Poprawiłem':'Przygotowałem')+' propozycję: '+p.opis},...dzialanie.konsekwencje,...(rozm.dopisek?[{rodzaj:'uwaga',tekst:rozm.dopisek}]:[]),...poBolu,...pozaDniami,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
+          wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p,...(osobiste?{prosba:{kanon:T,oryginal,dzis,gotowa:[p.id],zmiana:{narzedzie:dzialanie.narzedzie,dane:dzialanie.dane}}}:{})}
         }
         if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=pogodaDoBiegu(T,q.osobowosc)??zasadaTreningu(T)
         if(!wynik&&nieznana)wynik={tresc:O_NIEZNANEJ,zrodlo:'brak'}
@@ -619,12 +621,18 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Propozycje z poprzedniej wiadomości, które nadal czekają. Zatwierdzone i odrzucone przyciskiem już o niczym nie mówią.
         const poprzednia=osobiste&&stan?.prosba?.dzis===dzis&&!temat?stan.prosba:null,swieze=poprzednia?.gotowa?prop.lista(k).filter(x=>poprzednia.gotowa.includes(x.id)):[]
         const sprawdz=z=>rozpoznajDzialanie(z.oryginal,daj,{rola:k.rola,cel,dzis,kanon:z.kanon})
-        const prosba=!poprzednia||czesciPytania.length>1?null:!poprzednia.gotowa?await dokoncz(poprzednia,p,mowa,dzis,sprawdz):swieze.length?await popraw(poprzednia,p,mowa,dzis,sprawdz):null
+        // Rozmowa o zmianie, która czeka: nowe zdanie dla zwykłej drogi propozycji albo sama odpowiedź. Ból i trudna chwila idą swoją drogą.
+        const oZmianie=q.osobowosc==='asystent'&&cel===null&&swieze.length===1&&poprzednia.zmiana&&!objawy(p)&&!trudnaChwila(p)?{zmiana:poprzednia.zmiana,opis:swieze[0].opis,id:swieze[0].id}:null
+        const inaczej=oZmianie?await przepisz(p,oZmianie,n=>daj(n),dzis):null
+        const prosba=inaczej?{kanon:inaczej.kanon,oryginal:inaczej.kanon}:!poprzednia||czesciPytania.length>1?null:!poprzednia.gotowa?await dokoncz(poprzednia,p,mowa,dzis,sprawdz):swieze.length?await popraw(poprzednia,p,mowa,dzis,sprawdz):null
         const rozm=prosba?{kanon:prosba.kanon,temat:null,kiedy:null,tryb:null,zKontekstu:true,prosba:true,zamiast:prosba.obok?[]:poprzednia.gotowa?swieze.map(x=>x.id):poprzednia.zamiast}:dopelnij(temat??p,stan,dzis),oryginal=prosba?.oryginal??temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         // „A tydzień wcześniej?”, „a najdłuższy?”: okres i miara z poprzedniej odpowiedzi, bez liczb.
         const okres=q.osobowosc==='asystent'&&cel===null&&!prosba&&!temat?pytanieOOkres(p,dzis,stan?.okres):null
         if(okres){rozm.okres=okres;delete rozm.dopytaj;if(okres.zRozmowy)Object.assign(rozm,{kanon:p,temat:null,tryb:null,zKontekstu:true})}
+        if(inaczej?.dopisek)rozm.dopisek=inaczej.dopisek
+        const oPlanie=oZmianie&&!inaczej?await negocjuj(p,oZmianie,n=>daj(n),dzis):null
+        if(oPlanie)rozm.negocjacja={tresc:oPlanie,zrodlo:'lokalna',propozycja:{id:oZmianie.id,opis:oZmianie.opis},prosba:poprzednia}
         rozm.watek=stan?.watek??null
         rozm.wariant=stan?.wariant
         rozm.slowa=plaski(p)

@@ -1,15 +1,16 @@
-# Stan na 29 grudnia 2026, popołudnie
+# Stan na 29 grudnia 2026, wieczór
 
-Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`.
+Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`. Kto nad czym pracuje: `PRZYDZIALY.md`. Głos: `KONTRAKT-GLOSU.md`.
 
 ## Które wydanie
 
-- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.7, sekwencja 16. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
+- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.4.0, sekwencja 17. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
 - **1.3.3 (`50cdf1cc`):** odrzucone przez Janusza V. Zostaje zamrożone na gałęzi `wydanie/one-1.3.3` jako punkt odniesienia.
+- **1.3.4 do 1.3.7:** zamrożone do prób, nienominowane. 1.3.7 przeszło cały odbiór na Windows, a na Linuksie próba wykryła utratę otwartego formularza po błędzie 500. Poprawka jest w 1.4.0.
 - **Dziś w Centrum:** główny przycisk otwiera 1.0.2 (`6dc69308`), z błędem w rozmowie o zdrowiu. Tylko do danych przykładowych. Kandydata otwiera „Kandydat do oceny”.
 - **Pierwsza aplikacja BiegaMy.run:** bez zmian. Zostaje codziennym narzędziem.
 
-Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.7”, a w diagnostyce telefonu pełny numer Git. Zasady wydania: `KONTRAKT-WYDANIA.md`. Decyzje sportowe: `DECYZJE-SPORTOWE.md`. Kryteria odbioru: `RC3.md` i `RC4.md`.
+Wersja w aplikacji: dół ekranu, „BiegaMy · 1.4.0”, a w diagnostyce telefonu pełny numer Git. Zasady wydania: `KONTRAKT-WYDANIA.md`. Decyzje sportowe: `DECYZJE-SPORTOWE.md`. Kryteria odbioru: `RC3.md` i `RC4.md`.
 
 ## Aktualizacja i powrót
 

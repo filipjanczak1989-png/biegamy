@@ -90,3 +90,16 @@ Kolejność jest stała: audyt tylko do odczytu, odpowiedzi zawodników, raport 
 - [ ] Trzy kopie: 12 771 m przed decyzją, 4257 m po niej, także po powtórzeniu pliku. Trzy zapisy zostają w bazie.
 - [ ] Raport podaje 8,514 km, co do metra.
 - [ ] Akcja z ogłoszonym wynikiem się nie zmienia.
+
+## Dodatkowe kryteria 1.4.0
+
+| Nr | Co zrobić | Co ma się stać |
+|---|---|---|
+| ZDE-01 | Dziennik z filtrem „Tempo”, trzeci wpis, „Forma i analiza”, potem „Wróć” i osobno Wstecz telefonu | ten sam filtr, wpis i miejsce, bez drugiego dotknięcia |
+| ZDE-01b | Ja, Cele, Starty, Odznaki, trzy razy „Wróć” | Starty, Cele, Ja. Wstecz nie wraca do Celów |
+| ZDE-01c | Wstecz przy otwartym formularzu biegu | zamyka się formularz, ekran zostaje |
+| FORM-500 | Otwarty formularz z wpisanym dystansem, serwer odpowiada 500 na dowolne polecenie | dystans zostaje w polu |
+| WIE-04 | Propozycja na jutro, potem „To jednak zamień to z czwartkiem”, „Pokaż, co zmienisz”, „Dobra, zatwierdzam” | różnica przed zapisem, zapis dopiero po przycisku |
+| WIE-05 | „Dlaczego ostatni bieg był wolniejszy?” | zdania bez „Fakty:”, zastrzeżenia pod „Skąd to wiem”, głos czyta to samo co widać na wierzchu |
+| RC8-01 | bieg 10 km, 55:00, w ruchu 50:00: „Jakie było tempo całkowite ostatniego biegu?” i „a bez postojów?” | 5:30 i 5:00, każda liczba z nazwaną podstawą |
+| GLOS-02 | „Porozmawiaj” na komputerze Dyrektora | działa albo podaje jeden konkretny powód |

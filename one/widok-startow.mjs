@@ -262,6 +262,44 @@ export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
     el(miejsce,'h2',cel?x.podopieczny+' · cele startowe':'Moje cele startowe')
     el(miejsce,'p',cel?'Widzisz starty zapisane w okresie Twojej zgody na plan.':'Dodaj zawody, do których się przygotowujesz. Trener zobaczy je, jeśli ma Twoją zgodę na plan.')
     const przed=x.starty.filter(w=>w.dzien>=x.dzis),po=x.starty.filter(w=>w.dzien<x.dzis).reverse()
+    if(!cel&&root.pf&&x.starty.some(w=>w.stan==='ukończony'&&w.wynik)){
+      const podsumowanie=el(miejsce,'div','','zapis')
+      el(podsumowanie,'p','Wyniki zawodów liczą się do rekordów startowych. Przed dodaniem biegu sprawdź dziennik. Medale mają osobne warunki.')
+      const skroty=el(podsumowanie,'div','','wiersz')
+      // Zwykła nawigacja. Wrapper operacji danych czasowo blokuje interakcje w root.
+      const krok=(opis,fn)=>{
+        const b=el(skroty,'button',opis)
+        b.type='button'
+        b.onclick=fn
+      }
+      krok('Zobacz statystyki startów',()=>{
+        const naglowek=nizej.querySelector('[data-statystyki] h2')
+        if(naglowek){naglowek.tabIndex=-1;naglowek.focus();naglowek.scrollIntoView({block:'center'})}
+      })
+      for(const [etykieta,trasa] of [['Sprawdź dziennik','Dziennik treningów'],['Warunki medali','Odznaki']]){
+        if(root.pf.trasy.includes(trasa))krok(etykieta,()=>root.pf.idz(trasa))
+      }
+      // Kronika to akcja Soul, a nie samodzielna trasa sekcja().
+      if(api.soul){
+        const kontener=el(podsumowanie,'div')
+        const otworz=przycisk(skroty,'Otwórz kronikę',async()=>{
+          const soul=api.soul
+          const {kronika}=await import('./miasto/kronika.mjs')
+          if(!soul||api.soul!==soul||!kontener.isConnected)return
+          kontener.replaceChildren()
+          const karta=el(kontener,'section','','so-karta')
+          const tytul=el(karta,'h3','Moja kronika')
+          const zamknij=el(karta,'button','Zamknij kronikę')
+          zamknij.type='button'
+          zamknij.onclick=()=>{kontener.replaceChildren();otworz.focus()}
+          await kronika(karta,soul)
+          if(karta.isConnected&&root.pf&&api.soul===soul){
+            tytul.dataset.wybrany=''
+            root.pf.fokus=tytul
+          }
+        })
+      }
+    }
     for(const w of przed)karta(miejsce,w,x)
     if(!przed.length)pusty(miejsce,{znak:'puchar',tytul:'Nie ma zaplanowanych startów.'})
     for(const c of x.dawneCele??[])uzupelnij(c)

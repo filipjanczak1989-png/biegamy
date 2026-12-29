@@ -2,7 +2,7 @@ import {dzis,data,dodaj,poniedzialek} from './plan-zawodnika.mjs'
 import {wskazniki} from './nauka.mjs'
 import {okresy,podsumowanie,trend,SKALE} from './nauka-okresow.mjs'
 import {skrot,zestaw} from './rekordy.mjs'
-import {tempoBiegu} from './rodzaje.mjs'
+import {tempoBiegu,tempoOkresu} from './rodzaje.mjs'
 import {forma,obciazenie,tygodnie,profil,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE} from './forma.mjs'
 
 // Forma i analiza na tej samej stronie dziennika, którą osoba widzi w Dzienniku treningów. Trener dostaje wyłącznie okres swojej zgody.
@@ -86,7 +86,7 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[],teczkaOsoby
     const czesc=(a,b)=>{
       const wpisy=z.wpisy.filter(w=>w.dzien>=a&&w.dzien<=b),biegi=wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0).sort((x,y)=>y.metry-x.metry),o=oceny?.filter(x=>x.dzien>=a&&x.dzien<=b)
       const {braki,seria,...f}=formaOsoby(z,b)
-      return {od:a,do:b,...plan.zestaw(wpisy,z.wynik.jednostki.filter(j=>j.data>=a&&j.data<=b)),obciazenie:obciazenie(wpisy,a,b),najdluzszy:biegi[0]?{dzien:biegi[0].dzien,metry:biegi[0].metry}:null,
+      return {od:a,do:b,...plan.zestaw(wpisy,z.wynik.jednostki.filter(j=>j.data>=a&&j.data<=b)),obciazenie:obciazenie(wpisy,a,b),najdluzszy:biegi[0]?{dzien:biegi[0].dzien,metry:biegi[0].metry}:null,tempo:tempoOkresu(biegi),
         forma:{stan:f.stan,...(f.dzis?{dzis:f.dzis}:{}),brakow:f.brakow},odczucia:o?Object.fromEntries(['great','good','mid','bad'].map(n=>[n,o.filter(x=>x.feel===n).length])):null}
     }
     const przed=trwa?[dodaj(pop,dni),popKoniec].sort()[0]:popKoniec

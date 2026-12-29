@@ -11,6 +11,8 @@ const dzien=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T
 const godzina=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 const liczba=(a,b)=>v=>Number.isSafeInteger(v)&&v>=a&&v<=b
 const wybierz=(o,pola)=>Object.fromEntries(pola.filter(p=>o?.[p]!==undefined&&o[p]!==null).map(p=>[p,o[p]]))
+// Sumy do tempa okresu (RC8-01): same liczby, cały czas i czas w ruchu osobno.
+const tempoDoOdczytu=x=>x?{...wybierz(x,['biegow','metry','czas']),wRuchu:wybierz(x.wRuchu,['biegow','metry','czas','sekundy'])}:null
 const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz(o,pola))
 
 const zaTydzien=d=>new Date(Date.parse(d+'T12:00:00Z')+7*86400000).toISOString().slice(0,10)
@@ -63,11 +65,11 @@ export const ODCZYTY=Object.freeze({
     wagi:Object.fromEntries(Object.entries(r.wagi??{}).filter(([,v])=>typeof v==='number'))})},
   'okres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>{const [rodzaj,d]=String(c.arg??'').split('/');return {rodzaj,dzien:dzien(d)&&d<c.dzis?d:c.dzis}},wynik:r=>{
     const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane','niewykonane','brakDanych','przedNami']),
-      obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,ctl:o.forma?.dzis?.ctl??null})
+      obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,tempo:tempoDoOdczytu(o.tempo),ctl:o.forma?.dzis?.ctl??null})
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   // Dowolne dni od–do z dziennika (okresy.mjs). Same sumy biegów, plan i najdłuższy bieg.
   'zakres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>{const [od,koniec]=String(c.arg??'').split('/');return {rodzaj:'zakres',od:dzien(od)&&od<=c.dzis?od:c.dzis,do:dzien(koniec)&&koniec<c.dzis?koniec:c.dzis}},wynik:r=>{
-    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null})
+    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,tempo:tempoDoOdczytu(o.tempo)})
     return {okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   'odcinki':{role:['zawodnik'],cel:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','metry','sekundy','tempo','kadencja','moc','wCelu'],60),
     serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne','przerwy'])})},

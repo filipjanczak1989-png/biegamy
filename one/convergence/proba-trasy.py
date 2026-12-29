@@ -154,7 +154,7 @@ def ten_sam_tydzien(p):
     """Tydzień jednej osoby na jej ekranach. Każda para liczb pochodzi z innego modułu i musi być taka sama."""
     dzis(p)
     km, plan = liczba(kafel(p, 'Cel tygodnia').split('\n')[1]), re.search(r'(\d+)\s*z\s*(\d+)', kafel(p, 'Plan tygodnia'), re.I).groups()
-    tsb, ulica = re.search(r'([+-]?[\d,]+)\s*TSB', kafel(p, 'Forma'), re.I).group(1), re.search(r'(\d+)% drogi', p.locator('[data-drzwi=miasto]').inner_text())
+    tsb, ulica = re.search(r'([+-]?[\d,]+)\s*świeżość', kafel(p, 'Forma'), re.I).group(1), re.search(r'(\d+)% drogi', p.locator('[data-drzwi=miasto]').inner_text())
     w_dzienniku = otworz(p, 'Dziennik treningów').split('Dodaj bieg ręcznie')[0]
     dziennik = re.search(r'Bieganie\s*·\s*(\d+)\s*·\s*([\d,]+) km\s*·\s*([\d:]+)', w_dzienniku)
     # W poniedziałek i we wtorek tydzień bywa jeszcze bez biegu. Wtedy każdy ekran ma to powiedzieć tak samo.

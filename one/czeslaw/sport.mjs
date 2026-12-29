@@ -12,6 +12,7 @@
 import {tempoBiegu} from '../rodzaje.mjs'
 import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
 import {odpowiedzOOkresie,pytanieOOkres} from './okresy.mjs'
+import {tempoWpisu,zCzego} from './tempo.mjs'
 import {regulyPro} from './sport-pro.mjs'
 import {regulyTreningu} from './trening.mjs'
 import {miedzyczasy,PRIORYTETY,STRATEGIE,odliczanie} from '../wyscig.mjs'
@@ -85,7 +86,7 @@ async function dlaczego(d,tekst){
   }
   const to=tempoBiegu(o),chce={dwa:2,trzy:3,cztery:4,piec:5}[/\bostatnie (dwa|trzy|cztery|piec)\b/.exec(tekst)?.[1]]
   if(chce&&l.length<chce)w.F('W dzienniku widzę '+ile(l.length,'bieg','biegi','biegów')+' z dystansem i czasem, więc nie mam '+chce+' do porównania.')
-  w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(to)+'.')
+  w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(to)+zCzego(o)+'.')
   if(/dzis|dzisiaj|dzisiejsz/.test(tekst)&&o.dzien!==d.dzis)w.U('Dzisiejszego biegu nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym.')
   const wobec=wobecPodobnych(o,l)
   let wolniej=null
@@ -124,9 +125,11 @@ async function dlaczego(d,tekst){
       w.H('Tętno spoczynkowe z ostatnich 7 dni (średnio '+hr.tydzien.srednia+') jest wyższe niż wcześniej ('+hr.wczesniej.srednia+').')
     }
   }
-  if(!w.ma('hipoteza'))w.F('W danych, które mam, nie widzę przyczyny: kilometry nie skoczyły i nie było mocnej jednostki tuż przed tym biegiem.')
-  w.R(w.ma('hipoteza')?'Jeśli kolejna jednostka też pójdzie ciężko, pokaż te liczby trenerowi i ustalcie lżejszy dzień.':'Jeden słabszy trening to jeszcze nie trend. Gdy się powtórzy, omów to z trenerem.')
-  w.RT(w.ma('hipoteza')?'Rozważ lżejszy dzień przed kolejną mocną jednostką i zapytaj zawodnika, jak się czuł.':'Jeden słabszy trening to jeszcze nie trend. Warto zapytać zawodnika o odczucia.')
+  // Bieg wcale nie był wolniejszy: nie ma czego tłumaczyć ani za co pocieszać.
+  const wNormie=wolniej===false&&!w.ma('hipoteza')
+  if(!w.ma('hipoteza')&&!wNormie)w.F('W danych, które mam, nie widzę przyczyny: kilometry nie skoczyły i nie było mocnej jednostki tuż przed tym biegiem.')
+  w.R(w.ma('hipoteza')?'Jeśli kolejna jednostka też pójdzie ciężko, pokaż te liczby trenerowi i ustalcie lżejszy dzień.':wNormie?'Dopisz przy tym biegu odczucie. Gdy tempo jest w normie, a nogi ciężkie, powie więcej niż liczby.':'Jeden słabszy trening to jeszcze nie trend. Gdy się powtórzy, omów to z trenerem.')
+  w.RT(w.ma('hipoteza')?'Rozważ lżejszy dzień przed kolejną mocną jednostką i zapytaj zawodnika, jak się czuł.':wNormie?'Zapytaj zawodnika o odczucia. Tempo było w normie.':'Jeden słabszy trening to jeszcze nie trend. Warto zapytać zawodnika o odczucia.')
   w.U(w.t(NIE_MEDYCZNE,'To obserwacje z danych treningowych, a nie ocena zdrowia zawodnika.'))
   return w.koniec()
 }
@@ -521,7 +524,7 @@ async function tempoSpokojne(d){
   const w=wynik(d.trener),o=biegi(t)[0]
   if(f?.profil?.tempoSpokojne)w.F(w.t('Twoje tempo spokojne','Tempo spokojne zawodnika')+' z ostatnich tygodni: '+tempo(f.profil.tempoSpokojne.tempo)+' ('+ile(f.profil.tempoSpokojne.biegow,'bieg','biegi','biegów')+').')
   else w.U('Żeby podać tempo spokojne, potrzebuję co najmniej trzech biegów oznaczonych jako spokojne w ostatnich tygodniach.')
-  if(o)w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(tempoBiegu(o))+'.')
+  if(o)w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(tempoBiegu(o))+zCzego(o)+'.')
   w.U('Kadencję, moc i tempo powtórzeń czytam z pliku jednostki z planu. Zapytaj o interwały.')
   return w.koniec()
 }
@@ -547,7 +550,7 @@ async function scenariuszPodcastu(d){
     return w.koniec()
   }
   w.F('Wstęp: tydzień od '+t.tydzienOd+', '+ile(t.bieg.ile??0,'bieg','biegi','biegów')+' i '+km(t.bieg.metry??0)+' w nogach.')
-  if(o)w.F('Trening tygodnia: '+o.dzien+', '+(o.rodzaj??'bieg')+', '+km(o.metry)+' w tempie '+tempo(tempoBiegu(o))+'.')
+  if(o)w.F('Trening tygodnia: '+o.dzien+', '+(o.rodzaj??'bieg')+', '+km(o.metry)+' w tempie '+tempo(tempoBiegu(o))+zCzego(o)+'.')
   if(f?.forma.stan==='policzona'&&f.forma.dzis)w.F('Forma: CTL '+lp(f.forma.dzis.ctl)+', TSB '+lp(f.forma.dzis.tsb)+'.')
   if(start)w.F('Przed nami: '+start.nazwa+', '+start.dzien+', za '+ile(dni(s.dzis,start.dzien),'dzień','dni','dni')+'.')
   w.F('Zakończenie: pytanie do słuchaczy o ich tydzień.')
@@ -668,6 +671,8 @@ export async function oTreningu(t,slowa,daj){
 export const poCo=jeden.poCo
 const REGULY=[
   [/./,async(d,tekst)=>{const p=d.trener?pytanieOOkres(d.slowa??tekst,d.dzis):null,x=p&&!p.zReguly&&await odpowiedzOOkresie(d,p);return x?{czesci:[{rodzaj:'fakt',tekst:x}]}:null}],
+  // Trener pyta o tempo jednego biegu zawodnika: ta sama reguła podstawy co u zawodnika (RC8-01).
+  [/./,async(d,tekst)=>{const x=d.trener&&!pytanieOOkres(d.slowa??tekst,d.dzis)?await tempoWpisu(plaski(d.slowa??tekst),d,{nazwana:true}):null;return x?{czesci:[{rodzaj:'fakt',tekst:x}]}:null}],
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
   [/\bbut(y|ow|ach|om|ami)\b|\bsprzet/,butyISprzet],

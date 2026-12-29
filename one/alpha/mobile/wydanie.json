@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.3.7",
-  "sequence": 16,
+  "version": "1.4.0",
+  "sequence": 17,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Ekran i menu nie znikają, gdy serwer na chwilę nie odpowie. Koniec z pustym ekranem przy wejściu w „Ja”.",
-    "Wiesław rozumie, o jaki okres pytasz: ostatni tydzień, ostatnie 7 dni, od 24 do 30 grudnia, a potem „a tydzień wcześniej?”.",
-    "Po korekcie albo wycofaniu biegu sami decydujecie, co widzą znajomi.",
-    "Wynik z setnymi zostaje z setnymi, a półmaraton zaczyna się wszędzie od tych samych metrów.",
-    "Wiesław w nagłej sytuacji najpierw kieruje po pomoc. Bieg z pliku FIT, TCX albo GPX zapiszesz po podglądzie."
+    "„Wróć”, Wstecz i gest telefonu prowadzą w to samo miejsce: ten sam bieg, filtr, dzień i przewinięcie.",
+    "Wiesław mówi zdaniami, bez „Fakty:” i skrótów. Rozmawia o zmianie planu, zanim ją zatwierdzisz.",
+    "Tempo całkowite i tempo w ruchu mają swoje nazwy i nigdy się nie mieszają. Zero w czasie ruchu to brak pomiaru.",
+    "Dyktowanie mówi dokładnie, czego brakuje, i działa też na połączonym telefonie, jeśli ma polski pakiet.",
+    "Błąd serwera nie zabiera otwartego formularza."
   ]
 }

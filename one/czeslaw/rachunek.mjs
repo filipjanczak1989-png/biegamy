@@ -1,7 +1,8 @@
 // Proste rachunki i kalendarz: zamiana tempa, sekund i mil, porównanie rekordu z celem, rok, miesiąc do miesiąca, dni między datami.
 // Liczby pochodzą z tych samych odczytów co reszta rozmowy (daj). Tutaj jest tylko działanie, o które ktoś poprosił, i jedno zdanie wyniku.
 // Reguła bez danych zwraca null i pytanie idzie dalej. Gdy zdanie zawiera twierdzenie („wczoraj zrobiłam 20 km”), odpowiedź mówi, czy zgadza się z dziennikiem.
-import {km,czas,dni,opisWpisu,przesun,dataSlowami} from './lokalne.mjs'
+import {km,czas,dni,przesun,dataSlowami} from './lokalne.mjs'
+import {opisWpisu} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 import {DYSTANS} from './watek.mjs'
 

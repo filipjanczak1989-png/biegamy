@@ -1,0 +1,1508 @@
+[
+ {
+  "przypadek": "A",
+  "nr": 1,
+  "pytanie": "Jakim tempem biegłam?",
+  "pyta": "niejednoznaczne",
+  "calosc": "5:00",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:00 albo 5:00 /km"
+  ]
+ },
+ {
+  "przypadek": "A",
+  "nr": 2,
+  "pytanie": "A bez postojów?",
+  "pyta": "ruch",
+  "calosc": "5:00",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:00 /km"
+  ]
+ },
+ {
+  "przypadek": "A",
+  "nr": 3,
+  "pytanie": "A razem z przerwami?",
+  "pyta": "calosc",
+  "calosc": "5:00",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:00 /km"
+  ]
+ },
+ {
+  "przypadek": "A",
+  "nr": 4,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:00",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:00/km z 1 biegu, 5 km.",
+  "bledy": [
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "B",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "B",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "B",
+  "nr": 3,
+  "pytanie": "dziennik: oba czasy",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "[[\"2026-12-22\",\"bieg\",10000,3300,3000,\"reczny\"]]",
+  "bledy": []
+ },
+ {
+  "przypadek": "C",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:47",
+  "ruch": "5:16",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:47/km z 1 biegu, 9,5 km.",
+  "bledy": [
+   "liczba: brak 5:16 /km",
+   "podstawa: 5:47 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "C",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:47",
+  "ruch": "5:16",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 9,5 km, 55:00, 5:16/km.",
+  "bledy": [
+   "liczba: brak 5:47 /km",
+   "podstawa: 5:16 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "C",
+  "nr": 3,
+  "pytanie": "Czy po poprawieniu dystansu tempo się zmieniło?",
+  "pyta": "niejednoznaczne",
+  "calosc": "5:47",
+  "ruch": "5:16",
+  "odpowiedz": "Fakty: Ostatni bieg: 2026-12-22, bez oznaczonego rodzaju, 9,5 km, tempo 5:16/km.\nUwaga: Żeby podać tempo spokojne, potrzebuję co najmniej trzech biegów oznaczonych jako spokojne w ostatnich tygodniach. Kadencję, moc i tempo powtórzeń czytam z pliku jednostki z planu. Zapytaj o interwały.",
+  "bledy": [
+   "podstawa: 5:16 bez nazwanej podstawy"
+  ]
+ },
+ {
+  "przypadek": "D",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "D",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "D",
+  "nr": 3,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:47",
+  "ruch": "5:16",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:47/km z 1 biegu, 9,5 km.",
+  "bledy": [
+   "liczba: brak 5:16 /km",
+   "podstawa: 5:47 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "D",
+  "nr": 4,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:47",
+  "ruch": "5:16",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 9,5 km, 55:00, 5:16/km.",
+  "bledy": [
+   "liczba: brak 5:47 /km",
+   "podstawa: 5:16 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "E",
+  "nr": 1,
+  "pytanie": "Jakie było tempo w ruchu ostatniego biegu?",
+  "pyta": "ruch",
+  "calosc": "5:38",
+  "ruch": "brak pomiaru",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.",
+  "bledy": [
+   "podstawa: 5:38 bez nazwanej podstawy",
+   "brak pomiaru: odpowiedź nie mówi, że czasu w ruchu nie ma"
+  ]
+ },
+ {
+  "przypadek": "E",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:38",
+  "ruch": "brak pomiaru",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.",
+  "bledy": [
+   "podstawa: 5:38 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "E",
+  "nr": 3,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:38",
+  "ruch": "brak pomiaru",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:38/km z 1 biegu, 8 km.",
+  "bledy": [
+   "podstawa: 5:38 bez nazwanej podstawy",
+   "brak pomiaru: odpowiedź nie mówi, że czasu w ruchu nie ma"
+  ]
+ },
+ {
+  "przypadek": "E",
+  "nr": 4,
+  "pytanie": "Jakim tempem biegłam wczoraj?",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "Wczoraj: bieg, 8 km, 45:00, 5:38/km.",
+  "bledy": []
+ },
+ {
+  "przypadek": "F",
+  "nr": 1,
+  "pytanie": "Jakie było tempo w ruchu ostatniego biegu?",
+  "pyta": "ruch",
+  "calosc": "5:38",
+  "ruch": "brak pomiaru",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.",
+  "bledy": [
+   "podstawa: 5:38 bez nazwanej podstawy",
+   "brak pomiaru: odpowiedź nie mówi, że czasu w ruchu nie ma"
+  ]
+ },
+ {
+  "przypadek": "F",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:38",
+  "ruch": "brak pomiaru",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.",
+  "bledy": [
+   "podstawa: 5:38 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "F",
+  "nr": 3,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:38",
+  "ruch": "brak pomiaru",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:38/km z 1 biegu, 8 km.",
+  "bledy": [
+   "podstawa: 5:38 bez nazwanej podstawy",
+   "brak pomiaru: odpowiedź nie mówi, że czasu w ruchu nie ma"
+  ]
+ },
+ {
+  "przypadek": "F",
+  "nr": 4,
+  "pytanie": "Jakim tempem biegłam wczoraj?",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "Wczoraj: bieg, 8 km, 45:00, 5:38/km.",
+  "bledy": []
+ },
+ {
+  "przypadek": "G",
+  "nr": 1,
+  "pytanie": "zapis biegu bez dystansu (kod HTTP)",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "400 400 400",
+  "bledy": []
+ },
+ {
+  "przypadek": "G",
+  "nr": 2,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "G",
+  "nr": 3,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "H",
+  "nr": 1,
+  "pytanie": "zapis z czasem ruchu większym od całkowitego, ujemnym i ułamkowym (kod HTTP)",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "400 400 400",
+  "bledy": []
+ },
+ {
+  "przypadek": "H",
+  "nr": 2,
+  "pytanie": "korekta czasu ruchu ponad czas całkowity (kod HTTP)",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "409",
+  "bledy": []
+ },
+ {
+  "przypadek": "H",
+  "nr": 3,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "H",
+  "nr": 4,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "I",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 4:53 /km",
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "I",
+  "nr": 2,
+  "pytanie": "Jakie było średnie tempo całkowite w tym tygodniu?",
+  "pyta": "calosc",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "I",
+  "nr": 3,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:00",
+  "ruch": "4:40",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 5 km, 25:00, 4:40/km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 4:40 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "I",
+  "nr": 4,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:29",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:29/km z 3 biegów, 21 km.",
+  "bledy": [
+   "brak: 2 z 3|dwa z trzech|dwóch z trzech|1 bieg|jeden bieg",
+   "liczba: brak 4:53 /km",
+   "podstawa: 5:29 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "I",
+  "nr": 5,
+  "pytanie": "Jakie było średnie tempo całkowite w tym tygodniu?",
+  "pyta": "calosc",
+  "calosc": "5:29",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:29/km z 3 biegów, 21 km.",
+  "bledy": [
+   "podstawa: 5:29 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "J",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:46",
+  "ruch": "5:28",
+  "odpowiedz": "Ten tydzień, od 21 do 27 grudnia: średnie tempo 5:46/km z 5 biegów, 52 km.",
+  "bledy": [
+   "liczba: brak 5:28 /km",
+   "podstawa: 5:46 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "J",
+  "nr": 2,
+  "pytanie": "Jakie było średnie tempo całkowite w tym tygodniu?",
+  "pyta": "calosc",
+  "calosc": "5:46",
+  "ruch": "5:28",
+  "odpowiedz": "Ten tydzień, od 21 do 27 grudnia: średnie tempo 5:46/km z 5 biegów, 52 km.",
+  "bledy": [
+   "podstawa: 5:46 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "J",
+  "nr": 3,
+  "pytanie": "Ile kilometrów przebiegłam w tym tygodniu?",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "W tygodniu od 2026-12-21 masz 5 biegów, razem 52 km. Twój cel tygodnia to 30 km.",
+  "bledy": []
+ },
+ {
+  "przypadek": "K",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:27",
+  "ruch": "5:12",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:27/km z 2 biegów, 11 km.",
+  "bledy": [
+   "liczba: brak 5:12 /km",
+   "podstawa: 5:27 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "K",
+  "nr": 2,
+  "pytanie": "Jakie było tempo w ruchu wczoraj?",
+  "pyta": "ruch",
+  "calosc": "5:00 | 5:50",
+  "ruch": "4:50 | 5:30",
+  "odpowiedz": "Wczoraj: bieg, 6 km, 35:00, 5:30/km. Potem: bieg, 5 km, 25:00, 4:50/km.",
+  "bledy": [
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "podstawa: 4:50 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "K",
+  "nr": 3,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:50",
+  "ruch": "5:30",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 6 km, 35:00, 5:30/km.",
+  "bledy": [
+   "liczba: brak 5:50 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "L",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "L",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-21, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "L",
+  "nr": 3,
+  "pytanie": "Ile kilometrów przebiegłam w tym tygodniu?",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "W tygodniu od 2026-12-21 masz 1 bieg, razem 10 km. Twój cel tygodnia to 30 km.",
+  "bledy": []
+ },
+ {
+  "przypadek": "L",
+  "nr": 4,
+  "pytanie": "Jakie miałam średnie tempo w tym tygodniu?",
+  "pyta": "niejednoznaczne",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "podstawa: 5:30 bez nazwanej podstawy"
+  ]
+ },
+ {
+  "przypadek": "M i N",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 4:53 /km",
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "M i N",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:00",
+  "ruch": "4:40",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 5 km, 25:00, 4:40/km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 4:40 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "M i N",
+  "nr": 3,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "M i N",
+  "nr": 4,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-21, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "M i N",
+  "nr": 5,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 4:53 /km",
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "M i N",
+  "nr": 6,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:00",
+  "ruch": "4:40",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 5 km, 25:00, 4:40/km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 4:40 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "O",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu od 14 do 20 grudnia?",
+  "pyta": "ruch",
+  "calosc": "5:57",
+  "ruch": "5:27",
+  "odpowiedz": "Od 14 do 20 grudnia: średnie tempo 5:57/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 5:27 /km",
+   "podstawa: 5:57 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "O",
+  "nr": 2,
+  "pytanie": "Jakie było średnie tempo w ruchu od 13 do 22 grudnia?",
+  "pyta": "ruch",
+  "calosc": "5:38",
+  "ruch": "5:09",
+  "odpowiedz": "Od 13 do 22 grudnia: średnie tempo 5:38/km z 5 biegów, 37 km.",
+  "bledy": [
+   "liczba: brak 5:09 /km",
+   "podstawa: 5:38 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "O",
+  "nr": 3,
+  "pytanie": "Jakie było średnie tempo całkowite w ostatnich 30 dniach?",
+  "pyta": "calosc",
+  "calosc": "5:40",
+  "ruch": "5:16",
+  "odpowiedz": "Ostatnie trzydzieści dni, od 24 listopada do 23 grudnia: średnie tempo 5:40/km z 8 biegów, 59 km.",
+  "bledy": [
+   "podstawa: 5:40 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "O",
+  "nr": 4,
+  "pytanie": "Jakie było średnie tempo całkowite od 1 do 13 grudnia?",
+  "pyta": "calosc",
+  "calosc": "5:41",
+  "ruch": "5:12",
+  "odpowiedz": "Od 1 do 13 grudnia: średnie tempo 5:41/km z 2 biegów, 17 km.",
+  "bledy": [
+   "podstawa: 5:41 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "P",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w zeszłym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:57",
+  "ruch": "5:27",
+  "odpowiedz": "Zeszły tydzień, od 14 do 20 grudnia: średnie tempo 5:57/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 5:27 /km",
+   "podstawa: 5:57 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "P",
+  "nr": 2,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:21",
+  "ruch": "4:56",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:21/km z 2 biegów, 14 km.",
+  "bledy": [
+   "liczba: brak 4:56 /km",
+   "podstawa: 5:21 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "P",
+  "nr": 3,
+  "pytanie": "Jakie było średnie tempo całkowite w listopadzie?",
+  "pyta": "calosc",
+  "calosc": "5:41",
+  "ruch": "5:29",
+  "odpowiedz": "Listopad: średnie tempo 5:41/km z 2 biegów, 13 km.",
+  "bledy": [
+   "podstawa: 5:41 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "P",
+  "nr": 4,
+  "pytanie": "Jakie było średnie tempo całkowite w grudniu?",
+  "pyta": "calosc",
+  "calosc": "5:40",
+  "ruch": "5:12",
+  "odpowiedz": "Grudzień do dziś: średnie tempo 5:40/km z 6 biegów, 46 km.",
+  "bledy": [
+   "podstawa: 5:40 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "P",
+  "nr": 5,
+  "pytanie": "Jakie było średnie tempo w ruchu od 30 listopada do 6 grudnia?",
+  "pyta": "ruch",
+  "calosc": "5:42",
+  "ruch": "5:20",
+  "odpowiedz": "Od 30 listopada do 6 grudnia: średnie tempo 5:42/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 5:20 /km",
+   "podstawa: 5:42 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "Q",
+  "nr": 1,
+  "pytanie": "Ania: Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:30/km z 1 biegu, 10 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "Q",
+  "nr": 2,
+  "pytanie": "Ania: Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "Q",
+  "nr": 3,
+  "pytanie": "Ela: Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "6:40",
+  "ruch": "5:50",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 6:40/km z 1 biegu, 6 km.",
+  "bledy": [
+   "liczba: brak 5:50 /km",
+   "podstawa: 6:40 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "Q",
+  "nr": 4,
+  "pytanie": "Ela: Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "6:40",
+  "ruch": "5:50",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 6 km, 40:00, 5:50/km.",
+  "bledy": [
+   "liczba: brak 6:40 /km",
+   "podstawa: 5:50 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "R",
+  "nr": 1,
+  "pytanie": "dziennik: bieg z zegarka ma oba czasy",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "[[10000,3300,3000,\"intervals\"]]",
+  "bledy": []
+ },
+ {
+  "przypadek": "R",
+  "nr": 2,
+  "pytanie": "raport okresu: zegarek i wpis ręczny, sumy do obu temp",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "null",
+  "bledy": [
+   "brak: \"biegow\":2,\"metry\":15000,\"czas\":4950",
+   "brak: \"wRuchu\":\\{\"biegow\":1,\"metry\":10000,\"czas\":3300,\"sekundy\":3000\\}"
+  ]
+ },
+ {
+  "przypadek": "S",
+  "nr": 1,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:28",
+  "ruch": "5:14",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:28/km z 1 biegu, 7,32 km.",
+  "bledy": [
+   "liczba: brak 5:14 /km",
+   "podstawa: 5:28 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "S",
+  "nr": 2,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:28",
+  "ruch": "5:14",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 7,3 km, 40:00, 5:14/km.",
+  "bledy": [
+   "liczba: brak 5:28 /km",
+   "podstawa: 5:14 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "T",
+  "nr": 1,
+  "pytanie": "dziennik: półmaraton 21 097,5 m (kod HTTP)",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "400",
+  "bledy": []
+ },
+ {
+  "przypadek": "T",
+  "nr": 2,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:00",
+  "ruch": "4:54",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:00/km z 1 biegu, 21,1 km.",
+  "bledy": [
+   "liczba: brak 4:54 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "T",
+  "nr": 3,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:00",
+  "ruch": "4:54",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 21,1 km, 1:45:30, 4:54/km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 4:54 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 1,
+  "pytanie": "Jakim tempem biegłam?",
+  "pyta": "niejednoznaczne",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:00 albo 5:30 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 2,
+  "pytanie": "A bez postojów?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:00 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 3,
+  "pytanie": "A razem z przerwami?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:30 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 4,
+  "pytanie": "Ile wyszło w ruchu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:00 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 5,
+  "pytanie": "Jakie miałam tempo od startu do mety?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Fakty: Ostatni bieg: 2026-12-22, bez oznaczonego rodzaju, 10 km, tempo 5:00/km.\nUwaga: Żeby podać tempo spokojne, potrzebuję co najmniej trzech biegów oznaczonych jako spokojne w ostatnich tygodniach. Kadencję, moc i tempo powtórzeń czytam z pliku jednostki z planu. Zapytaj o interwały.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 6,
+  "pytanie": "Ile naprawdę biegłam, a ile stałam?",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
+  "odpowiedz": "1. Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.\n\n2. Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "brak: 50:00",
+   "brak: 5:00|5 min",
+   "brak: 55:00"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 7,
+  "pytanie": "Jakie było tempo całkowite ostatniego biegu?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 8,
+  "pytanie": "Jakie było tempo w ruchu ostatniego biegu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 9,
+  "pytanie": "Jakie tempo miał mój ostatni bieg bez postojów?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 10,
+  "pytanie": "Podaj tempo ostatniego biegu z postojami.",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 11,
+  "pytanie": "Ostatni bieg, jakie tempo brutto?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 12,
+  "pytanie": "A netto?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:00 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 13,
+  "pytanie": "Jakie tempo wyszło mi wczoraj, licząc przerwy?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Wczoraj: bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 14,
+  "pytanie": "Wczorajszy bieg: jakie było tempo samego biegania?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Wczoraj: bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 15,
+  "pytanie": "Tempo ostatniego biegu wliczając postoje na światłach?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 16,
+  "pytanie": "Jakie miałem tempo ostatnio, bez zatrzymań?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 17,
+  "pytanie": "Ile minut na kilometr wyszło mi wczoraj z postojami?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Wczoraj: bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 18,
+  "pytanie": "Tempo z ostatniego biegu, ale tylko czas w ruchu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 19,
+  "pytanie": "Jakie było tempo ostatniego treningu bez odliczania postojów?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "liczba: brak 5:30 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 20,
+  "pytanie": "W jakim tempie pobiegłam ostatnio, gdy nie liczyć postojów?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Ostatni bieg: 2026-12-22, bieg, 10 km, 55:00, 5:00/km.",
+  "bledy": [
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 21,
+  "pytanie": "Jakie miałam średnie tempo w tym tygodniu?",
+  "pyta": "niejednoznaczne",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "podstawa: 5:20 bez nazwanej podstawy"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 22,
+  "pytanie": "A bez postojów?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 4:53 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 23,
+  "pytanie": "A razem z przerwami?",
+  "pyta": "calosc",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:20 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 24,
+  "pytanie": "A z poprzedniego?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Zeszły tydzień, od 14 do 20 grudnia: średnie tempo 5:30/km z 1 biegu, 8 km.",
+  "bledy": [
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 25,
+  "pytanie": "Jak wygląda średnia z całego tygodnia?",
+  "pyta": "niejednoznaczne",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "W tym tygodniu: 2 biegi, 15 km z 30 km celu. Do celu zostało 15 km, a w planie nie ma już biegu.",
+  "bledy": [
+   "liczba: brak 4:53 albo 5:20 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 26,
+  "pytanie": "Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 4:53 /km",
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 27,
+  "pytanie": "A z poprzedniego?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Zeszły tydzień, od 14 do 20 grudnia: średnie tempo 5:30/km z 1 biegu, 8 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 28,
+  "pytanie": "A całkowite?",
+  "pyta": "calosc",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 5:30 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 29,
+  "pytanie": "Jakie było średnie tempo całkowite w tym tygodniu?",
+  "pyta": "calosc",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 30,
+  "pytanie": "A w ruchu?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 4:53 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 31,
+  "pytanie": "A w zeszłym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Zeszły tydzień, od 14 do 20 grudnia: średnie tempo 5:30/km z 1 biegu, 8 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 32,
+  "pytanie": "Średnie tempo w ostatnich 7 dniach, licząc tylko czas w ruchu?",
+  "pyta": "ruch",
+  "calosc": "5:23",
+  "ruch": "4:56",
+  "odpowiedz": "Ostatnie siedem dni, od 17 do 23 grudnia: średnie tempo 5:23/km z 3 biegów, 23 km.",
+  "bledy": [
+   "liczba: brak 4:56 /km",
+   "podstawa: 5:23 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 33,
+  "pytanie": "Jakim tempem biegałam w grudniu, razem z postojami?",
+  "pyta": "calosc",
+  "calosc": "5:23",
+  "ruch": "4:56",
+  "odpowiedz": "Grudzień do dziś: średnie tempo 5:23/km z 3 biegów, 23 km.",
+  "bledy": [
+   "podstawa: 5:23 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 34,
+  "pytanie": "Jakie średnie tempo w ruchu miałam w zeszłym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Zeszły tydzień, od 14 do 20 grudnia: średnie tempo 5:30/km z 1 biegu, 8 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 35,
+  "pytanie": "Tempo w ruchu od 21 do 23 grudnia?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Fakty: Ostatni bieg: 2026-12-22, bez oznaczonego rodzaju, 10 km, tempo 5:00/km.\nUwaga: Żeby podać tempo spokojne, potrzebuję co najmniej trzech biegów oznaczonych jako spokojne w ostatnich tygodniach. Kadencję, moc i tempo powtórzeń czytam z pliku jednostki z planu. Zapytaj o interwały.",
+  "bledy": [
+   "liczba: brak 4:53 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 36,
+  "pytanie": "Jakie było moje średnie tempo brutto w tym miesiącu?",
+  "pyta": "calosc",
+  "calosc": "5:23",
+  "ruch": "4:56",
+  "odpowiedz": "Grudzień do dziś: średnie tempo 5:23/km z 3 biegów, 23 km.",
+  "bledy": [
+   "podstawa: 5:23 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 37,
+  "pytanie": "A netto?",
+  "pyta": "ruch",
+  "calosc": "5:23",
+  "ruch": "4:56",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 4:56 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 38,
+  "pytanie": "Średnie tempo z ostatnich dwóch tygodni bez przerw?",
+  "pyta": "ruch",
+  "calosc": "5:23",
+  "ruch": "4:56",
+  "odpowiedz": "Ostatnie dwa tygodnie, od 10 do 23 grudnia: średnie tempo 5:23/km z 3 biegów, 23 km.",
+  "bledy": [
+   "liczba: brak 4:56 /km",
+   "podstawa: 5:23 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 39,
+  "pytanie": "W jakim tempie biegłam w tym tygodniu, nie licząc postojów?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 4:53 /km"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 40,
+  "pytanie": "Jakie tempo w ruchu miałam w ostatnim tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:30",
+  "ruch": "5:00",
+  "odpowiedz": "Zeszły tydzień, od 14 do 20 grudnia: średnie tempo 5:30/km z 1 biegu, 8 km.",
+  "bledy": [
+   "liczba: brak 5:00 /km",
+   "podstawa: 5:30 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 41,
+  "pytanie": "Jakie było średnie tempo od startu do mety w tym tygodniu?",
+  "pyta": "calosc",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Fakty: Ostatni bieg: 2026-12-22, bez oznaczonego rodzaju, 10 km, tempo 5:00/km.\nUwaga: Żeby podać tempo spokojne, potrzebuję co najmniej trzech biegów oznaczonych jako spokojne w ostatnich tygodniach. Kadencję, moc i tempo powtórzeń czytam z pliku jednostki z planu. Zapytaj o interwały.",
+  "bledy": [
+   "liczba: brak 5:20 /km",
+   "podstawa: 5:00 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 42,
+  "pytanie": "Podaj średnie tempo z tego tygodnia z postojami i bez.",
+  "pyta": "niejednoznaczne",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "brak: 4:53",
+   "podstawa: 5:20 bez nazwanej podstawy"
+  ]
+ },
+ {
+  "przypadek": "warianty",
+  "nr": 43,
+  "pytanie": "Ile średnio na kilometr w tym tygodniu, samo bieganie?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "bledy": [
+   "liczba: brak 4:53 /km"
+  ]
+ },
+ {
+  "przypadek": "trener",
+  "nr": 1,
+  "pytanie": "trener: Jakie było średnie tempo w ruchu w tym tygodniu?",
+  "pyta": "ruch",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Fakty: Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "liczba: brak 4:53 /km",
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ },
+ {
+  "przypadek": "trener",
+  "nr": 2,
+  "pytanie": "trener: Jakie było średnie tempo całkowite w tym tygodniu?",
+  "pyta": "calosc",
+  "calosc": "5:20",
+  "ruch": "4:53",
+  "odpowiedz": "Fakty: Ten tydzień, od 21 do 23 grudnia: średnie tempo 5:20/km z 2 biegów, 15 km.",
+  "bledy": [
+   "podstawa: 5:20 bez nazwanej podstawy",
+   "kolejność: odpowiedź zaczyna od innej podstawy niż pytanie"
+  ]
+ }
+]

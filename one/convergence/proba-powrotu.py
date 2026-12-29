@@ -50,7 +50,8 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         p.close(run_before_unload=True)
         p.wait_for_event('close') if not p.is_closed() else None
         zapis = c.new_page()
-        zapis.goto(url)
+        # Obrazek spod tego samego adresu: ta sama pamięć przeglądarki, a aplikacja się nie otwiera, nie loguje i nie zużywa zapisanego miejsca.
+        zapis.goto(url.rstrip('/') + '/ikona-192.png')
         miejsce = zapis.evaluate("localStorage.getItem('one-powrot-v2')")
         assert miejsce and 'kasia' not in miejsce.lower(), miejsce
         c.close()

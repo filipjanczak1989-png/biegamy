@@ -1,4 +1,4 @@
-# Decyzje sportowe wydania 1.3.7
+# Decyzje sportowe wydania 1.4.0
 
 Właściciel: Klaudiusz I. Decyzje obowiązują zawodnika, trenera, Wiesława i eksport. Reguł obliczeń nie zmieniono po to, żeby przeszedł test. Zmieniły się dwa podpisy i to, co liczy się przed odpowiedzią na pytanie o powtórzony bieg.
 

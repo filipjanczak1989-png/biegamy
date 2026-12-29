@@ -1,0 +1,45 @@
+# Kto nad czym pracuje, z jakiego numeru i co jest włączone
+
+Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zespół nie widzi nawzajem swoich rozmów, więc obowiązuje to, co jest tutaj i w `TASKS.md`.
+„Włączone” znaczy, że numer jest w historii gałęzi `codex/claudius-stabilizacja-133`. Nie znaczy, że ktoś to odebrał.
+
+## Przydziały
+
+| Kto | Zakres | Czego nie rusza | Gałąź robocza |
+|---|---|---|---|
+| Klaudiusz I | architektura, integracja, wydania, zgodność danych, nawigacja, rozumienie języka przez Wiesława, migracja | | `codex/claudius-stabilizacja-133` |
+| Klaudiusz Cloud | operacja Every Second Counts: U-02 podstawy tempa, U-03 walidacja pomiarów, spójność i precyzja matematyki sportowej, kontrakty liczb dla Wiesława, symulacja 90 dni | ekrany, głos, rozumienie języka, import, migracja, akcje, aktualizacje | `claude-cloud/every-second-counts` |
+| Astra Cloud I | historia pierwszego BiegaMy, rozliczenia, Release Doctor | kod produktu | `codex/astra-ii-rc6-doctor` |
+| Astra Cloud II | wygląd ekranów i rozmowy | historia przeglądarki, silnik Wiesława | `codex/astra-ii-rc6-wieslaw` |
+| Astra Cloud III | OCR, import, PWA, silnik głosu | rozumienie języka | `astra-cloud-iii/voice-without-friction` |
+| Astra Cloud IV (Janusz) | niezależny odbiór nominowanego numeru | poprawki | `codex/janusz-v` |
+| Astra Lokalna | Centrum, Windows, telefony, dźwięk | pliki w `one/` poza `delivery` i `pwa` | `codex/local-one-personal-alpha` |
+| Wicedyrektor | niezależne kontrole liczb i wydania | poprawki | |
+
+## Dostawy
+
+| Dostawa | Numer | Stan | Uwagi integratora |
+|---|---|---|---|
+| RC8-01 Trust the Pace, Klaudiusz Cloud | 73f1c129 | włączone | konflikt w liście modułów: zostały `negocjacje.mjs` i `tempo.mjs` |
+| U-01 Zero Moving Time, Klaudiusz Cloud | 00e4fe63 (produkt 10fe1307) | włączone | jedna reguła pomiaru `zmierzonyRuch` służy też `tempoOkresu` |
+| Głos bez tarcia, Astra Cloud III | c842208f | włączone | dyktowanie na telefonie dodatkowo pod adresem podpisanym przez bramę, `KONTRAKT-GLOSU.md` |
+| Rozmowa o dniu i korekta, Astra Cloud II | 1ba1b9c3 | włączone | |
+| Release Doctor RC VI, Astra Cloud I | b5c003b1 | narzędzie odbioru, nie włączane do produktu | ustalenia o licznikach czekają na decyzję Dyrektora |
+| Centrum: rejestracja PL, Astra Lokalna | d5708d7e | zostaje w Centrum | wymaga próby na Windows z nominowanym numerem |
+| Janusz V | 4f9ee11f | niezależny odbiór | werdykt BLOCK dla 1.3.3 |
+
+## Otwarte ustalenia Klaudiusza Cloud
+
+| Nr | Opis | Kto |
+|---|---|---|
+| U-02, U-03 | mieszanie podstaw tempa, walidacja błędnych pomiarów | Klaudiusz Cloud, w pracy |
+| U-04, U-05, U-10 | 7,3 obok 7,32 km, pytanie złożone z powtórzoną odpowiedzią, czas okresu bez czasu w ruchu | Klaudiusz I |
+| U-06 | porównanie tempa sprzed korekty i po niej | decyzja produktowa, Klaudiusz I |
+| U-07 | półmaraton 21 097,5 m zapisuje się w pełnych metrach | decyzja: zostaje, wszystkie progi od 21 097 m |
+| U-09 | `convergence-beta23.test.mjs` zawiesza się w środowisku Cloud, u mnie i na GitHubie przechodzi | Klaudiusz I |
+
+## Zasada oddawania pracy
+
+1. Własna gałąź od numeru podanego w zleceniu. Najpierw test, który pokazuje błąd, potem poprawka.
+2. Commit kodu osobno od dokumentów. W opisie: pełny numer, baza, pliki, jak wycofać.
+3. Wiersz do tabeli dostaw wpisuje integrator po własnej regresji.

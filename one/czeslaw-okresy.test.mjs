@@ -42,6 +42,12 @@ test('w styczniu Wiesław pamięta zeszły rok (RC6-03)',async t=>{
   assert.match(await pytaj('Ile przebiegłem w zeszłym roku?'),/^Rok 2026: 209,99 km/)
   assert.match(await pytaj('ostatnie 7 dni'),/^Ostatnie siedem dni, od 28 grudnia 2026 do 3 stycznia: 29,79 km, 3 biegi/)
 })
+test('w styczniu, już po pierwszym biegu nowego roku, cały zeszły rok nadal jest w odpowiedzi',async t=>{
+  const {x,z,pytaj}=await rozmowa(t,'2027-01-03')
+  await x.s.ok('zapiszReczny',{utc:utc('2027-01-02T07:00:00Z'),metry:5000,czas:1500,wersja:BIEGI.length,potwierdzam:true},z)
+  const rok=await pytaj('Jak wygląda mój rok?')
+  assert.match(rok,/Rok 2027: 1 bieg, 5 km/);assert.match(rok,/W całym 2026 roku: 17 biegów, 210 km/);assert.doesNotMatch(rok,/Nie mam biegów z poprzedniego roku/)
+})
 test('co nie jest pytaniem o miniony okres, zostaje przy swoich regułach',()=>{
   for(const p of ['Co mam w planie na ten tydzień?','Ile kilometrów zostało mi w tym tygodniu?','Jak spałem w ostatnim tygodniu?','Bieg od 5 do 10 km','Dlaczego w zeszłym tygodniu biegałem wolniej?','Boli mnie kolano od poniedziałku',
     'Jaki mam plan od 5 do 10 stycznia?','Czy w ostatnim tygodniu było za dużo?','przesuń trening na przyszły tydzień','Ile brakuje mi do 60 km w tym tygodniu?','nie biegałem od tygodnia','Jakie miałem tętno w zeszłym tygodniu?'])

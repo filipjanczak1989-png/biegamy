@@ -228,8 +228,15 @@ export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spocz
     if(kopia||o?.czesci?.length>1){
       const wiecej=el(tekst,'details')
       el(wiecej,'summary','Cała odprawa')
-      if(kopia)wiecej.append(lead)
-      for(const x of o.czesci.slice(1))el(wiecej,'p',x.tekst)
+      // Zostaw na wierzchu pierwszą informację, której nie ma w nagłówku treningu.
+      const skrot=kopia&&p.closest?.('.pf-side')&&o.czesci.length>1
+      if(kopia){
+        if(skrot){
+          el(wiecej,'p',lead.textContent)
+          lead.textContent=o.czesci[1].tekst
+        }else wiecej.append(lead)
+      }
+      for(const x of o.czesci.slice(skrot?2:1))el(wiecej,'p',x.tekst)
     }
   }catch{
     if(!b.isConnected)return
@@ -289,7 +296,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   }else przycisk(stan,'Ustal cel',ustalCel)
   const najblizszy=st?.starty?.filter(x=>x.dzien>dzien&&['plan','zapisany'].includes(x.stan)).sort((a,b)=>a.dzien.localeCompare(b.dzien))[0]
   if(!startDzis&&najblizszy)el(stan,'p',dzienPl(najblizszy.dzien)+' · '+najblizszy.nazwa)
-  if(an?.forma?.stan==='policzona')el(stan,'p','Forma · TSB '+znak(an.forma.dzis.tsb))
+  if(an?.forma?.stan==='policzona')el(stan,'p','Świeżość '+znak(an.forma.dzis.tsb))
   dzis.dataset.centrum='dzień'
   if(maja('data-czeslaw')){
     const w=przycisk(dzis,'Wiesław',()=>otworz('Wiesław'))
@@ -346,7 +353,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   }
   if(an){
     const f=an.forma,jest=f.stan==='policzona'
-    const k=kafel(r,{nazwa:'Forma',wartosc:jest?znak(f.dzis.tsb):'—',jednostka:jest?'TSB':'',opis:jest?OPISY[f.opis]??f.opis:FORMY[f.stan]??'Za mało danych',znak:'forma',akcja:()=>wykonaj(()=>otworz('Forma i analiza'))})
+    const k=kafel(r,{nazwa:'Forma',wartosc:jest?znak(f.dzis.tsb):'—',jednostka:jest?'świeżość':'',opis:jest?OPISY[f.opis]??f.opis:FORMY[f.stan]??'Za mało danych',znak:'forma',akcja:()=>wykonaj(()=>otworz('Forma i analiza'))})
     if(jest)iskra(k,f.seria.map(x=>x.ctl))
   }
   const start=st?.starty?.filter(x=>x.dzien>=st.dzis&&['plan','zapisany'].includes(x.stan)).sort((x,y)=>x.dzien<y.dzien?-1:1)[0]

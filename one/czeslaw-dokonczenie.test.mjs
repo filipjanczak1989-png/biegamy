@@ -97,7 +97,7 @@ test('niepełna prośba nie przechodzi przez północ ani na wspólny ekran',asy
 const DODAJ='Dodaj spokojny bieg 8 km w piątek',BIEG='Dodać do Twojego planu: Spokojny bieg, 8 km, 2026-12-25'
 test('po propozycji „tak” mówi, gdzie ją zatwierdzić, „nie” ją odrzuca, a zatwierdzić może tylko przycisk',async t=>{
   const {s,ania,rozmowa,plan,czeka}=await pokoj(t),przed=await plan()
-  for(const q of ['tak','ok','OK!','Zatwierdź','zatwierdzam','dobra, zrób to','zapisz','Tak, dodaj','Zgoda','jasne','niech będzie','👍','gdzie to zatwierdzić?','co się zmieni?']){
+  for(const q of ['tak','ok','OK!','Zatwierdź','zatwierdzam','dobra, zrób to','zapisz','Tak, dodaj','Zgoda','jasne','niech będzie','👍','gdzie to zatwierdzić?']){
     const o=await rozmowa(DODAJ,q)
     assert.ok(o.tresc.includes(BIEG)&&o.tresc.includes('„Zatwierdź”'),q+' → '+o.tresc)
     assert.equal(o.propozycja,undefined,q)

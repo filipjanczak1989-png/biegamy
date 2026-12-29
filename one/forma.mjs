@@ -1,7 +1,7 @@
 import {naDystansie,SKROT} from './rekordy.mjs'
 import {FORMA_EFFORT_FACTORS as WAGI,TSB_PROGI,formaSeria,monotoniaIStrain} from '../supabase/functions/_shared/reguly-treningow.mjs'
 import riegel from '../js/riegel.js'
-import {zPlanu} from './rodzaje.mjs'
+import {zPlanu,sekundyTreningu} from './rodzaje.mjs'
 
 // Obciążenie, forma, profil, rekordy i sygnały. Same obliczenia na wpisach dziennika, bez bazy i bez zegara. Metodologia: dokumenty/METODOLOGIA-FORMY.md.
 // Zasada: brak pomiaru to brak liczby. Trening bez rodzaju albo planu bez rozliczenia zatrzymuje wskaźnik, zamiast udawać zero.
@@ -23,10 +23,10 @@ export const NAZWY_WAG=[...new Set([...Object.keys(JAK),'Spokojny','Regeneracja'
 export const wagi=()=>Object.fromEntries(NAZWY_WAG.map(n=>[n,WAGI[rodzajWagi(n)]]))
 // Punkty = minuty ruchu × waga rodzaju. Odczuć nie ma tu celowo: trener bez zgody na nie odczytałby je z różnicy punktów.
 export function punkty(w){
-  const k=rodzajWagi(w.rodzaj),s=w.ruch??w.czas
+  const k=rodzajWagi(w.rodzaj),s=sekundyTreningu(w)
   return k===null||!(s>0)?null:Math.round(s/60*WAGI[k])
 }
-const doSerii=w=>({training_type:rodzajWagi(w.rodzaj),duration:String((w.ruch??w.czas)/60),logged_at:w.dzien})
+const doSerii=w=>({training_type:rodzajWagi(w.rodzaj),duration:String(sekundyTreningu(w)/60),logged_at:w.dzien})
 
 // Wartości liczymy od początku ostatniego ciągłego okresu treningów, żeby ta sama data miała zawsze tę samą formę.
 export function forma(wpisy,jednostki,doDnia){
@@ -65,12 +65,12 @@ export function profil(wpisy,dzis,ile=TYGODNI){
   if(!pierwszy)return null
   const koniec=dodaj(pon(dzis),-1),start=pon(pierwszy)===pierwszy?pierwszy:dodaj(pon(pierwszy),7),od=[dodaj(koniec,1-7*ile),start].sort().at(-1),n=(dni(od,koniec)+1)/7
   if(n<1)return {tygodni:0}
-  const l=wpisy.filter(w=>w.dzien>=od&&w.dzien<=koniec),b=l.filter(w=>w.grupa==='bieg'),zDystansem=b.filter(w=>w.metry>0),spokojne=zDystansem.filter(w=>zPlanu(w.rodzaj)==='Spokojny')
+  const l=wpisy.filter(w=>w.dzien>=od&&w.dzien<=koniec),b=l.filter(w=>w.grupa==='bieg'),zDystansem=b.filter(w=>w.metry>0),spokojne=zDystansem.filter(w=>zPlanu(w.rodzaj)==='Spokojny'&&sekundyTreningu(w)>0)
   const rodzaje=[...new Set(b.map(w=>w.rodzaj??null))].map(rodzaj=>{const x=b.filter(w=>(w.rodzaj??null)===rodzaj);return {rodzaj,ile:x.length,metry:suma(x,w=>w.metry)}}).sort((a,b)=>b.metry-a.metry||b.ile-a.ile)
   const najdluzszy=zDystansem.sort((a,b)=>b.metry-a.metry)[0]
   return {od,do:koniec,tygodni:n,biegow:b.length,bezDystansu:b.length-zDystansem.length,metryTygodnia:Math.round(suma(b,w=>w.metry)/n),biegiTygodnia:d1(b.length/n),
     dniTygodnia:d1(new Set(l.map(w=>w.dzien)).size/n),najdluzszy:najdluzszy?{dzien:najdluzszy.dzien,metry:najdluzszy.metry}:null,rodzaje,
-    tempoSpokojne:spokojne.length>=3?{biegow:spokojne.length,tempo:Math.round(suma(spokojne,w=>w.ruch??w.czas)/suma(spokojne,w=>w.metry)*1000)}:null}
+    tempoSpokojne:spokojne.length>=3?{biegow:spokojne.length,tempo:Math.round(suma(spokojne,sekundyTreningu)/suma(spokojne,w=>w.metry)*1000)}:null}
 }
 
 export const DYSTANSE=SKROT

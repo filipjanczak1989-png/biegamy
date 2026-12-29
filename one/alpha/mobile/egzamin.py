@@ -130,9 +130,18 @@ def check(p):
  p.locator('#one-mobile .a-actions button').nth(1).click()
  expect(p.locator('#one-mobile .glowny')).to_be_visible()
  p.wait_for_timeout(500)
-def apply(p):
- with p.expect_navigation(timeout=25000):
-  p.locator('#one-mobile .glowny').click()
+def apply(p,powrot=False):
+ # Powrót do wydania, które nie czyta rozszerzonego szkicu, pyta o zgodę (kontrakt.mjs, ostrzezenieSzkicu). Aktualizacja w przód nie pyta.
+ pytania=[]
+ def odpowiedz(d):
+  pytania.append(d.message);d.accept()
+ if powrot:p.on('dialog',odpowiedz)
+ try:
+  with p.expect_navigation(timeout=25000):
+   p.locator('#one-mobile .glowny').click()
+ finally:
+  if powrot:p.remove_listener('dialog',odpowiedz)
+ if powrot:assert any('nie otworzy rozszerzonego szkicu' in x for x in pytania),pytania
  p.wait_for_timeout(750)
 def show(p,msg):
  expect(p.locator('#one-mobile strong')).to_contain_text(msg,timeout=16000)
@@ -168,7 +177,7 @@ try:
    apply(f)
    assert k.locator('meta[name=one-alpha]').get_attribute('content')=='1.0.'+str(step-1)
    verify(f,min(step,2) if step<3 else 1)
-   check(k);apply(k);verify(k,min(step,2) if step<3 else 1)
+   check(k);apply(k,powrot=step==3);verify(k,min(step,2) if step<3 else 1)
   if os.getenv("BM_AWARIE"):
    from awarie import telefon
    telefon(k,out,url)
