@@ -57,6 +57,7 @@ function pozycjaWidoku(root,typ){
      wynik.id=wpis.wpis??wpis.dataset.trening
      wynik.gora=Math.round(wpis.getBoundingClientRect().top)
      wynik.analiza=!!wpis.querySelector('[data-analiza-wpisu][open]')
+     wynik.ocen=!!wpis.querySelector('details.odczucia[open]')
      wynik.komentarze=!!wpis.querySelector('details.pf-komentarz[open]')
    }
  }
@@ -246,6 +247,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        return sekcja(typ,kto,null,false,opcje?.pytanie)
      }
    })
+   okno.append(zakres)
    if(przywroc)okno.querySelector('.reczny').dataset.przywroc='tak'
    okno.querySelector('details.reczny').open=true
    const dataBiegu=okno.querySelector('input[type=date]')
@@ -636,7 +638,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  await root.pf.dom(doJa?'Ja':DOM)
  if(powrot)await sprawdzenieSzkicu
  if(!doJa&&!signal.aborted&&stan()===DOM&&trasy.includes(powrot)&&!root.querySelector('.pf-odzysk,.pf-niedokonczony,dialog[open]')){
-   if(powrot===HIST)root.pf.doWpisu={id:punkt.id,analiza:punkt.analiza===true,strona:Number.isSafeInteger(punkt.strona)?punkt.strona:0}
+   if(powrot===HIST)root.pf.doWpisu={id:punkt.id,ocen:punkt.ocen===true,analiza:punkt.analiza===true,strona:Number.isSafeInteger(punkt.strona)?punkt.strona:0}
    if(powrot===LUDZIE||powrot==='Profil')await sekcja(powrot,null,null,false,null,punkt.filtr)
    else if(powrot!==DOM)await wejdz(powrot,powrot===PLAN?punkt.dzien:undefined)
    if(!signal.aborted&&stan()===powrot){
