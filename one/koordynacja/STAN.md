@@ -28,6 +28,7 @@ Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komput
 
 | Decyzja | Skutek braku |
 |---|---|
+| Jak Wiesław ma rozumieć zwykłą mowę (`dokumenty/WIESLAW-WARIANTY.md`) | bez modelu rozumie mniej więcej co trzecie nowe zdanie |
 | Uruchomienie audytu liczników akcji, tylko odczyt (`migracja/MIGRACJA.md`) | nie wiadomo, czy i o ile publiczny licznik jest zawyżony |
 | Korekta licznika trwającej akcji po audycie | stara baza dalej liczy powtórzone zapisy |
 | Treningi ze Stravy: liczyć prywatnie czy zostawić w historii | tej osobie po przejściu znikną kilometry, rekordy i forma |

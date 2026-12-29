@@ -28,6 +28,7 @@ import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
 import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {pytanieOOkres} from './okresy.mjs'
 import {negocjuj,przepisz} from './negocjacje.mjs'
+import {domysl,PRZED,PROGI as PROGI_DOMYSLU,wybranyDomysl,dopytanieODomysl,INNY_DZIEN} from './domysl.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
@@ -617,7 +618,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const kiedyMam=stan?.pojecie&&Object.hasOwn(W_PLANIE,stan.pojecie)&&/^(a |to |no )*kiedy (je |go |ja |tak\w+ )?mam( je| go| ja)?\W*$/.test(plaski(p).trim())?'kiedy mam '+W_PLANIE[stan.pojecie]:null
         // „Powtórz”: to samo pytanie na świeżych danych. Treści odpowiedzi Wiesław nie pamięta, więc po zdrowiu i po zmianie planu niczego nie powtarza.
         const jeszczeRaz=/^(?:(?:prosze|mozesz|a|no|to|jeszcze raz) )*(?:powtorz(?:yc)?|jeszcze raz|co mowiles)(?: (?:to|prosze|mi|jeszcze raz))*[.!? ]*$/.test(plaski(p).trim()),powtorz=jeszczeRaz&&zKontekstem?stan?.pytanie??null:null
-        const temat=kiedyMam??powtorz??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
+        // „Chodzi Ci o…?” z poprzedniej wiadomości: „tak”, „1” albo „drugie” zadaje to pytanie na świeżych danych (domysl.mjs).
+        const wybrany=zKontekstem&&cel===null?wybranyDomysl(p,stan?.domysl):null
+        const temat=kiedyMam??powtorz??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)??wybrany?.q??null
         // Propozycje z poprzedniej wiadomości, które nadal czekają. Zatwierdzone i odrzucone przyciskiem już o niczym nie mówią.
         const poprzednia=osobiste&&stan?.prosba?.dzis===dzis&&!temat?stan.prosba:null,swieze=poprzednia?.gotowa?prop.lista(k).filter(x=>poprzednia.gotowa.includes(x.id)):[]
         const sprawdz=z=>rozpoznajDzialanie(z.oryginal,daj,{rola:k.rola,cel,dzis,kanon:z.kanon})
@@ -646,7 +649,17 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // „Tak” po pytaniu „1) ostatni trening, 2) interwały?” niczego nie wybiera, więc wybór wraca.
         if(stan?.wybor&&!temat&&!rozm.dopytaj&&!rozm.zKontekstu&&rodzajOdzewu(rozm.slowa)==='zgoda')rozm.dopytaj={wybor:stan.wybor,tryb:stan.tryb??null,tresc:'Napisz numer albo nazwę: '+stan.wybor.map((x,i)=>(i+1)+') '+TEMATY[x].nazwa).join(', ')+'.'}
         let wybor=null,trybWyboru=null
-        let w=rozm.dopytaj?{tresc:rozm.dopytaj.tresc,zrodlo:'brak',dopytanie:true}:await jedna(rozm.kanon,oryginal,rozm)
+        // Druga linia rozumienia. Bardzo bliskie znaczenie wyprzedza reguły, bo te łapią pojedyncze słowo („kto wczoraj biegał” dostawało Twój wczorajszy bieg).
+        // Nigdy przy bólu, trudnej chwili, po alarmie, w rozmowie o zmianie planu ani w rozmowie trenera o zawodniku.
+        const wolnoZgadywac=zKontekstem&&q.osobowosc==='asystent'&&powierzchnia==='one'&&cel===null&&osobiste&&!temat&&!prosba&&!poprzednia&&!okres&&!ciag&&!nastroj.alarm&&!poObjaw&&!poAlarmie&&!(nastroj.cisza>0)&&!nastroj.cialo&&!objawy(p)&&!trudnaChwila(p)&&!dolegliwosc(p,false)
+        const zgad=wolnoZgadywac?domysl(p):null,naSwiezo=z=>z.o?{tresc:z.o,zrodlo:'brak',zasada:true}:jedna(z.q,z.q,{...rozm,kanon:z.q,slowa:plaski(z.q),dopytaj:undefined})
+        let w=wybrany?.o?{tresc:wybrany.o,zrodlo:'brak',zasada:true}:null,niepewne=null
+        if(!w&&zgad?.pewne&&PRZED.has(zgad.pewne.id)&&!zgad.zmiana&&zgad.wynik>=PROGI_DOMYSLU.przed&&!INNY_DZIEN(p,zgad.pewne)){const x=await naSwiezo(zgad.pewne);if(!x.pusta){w=x;delete rozm.dopytaj}}
+        w??=rozm.dopytaj?{tresc:rozm.dopytaj.tresc,zrodlo:'brak',dopytanie:true}:await jedna(rozm.kanon,oryginal,rozm)
+        if(w.pusta&&zgad&&!rozm.dopytaj){
+          if(zgad.pewne&&!INNY_DZIEN(p,zgad.pewne)){const x=await naSwiezo(zgad.pewne);if(!x.pusta)w=x}
+          else if(zgad.moze||zgad.pewne){niepewne=zgad.moze??[zgad.pewne];w={tresc:dopytanieODomysl(niepewne),zrodlo:'brak',dopytanie:true}}
+        }
         if(rozm.dopytaj){wybor=rozm.dopytaj.wybor;trybWyboru=rozm.dopytaj.tryb}
         // Tylko gdy żadna warstwa nie odpowiedziała. Wyjaśnienie pojęcia, pogawędka i zasada treningu też mają źródło „brak”, ale są odpowiedzią.
         // Nikt nie odpowiedział, a zdanie jest o ciele albo samopoczuciu: ostrożność zamiast „tego nie wiem”.
@@ -677,13 +690,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const przed=stan
         stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
         if(w.prosba)stan.prosba=w.prosba
+        if(niepewne)stan.domysl=niepewne.map(z=>z.id)
         const padl=w.okres??(rozm.okres?.zReguly&&w.zrodlo==='lokalna'?rozm.okres:null)
         if(padl){const {od,do:doDnia,typ,trwa,ile,dni,miara}=padl;stan.okres={od,do:doDnia,typ,trwa,ile,dni,miara:miara==='porownanie'?'km':miara}}
         else if(w.slowko||w.pusta||w.zrodlo==='brak')stan.okres=przed?.okres
         // Zdanie, które da się zadać jeszcze raz: tylko pytanie tematu albo dzień planu, nigdy słowa człowieka.
         stan.pytanie=w.slowko?przed?.pytanie??null:w.propozycja||w.zrodlo==='brak'||w.dopytanie?null:stan.temat==='plan-dnia'?pytanieODzien(stan.watek,dzis):rozm.temat?TEMATY[rozm.temat].pytanie:null
         stan.slowka=w.slowko?(przed?.slowka??0)+1:0
-        for(const pole of ['prosba','slowko','okres'])delete w[pole]
+        for(const pole of ['prosba','slowko','okres','zasada'])delete w[pole]
         // Do dopytań „rozwiń”, „skąd to wiesz” i „wróćmy do poprzedniego tematu”: kod pojęcia i nazwy źródeł, nigdy liczby. Po odpowiedzi o zdrowiu nic z tego nie zostaje.
         if(!w.zdrowie){
           stan.pojecie=rozm.pojecie
