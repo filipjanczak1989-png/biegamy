@@ -1,4 +1,4 @@
-import {stanPL} from './profil-pl.mjs'
+import {stanPL,trybOne} from './profil-pl.mjs'
 import {statSync as statPliku} from 'node:fs'
 import {zapas,odczytOkna} from './dowody.mjs'
 import {potwierdzSerwer} from './kontrola-wydania.mjs'
@@ -353,9 +353,15 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
         // Rejestruj ponownie istniejący pakiet przed pierwszym montażem rozmowy.
         const katalogPL=join(profil,'BiegaMy-Delivery',profilOne)
         const audio=await stanPL(w,adres,katalogPL,atleta==='produkt'&&!vosk&&(!alpha||drugaAlpha))
-        const source=vosk?await lokalnyVosk(w,new URL(adres).origin):alpha&&shaOne!==archiwum.pa?finalizacja(new URL(adres).origin):alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
-        await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
-        await w.js(source)
+        // Wspólny adapter obsługuje ciszę i transport. Nie modyfikuj prototypu Chrome.
+        const tryb=alpha&&shaOne!==archiwum.pa?await trybOne(w):'historyczny'
+        let source
+        if(tryb!=='historyczny'&&vosk)throw Error('Vosk wymaga portu PCM wspólnego adaptera One')
+        if(tryb==='historyczny'){
+          source=vosk?await lokalnyVosk(w,new URL(adres).origin):alpha&&shaOne!==archiwum.pa?finalizacja(new URL(adres).origin):alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
+          await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
+          await w.js(source)
+        }
         if(test&&alpha&&nagranie)await nagranie(w)
         try{
           const ponowiono=await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik',alpha)
@@ -399,7 +405,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
           w.weryfikacja.glos=await w.js("typeof globalThis.BM_GLOS_LOKALNY?.zamontuj==='function'")
           }
           if(vosk&&!await w.js("(window.SpeechRecognition||window.webkitSpeechRecognition)?.prototype.start.bmVosk===true"))throw Error("Brak Vosk w One")
-          Object.assign(w.weryfikacja,audio,{vosk})
+          Object.assign(w.weryfikacja,audio,{vosk,trybGlosu:tryb})
           if(!alpha)w.weryfikacja.voice=await w.js('globalThis.BM_GLOS_LOKALNY?.wersja')
           w.weryfikacja.port=new URL(adres).port
           if(alpha)w.weryfikacja.nawigacja=await w.js('performance.timeOrigin')

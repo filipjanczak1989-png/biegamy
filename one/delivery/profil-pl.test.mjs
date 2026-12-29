@@ -44,3 +44,11 @@ for(const [przed,zgoda,po,ile] of [
   assert.equal(a.pakiet,po);assert.equal(n,ile)
   if(przed==='wyjatek')assert.equal(a.blad,'NotAllowedError')
 })
+import {kontraktGlosu,trybOne} from './profil-pl.mjs'
+test('wspólne One obsługuje ciszę bez historycznej nakładki',async()=>{
+  const stare={zamontuj(){},stanProby(){}}
+  assert.equal(kontraktGlosu(stare),'historyczny')
+  assert.equal(kontraktGlosu({...stare,poCiszy(){}}),'nieznany')
+  assert.equal(kontraktGlosu({...stare,poCiszy(){},diagnozaPL(){},adapterPL(){}}),'wspolny')
+  assert.equal(await trybOne({alpha:{pref:'/test'},cdp:async()=>({exceptionDetails:{}})}),'nieznany')
+})

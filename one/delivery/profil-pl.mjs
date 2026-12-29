@@ -48,3 +48,18 @@ export async function stanPL(w,adres,katalog,zgoda=false){
   const r=await w.cdp('Runtime.evaluate',{awaitPromise:true,userGesture:ponow,returnByValue:true,expression})
   return r.result?.value??{pakiet:'error',pl:false}
 }
+
+export function kontraktGlosu(m){
+  const pola=['adapterPL','diagnozaPL','poCiszy']
+  if(typeof m?.zamontuj!=='function'||typeof m.stanProby!=='function')return 'nieznany'
+  const obecne=pola.filter(k=>typeof m[k]==='function').length
+  return obecne===3?'wspolny':obecne===0?'historyczny':'nieznany'
+}
+
+export async function trybOne(w){
+  const plik=w.alpha.pref+'/mowa.mjs'
+  const expression='import('+JSON.stringify(plik)+').then('+kontraktGlosu.toString()+')'
+  const r=await w.cdp('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression})
+  if(r.exceptionDetails||!['wspolny','historyczny'].includes(r.result?.value))return 'nieznany'
+  return r.result.value
+}
