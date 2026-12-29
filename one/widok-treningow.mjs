@@ -1,3 +1,4 @@
+import {km,opisOdcinka} from './wartosci-treningu.mjs'
 import {share} from './design3/share.mjs'
 import {filtrStrony} from './signature.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
@@ -10,7 +11,6 @@ import {csv,pobierz,NAGLOWKI,wierszeTreningow} from './eksport.mjs'
 
 const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
-const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
 const dzienPelny=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 const dzienMiesiaca=d=>d.slice(8)+'.'+d.slice(5,7)
@@ -47,6 +47,16 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     spis.before(d)
   }
   let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
+  if(!cel&&beta&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+    const celPliku=el(root,'div')
+    root.insertBefore(celPliku,root.firstChild)
+    try{
+      if((await api('prawoImportu')).zapis){
+        const {samodzielnyGpx}=await import('./widok-fit.mjs')
+        samodzielnyGpx(celPliku,{api,el,przycisk,poZapisie:()=>strona(0)})
+      }
+    }catch{celPliku.textContent='Nie potwierdzono uprawnienia do zapisu śladu.'}
+  }
   const wczytajTeczke=async()=>{
     if(!beta)return
     const [s,g,o,c,f]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null,api('teczka',{...zakres,rodzaj:'czesc'}),api('teczka',{...zakres,rodzaj:'fragment'})])
@@ -77,16 +87,51 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
     const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
     minuty.dataset.pole='minuty'
-    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
+    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.001,max:1000,step:.001,value:w?.metry?w.metry/1000:''})
     const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
+    let zeSkanu=false
+    if(!w&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+      const skan=el(d,'div','','one-skan')
+      d.insertBefore(skan,r)
+      import('/ocr-lab/panel.mjs').then(({panel})=>panel(skan,wynik=>{
+        if((minuty.value||dystans.value)&&!confirm('Zastąpić wprowadzone dane?'))return false
+        zeSkanu=true
+        rodzaj.value=wynik.sport
+        zDystansem()
+        dzien.value=wynik.dzien
+        minuty.value=wynik.czas/60
+        dystans.value=wynik.km??''
+        minuty.dispatchEvent(new Event('input',{bubbles:true}))
+        return true
+      },true)).catch(()=>{skan.textContent='Skaner niedostępny.'})
+    }
     rodzaj.onchange=zDystansem
     zDystansem()
     // Numer powstaje raz na formularz, więc drugie kliknięcie po utracie sieci nie zapisze treningu drugi raz.
     const id=w?.id??klucz()
+    async function potwierdzSkan(q){
+      // Kontrola pomocnicza. Przy ponowieniu tej samej operacji o wyniku rozstrzyga też id formularza.
+      let od=0
+      do{
+        const strona=await api('treningi',{od})
+        const podobny=[...strona.wpisy,...(strona.propozycje??[])].find(x=>
+          x.id!==id&&x.dzien===q.dzien&&x.rodzaj===q.rodzaj&&Math.abs(x.czas-q.minuty*60)<=60)
+        if(podobny){
+          if(!confirm('Jest podobny trening lub propozycja z zegarka. Czy to osobna aktywność?'))return 'Przerwano zapis. Sprawdź dziennik.'
+          break
+        }
+        od=strona.dalej
+      }while(od!==undefined)
+      if(!d.isConnected||q.dzien!==dzien.value||q.rodzaj!==rodzaj.value||q.minuty!==minuty.valueAsNumber||
+        q.metry!==(dystans.parentElement.hidden||!dystans.value?null:Math.round(dystans.valueAsNumber*1000)))return 'Wpis się zmienił. Sprawdź go jeszcze raz.'
+      return zmien('zapiszAktywnosc',q,'Trening zapisany.')
+    }
     przycisk(d,w?'Zapisz poprawkę':'Zapisz trening',()=>{
       const m=dystans.parentElement.hidden||dystans.value===''?null:Math.round(dystans.valueAsNumber*1000)
       if(![dzien,minuty,...(m===null?[]:[dystans])].every(x=>x.reportValidity()))return 'Uzupełnij dane treningu.'
-      return zmien('zapiszAktywnosc',{id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m},w?'Poprawka zapisana.':'Trening zapisany.')
+      const q={id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m}
+      if(zeSkanu)return potwierdzSkan(q)
+      return zmien('zapiszAktywnosc',q,w?'Poprawka zapisana.':'Trening zapisany.')
     },'glowny')
   }
   function rodzajBiegu(blok,w){
@@ -167,9 +212,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     blok.dataset.trening=w.dostawca+'/'+w.id
     const dzien=dzienPelny(w.dzien)
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
+    for(const o of w.odcinkiReczne??[])el(blok,"p",opisOdcinka(o))
     blok.dataset.grupa=w.grupa
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
-      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
+      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'||w.dostawca==='gpx'&&w.nazwa==='Bieg · TCX'?'TCX · szacunek':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
     if(beta)komentarzeFragmentow(blok,w,teczka.fragmenty,narzedzia,odswiez,cel)

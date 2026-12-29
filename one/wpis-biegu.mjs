@@ -2,7 +2,7 @@ import {BIEGI,WYKONUJE} from './rodzaje.mjs'
 
 // Bieg dopisany ręcznie. Ten sam formularz stoi na „Dziś”, przy planie dnia, i w „Dzienniku treningów”.
 // wersja: numer dziennika albo funkcja, która go pobierze w chwili zapisu.
-const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+import {km,minuty,sekundy,oblicz,odcinki,opisOdcinka} from './wartosci-treningu.mjs'
 const czas=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min/km'
 const srednieTempo=(sekundy,metry)=>tempo(Math.round(sekundy*1000/metry))
@@ -34,7 +34,8 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const rodzaj=el(el(r,'label','Jaki to był bieg'),'select')
   rodzaj.dataset.pole='rodzaj'
   for(const [wartosc,nazwa] of [['','Z planu albo dopiszę później'],...BIEGI.map(x=>[x,x])])el(rodzaj,'option',nazwa).value=wartosc
-  if(d.classList?.contains('pf-add')){
+  // Kalkulator trzech wartości pokazuje tempo sam.
+  if(d.classList?.contains('pf-add')&&!globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
     const wynik=el(r,'output','','dr-tempo')
     r.addEventListener('input',()=>{
       const czas=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
@@ -57,11 +58,32 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const a=el(pole,'button','Wybierz ulicę przed biegiem');a.type='button'
     a.onclick=()=>api.soul?.idz('Miasto Dobra')
   }
+  let zeSkanu=false,kalk
+  if(globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+    const skan=el(pole,'div','','one-skan')
+    pole.insertBefore(skan,r)
+    import('/ocr-lab/panel.mjs').then(({panel})=>panel(skan,({dzien,start,km,czas})=>{
+      if(([dystans,min].some(x=>x.value)||kalk?.maDane())&&!confirm('Zastąpić wprowadzony bieg danymi z podglądu?'))return false
+      data.value=dzien
+      godzina.value=start
+      dystans.value=km
+      min.value=Math.floor(czas/60)
+      sek.value=czas%60
+      rodzaj.value=''
+      zeSkanu=true
+      kalk.skan()
+      godzina.dispatchEvent(new Event('input',{bubbles:true}))
+      return true
+    })).catch(()=>{skan.textContent='Skaner niedostępny. Możesz wpisać bieg ręcznie.'})
+  }
   const decyzja=el(pole,'div')
   decyzja.setAttribute('aria-live','polite')
+  if(globalThis.document?.querySelector?.('meta[name=one-ocr-lab]'))kalk=kalkulator({r,pole,el,min,sek,dystans,decyzja})
   r.oninput=()=>decyzja.replaceChildren()
   przycisk(r,'Sprawdź bieg',()=>{
     decyzja.replaceChildren()
+    let seria
+    try{seria=kalk?.sprawdz()}catch(e){return e.message}
     if(![data,godzina,dystans,min,sek].every(x=>x.reportValidity()))return 'Uzupełnij dane biegu.'
     const czasBiegu=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
     const start=data.value+' '+godzina.value
@@ -69,7 +91,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
     if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
     if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
-    el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+    el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
     if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
@@ -90,6 +112,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
             od=strona.dalej
           }while(!istnieje&&od!==undefined)
           if(istnieje){
+            if(seria&&JSON.stringify(seria)!==JSON.stringify(istnieje.odcinkiReczne))return 'W dzienniku są inne odcinki. Sprawdź zapis.'
             if(rodzaj.value&&istnieje.rodzaj!==rodzaj.value){
               wynik('409')
               return 'Konflikt zmian. Bieg ma inny rodzaj. Sprawdź dziennik. Kopia pozostaje bez zmian.'
@@ -108,7 +131,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           const przed=ui&&await ui.ocena(api).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
-          const w=await api('zapiszReczny',{utc,metry,...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(zeSkanu?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           if(alpha&&w.powtorzenie){
             const {wpisy}=await api('treningi',{dostawca:'reczny',id:w.id})
             if(!zgodny(wpisy[0])||rodzaj.value&&wpisy[0].rodzaj!==rodzaj.value){
@@ -118,7 +141,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           }
           wynik('potwierdzono')
           await zamknijSzkic?.()
-          const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
+          const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           await odswiez()
           const miejsce=poZapisie?poZapisie():d
@@ -131,7 +154,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
             }
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
             if(miejsce.closest('main')?.pf)el(podsumowanie,'small','Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
-            el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+            el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
             const pf=miejsce.closest('main')?.pf
             przycisk(podsumowanie,'Analiza treningu',()=>{
               if(!pf||!w.id)return idz('Forma i analiza')
@@ -221,4 +244,120 @@ export function zPlanu(pole,{metry,minuty,typ}){
   // Na czas akcji przycisku ekran jest nieczynny, więc kursor wskakuje w pole dopiero po niej.
   setTimeout(()=>(pole.querySelector('input[type=time]')??czas).focus({preventScroll:true}))
   return true
+}
+
+function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
+  const tempo=el(el(r,'label','Tempo (min/km)'),'input')
+  tempo.placeholder='5:30'
+  tempo.dataset.pole='tempo'
+  const wynik=el(r,'span','Podaj dwie wartości. Trzecią obliczę.','sub')
+  wynik.setAttribute('aria-live','polite')
+  const panel=el(pole,'details')
+  el(panel,'summary','Powtórzenia, przerwy i międzyczasy')
+  el(panel,'p','Wpisuj czas jednego odcinka, nie sumę narastającą. Dodaj przerwy osobno. Odcinki zapiszą się dopiero razem z biegiem. Szkic ich nie zawiera.')
+  const lista=el(panel,'div'),suma=el(panel,'p')
+  const wiersze=new Map()
+  function akcja(d,nazwa,fn){
+    const b=el(d,'button',nazwa)
+    b.type='button'
+    b.onclick=fn
+  }
+  function zbierz(limit){
+    if(!wiersze.size)return
+    return odcinki([...wiersze.values()].map(fn=>fn()),limit)
+  }
+  function podsumuj(){
+    decyzja.replaceChildren()
+    try{
+      const s=zbierz()
+      suma.textContent=s?'Razem · '+s.metry+' m · '+czas(s.czas):''
+    }catch(e){suma.textContent=e.message}
+  }
+  for(const [typ,nazwa] of [['powtorzenie','powtórzenie'],['przerwa','przerwę'],['miedzyczas','międzyczas']]){
+    akcja(panel,'Dodaj '+nazwa,()=>{
+      if(wiersze.size>=100){suma.textContent='Limit 100 wierszy.';return}
+      const blok=el(lista,'fieldset')
+      el(blok,'legend',{powtorzenie:'Powtórzenie',przerwa:'Przerwa',miedzyczas:'Międzyczas'}[typ])
+      function poleLiczbowe(n,v){
+        const x=el(el(blok,'label',n),'input')
+        x.type='number'
+        x.value=v
+        return x
+      }
+      const ile=typ==='miedzyczas'?null:poleLiczbowe('Liczba',1)
+      const m=poleLiczbowe('Dystans (m)',typ==='przerwa'?0:'')
+      const t=el(el(blok,'label','Czas (min:ss)'),'input')
+      const opis=el(blok,'p')
+      const dane=()=>({typ,ile:ile?ile.valueAsNumber:1,metry:m.valueAsNumber,czas:sekundy(t.value)})
+      wiersze.set(blok,dane)
+      blok.oninput=()=>{
+        try{opis.textContent=opisOdcinka(odcinki([dane()]).wiersze[0])}catch{opis.textContent=''}
+        podsumuj()
+      }
+      akcja(blok,'Usuń odcinek',()=>{wiersze.delete(blok);blok.remove();podsumuj()})
+      podsumuj()
+    })
+  }
+  let auto,ostatnie,ustawiam=false
+  const odczyt=()=>({
+    metry:dystans.value===''?null:dystans.validity.valid?Math.round(dystans.valueAsNumber*1000):NaN,
+    czas:min.value===''&&!Number(sek.value)?null:min.valueAsNumber*60+sek.valueAsNumber,
+    tempo:tempo.value===''?null:sekundy(tempo.value.trim())
+  })
+  function ustaw(k,v){
+    if(k==='tempo'){tempo.value=minuty(v);return}
+    if(k==='czas'){min.value=Math.floor(v/60);sek.value=v%60}
+    else dystans.value=v/1000
+    ustawiam=true
+    try{(k==='czas'?min:dystans).dispatchEvent(new Event('input',{bubbles:true}))}finally{ustawiam=false}
+  }
+  function licz(zmiana){
+    if(ustawiam)return
+    decyzja.replaceChildren()
+    const dane=odczyt()
+    if(auto===zmiana||dane[auto]!==ostatnie)auto=null
+    if(auto)dane[auto]=null
+    if(zmiana&&dane[zmiana]===null){wynik.textContent='Podaj dwie wartości.';return}
+    try{
+      const w=oblicz(dane)
+      if(w.wyliczone){
+        auto=w.wyliczone
+        ostatnie=w[auto]
+        ustaw(auto,ostatnie)
+      }
+      wynik.textContent=(auto?'Wyliczono '+({czas:'czas',metry:'dystans',tempo:'tempo'})[auto]+' · ':'')+w.metry+' m · '+czas(w.czas)+' · '+minuty(w.tempo)+' min/km'
+      return w
+    }catch(e){wynik.textContent=e.message;if(!zmiana)throw e}
+  }
+  for(const [x,k] of [[min,'czas'],[sek,'czas'],[dystans,'metry'],[tempo,'tempo']])x.addEventListener('input',()=>licz(k))
+  akcja(panel,'Użyj sumy odcinków',()=>{
+    try{
+      const s=zbierz()
+      if(!s?.metry){suma.textContent='Podaj dystans odcinków.';return}
+      if((dystans.value||min.value||tempo.value||Number(sek.value))&&!confirm('Zastąpić dystans, czas i tempo sumą odcinków?'))return
+      auto=null
+      tempo.value=''
+      ustaw('metry',s.metry)
+      ustaw('czas',s.czas)
+      licz()
+    }catch(e){suma.textContent=e.message}
+  })
+  pole.insertBefore(panel,decyzja)
+  return {
+    maDane:()=>wiersze.size||tempo.value||Number(sek.value),
+    skan(){
+      wiersze.clear()
+      lista.replaceChildren()
+      podsumuj()
+      auto=null
+      tempo.value=''
+      licz('metry')
+    },
+    sprawdz(){
+      const w=licz()
+      const s=zbierz(w)
+      if(s)el(decyzja,'p','Odcinki · '+s.metry+' m · '+czas(s.czas)+' (wliczone w bieg)')
+      return s?.wiersze
+    }
+  }
 }
