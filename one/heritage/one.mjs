@@ -142,5 +142,10 @@ export function dziennikOne(db,p,zegar=Date.now,rodzaje=null){
   function sprawdzWynik(org,konto,m){
     przyjmij({org,konto},()=>m)
   }
-  return {odczyt,dostep,sprawdzWynik}
+  // Odczyt przy usuwaniu danych, bez sesji. Te same reguły i podpisy co zwykły odczyt. Nierozstrzygnięta para nie zatrzymuje usunięcia: liczy się to,
+  // co osoba zdążyła przyjąć do dziennika.
+  function odchodzacy(org,konto){
+    return przyjmij({org,konto},()=>({...p.dziennikOdchodzacego(org,konto),para:undefined}),rodzaje?new Map():undefined)
+  }
+  return {odczyt,dostep,sprawdzWynik,odchodzacy}
 }

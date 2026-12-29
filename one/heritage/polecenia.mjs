@@ -2,7 +2,7 @@
 const pola={
   wejdz:'kto kod',wyjdz:'',stan:'',strona:'lista szukaj po id',starty:'',zatwierdzImport:'id klucz plan wersja',sport:'',logo:'',akcje:'',
   profil:'nazwa widok kolekcja',cele:'metry sekundy dni',post:'widok tresc',edytuj:'tresc rewizja widok',reakcja:'brawo',
-  udostepnij:'wersja zgoda pola widok',komentarz:'tresc',usunKomentarz:'komentarz',zglos:'komentarz powod',
+  udostepnij:'wersja zgoda pola widok',poprawWynik:'wersja',zostawWynik:'wersja',komentarz:'tresc',usunKomentarz:'komentarz',zglos:'komentarz powod',
   pojedynek:'dni tryb zgoda',przyjmij:'zgoda'
 }
 const odczyty=new Set(['strona','starty','zatwierdzImport','wejdz','wyjdz','stan','sport','logo','akcje'])

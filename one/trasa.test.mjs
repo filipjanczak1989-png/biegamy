@@ -140,7 +140,7 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
   // Miesiąc to miesiąc, a poprzedni tydzień to poprzedni tydzień. Oba pytania dostawały wcześniej kilometry bieżącego tygodnia.
   for(const [wersja,dzien,metry] of [[0,'2026-12-05',9000],[1,'2026-12-16',7000]])await s.ok('zapiszReczny',{utc:utc(dzien+'T07:00:00Z'),metry,czas:metry/1000*300,wersja,potwierdzam:true},ania)
   assert.match(await tresc('Ile przebiegłam w tym miesiącu?'),/^Od 2026-12-01 do dziś: 2 biegi, 16 km\./)
-  assert.equal(await tresc('Ile przebiegłam w zeszłym tygodniu?'),'Fakty: W tygodniu od 2026-12-14 do 2026-12-20 masz w dzienniku 7 km.')
+  assert.equal(await tresc('Ile przebiegłam w zeszłym tygodniu?'),'Zeszły tydzień, od 14 do 20 grudnia: 7 km, 1 bieg.')
   assert.equal(await tresc('Kiedy był ostatni długi bieg?'),'W ostatnich 2 wpisach dziennika nie widzę długiego biegu.')
   const w=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.dzien==='2026-12-05')
   await s.ok('rodzajBiegu',{dostawca:w.dostawca,id:w.id,rodzaj:'Długi',wersja:w.rewizja},ania)

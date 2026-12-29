@@ -21,7 +21,7 @@ function zapamietajWidok(otworz){
   if(powroty.size>40)powroty.delete(powroty.keys().next().value)
 }
 globalThis.addEventListener?.('popstate',e=>{
-  if(schowek||!sesja||lokalny||root.pf||!powroty.size)return
+  if(schowek||ukryty||!sesja||lokalny||root.pf||!powroty.size)return
   const nr=generacja,klucz=e.state?.one
   const wroc=()=>{
     if(nr!==generacja||history.state?.one!==klucz)return
@@ -46,14 +46,31 @@ async function sekcja(typ,cel=null,od=null,wroc=false,pytanie=null,filtrTablicy=
        (nazwa==='Mobilność'&&(a.plan[i]!=='Mobilność'||stan.serie[i]!==d.tydzien.serie[i])))throw Error('409')
     await pokazModul(nazwa,a,stan,i,d.tydzien.biegowy)
   }
-  zamknijModul()
-  otwarty=new AbortController()
+  // Dotychczasowy ekran działa, dopóki następny nie jest gotowy. Zamykany wcześniej znikał na czas wczytywania, a po nieudanym odczycie zostawał martwy.
+  // Rozmowa z Wiesławem otwierana na nowo ma jeden mikrofon i jeden głos, więc najpierw kończy poprzednią.
+  const stary=root.pf&&typ!=='Wiesław'?otwarty:null,nowy=new AbortController()
+  if(!stary)zamknijModul()
+  otwarty=nowy
   tutaj=()=>sekcja(typ,cel,od,true)
   if(!wroc)zapamietajWidok(tutaj)
   root.zapamietajWidok=zapamietajWidok
   const rysuj=ekran=>widok(typ,cel,{root:ekran,pytanie,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null},filtrTablicy)
-  if(root.pf)return root.pf.montuj(typ,rysuj)
-  return rysuj(root)
+  if(!root.pf)return rysuj(root)
+  const zamknijStary=()=>{stary?.abort()}
+  nowy.signal.addEventListener('abort',zamknijStary)
+  try{
+    const wynik=await root.pf.montuj(typ,rysuj)
+    zamknijStary()
+    root.classList.remove('modul')
+    return wynik
+  }catch(e){
+    if(otwarty===nowy){
+      nowy.signal.removeEventListener('abort',zamknijStary)
+      nowy.abort()
+      otwarty=stary
+    }
+    throw e
+  }
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
 // Co wydarzyło się w World podczas ostatniej wizyty. Ekran startowy pokazuje to raz, od razu po powrocie, i zapomina.
@@ -481,6 +498,15 @@ function lista(p,nazwa,opcje,v){
 const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
 const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
 let trwaAPI=0
+// Polecenia, które niczego nie zmieniają. Po zgubionej odpowiedzi na nie ekran po prostu zostaje. Każde inne mogło coś zapisać i wtedy mówimy to wprost.
+const ODCZYTY=new Set(`kontekst teczka trendy tydzienPlanu treningi porownaj dzien seria historiaSerii sygnaly treningWizyty mojeWizyty medale czeslawPamiec czeslawPropozycje czeslawPodpowiedzi
+  czeslawPodpowiedz czeslawStart czeslawHistoria warsztat skrzynka rozmowy rozmowa mojKalendarz rejestrFit panelTrenera historiaGry analiza zywienie zdarzenia tydzienPosilkow raportSerii pulpit posilek odcinek kalendarzOkresu
+  historiaBiegow bol ustawieniaPowiadomien statystykiStartow raportTreningow posilkiDnia porownanie porownajOsoby porannyBrief podgladZmian noweBole mojeStarty mojePlany glos blokiPlanu zgloszoneWiadomosci
+  zestawienieZespolu zdjecieZgloszone zdjecieRozmowy wydarzenia wdrozenia sezon rekordyOsoby regeneracja raportOkresu raportBiegu profilSportowy porownajStarty podgladWdrozenia podgladPlanu podgladKorekty
+  podgladFit planPosilkow notatkiTrenera listaZakupow kalendarzZespolu kalendarzZawodow generator etykietaPorcji pomiary wpisyGrupy wyzwania wykonaniaJednostki kluczSzkicu decyzjePlanu plan`.split(/\s+/))
+const ODCZYTY_HERITAGE=new Set(['akcje','cele','kolejka','mojeDecyzje','pokazFoto','skrzynka','sport','stan','starty','strona','uprawnienia'])
+const samOdczyt=(typ,q)=>typ==='heritage'?ODCZYTY_HERITAGE.has(q?.typ):typ==='udzialUlica'?['plan','stan','moje','gablota'].includes(q?.op):ODCZYTY.has(typ)
+let zapisWCzynnosci=false
 if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
   const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
   if(powod){e.preventDefault();e.powod=powod}
@@ -488,6 +514,7 @@ if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
 // Do porównania, czy to nadal ta sama sesja. Nic nie wychodzi poza kartę.
 api.kto=()=>sesja??null
 async function api(typ,q){
+  if(!samOdczyt(typ,q))zapisWCzynnosci=true
   if(!mobilneAPI)return wywolajOne(typ,q)
   // Odczyt kontekstu co 2 s nie jest pracą użytkownika. Pozostałe operacje nadal blokują zmianę.
   const praca=typ!=='kontekst'
@@ -642,7 +669,9 @@ function ukryjSzkic(niepewny=false){
 }
 function wyczysc(){
   schowek?.zakoncz()
-  schowek=edycja=null
+  schowek=edycja=ukryty=null
+  pasek.inert=false
+  if(skroty)skroty.inert=false
   powroty.clear()
   delete root.zapamietajWidok
   nasluch?.abort()
@@ -660,6 +689,66 @@ function wyczysc(){
   pasek.replaceChildren()
   if(skroty)skroty.hidden=true
   document.documentElement.style.removeProperty('--marka')
+}
+// Zapis wszystkiego, co czynność zmienia na ekranie, żeby po przejściowym błędzie dało się wrócić do ostatniego dobrego widoku: te same węzły, więc
+// także te same pola, zaznaczenie i miejsce (Reality Check V, 29.12.2026: jeden przekroczony czas zabierał nawigację i cały panel).
+function dziennikEkranu(){
+  const zapis=[],o=new MutationObserver(l=>{zapis.push(...l)}),y=scrollY,fokus=document.activeElement,poprzednie=tutaj
+  for(const n of [root,pasek])o.observe(n,{childList:true,subtree:true,attributes:true,attributeOldValue:true})
+  const koniec=()=>{zapis.push(...o.takeRecords());o.disconnect()}
+  return {koniec,cofnij(){
+    koniec()
+    let ruszone=false
+    for(const z of zapis.splice(0).reverse()){
+      if(z.type==='attributes'){
+        if([root,pasek].includes(z.target)&&['inert','aria-busy'].includes(z.attributeName))continue
+        if(z.oldValue===null)z.target.removeAttribute(z.attributeName)
+        else if(z.target.getAttribute(z.attributeName)!==z.oldValue)z.target.setAttribute(z.attributeName,z.oldValue)
+        continue
+      }
+      ruszone=true
+      for(const n of z.addedNodes)if(n.parentNode===z.target)n.remove()
+      for(const n of z.removedNodes)z.target.insertBefore(n,z.nextSibling?.parentNode===z.target?z.nextSibling:null)
+    }
+    tutaj=poprzednie
+    if(!ruszone)return
+    scrollTo(0,y)
+    if(fokus?.isConnected&&document.activeElement===document.body)fokus.focus({preventScroll:true})
+  }}
+}
+// Cudze dane i urządzenie wspólne: bez potwierdzonego dostępu treść znika z ekranu, ale nie z karty. Nawigacja stoi, a gdy serwer potwierdzi tę samą
+// sesję i te same uprawnienia, wraca ten sam widok w tym samym miejscu. Najwyżej pięć minut od ostatniego potwierdzenia, potem jak dotąd od nowa.
+let ukryty=null
+function schowajWidok(){
+  if(ukryty)return true
+  if(!beta||!sesja||schowek||!pasek.childNodes.length||!root.childNodes.length||!wCierpliwosci())return false
+  const okna=[...root.querySelectorAll('dialog[open]')]
+  for(const d of okna)d.removeAttribute('open')
+  ukryty={zawartosc:[...root.childNodes],okna,y:scrollY,v:rewizja,nr:generacja}
+  root.replaceChildren()
+  pasek.inert=true
+  if(skroty)skroty.inert=true
+  stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
+  const karta=pusty(root,{znak:'uwaga',tytul:'Czekam na serwer',tekst:'Twój ekran wróci sam w to samo miejsce, gdy serwer potwierdzi dostęp.'})
+  przycisk(karta,'Sprawdź dostęp',async()=>{
+    const ten=await tenSamDostep(true)
+    if(ten===null)return 'Serwer nadal nie odpowiada. Sprawdzam dalej.'
+    if(ten&&odslon())return ''
+    await pokaz()
+  })
+  return true
+}
+function odslon(){
+  const u=ukryty
+  if(!u||u.v!==rewizja||u.nr!==generacja||!wCierpliwosci())return false
+  ukryty=null
+  root.replaceChildren(...u.zawartosc)
+  pasek.inert=false
+  if(skroty)skroty.inert=false
+  for(const d of u.okna)if(d.isConnected)d.showModal()
+  scrollTo(0,u.y)
+  stan.textContent=''
+  return true
 }
 async function wykonaj(akcja){
   if(blokada)return
@@ -689,18 +778,8 @@ async function wykonaj(akcja){
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
   const nr=generacja
-  let przerysowany=false
-  // Nieudany odczyt nowej zakładki usuwa ukryty ekran roboczy. To nie jest utrata tego, co człowiek widzi (Astra Lokalna, a1628ad6).
-  const widoczny=root.pf&&root.querySelector(':scope > .pf-screen:not([hidden])')
-  const zmiany=lokalny?null:new MutationObserver(lista=>{
-    for(const z of lista){
-      if(!z.removedNodes.length)continue
-      if(widoczny&&widoczny.parentNode===root&&!widoczny.hidden&&z.target===root&&
-        [...z.removedNodes].every(n=>n.nodeType===1&&n.matches('.pf-screen[hidden]')))continue
-      przerysowany=true
-    }
-  })
-  zmiany?.observe(root,{childList:true,subtree:true})
+  const zmiany=lokalny?null:dziennikEkranu()
+  zapisWCzynnosci=false
   try{
     const komunikat=await akcja()
     stan.textContent=typeof komunikat==='string'?komunikat:''
@@ -708,11 +787,28 @@ async function wykonaj(akcja){
     // Zgubiona odpowiedź, źle wypełnione pole i cudzy zapis w międzyczasie nie zabierają ekranu ani tego, co ktoś wpisał.
     // Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
     const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. Przed odświeżeniem skopiuj swój tekst. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
-    if(zmiany&&(brakSieci(e)||przerwa(e.message)||e.message==='500')&&nr===generacja&&ukryjSzkic(true))return
-    if(zmiany&&brakSieci(e)&&nr===generacja&&!przerysowany&&odczyt&&wlasnyWidok()){stan.textContent=OSTATNI;return}
-    if(zmiany&&(brakSieci(e)||mimoOdmowy)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
-      stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
-      if(!['400','429'].includes(e.message))przycisk(stan,mimoOdmowy?'Pokaż aktualne dane':'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
+    const chwilowy=chwilowyBlad(e),pewnyOdczyt=!zapisWCzynnosci,numer=e.numer?' Numer zgłoszenia: '+e.numer+'.':''
+    if(zmiany&&chwilowy&&!pewnyOdczyt&&nr===generacja&&ukryjSzkic(true))return
+    if(zmiany&&(chwilowy||mimoOdmowy)&&nr===generacja&&sesja){
+      zmiany.cofnij()
+      const wlasny=chwilowy&&wlasnyWidok()
+      if(wlasny||await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
+        if(chwilowy&&pewnyOdczyt){
+          stan.textContent=!odczyt?NIEWYSLANE+numer:brakSieci(e)&&wlasny?OSTATNI:'Serwer nie odpowiedział na czas. Widzisz poprzedni ekran.'+numer+' '
+          if(odczyt&&stan.textContent!==OSTATNI)przycisk(stan,'Spróbuj ponownie',akcja)
+          return
+        }
+        stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz.'+numer+' '
+        if(!['400','429'].includes(e.message))przycisk(stan,mimoOdmowy?'Pokaż aktualne dane':'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
+        return
+      }
+      if(chwilowy&&nr===generacja&&(ukryjSzkic()||schowajWidok()))return
+    }
+    // Ekran otwierał się od nowa i jeden odczyt się nie udał. Dostęp jest świeżo potwierdzony, więc nawigacja zostaje.
+    if(zmiany&&chwilowy&&sesja&&nr!==generacja&&pasek.childNodes.length&&Date.now()-potwierdzony<15000&&Date.now()>=potwierdzony){
+      root.replaceChildren()
+      stan.textContent='Serwer nie odpowiedział na czas.'
+      przycisk(pusty(root,{znak:'uwaga',tytul:'Nie udało się wczytać ekranu',tekst:'Twoje dane są bezpieczne na serwerze.'+numer}),'Spróbuj ponownie',()=>tutaj())
       return
     }
     wyczysc()
@@ -731,7 +827,7 @@ async function wykonaj(akcja){
   }finally{
     delete stan.dataset.odczyt
     if(kontrolka)delete kontrolka.dataset.oczekiwanie
-    clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false
+    clearTimeout(czekanie);zmiany?.koniec();root.setAttribute('aria-busy','false');blokada=false;root.inert=false;pasek.inert=!!ukryty;if(skroty)skroty.inert=!!ukryty
     const cel=root.pf?.fokus
     if(cel?.isConnected&&!schowek&&!document.hidden){
       delete root.pf.fokus
@@ -1564,24 +1660,40 @@ function dostepTrenera(a,miejsce){
     }
 }
 async function pokaz(widokStartowy){
-  if(root.pf&&!schowek&&await tenSamDostep()){
-    zamknijModul()
-    tutaj=pokaz
-    return root.pf.dom(widokStartowy)
+  if(root.pf&&!schowek){
+    const ten=await tenSamDostep(true)
+    if(ten===null&&wlasnyWidok())return OSTATNI
+    if(ten){
+      const stary=otwarty,wynik=await root.pf.dom(widokStartowy)
+      if(otwarty===stary)zamknijModul()
+      tutaj=pokaz
+      return wynik
+    }
   }
-  wyczysc()
+  // Najpierw odpowiedź serwera, potem nowy ekran. Bez niej człowiek zostaje przy tym, co widzi.
+  const wstep=!lokalny&&sesja&&!schowek&&!ukryty&&root.childNodes.length&&pasek.childNodes.length?await api('kontekst'):null
+  // Ta sama osoba z tym samym dostępem tylko odświeża swój ekran. Nasłuch dostępu działa dalej, a nieudany odczyt da się cofnąć do poprzedniego widoku.
+  const odswieza=wstep&&wstep.rewizja===rewizja&&wstep.rola===root.dataset.rola&&wstep.rola!=='zawodnik'&&nasluch&&!nasluch.signal.aborted
+  if(odswieza){
+    zamknijModul()
+    delete root.dataset.ekran
+    root.replaceChildren()
+    pasek.replaceChildren()
+  }else wyczysc()
   tutaj=pokaz
   if(lokalny){
     const {telefon}=await import('./telefon.mjs')
     return telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzien})
   }
-  const k=await api('kontekst')
+  const k=wstep??await api('kontekst')
   rewizja=k.rewizja
   potwierdzony=Date.now()
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
   try{for(const [m,n] of [[sessionStorage,'one-rola'],[localStorage,'one-rola-telefon']])if(m.getItem(n))m.setItem(n,JSON.stringify({org:k.org,rola:k.rola}))}catch{}
-  nasluch=new AbortController()
-  void obserwuj(nasluch.signal)
+  if(!odswieza){
+    nasluch=new AbortController()
+    void obserwuj(nasluch.signal)
+  }
   if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)
   const rola=lista(pasek,'Kontekst',k.role.map((x,i)=>[i,x.nazwa+' / '+role[x.rola]]),k.role.findIndex(x=>x.rola===k.rola&&x.org===k.org))
   rola.onchange=()=>wykonaj(async()=>{
@@ -1783,8 +1895,11 @@ let trwaKontrola=false,bezOdpowiedzi=0
 // dostępu. Wcześniej tunel albo zajęty komputer zabierał cały ekran po dwunastu sekundach. Trener i recepcja widzą cudze dane, więc ich widok, tak samo
 // jak widok na urządzeniu wspólnym, zamyka się po dwóch pytaniach bez odpowiedzi. Odwołany dostęp zamyka każdy widok od razu.
 const CIERPLIWOSC=300000,OSTATNI='Brak połączenia. Widzisz ostatni odczyt. Zapis poczeka, aż wróci sieć.'
+// Zapis zaczyna się od odczytu wersji. Gdy padł już on, nic nie wyszło z urządzenia i formularz zostaje na miejscu, bez karty „zapis niepotwierdzony”.
+const NIEWYSLANE='Brak odpowiedzi serwera. Nic nie zostało wysłane, a formularz czeka tutaj. Zapisz jeszcze raz za chwilę.'
 let potwierdzony=0,slucha=false
-const wlasnyWidok=()=>beta&&root.dataset.rola==='zawodnik'&&!wspolneUrzadzenie()&&Date.now()-potwierdzony<CIERPLIWOSC&&Date.now()>=potwierdzony
+const wCierpliwosci=()=>Date.now()-potwierdzony<CIERPLIWOSC&&Date.now()>=potwierdzony
+const wlasnyWidok=()=>beta&&root.dataset.rola==='zawodnik'&&!wspolneUrzadzenie()&&wCierpliwosci()
 // Strona osobistej Alfy nie przeładowuje się sama, bo przeładowanie wgrałoby nowe wydanie bez pytania. Zamknięty widok otwiera się więc w miejscu.
 let powrotSieci=null
 function czekajNaPowrot(){
@@ -1828,6 +1943,8 @@ async function biegBezSieci(rola){
 const BEZ_SIECI=Object.freeze({World:'Nie ma połączenia. Gra biegnie dalej.','Mobilność':'Nie ma połączenia. Ćwicz dalej, wróci samo.'})
 const wRuchu=()=>otwarty&&!otwarty.signal.aborted?BEZ_SIECI[root.dataset.ekran]:undefined
 const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name),przerwa=kod=>[502,503,504].includes(Number(kod))
+// Błąd, który nic nie mówi o dostępie ani o danych: brak odpowiedzi, przerwa albo jednorazowy błąd serwera.
+const chwilowyBlad=e=>brakSieci(e)||przerwa(e.message)||e.message==='500'
 async function kontrola(){
   if(!sesja || blokada || trwaKontrola || document.hidden || !pasek.children.length)return
   // Zmianę dostępu serwer zgłasza sam, w otwartym nasłuchu. Dopóki on działa, pytanie co dwie sekundy o własny widok tylko zużywa baterię i zajmuje
@@ -1839,21 +1956,23 @@ async function kontrola(){
     const k=await api('kontekst')
     bezOdpowiedzi=0
     potwierdzony=Date.now()
-    if(stan.textContent===OSTATNI||Object.values(BEZ_SIECI).includes(stan.textContent))stan.textContent=''
-    if(nr===generacja && !blokada && k.rewizja!==rewizja){
+    if([OSTATNI,NIEWYSLANE].includes(stan.textContent)||Object.values(BEZ_SIECI).includes(stan.textContent))stan.textContent=''
+    if(ukryty&&!blokada&&k.rewizja===rewizja)odslon()
+    if(nr===generacja && !blokada && (k.rewizja!==rewizja||ukryty)){
       await wykonaj(async()=>{
         await pokaz()
         return 'Zmieniono dostęp. Lista została odświeżona.'
       })
     }
   }catch(e){
-    const cisza=brakSieci(e)||przerwa(e.message)
+    const cisza=chwilowyBlad(e)
     if(cisza&&++bezOdpowiedzi<2)return
     if(cisza&&wRuchu()){stan.textContent=wRuchu();return}
+    if(cisza&&ukryty&&wCierpliwosci())return
     if(cisza&&nr===generacja&&!blokada&&wlasnyWidok()){stan.textContent=OSTATNI;return}
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
-      if((brakSieci(e)||przerwa(e.message))&&ukryjSzkic())return
+      if(cisza&&(ukryjSzkic()||schowajWidok()))return
       const rolaPrzed=root.dataset.rola
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
@@ -1888,7 +2007,7 @@ async function tenSamDostep(rozroznijSiec=false){
       return ten
     }
     catch(e){
-      if(!brakSieci(e))return false
+      if(!chwilowyBlad(e))return false
       await new Promise(ok=>setTimeout(ok,700))
     }
   }
@@ -1915,7 +2034,7 @@ document.addEventListener('visibilitychange',()=>{
       if(numer!==wznowienie)return
       if(blokada){setTimeout(wznow,100);return}
       if(document.hidden)return
-      if(schowek){document.body.classList.remove('ukryte');return}
+      if(schowek||ukryty){document.body.classList.remove('ukryte');return}
       // Alpha i otwarte widoki współdzielą jeden warunek wznowienia.
       const aktywny=root.pf?.signal??otwarty?.signal??nasluch?.signal
       if(sesja&&aktywny&&!aktywny.aborted){
@@ -1923,7 +2042,7 @@ document.addEventListener('visibilitychange',()=>{
         if(document.hidden||numer!==wznowienie)return
         if(blokada){setTimeout(wznow,100);return}
         const ostatni=bezZmian===null&&wlasnyWidok()
-        if(bezZmian===true||schowek||ostatni||(bezZmian===null&&ukryjSzkic())){
+        if(bezZmian===true||schowek||ostatni||(bezZmian===null&&(ukryjSzkic()||schowajWidok()))){
           document.body.classList.remove('ukryte')
           if(ostatni)stan.textContent=OSTATNI
           return

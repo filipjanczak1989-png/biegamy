@@ -13,7 +13,7 @@ import {opis,rozlicz} from './rozliczenie.mjs'
 import {wczytaj} from './wczytaj.mjs'
 
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/,argumenty=process.argv.slice(2),opcje={}
-for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob|akcja|obrazy|godziny|powtorzenia)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
+for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob|akcja|obrazy|godziny|wpisy|powtorzenia)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
 const klucz=process.env.BIEGAMY_ONE_KLUCZ_KOPII?kluczKopii(process.env.BIEGAMY_ONE_KLUCZ_KOPII):null
 const polaczenie=()=>{
   const p=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^PG[A-Z]+$/.test(k)))
@@ -26,6 +26,13 @@ const fala=()=>opcje.fala===undefined?null:readFileSync(opcje.fala,'utf8').split
 const ludzie=bazy=>{const p=plikiW(bazy).genesis;if(!existsSync(p))return 0;const db=new DatabaseSync(p,{readOnly:true});try{return db.prepare('SELECT count(*) n FROM g_konta').get().n}finally{db.close()}}
 // Rozstrzygnięcie dyrektora, gdy z danych nie wynika, czy dawne godziny z zegarka są przesunięte. Bez niego wczytanie samo o nie prosi.
 const godziny=()=>{if(![undefined,'przesuniete','poprawne'].includes(opcje.godziny))throw Error('--godziny to przesuniete albo poprawne');return opcje.godziny??null}
+// Rozstrzygnięcia pojedynczych treningów, których dzień jest niepewny: w wierszu numer treningu i słowo zapisana albo miejscowa.
+const godzinyWpisow=()=>{
+  const plik=opcje['wpisy']
+  if(plik===undefined)return godziny()
+  const wpisy=Object.fromEntries(readFileSync(plik,'utf8').split('\n').map(w=>w.trim()).filter(Boolean).map(w=>{const [id,co]=w.split(/\s+/);if(!UUID.test(id)||!['zapisana','miejscowa'].includes(co))throw Error('Zły wiersz: '+w);return [id,co]}))
+  return {stan:godziny(),wpisy}
+}
 const wynik=(ok,tekst)=>{if(!ok)process.exitCode=1;return tekst}
 const polecenia={
   rola:{uzycie:'',opis:'wypisuje SQL roli, która umie tylko czytać kolumny z mapy',fn:()=>rolaEksportu()},
@@ -41,15 +48,16 @@ const polecenia={
     const w=spakujObrazy({paczka:czytajPaczke(skad),pobrane,cel})
     return wynik(!w.brakZdjec,'Zdjęcia przy wpisach '+w.zdjecia+', awatary '+w.awatary+(w.odrzucone?', nieużyte pliki (nie JPEG albo ponad 1 MiB) '+w.odrzucone:'')+(w.brakZdjec?'\nBrakuje plików zatwierdzonych zdjęć: '+w.brakZdjec+'. Pobierz je jeszcze raz.':''))
   }},
-  wczytaj:{uzycie:'<paczka> <bazy One> <kopie> [--wlasciciel <profil>] [--fala <plik>] [--obrazy <katalog>] [--godziny przesuniete|poprawne]',opis:'dopisuje do One tylko różnice i od razu je rozlicza',async fn(skad,bazy,kopie){
+  wczytaj:{uzycie:'<paczka> <bazy One> <kopie> [--wlasciciel <profil>] [--fala <plik>] [--obrazy <katalog>] [--godziny przesuniete|poprawne] [--wpisy <plik>]',opis:'dopisuje do One tylko różnice i od razu je rozlicza',async fn(skad,bazy,kopie){
     const paczka=czytajPaczke(skad),lista=fala()
     // Najpierw rejestr usunięć, potem kopia tego, co już jest. Kto usunął konto w One, nie wraca z paczki.
     przedStartem({katalog:bazy,kopie,klucz})
     const kopia=ludzie(bazy)?zrobKopie({pliki:plikiW(bazy),cel:kopie,powod:'przed-przejsciem',klucz}).nazwa:null
-    const w=await wczytaj({paczka,katalog:bazy,wlasciciel:opcje.wlasciciel===undefined?null:profil(opcje.wlasciciel),fala:lista,godziny:godziny(),odczytajMedia:opcje.obrazy===undefined?undefined:otworzObrazy(opcje.obrazy),zglos:t=>console.error(t)})
+    const w=await wczytaj({paczka,katalog:bazy,wlasciciel:opcje.wlasciciel===undefined?null:profil(opcje.wlasciciel),fala:lista,godziny:godzinyWpisow(),odczytajMedia:opcje.obrazy===undefined?undefined:otworzObrazy(opcje.obrazy),zglos:t=>console.error(t)})
     const r=rozlicz({paczka,katalog:bazy,fala:lista&&new Set(lista)})
     return wynik(r.ok,(kopia?'Kopia sprzed wczytania: '+kopia+'\n':'')+'Nowe osoby '+w.osoby.nowe+', biegi w dziennikach '+w.dziennik.zapisane+', czeka na decyzję o trenerze '+w.osoby.czekaNaDecyzje+
       (w.uwagi.pytania.pytan?'\nPytania „czy to ten sam trening”: '+w.uwagi.pytania.pytan+' u osób '+w.uwagi.pytania.osob+'. Zobaczą je w Moim koncie.':'')+
+      (w.uwagi.niepewneDni.length?'\nDzień niepewny: '+w.uwagi.niepewneDni.length+' treningów z zegarka tuż po północy. Zostały przy dniu ze starej aplikacji. Aby zmienić, wczytaj do pustych baz z --wpisy:'+w.uwagi.niepewneDni.map(x=>'\n  '+x.id+' '+x.zapisany+' albo '+x.miejscowy+(x.innyTydzien?', inny tydzień':'')).join(''):'')+
       w.uwagi.zmienioneWyniki.map(x=>'\nW starej bazie zmieniła się suma zakończonej akcji '+x.akcja+': było '+x.bylo/1000+' km, jest '+x.jest/1000+' km. One zostaje przy wyniku z końca akcji.').join('')+
       (opcje.obrazy===undefined?'':'\nZdjęcia przy wpisach '+w.uwagi.obrazy.zdjecia+', awatary do oceny moderatora '+w.uwagi.obrazy.awatary+(w.uwagi.obrazy.brakZdjecia+w.uwagi.obrazy.pominiete?', bez pliku albo nieczytelne '+(w.uwagi.obrazy.brakZdjecia+w.uwagi.obrazy.pominiete):''))+
       (w.ksiega.zniknely.length?'\nW starej aplikacji skasowano od poprzedniego razu: '+w.ksiega.zniknely.length+'. W One nic nie znika samo.':'')+'\n'+opis(r))

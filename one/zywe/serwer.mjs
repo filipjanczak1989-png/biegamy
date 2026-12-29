@@ -57,7 +57,7 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   // Kod z aplikacji liczymy przy każdym pytaniu, bo żyje pół minuty.
   const osobyProbne=()=>trasa(konta.filter(k=>!g.usuniete(k.konto)).map(k=>({...k,kod:totp(k.totp,Date.now())})))
   const wspolna=tozsamosc(g,dane,{beta:'Laboratorium',osobyProbne:budowa||telefon?null:osobyProbne,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
-    osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>{http?.wnetrze.ulica?.przedUsunieciem(k);return zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}}),
+    osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>{return zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}}),
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:telefon?[telefon]:[...(testowy?[testowy]:[]),dostawca],laboratorium:true})})
   // Zasady są tu do przeczytania jako projekty, z miejscami do uzupełnienia. Nikt ich nie przyjmuje, bo nie są jeszcze zatwierdzone.
   wspolna.publiczne=publiczne({podglad:true,zasady:dokumenty()})

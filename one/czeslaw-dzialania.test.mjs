@@ -205,7 +205,7 @@ test('reguły działań na podanych odczytach: konsekwencje z planu, formy i sta
   assert.equal(await r('Dodaj zawody Bieg X 2027-05-01 10 km',{},{rola:'trener',cel:'ania'}),null)
   w=await r('Zleć interwały 8 km w piątek',{'plan-tygodnia':PLAN,forma:FORMA},{rola:'trener',cel:'ania'})
   assert.deepEqual(w.dane,{cel:'ania',data:'2026-12-25',typ:'Interwały',metry:8000,wersja:3})
-  assert.match(w.konsekwencje.map(c=>c.tekst).join(' '),/Średnia zawodnika z ostatnich pełnych tygodni to 40 km\..*One zgłasza u zawodnika: szybki wzrost kilometrów/)
+  assert.match(w.konsekwencje.map(c=>c.tekst).join(' '),/Średnia zawodnika z ostatnich pełnych tygodni to 40 km\..*W danych zawodnika widać: szybki wzrost kilometrów/)
   // Studio: jedna sala wystarcza bez nazwy, przy dwóch Wiesław pyta; zajęcia o tej samej godzinie w tej samej sali są nazwane.
   const studio={stanowiska:{stanowiska:[],miejsca:[{id:'a',nazwa:'Sala główna'}]},grafik:{zajecia:[{nazwa:'Siła',godzina:'18:30',miejsce:'a',limit:8,zapisanych:2}]}}
   w=await r('Dodaj zajęcia Joga o 18:30, 10 miejsc',studio,{rola:'wlasciciel'})

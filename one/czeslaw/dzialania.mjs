@@ -313,7 +313,7 @@ const DZIALANIA=[
     const sr=f?.profil?.metryTygodnia
     if(sr>0&&widzi(p,data))k.push(F('Średnia zawodnika z ostatnich pełnych tygodni to '+km(sr)+'.'))
     if(mocny(typ))k.push(...sasiedzi(p,data))
-    for(const s of f?.sygnaly??[])if(['szybki wzrost kilometrów','zmęczenie wyraźnie nad formą'].includes(s.rodzaj))k.push(H('One zgłasza u zawodnika: '+s.rodzaj+'. Dodatkowa jednostka zwiększy obciążenie.'))
+    for(const s of f?.sygnaly??[])if(['szybki wzrost kilometrów','zmęczenie wyraźnie nad formą'].includes(s.rodzaj))k.push(H('W danych zawodnika widać: '+s.rodzaj+'. Dodatkowa jednostka zwiększy obciążenie.'))
     return {narzedzie:'zlec-trening',dane:{cel,data,typ,metry,wersja:p.wersje?.trener??0},konsekwencje:k}
   }},
   {wzor:/\b(zapisz|dodaj|zanotuj)\w* notatk/,role:['trener'],cel:true,async przygotuj(t,d,{dzis,cel,tekst}){

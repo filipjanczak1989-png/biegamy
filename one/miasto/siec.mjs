@@ -32,7 +32,7 @@ const zapisz=(db,fn)=>{
  try{const r=fn();db.exec('COMMIT');return r}
  catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
 }
-export function dzielnice(db,{p,rodzaje,znak,opis}){
+export function dzielnice(db,{p,rodzaje,znak,opis,zglos}){
  tabeleAkcji(db)
  db.exec(`CREATE TABLE IF NOT EXISTS heritage_ulice(org TEXT,id TEXT,slot INTEGER,nazwa TEXT,stan TEXT,wersja INTEGER,dane TEXT,hist TEXT,PRIMARY KEY(org,id),UNIQUE(org,slot),UNIQUE(org,nazwa));
  CREATE TABLE IF NOT EXISTS heritage_etapy_ulicy(org TEXT,id TEXT,etap INTEGER,kiedy INTEGER,PRIMARY KEY(org,id,etap));
@@ -54,7 +54,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
  })
  const soul=opis.soul?dusza(db,{p,rodzaje,wymagaj,pola,czytaj,okno}):null
  const profil=soul&&opis.identity?identity(db,{wymagaj,p,rodzaje,demo:opis.archiwumDemo===true,organizacja:opis.org,obsada:opis.obsada,spotkanie:opis.spotkanie}):null
- const silnik=u=>ulicaOne(db,{p,rodzaje,znak,filtr:soul?.filtr,ulica:{org:u.org,id:u.id,nazwa:JSON.parse(u.dane).nazwa,okno:okno(JSON.parse(u.dane)),wersja:u.wersja}})
+ const silnik=u=>ulicaOne(db,{p,rodzaje,znak,zglos,filtr:soul?.filtr,ulica:{org:u.org,id:u.id,nazwa:JSON.parse(u.dane).nazwa,okno:okno(JSON.parse(u.dane)),wersja:u.wersja}})
  const jawny=(u,k)=>{
   const w=silnik(u).akcje(k)
   if(w.udzial.osob<3||w.raport?.stan!=='otwarte'){
@@ -191,7 +191,6 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
    const u=uczestnictwo(k.konto).filter(a=>!soul||a.id===(opcje.nastepna??opcje.domyslna)).find(a=>a.org===k.org&&a.stan==='otwarta'&&rozlicz(okno(JSON.parse(a.dane)),[],Date.now()).stan==='otwarte')
    return u?jawny(u,k):null
   },
-  przedZamknieciem(konto){for(const a of uczestnictwo(konto))silnik(a).przedZamknieciem(konto)},
   przedUsunieciem(konto){for(const a of uczestnictwo(konto))silnik(a).przedUsunieciem(konto)}
  }
 }

@@ -108,20 +108,21 @@ async function rekord(t,daj){
   if(!a)return null
   const wynik='Rekord na '+x.dystans+': '+czas(a.czas)+(a.dzien?' ('+a.dzien+')':'')
   if(zrodlo){
-    const klasy=(await daj('rekordy-pelne'))?.dystanse.find(y=>y.nazwa===x.dystans)?.klasy??{},k=Object.values(klasy).find(y=>Math.round(y.setne/100)===a.czas)?.zrodlo
+    const klasy=(await daj('rekordy-pelne'))?.dystanse.find(y=>y.nazwa===x.dystans)?.klasy??{},k=Object.values(klasy).find(y=>y.setne===Math.round(a.czas*100))?.zrodlo
     return lok(wynik+'. '+({zawody:'To wynik z zawodów.',wpisany:'To wynik wpisany ręcznie.',trening:'To wynik z całego treningu.',odcinek:'To odcinek treningu.','bieżnia':'To wynik z bieżni mechanicznej.'}[k]??'Skąd pochodzi, zobaczysz w „Forma i analiza”.'))
   }
   if(ponizej){
-    const prog=czasZ(t)
+    // „Poniżej 1:45 w półmaratonie” to godziny i minuty. Minuty i sekundy na tym dystansie nie mają sensu.
+    const zapis=czasZ(t),prog=zapis&&/\b\d{1,2}:\d{2}\b(?!:)/.test(t)&&(METRY[x.dystans]??0)/zapis>8?zapis*60:zapis
     return prog?lok((a.czas<prog?'Tak. ':'Nie. ')+wynik+(a.czas<prog?'.':', brakuje '+czas(a.czas-prog)+'.')):null
   }
   if(wCel){
     const s=await daj('starty'),cel=(s?.starty??[]).filter(y=>y.dzien>=s.dzis&&y.cel&&Math.abs(y.metry-(METRY[x.dystans]??0))<=y.metry*.02).sort((p,q)=>p.dzien<q.dzien?-1:1)[0]
     if(!cel)return lok(wynik+'. Celu czasowego na ten dystans nie masz zapisanego. Dopiszesz go w „Starty”.')
     const o=a.czas-cel.cel
-    return lok(wynik+', czyli '+a.czas+' s. Cel na '+cel.nazwa+': '+czas(cel.cel)+', czyli '+cel.cel+' s. '+(o>0?'Do poprawienia '+czas(o)+', czyli '+o+' s.':'Ten cel masz już zrobiony.'))
+    return lok(wynik+', czyli '+lp(a.czas,2)+' s. Cel na '+cel.nazwa+': '+czas(cel.cel)+', czyli '+cel.cel+' s. '+(o>0?'Do poprawienia '+czas(o)+', czyli '+lp(o,2)+' s.':'Ten cel masz już zrobiony.'))
   }
-  return lok(wSek?wynik+', czyli '+a.czas+' s.':wynik+'.')
+  return lok(wSek?wynik+', czyli '+lp(a.czas,2)+' s.':wynik+'.')
 }
 // 5. Rok i miesiące obok siebie.
 const MIESIACE=[['stycz','Styczeń'],['lut(y|ego|ym)','Luty'],['mar(zec|ca|cu)','Marzec'],['kwie(cien|tnia|tniu)','Kwiecień'],['maj(a|u)?\\b','Maj'],['czerw(iec|ca|cu)','Czerwiec'],['lip(iec|ca|cu)','Lipiec'],['sierp','Sierpień'],['wrze(sien|snia|sniu)','Wrzesień'],['pazdziernik','Październik'],['listopad','Listopad'],['grud','Grudzień']]

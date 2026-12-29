@@ -26,6 +26,7 @@ import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,po
 import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
 import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {pytanieOOkres} from './okresy.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
@@ -332,6 +333,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // O czym była mowa i słowa człowieka przed dopełnieniem z rozmowy: „A jakie przerwy?” dotyczy treningu sprzed chwili.
         daj.watek=rozm.watek??null
         daj.slowa=rozm.slowa
+        daj.okres=rozm.okres??null
         // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
         // Ból ma pierwszeństwo przed planem, formą i każdą prośbą o zmianę.
         const bol=o.dzialania?objawy(T,k.rola!=='zawodnik')??objawy(oryginal,k.rola!=='zawodnik'):null
@@ -620,6 +622,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const prosba=!poprzednia||czesciPytania.length>1?null:!poprzednia.gotowa?await dokoncz(poprzednia,p,mowa,dzis,sprawdz):swieze.length?await popraw(poprzednia,p,mowa,dzis,sprawdz):null
         const rozm=prosba?{kanon:prosba.kanon,temat:null,kiedy:null,tryb:null,zKontekstu:true,prosba:true,zamiast:prosba.obok?[]:poprzednia.gotowa?swieze.map(x=>x.id):poprzednia.zamiast}:dopelnij(temat??p,stan,dzis),oryginal=prosba?.oryginal??temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
+        // „A tydzień wcześniej?”, „a najdłuższy?”: okres i miara z poprzedniej odpowiedzi, bez liczb.
+        const okres=q.osobowosc==='asystent'&&cel===null&&!prosba&&!temat?pytanieOOkres(p,dzis,stan?.okres):null
+        if(okres){rozm.okres=okres;delete rozm.dopytaj;if(okres.zRozmowy)Object.assign(rozm,{kanon:p,temat:null,tryb:null,zKontekstu:true})}
         rozm.watek=stan?.watek??null
         rozm.wariant=stan?.wariant
         rozm.slowa=plaski(p)
@@ -664,10 +669,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const przed=stan
         stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
         if(w.prosba)stan.prosba=w.prosba
+        const padl=w.okres??(rozm.okres?.zReguly&&w.zrodlo==='lokalna'?rozm.okres:null)
+        if(padl){const {od,do:doDnia,typ,trwa,ile,dni,miara}=padl;stan.okres={od,do:doDnia,typ,trwa,ile,dni,miara:miara==='porownanie'?'km':miara}}
+        else if(w.slowko||w.pusta||w.zrodlo==='brak')stan.okres=przed?.okres
         // Zdanie, które da się zadać jeszcze raz: tylko pytanie tematu albo dzień planu, nigdy słowa człowieka.
         stan.pytanie=w.slowko?przed?.pytanie??null:w.propozycja||w.zrodlo==='brak'||w.dopytanie?null:stan.temat==='plan-dnia'?pytanieODzien(stan.watek,dzis):rozm.temat?TEMATY[rozm.temat].pytanie:null
         stan.slowka=w.slowko?(przed?.slowka??0)+1:0
-        for(const pole of ['prosba','slowko'])delete w[pole]
+        for(const pole of ['prosba','slowko','okres'])delete w[pole]
         // Do dopytań „rozwiń”, „skąd to wiesz” i „wróćmy do poprzedniego tematu”: kod pojęcia i nazwy źródeł, nigdy liczby. Po odpowiedzi o zdrowiu nic z tego nie zostaje.
         if(!w.zdrowie){
           stan.pojecie=rozm.pojecie

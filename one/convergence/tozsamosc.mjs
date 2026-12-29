@@ -48,8 +48,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   let obiekt=()=>null
   // Jedna nazwa osoby. Kto w społeczności występuje pod nazwą konta, po jej zmianie ma tę samą także tam. Pseudonimu wybranego osobno nie ruszamy.
   let poNazwie=()=>null
-  // Ostatnia chwila przed zamknięciem konta przez samą osobę, gdy jej dane dają się jeszcze przeczytać (heritage/ulica-one.mjs).
-  let przedZamknieciem=null
+  // Zachowanie wkładu osoby przed skasowaniem jej danych. Gdy serwer zapowie, że to zrobi, czyszczenie czeka na jego gotowość. Bez tego usunięcie
+  // przerwane zatrzymaniem serwera kończyło się przy starcie, zanim ulica istniała, i jej kilometry przepadały (29.12.2026).
+  let odejscie=()=>{},czekaNaSerwer=false
   // Relacja i zgody każdej osoby, policzone przy ostatniej zmianie. Zmiana w jednym klubie nie każe czytać zgód wszystkich pozostałych.
   const pamiec=new Map(),pakietyOne=new Map()
   function dane(wizyty,tylko=null,konta=[]){
@@ -80,7 +81,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     if(zalegle)dokoncz()
   }
   function dokoncz(){
-    osobowe?.dokoncz(zapomnij)
+    if(czekaNaSerwer)return
+    osobowe?.dokoncz(zapomnij,odejscie)
     glowa=g.glowa()
     zalegle=!!osobowe?.zalegle()
   }
@@ -462,7 +464,6 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')
         wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')
         a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})
-        przedZamknieciem?.(konto)
         g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},q.klucz)
         a.wylogujKonto(konto)
         odswiez()
@@ -501,7 +502,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},wstrzymajCzyszczenie(){czekaNaSerwer=true},podlaczOdejscie(f){odejscie=f;czekaNaSerwer=false;if(surowa)dokoncz()},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

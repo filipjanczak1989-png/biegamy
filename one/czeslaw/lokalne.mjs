@@ -2,7 +2,8 @@
 // z pola, które przyszło z serwera sesją pytającego. Czego w danych nie ma, tego Wiesław nie mówi: zwraca null i silnik idzie dalej.
 export const plaski=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase()
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km'
-export const czas=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,dwa=n=>String(n).padStart(2,'0');return h?h+':'+dwa(m)+':'+dwa(r):m+':'+dwa(r)}
+// Setne tylko tam, gdzie wynik je ma: 1:44:59,12.
+export const czas=t=>{const setne=Math.round(t*100),s=Math.floor(setne/100),h=Math.floor(s/3600),m=Math.floor(s%3600/60),dwa=n=>String(n).padStart(2,'0'),r=s%60,u=setne%100?','+dwa(setne%100):'';return (h?h+':'+dwa(m)+':'+dwa(r):m+':'+dwa(r))+u}
 export const dni=(od,doDnia)=>Math.round((Date.parse(doDnia)-Date.parse(od))/86400000)
 const kilka=n=>n%10>=2&&n%10<=4&&(n%100<12||n%100>14)
 const osob=n=>n===1?'1 osoba':n+(kilka(n)?' osoby':' osób')

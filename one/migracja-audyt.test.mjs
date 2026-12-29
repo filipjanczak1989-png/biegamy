@@ -83,7 +83,7 @@ test('plik licznika mówi o nadwyżce, a usuwa ją dopiero po decyzji dyrektora 
   await wczytaj({paczka:paczka(),katalog,zegar,wlasciciel:ath('trener')})
   const n=(powtorzenia='zostaw')=>licznik({paczka:paczka(),katalog,zegar,powtorzenia})
   const przedOdp=n('wylacz')
-  assert.deepEqual([przedOdp.raport.nadwyzka.potwierdzone,przedOdp.raport.nadwyzka.czekaja,przedOdp.raport.nadwyzka.czekajaKm],[0,1,4.26],'bez odpowiedzi nic nie wypada z sumy')
+  assert.deepEqual([przedOdp.raport.nadwyzka.potwierdzone,przedOdp.raport.nadwyzka.czekaja,przedOdp.raport.nadwyzka.czekajaKm],[0,1,4.257],'bez odpowiedzi nic nie wypada z sumy')
   s.pg.zapytaj(przedOdp.sql);assert.equal(Math.round((naLiczniku()-przed)*1000),8514)
   const o=otworzOne(katalog,{zegar}),{DatabaseSync}=await import('node:sqlite'),db=new DatabaseSync(o.pliki.klub,{readOnly:true}),k=db.prepare('select konto from dawne_osoby where zrodlo=?').get(ath('ala')).konto
   db.close()
@@ -95,10 +95,29 @@ test('plik licznika mówi o nadwyżce, a usuwa ją dopiero po decyzji dyrektora 
   o.p.zamknij(id);o.zamknij()
   const zostaw=n()
   assert.equal(zostaw.raport.doDecyzji.ukryteWOne.length,2)
-  assert.deepEqual([zostaw.raport.nadwyzka.potwierdzone,zostaw.raport.nadwyzka.potwierdzoneKm,zostaw.raport.nadwyzka.czekaja],[1,4.26,0])
+  assert.deepEqual([zostaw.raport.nadwyzka.potwierdzone,zostaw.raport.nadwyzka.potwierdzoneKm,zostaw.raport.nadwyzka.czekaja],[1,4.257,0])
   s.pg.zapytaj(zostaw.sql);assert.equal(Math.round((naLiczniku()-przed)*1000),8514,'domyślnie publiczny licznik zostaje bez zmian')
   for(let i=0;i<2;i++){s.pg.zapytaj(n('wylacz').sql);assert.equal(Math.round((naLiczniku()-przed)*1000),4257,'po decyzji jeden bieg, także po powtórzeniu')}
   assert.equal(Number(s.pg.zapytaj(`select count(*) n from public.training_logs where id='${uid(990002)}' and distance_km=4.257`)[0].n),1,'wpis człowieka zostaje')
   assert.throws(()=>n('usun'),/zostaw albo wylacz/)
+  usun()
+})
+// RC6-01: jeden bieg z zegarka, z ręki i ze Stravy. Po rozstrzygnięciu przez zawodnika stary licznik nadal ma 12 771 m, dopóki dyrektor nie zdecyduje o wyłączeniu.
+test('trzy kopie jednego biegu: po odpowiedzi zawodnika i decyzji dyrektora licznik schodzi z 12 771 m do 4257 m, a zapisy zostają',{skip:pomin,timeout:120000},async()=>{
+  const naLiczniku=()=>Number(s.pg.zapytaj("select public.akcja_km_okna(id,start,(now() at time zone 'Europe/Warsaw')::date) km from public.akcje where slug='dla-fabianka'")[0].km),przed=naLiczniku()
+  for(const [i,zr] of ['zegarek','reka','strava'].entries())wpis(990001+i,zr,'2026-12-18T08:00Z')
+  const katalog=s.nowy(),paczka=()=>s.eksportuj(T).paczka,zegar=()=>T+MIN
+  await wczytaj({paczka:paczka(),katalog,zegar,strava:'prywatnie',wlasciciel:ath('trener')})
+  const n=(powtorzenia='zostaw')=>licznik({paczka:paczka(),katalog,zegar,powtorzenia}),{raport}=n()
+  assert.deepEqual([raport.nadwyzka.potwierdzone,raport.nadwyzka.czekaja,raport.nadwyzka.czekajaKm],[0,2,8.514],'przed odpowiedzią: ile czeka, co do metra')
+  const o=otworzOne(katalog,{zegar}),{DatabaseSync}=await import('node:sqlite'),db=new DatabaseSync(o.pliki.klub,{readOnly:true}),k=db.prepare('select konto from dawne_osoby where zrodlo=?').get(ath('ala')).konto
+  db.close()
+  const id=o.p.otworz(k,'biegamy','zawodnik'),pytaj=q=>o.historia.polecenie(id,o.p.kontekst(id).rewizja,q),{lista,wersja}=await pytaj({typ:'pytania'}),p=lista.find(p=>p.dzien==='2026-12-18')
+  await pytaj({typ:'powtorzenia',wersja,odpowiedzi:[{nr:p.nr,licza:p.podpowiedz}]})
+  o.p.zamknij(id);o.zamknij()
+  s.pg.zapytaj(n().sql);assert.equal(Math.round((naLiczniku()-przed)*1000),12771,'bez decyzji publiczny licznik się nie zmienia')
+  assert.deepEqual([n().raport.nadwyzka.potwierdzone,n().raport.nadwyzka.potwierdzoneKm],[2,8.514])
+  for(let i=0;i<2;i++){s.pg.zapytaj(n('wylacz').sql);assert.equal(Math.round((naLiczniku()-przed)*1000),4257,'po decyzji jeden bieg, także po powtórzeniu')}
+  assert.equal(Number(s.pg.zapytaj(`select count(*) n from public.training_logs where id::text >= '${uid(990001)}' and id::text <= '${uid(990003)}' and distance_km=4.257`)[0].n),3,'trzy zapisy zostają')
   usun()
 })

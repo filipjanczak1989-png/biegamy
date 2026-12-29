@@ -1,4 +1,4 @@
-:root[data-identity] main:has(.bi)>:not(:has(.bi),.bi){display:none!important}
+:root[data-identity] main:has(>.bi:not([hidden]),>:not([hidden]) .bi)>:not(:has(.bi),.bi){display:none!important}
 :root[data-identity] main .so-scena:has(.bi){max-width:1180px;width:100%;margin:auto;grid-column:1/-1}
 :root[data-identity] main .bi{
  --ink:#faf7ed;--bg:#0e1925;--pad:#192b39;--edge:#476071;--hi:#ffab65;

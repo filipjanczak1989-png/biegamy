@@ -77,7 +77,9 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         klik(p, 'Sprawdź bieg')
         c.set_offline(True)
         klik(p, 'Zapisz bieg ręczny')
-        expect(p.locator('.pf-odzysk h1')).to_have_text('Zapis niepotwierdzony')
+        # Od 1.3.7: padł już odczyt wersji, więc nic nie wyszło z telefonu. Formularz zostaje na ekranie z polami.
+        expect(p.locator('aside').first).to_contain_text('Nic nie zostało wysłane')
+        expect(p.locator('[data-pole=dystans]:visible').first).to_have_value('7.31')
         for ile, po in [(310, '310 s'), (3300, 'godzinie')]:
             p.clock.fast_forward(ile * 1000)
             p.wait_for_timeout(400)

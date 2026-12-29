@@ -46,7 +46,7 @@ export function zbierz(d,sport,analiza){
  const dodaj=(a,nazwa,rodzaj='Kamień milowy')=>{if(a)chwile.push({...a,nazwa,rodzaj})}
  dodaj(lista[0],'Pierwszy trening')
  const biegi=lista.filter(x=>x.typ==='Bieg')
- for(const [m,n] of [[1000,'kilometr'],[5000,'5 km'],[10000,'10 km'],[21098,'półmaraton'],[42195,'maraton'],[42196,'ultra']])
+ for(const [m,n] of [[1000,'kilometr'],[5000,'5 km'],[10000,'10 km'],[21097,'półmaraton'],[42195,'maraton'],[42196,'ultra']])
   dodaj(biegi.find(x=>x.metry>=m),'Pierwszy próg · '+n)
  dodaj(lista.find(a=>a.typ==='Rower'),'Pierwszy rower')
  dodaj(lista.find(a=>a.start),'Pierwsze zawody')

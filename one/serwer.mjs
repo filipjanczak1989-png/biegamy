@@ -50,6 +50,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Inteligentna siłownia: nowe rodzaje danych czekają na danych zmyślonych, aż opisze je polityka prywatności (moduly.mjs, zapowiedz).
   uslugi.studioOs?.otworzSilownie(!!tozsamosc&&!moduly.polecenie('studioOs:silownia'))
   const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined)
+  // Dane usuniętych osób znikają dopiero, gdy ulica potrafi zachować ich wkład, także przy starcie po przerwanym usuwaniu.
+  if(ulica&&tozsamosc)tozsamosc.wstrzymajCzyszczenie()
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   // Samo One działa bez checkoutu Heritage. Gdy host podaje bazę, brak adaptera zatrzymuje start.
   const pliki=new Map(podstawowe)
@@ -72,13 +74,12 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const profilDnia=director&&tozsamosc?.laboratorium&&bazaHeritage?globalThis.crypto.randomUUID():null
   if(profilDnia)pliki.set('/mowa.mjs','mowa.mjs')
   const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?(Array.isArray(ulica.opis.siec)
-    ?wymagany('./miasto/siec.mjs').dzielnice(bazaHeritage,{p,rodzaje,...ulica})
-    :wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak})):null
+    ?wymagany('./miasto/siec.mjs').dzielnice(bazaHeritage,{p,rodzaje,zglos:e=>diagnostyka?.zglos(e,{typ:'udzialUlica'}),...ulica})
+    :wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak,zglos:e=>diagnostyka?.zglos(e,{typ:'udzialUlica'})})):null
   if(zywaUlica?.identity)pliki.set('/miasto/identity.css','miasto/identity.css')
   if(zywaUlica?.soul)pliki.set('/miasto/soul.css','miasto/soul.css')
   if(zywaUlica?.siec)pliki.set('/miasto/sieci.css','miasto/sieci.css')
-  // Gdy tego przeliczenia nie da się zrobić, usunięcie konta i tak idzie dalej: do sumy trafi liczba z poprzedniego.
-  tozsamosc?.podlaczZamkniecie?.(konto=>{try{zywaUlica?.przedZamknieciem(konto)}catch(e){diagnostyka?.zglos(e,{typ:'udzialUlica'})}})
+  if(ulica&&tozsamosc)tozsamosc.podlaczOdejscie(konto=>zywaUlica?.przedUsunieciem(konto))
   // Wyprawy, drużyny i Arena World: wyłącznie laboratorium (moduly.mjs). Poza nim nie powstają nawet tabele.
   const atlas=bazaHeritage&&(!tozsamosc||tozsamosc.laboratorium)&&!moduly.polecenie('atlas')
   function archiwumWorld(s){

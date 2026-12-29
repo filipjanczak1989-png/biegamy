@@ -50,8 +50,8 @@ test('RC2-03: wynik z zawodów z Rekordów jest także w podsumowaniu zawodnika 
   await ok('zapiszTeczke',{rodzaj:'wynik',id:ID(1),wersja:0,dane:{metry:10000,setne:255012,dzien:'2026-12-10',zrodlo:'zawody',nazwa:'Bieg Majowy'}},x.ania)
   assert.equal((await ok('rekordyOsoby',{},x.ania)).dystanse[0].klasy.zawody.zyciowy.setne,255012)
   for(const a of await x.obie()){
-    assert.deepEqual(x.dystans(a,'10 km').wyniki,[{skad:'zawody',czas:2551,dzien:'2026-12-10',metry:10000,nazwa:'Bieg Majowy'}])
-    assert.equal(a.prognozy.find(p=>p.dystans==='półmaraton').zrodlo.czas,2551)
+    assert.deepEqual(x.dystans(a,'10 km').wyniki,[{skad:'zawody',czas:2550.12,dzien:'2026-12-10',metry:10000,nazwa:'Bieg Majowy'}])
+    assert.equal(a.prognozy.find(p=>p.dystans==='półmaraton').zrodlo.czas,2550.12)
   }
 })
 

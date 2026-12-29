@@ -18,8 +18,8 @@ export const wynikMozliwy=(metry,setne)=>Number.isSafeInteger(setne)&&setne>0&&m
 export const SKROT={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
 const SKAD={zawody:'zawody',wpisany:'wpisany',trening:'dziennik',odcinek:'odcinek'}
 export function skrot(wyniki){
-  // Pełne sekundy zaokrąglamy w górę, tak jak w wynikach biegów ulicznych. Setne widać w pełnych rekordach.
-  const l=wyniki.flatMap(w=>Object.entries(SKROT).filter(([,m])=>naDystansie(w.metry,m)).map(([dystans])=>({dystans,klasa:ZRODLA[w.zrodlo].klasa,luzno:w.luzno,skad:SKAD[w.zrodlo]??w.zrodlo,setne:w.setne,czas:Math.ceil(w.setne/100),dzien:w.dzien??null,...(w.zrodlo==='wpisany'?{}:{metry:w.metry}),...(w.nazwa&&w.zrodlo!=='trening'?{nazwa:w.nazwa}:{})})))
+  // Wynik z setnymi zostaje z setnymi wszędzie. Zaokrąglony w górę 1:44:59,12 stawał się 1:45:00, choć osoba zeszła poniżej 1:45 (RC6-05, 29.12.2026).
+  const l=wyniki.flatMap(w=>Object.entries(SKROT).filter(([,m])=>naDystansie(w.metry,m)).map(([dystans])=>({dystans,klasa:ZRODLA[w.zrodlo].klasa,luzno:w.luzno,skad:SKAD[w.zrodlo]??w.zrodlo,setne:w.setne,czas:w.setne/100,dzien:w.dzien??null,...(w.zrodlo==='wpisany'?{}:{metry:w.metry}),...(w.nazwa&&w.zrodlo!=='trening'?{nazwa:w.nazwa}:{})})))
   const naj=x=>x.sort((a,b)=>a.setne-b.setne||((a.dzien??'9')<(b.dzien??'9')?-1:1))[0],bez=({klasa,setne,luzno,...w})=>w
   const poza=l.filter(w=>['zawody','trening'].includes(w.klasa))
   return {kandydaci:poza.filter(w=>!w.luzno).map(bez),dystanse:Object.keys(SKROT).map(dystans=>{

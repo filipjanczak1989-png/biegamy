@@ -76,8 +76,12 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[],teczkaOsoby
   // Raport okresu obok poprzedniego. Trwający okres porównujemy z tą samą liczbą dni poprzedniego, a nie z całym.
   function raportOkresu(p,s,q){
     const {cel,...reszta}=q??{}
-    wymagaj(klucze(reszta,'rodzaj','dzien')&&['tydzien','miesiac'].includes(reszta.rodzaj)&&data(reszta.dzien)&&reszta.dzien<=dzis())
-    const z=plan.strona(p,s,cel),t=dzis(),[od,koniec]=granice(reszta.rodzaj,reszta.dzien),[pop,popKoniec]=granice(reszta.rodzaj,dodaj(od,-1)),trwa=koniec>t
+    // zakres: dowolne dni od–do, najwyżej trzy lata. Porównanie z tyloma samymi dniami tuż przed nimi.
+    const zakres=reszta.rodzaj==='zakres'
+    wymagaj(zakres?klucze(reszta,'rodzaj','od','do')&&data(reszta.od)&&data(reszta.do)&&reszta.od<=reszta.do&&reszta.do<=dzis()&&Date.parse(reszta.do)-Date.parse(reszta.od)<1100*86400000:
+      klucze(reszta,'rodzaj','dzien')&&['tydzien','miesiac'].includes(reszta.rodzaj)&&data(reszta.dzien)&&reszta.dzien<=dzis())
+    const z=plan.strona(p,s,cel),t=dzis(),[od,koniec]=zakres?[reszta.od,reszta.do]:granice(reszta.rodzaj,reszta.dzien),trwa=koniec>t
+    const [pop,popKoniec]=zakres?[dodaj(od,-1-Math.round((Date.parse(koniec)-Date.parse(od))/86400000)),dodaj(od,-1)]:granice(reszta.rodzaj,dodaj(od,-1))
     const stan=trwa?t:koniec,dni=Math.round((Date.parse(stan)-Date.parse(od))/86400000),oceny=rozmowy.oceny(z)
     const czesc=(a,b)=>{
       const wpisy=z.wpisy.filter(w=>w.dzien>=a&&w.dzien<=b),biegi=wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0).sort((x,y)=>y.metry-x.metry),o=oceny?.filter(x=>x.dzien>=a&&x.dzien<=b)

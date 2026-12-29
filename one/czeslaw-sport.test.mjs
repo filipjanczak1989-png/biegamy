@@ -149,7 +149,7 @@ test('forma przed startem: start dobrany do pytania, stan formy z One, najdłuż
   w=await zForma({stan:'policzona',dzis:{ctl:50,atl:50,tsb:0},dawniej:[]})
   assert.match(czesc(w,'hipoteza')[0],/^TSB nie jest ujemne/,'zero to nie minus')
   w=await zForma({stan:'policzona',dzis:{ctl:50,atl:85,tsb:-35},dawniej:[]},{sygnaly:[{rodzaj:'zmęczenie wyraźnie nad formą',tsb:-35,prog:-30}]})
-  assert.deepEqual(czesc(w,'hipoteza'),['One zgłasza: zmęczenie wyraźnie nad formą (TSB -35 przy progu -30).'])
+  assert.deepEqual(czesc(w,'hipoteza'),['W danych widać: zmęczenie wyraźnie nad formą (TSB -35 przy progu -30).'])
   for(const [forma,wzor] of [[{stan:'brak wpisów'},/nie ma wpisów/],[{stan:'za krótko',pelnaOd:'2027-01-10'},/od 2027-01-10: potrzebuje 42 dni/],[{stan:'cisza',ostatni:'2026-12-01'},/ostatni wpis w dzienniku jest z 2026-12-01/],[{stan:'braki',brakow:5},/5 wpisów nie ma rodzaju/]]){
     w=await zForma(forma)
     assert.match(czesc(w,'uwaga').join(' '),wzor)
@@ -190,15 +190,15 @@ test('interwały: najlepsze powtórzenie, rozrzut i kierunek tempa; kadencja i m
 test('kilometraż: ocenę daje sygnał One, Wiesław pokazuje tygodnie i mówi, czy sygnał w ogóle mógł zadziałać',async()=>{
   let w=await pytaj(PYTANIA[4],WSZYSTKO)
   assert.deepEqual(czesc(w,'fakt'),['Kilometry w ostatnich tygodniach: 40 km, 42 km, 44 km, 45 km, 46 km. Bieżący tydzień: 12 km (trwa).','Ostatni zamknięty tydzień wobec poprzedniego: +2%.'])
-  assert.deepEqual(czesc(w,'hipoteza'),['Sygnał szybkiego wzrostu w One jest cichy, więc w tych danych nie widzę zbyt szybkiego przyrostu.'])
+  assert.deepEqual(czesc(w,'hipoteza'),['Nie widzę, żeby kilometry rosły za szybko.'])
   w=await pytaj(PYTANIA[4],{forma:{...FORMA,sygnaly:[{rodzaj:'szybki wzrost kilometrów',metry:62000,srednia:44000},{rodzaj:'zmęczenie wyraźnie nad formą',tsb:-33,prog:-30}]}})
-  assert.match(czesc(w,'fakt').at(-1),/^One zgłasza szybki wzrost kilometrów: ostatnie 7 dni to 62 km przy średniej 44 km/)
+  assert.match(czesc(w,'fakt').at(-1),/^Kilometry rosną szybko: ostatnie 7 dni to 62 km przy średniej 44 km/)
   assert.equal(czesc(w,'hipoteza').length,2)
   assert.match(czesc(w,'rekomendacja')[0],/Omów z trenerem lżejszy tydzień/)
   // Za krótka historia: Wiesław nie mówi „jest dobrze”, tylko że sygnał nie mógł zadziałać.
   w=await pytaj(PYTANIA[4],{forma:{...FORMA,tygodnie:[tyg('2026-12-07',0,{dni:0}),tyg('2026-12-14',30000),tyg('2026-12-21',45000,{trwa:true})]}})
   assert.deepEqual(czesc(w,'hipoteza'),[])
-  assert.match(czesc(w,'uwaga')[0],/potrzebuje czterech kolejnych tygodni z biegami\. Masz 1/)
+  assert.match(czesc(w,'uwaga')[0],/po czterech kolejnych tygodniach z biegami\. Na razie masz 1/)
   w=await pytaj(PYTANIA[4],{forma:{...FORMA,tygodnie:[tyg('2026-12-14',0,{dni:0})]}})
   assert.deepEqual(w.czesci,[{rodzaj:'fakt',tekst:'W ostatnich tygodniach nie ma w dzienniku biegów z dystansem.'}])
 })
@@ -211,7 +211,7 @@ test('co omówić z trenerem: tematy z liczbami, a gdy danych nic nie niepokoi, 
   const cichy=okres({ile:2,metry:16000,punkty:120},{ile:2,metry:15000,punkty:110},{rodzaj:'tydzien'})
   cichy.okres.plan={jednostek:4,wykonane:4,niewykonane:0,brakDanych:0,przedNami:0}
   w=await pytaj(PYTANIA[5],{forma:FORMA,'okres:tydzien':cichy,starty:{dzis:DZIS,starty:[{nazwa:'Daleki',dzien:'2027-06-01',metry:10000}]}})
-  assert.deepEqual(czesc(w,'fakt'),['Nie widzę w danych niczego pilnego: sygnały One są ciche, a plan tygodnia jest rozliczony.'])
+  assert.deepEqual(czesc(w,'fakt'),['Nie widzę w danych niczego pilnego, a plan tygodnia jest rozliczony.'])
   // Start dokładnie na granicy 21 dni jest tematem, dzień dalej już nie.
   for(const [dzien,jest] of [['2027-01-13',true],['2027-01-14',false]]){
     w=await pytaj(PYTANIA[5],{forma:FORMA,'okres:tydzien':cichy,starty:{dzis:DZIS,starty:[{nazwa:'Graniczny',dzien,metry:10000}]}})
@@ -305,7 +305,7 @@ test('prawdziwy serwer: sześć pytań Dyrektora dostaje odpowiedź z danych One
   const o=await s.ok('raportOkresu',{rodzaj:'miesiac',dzien:DZIS},ania)
   assert.ok(odp[PYTANIA[1]].tresc.includes('obciążenie '+o.okres.obciazenie.punkty+' pkt')&&odp[PYTANIA[1]].tresc.includes('obciążenie '+o.poprzedni.obciazenie.punkty+' pkt'))
   assert.match(odp[PYTANIA[1]].tresc,/Rekord z tego miesiąca: 10 km 46:40 \(2026-12-06\)\./)
-  assert.match(odp[PYTANIA[4]].tresc,/Kilometry w ostatnich tygodniach: 56 km, 56 km, 56 km, 56 km, 56 km\..*Sygnał szybkiego wzrostu w One jest cichy/s)
+  assert.match(odp[PYTANIA[4]].tresc,/Kilometry w ostatnich tygodniach: 56 km, 56 km, 56 km, 56 km, 56 km\..*Nie widzę, żeby kilometry rosły za szybko/s)
   // Ostatni bieg to dzisiejsze interwały z pliku. Nie ma wcześniejszych biegów tego rodzaju, więc Wiesław nie porównuje tempa i nie zgaduje przyczyny.
   assert.match(odp[PYTANIA[0]].tresc,/Ostatni bieg: 2026-12-23, Interwały, 12 km, tempo 4:43\/km\..*nie widzę przyczyny.*mam 0, potrzebuję 2\)\. To obserwacje/s)
   assert.doesNotMatch(odp[PYTANIA[0]].tresc,/Hipoteza|Dzisiejszego biegu nie ma/)

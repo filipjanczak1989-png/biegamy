@@ -23,6 +23,7 @@ function nazwa(s){
 }
 const kmy=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const czasBiegu=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')
+const oTreningu=(b,pola)=>'Trening · '+kmy(b.metry)+(pola==='dystans'?'':' · '+czasBiegu(b.sekundy))
 export function bezpieczna(s){
   try{return nazwa(s)}catch{return 'Biegacz'}
 }
@@ -47,12 +48,24 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
     const ja=osoba(kto)
     const mozePisac=()=>aktywnosci(logi(org,kto,'pisanie',podmiot),zegar()).some(z=>z.metry>=1000&&
       z.typ.trim()!=='odpoczynek'&&!z.typ.startsWith('__badge__'))
-    function projekcja({zgloszenia,...dane}){return dane}
+    // zrodlo: z którego biegu powstał wpis i jaki wynik autor świadomie pokazał. Zna je tylko serwer. Autor dostaje samą zmianę: bieg wycofany albo nowy
+    // wynik. Sami nie ruszamy tego, co ktoś opublikował (Reality Check V, punkt 5). Bez odczytu dziennika niczego nie twierdzimy.
+    let biegi=null
+    function zmianaWyniku(p){
+      if(!p.zrodlo||p.autor!==kto||p.widok==='prywatny'||!Number.isSafeInteger(podmiot.migawka?.wersja))return null
+      biegi??=aktywnosci(podmiot.migawka.zmiany,zegar())
+      const b=biegi.find(z=>z.id===p.zrodlo.bieg)
+      if(!b)return p.zrodlo.wycofany?null:{wycofany:true,wersja:podmiot.migawka.wersja}
+      if(b.metry===p.zrodlo.metry&&(p.zrodlo.pola==='dystans'||b.sekundy===p.zrodlo.sekundy)&&!p.zrodlo.wycofany)return null
+      return {tresc:oTreningu(b,p.zrodlo.pola),wersja:podmiot.migawka.wersja}
+    }
+    function projekcja({zgloszenia,zrodlo,...dane}){return dane}
     function stan(ocen=true){
       const osoby=s.osoby.filter(o=>profil(o.id)).map(o=>({...o,nazwa:bezpieczna(o.nazwa),znajomy:znajomy(o.id),
         obserwuje:rel('obserwuj',kto,o.id),obserwujeMnie:rel('obserwuj',o.id,kto),
         otrzymane:rel('zapros',o.id,kto),wyslane:rel('zapros',kto,o.id)}))
-      const wpisy=s.wpisy.filter(widac).map(p=>({...projekcja(p),komentarze:p.komentarze.filter(k=>widoczny(k)&&profil(k.autor)).map(projekcja)}))
+      const zZmiana=p=>{const zmiana=zmianaWyniku(p);return zmiana?{zmiana}:{}}
+      const wpisy=s.wpisy.filter(widac).map(p=>({...projekcja(p),...zZmiana(p),komentarze:p.komentarze.filter(k=>widoczny(k)&&profil(k.autor)).map(projekcja)}))
       const moje=typ=>s.relacje.filter(r=>r.typ===typ&&r.od===kto).map(r=>r.id)
       const pojedynki=s.pojedynki.filter(d=>[d.od,d.do].includes(kto)&&profil(d.od)&&profil(d.do))
         .map(({zgodaAutora,zgodaAdresata,wyslano,wygasa,...d})=>d)
@@ -109,15 +122,31 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       if(typ==='post'||typ==='udostepnij'){
         sprawdz(zakres(podmiot).licz('wpisy')<10,429)
         sprawdz(widoki.includes(q.widok))
-        let tresc
+        let tresc,zrodlo
         if(typ==='udostepnij'){
           sprawdz(q.widok==='znajomi'&&q.zgoda===true&&q.wersja===podmiot.migawka?.wersja,409)
           const b=aktywnosci(podmiot.migawka.zmiany,teraz).find(z=>z.id===id)
           sprawdz(b&&b.metry>0&&['dystans','dystans-czas'].includes(q.pola)&&
             (q.pola==='dystans'||b.sekundy))
-          tresc='Trening · '+kmy(b.metry)+(q.pola==='dystans'?'':' · '+czasBiegu(b.sekundy))
+          tresc=oTreningu(b,q.pola)
+          zrodlo={bieg:b.id,metry:b.metry,sekundy:b.sekundy??null,pola:q.pola}
         }else tresc=tekst(q.tresc)
-        s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,rodzaj:typ==='post'?'tekst':'trening',tresc,widok:q.widok,komentarze:[]})
+        s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,rodzaj:typ==='post'?'tekst':'trening',tresc,widok:q.widok,komentarze:[],...(zrodlo?{zrodlo}:{})})
+        return
+      }
+      // Decyzja autora po korekcie albo wycofaniu biegu: wpis dostaje nowy wynik albo zostaje taki, jaki był. Cofnięcie i usunięcie działają jak dotąd.
+      if(typ==='poprawWynik'||typ==='zostawWynik'){
+        const p=s.wpisy.find(w=>w.id===id)
+        sprawdz(p?.autor===kto&&!p.ukryty,404)
+        sprawdz(q.wersja===podmiot.migawka?.wersja&&zmianaWyniku(p),409)
+        const b=biegi.find(z=>z.id===p.zrodlo.bieg)
+        if(typ==='poprawWynik'){
+          sprawdz(b&&b.metry>0,409)
+          p.tresc=oTreningu(b,p.zrodlo.pola)
+          p.rewizja=(p.rewizja??0)+1
+          p.edytowano=teraz
+        }
+        p.zrodlo={...p.zrodlo,...(b?{metry:b.metry,sekundy:b.sekundy??null,wycofany:false}:{wycofany:true})}
         return
       }
       if(['zglos','usun','komentarz','cofnij','usunKomentarz'].includes(typ)){

@@ -155,3 +155,14 @@ test('WIE-02: po restarcie serwera otwarta karta przywraca ostrożność, tylko 
   assert.match((await zapytaj('Co dziś mam w planie?',{...ostroznosc,poziom:'dolegliwosc'})).tresc,/800 70 2222/,'niższy poziom niczego nie skraca')
   for(const zle of [{poziom:'kryzys'},{...ostroznosc,poziom:'zmyslony'},{...ostroznosc,tekst:'x'}])assert.equal(await x.st('czeslaw',{tekst:'Cześć',miejsce:'ogolne',powierzchnia:'one',ostroznosc:zle},nowa),400)
 })
+test('po słowach o niechęci do życia zmęczenie i smutek prowadzą do człowieka, a nie do porady o bieganiu; ból kolana dostaje swoją odpowiedź po numerze',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),ania=await x.wejdz('ania'),pytaj=async tekst=>(await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},ania)).tresc
+  await pytaj('Nie chce mi się żyć')
+  for(const p of ['Nie mam siły','Jestem smutna']){
+    const w=await pytaj(p)
+    assert.match(w,/^Nie musisz być z tym w pojedynkę.*800 70 2222/s,p)
+    assert.doesNotMatch(w,/bieganie|trening/i,p)
+  }
+  const kolano=await pytaj('boli mnie kolano')
+  assert.match(kolano,/^Najpierw Ty\..*800 70 2222.*Nie biegnij z bólem/s)
+})
