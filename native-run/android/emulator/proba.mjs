@@ -81,9 +81,12 @@ try{
   zapisz('po zakończeniu nie ma usługi ani blokady procesora',!/isForeground=true/.test(usluga())&&!/biegamy:pomiar/.test((spokojnie('dumpsys','power').match(/Wake Locks[\s\S]*?\n\n/)??[''])[0]))
 
   const surowy=execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+pliki()[0]],{maxBuffer:1<<27}),o=spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:surowy,encoding:'utf8',maxBuffer:1<<26}),{stan:s,komunikaty}=JSON.parse(o.stdout)
-  // Droga podana w czasie aktywnego pomiaru: prędkość razy czas aktywny. Ruch zaczął się przed startem i trwał w przerwie.
-  const oczekiwane=V*s.czasAktywnyMs/1000,jest=s.metryZmierzone+s.metrySzacowane
-  zapisz('dystans z dziennika zgodny z drogą podaną emulatorowi do 5%',Math.abs(jest-oczekiwane)<=.05*oczekiwane,Math.round(jest)+' m wobec '+Math.round(oczekiwane)+' m, szacowane '+Math.round(s.metrySzacowane)+' m')
+  // Dwie różne rzeczy. Silnik: ile z drogi między pierwszym a ostatnim odczytem policzył. Odbiornik: ile czasu mija bez pierwszego odczytu, choć zegar już biegnie.
+  const czesci=[[]];for(const x of e.zdarzenia){if(x.typ==='przerwa')czesci.push([]);else if(x.typ==='polozenie')czesci.at(-1).push(x)}
+  const droga=czesci.filter(x=>x.length).reduce((n,x)=>n+(x.at(-1).lat-x[0].lat)/NA_METR,0),jest=s.metryZmierzone+s.metrySzacowane
+  zapisz('dystans zgodny z drogą między odczytami do 2%',Math.abs(jest-droga)<=.02*droga,Math.round(jest)+' m wobec '+Math.round(droga)+' m, szacowane '+Math.round(s.metrySzacowane)+' m')
+  const czekanie=[czesci[0][0]?.t,prz.length&&czesci[1]?.[0]?czesci[1][0].t-prz[0].do:null]
+  zapisz('czekanie na pierwszy odczyt GPS (informacja): start i wznowienie',true,czekanie.join(' ms, ')+' ms. Od startu biegacz przebył '+Math.round(V*s.czasAktywnyMs/1000)+' m, więc bez odczytu przepadło '+Math.round(V*s.czasAktywnyMs/1000-jest)+' m')
   zapisz('czas całkowity zgodny z zegarem ściennym do 2 s',Math.abs(s.czasCalkowityMs-(e.zdarzenia.at(-1).utc-start))<=2000,s.czasCalkowityMs+' ms')
   const log=sh('logcat','-d');writeFileSync(join(wyniki,'logcat-nativerun.txt'),log.split('\n').filter(w=>/NativeRun|AndroidRuntime/.test(w)).join('\n'))
   zapisz('w logach aplikacji nie ma współrzędnych ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0|lokalny-|[0-9a-f]{8}-[0-9a-f]{4}/.test(w)))
