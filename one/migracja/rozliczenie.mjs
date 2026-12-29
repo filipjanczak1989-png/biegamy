@@ -114,6 +114,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
         const inny=isRunType(l.training_type)?null:INNE.get(tekst(l.training_type).toLowerCase()),liczySie=!!inny&&r.dane.czas>0&&r.dane.czas<=172800&&Date.parse(l.logged_at)<=teraz
         sprawdz((r.dane.metry??0)===m&&tekst(l.training_type)===(r.dane.typ??'')&&(s===null||s===0||r.dane.czas===s),'zmieniona treść treningu',l.id)
         sprawdz(!r.dane.komentarz&&!r.dane.trener,'notatka po treningu w One',l.id)
+        sprawdz(!!r.dane.luzno===(l.casual_effort===true)&&(r.dane.wznios??0)===Number(l.elevation_gain??0),'zgubione podbiegi albo znacznik startu treningowego',l.id)
         if(run)b.staraKm+=m
         if(['dziennik','czeka','pytanie'].includes(r.stan)){
           const wersje=importy.get(k+'\n'+bieg?.dostawca+'\n'+bieg?.id)
@@ -130,6 +131,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
           if(!wersje){problem('bieg zniknął z dziennika',l.id);continue}
           uzyte.add(k+'\n'+bieg.dostawca+'\n'+bieg.id)
           const w=wersje[0]
+          sprawdz(!/strava/i.test((l.source??'')+(l.external_source??''))||wersje.every(v=>v.odbiorca===null),'trening ze Stravy widoczny dla trenera',l.id)
           sprawdz(wersje.length>1||w.metry===m&&w.czas===bieg.czas&&Math.abs(w.utc-bieg.utc)<=120000&&w.dzien===r.dzien,'bieg w dzienniku ma inne liczby',l.id)
         }else if(r.stan.startsWith('aktywnosc')){
           // Rower, siła i reszta. Nie mają kilometrów biegowych, ale mają swój dzień, czas i dystans.
@@ -343,6 +345,17 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     }
     for(const w of d.wyniki_zgloszone)if(konto.has(w.athlete_id)){const x=ma1(w.athlete_id,'wynik',w.id);w0.wyniki++;sprawdz(x&&(x.dane.czas??null)===(w.czas_s??null)&&(x.dane.oficjalny??null)===(w.oficjalny_czas_s??null),'brakujący albo zmieniony wynik',w.id)}
     for(const ath of konto.keys())for(const pole of ['pb_5k','pb_10k','pb_half','pb_marathon']){const v=tekst(profil.get(ath)[pole]);if(v){w0.rekordy++;sprawdz(ma1(ath,'rekord',pole)?.dane.wynik===v,'brakujący rekord życiowy',ath+' '+pole)}}
+    // Cele z profilu: tyle samo różnych, ile osoba miała, także gdy dwa biegi mają tę samą nazwę i dzień (S28). Cel bez zawodów z kalendarza też się liczy.
+    w0.cele=0
+    for(const ath of konto.keys()){
+      const a=profil.get(ath)
+      let l
+      try{l=typeof a.race_goals==='string'?JSON.parse(a.race_goals.trim()||'null'):a.race_goals}catch{continue}
+      l=(Array.isArray(l)?l:[]).filter(c=>tekst(c?.name))
+      const rozne=l.length?new Set(l.map(c=>JSON.stringify([tekst(c.name),String(c.date??'').slice(0,10),tekst(c.race_id)||tekst(c.impreza_klucz)||tekst(c.miejscowosc)]))).size:tekst(a.goal)||tekst(a.target_race)?1:0
+      w0.cele+=rozne
+      sprawdz((wHistorii.get(konto.get(ath))??[]).filter(x=>x.rodzaj==='cel'&&x.stan!=='skasowany').length>=rozne,'zgubiony cel startowy',ath)
+    }
     const kmAkcji=new Map(paczka.wyliczenia.akcje.map(a=>[a.akcja,a.km]))
     for(const a of d.akcje)if(a.testowa!==true&&a.wystartowala_at){
       const x=wydarzenia.get('akcja/'+a.id)
@@ -353,11 +366,19 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
       sprawdz(x&&!inny&&(x.dane.progi??[]).length===d.akcja_progi.filter(p=>p.akcja_id===a.id&&p.przekroczony_at).length,'akcja bez historii albo z inną sumą',a.slug)
       for(const w of paczka.wyliczenia.wklady)if(w.akcja===a.id&&konto.has(w.zawodnik)){w0.udzialy++;const u=ma1(w.zawodnik,'akcja',a.id)?.dane.metry;sprawdz(u===metry(w.km)||historyczny&&u!==undefined,'zgubiony wkład w akcję',w.zawodnik)}
     }
-    for(const m of d.messages)if(konto.has(m.athlete_id)&&tekst(m.body)){w0.rozmowy++;sprawdz(ma1(m.athlete_id,'wiadomosc',m.id)?.dane.tresc===tekst(m.body),'zgubiona wiadomość',m.id)}
-    for(const m of d.peer_messages)if(konto.has(m.from_id)&&konto.has(m.to_id)&&tekst(m.body)){w0.rozmowy++;sprawdz([m.from_id,m.to_id].every(x=>ma1(x,'rozmowa',m.id)?.dane.tresc===tekst(m.body)),'zgubiona wiadomość',m.id)}
+    // Własny odczyt dawnego zapisu, niezależny od przekładu: znacznik strony nie może trafić do historii jako tekst, a zwykły tekst nie może zniknąć.
+    const taSamaWiadomosc=(x,b)=>{
+      if(!x)return false
+      const t=tekst(b),glos=t.startsWith('<div class="voice-msg">'),cofnieta=t.startsWith('<span class="msg-recall">'),obrazow=(t.match(/<img [^<>]*src="/gi)??[]).length
+      if(glos||cofnieta)return x.dane.rodzaj===(glos?'głosowa':'cofnięta')&&!x.dane.tresc
+      if(!obrazow)return x.dane.tresc===t&&!x.dane.rodzaj
+      return ['zdjęcie','GIF'].includes(x.dane.rodzaj)&&(x.dane.plikow??1)===obrazow&&(x.dane.tresc??'')===t.replace(/<img [^<>]*>/gi,' ').replace(/[ \t]+/g,' ').trim()
+    }
+    for(const m of d.messages)if(konto.has(m.athlete_id)&&tekst(m.body)){w0.rozmowy++;sprawdz(taSamaWiadomosc(ma1(m.athlete_id,'wiadomosc',m.id),m.body),'zgubiona wiadomość',m.id)}
+    for(const m of d.peer_messages)if(konto.has(m.from_id)&&konto.has(m.to_id)&&tekst(m.body)){w0.rozmowy++;sprawdz([m.from_id,m.to_id].every(x=>taSamaWiadomosc(ma1(x,'rozmowa',m.id),m.body)),'zgubiona wiadomość',m.id)}
 
     const czyjTrening=new Map(d.training_logs.map(l=>[l.id,l.athlete_id]))
-    for(const c of d.log_comments){const kogo=czyjTrening.get(c.log_id);if(konto.has(kogo)&&konto.has(c.athlete_id)&&tekst(c.body)){w0.rozmowy++;sprawdz(ma1(kogo,'komentarz',c.id)?.dane.tresc===tekst(c.body),'zgubiony komentarz pod treningiem',c.id)}}
+    for(const c of d.log_comments){const kogo=czyjTrening.get(c.log_id);if(konto.has(kogo)&&konto.has(c.athlete_id)&&tekst(c.body)){w0.rozmowy++;sprawdz(taSamaWiadomosc(ma1(kogo,'komentarz',c.id),c.body),'zgubiony komentarz pod treningiem',c.id)}}
 
     // 7. Księga: suma losów zgadza się z liczbą rekordów w każdej tabeli.
     const ksiega=grupy(czytaj('klub','SELECT tabela,klucz,los FROM dawne_rekordy WHERE org=?',org),r=>r.tabela),k0=liczby.ksiega={rekordow:0,rozliczonych:0,usunieteKonta:0,doDecyzji:0}

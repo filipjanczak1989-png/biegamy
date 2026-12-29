@@ -1,3 +1,4 @@
+import {poraDnia} from './polski.mjs'
 import {share} from './design3/share.mjs'
 import {postac} from './widok-postaci.mjs'
 import {stanDnia,stanZespolu} from './czeslaw/stany.mjs'
@@ -199,10 +200,10 @@ async function ulozDzien(p,r,{api,przycisk}){
 }
 // Odprawa w granicach roli. Nie przenosimy historii ani stanu do pamięci przeglądarki.
 // nastroj: stan postaci policzony z tego, co i tak stoi na ekranie (czeslaw/stany.mjs). Postać nie wie nic więcej.
-export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}={}){
+export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek',jednostka=null}={}){
   if(!maja('data-czeslaw'))return
-  const b=el(p,'section','','s4-brief'),figura=postac(b)
-  figura.stan('namysl',{trwale:true})
+  const b=el(p,'section','','s4-brief'),figura=document.documentElement.dataset.postac?postac(b):null
+  figura?.stan('namysl',{trwale:true})
   const tekst=el(b,'div')
   el(tekst,'small',trener?'Wiesław  /  Zespół':'Wiesław  /  Na dziś')
   const lead=el(tekst,'p','Sprawdzam plan…')
@@ -220,15 +221,19 @@ export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spocz
     const {odprawa:o}=await pytaj()
     if(!b.isConnected)return
     lead.textContent=o?.czesci?.[0]?.tekst??'Nie mam jeszcze informacji na dziś.'
-    figura.stan(o?.czesci?.length?nastroj:'spoczynek',{znakow:lead.textContent.length})
-    if(o?.czesci?.length>1){
+    figura?.stan(o?.czesci?.length?nastroj:'spoczynek',{znakow:lead.textContent.length})
+    // Nie chowamy porad i ostrzeżeń. Zwijamy wyłącznie powtórzenie nazwy i dystansu.
+    const prefiks='Dziś w planie: '+jednostka+' '
+    const kopia=jednostka&&lead.textContent.startsWith(prefiks)&&/^\d+([,.]\d+)? km\.?$/.test(lead.textContent.slice(prefiks.length))
+    if(kopia||o?.czesci?.length>1){
       const wiecej=el(tekst,'details')
       el(wiecej,'summary','Cała odprawa')
+      if(kopia)wiecej.append(lead)
       for(const x of o.czesci.slice(1))el(wiecej,'p',x.tekst)
     }
   }catch{
     if(!b.isConnected)return
-    figura.stan('spoczynek')
+    figura?.stan('spoczynek')
     lead.textContent='Odprawa jest teraz niedostępna.'
   }
 }
@@ -259,8 +264,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   const pon=dodaj(dzien,1),niedziela=new Date(dzien+'T12:00Z').getUTCDay()===0
   const [an,st,tr,pr,ka,zy,t2,ka2]=await Promise.all([...razem,...[api('zywienie',{data:dzien}),...(niedziela?[api('tydzienPlanu',{od:pon}),api('mojKalendarz',{od:pon})]:[])].map(albo)])
   if(!p.isConnected)return
-  const godzina=Number(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
-  const pora=godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
+  const pora=poraDnia(Date.now())
   const startDzis=st?.starty?.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
   p.dane={t,tr,st,startDzis,a,pora,dzien,jutro:pon,kolejny:niedziela?t2:t}
   const rekord=an?.rekordy?.find(w=>w.wyniki[0]?.dzien===dodaj(dzien,-1))

@@ -1,0 +1,885 @@
+[
+  {
+    "nr": "H1",
+    "opis": "Półmaraton. Zachowaj GPS i osobny nominał bez korekty.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "H1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "nominalneMm": 21097500,
+        "zmierzoneMm": 21096000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 21096000,
+      "nominalneMm": 21097500
+    }
+  },
+  {
+    "nr": "H2",
+    "opis": "Półmaraton. Zachowaj GPS i osobny nominał bez korekty.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "H2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "nominalneMm": 21097500,
+        "zmierzoneMm": 21097000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 21097000,
+      "nominalneMm": 21097500
+    }
+  },
+  {
+    "nr": "H3",
+    "opis": "Półmaraton. Zachowaj GPS i osobny nominał bez korekty.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "H3",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "nominalneMm": 21097500,
+        "zmierzoneMm": 21097500
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 21097500,
+      "nominalneMm": 21097500
+    }
+  },
+  {
+    "nr": "H4",
+    "opis": "Półmaraton. Zachowaj GPS i osobny nominał bez korekty.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "H4",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "nominalneMm": 21097500,
+        "zmierzoneMm": 21098000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 21098000,
+      "nominalneMm": 21097500
+    }
+  },
+  {
+    "nr": "M1",
+    "opis": "Maraton. Pomiar niezależny od nominału.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "M1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 1280000,
+        "ruchCs": 1230000,
+        "nominalneMm": 42195000,
+        "zmierzoneMm": 41995000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 41995000,
+      "nominalneMm": 42195000
+    }
+  },
+  {
+    "nr": "M2",
+    "opis": "Maraton. Pomiar niezależny od nominału.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "M2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 1280000,
+        "ruchCs": 1230000,
+        "nominalneMm": 42195000,
+        "zmierzoneMm": 42195000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 42195000,
+      "nominalneMm": 42195000
+    }
+  },
+  {
+    "nr": "M3",
+    "opis": "Maraton. Pomiar niezależny od nominału.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "M3",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 1280000,
+        "ruchCs": 1230000,
+        "nominalneMm": 42195000,
+        "zmierzoneMm": 42501000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 42501000,
+      "nominalneMm": 42195000
+    }
+  },
+  {
+    "nr": "M4",
+    "opis": "Maraton. Pomiar niezależny od nominału.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "M4",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 1280000,
+        "ruchCs": 1230000,
+        "nominalneMm": 42195000,
+        "zmierzoneMm": 43039000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "zmierzoneMm": 43039000,
+      "nominalneMm": 42195000
+    }
+  },
+  {
+    "nr": "T1",
+    "opis": "Ręczny trening uliczny nie jest automatycznie zawodami.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "T1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "charakter": "trening",
+      "miejsce": "ulica"
+    }
+  },
+  {
+    "nr": "T2",
+    "opis": "Szybszy trening na bieżni.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "T2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "bieznia-mechaniczna",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 99000,
+        "metoda": "tasma"
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "miejsce": "bieznia-mechaniczna",
+      "calkowiteCs": 99000
+    }
+  },
+  {
+    "nr": "T3",
+    "opis": "Wolniejsze zawody uliczne od organizatora.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "T3",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "organizator",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "nominalneMm": 5000000,
+        "oficjalneCs": 100003
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "miejsce": "ulica",
+      "oficjalneCs": 100003
+    }
+  },
+  {
+    "nr": "T4",
+    "opis": "World. Źródło i środowisko wirtualne.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "T4",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "world",
+        "charakter": "trening",
+        "miejsce": "world",
+        "status": "ukończony",
+        "zmierzoneMm": 800000,
+        "calkowiteCs": 15523,
+        "metoda": "symulacja"
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "miejsce": "world",
+      "zmierzoneMm": 800000,
+      "calkowiteCs": 15523
+    }
+  },
+  {
+    "nr": "T5",
+    "opis": "Start treningowy. Nie gub intencji.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "T5",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "start-treningowy",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "charakter": "start-treningowy"
+    }
+  },
+  {
+    "nr": "T6",
+    "opis": "Ręcznie przepisany oficjalny czas zawodów, bez poświadczenia organizatora.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "T6",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000,
+        "oficjalneCs": 139996
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "oficjalneCs": 139996
+    }
+  },
+  {
+    "nr": "S1",
+    "opis": "DNF z częściowym dystansem.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "S1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "DNF",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "nominalneMm": 42195000,
+        "zmierzoneMm": 18222000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "status": "DNF",
+      "zmierzoneMm": 18222000
+    }
+  },
+  {
+    "nr": "S2",
+    "opis": "DNS bez wykonania.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "S2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "organizator",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "DNS",
+        "nominalneMm": 42195000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "status": "DNS"
+    }
+  },
+  {
+    "nr": "S3",
+    "opis": "DNS z dystansem wykonanym.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "S3",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "ulica",
+        "status": "DNS",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "odmowa"
+  },
+  {
+    "nr": "S4",
+    "opis": "DNF z czasem ukończenia.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "S4",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "DNF",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "oficjalneCs": 570000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "odmowa"
+  },
+  {
+    "nr": "S5",
+    "opis": "Ruch dłuższy od całości.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "S5",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000,
+        "ruchCs": 140001
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "odmowa"
+  },
+  {
+    "nr": "Z1",
+    "opis": "Ten sam bieg z OCR, zegarka i FIT. Nie sumować trzech czasów ani dystansów.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "ocr",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "oficjalneCs": 567891,
+        "nominalneMm": 21097500
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "2",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "zmierzoneMm": 21122000
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "3",
+        "zrodlo": "fit",
+        "zmierzoneMm": 21122000,
+        "calkowiteCs": 570000,
+        "ruchCs": 560000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "oficjalneCs": 567891,
+      "ruchCs": 560000,
+      "calkowiteCs": 570000,
+      "nominalneMm": 21097500,
+      "zmierzoneMm": 21122000
+    }
+  },
+  {
+    "nr": "Z2",
+    "opis": "Różnica 1 m pomiędzy FIT i zegarkiem.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "ocr",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "oficjalneCs": 567891,
+        "nominalneMm": 21097500
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "2",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "zmierzoneMm": 21122000
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "3",
+        "zrodlo": "fit",
+        "zmierzoneMm": 21121000,
+        "calkowiteCs": 570000,
+        "ruchCs": 560000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "konflikt"
+  },
+  {
+    "nr": "Z3",
+    "opis": "Po jawnym wyborze pliku zachowaj także dowód z zegarka.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z3",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "ocr",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "oficjalneCs": 567891,
+        "nominalneMm": 21097500
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z3",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "2",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "zmierzoneMm": 21122000
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z3",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "3",
+        "zrodlo": "fit",
+        "zmierzoneMm": 21121000,
+        "calkowiteCs": 570000,
+        "ruchCs": 560000
+      }
+    ],
+    "wybor": {
+      "zmierzoneMm": "fit:3"
+    },
+    "oczekiwane": {
+      "zmierzoneMm": 21121000
+    }
+  },
+  {
+    "nr": "Z4",
+    "opis": "Niezatwierdzony OCR nie może trafić do silnika.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z4",
+        "dzien": "2026-03-15",
+        "potwierdzono": false,
+        "id": "1",
+        "zrodlo": "ocr",
+        "charakter": "trening",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "wstrzymaj"
+  },
+  {
+    "nr": "Z5",
+    "opis": "Wspólna nazwa sesji dwóch zawodników.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z5",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "ocr",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "oficjalneCs": 567891,
+        "nominalneMm": 21097500
+      },
+      {
+        "zakres": "lab/osoba-B",
+        "idSesji": "Z5",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "2",
+        "zrodlo": "zegarek",
+        "metoda": "gps",
+        "charakter": "zawody",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "calkowiteCs": 570000,
+        "ruchCs": 560000,
+        "zmierzoneMm": 21122000
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z5",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "3",
+        "zrodlo": "fit",
+        "zmierzoneMm": 21122000,
+        "calkowiteCs": 570000,
+        "ruchCs": 560000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "odmowa"
+  },
+  {
+    "nr": "Z6",
+    "opis": "Niespójne środowiska tej samej sesji.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z6",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      },
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "Z6",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "2",
+        "zrodlo": "zegarek",
+        "charakter": "trening",
+        "miejsce": "stadion",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "konflikt"
+  },
+  {
+    "nr": "O1",
+    "opis": "Stadion. 4 × 400 m po 79,99 s i trzy przerwy po 45 s.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "O1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "stadion",
+        "status": "ukończony",
+        "zmierzoneMm": 1600000,
+        "calkowiteCs": 45496,
+        "odcinki": [
+          {
+            "rodzajOdcinka": "powtorzenie",
+            "ile": 4,
+            "metryMm": 400000,
+            "czasCs": 7999
+          },
+          {
+            "rodzajOdcinka": "przerwa",
+            "ile": 3,
+            "metryMm": 0,
+            "czasCs": 4500
+          }
+        ]
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "miejsce": "stadion",
+      "calkowiteCs": 45496,
+      "odcinki": [
+        {
+          "rodzajOdcinka": "powtorzenie",
+          "ile": 4,
+          "metryMm": 400000,
+          "czasCs": 7999
+        },
+        {
+          "rodzajOdcinka": "przerwa",
+          "ile": 3,
+          "metryMm": 0,
+          "czasCs": 4500
+        }
+      ]
+    }
+  },
+  {
+    "nr": "O2",
+    "opis": "Suma przekracza całość o 0,01 s.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "O2",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "stadion",
+        "status": "ukończony",
+        "zmierzoneMm": 1600000,
+        "calkowiteCs": 45495,
+        "odcinki": [
+          {
+            "rodzajOdcinka": "powtorzenie",
+            "ile": 4,
+            "metryMm": 400000,
+            "czasCs": 7999
+          },
+          {
+            "rodzajOdcinka": "przerwa",
+            "ile": 3,
+            "metryMm": 0,
+            "czasCs": 4500
+          }
+        ]
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "odmowa"
+  },
+  {
+    "nr": "D1",
+    "opis": "Nowszy wynik przed importem historycznym.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "D1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "dzien": "2026-03-15",
+      "calkowiteCs": 140000
+    }
+  },
+  {
+    "nr": "D2",
+    "opis": "Starszy szybszy wynik importowany później.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "D2",
+        "dzien": "2022-10-19",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "reczny",
+        "charakter": "trening",
+        "miejsce": "ulica",
+        "status": "ukończony",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 139999
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": {
+      "dzien": "2022-10-19",
+      "calkowiteCs": 139999
+    }
+  },
+  {
+    "nr": "N1",
+    "opis": "Nieznany teren bez GPS nie oznacza bieżni.",
+    "wejscie": [
+      {
+        "zakres": "lab/osoba-A",
+        "idSesji": "N1",
+        "dzien": "2026-03-15",
+        "potwierdzono": true,
+        "id": "1",
+        "zrodlo": "tcx",
+        "zmierzoneMm": 5000000,
+        "calkowiteCs": 140000
+      }
+    ],
+    "wybor": {},
+    "oczekiwane": "wstrzymaj"
+  }
+]

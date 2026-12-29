@@ -1,3 +1,4 @@
+import {naDystansie,SKROT} from './rekordy.mjs'
 import {FORMA_EFFORT_FACTORS as WAGI,TSB_PROGI,formaSeria,monotoniaIStrain} from '../supabase/functions/_shared/reguly-treningow.mjs'
 import riegel from '../js/riegel.js'
 import {zPlanu} from './rodzaje.mjs'
@@ -72,11 +73,10 @@ export function profil(wpisy,dzis,ile=TYGODNI){
     tempoSpokojne:spokojne.length>=3?{biegow:spokojne.length,tempo:Math.round(suma(spokojne,w=>w.ruch??w.czas)/suma(spokojne,w=>w.metry)*1000)}:null}
 }
 
-export const DYSTANSE={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
-export const ZAPAS=1.02
+export const DYSTANSE=SKROT
 // Najlepszy czas całego biegu na dystansie od pełnego do 2% dłuższego. Odcinków z dłuższych biegów nie wycinamy, czasu nie przeliczamy.
 export const zDziennika=wpisy=>Object.fromEntries(Object.entries(DYSTANSE).flatMap(([n,m])=>{
-  const w=wpisy.filter(w=>w.grupa==='bieg'&&w.metry>=m&&w.metry<=m*ZAPAS&&w.czas>0).sort((a,b)=>a.czas-b.czas||(a.dzien<b.dzien?-1:1))[0]
+  const w=wpisy.filter(w=>w.grupa==='bieg'&&naDystansie(w.metry,m)&&w.czas>0).sort((a,b)=>a.czas-b.czas||(a.dzien<b.dzien?-1:1))[0]
   return w?[[n,{czas:w.czas,dzien:w.dzien,metry:w.metry,dostawca:w.dostawca,id:w.id}]]:[]
 }))
 // Prognoza Riegela z najbliższego dystansu. Dolny wykładnik jest wspólny (js/riegel.js), górny to mediana zmierzona na wynikach BiegaMy.

@@ -145,14 +145,14 @@ test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje plan
   assert.equal(kilka.pilne,true)
   // Po objawie z numerem 112 plan czeka. Po bólu kolana pytanie o plan dostaje plan, ale z jednym zdaniem, które nie pozwala wziąć go za zachętę.
   for(const q of ['Co mam dziś w planie?','Co mam jutro?'])assert.match((await rozmowa(ania,'Boli mnie w klatce',q)).tresc,/^Przerwij wysiłek.*112/,q)
-  for(const [q,poczatek] of [['Co mam dziś w planie?',/^Dziś w planie: Spokojny bieg 8 km/],['Co mam jutro?',/^Jutro w planie: Interwały 6 km/]]){
+  for(const [q,poczatek] of [['Co mam dziś w planie?',/ Dziś w planie: Spokojny bieg 8 km/],['Co mam jutro?',/ Jutro w planie: Interwały 6 km/]]){
     const o=await rozmowa(ania,'Boli mnie kolano',q)
     assert.match(o.tresc,poczatek)
-    assert.match(o.tresc,/nie znaczy, że trzeba go zrobić, gdy coś Ci dolega/,q)
+    assert.match(o.tresc,/^To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega/,q+': ostrzeżenie przed planem')
   }
   // Tak samo, gdy pytanie o plan pada innymi słowami. W ciąży zdanie odsyła do lekarza, który ją prowadzi.
-  for(const q of ['ile mam dziś biec?','pokaż mój plan','w jakim tempie mam dziś biec?'])assert.match((await rozmowa(ania,'Mam gorączkę',q)).tresc,/w planie:.*nie znaczy, że trzeba go zrobić/s,q)
-  for(const q of ['ile mam dziś biec?','Co mam jutro?'])assert.match((await rozmowa(ania,'Jestem w ciąży',q)).tresc,/w planie:.*zdecyduj z lekarzem, który ją prowadzi\.$/s,q)
+  for(const q of ['ile mam dziś biec?','pokaż mój plan','w jakim tempie mam dziś biec?'])assert.match((await rozmowa(ania,'Mam gorączkę',q)).tresc,/^Niedawno była mowa o chorobie/,q)
+  for(const q of ['ile mam dziś biec?','Co mam jutro?'])assert.match((await rozmowa(ania,'Jestem w ciąży',q)).tresc,/^O tym, czy robić ten trening w ciąży, zdecyduj z lekarzem, który ją prowadzi\. .*w planie:/s,q)
   assert.doesNotMatch((await rozmowa(ania,'Co mam jutro?')).tresc,/dolega/)
   // Dokładania treningu tuż po objawie z numerem 112 Wiesław nie przygotuje. Przesunięcie i skrócenie tak. Po bólu kolana ostrzega.
   for(const q of ['Dodaj spokojny bieg 8 km jutro','Wydłuż jutrzejszy trening do 10 km'])assert.match((await rozmowa(ania,'Boli mnie w klatce',q)).tresc,/^Przerwij wysiłek.*112/,q)
@@ -192,4 +192,24 @@ test('jedzenie, gorączka w stopniach, ciąża i ugryzienie: bez liczb, bez plan
   assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy.filter(w=>/ciąż|schud|38,5/i.test(w.tekst)),[])
   // Zwykłe zdania z tymi słowami zostają zwykłe.
   for(const q of ['Jutro ma być 38 stopni w słońcu, o której biec?','Ta koszulka nie oddycha','Zegarek nie reaguje','Co mam jeść przed długim biegiem?','Żona jest w ciąży, a ja mam jutro trening?'])assert.notEqual((await rozmowa(q)).zdrowie,true,q)
+})
+
+test('po objawie z numerem 112 także z drugiego urządzenia nie powstaje propozycja biegu',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,telefon=await x.wejdz('ania'),komputer=await x.wejdz('ania')
+  const pytaj=(sesja,tekst)=>s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
+  for(const prosba of ['Dodaj bieg 6 km jutro','Zaplanuj interwały na piątek'])for(const sesja of [telefon,komputer]){
+    await s.ok('czeslawZapomnij',{potwierdzam:true},telefon)
+    await pytaj(telefon,'Boli mnie w klatce')
+    const o=await pytaj(sesja,prosba)
+    assert.match(o.tresc,/112/,prosba)
+    assert.deepEqual([o.zdrowie,o.propozycja],[true,undefined],prosba)
+  }
+})
+
+test('każde pożegnanie dostaje odpowiedź, także ze słowem na początku',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),ania=await x.wejdz('ania')
+  for(const poczatek of ['','no to ','ok, ','dobra, ','super, ','dzięki, '])for(const slowo of ['dobranoc','do jutra','na razie','pa pa','trzymaj się']){
+    const o=await x.s.ok('czeslaw',{tekst:poczatek+slowo,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},ania)
+    assert.match(o.tresc??'',poczatek==='dzięki, '?/\p{L}{3}/u:/Do zobaczenia|Dobrej nocy/,poczatek+slowo)
+  }
 })

@@ -8,6 +8,10 @@ export const AKTYWNOSCI={
 export const BIEGI=['Spokojny','Regeneracja','Długi','Progresja','Tempo','Interwały','Rytmy','Podbiegi','Fartlek','Trening mieszany','Start']
 // Bieg z planu ma w dzienniku swoją nazwę. Tylko trzy nazwy planu brzmią inaczej niż w dzienniku.
 export const zPlanu=typ=>({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[typ]??typ
+// Rodzaj biegu z dawnej aplikacji (RUN_TYPES). Osoba widziała go w swoim dzienniku i mogła zmienić, więc przechodzi razem z biegiem.
+// Bez niego bieg byłby „nieoznaczony”, a forma nie policzyłaby się przez pierwsze 42 dni po przejściu.
+const DAWNE_BIEGI={spokojny:'Spokojny','bieg spokojny':'Spokojny',regeneracja:'Regeneracja',wybieganie:'Długi','długi':'Długi',tempo:'Tempo',progresja:'Progresja','interwały':'Interwały',start:'Start','wyścig':'Start'}
+export const zDawnego=typ=>DAWNE_BIEGI[String(typ??'').toLowerCase().trim()]??null
 // Jednostki planu na czas, bez kilometrów. Trener i zawodnik planują z tej samej listy.
 export const POZABIEGOWE=[...new Set(['Trening siłowy','Rower','Mobilność','Regeneracja',...Object.keys(AKTYWNOSCI),'Dzień wolny'])]
 // Co z dziennika może być wykonaniem jednostki pozabiegowej.
@@ -21,3 +25,9 @@ export const odmianyPlanu=typ=>ODMIANY[typ]??(POZABIEGOWE.includes(typ)?[]:ODMIA
 export const zZegarka=nazwa=>({'Siłownia':'Trening siłowy','Joga':'Joga i mobilność','Zastępczy':'Inna aktywność'})[nazwa]??(Object.hasOwn(AKTYWNOSCI,nazwa)?nazwa:null)
 // Grupa jednostki planu, żeby plan i wykonanie dało się zestawić w tej samej rubryce.
 export const grupaPlanu=typ=>AKTYWNOSCI[typ]?.grupa??(POZABIEGOWE.includes(typ)?'inne':'bieg')
+
+// Inna objętość tej samej jednostki. Rozpis na odcinki zostaje bez zmian, bo przestałby się zgadzać.
+export const skaluj=(j,procent)=>{
+  const skala=(n,krok)=>Math.max(krok,Math.round(n*procent/100/krok)*krok)
+  return {...j,...(j.odcinki||procent===100?{}:{metry:j.metry?skala(j.metry,100):j.metry,...(j.minuty?{minuty:skala(j.minuty,1)}:{})})}
+}

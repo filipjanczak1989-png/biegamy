@@ -25,7 +25,7 @@ const DYSTANSE={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195
 const NIE_MEDYCZNE='To obserwacje z danych treningowych, a nie ocena zdrowia. Ból, zawroty głowy albo duszność to sprawa dla lekarza, nie dla mnie.'
 
 const tempo=s=>czas(Math.round(s))+'/km'
-const godz=min=>Math.floor(min/60)+':'+String(Math.round(min%60)).padStart(2,'0')
+const godz=x=>{const min=Math.round(x);return Math.floor(min/60)+':'+String(min%60).padStart(2,'0')}
 const zmiana=p=>p===null?'brak punktu odniesienia':p===0?'bez zmiany':(p>0?'+':'')+p+'%'
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const lp=n=>String(n).replace('.',',')

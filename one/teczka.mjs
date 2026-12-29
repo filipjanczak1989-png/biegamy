@@ -4,6 +4,7 @@ import {sprzetZPrzebiegiem} from './sprzet.mjs'
 import {PUNKTOW,sprawdzPlanStartu} from './wyscig.mjs'
 import {dystans,wynikMozliwy} from './rekordy.mjs'
 import {sprawdzSesje,sprawdzZestaw} from './silownia.mjs'
+import {adresTreningu} from './rozszerzony-trening.mjs'
 
 // Jeden wersjonowany schowek na to, co osoba zapisuje o sobie obok planu i dziennika. Rodzaj wpisu wybiera regułę: kształt, limit i kto go widzi.
 // Trener czyta wyłącznie wpisy zapisane w okresie jego obecnej zgody. Wpisy prywatne nie mają odbiorcy nigdy.
@@ -31,7 +32,9 @@ export const WPISY={
   sprzet:{limit:100,widzi:'treningi',ok:d=>klucze(d,'rodzaj','nazwa','od','poczatek','limit','domyslny','archiwum','korekta')&&SPRZET.includes(d.rodzaj)&&tekst(d.nazwa,60)&&data(d.od)&&d.od<=dzis()&&
     calk(d.poczatek,0,1e8)&&lub(d.limit,1000,1e8)&&zListy(d.domyslny,[...BIEGI,...Object.keys(AKTYWNOSCI),'*'],20)&&(d.archiwum===null||data(d.archiwum)&&d.archiwum>=d.od)&&calk(d.korekta,-1e8,1e8)},
   szczegoly:{limit:20000,widzi:'treningi',klucz:/^[a-z]{2,20}\/[^\u0000-\u001f]{1,150}$/,ok:d=>zwykly(d)&&Object.keys(d).length>0&&Object.entries(d).every(([k,v])=>k==='teren'?TERENY.includes(v):k==='nawierzchnia'?NAWIERZCHNIE.includes(v):
-    k==='pogoda'?v.length>0&&zListy(v,POGODA,6):k==='temperatura'?calk(v,-50,60):k==='wGore'?calk(v,0,20000):k==='zawody'?v===true:k==='sprzet'?Array.isArray(v)&&v.length<=5&&v.every(x=>ID.test(x))&&new Set(v).size===v.length:false)},
+    k==='pogoda'?v.length>0&&zListy(v,POGODA,6):k==='temperatura'?calk(v,-50,60):k==='wGore'?calk(v,0,20000):['zawody','luzno'].includes(k)?v===true:k==='sprzet'?Array.isArray(v)&&v.length<=5&&v.every(x=>ID.test(x))&&new Set(v).size===v.length:false)},
+  // Własny odnośnik do treningu w innym serwisie. Widzi go tylko autor. One go nie otwiera i niczego spod niego nie pobiera.
+  link:{limit:20000,widzi:null,klucz:/^[a-z]{2,20}\/[^\u0000-\u001f]{1,150}$/,ok:d=>klucze(d,'adres')&&!!adresTreningu(d.adres)&&adresTreningu(d.adres)===d.adres},
   planStartu:{limit:300,widzi:'plan',ok:sprawdzPlanStartu},
   zestaw:{limit:60,widzi:'plan',ok:sprawdzZestaw},
   sesja:{limit:3000,widzi:'treningi',ok:sprawdzSesje},
@@ -82,6 +85,8 @@ export function teczka(db,{terminy,plan,starty}){
     }
     return wszystkie.all(k.org,trener?cel:k.konto,rodzaj).filter(w=>!trener||w.odbiorca===dla).map(w=>({id:w.id,wersja:w.wersja,...JSON.parse(w.dane)}))
   }
+  // Dla obliczeń, które sprawdziły już, czyje dane liczą: własne albo znajomego za jego zgodą na porównanie. Nigdy dla trenera.
+  const teczkaOsoby=(org,konto,rodzaj)=>wszystkie.all(org,konto,rodzaj).map(w=>({id:w.id,wersja:w.wersja,...JSON.parse(w.dane)}))
   const cicho=(...a)=>{try{return widoczne(...a)}catch(e){if(e.kod!==403)throw e;return []}}
   const rola=(p,s)=>{const k=p.kontekst(s);wymagaj(['trener','zawodnik'].includes(k.rola)&&!k.zablokowane,403);return k}
   function odczyt(p,s,q){
@@ -116,7 +121,7 @@ export function teczka(db,{terminy,plan,starty}){
       wymagaj((byl?.wersja??0)===q.wersja,409)
       wymagaj(byl||ile.get(...klucz).n<r.limit,413)
       // Szczegóły i plan dotyczą rzeczy, które ta osoba naprawdę ma u siebie.
-      if(!byl&&q.rodzaj==='szczegoly')wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.id),404)
+      if(!byl&&['szczegoly','link'].includes(q.rodzaj))wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.id),404)
       if(q.rodzaj==='fragment')wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.dane.wpis),404)
       if(!byl&&q.rodzaj==='planStartu')wymagaj(starty(p,s).some(w=>w.id===q.id),404)
       if(q.rodzaj==='czesc'){
@@ -140,5 +145,5 @@ export function teczka(db,{terminy,plan,starty}){
     const {od,do:koniec}=JSON.parse(w.dane),t=godzina.format(ms)
     return od<koniec?t>=od&&t<koniec:t>=od||t<koniec
   }
-  return {polecenia:{teczka:odczyt,zapiszTeczke},widoczne,cicho,cisza}
+  return {polecenia:{teczka:odczyt,zapiszTeczke},widoczne,cicho,teczkaOsoby,cisza}
 }

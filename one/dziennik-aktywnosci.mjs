@@ -75,7 +75,7 @@ export function dziennikAktywnosci(db){
         const ten=poKluczu.get(w.klucz)
         if(!ten&&zReki.has(w.dzien+w.rodzaj)){wynik.podobne++;zanotuj(trening,'aktywnosc-podobna');continue}
         const zmieniona=ten?.aktywna&&dawna&&tresc(ten)===tresc(dawna)&&tresc(ten)!==tresc(w)
-        if(!ten||zmieniona)dopisz.run(k.org,k.konto,ten?.id??numerDawnej(k.org,trening),(ten?.rewizja??0)+1,w.rodzaj,w.dzien,w.czas,w.metry??null,w.klucz,1,ten?ten.odbiorca:odbiorca,Date.now())
+        if(!ten||zmieniona)dopisz.run(k.org,k.konto,ten?.id??numerDawnej(k.org,trening),(ten?.rewizja??0)+1,w.rodzaj,w.dzien,w.czas,w.metry??null,w.klucz,1,ten?ten.odbiorca:w.prywatny?null:odbiorca,Date.now())
         wynik[!ten?'zapisane':zmieniona?'poprawione':'byly']++
         zanotuj(trening,'aktywnosc')
       }

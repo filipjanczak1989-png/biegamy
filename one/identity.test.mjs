@@ -87,7 +87,7 @@ test('Identity • wynik i poprzedni rekord bez mieszania klas One',()=>{
  const r=tabela({dystanse:zestaw(z,'2026-12-23')})
  assert.equal(r.length,4)
  for(const x of r){
-  assert.equal(wynik(x.zyciowy),'00:03:38,01')
+  assert.equal(wynik(x.zyciowy),'3:38,01')
   assert.equal(x.poprzedni.setne,21901)
  }
 })

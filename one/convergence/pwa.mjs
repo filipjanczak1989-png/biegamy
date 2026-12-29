@@ -55,7 +55,7 @@ let czeka=null
 addEventListener('one-przerwa',()=>{
   if(meta('one-alpha'))return
   czeka??=setInterval(async()=>{
-    if(document.hidden)return
+    if(document.hidden||document.querySelector('[data-bez-sieci] details[open]'))return
     try{if([502,503,504].includes((await fetch('/wydanie',{cache:'no-store'})).status))return}catch{return}
     if(Date.now()-Number(sessionStorage.getItem('one-powrot-sieci'))<60000)return
     sessionStorage.setItem('one-powrot-sieci',String(Date.now()))
@@ -74,4 +74,24 @@ export async function zainstaluj(){
   if(!p)return false
   await p.prompt()
   return (await p.userChoice).outcome==='accepted'
+}
+
+// Zmiana trybu w tej samej karcie nie wywołuje zdarzenia storage.
+// Przełącznik szkicu zmienia też tekst i widoczność swoich przycisków.
+if(meta('one-plan-alpha')){
+  const klucz='one-plan-bez-internetu',tryb='one-wspolne-urzadzenie'
+  let ostatni
+  function sprawdz(){
+    try{
+      const wspolne=localStorage.getItem(tryb)==='1'
+      if(wspolne||meta('one-plan-alpha')!=='tak')localStorage.removeItem(klucz)
+      if(wspolne===ostatni)return
+      ostatni=wspolne
+      dispatchEvent(new Event('one-tryb-planu'))
+    }catch{}
+  }
+  sprawdz()
+  new MutationObserver(sprawdz).observe(document.body,{childList:true,subtree:true})
+  addEventListener('storage',e=>{if(!e.key||e.key===tryb)sprawdz()})
+  addEventListener('one-wyjscie',()=>{try{localStorage.removeItem(klucz)}catch{}})
 }

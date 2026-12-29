@@ -556,7 +556,7 @@ const lista=[
   ["../plan-importu.mjs","!['intervals','biegamy'].includes(w.dostawca)","w.dostawca!=='biegamy'",'rc3-tydzien.test.mjs'],
   ["../plan-importu.mjs","!['intervals','biegamy'].includes(w.dostawca)","w.dostawca!=='intervals'",$],
   // Tydzień trenera i ręczny bieg z RA3-tydzien w złożeniu.
-  ["../serwer.mjs","        if(!tozsamosc)return res.writeHead(403).end('{}')\n        wynik=uslugi.importy.reczny","        wynik=uslugi.importy.reczny",M],
+  ["../serwer.mjs","        if(!tozsamosc)return res.writeHead(403).end('{}')\n        if(skan&&q?.zrodlo==='ocr')","        if(skan&&q?.zrodlo==='ocr')",M],
   ["../serwer.mjs","||Object.keys(q).sort().join()!=='cel,kalendarz')",")",M],
   ["../serwer.mjs","'importFit','zapiszReczny'].includes(typ)||typ==='heritage'","'importFit'].includes(typ)||typ==='heritage'",M],
   ["../serwer.mjs","'odczytTreningu','zapiszReczny','zapiszGpx',","'odczytTreningu','zapiszGpx',",M],
@@ -590,8 +590,8 @@ const lista=[
   ["../bramka-fit.mjs","czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&","czas<=172800&&",M],
   ["../bramka-fit.mjs","q.potwierdzam===true&&[undefined,true].includes(osobny))","[undefined,true].includes(osobny))",M],
   ["../bramka-fit.mjs","q.potwierdzam===true&&[undefined,true].includes(osobny))","q.potwierdzam===true)",'rc3-dziennik.test.mjs'],
-  ["../bramka-fit.mjs","      if(znany){\n        wymagaj(znany.wersje.at(-1).aktywny,409)\n        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca","      if(znany)return {id,powtorzenie:true}\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca",'ra3-tydzien.test.mjs'],
-  ["../bramka-fit.mjs","        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,nazwa:'',odbiorca","        return {id,powtorzenie:true}\n      }\n      zapisz(k,{...w,nazwa:'',odbiorca",M],
+  ["../bramka-fit.mjs","      if(znany){\n        if(seria)wymagaj(JSON.stringify(znany.wersje.at(-1).odcinkiReczne)===JSON.stringify(seria),409)\n        wymagaj(znany.wersje.at(-1).aktywny,409)\n        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'","      if(znany)return {id,powtorzenie:true}\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'",'ra3-tydzien.test.mjs'],
+  ["../bramka-fit.mjs","        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'","        return {id,powtorzenie:true}\n      }\n      zapisz(k,{...w,nazwa:'',odbiorca",M],
   ["../bramka-fit.mjs","      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())\n","",M],
   ["../terminy.mjs","w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')","w.typ,w.metry,czasPlanu(w)].join('/')",M],
   ["../terminy.mjs","          wymagaj(!zajete.has(sygnatura(w)),409)\n","          wymagaj(!zajete.has(sygnatura(w)),409)\n          zajete.add(sygnatura(w))\n",M],
@@ -614,7 +614,7 @@ const lista=[
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Wiesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.
   ["../czeslaw/silnik.mjs","czesci:uloz(bol.czesci),zdrowie:true,","czesci:uloz(bol.czesci),",TD],
-  ["../czeslaw/silnik.mjs","const bol=o.dzialania?objawy(T,k.rola!=='zawodnik'):null","const bol=null",TD],
+  ["../czeslaw/silnik.mjs","const bol=o.dzialania?objawy(T,k.rola!=='zawodnik')??objawy(oryginal,k.rola!=='zawodnik'):null","const bol=null",TD],
   ["../czeslaw-most.mjs",":{...dlaPowierzchni(w,powierzchnia),",":{...dlaPowierzchni(w,powierzchnia),...(notatka?{notatka}:{}),",TD],
   // Wiesław nie mówi o dniu, którego nie sprawdził, że jest wolny, i odróżnia to, co było, od tego, co będzie.
   ["../czeslaw/silnik.mjs","          if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')\n","",TD],

@@ -50,7 +50,7 @@ export async function wizytowka(root,s,odznaki,{api,wykonaj},idz){
     const l=el(r,'div','','sig-rekord')
     el(l,'span',w.dystans)
     el(l,'strong',czas(w.wyniki[0].czas))
-    el(l,'small',w.wyniki[0].skad==='zawody'?'z zawodów':w.wyniki[0].skad==='dziennik'?'z dziennika':'wpisany')
+    el(l,'small',w.wyniki[0].skad==='zawody'?'z zawodów':w.wyniki[0].skad==='dziennik'?'z dziennika':w.wyniki[0].skad==='odcinek'?'odcinek treningu':'wpisany')
   }
   if(!znane.length)el(r,'p',an?'Nie masz jeszcze rekordu na 5 km, 10 km, w półmaratonie ani maratonie.':'Rekordów nie udało się wczytać.')
   el(r,'button','Zobacz i uzupełnij').onclick=()=>wykonaj(()=>idz('Forma i analiza'))

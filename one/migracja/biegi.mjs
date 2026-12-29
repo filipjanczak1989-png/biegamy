@@ -55,13 +55,15 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const stare=new Map(d.training_logs.map(l=>[l.id,l])),poNumerze=new Map(d.training_logs.filter(l=>l.external_id).map(l=>[l.athlete_id+'\n'+l.external_id,l.id]))
   const przeniesione=new Map(czytaj('klub',"SELECT konto,id,dane FROM dawne WHERE org=? AND rodzaj='trening' AND stan='dziennik'",org).map(r=>{const b=JSON.parse(r.dane).bieg;return [r.konto+'\n'+b.dostawca+'\n'+b.id,r.id]}))
   const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)??x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],innyRodzaj:[],pytania:[]}
-  const nazwane=new Map(czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='rodzaje_biegow'").length?
-    czytaj('klub','SELECT konto,dostawca,wpis,rodzaj FROM rodzaje_biegow WHERE org=?',org).map(r=>[r.konto+'\n'+r.dostawca+'\n'+r.wpis,r.rodzaj]):[])
+  // Wersja 0 to rodzaj, który przyszedł razem z biegiem ze starej aplikacji. Od wersji 1 podała go osoba w One.
+  const oznaczenia=czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='rodzaje_biegow'").length?
+    czytaj('klub','SELECT konto,dostawca,wpis,wersja,rodzaj FROM rodzaje_biegow WHERE org=?',org).map(r=>({...r,klucz:r.konto+'\n'+r.dostawca+'\n'+r.wpis})):[]
+  const nazwane=new Map(oznaczenia.map(r=>[r.klucz,r.rodzaj])),zmienione=new Set(oznaczenia.filter(r=>r.wersja>0).map(r=>r.klucz))
   for(const r of czytaj('klub','SELECT konto,dostawca,id,zapis FROM przyjete_importy WHERE org=? ORDER BY konto,dostawca,id,wersja',org)){const k=r.konto+'\n'+r.dostawca+'\n'+r.id;biegi.set(k,[...(biegi.get(k)??[]),JSON.parse(r.zapis)])}
   const dodaj=(ath,konto,dostawca,id,wersje,wiersz,przeniesiony,klucz)=>{
     // Dostawca biegamy: numer biegu w One to numer starego rekordu.
     const numer=numerZOne('bieg',org,konto,dostawca,id),x=wersje.at(-1),zZegarka=dostawca==='intervals'?poNumerze.get(ath+'\n'+id):undefined,stary=przeniesiony??(dostawca==='biegamy'?id:zZegarka===numer?undefined:zZegarka)
-    treningi.push({ath,konto,klucz,nazwany:klucz.startsWith('bieg/')&&nazwane.has(konto+'\n'+dostawca+'\n'+id),wersje,x,rodzaj:rodzaj(wiersz.training_type),stary,wlasny:stary===undefined?stare.get(numer):undefined,
+    treningi.push({ath,konto,klucz,nazwany:klucz.startsWith('bieg/')&&zmienione.has(konto+'\n'+dostawca+'\n'+id),wersje,x,rodzaj:rodzaj(wiersz.training_type),stary,wlasny:stary===undefined?stare.get(numer):undefined,
       wiersz:{id:numer,athlete_id:ath,...wiersz,logged_at:iso(x.utc),created_at:iso(teraz),
         ...(dostawca==='intervals'?{source:'intervals',external_source:'intervals',external_id:id}:{source:'manual',external_source:'one',external_id:dostawca+'-'+id})}})
   }

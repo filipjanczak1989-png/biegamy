@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs',JC='convergence-cel.test.mjs',PU='publiczne.test.mjs'
+const IS='integralnosc-sportowa.test.mjs',A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs',JC='convergence-cel.test.mjs',PU='publiczne.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -96,7 +96,7 @@ const lista=[
   ["warsztat.mjs","p.rozmowa(s,konto)===k.konto&&p.zakresyRaportu(s,konto).plan===true,403)","p.rozmowa(s,konto)===k.konto,403)",C],
   ["warsztat.mjs","wymagaj(liczba(q.wersja,1,1e9)&&w.wersja===q.wersja,409)","wymagaj(liczba(q.wersja,1,1e9),409)",C],
   ["warsztat.mjs","    wymagaj(!naDni.some(j=>kolizjaDnia(naDni,j)),409)\n","",C],
-  ["warsztat.mjs","...(j.odcinki||procent===100?{}:","...(procent===100?{}:",C],
+  ["rodzaje.mjs","...(j.odcinki||procent===100?{}:","...(procent===100?{}:",C],
   ["warsztat.mjs","{wymagaj(byl.podpis===podpis,409);return","{return",C],
   ["warsztat.mjs","wymagaj(w.wersja===q.wersja&&w.jednostki.length,409)","wymagaj(w.jednostki.length,409)",G],
   ["warsztat.mjs","        wymagaj(przed===o.wersja,409)\n","",C],
@@ -118,7 +118,7 @@ const lista=[
   ["forma.mjs","  if(braki.length)return wynik({stan:'braki'})\n","",F],
   ["forma.mjs","  return k===null||!(s>0)?null:Math.round(s/60*WAGI[k])","  return !(s>0)?null:Math.round(s/60*(WAGI[k]??1.5))",F],
   ["forma.mjs","if(dni(ostatni,doDnia)>CISZA)return wynik({stan:'cisza',ostatni})","",F],
-  ["forma.mjs","w.metry>=m&&w.metry<=m*ZAPAS","w.metry>=m*.98&&w.metry<=m*ZAPAS",F],
+  ["rekordy.mjs","metry>=Math.floor(m)&&metry<=m*zapas","metry>=m*.98&&metry<=m*zapas",F],
   ["forma.mjs","dni(w.dzien,dzis)<=SWIEZY","true",F],
   ["analiza.mjs","byl.czas===q.czas&&byl.dzien===q.dzien)return {wersja:byl.wersja,ponowienie:true}\n      wymagaj((byl?.wersja??0)===q.wersja,409)\n","byl.czas===q.czas&&byl.dzien===q.dzien)return {wersja:byl.wersja,ponowienie:true}\n",F],
   ["analiza.mjs","pola.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}\n      wymagaj((byl?.wersja??0)===q.wersja,409)\n","pola.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}\n",F],
@@ -195,8 +195,15 @@ const lista=[
   ["zawody.mjs","      if(b<pierwszy)return null\n","",X],
   ["zawody.mjs","d.oficjalny>0&&","",X],
   ["zawody.mjs","u.protocol==='https:'&&","",X],
-  ["analiza.mjs","const zawody=starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik)","const zawody=starty(p,s,z).filter(w=>w.wynik||w.stan==='DNF')",X],
-  ["analiza.mjs","v.metry>=Math.floor(m)&&","",X],
+  ["analiza.mjs","...starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik)","...starty(p,s,z).filter(w=>w.wynik||w.stan==='DNF')",X],
+  ["rekordy.mjs","Object.entries(SKROT).filter(([,m])=>naDystansie(w.metry,m))","Object.entries(SKROT).filter(([,m])=>w.metry<=m*ZAPAS)",X],
+  // Reality Check II: jedno źródło wyników, świeżość przed wyborem, bieżnia i start treningowy poza prognozą.
+  ["forma.mjs","const baza=wyniki.filter(w=>w.dzien&&w.dzien<=dzis&&dni(w.dzien,dzis)<=SWIEZY)","const baza=wyniki.filter(w=>w.dzien&&w.dzien<=dzis)",IS],
+  ["rekordy.mjs","['zawody','trening'].includes(w.klasa)","['zawody','trening','bieżnia'].includes(w.klasa)",IS],
+  ["rekordy.mjs","kandydaci:poza.filter(w=>!w.luzno).map(bez)","kandydaci:poza.map(bez)",IS],
+  ["analiza.mjs","const {kandydaci,dystanse}=skrot(wynikiOsoby(p,s,z).wyniki)","const {kandydaci,dystanse}=skrot(wynikiOsoby(p,s,z).wyniki.filter(w=>!w.id))",IS],
+  ["warsztat.mjs",",w.budowa??null,w.pora??null,",",w.budowa??null,",IS],
+  ["zespol-trenera.mjs","{wykonano:{metry:j.wykonanie.metry??null,sekundy","{wykonano:{metry:j.cel?.metry??null,sekundy",IS],
   ["samodzielny.mjs","!z.trener||odbiorca&&w.odbiorca===odbiorca","true",X],
   // Jadłospis i zakupy.
   ["jadlospis.mjs","wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)","wymagaj(!k.zablokowane,403)",L],

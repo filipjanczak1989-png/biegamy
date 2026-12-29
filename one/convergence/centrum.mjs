@@ -34,6 +34,8 @@ async function surowe(typ,q={},sesja,rewizja){
   const api=document.querySelector('meta[name=one-alpha]')?.dataset.api
   const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json',...(api?{'X-One-API':api}:{})},body:JSON.stringify({typ,q,sesja,rewizja})})
   if(!r.ok){
+    // Brama telefonów: to urządzenie zostało odłączone. Dane z telefonu sprząta strona łączenia.
+    if(r.status===403&&api&&(await r.clone().json().catch(()=>null))?.odlaczony)location.replace('/para')
     // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
     const {numer}=r.status===500?await r.json().catch(()=>({})):{}
     throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status})
@@ -132,6 +134,8 @@ function wyczysc(){
   planNaUrzadzeniu(m=>m.usunPlan())
 }
 let odnowiono=null
+// Aplikacja otwarta z ikony zaczyna nową kartę. Połączony telefon wraca wtedy do ostatniej roli.
+const ROLA_TELEFONU='one-rola-telefon'
 // Numer wydania jest tylko tam, gdzie One jest aplikacją na telefon (PWA.md). Plan na urządzeniu znika razem z wyjściem z konta, a na innym
 // koncie, zanim ktokolwiek go zobaczy.
 const wydanie=document.querySelector('meta[name="one-wydanie"]')?.content,planNaUrzadzeniu=co=>{if(wydanie)void import('/bez-internetu.mjs').then(co).catch(()=>{})}
@@ -144,6 +148,7 @@ async function zaloguj(d,w){
   catch(e){
     // Logowanie się udało, więc odmowa One oznacza brak profilu.
     if(e.kod!==401)throw e
+    if(d.publiczne.parowanie)throw Object.assign(Error('Tego konta już nie ma albo jest zablokowane.'),{kod:403})
     pierwsze={dostawca:d.nazwa,dowod:w.dowod,nazwa:w.nazwa}
   }
 }
@@ -223,6 +228,7 @@ async function otworzOne(){
   }
   sessionStorage.setItem('one-wejscie',w.sesja)
   sessionStorage.setItem('one-rola',JSON.stringify(kontekst))
+  if(kontoweLogowanie()?.publiczne.parowanie)localStorage.setItem(ROLA_TELEFONU,JSON.stringify(kontekst))
   const d=kontoweLogowanie()
   if(d)sessionStorage.setItem('one-tozsamosc',JSON.stringify({zeton,dostawca:{nazwa:d.nazwa,publiczne:d.publiczne}}))
   location.assign('/')
@@ -230,6 +236,14 @@ async function otworzOne(){
 // Ponowne potwierdzenie osoby przed kopią danych i usunięciem konta.
 function potwierdzenie(s){
   const d=kontoweLogowanie()
+  if(d?.publiczne.parowanie){
+    el(s,'p','Na telefonie potwierdza Cię świeże połączenie z komputerem, nie starsze niż pięć minut. Jeśli One odmówi, połącz telefon jeszcze raz kodem z BiegaMy Centrum.','cichy')
+    return async uzyj=>{
+      const {dowod}=await (await import('/logowanie.mjs')).dowodBiegaMy(d.publiczne)
+      try{return await uzyj({dostawca:d.nazwa,dowod})}
+      catch(e){throw e.kod===401?Error('Dla bezpieczeństwa połącz telefon jeszcze raz kodem z komputera i spróbuj w ciągu pięciu minut.'):e}
+    }
+  }
   if(d){
     // Żywe laboratorium: hasła zmyślonej osoby nikt nie zna. Potwierdza ją ten sam próbny wydawca, u którego weszła jednym kliknięciem.
     const probna=srodowisko.osobyProbne&&(async()=>{
@@ -402,6 +416,10 @@ function kimJestes(osoby){
     },i?'drugi':'')
   }
 }
+async function odlaczTelefon(){
+  await fetch('/para/odlacz',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})
+  location.replace('/para')
+}
 async function logowanie(){
   zakladki.replaceChildren()
   kto.textContent='Moje konto'
@@ -438,6 +456,18 @@ async function logowanie(){
     return
   }
   const konto=kontoweLogowanie()
+  if(konto?.publiczne.parowanie){
+    const s=el(widok,'section')
+    el(s,'h2','Ten telefon jest połączony')
+    el(s,'p','Nie musisz podawać hasła. Wchodzisz na konto osoby, dla której komputer wydał kod.','cichy')
+    przycisk(s,'Wejdź',async()=>{
+      const {dowodBiegaMy,pamiec}=await import('/logowanie.mjs')
+      await zaloguj(konto,await dowodBiegaMy(konto.publiczne))
+      pamiec.zapisz('telefon',true)
+    })
+    przycisk(s,'Odłącz ten telefon',odlaczTelefon,'drugi')
+    return
+  }
   if(konto){
     const s=el(widok,'section')
     el(s,'h2','Zaloguj się kontem BiegaMy.run')
@@ -920,7 +950,7 @@ const sekcje={
   }
 }
 function dostepne(){
-  const lista=['Konto','Zaproszenia','Nowa organizacja',...(ja.zdrowie?['Dane o zdrowiu']:[]),'Moje dane',...(kontoweLogowanie()&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
+  const lista=['Konto','Zaproszenia','Nowa organizacja',...(ja.zdrowie?['Dane o zdrowiu']:[]),'Moje dane',...(kontoweLogowanie()&&!kontoweLogowanie().publiczne.parowanie&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
   if(!kontekst)return lista
   lista.push('Organizacja')
   if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje','Moderatorzy')
@@ -1009,7 +1039,7 @@ async function start(){
   if(oZdrowie)aktywna='Dane o zdrowiu'
   if(oZgody)aktywna='Zgody'
   await wznow()
-  if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola'))}catch{}
+  if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola')??localStorage.getItem(ROLA_TELEFONU))}catch{}
   await rysuj()
   if(doOne&&zeton&&kontekst)await otworzOne()
 }

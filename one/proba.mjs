@@ -12,6 +12,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {mkdtempSync,writeFileSync,mkdirSync,rmSync} from 'node:fs'
 import {setTimeout as czekaj} from 'node:timers/promises'
+import {naEkran} from './polski.mjs'
 import assert from 'node:assert/strict'
 const chrome=process.env.BM_CHROMIUM
 assert.ok(chrome)
@@ -106,9 +107,11 @@ async function js(expression){
   return w.result.value
 }
 // Wielkie litery nagłówków to sprawa wyglądu, więc próba porównuje słowa bez względu na wielkość liter.
+// Data w próbie jest zapisana tak jak w danych, a ekran pokazuje ją po polsku (polski.mjs). Porównujemy z tym, co widzi człowiek.
+const jakNaEkranie=t=>[...new Set([t,naEkran(t)])].map(x=>x.toLocaleLowerCase('pl'))
 async function ekran(t){
   for(let i=0;i<80;i++){
-    if(await js("document.querySelector('main')!==null && !document.querySelector('main').inert && document.body.innerText.toLocaleLowerCase('pl').includes("+JSON.stringify(t.toLocaleLowerCase('pl'))+")"))return
+    if(await js("document.querySelector('main')!==null && !document.querySelector('main').inert && "+JSON.stringify(jakNaEkranie(t))+".some(t=>document.body.innerText.toLocaleLowerCase('pl').includes(t))"))return
     await czekaj(80)
   }
   // Bez tego widać tylko, czego nie ma. Co stoi na ekranie, zwykle od razu mówi dlaczego.
@@ -157,7 +160,7 @@ try{
   await ekran('Powiązane biegi · 4 km z 8 km · 50%')
   await js("const okres=document.querySelector('.raport-okresu').previousElementSibling.querySelector('select');okres.value='rok';okres.onchange()")
   await ekran('2026-01-01 do 2026-12-31')
-  assert.equal(await js("okres.closest('.wiersz').querySelectorAll('input')[1].getClientRects().length"),0)
+  assert.equal(await js("okres.closest('.wiersz').querySelectorAll('input[data-pl]')[1].getClientRects().length"),0)
   await foto('xiv-rok','Plan okresu · 8 km')
   const folder=mkdtempSync(join(profil,'raport-'))
   await polecenie('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:folder})
@@ -172,9 +175,9 @@ try{
   })
   await js("okres.value='sezon';okres.onchange()")
   await ekran('Wybierz ostatni dzień sezonu.')
-  await js("const zakresDat=okres.closest('.wiersz').querySelectorAll('input');zakresDat[0].value='2025-12-15';zakresDat[1].value='2025-12-14';zakresDat[1].onchange()")
+  await js("const zakresDat=okres.closest('.wiersz').querySelectorAll('input:not([data-pl])');zakresDat[0].value='2025-12-15';zakresDat[1].value='2025-12-14';zakresDat[1].onchange()")
   await ekran('Koniec sezonu nie może poprzedzać początku.')
-  assert.equal(await js("okres.closest('.wiersz').querySelector('button').disabled"),true)
+  assert.equal(await js("okres.closest('.wiersz').querySelector('button:not([aria-haspopup])').disabled"),true)
   await js("zakresDat[1].value='2026-03-29';zakresDat[1].onchange();okres.scrollIntoView({block:'center'})")
   await ekran('2025-12-15 do 2026-03-29')
   await foto('iron-sezon','Powiązane biegi · 4 km z 8 km · 50%')
@@ -739,22 +742,22 @@ try{
     await foto('studio-cykl','Zapisz wybrane terminy')
     await klik('Zapisz wybrane terminy')
     await ekran('Dodano do grafiku · 3')
-    assert.equal(await js("document.body.innerText.toLocaleLowerCase('pl').includes('2038-04-04')"),false)
+    assert.equal(await js(JSON.stringify(jakNaEkranie('2038-04-04'))+".some(t=>document.body.innerText.toLocaleLowerCase('pl').includes(t))"),false)
     await rola(1)
     await klik('Moje wizyty')
     await klik('Zarezerwuj · 2038-03-28 · 08:30')
     await ekran('Zarezerwowano miejsce')
-    await js("[...document.querySelectorAll('h2')].find(x=>x.textContent.includes('2038-03-28')).scrollIntoView({block:'center'})")
+    await js("[...document.querySelectorAll('h2')].find(x=>"+JSON.stringify(jakNaEkranie('2038-03-28'))+".some(t=>x.textContent.toLowerCase().includes(t))).scrollIntoView({block:'center'})")
     await foto('studio-cykl-klient','2038-03-28 · 08:30')
     await rola(2)
     await ekran('Wejście w dniu wizyty')
-    await js("document.querySelectorAll('details').forEach(e=>{if(e.querySelector('button')?.textContent==='Potwierdź odwołanie · 2038-04-11')e.open=true})")
+    await js("document.querySelectorAll('details').forEach(e=>{if("+JSON.stringify(jakNaEkranie('Potwierdź odwołanie · 2038-04-11'))+".includes(e.querySelector('button')?.textContent.toLowerCase()))e.open=true})")
     await klik('Potwierdź odwołanie · 2038-04-11')
     await ekran('Termin odwołany')
     await rola(1)
     await klik('Moje wizyty')
     await ekran('Twoje rezerwacje i wizyty')
-    assert.equal(await js("document.body.innerText.toLocaleLowerCase('pl').includes('2038-04-11')"),false)
+    assert.equal(await js(JSON.stringify(jakNaEkranie('2038-04-11'))+".some(t=>document.body.innerText.toLocaleLowerCase('pl').includes(t))"),false)
     assert.equal(blad,false)
   }else if(process.argv.includes('--wizyta')){
     await rozmiar(390,844)
@@ -908,7 +911,7 @@ try{
     await js("document.querySelector('.importy details').open=true;const polaOpisu=document.querySelectorAll('.importy details input');polaOpisu[1].value='Poranny bieg';polaOpisu[2].value=1700;polaOpisu[3].value=1800")
     await klik('Zapisz nazwę i czas')
     await ekran('Czas ruchu przekracza czas całkowity.')
-    await js("document.querySelectorAll('.importy details input')[3].value=1500")
+    await js("document.querySelectorAll('.importy details input:not([data-pl])')[3].value=1500")
     await klik('Zapisz nazwę i czas')
     await ekran('Poranny bieg · 28:20 łącznie · 25:00 ruchu')
     await js("document.querySelector('.importy details').open=true;document.querySelector('.importy details').scrollIntoView({block:'center'})")
@@ -1266,7 +1269,7 @@ try{
       await klik('Użyj jednostki')
       await ekran('Nowy bieg')
       await czekaj(180)
-      assert.equal(await js("document.activeElement.type==='date' && !document.activeElement.value"),true)
+      assert.equal(await js("document.activeElement.dataset.pl==='date' && !document.activeElement.value"),true)
       await js("document.activeElement.value='2026-03-17'")
       await klik('Sprawdź plan')
       await ekran('2026-03-17 · Interwały · 11 km + 10:00 min')

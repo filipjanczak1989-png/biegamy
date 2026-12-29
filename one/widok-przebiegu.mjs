@@ -8,7 +8,7 @@ import {pole} from './widok-okresu.mjs'
 // Analiza treningu z pliku. Liczy przebieg.mjs w przeglądarce, plik nigdzie nie wychodzi. Wykresy, kafle i tabele to wspólne komponenty Astry II.
 const ile=(n,m=0)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m,minimumFractionDigits:0}),dwa=n=>String(n).padStart(2,'0')
 export const zegar=s=>{const x=Math.round(s);return (x>=3600?Math.floor(x/3600)+':'+dwa(Math.floor(x%3600/60)):Math.floor(x/60))+':'+dwa(x%60)}
-const tempo=t=>t?zegar(t)+'/km':'—',km=m=>ile(m/1000,2)+' km',znak=(n,f)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n))
+const tempo=t=>t?zegar(t)+'/km':'—',km=m=>ile(m/1000,3)+' km',znak=(n,f)=>(n>0?'+':n<0?'−':'')+f(Math.abs(n))
 const PARAMETRY=[['tempo','Tempo','/km','v'],['tetno','Tętno','ud./min','tetno'],['wysokosc','Wysokość','m','wys'],['nachylenie','Nachylenie','%','nach'],['moc','Moc','W','moc'],['kadencja','Kadencja','kroków/min','kad'],['krok','Długość kroku','m','krok'],['temperatura','Temperatura','°C','temp'],['oscylacja','Oscylacja pionowa','mm','oscylacja'],['kontakt','Czas kontaktu z podłożem','ms','kontakt']]
 const DYSTANSE=[[100,'100 m'],[200,'200 m'],[400,'400 m'],[800,'800 m'],[1000,'1 km'],[1500,'1500 m'],[1609.344,'mila'],[3000,'3 km'],[5000,'5 km'],[10000,'10 km'],[15000,'15 km'],[20000,'20 km'],[21097.5,'półmaraton'],[30000,'30 km'],[42195,'maraton'],[50000,'50 km'],[100000,'100 km']]
 const PUNKTOW=360

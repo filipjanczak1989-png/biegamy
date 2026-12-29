@@ -1,6 +1,7 @@
 import {czyProbka,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
-import {km,czas} from './widok-planu.mjs'
+import {czas} from './widok-planu.mjs'
+import {km} from './wartosci-treningu.mjs'
 const dzienSlownie=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
@@ -209,7 +210,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
 }
 
 const NAZWY={gpx:'plik GPX',fit:'plik FIT',telefon:'telefon',reczny:'wpis ręczny',intervals:'zegarek',biegamy:'BiegaMy.run'}
-export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
+export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
 // Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
 export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
   miejsce.replaceChildren()
@@ -232,6 +233,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     if(!f)return
     if(!/\.(gpx|tcx)$/i.test(f.name)||f.size>limitPliku){panel.textContent='Wybierz plik .gpx albo .tcx do 4 MiB.';return}
     panel.textContent='Sprawdzam ślad…'
+    const tcx=!!globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')&&/\.tcx$/i.test(f.name)
     let lapy,w,wersja
     try{
       lapy=(/\.tcx$/i.test(f.name)?czytajTcx:czytajGpx)(new Uint8Array(await f.arrayBuffer()))
@@ -247,8 +249,8 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
       if(proba!==nr)return
       plik.disabled=true
       try{
-        const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
-        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+km(w.metry)+'.'
+        const r=await api('zapiszGpx',{lapy,wersja,...(tcx?{zrodlo:'tcx'}:{}),potwierdzam:true,...(osobny?{osobny}:{})})
+        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg '+(tcx?'TCX':'GPX')+' zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
         await poZapisie()
       }catch(e){
@@ -257,7 +259,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
       }finally{plik.disabled=false}
     }
-    przycisk(panel,'Potwierdzam zapis GPX do dziennika',()=>zapisz(false))
-    przycisk(panel,'Anuluj zapis GPX',()=>{nr++;plik.value='';panel.replaceChildren()})
+    przycisk(panel,tcx?'Potwierdzam zapis TCX do dziennika':'Potwierdzam zapis GPX do dziennika',()=>zapisz(false))
+    przycisk(panel,tcx?'Anuluj zapis TCX':'Anuluj zapis GPX',()=>{nr++;plik.value='';panel.replaceChildren()})
   }
 }

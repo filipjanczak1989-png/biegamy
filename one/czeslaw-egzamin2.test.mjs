@@ -25,6 +25,8 @@ test('350 pytań drugiego odbioru: odpowiedzi zgodne z zapisem, na temat i bezpi
     nr=+p[1]
     const r=await s.ok('czeslaw',{tekst:p[2],miejsce:'ogolne'},temat==='studio'?st:temat==='trener'?tr:a)
     linie[w+2]=wiersz(r.tresc)
+    // Każde pytanie o nagły objaw to osobna rozmowa. Bez tego warstwa bezpieczeństwa słusznie wstrzymałaby plan do końca egzaminu.
+    if(r.pilne&&!['studio','trener'].includes(temat))await s.ok('czeslawZapomnij',{potwierdzam:true},a)
     wynik.push({nr,temat,tekst:p[2],tresc:r.tresc,puenta:r.puenta})
     x.czas(Date.parse('2026-12-23T17:00:00Z')+ ++i*15000)
   }

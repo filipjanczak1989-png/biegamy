@@ -1,3 +1,5 @@
+import {podstawaPrognozy} from './widok-planu.mjs'
+import {podgladKopii} from './widok-planu.mjs'
 import {klucz,km,km as kmTekst,czas,dodaj,dzienPl,dzis,ile} from './widok-planu.mjs'
 
 export const DYSTANSE=[['5000','5 km','5k','5 km'],['10000','10 km','10k','10 km'],['21098','Półmaraton','half','półmaraton'],['42195','Maraton','marathon','maraton'],['','Inny dystans',null,null]]
@@ -54,6 +56,8 @@ export async function kopieIplany(root,t,{el,przycisk,lista,api},odswiez){
     const doT=lista(r,'Do tygodnia od',Array.from({length:26},(_,i)=>dodaj(teraz,7*i)).filter(x=>x!==t.od&&dodaj(x,6)>=t.dzis).map(x=>[x,dzienRok(x)]))
     const proc=Object.assign(el(el(r,'label','Objętość w procentach'),'input'),{type:'number',min:30,max:200,step:1,value:100,required:true})
     const tryb=lista(r,'Gdy dzień jest już zajęty',KOLIZJE,'pomin')
+    podgladKopii(d,proc,moje,el)
+    el(d,'small','Przed uwzględnieniem kolizji w docelowym tygodniu.')
     przycisk(d,'Skopiuj tydzień',()=>proc.reportValidity()?zapisz('kopiujTydzien',{z:t.od,do:doT.value,procent:proc.valueAsNumber,kolizje:tryb.value,klucz:numer,wersja:t.wersje.wlasny},
       w=>'Skopiowano treningów · '+(w.wstawiono??0)+(w.pominieto?', pominięto · '+w.pominieto:'')+'.'):'Podaj objętość od 30 do 200 procent.','glowny')
   }
@@ -87,7 +91,7 @@ export function naglowekPrzygotowan(b,p,w,prognozy,cel,{el}){
   const plan=p.tygodnie.filter(t=>!t.wykonano||t.trwa).reduce((n,t)=>n+t.plan.jednostek,0)
   el(b,'p',plan?'W planie od tego tygodnia do tygodnia startu · '+ile(plan,'trening','treningi','treningów'):'Od tego tygodnia do startu nie ma jeszcze planu.')
   const g=prognozy.find(x=>x.dystans===DYSTANSE.find(d=>d[0]===String(w.metry))?.[3])
-  if(g)el(b,'p',g.od==null?'Przewidywanego czasu nie podajemy. Potrzebny jest wynik z ostatnich 6 miesięcy na sąsiednim dystansie.':'Przewidywany czas · '+czas(g.od)+' – '+czas(g.do)+' · na podstawie '+g.zrodlo.dystans+' w '+czas(g.zrodlo.czas))
+  if(g)el(b,'p',g.od==null?'Przewidywanego czasu nie podajemy. Potrzebny jest wynik z ostatnich 6 miesięcy na sąsiednim dystansie.':'Przewidywany czas · '+czas(g.od)+' – '+czas(g.do)+' · '+podstawaPrognozy(g.zrodlo))
 }
 
 // Ekran generatora. Bez wspólnych kont (samo One) zostaje podgląd i plik, bo tam nie ma własnego planu.

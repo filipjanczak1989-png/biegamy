@@ -1,3 +1,4 @@
+import {naEkran} from './polski.mjs'
 import {obraz as medalOne} from './miasto/medal.mjs'
 import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
 import {edytujFit,samodzielnyGpx} from './widok-fit.mjs'
@@ -47,7 +48,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     root.zapamietajWidok?.(()=>otworzZ(t,kto,opcje))
     return otworzZ(t,kto,{...opcje,...dodatek})
   }
-  const dalej=()=>otworz(przed)
+  let odswiezSekcje
+  const dalej=()=>odswiezSekcje?odswiezSekcje():otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
   if(!root.pf)przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':root.pf?'Dzisiaj':'Wróć do tygodnia',pokaz)
@@ -97,7 +99,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }},cel)
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja,powrot})
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
-    const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
+    const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api,poWczytaniu:f=>{odswiezSekcje=f}}
     if(typ==='Poranny przegląd')return m.widokPrzegladu(n,idz,{wiadomosci:beta})
     return typ==='Zespół'?m.widokZespolu(n,idz,pozycja):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
   }
@@ -793,7 +795,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           const pole=el(siatka,'button',String(i+1)+(x.ile?' •':''))
           pole.type='button'
           pole.dataset.dzien=x.data
-          pole.setAttribute('aria-label',x.data+' · liczba biegów '+x.ile)
+          pole.setAttribute('aria-label',naEkran(x.data)+' · liczba biegów '+x.ile)
           pole.setAttribute('aria-pressed','false')
           if(!i)pole.style.gridColumnStart=String(m.odstep+1)
           pole.onclick=()=>filtruj(x.data)

@@ -14,7 +14,7 @@ def sprawdz(p,out,url):
   if czekaj: p.wait_for_function("dispatchEvent(new Event('one-przed-aktualizacja',{cancelable:true}))",timeout=8000)
   button(i).click()
  def praca(t,v):p.evaluate("""a=>dispatchEvent(new CustomEvent('one-alpha-praca',{detail:{typ:a[0],aktywna:a[1]}}))""",[t,v])
- def oferta():klik(1);stan('Dostępna aktualizacja')
+ def oferta():klik(1);stan('Dostępna jest nowa wersja')
  def start():klik(czekaj=True)
  for typ in ['trening','glos','sync','zapis','plan','notatka']:
   praca(typ,True);klik();stan('Dokończ')

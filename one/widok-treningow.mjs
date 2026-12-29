@@ -1,3 +1,4 @@
+import {km,opisOdcinka} from './wartosci-treningu.mjs'
 import {share} from './design3/share.mjs'
 import {filtrStrony} from './signature.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
@@ -10,7 +11,6 @@ import {csv,pobierz,NAGLOWKI,wierszeTreningow} from './eksport.mjs'
 
 const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
-const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
 const dzienPelny=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 const dzienMiesiaca=d=>d.slice(8)+'.'+d.slice(5,7)
@@ -47,6 +47,16 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     spis.before(d)
   }
   let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
+  if(!cel&&beta&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+    const celPliku=el(root,'div')
+    root.insertBefore(celPliku,root.firstChild)
+    try{
+      if((await api('prawoImportu')).zapis){
+        const {samodzielnyGpx}=await import('./widok-fit.mjs')
+        samodzielnyGpx(celPliku,{api,el,przycisk,poZapisie:()=>strona(0)})
+      }
+    }catch{celPliku.textContent='Nie potwierdzono uprawnienia do zapisu śladu.'}
+  }
   const wczytajTeczke=async()=>{
     if(!beta)return
     const [s,g,o,c,f]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null,api('teczka',{...zakres,rodzaj:'czesc'}),api('teczka',{...zakres,rodzaj:'fragment'})])
@@ -73,20 +83,56 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     el(d,'summary',tytul)
     const r=el(d,'div','','wiersz'),rodzaj=lista(r,'Rodzaj treningu',Object.keys(AKTYWNOSCI).map(x=>[x,x]),w?.rodzaj??'Trening siłowy')
     const pole=(opis,typ,atrybuty)=>Object.assign(el(el(r,'label',opis),'input'),{type:typ,...atrybuty})
-    const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    const dzis=root.pf?.dzis?.()??new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
     const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
     minuty.dataset.pole='minuty'
-    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
+    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.001,max:1000,step:.001,value:w?.metry?w.metry/1000:''})
     const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
+    let zeSkanu=false
+    const skaner=globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')?.content
+    if(!w&&skaner){
+      const skan=el(d,'div','','one-skan')
+      d.insertBefore(skan,r)
+      import(skaner).then(({panel})=>panel(skan,wynik=>{
+        if((minuty.value||dystans.value)&&!confirm('Zastąpić wprowadzone dane?'))return false
+        zeSkanu=true
+        rodzaj.value=wynik.sport
+        zDystansem()
+        dzien.value=wynik.dzien
+        minuty.value=wynik.czas/60
+        dystans.value=wynik.km??''
+        minuty.dispatchEvent(new Event('input',{bubbles:true}))
+        return true
+      },true)).catch(()=>{skan.textContent='Skaner niedostępny.'})
+    }
     rodzaj.onchange=zDystansem
     zDystansem()
     // Numer powstaje raz na formularz, więc drugie kliknięcie po utracie sieci nie zapisze treningu drugi raz.
     const id=w?.id??klucz()
+    async function potwierdzSkan(q){
+      // Kontrola pomocnicza. Przy ponowieniu tej samej operacji o wyniku rozstrzyga też id formularza.
+      let od=0
+      do{
+        const strona=await api('treningi',{od})
+        const podobny=[...strona.wpisy,...(strona.propozycje??[])].find(x=>
+          x.id!==id&&x.dzien===q.dzien&&x.rodzaj===q.rodzaj&&Math.abs(x.czas-q.minuty*60)<=60)
+        if(podobny){
+          if(!confirm('Jest podobny trening lub propozycja z zegarka. Czy to osobna aktywność?'))return 'Przerwano zapis. Sprawdź dziennik.'
+          break
+        }
+        od=strona.dalej
+      }while(od!==undefined)
+      if(!d.isConnected||q.dzien!==dzien.value||q.rodzaj!==rodzaj.value||q.minuty!==minuty.valueAsNumber||
+        q.metry!==(dystans.parentElement.hidden||!dystans.value?null:Math.round(dystans.valueAsNumber*1000)))return 'Wpis się zmienił. Sprawdź go jeszcze raz.'
+      return zmien('zapiszAktywnosc',q,'Trening zapisany.')
+    }
     przycisk(d,w?'Zapisz poprawkę':'Zapisz trening',()=>{
       const m=dystans.parentElement.hidden||dystans.value===''?null:Math.round(dystans.valueAsNumber*1000)
       if(![dzien,minuty,...(m===null?[]:[dystans])].every(x=>x.reportValidity()))return 'Uzupełnij dane treningu.'
-      return zmien('zapiszAktywnosc',{id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m},w?'Poprawka zapisana.':'Trening zapisany.')
+      const q={id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m}
+      if(zeSkanu)return potwierdzSkan(q)
+      return zmien('zapiszAktywnosc',q,w?'Poprawka zapisana.':'Trening zapisany.')
     },'glowny')
   }
   function rodzajBiegu(blok,w){
@@ -167,9 +213,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     blok.dataset.trening=w.dostawca+'/'+w.id
     const dzien=dzienPelny(w.dzien)
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
+    for(const o of w.odcinkiReczne??[])el(blok,"p",opisOdcinka(o))
     blok.dataset.grupa=w.grupa
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
-      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
+      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
     if(beta)komentarzeFragmentow(blok,w,teczka.fragmenty,narzedzia,odswiez,cel)
@@ -190,7 +237,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         const jutro=new Date(Date.parse(w.dzien)+86400000).toISOString().slice(0,10)
         const b=el(opcje,'button','Plan na następny dzień')
         b.type='button'
-        b.onclick=()=>{root.pf.dzienNaStart=true;root.pf.idz('Plan i wykonanie',jutro)}
+        b.onclick=()=>{
+          root.pf.zapamietaj('Dziennik treningów',{powrotDoWpisu:{
+            id:w.dostawca+'/'+w.id,analiza:true,strona:pozycja.strona??0
+          }})
+          root.pf.dzienNaStart=true
+          root.pf.idz('Plan i wykonanie',jutro)
+        }
       }
       const porownaj=naEkranie.filter(i=>i!==w&&i.grupa===w.grupa&&i.czas&&w.czas)
       if(porownaj.length){
@@ -251,6 +304,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
     pozycja.strona=od
+    if(root.pf&&!cel)root.stronaDziennika=od
     naEkranie=r.wpisy
     const karty=[]
     for(const w of r.wpisy){
@@ -284,8 +338,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
   }
-  await strona(powrot?.strona??0)
   const celPowrotu=root.pf?.doWpisu
+  await strona(powrot?.strona??celPowrotu?.strona??0)
   if(root.pf)delete root.pf.doWpisu
   const kluczPowrotu=powrot?.wybrany??celPowrotu?.id
   if(kluczPowrotu){
@@ -311,7 +365,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       }
       if(root.pf)celWidoku.dataset.wybrany=''
       else requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
-    }else el(skroty,'p','Ten wpis nie jest już na tej stronie. Sprawdź datę i aktualną listę.','uwaga')
+    }else{
+      const info=el(skroty,'p','Nie widzę tego treningu na tej stronie. Mógł zostać przesunięty lub wycofany.','uwaga')
+      info.setAttribute('role','status')
+      if(root.pf)info.dataset.wybrany=''
+      przycisk(skroty,'Pokaż najnowsze treningi',()=>strona(0))
+    }
   }
   if(cel&&beta)await szablony(root,{el,przycisk,api})
 }

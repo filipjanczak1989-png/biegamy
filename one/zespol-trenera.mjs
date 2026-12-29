@@ -227,7 +227,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   function dniOsoby(p,s,k,a,od,koniec,d=dostep(p,s,k,a)){
     return zPamieci(k,a,'dni',od+koniec+d.znacznik,()=>{
       const x=plan.strona(p,s,a.id),w=v=>v>=od&&v<=koniec,dni={},dzien=v=>dni[v]??=[]
-      for(const j of x.wynik.jednostki)if(w(j.data))dzien(j.data).push({typ:j.typ,stan:j.stan,metry:j.cel?.metry??null,sekundy:j.cel?.sekundy??null,...(j.wlasny?{wlasny:true}:{}),...(j.pora?{pora:j.pora}:{})})
+      for(const j of x.wynik.jednostki)if(w(j.data))dzien(j.data).push({typ:j.typ,stan:j.stan,metry:j.cel?.metry??null,sekundy:j.cel?.sekundy??null,...(j.stan==='wykonany'&&j.wykonanie?.dostawca?{wykonano:{metry:j.wykonanie.metry??null,sekundy:j.wykonanie.sekundy??null}}:{}),...(j.wlasny?{wlasny:true}:{}),...(j.pora?{pora:j.pora}:{})})
       for(const v of x.wynik.pozaPlanem)if(w(v.dzien))dzien(v.dzien).push({typ:v.rodzaj??'Bieg',stan:'poza planem',metry:v.metry??null,sekundy:v.czas})
       return {dni,starty:starty(p,s,x).filter(v=>v.stan!=='odwołany'&&w(v.dzien)).map(({nazwa,dzien:dz,metry})=>({nazwa,dzien:dz,metry}))}
     })

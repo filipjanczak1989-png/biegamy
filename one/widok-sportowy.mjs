@@ -2,7 +2,7 @@ import {wyborStartu} from './wybor-startu.mjs'
 import {km,czas,dzienPl,ile} from './widok-planu.mjs'
 
 const DNI=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
-const ZRODLA={dziennik:'z dziennika',zawody:'z zawodów',wpisany:'wpisany ręcznie'}
+const ZRODLA={dziennik:'z dziennika',zawody:'z zawodów',wpisany:'wpisany ręcznie',odcinek:'odcinek treningu'}
 const rekord=r=>r?.czas?czas(r.czas)+' · '+ZRODLA[r.skad]+(r.dzien?' · '+dzienPl(r.dzien)+' '+r.dzien.slice(0,4):''):'brak wyniku'
 const zaznacz=(r,nazwa,wybrane,el)=>{
   const l=el(r,'label'),p=Object.assign(el(l,'input'),{type:'checkbox',checked:wybrane})

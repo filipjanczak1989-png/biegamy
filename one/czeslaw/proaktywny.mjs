@@ -20,8 +20,8 @@ const plus=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DZIEN).toISOString().sli
 const dni=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DZIEN)
 // Koniec dnia w Warszawie zapisany jako dzień: ważność liczymy w dniach kalendarzowych, nie w godzinach od wykrycia.
 const doKonca=(dzis,n=0)=>plus(dzis,n)
-const czasS=s=>{
-  const m=Math.floor(s/60),sek=Math.round(s%60)
+const czasS=x=>{
+  const s=Math.round(x),m=Math.floor(s/60),sek=s%60
   return (m>=60?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):String(m))+':'+String(sek).padStart(2,'0')
 }
 

@@ -22,7 +22,9 @@ import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 import {mostCzeslawa} from './czeslaw-most.mjs'
 import {paczkaPostaci} from './paczka-postaci.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
-const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-kalendarza.mjs','widok-kalendarza.mjs'],['/widok-miesiaca.mjs','widok-miesiaca.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/widok-postaci.mjs','widok-postaci.mjs'],['/widok-paczki.mjs','widok-paczki.mjs'],['/widok-obecnosci.mjs','widok-obecnosci.mjs'],['/czeslaw/stany.mjs','czeslaw/stany.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-kalendarza.mjs','widok-kalendarza.mjs'],['/widok-miesiaca.mjs','widok-miesiaca.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/widok-postaci.mjs','widok-postaci.mjs'],['/widok-paczki.mjs','widok-paczki.mjs'],['/widok-obecnosci.mjs','widok-obecnosci.mjs'],['/czeslaw/stany.mjs','czeslaw/stany.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/polski.mjs','polski.mjs'],['/wymowa.mjs','wymowa.mjs'],['/polskie-pola.mjs','polskie-pola.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+podstawowe.set('/wartosci-treningu.mjs','wartosci-treningu.mjs')
+podstawowe.set('/rozszerzony-trening.mjs','rozszerzony-trening.mjs')
 podstawowe.set('/pierwsze.mjs','pierwsze.mjs')
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
 // Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
@@ -68,7 +70,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Ulica Miasta Dobra liczona z dzienników One: wyłącznie laboratorium, gdy gospodarz poda jej opis (moduly.mjs, miasto-ulica).
   // Losowy identyfikator uruchomienia, niezależny od użytkownika i sesji.
   const profilDnia=director&&tozsamosc?.laboratorium&&bazaHeritage?globalThis.crypto.randomUUID():null
-  if(profilDnia)for(const plik of ['mowa.mjs','wymowa.mjs'])pliki.set('/'+plik,plik)
+  if(profilDnia)pliki.set('/mowa.mjs','mowa.mjs')
   const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?(Array.isArray(ulica.opis.siec)
     ?wymagany('./miasto/siec.mjs').dzielnice(bazaHeritage,{p,rodzaje,...ulica})
     :wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak})):null
@@ -140,6 +142,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Numer wydania liczy się z tego, co serwer wysyła przeglądarce. Po nim strona otwarta przed aktualizacją pozna, że jest starsza.
   const tresc=f=>{try{return readFileSync(new URL(f,import.meta.url))}catch{return ''}}
   const kanal=profilDnia&&process.env.BM_ONE_ALPHA
+  const skan=kanal&&process.env.BM_OCR_LAB==='1'&&wymagany('./skan/serwer.mjs')
   tozsamosc?.aplikacja?.przygotuj({alpha:!!kanal,tresci:()=>[moduly.zamkniete.join('|'),wyglad.wydanie??'',...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})
   const telefon=kanal&&wymagany('./alpha/mobile/serwer.mjs').mobilne(kanal,{pliki:new Map([...pliki,...strony]),skladnik,moduly,tresc,publicznie,app:tozsamosc.aplikacja,katalog:wymagany('./odznaki.mjs').katalog})
   const piper=adapter(process.env.BM_PIPER)
@@ -180,6 +183,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     res.setHeader('Content-Security-Policy',heritage?"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
+    if(skan&&req.url.startsWith('/ocr-lab/'))return skan.zasob(req,res)
     if(telefon&&telefon.obsluz(req,res))return
     if(organizator&&req.method==='GET'&&/^\/wydarzenia\/[a-z0-9_-]{1,48}$/.test(req.url)){
       try{
@@ -236,7 +240,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
       try{
         const tresc=readFileSync(new URL(f,import.meta.url))
-        if(telefon&&strona==='/genesis')return res.writeHead(200,{'Content-Type':typ}).end(telefon.strona(tozsamosc.aplikacja.strona(tresc)))
+        if(telefon&&strona==='/genesis'){
+          const html=telefon.strona(tozsamosc.aplikacja.strona(tresc))
+          return res.writeHead(200,{'Content-Type':typ}).end(skan?skan.znacznik(html):html)
+        }
         return res.writeHead(200,{'Content-Type':typ}).end(f.endsWith('.html')&&tozsamosc.aplikacja?tozsamosc.aplikacja.strona(tresc):tresc)
       }
       catch(e){
@@ -266,15 +273,16 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(atlas&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-atlas')
         if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta')
           .replace(' • Panel testowy</title>','</title>').replace('<span>Dane testowe</span>','<span>'+tozsamosc.beta+'</span>')
-        // Przy logowaniu kontem BiegaMy.run otwarta strona One przedłuża sesję osoby, a po przeładowaniu wraca do niej sama.
+        // Przy logowaniu kontem BiegaMy.run (i na połączonym telefonie) otwarta strona One przedłuża sesję osoby, a po przeładowaniu wraca do niej sama.
         // Zgody, zegarek, zaproszenia i usunięcie konta są na stronie konta, więc z każdego ekranu One prowadzi tam link.
         const wydawcy=f==='index.html'&&tozsamosc?.wydawcy()||[]
-        if(wydawcy.length){
+        if(f==='index.html'&&tozsamosc?.stronaKonta()){
           wynik=wynik.toString().replace('<script type="module" src="/panel.mjs">','<script type="module" src="/odnawianie.mjs"></script>\n$&')
             .replace('</nav></header>','</nav><a href="/genesis#konto">Moje konto</a></header>')
-          res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
+          if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
         }
         if(telefon&&f==='index.html')wynik=telefon.strona(wynik)
+        if(skan&&f==='index.html')wynik=skan.znacznik(wynik)
         return res.writeHead(200,{'Content-Type':typ}).end(wynik)
       }
       catch(e){
@@ -433,7 +441,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
       else if(typ==='zapiszReczny'){
         if(!tozsamosc)return res.writeHead(403).end('{}')
-        wynik=uslugi.importy.reczny(p,sesja,q)
+        if(skan&&q?.zrodlo==='ocr'){
+          const {zrodlo,...dane}=q
+          wynik=uslugi.importy.reczny(p,sesja,dane,zrodlo)
+        }else wynik=uslugi.importy.reczny(p,sesja,q)
       }
       else if(['treningi','ocenaTreningu','odpowiedzTreningu','odczytTreningu'].includes(typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')
@@ -472,7 +483,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='zapiszGpx'){
         if(!tozsamosc||typeof portFit?.prawo!=='function')return res.writeHead(403).end('{}')
         portFit.prawo(sesja)
-        wynik=uslugi.importy.gpx(p,sesja,q)
+        if(skan&&q?.zrodlo==='tcx'){
+          const {zrodlo,...dane}=q
+          wynik=uslugi.importy.gpx(p,sesja,dane,zrodlo)
+        }else wynik=uslugi.importy.gpx(p,sesja,q)
       }
       else if(typ==='podgladFit')wynik=uslugi.importy.podglad(p,sesja,q)
       else if(typ==='rozstrzygnijFit'){

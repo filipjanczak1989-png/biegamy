@@ -173,9 +173,11 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(a.locator('.cz-podpowiedzi')).to_be_hidden()
                 a.get_by_label('Pytanie do Wiesława').fill('Co mam dziś w planie?')
                 a.keyboard.press('Enter')
-                expect(a.locator('[data-kto=czeslaw]').last).to_contain_text('w planie')
-                expect(a.locator('.cz-skroty')).to_be_visible()
-                print('OK najtrudniejsze słowa: telefon do ludzi, a potem zwykła rozmowa')
+                expect(a.locator('[data-kto=czeslaw]').last).to_contain_text('trening poczeka')
+                # Pytanie o plan nie kończy ostrzeżenia: numery zostają pod ręką, a skróty do planu wracają dopiero, gdy osoba napisze, że jest bezpieczna.
+                assert a.locator('.cz-telefony').last.locator('a').count() == 3
+                expect(a.locator('.cz-skroty')).to_be_hidden()
+                print('OK najtrudniejsze słowa: telefon do ludzi także przy następnym pytaniu, plan czeka')
                 assert not bledy, bledy
             finally:
                 browser.close()

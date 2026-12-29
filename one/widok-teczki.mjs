@@ -49,7 +49,7 @@ export async function widokSprzetu(cel,{root,el,przycisk,lista,api}){
 }
 
 const TERENY=['Ulica','Stadion','Las i ścieżki','Góry','Bieżnia mechaniczna','Hala'],NAWIERZCHNIE=['Asfalt','Tartan','Szuter','Ziemia','Śnieg i lód','Taśma'],POGODA=['Sucho','Deszcz','Śnieg','Wiatr','Upał','Mróz']
-export const opisSzczegolow=(x,sprzety=[])=>[x.zawody?'zawody':'',x.teren,x.nawierzchnia,x.pogoda?.join(', '),x.temperatura==null?'':x.temperatura+' °C',x.wGore==null?'':x.wGore+' m w górę',(x.sprzet??[]).map(id=>sprzety.find(s=>s.id===id)?.nazwa).filter(Boolean).join(', ')].filter(Boolean).join(' · ')
+export const opisSzczegolow=(x,sprzety=[])=>[x.zawody?'zawody':'',x.luzno?'start treningowy':'',x.teren,x.nawierzchnia,x.pogoda?.join(', '),x.temperatura==null?'':x.temperatura+' °C',x.wGore==null?'':x.wGore+' m w górę',(x.sprzet??[]).map(id=>sprzety.find(s=>s.id===id)?.nazwa).filter(Boolean).join(', ')].filter(Boolean).join(' · ')
 // Teren, pogoda, zawody i sprzęt przy jednym treningu. Pusty formularz nie zapisuje zer.
 export function szczegolyTreningu(blok,w,{szczegoly,sprzety},{el,przycisk,lista,api},odswiez,cel){
   const id=w.dostawca+'/'+w.id,x=szczegoly.find(s=>s.id===id),opis=x&&opisSzczegolow(x,sprzety)
@@ -61,11 +61,11 @@ export function szczegolyTreningu(blok,w,{szczegoly,sprzety},{el,przycisk,lista,
   const teren=lista(r,'Teren',z(TERENY),x?.teren??''),nawierzchnia=lista(r,'Nawierzchnia',z(NAWIERZCHNIE),x?.nawierzchnia??''),pogoda=lista(r,'Pogoda',z(POGODA),x?.pogoda?.[0]??'')
   const temperatura=p('Temperatura (°C)','number',{min:-50,max:60,step:1,value:x?.temperatura??''}),wGore=p('Suma podbiegów (m)','number',{min:0,max:20000,step:1,value:x?.wGore??''})
   const czynne=sprzety.filter(s=>!s.archiwum||x?.sprzet?.includes(s.id)),sprzet=czynne.length?lista(r,'Sprzęt',[['','Domyślny'],['-','Żaden'],...czynne.map(s=>[s.id,s.nazwa])],x?.sprzet?x.sprzet[0]??'-':''):null
-  const zawody=p('To były zawody','checkbox',{checked:!!x?.zawody})
+  const zawody=p('To były zawody','checkbox',{checked:!!x?.zawody}),luzno=p('Start treningowy, bez walki o wynik','checkbox',{checked:!!x?.luzno})
   przycisk(d,'Zapisz szczegóły',async()=>{
     if(![temperatura,wGore].every(v=>v.reportValidity()))return 'Sprawdź liczby.'
     const dane={...(teren.value?{teren:teren.value}:{}),...(nawierzchnia.value?{nawierzchnia:nawierzchnia.value}:{}),...(pogoda.value?{pogoda:[pogoda.value]}:{}),...(temperatura.value===''?{}:{temperatura:temperatura.valueAsNumber}),...(wGore.value===''?{}:{wGore:wGore.valueAsNumber}),
-      ...(zawody.checked?{zawody:true}:{}),...(sprzet?.value?{sprzet:sprzet.value==='-'?[]:[sprzet.value]}:{})}
+      ...(zawody.checked?{zawody:true}:{}),...(luzno.checked?{luzno:true}:{}),...(sprzet?.value?{sprzet:sprzet.value==='-'?[]:[sprzet.value]}:{})}
     const pusty=!Object.keys(dane).length
     if(pusty&&!x)return 'Nie ma czego zapisać.'
     try{await api('zapiszTeczke',{rodzaj:'szczegoly',id,wersja:x?.wersja??0,dane:pusty?null:dane})}catch(e){if(e.message!=='409')throw e;await odswiez();return ZMIANA}

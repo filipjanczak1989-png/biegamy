@@ -1,3 +1,4 @@
+import * as plan from '/bez-internetu.mjs'
 import * as glosTelefon from './glos-telefon.mjs'
 import {sprawdz,zgodne,zweryfikuj,kolejnosc} from './kontrakt.mjs'
 import {zainstalowana,mozeInstalowac,zainstaluj} from '/pwa.mjs'
@@ -9,13 +10,18 @@ panel.id='one-mobile'
 panel.innerHTML=`<summary><span>BiegaMy · ${current.version}</span><b>Aktualizacje</b></summary>
 <div><strong role="status"></strong><p id="a-data"></p><p id="a-wersje"></p><ul></ul>
 <div id="a-postep" hidden><label>Sprawdzanie plików <span></span><progress></progress></label></div>
-<div class="a-actions"><button type="button" class="glowny" hidden>Aktualizuj</button>
+<div class="a-actions"><button type="button" class="glowny" hidden>Aktualizuj teraz</button>
 <button type="button">Sprawdź teraz</button><button type="button">Później</button></div>
+<button id="a-co" type="button" aria-expanded="false" hidden>Zobacz, co się zmieniło</button>
 <button id="a-stop" type="button" hidden>Anuluj pobieranie</button><small id="a-czas"></small><p id="a-install"></p><button id="a-add" type="button" hidden>Zainstaluj BiegaMy</button>
 <details><summary>Diagnostyka telefonu</summary><p id="a-info"></p></details></div>`
 ;(document.querySelector('body>aside[role=status]')??document.querySelector('header')).after(panel)
 const el=s=>panel.querySelector(s)
 const [apply,check,later]=panel.querySelectorAll('button')
+const co=el('#a-co')
+// Lista zmian czeka na pytanie. Najważniejsze są dwa pierwsze przyciski.
+const zmiany=tak=>{el('ul').hidden=!tak;co.setAttribute('aria-expanded',String(tak));co.textContent=tak?'Ukryj listę zmian':'Zobacz, co się zmieniło'}
+co.onclick=()=>zmiany(el('ul').hidden)
 const info=s=>el('strong').textContent=s
 const online=()=>navigator.onLine!==false
 const stan=document.createElement('div')
@@ -28,6 +34,7 @@ panel.before(gora)
 function ustawPasek(){
   const wazny=Boolean(oferta||nieudana||wgrywam)
   if(wazny===(panel.previousSibling===gora))return
+  panel.toggleAttribute('data-gora',wazny)
   if(wazny)gora.after(panel)
   else document.querySelector('main')?.after(panel)
 }
@@ -56,6 +63,7 @@ addEventListener('one-alpha-praca',({detail:d})=>{
 addEventListener('one-alpha-wynik',({detail:kod})=>{
   const stany={401:'Wymagane ponowne logowanie. Sesja wygasła. Zaloguj się ponownie.',409:'Konflikt zmian. Dane się zmieniły. Porównaj stan przed ponowieniem.',426:'Wymagana zgodna wersja aplikacji. Otwórz aktualizacje.',400:'Zapis odrzucony. Sprawdź pola.',403:'Brak uprawnień. Zapis nie został wykonany.'}
   if(kod==='trwa'){stan.textContent='Wysyłanie. Wysyłam zmiany. Czekam na potwierdzenie.';return}
+  if(kod==='sesja'){stan.textContent=ryzyko||'Sesja wygasła. Zaloguj się ponownie.';return}
   if(kod==='potwierdzono'){ryzyko='';stan.textContent='Zapis potwierdzony przez serwer.';return}
   ryzyko=stany[kod]||'Nieznany wynik zapisu. Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.'
   stan.textContent=ryzyko
@@ -155,10 +163,15 @@ async function kontrola(reczna=false){
     oferta=m.build!==current.build?m:null
     apply.hidden=!oferta
     lista(m)
+    zmiany(!oferta)
+    co.hidden=!oferta
+    later.hidden=!oferta
+    // Przy ofercie ręczne sprawdzanie schodzi na dalszy plan, ale zostaje: tak wraca się po nieudanej próbie.
+    check.toggleAttribute('data-cicho',!!oferta)
     el('#a-wersje').textContent=oferta?'Na urządzeniu '+current.version+' → '+m.version+' · API '+m.api+(m.sha?' · Git '+m.sha.slice(0,12):''):''
     if(oferta){
-      const t=(m.rollback?'Dostępny powrót do BiegaMy ':'Dostępna aktualizacja BiegaMy ')+m.version
-      apply.textContent=m.rollback?'Przywróć wersję':'Aktualizuj'
+      const t=m.rollback?'Dostępny jest powrót do BiegaMy '+m.version+'.':'Dostępna jest nowa wersja BiegaMy.'
+      apply.textContent=m.rollback?'Przywróć wersję':'Aktualizuj teraz'
       el('b').textContent='Nowa wersja '+m.version
       info(t+(zgodne(m,current.api)?'':' · Obecna wersja nie obsługuje API. Wstrzymaj zapisy.')+(nieudana?' · Ostatnia próba: '+nieudana:''))
       if(reczna||odlozona!==m.build)panel.open=true
@@ -169,7 +182,7 @@ async function kontrola(reczna=false){
     if(cel){panel.open=true;if(cel!==current.build)info('Wydanie zmieniło się podczas uruchamiania. Sprawdź wersję ponownie.');cel=''}
   }catch(e){
     bladKontroli=true
-    oferta=null;el('#a-wersje').textContent='';apply.hidden=true;czas(false);el('ul').replaceChildren()
+    oferta=null;el('#a-wersje').textContent='';apply.hidden=true;czas(false);el('ul').replaceChildren();co.hidden=later.hidden=true;check.removeAttribute('data-cicho')
     el('b').textContent='Kontrola nieudana'
     info(komunikat(e))
     if(reczna)nieudana=komunikat(e)
@@ -288,3 +301,135 @@ if(motyw&&current.sha){
 const desktopDirector=location.hostname==='127.0.0.1'&&self===top&&document.documentElement.hasAttribute('data-director')
 if(!globalThis.BM_GLOS_LOKALNY&&!desktopDirector&&(location.hostname!=='127.0.0.1'||matchMedia('(pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches))
   globalThis.BM_GLOS_LOKALNY=glosTelefon
+
+if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
+  const blok=document.createElement('details')
+  blok.id='one-plan'
+  blok.innerHTML='<summary>Plan bez internetu</summary><div></div><p role="status"></p><section hidden></section>'
+  blok.hidden=true
+  // Ustawienie, a nie wiadomość: stoi na dole ekranu Ja i nie zabiera miejsca nad każdym innym.
+  document.querySelector('main')?.after(blok)
+  const [naglowek,opcje,komunikat,kopia]=blok.children
+  let sesja=null,numer=0,trwa=false,widok=null
+  // Nie przechowuj danych treningowych ani numerów wersji po zamknięciu sesji.
+  let ostatniaKopia=null
+  const ostrzezenie=document.createElement('p')
+  ostrzezenie.setAttribute('role','alert')
+  ostrzezenie.hidden=true
+  komunikat.after(ostrzezenie)
+  function zapomnijWersje(){
+    ostatniaKopia=null
+    ostrzezenie.hidden=true
+    ostrzezenie.replaceChildren()
+  }
+  function zamknij(){
+    numer++
+    widok=null
+    kopia.hidden=true
+    kopia.replaceChildren()
+    komunikat.textContent=''
+    opcje.replaceChildren()
+  }
+  function koniec(){
+    zamknij()
+    sesja=null
+    zapomnijWersje()
+    blok.hidden=true
+  }
+  function pokaz(){
+    zamknij()
+    if(!sesja)return
+    const w=plan.aktualna()
+    if(w&&(w.konto!==sesja.k.konto||w.org!==sesja.k.org))return koniec()
+    if(w?.id!==ostatniaKopia?.id)zapomnijWersje()
+    blok.hidden=false
+    naglowek.textContent='Plan bez internetu'+(w?' · '+new Date(w.zapisano).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'short',timeStyle:'short'}):'')
+    if(plan.wspolne()){
+      komunikat.textContent='Wspólne urządzenie. Kopia planu jest wyłączona.'
+      return
+    }
+    if(!navigator.locks||!crypto.subtle||!navigator.serviceWorker){
+      komunikat.textContent='Ta przeglądarka nie obsługuje chronionego planu.'
+      return
+    }
+    if(w){
+      opcje.innerHTML='<p>Kopia z ostatniej synchronizacji może być nieaktualna.</p><button type="button">Odśwież plan</button> <button type="button">Zobacz kopię</button> <button type="button">Wyłącz i usuń plan</button>'
+      const [odswiez,podglad,usun]=opcje.querySelectorAll('button')
+      odswiez.onclick=()=>void pobierz()
+      podglad.onclick=()=>{
+        kopia.hidden=false
+        widok=plan.widokKopii(kopia,pokaz)
+      }
+      usun.onclick=()=>{plan.usunPlan();pokaz()}
+      return
+    }
+    opcje.innerHTML='<p>Zgadzam się na automatyczny zapis zaszyfrowanego planu na tym prywatnym urządzeniu na 14 dni od odświeżenia.</p><p>Tylko rodzaj, dystans, czas i odcinki. Wylogowanie i nowe logowanie usuwają kopię. Do otwarcia bez sieci ustaw osobne hasło, co najmniej 12 znaków. Nie używaj hasła konta.</p>'
+    const haslo=plan.poleHasla(opcje,'Nowe hasło do planu')
+    const tak=document.createElement('button')
+    tak.type='button'
+    tak.textContent='Zgadzam się i włączam'
+    tak.onclick=()=>{
+      if(haslo.value.trim().length<12){komunikat.textContent='Użyj co najmniej 12 znaków.';return}
+      void pobierz(haslo.value)
+      haslo.value=''
+    }
+    opcje.append(tak)
+  }
+  async function pobierz(haslo){
+    if(!sesja||trwa||plan.wspolne()||!haslo&&!plan.aktualna())return
+    if(!online()){komunikat.textContent='Bez sieci. Nie odświeżono planu.';return}
+    const start=numer,{k,api}=sesja
+    trwa=true
+    komunikat.textContent='Pobieram plan…'
+    try{
+      const nowa=haslo?await plan.zgoda(k,haslo):null
+      let wersja
+      const ok=await plan.synchronizuj(k,api,nowa,{wazne:()=>start===numer,potwierdzono:v=>{wersja=v}})
+      if(start!==numer)return
+      if(!ok)throw Error()
+      pokaz()
+      const id=plan.aktualna()?.id
+      if(!id)return
+      if(ostatniaKopia?.id===id&&ostatniaKopia.wersja!==wersja){
+        ostrzezenie.textContent='Zmieniła się wersja planu. Porównaj dzisiejszy trening z nową kopią. W wyniku wpisz to, co udało się wykonać. '
+        const zamknij=document.createElement('button')
+        zamknij.type='button'
+        zamknij.textContent='Rozumiem'
+        zamknij.onclick=()=>{ostrzezenie.hidden=true}
+        ostrzezenie.append(zamknij)
+        ostrzezenie.hidden=false
+        blok.open=true
+      }
+      ostatniaKopia={id,wersja}
+      komunikat.textContent=navigator.serviceWorker.controller?'Zapisano plan na tym urządzeniu.':'Kopia zapisana. Sprawdź ponowne otwarcie po instalacji strony offline.'
+    }catch(e){
+      if(start!==numer)return
+      if(['401','403'].includes(e.message)){plan.usunPlan();koniec();return}
+      komunikat.textContent='Nie potwierdzono odświeżenia. Sprawdź połączenie, wersję i wolne miejsce.'
+    }finally{trwa=false}
+  }
+  plan.przyPolaczeniu((k,api)=>{
+    sesja={k,api}
+    pokaz()
+    return pobierz()
+  })
+  addEventListener('one-przed-aktualizacja',e=>{
+    if(trwa||blok.querySelector('input')?.value){e.preventDefault();e.powod='plan'}
+  })
+  for(const typ of ['one-wyjscie','one-wygasla'])addEventListener(typ,()=>{plan.usunPlan();koniec()})
+  addEventListener('one-tryb-planu',pokaz)
+  addEventListener('one-alpha-wynik',e=>{
+    if(['401','sesja'].includes(e.detail)&&sesja){
+      if(plan.wlaczony(sesja.k.konto))plan.usunPlan()
+      koniec()
+    }
+  })
+  addEventListener('storage',e=>{if(!e.key||e.key==='one-plan-bez-internetu')pokaz()})
+  addEventListener('pagehide',koniec)
+  addEventListener('offline',()=>{if(sesja&&plan.aktualna()){blok.open=true;komunikat.textContent='Bez sieci. Możesz otworzyć ostatnią kopię.'}})
+  const powrot=()=>{if(!document.hidden)void pobierz()}
+  addEventListener('online',powrot)
+  document.addEventListener('resume',powrot)
+  document.addEventListener('visibilitychange',()=>document.hidden?widok?.zablokuj():powrot())
+  setInterval(()=>{widok?.sprawdz();if(sesja&&opcje.querySelector('button')&&!opcje.querySelector('input')&&!plan.aktualna())pokaz()},1000)
+}

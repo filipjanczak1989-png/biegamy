@@ -1,22 +1,37 @@
 // JAN-003 • wpisany bieg nie ginie, gdy znika sieć, karta albo bateria. Ochrona działa sama, bez włączania i bez kluczy do przepisywania.
 // Kopia jest zaszyfrowana kluczem, który zna tylko serwer i który dostaje wyłącznie właściciel konta po zalogowaniu. Na wspólnym telefonie
 // następna osoba nie odczyta więc niczego, a kto chce, wyłącza kopie na tym urządzeniu jednym przyciskiem. Nie serializujemy DOM ani sesji.
+// Klucz przychodzi zaraz po wejściu, gdy sieć jeszcze jest, i zostaje tylko w pamięci otwartej karty: formularz otwarty już bez sieci też ma ochronę.
 const enc=new TextEncoder()
 const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')
 const bytes=s=>Uint8Array.from(s.match(/../g),p=>parseInt(p,16))
 const grupa='one-szkic-1-'
 const limit=48*3600000
+const WSPOLNE='one-wspolne-urzadzenie'
+export const wspolne=store=>{try{return (store??localStorage).getItem(WSPOLNE)==='1'}catch{return false}}
 export function kontekst(k){
   if(k?.rola!=='zawodnik'||!k.konto||!k.org)throw Error('Brak dostępu')
   return JSON.stringify([grupa,k.org,k.konto,k.rola])
 }
 export const nowyKod=()=>hex(crypto.getRandomValues(new Uint8Array(16))).match(/.{8}/g).join('-')
-export async function sejf(kod,owner,store,czas=Date.now){
+// Każda osoba ma jedno stałe miejsce na kopię i tyle dodatkowych, ile formularzy wypełnia naraz w różnych kartach.
+const czystyKod=kod=>{
   const s=kod.toLowerCase().replace(/[- ]/g,'')
   if(!/^[a-f0-9]{32}$/.test(s))throw Error('Kod')
+  return s
+}
+const stale=async(kod,owner)=>grupa+hex(await crypto.subtle.digest('SHA-256',enc.encode(owner+czystyKod(kod))))
+const doKiedyKopia=(store,id)=>{try{return JSON.parse(store.getItem(id)).doKiedy||0}catch{return 0}}
+// Zajęte miejsca tej osoby, od najświeższego.
+export async function miejsca(kod,owner,store){
+  const id=await stale(kod,owner)
+  return Object.keys(store).filter(k=>k===id||k.startsWith(id+'-')).sort((a,b)=>doKiedyKopia(store,b)-doKiedyKopia(store,a))
+}
+export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
+  const s=czystyKod(kod)
   const additionalData=enc.encode(owner)
   const key=await crypto.subtle.importKey('raw',bytes(s),'AES-GCM',false,['encrypt','decrypt'])
-  const id=grupa+hex(await crypto.subtle.digest('SHA-256',enc.encode(owner+s)))
+  const id=miejsce??await stale(kod,owner)
   let poprzedni=store.getItem(id)
   return {
     id,istnieje:()=>!!poprzedni,
@@ -25,6 +40,8 @@ export async function sejf(kod,owner,store,czas=Date.now){
       const doKiedy=czas()+limit
       const tekst=enc.encode(JSON.stringify({pola,doKiedy}))
       const dane=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,tekst)
+      // Inna karta mogła w trakcie szyfrowania oznaczyć urządzenie jako wspólne. Sprawdzenie stoi tuż przy zapisie, bez czekania pomiędzy.
+      if(wspolne(store))throw Error('Wspólne')
       if(store.getItem(id)!==poprzedni)throw Error('Konflikt')
       const zapis=JSON.stringify({iv:hex(iv),dane:hex(dane),doKiedy})
       store.setItem(id,zapis)
@@ -50,22 +67,105 @@ export function sprzataj(store,teraz=Date.now()){
     try{if(JSON.parse(store.getItem(key)).doKiedy<=teraz)store.removeItem(key)}catch{}
   }
 }
-const WSPOLNE='one-wspolne-urzadzenie'
-export const wspolne=store=>{try{return (store??localStorage).getItem(WSPOLNE)==='1'}catch{return false}}
+const BEZ_KOPII='Urządzenie jest oznaczone jako wspólne. Kopii nie ma, a wpis istnieje tylko w otwartej karcie.'
 const jakas=store=>Object.keys(store).some(k=>k.startsWith(grupa))
 const opisPol=([data,,dystans,min])=>[Number(dystans)?Number(dystans).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km':'',Number(min)?min+' min':'',data?new Date(data+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'}):''].filter(Boolean).join(' · ')
-async function mojaKopia(api,store=localStorage){
-  const owner=kontekst(await api('kontekst')),dane=await api('kluczSzkicu')
-  if(dane.owner!==owner)throw Error('Inne konto')
-  return {owner,cel:await sejf(dane.kod,owner,store)}
+// Klucz właściciela tej sesji. Inna sesja, wylogowanie i odmowa serwera kasują go.
+let zapamietany=null
+const bezSieci=e=>['TypeError','TimeoutError','AbortError'].includes(e?.name)||/^50[234]$/.test(e?.message)
+async function pobierz(api){
+  const kto=api.kto?.()??null,owner=kontekst(await api('kontekst')),dane=await api('kluczSzkicu')
+  if(dane.owner!==owner||(api.kto?.()??null)!==kto)throw Error('Inne konto')
+  return {kto,owner,kod:dane.kod}
 }
+const moj=api=>zapamietany&&zapamietany.kto!==null&&zapamietany.kto===(api.kto?.()??null)?zapamietany:null
+export function zapomnijOchrone(){zapamietany=null}
+export async function przygotujOchrone(api){
+  if(wspolne()||!globalThis.navigator?.locks||!globalThis.crypto?.subtle)return false
+  if(moj(api))return true
+  try{zapamietany=await pobierz(api)}catch(e){if(!bezSieci(e))zapamietany=null}
+  return !!moj(api)
+}
+export const maOchrone=api=>!wspolne()&&!!moj(api)
+async function mojaKopia(api,store=localStorage){
+  let k
+  try{k=zapamietany=await pobierz(api)}
+  catch(e){
+    if(!bezSieci(e)){zapamietany=null;throw e}
+    k=moj(api)
+    if(!k)throw e
+  }
+  return {owner:k.owner,otworz:id=>sejf(k.kod,k.owner,store,Date.now,id),miejsca:()=>miejsca(k.kod,k.owner,store),stale:await stale(k.kod,k.owner)}
+}
+// Kto trzyma miejsce: otwarty formularz ma na nie zamek przeglądarki, więc inna karta ani nie nadpisze jego kopii, ani nie zaproponuje jej jako
+// porzuconej. Zamek znika razem z kartą. Formularz zamknięty w tej samej karcie oddaje miejsce następnemu od razu, a innym kartom po chwili.
+const ZYWY='one-szkic-zywy-',trzymane=new Map()
+const oddaj=id=>{const t=trzymane.get(id);trzymane.delete(id);t?.pusc()}
+const wTejKarcie=id=>{const p=trzymane.get(id)?.pole.deref();return p?.isConnected?p:null}
+function zajmij(id,pole,zamki=globalThis.navigator?.locks){
+  const obcy=wTejKarcie(id)
+  if(obcy)return Promise.resolve(obcy===pole)
+  if(trzymane.has(id)){trzymane.get(id).pole=new WeakRef(pole);return Promise.resolve(true)}
+  if(!zamki)return Promise.resolve(true)
+  return new Promise(ok=>{
+    zamki.request(ZYWY+id,{ifAvailable:true},zamek=>{
+      if(!zamek)return ok(false)
+      return new Promise(pusc=>{trzymane.set(id,{pole:new WeakRef(pole),pusc});ok(true);pilnuj()})
+    }).catch(()=>ok(false))
+  })
+}
+let straz=null
+function pilnuj(){
+  straz??=setInterval(()=>{
+    for(const [id,t] of trzymane){
+      if(t.pole.deref()?.isConnected)t.bez=0
+      else if((t.bez=(t.bez??0)+1)>1)oddaj(id)
+    }
+    if(!trzymane.size){clearInterval(straz);straz=null}
+  },1500)
+}
+// Miejsca, przy których nikt teraz nie pisze.
+async function porzucone(kopie){
+  const zywe=new Set(((await globalThis.navigator?.locks?.query?.())?.held??[]).map(z=>z.name).filter(n=>n.startsWith(ZYWY)).map(n=>n.slice(ZYWY.length)))
+  return (await kopie.miejsca()).filter(id=>trzymane.has(id)?!wTejKarcie(id):!zywe.has(id))
+}
+// Oznaczenie urządzenia jako wspólnego i zapis kopii nie mogą się minąć: zapisy trzymają zamek wspólnie, przełącznik na wyłączność.
+const ZAMEK='one-szkice'
+const usunKopie=store=>{for(const k of Object.keys(store))if(k.startsWith(grupa))store.removeItem(k)}
+export const oznaczWspolne=(wlacz,store=localStorage,zamki=globalThis.navigator?.locks)=>{
+  const zrob=()=>{
+    if(!wlacz)return store.removeItem(WSPOLNE)
+    store.setItem(WSPOLNE,'1')
+    usunKopie(store)
+    zapamietany=null
+  }
+  return zamki?zamki.request(ZAMEK,zrob):zrob()
+}
+// Wiadomość z innej karty. Kopia, która mimo wszystko zdążyła powstać w drugim procesie przeglądarki, znika tutaj.
+const formularze=new WeakMap(),zywe=new Set()
+globalThis.addEventListener?.('storage',e=>{
+  if(e.key!==WSPOLNE)return
+  const wlaczone=e.newValue==='1'
+  if(wlaczone){
+    zapamietany=null
+    try{usunKopie(localStorage)}catch{}
+  }
+  for(const w of zywe){
+    const pole=w.deref()
+    if(pole)formularze.get(pole)?.(wlaczone)
+    else zywe.delete(w)
+  }
+})
+globalThis.addEventListener?.('one-wyjscie',zapomnijOchrone)
+globalThis.addEventListener?.('one-wygasla',zapomnijOchrone)
 // Ekran Dzisiaj pyta, czy ta osoba ma niedokończony bieg. Bez żadnej kopii na urządzeniu nie pyta nawet serwera.
 export async function niedokonczony(api,store=localStorage){
   try{
     sprzataj(store)
     if(wspolne(store)||!jakas(store))return null
-    const {cel}=await mojaKopia(api,store)
-    return cel.istnieje()?opisPol(await cel.czytaj()):null
+    const kopie=await mojaKopia(api,store)
+    for(const id of await porzucone(kopie))try{return opisPol(await (await kopie.otworz(id)).czytaj())}catch{}
+    return null
   }catch{return null}
 }
 // Zwraca funkcję, która po potwierdzonym zapisie usuwa kopię.
@@ -87,44 +187,98 @@ export function szkic(pole,pola,api){
   for(const f of pola)f.autocomplete='off'
   try{sprzataj(localStorage)}catch{}
   let skrytka=null,czeka=null,kolejka=Promise.resolve(),numer=0,zmiana=false,ladowanie=null,nieudane=-Infinity
-  const serial=(cel,fn)=>navigator.locks?navigator.locks.request(cel.id,fn):fn(),odczyt=()=>pola.map(f=>f.value)
+  const serial=(cel,fn)=>navigator.locks?navigator.locks.request(ZAMEK,{mode:'shared'},()=>navigator.locks.request(cel.id,fn)):fn()
+  const wartosc=f=>f.type==='checkbox'?f.checked?'tak':'nie':f.value,odczyt=()=>pola.map(wartosc)
   const info=(t,kopia=false)=>{komunikat.textContent=t;pole.dataset.kopia=kopia?'tak':'nie'}
-  const utrata=e=>info(e?.message==='Konflikt'?'Ten wpis zmienia też inna karta. Dokończ go w jednej z nich.':'Nie udało się zachować kopii na telefonie. Nie zamykaj tego formularza przed zapisem.')
+  const utrata=e=>e?.message==='Wspólne'?bezKopii():info(e?.message==='Konflikt'?'Ten wpis zmienia też inna karta. Dokończ go w jednej z nich.':'Nie udało się zachować kopii na telefonie. Nie zamykaj tego formularza przed zapisem.')
   function pokazOpcje(){
     const w=wspolne()
     opis.textContent=w?'To urządzenie jest oznaczone jako wspólne. Niezapisany bieg istnieje tylko w otwartej karcie, a po utracie sieci znika po 5 minutach.':'Niezapisany bieg czeka zaszyfrowany na tym urządzeniu do 48 godzin. Otworzy go tylko Twoje konto. Po zapisie w One kopia znika.'
     opcja.textContent=w?'To moje urządzenie, chroń wpisy':'To wspólne urządzenie, nie zostawiaj kopii'
   }
   pokazOpcje()
+  function bezKopii(){
+    numer++
+    if(skrytka)oddaj(skrytka.id)
+    skrytka=czeka=ladowanie=null
+    odzysk.hidden=true
+    pokazOpcje()
+    info(BEZ_KOPII)
+  }
+  // Także formularz schowany po utracie sieci: nie ma go wtedy na stronie, a nadal twierdziłby, że kopia istnieje.
+  formularze.set(pole,wlaczone=>{
+    if(wlaczone)return bezKopii()
+    ladowanie=null
+    pokazOpcje()
+    info('')
+    if(pole.isConnected)przygotuj()
+  })
+  zywe.add(new WeakRef(pole))
   function zapisz(){
     if(!skrytka)return
     const cel=skrytka,n=++numer
     kolejka=kolejka.then(async()=>{
       if(n!==numer||skrytka!==cel)return
+      // Formularz wrócił na stronę po przerwie, a jego miejsce zajęła w tym czasie inna karta: dostaje nowe, a tamta kopia zostaje.
+      if(!await zajmij(cel.id,pole)){
+        skrytka=await noweMiejsce(await mojaKopia(api),false)
+        return zapisz()
+      }
       await serial(cel,()=>cel.zapisz(odczyt()))
       if(n===numer)info('Zachowane na tym urządzeniu. W dzienniku będzie po zapisaniu.',true)
     }).catch(utrata)
   }
+  // Stałe miejsce zna też poprzednie wydanie, więc pierwszy formularz bierze właśnie je. Po powrocie do starszej wersji kopia nadal tam czeka.
+  async function noweMiejsce(kopie,moznaStale){
+    if(moznaStale){
+      const cel=await kopie.otworz(kopie.stale)
+      if(!cel.istnieje()&&await zajmij(cel.id,pole))return cel
+    }
+    const cel=await kopie.otworz(kopie.stale+'-'+hex(crypto.getRandomValues(new Uint8Array(4))))
+    await zajmij(cel.id,pole)
+    return cel
+  }
+  async function zaproponuj(kopie){
+    czeka=null
+    const wolne=(await porzucone(kopie)).filter(id=>id!==skrytka?.id)
+    let ile=wolne.length
+    for(const id of wolne){
+      const cel=await kopie.otworz(id)
+      let dane
+      try{dane=await cel.czytaj()}catch{ile--;await serial(cel,()=>cel.usun()).catch(()=>{});continue}
+      czeka={cel,pola:dane}
+      break
+    }
+    odzysk.hidden=!czeka
+    if(czeka)odzysk.querySelector('strong').textContent=(ile>1?'Masz niedokończone biegi ('+ile+'). Najnowszy: ':'Masz niedokończony bieg: ')+(opisPol(czeka.pola)||'bez dystansu i czasu')+'.'
+  }
   // Po nieudanej próbie następna dopiero po pięciu sekundach: bez sieci każda litera pytałaby serwer.
   const przygotuj=()=>ladowanie??=performance.now()-nieudane<5000?null:(async()=>{
-    if(wspolne())return info('')
+    if(wspolne())return info(BEZ_KOPII)
     if(!navigator.locks||!globalThis.crypto?.subtle)throw Error('Bez szyfrowania')
-    const {cel}=await mojaKopia(api)
+    const kopie=await mojaKopia(api)
     if(!pole.isConnected||wspolne())return
-    let pola2=null
-    if(cel.istnieje())try{pola2=await cel.czytaj()}catch{await serial(cel,()=>cel.usun())}
-    if(!pola2){skrytka=cel;if(zmiana)zapisz();return}
-    czeka={cel,pola:pola2}
-    odzysk.querySelector('strong').textContent='Masz niedokończony bieg: '+(opisPol(pola2)||'bez dystansu i czasu')+'.'
-    odzysk.hidden=false
-    if(pole.dataset.przywroc&&!zmiana)await wczytaj()
+    await zaproponuj(kopie)
+    // Nowy wpis ma własne miejsce, więc nie czeka na decyzję o poprzednim i go nie zastąpi.
+    skrytka??=await noweMiejsce(kopie,!czeka)
+    if(zmiana)zapisz()
+    if(czeka&&pole.dataset.przywroc&&!zmiana)await wczytaj()
   })().catch(()=>{ladowanie=null;nieudane=performance.now();info(navigator.onLine===false?'Brak sieci, więc nie mogę zachować kopii. Nie zamykaj formularza przed zapisem.':'Kopia na tym urządzeniu jest niedostępna. Nie zamykaj formularza przed zapisem.')})
   async function wczytaj(){
     const c=czeka
     if(!c)return
     // Dostęp sprawdzamy jeszcze raz: między otwarciem formularza a kliknięciem mogło zmienić się konto.
-    if((await mojaKopia(api)).cel.id!==c.cel.id||!pole.isConnected)throw Error('Inne konto')
-    c.pola.slice(0,pola.length).forEach((v,i)=>{pola[i].value=v})
+    const kopie=await mojaKopia(api)
+    if(!(await kopie.miejsca()).includes(c.cel.id)||!pole.isConnected)throw Error('Inne konto')
+    if(!await zajmij(c.cel.id,pole))throw Error('Inna karta')
+    c.pola.slice(0,pola.length).forEach((v,i)=>{if(pola[i].type==='checkbox')pola[i].checked=v==='tak';else pola[i].value=v})
+    const moje=skrytka
+    numer++
+    if(moje&&moje.id!==c.cel.id){
+      await kolejka
+      if(moje.istnieje())await serial(moje,()=>moje.usun()).catch(()=>{})
+      oddaj(moje.id)
+    }
     pola[1].dispatchEvent(new Event('input',{bubbles:true}))
     skrytka=c.cel
     czeka=null
@@ -134,7 +288,7 @@ export function szkic(pole,pola,api){
   przywroc.onclick=async()=>{
     if(zmiana&&!confirm('Zastąpić to, co jest teraz w polach, zachowanym biegiem?'))return
     przywroc.disabled=true
-    try{await wczytaj()}catch{info('Nie udało się przywrócić biegu. Sprawdź połączenie i spróbuj ponownie. Kopia zostaje.')}
+    try{await wczytaj()}catch(e){info(e.message==='Inna karta'?'Ten bieg jest właśnie otwarty w innej karcie. Dokończ go tam.':'Nie udało się przywrócić biegu. Sprawdź połączenie i spróbuj ponownie. Kopia zostaje.')}
     finally{przywroc.disabled=false}
   }
   usun.onclick=async()=>{
@@ -142,7 +296,7 @@ export function szkic(pole,pola,api){
     try{
       const {cel}=czeka
       await serial(cel,()=>cel.usun())
-      czeka=null;skrytka=cel;odzysk.hidden=true
+      await zaproponuj(await mojaKopia(api))
       info('Usunięto niedokończony bieg.')
       if(zmiana)zapisz()
     }catch(e){utrata(e)}
@@ -154,22 +308,21 @@ export function szkic(pole,pola,api){
       numer++
       await kolejka
       if(wlacz){
-        localStorage.setItem(WSPOLNE,'1')
-        for(const k of Object.keys(localStorage))if(k.startsWith(grupa))localStorage.removeItem(k)
+        await oznaczWspolne(true)
+        if(skrytka)oddaj(skrytka.id)
         skrytka=czeka=null
         odzysk.hidden=true
-      }else localStorage.removeItem(WSPOLNE)
+      }else await oznaczWspolne(false)
     }catch{return info('Pamięć przeglądarki jest niedostępna. Wpis istnieje tylko w otwartej karcie.')}
     pokazOpcje()
     ladowanie=null
-    info(wlacz?'Kopii nie ma. Wpis istnieje tylko w otwartej karcie.':'')
+    info(wlacz?BEZ_KOPII:'')
     if(!wlacz)przygotuj()
   }
   pole.addEventListener('input',e=>{
     if(!pola.includes(e.target))return
     zmiana=true
     if(skrytka)zapisz()
-    else if(czeka)info('Najpierw przywróć albo usuń niedokończony bieg. Nowe pola nie zastąpią go bez Twojej zgody.')
     else przygotuj()
   })
   if(pole.closest('dialog')||pole.open)przygotuj()
@@ -177,9 +330,10 @@ export function szkic(pole,pola,api){
   return async()=>{
     const cel=skrytka
     if(!cel)return
-    skrytka=null
+    skrytka=ladowanie=null
+    zmiana=false
     numer++
-    kolejka=kolejka.then(()=>serial(cel,()=>cel.istnieje()&&cel.usun())).then(()=>info('')).catch(utrata)
+    kolejka=kolejka.then(()=>serial(cel,()=>cel.istnieje()&&cel.usun())).then(()=>{oddaj(cel.id);info('')}).catch(utrata)
     return kolejka
   }
 }

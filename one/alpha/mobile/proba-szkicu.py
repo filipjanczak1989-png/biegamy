@@ -1,6 +1,8 @@
 """JAN-003 w zwykłym oknie Chromium: bieg wpisany bez sieci, bez włączania czegokolwiek.
 Uruchom z korzenia: python3 -u one/alpha/mobile/proba-szkicu.py [katalog na zrzuty]. Dane zmyślone, tylko 127.0.0.1."""
 import json, os, re, subprocess, sys, tempfile
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -26,10 +28,15 @@ def foto(p, nazwa):
         zrzuty.mkdir(parents=True, exist_ok=True)
         p.screenshot(path=zrzuty / (nazwa + '.png'))
 
-def wpisz(p, km, minuty):
-    klik(p, re.compile('^Dodaj( aktywność)?$'))
+# Wczorajszy bieg nad ranem: próba nie zależy od godziny, także tuż po północy.
+WCZORAJ = (datetime.now(ZoneInfo('Europe/Warsaw')) - timedelta(days=1)).date().isoformat()
+def wpisz(p, km, minuty, start='05:10', otworz=True):
+    if otworz:
+        klik(p, re.compile('^Dodaj( aktywność)?$'))
+    p.locator('input[type=date]:visible').first.fill(WCZORAJ)
     p.locator('[data-pole=dystans]:visible').first.fill(km)
     p.get_by_label('Czas (minuty)', exact=True).filter(visible=True).first.fill(minuty)
+    p.locator('input[type=time]:visible').first.fill(start)
 
 def zapisane(p, metry):
     return p.evaluate("""async metry=>{const {sesja,rewizja}=window.__s,r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json','X-One-API':'1'},
@@ -143,13 +150,180 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         print('OK urządzenie wspólne: bez kopii, limit 5 minut zachowany', flush=True)
         c.close()
 
-        # 4. Trener pisze plan albo notatkę i traci sieć na pół godziny.
+        # 3a. Sieć znika PRZED otwarciem formularza (przegląd PA3-10). Karta zamknięta bez zapisu.
+        kopii = "Object.keys(localStorage).filter(k=>k.startsWith('one-szkic-')).length"
+        def dokoncz(c, karta, km, minuty, metry):
+            p = karta()
+            wejdz(p, url, 'Kasia')
+            expect(p.locator('.pf-niedokonczony')).to_contain_text(km.replace('.', ',') + ' km · ' + minuty + ' min')
+            klik(p, 'Dokończ bieg')
+            expect(p.locator('[data-pole=dystans]:visible').first).to_have_value(km)
+            klik(p, 'Sprawdź bieg')
+            klik(p, 'Zapisz bieg ręczny')
+            expect(p.locator('main')).to_contain_text('Bieg zapisany')
+            assert zapisane(p, metry) == 1 and p.evaluate(kopii) == 0
+            p.close()
+        c, karta = telefon('bez-sieci')
+        p = karta()
+        wejdz(p, url, 'Kasia')
+        p.wait_for_timeout(1500)
+        c.set_offline(True)
+        wpisz(p, '9.21', '53', '03:20')
+        expect(p.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+        klik(p, 'Sprawdź bieg')
+        p.wait_for_timeout(700)
+        zapis = p.get_by_role('button', name='Zapisz bieg ręczny', exact=True).filter(visible=True)
+        if zapis.count():
+            zapis.first.click()
+        p.wait_for_timeout(5000)
+        tekst = p.locator('body').inner_text()
+        assert 'Nic nie znika' not in tekst and 'Szkic został usunięty' not in tekst, tekst[-600:]
+        foto(p, '5a-bez-sieci')
+        p.close()
+        c.set_offline(False)
+        dokoncz(c, karta, '9.21', '53', 9210)
+        print('OK sieć zniknęła przed otwarciem formularza, karta zamknięta: bieg czeka na ekranie Dzisiaj', flush=True)
+
+        # 3b. Minuta bez sieci: widok jest zamknięty, a bieg dalej da się wpisać i nie ginie.
+        p = karta()
+        wejdz(p, url, 'Kasia')
+        p.wait_for_timeout(1500)
+        c.set_offline(True)
+        expect(p.get_by_role('heading', name='Wpisz bieg bez sieci')).to_be_visible(timeout=20000)
+        assert 'km z' not in p.locator('main').inner_text(), 'plan i wyniki zostają zamknięte'
+        p.locator('[data-bez-sieci] summary').first.click()
+        wpisz(p, '8.42', '51', '01:15', otworz=False)
+        expect(p.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+        foto(p, '5b-zamkniety-widok')
+        p.close()
+        c.set_offline(False)
+        dokoncz(c, karta, '8.42', '51', 8420)
+        print('OK bez sieci od minuty: bieg wpisany i dokończony później', flush=True)
+
+        # 3c. Dwie karty. Druga oznacza urządzenie jako wspólne, gdy pierwsza ma otwarty formularz i właśnie zapisuje kopie.
+        a, b = karta(), karta()
+        for x in (a, b):
+            wejdz(x, url, 'Kasia')
+        for proba in range(5):
+            a.bring_to_front()
+            wpisz(a, '5.0' + str(proba + 1), '30')
+            expect(a.locator('.stan-kopii:visible')).to_contain_text('Zachowane')
+            assert a.evaluate(kopii) == 1
+            # Bez przerwy zmieniane pole: zapis jest w toku w chwili przełączenia.
+            a.evaluate("()=>{const p=[...document.querySelectorAll('[data-pole=dystans]')].find(x=>x.offsetParent);let n=0;window.__pisz=setInterval(()=>{p.value=(5+(n++%90)/100).toFixed(2);p.dispatchEvent(new Event('input',{bubbles:true}))},3)}")
+            b.bring_to_front()
+            b.evaluate("async()=>{const m=await import('/szkic.mjs');await m.oznaczWspolne(true)}")
+            b.wait_for_timeout(600)
+            assert [a.evaluate(kopii), b.evaluate(kopii)] == [0, 0], 'po oznaczeniu nie ma żadnej kopii'
+            a.evaluate('clearInterval(window.__pisz)')
+            a.bring_to_front()
+            a.wait_for_timeout(1500)
+            foto(a, '5c-wspolne-' + str(proba))
+            expect(a.locator('.stan-kopii:visible')).to_contain_text('wspólne')
+            a.locator('[data-pole=dystans]:visible').first.fill('6.66')
+            a.wait_for_timeout(300)
+            assert a.evaluate(kopii) == 0
+            a.reload()
+            a.wait_for_selector('.osoby article, .pf-view')
+            b.evaluate("async()=>{const m=await import('/szkic.mjs');await m.oznaczWspolne(false)}")
+            wejdz(a, url, 'Kasia')
+        print('OK dwie karty: po oznaczeniu urządzenia jako wspólnego żadna karta nie zostawia kopii, także w trakcie zapisu', flush=True)
+        # Formularz schowany na 12 godzin dostaje krótki limit, gdy urządzenie staje się wspólne.
+        a.clock.install()
+        wpisz(a, '4.44', '25')
+        c.set_offline(True)
+        a.clock.run_for(9000)
+        expect(a.locator('.pf-odzysk')).to_contain_text('Formularz czeka w tej karcie')
+        b.evaluate("async()=>{const m=await import('/szkic.mjs').catch(()=>null);localStorage.setItem('one-wspolne-urzadzenie','1')}")
+        expect(a.locator('.pf-odzysk')).to_contain_text('Do usunięcia szkicu')
+        a.clock.fast_forward(310000)
+        expect(a.locator('main')).to_contain_text('Szkic został usunięty')
+        c.set_offline(False)
+        print('OK schowany formularz: krótki limit od chwili oznaczenia urządzenia', flush=True)
+        c.close()
+
+        # 3d. PA3-F1 i dwa formularze naraz: każda karta ma własną kopię, wyłączone sprawdzanie odznak wraca wyłączone, nowy wpis nie zastępuje dawnego.
+        c, karta = telefon('dwa-formularze')
+        a, b = karta(), karta()
+        nagrody = lambda s: s.get_by_label(re.compile('^Po zapisie sprawdź odznaki')).filter(visible=True).first
+        for x, km, m, start in ((a, '4.11', '21', '08:10'), (b, '6.22', '33', '10:10')):
+            x.bring_to_front()
+            wejdz(x, url, 'Kasia')
+            wpisz(x, km, m, start)
+            expect(x.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+            assert not x.locator('.alpha-odzysk:visible').count(), 'żywy wpis z innej karty nie jest porzucony'
+        nagrody(a).set_checked(False)
+        for x, km in ((a, '4.12'), (b, '6.23'), (a, '4.13')):
+            x.bring_to_front()
+            x.locator('[data-pole=dystans]:visible').first.fill(km)
+            x.wait_for_timeout(400)
+            expect(x.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+        assert a.evaluate(kopii) == 2, 'dwa formularze, dwie kopie'
+        foto(a, '5d-dwie-karty')
+        a.close()
+        b.close()
+        trzecia = karta()
+        wejdz(trzecia, url, 'Kasia')
+        trzecia.wait_for_timeout(1500)
+        wpisz(trzecia, '9.99', '59', '12:10')
+        expect(trzecia.locator('.alpha-odzysk:visible')).to_contain_text('Masz niedokończone biegi (2). Najnowszy: 4,13 km')
+        expect(trzecia.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+        assert trzecia.evaluate(kopii) == 3, 'nowy wpis ma własne miejsce'
+        foto(trzecia, '5e-trzeci')
+        klik(trzecia, 'Przywróć ten bieg')
+        expect(trzecia.locator('[data-pole=dystans]:visible').first).to_have_value('4.13')
+        assert not nagrody(trzecia).is_checked(), 'wyłączone sprawdzanie odznak zostaje wyłączone'
+        assert trzecia.evaluate(kopii) == 2
+        klik(trzecia, 'Sprawdź bieg')
+        klik(trzecia, 'Zapisz bieg ręczny')
+        trzecia.wait_for_timeout(2500)
+        foto(trzecia, '5f-po-zapisie')
+        assert [zapisane(trzecia, 4130), trzecia.evaluate(kopii)] == [1, 1], 'po zapisie zostaje tylko drugi bieg'
+        trzecia.close()
+        dokoncz(c, karta, '6.23', '33', 6230)
+        print('OK dwa formularze naraz: dwie kopie, oba biegi zapisane po jednym razie, wybór odznak zachowany', flush=True)
+        c.close()
+
+        # 4. Trener układa prawdziwy plan siłowy: wiele pól, dwa bloki, zmieniona kolejność ćwiczeń. Sieć znika na pół godziny.
         c, karta = telefon('trener')
         t = karta()
         wejdz(t, url, 'Filip', 'Trener')
-        t.evaluate("""()=>{const x=document.createElement('textarea');x.id='proba-pola';document.querySelector('main').append(x)}""")
+        klik(t, 'Zajęcia w studiu')
+        klik(t, 'Plany siłowe')
+        t.locator('summary', has_text='Ułóż nowy plan').click()
+        d = t.locator('details', has=t.locator('summary', has_text='Ułóż nowy plan')).last
+        def pole(nazwa, wartosc, nr=0):
+            f = d.get_by_label(re.compile('^' + re.escape(nazwa))).nth(nr)
+            if f.evaluate("e=>e.tagName") == 'SELECT':
+                f.select_option(wartosc)
+            else:
+                f.fill(wartosc)
+                f.press('Tab')
+        def stan():
+            return d.locator('input,select').evaluate_all("l=>l.map(e=>e.type==='checkbox'?e.checked:e.value)")
+        pole('Nazwa planu', 'Siła przed maratonem')
+        pole('Opis', 'Dwa razy w tygodniu')
+        klik(t, 'Dodaj ćwiczenie')
+        klik(t, 'Dodaj ćwiczenie')
+        cwiczenia = d.get_by_label(re.compile('^Ćwiczenie 1')).first.locator('option').evaluate_all('l=>l.map(o=>o.value)')[:3]
+        # Najpierw jedna kolejność, potem odwrotna, razem z powtórzeniami i ciężarem.
+        for n in range(3):
+            pole('Ćwiczenie ' + str(n + 1), cwiczenia[n])
+            pole('Powtórzenia', str(5 + n), n)
+        for n in range(3):
+            pole('Ćwiczenie ' + str(n + 1), cwiczenia[2 - n])
+            pole('Powtórzenia', str(7 - n), n)
+            pole('Ciężar, kg', str(20 + 2.5 * n), n)
+            pole('Uwaga dla klienta', 'Uwaga ' + str(n + 1), n)
+        klik(t, 'Dodaj blok')
+        pole('Powtórzenia', '12', 3)
+        przed = stan()
+        assert len(przed) > 30, len(przed)
+        foto(t, '6-trener-plan')
         t.clock.install()
-        t.locator('#proba-pola').fill('Notatka trenera bez sieci')
+        d.get_by_label(re.compile('^Opis')).first.fill('Dwa razy w tygodniu, po biegu')
+        d.get_by_label(re.compile('^Opis')).first.press('Tab')
+        przed = stan()
         c.set_offline(True)
         for _ in range(60):
             t.clock.run_for(1000)
@@ -158,11 +332,25 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
                 break
         foto(t, '6-trener')
         expect(t.locator('.pf-odzysk')).to_contain_text('Formularz czeka w tej karcie')
+        assert 'Nic nie znika' not in t.locator('.pf-odzysk').inner_text()
         t.clock.fast_forward(1800000)
         c.set_offline(False)
         klik(t, 'Odzyskaj formularz')
-        expect(t.locator('#proba-pola')).to_have_value('Notatka trenera bez sieci')
-        print('OK pole trenera wraca po pół godzinie bez sieci', flush=True)
+        expect(t.get_by_text('Ułóż nowy plan').first).to_be_visible()
+        assert stan() == przed, 'każde pole i kolejność ćwiczeń'
+        # Odzyskany formularz działa dalej: zmiana i zapis idą na serwer.
+        pole('Powtórzenia', '11', 3)
+        klik(t, 'Zapisz plan')
+        t.wait_for_timeout(2500)
+        plany = t.evaluate("""async()=>{const {sesja,rewizja}=window.__s,r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json','X-One-API':'1'},
+            body:JSON.stringify({typ:'studioOs',q:{typ:'planySily'},sesja,rewizja})});return r.json()}""")
+        plan = [x for x in plany if x['nazwa'] == 'Siła przed maratonem']
+        assert len(plan) == 1, [x['nazwa'] for x in plany]
+        b = plan[0]['bloki']
+        assert [x['nazwa'] for x in b[0]['cwiczenia']] == cwiczenia[::-1], b[0]
+        assert [x['powt'] for x in b[0]['cwiczenia']] == [7, 6, 5] and [x['kg'] for x in b[0]['cwiczenia']] == [20, 22.5, 25], b[0]
+        assert len(b) == 2 and b[1]['cwiczenia'][0]['powt'] == 11 and plan[0]['opis'] == 'Dwa razy w tygodniu, po biegu', b
+        print('OK plan siłowy trenera wraca po pół godzinie bez sieci: ' + str(len(przed)) + ' pól, kolejność ćwiczeń i zapis', flush=True)
         c.close()
         assert not bledy, bledy[:3]
         print('OK: niedokończony bieg nie ginie, a wspólny telefon nie zdradza cudzego', flush=True)

@@ -1,10 +1,24 @@
 {
  "schema": 1,
  "opis": "Jedyne miejsce, z którego Centrum, Janusz i ludzie dowiadują się, które wydanie uruchamiać i oceniać. Zmienia je tylko główny integrator, osobnym commitem po zamrożeniu numeru. Zasady: ZASADY.md. Sprawdza: wydanie.mjs.",
- "biezace": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
- "wyjatek": "Odrzucone przez niezależny odbiór. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
+ "biezace": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
+ "wyjatek": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
  "kandydat": null,
  "wydania": [
+  {
+   "sha": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
+   "wersja": "1.3.0",
+   "sekwencja": 9,
+   "stan": "odrzucone",
+   "integrator": "Klaudiusz I",
+   "galaz": "codex/claudius-master-integration",
+   "uwagi": "Zastępuje je 1.3.1. Bez odbioru Astry Cloud IV.",
+   "odbior": {
+    "kto": "Wicedyrektor",
+    "wynik": "BLOCK",
+    "dowod": "PA3-10, 28.12.2026: rozmowa o zdrowiu, utrata biegu bez sieci, urządzenie współdzielone"
+   }
+  },
   {
    "sha": "dacf4d5c570be938074902d90e1e5195750438e3",
    "wersja": "1.2.4",
@@ -31,7 +45,21 @@
     "wynik": "BLOCK",
     "dowod": "codex/janusz-ii 6e6759b7, janusz/ii/ODBIOR.md"
    },
-   "uwagi": "JAN-003, J2-006, J2-007, J2-008. To wydanie ma dziś wpisane na stałe Centrum 7e5ca93f."
+   "uwagi": "JAN-003, J2-006, J2-007, J2-008. Osobny przycisk w Centrum 7e5ca93f."
+  },
+  {
+   "sha": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
+   "wersja": "1.0.2",
+   "sekwencja": 3,
+   "stan": "odrzucone",
+   "integrator": "nieustalony, wspólna baza zespołu",
+   "galaz": "codex/one-personal-alpha",
+   "odbior": {
+    "kto": "Klaudiusz I",
+    "wynik": "BLOCK",
+    "dowod": "28.12.2026: po „Boli mnie w klatce” i „co mam robić?” podaje plan biegu. JAN-003 także obecne"
+   },
+   "uwagi": "Główny przycisk Centrum 7e5ca93f."
   }
  ]
 }

@@ -122,7 +122,7 @@ test('sesja z One ma pierwszeństwo przed dawną, a odmowa dostawcy czyści tele
   assert.equal(localStorage.getItem(K),null)
 })
 
-test('PA2 • HTTPS nie przekierowuje hasła do One poza jawną bramą parowania',async t=>{
+test('PA2 • HTTPS nigdy nie przekierowuje hasła do One, a połączony telefon hasła nie wysyła wcale',async t=>{
   const poprzednia=Object.getOwnPropertyDescriptor(globalThis,'location')
   t.after(()=>{if(poprzednia)Object.defineProperty(globalThis,'location',poprzednia)
     else delete globalThis.location})
@@ -133,8 +133,10 @@ test('PA2 • HTTPS nie przekierowuje hasła do One poza jawną bramą parowania
     zadania.push([url,o.credentials,o.redirect])
     return new Response('{}',{status:401})
   })
-  for(const [wydawca,bramaParowania,proxy] of [[adres,undefined,false],[adres,false,false],[adres,true,true],['https://login.example.test/auth/v1',true,false]]){
+  for(const wydawca of [adres,'https://login.example.test/auth/v1'])for(const bramaParowania of [undefined,false,true]){
     await assert.rejects(dowodBiegaMy({wydawca,bramaParowania},{email:'a@example.test',haslo:'syntetyczne'}))
-    assert.deepEqual(zadania.splice(0),[[(proxy?'/auth/v1':wydawca)+sciezka,proxy?'same-origin':'omit','error']])
+    assert.deepEqual(zadania.splice(0),[[wydawca+sciezka,'omit','error']])
   }
+  await assert.rejects(dowodBiegaMy({parowanie:true}),/nie jest już połączony/)
+  assert.deepEqual(zadania.splice(0).map(([url,,przekierowanie])=>[url,przekierowanie]),[['/para/dowod','error']])
 })

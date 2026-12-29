@@ -258,7 +258,7 @@ function spolecznosc({db,w,konta,org,znane,teraz}){
   return ile
 }
 
-export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaOrg='BiegaMy',wlasciciel=null,fala=null,godziny=null,zegar=Date.now,zglos=()=>{}}){
+export async function wczytaj({strava,paczka,katalog,odczytajMedia,org='biegamy',nazwaOrg='BiegaMy',wlasciciel=null,fala=null,godziny=null,zegar=Date.now,zglos=()=>{}}){
   if(paczka.manifest.syntetyczna!==true&&!MIGRACJA_DOZWOLONA)throw blad(403,'Prawdziwe dane czekają na zgodę dyrektora. Zamek jest w one/migracja/decyzje.mjs.')
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog),teraz=zegar()
@@ -277,7 +277,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
       const czytaj=(n,q,...a)=>({klub:db,genesis:gen})[n].prepare(q).all(...a)
       wspolne=treningiZOne({d:paczka.dane,czytaj,org,teraz,godziny,osoby:osobyZOne({d:paczka.dane,czytaj,org}).osoby})
     }finally{gen.close()}
-    const w=przeklad(paczka,{godziny,starty:ustaloneStarty((_,q,...a)=>db.prepare(q).all(...a),org),fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org),wOne:new Set(wspolne.znane),pyta:new Set(wspolne.pytania.filter(x=>!x.stary.wDzienniku).map(x=>x.stary.l.id))})
+    const w=przeklad(paczka,{strava,godziny,starty:ustaloneStarty((_,q,...a)=>db.prepare(q).all(...a),org),fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org),wOne:new Set(wspolne.znane),pyta:new Set(wspolne.pytania.filter(x=>!x.stary.wDzienniku).map(x=>x.stary.l.id))})
     zglos('Przekład gotowy: osób '+w.osoby.length+', rekordów '+w.los.length)
     const {konta,nowe,usuniete,polaczone}=osobyWOne({g,db,w,org,nazwaOrg,wlasciciel,teraz,syntetyczne:paczka.manifest.syntetyczna===true})
     zglos('Konta gotowe: nowych '+nowe.length)

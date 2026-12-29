@@ -104,3 +104,62 @@ test('ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopi
  assert.ok(wspolne(p))
  assert.equal(await niedokonczony(jako('kasia'),p),null)
 })
+
+import {maOchrone,oznaczWspolne,przygotujOchrone,zapomnijOchrone} from './szkic.mjs'
+// Zamki przeglądarki w najprostszej postaci: wspólny i na wyłączność, w kolejności zgłoszeń.
+function zamki(){
+ let ogon=Promise.resolve(),wspolni=[]
+ return {request(nazwa,opcje,fn){
+   if(typeof opcje==='function'){fn=opcje;opcje={}}
+   if(opcje.mode==='shared'){const w=ogon.then(fn);wspolni.push(w.catch(()=>{}));return w}
+   const czekaj=[ogon,...wspolni];wspolni=[]
+   const w=Promise.all(czekaj).then(fn)
+   ogon=w.catch(()=>{})
+   return w
+ }}
+}
+test('urządzenie wspólne: zapis, który był w toku, nie zostawia kopii',async()=>{
+ const p=pamiec(),z=zamki(),kod=nowyKod(),a=await sejf(kod,osoba(),p)
+ await a.zapisz(pola)
+ const zapisy=Array.from({length:20},()=>z.request('one-szkice',{mode:'shared'},()=>a.zapisz(pola)).catch(e=>e.message))
+ await oznaczWspolne(true,p,z)
+ const po=await Promise.all([...zapisy,...Array.from({length:5},()=>a.zapisz(pola).catch(e=>e.message))])
+ assert.deepEqual(Object.keys(p).filter(k=>k.startsWith('one-szkic-')),[])
+ assert.ok(po.includes('Wspólne'))
+ await oznaczWspolne(false,p,z)
+ assert.equal(wspolne(p),false)
+})
+test('klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji',async t=>{
+ const g=globalThis,p=pamiec(),dawne=Object.getOwnPropertyDescriptor(g,'navigator')
+ Object.defineProperty(g,'navigator',{configurable:true,value:{locks:zamki()}})
+ g.localStorage=p
+ t.after(()=>{delete g.localStorage;if(dawne)Object.defineProperty(g,'navigator',dawne);else delete g.navigator;zapomnijOchrone()})
+ let sesja='s1',siec=true,konto='kasia'
+ const api=async typ=>{
+   if(!siec)throw new TypeError('Failed to fetch')
+   const k={org:'lab',konto,rola:'zawodnik',rewizja:1}
+   return typ==='kontekst'?k:kluczSzkicu(k,1,undefined)
+ }
+ api.kto=()=>sesja
+ assert.equal(await przygotujOchrone(api),true)
+ const {kod,owner}=await api('kluczSzkicu')
+ await (await sejf(kod,owner,p)).zapisz(['2026-12-28','18:50','7.31','43','0','Tempo'])
+ siec=false
+ assert.equal(maOchrone(api),true)
+ assert.equal(await niedokonczony(api,p),'7,31 km · 43 min · 28 grudnia')
+ // Ktoś inny w tej samej karcie: klucz poprzedniej osoby nie działa.
+ sesja='s2';konto='filip'
+ assert.equal(maOchrone(api),false)
+ assert.equal(await niedokonczony(api,p),null)
+ sesja='s1'
+ zapomnijOchrone()
+ assert.equal(maOchrone(api),false,'po wylogowaniu klucza nie ma')
+ // Odmowa serwera to nie brak sieci: klucz znika od razu.
+ siec=true;await przygotujOchrone(api)
+ const odmowa=async()=>{throw Error('401')};odmowa.kto=api.kto
+ assert.equal(await niedokonczony(odmowa,p),null)
+ assert.equal(maOchrone(api),false)
+ // Bez numeru sesji nic nie zostaje w pamięci.
+ const bez=async typ=>api(typ)
+ assert.equal(await przygotujOchrone(bez),false)
+})

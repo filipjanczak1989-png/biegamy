@@ -22,3 +22,12 @@ html:has(#one-mobile) body{padding-top:env(safe-area-inset-top);padding-inline:m
 #one-mobile progress{display:block;width:100%;height:.65rem;accent-color:var(--ds-pop,#ff904a);margin-block:.5rem}
 #one-mobile #a-czas{display:block;line-height:1.4;margin:.35rem 0;font-variant-numeric:tabular-nums}
 #one-mobile #a-postep span{float:none;display:block}
+
+/* Na szerokim ekranie strona układa się przez order. Pasek wersji i ustawienie planu należą na dół, a wiadomość o wydaniu nad ekran. */
+#one-mobile,#one-plan{order:4}
+#one-plan{width:min(94%,52rem);margin-inline:auto;box-sizing:border-box}
+#one-mobile[data-gora]{order:0}
+#one-sync{order:2}
+html:not(:has(main [data-ekran="Ja"],main[data-ekran="Ja"])) #one-plan{display:none}
+#one-mobile .a-actions [data-cicho]{order:3;background:none;border:0;text-decoration:underline;font-size:.9rem}
+#one-mobile #a-co{margin-top:.5rem}

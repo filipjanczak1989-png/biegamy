@@ -7,10 +7,26 @@ export const ZRODLA={zawody:{nazwa:'zawody',wiarygodnosc:'dystans z zawodów',kl
 export const KLASY=['zawody','trening','bieżnia','world']
 export const ZAPAS=1.02
 export const PREDKOSC=[.4,12.5]
-export const dystans=(metry,zapas=ZAPAS)=>DYSTANSE.find(([m])=>metry>=Math.floor(m)&&metry<=m*zapas)??null
+// Jedna reguła dla każdego ekranu: dystans pełny w całych metrach (półmaraton 21 097 m) albo do 2% dłuższy.
+export const naDystansie=(metry,m,zapas=ZAPAS)=>metry>=Math.floor(m)&&metry<=m*zapas
+export const dystans=(metry,zapas=ZAPAS)=>DYSTANSE.find(([m])=>naDystansie(metry,m,zapas))??null
 // Sezon biegowy liczymy od 1 listopada: jesienne starty kończą sezon, a zimowe przygotowanie zaczyna następny.
 export const sezon=d=>d.slice(5)>='11-01'?d.slice(0,4)+'/'+(+d.slice(0,4)+1):(+d.slice(0,4)-1)+'/'+d.slice(0,4)
 export const wynikMozliwy=(metry,setne)=>Number.isSafeInteger(setne)&&setne>0&&metry/(setne/100)>=PREDKOSC[0]&&metry/(setne/100)<=(metry<=200?PREDKOSC[1]:metry<1000?9.8:7.8)
+// Cztery dystanse z krótkiego podsumowania, liczone z tej samej listy co pełne rekordy. Bieżnia i World stoją osobno: nie są rekordem, nie zasilają
+// prognozy ani tempa progowego. Start treningowy może być rekordem, ale nie mówi, na co osobę stać, więc też ich nie zasila. kandydaci: każdy wynik, z którego wolno liczyć dalej. O tym, które są świeże, decyduje dopiero obliczenie.
+export const SKROT={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
+const SKAD={zawody:'zawody',wpisany:'wpisany',trening:'dziennik',odcinek:'odcinek'}
+export function skrot(wyniki){
+  // Pełne sekundy zaokrąglamy w górę, tak jak w wynikach biegów ulicznych. Setne widać w pełnych rekordach.
+  const l=wyniki.flatMap(w=>Object.entries(SKROT).filter(([,m])=>naDystansie(w.metry,m)).map(([dystans])=>({dystans,klasa:ZRODLA[w.zrodlo].klasa,luzno:w.luzno,skad:SKAD[w.zrodlo]??w.zrodlo,setne:w.setne,czas:Math.ceil(w.setne/100),dzien:w.dzien??null,...(w.zrodlo==='wpisany'?{}:{metry:w.metry}),...(w.nazwa&&w.zrodlo!=='trening'?{nazwa:w.nazwa}:{})})))
+  const naj=x=>x.sort((a,b)=>a.setne-b.setne||((a.dzien??'9')<(b.dzien??'9')?-1:1))[0],bez=({klasa,setne,luzno,...w})=>w
+  const poza=l.filter(w=>['zawody','trening'].includes(w.klasa))
+  return {kandydaci:poza.filter(w=>!w.luzno).map(bez),dystanse:Object.keys(SKROT).map(dystans=>{
+    const tu=poza.filter(w=>w.dystans===dystans),b=naj(l.filter(w=>w.dystans===dystans&&w.klasa==='bieżnia'))
+    return {dystans,wyniki:Object.values(SKAD).flatMap(skad=>naj(tu.filter(w=>w.skad===skad))??[]).sort((a,b)=>a.setne-b.setne).map(({dystans:_,...w})=>bez(w)),...(b?{bieznia:{czas:b.czas,dzien:b.dzien,metry:b.metry}}:{})}
+  })}
+}
 const lepszy=(a,b)=>a.setne-b.setne||(a.dzien??'9')<(b.dzien??'9')&&-1||1
 // wyniki: [{metry,setne,dzien|null,zrodlo,nazwa?,id?}]
 export function zestaw(wyniki,dzis){

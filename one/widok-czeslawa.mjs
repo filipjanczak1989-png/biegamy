@@ -553,7 +553,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     const dopasuj=()=>{
       if(!okno.isConnected||signal.aborted||!okno.offsetWidth)return
       const dol=document.querySelector('.pf-nav')
-      const zapas=dol&&getComputedStyle(dol).position==='fixed'?dol.offsetHeight:0
+      const zapas=dol&&getComputedStyle(dol).position==='fixed'&&dol.getBoundingClientRect().width>innerWidth/2?dol.offsetHeight:0
       const h=(vv?.height??innerHeight)-okno.getBoundingClientRect().top+(vv?.offsetTop??0)-zapas
       okno.style.height=Math.max(155,Math.floor(h)-6)+'px'
     }

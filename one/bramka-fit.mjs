@@ -1,3 +1,4 @@
+import {odcinki} from './wartosci-treningu.mjs'
 import {BIEGI} from './rodzaje.mjs'
 import {kalendarzBiegow} from './terminy.mjs'
 import {zestaw} from './plan-importu.mjs'
@@ -100,11 +101,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
       const znane=new Map(m.historia.filter(x=>x.dostawca===dostawca).map(x=>[x.id,x.wersje]))
       const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisWpisu)
-      const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,...pomiar})=>{
+      const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,prywatny=false,...pomiar})=>{
         const d=dziennik().otworz(k.org,k.konto)
         d.port(rodzaj,dostawca)(pomiar)
         const [w]=d.wpisy(),wersje=w&&znane.get(w.id)
-        wymagaj(w&&[null,'dzien'].includes(znany))
+        wymagaj(w&&[null,'dzien'].includes(znany)&&typeof prywatny==='boolean')
         // Wpis ze starej aplikacji, w którym zegarek dopisał się do ręcznego, zna dzień, a nie godzinę.
         if(znany)w.start=znany
         const wynik=(stan,dodatek={})=>({id:w.id,stan,...dodatek})
@@ -114,7 +115,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
           wymagaj(!decyzja||inne.length,409)
           if(decyzja?.wybor==='duplikat')return wynik('duplikat',{kolizje:inne})
           if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})
-          const nowy={...w,odbiorca,wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
+          const nowy={...w,odbiorca:prywatny?null:odbiorca,wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
           zapisz(k,nowy)
           znane.set(w.id,[nowy])
           aktywne.push(w)
@@ -142,7 +143,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
     })
   }
   // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go.
-  function gpx(p,s,q){
+  function gpx(p,s,q,zrodlo){
     const {osobny,...reszta}=q??{}
     wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
     return transakcja(p,s,(k,m,stan)=>{
@@ -161,20 +162,24 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
-        pochodzenie:'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
+      zapisz(k,{...w,...(zrodlo==='tcx'?{zrodloImportu:'tcx'}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
+        pochodzenie:zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
     })
   }
   // Ręczny wpis nie potwierdza pomiaru ani nie przyjmuje właściciela z formularza.
-  function reczny(p,s,q){
-    const {osobny,rodzaj,...reszta}=q??{}
+  function reczny(p,s,q,zrodlo){
+    const {osobny,rodzaj,odcinkiReczne,...reszta}=q??{}
     wymagaj(rodzaj===undefined||BIEGI.includes(rodzaj))
     wymagaj(Object.keys(reszta).sort().join()==='czas,metry,potwierdzam,utc,wersja'&&q.potwierdzam===true&&[undefined,true].includes(osobny))
     const {utc,metry,czas,wersja}=q
     wymagaj([utc,metry,czas,wersja].every(Number.isSafeInteger)&&wersja>=0&&metry>0&&metry<=10000000&&
       czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&utc+czas*1000<=Date.now())
+    let seria
+    if(odcinkiReczne!==undefined){
+      try{seria=odcinki(odcinkiReczne,{metry,czas}).wiersze}catch{wymagaj(false)}
+    }
     return transakcja(p,s,(k,m,stan)=>{
       const id=createHash('sha256').update(JSON.stringify([utc,metry,czas])).digest('hex').slice(0,48)
       const d=dziennik().otworz(k.org,k.konto)
@@ -182,11 +187,12 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const [w]=d.wpisy()
       const znany=m.historia.find(x=>tenSam(x,w))
       if(znany){
+        if(seria)wymagaj(JSON.stringify(znany.wersje.at(-1).odcinkiReczne)===JSON.stringify(seria),409)
         wymagaj(znany.wersje.at(-1).aktywny,409)
         return {id,powtorzenie:true}
       }
       wymagaj(wersja===m.wersja,409)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
+      zapisz(k,{...w,...(zrodlo==='ocr'?{zrodloImportu:'ocr'}:{}),...(seria?{odcinkiReczne:seria}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       // Brak odpowiedzi HTTP nie może rozdzielić wpisu od jego rodzaju.
       if(rodzaj)db.prepare(`INSERT INTO rodzaje_biegow(org,konto,dostawca,wpis,wersja,rodzaj,zapisano)
@@ -252,6 +258,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
       if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
+      if(nowy.odcinkiReczne&&nowy.aktywny){
+        try{odcinki(nowy.odcinkiReczne,nowy)}catch{wymagaj(false,409)}
+      }
       // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie w czasie nadal jest odmową. Poprawka
       // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis to to samo pytanie co nowy.
       // Przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi.

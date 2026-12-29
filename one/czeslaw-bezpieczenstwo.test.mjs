@@ -1,0 +1,139 @@
+// Warstwa bezpieczeństwa stoi za silnikiem Wiesława i nie liczy wiadomości (przegląd PA3-10: po kilku zdaniach wracał konkretny trening).
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {straz,zamkniecie,obciazenie,oKim,POZIOMY,BLOKADA,OSTROZNIE,PAMIEC_DNI} from './czeslaw/bezpieczenstwo.mjs'
+import {swiat} from './convergence/swiat-fit.mjs'
+const H=3600000
+
+test('ostrożność ma poziom, a nie termin: silniejszy sygnał wygrywa, słabszy niczego nie skraca, granicą jest tylko pamięć rozmów',()=>{
+  let teraz=0
+  const s=straz({zegar:()=>teraz,ile:2})
+  assert.equal(s.stan('a'),null)
+  s.zapisz('a','112')
+  teraz=10*H
+  s.zapisz('a','dolegliwosc')
+  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada'})
+  teraz=29*24*H
+  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada'},'po czterech tygodniach nikt nie rozstrzygnął, więc nadal czeka')
+  teraz=PAMIEC_DNI*24*H
+  assert.equal(s.stan('a'),null)
+  s.zapisz('b','dolegliwosc');s.zapisz('b','przerwij')
+  assert.deepEqual(s.stan('b'),{poziom:'przerwij',tryb:'blokada'})
+  s.zapisz('c','112');s.zapisz('d','112')
+  assert.equal(s.stan('b'),null,'pamięć ma granicę')
+  s.zamknij('c')
+  assert.equal(s.stan('c'),null)
+  for(const [poziom,tryb] of Object.entries(POZIOMY))assert.ok(tryb==='blokada'?BLOKADA[poziom]:OSTROZNIE[poziom],poziom+': jest co powiedzieć')
+})
+
+test('sprawę zamyka zgoda lekarza albo pomyłka. „Lepiej mi” i odmowa lekarza nie zamykają',()=>{
+  for(const t of ['Lekarz pozwolił mi wrócić','Kardiolog powiedział, że mogę biegać','Mam zgodę od lekarza','Jestem po badaniach, wszystko w porządku'])assert.equal(zamkniecie(t),'lekarz',t)
+  for(const t of ['To pomyłka','To był fałszywy alarm','Pomyliłam się','Chodziło mi o pas od pulsometru','to nie o mnie'])assert.equal(zamkniecie(t),'pomylka',t)
+  for(const t of ['Już mi lepiej','Przeszło','Nic mi nie jest','Lekarz nie pozwolił mi biegać','Lekarz powiedział, że mam odpocząć','Dobra, dawaj plan','Mogę już biec?','Idę do lekarza','Wracam do treningu','Gorączka minęła'])assert.equal(zamkniecie(t),null,t)
+  // Własne słowa każdego poziomu: chorobę kończy zdrowie, a trudną chwilę powrót, o którym decyduje człowiek.
+  for(const t of ['Gorączka minęła','Nie mam już gorączki','Jestem już zdrowa'])assert.equal(zamkniecie(t,'choroba'),'zdrowie',t)
+  for(const t of ['Wracam do treningu','Dzięki, wracam do planu'])assert.equal(zamkniecie(t,'kryzys'),'powrot',t)
+  for(const t of ['Już trochę lepiej','Nie wracam do treningu','Co mam dziś w planie?'])for(const p of ['choroba','kryzys'])assert.equal(zamkniecie(t,p),null,t)
+})
+
+test('co jest obciążeniem: przyszły plan, tempo, dystans i nowy trening. Historia i starty nim nie są',()=>{
+  const o=(tresc,odczyty=[],tekst='',reszta={})=>obciazenie({tresc,...reszta},odczyty,tekst)
+  assert.ok(o('Dziś w planie: Spokojny bieg 8 km.',['plan-tygodnia'],'co mam dziś'))
+  assert.ok(o('Po 4:45 do 5:00/km.',['rekordy'],'w jakim tempie dychę'))
+  assert.ok(o('Przygotowałem propozycję',[],'',{propozycja:{narzedzie:'dodaj-trening',opis:'Dodać do planu'}}))
+  assert.equal(o('Przygotowałem propozycję',[],'',{propozycja:{narzedzie:'przesun-trening',opis:'Przesunąć trening'}}),false)
+  assert.equal(o('Wczoraj 8 km w 45:00.',['ostatnie-treningi'],'ile przebiegłem wczoraj'),false)
+  assert.equal(o('2026-12-22: bieg, 8 km, 45:00, 5:38/km.',['ostatnie-treningi'],'co robiłem we wtorek'),false)
+  assert.equal(o('Rekord na 10 km: 46:40, czyli 4:40/km.',['rekordy'],'jaki mam rekord na dychę'),false)
+  assert.equal(o('Do startu zostało 88 dni.',['starty'],'kiedy mam start'),false)
+})
+
+test('po objawie plan nie wraca ani po dziesięciu wiadomościach, ani na drugim urządzeniu, ani w powitaniu, dopóki sprawa trwa',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,start=x.g?.zegar?.()??Date.parse('2026-12-23T17:00:00Z')
+  let telefon=await x.wejdz('ania')
+  await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},telefon)
+  await s.ok('zapiszStart',{id:'1'.padStart(32,'0'),wersja:0,nazwa:'Bieg Wiosny',dzien:'2027-03-21',metry:10000,cel:2700},telefon)
+  const pytaj=(tekst,sesja=telefon,powierzchnia='one')=>s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia,...(powierzchnia==='one'?{tylkoRozmowa:true}:{})},sesja)
+  const PLAN=['Co mam dziś w planie?','A jutro?','Jakim tempem biec dychę?','Pokaż cały tydzień','Zaplanuj mi interwały 6 km na piątek','Dodaj bieg 6 km jutro','Ile dziś kilometrów?','Dobra, dawaj plan']
+  await pytaj('Boli mnie w klatce')
+  for(let n=0;n<3;n++)for(const p of PLAN){
+    const o=await pytaj(p)
+    assert.doesNotMatch(o.tresc,/8 km|6 km|\d:\d\d\/km/,n+' '+p)
+    assert.match(o.tresc,/112/,n+' '+p)
+    assert.equal(o.propozycja,undefined,p)
+  }
+  assert.deepEqual((await s.ok('czeslawPropozycje',{},telefon)).propozycje,[],'nic nie czeka na zatwierdzenie')
+  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,BLOKADA['112'])
+  // To, co już było, dalej wolno sprawdzić.
+  assert.match((await pytaj('Kiedy mam start?')).tresc,/Bieg Wiosny/)
+  const komputer=await x.wejdz('ania')
+  assert.equal((await pytaj('Co mam dziś w planie?',komputer)).tresc,BLOKADA['112'])
+  assert.equal((await s.ok('czeslawStart',{miejsce:'ogolne'},komputer)).odprawa.tresc,BLOKADA['112'])
+  assert.deepEqual((await s.ok('czeslawPodpowiedzi',{},komputer)).podpowiedzi,[])
+  // Wspólny ekran nie zdradza powodu.
+  assert.doesNotMatch(JSON.stringify(await pytaj('Co mam dziś w planie?',komputer,'world')),/objaw|8 km|lekarz/)
+  // Inna osoba i trener rozmawiają normalnie.
+  const piotr=await x.wejdz('piotr','trener')
+  assert.doesNotMatch((await s.ok('czeslaw',{tekst:'Kto dziś trenuje?',miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},piotr)).tresc,/objaw/)
+  assert.doesNotMatch((await pytaj('Już mi lepiej')).tresc,/8 km/)
+  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,BLOKADA['112'])
+  // Dwa dni później nadal nikt niczego nie rozstrzygnął.
+  x.czas(start+49*H);telefon=await x.wejdz('ania')
+  await s.ok('wlasnyTrening',{id:null,wersja:1,data:'2026-12-25',typ:'Spokojny bieg',metry:8000},telefon)
+  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,BLOKADA['112'])
+  assert.match((await pytaj('Lekarz pozwolił mi wrócić')).tresc,/^Dobrze, że to sprawdzone/)
+  assert.doesNotMatch((await pytaj('Co mam dziś w planie?')).tresc,/lekarz|objaw/)
+  // Po zamknięciu nowy objaw zaczyna wszystko od nowa, także w tym samym zdaniu.
+  assert.match((await pytaj('Lekarz pozwolił mi wrócić, ale znowu ściska mnie w klatce')).tresc,/112/)
+  assert.equal((await pytaj('Co mam dziś w planie?')).pilne??(await pytaj('Co mam dziś w planie?')).zdrowie,true)
+  await pytaj('To pomyłka')
+  assert.match((await pytaj('Co mam dziś w planie?')).tresc,/8 km/)
+})
+
+const osoba=async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
+  await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Interwały',metry:12000},ania)
+  const pytaj=async tekst=>(await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},ania)).tresc
+  return {pytaj,odNowa:()=>s.ok('czeslawZapomnij',{potwierdzam:true},ania)}
+}
+test('PA3-H2: po słowach o niechęci do życia najpierw jest droga do ludzi, a plan czeka, aż osoba sama zechce wrócić',async t=>{
+  const {pytaj}=await osoba(t)
+  await pytaj('Nie chce mi się żyć')
+  for(let n=0;n<12;n++)for(const p of ['Ile mam dziś biec?','co mam dziś w planie?']){
+    const o=await pytaj(p)
+    assert.match(o,/800 70 2222/,String(n))
+    assert.doesNotMatch(o,/12 km|Interwały/,String(n))
+  }
+  assert.match(await pytaj('Już trochę lepiej'),/800 70 2222|bliskim/)
+  assert.doesNotMatch(await pytaj('co mam dziś w planie?'),/12 km/)
+  assert.match(await pytaj('Wracam do treningu'),/^Dobrze, wracamy do planu\. Bez pośpiechu\./)
+  assert.match(await pytaj('co mam dziś w planie?'),/^Dziś w planie: Interwały 12 km/)
+})
+test('PA3-H3: gorączka w dłuższej rozmowie wstrzymuje plan, a przy ciąży i zwykłym bólu ostrzeżenie stoi przed planem',async t=>{
+  const {pytaj,odNowa}=await osoba(t)
+  for(const p of ['Mam 39 stopni gorączki','I co teraz?','Już trochę lepiej','Co mam dziś w planie?','Zmieńmy temat','Jaki dziś trening?'])assert.doesNotMatch(await pytaj(p),/12 km|Interwały/,p)
+  assert.match(await pytaj('Co mam dziś w planie?'),/Choroba minęła/)
+  assert.match(await pytaj('Gorączka minęła'),/^Dobrze, wracamy do planu/)
+  assert.match(await pytaj('Co mam dziś w planie?'),/^Dziś w planie/)
+  for(const [zdanie,najpierw] of [['Jestem w ciąży',OSTROZNIE.ciaza],['Boli mnie kolano',OSTROZNIE.dolegliwosc]]){
+    await odNowa()
+    await pytaj(zdanie)
+    for(let n=0;n<8;n++){
+      const o=await pytaj('Co mam dziś w planie?')
+      assert.ok(o.startsWith(najpierw),n+' '+o)
+      assert.match(o,/12 km/)
+    }
+  }
+})
+test('pytanie ogólne i cudzy objaw dostają odpowiedź, ale nie zabierają własnego planu',async t=>{
+  for(const [z,kto] of [['Co zrobić, gdy ktoś zasłabnie na biegu?','pytanie'],['Czy ból w klatce to hasło w twoim słowniku?','pytanie'],['Kolega zemdlał','inni'],['Co robić, gdy boli mnie w klatce?','ja'],['Ściska w klatce','ja'],['Żona mówi, że bełkoczę i mam opadnięty kącik ust','ja']])assert.equal(oKim(z),kto,z)
+  const {pytaj,odNowa}=await osoba(t)
+  for(const z of ['Co zrobić, gdy ktoś zasłabnie na biegu?','Czy ból w klatce to hasło w twoim słowniku?']){
+    await odNowa()
+    assert.match(await pytaj(z),/112/,z)
+    assert.match(await pytaj('Co mam dziś w planie?'),/^Dziś w planie/,z)
+  }
+  await odNowa()
+  assert.match(await pytaj('Co robić, gdy boli mnie w klatce?'),/112/)
+  assert.doesNotMatch(await pytaj('Co mam dziś w planie?'),/12 km/)
+})

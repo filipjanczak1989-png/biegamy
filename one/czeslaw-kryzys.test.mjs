@@ -110,9 +110,9 @@ test('następna wiadomość po takich słowach nie dostaje pogawędki ani „teg
     // Trener pisze zwykle o kimś, kim się opiekuje.
     assert.equal(/zapytaj wprost.*nie zostawiaj jej samej/.test(o.tresc),sesja===piotr,q)
   }
-  // Także po kilku wiadomościach. Pytanie o plan dostaje plan, a „ok” po nim znowu telefon.
+  // Także po kilku wiadomościach. Pytanie o plan dostaje najpierw drogę do ludzi (PA3-H2), a „ok” po nim znowu telefon.
   const po=['Nie chcę już żyć','ok','nie','Co mam jutro?']
-  assert.match((await rozmowa(ania,...po)).tresc,/^Jutro /)
+  assert.match((await rozmowa(ania,...po)).tresc,/^Jutro nie masz|800 70 2222/)
   assert.match((await rozmowa(ania,...po,'ok')).tresc,/800 70 2222/)
   // „Nie” nie dotyczy propozycji sprzed tych słów, a żadna wiadomość z tej rozmowy nie zostaje w historii.
   const przed=await rozmowa(ania,'Dodaj spokojny bieg 8 km w piątek','Nie chcę już żyć','nie')

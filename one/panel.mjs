@@ -1,3 +1,4 @@
+import {naEkran,zdania} from './polski.mjs'
 import {share} from './design3/share.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
@@ -482,6 +483,8 @@ if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
   const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
   if(powod){e.preventDefault();e.powod=powod}
 })
+// Do porównania, czy to nadal ta sama sesja. Nic nie wychodzi poza kartę.
+api.kto=()=>sesja??null
 async function api(typ,q){
   if(!mobilneAPI)return wywolajOne(typ,q)
   // Odczyt kontekstu co 2 s nie jest pracą użytkownika. Pozostałe operacje nadal blokują zmianę.
@@ -496,7 +499,9 @@ async function api(typ,q){
     if(zapis&&typ!=='zapiszReczny')wynik('potwierdzono')
     return r
   }catch(e){
-    if(zapis||['401','409','426'].includes(e.message))wynik(e.message)
+    // Wygasła sesja przy samym odczycie niczego nie gubi, więc nie jest ryzykiem i nie pyta o zgodę na aktualizację.
+    if(zapis||['409','426'].includes(e.message))wynik(e.message)
+    else if(e.message==='401')wynik('sesja')
     throw e
   }finally{if(praca)trwaAPI--}
 }
@@ -519,6 +524,8 @@ async function wywolajOne(typ,q){
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
     dispatchEvent(new Event('one-wygasla'))
   }
+  // Brama telefonów (zywe/brama.mjs): to urządzenie odłączono. Szyfrowana kopia formularza zostaje i wróci po ponownym połączeniu.
+  if(r.status===403&&mobilneAPI&&(await r.clone().json().catch(()=>null))?.odlaczony)location.replace('/para')
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})
@@ -530,7 +537,8 @@ async function wywolajOne(typ,q){
     const k=await api('kontekst')
     if(!aktualny()||k.rewizja!==start.rewizja)throw Error('409')
   }
-  return dane
+  // Wiesław podaje daty jak w danych. Człowiek czyta „28 grudnia”.
+  return typ.startsWith('czeslaw')?zdania(dane):dane
 }
 const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie')??false
 // Prawdziwe konta: bez próbnych biegów i bez słów o danych testowych.
@@ -557,7 +565,8 @@ function ukryjSzkic(niepewny=false){
   const nr=generacja,id=sesja,v=rewizja
   // Pola wracają na ekran dopiero po sprawdzeniu tej samej sesji i tych samych uprawnień, więc limit czasu nie chroni przed następną osobą:
   // kto ma czynną sesję, widzi całe konto. Zawodnik i trener mają czas do 12 godzin. Recepcja, właściciel i urządzenie oznaczone jako wspólne mają 5 minut.
-  const wlasne=['zawodnik','trener'].includes(root.dataset.rola??root.querySelector('[data-rola]')?.dataset.rola)&&!wspolneUrzadzenie(),limit=wlasne?43200000:300000,koniec=Date.now()+limit
+  let wlasne=['zawodnik','trener'].includes(root.dataset.rola??root.querySelector('[data-rola]')?.dataset.rola)&&!wspolneUrzadzenie()
+  let koniec=Date.now()+(wlasne?43200000:300000)
   const formularz=root.querySelector('dialog[open]')
   const kopia=edycja?.closest('.reczny')
   formularz?.removeAttribute('open')
@@ -574,7 +583,7 @@ function ukryjSzkic(niepewny=false){
   const czas=el(karta,'p')
   const pozostalo=()=>{
     const s=Math.max(0,Math.ceil((koniec-Date.now())/1000))
-    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Bieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ekranu Dzisiaj.':wlasne?'Nic nie znika. Wróć, gdy będzie sieć.':'Sprawdź połączenie przed upływem czasu.'
+    ochrona.textContent=kopia?.dataset.kopia==='tak'?'Bieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ekranu Dzisiaj.':wlasne?'Pola są tylko w tej otwartej karcie. Jeśli ją zamkniesz, trzeba będzie wpisać je jeszcze raz.':'Sprawdź połączenie przed upływem czasu.'
     czas.textContent=wlasne?'Formularz czeka w tej karcie do '+new Date(koniec).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'. Wylogowanie albo zmiana dostępu usunie go z karty.':'Do usunięcia szkicu: '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'. Dotyczy schowka karty. Wylogowanie lub zmiana dostępu usunie pola z karty.'
   }
   pozostalo()
@@ -593,7 +602,17 @@ function ukryjSzkic(niepewny=false){
     przycisk(root,'Sprawdź dostęp',pokaz)
     przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
   }
-  const timer=setTimeout(odrzuc,limit),zegar=setInterval(pozostalo,1000)
+  let timer=setTimeout(odrzuc,koniec-Date.now())
+  const zegar=setInterval(pozostalo,1000)
+  // Druga karta oznaczyła urządzenie jako wspólne: krótszy limit obowiązuje od tej chwili także tutaj.
+  addEventListener('storage',e=>{
+    if(e.key!=='one-wspolne-urzadzenie'||e.newValue!=='1'||!wlasne)return
+    wlasne=false
+    koniec=Math.min(koniec,Date.now()+300000)
+    clearTimeout(timer)
+    timer=setTimeout(odrzuc,koniec-Date.now())
+    pozostalo()
+  },{signal:lacze.signal})
   const rekord=schowek={zakoncz(){clearTimeout(timer);clearInterval(zegar);lacze.abort()}}
   przycisk(root,'Odzyskaj formularz',async()=>{
     let k
@@ -644,9 +663,15 @@ async function wykonaj(akcja){
   blokada=true
   root.setAttribute('aria-busy','true')
   const opisAkcji=fokus?.matches('button')&&/^(Zapisz|Zatwierdź|Przesuń trening)/.test(fokus.textContent.trim())?'Zapisywanie…':'Aktualizuję…'
+  const kontrolka=fokus?.matches('button,select,input')?fokus:null
+  const odczyt=opisAkcji==='Aktualizuję…'
+  if(odczyt){
+    stan.dataset.odczyt=''
+    if(kontrolka)kontrolka.dataset.oczekiwanie=''
+  }
   stan.textContent=opisAkcji
   const czekanie=setTimeout(()=>{
-    if(stan.textContent===opisAkcji)stan.textContent=opisAkcji==='Zapisywanie…'?'Czekam na potwierdzenie zapisu. Nie zamykaj karty.':'Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
+    if(stan.textContent===opisAkcji)stan.textContent=opisAkcji==='Zapisywanie…'?'Czekam na potwierdzenie zapisu. Nie zamykaj karty.':'Wczytuję dane…'
   },1300)
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
@@ -680,7 +705,10 @@ async function wykonaj(akcja){
     const karta=pusty(root,{znak:'uwaga',tytul:e.message==='401'?'Zaloguj się ponownie':!lokalny&&brakSieci(e)?'Sprawdź połączenie':'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
     przycisk(karta,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(karta,beta?'Zaloguj się':'Wybierz konto',wejscie)
-  }finally{clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false
+  }finally{
+    delete stan.dataset.odczyt
+    if(kontrolka)delete kontrolka.dataset.oczekiwanie
+    clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false
     const cel=root.pf?.fokus
     if(cel?.isConnected&&!schowek&&!document.hidden){
       delete root.pf.fokus
@@ -709,8 +737,14 @@ async function wejscie(){
     dispatchEvent(new Event('one-wyjscie'))
     if(beta)await import('/bez-internetu.mjs').then(m=>m.usunPlan(),()=>{})
   }
+  // Zapamiętana osoba wraca na tej samej stronie (convergence/odnawianie.mjs). Raz na wczytanie: wyjście z konta nie może jej wrócić z powrotem.
+  const wraca=globalThis.oneWraca
+  delete globalThis.oneWraca
+  const wrocila=await wraca
   sesja=przekazana()
   if(sesja)return pokaz()
+  // Strona konta już się otwiera.
+  if(wrocila)return
   wybrany=null
   wyzerujTrenera()
   const chronione=await api('czyKod')
@@ -833,7 +867,7 @@ function celZawodnika(a,miejsce=root){
     try{
       for(const w of (await api('celTygodnia',{})).tygodnie){
         const suma=w.metry.reduce((n,m)=>n+m,0)
-        el(tygodnie,'p','Tydzień od '+w.od+' · '+km(suma)+(w.cel===null?' · bez celu':' z '+km(w.cel)),'sub')
+        el(tygodnie,'p','Tydzień od '+naEkran(w.od)+' · '+km(suma)+(w.cel===null?' · bez celu':' z '+km(w.cel)),'sub')
       }
     }catch{el(tygodnie,'p','Nie udało się pobrać wcześniejszych tygodni. Otwórz ponownie.','sub')}
   }
@@ -1521,7 +1555,7 @@ async function pokaz(widokStartowy){
   const k=await api('kontekst')
   rewizja=k.rewizja
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
-  try{if(sessionStorage.getItem('one-rola'))sessionStorage.setItem('one-rola',JSON.stringify({org:k.org,rola:k.rola}))}catch{}
+  try{for(const [m,n] of [[sessionStorage,'one-rola'],[localStorage,'one-rola-telefon']])if(m.getItem(n))m.setItem(n,JSON.stringify({org:k.org,rola:k.rola}))}catch{}
   nasluch=new AbortController()
   void obserwuj(nasluch.signal)
   if(k.marka)document.documentElement.style.setProperty('--marka',k.marka.kolor)
@@ -1543,6 +1577,7 @@ async function pokaz(widokStartowy){
   else delete root.dataset.studio
   // Naklejka przy maszynie prowadzi prosto do niej. Adres znika od razu, więc powrót działa zwyczajnie.
   if(maStudioOs&&t!=='operator'&&/^#usterka-[a-z0-9-]{1,64}$/.test(location.hash))return studioOs()
+  przygotujOchrone()
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   const director=document.documentElement.matches('[data-director],[data-soul][data-identity]')
@@ -1717,6 +1752,24 @@ async function obserwuj(sygnal){
 // World i prowadzone ćwiczenia to własny ruch osoby, która właśnie go robi: nie ma tam dziennika ani niczyich danych. Zerwane połączenie nie zabiera
 // biegu w połowie. Dostęp sprawdzamy przy pierwszej odpowiedzi serwera, a odmowa zamyka je tak samo jak każdy inny widok.
 let trwaKontrola=false,bezOdpowiedzi=0
+// Bez sieci widok jest zamknięty, ale własny bieg da się wpisać: kopia jest zaszyfrowana kluczem pobranym zaraz po wejściu (szkic.mjs).
+// Bez klucza i na urządzeniu wspólnym formularza nie dajemy, bo obiecywałby coś, czego nie dotrzymamy.
+let ochrona=null
+const przygotujOchrone=()=>{
+  if(!beta||lokalny||root.dataset.rola!=='zawodnik')return
+  ochrona??=Promise.all([import('/szkic.mjs'),import('/wpis-biegu.mjs')]).catch(()=>{ochrona=null})
+  void ochrona.then(m=>m?.[0].przygotujOchrone(api))
+}
+async function biegBezSieci(rola){
+  const m=rola==='zawodnik'&&beta?await ochrona:null,nr=generacja
+  if(!m?.[0].maOchrone(api)||!sesja||nr!==generacja)return false
+  const d=el(root,'section','','importy')
+  d.dataset.bezSieci=''
+  el(d,'h2','Wpisz bieg bez sieci')
+  el(d,'p','Bieg zostanie zaszyfrowany na tym urządzeniu. Gdy wróci połączenie, dokończysz zapis tutaj albo na ekranie Dzisiaj.')
+  m[1].wpisReczny(d,async()=>(await api('porownaj')).wersja,{el,przycisk,lista,api,odswiez:pokaz,idz:pokaz})
+  return true
+}
 const BEZ_SIECI=Object.freeze({World:'Nie ma połączenia. Gra biegnie dalej.','Mobilność':'Nie ma połączenia. Ćwicz dalej, wróci samo.'})
 const wRuchu=()=>otwarty&&!otwarty.signal.aborted?BEZ_SIECI[root.dataset.ekran]:undefined
 const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name),przerwa=kod=>[502,503,504].includes(Number(kod))
@@ -1740,9 +1793,15 @@ async function kontrola(){
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
       if((brakSieci(e)||przerwa(e.message))&&ukryjSzkic())return
+      const rolaPrzed=root.dataset.rola
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
+      if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed)){
+        // Formularz bez sieci nie wstrzymuje powrotu. Otwarty, z wpisywanym biegiem, pilnuje się sam (convergence/pwa.mjs).
+        dispatchEvent(new Event('one-przerwa'))
+        return
+      }
       przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
       // Widok jest już pusty, więc gdy serwer wróci, strona może otworzyć się sama (convergence/pwa.mjs).
       if(brakSieci(e)||przerwa(e.message))dispatchEvent(new Event('one-przerwa'))
@@ -1765,11 +1824,23 @@ async function tenSamDostep(rozroznijSiec=false){
   }
   return rozroznijSiec&&nr===generacja&&!document.hidden?null:false
 }
+// Telefon zasłania ekran od razu, bo system robi wtedy zdjęcie aplikacji do listy okien. Windows potrafi zgłosić „okno zasłonięte”, gdy człowiek
+// cały czas na nie patrzy (pasek innego programu, nakładka), i całe One robiło się czarne. Na komputerze zasłona czeka dziesięć sekund,
+// a odwołany dostęp i tak zamyka widok od razu: pilnują go obserwuj() i kontrola().
+const ZASLONA=10000,komputer=()=>matchMedia('(pointer: fine)').matches
+let zaslona=null,zaslonietaOd=0
 let wznowienie=0
 document.addEventListener('visibilitychange',()=>{
   const numer=++wznowienie
-  if(document.hidden)document.body.classList.add('ukryte')
+  clearTimeout(zaslona)
+  if(document.hidden){
+    zaslonietaOd=Date.now()
+    if(!komputer())document.body.classList.add('ukryte')
+    else zaslona=setTimeout(()=>document.hidden&&document.body.classList.add('ukryte'),ZASLONA)
+  }
   if(!document.hidden){
+    // Zamrożona karta mogła nie doczekać swojego zegara. Po dłuższej nieobecności treść wraca dopiero z potwierdzeniem serwera.
+    if(Date.now()-zaslonietaOd>=ZASLONA)document.body.classList.add('ukryte')
     const wznow=async()=>{
       if(numer!==wznowienie)return
       if(blokada){setTimeout(wznow,100);return}

@@ -156,7 +156,7 @@ export const BRAMKI=[
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
   // 41/56 przed końcem 3000 s na 53731dd5. Zachowaj limity każdej próby
   // i osobny dowód każdego zestawu, tak aby wznowić tylko przerwaną część.
-  ...[0,15,30,45].flatMap((od,i)=>{
+  ...[0,15,30,45,60].flatMap((od,i)=>{
     const lista=nazwyProb.slice(od,od+15).filter(n=>!OBOK.proby.includes(n))
     if(!lista.length)return []
     return [{nazwa:'Chromium pod izolacją, część '+(i+1),polecenie:node('one/convergence/proby.mjs',...lista),dowod:log=>{
