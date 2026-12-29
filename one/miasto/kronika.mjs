@@ -9,7 +9,7 @@ export function scena(b,poprzednie,cel,wklad){
  if(!poprzednie.length)return 1
  const max=poprzednie.reduce((m,b)=>Math.max(m,b.metry),0)
  if(b.utc-poprzednie.at(-1).utc>=14*86400000)return 8
- for(const [m,i] of [[42195,5],[21098,4],[10000,3],[5000,2]])if(b.metry>=m&&max<m)return i
+ for(const [m,i] of [[42195,5],[21097,4],[10000,3],[5000,2]])if(b.metry>=m&&max<m)return i
  return b.metry>max?6:cel?7:wklad?13:0
 }
 export function wspomnienia(s){
@@ -17,7 +17,7 @@ export function wspomnienia(s){
  function dodaj(id,n,b){if(b)w.push({id,n,v:km(b.metry),k:dzien(b)})}
  dodaj('pierwszy','Pierwszy zapisany bieg',lista[0])
  dodaj('piatka','Pierwsze 5 km',lista.find(b=>b.metry>=5000))
- dodaj('polowa','Pierwszy półmaraton',lista.find(b=>b.metry>=21098))
+ dodaj('polowa','Pierwszy półmaraton',lista.find(b=>b.metry>=21097))
  dodaj('najdluzszy','Najdłuższy bieg',lista.find(b=>b.metry===s.maksimum))
  dodaj('powrot','Pierwszy bieg po co najmniej 14 dniach',lista.find((b,i)=>i&&b.utc-lista[i-1].utc>=14*86400000))
  for(const b of lista)for(const [mapa,id] of [[lata,dzien(b).slice(0,4)],[miesiace,dzien(b).slice(0,7)]]){

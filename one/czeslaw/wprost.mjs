@@ -4,7 +4,7 @@
 // Liczby pochodzą z tych samych odczytów co reszta rozmowy. Tutaj powstaje tylko wybór: o co dokładnie zapytał człowiek.
 import {planTygodnia,km,czas,dni,naDzien,opisWpisu,poNiedzieli,przesun,tydzienZ,wDniu,dzienPytania,dataSlowami,plaski,kiedyTrening} from './lokalne.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
-import {formaOpis,oTreningu,poCo} from './sport.mjs'
+import {formaOpis,oTreningu,poCo,tydzienWprost} from './sport.mjs'
 import {granica,CUDZE} from './granice.mjs'
 import {rachunek} from './rachunek.mjs'
 import {szczegol,zdanieWatku} from './watek.mjs'
@@ -417,6 +417,8 @@ export async function wprost(T,oryginal,daj,{osobowosc,model=false,prywatnie=fal
     return pomoc('W tym oknie odpowiadam tekstem. Nie mam tu dostępu do mikrofonu ani odczytu głosowego. Możesz dalej pisać w polu pytania.')
   const t=plaski(T),p=pomocnik(T,{osobowosc,model})
   if(p)return p
+  const tydzien=osobowosc==='asystent'?await tydzienWprost(daj,T):null
+  if(tydzien)return lok(tydzien)
   const kiedy=kalendarzowe(t,daj)
   if(kiedy)return pomoc(kiedy)
   const ruch=osobowosc==='recepcjonista'?null:cwiczenie(t)

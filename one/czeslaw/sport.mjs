@@ -10,7 +10,7 @@
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
 import {tempoBiegu} from '../rodzaje.mjs'
-import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
+import {plaski,km,czas,dni,przesun,oZawodniku} from './lokalne.mjs'
 import {regulyPro} from './sport-pro.mjs'
 import {regulyTreningu} from './trening.mjs'
 import {miedzyczasy,PRIORYTETY,STRATEGIE,odliczanie} from '../wyscig.mjs'
@@ -175,6 +175,41 @@ async function sumaOkresu(d,tekst){
   if(!o)return null
   w.F('Od '+o.od+' do '+o.do+': '+ile(o.bieg.ile??0,'bieg','biegi','biegów')+', '+km(o.bieg.metry??0)+'.')
   return w.koniec()
+}
+
+// Jeden tydzień wprost. „Ostatni tydzień” to ostatni zamknięty, od poniedziałku do niedzieli, a „ostatnie 7 dni” kończy się dzisiaj. Reszta reguł
+// czytała oba jako bieżący tydzień (uwaga Dyrektora z 29.12.2026). Odpowiadamy najpierw na pytanie, zdaniami, i proponujemy jedną rzecz dalej.
+const MIEDZY='(ostatni|zeszl|ubiegl|poprzedni|minion)',W_TYM_DNIU=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
+const dzienMiesiaca=d=>+d.slice(8)+' '+['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'][d.slice(5,7)-1]
+const KTORY_TYDZIEN=[
+  [/\b(ostatni\w*|przez) (7|siedem) dni\b/,'dni'],
+  [new RegExp('\\b'+MIEDZY+'(?!(e|ch) tygodni)\\w* (tydzien|tygodni(u|a|em|owi)?)\\b'),'zamkniety'],
+  [/\b(minal|uplynal|zlecial|byl)\b.*\btydzien\b|\btydzien\b.*\b(minal|uplynal|zlecial)\b/,'minal']
+]
+const O_TYGODNIU=/podsum|raport|\bjak\b|\bile\b|kilometr|\bkm\b|opowiedz|pokaz|przebieg|\bco (zrobil|pobieg|wybieg|bylo)/
+const NIE_O_TYM=/\b(dwa|trzy|cztery|kilka|pare|2|3|4|5|6|8) |\bsen\b|\bsnu\b|\bspal|jedz|jadl|kalori|\bwag[aei]\b|silown|\bsil[aey]\b|plan\w* na|porown|trener|punkt|tetn|\bform[aeyi]|hrv|\bniz\b|zajec|karnet|wizyt|wiecej|mniej|dlaczego|czemu|interwal|\btemp[oa]|\bten tydzien|\btym tygodni|miesia|zespol|grup|\brok/
+export async function tydzienWprost(d,tekst){
+  const t=plaski(tekst),ktory=KTORY_TYDZIEN.find(([w])=>w.test(t))?.[1]
+  if(!ktory||!O_TYGODNIU.test(t)||NIE_O_TYM.test(t))return null
+  const ty=!d.trener,niedziela=new Date(d.dzis+'T12:00:00Z').getUTCDay()===0
+  const zakres=(od,doDnia)=>'od '+(od.slice(0,7)===doDnia.slice(0,7)?+od.slice(8):dzienMiesiaca(od))+' do '+dzienMiesiaca(doDnia)
+  if(ktory==='dni'){
+    const od=przesun(d.dzis,-6),l=(await d('ostatnie-treningi'))?.treningi
+    if(!Array.isArray(l)||l.length>=10&&l.at(-1).dzien>=od)return null
+    const b=l.filter(x=>x.grupa==='bieg'&&x.dzien>=od),naj=b.reduce((a,x)=>(x.metry??0)>(a?.metry??0)?x:a,null)
+    if(!b.length)return 'W ostatnich siedmiu dniach, '+zakres(od,d.dzis)+', '+(ty?'nie masz':'zawodnik nie ma')+' biegów w dzienniku.'
+    return 'Ostatnie siedem dni, '+zakres(od,d.dzis)+': '+ile(b.length,'bieg','biegi','biegów')+', razem '+km(b.reduce((a,x)=>a+(x.metry??0),0))+'.'+(b.length>1?' Najdłuższy: '+km(naj.metry)+' '+W_TYM_DNIU[new Date(naj.dzien+'T12:00:00Z').getUTCDay()]+'.':'')
+  }
+  const biezacy=ktory==='minal'&&niedziela,r=await d('okres','tydzien/'+(biezacy?d.dzis:przesun(d.dzis,-7)))
+  if(!r?.okres)return null
+  const o=r.okres,p=r.poprzedni,n=o.bieg?.ile??0,m=o.bieg?.metry??0,wczesniej=p?.bieg?.metry??0,zostalo=ty&&!biezacy?' Mogę też pokazać, co zostało na ten tydzień.':''
+  const jaki=biezacy?'Ten tydzień':'Zeszły tydzień'
+  if(!n)return jaki+', '+zakres(o.od,o.do)+': '+(ty?'nie masz':'zawodnik nie ma')+' biegów w dzienniku.'+zostalo
+  const roznica=m-wczesniej,plan=o.plan
+  return jaki+', '+zakres(o.od,o.do)+': '+ile(n,'bieg','biegi','biegów')+', razem '+km(m)+(o.bieg.czas?' w '+czas(o.bieg.czas):'')+'.'+
+    (n>1&&o.najdluzszy?' Najdłuższy: '+km(o.najdluzszy.metry)+' '+W_TYM_DNIU[new Date(o.najdluzszy.dzien+'T12:00:00Z').getUTCDay()]+'.':'')+
+    (plan?.jednostek?' Z planu wykonane '+plan.wykonane+' z '+plan.jednostek+'.':'')+
+    (wczesniej?Math.abs(roznica)<500?' Tyle samo co tydzień wcześniej.':' To o '+km(Math.abs(roznica))+(roznica>0?' więcej':' mniej')+' niż tydzień wcześniej.':'')+zostalo
 }
 
 // „Ile w grudniu?”: bieżący miesiąc podaje suma, a dowolny inny ma swój raport w One.
@@ -662,6 +697,7 @@ export async function oTreningu(t,slowa,daj){
 }
 export const poCo=jeden.poCo
 const REGULY=[
+  [/tydzien|tygodni|\bdni\b/,async(d,tekst)=>{const x=await tydzienWprost(d,tekst);return x?{czesci:[{rodzaj:'fakt',tekst:x}]}:null}],
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
   [/\bbut(y|ow|ach|om|ami)\b|\bsprzet/,butyISprzet],

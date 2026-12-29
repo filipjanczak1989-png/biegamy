@@ -893,6 +893,13 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       // Dystans i czas stoją już w treści wpisu, więc rozwijane podsumowanie powtarzało to samo.
       if(w.autor===stan.kto)el(a,'small','Wynik widzą znajomi. Zakres zmienisz, cofając publikację.')
     }
+    if(w.zmiana&&w.autor===stan.kto){
+      const d=el(a,'div','','uwaga'),{wersja}=w.zmiana
+      d.dataset.zmianaWyniku=''
+      el(d,'p',w.zmiana.wycofany?'Tego treningu nie ma już w Twoim dzienniku, a znajomi nadal widzą wynik. Możesz cofnąć publikację albo zostawić wpis.':'Wynik w dzienniku się zmienił. Teraz: '+w.zmiana.tresc.replace('Trening · ','')+'. Znajomi widzą dawny.')
+      if(!w.zmiana.wycofany)akcja(d,'Pokaż nowy wynik','poprawWynik',w.id,()=>({wersja}))
+      akcja(d,'Zostaw wpis bez zmian','zostawWynik',w.id,()=>({wersja}))
+    }
     await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
     if(w.autor!==stan.kto&&ja&&stan.mozePisac&&!w.ukryty){

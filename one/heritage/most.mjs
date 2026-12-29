@@ -136,7 +136,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       return wynik
     }
     // Tylko sport i zapisy wymagające dowodu aktywności zależą od dziennika.
-    const wymagane=['sport','post','edytuj','reakcja','komentarz','udostepnij','zglos','przelicz'].includes(q.typ)
+    const wymagane=['sport','post','edytuj','reakcja','komentarz','udostepnij','poprawWynik','zostawWynik','zglos','przelicz'].includes(q.typ)
     let m
     if(wymagane)m=one.odczyt(s)
     else if(['stan','strona'].includes(q.typ)){

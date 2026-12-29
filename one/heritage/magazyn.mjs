@@ -106,7 +106,7 @@ export function magazyn(db,{zegar,przerwij}){
     function doZmiany(q){
       const s=stan(),{typ,id}=q
       wymagaj(typeof id==='string'||id==null&&!['blok','przyjmij','anuluj','odrzuc','przelicz','wycofajZgode'].includes(typ),400)
-      if(['zglos','usun','cofnij','komentarz','usunKomentarz','edytuj','reakcja','moderuj'].includes(typ)){
+      if(['zglos','usun','cofnij','komentarz','usunKomentarz','edytuj','reakcja','moderuj','poprawWynik','zostawWynik'].includes(typ)){
         const w=raporty('wpisy',rekord('wpisy',id))
         if(w){
           const c=q.komentarz&&raporty('komentarze',rekord('komentarze',q.komentarz))
