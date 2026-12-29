@@ -39,7 +39,7 @@ class Ekran : Activity() {
         okno.setBackgroundColor(Color.rgb(7, 7, 10))
         okno.fitsSystemWindows = true
         okno.isSaveEnabled = false
-        okno.settings.apply { javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false; blockNetworkLoads = false; cacheMode = WebSettings.LOAD_NO_CACHE; setGeolocationEnabled(false); javaScriptCanOpenWindowsAutomatically = false }
+        okno.settings.apply { javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false; cacheMode = WebSettings.LOAD_NO_CACHE; setGeolocationEnabled(false); javaScriptCanOpenWindowsAutomatically = false }
         WebView.setWebContentsDebuggingEnabled(false)
         okno.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) = request.deny()
