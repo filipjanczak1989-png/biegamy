@@ -3,6 +3,7 @@
 Laboratorium Director. Wyłącznie lokalnie, na syntetycznych profilach i obrazach. Sprawdzone na Node 24.12.0. Z katalogu repozytorium po pobraniu gałęzi wykonaj
 
 ```sh
+node one/instaluj.mjs
 npm --prefix one/skan ci --ignore-scripts --no-audit --no-fund
 node one/skan/start.mjs
 ```

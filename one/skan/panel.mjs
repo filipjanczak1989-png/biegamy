@@ -1,3 +1,4 @@
+import {sygnalyOcr,zegarCs} from './sport.mjs'
 import {pola,polacz} from './odczyt.mjs'
 import {podglad} from './kontrakt.mjs'
 
@@ -162,9 +163,29 @@ export function panel(root,przenies,inne=false){
     if(stop.signal.aborted)return
     status.textContent='Podgląd · nic nie zapisano'
     const {dane,uwagi,konflikty}=polacz(odczyty)
+    const sport=sygnalyOcr(odczyty.map(o=>o.tekst))
+    const f=sport.fakty
+    if(sport.konflikty.length)konflikty.push('Rozbieżne lub nieczytelne dane wyniku. Sprawdź obrazy.')
     if(konflikty.length){
      dodaj(wynik,'p','Możliwe różne treningi. Usuń niepasujący obraz i ponów odczyt.\n'+konflikty.join('\n'),'skan-blad')
      return
+    }
+    const precyzyjne=['calkowiteCs','ruchCs'].some(k=>sport.precyzja[k]<100)||f.zmierzoneMm%1000>0
+    if(f.charakter||f.miejsce||f.status||f.oficjalneCs!=null||f.nominalneMm!=null||precyzyjne){
+      const opis=[f.charakter?.replaceAll('-',' '),f.miejsce==='bieznia-mechaniczna'?'bieżnia mechaniczna':f.miejsce,f.status,
+        f.nominalneMm&&'nominalnie '+String(f.nominalneMm/1000).replace('.',',')+' m',f.zmierzoneMm&&'pomiar '+String(f.zmierzoneMm/1000).replace('.',',')+' m',
+        f.calkowiteCs&&'całość '+zegarCs(f.calkowiteCs),f.ruchCs&&'ruch '+zegarCs(f.ruchCs),
+        f.oficjalneCs&&'oficjalny na obrazie '+zegarCs(f.oficjalneCs)].filter(Boolean)
+      dodaj(wynik,'p','Do weryfikacji · '+opis.join(' · '))
+      if(f.status==='DNS'||f.status==='DNF'||f.miejsce==='world'||f.miejsce==='bieznia-mechaniczna'||f.charakter==='zawody'||f.charakter==='start-treningowy'||f.oficjalneCs!=null||f.nominalneMm!=null||precyzyjne){
+        for(const [k,x] of Object.entries(dane)){
+          if(k==='km'&&f.zmierzoneMm||k==='czas'&&f.calkowiteCs||k==='ruch'&&f.ruchCs)continue
+          dodaj(wynik,'p',pola[k]+' · '+x.v+' · '+x.stan)
+        }
+        if(uwagi.length)dodaj(wynik,'p',uwagi.join('\n'),'skan-blad')
+        dodaj(wynik,'p','Tylko podgląd. Zwykły wpis nie zachowałby rodzaju wyniku lub precyzji. Nie przenoszę go jako zwykłego treningu.','skan-blad')
+        return
+      }
     }
     if(!Object.keys(dane).length){status.textContent='Nie rozpoznano danych. Przytnij obraz lub wpisz trening ręcznie.';return}
     if(uwagi.length)dodaj(wynik,'p',uwagi.join('\n'),'skan-blad')

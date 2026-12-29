@@ -1,6 +1,6 @@
 // Jedynie laboratorium Director. Statyczna lista GET. Nie istnieje endpoint odbierający obraz.
 import {readFileSync} from 'node:fs'
-const pliki=new Map(['panel.mjs','kontrakt.mjs','odczyt.mjs','silnik.mjs','panel.css'].map(n=>[n,n]))
+const pliki=new Map(['panel.mjs','kontrakt.mjs','sport.mjs','odczyt.mjs','silnik.mjs','panel.css'].map(n=>[n,n]))
 for(const [n,p] of Object.entries({
  'ocr.js':'tesseract.js/dist/tesseract.esm.min.js',
  'worker.js':'tesseract.js/dist/worker.min.js',
