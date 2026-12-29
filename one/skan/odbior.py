@@ -30,16 +30,17 @@ try:
         p.locator(".osoby article",has=p.get_by_role("heading",name="Kasia",exact=True)).get_by_role("button",name="Wejdź",exact=True).click()
         def klik(t):
             p.get_by_role("button",name=t,exact=True).filter(visible=True).first.click()
-        def wpisy():
+        def wpisy(sport=False):
             return p.evaluate("""async a=>{
               const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json','X-One-API':'1'},
-                body:JSON.stringify({...a,typ:'treningi',q:{}})})
+                body:JSON.stringify(a)})
               if(!r.ok)throw Error('dziennik '+r.status)
               return r.json()
-            }""",auth)
+            }""",{**auth,"typ":"heritage" if sport else "treningi","q":{"typ":"sport"} if sport else {}})
         klik("Dodaj aktywność")
         klik("Skanuj trening ze zdjęcia")
         przed=wpisy()["ile"]
+        metry_przed=sum(w["metry"] for w in wpisy(True)["biegi"])
         png=p.evaluate("""d=>{
           const c=document.createElement('canvas'),g=c.getContext('2d')
           c.width=760;c.height=430
@@ -70,7 +71,8 @@ try:
         expect(p.locator("body")).to_contain_text("Bieg zapisany",timeout=20000)
         po=wpisy()
         assert po["ile"]==przed+1
-        assert len([w for w in po["wpisy"] if w["dzien"]==wczoraj and w["metry"]==7310 and w["czas"]==2580 and w["nazwa"]=="Bieg · OCR" and w.get("zrodloImportu")=="ocr"])==1
+        assert len([w for w in po["wpisy"] if w["dzien"]==wczoraj and w["metry"]==7310 and w["czas"]==2580 and w["nazwa"]=="" and w.get("zrodloImportu")=="ocr"])==1
+        assert sum(w["metry"] for w in wpisy(True)["biegi"])==metry_przed+7310
         print("OK • PNG → OCR → anulowanie → OCR → formularz → jeden wpis w One")
         klik("Dodaj aktywność")
         r=p.locator("dialog .reczny")
@@ -104,7 +106,21 @@ try:
         wynik=wpisy()
         assert wynik["ile"]==przed+2
         assert any(w["metry"]==7315 and len(w.get("odcinkiReczne",[]))==3 for w in wynik["wpisy"])
+        assert sum(w["metry"] for w in wpisy(True)["biegi"])==metry_przed+7310+7315
         print("OK • kalkulator w trzech kierunkach, 7315 m, odcinki w dzienniku")
+        tcx=subprocess.check_output(["node","--input-type=module","-e","""
+          import {swiatPrzebiegu,doTcx} from './one/swiat-przebieg.mjs'
+          process.stdout.write(doTcx(swiatPrzebiegu([{s:420,v:3},{s:65,stop:true},{s:360,v:3.3}],{utc:Date.UTC(2020,2,1,7)})))
+        """],cwd=root)
+        klik("Dodaj aktywność")
+        klik("Analizuj plik FIT, GPX lub TCX")
+        formularz=p.locator(".samodzielny-gpx").first
+        formularz.locator("summary").click()
+        formularz.locator("input").set_input_files({"name":"lab.tcx","mimeType":"application/xml","buffer":tcx})
+        klik("Potwierdzam zapis TCX do dziennika")
+        expect(formularz).to_contain_text("Bieg TCX zapisany",timeout=20000)
+        assert sum(w["metry"] for w in wpisy(True)["biegi"])==metry_przed+7310+7315+2444
+        print("OK • Heritage po OCR, odcinkach i TCX")
         browser.close()
 finally:
     proc.stdin.close()

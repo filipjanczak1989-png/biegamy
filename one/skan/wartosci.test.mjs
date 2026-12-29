@@ -15,7 +15,7 @@ test('każda para, zaokrąglenie przed formatowaniem, ochrona trzeciej wartości
   for(const w of [{},{metry:0,tempo:330},{metry:1.5,czas:2},{czas:172801,tempo:500},{...dane,czas:2500}])assert.throws(()=>oblicz(w))
 })
 test('przerwy stojące nie otrzymują tempa, suma kontrolowana względem biegu',()=>{
-  const seria=[{typ:'powtorzenie',ile:4,metry:400,czas:100},{typ:'przerwa',ile:3,metry:0,czas:45},{typ:'miedzyczas',ile:1,metry:1000,czas:329}]
+  const seria=[{rodzajOdcinka:'powtorzenie',ile:4,metry:400,czas:100},{rodzajOdcinka:'przerwa',ile:3,metry:0,czas:45},{rodzajOdcinka:'miedzyczas',ile:1,metry:1000,czas:329}]
   assert.deepEqual(odcinki(seria),{wiersze:seria,metry:2600,czas:864})
   assert.match(opisOdcinka(seria[0]),/4:10 min/)
   assert.doesNotMatch(opisOdcinka(seria[1]),/min/)

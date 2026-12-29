@@ -274,22 +274,22 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
       suma.textContent=s?'Razem · '+s.metry+' m · '+czas(s.czas):''
     }catch(e){suma.textContent=e.message}
   }
-  for(const [typ,nazwa] of [['powtorzenie','powtórzenie'],['przerwa','przerwę'],['miedzyczas','międzyczas']]){
+  for(const [rodzajOdcinka,nazwa] of [['powtorzenie','powtórzenie'],['przerwa','przerwę'],['miedzyczas','międzyczas']]){
     akcja(panel,'Dodaj '+nazwa,()=>{
       if(wiersze.size>=100){suma.textContent='Limit 100 wierszy.';return}
       const blok=el(lista,'fieldset')
-      el(blok,'legend',{powtorzenie:'Powtórzenie',przerwa:'Przerwa',miedzyczas:'Międzyczas'}[typ])
+      el(blok,'legend',{powtorzenie:'Powtórzenie',przerwa:'Przerwa',miedzyczas:'Międzyczas'}[rodzajOdcinka])
       function poleLiczbowe(n,v){
         const x=el(el(blok,'label',n),'input')
         x.type='number'
         x.value=v
         return x
       }
-      const ile=typ==='miedzyczas'?null:poleLiczbowe('Liczba',1)
-      const m=poleLiczbowe('Dystans (m)',typ==='przerwa'?0:'')
+      const ile=rodzajOdcinka==='miedzyczas'?null:poleLiczbowe('Liczba',1)
+      const m=poleLiczbowe('Dystans (m)',rodzajOdcinka==='przerwa'?0:'')
       const t=el(el(blok,'label','Czas (min:ss)'),'input')
       const opis=el(blok,'p')
-      const dane=()=>({typ,ile:ile?ile.valueAsNumber:1,metry:m.valueAsNumber,czas:sekundy(t.value)})
+      const dane=()=>({rodzajOdcinka,ile:ile?ile.valueAsNumber:1,metry:m.valueAsNumber,czas:sekundy(t.value)})
       wiersze.set(blok,dane)
       blok.oninput=()=>{
         try{opis.textContent=opisOdcinka(odcinki([dane()]).wiersze[0])}catch{opis.textContent=''}

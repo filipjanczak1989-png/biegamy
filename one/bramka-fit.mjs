@@ -162,7 +162,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)
-      zapisz(k,{...w,...(zrodlo==='tcx'?{zrodloImportu:'tcx'}:{}),nazwa:zrodlo==='tcx'?'Bieg · TCX':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
+      zapisz(k,{...w,...(zrodlo==='tcx'?{zrodloImportu:'tcx'}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
         pochodzenie:zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
@@ -192,7 +192,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true}
       }
       wymagaj(wersja===m.wersja,409)
-      zapisz(k,{...w,...(zrodlo==='ocr'?{zrodloImportu:'ocr'}:{}),...(seria?{odcinkiReczne:seria}:{}),nazwa:zrodlo==='ocr'?'Bieg · OCR':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
+      zapisz(k,{...w,...(zrodlo==='ocr'?{zrodloImportu:'ocr'}:{}),...(seria?{odcinkiReczne:seria}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       // Brak odpowiedzi HTTP nie może rozdzielić wpisu od jego rodzaju.
       if(rodzaj)db.prepare(`INSERT INTO rodzaje_biegow(org,konto,dostawca,wpis,wersja,rodzaj,zapisano)

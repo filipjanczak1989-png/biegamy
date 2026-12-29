@@ -25,3 +25,11 @@ test('jeden trening z kilku zdjęć, duplikat, konflikt',()=>{
  assert.equal(polacz([a,b]).konflikty.length,1)
  assert.equal(polacz([a,odczyt('Power 231 W')]).dane.moc.v,231)
 })
+test('nominał zawodów nie zastępuje dystansu zmierzonego i nie wywołuje fałszywego konfliktu',()=>{
+ for(const naglowek of ['Race distance 21.0975 km','Dystans nominalny 21097,5 m']){
+  assert.deepEqual(v(naglowek),{})
+  const w=odczyt(naglowek+'\nDistance 21.122 km')
+  assert.equal(w.dane.km.v,21.122)
+  assert.deepEqual(w.uwagi,[])
+ }
+})
