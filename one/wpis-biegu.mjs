@@ -48,6 +48,23 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const a=el(pole,'button','Wybierz ulicę przed biegiem');a.type='button'
     a.onclick=()=>api.soul?.idz('Miasto Dobra')
   }
+  let zeSkanu=false
+  if(globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+    const skan=el(pole,'div','','one-skan')
+    pole.insertBefore(skan,r)
+    import('/ocr-lab/panel.mjs').then(({panel})=>panel(skan,({dzien,start,km,czas})=>{
+      if([dystans,min].some(x=>x.value)&&!confirm('Zastąpić wprowadzony bieg danymi z podglądu?'))return false
+      data.value=dzien
+      godzina.value=start
+      dystans.value=km
+      min.value=Math.floor(czas/60)
+      sek.value=czas%60
+      rodzaj.value=''
+      zeSkanu=true
+      godzina.dispatchEvent(new Event('input',{bubbles:true}))
+      return true
+    })).catch(()=>{skan.textContent='Skaner niedostępny. Możesz wpisać bieg ręcznie.'})
+  }
   const decyzja=el(pole,'div')
   decyzja.setAttribute('aria-live','polite')
   r.oninput=()=>decyzja.replaceChildren()
@@ -99,7 +116,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           const przed=ui&&await ui.ocena(api).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
-          const w=await api('zapiszReczny',{utc,metry,...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          const w=await api('zapiszReczny',{utc,metry,...(zeSkanu?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           if(alpha&&w.powtorzenie){
             const {wpisy}=await api('treningi',{dostawca:'reczny',id:w.id})
             if(!zgodny(wpisy[0])||rodzaj.value&&wpisy[0].rodzaj!==rodzaj.value){

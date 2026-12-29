@@ -232,6 +232,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     if(!f)return
     if(!/\.(gpx|tcx)$/i.test(f.name)||f.size>limitPliku){panel.textContent='Wybierz plik .gpx albo .tcx do 4 MiB.';return}
     panel.textContent='Sprawdzam ślad…'
+    const tcx=!!globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')&&/\.tcx$/i.test(f.name)
     let lapy,w,wersja
     try{
       lapy=(/\.tcx$/i.test(f.name)?czytajTcx:czytajGpx)(new Uint8Array(await f.arrayBuffer()))
@@ -247,8 +248,8 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
       if(proba!==nr)return
       plik.disabled=true
       try{
-        const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
-        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+km(w.metry)+'.'
+        const r=await api('zapiszGpx',{lapy,wersja,...(tcx?{zrodlo:'tcx'}:{}),potwierdzam:true,...(osobny?{osobny}:{})})
+        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg '+(tcx?'TCX':'GPX')+' zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
         await poZapisie()
       }catch(e){
@@ -257,7 +258,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
       }finally{plik.disabled=false}
     }
-    przycisk(panel,'Potwierdzam zapis GPX do dziennika',()=>zapisz(false))
-    przycisk(panel,'Anuluj zapis GPX',()=>{nr++;plik.value='';panel.replaceChildren()})
+    przycisk(panel,tcx?'Potwierdzam zapis TCX do dziennika':'Potwierdzam zapis GPX do dziennika',()=>zapisz(false))
+    przycisk(panel,tcx?'Anuluj zapis TCX':'Anuluj zapis GPX',()=>{nr++;plik.value='';panel.replaceChildren()})
   }
 }

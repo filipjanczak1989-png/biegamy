@@ -1,0 +1,179 @@
+import {pola,sprawdz,polacz} from './odczyt.mjs'
+
+const dodaj=(rodzic,tag,tekst='',klasa='')=>{
+ const x=document.createElement(tag)
+ x.textContent=tekst
+ x.className=klasa
+ rodzic.append(x)
+ return x
+}
+const przycisk=(r,t,f,k)=>{
+ const x=dodaj(r,'button',t,k)
+ x.type='button'
+ x.onclick=f
+ return x
+}
+const liczba=n=>Number(n.replace(',','.'))
+const zegar=n=>Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
+export function wytnij({obraz,granice}){
+ const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true})
+ const [l,p,a,b]=granice.map(x=>+x.value/100)
+ const w=obraz.width*(1-l-p),h=obraz.height*(1-a-b)
+ const skala=Math.min(1.8,1300/w,2100/h)
+ c.width=Math.round(w*skala);c.height=Math.round(h*skala)
+ g.fillStyle='white';g.fillRect(0,0,c.width,c.height)
+ g.drawImage(obraz,obraz.width*l,obraz.height*a,w,h,0,0,c.width,c.height)
+ const pix=g.getImageData(0,0,c.width,c.height),d=pix.data
+ let suma=0
+ for(let i=0;i<d.length;i+=4)suma+=d[i+1]
+ const ciemne=suma<d.length/4*115
+ for(let i=0;i<d.length;i+=4){
+  const y=.3*d[i]+.59*d[i+1]+.11*d[i+2]
+  d[i]=d[i+1]=d[i+2]=((ciemne?255-y:y)-128)*1.25+128
+ }
+ g.putImageData(pix,0,0)
+ return c
+}
+export function panel(root,przenies,inne=false){
+ const dialog=root.closest('dialog')
+ let aktywny
+ const otworz=przycisk(root,'Skanuj trening ze zdjęcia',()=>{
+  if(aktywny)return
+  otworz.hidden=true
+  const stop=aktywny=new AbortController(),obrazy=[]
+  let trwa=false,partia
+  const blok=dodaj(root,'div')
+  const wyczysc=()=>{
+   stop.abort();partia?.abort()
+   for(const w of obrazy)w.obraz.close()
+   blok.remove();otworz.hidden=false;aktywny=null
+   obserwator.disconnect()
+  }
+  const obserwator=new MutationObserver(()=>{if(!root.isConnected)wyczysc()})
+  obserwator.observe(document.body,{childList:true,subtree:true})
+  dialog?.addEventListener('close',wyczysc,{once:true,signal:stop.signal})
+  window.addEventListener('pagehide',wyczysc,{signal:stop.signal})
+  window.addEventListener('one-przed-aktualizacja',e=>{e.preventDefault();e.powod='podgląd OCR'},{signal:stop.signal})
+  for(const n of ['one-wyjscie','one-wygasla'])window.addEventListener(n,wyczysc,{signal:stop.signal})
+  dodaj(blok,'strong','Skan treningu · laboratorium')
+  dodaj(blok,'p','Odczyt w tej przeglądarce. Obrazy nie są wysyłane. Przytnij mapę i dane osobiste przed odczytem.')
+  const wybor=dodaj(blok,'fieldset')
+  const strefa=dodaj(wybor,'label','Wybierz, przeciągnij lub wklej do tego pola do 5 obrazów jednego treningu.','skan-drop')
+  strefa.tabIndex=0
+  const plik=dodaj(strefa,'input')
+  plik.type='file';plik.multiple=true;plik.accept='image/png,image/jpeg,image/webp'
+  const galeria=dodaj(wybor,'div')
+  const odczytaj=przycisk(wybor,'Odczytaj lokalnie',czytaj,'glowny')
+  odczytaj.disabled=true
+  const status=dodaj(blok,'p')
+  status.setAttribute('role','status')
+  const wynik=dodaj(blok,'div')
+  przycisk(blok,'Anuluj skan',wyczysc)
+  const reset=()=>{wynik.replaceChildren();status.textContent='';odczytaj.disabled=!obrazy.length}
+  async function dodawaj(lista){
+   if(trwa)return
+   if(obrazy.length+lista.length>5){status.textContent='Maksymalnie 5 obrazów.';return}
+   trwa=wybor.disabled=true;reset()
+   try{
+    for(const f of lista){
+     if(!['image/png','image/jpeg','image/webp'].includes(f.type)||!f.size||f.size>8*1024*1024)throw Error()
+     const obraz=await createImageBitmap(f)
+     if(stop.signal.aborted){obraz.close();return}
+     if(obraz.width*obraz.height>16000000||Math.min(obraz.width,obraz.height)<64){
+      obraz.close();throw Error()
+     }
+     const skala=Math.min(1,1500/obraz.width,2200/obraz.height)
+     const mini=await createImageBitmap(obraz,{resizeWidth:Math.max(1,Math.round(obraz.width*skala)),resizeHeight:Math.max(1,Math.round(obraz.height*skala))})
+     obraz.close()
+     if(stop.signal.aborted){mini.close();return}
+     const karta=dodaj(galeria,'fieldset'),kadr=dodaj(karta,'canvas')
+     const suwaki=dodaj(karta,'div','','skan-kadry')
+     const granice=['Lewa','Prawa','Góra','Dół'].map(n=>{
+      const x=dodaj(dodaj(suwaki,'label',n+' (%)'),'input')
+      Object.assign(x,{type:'range',min:0,max:45,value:0})
+      x.oninput=rysuj
+      return x
+     })
+     const w={obraz:mini,granice}
+     obrazy.push(w)
+     function rysuj(){
+      reset()
+      const [l,p,a,b]=granice.map(x=>+x.value/100)
+      kadr.width=mini.width*(1-l-p);kadr.height=mini.height*(1-a-b)
+      kadr.getContext('2d').drawImage(mini,-mini.width*l,-mini.height*a)
+     }
+     rysuj()
+     przycisk(karta,'Usuń obraz',()=>{obrazy.splice(obrazy.indexOf(w),1);mini.close();karta.remove();reset()})
+    }
+   }catch{status.textContent='Nie odczytano obrazu. Wybierz PNG, JPEG lub WebP do 8 MiB i 16 megapikseli.'}
+   finally{trwa=wybor.disabled=false}
+  }
+  plik.onchange=()=>{const f=[...plik.files];plik.value='';dodawaj(f)}
+  strefa.ondragover=e=>e.preventDefault()
+  strefa.ondrop=e=>{e.preventDefault();dodawaj([...e.dataTransfer.files])}
+  strefa.onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();dodawaj([...e.clipboardData.files])}}
+  async function czytaj(){
+   if(trwa||!obrazy.length)return
+   reset();trwa=wybor.disabled=true
+   status.textContent='Uruchamiam lokalny odczyt…'
+   partia=new AbortController()
+   try{
+    const {skanuj}=await import('./silnik.mjs')
+    if(stop.signal.aborted)return
+    const odczyty=await skanuj(obrazy.map(wytnij),partia.signal,i=>{status.textContent='Odczytuję obraz '+i+' z '+obrazy.length})
+    if(stop.signal.aborted)return
+    status.textContent='Podgląd · nic nie zapisano'
+    const {dane,uwagi,konflikty}=polacz(odczyty)
+    if(konflikty.length){
+     dodaj(wynik,'p','Możliwe różne treningi. Usuń niepasujący obraz i ponów odczyt.\n'+konflikty.join('\n'),'skan-blad')
+     return
+    }
+    if(!Object.keys(dane).length){status.textContent='Nie rozpoznano danych. Przytnij obraz lub wpisz trening ręcznie.';return}
+    if(uwagi.length)dodaj(wynik,'p',uwagi.join('\n'),'skan-blad')
+    dodaj(wynik,'p',inne?'Formularz przyjmuje rodzaj, datę, pełne minuty i opcjonalnie km do 0,01. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans i czas całkowity. Pozostałe odczyty służą tylko do porównania.')
+    const wejscia={},obowiazkowe=inne?['sport','dzien','czas']:['sport','dzien','start','km','czas']
+    for(const [k,n] of Object.entries(pola)){
+     if(!dane[k]&&!obowiazkowe.includes(k))continue
+     const r=dodaj(wynik,'div','','skan-pole'),l=dodaj(r,'label',n)
+     const x=wejscia[k]=dodaj(l,k==='sport'?'select':'input')
+     x.dataset.skan=k
+     if(k==='sport')for(const v of ['','Bieg','Rower','Spacer','Pływanie','Trening siłowy'])dodaj(x,'option',v||'Wybierz').value=v
+     else x.type=k==='dzien'?'date':k==='start'?'time':'text'
+     x.value=dane[k]?.v??''
+     const opis=dodaj(r,'small',dane[k]?'Obraz '+dane[k].nr+' · '+dane[k].stan+' · '+dane[k].wiersz:'Brak odczytu. Uzupełnij ręcznie.')
+     x.oninput=()=>{opis.textContent='Korekta ręczna';zgoda.checked=false;kontrola()}
+    }
+    const obliczenia=dodaj(wynik,'p'),blad=dodaj(wynik,'div')
+    blad.setAttribute('role','alert')
+    const l=dodaj(wynik,'label')
+    const zgoda=dodaj(l,'input');zgoda.type='checkbox'
+    l.append(' Sprawdzono wartości i jeden trening. Przeniesienie może utworzyć szkic zgodnie z ustawieniami urządzenia.')
+    const ok=przycisk(wynik,'Uzupełnij formularz',()=>{
+     const w=kontrola()
+     if(ok.disabled||!w)return
+     if(przenies(w)){wyczysc();otworz.focus()}
+    },'glowny')
+    function kontrola(){
+     const w={}
+     for(const [k,x] of Object.entries(wejscia)){
+      const v=x.value.trim()
+      if(v)w[k]=['sport','dzien','start','lapy'].includes(k)?v:/^\d+(?:[.,]\d+)?$/.test(v)?liczba(v):NaN
+     }
+     const b=sprawdz(w)
+     if(obowiazkowe.some(k=>w[k]===undefined))b.push('Uzupełnij brakujące dane.')
+     if(w.sport&&(w.sport==='Bieg')===inne)b.push(inne?'Wybierz formularz biegu.':'Dla tego sportu użyj skanera w „Rower, siła i inne”.')
+     if(inne&&w.czas%60)b.push('Wskaż czas w pełnych minutach, wpisując odpowiednią liczbę sekund.')
+     if(inne&&w.km&&Math.round(w.km*100)/100!==w.km)b.push('Potwierdź dystans z dokładnością do 0,01 km.')
+     obliczenia.textContent=w.czas&&w.km?'Wyliczone z całego czasu · '+zegar(w.czas)+' · '+zegar(Math.round(w.czas/w.km))+'/km':''
+     blad.className=b.length?'skan-blad':''
+     blad.textContent=b.join('\n')
+     ok.disabled=!!b.length||!zgoda.checked
+     return w
+    }
+    zgoda.onchange=kontrola;kontrola()
+    status.scrollIntoView({block:'nearest'})
+   }catch{status.textContent='Brak lokalnego silnika lub nieudany odczyt. Spróbuj ponownie albo wpisz dane ręcznie.'}
+   finally{trwa=wybor.disabled=false}
+  }
+ })
+}

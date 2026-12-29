@@ -47,6 +47,16 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     spis.before(d)
   }
   let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
+  if(!cel&&beta&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+    const celPliku=el(root,'div')
+    root.insertBefore(celPliku,root.firstChild)
+    try{
+      if((await api('prawoImportu')).zapis){
+        const {samodzielnyGpx}=await import('./widok-fit.mjs')
+        samodzielnyGpx(celPliku,{api,el,przycisk,poZapisie:()=>strona(0)})
+      }
+    }catch{celPliku.textContent='Nie potwierdzono uprawnienia do zapisu śladu.'}
+  }
   const wczytajTeczke=async()=>{
     if(!beta)return
     const [s,g,o,c,f]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null,api('teczka',{...zakres,rodzaj:'czesc'}),api('teczka',{...zakres,rodzaj:'fragment'})])
@@ -79,6 +89,20 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     minuty.dataset.pole='minuty'
     const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
     const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
+    if(!w&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+      const skan=el(d,'div','','one-skan')
+      d.insertBefore(skan,r)
+      import('/ocr-lab/panel.mjs').then(({panel})=>panel(skan,wynik=>{
+        if((minuty.value||dystans.value)&&!confirm('Zastąpić wprowadzone dane?'))return false
+        rodzaj.value=wynik.sport
+        zDystansem()
+        dzien.value=wynik.dzien
+        minuty.value=wynik.czas/60
+        dystans.value=wynik.km??''
+        minuty.dispatchEvent(new Event('input',{bubbles:true}))
+        return true
+      },true)).catch(()=>{skan.textContent='Skaner niedostępny.'})
+    }
     rodzaj.onchange=zDystansem
     zDystansem()
     // Numer powstaje raz na formularz, więc drugie kliknięcie po utracie sieci nie zapisze treningu drugi raz.
@@ -169,7 +193,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
     blok.dataset.grupa=w.grupa
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
-      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
+      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.dostawca==='gpx'&&w.nazwa==='Bieg · TCX'?'TCX · szacunek':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
     if(beta)komentarzeFragmentow(blok,w,teczka.fragmenty,narzedzia,odswiez,cel)

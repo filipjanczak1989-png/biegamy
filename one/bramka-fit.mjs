@@ -142,7 +142,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
     })
   }
   // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go.
-  function gpx(p,s,q){
+  function gpx(p,s,q,zrodlo){
     const {osobny,...reszta}=q??{}
     wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
     return transakcja(p,s,(k,m,stan)=>{
@@ -161,14 +161,14 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
-        pochodzenie:'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
+      zapisz(k,{...w,nazwa:zrodlo==='tcx'?'Bieg · TCX':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
+        pochodzenie:zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
     })
   }
   // Ręczny wpis nie potwierdza pomiaru ani nie przyjmuje właściciela z formularza.
-  function reczny(p,s,q){
+  function reczny(p,s,q,zrodlo){
     const {osobny,rodzaj,...reszta}=q??{}
     wymagaj(rodzaj===undefined||BIEGI.includes(rodzaj))
     wymagaj(Object.keys(reszta).sort().join()==='czas,metry,potwierdzam,utc,wersja'&&q.potwierdzam===true&&[undefined,true].includes(osobny))
@@ -186,7 +186,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true}
       }
       wymagaj(wersja===m.wersja,409)
-      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
+      zapisz(k,{...w,nazwa:zrodlo==='ocr'?'Bieg · OCR':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       // Brak odpowiedzi HTTP nie może rozdzielić wpisu od jego rodzaju.
       if(rodzaj)db.prepare(`INSERT INTO rodzaje_biegow(org,konto,dostawca,wpis,wersja,rodzaj,zapisano)

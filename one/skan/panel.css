@@ -1,0 +1,14 @@
+.one-skan{margin:12px 0;max-width:100%;min-width:0}
+.one-skan fieldset{margin:10px 0;padding:12px;border:1px solid #838894;border-radius:12px;min-width:0;display:grid;gap:12px}
+.one-skan fieldset[hidden]{display:none}
+.one-skan canvas{display:block;width:auto;height:auto;max-height:300px;max-width:100%;margin:auto}
+.one-skan label,.one-skan small{display:block;overflow-wrap:anywhere;line-height:1.55}
+.one-skan input:not([type=checkbox]),.one-skan select{display:block;margin:4px 0;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.one-skan input[type=range]{accent-color:#ff8c43}
+.one-skan .skan-kadry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.one-skan .skan-pole{padding:9px 0;border-bottom:1px solid #80808075}
+.one-skan .skan-pole small{opacity:.9;font-size:.86em}
+.one-skan strong{display:block;font-size:1.03em}
+.one-skan .skan-blad{border-left:3px solid #ff903a;padding:5px 9px;white-space:pre-line}
+.one-skan button{min-height:44px;white-space:normal}
+.one-skan .skan-drop{border:1px dashed currentColor;border-radius:8px;padding:12px}
