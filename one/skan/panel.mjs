@@ -1,4 +1,5 @@
-import {pola,sprawdz,polacz} from './odczyt.mjs'
+import {pola,polacz} from './odczyt.mjs'
+import {podglad} from './kontrakt.mjs'
 
 const dodaj=(rodzic,tag,tekst='',klasa='')=>{
  const x=document.createElement(tag)
@@ -167,10 +168,10 @@ export function panel(root,przenies,inne=false){
     }
     if(!Object.keys(dane).length){status.textContent='Nie rozpoznano danych. Przytnij obraz lub wpisz trening ręcznie.';return}
     if(uwagi.length)dodaj(wynik,'p',uwagi.join('\n'),'skan-blad')
-    dodaj(wynik,'p',inne?'Do zwykłego wpisu ręcznego trafią rodzaj, data, pełne minuty i ewentualnie dystans do 0,01 km. Ten wpis nie zachowuje oznaczenia OCR. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans i czas całkowity. Pozostałe odczyty służą tylko do porównania.')
+    dodaj(wynik,'p',inne?'Do zwykłego wpisu ręcznego trafią rodzaj, data, pełne minuty i ewentualnie dystans do 0,001 km. Ten wpis nie zachowuje oznaczenia OCR. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans i czas całkowity. Pozostałe odczyty służą tylko do porównania.')
     const instrukcja=dodaj(wynik,'p','Porównaj każdy odczyt z obrazem. Jeśli dane dotyczą różnych aktywności, anuluj skan. Czas podaj w sekundach.')
     instrukcja.className='skan-blad'
-    const wejscia={},obowiazkowe=inne?['sport','dzien','czas']:['sport','dzien','start','km','czas']
+    const stany={},wejscia={},obowiazkowe=inne?['sport','dzien','czas']:['sport','dzien','start','km','czas']
     for(const [k,n] of Object.entries(pola)){
      if(!dane[k]&&!obowiazkowe.includes(k))continue
      const r=dodaj(wynik,'div','','skan-pole'),l=dodaj(r,'label',n)
@@ -180,7 +181,8 @@ export function panel(root,przenies,inne=false){
      else x.type=k==='dzien'?'date':k==='start'?'time':'text'
      x.value=dane[k]?.v??''
      const opis=dodaj(r,'small',dane[k]?'Obraz '+dane[k].nr+' · '+dane[k].stan+' · '+dane[k].wiersz:'Brak odczytu. Uzupełnij ręcznie.')
-     x.oninput=()=>{opis.textContent='Korekta ręczna';zgoda.checked=false;kontrola()}
+     stany[k]=dane[k]?.stan??"wpis"
+     x.oninput=()=>{stany[k]="korekta";opis.textContent='Korekta ręczna';zgoda.checked=false;kontrola()}
     }
     const obliczenia=dodaj(wynik,'p'),blad=dodaj(wynik,'div')
     blad.setAttribute('role','alert')
@@ -198,11 +200,10 @@ export function panel(root,przenies,inne=false){
       const v=x.value.trim()
       if(v)w[k]=['sport','dzien','start','lapy'].includes(k)?v:/^\d+(?:[.,]\d+)?$/.test(v)?liczba(v):NaN
      }
-     const b=sprawdz(w)
+     const {bledy:b}=podglad('ocr',w,stany)
      if(obowiazkowe.some(k=>w[k]===undefined))b.push('Uzupełnij brakujące dane.')
      if(w.sport&&(w.sport==='Bieg')===inne)b.push(inne?'Wybierz formularz biegu.':'Dla tego sportu użyj skanera w „Rower, siła i inne”.')
      if(inne&&w.czas%60)b.push('Wskaż czas w pełnych minutach, wpisując odpowiednią liczbę sekund.')
-     if(inne&&w.km&&Math.round(w.km*100)/100!==w.km)b.push('Potwierdź dystans z dokładnością do 0,01 km.')
      obliczenia.textContent=w.czas&&w.km?'Wyliczone z całego czasu · '+zegar(w.czas)+' · '+zegar(Math.round(w.czas/w.km))+'/km':''
      blad.className=b.length?'skan-blad':''
      blad.textContent=b.join('\n')

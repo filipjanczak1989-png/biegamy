@@ -1,6 +1,7 @@
 import {czyProbka,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
-import {km,czas} from './widok-planu.mjs'
+import {czas} from './widok-planu.mjs'
+import {km} from './wartosci-treningu.mjs'
 const dzienSlownie=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
@@ -209,7 +210,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
 }
 
 const NAZWY={gpx:'plik GPX',fit:'plik FIT',telefon:'telefon',reczny:'wpis ręczny',intervals:'zegarek',biegamy:'BiegaMy.run'}
-export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
+export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
 // Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
 export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
   miejsce.replaceChildren()

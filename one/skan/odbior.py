@@ -70,8 +70,41 @@ try:
         expect(p.locator("body")).to_contain_text("Bieg zapisany",timeout=20000)
         po=wpisy()
         assert po["ile"]==przed+1
-        assert len([w for w in po["wpisy"] if w["dzien"]==wczoraj and w["metry"]==7310 and w["czas"]==2580 and w["nazwa"]=="Bieg · OCR"])==1
+        assert len([w for w in po["wpisy"] if w["dzien"]==wczoraj and w["metry"]==7310 and w["czas"]==2580 and w["nazwa"]=="Bieg · OCR" and w.get("zrodloImportu")=="ocr"])==1
         print("OK • PNG → OCR → anulowanie → OCR → formularz → jeden wpis w One")
+        klik("Dodaj aktywność")
+        r=p.locator("dialog .reczny")
+        d=r.locator("[data-pole=dystans]")
+        t=r.locator("[data-pole=tempo]")
+        m=r.get_by_label("Czas (minuty)",exact=True)
+        s=r.get_by_label("Dodatkowe sekundy",exact=True)
+        d.fill("7.5")
+        t.fill("5:30")
+        assert [x.input_value() for x in (m,s)]==["41","15"]
+        m.fill("42")
+        assert "sprzeczne" in r.inner_text() and t.input_value()=="5:30"
+        d.fill("")
+        t.fill("5:30")
+        assert d.input_value()=="7.682"
+        t.fill("")
+        d.fill("7.315")
+        assert t.input_value()=="5:47"
+        r.locator("input[type=date]").first.fill(wczoraj)
+        r.locator("input[type=time]").first.fill("15:10")
+        r.get_by_text("Powtórzenia, przerwy i międzyczasy",exact=True).click()
+        for nazwa,wartosci in [("powtórzenie",["4","400","1:40"]),("przerwę",["3","0","0:45"]),("międzyczas",["1000","5:29"])]:
+            klik("Dodaj "+nazwa)
+            for i,v in enumerate(wartosci):
+                r.locator("fieldset").last.locator("input").nth(i).fill(v)
+        klik("Sprawdź bieg")
+        expect(r).to_contain_text("7,315 km · 7315 m")
+        expect(r).to_contain_text("2600 m · 14:24")
+        klik("Zapisz bieg ręczny")
+        expect(r).not_to_be_attached()
+        wynik=wpisy()
+        assert wynik["ile"]==przed+2
+        assert any(w["metry"]==7315 and len(w.get("odcinkiReczne",[]))==3 for w in wynik["wpisy"])
+        print("OK • kalkulator w trzech kierunkach, 7315 m, odcinki w dzienniku")
         browser.close()
 finally:
     proc.stdin.close()

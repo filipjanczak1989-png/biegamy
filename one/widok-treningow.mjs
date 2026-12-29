@@ -1,3 +1,4 @@
+import {km,opisOdcinka} from './wartosci-treningu.mjs'
 import {share} from './design3/share.mjs'
 import {filtrStrony} from './signature.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
@@ -10,7 +11,6 @@ import {csv,pobierz,NAGLOWKI,wierszeTreningow} from './eksport.mjs'
 
 const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
-const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
 const dzienPelny=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 const dzienMiesiaca=d=>d.slice(8)+'.'+d.slice(5,7)
@@ -87,7 +87,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
     const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
     minuty.dataset.pole='minuty'
-    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
+    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.001,max:1000,step:.001,value:w?.metry?w.metry/1000:''})
     const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
     let zeSkanu=false
     if(!w&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
@@ -212,9 +212,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     blok.dataset.trening=w.dostawca+'/'+w.id
     const dzien=dzienPelny(w.dzien)
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
+    for(const o of w.odcinkiReczne??[])el(blok,"p",opisOdcinka(o))
     blok.dataset.grupa=w.grupa
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
-      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.dostawca==='gpx'&&w.nazwa==='Bieg · TCX'?'TCX · szacunek':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
+      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'||w.dostawca==='gpx'&&w.nazwa==='Bieg · TCX'?'TCX · szacunek':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
     if(beta)komentarzeFragmentow(blok,w,teczka.fragmenty,narzedzia,odswiez,cel)

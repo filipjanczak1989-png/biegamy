@@ -1,3 +1,4 @@
+import {odcinki} from './wartosci-treningu.mjs'
 import {BIEGI} from './rodzaje.mjs'
 import {kalendarzBiegow} from './terminy.mjs'
 import {zestaw} from './plan-importu.mjs'
@@ -161,7 +162,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)
-      zapisz(k,{...w,nazwa:zrodlo==='tcx'?'Bieg · TCX':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
+      zapisz(k,{...w,...(zrodlo==='tcx'?{zrodloImportu:'tcx'}:{}),nazwa:zrodlo==='tcx'?'Bieg · TCX':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
         pochodzenie:zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
@@ -169,12 +170,16 @@ export function bramka(db,terminy,{dopuszczona}={}){
   }
   // Ręczny wpis nie potwierdza pomiaru ani nie przyjmuje właściciela z formularza.
   function reczny(p,s,q,zrodlo){
-    const {osobny,rodzaj,...reszta}=q??{}
+    const {osobny,rodzaj,odcinkiReczne,...reszta}=q??{}
     wymagaj(rodzaj===undefined||BIEGI.includes(rodzaj))
     wymagaj(Object.keys(reszta).sort().join()==='czas,metry,potwierdzam,utc,wersja'&&q.potwierdzam===true&&[undefined,true].includes(osobny))
     const {utc,metry,czas,wersja}=q
     wymagaj([utc,metry,czas,wersja].every(Number.isSafeInteger)&&wersja>=0&&metry>0&&metry<=10000000&&
       czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&utc+czas*1000<=Date.now())
+    let seria
+    if(odcinkiReczne!==undefined){
+      try{seria=odcinki(odcinkiReczne,{metry,czas}).wiersze}catch{wymagaj(false)}
+    }
     return transakcja(p,s,(k,m,stan)=>{
       const id=createHash('sha256').update(JSON.stringify([utc,metry,czas])).digest('hex').slice(0,48)
       const d=dziennik().otworz(k.org,k.konto)
@@ -182,11 +187,12 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const [w]=d.wpisy()
       const znany=m.historia.find(x=>tenSam(x,w))
       if(znany){
+        if(seria)wymagaj(JSON.stringify(znany.wersje.at(-1).odcinkiReczne)===JSON.stringify(seria),409)
         wymagaj(znany.wersje.at(-1).aktywny,409)
         return {id,powtorzenie:true}
       }
       wymagaj(wersja===m.wersja,409)
-      zapisz(k,{...w,nazwa:zrodlo==='ocr'?'Bieg · OCR':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
+      zapisz(k,{...w,...(zrodlo==='ocr'?{zrodloImportu:'ocr'}:{}),...(seria?{odcinkiReczne:seria}:{}),nazwa:zrodlo==='ocr'?'Bieg · OCR':'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       // Brak odpowiedzi HTTP nie może rozdzielić wpisu od jego rodzaju.
       if(rodzaj)db.prepare(`INSERT INTO rodzaje_biegow(org,konto,dostawca,wpis,wersja,rodzaj,zapisano)
@@ -252,6 +258,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
       if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
+      if(nowy.odcinkiReczne&&nowy.aktywny){
+        try{odcinki(nowy.odcinkiReczne,nowy)}catch{wymagaj(false,409)}
+      }
       // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie w czasie nadal jest odmową. Poprawka
       // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis to to samo pytanie co nowy.
       // Przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi.
