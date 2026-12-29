@@ -1,6 +1,6 @@
 import * as plan from '/bez-internetu.mjs'
 import * as glosTelefon from './glos-telefon.mjs'
-import {sprawdz,zgodne,zweryfikuj,kolejnosc} from './kontrakt.mjs'
+import {sprawdz,zgodne,zweryfikuj,kolejnosc,ostrzezenieSzkicu} from './kontrakt.mjs'
 import {zainstalowana,mozeInstalowac,zainstaluj} from '/pwa.mjs'
 
 const meta=document.querySelector('meta[name="one-alpha"]')
@@ -175,7 +175,7 @@ async function kontrola(reczna=false){
       const t=m.rollback?'Dostępny jest powrót do BiegaMy '+m.version+'.':'Dostępna jest nowa wersja BiegaMy.'
       apply.textContent=m.rollback?'Przywróć wersję':'Aktualizuj teraz'
       el('b').textContent='Nowa wersja '+m.version
-      info(t+(zgodne(m,current.api)?'':' · Obecna wersja nie obsługuje API. Wstrzymaj zapisy.')+(nieudana?' · Ostatnia próba: '+nieudana:''))
+      info([t,ostrzezenieSzkicu(m)].filter(Boolean).join(' ')+(zgodne(m,current.api)?'':' · Obecna wersja nie obsługuje API. Wstrzymaj zapisy.')+(nieudana?' · Ostatnia próba: '+nieudana:''))
       if(reczna||odlozona!==m.build)panel.open=true
     }else{
       el('b').textContent='Aktualizacje'
@@ -201,6 +201,8 @@ apply.onclick=async()=>{
   nieudana=''
   try{
     await gotowe(signal)
+    const ostrzezenie=ostrzezenieSzkicu(m)
+    if(ostrzezenie&&!confirm(ostrzezenie+' Czy mimo to przywrócić starszą wersję?'))return
     const przed=ryzyko
     if(przed&&!confirm(przed+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
     info('Sprawdzam pliki wydania '+m.version+'…')

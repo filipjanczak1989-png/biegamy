@@ -86,3 +86,10 @@ export function kolejnosc(m,store){
     throw Error('Serwer zwrócił starszy zestaw. Sprawdź kanał aktualizacji.')
   store.setItem(key,JSON.stringify({sequence:m.sequence,build:m.build}))
 }
+
+// Od 1.3.4 zapisujemy do 11 pól. Starszy czytnik akceptuje najwyżej 7.
+// Nie sprawdzamy, czy na urządzeniu jest szkic innej osoby.
+export function ostrzezenieSzkicu({rollback,version}){
+  if(!rollback||version.localeCompare('1.3.4','en',{numeric:true})>=0)return ''
+  return 'Wersja '+version+' nie otworzy rozszerzonego szkicu biegu z odcinkami, tempem lub czasem w ruchu. Możesz utracić niezapisane dane. Dokończ biegi przed powrotem.'
+}
