@@ -56,5 +56,5 @@ Druga próba używa vosk 0.3.45, espeakng-loader 0.2.4, scipy, numpy i psutil. M
 3. Zezwolić na mikrofon testowy. Odłączyć internet, podyktować „Jutro pięć kilometrów”, zakończyć i poprawić liczbę. Sprawdzić brak wysłania i zgaśnięcie kontrolki systemu. Po połączeniu wysłać raz. Powtórzyć z odmową i odłączeniem wybranego wejścia.
 4. Sprawdzić lokalny głos bez sieci. Po połączeniu przeprowadzić trzy tury na głośniku i słuchawkach. Przerwać podczas nasłuchu, oczekiwania i odczytu. Zablokować ekran, przejść do innej karty, wrócić i zamknąć czat. Wymagać braku echa, powtórek, mikrofonu w tle i samoczynnego wznowienia. Zbierać wyłącznie kody zdarzeń oraz czasy. Jakikolwiek ruch audio poza urządzenie blokuje wydanie.
 
-ASTRA CLOUD III — VOICE, MOBILE & RELIABILITY  
+ASTRA CLOUD III — VOICE, MOBILE & RELIABILITY
 OPERATION PRODUCT MATURITY

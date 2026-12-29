@@ -79,7 +79,7 @@ def run():
                     assert q('!speechSynthesis.speaking&&!lab.tracks')
                 else:
                     q('lab.end()')
-                    p.wait_for_timeout(560)
+                    p.wait_for_function('lab.tracks===1',timeout=4000)
         assert q("['gotowy','nasluch','fragment','finalizacja','oczekiwanie','odpowiedz','synteza','stop'].every(f=>events.includes(f))"),q('events.slice(-18)')
         print('20 rozmów × 3 tury',q('[sent.length,lab.reads,lab.echo,lab.tracks]'))
         enter()
@@ -88,6 +88,11 @@ def run():
             q("code=>{lab.stt.onerror({error:code});lab.stt.onend()}",code)
             assert q("!lab.tracks&&!sent.length&&state.length>8"),code
             print(code,q('state'))
+        enter()
+        for error in ['NotAllowedError','NotFoundError','NotReadableError','OverconstrainedError']:
+            q("e=>{lab.error=e;mic.click()}",error)
+            assert q("!lab.tracks&&!sent.length&&['blad','uprawnienie'].includes(events.at(-1))"),error
+            print(error,q('state'))
         enter()
         q("lab.hold=true;mic.click()")
         q('mic.click();lab.release()')

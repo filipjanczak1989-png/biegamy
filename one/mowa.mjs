@@ -229,9 +229,9 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
     p.dataset.faza=t.split(' ')[0]
     p.dispatchEvent(new CustomEvent('wieslaw-stan',{bubbles:true,detail:{stan:t,ms:performance.now()}}))
   }
-  function zachowajFragment(t){
+  function zachowajFragment(t,kod='TimeoutError'){
     const tekst=kompakt&&mik&&pole.readOnly&&widac()?pole.value:''
-    stop(t)
+    stop(t,false,'blad',kod)
     if(tekst){pole.value=tekst;pole.focus()}
   }
   function zwolnij(){
@@ -364,7 +364,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
     try{
       const r=new S()
       r.processLocally=true
-      if(r.processLocally!==true)return stop(przyczynaPL('no-local'))
+      if(r.processLocally!==true)return stop(przyczynaPL('no-local'),false,'niedostepny','no-local')
       const d=await diagnozaPL(S)
       if(n!==nr)return
       if(d.kod!=='available'){pakiet=d.kod;stop(d.opis,false,'blad',d.kod);odswiez();return}
@@ -379,7 +379,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
       const track=stream.getAudioTracks()[0]
       if(!track||track.readyState==='ended')return stop('Brak czynnego mikrofonu. Wybierz inne wejście.')
       etap('mikrofon')
-      track.onended=()=>{if(r===stt)stop('Utracono mikrofon')}
+      track.onended=()=>{if(r===stt)zachowajFragment('Utracono mikrofon. Sprawdź tekst przed wysłaniem.','audio-capture')}
       Object.assign(r,{lang:'pl-PL',continuous:false,interimResults:true,maxAlternatives:1})
       let wynik='',szkic='',pelny=false,poczatek=performance.now()
       r.onstart=()=>{if(stt===r){etap('start');stan('Słucham · mikrofon włączony','nasluch')}}
@@ -391,7 +391,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
         if(stt!==r||finalizuje)return
         finalizuje=true;emitujFaze('finalizacja')
         poczatek=performance.now();kompakt?.ustawStan('Przetwarzam…')
-        try{r.stop()}catch(e){if(e.name!=='InvalidStateError')stop(przyczynaPL(kodBledu(e)))}
+        try{r.stop()}catch(e){if(e.name!=='InvalidStateError')stop(przyczynaPL(kodBledu(e)),false,'blad',kodBledu(e))}
       }
       r.onresult=e=>{
         if(stt!==r||!widac())return
@@ -452,8 +452,8 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
       const ok=await chrome.install(pl)
       if(!widac()||S!==chrome)return
       await sprawdzStan()
-      if(!ok&&pakiet!=='available')stan(przyczynaPL('install-failed'))
-    }catch(e){stan('Instalacja PL. '+przyczynaPL(kodBledu(e)))}
+      if(!ok&&pakiet!=='available')stan(przyczynaPL('install-failed'),'blad','install-failed')
+    }catch(e){stan('Instalacja PL. '+przyczynaPL(kodBledu(e)),'blad',kodBledu(e))}
     finally{instaluj.disabled=false}
   })
   instaluj.hidden=true
