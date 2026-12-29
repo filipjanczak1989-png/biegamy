@@ -418,6 +418,7 @@ export async function wprost(T,oryginal,daj,{osobowosc,model=false,prywatnie=fal
     return pomoc('W tym oknie odpowiadam tekstem. Nie mam tu dostępu do mikrofonu ani odczytu głosowego. Możesz dalej pisać w polu pytania.')
   const t=plaski(T),p=pomocnik(T,{osobowosc,model})
   if(p)return p
+  if(daj.negocjacja&&osobowosc==='asystent')return daj.negocjacja
   if(daj.okres&&!daj.okres.zReguly&&osobowosc==='asystent'){
     const tresc=await odpowiedzOOkresie(daj,daj.okres)
     if(tresc)return lok(tresc,{okres:daj.okres})
