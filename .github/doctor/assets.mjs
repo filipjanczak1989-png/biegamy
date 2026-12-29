@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto'
 import {strict as check} from 'node:assert'
 const hash=b=>createHash('sha256').update(b).digest('hex')
 export function compare(p,m,who){
- for(const k of ['version','sequence','sha','api'])check.ok(p[k]!=null&&p[k]===m?.[k],who+' • '+k+(m?.sequence<p.sequence?' • uruchomiono starszą aplikację':' • inna wersja'))
+ for(const k of ['sequence','version','sha','api'])check.ok(p[k]!=null&&p[k]===m?.[k],who+' • '+k+(m?.sequence<p.sequence?' • uruchomiono starszą aplikację':' • inna wersja'))
 }
 export async function inspect(p,m,html,get){
  compare(p,m,'Serwer')
@@ -21,6 +21,7 @@ export async function inspect(p,m,html,get){
    check.equal(url.origin,'http://localhost','Zewnętrzne wejście')
    return url.pathname+url.search
  }
+ check.ok(typeof web.start_url==='string'&&web.start_url.length,'Brak wejścia PWA')
  const links=new Set([local(web.start_url??'/'),...(web.icons??[]).map(x=>local(x.src))])
  for(const [,s] of html.matchAll(/<(?:a|script|link)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi))
    if(!/^(?:#|data:|https?:|mailto:)/i.test(s))links.add(local(s))

@@ -14,3 +14,7 @@ test('Spójny start',async()=>assert.equal((await inspect(m,m,html,get)).pliki,5
 test('Błędny link',()=>assert.rejects(inspect(m,m,html+'<a href="/abc">',x=>x==='/abc'?new Response('',{status:404}):get(x)),/wejście/))
 test('Nieaktualne bajty',()=>assert.rejects(inspect(m,m,html,x=>x.endsWith('.css')?new Response('old'):get(x)),/Nieaktualny/))
 test('Utracony kontrakt',()=>assert.rejects(inspect(m,{...m,files:{}},html,get),/Brak modułu/))
+test('Centrum uruchamia poprzedni numer',()=>assert.match(station(m,{Centrum:{...m,sequence:11,sha:'f'.repeat(40)}}).Centrum,/starszą/))
+test('Błędny zakres klienta',()=>assert.rejects(inspect(m,{...m,minClient:2},html,get),/Zakres API/))
+test('Błędny start PWA',()=>assert.rejects(inspect(m,m,html,x=>x==='/'?new Response('stara'):get(x)),/PWA/))
+test('Katalog o poprawnym SHA nie dowodzi wersji w przeglądarce',()=>assert.match(station(m,{'Przeglądarka':{...m,build:'e'.repeat(64)}})['Przeglądarka'],/BLOKADA/))
