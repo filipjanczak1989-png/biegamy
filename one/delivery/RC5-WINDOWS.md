@@ -6,7 +6,7 @@ Badany SHA d3617f9e8ec7ee3351771a27522d618a5e8830f0 (1.3.5, robocze, wyłącznie
 
 Filip widział intensywne miganie karty pomiarowej. Wiedząc, że tytuł karty pochodzi z rc2-12.py, można przypisać tę próbę do testu z 1.3.5. Zapis serwera i klienta potwierdził pełny SHA. Dawny --windows włączał Page.startScreencast i wykonywał Page.captureScreenshot z obszarem przeskalowanym do połowy mniej więcej co sekundę. To mogło zmienić obciążenie i zachowanie kompozytora. 110 próbek zachowano lokalnie. Ostatnie zdarzenie ukrycia nastąpiło podczas zamykania karty. TargetClosedError przerywa pomiar. Nie ustalono związku przyczynowego między miganiem i samym przechwytywaniem.
 
-Próba zwykła • oddzielny profil Chrome, bez automatyzacji, narzędzi debugowania, zrzutów, osadzonych skryptów testowych ani mechanizmów Centrum. Uruchomiono ten sam SHA i sprawdzono manifest z serwera. Bez odczytu klienta przez CDP. Wynik fizyczny oczekuje na Filipa. Podczas otwierania zwykłej karty kończyła się niezależna próba aktualizacji w tle. Przy kolejnym sprawdzeniu pozostał jedynie serwer zwykłej aplikacji i jej własne okno, bez procesów prób. Pierwszą ocenę powtórzyć w spoczynku.
+Próba zwykła • oddzielny profil Chrome, bez automatyzacji, narzędzi debugowania, zrzutów, osadzonych skryptów testowych ani mechanizmów Centrum. Uruchomiono ten sam SHA i sprawdzono manifest z serwera. Bez odczytu klienta przez CDP. Filip potwierdził brak widocznego migania przy drugim, zwykłym uruchomieniu. To pojedyncza obserwacja. Podczas otwierania zwykłej karty kończyła się niezależna próba aktualizacji w tle. Przy kolejnym sprawdzeniu pozostał jedynie serwer zwykłej aplikacji i jej własne okno, bez procesów prób. Pierwszą ocenę powtórzyć w spoczynku.
 
 ## Procedura po zwolnieniu komputera
 
@@ -15,12 +15,13 @@ Wolny pulpit potwierdza Filip. Zamknąć tylko własne zakończone próby, pozos
 | Faza | Screencast | Zrzuty co około sekundę |
 |---|---|---|
 | A | nie | nie |
-| B | tak | nie |
-| C | nie | 24 |
-| D | tak | 24 |
+| B | nie | nie |
+| C | tak | nie |
+| D | nie | 24 |
+| E | tak | 24 |
 | A2 | nie | nie |
 
-Fazy zawierają ten sam ruch przewijania i powrót z drugiej pustej karty. Obraz z B–D nie jest utrwalany. A i A2 są próbą kontrolną z automatyką bez przechwytywania. Zwykła karta bez automatyki stanowi dodatkową próbę odniesienia. Porównanie sprawdzono na poziomie wywołań z atrapą CDP, nie jako pięć prób fizycznych.
+A i A2 wymagają zwykłego uruchomienia bez automatyzacji, przed i po pomiarze. B–E wykonuje skrypt bez zapisu obrazu. Liczniki DOM i przerw nie mierzą czarnych pikseli monitora. Powtórzenie ścieżki może oznaczać zwykłe odpytywanie. Porównanie różnych profili jest obciążone różnicą ustawień. Wymagany jeden odizolowany profil i ten sam SHA dla pełnej serii. Bez potwierdzenia wolnego pulpitu lub przy niskiej pamięci seria pozostaje niepełna.
 
 Notować osobno obserwacje człowieka i zmiany viewportu, widoczności main, liczby zmian DOM, PID i czasu CPU procesów GPU i rendererów, dostępną pamięć oraz zdarzenia crash. Zmiana PID sama nie dowodzi awarii. Osobno skorelować z dziennikiem Windows. Nie uznawać braku czarnych JPEG za dowód braku migania na monitorze. Dopiero po kontroli powtórzyć z diagnostyką Centrum na zgodnej nominacji, następnie na faktycznie zainstalowanej PWA. Nie utożsamiać --app z instalacją PWA. Bez zmian sterowników i akceleracji.
 

@@ -28,16 +28,32 @@ def porownanie(p, c, system, event):
             requestAnimationFrame(f)
         })
     }""")
+    ruch=dict(zadania=0,ponowienia=0,blad=0,nawigacje=0)
+    widziane=set()
+    def zadanie(req):
+        # Bez query, treści i adresów w raporcie. Powtórzenie nie przesądza o błędzie.
+        klucz=(req.method,req.url.split('?')[0])
+        ruch['zadania']+=1
+        if klucz in widziane:ruch['ponowienia']+=1
+        widziane.add(klucz)
+    def licz(k):ruch[k]+=1
+    p.on('request',zadanie)
+    p.on('requestfailed',lambda _:licz('blad'))
+    p.on('framenavigated',lambda f:licz('nawigacje') if f==p.main_frame else None)
+    p.evaluate("window.addEventListener('offline',()=>window.rc5.offline=(window.rc5.offline||0)+1)")
     restart=[]
     p.on('crash',lambda _:restart.append('crash'))
     def proba():
         m=(ctypes.c_ulonglong*8)()
         m[0]=64
         ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+        if not m[2] or m[2] < 256*1048576:
+            raise RuntimeError('Przerwano RC5 • mało wolnej pamięci')
         procesy=system.send('SystemInfo.getProcessInfo')['processInfo']
         stan=p.evaluate("""()=>({...window.rc5,win:[outerWidth,outerHeight,innerWidth,innerHeight],
-               ukryta:document.hidden,nav:!!document.querySelector('.pf-nav')})""")
+               sw:!!navigator.serviceWorker?.controller,online:navigator.onLine,ukryta:document.hidden,nav:!!document.querySelector('.pf-nav')})""")
         if 'klatki' not in stan:raise RuntimeError('zmiana dokumentu')
+        stan.update(ruch)
         event('rc5-stan',stan,m[2]//1048576,
               [[v['type'],v['id'],v['cpuTime']] for v in procesy if v['type'] in ('renderer','GPU','browser')])
     licznik=[0]
@@ -45,9 +61,13 @@ def porownanie(p, c, system, event):
         c.send('Page.screencastFrameAck',{'sessionId':x['sessionId']})
         licznik[0]+=1
     c.on('Page.screencastFrame',ack)
-    for wariant in ('A','B','C','D','A2'):
-        film=wariant in ('B','D')
-        zrzuty=wariant in ('C','D')
+    # A i A2 są obserwacjami w zwykłym Chrome, bez automatyzacji.
+    for wariant in ('B','C','D','E'):
+        film=wariant in ('C','E')
+        zrzuty=wariant in ('D','E')
+        widziane.clear()
+        for k in ruch:ruch[k]=0
+        p.evaluate("Object.assign(window.rc5,{resize:0,zaslona:0,widocznosc:0,zmiany:0,klatki:0,przerwa:0,offline:0})")
         event('rc5-start',wariant)
         print('RC5',wariant,flush=True)
         p.evaluate("v=>document.title='RC5 '+v+' • karta syntetyczna'",wariant)

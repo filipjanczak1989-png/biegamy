@@ -1,4 +1,22 @@
 let odsluch=null
+const uslyszane=new Set()
+let sesjaOdbioru
+function stanDyktowania(k,p){
+  if(!k)return ''
+  if(p?.ile>1)return 'Widać kilka mikrofonów. Sprawdź zgodność adapterów.'
+  if(k.polityka===false)return 'Witryna blokuje mikrofon. Sprawdź konfigurację serwera.'
+  if(k.zgoda==='denied')return 'Przy starcie Chrome odmawiał dostępu. Sprawdź zgodę dla tego adresu.'
+  if(p?.ile===1&&!p.blokada)return 'Kontrolka rozmowy aktywna. Sprawdź wynik po wypowiedzi.'
+  const przyczyny={
+    downloadable:'Pakiet PL wymaga rejestracji lub pobrania. Sprawdź pakiet w ustawieniach głosu One.',
+    downloading:'Chrome pobiera pakiet PL. Po pobraniu sprawdź pakiet ponownie w One.',
+    unavailable:'Chrome nie udostępnia lokalnego rozpoznawania PL.',
+    'no-api':'Brak lokalnego API rozpoznawania w tej przeglądarce.',
+    error:'Nie udało się sprawdzić pakietu PL. Ponów kontrolę w One.',
+    timeout:'Chrome nie odpowiedział na czas. Stan pakietu nieznany.'
+  }
+  return przyczyny[k.pakiet]??(p?.blokada?'Pakiet wykryty przy starcie, mikrofon w One zablokowany. Sprawdź pakiet ponownie.':'Otwórz Wiesława w One.')
+}
 const $=id=>document.getElementById(id)
 const stan=document.querySelector('meta[name=sesja]').content
 const nazwy=['One PWA','Archiwalne Live','Integracja One','Cloud Lab','Convergence']
@@ -67,6 +85,10 @@ function widok(s){
     (s.produkt.druga&&reg?' Po zakończeniu próby wróć do '+reg.wersja+' w odrębnym katalogu.':' Brak potwierdzonego starszego wydania dla tych danych.')
   $('zgodnosc').textContent=''
   if(k?.kontrola)$('zgodnosc').textContent=(k.ponowiono?'Odświeżono pierwszy odczyt po konflikcie. ':'')+k.kontrola+' · serwer '+k.serwer.slice(0,8)+' · Chrome '+k.klient.slice(0,8)+(k.zapas?' · zgodne pliki zapasowe PWA '+k.zapas:' · Nie udało się potwierdzić zgodności wersji BiegaMy. Sprawdź aktualizacje w One po zapisaniu pracy. Zamknij One i otwórz ponownie. Nie czyść danych witryny.')
+  const sesja=k&&[k.sha,k.port,k.nawigacja].join('/')
+  if(sesja!==sesjaOdbioru){uslyszane.clear();odsluch=null;sesjaOdbioru=sesja}
+  if(k)$('glos-origin').textContent+=' · PL przy starcie '+(k.pakiet??'nieustalony')+' · '+(k.adam?'Adam wykryty':k.pl?'głos PL wykryty':'brak potwierdzenia głosu PL')+' · '+(k.vosk?'Vosk':'Chrome')
+  $('tury').textContent='Odsłuchy potwierdzone w tej sesji Centrum — '+Math.min(uslyszane.size,5)+' z 5. Po każdej turze sprawdź wynik i potwierdź odsłuch.'
   const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',final:'Tekst do wysłania',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',wyswietlono:'Dymek gotowy',wyborPL:'Wybrano polski głos',wymowa:'Przygotowano wymowę',zleconoTTS:'Zlecono odczyt',synteza:'Synteza rozpoczęta',koniecTTS:'Koniec syntezy',ucho:'Odsłuch potwierdzony osobiście'}
   $('glos-etapy').replaceChildren(...Object.entries(kroki).map(([id,t])=>{
     const li=document.createElement('li')
@@ -74,10 +96,10 @@ function widok(s){
     return li
   }))
   $('slychac').hidden=c.synteza==null||odsluch===g?.id
-  $('slychac').onclick=()=>{if(g&&c.synteza!=null){odsluch=g.id;wykonaj('stan')}}
+  $('slychac').onclick=()=>{if(g&&c.synteza!=null){odsluch=g.id;uslyszane.add(g.id);wykonaj('stan')}}
   $('glos-blad').textContent=g?.blad?g.blad+' · '+(g.blad.startsWith('stt-')?'Wejście otwarte. Sprawdź komunikat rozpoznawania w rozmowie.':g.blad.startsWith('wejscie-')?'Sprawdź wejście i zgodę dla bieżącego portu.':'Sprawdź komunikat w rozmowie i powtórz próbę.'):''
-  if(g&&!g.blad){
-    const wskazowka=c.synteza!=null?'Rozpoczęto odczyt. Potwierdź osobiście, czy słychać odpowiedź.':
+  if(g?.id&&!g.blad){
+    const wskazowka=c.bladOne!=null?'One nie zwróciło odpowiedzi.':odsluch===g.id?'Odsłuch potwierdzony przez użytkownika.':c.synteza!=null?'Rozpoczęto odczyt. Potwierdź osobiście, czy słychać odpowiedź.':
       c.zleconoTTS!=null?'Głos wybrany, odczyt zlecony. Brak potwierdzenia rozpoczęcia.':
       s.produkt.druga&&c.odpowiedz!=null?'Brak odczytu. Pytanie tekstowe pozostaje ciche. Sprawdź głos w ustawieniach rozmowy.':
       c.odpowiedz!=null?'Odpowiedź jest w rozmowie, brak rozpoczęcia odczytu. Sprawdź „Czytaj nowe odpowiedzi” i „Sprawdź odczyt”.':
@@ -86,8 +108,8 @@ function widok(s){
       c.koniec!=null&&c.transkrypcja!=null?'Rozpoznano tekst. Sprawdź pole pytania i ewentualne polecenie lokalne.':
       c.koniec!=null?'Rozpoznawanie zamknięte bez pełnego tekstu. Sprawdź szkic.':
       c.fragment!=null?'Widoczny fragment, oczekiwanie na koniec wypowiedzi.':''
-    $('glos-blad').textContent=wskazowka
-  }
+    $('glos-blad').textContent=wskazowka||(c.start!=null?'Rozpoznawanie rozpoczęte. Brak wyniku.':c.zgoda!=null?'Mikrofon otwarty. Brak startu rozpoznawania.':'Oczekiwanie na dostęp do mikrofonu.')
+  }else if(!g?.id)$('glos-blad').textContent=stanDyktowania(k,g?.panel)
   $('wersje-one').textContent='One · '+(k?.sha===s.produkt.sha&&k.serwer===k.sha?'dysk, moduł serwera i klient zgodne przy starcie':k?'rozbieżność klienta i wydania':'oczekuje na start')+(k?.api?' · API '+k.api+' · PWA '+k.version+' · '+k.build.slice(0,12)+' · Service Worker '+(k.sw?'aktywny':k.worker?'zarejestrowany':'niepotwierdzony'):' · brak potwierdzenia API Alpha')+' · głos '+(k?.voice??'nie sprawdzono')
   sesjaQA=!!s.produkt.panelQA
   $('janusz-koniec').hidden=!s.produkt.panelQA

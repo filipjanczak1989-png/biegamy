@@ -1,3 +1,4 @@
+import {stanPL} from './profil-pl.mjs'
 import {statSync as statPliku} from 'node:fs'
 import {zapas,odczytOkna} from './dowody.mjs'
 import {potwierdzSerwer} from './kontrola-wydania.mjs'
@@ -347,6 +348,11 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
       else await w.wejdz(kod)
       if(atleta==='produkt'){
         await w.cdp('Page.enable')
+        // Chrome udostępnia głosy asynchronicznie. Nie próbujemy uruchamiać mikrofonu.
+        // Chrome potrafi zwrócić downloadable mimo obecnego pakietu po restarcie.
+        // Rejestruj ponownie istniejący pakiet przed pierwszym montażem rozmowy.
+        const katalogPL=join(profil,'BiegaMy-Delivery',profilOne)
+        const audio=await stanPL(w,adres,katalogPL,atleta==='produkt'&&!vosk&&(!alpha||drugaAlpha))
         const source=vosk?await lokalnyVosk(w,new URL(adres).origin):alpha&&shaOne!==archiwum.pa?finalizacja(new URL(adres).origin):alpha?glosAlpha(new URL(adres).origin):konfiguracja(new URL(adres).origin)
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
         await w.js(source)
@@ -392,29 +398,8 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
           await w.js(source)
           w.weryfikacja.glos=await w.js("typeof globalThis.BM_GLOS_LOKALNY?.zamontuj==='function'")
           }
-          // Chrome udostępnia głosy asynchronicznie. Nie próbujemy uruchamiać mikrofonu.
-          // Chrome potrafi zwrócić downloadable mimo obecnego pakietu po restarcie.
-          // Rejestruj ponownie tylko już zainstalowany pakiet w izolowanym profilu Director II.
-          const katalogPL=join(profil,'BiegaMy-Delivery',profilOne)
-          const zainstalowany=existsSync(join(katalogPL,'SODA'))&&existsSync(join(katalogPL,'SODALanguagePacks','pl-PL'))
-          const audio=await w.cdp('Runtime.evaluate',{awaitPromise:true,userGesture:true,returnByValue:true,expression:`(async()=>{
-            const S=window.SpeechRecognition||window.webkitSpeechRecognition
-            const glosy=()=>window.speechSynthesis?.getVoices().filter(v=>v.localService&&/^pl(-PL)?$/i.test(v.lang))??[]
-            for(let i=0;i<20&&!glosy().length;i++)await new Promise(r=>setTimeout(r,150))
-            let pakiet='unavailable'
-            if(S?.available&&'processLocally' in S.prototype)try{
-              const pl={langs:['pl-PL'],processLocally:true}
-              const sprawdz=()=>Promise.race([S.available(pl),new Promise(r=>setTimeout(()=>r('unknown'),2000))])
-              pakiet=await sprawdz()
-              if(${zainstalowany}&&pakiet==='downloadable'&&S.install&&location.origin===${JSON.stringify(new URL(adres).origin)}){
-                await Promise.race([S.install(pl),new Promise(r=>setTimeout(r,5000))])
-                pakiet=await sprawdz()
-              }
-            }catch{}
-            return {pl:!!glosy().length,pakiet}
-          })()`})
           if(vosk&&!await w.js("(window.SpeechRecognition||window.webkitSpeechRecognition)?.prototype.start.bmVosk===true"))throw Error("Brak Vosk w One")
-          Object.assign(w.weryfikacja,audio.result.value,{vosk})
+          Object.assign(w.weryfikacja,audio,{vosk})
           if(!alpha)w.weryfikacja.voice=await w.js('globalThis.BM_GLOS_LOKALNY?.wersja')
           w.weryfikacja.port=new URL(adres).port
           if(alpha)w.weryfikacja.nawigacja=await w.js('performance.timeOrigin')
@@ -477,12 +462,19 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
   async function glos(){
     if(!okno||atleta!=='produkt')return null
     try{
+      // Tylko stan kontrolki czatu. Bez odczytywania pola wiadomości.
+      const panel=await okno.js(`(()=>{
+        if(location.origin!==${JSON.stringify('http://127.0.0.1:'+okno.weryfikacja.port)})return null
+        const buttons=document.querySelectorAll('.cz-pisz button[data-stop]')
+        return {ile:buttons.length,blokada:buttons[0]?.disabled===true}
+      })()`)
+      if(!panel)return null
       const wynik=alpha?(await okno.cdp('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:"import("+JSON.stringify(okno.alpha.pref+'/mowa.mjs')+").then(m=>m.stanProby())"})).result.value:await okno.js('globalThis.BM_GLOS_LOKALNY?.stanProby?.()')
-      if(!wynik||!Number.isFinite(wynik.czas))return null
+      if(!wynik||!Number.isFinite(wynik.czas))return {panel,czasy:{}}
       const pola='mikrofon zgoda sygnal pakiet start audio mowa fragment transkrypcja koniec zwolniono final klik pytanie odpowiedz wyswietlono wyborPL wymowa zleconoTTS synteza koniecTTS bladOne'.split(' ')
       const czasy=Object.fromEntries(pola.filter(k=>Number.isFinite(wynik[k])).map(k=>[k,wynik[k]]))
       const bledy='polityka limit brak utrata stt-not-allowed stt-no-speech stt-service-not-allowed stt-audio-capture stt-language-not-supported stt-network stt-aborted stt-inne tts-not-allowed tts-failed tts-network tts-timeout brak-wyniku wejscie-NotAllowedError wejscie-NotFoundError wejscie-NotReadableError wejscie-inne wejscie pakiet start'.split(' ')
-      return {id:dziecko.pid+'-'+wynik.czas,czasy,blad:bledy.includes(wynik.blad)?wynik.blad:null}
+      return {panel,id:dziecko.pid+'-'+wynik.czas,czasy,blad:bledy.includes(wynik.blad)?wynik.blad:null}
     }catch{return null}
   }
   return {glos,odczytaj:()=>okno?odczytOkna(okno):null,wersja:()=>okno?.weryfikacja??null,otworz,zamkniete,paczka,zatrzymaj,zajete:()=>!!dziecko,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
