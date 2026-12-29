@@ -34,6 +34,7 @@ export const PROGI=Object.freeze({
   tempoPowtorkaMs:60000, // powtórka najwcześniej po tylu (kontrakt)
   tempoNaOdcinek:2,      // najwyżej tyle komunikatów w jedną stronę na odcinek (kontrakt)
   tempoPowrotMs:5000,    // tyle w zakresie, żeby powiedzieć „w tempie”
+  ekstrapolacjaMs:3000,  // o tyle najwyżej przedłużamy ostatnie przesunięcie przy podziale dystansu na odcinki na czas
   zapowiedzMs:10000,     // „koniec odcinka za” przed końcem odcinka na czas
   zapowiedzM:50,         // … i na metry; przy krótkim odcinku połowa odcinka
   czujnikMs:5000,        // odczyt tętna i kadencji jest ważny tyle; dłuższa cisza to brak danych, nie zero
@@ -236,9 +237,11 @@ function polozenie(s,e){
 function nadzor(s){
   const a=s.aktywny
   for(let o=s.plan?.odcinki[s.etap];o&&o.sekundy!==undefined&&s.etapOd.a+o.sekundy*1000<=a;o=s.plan.odcinki[s.etap]){
-    const kres=s.etapOd.a+o.sekundy*1000,[a0,m0]=s.slad.at(-1),m1=razem(s)
-    // Dystans w chwili zmiany odcinka: liniowo między ostatnim przesunięciem a teraz. Kawałek jeszcze niepoliczony dojdzie do następnego odcinka.
-    koniecOdcinka(s,{a:kres,m:a>a0?Math.min(m1,m0+(kres-a0)/(a-a0)*(m1-m0)):m1,ruch:ruch(s)-(a-kres)})
+    const kres=s.etapOd.a+o.sekundy*1000,[a1,m1]=s.slad.at(-1),[a0,m0]=s.slad.at(-2)??[a1,m1]
+    // Dystans w chwili zmiany odcinka: to, co policzone, plus droga od ostatniego przesunięcia z jego prędkością, najwyżej przez 3 s.
+    // To tylko podział między odcinki: suma dystansu się nie zmienia.
+    const ogon=s.ostatnia&&!s.postoj&&a1>a0&&kres>a1&&kres-a1<=P.ekstrapolacjaMs?(m1-m0)/(a1-a0)*(kres-a1):0
+    koniecOdcinka(s,{a:kres,m:razem(s)+ogon,ruch:ruch(s)-(a-kres)})
   }
   const o=s.plan?.odcinki[s.etap]
   if(o&&!s.zapowiedz){

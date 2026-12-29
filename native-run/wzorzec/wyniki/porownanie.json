@@ -9,10 +9,10 @@
    "najgorszy": 184.37,
    "do1proc": 95,
    "do3proc": 98,
-   "zlyCzas": 13
+   "zlyCzas": 14
   },
   "szkic": {
-   "mediana": 0,
+   "mediana": 0.01,
    "najgorszy": 316.22,
    "do1proc": 95,
    "do3proc": 99,
@@ -2121,19 +2121,19 @@
    "id": "K09",
    "grupa": "trening",
    "opis": "podbiegi 8 × 200 m z 90 s zejścia, z wysokością",
-   "prawdaM": 5500,
+   "prawdaM": 5520,
    "historyczny": {
-    "blad": 0,
-    "czasMs": 0,
+    "blad": -0.31,
+    "czasMs": -6600,
     "uwagi": 0,
     "wolniejsze": 0
    },
    "szkic": {
-    "blad": 0,
+    "blad": -0.03,
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": 0,
+    "blad": -0.03,
     "czasMs": 0,
     "uwagi": 0,
     "postojeMs": 0

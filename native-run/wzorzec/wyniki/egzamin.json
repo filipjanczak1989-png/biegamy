@@ -1391,7 +1391,7 @@
   "postojeMs": 0,
   "postojePrawdaMs": 0,
   "jakosc": "pełna",
-  "warunkow": 27,
+  "warunkow": 28,
   "niezdane": []
  },
  {
@@ -1429,9 +1429,9 @@
   "grupa": "trening",
   "opis": "podbiegi 8 × 200 m z 90 s zejścia, z wysokością",
   "ok": true,
-  "prawdaM": 5500,
-  "metry": 5500,
-  "bladProc": 0,
+  "prawdaM": 5520,
+  "metry": 5518.4,
+  "bladProc": -0.03,
   "szacowane": 0,
   "postojeMs": 0,
   "postojePrawdaMs": 0,

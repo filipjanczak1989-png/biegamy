@@ -95,7 +95,7 @@
 | K06 | na czas: 10 min + 8 × (60 s / 60 s) + 5 min | 5688 | -0.01 | -0.01 | -0.01 | 0 / 0 / 0 | 0 / 0 |
 | K07 | na dystans: 1 km + 3 × 1000 m z 200 m truchtu + 800 m | 5200 | -0.17 | -0.17 | -0.17 | 0 / 0 / 0 | 0 / 0 |
 | K08 | fartlek 6 × (2 min szybko / 1 min wolno) | 5292.3 | -0.01 | -0.01 | -0.01 | 0 / 0 / 0 | 0 / 0 |
-| K09 | podbiegi 8 × 200 m z 90 s zejścia, z wysokością | 5500 | 0 | 0 | 0 | 0 / 0 / 0 | 0 / 0 |
+| K09 | podbiegi 8 × 200 m z 90 s zejścia, z wysokością | 5520 | -0.31 | -0.03 | -0.03 | -6600 / 0 / 0 | 0 / 0 |
 | K10 | progresja 3 × 2 km, biegacz w zakresie: bez uwag | 6000 | -0.01 | -0.01 | -0.01 | 0 / 0 / 0 | 2 / 0 |
 | K11 | spokojny bieg 5 km z zakresem 5:30–6:10, biegacz po 5:50 | 5000 | 0 | 0 | -0.01 | 0 / 0 / 0 | 0 / 0 |
 | K12 | bieg z marszem 10 × (4 min biegu / 1 min marszu) | 7087.2 | 0 | 0 | 0 | 0 / 0 / 0 | 0 / 0 |

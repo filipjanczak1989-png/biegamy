@@ -156,7 +156,7 @@ sc('K05','trening','wzorcowy, proces zabity na 40 s w drugim powtórzeniu: plan 
     ['schłodzenie w toku, bez dopisanych metrów',w.szczegoly.odcinek?.metry,1050-41*1000/236,12]])
 const naCzas=rozpisz([{rodzaj:'Rozgrzewka',sekundy:600},{rodzaj:'Interwał',sekundy:60,powtorzenia:8,truchtSek:60},{rodzaj:'Schłodzenie',sekundy:300}])
 sc('K06','trening','na czas: 10 min + 8 × (60 s / 60 s) + 5 min',{trasa:'petla',odc:[{sekundy:600,tempo:360},...Array.from({length:8},(_,i)=>[{sekundy:60,tempo:220},...(i<7?[{sekundy:60,tempo:400}]:[])]).flat(),{sekundy:300,tempo:380}],plan:naCzas},
-  ({w,bieg,ile})=>[['siedemnaście odcinków',w.stan.odcinki.length,17,0],['siedem przerw',w.stan.odcinki.filter(o=>o.rodzaj==='przerwa').length,7,0],...konce(naCzas,bieg,w,0),['dystans pierwszego powtórzenia',w.stan.odcinki[1]?.metry,60000/220,6],['koniec planu',ile('koniec-planu'),1,0]])
+  ({w,bieg,ile})=>[['siedemnaście odcinków',w.stan.odcinki.length,17,0],['siedem przerw',w.stan.odcinki.filter(o=>o.rodzaj==='przerwa').length,7,0],...konce(naCzas,bieg,w,0),['dystans pierwszego powtórzenia',w.stan.odcinki[1]?.metry,60000/220,2],['dystans rozgrzewki',w.stan.odcinki[0]?.metry,600000/360,2],['koniec planu',ile('koniec-planu'),1,0]])
 const naMetry=rozpisz([{rodzaj:'Rozgrzewka',metry:1000},{rodzaj:'Interwał',metry:1000,powtorzenia:3,przerwa:200},{rodzaj:'Schłodzenie',metry:800}])
 sc('K07','trening','na dystans: 1 km + 3 × 1000 m z 200 m truchtu + 800 m',{trasa:'kwartal',odc:[{metry:1000,tempo:350},{metry:1000,tempo:250},{metry:200,tempo:420},{metry:1000,tempo:250},{metry:200,tempo:420},{metry:1000,tempo:250},{metry:800,tempo:380}],plan:naMetry},
   ({w,bieg})=>[['siedem odcinków',w.stan.odcinki.length>=6],...konce(naMetry,bieg,w,4000).slice(0,6)])
@@ -164,7 +164,7 @@ const fartlek=rozpisz([{rodzaj:'Rozgrzewka',sekundy:300},{rodzaj:'Fartlek',sekun
 sc('K08','trening','fartlek 6 × (2 min szybko / 1 min wolno)',{trasa:'petla',odc:[{sekundy:300,tempo:360},...Array.from({length:6},(_,i)=>[{sekundy:120,tempo:250},...(i<5?[{sekundy:60,tempo:380}]:[])]).flat(),{sekundy:300,tempo:380}],plan:fartlek},
   ({w,bieg})=>[['trzynaście odcinków',w.stan.odcinki.length,13,0],...konce(fartlek,bieg,w,0)])
 const podbiegi=rozpisz([{rodzaj:'Rozgrzewka',metry:1500},{rodzaj:'Podbieg',metry:200,powtorzenia:8,truchtSek:90},{rodzaj:'Schłodzenie',metry:1000}])
-sc('K09','trening','podbiegi 8 × 200 m z 90 s zejścia, z wysokością',{trasa:'agrafka',odc:[{metry:1500,tempo:360},...Array.from({length:8},(_,i)=>[{metry:200,tempo:270},...(i<7?[{sekundy:90,tempo:450}]:[])]).flat(),{metry:1000,tempo:380}],plan:podbiegi,
+sc('K09','trening','podbiegi 8 × 200 m z 90 s zejścia, z wysokością',{trasa:'agrafka',odc:[{metry:1500,tempo:360},...Array.from({length:8},(_,i)=>[{metry:200,tempo:270},...(i<7?[{sekundy:90,tempo:450}]:[])]).flat(),{metry:1020,tempo:380}],plan:podbiegi,
   op:{wysokosc:d=>{const u=d-1500;if(u<0||u>8*400)return 100;const f=u%400;return 100+(f<200?f:400-f)*.08}}},
   ({w,bieg})=>[['siedemnaście odcinków',w.stan.odcinki.length,17,0],...konce(podbiegi,bieg,w,2500),['osiem podbiegów po 16 m',w.szczegoly.wysokosc.wzrost,128,30]])
 const progresja=rozpisz([{rodzaj:'Progresja',metry:2000,tempo:330,tempoDo:350},{rodzaj:'Progresja',metry:2000,tempo:300,tempoDo:320},{rodzaj:'Progresja',metry:2000,tempo:275,tempoDo:295}])
