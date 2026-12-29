@@ -84,3 +84,22 @@ test('Kontrola salda odrzuca utratę, duplikat, niepełny zapis i podmianę przy
   assert.equal(audit([a,b],set.map(row)).ok,false)
  }
 })
+test('1000 sesji dublera · późna odpowiedź, cofnięcie, ponowienie i inny telefon',()=>{
+ const receive=receiver()
+ for(let n=0;n<1000;n++){
+  const data={...base,sesja:'00000000-0000-4000-8000-'+String(n).padStart(12,'0')}
+  const withdraw=()=>receive(auth,auth,'withdraw',{sesja:data.sesja,v:1})
+  const send=()=>receive(auth,auth,'finish',data)
+  if(n%4===0)withdraw()
+  const response=send()
+  if(n%4===1)withdraw()
+  assert.throws(()=>receive(other,auth,'finish',data),/account/)
+  const retry=send()
+  if(n%4<2)assert.equal(retry.state,'withdrawn')
+  else {
+   assert.equal(response.state,'confirmed')
+   assert.deepEqual(retry,response)
+   assert.equal(receive(auth,auth,'finish',{...data,czas:4000}).state,'review')
+  }
+ }
+})

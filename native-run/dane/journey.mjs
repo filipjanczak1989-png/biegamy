@@ -23,6 +23,7 @@ test('GPS, zegarek, Strava, Intervals, FIT i GPX',async t=>{
  const send=q=>k.importy.telefon(p,a,q)
  assert.equal(send(w).powtorzenie,false)
  assert.throws(()=>send({...w,id:'telefon2'}),{kod:409})
+ assert.throws(()=>k.importy.zrodlo(p,a,'strava',[{...w,zrodlo:'sprzet'}]),{kod:400})
  for(const [name,provider] of [['watch','intervals'],['strava','biegamy'],['intervals','intervals']]){
   const item={...w,id:name,zrodlo:'sprzet',prywatny:true}
   assert.equal(porownaj(w,item),'ten sam')
@@ -49,6 +50,11 @@ test('GPS, zegarek, Strava, Intervals, FIT i GPX',async t=>{
  const feed=async()=> (await s.her(b,{typ:'strona',lista:'wpisy'})).wpisy.filter(r=>r.rodzaj==='trening')
  assert.equal((await feed()).length,0)
  const original=await sport()
+ const publicRequest={typ:'udostepnij',id:original.biegi[0].id,wersja:original.wersja,widok:'publiczny',pola:'dystans-czas',klucz:'public',zgoda:true}
+ assert.equal(await x.st('heritage',publicRequest,a),409)
+ assert.equal(await x.st('heritage',{...publicRequest,klucz:'no',widok:'znajomi',zgoda:false},a),409)
+ assert.equal((await feed()).length,0)
+ console.log('public + no consent: denied')
  await s.her(a,{typ:'udostepnij',id:original.biegi[0].id,wersja:original.wersja,widok:'znajomi',pola:'dystans-czas',klucz:'nr02',zgoda:true})
  async function state(n){
   const m=await read(),h=await sport(),analysis=await ask('analiza'),street=(await ask('udzialUlica',{op:'plan'})).ulice[0]
@@ -72,6 +78,7 @@ test('GPS, zegarek, Strava, Intervals, FIT i GPX',async t=>{
   assert.equal(posts.length,1)
   assert.equal(posts[0].tresc,'Trening · 10 km · 50:00')
   assert.equal(posts[0].zrodlo,undefined)
+  assert.ok(!/"(lat|lon|route|trasa|punkty|utc|wlasciciel|gps|plan)"\s*:/.test(JSON.stringify(posts[0])))
   return result
  }
  await state(1)

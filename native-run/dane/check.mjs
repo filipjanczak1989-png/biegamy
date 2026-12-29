@@ -14,7 +14,7 @@ console.log(JSON.stringify({sha,tool,node:process.version}))
 const cases=[
  ['contract',['--test','native-run/kontrakt/kontrakt.test.mjs'],6],
  ['journal',['--test',join(dir,'journal.test.mjs')],7],
- ['model',['--test',join(dir,'sync-contract.test.mjs')],5],
+ ['model',['--test',join(dir,'sync-contract.test.mjs')],6],
  ...Object.entries({port:6,sync:0,race:1,journey:2,gaps:2,'reader-gaps':2}).map(([name,n])=>[name,[join(dir,name+'.mjs'),sha],n])
 ]
 let status=0
