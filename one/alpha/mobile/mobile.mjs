@@ -10,13 +10,18 @@ panel.id='one-mobile'
 panel.innerHTML=`<summary><span>BiegaMy · ${current.version}</span><b>Aktualizacje</b></summary>
 <div><strong role="status"></strong><p id="a-data"></p><p id="a-wersje"></p><ul></ul>
 <div id="a-postep" hidden><label>Sprawdzanie plików <span></span><progress></progress></label></div>
-<div class="a-actions"><button type="button" class="glowny" hidden>Aktualizuj</button>
+<div class="a-actions"><button type="button" class="glowny" hidden>Aktualizuj teraz</button>
 <button type="button">Sprawdź teraz</button><button type="button">Później</button></div>
+<button id="a-co" type="button" aria-expanded="false" hidden>Zobacz, co się zmieniło</button>
 <button id="a-stop" type="button" hidden>Anuluj pobieranie</button><small id="a-czas"></small><p id="a-install"></p><button id="a-add" type="button" hidden>Zainstaluj BiegaMy</button>
 <details><summary>Diagnostyka telefonu</summary><p id="a-info"></p></details></div>`
 ;(document.querySelector('body>aside[role=status]')??document.querySelector('header')).after(panel)
 const el=s=>panel.querySelector(s)
 const [apply,check,later]=panel.querySelectorAll('button')
+const co=el('#a-co')
+// Lista zmian czeka na pytanie. Najważniejsze są dwa pierwsze przyciski.
+const zmiany=tak=>{el('ul').hidden=!tak;co.setAttribute('aria-expanded',String(tak));co.textContent=tak?'Ukryj listę zmian':'Zobacz, co się zmieniło'}
+co.onclick=()=>zmiany(el('ul').hidden)
 const info=s=>el('strong').textContent=s
 const online=()=>navigator.onLine!==false
 const stan=document.createElement('div')
@@ -58,6 +63,7 @@ addEventListener('one-alpha-praca',({detail:d})=>{
 addEventListener('one-alpha-wynik',({detail:kod})=>{
   const stany={401:'Wymagane ponowne logowanie. Sesja wygasła. Zaloguj się ponownie.',409:'Konflikt zmian. Dane się zmieniły. Porównaj stan przed ponowieniem.',426:'Wymagana zgodna wersja aplikacji. Otwórz aktualizacje.',400:'Zapis odrzucony. Sprawdź pola.',403:'Brak uprawnień. Zapis nie został wykonany.'}
   if(kod==='trwa'){stan.textContent='Wysyłanie. Wysyłam zmiany. Czekam na potwierdzenie.';return}
+  if(kod==='sesja'){stan.textContent=ryzyko||'Sesja wygasła. Zaloguj się ponownie.';return}
   if(kod==='potwierdzono'){ryzyko='';stan.textContent='Zapis potwierdzony przez serwer.';return}
   ryzyko=stany[kod]||'Nieznany wynik zapisu. Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.'
   stan.textContent=ryzyko
@@ -157,10 +163,15 @@ async function kontrola(reczna=false){
     oferta=m.build!==current.build?m:null
     apply.hidden=!oferta
     lista(m)
+    zmiany(!oferta)
+    co.hidden=!oferta
+    later.hidden=!oferta
+    // Przy ofercie ręczne sprawdzanie schodzi na dalszy plan, ale zostaje: tak wraca się po nieudanej próbie.
+    check.toggleAttribute('data-cicho',!!oferta)
     el('#a-wersje').textContent=oferta?'Na urządzeniu '+current.version+' → '+m.version+' · API '+m.api+(m.sha?' · Git '+m.sha.slice(0,12):''):''
     if(oferta){
-      const t=(m.rollback?'Dostępny powrót do BiegaMy ':'Dostępna aktualizacja BiegaMy ')+m.version
-      apply.textContent=m.rollback?'Przywróć wersję':'Aktualizuj'
+      const t=m.rollback?'Dostępny jest powrót do BiegaMy '+m.version+'.':'Dostępna jest nowa wersja BiegaMy.'
+      apply.textContent=m.rollback?'Przywróć wersję':'Aktualizuj teraz'
       el('b').textContent='Nowa wersja '+m.version
       info(t+(zgodne(m,current.api)?'':' · Obecna wersja nie obsługuje API. Wstrzymaj zapisy.')+(nieudana?' · Ostatnia próba: '+nieudana:''))
       if(reczna||odlozona!==m.build)panel.open=true
@@ -171,7 +182,7 @@ async function kontrola(reczna=false){
     if(cel){panel.open=true;if(cel!==current.build)info('Wydanie zmieniło się podczas uruchamiania. Sprawdź wersję ponownie.');cel=''}
   }catch(e){
     bladKontroli=true
-    oferta=null;el('#a-wersje').textContent='';apply.hidden=true;czas(false);el('ul').replaceChildren()
+    oferta=null;el('#a-wersje').textContent='';apply.hidden=true;czas(false);el('ul').replaceChildren();co.hidden=later.hidden=true;check.removeAttribute('data-cicho')
     el('b').textContent='Kontrola nieudana'
     info(komunikat(e))
     if(reczna)nieudana=komunikat(e)
@@ -408,7 +419,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   for(const typ of ['one-wyjscie','one-wygasla'])addEventListener(typ,()=>{plan.usunPlan();koniec()})
   addEventListener('one-tryb-planu',pokaz)
   addEventListener('one-alpha-wynik',e=>{
-    if(e.detail==='401'&&sesja){
+    if(['401','sesja'].includes(e.detail)&&sesja){
       if(plan.wlaczony(sesja.k.konto))plan.usunPlan()
       koniec()
     }

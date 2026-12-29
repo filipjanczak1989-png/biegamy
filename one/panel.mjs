@@ -499,7 +499,9 @@ async function api(typ,q){
     if(zapis&&typ!=='zapiszReczny')wynik('potwierdzono')
     return r
   }catch(e){
-    if(zapis||['401','409','426'].includes(e.message))wynik(e.message)
+    // Wygasła sesja przy samym odczycie niczego nie gubi, więc nie jest ryzykiem i nie pyta o zgodę na aktualizację.
+    if(zapis||['409','426'].includes(e.message))wynik(e.message)
+    else if(e.message==='401')wynik('sesja')
     throw e
   }finally{if(praca)trwaAPI--}
 }
