@@ -37,7 +37,7 @@ Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zesp
 | U-02, U-03 | mieszanie podstaw tempa, walidacja błędnych pomiarów | zrobione w 46e1388f |
 | ESC-19, 20, 21 | dogrywka | włączone, af880a7a |
 | E-07, E-10, E-12, E-13, E-15 do E-18, D-02, D-04 | rozstrzygnięte, lista w `esc/USTERKI.md` | zrobione, czeka na odbiór |
-| E-14, D-05, D-06 | tempo serii a tempo powtórzenia, porównanie w Centrum i migracji | Klaudiusz I, otwarte |
+| D-05, D-06 | porównanie w Centrum i migracji, dziś nieosiągalne | Klaudiusz I, otwarte |
 | U-04, U-05, U-10 | 7,3 obok 7,32 km, pytanie złożone z powtórzoną odpowiedzią, czas okresu bez czasu w ruchu | Klaudiusz I |
 | U-06 | porównanie tempa sprzed korekty i po niej | decyzja produktowa, Klaudiusz I |
 | U-07 | półmaraton 21 097,5 m zapisuje się w pełnych metrach | decyzja: zostaje, wszystkie progi od 21 097 m |

@@ -62,5 +62,5 @@ P0: utrata danych, cudze dane albo zagrożenie zdrowia. P1: blokuje codzienne u�
 | E-02 | P1 w 1.4.0 | naprawione po 1.4.0 | Trening złożony z dwóch części pokazywał tempo dwa razy za szybkie, 2:25 zamiast 4:50 | Klaudiusz Cloud | `esc/USTERKI.md` |
 | TEST-05 | P2 | naprawione po 1.4.0 | Próba „szkic” ścigała się z ochroną urządzenia wspólnego. Trzy czerwone zadania odbioru 1.4.0 | Klaudiusz I | `alpha/mobile/proba-szkicu.py` |
 | ESC-NODIST | P2 w 1.4.0 | naprawione w 1.4.1, czeka na odbiór | Bieg bez dystansu z postojem nie wchodził do postojów, więc odpowiedź mogła brzmieć „bez postojów” | Klaudiusz I | `esc/dogrywka.test.mjs` |
-| E-14 | P2 | otwarte | Analiza interwałów liczy tempo serii z czasu całkowitego odcinków, a powtórzenia z czasu ruchu | Klaudiusz I | `esc/USTERKI.md` |
+| E-14 | P2 | naprawione po 1.4.1, czeka na odbiór | Analiza interwałów liczy tempo serii z czasu całkowitego odcinków, a powtórzenia z czasu ruchu | Klaudiusz I | `esc/USTERKI.md` |
 | WIE-08 | P1 | otwarte, czeka na decyzję o próbie modelu | Wiesław z samych reguł rozumie około 19 z 49 nowych, potocznych zdań. Dopisywanie przykładów tego nie zmieni | Klaudiusz I | `dokumenty/WIESLAW-WARIANTY.md` |

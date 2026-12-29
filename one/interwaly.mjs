@@ -64,7 +64,8 @@ export function analizaInterwalow(podzialu,{cel=null,poprzednie=null}={}){
   if(s.stan!=='policzone')return {...podzialu,powtorzenia,stan:'za mało powtórzeń',pytania:[]}
   // Nachylenie prostej przez kolejne tempa, w sekundach na kilometr na każde następne powtórzenie.
   const n=l.length,sx=(n+1)/2,st=srednia(l.map(x=>x.tempo)),nachylenie=l.reduce((a,x,i)=>a+(i+1-sx)*(x.tempo-st),0)/l.reduce((a,_,i)=>a+(i+1-sx)**2,0)
-  const metry=l.reduce((a,x)=>a+x.metry,0),lacznie=l.reduce((a,x)=>a+x.czas,0)/metry*1000
+  // Ta sama podstawa co w każdym powtórzeniu: czas w ruchu.
+  const metry=l.reduce((a,x)=>a+x.metry,0),lacznie=l.reduce((a,x)=>a+x.ruch,0)/metry*1000
   const w={...podzialu,powtorzenia,stan:'policzone',tempo:lacznie,rozrzut:s.rozrzut,najlepsze:s.najszybsze.raz,najslabsze:s.najwolniejsze.raz,nachylenie,cel}
   return {...w,pytania:pytania(w,l,poprzednie)}
 }
