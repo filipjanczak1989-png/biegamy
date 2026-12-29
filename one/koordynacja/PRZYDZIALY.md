@@ -8,7 +8,7 @@ Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zesp
 | Kto | Zakres | Czego nie rusza | Gałąź robocza |
 |---|---|---|---|
 | Klaudiusz I | architektura, integracja, wydania, zgodność danych, nawigacja, rozumienie języka przez Wiesława, migracja | | `codex/claudius-stabilizacja-133` |
-| Klaudiusz Cloud | dogrywka Every Second Counts: ESC-19 tempo przy zerowym dystansie, ESC-20 kierunek zmiany tempa, ESC-21 nieznany czas postojów a brak postojów | ekrany, głos, rozumienie języka, import, migracja, akcje, aktualizacje | `claude-cloud/every-second-counts` |
+| Klaudiusz Cloud | okres próbny zaliczony (94 na 100, Wicedyrektor). Specjalizacja: Sports Intelligence and Analytics. Teraz NR-01, matematyka biegu w Native Run | ekrany, głos, rozumienie języka, import, migracja, akcje, aktualizacje | `claude-cloud/every-second-counts` |
 | Astra Cloud I | historia pierwszego BiegaMy, rozliczenia, Release Doctor | kod produktu | `codex/astra-ii-rc6-doctor` |
 | Astra Cloud II | wygląd ekranów i rozmowy | historia przeglądarki, silnik Wiesława | `codex/astra-ii-rc6-wieslaw` |
 | Astra Cloud III | OCR, import, PWA, silnik głosu | rozumienie języka | `astra-cloud-iii/voice-without-friction` |
@@ -22,7 +22,8 @@ Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zesp
 |---|---|---|---|
 | RC8-01 Trust the Pace, Klaudiusz Cloud | 73f1c129 | włączone | konflikt w liście modułów: zostały `negocjacje.mjs` i `tempo.mjs` |
 | U-01 Zero Moving Time, Klaudiusz Cloud | 00e4fe63 (produkt 10fe1307) | włączone | jedna reguła pomiaru `zmierzonyRuch` służy też `tempoOkresu` |
-| Every Second Counts, Klaudiusz Cloud | 46e1388f | włączone po 1.4.0, czeka na dogrywkę | trening z części miał tempo dwa razy za szybkie (E-02), błąd jest w 1.4.0 |
+| Every Second Counts, dogrywka ESC-19 do 21, Klaudiusz Cloud | af880a7a | włączone po 1.4.0 | integrator dodał postoje biegów bez dystansu, kontrakt w wersji 3 |
+| Every Second Counts, Klaudiusz Cloud | 46e1388f | włączone po 1.4.0 | trening z części miał tempo dwa razy za szybkie (E-02), błąd jest w 1.4.0 |
 | Głos bez tarcia, Astra Cloud III | c842208f | włączone | dyktowanie na telefonie dodatkowo pod adresem podpisanym przez bramę, `KONTRAKT-GLOSU.md` |
 | Rozmowa o dniu i korekta, Astra Cloud II | 1ba1b9c3 | włączone | |
 | Release Doctor RC VI, Astra Cloud I | b5c003b1 | narzędzie odbioru, nie włączane do produktu | ustalenia o licznikach czekają na decyzję Dyrektora |
@@ -34,9 +35,9 @@ Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zesp
 | Nr | Opis | Kto |
 |---|---|---|
 | U-02, U-03 | mieszanie podstaw tempa, walidacja błędnych pomiarów | zrobione w 46e1388f |
-| ESC-19, 20, 21 | dogrywka | Klaudiusz Cloud, w pracy |
-| E-13, E-15, E-17, podłączenie kontraktu tempa do Wiesława | jedna podstawa w każdej odpowiedzi, podpis czasu, bieg bez postojów | Klaudiusz I, następna rewizja |
-| E-16 | „1 godz. 60 min” | Astra Cloud II |
+| ESC-19, 20, 21 | dogrywka | włączone, af880a7a |
+| E-07, E-10, E-12, E-13, E-15 do E-18, D-02, D-04 | rozstrzygnięte, lista w `esc/USTERKI.md` | zrobione, czeka na odbiór |
+| E-14, D-05, D-06 | tempo serii a tempo powtórzenia, porównanie w Centrum i migracji | Klaudiusz I, otwarte |
 | U-04, U-05, U-10 | 7,3 obok 7,32 km, pytanie złożone z powtórzoną odpowiedzią, czas okresu bez czasu w ruchu | Klaudiusz I |
 | U-06 | porównanie tempa sprzed korekty i po niej | decyzja produktowa, Klaudiusz I |
 | U-07 | półmaraton 21 097,5 m zapisuje się w pełnych metrach | decyzja: zostaje, wszystkie progi od 21 097 m |
@@ -54,3 +55,7 @@ Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zesp
 1. Własna gałąź od numeru podanego w zleceniu. Najpierw test, który pokazuje błąd, potem poprawka.
 2. Commit kodu osobno od dokumentów. W opisie: pełny numer, baza, pliki, jak wycofać.
 3. Wiersz do tabeli dostaw wpisuje integrator po własnej regresji.
+
+## Operation Native Run
+
+Osobny projekt i osobna gałąź: `codex/native-run-integration`. Przydziały NR-00 do NR-07, kontrakt i kryteria są tam, w `one/koordynacja/NATIVE-RUN.md`. Do tej linii One nic z niego nie wchodzi bez decyzji Dyrektora.

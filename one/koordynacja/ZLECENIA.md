@@ -29,6 +29,21 @@ Niezależny werdykt dla numeru z pola `kandydat`, wersja 1.4.0. Zacznij od włas
 
 Numer z pola `kandydat` na Windows: najpierw GLOS-02, czyli jaki dokładnie powód pokazuje teraz dyktowanie na komputerze Dyrektora i czy pakiet PL jest w tym samym profilu Chrome, który otwiera Centrum. Potem: start z Centrum, aktualizacja z 1.0.2, powrót, głos, dwa telefony. Miganie (RC2-12): zmierz według opisu w `TASKS.md` i powiedz, czy `visibilitychange` pojawia się razem z mignięciem. Poprawka w `panel.mjs` należy do mnie, przyczyna poza przeglądarką do Ciebie. Nie zmieniaj zapory, sieci ani certyfikatów bez zgody Dyrektora.
 
+## Astra Lokalna, WIE-SPRZET
+
+Sprawdź, czy komputer Dyrektora udźwignie Bielika. **Sam odczyt.** Nie instaluj Ollamy, nie pobieraj modelu, niczego nie zmieniaj w ustawieniach. W PowerShellu, bez uprawnień administratora:
+
+```powershell
+Get-CimInstance Win32_Processor | Select-Object Name,NumberOfCores,NumberOfLogicalProcessors
+Get-CimInstance Win32_ComputerSystem | Select-Object @{n='RAM_GB';e={[math]::Round($_.TotalPhysicalMemory/1GB,1)}}
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption,@{n='WolnyRAM_GB';e={[math]::Round($_.FreePhysicalMemory/1MB,1)}}
+Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion
+nvidia-smi --query-gpu=name,memory.total,memory.used,driver_version --format=csv
+Get-PSDrive -PSProvider FileSystem | Select-Object Name,@{n='Wolne_GB';e={[math]::Round($_.Free/1GB,1)}}
+```
+
+`AdapterRAM` z Windows pokazuje najwyżej 4 GB, więc pamięć karty bierz z `nvidia-smi` albo z Menedżera zadań. Wolny RAM zmierz z otwartym Centrum i Chrome, bo tak wygląda zwykły dzień. W raporcie podaj same parametry, bez nazwy komputera, konta i numerów seryjnych. Progi do porównania: `dokumenty/WIESLAW-WARIANTY.md`.
+
 ## Wicedyrektor, B2B-07
 
 Trzeci przegląd: czy liczby u zawodnika, trenera i Wiesława są te same dla kandydata, i czy `migracja/porownanie.mjs` wyjaśnia każdą różnicę na Twoich danych próbnych.

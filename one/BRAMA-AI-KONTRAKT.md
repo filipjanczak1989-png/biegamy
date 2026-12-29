@@ -40,6 +40,8 @@ Pola `kto` nie podaje się przez `dlaSesji`. Każde pole spoza tej listy zatrzym
 | `analiza-treningu-z-odczuciami` | zawodnik, trener | `ai-analiza` | odczucia | jak wyżej oraz feel, notatka |
 | `analiza-tetna` | zawodnik, trener | `ai-analiza` | tetno | dzien, metry, czas, tetno |
 | `analiza-regeneracji` | zawodnik | `ai-analiza` | regeneracja | dzien, sen, hrv, tetno |
+| `rozumienie` | zawodnik | `ai-czeslaw` | brak | nr, kto, tekst (ostatnie wypowiedzi). Limit 240 na godzinę |
+| `wypowiedz` | zawodnik | `ai-czeslaw` | brak | fakt (gotowe zdania One bez danych o zdrowiu). Limit 240 na godzinę |
 | `raport-okresu` | zawodnik, trener | `ai-raport` | brak | dzien, rodzaj, metry, czas |
 | `raport-trenera` | trener | `ai-raport` | brak | dzien, rodzaj, metry, czas |
 | `analiza-zywienia` | zawodnik, trener | `ai-zywienie` | zywienie | dzien, posilek, kcal, bialko, tluszcz, wegle |
@@ -57,7 +59,7 @@ Wszystko naraz, sprawdzane przed każdym wywołaniem i drugi raz po odpowiedzi m
 3. Jeśli woła trener: ma od tej osoby zakres w Genesis na treningi i na każdą kategorię zdrowia w celu. Zgoda osoby na AI nie zastępuje zakresu dla trenera.
 4. Zawodnik pyta wyłącznie o siebie. Studio pyta wyłącznie o własną organizację.
 5. Rola wołającego jest na liście celu.
-6. Osoba nie przekroczyła limitu wywołań dla tego celu (domyślnie 20 na godzinę).
+6. Osoba nie przekroczyła limitu wywołań dla tego celu (domyślnie 20 na godzinę, cele rozmówcy mają własny limit).
 
 Zgody na AI żyją w Genesis, w tym samym mechanizmie co zgody o zdrowiu: decyduje wyłącznie osoba, osobno dla każdej zgody, wersja to skrót tekstu, zmiana tekstu wymaga ponownego potwierdzenia, cofnięcie działa od razu, historia leży w dzienniku. Moduł nie pyta o zgodę sam i nie trzyma własnej kopii decyzji.
 
