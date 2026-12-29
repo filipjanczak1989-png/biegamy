@@ -1,6 +1,13 @@
 import {obraz} from './medal.mjs'
 import {daneKarty} from '../design3/share.mjs'
 import {naEkran} from '../polski.mjs'
+const liczba=new Intl.PluralRules('pl')
+export function ileTreningow(n){
+  const forma=liczba.select(n)
+  return n+' '+(forma==='one'?'trening':forma==='few'?'treningi':'treningów')
+}
+export const ileDni=n=>n+(n===1?' dzień':' dni')
+export const aktywneDni=n=>n+(n===1?' aktywny dzień':liczba.select(n)==='few'?' aktywne dni':' aktywnych dni')
 export function el(p,t,v='',cl=''){
  const e=document.createElement(t)
  e.textContent=naEkran(v)

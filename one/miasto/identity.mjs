@@ -1,4 +1,4 @@
-import {el,btn,wybor} from './pracownia.mjs'
+import {el,btn,wybor,ileTreningow,ileDni,aktywneDni} from './pracownia.mjs'
 import {obraz} from './medal.mjs'
 import {zbierz,licz,km,czas,dzien,motywy,dystanse,wynik} from './album.mjs'
 const t=(p,x)=>el(p,'p',x),box=(p,c='blok')=>el(p,'div','','bi-'+c),h=(p,x)=>el(p,'h3',x)
@@ -355,8 +355,8 @@ export async function otworz({scena,pas,api,port,idz}){
   el(pola,'small','Zmiana zapisanego stylu wyłącza wizytówkę.')
   const w=wybrane()[0],dane=[
    ['Nazwa',p.alias],['Sport',p.dyscyplina],['Numer',d.nr],['Medal',!rok&&w?.b.name],
-   ['Wynik',z.m?km(z.m):z.ile+' treningów'],['Wyróżniony wynik',!rok&&wyniki()[0]],['Cel',!rok&&p.cel],['Klub',p.klub],
-   ['Przyznanie',!rok&&w&&dzien(w.h.czas)],['Portret',foty.portret],['Treningi',z.ile+' treningów • '+z.dni.size+' dni']]
+   ['Wynik',z.m?km(z.m):ileTreningow(z.ile)],['Wyróżniony wynik',!rok&&wyniki()[0]],['Cel',!rok&&p.cel],['Klub',p.klub],
+   ['Przyznanie',!rok&&w&&dzien(w.h.czas)],['Portret',foty.portret],['Treningi',ileTreningow(z.ile)+' • '+ileDni(z.dni.size)]]
   const polaK=dane.map(([n,v])=>v?check(pola,n):null)
   t(pola,'Zaznacz dane do podglądu i eksportu. Obie strony mają osobny plik.')
   const c=el(ramka,'canvas');c.width=1080;c.height=rok?1920:1440;c.setAttribute('role','img')
@@ -413,7 +413,7 @@ export async function otworz({scena,pas,api,port,idz}){
   const l=rok?m.okresy.get(rok):m.lista,z=licz(l)
   const pola=[...Object.entries(nazwy).map(([k,n])=>[n,p[k]]),
    ['Historia',l.length&&l[0].data+' – '+l.at(-1).data],
-   ['Aktywność',l.length&&[z.n?km(z.m):'',z.ile+' treningów',z.dni.size+' aktywnych dni'].filter(Boolean).join(' • ')],
+   ['Aktywność',l.length&&[z.n?km(z.m):'',ileTreningow(z.ile),aktywneDni(z.dni.size)].filter(Boolean).join(' • ')],
    ['Rekordy One',!rok&&wyniki().join(' / ')],
    ['Medale One',wybrane().filter(x=>!rok||dzien(x.h.czas).startsWith(rok)).slice(0,3).map(x=>x.b.name).join(' • ')],
    ['Ukończone starty One',d.starty.filter(x=>!rok||x.dzien.startsWith(rok)).slice(-3).map(x=>[x.nazwa,x.dzien,x.wynik?czas(x.wynik):'bez czasu'].join(' • ')).join(' / ')],
@@ -445,7 +445,7 @@ export async function otworz({scena,pas,api,port,idz}){
    r.replaceChildren()
    const k=wyborRoku.value,l=m.okresy.get(k),z=licz(l)
    const o=box(r,'hero');o.style.backgroundImage='linear-gradient(90deg,#09131eee,#09131e44),url(/design3/media/day.webp)'
-   el(o,'small','BIEGAMY   /   YEARBOOK');el(o,'h2',k);el(o,'strong',z.m?km(z.m):z.ile+' treningów')
+   el(o,'small','BIEGAMY   /   YEARBOOK');el(o,'h2',k);el(o,'strong',z.m?km(z.m):ileTreningow(z.ile))
    liczby(r,l)
    t(r,'Pierwszy wpis · '+podpis(l[0]))
    if(z.m){const [data,v]=sortuj(z.dni)[0];t(r,'Najwięcej kilometrów jednego dnia · '+data+' / '+km(v))}

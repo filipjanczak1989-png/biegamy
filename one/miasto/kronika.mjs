@@ -1,4 +1,4 @@
-import {el,btn,wybor,km,plakat} from './pracownia.mjs'
+import {el,btn,wybor,km,plakat,ileTreningow,ileDni} from './pracownia.mjs'
 import {formularzOceny} from '../odczucia.mjs'
 const data=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
 const dzien=b=>data.format(b.utc)
@@ -25,8 +25,8 @@ export function wspomnienia(s){
   const a=mapa.get(id);a.dni.add(dzien(b));a.m+=b.metry;a.n++
  }
  const top=[...miesiace].sort((a,b)=>b[1].dni.size-a[1].dni.size)[0]
- if(top)w.push({id:'regularny',n:'Najwięcej dni z biegiem',k:top[0],v:top[1].dni.size===1?'1 dzień':top[1].dni.size+' dni'})
- for(const mapa of [lata,miesiace])for(const [id,a] of [...mapa].reverse())w.push({id,n:id.length===4?'Rok '+id:'Miesiąc '+id,k:a.n+' treningów · '+a.dni.size+' dni',v:km(a.m)})
+ if(top)w.push({id:'regularny',n:'Najwięcej dni z biegiem',k:top[0],v:ileDni(top[1].dni.size)})
+ for(const mapa of [lata,miesiace])for(const [id,a] of [...mapa].reverse())w.push({id,n:id.length===4?'Rok '+id:'Miesiąc '+id,k:ileTreningow(a.n)+' · '+ileDni(a.dni.size),v:km(a.m)})
  return w
 }
 export async function kronika(s,{api,port,ustawienia,idz}){
@@ -39,7 +39,7 @@ export async function kronika(s,{api,port,ustawienia,idz}){
  const wspolny=moje.filter(x=>x.wklad>0&&x.metry>=x.d.celM).sort((a,b)=>a.etapy.at(-1)?.kiedy-b.etapy.at(-1)?.kiedy)[0]
  if(wspolny)wpisy.push({id:'wspolny',n:'Pierwszy odnotowany wspólny cel',v:wspolny.d.nazwa,k:'Wśród bieżących zapisów z wkładem'})
  el(s,'p','Tylko dla Ciebie · według dostępnych biegów One. Remisy rozstrzyga wcześniejszy wpis. Ukrycie karty nie usuwa treningu.')
- if(!wpisy.length){btn(s,'Dodaj pierwszy trening',()=>idz('Dziennik treningów'));return}
+ if(!wpisy.length){el(s,'p','Tu pojawią się biegi z dziennika. Wyniki zawodów znajdziesz w historii startów.');btn(s,'Otwórz dziennik',()=>idz('Dziennik treningów'));return}
  const filtr=wybor(s,'Pokaż',['Chwile','Miesiące','Lata','Ukryte'])
  const lista=el(s,'div','','so-lista')
  const stan=el(s,'p');stan.setAttribute('role','status')

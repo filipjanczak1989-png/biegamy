@@ -651,7 +651,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       const a=el(root,'article')
       const jednostka={km:'km',count:'biegi',pace_5k:'s/km · minimum 5 km'}[d.tryb]
       el(a,'h3',d.rywal+' · '+jednostka)
-      el(a,'p',d.stan+' · '+d.dni+' dni')
+      el(a,'p',d.stan+' · '+d.dni+(d.dni===1?' dzień':' dni'))
       if(d.start)el(a,'p',[d.start,d.koniec].map(t=>new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})).join(' – ')+' · Warszawa')
       const autor=d.od===stan.kto
       if(d.stan==='oczekuje'){
@@ -812,6 +812,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
   if(!ja)pusty(root,{znak:'ludzie',tytul:'Zacznij od uzupełnienia profilu.',tekst:'Wybierzesz nazwę i to, kto Cię widzi. Domyślnie nikt.',akcje:[['Uzupełnij profil',()=>idz('Profil')]]},przycisk)
   if(ja&&!stan.mozePisac)el(root,'p','Nie możesz teraz opublikować wpisu. Sprawdź, czy masz w dzienniku aktywność na co najmniej 1 km, która spełnia warunki publikacji.','uwaga')
   if(root.pf&&ja&&!stan.mozePisac)przycisk(root,'Sprawdź swój dziennik',()=>idz('Dziennik treningów'))
+  let ponowPublikacje
   if(ja&&stan.mozePisac){
     const nowy=root.pf?el(root,'details','','pf-more'):root
     if(root.pf)el(nowy,'summary','Napisz coś znajomym')
@@ -854,6 +855,18 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       if(sport.nastepna)przycisk(wybor,'Starsze treningi',()=>treningi(sport.nastepna))
     }
     await treningi()
+    // Stary wpis nie zawiera identyfikatora biegu. Użytkownik sam wskazuje aktualny trening.
+    ponowPublikacje=async()=>{
+      await treningi()
+      if(!szuflada.isConnected)return
+      szuflada.open=true
+      const naglowek=szuflada.querySelector('summary')
+      requestAnimationFrame(()=>{
+        if(!naglowek.isConnected||!szuflada.open)return
+        naglowek.focus()
+        naglowek.scrollIntoView({block:'center'})
+      })
+    }
   }
   let wpisy=filtr.autor?stan.wpisy.filter(w=>w.autor===filtr.autor):stan.wpisy
   if(root.pf&&ja&&stan.mozePisac&&!po&&!szukaj&&!filtr.autor&&!szukany&&!tablica?.id){
@@ -891,7 +904,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     el(a,'p',w.tresc)
     if(root.pf&&w.rodzaj==='trening'&&!w.ukryty){
       // Dystans i czas stoją już w treści wpisu, więc rozwijane podsumowanie powtarzało to samo.
-      if(w.autor===stan.kto)el(a,'small','Wynik widzą znajomi. Zakres zmienisz, cofając publikację.')
+      if(w.autor===stan.kto&&w.widok==='znajomi')el(a,'small','Znajomi widzą wynik z chwili publikacji. Po zmianie treningu cofnij publikację, aby wybrać nowy wynik.')
     }
     await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
@@ -910,7 +923,13 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
         akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,widok:zakres.value,rewizja:w.rewizja??0}),[zmiana])
       }
       akcja(a,'Usuń wpis','usun',w.id)
-      if(w.widok==='prywatny')el(a,'p','Widoczne tylko dla Ciebie')
+      if(w.widok==='prywatny'){
+        el(a,'p','Widoczne tylko dla Ciebie')
+        if(root.pf&&w.rodzaj==='trening'&&!w.ukryty&&ponowPublikacje){
+          el(a,'small','Ten wpis pozostanie prywatny. Wybierz trening i potwierdź, co pokazać znajomym w nowym wpisie.')
+          przycisk(a,'Wybierz aktualny trening',ponowPublikacje)
+        }
+      }
       else akcja(a,'Cofnij publikację','cofnij',w.id)
     }else if(ja&&stan.mozePisac)zglos(a,w.id)
     if(w.ukryty)el(a,'p','Wpis ukryty po zgłoszeniach.')
