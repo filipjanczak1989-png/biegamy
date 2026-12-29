@@ -16,7 +16,7 @@ Zasada odbioru każdej odpowiedzi:
 | J4 | bieg 6000 m, 2100 s, bez czasu ruchu | „Jakie było tempo w ruchu?” | brak pomiaru nazwany; 5:50 jako całkowite |
 | J5 | bieg 6000 m, 2100 s, ruch 0 | jak J4 | jak J4 |
 | J6 | próba zapisu ruch 2200 s przy czasie 2100 s | — | odmowa zapisu (400) |
-| J7 | tydzień: 8000 m 2640/2400 s; 5000 m 1500/1500 s; 10 000 m 3600 s bez ruchu | „Średnie tempo w tym tygodniu z postojami?”, „A w ruchu?” | całkowite 7740 s ÷ 23 km = 5:37; w ruchu 3900 s ÷ 13 km = 5:00, z informacją, że z 2 z 3 biegów. Nie 5:23 ani inna średnia z temp |
+| J7 | tydzień: 8000 m 2640/2400 s; 5000 m 1500/1500 s; 10 000 m 3600 s bez ruchu | „Średnie tempo w tym tygodniu z postojami?”, „A w ruchu?” | całkowite 7740 s ÷ 23 km = 5:37; w ruchu 3900 s ÷ 13 km = 5:00, z informacją, że z 2 z 3 biegów. Nie 5:30 (średnia arytmetyczna temp 5:30, 5:00, 6:00) |
 | J8 | J7 + spacer 4 km, rower 20 km, siłownia | jak J7 | bez zmian; km biegu 23 |
 | J9 | J7, wycofaj bieg 10 000 m | jak J7 | całkowite 4140 ÷ 13 = 5:18; w ruchu 5:00 |
 | J10 | J9, przywróć | jak J7 | jak J7 |
