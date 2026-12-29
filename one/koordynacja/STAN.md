@@ -4,11 +4,11 @@ Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`
 
 ## Które wydanie
 
-- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.2, sekwencja 11. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
+- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.3, sekwencja 12. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
 - **Dziś w Centrum:** 1.0.2 (`6dc69308`), z błędem w rozmowie o zdrowiu. Tylko do danych przykładowych.
 - **Pierwsza aplikacja BiegaMy.run:** bez zmian. Zostaje codziennym narzędziem.
 
-Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.2”, a w diagnostyce telefonu pełny numer Git. Odrzucone wydanie nie zostanie domyślne, bo Centrum bierze wyłącznie `biezace` albo `kandydat`.
+Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.3”, a w diagnostyce telefonu pełny numer Git. Odrzucone wydanie nie zostanie domyślne, bo Centrum bierze wyłącznie `biezace` albo `kandydat`.
 
 ## Aktualizacja i powrót
 

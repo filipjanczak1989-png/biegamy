@@ -31,3 +31,5 @@ export const skaluj=(j,procent)=>{
   const skala=(n,krok)=>Math.max(krok,Math.round(n*procent/100/krok)*krok)
   return {...j,...(j.odcinki||procent===100?{}:{metry:j.metry?skala(j.metry,100):j.metry,...(j.minuty?{minuty:skala(j.minuty,1)}:{})})}
 }
+// Tempo jednego biegu: z czasu w ruchu, gdy zegarek go podał, a inaczej z całego czasu. Rekord liczy się zawsze z całego czasu.
+export const tempoBiegu=w=>(w.ruch>0?w.ruch:w.czas)/w.metry*1000

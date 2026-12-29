@@ -36,7 +36,7 @@ export const wynik=w=>[w.metry!=null&&w.metry>0?km(w.metry)+(w.procent.metry!=nu
 // Pozostałe wpisy jednego kalendarza: starty, zajęcia i rezerwacje (kalendarz-osoby.mjs). Zmienia się je tam, gdzie mieszkają, więc prowadzi tam przycisk.
 const EKRAN={start:'Starty',zajecia:'Moje wizyty'}
 const STANY_WPISU={'umówiona':'umówiona','odwołana':'odwołana',zapisany:'masz miejsce',obecny:'obecność potwierdzona','bez obecności':'bez potwierdzonej obecności',rezerwacja:'zarezerwowane','ukończony':'ukończony'}
-export const opisWpisu=w=>[w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):w.co==='start'?'Start':'',w.nazwa,['start','trening'].includes(w.co)&&w.metry?km(w.metry):'',w.forma??'',w.stan==='w kolejce'?'w kolejce, miejsce '+w.pozycja:(STANY_WPISU[w.stan]??'')+(w.odwolal?w.odwolal==='trener'?' przez trenera':' przez Ciebie':''),w.organizacja].filter(Boolean).join(' · ')
+export const opisWpisu=w=>[w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):w.co==='start'?'Start':'',w.nazwa,['start','trening','aktywnosc'].includes(w.co)&&(w.zrobione?.metry??w.metry)?km(w.zrobione?.metry??w.metry):'',w.forma??'',w.stan==='w kolejce'?'w kolejce, miejsce '+w.pozycja:(w.co==='aktywnosc'?'zrobione poza planem':w.zrobione?'zrobione':STANY_WPISU[w.stan]??'')+(w.odwolal?w.odwolal==='trener'?' przez trenera':' przez Ciebie':''),w.organizacja].filter(Boolean).join(' · ')
 export function wpisyKalendarza(p,lista,{el,przycisk,otworz,odwolaj}){
   for(const w of lista){
     const r=el(p,'div','','linia sig-wpis')
@@ -253,7 +253,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     const [t,kalendarz]=await Promise.all([api('tydzienPlanu',{...zakres,...(od?{od}:{})}),cel?null:api('mojKalendarz',od?{od}:{})])
     if(!spis.isConnected)return
     // Treningi z tej organizacji stoją niżej jako karty, które można zmieniać. Z innej tylko je widać.
-    const inne=(kalendarz?.wpisy??[]).filter(w=>w.co!=='trening'||w.organizacja)
+    const inne=(kalendarz?.wpisy??[]).filter(w=>!['trening','aktywnosc'].includes(w.co)||w.organizacja)
     od=t.od
     pozycja.od=od
     belka.replaceChildren()

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {podziel} from './rozszerzony-trening.mjs'
 import {opisJednostki} from './widok-kalendarza-zespolu.mjs'
+import {szczegoly} from './widok-kalendarza.mjs'
+import {tempoBiegu} from './rodzaje.mjs'
+import {wierszeTreningow} from './eksport.mjs'
 
 // Reality Check II Wicedyrektora: jedno źródło wyników dla zawodnika, trenera, Wiesława i ekranów. Każdy test był czerwony na fdf36cc1. Dane zmyślone.
 const ID=n=>String(n).padStart(32,'0'),BETA={srodowisko:{beta:'Zamknięta Beta'}}
@@ -109,4 +112,36 @@ test('Kontrakt rozszerzonego treningu: odcinki, start treningowy i link mają je
   // Start treningowy jest wynikiem na 5 km, ale nie mówi, na co osobę stać.
   const [a]=await x.obie()
   assert.deepEqual([x.dystans(a,'5 km').wyniki[0].czas,a.prognozy.every(z=>z.od===null)],[1500,true])
+})
+
+test('RCII-03 i 04: jeden bieg ma jedno tempo w dzienniku, u Wiesława i w arkuszu, a czas w arkuszu nie gubi sekund',async t=>{
+  const x=await zaplecze(t),{ok}=x.s
+  const {id}=await x.bieg('2026-12-22',5000,1670)
+  const {wersja}=await ok('porownaj',{},x.ania)
+  await ok('koryguj',{id,dostawca:'reczny',wersja:1,operacja:'opis',opis:{nazwa:'Z postojami',czas:1670,ruch:1500}},x.ania)
+  const [w]=(await ok('treningi',{},x.ania)).wpisy
+  assert.deepEqual([w.czas,w.ruch],[1670,1500])
+  assert.equal(tempoBiegu(w),300)
+  assert.equal(tempoBiegu({...w,ruch:null}),334,'bez pomiaru ruchu zostaje cały czas')
+  assert.equal(tempoBiegu({...w,ruch:0}),334,'zero to brak pomiaru, a nie nieskończone tempo')
+  for(const pytanie of ['Jaki był mój ostatni trening?','A jakie było tempo?'])assert.match((await ok('czeslaw',{tekst:pytanie,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},x.ania)).tresc,/5:00\/km/,pytanie)
+  assert.deepEqual(wierszeTreningow([w])[0].slice(3,7),[5,27.83,25,'5:00'])
+  assert.deepEqual([7199,7200].map(czas=>wierszeTreningow([{...w,czas,ruch:null}])[0][4]),[119.98,120])
+  // Rekord zostaje przy całym czasie: na zawodach postój też się liczy.
+  assert.equal(x.dystans((await x.obie())[0],'5 km').wyniki[0].czas,1670)
+})
+
+test('RCII-06: kalendarz zawodnika pokazuje wykonanie przy planie i bieg spoza planu, tak jak kalendarz trenera',async t=>{
+  const x=await zaplecze(t),{ok}=x.s
+  await x.plan('2026-12-22','Spokojny bieg',8000)
+  await x.bieg('2026-12-22',8130,2301)
+  await x.bieg('2026-12-21',21097,7199)
+  const k=await ok('mojKalendarz',{od:'2026-12-21'},x.ania),wpis=co=>k.wpisy.filter(w=>w.co===co)
+  assert.deepEqual(wpis('trening').map(w=>[w.dzien,w.metry,w.stan,w.zrobione]),[['2026-12-22',8000,'wykonany',{metry:8130,sekundy:2301}]])
+  assert.deepEqual(wpis('aktywnosc').map(w=>[w.dzien,w.stan,w.zrobione]),[['2026-12-21','wykonany',{metry:21097,sekundy:7199}]])
+  assert.equal(szczegoly(wpis('trening')[0]),'plan 8 km · 8,13 km · 38:21 · zrobiony')
+  assert.equal(szczegoly(wpis('aktywnosc')[0]),'21,1 km · 1:59:59')
+  const u=(await ok('kalendarzZespolu',{od:'2026-12-21',dni:7},x.piotr)).osoby.find(o=>o.id==='ania').dni
+  assert.equal(u['2026-12-21'][0].metry,21097,'trener i zawodnik widzą ten sam bieg')
+  assert.deepEqual(k.kolizje,[],'zrobiony bieg nie jest zobowiązaniem')
 })

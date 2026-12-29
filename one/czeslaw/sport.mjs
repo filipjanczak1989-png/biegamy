@@ -9,6 +9,7 @@
 //   rekomendacja  co zrobić dalej; nigdy leczenie, nigdy zmiana planu bez trenera
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
+import {tempoBiegu} from '../rodzaje.mjs'
 import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
 import {regulyPro} from './sport-pro.mjs'
 import {regulyTreningu} from './trening.mjs'
@@ -81,7 +82,7 @@ async function dlaczego(d,tekst){
     w.R('Zapisz trening z dystansem i czasem. Wtedy porównam go z poprzednimi.')
     return w.koniec()
   }
-  const to=o.czas*1000/o.metry,chce={dwa:2,trzy:3,cztery:4,piec:5}[/\bostatnie (dwa|trzy|cztery|piec)\b/.exec(tekst)?.[1]]
+  const to=tempoBiegu(o),chce={dwa:2,trzy:3,cztery:4,piec:5}[/\bostatnie (dwa|trzy|cztery|piec)\b/.exec(tekst)?.[1]]
   if(chce&&l.length<chce)w.F('W dzienniku widzę '+ile(l.length,'bieg','biegi','biegów')+' z dystansem i czasem, więc nie mam '+chce+' do porównania.')
   w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(to)+'.')
   if(/dzis|dzisiaj|dzisiejsz/.test(tekst)&&o.dzien!==d.dzis)w.U('Dzisiejszego biegu nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym.')
@@ -515,7 +516,7 @@ async function tempoSpokojne(d){
   const w=wynik(d.trener),o=biegi(t)[0]
   if(f?.profil?.tempoSpokojne)w.F(w.t('Twoje tempo spokojne','Tempo spokojne zawodnika')+' z ostatnich tygodni: '+tempo(f.profil.tempoSpokojne.tempo)+' ('+ile(f.profil.tempoSpokojne.biegow,'bieg','biegi','biegów')+').')
   else w.U('Żeby podać tempo spokojne, potrzebuję co najmniej trzech biegów oznaczonych jako spokojne w ostatnich tygodniach.')
-  if(o)w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(o.czas*1000/o.metry)+'.')
+  if(o)w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(tempoBiegu(o))+'.')
   w.U('Kadencję, moc i tempo powtórzeń czytam z pliku jednostki z planu. Zapytaj o interwały.')
   return w.koniec()
 }
@@ -541,7 +542,7 @@ async function scenariuszPodcastu(d){
     return w.koniec()
   }
   w.F('Wstęp: tydzień od '+t.tydzienOd+', '+ile(t.bieg.ile??0,'bieg','biegi','biegów')+' i '+km(t.bieg.metry??0)+' w nogach.')
-  if(o)w.F('Trening tygodnia: '+o.dzien+', '+(o.rodzaj??'bieg')+', '+km(o.metry)+' w tempie '+tempo(o.czas*1000/o.metry)+'.')
+  if(o)w.F('Trening tygodnia: '+o.dzien+', '+(o.rodzaj??'bieg')+', '+km(o.metry)+' w tempie '+tempo(tempoBiegu(o))+'.')
   if(f?.forma.stan==='policzona'&&f.forma.dzis)w.F('Forma: CTL '+lp(f.forma.dzis.ctl)+', TSB '+lp(f.forma.dzis.tsb)+'.')
   if(start)w.F('Przed nami: '+start.nazwa+', '+start.dzien+', za '+ile(dni(s.dzis,start.dzien),'dzień','dni','dni')+'.')
   w.F('Zakończenie: pytanie do słuchaczy o ich tydzień.')

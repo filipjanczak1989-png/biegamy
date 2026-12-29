@@ -15,13 +15,18 @@ const czesci=brakuje=>(nazwa,fn)=>{
     if(![403,404].includes(e.kod))brakuje.push(nazwa)
   }
 }
+const NAZWA_GRUPY={bieg:'Bieg',rower:'Rower',sila:'Trening siłowy'}
 const spotkanie=w=>({co:'konsultacja',id:w.id,wersja:w.wersja,dzien:w.dzien,godzina:godzina(w.od),koniec:godzina(w.od+w.minuty),minuty:w.minuty,nazwa:w.z?'Konsultacja · '+w.z:'Konsultacja z trenerem',forma:w.forma,stan:w.odwolal?'odwołana':'umówiona',...(w.odwolal?{odwolal:w.odwolal}:{}),...(w.zawodnik?{zawodnik:w.zawodnik}:{})})
 // Tydzień w jednej organizacji, tej, w której otwarto sesję.
 function tydzienTutaj(p,s,{od,koniec,teraz},{plan,starty,stanowiska,studio,konsultacje}){
   const wpisy=[],brakuje=[],tydzien=d=>d>=od&&d<=koniec,czesc=czesci(brakuje)
   czesc('plan',()=>{
     // Własny plan osoby, więc z opisem od trenera i z odcinkami. Do innej organizacji tej samej osoby idzie to samo, bo patrzy tylko ona.
-    for(const {id,data,typ,metry,minuty,stan,autor,opis,odcinki} of plan(p,s,{od}).jednostki)wpisy.push({co:'trening',id,dzien:data,godzina:null,nazwa:typ,metry:metry??null,minuty:minuty??null,stan,autor,...(opis?{opis}:{}),...(odcinki?{odcinki}:{})})
+    const t=plan(p,s,{od})
+    for(const {id,data,typ,metry,minuty,stan,autor,opis,odcinki,wykonanie:w} of t.jednostki)wpisy.push({co:'trening',id,dzien:data,godzina:null,nazwa:typ,metry:metry??null,minuty:minuty??null,stan,autor,...(opis?{opis}:{}),...(odcinki?{odcinki}:{}),
+      ...(w?.id?{zrobione:{metry:w.metry??null,sekundy:w.sekundy}}:{})})
+    // To, co zrobione, a nie było w planie, też należy do tygodnia. Bez tego bieg spoza planu widział trener, a jego autor nie.
+    for(const w of t.pozaPlanem??[])wpisy.push({co:'aktywnosc',id:w.dostawca+'/'+w.id,dzien:w.dzien,godzina:null,nazwa:w.rodzaj??NAZWA_GRUPY[w.grupa]??'Aktywność',metry:null,minuty:null,stan:'wykonany',zrobione:{metry:w.metry,sekundy:w.czas}})
   })
   czesc('starty',()=>{
     for(const w of starty(p,s,{}).starty)if(tydzien(w.dzien))wpisy.push({co:'start',id:w.id,dzien:w.dzien,godzina:null,nazwa:w.nazwa,metry:w.metry,stan:w.stan})
@@ -100,7 +105,7 @@ export function kalendarzOsoby(p,s,q,{inne=()=>[],...zrodla}){
     catch(e){if([401,403,409].includes(e.kod))return {wpisy:[],brakuje:[]};throw e}
   },praca?['trener','pracownik','zawodnik']:['zawodnik'])
   // Trening nie ma godziny, więc stoi na początku dnia, a start i zawody przed nim.
-  const kolej={start:0,zawody:0,wydarzenie:1,trening:2},wpisy=[tu,...dalej].flatMap(x=>x.wpisy),bez=w=>kolej[w.co]??3
+  const kolej={start:0,zawody:0,wydarzenie:1,trening:2,aktywnosc:2},wpisy=[tu,...dalej].flatMap(x=>x.wpisy),bez=w=>kolej[w.co]??3
   wpisy.sort((a,b)=>a.dzien<b.dzien?-1:a.dzien>b.dzien?1:bez(a)-bez(b)||(a.godzina??'').localeCompare(b.godzina??''))
   // Ta sama osoba może być trenerem i pracownikiem w jednym studiu. Zmiana albo zajęcia z obu ról to jeden wpis.
   const jeden=praca?wpisy.filter((w,i)=>!['zmiana','prowadze','indywidualny'].includes(w.co)||wpisy.findIndex(x=>x.id===w.id&&x.organizacja===w.organizacja&&['zmiana','prowadze','indywidualny'].includes(x.co))===i):wpisy

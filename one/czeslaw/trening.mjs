@@ -3,7 +3,7 @@
 // „nie widzę jednostki, która ma zapisane okrążenia”, chociaż miał przed sobą plan, dziennik i odczucie. Tu mówi to, co z nich wynika.
 // Zasady te same co wszędzie: każda liczba jest z danych, przypuszczenie jest nazwane przypuszczeniem, a punktem odniesienia są własne
 // wcześniejsze treningi osoby, nie tabele. Odczucia czyta wyłącznie we własnej rozmowie osoby i takiej odpowiedzi nie zapisuje.
-import {BIEGI,zPlanu as wDzienniku} from '../rodzaje.mjs'
+import {BIEGI,tempoBiegu,zPlanu as wDzienniku} from '../rodzaje.mjs'
 import {dataSlowami,naDzien,plaski,przesun,zasadaTreningu} from './lokalne.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 
@@ -43,7 +43,7 @@ const CO_POPRAWIC=/\b(co|nad czym|w czym)\b.*\b(popraw\w*|pracowac|robic lepiej|
 export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu}){
   const L=n=>({tresc:n,zrodlo:'lokalna'}),zTempem=w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0
   // Tempo zaokrąglamy, zanim policzymy różnicę. Człowiek odejmie to, co widzi na ekranie, i ma mu wyjść to samo.
-  const tempoW=w=>Math.round(1000*w.czas/w.metry),srednie=l=>Math.round(srednia(l)),wOstatnich=n=>n===1?'W jedynym wpisie':'W ostatnich '+n+' wpisach'
+  const tempoW=w=>Math.round(tempoBiegu(w)),srednie=l=>Math.round(srednia(l)),wOstatnich=n=>n===1?'W jedynym wpisie':'W ostatnich '+n+' wpisach'
   const nazwa=(w,j)=>j?.typ??(w.grupa==='bieg'?w.rodzaj?(['Spokojny','Długi'].includes(w.rodzaj)?w.rodzaj+' bieg':w.rodzaj):'Bieg':w.rodzaj??'Trening')
   const liczby=w=>[w.metry?km(w.metry):null,w.czas?czas(w.czas):null,zTempem(w)?tempo(tempoW(w)):null].filter(Boolean).join(', ')
 

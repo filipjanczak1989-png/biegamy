@@ -360,7 +360,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
   assert.deepEqual(pliki.sort(),['alarmy.mjs','bezpieczenstwo.mjs','dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontekst.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','odzew.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','poczatek.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wiedza.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
-  const OBLICZENIA={'sport.mjs':['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
+  const OBLICZENIA={'sport.mjs':['../rodzaje.mjs','../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs'],'watek.mjs':['../rodzaje.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
   while(kolejka.length){
     const adres=kolejka.pop()
     if(czyste.has(adres))continue

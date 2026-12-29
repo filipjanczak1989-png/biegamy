@@ -2,6 +2,7 @@ import {dzis,data,dodaj,poniedzialek} from './plan-zawodnika.mjs'
 import {wskazniki} from './nauka.mjs'
 import {okresy,podsumowanie,trend,SKALE} from './nauka-okresow.mjs'
 import {skrot,zestaw} from './rekordy.mjs'
+import {tempoBiegu} from './rodzaje.mjs'
 import {forma,obciazenie,tygodnie,profil,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE} from './forma.mjs'
 
 // Forma i analiza na tej samej stronie dziennika, którą osoba widzi w Dzienniku treningów. Trener dostaje wyłącznie okres swojej zgody.
@@ -110,7 +111,7 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[],teczkaOsoby
     const {cel,...reszta}=q??{},z=plan.strona(p,s,cel)
     wymagaj((klucze(reszta,'typ')||klucze(reszta,'typ','ile'))&&typeof reszta.typ==='string'&&reszta.typ.length<=40&&liczba(reszta.ile??4,1,20))
     const wzor=j=>JSON.stringify([j.typ,j.metry??null,j.minuty??null,j.budowa??j.odcinki??null]),l=z.wynik.jednostki.filter(j=>j.typ===reszta.typ&&j.stan==='wykonany'&&j.wykonanie?.dostawca).sort((a,b)=>a.data<b.data?1:-1).slice(0,reszta.ile??4)
-    return {typ:reszta.typ,wykonania:l.map(j=>({jednostka:j.id,data:j.data,plan:j.cel,opis:j.opis??null,taSama:wzor(j)===wzor(l[0]),wykonano:{dzien:j.wykonanie.dzien,metry:j.wykonanie.metry,sekundy:j.wykonanie.sekundy,tempo:j.wykonanie.metry>=100?Math.round(j.wykonanie.sekundy/j.wykonanie.metry*1000):null,procent:j.wykonanie.procent}})),
+    return {typ:reszta.typ,wykonania:l.map(j=>({jednostka:j.id,data:j.data,plan:j.cel,opis:j.opis??null,taSama:wzor(j)===wzor(l[0]),wykonano:{dzien:j.wykonanie.dzien,metry:j.wykonanie.metry,sekundy:j.wykonanie.sekundy,tempo:j.wykonanie.metry>=100?Math.round(tempoBiegu({...j.wykonanie,czas:j.wykonanie.sekundy})):null,procent:j.wykonanie.procent}})),
       ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
   function zapiszRekord(p,s,q){
