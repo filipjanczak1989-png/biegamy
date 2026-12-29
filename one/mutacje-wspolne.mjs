@@ -351,7 +351,7 @@ const lista=[
   ["platforma.mjs","      wymagaj(typ!=='wypiszMnie'||!z.data||z.data>=warszawa.format(zegar()),409)\n","",'cykl.test.mjs'],
   // Śmieci w żądaniu to odmowa, a nie błąd serwera.
   ["heritage/magazyn.mjs","typeof id==='string'||id==null&&!['blok',","typeof id==='string'||id==null||!['blok',",'odpornosc-polecen.test.mjs'],
-  ["serwer.mjs",",...publicznie.arkusze()]","]",WY],
+  ["serwer.mjs",",...publicznie.arkusze()","",WY],
   ["convergence/powrot.html",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
   ["convergence/dokumenty.mjs",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
   ["design3/one.css",'@import url("./sport.css");\n',"",WY],
