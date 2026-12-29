@@ -12,7 +12,7 @@ ANG=r'January|February|March|April|June|July|August|September|October|November|D
 SKROT=r'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Mon|Tue|Wed|Thu|Fri|Sat|Sun'
 ZASADY=[('data dla komputera',re.compile(r'(?<![\d-])20\d\d-\d\d-\d\d(?!\d)')),('godzina AM/PM',re.compile(r'\d ?[AaPp]\.?[Mm]\b\.?(?!\w)')),
   ('data amerykańska',re.compile(r'\b(?:0?[1-9]|1[0-2])/(?:0?[1-9]|[12]\d|3[01])/(?:20)?\d\d\b')),('angielska nazwa',re.compile(r'\b(?:'+ANG+r')\b|\b(?:'+SKROT+r')\.? \d|\d (?:'+SKROT+r')\b')),
-  ('kropka zamiast przecinka',re.compile(r'\b\d+\.\d+ ?(?:km|kg|m|min|%|l|g)\b(?!/)'))]
+  ('kropka zamiast przecinka',re.compile(r'\b\d+\.\d+ ?(?:km|kg|m|min|%|l|g)\b(?!/)|^\d+\.\d$'))]
 POMIN=re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń|Odłącz|Zakończ|Drukuj)')
 # Teksty, które wpisał człowiek albo które są nazwą pliku, zostają takie, jakie są.
 WYJATKI=re.compile(r'\.(?:gpx|fit|tcx|zip|json)\b|Git [0-9a-f]{12}',re.I)

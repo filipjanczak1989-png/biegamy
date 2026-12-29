@@ -73,7 +73,7 @@ export async function otworz({scena,pas,api,port,idz}){
  const wybrane=()=>{const l=(p.sciana||'').split(',');return [...m.medale].sort((a,b)=>(l.includes(a.b.id)?l.indexOf(a.b.id):999)-(l.includes(b.b.id)?l.indexOf(b.b.id):999))}
  function liczby(a,l=m.lista){
   const z=licz(l),r=box(a,'stats')
-  for(const [k,v] of [['Dystans',z.m&&km(z.m)],['Treningi',z.ile],['Aktywne dni',z.dni.size],['Godziny',z.s&&Math.round(z.s/360)/10],['Starty',z.starty],['Medale One',l===m.lista&&m.medale.length],['Lata z wpisami',l===m.lista&&m.lata.length]]){
+  for(const [k,v] of [['Dystans',z.m&&km(z.m)],['Treningi',z.ile],['Aktywne dni',z.dni.size],['Godziny',z.s&&(Math.round(z.s/360)/10).toLocaleString('pl-PL')],['Starty',z.starty],['Medale One',l===m.lista&&m.medale.length],['Lata z wpisami',l===m.lista&&m.lata.length]]){
    if(v){const c=box(r,'stat');el(c,'b',v);el(c,'small',k)}
   }
   if(!z.ile)t(a,'Każda historia ma swój początek. Dodaj trening do dziennika.')

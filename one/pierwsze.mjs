@@ -543,10 +543,40 @@ function uproscPlan(ekran,idz){
  // Pełny edytor zachowuje oryginalne elementy i ich stan. Nie rozpoznajemy akcji po napisach.
  const panel=el(ekran,'div','','pf-daty')
  linki.after(panel)
- const wybor=el(panel,'select','','pf-dzien')
- wybor.setAttribute('aria-label','Dzień tygodnia')
- wybor.onchange=()=>pas()[wybor.selectedIndex]?.click()
+ // Cały tydzień naraz, tak jak w pierwszym BiegaMy: co, ile i czy zrobione. Dotknięcie otwiera dzień pod listą.
  const dni=el(panel,'div','','pf-tygodnie')
+ const tydzien=el(panel,'ol','','pf-tydzien')
+ tydzien.setAttribute('aria-label','Plan tygodnia')
+ function lista(){
+   const wierszeDni=[...spis.querySelectorAll('[data-dzien]')]
+   tydzien.replaceChildren()
+   for(const [i,b] of pas().entries()){
+     const [data,...reszta]=b.getAttribute('aria-label').split(' · '),[skrot,nr]=data.split(' ')
+     const calosc=reszta.join(' · '),stan=/(?:, )?(w planie|zrobion\p{L}*|wykonan\p{L}*|częściowo|pominięt\p{L}*|niewykonan\p{L}*|bez planu)\.?$/iu.exec(calosc)
+     const tresc=(stan?calosc.slice(0,stan.index):calosc).replace(/[.,\s]+$/,'')
+     const w=el(el(tydzien,'li'),'button')
+     w.type='button'
+     w.dataset.dzienTygodnia=wierszeDni[i]?.dataset.dzien??''
+     w.setAttribute('aria-label',b.getAttribute('aria-label'))
+     w.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='true'))
+     if(wierszeDni[i]?.hasAttribute('data-dzis'))w.setAttribute('aria-current','date')
+     const kiedy=el(w,'span','','pf-kiedy')
+     el(kiedy,'b',skrot);el(kiedy,'span',nr)
+     // Najpierw to, po co się tu zagląda: rodzaj i ile. Szczegóły w jednej linii pod spodem, całość po dotknięciu.
+     const [rodzaj,ile,...opis]=tresc.split(' · '),co=el(w,'span','','pf-co')
+     el(co,'b',tresc?[rodzaj,ile].filter(Boolean).join(' · '):'Wolne')
+     if(opis.length)el(co,'span',opis.join(' · '))
+     if(!tresc)w.dataset.wolne=''
+     const s=stan?.[1].toLowerCase()??''
+     const napis=!tresc||s==='bez planu'?'':/^(?:zrobion|wykonan)/.test(s)?'✓ zrobione':s==='w planie'?'':s
+     if(napis)el(w,'small',napis).dataset.stan=/^✓/.test(napis)?'tak':'nie'
+     w.onclick=()=>{
+       pas()[i]?.click()
+       for(const x of tydzien.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===w))
+       dzien()?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+     }
+   }
+ }
  const skok=ile=>{
    const cel=ile?przesunDate(dzien().dataset.dzien,ile):undefined
    return idz(PLAN,cel)
@@ -565,13 +595,7 @@ function uproscPlan(ekran,idz){
  wiecej.setAttribute('aria-describedby',opis.id)
  function rozwin(tak){
    if(!tak){
-     wybor.replaceChildren()
-     for(const b of pas()){
-       const opis=b.getAttribute('aria-label')
-       const opcja=el(wybor,'option',opis.split(' · ')[0])
-       opcja.setAttribute('aria-label',opis)
-       opcja.selected=b.getAttribute('aria-pressed')==='true'
-     }
+     lista()
      for(const blok of ekran.children){
        if(blok.matches('section.zapis,details.reczny')||blok.querySelector('.s4-kontakt')||
          blok.matches('.wiersz')&&blok.querySelector('h2'))blok.dataset.plan='pelny'

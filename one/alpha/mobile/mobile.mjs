@@ -29,6 +29,7 @@ panel.before(gora)
 function ustawPasek(){
   const wazny=Boolean(oferta||nieudana||wgrywam)
   if(wazny===(panel.previousSibling===gora))return
+  panel.toggleAttribute('data-gora',wazny)
   if(wazny)gora.after(panel)
   else document.querySelector('main')?.after(panel)
 }
@@ -295,7 +296,8 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   blok.id='one-plan'
   blok.innerHTML='<summary>Plan bez internetu</summary><div></div><p role="status"></p><section hidden></section>'
   blok.hidden=true
-  stan.after(blok)
+  // Ustawienie, a nie wiadomość: stoi na dole ekranu Ja i nie zabiera miejsca nad każdym innym.
+  document.querySelector('main')?.after(blok)
   const [naglowek,opcje,komunikat,kopia]=blok.children
   let sesja=null,numer=0,trwa=false,widok=null
   // Nie przechowuj danych treningowych ani numerów wersji po zamknięciu sesji.
