@@ -38,3 +38,27 @@ export async function zapas(){
   return pliki.length
  }catch{return false}
 }
+
+// Odczyt wyłącznie sterowanego przez Centrum okna, bez historii, pytań i treści formularzy.
+export function porownajOkno(k,meta,m){
+ return !!k&&!!meta&&!!m&&/^[a-f0-9]{40}$/.test(k.sha)&&k.sha===k.klient&&k.sha===k.serwer&&
+   k.sha===m.sha&&m.sha===meta.sha&&k.version===m.version&&k.api===m.api&&Number(meta.api)===m.api&&
+   !!k.build&&k.build===m.build&&m.build===meta.build&&k.nawigacja===meta.nawigacja&&
+   Number.isFinite(k.nawigacja)&&meta.sw===true
+}
+export async function odczytOkna(w){
+ const k=w.weryfikacja
+ if(!k?.kontrola)return k
+ const teraz=Date.now()
+ if(k.odczyt&&teraz-k.odczyt<12000)return k
+ try{
+  const meta=await w.js(`({...document.querySelector('meta[name=one-alpha]')?.dataset,nawigacja:performance.timeOrigin,
+    sw:navigator.serviceWorker?.controller?.scriptURL===location.origin+'/one-sw.js',
+    szer:innerWidth,wys:innerHeight,tryb:matchMedia('(display-mode: standalone)').matches})`)
+  const m=await (await fetch('http://127.0.0.1:'+k.port+'/alpha/release',{redirect:'error',signal:AbortSignal.timeout(3500)})).json()
+  const zgodne=porownajOkno(k,meta,m)
+  const n=zgodne?(await w.cdp('Runtime.evaluate',{expression:'('+zapas.toString()+')()',awaitPromise:true,returnByValue:true})).result.value:false
+  Object.assign(k,{odczyt:teraz,aktualne:zgodne&&n>0,zapas:n||false,szer:meta.szer,wys:meta.wys,standalone:meta.tryb})
+ }catch{Object.assign(k,{odczyt:teraz,aktualne:false,zapas:false})}
+ return k
+}

@@ -1,4 +1,5 @@
-import {zapas} from './dowody.mjs'
+import {statSync as statPliku} from 'node:fs'
+import {zapas,odczytOkna} from './dowody.mjs'
 import {potwierdzSerwer} from './kontrola-wydania.mjs'
 import {info,sprawdzBiezace} from './rejestr.mjs'
 import archiwum from './archiwum-one.json' with {type:'json'}
@@ -324,7 +325,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
             if(!id||createHash('sha256').update((await w.cdp('Debugger.getScriptSource',{scriptId:id})).scriptSource).digest('hex')!==m.files['/genesis.mjs'])throw Error('Zasoby logowania Alpha')
           }finally{await w.cdp('Debugger.disable')}
           w.alpha={m,pref}
-          w.weryfikacja={kontrola,klient:meta.sha,sha:shaOne,serwer:m.sha,build:m.build,api:m.api,version:m.version,czas:Date.now(),sw:await w.js("navigator.serviceWorker?.controller?.scriptURL===location.origin+'/one-sw.js'")}
+          w.weryfikacja={kontrola,przygotowano:statPliku(join(domAlpha,'rejestr.json')).mtimeMs,klient:meta.sha,sha:shaOne,serwer:m.sha,build:m.build,api:m.api,version:m.version,czas:Date.now(),sw:await w.js("navigator.serviceWorker?.controller?.scriptURL===location.origin+'/one-sw.js'")}
         }else{
         const lokalny=readFileSync(join(dir,'one/convergence/centrum.mjs'))
         const plik=new URL('/genesis.mjs',adres)
@@ -416,6 +417,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
           Object.assign(w.weryfikacja,audio.result.value,{vosk})
           if(!alpha)w.weryfikacja.voice=await w.js('globalThis.BM_GLOS_LOKALNY?.wersja')
           w.weryfikacja.port=new URL(adres).port
+          if(alpha)w.weryfikacja.nawigacja=await w.js('performance.timeOrigin')
           w.weryfikacja.polityka=await w.js("document.featurePolicy?.allowsFeature('microphone')")
           w.weryfikacja.zgoda=(await w.cdp('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:"navigator.permissions.query({name:'microphone'}).then(p=>p.state).catch(()=>'unknown')"})).result.value
           if(!w.weryfikacja.glos||!alpha&&w.weryfikacja.voice!=='3970ef402273b609bfc28e0f3e7e16aab5786ff3')throw Error('Niezgodny adapter')
@@ -483,5 +485,5 @@ export function laboratorium(profil,test=false,atleta=false,world=false,cofnij=f
       return {id:dziecko.pid+'-'+wynik.czas,czasy,blad:bledy.includes(wynik.blad)?wynik.blad:null}
     }catch{return null}
   }
-  return {glos,wersja:()=>okno?.weryfikacja??null,otworz,zamkniete,paczka,zatrzymaj,zajete:()=>!!dziecko,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
+  return {glos,odczytaj:()=>okno?odczytOkna(okno):null,wersja:()=>okno?.weryfikacja??null,otworz,zamkniete,paczka,zatrzymaj,zajete:()=>!!dziecko,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
 }

@@ -2,7 +2,7 @@ let odsluch=null
 const $=id=>document.getElementById(id)
 const stan=document.querySelector('meta[name=sesja]').content
 const nazwy=['One PWA','Archiwalne Live','Integracja One','Cloud Lab','Convergence']
-const data=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})
+const data=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short',hour12:false})
 let labRev=0,rev=0,wTrakcie=false
 function wiersz(t,opis,kolor=''){
   const d=document.createElement('div'),c=document.createElement('code')
@@ -22,7 +22,11 @@ function widok(s){
   const kand=reg?.lista.find(w=>w.sha===reg.kandydat)
   const wybrane=reg?.lista.find(w=>w.sha===s.produkt.sha)
   const pokaz=s.produkt.wybor&&!!kand&&!s.produkt.live&&!['zmiana','blokada'].includes(s.produkt.glowa)
-  $('alpha-ii').hidden=$('kandydat-ii').hidden=!pokaz
+  const pakiet=$('pakiet-one')
+  pakiet.hidden=!pokaz||s.produkt.pakiet||s.produkt.glowa==='offline'
+  pakiet.dataset.sha=kand?.sha??''
+  pakiet.textContent='Przygotuj do oceny '+(kand?.wersja??'')
+  $('alpha-ii').hidden=$('kandydat-ii').hidden=!pokaz||!s.produkt.pakiet
   $('alpha-ii').textContent='Kandydat do oceny'+(kand?' · '+kand.wersja:'')
   if(reg?.wyjatek&&!s.produkt.live)$('produkt').textContent='URUCHOM BIEGAMY · TYLKO PRÓBA'
   if((brak||['zmiana','blokada'].includes(s.produkt.glowa))&&!s.produkt.live)$('produkt').hidden=$('produkt-kasia').hidden=true
@@ -51,6 +55,16 @@ function widok(s){
   }
   const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
   $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
+  $('zgodnosc').textContent=''
+  const bad=k?.kontrola && (k.aktualne!==true||k.sha!==s.produkt.sha||Date.now()-k.odczyt>45000)
+  $('stan-one').textContent=(bad?'Nie udało się potwierdzić zgodności wersji BiegaMy. ':k?.aktualne?'Okno i serwer są zgodne. ':'')+
+    (kand?'Do oceny '+kand.wersja+'. ':reg&&!reg.kandydat?'Brak nominowanego kandydata. ':'')+
+    (dev&&reg&&dev.wersja!==reg.wersja?'Zespół pracuje nad '+dev.wersja+'. To osobna wersja.':'')
+  $('warstwy').textContent='Centrum na dysku przy starcie · '+(stanowisko.centrum??'—')+
+    ' · Wybrano '+(s.produkt.sha||'—')+(k?.przygotowano?' · Lokalny manifest z '+data(k.przygotowano)+'. ':' · Data instalacji One niepotwierdzona. ')+
+    (k?.kontrola?'Serwer '+k.serwer+' · klient '+k.klient+' · manifest One '+k.version+' · build '+k.build+
+    ' · API '+k.api+' · Voice '+k.voice+' · okno '+(k.szer??'—')+' × '+(k.wys??'—')+' · '+(k.standalone?'tryb standalone':'okno przeglądarki')+' · kontrola '+(k.odczyt?data(k.odczyt):'—'):'Brak bieżącego odczytu klienta.')+
+    (s.produkt.druga&&reg?' Po zakończeniu próby wróć do '+reg.wersja+' w odrębnym katalogu.':' Brak potwierdzonego starszego wydania dla tych danych.')
   $('zgodnosc').textContent=''
   if(k?.kontrola)$('zgodnosc').textContent=(k.ponowiono?'Odświeżono pierwszy odczyt po konflikcie. ':'')+k.kontrola+' · serwer '+k.serwer.slice(0,8)+' · Chrome '+k.klient.slice(0,8)+(k.zapas?' · zgodne pliki zapasowe PWA '+k.zapas:' · Nie udało się potwierdzić zgodności wersji BiegaMy. Sprawdź aktualizacje w One po zapisaniu pracy. Zamknij One i otwórz ponownie. Nie czyść danych witryny.')
   const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',audio:'Odbiór audio w Chrome',mowa:'Początek mowy',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',final:'Tekst do wysłania',zwolniono:'Zwolnienie urządzenia',klik:'Przekazanie do formularza',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',wyswietlono:'Dymek gotowy',wyborPL:'Wybrano polski głos',wymowa:'Przygotowano wymowę',zleconoTTS:'Zlecono odczyt',synteza:'Synteza rozpoczęta',koniecTTS:'Koniec syntezy',ucho:'Odsłuch potwierdzony osobiście'}
@@ -163,7 +177,7 @@ function widok(s){
   }
   if(s.produkt.live){
     for(const id of ['wspolne','wejscia','gc','mirror-m1','hpl','wieslaw','rozmowa','jezioro','silownia','flagship'])if($(id))$(id).hidden=true
-    $('dowod').textContent=s.produkt.klient?.sha?'One · '+s.produkt.sha.slice(0,8)+' · '+nazwa+' · serwer i klient zgodne':'Sprawdzam Product First…'
+    $('dowod').textContent=bad?'Nie udało się potwierdzić zgodności wersji BiegaMy.':k?.aktualne?'One · '+k.version+' · serwer i klient zgodne':'Sprawdzam Product First…'
     $('status').textContent=nazwa+' · '+s.produkt.sha.slice(0,8)+' · zamknij okno One przed zmianą wydania'
   }else $('status').textContent='Centrum online · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''
@@ -207,7 +221,8 @@ function widok(s){
 }
 let sesjaQA=false
 async function wykonaj(akcja,cicho=false){
-  if(sesjaQA&&['produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-kasia','alpha-ii-vosk','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
+  if(akcja==='pakiet-one'&&!confirm($('pakiet-one').textContent+'? Utworzę osobną kopię z danymi przykładowymi. Wydanie bieżące pozostanie bez zmian.'))return
+  if(sesjaQA&&['pakiet-one','produkt','produkt-kasia','wersja-one','alpha-ii','alpha-ii-kasia','alpha-ii-vosk','alpha-ii-okno','para-filip','para-kasia'].includes(akcja)){ $('zaawansowane').open=true; $('janusz-koniec').scrollIntoView({block:'center'});alert('Zakończ próbę i zamknij bezczynny panel Janusza przed otwarciem One.');return }
   if(akcja==='janusz-full'&&!confirm('Pełna próba obciąży komputer. Uruchomić teraz, gdy nikt nie korzysta z One?'))return
   if(wTrakcie)return
   if(akcja==='stop-hpl'&&!confirm('Zamknąć lustro? Najpierw pobierz raport.'))return
@@ -217,9 +232,9 @@ async function wykonaj(akcja,cicho=false){
   const msg=$('komunikat')
   wTrakcie=true
   const btn=document.querySelectorAll('button:not(#odsluchaj):not(#ucisz)')
-  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wieslaw','nowa-rozmowa','flagship','rozmowa','wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
+  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='pakiet-one'?'Sprawdzam nominację i przygotowuję dane przykładowe. Może to potrwać kilka minut…':akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wieslaw','nowa-rozmowa','flagship','rozmowa','wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
   try{
-    const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev),'X-Lab':String(labRev),'X-Wydanie':$('wybor-lab').value}})
+    const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Kandydat':$('pakiet-one').dataset.sha??'','X-Rev':String(rev),'X-Lab':String(labRev),'X-Wydanie':$('wybor-lab').value}})
     if(!r.ok&&akcja==='hpl')throw Error('Sprawdź wersję HPL, pliki modelu i zakończ poprzednią sesję.')
     if(!r.ok&&akcja==='pomiar')throw Error('Brak pełnej próbki. Uruchom trening nad jeziorem, utrzymaj widoczność okna i sprawdź pauzę.')
     if(!r.ok&&akcja==='przygotuj')throw Error('Przygotowanie przerwane. Sprawdź nominację, miejsce na dysku i kompletność kopii. Wybór pozostał bez zmian.')
@@ -228,7 +243,7 @@ async function wykonaj(akcja,cicho=false){
     if(!r.ok&&[422,423].includes(r.status)&&['wieslaw','nowa-rozmowa','flagship','rozmowa','recepcja','stanowiska','podcast','next','lustro','wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
       throw Error('Start zatrzymany. Sprawdź kopię wydania, Chrome i inne otwarte okna. Kliknij „Wykonaj diagnostykę”, aby odblokować ręczny start.')
     }
-    if(!r.ok)throw Error(({507:'Za mało pamięci dla Vosk. Zamknij zbędne karty lub wybierz próbę Chrome.',409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
+    if(!r.ok)throw Error(({507:'Za mało pamięci. Spróbuj ponownie po zakończeniu bieżącej pracy.',409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
     const s=await r.json()
     widok(s)
     if(akcja==='diagnostyka'){$('zaawansowane').open=true;$('glos-test').open=true;$('wynik').open=true}

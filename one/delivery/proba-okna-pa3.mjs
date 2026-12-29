@@ -42,10 +42,11 @@ const lab=laboratorium(process.env.LOCALAPPDATA,true,'produkt',false,false,kandy
 try{
  const {cdp,js,czekaj}=await lab.otworz(osoba==='kasia'?osoba:undefined)
  await wait(1300)
- const {serwer,klient,kontrola,sw,zapas,ponowiono}=lab.wersja()
- console.log({serwer,klient,kontrola,sw,zapas,ponowiono,ms:Date.now()-start,freeMiB:Math.round(freemem()/1048576)})
+ const {serwer,klient,kontrola,sw,zapas,ponowiono,aktualne,pl,pakiet,zgoda,polityka,vosk}=await lab.odczytaj()
+ console.log({serwer,klient,kontrola,sw,zapas,ponowiono,aktualne,pl,pakiet,zgoda,polityka,vosk,ms:Date.now()-start,freeMiB:Math.round(freemem()/1048576)})
  await cdp('Page.stopScreencast')
  console.log(await js(`(window.koniecProby=true,{klatki:window.klatki??null,staryPanel:window.staryPanel??null,identity:document.documentElement.hasAttribute('data-identity'),nav:document.querySelector('.pf-nav [aria-current]')?.innerText})`))
+ if(!aktualne||!sw||!zapas||!kontrola||serwer!==klient)throw Error('Nie potwierdzono zgodności okna')
  if(!n)throw Error('Brak klatek')
  const widok=async()=>console.log(await js(`[...document.querySelectorAll('main button,main h1,main h2')].filter(x=>x.offsetWidth).map(x=>x.innerText.trim()).filter(x=>x.length<45).slice(0,20)`))
  const klik=async t=>{

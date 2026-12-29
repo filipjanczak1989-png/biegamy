@@ -1,3 +1,4 @@
+import {przygotujNominacje,przygotowany} from './nominacja-pa3.mjs'
 import {raport} from './dowody.mjs'
 import {stanowisko,pamiec} from './stanowisko.mjs'
 import {info,repo,ref,stanKanalu} from './rejestr.mjs'
@@ -91,7 +92,12 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   let produkt=laboratorium(profil,probaOkien,'produkt')
   let telefonTest=null,domInfo=null
   let glowa=null
-  async function sprawdzKanal(){
+  let wToku
+  function sprawdzKanal(){
+    wToku??=pobierzRejestr().finally(()=>{wToku=null})
+    return wToku
+  }
+  async function pobierzRejestr(){
     await promisify(execFile)('git',['fetch','--no-tags','--no-write-fetch-head','https://github.com/filipjanczak1989-png/biegamy.git','refs/heads/codex/claudius-master-integration:'+ref],{cwd:repo,windowsHide:true,timeout:25000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}})
     try{return stanKanalu()}catch{return 'blokada'}
   }
@@ -171,7 +177,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {...komputer,telefonTest,domInfo,produkt:{doctor:raport(profil,aktywny),gotowosc:diagnostyka,ram:pamiec(),rejestr:info,sha:aktywny,alpha:personal&&aktywny===produktSha,druga:!!shaII&&aktywny===shaII,wybor:personal,glowa,panelQA:qa.aktywny(),qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...komputer,telefonTest,domInfo,produkt:{pakiet:!!info?.kandydat&&przygotowany(profil),doctor:raport(profil,aktywny),gotowosc:diagnostyka,ram:pamiec(),rejestr:info,sha:aktywny,alpha:personal&&aktywny===produktSha,druga:!!shaII&&aktywny===shaII,wybor:personal,glowa,panelQA:qa.aktywny(),qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,aktywny),live:produkt.dziala(),klient:await produkt.odczytaj()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
@@ -280,6 +286,13 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         case '/kanal':
           try{glowa=await sprawdzKanal()}catch{glowa='offline'}
           break
+        case '/pakiet-one':
+          if(!personal||produkt.zajete()||zajete()||qa.aktywny()||plan.stan().trwa||glowa==='offline')return res.writeHead(409).end()
+          glowa=await sprawdzKanal().catch(()=>'offline')
+          if(glowa==='offline')return res.writeHead(503).end()
+          if(glowa!==info?.sha)return res.writeHead(409).end()
+          await przygotujNominacje(profil,req.headers['x-kandydat'])
+          break
         case '/alpha-ii-kasia':
         case '/alpha-ii':
         case '/alpha-ii-vosk':
@@ -349,13 +362,18 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       res.end(JSON.stringify(await diagnoza()))
     }catch(e){
       if(/Manifest Alpha|Niezgodny klient|Zasoby logowania|Błąd składnika|One nie odpowiada wybranemu/.test(e.message))return res.writeHead(412,{'Content-Type':'text/plain; charset=utf-8'}).end('Nie udało się potwierdzić zgodności wersji BiegaMy.')
+      if(e.code==='RAM')return res.writeHead(507).end()
       if(e.code==='REJESTR')return res.writeHead(412,{'Content-Type':'text/plain; charset=utf-8'}).end(e.message)
       res.writeHead(e.code==='NIEPELNE'?424:e.code==='WSTRZYMANO'?423:e.code==='EEXIST'?409:422).end()
     }finally{blokada=false}
   })
   const adres=url(await nasluch(http,0))
   if(profil===process.env.LOCALAPPDATA){
-    const sprawdz=()=>plan.sprawdz()
+    const sprawdz=async()=>{
+      if(personal&&!probaOkien&&!blokada&&!qa.aktywny()&&!produkt.zajete()&&!zajete()&&!plan.stan().trwa)
+        glowa=await sprawdzKanal().catch(()=>'offline')
+      return plan.sprawdz()
+    }
     void sprawdz()
     const cykl=setInterval(sprawdz,60*60*1000)
     cykl.unref()

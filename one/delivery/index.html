@@ -8,11 +8,12 @@
 <script src="/app.js" defer></script>
 <header><div class="wrap"><div class="marka"><img src="/logo.png" width="38" height="38" alt=""> Biega<span>My</span><em>ONE</em></div><div id="status">Sprawdzam połączenie…</div></div></header>
 <main class="wrap">
-<div class="gora"><h1>BiegaMy Centrum</h1><button id="stan">DIAGNOSTYKA</button></div>
+<div class="gora"><h1>BiegaMy Centrum</h1><button id="stan">Stan aplikacji</button></div>
 <p role="status" id="komunikat">Weryfikuję pliki…</p>
 <section class="rc"><div><strong id="produkt-nazwa">BiegaMy One</strong><p id="produkt-stan">Filip · zawodnik</p></div><div><button hidden class="glowny wielki" id="produkt">URUCHOM BIEGAMY</button><button id="produkt-kasia" hidden>Kasia · zawodniczka</button></div></section>
-<section class="karta"><button id="alpha-ii" hidden>Kandydat do oceny</button> <button id="polacz">POŁĄCZ TELEFON</button> <button id="kanal">SPRAWDŹ AKTUALIZACJE</button>
-<p id="kanal-stan" role="status"></p><div id="dom" hidden><strong>Połączenie domowe · Wi-Fi wyłączone w bramie</strong><p id="dom-info" role="status"></p><button id="dom-sprawdz">Sprawdź DNS i certyfikat</button>
+<section class="karta"><button id="alpha-ii" hidden>Kandydat do oceny</button> <button id="polacz">Telefony Filipa i Kasi</button> <button id="kanal">SPRAWDŹ AKTUALIZACJE</button>
+<p id="stan-one" role="status"></p><details><summary>Pomoc</summary><p>Uruchom BiegaMy otwiera próbę Filipa. Kasia wybiera swój profil po zamknięciu okna One. Korzystaj tylko z danych przykładowych.</p><p>Numer na stronie dotyczy otwartego One. Nowsze zmiany zespołu czekają na osobny odbiór. Przy różnicy wersji zapisz pracę, zamknij tylko okno One i otwórz je ponownie. Nie usuwaj danych przeglądarki.</p><p>Telefony Filipa i Kasi → Moje urządzenia zawiera instrukcję instalacji. Zaczekaj na odblokowanie bezpiecznego parowania.</p></details>
+<p id="kanal-stan" role="status"></p><div id="dom" hidden><strong>POŁĄCZ TELEFON · dostęp domowy jeszcze wyłączony</strong><p id="dom-info" role="status"></p><button id="dom-sprawdz">Sprawdź DNS i certyfikat</button>
 <details><summary>Moje urządzenia · Filip i Kasia</summary>
 <p>Filip i Kasia · brak potwierdzonego połączenia i wersji telefonu. Parowanie zablokowane do odbioru bramy. Nie instaluj certyfikatów.</p>
 <ol><li>Po odblokowaniu wybierz swoje konto. Poczekaj na potwierdzenie serwera i HTTPS.</li>
@@ -26,7 +27,7 @@
 <p id="para-wynik" role="status"></p></div></section>
 <details class="karta" id="zaawansowane"><summary>Zaawansowane · wersje, laboratoria i diagnostyka</summary>
 <section><h2>Wydania One</h2>
-<p id="gotowosc"></p><p id="zgodnosc"></p><p id="info-rejestr"></p><div id="kandydat-ii" hidden><button id="alpha-ii-kasia">Kandydat · Kasia</button>
+<p id="warstwy"></p><p id="gotowosc"></p><p id="zgodnosc"></p><p id="info-rejestr"></p><button id="pakiet-one" hidden>Przygotuj nominację</button><div id="kandydat-ii" hidden><button id="alpha-ii-kasia">Kandydat · Kasia</button>
 <button id="alpha-ii-vosk">Kandydat · polski głos offline (Vosk)</button>
 
 <button id="alpha-ii-okno">Kandydat · okno aplikacji</button></div><button id="wersja-one" hidden></button><p>Każde wydanie zachowuje własne dane. Wybór obowiązuje do zamknięcia Centrum.</p><details id="glos-test"><summary>Sprawdź głos Wiesława</summary>
@@ -47,7 +48,7 @@
 <p id="info-wspolne">Studio, ludzie i dziesięć tygodni historii. Dane zmyślone.</p></div>
 <button class="drugorzedny" id="wspolne">Poprzednie wydanie One</button></section>
 <section><div><strong>HUMAN PERFORMANCE LAB · M4</strong><p id="hpl-stan">20 przysiadów · bez zapisu do One</p></div>
-<button class="glowny" hidden id="hpl">🪞 VISUAL MIRROR — TRENING Z WIESŁAWEM</button>
+<button class="drugorzedny" hidden id="hpl">🪞 VISUAL MIRROR — TRENING Z WIESŁAWEM</button>
 <button id="stop-hpl" hidden>Zakończ trening i zamknij lustro</button></section>
 <section><div><h2>Grand Convergence III · kandydat</h2><p id="gc-opis">Oddzielna próba laboratoryjna</p></div>
 <button id="gc" hidden>Otwórz GC III</button><button id="stop-gc" hidden>Zakończ próbę GC III</button></section>

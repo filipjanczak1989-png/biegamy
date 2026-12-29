@@ -28,3 +28,15 @@ test('Cache Storage · zgodność treści, niepełna kopia i oczekujący pracown
  c.match=async()=>undefined
  assert.equal(await go(),false)
 })
+
+import {porownajOkno} from './dowody.mjs'
+test('Stare okno, ponowna nawigacja, build, API i SW wymagają ponownego potwierdzenia',()=>{
+ const sha='1'.repeat(40)
+ const k={sha,serwer:sha,klient:sha,nawigacja:11,api:1,version:'1.0.2',build:'b'}
+ const meta={...k,sw:true}
+ assert.equal(porownajOkno(k,meta,k),true)
+ for(const x of [{sha:'2'.repeat(40)},{sw:false},{build:'c'},{api:2},{nawigacja:12}]){
+  assert.equal(porownajOkno(k,{...meta,...x},k),false)
+ }
+ assert.equal(porownajOkno(k,meta,{...k,version:'1.3.1'}),false)
+})
