@@ -54,7 +54,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  const skrotWorld=p=>{
    if(jezioro)btn(p,'World · '+jezioro.oznaczenie,()=>idz('World')).dataset.drzwi='jezioro'
  }
- let dzien,aktywny,ostatni=DOM,wybranyDzien
+ let dzien,aktywny,ostatni=DOM,wybranyDzien,sprawdzenieSzkicu
  // Dni zostają tylko w pamięci bieżącego konta. Historia ma wyłącznie numer kroku.
  const terminy=new Map(),powroty=new Map()
  // Historia przeglądarki nie zawiera filtrów, nazw osób ani identyfikatorów wpisów.
@@ -157,8 +157,8 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    })
    inne('Rower, siła i inne','[data-wpis="inny"]')
    inne('Spacer','[data-wpis="inny"]').dataset.spacer='tak'
-   el(opcje,'small','Skan ze zdjęcia · niedostępny','dr-ocr')
    if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
+   el(opcje,'small','Skan ze zdjęcia · niedostępny','dr-ocr')
    // Zapis odtwarza ekran dnia i usuwa dialog. Podsumowanie należy do nowego widoku.
    wpisReczny(okno,async()=>(await api('porownaj')).wersja,{
      el,przycisk,lista,api,odswiez:pokaz,poZapisie:()=>root.querySelector('.pf-view'),
@@ -200,7 +200,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      })
    }
    const zegar=el(czasStartu.parentElement,'small')
-   const pokazCzas=()=>{zegar.textContent=czasStartu.value?'Polska · '+czasStartu.value:'Czas w Polsce'}
+   const pokazCzas=()=>{zegar.textContent=czasStartu.type==='text'?'Format 24 h · GG:MM':'Czas w Polsce'}
    for(const pole of [czasStartu,czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',pokazCzas)
    pokazCzas()
    const rzad=okno.querySelector('.reczny .wiersz')
@@ -369,7 +369,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    // Bieg wpisany, a nie zapisany: po utracie sieci, zamknięciu aplikacji albo rozładowaniu telefonu czeka tutaj.
    if(document.documentElement.hasAttribute('data-beta')){
      const miejsce=el(widok,'div')
-     import('/szkic.mjs').then(m=>m.niedokonczony(api)).then(bieg=>{
+     sprawdzenieSzkicu=import('/szkic.mjs').then(m=>m.niedokonczony(api)).then(bieg=>{
        if(!bieg||!miejsce.isConnected)return miejsce.remove()
        miejsce.className='pf-start pf-niedokonczony'
        el(miejsce,'h2','Niedokończony bieg')
@@ -555,14 +555,15 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    skrotWorld(szybkie)
  }
  const powrot=powrotDoSekcji()
- addEventListener('pagehide',()=>{
+ addEventListener('beforeunload',()=>{
    const nr=sekcje.indexOf(stan())
    if(nr>0&&!root.querySelector('dialog[open]')){
      try{sessionStorage.setItem(kluczSekcji,JSON.stringify([Date.now(),nr]))}catch{}
    }
  },{capture:true,signal})
  await root.pf.dom(doJa?'Ja':DOM)
- if(!doJa&&!signal.aborted&&trasy.includes(powrot)&&powrot!==DOM&&!root.querySelector('.pf-odzysk,dialog[open]')){
+ if(powrot)await sprawdzenieSzkicu
+ if(!doJa&&!signal.aborted&&stan()===DOM&&trasy.includes(powrot)&&powrot!==DOM&&!root.querySelector('.pf-odzysk,.pf-niedokonczony,dialog[open]')){
    await wejdz(powrot)
    if(stan()===powrot)history.replaceState({pf:powrot},'')
  }
