@@ -12,7 +12,7 @@ test('CSV: arkusz nie wykona formuły, przecinek dziesiętny, brak pomiaru zosta
   for(const t of ['=1+1','+48','-2','@SUM(A1)','\t=1'])assert.ok(pole(t).replace(/^"/,'').startsWith("'"),t)
   assert.deepEqual([pole(null),pole(0),pole(-1.5),pole('a;b'),pole('a"b')],['','0','-1,5','"a;b"','"a""b"'])
   const w=wierszeTreningow([{dzien:'2026-12-01',grupa:'bieg',rodzaj:null,metry:10500,czas:3150,dostawca:'reczny'},{dzien:'2026-12-02',grupa:'sila',rodzaj:'Trening siłowy',metry:null,czas:2700,dostawca:'aktywnosc'}])
-  assert.deepEqual(csv(NAGLOWKI.treningi,w).split('\r\n'),['\ufeffDzień;Grupa;Rodzaj;Dystans (km);Czas (min);W ruchu (min);Tempo (min/km);Źródło','2026-12-01;bieg;;10,5;52,5;;5:00;reczny','2026-12-02;sila;Trening siłowy;;45;;;aktywnosc',''])
+  assert.deepEqual(csv(NAGLOWKI.treningi,w).split('\r\n'),['\ufeffDzień;Grupa;Rodzaj;Dystans (km);Czas (min);W ruchu (min);Tempo (min/km);Tempo liczone z;Źródło','2026-12-01;bieg;;10,5;52,5;;5:00;czas całkowity;reczny','2026-12-02;sila;Trening siłowy;;45;;;;aktywnosc',''])
   const p=wierszePlanu({'2026-12-02':{plan:[]},'2026-12-01':{plan:[{typ:'Rower',metry:null,sekundy:3600,stan:'zaplanowany',wlasny:true}]}})
   assert.deepEqual(p,[['2026-12-01','Rower',undefined,undefined,null,60,'zaplanowany',null,null,'zawodnik']])
 })
