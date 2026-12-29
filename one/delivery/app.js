@@ -35,7 +35,7 @@ function widok(s){
   const para=s.telefonTest
   const poza=brak||s.produkt.live||!s.produkt.alpha
   $('para-filip').hidden=$('para-kasia').hidden=poza
-  $('para-wynik').textContent=poza?'Próba wymaga bieżącego wydania z rejestru i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+para.id+' · '+(para.ok?'Lokalnie sprawdzono HTTPS, dwie sesje, wersję, odłączenie i ponowne parowanie. Ważność sprawdzono zegarem testowym. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':''):para.blad)
+  $('para-wynik').textContent=poza?'Próba wymaga bieżącego wydania z rejestru i zamknięcia One.':!para?'':new Date(para.czas).toLocaleString('pl-PL')+' · '+(para.oba?'Filip i Kasia':para.id)+' · '+(para.ok?'Lokalnie sprawdzono HTTPS, dwie sesje, wersję, odłączenie i ponowne parowanie. Ważność sprawdzono zegarem testowym. Certyfikat do '+new Date(para.do).toLocaleDateString('pl-PL')+(para.blokada?' · Dostęp z telefonu zablokowany. Serwer nadal używa logowania laboratoryjnego.':' · To próba lokalna. Parowanie w sieci pozostaje zablokowane.'):para.blad)
   const head=s.produkt.glowa
   $('kanal-stan').textContent=(brak||head==='blokada'||head==='zmiana'?'Sprawdź rejestr integratora i po zakończeniu pracy uruchom Centrum ponownie. ':head==='offline'?'Brak połączenia. Używany jest lokalny rejestr. ':'')+(reg?.wyjatek??'')+(kand?' Kandydat tylko do oceny na danych syntetycznych.':'')
   const stanowisko=s.produkt.gotowosc

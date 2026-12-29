@@ -7,8 +7,9 @@ import {strict as assert} from 'node:assert'
 const id=process.argv.at(-1)
 assert.ok(['filip','kasia'].includes(id))
 // Osobna próba logiki czasu na publicznym interfejsie modułu. Bez zmiany zegara systemowego.
-const {parowanie}=await import(pathToFileURL(resolve('one/zywe/parowanie.mjs')))
+const {parowanie,URZADZENIE_MS}=await import(pathToFileURL(resolve('one/zywe/parowanie.mjs')))
 {
+ if(URZADZENIE_MS)throw Error("Brama wymaga osobnego studia diagnostycznego")
  let ms=0
  const p=parowanie(()=>ms)
  const stary=p.zapros(id)

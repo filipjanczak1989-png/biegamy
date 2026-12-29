@@ -1,7 +1,7 @@
 import {sprawdzBiezace} from './rejestr.mjs'
 import {sprawdzDom,katalogDom,hostDom} from './dom.mjs'
 import {X509Certificate} from 'node:crypto'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {networkInterfaces} from 'node:os'
@@ -40,6 +40,17 @@ export async function kontrolaTelefonu(profil,sha,id){
     if(m.sha!==sha||m.api!==1||m.database?.migration!=='none'||m.channel!=='personal-alpha')throw Error()
     lock=new DatabaseSync(join(cwd,'one/convergence/centrum-lokalne.sqlite'))
     lock.exec('BEGIN EXCLUSIVE')
+    // Nigdy nie odwołuj urządzeń użytkowników w teście. Nowa brama utrwala ich stan.
+    if(existsSync(join(cwd,'one','zywe','TELEFONY.md'))){
+      const proba=join(studio,'proba-bramy')
+      if(!existsSync(join(proba,'stan.json')))throw Error('Sprawdź przygotowanie oddzielnych danych do próby bramy.')
+      const {stdout}=await promisify(execFile)(process.execPath,['--no-warnings','--import=./one/product-first/para.mjs',
+        fileURLToPath(new URL('./proba-bramy-pa3.mjs',import.meta.url)),'--director'],{
+        cwd,windowsHide:true,timeout:90000,env:{...process.env,NODE_OPTIONS:'',BM_PARA_SHA:sha,BM_ONE_LAN:'',
+          BM_POSTAC:'',BM_ZYWE:proba,BM_ONE_ALPHA:wydanie,BM_ALPHA_PAKIETY:'',BM_DIRECTOR_OPEN:''}})
+      if(!stdout.trim().endsWith('HTTPS OK '+sha))throw Error()
+      return {...wynik,ok:true,oba:true}
+    }
     const {stdout}=await promisify(execFile)(process.execPath,['--no-warnings','--import=./one/product-first/para.mjs','--import=./one/product-first/obsada.mjs',
       fileURLToPath(new URL('./proba-pary-alpha.mjs',import.meta.url)),'--director',id],{
       cwd,windowsHide:true,timeout:90000,env:{...process.env,NODE_OPTIONS:'',BM_PARA_SHA:sha,BM_PARA_BIEZACE:sha!==archiwum.pa?'1':'0',BM_TLS_HOST:adres,BM_TLS_DIR:tls,
