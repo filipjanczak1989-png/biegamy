@@ -1,0 +1,206 @@
+Wyciągi syntetyczne. Produkt b061ff9bb191dc9693b0f0727c47e952eb590893 poza osobno opisanym rd-2e. Narzędzie DAILY ee08ce624b8d7fe06d2796922553ae7eda524a81
+== rc02-tests.log
+✔ Chromium wymaga dowodu każdej próby raz, także po podziale (1.028436ms)
+✔ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (10.238104ms)
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (447.57956ms)
+ℹ tests 83
+ℹ pass 82
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 61625.128425
+✖ failing tests:
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (447.57956ms)
+== rc02-caddy.log
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 11233.394665
+== rc02-cross.log
+✔ zgoda cofnięta w trakcie liczenia dużej grupy nie zostawia śladu w odpowiedzi (572.938371ms)
+✔ tydzień platformy: każdy moduł pokazuje to samo, a zgoda i usunięcie konta działają od razu (14382.415871ms)
+ℹ tests 116
+ℹ pass 116
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 59219.568157
+== rc02-coach.log
+✔ jeden szkic dla wielu osób: kolizje, wszystko albo nic, ponowienie i cofnięcie bez kasowania cudzych zmian (760.876225ms)
+✔ panel grupy mówi, kto czeka i gdzie brakuje danych, a brak zgody nie jest zerem (555.655306ms)
+✔ notatki widzi tylko ich autor, a bloki sezonu zestawiają cel, plan i wykonanie (442.667445ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 4202.797974
+== rc02-delete.log
+✔ kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób (828.421006ms)
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 16138.065387
+== rc02-doctor.log
+ℹ tests 103
+ℹ pass 103
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 753.779167
+== rc02-cele.log
+b061ff9bb191dc9693b0f0727c47e952eb590893
+✖ S28 • różne miasta i klucze imprezy przy tej samej nazwie i dacie (128.823564ms)
+Import 1 paczka 2, cele w One 1 ROZLICZENIE: ZGODNE
+Import 2 paczka 2, cele w One 1 ROZLICZENIE: ZGODNE
+✖ S28 • eksport PostgreSQL → paczka → dwukrotny import do One → rozliczenie (4213.160575ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 4685.341323
+✖ failing tests:
+✖ S28 • różne miasta i klucze imprezy przy tej samej nazwie i dacie (128.823564ms)
+✖ S28 • eksport PostgreSQL → paczka → dwukrotny import do One → rozliczenie (4213.160575ms)
+== rc02-rules.log
+b061ff9bb191dc9693b0f0727c47e952eb590893
+4999 false false prognozy []
+5000 true true prognozy [ '10 km' ]
+5100 true true prognozy [ '10 km' ]
+5101 false false prognozy []
+21096 false false prognozy []
+21097 false true prognozy []
+21098 true true prognozy [ '10 km', 'maraton' ]
+21519 true true prognozy [ '10 km', 'maraton' ]
+21520 false false prognozy []
+Tempo 4:59, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:57, średnio 4:59 min/km. CSV 4:59
+Tempo 4:60, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:58, średnio 5:00 min/km. CSV 5:00
+Tempo 4:60, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:59, średnio 5:00 min/km. CSV 5:00
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 25:00, średnio 5:00 min/km. CSV 5:00
+Raport 300 profil 300 CSV 5:34 punkty ruch/całość 38 42
+CSV min [ 120, 120 ]
+tekst coach surowy znacznik false
+audio coach surowy znacznik true
+audio athlete surowy znacznik true
+zdjęcia coach surowy znacznik true
+✖ RCII-01 • granica 21097 m (1.396222ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1498 s (5.279515ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1499 s (1.50788ms)
+✖ RCII-05 • historia coach audio (262.911887ms)
+✖ RCII-05 • historia athlete audio (127.659947ms)
+✖ RCII-05 • historia coach zdjęcia (297.888032ms)
+ℹ tests 19
+ℹ pass 13
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 1319.474096
+✖ failing tests:
+✖ RCII-01 • granica 21097 m (1.396222ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1498 s (5.279515ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1499 s (1.50788ms)
+✖ RCII-05 • historia coach audio (262.911887ms)
+✖ RCII-05 • historia athlete audio (127.659947ms)
+✖ RCII-05 • historia coach zdjęcia (297.888032ms)
+== rd-2e-rules.log
+2e62810f67c4f9eda99bddf24d446ed650d0fc73
+4999 false false prognozy []
+5000 true true prognozy [ '10 km' ]
+5100 true true prognozy [ '10 km' ]
+5101 false false prognozy []
+21096 false false prognozy []
+21097 false true prognozy []
+21098 true true prognozy [ '10 km', 'maraton' ]
+21519 true true prognozy [ '10 km', 'maraton' ]
+21520 false false prognozy []
+Tempo 4:59, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:57, średnio 4:59 min/km. CSV 4:59
+Tempo 4:60, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:58, średnio 5:00 min/km. CSV 5:00
+Tempo 4:60, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:59, średnio 5:00 min/km. CSV 5:00
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 25:00, średnio 5:00 min/km. CSV 5:00
+Raport 300 profil 300 CSV 5:34 punkty ruch/całość 38 42
+CSV min [ 120, 120 ]
+tekst coach surowy znacznik false
+audio coach surowy znacznik true
+audio athlete surowy znacznik true
+zdjęcia coach surowy znacznik true
+✖ RCII-01 • granica 21097 m (0.82366ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1498 s (3.39498ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1499 s (0.712452ms)
+✖ RCII-05 • historia coach audio (110.456466ms)
+✖ RCII-05 • historia athlete audio (122.283095ms)
+✖ RCII-05 • historia coach zdjęcia (71.276191ms)
+ℹ tests 19
+ℹ pass 13
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 797.841906
+✖ failing tests:
+✖ RCII-01 • granica 21097 m (0.82366ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1498 s (3.39498ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1499 s (0.712452ms)
+✖ RCII-05 • historia coach audio (110.456466ms)
+✖ RCII-05 • historia athlete audio (122.283095ms)
+✖ RCII-05 • historia coach zdjęcia (71.276191ms)
+== same.py
+b061ff9bb191dc9693b0f0727c47e952eb590893
+Dziennik 21097 m / 7199 s. Półmaraton: analiza False rekordy True
+Kalendarz osoby, wpisy 21097 m 0
+Miasto brutto/po limicie 21097 21097
+Profil sportowy, źródło odznak i wybór do publikacji 21097 7199
+Tydzień, metry, sekundy, obciążenie 29227 9500 658
+Dzisiaj ['Cel tygodnia', '29,23 KM', 'z 62 km']
+Wiesław Wiesław · z Twoich danych
+
+W tygodniu od 28 grudnia masz 2 biegi, razem 29,2 km. Twój cel tygodnia to 62 km.
+
+Otwórz plan i wykonanie
+Warsztat, metry i realizacja 29227 100
+Plan 1 z 7 w tym przed nami 6
+Kalendarz zespołu [{'typ': 'Spokojny bieg', 'stan': 'wykonany', 'metry': 8000, 'sekundy': None}, {'typ': 'Start', 'stan': 'poza planem', 'metry': 21097, 'sekundy': 7199}]
+AssertionError: RCII-01 • różna kwalifikacja półmaratonu
+SIEC wynik polecenia 1 · nieoczekiwane hosty 0
+== proby.mjs
+AssertionError: One nie wróciło samo po przerwie 0
+PROBA offline            kod 1 · nieoczekiwane brak
+tydzień zgodny na wszystkich ekranach {'km': 8.13, 'czas': '38:21', 'biegow': 1, 'plan': ('1', '7')} {'km': 0.0, 'czas': '0:00', 'biegow': 0, 'plan': ('0', '5')}
+PROBA trasa-tydzien      kod 0 · nieoczekiwane brak
+1-2. wydanie opisane, One otwarte
+3-6. powitanie, plan dnia i pytanie o trening · Interwały
+7-8. World, cały odcinek · {'metry': 800.0, 'sekund': 122.0, 'wznowien': 0} · 320 pkt
+9-12. wynik gry wrócił do One, Wiesław mówi te same liczby, dziennik ich nie liczy
+13. automatyczna odprawa zgodna z odpowiedzią serwera
+13-15. trener widzi trening, zmiana zatwierdzona i jest w planie Ani: 16000 -> 9500 m
+16-17. jedno miejsce na Interwały z Filipem 2027-01-04 · widzi je recepcja, trener i Ania
+18. po nagłym końcu i nowym starcie wszystko jest takie samo · 8 zestawień
+PROBA jedna-historia     kod 0 · nieoczekiwane brak
+== DAILY
+b061ff9bb191dc9693b0f0727c47e952eb590893 ee08ce624b8d7fe06d2796922553ae7eda524a81 302009 FAIL
+Zależności PASS 127
+Rejestr PASS 37
+Kontrakty PASS 279
+Start, HTTP, klient i serwer PASS 15214
+Dzień i trener PASS 6836
+Konta, zgody i PWA PASS 9363
+Migracja PASS 537
+Symulacja UTC PASS 70
+Symulacja Europe/Warsaw PASS 71
+Chromium FAIL 247715 offline
+RC2-12 PASS 21483
+RC2-12 normal STABLE
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+RC2-12 reload RELOAD
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+RC2-12 loss STATE_LOSS
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+== pomiar-panelu
+{"osob":1,"liczba":1,"ostatni":"2026-12-27","razem":{"brak planu na 7 dni":1,"brak danych o wykonaniu":1,"biegi bez rodzaju":1},"ms":{"pierwszy":35,"drugi":5,"strona2":4,"poZapisie":10,"brief":4,"pulpit":8,"rozmowy":4,"warsztat":3,"bol":3,"listaDoPorownania":3},"postoj":{"pierwszy":31,"drugi":3,"strona2":2,"poZapisie":8,"brief":3,"pulpit":4,"rozmowy":3,"warsztat":2,"bol":2,"listaDoPorownania":2},"bajty":1514}
+{"osob":10,"liczba":10,"ostatni":"2026-12-27","razem":{"brak planu na 7 dni":2,"brak danych o wykonaniu":10,"biegi bez rodzaju":10},"ms":{"pierwszy":130,"drugi":6,"strona2":6,"poZapisie":11,"brief":6,"pulpit":11,"rozmowy":8,"warsztat":3,"bol":3,"porownanie":31},"postoj":{"pierwszy":63,"drugi":4,"strona2":5,"poZapisie":8,"brief":4,"pulpit":6,"rozmowy":6,"warsztat":2,"bol":2,"porownanie":29},"bajty":12780}
+{"osob":50,"liczba":50,"ostatni":"2026-12-27","razem":{"brak planu na 7 dni":10,"brak danych o wykonaniu":50,"biegi bez rodzaju":50},"ms":{"pierwszy":460,"drugi":16,"strona2":16,"poZapisie":20,"brief":14,"pulpit":5,"rozmowy":14,"warsztat":3,"bol":4,"porownanie":31},"postoj":{"pierwszy":110,"drugi":13,"strona2":13,"poZapisie":18,"brief":13,"pulpit":3,"rozmowy":12,"warsztat":2,"bol":2,"porownanie":26},"bajty":17413}
+{"osob":100,"liczba":100,"ostatni":"2026-12-27","razem":{"brak planu na 7 dni":20,"brak danych o wykonaniu":100,"biegi bez rodzaju":100,"szybki wzrost kilometrów":1},"ms":{"pierwszy":632,"drugi":25,"strona2":26,"poZapisie":29,"brief":24,"pulpit":5,"rozmowy":24,"warsztat":3,"bol":4,"porownanie":36},"postoj":{"pierwszy":56,"drugi":23,"strona2":23,"poZapisie":26,"brief":21,"pulpit":2,"rozmowy":23,"warsztat":2,"bol":2,"porownanie":34},"bajty":19843}
+{"osob":500,"liczba":500,"ostatni":"2026-12-27","razem":{"brak planu na 7 dni":100,"brak danych o wykonaniu":500,"biegi bez rodzaju":500,"szybki wzrost kilometrów":11},"ms":{"pierwszy":4122,"drugi":128,"strona2":162,"poZapisie":139,"brief":108,"pulpit":7,"rozmowy":136,"warsztat":4,"bol":18,"porownanie":54},"postoj":{"pierwszy":190,"drugi":122,"strona2":157,"poZapisie":124,"brief":104,"pulpit":3,"rozmowy":131,"warsztat":2,"bol":13,"porownanie":51},"bajty":38246}

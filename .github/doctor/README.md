@@ -1,4 +1,6 @@
 # Release Doctor • PA3-09
+[Reality Check II • spójność treningu i RC2-12](SPOJNOSC.md) • [Dowody](SPOJNOSC.txt)
+
 [Wyniki Release Doctor](WYNIKI.md) • [Reality Check 02](REALITY.md) • [Pola migracji](POLA.md) • [Wyciągi prób](PROBY.txt)
 
 Laboratorium, wyłącznie syntetyczne dane. Odrębny mechanizm testowy. Za produkt i włączenie do integracji odpowiada Klaudiusz I. Niezależny odbiór pozostaje u Astry IV. Nie daje zgody na instalację ani przetwarzanie danych osób.
@@ -22,7 +24,7 @@ gh workflow run 472193931 --repo filipjanczak1989-png/biegamy --ref astra-cloud-
 | Tryb | Zakres |
 |---|---|
 | QUICK | SHA, przygotowanie, rejestr, kontrakty mobilne i wydania, budowa syntetycznego studia, HTTP, wersja strony i serwera, build, API, opis migracji |
-| DAILY | QUICK, plan i dziennik, tożsamość, zgody, Wiesław, migracja, PWA, granice dat, wybrane ścieżki w Chromium, również telefony, gdy są na liście |
+| DAILY | QUICK, plan i dziennik, tożsamość, zgody, Wiesław, migracja, PWA, granice dat, RC2-12 (przeładowanie i utrata szkicu), wybrane ścieżki w Chromium, również telefony, gdy są na liście |
 | FULL | DAILY oraz zagnieżdżone testy modułów, kandydat.mjs, komplet Chromium na bieżącym zegarze, Windows One, Studio, osobna kontrola Centrum II |
 | NIGHT | FULL, siedem przesunięć czasu w dwóch grupach każde, wszystkie 20 zestawów mutacji, dwie dodatkowe serie wybranych scenariuszy, próbki RAM |
 | RELEASE | NIGHT oraz warunki kwalifikacji. Brak nominacji, niezależnych dowodów, stanu Centrum, rzeczywistych urządzeń lub rozliczenia blokad zatrzymuje wydanie |
