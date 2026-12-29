@@ -3,7 +3,7 @@
 Stan na 29 grudnia 2026. Stany: gotowe do wzięcia, w pracy (widać commity), zrobione i czeka na odbiór, zamknięte przez odbierającego. Autor nie zamyka własnej poprawki.
 Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration`. Gotowe polecenia: `ZLECENIA.md`. Lista funkcji ze stanami: `PODSTAWY.md`.
 
-„Potwierdzone” znaczy, że na gałęzi tej osoby są commity z tym zadaniem na nowej bazie. Innego potwierdzenia nie ma i nikt nie zakłada, że wiadomość dotarła.
+„Potwierdzone” znaczy, że na gałęzi tej osoby są commity z tym zadaniem na nowej bazie. Innego potwierdzenia nie ma i nikt nie zakłada, że wiadomość dotarła. Przydziały, numery dostaw i stan włączenia: `PRZYDZIALY.md`.
 
 | ID | Kto | Waga | Stan | Co ma być prawdą na końcu | Czeka na |
 |---|---|---|---|---|---|
@@ -16,11 +16,11 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | B2B-07 | Wicedyrektor | P1 | dwa raporty przyjęte | Niezależne kontrole wydania i liczb | |
 | B2B-08 | Klaudiusz I | P2 | po odbiorze wydania | Porządki z listy niżej, każdy osobnym, odwracalnym commitem | B2B-04 |
 
-## Operacja jednego wydania: 1.3.7
+## Operacja jednego wydania: 1.4.0
 
 Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odniesienia. Praca: `codex/claudius-stabilizacja-133`.
 
-**Pliki zamknięte dla pozostałych do nominacji 1.3.7:** `wpis-biegu`, `pierwsze`, `panel`, `serwer`, `widok-planu`, `widok-kalendarza-zespolu`, `widok-czeslawa`, `rozszerzony-trening`, `bramka-fit`, `alpha/mobile/`, `convergence/bez-internetu`, `skan/`, `czeslaw/`, `migracja/`, `koordynacja/`. Zmieniam je tylko ja. Pilna usterka: test na własnej gałęzi i wiersz tutaj. Po nominacji zakaz znika.
+**Pliki zamknięte dla pozostałych do nominacji 1.4.0:** `wpis-biegu`, `pierwsze`, `panel`, `serwer`, `widok-planu`, `widok-kalendarza-zespolu`, `widok-czeslawa`, `rozszerzony-trening`, `bramka-fit`, `alpha/mobile/`, `convergence/bez-internetu`, `skan/`, `czeslaw/`, `migracja/`, `koordynacja/`. Zmieniam je tylko ja. Pilna usterka: test na własnej gałęzi i wiersz tutaj. Po nominacji zakaz znika.
 
 | Dostawa | Numer | Włączone | Sprawdzone w działaniu |
 |---|---|---|---|
@@ -56,6 +56,10 @@ Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odni
 | RC6-04, publikacja po korekcie | P1 | kontrakt gotowy, wygląd Astra Cloud II | `RC4.md` |
 | RC6-05, półmaraton i setne | P1 | naprawione, czeka na odbiór | `RC4.md` |
 | RC6-01, licznik starej akcji | P0 przed przejściem | narzędzie gotowe, czeka na decyzję Dyrektora | `RC4.md` |
+| ZDE-01, brak drogi powrotnej na 16 z 22 ekranów, gubiony filtr, wpis i dzień | P1 | naprawione, czeka na odbiór | próba `nawigacja`: 4 z 17 na 1.3.7, 19 z 19 po zmianie |
+| FORM-500, błąd serwera w nasłuchu dostępu zabierał formularz | P1 w 1.3.7 | naprawione, czeka na odbiór | próba `odczyt` |
+| RC8-01, U-01, podstawa tempa i zero w czasie ruchu | P1 | Klaudiusz Cloud, włączone, czeka na odbiór | `rc8/tempo.test.mjs`, `u01/zero-ruchu.test.mjs` |
+| RC6-06, techniczny język Wiesława | P1 | naprawione, czeka na odbiór | `odpowiedz.test.mjs` |
 | RC3-01, RC3-05 | ? | treści nie ma w repozytorium, więc nic nie jest zamknięte | `RC3.md` |
 
 ## Reality Check I i II: co stwierdzono
@@ -93,7 +97,7 @@ Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odni
 | Dziennik i bramki zapisu | `bramka-fit`, `dziennik*`, `rozszerzony-trening`, `platforma`, `serwer` | Klaudiusz I. Inni proponują zmianę na swojej gałęzi z testem |
 | Migracja | `migracja/` | Klaudiusz I |
 | Ekrany | `pierwsze`, `widok-*`, `design3/`, `heritage/wspolny` | Astra Cloud II |
-| Formularz biegu | `wpis-biegu` | Klaudiusz I do nominacji 1.3.7. Potem układ Astra II, obliczenia i skan Astra III |
+| Formularz biegu | `wpis-biegu` | Klaudiusz I do nominacji 1.4.0. Potem układ Astra II, obliczenia i skan Astra III |
 | Import i skan | `skan/`, `wartosci-treningu`, `przebieg`, `widok-przebiegu`, `widok-fit` | Astra Cloud III |
 | Próby odbiorowe | `janusz/` | Astra Cloud IV, nikt inny |
 | Centrum i Windows | `delivery/`, `centrum*` | Astra Lokalna |

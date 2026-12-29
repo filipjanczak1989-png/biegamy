@@ -52,4 +52,9 @@ P0: utrata danych, cudze dane albo zagrożenie zdrowia. P1: blokuje codzienne u�
 | MIG-02 | P1 | naprawione, Windows niesprawdzony | Wejście w „Ja” pokazywało pusty środek przez 200–360 ms | Klaudiusz I, pomiar Astra Lokalna | próba `odczyt` |
 | MIG-03 | P2 | otwarte | Ekran trenera rysuje się w miejscu, więc na wolnym komputerze widać wypełnianie | Klaudiusz I | próba `odczyt` |
 | RC6-02, RC6-03 | P1 | naprawione, czeka na odbiór | Wiesław mylił ostatnie 7 dni, ostatni tydzień i ostatni bieg, a w styczniu nie widział zeszłego roku | Klaudiusz I | `czeslaw-okresy.test.mjs` |
-| GLOS-01 | P1 | otwarte, wydanie 1.4.0 | Dyktowanie na komputerze działa tylko pod adresem lokalnym, więc na telefonie przez HTTPS go nie ma | Klaudiusz I, Astra Cloud III, Astra Lokalna | `mowa.mjs` |
+| GLOS-01 | P1 | naprawione w kodzie, fizycznie niesprawdzone | Dyktowanie na połączonym telefonie działa pod adresem podpisanym przez bramę, jeśli przeglądarka ma polski pakiet na urządzeniu | Klaudiusz I, Astra Cloud III, pomiar Astra Lokalna | próba `telefony`, `zywe/brama.test.mjs` |
+| GLOS-02 | P1 | otwarte, wymaga komputera Dyrektora | Dyktowanie odmówiło mimo pobranego pakietu. 1.3.5 nie mówiła, dlaczego. Od 1.4.0 napis nazywa powód | Astra Lokalna | `KONTRAKT-GLOSU.md` |
+| ZDE-01 | P1 | naprawione, czeka na odbiór | „Wróć” cofało o jeden krok, a Wstecz działało osobno | Klaudiusz I | próba `nawigacja` |
+| ZDE-02 | P2 | otwarte | Ekrany trenera mają „Wróć” do ekranu, z którego się przyszło, ale bez wspólnej historii z przeglądarką dla World i Studia | Klaudiusz I | `panel.mjs` |
+| FORM-500 | P1 w 1.3.7 | naprawione, czeka na odbiór | Jeden błąd 500 w nasłuchu dostępu był brany za odebrany dostęp i usuwał otwarty formularz biegu | Klaudiusz I | próba `odczyt` |
+| U-02, U-03 | P1 | w pracy | Mieszanie podstaw tempa, walidacja błędnych pomiarów | Klaudiusz Cloud | `PRZYDZIALY.md` |
