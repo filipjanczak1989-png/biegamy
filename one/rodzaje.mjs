@@ -57,8 +57,8 @@ export const wadyPomiaru=w=>[
 // Bieg bez takiego pomiaru nie dokłada do tempa w ruchu swojego całego czasu.
 const razem=(l,f)=>l.reduce((n,w)=>n+f(w),0)
 export const tempoOkresu=wpisy=>{
-  const l=wpisy.filter(w=>w.grupa==='bieg'&&metryTreningu(w)!==null&&czasTreningu(w)!==null),r=l.filter(zmierzonyRuch)
-  return {biegow:l.length,metry:razem(l,metryTreningu),czas:razem(l,czasTreningu),wRuchu:{biegow:r.length,metry:razem(r,metryTreningu),czas:razem(r,czasTreningu),sekundy:razem(r,ruchTreningu)}}
+  const l=wpisy.filter(w=>w.grupa==='bieg'&&metryTreningu(w)!==null&&czasTreningu(w)!==null),r=l.filter(zmierzonyRuch),POLE={metry:metryTreningu,czas:czasTreningu,ruch:ruchTreningu},suma=(x,k)=>x.reduce((n,w)=>n+POLE[k](w),0)
+  return {biegow:l.length,metry:suma(l,'metry'),czas:suma(l,'czas'),wRuchu:{biegow:r.length,metry:suma(r,'metry'),czas:suma(r,'czas'),sekundy:suma(r,'ruch')}}
 }
 // Tempo jednego biegu z odczytanego pomiaru: null, gdy nie ma dystansu albo czasu. tempoBiegu zostaje dla wpisów już sprawdzonych przy zapisie.
 export const tempoZPomiaru=w=>{const m=metryTreningu(w),s=sekundyTreningu(w);return m!==null&&s!==null?s*1000/m:null}
