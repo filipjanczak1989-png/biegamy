@@ -1,3 +1,4 @@
+import {odczucia} from './odczucia.mjs'
 import {BIEGI,WYKONUJE} from './rodzaje.mjs'
 
 // Bieg dopisany ręcznie. Ten sam formularz stoi na „Dziś”, przy planie dnia, i w „Dzienniku treningów”.
@@ -49,9 +50,27 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   let zamknijSzkic
   const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
   nagrody.type='checkbox'
+  let samopoczucie,notatka,pochodzenie
+  if(alpha){
+    const ocena=el(pole,'details')
+    ocena.hidden=true
+    el(ocena,'summary','Samopoczucie i prywatna notatka')
+    el(ocena,'p','Po zapisaniu biegu dodam ocenę tylko dla Ciebie. Jeśli to się nie uda, zachowam szkic do ponowienia.')
+    samopoczucie=el(el(ocena,'label','Samopoczucie'),'select')
+    samopoczucie.dataset.pole='samopoczucie'
+    el(samopoczucie,'option','Bez oceny').value=''
+    for(const [kod,nazwa] of Object.entries(odczucia))el(samopoczucie,'option',nazwa).value=kod
+    notatka=el(el(ocena,'label','Prywatna notatka'),'textarea')
+    notatka.maxLength=500
+    notatka.dataset.pole='notatka'
+    pochodzenie=el(ocena,'input')
+    pochodzenie.type='hidden'
+    samopoczucie.disabled=notatka.disabled=true
+    ocena.oninput=()=>decyzja.replaceChildren()
+  }
   if(globalThis.document?.documentElement?.hasAttribute?.('data-beta')){
     import('/szkic.mjs').then(({szkic})=>{
-      zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj,nagrody],api)
+      zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj,nagrody,...(samopoczucie?[samopoczucie,notatka,pochodzenie]:[])],api)
     }).catch(()=>el(pole,'p','Nie mogę teraz zachować kopii wpisu. Nie zamykaj formularza przed zapisem.'))
   }
   if(document.documentElement.dataset.soul){
@@ -74,6 +93,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
       sek.value=czas%60
       rodzaj.value=''
       zeSkanu=true
+      if(pochodzenie)pochodzenie.value="ocr"
       kalk.skan()
       godzina.dispatchEvent(new Event('input',{bubbles:true}))
       return true
@@ -85,6 +105,19 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   r.oninput=()=>decyzja.replaceChildren()
   przycisk(r,'Sprawdź bieg',()=>{
     decyzja.replaceChildren()
+    const feel=samopoczucie?.value,comment=notatka?.value.trim()
+    if(comment&&!feel)return 'Do notatki wybierz samopoczucie.'
+    const ocen=async id=>{
+      if(!feel)return true
+      try{
+        await api('ocenaTreningu',{dostawca:'reczny',id,feel,comment,wersja:0,dlaTrenera:false})
+        return true
+      }catch{
+        wynik('nieznany')
+        return false
+      }
+    }
+    const niepelny='Bieg jest w dzienniku. Nie potwierdzono prywatnej oceny. Sprawdź zgodę i dziennik przed ponowieniem. Nie usuwaj szkicu.'
     let seria
     try{seria=kalk?.sprawdz()}catch(e){return e.message}
     if(![data,godzina,dystans,min,sek].every(x=>x.reportValidity()))return 'Uzupełnij dane biegu.'
@@ -94,7 +127,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
     if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
     if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
-    el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+    el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
     if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
@@ -120,6 +153,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
               wynik('409')
               return 'Konflikt zmian. Bieg ma inny rodzaj. Sprawdź dziennik. Kopia pozostaje bez zmian.'
             }
+            if(!await ocen(istnieje.id))return niepelny
             wynik('potwierdzono')
             await zamknijSzkic?.()
             await odswiez()
@@ -134,7 +168,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           const przed=ui&&await ui.ocena(api).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
-          const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(zeSkanu?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(zeSkanu||skaner&&pochodzenie?.value==='ocr'?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           if(alpha&&w.powtorzenie){
             const {wpisy}=await api('treningi',{dostawca:'reczny',id:w.id})
             if(!zgodny(wpisy[0])||rodzaj.value&&wpisy[0].rodzaj!==rodzaj.value){
@@ -142,9 +176,10 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
               return 'Konflikt zmian. Sprawdź istniejący bieg i jego rodzaj. Kopia pozostaje bez zmian.'
             }
           }
+          if(!await ocen(w.id))return niepelny
           wynik('potwierdzono')
           await zamknijSzkic?.()
-          const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
+          const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           await odswiez()
           const miejsce=poZapisie?poZapisie():d
@@ -156,8 +191,8 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
               miejsce.closest('main').pf.fokus=podsumowanie
             }
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
-            if(miejsce.closest('main')?.pf)el(podsumowanie,'small','Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
-            el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+            if(miejsce.closest('main')?.pf)el(podsumowanie,'small',feel?'Bieg i prywatna ocena są w dzienniku.':'Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
+            el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
             const pf=miejsce.closest('main')?.pf
             przycisk(podsumowanie,'Analiza treningu',()=>{
               if(!pf||!w.id)return idz('Forma i analiza')

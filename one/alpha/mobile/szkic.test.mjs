@@ -163,3 +163,11 @@ test('klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji',async
  const bez=async typ=>api(typ)
  assert.equal(await przygotujOchrone(bez),false)
 })
+test('1.3.3 • pełny szkic Kasi z oceną, źródłem i wyłączonymi nagrodami',async()=>{
+ const p=pamiec(),kod=nowyKod(),k=osoba('kasia')
+ const dane=['2026-03-01','05:10','7.31','43','0','Spokojny','nie','good','prywatna notatka','ocr']
+ await (await sejf(kod,k,p)).zapisz(dane)
+ assert.deepEqual(await (await sejf(kod,k,p)).czytaj(),dane)
+ assert.doesNotMatch(JSON.stringify(p),/prywatna|Spokojny|good|kasia/)
+ await assert.rejects((await sejf(kod,osoba('filip'),p,Date.now,(await sejf(kod,k,p)).id)).czytaj())
+})
