@@ -71,3 +71,10 @@ const mutationGuard=new RegExp(workflow.match(/grep -Eq '([^']+NIEROZSTRZYGNIĘT
 check('42 • tekst źródłowy bez przerwania',!mutationGuard.test("42 wykryta przez „bramka kandydata” kandydat.mjs r.signal?'przerwano: '+r.signal:"),true)
 check('rzeczywisty sygnał',mutationGuard.test('NIEZALICZONY mutacje · brak dowodu · przerwano: SIGTERM · 123 s'),true)
 check('sam timeout',mutationGuard.test('42 NIEROZSTRZYGNIĘTA (tylko limit czasu)'),true)
+import {januszIII} from './verdict.mjs'
+const v={product:sha,janusz:other,verdict:'BLOCK',scope:[['Laboratorium','BLOCK']]}
+check('Decyzja PA3',januszIII(v,sha,other).state,'BLOCK')
+check('Historyczny PA3',januszIII(v,other,other).state,'NOT TESTED')
+check('Sprzeczny PA3',januszIII({...v,verdict:'PASS'},sha,other).state,'INCOMPLETE')
+check('Brak zakresu',januszIII({...v,scope:[]},sha,other).state,'INCOMPLETE')
+check('Poprawny pełny zakres',januszIII({...v,verdict:'PASS',scope:[['Laboratorium','PASS']]},sha,other).state,'PASS')

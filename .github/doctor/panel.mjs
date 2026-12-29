@@ -15,6 +15,7 @@ export function panel(r,prev){
 <code>${e(p.sha)}</code><p>${date(r.started)} · Warszawa · ${Math.round(r.elapsed/1000)} s</p>
 <p>${e(r.access?.powod)}</p><p>Rejestr Centrum <code>${e(r.registry)}</code>. Odczyt działającego Centrum i zgodność • ${e(r.checks.Centrum)}</p>
 <p>${groups.length?'Wynik GitHub':'Zakres lokalny'} • ${e(r.result)}. ${groups.length&&['FULL','NIGHT','RELEASE'].includes(r.mode)?'Grupy i powtórki poniżej.':'Bez potwierdzenia pełnej regresji.'} Próby laboratoryjne tylko na danych syntetycznych. Instalacja telefonów i rzeczywiste dane bez zgody.</p>
+${r.janusz?.url?'<p>Janusz III • '+(r.janusz.history?'historyczny':'zgodny numer')+' • '+e(r.janusz.product)+' • <a href="'+e(r.janusz.url)+'">'+e(r.janusz.verdict)+'</a></p>':'Brak decyzji PA3'}
 ${table(Object.entries(r.checks))}
 ${groups.length?'<h2>Odbiór GitHub</h2><table><tr><th>Obszar</th><th>Stan</th><th>Min</th><th>Problem</th><th>Log</th></tr>'+groups.join('')+'</table>':''}
 <h2>Próby</h2>${table(r.rows.map(x=>[x.name,x.status,x.ms==null?'—':Math.round(x.ms/1000)+' s',x.failed?.join(', ')||x.file]))}

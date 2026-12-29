@@ -4,7 +4,7 @@ import {execFileSync,spawnSync} from 'node:child_process'
 import {join,resolve,dirname,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {randomUUID,createHash} from 'node:crypto'
-import {hex,suite,release} from './verdict.mjs'
+import {hex,suite,release,januszIII} from './verdict.mjs'
 import {panel} from './panel.mjs'
 const [mode,sha,root,out,evidence,prior]=process.argv.slice(2)
 const repo='filipjanczak1989-png/biegamy',branch='astra-cloud-i/PA3-09-proby',toolDir=dirname(fileURLToPath(import.meta.url))
@@ -41,6 +41,19 @@ if(sprawdzRejestr(registry).length)throw Error('Błąd rejestru integracji')
 const report={repo,mode,run,tool,sha,product,regSha,branch:git('branch','--show-current')||'detached',started:new Date(start),registry:registry.biezace,
  host:{os:os.platform(),runner:process.env.GITHUB_ACTIONS?'GitHub hosted':'lokalne CLI',node:process.version,python:version(python),chrome:version(chrome),cpu:os.availableParallelism(),free:os.freemem(),disk:fs.statfsSync(dir).bavail*fs.statfsSync(dir).bsize},
  issues,checks:release(product,registry,evidence?read(evidence):{},issues.filter(i=>i[2].startsWith('otwarte'))),rows}
+const fallback='649aff2abdf08c957ddf92a6ed7abaf88d41079d'
+try{
+ const source=process.env.DOCTOR_JANUSZ||fallback
+ if(!hex(source))throw Error('Nieprawidłowy identyfikator')
+ git('merge-base','--is-ancestor',fallback,source)
+ const raw=JSON.parse(git('show',source+':janusz/pa3/wynik/decyzja.json'))
+ report.janusz=januszIII(raw,sha,source)
+ if(!report.janusz.history&&report.checks.Janusz!=='BLOCK'){
+  report.checks.Janusz=report.janusz.state
+  // Historyczna, przypięta kopia nigdy nie jest podstawą do nowej zgody.
+  if(report.checks.Janusz==='PASS'&&!process.env.DOCTOR_JANUSZ)report.checks.Janusz='INCOMPLETE'
+ }
+}catch{report.janusz={state:'NOT TESTED'};if(report.checks.Janusz!=='BLOCK')report.checks.Janusz='NOT TESTED'}
 const access=join(cwd,'one/koordynacja/dopuszczenie.mjs')
 if(fs.existsSync(access)){
  const {dopuszczenie}=await import(pathToFileURL(access))

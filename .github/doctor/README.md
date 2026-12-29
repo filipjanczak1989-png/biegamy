@@ -62,3 +62,7 @@ Piąty argument lokalnego CLI to opcjonalna ścieżka do JSON z kluczami Janusz,
 ## Astra Lokalna
 
 Na Windows bez podwyższenia uprawnień: `node .github/doctor/station.mjs`. Sprawdza własne katalogi ze spacjami i znakami PL, długą ścieżkę, LF i CRLF, nieistniejący katalog, zajęty i ponownie wiązany losowy port localhost, wersje i zasoby. Nie kończy procesów użytkownika. Osobno konieczne rzeczywiste otwarcie Centrum dwukrotnie i odczyt /alpha/release, potwierdzenie praw do katalogu instalatora oraz zachowania po przerwaniu instalacji. Nie wywołuj rzeczywistego wyczerpania dysku ani pamięci. GitHub Windows nie potwierdza Windows Dyrektora. Chromium z dotykiem nie potwierdza urządzenia fizycznego.
+
+### Decyzja Janusza III
+
+Dodatkowo Doctor odczytuje z Git tylko janusz/pa3/wynik/decyzja.json. W CI używa odczytanego przy pobieraniu numeru origin/codex/janusz-iii. Lokalnie wykonaj `git fetch origin codex/janusz-iii`, następnie `export DOCTOR_JANUSZ=$(git rev-parse FETCH_HEAD)`. Bez parametru sprawdza historyczny 649aff2abdf08c957ddf92a6ed7abaf88d41079d, jeśli jest w kopii. Nowsze decyzje muszą być potomkami tego punktu. Odróżnia kod egzaminatora, commit dokumentu i SHA produktu. Historyczny BLOCK jest widoczny, ale nie jest werdyktem dla innej wersji. Ręczny wpis nie znosi odmowy. Gdy gałąź zmieni format albo urządzenia nie dostarczą wiarygodnych poświadczeń, kwalifikacja pozostaje zablokowana.

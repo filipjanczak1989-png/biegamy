@@ -89,6 +89,7 @@ jobs:
         run: |
           test "$(git -C doctor rev-parse HEAD)" = "$GITHUB_SHA"
           node --test doctor/.github/doctor/self.test.mjs
+          echo "DOCTOR_JANUSZ=$(git -C product rev-parse --verify refs/remotes/origin/codex/janusz-iii || true)" >> "$GITHUB_ENV"
           git -C product checkout --detach "$SHA"
           test "$(git -C product rev-parse HEAD)" = "$SHA"
           if [[ "$MODE" != QUICK ]]; then
@@ -545,6 +546,7 @@ jobs:
                 rows.push('| '+fmt(key)+' | '+fmt(value)+' | — | kwalifikacja | [panel]('+runUrl+') |')
                 if(MODE==='RELEASE'&&value!=='PASS')issues.push('['+fmt(key)+' · '+fmt(value)+']('+docLink+')')
               }
+              if(panel.janusz?.history)rows.push('| Janusz III | NOT APPLICABLE | — | Historyczny '+fmt(panel.janusz.verdict)+' · '+fmt(panel.janusz.product)+' | [źródło]('+fmt(panel.janusz.url)+') |')
               if(panel.checks.nomination!=='PASS')core.notice('Brak formalnej nominacji dla tego SHA')
             }
             const checked=bound?panel.rows:[]

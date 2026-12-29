@@ -65,3 +65,15 @@ export function panelOK(r,expected){
  Object.keys(release(expected,{wydania:[]})).every(k=>typeof r.checks?.[k]==='string')&&
  (['QUICK','DAILY'].includes(r.mode)?r.result==='PASS':['INCOMPLETE','BLOCK'].includes(r.result))
 }
+
+// Tylko opublikowana decyzja. Nie korzystamy z korpusu egzaminu.
+export function januszIII(decision,product,source){
+ if(!hex(product)||!hex(source)||!hex(decision?.product)||!hex(decision.janusz)||
+    !Array.isArray(decision.scope)||!decision.scope.length||!['PASS','BLOCK'].includes(decision.verdict))
+   return {state:'INCOMPLETE'}
+ const current=decision.product===product
+ const contradiction=decision.verdict==='PASS'&&decision.scope.some(row=>!Array.isArray(row)||row[1]!=='PASS')
+ return {source,product:decision.product,examiner:decision.janusz,verdict:decision.verdict,
+   history:!current,state:!current?'NOT TESTED':contradiction?'INCOMPLETE':decision.verdict,
+   url:'https://github.com/filipjanczak1989-png/biegamy/blob/'+source+'/janusz/pa3/wynik/decyzja.json'}
+}
