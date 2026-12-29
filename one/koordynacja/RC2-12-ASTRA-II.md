@@ -19,12 +19,12 @@ Całkowitej czerni nie odtworzono. W obu seriach każda klatka miała piksele o 
 3. Podgląd kopii liczy objętość źródła po skalowaniu. Wspólne skaluj przeniesione bez zmiany reguły do rodzaje.mjs, warsztat.mjs nadal je eksportuje. W kopii własnej ostateczna liczba po kolizjach wymaga podglądu serwera, uwzględniającego wersję planu. Raporty okresów pobierają istniejące raportTreningow.
 4. Próby odbiorcze do powtórzenia przez niezależnego odbiorcę. Test regresji bez poprawki to utrata listy przy odświeżeniu. Dodatkowo node --test one/coach-experience.test.mjs. Wycofanie samych zmian kodu Coach w odwrotnej kolejności 74d8dac, 940b5ed. Bez zmian bazy. Tekst oznaczony przez trenera pozostanie zwykłym tekstem.
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━  
-🟣 ASTRA CLOUD II  
-Specjalizacja: Chief Product Design & Experience  
-Aktualna operacja: DESIGN REVOLUTION • COACH EXPERIENCE  
-Gałąź: astra-cloud-ii/back-to-basics  
-SHA kodu: 74d8dacdbd1259f14bc6b8325b9da964d744585f  
-Status: gotowe do niezależnego odbioru, RC2-12 otwarte  
-Następny krok: korelacja z urządzeniem i potwierdzenie kontraktów  
+━━━━━━━━━━━━━━━━━━━━━━━━━━<br>
+🟣 ASTRA CLOUD II<br>
+Specjalizacja: Chief Product Design & Experience<br>
+Aktualna operacja: DESIGN REVOLUTION • COACH EXPERIENCE<br>
+Gałąź: astra-cloud-ii/back-to-basics<br>
+SHA kodu: 74d8dacdbd1259f14bc6b8325b9da964d744585f<br>
+Status: gotowe do niezależnego odbioru, RC2-12 otwarte<br>
+Następny krok: korelacja z urządzeniem i potwierdzenie kontraktów<br>
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
