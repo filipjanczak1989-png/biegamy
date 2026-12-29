@@ -37,7 +37,7 @@ Nadwyżka jest już w paczce. Funkcja supabase/schema/funkcje/akcja_km_okna.sql 
 
 ## Macierz i decyzje
 
-Zaktualizowano 15 z 161 wierszy bez zmiany identyfikatorów. 103 częściowe, 22 braki, 27 niesprawdzonych porównań, 4 gorzej, 4 równoważne, 1 lepiej. D06 eskaluje **V-01 P0** do K1 i K2 z powodu priorytetu pilnej pomocy w rozmowie. Nie przeprowadzałam ponownie audytu medycznego. V-02 i V-03 dotyczą negacji oraz utraty kontekstu. A3 otrzymuje V-04, a A2 rozróżnienie między natychmiastowym F5 i ponownym otwarciem PWA oraz problem widoczności. RC2-08 do K3, ograniczenie skalowania interwałów wymaga jawnego opisu. Ustalenia Wicedyrektora uwzględniono z dotychczasowych przekazań, TASKS i omówienia Janusza. Nie miałam osobnego nowego dokumentu Reality Check III Wicedyrektora. Nie przypisuję mu własnych odkryć ani nie zamykam sporu o próg półmaratonu.
+Po uzupełnieniu R15 zaktualizowano 16 ze 161 wierszy bez zmiany identyfikatorów. 103 częściowe, 22 braki, 27 niesprawdzonych porównań, 4 gorzej, 4 równoważne, 1 lepiej. D06 eskaluje **V-01 P0** do K1 i K2 z powodu priorytetu pilnej pomocy w rozmowie. Nie przeprowadzałam ponownie audytu medycznego. V-02 i V-03 dotyczą negacji oraz utraty kontekstu. A3 otrzymuje V-04, a A2 rozróżnienie między natychmiastowym F5 i ponownym otwarciem PWA oraz problem widoczności. RC2-08 do K3, ograniczenie skalowania interwałów wymaga jawnego opisu. Ustalenia Wicedyrektora uwzględniono z dotychczasowych przekazań, TASKS i omówienia Janusza. Nie miałam osobnego nowego dokumentu Reality Check III Wicedyrektora. Nie przypisuję mu własnych odkryć ani nie zamykam sporu o próg półmaratonu.
 
 ## Uruchomienie
 
@@ -61,6 +61,32 @@ node .github/doctor/next.mjs --check
 node .github/doctor/next.mjs --wait /tmp/one-reality-next
 ```
 
---check odpytuje tylko Git i weryfikuje rejestr. --wait co pięć minut szuka nowego kandydata z sekwencją ponad 12. --once wykonuje pojedyncze sprawdzenie z uruchomieniem przy nowym SHA. Automat weryfikuje pochodzenie, sekwencję i manifest, zakłada osobną kopię detached, uruchamia instalację, DAILY i cztery próby migracyjne, zapisuje summary.json i logi według SHA. Nie nadpisuje wcześniejszego katalogu. Zatrzymanie procesu kończy obserwację. Brak harmonogramu w GitHub Actions. Nie pozostawiono działającego obserwatora. Test wykrywania bieżącego rejestru dał „Brak następnej nominacji”. Nie wykonano przebiegu na przyszłym SHA. Zmiany danych bazowych, nazw źródeł lub kontraktu mogą wymagać analizy testów. Automat ocenia tylko wybrany zakres, nie zastępuje Janusza ani decyzji integratora.
+--check odpytuje tylko Git i weryfikuje rejestr. --wait co pięć minut szuka nowego kandydata z sekwencją ponad 12. --once wykonuje pojedyncze sprawdzenie z uruchomieniem przy nowym SHA. Automat weryfikuje pochodzenie, sekwencję i manifest, zakłada osobną kopię detached, uruchamia instalację, DAILY, cztery dotychczasowe próby migracyjne i cztery warianty ledger3, zapisuje summary.json i logi według SHA. Nie nadpisuje wcześniejszego katalogu. Zatrzymanie procesu kończy obserwację. Brak harmonogramu w GitHub Actions. Nie pozostawiono działającego obserwatora. Test wykrywania bieżącego rejestru dał „Brak następnej nominacji”. Nie wykonano przebiegu na przyszłym SHA. Zmiany danych bazowych, nazw źródeł lub kontraktu mogą wymagać analizy testów. Automat ocenia tylko wybrany zakres, nie zastępuje Janusza ani decyzji integratora.
+
+## R15 • P1 • K1 • zgodność czasu i tygodni
+
+Rozszerzenie narzędzia `a4603228b10d3883c1d9b4e74e61fdd255e1226a`. [Wejścia i wyniki](CZAS3.txt) zawierają też ponowienie minimalnego history3, decyzji i akcji. Przed decyzją ponownie 8514 zamiast 4257 m. Na tym samym SHA produktu powtórzono poniższe warianty w osobnych bazach. Zmienne D i S jak wyżej.
+
+```bash
+node "$D/ledger3.mjs" "$S" late --no-copy
+node "$D/ledger3.mjs" "$S" mixed --no-copy
+node "$D/ledger3.mjs" "$S" legacy --no-copy
+node "$D/ledger3.mjs" "$S" late
+```
+
+| Wariant | Oczekiwane tygodnie od 19 i 26 X w m | Analiza po ponownym imporcie | Wynik |
+|---|---|---|---|
+| late, opóźniona synchronizacja prawidłowych UTC | 6000 / 3200 | 6000 / 3200 | PASS |
+| mixed, poprawne UTC wśród dawnych przesuniętych godzin | 6000 / 3200 | 9200 / 0 | FAIL |
+| legacy, dwa lokalne 02:15 bez przesunięcia strefy | 6000 / 3200 | 6000 / 3200 | FAIL zgodności chwil, brak informacji w źródle |
+| late z kopią ręczną w grudniu | 6000 / 3200 | 6000 / 3200 | FAIL przed decyzją, zgodność po wyborze zegarka |
+
+Dziewięć wysiłków obejmuje dwie jesienne 02:15 w Warszawie, przekroczenie granicy tygodnia, rozgrzewkę i start oraz rano i wieczorem identyczne parametry. Wszystkie dziewięć identyfikatorów pozostało oddzielnych, łącznie 37 734 m. Wariant z kopią zachował dziesięć zapisów źródłowych. W dzienniku przed odpowiedzią 41 991 m, po niej 37 734 m. Kontrola porównuje również dzień, UTC, dystans i czas każdego wykonania. Pole weeks pochodzi z analizy One. Brak wiersza daje null. Restart obejmuje zamknięcie i otwarcie baz oraz ponowienie importu w tym samym procesie.
+
+**Przyczyna i warunki naprawy.** one/migracja/przeklad.mjs 72–101 kwalifikuje próbkę i stosuje granicę według created_at. W mixed 232 z 236 dawnych wpisów wskazuje przesunięcie. Trzy poprawne wpisy testowe też podlegają korekcie bez pytania. Obie niedzielne godziny cofnięto o 120 min, poniedziałek 00:15 o 60 min do niedzieli 23:15. Zachować udokumentowane UTC, a przy braku pewności wymagać rozstrzygnięcia zamiast milczącej zmiany tygodnia. To ryzyko próbki mieszanej, bez oszacowania częstości w rzeczywistych danych.
+
+W legacy obie 02:15 zapisano identycznie. Nawet wskazanie dwóch różnych treningów nie odtwarza przesunięcia drugiego o godzinę. Źródło zgubiło rozróżnienie jeszcze przed importem. Oznaczyć niepewność lub umożliwić wskazanie strefy. Czerwona asercja pokazuje utratę zgodności z wykonaniem, nie dowodzi scalenia dwóch rekordów.
+
+127/127 testów narzędzia, bez pominięć. Sprawdzenie --once na rejestrze wskazanym wyżej nie znalazło nowej nominacji. Bez pełnego ponowienia bramek produktu.
 
 🔵 ASTRA CLOUD I
