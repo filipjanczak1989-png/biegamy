@@ -111,6 +111,12 @@ export async function brama({dom,dir,tlsDir,nasluch}){
       if(w.headers['content-type'])r.setHeader('content-type',w.headers['content-type'])
       // Pliki wydania mają numer w adresie i nie zawierają danych osoby. Bez pamięci telefon pobierałby półtorej setki plików przy każdym starcie.
       if(u.startsWith('/alpha/v/')&&w.statusCode===200&&w.headers['cache-control'])r.setHeader('Cache-Control',w.headers['cache-control'])
+      // Strona dla sparowanego telefonu niesie dokładny adres, pod którym ta brama ją wydała. Tylko pod nim wolno włączyć dyktowanie na urządzeniu
+      // (glos-telefon.mjs, zatwierdzonyTelefon). Samo HTTPS ani adres podany w pasku niczego nie włącza.
+      if(cel&&u==='/'&&w.statusCode===200&&/^text\/html/.test(w.headers['content-type']??'')){
+        const czesci=[]
+        return void w.on('data',c=>czesci.push(c)).on('error',()=>r.destroy()).on('end',()=>r.writeHead(200).end(Buffer.concat(czesci).toString('utf8').replace('<html lang="pl"','<html lang="pl" data-glos-origin="'+origin+'"')))
+      }
       r.writeHead(w.statusCode)
       w.on('error',()=>r.destroy()).pipe(r)
     })

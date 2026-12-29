@@ -120,9 +120,16 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         pole.fill('7,31')
         for jak in ('czas', '503', '500'):
             p.evaluate("jak=>Object.assign(PSUJ,{typ:'*',jak,razy:2})", jak)
-            p.wait_for_timeout(18000 if jak == 'czas' else 5000)
+            # Błąd musi naprawdę paść. Do 29.12.2026 próba czekała pięć sekund i bywała zielona bez ani jednego błędu.
+            p.wait_for_function('()=>PSUJ.razy===0', timeout=60000)
+            p.wait_for_timeout(6000 if jak == 'czas' else 3500)
             assert pole.is_visible() and pole.input_value() == '7,31', ('formularz', jak, ekran(p))
-        p.evaluate('()=>{PSUJ.razy=0}')
+        # Nasłuch dostępu zgłasza zmianę odpowiedzią. Błąd serwera w nasłuchu nie jest zmianą dostępu.
+        for jak in ('500', '503'):
+            p.evaluate("jak=>Object.assign(PSUJ,{typ:'obserwuj',jak,razy:2})", jak)
+            p.wait_for_function('()=>PSUJ.razy===0', timeout=90000)
+            p.wait_for_timeout(2500)
+            assert pole.is_visible() and pole.input_value() == '7,31', ('formularz i nasłuch', jak, ekran(p))
         print('OK  formularz · pola zostają na ekranie przy pojedynczych błędach')
         p.context.close()
 

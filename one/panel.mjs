@@ -794,7 +794,7 @@ async function wykonaj(akcja){
       const wlasny=chwilowy&&wlasnyWidok()
       if(wlasny||await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
         if(chwilowy&&pewnyOdczyt){
-          stan.textContent=!odczyt?NIEWYSLANE+numer:brakSieci(e)&&wlasny?OSTATNI:'Serwer nie odpowiedział na czas. Widzisz poprzedni ekran.'+numer+' '
+          stan.textContent=!odczyt?NIEWYSLANE+numer:brakSieci(e)&&wlasny?OSTATNI:(e.message==='500'?'Serwer zgłosił błąd':'Serwer nie odpowiedział na czas')+'. Widzisz poprzedni ekran.'+numer+' '
           if(odczyt&&stan.textContent!==OSTATNI)przycisk(stan,'Spróbuj ponownie',akcja)
           return
         }
@@ -807,7 +807,7 @@ async function wykonaj(akcja){
     // Ekran otwierał się od nowa i jeden odczyt się nie udał. Dostęp jest świeżo potwierdzony, więc nawigacja zostaje.
     if(zmiany&&chwilowy&&sesja&&nr!==generacja&&pasek.childNodes.length&&Date.now()-potwierdzony<15000&&Date.now()>=potwierdzony){
       root.replaceChildren()
-      stan.textContent='Serwer nie odpowiedział na czas.'
+      stan.textContent=e.message==='500'?'Serwer zgłosił błąd.':'Serwer nie odpowiedział na czas.'
       przycisk(pusty(root,{znak:'uwaga',tytul:'Nie udało się wczytać ekranu',tekst:'Twoje dane są bezpieczne na serwerze.'+numer}),'Spróbuj ponownie',()=>tutaj())
       return
     }
@@ -1853,7 +1853,8 @@ async function obserwuj(sygnal){
         body:JSON.stringify({typ:'obserwuj',sesja,rewizja,karta})})
       if(odpowiedz.status===429){await new Promise(ok=>setTimeout(ok,3000));continue}
       // Przerwa serwera, na przykład aktualizacja, nic nie mówi o dostępie. O zamknięciu widoku decyduje kontrola.
-      if(przerwa(odpowiedz.status)){await new Promise(ok=>setTimeout(ok,1000));continue}
+      // Tak samo jednorazowy błąd serwera: brany za odebrany dostęp usuwał otwarty formularz z wpisanym biegiem (odbiór 1.3.7, 29.12.2026).
+      if(przerwa(odpowiedz.status)||odpowiedz.status===500){slucha=false;await new Promise(ok=>setTimeout(ok,1000));continue}
       slucha=odpowiedz.ok
       if(odpowiedz.ok&&await odpowiedz.json()===false)continue
       slucha=false

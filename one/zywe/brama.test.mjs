@@ -92,6 +92,13 @@ test('dwa telefony, dwie osoby: żadnych haseł, obce konto odcięte, odwołanie
   assert.match(plik.naglowki['cache-control'],/immutable/)
   assert.match((await wyslij('/',{znak:f.znak})).naglowki['cache-control'],/no-store/)
   assert.match((await wyslij('/',{znak:f.znak})).naglowki['permissions-policy'],/microphone=\(self\)/)
+  // Dyktowanie na telefonie: adres podpisuje brama, tylko na stronie sparowanego telefonu, dokładnie swoim adresem z portem.
+  const strona=(await wyslij('/',{znak:f.znak})).s
+  assert.equal(strona.match(/data-glos-origin="([^"]*)"/)?.[1],br.origin)
+  assert.match(strona,/<main>/)
+  for(const a of ['/para','/genesis'])assert.doesNotMatch((await wyslij(a,{znak:f.znak})).s,/data-glos-origin/,a)
+  assert.match((await wyslij('/mowa.mjs',{znak:f.znak})).s,/adapterPL/)
+  assert.equal((await wyslij('/mowa.mjs')).status,403,'bez parowania nie ma modułu dyktowania')
   // Drugi telefon Filipa. Odwołanie zgubionego nie rusza pozostałych.
   const f2=await telefon('filip')
   assert.equal(br.telefony().length,3)

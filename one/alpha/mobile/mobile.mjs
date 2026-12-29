@@ -332,7 +332,8 @@ if(motyw&&current.sha){
 // Zainstalowane okno Director na tym komputerze nadal korzysta z lokalnego STT.
 const desktopDirector=location.hostname==='127.0.0.1'&&self===top&&document.documentElement.hasAttribute('data-director')
 if(!globalThis.BM_GLOS_LOKALNY&&!desktopDirector&&(location.hostname!=='127.0.0.1'||matchMedia('(pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches))
-  globalThis.BM_GLOS_LOKALNY=glosTelefon
+  // Dyktowanie na telefonie tylko pod adresem, który podpisała brama tego domu (zywe/brama.mjs). Moduł sam jeszcze raz porównuje go z adresem okna.
+  globalThis.BM_GLOS_LOKALNY=document.documentElement.dataset.glosOrigin?glosTelefon.zatwierdzonyTelefon(document.documentElement.dataset.glosOrigin):glosTelefon
 
 if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   const blok=document.createElement('details')

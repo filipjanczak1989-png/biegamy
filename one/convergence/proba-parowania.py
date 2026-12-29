@@ -70,6 +70,12 @@ try:
     for id_,(k,p) in telefony.items():
       p.reload();p.wait_for_selector('.pf-view');ok(id_+': odświeżenie nie wylogowuje')
       p.close();n=k.new_page();n.goto(url+'/');n.wait_for_selector('.pf-view');telefony[id_]=(k,n);ok(id_+': nowe otwarcie (jak z ikony) wraca do tej samej osoby i roli')
+    # Dyktowanie na telefonie: pod adresem podpisanym przez bramę działa adapter lokalnej mowy i mówi, czego naprawdę brakuje.
+    p=telefony['kasia'][1]
+    p.locator('.pf-nav button',has_text='Wiesław').click();p.wait_for_selector('.rozmowa-one');p.wait_for_timeout(2500)
+    g=p.evaluate("()=>({podpis:document.documentElement.dataset.glosOrigin,adres:location.origin,stan:document.getElementById('stan-mikrofonu')?.textContent??'',tytul:[...document.querySelectorAll('.rozmowa-one button')].map(b=>b.title).join('|')})")
+    assert g['podpis']==g['adres'] and 'przez aplikację wyłączone' not in g['tytul'] and g['stan'],g
+    ok('Wiesław na telefonie używa adaptera lokalnej mowy: '+g['stan'])
     k,p=telefony['filip']
     k2,p2=telefony['kasia']
     p2.goto(url+'/genesis#konto');p2.get_by_role('button',name='Wyloguj',exact=True).click()
