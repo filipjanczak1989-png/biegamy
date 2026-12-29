@@ -1,4 +1,5 @@
 # Release Doctor • PA3-09
+[Wyniki Release Doctor](WYNIKI.md) • [Reality Check 02](REALITY.md) • [Pola migracji](POLA.md) • [Wyciągi prób](PROBY.txt)
 
 Laboratorium, wyłącznie syntetyczne dane. Odrębny mechanizm testowy. Za produkt i włączenie do integracji odpowiada Klaudiusz I. Niezależny odbiór pozostaje u Astry IV. Nie daje zgody na instalację ani przetwarzanie danych osób.
 

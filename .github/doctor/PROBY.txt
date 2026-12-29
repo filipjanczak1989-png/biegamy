@@ -1,0 +1,141 @@
+== reality-tests.log
+✔ odczucia, odpowiedź trenera, korekta i wycofanie działają pod siłą tak samo jak pod biegiem (565.506555ms)
+✔ odczucia i odpowiedź trenera działają pod każdym biegiem: z ręki, z GPX i z zegarka, bez planu i bez odcinków (1147.442568ms)
+✔ odczucia to dane o zdrowiu: bez zgody serwer ich nie przyjmie, a cofnięcie zgody usuwa je razem z odpowiedziami (426.298106ms)
+✔ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (3200.7559ms)
+✔ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (1310.359512ms)
+✔ wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach (258.777211ms)
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (522.811107ms)
+✔ plan trenera: słowa i liczby wchodzą do kalendarza bez poprawiania, a czego nie da się pokazać, tego nie zgadujemy (4.363379ms)
+ℹ tests 86
+ℹ pass 85
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 53540.823852
+✖ failing tests:
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (522.811107ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /nie wskazuje na ten serwer/. Input:
+== rc-counter.log
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (397.192942ms)
+ℹ tests 9
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 1838.745471
+✖ failing tests:
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (397.192942ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /nie wskazuje na ten serwer/. Input:
+== rc-counter2.log
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 10085.588936
+== rc-more.log
+✔ odczucia, odpowiedź trenera, korekta i wycofanie działają pod siłą tak samo jak pod biegiem (475.314537ms)
+✔ odczucia i odpowiedź trenera działają pod każdym biegiem: z ręki, z GPX i z zegarka, bez planu i bez odcinków (879.34358ms)
+✔ odczucia to dane o zdrowiu: bez zgody serwer ich nie przyjmie, a cofnięcie zgody usuwa je razem z odpowiedziami (428.457833ms)
+✖ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (10.344402ms)
+✔ w Becie powiadomienia na telefon są nieaktywne: nic się nie zapisuje i nie ma pracownika powiadomień (341.708261ms)
+✔ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (3357.055495ms)
+✔ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (1181.100991ms)
+✔ wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach (282.722309ms)
+✔ plan trenera: słowa i liczby wchodzą do kalendarza bez poprawiania, a czego nie da się pokazać, tego nie zgadujemy (4.792696ms)
+ℹ tests 262
+ℹ pass 261
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 81629.08895
+✖ failing tests:
+✖ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (10.344402ms)
+  AssertionError [ERR_ASSERTION]: /polski.mjs
+    actual: 404,
+    expected: 200,
+== rc-devices.log
+✔ Dwie aktywności telefonu • rekonstrukcja One, rewizje, restart i izolacja (304.643261ms)
+✔ pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społeczność, pojedynek, skrzynka (1099.878116ms)
+✔ wycofanie: znika z wyniku i skrzynki, zostaje w historii, ponowne przyjęcie wymaga nowej decyzji (519.084512ms)
+✔ moderacja: kolejkę otwiera wyznaczenie, a nie rola, i nic więcej za nim nie idzie (946.615656ms)
+✔ moderacja: zakres „tylko zdjęcia" nie otwiera zgłoszeń, a zmiana zakresu działa po nowym wejściu (500.291911ms)
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 31288.74533
+== rc-rd-2e.log
+✖ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (41.657496ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 369.731591
+✖ failing tests:
+✖ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (41.657496ms)
+  AssertionError [ERR_ASSERTION]: /polski.mjs
+    actual: 404,
+    expected: 200,
+== rc-rd-fdf.log
+✖ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (36.904704ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 400.162939
+✖ failing tests:
+✖ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (36.904704ms)
+  AssertionError [ERR_ASSERTION]: /polski.mjs
+    actual: 404,
+    expected: 200,
+== rd-2e-cel.log
+2e62810f67c4f9eda99bddf24d446ed650d0fc73
+✔ Dwie różne daty (234.621186ms)
+✔ Dwukrotnie podany ten sam cel (234.991419ms)
+✖ S28 • różne miasta i klucze imprezy przy tej samej nazwie i dacie (197.366818ms)
+Import 1 paczka 2, cele w One 1 ROZLICZENIE: ZGODNE
+Import 2 paczka 2, cele w One 1 ROZLICZENIE: ZGODNE
+✖ S28 • eksport PostgreSQL → paczka → dwukrotny import do One → rozliczenie (4946.030604ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 5646.44842
+✖ failing tests:
+✖ S28 • różne miasta i klucze imprezy przy tej samej nazwie i dacie (197.366818ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 1,
+    expected: 2,
+✖ S28 • eksport PostgreSQL → paczka → dwukrotny import do One → rozliczenie (4946.030604ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 1,
+    expected: 2,
+== rd-fdf-cel.log
+fdf36cc1a31b864748af8bf22c36c0add7f13149
+✔ Dwie różne daty (118.034106ms)
+✔ Dwukrotnie podany ten sam cel (100.846135ms)
+✖ S28 • różne miasta i klucze imprezy przy tej samej nazwie i dacie (113.693122ms)
+Import 1 paczka 2, cele w One 1 ROZLICZENIE: ZGODNE
+Import 2 paczka 2, cele w One 1 ROZLICZENIE: ZGODNE
+✖ S28 • eksport PostgreSQL → paczka → dwukrotny import do One → rozliczenie (4248.524461ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ duration_ms 4597.394879
+✖ failing tests:
+✖ S28 • różne miasta i klucze imprezy przy tej samej nazwie i dacie (113.693122ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 1,
+    expected: 2,
+✖ S28 • eksport PostgreSQL → paczka → dwukrotny import do One → rozliczenie (4248.524461ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 1,
+    expected: 2,
