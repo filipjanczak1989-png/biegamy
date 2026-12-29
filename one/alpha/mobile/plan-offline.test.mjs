@@ -86,3 +86,20 @@ test('Mobile Endurance • wersja w pamięci karty tylko po potwierdzonym zapisi
   assert.equal(wersje.length,2)
   assert.ok(!localStorage.getItem(klucz).includes('trener'))
 })
+test('RC3-04 • 5 km rano i ponownie wieczorem, pora tylko w szyfrogramie',async t=>{
+  const m=przygotuj(t),czas=Date.parse('2026-12-28T10:00Z')
+  const serwer=(typ,q)=>{
+    const x=api(typ,q)
+    if(typ==='kontekst')return x
+    x.jednostki=['rano','wieczorem','opis prywatny'].map(pora=>({...x.jednostki[0],metry:5000,pora}))
+    return x
+  }
+  assert.equal(await zapis(czas,serwer),true)
+  assert.doesNotMatch(m.get(klucz),/wieczorem|opis prywatny|Spokojny bieg/)
+  const p=await plan.otworz(haslo,czas)
+  assert.deepEqual(p.dni['2026-12-28'],[
+    {co:'Spokojny bieg · 5 km · rano',pora:'rano'},
+    {co:'Spokojny bieg · 5 km · wieczorem',pora:'wieczorem'},
+    {co:'Spokojny bieg · 5 km'}
+  ])
+})

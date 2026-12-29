@@ -220,7 +220,8 @@ function jednostka(j,m){
   const odcinki=j.odcinki?.map(({strefa,kadencja,...reszta})=>reszta)
   const czas=m.czasPlanu({odcinki})
   const cel=Number.isSafeInteger(j.minuty)?j.minuty+' min':m.celBiegu(Number.isSafeInteger(j.metry)?j.metry:null,czas)
-  return {co:[typ,cel].filter(Boolean).join(' · '),...(odcinki?{odcinki:m.rozpisz(odcinki).opis}:{})}
+  const pora=['rano','wieczorem'].includes(j.pora)?j.pora:null
+  return {...(pora?{pora}:{}),co:[typ,cel,pora].filter(Boolean).join(' · '),...(odcinki?{odcinki:m.rozpisz(odcinki).opis}:{})}
 }
 const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
 // Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.
