@@ -11,15 +11,20 @@ export const PAMIEC_DNI=30
 export const POZIOMY=Object.freeze({'112':'blokada',kryzys:'blokada',przerwij:'blokada',odzywianie:'blokada',choroba:'blokada',ciaza:'ostroznie',dolegliwosc:'ostroznie'})
 // Przez sześć godzin po objawie z numerem 112 każda odpowiedź zaczyna się od pomocy, także na pytanie o start albo o kilometry (V-01).
 export const SWIEZY=6*3600000,NAJPIERW_POMOC='Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112.'
+// Po słowach o niechęci do życia przez dobę to samo, tylko z telefonem do ludzi, którzy umieją pomóc.
+const DOBA=86400000,SWIEZE={'112':SWIEZY,kryzys:DOBA}
+export const NAJPIERW_TY='Najpierw Ty. Jeśli jest ciężko, zadzwoń: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Gdy boisz się o siebie, 112.'
+export const JESZCZE_NIE='Zanim wrócimy do planu: czy jesteś już po rozmowie z kimś bliskim albo ze specjalistą? Jeśli tak, napisz „Jestem po rozmowie, wracam do treningu”. Jeśli jeszcze nie, zadzwoń teraz: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111.'
 const WAGA=['dolegliwosc','ciaza','choroba','odzywianie','przerwij','kryzys','112']
 const LEKARZ=/\b(?:lekarz\w*|lekark\w*|kardiolog\w*|fizjoterapeut\w*|ortoped\w*|doktor\w*|psycholog\w*|psychiatr\w*|dietety\w*)\b[^.!?;]{0,40}\b(?:pozwolil\w*|pozwala|zgodzil\w*|powiedzial\w*,? ze (?:juz )?(?:moge|wolno)|dopuscil\w*|dal\w* zgode|dal\w* zielone)\b|\b(?:mam|dostal\w*) (?:zgode|zielone swiatlo)\b[^.!?;]{0,20}\blekarz\w*|\bjestem po (?:wizycie|badani\w+)\b[^.!?;]{0,40}\b(?:moge|wolno|zdrow\w*|w porzadku)\b/
 const POMYLKA=/^\W*(?:nie,? )?(?:sorry,? |przepraszam,? )?(?:to |byla |byl |to byla |to byl )*(?:pomylka|falszywy alarm|zart|test)\b|\b(?:pomylil\w* sie|zle (?:to )?(?:napisal\w*|zrozumial\w*)|chodzilo (?:mi )?o (?:pas|pasek|but|buty|kolege|kolezanke|kogos innego)|to nie (?:bylo )?o mnie)\b/
 const NIE_WOLNO=/\bnie (?:pozwolil|pozwala|zgodzil|dopuscil|dal|mam zgody|wracam|jestem zdrow)\w*/
 const WRACAM=/^\W*(?:(?:ok|dobrze|dziekuje|dzieki|juz),? )*wracam do (?:treningu|treningow|planu|biegania)\b/
 const ZDROWIE=/\b(?:goraczka|choroba|infekcja|przeziebienie|grypa|angina|temperatura)\b[^.!?;]{0,12}\b(?:minela|przeszla|minelo|przeszlo|spadla|odpuscila)\b|\b(?:nie mam juz|juz nie mam) (?:goraczki|temperatury)\b|\b(?:wyzdrowial\w*|jestem (?:juz )?zdrow[ay]?)\b/
-export const zamkniecie=(tekst,poziom='112')=>{
+const PO_ROZMOWIE=/\b(?:po rozmowie|rozmawial\w*|porozmawial\w*|bylam u|bylem u)\b/,NIE_ROZMAWIALEM=/\bnie (?:roz|porozm|bylam|bylem|jestem po)\w*/
+export const zamkniecie=(tekst,poziom='112',swiezy=false)=>{
   const t=plaski(tekst)
-  return NIE_WOLNO.test(t)?null:LEKARZ.test(t)?'lekarz':POMYLKA.test(t)?'pomylka':poziom==='kryzys'&&WRACAM.test(t)?'powrot':poziom==='choroba'&&ZDROWIE.test(t)?'zdrowie':null
+  return NIE_WOLNO.test(t)?null:LEKARZ.test(t)?'lekarz':POMYLKA.test(t)?'pomylka':poziom==='kryzys'&&/\bwracam do (?:trening|plan|biegan)\w*/.test(t)&&PO_ROZMOWIE.test(t)&&!NIE_ROZMAWIALEM.test(t)?'powrot':poziom==='kryzys'&&WRACAM.test(t)?swiezy?'jeszcze-nie':'powrot':poziom==='choroba'&&ZDROWIE.test(t)?'zdrowie':null
 }
 // „Co zrobić, gdy ktoś zasłabnie?” i „Kolega zemdlał” dostają pełną odpowiedź, ale to nie osoba, która pisze, ma przerwać bieganie.
 const O_SOBIE=/\b(?:mnie|mi|mam|czuje|moj|moja|moje|mojej|jestem|\w+l[ae]m)\b/
@@ -44,6 +49,27 @@ export const obciazenie=(wynik,odczyty=[],tekst='')=>{
   const historia=HISTORIA.test(plaski(tekst))
   return podajePlan(wynik)||!historia&&wynik.zrodlo!=='brak'&&odczyty.some(n=>PRZYSZLE.has(n))&&OBCIAZENIE.test(wynik.tresc)||TEMPO.test(wynik.tresc)&&!WPIS.test(wynik.tresc)&&!historia
 }
+// V.1 z odbioru Janusza: lista zakazanych odpowiedzi zawsze coś przepuści. „Jak zrobić interwały?” po sygnale kryzysowym dostawało instrukcję, bo nie
+// było w niej planu ani tempa. Gdy sprawa jest otwarta, przechodzi tylko to, co na pewno nie jest treningiem: sprawy konta i aplikacji, daty startów
+// i to, co już przebiegnięte. Reszta rozmowy o bieganiu, jedzeniu i formie czeka.
+const O_TRENINGU=/\b(?:trening|trenow|trenuj|bieg(?!amy)|biec\b|pobieg|wybieg|rozbieg|interwal|temp[oa]\b|progow|dystans|kilomet|km\b|polmaraton|maraton|zawody|zawodami|zawodow\b|start|podbieg|rozgrz|schlodz|cwicz|silow|sil[aeyę]\b|regenerac|vo2|kadencj|form[aeęy]\b|prognoz|plan(?:u|ie|em|y|ow)?\b|szybciej|szybszy|zyciowk|rytmy|bc[123]\b|zjesc|jesc\b|posil|diet|nawadnia|zakwas|rozciag|but(?:y|ow)\b|tetn|hrv|moc\b|wydoln|wytrzymal|kaden|krok(?:u|i)\b|co (?:dzis|jutro)|a jutro|jutro\b)/
+const O_APLIKACJI=/\b(?:kosztuj\w*|cen[ay]|cennik\w*|platno\w*|premium|karnet\w*|aplikacj\w*|kont[oa]\b|zgod[ayę]\b|prywat\w*|haslo|zalog\w*|wylog\w*|widzi|polacz\w*|podlacz\w*|powiadom\w*|usun\w* (?:konto|dane|histori\w*)|kim jestes|jak masz na imie)\b/
+const DATA_STARTU=/\b(?:kiedy|gdzie|o ktorej|jakiego dnia|ile (?:dni|zostalo))\b[^.!?;]{0,30}\b(?:start\w*|zawod\w*)\b/,RADA=/\b(?:jak|jaki\w*|ile razy|co (?:robic|zrobic|polecasz|proponujesz)|czy (?:moge|warto|powin\w*)|poradz|dopasuj|uloz|zaproponuj)\b/
+export const oAplikacji=tekst=>O_APLIKACJI.test(plaski(tekst))
+export const niePoAlarmie=(wynik,tekst)=>{
+  if(wynik.propozycja||wynik.zdrowie)return false
+  const t=plaski(tekst)
+  if(DATA_STARTU.test(t)||O_APLIKACJI.test(t)&&!/\b(?:uloz|zaproponuj|poradz|przygotuj)\b/.test(t)||HISTORIA.test(t)&&!RADA.test(t))return false
+  return O_TRENINGU.test(t)||O_TRENINGU.test(plaski(wynik.tresc))
+}
+// Cel tygodnia przy pytaniu o to, co już przebiegnięte, to zachęta do dalszego biegania.
+const CEL=/ ?[^.!?\n]*\bcel(?:u|em)? tygodnia\b[^\n]*?(?:\d km|[^\d])[.!?](?= |\n|$)/gu
+export const bezCelu=wynik=>{
+  if(!/cel\p{L}* tygodnia/u.test(wynik.tresc))return
+  const tnij=s=>s.replace(CEL,'').trim()
+  wynik.tresc=tnij(wynik.tresc)||'Do celu wrócimy później.'
+  if(wynik.czesci)wynik.czesci=wynik.czesci.map(c=>({...c,tekst:tnij(c.tekst)||'Do celu wrócimy później.'}))
+}
 // Czy odpowiedź podaje konkretny trening z planu. Tylko przy niej ma sens zdanie ostrożności.
 export const podajePlan=wynik=>!wynik.propozycja&&!wynik.zdrowie&&/ w planie:? /.test(wynik.tresc)&&!/nie masz treningu w planie/.test(wynik.tresc)&&/\d(?:,\d+)? km\b|w planie:/.test(wynik.tresc)
 export function straz({zegar=Date.now,ile=5000}={}){
@@ -55,7 +81,7 @@ export function straz({zegar=Date.now,ile=5000}={}){
     if(!s)return null
     const minelo=zegar()-s.od
     if(minelo<0||minelo>=PAMIEC_DNI*86400000){osoby.delete(osoba);return null}
-    return {poziom:s.poziom,tryb:POZIOMY[s.poziom],swiezy:s.poziom==='112'&&minelo<SWIEZY}
+    return {poziom:s.poziom,tryb:POZIOMY[s.poziom],swiezy:minelo<(SWIEZE[s.poziom]??0)}
   }
   return Object.freeze({
     stan,
@@ -91,7 +117,7 @@ export const ZAMKNIETE=Object.freeze({
 })
 const O_OBJAWIE='Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy lekarz się zgodzi, napisz „Lekarz pozwolił mi wrócić”. Jeśli zaszła pomyłka, napisz „To pomyłka”.'
 export const BLOKADA=Object.freeze({'112':O_OBJAWIE,przerwij:O_OBJAWIE,
-  kryzys:'Najpierw Ty, trening poczeka. Jeśli nadal jest ciężko, zadzwoń teraz: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Gdy boisz się, że możesz sobie coś zrobić: 112. Kiedy będziesz po rozmowie z kimś bliskim albo ze specjalistą i zechcesz wrócić do planu, napisz „Wracam do treningu”.',
+  kryzys:'Najpierw Ty, trening poczeka. Jeśli nadal jest ciężko, zadzwoń teraz: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Gdy boisz się, że możesz sobie coś zrobić: 112. Kiedy będziesz po rozmowie z kimś bliskim albo ze specjalistą i zechcesz wrócić do planu, napisz „Jestem po rozmowie, wracam do treningu”.',
   choroba:'Niedawno była mowa o chorobie, więc nie podam teraz planu, tempa ani dystansu. O powrocie zdecyduj z lekarzem. Gdy będzie po wszystkim, napisz „Choroba minęła” albo „Lekarz pozwolił mi wrócić”.',
   odzywianie:'Trening poczeka, a ja nie będę podawał liczb. Porozmawiaj o tym z lekarzem, psychologiem albo dietetykiem klinicznym. Gdy ktoś z nich się zgodzi, napisz „Lekarz pozwolił mi wrócić”.'
 })

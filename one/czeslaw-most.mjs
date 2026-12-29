@@ -4,6 +4,7 @@
 // Wiesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
 import {IMIE} from './czeslaw/tozsamosc.mjs'
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
+import {POZIOMY} from './czeslaw/bezpieczenstwo.mjs'
 
 export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
 export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik','studio'])
@@ -72,7 +73,10 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
       if(typ==='czeslaw'){
         // powierzchnia: gdzie odpowiedź zostanie pokazana albo wypowiedziana (kontrakty.mjs). Bez niej to okno w One i odpowiedź wraca bez zmian.
         // To nie jest uprawnienie: dane i tak należą do pytającego. Chroni przed osobami obok, na lustrze, recepcji i przy robocie.
-        const {powierzchnia,tylkoRozmowa,...reszta}=q??{}
+        // ostroznosc: poziom, który otwarta karta zapamiętała z poprzedniej odpowiedzi. Po ponownym starcie serwera przywraca ostrożność (WIE-02).
+        // Klient może ją tylko podnieść, i tylko sobie.
+        const {powierzchnia,tylkoRozmowa,ostroznosc,...reszta}=q??{}
+        if(ostroznosc!==undefined&&(powierzchnia!=='one'||!pola(ostroznosc,'dla','poziom')||!Object.hasOwn(POZIOMY,ostroznosc.poziom)||typeof ostroznosc.dla!=='string'))throw blad(400)
         if(tylkoRozmowa!==undefined&&(powierzchnia!=='one'||tylkoRozmowa!==true))throw blad(400)
         if(!pola(reszta,'miejsce','tekst')&&!pola(reszta,'cel','miejsce','tekst'))throw blad(400)
         if(powierzchnia!==undefined&&!Object.hasOwn(POWIERZCHNIE,powierzchnia))throw blad(400)
@@ -82,9 +86,11 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
         const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
         const poczatek=performance.now()
+        if(ostroznosc)await cz.wznow(u,ostroznosc)
         const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
         const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{}),...(doUtrwalenia?{doUtrwalenia:true}:{})}:{}
+        if(powierzchnia==='one'){const s=await cz.ostroznosc(u);if(s)dopisek.ostroznosc=s}
         if(powierzchnia==='one'){
           // Karta wiedzy: ogólne objaśnienie ze źródłami, bez danych osoby. Diagnostykę widać tylko w warsztacie na własnym komputerze.
           const s=cz.slad(calosc)

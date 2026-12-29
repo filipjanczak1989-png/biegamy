@@ -21,6 +21,8 @@ const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','pi
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
+// Tylko w pamięci otwartej karty: po restarcie serwera Wiesław nie wraca do zaleceń, o których wstrzymaniu już wiadomo (WIE-02).
+let czuwanie=null
 export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia,pytanie=null,idz=null},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
@@ -190,7 +192,8 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     const moje=dymek('czlowiek',t)
     stan('czeka','Analizuję…')
     try{
-      const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba})
+      const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba,...(czuwanie&&!osoba.cel?{ostroznosc:czuwanie}:{})})
+      if(!osoba.cel)czuwanie=w.ostroznosc??null
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
@@ -326,6 +329,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   if(start.pamiec){
     el(stopka,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
     przycisk(stopka,'Usuń tę rozmowę',async()=>{
+      czuwanie=null
       await api('czeslawZapomnij',{potwierdzam:true})
       rozmowa.replaceChildren()
       return 'Rozmowa usunięta.'

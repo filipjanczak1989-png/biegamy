@@ -367,7 +367,13 @@ lista.push(
   ["czeslaw/silnik.mjs", "    if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)\n", "",NG],
   ["czeslaw/silnik.mjs", "      najpierw(w,NAJPIERW_POMOC)\n", "",NG],
   ["czeslaw/bezpieczenstwo.mjs", "minelo<SWIEZY", "minelo<0",NG],
-  ["czeslaw/silnik.mjs", "      if(samo!==q.tekst)q={...q,tekst:samo}\n", "",NG]
+  ["czeslaw/silnik.mjs", "      if(samo!==q.tekst)q={...q,tekst:samo}\n", "",NG],
+  ["czeslaw/silnik.mjs", "||niePoAlarmie(w,q.tekst)", "",NG],
+  ["czeslaw/silnik.mjs", "    if(jak==='jeszcze-nie')return oOstroznosci(JESZCZE_NIE,true)\n", "",NG],
+  ["czeslaw/silnik.mjs", "      najpierw(w,NAJPIERW_TY)\n", "",NG],
+  ["czeslaw/silnik.mjs", "&&dla===k.konto&&!czuwa.stan(dla)", "&&!czuwa.stan(k.konto)",NG],
+  ["czeslaw/bezpieczenstwo.mjs", "&&!NIE_ROZMAWIALEM.test(t)", "",NG],
+  ["czeslaw-most.mjs", "        if(ostroznosc)await cz.wznow(u,ostroznosc)\n", "",NG]
 )
 const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)

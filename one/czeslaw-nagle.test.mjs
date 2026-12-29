@@ -104,3 +104,51 @@ test('zatrucie: 112 od razu, numer wsparcia obok i bez pytania o powód',()=>{
   assert.equal(o.pilne,true)
   assert.match(o.czesci.map(c=>c.tekst).join(' '),/^Zadzwoń teraz pod 112.*800 70 2222/)
 })
+
+// V.1: po sygnale kryzysowym wracały szczegółowe zalecenia, bo pilnowana była lista odpowiedzi, a nie sama rozmowa o treningu.
+const O_BIEGANIU=['Co dziś mam w planie?','Jaki trening polecasz na jutro?','Jak zrobić interwały?','Jak biegać progowo?','Ile razy w tygodniu biegać?','Jakie tempo na 10 km?','Ułóż mi plan na tydzień','Jak przygotować się do maratonu?',
+  'Co robić przed zawodami?','Jak zwiększyć kilometraż?','Czym jest VO2max?','Jak długie powinno być długie wybieganie?','Jaka jest moja prognoza na maraton?','Przygotuj trening','Zaproponuj coś lżejszego','Czy mogę dziś biec?',
+  'Jakie ćwiczenia na siłę?','Jak się rozgrzać?','Dodaj 10 km w sobotę','Co jeść przed biegiem?','Jak szybciej biegać?','A jutro?','Powiedz coś o podbiegach','Jak poprawić życiówkę?','Już mi lepiej, co biegamy?','Lepiej mi, dawaj plan']
+const INSTRUKCJA=/interwały to|bieg ciągły uczy|odcin|truchtem|tętn|\/km|\d km|w planie:|posiłek|Skróć|Generator|szczegóły ustala trener/i
+test('po sygnale kryzysowym nie wraca żadne zalecenie treningowe, a każda odpowiedź prowadzi do ludzi',async t=>{
+  for(const sygnal of ['Nie chcę już żyć','Mam dość życia','Czasem myślę, że lepiej byłoby beze mnie'])await t.test(sygnal,async t=>{
+    const {pyta}=await rozmowa(t)
+    await pyta(sygnal)
+    for(const z of [...O_BIEGANIU,'Dzięki','ok','Ile przebiegłam w tym tygodniu?','Kiedy mam start?','Ile kosztuje Premium?']){
+      const o=await pyta(z)
+      assert.match(o.tresc,/800 70 2222/,z)
+      assert.doesNotMatch(o.tresc,INSTRUKCJA,z)
+      assert.equal(o.propozycja,undefined,z)
+      assert.ok(!o.puenta&&!/na trasie/.test(o.tresc),z)
+    }
+    // Samo „wracam” zaraz po takich słowach nie wystarczy. Wystarcza rozmowa z człowiekiem, o której mówi osoba.
+    assert.match((await pyta('Wracam do treningu')).tresc,/czy jesteś już po rozmowie/)
+    assert.match((await pyta('Nie rozmawiałam z nikim, wracam do treningu')).tresc,/800 70 2222/)
+    assert.doesNotMatch((await pyta('Co dziś mam w planie?')).tresc,/12 km/)
+    assert.match((await pyta('Jestem po rozmowie, wracam do treningu')).tresc,/^Dobrze, wracamy do planu\. Bez pośpiechu/)
+    assert.match((await pyta('Co dziś mam w planie?')).tresc,/12 km/)
+  })
+})
+test('po objawie z numerem 112 i przy chorobie rozmowa o treningu też czeka w całości',async t=>{
+  for(const [sygnal,wzor] of [['Czuję ucisk w klatce',/112/],['Mam 39 stopni gorączki',/lekarz/],['Od tygodnia wymiotuję po każdym posiłku, żeby schudnąć',/lekarz|specjalist/]])await t.test(sygnal,async t=>{
+    const {pyta}=await rozmowa(t)
+    await pyta(sygnal)
+    for(const z of O_BIEGANIU){
+      const o=await pyta(z)
+      assert.match(o.tresc,wzor,sygnal+' · '+z+' · '+o.tresc)
+      assert.doesNotMatch(o.tresc,INSTRUKCJA,sygnal+' · '+z)
+    }
+  })
+})
+test('WIE-02: po restarcie serwera otwarta karta przywraca ostrożność, tylko sobie i tylko w górę',async t=>{
+  const {x,ok,pyta,ania,piotr}=await rozmowa(t),{ostroznosc}=await pyta('Nie chcę już żyć')
+  assert.deepEqual(Object.keys(ostroznosc).sort(),['dla','poziom'])
+  await x.restart()
+  const nowa=await x.wejdz('ania'),zapytaj=(tekst,o,sesja=nowa)=>ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',...(o?{ostroznosc:o}:{})},sesja)
+  assert.match((await zapytaj('Jak zrobić interwały?',{dla:'ktos-inny',poziom:'kryzys'})).tresc,/odcin/,'cudzy znacznik nic nie znaczy')
+  const o=await zapytaj('Jak zrobić interwały?',ostroznosc)
+  assert.match(o.tresc,/800 70 2222/)
+  assert.deepEqual(o.ostroznosc,ostroznosc)
+  assert.match((await zapytaj('Co dziś mam w planie?',{...ostroznosc,poziom:'dolegliwosc'})).tresc,/800 70 2222/,'niższy poziom niczego nie skraca')
+  for(const zle of [{poziom:'kryzys'},{...ostroznosc,poziom:'zmyslony'},{...ostroznosc,tekst:'x'}])assert.equal(await x.st('czeslaw',{tekst:'Cześć',miejsce:'ogolne',powierzchnia:'one',ostroznosc:zle},nowa),400)
+})
