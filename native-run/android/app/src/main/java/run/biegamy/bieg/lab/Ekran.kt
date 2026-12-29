@@ -41,7 +41,11 @@ class Ekran : Activity() {
         okno.isSaveEnabled = false
         okno.settings.apply { javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false; blockNetworkLoads = false; cacheMode = WebSettings.LOAD_NO_CACHE; setGeolocationEnabled(false); javaScriptCanOpenWindowsAutomatically = false }
         WebView.setWebContentsDebuggingEnabled(false)
-        okno.webChromeClient = object : WebChromeClient() { override fun onPermissionRequest(request: PermissionRequest) = request.deny() }
+        okno.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) = request.deny()
+            // Miejsce błędu, bez jego treści: w logach nie ma danych treningu.
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean { if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) android.util.Log.w("NativeRun", "ekran ${m.sourceId().substringAfterLast('/')}:${m.lineNumber()}"); return true }
+        }
         okno.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, r: WebResourceRequest) = true
             override fun shouldInterceptRequest(view: WebView, r: WebResourceRequest): WebResourceResponse =

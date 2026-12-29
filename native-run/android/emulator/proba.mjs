@@ -88,7 +88,13 @@ try{
   zapisz('w logach aplikacji nie ma współrzędnych ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0|lokalny-|[0-9a-f]{8}-[0-9a-f]{4}/.test(w)))
   writeFileSync(join(wyniki,'stan.json'),JSON.stringify({stan:s,komunikaty},null,2))
   kod=l.every(x=>x.ok)?0:1
-}catch(e){console.log('PRZERWANE '+e.stack);zdjecie('awaria');console.log(spokojnie('logcat','-d').split('\n').filter(w=>/NativeRun|AndroidRuntime|ActivityManager.*biegamy/.test(w)).slice(-60).join('\n'))}
+}catch(e){
+  console.log('PRZERWANE '+e.stack);zdjecie('awaria')
+  // Co widać na ekranie i co powiedział system. Bez zdjęcia, bo log czyta się bez pobierania plików.
+  spokojnie('uiautomator','dump','/sdcard/ui.xml')
+  console.log('EKRAN '+[...spokojnie('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>['text','content-desc','class','package'].map(k=>(new RegExp(' '+k+'="([^"]*)"').exec(n[0])??[])[1]).filter(Boolean).join('|')).join('\n      '))
+  console.log(spokojnie('logcat','-d').split('\n').filter(w=>/NativeRun|AndroidRuntime: (?:FATAL|java|\s+at)|ActivityManager.*(?:biegamy|ANR)|chromium|cr_|WebView/.test(w)).slice(-60).join('\n'))
+}
 idzie=false;await karm
 writeFileSync(join(wyniki,'proba.json'),JSON.stringify(l,null,2))
 console.log(l.filter(x=>x.ok).length+'/'+l.length)
