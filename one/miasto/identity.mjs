@@ -14,10 +14,27 @@ const widoki=['Identity','Athlete Signature','My Journey','Performance DNA']
 const barwy=['#ff843d','#52e5c4','#f4bd52','#bbabff']
 const obrazy=['day','ruch','tor','world']
 const sortuj=(m)=>[...m].sort((a,b)=>b[1]-a[1])
+// Złącz wyłącznie progi jednej jednoznacznej aktywności. Nie łącz po dacie.
+export function polaczProgi(aktywnosci,lista){
+ const zrodla=new Map(),grupy=new Map(),wynik=[]
+ for(const w of aktywnosci)zrodla.set(w.utc,zrodla.has(w.utc)?null:w)
+ for(const w of lista){
+  const b=zrodla.get(w.utc)
+  if(w.rodzaj!=='Kamień milowy'||!b||!Number.isFinite(w.utc)||b.typ!==w.typ){
+   wynik.push(w);continue
+  }
+  if(!grupy.has(w.utc)){
+   const grupa={...w,progi:[]}
+   grupy.set(w.utc,grupa);wynik.push(grupa)
+  }
+  grupy.get(w.utc).progi.push(w.nazwa)
+ }
+ return wynik
+}
 export async function otworz({scena,pas,api,port,idz}){
  scena.replaceChildren()
  const root=el(scena,'section','','bi'),head=box(root,'head')
- el(head,'strong','BiegaMy  /  IDENTITY')
+ el(head,'strong','Moja sportowa historia')
  const prosto=scena.closest('main')?.pf
  if(!prosto)btn(head,'Wróć',()=>{root.remove();pas.scrollIntoView()})
  const info=el(root,'p');info.setAttribute('role','status')
@@ -88,14 +105,21 @@ export async function otworz({scena,pas,api,port,idz}){
  }
  function profil(a,tryb=widok){
   const o=box(a,'hero');o.style.setProperty('--ac',barwy[p.akcent]||barwy[0])
-  o.style.backgroundImage='linear-gradient(90deg,#09131eee,#09131e44),linear-gradient(0deg,#08111ef5,transparent 90%),url("'+(foty.tlo||'/design3/media/'+(obrazy[p.okladka]||obrazy[[0,1,0,2][tryb]])+'.webp')+'")'
+  o.style.backgroundImage='linear-gradient(90deg,#09131eee,#09131e44),linear-gradient(0deg,#08111ef5,transparent 90%),url("'+(foty.tlo||'/design3/media/'+(p.okladka!=null&&obrazy[p.okladka]||'tor')+'.webp')+'")'
   el(o,'small','BM   /   '+d.nr+'    •    '+(p.dyscyplina||'Sport'))
   if(foty.portret)zdjecie(o,foty.portret,'Portret').className='bi-avatar'
-  el(o,'h2',[(p.alias||'Moja historia')+' '+(p.nazwisko||''),p.alias||'Zawodnik',m.lata.length+' • lat z wpisami',m.total.m?km(m.total.m):p.dyscyplina][tryb])
+  el(o,'h2',[(p.alias||'Moja historia')+' '+(p.nazwisko||''),p.alias||'Zawodnik','Lata z wpisami · '+m.lata.length,m.total.m?km(m.total.m):p.dyscyplina][tryb])
   el(o,'strong',tryb===2?'Droga od '+(m.lista[0]?.data||'dziś'):tryb===3?p.alias:p.motto||[p.klub,p.miasto].filter(Boolean).join(' · ')||'Od pierwszego kroku')
   if(m.lista.length)el(o,'p',m.lista[0].data+'   —   '+m.lista.at(-1).data+'   /   zapisana historia')
+  if(prosto&&tryb===0&&scena.closest('.pf-view')?.querySelector('h1.pm-profil')){
+   // W profilu osobistym zdjęcie i nazwa są już w nagłówku.
+   o.className='bi-podpis'
+   o.style.removeProperty('background-image')
+   o.querySelector('img')?.remove()
+   o.querySelector('h2')?.remove()
+  }
   if(tryb===1){const w=wybrane()[0];if(w)medal(a,w);rekordy(a,true);return}
-  if(tryb===2){for(const x of m.chwile.slice(0,8))wpis(a,x);return}
+  if(tryb===2){for(const x of razemZTreningu(m.chwile).slice(0,8))wpis(a,x);return}
   if(tryb===3){dna(a);return}
   for(const n of (p.uklad??sekcje.join(',')).split(',')){
    if(n==='Liczby')liczby(a)
@@ -108,7 +132,7 @@ export async function otworz({scena,pas,api,port,idz}){
     for(const w of wybrane().slice(0,3))medal(r,w)
     t(a,'Ostatnie przyznanie · '+[...m.medale].sort((a,b)=>b.h.czas-a.h.czas)[0].b.name)
    }
-   if(n==='Chwile'&&m.chwile.length){h(a,'Pamiętam');for(const w of [...m.chwile.filter(w=>w.id&&d.wpisy.some(x=>x.id===w.id)),...m.chwile.filter(w=>!w.id||!d.wpisy.some(x=>x.id===w.id))].slice(0,3))wpis(a,w)}
+   if(n==='Chwile'&&m.chwile.length){h(a,'Pamiętam');for(const w of razemZTreningu([...m.chwile.filter(w=>w.id&&d.wpisy.some(x=>x.id===w.id)),...m.chwile.filter(w=>!w.id||!d.wpisy.some(x=>x.id===w.id))]).slice(0,3))wpis(a,w)}
    if(n==='Rekordy'&&m.rekordy.length)rekordy(a,true)
   }
  }
@@ -183,9 +207,15 @@ export async function otworz({scena,pas,api,port,idz}){
   for(const u of plan.ulice.filter(x=>x.moj))t(a,u.d.nazwa+' · mój wkład '+km(u.wklad))
   btn(a,'Miasto Dobra',()=>idz('Miasto Dobra'))
  }
+ const razemZTreningu=lista=>polaczProgi(m.lista,lista)
  function wpis(a,x){
   const b=box(a,'entry');el(b,'small',x.data+'  /  '+x.rodzaj)
-  el(b,'strong',x.nazwa);t(b,[x.metry?km(x.metry):'',x.sekundy?czas(x.sekundy):'',x.opis,zrodlo(x)].filter(Boolean).join('  ·  '))
+  if(x.progi?.length>1){
+   el(b,'strong',x.typ+' · osiągnięcia z jednego treningu')
+   const lista=el(b,'ul','','bi-progi')
+   for(const nazwa of x.progi)el(lista,'li',nazwa)
+  }else el(b,'strong',x.nazwa)
+  t(b,[x.metry?km(x.metry):'',x.sekundy?czas(x.sekundy):'',x.opis,zrodlo(x)].filter(Boolean).join('  ·  '))
   if(x.id&&d.wpisy.some(w=>w.id===x.id)){
    obrazek(b,x.id)
    akcja(b,'Usuń wspomnienie',()=>{if(confirm('Usunąć wspomnienie ze zdjęciem?'))return zapisz('id-usun',{id:x.id})})
@@ -205,7 +235,7 @@ export async function otworz({scena,pas,api,port,idz}){
   const f=['data','typ','rodzaj'].map((k,i)=>wybor(filtry,['Rok','Sport','Wydarzenie'][i],['Wszystkie',...new Set(m.os.map(x=>i?x[k]:x.data.slice(0,4)))]))
   const lista=box(a,'list')
   function rysuj(j=0){
-   const l=m.os.filter(x=>f.every((s,i)=>!s.selectedIndex||s.value===[x.data.slice(0,4),x.typ,x.rodzaj][i]))
+   const l=razemZTreningu(m.os.filter(x=>f.every((s,i)=>!s.selectedIndex||s.value===[x.data.slice(0,4),x.typ,x.rodzaj][i])))
    lista.replaceChildren();t(lista,l.length?(j+1)+'–'+Math.min(j+16,l.length)+' / '+l.length:'Brak wydarzeń w tym wyborze.')
    for(const x of l.slice(j,j+16))wpis(lista,x)
    if(j)btn(lista,'Wstecz',()=>{rysuj(j-16);lista.scrollIntoView()})
@@ -450,7 +480,7 @@ export async function otworz({scena,pas,api,port,idz}){
    t(r,'Pierwszy wpis · '+podpis(l[0]))
    if(z.m){const [data,v]=sortuj(z.dni)[0];t(r,'Najwięcej kilometrów jednego dnia · '+data+' / '+km(v))}
    if(k.length===4)wykres(r,m.miesiace.filter(x=>x.startsWith(k)).reverse().map(x=>[x,licz(m.okresy.get(x)).m]))
-   for(const x of m.os.filter(x=>x.data.startsWith(k)&&x.rodzaj!=='Trening').slice(0,24))wpis(r,x)
+   for(const x of razemZTreningu(m.os.filter(x=>x.data.startsWith(k)&&x.rodzaj!=='Trening')).slice(0,24))wpis(r,x)
    for(const n of ['Karta pionowa','Album PDF']){
     const s=el(r,'details');el(s,'summary',n)
     s.ontoggle=()=>{if(s.open&&s.childElementCount===1)(n==='Album PDF'?cv:karta)(s,k)}
@@ -469,7 +499,21 @@ export async function otworz({scena,pas,api,port,idz}){
   nr=i;p={...d.profil};wyborMobilny.selectedIndex=i
   info.textContent=''
   main.replaceChildren()
-  Array.from(nav.children).forEach((b,j)=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',(prosto?[0,2,3,5,6][j]:j)===i)})
+  if(!prosto)Array.from(nav.children).forEach((b,j)=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',j===i)})
+  if(prosto){
+   const naglowek=scena.closest('.pf-view')?.querySelector(':scope>h1')
+   if(naglowek){
+    naglowek.classList.add('pm-profil')
+    naglowek.replaceChildren()
+    const tlo=foty.tlo||(p.okladka!=null&&obrazy[p.okladka]?'/design3/media/'+obrazy[p.okladka]+'.webp':null)
+    naglowek.style.backgroundImage=tlo?'linear-gradient(90deg,#090b10f7,#0b0c10bb 60%,#0b0c1044),url("'+tlo+'")':''
+    el(naglowek,'small','Ja  /  '+(p.dyscyplina||'Sport'))
+    el(naglowek,'span',[p.alias||'Moja historia',p.nazwisko].filter(Boolean).join(' '))
+    if(foty.portret)zdjecie(naglowek,foty.portret,'')
+    const z=m.total
+    el(naglowek,'small',z.ile?[ileTreningow(z.ile),ileDni(z.dni.size),z.m?km(z.m):''].filter(Boolean).join(' · '):'Tu zaczyna się Twoja historia')
+   }
+  }
   strony[i][1](main)
   if(!prosto||i)root.scrollIntoView({block:'start'})
  }
@@ -480,7 +524,7 @@ export async function otworz({scena,pas,api,port,idz}){
   wyborMobilny.onchange=()=>render(wyborMobilny.selectedIndex)
   if(prosto){
     root.classList.add('bi-prosto')
-    for(const i of [0,2,3,5,6])btn(nav,strony[i][0],()=>render(i))
+    // Jeden wybór rozdziału udostępnia też edycję, album i widoczność.
     nav.append(mobil)
   }else for(const [i,[n]] of strony.entries())btn(nav,n,()=>render(i))
   el(root,'small',d.archiwum.length?'Dane przykładowe • One oraz archiwum do listopada 2026. Rekordy i medale tylko z One.':'Źródło wyników · Twój dziennik')
