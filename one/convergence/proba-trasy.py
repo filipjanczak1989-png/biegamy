@@ -182,7 +182,7 @@ def oczami_trenera(p, osoba, w):
     bieganie = karta.split('Bieganie')[1].split('Pozostałe')[0]
     bieg = re.search(r'wykonano · (\d+) trening\w* · ([\d,]+) km i ([\d:]+)', bieganie)
     assert ((int(bieg.group(1)), liczba(bieg.group(2)), bieg.group(3)) if bieg else (0, 0, '0:00' if 'wykonano · brak wpisów' in bieganie else None)) == (w['biegow'], w['km'], w['czas']), ('karta trenera', osoba, bieganie, w)
-    assert re.search(r'Plan tygodnia · wykonane (\d+) z (\d+)', karta).groups() == w['plan'], (karta, w)
+    assert re.search(r'Jednostki tygodnia · wykonane (\d+) z (\d+)', karta).groups() == w['plan'], (karta, w)
 
 def konto(p, karta=None):
     # Jedno otwarcie konta, a potem rzeczywiste przejścia między zakładkami.
@@ -525,7 +525,8 @@ def historia(b, serwer):
     wejdz(a, 'Ania Jarzębina')
     expect(a.locator('main h1').first).to_have_text('Mój tydzień')
     witaj = a.locator('.s4-brief')
-    expect(witaj.locator('.w-postac')).to_have_attribute('data-stan', re.compile('^(?!blad).+'))
+    # Postać stoi w odprawie tylko u osoby, która ją wybrała. Treść ma być zawsze.
+    expect(witaj.locator('p').first).not_to_have_text('Sprawdzam plan…')
     witaj.locator('summary').click()
     odprawa = witaj.inner_text()
     foto(a, 'historia-powitanie')
