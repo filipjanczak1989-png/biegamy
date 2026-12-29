@@ -537,21 +537,27 @@ jobs:
               issues.push('[Brak poprawnego planu]('+link+')')
               rows.push('| Plan | INCOMPLETE | — | SHA lub przygotowanie | [log]('+link+') |')
             }
-            if(!doctorJobs.length||!valid||DOCTOR!=='success'||doctorJobs.some(j=>j.conclusion!=='success'))issues.push('[Diagnostyka lub brak raportu]('+docLink+')')
+            for(const job of doctorJobs)if(job.conclusion!=='success')issues.push('[Diagnostyka '+job.run_attempt+' · '+job.conclusion+']('+job.html_url+')')
+            if(!doctorJobs.length||!valid||DOCTOR!=='success')issues.push('[Diagnostyka lub brak raportu]('+docLink+')')
             if(bound){
-              for(const x of panel.rows)rows.unshift('| '+fmt(x.name)+' | '+fmt(x.status)+' | '+min(x.ms)+' | '+fmt(x.failed?.join(', ')||x.counts||'—')+' | [log]('+docLink+') |')
+              for(const x of [...panel.rows].reverse())rows.unshift('| '+fmt(x.name)+' | '+fmt(x.status)+' | '+min(x.ms)+' | '+fmt(x.failed?.join(', ')||x.counts||'—')+' | [log]('+docLink+') |')
               for(const [key,value] of Object.entries(panel.checks)){
                 rows.push('| '+fmt(key)+' | '+fmt(value)+' | — | kwalifikacja | [panel]('+runUrl+') |')
                 if(MODE==='RELEASE'&&value!=='PASS')issues.push('['+fmt(key)+' · '+fmt(value)+']('+docLink+')')
               }
-              if(!target)baseline='Diagnostyka '+MODE+' · '+panel.rows.filter(x=>x.status==='PASS').length+'/'+panel.rows.length+' · bez pełnej regresji'
+              if(panel.checks.nomination!=='PASS')core.notice('Brak formalnej nominacji dla tego SHA')
             }
+            const checked=bound?panel.rows:[]
+            const expectedChecks={QUICK:4,DAILY:10,FULL:11,NIGHT:19,RELEASE:19}[MODE]
+            const passed=checked.filter(r=>r.status==='PASS').length,failed=checked.filter(r=>r.status==='FAIL').length
+            const diagnostics='Diagnostyka · PASS '+passed+' · FAIL '+failed+' · niewykonane w całości '+Math.max(0,expectedChecks-passed-failed)+' · powtórki zadań '+Math.max(0,doctorJobs.length-1)
+            if(!target)baseline=MODE+' · bez pełnej regresji'
             const missed=counts.CANCELLED+counts['INFRA ERROR']+counts.INCOMPLETE+counts['NOT TESTED']+counts.SKIPPED
             const memory=os=>ram[os].length?Math.max(...ram[os])+' MiB':'brak pomiaru'
-            const success=!issues.length&&counts.PASS===target&&GROUPS_OK==='true'
+            const success=passed===expectedChecks&&!issues.length&&counts.PASS===target&&GROUPS_OK==='true'
             if(bound){
               const {panel:render}=require(process.env.GITHUB_WORKSPACE+'/.github/doctor/panel.mjs')
-              const aggregate={...panel,groups:rows,runUrl,counts,repeat,peak,bytes,minutes:min(total),ram,
+              const aggregate={...panel,completedAt:new Date(now).toISOString(),diagnosticMs:panel.elapsed,elapsed:created?now-Date.parse(created):panel.elapsed,groups:rows,runUrl,counts,repeat,peak,bytes,minutes:min(total),ram,
                 result:success?'PASS':MODE==='RELEASE'?'BLOCK':counts.FAIL||panel.result==='FAIL'?'FAIL':'INCOMPLETE'}
               fs.mkdirSync('director',{recursive:true})
               fs.writeFileSync('director/index.html',render(aggregate))
@@ -560,8 +566,8 @@ jobs:
             const text=['# One · '+MODE+' · '+(VERSION||'wersja niepotwierdzona'),'SHA `'+(SHA||'niepotwierdzony')+'`',
               'Start UTC '+(created||'—')+' · do podsumowania '+(created?min(now-Date.parse(created))+' min':'—')+' · podejście '+GITHUB_RUN_ATTEMPT,
               baseline,
-              '**Pierwsze wykonania grup One** · PASS '+counts.PASS+' · FAIL '+counts.FAIL+' · niewykonane w całości '+missed+
-                ' (INCOMPLETE '+counts.INCOMPLETE+', NOT TESTED '+counts['NOT TESTED']+', SKIPPED '+counts.SKIPPED+', CANCELLED '+counts.CANCELLED+', INFRA ERROR '+counts['INFRA ERROR']+') · powtórki '+repeat,
+              diagnostics+(target?' · **Pierwsze wykonania grup One** · PASS '+counts.PASS+' · FAIL '+counts.FAIL+' · niewykonane w całości '+missed+
+                ' (INCOMPLETE '+counts.INCOMPLETE+', NOT TESTED '+counts['NOT TESTED']+', SKIPPED '+counts.SKIPPED+', CANCELLED '+counts.CANCELLED+', INFRA ERROR '+counts['INFRA ERROR']+') · powtórki '+repeat:' · pełna macierz NOT APPLICABLE'),
               'Blokady techniczne · '+(issues.join(', ')||'brak zgłoszonych')+'. Decyzja o wydaniu pozostaje oddzielna.',
               'Minuty ukończonych zadań '+(jobs.length?min(total):'—')+' · równoległość do '+peak+' · artefakty '+(bytes==null?'—':(bytes/1048576).toFixed(2)+' MiB'),
               'RAM maszyn z próbek · Linux '+memory('Linux')+' (co 5 s), Windows '+memory('Windows')+' (początek i koniec). To nie jest RSS aplikacji.',
