@@ -66,3 +66,24 @@ export const raport=wpisy=>{
 }
 // Odcinki: sumy powtórzeń i przerw oraz tempo z sum (nie średnia temp).
 export const sumaOdcinkow=l=>({metry:l.reduce((n,x)=>n+(x.ile??1)*x.metry,0),czas:l.reduce((n,x)=>n+(x.ile??1)*x.czas,0)})
+
+// Dogrywka (ESC-19, ESC-20, ESC-21).
+// Raport dziennika importów: sumy obejmują wszystkie wpisy, a tempo i prędkość tylko wpisy z dystansem, na ich własnym czasie ruchu.
+// Bez pomiaru ruchu choć jednego wpisu z dystansem tempa nie ma. Wyniki jako ułamki skrócone do 9 miejsc.
+const d9=x=>x===null?null:Math.round(x*1e9)/1e9
+export const raportImportow=wpisy=>{
+  const l=wpisy.map(odczyt),zD=l.filter(o=>o.metry>0),M=S(zD,o=>mm(o.metry)),pelny=zD.length>0&&zD.every(o=>o.ruch!==null),RD=pelny?S(zD,o=>cs(o.ruch)):null
+  return {metry:Number(M)/1000,czas:ile(l,o=>cs(o.czas??0))/100,ruch:l.length>0&&l.every(o=>o.ruch!==null)?ile(l,o=>cs(o.ruch))/100:null,liczba:l.length,
+    tempo:RD===null?null:d9(wartosc(ulamek(RD*10000n,M))),kmh:RD===null?null:d9(wartosc(ulamek(M*36n,RD*100n)))}
+}
+// Kierunek zmiany tempa między dwoma okresami {sekundy, metry}: dokładny iloczyn krzyżowy w setnych sekundy i milimetrach.
+export const kierunek=(teraz,wczesniej)=>{
+  const x=cs(teraz.sekundy)*mm(wczesniej.metry),y=cs(wczesniej.sekundy)*mm(teraz.metry)
+  return x<y?'szybciej':x>y?'wolniej':'bez zmiany'
+}
+// Stan wiedzy o postojach w biegach z dystansem i czasem. Zero sekund istnieje tylko przy pełnym pomiarze.
+export const postoje=wpisy=>{
+  const l=wpisy.filter(w=>w.grupa==='bieg').map(odczyt).filter(o=>o.metry>0&&o.czas!==null),r=l.filter(o=>o.ruch!==null),sek=Number(S(r,o=>cs(o.czas)-cs(o.ruch)))/100
+  const stan=!l.length?'brak biegów':!r.length?'brak pomiaru':r.length<l.length?'częściowy pomiar':sek>0?'postoje':'bez postojów'
+  return {stan,biegow:r.filter(o=>o.ruch<o.czas).length,sekundy:r.length?sek:null,zPomiarem:r.length,bezPomiaru:l.length-r.length}
+}
