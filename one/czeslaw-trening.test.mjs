@@ -164,7 +164,7 @@ test('tydzień i miesiąc: miesiąc z nazwy to ten miesiąc, a tydzień mówi, n
   assert.match(fakty(await pyta('Podsumuj grudzień')),/^Grudzień 2026 do dziś: 12 biegów, 105,1 km\. Najdłuższy: 14,6 km \(2026-12-13\)\. Z planu zrobione 12 z 12\. W listopadzie w tych samych dniach było 19,5 km, czyli teraz 5,4 razy więcej\.$/)
   const tydzien=await pyta('Jak mi idzie ten tydzień?')
   assert.match(fakty(tydzien),/^W tym tygodniu: 3 biegi, 22,6 km z 30 km celu\. Z planu zrobione 3 z 3\. Przed Tobą: jutro Długi bieg 14,5 km\. Razem wyjdzie 37,1 km, czyli cel zrobiony\. Dwa poprzednie tygodnie: 27,4 km i 35,6 km\.$/)
-  assert.match(czesc(tydzien,'hipoteza'),/^One zgłasza: szybki wzrost kilometrów/)
+  assert.match(czesc(tydzien,'hipoteza'),/^W danych widać: szybki wzrost kilometrów/)
   assert.match((await pyta('Ile zostało do celu tygodnia?')).tresc,/^Do celu tygodnia zostało 7,4 km: masz 22,6 km z 30 km\. W planie do niedzieli stoi jeszcze 14,5 km\.$/)
   // O realizację planu pyta się różnie, a odpowiedź jest jedna: zrobione, opuszczone i to, co jeszcze przed nami.
   for(const q of ['Jak idzie realizacja planu w tym tygodniu?','Ile treningów z planu zrobiłem?','Jak mi idzie plan?'])assert.match(fakty(await pyta(q)),/wykonane 3, niewykonane 0\. Przed Tobą do niedzieli: 1 jednostka\./,q)
@@ -173,7 +173,7 @@ test('tydzień i miesiąc: miesiąc z nazwy to ten miesiąc, a tydzień mówi, n
 test('co poprawić: najwyżej trzy rzeczy z liczb, a gdy nic nie odstaje, mówi to wprost',async t=>{
   const {pyta}=await dziennik(t),w=await pyta('Co mam poprawić?')
   zdrowa(w,'poprawić')
-  assert.match(fakty(w),/^Obciążenie: One zgłasza szybki wzrost kilometrów .*Odczucia: 6 z ostatnich 10 wpisów ich nie ma\.$/)
+  assert.match(fakty(w),/^Obciążenie: w danych widać szybki wzrost kilometrów .*Odczucia: 6 z ostatnich 10 wpisów ich nie ma\.$/)
   assert.match(czesc(w,'rekomendacja'),/^Zacznij od tego: zatrzymaj kilometry na obecnym poziomie i ustal z trenerem lżejszy tydzień\./)
   assert.match(czesc(w,'granica'),/Techniki biegu z tego nie ocenię/)
 })

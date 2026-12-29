@@ -289,7 +289,7 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     const f=await d('forma'),pelne=(f?.tygodnie??[]).filter(x=>!x.trwa&&x.metry>0).slice(-2)
     if(pelne.length===2)W.F('Dwa poprzednie tygodnie: '+pelne.map(x=>km(x.metry)).join(' i ')+'.')
     const sygnal=(f?.sygnaly??[]).find(x=>opisSygnalu(x))
-    if(sygnal){W.H('One zgłasza: '+sygnal.rodzaj+' ('+opisSygnalu(sygnal)+').');W.R(p.sam?'Zatrzymaj na razie kilometry na tym poziomie.':'Powiedz o tym trenerowi, zanim dołożysz kilometrów.')}
+    if(sygnal){W.H('W danych widać: '+sygnal.rodzaj+' ('+opisSygnalu(sygnal)+').');W.R(p.sam?'Zatrzymaj na razie kilometry na tym poziomie.':'Powiedz o tym trenerowi, zanim dołożysz kilometrów.')}
     const nierozliczone=za.length-zrobione
     if(nierozliczone&&!sygnal)W.R('Nierozliczone: '+ile(nierozliczone,'trening','treningi','treningów')+'. Zaznacz przy '+(nierozliczone===1?'nim':'nich')+' w „Plan i wykonanie”, czy '+(nierozliczone===1?'się odbył.':'się odbyły.'))
     return W.koniec()
@@ -327,7 +327,7 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     let ileRzeczy=0
     const rzecz=(fakt,rada)=>{if(ileRzeczy<3){ileRzeczy++;W.F(fakt);W.R(rada)}}
     const plan=o?.okres.plan,za=(plan?.jednostek??0)-(plan?.przedNami??0),bez=(plan?.niewykonane??0)+(plan?.brakDanych??0),sygnal=(f?.sygnaly??[]).find(x=>opisSygnalu(x))
-    if(sygnal)rzecz('Obciążenie: One zgłasza '+sygnal.rodzaj+' ('+opisSygnalu(sygnal)+').','Zacznij od tego: zatrzymaj kilometry na obecnym poziomie'+(p?.sam?'.':' i ustal z trenerem lżejszy tydzień.'))
+    if(sygnal)rzecz('Obciążenie: w danych widać '+sygnal.rodzaj+' ('+opisSygnalu(sygnal)+').','Zacznij od tego: zatrzymaj kilometry na obecnym poziomie'+(p?.sam?'.':' i ustal z trenerem lżejszy tydzień.'))
     if(za>=4&&bez/za>=.2)rzecz('Plan: w tym miesiącu '+bez+' z '+za+' treningów opuszczonych albo nierozliczonych.','Lepiej mniejszy plan zrobiony w całości niż duży z dziurami'+(p?.sam?'.':'. Powiedz trenerowi, które dni wypadają najczęściej.'))
     const spokojne=l.filter(x=>x.rodzaj==='Spokojny'&&zTempem(x)),zadany=(p?.jednostki??[]).filter(j=>j.typ==='Spokojny bieg').map(j=>j.odcinki?.length===1?j.odcinki[0]:null).find(x=>x?.tempo>0)
     if(zadany&&spokojne.length>=3){const szybki=Math.min(zadany.tempo,zadany.tempoDo??zadany.tempo),zaSzybkie=spokojne.filter(x=>tempoW(x)<szybki-PROGI_TRENINGU.tyle).length;if(zaSzybkie>spokojne.length/2)rzecz('Spokojne biegi: '+zaSzybkie+' z '+spokojne.length+' szybciej, niż prosi plan (od '+tempo(szybki)+').','Na łatwych dniach pilnuj wolniejszego końca zakresu.')}
@@ -335,7 +335,7 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     const tygodnie=f?.tygodnie??[],odPierwszego=tygodnie.findIndex(x=>x.treningi>0),pelne=(odPierwszego<0?[]:tygodnie.slice(odPierwszego)).filter(x=>!x.trwa).slice(-4),puste=pelne.filter(x=>!x.treningi).length
     if(pelne.length===4&&puste)rzecz('Regularność: '+puste+' z ostatnich 4 pełnych tygodni bez treningu.','Najpierw równe tygodnie, potem mocniejsze.')
     if(!d.trener&&ileRzeczy<3){const x=await d('odczucia'),brak=(x?.wpisy??[]).filter(y=>!y.feel).length;if(x&&x.wpisy.length>=5&&brak>x.wpisy.length/2){W.zdrowie();rzecz('Odczucia: '+brak+' z ostatnich '+x.wpisy.length+' wpisów ich nie ma.','Dopisuj po treningu jedno słowo. Liczby mówią, co się stało, a odczucie, ile to kosztowało.')}}
-    if(!ileRzeczy){W.F('W liczbach nic wyraźnie nie odstaje: sygnały One są ciche, a plan jest realizowany.');W.R('Zapytaj trenera, nad czym teraz pracujecie. Technikę, siłę i głowę widzi on, a nie ja.')}
+    if(!ileRzeczy){W.F('W liczbach nic wyraźnie nie odstaje, a plan jest realizowany.');W.R('Zapytaj trenera, nad czym teraz pracujecie. Technikę, siłę i głowę widzi on, a nie ja.')}
     W.G('Widzę tylko dystans, czas, plan i to, co wpiszesz. Techniki biegu z tego nie ocenię.')
     return W.koniec()
   }

@@ -65,6 +65,10 @@ export const ODCZYTY=Object.freeze({
     const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane','niewykonane','brakDanych','przedNami']),
       obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,ctl:o.forma?.dzis?.ctl??null})
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
+  // Dowolne dni od–do z dziennika (okresy.mjs). Same sumy biegów, plan i najdłuższy bieg.
+  'zakres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>{const [od,koniec]=String(c.arg??'').split('/');return {rodzaj:'zakres',od:dzien(od)&&od<=c.dzis?od:c.dzis,do:dzien(koniec)&&koniec<c.dzis?koniec:c.dzis}},wynik:r=>{
+    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null})
+    return {okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   'odcinki':{role:['zawodnik'],cel:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','metry','sekundy','tempo','kadencja','moc','wCelu'],60),
     serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne','przerwy'])})},
   // odczucie: własna ocena biegu (great, good, mid, bad). Bez komentarza: to słowa osoby, których Wiesław nie powtarza.

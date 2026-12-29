@@ -27,7 +27,8 @@ export function licznik({paczka,katalog,org='biegamy',akcja=null,godziny=null,po
     // Dzień, który należy też do zakończonej akcji: dopisanie biegu zmieniłoby jej ogłoszony wynik, więc rozstrzyga dyrektor.
     const wAkcji=t.nowe.filter(x=>x.distance_km>0&&liczySie(x.training_type,x.logged_at)),nowe=wAkcji.filter(x=>!zamkniete(x.logged_at).length)
     const wOkresie=t.zmiany.filter(z=>liczySie(z.typ,z.kiedy)),zmiany=wOkresie.filter(z=>!zamkniete(z.kiedy).length).map(z=>z.wlasny?{...z,pola:{distance_km:z.pola.distance_km}}:z),stare=new Map(d.training_logs.map(l=>[l.id,l]))
-    const suma=l=>l.reduce((s,x)=>s+Math.round(x.distance_km*100),0)/100,niepewne=t.podobne.filter(x=>x.distance_km>0&&liczySie(x.training_type,x.logged_at)),stary=id=>liczySie(stare.get(id).training_type,stare.get(id).logged_at)
+    // W metrach, bez zaokrąglania po drodze: dwie kopie po 4257 m to 8,514 km, a nie 8,52 (PREC4 z odbioru Astry I).
+    const suma=l=>l.reduce((s,x)=>s+Math.round(x.distance_km*1000),0)/1000,niepewne=t.podobne.filter(x=>x.distance_km>0&&liczySie(x.training_type,x.logged_at)),stary=id=>liczySie(stare.get(id).training_type,stare.get(id).logged_at)
     const km=ids=>suma(ids.map(id=>stare.get(id))),potwierdzone=t.potwierdzone.filter(id=>stary(id)&&!zamkniete(stare.get(id).logged_at).length)
     // Wpis zgodny z zegarkiem co do metra i sekundy, o który osoba jeszcze nie odpowiedziała: w One czeka, a stara baza już go policzyła.
     const czekaja=czytaj('klub',"SELECT id FROM dawne WHERE org=? AND rodzaj='trening' AND stan='pytanie'",org).map(r=>r.id).filter(id=>stare.has(id)&&stare.get(id).distance_km>0&&stary(id)&&!t.znane.includes(id))

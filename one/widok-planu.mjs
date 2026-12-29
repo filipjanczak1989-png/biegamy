@@ -12,7 +12,7 @@ import {miesiac} from './widok-miesiaca.mjs'
 export const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const dwa=n=>String(n).padStart(2,'0')
-export const czas=s=>s>=3600?Math.floor(s/3600)+':'+dwa(Math.floor(s%3600/60))+':'+dwa(s%60):Math.floor(s/60)+':'+dwa(s%60)
+export const czas=t=>{const setne=Math.round(t*100),s=Math.floor(setne/100);return (s>=3600?Math.floor(s/3600)+':'+dwa(Math.floor(s%3600/60))+':'+dwa(s%60):Math.floor(s/60)+':'+dwa(s%60))+(setne%100?','+dwa(setne%100):'')}
 export const dodaj=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)
 export const dzienPl=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'})
 // W liście, która sięga innych lat, rok stoi przy dacie tylko wtedy, gdy nie jest bieżący.

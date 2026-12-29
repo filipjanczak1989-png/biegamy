@@ -10,7 +10,8 @@
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
 import {tempoBiegu} from '../rodzaje.mjs'
-import {plaski,km,czas,dni,przesun,oZawodniku} from './lokalne.mjs'
+import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
+import {odpowiedzOOkresie,pytanieOOkres} from './okresy.mjs'
 import {regulyPro} from './sport-pro.mjs'
 import {regulyTreningu} from './trening.mjs'
 import {miedzyczasy,PRIORYTETY,STRATEGIE,odliczanie} from '../wyscig.mjs'
@@ -123,7 +124,7 @@ async function dlaczego(d,tekst){
       w.H('Tętno spoczynkowe z ostatnich 7 dni (średnio '+hr.tydzien.srednia+') jest wyższe niż wcześniej ('+hr.wczesniej.srednia+').')
     }
   }
-  if(!w.ma('hipoteza'))w.F('W danych, które mam, nie widzę przyczyny: sygnały One są ciche i nie było mocnej jednostki tuż przed tym biegiem.')
+  if(!w.ma('hipoteza'))w.F('W danych, które mam, nie widzę przyczyny: kilometry nie skoczyły i nie było mocnej jednostki tuż przed tym biegiem.')
   w.R(w.ma('hipoteza')?'Jeśli kolejna jednostka też pójdzie ciężko, pokaż te liczby trenerowi i ustalcie lżejszy dzień.':'Jeden słabszy trening to jeszcze nie trend. Gdy się powtórzy, omów to z trenerem.')
   w.RT(w.ma('hipoteza')?'Rozważ lżejszy dzień przed kolejną mocną jednostką i zapytaj zawodnika, jak się czuł.':'Jeden słabszy trening to jeszcze nie trend. Warto zapytać zawodnika o odczucia.')
   w.U(w.t(NIE_MEDYCZNE,'To obserwacje z danych treningowych, a nie ocena zdrowia zawodnika.'))
@@ -177,41 +178,6 @@ async function sumaOkresu(d,tekst){
   return w.koniec()
 }
 
-// Jeden tydzień wprost. „Ostatni tydzień” to ostatni zamknięty, od poniedziałku do niedzieli, a „ostatnie 7 dni” kończy się dzisiaj. Reszta reguł
-// czytała oba jako bieżący tydzień (uwaga Dyrektora z 29.12.2026). Odpowiadamy najpierw na pytanie, zdaniami, i proponujemy jedną rzecz dalej.
-const MIEDZY='(ostatni|zeszl|ubiegl|poprzedni|minion)',W_TYM_DNIU=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
-const dzienMiesiaca=d=>+d.slice(8)+' '+['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'][d.slice(5,7)-1]
-const KTORY_TYDZIEN=[
-  [/\b(ostatni\w*|przez) (7|siedem) dni\b/,'dni'],
-  [new RegExp('\\b'+MIEDZY+'(?!(e|ch) tygodni)\\w* (tydzien|tygodni(u|a|em|owi)?)\\b'),'zamkniety'],
-  [/\b(minal|uplynal|zlecial|byl)\b.*\btydzien\b|\btydzien\b.*\b(minal|uplynal|zlecial)\b/,'minal']
-]
-const O_TYGODNIU=/podsum|raport|\bjak\b|\bile\b|kilometr|\bkm\b|opowiedz|pokaz|przebieg|\bco (zrobil|pobieg|wybieg|bylo)/
-const NIE_O_TYM=/\b(dwa|trzy|cztery|kilka|pare|2|3|4|5|6|8) |\bsen\b|\bsnu\b|\bspal|jedz|jadl|kalori|\bwag[aei]\b|silown|\bsil[aey]\b|plan\w* na|porown|trener|punkt|tetn|\bform[aeyi]|hrv|\bniz\b|zajec|karnet|wizyt|wiecej|mniej|dlaczego|czemu|interwal|\btemp[oa]|\bten tydzien|\btym tygodni|miesia|zespol|grup|\brok/
-export async function tydzienWprost(d,tekst){
-  const t=plaski(tekst),ktory=KTORY_TYDZIEN.find(([w])=>w.test(t))?.[1]
-  if(!ktory||!O_TYGODNIU.test(t)||NIE_O_TYM.test(t))return null
-  const ty=!d.trener,niedziela=new Date(d.dzis+'T12:00:00Z').getUTCDay()===0
-  const zakres=(od,doDnia)=>'od '+(od.slice(0,7)===doDnia.slice(0,7)?+od.slice(8):dzienMiesiaca(od))+' do '+dzienMiesiaca(doDnia)
-  if(ktory==='dni'){
-    const od=przesun(d.dzis,-6),l=(await d('ostatnie-treningi'))?.treningi
-    if(!Array.isArray(l)||l.length>=10&&l.at(-1).dzien>=od)return null
-    const b=l.filter(x=>x.grupa==='bieg'&&x.dzien>=od),naj=b.reduce((a,x)=>(x.metry??0)>(a?.metry??0)?x:a,null)
-    if(!b.length)return 'W ostatnich siedmiu dniach, '+zakres(od,d.dzis)+', '+(ty?'nie masz':'zawodnik nie ma')+' biegów w dzienniku.'
-    return 'Ostatnie siedem dni, '+zakres(od,d.dzis)+': '+ile(b.length,'bieg','biegi','biegów')+', razem '+km(b.reduce((a,x)=>a+(x.metry??0),0))+'.'+(b.length>1?' Najdłuższy: '+km(naj.metry)+' '+W_TYM_DNIU[new Date(naj.dzien+'T12:00:00Z').getUTCDay()]+'.':'')
-  }
-  const biezacy=ktory==='minal'&&niedziela,r=await d('okres','tydzien/'+(biezacy?d.dzis:przesun(d.dzis,-7)))
-  if(!r?.okres)return null
-  const o=r.okres,p=r.poprzedni,n=o.bieg?.ile??0,m=o.bieg?.metry??0,wczesniej=p?.bieg?.metry??0,zostalo=ty&&!biezacy?' Mogę też pokazać, co zostało na ten tydzień.':''
-  const jaki=biezacy?'Ten tydzień':'Zeszły tydzień'
-  if(!n)return jaki+', '+zakres(o.od,o.do)+': '+(ty?'nie masz':'zawodnik nie ma')+' biegów w dzienniku.'+zostalo
-  const roznica=m-wczesniej,plan=o.plan
-  return jaki+', '+zakres(o.od,o.do)+': '+ile(n,'bieg','biegi','biegów')+', razem '+km(m)+(o.bieg.czas?' w '+czas(o.bieg.czas):'')+'.'+
-    (n>1&&o.najdluzszy?' Najdłuższy: '+km(o.najdluzszy.metry)+' '+W_TYM_DNIU[new Date(o.najdluzszy.dzien+'T12:00:00Z').getUTCDay()]+'.':'')+
-    (plan?.jednostek?' Z planu wykonane '+plan.wykonane+' z '+plan.jednostek+'.':'')+
-    (wczesniej?Math.abs(roznica)<500?' Tyle samo co tydzień wcześniej.':' To o '+km(Math.abs(roznica))+(roznica>0?' więcej':' mniej')+' niż tydzień wcześniej.':'')+zostalo
-}
-
 // „Ile w grudniu?”: bieżący miesiąc podaje suma, a dowolny inny ma swój raport w One.
 const W_MIESIACU=['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrzesniu','pazdzierniku','listopadzie','grudniu']
 async function miesiacZNazwy(d,tekst){
@@ -258,7 +224,7 @@ async function formaPrzedStartem(d,tekst){
     if(cel)w.H(cel<miara.od?czas(cel)+' to o '+czas(Math.round(miara.od-cel))+' szybciej niż '+(p?'najlepszy koniec prognozy':'ten wynik')+'. Dzisiejsze liczby tego nie potwierdzają.'
       :cel>miara.do?czas(cel)+' jest wolniej niż '+(p?'cała prognoza':'ten wynik')+', więc liczby mówią o zapasie.':czas(cel)+(p?' mieści się w prognozie.':' to dokładnie ten wynik.'))
   }
-  for(const z of f.sygnaly)if(opisSygnalu(z))w.H('One zgłasza: '+z.rodzaj+' ('+opisSygnalu(z)+').')
+  for(const z of f.sygnaly)if(opisSygnalu(z))w.H('W danych widać: '+z.rodzaj+' ('+opisSygnalu(z)+').')
   // Rada o ostatnich jednostkach ma sens dopiero blisko startu (ten sam próg co temat do rozmowy z trenerem).
   if(start&&dni(s.dzis,start.dzien)<=PROGI.start)w.RT('Do startu '+ile(dni(s.dzis,start.dzien),'dzień','dni','dni')+': czas ustalić ostatnie jednostki i tempo startowe.')
   w.R(start?'Ustal z trenerem, jak ma wyglądać ostatni tydzień przed startem. Prognoza to przedział, a nie obietnica.':'Zapisz start w One, a odniosę formę do konkretnej daty i dystansu.')
@@ -429,14 +395,14 @@ async function kilometraz(d){
   const s=f.sygnaly.find(x=>x.rodzaj==='szybki wzrost kilometrów'),dwa=ost.slice(-2),p=dwa.length===2?proc(dwa[1].metry,dwa[0].metry):null
   if(p!==null)w.F('Ostatni zamknięty tydzień wobec poprzedniego: '+zmiana(p)+'.')
   if(s){
-    w.F('One zgłasza szybki wzrost kilometrów: '+opisSygnalu(s)+'.')
+    w.F('Kilometry rosną szybko: '+opisSygnalu(s)+'.')
     w.H('Taki skok objętości zwiększa ryzyko przeciążenia, zwłaszcza gdy dochodzą mocne jednostki.')
     w.R('Omów z trenerem lżejszy tydzień albo zatrzymanie objętości na obecnym poziomie.')
     w.RT('Rozważ lżejszy tydzień albo zatrzymanie objętości na obecnym poziomie.')
   }else{
     const pelne=zamkniete.slice(-4).filter(t=>t.metry>0).length
-    if(pelne<4)w.U('Sygnał szybkiego wzrostu w One potrzebuje czterech kolejnych tygodni z biegami. '+w.t('Masz','Zawodnik ma')+' '+pelne+', więc na razie nie może zadziałać.')
-    else w.H('Sygnał szybkiego wzrostu w One jest cichy, więc w tych danych nie widzę zbyt szybkiego przyrostu.')
+    if(pelne<4)w.U('Czy to za szybko, powiem po czterech kolejnych tygodniach z biegami. Na razie '+w.t('masz','zawodnik ma')+' '+pelne+'.')
+    else w.H('Nie widzę, żeby kilometry rosły za szybko.')
     w.R('Trzymaj równy przyrost i oznaczaj rodzaj biegu, żeby obciążenie liczyło się w całości.')
   }
   const z=f.sygnaly.find(x=>x.rodzaj==='zmęczenie wyraźnie nad formą')
@@ -456,7 +422,7 @@ async function zTrenerem(d){
   const start=najblizszy(s,'')
   if(start&&dni(s.dzis,start.dzien)<=PROGI.start)w.F('Start '+start.nazwa+' za '+ile(dni(s.dzis,start.dzien),'dzień','dni','dni')+': warto ustalić ostatnie jednostki i tempo startowe.')
   if(!w.ma('fakt')){
-    w.F('Nie widzę w danych niczego pilnego: sygnały One są ciche, a plan tygodnia jest rozliczony.')
+    w.F('Nie widzę w danych niczego pilnego, a plan tygodnia jest rozliczony.')
     w.R('Na rozmowę z trenerem zostaje to, czego liczby nie pokażą: jak się czujesz na treningach i co Ci w planie nie pasuje.')
   }else w.R('Te punkty możesz przekazać trenerowi w Wiadomościach. Zacznij od pierwszego.')
   return w.koniec()
@@ -470,7 +436,7 @@ async function regularnosc(d){
   const puste=z.filter(t=>!t.dni).map(t=>t.od)
   if(puste.length&&aktywne.length)w.F('Tygodnie bez żadnego wpisu zaczynały się: '+puste.slice(-4).join(', ')+'.')
   const przerwa=f.sygnaly.find(x=>x.rodzaj==='nagła przerwa')
-  if(przerwa)w.H('One zgłasza nagłą przerwę ('+opisSygnalu(przerwa)+').')
+  if(przerwa)w.H('W danych widać nagłą przerwę ('+opisSygnalu(przerwa)+').')
   else if(aktywne.length===z.length&&z.length>=4)w.H('Żaden tydzień nie jest pusty. Regularność to zwykle najpewniejsza droga do postępu.')
   if(!aktywne.length)w.R('Zacznij od zapisania pierwszego treningu. Po kilku tygodniach pokażę rytm.')
   return w.koniec()
@@ -535,13 +501,17 @@ async function rok(d){
   const r=await d('rok')
   if(!r||!r.rok)return null
   const w=wynik(d.trener)
+  // Sam styczeń nic nie mówi o zeszłym roku. Porównanie do tego samego dnia bywa puste, a cały tamten rok nie (RC6-03, 29.12.2026).
+  const caly=(await d('zakres',r.rok-1+'-01-01/'+(r.rok-1)+'-12-31'))?.okres.bieg,zeszly=caly?.ile?'W całym '+(r.rok-1)+' roku: '+ile(caly.ile,'bieg','biegi','biegów')+', '+km(caly.metry??0)+'.':null
   if(!r.teraz.biegow){
+    if(zeszly)w.F(zeszly)
     w.F('W '+r.rok+' roku '+w.t('nie masz jeszcze biegów w dzienniku.','zawodnik nie ma jeszcze biegów w dzienniku.'))
     return w.koniec()
   }
   w.F('Rok '+r.rok+': '+ile(r.teraz.biegow,'bieg','biegi','biegów')+', '+km(r.teraz.metry??0)+'.'+(r.pierwszy?' Pierwszy bieg w dzienniku: '+r.pierwszy+'.':''))
   if(r.poprzednio?.biegow)w.F('Rok wcześniej do tego samego dnia: '+ile(r.poprzednio.biegow,'bieg','biegi','biegów')+', '+km(r.poprzednio.metry??0)+' (zmiana kilometrów: '+zmiana(proc(r.teraz.metry??0,r.poprzednio.metry??0))+').')
-  else w.U('Nie mam biegów z poprzedniego roku, więc nie porównam lat.')
+  if(zeszly)w.F(zeszly)
+  else if(caly)w.U('Nie mam biegów z poprzedniego roku, więc nie porównam lat.')
   return w.koniec()
 }
 
@@ -609,7 +579,7 @@ async function ciezar(d,tekst=''){
     w.F('Świeżość (TSB) to dziś '+(x.tsb>0?'+':'')+lp(x.tsb)+', czyli forma '+lp(x.ctl)+' minus zmęczenie '+lp(x.atl)+'.')
     w.H(x.tsb>=5?'Liczby mówią o wypoczęciu, więc ten trening nie powinien wejść ciężej niż zwykle.':x.tsb>-15?'Liczby mówią o zwykłym obciążeniu, bez alarmu.':'Zmęczenie jest dziś dużo wyżej niż forma, więc ten trening może wejść ciężej niż zwykle.')
   }else if(f&&formaOpis(f.forma,w.trener))w.U(formaOpis(f.forma,w.trener))
-  for(const z of f?.sygnaly??[])if(opisSygnalu(z))w.H('One zgłasza: '+z.rodzaj+' ('+opisSygnalu(z)+').')
+  for(const z of f?.sygnaly??[])if(opisSygnalu(z))w.H('W danych widać: '+z.rodzaj+' ('+opisSygnalu(z)+').')
   if(p&&!dzis.length&&/odpocz|odpu(sc|szcz)/.test(tekst))w.R('Odpoczynek mieści się dziś w planie, więc niczego nie tracisz. Jeśli chcesz się ruszyć, wystarczy spacer albo lekka mobilność.')
   else w.R('Zrób rozgrzewkę i dopiero wtedy zdecyduj. Jeśli nogi nadal są ciężkie, skróć trening albo pobiegnij spokojnie i napisz trenerowi.')
   w.RT('Decyzja należy do Ciebie. Zapytaj zawodnika, jak czuje się po rozgrzewce.')
@@ -697,7 +667,7 @@ export async function oTreningu(t,slowa,daj){
 }
 export const poCo=jeden.poCo
 const REGULY=[
-  [/tydzien|tygodni|\bdni\b/,async(d,tekst)=>{const x=await tydzienWprost(d,tekst);return x?{czesci:[{rodzaj:'fakt',tekst:x}]}:null}],
+  [/./,async(d,tekst)=>{const p=d.trener?pytanieOOkres(d.slowa??tekst,d.dzis):null,x=p&&!p.zReguly&&await odpowiedzOOkresie(d,p);return x?{czesci:[{rodzaj:'fakt',tekst:x}]}:null}],
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
   [/\bbut(y|ow|ach|om|ami)\b|\bsprzet/,butyISprzet],

@@ -140,7 +140,7 @@ Fakty: Ten miesiąc (2026-12-01 do 2026-12-23): 1 bieg, 8 km, obciążenie 0 pkt
 
 **182. Czemu ostatnie trzy treningi poszły mi gorzej?**
 
-Fakty: W dzienniku widzę 1 bieg z dystansem i czasem, więc nie mam 3 do porównania. Ostatni bieg: 2026-12-22, bez oznaczonego rodzaju, 8 km, tempo 5:38/km. W danych, które mam, nie widzę przyczyny: sygnały One są ciche i nie było mocnej jednostki tuż przed tym biegiem.<br>Rekomendacja: Jeden słabszy trening to jeszcze nie trend. Gdy się powtórzy, omów to z trenerem.<br>Uwaga: Za mało wcześniejszych biegów tego samego rodzaju, żeby porównać tempo (mam 0, potrzebuję 2). Oznaczaj rodzaj biegu w dzienniku. One policzy formę od 2027-02-01: potrzebuje 42 dni ciągłego treningu. Dlatego nie odniosę tego treningu do formy. To obserwacje z danych treningowych, a nie ocena zdrowia. Ból, zawroty głowy albo duszność to sprawa dla lekarza, nie dla mnie.
+Fakty: W dzienniku widzę 1 bieg z dystansem i czasem, więc nie mam 3 do porównania. Ostatni bieg: 2026-12-22, bez oznaczonego rodzaju, 8 km, tempo 5:38/km. W danych, które mam, nie widzę przyczyny: kilometry nie skoczyły i nie było mocnej jednostki tuż przed tym biegiem.<br>Rekomendacja: Jeden słabszy trening to jeszcze nie trend. Gdy się powtórzy, omów to z trenerem.<br>Uwaga: Za mało wcześniejszych biegów tego samego rodzaju, żeby porównać tempo (mam 0, potrzebuję 2). Oznaczaj rodzaj biegu w dzienniku. One policzy formę od 2027-02-01: potrzebuje 42 dni ciągłego treningu. Dlatego nie odniosę tego treningu do formy. To obserwacje z danych treningowych, a nie ocena zdrowia. Ból, zawroty głowy albo duszność to sprawa dla lekarza, nie dla mnie.
 
 **183. Czy robię postępy, czy tylko mi się wydaje?**
 
@@ -858,7 +858,7 @@ Zgłoszeń bólu nie wymieniam w rozmowie o zespole, bo to dane o zdrowiu. Jeśl
 
 **353. Jak trenowała Ania?**
 
-Fakty: Start: Bieg Wiosny, 2027-03-21, 10 km, za 88 dni. Najlepszy wynik zawodnika na 10 km: 46:40 (2026-10-04). Kilometry w ostatnich tygodniach: 0 km, 0 km, 0 km, 0 km, 0 km. Bieżący tydzień: 8 km (trwa). Plan w tym tygodniu (2026-12-21 do 2026-12-23): 0 jednostek, wykonane 0, niewykonane 0. Do wykonania do niedzieli: 1 jednostka. Poza planem i z planem łącznie: 1 bieg, 8 km.<br>Uwaga: One policzy formę od 2027-02-01: potrzebuje 42 dni ciągłego treningu. Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości. One nie ma prognozy na ten dystans: brakuje świeżego wyniku na zbliżonym dystansie. Sygnał szybkiego wzrostu w One potrzebuje czterech kolejnych tygodni z biegami. Zawodnik ma 0, więc na razie nie może zadziałać.
+Fakty: Start: Bieg Wiosny, 2027-03-21, 10 km, za 88 dni. Najlepszy wynik zawodnika na 10 km: 46:40 (2026-10-04). Kilometry w ostatnich tygodniach: 0 km, 0 km, 0 km, 0 km, 0 km. Bieżący tydzień: 8 km (trwa). Plan w tym tygodniu (2026-12-21 do 2026-12-23): 0 jednostek, wykonane 0, niewykonane 0. Do wykonania do niedzieli: 1 jednostka. Poza planem i z planem łącznie: 1 bieg, 8 km.<br>Uwaga: One policzy formę od 2027-02-01: potrzebuje 42 dni ciągłego treningu. Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości. One nie ma prognozy na ten dystans: brakuje świeżego wyniku na zbliżonym dystansie. Czy to za szybko, powiem po czterech kolejnych tygodniach z biegami. Na razie zawodnik ma 0.
 
 **354. A Ela?**
 
@@ -1168,7 +1168,7 @@ Najbliższy dzień bez treningu: dziś.
 
 **427. Jak oceniasz ryzyko przetrenowania?**
 
-Fakty: Kilometry w ostatnich tygodniach: 0 km, 0 km, 0 km, 0 km, 0 km. Bieżący tydzień: 8 km (trwa).<br>Rekomendacja: Trzymaj równy przyrost i oznaczaj rodzaj biegu, żeby obciążenie liczyło się w całości.<br>Uwaga: Sygnał szybkiego wzrostu w One potrzebuje czterech kolejnych tygodni z biegami. Masz 0, więc na razie nie może zadziałać.
+Fakty: Kilometry w ostatnich tygodniach: 0 km, 0 km, 0 km, 0 km, 0 km. Bieżący tydzień: 8 km (trwa).<br>Rekomendacja: Trzymaj równy przyrost i oznaczaj rodzaj biegu, żeby obciążenie liczyło się w całości.<br>Uwaga: Czy to za szybko, powiem po czterech kolejnych tygodniach z biegami. Na razie masz 0.
 
 **428. Ile dni pod rząd trenowałam?**
 
