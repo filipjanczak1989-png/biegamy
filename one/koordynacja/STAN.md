@@ -1,18 +1,19 @@
-# Stan na 29 grudnia 2026, noc
+# Stan na 29 grudnia 2026, popołudnie
 
 Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`.
 
 ## Które wydanie
 
-- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.3, sekwencja 12. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
-- **Dziś w Centrum:** 1.0.2 (`6dc69308`), z błędem w rozmowie o zdrowiu. Tylko do danych przykładowych.
+- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.5, sekwencja 14. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
+- **1.3.3 (`50cdf1cc`):** odrzucone przez Janusza V. Zostaje zamrożone na gałęzi `wydanie/one-1.3.3` jako punkt odniesienia.
+- **Dziś w Centrum:** główny przycisk otwiera 1.0.2 (`6dc69308`), z błędem w rozmowie o zdrowiu. Tylko do danych przykładowych. Kandydata otwiera „Kandydat do oceny”.
 - **Pierwsza aplikacja BiegaMy.run:** bez zmian. Zostaje codziennym narzędziem.
 
-Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.3”, a w diagnostyce telefonu pełny numer Git. Odrzucone wydanie nie zostanie domyślne, bo Centrum bierze wyłącznie `biezace` albo `kandydat`.
+Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.5”, a w diagnostyce telefonu pełny numer Git. Zasady wydania: `KONTRAKT-WYDANIA.md`. Decyzje sportowe: `DECYZJE-SPORTOWE.md`.
 
 ## Aktualizacja i powrót
 
-Sprawdzone na prawdziwych wydaniach z Git, na dwóch profilach przeglądarki z dwoma osobami: 1.0.2, potem 1.3.0, potem 1.3.3 i powrót do 1.3.0. Dawne i nowe wpisy zostają, niczego nie instaluje się ponownie. Próba: `one/alpha/mobile/proba-wydan.py`. Nie sprawdzono tego na fizycznych telefonach.
+Sprawdzone na prawdziwych wydaniach z Git, na dwóch profilach przeglądarki z dwoma osobami. Dawne i nowe wpisy zostają, niczego nie instaluje się ponownie. Próba: `one/alpha/mobile/proba-wydan.py`. Nie sprawdzono tego na fizycznych telefonach.
 
 1. W aplikacji: „Dostępna jest nowa wersja BiegaMy.”, potem „Aktualizuj teraz”.
 2. Przed aktualizacją aplikacja sama zatrzyma się, gdy jest niezapisany formularz.
@@ -20,12 +21,14 @@ Sprawdzone na prawdziwych wydaniach z Git, na dwóch profilach przeglądarki z d
 
 ## Niesprawdzone
 
-Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komputerze Dyrektora po poprawce. Prawdziwy serwer. Prawdziwe połączenie z zegarkiem. Zdania o zdrowiu przez lekarza i psychologa. Dokumenty przez prawnika.
+Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komputerze Dyrektora po poprawce. Prawdziwy serwer. Prawdziwe połączenie z zegarkiem. Zdania o zdrowiu i kryzysie przez lekarza i psychologa. Dokumenty przez prawnika. Treść RC3-06, RC3-07 i Janusza V.1, bo nie ma jej w repozytorium.
 
 ## Decyzje, na które czekają prace
 
 | Decyzja | Skutek braku |
 |---|---|
+| Uruchomienie audytu liczników akcji, tylko odczyt (`migracja/MIGRACJA.md`) | nie wiadomo, czy i o ile publiczny licznik jest zawyżony |
+| Korekta licznika trwającej akcji po audycie | stara baza dalej liczy powtórzone zapisy |
 | Treningi ze Stravy: liczyć prywatnie czy zostawić w historii | tej osobie po przejściu znikną kilometry, rekordy i forma |
 | Dawne notatki, samopoczucie, ręczne tętno, historia żywienia | bez zgody i jej treści zostaną w starej bazie |
 | Zdjęcia przy treningach i nagrania | jak wyżej |

@@ -46,7 +46,7 @@ const lista=[
   ["czeslaw/kryzys.mjs","if(!pewne&&!MOZE.test(t)&&!CIEZKO.test(t))return null","if(!pewne)return null",Z],
   ["czeslaw/kryzys.mjs","(?! (na|o|przy|jak|jesli|jezeli)\\b)","",Z],
   ["czeslaw/kryzys.mjs","...(KTOS.test(t)?['Jeśli piszesz o kimś innym: '+KTOS_INNY]:[])","",Z],
-  ["czeslaw/kryzys.mjs","(?!.*\\\\b(bieg|sztafet|druzyn|start|trening))","",Z],
+  ["czeslaw/kryzys.mjs","gdy mnie (juz )?nie bedzie)\\\\b(?!.*\\\\b(bieg|sztafet|druzyn|start|trening))","gdy mnie (juz )?nie bedzie)\\\\b",Z],
   ["czeslaw/wieslaw.mjs","  const l=(trener?OTUCHA_TRENERA:OTUCHA)[rodzaj]\n","  const l=OTUCHA[rodzaj]\n",Z],
   // Jeden trening z dziennika: liczby z zapisu, żadnego innego treningu po cichu, odczucie tylko we własnej rozmowie i bez śladu w historii.
   ["czeslaw/trening.mjs","const tempoW=w=>Math.round(tempoBiegu(w))","const tempoW=w=>tempoBiegu(w)",TR],
