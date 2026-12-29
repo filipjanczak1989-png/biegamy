@@ -1,0 +1,450 @@
+### ref1
+✖ Granice wszystkich okien, poniedziałek po zmianie czasu i dzień przed nim (19.697461ms)
+✔ Powtórzona godzina, dwa różne biegi, inna strefa, przyszłość (1.07649ms)
+✔ 29 lutego i poprzedni rok (0.666951ms)
+✔ Czas ważony odległością, brak czasu nie staje się zerem (0.997222ms)
+✔ Korekta, ponowienie, usunięcie, cofnięcie, odrębna osoba (4.253994ms)
+✔ Trzy źródła i nierozwiązane decyzje (0.715824ms)
+✔ Półmaraton, rekordy wg źródeł, dystans zawodów nie mnoży dziennika (0.593182ms)
+✔ Limit 2%, korekta rekordu oraz DNF (0.649906ms)
+✔ Odmowa dat sprzecznych i czasu bez strefy, niedozwolone zakresy (5.759763ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.181798
+✖ failing tests:
+✖ Granice wszystkich okien, poniedziałek po zmianie czasu i dzień przed nim (19.697461ms)
+  AssertionError [ERR_ASSERTION]: previousWeek
+  14000 !== 12000
+### tests
+ℹ tests 157
+ℹ suites 0
+ℹ pass 157
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 810.038744
+### install2
+Brak lub inna wersja składnika world/node_modules/three/build/three.module.js
+Brak lub inna wersja składnika world/node_modules/three/build/three.core.js
+Brak zgodnego Three.js 0.180.0 lub licencji MIT.
+Sprawdzono składniki 42 Błędy 3
+### install3
+Sprawdzono składniki 42 Błędy 0
+### sport
+✔ RC2-01: przy zrobionym treningu kalendarz zespołu zna wykonanie, a plan zostaje planem (969.675971ms)
+✔ RC2-02: dawny lepszy wynik nie zabiera prognozy z wczoraj (539.466451ms)
+✔ RC2-03: wynik z zawodów z Rekordów jest także w podsumowaniu zawodnika i trenera (436.502318ms)
+✔ RC2-04: bieżnia stoi osobno i nie zasila rekordu ani prognozy (433.782524ms)
+✔ RC2-05: półmaraton to od 21 097 m w każdym miejscu (373.506072ms)
+✔ RC2-06: wieczorne 5 km dołącza do porannego, a to samo jeszcze raz jest odmową (455.680478ms)
+✔ Kontrakt rozszerzonego treningu: odcinki, start treningowy i link mają jedno miejsce, a zdrowie nie ginie po cichu (389.156515ms)
+✔ RCII-03 i 04: jeden bieg ma jedno tempo w dzienniku, u Wiesława i w arkuszu, a czas w arkuszu nie gubi sekund (543.265366ms)
+✔ RCII-06: kalendarz zawodnika pokazuje wykonanie przy planie i bieg spoza planu, tak jak kalendarz trenera (463.449368ms)
+✔ kalendarz zawodów: dodaje trener, widzą wszyscy z organizacji, a powtórka i stara wersja niczego nie psują (976.118455ms)
+✔ zapis na zawody tworzy zwykły start: jeden na zawody, na dystansie z kalendarza i tylko przed terminem (516.251443ms)
+✔ trener widzi zapisy tylko swoich podopiecznych z bieżącej zgody, a zawodnik nie widzi zapisów innych (476.385199ms)
+✔ zmiana terminu nie przestawia startu sama, a odwołanie widać przy starcie (442.972033ms)
+✔ wynik: po dniu startu, z możliwym czasem, tylko własny. Ukończenie bez czasu nie udaje wyniku (426.473953ms)
+✔ rekord życiowy bierze wynik z zawodów, obok dziennika, i zasila przewidywany czas. DNF i zły dystans się nie liczą (417.854956ms)
+✔ statystyki startów: dystans, rok po roku i cele, bez przeliczania między dystansami (410.990767ms)
+✔ porównanie dwóch startów i lat: czego dziennik nie obejmuje, tego nie pokazujemy jako zera (408.603103ms)
+✔ dawne zawody stoją w tym samym kalendarzu, a czas potwierdzony przez organizatora ma osobne źródło (385.237859ms)
+✔ wynik jest w kopii danych osoby, a kalendarz zawodów nie przechowuje żadnej osoby (331.795417ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5123.68588
+### pgtests
+✔ audyt liczników: ten sam bieg z dwóch i trzech źródeł, przez północ, a dwa prawdziwe biegi zostają (449.37621ms)
+✔ trzy źródła jednego biegu: w dzienniku raz przed odpowiedzią, jedno pytanie z podpowiedzią, zegarek zostaje (7267.024266ms)
+✔ wpis z ręki i ten sam bieg z prywatnej Stravy, bez zegarka: liczy się wpis człowieka, Strava czeka na odpowiedź (1643.430377ms)
+✔ audyt niczego nie zapisuje i nie pokazuje osób (58.090458ms)
+✔ plik licznika mówi o nadwyżce, a usuwa ją dopiero po decyzji dyrektora i odpowiedzi zawodnika (2598.38176ms)
+✔ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (4322.622464ms)
+✔ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (1694.097914ms)
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (1.918728ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.313892ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.702498ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15100.096903
+### decision3--evening
+{"action":"pending","target":4257,"actual":4257,"pending":1,"answered":0}
+{"action":"two","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"repeat","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"two","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"repeat","target":8514,"actual":8514,"pending":0,"answered":1}
+### 136 0b7b19c182ebc90972280793eb5a30a73c1f9093
+## sport8 PASS
+✔ Granice wszystkich okien, poniedziałek po zmianie czasu i dzień przed nim (14.595885ms)
+✔ Powtórzona godzina, dwa różne biegi, inna strefa, przyszłość (1.045563ms)
+✔ 29 lutego i poprzedni rok (0.391389ms)
+✔ Czas ważony odległością, brak czasu nie staje się zerem (0.71734ms)
+✔ Korekta, ponowienie, usunięcie, cofnięcie, odrębna osoba (3.698275ms)
+✔ Trzy źródła i nierozwiązane decyzje (0.55827ms)
+✔ Półmaraton, rekordy wg źródeł, dystans zawodów nie mnoży dziennika (0.518169ms)
+✔ Limit 2%, korekta rekordu oraz DNF (0.481555ms)
+✔ Odmowa dat sprzecznych i czasu bez strefy, niedozwolone zakresy (4.189425ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.365729
+## compare8 PASS
+previousWeek 2026-12-14 4257 4257
+thisWeek 2026-12-21 10000 10000
+today 2026-12-22 5000 5000
+yesterday 2026-12-21 5000 5000
+5 km manual 1450 dziennik 1450
+✔ Historia biegowa One i niezależny zegar Warszawy (834.639428ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 840.107466
+## counters6 PASS
+{"stage":"base","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"base","action":"dla-fabianka","exact":1186850,"server":1186850,"auditKm":1186.85,"controlKm":1186.85}
+{"stage":"Rower","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Rower","action":"dla-fabianka","exact":1186850,"server":1186850,"auditKm":1186.85,"controlKm":1186.85}
+{"stage":"Tempo","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Tempo","action":"dla-fabianka","exact":1246850,"server":1246850,"auditKm":1246.85,"controlKm":1246.85}
+{"stage":"Spacer","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Spacer","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+{"stage":"cap","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"cap","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+{"stage":"repeat","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"repeat","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+## undo BLOCK
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"undo"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"initial","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":1}
+{"stage":"choose","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"choose","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"reimport","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"reimport","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"policy":"zostaw","excess":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false}}
+{"stage":"zostaw1","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"zostaw1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"zostaw2","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"zostaw2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"policy":"wylacz","excess":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":true}}
+{"stage":"wylacz1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"wylacz1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wylacz2","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"wylacz2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"afterExclusion","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"afterExclusion","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"decision3","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"decision3","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["00000000-0000-4000-8000-000000990001","2026-12-18",1797580800000,4257,1337,"biegamy"],["00000000-0000-4000-8000-000000990003","2026-12-18",1797580800000,4257,1337,"biegamy"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round3-1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round3-1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["00000000-0000-4000-8000-000000990001","2026-12-18",1797580800000,4257,1337,"biegamy"],["00000000-0000-4000-8000-000000990003","2026-12-18",1797580800000,4257,1337,"biegamy"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round3-2","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round3-2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["00000000-0000-4000-8000-000000990001","2026-12-18",1797580800000,4257,1337,"biegamy"],["00000000-0000-4000-8000-000000990003","2026-12-18",1797580800000,4257,1337,"biegamy"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"decision1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"decision1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round1-1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round1-1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round1-2","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round1-2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"undo","bad":14}
+## edit BLOCK
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"edit"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"dystans","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"dystans","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"dystans-again","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"dystans-again","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"dystans-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"dystans-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1337,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"opis","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"opis","source":[["i990002","2026-12-18",1797580800000,5020,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"opis-again","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"opis-again","source":[["i990002","2026-12-18",1797580800000,5020,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"opis-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"opis-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wycofaj","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"wycofaj","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":1,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wycofaj-again","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"wycofaj-again","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":1,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wycofaj-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"wycofaj-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":1,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"przywroc","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"przywroc","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"przywroc-again","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"przywroc-again","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"przywroc-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"przywroc-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"edit","bad":12}
+## date BLOCK
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"date"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",2866690],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"initial","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-13T21:15Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-13T21:15Z","source":[["i990002","2026-12-13",1797196500000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-13",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-13T21:15Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-13T21:15Z-again","source":[["i990002","2026-12-13",1797196500000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-13",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-11-30T22:15Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-11-30T22:15Z","source":[["i990002","2026-11-30",1796076900000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-11-30",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-11-30T22:15Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-11-30T22:15Z-again","source":[["i990002","2026-11-30",1796076900000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-11-30",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2025-12-31T22:40Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2025-12-31T22:40Z","source":[["i990002","2025-12-31",1767220800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2025-12-31",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2025-12-31T22:40Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2025-12-31T22:40Z-again","source":[["i990002","2025-12-31",1767220800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2025-12-31",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-01-01T10:00Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-01-01T10:00Z","source":[["i990002","2026-01-01",1767261600000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-01-01",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-01-01T10:00Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-01-01T10:00Z-again","source":[["i990002","2026-01-01",1767261600000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-01-01",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-18T08:00Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-18T08:00Z","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-18T08:00Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-18T08:00Z-again","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"date","bad":8}
+## remove BLOCK
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"remove"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"deleteAtSource","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"deleteAtSource","source":[],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"repeatDelete","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"repeatDelete","source":[],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"remove","bad":2}
+## deletion4 BLOCK
+{"revoke":false,"refresh":false,"action":"add","expected":4257,"actual":0,"missing":4257,"excess":0}
+✖ {"revoke":false,"refresh":false,"action":"add"} (556.638129ms)
+{"revoke":false,"refresh":false,"action":"withdraw","expected":0,"actual":4257,"missing":0,"excess":4257}
+✖ {"revoke":false,"refresh":false,"action":"withdraw"} (512.027845ms)
+{"revoke":false,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"add"} (530.364668ms)
+{"revoke":false,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"withdraw"} (614.745687ms)
+{"revoke":true,"refresh":false,"action":"add","expected":4257,"actual":0,"missing":4257,"excess":0}
+✖ {"revoke":true,"refresh":false,"action":"add"} (523.001621ms)
+{"revoke":true,"refresh":false,"action":"withdraw","expected":0,"actual":4257,"missing":0,"excess":4257}
+✖ {"revoke":true,"refresh":false,"action":"withdraw"} (528.857408ms)
+{"revoke":true,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"add"} (492.538894ms)
+{"revoke":true,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"withdraw"} (594.835531ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4358.083667
+✖ failing tests:
+✖ {"revoke":false,"refresh":false,"action":"add"} (556.638129ms)
+✖ {"revoke":false,"refresh":false,"action":"withdraw"} (512.027845ms)
+✖ {"revoke":true,"refresh":false,"action":"add"} (523.001621ms)
+✖ {"revoke":true,"refresh":false,"action":"withdraw"} (528.857408ms)
+### tip e46f13ae0e5ebf5f99c7102df5c9304a5df502f3
+## sport8 PASS
+✔ Granice wszystkich okien, poniedziałek po zmianie czasu i dzień przed nim (54.722379ms)
+✔ Powtórzona godzina, dwa różne biegi, inna strefa, przyszłość (1.957786ms)
+✔ 29 lutego i poprzedni rok (0.833524ms)
+✔ Czas ważony odległością, brak czasu nie staje się zerem (0.719312ms)
+✔ Korekta, ponowienie, usunięcie, cofnięcie, odrębna osoba (4.905592ms)
+✔ Trzy źródła i nierozwiązane decyzje (0.858091ms)
+✔ Półmaraton, rekordy wg źródeł, dystans zawodów nie mnoży dziennika (0.617258ms)
+✔ Limit 2%, korekta rekordu oraz DNF (0.73741ms)
+✔ Odmowa dat sprzecznych i czasu bez strefy, niedozwolone zakresy (6.8315ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.117314
+## compare8 PASS
+previousWeek 2026-12-14 4257 4257
+thisWeek 2026-12-21 10000 10000
+today 2026-12-22 5000 5000
+yesterday 2026-12-21 5000 5000
+5 km manual 1450 dziennik 1450
+✔ Historia biegowa One i niezależny zegar Warszawy (882.910353ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 887.416655
+## counters6 PASS
+{"stage":"base","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"base","action":"dla-fabianka","exact":1186850,"server":1186850,"auditKm":1186.85,"controlKm":1186.85}
+{"stage":"Rower","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Rower","action":"dla-fabianka","exact":1186850,"server":1186850,"auditKm":1186.85,"controlKm":1186.85}
+{"stage":"Tempo","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Tempo","action":"dla-fabianka","exact":1246850,"server":1246850,"auditKm":1246.85,"controlKm":1246.85}
+{"stage":"Spacer","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Spacer","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+{"stage":"cap","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"cap","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+{"stage":"repeat","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"repeat","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+## undo BLOCK
+{"sha":"e46f13ae0e5ebf5f99c7102df5c9304a5df502f3","mode":"undo"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"initial","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":1}
+{"stage":"choose","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"choose","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"reimport","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"reimport","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"policy":"zostaw","excess":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false}}
+{"stage":"zostaw1","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"zostaw1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"zostaw2","scope":"legacy","totals":[["dla-fabianka",1199621],["mikolajki",219330]],"local":12771}
+{"stage":"zostaw2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,12771]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"policy":"wylacz","excess":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":true}}
+{"stage":"wylacz1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"wylacz1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wylacz2","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"wylacz2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"afterExclusion","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"afterExclusion","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"decision3","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"decision3","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["00000000-0000-4000-8000-000000990001","2026-12-18",1797580800000,4257,1337,"biegamy"],["00000000-0000-4000-8000-000000990003","2026-12-18",1797580800000,4257,1337,"biegamy"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round3-1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round3-1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["00000000-0000-4000-8000-000000990001","2026-12-18",1797580800000,4257,1337,"biegamy"],["00000000-0000-4000-8000-000000990003","2026-12-18",1797580800000,4257,1337,"biegamy"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round3-2","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round3-2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["00000000-0000-4000-8000-000000990001","2026-12-18",1797580800000,4257,1337,"biegamy"],["00000000-0000-4000-8000-000000990003","2026-12-18",1797580800000,4257,1337,"biegamy"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"decision1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"decision1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round1-1","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round1-1","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"round1-2","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"round1-2","source":[["i990001","2026-12-18",1797580800000,4257,1337,"manual"],["i990002","2026-12-18",1797580800000,4257,1337,"intervals"],["i990003","2026-12-18",1797580800000,4257,1337,"strava"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":2,"potwierdzoneKm":8.52,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":2,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"undo","bad":14}
+## edit BLOCK
+{"sha":"e46f13ae0e5ebf5f99c7102df5c9304a5df502f3","mode":"edit"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"dystans","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"dystans","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"dystans-again","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"dystans-again","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"dystans-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"dystans-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1337,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"opis","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"opis","source":[["i990002","2026-12-18",1797580800000,5020,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"opis-again","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"opis-again","source":[["i990002","2026-12-18",1797580800000,5020,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"opis-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"opis-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wycofaj","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"wycofaj","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":1,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wycofaj-again","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"wycofaj-again","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":1,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"wycofaj-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"wycofaj-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":1,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"przywroc","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"przywroc","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"przywroc-again","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"przywroc-again","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"przywroc-alignment","scope":"legacy","totals":[["dla-fabianka",1191870],["mikolajki",219330]],"local":5020}
+{"stage":"przywroc-alignment","source":[["i990002","2026-12-18",1797580800000,5020,1501,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,5021,1501,"intervals"]],"city":[[null,"2026-12-18",null,5020]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"edit","bad":12}
+## date BLOCK
+{"sha":"e46f13ae0e5ebf5f99c7102df5c9304a5df502f3","mode":"date"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",2866690],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"initial","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-13T21:15Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-13T21:15Z","source":[["i990002","2026-12-13",1797196500000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-13",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-13T21:15Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-13T21:15Z-again","source":[["i990002","2026-12-13",1797196500000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-13",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-11-30T22:15Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-11-30T22:15Z","source":[["i990002","2026-11-30",1796076900000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-11-30",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-11-30T22:15Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-11-30T22:15Z-again","source":[["i990002","2026-11-30",1796076900000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-11-30",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2025-12-31T22:40Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2025-12-31T22:40Z","source":[["i990002","2025-12-31",1767220800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2025-12-31",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2025-12-31T22:40Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2025-12-31T22:40Z-again","source":[["i990002","2025-12-31",1767220800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2025-12-31",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-01-01T10:00Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-01-01T10:00Z","source":[["i990002","2026-01-01",1767261600000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-01-01",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-01-01T10:00Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-01-01T10:00Z-again","source":[["i990002","2026-01-01",1767261600000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-01-01",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-18T08:00Z","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-18T08:00Z","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"2026-12-18T08:00Z-again","scope":"legacy","totals":[["dla-fabianka",2870947],["mikolajki",219330]],"local":4257}
+{"stage":"2026-12-18T08:00Z-again","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"date","bad":8}
+## remove BLOCK
+{"sha":"e46f13ae0e5ebf5f99c7102df5c9304a5df502f3","mode":"remove"}
+{"stage":"beforeFixture","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"preMigration","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","scope":"legacy","totals":[["dla-fabianka",1191107],["mikolajki",219330]],"local":4257}
+{"stage":"initial","source":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[[null,"2026-12-18",null,4257]],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"deleteAtSource","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"deleteAtSource","source":[],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"stage":"repeatDelete","scope":"legacy","totals":[["dla-fabianka",1186850],["mikolajki",219330]],"local":0}
+{"stage":"repeatDelete","source":[],"one":[["i990002","2026-12-18",1797580800000,4257,1337,"intervals"]],"city":[],"review":{"copies":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":0,"czekajaKm":0,"wylaczana":false},"decisions":{"podobne":0,"zmienioneWObuMiejscach":0,"innaSuma":0,"ukryteWOne":0,"zakonczonaAkcja":0}},"pending":0}
+{"mode":"remove","bad":2}
+## deletion4 PASS
+{"revoke":false,"refresh":false,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":false,"action":"add"} (770.809392ms)
+{"revoke":false,"refresh":false,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":false,"action":"withdraw"} (487.278748ms)
+{"revoke":false,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"add"} (492.134799ms)
+{"revoke":false,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"withdraw"} (494.24906ms)
+{"revoke":true,"refresh":false,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":false,"action":"add"} (610.656881ms)
+{"revoke":true,"refresh":false,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":false,"action":"withdraw"} (476.807809ms)
+{"revoke":true,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"add"} (427.097227ms)
+{"revoke":true,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"withdraw"} (499.600091ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4263.291112
