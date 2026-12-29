@@ -3,16 +3,70 @@
  "opis": "Jedyne miejsce, z którego Centrum, Janusz i ludzie dowiadują się, które wydanie uruchamiać i oceniać. Zmienia je tylko główny integrator, osobnym commitem po zamrożeniu numeru. Zasady: ZASADY.md. Sprawdza: wydanie.mjs.",
  "biezace": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
  "wyjatek": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
- "kandydat": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca",
+ "kandydat": "67ac501016b0b6adc14a75a888d15707eaa6a471",
  "wydania": [
   {
-   "sha": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca",
-   "wersja": "1.3.3",
-   "sekwencja": 12,
+   "sha": "67ac501016b0b6adc14a75a888d15707eaa6a471",
+   "wersja": "1.4.0",
+   "sekwencja": 17,
    "stan": "kandydat",
    "integrator": "Klaudiusz I",
    "galaz": "codex/claudius-master-integration",
    "odbior": null,
+   "uwagi": "Dowody autora, nie odbiór. Windows GitHub Actions 52585260976: dziesięć z dziesięciu. Linux 52585246630: 33 zadania z 36 zielone, w tym wszystkie dwadzieścia grup celowych usterek i siedem regresji. Trzy czerwone (próby +58 h, +145 h i odbiór zbiorczy) mają jedną przyczynę: próba „szkic” dotyka przycisku zapisu w chwili, gdy aplikacja na urządzeniu wspólnym celowo chowa formularz po utracie sieci. Zmierzone 0,2–1,8 s, tak samo w 1.3.7. Pola nie giną. Próba poprawiona po zamrożeniu. Aktualizacja 1.0.2, 1.3.3, 1.4.0 i powrót na dwóch profilach. Znane błędy tego numeru: tempo treningu złożonego z części jest za szybkie (E-02), Wiesław rozumie mniej więcej co trzecie nowe, potoczne zdanie. Niesprawdzone: fizyczne telefony, Safari, dźwięk i mikrofon Windows, prawdziwa rozmowa głosowa, miganie na komputerze Dyrektora, prawdziwy serwer i zegarek."
+  },
+  {
+   "sha": "e2dbe4bac5204daa7b7a05bf10558a624999e177",
+   "wersja": "1.3.7",
+   "sekwencja": 16,
+   "stan": "zastąpione",
+   "integrator": "Klaudiusz I",
+   "galaz": "codex/claudius-stabilizacja-133",
+   "odbior": null,
+   "uwagi": "Nienominowane. Windows 52556701474 zielony, Linux 52556677830: jeden błąd 500 w nasłuchu dostępu zabierał otwarty formularz."
+  },
+  {
+   "sha": "0b7b19c182ebc90972280793eb5a30a73c1f9093",
+   "wersja": "1.3.6",
+   "sekwencja": 15,
+   "stan": "zastąpione",
+   "integrator": "Klaudiusz I",
+   "galaz": "codex/claudius-stabilizacja-133",
+   "odbior": null,
+   "uwagi": "Nienominowane. Próby 52529929279 i 52529936112."
+  },
+  {
+   "sha": "d3617f9e8ec7ee3351771a27522d618a5e8830f0",
+   "wersja": "1.3.5",
+   "sekwencja": 14,
+   "stan": "zastąpione",
+   "integrator": "Klaudiusz I",
+   "galaz": "codex/claudius-stabilizacja-133",
+   "odbior": null,
+   "uwagi": "Nienominowane. Wersja sprawdzona osobiście przez Dyrektora 29.12.2026: miganie i odmowa dyktowania."
+  },
+  {
+   "sha": "c80e41ce24da238b5608997a4f97f1223bb71d90",
+   "wersja": "1.3.4",
+   "sekwencja": 13,
+   "stan": "zastąpione",
+   "integrator": "Klaudiusz I",
+   "galaz": "codex/claudius-stabilizacja-133",
+   "odbior": null,
+   "uwagi": "Nienominowane."
+  },
+  {
+   "sha": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca",
+   "wersja": "1.3.3",
+   "sekwencja": 12,
+   "stan": "odrzucone",
+   "integrator": "Klaudiusz I",
+   "galaz": "codex/claudius-master-integration",
+   "odbior": {
+    "kto": "Astra Cloud IV (Janusz V)",
+    "wynik": "BLOCK",
+    "dowod": "codex/janusz-v 4f9ee11f, janusz/odbior-1.3.3/ODBIOR.md"
+   },
    "uwagi": "Dowody autora, nie odbiór: Linux GitHub Actions 52452906449, wszystkie próby okien na siedmiu zegarach, siedem regresji, dwadzieścia grup celowych usterek. Grupa 15 za pierwszym razem padła na niezawodnosc.test.mjs bez zapisanego powodu, powtórzona raz przeszła, a 110 powtórzeń lokalnych nie odtworzyło błędu. Windows 52452910616: dziesięć z dziesięciu. Aktualizacja 1.0.2, 1.3.0, 1.3.3 i powrót do 1.3.0 na dwóch profilach. Niesprawdzone: fizyczne telefony, Safari, dźwięk i mikrofon Windows, miganie na komputerze Dyrektora, prawdziwy serwer i zegarek."
   },
   {
