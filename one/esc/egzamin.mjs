@@ -26,9 +26,10 @@ export function obliczenia(){
   const miesiac=l=>{const x=wolaj(O.okresy,{wpisy:l,jednostki:[],dzis:DZIS,skala:'miesiac',ile:1});return Array.isArray(x)?x[0]:x}
   const porownaj=(warstwa,nazwa,l,x={})=>{
     const m=miesiac(l),b=l.filter(e=>e.grupa==='bieg')
-    dodaj(warstwa,nazwa,'miesiąc: liczba, dystans, czas i najdłuższy bieg',K.sumyBiegow(l),m?.bieg??m,x)
-    dodaj(warstwa,nazwa,'miesiąc: tempo spokojne',K.tempoSpokojne(l),m?.tempoSpokojne===undefined?m:m.tempoSpokojne,x)
-    dodaj(warstwa,nazwa,'miesiąc: obciążenie',K.obciazenie(l),m?.obciazenie??m,x)
+    // Bez wpisów produkt nie zwraca żadnego okresu, więc nie ma czego porównywać.
+    if(l.length)dodaj(warstwa,nazwa,'miesiąc: liczba, dystans, czas i najdłuższy bieg',K.sumyBiegow(l),m?.bieg??m,x)
+    if(l.length)dodaj(warstwa,nazwa,'miesiąc: tempo spokojne',K.tempoSpokojne(l),m?.tempoSpokojne===undefined?m:m.tempoSpokojne,x)
+    if(l.length)dodaj(warstwa,nazwa,'miesiąc: obciążenie',K.obciazenie(l),m?.obciazenie??m,x)
     dodaj(warstwa,nazwa,'zestawienie okresu (tempo całkowite i w ruchu)',(z=>({biegow:z.calkowite.biegow,metry:z.calkowite.metry,czas:z.calkowite.sekundy,wRuchu:{biegow:z.wRuchu.biegow,metry:z.wRuchu.metry,czas:z.wRuchu.sekundyCalkowite,sekundy:z.wRuchu.sekundy}}))(K.zbior(b)),wolaj(R.tempoOkresu,b),x)
     dodaj(warstwa,nazwa,'podsumowanie dziennika',(r=>({metry:r.metry,czas:r.czas,ruch:r.ruch,liczba:r.liczba,tempo:r.tempo}))(K.raport(l)),(r=>typeof r==='object'?{metry:r.metry,czas:r.czas,ruch:r.ruch,liczba:r.liczba,tempo:r.tempo}:r)(wolaj(D.podsumujImporty,l)),x)
     dodaj(warstwa,nazwa,'kontrakt tempa (U-02)',K.zbior(b),wolaj(R.pomiarTempa,b),x)
