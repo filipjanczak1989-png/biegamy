@@ -16,6 +16,21 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | B2B-07 | Wicedyrektor | P1 | dwa raporty przyjęte | Niezależne kontrole wydania i liczb | |
 | B2B-08 | Klaudiusz I | P2 | po odbiorze wydania | Porządki z listy niżej, każdy osobnym, odwracalnym commitem | B2B-04 |
 
+## Operation Native Run
+
+Osobny projekt laboratoryjny, osobna gałąź `codex/native-run-integration`. Zakres plików, kontrakt, kolejność i kryteria: `NATIVE-RUN.md`.
+
+| ID | Kto | Stan | Co ma być prawdą na końcu |
+|---|---|---|---|
+| NR-00 | Klaudiusz I | w pracy | Kontrakt, baza dla zespołu, szkielet, integracja |
+| NR-01 | Klaudiusz Cloud | gotowe do wzięcia, baza 1 | Niezależny wzorzec i matematyka biegu |
+| NR-02 | Astra Cloud I | gotowe do wzięcia, baza 1 | Awarie dziennika i synchronizacja bez duplikatów |
+| NR-03 | Astra Cloud II | gotowe do wzięcia, baza 1 | Ekran aktywnego treningu na atrapie mostu |
+| NR-04 | Astra Cloud III | czeka na bazę 2 | Usługa i dziennik działające bez ekranu |
+| NR-05 | Astra Cloud IV, Janusz | gotowe do wzięcia, baza 1 | Scenariusze awarii, potem niezależny werdykt |
+| NR-06 | Astra Lokalna | gotowe do wzięcia: sam spis komputera | Stanowisko i fizyczne urządzenie po zgodach |
+| NR-07 | Wicedyrektor | gotowe do wzięcia | Audyty i egzamin z niespodzianką |
+
 ## Operacja jednego wydania: 1.4.0
 
 Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odniesienia. Praca: `codex/claudius-stabilizacja-133`.

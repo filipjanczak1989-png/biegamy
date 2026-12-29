@@ -1,0 +1,117 @@
+# Kontrakt native-run-v1
+
+Stan: zamrożony 29.12.2026. Zmienia go tylko Klaudiusz I, osobnym commitem i z nowym numerem. Reszta zespołu zgłasza propozycję w swojej gałęzi, w pliku `PROPOZYCJE.md` obok własnego kodu.
+
+Kod kontraktu: `zdarzenia.mjs` (kształt zdarzeń i dziennika), `wektory.mjs` (przebiegi z ręcznie policzonym wynikiem), `sprawdz.mjs` (porównanie dowolnego silnika z wektorami).
+
+## 1. Zasada
+
+Aktywny trening żyje w natywnej usłudze. Nie zależy od WebView, ekranu, internetu, serwera One ani modelu językowego. Każdy z nich może zniknąć w trakcie biegu, a pomiar trwa.
+
+Dziennik zdarzeń jest prawdą. Stan treningu jest wynikiem policzonym z dziennika i zawsze da się go policzyć od nowa. Silnik jest funkcją: te same zdarzenia dają ten sam wynik, bez zegara, plików i systemu.
+
+## 2. Warstwy
+
+| Warstwa | Odpowiada za | Nie robi |
+|---|---|---|
+| Ekran (WebView albo natywny) | pokazuje stan, wysyła polecenia człowieka | nie liczy dystansu, nie trzyma stanu treningu |
+| Most `most-1` | zamknięta lista poleceń i jeden kształt stanu | nie przyjmuje kodu, adresów ani plików |
+| Usługa pomiaru | uprawnienia, GPS, zegar, powiadomienie, zapis, głos | nie zawiera reguł sportowych |
+| Dziennik | dopisywanie, suma kontrolna, utrwalenie, odzyskanie | nie poprawia ani nie usuwa wpisów |
+| Silnik | dystans, tempo, odcinki, komunikaty z listy | nie zna Androida, plików ani sieci |
+| Synchronizacja | wysłanie zakończonego treningu za zgodą | nie działa w trakcie biegu, nie blokuje zakończenia |
+| Wiesław | może opisać zakończony trening | nie uruchamia, nie zatrzymuje i nie liczy pomiaru |
+
+## 3. Czas
+
+- `t`: milisekundy od startu sesji, zegar monotoniczny telefonu liczący także sen urządzenia (`elapsedRealtime`). Nigdy się nie cofa. Tylko z niego liczy się czas i tempo.
+- `utc`: czas ścienny w milisekundach. Służy do daty treningu i do przerwy po ponownym uruchomieniu telefonu. Zmiana godziny w telefonie nie zmienia wyniku.
+- `uruchomienie`: identyfikator uruchomienia telefonu. Po restarcie zegar monotoniczny zaczyna od zera, więc przerwę mierzy `utc`, a wpis dostaje `zegar:"utc"`.
+
+## 4. Zdarzenia
+
+Każde: `{v:1, sesja, nr, t, typ, …}`. `nr` rośnie dokładnie o jeden od 1. `t` nie maleje. Nieznane pole albo typ jest błędem, nie ostrzeżeniem.
+
+| typ | pola | znaczenie |
+|---|---|---|
+| `start` | `utc, wlasciciel, uruchomienie, rodzaj, plan, aplikacja` | pierwszy wpis. `plan` to pełna kopia `{id, wersja, odcinki}` albo `null` |
+| `polozenie` | `lat, lon, dokl` i opcjonalnie `wys, wysDokl, predkosc` | odczyt GPS. `t` to chwila pomiaru, nie dostarczenia |
+| `takt` | brak | upływ czasu bez pomiaru. Dzięki niemu brak GPS jest zauważony |
+| `pauza`, `wznow`, `okrazenie` | brak | decyzje człowieka |
+| `przerwa` | `od, do, powod, zegar` | pomiar nie działał: `proces` albo `restart`. `t` równe `do` |
+| `zakoncz` | `utc` | koniec. Potem nie ma już żadnego wpisu |
+| `wycofaj` | `utc` | człowiek usuwa trening. Dozwolone też po `zakoncz` |
+
+`sesja`: losowy UUID nadany raz, przy starcie. `wlasciciel`: nieprzezroczysty identyfikator konta One, bez nazwy i adresu e-mail. Zmiana zalogowanego konta w trakcie biegu nie zmienia właściciela.
+
+Odcinek planu: `{rodzaj, metry}` albo `{rodzaj, sekundy}`, opcjonalnie `tempo:[szybkie, wolne]` w s/km. Rodzaje: `rozgrzewka, praca, przerwa, bieg, schlodzenie`. Zmiana planu u trenera w trakcie biegu nie dotyka trwającej sesji.
+
+## 5. Dziennik na telefonie
+
+- Jeden plik na sesję w prywatnym katalogu aplikacji. Wiersz: `suma json\n`, suma to CRC-32 bajtów JSON, osiem cyfr szesnastkowych.
+- Tylko dopisywanie. Decyzja człowieka jest utrwalana (`fsync`) przed potwierdzeniem na ekranie. Pomiary najpóźniej co 5 sekund, więc nagłe zabicie procesu zabiera najwyżej 5 sekund.
+- Ucięty ostatni wiersz jest pomijany. Uszkodzenie w środku zatrzymuje odczyt w tym miejscu i jest pokazane człowiekowi. Niczego nie zgadujemy i nie „naprawiamy” po cichu.
+
+## 6. Stany sesji
+
+`trwa` ⇄ `pauza` → `zakonczona` → `wycofana`. Gdy ostatni wpis nie jest końcem, a usługa nie działa, sesja jest `przerwana`.
+
+Przerwana sesja czeka na człowieka: **wznów**, **zakończ i zapisz** albo **usuń**. Sama nie rusza dalej i nie blokuje aplikacji. Wznowienie dopisuje `przerwa`, a stan pokazuje, ile trwała.
+
+Jednocześnie trwa najwyżej jedna sesja na telefonie.
+
+## 7. Liczby
+
+| Pole | Znaczenie |
+|---|---|
+| `czasCalkowityMs` | od startu do końca, z pauzami i przerwami |
+| `czasAktywnyMs` | bez pauz i bez przerw w działaniu pomiaru |
+| `czasRuchuMs` | czas faktycznego ruchu. `null`, dopóki silnik go nie mierzy. **Nigdy zero zamiast braku** |
+| `metryZmierzone` | z kolejnych odczytów GPS |
+| `metrySzacowane` | linia prosta przez utratę sygnału do 10 minut, gdy pomiar działał |
+| `tempoSrednie` | s/km: `czasAktywnyMs` przez sumę obu dystansów |
+| `tempoChwilowe` | s/km z ostatnich 30 sekund. `null` bez świeżego sygnału |
+
+- Utrata sygnału: czas biegnie dalej, dystans z linii prostej jest osobną liczbą. Prosta jest krótsza niż droga, więc wynik może być zaniżony i ekran to mówi.
+- Przerwa w działaniu (zabity proces, restart): ani czas, ani dystans nie wchodzą do tempa. Obie wielkości są w `przerwy`.
+- Odczyt gorszy niż 30 m, skok ponad 12 m/s i ruch w czasie pauzy nie dodają dystansu.
+- Stanie w miejscu nie może nabijać metrów: przesunięcie liczy się od `max(4 m, połowa dokładności)`.
+
+Progi są stałymi w silniku. Zmienia je NR-01 na podstawie wektorów albo nagrań z telefonu, nigdy po to, żeby zaliczyć test.
+
+## 8. Komunikaty głosowe
+
+Silnik zwraca kod z listy, a tekst układa jedna funkcja. Model językowy w tym nie uczestniczy.
+
+`kilometr, brak-sygnalu, sygnal-wrocil, za-szybko, za-wolno, w-tempie, koniec-odcinka-za, odcinek, koniec-planu, pauza, wznowienie, przerwa, koniec`
+
+- Brak GPS: jeden komunikat po 15 sekundach bez odczytu, jeden po powrocie.
+- Tempo: komunikat dopiero po 10 sekundach poza zakresem. Powtórka najwcześniej po 60 sekundach, najwyżej dwie na odcinek w jedną stronę. Po powrocie jedno „w tempie”.
+- Koniec planu nie kończy treningu. Kończy go człowiek.
+
+## 9. Most `most-1`
+
+Polecenia: `stan`, `start {rodzaj, plan}`, `pauza`, `wznow`, `okrazenie`, `zakoncz`, `sesje`, `wznowPrzerwana {sesja}`, `zakonczPrzerwana {sesja}`, `wycofaj {sesja}`. Odpowiedź: `{v:1, ok, stan|sesje|powod}`.
+
+- Dostępny tylko dla głównej ramki z zasobów aplikacji.
+- `start` i `wznowPrzerwana` działają wyłącznie, gdy aplikacja jest na ekranie, a człowiek udzielił zgody na lokalizację.
+- Właściciela i identyfikator sesji nadaje strona natywna. Ekran ich nie podaje.
+
+## 10. Synchronizacja z One (etap B)
+
+- Dopiero po `zakoncz` i po potwierdzeniu człowieka. Klucz idempotencji: `sesja`. Powtórzenie tej samej sesji daje ten sam wynik, nie drugi trening.
+- Do One idzie podsumowanie: `utc`, `metry`, `czas` (z `czasCalkowityMs`), `ruch` (z `czasRuchuMs`, a gdy `null`, pola nie ma), informacja o dystansie szacowanym i przerwach.
+- **Trasa zostaje na telefonie.** Wysłanie jej wymaga osobnej zgody, której dziś nie ma w One.
+- Wycofanie przed wysłaniem kasuje dziennik i zostawia sam identyfikator, żeby sesja nie wróciła. Wycofanie po wysłaniu wysyła też wycofanie do One.
+- Ten sam bieg z zegarka i z telefonu to dwa źródła jednego treningu. Obowiązują istniejące reguły duplikatów One.
+
+## 11. Zgodność wersji
+
+Aplikacja czyta dzienniki `v:1` bezterminowo. Nowe pole albo typ zdarzenia oznacza `v:2`. Starsza aplikacja, która widzi nowszą wersję, nie rusza pliku i mówi, że trzeba ją zaktualizować.
+
+## 12. Prywatność i zgody
+
+- Uprawnienia etapu A: dokładna lokalizacja podczas używania, usługa pierwszoplanowa typu lokalizacja, powiadomienia, podtrzymanie procesora. Bez lokalizacji w tle, mikrofonu, kontaktów i internetu.
+- Powiadomienie widać przez cały pomiar i ma „Zakończ”.
+- W logach systemowych są kody i liczniki. Bez współrzędnych, identyfikatora właściciela i treści planu.
+- Kopia zapasowa Androida jest wyłączona dla aplikacji.
