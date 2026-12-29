@@ -21,7 +21,7 @@ export function candidate(reg,read,ancestor){
  assert.ok(m.sequence>12,'Nieaktualna sekwencja')
  return sha
 }
-function detect(){
+function detectAt(ref){
  assert.match(git('remote','get-url','origin'),/^(?:https:\/\/github\.com\/|git@github\.com:)filipjanczak1989-png\/biegamy(?:\.git)?$/)
  const rev=git('ls-remote','--exit-code','origin',ref).split(/\s/)[0]
  assert.match(rev,/^[a-f0-9]{40}$/)
@@ -30,6 +30,14 @@ function detect(){
  const registry=read(rev,'koordynacja/REJESTR-WYDAN.json')
  const sha=candidate(registry,s=>read(s,'alpha/mobile/wydanie.json'),s=>{git('merge-base','--is-ancestor',s,rev);return true})
  return {rev,sha}
+}
+function detect(){
+ const options=[ref,'refs/heads/codex/claudius-stabilizacja-133'].map(detectAt)
+ const fresh=options.filter(r=>r.sha&&r.sha!=='d3617f9e8ec7ee3351771a27522d618a5e8830f0'&&r.sha!=='0b7b19c182ebc90972280793eb5a30a73c1f9093')
+ const seq=r=>JSON.parse(git('show',r.sha+':one/alpha/mobile/wydanie.json')).sequence
+ const sorted=fresh.filter(r=>seq(r)>15).sort((a,b)=>seq(b)-seq(a))
+ if(sorted.length===2&&seq(sorted[0])===seq(sorted[1]))assert.equal(sorted[0].sha,sorted[1].sha,'Sprzeczne nominacje')
+ return sorted[0]??{rev:options.map(x=>x.rev).join(' '),sha:null}
 }
 async function run(){
  const [mode,folder]=process.argv.slice(2)
@@ -70,6 +78,9 @@ async function run(){
  for(const name of ['history3','decision3','city3','cross3'])step(name,[join(here,name+'.mjs'),sha])
  for(const mode of ['late','mixed','legacy'])step('ledger3-'+mode,[join(here,'ledger3.mjs'),sha,mode,'--no-copy'])
  step('ledger3-copy',[join(here,'ledger3.mjs'),sha,'late'])
+ step('calendar4',[join(here,'ledger3.mjs'),sha,'late','--no-copy','--calendar'])
+ for(const name of ['missing4','cross4','order4','deletion4'])step(name,[join(here,name+'.mjs'),sha])
+ step('balance4',['--test',join(here,'balance4.test.mjs')])
  const daily=JSON.parse(fs.readFileSync(join(dir,'daily/report.json')))
  assert.equal(daily.sha,sha)
  report.status=report.steps.some(s=>s.status==='INCOMPLETE')||daily.result==='INCOMPLETE'?'INCOMPLETE':report.steps.every(s=>s.status==='PASS')&&daily.result==='PASS'?'PASS':'BLOCK'

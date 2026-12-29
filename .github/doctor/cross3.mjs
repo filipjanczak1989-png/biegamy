@@ -18,13 +18,13 @@ const at=Date.parse('2026-12-18T08:00:00Z'),who=ath('henryk'),s=scena()
 let bad=0
 console.log(sha)
 function sample(kind,offset){
- const dostawca=kind==='ocr'?'reczny':kind
- return {dostawca,id:'test-'+kind,utc:at+offset*3600000,strefa:'Europe/Warsaw',dzien:'2026-12-18',czas:1337,metry:4257,ruch:null,wersja:1,typ:'import',aktywny:true,zrodlo:kind==='fit'?'sprzet':'recznie',...(kind==='ocr'?{zrodloImportu:'ocr'}:{})}
+ const dostawca=kind==='ocr'?'reczny':kind==='tcx'?'gpx':kind
+ return {dostawca,id:'test-'+kind,utc:at+offset*3600000,strefa:'Europe/Warsaw',dzien:'2026-12-18',czas:1337,metry:4257,ruch:null,wersja:1,typ:'import',aktywny:true,zrodlo:kind==='fit'?'sprzet':'recznie',...(['ocr','tcx'].includes(kind)?{zrodloImportu:kind}:{})}
 }
 try{
  const original=s.nowy(),args={wlasciciel:ath('trener'),zegar,strava:'prywatnie'}
  await wczytaj({...args,katalog:original,paczka:s.eksportuj().paczka})
- const kinds=['fit','gpx','ocr','reczny']
+ const kinds=['fit','gpx',...(process.argv.includes('--tcx')?['tcx']:[]),'ocr','reczny']
  for(const src of ['intervals','manual','strava']){
   const id=uid(980001)
   s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id) values('${id}','${who}','Tempo',4.257,'00:22:17','2026-12-18T08:00Z','2026-12-18T08:30Z','${src}','${src==='manual'?'app':src}',${src==='manual'?'null':"'i980001'"});select 1`)

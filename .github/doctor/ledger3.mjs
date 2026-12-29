@@ -13,7 +13,17 @@ const {scena,ath,TERAZ}=await load('swiat-probny'),{uid}=await load('stara-probn
 const {wczytaj,otworzOne}=await load('wczytaj'),{rozlicz}=await load('rozliczenie')
 const zegar=()=>TERAZ+600000
 // Jedna osoba bez wcześniejszych biegów. Tożsamość każdego wykonania oprócz sumy.
+import {compare} from './balance4.mjs'
+const extended=process.argv.includes('--calendar')
 const rows=[
+ ...(extended?[
+ ['year','2025-12-31T23:55+01:00',2200,700],
+ ['jan','2026-01-01T10:00+01:00',3100,990],
+ ['spring','2026-03-29T01:55+01:00',5800,1800],
+ ['summer','2026-03-29T03:45+02:00',1900,650],
+ ['month','2026-03-31T23:50+02:00',4700,1460],
+ ['apr','2026-04-01T07:05+02:00',3220,1110]
+ ]:[]),
  ['dst-a','2026-10-25T02:15+02:00',3000,900],
  ['dst-b','2026-10-25T02:15+01:00',3000,900],
  ['monday','2026-10-26T00:15+01:00',3200,960],
@@ -37,7 +47,7 @@ console.log(JSON.stringify({sha,mode,rows}))
 try{
  for(const [i,[id,t,m,c]] of rows.entries()){
   const source=id==='copy'?"'manual','app',null,null":"'intervals','intervals','i"+(950000+i)+"','Run'"
-  const old=t.startsWith('2026-10')
+  const old=t<'2026-11'
   const logged=old&&mode==='legacy'?t.slice(0,16)+':00.000Z':new Date(t).toISOString()
   const created=old&&mode==='late'?'2026-12-19T12:00:00Z':new Date(Date.parse(t)+3600000).toISOString()
   s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id,external_type) values('${uid(950000+i)}','${who}','${id==='race'?'Start':'Tempo'}',${m/1000},'${new Date(c*1000).toISOString().slice(11,19)}','${logged}','${created}',${source});select 1`)
@@ -65,7 +75,9 @@ try{
    const history=db.prepare("select id from dawne where rodzaj='trening' and konto=? order by id").all(k).map(x=>x.id)
    const analysis=(await o.uslugi.trener.analiza(o.p,sid,{})).tygodnie
    const weeks=['2026-10-19','2026-10-26'].map(day=>analysis.find(w=>w.od===day)?.metry??null)
-   const match=eq(actual,expected)&&weeks[0]===6000&&weeks[1]===3200
+   const differences=compare(expected.map(r=>[...r,'intervals']),actual.map(r=>[...r,r[0]==='copy'?'biegamy':'intervals']))
+   if(extended)console.log(JSON.stringify({phase,differences}))
+   const match=!differences.length&&eq(actual,expected)&&weeks[0]===6000&&weeks[1]===3200
    console.log(JSON.stringify({phase,match,weeks,questions:(await ask({typ:'pytania'})).lista.length,history:history.length,actual:sort(actual)}))
    assert.deepEqual(history,keys)
    if(phase==='pending')initial=match
