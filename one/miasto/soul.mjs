@@ -25,6 +25,16 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
  const pas=akcje?null:el(root,'div','','so-pas')
  if(pas)root.prepend(pas)
  const dodaj=(n,fn)=>{if(akcje)akcje.set(n,fn);else return btn(pas,n,fn)}
+ // Nazwa wyłącznie z własnego, uprawnionego profilu. Bez zapisu między ekranami.
+ if(akcje&&sport&&root.matches?.('[data-ekran="Dzisiaj"]')){
+  const stan=await api('heritage',{typ:'stan'}).catch(e=>{
+   if(['401','403','409'].includes(e.message))throw e
+   return null
+  })
+  if(!root.isConnected)return
+  const nazwa=stan?.osoby?.find(o=>o.id===stan.kto)?.nazwa||stan?.nazwaKonta
+  if(nazwa&&!nazwa.includes('@'))root.dataset.pmImie=nazwa.trim().split(/\s+/)[0]
+ }
  const scena=el(root,'div','','so-scena')
  pas?.before(scena)
  const ekran=(tytul)=>{

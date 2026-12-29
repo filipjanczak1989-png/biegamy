@@ -75,9 +75,10 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     return przycisk(p,nazwa,async()=>{
       if(!pola.every(a=>a.reportValidity()))return 'Uzupełnij zaznaczone pole.'
       const ostrzezenia={usun:'Usunąć ten wpis?',usunKomentarz:'Usunąć ten komentarz?',blok:'Zablokować tę osobę?',rozlacz:nazwa+'?',cofnij:'Cofnąć publikację tego wpisu?'}
+      if(typ==='poprawWynik'&&!confirm('Zastąpić widoczny wynik nowym? Odbiorcy i zakres danych pozostaną bez zmian.'))return
       if(root.pf&&ostrzezenia[typ]&&!confirm(ostrzezenia[typ]))return
       await api('heritage',{typ,klucz,...(id?{id}:{}),...dane()})
-      if(root.pf&&['reakcja','komentarz','usunKomentarz','edytuj','cofnij'].includes(typ))root.pf.wpis=id
+      if(root.pf&&['reakcja','komentarz','usunKomentarz','edytuj','cofnij','poprawWynik','zostawWynik'].includes(typ))root.pf.wpis=id
       await dalej()
       if(root.pf&&id){
         const karta=[...root.querySelectorAll('.pf-post')].find(x=>x.wpis===id)
@@ -651,7 +652,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       const a=el(root,'article')
       const jednostka={km:'km',count:'biegi',pace_5k:'s/km · minimum 5 km'}[d.tryb]
       el(a,'h3',d.rywal+' · '+jednostka)
-      el(a,'p',d.stan+' · '+d.dni+' dni')
+      el(a,'p',d.stan+' · '+d.dni+(d.dni===1?' dzień':' dni'))
       if(d.start)el(a,'p',[d.start,d.koniec].map(t=>new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})).join(' – ')+' · Warszawa')
       const autor=d.od===stan.kto
       if(d.stan==='oczekuje'){
@@ -891,14 +892,18 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     el(a,'p',w.tresc)
     if(root.pf&&w.rodzaj==='trening'&&!w.ukryty){
       // Dystans i czas stoją już w treści wpisu, więc rozwijane podsumowanie powtarzało to samo.
-      if(w.autor===stan.kto)el(a,'small','Wynik widzą znajomi. Zakres zmienisz, cofając publikację.')
+      if(w.autor===stan.kto&&!w.zmiana&&w.widok==='znajomi')el(a,'small','Wynik widzą znajomi. Zakres zmienisz, cofając publikację.')
     }
+    let decyzje
     if(w.zmiana&&w.autor===stan.kto){
-      const d=el(a,'div','','uwaga'),{wersja}=w.zmiana
+      const d=el(a,'div','','rc6-wynik'),{wersja,wycofany,tresc}=w.zmiana
       d.dataset.zmianaWyniku=''
-      el(d,'p',w.zmiana.wycofany?'Tego treningu nie ma już w Twoim dzienniku, a znajomi nadal widzą wynik. Możesz cofnąć publikację albo zostawić wpis.':'Wynik w dzienniku się zmienił. Teraz: '+w.zmiana.tresc.replace('Trening · ','')+'. Znajomi widzą dawny.')
-      if(!w.zmiana.wycofany)akcja(d,'Pokaż nowy wynik','poprawWynik',w.id,()=>({wersja}))
-      akcja(d,'Zostaw wpis bez zmian','zostawWynik',w.id,()=>({wersja}))
+      el(d,'strong',wycofany?'Trening zniknął z dziennika':'Wynik w dzienniku się zmienił')
+      el(d,'p',wycofany?'Ten wpis nadal jest widoczny.':'Teraz w dzienniku · '+tresc.replace(/^Trening · /,''))
+      el(d,'small','Odbiorcy · '+(w.widok==='znajomi'?'znajomi':'organizacja')+'. Bez Twojej decyzji wpis pozostanie taki jak wyżej.')
+      decyzje=el(d,'div','','rc6-wybor')
+      if(!wycofany)akcja(decyzje,'Pokaż nowy wynik','poprawWynik',w.id,()=>({wersja}))
+      akcja(decyzje,'Zostaw wpis bez zmian','zostawWynik',w.id,()=>({wersja}))
     }
     await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
@@ -916,7 +921,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
         const zakres=lista(d,'Odbiorcy po zmianie',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']],w.widok)
         akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,widok:zakres.value,rewizja:w.rewizja??0}),[zmiana])
       }
-      akcja(a,'Usuń wpis','usun',w.id)
+      akcja(decyzje??a,'Usuń wpis','usun',w.id)
       if(w.widok==='prywatny')el(a,'p','Widoczne tylko dla Ciebie')
       else akcja(a,'Cofnij publikację','cofnij',w.id)
     }else if(ja&&stan.mozePisac)zglos(a,w.id)
