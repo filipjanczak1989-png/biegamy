@@ -1,0 +1,957 @@
+
+### status
+alpha136 history3 --minimal 0
+alpha135 history3 --minimal 0
+alpha135 history3 1
+alpha136 history3 1
+alpha135 decision3 0
+alpha136 decision3 0
+alpha135 city3 1
+alpha136 city3 1
+alpha135 cross3 0
+alpha136 cross3 0
+alpha135 ledger3 late --no-copy 0
+alpha136 ledger3 late --no-copy 0
+alpha135 ledger3 mixed --no-copy 1
+alpha136 ledger3 mixed --no-copy 1
+alpha135 ledger3 legacy --no-copy 1
+alpha136 ledger3 legacy --no-copy 1
+alpha135 ledger3 late 0
+alpha136 ledger3 late 0
+
+### final-status
+order4 1
+cross4 0
+ledger3 mixed --no-copy 1
+ledger3 legacy --no-copy 1
+ledger3 late --no-copy 0
+ledger3 late 0
+ledger3 late --no-copy --calendar 0
+
+### alpha135-city3
+d3617f9e8ec7ee3351771a27522d618a5e8830f0
+{"src":"none","week":13480,"old":98.25,"licznikKm":1186.85,"dopisaneKm":0,"czekaKm":0}
+{"src":"manual","week":17737,"old":102.507,"licznikKm":1191.107,"dopisaneKm":0,"czekaKm":0}
+{"src":"intervals","week":17737,"old":106.764,"licznikKm":1195.364,"dopisaneKm":0,"czekaKm":0}
+{"corrected":17737,"hiddenForReview":true,"marked":0}
+{"afterDecision":[1195.364,1195.364],"excluded":0,"expected":1191.107}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+### alpha135-cross3
+d3617f9e8ec7ee3351771a27522d618a5e8830f0
+{"src":"intervals","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"fit","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"ocr","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"reczny","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"manual","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"contract":["fit","gpx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["fit","gpx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["ocr","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["ocr","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+
+### alpha135-decision3
+d3617f9e8ec7ee3351771a27522d618a5e8830f0
+{"action":"pending","target":4257,"actual":4257,"pending":1,"answered":0}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"two","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"repeat","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+
+### alpha135-history3
+d3617f9e8ec7ee3351771a27522d618a5e8830f0
+{"label":"control","who":"ala","strava":"historia","raw":50417,"target":45164,"q":0,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"control","who":"bartek","strava":"historia","raw":50417,"target":36684,"q":0,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"ala","strava":"historia","raw":54674,"target":45164,"q":1,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"bartek","strava":"historia","raw":54674,"target":36684,"q":1,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"minimal","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"reverse","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["dziennik","pytanie"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"two-manual","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":1,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"am-pm","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":-4257,"repeat":true,"audit":true,"pass":false}
+{"label":"two-watches","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":0,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"warmup-race","who":"henryk","strava":"historia","raw":12000,"target":12000,"q":0,"week":12000,"next":0,"states":["dziennik","dziennik"],"m":[2000,10000],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"midnight-one","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["dziennik","pytanie"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"midnight-two","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":0,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"same-instant","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"different-instants","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":0,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"sunday-monday","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["dziennik","pytanie"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-watch","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":0,"week":4257,"next":0,"states":["historia","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-manual","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":0,"week":4257,"next":0,"states":["historia","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"triple","who":"henryk","strava":"historia","raw":12771,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","historia","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-watch","who":"henryk","strava":"prywatnie","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-manual","who":"henryk","strava":"prywatnie","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"triple","who":"henryk","strava":"prywatnie","raw":12771,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"total":21,"fails":1}
+
+### alpha135-history3_--minimal
+d3617f9e8ec7ee3351771a27522d618a5e8830f0
+{"label":"control","who":"ala","strava":"historia","raw":50417,"target":45164,"q":0,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"control","who":"bartek","strava":"historia","raw":50417,"target":36684,"q":0,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"ala","strava":"historia","raw":54674,"target":45164,"q":1,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"bartek","strava":"historia","raw":54674,"target":36684,"q":1,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"minimal","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"total":5,"fails":0}
+
+### alpha135-ledger3_late
+{"sha":"d3617f9e8ec7ee3351771a27522d618a5e8830f0","mode":"late","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337],["copy","2026-12-18T03:00-05:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":1,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[]}
+
+### alpha135-ledger3_late_--no-copy
+{"sha":"d3617f9e8ec7ee3351771a27522d618a5e8830f0","mode":"late","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[]}
+
+### alpha135-ledger3_legacy_--no-copy
+{"sha":"d3617f9e8ec7ee3351771a27522d618a5e8830f0","mode":"legacy","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":235},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":false,"weeks":[6000,3200],"questions":1,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+{"phase":"choose","match":false,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":235},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":false,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+AssertionError [ERR_ASSERTION]: Niezgodne wykonania po decyzji lub restarcie
+
+### alpha135-ledger3_mixed_--no-copy
+{"sha":"d3617f9e8ec7ee3351771a27522d618a5e8830f0","mode":"mixed","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+{"phase":"choose","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+AssertionError [ERR_ASSERTION]: Niezgodne wykonania po decyzji lub restarcie
+
+### alpha136-city3
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"src":"none","week":13480,"old":98.25,"licznikKm":1186.85,"dopisaneKm":0,"czekaKm":0}
+{"src":"manual","week":17737,"old":102.507,"licznikKm":1191.107,"dopisaneKm":0,"czekaKm":0}
+{"src":"intervals","week":17737,"old":106.764,"licznikKm":1195.364,"dopisaneKm":0,"czekaKm":0}
+{"corrected":17737,"hiddenForReview":true,"marked":0}
+{"afterDecision":[1195.364,1195.364],"excluded":0,"expected":1191.107}
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+
+### alpha136-cross3
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"src":"intervals","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"fit","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"ocr","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"reczny","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"manual","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"contract":["fit","gpx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["fit","gpx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["ocr","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["ocr","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+
+### alpha136-decision3
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"action":"pending","target":4257,"actual":4257,"pending":1,"answered":0}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"two","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"repeat","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+
+### alpha136-history3
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"label":"control","who":"ala","strava":"historia","raw":50417,"target":45164,"q":0,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"control","who":"bartek","strava":"historia","raw":50417,"target":36684,"q":0,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"ala","strava":"historia","raw":54674,"target":45164,"q":1,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"bartek","strava":"historia","raw":54674,"target":36684,"q":1,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"minimal","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"reverse","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["dziennik","pytanie"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"two-manual","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":1,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"am-pm","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":-4257,"repeat":true,"audit":true,"pass":false}
+{"label":"two-watches","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":0,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"warmup-race","who":"henryk","strava":"historia","raw":12000,"target":12000,"q":0,"week":12000,"next":0,"states":["dziennik","dziennik"],"m":[2000,10000],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"midnight-one","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["dziennik","pytanie"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"midnight-two","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":0,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"same-instant","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"different-instants","who":"henryk","strava":"historia","raw":8514,"target":8514,"q":0,"week":8514,"next":0,"states":["dziennik","dziennik"],"m":[4257,4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"sunday-monday","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["dziennik","pytanie"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-watch","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":0,"week":4257,"next":0,"states":["historia","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-manual","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":0,"week":4257,"next":0,"states":["historia","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"triple","who":"henryk","strava":"historia","raw":12771,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","historia","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-watch","who":"henryk","strava":"prywatnie","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"strava-manual","who":"henryk","strava":"prywatnie","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"triple","who":"henryk","strava":"prywatnie","raw":12771,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"total":21,"fails":1}
+
+### alpha136-history3_--minimal
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"label":"control","who":"ala","strava":"historia","raw":50417,"target":45164,"q":0,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"control","who":"bartek","strava":"historia","raw":50417,"target":36684,"q":0,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","dziennik"],"m":[10000,6420,7313,5001,1005,4257,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"ala","strava":"historia","raw":54674,"target":45164,"q":1,"week":45164,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"janusz","who":"bartek","strava":"historia","raw":54674,"target":36684,"q":1,"week":36684,"next":0,"states":["dziennik","historia","dziennik","dziennik","dziennik","historia","dziennik","dziennik","pytanie","dziennik"],"m":[10000,6420,4257,7313,5001,1005,5001],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"label":"minimal","who":"henryk","strava":"historia","raw":8514,"target":4257,"q":1,"week":4257,"next":0,"states":["pytanie","dziennik"],"m":[4257],"delta":0,"repeat":true,"audit":true,"pass":true}
+{"total":5,"fails":0}
+
+### alpha136-ledger3_late
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"late","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337],["copy","2026-12-18T03:00-05:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":1,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[]}
+
+### alpha136-ledger3_late_--no-copy
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"late","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[]}
+
+### alpha136-ledger3_legacy_--no-copy
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"legacy","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":235},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":false,"weeks":[6000,3200],"questions":1,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+{"phase":"choose","match":false,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":235},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":false,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+AssertionError [ERR_ASSERTION]: Niezgodne wykonania po decyzji lub restarcie
+
+### alpha136-ledger3_mixed_--no-copy
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"mixed","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+{"phase":"choose","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+AssertionError [ERR_ASSERTION]: Niezgodne wykonania po decyzji lub restarcie
+
+### order
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"order":["manual","intervals","strava"],"i":0,"raw":4257,"bySource":{"manual":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["manual","intervals","strava"],"i":1,"raw":8514,"bySource":{"manual":4257,"intervals":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["manual","intervals","strava"],"i":2,"raw":12771,"bySource":{"manual":4257,"intervals":4257,"strava":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["manual","intervals","strava"],"mode":"batch","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","intervals","strava"],"mode":"staged","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","strava","intervals"],"i":0,"raw":4257,"bySource":{"manual":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["manual","strava","intervals"],"i":1,"raw":8514,"bySource":{"manual":4257,"strava":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["manual","strava","intervals"],"i":2,"raw":12771,"bySource":{"manual":4257,"strava":4257,"intervals":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["manual","strava","intervals"],"mode":"batch","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","strava","intervals"],"mode":"staged","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","manual","strava"],"i":0,"raw":4257,"bySource":{"intervals":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["intervals","manual","strava"],"i":1,"raw":8514,"bySource":{"intervals":4257,"manual":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["intervals","manual","strava"],"i":2,"raw":12771,"bySource":{"intervals":4257,"manual":4257,"strava":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["intervals","manual","strava"],"mode":"batch","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","manual","strava"],"mode":"staged","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","strava","manual"],"i":0,"raw":4257,"bySource":{"intervals":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["intervals","strava","manual"],"i":1,"raw":8514,"bySource":{"intervals":4257,"strava":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["intervals","strava","manual"],"i":2,"raw":12771,"bySource":{"intervals":4257,"strava":4257,"manual":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["intervals","strava","manual"],"mode":"batch","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","strava","manual"],"mode":"staged","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","manual","intervals"],"i":0,"raw":4257,"bySource":{"strava":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["strava","manual","intervals"],"i":1,"raw":8514,"bySource":{"strava":4257,"manual":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["strava","manual","intervals"],"i":2,"raw":12771,"bySource":{"strava":4257,"manual":4257,"intervals":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["strava","manual","intervals"],"mode":"batch","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","manual","intervals"],"mode":"staged","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","intervals","manual"],"i":0,"raw":4257,"bySource":{"strava":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["strava","intervals","manual"],"i":1,"raw":8514,"bySource":{"strava":4257,"intervals":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["strava","intervals","manual"],"i":2,"raw":12771,"bySource":{"strava":4257,"intervals":4257,"manual":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["strava","intervals","manual"],"mode":"batch","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","intervals","manual"],"mode":"staged","delta":4257,"stable":true,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"ok":true}
+
+### cross4
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"src":"intervals","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"fit","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"tcx","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"tcx","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"ocr","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"reczny","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"manual","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"tcx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"tcx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"tcx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"tcx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"contract":["fit","gpx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["fit","gpx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","tcx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["fit","tcx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","tcx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["gpx","tcx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["tcx","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["tcx","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["tcx","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["tcx","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["ocr","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["ocr","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+
+### cal
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"late","rows":[["year","2025-12-31T23:55+01:00",2200,700],["jan","2026-01-01T10:00+01:00",3100,990],["spring","2026-03-29T01:55+01:00",5800,1800],["summer","2026-03-29T03:45+02:00",1900,650],["month","2026-03-31T23:50+02:00",4700,1460],["apr","2026-04-01T07:05+02:00",3220,1110],["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","differences":[]}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":0,"history":15,"actual":[["year","2025-12-31",1767221700000,2200,700],["jan","2026-01-01",1767258000000,3100,990],["spring","2026-03-29",1774745700000,5800,1800],["summer","2026-03-29",1774748700000,1900,650],["month","2026-03-31",1774993800000,4700,1460],["apr","2026-04-01",1775019900000,3220,1110],["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":58654,"missing":[],"shifted":[]}
+{"phase":"choose","differences":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":15,"actual":[["year","2025-12-31",1767221700000,2200,700],["jan","2026-01-01",1767258000000,3100,990],["spring","2026-03-29",1774745700000,5800,1800],["summer","2026-03-29",1774748700000,1900,650],["month","2026-03-31",1774993800000,4700,1460],["apr","2026-04-01",1775019900000,3220,1110],["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":58654,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","differences":[]}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":15,"actual":[["year","2025-12-31",1767221700000,2200,700],["jan","2026-01-01",1767258000000,3100,990],["spring","2026-03-29",1774745700000,5800,1800],["summer","2026-03-29",1774748700000,1900,650],["month","2026-03-31",1774993800000,4700,1460],["apr","2026-04-01",1775019900000,3220,1110],["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":58654,"missing":[],"shifted":[]}
+
+### delete
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"revoke":false,"refresh":false,"action":"add","expected":4257,"actual":0,"missing":4257,"excess":0}
+✖ {"revoke":false,"refresh":false,"action":"add"} (888.004226ms)
+{"revoke":false,"refresh":false,"action":"withdraw","expected":0,"actual":4257,"missing":0,"excess":4257}
+✖ {"revoke":false,"refresh":false,"action":"withdraw"} (960.227814ms)
+{"revoke":false,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+{"revoke":false,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+{"revoke":true,"refresh":false,"action":"add","expected":4257,"actual":0,"missing":4257,"excess":0}
+✖ {"revoke":true,"refresh":false,"action":"add"} (750.676854ms)
+{"revoke":true,"refresh":false,"action":"withdraw","expected":0,"actual":4257,"missing":0,"excess":4257}
+✖ {"revoke":true,"refresh":false,"action":"withdraw"} (899.272001ms)
+{"revoke":true,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+{"revoke":true,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+ℹ tests 8
+ℹ suites 0
+ℹ pass 4
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6855.62589
+✖ failing tests:
+✖ {"revoke":false,"refresh":false,"action":"add"} (888.004226ms)
+✖ {"revoke":false,"refresh":false,"action":"withdraw"} (960.227814ms)
+✖ {"revoke":true,"refresh":false,"action":"add"} (750.676854ms)
+✖ {"revoke":true,"refresh":false,"action":"withdraw"} (899.272001ms)
+
+### accounts
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"order":["manual","intervals","strava"],"i":0,"raw":4257,"bySource":{"manual":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["manual","intervals","strava"],"i":1,"raw":8514,"bySource":{"manual":4257,"intervals":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["manual","intervals","strava"],"i":2,"raw":12771,"bySource":{"manual":4257,"intervals":4257,"strava":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["manual","intervals","strava"],"mode":"batch","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","intervals","strava"],"mode":"staged","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","strava","intervals"],"i":0,"raw":4257,"bySource":{"manual":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["manual","strava","intervals"],"i":1,"raw":8514,"bySource":{"manual":4257,"strava":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["manual","strava","intervals"],"i":2,"raw":12771,"bySource":{"manual":4257,"strava":4257,"intervals":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["manual","strava","intervals"],"mode":"batch","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","strava","intervals"],"mode":"staged","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","manual","strava"],"i":0,"raw":4257,"bySource":{"intervals":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["intervals","manual","strava"],"i":1,"raw":8514,"bySource":{"intervals":4257,"manual":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["intervals","manual","strava"],"i":2,"raw":12771,"bySource":{"intervals":4257,"manual":4257,"strava":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["intervals","manual","strava"],"mode":"batch","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","manual","strava"],"mode":"staged","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","strava","manual"],"i":0,"raw":4257,"bySource":{"intervals":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["intervals","strava","manual"],"i":1,"raw":8514,"bySource":{"intervals":4257,"strava":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["intervals","strava","manual"],"i":2,"raw":12771,"bySource":{"intervals":4257,"strava":4257,"manual":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["intervals","strava","manual"],"mode":"batch","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","strava","manual"],"mode":"staged","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","manual","intervals"],"i":0,"raw":4257,"bySource":{"strava":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["strava","manual","intervals"],"i":1,"raw":8514,"bySource":{"strava":4257,"manual":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["strava","manual","intervals"],"i":2,"raw":12771,"bySource":{"strava":4257,"manual":4257,"intervals":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["strava","manual","intervals"],"mode":"batch","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","manual","intervals"],"mode":"staged","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","intervals","manual"],"i":0,"raw":4257,"bySource":{"strava":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["strava","intervals","manual"],"i":1,"raw":8514,"bySource":{"strava":4257,"intervals":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["strava","intervals","manual"],"i":2,"raw":12771,"bySource":{"strava":4257,"intervals":4257,"manual":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["strava","intervals","manual"],"mode":"batch","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","intervals","manual"],"mode":"staged","delta":4257,"accounting":{"potwierdzone":0,"potwierdzoneKm":0,"czekaja":2,"czekajaKm":8.52,"wylaczana":false},"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"ok":true}
+
+### decision--evening
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"action":"pending","target":4257,"actual":4257,"pending":1,"answered":0}
+{"action":"two","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"repeat","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"two","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"repeat","target":8514,"actual":8514,"pending":0,"answered":1}
+
+### decision
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"action":"pending","target":4257,"actual":4257,"pending":1,"answered":0}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"two","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"repeat","target":8514,"actual":8514,"pending":0,"answered":1}
+{"action":"one","target":4257,"actual":4257,"pending":0,"answered":1}
+{"action":"repeat","target":4257,"actual":4257,"pending":0,"answered":1}
+
+### missing
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"turn":0,"kept":["00000000-0000-4000-8000-000000965000","00000000-0000-4000-8000-000000965001"],"active":[["00000000-0000-4000-8000-000000965001","2026-12-17",5257,1337]]}
+{"turn":1,"kept":["00000000-0000-4000-8000-000000965000","00000000-0000-4000-8000-000000965001"],"active":[["00000000-0000-4000-8000-000000965001","2026-12-17",5257,1337]]}
+
+### final-cross4
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"src":"intervals","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"fit","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"gpx","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"tcx","offset":0,"target":4257,"steps":[{"m":4257,"q":0},{"m":4257,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"tcx","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"ocr","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"intervals","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"intervals","kind":"reczny","offset":12,"target":8514,"steps":[{"m":8514,"q":0},{"m":8514,"q":0}],"audit":true,"state":"MATCH"}
+{"src":"manual","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"tcx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"tcx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"manual","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"fit","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"gpx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"tcx","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"tcx","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"ocr","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":0,"target":4257,"steps":[{"m":4257,"q":1},{"m":4257,"q":0}],"audit":true,"state":"DECIDED"}
+{"src":"strava","kind":"reczny","offset":12,"target":8514,"steps":[{"m":4257,"q":1},{"m":8514,"q":0}],"audit":true,"state":"DECIDED"}
+{"contract":["fit","gpx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["fit","gpx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","tcx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["fit","tcx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["fit","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["fit","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","tcx"],"offset":0,"f":"ten sam","r":"ten sam","ok":true}
+{"contract":["gpx","tcx"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["gpx","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["gpx","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["tcx","ocr"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["tcx","ocr"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["tcx","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["tcx","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+{"contract":["ocr","reczny"],"offset":0,"f":"moze","r":"moze","ok":true}
+{"contract":["ocr","reczny"],"offset":12,"f":"inny","r":"inny","ok":true}
+
+### final-ledger3_late
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"late","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337],["copy","2026-12-18T03:00-05:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":1,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":10,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[]}
+
+### final-ledger3_late_--no-copy
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"late","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[]}
+
+### final-ledger3_late_--no-copy_--calendar
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"late","rows":[["year","2025-12-31T23:55+01:00",2200,700],["jan","2026-01-01T10:00+01:00",3100,990],["spring","2026-03-29T01:55+01:00",5800,1800],["summer","2026-03-29T03:45+02:00",1900,650],["month","2026-03-31T23:50+02:00",4700,1460],["apr","2026-04-01T07:05+02:00",3220,1110],["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","differences":[]}
+{"phase":"pending","match":true,"weeks":[6000,3200],"questions":0,"history":15,"actual":[["year","2025-12-31",1767221700000,2200,700],["jan","2026-01-01",1767258000000,3100,990],["spring","2026-03-29",1774745700000,5800,1800],["summer","2026-03-29",1774748700000,1900,650],["month","2026-03-31",1774993800000,4700,1460],["apr","2026-04-01",1775019900000,3220,1110],["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":58654,"missing":[],"shifted":[]}
+{"phase":"choose","differences":[]}
+{"phase":"choose","match":true,"weeks":[6000,3200],"questions":0,"history":15,"actual":[["year","2025-12-31",1767221700000,2200,700],["jan","2026-01-01",1767258000000,3100,990],["spring","2026-03-29",1774745700000,5800,1800],["summer","2026-03-29",1774748700000,1900,650],["month","2026-03-31",1774993800000,4700,1460],["apr","2026-04-01",1775019900000,3220,1110],["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":58654,"missing":[],"shifted":[]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":233,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","differences":[]}
+{"phase":"restart","match":true,"weeks":[6000,3200],"questions":0,"history":15,"actual":[["year","2025-12-31",1767221700000,2200,700],["jan","2026-01-01",1767258000000,3100,990],["spring","2026-03-29",1774745700000,5800,1800],["summer","2026-03-29",1774748700000,1900,650],["month","2026-03-31",1774993800000,4700,1460],["apr","2026-04-01",1775019900000,3220,1110],["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792890900000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":58654,"missing":[],"shifted":[]}
+
+### final-ledger3_legacy_--no-copy
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"legacy","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":235},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":false,"weeks":[6000,3200],"questions":1,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+{"phase":"choose","match":false,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":235},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":false,"weeks":[6000,3200],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792887300000,3000,900],["dst-b","2026-10-25",1792887300000,3000,900],["monday","2026-10-26",1792970100000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[["dst-b",-60,"2026-10-25","2026-10-25"]]}
+AssertionError [ERR_ASSERTION]: Niezgodne wykonania po decyzji lub restarcie
+
+### final-ledger3_mixed_--no-copy
+{"sha":"0b7b19c182ebc90972280793eb5a30a73c1f9093","mode":"mixed","rows":[["dst-a","2026-10-25T02:15+02:00",3000,900],["dst-b","2026-10-25T02:15+01:00",3000,900],["monday","2026-10-26T00:15+01:00",3200,960],["sun","2026-12-13T23:51+01:00",4010,1240],["mon","2026-12-14T00:50+01:00",4010,1240],["warm","2026-12-15T07:40+01:00",2000,600],["race","2026-12-15T08:00+01:00",10000,2700],["am","2026-12-18T09:00+01:00",4257,1337],["pm","2026-12-18T21:00+01:00",4257,1337]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"pending","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"pending","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+{"phase":"choose","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"choose","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+{"clock":{"stan":"przesuniete","wykryte":"przesuniete","granica":1796142600001,"przed":{"probka":236,"niemozliwe":232},"po":{"probka":68,"niemozliwe":0}}}
+{"phase":"restart","match":false,"weeks":[9200,0],"questions":0,"history":9,"actual":[["dst-a","2026-10-25",1792880100000,3000,900],["dst-b","2026-10-25",1792883700000,3000,900],["monday","2026-10-25",1792966500000,3200,960],["sun","2026-12-13",1797202260000,4010,1240],["mon","2026-12-14",1797205800000,4010,1240],["warm","2026-12-15",1797316800000,2000,600],["race","2026-12-15",1797318000000,10000,2700],["am","2026-12-18",1797580800000,4257,1337],["pm","2026-12-18",1797624000000,4257,1337]]}
+{"phase":"restart","withoutCopy":37734,"missing":[],"shifted":[["dst-a",-120,"2026-10-25","2026-10-25"],["dst-b",-120,"2026-10-25","2026-10-25"],["monday",-60,"2026-10-26","2026-10-25"]]}
+AssertionError [ERR_ASSERTION]: Niezgodne wykonania po decyzji lub restarcie
+
+### final-order4
+0b7b19c182ebc90972280793eb5a30a73c1f9093
+{"order":["manual","intervals","strava"],"i":0,"raw":4257,"bySource":{"manual":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["manual","intervals","strava"],"i":1,"raw":8514,"bySource":{"manual":4257,"intervals":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["manual","intervals","strava"],"i":2,"raw":12771,"bySource":{"manual":4257,"intervals":4257,"strava":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["manual","intervals","strava"],"mode":"batch","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","intervals","strava"],"mode":"staged","delta":4257,"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","strava","intervals"],"i":0,"raw":4257,"bySource":{"manual":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["manual","strava","intervals"],"i":1,"raw":8514,"bySource":{"manual":4257,"strava":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["manual","strava","intervals"],"i":2,"raw":12771,"bySource":{"manual":4257,"strava":4257,"intervals":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["manual","strava","intervals"],"mode":"batch","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["manual","strava","intervals"],"mode":"staged","delta":4257,"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990001",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","manual","strava"],"i":0,"raw":4257,"bySource":{"intervals":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["intervals","manual","strava"],"i":1,"raw":8514,"bySource":{"intervals":4257,"manual":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["intervals","manual","strava"],"i":2,"raw":12771,"bySource":{"intervals":4257,"manual":4257,"strava":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["intervals","manual","strava"],"mode":"batch","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","manual","strava"],"mode":"staged","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","strava","manual"],"i":0,"raw":4257,"bySource":{"intervals":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["intervals","strava","manual"],"i":1,"raw":8514,"bySource":{"intervals":4257,"strava":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["intervals","strava","manual"],"i":2,"raw":12771,"bySource":{"intervals":4257,"strava":4257,"manual":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["intervals","strava","manual"],"mode":"batch","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["intervals","strava","manual"],"mode":"staged","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","manual","intervals"],"i":0,"raw":4257,"bySource":{"strava":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["strava","manual","intervals"],"i":1,"raw":8514,"bySource":{"strava":4257,"manual":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["strava","manual","intervals"],"i":2,"raw":12771,"bySource":{"strava":4257,"manual":4257,"intervals":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["strava","manual","intervals"],"mode":"batch","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","manual","intervals"],"mode":"staged","delta":4257,"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","intervals","manual"],"i":0,"raw":4257,"bySource":{"strava":4257},"known":4257,"excess":0,"missing":0,"sqlCopies":0,"sqlExcess":0,"sqlPending":0}
+{"order":["strava","intervals","manual"],"i":1,"raw":8514,"bySource":{"strava":4257,"intervals":4257},"known":4257,"excess":4257,"missing":0,"sqlCopies":1,"sqlExcess":4260,"sqlPending":0}
+{"order":["strava","intervals","manual"],"i":2,"raw":12771,"bySource":{"strava":4257,"intervals":4257,"manual":4257},"known":4257,"excess":8514,"missing":0,"sqlCopies":2,"sqlExcess":8510,"sqlPending":0}
+{"order":["strava","intervals","manual"],"mode":"batch","delta":4257,"stable":true,"sameSource":true,"first":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["intervals","i990002",4257,1337,"2026-12-18"]]},"ok":true}
+{"order":["strava","intervals","manual"],"mode":"staged","delta":4257,"stable":true,"sameSource":false,"first":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"repeat":{"week":17737,"q":1,"rows":[["biegamy","00000000-0000-4000-8000-000000990003",4257,1337,"2026-12-18"]]},"ok":true}
+
+### suite
+✔ pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społeczność, pojedynek, skrzynka (1455.22946ms)
+✔ wiele identyfikatorów jednego dostawcy: niezależne decyzje, tygodnie i korekty (978.044281ms)
+▶ kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu
+  ✔ duplikat (812.543243ms)
+  ✔ osobny (649.220571ms)
+✔ kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu (1462.80561ms)
+✔ korekty dystansu, czasu i daty: nowa wersja pliku wymaga nowej decyzji, Heritage liczy na nowo (984.364778ms)
+✔ wycofanie: znika z wyniku i skrzynki, zostaje w historii, ponowne przyjęcie wymaga nowej decyzji (715.515903ms)
+✔ zmiana zgody: per zakres, w trakcie zapisu, po zmianie trenera i po restarcie (730.267723ms)
+✔ sesje, role i podmienione pola: port nie zapisuje niczego poza własną, aktualną decyzją (572.306906ms)
+✔ bramka FIT: o organizacji decyduje operator platformy, a nie lista w kodzie ani właściciel (740.783485ms)
+✔ zła albo zawieszona odpowiedź o dopuszczeniu zamyka bramkę FIT, choć Genesis ma decyzję (570.763884ms)
+▶ dopuszczenie na dane syntetyczne nie wystarcza na prawdziwe: odmawia One i osobno Genesis
+  ✔ decyzjaFit (543.984808ms)
+  ✔ trybFit (524.305825ms)
+✔ dopuszczenie na dane syntetyczne nie wystarcza na prawdziwe: odmawia One i osobno Genesis (1068.890004ms)
+✔ własny zatwierdzony bieg: zawodniczka poprawia i wycofuje go bez zgody trenera, po zmianie trenera i przy zamkniętej bramce (524.735144ms)
+✔ powrót do pierwszego pliku po korekcie startu (435.384725ms)
+✔ trener dostaje okrążenia przycięte do zgód: bez tętna i bez porównania z planem (559.525622ms)
+✔ typ treningu: z planu do wpisu i rewizji, każdy typ One zrozumiały dla Heritage, stare wpisy bez typu działają dalej (538.56739ms)
+✔ łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę (1414.679278ms)
+✔ import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje (1072.92097ms)
+✔ odsiew i chwila startu takie jak w produkcji (4.226728ms)
+✔ korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują (905.79355ms)
+✔ nakładanie się treningów czeka na decyzję zawodnika (675.538366ms)
+✔ dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową (684.660368ms)
+✔ uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania (670.925282ms)
+✔ limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza (679.495194ms)
+✔ limit dzienny osoby nie zabiera dnia innym (903.452959ms)
+✔ powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie (605.270949ms)
+✔ sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa (570.147272ms)
+✔ rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają (818.86196ms)
+✔ konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie (668.60388ms)
+✔ odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze (479.92485ms)
+✔ rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów (492.266385ms)
+✔ sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom (1877.233752ms)
+✔ zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa (615.008305ms)
+✔ bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane (525.346719ms)
+✔ zegarek nie odblokowuje bramki FIT ani źródeł spoza listy (479.465077ms)
+✔ ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS (0.570018ms)
+✔ mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd (877.706783ms)
+✔ duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera (2025.719963ms)
+ℹ import 1.5 s, najdłuższe czekanie innej osoby 110 ms, Heritage 467 ms
+✔ odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart (1026.632652ms)
+✔ FIT • bez GPS, ręczne i automatyczne granice, przerwy poza tempem (2.501193ms)
+✔ Brak granic, błędna jednostka, niespójny czas, uszkodzony plik i limit (1.24922ms)
+✔ Odcinki czasowe bez dystansu, przerwanie, dodatkowy lap i brak pomiaru (0.993655ms)
+✔ 10 × 1000 m • szybsze i wolniejsze powtórzenia (0.489596ms)
+✔ 6 × 400 m • szybsze i wolniejsze powtórzenia (0.238209ms)
+✔ 3 × 5000 m • szybsze i wolniejsze powtórzenia (0.173901ms)
+✔ 1 × 10000 m • szybsze i wolniejsze powtórzenia (0.156656ms)
+✔ Jedna historia • dwie sesje, korekta, stara wersja, odmowa i ponowne otwarcie SQLite (346.926119ms)
+✔ Progresja i podbieg • tempo z sum, granica tolerancji, częściowy pomiar (0.359621ms)
+✔ Nieudostępniony FIT, ponowienie współpracy i prywatna historia korekt (328.799994ms)
+✔ Niepewność dotyczy całej kolejności, a nie samej zgodności dystansu (0.894276ms)
+✔ Raport FIT nie liczy zmiany tętna przez lukę pomiarową ani pominięte powtórzenie (17.538312ms)
+✔ Raport rozróżnia czas zmierzonych przerw, brakujące przerwy i rozrzut tempa serii (0.818983ms)
+✔ FIT lap 17 i 80 • pełne kroki tylko dla potwierdzonych cykli biegowych (3.270231ms)
+✔ audyt liczników: ten sam bieg z dwóch i trzech źródeł, przez północ, a dwa prawdziwe biegi zostają (414.645661ms)
+✔ trzy źródła jednego biegu: w dzienniku raz przed odpowiedzią, jedno pytanie z podpowiedzią, zegarek zostaje (6120.43178ms)
+✔ wpis z ręki i ten sam bieg z prywatnej Stravy, bez zegarka: liczy się wpis człowieka, Strava czeka na odpowiedź (1368.591824ms)
+✔ audyt niczego nie zapisuje i nie pokazuje osób (67.196109ms)
+✔ plik licznika mówi o nadwyżce, a usuwa ją dopiero po decyzji dyrektora i odpowiedzi zawodnika (2304.463717ms)
+✔ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (3869.767286ms)
+✔ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (1367.876589ms)
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (2.651924ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.362997ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.476698ms)
+✔ ustalenie: ten sam trening z ręki jest w dzienniku, a ze Stravy tylko w historii, i wiadomo co znika (2876.486267ms)
+✔ rodzaj biegu przechodzi razem z biegiem, a poprawka w One zaczyna się od wersji zero (2449.560462ms)
+✔ wariant prywatny: Strava liczy się osobie tak jak wpis z ręki, a trener jej nie widzi także po zgodzie (4225.092328ms)
+✔ pominięte pola: wiadomo ile i które przepadną na zawsze, bez jednego słowa treści (2821.176404ms)
+✔ zamek: prawdziwej paczki porównanie nie otworzy bez zgody dyrektora (1726.371947ms)
+✔ S28 i rozliczenie: dwa biegi o tej samej nazwie i dniu w dwóch miastach to dwa cele, a zgubiony cel zatrzymuje przejście (2803.484349ms)
+✔ RC2-07: nagranie, zdjęcie i cofnięta wiadomość są opisane po ludzku, a zwykły tekst zostaje co do znaku (2659.566139ms)
+✔ dwa równe treningi z urządzeń, rano i wieczorem, wchodzą bez pytania z każdego źródła (440.180973ms)
+✔ trening obok wpisu znanego tylko z daty: odmowa mówi, o co chodzi, a osobny zapis pamięta decyzję (323.67463ms)
+✔ numer z zegarka bez znanej godziny: wpis z ręki, który stara aplikacja wzbogaciła danymi z zegarka, też jest pytaniem (280.883195ms)
+✔ plik FIT i ultra w dwóch częściach: wszystkie podobne wpisy na raz, wybór konkretnego albo osobny bieg (600.575678ms)
+✔ poprawka i przywrócenie: nakładanie w czasie odmawia, podobny dzień i dystans pyta, a rozstrzygniętej pary nikt nie rozstrzyga drugi raz (315.751702ms)
+✔ ręczny wpis w One: godzina z pamięci to za mało, żeby połączyć, i dość, żeby zapytać (301.250324ms)
+✔ HTTP: odmowa podaje tylko własny podobny wpis, a inne odmowy nie mówią nic (867.169378ms)
+✔ audyt K1 bieg przez północ: plik GPX rusza 23:59:30, zegarek 00:00:30 (2989.293266ms)
+✔ audyt K2 dwa równe treningi jednego dnia, 7:00 i 19:00 (2591.556465ms)
+✔ audyt K3 ten sam start, 5 i 5,6 km: decyduje zawodnik (2424.938208ms)
+✔ audyt H1 opis migawki akcji: liczba mówi, z którego jest dnia, także gdy akcja się skończyła i nie ma odnośnika (1956.325208ms)
+▶ dwa treningi dziennie: rano telefon, wieczorem wpis z ręki. Pytanie, odpowiedź i licznik, w obie strony
+  ✔ to dwa treningi (3444.160895ms)
+  ✔ to ten sam trening (5394.984743ms)
+✔ dwa treningi dziennie: rano telefon, wieczorem wpis z ręki. Pytanie, odpowiedź i licznik, w obie strony (8840.829631ms)
+▶ kolejność nie zmienia wyniku: licznik przed zegarkiem i zegarek przed licznikiem dają to samo
+  ✔ zegarek dosłany po liczniku zastępuje wiersz z One (3509.826006ms)
+  ✔ wpis z ręki po liczniku: dwa treningi (4298.570807ms)
+  ✔ wpis z ręki po liczniku: jeden trening (3858.155791ms)
+  ✔ zegarek o tej samej porze z innym dystansem: dwa treningi (4206.088719ms)
+  ✔ zegarek o tej samej porze z innym dystansem: jeden trening (4379.14341ms)
+  ✔ licznik uruchomiony po porannym i jeszcze raz po wieczornym treningu (2211.913616ms)
+  ✔ bieg schowany w One po liczniku przestaje się liczyć, a przywrócony liczy się znowu (2314.707991ms)
+  ✔ trening dopisany w starej aplikacji między paczką a plikiem wstrzymuje tylko tę osobę i te dni (1970.621553ms)
+✔ kolejność nie zmienia wyniku: licznik przed zegarkiem i zegarek przed licznikiem dają to samo (26752.956133ms)
+✔ dwa równe biegi w One i jeden wpis z ręki to jedno pytanie, a do licznika trafia tylko ten, którego stara baza nie zna (2784.490493ms)
+▶ pary: każdy stary rekord zastępuje jeden bieg z One, a przydział obejmuje jak najwięcej biegów
+  ✔ dwa biegi wokół północy i dwa wpisy z ręki: bliższy wpis nie zabiera jedynej pary drugiemu (2419.470845ms)
+  ✔ dwa równe dystanse: wpis z ręki odpowiada biegowi o tym samym czasie (2824.174422ms)
+  ✔ zegarek jednego biegu i wpis z ręki drugiego (2783.836414ms)
+  ✔ schowany plik nie zabiera rekordu z zegarka temu, którym osoba go zastąpiła (2096.675907ms)
+  ✔ stara baza liczy jeden bieg dwa razy: tego nie poprawia automat, ale raport to pokazuje (1804.062445ms)
+  ✔ dwa zapisy z tej samej pory, które osoba świadomie zostawiła w One: licznik mówi to samo co dziennik (1912.231576ms)
+  ✔ drugi zegarek tego samego biegu, dosłany do starej aplikacji po przejściu (2172.722117ms)
+  ✔ powtórzenie zastępuje tylko bieg z tego samego pytania (1782.567698ms)
+  ✔ trzy biegi i dwie kopie jednego z nich: kopia nie zastępuje biegu, do którego nie pasuje (2526.880329ms)
+  ✔ poprawka z One idzie do licznika, choć stara baza ma dystans co do metra (1795.57565ms)
+  ▶ jedna aktywność w starej bazie dwa razy pod tym samym numerem, w tym raz z innym dystansem: pytanie i spójna odpowiedź w obie strony
+    ✔ prawdziwy jest zapis: stara (3169.237283ms)
+    ✔ prawdziwy jest zapis: telefon (3423.031041ms)
+  ✔ jedna aktywność w starej bazie dwa razy pod tym samym numerem, w tym raz z innym dystansem: pytanie i spójna odpowiedź w obie strony (6593.517475ms)
+  ✔ podpowiedź dostaje tylko niemal dokładna kopia z ręki (1945.809015ms)
+  ✔ kopia biegu, który przyszedł ze starej aplikacji, też czeka na odpowiedź (2066.640801ms)
+✔ pary: każdy stary rekord zastępuje jeden bieg z One, a przydział obejmuje jak najwięcej biegów (32731.940307ms)
+✔ pytanie żyje tak długo, jak jego powód, a po odpowiedzi następne wczytanie niczego nie zmienia (4659.2758ms)
+✔ bieg połączony z planem: o jego obecności decyduje plan, a o wpisie obok zawodnik (2872.994359ms)
+✔ rozliczenie nie wierzy na słowo, a kopia danych pokazuje osobie pytanie i jej odpowiedź (3565.111472ms)
+✔ sąsiedni dzień: wieczorny bieg wpisany następnego dnia rano czeka na swoją kolej i nie rozciąga cudzego pytania (4029.038045ms)
+✔ bliźniaki: jeden wpis z ręki pasuje do dwóch równych biegów, a drugi z nich ma swój wpis dopiero pod następnym dniem, bieg kończy się po północy (3785.390748ms)
+✔ bliźniaki: jeden wpis z ręki pasuje do dwóch równych biegów, a drugi z nich ma swój wpis dopiero pod następnym dniem, bieg kończy się przed północą (3453.034879ms)
+▶ strefy czasowe: Nowy Jork i Tokio, telefon i plik bez strefy, a w starej aplikacji wpis z tamtejszą datą
+  ✔ Nowy Jork, telefon (1626.933749ms)
+  ✔ Tokio, telefon (1678.910133ms)
+  ✔ Nowy Jork, plik GPX (1688.922687ms)
+✔ strefy czasowe: Nowy Jork i Tokio, telefon i plik bez strefy, a w starej aplikacji wpis z tamtejszą datą (4996.529463ms)
+✔ godzina dawnego biegu nie zmienia się od wpisów, które doszły później, ani od poprawki godzin w starej bazie (3155.986414ms)
+▶ ultra: inny czas z postojami, zapis w dwóch częściach i bateria, która padła w połowie
+  ✔ czas z postojami i czas w ruchu to jeden bieg (2256.736183ms)
+  ✔ jeden zapis w One, dwa w starej aplikacji (2145.851481ms)
+  ✔ zegarek padł, zawodnik wskazuje pełny zapis z One: stara baza dostaje brakujące kilometry (1994.931216ms)
+✔ ultra: inny czas z postojami, zapis w dwóch częściach i bateria, która padła w połowie (6398.795601ms)
+✔ historia przechodzi co do metra taka, jaka była, a o powtórzenia pyta. Podpowiedzi można potwierdzić razem (2125.580359ms)
+✔ RC1-DUP: ten sam bieg z zegarka i z ręki, zgodny co do metra i sekundy, liczy się raz, a pytanie zostaje (17883.601844ms)
+✔ odpowiedź przyjmuje tylko zawodnik, na aktualne pytanie i w całości (1889.090566ms)
+▶ schowany w One bieg nie wraca bocznymi drzwiami, a zastąpiony innym zapisem nie liczy się dwa razy
+  ✔ wpis z ręki obok schowanego biegu czeka na odpowiedź (6474.482331ms)
+  ✔ bieg z zegarka schowany, a zamiast niego dokładniejszy z telefonu (1670.97097ms)
+✔ schowany w One bieg nie wraca bocznymi drzwiami, a zastąpiony innym zapisem nie liczy się dwa razy (8146.718396ms)
+✔ bieg uznany za powtórzenie i przywrócony później w dzienniku znów się liczy, także w liczniku akcji (3388.209648ms)
+✔ wynik zakończonej akcji jest historią: nie zmienia go licznik, powrót, poprawka ani następne wczytanie (2969.314362ms)
+✔ powrót: niepewny trening zostaje w historii, ale do odpowiedzi zawodnika nie liczy się do akcji (1901.633609ms)
+✔ powrót uzupełnia czas i tempo w wierszach, które licznik dopisał bez czasu (1962.027704ms)
+✔ plik licznika: przerwany w połowie nie zostawia niczego, a dwa pliki z tej samej chwili nie dodają się (1639.843431ms)
+✔ próba losowa: 240 prawdziwych biegów, a na końcu każdy kilometr dokładnie raz (12186.865502ms)
+✔ RC3-06: siedem biegów i ponowiony ostatni z innym rodzajem: różnica wraca, zmianę zatwierdza osoba, wpis jest jeden (1349.475954ms)
+✔ RC3-07: plik FIT daje jeden trening ze źródłem, powtórka nie dokłada drugiego, także po restarcie (599.395214ms)
+✔ RC3-07: plik TCX daje jeden trening ze źródłem, powtórka nie dokłada drugiego, także po restarcie (706.603259ms)
+✔ RC3-07: plik GPX daje jeden trening ze źródłem, powtórka nie dokłada drugiego, także po restarcie (756.489895ms)
+✔ RC3-07: import nie zależy od skanera, a tętno i moc z FIT nie wychodzą z przeglądarki (624.346433ms)
+✔ trening z pliku GPX, ze starej aplikacji i z zegarka liczy się raz: w dzienniku, w społeczności i w liczniku akcji (3112.582317ms)
+✔ akcja: trwająca prowadzi do żywego licznika, a zakończona pokazuje wynik organizatora (1629.543107ms)
+✔ usunięcie konta sprząta naraz awatar, zdjęcia, rozmowę, biegi z pliku i dawną historię, a przejście niczego nie przywraca (3797.167613ms)
+✔ rozmowa i awatar trzymają się relacji i zgody: nowy trener nie czyta cudzej rozmowy (3403.899053ms)
+✔ zadany trening zalicza bieg z zegarka i ze starej aplikacji, a plik dodany bez planu zostaje bez planu (2.957901ms)
+✔ nowe polecenia RC3 ma wyłącznie zawodnik: siedem ról, sześć poleceń, a operator otwiera tylko zapis z pliku (863.807067ms)
+✔ ręczny wpis i tydzień od trenera: siedem ról, a plan i treningi to dwie osobne zgody (754.559898ms)
+✔ powrót po pięciu latach, stare 7,32 km a 7315 m z urządzenia, dwie kolejności importu (1114.516517ms)
+✔ adapter zegarka nie odtwarza brakujących pomiarów, nie pobiera linków ani danych zdrowotnych (2.522937ms)
+✔ ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigdy nie wystarczają (20.457576ms)
+✔ ten sam trening: progi, rodzaje i poszlaki (1.672387ms)
+ℹ tests 155
+ℹ suites 0
+ℹ pass 155
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205008.055525
+
+### self2
+✔ PWA • sequence (2.478981ms)
+✔ PWA • version (0.29264ms)
+✔ PWA • sha (0.223506ms)
+✔ PWA • api (0.200071ms)
+✔ PWA • files (0.308694ms)
+✔ PWA • build (0.204718ms)
+✔ Nie ma pomiaru (0.229255ms)
+✔ Zgodność (0.118909ms)
+✔ Spójny start (26.158921ms)
+✔ Błędny link (3.178094ms)
+✔ Nieaktualne bajty (4.787706ms)
+✔ Utracony kontrakt (0.290327ms)
+✔ Centrum uruchamia poprzedni numer (0.24623ms)
+✔ Błędny zakres klienta (0.865873ms)
+✔ Błędny start PWA (1.072143ms)
+✔ Katalog o poprawnym SHA nie dowodzi wersji w przeglądarce (0.190807ms)
+✔ kolejność nie wpływa na zgodność (1.627249ms)
+✔ mutacja total (0.252089ms)
+✔ mutacja day (3.877095ms)
+✔ mutacja week (0.190036ms)
+✔ mutacja month (0.224157ms)
+✔ mutacja source (0.14586ms)
+✔ mutacja duplicate (0.187543ms)
+✔ mutacja identity (0.177006ms)
+✔ następna nominacja (0.871602ms)
+✔ pusty rejestr kandydatów (0.13971ms)
+✔ dotychczasowy numer nie uruchamia powtórki (0.125679ms)
+✔ krótki SHA (0.94297ms)
+✔ stary numer (0.149295ms)
+✔ obce pochodzenie (0.138408ms)
+✔ manifest (0.126551ms)
+✔ brak zatwierdzenia (0.151238ms)
+✔ Kontrola • pełna grupa (1.537864ms)
+✔ Usterka • metryka sha null (0.081463ms)
+✔ Usterka • metryka sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax (0.052649ms)
+✔ Usterka • metryka sequence null (0.078498ms)
+✔ Usterka • metryka sequence 10x (0.058678ms)
+✔ Usterka • metryka version null (0.058808ms)
+✔ Usterka • metryka version 1.3.1x (0.075925ms)
+✔ Usterka • metryka attempt null (0.051978ms)
+✔ Usterka • metryka attempt 1x (0.075203ms)
+✔ Usterka • metryka id null (0.149675ms)
+✔ Usterka • metryka id Ax (3.324103ms)
+✔ Usterka • metryka run null (0.073862ms)
+✔ Usterka • metryka run 123x (0.037747ms)
+✔ Usterka • metryka tool null (0.053861ms)
+✔ Usterka • metryka tool bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbx (0.029004ms)
+✔ Usterka • metryka os null (0.030035ms)
+✔ Usterka • metryka os Windowsx (0.025148ms)
+✔ Usterka • brak artefaktu (0.057337ms)
+✔ Usterka • wygasł (0.031848ms)
+✔ Usterka • awaria procesu (0.045969ms)
+✔ Usterka • brak Chromium (0.027502ms)
+✔ Usterka • tylko Linux (0.050937ms)
+✔ Usterka • sprzeczny kod (0.029785ms)
+✔ Usterka • brak kodu (0.023475ms)
+✔ Usterka • cancelled (0.058178ms)
+✔ Usterka • timed_out (0.030816ms)
+✔ Usterka • skipped (0.031498ms)
+✔ Usterka • failure (0.0266ms)
+✔ Usterka • neutral (0.025348ms)
+✔ Usterka • brak zadania (0.024747ms)
+✔ Usterka • brak końca (0.023626ms)
+✔ Usterka • porażka (0.029014ms)
+✔ Kontrola • pełny Node (0.049334ms)
+✔ Usterka • pusto (0.070385ms)
+✔ Usterka • zero (0.030486ms)
+✔ Usterka • brak czasu (0.051278ms)
+✔ Usterka • sygnał (0.03358ms)
+✔ Usterka • zawieszenie (0.032539ms)
+✔ Usterka • licznik (0.022454ms)
+✔ Usterka • błąd produktu albo testu (0.021242ms)
+✔ Usterka • błąd przy zerze (0.021001ms)
+✔ Usterka • pominięcie (0.020972ms)
+✔ Usterka • dysk (0.021112ms)
+✔ Usterka • port (0.025459ms)
+✔ Usterka • moduł (0.020761ms)
+✔ Usterka • python (0.023045ms)
+✔ Kontrola • macierz (0.020861ms)
+✔ Usterka • część (0.021513ms)
+✔ Usterka • duplikat (0.020731ms)
+✔ Usterka • pusty plan (0.021392ms)
+✔ Usterka • zła grupa (0.021072ms)
+✔ Usterka • udana powtórka (0.021252ms)
+✔ Kontrola • zgodny Janusz (0.020611ms)
+✔ Usterka • Janusz nieobecny (0.020761ms)
+✔ Usterka • odmowa (0.021081ms)
+✔ Usterka • Janusz at (0.021903ms)
+✔ Usterka • Janusz expires (0.021322ms)
+✔ Usterka • Janusz sha (0.020131ms)
+✔ Usterka • Janusz version (0.021232ms)
+✔ Usterka • Janusz sequence (0.02022ms)
+✔ Usterka • Janusz role (0.071328ms)
+✔ Usterka • Janusz evidenceSha (0.027251ms)
+✔ Usterka • Janusz url (0.020091ms)
+✔ Usterka • Janusz verdict (0.05355ms)
+✔ Kontrola • nominacja (0.025308ms)
+✔ Usterka • bez nominacji (0.018407ms)
+✔ Usterka • telefon (0.07263ms)
+✔ Usterka • emulacja (0.049084ms)
+✔ Usterka • historyczny sprzęt (0.057907ms)
+✔ Usterka • Centrum (0.040091ms)
+✔ Kontrola • spójny panel (0.018908ms)
+✔ Usterka • panel rows (0.017136ms)
+✔ Usterka • panel result (0.017867ms)
+✔ Usterka • panel checks (0.017005ms)
+✔ Usterka • panel product (0.016945ms)
+✔ Usterka • panel run (0.016836ms)
+✔ Usterka • panel regSha (0.024126ms)
+✔ Usterka • panel mode (0.018278ms)
+✔ Usterka • awaria proces (0.016535ms)
+✔ Usterka • brak serwera proces (0.017326ms)
+✔ Usterka • zawieszenie proces (0.016585ms)
+✔ Usterka • kopie GitHub (0.016825ms)
+✔ Usterka • prawdziwa powtórka (0.016035ms)
+✔ Kontrola • 42 • tekst źródłowy bez przerwania (0.016946ms)
+✔ Kontrola • rzeczywisty sygnał (0.016625ms)
+✔ Kontrola • sam timeout (0.019099ms)
+✔ Usterka • Decyzja PA3 (0.017175ms)
+✔ Usterka • Historyczny PA3 (0.017487ms)
+✔ Usterka • Sprzeczny PA3 (0.017667ms)
+✔ Usterka • Brak zakresu (0.016134ms)
+✔ Kontrola • Poprawny pełny zakres (0.016875ms)
+✔ Usterka • pełna lista Chromium (0.021052ms)
+✔ Usterka • dwie poza listą (0.021322ms)
+✔ Niepełny lub sprzeczny plan (0.293471ms)
+✔ RC2-12 pełny (0.180752ms)
+✔ RC2-12 utrata (0.060421ms)
+✔ RC2-12 przeładowanie (0.113571ms)
+✔ RC2-12 zamknięcie (0.028433ms)
+✔ RC2-12 brak (0.024046ms)
+✔ RC2-12 zła próba (0.024427ms)
+✔ RC2-12 sprzeczny (0.024187ms)
+✔ RC2-12 zły kod (0.023376ms)
+✔ RC2-12 bez potwierdzenia izolacji (0.064677ms)
+ℹ tests 135
+ℹ suites 0
+ℹ pass 135
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 702.234065
