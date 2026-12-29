@@ -11,9 +11,10 @@ export function panel(r,prev){
  const table=rows=>'<table>'+rows.map(a=>'<tr>'+a.map(v=>'<td>'+e(v)+'</td>').join('')+'</tr>').join('')+'</table>'
  return `<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>One • Odbiór</title>
 <style>body{margin:auto;padding:5vw;max-width:980px;background:#141719;color:#f5f5ee;font:17px/1.5 system-ui;overflow-wrap:anywhere}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.04;margin:.4em 0}b,a,summary{color:#ff9856}table{width:100%;border-collapse:collapse;font-size:.92em}td{padding:10px 5px;border-bottom:1px solid #444}summary{cursor:pointer;padding:1em 0}code{color:#ccc}details{overflow:auto}</style>
-<b>BiegaMy One / Release Doctor • ${e(r.mode)}</b><h1>${e(p.version)} · ${e(r.result)}</h1>
+<b>BiegaMy One / Release Doctor • ${e(r.mode)}</b><h1>${e(p.version)} · ${e(r.mode)} · ${e(r.result)}</h1>
 <code>${e(p.sha)}</code><p>${date(r.started)} · Warszawa · ${Math.round(r.elapsed/1000)} s</p>
-<p>${e(r.access?.powod)}</p><p>Rejestr Centrum <code>${e(r.registry)}</code>. Odczyt działającego Centrum i zgodność • ${e(r.checks.Centrum)}</p>
+<p>${e(r.access?.powod)}</p><p>Chromium • ${e(r.coverage?.scheduled)} z ${e(r.coverage?.total)} w bramce integratora. Poza podziałem • ${e(r.coverage?.missing?.join(', ')||'brak')}</p>
+<p>Rejestr Centrum <code>${e(r.registry)}</code>. Odczyt działającego Centrum i zgodność • ${e(r.checks.Centrum)}</p>
 <p>${groups.length?'Wynik GitHub':'Zakres lokalny'} • ${e(r.result)}. ${groups.length&&['FULL','NIGHT','RELEASE'].includes(r.mode)?'Grupy i powtórki poniżej.':'Bez potwierdzenia pełnej regresji.'} Próby laboratoryjne tylko na danych syntetycznych. Instalacja telefonów i rzeczywiste dane bez zgody.</p>
 ${r.janusz?.url?'<p>Janusz III • '+(r.janusz.history?'historyczny':'zgodny numer')+' • '+e(r.janusz.product)+' • <a href="'+e(r.janusz.url)+'">'+e(r.janusz.verdict)+'</a></p>':'Brak decyzji PA3'}
 ${table(Object.entries(r.checks))}

@@ -78,3 +78,13 @@ check('Historyczny PA3',januszIII(v,other,other).state,'NOT TESTED')
 check('Sprzeczny PA3',januszIII({...v,verdict:'PASS'},sha,other).state,'INCOMPLETE')
 check('Brak zakresu',januszIII({...v,scope:[]},sha,other).state,'INCOMPLETE')
 check('Poprawny pełny zakres',januszIII({...v,verdict:'PASS',scope:[['Laboratorium','PASS']]},sha,other).state,'PASS')
+import {missing} from './coverage.mjs'
+const names=Array.from({length:62},(_,i)=>'a'+i)
+check('pełna lista Chromium',missing(names,names).length,0)
+check('dwie poza listą',missing(names,names.slice(0,60)).join(','),'a60,a61')
+test('Niepełny lub sprzeczny plan',()=>{
+ assert.throws(()=>missing(names,[]))
+ assert.throws(()=>missing(names,[...names,names[0]]))
+ assert.throws(()=>missing(names,names.slice(1)))
+ assert.throws(()=>missing(names.slice(0,58),names.slice(0,58)))
+})

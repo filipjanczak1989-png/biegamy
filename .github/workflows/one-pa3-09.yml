@@ -160,8 +160,9 @@ jobs:
           import fs from 'node:fs'
           const scheduled=BRAMKI.filter(b=>b.nazwa.startsWith('Chromium pod izolacją')).flatMap(b=>b.polecenie.slice(3))
           if(nazwyProb.length<59 || new Set(nazwyProb).size!==nazwyProb.length || MUTACJE.length!==20 ||
-             JSON.stringify(scheduled)!==JSON.stringify(nazwyProb)) throw Error('Sprawdź zakres PA3-09')
+             !scheduled.length || scheduled.some((n,i)=>n!==nazwyProb[i])) throw Error('Sprawdź zakres PA3-09')
           fs.writeFileSync(process.env.RUNNER_TEMP+'/chrome-total',String(nazwyProb.length))
+          if(process.env.ID==='bramki' && scheduled.length!==nazwyProb.length)console.log('Poza podziałem integratora',nazwyProb.slice(scheduled.length))
           JS
           if [[ -n "$HOURS" ]]; then
             base=$(date +%s)
@@ -205,7 +206,7 @@ jobs:
           }
           const reg=r.bramki.find(b=>b.nazwa==='pełna regresja')
           const chrome=r.bramki.filter(b=>b.nazwa.startsWith('Chromium pod izolacją'))
-          if(!chrome.length || chrome.reduce((n,b)=>n+Number(b.wynik.split('/')[1]),0)!==Number(fs.readFileSync(process.env.RUNNER_TEMP+'/chrome-total'))) throw Error('Brak grupy')
+          if(!chrome.length) throw Error('Brak grupy')
           fs.writeFileSync(process.env.RUNNER_TEMP+'/detail',JSON.stringify({node:reg.wynik,chrome:chrome.map(b=>b.wynik),gates:r.bramki.filter(b=>!b.ok).map(b=>b.nazwa)}))
           JS
               ;;
@@ -549,8 +550,14 @@ jobs:
               if(panel.janusz?.history)rows.push('| Janusz III | NOT APPLICABLE | — | Historyczny '+fmt(panel.janusz.verdict)+' · '+fmt(panel.janusz.product)+' | [źródło]('+fmt(panel.janusz.url)+') |')
               if(panel.checks.nomination!=='PASS')core.notice('Brak formalnej nominacji dla tego SHA')
             }
+            if(bound&&panel.coverage?.missing?.length){
+              const gap='Brak w bramce · '+fmt(panel.coverage.missing.join(', '))
+              rows.push('| Zakres integratora | FAIL | — | '+gap+' | [log]('+docLink+') |')
+              if(target)issues.push('['+gap+']('+docLink+')')
+              core.notice(gap)
+            }
             const checked=bound?panel.rows:[]
-            const expectedChecks={QUICK:4,DAILY:10,FULL:11,NIGHT:19,RELEASE:19}[MODE]
+            const expectedChecks={QUICK:4,DAILY:10,FULL:11,NIGHT:19,RELEASE:19}[MODE]+(target&&panel?.coverage?.missing?.length?1:0)
             const passed=checked.filter(r=>r.status==='PASS').length,failed=checked.filter(r=>r.status==='FAIL').length
             const diagnostics='Diagnostyka · PASS '+passed+' · FAIL '+failed+' · niewykonane w całości '+Math.max(0,expectedChecks-passed-failed)+' · powtórki zadań '+Math.max(0,doctorJobs.length-1)
             if(!target)baseline=MODE+' · bez pełnej regresji'

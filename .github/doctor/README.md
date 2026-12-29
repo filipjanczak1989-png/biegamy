@@ -66,3 +66,7 @@ Na Windows bez podwyższenia uprawnień: `node .github/doctor/station.mjs`. Spra
 ### Decyzja Janusza III
 
 Dodatkowo Doctor odczytuje z Git tylko janusz/pa3/wynik/decyzja.json. W CI używa odczytanego przy pobieraniu numeru origin/codex/janusz-iii. Lokalnie wykonaj `git fetch origin codex/janusz-iii`, następnie `export DOCTOR_JANUSZ=$(git rev-parse FETCH_HEAD)`. Bez parametru sprawdza historyczny 649aff2abdf08c957ddf92a6ed7abaf88d41079d, jeśli jest w kopii. Nowsze decyzje muszą być potomkami tego punktu. Odróżnia kod egzaminatora, commit dokumentu i SHA produktu. Historyczny BLOCK jest widoczny, ale nie jest werdyktem dla innej wersji. Ręczny wpis nie znosi odmowy. Gdy gałąź zmieni format albo urządzenia nie dostarczą wiarygodnych poświadczeń, kwalifikacja pozostaje zablokowana.
+
+### Kontrola podziału Chromium
+
+W czystej przygotowanej kopii produktu uruchom `node "$DOCTOR/coverage.mjs"`, gdzie DOCTOR wskazuje bezwzględną ścieżkę do .github/doctor. Odczyt nie wykonuje scenariuszy. Porównuje pełną kolejność nazw z poleceniami BRAMKI. Różnica kończy kontrolę niezerowym kodem. FULL, NIGHT i RELEASE dodatkowo uruchamiają pominiętą końcówkę w odrębnej grupie. Luka w oryginalnym podziale nadal blokuje wynik nawet przy udanym uzupełnieniu. Duplikaty lub zmiana kolejności wymagają kontroli ręcznej. Niezależna reprodukcja integratora na 2e62810f: `node --test one/convergence-kandydat.test.mjs`.

@@ -5,6 +5,7 @@ import {join,resolve,dirname,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {randomUUID,createHash} from 'node:crypto'
 import {hex,suite,release,januszIII} from './verdict.mjs'
+import {plan} from './coverage.mjs'
 import {panel} from './panel.mjs'
 const [mode,sha,root,out,evidence,prior]=process.argv.slice(2)
 const repo='filipjanczak1989-png/biegamy',branch='astra-cloud-i/PA3-09-proby',toolDir=dirname(fileURLToPath(import.meta.url))
@@ -64,6 +65,8 @@ report.host.platform=process.platform==='win32'&&process.env.GITHUB_ACTIONS?'Win
 report.host.browserScope=mode==='QUICK'?'NOT APPLICABLE':'Chromium, w tym emulacja telefonu'
 const {nazwyProb}=await import(pathToFileURL(join(cwd,'one/convergence/warianty.mjs')))
 report.scenarios=nazwyProb.length
+report.coverage=await plan(cwd)
+console.log('Lista Chromium',JSON.stringify(report.coverage))
 const daily=['konta','trasa-tydzien','offline',...(nazwyProb.includes('telefony')?['telefony']:[])]
 const prev=prior?read(prior):null
 function save(){
@@ -115,6 +118,11 @@ if(['FULL','NIGHT','RELEASE'].includes(mode)){
  const nested=git('ls-files','one/*/*.test.mjs').split('\n').filter(Boolean)
  if(!nested.length)throw Error('Brak prób zagnieżdżonych')
  tests('Moduły zagnieżdżone',...nested)
+ const extra=report.coverage.missing
+ if(extra.length){
+  // Osobny dowód bez zastępowania niezaliczonej kontroli spójności.
+  group('Poza podziałem integratora',['one/convergence/proby.mjs',...extra],browser(extra))
+ }
 }
 if(['NIGHT','RELEASE'].includes(mode)){
  const {binPG}=await import(pathToFileURL(join(cwd,'one/supabase-test/bin-pg.mjs')))
