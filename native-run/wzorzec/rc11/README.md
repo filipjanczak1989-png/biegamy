@@ -65,3 +65,36 @@ Status implementacji: to jest wzorzec w JavaScript w laboratorium. Nie twierdzę
 | `wynik-after.json` | `5781d76c92377e892fd36da8361e995ea9ac459f2934f1ef7c8fd273e1af459d` |
 | `surowe-after.json` | `8fda0f3e2a2d22a4cdb983fc020776069cf66e6db561f33283bac843ede2780c` |
 | archiwum egzaminu | `e387432c93635362c857a09ca21e18ebca74f86ed8f93be8fd84d0b070945683` |
+
+## Dogrywka RC XI-B — GHOST RUNNER: BEFORE i AFTER
+
+Pakiet dogrywki (17 sesji syntetycznych), wyniki sesji i ślady nie są w repozytorium. Pliki wyników zostały przekazane Dyrekcji poza repozytorium.
+
+| | SHA | Silnik | Adapter |
+|---|---|---|---|
+| BEFORE | `f2c13620139da6867500f21def852891c4772923` | `native-run/wzorzec/silnik.mjs`, blob `ba9f86a6f6d1dbf1bff55b381472ad4a7cb20376` | `native-run/wzorzec/egzamin-rc11.mjs`, blob `cc55fc1ed205123f634fa3926fcfadf371165407` |
+| AFTER | `375a3e887991250755540acb4c407f7e5eba3d0d` | `native-run/wzorzec/silnik.mjs`, blob `63e60ff2da87598492a7c09732c3039ac7ef4d5c` | ten sam plik, ten sam blob |
+
+```bash
+# na czystym checkoucie danego SHA, offline, Node 24.12.0, bez zależności
+node native-run/wzorzec/egzamin-rc11.mjs <biegi.json> <wynik.json> [<surowe.json>]
+```
+
+BEFORE policzony przed jakąkolwiek zmianą i niezmieniany później. Adapter nie zna identyfikatorów sesji, nie wygładza danych i podaje odczyty po kolei.
+Czas rozpoznanego postoju na sesję: `szczegoly.czas.postojeMs` w pliku dowodów (trzeci argument); osobny plik z samymi postojami przed i po został przekazany razem z wynikami.
+
+Co się zmieniło w wynikach pakietu: dystans w 6 sesjach z 17; `activeMs`, `gaps`, `estimated`, `ends` i `cues` we wszystkich bez zmian (`ends` i `cues` puste).
+Postój z dryfem nie dopisuje już metrów, bardzo wolny marsz nie jest zawyżany dryfem, wahadło z nawrotami nie gubi czubków.
+Pierwszy bank RC XI na nowym silniku: 22 przebiegi z 23 identyczne, jeden różni się o 0,08 m; pozostałe pola identyczne.
+
+Czego nie wiem: prawdziwego dystansu sesji pakietu (nie mam klucza), więc „lepiej” oceniam po własnym symulatorze, nie po pakiecie.
+Znane ograniczenia po poprawce są w `../ALGORYTMY.md`, rozdziały 8 i 9. To nadal wzorzec w laboratorium, nie dowód zachowania telefonu.
+
+| Plik | SHA-256 |
+|---|---|
+| `wynik-before.json` | `f4759e5a59ad51aa915a447294a3b1bc008ea0d71314ef45e90a26240adacb2b` |
+| `surowe-before.json` | `802e350cc1e34476cc7359454028aa00084b6f64063a431da5cafa21e894c0b3` |
+| `wynik-after.json` | `4dc9e52cec6b05679e65ab17f4aa06038902cc66b817aa1f74fa71a8d8340541` |
+| `surowe-after.json` | `5d93f8749b00da35764ae50f48e9d830592a9299b4fe831f245e4dd322d0a24e` |
+| `postoje-before-after.json` | `e5f73ce5916959aa72f07963e79c1c9e2422c0a833024891118b0f9952ecc06f` |
+| archiwum dogrywki | `9d7e388f165a7b094bd4d2ce5551c890fde0f364e3be7566cc374c4135cff2cf` |
