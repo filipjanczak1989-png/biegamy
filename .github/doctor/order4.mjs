@@ -13,6 +13,7 @@ const {scena,ath,TERAZ}=await load('swiat-probny'),{uid}=await load('stara-probn
 const {wczytaj,otworzOne}=await load('wczytaj'),{rozlicz}=await load('rozliczenie')
 const zegar=()=>TERAZ+600000
 import {readFileSync} from 'node:fs'
+const {licznik}=await load("licznik")
 const sql=readFileSync('one/migracja/audyt-licznikow.sql','utf8')
 assert.match(sql,/^begin transaction read only;$/m)
 const s=scena(),who=ath('ala'),sources=['manual','intervals','strava']
@@ -64,15 +65,17 @@ try{
   let batchRows
   for(const [mode,katalog] of [['batch',all],['staged',staged]]){
    if(mode==='batch')await wczytaj({...args,katalog,paczka})
+   const account=()=>licznik({...args,katalog,paczka}).raport.nadwyzka
    const first=await read(katalog)
+   const accounting=account()
    await wczytaj({...args,katalog,paczka})
    const repeat=await read(katalog)
-   const delta=repeat.week-zero,stable=JSON.stringify(first)===JSON.stringify(repeat)
+   const delta=repeat.week-zero,stable=JSON.stringify(first)===JSON.stringify(repeat)&&JSON.stringify(accounting)===JSON.stringify(account())
    if(mode==='batch')batchRows=repeat.rows
    const sameSource=JSON.stringify(batchRows)===JSON.stringify(repeat.rows)
    if(!sameSource)errors++
    const ok=stable&&delta===4257&&repeat.rows.length===1&&repeat.rows[0][3]===1337&&repeat.rows[0][4]==='2026-12-18'
-   console.log(JSON.stringify({order,mode,delta,stable,sameSource,first,repeat,ok}))
+   console.log(JSON.stringify({order,mode,delta,accounting,stable,sameSource,first,repeat,ok}))
    if(!ok)errors++
   }
   s.pg.zapytaj("delete from public.training_logs where id in ('"+ids.join("','")+"')")

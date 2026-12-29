@@ -78,6 +78,7 @@ async function run(){
  for(const name of ['history3','decision3','city3','cross3'])step(name,[join(here,name+'.mjs'),sha])
  for(const mode of ['late','mixed','legacy'])step('ledger3-'+mode,[join(here,'ledger3.mjs'),sha,mode,'--no-copy'])
  step('ledger3-copy',[join(here,'ledger3.mjs'),sha,'late'])
+ step('evening4',[join(here,'decision3.mjs'),sha,'--evening'])
  step('calendar4',[join(here,'ledger3.mjs'),sha,'late','--no-copy','--calendar'])
  for(const name of ['missing4','cross4','order4','deletion4'])step(name,[join(here,name+'.mjs'),sha])
  step('balance4',['--test',join(here,'balance4.test.mjs')])

@@ -12,15 +12,16 @@ const load=x=>import(pathToFileURL(resolve('one/migracja/'+x+'.mjs')))
 const {scena,ath,TERAZ}=await load('swiat-probny'),{uid}=await load('stara-probna')
 const {wczytaj,otworzOne}=await load('wczytaj'),{rozlicz}=await load('rozliczenie')
 const zegar=()=>TERAZ+600000
+const separate=process.argv.includes('--evening')
 const s=scena(),who=ath('henryk'),katalog=s.nowy()
 try{
  console.log(sha)
  for(const [i,src] of ['manual','intervals'].entries()){
-  s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id) values('${uid(990000+i)}','${who}','Tempo',4.257,'00:22:17','2026-12-18T08:00Z','2026-12-18T08:30Z','${src}','${i?'intervals':'app'}',${i?"'i990001'":'null'});select 1`)
+  s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id) values('${uid(990000+i)}','${who}','Tempo',4.257,'00:22:17','2026-12-18T${i&&separate?'20':'08'}:00Z','2026-12-18T${i&&separate?'20':'08'}:30Z','${src}','${i?'intervals':'app'}',${i?"'i990001'":'null'});select 1`)
  }
  const {paczka}=s.eksportuj(),args={paczka,katalog,zegar,wlasciciel:ath('trener')}
  let first
- for(const [action,target] of [['pending',4257],['one',4257],['repeat',4257],['two',8514],['repeat',8514],['one',4257],['repeat',4257]]){
+ for(const [action,target] of separate?[['pending',4257],['two',8514],['repeat',8514],['one',4257],['repeat',4257],['two',8514],['repeat',8514]]:[['pending',4257],['one',4257],['repeat',4257],['two',8514],['repeat',8514],['one',4257],['repeat',4257]]){
   if(action==='pending'||action==='repeat')await wczytaj(args)
   const o=otworzOne(katalog,{zegar}),db=new DatabaseSync(o.pliki.klub,{readOnly:true})
   const k=db.prepare('select konto from dawne_osoby where zrodlo=?').get(who).konto
