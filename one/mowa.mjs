@@ -12,6 +12,7 @@ export function dopuszczony({origin,secure,top},zatwierdzonyOrigin){
   }catch{return false}
 }
 const statusy={
+  'vosk-model':'Lokalny Vosk nie jest gotowy. Sprawdź model PL i połączenie z Centrum.',
   'no-api':'Brak interfejsu rozpoznawania mowy. Użyj tekstu lub sprawdź aktualną wersję Chrome.',
   'no-local':'Brak potwierdzonego trybu lokalnego. Rozpoznawanie sieciowe wyłączone.',
   'no-check':'Przeglądarka nie sprawdza pakietu offline. Zaktualizuj Chrome.',
@@ -173,7 +174,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
     if(!pomiar){diagnostyka.textContent='';return}
     diagnostyka.textContent=Object.entries(pomiar).filter(([k])=>k!=='czas').map(([k,v])=>k+' '+(typeof v==='number'?v+' ms':v)).join(' · ')
   }
-  let nr=0,mik,stt,utrata,limit,aktywny,ostatnia='',tryb=0,pakiet='unknown',krotko=false
+  let nr=0,mik,stt,utrata,limit,domkniecie,aktywny,ostatnia='',tryb=0,pakiet='unknown',krotko=false
   let kontekst,klatka,zajety=false
   const miernik=el(kompakt?.miejsce??p,'meter')
   miernik.setAttribute('aria-label','Poziom mikrofonu')
@@ -200,7 +201,8 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   }
   const widac=()=>p.isConnected&&!document.hidden&&!kontrola.signal.aborted
   function emitujFaze(faza,kod=''){
-    const detail={wersja:1,faza,kod,pakiet,mikrofon:!!mik,syntezaPL:!!glos(),tryb:sesja?'rozmowa':'dyktowanie'}
+    const silnik=vosk&&S===vosk?'vosk':!S?'brak':S===window.SpeechRecognition?'standard':'webkit'
+    const detail={wersja:1,faza,kod,pakiet,silnik,mikrofon:!!mik,syntezaPL:!!glos(),tryb:sesja?'rozmowa':'dyktowanie'}
     p.dispatchEvent(new CustomEvent('one-glos',{bubbles:true,detail}))
   }
   function stan(t,typ,kod){
@@ -235,7 +237,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
     if(tekst){pole.value=tekst;pole.focus()}
   }
   function zwolnij(){
-    clearTimeout(limit)
+    clearTimeout(limit);clearTimeout(domkniecie)
     if(klatka)cancelAnimationFrame(klatka)
     miernik.hidden=true
     kontekst?.close().catch(()=>{})
@@ -259,13 +261,18 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   function gotowy(){
     const k=problem()
     const typ=!k?'gotowy':k==='denied'?'uprawnienie':['downloadable','downloading'].includes(k)?'pakiet':
-      ['no-api','no-check','no-local','unavailable','origin','mic-policy','stt-policy','no-input'].includes(k)?'niedostepny':'blad'
+      ['no-api','no-check','no-local','vosk-model','unavailable','origin','mic-policy','stt-policy','no-input'].includes(k)?'niedostepny':'blad'
     stan(k?przyczynaPL(k):'Gotowy · mikrofon wyłączony',typ,k)
+  }
+  async function sprawdzSilnik(s){
+    const d=await diagnozaPL(s)
+    if(vosk&&s===vosk&&d.kod==='unavailable')return {kod:'vosk-model',opis:przyczynaPL('vosk-model')}
+    return d
   }
   async function sprawdzStan(){
     const n=++rewizja
     const blokada=przeszkoda()
-    const d=blokada?{kod:blokada}:await diagnozaPL(S)
+    const d=blokada?{kod:blokada}:await sprawdzSilnik(S)
     let uprawnienie='nieznane'
     try{if(dozwolone)uprawnienie=(await navigator.permissions?.query({name:'microphone'}))?.state??uprawnienie}catch{}
     if(n!==rewizja||kontrola.signal.aborted)return
@@ -310,7 +317,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
     const start=performance.now()
     stan('Przygotowuję odczyt · mikrofon wyłączony')
     const blad=e=>{
-      if(n!==nr)return
+      if(n!==nr||aktywny!==u)return
       if(pomiar)pomiar.blad='tts-'+(e?.error??'timeout')
       stop(e?.error==='not-allowed'?'Odtwarzanie zablokowane. Wybierz Powtórz.':'Nie udało się odczytać. Sprawdź głos lub użyj tekstu.',false,'blad','tts')
     }
@@ -365,7 +372,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
       const r=new S()
       r.processLocally=true
       if(r.processLocally!==true)return stop(przyczynaPL('no-local'),false,'niedostepny','no-local')
-      const d=await diagnozaPL(S)
+      const d=await sprawdzSilnik(S)
       if(n!==nr)return
       if(d.kod!=='available'){pakiet=d.kod;stop(d.opis,false,'blad',d.kod);odswiez();return}
       if(n!==nr||!widac())return
@@ -389,7 +396,12 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
       const cisza=poCiszy()
       r.onspeechend=()=>{
         if(stt!==r||finalizuje)return
-        finalizuje=true;emitujFaze('finalizacja')
+        finalizuje=true
+        clearTimeout(domkniecie)
+        domkniecie=setTimeout(()=>{
+          if(stt===r)zachowajFragment('Brak potwierdzenia końca wypowiedzi. Sprawdź tekst przed wysłaniem.')
+        },4000)
+        emitujFaze('finalizacja')
         poczatek=performance.now();kompakt?.ustawStan('Przetwarzam…')
         try{r.stop()}catch(e){if(e.name!=='InvalidStateError')stop(przyczynaPL(kodBledu(e)),false,'blad',kodBledu(e))}
       }
@@ -398,6 +410,11 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
         wynik=Array.from(e.results).filter(a=>a.isFinal).map(a=>a[0].transcript).join(' ')
         szkic=Array.from(e.results,a=>a[0].transcript).join(' ').trim()
         pelny=e.results.length>0&&Array.from(e.results).every(a=>a.isFinal)
+        // Silnik jednokrotny może pominąć speechend po wyniku końcowym.
+        if(!finalizuje){
+          clearTimeout(domkniecie)
+          if(pelny)domkniecie=setTimeout(()=>r.onspeechend(),600)
+        }
         if(szkic){
           etap(pelny?'transkrypcja':'fragment')
           cisza(performance.now(),'tekst')
@@ -517,7 +534,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt,konfi
   if(!kompakt)wybierz(0)
   odswiez()
   kompakt?.signal.addEventListener('abort',()=>{obs.disconnect();kontrola.abort();stop()},{once:true})
-  window.addEventListener('focus',()=>{if(!zajety&&widac()&&(odmowa||pakiet!=='available'))void sprawdzStan()},opcje)
+  window.addEventListener('focus',()=>{if(!zajety&&widac())void sprawdzStan()},opcje)
   window.addEventListener('offline',()=>{if(sesja)stop('Rozłączono. Rozpocznij rozmowę ponownie po odzyskaniu sieci.')},opcje)
   void sprawdzStan()
   return {
