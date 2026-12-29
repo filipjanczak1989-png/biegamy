@@ -1,0 +1,121 @@
+{
+  "sha": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca",
+  "tree": "b33103e3d9f29cdea1138600961e09eaa929aba6",
+  "manifest": {
+    "schema": 1,
+    "channel": "personal-alpha",
+    "approved": true,
+    "version": "1.3.3",
+    "sequence": 12,
+    "api": 1,
+    "minClient": 1,
+    "maxClient": 1,
+    "database": {
+      "read": "director-iii",
+      "write": "director-iii",
+      "migration": "none"
+    },
+    "changes": [
+      "Po odświeżeniu wracasz do tego samego ekranu, a ekran na komputerze nie gaśnie, gdy zasłoni go inne okno.",
+      "Przy biegu wpiszesz tempo albo czas, a resztę obliczę. Zapiszesz też odcinki i start treningowy.",
+      "Rekordy, prognozy i tempo są takie same w każdym miejscu. Bieżnia stoi osobno.",
+      "W kalendarzu zawodnika i zespołu widać to, co naprawdę zrobiono, także poza planem."
+    ]
+  },
+  "reg": "c26bd6a19c52c076313f540836af1a1dce5f6a26",
+  "registered": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca",
+  "nominated": false,
+  "files": 1464,
+  "baseline": null,
+  "complete": true,
+  "checks": {
+    "coach-pro": {
+      "status": "PASS",
+      "tests": 5,
+      "digest": "80cfc380ea0205f0e03e1bc582e639768b95e10bf886f9075510cc253c373256",
+      "script": "1826b53937314ea001c4b456b79ba035fe2c7d1d20ce9708857505dd80aac29d"
+    },
+    "convergence-moderacja": {
+      "status": "PASS",
+      "tests": 3,
+      "digest": "3b3417c74d35bf16c577eb6abce6c79a8d904108b06ab29940a78e8625730e2a",
+      "script": "3947e047acad58343d099d55ccd31880699d4826886f9c573c3ddd996f0bc050"
+    },
+    "dziennik-jedzenia": {
+      "status": "PASS",
+      "tests": 6,
+      "digest": "bbf5c8246005b029a753dd3e7459d5b5251505ac98f1626fa5883e8c106352b5",
+      "script": "7c674a05236ae1bed732d45a9a47300bac1d52f60604a6c50a5f62217eed0df6"
+    },
+    "heritage-spolecznosc": {
+      "status": "PASS",
+      "tests": 6,
+      "digest": "51eede66bd804241d0766e02e41a97c0b199dc6e1794df4866241e7574518c99",
+      "script": "023b09e2cc1889429ed1df4e8b261ee6a3fce7c62331f5188ac4ee0fed472f11"
+    },
+    "kalendarz-osoby": {
+      "status": "PASS",
+      "tests": 9,
+      "digest": "22e6c7832c9dd3b976bb76b9c503e413a7421808fa0b1ea0a530c83476408efe",
+      "script": "ffa494b6ee1f3552319d2c129136812d9fd86ef4a53bfd956e061469bfd921e6"
+    },
+    "odznaki": {
+      "status": "PASS",
+      "tests": 2,
+      "digest": "efbba658eb36b5a9420480fb29b9fc3ecf4c8bb4a491b20dcfef8bc58ae08c01",
+      "script": "36a455497867116aa4efc099197ca01c7556e341638b4178d138a347d4912963"
+    },
+    "profil-porownanie": {
+      "status": "PASS",
+      "tests": 5,
+      "digest": "88d2e9d133003031dfa723b5d636f098c9a26f0cc5c9bcb7c6707dfcd7de2aa5",
+      "script": "4a3ddb0ec08b6e0f600cb9bc159f0260f1268976868dbdeb4574903565a145b2"
+    },
+    "studio-os-dostep": {
+      "status": "PASS",
+      "tests": 2,
+      "digest": "065a15f3d735357179c77510cb4a64471175bb38bf7ace8971185def484dc08b",
+      "script": "1cbf5f93ceaba57197e97e305c28463e8f29c2e8e7648b74eb4759a35446d3cf"
+    },
+    "zawody": {
+      "status": "PASS",
+      "tests": 10,
+      "digest": "1732cb5c44fedad544d0c73a04de1f795b329754d92c1993816c0c1676168e7a",
+      "script": "2fa291b5599fb44d87ce09df636630fcaa7478678dc9a1291695bf43f275caaf"
+    },
+    "zgody-osoby": {
+      "status": "PASS",
+      "tests": 9,
+      "digest": "eb4de34ac06b0d1317e1d9cf5ef1d485a8ce12b42fdc56c253af9416c33cd883",
+      "script": "b7d2e660560229e5fc0b49c68a243b990507570ac0086130d9d11994e12bad6c"
+    },
+    "migracja-powrot": {
+      "status": "PASS",
+      "tests": 6,
+      "digest": "83fbae2dd0bf362edb4f407f3c2759d72c98e5b9062b2d91ae958c9e65807267",
+      "script": "0891ed518aaf66ea85fc84438a962ff9be2c7b97b732911809cf329dfd86d192"
+    },
+    "rollback": {
+      "status": "PASS",
+      "tests": 1,
+      "digest": "b3ea6837c335f88803890d3097dcdff3b56c5edba6acababec8d92a2566e04fb",
+      "script": "49e06b70d521d1d3290567439aadfd7ae89e273019a006af095746f9d325ae38"
+    },
+    "calendar": {
+      "status": "PASS",
+      "tests": 1,
+      "digest": "ad36f628eabb8b99415546bc113ebeea70d117fec8ac782fd7ea568fd72bc2f9",
+      "script": "65efd6ae7da82bc87e81e6dbac1757ef0efd8cda96b4c8a6df842149bef5a222"
+    },
+    "types": {
+      "status": "PASS",
+      "tests": 19,
+      "digest": "2ef057bea5bf1093fac0e97b5dd58af5eae7dd0c66e0f17fd65b54142735519c",
+      "script": "cedae5765cbdd896ddf80ffb8b168b6cb09d65f57a851f645dc85f70844c2076"
+    }
+  },
+  "regressions": [],
+  "missing": [],
+  "status": "INCOMPLETE",
+  "sourceDigest": "9be644ea38c80e77dc1477343ab3ebdb7d80a566835a22209f4bd19eb2ff8385"
+}

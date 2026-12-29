@@ -1,7 +1,7 @@
 """Porównanie wejść bez usług zewnętrznych. Start po zalogowaniu."""
 from state import laboratory,ready,expect,subprocess
-import re
-assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()=='50cdf1ccb0f2f9414a4f47531252896050dcc9ca'
+import os, re
+assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ.get('DOCTOR_SHA','50cdf1ccb0f2f9414a4f47531252896050dcc9ca')
 with laboratory() as p:
  p.set_viewport_size(dict(width=390,height=844))
  p.set_default_timeout(3500)

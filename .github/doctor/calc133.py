@@ -7,8 +7,8 @@ def source(repo, sha, path):
     return subprocess.check_output(['git', '-C', repo, 'show', sha + ':' + path], encoding='utf8')
 
 page = source(old, '51cdcf41e515ffefafd384bf5efecb4c2ace77b0', 'zawodnik.html')
-files = {'http://localhost/'+name: source(one, '50cdf1ccb0f2f9414a4f47531252896050dcc9ca', 'one/'+name)
-         for name in ['wpis-biegu.mjs', 'rodzaje.mjs','wartosci-treningu.mjs']}
+files = {'http://localhost/'+name: source(one, os.environ.get('DOCTOR_SHA','50cdf1ccb0f2f9414a4f47531252896050dcc9ca'), 'one/'+name)
+         for name in ['wpis-biegu.mjs', 'rodzaje.mjs','wartosci-treningu.mjs','odczucia.mjs']}
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM'))
     tab = browser.new_page(service_workers='block', viewport={'width':390,'height':844})

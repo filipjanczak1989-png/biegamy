@@ -5,6 +5,7 @@ import {dirname,resolve,join} from 'node:path'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {setTimeout as wait} from 'node:timers/promises'
+import {director} from './director6.mjs'
 const here=dirname(fileURLToPath(import.meta.url))
 const base='50cdf1ccb0f2f9414a4f47531252896050dcc9ca'
 const ref='refs/heads/codex/claudius-master-integration'
@@ -40,13 +41,16 @@ function detect(){
  return sorted[0]??{rev:options.map(x=>x.rev).join(' '),sha:null}
 }
 async function run(){
- const [mode,folder]=process.argv.slice(2)
+ const [mode,folder,expected]=process.argv.slice(2)
  assert.ok(['--check','--once','--wait'].includes(mode))
  if(mode!=='--check')assert.ok(folder&&git('status','--porcelain','--','.')==='')
+ if(expected)assert.match(expected,/^[a-f0-9]{40}$/)
  let r
  do{
   r=detect()
   console.log(r.rev,r.sha??'Brak następnej nominacji')
+  if(expected&&mode!=='--wait')assert.equal(r.sha,expected,'Brak zgodnej nominacji dla żądanego SHA')
+  if(expected&&r.sha)assert.equal(r.sha,expected,'Inna nominacja')
   if(r.sha||mode!=='--wait')break
   await wait(300000)
  }while(true)
@@ -57,7 +61,10 @@ async function run(){
  fs.mkdirSync(resolve(folder),{recursive:true})
  fs.mkdirSync(dir)
  const cwd=join(dir,'product'),report={sha,rev,tool:git('rev-parse','HEAD'),status:'INCOMPLETE',steps:[]}
- const save=()=>fs.writeFileSync(join(dir,'summary.json'),JSON.stringify(report,null,2))
+ const save=()=>{
+  fs.writeFileSync(join(dir,'summary.json'),JSON.stringify(report,null,2))
+  fs.writeFileSync(join(dir,'DYREKTOR.md'),director(report))
+ }
  save()
  git('worktree','add','--detach',cwd,sha)
  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|HOME|TEMP|TMP|USERPROFILE|SystemRoot|LOCALAPPDATA|LD_LIBRARY_PATH|BM_PG_BIN|BM_CHROMIUM|PLAYWRIGHT_BROWSERS_PATH)$/i.test(k)))
@@ -74,6 +81,10 @@ async function run(){
   return status==='PASS'
  }
  if(!step('setup',['one/instaluj.mjs']))throw Error('Nie przygotowano środowiska')
+ const baseline=sha==='d3617f9e8ec7ee3351771a27522d618a5e8830f0'?'base133.json':'base135.json'
+ step('maturity',[join(here,'maturity6.mjs'),sha,join(dir,'product-check'),join(here,baseline)])
+ step('counters6',[join(here,'counters6.mjs'),sha])
+ for(const n of [48,480,1800])step('years-'+n,[join(here,'years6.mjs'),sha,String(n)])
  step('doctor',[join(here,'doctor.mjs'),'DAILY',sha,cwd,join(dir,'daily')])
  for(const name of ['history3','decision3','city3','cross3'])step(name,[join(here,name+'.mjs'),sha])
  for(const mode of ['late','mixed','legacy'])step('ledger3-'+mode,[join(here,'ledger3.mjs'),sha,mode,'--no-copy'])

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
 import {readFileSync} from 'node:fs'
-assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),'50cdf1ccb0f2f9414a4f47531252896050dcc9ca')
+assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),process.argv[2]||'50cdf1ccb0f2f9414a4f47531252896050dcc9ca')
 assert.equal(execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),'')
 const load=x=>import(pathToFileURL(process.cwd()+'/one/'+x+'.mjs'))
 const {podziel,zDawnegoTreningu}=await load('rozszerzony-trening')
