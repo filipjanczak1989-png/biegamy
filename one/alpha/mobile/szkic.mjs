@@ -46,6 +46,31 @@ export async function miejsca(kod,owner,store){
   const id=await stale(kod,owner)
   return Object.keys(store).filter(k=>k===id||k.startsWith(id+'-')).sort((a,b)=>doKiedyKopia(store,b)-doKiedyKopia(store,a))
 }
+// RC3-03 • wyłącznie surowe pola edytora. Nie odczytujemy DOM ani opisów.
+const rodzaje=['powtorzenie','przerwa','miedzyczas']
+function cyfry(x,n){
+  if(typeof x!=='string'||x.length>n||!/^[0-9]*$/.test(x))throw Error('Liczba')
+  return x
+}
+function zegar(x){
+  if(typeof x!=='string'||!/^([0-9]{0,4}:){0,2}[0-9]{0,4}$/.test(x)||x.length>10)throw Error('Czas odcinka')
+  return x
+}
+export function zapakujOdcinki({tempo='',wiersze}){
+  if(!Array.isArray(wiersze)||wiersze.length>100)throw Error('Lista odcinków')
+  return JSON.stringify([1,zegar(tempo),wiersze.map(({rodzajOdcinka,ile,metry,czas})=>{
+    const i=rodzaje.indexOf(rodzajOdcinka)
+    if(i<0||i===2&&ile!=='1')throw Error('Rodzaj odcinka')
+    return [i,cyfry(ile,3),cyfry(metry,8),zegar(czas)]
+  })])
+}
+export function rozpakujOdcinki(s){
+  const [v,tempo,lista]=JSON.parse(s)
+  if(v!==1||!Array.isArray(lista)||lista.length>100)throw Error('Wersja odcinków')
+  const dane={tempo,wiersze:lista.map(([i,ile,metry,czas])=>({rodzajOdcinka:rodzaje[i],ile,metry,czas}))}
+  if(zapakujOdcinki(dane)!==s)throw Error('Format odcinków')
+  return dane
+}
 export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
   const s=czystyKod(kod)
   const additionalData=enc.encode(owner)
@@ -55,6 +80,7 @@ export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
   return {
     id,istnieje:()=>!!poprzedni,
     async zapisz(pola){
+      if(pola.length===11)rozpakujOdcinki(pola[10])
       const iv=crypto.getRandomValues(new Uint8Array(12))
       const doKiedy=czas()+limit
       const tekst=enc.encode(JSON.stringify({pola,doKiedy}))
@@ -63,6 +89,7 @@ export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
       if(wspolne(store))throw Error('Wspólne')
       if(store.getItem(id)!==poprzedni)throw Error('Konflikt')
       const zapis=JSON.stringify({iv:hex(iv),dane:hex(dane),doKiedy})
+      if(zapis.length>24000)throw Error('Rozmiar kopii')
       await utrwal(store,id,poprzedni,zapis)
       poprzedni=zapis
     },
@@ -71,7 +98,8 @@ export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
       const r=JSON.parse(poprzedni)
       const tekst=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(r.iv),additionalData},key,bytes(r.dane))
       const {pola,doKiedy}=JSON.parse(new TextDecoder().decode(tekst))
-      if(doKiedy<=czas()||doKiedy!==r.doKiedy||!Array.isArray(pola)||pola.length<6||pola.length>10||pola.some(x=>typeof x!=='string'))throw Error('Nieaktualne')
+      if(doKiedy<=czas()||doKiedy!==r.doKiedy||!Array.isArray(pola)||pola.length<6||pola.length>11||pola.some(x=>typeof x!=='string'))throw Error('Nieaktualne')
+      if(pola.length===11)rozpakujOdcinki(pola[10])
       return pola
     },
     usun(){
@@ -221,7 +249,7 @@ export async function niedokonczony(api,store=localStorage){
   }catch{return null}
 }
 // Zwraca funkcję, która po potwierdzonym zapisie usuwa kopię.
-export function szkic(pole,pola,api){
+export function szkic(pole,pola,api,seria=null){
   const sesja=api.kto?.()
   const aktualna=()=>api.kto?.()===sesja
   function zgoda(tak){
@@ -252,6 +280,13 @@ export function szkic(pole,pola,api){
   const serial=(cel,fn)=>navigator.locks?navigator.locks.request(ZAMEK,{mode:'shared'},()=>navigator.locks.request(cel.id,fn)):fn()
   const wartosc=f=>f.type==='checkbox'?f.checked?'tak':'nie':f.value,odczyt=()=>{
     const dane=pola.map(wartosc)
+    if(seria){
+      const stan=seria.odczytaj()
+      if(stan.tempo||stan.wiersze.length){
+        if(dane.length!==10)throw Error('Niepełny formularz')
+        dane.push(zapakujOdcinki(stan))
+      }
+    }
     return dane.slice(7).some(Boolean)?dane:dane.slice(0,7)
   }
   const info=(t,kopia=false)=>{komunikat.textContent=t;pole.dataset.kopia=kopia?'tak':'nie'}
@@ -344,6 +379,7 @@ export function szkic(pole,pola,api){
   async function wczytaj(){
     const c=czeka
     if(!c)return
+    if(c.pola.length===11&&!seria)return info('Ten szkic zawiera odcinki. Otwórz go w wersji obsługującej ich odzyskanie.')
     // Dostęp sprawdzamy jeszcze raz: między otwarciem formularza a kliknięciem mogło zmienić się konto.
     const kopie=await mojaKopia(api)
     if(!(await kopie.miejsca()).includes(c.cel.id)||!pole.isConnected)throw Error('Inne konto')
@@ -355,6 +391,8 @@ export function szkic(pole,pola,api){
       await serial(c.cel,()=>c.cel.zapisz(c.pola))
     }
     if(!aktualna()||wspolne())throw Error('Inne konto')
+    const odcinki=c.pola.length===11?rozpakujOdcinki(c.pola[10]):{tempo:'',wiersze:[]}
+    seria?.przywroc(odcinki)
     c.pola.slice(0,pola.length).forEach((v,i)=>{if(pola[i].type==='checkbox')pola[i].checked=v==='tak';else pola[i].value=v})
     const moje=skrytka
     numer++
@@ -404,13 +442,15 @@ export function szkic(pole,pola,api){
     info(wlacz?BEZ_KOPII:'')
     if(!wlacz)przygotuj()
   }
-  pole.addEventListener('input',e=>{
-    if(!pola.includes(e.target))return
+  // Edytor wysyła zdarzenie po edycji, dodaniu, usunięciu lub przestawieniu wiersza.
+  if(seria)pole.addEventListener('one-zmiana-odcinkow',zmieniono)
+  pole.addEventListener('input',e=>{if(pola.includes(e.target))zmieniono()})
+  function zmieniono(){
     if(!aktualna())return
     zmiana=true
     if(skrytka)zapisz()
     else przygotuj()
-  })
+  }
   if(pole.closest('dialog')||pole.open)przygotuj()
   else pole.addEventListener('toggle',()=>{if(pole.open)przygotuj()})
   return async()=>{
