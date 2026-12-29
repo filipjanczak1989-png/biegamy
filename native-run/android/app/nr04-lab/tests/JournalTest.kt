@@ -39,7 +39,8 @@ fun main(args:Array<String>){
     }
     var t=0L
     var visible=false
-    fun time()=Stamp(t,1800000000000L-t)
+    var boot=0
+    fun time()=Stamp(t,1800000000000L-t+boot*1000000,boot)
     val p=Port(j,::time,{visible})
     requireFailure{p.startSession()}
     check(j.current()==null)
@@ -62,7 +63,7 @@ fun main(args:Array<String>){
     check(first.points==101&&first.active==101000L)
     check(j.append(id,Op.GAP,time()).gap)
     t+=16000
-    val afterGap=j.append(id,Op.FIX,Stamp(t,999999),Fix(t*1000000,999999,0.2,19.123456,3f))
+    val afterGap=j.append(id,Op.FIX,time(),Fix(t*1000000,999999,0.2,19.123456,3f))
     val paused=p.pauseSession(id,afterGap.seq)
     t+=20000
     requireFailure{p.lap(id,paused.seq)}
@@ -77,7 +78,7 @@ fun main(args:Array<String>){
     Jdbc(path).use{d->
         val k=journal(d)
         check(k.current()==resume)
-        t=100
+        boot=1; t=100
         val r=Port(k,::time,{true})
         val restored=r.recoverSession(id,resume.seq)
         check(restored.active==resume.active&&restored.phase==Phase.PAUSE&&restored.gaps==2)
@@ -90,6 +91,7 @@ fun main(args:Array<String>){
         val lap=r.lap(id,k.state(id).seq)
         val end=r.finishSession(id,lap.seq)
         check(r.getPendingSessions()==listOf(end)&&k.current()==null)
+        File(path+".v1").bufferedWriter().use{out->k.replay(id){out.write(it)}}
         val all=mutableListOf<Event>()
         while(all.size<end.seq)all.addAll(r.getPendingEvents(id,all.size.toLong()))
         var previous:Double?=null

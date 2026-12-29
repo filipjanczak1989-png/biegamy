@@ -30,15 +30,15 @@ class Seal(private val key:SecretKey) {
 }
 
 enum class Phase { RUN, PAUSE, PENDING, ACK }
-enum class Op { START, FIX, GAP, PAUSE, RESUME, LAP, RECOVER, FINISH }
-data class Stamp(val ms:Long,val utc:Long)
+enum class Op { START, FIX, GAP, PAUSE, RESUME, LAP, TICK, RECOVER, FINISH }
+data class Stamp(val ms:Long,val utc:Long,val boot:Int=0)
 data class Fix(val ns:Long,val utc:Long,val lat:Double,val lon:Double,val accuracy:Float)
 data class State(val id:String,val seq:Long,val phase:Phase,val last:Long,val active:Long,
-    val fixNs:Long,val points:Int,val gaps:Int,val gap:Boolean,val epoch:Int) {
+    val fixNs:Long,val points:Int,val gaps:Int,val gap:Boolean,val epoch:Int,val boot:Int,val utc:Long,val total:Long) {
     val live get()=phase==Phase.RUN||phase==Phase.PAUSE
-    fun encode()=listOf(seq,phase,last,active,fixNs,points,gaps,gap,epoch).joinToString("|")
+    fun encode()=listOf(seq,phase,last,active,fixNs,points,gaps,gap,epoch,boot,utc,total).joinToString("|")
 }
-data class Event(val seq:Long,val op:Op,val stamp:Stamp,val active:Long,val epoch:Int,val fix:Fix?)
+data class Event(val seq:Long,val op:Op,val stamp:Stamp,val active:Long,val epoch:Int,val fix:Fix?,val total:Long)
 
 class Journal(private val db:Db,private val seal:Seal,private val owner:String) {
     init {
@@ -52,30 +52,31 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
         val blob=db.rows("SELECT body FROM sessions WHERE owner=? AND id=?",owner,id).singleOrNull()?:error("Brak dostępu")
         val a=seal.decrypt(tag(id),blob[0]).split('|')
         return State(id,a[0].toLong(),Phase.valueOf(a[1]),a[2].toLong(),a[3].toLong(),a[4].toLong(),
-            a[5].toInt(),a[6].toInt(),a[7].toBooleanStrict(),a[8].toInt())
+            a[5].toInt(),a[6].toInt(),a[7].toBooleanStrict(),a[8].toInt(),a[9].toInt(),a[10].toLong(),a[11].toLong())
     }
     fun current()=db.rows("SELECT id FROM running").singleOrNull()?.let{state(it[0])}
     fun pending()=db.rows("SELECT id FROM sessions WHERE owner=?",owner).map{state(it[0])}.filter{it.phase==Phase.PENDING}
-    fun page(id:String,after:Long):List<Event>{
+    internal fun page(id:String,after:Long):List<Event>{
         val s=state(id)
-        require(s.phase==Phase.PENDING && after in 0..s.seq)
+        require(s.phase!=Phase.ACK && after in 0..s.seq)
         val rows=db.rows("SELECT n,body FROM events WHERE id=? AND n>? ORDER BY n LIMIT 128",id,after.toString())
         check(rows.size.toLong()==minOf(128L,s.seq-after))
         return rows.mapIndexed { i,r ->
             val n=r[0].toLong()
             check(n==after+i+1)
             val a=seal.decrypt(tag(id,n),r[1]).split('|')
-            Event(n,Op.valueOf(a[0]),Stamp(a[1].toLong(),a[2].toLong()),a[3].toLong(),a[4].toInt(),
-                if(a.size==5)null else Fix(a[5].toLong(),a[6].toLong(),a[7].toDouble(),a[8].toDouble(),a[9].toFloat()))
+            Event(n,Op.valueOf(a[0]),Stamp(a[1].toLong(),a[2].toLong(),a[5].toInt()),a[3].toLong(),a[4].toInt(),
+                if(a.size==7)null else Fix(a[7].toLong(),a[8].toLong(),a[9].toDouble(),a[10].toDouble(),a[11].toFloat()),a[6].toLong())
         }
     }
     fun start(t:Stamp,id:String=UUID.randomUUID().toString()):State=db.write {
         require(UUID.fromString(id).toString()==id)
         db.exec("INSERT INTO running VALUES(1,?)",id)
-        save(State(id,1,Phase.RUN,t.ms,0,-1,0,0,false,0),Op.START,t,null)
+        save(State(id,1,Phase.RUN,t.ms,0,-1,0,0,false,0,t.boot,t.utc,0),Op.START,t,null)
     }
     private fun save(s:State,op:Op,t:Stamp,f:Fix?):State {
-        val body=listOf(op,t.ms,t.utc,s.active,s.epoch).joinToString("|")+
+        require(s.total in 0..31622400000L)
+        val body=listOf(op,t.ms,t.utc,s.active,s.epoch,t.boot,s.total).joinToString("|")+
             (f?.let{"|${it.ns}|${it.utc}|${it.lat}|${it.lon}|${it.accuracy}"}?:"")
         db.exec("INSERT INTO events VALUES(?,?,?)",s.id,s.seq.toString(),seal.encrypt(tag(s.id,s.seq),body))
         val head=seal.encrypt(tag(s.id),s.encode())
@@ -90,28 +91,51 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
         require(s.live && (expected==null||s.seq==expected))
         require((op==Op.FIX)==(f!=null))
         if(f!=null && f.ns<=s.fixNs)return@write s
-        require(op==Op.RECOVER||t.ms>=s.last)
+        val reboot=s.boot!=t.boot
+        require(!reboot||op==Op.RECOVER)
+        val ms=if(f==null)t.ms else f.ns/1000000
+        if(f!=null&&ms<s.last)return@write s
+        val dt=if(reboot)(t.utc-s.utc).coerceAtLeast(0) else ms-s.last
+        require(dt>=0)
         require(s.phase==Phase.RUN||op in listOf(Op.RESUME,Op.FINISH,Op.RECOVER))
-        val active=s.active+if(s.phase==Phase.RUN&&op!=Op.RECOVER)t.ms-s.last else 0
+        val active=s.active+if(s.phase==Phase.RUN&&op!=Op.RECOVER)dt else 0
         if(op==Op.GAP&&s.gap)return@write s
         if(f!=null){
             require(f.ns>0 && t.ms-f.ns/1000000 in 0L..10000L && f.lat in -90.0..90.0 &&
-                f.lon in -180.0..180.0 && f.accuracy>0 && f.accuracy<=40)
-            if(!s.gap&&s.fixNs>=0&&f.ns-s.fixNs>10000000000L)
-                s=save(s.copy(seq=s.seq+1,last=t.ms,active=active,gap=true,gaps=s.gaps+1),Op.GAP,t,null)
+                f.lon in -180.0..180.0 && f.accuracy>0 && f.accuracy<=30)
+            if(!s.gap&&s.fixNs>=0&&f.ns-s.fixNs>15000000000L)
+                s=save(s.copy(seq=s.seq+1,last=ms,active=active,gap=true,gaps=s.gaps+1,total=s.total+dt,utc=t.utc),Op.GAP,t,null)
         }
-        val next=s.copy(seq=s.seq+1,last=t.ms,active=active)
+        val next=s.copy(seq=s.seq+1,last=ms,active=active,boot=t.boot,utc=t.utc,
+            total=if(reboot)s.total+dt else s.total+ms-s.last)
         val result=when(op){
             Op.FIX->next.copy(fixNs=f!!.ns,points=s.points+1,gap=false)
             Op.GAP->next.copy(gap=true,gaps=s.gaps+1)
-            Op.RECOVER->next.copy(gap=true,gaps=s.gaps+1,fixNs=-1,epoch=s.epoch+1,phase=Phase.PAUSE)
+            Op.RECOVER->next.copy(gap=true,gaps=s.gaps+1,fixNs=if(reboot)-1 else s.fixNs,epoch=s.epoch+1,phase=Phase.PAUSE)
             Op.PAUSE->next.copy(phase=Phase.PAUSE)
             Op.RESUME->{require(s.phase==Phase.PAUSE);next.copy(phase=Phase.RUN,gap=false)}
-            Op.LAP->next
+            Op.LAP,Op.TICK->next
             Op.FINISH->next.copy(phase=Phase.PENDING)
             Op.START->error("Sesja już istnieje")
         }
-        save(result,op,t,f)
+        val stored=save(result,op,t,f)
+        if(op==Op.RECOVER&&s.phase==Phase.RUN)
+            save(stored.copy(seq=stored.seq+1),Op.PAUSE,t,null)
+        else stored
+    }
+    // Only the native engine receives the track. Never pass this stream to WebView or sync.
+    internal fun replay(id:String,consume:(String)->Unit) {
+        val session=state(id)
+        var previous:Event?=null
+        var n=0L
+        while(n<session.seq){
+            val batch=page(id,n)
+            for(e in batch){
+                consume(lineV1(owner,id,e,previous))
+                previous=e
+                n=e.seq
+            }
+        }
     }
     fun ack(id:String,seq:Long,verified:(String,String,Long)->Boolean)=db.write {
         val s=state(id)

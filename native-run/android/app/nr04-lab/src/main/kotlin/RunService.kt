@@ -33,6 +33,16 @@ class RunService:Service(),LocationListener {
     private lateinit var port:Port
     private var state:State?=null
     private var speaker:Speaker?=null
+    private val boot by lazy{Settings.Global.getInt(contentResolver,Settings.Global.BOOT_COUNT)}
+    private fun now()=Stamp(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot)
+    private val cpu by lazy {
+        getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"NR04:GPS").apply{setReferenceCounted(false)}
+    }
+    private var renewal=0L
+    private fun keepAwake(){
+        val t=SystemClock.elapsedRealtime()
+        if(!cpu.isHeld||t>=renewal){cpu.acquire(600000L);renewal=t+300000L}
+    }
     private var since=0L
     private var last=0L
     private var closing=false
@@ -45,15 +55,17 @@ class RunService:Service(),LocationListener {
     }
     private fun notice(text:String):Notification {
         val open=PendingIntent.getActivity(this,0,Intent(this,Lab::class.java),PendingIntent.FLAG_IMMUTABLE)
+        val end=PendingIntent.getService(this,4,Intent(this,RunService::class.java).setAction("finishSession"),PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setContentTitle("BiegaMy • trening testowy").setContentText(text)
+            .addAction(Notification.Action.Builder(null,"Zakończ",end).build())
             .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .setVisibility(Notification.VISIBILITY_SECRET).build()
     }
     override fun onStartCommand(i:Intent?,flags:Int,startId:Int):Int{
         val action=i?.action
-        if(action==null||!Screen.visible){if(!foreground)stopSelf(startId);return START_NOT_STICKY}
+        if(action==null||(!Screen.visible&&!(foreground&&action=="finishSession"))){if(!foreground)stopSelf(startId);return START_NOT_STICKY}
         if(!foreground){
             if(action !in listOf("startSession","recoverSession")||!gpsAllowed()||!gpsOn()||!notices()){
                 Screen.info="Wymagane dokładne GPS i widoczne powiadomienia";stopSelf(startId);return START_NOT_STICKY
@@ -110,14 +122,18 @@ class RunService:Service(),LocationListener {
         show()
     }
     private fun listen(){
+        keepAwake()
         since=SystemClock.elapsedRealtimeNanos();last=since/1000000
         gps.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000L,0f,this,thread.looper)
     }
-    private fun unsubscribe(){runCatching{gps.removeUpdates(this)}}
+    private fun unsubscribe(){
+        runCatching{gps.removeUpdates(this)}
+        runCatching{if(cpu.isHeld)cpu.release()}
+    }
     private fun show(){
         val s=state?:return
         val text=when{ s.phase==Phase.PAUSE->"Pauza";s.gap->"Luka GPS";s.points==0->"Szukam GPS";else->"Pomiar GPS" }
-        Screen.info="$text • próbki ${s.points} • luki ${s.gaps} • ${s.active/1000} s do zapisu"
+        Screen.info="$text • próbki ${s.points} • luki ${s.gaps} • ${s.active/1000} s aktywne"
         getSystemService(NotificationManager::class.java).notify(4,notice("$text • dotknij, aby sterować"))
     }
     private fun gap(){
@@ -132,7 +148,14 @@ class RunService:Service(),LocationListener {
             if(!gpsAllowed()||!notices()){
                 gap();Screen.info="Cofnięto zgodę. Pomiar przerwany";shutdown()
             }else{
-                if(!gpsOn()||SystemClock.elapsedRealtime()-last>10000)gap()
+                val s=state
+                if(s!=null&&s.phase==Phase.RUN){
+                    keepAwake()
+                    val t=now()
+                    if(t.ms-last>=15000)gap()
+                    val latest=state!!
+                    if(t.ms-latest.last>=2000)state=journal.append(latest.id,Op.TICK,t)
+                }
                 worker.postDelayed(this,2000)
             }
         }
@@ -142,9 +165,8 @@ class RunService:Service(),LocationListener {
         val s=state?:return@safe
         val t=now()
         if(s.phase!=Phase.RUN||p.elapsedRealtimeNanos<since||p.elapsedRealtimeNanos<=s.fixNs)return@safe
-        if(!p.hasAccuracy()||p.accuracy !in 0.01f..40f||t.ms-p.elapsedRealtimeNanos/1000000 !in 0L..10000L){
-            gap();return@safe
-        }
+        if(p.isMock||!p.hasAccuracy()||p.accuracy !in 0.01f..30f||
+            t.ms-p.elapsedRealtimeNanos/1000000 !in 0L..10000L||p.elapsedRealtimeNanos/1000000<s.last)return@safe
         state=journal.append(s.id,Op.FIX,t,Fix(p.elapsedRealtimeNanos,p.time,p.latitude,p.longitude,p.accuracy))
         last=t.ms
         if(s.gap)speaker?.cue("Wrócił sygnał GPS")

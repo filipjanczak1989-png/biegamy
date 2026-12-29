@@ -27,7 +27,8 @@ class Storage(ctx:Context):Db {
         try {return block().also{sql.setTransactionSuccessful()}} finally{sql.endTransaction()}
     }
     fun close()=sql.close()
-    @Synchronized fun journal(account:String):Journal {
+    companion object {private val keyLock=Any()}
+    fun journal(account:String):Journal = synchronized(keyLock) {
         val ks=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
         fun key(alias:String,algo:String,mode:Int):SecretKey {
             (ks.getKey(alias,null) as? SecretKey)?.let{return it}
@@ -40,7 +41,6 @@ class Storage(ctx:Context):Db {
         val mac=Mac.getInstance("HmacSHA256")
         mac.init(key("nr04.owner","HmacSHA256",KeyProperties.PURPOSE_SIGN))
         val owner=mac.doFinal(account.toByteArray()).joinToString(""){"%02x".format(it)}
-        return Journal(this,Seal(key("nr04.data","AES",KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)),owner)
+        Journal(this,Seal(key("nr04.data","AES",KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)),owner)
     }
 }
-fun now()=Stamp(SystemClock.elapsedRealtime(),System.currentTimeMillis())

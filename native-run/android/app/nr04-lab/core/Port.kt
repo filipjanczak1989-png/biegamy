@@ -7,7 +7,10 @@ class Port(private val journal:Journal,private val now:()->Stamp,private val vis
     fun capabilities()=setOf("gps","offline","lap","recovery","pending")
     fun getSessionState()=journal.current()
     fun getPendingSessions()=journal.pending()
-    fun getPendingEvents(id:String,after:Long)=journal.page(id,after)
+    internal fun getPendingEvents(id:String,after:Long):List<Event>{
+        require(journal.state(id).phase==Phase.PENDING)
+        return journal.page(id,after)
+    }
     fun startSession():State {check(visible());return journal.start(now())}
     private fun command(id:String,seq:Long,op:Op)=journal.append(id,op,now(),expected=seq)
     fun pauseSession(id:String,seq:Long)=command(id,seq,Op.PAUSE)
