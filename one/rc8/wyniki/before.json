@@ -225,14 +225,11 @@
   "przypadek": "E",
   "nr": 4,
   "pytanie": "Jakim tempem biegłam wczoraj?",
-  "pyta": "niejednoznaczne",
-  "calosc": "5:38",
-  "ruch": "brak pomiaru",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
   "odpowiedz": "Wczoraj: bieg, 8 km, 45:00, 5:38/km.",
-  "bledy": [
-   "podstawa: 5:38 bez nazwanej podstawy",
-   "brak pomiaru: odpowiedź nie mówi, że czasu w ruchu nie ma"
-  ]
+  "bledy": []
  },
  {
   "przypadek": "F",
@@ -277,14 +274,11 @@
   "przypadek": "F",
   "nr": 4,
   "pytanie": "Jakim tempem biegłam wczoraj?",
-  "pyta": "niejednoznaczne",
-  "calosc": "5:38",
-  "ruch": "brak pomiaru",
+  "pyta": "",
+  "calosc": "",
+  "ruch": "",
   "odpowiedz": "Wczoraj: bieg, 8 km, 45:00, 5:38/km.",
-  "bledy": [
-   "podstawa: 5:38 bez nazwanej podstawy",
-   "brak pomiaru: odpowiedź nie mówi, że czasu w ruchu nie ma"
-  ]
+  "bledy": []
  },
  {
   "przypadek": "G",
@@ -852,7 +846,7 @@
   "odpowiedz": "null",
   "bledy": [
    "brak: \"biegow\":2,\"metry\":15000,\"czas\":4950",
-   "brak: \"wRuchu\":\\{\"biegow\":1,\"metry\":10000,\"sekundy\":3000\\}"
+   "brak: \"wRuchu\":\\{\"biegow\":1,\"metry\":10000,\"czas\":3300,\"sekundy\":3000\\}"
   ]
  },
  {
