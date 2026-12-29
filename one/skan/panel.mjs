@@ -172,10 +172,14 @@ export function panel(root,przenies,inne=false){
     }
     const precyzyjne=['calkowiteCs','ruchCs'].some(k=>sport.precyzja[k]<100)||f.zmierzoneMm%1000>0
     if(f.charakter||f.miejsce||f.status||f.oficjalneCs!=null||f.nominalneMm!=null||precyzyjne){
+      const pokazCzas=k=>{
+        const t=zegarCs(f[k])
+        return sport.precyzja[k]===100?t.slice(0,-3):sport.precyzja[k]===10?t.slice(0,-1):t
+      }
       const opis=[f.charakter?.replaceAll('-',' '),f.miejsce==='bieznia-mechaniczna'?'bieżnia mechaniczna':f.miejsce,f.status,
         f.nominalneMm&&'nominalnie '+String(f.nominalneMm/1000).replace('.',',')+' m',f.zmierzoneMm&&'pomiar '+String(f.zmierzoneMm/1000).replace('.',',')+' m',
-        f.calkowiteCs&&'całość '+zegarCs(f.calkowiteCs),f.ruchCs&&'ruch '+zegarCs(f.ruchCs),
-        f.oficjalneCs&&'oficjalny na obrazie '+zegarCs(f.oficjalneCs)].filter(Boolean)
+        f.calkowiteCs&&'całość '+pokazCzas('calkowiteCs'),f.ruchCs&&'ruch '+pokazCzas('ruchCs'),
+        f.oficjalneCs&&'oficjalny na obrazie '+pokazCzas('oficjalneCs')].filter(Boolean)
       dodaj(wynik,'p','Do weryfikacji · '+opis.join(' · '))
       if(f.status==='DNS'||f.status==='DNF'||f.miejsce==='world'||f.miejsce==='bieznia-mechaniczna'||f.charakter==='zawody'||f.charakter==='start-treningowy'||f.oficjalneCs!=null||f.nominalneMm!=null||precyzyjne){
         for(const [k,x] of Object.entries(dane)){

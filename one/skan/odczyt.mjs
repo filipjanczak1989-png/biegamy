@@ -40,6 +40,8 @@ export function odczyt(tekst){
  for(const surowy of tekst.slice(0,20000).split(/\n/)){
   let s=norm(surowy).replace(/\s*:\s*/g,':')
   if(!s)continue
+  // Nominał organizatora nie jest drugim pomiarem GPS.
+  if(/^(?:dystans nominalny|race distance)\b/.test(s)){oczekuje=undefined;continue}
   if(oczekuje&&/^\d/.test(s))s=oczekuje+' '+s
   oczekuje=undefined
   if(/^(?:lap[s]?|split[s]?|miedzyczas[y]?|okrazenie|okrazenia)\b/.test(s))sekcja=true
