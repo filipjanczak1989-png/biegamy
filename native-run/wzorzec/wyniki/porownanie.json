@@ -1,0 +1,2935 @@
+{
+ "historyczny": "1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c",
+ "szkic": "9c5cd422d244a162a6a58cb71216ef648d7f18f3",
+ "podsumowanie": {
+  "scenariuszy": 132,
+  "zDystansem": 130,
+  "historyczny": {
+   "mediana": 0.01,
+   "najgorszy": 184.37,
+   "do1proc": 95,
+   "do3proc": 98,
+   "zlyCzas": 13
+  },
+  "szkic": {
+   "mediana": 0,
+   "najgorszy": 316.22,
+   "do1proc": 95,
+   "do3proc": 99,
+   "zlyCzas": 6
+  },
+  "wzorzec": {
+   "mediana": 0.01,
+   "najgorszy": 6.78,
+   "do1proc": 126,
+   "do3proc": 128,
+   "zlyCzas": 1
+  }
+ },
+ "wiersze": [
+  {
+   "id": "A01",
+   "grupa": "dystanse",
+   "opis": "marsz 1 km, czysty sygnał",
+   "prawdaM": 1000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A02",
+   "grupa": "dystanse",
+   "opis": "5 km na bieżni, czysty sygnał",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.02,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A03",
+   "grupa": "dystanse",
+   "opis": "10 km w parku, czysty sygnał",
+   "prawdaM": 10000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A04",
+   "grupa": "dystanse",
+   "opis": "półmaraton, czysty sygnał",
+   "prawdaM": 21097.5,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.01,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A05",
+   "grupa": "dystanse",
+   "opis": "maraton, czysty sygnał",
+   "prawdaM": 42195,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A06",
+   "grupa": "dystanse",
+   "opis": "50 km, czysty sygnał",
+   "prawdaM": 50000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A07",
+   "grupa": "dystanse",
+   "opis": "100 km, czysty sygnał",
+   "prawdaM": 100000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A08",
+   "grupa": "dystanse",
+   "opis": "marsz 1 km, szum 2 m i dryf 1 m",
+   "prawdaM": 1000,
+   "historyczny": {
+    "blad": 167.72,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 135.94,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.28,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A09",
+   "grupa": "dystanse",
+   "opis": "5 km na bieżni, szum 2 m i dryf 1 m",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 38.8,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 32.41,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.1,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A10",
+   "grupa": "dystanse",
+   "opis": "10 km w parku, szum 2 m i dryf 1 m",
+   "prawdaM": 10000,
+   "historyczny": {
+    "blad": 48.94,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 41.45,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.12,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A11",
+   "grupa": "dystanse",
+   "opis": "półmaraton, szum 2 m i dryf 1 m",
+   "prawdaM": 21097.5,
+   "historyczny": {
+    "blad": 52.74,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 44.57,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.1,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A12",
+   "grupa": "dystanse",
+   "opis": "maraton, szum 2 m i dryf 1 m",
+   "prawdaM": 42195,
+   "historyczny": {
+    "blad": 46.1,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 39.14,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.22,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A13",
+   "grupa": "dystanse",
+   "opis": "50 km, szum 2 m i dryf 1 m",
+   "prawdaM": 50000,
+   "historyczny": {
+    "blad": 68.1,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 56.33,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.25,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A14",
+   "grupa": "dystanse",
+   "opis": "100 km, szum 2 m i dryf 1 m",
+   "prawdaM": 100000,
+   "historyczny": {
+    "blad": 83.47,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 68.87,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.32,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "A15",
+   "grupa": "dystanse",
+   "opis": "100 km z dziesięcioma postojami po 90 s na punktach",
+   "prawdaM": 100000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 36000
+   }
+  },
+  {
+   "id": "B01",
+   "grupa": "trasy",
+   "opis": "sprint 3:00/km na bieżni, 2 km",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": -0.06,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.06,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.06,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B02",
+   "grupa": "trasy",
+   "opis": "koło o promieniu 100 m, 4:00/km",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.01,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B03",
+   "grupa": "trasy",
+   "opis": "kwartał ulic z narożnikami 90°, 5:00/km",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B04",
+   "grupa": "trasy",
+   "opis": "agrafka: nawrót o 180° co 500 m",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B05",
+   "grupa": "trasy",
+   "opis": "marsz po pętli parkowej",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B06",
+   "grupa": "trasy",
+   "opis": "zygzak: zakręt o 90° co 40 m, bieg (znane ograniczenie: cięcie zakrętów przy odczycie co sekundę)",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B07",
+   "grupa": "trasy",
+   "opis": "zygzak marszem",
+   "prawdaM": 1500,
+   "historyczny": {
+    "blad": -0.63,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -1.26,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.64,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B08",
+   "grupa": "trasy",
+   "opis": "ciasne koło o promieniu 20 m",
+   "prawdaM": 1000,
+   "historyczny": {
+    "blad": -0.12,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.12,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.13,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B09",
+   "grupa": "trasy",
+   "opis": "bardzo wolny marsz 20:00/km",
+   "prawdaM": 1000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "B10",
+   "grupa": "trasy",
+   "opis": "mały kwartał 100 m, 4:00/km",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C01",
+   "grupa": "szum",
+   "opis": "szum 1 m na bieżni",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 9.72,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 8.18,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.36,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C02",
+   "grupa": "szum",
+   "opis": "szum 2 m na kwartale",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 41.21,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 38.53,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -1.35,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C03",
+   "grupa": "szum",
+   "opis": "szum 3 m w parku",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 85.74,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 94.15,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.24,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C04",
+   "grupa": "szum",
+   "opis": "szum 5 m na prostej",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 100.89,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 174.45,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.13,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C05",
+   "grupa": "szum",
+   "opis": "szum 8 m na prostej",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 107.91,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 316.22,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.61,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C06",
+   "grupa": "szum",
+   "opis": "szum 5 m na bieżni",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 100.22,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 173.42,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.49,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C07",
+   "grupa": "szum",
+   "opis": "dryf 3 m w biegu",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 15.2,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 10.33,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.95,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "C08",
+   "grupa": "szum",
+   "opis": "dryf 3 m w marszu (znane ograniczenie: powolnego dryfu nie da się odróżnić od marszu)",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 79.73,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 35.31,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 3.41,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 80000
+   }
+  },
+  {
+   "id": "C09",
+   "grupa": "szum",
+   "opis": "las: trzy okna po 2 minuty z szumem 6 m i dokładnością 20 m",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 33.24,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 42.21,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.62,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "D01",
+   "grupa": "postoje",
+   "opis": "światła 30 s",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 2000
+   }
+  },
+  {
+   "id": "D02",
+   "grupa": "postoje",
+   "opis": "postój 2 minuty, szum 2 m",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 56.49,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 52.94,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.21,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 4000
+   }
+  },
+  {
+   "id": "D03",
+   "grupa": "postoje",
+   "opis": "pięć postojów po 20 s",
+   "prawdaM": 3600,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.04,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 10000
+   }
+  },
+  {
+   "id": "D04",
+   "grupa": "postoje",
+   "opis": "dziesięć minut stania z szumem 3 m i dryfem 3 m",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 181.46,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 157.82,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.14,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 14000
+   }
+  },
+  {
+   "id": "D05",
+   "grupa": "postoje",
+   "opis": "wiązanie buta 12 s",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.06,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 3000
+   }
+  },
+  {
+   "id": "D06",
+   "grupa": "postoje",
+   "opis": "zatrzymanie 5 s nie jest postojem",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -5000
+   }
+  },
+  {
+   "id": "D07",
+   "grupa": "postoje",
+   "opis": "minuta stania przed ruszeniem",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 2000
+   }
+  },
+  {
+   "id": "D08",
+   "grupa": "postoje",
+   "opis": "minuta stania przed zatrzymaniem zegara",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "D09",
+   "grupa": "postoje",
+   "opis": "marsz z postojem, szum 2 m",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 184.37,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 167.47,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.25,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 17000
+   }
+  },
+  {
+   "id": "D10",
+   "grupa": "postoje",
+   "opis": "czas ruchu to czas aktywny bez postoju",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 2000
+   }
+  },
+  {
+   "id": "E01",
+   "grupa": "sygnał",
+   "opis": "tunel 20 s na prostej",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -2.33,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.11,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 1000
+   }
+  },
+  {
+   "id": "E02",
+   "grupa": "sygnał",
+   "opis": "tunel 60 s na prostej",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -6.78,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -6.78,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.11,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 1000
+   }
+  },
+  {
+   "id": "E03",
+   "grupa": "sygnał",
+   "opis": "pięć minut bez sygnału",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": -20.07,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -20.07,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.07,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 1000
+   }
+  },
+  {
+   "id": "E04",
+   "grupa": "sygnał",
+   "opis": "jedenaście minut bez sygnału: niczego nie szacujemy",
+   "prawdaM": 2796.7,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.12,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 1000
+   }
+  },
+  {
+   "id": "E05",
+   "grupa": "sygnał",
+   "opis": "pierwszy odczyt dopiero po 40 s",
+   "prawdaM": 2866.7,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "E06",
+   "grupa": "sygnał",
+   "opis": "sygnał znika 30 s przed końcem i nie wraca",
+   "prawdaM": 2896.7,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.12,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 1000
+   }
+  },
+  {
+   "id": "E07",
+   "grupa": "sygnał",
+   "opis": "trzy tunele po 30 s",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": -6.2,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.2,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 3000
+   }
+  },
+  {
+   "id": "E08",
+   "grupa": "sygnał",
+   "opis": "tunel na łuku bieżni: prosta jest krótsza od drogi, niczego nie dopisujemy",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -4.57,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.74,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.85,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 1000
+   }
+  },
+  {
+   "id": "E09",
+   "grupa": "sygnał",
+   "opis": "postój w tunelu",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": -3.5,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -3.5,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.17,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -59000
+   }
+  },
+  {
+   "id": "E10",
+   "grupa": "sygnał",
+   "opis": "minuta odczytów o dokładności 40 m: to nie jest pomiar",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -6.78,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -6.78,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.11,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 1000
+   }
+  },
+  {
+   "id": "E11",
+   "grupa": "sygnał",
+   "opis": "wysoka zabudowa: cały bieg z dokładnością 20 m i szumem 6 m",
+   "prawdaM": 4000,
+   "historyczny": {
+    "blad": 104.21,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 160.36,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -2.41,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "F01",
+   "grupa": "skoki",
+   "opis": "pojedynczy odczyt 500 m obok",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "F02",
+   "grupa": "skoki",
+   "opis": "dwa odczyty z rzędu 300 m obok i powrót",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "F03",
+   "grupa": "skoki",
+   "opis": "odbiornik przeskakuje na stałe o 400 m: ślad przeniesiony, dystans nie",
+   "prawdaM": 2990,
+   "historyczny": {
+    "blad": -1.34,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "F04",
+   "grupa": "skoki",
+   "opis": "skok w czasie postoju",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 2000
+   }
+  },
+  {
+   "id": "F05",
+   "grupa": "skoki",
+   "opis": "dziesięć pojedynczych skoków",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.01,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "F06",
+   "grupa": "skoki",
+   "opis": "skok o 40 m (40 m/s) przy dobrym sygnale",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "F07",
+   "grupa": "skoki",
+   "opis": "odczyt 0,0 wstawiony w środek",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G01",
+   "grupa": "próbkowanie",
+   "opis": "odczyt co pół sekundy",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.02,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G02",
+   "grupa": "próbkowanie",
+   "opis": "odczyt co 2 s",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.08,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.08,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.09,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G03",
+   "grupa": "próbkowanie",
+   "opis": "odczyt co 4 s na kwartale",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.95,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.95,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.95,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G04",
+   "grupa": "próbkowanie",
+   "opis": "odczyt co 5 s z szumem 2 m",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 1.46,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 1.46,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.06,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G05",
+   "grupa": "próbkowanie",
+   "opis": "nieregularne odstępy 0,3–3 s",
+   "prawdaM": 4000,
+   "historyczny": {
+    "blad": 5.1,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 4.05,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.13,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G06",
+   "grupa": "próbkowanie",
+   "opis": "odczyty przychodzą paczkami co 5 s",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G07",
+   "grupa": "próbkowanie",
+   "opis": "co siódmy odczyt wysłany dwa razy z nowym numerem",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.02,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G08",
+   "grupa": "próbkowanie",
+   "opis": "co piąte zdarzenie dostarczone ponownie z tym samym numerem",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.02,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G09",
+   "grupa": "próbkowanie",
+   "opis": "odczyt co 8 s",
+   "prawdaM": 4000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "G10",
+   "grupa": "próbkowanie",
+   "opis": "odczyt co 12 s: każdy odstęp jest luką, cały dystans szacowany",
+   "prawdaM": 4000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "H01",
+   "grupa": "zegar",
+   "opis": "zegar ścienny przestawiony o godzinę do przodu",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "H02",
+   "grupa": "zegar",
+   "opis": "zegar ścienny cofnięty o godzinę",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "H03",
+   "grupa": "zegar",
+   "opis": "restart telefonu: 5 minut przerwy z czasu ściennego",
+   "prawdaM": 3996.7,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 301000,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 301000
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "H04",
+   "grupa": "zegar",
+   "opis": "proces zabity na 40 s",
+   "prawdaM": 2863.3,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 41000,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 4.77,
+    "czasMs": 41000
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "H05",
+   "grupa": "zegar",
+   "opis": "proces zabity w czasie postoju",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 61000,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 61000
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -59000
+   }
+  },
+  {
+   "id": "H06",
+   "grupa": "zegar",
+   "opis": "proces zabity dwa razy",
+   "prawdaM": 4693.3,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 92000,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 2.2,
+    "czasMs": 92000
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "H07",
+   "grupa": "zegar",
+   "opis": "restart i przestawiony zegar jednocześnie: przerwa nie może być ujemna",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -8.44,
+    "czasMs": -61000,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -7.11,
+    "czasMs": -61000
+   },
+   "wzorzec": {
+    "blad": -6.78,
+    "czasMs": -61000,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "I01",
+   "grupa": "pauza",
+   "opis": "pauza 60 s na stojąco",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.11,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.11,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -60000
+   }
+  },
+  {
+   "id": "I02",
+   "grupa": "pauza",
+   "opis": "dwie minuty marszu w pauzie się nie liczą",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.11,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.11,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "I03",
+   "grupa": "pauza",
+   "opis": "podwójna pauza i wznowienie bez pauzy niczego nie psują",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.11,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.11,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -60000
+   }
+  },
+  {
+   "id": "I04",
+   "grupa": "pauza",
+   "opis": "pauza w tunelu",
+   "prawdaM": 2866.7,
+   "historyczny": {
+    "blad": -0.12,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.12,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.23,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -38000
+   }
+  },
+  {
+   "id": "I05",
+   "grupa": "pauza",
+   "opis": "pauza od pierwszej sekundy",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -30000
+   }
+  },
+  {
+   "id": "J01",
+   "grupa": "okrążenia",
+   "opis": "okrążenie z ręki co 400 m na bieżni",
+   "prawdaM": 4000,
+   "historyczny": {
+    "blad": -0.03,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.03,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.03,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "J02",
+   "grupa": "okrążenia",
+   "opis": "okrążenie wciśnięte dwa razy w tej samej chwili liczy się raz",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.02,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "J03",
+   "grupa": "okrążenia",
+   "opis": "okrążenie w czasie pauzy jest pominięte",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -0.11,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.11,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -60000
+   }
+  },
+  {
+   "id": "K01",
+   "grupa": "trening",
+   "opis": "wzorcowy 2 km + 6 × 800 m po 3:56 z 400 m truchtu + 1 km, czysto",
+   "prawdaM": 9850,
+   "historyczny": {
+    "blad": -0.5,
+    "czasMs": -17550,
+    "uwagi": 12,
+    "wolniejsze": 12
+   },
+   "szkic": {
+    "blad": -0.04,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.04,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K02",
+   "grupa": "trening",
+   "opis": "wzorcowy z szumem 2 m",
+   "prawdaM": 9850,
+   "historyczny": {
+    "blad": -0.5,
+    "czasMs": -947550,
+    "uwagi": 52,
+    "wolniejsze": 9
+   },
+   "szkic": {
+    "blad": 40.33,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.26,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K03",
+   "grupa": "trening",
+   "opis": "wzorcowy przy odczycie co 4 s: próg między odczytami",
+   "prawdaM": 9850,
+   "historyczny": {
+    "blad": -0.5,
+    "czasMs": -18550,
+    "uwagi": 12,
+    "wolniejsze": 12
+   },
+   "szkic": {
+    "blad": -0.07,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.07,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K04",
+   "grupa": "trening",
+   "opis": "wzorcowy, minuta pauzy w trzecim powtórzeniu",
+   "prawdaM": 9850,
+   "historyczny": {
+    "blad": -0.5,
+    "czasMs": -18550,
+    "uwagi": 14,
+    "wolniejsze": 14
+   },
+   "szkic": {
+    "blad": -0.02,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": -60000
+   }
+  },
+  {
+   "id": "K05",
+   "grupa": "trening",
+   "opis": "wzorcowy, proces zabity na 40 s w drugim powtórzeniu: plan idzie dalej od miejsca przerwania",
+   "prawdaM": 9676.3,
+   "historyczny": {
+    "blad": -0.02,
+    "czasMs": 41000,
+    "uwagi": 24,
+    "wolniejsze": 24
+   },
+   "szkic": {
+    "blad": 1.78,
+    "czasMs": 41000
+   },
+   "wzorzec": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 5,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K06",
+   "grupa": "trening",
+   "opis": "na czas: 10 min + 8 × (60 s / 60 s) + 5 min",
+   "prawdaM": 5688,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.01,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K07",
+   "grupa": "trening",
+   "opis": "na dystans: 1 km + 3 × 1000 m z 200 m truchtu + 800 m",
+   "prawdaM": 5200,
+   "historyczny": {
+    "blad": -0.17,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.17,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.17,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K08",
+   "grupa": "trening",
+   "opis": "fartlek 6 × (2 min szybko / 1 min wolno)",
+   "prawdaM": 5292.3,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.01,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K09",
+   "grupa": "trening",
+   "opis": "podbiegi 8 × 200 m z 90 s zejścia, z wysokością",
+   "prawdaM": 5500,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K10",
+   "grupa": "trening",
+   "opis": "progresja 3 × 2 km, biegacz w zakresie: bez uwag",
+   "prawdaM": 6000,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 2,
+    "wolniejsze": 2
+   },
+   "szkic": {
+    "blad": -0.01,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K11",
+   "grupa": "trening",
+   "opis": "spokojny bieg 5 km z zakresem 5:30–6:10, biegacz po 5:50",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K12",
+   "grupa": "trening",
+   "opis": "bieg z marszem 10 × (4 min biegu / 1 min marszu)",
+   "prawdaM": 7087.2,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K13",
+   "grupa": "trening",
+   "opis": "marsz 3 km jako jeden odcinek",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K14",
+   "grupa": "trening",
+   "opis": "biegacz biegnie dalej po końcu planu: plan się kończy, trening nie",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": -33.22,
+    "czasMs": -299000,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "K15",
+   "grupa": "trening",
+   "opis": "bardzo wolna rozgrzewka 7:30 nie obciąża oceny pierwszego powtórzenia",
+   "prawdaM": 9850,
+   "historyczny": {
+    "blad": -0.5,
+    "czasMs": -17550,
+    "uwagi": 12,
+    "wolniejsze": 12
+   },
+   "szkic": {
+    "blad": -0.04,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.04,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L01",
+   "grupa": "komunikaty",
+   "opis": "cel 5:20–5:50, bieg po 4:10 przez 120 s: historyczny silnik ostrzegał sześć razy",
+   "prawdaM": 480,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 6,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 2,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L02",
+   "grupa": "komunikaty",
+   "opis": "cel 5:20–5:50, bieg po 5:33: cisza",
+   "prawdaM": 360.4,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L03",
+   "grupa": "komunikaty",
+   "opis": "cel 5:20–5:50, bieg po 6:40: informacja, nie polecenie",
+   "prawdaM": 300,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 6,
+    "wolniejsze": 6
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 2,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L04",
+   "grupa": "komunikaty",
+   "opis": "tempo skacze wokół granicy co 20 s: bez serii uwag",
+   "prawdaM": 939,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 15,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 1,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L05",
+   "grupa": "komunikaty",
+   "opis": "dziesięć minut za szybko: dwie uwagi, nie trzydzieści",
+   "prawdaM": 2222.2,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 30,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 2,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L06",
+   "grupa": "komunikaty",
+   "opis": "za szybko, potem powrót do zakresu: jedno potwierdzenie",
+   "prawdaM": 691.5,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 6,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 2,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L07",
+   "grupa": "komunikaty",
+   "opis": "za szybko i utrata sygnału: w tunelu o tempie nie mówimy",
+   "prawdaM": 1111.1,
+   "historyczny": {
+    "blad": -58.67,
+    "czasMs": 0,
+    "uwagi": 7,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -58.67,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 2,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L08",
+   "grupa": "komunikaty",
+   "opis": "sygnał zdrowotny w 30. sekundzie: o tempie już nie mówimy, pomiar trwa",
+   "prawdaM": 750,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 15,
+    "wolniejsze": 15
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 1,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L09",
+   "grupa": "komunikaty",
+   "opis": "nietypowe samopoczucie: nie informujemy o wolnym tempie, zwolnić wolno powiedzieć",
+   "prawdaM": 951.9,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 15,
+    "wolniejsze": 8
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 2,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L10",
+   "grupa": "komunikaty",
+   "opis": "cel niezatwierdzony: żadnych uwag o tempie",
+   "prawdaM": 800,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 10,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L11",
+   "grupa": "komunikaty",
+   "opis": "wolno przy dokładności 20 m: niepewny GPS nie jest powodem do uwagi",
+   "prawdaM": 500,
+   "historyczny": {
+    "blad": 148.73,
+    "czasMs": 0,
+    "uwagi": 10,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 74.88,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.21,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L12",
+   "grupa": "komunikaty",
+   "opis": "światła 40 s w biegu z celem: postój nie jest zbyt wolnym tempem",
+   "prawdaM": 716.4,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 4,
+    "wolniejsze": 4
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.04,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 3000
+   }
+  },
+  {
+   "id": "L13",
+   "grupa": "komunikaty",
+   "opis": "przyspieszenie na 8 s: za krótko na uwagę",
+   "prawdaM": 629,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 2,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L14",
+   "grupa": "komunikaty",
+   "opis": "dwadzieścia odcinków po 30 s, stale za szybko: uwaga nie częściej niż co minutę",
+   "prawdaM": 2400,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 30,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 10,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "L15",
+   "grupa": "komunikaty",
+   "opis": "kolejność zdarzeń wzorcowego treningu: start, przygotowania, interwały, koniec",
+   "prawdaM": 9850,
+   "historyczny": {
+    "blad": -0.5,
+    "czasMs": -17550,
+    "uwagi": 12,
+    "wolniejsze": 12
+   },
+   "szkic": {
+    "blad": -0.04,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.04,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "M01",
+   "grupa": "wysokość",
+   "opis": "płasko z szumem wysokości 2 m: przewyższenie bliskie zera",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "M02",
+   "grupa": "wysokość",
+   "opis": "100 m w górę i 100 m w dół",
+   "prawdaM": 4000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "M03",
+   "grupa": "wysokość",
+   "opis": "dziesięć pagórków po 10 m",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "M04",
+   "grupa": "wysokość",
+   "opis": "wysokość o dokładności 40 m: nie liczymy przewyższeń",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "N01",
+   "grupa": "czujniki",
+   "opis": "tętno 150 przez cały bieg",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "N02",
+   "grupa": "czujniki",
+   "opis": "pasek tętna gubi połowę odczytów: średnia tylko z czasu z odczytem",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "N03",
+   "grupa": "czujniki",
+   "opis": "kadencja 172, tętno rośnie liniowo 120→160",
+   "prawdaM": 3000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "N04",
+   "grupa": "czujniki",
+   "opis": "tętno 300 jest błędem czujnika, a brak czujnika to brak danych",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "O01",
+   "grupa": "skrajności",
+   "opis": "bieżnia mechaniczna: ani jednego odczytu",
+   "prawdaM": 0,
+   "historyczny": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": null,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "O02",
+   "grupa": "skrajności",
+   "opis": "pięć minut stania z szumem 2 m",
+   "prawdaM": 0,
+   "historyczny": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": null,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "O03",
+   "grupa": "skrajności",
+   "opis": "trening trzysekundowy",
+   "prawdaM": 10,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "O05",
+   "grupa": "tempo",
+   "opis": "bieg narastający 6:00→4:00: międzyczasy kilometrów",
+   "prawdaM": 7100,
+   "historyczny": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": -0.01,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.01,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "O06",
+   "grupa": "tempo",
+   "opis": "druga połowa szybsza: średnie i ostatnie tempo",
+   "prawdaM": 5000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "O07",
+   "grupa": "tempo",
+   "opis": "tempo chwilowe w trakcie biegu po 4:30",
+   "prawdaM": 2000,
+   "historyczny": {
+    "blad": 7.94,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 7.44,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.18,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "O08",
+   "grupa": "tempo",
+   "opis": "tempo chwilowe po zatrzymaniu znika, zamiast rosnąć w nieskończoność",
+   "prawdaM": 1000,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  }
+ ]
+}

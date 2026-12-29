@@ -72,7 +72,7 @@ const prog=(s,p)=>Math.max(P.krokMin,Math.max(s.kotwica.dokl,p.dokl)/2,P.krokSzu
 const cieciwa=(s,d,a,b)=>Math.sqrt(Math.max(0,d*d-s.szum2*(1/a.n+1/b.n-2*Math.max(0,a.i-b.i+b.n)/(a.n*b.n))))
 // Położenie do pomiaru: przy czystym sygnale sam odczyt, przy zaszumionym średnia z ostatnich odczytów (i średnia ich czasów).
 function srodek(s){
-  const l=szum(s)>=P.usrednianieOd?s.swieze:s.swieze.slice(-1),n=l.length,sr=k=>l.reduce((x,p)=>x+p[k],0)/n
+  const l=s.szum2>=P.usrednianieOd**2?s.swieze:s.swieze.slice(-1),n=l.length,sr=k=>l.reduce((x,p)=>x+p[k],0)/n
   return {lat:sr('lat'),lon:sr('lon'),a:sr('a'),dokl:Math.max(...l.map(p=>p.dokl)),n,i:s.licznik.przyjete}
 }
 const powiedz=(s,kod,dane)=>s.komunikaty.push({t:s.t,a:s.aktywny,kod,...(dane?{dane}:{})})
@@ -125,13 +125,14 @@ function droga(s,od,q,przez){
 // Domknięcie śladu: kawałek od kotwicy do ostatniego dobrego odczytu wchodzi do pomiaru przed luką, pauzą, okrążeniem i końcem.
 // Przy zaszumionym sygnale kawałek krótszy od połowy progu szumu jest drżeniem, nie drogą.
 function domknij(s){
-  if(!s.ostatnia||s.postoj||s.srodek.a===s.kotwica.a)return
+  if(!s.ostatnia||s.postoj||s.ostatnia.a===s.kotwica.a)return
   const q=s.srodek
-  if(odleglosc(s.kotwica,q)<P.krokSzum/2*szum(s)/Math.sqrt(q.n))return
-  const przyrost=droga(s,s.kotwica,q,s.lamana)
+  if(odleglosc(s.kotwica,q)<P.krokSzum/2*Math.sqrt(s.szum2/q.n))return
+  // Średnia z ostatnich odczytów jest o ułamek sekundy za biegaczem; ostatni kawałek prowadzi do samego odczytu.
+  const p=s.ostatnia,przyrost=droga(s,s.kotwica,p,q.n>1?[...s.lamana,q]:s.lamana)
   if(przyrost>0){
-    dopisz(s,przyrost,q.a,ruch(s)-s.odProbkiRuch-(s.ostatnia.a-q.a),false)
-    s.kotwica=q;s.lamana=[];s.lamanaD=0;s.dPop=0;s.odRuchu=s.odProbkiRuch
+    dopisz(s,przyrost,p.a,ruch(s)-s.odProbkiRuch,false)
+    s.kotwica=p;s.lamana=[];s.lamanaD=0;s.dPop=0;s.odRuchu=s.odProbkiRuch
   }
 }
 function przerwijSlad(s){
@@ -176,7 +177,7 @@ function polozenie(s,e){
   l.odczytow++;s.odczytA=s.aktywny
   if(e.lat===0&&e.lon===0){l.bledne++;return}
   if(e.dokl>P.doklMax){l.slabe++;return}
-  const p={lat:e.lat,lon:e.lon,dokl:e.dokl,a:s.aktywny,predkosc:e.predkosc??null}
+  const p={lat:e.lat,lon:e.lon,dokl:e.dokl,a:s.aktywny,predkosc:e.predkosc??null,n:1,i:l.przyjete+1}
   const przyjmij=()=>{
     l.przyjete++;s.trzecia=s.przedostatnia;s.przedostatnia=s.ostatnia;s.ostatnia=p;s.kandydaci=[];s.swieze=[...s.swieze.filter(x=>x.a>=p.a-P.usrednianieMs).slice(-2),p];s.srodek=srodek(s);s.odProbkiRuch=s.odProbkiPostoj=0;s.odA=p.a
     if(s.brakZgloszony){powiedz(s,'sygnal-wrocil');s.brakZgloszony=false}

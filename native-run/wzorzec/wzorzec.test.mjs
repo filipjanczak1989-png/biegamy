@@ -120,3 +120,11 @@ test('adapter RC XI: sześć pól, cel bez końców odcinków, pauza, restart, s
   assert.deepEqual(plan.ends.map(x=>Math.round(x/1000)),[100,233,300])
   assert.ok(przebiegNaZdarzenia({points:prosty(10,3),controls:[],plan:[],target:null}).zd.every((e,i)=>e.nr===i+1))
 })
+test('porównanie silników: wzorzec zgadza się sam ze sobą, a różnicę w dystansie, czasie i komunikatach widać',async()=>{
+  const {dzienniki,roznice}=await import('./porownaj-silniki.mjs'),l=dzienniki()
+  assert.ok(l.length>=150,'dzienników: '+l.length)
+  const d=l.find(x=>x.nazwa.startsWith('K01')),w=licz(d.zd),inny=structuredClone(w)
+  assert.deepEqual(roznice(w,licz(d.zd)),[])
+  inny.stan.metryZmierzone+=40;inny.stan.czasAktywnyMs+=1000;inny.komunikaty.push('za-szybko');inny.stan.odcinki.pop()
+  assert.deepEqual(roznice(w,inny).map(x=>x.split(':')[0]),['czasAktywnyMs','metryZmierzone','odcinki.length','odcinki.12.czasAktywnyMs','odcinki.12.metry','komunikat'])
+})
