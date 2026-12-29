@@ -123,7 +123,9 @@ async function mojaKopia(api,store=localStorage){
 }
 // Po odmowie usuwamy wyłącznie odczucia właściciela, także z porzuconych kart.
 async function usunOdczucia(k,store){
-  for(const id of await miejsca(k.kod,k.owner,store)){
+  // Aktywny formularz zapisuje swoją zmianę sam, ze swoim numerem wersji.
+  const kopie={miejsca:()=>miejsca(k.kod,k.owner,store)}
+  for(const id of await porzucone(kopie)){
     const cel=await sejf(k.kod,k.owner,store,Date.now,id)
     let dane
     try{dane=await cel.czytaj()}catch{continue}
@@ -272,7 +274,8 @@ export function szkic(pole,pola,api){
   formularze.set(pole,(wlaczone,cofnieto)=>{
     if(cofnieto){
       zgoda(false)
-      if(pola[7])pola[7].dispatchEvent(new Event('input',{bubbles:true}))
+      if(czeka?.pola.length>=9)czeka.pola[7]=czeka.pola[8]=''
+      if(pola[7]&&zmiana)pola[7].dispatchEvent(new Event('input',{bubbles:true}))
       return
     }
     if(wlaczone)return bezKopii()
