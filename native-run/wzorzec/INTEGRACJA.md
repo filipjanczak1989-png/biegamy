@@ -23,7 +23,7 @@ Wzorzec i silnik w Kotlinie mają dawać te same liczby z tych samych zdarzeń. 
 ```bash
 node native-run/kontrakt/sprawdz.mjs <polecenie silnika>           # 16 wektorów kontraktu
 node native-run/wzorzec/sprawdz-nr01.mjs <polecenie silnika>       # 15 wektorów z wynikiem policzonym ręcznie
-node native-run/wzorzec/porownaj-silniki.mjs <polecenie silnika>   # 158 dzienników, pole po polu ze wzorcem
+node native-run/wzorzec/porownaj-silniki.mjs <polecenie silnika>   # 178 dzienników, pole po polu ze wzorcem
 ```
 
 Polecenie silnika czyta dziennik ze standardowego wejścia i wypisuje `{"stan":{…},"komunikaty":[…]}`.
@@ -52,7 +52,9 @@ Tego symulacja nie pokaże. Każdy punkt to nagranie dziennika `native-run-v1` i
 1. Bieżnia 400 m, pierwszy tor, 10 okrążeń: dystans wobec 4000 m, okrążenia z ręki wobec 400 m. Osobno telefon w ręce, na ramieniu, w kieszeni.
 2. Prosta o znanej długości (atestowana trasa albo odcinek z mapy geodezyjnej), bieg i marsz.
 3. Rzeczywisty szum: czy reszty trzeciej różnicy z prawdziwego odbiornika dają szum zgodny z rozrzutem na postoju. Jeśli odbiornik sam wygładza położenia, zmierzony szum będzie zaniżony i próg ruchu za niski.
-4. Dryf na postoju: 10 minut stania pod gołym niebem, przy ścianie budynku i pod drzewami. Ile metrów nabija.
+4. Dryf na postoju: 10 i 30 minut leżenia telefonu pod gołym niebem, przy ścianie budynku, pod drzewami i w kieszeni stojącego człowieka. Ile metrów nabija,
+   jaka jest ocena jakości, ile wynosi `dryfPostoju` wobec zgłaszanej dokładności. Symulacja zakłada dryf, który wymyśliłem; telefon pokaże prawdziwy.
+   Osobno: bardzo wolny marsz (0,8 m/s) po odmierzonej prostej, ruszenie po kilku minutach stania, przejścia po 10 i 25 m między postojami, wahadło z nawrotem w miejscu.
 5. Zgłaszana dokładność wobec rzeczywistej: czy 68 % odczytów mieści się w promieniu, który podaje telefon.
 6. Tunel albo przejście podziemne o znanej długości: długość luki, szacunek, komunikaty.
 7. Las i wysoka zabudowa: udział `metryOgraniczone`, ocena jakości, błąd wobec trasy z mapy.

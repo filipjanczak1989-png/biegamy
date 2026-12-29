@@ -2,27 +2,27 @@
  "historyczny": "1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c",
  "szkic": "9c5cd422d244a162a6a58cb71216ef648d7f18f3",
  "podsumowanie": {
-  "scenariuszy": 132,
-  "zDystansem": 130,
+  "scenariuszy": 152,
+  "zDystansem": 145,
   "historyczny": {
    "mediana": 0.01,
-   "najgorszy": 184.37,
-   "do1proc": 95,
-   "do3proc": 98,
+   "najgorszy": 500.29,
+   "do1proc": 97,
+   "do3proc": 100,
    "zlyCzas": 14
   },
   "szkic": {
    "mediana": 0.01,
    "najgorszy": 316.22,
-   "do1proc": 95,
-   "do3proc": 99,
+   "do1proc": 97,
+   "do3proc": 105,
    "zlyCzas": 6
   },
   "wzorzec": {
-   "mediana": 0.01,
+   "mediana": 0,
    "najgorszy": 6.78,
-   "do1proc": 126,
-   "do3proc": 128,
+   "do1proc": 136,
+   "do3proc": 144,
    "zlyCzas": 1
   }
  },
@@ -197,7 +197,7 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": 0.28,
+    "blad": 0.36,
     "czasMs": 0,
     "uwagi": 0,
     "postojeMs": 0
@@ -351,10 +351,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.02,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 36000
+    "postojeMs": 9000
    }
   },
   {
@@ -747,10 +747,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": 3.41,
+    "blad": 2.4,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 80000
+    "postojeMs": 14000
    }
   },
   {
@@ -794,7 +794,7 @@
     "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 2000
+    "postojeMs": 0
    }
   },
   {
@@ -813,10 +813,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.21,
+    "blad": -0.22,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 4000
+    "postojeMs": 0
    }
   },
   {
@@ -835,10 +835,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.04,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 10000
+    "postojeMs": 0
    }
   },
   {
@@ -857,10 +857,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": 0.14,
+    "blad": 1.44,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 14000
+    "postojeMs": 8000
    }
   },
   {
@@ -879,10 +879,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.06,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 3000
+    "postojeMs": 0
    }
   },
   {
@@ -926,7 +926,7 @@
     "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 2000
+    "postojeMs": 0
    }
   },
   {
@@ -967,10 +967,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.25,
+    "blad": -0.26,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 17000
+    "postojeMs": 14000
    }
   },
   {
@@ -992,7 +992,7 @@
     "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 2000
+    "postojeMs": 0
    }
   },
   {
@@ -1011,10 +1011,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.11,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 1000
+    "postojeMs": 0
    }
   },
   {
@@ -1033,10 +1033,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.11,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 1000
+    "postojeMs": 0
    }
   },
   {
@@ -1055,10 +1055,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.07,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 1000
+    "postojeMs": 0
    }
   },
   {
@@ -1077,10 +1077,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.12,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 1000
+    "postojeMs": 0
    }
   },
   {
@@ -1121,10 +1121,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.12,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 1000
+    "postojeMs": 0
    }
   },
   {
@@ -1143,10 +1143,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.2,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 3000
+    "postojeMs": 0
    }
   },
   {
@@ -1165,10 +1165,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.85,
+    "blad": -0.74,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 1000
+    "postojeMs": 0
    }
   },
   {
@@ -1187,10 +1187,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.17,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": -59000
+    "postojeMs": -60000
    }
   },
   {
@@ -1209,10 +1209,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.11,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 1000
+    "postojeMs": 0
    }
   },
   {
@@ -1322,7 +1322,7 @@
     "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 2000
+    "postojeMs": 0
    }
   },
   {
@@ -1718,7 +1718,7 @@
     "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": -59000
+    "postojeMs": -61000
    }
   },
   {
@@ -1847,10 +1847,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.23,
+    "blad": -0.12,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": -38000
+    "postojeMs": -60000
    }
   },
   {
@@ -2529,10 +2529,10 @@
     "czasMs": 0
    },
    "wzorzec": {
-    "blad": -0.04,
+    "blad": 0,
     "czasMs": 0,
     "uwagi": 0,
-    "postojeMs": 3000
+    "postojeMs": 1000
    }
   },
   {
@@ -2775,6 +2775,446 @@
     "czasMs": 0,
     "uwagi": 0,
     "postojeMs": 0
+   }
+  },
+  {
+   "id": "P01",
+   "grupa": "dryf",
+   "opis": "10 minut stania, dokładność 8 m, dryf 3,5 m",
+   "prawdaM": 0,
+   "historyczny": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": null,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P02",
+   "grupa": "dryf",
+   "opis": "30 minut stania, dokładność 3 m, dryf 3 m",
+   "prawdaM": 0,
+   "historyczny": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": null,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P03",
+   "grupa": "dryf",
+   "opis": "10 minut stania, dokładność 5 m, dryf 3 m o czasie korelacji 60 s",
+   "prawdaM": 0,
+   "historyczny": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": null,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P04",
+   "grupa": "dryf",
+   "opis": "10 minut stania, dokładność 4 m, szybki dryf 2 m (5 s)",
+   "prawdaM": 0,
+   "historyczny": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": null,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P05",
+   "grupa": "dryf",
+   "opis": "30 minut stania, dokładność 8 m, dryf 5 m",
+   "prawdaM": 0,
+   "historyczny": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": null,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": null,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P06",
+   "grupa": "dryf",
+   "opis": "bardzo wolny marsz 0,8 m/s, czysty sygnał",
+   "prawdaM": 480,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P07",
+   "grupa": "dryf",
+   "opis": "bardzo wolny marsz 0,8 m/s, szum 1 m",
+   "prawdaM": 480,
+   "historyczny": {
+    "blad": 138.5,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 67.14,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.3,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P08",
+   "grupa": "dryf",
+   "opis": "bardzo wolny marsz 0,8 m/s, dryf 0,9 m (6 s)",
+   "prawdaM": 480,
+   "historyczny": {
+    "blad": 40.31,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 9.64,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.52,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 12000
+   }
+  },
+  {
+   "id": "P09",
+   "grupa": "dryf",
+   "opis": "marsz 1 m/s po bieżni, dryf 0,9 m (6 s)",
+   "prawdaM": 600,
+   "historyczny": {
+    "blad": 26.97,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 7.16,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 1.59,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P10",
+   "grupa": "dryf",
+   "opis": "marsz 0,75 m/s, dryf 1 m (6 s): dystans mimo fałszywych postojów",
+   "prawdaM": 450,
+   "historyczny": {
+    "blad": 51.24,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 12.04,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.02,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 80000
+   }
+  },
+  {
+   "id": "P11",
+   "grupa": "dryf",
+   "opis": "pięć minut stania, potem marsz 0,8 m/s",
+   "prawdaM": 240,
+   "historyczny": {
+    "blad": 115.6,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 2.49,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.39,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 3000
+   }
+  },
+  {
+   "id": "P12",
+   "grupa": "dryf",
+   "opis": "pięć minut stania z dryfem 1,5 m, potem marsz 0,8 m/s",
+   "prawdaM": 240,
+   "historyczny": {
+    "blad": 152.63,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 10.96,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 2.31,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 5000
+   }
+  },
+  {
+   "id": "P13",
+   "grupa": "dryf",
+   "opis": "pięć razy: postój 90 s i 25 m marszem",
+   "prawdaM": 125,
+   "historyczny": {
+    "blad": 309.27,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 1.71,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.48,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 26000
+   }
+  },
+  {
+   "id": "P14",
+   "grupa": "dryf",
+   "opis": "sześć razy: postój minuta i 10 m truchtem",
+   "prawdaM": 60,
+   "historyczny": {
+    "blad": 500.29,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 1.26,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.52,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 13000
+   }
+  },
+  {
+   "id": "P15",
+   "grupa": "dryf",
+   "opis": "bieg, trzy minuty stania z dryfem 3,5 m, bieg",
+   "prawdaM": 1260,
+   "historyczny": {
+    "blad": 27.43,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 5.19,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 1.56,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 2000
+   }
+  },
+  {
+   "id": "P16",
+   "grupa": "dryf",
+   "opis": "osiem razy 50 s biegu i 30 s stania, dryf 1,5 m",
+   "prawdaM": 1120.4,
+   "historyczny": {
+    "blad": 22.42,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 6.03,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.53,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 8000
+   }
+  },
+  {
+   "id": "P17",
+   "grupa": "dryf",
+   "opis": "wahadło 60 m, dziesięć nawrotów, czysty sygnał",
+   "prawdaM": 600,
+   "historyczny": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 0,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P18",
+   "grupa": "dryf",
+   "opis": "wahadło 60 m, dziesięć nawrotów, szum 1 m",
+   "prawdaM": 600,
+   "historyczny": {
+    "blad": 12.13,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 9.42,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -2.16,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P19",
+   "grupa": "dryf",
+   "opis": "wahadło 150 m, dryf 1,5 m (3 s) i szum 0,5 m",
+   "prawdaM": 1800,
+   "historyczny": {
+    "blad": 12.36,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 10.27,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": 0.72,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 0
+   }
+  },
+  {
+   "id": "P20",
+   "grupa": "dryf",
+   "opis": "wahadło 60 m z postojem 20 s na każdym końcu",
+   "prawdaM": 600,
+   "historyczny": {
+    "blad": 26.43,
+    "czasMs": 0,
+    "uwagi": 0,
+    "wolniejsze": 0
+   },
+   "szkic": {
+    "blad": 2.65,
+    "czasMs": 0
+   },
+   "wzorzec": {
+    "blad": -0.74,
+    "czasMs": 0,
+    "uwagi": 0,
+    "postojeMs": 18000
    }
   },
   {

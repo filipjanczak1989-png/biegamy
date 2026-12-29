@@ -27,6 +27,8 @@ const luk=(sx,sy,r,od,kat,krok=.25)=>{const n=Math.max(2,Math.ceil(Math.abs(kat)
 export const TRASY={
   // Prosta na północ: długość po południku jest dokładna na kuli.
   prosta:(metry=100000)=>trasa([[0,0],[0,metry]]),
+  // Wahadło: tam i z powrotem po tej samej prostej, nawrót w miejscu.
+  wahadlo:(metry=60,ile=40)=>trasa(Array.from({length:ile+1},(_,i)=>[i%2?metry:0,0])),
   // Bieżnia 400 m: dwie proste po 84,39 m i dwa łuki o promieniu 36,80 m (linia pomiaru pierwszego toru).
   stadion:()=>trasa([...luk(42.195,36.8,36.8,-Math.PI/2,Math.PI),...luk(-42.195,36.8,36.8,Math.PI/2,Math.PI)],true),
   kolo:(r=100)=>trasa(luk(0,r,r,-Math.PI/2,2*Math.PI).slice(0,-1),true),

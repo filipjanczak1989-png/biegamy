@@ -20,13 +20,14 @@ export const PROGI=Object.freeze({
   lagiSzumu:[4,8],       // szum skorelowany w czasie (dryf) widać dopiero w trzeciej różnicy odczytów odległych o tyle próbek
   oknoKorelacji:60,      // z tylu reszt na każdy odstęp
   korelacjaOd:2,         // dryf uznajemy za zmierzony, gdy wariancja na dłuższym odstępie przekracza tyle razy wariancję sąsiednich odczytów
-  oknoDryfuM:20,         // m; dryf oceniamy tylko na oknach nie dłuższych niż tyle
+  oknoDryfuM:25,         // m; dryf oceniamy tylko na oknach nie dłuższych niż tyle
   dryfMax:.7,            // dryf przyjęty do rachunku najwyżej tyle zgłaszanej dokładności (odchylenie na oś)
   korelacjaMnoznik:2.5,  // wariancja różnicy dwóch położeń wobec wariancji z trzeciej różnicy (rachunek w ALGORYTMY.md)
   ruszenieDaleko:2,      // koniec postoju potwierdza oddalenie o tyle promieni postoju…
   ruszenieOsiadlMs:20000,// …albo pozostanie poza promieniem przez tyle
+  nawrotSzum:.75,        // nawrót: najdalszy z dwóch–trzech odczytów przy czubku jest zawyżony średnio o tyle odchyleń szumu
+  ruszenieWsteczMs:10000, // ruszenie liczymy od ostatniego odczytu przy środku postoju, o ile nie jest starszy niż tyle od ostatniego odczytu w promieniu
   rozrzutPostoju:3,      // promień postoju to co najmniej tyle odchyleń odczytów zebranych na tym postoju
-  szczytZysk:4,          // nawrót: najdalszy odczyt wchodzi do drogi, gdy wydłuża ją o więcej niż tyle odchyleń szumu
   predkoscDryfu:.5,      // m/s; po chwili bez ruchu oddalanie wolniejsze niż tyle czeka na potwierdzenie
   postojZapasMs:2500,    // zapas na opóźnienie średniej i potwierdzenia, zanim brak przesunięcia uznamy za postój
   dryfOd:1.5,            // m; rozrzut odczytów na postoju, od którego jakość jest ograniczona
@@ -64,7 +65,7 @@ export function odleglosc(a,b){
 const wektor=(a,b)=>[(b.lon-a.lon)*RAD*P.promien*Math.cos((a.lat+b.lat)/2*RAD),(b.lat-a.lat)*RAD*P.promien]
 export function nowy(){
   return {stan:'nowa',nr:0,t:0,aktywny:0,plan:null,czujniki:{tetno:{suma:0,ms:0,max:null,ost:null,odA:0},kadencja:{suma:0,ms:0,max:null,ost:null,odA:0}},
-    m:0,szac:0,ograniczone:0,ostatnia:null,przedostatnia:null,trzecia:null,wPauzie:null,swieze:[],srodek:null,kotwica:null,lamana:[],lamanaD:0,stoi:null,oknoOd:0,okrCzeka:null,pauzaT:null,dPop:0,kandydaci:[],reszty:[],szum2:0,hist:[],resztyK:{},szumK:{},lagMs:{},bliskoA:null,bliskoD:0,szczyt:null,dryfPostoju:0,ruszeniaOdrzucone:0,wolneOdrzucone:0,
+    m:0,szac:0,ograniczone:0,ostatnia:null,przedostatnia:null,trzecia:null,wPauzie:null,swieze:[],srodek:null,kotwica:null,lamana:[],lamanaD:0,stoi:null,oknoOd:0,okrCzeka:null,pauzaT:null,dPop:0,kandydaci:[],reszty:[],szum2:0,hist:[],resztyK:{},szumK:{},lagMs:{},bliskoA:null,bliskoD:0,kier:null,wyprz:0,dryfPostoju:0,ruszeniaOdrzucone:0,wolneOdrzucone:0,
     odczytA:null,odA:0,lukaOtwarta:false,brakZgloszony:false,luki:0,lukiSzacowane:0,lukiBezSzacunku:0,przeskoki:0,
     postoje:0,bezPomiaru:0,odRuchu:0,odProbkiRuch:0,odProbkiPostoj:0,postoj:false,postojow:0,
     slad:[[0,0]],kotwicaA:0,kotwicaRuch:0,ostatniaLukaA:null,
@@ -156,8 +157,30 @@ function droga(s,od,q,przez){
 }
 // Domknięcie śladu: kawałek od kotwicy do ostatniego dobrego odczytu wchodzi do pomiaru przed luką, pauzą, okrążeniem i końcem.
 // Przy zaszumionym sygnale kawałek krótszy od połowy progu szumu jest drżeniem, nie drogą.
+// Kiedy zaczęło się ruszenie z postoju i ile czasu postoju trzeba oddać ruchowi. Ruch zaczął się po ostatnim odczycie przy środku postoju;
+// gdy takiego dawno nie było (środek leżał z boku), po ostatnim odczycie wewnątrz promienia. Oddajemy dokładnie tyle, ile od tej chwili
+// przybyło postoju: czas bez pomiaru w środku postoju nie był postojem i nie staje się ruchem.
+function ruszenieOd(s,k){
+  const zR=k.wR!==null&&!(k.wA!==null&&k.wR-k.wA<=P.ruszenieWsteczMs),a=zR?k.wR:k.wA,p=zR?k.wRP:k.wP
+  const caly=Math.max(0,s.postoje-k.odP)
+  return a===null||a<k.odA?[k.odA,caly]:[a,Math.min(caly,Math.max(0,s.postoje-p))]
+}
 function domknij(s){
-  if(s.postoj){ogonPostoju(s);return}
+  if(s.postoj){
+    // Trening kończy się w trakcie odchodzenia z miejsca postoju: liczymy je, gdy oddalenie jest wyraźne i szybsze niż dryf.
+    const k=s.stoi,q=s.srodek,c={...stoiSrodek(k),dokl:s.kotwica.dokl,a:s.kotwica.a,n:k.n,i:-1e9},d=odleglosc(c,q),[odA,oddaj]=ruszenieOd(s,k)
+    const odchodzi=k.wyj?.pozaA!=null&&q.a>odA&&d>=P.predkoscDryfu*(q.a-odA)/1000
+    const zOgonem=ogonPostoju(s)
+    if(odchodzi){
+      const od=zOgonem?c:k.pocz,przyrost=cieciwa(s,odleglosc(od,q),od,q)
+      s.postoje-=oddaj;s.kotwicaA=odA;s.kotwicaRuch=ruch(s)-oddaj
+      s.odProbkiRuch+=s.odProbkiPostoj;s.odProbkiPostoj=0
+      s.postoj=false;s.stoi=null
+      dopisz(s,przyrost,q.a,ruch(s)-Math.min(oddaj,s.aktywny-q.a),false)
+      s.kotwica=q;s.lamana=[];s.lamanaD=0;s.dPop=0;s.odRuchu=s.aktywny-q.a
+    }
+    return
+  }
   if(!s.ostatnia||s.ostatnia.a===s.kotwica.a)return
   const q=s.srodek
   if(odleglosc(s.kotwica,q)<P.krokSzum/2*Math.sqrt(s.szum2/q.n+korelacja(s,q.a-s.kotwica.a)/2))return
@@ -165,7 +188,7 @@ function domknij(s){
   const p=s.ostatnia,przyrost=droga(s,s.kotwica,p,q.n>1?[...s.lamana,q]:s.lamana)
   if(przyrost>0){
     dopisz(s,przyrost,p.a,ruch(s)-s.odProbkiRuch,false)
-    s.kotwica=p;s.lamana=[];s.lamanaD=0;s.szczyt=null;s.dPop=0;s.odRuchu=s.odProbkiRuch
+    s.kotwica=p;s.lamana=[];s.lamanaD=0;s.dPop=0;s.odRuchu=s.odProbkiRuch
   }
 }
 // Dojście do miejsca postoju: kawałek od ostatniego przesunięcia do środka postoju był krótszy niż próg ruchu, ale biegacz go przebył.
@@ -180,7 +203,7 @@ function ogonPostoju(s){
   return jest
 }
 function przerwijSlad(s){
-  s.ostatnia=s.przedostatnia=s.trzecia=s.kotwica=s.srodek=s.stoi=s.okrCzeka=s.bliskoA=null;s.swieze=[];s.hist=[];s.lamana=[];s.lamanaD=0;s.szczyt=null;s.kandydaci=[];s.dPop=0;s.postoj=false;s.odRuchu=s.odProbkiRuch=s.odProbkiPostoj=0
+  s.ostatnia=s.przedostatnia=s.trzecia=s.kotwica=s.srodek=s.stoi=s.okrCzeka=s.bliskoA=s.kier=null;s.wyprz=0;s.swieze=[];s.hist=[];s.lamana=[];s.lamanaD=0;s.kandydaci=[];s.dPop=0;s.postoj=false;s.odRuchu=s.odProbkiRuch=s.odProbkiPostoj=0
   s.odA=s.aktywny;s.odczytA=null;s.lukaOtwarta=false;s.brakZgloszony=false;s.slad=[[s.aktywny,razem(s)]];s.kotwicaA=s.aktywny;s.kotwicaRuch=ruch(s);s.oknoOd=s.aktywny
 }
 // Szum położenia mierzymy na danych. Z czterech równo odległych odczytów bierzemy trzecią różnicę: znosi ruch po prostej i po łuku,
@@ -234,6 +257,24 @@ function wysokosc(s,e){
   }else if(x<w.ekstr)w.ekstr=x
   else if(x-w.ekstr>=kres){w.spadek+=w.od-w.ekstr;w.kier=1;w.od=w.ekstr;w.ekstr=x}
 }
+// Nawrót. Gdy nowy kawałek drogi zawraca o ponad 120° względem poprzedniego, biegacz doszedł do czubka nawrotu i wrócił.
+// Kierunki bierzemy z całych kawałków (każdy dłuższy od progu ruchu), więc szum ich nie odwraca.
+// Dochodzi droga do czubka i z powrotem: tyle, ile surowe odczyty sięgnęły za kotwicę, bez tego, co już jest w drodze,
+// i bez poprawki na szum (najdalszy z kilku odczytów jest zawyżony).
+function nawrot(s,q){
+  const [x,y]=wektor(s.kotwica,q),l=Math.hypot(x,y)
+  let dod=0
+  if(s.kier&&l>0&&(x*s.kier[0]+y*s.kier[1])/l<-.5){
+    let wDrodze=0
+    for(const w of s.lamana){const [wx,wy]=wektor(s.kotwica,w);wDrodze=Math.max(wDrodze,wx*s.kier[0]+wy*s.kier[1])}
+    dod=2*Math.max(0,s.wyprz-P.nawrotSzum*szum(s)-wDrodze)
+  }
+  const [zx,zy]=wektor(s.lamana.at(-1)??s.kotwica,q),z=Math.hypot(zx,zy)
+  s.kier=z>=l/2&&z>0?[zx/z,zy/z]:l>0?[x/l,y/l]:null;s.wyprz=0
+  // Nowa kotwica jest średnią z ostatnich odczytów, więc najświeższe z nich już ją wyprzedzają.
+  if(s.kier)for(const r of s.swieze){const [rx,ry]=wektor(q,r);s.wyprz=Math.max(s.wyprz,rx*s.kier[0]+ry*s.kier[1])}
+  return dod
+}
 function polozenie(s,e){
   const l=s.licznik
   l.odczytow++;s.odczytA=s.aktywny
@@ -246,7 +287,7 @@ function polozenie(s,e){
     s.lukaOtwarta=false
     wysokosc(s,e)
   }
-  const odNowa=()=>{s.swieze=[];s.hist=[];s.bliskoA=null;przyjmij();s.przedostatnia=s.trzecia=null;s.kotwica=s.srodek;s.lamana=[];s.lamanaD=0;s.szczyt=null;s.stoi=s.okrCzeka=null;s.dPop=0;s.odRuchu=0;s.kotwicaA=p.a;s.kotwicaRuch=ruch(s);s.slad.push([p.a,razem(s)])}
+  const odNowa=()=>{s.swieze=[];s.hist=[];s.bliskoA=null;s.kier=null;s.wyprz=0;przyjmij();s.przedostatnia=s.trzecia=null;s.kotwica=s.srodek;s.lamana=[];s.lamanaD=0;s.stoi=s.okrCzeka=null;s.dPop=0;s.odRuchu=0;s.kotwicaA=p.a;s.kotwicaRuch=ruch(s);s.slad.push([p.a,razem(s)])}
   if(!s.ostatnia){
     // Pierwszy dobry odczyt po starcie, wznowieniu albo przerwie. Czas do niego jest już policzony jako bez pomiaru.
     if(p.a-s.odA>P.lukaMs&&!s.lukaOtwarta){s.luki++;s.lukiBezSzacunku++}
@@ -288,48 +329,42 @@ function polozenie(s,e){
     if(d<r/2){
       // Wycieczka, która wróciła, była dryfem: jej odczyty też opisują rozrzut tego postoju.
       if(k.wyj){for(const x of ['x','y','xx','yy','n'])k[x]+=k.wyj[x];if(k.wyj.daleko)s.ruszeniaOdrzucone++;k.wyj=null}
-      k.wA=q.a;stoiDodaj(k,q);s.dryfPostoju=Math.max(s.dryfPostoju,stoiRozrzut(k))
+      k.wA=q.a;k.wP=s.postoje-(s.aktywny-q.a);stoiDodaj(k,q);s.dryfPostoju=Math.max(s.dryfPostoju,stoiRozrzut(k))
       return
     }
     // Odczyty dalej niż pół promienia nie przesuwają środka: inaczej środek szedłby za wolnym piechurem.
     k.wyj??={ref:k.ref,x:0,y:0,xx:0,yy:0,n:0,pozaA:null,daleko:false}
     stoiDodaj(k.wyj,q)
-    if(d>=r){k.wyj.pozaA??=q.a;k.wyj.daleko=true}else k.wyj.pozaA=null
+    if(d>=r){k.wyj.pozaA??=q.a;k.wyj.daleko=true}else{k.wyj.pozaA=null;k.wR=q.a;k.wRP=s.postoje-(s.aktywny-q.a)}
     // Ruszenie potwierdza dopiero coś, czego dryf nie robi: oddalenie o dwa promienie albo pozostanie poza promieniem.
     // Droga liczy się wtedy wstecz, od środka postoju, więc wolny marsz nie traci ani metra.
     if(d<P.ruszenieDaleko*r&&!(k.wyj.pozaA!==null&&q.a-k.wyj.pozaA>=P.ruszenieOsiadlMs))return
     // Bez policzonego dojścia do postoju drogę prowadzimy od ostatniego przesunięcia, nie od środka.
     const zOgonem=ogonPostoju(s),od=zOgonem?baza:k.pocz,przyrost=cieciwa(s,odleglosc(od,q),od,q)
-    const odA=Math.min(q.a,Math.max(k.odA,k.wA??k.odA))
-    s.postoje-=s.aktywny-odA;s.kotwicaA=odA;s.kotwicaRuch=ruch(s)-(s.aktywny-odA)
+    const [odA,oddaj]=ruszenieOd(s,k)
+    // Kto przeszedł kawałek i znowu stoi, ten skończył ruch, gdy wyszedł poza promień: reszta czasu należy do następnego postoju.
+    const doA=d<P.ruszenieDaleko*r?Math.max(odA,k.wyj.pozaA):q.a
+    s.postoje-=oddaj;s.kotwicaA=odA;s.kotwicaRuch=ruch(s)-oddaj
     if(Math.max(s.kotwica.dokl,q.dokl)>P.doklDobra)s.ograniczone+=przyrost
     s.postoj=false;s.stoi=null;s.oknoOd=q.a
-    dopisz(s,przyrost,q.a,ruch(s)-(p.a-q.a),false)
-    s.kotwica=q;s.lamana=[];s.lamanaD=0;s.szczyt=null;s.dPop=0;s.odRuchu=p.a-q.a;s.bliskoA=q.a;s.bliskoD=0
+    dopisz(s,przyrost,doA,ruch(s)-Math.min(oddaj,s.aktywny-doA),false)
+    s.kotwica=q;s.lamana=[];s.lamanaD=0;s.dPop=0;s.odRuchu=s.aktywny-doA;s.bliskoA=q.a;s.bliskoD=0
     return
   }
   const d=odleglosc(s.kotwica,q),kres=prog(s,q)*(s.odRuchu>=P.spoczynekMs?1.5:1),dPop=s.dPop
   s.dPop=d
-  // Nawrót: najdalszy surowy odczyt od ostatniego punktu drogi. Średnia z kilku odczytów ścina czubek nawrotu, sam odczyt go widzi.
-  const dSz=odleglosc(s.kotwica,p)
-  // Czubek jest ustalony, gdy odczyty cofnęły się od niego wyraźniej niż szum.
-  if(!s.szczyt||!s.szczyt.staly&&dSz>s.szczyt.d)s.szczyt={lat:p.lat,lon:p.lon,dokl:p.dokl,a:p.a,n:1,i:p.i,d:dSz,staly:false}
-  else if(dSz<=s.szczyt.d-Math.max(2*P.lamanaMin,P.szczytZysk*szum(s)))s.szczyt.staly=true
+  // Nawrót: średnia z kilku odczytów ścina jego czubek, a próg ruchu gubi drogę za kotwicą i z powrotem.
+  // Pamiętamy, jak daleko za kotwicę w dotychczasowym kierunku sięgnęły surowe odczyty.
+  if(s.kier){const [x,y]=wektor(s.kotwica,p);s.wyprz=Math.max(s.wyprz,x*s.kier[0]+y*s.kier[1])}
   if(d<kres/2||s.bliskoA===null){s.bliskoA=q.a;s.bliskoD=d}
   // Przesunięcie liczy się, gdy odczyt odszedł od kotwicy dalej niż szum, a poprzedni odczyt też już odchodził (jeden odstający odczyt nie rusza kotwicy).
   if(d>=kres&&(dPop>=kres/2||d>=2*kres)){
     // Po chwili bez ruchu oddalanie wolniejsze od marszu jest nieodróżnialne od dryfu: czekamy na postój albo na wyraźne oddalenie.
     if(s.odRuchu>=P.spoczynekMs&&d<P.ruszenieDaleko*kres&&d-s.bliskoD<P.predkoscDryfu*(q.a-s.bliskoA)/1000){s.wolneOdrzucone++;return}
-    let przez=s.lamana
-    const sz=s.szczyt
-    if(sz?.staly){
-      const i=przez.findIndex(x=>x.a>sz.a),przed=przez[(i<0?przez.length:i)-1]??s.kotwica,po=i<0?q:przez[i]
-      if(odleglosc(przed,sz)+odleglosc(sz,po)-odleglosc(przed,po)>=Math.max(2*P.lamanaMin,P.szczytZysk*szum(s)))przez=i<0?[...przez,sz]:[...przez.slice(0,i),sz,...przez.slice(i)]
-    }
-    const przyrost=droga(s,s.kotwica,q,przez)
+    const przyrost=droga(s,s.kotwica,q,s.lamana)+nawrot(s,q)
     if(Math.max(s.kotwica.dokl,q.dokl)>P.doklDobra)s.ograniczone+=przyrost
     dopisz(s,przyrost,q.a,ruch(s)-(p.a-q.a),false)
-    s.kotwica=q;s.lamana=[];s.lamanaD=0;s.szczyt=null;s.dPop=0;s.odRuchu=p.a-q.a;s.bliskoA=q.a;s.bliskoD=0
+    s.kotwica=q;s.lamana=[];s.lamanaD=0;s.dPop=0;s.odRuchu=p.a-q.a;s.bliskoA=q.a;s.bliskoD=0
   }else if(d-s.lamanaD>=Math.max(P.lamanaMin,P.krokLamanej*blad(s,q.n,q.a-(s.lamana.at(-1)?.a??s.kotwica.a)))){s.lamana.push(q);s.lamanaD=d}
 }
 // Odcinki na czas, zapowiedź końca odcinka, utrata sygnału, postój i komunikaty o tempie. Wołane po każdym zdarzeniu, gdy trening trwa.
@@ -354,10 +389,11 @@ function nadzor(s){
   if(!s.postoj&&s.ostatnia&&cisza<=P.lukaMs&&!(s.ostatnia.predkosc>=P.predkoscMarszu)&&s.odRuchu>=Math.max(P.postojMs,1500*prog(s,s.srodek)/P.predkoscMarszu+P.postojZapasMs)){
     // Postój zaczął się przy ostatnim przesunięciu. Granice okrążenia i odcinka postawione później dostały ten czas jako ruch: cofamy go.
     for(const g of [s.okrOd,s.etapOd])g.ruch-=Math.max(0,Math.min(s.odRuchu,g.a-(a-s.odRuchu)))
-    s.postoj=true;s.stoi={ref:{lat:s.kotwica.lat,lon:s.kotwica.lon},x:0,y:0,xx:0,yy:0,n:0,od:s.kotwica,pocz:s.kotwica,odA:a-s.odRuchu,wA:null,wyj:null}
+    s.kier=null;s.wyprz=0
+    s.postoj=true;s.stoi={ref:{lat:s.kotwica.lat,lon:s.kotwica.lon},x:0,y:0,xx:0,yy:0,n:0,od:s.kotwica,pocz:s.kotwica,odA:a-s.odRuchu,odP:s.postoje,wA:null,wP:null,wR:null,wRP:null,wyj:null}
     for(const h of s.hist)if(h.a>=s.kotwica.a)stoiDodaj(s.stoi,h)
     if(!s.stoi.n)stoiDodaj(s.stoi,s.kotwica)
-    s.lamana=[];s.lamanaD=0;s.szczyt=null;s.postojow++;s.postoje+=s.odRuchu;s.odProbkiPostoj+=s.odProbkiRuch;s.odProbkiRuch=0;s.odRuchu=0
+    s.lamana=[];s.lamanaD=0;s.postojow++;s.postoje+=s.odRuchu;s.odProbkiPostoj+=s.odProbkiRuch;s.odProbkiRuch=0;s.odRuchu=0
   }
   ocenTempo(s,o)
 }

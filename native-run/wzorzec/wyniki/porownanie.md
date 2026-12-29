@@ -7,14 +7,14 @@
 | A05 | maraton, czysty sygnał | 42195 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | A06 | 50 km, czysty sygnał | 50000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | A07 | 100 km, czysty sygnał | 100000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
-| A08 | marsz 1 km, szum 2 m i dryf 1 m | 1000 | 167.72 | 135.94 | 0.28 | 0 / 0 / 0 |  |
+| A08 | marsz 1 km, szum 2 m i dryf 1 m | 1000 | 167.72 | 135.94 | 0.36 | 0 / 0 / 0 |  |
 | A09 | 5 km na bieżni, szum 2 m i dryf 1 m | 5000 | 38.8 | 32.41 | -0.1 | 0 / 0 / 0 |  |
 | A10 | 10 km w parku, szum 2 m i dryf 1 m | 10000 | 48.94 | 41.45 | 0.12 | 0 / 0 / 0 |  |
 | A11 | półmaraton, szum 2 m i dryf 1 m | 21097.5 | 52.74 | 44.57 | 0.1 | 0 / 0 / 0 |  |
 | A12 | maraton, szum 2 m i dryf 1 m | 42195 | 46.1 | 39.14 | 0.22 | 0 / 0 / 0 |  |
 | A13 | 50 km, szum 2 m i dryf 1 m | 50000 | 68.1 | 56.33 | 0.25 | 0 / 0 / 0 |  |
 | A14 | 100 km, szum 2 m i dryf 1 m | 100000 | 83.47 | 68.87 | 0.32 | 0 / 0 / 0 |  |
-| A15 | 100 km z dziesięcioma postojami po 90 s na punktach | 100000 | 0 | 0 | -0.02 | 0 / 0 / 0 |  |
+| A15 | 100 km z dziesięcioma postojami po 90 s na punktach | 100000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | B01 | sprint 3:00/km na bieżni, 2 km | 2000 | -0.06 | -0.06 | -0.06 | 0 / 0 / 0 |  |
 | B02 | koło o promieniu 100 m, 4:00/km | 3000 | -0.01 | -0.01 | -0.01 | 0 / 0 / 0 |  |
 | B03 | kwartał ulic z narożnikami 90°, 5:00/km | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
@@ -32,28 +32,28 @@
 | C05 | szum 8 m na prostej | 5000 | 107.91 | 316.22 | -0.61 | 0 / 0 / 0 |  |
 | C06 | szum 5 m na bieżni | 5000 | 100.22 | 173.42 | -0.49 | 0 / 0 / 0 |  |
 | C07 | dryf 3 m w biegu | 5000 | 15.2 | 10.33 | 0.95 | 0 / 0 / 0 |  |
-| C08 | dryf 3 m w marszu (znane ograniczenie: powolnego dryfu nie da się odróżnić od marszu) | 3000 | 79.73 | 35.31 | 3.41 | 0 / 0 / 0 |  |
+| C08 | dryf 3 m w marszu (znane ograniczenie: powolnego dryfu nie da się odróżnić od marszu) | 3000 | 79.73 | 35.31 | 2.4 | 0 / 0 / 0 |  |
 | C09 | las: trzy okna po 2 minuty z szumem 6 m i dokładnością 20 m | 5000 | 33.24 | 42.21 | 0.62 | 0 / 0 / 0 |  |
 | D01 | światła 30 s | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
-| D02 | postój 2 minuty, szum 2 m | 3000 | 56.49 | 52.94 | -0.21 | 0 / 0 / 0 |  |
-| D03 | pięć postojów po 20 s | 3600 | 0 | 0 | -0.04 | 0 / 0 / 0 |  |
-| D04 | dziesięć minut stania z szumem 3 m i dryfem 3 m | 3000 | 181.46 | 157.82 | 0.14 | 0 / 0 / 0 |  |
-| D05 | wiązanie buta 12 s | 3000 | 0 | 0 | -0.06 | 0 / 0 / 0 |  |
+| D02 | postój 2 minuty, szum 2 m | 3000 | 56.49 | 52.94 | -0.22 | 0 / 0 / 0 |  |
+| D03 | pięć postojów po 20 s | 3600 | 0 | 0 | 0 | 0 / 0 / 0 |  |
+| D04 | dziesięć minut stania z szumem 3 m i dryfem 3 m | 3000 | 181.46 | 157.82 | 1.44 | 0 / 0 / 0 |  |
+| D05 | wiązanie buta 12 s | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | D06 | zatrzymanie 5 s nie jest postojem | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | D07 | minuta stania przed ruszeniem | 2000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | D08 | minuta stania przed zatrzymaniem zegara | 2000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
-| D09 | marsz z postojem, szum 2 m | 3000 | 184.37 | 167.47 | -0.25 | 0 / 0 / 0 |  |
+| D09 | marsz z postojem, szum 2 m | 3000 | 184.37 | 167.47 | -0.26 | 0 / 0 / 0 |  |
 | D10 | czas ruchu to czas aktywny bez postoju | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
-| E01 | tunel 20 s na prostej | 3000 | -2.33 | 0 | -0.11 | 0 / 0 / 0 |  |
-| E02 | tunel 60 s na prostej | 3000 | -6.78 | -6.78 | -0.11 | 0 / 0 / 0 |  |
-| E03 | pięć minut bez sygnału | 5000 | -20.07 | -20.07 | -0.07 | 0 / 0 / 0 |  |
-| E04 | jedenaście minut bez sygnału: niczego nie szacujemy | 2796.7 | 0 | 0 | -0.12 | 0 / 0 / 0 |  |
+| E01 | tunel 20 s na prostej | 3000 | -2.33 | 0 | 0 | 0 / 0 / 0 |  |
+| E02 | tunel 60 s na prostej | 3000 | -6.78 | -6.78 | 0 | 0 / 0 / 0 |  |
+| E03 | pięć minut bez sygnału | 5000 | -20.07 | -20.07 | 0 | 0 / 0 / 0 |  |
+| E04 | jedenaście minut bez sygnału: niczego nie szacujemy | 2796.7 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | E05 | pierwszy odczyt dopiero po 40 s | 2866.7 | 0 | 0 | 0 | 0 / 0 / 0 |  |
-| E06 | sygnał znika 30 s przed końcem i nie wraca | 2896.7 | 0 | 0 | -0.12 | 0 / 0 / 0 |  |
-| E07 | trzy tunele po 30 s | 5000 | -6.2 | 0 | -0.2 | 0 / 0 / 0 |  |
-| E08 | tunel na łuku bieżni: prosta jest krótsza od drogi, niczego nie dopisujemy | 3000 | -4.57 | -0.74 | -0.85 | 0 / 0 / 0 |  |
-| E09 | postój w tunelu | 2000 | -3.5 | -3.5 | -0.17 | 0 / 0 / 0 |  |
-| E10 | minuta odczytów o dokładności 40 m: to nie jest pomiar | 3000 | -6.78 | -6.78 | -0.11 | 0 / 0 / 0 |  |
+| E06 | sygnał znika 30 s przed końcem i nie wraca | 2896.7 | 0 | 0 | 0 | 0 / 0 / 0 |  |
+| E07 | trzy tunele po 30 s | 5000 | -6.2 | 0 | 0 | 0 / 0 / 0 |  |
+| E08 | tunel na łuku bieżni: prosta jest krótsza od drogi, niczego nie dopisujemy | 3000 | -4.57 | -0.74 | -0.74 | 0 / 0 / 0 |  |
+| E09 | postój w tunelu | 2000 | -3.5 | -3.5 | 0 | 0 / 0 / 0 |  |
+| E10 | minuta odczytów o dokładności 40 m: to nie jest pomiar | 3000 | -6.78 | -6.78 | 0 | 0 / 0 / 0 |  |
 | E11 | wysoka zabudowa: cały bieg z dokładnością 20 m i szumem 6 m | 4000 | 104.21 | 160.36 | -2.41 | 0 / 0 / 0 |  |
 | F01 | pojedynczy odczyt 500 m obok | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | F02 | dwa odczyty z rzędu 300 m obok i powrót | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
@@ -82,7 +82,7 @@
 | I01 | pauza 60 s na stojąco | 3000 | -0.11 | -0.11 | 0 | 0 / 0 / 0 |  |
 | I02 | dwie minuty marszu w pauzie się nie liczą | 3000 | -0.11 | -0.11 | 0 | 0 / 0 / 0 |  |
 | I03 | podwójna pauza i wznowienie bez pauzy niczego nie psują | 3000 | -0.11 | -0.11 | 0 | 0 / 0 / 0 |  |
-| I04 | pauza w tunelu | 2866.7 | -0.12 | -0.12 | -0.23 | 0 / 0 / 0 |  |
+| I04 | pauza w tunelu | 2866.7 | -0.12 | -0.12 | -0.12 | 0 / 0 / 0 |  |
 | I05 | pauza od pierwszej sekundy | 2000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | J01 | okrążenie z ręki co 400 m na bieżni | 4000 | -0.03 | -0.03 | -0.03 | 0 / 0 / 0 |  |
 | J02 | okrążenie wciśnięte dwa razy w tej samej chwili liczy się raz | 2000 | -0.02 | -0.02 | -0.02 | 0 / 0 / 0 |  |
@@ -113,7 +113,7 @@
 | L09 | nietypowe samopoczucie: nie informujemy o wolnym tempie, zwolnić wolno powiedzieć | 951.9 | 0 | 0 | 0 | 0 / 0 / 0 | 15 / 2 |
 | L10 | cel niezatwierdzony: żadnych uwag o tempie | 800 | 0 | 0 | 0 | 0 / 0 / 0 | 10 / 0 |
 | L11 | wolno przy dokładności 20 m: niepewny GPS nie jest powodem do uwagi | 500 | 148.73 | 74.88 | -0.21 | 0 / 0 / 0 | 10 / 0 |
-| L12 | światła 40 s w biegu z celem: postój nie jest zbyt wolnym tempem | 716.4 | 0 | 0 | -0.04 | 0 / 0 / 0 | 4 / 0 |
+| L12 | światła 40 s w biegu z celem: postój nie jest zbyt wolnym tempem | 716.4 | 0 | 0 | 0 | 0 / 0 / 0 | 4 / 0 |
 | L13 | przyspieszenie na 8 s: za krótko na uwagę | 629 | 0 | 0 | 0 | 0 / 0 / 0 | 2 / 0 |
 | L14 | dwadzieścia odcinków po 30 s, stale za szybko: uwaga nie częściej niż co minutę | 2400 | 0 | 0 | 0 | 0 / 0 / 0 | 30 / 10 |
 | L15 | kolejność zdarzeń wzorcowego treningu: start, przygotowania, interwały, koniec | 9850 | -0.5 | -0.04 | -0.04 | -17550 / 0 / 0 | 12 / 0 |
@@ -125,6 +125,26 @@
 | N02 | pasek tętna gubi połowę odczytów: średnia tylko z czasu z odczytem | 2000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | N03 | kadencja 172, tętno rośnie liniowo 120→160 | 3000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
 | N04 | tętno 300 jest błędem czujnika, a brak czujnika to brak danych | 2000 | 0 | 0 | 0 | 0 / 0 / 0 |  |
+| P01 | 10 minut stania, dokładność 8 m, dryf 3,5 m | 0 |  |  |  | 0 / 0 / 0 |  |
+| P02 | 30 minut stania, dokładność 3 m, dryf 3 m | 0 |  |  |  | 0 / 0 / 0 |  |
+| P03 | 10 minut stania, dokładność 5 m, dryf 3 m o czasie korelacji 60 s | 0 |  |  |  | 0 / 0 / 0 |  |
+| P04 | 10 minut stania, dokładność 4 m, szybki dryf 2 m (5 s) | 0 |  |  |  | 0 / 0 / 0 |  |
+| P05 | 30 minut stania, dokładność 8 m, dryf 5 m | 0 |  |  |  | 0 / 0 / 0 |  |
+| P06 | bardzo wolny marsz 0,8 m/s, czysty sygnał | 480 | 0 | 0 | 0 | 0 / 0 / 0 |  |
+| P07 | bardzo wolny marsz 0,8 m/s, szum 1 m | 480 | 138.5 | 67.14 | 0.3 | 0 / 0 / 0 |  |
+| P08 | bardzo wolny marsz 0,8 m/s, dryf 0,9 m (6 s) | 480 | 40.31 | 9.64 | 0.52 | 0 / 0 / 0 |  |
+| P09 | marsz 1 m/s po bieżni, dryf 0,9 m (6 s) | 600 | 26.97 | 7.16 | 1.59 | 0 / 0 / 0 |  |
+| P10 | marsz 0,75 m/s, dryf 1 m (6 s): dystans mimo fałszywych postojów | 450 | 51.24 | 12.04 | -0.02 | 0 / 0 / 0 |  |
+| P11 | pięć minut stania, potem marsz 0,8 m/s | 240 | 115.6 | 2.49 | 0.39 | 0 / 0 / 0 |  |
+| P12 | pięć minut stania z dryfem 1,5 m, potem marsz 0,8 m/s | 240 | 152.63 | 10.96 | 2.31 | 0 / 0 / 0 |  |
+| P13 | pięć razy: postój 90 s i 25 m marszem | 125 | 309.27 | 1.71 | 0.48 | 0 / 0 / 0 |  |
+| P14 | sześć razy: postój minuta i 10 m truchtem | 60 | 500.29 | 1.26 | 0.52 | 0 / 0 / 0 |  |
+| P15 | bieg, trzy minuty stania z dryfem 3,5 m, bieg | 1260 | 27.43 | 5.19 | 1.56 | 0 / 0 / 0 |  |
+| P16 | osiem razy 50 s biegu i 30 s stania, dryf 1,5 m | 1120.4 | 22.42 | 6.03 | 0.53 | 0 / 0 / 0 |  |
+| P17 | wahadło 60 m, dziesięć nawrotów, czysty sygnał | 600 | 0 | 0 | 0 | 0 / 0 / 0 |  |
+| P18 | wahadło 60 m, dziesięć nawrotów, szum 1 m | 600 | 12.13 | 9.42 | -2.16 | 0 / 0 / 0 |  |
+| P19 | wahadło 150 m, dryf 1,5 m (3 s) i szum 0,5 m | 1800 | 12.36 | 10.27 | 0.72 | 0 / 0 / 0 |  |
+| P20 | wahadło 60 m z postojem 20 s na każdym końcu | 600 | 26.43 | 2.65 | -0.74 | 0 / 0 / 0 |  |
 | O01 | bieżnia mechaniczna: ani jednego odczytu | 0 |  |  |  | 0 / 0 / 0 |  |
 | O02 | pięć minut stania z szumem 2 m | 0 |  |  |  | 0 / 0 / 0 |  |
 | O03 | trening trzysekundowy | 10 | 0 | 0 | 0 | 0 / 0 / 0 |  |

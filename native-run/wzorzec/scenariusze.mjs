@@ -210,6 +210,31 @@ sc('N01','czujniki','tętno 150 przez cały bieg',{odc:bieg(2000),op:{tetno:()=>
 sc('N02','czujniki','pasek tętna gubi połowę odczytów: średnia tylko z czasu z odczytem',{odc:bieg(2000),op:{tetno:t=>t%120<60?140:null}},({w})=>[['średnie',w.szczegoly.czujniki.tetno?.srednia,140,0],['pokrycie',w.szczegoly.czujniki.tetno?.pokrycie,.5,.03]])
 sc('N03','czujniki','kadencja 172, tętno rośnie liniowo 120→160',{odc:bieg(3000),op:{kadencja:()=>172,tetno:t=>Math.round(120+40*t/900)}},({w})=>[['kadencja',w.szczegoly.czujniki.kadencja?.srednia,172,0],['tętno średnie',w.szczegoly.czujniki.tetno?.srednia,140,1],['tętno najwyższe',w.szczegoly.czujniki.tetno?.max,160,1]])
 sc('N04','czujniki','tętno 300 jest błędem czujnika, a brak czujnika to brak danych',{odc:bieg(2000),op:{tetno:()=>300}},({w})=>[['bez średniej',w.szczegoly.czujniki.tetno===null],['kadencji nie było',w.szczegoly.czujniki.kadencja===null]])
+// ── P. Dryf na postoju, wolny marsz, nawroty ──────────────────────────────────────────────────────
+// Dryf: błąd odbiornika skorelowany w czasie (AR(1)), o odchyleniu `dryf` na oś i czasie korelacji `dryfCzas`.
+const stoi=(sek,op,najwyzej=8)=>[{odc:[{postoj:sek}],op:{szum:.4,...op},prawdaM:0,bez:['dystans','postoje']},({w})=>[['najwyżej '+najwyzej+' m',razem(w)<=najwyzej],['postój',w.szczegoly.czas.postojeMs,sek*1000,30000],['jakość nie jest pełna',w.szczegoly.jakosc.ocena!=='pełna'],['rozrzut na postoju zmierzony',w.szczegoly.jakosc.dryfPostoju>=1]]]
+sc('P01','dryf','10 minut stania, dokładność 8 m, dryf 3,5 m',...stoi(600,{dryf:3.5,dryfCzas:30000,dokladnosc:8}))
+sc('P02','dryf','30 minut stania, dokładność 3 m, dryf 3 m',...stoi(1800,{dryf:3,dryfCzas:30000,dokladnosc:3}))
+sc('P03','dryf','10 minut stania, dokładność 5 m, dryf 3 m o czasie korelacji 60 s',...stoi(600,{dryf:3,dryfCzas:60000,dokladnosc:5}))
+sc('P04','dryf','10 minut stania, dokładność 4 m, szybki dryf 2 m (5 s)',...stoi(600,{dryf:2,dryfCzas:5000,dokladnosc:4}))
+sc('P05','dryf','30 minut stania, dokładność 8 m, dryf 5 m',...stoi(1800,{dryf:5,dryfCzas:45000,dokladnosc:8}))
+const marsz=(v,sek=600)=>[{sekundy:sek,tempo:1000/v}]
+sc('P06','dryf','bardzo wolny marsz 0,8 m/s, czysty sygnał',{odc:marsz(.8),postojTol:0},({w})=>[['bez postoju',w.szczegoly.postojow,0,0]])
+sc('P07','dryf','bardzo wolny marsz 0,8 m/s, szum 1 m',{odc:marsz(.8),op:{szum:1},tol:2,postojTol:20000})
+sc('P08','dryf','bardzo wolny marsz 0,8 m/s, dryf 0,9 m (6 s)',{odc:marsz(.8),op:{szum:.3,dryf:.9,dryfCzas:6000,dokladnosc:3},tol:2.5,postojTol:20000})
+sc('P09','dryf','marsz 1 m/s po bieżni, dryf 0,9 m (6 s)',{trasa:'stadion',odc:marsz(1),op:{szum:.3,dryf:.9,dryfCzas:6000,dokladnosc:3},tol:2,postojTol:20000})
+// Tuż nad progiem marszu (0,7 m/s) dystans się zgadza, ale część czasu bywa brana za postój: to znane ograniczenie, nie cel.
+sc('P10','dryf','marsz 0,75 m/s, dryf 1 m (6 s): dystans mimo fałszywych postojów',{odc:marsz(.75),op:{szum:.3,dryf:1,dryfCzas:6000,dokladnosc:3},tol:3,bez:['postoje']},({w})=>[['postoje poniżej trzeciej części czasu',w.szczegoly.czas.postojeMs<200000]])
+sc('P11','dryf','pięć minut stania, potem marsz 0,8 m/s',{odc:[{postoj:300},...marsz(.8,300)],op:{szum:.4,dokladnosc:3},tol:2,postojTol:15000})
+sc('P12','dryf','pięć minut stania z dryfem 1,5 m, potem marsz 0,8 m/s',{odc:[{postoj:300},...marsz(.8,300)],op:{szum:.4,dryf:1.5,dryfCzas:30000,dokladnosc:3},tol:4,postojTol:20000})
+sc('P13','dryf','pięć razy: postój 90 s i 25 m marszem',{odc:Array.from({length:5},()=>[{postoj:90},{metry:25,tempo:1000}]).flat().concat([{postoj:60}]),op:{szum:.4,dokladnosc:3},tol:3,postojTol:60000})
+sc('P14','dryf','sześć razy: postój minuta i 10 m truchtem',{odc:Array.from({length:6},()=>[{postoj:60},{metry:10,tempo:500}]).flat().concat([{postoj:60}]),op:{szum:.4,dokladnosc:3},tol:8,postojTol:40000})
+sc('P15','dryf','bieg, trzy minuty stania z dryfem 3,5 m, bieg',{odc:[{sekundy:120,tempo:333.33},{postoj:180},{sekundy:300,tempo:333.33}],op:{szum:.4,dryf:3.5,dryfCzas:30000,dokladnosc:8},tol:2.5,postojTol:15000,bez:['kilometry']})
+sc('P16','dryf','osiem razy 50 s biegu i 30 s stania, dryf 1,5 m',{odc:Array.from({length:8},()=>[{sekundy:50,tempo:357},{postoj:30}]).flat(),op:{szum:.4,dryf:1.5,dryfCzas:30000,dokladnosc:3},tol:1.5,postojTol:40000,bez:['kilometry']})
+sc('P17','dryf','wahadło 60 m, dziesięć nawrotów, czysty sygnał',{trasa:'wahadlo',odc:bieg(600,1000/3),tol:.5})
+sc('P18','dryf','wahadło 60 m, dziesięć nawrotów, szum 1 m',{trasa:'wahadlo',odc:bieg(600,1000/3),op:{szum:1},tol:2.5})
+sc('P19','dryf','wahadło 150 m, dryf 1,5 m (3 s) i szum 0,5 m',{trasa:['wahadlo',150],odc:bieg(1800,1000/3),op:{szum:.5,dryf:1.5,dryfCzas:3000,dokladnosc:3},tol:2})
+sc('P20','dryf','wahadło 60 m z postojem 20 s na każdym końcu',{trasa:'wahadlo',odc:Array.from({length:10},()=>[{metry:60,tempo:400},{postoj:20}]).flat(),op:{szum:.4,dokladnosc:3},tol:1.5,postojTol:40000})
 // ── O. Skrajności i tempo ─────────────────────────────────────────────────────────────────────────
 sc('O01','skrajności','bieżnia mechaniczna: ani jednego odczytu',{odc:bieg(3000),op:{cisza:[{od:0,do:100000}]},prawdaM:0,bez:['dystans']},({w,ile})=>[['zero metrów',razem(w),0,0],['czas ruchu nieznany',w.stan.czasRuchuMs===null],['tempo nieznane',w.stan.tempoSrednie===null],['jeden komunikat',ile('brak-sygnalu'),1,0],['ocena: brak',w.szczegoly.jakosc.ocena==='brak']])
 sc('O02','skrajności','pięć minut stania z szumem 2 m',{odc:[{postoj:300}],op:{szum:2},prawdaM:0,bez:['dystans','postoje']},({w})=>[['najwyżej 5 m',razem(w)<=5],['postój co najmniej 4 minuty',w.szczegoly.czas.postojeMs>=240000]])

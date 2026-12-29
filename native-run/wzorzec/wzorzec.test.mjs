@@ -21,7 +21,7 @@ test('kody komunikatów i progi z kontraktu są te same w silniku',()=>{
 })
 test('egzamin sportowy ma ponad sto różnych scenariuszy we wszystkich grupach',()=>{
   assert.ok(SCENARIUSZE.length>=100);assert.equal(new Set(SCENARIUSZE.map(s=>s.id)).size,SCENARIUSZE.length);assert.equal(new Set(SCENARIUSZE.map(s=>s.opis)).size,SCENARIUSZE.length)
-  assert.deepEqual([...new Set(SCENARIUSZE.map(s=>s.grupa))].sort(),['czujniki','dystanse','komunikaty','okrążenia','pauza','postoje','próbkowanie','skoki','skrajności','sygnał','szum','tempo','trasy','trening','wysokość','zegar'])
+  assert.deepEqual([...new Set(SCENARIUSZE.map(s=>s.grupa))].sort(),['czujniki','dryf','dystanse','komunikaty','okrążenia','pauza','postoje','próbkowanie','skoki','skrajności','sygnał','szum','tempo','trasy','trening','wysokość','zegar'])
   for(const m of [1000,5000,10000,21097.5,42195,50000,100000])assert.ok(SCENARIUSZE.some(s=>s.grupa==='dystanse'&&s.dane.odc[0].metry===m),m+' m')
 })
 for(const s of SCENARIUSZE)test('scenariusz '+s.id+': '+s.opis,()=>{const r=uruchom(s);assert.deepEqual(r.warunki.filter(x=>!x.ok),[])})
@@ -156,5 +156,67 @@ test('1500 losowych strumieni zdarzeń: nic nie jest ujemne ani nieskończone, c
     assert.ok(w.stan.okrazenia.every(o=>o.metry>=0&&o.czasAktywnyMs>0&&o.czasRuchuMs>=0&&o.czasRuchuMs<=o.czasAktywnyMs),opis)
     assert.ok(w.stan.odcinki.every(o=>o.metry>=0&&o.czasAktywnyMs>=0&&o.czasRuchuMs>=0&&o.czasRuchuMs<=o.czasAktywnyMs),opis)
     assert.equal(JSON.stringify(wynik(s2)),tekst,opis)
+  }
+})
+
+// ── Dryf na postoju, wolny marsz, nawroty (RC XI-B) ───────────────────────────────────────────────
+// Dzienniki pisane ręcznie: położenie w metrach na wschód i północ od punktu startu, odczyt co sekundę.
+const M_NA_STOPIEN=6371008.8*Math.PI/180
+const recznie=(sek,xy,dokl=3)=>{
+  const zd=[{v:1,nr:1,t:0,typ:'start',utc:1767225600000,plan:null}]
+  for(let i=0;i<=sek;i++){
+    const [x,y]=xy(i)
+    if(i)zd.push({v:1,nr:zd.length+1,t:i*1000,typ:'takt'})
+    zd.push({v:1,nr:zd.length+1,t:i*1000,typ:'polozenie',lat:52+y/M_NA_STOPIEN,lon:21+x/(M_NA_STOPIEN*Math.cos(52*Math.PI/180)),dokl})
+  }
+  zd.push({v:1,nr:zd.length+1,t:sek*1000,typ:'zakoncz',utc:1767225600000+sek*1000})
+  return licz(zd)
+}
+const metryW=w=>w.stan.metryZmierzone+w.stan.metrySzacowane
+test('telefon leży: powolne krążenie odczytów w promieniu 3 m przy zgłaszanej dokładności 8 m przez 10 minut nie jest ani metrem biegu',()=>{
+  const w=recznie(600,i=>[3*Math.sin(i/40),3*Math.sin(i/65+1)],8)
+  assert.equal(metryW(w),0)
+  assert.equal(w.szczegoly.czas.postojeMs,600000)
+  assert.notEqual(w.szczegoly.jakosc.ocena,'pełna')
+  assert.ok(w.szczegoly.jakosc.dryfPostoju>=1.5,'rozrzut odczytów na postoju jest zmierzony i pokazany')
+})
+test('bardzo wolny marsz 0,8 m/s po prostej: 480 m, ani sekundy postoju',()=>{
+  const w=recznie(600,i=>[0,.8*i])
+  assert.ok(Math.abs(metryW(w)-480)<=.5,String(metryW(w)))
+  assert.equal(w.szczegoly.czas.postojeMs,0)
+  assert.equal(w.szczegoly.jakosc.wolneOdrzucone,0)
+})
+test('ruszenie po postoju: dwie minuty stania, potem marsz 0,8 m/s — droga liczy się od miejsca postoju, a czas marszu nie jest postojem',()=>{
+  const w=recznie(240,i=>[0,i<=120?0:.8*(i-120)])
+  assert.ok(Math.abs(metryW(w)-96)<=1,String(metryW(w)))
+  assert.ok(Math.abs(w.szczegoly.czas.postojeMs-120000)<=5000,String(w.szczegoly.czas.postojeMs))
+  assert.equal(w.szczegoly.jakosc.ruszeniaOdrzucone,0)
+})
+test('krótki odcinek między postojami: minuta stania, 25 m marszem, minuta stania',()=>{
+  const w=recznie(145,i=>[i<=60?0:i<=85?i-60:25,0])
+  assert.ok(Math.abs(metryW(w)-25)<=1,String(metryW(w)))
+  assert.ok(Math.abs(w.szczegoly.czas.postojeMs-120000)<=8000,String(w.szczegoly.czas.postojeMs))
+})
+test('nawrót w miejscu: 60 m tam i 60 m z powrotem po tej samej prostej to 120 m; czubka między odczytami silnik nie zgaduje',()=>{
+  for(const [v,czubek] of [[3,60],[3,61.5],[2.5,58.75]]){
+    const tam=czubek/v,w=recznie(Math.round(2*tam),i=>[i<=tam?v*i:Math.max(0,2*czubek-v*i),0])
+    // Czubka między dwoma odczytami nie widać: brakuje najwyżej tyle, ile biegacz robi w sekundę. Silnik niczego tu nie dopisuje.
+    assert.ok(metryW(w)<=2*czubek+.5&&metryW(w)>=2*czubek-v-.5,v+' m/s, czubek '+czubek+': '+metryW(w))
+    assert.equal(w.szczegoly.czas.postojeMs,0)
+  }
+})
+test('dryf na postoju w dwudziestu próbach: nigdy ponad 8 m, nigdy z oceną „pełna”, a postój pozostaje postojem',()=>{
+  for(const [dokladnosc,dryf,dryfCzas,sek] of [[8,3.5,30000,600],[3,3,30000,600],[5,3,60000,1200]])for(let ziarno=1;ziarno<=20;ziarno++){
+    const w=licz(dziennik(odbiornik(TRASY.prosta(),przebieg([{postoj:sek}]),{szum:.4,dryf,dryfCzas,dokladnosc,ziarno}))),co=`dokładność ${dokladnosc}, dryf ${dryf}, ziarno ${ziarno}`
+    assert.ok(metryW(w)<=8,co+': '+metryW(w)+' m')
+    assert.notEqual(w.szczegoly.jakosc.ocena,'pełna',co)
+    assert.ok(w.szczegoly.czas.postojeMs>=(sek-30)*1000,co+': postój '+w.szczegoly.czas.postojeMs)
+  }
+})
+test('wolny marsz 0,8 m/s z szumem i z dryfem w dwunastu próbach: dystans w granicach 2,5 %, fałszywych postojów najwyżej minuta',()=>{
+  for(const op of [{szum:1},{szum:.3,dryf:.9,dryfCzas:6000}])for(let ziarno=1;ziarno<=12;ziarno++){
+    const w=licz(dziennik(odbiornik(TRASY.prosta(),przebieg([{sekundy:600,tempo:1250}]),{...op,dokladnosc:3,ziarno}))),co=JSON.stringify(op)+' ziarno '+ziarno
+    assert.ok(Math.abs(metryW(w)-480)<=12,co+': '+metryW(w)+' m')
+    assert.ok(w.szczegoly.czas.postojeMs<=60000,co+': postój '+w.szczegoly.czas.postojeMs)
   }
 })
