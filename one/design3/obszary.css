@@ -253,3 +253,20 @@
  :root body:has(main[data-rola=trener]){display:flex;flex-direction:column}
  :root body main.pf .pf-screen>.pf-links:has(button[data-plan]){flex-wrap:wrap}
 }
+:root body:has(main.pf)>.pf-nav button{min-width:44px}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px
+}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>h1{flex:0 1 auto}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>span{margin-right:auto}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>.pf-add-link{max-width:100%;white-space:normal}
+:root body main.pf .pf-screen .pf-hero h2{max-width:min(100%,12ch);overflow-wrap:anywhere}
+:root body main.pf .pf-screen .pf-hero>*{min-width:0;max-inline-size:100%}
+:root body main.pf .pf-screen .pf-hero>p{max-inline-size:min(100%,35ch)}
+:root body main.pf .pf-screen .pf-hero .pf-today{flex-wrap:wrap}
+:root:has(#ds-jasny:checked) body main.pf .pf-view button:is(.pf-add-link,.pf-primary),:root:has(#ds-jasny:checked) body main.pf .pf-add .wiersz>button{background:#ff803f;color:#15100b}
+@media(max-width:480px){
+ :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+ :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>span{grid-row:2}
+ :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>.pf-add-link{grid-column:auto;grid-row:span 2;justify-self:start}
+}

@@ -9,8 +9,18 @@ const profil=['Profil','Profil sportowy','Odznaki','Sprzęt','Ból i dyskomfort'
 const ludzie=[LUDZIE,'Powiadomienia','Wiadomości','Wyzwania','Pojedynki','Miasto Dobra']
 const etykieta={'Profil':'Mój profil i znajomi','Historia':'Importy i mobilność','Kalendarz':'Wszystkie wydarzenia','Odznaki':'Medale i odznaki','Jedzenie':'Posiłki','Generator planu':'Ułóż plan','Mój dzień':'Szczegóły dnia'}
 export const powitanie=h=>h<5||h>=18?'Dobry wieczór':'Dzień dobry'
-// Jednorazowo po F5. Tylko nazwa obszaru z historii tej karty, bez danych konta.
-let wznowienie=globalThis.performance?.getEntriesByType?.('navigation')[0]?.type==='reload'?globalThis.history?.state?.pf:null
+// Po F5 wejście przez Genesis zeruje history.state. Przenosimy tylko numer
+// ogólnodostępnej sekcji, bez identyfikatora, filtrów, treści i poleceń.
+const sekcje=[DOM,PLAN,HIST,'Forma i analiza',CHAT,LUDZIE,'Ja','Odznaki','Starty','Miasto Dobra','Profil sportowy','Cele','Profil','Kalendarz','Wyzwania','Porównywarka']
+const kluczSekcji='one-sekcja-30s'
+function powrotDoSekcji(){
+ try{
+   const dane=sessionStorage.getItem(kluczSekcji)
+   sessionStorage.removeItem(kluczSekcji)
+   const [czas,n]=JSON.parse(dane??'[]')
+   if(Number.isInteger(n)&&Date.now()>=czas&&Date.now()-czas<30000)return sekcje[n]
+ }catch{}
+}
 export function dzisiaj({t,tr,startDzis}){
  if(!t)return ['Nie udało się odczytać planu','Spróbuj odświeżyć dzień.','Odśwież',DOM]
  const plan=t.jednostki.filter(j=>j.data===t.dzis),w=tr?.wpisy[0]
@@ -544,11 +554,17 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }
- const powrot=wznowienie
- wznowienie=null
+ const powrot=powrotDoSekcji()
+ addEventListener('pagehide',()=>{
+   const nr=sekcje.indexOf(stan())
+   if(nr>0&&!root.querySelector('dialog[open]')){
+     try{sessionStorage.setItem(kluczSekcji,JSON.stringify([Date.now(),nr]))}catch{}
+   }
+ },{capture:true,signal})
  await root.pf.dom(doJa?'Ja':DOM)
  if(!doJa&&!signal.aborted&&trasy.includes(powrot)&&powrot!==DOM&&!root.querySelector('.pf-odzysk,dialog[open]')){
    await wejdz(powrot)
+   if(stan()===powrot)history.replaceState({pf:powrot},'')
  }
 }
 export function zakladki(root,typ){
