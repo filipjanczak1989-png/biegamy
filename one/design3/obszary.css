@@ -96,3 +96,193 @@
 :root:has(#ds-jasny:checked) body .kim-jestes .osoby article:first-child{
  background:linear-gradient(90deg,#fffcf5,#fffcf5f2 42%,#fffcf500),url(media/tor.webp) center 55%/cover}
 :root:has(#ds-jasny:checked) body .kim-jestes .osoby article:first-child :is(h3,p){color:var(--ds-ink)}
+
+/* Back to Basics · stan zwykły. Komunikaty o aktualizacji przed main pozostają u góry. */
+:root body:has(main.pf) {
+ & >main~#one-mobile:not([data-gora]),& >#one-plan:not([open]){order:5;width:min(92%,820px);margin:0 auto 10px}
+ & >#one-plan:not([open]){order:6}
+ & >header{min-height:54px;padding-block:4px;gap:8px}
+ & >header>svg{width:111px;height:40px}
+ & >.pf-nav{background:var(--czern);min-height:48px}
+ & :focus-visible{outline:3px solid var(--ds-cool);outline-offset:3px}
+ & main.pf{padding-block:14px 36px;max-width:1440px}
+ & main.pf[data-ekran="Wiesław"]{padding-block:0}
+ & main.pf .pf-screen{min-width:0;overflow-wrap:anywhere}
+ & main.pf .pf-screen>h1{font-size:clamp(28px,3vw,42px);line-height:1.04;margin:4px 0 14px}
+ & .pf-screen>.pf-links{gap:6px;margin-block:0 12px}
+ & .pf-screen>.pf-links button{min-height:44px;border-radius:12px;padding:8px 13px}
+ & .pf-screen .pf-view{gap:14px}
+ & .pf-view>.pf-row:first-child h1{font:700 clamp(21px,2vw,30px)/1.1 var(--ds-font)}
+ & main.pf .pf-add-link{background:var(--ds-cta);color:#17100d;border:none;font-weight:bold;border-radius:13px;padding:10px 16px}
+ & .pf-view>.pf-grid{gap:12px;align-items:stretch}
+ & main.pf .pf-hero{position:relative;min-height:285px;padding:clamp(20px,2.4vw,36px);border:0;border-radius:22px;gap:12px;justify-content:flex-end;
+ background:linear-gradient(90deg,#090b10f7,#090b10c4 41%,#090b1000 82%),linear-gradient(0deg,#090b1085,transparent 58%),url(media/ruch.webp) center/cover}
+ & main.pf .pf-hero h2{font-size:clamp(44px,5.3vw,86px);letter-spacing:-.02em;max-width:12ch;line-height:.98}
+ & main.pf .pf-hero p{line-height:1.38;font-size:17px;margin:0;max-width:35ch}
+ & main.pf .pf-hero .pf-more{margin:0;padding:0;border:none;background:none;max-width:100%}
+ & main.pf .pf-hero .pf-more summary{color:#fff;padding:10px 0;font-size:15px;min-height:44px;text-align:left}
+ & main.pf .pf-hero .pf-more[open]{background:#090b10ed;padding:0 14px 12px;border-radius:10px}
+ & main.pf .pf-grid[data-dzienny=start] .pf-hero,& main.pf .pf-grid[data-dzienny=ruch] .pf-hero{background-image:linear-gradient(90deg,#080d12f5,#080d12bf 50%,#080d1244),url(media/day.webp)}
+ & main.pf .pf-side{gap:12px;grid-template-rows:auto 1fr}
+ & main.pf .pf-side>.s4-brief{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--papier);padding:16px 20px;border:0;border-radius:18px}
+ & .s4-brief>div{min-width:0;flex:1 1 155px}
+ & main.pf .s4-brief details{margin:0}
+ & main.pf .s4-brief small{color:var(--ds-pop)}
+ & main.pf .pf-side>.pf-week{position:relative;display:block;padding:18px 22px;background:var(--papier);border:0;border-radius:18px;min-height:118px}
+ & main.pf .pf-week strong{display:inline-block;font-size:clamp(36px,4vw,68px);line-height:1.16;margin-top:8px}
+ & main.pf .pf-week progress{accent-color:var(--ds-pop);height:10px}
+ & main.pf .pf-grid>.pf-next{padding:10px 16px;min-height:50px;border-radius:14px;text-align:left;background:var(--papier2);color:var(--ds-ink)}
+ & main.pf .pf-selected .sig-kalendarz>.zapis{border:0;border-inline-start:4px solid var(--ds-pop);background:var(--papier);padding:16px;border-radius:6px 16px 16px 6px}
+ & main.pf .pf-view .pf-start{background:var(--papier);border:0;padding:16px;border-radius:16px}
+ & main.pf .pf-add{max-height:94dvh;padding:0 18px 18px;scroll-padding-block:74px 64px;overscroll-behavior:contain}
+ & main.pf .pf-add>.pf-row{position:sticky;top:0;background:var(--papier);padding-block:8px;z-index:3;gap:6px;justify-content:space-between}
+ & main.pf .pf-add h2{font-size:23px;margin:0}
+ & main.pf .pf-add .dr-zrodla{gap:6px;display:flex;align-items:center;flex-wrap:wrap}
+ & main.pf .dr-zrodla button{font-size:14px;padding:8px 12px;min-height:44px;border-radius:12px}
+ & main.pf .dr-ocr{font:500 14px/1.35 var(--ds-font);color:var(--cichy);letter-spacing:0;text-transform:none}
+ & main.pf .pf-add .reczny{padding:0;border:0;background:none}
+ & main.pf .pf-add .reczny>p{margin:3px 0 10px;font-size:14px}
+ & main.pf .pf-add .wiersz{gap:10px}
+ & main.pf .pf-add .wiersz>button{grid-column:1/-1;min-height:46px;background:#ff803f;color:#15100b}
+ & main.pf .pf-add input{font-size:16px;min-height:44px;width:100%;padding-inline:8px}
+ & main.pf .pf-add label small{display:block;color:var(--cichy);font-size:13px}
+ & main.pf .pf-add output:empty{display:none}
+ & main.pf .dr-strumien{font:700 17px/1.4 var(--ds-font);text-transform:none;margin:12px 0 0}
+ & main.pf .dr-strumien~details:not([open]){display:inline-block;margin:0 16px 0 0;border:none;padding:0;background:none}
+ & main.pf .dr-strumien~details>summary{font-size:15px;min-height:44px;padding-block:10px}
+ & main.pf .pf-post{background:var(--papier);border:0;border-radius:20px;margin-block:12px;padding:clamp(16px,2vw,28px)}
+ & main.pf .pf-post .dr-inicjal{float:left;display:grid;place-items:center;background:var(--papier2);color:var(--ds-pop);width:44px;height:44px;border-radius:50%;font-weight:750;margin:0 12px 8px 0}
+ & main.pf .pf-post>p:first-of-type{clear:both;font-size:19px;line-height:1.45;margin:14px 0}
+ & main.pf .pf-post[data-trening]>p:first-of-type{font-size:clamp(21px,2vw,28px);font-weight:bold;letter-spacing:-.02em}
+ & main.pf .pf-post button[aria-pressed=true]{background:var(--ds-cta);color:#17100d}
+ & main.pf .rozmowa-one .cz-odprawa{background:none;color:var(--tekst);width:100%;padding:0;margin:6px 0}
+ & main.pf .rozmowa-one .cz-odprawa summary{font:700 16px/1.4 var(--ds-font);padding:12px;text-transform:none;color:var(--ds-pop);background:var(--papier);border-radius:12px;min-height:44px}
+ & main.pf .rozmowa-one .cz-pisz{gap:6px;padding:6px;background:var(--papier);border:1px solid var(--linia);border-radius:24px}
+ & main.pf .rozmowa-one .cz-pisz input{background:transparent;border:0;color:var(--ds-ink)}
+ & main.pf .rozmowa-one .cz-pisz button{min-width:44px;min-height:44px}
+}
+@media(min-width:1000px){
+ :root body:has(main.pf){
+  & >.pf-nav:not([hidden]){position:fixed;inset:95px auto auto 1.2vw;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:174px;gap:6px;max-height:calc(100dvh - 106px);overflow:auto;border:0;padding:6px}
+  & >.pf-nav button{flex:none;justify-content:flex-start;text-align:left;width:100%;border-radius:14px;padding:12px;margin:0}
+  & >.pf-nav button[aria-current]{background:var(--papier);box-shadow:inset 4px 0 var(--ds-pop)}
+  & >main.pf,& >aside,& >#one-sync,& >#one-plan,& >#one-mobile{width:min(calc(96vw - 200px),1430px);margin-inline:max(202px,calc((100vw - 1230px)/2)) auto}
+  & main.pf .pf-grid{grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr)}
+  & main.pf .pf-grid:has(.pf-ostatnie)>.pf-side{grid-row:1/3;grid-column:2}
+  & main.pf .pf-grid>.pf-ostatnie{grid-column:1/-1}
+  & main.pf .pf-daty{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:center}
+  & main.pf .pf-daty p{grid-column:1/-1;margin:0}
+  & main.pf .pf-screen[data-ekran="Społeczność"]{max-width:950px;margin:0 auto}
+  & main.pf .pf-screen[data-ekran="Społeczność"]>.pf-post{max-width:none}
+  & main.pf .pf-screen[data-ekran="Ja"]>.pf-view{display:grid;grid-template-columns:minmax(255px,1fr) minmax(0,2fr);align-content:start}
+  & main.pf [data-ekran="Ja"] .pf-view>:is(h1,.pf-links,.pf-more){grid-column:1}
+  & main.pf [data-ekran="Ja"] .pf-view>.so-scena{grid-column:2;grid-row:1/7;align-self:start;margin:0}
+  & main.pf .rozmowa-one{height:calc(100dvh - 82px)}
+ }
+}
+@media(max-width:760px){
+ :root body:has(main.pf){
+  & >.pf-nav:not([hidden]){display:flex;align-items:stretch;inset:auto 0 0;padding:3px 3px calc(3px + env(safe-area-inset-bottom))}
+  & >.pf-nav button,& >.pf-nav button:last-child{position:static;flex:1 1 auto;padding:7px 2px;box-shadow:none;background:none;border:none;min-width:44px;margin:0;white-space:normal;flex-direction:column;gap:4px;border-radius:10px;font-size:clamp(11px,3vw,14px)}
+  & >.pf-nav button[aria-current]{background:var(--papier2)}
+  & main.pf .pf-grid>.pf-side{grid-row:auto}
+  & main.pf .pf-grid>.pf-ostatnie{grid-row:auto}
+  & main.pf .pf-hero{min-height:260px;padding:20px 16px;background-position:60% center}
+  & main.pf .pf-hero h2{max-width:10ch}
+  & main.pf .pf-hero p{font-size:16px}
+  & main.pf .pf-screen>.pf-links{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:4px;scrollbar-width:thin}
+  & main.pf .pf-screen>.pf-links button{flex:0 0 auto;white-space:nowrap;min-width:44px}
+  & main.pf .pf-screen.pf-skrot>.pf-links{flex-wrap:wrap}
+  & main.pf .pf-add{padding-inline:12px}
+  & main.pf .pf-add h2{font-size:20px}
+  & main.pf .pf-add .wiersz{grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr))}
+  & main.pf .pf-hero .pf-today button{font-size:15px;padding:10px 14px}
+  & main.pf .pf-view>.pf-row .pf-add-link{padding-inline:10px}
+ }
+}
+:root body:has(main.pf){
+ display:flex;flex-direction:column;
+ & .dr-czas{display:grid;gap:6px;margin-top:12px}
+ & .dr-czas>span{display:grid;grid-template-columns:auto minmax(12px,1fr) auto;align-items:center;gap:10px;font:500 14px/1.4 var(--ds-font);font-variant-numeric:tabular-nums}
+ & .dr-czas meter{width:100%;height:12px}
+ & .dr-czas meter::-webkit-meter-bar{background:var(--linia);border:0}
+ & .dr-czas meter::-webkit-meter-optimum-value{background:var(--ds-cool)}
+ & main.pf .rozmowa-one .cz-zacheta .cz-dzis{display:grid;gap:4px;padding:14px 18px;border:0;border-left:3px solid var(--ds-pop);background:var(--papier);color:var(--ds-ink);box-shadow:none;border-radius:4px 14px 14px 4px}
+ & main.pf .rozmowa-one .cz-zacheta .cz-dzis::before{display:none}
+ & main.pf .rozmowa-one .cz-zacheta .cz-dzis b{font:700 16px/1.4 var(--ds-font);letter-spacing:0;text-transform:none;color:var(--ds-pop)}
+ & main.pf .rozmowa-one .cz-zacheta .cz-dzis span{font:400 16px/1.4 var(--ds-font)}
+ & main.pf .pf-add label small{letter-spacing:0;text-transform:none}
+}
+@media(max-width:760px){
+ :root body:has(main.pf)>header{padding-inline:12px;gap:4px}
+ :root body:has(main.pf)>header>svg{width:94px}
+ :root body:has(main.pf)>header>nav{min-height:44px}
+}
+/* W zamkniętym oknie rozmowy nie ma miejsca na stopkę. Ważne komunikaty przed main pozostają. */
+:root body:has(main.pf[data-ekran="Wiesław"]){
+ & >main~#one-mobile:not([data-gora]):not([open]),& >#one-plan:not([open]){display:none}
+ & main.pf{flex:none}
+ & >:is(#one-mobile,#one-plan)[open]{position:relative;max-height:40dvh;overflow:auto;order:0;flex:none}
+}
+:root:not([data-postac]) main:is(.pf,[data-rola=trener]) .w-postac[aria-hidden=true]{display:none}
+:root body:has(main[data-rola=trener]){
+ & >main~#one-mobile:not([data-gora]){order:6}
+ & >header{min-height:54px;padding-block:4px}
+ & main[data-rola=trener]{padding-top:12px}
+ & main[data-rola=trener]>h1{font-size:clamp(30px,3vw,44px);margin:10px 0}
+ & main[data-rola=trener]>.wiersz{gap:6px;margin-block:6px 12px}
+ & main[data-rola=trener]>.wiersz button{border-radius:12px;min-height:44px}
+ & main[data-rola=trener]>.sig-centrum{gap:12px}
+ & main[data-rola=trener]>.sig-centrum section{border:0;border-radius:16px}
+ & main[data-rola=trener]>.so-scena{margin:0 auto 12px;max-width:100%}
+}
+:root body main.pf .pf-screen:is([data-ekran="Dziennik treningów"],[data-ekran="Forma i analiza"],[data-ekran="Wiadomości"],[data-ekran="Powiadomienia"],[data-ekran="Dziennik żywieniowy"],[data-ekran="Profil"],[data-ekran="Profil sportowy"]){
+ & article{border-radius:16px;box-shadow:none;padding:clamp(14px,1.6vw,24px)}
+ & .wiersz{gap:8px}
+ & button{min-height:44px}
+ & details>summary{min-height:44px;line-height:1.4;padding-block:10px}
+ & :is(input:not([type=checkbox],[type=radio]),select,textarea){max-width:100%;font-size:16px;min-height:44px}
+ & .w-obecnosc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px}
+}
+:root body main.pf .pf-view .pf-hero .pf-more[open] p{padding:6px 0}
+:root body main.pf .pf-grid[data-dzienny=ruch] .pf-hero{background-image:linear-gradient(90deg,#090b10f5,#090b10c0 52%,#090b1033),url(media/tor.webp)}
+:root body main.pf .pf-screen .pf-post .pf-osoba{font-size:14px;min-height:44px}
+:root body main.pf .pf-screen .pf-post>.dr-inicjal{background:#ffdeca;color:#652807}
+:root body main.pf .pf-screen .pf-post[data-trening]>p:first-of-type{font-family:var(--ds-font);font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ :root body:has(main[data-rola=trener]){display:flex;flex-direction:column}
+ :root body main.pf .pf-screen>.pf-links:has(button[data-plan]){flex-wrap:wrap}
+}
+:root body:has(main.pf)>.pf-nav button{min-width:44px}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px
+}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>h1{flex:0 1 auto}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>span{margin-right:auto}
+:root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>.pf-add-link{max-width:100%;white-space:normal}
+:root body main.pf .pf-screen .pf-hero h2{max-width:min(100%,12ch);overflow-wrap:anywhere}
+:root body main.pf .pf-screen .pf-hero>*{min-width:0;max-inline-size:100%}
+:root body main.pf .pf-screen .pf-hero>p{max-inline-size:min(100%,35ch)}
+:root body main.pf .pf-screen .pf-hero .pf-today{flex-wrap:wrap}
+:root:has(#ds-jasny:checked) body main.pf .pf-view button:is(.pf-add-link,.pf-primary),:root:has(#ds-jasny:checked) body main.pf .pf-add .wiersz>button{background:#ff803f;color:#15100b}
+@media(max-width:480px){
+ :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+ :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>span{grid-row:2}
+ :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>.pf-add-link{grid-column:auto;grid-row:span 2;justify-self:start}
+}
+/* Powiększenie tekstu bez obcinania konta i dni tygodnia. */
+:root:has(#ds-jasny:checked) body main.pf .pf-tydzien button:is([aria-current],[aria-pressed=true]){
+ background:#f7e9df;color:#261c17
+}
+:root:has(#ds-jasny:checked) body main.pf .pf-tydzien button:is([aria-current],[aria-pressed=true]) :is(.pf-kiedy,.pf-co>span){color:#673019}
+@media(max-width:899px){
+ :root body main.pf .pf-tydzien button{grid-template-columns:minmax(3.75em,max-content) minmax(0,1fr);gap:4px 10px}
+ :root body main.pf .pf-tydzien button small{grid-column:2}
+}
+@media(max-width:480px){
+ :root body:has(main.pf)>header:has(.pf-account){flex-wrap:wrap;justify-content:space-between}
+ :root body:has(main.pf)>header:has(.pf-account)>span{flex:0 0 auto;max-width:min(8em,100%);overflow-wrap:anywhere}
+ :root body:has(main.pf)>header:has(.pf-account)>nav{min-width:max-content}
+}
+main.pf .pf-add .dr-tempo{grid-column:1/-1;font-weight:700;font-variant-numeric:tabular-nums}
+main.pf .pf-add .dr-tempo:empty{display:none}
