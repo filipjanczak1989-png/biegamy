@@ -18,7 +18,7 @@ const values=v=>v&&Object.getPrototypeOf(v)===Object.prototype&&Object.entries(v
 const place={ekran:id,trening:id,tydzien:date,data:date,filtry:values,analiza:id,porownanie:list(id),
   znajomy:id,wpis:id,zawodnik:id,przewiniecie:v=>Number.isFinite(v)&&v>=0&&v<=1e8}
 const dozwolone=new Set('data start godzina rodzaj sport miejsce dystans km metry czas ruch calkowity oficjalny tempo tempoRuchu odczucie samopoczucie tetno moc kadencja kalorie przewyzszenie zrodlo status zawodnik tydzien powtorzenia przerwy cel strefa obciazenie'.split(' '))
-const wiersz=new Set('typ ile m km czas tempo dystans ruch przerwa rodzaj cel'.split(' '))
+const wiersz=new Set('typ rodzajOdcinka ile m metry km czas tempo dystans ruch przerwa rodzaj cel'.split(' '))
 const ogranicz=lista=>v=>values(v)&&Object.keys(v).every(k=>lista.has(k))
 const form={rodzaj:v=>['bieg','zawody','bieznia','trener','ocr','fit','gpx','tcx'].includes(v),
   pola:ogranicz(dozwolone),odcinki:list(ogranicz(wiersz)),poprawione:list(k=>dozwolone.has(k)),notatka:v=>typeof v==='string'&&v.length<=4000,

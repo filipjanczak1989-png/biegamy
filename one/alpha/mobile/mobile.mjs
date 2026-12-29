@@ -55,7 +55,7 @@ addEventListener('wieslaw-stan',e=>{
   glos=/Słucham|Rozpoznaję|Odpowiadam|Przygotowuję|Sprawdzam dostęp/.test(e.detail?.stan)?e.target:null
 })
 addEventListener('one-alpha-praca',({detail:d})=>{
-  if(!['zapis','trening','plan','glos','sync','notatka'].includes(d?.typ))return
+  if(!['zapis','trening','plan','glos','sync','notatka','import','ocr'].includes(d?.typ))return
   if(d.aktywna)prace.add(d.typ)
   else prace.delete(d.typ)
   if(d.typ==='sync')stan.textContent=d.aktywna?'Oczekiwanie na synchronizację. Nie zamykaj aplikacji.':ryzyko
@@ -138,6 +138,11 @@ const tresc=f=>['checkbox','radio'].includes(f.type)?String(f.checked):f.value??
 document.addEventListener('focusin',e=>{if(e.target.matches?.(POLA)&&!poczatkowe.has(e.target))poczatkowe.set(e.target,tresc(e.target))})
 document.addEventListener('input',e=>{if(e.target.matches(POLA)&&!e.target.matches('[type=search]'))zmienione.add(e.target)})
 addEventListener('one-przed-aktualizacja',e=>{
+  // Wybór pliku nie zawsze daje focusin/input (np. systemowy picker).
+  if([...document.querySelectorAll('main input[type=file]')].some(f=>f.files?.length)){
+    e.preventDefault()
+    e.powod='import'
+  }
   for(const f of zmienione)if(!f.isConnected)zmienione.delete(f)
   if([...zmienione].some(f=>tresc(f)!==poczatkowe.get(f)))e.preventDefault()
 })

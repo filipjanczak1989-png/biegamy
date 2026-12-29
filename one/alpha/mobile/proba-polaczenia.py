@@ -73,4 +73,17 @@ with sync_playwright() as pw:
     event('one-wyjscie')
     p.clock.fast_forward(3500)
     assert p.evaluate('ilePlan') == 1
+    p.evaluate("""()=>{
+      window.proba=()=>dispatchEvent(new Event('one-przed-aktualizacja',{cancelable:true}))
+      const f=document.createElement('input')
+      f.type='file'
+      const d=new DataTransfer()
+      d.items.add(new File(['test'],'test.tcx'))
+      f.files=d.files
+      document.querySelector('main').append(f)
+    }""")
+    assert not p.evaluate('proba()')
+    p.evaluate("document.querySelector('main input').remove()")
+    assert p.evaluate('proba()')
+    print('Blokada wybranego pliku bez zdarzenia input OK')
     browser.close()
