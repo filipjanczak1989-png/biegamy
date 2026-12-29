@@ -27,7 +27,9 @@ globalThis.addEventListener?.('popstate',e=>{
     if(nr!==generacja||history.state?.one!==klucz)return
     if(blokada){setTimeout(wroc,60);return}
     wykonaj(async()=>{
-      if(!await tenSamDostep())return pokaz()
+      const ten=await tenSamDostep(true)
+      if(ten===null&&wlasnyWidok())return OSTATNI
+      if(!ten)return pokaz()
       if(nr===generacja)await (powroty.get(klucz)??pokaz)()
     })
   }
@@ -645,6 +647,8 @@ function wyczysc(){
   delete root.zapamietajWidok
   nasluch?.abort()
   nasluch=null
+  slucha=false
+  clearInterval(powrotSieci)
   zamknijModul()
   generacja++
   delete api.soul
@@ -661,6 +665,15 @@ async function wykonaj(akcja){
   if(blokada)return
   const fokus=document.activeElement
   blokada=true
+  // Gdy już wiemy, że nie ma łączności, dotknięcie menu najpierw pyta serwer. Inaczej bieżący ekran zniknąłby, zanim wiadomo, czy nowy da się pobrać.
+  if(bezOdpowiedzi>1&&wlasnyWidok()&&!fokus?.closest('form,.reczny')){
+    stan.textContent='Sprawdzam połączenie…'
+    if(await tenSamDostep(true)===null){
+      blokada=false
+      stan.textContent=OSTATNI
+      return
+    }
+  }
   root.setAttribute('aria-busy','true')
   const opisAkcji=fokus?.matches('button')&&/^(Zapisz|Zatwierdź|Przesuń trening)/.test(fokus.textContent.trim())?'Zapisywanie…':'Aktualizuję…'
   const kontrolka=fokus?.matches('button,select,input')?fokus:null
@@ -687,6 +700,7 @@ async function wykonaj(akcja){
     // Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
     const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. Przed odświeżeniem skopiuj swój tekst. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
     if(zmiany&&(brakSieci(e)||przerwa(e.message)||e.message==='500')&&nr===generacja&&ukryjSzkic(true))return
+    if(zmiany&&brakSieci(e)&&nr===generacja&&!przerysowany&&odczyt&&wlasnyWidok()){stan.textContent=OSTATNI;return}
     if(zmiany&&(brakSieci(e)||mimoOdmowy)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
       stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
       if(!['400','429'].includes(e.message))przycisk(stan,mimoOdmowy?'Pokaż aktualne dane':'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
@@ -1554,6 +1568,7 @@ async function pokaz(widokStartowy){
   }
   const k=await api('kontekst')
   rewizja=k.rewizja
+  potwierdzony=Date.now()
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
   try{for(const [m,n] of [[sessionStorage,'one-rola'],[localStorage,'one-rola-telefon']])if(m.getItem(n))m.setItem(n,JSON.stringify({org:k.org,rola:k.rola}))}catch{}
   nasluch=new AbortController()
@@ -1718,9 +1733,12 @@ async function obserwuj(sygnal){
       if(odpowiedz.status===429){await new Promise(ok=>setTimeout(ok,3000));continue}
       // Przerwa serwera, na przykład aktualizacja, nic nie mówi o dostępie. O zamknięciu widoku decyduje kontrola.
       if(przerwa(odpowiedz.status)){await new Promise(ok=>setTimeout(ok,1000));continue}
+      slucha=odpowiedz.ok
       if(odpowiedz.ok&&await odpowiedz.json()===false)continue
+      slucha=false
     }catch{
       if(sygnal.aborted)return
+      slucha=false
       // Zerwane połączenie nic nie mówi o dostępie. Gdy sieć nie wraca, widok zamyka kontrola.
       await new Promise(ok=>setTimeout(ok,1000))
       continue
@@ -1752,6 +1770,34 @@ async function obserwuj(sygnal){
 // World i prowadzone ćwiczenia to własny ruch osoby, która właśnie go robi: nie ma tam dziennika ani niczyich danych. Zerwane połączenie nie zabiera
 // biegu w połowie. Dostęp sprawdzamy przy pierwszej odpowiedzi serwera, a odmowa zamyka je tak samo jak każdy inny widok.
 let trwaKontrola=false,bezOdpowiedzi=0
+// Bez łączności zawodnik na prywatnym urządzeniu dalej widzi swój ostatni odczyt i otwarty formularz, najwyżej pięć minut od ostatniego potwierdzenia
+// dostępu. Wcześniej tunel albo zajęty komputer zabierał cały ekran po dwunastu sekundach. Trener i recepcja widzą cudze dane, więc ich widok, tak samo
+// jak widok na urządzeniu wspólnym, zamyka się po dwóch pytaniach bez odpowiedzi. Odwołany dostęp zamyka każdy widok od razu.
+const CIERPLIWOSC=300000,OSTATNI='Brak połączenia. Widzisz ostatni odczyt. Zapis poczeka, aż wróci sieć.'
+let potwierdzony=0,slucha=false
+const wlasnyWidok=()=>beta&&root.dataset.rola==='zawodnik'&&!wspolneUrzadzenie()&&Date.now()-potwierdzony<CIERPLIWOSC&&Date.now()>=potwierdzony
+// Strona osobistej Alfy nie przeładowuje się sama, bo przeładowanie wgrałoby nowe wydanie bez pytania. Zamknięty widok otwiera się więc w miejscu.
+let powrotSieci=null
+function czekajNaPowrot(){
+  clearInterval(powrotSieci)
+  const nr=generacja
+  let pytam=false
+  powrotSieci=setInterval(async()=>{
+    if(nr!==generacja||!sesja)return clearInterval(powrotSieci)
+    if(pytam||document.hidden||blokada||root.querySelector('[data-bez-sieci] details[open]'))return
+    pytam=true
+    try{await api('kontekst')}
+    catch(e){
+      if(brakSieci(e)||przerwa(e.message))return
+      clearInterval(powrotSieci)
+      if(e.message==='401')dispatchEvent(new Event('one-wygasla'))
+      return
+    }finally{pytam=false}
+    if(nr!==generacja||blokada)return
+    clearInterval(powrotSieci)
+    wykonaj(async()=>{await pokaz();return 'Połączenie wróciło.'})
+  },4000)
+}
 // Bez sieci widok jest zamknięty, ale własny bieg da się wpisać: kopia jest zaszyfrowana kluczem pobranym zaraz po wejściu (szkic.mjs).
 // Bez klucza i na urządzeniu wspólnym formularza nie dajemy, bo obiecywałby coś, czego nie dotrzymamy.
 let ochrona=null
@@ -1775,12 +1821,16 @@ const wRuchu=()=>otwarty&&!otwarty.signal.aborted?BEZ_SIECI[root.dataset.ekran]:
 const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name),przerwa=kod=>[502,503,504].includes(Number(kod))
 async function kontrola(){
   if(!sesja || blokada || trwaKontrola || document.hidden || !pasek.children.length)return
+  // Zmianę dostępu serwer zgłasza sam, w otwartym nasłuchu. Dopóki on działa, pytanie co dwie sekundy o własny widok tylko zużywa baterię i zajmuje
+  // komputer. Przy cudzych danych kontrola zostaje tak częsta, jak była.
+  if(slucha&&wlasnyWidok()&&!bezOdpowiedzi&&Date.now()-potwierdzony<15000&&Date.now()>=potwierdzony)return
   const nr=generacja
   trwaKontrola=true
   try{
     const k=await api('kontekst')
     bezOdpowiedzi=0
-    if(Object.values(BEZ_SIECI).includes(stan.textContent))stan.textContent=''
+    potwierdzony=Date.now()
+    if(stan.textContent===OSTATNI||Object.values(BEZ_SIECI).includes(stan.textContent))stan.textContent=''
     if(nr===generacja && !blokada && k.rewizja!==rewizja){
       await wykonaj(async()=>{
         await pokaz()
@@ -1788,8 +1838,10 @@ async function kontrola(){
       })
     }
   }catch(e){
-    if(brakSieci(e)&&++bezOdpowiedzi<2)return
-    if((brakSieci(e)||przerwa(e.message))&&wRuchu()){stan.textContent=wRuchu();return}
+    const cisza=brakSieci(e)||przerwa(e.message)
+    if(cisza&&++bezOdpowiedzi<2)return
+    if(cisza&&wRuchu()){stan.textContent=wRuchu();return}
+    if(cisza&&nr===generacja&&!blokada&&wlasnyWidok()){stan.textContent=OSTATNI;return}
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
       if((brakSieci(e)||przerwa(e.message))&&ukryjSzkic())return
@@ -1800,23 +1852,32 @@ async function kontrola(){
       if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed)){
         // Formularz bez sieci nie wstrzymuje powrotu. Otwarty, z wpisywanym biegiem, pilnuje się sam (convergence/pwa.mjs).
         dispatchEvent(new Event('one-przerwa'))
+        if(mobilneAPI)czekajNaPowrot()
         return
       }
       przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
       // Widok jest już pusty, więc gdy serwer wróci, strona może otworzyć się sama (convergence/pwa.mjs).
-      if(brakSieci(e)||przerwa(e.message))dispatchEvent(new Event('one-przerwa'))
+      if(brakSieci(e)||przerwa(e.message)){
+        dispatchEvent(new Event('one-przerwa'))
+        if(mobilneAPI)czekajNaPowrot()
+      }
       // Serwer nie zna już tej sesji, na przykład po nowym starcie. Zapamiętane logowanie wraca samo, tak jak po czynności, która tego nie wiedziała.
       else if(e.message==='401')dispatchEvent(new Event('one-wygasla'))
     }
   }finally{trwaKontrola=false}
 }
 if(!lokalny)setInterval(kontrola,2000)
+globalThis.addEventListener?.('offline',()=>{slucha=false;void kontrola()})
 // Telefon zasłania stronę także na czas wyboru pliku i aparatu. Otwarta sekcja wraca w całości, gdy serwer potwierdzi, że dostęp
 // się nie zmienił. Po każdej innej odpowiedzi widok zaczyna się od nowa.
 async function tenSamDostep(rozroznijSiec=false){
   const nr=generacja
   for(let i=0;i<3&&!document.hidden&&nr===generacja;i++){
-    try{return (await api('kontekst')).rewizja===rewizja&&nr===generacja}
+    try{
+      const ten=(await api('kontekst')).rewizja===rewizja&&nr===generacja
+      if(ten)potwierdzony=Date.now()
+      return ten
+    }
     catch(e){
       if(!brakSieci(e))return false
       await new Promise(ok=>setTimeout(ok,700))
@@ -1852,7 +1913,12 @@ document.addEventListener('visibilitychange',()=>{
         const bezZmian=await tenSamDostep(true)
         if(document.hidden||numer!==wznowienie)return
         if(blokada){setTimeout(wznow,100);return}
-        if(bezZmian===true||schowek||(bezZmian===null&&ukryjSzkic())){document.body.classList.remove('ukryte');return}
+        const ostatni=bezZmian===null&&wlasnyWidok()
+        if(bezZmian===true||schowek||ostatni||(bezZmian===null&&ukryjSzkic())){
+          document.body.classList.remove('ukryte')
+          if(ostatni)stan.textContent=OSTATNI
+          return
+        }
       }
       wyczysc()
       stan.textContent=''

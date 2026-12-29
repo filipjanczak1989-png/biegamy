@@ -184,12 +184,15 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         dokoncz(c, karta, '9.21', '53', 9210)
         print('OK sieć zniknęła przed otwarciem formularza, karta zamknięta: bieg czeka na ekranie Dzisiaj', flush=True)
 
-        # 3b. Minuta bez sieci: widok jest zamknięty, a bieg dalej da się wpisać i nie ginie.
+        # 3b. Sześć minut bez sieci: widok jest zamknięty, a bieg dalej da się wpisać i nie ginie.
         p = karta()
         wejdz(p, url, 'Kasia')
         p.wait_for_timeout(1500)
         c.set_offline(True)
+        # Przez pierwsze pięć minut zostaje ostatni odczyt. Przesuwamy zegar strony, zamiast czekać.
+        p.evaluate("()=>{const t=Date.now.bind(Date);Date.now=()=>t()+360000}")
         expect(p.get_by_role('heading', name='Wpisz bieg bez sieci')).to_be_visible(timeout=20000)
+        p.evaluate("()=>{const t=Date.now.bind(Date);Date.now=()=>t()-360000}")
         assert 'km z' not in p.locator('main').inner_text(), 'plan i wyniki zostają zamknięte'
         p.locator('[data-bez-sieci] summary').first.click()
         wpisz(p, '8.42', '51', '01:15', otworz=False)
@@ -198,7 +201,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         p.close()
         c.set_offline(False)
         dokoncz(c, karta, '8.42', '51', 8420)
-        print('OK bez sieci od minuty: bieg wpisany i dokończony później', flush=True)
+        print('OK bez sieci od sześciu minut: bieg wpisany i dokończony później', flush=True)
 
         # 3c. Dwie karty. Druga oznacza urządzenie jako wspólne, gdy pierwsza ma otwarty formularz i właśnie zapisuje kopie.
         a, b = karta(), karta()
@@ -240,6 +243,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         a.clock.install()
         wpisz(a, '4.44', '25')
         c.set_offline(True)
+        a.clock.fast_forward(310000)
         a.clock.run_for(9000)
         expect(a.locator('.pf-odzysk')).to_contain_text('Formularz czeka w tej karcie')
         b.evaluate("async()=>{const m=await import('/szkic.mjs').catch(()=>null);localStorage.setItem('one-wspolne-urzadzenie','1')}")
