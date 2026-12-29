@@ -1,8 +1,8 @@
-// Dane o tempie dla Wiesława (Every Second Counts, kontrakt w wersji 1). Same liczby i ich podstawa, bez zdań, bez modelu i bez sieci.
+// Dane o tempie dla Wiesława (Every Second Counts, kontrakt w wersji 2: postoje niosą stan pomiaru, porównanie niesie pole widoczna). Same liczby i ich podstawa, bez zdań, bez modelu i bez sieci.
 // Wejście: aktywne wpisy dziennika jednej osoby i dzisiejszy dzień. Każda liczba ma obok biegi i dystans, z których powstała,
 // więc odpowiedź może powiedzieć „z 2 z 3 biegów”, a nie udawać pełnego pomiaru. Opis i wzorcowe odpowiedzi: one/esc/WIESLAW.md.
 import {pomiarTempa} from './rodzaje.mjs'
-export const WERSJA=1
+export const WERSJA=2
 const DOBA=86400000,dodaj=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DOBA).toISOString().slice(0,10)
 const pon=d=>dodaj(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7))
 const okres=(wpisy,od,koniec)=>{const l=wpisy.filter(w=>w.dzien>=od&&w.dzien<=koniec);return {od,do:koniec,treningow:l.length,...pomiarTempa(l)}}

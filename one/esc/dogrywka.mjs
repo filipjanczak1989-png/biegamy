@@ -70,7 +70,7 @@ export function dogrywka(){
   const b=(dzien,czas,ruch,metry=10000)=>({grupa:'bieg',rodzaj:'Spokojny',dzien,metry,czas,ruch}),e21=(nazwa,l)=>{
     dodaj('ESC-21 czas postojów',nazwa,'postoje w kontrakcie tempa',K.postoje(l),proba(()=>R.pomiarTempa(l).postoje))
     dodaj('ESC-21 czas postojów',nazwa,'postoje w danych Wiesława (ostatnie 7 dni)',K.postoje(l),proba(()=>KW.daneOTempie({wpisy:l,dzis:DZIS}).okresy.ostatnie7dni.postoje))
-    dodaj('ESC-21 czas postojów',nazwa,'zero sekund tylko przy pełnym pomiarze bez postojów',K.postoje(l).stan==='bez postojów',proba(()=>R.pomiarTempa(l).postoje.sekundy===0))
+    dodaj('ESC-21 czas postojów',nazwa,'zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru',(k=>k.sekundy===0?k.stan:'nie zero')(K.postoje(l)),proba(()=>(p=>p.sekundy===0?p.stan??'zero bez stanu':'nie zero')(R.pomiarTempa(l).postoje)))
   }
   e21('A: pełny pomiar, brak postojów',[b('2026-12-18',3000,3000),b('2026-12-20',3100,3100),b('2026-12-22',2900,2900)])
   e21('B: pełny pomiar, postoje 5:00',[b('2026-12-18',3100,3000),b('2026-12-20',3200,3000),b('2026-12-22',2900,2900)])

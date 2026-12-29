@@ -1,6 +1,17 @@
 // Wzorcowe odpowiedzi do kontraktu danych Wiesława. To nie jest Wiesław: żadnego dialogu, modelu ani głosu.
 // Każde zdanie powstaje wyłącznie z pól kontraktu (one/kontrakt-wieslawa.mjs) i pokazuje, co wolno powiedzieć, a czego nie.
 const zegar=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+r:m+':'+r}
+const odmiana=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
+// Czas trwania słowami, w bierniku („zatrzymałeś się na 5 minut”, „zarejestrowano 1 minutę postojów”).
+export const trwanie=s=>{if(s>0&&s<1)return 'mniej niż sekundę';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60
+  return [h&&odmiana(h,'godzinę','godziny','godzin'),m&&odmiana(m,'minutę','minuty','minut'),(r||!h&&!m)&&odmiana(r,'sekundę','sekundy','sekund')].filter(Boolean).join(' ')}
+// Pięć stanów wiedzy o postojach (ESC-21). Zdanie o braku postojów pada wyłącznie przy stanie 'bez postojów'.
+export const POSTOJE={
+  'bez postojów':()=>'Biegłeś bez postojów.',
+  'postoje':p=>'Łącznie zatrzymałeś się na '+trwanie(p.sekundy)+'.',
+  'częściowy pomiar':p=>{const n=p.zPomiarem+p.bezPomiaru;return (p.sekundy>0?'Na '+p.zPomiarem+' z '+n+' treningów zarejestrowano '+trwanie(p.sekundy)+' postojów.':'Na '+p.zPomiarem+' z '+n+' treningów nie zarejestrowano postojów.')+' Dla '+(p.bezPomiaru===1?'jednego':'pozostałych '+p.bezPomiaru)+' brakuje pomiaru.'},
+  'brak pomiaru':()=>'Nie mam wystarczających danych, żeby policzyć czas postojów.',
+  'brak biegów':()=>'W tym okresie nie ma biegów z dystansem i czasem, więc nie ma czego liczyć.'}
 const tempo=t=>zegar(t)+'/km',km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const biegi=n=>n===1?'1 biegu':n+' biegów',wBiegach=n=>n===1?'1 biegu':n+' biegach',weszlo=n=>n===1?'wszedł':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'weszły':'weszło',bieg=n=>n===1?'1 bieg':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' biegi':n+' biegów'
 export const PYTANIA=['Jakie było moje średnie tempo w ostatnim tygodniu?','Ile czasu byłem faktycznie w ruchu?','Ile czasu straciłem na postojach?','Jakie było moje tempo bez postojów?','Czy jestem szybszy niż miesiąc temu?',
@@ -15,7 +26,7 @@ export function wzorcowe(d){
   return [
     !c.biegow?brak:'Ostatnie 7 dni: średnie tempo całkowite, z postojami, '+tempo(c.tempo)+' z '+biegi(c.biegow)+', '+km(c.metry)+' w '+zegar(c.sekundy)+'.'+(r.biegow?' W ruchu '+tempo(r.tempo)+'. '+zasieg:' Żaden bieg nie ma pomiaru czasu ruchu.'),
     !r.biegow?'Żaden bieg z ostatnich 7 dni nie ma pomiaru czasu ruchu. Czas całkowity to '+zegar(c.sekundy)+'.':'W ruchu '+zegar(r.sekundy)+' w '+wBiegach(r.biegow)+' z pomiarem.'+(k.pelna?'':' Biegi bez pomiaru ('+o.bezPomiaruRuchu.biegow+', '+km(o.bezPomiaruRuchu.metry)+') nie wchodzą do tej sumy.'),
-    !r.biegow?'Nie wiem. Żaden bieg z ostatnich 7 dni nie ma pomiaru czasu ruchu.':'Postoje: '+zegar(o.postoje.sekundy)+' w '+wBiegach(r.biegow)+' z pomiarem.'+(k.pelna?'':' Dla biegów bez pomiaru ('+o.bezPomiaruRuchu.biegow+') tego nie wiem.'),
+    POSTOJE[o.postoje.stan](o.postoje),
     !r.biegow?'Nie podam tempa bez postojów: żaden bieg nie ma pomiaru czasu ruchu. Tempo całkowite to '+(c.biegow?tempo(c.tempo):'brak')+'.':'Tempo w ruchu: '+tempo(r.tempo)+' z '+km(r.metry)+'. '+zasieg,
     m.calkowite.stan!=='policzone'?'Nie porównam: w jednym z okresów nie ma biegów z dystansem i czasem.':(m.calkowite.kierunek!=='bez zmiany'&&m.calkowite.widoczna===false?'Praktycznie bez zmiany: różnica jest mniejsza niż sekunda na kilometr':({szybciej:'Tak',wolniej:'Nie',['bez zmiany']:'Bez zmiany'})[m.calkowite.kierunek])+'. Tempo całkowite z ostatnich 30 dni: '+por(m.calkowite)+'.'+(por(m.wRuchu)?' W ruchu: '+por(m.wRuchu)+(m.wRuchu.pelnyPomiar?'.':', ale nie każdy bieg ma pomiar czasu ruchu.'):' Tempa w ruchu nie porównam, bo w jednym z okresów nie ma pomiaru.'),
     !k.biegow?brak:km(k.metryZPomiarem)+' z '+km(k.metry)+' ('+k.biegowZPomiarem+' z '+biegi(k.biegow)+').',

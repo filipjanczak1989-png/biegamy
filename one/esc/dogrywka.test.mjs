@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import {dogrywka} from './dogrywka.mjs'
 import {dziennik,podsumujImporty} from '../dziennik.mjs'
 import {daneOTempie} from '../kontrakt-wieslawa.mjs'
-import {wzorcowe} from './wieslaw-wzorce.mjs'
+import {wzorcowe,POSTOJE,trwanie} from './wieslaw-wzorce.mjs'
+import {pomiarTempa} from '../rodzaje.mjs'
 const w=dogrywka(),niezgodne=warstwa=>w.filter(x=>x.warstwa.startsWith(warstwa)&&!x.zgodne).map(x=>x.nr+' '+x.nazwa+' | '+x.miara+' | oczekiwane '+x.oczekiwane.slice(0,200)+' | wynik '+x.wynik.slice(0,200))
 const wpis=(id,dzien,metry,czas,ruch)=>({id,utc:Date.parse(dzien+'T06:00:00Z'),strefa:'Europe/Warsaw',metry,czas,ruch})
 test('ESC-19: wpis bez dystansu zostaje w historii i w czasie, a tempo liczy się z wpisów z dystansem',()=>{
@@ -58,3 +59,25 @@ test('ESC-20: wzorcowa odpowiedź nie ogłasza poprawy ani pogorszenia, gdy temp
   assert.match(zdanie([10000,3010],[10000,2990]),/^Nie\. /)
 })
 test('ESC-20: egzamin dogrywki zgodny z kalkulatorem (162 porównania w obu kierunkach)',()=>assert.deepEqual(niezgodne('ESC-20'),[]))
+const tydzien=l=>{const d=daneOTempie({wpisy:l,dzis:DZIS});return [d.okresy.ostatnie7dni.postoje,wzorcowe(d)[2].odpowiedz]}
+test('ESC-21: pięć stanów wiedzy o postojach, każdy z własnym zdaniem',()=>{
+  const A=bieg('2026-12-18',10000,3000,3000),B=bieg('2026-12-20',10000,3200,3000),C=bieg('2026-12-21',10000,3100,3000),bez=bieg('2026-12-22',10000,2900,null)
+  assert.deepEqual(tydzien([A,{...A,dzien:'2026-12-19'}]),[{stan:'bez postojów',biegow:0,sekundy:0,zPomiarem:2,bezPomiaru:0},'Biegłeś bez postojów.'])
+  assert.deepEqual(tydzien([A,B,C]),[{stan:'postoje',biegow:2,sekundy:300,zPomiarem:3,bezPomiaru:0},'Łącznie zatrzymałeś się na 5 minut.'])
+  assert.deepEqual(tydzien([B,C,bez]),[{stan:'częściowy pomiar',biegow:2,sekundy:300,zPomiarem:2,bezPomiaru:1},'Na 2 z 3 treningów zarejestrowano 5 minut postojów. Dla jednego brakuje pomiaru.'])
+  assert.deepEqual(tydzien([bez,{...bez,dzien:'2026-12-19',ruch:0}]),[{stan:'brak pomiaru',biegow:0,sekundy:null,zPomiarem:0,bezPomiaru:2},'Nie mam wystarczających danych, żeby policzyć czas postojów.'])
+  assert.deepEqual(tydzien([]),[{stan:'brak biegów',biegow:0,sekundy:null,zPomiarem:0,bezPomiaru:0},'W tym okresie nie ma biegów z dystansem i czasem, więc nie ma czego liczyć.'])
+})
+test('ESC-21: brak pomiaru nigdy nie jest zerem postojów ani zdaniem o biegu bez postojów',()=>{
+  const bez=bieg('2026-12-22',10000,2900,null),A=bieg('2026-12-18',10000,3000,3000)
+  for(const l of [[bez],[{...bez,ruch:0}],[{...bez,ruch:3500}],[{...bez,ruch:'2900'}],[{grupa:'bieg',rodzaj:'Spokojny',dzien:'2026-12-22',metry:10000,czas:2900}],[]]){
+    const p=pomiarTempa(l).postoje
+    assert.equal(p.sekundy,null);assert.notEqual(p.stan,'bez postojów');assert.doesNotMatch(POSTOJE[p.stan](p),/bez postojów/)
+  }
+  // Częściowy pomiar bez postojów w zmierzonych biegach: zero dotyczy tylko zmierzonych, a zdanie mówi o braku pomiaru dla reszty.
+  assert.deepEqual(tydzien([A,bez]),[{stan:'częściowy pomiar',biegow:0,sekundy:0,zPomiarem:1,bezPomiaru:1},'Na 1 z 2 treningów nie zarejestrowano postojów. Dla jednego brakuje pomiaru.'])
+  assert.deepEqual(daneOTempie({wpisy:[bez],dzis:DZIS}).roznicaOdZegarka.ostatnie7dni,[{kod:'biegi bez pomiaru czasu ruchu',biegow:1,metry:10000}])
+  assert.deepEqual([1,59,60,61,300,3599,3600,3725,.4].map(trwanie),['1 sekundę','59 sekund','1 minutę','1 minutę 1 sekundę','5 minut','59 minut 59 sekund','1 godzinę','1 godzinę 2 minuty 5 sekund','mniej niż sekundę'])
+})
+test('ESC-21: egzamin dogrywki zgodny z kalkulatorem (kontrakt tempa i dane Wiesława)',()=>assert.deepEqual(niezgodne('ESC-21'),[]))
+test('dogrywka: egzamin ma 352 sprawdzenia i żadne nie jest puste',()=>{assert.equal(w.length,352);assert.equal(w.filter(x=>x.oczekiwane===undefined||x.wynik===undefined).length,0)})

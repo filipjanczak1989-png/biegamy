@@ -30,7 +30,7 @@ test('U-02: trzy biegi po 10 km dają trzy osobne tempa i kompletność pomiaru'
   assert.deepEqual(R.pomiarTempa(ABC),{biegow:3,
     calkowite:{biegow:3,metry:30000,sekundy:9900,tempo:330},
     wRuchu:{biegow:2,metry:20000,sekundy:6000,sekundyCalkowite:6600,tempo:300},
-    postoje:{biegow:2,sekundy:600},
+    postoje:{stan:'częściowy pomiar',biegow:2,sekundy:600,zPomiarem:2,bezPomiaru:1},
     zastepcze:{biegow:3,metry:30000,sekundy:9300,tempo:310,podstawa:'mieszana'},
     bezPomiaruRuchu:{biegow:1,metry:10000},
     kompletnosc:{biegowZPomiarem:2,biegow:3,metryZPomiarem:20000,metry:30000,pelna:false},

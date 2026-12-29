@@ -45,7 +45,8 @@ export function zbior(wpisy){
   return {biegow:b.length,
     calkowite:{biegow:wazne.length,metry:Number(M(wazne))/1000,sekundy:Number(T(wazne,o=>o.czas))/100,tempo:t(T(wazne,o=>o.czas),M(wazne))},
     wRuchu:{biegow:r.length,metry:Number(M(r))/1000,sekundy:Number(T(r,o=>o.ruch))/100,sekundyCalkowite:Number(T(r,o=>o.czas))/100,tempo:t(T(r,o=>o.ruch),M(r))},
-    postoje:{biegow:r.filter(x=>x.o.ruch<x.o.czas).length,sekundy:Number(T(r,o=>o.czas)-T(r,o=>o.ruch))/100},
+    // Od dogrywki (ESC-21) postoje niosą stan pomiaru, a bez pomiaru sekundy to null. Wzorzec liczy osobna funkcja postoje().
+    postoje:postoje(wpisy),
     zastepcze:{biegow:wazne.length,metry:Number(M(wazne))/1000,sekundy:Number(zs)/100,tempo:t(zs,M(wazne)),podstawa:!wazne.length?null:!bez.length?'ruch':!r.length?'calosc':'mieszana'},
     bezPomiaruRuchu:{biegow:bez.length,metry:Number(M(bez))/1000},
     kompletnosc:{biegowZPomiarem:r.length,biegow:wazne.length,metryZPomiarem:Number(M(r))/1000,metry:Number(M(wazne))/1000,pelna:wazne.length>0&&!bez.length},

@@ -2,7 +2,7 @@
  "etap": "before",
  "sha": "46e1388fe0380cfede448e31a362e4134e480c8d",
  "sprawdzen": 352,
- "zgodnych": 251,
+ "zgodnych": 249,
  "warstwy": {
   "ESC-19 dziennik importów": {
    "sprawdzen": 112,
@@ -14,7 +14,7 @@
   },
   "ESC-21 czas postojów": {
    "sprawdzen": 78,
-   "zgodnych": 15
+   "zgodnych": 13
   }
  },
  "wiersze": [
@@ -2506,10 +2506,10 @@
    "nr": 277,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "A: pełny pomiar, brak postojów",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "true",
-   "wynik": "true",
-   "zgodne": true
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"bez postojów\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
   },
   {
    "nr": 278,
@@ -2533,9 +2533,9 @@
    "nr": 280,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "B: pełny pomiar, postoje 5:00",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2560,9 +2560,9 @@
    "nr": 283,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "C: dwa z trzech z pomiarem, postoje 5:00",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2587,9 +2587,9 @@
    "nr": 286,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "C: dwa z trzech z pomiarem, w zmierzonych bez postojów",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"częściowy pomiar\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2614,9 +2614,9 @@
    "nr": 289,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "D: brak pomiaru czasu ruchu (null, zero, brak pola)",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2641,9 +2641,9 @@
    "nr": 292,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "D: pomiar odrzucony (ruch dłuższy od czasu)",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2668,9 +2668,9 @@
    "nr": 295,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "E: brak aktywności",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2695,9 +2695,9 @@
    "nr": 298,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "E: same aktywności poza biegiem",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2722,9 +2722,9 @@
    "nr": 301,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "E: bieg bez dystansu z pomiarem ruchu nie tworzy stanu postojów",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2749,9 +2749,9 @@
    "nr": 304,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "jeden bieg, postój 1 s",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2776,9 +2776,9 @@
    "nr": 307,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "jeden bieg, postój 0,01 s",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2803,9 +2803,9 @@
    "nr": 310,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 1",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2830,9 +2830,9 @@
    "nr": 313,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 2",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"częściowy pomiar\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2857,9 +2857,9 @@
    "nr": 316,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 3",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2884,9 +2884,9 @@
    "nr": 319,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 4",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2911,9 +2911,9 @@
    "nr": 322,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 5",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -2938,9 +2938,9 @@
    "nr": 325,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 6",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2965,9 +2965,9 @@
    "nr": 328,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 7",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -2992,9 +2992,9 @@
    "nr": 331,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 8",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -3019,9 +3019,9 @@
    "nr": 334,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 9",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -3046,9 +3046,9 @@
    "nr": 337,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 10",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "true",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
    "zgodne": false
   },
   {
@@ -3073,9 +3073,9 @@
    "nr": 340,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 11",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -3100,9 +3100,9 @@
    "nr": 343,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 12",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -3127,10 +3127,10 @@
    "nr": 346,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 13",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "true",
-   "wynik": "true",
-   "zgodne": true
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"bez postojów\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
   },
   {
    "nr": 347,
@@ -3154,9 +3154,9 @@
    "nr": 349,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 14",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   },
   {
@@ -3181,9 +3181,9 @@
    "nr": 352,
    "warstwa": "ESC-21 czas postojów",
    "nazwa": "zbiór losowy 15",
-   "miara": "zero sekund tylko przy pełnym pomiarze bez postojów",
-   "oczekiwane": "false",
-   "wynik": "false",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
    "zgodne": true
   }
  ]
