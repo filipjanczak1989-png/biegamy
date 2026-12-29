@@ -59,6 +59,7 @@ export function szczegolyTreningu(blok,w,{szczegoly,sprzety},{el,przycisk,lista,
   el(d,'summary','Teren, pogoda i sprzęt')
   const r=el(d,'div','','wiersz'),p=pole(r,el),z=l=>[['','Nie podaję'],...l.map(n=>[n,n])]
   const teren=lista(r,'Teren',z(TERENY),x?.teren??''),nawierzchnia=lista(r,'Nawierzchnia',z(NAWIERZCHNIE),x?.nawierzchnia??''),pogoda=lista(r,'Pogoda',z(POGODA),x?.pogoda?.[0]??'')
+  teren.dataset.teren=''
   const temperatura=p('Temperatura (°C)','number',{min:-50,max:60,step:1,value:x?.temperatura??''}),wGore=p('Suma podbiegów (m)','number',{min:0,max:20000,step:1,value:x?.wGore??''})
   const czynne=sprzety.filter(s=>!s.archiwum||x?.sprzet?.includes(s.id)),sprzet=czynne.length?lista(r,'Sprzęt',[['','Domyślny'],['-','Żaden'],...czynne.map(s=>[s.id,s.nazwa])],x?.sprzet?x.sprzet[0]??'-':''):null
   const zawody=p('To były zawody','checkbox',{checked:!!x?.zawody}),luzno=p('Start treningowy, bez walki o wynik','checkbox',{checked:!!x?.luzno})

@@ -533,9 +533,13 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     const miejsceGlosu=el(pisz,'div','','cz-glos')
     wyslij.before(miejsceGlosu)
     const mikrofon=ikona(el(miejsceGlosu,'button'),'Mikrofon','M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6')
-    const komunikat=el(pasek,'output')
+    const komunikat=el(pasek,'output','','u-glos')
+    komunikat.id='stan-mikrofonu'
+    komunikat.setAttribute('aria-atomic','true')
+    mikrofon.setAttribute('aria-describedby',komunikat.id)
     const ustawStan=s=>{
       komunikat.textContent=({slucham:'Słucham…',przetwarzam:'Przetwarzam…',odpowiadam:'Czytam…',przerwano:'Przerwano','brak-glosu':'Brak lokalnego głosu PL','brak-uprawnienia':'Brak zgody na mikrofon'})[s]??s
+      komunikat.dataset.aktywny=mikrofon.dataset.stop
       status.hidden=!!komunikat.textContent
     }
     mikrofon.disabled=true

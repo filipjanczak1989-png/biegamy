@@ -11,7 +11,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const pole=el(d,'details','','reczny')
   pole.dataset.wpis='bieg'
   el(pole,'summary','Dodaj bieg ręcznie')
-  el(pole,'p','Wpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.')
+  el(pole,'p','Czas polski. Sprawdź, czy zegarek nie dodał już tego biegu.')
   const r=el(pole,'div','','wiersz')
   function input(opis,typ,min,max,krok=1){
     const x=el(el(r,'label',opis),'input')
@@ -94,7 +94,9 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
     if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
     if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
+    if(d.classList?.contains('pf-add'))el(decyzja,'h3','Sprawdź przed zapisem')
     el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+    if(rodzaj.value)el(decyzja,'p','Rodzaj biegu · '+rodzaj.value)
     if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
@@ -156,9 +158,15 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
               miejsce.closest('main').pf.fokus=podsumowanie
             }
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
-            if(miejsce.closest('main')?.pf)el(podsumowanie,'small','Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
+
             el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
             const pf=miejsce.closest('main')?.pf
+            if(pf&&w.id&&d.dataset.bieznia==='true'&&!w.powtorzenie){
+              przycisk(podsumowanie,'Zatwierdź teren · bieżnia mechaniczna',()=>{
+                pf.doWpisu={id:'reczny/'+w.id,reczny:w.id,bieznia:true}
+                return idz('Dziennik treningów')
+              },'glowny')
+            }
             przycisk(podsumowanie,'Analiza treningu',()=>{
               if(!pf||!w.id)return idz('Forma i analiza')
               pf.doWpisu={id:'reczny/'+w.id,reczny:w.id,analiza:true}
@@ -172,10 +180,13 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
               pf.ostatnieMedale={ids:new Set(raport.nowe.map(x=>x.b.id)),wpis:'reczny/'+w.id}
               przycisk(podsumowanie,'Zobacz medale',()=>idz('Odznaki'))
             }
-            przycisk(podsumowanie,'Zobacz plan i wykonanie',()=>idz('Plan i wykonanie'))
+            const dalej=el(podsumowanie,'details','','pf-more')
+            el(dalej,'summary','Plan, publikacja i Miasto Dobra')
+            przycisk(dalej,'Zobacz plan i wykonanie',()=>idz('Plan i wykonanie'))
             if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(podsumowanie,'Omów bieg z Wiesławem',()=>idz('Wiesław',null,{pytanie:'Podsumuj bieg z '+data.value+' ('+metry+' m, '+czasBiegu+' s).'}))
-            przycisk(podsumowanie,'Sprawdź wkład w Miasto Dobra',()=>idz('Miasto Dobra'))
-            przycisk(podsumowanie,'Przejdź do społeczności',()=>idz('Społeczność'))
+            przycisk(dalej,'Sprawdź wkład w Miasto Dobra',()=>idz('Miasto Dobra'))
+            przycisk(dalej,'Przejdź do społeczności',()=>idz('Społeczność'))
+            podsumowanie.append(dalej)
             podsumowanie.scrollIntoView({block:'center'})
           }
           const dom=document.querySelector('main.pf .pf-view')
