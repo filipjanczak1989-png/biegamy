@@ -68,6 +68,8 @@ async function run(){
  if(!step('setup',['one/instaluj.mjs']))throw Error('Nie przygotowano środowiska')
  step('doctor',[join(here,'doctor.mjs'),'DAILY',sha,cwd,join(dir,'daily')])
  for(const name of ['history3','decision3','city3','cross3'])step(name,[join(here,name+'.mjs'),sha])
+ for(const mode of ['late','mixed','legacy'])step('ledger3-'+mode,[join(here,'ledger3.mjs'),sha,mode,'--no-copy'])
+ step('ledger3-copy',[join(here,'ledger3.mjs'),sha,'late'])
  const daily=JSON.parse(fs.readFileSync(join(dir,'daily/report.json')))
  assert.equal(daily.sha,sha)
  report.status=report.steps.some(s=>s.status==='INCOMPLETE')||daily.result==='INCOMPLETE'?'INCOMPLETE':report.steps.every(s=>s.status==='PASS')&&daily.result==='PASS'?'PASS':'BLOCK'
