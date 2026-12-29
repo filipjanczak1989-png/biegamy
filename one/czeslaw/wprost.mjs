@@ -2,10 +2,11 @@
 // o czym innym (niezależny odbiór 11ab4418: ustalenia GC-04, GC-05 i GC-06 oraz 22 odpowiedzi „nie na temat” w egzaminie 150 pytań).
 // Silnik sprawdza tę listę przed działaniami i przed analizą. Reguła, która nie ma danych, zwraca null i pytanie idzie dalej, jak dotąd.
 // Liczby pochodzą z tych samych odczytów co reszta rozmowy. Tutaj powstaje tylko wybór: o co dokładnie zapytał człowiek.
-import {planTygodnia,km,czas,dni,naDzien,opisWpisu,poNiedzieli,przesun,tydzienZ,wDniu,dzienPytania,dataSlowami,plaski,kiedyTrening} from './lokalne.mjs'
+import {planTygodnia,km,czas,dni,naDzien,poNiedzieli,przesun,tydzienZ,wDniu,dzienPytania,dataSlowami,plaski,kiedyTrening} from './lokalne.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 import {formaOpis,oTreningu,poCo} from './sport.mjs'
 import {odpowiedzOOkresie} from './okresy.mjs'
+import {opisWpisu,tempoWpisu} from './tempo.mjs'
 import {granica,CUDZE} from './granice.mjs'
 import {rachunek} from './rachunek.mjs'
 import {szczegol,zdanieWatku} from './watek.mjs'
@@ -367,7 +368,7 @@ async function doCelu(t,daj){
   return lok('Do celu tygodnia zostało '+km(c-m)+': masz '+km(m)+' z '+km(c)+'.'+(zostalo?' W planie do niedzieli stoi jeszcze '+km(zostalo)+'.':p?' W planie do niedzieli nie ma już biegu.':''))
 }
 
-const ZAWODNIK=[ktoWidzi,pierwszyDzien,ostatniBieg,poTreningu,(t,daj)=>tempoDnia(t,daj),mojKarnet,trening,doCelu,(t,daj)=>wWorld(daj.slowa??t,daj),(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci]
+const ZAWODNIK=[ktoWidzi,pierwszyDzien,ostatniBieg,poTreningu,(t,daj)=>tempoDnia(t,daj),mojKarnet,async(t,daj)=>{const x=await tempoWpisu(t,daj,{nazwana:true});return x?lok(x):null},trening,doCelu,(t,daj)=>wWorld(daj.slowa??t,daj),(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci,async(t,daj)=>{const x=await tempoWpisu(t,daj);return x?lok(x):null}]
 // Zwraca gotowy wynik silnika albo null. T: zdanie kanoniczne, oryginal: słowa człowieka (tylko dla nazw własnych).
 export function pomocnik(T,{osobowosc,model=false}){
   const t=plaski(T),p=POMOC.find(([wzor,kto])=>kto.includes(osobowosc)&&wzor.test(t))

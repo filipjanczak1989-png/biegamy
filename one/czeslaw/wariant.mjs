@@ -3,7 +3,8 @@
 // Ta warstwa niczego nie zapisuje i niczego nie proponuje. Gdy człowiek się zgadza, oddaje zdanie zwykłej drodze propozycji (dzialania.mjs),
 // a tam nadal rozstrzyga serwer, rewizja planu i przycisk „Zatwierdź”.
 import {dataZTekstu} from './dzialania.mjs'
-import {plaski,km,przesun,opisWpisu} from './lokalne.mjs'
+import {plaski,km,przesun} from './lokalne.mjs'
+import {opisWpisu} from './tempo.mjs'
 
 const DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],DNI_W=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
 const nr=d=>new Date(d+'T12:00:00Z').getUTCDay(),wielka=t=>t[0].toUpperCase()+t.slice(1)

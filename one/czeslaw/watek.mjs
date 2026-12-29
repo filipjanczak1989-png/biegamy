@@ -1,8 +1,8 @@
 // Wątek rozmowy: o czym właśnie mówimy. Trzy pola i nic więcej: co (plan, wpis, start, rekord), dzień albo null i dystans rekordu.
 // Powstaje ze słów pytania, a nie z odpowiedzi, więc nie ma w nim liczb ani treści. Trzyma go stan rozmowy (rozmowa.mjs), pół godziny.
 // Dzięki niemu „A jakie przerwy?”, „Jak długo to trwało?” i „Czy to był start?” dotyczą tego, o czym była mowa zdanie wcześniej.
-import {tempoBiegu} from '../rodzaje.mjs'
-import {dataSlowami,dzienPytania,km,czas,naDzien,opisWpisu,plaski,zasadaTreningu} from './lokalne.mjs'
+import {dataSlowami,dzienPytania,km,czas,naDzien,plaski,zasadaTreningu} from './lokalne.mjs'
+import {opisWpisu,podstawaTempa,zdanieOTempie} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'})
@@ -80,7 +80,7 @@ async function szczegolWpisu(t,daj,watek){
   if(!w)return lok('Z dnia '+dzien+' nie mam wpisu w dzienniku.')
   const z=' (wpis z '+w.dzien+')'
   if(/\btrwalo/.test(t))return lok(w.czas?czas(w.czas)+z+'.':'Czasu ten wpis nie ma'+z+'.')
-  if(/\btemp/.test(t))return lok(w.metry&&w.czas?czas(Math.round(tempoBiegu(w)))+'/km'+z+'.':'Tempa nie policzę: brakuje dystansu albo czasu'+z+'.')
+  if(/\btemp/.test(t))return lok(w.metry&&w.czas?zdanieOTempie(w,podstawaTempa(t)).replace(/\.$/,'')+z+'.':'Tempa nie policzę: brakuje dystansu albo czasu'+z+'.')
   if(/\bczy to byl/.test(t)){
     const s=(await daj('starty'))?.starty?.find(x=>x.dzien===w.dzien)
     return lok(s||w.rodzaj==='Start'?'Tak, start'+(s?': '+s.nazwa:'')+z+'.':'Nie. W „Starty” nie ma nic z tego dnia, a w dzienniku to '+opisWpisu(w)+z+'.')
