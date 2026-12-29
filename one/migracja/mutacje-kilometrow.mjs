@@ -158,7 +158,7 @@ const testy=[S,D,B,R,L,P,O],adresTestu=n=>fileURLToPath(new URL('../'+n,import.m
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 // Najdłuższy plik to kilkadziesiąt prób z Postgresem, na zajętym komputerze ponad trzy minuty. Przekroczenie limitu dalej jest błędem, a nie wynikiem.
 const CALY={limit:600000}
-for(const n of testy)if(!(await przebieg([adresTestu(n)],CALY)).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+for(const n of testy){const w=await przebieg([adresTestu(n)],CALY);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
 for(const [i,[plik,z,na,najpierw,wzor]] of wybrane.entries()){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

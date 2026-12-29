@@ -671,7 +671,7 @@ const zakresy=process.argv[2]?.split(',').map(z=>z.split('-').map(Number))??[[1,
 const wybrane=lista.map((m,i)=>[i+1,m]).filter(([nr])=>zakresy.some(([od,po=od])=>nr>=od&&nr<=po))
 const adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 // Zestaw musi przejść bez zmian. Inaczej każda mutacja wyglądałaby na wykrytą.
-for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
 for(const [nr,[plik,z,na,najpierw=R]] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

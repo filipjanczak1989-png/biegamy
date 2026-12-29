@@ -12,7 +12,7 @@ Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.3”, a w diagnostyce telefo
 
 ## Aktualizacja i powrót
 
-Sprawdzone na prawdziwych wydaniach z Git, na dwóch profilach przeglądarki z dwoma osobami: 1.0.2, potem 1.3.0, potem 1.3.1 i powrót do 1.3.0. Dawne i nowe wpisy zostają, niczego nie instaluje się ponownie. Próba: `one/alpha/mobile/proba-wydan.py`. Nie sprawdzono tego na fizycznych telefonach.
+Sprawdzone na prawdziwych wydaniach z Git, na dwóch profilach przeglądarki z dwoma osobami: 1.0.2, potem 1.3.0, potem 1.3.3 i powrót do 1.3.0. Dawne i nowe wpisy zostają, niczego nie instaluje się ponownie. Próba: `one/alpha/mobile/proba-wydan.py`. Nie sprawdzono tego na fizycznych telefonach.
 
 1. W aplikacji: „Dostępna jest nowa wersja BiegaMy.”, potem „Aktualizuj teraz”.
 2. Przed aktualizacją aplikacja sama zatrzyma się, gdy jest niezapisany formularz.

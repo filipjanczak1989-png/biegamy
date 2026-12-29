@@ -39,7 +39,7 @@ const lista=[
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[O,T,N],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 for(const [plik,z] of lista)if(readFileSync(new URL(plik,import.meta.url),'utf8').split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
-for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
 for(const [plik,z,na,najpierw] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
