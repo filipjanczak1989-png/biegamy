@@ -130,6 +130,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
           if(!wersje){problem('bieg zniknął z dziennika',l.id);continue}
           uzyte.add(k+'\n'+bieg.dostawca+'\n'+bieg.id)
           const w=wersje[0]
+          sprawdz(!/strava/i.test((l.source??'')+(l.external_source??''))||wersje.every(v=>v.odbiorca===null),'trening ze Stravy widoczny dla trenera',l.id)
           sprawdz(wersje.length>1||w.metry===m&&w.czas===bieg.czas&&Math.abs(w.utc-bieg.utc)<=120000&&w.dzien===r.dzien,'bieg w dzienniku ma inne liczby',l.id)
         }else if(r.stan.startsWith('aktywnosc')){
           // Rower, siła i reszta. Nie mają kilometrów biegowych, ale mają swój dzień, czas i dystans.

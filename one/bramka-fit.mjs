@@ -100,11 +100,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
       const znane=new Map(m.historia.filter(x=>x.dostawca===dostawca).map(x=>[x.id,x.wersje]))
       const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisWpisu)
-      const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,...pomiar})=>{
+      const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,prywatny=false,...pomiar})=>{
         const d=dziennik().otworz(k.org,k.konto)
         d.port(rodzaj,dostawca)(pomiar)
         const [w]=d.wpisy(),wersje=w&&znane.get(w.id)
-        wymagaj(w&&[null,'dzien'].includes(znany))
+        wymagaj(w&&[null,'dzien'].includes(znany)&&typeof prywatny==='boolean')
         // Wpis ze starej aplikacji, w którym zegarek dopisał się do ręcznego, zna dzień, a nie godzinę.
         if(znany)w.start=znany
         const wynik=(stan,dodatek={})=>({id:w.id,stan,...dodatek})
@@ -114,7 +114,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
           wymagaj(!decyzja||inne.length,409)
           if(decyzja?.wybor==='duplikat')return wynik('duplikat',{kolizje:inne})
           if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})
-          const nowy={...w,odbiorca,wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
+          const nowy={...w,odbiorca:prywatny?null:odbiorca,wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
           zapisz(k,nowy)
           znane.set(w.id,[nowy])
           aktywne.push(w)
