@@ -145,7 +145,7 @@ let cel=''
 try{cel=sessionStorage.getItem('one-alpha-cel')||'';sessionStorage.removeItem('one-alpha-cel')}catch{}
 async function kontrola(reczna=false){
   if(sprawdzam||wgrywam||document.hidden)return
-  if(!reczna&&(!online()||poPowrocie!==undefined))return
+  if(!reczna&&(!online()||powrotWydania.czeka()))return
   const wiek=performance.now()-ostatnia
   if(!reczna&&ostatnia&&wiek<(bladKontroli?30000:1500)){
     if(!bladKontroli&&!ponowienie)ponowienie=setTimeout(()=>{
@@ -154,7 +154,7 @@ async function kontrola(reczna=false){
     },1550-wiek)
     return
   }
-  anulujPowrot()
+  powrotWydania.anuluj()
   sprawdzam=true;blokuj(true);opis()
   if(reczna)nieudana=''
   if(!nieudana)info('Sprawdzam dostępność wydania…')
@@ -264,21 +264,27 @@ setInterval(async()=>{
 },20000)
 // Kolejne krótkie powroty zasięgu łączymy w jedno odświeżenie.
 // Natychmiastowe kontrole uprawnień i sesji w panelu pozostają niezależne.
-let poPowrocie
-function anulujPowrot(){
-  clearTimeout(poPowrocie)
-  poPowrocie=undefined
+function poUstabilizowaniuSieci(akcja){
+  let timer
+  function anuluj(){
+    clearTimeout(timer)
+    timer=undefined
+  }
+  addEventListener('offline',anuluj)
+  addEventListener('pagehide',anuluj)
+  addEventListener('online',()=>{
+    anuluj()
+    timer=setTimeout(()=>{
+      timer=undefined
+      if(online()&&!document.hidden)akcja()
+    },2500)
+  })
+  return {anuluj,czeka:()=>timer!==undefined}
 }
-addEventListener('offline',anulujPowrot)
-addEventListener('pagehide',anulujPowrot)
+const powrotWydania=poUstabilizowaniuSieci(()=>kontrola())
 addEventListener('online',()=>{
-  anulujPowrot()
   bladKontroli=false
   stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.'
-  poPowrocie=setTimeout(()=>{
-    poPowrocie=undefined
-    if(online()&&!document.hidden)kontrola()
-  },2500)
 })
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
 // Android bywa wznawiany bez pageshow. Po długiej przerwie w pracy zegara
@@ -349,7 +355,9 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
     komunikat.textContent=''
     opcje.replaceChildren()
   }
+  const powrotPlanu=poUstabilizowaniuSieci(()=>void pobierz())
   function koniec(){
+    powrotPlanu.anuluj()
     zamknij()
     sesja=null
     zapomnijWersje()
@@ -400,6 +408,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
     opcje.append(tak)
   }
   async function pobierz(haslo){
+    powrotPlanu.anuluj()
     if(!sesja||trwa||plan.wspolne()||!haslo&&!plan.aktualna())return
     if(!online()){komunikat.textContent='Bez sieci. Nie odświeżono planu.';return}
     const start=numer,{k,api}=sesja
@@ -451,8 +460,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   addEventListener('storage',e=>{if(!e.key||e.key==='one-plan-bez-internetu')pokaz()})
   addEventListener('pagehide',koniec)
   addEventListener('offline',()=>{if(sesja&&plan.aktualna()){blok.open=true;komunikat.textContent='Bez sieci. Możesz otworzyć ostatnią kopię.'}})
-  const powrot=()=>{if(!document.hidden)void pobierz()}
-  addEventListener('online',powrot)
+  const powrot=()=>{if(!document.hidden&&!powrotPlanu.czeka())void pobierz()}
   document.addEventListener('resume',powrot)
   document.addEventListener('visibilitychange',()=>document.hidden?widok?.zablokuj():powrot())
   setInterval(()=>{widok?.sprawdz();if(sesja&&opcje.querySelector('button')&&!opcje.querySelector('input')&&!plan.aktualna())pokaz()},1000)
