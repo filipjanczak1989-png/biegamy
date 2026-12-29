@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.3.6",
-  "sequence": 15,
+  "version": "1.3.7",
+  "sequence": 16,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,9 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Wiesław w nagłej sytuacji najpierw kieruje po pomoc i nie wraca do treningu, dopóki sprawa nie jest wyjaśniona.",
-    "Gdy zniknie zasięg, dalej widzisz ostatni ekran. Niedokończony bieg pamięta też tempo, odcinki i czas w ruchu.",
-    "Po ponownym otwarciu aplikacji wracasz do tego samego miejsca w dzienniku.",
-    "Bieg z pliku FIT, TCX albo GPX zapiszesz po podglądzie i potwierdzeniu. Ze zdjęcia zegarka też, gdy komputer z One ma skaner."
+    "Ekran i menu nie znikają, gdy serwer na chwilę nie odpowie. Koniec z pustym ekranem przy wejściu w „Ja”.",
+    "Wiesław rozumie, o jaki okres pytasz: ostatni tydzień, ostatnie 7 dni, od 24 do 30 grudnia, a potem „a tydzień wcześniej?”.",
+    "Po korekcie albo wycofaniu biegu sami decydujecie, co widzą znajomi.",
+    "Wynik z setnymi zostaje z setnymi, a półmaraton zaczyna się wszędzie od tych samych metrów.",
+    "Wiesław w nagłej sytuacji najpierw kieruje po pomoc. Bieg z pliku FIT, TCX albo GPX zapiszesz po podglądzie."
   ]
 }

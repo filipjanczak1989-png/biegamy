@@ -4,12 +4,12 @@ Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`
 
 ## Które wydanie
 
-- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.6, sekwencja 15. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
+- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.7, sekwencja 16. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
 - **1.3.3 (`50cdf1cc`):** odrzucone przez Janusza V. Zostaje zamrożone na gałęzi `wydanie/one-1.3.3` jako punkt odniesienia.
 - **Dziś w Centrum:** główny przycisk otwiera 1.0.2 (`6dc69308`), z błędem w rozmowie o zdrowiu. Tylko do danych przykładowych. Kandydata otwiera „Kandydat do oceny”.
 - **Pierwsza aplikacja BiegaMy.run:** bez zmian. Zostaje codziennym narzędziem.
 
-Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.6”, a w diagnostyce telefonu pełny numer Git. Zasady wydania: `KONTRAKT-WYDANIA.md`. Decyzje sportowe: `DECYZJE-SPORTOWE.md`. Kryteria odbioru Reality Check III: `RC3.md`.
+Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.7”, a w diagnostyce telefonu pełny numer Git. Zasady wydania: `KONTRAKT-WYDANIA.md`. Decyzje sportowe: `DECYZJE-SPORTOWE.md`. Kryteria odbioru: `RC3.md` i `RC4.md`.
 
 ## Aktualizacja i powrót
 

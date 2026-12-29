@@ -48,7 +48,7 @@ test('co nie jest pytaniem o miniony okres, zostaje przy swoich regułach',()=>{
     assert.equal(pytanieOOkres(p,DZIS),null,p)
   // Rozmowa o okresie nie porywa zdań o czymś innym.
   const przed={od:'2026-12-21',do:'2026-12-27',typ:'tydzien',ile:1,miara:'km'}
-  for(const p of ['dzięki','kawał drogi','ok','a jutro?','a co mam jutro?','boli mnie łydka','miesiac ile'])assert.equal(pytanieOOkres(p,DZIS,przed),null,p)
+  for(const p of ['dzięki','kawał drogi','ok','a jutro?','a co mam jutro?','boli mnie łydka','miesiac ile','Ile kilometrów jutro?','ile w sobotę?','a dzisiaj?'])assert.equal(pytanieOOkres(p,DZIS,przed),null,p)
 })
 test('kilka tysięcy zdań złożonych z części: okres liczony niezależnie, dla każdego dnia tygodnia i przełomu roku',()=>{
   const pon=d=>przesun(d,-(new Date(d+'T12:00:00Z').getUTCDay()+6)%7),ost=d=>new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7),0)).toISOString().slice(0,10)

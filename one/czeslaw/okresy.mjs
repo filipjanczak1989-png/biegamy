@@ -102,7 +102,7 @@ export function pytanieOOkres(tekst,dzis,przed=null){
   // Sam okres („ostatnie siedem dni”) to prośba o podsumowanie.
   const okres=znajdzOkres(t,dzis),co=miara(t)??(okres&&okres.typ!=='dzien'&&!przed&&slow<=6&&SAM_OKRES.test(t)?'calosc':null)
   if(okres&&co&&(okres.typ!=='dzien'||['km','czas','liczba'].includes(co)))return {...okres,miara:co,...(MAJA_REGULE(okres,co)?{zReguly:true}:{})}
-  if(!przed||slow>7||okres?.typ==='dzien'||/\b(tygodniow|miesieczn|dzienn|roczn)/.test(t)||!okres&&/\b(miesiac|rok|dzien|weekend)\b/.test(t))return null
+  if(!przed||slow>7||okres?.typ==='dzien'||/\b(tygodniow|miesieczn|dzienn|roczn)/.test(t)||!okres&&/\b(?:miesiac|rok|dzien|weekend)\b|\b(?:jutr|pojutrz|dzis|poniedzial|wtor|srod|czwart|piat|sobot|niedziel)|\bpo nim\b/.test(t))return null
   const lacznik=/^(a|no|to|i|ale|oraz|ok|dobra)\b/.test(t)
   if(okres&&(lacznik||SAM_OKRES.test(t))&&okres.typ!=='dzien')return {...okres,miara:przed.miara,zRozmowy:true}
   const ten=!co&&zaimek(t.replace(/^(?:(?:a|no|to|i|ale) )+/,''),przed.typ,dzis)

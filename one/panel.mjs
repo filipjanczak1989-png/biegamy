@@ -794,8 +794,8 @@ async function wykonaj(akcja){
       const wlasny=chwilowy&&wlasnyWidok()
       if(wlasny||await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
         if(chwilowy&&pewnyOdczyt){
-          stan.textContent=brakSieci(e)&&wlasny?OSTATNI:'Serwer nie odpowiedział na czas. Widzisz poprzedni ekran.'+numer+' '
-          if(stan.textContent!==OSTATNI)przycisk(stan,'Spróbuj ponownie',akcja)
+          stan.textContent=!odczyt?NIEWYSLANE+numer:brakSieci(e)&&wlasny?OSTATNI:'Serwer nie odpowiedział na czas. Widzisz poprzedni ekran.'+numer+' '
+          if(odczyt&&stan.textContent!==OSTATNI)przycisk(stan,'Spróbuj ponownie',akcja)
           return
         }
         stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz.'+numer+' '
@@ -1895,6 +1895,8 @@ let trwaKontrola=false,bezOdpowiedzi=0
 // dostępu. Wcześniej tunel albo zajęty komputer zabierał cały ekran po dwunastu sekundach. Trener i recepcja widzą cudze dane, więc ich widok, tak samo
 // jak widok na urządzeniu wspólnym, zamyka się po dwóch pytaniach bez odpowiedzi. Odwołany dostęp zamyka każdy widok od razu.
 const CIERPLIWOSC=300000,OSTATNI='Brak połączenia. Widzisz ostatni odczyt. Zapis poczeka, aż wróci sieć.'
+// Zapis zaczyna się od odczytu wersji. Gdy padł już on, nic nie wyszło z urządzenia i formularz zostaje na miejscu, bez karty „zapis niepotwierdzony”.
+const NIEWYSLANE='Brak odpowiedzi serwera. Nic nie zostało wysłane, a formularz czeka tutaj. Zapisz jeszcze raz za chwilę.'
 let potwierdzony=0,slucha=false
 const wCierpliwosci=()=>Date.now()-potwierdzony<CIERPLIWOSC&&Date.now()>=potwierdzony
 const wlasnyWidok=()=>beta&&root.dataset.rola==='zawodnik'&&!wspolneUrzadzenie()&&wCierpliwosci()
@@ -1954,7 +1956,7 @@ async function kontrola(){
     const k=await api('kontekst')
     bezOdpowiedzi=0
     potwierdzony=Date.now()
-    if(stan.textContent===OSTATNI||Object.values(BEZ_SIECI).includes(stan.textContent))stan.textContent=''
+    if([OSTATNI,NIEWYSLANE].includes(stan.textContent)||Object.values(BEZ_SIECI).includes(stan.textContent))stan.textContent=''
     if(ukryty&&!blokada&&k.rewizja===rewizja)odslon()
     if(nr===generacja && !blokada && (k.rewizja!==rewizja||ukryty)){
       await wykonaj(async()=>{

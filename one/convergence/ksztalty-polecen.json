@@ -120,6 +120,8 @@
 "heritage:stan":{"lista":"wpisy","osoba":"ania"},
 "heritage:starty":{"lista":"wpisy","osoba":"ania"},
 "heritage:strona":{"lista":"wpisy","osoba":"ania"},
+"heritage:poprawWynik":{"id":"w1","wersja":4,"klucz":"pw"},
+"heritage:zostawWynik":{"id":"w1","wersja":4,"klucz":"zw"},
 "heritage:udostepnij":{"id":"o1","wersja":4,"widok":"znajomi","pola":"dystans","klucz":"u1","zgoda":false},
 "heritage:uprawnienia":{},
 "heritage:usun":{},

@@ -9,7 +9,7 @@ import {samWzorce} from '../wzorce-usterek.mjs'
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
 const WZ='wizyty.test.mjs',MG='genesis-most.test.mjs'
-const MD='ulica.test.mjs',UO='ulica-odejscie.test.mjs',TD='trasa.test.mjs',ZL='zywe.test.mjs'
+const MD='ulica.test.mjs',UO='ulica-odejscie.test.mjs',OK='czeslaw-okresy.test.mjs',HP='heritage-publikacja.test.mjs',TD='trasa.test.mjs',ZL='zywe.test.mjs'
 const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
@@ -259,7 +259,7 @@ const lista=[
   ["../hosting/gospodarz.mjs","  else nadrob()\n","",D],
   ["../hosting/gospodarz.mjs","BIEGAMY_ONE_KLUCZ_KOPII:klucz?.toString('hex')??''","BIEGAMY_ONE_KLUCZ_KOPII:''",Y],
   ["dane-osobowe.mjs","będzie ponowione.\n    if(blad)throw blad\n","będzie ponowione.\n",Y],
-  ["dane-osobowe.mjs","    try{zarejestruj(konto)}catch(e){blad=e}\n    przedUsunieciem(konto)\n    const wynik=wyczyscPliki(pliki,konto)\n","    przedUsunieciem(konto)\n    const wynik=wyczyscPliki(pliki,konto)\n    try{zarejestruj(konto)}catch(e){blad=e}\n",D],
+  ["dane-osobowe.mjs","    try{zarejestruj(konto)}catch(e){blad=e}\n    odejscie(konto)\n    przedUsunieciem(konto)\n    const wynik=wyczyscPliki(pliki,konto)\n","    przedUsunieciem(konto)\n    const wynik=wyczyscPliki(pliki,konto)\n    try{zarejestruj(konto)}catch(e){blad=e}\n",D],
   ["tozsamosc.mjs","    if(zalegle)dokoncz()\n","",Y],
   ["tozsamosc.mjs","      if(moje.length>=SESJI_ONE_NA_KONTO)zamknij(moje[0][0])\n","",P],
   ["../platforma.mjs","if(x.konto===konto&&id!==zastepowana)liczba++","if(id!==zastepowana)liczba++",P],
@@ -620,6 +620,14 @@ const lista=[
   ["../serwer.mjs","  if(ulica&&tozsamosc)tozsamosc.wstrzymajCzyszczenie()\n","",UO],
   ["../serwer.mjs","tozsamosc.podlaczOdejscie(konto=>zywaUlica?.przedUsunieciem(konto))","tozsamosc.podlaczOdejscie(()=>{})",UO],
   ["dane-osobowe.mjs","    odejscie(konto)\n","",UO],
+  // Okresy u Wiesława, publikacja po korekcie i zachowanie ekranu w tym samym wydaniu.
+  ["../czeslaw/okresy.mjs","o(przesun(koniec,1-ile),koniec,'dni',{dni:ile})","o(przesun(koniec,-ile),koniec,'dni',{dni:ile})",OK],
+  ["../czeslaw/okresy.mjs","return tydzien(1)\n","return tydzien(0)\n",OK],
+  ["../czeslaw/okresy.mjs","if(PRZYSZLE.test(t)||INNE.test(t)||","if(",OK],
+  ["../czeslaw/sport.mjs","  if(zeszly)w.F(zeszly)\n  else if(caly)","  if(caly)",OK],
+  ["../heritage/spolecznosc.mjs","if(!p.zrodlo||p.autor!==kto||","if(!p.zrodlo||",HP],
+  ["../heritage/spolecznosc.mjs","q.wersja===podmiot.migawka?.wersja&&zmianaWyniku(p)","zmianaWyniku(p)",HP],
+  ["../heritage/spolecznosc.mjs","function projekcja({zgloszenia,zrodlo,...dane})","function projekcja({zgloszenia,...dane})",HP],
   ["tozsamosc.mjs","    if(czekaNaSerwer)return\n","",UO],
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Wiesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.

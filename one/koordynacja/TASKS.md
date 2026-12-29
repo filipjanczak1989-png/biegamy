@@ -16,11 +16,11 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | B2B-07 | Wicedyrektor | P1 | dwa raporty przyjęte | Niezależne kontrole wydania i liczb | |
 | B2B-08 | Klaudiusz I | P2 | po odbiorze wydania | Porządki z listy niżej, każdy osobnym, odwracalnym commitem | B2B-04 |
 
-## Operacja jednego wydania: 1.3.6
+## Operacja jednego wydania: 1.3.7
 
 Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odniesienia. Praca: `codex/claudius-stabilizacja-133`.
 
-**Pliki zamknięte dla pozostałych do nominacji 1.3.6:** `wpis-biegu`, `pierwsze`, `panel`, `serwer`, `widok-planu`, `widok-kalendarza-zespolu`, `widok-czeslawa`, `rozszerzony-trening`, `bramka-fit`, `alpha/mobile/`, `convergence/bez-internetu`, `skan/`, `czeslaw/`, `migracja/`, `koordynacja/`. Zmieniam je tylko ja. Pilna usterka: test na własnej gałęzi i wiersz tutaj. Po nominacji zakaz znika.
+**Pliki zamknięte dla pozostałych do nominacji 1.3.7:** `wpis-biegu`, `pierwsze`, `panel`, `serwer`, `widok-planu`, `widok-kalendarza-zespolu`, `widok-czeslawa`, `rozszerzony-trening`, `bramka-fit`, `alpha/mobile/`, `convergence/bez-internetu`, `skan/`, `czeslaw/`, `migracja/`, `koordynacja/`. Zmieniam je tylko ja. Pilna usterka: test na własnej gałęzi i wiersz tutaj. Po nominacji zakaz znika.
 
 | Dostawa | Numer | Włączone | Sprawdzone w działaniu |
 |---|---|---|---|
@@ -49,7 +49,13 @@ Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odni
 | RC3-06 ciche ignorowanie korekty rodzaju biegu | P1 | naprawione, czeka na odbiór | `RC3.md`, próba `rc3` |
 | RC3-07 analiza pliku a zapis do dziennika, FIT, TCX, GPX | P1 | naprawione, czeka na odbiór | `RC3.md`, próba `rc3` |
 | RC2-12, jednorazowe przekroczenie czasu zabierało ekran (Astra Lokalna, a1628ad6) | P1 | naprawione jej poprawką, czeka na pomiar na Windows | próba `rc3` |
-| R15, godziny zegarka w dawnej bazie (Astra I, 464c65fd) | P1 przed przejściem | otwarte. Gdy wśród przesuniętych godzin trafi się poprawna, bieg z okolic północy może zmienić dzień i tydzień | `KNOWN-ISSUES.md` |
+| R15, godziny zegarka w dawnej bazie (Astra I, 464c65fd) | P1 przed przejściem | naprawione, czeka na odbiór. Dzień zmienia się tylko z dowodem albo po decyzji | `RC4.md` |
+| DEL4 i DEL5, wkład w ulicę po usunięciu konta | P0 | naprawione, czeka na odbiór | `RC4.md` |
+| RC2-12 i MIG-02, znikający i migający ekran | P1 | naprawione, czeka na pomiar na Windows | `RC4.md`, próba `odczyt` |
+| RC6-02 i RC6-03, okresy u Wiesława | P1 | naprawione, czeka na odbiór | `RC4.md` |
+| RC6-04, publikacja po korekcie | P1 | kontrakt gotowy, wygląd Astra Cloud II | `RC4.md` |
+| RC6-05, półmaraton i setne | P1 | naprawione, czeka na odbiór | `RC4.md` |
+| RC6-01, licznik starej akcji | P0 przed przejściem | narzędzie gotowe, czeka na decyzję Dyrektora | `RC4.md` |
 | RC3-01, RC3-05 | ? | treści nie ma w repozytorium, więc nic nie jest zamknięte | `RC3.md` |
 
 ## Reality Check I i II: co stwierdzono
@@ -87,7 +93,7 @@ Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odni
 | Dziennik i bramki zapisu | `bramka-fit`, `dziennik*`, `rozszerzony-trening`, `platforma`, `serwer` | Klaudiusz I. Inni proponują zmianę na swojej gałęzi z testem |
 | Migracja | `migracja/` | Klaudiusz I |
 | Ekrany | `pierwsze`, `widok-*`, `design3/`, `heritage/wspolny` | Astra Cloud II |
-| Formularz biegu | `wpis-biegu` | Klaudiusz I do nominacji 1.3.6. Potem układ Astra II, obliczenia i skan Astra III |
+| Formularz biegu | `wpis-biegu` | Klaudiusz I do nominacji 1.3.7. Potem układ Astra II, obliczenia i skan Astra III |
 | Import i skan | `skan/`, `wartosci-treningu`, `przebieg`, `widok-przebiegu`, `widok-fit` | Astra Cloud III |
 | Próby odbiorowe | `janusz/` | Astra Cloud IV, nikt inny |
 | Centrum i Windows | `delivery/`, `centrum*` | Astra Lokalna |
