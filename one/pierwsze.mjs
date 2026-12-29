@@ -196,7 +196,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const status=document.querySelector('body>aside')
    const zmiany=new MutationObserver(()=>{
      komunikat.textContent=!navigator.onLine&&status.textContent===offline?'':status.textContent
-     if(komunikat.textContent&&!['Aktualizuję…','Niezapisane zmiany','Zapisywanie…'].includes(komunikat.textContent))okno.scrollTop=0
+     if(komunikat.textContent&&!['Aktualizuję…','Wczytuję dane…','Niezapisane zmiany','Zapisywanie…'].includes(komunikat.textContent))okno.scrollTop=0
      else if(okno.querySelector('[aria-live] button'))okno.scrollTop=okno.scrollHeight
    })
    if(status)zmiany.observe(status,{childList:true,subtree:true})

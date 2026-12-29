@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {podziel} from './rozszerzony-trening.mjs'
+import {opisJednostki} from './widok-kalendarza-zespolu.mjs'
 
 // Reality Check II Wicedyrektora: jedno źródło wyników dla zawodnika, trenera, Wiesława i ekranów. Każdy test był czerwony na fdf36cc1. Dane zmyślone.
 const ID=n=>String(n).padStart(32,'0'),BETA={srodowisko:{beta:'Zamknięta Beta'}}
@@ -23,10 +23,8 @@ test('RC2-01: przy zrobionym treningu kalendarz zespołu zna wykonanie, a plan z
   await x.bieg('2026-12-22',5000,1800)
   const k=await ok('kalendarzZespolu',{od:'2026-12-21',dni:7},x.piotr),[j]=k.osoby.find(o=>o.id==='ania').dni['2026-12-22']
   assert.deepEqual([j.stan,j.metry,j.wykonano],['wykonany',8000,{metry:5000,sekundy:1800}])
-  const kod=readFileSync(new URL('./widok-kalendarza-zespolu.mjs',import.meta.url),'utf8'),funkcje=kod.slice(kod.indexOf('const miara='),kod.indexOf('export async function'))
-  const krotko=new Function('km','czas',funkcje+';return krotko')(m=>m/1000+' km',s=>s/60+' min')
-  assert.deepEqual([krotko(j),krotko({...j,wykonano:{metry:8000,sekundy:2900}}),krotko({typ:'Spokojny bieg',stan:'zaplanowany',metry:8000})],['5 km / plan 8 km','8 km','8 km'])
-  assert.equal(krotko({typ:'Rower',metry:null,sekundy:3600,wykonano:{metry:20000,sekundy:3000}}),'50 min / plan 60 min')
+  assert.deepEqual(opisJednostki(j),['Plan · 8 km','Wykonano · 5 km · 30:00','Dystans −3 km'])
+  assert.deepEqual(opisJednostki({typ:'Spokojny bieg',stan:'zaplanowany',metry:8000}),['Plan · 8 km'],'przed treningiem nikt nie widzi wykonania')
 })
 
 test('RC2-02: dawny lepszy wynik nie zabiera prognozy z wczoraj',async t=>{
@@ -94,7 +92,7 @@ test('RC2-06: wieczorne 5 km dołącza do porannego, a to samo jeszcze raz jest 
 })
 
 test('Kontrakt rozszerzonego treningu: odcinki, start treningowy i link mają jedno miejsce, a zdrowie nie ginie po cichu',async t=>{
-  const x=await zaplecze(t),{ok}=x.s,wejscie={utc:Date.parse('2026-12-22T09:00:00Z'),metry:5000,czas:1500,rodzaj:'Start',wznios:42,casual_effort:true,link:'https://www.strava.com/activities/1',hr:151,kcal:400,zalacznikId:'x',odcinkiReczne:[{typ:'miedzyczas',ile:1,metry:1000,czas:290}]}
+  const x=await zaplecze(t),{ok}=x.s,wejscie={utc:Date.parse('2026-12-22T09:00:00Z'),metry:5000,czas:1500,rodzaj:'Start',wznios:42,casual_effort:true,link:'https://www.strava.com/activities/1',hr:151,kcal:400,zalacznikId:'x',odcinkiReczne:[{rodzajOdcinka:'miedzyczas',ile:1,metry:1000,czas:290}]}
   const p=podziel(wejscie)
   assert.deepEqual([p.szczegoly,p.link,p.niezapisane.map(n=>n.pole)],[{wGore:42,luzno:true},{adres:wejscie.link},['tetno','kalorie','zalacznik']])
   assert.ok(p.niezapisane.every(n=>n.powod.length>10),'ekran ma powiedzieć, czego i dlaczego One nie zapisze')

@@ -1,3 +1,4 @@
+import {podstawaPrognozy} from './widok-planu.mjs'
 import {share} from './design3/share.mjs'
 import {km,czas,dodaj,dzienPl,dzis,wierszeRaportu,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {wykres,kafel,plytki,pasekPlanu,karta,KOLORY} from './signature.mjs'
@@ -92,7 +93,7 @@ function czescRekordow(r,x,cel,{el,przycisk,lista,api},odswiez){
     for(const z of reszta)el(l,'span','drugi wynik '+czas(z.czas)+' · '+opis(z))
     if(w.bieznia)el(l,'span','Na bieżni mechanicznej · '+czas(w.bieznia.czas)+(w.bieznia.dzien?' · '+dzienPl(w.bieznia.dzien)+' '+w.bieznia.dzien.slice(0,4):'')+'. Osobno: nie wchodzi do rekordu ani przewidywania.')
     if(w.dawny)el(l,'span','W poprzedniej aplikacji · '+w.dawny.wynik+(w.dawny.rok?' · '+w.dawny.rok:''))
-    el(l,'span',p.od===null?'Bez przewidywania. Potrzebny wynik z ostatnich 6 miesięcy na sąsiednim dystansie.':'Przewidywany czas · '+czas(p.od)+' – '+czas(p.do)+' · na podstawie '+p.zrodlo.dystans+' w '+czas(p.zrodlo.czas))
+    el(l,'span',p.od===null?'Bez przewidywania. Potrzebny wynik z ostatnich 6 miesięcy na sąsiednim dystansie.':'Przewidywany czas · '+czas(p.od)+' – '+czas(p.do)+' · '+podstawaPrognozy(p.zrodlo))
   }
   el(b,'p','Z dziennika bierzemy cały bieg na dystansie od pełnego do 2% dłuższego. Przewidywanie zakłada równe warunki i przygotowanie do dystansu. Przy maratonie często jest zbyt optymistyczne.','sub')
   if(cel)return

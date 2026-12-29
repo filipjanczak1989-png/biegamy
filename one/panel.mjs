@@ -663,9 +663,15 @@ async function wykonaj(akcja){
   blokada=true
   root.setAttribute('aria-busy','true')
   const opisAkcji=fokus?.matches('button')&&/^(Zapisz|Zatwierdź|Przesuń trening)/.test(fokus.textContent.trim())?'Zapisywanie…':'Aktualizuję…'
+  const kontrolka=fokus?.matches('button,select,input')?fokus:null
+  const odczyt=opisAkcji==='Aktualizuję…'
+  if(odczyt){
+    stan.dataset.odczyt=''
+    if(kontrolka)kontrolka.dataset.oczekiwanie=''
+  }
   stan.textContent=opisAkcji
   const czekanie=setTimeout(()=>{
-    if(stan.textContent===opisAkcji)stan.textContent=opisAkcji==='Zapisywanie…'?'Czekam na potwierdzenie zapisu. Nie zamykaj karty.':'Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
+    if(stan.textContent===opisAkcji)stan.textContent=opisAkcji==='Zapisywanie…'?'Czekam na potwierdzenie zapisu. Nie zamykaj karty.':'Wczytuję dane…'
   },1300)
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
@@ -699,7 +705,10 @@ async function wykonaj(akcja){
     const karta=pusty(root,{znak:'uwaga',tytul:e.message==='401'?'Zaloguj się ponownie':!lokalny&&brakSieci(e)?'Sprawdź połączenie':'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
     przycisk(karta,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(karta,beta?'Zaloguj się':'Wybierz konto',wejscie)
-  }finally{clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false
+  }finally{
+    delete stan.dataset.odczyt
+    if(kontrolka)delete kontrolka.dataset.oczekiwanie
+    clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false
     const cel=root.pf?.fokus
     if(cel?.isConnected&&!schowek&&!document.hidden){
       delete root.pf.fokus

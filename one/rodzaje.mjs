@@ -25,3 +25,9 @@ export const odmianyPlanu=typ=>ODMIANY[typ]??(POZABIEGOWE.includes(typ)?[]:ODMIA
 export const zZegarka=nazwa=>({'Siłownia':'Trening siłowy','Joga':'Joga i mobilność','Zastępczy':'Inna aktywność'})[nazwa]??(Object.hasOwn(AKTYWNOSCI,nazwa)?nazwa:null)
 // Grupa jednostki planu, żeby plan i wykonanie dało się zestawić w tej samej rubryce.
 export const grupaPlanu=typ=>AKTYWNOSCI[typ]?.grupa??(POZABIEGOWE.includes(typ)?'inne':'bieg')
+
+// Inna objętość tej samej jednostki. Rozpis na odcinki zostaje bez zmian, bo przestałby się zgadzać.
+export const skaluj=(j,procent)=>{
+  const skala=(n,krok)=>Math.max(krok,Math.round(n*procent/100/krok)*krok)
+  return {...j,...(j.odcinki||procent===100?{}:{metry:j.metry?skala(j.metry,100):j.metry,...(j.minuty?{minuty:skala(j.minuty,1)}:{})})}
+}

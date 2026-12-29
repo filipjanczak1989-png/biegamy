@@ -286,3 +286,19 @@
 }
 main.pf .pf-add .dr-tempo{grid-column:1/-1;font-weight:700;font-variant-numeric:tabular-nums}
 main.pf .pf-add .dr-tempo:empty{display:none}
+
+/* Coach Experience · nie przyciemniamy treści przy sprawdzaniu danych.
+   Ukrycie przy zmianie dostępu pozostaje nadrzędne. */
+:root body main[aria-busy=true]{opacity:1}
+:root body:has(main[aria-busy=true])::before{animation:none;height:2px;background:var(--ds-mark)}
+:root body>aside[role=status][data-odczyt]:not(:empty){position:static;box-sizing:border-box;padding:3px 10px;margin-block:0;border:0;background:transparent;color:var(--ds-ink);font-size:.875rem}
+:root body [data-oczekiwanie]{box-shadow:inset 0 -3px var(--ds-mark)}
+:root main .rc-jednostka{min-width:132px;white-space:normal;line-height:1.42;padding:7px;overflow-wrap:anywhere}
+.rc-jednostka>span,.rc-jednostka>b,.rc-kopia{display:block}
+.rc-jednostka>span:nth-child(3){font-weight:750}
+.rc-miary,.rc-rekordy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px;margin-block:12px}
+.rc-miary>div,.rc-rekordy>span,.rc-kopia{padding:10px 12px;border-inline-start:3px solid var(--ds-mark);background:var(--papier2);color:var(--ds-ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rc-miary>div+div,.rc-rekordy>span+span{border-color:var(--ds-cool)}
+.rc-miary strong,.rc-rekordy b{display:block;font-size:1.26rem;margin-block:4px}
+.rc-miary span,.rc-rekordy span{font-size:.91rem;line-height:1.4}
+.rc-kopia{margin-block:12px;font-weight:650}
