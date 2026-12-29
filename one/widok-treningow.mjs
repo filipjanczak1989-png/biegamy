@@ -89,11 +89,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     minuty.dataset.pole='minuty'
     const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
     const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
+    let zeSkanu=false
     if(!w&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
       const skan=el(d,'div','','one-skan')
       d.insertBefore(skan,r)
       import('/ocr-lab/panel.mjs').then(({panel})=>panel(skan,wynik=>{
         if((minuty.value||dystans.value)&&!confirm('Zastąpić wprowadzone dane?'))return false
+        zeSkanu=true
         rodzaj.value=wynik.sport
         zDystansem()
         dzien.value=wynik.dzien
@@ -107,10 +109,29 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     zDystansem()
     // Numer powstaje raz na formularz, więc drugie kliknięcie po utracie sieci nie zapisze treningu drugi raz.
     const id=w?.id??klucz()
+    async function potwierdzSkan(q){
+      // Kontrola pomocnicza. Przy ponowieniu tej samej operacji o wyniku rozstrzyga też id formularza.
+      let od=0
+      do{
+        const strona=await api('treningi',{od})
+        const podobny=[...strona.wpisy,...(strona.propozycje??[])].find(x=>
+          x.id!==id&&x.dzien===q.dzien&&x.rodzaj===q.rodzaj&&Math.abs(x.czas-q.minuty*60)<=60)
+        if(podobny){
+          if(!confirm('Jest podobny trening lub propozycja z zegarka. Czy to osobna aktywność?'))return 'Przerwano zapis. Sprawdź dziennik.'
+          break
+        }
+        od=strona.dalej
+      }while(od!==undefined)
+      if(!d.isConnected||q.dzien!==dzien.value||q.rodzaj!==rodzaj.value||q.minuty!==minuty.valueAsNumber||
+        q.metry!==(dystans.parentElement.hidden||!dystans.value?null:Math.round(dystans.valueAsNumber*1000)))return 'Wpis się zmienił. Sprawdź go jeszcze raz.'
+      return zmien('zapiszAktywnosc',q,'Trening zapisany.')
+    }
     przycisk(d,w?'Zapisz poprawkę':'Zapisz trening',()=>{
       const m=dystans.parentElement.hidden||dystans.value===''?null:Math.round(dystans.valueAsNumber*1000)
       if(![dzien,minuty,...(m===null?[]:[dystans])].every(x=>x.reportValidity()))return 'Uzupełnij dane treningu.'
-      return zmien('zapiszAktywnosc',{id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m},w?'Poprawka zapisana.':'Trening zapisany.')
+      const q={id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m}
+      if(zeSkanu)return potwierdzSkan(q)
+      return zmien('zapiszAktywnosc',q,w?'Poprawka zapisana.':'Trening zapisany.')
     },'glowny')
   }
   function rodzajBiegu(blok,w){

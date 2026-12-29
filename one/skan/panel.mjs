@@ -15,7 +15,7 @@ const przycisk=(r,t,f,k)=>{
 }
 const liczba=n=>Number(n.replace(',','.'))
 const zegar=n=>Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
-export function wytnij({obraz,granice}){
+export function wytnij({obraz,granice,uklad,naglowek}){
  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true})
  const [l,p,a,b]=granice.map(x=>+x.value/100)
  const w=obraz.width*(1-l-p),h=obraz.height*(1-a-b)
@@ -31,8 +31,26 @@ export function wytnij({obraz,granice}){
   const y=.3*d[i]+.59*d[i+1]+.11*d[i+2]
   d[i]=d[i+1]=d[i+2]=((ciemne?255-y:y)-128)*1.25+128
  }
+ // Usuwamy długie, cienkie separatory tylko w trybie wskazanym przez użytkownika.
+ if(uklad?.value==='tabela'){
+  for(let y=0;y<c.height;y++){
+   let ile=0
+   const poczatek=y*c.width*4
+   for(let x=0;x<c.width;x++)if(d[poczatek+4*x]<210)ile++
+   if(ile>.64*c.width)d.fill(255,poczatek,poczatek+c.width*4)
+  }
+ }
  g.putImageData(pix,0,0)
- return c
+ if(uklad?.value!=='kolumny')return c
+ // Jeden nagłówek, potem każda kolumna osobno. Bez łączenia liczb sąsiednich kafli.
+ const gora=Math.floor(c.height*(+naglowek.value)/100)
+ const szer=Math.floor(c.width/2),wys=c.height-gora
+ const wynik=document.createElement('canvas'),ctx=wynik.getContext('2d')
+ wynik.width=c.width;wynik.height=gora+2*wys+72
+ ctx.fillStyle='white';ctx.fillRect(0,0,wynik.width,wynik.height)
+ if(gora)ctx.drawImage(c,0,0,c.width,gora,0,0,c.width,gora)
+ for(let i=0;i<2;i++)ctx.drawImage(c,szer*i,gora,szer,wys,0,gora+28+i*(wys+28),szer,wys)
+ return wynik
 }
 export function panel(root,przenies,inne=false){
  const dialog=root.closest('dialog')
@@ -62,6 +80,7 @@ export function panel(root,przenies,inne=false){
   strefa.tabIndex=0
   const plik=dodaj(strefa,'input')
   plik.type='file';plik.multiple=true;plik.accept='image/png,image/jpeg,image/webp'
+  dodaj(wybor,'small','Dopasuj kadr i układ. Dla dwóch kolumn ustaw linię pod wspólnym nagłówkiem. Pomarańczowe linie są tylko w podglądzie.')
   const galeria=dodaj(wybor,'div')
   const odczytaj=przycisk(wybor,'Odczytaj lokalnie',czytaj,'glowny')
   odczytaj.disabled=true
@@ -90,17 +109,35 @@ export function panel(root,przenies,inne=false){
      const suwaki=dodaj(karta,'div','','skan-kadry')
      const granice=['Lewa','Prawa','Góra','Dół'].map(n=>{
       const x=dodaj(dodaj(suwaki,'label',n+' (%)'),'input')
-      Object.assign(x,{type:'range',min:0,max:45,value:0})
-      x.oninput=rysuj
+      Object.assign(x,{type:'range',min:0,max:95,value:0})
+      x.oninput=()=>{
+       const drugi=granice[granice.indexOf(x)^1]
+       x.value=Math.min(+x.value,95-Number(drugi.value))
+       rysuj()
+      }
       return x
      })
-     const w={obraz:mini,granice}
+     const uklad=dodaj(dodaj(karta,'label','Układ ekranu'),'select')
+     for(const [id,n] of [['lista','Lista'],['kolumny','Dwie kolumny'],['tabela','Tabela z liniami']])dodaj(uklad,'option',n).value=id
+     const etykieta=dodaj(karta,'label','Wysokość wspólnego nagłówka (%)')
+     const naglowek=dodaj(etykieta,'input')
+     Object.assign(naglowek,{type:'range',min:0,max:70,value:18})
+     naglowek.oninput=rysuj
+     uklad.onchange=rysuj
+     const w={obraz:mini,granice,uklad,naglowek}
      obrazy.push(w)
      function rysuj(){
       reset()
       const [l,p,a,b]=granice.map(x=>+x.value/100)
       kadr.width=mini.width*(1-l-p);kadr.height=mini.height*(1-a-b)
-      kadr.getContext('2d').drawImage(mini,-mini.width*l,-mini.height*a)
+      const ctx=kadr.getContext('2d')
+      ctx.drawImage(mini,-mini.width*l,-mini.height*a)
+      etykieta.hidden=uklad.value!=='kolumny'
+      if(!etykieta.hidden){
+       ctx.fillStyle='#ff842b'
+       const h=kadr.height*naglowek.value/100
+       ctx.fillRect(0,h,kadr.width,3);ctx.fillRect(kadr.width/2,h,3,kadr.height-h)
+      }
      }
      rysuj()
      przycisk(karta,'Usuń obraz',()=>{obrazy.splice(obrazy.indexOf(w),1);mini.close();karta.remove();reset()})
@@ -120,7 +157,7 @@ export function panel(root,przenies,inne=false){
    try{
     const {skanuj}=await import('./silnik.mjs')
     if(stop.signal.aborted)return
-    const odczyty=await skanuj(obrazy.map(wytnij),partia.signal,i=>{status.textContent='Odczytuję obraz '+i+' z '+obrazy.length})
+    const odczyty=await skanuj(obrazy.map(w=>()=>wytnij(w)),partia.signal,i=>{status.textContent='Odczytuję obraz '+i+' z '+obrazy.length})
     if(stop.signal.aborted)return
     status.textContent='Podgląd · nic nie zapisano'
     const {dane,uwagi,konflikty}=polacz(odczyty)
@@ -130,7 +167,9 @@ export function panel(root,przenies,inne=false){
     }
     if(!Object.keys(dane).length){status.textContent='Nie rozpoznano danych. Przytnij obraz lub wpisz trening ręcznie.';return}
     if(uwagi.length)dodaj(wynik,'p',uwagi.join('\n'),'skan-blad')
-    dodaj(wynik,'p',inne?'Formularz przyjmuje rodzaj, datę, pełne minuty i opcjonalnie km do 0,01. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans i czas całkowity. Pozostałe odczyty służą tylko do porównania.')
+    dodaj(wynik,'p',inne?'Do zwykłego wpisu ręcznego trafią rodzaj, data, pełne minuty i ewentualnie dystans do 0,01 km. Ten wpis nie zachowuje oznaczenia OCR. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans i czas całkowity. Pozostałe odczyty służą tylko do porównania.')
+    const instrukcja=dodaj(wynik,'p','Porównaj każdy odczyt z obrazem. Jeśli dane dotyczą różnych aktywności, anuluj skan. Czas podaj w sekundach.')
+    instrukcja.className='skan-blad'
     const wejscia={},obowiazkowe=inne?['sport','dzien','czas']:['sport','dzien','start','km','czas']
     for(const [k,n] of Object.entries(pola)){
      if(!dane[k]&&!obowiazkowe.includes(k))continue

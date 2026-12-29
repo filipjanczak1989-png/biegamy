@@ -12,3 +12,7 @@
 .one-skan .skan-blad{border-left:3px solid #ff903a;padding:5px 9px;white-space:pre-line}
 .one-skan button{min-height:44px;white-space:normal}
 .one-skan .skan-drop{border:1px dashed currentColor;border-radius:8px;padding:12px}
+.one-skan label[hidden]{display:none}
+.one-skan .skan-pole small{text-transform:none;letter-spacing:normal;line-height:1.45}
+.one-skan fieldset button{justify-self:start}
+.one-skan button+button{margin-top:8px}
