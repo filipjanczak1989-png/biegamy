@@ -1,3 +1,4 @@
+import {inspect} from './assets.mjs'
 import {spawn} from 'node:child_process'
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -25,6 +26,8 @@ try{
   assert.equal(home.status,200)
   const html=await home.text()
   for(const s of ['data-sha="'+p.sha+'"','data-sequence="'+p.sequence+'"','content="'+p.version+'"','data-build="'+data.build+'"'])assert.ok(html.includes(s),s)
+  console.log('Sprawdzono SHA256 i wejścia',await inspect(p,data,html,get))
+  console.log('RD_REF '+JSON.stringify({sha:p.sha,version:p.version,sequence:p.sequence,api:p.api,build:data.build,files:data.files}))
   console.log('HTTP 200 · klient i serwer',data.version,data.sequence,data.sha,data.build)
   served=true
   break

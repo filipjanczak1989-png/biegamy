@@ -3,10 +3,10 @@ import {execFileSync} from 'node:child_process'
 import {strict as assert} from 'node:assert'
 const [old,one]=process.argv.slice(2)
 const git=(cwd,...args)=>execFileSync('git',args,{cwd,encoding:'utf8',maxBuffer:32*1024*1024})
-const a='51cdcf41e515ffefafd384bf5efecb4c2ace77b0',b='2e62810f67c4f9eda99bddf24d446ed650d0fc73'
+const a='51cdcf41e515ffefafd384bf5efecb4c2ace77b0',b=process.argv[4]??'2e62810f67c4f9eda99bddf24d446ed650d0fc73'
 for(const [dir,sha] of [[old,a],[one,b]]){assert(dir);assert.equal(git(dir,'rev-parse','HEAD').trim(),sha)}
 const read=(dir,file)=>git(dir,'show','HEAD:'+file)
-const {TABELE}=await import('data:text/javascript;base64,'+Buffer.from(read(one,'one/migracja/mapa-zrodla.mjs')).toString('base64'))
+const {TABELE,WERSJA_MAPY_ZRODLA}=await import('data:text/javascript;base64,'+Buffer.from(read(one,'one/migracja/mapa-zrodla.mjs')).toString('base64'))
 const refs=new Map()
 for(const path of git(old,'ls-tree','-r','--name-only','HEAD').split('\n').filter(x=>/^(?:[^/]+\.html|js\/.*\.m?js|supabase\/functions\/.*\.ts)$/.test(x))){
   read(old,path).split('\n').forEach((line,i)=>{
@@ -18,7 +18,7 @@ for(const path of git(old,'ls-tree','-r','--name-only','HEAD').split('\n').filte
 }
 const keys=Object.keys(TABELE).sort(),sum=k=>keys.reduce((s,n)=>s+Object.keys(TABELE[n][k]??{}).length,0)
 console.log('# Reality Check 02 • decyzje na poziomie pól\n\n'+a+' → '+b)
-console.log('\nŹródło decyzji [mapa v2](https://github.com/filipjanczak1989-png/biegamy/blob/'+b+'/one/migracja/mapa-zrodla.mjs). '+keys.length+' tabel, '+sum('kolumny')+' kolumn dopuszczonych w paczce, '+sum('pomijane')+' jawnych wyłączeń w tych tabelach. Sama paczka nie gwarantuje odczytu w UI. Liczby bez wierszy danych.')
+console.log('\nŹródło decyzji [mapa v'+WERSJA_MAPY_ZRODLA+'](https://github.com/filipjanczak1989-png/biegamy/blob/'+b+'/one/migracja/mapa-zrodla.mjs). '+keys.length+' tabel, '+sum('kolumny')+' kolumn dopuszczonych w paczce, '+sum('pomijane')+' jawnych wyłączeń w tych tabelach. Sama paczka nie gwarantuje odczytu w UI. Liczby bez wierszy danych.')
 console.log('\nPoza mapą w statycznych wywołaniach .from w HTML, js i funkcjach Edge starej wersji (mogą być zasobniki lub widoki, wymaga klasyfikacji, nie obejmuje SQL, RPC ani nazw dynamicznych)\n')
 for(const [n,r] of refs)if(!TABELE[n])console.log('- '+n+' • '+[...r][0])
 for(const l of ['one','historia','zostaje','technika','sekret']){
