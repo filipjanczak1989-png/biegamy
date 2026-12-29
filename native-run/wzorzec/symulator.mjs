@@ -64,7 +64,7 @@ export function przebieg(odcinki){
 const wOknie=(okna,t)=>okna?.find(o=>t>=o.od*1000&&t<o.do*1000)
 // Odbiornik. Opcje (czasy w sekundach od startu):
 //   odstep        ms między próbkami albo funkcja (r) => ms; domyślnie 1000
-//   szum          m, odchylenie błędu położenia; dryf: m, błąd wolnozmienny (AR(1), czas korelacji ok. 20 s)
+//   szum          m, odchylenie błędu położenia; dryf: m, błąd wolnozmienny (AR(1)); dryfCzas: ms, czas korelacji dryfu (domyślnie 20 000)
 //   dokladnosc    m, wartość zgłaszana przez odbiornik (domyślnie max(3, 1,5 × (szum + dryf)))
 //   cisza         [{od, do}] brak próbek (tunel); slabe: [{od, do, szum, dryf, dokladnosc}] las i wysoka zabudowa
 //   skoki         [{t, metry, ile}] próbki przesunięte o tyle metrów (ile=1: pojedynczy błąd)
@@ -98,7 +98,7 @@ export function odbiornik(tr,bieg,o={}){
       while(reczne.length&&reczne[0].t*1000<=t){const {t:tz,typ,...pola}=reczne.shift();dodaj(tz*1000,typ,pola)}
       const slabe=wOknie(o.slabe,t),szum=slabe?.szum??o.szum??0,dryf=slabe?.dryf??o.dryf??0
       // Dryf: błąd, który zmienia się powoli, jak przy odbiciach od budynków.
-      const a=Math.exp(-(typeof o.odstep==='number'?o.odstep:1000)/20000);dx=a*dx+Math.sqrt(1-a*a)*dryf*gauss(r);dy=a*dy+Math.sqrt(1-a*a)*dryf*gauss(r)
+      const a=Math.exp(-(typeof o.odstep==='number'?o.odstep:1000)/(slabe?.dryfCzas??o.dryfCzas??20000));dx=a*dx+Math.sqrt(1-a*a)*dryf*gauss(r);dy=a*dy+Math.sqrt(1-a*a)*dryf*gauss(r)
       if(!wOknie(o.cisza,t)&&!wOknie(o.martwy,t)){
         let [x,y]=tr.w(bieg.droga(t));x+=dx+szum*gauss(r);y+=dy+szum*gauss(r)
         const skok=skoki.find(k=>t>=k.t*1000&&t<(k.t+(k.ile??1))*1000);if(skok){x+=skok.metry*(skok.kierunek?.[0]??1);y+=skok.metry*(skok.kierunek?.[1]??0)}
