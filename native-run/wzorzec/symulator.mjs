@@ -1,7 +1,7 @@
 // NR-01, laboratorium. Symulator GPS: syntetyczne trasy o znanej długości, biegacz o zadanym przebiegu prędkości i odbiornik z opisanymi wadami.
-// Wynikiem jest lista zdarzeń w formacie silnika oraz prawda: ile metrów i ile czasu było naprawdę. Wszystko deterministyczne, z ziarna.
+// Wynikiem jest surowy zapis odbiornika (odbiornik), który dziennik() zamienia na zdarzenia native-run-v1, oraz prawda: ile metrów i ile czasu było naprawdę. Wszystko deterministyczne, z ziarna.
 // To nie jest model prawdziwego odbiornika w telefonie. Szum ma rozkład, który wybraliśmy sami; pomiar w terenie jest osobnym zadaniem.
-const R=6371000,DEG=180/Math.PI
+const R=6371008.8,DEG=180/Math.PI
 export const los=ziarno=>()=>{ziarno|=0;ziarno=ziarno+0x6D2B79F5|0;let t=Math.imul(ziarno^ziarno>>>15,1|ziarno);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}
 const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())
 // Punkt lokalny (x na wschód, y na północ, metry) na współrzędne. Odcinki wzdłuż południków i równoleżników mają długość dokładną.
@@ -124,4 +124,30 @@ export function odbiornik(tr,bieg,o={}){
   if(o.stop!==false)dodaj(koniec,'stop')
   for(const z of zd)if(Number.isNaN(z.utc))delete z.utc
   return zd
+}
+// Surowy zapis odbiornika na zdarzenia native-run-v1, tak jak zrobiłaby to aplikacja:
+//   czas t liczony od startu z zegara monotonicznego; restart telefonu to zdarzenie przerwa z długością z czasu ściennego (zegar 'utc'),
+//   zabity proces (ponad 3 s bez żadnego zdarzenia) to przerwa z zegara monotonicznego,
+//   zdarzenie dostarczone ponownie zachowuje swój numer, tętno i kadencja idą osobnym zdarzeniem 'czujnik' (propozycja do kontraktu, patrz PROPOZYCJE.md).
+const TYP={probka:'polozenie',tik:'takt',stop:'zakoncz',pauza:'pauza',wznow:'wznow',okrazenie:'okrazenie'}
+export function dziennik(zd,{plan=null,rodzaj='Bieg'}={}){
+  const wynik=[],numery=new Map(),sesja='00000000-0000-4000-8000-0000000000aa'
+  let nr=0,t=0,mono=zd[0].mono,utc=zd[0].utc,rozruch=zd[0].rozruch
+  const daj=(typ,pola={})=>wynik.push({v:1,sesja,nr:++nr,t,typ,...pola})
+  for(const z of zd){
+    if(numery.has(z.nr)){wynik.push({...numery.get(z.nr)});continue}
+    if(z.typ==='start'){daj('start',{utc:z.utc,wlasciciel:'syntetyczny',uruchomienie:'u1',rodzaj,plan,aplikacja:'symulator'});numery.set(z.nr,wynik.at(-1));continue}
+    const od=t
+    if(z.rozruch!==rozruch){rozruch=z.rozruch;t+=Math.max(0,z.utc-utc);daj('przerwa',{od,do:t,powod:'restart',zegar:'utc'})}
+    else{
+      t+=Math.max(0,z.mono-mono)
+      if(t-od>3000)daj('przerwa',{od,do:t,powod:'proces',zegar:'monotoniczny'})
+    }
+    mono=z.mono;utc=z.utc??utc
+    if(!TYP[z.typ])continue
+    daj(TYP[z.typ],z.typ==='probka'?{lat:z.lat,lon:z.lon,dokl:z.dokladnosc,...(z.predkosc!==undefined?{predkosc:z.predkosc}:{}),...(z.wysokosc!==undefined?{wys:z.wysokosc,wysDokl:z.dokladnoscWys??3}:{})}:z.typ==='stop'?{utc:z.utc??utc}:{})
+    numery.set(z.nr,wynik.at(-1))
+    if(z.tetno!==undefined||z.kadencja!==undefined)daj('czujnik',{...(z.tetno!==undefined?{tetno:z.tetno}:{}),...(z.kadencja!==undefined?{kadencja:z.kadencja}:{})})
+  }
+  return wynik
 }
