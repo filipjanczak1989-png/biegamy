@@ -228,7 +228,7 @@ export function panel(root,przenies,inne=false){
     }
     if(!Object.keys(dane).length){status.textContent='Nie rozpoznano danych. Przytnij obraz lub wpisz trening ręcznie.';return}
     if(uwagi.length)dodaj(wynik,'p',uwagi.join('\n'),'skan-blad')
-    dodaj(wynik,'p',inne?'Do zwykłego wpisu ręcznego trafią rodzaj, data, pełne minuty i ewentualnie dystans do 0,001 km. Ten wpis nie zachowuje oznaczenia OCR. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans i czas całkowity. Pozostałe odczyty służą tylko do porównania.')
+    dodaj(wynik,'p',inne?'Do zwykłego wpisu ręcznego trafią rodzaj, data, pełne minuty i ewentualnie dystans do 0,001 km. Ten wpis nie zachowuje oznaczenia OCR. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans, czas całkowity i czas w ruchu, jeśli jest na obrazie. Pozostałe odczyty służą tylko do porównania.')
     const instrukcja=dodaj(wynik,'p','Porównaj każdy odczyt z obrazem. Jeśli dane dotyczą różnych aktywności, anuluj skan. Czas podaj w sekundach.')
     instrukcja.className='skan-blad'
     const stany={},wejscia={},obowiazkowe=inne?['sport','dzien','czas']:['sport','dzien','start','km','czas']

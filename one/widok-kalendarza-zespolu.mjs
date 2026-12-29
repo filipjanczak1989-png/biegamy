@@ -32,10 +32,10 @@ function jednostka(x,j,el){
   if(j.stan!=='odpoczynek')el(s,'b',opis)
   for(const w of opisJednostki(j))el(s,'span',w)
 }
-export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz){
+export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz,stan={}){
   const m=el(root,'section')
   m.dataset.blok='kalendarz-zespolu'
-  let od=pon(dzis()),dni=7,grupa='',strona=0
+  let {od=pon(dzis()),dni=7,grupa='',strona=0,osoba,lewo}=stan
   async function pokaz(co){
     const r=await api('kalendarzZespolu',{od,dni,strona,...(grupa?{grupa}:{})})
     if(!m.isConnected)return
@@ -68,7 +68,18 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
       }
       const p=el(n,'button',a.nazwa)
       p.type='button'
-      p.onclick=()=>przycisk.wykonaj(()=>otworz('Plan i wykonanie',a.id))
+      if(osoba===a.id){
+        osoba=null
+        requestAnimationFrame(()=>{
+          if(!p.isConnected)return
+          okno.scrollLeft=lewo
+          p.focus({preventScroll:true})
+          p.scrollIntoView({block:'center',inline:'nearest'})
+        })
+      }
+      p.onclick=()=>przycisk.wykonaj(()=>otworz('Plan i wykonanie',a.id,{
+        od,kalendarz:{od,dni,grupa,strona,osoba:a.id,lewo:okno.scrollLeft}
+      }))
       const komorki=new Map()
       for(const d of l){
         const x=el(w,'td')
@@ -76,6 +87,7 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
         for(const v of a.starty.filter(v=>v.dzien===d))el(x,'b','Start '+km(v.metry)).title=v.nazwa
         const plan=el(x,'div')
         komorki.set(d,plan)
+        if(a.dni[d]?.length>1)el(plan,'strong','Jednostki · '+a.dni[d].length)
         for(const j of a.dni[d]??[])jednostka(plan,j.stan==='wykonany'&&!j.zrobione&&!j.wykonano?{...j,szczegoly:true}:j,el)
       }
       // Starsza odpowiedź zespołu zawiera tylko plan. Pobierz jeden uprawniony

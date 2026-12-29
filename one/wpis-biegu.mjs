@@ -12,7 +12,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const pole=el(d,'details','','reczny')
   pole.dataset.wpis='bieg'
   el(pole,'summary','Dodaj bieg ręcznie')
-  el(pole,'p','Wpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.')
+  el(pole,'p','Czas polski. Sprawdź, czy zegarek nie dodał już tego biegu.')
   const r=el(pole,'div','','wiersz')
   function input(opis,typ,min,max,krok=1){
     const x=el(el(r,'label',opis),'input')
@@ -50,7 +50,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   let zamknijSzkic
   const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
   nagrody.type='checkbox'
-  let samopoczucie,notatka,pochodzenie
+  let samopoczucie,notatka,pochodzenie,zeSkanu=false,kalk
   if(alpha){
     const ocena=el(pole,'details')
     ocena.hidden=true
@@ -70,7 +70,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   }
   if(globalThis.document?.documentElement?.hasAttribute?.('data-beta')){
     import('/szkic.mjs').then(({szkic})=>{
-      zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj,nagrody,...(samopoczucie?[samopoczucie,notatka,pochodzenie]:[])],api)
+      zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj,nagrody,...(samopoczucie?[samopoczucie,notatka,pochodzenie]:[])],api,alpha?{odczytaj:()=>kalk?.odczytaj()??{wiersze:[]},przywroc:x=>kalk?.przywroc(x)}:null)
     }).catch(()=>el(pole,'p','Nie mogę teraz zachować kopii wpisu. Nie zamykaj formularza przed zapisem.'))
   }
   if(document.documentElement.dataset.soul){
@@ -78,13 +78,12 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const a=el(pole,'button','Wybierz ulicę przed biegiem');a.type='button'
     a.onclick=()=>api.soul?.idz('Miasto Dobra')
   }
-  let zeSkanu=false,kalk
   // Adres skanera podaje serwer, i tylko tam, gdzie skaner jest włączony.
   const skaner=globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')?.content
   if(skaner){
     const skan=el(pole,'div','','one-skan')
     pole.insertBefore(skan,r)
-    import(skaner).then(({panel})=>panel(skan,({dzien,start,km,czas})=>{
+    import(skaner).then(({panel})=>panel(skan,({dzien,start,km,czas,ruch=null})=>{
       if(([dystans,min].some(x=>x.value)||kalk?.maDane())&&!confirm('Zastąpić wprowadzony bieg danymi z podglądu?'))return false
       data.value=dzien
       godzina.value=start
@@ -94,14 +93,14 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
       rodzaj.value=''
       zeSkanu=true
       if(pochodzenie)pochodzenie.value="ocr"
-      kalk.skan()
+      kalk.skan(ruch)
       godzina.dispatchEvent(new Event('input',{bubbles:true}))
       return true
     })).catch(()=>{skan.textContent='Skaner niedostępny. Możesz wpisać bieg ręcznie.'})
   }
   const decyzja=el(pole,'div')
   decyzja.setAttribute('aria-live','polite')
-  if(beta)kalk=kalkulator({r,pole,el,min,sek,dystans,decyzja})
+  if(beta)kalk=kalkulator({r,pole,el,min,sek,dystans,decyzja,szkicuje:alpha})
   r.oninput=()=>decyzja.replaceChildren()
   przycisk(r,'Sprawdź bieg',()=>{
     decyzja.replaceChildren()
@@ -118,8 +117,8 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
       }
     }
     const niepelny='Bieg jest w dzienniku. Nie potwierdzono prywatnej oceny. Sprawdź zgodę i dziennik przed ponowieniem. Nie usuwaj szkicu.'
-    let seria
-    try{seria=kalk?.sprawdz()}catch(e){return e.message}
+    let seria,ruch
+    try{seria=kalk?.sprawdz();ruch=kalk?.ruch()}catch(e){return e.message}
     if(![data,godzina,dystans,min,sek].every(x=>x.reportValidity()))return 'Uzupełnij dane biegu.'
     const czasBiegu=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
     const start=data.value+' '+godzina.value
@@ -127,7 +126,9 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
     if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
     if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
+    if(d.classList?.contains('pf-add'))el(decyzja,'h3','Sprawdź przed zapisem')
     el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+    if(rodzaj.value)el(decyzja,'p','Rodzaj biegu · '+rodzaj.value)
     if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
@@ -168,7 +169,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           const przed=ui&&await ui.ocena(api).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
-          const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(zeSkanu||skaner&&pochodzenie?.value==='ocr'?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(ruch!=null?{ruch}:{}),...(zeSkanu||skaner&&pochodzenie?.value==='ocr'?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           if(alpha&&w.powtorzenie){
             const {wpisy}=await api('treningi',{dostawca:'reczny',id:w.id})
             if(!zgodny(wpisy[0])||rodzaj.value&&wpisy[0].rodzaj!==rodzaj.value){
@@ -194,6 +195,12 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
             if(miejsce.closest('main')?.pf)el(podsumowanie,'small',feel?'Bieg i prywatna ocena są w dzienniku.':'Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
             el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
             const pf=miejsce.closest('main')?.pf
+            if(pf&&w.id&&d.dataset.bieznia==='true'&&!w.powtorzenie){
+              przycisk(podsumowanie,'Zatwierdź teren · bieżnia mechaniczna',()=>{
+                pf.doWpisu={id:'reczny/'+w.id,reczny:w.id,bieznia:true}
+                return idz('Dziennik treningów')
+              },'glowny')
+            }
             przycisk(podsumowanie,'Analiza treningu',()=>{
               if(!pf||!w.id)return idz('Forma i analiza')
               pf.doWpisu={id:'reczny/'+w.id,reczny:w.id,analiza:true}
@@ -207,10 +214,13 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
               pf.ostatnieMedale={ids:new Set(raport.nowe.map(x=>x.b.id)),wpis:'reczny/'+w.id}
               przycisk(podsumowanie,'Zobacz medale',()=>idz('Odznaki'))
             }
-            przycisk(podsumowanie,'Zobacz plan i wykonanie',()=>idz('Plan i wykonanie'))
+            const dalej=el(podsumowanie,'details','','pf-more')
+            el(dalej,'summary','Plan, publikacja i Miasto Dobra')
+            przycisk(dalej,'Zobacz plan i wykonanie',()=>idz('Plan i wykonanie'))
             if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(podsumowanie,'Omów bieg z Wiesławem',()=>idz('Wiesław',null,{pytanie:'Podsumuj bieg z '+data.value+' ('+metry+' m, '+czasBiegu+' s).'}))
-            przycisk(podsumowanie,'Sprawdź wkład w Miasto Dobra',()=>idz('Miasto Dobra'))
-            przycisk(podsumowanie,'Przejdź do społeczności',()=>idz('Społeczność'))
+            przycisk(dalej,'Sprawdź wkład w Miasto Dobra',()=>idz('Miasto Dobra'))
+            przycisk(dalej,'Przejdź do społeczności',()=>idz('Społeczność'))
+            podsumowanie.append(dalej)
             podsumowanie.scrollIntoView({block:'center'})
           }
           const dom=document.querySelector('main.pf .pf-view')
@@ -284,7 +294,9 @@ export function zPlanu(pole,{metry,minuty,typ}){
   return true
 }
 
-function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
+const cyfry=(t,n=8)=>/^[0-9]*$/.test(t)&&t.length<=n?t:'',zegarowe=t=>/^([0-9]{0,4}:){0,2}[0-9]{0,4}$/.test(t.trim())&&t.trim().length<=10?t.trim():''
+const zegar=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')
+function kalkulator({r,pole,el,min,sek,dystans,decyzja,szkicuje}){
   const tempo=el(el(r,'label','Tempo (min/km)'),'input')
   tempo.placeholder='5:30'
   tempo.dataset.pole='tempo'
@@ -292,7 +304,9 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
   wynik.setAttribute('aria-live','polite')
   const panel=el(pole,'details')
   el(panel,'summary','Powtórzenia, przerwy i międzyczasy')
-  el(panel,'p','Wpisuj czas jednego odcinka, nie sumę narastającą. Dodaj przerwy osobno. Odcinki zapiszą się dopiero razem z biegiem. Szkic ich nie zawiera.')
+  el(panel,'p','Wpisuj czas jednego odcinka, nie sumę narastającą. Dodaj przerwy osobno. Odcinki zapiszą się dopiero razem z biegiem.'+(szkicuje?'':' Szkic ich nie zawiera.'))
+  const wRuchu=el(el(panel,'label','Czas w ruchu, jeśli były postoje (min:ss)'),'input')
+  wRuchu.dataset.pole='ruch'
   const lista=el(panel,'div'),suma=el(panel,'p')
   const wiersze=new Map()
   function akcja(d,nazwa,fn){
@@ -304,15 +318,19 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
     if(!wiersze.size)return
     return odcinki([...wiersze.values()].map(fn=>fn()),limit)
   }
+  // Szkic dowiaduje się o każdej zmianie, której nie widać w zwykłych polach formularza.
+  const zmiana=()=>{if(!wraca)pole.dispatchEvent(new Event('one-zmiana-odcinkow'))}
+  let wraca=false
   function podsumuj(){
     decyzja.replaceChildren()
+    zmiana()
     try{
       const s=zbierz()
       suma.textContent=s?'Razem · '+s.metry+' m · '+czas(s.czas):''
     }catch(e){suma.textContent=e.message}
   }
-  for(const [rodzajOdcinka,nazwa] of [['powtorzenie','powtórzenie'],['przerwa','przerwę'],['miedzyczas','międzyczas']]){
-    akcja(panel,'Dodaj '+nazwa,()=>{
+  const surowe=new Map()
+  function dodaj(rodzajOdcinka,wpisane=null){
       if(wiersze.size>=100){suma.textContent='Limit 100 wierszy.';return}
       const blok=el(lista,'fieldset')
       el(blok,'legend',{powtorzenie:'Powtórzenie',przerwa:'Przerwa',miedzyczas:'Międzyczas'}[rodzajOdcinka])
@@ -327,15 +345,20 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
       const t=el(el(blok,'label','Czas (min:ss)'),'input')
       const opis=el(blok,'p')
       const dane=()=>({rodzajOdcinka,ile:ile?ile.valueAsNumber:1,metry:m.valueAsNumber,czas:sekundy(t.value)})
-      wiersze.set(blok,dane)
-      blok.oninput=()=>{
-        try{opis.textContent=opisOdcinka(odcinki([dane()]).wiersze[0])}catch{opis.textContent=''}
-        podsumuj()
+      if(wpisane){
+        if(ile)ile.value=wpisane.ile
+        m.value=wpisane.metry
+        t.value=wpisane.czas
       }
-      akcja(blok,'Usuń odcinek',()=>{wiersze.delete(blok);blok.remove();podsumuj()})
+      wiersze.set(blok,dane)
+      surowe.set(blok,()=>({rodzajOdcinka,ile:ile?cyfry(ile.value,3):'1',metry:cyfry(m.value),czas:zegarowe(t.value)}))
+      const opisz=()=>{try{opis.textContent=opisOdcinka(odcinki([dane()]).wiersze[0])}catch{opis.textContent=''}}
+      blok.oninput=()=>{opisz();podsumuj()}
+      akcja(blok,'Usuń odcinek',()=>{wiersze.delete(blok);surowe.delete(blok);blok.remove();podsumuj()})
+      opisz()
       podsumuj()
-    })
   }
+  for(const [rodzajOdcinka,nazwa] of [['powtorzenie','powtórzenie'],['przerwa','przerwę'],['miedzyczas','międzyczas']])akcja(panel,'Dodaj '+nazwa,()=>dodaj(rodzajOdcinka))
   let auto,ostatnie,ustawiam=false
   const odczyt=()=>({
     metry:dystans.value===''?null:dystans.validity.valid?Math.round(dystans.valueAsNumber*1000):NaN,
@@ -349,13 +372,13 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
     ustawiam=true
     try{(k==='czas'?min:dystans).dispatchEvent(new Event('input',{bubbles:true}))}finally{ustawiam=false}
   }
-  function licz(zmiana){
+  function licz(co){
     if(ustawiam)return
     decyzja.replaceChildren()
     const dane=odczyt()
-    if(auto===zmiana||dane[auto]!==ostatnie)auto=null
+    if(auto===co||dane[auto]!==ostatnie)auto=null
     if(auto)dane[auto]=null
-    if(zmiana&&dane[zmiana]===null){wynik.textContent='Podaj dwie wartości.';return}
+    if(co&&dane[co]===null){wynik.textContent='Podaj dwie wartości.';return}
     try{
       const w=oblicz(dane)
       if(w.wyliczone){
@@ -365,9 +388,10 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
       }
       wynik.textContent=(auto?'Wyliczono '+({czas:'czas',metry:'dystans',tempo:'tempo'})[auto]+' · ':'')+km(w.metry)+' · '+czas(w.czas)+' · '+minuty(w.tempo)+' min/km'
       return w
-    }catch(e){wynik.textContent=e.message;if(!zmiana)throw e}
+    }catch(e){wynik.textContent=e.message;if(!co)throw e}
   }
-  for(const [x,k] of [[min,'czas'],[sek,'czas'],[dystans,'metry'],[tempo,'tempo']])x.addEventListener('input',()=>licz(k))
+  for(const [x,k] of [[min,'czas'],[sek,'czas'],[dystans,'metry'],[tempo,'tempo']])x.addEventListener('input',()=>{licz(k);if(k==='tempo')zmiana()})
+  wRuchu.addEventListener('input',()=>{decyzja.replaceChildren();zmiana()})
   akcja(panel,'Użyj sumy odcinków',()=>{
     try{
       const s=zbierz()
@@ -383,13 +407,43 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
   pole.insertBefore(panel,decyzja)
   return {
     maDane:()=>wiersze.size||tempo.value||Number(sek.value),
-    skan(){
+    skan(ruch=null){
       wiersze.clear()
+      surowe.clear()
       lista.replaceChildren()
+      wRuchu.value=ruch?zegar(ruch):''
       podsumuj()
       auto=null
       tempo.value=''
       licz('metry')
+    },
+    // Tempo policzone przez formularz wraca z dystansu i czasu, więc szkic trzyma tylko tempo wpisane przez człowieka.
+    odczytaj:()=>({tempo:auto==='tempo'?'':zegarowe(tempo.value),ruch:zegarowe(wRuchu.value),wiersze:[...surowe.values()].map(fn=>fn())}),
+    przywroc({tempo:t='',ruch='',wiersze:l}){
+      wraca=true
+      try{
+        wiersze.clear()
+        surowe.clear()
+        lista.replaceChildren()
+        for(const x of l)dodaj(x.rodzajOdcinka,x)
+        if(l.length||ruch)panel.open=true
+        wRuchu.value=ruch
+        auto=null
+        tempo.value=t
+        podsumuj()
+      }finally{wraca=false}
+      // Szkic wpisuje dystans i czas zaraz po tej funkcji, bez zdarzeń. Trzecia wartość liczy się tuż po nich.
+      queueMicrotask(()=>{
+        licz(t?'tempo':'metry')
+        if(!auto&&t){auto='tempo';ostatnie=sekundy(t)}
+      })
+    },
+    ruch(){
+      const t=wRuchu.value.trim()
+      if(!t)return null
+      const s=sekundy(t)
+      if(!(s>0&&s<=min.valueAsNumber*60+sek.valueAsNumber))throw Error('Sprawdź czas w ruchu (min:ss). Nie może być dłuższy niż cały bieg.')
+      return s
     },
     sprawdz(){
       const w=licz()

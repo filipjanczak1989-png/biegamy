@@ -56,18 +56,19 @@ function zegar(x){
   if(typeof x!=='string'||!/^([0-9]{0,4}:){0,2}[0-9]{0,4}$/.test(x)||x.length>10)throw Error('Czas odcinka')
   return x
 }
-export function zapakujOdcinki({tempo='',wiersze}){
+// Wersja 2 dokłada czas w ruchu. Bez niego zapis zostaje w wersji 1, którą zna także poprzednie wydanie.
+export function zapakujOdcinki({tempo='',ruch='',wiersze}){
   if(!Array.isArray(wiersze)||wiersze.length>100)throw Error('Lista odcinków')
-  return JSON.stringify([1,zegar(tempo),wiersze.map(({rodzajOdcinka,ile,metry,czas})=>{
+  return JSON.stringify([ruch?2:1,zegar(tempo),wiersze.map(({rodzajOdcinka,ile,metry,czas})=>{
     const i=rodzaje.indexOf(rodzajOdcinka)
     if(i<0||i===2&&ile!=='1')throw Error('Rodzaj odcinka')
     return [i,cyfry(ile,3),cyfry(metry,8),zegar(czas)]
-  })])
+  }),...(ruch?[zegar(ruch)]:[])])
 }
 export function rozpakujOdcinki(s){
-  const [v,tempo,lista]=JSON.parse(s)
-  if(v!==1||!Array.isArray(lista)||lista.length>100)throw Error('Wersja odcinków')
-  const dane={tempo,wiersze:lista.map(([i,ile,metry,czas])=>({rodzajOdcinka:rodzaje[i],ile,metry,czas}))}
+  const [v,tempo,lista,ruch='']=JSON.parse(s)
+  if(![1,2].includes(v)||!Array.isArray(lista)||lista.length>100)throw Error('Wersja odcinków')
+  const dane={tempo,...(ruch?{ruch}:{}),wiersze:lista.map(([i,ile,metry,czas])=>({rodzajOdcinka:rodzaje[i],ile,metry,czas}))}
   if(zapakujOdcinki(dane)!==s)throw Error('Format odcinków')
   return dane
 }
@@ -282,7 +283,7 @@ export function szkic(pole,pola,api,seria=null){
     const dane=pola.map(wartosc)
     if(seria){
       const stan=seria.odczytaj()
-      if(stan.tempo||stan.wiersze.length){
+      if(stan.tempo||stan.ruch||stan.wiersze.length){
         if(dane.length!==10)throw Error('Niepełny formularz')
         dane.push(zapakujOdcinki(stan))
       }
