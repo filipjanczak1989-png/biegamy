@@ -276,7 +276,11 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         assert trzecia.evaluate(kopii) == 2
         klik(trzecia, 'Sprawdź bieg')
         klik(trzecia, 'Zapisz bieg ręczny')
-        trzecia.wait_for_timeout(2500)
+        # Czekamy na skutek, a nie na zegar: kopia znika dopiero po potwierdzeniu serwera.
+        for _ in range(60):
+            if trzecia.evaluate(kopii) == 1:
+                break
+            trzecia.wait_for_timeout(250)
         foto(trzecia, '5f-po-zapisie')
         assert [zapisane(trzecia, 4130), trzecia.evaluate(kopii)] == [1, 1], 'po zapisie zostaje tylko drugi bieg'
         trzecia.close()

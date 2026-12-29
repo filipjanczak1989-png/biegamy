@@ -328,7 +328,7 @@ function kalkulator({r,pole,el,min,sek,dystans,decyzja}){
         ostatnie=w[auto]
         ustaw(auto,ostatnie)
       }
-      wynik.textContent=(auto?'Wyliczono '+({czas:'czas',metry:'dystans',tempo:'tempo'})[auto]+' · ':'')+w.metry+' m · '+czas(w.czas)+' · '+minuty(w.tempo)+' min/km'
+      wynik.textContent=(auto?'Wyliczono '+({czas:'czas',metry:'dystans',tempo:'tempo'})[auto]+' · ':'')+km(w.metry)+' · '+czas(w.czas)+' · '+minuty(w.tempo)+' min/km'
       return w
     }catch(e){wynik.textContent=e.message;if(!zmiana)throw e}
   }

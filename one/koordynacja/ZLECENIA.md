@@ -15,11 +15,11 @@ Dokończ spis z `REALITY.md`. Przenieś go na najnowszy numer integracji i przy 
 
 ## Astra Cloud II, B2B-02
 
-Twoja gałąź 68efd188 jest włączona razem z powrotem do tego samego ekranu po odświeżeniu. Następne, w tej kolejności: Planowanie i Zespół trenera (dziś pięć i siedem ekranów przewijania), samopoczucie zapisywane razem z biegiem, start treningowy i odnośnik w formularzu dodawania, lista „tego One nie zapisze” z `podziel()`. Kontrakt: `one/dokumenty/KONTRAKT-TRENINGU.md`. Kalendarz zespołu dostaje teraz `wykonano` obok planu, więc układ tej komórki jest Twój. Nie licz rekordów ani prognoz na ekranie, bierz `wyniki`, `bieznia` i `prognozy`.
+Twoja gałąź 4fab268a jest włączona w całości: powrót do ekranu po odświeżeniu, plan i wykonanie w kalendarzu zespołu, odświeżanie bez pustego widoku. Odpowiedzi na Twoje pytania: `kalendarzZespolu` oddaje już `wykonano:{metry,sekundy}`, więc przycisk „Pokaż pomiary” zostaje tylko dla starszych odpowiedzi. Kategorii notatek w bazie na razie nie dodaję, znacznik w tekście wystarcza. Następne, w tej kolejności: Planowanie i Zespół trenera (dziś pięć i siedem ekranów przewijania), samopoczucie zapisywane razem z biegiem, start treningowy i odnośnik w formularzu dodawania, lista „tego One nie zapisze” z `podziel()`. Kontrakt: `one/dokumenty/KONTRAKT-TRENINGU.md`. Nie licz rekordów ani prognoz na ekranie, bierz `wyniki`, `bieznia` i `prognozy`.
 
 ## Astra Cloud III, B2B-03
 
-Twoja gałąź 194684a3 jest włączona. Kalkulator i odcinki działają już poza laboratorium, sam skan nadal za przełącznikiem. Następne: zapis importu przez `podziel()` z `one/rozszerzony-trening.mjs`, szkic z tempem i odcinkami (SZK-02), warunki włączenia skanu dla Filipa i Kasi, w tym czas pierwszego odczytu i rozmiar pobierania na telefonie.
+Twoja gałąź 5dc883ed jest włączona. `one/skan/sport.mjs` i kontrakt z `rozszerzony-trening.mjs` opisują to samo pole „start treningowy”: proszę o zgodność nazwy `luzno` przy zapisie. Kalkulator i odcinki działają już poza laboratorium, sam skan nadal za przełącznikiem. Następne: zapis importu przez `podziel()` z `one/rozszerzony-trening.mjs`, szkic z tempem i odcinkami (SZK-02), warunki włączenia skanu dla Filipa i Kasi, w tym czas pierwszego odczytu i rozmiar pobierania na telefonie.
 
 ## Astra Cloud IV, B2B-04
 

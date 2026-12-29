@@ -1,42 +1,34 @@
-# Stan na 28 grudnia 2026, wieczór
+# Stan na 29 grudnia 2026, noc
 
-Jedyna strona, którą Dyrektor musi czytać. Szczegóły: `KNOWN-ISSUES.md`, `AUDYT.md`, `DROGA.md`, `ALFA-SERWER.md`. Zadania: `TASKS.md`, gotowe polecenia: `ZLECENIA.md`.
+Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`.
 
-## Gdzie jesteśmy
+## Które wydanie
 
-- **Kandydat:** Personal Alpha III, wersja 1.3.0, sekwencja 9, numer `ea8fa7f424daedb1ae213eaa5b138ef66a346fa4`. Czeka na niezależny odbiór Astry Cloud IV. Nie jest dopuszczony.
-- **Dziś w Centrum:** 1.0.2 (`6dc69308`). Ma błąd w rozmowie o zdrowiu, więc służy tylko do danych przykładowych.
-- **Codzienne używanie:** jeszcze nie. Telefon działa tylko w domowej sieci, a na serwer nie trafia ten sam produkt. Droga: PA3-04a, PA3-05, potem decyzja o serwerze.
-- **Pierwsza aplikacja BiegaMy.run:** bez zmian.
+- **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.3.2, sekwencja 11. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
+- **Dziś w Centrum:** 1.0.2 (`6dc69308`), z błędem w rozmowie o zdrowiu. Tylko do danych przykładowych.
+- **Pierwsza aplikacja BiegaMy.run:** bez zmian. Zostaje codziennym narzędziem.
 
-## Wyniki dokładnie tego numeru
+Wersja w aplikacji: dół ekranu, „BiegaMy · 1.3.2”, a w diagnostyce telefonu pełny numer Git. Odrzucone wydanie nie zostanie domyślne, bo Centrum bierze wyłącznie `biezace` albo `kandydat`.
 
-| Co | Wynik |
-|---|---|
-| Testy, zwykły zegar i siedem przesuniętych godzin | 6660 zaliczonych, 0 błędów, przy jednej godzinie (+106 h) 1 błąd: HOST-01 |
-| 59 prób w prawdziwym oknie, Linux | wszystkie czyste przy zwykłym zegarze i przy sześciu przesuniętych godzinach. Przy siódmej (+145 h) zatrzymałem je po 56 czystych, bo trwały za długo. Puszczone ponownie |
-| Celowe usterki | 19 z 20 grup wykrytych w całości, w jednej 4 niewykryte: TEST-01 |
-| Windows | 10 z 10 zadań zielonych |
-| Janusz uruchomiony przeze mnie, bez zmian w jego kodzie | 9 PASS, 9 REVIEW, 3 BLOCKED. Zatrzymane próby szukają ekranów, których już nie ma: JAN-T1, JAN-T2. To nie jest niezależny odbiór |
+## Aktualizacja i powrót
 
-Dowody: GitHub Actions 52380623157 (Linux) i 52380629784 (Windows).
+Sprawdzone na prawdziwych wydaniach z Git, na dwóch profilach przeglądarki z dwoma osobami: 1.0.2, potem 1.3.0, potem 1.3.1 i powrót do 1.3.0. Dawne i nowe wpisy zostają, niczego nie instaluje się ponownie. Próba: `one/alpha/mobile/proba-wydan.py`. Nie sprawdzono tego na fizycznych telefonach.
 
-## Otwarte
-
-| Waga | Ile | Które |
-|---|---|---|
-| P0 | 0 otwartych, 1 naprawiony czeka na odbiór | GC2-01, plan biegu po „Boli mnie w klatce” |
-| P1 | 6 otwartych, 2 naprawione czekają na odbiór | ALFA-01 do 05, LAN-01. Naprawione: JAN-003, UPD-01 |
-| P2 | 8 otwartych, 1 niepotwierdzony, 3 naprawione czekają na odbiór, 2 naprawione już po kandydacie | UX-01, UX-02, PERF-01, DOC-01, HOST-01, GC-08, JAN-T1, JAN-T2, a JAN-001 nie odtwarza się na Linuksie |
-
-Po zamrożeniu kandydata na tej gałęzi są już poprawki do 1.3.1: WIE-01 i TEST-01. Odbiór dotyczy numeru kandydata, a nie czubka gałęzi.
+1. W aplikacji: „Dostępna jest nowa wersja BiegaMy.”, potem „Aktualizuj teraz”.
+2. Przed aktualizacją aplikacja sama zatrzyma się, gdy jest niezapisany formularz.
+3. Powrót wygląda tak samo: przycisk „Przywróć wersję”. Dane zostają.
 
 ## Niesprawdzone
 
-Dwa fizyczne telefony. Dźwięk na Windows. Automatyczna odpowiedź głosowa. Prawdziwy serwer. Janusz na Windows i jego wznawianie po awarii. Zdania o zdrowiu przez lekarza i psychologa. Dokumenty przez prawnika.
+Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komputerze Dyrektora po poprawce. Prawdziwy serwer. Prawdziwe połączenie z zegarkiem. Zdania o zdrowiu przez lekarza i psychologa. Dokumenty przez prawnika.
 
-## Następny krok
+## Decyzje, na które czekają prace
 
-1. Astra Cloud IV odbiera kandydata, Astra Lokalna podłącza Centrum do rejestru.
-2. Równolegle: ja robię jeden produkt dla laboratorium i serwera, Astra Cloud III plan bez sieci, Astra Cloud II prostszy Trening, Astra Cloud I próby po jednym kliknięciu.
-3. Dyrektor decyduje o serwerze, gdy spełnią się cztery warunki z `ALFA-SERWER.md`.
+| Decyzja | Skutek braku |
+|---|---|
+| Treningi ze Stravy: liczyć prywatnie czy zostawić w historii | tej osobie po przejściu znikną kilometry, rekordy i forma |
+| Dawne notatki, samopoczucie, ręczne tętno, historia żywienia | bez zgody i jej treści zostaną w starej bazie |
+| Zdjęcia przy treningach i nagrania | jak wyżej |
+| Prywatny serwer | telefon działa tylko przy włączonym domowym komputerze |
+| Kody kreskowe, e-mail, pogoda | każda z tych funkcji potrzebuje zewnętrznej usługi |
+| Radio i gra Wyzwanie | nie wiadomo, czy mają powstać w One |

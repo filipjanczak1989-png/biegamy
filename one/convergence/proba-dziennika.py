@@ -350,7 +350,7 @@ def plan_i_wykonanie(tr, a):
     klik(a, 'Następny tydzień')
     expect(dzien(a, nowy)).to_contain_text('Przesunięto z dnia')
     raport = a.locator('[data-raport]')
-    for t in ('Rower · 1', 'Siła · 1', 'Pozostałe · 1', 'wykonane · '):
+    for t in ('Rower · 1', 'Siła · 1', 'Pozostałe · 1', 'Wykonane jednostki'):
         expect(raport).to_contain_text(t)
     a.get_by_label('Okres raportu').select_option('miesiac')
     klik(a, 'Pokaż raport')

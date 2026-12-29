@@ -7,9 +7,9 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 
 | ID | Kto | Waga | Stan | Co ma być prawdą na końcu | Czeka na |
 |---|---|---|---|---|---|
-| B2B-01 | Astra Cloud I | P1 | w pracy, potwierdzone: 857c717c | Spis funkcji pierwszego BiegaMy z dowodem. Każdy błąd z testem, który go pokazuje | |
-| B2B-02 | Astra Cloud II | P1 | w pracy, potwierdzone: 68efd188, włączone | Codzienne ekrany Filipa i Kasi. Kontekst ekranu po odświeżeniu, krótkie Planowanie i Zespół, pole na odnośnik i lista „niezapisane” według kontraktu treningu | |
-| B2B-03 | Astra Cloud III | P1 | w pracy, potwierdzone: 194684a3, włączone | Skan i import oddają `podglad` wersja 1, a zapis idzie przez `rozszerzony-trening.mjs`. Szkic pamięta też tempo i odcinki | |
+| B2B-01 | Astra Cloud I | P1 | w pracy, potwierdzone: 020f33bc | Spis funkcji pierwszego BiegaMy z dowodem. Każdy błąd z testem, który go pokazuje | |
+| B2B-02 | Astra Cloud II | P1 | w pracy, potwierdzone: 4fab268a, włączone | Codzienne ekrany Filipa i Kasi. Kontekst ekranu po odświeżeniu, krótkie Planowanie i Zespół, pole na odnośnik i lista „niezapisane” według kontraktu treningu | |
+| B2B-03 | Astra Cloud III | P1 | w pracy, potwierdzone: 5dc883ed, włączone | Skan i import oddają `podglad` wersja 1, a zapis idzie przez `rozszerzony-trening.mjs`. Szkic pamięta też tempo i odcinki | |
 | B2B-04 | Astra Cloud IV | P1 | gotowe do wzięcia | Niezależny werdykt dla jednego nominowanego numeru i ponowny odbiór usterek z obu Reality Check | nominacja |
 | B2B-05 | Astra Lokalna | P1 | gotowe do wzięcia | Windows, Centrum, głos, telefony, instalacja i aktualizacja dla tego samego numeru. Pomiar migania (RC2-12) według opisu niżej | nominacja |
 | B2B-06 | Klaudiusz I | P1 | w pracy | Jedno wydanie dla Filipa i Kasi, zgodność danych, wspólne obliczenia, migracja z rozliczeniem | |
@@ -32,6 +32,12 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | RC2-07 | Potwierdzone | naprawione, czeka na odbiór | `migracja-porownanie.test.mjs` |
 | RC2-12 miganie | Aplikacja sama się nie przerysowuje: 25 s bez jednej ciemnej klatki. Gasła cała, gdy system zgłosił „okno zasłonięte”, nawet błędnie | przyczyna po stronie aplikacji usunięta, na Windows niesprawdzone | `convergence/proba-migania.py` |
 | S28 zgubiony cel | Potwierdzone. Dwa biegi o tej samej nazwie i dniu zlewały się w jeden, a rozliczenie tego nie widziało | naprawione, czeka na odbiór | `migracja-porownanie.test.mjs` |
+| RCII-01, 05, 08 (Astra Cloud I) | Te same błędy co RC2-05, RC2-07, RC2-04 | naprawione, czeka na odbiór | jak wyżej |
+| RCII-02 tempo „4:60” | Potwierdzone, w trzech miejscach | naprawione, czeka na odbiór | `czeslaw-kontrakty.test.mjs` |
+| RCII-03 tempo z czasu ruchu albo z całego | Potwierdzone. Dziennik i eksport liczą z całego czasu, raport i forma z czasu ruchu | otwarte. Zasada: czas ruchu, gdy jest znany, i podpis, z czego policzono. Obliczenia Klaudiusz I, podpis Astra II | `SPOJNOSC.md` na gałęzi Astry I |
+| RCII-04 eksport do 0,1 minuty | Potwierdzone | otwarte, P2, Klaudiusz I | jak wyżej |
+| RCII-06 trening poza planem w kalendarzu osoby | Potwierdzone | otwarte. Kalendarz ma pokazywać też to, co zrobiono poza planem. Dane Klaudiusz I, ekran Astra II | jak wyżej |
+| RCII-07 „100%” obok „1 z 7” | Potwierdzone, liczby są dobre | otwarte, podpis „do dziś” i „cały tydzień”, Astra II | jak wyżej |
 | RD-OFFLINE-01 | Potwierdzone. Po przerwie strona nie wracała sama | naprawione, czeka na odbiór | próba `offline` |
 
 **RC2-12, właściciel poprawki: Klaudiusz I** (`panel.mjs`). Astra Lokalna mierzy na komputerze Dyrektora: czy miganie zostało, i co godzinowo je poprzedza. W konsoli okna wystarczy `document.addEventListener('visibilitychange',()=>console.log(Date.now(),document.hidden))`. Jeżeli wpisy pojawiają się razem z mignięciem, przyczyną było zasłanianie. Jeżeli miga bez wpisów, przyczyna leży poza aplikacją (sterownik obrazu, nakładka, okno konsoli) i zostaje u Astry Lokalnej.
