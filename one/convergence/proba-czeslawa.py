@@ -279,10 +279,16 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 pole = a.get_by_label('Pytanie do Wiesława')
                 pole.fill('Jaki mam cel tygodnia?')
                 pytan = rozmowa(a).locator('[data-kto=czlowiek]').count()
+                # Komunikat stoi do chwili, gdy dwa pytania o dostęp zostaną bez odpowiedzi: od dwóch do czterech sekund. Na zajętej maszynie próba patrzyła za późno
+                # (odbiór 1.3.7, +106 h), więc komunikaty zapisuje sama strona, a schowane pole odzyskujemy tak jak człowiek.
+                a.evaluate("()=>{const s=document.querySelector('body>aside');window.KOMUNIKATY=[];new MutationObserver(()=>KOMUNIKATY.push(s.textContent)).observe(s,{childList:true,characterData:true,subtree:true})}")
                 a.context.set_offline(True)
                 klik(a, 'Zapytaj')
-                expect(a.locator('body > aside')).to_have_text('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.')
+                a.wait_for_function("()=>KOMUNIKATY.includes('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.')")
                 a.context.set_offline(False)
+                a.wait_for_timeout(300)
+                if a.get_by_role('button', name='Odzyskaj formularz', exact=True).count():
+                    klik(a, 'Odzyskaj formularz')
                 expect(pole).to_have_value('Jaki mam cel tygodnia?')
                 expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_count(pytan)
                 klik(a, 'Zapytaj')

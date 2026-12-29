@@ -5,6 +5,7 @@ from pathlib import Path
 import os, subprocess as sp, sys, tempfile
 from playwright.sync_api import sync_playwright
 
+KTO = next((k for k in ('trener', 'telefon') if k in sys.argv[1:]), 'zawodnik')
 ROOT = Path(__file__).resolve().parents[2]
 PODGLAD = """()=>{
   const f=window.fetch.bind(window),psuj=window.PSUJ={typ:null,jak:null,razy:0},typy=window.TYPY=[]
@@ -90,81 +91,85 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
                             p.reload(); p.wait_for_selector('main h1'); spokoj(p); p.evaluate(PODGLAD); p.wait_for_timeout(800)
             print('OK ' if not [z for z in zle if z[0] == kto] else 'ŹLE', kto, '·', ile, 'pojedynczych błędów odczytu na przejściach', ' '.join(zakladki))
 
-        p = wejdz('Kasia', 'Wejdź')
-        karty = [t for t in p.evaluate("()=>[...document.querySelectorAll('nav button')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim())") if t in ('Dzisiaj', 'Trening', 'Społeczność', 'Ja')]
-        assert len(karty) >= 3, karty
-        przejscia(p, 'zawodnik, komputer', karty, (3, 0))
+        # Trzy części, każda we własnym limicie czasu: odczyt (zawodnik na komputerze), odczyt-telefon i odczyt-trener.
+        if KTO == 'zawodnik':
+            p = wejdz('Kasia', 'Wejdź')
+            karty = [t for t in p.evaluate("()=>[...document.querySelectorAll('nav button')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim())") if t in ('Dzisiaj', 'Trening', 'Społeczność', 'Ja')]
+            assert len(karty) >= 3, karty
+            przejscia(p, 'zawodnik, komputer', karty, (3, 0))
 
-        # Zmiana tygodnia w obrębie jednego ekranu: treść jest częściowo wymieniona, zanim odczyt się nie uda.
-        zakladka(p, 'Trening'); p.wait_for_timeout(300); spokoj(p)
-        przed = p.locator('main').inner_text()
-        for jak in ('czas', '503'):
-            nast = p.locator('main button', has_text='Następny').first
-            if not nast.count():
-                nast = p.get_by_role('button', name='Następny tydzień').first
-            if nast.count():
-                p.evaluate("jak=>Object.assign(PSUJ,{typ:'tydzienPlanu',jak,razy:1})", jak)
-                start_miary(p); nast.click(); p.wait_for_timeout(500); spokoj(p); m = miara(p)
-                assert m['nav'] >= 3 and m['main'] >= 40, ('zmiana tygodnia', jak, m)
-                assert p.locator('main').inner_text() == przed, 'po nieudanej zmianie tygodnia ekran powinien wrócić do poprzedniego'
-                print('OK  zmiana tygodnia ·', jak, '· poprzedni tydzień zostaje w całości')
-        # Pola formularza podczas błędu odczytu.
-        zakladka(p, 'Dzisiaj'); p.wait_for_timeout(300); spokoj(p)
-        p.evaluate("()=>[...document.querySelectorAll('button')].find(e=>/^(\\+ ?)?Dodaj( aktywność| bieg)?$/.test(e.textContent.trim())&&e.getClientRects().length)?.click()")
-        p.wait_for_timeout(700); spokoj(p)
-        r = p.get_by_role('button', name='Wpisz bieg').first
-        if r.count() and r.is_visible(): r.click(); p.wait_for_timeout(500); spokoj(p)
-        pole = p.locator('dialog[open] input:visible, main .reczny input:visible').first
-        assert pole.count(), 'brak formularza biegu'
-        pole = p.locator('dialog[open] input[inputmode]:visible, main .reczny input[inputmode]:visible').first
-        pole.fill('7,31')
-        for jak in ('czas', '503', '500'):
-            p.evaluate("jak=>Object.assign(PSUJ,{typ:'*',jak,razy:2})", jak)
-            # Błąd musi naprawdę paść. Do 29.12.2026 próba czekała pięć sekund i bywała zielona bez ani jednego błędu.
-            p.wait_for_function('()=>PSUJ.razy===0', timeout=60000)
-            p.wait_for_timeout(6000 if jak == 'czas' else 3500)
-            assert pole.is_visible() and pole.input_value() == '7,31', ('formularz', jak, ekran(p))
-        # Nasłuch dostępu zgłasza zmianę odpowiedzią. Błąd serwera w nasłuchu nie jest zmianą dostępu.
-        for jak in ('500', '503'):
-            p.evaluate("jak=>Object.assign(PSUJ,{typ:'obserwuj',jak,razy:2})", jak)
-            p.wait_for_function('()=>PSUJ.razy===0', timeout=90000)
-            p.wait_for_timeout(2500)
-            assert pole.is_visible() and pole.input_value() == '7,31', ('formularz i nasłuch', jak, ekran(p))
-        print('OK  formularz · pola zostają na ekranie przy pojedynczych błędach')
-        p.context.close()
+            # Zmiana tygodnia w obrębie jednego ekranu: treść jest częściowo wymieniona, zanim odczyt się nie uda.
+            zakladka(p, 'Trening'); p.wait_for_timeout(300); spokoj(p)
+            przed = p.locator('main').inner_text()
+            for jak in ('czas', '503'):
+                nast = p.locator('main button', has_text='Następny').first
+                if not nast.count():
+                    nast = p.get_by_role('button', name='Następny tydzień').first
+                if nast.count():
+                    p.evaluate("jak=>Object.assign(PSUJ,{typ:'tydzienPlanu',jak,razy:1})", jak)
+                    start_miary(p); nast.click(); p.wait_for_timeout(500); spokoj(p); m = miara(p)
+                    assert m['nav'] >= 3 and m['main'] >= 40, ('zmiana tygodnia', jak, m)
+                    assert p.locator('main').inner_text() == przed, 'po nieudanej zmianie tygodnia ekran powinien wrócić do poprzedniego'
+                    print('OK  zmiana tygodnia ·', jak, '· poprzedni tydzień zostaje w całości')
+            # Pola formularza podczas błędu odczytu.
+            zakladka(p, 'Dzisiaj'); p.wait_for_timeout(300); spokoj(p)
+            p.evaluate("()=>[...document.querySelectorAll('button')].find(e=>/^(\\+ ?)?Dodaj( aktywność| bieg)?$/.test(e.textContent.trim())&&e.getClientRects().length)?.click()")
+            p.wait_for_timeout(700); spokoj(p)
+            r = p.get_by_role('button', name='Wpisz bieg').first
+            if r.count() and r.is_visible(): r.click(); p.wait_for_timeout(500); spokoj(p)
+            pole = p.locator('dialog[open] input:visible, main .reczny input:visible').first
+            assert pole.count(), 'brak formularza biegu'
+            pole = p.locator('dialog[open] input[inputmode]:visible, main .reczny input[inputmode]:visible').first
+            pole.fill('7,31')
+            for jak in ('czas', '503', '500'):
+                p.evaluate("jak=>Object.assign(PSUJ,{typ:'*',jak,razy:2})", jak)
+                # Błąd musi naprawdę paść. Do 29.12.2026 próba czekała pięć sekund i bywała zielona bez ani jednego błędu.
+                p.wait_for_function('()=>PSUJ.razy===0', timeout=60000)
+                p.wait_for_timeout(6000 if jak == 'czas' else 3500)
+                assert pole.is_visible() and pole.input_value() == '7,31', ('formularz', jak, ekran(p))
+            # Nasłuch dostępu zgłasza zmianę odpowiedzią. Błąd serwera w nasłuchu nie jest zmianą dostępu.
+            for jak in ('500', '503'):
+                p.evaluate("jak=>Object.assign(PSUJ,{typ:'obserwuj',jak,razy:2})", jak)
+                p.wait_for_function('()=>PSUJ.razy===0', timeout=90000)
+                p.wait_for_timeout(2500)
+                assert pole.is_visible() and pole.input_value() == '7,31', ('formularz i nasłuch', jak, ekran(p))
+            print('OK  formularz · pola zostają na ekranie przy pojedynczych błędach')
+            p.context.close()
 
-        p = wejdz('Kasia', 'Wejdź', True)
-        przejscia(p, 'zawodnik, telefon', karty, (3, 0))
-        # Wygasła sesja nie jest błędem przejściowym: ekran musi zniknąć.
-        zakladka(p, 'Dzisiaj'); p.wait_for_timeout(300); spokoj(p)
-        p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'401',razy:50})")
-        zakladka(p, 'Trening'); p.wait_for_timeout(2500)
-        assert p.evaluate("()=>sessionStorage.getItem('proba-401')") == '0', ('po 401', ekran(p))
-        print('OK  wygasła sesja zamyka ekran od razu')
-        p.context.close()
+        elif KTO == 'telefon':
+            p = wejdz('Kasia', 'Wejdź', True)
+            przejscia(p, 'zawodnik, telefon', ['Dzisiaj', 'Trening', 'Społeczność', 'Ja'], (3, 0))
+            # Wygasła sesja nie jest błędem przejściowym: ekran musi zniknąć.
+            zakladka(p, 'Dzisiaj'); p.wait_for_timeout(300); spokoj(p)
+            p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'401',razy:50})")
+            zakladka(p, 'Trening'); p.wait_for_timeout(2500)
+            assert p.evaluate("()=>sessionStorage.getItem('proba-401')") == '0', ('po 401', ekran(p))
+            print('OK  wygasła sesja zamyka ekran od razu')
+            p.context.close()
 
-        p = wejdz('Filip', 'Trener')
-        menu = p.evaluate("()=>[...document.querySelectorAll('nav button')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim())")
-        przejscia(p, 'trener', [m for m in menu if m not in ('Zmień konto', 'Więcej', 'Szukaj')][:4], (3, 300))
-        # Serwer milczy przez trzy pytania: cudze dane znikają, nawigacja zostaje, a po odpowiedzi wraca ten sam ekran w tym samym miejscu.
-        p.evaluate("()=>{const e=document.querySelector('main h1,main h2');e.dataset.ten='tak';scrollTo(0,240)}")
-        y = p.evaluate('()=>scrollY')
-        p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'czas',razy:9999})")
-        p.wait_for_function("()=>document.querySelector('aside').textContent.startsWith('Nie można potwierdzić dostępu.')")
-        assert not p.locator('[data-ten]').count(), 'cudze dane zostały na ekranie bez potwierdzonego dostępu'
-        assert p.locator('nav button:visible').count() >= 3, 'nawigacja znikła'
-        p.evaluate('()=>{PSUJ.razy=0}')
-        p.wait_for_selector('[data-ten]', timeout=15000)
-        assert abs(p.evaluate('()=>scrollY') - y) < 5, 'ekran wrócił w innym miejscu'
-        print('OK  trener · bez odpowiedzi serwera treść jest schowana, nawigacja stoi, a potem wraca ten sam ekran w tym samym miejscu')
-        # W czasie ciszy odebrano dostęp: schowany ekran nie ma prawa wrócić.
-        p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'czas',razy:9999})")
-        p.wait_for_function("()=>document.querySelector('aside').textContent.startsWith('Nie można potwierdzić dostępu.')")
-        p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'401',razy:9999})")
-        p.wait_for_timeout(5000)
-        assert not p.locator('[data-ten]').count() and int(p.evaluate("()=>sessionStorage.getItem('proba-401')") or 999) < 120, ('po odebraniu dostępu', ekran(p))
-        print('OK  trener · odebrany dostęp podczas ciszy: schowana treść nie wraca')
-        p.context.close()
+        else:
+            p = wejdz('Filip', 'Trener')
+            menu = p.evaluate("()=>[...document.querySelectorAll('nav button')].filter(e=>e.getClientRects().length).map(e=>e.textContent.trim())")
+            przejscia(p, 'trener', [m for m in menu if m not in ('Zmień konto', 'Więcej', 'Szukaj')][:4], (3, 300))
+            # Serwer milczy przez trzy pytania: cudze dane znikają, nawigacja zostaje, a po odpowiedzi wraca ten sam ekran w tym samym miejscu.
+            p.evaluate("()=>{const e=document.querySelector('main h1,main h2');e.dataset.ten='tak';scrollTo(0,240)}")
+            y = p.evaluate('()=>scrollY')
+            p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'czas',razy:9999})")
+            p.wait_for_function("()=>document.querySelector('aside').textContent.startsWith('Nie można potwierdzić dostępu.')")
+            assert not p.locator('[data-ten]').count(), 'cudze dane zostały na ekranie bez potwierdzonego dostępu'
+            assert p.locator('nav button:visible').count() >= 3, 'nawigacja znikła'
+            p.evaluate('()=>{PSUJ.razy=0}')
+            p.wait_for_selector('[data-ten]', timeout=15000)
+            assert abs(p.evaluate('()=>scrollY') - y) < 5, 'ekran wrócił w innym miejscu'
+            print('OK  trener · bez odpowiedzi serwera treść jest schowana, nawigacja stoi, a potem wraca ten sam ekran w tym samym miejscu')
+            # W czasie ciszy odebrano dostęp: schowany ekran nie ma prawa wrócić.
+            p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'czas',razy:9999})")
+            p.wait_for_function("()=>document.querySelector('aside').textContent.startsWith('Nie można potwierdzić dostępu.')")
+            p.evaluate("()=>Object.assign(PSUJ,{typ:'*',jak:'401',razy:9999})")
+            p.wait_for_timeout(5000)
+            assert not p.locator('[data-ten]').count() and int(p.evaluate("()=>sessionStorage.getItem('proba-401')") or 999) < 120, ('po odebraniu dostępu', ekran(p))
+            print('OK  trener · odebrany dostęp podczas ciszy: schowana treść nie wraca')
+            p.context.close()
         assert not zle, len(zle)
         assert not bledy, bledy
         print('ODCZYT OK')
