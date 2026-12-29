@@ -20,9 +20,18 @@ export async function widokRekordow(root,cel,{el,przycisk,lista,api}){
     m.replaceChildren()
     el(m,'p','Wynik z zawodów, z treningu, z bieżni i z World to różne rzeczy, więc każdy ma własny rekord. One nie sprawdza atestu trasy.','sub')
     for(const d of r.dystanse){
-      const b=el(m,'details','','zapis'),z=d.klasy.zawody??d.klasy.trening??Object.values(d.klasy)[0]
+      const b=el(m,'details','','zapis')
       b.dataset.dystans=d.nazwa
-      el(b,'summary',d.nazwa+' · '+wynikSlowem(z.zyciowy.setne)+' · '+ZRODLA[z.zyciowy.zrodlo].nazwa)
+      const naglowek=el(b,'summary',d.nazwa)
+      const rekordy=el(naglowek,'span','','rc-rekordy')
+      for(const [klasa,nazwa] of Object.entries(KLASY)){
+        const wynik=d.klasy[klasa]?.zyciowy
+        if(!wynik)continue
+        const pole=el(rekordy,'span')
+        el(pole,'span',nazwa)
+        el(pole,'b',wynikSlowem(wynik.setne))
+        el(pole,'span',ZRODLA[wynik.zrodlo].nazwa)
+      }
       for(const [n,k] of Object.entries(d.klasy)){
         const s=el(b,'div'),wiersz=(t,w)=>w&&el(s,'p',t+' · '+wynikSlowem(w.setne)+(w.dzien?' · '+dzienZRokiem(w.dzien):' · bez daty')+(w.nazwa?' · '+w.nazwa:'')+(w.metry>d.metry*1.001?' · dystans '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km':''))
         s.dataset.klasa=n

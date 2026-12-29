@@ -2,7 +2,8 @@ import {createHash} from 'node:crypto'
 import generator from '../js/generator-planu.js'
 import {kolizjaDnia,RODZAJE_BIEGU,zBudowy} from './terminy.mjs'
 import {dzis,data,dodaj} from './plan-zawodnika.mjs'
-import {POZABIEGOWE} from './rodzaje.mjs'
+export {skaluj} from './rodzaje.mjs'
+import {POZABIEGOWE,skaluj} from './rodzaje.mjs'
 
 // Warsztat trenera: własne szkice i szablony, od jednego treningu po sezon. Szkic nie zna żadnego zawodnika i nikt poza trenerem go nie widzi.
 // Do planu trafia dopiero po zatwierdzeniu, jako zwykłe wersje w kalendarzu (terminy.mjs). Drugiego planu tu nie ma.
@@ -16,12 +17,6 @@ const nazwaOk=n=>typeof n==='string'&&n.trim()===n&&n.length>0&&n.length<=80&&!/
 const liczba=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b
 const PLAN_Z_GENERATORA={'Bieg spokojny':'Spokojny bieg','Wybieganie':'Długi bieg','Tempo':'Bieg ciągły','Interwały':'Interwały','Podbiegi':'Podbiegi','Rytmy':'Rytmy','Progresja':'Progresja','Fartlek':'Fartlek'}
 export const tresc=({typ,metry,minuty,opis,odcinki,budowa,pora,odmiana})=>({typ,metry:metry??null,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{}),...(budowa?{budowa}:{}),...(pora?{pora}:{}),...(odmiana?{odmiana}:{})})
-
-// Inna objętość tej samej jednostki. Rozpis na odcinki zostaje bez zmian, bo przestałby się zgadzać.
-export const skaluj=(j,procent)=>{
-  const skala=(n,krok)=>Math.max(krok,Math.round(n*procent/100/krok)*krok)
-  return {...j,...(j.odcinki||procent===100?{}:{metry:j.metry?skala(j.metry,100):j.metry,...(j.minuty?{minuty:skala(j.minuty,1)}:{})})}
-}
 
 export function warsztat(db,{terminy,plan}){
   const T=terminy.warsztat

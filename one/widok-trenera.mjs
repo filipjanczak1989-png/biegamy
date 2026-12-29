@@ -1,3 +1,4 @@
+import {podgladKopii} from './widok-planu.mjs'
 import {klucz,km,czas,dodaj,dzienPl,dzis,opis,edytorJednostki,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
 import {SYGNALY_FORMY} from './widok-analizy.mjs'
@@ -332,6 +333,7 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
       el(d,'summary','Powiel lub wyczyść tydzień')
       const r=el(d,'div','','wiersz'),pole=poleW(r,el),doT=pole('Do tygodnia','number',{min:1,max:53,step:1,value:Math.min(53,ostatni+2)}),proc=pole('Objętość w procentach','number',{min:30,max:200,step:1,value:100})
       el(d,'p','Zmieniamy dystans i czas. Treningi z odcinkami zostają takie same.','sub')
+      podgladKopii(d,proc,wT,el)
       przycisk(d,'Powiel tydzień',()=>doT.reportValidity()&&proc.reportValidity()&&doT.valueAsNumber!==tydzien+1?zmien('tydzienSzkicu',{z:tydzien,do:doT.valueAsNumber-1,procent:proc.valueAsNumber},'Powielono tydzień.',doT.valueAsNumber-1):'Podaj inny tydzień i objętość od 30 do 200 procent.')
       przycisk(d,'Wyczyść ten tydzień',()=>zmien('tydzienSzkicu',{z:tydzien,do:null,procent:100},'Wyczyszczono tydzień.'))
     }
@@ -435,8 +437,36 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api}){
     edytorBloku(nb,null)
     el(miejsce,'h2','Notatki')
     el(miejsce,'p','Zawodnik nie widzi notatek na ekranie. Ma jednak prawo dostępu do danych o sobie, więc może je otrzymać: trafiają do kopii jego danych. Nie zapisuj tu informacji o zdrowiu ani danych innych osób.','sub')
+    // Widoczne znaczniki są częścią tekstu. Zapis nadal wymaga decyzji trenera.
+    const tagi=['Start','Cel','Życie','Strategia','Inne']
+    const filtr=lista(miejsce,'Kategoria notatki',[['','Wszystkie'],...tagi.map(t=>[t,t])])
+    const karty=[]
+    const liczba=el(miejsce,'output')
+    filtr.onchange=()=>{
+      let ile=0
+      for(const [r,t] of karty){
+        r.hidden=!!filtr.value&&!t.includes('#'+filtr.value)
+        if(!r.hidden)ile++
+      }
+      liczba.textContent=ile?'Notatki · '+ile:'Brak notatek w tej kategorii.'
+    }
     function edytorNotatki(d,x){
       const id=x?.id??klucz(),dzien=poleW(d,el)('Dzień notatki','date',{value:x?.dzien??dzis()}),t=Object.assign(el(el(d,'label','Treść notatki'),'textarea'),{maxLength:1500,rows:4,value:x?.tekst??'',required:true})
+      const pas=el(d,'div','','wiersz')
+      el(d,'small','Kategoria pojawi się w treści jako znacznik. Możesz go usunąć przed zapisem.')
+      for(const nazwa of tagi){
+        const b=el(pas,'button','#'+nazwa)
+        b.type='button'
+        b.onclick=()=>{
+          const tag='#'+nazwa
+          if(!t.value.split(/\s+/).includes(tag)){
+            if(t.value.length+tag.length+1>t.maxLength){t.setCustomValidity('Skróć tekst, aby dodać kategorię.');t.reportValidity();t.setCustomValidity('');return}
+            t.value=tag+' '+t.value
+            t.dispatchEvent(new Event('input',{bubbles:true}))
+          }
+          t.focus()
+        }
+      }
       przycisk(d,x?'Zapisz zmianę notatki':'Dodaj notatkę',()=>dzien.reportValidity()&&t.value.trim()?zmien('zapiszNotatke',{id,wersja:x?.wersja??0,dzien:dzien.value,tekst:t.value.trim()},x?'Zmieniono notatkę.':'Dodano notatkę.'):'Wpisz treść notatki.','glowny')
     }
     const nn=el(miejsce,'details','','reczny')
@@ -445,6 +475,7 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api}){
     for(const x of n.notatki){
       const r=el(miejsce,'section','','zapis')
       r.dataset.notatka=x.id
+      karty.push([r,x.tekst.split(/\s+/)])
       el(r,'b',dzienPl(x.dzien))
       const t=el(r,'p',x.tekst)
       t.style.whiteSpace='pre-line'
@@ -454,6 +485,7 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api}){
       edytorNotatki(d,x)
       przycisk(d,'Usuń notatkę',()=>zmien('usunNotatke',{id:x.id,wersja:x.wersja},'Usunięto notatkę.'))
     }
+    filtr.onchange()
     if(!n.notatki.length)el(miejsce,'p','Nie ma jeszcze notatek.')
     el(miejsce,'h2','Grupy')
     for(const g of n.grupy)przycisk(miejsce,'Usuń z grupy · '+g,()=>zmien('ustawGrupe',{grupa:g,nalezy:false},'Usunięto z grupy.'))

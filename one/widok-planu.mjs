@@ -1,3 +1,4 @@
+import {skaluj} from './rodzaje.mjs'
 import {csv,drukuj,pobierz,NAGLOWKI,wierszeTygodni} from './eksport.mjs'
 import {share} from './design3/share.mjs'
 import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
@@ -427,11 +428,35 @@ export function wierszeRaportu(r,x,{el}){
   }
   if(!Object.values(x.grupy).some(w=>w.ile))el(r,'p','Brak treningów w dzienniku w tym okresie.')
 }
+export function podstawaPrognozy(z){
+  const skad=({zawody:'zawody',dziennik:'dziennik treningów',wpisany:'wpis ręczny'})[z.skad]??'źródło nieoznaczone'
+  return 'Podstawa prognozy · '+z.dystans+' w '+czas(z.czas)+' · '+skad+' · '+(z.dzien?dzienZRokiem(z.dzien):'bez daty')
+}
+export function opisKopii(jednostki,procent){
+  const suma=l=>{
+    const metry=l.reduce((n,j)=>n+(j.metry??0),0),minuty=l.reduce((n,j)=>n+(j.minuty??0),0)
+    return [metry?km(metry):'',minuty?minuty+' min':''].filter(Boolean).join(' · ')||'bez dystansu i czasu'
+  }
+  const stale=jednostki.filter(j=>j.odcinki).length
+  return 'Przed · '+suma(jednostki)+' → Kopia · '+suma(jednostki.map(j=>skaluj(j,procent)))+
+    (stale?' · Bez zmian z powodu odcinków: '+stale:'')
+}
+export function podgladKopii(d,proc,jednostki,el){
+  const wynik=el(d,'output','','rc-kopia')
+  const aktualizuj=()=>{wynik.textContent=proc.validity.valid&&Number.isInteger(proc.valueAsNumber)?opisKopii(jednostki,proc.valueAsNumber):'Wpisz od 30 do 200%.'}
+  proc.addEventListener('input',aktualizuj)
+  aktualizuj()
+}
+const procentMiary=m=>(100*m.wykonano/m.plan).toLocaleString('pl-PL',{maximumFractionDigits:1})+'%'
 export function planRaportu(r,p,{el}){
   if(!p.jednostek)return el(r,'p','Bez planu w tym okresie.')
-  el(r,'p',['Zaplanowane · '+p.jednostek,'wykonane · '+p.wykonane,'niewykonane · '+p.niewykonane,'brak danych · '+p.brakDanych,p.przedNami?'przed nami · '+p.przedNami:''].filter(Boolean).join(' / '))
-  if(p.dystans.jednostek)el(r,'p','Dystans w wykonanych jednostkach · plan '+km(p.dystans.plan)+' · wykonano '+km(p.dystans.wykonano)+' ('+Math.round(100*p.dystans.wykonano/p.dystans.plan)+'%)')
-  if(p.czas.jednostek)el(r,'p','Czas w wykonanych jednostkach · plan '+czas(p.czas.plan)+' · wykonano '+czas(p.czas.wykonano)+' ('+Math.round(100*p.czas.wykonano/p.czas.plan)+'%)')
+  const pas=el(r,'div','','rc-miary')
+  const miara=(n,v,t)=>{const a=el(pas,'div');el(a,'span',n);el(a,'strong',v);el(a,'span',t)}
+  miara('Wykonane jednostki',p.wykonane+' z '+p.jednostek,'Nie wykonano · '+p.niewykonane+' · bez danych · '+p.brakDanych+' · przed nami · '+p.przedNami)
+  for(const [n,m,f] of [['Dystans',p.dystans,km],['Czas',p.czas,czas]]){
+    if(m.jednostek&&m.plan>0)miara(n+' w wykonanych jednostkach',procentMiary(m),f(m.wykonano)+' z '+f(m.plan)+' · porównano '+m.jednostek)
+  }
+  if(!p.dystans.jednostek&&!p.czas.jednostek)el(r,'p','Brak porównywalnych pomiarów wykonania i planu.','sub')
 }
 // Raport tygodnia, miesiąca i roku ze wszystkich aktywności.
 export async function zestawienie(root,cel,{el,przycisk,lista,api}){
@@ -439,22 +464,45 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
   el(r,'h2','Raport treningów')
   const wiersz=el(r,'div','','wiersz'),okres=lista(wiersz,'Okres raportu',[['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok']],'tydzien')
   const data=Object.assign(el(el(wiersz,'label','Dzień z tego okresu'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value:dzis()})
-  let koniecSezonu
-  if(!cel){
-    el(okres,'option','Sezon').value='sezon'
-    const etykieta=el(wiersz,'label','Koniec sezonu')
-    koniecSezonu=Object.assign(el(etykieta,'input'),{type:'date',min:data.min,max:data.max,value:dzis()})
-    etykieta.hidden=true
-    okres.addEventListener('change',()=>{etykieta.hidden=okres.value!=='sezon'})
+  for(const n of [7,30,90])el(okres,'option','Ostatnie '+n+' dni').value=String(n)
+  el(okres,'option','Sezon').value='sezon'
+  el(okres,'option','Porównaj własne zakresy').value='porownaj'
+  const dodatkowe=el(wiersz,'div','','wiersz')
+  const poleDaty=(n,v)=>Object.assign(el(el(dodatkowe,'label',n),'input'),{type:'date',required:true,min:data.min,max:data.max,value:v})
+  const koniecSezonu=poleDaty('Koniec sezonu',dzis()),odB=poleDaty('Drugi okres od',dodaj(dzis(),-7)),doB=poleDaty('Drugi okres do',dodaj(dzis(),-1))
+  const ustaw=()=>{
+    const dwa=okres.value==='porownaj',zakres=dwa||okres.value==='sezon'
+    dodatkowe.hidden=!zakres
+    odB.parentElement.hidden=doB.parentElement.hidden=!dwa
+    data.parentElement.firstChild.textContent=zakres?'Początek okresu':+okres.value?'Ostatni dzień':'Dzień z tego okresu'
+    koniecSezonu.parentElement.firstChild.textContent=dwa?'Koniec pierwszego okresu':'Koniec sezonu'
   }
+  okres.addEventListener('change',ustaw)
+  ustaw()
   wynikRaportu.dataset.raport=''
   let ostatni=null
   async function pokaz(){
     if(!data.reportValidity())return 'Wybierz dzień.'
-    if(okres.value==='sezon'&&(!koniecSezonu.value||!koniecSezonu.reportValidity()||koniecSezonu.value<data.value||koniecSezonu.valueAsNumber-data.valueAsNumber>370*86400000))return 'Wybierz zakres od pierwszego dnia sezonu do ostatniego, maksymalnie 371 dni.'
-    const [od,koniec]=granice(data.value,okres.value,koniecSezonu?.value),x=await api('raportTreningow',{...(cel?{cel}:{}),od,do:koniec})
+    const dwa=okres.value==='porownaj'
+    const poprawny=(a,b)=>a.reportValidity()&&b.reportValidity()&&a.value<=b.value&&b.valueAsNumber-a.valueAsNumber<=370*86400000
+    if(((dwa||okres.value==='sezon')&&!poprawny(data,koniecSezonu))||(dwa&&!poprawny(odB,doB)))return 'Sprawdź kolejność dat. Każdy zakres może obejmować do 371 dni.'
+    const [od,koniec]=+okres.value?[dodaj(data.value,1-Number(okres.value)),data.value]:granice(data.value,dwa?'sezon':okres.value,koniecSezonu.value)
+    if(od<data.min)return 'Wybierz późniejszy koniec okresu.'
+    const raport=(od,doDnia)=>api('raportTreningow',{...(cel?{cel}:{}),od,do:doDnia})
+    const [x,y]=await Promise.all([raport(od,koniec),dwa?raport(odB.value,doB.value):null])
+    if(!wynikRaportu.isConnected)return
     wynikRaportu.replaceChildren()
-    el(wynikRaportu,'h3',dzienPl(od)+' – '+dzienPl(koniec))
+    if(y){
+      const tabela=el(el(wynikRaportu,'div','','kalendarz-zespolu'),'table')
+      el(tabela,'caption','Porównanie okresów · sumy za wybrane dni')
+      const h=el(el(tabela,'thead'),'tr'),b=el(tabela,'tbody')
+      for(const n of ['Miara',od+' – '+koniec,odB.value+' – '+doB.value])el(h,'th',n).scope='col'
+      const para=(n,f)=>{const r=el(b,'tr');el(r,'th',n).scope='row';for(const a of [x,y])el(r,'td',f(a))}
+      para('Wykonane jednostki',a=>a.plan.wykonane+' z '+a.plan.jednostek)
+      para('Dystans w wykonanych',a=>a.plan.dystans.plan?procentMiary(a.plan.dystans):'Brak danych')
+      for(const [k,n] of Object.entries(GRUPY))para(n,a=>{const g=a.grupy[k];return g.ile?[g.ile+' ×',g.metry?km(g.metry):'',czas(g.czas)].filter(Boolean).join(' · '):'Bez treningów'})
+    }
+    el(wynikRaportu,'h3',(y?'Szczegóły pierwszego okresu · ':'')+od+' – '+koniec)
     wierszeRaportu(wynikRaportu,x,{el})
     if(!cel){
       const suma=Object.values(x.grupy).reduce((n,g)=>n+g.ile,0),b=x.grupy.bieg
