@@ -403,7 +403,7 @@ function kimJestes(osoby){
       const {osobyProbne}=await surowe('wejscie',{typ:'dostawcy'}),{email,haslo,kod}=osobyProbne.find(x=>x.email===o.email),d=kontoweLogowanie()
       const {dowodBiegaMy,pamiec}=await import('/logowanie.mjs'),dowod=await dowodBiegaMy(d.publiczne,{email,haslo,kod})
       await zaloguj(d,dowod)
-      pamiec.zapisz(dowod.odswiezenie,false)
+      await pamiec.zapisz(dowod.odswiezenie,false)
       kontekst={org:w.org,rola:w.rola}
       try{await otworzOne()}catch(e){
         // Kto opuścił studio, nadal ma konto. Tutaj przyjmie nowe zaproszenie.
@@ -463,7 +463,7 @@ async function logowanie(){
     przycisk(s,'Wejdź',async()=>{
       const {dowodBiegaMy,pamiec}=await import('/logowanie.mjs')
       await zaloguj(konto,await dowodBiegaMy(konto.publiczne))
-      pamiec.zapisz('telefon',true)
+      await pamiec.zapisz('telefon',true)
     })
     przycisk(s,'Odłącz ten telefon',odlaczTelefon,'drugi')
     return
@@ -480,7 +480,7 @@ async function logowanie(){
       const w=await dowod()
       try{await zaloguj(konto,w)}catch(e){await w.zakoncz();throw e}
       const {pamiec}=await import('/logowanie.mjs')
-      pamiec.zapisz(w.odswiezenie,trwale.checked)
+      await pamiec.zapisz(w.odswiezenie,trwale.checked)
     })
     for(const [href,tekst] of [[konto.publiczne.zmianaHasla,'Nie pamiętasz hasła? Zmień je w BiegaMy.run.'],[konto.publiczne.noweKonto,'Nie masz konta? Załóż je w BiegaMy.run.']])
       if(href)Object.assign(el(el(s,'p','','cichy'),'a',tekst),{href,rel:'noopener'})
@@ -991,7 +991,7 @@ async function naUrzadzeniu(){
     if(plan.wlaczony(ja.konto)){
       const p=plan.czytajPlan()
       el(r,'p',p?'Twój plan na dwa tygodnie jest na tym urządzeniu. Stan z '+kiedy(p.zapisano)+'.':'Włączony. Plan zapisze się, gdy otworzysz swój tydzień w One.')
-      przycisk(r,'Usuń plan z tego urządzenia',async()=>{plan.usunPlan();return 'Usunięto plan z tego urządzenia.'},'drugi')
+      przycisk(r,'Usuń plan z tego urządzenia',async()=>await plan.usunPlan()?'Usunięto plan z tego urządzenia.':'Nie potwierdzono usunięcia kopii. Ponów próbę.','drugi')
     }else{
       el(r,'p','Możesz trzymać tu swój plan na dwa tygodnie i przeczytać go bez zasięgu. Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nie ma tam Twoich wyników, ocen, pomiarów tętna, posiłków, wiadomości ani słów trenera. Po wylogowaniu znika.')
       if(!kontoweLogowanie()||(await import('/logowanie.mjs')).pamiec.naStale())przycisk(r,'Włącz plan bez internetu',async()=>plan.wlacz(ja.konto)?'Włączono. Plan zapisze się, gdy otworzysz swój tydzień w One.':'Ta przeglądarka nie pozwala niczego zapisać.')

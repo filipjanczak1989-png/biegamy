@@ -21,7 +21,8 @@ export const POLA=Object.freeze({
 // Wynik podglądu importu (skan/kontrakt.mjs, wersja 1) na polecenia One. Zwraca też pola, których One nie zapisze, żeby ekran powiedział o tym przed zatwierdzeniem.
 const Z_IMPORTU={wznios:'wGore',casual_effort:'luzno',hr:'tetno',max:'tetno',kcal:'kalorie',zalacznikId:'zalacznik',komentarz:'komentarz',feel:'feel'}
 export function podziel({metry,utc,czas,ruch,rodzaj,odcinkiReczne:lista,...reszta}){
-  const wpis={utc,metry,czas,...(rodzaj?{rodzaj}:{}),...(lista?{odcinkiReczne:odcinki(lista,{metry,czas}).wiersze}:{})},szczegoly={},niezapisane=[],ocena={}
+  if(ruch!=null&&(!Number.isSafeInteger(czas)||!Number.isSafeInteger(ruch)||ruch<0||ruch>czas))throw Error('Sprawdź czas ruchu.')
+  const wpis={utc,metry,czas,...(ruch!=null?{ruch}:{}),...(rodzaj?{rodzaj}:{}),...(lista?{odcinkiReczne:odcinki(lista,{metry,czas}).wiersze}:{})},szczegoly={},niezapisane=[],ocena={}
   let link=null
   for(const [k,v] of Object.entries(reszta)){
     if(v==null||v===false)continue

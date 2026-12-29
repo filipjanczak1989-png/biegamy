@@ -81,15 +81,19 @@ export const pamiec={
   // „Zapamiętaj mnie”: osoba uznała to urządzenie za swoje.
   naStale:()=>{const m=gdzie()?.magazyn;return !!m&&m===magazyny()[1]},
   zapisz(odswiezenie,trwale){
-    pamiec.usun()
+    const czyszczenie=pamiec.usun()
     const [karta,urzadzenie]=magazyny()
     ;(trwale?urzadzenie:karta)?.setItem(MAGAZYN,odswiezenie)
+    return czyszczenie
   },
   usun(){
+    const czyszczenie=globalThis.document?.querySelector?.('meta[name=one-plan-alpha]')?
+      import('/bez-internetu.mjs').then(m=>m.usunPlan()).catch(()=>false):undefined
     // Razem z logowaniem znika plan do czytania bez internetu (bez-internetu.mjs).
     for(const m of magazyny())for(const k of [MAGAZYN,MAGAZYN+'-wydany','one-plan-bez-internetu'])m.removeItem(k)
     const urzadzenie=magazyny()[1]
     for(const k of Object.keys(urzadzenie??{}).filter(k=>DAWNA.test(k)))urzadzenie.removeItem(k)
+    return czyszczenie
   }
 }
 // Świeży dowód bez hasła albo null, gdy sesji w BiegaMy.run już nie ma. Żeton odświeżania zmienia się przy każdym
