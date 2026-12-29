@@ -1,8 +1,8 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {przesunDate,znajdzBieg} from '../pierwsze.mjs'
-import {spolecznosc} from '../heritage/spolecznosc.mjs'
+import {przesunDate,znajdzBieg} from './pierwsze.mjs'
+import {spolecznosc} from './heritage/spolecznosc.mjs'
 
 test('Ten sam dzień kolejnego i poprzedniego tygodnia, także po zmianie czasu',()=>{
  for(const [od,doDnia] of [

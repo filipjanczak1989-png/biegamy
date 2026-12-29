@@ -870,7 +870,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     if((w.id===tablica?.id||w.id===szukany&&w.autor===stan.kto)&&!w.ukryty)wybrany=a
     if(root.pf){
       a.classList.add('pf-post')
-      if(!w.ukryty&&!w.zdjecie)el(a,'span',Array.from(w.nazwa||'')[0]||'','dr-inicjal').setAttribute('aria-hidden','true')
+      if(!w.ukryty&&!w.awatar)el(a,'span',Array.from(w.nazwa||'')[0]||'','dr-inicjal').setAttribute('aria-hidden','true')
       if(w.rodzaj==='trening')a.dataset.trening=''
       a.setAttribute('aria-label','Wpis · '+w.nazwa)
       a.wpis=w.id

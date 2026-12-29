@@ -12,6 +12,7 @@ import {publiczne} from './publiczne.mjs'
 const BETA='Zamknięta Beta',ARKUSZ='<link rel="stylesheet" href="/design3/one.css">',TU=fileURLToPath(new URL('.',import.meta.url))
 // Dokumenty z własnym wyglądem, każdy z powodem. Nowy dokument bez wspólnego arkusza zatrzyma tę próbę.
 const WLASNE={
+  'zywe/para.html':'parowanie przed zalogowaniem, samodzielny formularz telefonu z wbudowanym stylem',
   'centrum.html':'Centrum odbioru na komputerze Dyrektora, nie ekran produktu',
   'convergence/bez-internetu.html':'strona zapasowa działa bez żadnego dodatkowego pliku',
   'heritage/index.html':'samodzielna gablota Heritage, poza One',
@@ -30,6 +31,10 @@ test('każdy dokument HTML w One ma wspólny arkusz albo zapisany powód, dla kt
   }
   idz('')
   assert.ok(strony.length>=9)
+  const para=readFileSync(TU+'zywe/para.html','utf8')
+  assert.match(para,/<style>[^<]+<\/style>/)
+  assert.match(para,/viewport-fit=cover/)
+  assert.match(para,/src="\/para.js"/)
   assert.deepEqual(strony.filter(f=>!readFileSync(TU+f,'utf8').includes(ARKUSZ)).sort(),Object.keys(WLASNE).sort())
   assert.ok(readFileSync(TU+'mirror/index.html','utf8').includes('<link rel="stylesheet" href="/styl.css">'))
   assert.ok(readFileSync(TU+'mirror/serwer.mjs','utf8').includes("'/styl.css':'styl.css'"))
