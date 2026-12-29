@@ -630,7 +630,7 @@ function uproscPlan(ekran,idz){
      const w=el(el(tydzien,'li'),'button')
      w.type='button'
      w.dataset.dzienTygodnia=wierszeDni[i]?.dataset.dzien??''
-     w.setAttribute('aria-label',b.getAttribute('aria-label'))
+     w.setAttribute('aria-description',data)
      w.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='true'))
      if(wierszeDni[i]?.hasAttribute('data-dzis'))w.setAttribute('aria-current','date')
      const kiedy=el(w,'span','','pf-kiedy')
@@ -643,6 +643,7 @@ function uproscPlan(ekran,idz){
      const s=stan?.[1].toLowerCase()??''
      const napis=!tresc||s==='bez planu'?'':/^(?:zrobion|wykonan)/.test(s)?'✓ zrobione':s==='w planie'?'':s
      if(napis)el(w,'small',napis).dataset.stan=/^✓/.test(napis)?'tak':'nie'
+     if(s==='w planie'||s==='bez planu')w.setAttribute('aria-description',data+' · '+s)
      w.onclick=()=>{
        pas()[i]?.click()
        for(const x of tydzien.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===w))

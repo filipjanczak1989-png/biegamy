@@ -270,3 +270,17 @@
  :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>span{grid-row:2}
  :root body:has(main.pf) .pf-screen .pf-view>.pf-row:first-child>.pf-add-link{grid-column:auto;grid-row:span 2;justify-self:start}
 }
+/* Powiększenie tekstu bez obcinania konta i dni tygodnia. */
+:root:has(#ds-jasny:checked) body main.pf .pf-tydzien button:is([aria-current],[aria-pressed=true]){
+ background:#f7e9df;color:#261c17
+}
+:root:has(#ds-jasny:checked) body main.pf .pf-tydzien button:is([aria-current],[aria-pressed=true]) :is(.pf-kiedy,.pf-co>span){color:#673019}
+@media(max-width:899px){
+ :root body main.pf .pf-tydzien button{grid-template-columns:minmax(3.75em,max-content) minmax(0,1fr);gap:4px 10px}
+ :root body main.pf .pf-tydzien button small{grid-column:2}
+}
+@media(max-width:480px){
+ :root body:has(main.pf)>header:has(.pf-account){flex-wrap:wrap;justify-content:space-between}
+ :root body:has(main.pf)>header:has(.pf-account)>span{flex:0 0 auto;max-width:min(8em,100%);overflow-wrap:anywhere}
+ :root body:has(main.pf)>header:has(.pf-account)>nav{min-width:max-content}
+}
