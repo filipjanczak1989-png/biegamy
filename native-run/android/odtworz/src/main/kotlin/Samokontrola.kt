@@ -98,6 +98,14 @@ fun main() {
         val o = odczytaj(dane)
         Samo.rowne(listOf(o.uciety, o.uszkodzony, o.zdarzenia.size), listOf(false, 21, 20))
     }
+    Samo.proba("liczniki próby: pierwszy odczyt, luka GPS i cisza dziennika osobno, bez pauzy i przerwy") {
+        val l = ArrayList<Zdarzenie>()
+        fun d(t: Long, x: Tresc) { l += Zdarzenie(s, l.size + 1L, t, x) }
+        val p = Polozenie(52.0, 17.0, 5.0)
+        d(0, Start(1_798_617_600_000, "a", "b", "Bieg", null, "t")); d(1_000, Takt); d(3_000, p); d(4_000, p); d(9_000, Takt); d(12_000, p); d(13_000, Pauza); d(16_000, Takt); d(17_000, Wznow); d(18_000, p)
+        d(58_000, Przerwa(18_000, 58_000, "proces", "monotoniczny")); d(60_000, p); d(66_000, Zakoncz(1_798_617_666_000))
+        Samo.rowne(liczniki(l), linkedMapOf<String, Long?>("pierwszyOdczytMs" to 3_000L, "lukaGpsMs" to 8_000L, "ciszaDziennikaMs" to 6_000L, "odczytow" to 5L, "przerw" to 1L, "przerwaMs" to 40_000L))
+    }
     Samo.proba("filtr głosu: sygnał zdrowotny ucisza uwagi o tempie, niepewny GPS nie mówi „za wolno”, a kilometr słychać zawsze") {
         fun k(t: Long, kod: String, sygnal: String = "dobry") = Komunikat(t, t.toDouble(), kod, mapOf("tempo" to 300L, "sygnal" to sygnal))
         val f = Prowadzenie(true)

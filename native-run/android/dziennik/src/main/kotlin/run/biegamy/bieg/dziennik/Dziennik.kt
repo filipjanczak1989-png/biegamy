@@ -62,3 +62,28 @@ class Dziennik private constructor(val plik: File, private val wy: FileOutputStr
         }
     }
 }
+
+// Liczniki próby terenowej: bez trasy, daty i identyfikatorów, więc wolno je pokazać i przepisać do karty odbioru.
+// ciszaDziennikaMs mówi, czy telefon uśpił pomiar. lukaGpsMs mówi o odbiorniku. To dwie różne usterki.
+fun liczniki(l: List<Zdarzenie>): Map<String, Long?> {
+    var pierwszy: Long? = null
+    var ostatni: Long? = null
+    var luka = 0L
+    var cisza = 0L
+    var odczytow = 0L
+    var przerw = 0L
+    var przerwaMs = 0L
+    var pauza = false
+    for ((i, e) in l.withIndex()) {
+        if (i > 0 && e.tresc !is Przerwa && e.tresc !is Wycofaj) cisza = maxOf(cisza, e.t - l[i - 1].t)
+        when (val x = e.tresc) {
+            is Polozenie -> if (!pauza) { odczytow++; if (pierwszy == null) pierwszy = e.t; ostatni?.let { luka = maxOf(luka, e.t - it) }; ostatni = e.t }
+            Pauza -> { pauza = true; ostatni = null }
+            Wznow -> pauza = false
+            is Przerwa -> { przerw++; przerwaMs += x.`do` - x.od; ostatni = null }
+            is Zakoncz -> ostatni?.let { luka = maxOf(luka, e.t - it) }
+            else -> {}
+        }
+    }
+    return linkedMapOf("pierwszyOdczytMs" to pierwszy, "lukaGpsMs" to if (odczytow > 0) luka else null, "ciszaDziennikaMs" to cisza, "odczytow" to odczytow, "przerw" to przerw, "przerwaMs" to przerwaMs)
+}

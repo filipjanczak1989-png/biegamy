@@ -27,8 +27,9 @@ async function dotknij(tekst,prob=25){
   }
   return false
 }
+const widac=async t=>{for(let i=0;i<15;i++){spokojnie('uiautomator','dump','/sdcard/ui.xml');if(spokojnie('cat','/sdcard/ui.xml').includes(t))return true;await spij(1000)};return false}
 const pid=()=>spokojnie('pidof',P).trim()
-const pliki=()=>spokojnie('run-as',P,'ls','files/sesje').split(/\s+/).filter(x=>x.endsWith('.dziennik'))
+const pliki=()=>spokojnie('run-as',P,'ls','-t','files/sesje').split(/\s+/).filter(x=>x.endsWith('.dziennik'))
 const dziennik=()=>{const p=pliki();return p.length?odczytaj(execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+p[0]],{encoding:'utf8',maxBuffer:1<<27})):null}
 const usluga=()=>spokojnie('dumpsys','activity','services',P)
 
@@ -41,13 +42,16 @@ try{
   sh('logcat','-c');console.log(sh('am','start','-W','-n',P+'/.Ekran').trim());await spij(6000);zdjecie('1-start')
   zapisz('ekran aplikacji jest na wierzchu',new RegExp('topResumedActivity.*'+P).test(spokojnie('dumpsys','activity','activities')))
   zapisz('ekran nie zaczyna pomiaru sam',pliki().length===0)
-  if(!await dotknij('Rozpocznij spacer'))throw Error('nie widać przycisku startu')
+  if(!await dotknij('Zacznij trening'))throw Error('nie widać przycisku startu')
   await spij(1500);zdjecie('2-pytanie')
   zapisz('przed odpowiedzią na pytanie pomiaru nie ma',pliki().length===0)
-  if(!await dotknij('Rozpocznij'))throw Error('nie widać pytania o start')
+  // Przycisk nazywa się „Rozpocznij” dopiero wtedy, gdy odbiornik ma dobry odczyt.
+  if(!await dotknij('Rozpocznij',40))throw Error('nie widać gotowego GPS w pytaniu o start')
   await spij(20000);zdjecie('3-trwa')
   const a=dziennik()
   zapisz('pomiar trwa i zapisuje odczyty GPS',(a?.zdarzenia.filter(e=>e.typ==='polozenie').length??0)>5,a?.zdarzenia.length+' zdarzeń')
+  const pierwszy=a?.zdarzenia.find(e=>e.typ==='polozenie')?.t
+  zapisz('rozgrzany GPS: pierwszy odczyt najwyżej 3 s po starcie',pierwszy<=3000,pierwszy+' ms')
   zapisz('usługa pierwszoplanowa typu lokalizacja i widoczne powiadomienie',/isForeground=true/.test(usluga())&&/Trwa pomiar biegu/.test(spokojnie('dumpsys','notification','--noredact')))
 
   // Ekran zgaszony, bez sieci, telefon bez ładowarki, wymuszone uśpienie.
@@ -70,15 +74,17 @@ try{
 
   sh('input','keyevent','WAKEUP');spokojnie('wm','dismiss-keyguard');sh('am','start','-W','-n',P+'/.Ekran');await spij(5000);zdjecie('4-przerwany')
   if(!await dotknij('Wznów trening'))throw Error('nie widać wznowienia')
-  await spij(1500);if(!await dotknij('Rozpocznij'))throw Error('nie widać pytania o wznowienie')
+  await spij(1500);if(!await dotknij('Rozpocznij',40))throw Error('nie widać pytania o wznowienie')
   await spij(30000);zdjecie('5-wznowiony')
   const d=dziennik(),prz=d.zdarzenia.filter(e=>e.typ==='przerwa')
   zapisz('wznowienie zapisuje przerwę jawnie',prz.length===1&&prz[0].od===koniecT&&prz[0].powod==='proces','przerwa '+(prz[0]?.do-prz[0]?.od)+' ms')
-  if(!await dotknij('Zakończ',8)||!await dotknij('Tak, zakończ trening',8))spokojnie('run-as',P,'am','start-foreground-service','-n',P+'/.Pomiar','-a','zakoncz')
+  if(!await dotknij('Zakończ trening',8)||!await dotknij('Tak, zakończ trening',8))spokojnie('run-as',P,'am','start-foreground-service','-n',P+'/.Pomiar','-a','zakoncz')
   await spij(12000);zdjecie('6-zakonczony')
-  const e=dziennik();idzie=false
+  const e=dziennik()
   zapisz('trening zakończony przez człowieka',e.zdarzenia.at(-1).typ==='zakoncz')
   zapisz('po zakończeniu nie ma usługi ani blokady procesora',!/isForeground=true/.test(usluga())&&!/biegamy:pomiar/.test((spokojnie('dumpsys','power').match(/Wake Locks[\s\S]*?\n\n/)??[''])[0]))
+
+  zapisz('wynik z dziennika jest na ekranie',await widac('Karta próby terenowej'))
 
   const surowy=execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+pliki()[0]],{maxBuffer:1<<27}),o=spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:surowy,encoding:'utf8',maxBuffer:1<<26}),{stan:s,komunikaty}=JSON.parse(o.stdout)
   // Dwie różne rzeczy. Silnik: ile z drogi między pierwszym a ostatnim odczytem policzył. Odbiornik: ile czasu mija bez pierwszego odczytu, choć zegar już biegnie.
@@ -88,6 +94,24 @@ try{
   const czekanie=[czesci[0][0]?.t,prz.length&&czesci[1]?.[0]?czesci[1][0].t-prz[0].do:null]
   zapisz('czekanie na pierwszy odczyt GPS (informacja): start i wznowienie',true,czekanie.join(' ms, ')+' ms. Od startu biegacz przebył '+Math.round(V*s.czasAktywnyMs/1000)+' m, więc bez odczytu przepadło '+Math.round(V*s.czasAktywnyMs/1000-jest)+' m')
   zapisz('czas całkowity zgodny z zegarem ściennym do 2 s',Math.abs(s.czasCalkowityMs-(e.zdarzenia.at(-1).utc-start))<=2000,s.czasCalkowityMs+' ms')
+
+  // Drugi trening w tym samym procesie: plan na czas, głos, pauza, okrążenie. Biegacz porusza się także w pauzie.
+  if(!await dotknij('Gotowe',8)||!await dotknij('Marszobieg',8))throw Error('nie widać wyboru planu')
+  await dotknij('Wiesław prowadzi głosem',8);await spij(6000);zdjecie('7-glos')
+  if(!await dotknij('Zacznij trening',8)||!await dotknij('Rozpocznij',40))throw Error('drugi trening się nie zaczął')
+  await spij(60000);if(!await dotknij('Pauza',8))throw Error('nie widać pauzy')
+  await spij(20000);if(!await dotknij('Wznów',8))throw Error('nie widać wznowienia po pauzie')
+  await spij(5000);await dotknij('Okrążenie',8)
+  sh('input','keyevent','SLEEP');await spij(150000);sh('input','keyevent','WAKEUP');spokojnie('wm','dismiss-keyguard');await spij(3000);zdjecie('8-plan')
+  if(!await dotknij('Zakończ trening',10)||!await dotknij('Tak, zakończ trening',8))throw Error('nie widać zakończenia')
+  await spij(12000);zdjecie('9-wynik-planu');idzie=false
+  const drugi=pliki()[0],g=dziennik(),r2=JSON.parse(spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+drugi],{maxBuffer:1<<27}),encoding:'utf8',maxBuffer:1<<26}).stdout),ma=k=>g.zdarzenia.some(z=>z.typ===k)
+  zapisz('drugi trening: nowa sesja z planem, pauzą, okrążeniem i końcem',drugi!==pliki()[1]&&g.zdarzenia[0].plan?.id==='lab-marszobieg'&&['pauza','wznow','okrazenie','zakoncz'].every(ma),g.zdarzenia.length+' zdarzeń')
+  const pauzaMs=g.zdarzenia.find(z=>z.typ==='wznow').t-g.zdarzenia.find(z=>z.typ==='pauza').t,wPauzie=Math.round(V*pauzaMs/1000),przebyte=Math.round(V*r2.stan.czasAktywnyMs/1000),m2=r2.stan.metryZmierzone+r2.stan.metrySzacowane
+  zapisz('ruch w pauzie nie wchodzi do dystansu',Math.abs(m2-przebyte)<=.04*przebyte,Math.round(m2)+' m wobec '+przebyte+' m w czasie aktywnym, w pauzie '+wPauzie+' m')
+  zapisz('plan przy wygaszonym ekranie: zapowiedź i zmiana odcinka',r2.komunikaty.includes('koniec-odcinka-za')&&r2.komunikaty.includes('odcinek')&&r2.stan.odcinki.length===1,r2.komunikaty.join(', '))
+  const karta=spokojnie('run-as',P,'cat','files/sesje/'+drugi.replace('.dziennik','.proba'));writeFileSync(join(wyniki,'karta.json'),karta)
+  zapisz('głos (informacja: emulator nie ma dźwięku, a często też polskiego głosu)',true,karta)
   const log=sh('logcat','-d');writeFileSync(join(wyniki,'logcat-nativerun.txt'),log.split('\n').filter(w=>/NativeRun|AndroidRuntime/.test(w)).join('\n'))
   zapisz('w logach aplikacji nie ma współrzędnych ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0|lokalny-|[0-9a-f]{8}-[0-9a-f]{4}/.test(w)))
   writeFileSync(join(wyniki,'stan.json'),JSON.stringify({stan:s,komunikaty},null,2))

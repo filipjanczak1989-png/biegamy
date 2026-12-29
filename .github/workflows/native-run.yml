@@ -3,7 +3,7 @@
 name: native-run
 on:
   push:
-    branches: ['codex/native-run-*','claude-cloud/native-run-*','astra-cloud-*/native-run-*','codex/janusz-native-run','codex/local-native-run']
+    branches: ['codex/native-run-*','claude-cloud/native-run-*','astra-cloud-*/native-run-*','codex/janusz-native-run','codex/local-native-run','claude-cloud/NR-*','astra-cloud-*/NR-*']
     paths: ['native-run/**','.github/workflows/native-run.yml']
   workflow_dispatch:
 permissions:
@@ -19,7 +19,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 24}
-      - run: node --test native-run/kontrakt/kontrakt.test.mjs
+      - name: Kontrakt, wzorzec, dziennik, plan, stanowisko
+        run: >
+          node --test native-run/kontrakt/kontrakt.test.mjs native-run/wzorzec/wzorzec.test.mjs native-run/zgodnosc/zgodnosc.test.mjs native-run/ekran/plan.test.mjs
+          native-run/dane/journal.test.mjs native-run/dane/sync-contract.test.mjs native-run/dane/reader-gaps.mjs native-run/stanowisko/apk.test.mjs native-run/stanowisko/pomiar.test.mjs native-run/android/app/nr04-lab/tests/update.test.mjs
   apk:
     needs: kontrakt
     runs-on: ubuntu-24.04
@@ -32,10 +35,16 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - name: Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools' 'emulator' 'system-images;android-34;google_apis;x86_64' > /dev/null
-      - name: Budowa, lint, silnik wobec wektorów
+      - name: Budowa, lint, silnik wobec wektorów, wzorca i egzaminu, kontrola statyczna
         run: node native-run/android/buduj.mjs
       - uses: actions/upload-artifact@v4
-        with: {name: native-run-apk, path: native-run/android/build/*.apk, retention-days: 14}
+        with: {name: native-run-apk, path: 'native-run/android/build/biegamy-bieg-*', retention-days: 30}
+      - name: Ekran treningu na stanach z silnika
+        run: |
+          python3 -m venv /tmp/pw && /tmp/pw/bin/pip -q install playwright==1.49.1
+          npm install --silent --no-audit --no-fund --prefix /tmp/axe axe-core@4.10.2
+          node native-run/aplikacja/klatki.mjs /tmp/klatki.json java -Xmx2g -cp 'native-run/android/odtworz/build/install/odtworz/lib/*' OdtworzKt
+          CHROMIUM=$(which google-chrome) AXE=/tmp/axe/node_modules/axe-core/axe.min.js /tmp/pw/bin/python native-run/aplikacja/proby.py native-run/android/build/zasoby /tmp/klatki.json /tmp/wyniki/ekran
       - name: Emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
@@ -46,7 +55,7 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emulator.log; exit 1; }
           sleep 20
-          node native-run/android/emulator/proba.mjs native-run/android/build/biegamy-bieg-0.1-lab.apk native-run/android/odtworz/build/install/odtworz/lib /tmp/wyniki
+          node native-run/android/emulator/proba.mjs native-run/android/build/biegamy-bieg-0.2-lab.apk native-run/android/odtworz/build/install/odtworz/lib /tmp/wyniki
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: native-run-proba, path: /tmp/wyniki, retention-days: 14}

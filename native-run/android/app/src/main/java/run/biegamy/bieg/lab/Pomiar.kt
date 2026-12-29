@@ -32,6 +32,7 @@ class Pomiar : Service(), LocationListener {
     private var ostatniTakt = 0L
     private var ostatniePowiadomienie = 0L
     private var pauza = false
+    private var prowadzenie = Prowadzenie(true)
 
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onCreate() { super.onCreate(); kolejka = Handler(watek.looper) }
@@ -45,6 +46,7 @@ class Pomiar : Service(), LocationListener {
                 else kolejka.post { if (sesja == null) bezpiecznie { otworz(intent) } }
             }
             PAUZA -> kolejka.post { czlowiek(Pauza) }
+            GLOS -> kolejka.post { glos?.ustaw(sesje.glos) }
             WZNOW -> kolejka.post { czlowiek(Wznow) }
             OKRAZENIE -> kolejka.post { czlowiek(Okrazenie) }
             ZAKONCZ -> kolejka.post { if (sesja != null) czlowiek(Zakoncz(System.currentTimeMillis())) else stopSelf() }
@@ -71,6 +73,13 @@ class Pomiar : Service(), LocationListener {
             sesje.zapiszZegar(s, poczatek)
             dziennik = Dziennik.nowy(sesje.plik(s))
             sesja = s
+            silnik = Silnik()
+            prowadzenie = Prowadzenie(true)
+            pauza = false
+            ostatniePowiadomienie = 0
+            sesje.zapiszProbe(s, mapOf("bateriaStart" to bateria()))
+            // Głos powstaje przed pierwszym zdarzeniem: zanim system go przygotuje, zdania czekają kilka sekund, a potem przepadają.
+            przygotujGlos()
             zdarzenie(0, Start(System.currentTimeMillis(), sesje.wlasciciel(), sesje.uruchomienie(), i.getStringExtra("rodzaj") ?: "Bieg", Koperta.plan(Json.czytaj(i.getStringExtra("plan") ?: "null")), WERSJA))
         } else {
             val s = checkNotNull(i.getStringExtra("sesja"))
@@ -78,8 +87,10 @@ class Pomiar : Service(), LocationListener {
             dziennik = d
             sesja = s
             silnik = Silnik()
+            prowadzenie = Prowadzenie(true)
+            przygotujGlos()
             // Odtwarzamy stan po cichu: o tym, co było, nikt nie mówi drugi raz.
-            o.zdarzenia.forEach(silnik::przyjmij)
+            o.zdarzenia.forEach { silnik.przyjmij(it).forEach(prowadzenie::wolno) }
             pauza = silnik.stan().stan == StanSesji.pauza
             val ost = o.zdarzenia.last().t
             val znany = sesje.poczatek(s)
@@ -92,14 +103,18 @@ class Pomiar : Service(), LocationListener {
             zdarzenie(t, Przerwa(ost, t, if (znany != null) "proces" else "restart", if (znany != null) "monotoniczny" else "utc"))
             if (pauza) czlowiek(Wznow)
         }
+        opisTreningu = (sesje.odczyt(sesja!!).zdarzenia.first().tresc as Start).let { linkedMapOf("rodzaj" to it.rodzaj, "plan" to it.plan?.let(Koperta::planDoMapy)) }
         aktywna = sesja
-        glos = glos ?: Glos(this)
         // Bez tego procesor zasypia razem z ekranem i takt przestaje pilnować utraty sygnału. Zwalniamy przy każdym zakończeniu.
         procesor = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "biegamy:pomiar").apply { setReferenceCounted(false); acquire() }
         lokacja.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this, watek.looper)
         kolejka.post(takt)
         Log.i(ZNAK, "pomiar trwa")
     }
+
+    // Plan z celem tempa człowiek widzi i zatwierdza w pytaniu o start, więc cel w dzienniku jest celem zatwierdzonym.
+    private fun przygotujGlos() { val g = glos ?: Glos(this).also { glos = it }; g.ustaw(sesje.glos); glosStan = g }
+    private fun bateria() = getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
 
     private val takt = object : Runnable {
         override fun run() {
@@ -140,7 +155,7 @@ class Pomiar : Service(), LocationListener {
         val mowa = silnik.przyjmij(e)
         val s = silnik.stan()
         migawka = s
-        mowa.forEach { Log.i(ZNAK, "komunikat ${it.kod}"); glos?.powiedz(Teksty.zdanie(it, s)) }
+        mowa.forEach { Log.i(ZNAK, "komunikat ${it.kod}"); if (prowadzenie.wolno(it)) glos?.powiedz(Teksty.zdanie(it, s), it.kod in OD_RAZU) }
         if (mowa.isNotEmpty() || e.t - ostatniePowiadomienie >= 5000) { ostatniePowiadomienie = e.t; if (x !is Zakoncz) getSystemService(NotificationManager::class.java).notify(NR, powiadomienie(opis(s))) }
     }
 
@@ -148,7 +163,7 @@ class Pomiar : Service(), LocationListener {
     private fun bezpiecznie(f: () -> Unit) {
         runCatching(f).onFailure {
             Log.e(ZNAK, "pomiar zatrzymany ${it.javaClass.simpleName}")
-            blad = "pomiar-zatrzymany"
+            blad = if (it is java.io.IOException) "brak-zapisu" else "pomiar-zatrzymany"
             zamknij()
             powiadomOPrzerwie()
         }
@@ -159,6 +174,7 @@ class Pomiar : Service(), LocationListener {
         runCatching { lokacja.removeUpdates(this) }
         runCatching { dziennik?.close() }
         dziennik = null
+        sesja?.let { sesje.zapiszProbe(it, mapOf("bateriaKoniec" to bateria(), "komunikatow" to glos?.zlecone, "wypowiedzianych" to glos?.wypowiedziane, "wstrzymanych" to prowadzenie.wstrzymane.values.sum())) }
         sesja = null
         aktywna = null
         runCatching { procesor?.release() }
@@ -175,6 +191,7 @@ class Pomiar : Service(), LocationListener {
         watek.quitSafely()
         runCatching { procesor?.release() }
         glos?.zamknij()
+        glosStan = null
         aktywna = null
         super.onDestroy()
     }
@@ -182,11 +199,14 @@ class Pomiar : Service(), LocationListener {
     private fun opis(s: Stan): String {
         val c = (s.czasAktywnyMs ?: 0) / 1000
         val czas = if (c >= 3600) "%d:%02d:%02d".format(c / 3600, c % 3600 / 60, c % 60) else "%d:%02d".format(c / 60, c % 60)
-        return (if (s.stan == StanSesji.pauza) "Pauza · " else if (s.sygnal == Sygnal.brak) "Bez sygnału GPS · " else "") + czas + " · " + "%.2f km".format(((s.metryZmierzone ?: 0.0) + (s.metrySzacowane ?: 0.0)) / 1000)
+        return (if (s.stan == StanSesji.pauza) "Pauza · " else if (s.sygnal == Sygnal.brak) (if (s.metryZmierzone == 0.0) "Szukam GPS · " else "Bez sygnału GPS · ") else "") + czas + " · " + "%.2f km".format(((s.metryZmierzone ?: 0.0) + (s.metrySzacowane ?: 0.0)) / 1000)
     }
     private fun akcja(a: String, nr: Int) = PendingIntent.getService(this, nr, Intent(this, Pomiar::class.java).setAction(a), PendingIntent.FLAG_IMMUTABLE)
     private fun powiadomienie(tekst: String): Notification = Notification.Builder(this, KANAL).setContentTitle("Trwa pomiar biegu").setContentText(tekst)
-        .setSmallIcon(android.R.drawable.ic_menu_mylocation).setOngoing(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(ekran(this))
+        .setSmallIcon(android.R.drawable.ic_menu_mylocation).setOngoing(true).setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PRIVATE)
+        // Zablokowany ekran z ukrytą treścią: widać, że pomiar trwa, bez dystansu i czasu.
+        .setPublicVersion(Notification.Builder(this, KANAL).setContentTitle(if (pauza) "Pomiar wstrzymany" else "Trwa pomiar biegu").setSmallIcon(android.R.drawable.ic_menu_mylocation).build())
+        .setContentIntent(ekran(this))
         .apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
         .addAction(Notification.Action.Builder(null, if (pauza) "Wznów" else "Pauza", akcja(if (pauza) WZNOW else PAUZA, 1)).build())
         .addAction(Notification.Action.Builder(null, "Zakończ", akcja(ZAKONCZ, 2)).build()).build()
@@ -197,8 +217,10 @@ class Pomiar : Service(), LocationListener {
     }
 
     companion object {
-        const val START = "start"; const val KONTYNUUJ = "kontynuuj"; const val PAUZA = "pauza"; const val WZNOW = "wznow"; const val OKRAZENIE = "okrazenie"; const val ZAKONCZ = "zakoncz"
-        const val WERSJA = "0.1-lab"
+        const val START = "start"; const val KONTYNUUJ = "kontynuuj"; const val PAUZA = "pauza"; const val WZNOW = "wznow"; const val OKRAZENIE = "okrazenie"; const val ZAKONCZ = "zakoncz"; const val GLOS = "glos"
+        const val WERSJA = "0.2-lab"
+        // Odpowiedź na decyzję człowieka wyprzedza to, co czekało w kolejce.
+        private val OD_RAZU = setOf("pauza", "wznowienie", "koniec", "przerwa")
         private const val ZNAK = "NativeRun"
         private const val NR = 41
         private const val KANAL = "pomiar"
@@ -206,6 +228,9 @@ class Pomiar : Service(), LocationListener {
         @Volatile var aktywna: String? = null; private set
         @Volatile var migawka: Stan? = null; private set
         @Volatile var blad: String? = null; private set
+        @Volatile var glosStan: Glos? = null; private set
+        // Rodzaj i zatwierdzony plan trwającego treningu, z jego dziennika.
+        @Volatile var opisTreningu: Map<String, Any?>? = null; private set
         fun ekran(k: Context): PendingIntent = PendingIntent.getActivity(k, 0, Intent(k, Ekran::class.java), PendingIntent.FLAG_IMMUTABLE)
         fun kanaly(k: Context) = k.getSystemService(NotificationManager::class.java).run {
             createNotificationChannel(NotificationChannel(KANAL, "Trwający pomiar", NotificationManager.IMPORTANCE_LOW))

@@ -182,7 +182,7 @@ object Koperta {
         "szczegoly" to s.szczegoly?.let { x -> linkedMapOf(
             "czas" to linkedMapOf("ruchMs" to x.ruchMs, "postojeMs" to x.postojeMs, "bezPomiaruMs" to x.bezPomiaruMs),
             "tempo" to x.tempo.let { linkedMapOf("chwilowe" to it.chwilowe, "wygladzone" to it.wygladzone, "ostatniKilometr" to it.ostatniKilometr, "okrazenie" to it.okrazenie, "wRuchu" to it.wRuchu, "zPomiaru" to it.zPomiaru) },
-            "odcinek" to x.odcinek?.let { linkedMapOf("nr" to it.nr, "ile" to it.ile, "rodzaj" to it.rodzaj, "metry" to it.metry, "czasAktywnyMs" to it.czasAktywnyMs, "tempo" to it.tempo, "cel" to it.cel?.let { c -> listOf(c.first, c.last) }, "zostaloM" to it.zostaloM, "zostaloMs" to it.zostaloMs, "nastepny" to it.nastepny?.let(::odcinek)) },
+            "odcinek" to x.odcinek?.let { linkedMapOf("nr" to it.nr, "ile" to it.ile, "rodzaj" to it.rodzaj, "metry" to it.metry, "czasAktywnyMs" to it.czasAktywnyMs, "tempo" to it.tempo, "cel" to it.cel?.let { c -> listOf(c.first, c.last) }, "zostaloM" to it.zostaloM, "zostaloMs" to it.zostaloMs, "nastepny" to it.nastepny?.let(::odcinek), "wobecCelu" to it.wobecCelu) },
             "planWykonany" to x.planWykonany, "postoj" to x.postoj, "postojow" to x.postojow,
             "luki" to x.luki.let { linkedMapOf("razem" to it.razem, "szacowane" to it.szacowane, "bezSzacunku" to it.bezSzacunku, "przeskoki" to it.przeskoki) },
             "wysokosc" to x.wysokosc.let { linkedMapOf("wzrost" to it.wzrost, "spadek" to it.spadek, "jakosc" to it.jakosc) },

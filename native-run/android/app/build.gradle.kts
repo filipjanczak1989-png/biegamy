@@ -7,7 +7,7 @@ android {
     namespace = "run.biegamy.bieg.lab"
     compileSdk = 35
     buildToolsVersion = "35.0.0"
-    sourceSets.getByName("main").assets.srcDir(rootProject.file("../ekran"))
+    sourceSets.getByName("main").assets.srcDir(rootProject.file("build/zasoby"))
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -17,8 +17,8 @@ android {
         applicationId = "run.biegamy.bieg.lab"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1-lab"
+        versionCode = 2
+        versionName = "0.2-lab"
     }
     lint { abortOnError = true; checkReleaseBuilds = false; disable += setOf("OldTargetApi", "GradleDependency", "AndroidGradlePluginVersion") }
 }

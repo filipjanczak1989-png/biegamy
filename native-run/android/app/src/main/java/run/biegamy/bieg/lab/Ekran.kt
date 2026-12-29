@@ -7,6 +7,8 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.location.Location
+import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
@@ -22,14 +24,18 @@ class Ekran : Activity() {
     private val sesje by lazy { Sesje(this) }
     @Volatile private var widoczny = false
     private var poZgodzie: (() -> Unit)? = null
+    private val lokacja by lazy { getSystemService(LocationManager::class.java) }
+    private var rozgrzewka: LocationListener? = null
+    private var pytanie: AlertDialog? = null
+    @Volatile private var proba: Glos? = null
 
     private fun zasob(uri: Uri): WebResourceResponse? {
         val droga = uri.encodedPath ?: return null
         if (uri.encodedQuery != null || !Regex("/([a-z0-9_-]+[.][a-z]+)?").matches(droga)) return null
         val plik = if (droga == "/") "index.html" else droga.drop(1)
-        val typ = when (plik.substringAfterLast('.')) { "html" -> "text/html"; "js", "mjs" -> "text/javascript"; "css" -> "text/css"; else -> return null }
+        val typ = when (plik.substringAfterLast('.')) { "html" -> "text/html"; "js", "mjs" -> "text/javascript"; "css" -> "text/css"; "ttf" -> "font/ttf"; "webp" -> "image/webp"; else -> return null }
         val naglowki = mapOf("Content-Security-Policy" to "default-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'", "X-Content-Type-Options" to "nosniff")
-        return try { WebResourceResponse(typ, "utf-8", 200, "OK", naglowki, assets.open(plik)) } catch (_: java.io.IOException) { null }
+        return try { WebResourceResponse(typ, if (typ.startsWith("text/")) "utf-8" else null, 200, "OK", naglowki, assets.open(plik)) } catch (_: java.io.IOException) { null }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -39,7 +45,7 @@ class Ekran : Activity() {
         okno.setBackgroundColor(Color.rgb(7, 7, 10))
         okno.fitsSystemWindows = true
         okno.isSaveEnabled = false
-        okno.settings.apply { javaScriptEnabled = true; allowFileAccess = false; allowContentAccess = false; cacheMode = WebSettings.LOAD_NO_CACHE; setGeolocationEnabled(false); javaScriptCanOpenWindowsAutomatically = false }
+        okno.settings.apply { javaScriptEnabled = true; domStorageEnabled = true; allowFileAccess = false; allowContentAccess = false; cacheMode = WebSettings.LOAD_NO_CACHE; setGeolocationEnabled(false); javaScriptCanOpenWindowsAutomatically = false }
         WebView.setWebContentsDebuggingEnabled(false)
         okno.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) = request.deny()
@@ -58,8 +64,8 @@ class Ekran : Activity() {
         okno.loadUrl("https://$HOST/")
     }
     override fun onResume() { super.onResume(); widoczny = true; okno.onResume() }
-    override fun onPause() { widoczny = false; okno.onPause(); super.onPause() }
-    override fun onDestroy() { okno.removeJavascriptInterface("NativeRun"); okno.destroy(); super.onDestroy() }
+    override fun onPause() { widoczny = false; pytanie?.dismiss(); koniecRozgrzewki(); okno.onPause(); super.onPause() }
+    override fun onDestroy() { proba?.zamknij(); okno.removeJavascriptInterface("NativeRun"); okno.destroy(); super.onDestroy() }
 
     // most-1. Zamknięta lista poleceń, bez adresów, plików i kodu.
     inner class Most {
@@ -72,13 +78,22 @@ class Ekran : Activity() {
 
     private fun wykonaj(q: Map<*, *>): Map<String, Any?> {
         val typ = q["typ"] as? String
-        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj" -> setOf("v", "typ", "sesja"); else -> setOf("v", "typ") }
+        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
         if (q["v"] != 1L || q.keys != pola) throw BladKontraktu("koperta")
         val sesja = q["sesja"] as? String
         if ("sesja" in pola && (sesja == null || sesja !in sesje.lista() || sesja == Pomiar.aktywna)) throw BladKontraktu("sesja")
         when (typ) {
-            "stan" -> return ok("stan" to Pomiar.migawka?.takeIf { Pomiar.aktywna != null }?.let(Koperta::stan), "przerwana" to if (Pomiar.aktywna == null) sesje.przerwana(null) else null, "blad" to Pomiar.blad)
-            "sesje" -> return ok("sesje" to sesje.lista().take(30).map { sesje.opis(it, Pomiar.aktywna) })
+            "stan" -> return ok("stan" to Pomiar.migawka?.takeIf { Pomiar.aktywna != null }?.let(Koperta::stan), "przerwana" to if (Pomiar.aktywna == null) sesje.przerwana(null) else null, "blad" to Pomiar.blad, "opis" to Pomiar.opisTreningu?.takeIf { Pomiar.aktywna != null },
+                "glos" to linkedMapOf("wlaczony" to sesje.glos, "stan" to (Pomiar.glosStan ?: proba)?.stan))
+            "trening" -> return ok("trening" to sesje.trening(sesja!!))
+            "glos" -> {
+                sesje.glos = q["wlaczony"] as? Boolean ?: throw BladKontraktu("glos")
+                if (Pomiar.aktywna != null) usluga(Pomiar.GLOS)
+                // Przed biegiem człowiek od razu słyszy, czy głos działa i skąd dochodzi.
+                else if (sesje.glos) (proba ?: Glos(this).also { proba = it }).run { ustaw(true); powiedz("Tu Wiesław. W biegu będę mówił tyle, ile trzeba.", true) }
+                else proba?.ustaw(false)
+            }
+            "sesje" -> return ok("sesje" to sesje.lista().take(20).map { sesje.opis(it, Pomiar.aktywna) })
             "pauza" -> usluga(Pomiar.PAUZA)
             "wznow" -> usluga(Pomiar.WZNOW)
             "okrazenie" -> usluga(Pomiar.OKRAZENIE)
@@ -89,6 +104,7 @@ class Ekran : Activity() {
                 Koperta.plan(q["plan"])
                 if (Pomiar.aktywna != null) throw BladKontraktu("trwa-inny")
                 if (sesje.przerwana(null) != null) throw BladKontraktu("jest-przerwana")
+                if (filesDir.usableSpace < 50_000_000) throw BladKontraktu("brak-miejsca")
                 zacznij(Intent(this, Pomiar::class.java).setAction(Pomiar.START).putExtra("rodzaj", rodzaj).putExtra("plan", Json.zapisz(q["plan"])))
             }
             "wznowPrzerwana" -> { if (Pomiar.aktywna != null) throw BladKontraktu("trwa-inny"); zacznij(Intent(this, Pomiar::class.java).setAction(Pomiar.KONTYNUUJ).putExtra("sesja", sesja)) }
@@ -102,14 +118,39 @@ class Ekran : Activity() {
     // Pomiar zaczyna człowiek: natywne pytanie, zgoda systemu i aplikacja widoczna na ekranie. Strona w WebView sama go nie włączy.
     private fun zacznij(i: Intent) {
         if (!widoczny) throw BladKontraktu("ekran-niewidoczny")
-        runOnUiThread {
-            if (isFinishing) return@runOnUiThread
-            AlertDialog.Builder(this).setTitle(if (i.action == Pomiar.START) "Rozpocząć pomiar?" else "Wznowić pomiar?")
-                .setMessage("Telefon będzie zapisywał czas i trasę, także przy wygaszonym ekranie, aż zakończysz trening. Zapis zostaje w tym telefonie.")
-                .setNegativeButton("Nie teraz", null)
-                .setPositiveButton("Rozpocznij") { _, _ -> zeZgoda { if (widoczny) startForegroundService(i) } }.show()
-        }
+        runOnUiThread { if (!isFinishing && pytanie == null) zeZgoda { zapytaj(i) } }
     }
+    // Odbiornik szuka satelitów, dopóki widać to pytanie. Odczyty z tej chwili tylko pokazują gotowość: niczego nie zapisujemy i nie liczymy.
+    // Bez tego pierwsze sekundy biegu przepadały, bo zegar ruszał przed pierwszym odczytem (NRU-01).
+    @SuppressLint("MissingPermission")
+    private fun zapytaj(i: Intent) {
+        if (!widoczny || isFinishing) return
+        val opis = "Telefon będzie zapisywał czas i trasę, także przy wygaszonym ekranie, aż zakończysz trening. Zapis zostaje w tym telefonie."
+        val d = AlertDialog.Builder(this).setTitle(if (i.action == Pomiar.START) "Rozpocząć pomiar?" else "Wznowić pomiar?")
+            .setMessage("Szukam GPS. Najlepiej stań pod gołym niebem.\n\n$opis")
+            .setNegativeButton("Nie teraz", null)
+            .setPositiveButton("Zacznij bez GPS") { _, _ -> if (widoczny) startForegroundService(i) }.create()
+        pytanie = d
+        // Usługa przejmuje działający odbiornik, więc tutaj gasimy go z opóźnieniem, a nie w tej samej chwili.
+        d.setOnDismissListener { pytanie = null; okno.postDelayed({ if (pytanie == null) koniecRozgrzewki() }, 3000) }
+        d.show()
+        // Pełny obiekt zamiast lambdy: na Androidzie 9 i 10 pozostałe metody nie mają treści domyślnej.
+        val r = object : LocationListener {
+            override fun onLocationChanged(p: Location) {
+                if (pytanie !== d || !p.hasAccuracy()) return
+                val dobry = p.accuracy <= Progi.doklDobra
+                d.setMessage((if (dobry) "GPS gotowy, dokładność ${Math.round(p.accuracy)} m." else "GPS łapie sygnał, dokładność ${Math.round(p.accuracy)} m. Jeszcze chwila.") + "\n\n$opis")
+                if (dobry) d.getButton(AlertDialog.BUTTON_POSITIVE).text = "Rozpocznij"
+            }
+            override fun onProviderDisabled(provider: String) {}
+            override fun onProviderEnabled(provider: String) {}
+            @Deprecated("Deprecated in Java") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+        }
+        koniecRozgrzewki()
+        rozgrzewka = r
+        lokacja.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, r, mainLooper)
+    }
+    private fun koniecRozgrzewki() { rozgrzewka?.let { lokacja.removeUpdates(it) }; rozgrzewka = null }
     private fun ma(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     private fun zeZgoda(dalej: () -> Unit) {
         val brak = listOfNotNull(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null).filterNot(::ma)
@@ -125,7 +166,7 @@ class Ekran : Activity() {
         else AlertDialog.Builder(this).setMessage("Bez dokładnej lokalizacji nie zmierzę dystansu. Możesz ją włączyć w ustawieniach aplikacji.").setPositiveButton("Rozumiem", null).show()
     }
     private fun gdyWlaczona(dalej: () -> Unit) {
-        if (getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)) dalej()
+        if (lokacja.isProviderEnabled(LocationManager.GPS_PROVIDER)) dalej()
         else AlertDialog.Builder(this).setMessage("Lokalizacja w telefonie jest wyłączona. Włącz ją i spróbuj ponownie.").setPositiveButton("Rozumiem", null).show()
     }
     private companion object { const val HOST = "appassets.androidplatform.net" }

@@ -12,7 +12,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 // Silnik treningu: przepisany krok po kroku z wzorca NR-01 (native-run/wzorzec/silnik.mjs, 375a3e88). Te same nazwy funkcji i pól, ta sama kolejność.
-// Uzasadnienie algorytmów jest we wzorcu i w ALGORYTMY.md; tutaj nie ma własnych reguł. Poza wzorcem jest tylko metryWLinii w przerwie (kontrakt, punkt 7).
+// Uzasadnienie algorytmów jest we wzorcu i w ALGORYTMY.md; tutaj nie ma własnych reguł. Poza wzorcem jest tylko metryWLinii w przerwie (kontrakt, punkt 7) i pola dla ekranu w Biezacy.
 // Czas w milisekundach, dystans w metrach, tempo w s/km. Liczby podwójnej precyzji, zaokrąglenie dopiero w wyniku.
 enum class StanSesji { trwa, pauza, zakonczona, wycofana }
 enum class Sygnal { dobry, slaby, brak }
@@ -22,7 +22,7 @@ data class Komunikat(val t: Long, val a: Double, val kod: String, val dane: Map<
 data class Kilometr(val nr: Int, val czasAktywnyMs: Long, val czasRuchuMs: Long, val odStartuMs: Long, val ruchOdStartuMs: Long, val szacowany: Boolean)
 data class PomiarOkrazenia(val nr: Int, var metry: Double, val czasAktywnyMs: Double, val czasRuchuMs: Double)
 data class WynikOdcinka(val nr: Int, val rodzaj: String, val metry: Double, val czasAktywnyMs: Long, val czasRuchuMs: Long, val odStartuMs: Long, val tMs: Long)
-data class Biezacy(val nr: Int, val ile: Int, val rodzaj: String, val metry: Double, val czasAktywnyMs: Double, val tempo: Double?, val cel: IntRange?, val zostaloM: Double?, val zostaloMs: Double?, val nastepny: Odcinek?)
+data class Biezacy(val nr: Int, val ile: Int, val rodzaj: String, val metry: Double, val czasAktywnyMs: Double, val tempo: Double?, val cel: IntRange?, val zostaloM: Double?, val zostaloMs: Double?, val nastepny: Odcinek?, val wobecCelu: String?)
 data class OpisPrzerwy(val od: Long, val `do`: Long, val ms: Long, val powod: String, val zegar: String, val metryWLinii: Double?)
 data class Tempa(val chwilowe: Double?, val wygladzone: Double?, val ostatniKilometr: Double?, val okrazenie: Double?, val wRuchu: Double?, val zPomiaru: Double?)
 data class Luki(val razem: Int, val szacowane: Int, val bezSzacunku: Int, val przeskoki: Int)
@@ -664,8 +664,10 @@ class Silnik {
                 o?.let {
                     val dm = lacznie - etapOd.m
                     val da = aktywny - etapOd.a
-                    Biezacy(etap + 1, plan!!.odcinki.size, it.rodzaj, zaokr(dm, 2), da, if (trwa) tempoOkna(etapOd.a)?.let { v -> zaokr(v) } else null, it.tempo,
-                        it.metry?.let { x -> max(0.0, zaokr(x - dm, 2)) }, it.sekundy?.let { x -> max(0.0, x * 1000.0 - da) }, plan!!.odcinki.getOrNull(etap + 1))
+                    val teraz = if (trwa) tempoOkna(etapOd.a) else null
+                    Biezacy(etap + 1, plan!!.odcinki.size, it.rodzaj, zaokr(dm, 2), da, teraz?.let { v -> zaokr(v) }, it.tempo,
+                        it.metry?.let { x -> max(0.0, zaokr(x - dm, 2)) }, it.sekundy?.let { x -> max(0.0, x * 1000.0 - da) }, plan!!.odcinki.getOrNull(etap + 1),
+                        if (teraz == null || it.tempo == null) null else if (teraz < it.tempo.first) "szybciej" else if (teraz > it.tempo.last) "wolniej" else "w-zakresie")
                 },
                 planKoniec, postoj, postojow, Luki(luki, lukiSzacowane, lukiBezSzacunku, przeskoki),
                 Wysokosc(Math.round(wysWzrost + if (wysKier == 1) wysEkstr - wysOd else 0.0), Math.round(wysSpadek + if (wysKier == -1) wysOd - wysEkstr else 0.0), if (wysProbek == 0) "brak" else if (wysProbek >= .8 * lPrzyjete) "dobra" else "ograniczona"),

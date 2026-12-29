@@ -1,0 +1,29 @@
+/* Dodatki do run.css z NR-03. Wygląd należy do Astry Cloud II, tutaj są tylko stany prawdziwego pomiaru. */
+[hidden]{display:none!important}
+.sr{top:0}
+main{overflow-wrap:anywhere}
+.track i.d1{flex:1}.track i.d2{flex:2}.track i.d3{flex:3}.track i.d5{flex:5}.track i.d8{flex:8}
+.lista{list-style:none;padding:0;margin:8px 0}
+.lista button{width:100%;justify-content:space-between;text-align:left;margin-top:6px}
+.lista small{display:block;font-weight:400}
+.readout table{margin:0}
+.readout .przewijaj{max-height:38svh;overflow-y:auto}
+td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.big,.num{font-variant-numeric:tabular-nums}
+.puste{color:var(--mid);text-align:center;padding:18px 0}
+.dwa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dwa .cta{grid-column:span 2}
+details{border-block:1px solid var(--line);margin:12px 0;padding:4px 0}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.stan-ok{color:inherit}.uwaga{border-left-color:#d33}
+@media(max-height:680px){
+ .hero{min-height:104px;padding:12px}.hero h1{margin:4px 0;font-size:2rem}.grid{margin:7px 0;gap:6px}.between{margin:4px 0;padding:4px 0}
+ .dock .cta{min-height:52px}.readout .przewijaj{max-height:26svh}.big{font-size:4.6rem}.num{font-size:2.1rem}.pair{margin:4px 0}
+ .stage .notice,.stage p{margin:3px 0;padding-block:6px}.kicker{font-size:.72rem}
+}
+@media(max-height:600px){
+ header{min-height:44px}.hero{min-height:88px;padding:8px 12px}.hero .kicker{display:none}.stage h1{font-size:1.5rem}
+ .big{font-size:3.6rem}.num{font-size:1.75rem}.readout .przewijaj{max-height:19svh}.track{margin:2px 0}
+ .dock{gap:5px}.dock button,.dock .cta{min-height:46px}footer{padding-top:2px}nav{margin-bottom:4px}small,.sub{font-size:.82rem}
+ footer .link.full{margin-top:2px;padding-block:2px}.cta{min-height:50px}
+}
