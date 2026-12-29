@@ -18,7 +18,9 @@ const sql=readFileSync('one/migracja/audyt-licznikow.sql','utf8')
 assert.match(sql,/^begin transaction read only;$/m)
 import {periods,reconcile} from './periods5.mjs'
 const mode=process.argv[3]
-assert.ok(['triple','edit','date'].includes(mode))
+assert.ok(['triple','edit','date','undo','remove'].includes(mode))
+const multi=['triple','undo'].includes(mode)
+let all=false,removed=false
 const who=ath('henryk'),id=uid(990002)
 const body=sql.replace(/^--.*$/gm,'').replace(/^begin transaction read only;$/m,'').replace(/^commit;$/m,'').trim().replace(/;$/,'')
 const s=scena(),katalog=s.nowy()
@@ -36,14 +38,31 @@ async function account(fn){
  try{return await fn(o,sid,()=>o.p.wykonaj(sid,'porownaj',{}),q=>o.historia.polecenie(sid,o.p.kontekst(sid).rewizja,q))}
  finally{o.p.zamknij(sid);db.close();o.zamknij()}
 }
+const balances=()=>pg(`select slug, round(1000*public.akcja_km_okna(id,start,least(koniec,'2026-12-22'::date)))::bigint m from public.akcje where not testowa and wystartowala_at is not null order by slug`).map(x=>[x.slug,Number(x.m)])
+let baseline,closed
+function snapshot(stage){
+ const totals=balances()
+ const frozen=totals.filter(([name])=>name==='mikolajki')
+ assert.equal(frozen.length,1)
+ if(closed)assert.deepEqual(frozen,closed,'zmiana historycznego salda')
+ closed=frozen
+ const counter=totals.find(([name])=>name==='dla-fabianka')[1]
+ const local=periods(action()).total
+ if(baseline===undefined)baseline=counter-local
+ assert.equal(counter-baseline,local,'zmiana poza kontrolowaną osobą')
+ console.log(JSON.stringify({stage,scope:'legacy',totals,local}))
+}
 async function inspect(stage){
- const source=raw(),expected=visible?[want]:[],city=action()
+ snapshot(stage)
+ const source=raw(),expected=all?[
+ [uid(990001),...want.slice(1,5),'biegamy'],want,[uid(990003),...want.slice(1,5),'biegamy']
+ ]:visible?[want]:[],city=action()
  pg(sql)
  const audit=pg('select * from ('+body+') x').find(x=>x.akcja==='dla-fabianka')
  assert.equal(audit.licznik_km,audit.kontrola_km)
  const full=pg("select public.akcja_km_okna(id,start,'2026-12-22',array['"+who+"'::uuid])*1000 m from public.akcje where slug='dla-fabianka'")
  assert.equal(Number(full[0].m),periods(city).total,'Suma dni a pełne okno')
- assert.equal(source.length,mode==='triple'?3:1,'Zniknięcie źródła')
+ assert.equal(source.length,removed?0:multi?3:1,'Zniknięcie źródła')
  assert.deepEqual(action(),city)
  assert.deepEqual(raw(),source)
  const {one,pending}=await account(async(o,sid,read,ask)=>({
@@ -54,7 +73,14 @@ async function inspect(stage){
  const operator=licznik(params()).raport
  const review={copies:operator.nadwyzka,decisions:Object.fromEntries(Object.entries(operator.doDecyzji).map(([k,v])=>[k,v.length]))}
 
- if(blocked)bad++
+ const exactCopies=multi&&!all?8514:0
+ const reportedCopies=Math.round(1000*(review.copies.potwierdzoneKm+review.copies.czekajaKm))
+ const precision=multi&&reportedCopies!==exactCopies
+ const balance={book:'legacy/dla-fabianka',stage,expected:periods(expected).total,raw:periods(source).total,one:check.one.total,action:check.action.total,
+   delta:check.action.delta,unsettled:check.actionVsOne.delta,distribution:check.actionVsOne.differences,exactCopies,reportedCopies,precision,
+   sqlEstimateKm:audit.nadwyzka_km,blocked}
+ console.log(JSON.stringify(balance))
+ if(blocked||precision)bad++
  console.log(JSON.stringify({stage,expected:periods(expected),source,one,city,pending,review,check,blocked,sqlKm:[audit.licznik_km,audit.kontrola_km]}))
 }
 async function migrate(stage){
@@ -65,13 +91,15 @@ async function migrate(stage){
 console.log(JSON.stringify({sha,mode}))
 try{
  if(mode==='date')pg("update public.akcje set start='2025-12-30' where slug='dla-fabianka'")
- const sources=mode==='triple'?['manual','intervals','strava']:['intervals']
+ snapshot('beforeFixture')
+ const sources=multi?['manual','intervals','strava']:['intervals']
  for(const src of sources){
   const n=990001+['manual','intervals','strava'].indexOf(src)
   pg(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id,external_type) values('${uid(n)}','${who}','Tempo',4.257,'00:22:17','${stamp}','2026-12-18T08:30Z','${src}','${src==='manual'?'app':src}','i${n}','Run')`)
  }
+ snapshot('preMigration')
  await migrate('initial')
- if(mode==='triple'){
+ if(multi){
   await account(async(o,sid,read,ask)=>{
    const {lista,wersja}=await ask({typ:'pytania'})
    assert.equal(lista.length,1)
@@ -87,6 +115,28 @@ try{
    for(let i=1;i<=2;i++){pg(alignment);await inspect(policy+i)}
   }
   await migrate('afterExclusion')
+  if(mode==='undo'){
+   for(const count of [3,1]){
+    await account(async(o,sid,read,ask)=>{
+     const {odpowiedzi,wersja}=await ask({typ:'pytania'})
+     assert.equal(odpowiedzi.length,1)
+     const [q]=odpowiedzi
+     const licza=count===3?q.zapisy.map(z=>z.klucz):['stary/'+id]
+     await ask({typ:'powtorzenia',wersja,odpowiedzi:[{nr:q.nr,licza}]})
+    })
+    all=count===3
+    await inspect('decision'+count)
+    for(const n of [1,2]){
+     pg(licznik({...params(),powtorzenia:'wylacz'}).sql)
+     await migrate('round'+count+'-'+n)
+    }
+   }
+  }
+ }else if(mode==='remove'){
+  pg(`delete from public.training_logs where id='${id}'`)
+  removed=true;visible=false
+  await migrate('deleteAtSource')
+  await migrate('repeatDelete')
  }else if(mode==='date'){
   for(const t of ['2026-12-13T21:15Z','2026-11-30T22:15Z','2025-12-31T22:40Z','2026-01-01T10:00Z',stamp]){
    pg(`update public.training_logs set logged_at='${t}' where id='${id}'`)
