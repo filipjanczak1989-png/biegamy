@@ -579,6 +579,13 @@ test('RC1-DUP: ten sam bieg z zegarka i z ręki, zgodny co do metra i sekundy, l
   stary({...bieg,zegarek:true});stary({...bieg,czas:'22:27'})
   const inne=await przejscie()
   assert.deepEqual([await tydzien(inne)-przed,(await pytania(inne)).some(p=>p.dzien==='2026-12-18')],[8514,true])
+  // Wpis zrobiony kwadrans po północy, z datą następnego dnia: bieg zostaje w dniu i tygodniu z zegarka.
+  s.pg.zapytaj(`delete from public.training_logs where id::text >= '${uid(810000)}' and id::text < '${uid(1000000)}'`)
+  const nocny={...bieg,start:chwila('2026-12-17T22:52:00Z')}
+  stary({...nocny,zegarek:true});stary({...nocny,start:chwila('2026-12-17T23:15:00Z')})
+  const nocna=await przejscie()
+  assert.deepEqual([await tydzien(nocna)-przed,await biegi(nocna,chwila('2026-12-17T22:00:00Z'),1)],[4257,[4257]])
+  zgodne(nocna)
   for(const kolejnosc of [[true,false],[false,true]]){
     s.pg.zapytaj(`delete from public.training_logs where id::text >= '${uid(810000)}' and id::text < '${uid(1000000)}'`)
     const bez=await tydzien(await przejscie()),nr=kolejnosc.map(zegarek=>stary({...bieg,zegarek}))[kolejnosc.indexOf(false)],k=await przejscie()

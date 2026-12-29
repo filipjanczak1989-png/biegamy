@@ -68,7 +68,8 @@ export function ulozPytania(db,{org,konto,pary,teraz}){
 // Zapis z zegarka i jego niemal dokładna kopia z ręki. Wszystko inne osoba ocenia bez naszej podpowiedzi.
 function podpowiedz(g){
   const [z,...inne]=g.filter(x=>x.start==='urzadzenie')
-  return g.length===2&&z&&!z.ukryty&&!inne.length&&g.every(x=>x===z||x.start==='dzien'&&wyrazne(x,z))?[glowny(z)]:null
+  const kopia=x=>Math.abs(x.metry-z.metry)<=10&&x.czas>0&&Math.abs(x.czas-z.czas)<=2
+  return z&&(g.length===2||g.every(x=>x===z||kopia(x)))&&!z.ukryty&&!inne.length&&g.every(x=>x===z||x.start==='dzien'&&wyrazne(x,z))?[glowny(z)]:null
 }
 
 // Wpis historii w tej samej postaci i kolejności pól, jaką nada mu następne wczytanie, więc drugi raz nic się nie zmieni.

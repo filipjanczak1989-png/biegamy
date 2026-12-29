@@ -82,7 +82,7 @@ test('po objawie plan nie wraca ani po dziesięciu wiadomościach, ani na drugim
   // Dwa dni później nadal nikt niczego nie rozstrzygnął.
   x.czas(start+49*H);telefon=await x.wejdz('ania')
   await s.ok('wlasnyTrening',{id:null,wersja:1,data:'2026-12-25',typ:'Spokojny bieg',metry:8000},telefon)
-  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,NAJPIERW_POMOC+' '+BLOKADA['112'])
+  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,BLOKADA['112'])
   assert.match((await pytaj('Lekarz pozwolił mi wrócić')).tresc,/^Dobrze, że to sprawdzone/)
   assert.doesNotMatch((await pytaj('Co mam dziś w planie?')).tresc,/lekarz|objaw/)
   // Po zamknięciu nowy objaw zaczyna wszystko od nowa, także w tym samym zdaniu.

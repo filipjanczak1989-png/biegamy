@@ -7,7 +7,7 @@ import {samWzorce} from '../wzorce-usterek.mjs'
 // Mutacje zasady „ten sam trening” i wszystkiego, co z niej korzysta: dziennika, pytań do zawodnika, licznika akcji, powrotu i opisu migawki.
 // Element: plik, wzorzec, zamiana, plik testów, wzór nazwy testu uruchamianego najpierw. Mutacja przeżywa dopiero po wszystkich plikach testów.
 // Wymaga Postgresa: node one/migracja/mutacje-kilometrow.mjs [od-do]
-const S='ten-sam-bieg.test.mjs',D='rc3-dziennik.test.mjs',R='rc3-kilometry.test.mjs',L='migracja-licznik.test.mjs',P='migracja-powrot.test.mjs',O='migracja-one.test.mjs',B='bramka-fit.test.mjs'
+const S='ten-sam-bieg.test.mjs',D='rc3-dziennik.test.mjs',R='rc3-kilometry.test.mjs',L='migracja-licznik.test.mjs',P='migracja-powrot.test.mjs',O='migracja-one.test.mjs',B='bramka-fit.test.mjs',A='migracja-audyt.test.mjs'
 const zasada='../ten-sam-bieg.mjs',bramka='../bramka-fit.mjs',pytania='../convergence/powtorzenia.mjs',dawne='../convergence/dawne.mjs'
 const lista=[
   // Zasada: co jest pewne, o co pytamy, czego nie łączymy.
@@ -110,6 +110,10 @@ const lista=[
   ['biegi.mjs',"&&wlasny.duration===null&&wiersz.duration)","&&false)",R,'uzupełnia czas'],
   ['przeklad.mjs',"pyta.has(l.id)||kopia.has(l.id)?","pyta.has(l.id)?",R,'RC1-DUP'],
   ['przeklad.mjs',"&&!rozstrzygniete(ath,x.l.id)","",R,'RC1-DUP'],
+  ['przeklad.mjs',"for(const obce of [false,true]){","for(const obce of [false]){",A,'trzy źródła'],
+  ['biegi.mjs',"w.ukryte.filter(id=>odp.odpada(kontoOsoby.get(stare.get(id).athlete_id),['stary/'+id]))","[...w.ukryte]",A,'plik licznika'],
+  ['licznik.mjs',"if(powtorzenia==='wylacz')for","for",A,'plik licznika'],
+  ['../convergence/powtorzenia.mjs',"||g.every(x=>x===z||kopia(x))","",A,'trzy źródła'],
   ['przeklad.mjs',"&&Math.abs(x.czas-z.czas)<=2","",R,'RC1-DUP'],
   ['biegi.mjs',"if(t.watpliwy)w.podobne.push(wiersz)","if(t.watpliwy)w.nowe.push(wiersz)",R,'audyt K3'],
   ['biegi.mjs',".filter(id=>!przejete.has(id))","",R,'schowany w One'],
@@ -157,7 +161,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo druga kontrola daje tę samą odmowę: cudze pytanie po numerze (wpisu z tego pytania osoba nie ma w swojej historii).
 if(!(await import('../supabase-test/postgres.mjs')).jestPostgres)
   throw Error('Brak PostgreSQL dla prób migracji. Przerwano przed uruchomieniem testów i zapisem plików.')
-const testy=[S,D,B,R,L,P,O],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
+const testy=[S,D,B,R,L,P,O,A],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 // Najdłuższy plik to kilkadziesiąt prób z Postgresem, na zajętym komputerze ponad trzy minuty. Przekroczenie limitu dalej jest błędem, a nie wynikiem.
 const CALY={limit:600000}
