@@ -13,7 +13,7 @@ function wejdz(w){
     localStorage.setItem('one-konto','telefon')
     localStorage.setItem('one-rola-telefon',JSON.stringify({org:w.org,rola:w.rola}))
     sessionStorage.setItem('one-rola',JSON.stringify({org:w.org,rola:w.rola}))
-    location.replace('/genesis#one')
+    location.replace('/')
   }catch{stan.textContent='Ta przeglądarka nie pozwala niczego zapisać. Wyłącz tryb prywatny i połącz telefon jeszcze raz.'}
 }
 formularz.addEventListener('submit',async e=>{

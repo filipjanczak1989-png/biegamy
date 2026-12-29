@@ -133,7 +133,7 @@ test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
   for(const n of ['proba.py','proba-fit.py'])assert.match(readFileSync(new URL('./convergence/'+n,import.meta.url),'utf8'),/executable_path=os\.environ\.get\('BM_CHROMIUM'\)/)
   assert.match(readFileSync(new URL('./heritage/proba.py',import.meta.url),'utf8'),/shutil\.which\('chromium'\)/,'próba Heritage nadal szuka przeglądarki po nazwie')
   // Bramka wymaga dokładnie tylu czystych prób, ile jest na liście, a każda nazwa prowadzi do pliku, który istnieje.
-  const bramka=60 // pełną listę nazw sprawdza convergence-kandydat.test.mjs
+  const bramka=62 // pełną listę nazw sprawdza convergence-kandydat.test.mjs
   assert.deepEqual([warianty.length,new Set(warianty.map(w=>w.join(' '))).size],[bramka,bramka])
   for(const [,plik] of proby.matchAll(/'(one\/[^']+\.py)'/g))assert.ok(existsSync(new URL('../'+plik,import.meta.url)),plik)
 })

@@ -1,4 +1,5 @@
 import {postac} from './telefon.mjs'
+import {wymowa} from './wymowa.mjs'
 
 // Schematy ruchu obu pozycji z programu mobilności. Nie pobieramy obrazu z kamery.
 function ruch(p,id){
@@ -46,7 +47,7 @@ export function asysta(p,el,sygnal){
   function powiedz(){
     if(!aktywny||sygnal.aborted||!tekst)return
     cisza()
-    const u=new SpeechSynthesisUtterance(tekst)
+    const u=new SpeechSynthesisUtterance(wymowa(tekst))
     zdanie=u
     u.voice=wybrany
     u.lang='pl-PL'

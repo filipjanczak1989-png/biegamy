@@ -15,7 +15,9 @@ const WLASNE={
   'centrum.html':'Centrum odbioru na komputerze Dyrektora, nie ekran produktu',
   'convergence/bez-internetu.html':'strona zapasowa działa bez żadnego dodatkowego pliku',
   'heritage/index.html':'samodzielna gablota Heritage, poza One',
+  'odsluch-wymowy.html':'narzędzie do odsłuchu dla zespołu, otwierane z dysku i nieoddawane przez serwer',
   'heritage/panel-ulicy.html':'samodzielny panel ulicy Heritage, poza One',
+  'zywe/para.html':'strona łączenia telefonu: oddaje ją brama, zanim telefon ma dostęp do jakiegokolwiek pliku One',
   'mirror/index.html':'lokalne stanowisko z własnym serwerem i arkuszem do odczytu z kilku metrów, poza hostem One',
   'world/index.html':'gra we własnej ramce, jej menu dostaje design3/world.css ze składania (skladniki.mjs)'
 }
@@ -58,7 +60,7 @@ test('serwer oddaje arkusz na każdej stronie, po starszych, i komplet plików, 
     assert.doesNotMatch(tresc.toString(),/https?:|\/\/[a-z]/i,a+' nie sięga poza One')
     for(const [,u] of tresc.toString().matchAll(/url\(["']?([^"')]+)["']?\)/g))kolejka.push(new URL(u,'http://one'+a).pathname)
   }
-  const uzywane=readdirSync(TU+'design3',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>/\.(css|mjs|webp|ttf)$/.test(f)&&f!=='world.css')
+  const uzywane=readdirSync(TU+'design3',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>/\.(css|mjs|webp|ttf)$/.test(f)&&f!=='world.css'&&!f.endsWith('.test.mjs'))
   assert.deepEqual([...byly.keys()].filter(a=>a.startsWith('/design3/')).sort(),uzywane.map(f=>'/design3/'+f).sort(),'nie ma pliku, do którego nic nie prowadzi, ani odnośnika bez pliku')
   // Arkusz sprzed aktualizacji nie może zostać w przeglądarce na dobę przy ekranach z nowego wydania. Obraz może.
   const rodzaj={css:'text/css;charset=utf-8',mjs:'text/javascript;charset=utf-8',webp:'image/webp',ttf:'font/ttf'}

@@ -1,3 +1,4 @@
+import {poraDnia,powitanieDnia} from './polski.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
 import {el,ikona,rysuj} from './signature.mjs'
 import {dzienPl,km,czas,opis} from './widok-planu.mjs'
@@ -293,19 +294,24 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const kolejny=jutro>t.do?await api('tydzienPlanu',{od:jutro}):t
    const startDzis=st.starty.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
    const teraz=()=>new Date(Number(document.documentElement.dataset.director)||Date.now())
-   const godzina=Number(teraz().toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
-   const pora=godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
    const [tytul,opisDnia,akcja,n,etap]=dzisiaj({t,tr,startDzis})
    const wynik=etap==='wynik',poczatek=etap==='poczatek'
    const gora=el(widok,'div','','pf-row')
-   el(gora,'h1',pora==='Wieczór'?'Dobry wieczór':'Dzień dobry')
+   const powitanie=el(gora,'h1',powitanieDnia(teraz().getTime()))
    el(gora,'span',dzienPl(dzien))
    powrotZWorld(widok)
    // Serwer wyznacza dzień planu. Zegar urządzenia jedynie sygnalizuje przejście północy.
    const dataLokalna=()=>teraz().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
    const otwarto=dataLokalna()
+   let odswiezono=false
    const sprawdzDzien=()=>{
-     if(document.hidden||ekran.zycie.aborted||otwarto===dataLokalna()||widok.querySelector('[data-nowy-dzien]'))return
+     if(document.hidden||ekran.zycie.aborted)return
+     // Karta otwarta od rana wieczorem mówi „Dobry wieczór”.
+     const teraznizej=powitanieDnia(teraz().getTime())
+     if(powitanie.textContent!==teraznizej)powitanie.textContent=teraznizej
+     if(otwarto===dataLokalna()||widok.querySelector('[data-nowy-dzien]'))return
+     // Po północy i po przebudzeniu telefonu ekran sam przechodzi na nowy dzień. Otwarty formularz ma pierwszeństwo: wtedy tylko o tym mówimy.
+     if(!document.querySelector('dialog[open]')&&navigator.onLine!==false&&!odswiezono){odswiezono=true;return void idz(DOM)}
      const komunikat=el(widok,'div','','pf-start')
      komunikat.dataset.nowyDzien=''
      komunikat.setAttribute('role','status')
@@ -375,7 +381,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const planJutra=kolejny?.jednostki.filter(j=>j.data===jutro)??[]
    const jutroTekst=!kolejny?'Sprawdź plan':planJutra.length?planJutra.map(j=>j.stan==='odpoczynek'?'Odpoczynek':opis(j).split(' · ').slice(0,2).join(' · ')).join(' + '):'Bez planu'
    const jutroBtn=btn(widok,'Jutro · '+jutroTekst+' →',()=>{root.pf.dzienNaStart=true;return idz(PLAN,jutro)},'pf-next')
-   if(pora==='Wieczór'||wynik)jutroBtn.classList.add('pf-evening')
+   if(['Wieczór','Noc'].includes(poraDnia(teraz().getTime()))||wynik)jutroBtn.classList.add('pf-evening')
    const inne=t.jednostki.filter(x=>x.data===dzien)
    if(inne.length>1)for(const j of inne)el(hero,'p',opis(j)+' · '+j.stan)
    grid.append(jutroBtn)

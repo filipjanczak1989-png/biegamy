@@ -16,12 +16,19 @@ test('poza ten komputer brama wychodzi tylko na jawnie wskazany adres domowy',()
   assert.deepEqual(adresNasluchu({adres:'192.168.1.20',port:8443},'192.168.1.20'),{adres:'192.168.1.20',port:8443})
   for(const [n,zgoda] of [[{adres:'192.168.1.20'},undefined],[{adres:'192.168.1.20'},'192.168.1.21'],[{adres:'0.0.0.0'},'0.0.0.0'],[{adres:'83.12.4.5'},'83.12.4.5'],[{adres:'127.0.0.1',port:80}]])assert.throws(()=>adresNasluchu(n,zgoda))
 })
-test('dwa telefony, dwie osoby: żadnych haseł, obce konto odcięte, odwołanie i ponowne uruchomienie',{skip:!maOpenssl()&&'brak openssl',timeout:180000},async t=>{
-  const katalog=mkdtempSync(join(tmpdir(),'brama-'))
-  t.after(()=>rmSync(katalog,{recursive:true,force:true}))
-  const dir=join(katalog,'studio'),tlsDir=certyfikatProbny(join(katalog,'tls'))
-  const b=spawnSync(process.execPath,['--no-warnings','--import=./one/product-first/para.mjs',join(KORZEN,'one/zywe/zbuduj.mjs'),dir,'--director'],{cwd:KORZEN,encoding:'utf8',timeout:120000})
-  assert.equal(b.status,0,b.stderr)
+// Studio powstaje osobno, z własnym limitem. Na wolniejszym komputerze z Windows trwa to ponad cztery minuty (pomiar Astry Lokalnej na 37527cd3: 259 s),
+// a mierzymy bramę, nie budowę historii.
+let katalog,dir,tlsDir
+const bezNarzedzi=!maOpenssl()&&'brak openssl'
+test('przygotowanie: osobne studio i certyfikat na czas próby',{skip:bezNarzedzi,timeout:600000},()=>{
+  katalog=mkdtempSync(join(tmpdir(),'brama-'))
+  dir=join(katalog,'studio')
+  tlsDir=certyfikatProbny(join(katalog,'tls'))
+  const b=spawnSync(process.execPath,['--no-warnings','--import=./one/product-first/para.mjs',join(KORZEN,'one/zywe/zbuduj.mjs'),dir,'--director'],{cwd:KORZEN,encoding:'utf8',timeout:540000})
+  assert.equal(b.status,0,b.stderr||String(b.error))
+})
+test.after(()=>{if(katalog)rmSync(katalog,{recursive:true,force:true})})
+test('dwa telefony, dwie osoby: żadnych haseł, obce konto odcięte, odwołanie i ponowne uruchomienie',{skip:bezNarzedzi,timeout:120000},async t=>{
   const stare={argv:process.argv.slice(),alpha:process.env.BM_ONE_ALPHA}
   process.argv.push('--director')
   // Numer Git jest tu zmyślony: próba dotyczy bramy, a nie dopuszczenia wydania.

@@ -1,3 +1,4 @@
+import {naEkran} from './polski.mjs'
 import {obraz as medalOne} from './miasto/medal.mjs'
 import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
 import {edytujFit,samodzielnyGpx} from './widok-fit.mjs'
@@ -793,7 +794,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           const pole=el(siatka,'button',String(i+1)+(x.ile?' •':''))
           pole.type='button'
           pole.dataset.dzien=x.data
-          pole.setAttribute('aria-label',x.data+' · liczba biegów '+x.ile)
+          pole.setAttribute('aria-label',naEkran(x.data)+' · liczba biegów '+x.ile)
           pole.setAttribute('aria-pressed','false')
           if(!i)pole.style.gridColumnStart=String(m.odstep+1)
           pole.onclick=()=>filtruj(x.data)
