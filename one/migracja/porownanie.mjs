@@ -15,10 +15,10 @@ import {MIGRACJA_DOZWOLONA} from './decyzje.mjs'
 // Pola treningu, których przejście nie zabiera. Decyzja przy każdym: czyje to dane i co z nimi zrobić.
 export const POMIJANE=Object.freeze({
   comment:{nazwa:'notatka po treningu',grupa:'zdrowie i samopoczucie',odzysk:'nie'},feel:{nazwa:'samopoczucie',grupa:'zdrowie i samopoczucie',odzysk:'nie'},
-  coach_comment:{nazwa:'odpowiedź trenera',grupa:'zdrowie i samopoczucie',odzysk:'nie'},casual_effort:{nazwa:'odczuwany wysiłek',grupa:'zdrowie i samopoczucie',odzysk:'nie'},
+  coach_comment:{nazwa:'odpowiedź trenera',grupa:'zdrowie i samopoczucie',odzysk:'nie'},
   heart_rate:{nazwa:'tętno',grupa:'zdrowie i samopoczucie',odzysk:'z zegarka'},calories:{nazwa:'kalorie',grupa:'zdrowie i samopoczucie',odzysk:'z zegarka'},
   attachment_url:{nazwa:'załącznik',grupa:'plik osoby',odzysk:'nie'},splits:{nazwa:'międzyczasy',grupa:'przebieg treningu',odzysk:'z zegarka'},details:{nazwa:'szczegóły',grupa:'przebieg treningu',odzysk:'z zegarka'},
-  cadence:{nazwa:'kadencja',grupa:'przebieg treningu',odzysk:'z zegarka'},strava_link:{nazwa:'link do Stravy',grupa:'link osoby',odzysk:'nie'}})
+  cadence:{nazwa:'kadencja',grupa:'przebieg treningu',odzysk:'z zegarka'}})
 export const zrodloWpisu=l=>/strava/i.test((l.source??'')+' '+(l.external_source??''))?'Strava':l.source==='intervals'||l.external_source==='intervals'?'zegarek':'wpis ręczny'
 // Same liczby, bez treści. Zapytanie idzie do starej bazy osobno i nie zostawia śladu ani w paczce, ani w One: już to, że ktoś notuje
 // samopoczucie, jest informacją o nim.

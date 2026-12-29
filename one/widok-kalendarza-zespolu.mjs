@@ -3,7 +3,11 @@ import {csv,pobierz} from './eksport.mjs'
 // Tydzień, dwa albo cztery tygodnie wielu osób na jednym ekranie. Kliknięcie w osobę otwiera jej plan. Dane i zgody jak na ekranie osoby.
 const pon=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7))
 const ZNAK={wykonany:'✓',niewykonany:'✕','brak danych':'?',zaplanowany:'','poza planem':'+',odpoczynek:''},SLOWO={wykonany:'zrobiony',niewykonany:'niezrobiony','brak danych':'bez danych o wykonaniu',zaplanowany:'w planie','poza planem':'poza planem',odpoczynek:'dzień wolny'}
-const krotko=j=>j.metry?km(j.metry):j.sekundy?czas(j.sekundy):j.typ
+// Przy zrobionym treningu stoi to, co naprawdę zrobiono. Plan zostaje obok tylko wtedy, gdy wyszło inaczej.
+const miara=j=>j.metry?km(j.metry):j.sekundy?czas(j.sekundy):j.typ
+const inaczej=j=>j.wykonano&&(j.metry?j.wykonano.metry!==j.metry:j.sekundy?j.wykonano.sekundy!==j.sekundy:false)
+const zrobione=j=>j.metry&&j.wykonano.metry?km(j.wykonano.metry):j.wykonano.sekundy?czas(j.wykonano.sekundy):miara(j)
+const krotko=j=>inaczej(j)?zrobione(j)+' / plan '+miara(j):miara(j)
 export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz){
   const m=el(root,'section')
   m.dataset.blok='kalendarz-zespolu'

@@ -65,9 +65,9 @@ export function czytajMiesiac(tekst){
   return m&&n>=1&&n<=12?m[2]+'-'+dwa(n):''
 }
 export const RODZAJE={
-  date:{czytaj:czytajDzien,pokaz:dzienKrotko,wzor:'dd.mm.rrrr',blad:'Wpisz dzień, miesiąc i rok, na przykład 28.12.2026.',przycisk:'Wybierz dzień z kalendarza',granica:dzienKrotko},
+  date:{czytaj:czytajDzien,pokaz:dzienKrotko,wzor:'dd.mm.rrrr',blad:'Wpisz dzień, miesiąc i rok, na przykład 28.12.2026.',przycisk:'Otwórz kalendarz',granica:dzienKrotko},
   time:{czytaj:czytajGodzine,pokaz:t=>t.slice(0,5),wzor:'gg:mm',blad:'Wpisz godzinę od 00:00 do 23:59, na przykład 18:30.',granica:t=>t.slice(0,5)},
-  month:{czytaj:czytajMiesiac,pokaz:miesiacSlownie,wzor:'mm.rrrr',blad:'Wpisz miesiąc i rok, na przykład 12.2026.',przycisk:'Wybierz miesiąc',granica:miesiacSlownie}
+  month:{czytaj:czytajMiesiac,pokaz:miesiacSlownie,wzor:'mm.rrrr',blad:'Wpisz miesiąc i rok, na przykład 12.2026.',przycisk:'Otwórz kalendarz',granica:miesiacSlownie}
 }
 // Pusty tekst oznacza, że wszystko się zgadza.
 export function uwaga(rodzaj,wpisane,{wymagane=false,min='',max=''}={}){

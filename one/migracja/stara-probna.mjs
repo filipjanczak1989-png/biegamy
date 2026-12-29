@@ -9,7 +9,7 @@ const DOBA=86400000,H=3600000
 const TYPY={uuid:/(^|_)id$|^(kto|komu|konto_id)$/,timestamptz:/(_at|_until)$|^(logged_at|utworzono|rozpatrzono|koniec_at)$/,
   date:/^(date|data|start|koniec|dzien_od|dzien_do|wynik_do|zalicz_do|target_date|target_race_date|start_date|end_date)$/,
   numeric:/_km$|^(dystans_km|elevation_gain|challenger_score|opponent_score|cel_km|prog_km)$/,
-  integer:/_year$|_min$|_s$|^(numer|day_of_week|week_number|weeks_count|total_workouts|stawka_gr|cap_km_doba|duration_days|rowerzysta|calories|hr_max)$/,boolean:/^(active|is_public|testowa|is_resolved)$/}
+  integer:/_year$|_min$|_s$|^(numer|day_of_week|week_number|weeks_count|total_workouts|stawka_gr|cap_km_doba|duration_days|rowerzysta|calories|hr_max)$/,boolean:/^(active|is_public|testowa|is_resolved|casual_effort)$/}
 const WYJATKI={'training_logs.external_id':'text','achievements.badge_id':'text','akcja_biegi.dystanse_km':'integer[]','trainings.steps':'jsonb','akcje.konta_testowe':'uuid[]','akcje.wyprawa_athlete_ids':'uuid[]',
   'akcje.cap_km_doba_wyprawa':'integer','spolecznosc_brawa.id':'bigint generated always as identity','duels.challenger_score':'numeric','training_logs.training_id':'uuid','races.added_by':'uuid','training_logs.heart_rate':'integer'}
 const typ=(t,k)=>WYJATKI[t+'.'+k]??Object.entries(TYPY).find(([,w])=>w.test(k))?.[0]??'text'

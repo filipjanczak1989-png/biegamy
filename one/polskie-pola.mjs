@@ -116,6 +116,12 @@ function podlacz(zrodlo){
     for(const l of document.querySelectorAll('label[for="'+CSS.escape(zrodlo.id)+'"]'))l.htmlFor=widoczne.id=zrodlo.id+'-pl'
   }
   pudlo.append(widoczne)
+  // Pole stoi w etykiecie razem z przyciskiem kalendarza. Czytnik ekranu ma przeczytać samą nazwę pola, a nie obie naraz.
+  const nazwij=()=>{
+    const l=zrodlo.hasAttribute('aria-label')||zrodlo.hasAttribute('aria-labelledby')?null:pudlo.closest('label')
+    const n=l&&[...l.childNodes].filter(w=>w!==pudlo&&!w.contains(pudlo)).map(w=>w.textContent).join(' ').replace(/\s+/g,' ').trim()
+    if(n)widoczne.setAttribute('aria-label',n)
+  }
   const wartosc=()=>wlasciwosc.get.call(zrodlo)
   let moje=false
   const odswiez=()=>{if(!moje&&(document.activeElement!==widoczne||r.czytaj(widoczne.value)!==wartosc()))widoczne.value=wartosc()?r.pokaz(wartosc()):''}
@@ -143,6 +149,11 @@ function podlacz(zrodlo){
   Object.assign(zrodlo,{tabIndex:-1})
   zrodlo.setAttribute('aria-hidden','true')
   Object.defineProperty(zrodlo,'value',{configurable:true,enumerable:true,get:wartosc,set(v){wlasciwosc.set.call(zrodlo,v);odswiez();sprawdz()}})
+  // Kod, który wypełnia pierwsze pole formularza zapisem komputera, trafia na pole widoczne. Ma zmienić to samo, co zmieniłby w polu przeglądarki.
+  Object.defineProperty(widoczne,'value',{configurable:true,enumerable:true,get:()=>wlasciwosc.get.call(widoczne),set(v){
+    if(ZAPIS.test(v)&&r.czytaj(v)===v){wlasciwosc.set.call(zrodlo,v);v=r.pokaz(v)}
+    wlasciwosc.set.call(widoczne,v)
+  }})
   zrodlo.focus=o=>widoczne.focus(o)
   zrodlo.select=()=>widoczne.select()
   zrodlo.scrollIntoView=o=>pudlo.scrollIntoView(o)
@@ -162,7 +173,8 @@ function podlacz(zrodlo){
       else if(rodzaj==='date'&&/^\d{8}$/.test(t))widoczne.value=t.slice(0,2)+'.'+t.slice(2,4)+'.'+t.slice(4)
     }
     sprawdz()
-    ustaw(r.czytaj(widoczne.value))
+    const v=r.czytaj(widoczne.value)
+    if(!e.isTrusted&&v===wartosc()){moje=true;try{zdarzenie('input')}finally{moje=false}}else ustaw(v)
   })
   widoczne.addEventListener('change',e=>{
     e.stopPropagation()
@@ -170,16 +182,19 @@ function podlacz(zrodlo){
     if(v)widoczne.value=r.pokaz(v)
     sprawdz()
     ustaw(v)
-    if(przed!==wartosc()){przed=wartosc();moje=!v;try{zdarzenie('change')}finally{moje=false}}
+    if(!e.isTrusted||przed!==wartosc()){przed=wartosc();moje=!v;try{zdarzenie('change')}finally{moje=false}}
   })
   // Dotknięcie wypełnionego pola zaznacza całość: nowa godzina zastępuje dawną, zamiast się do niej dopisywać.
+  widoczne.addEventListener('focus',nazwij)
   widoczne.addEventListener('focus',()=>setTimeout(()=>document.activeElement===widoczne&&widoczne.select()))
   new MutationObserver(dostepnosc).observe(zrodlo,{attributes:true,attributeFilter:['disabled','readonly','required']})
+  nazwij()
   dostepnosc()
   odswiez()
   sprawdz()
   if(mialFokus)widoczne.focus({preventScroll:true})
 }
+const ZAPIS=/^\d{4}-\d\d(?:-\d\d)?$/
 const SZUKAJ='input[type=date],input[type=time],input[type=month]'
 const przejrzyj=w=>{if(w.nodeType!==1)return;if(w.matches(SZUKAJ))podlacz(w);for(const p of w.querySelectorAll(SZUKAJ))podlacz(p)}
 if(!globalThis.__poPolsku){

@@ -7,6 +7,7 @@ const czas=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padSt
 const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min/km'
 const srednieTempo=(sekundy,metry)=>tempo(Math.round(sekundy*1000/metry))
 export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie}){
+  const beta=!!globalThis.document?.documentElement?.hasAttribute?.('data-beta')
   const pole=el(d,'details','','reczny')
   pole.dataset.wpis='bieg'
   el(pole,'summary','Dodaj bieg ręcznie')
@@ -35,7 +36,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   rodzaj.dataset.pole='rodzaj'
   for(const [wartosc,nazwa] of [['','Z planu albo dopiszę później'],...BIEGI.map(x=>[x,x])])el(rodzaj,'option',nazwa).value=wartosc
   // Kalkulator trzech wartości pokazuje tempo sam.
-  if(d.classList?.contains('pf-add')&&!globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+  if(d.classList?.contains('pf-add')&&!beta){
     const wynik=el(r,'output','','dr-tempo')
     r.addEventListener('input',()=>{
       const czas=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
@@ -78,7 +79,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   }
   const decyzja=el(pole,'div')
   decyzja.setAttribute('aria-live','polite')
-  if(globalThis.document?.querySelector?.('meta[name=one-ocr-lab]'))kalk=kalkulator({r,pole,el,min,sek,dystans,decyzja})
+  if(beta)kalk=kalkulator({r,pole,el,min,sek,dystans,decyzja})
   r.oninput=()=>decyzja.replaceChildren()
   przycisk(r,'Sprawdź bieg',()=>{
     decyzja.replaceChildren()
@@ -91,7 +92,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
     if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
     if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
-    el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+    el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
     if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
@@ -141,7 +142,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           }
           wynik('potwierdzono')
           await zamknijSzkic?.()
-          const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)).catch(()=>null)
+          const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           await odswiez()
           const miejsce=poZapisie?poZapisie():d
@@ -154,7 +155,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
             }
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
             if(miejsce.closest('main')?.pf)el(podsumowanie,'small','Bieg jest w dzienniku. Możesz zamknąć kartę. Dodatkową ocenę zapisz osobno.')
-            el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+metry+' m · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
+            el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+srednieTempo(czasBiegu,metry))
             const pf=miejsce.closest('main')?.pf
             przycisk(podsumowanie,'Analiza treningu',()=>{
               if(!pf||!w.id)return idz('Forma i analiza')

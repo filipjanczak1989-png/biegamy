@@ -8,7 +8,9 @@ const POWODY_PLANU={'bez-miary':'Bez dystansu i czasu, dlatego nie ma go w kalen
 const AUTORZY={trener:'Plan od trenera','własny':'Twój plan',generator:'Plan z generatora'},DNI=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']
 const dzienPlanu=d=>[d.data??DNI[d.dzien],d.tytul,d.typ,km(d.metry),d.minuty&&d.minuty+' min',d.tempo&&d.tempo+' min/km',d.opis].filter(Boolean).join(' · ')
 const kto=od=>od==='ja'?'Ty':od==='trener'?'Trener':od
-const rozmowa=w=>[[w.kiedy,kto(w.od)+(w.z&&w.od==='ja'?' do '+w.z:'')],[w.tresc]]
+// Nagranie i zdjęcie zostały w BiegaMy.run. Mówimy, co tu było, zamiast pokazywać znaczniki strony albo pusty wpis.
+const plik=w=>({'głosowa':'Wiadomość głosowa'+(w.sekundy?' · '+w.sekundy+' s':'')+'. Nagranie zostało w BiegaMy.run.','zdjęcie':(w.plikow>1?'Zdjęcia: '+w.plikow+'. Zostały':'Zdjęcie. Zostało')+' w BiegaMy.run.',GIF:'GIF z BiegaMy.run.','cofnięta':'Wiadomość cofnięta.'})[w.rodzaj]
+const rozmowa=w=>[[w.kiedy,kto(w.od)+(w.z&&w.od==='ja'?' do '+w.z:'')],[w.tresc,plik(w)]]
 // Każdy rodzaj to pierwsza linia i kolejne pod nią. Puste pola znikają. Notatki przy treningu ma tylko historia wczytana, zanim One pytał o zgodę.
 const zdania={
   trening:w=>[[w.dzien,w.typ,km(w.metry),zegar(w.czas)||w.zapisanyCzas,w.urzadzenie],[w.komentarz&&'Twój komentarz: '+w.komentarz,w.trener&&'Trener: '+w.trener,w.brawa&&'Brawa: '+w.brawa,POWODY[w.powod]]],
@@ -16,7 +18,7 @@ const zdania={
   wynik:w=>[[w.dzien,w.nazwa,km(w.metry),zegar(w.oficjalny??w.czas)],[w.miejsce,w.oficjalny&&'Czas potwierdzony przez organizatora']],
   start:w=>[[w.dzien,w.nazwa,km(w.przebiegnieto??w.metry),zegar(w.czas)],[w.numer&&'Numer startowy '+w.numer]],
   zapis:w=>[[w.dzien,w.nazwa,km(w.metry)],[]],
-  cel:w=>[[w.data??'Bez daty',w.nazwa],[]],
+  cel:w=>[[w.data??'Bez daty',w.nazwa,w.miejsce],[]],
   rekord:w=>[[w.dystans,w.wynik,w.rok],[]],
   akcja:w=>[[w.dzien,w.nazwa,km(w.metry)],[w.start&&'Biegłeś lub biegłaś w tej akcji',w.stawka&&'Deklaracja '+(w.stawka/100).toLocaleString('pl-PL',{minimumFractionDigits:2})+' zł za kilometr']],
   odznaka:w=>[[w.dzien,slowami(w.odznaka)],[]],

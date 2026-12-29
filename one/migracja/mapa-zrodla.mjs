@@ -7,7 +7,8 @@
 //   technika  pamięć podręczna, licznik albo dziennik techniczny
 //   sekret    nigdy nie opuszcza starej bazy, w żadnej postaci
 // 2: notatki po treningach i odpowiedzi trenera na nie zostają w starej bazie. Paczki z wcześniejszej mapy One nie wczyta.
-export const WERSJA_MAPY_ZRODLA=2
+// 3: przy treningu wychodzi znacznik startu treningowego i własny odnośnik osoby. Żadne z nich nie mówi o zdrowiu.
+export const WERSJA_MAPY_ZRODLA=3
 const slowa=s=>s.trim().split(/\s+/)
 const wychodzi=(los,klucz,kolumny,pomijane={})=>Object.freeze({los,klucz:slowa(klucz),kolumny:slowa(kolumny),
   pomijane:Object.fromEntries(Object.entries(pomijane).flatMap(([powod,lista])=>slowa(lista).map(k=>[k,powod])))})
@@ -15,7 +16,7 @@ const bez=(los,powod)=>Object.freeze({los,powod})
 
 const ZDROWIE='dane o zdrowiu: czekają na osobną zgodę osoby',KONTAKT='One nie zbiera tych danych',LOGOWANIE='zostaje w logowaniu BiegaMy.run',
   USTAWIENIA='ustawienie starej aplikacji',Z_ZEGARKA='One pobierze to ponownie z zegarka',WYGLAD='grafika starej aplikacji',MODEL='tekst napisany przez model',
-  OCENA='ślad pracy moderatora',TECHNIKA='pole techniczne',CUDZE='dane dziecka albo osoby bez konta',PIENIADZE='rozliczenia zostają u organizatora'
+  OCENA='ślad pracy moderatora',PLIK='prywatny plik osoby: zostaje u źródła do osobnej decyzji',TECHNIKA='pole techniczne',CUDZE='dane dziecka albo osoby bez konta',PIENIADZE='rozliczenia zostają u organizatora'
 
 export const TABELE=Object.freeze({
   // Kto jest kim.
@@ -36,9 +37,9 @@ export const TABELE=Object.freeze({
   blokady:wychodzi('one','blokujacy_id zablokowany_id','blokujacy_id zablokowany_id created_at'),
   // Treningi i plany. Notatka po treningu i odpowiedź trenera na nią mówią o samopoczuciu, więc zostają razem z nim.
   training_logs:wychodzi('one','id',`id athlete_id training_type distance_km duration pace elevation_gain logged_at created_at source external_source external_id
-    external_type planned_training_id icu_zrodlo icu_urzadzenie`,{
-    [ZDROWIE]:'heart_rate feel comment coach_comment casual_effort calories attachment_url',
-    [Z_ZEGARKA]:'cadence icu_load icu_intensity icu_stream_types icu_trainer gap_pace strava_link splits details',
+    external_type planned_training_id icu_zrodlo icu_urzadzenie casual_effort strava_link`,{
+    [ZDROWIE]:'heart_rate feel comment coach_comment calories',[PLIK]:'attachment_url',
+    [Z_ZEGARKA]:'cadence icu_load icu_intensity icu_stream_types icu_trainer gap_pace splits details',
     [WYGLAD]:'card_bg_url coach_gif',[TECHNIKA]:'read_by_coach training_id updated_at'}),
   trainings:wychodzi('one','id','id athlete_id coach_id date type distance_km duration_min pace heart_rate description notes steps status plan_source created_at',{
     [TECHNIKA]:'exercise_ref steps_version updated_at'}),
@@ -65,7 +66,7 @@ export const TABELE=Object.freeze({
   wpisy:wychodzi('one','id','id athlete_id tresc zdjecie_sciezka zdjecie_status created_at ukryty_at',{[OCENA]:'zdjecie_ocenil zdjecie_ocena_at'}),
   wpisy_komentarze:wychodzi('one','id','id wpis_id athlete_id tresc created_at ukryty_at'),
   spolecznosc_brawa:wychodzi('one','id','id kto komu klucz utworzono'),
-  messages:wychodzi('historia','id','id athlete_id sender body sent_at',{[TECHNIKA]:'read created_at updated_at',[WYGLAD]:'attachments'}),
+  messages:wychodzi('historia','id','id athlete_id sender body sent_at',{[TECHNIKA]:'read created_at updated_at',[PLIK]:'attachments'}),
   peer_messages:wychodzi('historia','id','id from_id to_id body sent_at',{[TECHNIKA]:'read'}),
   log_comments:wychodzi('historia','id','id log_id athlete_id body created_at'),
   log_reactions:wychodzi('historia','log_id athlete_id reaction_type','log_id athlete_id reaction_type',{[TECHNIKA]:'id created_at'}),

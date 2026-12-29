@@ -26,3 +26,12 @@ P0: utrata danych, cudze dane albo zagrożenie zdrowia. P1: blokuje codzienne u�
 | TEST-01 | P2 | naprawione po kandydacie, wejdzie do 1.3.1 | Cztery celowe usterki w rozmowie nie były wykrywane. Jedna wyłączała ochronę po objawie na drugim urządzeniu. Aplikacja działa tam poprawnie, brakowało testu. Druga wskazała WIE-01, a dwie dotyczyły zbędnego kodu | Klaudiusz I | `mutacje-wieslawa.mjs` |
 | HOST-01 | P2 | otwarte | Nadzór serwera raz na siedem przebiegów testu odpowiedział „uwaga” tuż po starcie. Prawdopodobna przyczyna: chwilowe opóźnienie powolnej maszyny. Nie odtworzyło się w sześciu próbach pod obciążeniem | Klaudiusz I | GitHub Actions 52380623157, regresja +106 h |
 | GC-08 | P2 | otwarte, decyzja Dyrektora | Czy bieg należy do osoby, czy do organizacji | Dyrektor | |
+| RC2-12 | P1 | naprawione po stronie aplikacji, Windows niesprawdzony | Cały ekran gasł, gdy system zgłosił „okno zasłonięte”, choć człowiek na nie patrzył | Klaudiusz I, pomiar Astra Lokalna | `convergence/proba-migania.py` |
+| RC1-STRAVA | P1 | czeka na decyzję Dyrektora | Treningi ze źródłem Strava po przejściu nie liczą się osobie do niczego. Wariant prywatny jest gotowy i sprawdzony | Dyrektor | `migracja-porownanie.test.mjs` |
+| RC1-ZDROWIE | P1 | czeka na treść zgody | Notatki, samopoczucie, ręczne tętno i kalorie, dawna historia żywienia nie przechodzą. Wpisanych z ręki nie da się pobrać drugi raz | Dyrektor, prawnik | `migracja/porownanie.mjs` |
+| RC1-PLIKI | P2 | czeka na decyzję Dyrektora | Zdjęcia przy treningach i nagrania z rozmów zostają w starej bazie | Dyrektor | `migracja/wiadomosc.mjs` |
+| RC2-01 do 07, S28, RD-OFFLINE-01 | P1 | naprawione, czeka na odbiór | Opis w `TASKS.md` | Klaudiusz I | `integralnosc-sportowa.test.mjs`, `migracja-porownanie.test.mjs`, próba `offline` |
+| WYM-01 | P2 | otwarte | World nie korzysta ze wspólnej wymowy, bo jego pliki są zamrożone | właściciel World | `dokumenty/WYMOWA.md` |
+| WIE-02 | P2 | otwarte | Po ponownym uruchomieniu serwera Wiesław nie pamięta, że przed chwilą ostrzegał o zdrowiu | Klaudiusz I | `czeslaw/alarmy.mjs` |
+| PWA-02 | P2 | znane zachowanie | Strona „bez internetu” z nowego wydania czeka na zamknięcie wszystkich okien One, czasem do drugiego otwarcia | Klaudiusz I | `alpha/mobile/proba-wydan.py` |
+| SZK-02 | P2 | otwarte | Szkic biegu nie pamięta wpisanego tempa i odcinków | Astra Cloud III | `wpis-biegu.mjs` |

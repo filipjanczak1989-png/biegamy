@@ -15,7 +15,7 @@ const lista=[
   ["operacje-planu.mjs","dawne:trener?[]:dawne(p,s)","dawne:dawne(p,s)",O],
   ["teczka.mjs","filter(w=>!trener||w.odbiorca===dla)","filter(()=>true)",T],
   ["teczka.mjs","      wymagaj((byl?.wersja??0)===q.wersja,409)\n","",T],
-  ["teczka.mjs","if(!byl&&q.rodzaj==='szczegoly')wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.id),404)","",T],
+  ["teczka.mjs","if(!byl&&['szczegoly','link'].includes(q.rodzaj))wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.id),404)","",T],
   ["sprzet.mjs","    if(k.length===1)wynik.push(k[0])","    if(k.length)wynik.push(k[0])",T],
   ["sprzet.mjs","    if(w.metry==null)o.bezDystansu++\n","",T],
   ["sprzet.mjs","x.poczatek+x.korekta+o.metry","x.poczatek+o.metry",T],

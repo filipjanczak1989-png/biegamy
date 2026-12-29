@@ -171,7 +171,7 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
     if(process.argv.includes('--generator')){
       await otworz(id)
       await klik('Generator planu')
-      await js("(()=>{const r=document.querySelector('main .wiersz');[...r.querySelectorAll('select,input')].forEach((p,i)=>p.value=['10k','4','2027-03-21','5:00','30','','0'][i])})()")
+      await js("(()=>{const r=document.querySelector('main .wiersz');[...r.querySelectorAll('select,input:not([aria-hidden])')].forEach((p,i)=>p.value=['10k','4','2027-03-21','5:00','30','','0'][i])})()")
       await klik('Ułóż plan')
       await zawiera('Tydzień 12')
       assert.ok(await js("JSON.parse(decodeURIComponent(document.querySelector('main a[download]').href.split(',')[1])).treningi.length>=70"))

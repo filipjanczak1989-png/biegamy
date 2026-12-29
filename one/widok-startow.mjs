@@ -112,7 +112,7 @@ export async function widokStatystyk(cel,{root,el,przycisk,lista,api}){
   if(x.bezWyniku)el(b,'p','Minione starty bez wpisanego wyniku · '+x.bezWyniku,'uwaga')
   if(x.rekordy.length){
     el(b,'h3','Rekordy życiowe')
-    const r=el(b,'div','','zapis'),SKAD={zawody:'wynik z zawodów',dziennik:'bieg z dziennika',wpisany:'wpisany ręcznie'}
+    const r=el(b,'div','','zapis'),SKAD={zawody:'wynik z zawodów',dziennik:'bieg z dziennika',wpisany:'wpisany ręcznie',odcinek:'odcinek treningu'}
     r.dataset.rekordyZyciowe=''
     for(const w of x.rekordy){const l=el(r,'div','','linia');el(l,'b',w.dystans+' · '+czas(w.czas));el(l,'span',[SKAD[w.skad],w.nazwa,w.dzien?dzienRok(w.dzien):'bez daty'].filter(Boolean).join(' · '))}
   }

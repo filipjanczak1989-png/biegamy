@@ -1754,7 +1754,6 @@ const przygotujOchrone=()=>{
 async function biegBezSieci(rola){
   const m=rola==='zawodnik'&&beta?await ochrona:null,nr=generacja
   if(!m?.[0].maOchrone(api)||!sesja||nr!==generacja)return false
-  stan.textContent=''
   const d=el(root,'section','','importy')
   d.dataset.bezSieci=''
   el(d,'h2','Wpisz bieg bez sieci')
@@ -1789,7 +1788,11 @@ async function kontrola(){
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
-      if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed))return
+      if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed)){
+        // Formularz bez sieci nie wstrzymuje powrotu. Otwarty, z wpisywanym biegiem, pilnuje się sam (convergence/pwa.mjs).
+        dispatchEvent(new Event('one-przerwa'))
+        return
+      }
       przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
       // Widok jest już pusty, więc gdy serwer wróci, strona może otworzyć się sama (convergence/pwa.mjs).
       if(brakSieci(e)||przerwa(e.message))dispatchEvent(new Event('one-przerwa'))
@@ -1812,11 +1815,23 @@ async function tenSamDostep(rozroznijSiec=false){
   }
   return rozroznijSiec&&nr===generacja&&!document.hidden?null:false
 }
+// Telefon zasłania ekran od razu, bo system robi wtedy zdjęcie aplikacji do listy okien. Windows potrafi zgłosić „okno zasłonięte”, gdy człowiek
+// cały czas na nie patrzy (pasek innego programu, nakładka), i całe One robiło się czarne. Na komputerze zasłona czeka dziesięć sekund,
+// a odwołany dostęp i tak zamyka widok od razu: pilnują go obserwuj() i kontrola().
+const ZASLONA=10000,komputer=()=>matchMedia('(pointer: fine)').matches
+let zaslona=null,zaslonietaOd=0
 let wznowienie=0
 document.addEventListener('visibilitychange',()=>{
   const numer=++wznowienie
-  if(document.hidden)document.body.classList.add('ukryte')
+  clearTimeout(zaslona)
+  if(document.hidden){
+    zaslonietaOd=Date.now()
+    if(!komputer())document.body.classList.add('ukryte')
+    else zaslona=setTimeout(()=>document.hidden&&document.body.classList.add('ukryte'),ZASLONA)
+  }
   if(!document.hidden){
+    // Zamrożona karta mogła nie doczekać swojego zegara. Po dłuższej nieobecności treść wraca dopiero z potwierdzeniem serwera.
+    if(Date.now()-zaslonietaOd>=ZASLONA)document.body.classList.add('ukryte')
     const wznow=async()=>{
       if(numer!==wznowienie)return
       if(blokada){setTimeout(wznow,100);return}

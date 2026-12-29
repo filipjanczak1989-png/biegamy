@@ -197,7 +197,8 @@ export function warsztat(db,{terminy,plan}){
   }
 
   // Co się stanie z planem jednej osoby. Podgląd i zapis liczą to samo.
-  const podpisJ=w=>JSON.stringify([w.data,w.typ,w.metry??null,w.minuty??null,w.odcinki??null])
+  // Powtórzenie to ta sama jednostka co do słowa. Ten sam dystans rano i wieczorem, na bieżni i w terenie albo z innym opisem to dwa treningi.
+  const podpisJ=w=>JSON.stringify([w.data,w.typ,w.metry??null,w.minuty??null,w.odcinki??null,w.budowa??null,w.pora??null,w.odmiana??null,(w.opis??'').trim()])
   // Czego zawodnik już dotknął, tego operacja na całym planie nie rusza: trening zrobiony albo oznaczony jako niewykonany.
   // Trener bez zgody na treningi nie dowiaduje się, co zrobiono, więc przy nim nietykalny jest cały dzisiejszy dzień.
   function dotkniete(p,s,cel){

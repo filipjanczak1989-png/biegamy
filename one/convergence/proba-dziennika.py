@@ -551,7 +551,7 @@ def samodzielnosc(tr, a):
     foto(a, 'samodzielnosc-start')
     # Generator dostaje dane startu, a plan trafia do tego samego kalendarza dopiero po sprawdzeniu i zapisie.
     klik(a, 'Ułóż plan do startu · Bieg Wiosny')
-    expect(a.get_by_label('Data zawodów')).to_have_value((dzis + timedelta(days=84)).isoformat())
+    expect(a.get_by_label('Data zawodów')).to_have_value((dzis + timedelta(days=84)).strftime('%d.%m.%Y'))
     expect(a.get_by_label('Docelowy czas')).to_have_value('52:30')
     a.get_by_label('Treningi w tygodniu').select_option('4')
     a.get_by_label('Obecne tempo na 10 km').fill('5:30')

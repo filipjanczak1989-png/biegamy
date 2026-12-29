@@ -107,3 +107,23 @@ Trzeci wiersz dotyczy dzisiejszego BiegaMy.run: po każdym wdrożeniu pojedyncze
 - Ekrany starej aplikacji w próbie telefonu są zastępcze. Prawdziwe są jej service worker, manifest i zapis sesji.
 - iPhone, prawdziwy serwer, DNS i certyfikat czekają na odbiór w środowisku testowym.
 - Dane są wymyślone. Zgodne rozliczenie na nich nie jest zgodą na migrację.
+
+## Konto przed przejściem i po nim
+
+`rozliczenie.mjs` pilnuje, że każdy rekord ma swój los. To za mało, żeby odpowiedzieć człowiekowi, co zobaczy rano. Dlatego `porownanie.mjs` liczy każde konto dwa razy: tak jak liczyła je pierwsza aplikacja i tak jak liczy One. Podaje kilometry, biegi, dni, najdłuższy bieg, rekordy na czterech dystansach, formę i odznaki, a przy każdym brakującym kilometrze powód.
+
+```bash
+node one/migracja/porownanie.mjs <paczka> <katalog One>
+```
+
+Kod 1 oznacza kilometry bez wyjaśnienia. Prawdziwej paczki nie otworzy bez zgody dyrektora (`decyzje.mjs`). Osoba jest na kartce skrótem, a z notatek narzędzie zna wyłącznie ich liczbę.
+
+`policz-przed.sql` daje te liczby dla całej starej bazy, bez osób i treści. Tylko czyta. Uruchamia je dyrektor, gdy chce wiedzieć, ile zależy od decyzji niżej.
+
+### Treningi ze źródłem Strava
+
+Domyślnie zostają w historii osoby i nie liczą się do kilometrów, formy, rekordów ani odznak. Taki sam trening wpisany z ręki liczy się w całości. Umowa Stravy pozwala pokazywać jej dane tylko ich właścicielowi, więc wariant `strava:'prywatnie'` wpuszcza je do dziennika bez odbiorcy: osoba widzi pełne sumy, a trener nie widzi tych biegów nawet po zgodzie. Oba warianty mają testy. Wybiera dyrektor, a treść umowy powinien potwierdzić prawnik.
+
+### Co przechodzi przy treningu od mapy 3
+
+Rodzaj biegu, podbiegi, znacznik startu treningowego i własny odnośnik. Nie przechodzą: notatki, samopoczucie, odpowiedź trenera, tętno, kalorie, pliki, międzyczasy. Międzyczasy i tętno z zegarka One pobierze ponownie. Tych, które ktoś wpisał z ręki, nikt już nie odtworzy, więc przed wyłączeniem starej bazy każda osoba musi mieć ich kopię albo wyrazić osobną zgodę na przeniesienie.

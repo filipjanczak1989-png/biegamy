@@ -1,8 +1,8 @@
 import {dzis,data,dodaj,poniedzialek} from './plan-zawodnika.mjs'
 import {wskazniki} from './nauka.mjs'
 import {okresy,podsumowanie,trend,SKALE} from './nauka-okresow.mjs'
-import {zestaw} from './rekordy.mjs'
-import {forma,obciazenie,tygodnie,profil,zDziennika,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE,ZAPAS} from './forma.mjs'
+import {skrot,zestaw} from './rekordy.mjs'
+import {forma,obciazenie,tygodnie,profil,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE} from './forma.mjs'
 
 // Forma i analiza na tej samej stronie dziennika, którą osoba widzi w Dzienniku treningów. Trener dostaje wyłącznie okres swojej zgody.
 // Obliczenia są w forma.mjs. Tutaj dochodzą rekordy wpisane przez zawodnika i pomiary regeneracji.
@@ -21,7 +21,7 @@ export function czasZTekstu(t,dystans){
   return tempoMozliwe(dystans,s)?s:null
 }
 
-export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[]}){
+export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[],teczkaOsoby=()=>[]}){
   db.exec(`CREATE TABLE IF NOT EXISTS rekordy_osobiste(
     org TEXT NOT NULL,konto TEXT NOT NULL,dystans TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER,dzien TEXT,zapisano INTEGER NOT NULL,PRIMARY KEY(org,konto,dystans)
   ) STRICT;
@@ -44,26 +44,32 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[]}){
     return k
   }
   // Rekord z dziennika i rekord wpisany stoją obok siebie. Lepszy czas jest rekordem, a źródło zawsze widać.
-  function rekordy(p,s,z){
-    const zawody=starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik)
-    const biegi=zDziennika(z.wpisy),reczne=new Map(wpisane.all(z.k.org,z.konto).map(w=>[w.dystans,w]))
-    const dawne=z.trener||!maDawne.get()?[]:db.prepare("SELECT dane FROM dawne WHERE org=? AND konto=? AND rodzaj='rekord'").all(z.k.org,z.konto).map(w=>JSON.parse(w.dane))
-    return Object.keys(DYSTANSE).map(dystans=>{
-      const w=reczne.get(dystans),d=dawne.find(x=>x.dystans===dystans),b=biegi[dystans],m=DYSTANSE[dystans]
-      const x=zawody.filter(v=>v.metry>=Math.floor(m)&&v.metry<=m*ZAPAS).sort((u,v)=>u.wynik-v.wynik||(u.dzien<v.dzien?-1:1))[0]
-      const l=[...(x?[{skad:'zawody',czas:x.wynik,dzien:x.dzien,metry:x.metry,nazwa:x.nazwa}]:[]),...(b?[{skad:'dziennik',czas:b.czas,dzien:b.dzien,metry:b.metry}]:[]),...(w?.czas?[{skad:'wpisany',czas:w.czas,dzien:w.dzien}]:[])].sort((x,y)=>x.czas-y.czas)
-      return {dystans,...(z.trener?{}:{wersja:w?.wersja??0}),wyniki:l,...(d?{dawny:{wynik:d.wynik,rok:d.rok??null,czas:czasZTekstu(d.wynik,dystans)}}:{})}
-    })
+  // Wszystkie wyniki osoby w jednym miejscu. Z tej listy biorą się pełne rekordy, krótkie podsumowanie, prognozy, tempo progowe i odpowiedzi Wiesława.
+  function wynikiOsoby(p,s,z){
+    const zTeczki=rodzaj=>z.trener?teczka(p,s,rodzaj,z.konto):teczkaOsoby(z.k.org,z.konto,rodzaj)
+    const opisy=zTeczki('szczegoly'),luzne=new Set(opisy.filter(x=>x.luzno).map(x=>x.id)),biezni=new Set(opisy.filter(x=>x.teren==='Bieżnia mechaniczna'||x.nawierzchnia==='Taśma').map(x=>x.id)),wpis=zTeczki('wynik')
+    return {wpis,wyniki:[...starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik).map(w=>({metry:w.metry,setne:w.wynik*100,dzien:w.dzien,zrodlo:'zawody',nazwa:w.nazwa})),
+      ...wpisane.all(z.k.org,z.konto).filter(w=>w.czas).map(w=>({metry:DYSTANSE[w.dystans],setne:w.czas*100,dzien:w.dzien??null,zrodlo:'wpisany'})),
+      ...z.wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0).map(w=>({metry:w.metry,setne:Math.round(w.czas*100),dzien:w.dzien,zrodlo:biezni.has(w.dostawca+'/'+w.id)?'bieżnia':'trening',nazwa:w.rodzaj??'',...(luzne.has(w.dostawca+'/'+w.id)?{luzno:true}:{})})),
+      ...wpis.map(({id,wersja,metry,setne,dzien,zrodlo,nazwa})=>({id,wersja,metry,setne,dzien,zrodlo,nazwa}))]}
   }
+  function podsumowanieRekordow(p,s,z){
+    const {kandydaci,dystanse}=skrot(wynikiOsoby(p,s,z).wyniki),reczne=new Map(wpisane.all(z.k.org,z.konto).map(w=>[w.dystans,w]))
+    const dawne=z.trener||!maDawne.get()?[]:db.prepare("SELECT dane FROM dawne WHERE org=? AND konto=? AND rodzaj='rekord'").all(z.k.org,z.konto).map(w=>JSON.parse(w.dane))
+    return {kandydaci,rekordy:dystanse.map(({dystans,...x})=>{
+      const d=dawne.find(x=>x.dystans===dystans)
+      return {dystans,...(z.trener?{}:{wersja:reczne.get(dystans)?.wersja??0}),...x,...(d?{dawny:{wynik:d.wynik,rok:d.rok??null,czas:czasZTekstu(d.wynik,dystans)}}:{})}
+    })}
+  }
+  const rekordy=(p,s,z)=>podsumowanieRekordow(p,s,z).rekordy
   const formaOsoby=(z,dzien)=>forma(z.wpisy,z.wynik.jednostki,dzien)
   const sygnalyOsoby=(z,f=formaOsoby(z,dzis()),t=dzis())=>sygnaly({wpisy:z.wpisy.filter(w=>w.dzien<=t),oceny:rozmowy.oceny(z),forma:f,dzis:t})
-  const prognozyZ=r=>prognozy(r.flatMap(x=>x.wyniki.map(w=>({...w,dystans:x.dystans}))),dzis())
   function analizaOsoby(p,s,q){
     const {cel,...reszta}=q??{}
     wymagaj(klucze(reszta))
-    const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),r=rekordy(p,s,z),tyg=tygodnie(z.wpisy,t)
-    return {dzis:t,forma:f,tygodnie:tyg,wskazniki:wskazniki({wpisy:z.wpisy,tygodnie:tyg,wyniki:r.flatMap(x=>x.wyniki.map(w=>({...w,dystans:x.dystans}))),dzis:t}),profil:profil(z.wpisy,t),rekordy:r,wagi:wagi(),sygnaly:sygnalyOsoby(z,f),
-      prognozy:prognozyZ(r),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
+    const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),{rekordy:r,kandydaci}=podsumowanieRekordow(p,s,z),tyg=tygodnie(z.wpisy,t)
+    return {dzis:t,forma:f,tygodnie:tyg,wskazniki:wskazniki({wpisy:z.wpisy,tygodnie:tyg,wyniki:kandydaci,dzis:t}),profil:profil(z.wpisy,t),rekordy:r,wagi:wagi(),sygnaly:sygnalyOsoby(z,f),
+      prognozy:prognozy(kandydaci,t),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
   const granice=(rodzaj,dzien)=>rodzaj==='tydzien'?[poniedzialek(dzien),dodaj(poniedzialek(dzien),6)]:[dzien.slice(0,7)+'-01',dodaj(dodaj(dzien.slice(0,7)+'-01',32).slice(0,7)+'-01',-1)]
   // Raport okresu obok poprzedniego. Trwający okres porównujemy z tą samą liczbą dni poprzedniego, a nie z całym.
@@ -94,12 +100,8 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[]}){
   function rekordyOsoby(p,s,q){
     const {cel,...reszta}=q??{},z=plan.strona(p,s,cel)
     wymagaj(klucze(reszta))
-    const biezni=new Set(teczka(p,s,'szczegoly',cel).filter(x=>x.teren==='Bieżnia mechaniczna'||x.nawierzchnia==='Taśma').map(x=>x.id)),wpis=teczka(p,s,'wynik',cel)
     const swiatowe=!z.trener&&db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='u3_czas'").get()?db.prepare("SELECT szlak,czas FROM u3_czas WHERE org=? AND konto=? AND szlak LIKE '%/trening/%'").all(z.k.org,z.konto):[]
-    const l=[...starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik).map(w=>({metry:w.metry,setne:w.wynik*100,dzien:w.dzien,zrodlo:'zawody',nazwa:w.nazwa})),
-      ...rekordy(p,s,z).flatMap(r=>r.wyniki.filter(w=>w.skad==='wpisany').map(w=>({metry:DYSTANSE[r.dystans],setne:w.czas*100,dzien:w.dzien??null,zrodlo:'wpisany'}))),
-      ...z.wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0).map(w=>({metry:w.metry,setne:Math.round(w.czas*100),dzien:w.dzien,zrodlo:biezni.has(w.dostawca+'/'+w.id)?'bieżnia':'trening',nazwa:w.rodzaj??''})),
-      ...wpis.map(({id,wersja,metry,setne,dzien,zrodlo,nazwa})=>({id,wersja,metry,setne,dzien,zrodlo,nazwa})),
+    const {wpis,wyniki}=wynikiOsoby(p,s,z),l=[...wyniki,
       ...swiatowe.map(w=>({metry:800,setne:Math.round(w.czas*100),dzien:null,zrodlo:'world',nazwa:w.szlak.split('/')[0]}))]
     return {dzis:dzis(),dystanse:zestaw(l,dzis()),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{wpisane:wpis.map(({id,wersja,metry,setne,dzien,zrodlo,nazwa})=>({id,wersja,metry,setne,dzien,zrodlo,nazwa}))})}
   }
@@ -151,5 +153,5 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[]}){
       return {usunieto:usunP.run(k.org,k.konto,q.dzien).changes>0}
     })
   }
-  return {sygnalyOsoby,rekordy,prognozyOsoby:(p,s,z)=>prognozyZ(rekordy(p,s,z)),polecenia:{analiza:analizaOsoby,trendy,rekordyOsoby,wykonaniaJednostki,raportOkresu,zapiszRekord,regeneracja,zapiszRegeneracje,usunRegeneracje}}
+  return {sygnalyOsoby,rekordy,prognozyOsoby:(p,s,z)=>prognozy(podsumowanieRekordow(p,s,z).kandydaci,dzis()),polecenia:{analiza:analizaOsoby,trendy,rekordyOsoby,wykonaniaJednostki,raportOkresu,zapiszRekord,regeneracja,zapiszRegeneracje,usunRegeneracje}}
 }

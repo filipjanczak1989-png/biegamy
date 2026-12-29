@@ -1,5 +1,6 @@
 import {existsSync} from 'node:fs'
 import {zDawnego} from '../rodzaje.mjs'
+import {zDawnegoTreningu} from '../rozszerzony-trening.mjs'
 import {wymagaj} from '../genesis/zdarzenia.mjs'
 import {pytania,tabelaPytan} from './powtorzenia.mjs'
 
@@ -45,8 +46,10 @@ export const dawne=({db,importy,aktywnosci,terminy,starty:lista,p,poZapisie=()=>
     liczby:db.prepare('SELECT rodzaj,count(*) n FROM dawne WHERE org=? AND konto=? GROUP BY rodzaj'),
     czekaja:db.prepare("SELECT id,json_extract(dane,'$.bieg') bieg FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='czeka' ORDER BY json_extract(dane,'$.bieg.dostawca') DESC,json_extract(dane,'$.bieg.utc'),id LIMIT ?"),
     wDzienniku:db.prepare("UPDATE dawne SET stan='dziennik' WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
+    // Teczkę zakłada jej właściciel (teczka.mjs). Podbiegi, start treningowy i odnośnik idą obok biegu, a to, co osoba wpisała w One, zostaje.
+    teczka:()=>db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='teczka_osoby'").get()&&db.prepare('INSERT OR IGNORE INTO teczka_osoby(org,konto,rodzaj,id,wersja,dane,odbiorca,zapisano) VALUES(?,?,?,?,1,?,?,?)'),
+    pelny:db.prepare("SELECT dane FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
     // Rodzaj z dawnej aplikacji ma wersję 0: osoba jeszcze go w One nie zmieniała. Podany w One ma pierwszeństwo.
-    typ:db.prepare("SELECT json_extract(dane,'$.typ') t FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
     rodzaj:db.prepare('INSERT OR IGNORE INTO rodzaje_biegow(org,konto,dostawca,wpis,wersja,rodzaj,zapisano) VALUES(?,?,?,?,0,?,?)'),
     inne:db.prepare("SELECT id,json_extract(dane,'$.aktywnosc') a FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='aktywnosc-czeka' ORDER BY dzien,id LIMIT ?"),
     inna:db.prepare("UPDATE dawne SET stan=?,dane=json_remove(dane,'$.aktywnosc.dawna') WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
@@ -116,10 +119,12 @@ export const dawne=({db,importy,aktywnosci,terminy,starty:lista,p,poZapisie=()=>
       p.wTle(konto,org,s=>{
         const doBramki=({zrodlo,urzadzenie=null,id,utc,metry,czas,start=null,prywatny=false},decyzja=null)=>({prywatny,id,utc,strefa:'Europe/Warsaw',metry,czas,ruch:null,zrodlo,urzadzenie,start,decyzja})
         const poId=new Map(partia.map(w=>[w.id,w.trening])),stare=new Set(p.wykonaj(s,'porownaj',{}).historia.filter(x=>x.dostawca===dostawca).map(x=>x.id))
+        const teczka=sql.teczka(),odbiorca=p.zakresyRaportu(s,konto).treningi===true?p.odbiorcaOceny(s,konto)??null:null
         const zanotuj=lista=>{for(const w of lista)if(w.stan!=='kolizja'){
           sql.wDzienniku.run(org,konto,poId.get(w.id))
-          const rodzaj=zDawnego(sql.typ.get(org,konto,poId.get(w.id))?.t)
+          const dane=JSON.parse(sql.pelny.get(org,konto,poId.get(w.id))?.dane??'{}'),rodzaj=zDawnego(dane.typ)
           if(rodzaj)sql.rodzaj.run(org,konto,dostawca,w.id,rodzaj,zegar())
+          for(const x of zDawnegoTreningu(dane))teczka?.run(org,konto,x.rodzaj,dostawca+'/'+w.id,JSON.stringify(x.dane),x.rodzaj==='link'||dane.bieg?.prywatny?null:odbiorca,zegar())
           wynik[stare.has(w.id)?'byly':'zapisane']++
         }}
         const kolizje=new Set(importy.zrodlo(p,s,dostawca,partia.map(w=>doBramki(w)),zanotuj).filter(w=>w.stan==='kolizja').map(w=>w.id))
