@@ -228,8 +228,15 @@ export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spocz
     if(kopia||o?.czesci?.length>1){
       const wiecej=el(tekst,'details')
       el(wiecej,'summary','Cała odprawa')
-      if(kopia)wiecej.append(lead)
-      for(const x of o.czesci.slice(1))el(wiecej,'p',x.tekst)
+      // Zostaw na wierzchu pierwszą informację, której nie ma w nagłówku treningu.
+      const skrot=kopia&&p.closest?.('.pf-side')&&o.czesci.length>1
+      if(kopia){
+        if(skrot){
+          el(wiecej,'p',lead.textContent)
+          lead.textContent=o.czesci[1].tekst
+        }else wiecej.append(lead)
+      }
+      for(const x of o.czesci.slice(skrot?2:1))el(wiecej,'p',x.tekst)
     }
   }catch{
     if(!b.isConnected)return
