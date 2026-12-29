@@ -27,7 +27,8 @@ export function odczyt(w){
 export const sekundy=w=>{const o=odczyt(w);return o.ruch??o.czas}
 export const tempoBiegu=w=>{const o=odczyt(w),s=o.ruch??o.czas;return o.metry>0&&s!==null?wartosc(tempo(s,o.metry)):null}
 
-export const WAGA={Spokojny:1.5,Regeneracja:1,'Długi':2.5,Progresja:3,Tempo:3.5,'Interwały':4.5,Start:5,Rower:1,Spacer:.5}
+// Wagi rodzajów przepisane z metodologii formy (dokumenty/METODOLOGIA-FORMY.md), nie importowane z produktu.
+export const WAGA={Spokojny:1.5,Regeneracja:1,'Długi':2.5,Progresja:3,Tempo:3.5,'Interwały':4.5,Rytmy:4.5,Podbiegi:4.5,Fartlek:3,Start:5,Rower:1,Spacer:.5,'Trening siłowy':1.2,'Joga i mobilność':.6,'Pływanie':1}
 // Punkty obciążenia: minuty × waga rodzaju, zaokrąglone na końcu. Bez rodzaju albo bez czasu punktów nie ma.
 export const punkty=w=>{
   const s=sekundy(w),k=WAGA[w.rodzaj]
