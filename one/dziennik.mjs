@@ -157,7 +157,7 @@ export function dziennik(){
 export function podsumujImporty(wpisy){
   const suma=k=>wpisy.reduce((a,b)=>a+b[k],0)
   const metry=suma('metry'),czas=suma('czas')
-  const ruch=wpisy.length&&wpisy.every(w=>w.ruch!==null)?suma('ruch'):null
+  const ruch=wpisy.length&&wpisy.every(w=>w.ruch>0)?suma('ruch'):null
   return {metry,czas,ruch,liczba:wpisy.length,
     tempo:metry&&ruch?1000*ruch/metry:null,
     kmh:metry&&ruch?3.6*metry/ruch:null}
