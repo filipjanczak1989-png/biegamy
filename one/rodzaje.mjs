@@ -44,3 +44,7 @@ export const tempoOkresu=wpisy=>{
   const l=wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0),r=l.filter(w=>w.ruch>0&&w.ruch<=w.czas),suma=(x,k)=>x.reduce((n,w)=>n+w[k],0)
   return {biegow:l.length,metry:suma(l,'metry'),czas:suma(l,'czas'),wRuchu:{biegow:r.length,metry:suma(r,'metry'),czas:suma(r,'czas'),sekundy:suma(r,'ruch')}}
 }
+// Czas ruchu jest pomiarem tylko wtedy, gdy jest liczbą większą od zera i nie przekracza czasu całkowitego. Zero, brak i błąd znaczą to samo: pomiaru nie ma.
+export const zmierzonyRuch=w=>Number.isFinite(w.ruch)&&w.ruch>0&&!(w.czas>0&&w.ruch>w.czas)
+// Sekundy treningu do sum: czas ruchu, gdy jest zmierzony, a inaczej czas całkowity. Ta sama zasada co w tempie jednego biegu.
+export const sekundyTreningu=w=>zmierzonyRuch(w)?w.ruch:w.czas

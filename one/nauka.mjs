@@ -2,6 +2,7 @@ import {FORMA_EFFORT_FACTORS as WAGI} from '../supabase/functions/_shared/reguly
 import {rodzajWagi,DYSTANSE,GORNY,SWIEZY} from './forma.mjs'
 import riegel from '../js/riegel.js'
 import {suma,d1,malo,MINIMUM} from './nauka-biegu.mjs'
+import {sekundyTreningu} from './rodzaje.mjs'
 export * from './nauka-biegu.mjs'
 
 // Wskaźniki wspólne dla profilu, Coach Pro i Wiesława. Same obliczenia: bez bazy, zegara i tekstów dla ludzi.
@@ -21,7 +22,7 @@ export const strefy=prog=>prog>0?STREFY.map(([strefa,od,ko])=>({strefa,szybciej:
 
 // Udział czasu biegania według rodzaju treningu, a nie tętna: lekko (waga do 2,5), średnio (3–3,5), mocno (od 4,5).
 export function rozklad(wpisy,od,koniec){
-  const l=wpisy.filter(w=>w.grupa==='bieg'&&w.dzien>=od&&w.dzien<=koniec),z=l.map(w=>({s:w.ruch??w.czas,k:rodzajWagi(w.rodzaj)})),znane=z.filter(x=>x.k&&x.s>0)
+  const l=wpisy.filter(w=>w.grupa==='bieg'&&w.dzien>=od&&w.dzien<=koniec),z=l.map(w=>({s:sekundyTreningu(w),k:rodzajWagi(w.rodzaj)})),znane=z.filter(x=>x.k&&x.s>0)
   if(znane.length<MINIMUM.rozkladBiegow)return malo(znane.length,MINIMUM.rozkladBiegow,'biegów z rodzajem i czasem')
   const s={lekko:0,srednio:0,mocno:0}
   for(const x of znane)s[WAGI[x.k]>=4.5?'mocno':WAGI[x.k]>=3?'srednio':'lekko']+=x.s
