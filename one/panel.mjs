@@ -1,3 +1,4 @@
+import {naEkran,zdania} from './polski.mjs'
 import {share} from './design3/share.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
@@ -534,7 +535,8 @@ async function wywolajOne(typ,q){
     const k=await api('kontekst')
     if(!aktualny()||k.rewizja!==start.rewizja)throw Error('409')
   }
-  return dane
+  // Wiesław podaje daty jak w danych. Człowiek czyta „28 grudnia”.
+  return typ.startsWith('czeslaw')?zdania(dane):dane
 }
 const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie')??false
 // Prawdziwe konta: bez próbnych biegów i bez słów o danych testowych.
@@ -724,8 +726,14 @@ async function wejscie(){
     dispatchEvent(new Event('one-wyjscie'))
     if(beta)await import('/bez-internetu.mjs').then(m=>m.usunPlan(),()=>{})
   }
+  // Zapamiętana osoba wraca na tej samej stronie (convergence/odnawianie.mjs). Raz na wczytanie: wyjście z konta nie może jej wrócić z powrotem.
+  const wraca=globalThis.oneWraca
+  delete globalThis.oneWraca
+  const wrocila=await wraca
   sesja=przekazana()
   if(sesja)return pokaz()
+  // Strona konta już się otwiera.
+  if(wrocila)return
   wybrany=null
   wyzerujTrenera()
   const chronione=await api('czyKod')
@@ -848,7 +856,7 @@ function celZawodnika(a,miejsce=root){
     try{
       for(const w of (await api('celTygodnia',{})).tygodnie){
         const suma=w.metry.reduce((n,m)=>n+m,0)
-        el(tygodnie,'p','Tydzień od '+w.od+' · '+km(suma)+(w.cel===null?' · bez celu':' z '+km(w.cel)),'sub')
+        el(tygodnie,'p','Tydzień od '+naEkran(w.od)+' · '+km(suma)+(w.cel===null?' · bez celu':' z '+km(w.cel)),'sub')
       }
     }catch{el(tygodnie,'p','Nie udało się pobrać wcześniejszych tygodni. Otwórz ponownie.','sub')}
   }

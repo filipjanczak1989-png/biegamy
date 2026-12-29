@@ -1,3 +1,4 @@
+import {poraDnia,powitanieDnia} from './polski.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
 import {el,ikona,rysuj} from './signature.mjs'
 import {dzienPl,km,czas,opis} from './widok-planu.mjs'
@@ -8,7 +9,6 @@ const trening={'Kalendarz':PLAN,Historia:HIST,Analiza:'Forma i analiza','Cele i 
 const profil=['Profil','Profil sportowy','Odznaki','Sprzęt','Ból i dyskomfort','Jedzenie','Dziennik żywieniowy']
 const ludzie=[LUDZIE,'Powiadomienia','Wiadomości','Wyzwania','Pojedynki','Miasto Dobra']
 const etykieta={'Profil':'Mój profil i znajomi','Historia':'Importy i mobilność','Kalendarz':'Wszystkie wydarzenia','Odznaki':'Medale i odznaki','Jedzenie':'Posiłki','Generator planu':'Ułóż plan','Mój dzień':'Szczegóły dnia'}
-export const powitanie=h=>h<5||h>=18?'Dobry wieczór':'Dzień dobry'
 // Po F5 wejście przez Genesis zeruje history.state. Przenosimy tylko numer
 // ogólnodostępnej sekcji, bez identyfikatora, filtrów, treści i poleceń.
 const sekcje=[DOM,PLAN,HIST,'Forma i analiza',CHAT,LUDZIE,'Ja','Odznaki','Starty','Miasto Dobra','Profil sportowy','Cele','Profil','Kalendarz','Wyzwania','Porównywarka']
@@ -185,24 +185,6 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    }
    for(const pole of [czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',poczatek)
    poczatek()
-   czasStartu.lang='pl-PL'
-   // Natywny zegar zależy od systemu. W trybie 12 h użyj jawnej maski 24 h.
-   if(new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hour12){
-     czasStartu.type='text'
-     czasStartu.inputMode='numeric'
-     czasStartu.maxLength=5
-     czasStartu.placeholder='GG:MM'
-     czasStartu.pattern='([01][0-9]|2[0-3]):[0-5][0-9]'
-     czasStartu.title='Godzina od 00:00 do 23:59'
-     czasStartu.addEventListener('input',()=>{
-       const v=czasStartu.value
-       if(/^\d{3,4}$/.test(v))czasStartu.value=v.slice(0,2)+':'+v.slice(2)
-     })
-   }
-   const zegar=el(czasStartu.parentElement,'small')
-   const pokazCzas=()=>{zegar.textContent=czasStartu.type==='text'?'Format 24 h · GG:MM':'Czas w Polsce'}
-   for(const pole of [czasStartu,czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',pokazCzas)
-   pokazCzas()
    const rzad=okno.querySelector('.reczny .wiersz')
    const dodatki=rozwin(rzad,'Sekundy i rodzaj biegu')
    dodatki.append(sekundy.parentElement,rzad.querySelector('select').parentElement)
@@ -342,19 +324,24 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const kolejny=jutro>t.do?await api('tydzienPlanu',{od:jutro}):t
    const startDzis=st.starty.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
    const teraz=()=>new Date(Number(document.documentElement.dataset.director)||Date.now())
-   const godzina=Number(teraz().toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
-   const pora=godzina<5?'Wieczór':godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
    const [tytul,opisDnia,akcja,n,etap]=dzisiaj({t,tr,startDzis})
    const wynik=etap==='wynik',poczatek=etap==='poczatek'
    const gora=el(widok,'div','','pf-row')
-   el(gora,'h1',powitanie(godzina))
+   const powitanie=el(gora,'h1',powitanieDnia(teraz().getTime()))
    el(gora,'span',dzienPl(dzien))
    powrotZWorld(widok)
    // Serwer wyznacza dzień planu. Zegar urządzenia jedynie sygnalizuje przejście północy.
    const dataLokalna=()=>teraz().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
    const otwarto=dataLokalna()
+   let odswiezono=false
    const sprawdzDzien=()=>{
-     if(document.hidden||ekran.zycie.aborted||otwarto===dataLokalna()||widok.querySelector('[data-nowy-dzien]'))return
+     if(document.hidden||ekran.zycie.aborted)return
+     // Karta otwarta od rana wieczorem mówi „Dobry wieczór”.
+     const teraznizej=powitanieDnia(teraz().getTime())
+     if(powitanie.textContent!==teraznizej)powitanie.textContent=teraznizej
+     if(otwarto===dataLokalna()||widok.querySelector('[data-nowy-dzien]'))return
+     // Po północy i po przebudzeniu telefonu ekran sam przechodzi na nowy dzień. Otwarty formularz ma pierwszeństwo: wtedy tylko o tym mówimy.
+     if(!document.querySelector('dialog[open]')&&navigator.onLine!==false&&!odswiezono){odswiezono=true;return void idz(DOM)}
      const komunikat=el(widok,'div','','pf-start')
      komunikat.dataset.nowyDzien=''
      komunikat.setAttribute('role','status')
@@ -430,7 +417,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const planJutra=kolejny?.jednostki.filter(j=>j.data===jutro)??[]
    const jutroTekst=!kolejny?'Sprawdź plan':planJutra.length?planJutra.map(j=>j.stan==='odpoczynek'?'Odpoczynek':opis(j).split(' · ').slice(0,2).join(' · ')).join(' + '):'Bez planu'
    const jutroBtn=btn(widok,'Jutro · '+jutroTekst+' →',()=>{root.pf.dzienNaStart=true;return idz(PLAN,jutro)},'pf-next')
-   if(pora==='Wieczór'||wynik)jutroBtn.classList.add('pf-evening')
+   if(['Wieczór','Noc'].includes(poraDnia(teraz().getTime()))||wynik)jutroBtn.classList.add('pf-evening')
    const inne=t.jednostki.filter(x=>x.data===dzien)
    if(inne.length>1)for(const j of inne)el(hero,'p',opis(j)+' · '+j.stan)
    grid.append(jutroBtn)
@@ -629,10 +616,40 @@ function uproscPlan(ekran,idz){
  // Pełny edytor zachowuje oryginalne elementy i ich stan. Nie rozpoznajemy akcji po napisach.
  const panel=el(ekran,'div','','pf-daty')
  linki.after(panel)
- const wybor=el(panel,'select','','pf-dzien')
- wybor.setAttribute('aria-label','Dzień tygodnia')
- wybor.onchange=()=>pas()[wybor.selectedIndex]?.click()
+ // Cały tydzień naraz, tak jak w pierwszym BiegaMy: co, ile i czy zrobione. Dotknięcie otwiera dzień pod listą.
  const dni=el(panel,'div','','pf-tygodnie')
+ const tydzien=el(panel,'ol','','pf-tydzien')
+ tydzien.setAttribute('aria-label','Plan tygodnia')
+ function lista(){
+   const wierszeDni=[...spis.querySelectorAll('[data-dzien]')]
+   tydzien.replaceChildren()
+   for(const [i,b] of pas().entries()){
+     const [data,...reszta]=b.getAttribute('aria-label').split(' · '),[skrot,nr]=data.split(' ')
+     const calosc=reszta.join(' · '),stan=/(?:, )?(w planie|zrobion\p{L}*|wykonan\p{L}*|częściowo|pominięt\p{L}*|niewykonan\p{L}*|bez planu)\.?$/iu.exec(calosc)
+     const tresc=(stan?calosc.slice(0,stan.index):calosc).replace(/[.,\s]+$/,'')
+     const w=el(el(tydzien,'li'),'button')
+     w.type='button'
+     w.dataset.dzienTygodnia=wierszeDni[i]?.dataset.dzien??''
+     w.setAttribute('aria-label',b.getAttribute('aria-label'))
+     w.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')==='true'))
+     if(wierszeDni[i]?.hasAttribute('data-dzis'))w.setAttribute('aria-current','date')
+     const kiedy=el(w,'span','','pf-kiedy')
+     el(kiedy,'b',skrot);el(kiedy,'span',nr)
+     // Najpierw to, po co się tu zagląda: rodzaj i ile. Szczegóły w jednej linii pod spodem, całość po dotknięciu.
+     const [rodzaj,ile,...opis]=tresc.split(' · '),co=el(w,'span','','pf-co')
+     el(co,'b',tresc?[rodzaj,ile].filter(Boolean).join(' · '):'Wolne')
+     if(opis.length)el(co,'span',opis.join(' · '))
+     if(!tresc)w.dataset.wolne=''
+     const s=stan?.[1].toLowerCase()??''
+     const napis=!tresc||s==='bez planu'?'':/^(?:zrobion|wykonan)/.test(s)?'✓ zrobione':s==='w planie'?'':s
+     if(napis)el(w,'small',napis).dataset.stan=/^✓/.test(napis)?'tak':'nie'
+     w.onclick=()=>{
+       pas()[i]?.click()
+       for(const x of tydzien.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===w))
+       dzien()?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+     }
+   }
+ }
  const skok=ile=>{
    const cel=ile?przesunDate(dzien().dataset.dzien,ile):undefined
    return idz(PLAN,cel)
@@ -651,13 +668,7 @@ function uproscPlan(ekran,idz){
  wiecej.setAttribute('aria-describedby',opis.id)
  function rozwin(tak){
    if(!tak){
-     wybor.replaceChildren()
-     for(const b of pas()){
-       const opis=b.getAttribute('aria-label')
-       const opcja=el(wybor,'option',opis.split(' · ')[0])
-       opcja.setAttribute('aria-label',opis)
-       opcja.selected=b.getAttribute('aria-pressed')==='true'
-     }
+     lista()
      for(const blok of ekran.children){
        if(blok.matches('section.zapis,details.reczny')||blok.querySelector('.s4-kontakt')||
          blok.matches('.wiersz')&&blok.querySelector('h2'))blok.dataset.plan='pelny'

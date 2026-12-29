@@ -73,3 +73,16 @@ test('PA3-05 • Warszawa, północ, tydzień, zmiana roku oraz obie zmiany czas
     assert.equal(m.size,0)
   }
 })
+test('Mobile Endurance • wersja w pamięci karty tylko po potwierdzonym zapisie planu',async t=>{
+  przygotuj(t)
+  const wersje=[],opcje={odcinki,potwierdzono:v=>wersje.push(v)}
+  assert.equal(await plan.synchronizuj(k,api,nowa,opcje),true)
+  assert.equal(wersje.length,1)
+  const zmiana=(typ,q)=>typ==='kontekst'?k:{...api(typ,q),wersje:{trener:2,wlasny:0}}
+  assert.equal(await plan.synchronizuj(k,zmiana,null,opcje),true)
+  assert.notEqual(wersje[0],wersje[1])
+  localStorage.setItem=()=>{throw Error('QuotaExceededError')}
+  assert.equal(await plan.synchronizuj(k,api,null,opcje),false)
+  assert.equal(wersje.length,2)
+  assert.ok(!localStorage.getItem(klucz).includes('trener'))
+})

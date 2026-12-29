@@ -1,3 +1,4 @@
+import {wymowa} from './wymowa.mjs'
 // Wyłącznie teksty publiczne. Nie przyjmujemy danych klienta ani tekstu z profilu.
 export const kwestie=Object.freeze({
   trener:'Cześć, tu Wiesław! Trener starej szkoły. Gwizdek mam, ale sąsiedzi prosili, żeby został w kieszeni.',
@@ -179,7 +180,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},stero
       const glosy=polskie(syn)
       const v=wybor==='auto'?glosy[0]:glosy.find(x=>'system:'+x.voiceURI===wybor)
       if(!v)return zakoncz('blad')
-      glos=new SpeechSynthesisUtterance(w.tekst)
+      glos=new SpeechSynthesisUtterance(wymowa(w.tekst))
       glos.voice=v
       glos.lang='pl-PL'
       glos.rate=predkosc

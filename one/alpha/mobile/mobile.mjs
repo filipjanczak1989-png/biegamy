@@ -29,6 +29,7 @@ panel.before(gora)
 function ustawPasek(){
   const wazny=Boolean(oferta||nieudana||wgrywam)
   if(wazny===(panel.previousSibling===gora))return
+  panel.toggleAttribute('data-gora',wazny)
   if(wazny)gora.after(panel)
   else document.querySelector('main')?.after(panel)
 }
@@ -295,9 +296,21 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   blok.id='one-plan'
   blok.innerHTML='<summary>Plan bez internetu</summary><div></div><p role="status"></p><section hidden></section>'
   blok.hidden=true
-  stan.after(blok)
+  // Ustawienie, a nie wiadomość: stoi na dole ekranu Ja i nie zabiera miejsca nad każdym innym.
+  document.querySelector('main')?.after(blok)
   const [naglowek,opcje,komunikat,kopia]=blok.children
   let sesja=null,numer=0,trwa=false,widok=null
+  // Nie przechowuj danych treningowych ani numerów wersji po zamknięciu sesji.
+  let ostatniaKopia=null
+  const ostrzezenie=document.createElement('p')
+  ostrzezenie.setAttribute('role','alert')
+  ostrzezenie.hidden=true
+  komunikat.after(ostrzezenie)
+  function zapomnijWersje(){
+    ostatniaKopia=null
+    ostrzezenie.hidden=true
+    ostrzezenie.replaceChildren()
+  }
   function zamknij(){
     numer++
     widok=null
@@ -309,6 +322,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   function koniec(){
     zamknij()
     sesja=null
+    zapomnijWersje()
     blok.hidden=true
   }
   function pokaz(){
@@ -316,6 +330,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
     if(!sesja)return
     const w=plan.aktualna()
     if(w&&(w.konto!==sesja.k.konto||w.org!==sesja.k.org))return koniec()
+    if(w?.id!==ostatniaKopia?.id)zapomnijWersje()
     blok.hidden=false
     naglowek.textContent='Plan bez internetu'+(w?' · '+new Date(w.zapisano).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'short',timeStyle:'short'}):'')
     if(plan.wspolne()){
@@ -357,10 +372,24 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
     komunikat.textContent='Pobieram plan…'
     try{
       const nowa=haslo?await plan.zgoda(k,haslo):null
-      const ok=await plan.synchronizuj(k,api,nowa,{wazne:()=>start===numer})
+      let wersja
+      const ok=await plan.synchronizuj(k,api,nowa,{wazne:()=>start===numer,potwierdzono:v=>{wersja=v}})
       if(start!==numer)return
       if(!ok)throw Error()
       pokaz()
+      const id=plan.aktualna()?.id
+      if(!id)return
+      if(ostatniaKopia?.id===id&&ostatniaKopia.wersja!==wersja){
+        ostrzezenie.textContent='Zmieniła się wersja planu. Porównaj dzisiejszy trening z nową kopią. W wyniku wpisz to, co udało się wykonać. '
+        const zamknij=document.createElement('button')
+        zamknij.type='button'
+        zamknij.textContent='Rozumiem'
+        zamknij.onclick=()=>{ostrzezenie.hidden=true}
+        ostrzezenie.append(zamknij)
+        ostrzezenie.hidden=false
+        blok.open=true
+      }
+      ostatniaKopia={id,wersja}
       komunikat.textContent=navigator.serviceWorker.controller?'Zapisano plan na tym urządzeniu.':'Kopia zapisana. Sprawdź ponowne otwarcie po instalacji strony offline.'
     }catch(e){
       if(start!==numer)return
