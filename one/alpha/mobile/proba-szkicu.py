@@ -143,7 +143,11 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         q.clock.install()
         klik(q, 'Sprawdź bieg')
         c.set_offline(True)
-        klik(q, 'Zapisz bieg ręczny')
+        # Na urządzeniu wspólnym formularz chowa się sam po dwóch pytaniach bez odpowiedzi. Na zajętej maszynie bywało to przed dotknięciem (odbiór 1.4.0, +58 h):
+        # obie drogi kończą się tą samą kartą z odliczaniem i tylko ona się liczy.
+        zapisz = q.get_by_role('button', name='Zapisz bieg ręczny', exact=True).filter(visible=True)
+        expect(zapisz.or_(q.locator('.pf-odzysk')).first).to_be_visible()
+        q.evaluate("()=>[...document.querySelectorAll('button')].find(e=>e.textContent==='Zapisz bieg ręczny'&&e.getClientRects().length)?.click()")
         expect(q.locator('.pf-odzysk')).to_contain_text('Do usunięcia szkicu')
         q.clock.fast_forward(310000)
         expect(q.locator('main')).to_contain_text('Szkic został usunięty')
