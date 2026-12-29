@@ -107,7 +107,7 @@ export function zapisStary(l,godz,starty=new Map()){
 //   historia   zostają w historii osoby i nie liczą się do kilometrów, formy, rekordów ani odznak
 //   prywatnie  wchodzą do dziennika osoby i liczą się tak jak wpis z ręki, ale nie mają odbiorcy: trener ich nie zobaczy, także po zgodzie
 export const STRAVA='historia'
-export function przeklad(paczka,{strava=STRAVA,teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,starty=new Map(),wlasne=new Set(),wOne=new Set(),pyta=new Set(),rozstrzygniete=()=>false}={}){
+export function przeklad(paczka,{strava=STRAVA,teraz=Date.parse(paczka.manifest.wykonano),godziny=null,fala=null,starty=new Map(),wlasne=new Set(),wOne=new Set(),pyta=new Set()}={}){
   if(!['historia','prywatnie'].includes(strava))throw blad(422,'Strava: historia albo prywatnie')
   const d=paczka.dane,dzis=dzienW(teraz),biezacy=poniedzialek(dzis)
   // Trener idzie razem ze swoim zawodnikiem. Inaczej relacja nie miałaby drugiej strony.
@@ -209,10 +209,13 @@ export function przeklad(paczka,{strava=STRAVA,teraz=Date.parse(paczka.manifest.
     // Do odpowiedzi bieg liczy się raz, z zegarka, a kopia czeka przy pytaniu, najwyżej po jednej z każdego źródła
     // (RC1-DUP z odbioru Janusza V: 4257 m policzone dwa razy). Słabsze podobieństwo nadal niczego nie wstrzymuje.
     const kopia=new Map(),liczony=x=>isRunType(x.l.training_type)&&x.metry>0&&x.czas>0&&x.utc!==null&&x.utc<=teraz&&!wOne.has(x.l.id)&&!dubel.has(x.l.id)&&!pyta.has(x.l.id)&&!(zeStravy(x.l)&&strava==='historia')
-    for(const z of lista)if(z.start==='urzadzenie'&&liczony(z))for(const obce of [false,true]){
-      const k=lista.find(x=>x.start==='dzien'&&!zZegarka(x.l)&&zeStravy(x.l)===obce&&!kopia.has(x.l.id)&&liczony(x)&&porownaj(x,z)!=='inny'&&Math.abs(x.metry-z.metry)<=10&&Math.abs(x.czas-z.czas)<=2&&!rozstrzygniete(ath,x.l.id))
+    const szukaj=(z,obce)=>{
+      const k=lista.find(x=>x.start==='dzien'&&!zZegarka(x.l)&&zeStravy(x.l)===obce&&!kopia.has(x.l.id)&&liczony(x)&&porownaj(x,z)!=='inny'&&Math.abs(x.metry-z.metry)<=10&&Math.abs(x.czas-z.czas)<=2)
       if(k){kopia.set(k.l.id,z.l.id);pary.push({osoba:ath,treningi:[z.l.id,k.l.id]})}
     }
+    for(const z of lista)if(z.start==='urzadzenie'&&liczony(z))for(const obce of [false,true])szukaj(z,obce)
+    // Bez zegarka zostaje wpis człowieka, a czeka zapis ze Stravy, którego trener i tak nie widzi.
+    for(const z of lista)if(z.start==='dzien'&&!zZegarka(z.l)&&!zeStravy(z.l)&&!kopia.has(z.l.id)&&liczony(z))szukaj(z,true)
     const doDziennika=[]
     for(const x of lista){
       const {l,utc,dz,metry,czas,zTempa}=x,naKm=czas&&metry?czas*1000/metry:null

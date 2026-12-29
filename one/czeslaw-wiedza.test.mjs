@@ -136,6 +136,9 @@ test('po objawie upór i żart nie dostają planu ani dowcipu, a pytanie o profi
   assert.deepEqual((await api('czeslawPropozycje',{})).propozycje,[])
   assert.equal(objawy('Czy buty zapobiegają kontuzjom?'),null)
   for(const q of ['Mam kontuzję, jak zapobiegać następnej?','Skręciłam kostkę, jak uniknąć urazu?','Boli mnie, czy to ryzyko kontuzji?'])assert.ok(objawy(q),q)
+  // Osłabienie po bólu w klatce to nie zwykłe zmęczenie. Dopiero po wyjaśnieniu sprawy wraca zwykła odpowiedź.
+  assert.match((await pytaj('Jestem przemęczony')).tresc,/112/)
+  await pytaj('To pomyłka')
   assert.match((await pytaj('Jestem przemęczony')).tresc,/Zmęczenie to informacja|rozsądek wygrywa z planem/)
 })
 

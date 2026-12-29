@@ -199,7 +199,7 @@ test('uprawnienia z Genesis: bez zgody na AI brama jest zamknięta dla każdego,
 // Kontrola nowych integracji. Żaden plik One nie może sam rozmawiać z modelem: ani adresem dostawcy, ani jego biblioteką.
 // Kto chce podłączyć model, musi przejść przez bramę, a brama dziś przyjmuje tylko lokalne atrapy.
 const DOSTAWCY_AI=/api\.openai\.com|openai\.azure\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|aiplatform\.googleapis\.com|api\.mistral\.ai|api\.groq\.com|openrouter\.ai|api\.x\.ai|api\.deepseek\.com|api\.cohere\.|api\.together\.xyz|api\.perplexity\.ai|api\.replicate\.com|huggingface\.co\/api|bedrock-runtime|from ['"](?:openai|@anthropic-ai\/sdk|@google\/generative-ai|@mistralai\/[^'"]+|groq-sdk|cohere-ai|ollama|replicate)['"]|:11434\b/
-const zrodla=()=>readdirSync(tu('./'),{recursive:true}).filter(n=>/\.(mjs|js|html|py)$/.test(n)&&!/(^|\/)node_modules\//.test(n)&&!/(^|\/)next-lokalny\//.test(n))
+const zrodla=()=>readdirSync(tu('./'),{recursive:true}).map(n=>n.replaceAll('\\','/')).filter(n=>/\.(mjs|js|html|py)$/.test(n)&&!/(^|\/)node_modules\//.test(n)&&!/(^|\/)next-lokalny\//.test(n))
 test('kontrola integracji: w One nie ma adresu ani biblioteki żadnego dostawcy modeli, a brama zna tylko lokalne atrapy',()=>{
   const pliki=zrodla()
   assert.ok(pliki.length>150,'plików do kontroli: '+pliki.length)

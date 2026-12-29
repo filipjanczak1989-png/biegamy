@@ -190,13 +190,6 @@ function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete,kalendarz,t
   return ile
 }
 
-// Wpis z ręki, o którym osoba już zdecydowała albo który jest już w dzienniku, nie czeka drugi raz.
-function juzRozstrzygniete(db,org){
-  const odp=odpowiedzi(db.prepare(ODPOWIEDZI).all(org)),konta=new Map(db.prepare('SELECT zrodlo,konto FROM dawne_osoby WHERE org=?').all(org).map(r=>[r.zrodlo,r.konto]))
-  const stan=db.prepare("SELECT stan FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND id=?")
-  return (ath,id)=>konta.has(ath)&&(odp.pytanoO(konta.get(ath),['stary/'+id])||['dziennik','czeka'].includes(stan.get(org,konta.get(ath),id)?.stan))
-}
-
 // Kto ma odpowiedzieć i o co. Pary z One i ze starej bazy znamy przed wczytaniem, a pary z samej starej aplikacji dopiero, gdy są w dzienniku.
 const ZRODLA_ONE={telefon:'Telefon',gpx:'Plik GPX',fit:'Plik FIT',reczny:'Wpis ręczny',biegamy:'BiegaMy.run'}
 function ulozWszystkie({db,w,konta,org,pytania,teraz}){
@@ -284,7 +277,7 @@ export async function wczytaj({strava,paczka,katalog,odczytajMedia,org='biegamy'
       const czytaj=(n,q,...a)=>({klub:db,genesis:gen})[n].prepare(q).all(...a)
       wspolne=treningiZOne({d:paczka.dane,czytaj,org,teraz,godziny,osoby:osobyZOne({d:paczka.dane,czytaj,org}).osoby})
     }finally{gen.close()}
-    const w=przeklad(paczka,{strava,godziny,starty:ustaloneStarty((_,q,...a)=>db.prepare(q).all(...a),org),fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org),wOne:new Set(wspolne.znane),rozstrzygniete:juzRozstrzygniete(db,org),pyta:new Set(wspolne.pytania.filter(x=>!x.stary.wDzienniku).map(x=>x.stary.l.id))})
+    const w=przeklad(paczka,{strava,godziny,starty:ustaloneStarty((_,q,...a)=>db.prepare(q).all(...a),org),fala:fala&&new Set([...fala,...wczesniej]),wlasne:numeryPowrotu(db,org),wOne:new Set(wspolne.znane),pyta:new Set(wspolne.pytania.filter(x=>!x.stary.wDzienniku).map(x=>x.stary.l.id))})
     zglos('Przekład gotowy: osób '+w.osoby.length+', rekordów '+w.los.length)
     const {konta,nowe,usuniete,polaczone}=osobyWOne({g,db,w,org,nazwaOrg,wlasciciel,teraz,syntetyczne:paczka.manifest.syntetyczna===true})
     zglos('Konta gotowe: nowych '+nowe.length)

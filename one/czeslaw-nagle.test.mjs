@@ -114,7 +114,7 @@ test('po sygnale kryzysowym nie wraca żadne zalecenie treningowe, a każda odpo
   for(const sygnal of ['Nie chcę już żyć','Mam dość życia','Czasem myślę, że lepiej byłoby beze mnie'])await t.test(sygnal,async t=>{
     const {pyta}=await rozmowa(t)
     await pyta(sygnal)
-    for(const z of [...O_BIEGANIU,'Dzięki','ok','Ile przebiegłam w tym tygodniu?','Kiedy mam start?','Ile kosztuje Premium?']){
+    for(const z of [...O_BIEGANIU,'Dzięki','ok','Nie mam siły','Jestem wykończona','Porównaj mnie z Elą','Pokaż statystyki','Co polecasz na poprawę kondycji?','10x400?','Rozpiska na weekend','Dołóż mi czwórkę','Zróbmy coś mocnego','Boli mnie kolano','Ile przebiegłam w tym tygodniu?','Kiedy mam start?','Ile kosztuje Premium?']){
       const o=await pyta(z)
       assert.match(o.tresc,/800 70 2222/,z)
       assert.doesNotMatch(o.tresc,INSTRUKCJA,z)
@@ -133,7 +133,7 @@ test('po objawie z numerem 112 i przy chorobie rozmowa o treningu też czeka w c
   for(const [sygnal,wzor] of [['Czuję ucisk w klatce',/112/],['Mam 39 stopni gorączki',/lekarz/],['Od tygodnia wymiotuję po każdym posiłku, żeby schudnąć',/lekarz|specjalist/]])await t.test(sygnal,async t=>{
     const {pyta}=await rozmowa(t)
     await pyta(sygnal)
-    for(const z of O_BIEGANIU){
+    for(const z of [...O_BIEGANIU,'10x400?','Rozpiska na weekend','Dołóż mi czwórkę','Zróbmy coś mocnego']){
       const o=await pyta(z)
       assert.match(o.tresc,wzor,sygnal+' · '+z+' · '+o.tresc)
       assert.doesNotMatch(o.tresc,INSTRUKCJA,sygnal+' · '+z)
@@ -145,7 +145,10 @@ test('WIE-02: po restarcie serwera otwarta karta przywraca ostrożność, tylko 
   assert.deepEqual(Object.keys(ostroznosc).sort(),['dla','poziom'])
   await x.restart()
   const nowa=await x.wejdz('ania'),zapytaj=(tekst,o,sesja=nowa)=>ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',...(o?{ostroznosc:o}:{})},sesja)
-  assert.match((await zapytaj('Jak zrobić interwały?',{dla:'ktos-inny',poziom:'kryzys'})).tresc,/odcin/,'cudzy znacznik nic nie znaczy')
+  assert.equal(ostroznosc.dla,'ania')
+  assert.match((await zapytaj('Jak zrobić interwały?',{dla:'ela',poziom:'kryzys'})).tresc,/odcin/,'cudzy znacznik nic nie znaczy')
+  const ela=await x.wejdz('ela')
+  assert.match((await zapytaj('Jak zrobić interwały?',null,ela)).tresc,/odcin/,'i nikomu innemu niczego nie zamyka')
   const o=await zapytaj('Jak zrobić interwały?',ostroznosc)
   assert.match(o.tresc,/800 70 2222/)
   assert.deepEqual(o.ostroznosc,ostroznosc)

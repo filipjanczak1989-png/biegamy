@@ -102,7 +102,9 @@ test('ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopi
  assert.equal(await niedokonczony(async typ=>typ==='kontekst'?{org:'lab',konto:'filip',rola:'zawodnik'}:{kod,owner},p),null)
  p.setItem('one-wspolne-urzadzenie','1')
  assert.ok(wspolne(p))
+ pytania.length=0
  assert.equal(await niedokonczony(jako('kasia'),p),null)
+ assert.deepEqual(pytania,[],'na wspólnym urządzeniu nikt nawet nie pyta o klucz')
 })
 
 import {maOchrone,oznaczWspolne,przygotujOchrone,zapomnijOchrone} from './szkic.mjs'

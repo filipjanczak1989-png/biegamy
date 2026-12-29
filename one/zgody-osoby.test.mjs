@@ -220,7 +220,7 @@ test('projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki 
   const gotowy=tekstyAI(bezOznaczenia.replace(/\[[^\]]+\](?!\()/g,'Dostawca Próbny, Polska'))
   assert.deepEqual(Object.keys(gotowy.zgody).sort(),[...ZGODY_AI].sort())
   const katalog=new URL('./',import.meta.url)
-  const wczytujacy=readdirSync(katalog,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny)\//.test(n)&&!n.endsWith('.test.mjs')&&/PROJEKT-ZGODY/.test(readFileSync(new URL(n,katalog),'utf8')))
+  const wczytujacy=readdirSync(katalog,{recursive:true}).map(n=>n.replaceAll('\\','/')).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny)\//.test(n)&&!n.endsWith('.test.mjs')&&/PROJEKT-ZGODY/.test(readFileSync(new URL(n,katalog),'utf8')))
   assert.deepEqual(wczytujacy,[],'kod produktu sięga po projekt zgód')
   assert.deepEqual(readdirSync(new URL('dokumenty/',import.meta.url)).filter(n=>/AI|PROJEKT/i.test(n)),[],'w dokumentach wydania leży tekst zgód na AI')
 })

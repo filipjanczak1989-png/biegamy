@@ -1,4 +1,4 @@
-# Decyzje sportowe wydania 1.3.4
+# Decyzje sportowe wydania 1.3.5
 
 Właściciel: Klaudiusz I. Decyzje obowiązują zawodnika, trenera, Wiesława i eksport. Reguł obliczeń nie zmieniono po to, żeby przeszedł test. Zmieniły się dwa podpisy i to, co liczy się przed odpowiedzią na pytanie o powtórzony bieg.
 
@@ -15,4 +15,6 @@ Właściciel: Klaudiusz I. Decyzje obowiązują zawodnika, trenera, Wiesława i 
 
 Punkt 3 Janusz ocenia według progu 21 098 m, więc jego próba dalej pokaże różnicę. To świadoma decyzja, a nie przeoczenie. Dyrektor może ją zmienić.
 
-Punkt 8 ma część poza One: publiczny licznik akcji prowadzi stara baza i sumuje każdy zapis. Skalę pokaże `migracja/audyt-licznikow.sql`, który tylko czyta. Korekta licznika wymaga decyzji Dyrektora.
+W punkcie 8 zostaje jeden świadomy kompromis. Kto rano i wieczorem przebiegł dokładnie tyle samo metrów w tyle samo sekund, a jeden z biegów wpisał z ręki, do swojej odpowiedzi zobaczy jeden bieg i pytanie. Dawna aplikacja nie zapisywała godziny wpisu, więc program tych dwóch przypadków nie rozróżni. Nic nie ginie, odpowiedź „to dwa treningi” przywraca oba. Dwa biegi z zegarka liczą się zawsze oba.
+
+Punkt 8 ma też część poza One: publiczny licznik akcji prowadzi stara baza i sumuje każdy zapis. Skalę pokaże `migracja/audyt-licznikow.sql`, który tylko czyta. Korekta licznika wymaga decyzji Dyrektora.
