@@ -1,0 +1,1035 @@
+{'sha': '50cdf1ccb0f2f9414a4f47531252896050dcc9ca', 'mode': 'QUICK', 'started': '2026-12-29T09:47:45.791Z', 'elapsed': 13715, 'tool': 'd8d1e596e516bb9b7041fa86586f8ad5d64418ef', 'result': 'PASS', 'regSha': 'c26bd6a19c52c076313f540836af1a1dce5f6a26', 'checks': {'nomination': 'PASS', 'Janusz': 'NOT TESTED', 'Windows': 'NOT TESTED', 'Android': 'NOT TESTED', 'iOS': 'NOT TESTED', 'Centrum': 'NOT TESTED', 'registry': 'PASS', 'issues': 'BLOCK'}}
+['Zależności', 'PASS', 133, '8cd29573b731f0f07b26691b1a0019e32553da4dc53c5fcd9b2ace8515ed89a6']
+['Rejestr', 'PASS', 34, '624fc39d64fbe6b0b350eb0bd78d4f59917137ef17ab46567556bb055cad5c9a']
+['Kontrakty', 'PASS', 232, '2d3572ba6c5d014003893ec9de7f538ff739424021d8fb331d5637f6ab54abb8']
+['Start, HTTP, klient i serwer', 'PASS', 13141, '2039b488b80ccceb0ee391d7ed97577cc42d100627853126d5f3a092688aec44']
+{'sha': '50cdf1ccb0f2f9414a4f47531252896050dcc9ca', 'mode': 'DAILY', 'started': '2026-12-29T09:37:11.899Z', 'elapsed': 272273, 'tool': '020f33bc958965744cd75505ef70ca4102ebeed4', 'result': 'PASS', 'regSha': 'c26bd6a19c52c076313f540836af1a1dce5f6a26', 'checks': {'nomination': 'PASS', 'Janusz': 'NOT TESTED', 'Windows': 'NOT TESTED', 'Android': 'NOT TESTED', 'iOS': 'NOT TESTED', 'Centrum': 'NOT TESTED', 'registry': 'PASS', 'issues': 'BLOCK'}}
+['Zależności', 'PASS', 105, '8cd29573b731f0f07b26691b1a0019e32553da4dc53c5fcd9b2ace8515ed89a6']
+['Rejestr', 'PASS', 45, '624fc39d64fbe6b0b350eb0bd78d4f59917137ef17ab46567556bb055cad5c9a']
+['Kontrakty', 'PASS', 286, '0670ccf59df72572b722531ef06300d4623cf804020e11f0173c61c0b474f2e0']
+['Start, HTTP, klient i serwer', 'PASS', 13977, '8697b9c6489cadfe49e384dab557bae9597198f9fe78c71ac062ecb6f4977abb']
+['Dzień i trener', 'PASS', 7627, '1b6593c93ce6efebb6ed3b6a48965d77c0be61186a78fc663be9692996edf681']
+['Konta, zgody i PWA', 'PASS', 9689, '41bf009e1e5a6f5ac2b2d032f1ea4b808feaa4090921fc0f6a62a3d82691198f']
+['Migracja', 'PASS', 500, '2b461a3e54fdfd563445ec87cf29cd9d3096570c1a8bf1c0d17b4cd5fb7448e5']
+['Symulacja UTC', 'PASS', 68, '247f949d2468b320dc1b7543d122e918b93364f31f6fa43c8b86700e96c48874']
+['Symulacja Europe/Warsaw', 'PASS', 54, 'b573df38476544ccc0cb3a1cea0431611a82153c4893e024c598bf903671b808']
+['Chromium', 'PASS', 218779, 'cf86abd1afae2bce03265e7bcc3469579f235ac81cf1a456f15383e7c7f4b5cb']
+['RC2-12', 'PASS', 20820, 'b362b2f2f9b0fa9810276609e533d082b679e85cdd1cded1c169173fd184a0c4']
+1.3.3 • 50cdf1ccb0f2f9414a4f47531252896050dcc9ca
+Nie przełączaj aplikacji. Zachowaj poprzednią instalację.
+Centrum — NIE SPRAWDZONO
+Serwer — ZGODNE
+Przeglądarka — ZGODNE
+PWA — NIE SPRAWDZONO
+Braki lub blokady odbioru — Janusz, Windows, Android, iOS, Centrum, issues
+Zakres — QUICK • PASS
+
+Sprawdzono SHA256 i wejścia { pliki: 150, wejscia: 23 }
+{"Serwer": {"sha": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca", "version": "1.3.3", "sequence": 12, "api": 1, "build": "d25332ca0f68daad31693f7d75ea727b71bd85a69afb50ce637ab9e1247fffe4"}, "Przegl\u0105darka": {"version": "1.3.3", "sha": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca", "sequence": 12, "api": 1, "build": "d25332ca0f68daad31693f7d75ea727b71bd85a69afb50ce637ab9e1247fffe4"}}
+
+### calc2log
+Karta dawnego Dziś Trening na dziś · od trenera
+Plan
+
+10 °C
+
+Interwały
+5,0 km
+
+Dwa razy 2 km
+
+Zaloguj wynik
+156.0.8078.79 stare 24:59 / 5 4:60
+One 24:59 / 5 5:00
+One 5 × 4:30 22 30
+SIEC przegladarka    1 accounts.google.com
+SIEC przegladarka    1 clients2.google.com
+SIEC przegladarka    2 update.googleapis.com
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+
+### day133log
+Dzisiaj ['Dzień dobry', 'INTERWAŁY', 'Dzisiaj']
+Otwórz trening ['Plan i wykonanie', 'wt., 29 grudnia · dziś', 'Trening'] F5 ['Plan i wykonanie', 'wt., 29 grudnia · dziś', 'Trening']
+Forma i analiza ['Forma i analiza', 'Analiza', 'Forma'] F5 ['Forma i analiza', 'Analiza', 'Forma']
+re.compile('^Jutro') ['Plan i wykonanie', 'śr., 30 grudnia', 'Trening'] F5 ['Plan i wykonanie', 'śr., 30 grudnia', 'Trening']
+re.compile('^Ostatni bieg', re.IGNORECASE) ['Dziennik treningów', 'Historia', 'pon., 28 grudnia 2026'] F5 ['Dziennik treningów', 'Historia', 'pon., 28 grudnia 2026']
+Miasto Dobra ['Miasto Dobra', 'Miasto Dobra', 'ULICA ŚWIETLIKÓW'] F5 ['Miasto Dobra', 'Miasto Dobra', 'ULICA ŚWIETLIKÓW']
+Wiesław ['Wiesław', 'Wiesław'] F5 ['Wiesław', 'Wiesław']
+Społeczność ['Społeczność', 'Aktualności', 'Treningi znajomych'] F5 ['Społeczność', 'Aktualności', 'Treningi znajomych']
+Ja ['Ja', 'Ja'] F5 ['Ja', 'Ja']
+Dodaj aktywność ['Dzień dobry', 'INTERWAŁY', 'Dodaj aktywność'] F5 ['Dzień dobry', 'INTERWAŁY', 'Dzisiaj']
+SIEC przegladarka    4 accounts.google.com
+SIEC przegladarka    1 clients2.google.com
+SIEC przegladarka    2 update.googleapis.com
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+
+### mob133
+ MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje
+Kalendarz 1 KALENDARZ / pon., 28 grudnia – niedz., 3 stycznia / pon., 28 grudnia / wt., 29 grudnia · dziś | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Dziennik treningów 1 DZIENNIK TRENINGÓW / pon., 28 grudnia 2026 / niedz., 27 grudnia 2026 / sob., 26 grudnia 2026 | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Starty 1 STARTY / Moje cele startowe / Zimowa dycha nad jeziorem / Półmaraton wiosenny | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Forma i analiza 1 FORMA I ANALIZA / Forma / Obciążenie tydzień po tygodniu / Realizacja planu | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Profil sportowy 1 PROFIL SPORTOWY / O mnie / Z dziennika / Rekordy | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Porównywarka 1 PORÓWNYWARKA / Co pokazuję znajomym / Znajomi do porównania | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Odznaki 1 ODZNAKI / MOJA GABLOTA / ŚWIĄTECZNY BIEGACZ / Historia przyznań · 52 | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Jedzenie 1 JEDZENIE / Interwały · Dzień jakości / Posiłki · wtorek, 29 grudnia / Archiwum posiłków | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Wiadomości 1 WIADOMOŚCI / Zawodnicy / Trener / Sport i społeczność | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Historia 1 HISTORIA / Kalendarz biegów / Realizacja biegów / Wszystkie biegi w planie | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Wiesław 1 WIESŁAW / Wiesław podpowiada | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Plan i wykonanie 1 PLAN I WYKONANIE / pon., 28 grudnia – niedz., 3 stycznia / pon., 28 grudnia / wt., 29 grudnia · dziś | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Sprzęt 1 SPRZĘT | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Dziennik żywieniowy 1 DZIENNIK ŻYWIENIOWY / wt., 29 grudnia / Nawodnienie / Jadłospis | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Cele 1 CELE / Tydzień od 28 grudnia 2026 / Miesiąc od 1 grudnia 2026 / Rok 2026 | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Wyzwania 1 WYZWANIA / Poziom 12 · 590 XP / Gablotka wypraw · tylko World / Ten tydzień | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Ból i dyskomfort 1 BÓL I DYSKOMFORT | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Powiadomienia 1 POWIADOMIENIA / Co nowego? / Brawa pod Twoimi wpisami z pierwszej strony tablicy /  | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Siła 1 SIŁA / Zestawy / Wykonane | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+Generator planu 1 GENERATOR PLANU | MÓJ TYDZIEŃ / INTERWAŁY / Twój dziennik biegów / Poznaj kolejne funkcje |
+SIEC przegladarka    6 accounts.google.com
+SIEC przegladarka    1 clients2.google.com
+SIEC przegladarka    4 update.googleapis.com
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+
+### cal133
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca
+Dziennik 21097 m / 7199 s. Półmaraton: analiza True rekordy True
+Kalendarz osoby 21097 m, wykonania 1
+Miasto brutto/po limicie 21097 21097
+Profil sportowy, źródło odznak i wybór do publikacji 21097 7199
+Tydzień, metry, sekundy, obciążenie 29227 9500 658
+Dzisiaj ['Cel tygodnia', '29,23 KM', 'z 62 km']
+Wiesław Wiesław · z Twoich danych
+
+W tygodniu od 28 grudnia masz 2 biegi, razem 29,2 km. Twój cel tygodnia to 62 km.
+
+Otwórz plan i wykonanie
+Warsztat, metry i realizacja 29227 100
+Plan 1 z 7 w tym przed nami 6
+Kalendarz zespołu [{'typ': 'Spokojny bieg', 'stan': 'wykonany', 'metry': 8000, 'sekundy': None, 'wykonano': {'metry': 8130, 'sekundy': 2301}}, {'typ': 'Start', 'stan': 'poza planem', 'metry': 21097, 'sekundy': 7199}]
+SIEC przegladarka    3 accounts.google.com
+SIEC przegladarka    1 clients2.google.com
+SIEC przegladarka    2 update.googleapis.com
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+
+### daily133/group-10.txt
+RC2-12 normal STABLE
+SIEC przegladarka    3 accounts.google.com
+SIEC przegladarka    1 clients2.google.com
+SIEC przegladarka    2 update.googleapis.com
+SIEC wynik polecenia 0 · nieoczekiwane hosty 0
+
+
+### old133
+✔ (1) szkielet: nowy ekran zastępuje stare Dziś; nagłówek, kafle w kolejności makiety, 8 skrótów, bez linku do starego ekranu w menu konta (od blizna-476; tytuł poprawiony w blizna-485) (11.496516ms)
+✔ (2) nagłówek: data z lokalnego zegara, imię i licznik dzwonka z tego, co wpisał stary kod; Okienko, dzwonek i skróty wołają stare funkcje (6.553635ms)
+✔ (3) zasady: #sponsor i historia Okienka zostają na starym ekranie (podgląd trenera od blizna-476 już nie); bez przełącznika nic; stop() cofa wszystko (6.872566ms)
+✔ (4) menu zostaje stare: moduł nie dotyka #nav-mount ani przy starcie, ani przy zmianie sekcji, ani przy stop(); ikony z makiety tylko w skrótach i na dzwonku (2.310838ms)
+✔ (5) zgłoszenia: kind dzis-nowy, sam etap, raz na stronę, adres bez parametrów; błąd startu wraca do starego ekranu (2.394284ms)
+✔ (6) granice: moduł czyta przez klienta bazy; DWA wyjątki od „tylko odczyt” (blizna-363): jeden update odczucia i jeden klucz pamięci telefonu; cały CSS tylko pod #dzis-nowy albo html.dzis-gotowy (4.022024ms)
+✔ (1) budżet pierwszego ekranu: 2 fale, 5 zapytań, profil raz; fala 1 = profil + licznik + mój wkład, fala 2 = trening + wpisy (18.071994ms)
+✔ (2) ponowny start (initAuth, powrót do aplikacji) nie pyta drugi raz przez 60 s; po 60 s i po „Spróbuj ponownie” pyta (9.431597ms)
+✔ (3) kafle z danymi: Ulica z licznikiem i wkładem, Trening na dziś, Ostatni trening, lista od przedostatniego; imię z profilu (4.112771ms)
+✔ (4) stany puste i brzegowe: bez planu, dzień wolny, zero wpisów, jeden wpis, akcja przed startem, wkład 0 km, brak modułu akcji (13.44554ms)
+✔ (5) reguła 14 dni: do 14 dni „N dni temu”, starszy „X tygodni temu”; dni liczone po lokalnym kalendarzu (2.544249ms)
+✔ (6) błędy: kafel z „Spróbuj ponownie” i jedno zgłoszenie etapu; brak sieci nie zgłasza; limit 10 s; profil pada, licznik zostaje (12.708892ms)
+✔ (7) kto nie pyta wcale: brak sesji (podgląd trenera od blizna-476 pyta jak każde konto); konto bez wiersza zawodnika wraca na stary ekran; spóźniona odpowiedź nie nadpisuje nowszej (10.469078ms)
+✔ (8) konto próby akcji: w fali 2 pyta o swoją akcję i nie pokazuje cudzego licznika; dalej 2 fale (8.506966ms)
+✔ (9) wczesny start: gdy strona jeszcze się czyta i korzenia nie ma, moduł czeka na DOMContentLoaded zamiast zgłaszać błąd (3.817857ms)
+✔ (10) konto z trenerem: szóste zapytanie (wiadomość od trenera) idzie w fali 2, razem z treningiem i wpisami; bez trenera go nie ma; dalej 2 fale (6.479033ms)
+✔ (1) awaria z produkcji: moduł doszedł przed skryptem klienta bazy → szkielet bez błędu i bez zgłoszenia, dane po wczytaniu strony w zwykłych dwóch falach (16.001136ms)
+✔ (2) brak klienta po wczytaniu całej strony to prawdziwa awaria: błąd kafli i zgłoszenie „klient”; logger, który jeszcze nie doszedł, nie zużywa wpisu (1.508211ms)
+✔ (3) token odrzucony przy pierwszej próbie: bez komunikatu, jedno odświeżenie sesji, po TOKEN_REFRESHED całe wczytanie od nowa i dane na ekranie (6.817834ms)
+✔ (4) druga odmowa to już błąd: kafle z „Spróbuj ponownie”, zgłoszenie etapu, żadnej pętli; przycisk daje nową próbę z jednym odświeżeniem (6.516489ms)
+✔ (5) odmowa dopiero w fali 2 też ponawia całość raz; błąd, który nie jest odmową tokenu, nie odświeża sesji (14.059224ms)
+✔ (6) spóźnione odświeżenie nie rusza nowszego wczytania (2.376076ms)
+✔ (1) cztery kody z bazy dają cztery polskie słowa, takie same jak w reszcie aplikacji (8.525513ms)
+✔ (2) na ekran nie trafia ani kod, ani nic spoza słownika: brak odczucia i nieznana wartość to „—” (2.309446ms)
+✔ (3) słownik aplikacji ma pierwszeństwo, ale jego brak albo dziura nie psuje kafla; tętno i przewyższenie dalej przed odczuciem (5.323804ms)
+✔ (1) plakietka zegarka z danych profilu: WATCH.render(badge) dostaje stan z czterech kolumn, a zapytań jest dalej pięć (21.948158ms)
+✔ (2) bez WATCH albo ze starszym sb.js (bez stanZProfilu): plakietki nie ma, ale nie ma też szóstego zapytania ani błędu (8.373816ms)
+✔ (3) po ↺ na plakietce (stary hak _onWatchSynced) dane Dziś wczytują się od nowa; hak owinięty raz (2.733474ms)
+✔ (4) pasek problemu z zegarkiem: odbicie starego slotu pod nagłówkiem; „✕” zamyka też oryginał (2.579232ms)
+✔ (5) brak sesji przy pierwszej próbie nie zamyka okna 60 s: następny start (initAuth) pyta od nowa (1.404805ms)
+✔ (6) sb.js: jedno źródło stanu zegarka; render nie pyta, gdy dostał stan (4.587966ms)
+✔ (1) stary przycisk „Nowy moment!” odsłonięty po starcie modułu (zwykła kolejność: initAuth dochodzi później) → pasek pod nagłówkiem (7.665308ms)
+✔ (2) przycisk odsłonięty, zanim moduł wystartował → pasek od razu; dotknięcie = kliknięcie starego przycisku, pasek znika, następny moment wraca (3.380178ms)
+✔ (3) jedna rzecz naraz: problem z zegarkiem przed momentem; po zamknięciu paska zegarka pokazuje się moment (1.922645ms)
+✔ (4) bez przycisku w stronie, przy pustym display i w podglądzie trenera: nic się nie pokazuje i nic się nie wywraca (6.103097ms)
+✔ (5) pasek momentu jest przyciskiem z prawdziwym celem dotyku i stylami tylko pod #dzis-nowy (194.891951ms)
+✔ (1) avatar obok pola „Zapytaj”: inicjały ze starego paska; menu zamknięte, a w nim te same pozycje co w starym menu konta (6.497961ms)
+✔ (2) dane konta dochodzą później niż moduł (initAuth): nasłuch przepisuje inicjały, adres, zdjęcie; zdjęcie tylko przez wspólny filtr adresów (6.047973ms)
+✔ (3) menu: avatar otwiera i zamyka; pozycje wołają funkcje starego ekranu; każde inne dotknięcie i zmiana sekcji zamykają (1.660109ms)
+✔ (4) chip „Trener”: tylko gdy stary kod odsłonił swój; dotknięcie klika stary odnośnik; zostaje, gdy stary chowa się na czas momentu (5.782534ms)
+✔ (5) granice: moduł bez własnego wylogowania i bez sprzątania pamięci telefonu; cele dotyku 44 px; style tylko pod #dzis-nowy (173.89203ms)
+✔ (1) kiedy pytamy: wpis z zegarka, do 48 h, bez odczucia, niepominięty; najnowszy taki, nawet gdy nie jest ostatnim treningiem (9.251697ms)
+✔ (2) blok w kaflu „Ostatni trening”: cztery miny kreską w kolejności starej karty, notatka, „Zapisz raport”, „Pomiń”; bez nowych zapytań (34.632062ms)
+✔ (3) zapis jak w starym: mina → (notatka) → „Zapisz raport” = jeden update po id; potem podziękowanie i odczucie w kaflu (3.44093ms)
+✔ (4) notatka: pusta nie idzie; komentarz z zegarka zostaje, nowy tekst się dokleja; trzy zdania po zapisie co do słowa jak w starym (17.050596ms)
+✔ (5) „Pomiń”: klucz fr_skip_<id> w pamięci telefonu (wspólny ze starym Dziś), blok znika i nie wraca; bez zapisu do bazy (4.400815ms)
+✔ (6) błędy zapisu: 0 wierszy z RLS to NIE sukces; komunikat w kaflu, jedno zgłoszenie „odczucie”, wybór zostaje; odrzucony token ponawia raz (21.062165ms)
+✔ (7) ponowne wczytanie danych (powrót do aplikacji, ↺) nie kasuje wybranej miny ani notatki; czysty blok odświeża się normalnie (7.217314ms)
+✔ (1) przycisk w kaflu: z niezrobionym planem główny „Zaloguj wynik”; bez planu, w dzień wolny i po zrobionym planie mniejszy „Dodaj trening”; zawsze dokładnie jeden (8.196018ms)
+✔ (2) dotknięcie woła stare openModal() i nic więcej: moduł nie pyta bazy i niczego nie zapisuje (16.187788ms)
+✔ (3) po udanym zapisie (formularz zamknięty) kafle wczytują się od nowa; po nieudanym nie; saveLog owinięta raz i dalej oddaje swój wynik (18.492912ms)
+✔ (4) cel dotyku i styl: przyciski 48 px, tylko pod #dzis-nowy (170.282707ms)
+✔ (1) bez zgłoszenia: „Coś boli” w nagłówku kafla treningu; z trenerem w wyborze pod „Napisz do trenera”; zanim stary kod ustali stan, nie ma nic (12.524563ms)
+✔ (2) dotknięcie klika stary przycisk: zgłoszenie, zamknięcie i odroczenie robi stary kod; moduł nie pisze do injuries ani do pamięci telefonu (6.388487ms)
+✔ (3) aktywne zgłoszenie: ramka z poziomem, miejscem, od kiedy i zdaniem starej karty; „Już nie boli”; po 30 dniach „Nadal boli?” z drugim przyciskiem (7.601922ms)
+✔ (4) pas działań przeżywa ponowne wczytanie kafla; błąd treningu i podgląd trenera go nie pokazują (186.336168ms)
+✔ (1) przycisk pokazuje się tylko wtedy, gdy stary kod odsłonił swój; napis jest jego; „Coś boli” konta bez trenera stoi w nagłówku kafla (blizna-429) (15.25261ms)
+✔ (2) stary przycisk odsłonięty po starcie modułu (zwykła kolejność) → pojawia się; dotknięcie klika stary przycisk; napis zmienia się na „cofnij” i z powrotem (2.931512ms)
+✔ (3) z aktywnym zgłoszeniem bólu przycisk dalej jest; podgląd trenera go nie pokazuje (2.556097ms)
+✔ (1) świeża wiadomość trenera stoi w kaflu treningu między przyciskiem wyniku a pasem działań; kto, kiedy, treść, „Czytaj” (13.509156ms)
+✔ (2) tylko do 7 dni: zapytanie pyta o okno 7 dni, a rysowanie drugi raz sprawdza wiek po kalendarzu telefonu (5.113357ms)
+✔ (3) treść: sam tekst, żadnego HTML z bazy; zdjęcie albo GIF bez tekstu jako dopisek; długa wiadomość ucięta do 140 znaków (2.036115ms)
+✔ (4) dotknięcie otwiera rozmowę z trenerem jak „Napisz do trenera” w starej karcie; moduł niczego nie zapisuje (5.287509ms)
+✔ (5) bez trenera: zero zapytań o wiadomości; błąd zapytania nie psuje kafla treningu i zgłasza „wiadomosc”; kolejność odpowiedzi dowolna (10.021606ms)
+✔ (1) linia z dzisiejszego dnia starego kafla: zakres temperatur i opis z funkcji pogody; doklejona do podtytułu treningu (12.022317ms)
+✔ (2) nie zgadujemy: bez danych, bez dzisiejszego dnia, przy zepsutych liczbach i bez miasta linii nie ma (15.083605ms)
+✔ (3) lustro, nie własne wołanie: dane dochodzą po starcie modułu → kafel dostaje linię; moduł nie woła get-weather ani żadnej sieci (24.676035ms)
+✔ (1) skróty w siatce 4 kolumn, bez przewijania w bok; komórka może się zwężać, cel dotyku zostaje wysoki (1.40182ms)
+✔ (2) skrótów jest dokładnie osiem, w ustalonej kolejności: siatka 4 × 2 jest pełna, dziewiąty wymaga decyzji (3.867301ms)
+✔ (1) pominięty najnowszy wpis z zegarka = cisza, także gdy w oknie 48 h czeka starszy; kształt wpisów jak na koncie z produkcji (7.544927ms)
+✔ (2) pominięcie dotyczy tylko wpisu, który stara karta by wybrała: ręczne, ocenione i stare wpisy przed nim nie liczą się (3.711016ms)
+✔ (3) to jest zachowanie starej karty: jedno zapytanie z limitem 1 i wyjście przy pominiętym (0.787756ms)
+✔ (1) „Jak poszło?” tylko w kaflu: pasek na górze go nie pokazuje; blok jest wtedy, gdy pytanie czeka (22.748403ms)
+✔ (2) kolejność w pasku: problem z zegarkiem → moment; „Jak poszło?” nie czeka w kolejce, bo stoi w kaflu cały czas (2.023546ms)
+✔ (3) stare „jp-pokaz” (np. z pamięci strony) nic nie robi: niczego nie przewija, nie zapisuje i o nic nie pyta (3.242671ms)
+✔ (4) „Pomiń” = cisza wszędzie; udany zapis: podziękowanie w kaflu, potem blok znika; błąd zapisu zostawia pytanie (6.9425ms)
+✔ (5) pasek nie szarpie układem: nad czytanym miejscem wyrównuje przewinięcie tam, gdzie przeglądarka sama tego nie robi; na widoku wsuwa się dopiero, gdy kafle już stoją (6.049507ms)
+✔ (1) po udanym wczytaniu w telefonie leży część „dzisNowe”: profil, ulica, trening z dniem, wiadomość, wpisy i godzina (27.689552ms)
+✔ (2) kilka pól z jednej fali to jeden zapis; całe wczytanie to najwyżej kilka zapisów, nie jeden na pole i nie jeden na klatkę (3.917507ms)
+✔ (3) nieudane zapytanie nie kasuje tego, co już było w telefonie: każde pole to ostatnia UDANA odpowiedź (27.248798ms)
+✔ (4) prywatność po staremu: w podglądzie trenera nic się nie zapisuje (od blizna-476 nowe Dziś, ale DzisOffline.widokTrenera dalej blokuje zapis); bez sesji nic; migawka innego konta znika; stare części zostają (8.993118ms)
+✔ (5) zapis nigdy nie psuje ekranu: pełna pamięć telefonu, brak modułu migawki, migawka ponad limit (12.882832ms)
+✔ (6) granice: nowa część jest na liście dozwolonych; moduł zapisuje tylko przez DzisOffline.zapisz i tylko „dzisNowe” (1.562642ms)
+✔ (1) bez sieci po wcześniejszym wejściu: wszystkie kafle z telefonu, plakietka zegarka, pasek „Offline · dane z 12:00”, zero zgłoszeń (30.741675ms)
+✔ (2) tylko błąd SIECI sięga do telefonu: odmowa i błąd serwera pokazują usterkę; „Failed to fetch” przy „online” i brak odpowiedzi w 10 s liczą się jak brak sieci (14.518725ms)
+✔ (3) trening na dziś tylko z dzisiejszej migawki; wpisy i ulica bez limitu dni; wiadomość trenera tylko świeża (15.608025ms)
+✔ (4) „Jak poszło?” bez sieci się nie pokazuje (ani blok, ani pasek na górze); po powrocie sieci wraca (7.702885ms)
+✔ (5) bez migawki i w podglądzie trenera po staremu; pojedynczy kafel bez sieci bierze z telefonu tylko swoją część (14.429291ms)
+✔ (6) wygasła sesja bez sieci: konto jak w starym Dziś (pamięć strony) → migawka; bez niego komunikat, nie wieczny szkielet; z siecią bez zmian (13.688976ms)
+✔ (7) ekran z telefonu nie blokuje następnej próby; granice: moduł czyta migawkę tylko przez DzisOffline (15.447663ms)
+✔ (8) stan mieszany i próba w toku (wykryte próbą w przeglądarce 26.11): kafel z telefonu nie zaczyna wczytywania od nowa, pasek „Offline” zostaje, „Jak poszło?” przy świeżych wpisach jest (13.848466ms)
+✔ (9) domknięcia po mutacjach: odmowa samej wiadomości nie sięga do telefonu; kafel z telefonu w drugiej fali nie zaczyna wczytywania od nowa (17.011889ms)
+✔ (1) budżet: 6 zapytań bez trenera, 7 z trenerem, 2 fale; plany TYGODNIA zamiast dzisiejszego treningu, wpisy z dwóch tygodni jednym zapytaniem (31.440918ms)
+✔ (2) trening na dziś dalej ten sam: wybrany z tygodnia po dacie, w kolejności dodania, najwyżej trzy; plan z innego dnia nie udaje dzisiejszego (18.908622ms)
+✔ (3) zgodność ze starym „Postępem tygodnia”: te same dane, wzory wycięte ze źródła starej funkcji, te same „N z M” i kilometry (8.711023ms)
+✔ (4) nowe liczby: czas w ruchu, średnie tempo biegów, km tydzień temu, dni z ruchem, siedem dni pn–nd; dane w kształcie z bazy (4.090137ms)
+✔ (5) brzegi tygodnia w dobie warszawskiej: niedziela 23:59 to jeszcze stary tydzień, poniedziałek 00:01 już nowy; plan spoza tygodnia się nie liczy (4.303077ms)
+✔ (6) migawka: para plany + wpisy z poniedziałkiem tygodnia; bez sieci wraca tylko dla tego samego tygodnia; odmowa nie sięga do telefonu i nie psuje kafla treningu (28.673163ms)
+✔ (7) strona bez funkcji tygodnia (stary klient w pamięci telefonu): po staremu samo dziś, 5 zapytań, bez tygodnia i bez błędu (8.152301ms)
+✔ (1) z planem: kilometry do planu i „N z M treningów”; liczby jak w starym Postępie tygodnia (27.54926ms)
+✔ (2) bez planu: kilometry i liczba treningów (od blizna-386, wcześniej „dni z ruchem”); pusty tydzień bez planu to zdanie, nie zera (6.579383ms)
+✔ (3) linia nie przesuwa ekranu: miejsce jest w szkielecie od początku, ze stałą wysokością, pod nagłówkiem, przed polem „Zapytaj” (5.790707ms)
+✔ (4) gdy tygodnia nie da się policzyć, linia jest pusta: odmowa, brak funkcji tygodnia; bez sieci tylko ten sam tydzień z telefonu (39.810006ms)
+✔ (5) podtytuł kafla treningu po przejściu na plany tygodnia: „od trenera” i „z generatora” dalej są, bo zapytanie pobiera te same kolumny co dawne zapytanie o dziś (21.811903ms)
+✔ (1) z planem: zakres dat, „Kalendarz”, trzy liczby, siedem słupków pn–nd, legenda, linia niebiegowych (28.035162ms)
+✔ (2) słupki mają jeden opis dla czytnika ekranu, a kilometry dnia stoją pod słupkiem (bez odczytu pod palcem) (3.83973ms)
+✔ (3) bez planu kilometrów: „25 km” bez „z …”, liczba treningów zamiast „X z Y”, bez obrysów planu; w legendzie tylko zrobione i tydzień temu (6.18488ms)
+✔ (4) drobne formaty: zakres na przełomie miesięcy, czas poniżej godziny, brak czasu i tempa, odmiana „inne aktywności” (1.671817ms)
+✔ (5) kafel stoi po „Ostatnim treningu”, przed listą; gdy tygodnia nie da się policzyć, jest schowany, nie na szkielecie i nie z zerami (21.100433ms)
+✔ (1) kontrakt: każda funkcja rpc użyta we froncie istnieje w migracjach 20261250/20261251 z dokładnie tymi nazwami parametrów, a kody błędów mają zdania (3.088288ms)
+✔ (2) pole „Wpis”: uprawnienia z bazy — bez moze_tekst jedno zdanie zamiast pola; z moze_tekst textarea, licznik i przycisk; limit 280 znaków (17.987056ms)
+✔ (3) publikacja: jedno rpc wpis_dodaj z przyciętą treścią, karta od razu na górze tablicy (bez ponownego wczytania), pole czyszczone; drugi klik w trakcie pominięty (6.403078ms)
+✔ (4) błędy wpis_dodaj: komunikat po polsku dla każdego kodu z C1, tekst zostaje w polu; brak uprawnień zamienia pole na zdanie; sieć i nieznany błąd (28.557858ms)
+✔ (5) karta cudzego wpisu: awatar i imię z linkiem do profilu, treść tylko jako tekst (pre-wrap), brawo jak przy treningu; kliknięcie karty nie otwiera szczegółu treningu (3.572938ms)
+✔ (6) menu cudzego wpisu: Zgłoś (powód → wpis_zglos), Zablokuj (potwierdzenie → uzytkownik_zablokuj, znikają wszystkie zdarzenia tej osoby); własny: tylko Usuń (6.469009ms)
+✔ (7) zgłoszenie, usunięcie i blokada: trzecie zgłoszenie (ukryty) zdejmuje kartę; kody błędów z migracji mają zdania; wpis już usunięty znika z widoku (36.11292ms)
+✔ (8) klucz p: rozpoznawany wszędzie, gdzie rozpoznaje się t:, z:, u:, o: (lista braw w sb.js ×2), a szczegół treningu tylko dla t: (0.981378ms)
+✔ (9) brawa za wpis w „Dla Ciebie”: dotknięcie otwiera listę osób (nie szczegół treningu) (4.453684ms)
+✔ (10) zakres „Obserwowani”: wpis nie wchodzi na tablicę; bez id autora z tablicy autor z własnego wiersza konta; bez niego jedno ponowne wczytanie (11.497016ms)
+✔ (11) profil.html: zakładka Wpisy (wpisy_osoby po 20, „Pokaż starsze”, ukryte tylko u właściciela, Usuń), Zablokowane konta w Ustawieniach, treść tylko przez textContent (0.8499ms)
+✔ (11b) zakładka Wpisy na profilu w atrapie: strony po 20 po kursorze, ukryte widzi tylko właściciel, Usuń z potwierdzeniem, treść jako tekst (23.886246ms)
+✔ (12) martwy moduł postów usunięty: nic nie sięga do kubełka profile-posts ani tabeli profile_posts, brak submitPost/openAddPost/editPost/deletePost, brak wyboru zdjęcia we froncie Wpisów (28.942321ms)
+✔ (13) SPOL_V = skrót js/spolecznosc-nowa.mjs; w pliku testu nie ma literałów uuid ani adresów e-mail (8.93539ms)
+✔ (1) bez adaptera wysyłki (stan przed E2) pole Wpis wygląda jak dotąd: żadnego wyboru pliku, żadnego progu; publikacja idzie wpis_dodaj z samą treścią (13.314342ms)
+✔ (2) próg: bez moze_zdjecie spokojne zdanie z progiem (3 dni treningowe, ile masz), młode konto osobnym zdaniem; bez przycisku i bez wyboru pliku (9.840903ms)
+✔ (3) z moze_zdjecie: „Dodaj zdjęcie”, ukryte pole pliku image/* (galeria i aparat), podpowiedź o trasie spod domu, licznik dzisiejszych zdjęć z listy bez dodatkowych zapytań (11.341543ms)
+✔ (4) przygotowanie: prepUpload w trybie publikacji, 1280 px, limit 1 MB, jakość schodzi, aż się zmieści; podgląd z adresu blob i „Usuń zdjęcie” (adres zwolniony) (12.483841ms)
+✔ (5) nagłówek EXIF: wynik z APP1 (Exif/GPS) albo nie-JPEG nie trafia do podglądu; porażka przetwarzania i plik za duży przy każdej jakości mają własne zdania (140.841609ms)
+✔ (6) publikacja ze zdjęciem: jedno wywołanie adaptera (treść, blob), bez wpis_dodaj; sukces czyści szkic i zdjęcie i odświeża tablicę (20.134398ms)
+✔ (7) błąd adaptera: zdanie z jednej mapy, szkic i zdjęcie zostają, „Opublikuj bez zdjęcia” publikuje samą treść; nieznany kod i wyjątek = zdanie ogólne (250.42425ms)
+✔ (8) szkic przeżywa przebudowę pola (zmiana uprawnień przy ponownym wczytaniu): tekst i wybrane zdjęcie zostają, pole rozwinięte (26.609475ms)
+✔ (9) karta: zdjecie_sciezka → podpis z kubełka wpisy-zdjecia na 3600 s, ramka 4:3 i leniwe ładowanie; brak pola, null albo obca postać ścieżki = brak zdjęcia i brak zapytań (11.979273ms)
+✔ (10) leniwie: z IntersectionObserver podpis dopiero, gdy karta wjeżdża na ekran; ten sam adres użyty ponownie bez nowego podpisu (5.749314ms)
+✔ (11) wygasły adres: błąd obrazu = jeden nowy podpis; drugi błąd albo błąd podpisu = zdjęcie znika bez komunikatu (13.99064ms)
+✔ (12) pełny podgląd: dotknięcie zdjęcia otwiera warstwę bmWarstwa w #spol-nowa; krzyżyk, tło i Escape zamykają; „wstecz” zdejmuje ją tą samą drogą (5.677336ms)
+✔ (13) profil.html, zakładka Wpisy: zdjęcie z podpisanego adresu (1 h) w tym samym kliencie, ramka 4:3, jedno ponowienie, potem cisza; brak pola = brak zdjęcia (3.216923ms)
+✔ (14) jedna droga wysyłki: wysylkaZdjecia wołana tylko z adaptera wyslijZdjecieWpisu, adapter tylko z publikacji; w bloku brak fetch, upload, invoke i innerHTML (2.527113ms)
+✔ (15) komunikaty w jednym miejscu: każdy kod zdjęć z migracji 20261254 ma zdanie w BLEDY_ZDJECIA, poza mapą żadnych zdań o zdjęciach; CSS pod #spol-nowa (1.135079ms)
+✔ (16) SPOL_V = skrót modułu; w pliku testu nie ma literałów uuid ani adresów e-mail (1.62806ms)
+✔ (1) model: liczby pierwszego ekranu prosto z odpowiedzi bazy; poprzedni tydzień zwykłą liczbą, inne aktywności osobno, trzy kafle (17.410428ms)
+✔ (2) null w polu to „brak danych”, zero z bazy zostaje zerem; nowe konto rozpoznane po liczbie treningów, nie po km (2.47791ms)
+✔ (3) karta Kilometry: 12 ostatnich tygodni, 12 miesięcy i lata z bazy; rok osi miesięcy w podpisie sumy (3.542332ms)
+✔ (4) wiersze: gotowa liczba z wyniku formy; próg 5 treningów i zdanie, ile brakuje; zdanie o wpisach bez czasu (1.969535ms)
+✔ (5) wczytanie: jedno zapytanie do funkcji bazy, pierwszy ekran, karta km, wiersze, rozwinięta „Forma teraz”, zapis ostatniego stanu (15.084963ms)
+✔ (6) rozwinięty naraz jeden wiersz; dotknięcie rozwiniętego go zwija (4.746405ms)
+✔ (7) „Więcej”: bloki bez danych znikają z DOM (zegarek, strefy tętna, kalorie), także gdy odpowiedź przychodzi później; wzorzec wraca przy każdym wejściu (15.329646ms)
+✔ (8) nowe konto: jedna karta z przyciskiem zapisu treningu, bez kafli, wykresów i wierszy; nic nie trafia do pamięci (4.735148ms)
+✔ (9) pod progiem danych: jedno zdanie zamiast kafli formy; wpisy bez czasu: zdanie z „Uzupełnij”, które otwiera wpis (21.53023ms)
+✔ (10) błąd jednego bloku: komunikat tylko w nim, reszta działa; błąd wszystkiego: jeden komunikat i „Spróbuj ponownie” (51.017206ms)
+✔ (11) bez internetu: ostatni zapisany stan z dopiskiem „stan z ...”, trend z zastępczym zdaniem; po powrocie sieci ślady znikają (18.005724ms)
+✔ (12) odpowiedź, która wraca po nowszym wejściu, niczego nie rysuje; wiersz Predykcje tylko z rekordami (8.999497ms)
+✔ (13) sb.js: forma w zakładce bez Chart.js i bez własnej pętli; wynik funkcji równy wzorcowi; błąd pobrania oddaje { blad: true } (148.996695ms)
+✔ (14) zawodnik.html: wariant B w znacznikach; tarcza i krzywa banera zdjęte; strona nie liczy km ani formy sama (3.07576ms)
+✔ (15) moduł: bez innerHTML, bez zapytań o tabele, bez wzoru formy i bez liczenia okresów z zegara urządzenia; w nowych plikach brak UUID i adresów (5.300008ms)
+✔ silnik przyjmuje dane z produkcji (10 km, 32:00, objętość, dni) — to nie ściana silnika (6.162667ms)
+✔ brak wyniku z objętością > 0 daje BRAK_POZIOMU (otwarcie kroku 4), nie odmowę (0.31877ms)
+✔ 606g: ekranu „przebiegnij na czas" już nie ma; „Nie mam wyniku" to wybór w bloku, który daje plan (1.64748ms)
+✔ 606g telemetria: brak wyniku to plan z kotwica_zrodlo = brak, nie osobna odmowa (0.773965ms)
+✔ „Nie mam wyniku" widoczne tylko przy braku wyniku w biegach, chowane resetem (nie w trybie Popraw kotwicę) (0.719183ms)
+✔ brak dystansu lub czasu wyniku = zwykły komunikat pola (oba tryby) (0.291669ms)
+✔ pokazanie pytań o wynik podstawia dystans celu i zaznacza jego pigułkę (0.37178ms)
+✔ kliknięta pigułka działa jak dotąd, a reset zeruje zmienną razem z pigułkami (0.731761ms)
+✔ klucze pigułek kroku 4 = klucze dystansów celu = klucze silnika (1.302351ms)
+✔ komunikat pola kroku 4 jest przewijany do widoku (nie ginie pod paskiem przycisków) (0.392271ms)
+✔ (1) wybór imprezy z podpowiedzi: zero zgłoszeń, cel z impreza_klucz i miejscowością (54.595322ms)
+✔ (2)(4) brak w kalendarzu: dokładnie jedno zgłoszenie, ciało = nazwa/data/miejscowość, klucz zapisany w celu (35.377394ms)
+✔ (2) edycja celu już powiązanego z imprezą (ta sama nazwa) → zero zgłoszeń, klucz zostaje (19.744802ms)
+✔ (3) 429 (6. zgłoszenie w dobie) → cel zapisany bez klucza; (5) dedup → klucz istniejącej imprezy (58.159057ms)
+✔ (4) sb.js zglosImpreze: biała lista 3 pól — imię, nazwisko, e-mail, athlete_id z obiektu celu nie wychodzą (4.860186ms)
+✔ (4) EF impreza-zglos: walidacja, do F6 tylko p_nazwa/p_data/p_miejscowosc z tokenem użytkownika; 429/400/401/502 (4.079661ms)
+✔ (6) podpowiedzi: nasze starty + ≤ 5 z maszyny (bez dubli), wszystko w data-*, zero danych w onclick; delegowany klik z białą listą (19.086251ms)
+✔ (7) „W Polsce": etykieta zgłoszenia; „Ukryj" tylko u trenera przez event_hide (data-klucz, wzorzec zgloszenie:<uuid>); start po rozpoznaniu trenera (4.796821ms)
+✔ (7) okienko: karta imprezy ze zgłoszenia ma etykietę; kalendarz/biegi przenoszą status (4.651852ms)
+✔ zestaw: 6 slugów w kolejności Filipa, bez imienia, plik assets/odznaki/<slug>.webp, zaślepka SVG; usunięte nie wracają (6.143533ms)
+✔ okno: przed startem i po zamknięciu nic; dzień startu i dzień zamknięcia włącznie (12.886598ms)
+✔ progi i sponsor (zapas z wkładu; właściwie przyznaje RPC deklaracji) (0.605752ms)
+✔ „7 dni z rzędu": blizny Filipa — 6 + przerwa + 7 = raz; seria od 6.11 = brak; wstecz po zamknięciu = brak (4.892415ms)
+✔ zawodnik.html: bramka okna w awardBadge i w paczce; #100kmDlaKasi dziś nie przechodzi (naprawa przyznawania wstecz) (6.095856ms)
+✔ odznaki.html: katalog akcji dopiero po starcie, obraz z assets/odznaki z zaślepką; okienko zna nazwy akcji (2.088113ms)
+✔ atrapa mierzy, a nie połyka (przyrząd pomiarowy też ma test) (2.253973ms)
+✔ filtr WYZW — trzy liczby, każda osobno (2.49782ms)
+✔ cisza filtruje POWIADOMIENIA, nie ZAPIS (2.229386ms)
+✔ pusta kolejka — zero wszystkiego, bez pustego zapytania (0.248153ms)
+✔ okno wyzwania liczy DOBĘ WARSZAWSKĄ, nie UTC (8.913748ms)
+ℹ tests 198
+ℹ suites 5
+ℹ pass 198
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2381.689787
+
+### 133-cross.log
+✔ odczucia i odpowiedź trenera działają pod każdym biegiem: z ręki, z GPX i z zegarka, bez planu i bez odcinków (1168.055698ms)
+✔ trener widzi tylko to, co zawodnik pokazał, a historia wpisu i odpowiedzi zostaje (672.692709ms)
+✔ cudze dane, złe role i zepsute żądania dostają odmowę (500.474417ms)
+✔ cofnięta zgoda i zmiana trenera zamykają rozmowę, a nowa zgoda jej sama nie otwiera (599.329245ms)
+✔ wycofany trening znika z rozmowy, ale notatka człowieka zostaje i wraca z treningiem (561.826977ms)
+✔ bieg z pliku FIT przypisany do planu z odcinkami ma jedną rozmowę: przy odcinkach (440.119894ms)
+✔ odczucia to dane o zdrowiu: bez zgody serwer ich nie przyjmie, a cofnięcie zgody usuwa je razem z odpowiedziami (671.930898ms)
+✔ szkic od jednego treningu do sezonu: edycja, tygodnie z inną objętością, szablony, wersje i kosz (1164.42044ms)
+✔ generator układa szkic, trener go poprawia i dopiero zatwierdzenie trafia do kalendarza (606.779036ms)
+✔ jeden szkic dla wielu osób: kolizje, wszystko albo nic, ponowienie i cofnięcie bez kasowania cudzych zmian (656.570567ms)
+✔ panel grupy mówi, kto czeka i gdzie brakuje danych, a brak zgody nie jest zerem (609.858927ms)
+✔ notatki widzi tylko ich autor, a bloki sezonu zestawiają cel, plan i wykonanie (702.753002ms)
+✔ kontrakt autoryzacji Genesis na prawdziwej bramce One (767.698297ms)
+✔ wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty czasu, wycofania, restart (479.564801ms)
+✔ adapter Heritage odrzuca podmieniony start, dzień i czas (15.496992ms)
+✔ pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społeczność, pojedynek, skrzynka (884.983533ms)
+✔ wiele identyfikatorów jednego dostawcy: niezależne decyzje, tygodnie i korekty (532.506081ms)
+✔ kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu (1098.949361ms)
+✔ korekty dystansu, czasu i daty: nowa wersja pliku wymaga nowej decyzji, Heritage liczy na nowo (783.057041ms)
+✔ wycofanie: znika z wyniku i skrzynki, zostaje w historii, ponowne przyjęcie wymaga nowej decyzji (740.432167ms)
+✔ zmiana zgody: per zakres, w trakcie zapisu, po zmianie trenera i po restarcie (822.492759ms)
+✔ sesje, role i podmienione pola: port nie zapisuje niczego poza własną, aktualną decyzją (553.61657ms)
+✔ bramka FIT: o organizacji decyduje operator platformy, a nie lista w kodzie ani właściciel (735.50825ms)
+✔ zła albo zawieszona odpowiedź o dopuszczeniu zamyka bramkę FIT, choć Genesis ma decyzję (453.066893ms)
+✔ dopuszczenie na dane syntetyczne nie wystarcza na prawdziwe: odmawia One i osobno Genesis (912.025621ms)
+✔ własny zatwierdzony bieg: zawodniczka poprawia i wycofuje go bez zgody trenera, po zmianie trenera i przy zamkniętej bramce (568.582062ms)
+✔ powrót do pierwszego pliku po korekcie startu (466.573835ms)
+✔ trener dostaje okrążenia przycięte do zgód: bez tętna i bez porównania z planem (683.553758ms)
+✔ typ treningu: z planu do wpisu i rewizji, każdy typ One zrozumiały dla Heritage, stare wpisy bez typu działają dalej (810.895531ms)
+✔ łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę (928.585761ms)
+✔ import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje (628.829189ms)
+✔ odsiew i chwila startu takie jak w produkcji (3.709053ms)
+✔ korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują (540.00784ms)
+✔ nakładanie się treningów czeka na decyzję zawodnika (490.290574ms)
+✔ dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową (683.341476ms)
+✔ uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania (665.610583ms)
+✔ limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza (799.679591ms)
+✔ limit dzienny osoby nie zabiera dnia innym (949.781468ms)
+✔ powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie (537.810718ms)
+✔ sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa (469.363803ms)
+✔ rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają (727.337198ms)
+✔ konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie (697.190657ms)
+✔ odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze (544.804989ms)
+✔ rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów (812.438378ms)
+✔ sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom (2352.747078ms)
+✔ zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa (610.973123ms)
+✔ bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane (744.237865ms)
+✔ zegarek nie odblokowuje bramki FIT ani źródeł spoza listy (601.698099ms)
+✔ ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS (0.70454ms)
+✔ mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd (1066.725427ms)
+✔ duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera (2494.847899ms)
+ℹ import 1.7 s, najdłuższe czekanie innej osoby 149 ms, Heritage 471 ms
+✔ odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart (919.778176ms)
+✔ ponowienie i kolejność źródeł: identyfikatory, role i historia są zachowane (162.881157ms)
+✔ przerwanie w dowolnym miejscu: nic nie zostaje, ponowienie daje ten sam wynik co przebieg bez przerwy (208.192025ms)
+✔ konflikt źródła zatrzymuje całość, wycofanie przywraca kopię sprzed migracji (50.113243ms)
+✔ zgody: tylko udokumentowane zakresy, reszta do potwierdzenia, nic nie jest rozszerzane przy ponowieniu (47.475731ms)
+✔ mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez martwych wpisów (685.727743ms)
+✔ każda tabela, którą serwer może utworzyć, jest w mapie danych (35.449558ms)
+✔ usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali nie tracą niczego (2673.029278ms)
+✔ usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to, co trener miał dla siebie (1167.035203ms)
+✔ przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znika dopiero na końcu (4355.03838ms)
+✔ każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa (8771.469693ms)
+ℹ reguły sprawdzone: 133 z 133
+✔ kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób (986.648906ms)
+✔ kopia danych: wynik pojedynku zgadza się z ekranem, także remis i pojedynek w toku (0.446973ms)
+✔ usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali pracują dalej, także po restarcie (917.079323ms)
+✔ awaria w trakcie czyszczenia, w pierwszym pliku: konto jest już zamknięte, a start serwera kończy pracę (677.029653ms)
+✔ awaria w trakcie czyszczenia, w ostatnim pliku: konto jest już zamknięte, a start serwera kończy pracę (718.201191ms)
+✔ koperta odpowiedzi: zamknięta lista pól, części w stałej kolejności, puenta bez liczb i nigdy przy zdrowiu ani modelu (1.725386ms)
+✔ powierzchnie: wspólne miejsca nie niosą zdrowia, tekstu modelu ani zatwierdzania; każda osobowość z rejestru istnieje (0.928807ms)
+✔ kontrakt wizualny: nastrój i gest z zamkniętych list; na wspólnej powierzchni głos mówi fakty i rady, bez hipotez o człowieku (0.944181ms)
+✔ komunikaty podczas treningu: krótko, najwyżej raz na minutę, tempo wobec planu człowieka, cisza przy złym zdarzeniu (5.095557ms)
+✔ prawdziwy serwer: każda odpowiedź Wiesława trzyma kopertę, dla zawodnika, trenera, trenera o zawodniku i właściciela (2267.323117ms)
+✔ prawdziwy serwer: pole powierzchnia przycina odpowiedź po stronie serwera i dokłada stan wizualny; nieznana powierzchnia i cudza osobowość są odrzucane (517.749735ms)
+✔ RCII-02: tempo w komentarzu nigdy nie ma sześćdziesięciu sekund (0.692803ms)
+✔ składniki: brak danych nie jest zerem w porcji, przepisie ani w sumie (3.585055ms)
+✔ biblioteka: każdy produkt i przepis da się przyjąć do własnej kuchni, a źródło jest podane (11.921838ms)
+✔ wpisy za dziś i wczoraj: zmiana, usunięcie, stary ekran, ponowienie i cele z danego dnia (1016.579877ms)
+✔ trener widzi dietę wyłącznie z zakresem „żywienie”, bez kuchni i bez możliwości zmiany (468.445893ms)
+✔ granica zgody co do chwili: pierwsze i ponowne nadanie, wpisy wsteczne, edycja i ponowienie (916.540735ms)
+✔ formularze ekranu Jedzenie też zapisują chwilę, a posiłki sprzed aktualizacji bazy pozostają zakryte mimo edycji (592.297896ms)
+✔ punkty: minuty ruchu razy waga rodzaju, a bez rodzaju lub czasu nie ma liczby (1.800363ms)
+✔ CTL, ATL i TSB: znane wartości, niezmienna przeszłość i odmowa przy brakach (45.287745ms)
+✔ profil, rekordy i prognozy mają podstawę, a bez niej milczą (3.217138ms)
+✔ sygnały niosą liczby i nie wychodzą z pustych danych (0.803711ms)
+✔ zawodnik i trener: ta sama forma, raport okresu, rekordy, sygnały i granice dostępu (1665.035693ms)
+✔ wspólny limit, odrębne źródła, World i symulacja poza sumą, korekta daty i usunięcie (15.548514ms)
+✔ archiwum trwa przez restart, bez odtwarzania wyników lub otwierania zamkniętego wydarzenia (17.000312ms)
+✔ brak zgody, duplikat konta, obca organizacja i zmiana regulaminu przerywają cały odczyt (2.389761ms)
+✔ V · moje pozycje wyjaśniają wspólny limit, bez World i aktywności innej osoby (2.538486ms)
+✔ Beta • przerwanie procesu po trzecim zapisie, spójność, ponowienie i odtworzenie (462.310262ms)
+✔ Beta • jawny wybór kolekcji, prywatność, blokada, brak zgody domyślnej i ochrona bez importu (53.544358ms)
+✔ Korekta jednego źródła nie usuwa drugiej podstawy tego samego dnia (0.411449ms)
+✔ Odrzuć stratny zapis również dla pierwszego rekordu bez konfliktu kluczy (1.890094ms)
+✔ One · pojedynek wymaga dwóch zgód, nie ujawnia logów, zachowuje poprawkę i wynik końcowy (78.69024ms)
+✔ port punktów wykrywa zamianę konta, organizacji, brak dostępu i wyścig wersji (0.967566ms)
+✔ decyzja o duplikacie nie blokuje wycofania zgody i przerwania rozgrywki (28.352166ms)
+✔ odbiór Astry · żadnej publikacji z niepowiązanego pomiaru, ponowienie zwraca kanoniczny wpis (0.985292ms)
+✔ starty · cel i powtórne zgłoszenie bez wyniku, DNS, DNF, PB tylko z decyzją (1.228218ms)
+✔ archiwum medali, odwołanie, potwierdzone nadużycie i utrata odczytu (4.850448ms)
+✔ zdjęcie · zmiana widoczności podczas odczytu i odmowa dla obcej ścieżki (0.748476ms)
+✔ Miasto · źródła, limity, drużyny i brak potwierdzenia wpłaty (0.542286ms)
+✔ stronicowanie · niedostępna kotwica po cofnięciu, filtr bez utraty autora (1.26901ms)
+✔ próba przeniesienia · dwa zakresy, identyfikatory źródeł, zgoda wycofana i rollback (6.293513ms)
+✔ moderator nie odtwarza widoczności poza zgodą i nie ujawnia danych zgłaszającego (6.61986ms)
+✔ F1 · awaria importu i ocen nie blokuje ochrony, skrzynki ani jej potwierdzeń (22.123264ms)
+✔ F1 · również samodzielny moduł nie odpytuje logów podczas ochrony (2.830298ms)
+✔ F2 · znany import nie znika po restarcie i skoku wersji, konieczna jawna rewizja (2.706873ms)
+✔ F3 · pięć oczekujących, retry i ponowne otwarcie bazy (7.950792ms)
+✔ F3 · anulowanie nie odnawia limitu 10, północ Warszawy po zmianie czasu (17.663594ms)
+✔ F4 · odczyt i zapis mają granicę, osobne kursory dla profili i komentarzy (29.121864ms)
+✔ F5 · po zmianie prywatności bez identyfikatora w relacji, pojedynku i blokadach (8.904938ms)
+✔ F5 · nazwy międzynarodowe i niedozwolone sterowanie (6.834373ms)
+✔ F6 · odległość celu pochodzi wyłącznie z One (13.760993ms)
+✔ F2 · wspólna kontrola także dla portu rywala, wycofanie w jednej organizacji (3.209508ms)
+✔ F5 · serwer nie przesyła relacji z niedostępnym profilem nawet projekcji skrzynki (3.96781ms)
+✔ F1 · cofnięcie, usunięcie, blokada i zmiana widoczności bez jednego wywołania importu (5.074355ms)
+✔ F5 · identyczna odpowiedź podczas próby blokady nieznanego i ukrytego profilu (3.420466ms)
+✔ F3 · globalny limit przy różnych przeciwnikach (8.10882ms)
+✔ F5 · projekcja zdarzeń usuwa relację po ukryciu profilu (3.671664ms)
+✔ F6 · most nie przesyła dystansu do zapisu nawet przy innym porcie One (2.199088ms)
+✔ HTTP, jednorazowe kody, 16 równoległych powtórek, brak podszycia i odebranie sesji (98.22553ms)
+✔ logo liczy czas serwera, dokładnie 5 s wypada z okna, pojedyncza historia (24.566311ms)
+✔ bez --demo brak wbudowanych aktywności, żądanie nie wybiera właściciela ani źródła (18.782428ms)
+✔ unieważnienie poprzedniego tokenu, cofnięcie zakresu i cofnięcie sesji przez operatora (13.931289ms)
+✔ E2E: odczyt portu, korekta, odmowa publikacji, trwała historia i restart HTTP (68.149931ms)
+✔ strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa (13.071316ms)
+✔ Dawne zdjęcia i awatary • prawdziwa paczka, ponowienie, granica autora, wycofanie (5483.857254ms)
+✔ projekcja tylko z sesji i minimalne pola (4.229788ms)
+✔ odmowa dla błędnej organizacji, niezatwierdzonego pomiaru, luk i sprzecznych powtórek (0.918705ms)
+✔ rewizja dostępu sprawdzana ponownie, źródło dopisuje korektę bez podmiany historii (0.938285ms)
+✔ pełny cykl korekt, brak cofania za zgodę trenera, restart i stara wersja (65.630801ms)
+✔ zmiana wersji między oceną a zapisem nie wydaje medalu (2.694442ms)
+✔ 144 identyfikatory, źródło decyzji i oryginalne grafiki (2.663245ms)
+✔ zgodność z One, zamknięcie okna, kontekst relacji i zakaz medali World (15.407612ms)
+✔ SQLite wycofuje przerwane przyznanie, zachowuje historię po korekcie i restarcie (25.157807ms)
+✔ kwalifikacja funkcjonalna każdego ID z regułą, bez odznak bazy i wyłączonych (19.517584ms)
+✔ granice tempa, dystansu, znajomych, wiadomości i zwycięstw (2.368951ms)
+✔ manifest 144 pozycji, 82 odzyskane miniatury, tylko lokalne oryginały dla aktywnych reguł (11.158622ms)
+✔ ponowne sprawdzenie nie przesuwa znacznika, nawet przy COMMIT zewnętrznej transakcji (3.33008ms)
+✔ rozjemca nie nadpisuje decyzji ani historii wraz z powrotem do 5 km (8.479123ms)
+✔ granice Warszawy, DST, wycofanie, przeniesienie startu i niepełny czas (1.280881ms)
+✔ para dostawca i id nie traci ukośników, prefiks i pomiar są niezmienne (3.175898ms)
+✔ One, zgoda na zakres, retry, komentarz i wycofanie dostępne przez jedną sesję (40.605165ms)
+✔ decyzja One dotyczy tylko importu, rozjemca ma pierwszeństwo, limit nie dowodzi wpłaty (0.421796ms)
+✔ dziewięć typów skrzynki, różne organizacje, odcięcie widoczności (1.221922ms)
+✔ piątek 1 stycznia należy do nowego miesiąca i poprzedniego tygodnia kalendarzowego (4.939636ms)
+✔ pojedynek, dwie domknięte granice i brak tempa (1.898852ms)
+✔ akcja, dzienny limit na osobę, korekta po progu, zamknięcie i oryginalna suma miasta (2.451226ms)
+✔ ziarno 61023, 30 tys. korekt i powtórek względem modelu ostatniej wersji (81.676373ms)
+✔ archiwum stosuje reguły biegu i nie zalicza gry, ulic pokazowych ani otwartych zapisów (6.761183ms)
+✔ uprawnienia na żywo, ograniczony profil, usunięcie, blokada w obie strony i izolacja (17.270336ms)
+✔ ponowienie nie wskrzesza treści, limity liczą znaki Unicode (4.434405ms)
+✔ zaproszenie, wyłącznie adresat, brak wglądu osoby trzeciej, zamrożenie wyniku (4.234014ms)
+✔ bramka kilometra, moderacja trzech kont i dzienna granica Warszawy (14.83911ms)
+✔ brama One izoluje te same identyfikatory kont, odcina stare sesje i cofa zapis po zmianie praw (7.579948ms)
+✔ odrzucenie, korekta i remis na końcu trzech dób przez zmianę czasu, blokada (8.515217ms)
+✔ 800 m i duch • trening (2.937749ms)
+✔ 800 m i duch • rower (1.190494ms)
+✔ tylko znane i rozstrzygnięte pojedynki z własnym udziałem (0.83543ms)
+✔ wydarzenie HTTP • limit, duplikat, korekta, World, zgoda, izolacja, wycofanie i archiwum (183.801964ms)
+✔ operator • kontrola rewizji, odrzucenie danych prywatnych, zamknięcie i wycofanie (3.40957ms)
+✔ strona wydarzenia nie zdradza wkładu osoby, która usunęła konto (18.202902ms)
+✔ w tym wydaniu strony wydarzeń nie istnieją, a World dostaje tylko opis dnia i długości odcinków (648.998496ms)
+✔ World na wspólnym koncie: rekordy zostają po restarcie, drużyna widzi czasy bez nazw, a inna organizacja i usunięte konto nic (684.415021ms)
+✔ Arena: trener otwiera salę, zawodnik wchodzi za zgodą, a tablica zna tylko numery torów (502.286767ms)
+✔ V · migracja jest atomowa, zachowuje identyfikatory i czas, archiwum pozostaje tylko do odczytu (11.954719ms)
+✔ V · wygaśnięcie nie zwraca limitu dnia, osobny próg pary, historia (6.351207ms)
+✔ V · publikacje wielosesyjne, edycja z wersją, reakcja, cofnięcie i stary kursor (8.086057ms)
+✔ V · One przejmuje cele i odczyty raz, stara kopia i ponowienie nie nadpisują nowych (2.578942ms)
+✔ V · APP-006 JPEG, miniatura, moderacja, cofnięcie, ponowienie i przerwanie (117.392433ms)
+✔ V · projekcja odznak zgadza się z pełną oceną po korekcie, zmianie daty i relacji (28.032133ms)
+✔ V · strona SQL nie pomija kolejnych widocznych wpisów, łączy kursor z aktualnym ACL (7.474498ms)
+✔ V · start bez zgłoszenia i luźny cel One, odmowa obcej organizacji i sprzecznych wyników (1.407238ms)
+✔ VI • odrzucony JPEG nie blokuje poprawki, moderacja i usunięcie obu formatów (185.298369ms)
+✔ VI • zgłoszenie, cofnięcie przydziału, stara decyzja i wersja publikacji (7.718204ms)
+✔ VI • wprowadzenie czasu One, niezmienny prefiks, tylko jawna korekta opisu (3.234918ms)
+✔ VII • anonimowa mobilność z reakcjami, restart i wycofanie (399.087287ms)
+✔ VII • World zachowuje pierwsze zamknięcie i nie zasila zbiórki (395.193343ms)
+✔ VII • archiwum zachowuje kolejność, osobne okna i zapisy bez wersji (0.864151ms)
+✔ VII • próg, daty i identyfikatory wydarzeń muszą się zgadzać (1.996424ms)
+✔ VII • dni warszawskie zgodne z oryginałem przy obu zmianach czasu (14.874443ms)
+✔ VII • 2500 treningów, maksymalnie 10 na ekran, bez pól technicznych i starych kursorów (1.769884ms)
+✔ VII • wybór nie uruchamia oceny medali, odmawia podmiany użytkownika i starej sesji (432.130285ms)
+✔ VII • wyniki zawodów, brak domniemania ukończenia i odrębne filtry (0.903019ms)
+✔ VII • cztery archiwa, zdarzenia poza kolejnością, ponowienie i rollback (8.832642ms)
+✔ RC2-01: przy zrobionym treningu kalendarz zespołu zna wykonanie, a plan zostaje planem (1116.201986ms)
+✔ RC2-02: dawny lepszy wynik nie zabiera prognozy z wczoraj (787.624042ms)
+✔ RC2-03: wynik z zawodów z Rekordów jest także w podsumowaniu zawodnika i trenera (468.401141ms)
+✔ RC2-04: bieżnia stoi osobno i nie zasila rekordu ani prognozy (503.551561ms)
+✔ RC2-05: półmaraton to od 21 097 m w każdym miejscu (569.021946ms)
+✔ RC2-06: wieczorne 5 km dołącza do porannego, a to samo jeszcze raz jest odmową (706.381463ms)
+✔ Kontrakt rozszerzonego treningu: odcinki, start treningowy i link mają jedno miejsce, a zdrowie nie ginie po cichu (839.303393ms)
+✔ RCII-03 i 04: jeden bieg ma jedno tempo w dzienniku, u Wiesława i w arkuszu, a czas w arkuszu nie gubi sekund (660.147101ms)
+✔ RCII-06: kalendarz zawodnika pokazuje wykonanie przy planie i bieg spoza planu, tak jak kalendarz trenera (467.373882ms)
+✔ jeden kalendarz: plan, start, zajęcia, kolejka i rezerwacja stanowiska w jednym tygodniu, po kolei i tylko własne (1538.805708ms)
+✔ jeden kalendarz: brakująca część jest nazwana, a zmiana dostępu zamyka całość (1.194761ms)
+✔ jeden kalendarz nie ma własnej bazy: czyta, a nie zapisuje (0.356648ms)
+✔ kalendarz trenera: zajęcia, grafik studia, zmiana, konsultacja, zawody, wydarzenie i własny trening w jednym tygodniu (1087.386321ms)
+✔ kalendarz trenera: nakładające się terminy z dwóch organizacji i start w dniu pracy (953.237247ms)
+✔ kalendarz trenera: własny trening w tym samym studiu i zmiana w drugim, gdzie jest tylko pracownikiem (581.830152ms)
+✔ kolizje: co jest zobowiązaniem, a co nie (0.51188ms)
+✔ konsultacja: umawia trener ze swoją osobą, widzą ją dwie osoby, odwołać może każda, a powtórka niczego nie dubluje (678.542395ms)
+✔ konsultacje po rozstaniu i po usunięciu konta: były trener ich nie widzi, kopia danych je zna, a wiersze znikają (988.662071ms)
+✔ wiadomości zawodników: tylko znajomi, z odczytem, wycofaniem i bez drugiej wiadomości po powtórzeniu (1014.70624ms)
+✔ zerwana znajomość, blokada i profil prywatny zamykają rozmowę, a nowa znajomość nie odsłania starej (499.887367ms)
+✔ nikt poza rozmową nie dostaje wiadomości ani zdjęcia, także trener, właściciel i osoba, która zna numer (440.294001ms)
+✔ zdjęcie w rozmowie trener–zawodnik: ta sama skrzynka, okres zgody, usunięcie i limity (756.639181ms)
+✔ zgłoszona wiadomość: autor jej nie skasuje, a rozstrzyga wyznaczony moderator, nie strona rozmowy (669.126607ms)
+✔ kopia danych ma własne wiadomości, a po usunięciu konta nie ma ich także u drugiej osoby (717.115975ms)
+✔ ustawienia powiadomień: wyciszenie zmienia liczniki, nie treść, a zmian konta nie da się wyciszyć (680.960625ms)
+✔ wyciszona społeczność znika z licznika, a odznaki, konto i nieznane zdarzenia zostają (0.494735ms)
+✔ osoba bez trenera ma wiadomości i powiadomienia tak samo jak osoba z trenerem (487.286996ms)
+✔ szyfrowanie powiadomień zgadza się z przykładem RFC 8291, a podpis VAPID da się sprawdzić (3.150202ms)
+✔ adres telefonu musi należeć do serwera powiadomień przeglądarki (0.354684ms)
+✔ mechanizm telefonu z podstawionym odbiorcą: sam rodzaj zdarzenia, wyciszenie, odstęp i zapominanie urządzeń (4.082063ms)
+✔ w Becie powiadomienia na telefon są nieaktywne: nic się nie zapisuje i nie ma pracownika powiadomień (664.768186ms)
+✔ pracownik powiadomień pokazuje zdanie ze stałej listy i nie dotyka stron (1.118894ms)
+✔ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (4191.391274ms)
+✔ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (2008.192524ms)
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (2.035463ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.35875ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.542616ms)
+✔ paczka zdjęć: tylko zatwierdzone i tylko osób, które przechodzą. Nazwy z dysku nikt nie słucha (408.949417ms)
+✔ paczka zdjęć: brak pliku widać od razu, a dowiązania i podmieniony plik zatrzymują pracę (288.090083ms)
+✔ te same zdjęcia z wiersza poleceń: spakowanie, wczytanie, powtórka i niepełny zestaw (7630.605223ms)
+✔ zamek: prawdziwe dane i brak wskazanego właściciela zatrzymują wczytanie, zanim cokolwiek powstanie (1507.301404ms)
+✔ wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach (482.626501ms)
+✔ rozliczenie wykrywa każde celowe uszkodzenie (10968.664802ms)
+✔ przerwanie w dowolnym miejscu: następna próba kończy pracę na tych samych kontach i bez powtórek (5514.715789ms)
+✔ usunięte w One nie wraca z żadnej paczki, a ślady osoby znikają także z historii innych (1402.250494ms)
+✔ konto założone w One przed przejściem dostaje historię, a jego dane i odznaki zostają (2416.663961ms)
+✔ fale: najpierw wybrane osoby razem ze swoim trenerem, potem reszta, bez różnicy w wyniku (2075.381638ms)
+✔ poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg pilnuje już zegarek połączony w One (569.283675ms)
+✔ rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmiana z One zostaje, a taki sam trening wpisany w One jest pytaniem (1294.171415ms)
+✔ plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osobno, a kto zmienił go w One, ten ma pierwszeństwo (2158.977814ms)
+✔ decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie (520.362276ms)
+✔ historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cudzego (102.63026ms)
+✔ historia: każdy wpis każdej osoby daje się przeczytać (131.192527ms)
+✔ polecenia przejścia: cały dzień przejścia z wiersza poleceń, z falą, kopią i drogą powrotną (24713.516754ms)
+✔ ustalenie: ten sam trening z ręki jest w dzienniku, a ze Stravy tylko w historii, i wiadomo co znika (2830.768168ms)
+✔ rodzaj biegu przechodzi razem z biegiem, a poprawka w One zaczyna się od wersji zero (2557.337499ms)
+✔ wariant prywatny: Strava liczy się osobie tak jak wpis z ręki, a trener jej nie widzi także po zgodzie (3898.546742ms)
+✔ pominięte pola: wiadomo ile i które przepadną na zawsze, bez jednego słowa treści (3981.32848ms)
+✔ zamek: prawdziwej paczki porównanie nie otworzy bez zgody dyrektora (1398.036438ms)
+✔ S28 i rozliczenie: dwa biegi o tej samej nazwie i dniu w dwóch miastach to dwa cele, a zgubiony cel zatrzymuje przejście (2840.084459ms)
+✔ RC2-07: nagranie, zdjęcie i cofnięta wiadomość są opisane po ludzku, a zwykły tekst zostaje co do znaku (2461.535189ms)
+✔ dogrywka: zmiany ze starej aplikacji między dwoma wczytaniami wchodzą raz, a decyzje z One zostają (3086.053284ms)
+✔ powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, bez powiadomień i bez poszerzania widoczności (4914.674528ms)
+✔ powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu ruszonego w obu miejscach plik nie zmienia (7340.456541ms)
+✔ powrót mówi, których modułów stara aplikacja w ogóle nie zna i ilu osób to dotyczy (1916.778196ms)
+✔ starty: przyszły zapis i cel są na liście startów One, bez dystansu czekają na osobę, a wycofane w starej aplikacji znikają (5723.516885ms)
+✔ prawdziwy serwer: stare hasło otwiera konto z całym dorobkiem, a dogrywka działa przy pracującym One (5497.112288ms)
+✔ każda strona starej aplikacji ma swoje miejsce: ekran osoby albo strona, która zostaje (2.115545ms)
+✔ zmiana logowania albo zegarków nie gubi tego, co wpisano w konfiguracji ręcznie (2.29841ms)
+✔ przykładowy plik logowania: konta z BiegaMy.run i strona konta, która działa w obu trybach (0.304238ms)
+✔ One nie zna żadnego adresu starej aplikacji, więc nie zasłoni jej stron ani plików (789.191973ms)
+✔ plik Caddy: bez strony głównej taki jak dotąd, oba tryby przechodzą kontrolę, a nieznany szablon zatrzymuje (89.912726ms)
+✔ adres domeny pytamy u jej własnych serwerów nazw, także gdy www jest tylko inną nazwą (12.516663ms)
+✔ następca service workera: druga prośba o wpuszczenie, sprzątanie dawnych pamięci bez radia i żadnego przechwytywania żądań (1.571186ms)
+✔ stara aplikacja na serwerze składa się z tych samych plików co na GitHub Pages (0.543358ms)
+✔ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (9410.930444ms)
+✔ zamek przejścia: zamknięty nie wypuszcza prawdziwej bazy, a po zgodzie dyrektora nic innego nie zatrzymuje (7680.282959ms)
+✔ mapa: każda znana tabela starej bazy ma dokładnie jedną decyzję, a nieznanej nie ma (14.825662ms)
+✔ mapa: każda kolumna dodana w migracjach do przenoszonej tabeli ma decyzję, a profil zgadza się z uprawnieniami (14.011076ms)
+✔ nazwy: bez adresu, telefonu, linku i znaków sterujących, a społeczność zna samo imię (1.950365ms)
+✔ plan trenera: słowa i liczby wchodzą do kalendarza bez poprawiania, a czego nie da się pokazać, tego nie zgadujemy (4.448905ms)
+✔ kroki treningu: odcinki One tylko przy zgodnej sumie, inaczej słowa, a nieznany kształt zostaje w oryginale (2.059349ms)
+✔ godziny z zegarka: o korekcie decydują dane, a niejasny obraz zatrzymuje przejście (2.209075ms)
+✔ eksport: tylko kolumny z mapy, żadnej treści, która ma zostać, i sumy starej aplikacji w tej samej paczce (10.887745ms)
+✔ eksport: nieznana tabela, nowa kolumna i brakująca kolumna zatrzymują go, zanim powstanie plik (165.013519ms)
+✔ paczka: każda zmiana pliku jest widoczna (57.056675ms)
+✔ odtworzenie starej bazy: identyczna co do bajta, tylko do pustej bazy (1888.203943ms)
+✔ rola do eksportu: ten sam wynik mimo RLS, a poza kolumnami z mapy i do zapisu nie ma prawa (305.473473ms)
+✔ przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafiają tam, gdzie powinny (144.812423ms)
+✔ syntetyczna baza: próba w nocy i 60 dni po zmianie czasu ma te same dni co w południe, a dwa różne dni nie sklejają się w jeden (421.147374ms)
+✔ ograniczenia syntetycznej bazy są dosłownie w migracjach BiegaMy.run (49.439979ms)
+✔ dane próbne: dzień to dzień kalendarza w Polsce, także w dobie 25- i 23-godzinnej oraz na przełomie roku (31.824203ms)
+✔ pełna próba w pamięci, weryfikacja treści i wycofanie (7.155757ms)
+✔ przerwanie, utrata relacji i duplikaty blokują przełączenie (1.129108ms)
+✔ oryginalny próg i okno wyzwania również w dniu przyznania (16.919788ms)
+✔ dwa żądania, odrzucony import, cofnięcie, ponowienie i historia po restarcie (386.846279ms)
+✔ panel z pamięci mówi dokładnie to samo, co policzony od nowa, po każdej zmianie w dzienniku, planie, rozmowie i zgodach (3237.788147ms)
+✔ ukończona mobilność z Wiesławem, której dziennik klubu nie zna, od razu zmienia panel (628.24079ms)
+✔ bez zgody na plan osoba zostaje na liście, a trener wie tylko to, na co pozwoliła; bez żadnej zgody widzi samą liczbę (615.428578ms)
+✔ poranny przegląd: dziś, wczoraj, starty i osoby do uwagi z prawdziwych danych, bez zdrowia i bez zgadywania (499.61929ms)
+✔ zgoda cofnięta w trakcie liczenia dużej grupy nie zostawia śladu w odpowiedzi (366.408192ms)
+✔ pamięć osób: zmiana wiersza unieważnia tylko tę osobę, a obce połączenie, nowa tabela i inny znacznik nie zostawiają starego wyniku (9.229821ms)
+✔ profil sportowy: deklaracje obok dziennika, stary ekran, granice pól, bez wagi i tętna (975.757308ms)
+✔ porównywarka zawodników: wyłączona domyślnie, wzajemna, tylko znajomi i tylko wspólne kategorie, a odmowa niczego nie zdradza (821.462748ms)
+✔ trener porównuje od dwóch do sześciu podopiecznych ze zgodą, a plan pokazuje tylko tam, gdzie wolno (572.513063ms)
+✔ okresy i sumy: granice tygodnia, brak biegów to nie zero kilometrów, bieg bez dystansu liczy się jako bieg (0.488044ms)
+✔ jedna prawda o kilometrach: tydzień, cel, panel trenera, raport, profil i porównanie podają tę samą liczbę (634.950809ms)
+✔ Bieg ręczny • granice, próba podszycia, dwie sesje, restart, korekta i wycofanie (798.000002ms)
+✔ Tydzień • atomowość, kolizja dnia wolnego, wynik tylko do biegu, historia zmian (588.107722ms)
+✔ Plan bez zgody na treningi i odebranie zakresu planu (446.735922ms)
+✔ Syntetyczny powrót • rodzaje, opis i minuty bez dopisywania kilometrów lub duplikatów (5070.190723ms)
+✔ pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, GPX, wiadomości, społeczność i studio (3944.029437ms)
+✔ Adapter kalendarza łączy mobilność z dwoma biegami i nie przyjmuje innego nadawcy (4.193ms)
+✔ Kalendarz • zadane jednostki bez dorabiania dystansu truchtu lub czasu biegu (12.463988ms)
+✔ tydzień platformy: każdy moduł pokazuje to samo, a zgoda i usunięcie konta działają od razu (10236.452025ms)
+✔ Daty bez przesuwania dni przy zmianie czasu i roku (2.316066ms)
+✔ Tydzień tylko własnych wpisów po restarcie, zero kcal różne od braku pomiaru (287.32381ms)
+✔ Własne produkty, przepis wagowy, cele od daty i prywatność po otwarciu bazy (272.423235ms)
+✔ Porównanie uwzględnia zmianę celu, brak etykiety, pusty dzień i wyłączenie (0.629718ms)
+✔ Energia porównuje tylko dni z celem i wpisem, również przy zmianie roku (0.479502ms)
+✔ Siedem dni spożycia na przełomie roku i zmiana przepisu bez zmiany historii (265.023971ms)
+✔ Korekta etykiety zachowuje identyfikator, przepis i spożycie do jawnego przeliczenia receptury (413.811925ms)
+✔ Składnik sprzed wprowadzenia identyfikatorów nie przechodzi na nowy produkt o dawnej nazwie (0.483627ms)
+✔ Powrót zegara przez Nowy Rok zachowuje nowsze cele i korekty tego samego dnia (3.775652ms)
+ℹ tests 313
+ℹ suites 0
+ℹ pass 313
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157008.371399
+
+### more133
+✔ bez zatwierdzenia (2.578003ms)
+✔ obcy kanał (0.131988ms)
+✔ błędna wersja (0.266521ms)
+✔ stary schemat (0.094983ms)
+✔ brak zmian (0.194863ms)
+✔ niezgodne API (0.373382ms)
+✔ zmienione pliki pod tą samą sekwencją (0.155184ms)
+✔ stara odpowiedź (0.090566ms)
+✔ cofnięcie bez zgody (7.044792ms)
+✔ brak CSS (0.337318ms)
+✔ uszkodzona suma (0.116185ms)
+✔ obcy adres (0.107112ms)
+✔ przejście poza katalog (0.087852ms)
+✔ próba włączenia API (0.098018ms)
+✔ brak plików (0.093301ms)
+✔ ujemna kolejność (0.046801ms)
+✔ brak tożsamości kompilacji (0.050947ms)
+✔ błędna zgoda na powrót (0.043916ms)
+✔ zatwierdzony powrót wymaga wyższej sekwencji (0.274303ms)
+✔ stary CSS i nowy JS (42.352406ms)
+✔ zamiast CSS strona logowania (1.563946ms)
+✔ błąd 503 (1.317024ms)
+✔ urwane pobranie (1.26804ms)
+✔ przekroczenie czasu (1.020617ms)
+✔ utrata miejsca (1.046797ms)
+✔ Alpha nie przejmuje kart podczas instalacji i przepuszcza prywatne odpowiedzi poza cache (12.07623ms)
+✔ kanał Git odrzuca utratę tożsamości i nieznaną migrację (0.566063ms)
+✔ C pamięta ostatnią kontrolę w profilu, powrót tylko z większą sekwencją (0.306662ms)
+✔ Voice PL • serwis sieciowy, sam interfejs i obcy język nie dają zgody (1.213378ms)
+✔ C • po pierwszej awarii przerywa cały transfer, ponowienie ma osobny sygnał (2.222758ms)
+✔ Brak postępu, anulowanie, HTTP 503 i pełna ponowna kontrola (31.677536ms)
+✔ kanał wydań: lekki numer zmienia się razem z wydaniem, pliki wersji zostają w pamięci, a wykaz nigdy (9.030382ms)
+✔ PA3-05 • hasło, zakres danych, niezgodny format, rozdzielenie kont (221.460124ms)
+✔ PA3-05 • brak miejsca, odmowa, zmiana wersji i niepełny tydzień zachowują poprzedni czas (7.134107ms)
+✔ PA3-05 • współdzielenie i cofnięcie zgody przy oczekiwaniu na odpowiedź (7.403602ms)
+✔ PA3-05 • Warszawa, północ, tydzień, zmiana roku oraz obie zmiany czasu (564.306968ms)
+✔ Mobile Endurance • wersja w pamięci karty tylko po potwierdzonym zapisie planu (5.792445ms)
+✔ JAN-003 • właściciel odzyska po 30 minutach i następnego dnia, po 48 godzinach odmowa (9.863518ms)
+✔ JAN-003 • zły kod, inne konto, organizacja, rola, podmiana treści (2.702791ms)
+✔ JAN-003 • konflikt kart, brak miejsca i usunięcie (1.688233ms)
+✔ Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy (8.274924ms)
+✔ kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy błędnej konfiguracji (1.152887ms)
+✔ bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta (0.25896ms)
+✔ ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania (17.629837ms)
+✔ urządzenie wspólne: zapis, który był w toku, nie zostawia kopii (2.447476ms)
+✔ klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji (2.077619ms)
+✔ reguły wykonania: jedna jednostka i jeden wpis łączą się same, przy dwóch możliwościach decyduje zawodnik (2.724424ms)
+✔ rower i siła z planu trenera rozliczają się z dziennikiem u zawodnika i u trenera (847.279194ms)
+✔ zawodnik planuje sam, także bez trenera, a trener widzi to dopiero w okresie zgody na plan (652.741562ms)
+✔ przesunięcie zapisuje kto i z jakiego dnia, nie gubi treści i nie rusza wykonanego (560.349771ms)
+✔ rodzaj biegu: słowo zawodnika, potem plan, a brak wiedzy zostaje brakiem. Odznaki liczą to samo (651.31964ms)
+✔ rodzaj biegu i forma z otrzymanego planu zostają przy zawodniku po zmianie trenera, a nowa trenerka nie pozna z nich dawnego planu (704.293183ms)
+✔ kto jest własnym trenerem, ma jeden plan, a nie dwa (498.712554ms)
+✔ odpowiedź o prawie do zapisu z pliku zawsze zgadza się z tym, czy serwer zapis przyjmie (822.830853ms)
+✔ dopuszczenie na danych syntetycznych nie pokazuje przycisku tam, gdzie są prawdziwe osoby (461.847468ms)
+✔ Wiesław Next i World mają oznaczenie laboratorium wszędzie, gdzie można je otworzyć, a ich kod zostaje (4.982651ms)
+✔ strona z ograniczeniami otwiera się przed zalogowaniem i nie obiecuje więcej, niż serwer potrafi (517.484575ms)
+✔ PA2 • skróty Dzisiaj i Ja respektują wyłączenie World i oznaczają symulację (0.387734ms)
+✔ Beta • brak, obcy SHA, błąd, duplikat i sam opis sukcesu nie uprawniają do wydania (3.844508ms)
+✔ Podróż • sam nagłówek, ponowienie albo luka nie zastąpią kroku (1.064553ms)
+✔ pojęcie dostaje zwykłe zdanie, a pod nim szerszy opis i publikacje. Rozwinięcie, prostsze słowa i źródło nie powtarzają pytania (1238.722916ms)
+✔ pytanie o siebie, o konkretny dzień, o plan i o zdrowie nie dostaje definicji (810.439992ms)
+✔ karta wiedzy nie czyta danych, jest ta sama dla trenera i wychodzi ze źródłami tylko w oknie One (534.349416ms)
+✔ karty: zwykły język, granica przy każdej i publikacje jako numer, bez obcych adresów w silniku i na ekranie (1.200968ms)
+✔ „nie zmieniaj” zatrzymuje, ale nie zjada drugiej części zdania (847.450187ms)
+✔ „skąd to wiesz?” mówi, co Wiesław przeczytał przed chwilą, a po objawie nie powołuje się na dane (585.462725ms)
+✔ po objawie upór i żart nie dostają planu ani dowcipu, a pytanie o profilaktykę nie jest objawem (547.562113ms)
+✔ warsztat: szczegóły powstawania odpowiedzi są tylko na żądanie gospodarza komputera i nigdy w konfiguracji hostingu (581.519974ms)
+✔ CSV: arkusz nie wykona formuły, przecinek dziesiętny, brak pomiaru zostaje pusty (1.892489ms)
+✔ okresy kalendarza: luty, przełom roku, blok i droga do startu (0.858392ms)
+✔ start: międzyczasy domykają się na celu, a brak wyniku nie jest porównaniem (2.05868ms)
+✔ siła: objętość tylko z ciężarem, szacunek do dziesięciu powtórzeń, propozycja wymaga zapasu (1.187638ms)
+✔ interwały z przerwą na czas łączą się z biegiem tego dnia, a niepełny czas planu nie daje procentu (1.986ms)
+✔ panel zespołu: szukanie, filtry i kolejność obejmują cały zespół, a ulubieni są prywatni dla trenera (2223.637231ms)
+✔ trener przesuwa, kopiuje i skaluje wiele treningów naraz, a całość cofa jednym ruchem (1090.296799ms)
+✔ dokładny dystans i całkiem inny bieg: jeden trening naraz, zadane tempo zostaje, serii nikt nie skraca, a opis poprzedniego nie przechodzi na nowy (538.793962ms)
+✔ zamiana dniami: oba treningi z całą treścią albo żaden, zawsze dokładnie dwa (540.773663ms)
+✔ operacja nie rusza rozliczonych dni, dnia wolnego ani tego, co ktoś zmienił po niej (588.171386ms)
+✔ równoczesna edycja: druga karta dostaje odmowę, a zawodnik zmienia wyłącznie własny plan (549.894014ms)
+✔ złe żądania dostają odmowę, a dopiski pilnują słownika (545.136197ms)
+✔ zapis kroków: te same kilometry co w planie, składnia sprawdzona na zegarku, a słowa trenera nie udają kroków (3.32086ms)
+✔ włączenie: osobna zgoda i osobny zakres, potem biegi na 14 dni idą za planem trenera i własnym (1283.40114ms)
+✔ koniec współpracy, rozłączenie i usunięcie konta: przyszłe treningi znikają z zegarka, zanim odwołamy dostęp (1774.682444ms)
+✔ awarie: nic nie ginie i nic się nie dubluje, a odmowa zapisu wyłącza wysyłanie z wyjaśnieniem (868.100609ms)
+✔ trening w drodze: odwołany przed ponowieniem albo rozłączony w trakcie nie zostaje w kalendarzu na zawsze (1075.498697ms)
+✔ wyłączenie planu i utrata roli: przyszłe treningi znikają także po awarii, a miniony zostaje w kalendarzu osoby (689.29444ms)
+✔ wyłączenie po odebraniu prawa do kalendarza mówi wprost, że treningi trzeba usunąć tam samemu (608.394342ms)
+✔ trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z One (498.363142ms)
+✔ kopia danych mówi, co wysłaliśmy i na jakiej zgodzie (599.156995ms)
+✔ przebieg butów idzie za dziennikiem: przypisanie, domyślna para, poprawka i usunięcie treningu (1107.158426ms)
+✔ zgoda: wpis sprzed ponownego nadania nie wraca do trenera, a nawodnienie wymaga zgody na żywienie (591.76282ms)
+✔ dwa wpisy jednego treningu liczą się w planie razem, a w dzienniku i przebiegu butów każdy raz (545.148461ms)
+✔ godziny ciszy zatrzymują telefon przez północ, a układ dnia jest prywatny i pełny (499.574533ms)
+✔ przebieg: dwie pary domyślne to brak odpowiedzi, a brak dystansu nie jest zerem (0.597499ms)
+✔ start: międzyczasy sumują się do celu, strategia i postoje działają na ręcznie policzonych przykładach (1.746186ms)
+✔ siła: objętość, rekordy i propozycja ciężaru na ręcznie policzonych seriach (0.650138ms)
+✔ Komentarz do fragmentu: tylko przy własnym treningu, bez pomiarów, trener widzi go w okresie zgody (484.136755ms)
+✔ kalendarz zawodów: dodaje trener, widzą wszyscy z organizacji, a powtórka i stara wersja niczego nie psują (923.792815ms)
+✔ zapis na zawody tworzy zwykły start: jeden na zawody, na dystansie z kalendarza i tylko przed terminem (549.684328ms)
+✔ trener widzi zapisy tylko swoich podopiecznych z bieżącej zgody, a zawodnik nie widzi zapisów innych (410.680683ms)
+✔ zmiana terminu nie przestawia startu sama, a odwołanie widać przy starcie (422.778432ms)
+✔ wynik: po dniu startu, z możliwym czasem, tylko własny. Ukończenie bez czasu nie udaje wyniku (434.910541ms)
+✔ rekord życiowy bierze wynik z zawodów, obok dziennika, i zasila przewidywany czas. DNF i zły dystans się nie liczą (535.262504ms)
+✔ statystyki startów: dystans, rok po roku i cele, bez przeliczania między dystansami (432.079445ms)
+✔ porównanie dwóch startów i lat: czego dziennik nie obejmuje, tego nie pokazujemy jako zera (496.72052ms)
+✔ dawne zawody stoją w tym samym kalendarzu, a czas potwierdzony przez organizatora ma osobne źródło (428.965911ms)
+✔ wynik jest w kopii danych osoby, a kalendarz zawodów nie przechowuje żadnej osoby (401.420533ms)
+ℹ tests 107
+ℹ suites 0
+ℹ pass 107
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19861.481882
+
+### 133-s28.log
+✔ Dwie różne daty (246.792537ms)
+✔ Dwukrotnie podany ten sam cel (100.322418ms)
+✔ S28 • różne miasta i klucze imprezy przy tej samej nazwie i dacie (96.678668ms)
+Import 1 paczka 2, cele w One 2 ROZLICZENIE: ZGODNE
+Import 2 paczka 2, cele w One 2 ROZLICZENIE: ZGODNE
+✔ S28 • eksport PostgreSQL → paczka → dwukrotny import do One → rozliczenie (3832.894608ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4310.854218
+
+### test133b
+✔ PWA • sequence (1.769043ms)
+✔ PWA • version (0.293842ms)
+✔ PWA • sha (0.234513ms)
+✔ PWA • api (0.191719ms)
+✔ PWA • files (0.276646ms)
+✔ PWA • build (0.190337ms)
+✔ Nie ma pomiaru (0.206862ms)
+✔ Zgodność (1.883425ms)
+✔ Spójny start (23.564761ms)
+✔ Błędny link (2.680235ms)
+✔ Nieaktualne bajty (1.812709ms)
+✔ Utracony kontrakt (0.333963ms)
+✔ Centrum uruchamia poprzedni numer (0.874085ms)
+✔ Błędny zakres klienta (0.130397ms)
+✔ Błędny start PWA (0.849308ms)
+✔ Katalog o poprawnym SHA nie dowodzi wersji w przeglądarce (0.126741ms)
+✔ Kontrola • pełna grupa (1.583374ms)
+✔ Usterka • metryka sha null (0.082184ms)
+✔ Usterka • metryka sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaax (0.052148ms)
+✔ Usterka • metryka sequence null (0.055354ms)
+✔ Usterka • metryka sequence 10x (0.113791ms)
+✔ Usterka • metryka version null (0.100512ms)
+✔ Usterka • metryka version 1.3.1x (0.11936ms)
+✔ Usterka • metryka attempt null (0.091177ms)
+✔ Usterka • metryka attempt 1x (0.173431ms)
+✔ Usterka • metryka id null (0.242415ms)
+✔ Usterka • metryka id Ax (0.137517ms)
+✔ Usterka • metryka run null (0.093611ms)
+✔ Usterka • metryka run 123x (0.067332ms)
+✔ Usterka • metryka tool null (0.062675ms)
+✔ Usterka • metryka tool bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbx (0.07263ms)
+✔ Usterka • metryka os null (0.060772ms)
+✔ Usterka • metryka os Windowsx (0.063265ms)
+✔ Usterka • brak artefaktu (0.091758ms)
+✔ Usterka • wygasł (0.116285ms)
+✔ Usterka • awaria procesu (0.06634ms)
+✔ Usterka • brak Chromium (0.060681ms)
+✔ Usterka • tylko Linux (0.095273ms)
+✔ Usterka • sprzeczny kod (0.083295ms)
+✔ Usterka • brak kodu (0.068033ms)
+✔ Usterka • cancelled (0.084978ms)
+✔ Usterka • timed_out (0.065308ms)
+✔ Usterka • skipped (0.060111ms)
+✔ Usterka • failure (0.062824ms)
+✔ Usterka • neutral (0.061833ms)
+✔ Usterka • brak zadania (0.06039ms)
+✔ Usterka • brak końca (0.068213ms)
+✔ Usterka • porażka (0.060641ms)
+✔ Kontrola • pełny Node (0.087341ms)
+✔ Usterka • pusto (0.095664ms)
+✔ Usterka • zero (0.082233ms)
+✔ Usterka • brak czasu (0.071478ms)
+✔ Usterka • sygnał (0.087732ms)
+✔ Usterka • zawieszenie (0.062344ms)
+✔ Usterka • licznik (0.058097ms)
+✔ Usterka • błąd produktu albo testu (0.055153ms)
+✔ Usterka • błąd przy zerze (0.054752ms)
+✔ Usterka • pominięcie (0.055193ms)
+✔ Usterka • dysk (0.056145ms)
+✔ Usterka • port (0.070096ms)
+✔ Usterka • moduł (0.05263ms)
+✔ Usterka • python (0.0731ms)
+✔ Kontrola • macierz (0.05976ms)
+✔ Usterka • część (0.07306ms)
+✔ Usterka • duplikat (0.059049ms)
+✔ Usterka • pusty plan (0.0595ms)
+✔ Usterka • zła grupa (0.068773ms)
+✔ Usterka • udana powtórka (0.057376ms)
+✔ Kontrola • zgodny Janusz (0.060631ms)
+✔ Usterka • Janusz nieobecny (0.057677ms)
+✔ Usterka • odmowa (0.056284ms)
+✔ Usterka • Janusz at (0.057046ms)
+✔ Usterka • Janusz expires (0.054913ms)
+✔ Usterka • Janusz sha (0.064637ms)
+✔ Usterka • Janusz version (1.093867ms)
+✔ Usterka • Janusz sequence (0.036705ms)
+✔ Usterka • Janusz role (0.028683ms)
+✔ Usterka • Janusz evidenceSha (0.019179ms)
+✔ Usterka • Janusz url (0.022744ms)
+✔ Usterka • Janusz verdict (0.040721ms)
+✔ Kontrola • nominacja (0.020712ms)
+✔ Usterka • bez nominacji (0.023024ms)
+✔ Usterka • telefon (0.017626ms)
+✔ Usterka • emulacja (0.018087ms)
+✔ Usterka • historyczny sprzęt (0.02606ms)
+✔ Usterka • Centrum (0.0261ms)
+✔ Kontrola • spójny panel (0.017477ms)
+✔ Usterka • panel rows (0.017026ms)
+✔ Usterka • panel result (0.016835ms)
+✔ Usterka • panel checks (0.016695ms)
+✔ Usterka • panel product (0.051227ms)
+✔ Usterka • panel run (0.022003ms)
+✔ Usterka • panel regSha (0.017095ms)
+✔ Usterka • panel mode (0.017867ms)
+✔ Usterka • awaria proces (0.015944ms)
+✔ Usterka • brak serwera proces (0.016605ms)
+✔ Usterka • zawieszenie proces (0.016435ms)
+✔ Usterka • kopie GitHub (0.016875ms)
+✔ Usterka • prawdziwa powtórka (0.016075ms)
+✔ Kontrola • 42 • tekst źródłowy bez przerwania (0.015854ms)
+✔ Kontrola • rzeczywisty sygnał (0.015874ms)
+✔ Kontrola • sam timeout (0.040391ms)
+✔ Usterka • Decyzja PA3 (0.019459ms)
+✔ Usterka • Historyczny PA3 (0.017136ms)
+✔ Usterka • Sprzeczny PA3 (0.015673ms)
+✔ Usterka • Brak zakresu (0.06608ms)
+✔ Kontrola • Poprawny pełny zakres (0.043886ms)
+✔ Usterka • pełna lista Chromium (0.054131ms)
+✔ Usterka • dwie poza listą (0.055553ms)
+✔ Niepełny lub sprzeczny plan (0.379491ms)
+✔ RC2-12 pełny (0.260802ms)
+✔ RC2-12 utrata (0.1263ms)
+✔ RC2-12 przeładowanie (0.070537ms)
+✔ RC2-12 zamknięcie (0.059319ms)
+✔ RC2-12 brak (0.057867ms)
+✔ RC2-12 zła próba (0.065529ms)
+✔ RC2-12 sprzeczny (0.06025ms)
+✔ RC2-12 zły kod (0.064638ms)
+✔ RC2-12 bez potwierdzenia izolacji (0.213361ms)
+ℹ tests 119
+ℹ suites 0
+ℹ pass 119
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 689.288517
+
+### check133
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca
+4999 false false prognozy []
+5000 true true prognozy [ '10 km' ]
+5100 true true prognozy [ '10 km' ]
+5101 false false prognozy []
+21096 false false prognozy []
+21097 true true prognozy [ '10 km', 'maraton' ]
+21098 true true prognozy [ '10 km', 'maraton' ]
+21519 true true prognozy [ '10 km', 'maraton' ]
+21520 false false prognozy []
+Tempo 4:59, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:57, średnio 4:59 min/km. CSV 4:59
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:58, średnio 5:00 min/km. CSV 5:00
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:59, średnio 5:00 min/km. CSV 5:00
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 25:00, średnio 5:00 min/km. CSV 5:00
+Raport 300 profil 300 CSV 5:00 punkty ruch/całość 38 42
+CSV min [ 119.98, 120 ]
+tekst coach surowy znacznik false
+audio coach surowy znacznik false
+audio athlete surowy znacznik false
+zdjęcia coach surowy znacznik false
+✔ RCII-01 • granica 4999 m (40.486276ms)
+✔ RCII-01 • granica 5000 m (22.942947ms)
+✔ RCII-01 • granica 5100 m (0.724681ms)
+✔ RCII-01 • granica 5101 m (350.834018ms)
+✔ RCII-01 • granica 21096 m (1.44212ms)
+✔ RCII-01 • granica 21097 m (0.801877ms)
+✔ RCII-01 • granica 21098 m (0.526291ms)
+✔ RCII-01 • granica 21519 m (0.375144ms)
+✔ RCII-01 • granica 21520 m (0.277939ms)
+✔ RCII-02 • tempo w komunikacie i CSV 1497 s (5.099924ms)
+✔ RCII-02 • tempo w komunikacie i CSV 1498 s (0.597479ms)
+✔ RCII-02 • tempo w komunikacie i CSV 1499 s (0.4719ms)
+✔ RCII-02 • tempo w komunikacie i CSV 1500 s (0.44512ms)
+✔ RCII-03 • dwa znaczenia tempa i obciążenie (2.151288ms)
+✔ RCII-04 • czas po eksporcie (0.986084ms)
+✔ RCII-05 • historia coach tekst (141.350975ms)
+✔ RCII-05 • historia coach audio (105.535558ms)
+✔ RCII-05 • historia athlete audio (134.398672ms)
+✔ RCII-05 • historia coach zdjęcia (127.249543ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1003.253902
+
+### 133-rules.log
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca
+4999 false false prognozy []
+5000 true true prognozy [ '10 km' ]
+5100 true true prognozy [ '10 km' ]
+5101 false false prognozy []
+21096 false false prognozy []
+21097 true true prognozy [ '10 km', 'maraton' ]
+21098 true true prognozy [ '10 km', 'maraton' ]
+21519 true true prognozy [ '10 km', 'maraton' ]
+21520 false false prognozy []
+Tempo 4:59, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:57, średnio 4:59 min/km. CSV null
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:58, średnio 5:00 min/km. CSV null
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 24:59, średnio 5:00 min/km. CSV null
+Tempo 5:00, plan 5:00. Równo. Tak trzymaj. Meta! 5 km w 25:00, średnio 5:00 min/km. CSV null
+Raport 300 profil 300 CSV 25 punkty ruch/całość 38 42
+CSV min [ 119.98, 120 ]
+tekst coach surowy znacznik false
+audio coach surowy znacznik false
+audio athlete surowy znacznik false
+zdjęcia coach surowy znacznik false
+✔ RCII-01 • granica 4999 m (18.833543ms)
+✔ RCII-01 • granica 5000 m (19.628444ms)
+✔ RCII-01 • granica 5100 m (0.566807ms)
+✔ RCII-01 • granica 5101 m (241.070341ms)
+✔ RCII-01 • granica 21096 m (1.065692ms)
+✔ RCII-01 • granica 21097 m (0.443581ms)
+✔ RCII-01 • granica 21098 m (0.4037ms)
+✔ RCII-01 • granica 21519 m (0.219943ms)
+✔ RCII-01 • granica 21520 m (0.161414ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1497 s (7.598972ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1498 s (0.606457ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1499 s (0.471463ms)
+✖ RCII-02 • tempo w komunikacie i CSV 1500 s (0.351192ms)
+✖ RCII-03 • dwa znaczenia tempa i obciążenie (2.626381ms)
+✖ RCII-04 • czas po eksporcie (1.066683ms)
+✔ RCII-05 • historia coach tekst (109.112383ms)
+✔ RCII-05 • historia coach audio (103.095103ms)
+✔ RCII-05 • historia athlete audio (72.552763ms)
+✔ RCII-05 • historia coach zdjęcia (100.650772ms)
+(node:1651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 13
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 720.405727
+
+
+### gap133
+nutrition_meals zostaje
+coach_athlete_notes zostaje
+zgloszenia zostaje
+przepisy_ulubione zostaje
+akcja_cegielki zostaje
+radio poza mapą
+✔ Informacja o pominięciu hr (1.038814ms)
+✔ Informacja o pominięciu kcal (0.163887ms)
+✔ Informacja o pominięciu zalacznikId (0.162155ms)
+✖ X01 odrzucony link ma trafić na listę niezapisanych (0.740425ms)
+✖ X02 czas ruchu wyodrębniony w podziel (0.263066ms)
+✔ Kontrola dodatnia • link bez parametrów (0.389426ms)
+✖ X03 zakres wejściowy szkicu obejmuje tempo i odcinki (1.436162ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10.931937
+
+✖ failing tests:
+
+✖ X01 odrzucony link ma trafić na listę niezapisanych (0.740425ms)
+  AssertionError [ERR_ASSERTION]: {"wpis":{"utc":1769904000000,"metry":5000,"czas":1500},"niezapisane":[]}
+  }
+
+✖ X02 czas ruchu wyodrębniony w podziel (0.263066ms)
+  AssertionError [ERR_ASSERTION]: {"wpis":{"utc":1769904000000,"metry":5000,"czas":1500},"niezapisane":[]}
+  }
+
+✖ X03 zakres wejściowy szkicu obejmuje tempo i odcinki (1.436162ms)
+  AssertionError [ERR_ASSERTION]: data,godzina,dystans,min,sek,rodzaj,nagrody
+  }
