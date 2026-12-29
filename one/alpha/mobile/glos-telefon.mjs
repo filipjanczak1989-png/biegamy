@@ -3,7 +3,8 @@
 let doMowy=t=>t
 if(globalThis.document)import('/wymowa.mjs').then(m=>{doMowy=m.wymowa},()=>{})
 export function glosPL(lista){
-  return lista.find(g=>g.localService===true&&/^pl(-PL)?$/i.test(g.lang)&&g.voiceURI)
+  const pl=lista.filter(g=>g.localService===true&&/^pl(-PL)?$/i.test(g.lang)&&g.voiceURI)
+  return pl.find(g=>/Adam/i.test(g.name))??pl[0]
 }
 export async function stanPL(w){
   const S=w.SpeechRecognition||w.webkitSpeechRecognition
@@ -85,4 +86,19 @@ export function zamontuj({miejsce,opcje,mikrofon,pole,rozmowa,signal,ustawStan})
   document.addEventListener('visibilitychange',()=>{if(document.hidden)przerwij()},{signal})
   window.addEventListener('pagehide',przerwij,{signal})
   signal.addEventListener('abort',()=>{przerwij();box.remove()},{once:true})
+}
+
+// Tylko dla zatwierdzonego gospodarza. Samo HTTPS nie włącza dyktowania.
+// Domyślne zamontuj nadal udostępnia wyłącznie lektora.
+export function zatwierdzonyTelefon(origin){
+  return Object.freeze({async zamontuj(args){
+    if(args.signal.aborted)return
+    if(self!==top||!isSecureContext||location.protocol!=='https:'||location.origin!==origin)
+      return zamontuj(args)
+    let modul
+    try{modul=await import('/mowa.mjs')}catch{return zamontuj(args)}
+    if(args.signal.aborted)return
+    if(typeof modul.adapterPL!=='function')return zamontuj(args)
+    return modul.adapterPL({zatwierdzonyOrigin:origin}).zamontuj(args)
+  }})
 }

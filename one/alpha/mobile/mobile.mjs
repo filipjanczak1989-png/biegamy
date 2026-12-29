@@ -55,7 +55,7 @@ addEventListener('wieslaw-stan',e=>{
   glos=/Słucham|Rozpoznaję|Odpowiadam|Przygotowuję|Sprawdzam dostęp/.test(e.detail?.stan)?e.target:null
 })
 addEventListener('one-alpha-praca',({detail:d})=>{
-  if(!['zapis','trening','plan','glos','sync','notatka'].includes(d?.typ))return
+  if(!['zapis','trening','plan','glos','sync','notatka','import','ocr'].includes(d?.typ))return
   if(d.aktywna)prace.add(d.typ)
   else prace.delete(d.typ)
   if(d.typ==='sync')stan.textContent=d.aktywna?'Oczekiwanie na synchronizację. Nie zamykaj aplikacji.':ryzyko
@@ -138,6 +138,11 @@ const tresc=f=>['checkbox','radio'].includes(f.type)?String(f.checked):f.value??
 document.addEventListener('focusin',e=>{if(e.target.matches?.(POLA)&&!poczatkowe.has(e.target))poczatkowe.set(e.target,tresc(e.target))})
 document.addEventListener('input',e=>{if(e.target.matches(POLA)&&!e.target.matches('[type=search]'))zmienione.add(e.target)})
 addEventListener('one-przed-aktualizacja',e=>{
+  // Wybór pliku nie zawsze daje focusin/input (np. systemowy picker).
+  if([...document.querySelectorAll('main input[type=file]')].some(f=>f.files?.length)){
+    e.preventDefault()
+    e.powod='import'
+  }
   for(const f of zmienione)if(!f.isConnected)zmienione.delete(f)
   if([...zmienione].some(f=>tresc(f)!==poczatkowe.get(f)))e.preventDefault()
 })
@@ -145,6 +150,7 @@ let cel=''
 try{cel=sessionStorage.getItem('one-alpha-cel')||'';sessionStorage.removeItem('one-alpha-cel')}catch{}
 async function kontrola(reczna=false){
   if(sprawdzam||wgrywam||document.hidden)return
+  if(!reczna&&(!online()||powrotWydania.czeka()))return
   const wiek=performance.now()-ostatnia
   if(!reczna&&ostatnia&&wiek<(bladKontroli?30000:1500)){
     if(!bladKontroli&&!ponowienie)ponowienie=setTimeout(()=>{
@@ -153,6 +159,7 @@ async function kontrola(reczna=false){
     },1550-wiek)
     return
   }
+  powrotWydania.anuluj()
   sprawdzam=true;blokuj(true);opis()
   if(reczna)nieudana=''
   if(!nieudana)info('Sprawdzam dostępność wydania…')
@@ -262,7 +269,30 @@ setInterval(async()=>{
     if(r.ok&&(await r.json()).build!==(oferta??current).build)kontrola()
   }catch{}
 },20000)
-addEventListener('online',()=>{bladKontroli=false;stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
+// Kolejne krótkie powroty zasięgu łączymy w jedno odświeżenie.
+// Natychmiastowe kontrole uprawnień i sesji w panelu pozostają niezależne.
+function poUstabilizowaniuSieci(akcja){
+  let timer
+  function anuluj(){
+    clearTimeout(timer)
+    timer=undefined
+  }
+  addEventListener('offline',anuluj)
+  addEventListener('pagehide',anuluj)
+  addEventListener('online',()=>{
+    anuluj()
+    timer=setTimeout(()=>{
+      timer=undefined
+      if(online()&&!document.hidden)akcja()
+    },2500)
+  })
+  return {anuluj,czeka:()=>timer!==undefined}
+}
+const powrotWydania=poUstabilizowaniuSieci(()=>kontrola())
+addEventListener('online',()=>{
+  bladKontroli=false
+  stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.'
+})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
 // Android bywa wznawiany bez pageshow. Po długiej przerwie w pracy zegara
 // tylko sprawdzamy manifest. Instalacja nadal wymaga potwierdzenia.
@@ -332,7 +362,9 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
     komunikat.textContent=''
     opcje.replaceChildren()
   }
+  const powrotPlanu=poUstabilizowaniuSieci(()=>void pobierz())
   function koniec(){
+    powrotPlanu.anuluj()
     zamknij()
     sesja=null
     zapomnijWersje()
@@ -383,6 +415,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
     opcje.append(tak)
   }
   async function pobierz(haslo){
+    powrotPlanu.anuluj()
     if(!sesja||trwa||plan.wspolne()||!haslo&&!plan.aktualna())return
     if(!online()){komunikat.textContent='Bez sieci. Nie odświeżono planu.';return}
     const start=numer,{k,api}=sesja
@@ -434,8 +467,7 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
   addEventListener('storage',e=>{if(!e.key||e.key==='one-plan-bez-internetu')pokaz()})
   addEventListener('pagehide',koniec)
   addEventListener('offline',()=>{if(sesja&&plan.aktualna()){blok.open=true;komunikat.textContent='Bez sieci. Możesz otworzyć ostatnią kopię.'}})
-  const powrot=()=>{if(!document.hidden)void pobierz()}
-  addEventListener('online',powrot)
+  const powrot=()=>{if(!document.hidden&&!powrotPlanu.czeka())void pobierz()}
   document.addEventListener('resume',powrot)
   document.addEventListener('visibilitychange',()=>document.hidden?widok?.zablokuj():powrot())
   setInterval(()=>{widok?.sprawdz();if(sesja&&opcje.querySelector('button')&&!opcje.querySelector('input')&&!plan.aktualna())pokaz()},1000)
