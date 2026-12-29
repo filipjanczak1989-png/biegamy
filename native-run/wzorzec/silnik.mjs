@@ -24,6 +24,7 @@ export const PROGI=Object.freeze({
   brakSygnaluMs:15000,   // komunikat o braku sygnału (kontrakt, sekcja 8)
   oknoTempaMs:30000,     // tempo chwilowe (kontrakt)
   oknoKrotkieMs:6000,    // odchylenie tempa musi potwierdzić także krótkie okno: biegacz, który już wrócił do zakresu, nie dostaje uwagi
+  oknoTerazMs:4000,      // w chwili uwagi ostatnie 4 s też muszą być poza zakresem
   tempoMinMs:10000,      // tyle danych w oknie, żeby podać tempo
   tempoMinM:20,          // … i tyle metrów
   tempoSwiezeMs:10000,   // starsze ostatnie przesunięcie nie daje tempa chwilowego
@@ -217,7 +218,8 @@ function polozenie(s,e){
   }
   // Na postoju punktem odniesienia jest środek wszystkich odczytów z postoju: dryf odbiornika wokół niego nie jest ruchem.
   const baza=s.postoj?{lat:k.lat/k.n,lon:k.lon/k.n,dokl:s.kotwica.dokl,a:s.kotwica.a,n:k.n,i:-1e9}:s.kotwica
-  const d=odleglosc(baza,q),kres=prog(s,q)*(s.postoj||s.odRuchu>=P.spoczynekMs?1.5:1),dPop=s.dPop
+  // Ruszenie z postoju wymaga wyjścia poza zgłaszaną dokładność: przesunięcie w jej granicach nie jest dowodem ruchu.
+  const d=odleglosc(baza,q),kres=s.postoj?Math.max(1.5*prog(s,q),q.dokl):prog(s,q)*(s.odRuchu>=P.spoczynekMs?1.5:1),dPop=s.dPop
   s.dPop=d
   // Przesunięcie liczy się, gdy odczyt odszedł od kotwicy dalej niż szum, a poprzedni odczyt też już odchodził (jeden odstający odczyt nie rusza kotwicy).
   if(d>=kres&&(dPop>=kres/2||d>=2*kres)){
@@ -275,7 +277,8 @@ function ocenTempo(s,o){
   if(kier){
     x.wZakresieOd=null
     if(x.kier!==kier){x.kier=kier;x.od=a}
-    if(a-x.od>=P.tempoPozaMs&&x.ile[kier]<P.tempoNaOdcinek&&(x.ostatni===null||a-x.ostatni>=P.tempoPowtorkaMs)){
+    const teraz=tempoOkna(s,s.etapOd.a,P.oknoTerazMs,.8*P.oknoTerazMs,P.tempoMinM/6)
+    if(a-x.od>=P.tempoPozaMs&&x.ile[kier]<P.tempoNaOdcinek&&(x.ostatni===null||a-x.ostatni>=P.tempoPowtorkaMs)&&(teraz===null||strona(teraz)===kier)){
       x.ile[kier]++;x.ostatni=a;x.zgloszone=true;powiedz(s,kier,{tempo:Math.round(tempo),zakres:o.tempo,sygnal:s.srodek.dokl>P.doklDobra||s.ostatniaLukaA!==null&&a-s.ostatniaLukaA<P.oknoTempaMs?'ograniczony':'dobry'})
     }
   }else{
