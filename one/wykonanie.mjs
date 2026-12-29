@@ -1,5 +1,5 @@
 import {czasPlanu} from './odcinki.mjs'
-import {POZABIEGOWE,WYKONUJE,zPlanu} from './rodzaje.mjs'
+import {POZABIEGOWE,WYKONUJE,zPlanu,zmierzonyRuch} from './rodzaje.mjs'
 import {wiarygodneWykonanie} from '../supabase/functions/_shared/domknij-plan.mjs'
 
 // Jedno miejsce, które mówi, co z planu zostało zrobione: biegi, rower, siła i reszta, plan trenera i własny plan zawodnika.
@@ -36,7 +36,9 @@ export function wykonanie({plan,wpisy:zapisane,biegi=[],reczne=[],czesci=[],seri
     const grupy=Map.groupBy(czesci.filter(c=>mapa.has(c.id)&&mapa.has(c.do)),c=>c.do),usuniete=new Set
     for(const [id,l] of grupy){
       const w=mapa.get(id),wszystkie=[w,...l.map(c=>mapa.get(c.id))],metry=wszystkie.map(x=>x.metry).filter(m=>m!=null)
-      const razem={...w,metry:metry.length===wszystkie.length?metry.reduce((a,b)=>a+b,0):null,czas:wszystkie.reduce((a,x)=>a+x.czas,0),zlozony:wszystkie.length}
+      // Czas ruchu całości istnieje tylko wtedy, gdy ma go każda część. Inaczej tempo liczy się z czasu całkowitego.
+      const {ruch:_,...glowny}=w,zRuchem=wszystkie.every(zmierzonyRuch)
+      const razem={...glowny,metry:metry.length===wszystkie.length?metry.reduce((a,b)=>a+b,0):null,czas:wszystkie.reduce((a,x)=>a+x.czas,0),...(zRuchem?{ruch:wszystkie.reduce((a,x)=>a+x.ruch,0)}:{}),zlozony:wszystkie.length}
       zlaczone.add(id)
       mapa.set(id,razem)
       for(const c of l){mapa.set(c.id,razem);usuniete.add(c.id)}

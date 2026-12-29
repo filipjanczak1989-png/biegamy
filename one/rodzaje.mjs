@@ -60,3 +60,23 @@ export const tempoOkresu=wpisy=>{
   const l=wpisy.filter(w=>w.grupa==='bieg'&&metryTreningu(w)!==null&&czasTreningu(w)!==null),r=l.filter(zmierzonyRuch)
   return {biegow:l.length,metry:razem(l,metryTreningu),czas:razem(l,czasTreningu),wRuchu:{biegow:r.length,metry:razem(r,metryTreningu),czas:razem(r,czasTreningu),sekundy:razem(r,ruchTreningu)}}
 }
+// Tempo jednego biegu z odczytanego pomiaru: null, gdy nie ma dystansu albo czasu. tempoBiegu zostaje dla wpisów już sprawdzonych przy zapisie.
+export const tempoZPomiaru=w=>{const m=metryTreningu(w),s=sekundyTreningu(w);return m!==null&&s!==null?s*1000/m:null}
+// Kontrakt tempa zbioru biegów (U-02). Trzy tempa stoją osobno i każde niesie biegi, dystans i sekundy, z których powstało:
+// calkowite z czasu całkowitego wszystkich biegów; wRuchu tylko z biegów z pomiarem czasu ruchu, na ich własnym dystansie;
+// zastepcze to dotychczasowe tempo (ruch tam, gdzie zmierzony, reszta z czasu całkowitego) z nazwaną podstawą: 'ruch', 'calosc' albo 'mieszana'.
+// Sumy liczone w setnych sekundy i milimetrach, tempo zaokrąglone raz, na końcu.
+const setne=x=>Math.round(x*100),mm=x=>Math.round(x*1000)
+export function pomiarTempa(wpisy){
+  const b=wpisy.filter(w=>w.grupa==='bieg'),l=b.filter(w=>metryTreningu(w)!==null&&czasTreningu(w)!==null),r=l.filter(zmierzonyRuch),bez=l.filter(w=>!zmierzonyRuch(w)),wadliwe=b.map(wadyPomiaru).filter(x=>x.length)
+  const M=x=>razem(x,w=>mm(metryTreningu(w))),C=x=>razem(x,w=>setne(czasTreningu(w))),S=x=>razem(x,w=>setne(sekundyTreningu(w))),tempo=(cs,m)=>m>0?Math.round(cs*10000/m):null
+  return {biegow:b.length,
+    calkowite:{biegow:l.length,metry:M(l)/1000,sekundy:C(l)/100,tempo:tempo(C(l),M(l))},
+    wRuchu:{biegow:r.length,metry:M(r)/1000,sekundy:S(r)/100,sekundyCalkowite:C(r)/100,tempo:tempo(S(r),M(r))},
+    postoje:{biegow:r.filter(w=>w.ruch<w.czas).length,sekundy:(C(r)-S(r))/100},
+    zastepcze:{biegow:l.length,metry:M(l)/1000,sekundy:S(l)/100,tempo:tempo(S(l),M(l)),podstawa:!l.length?null:!bez.length?'ruch':!r.length?'calosc':'mieszana'},
+    bezPomiaruRuchu:{biegow:bez.length,metry:M(bez)/1000},
+    kompletnosc:{biegowZPomiarem:r.length,biegow:l.length,metryZPomiarem:M(r)/1000,metry:M(l)/1000,pelna:l.length>0&&!bez.length},
+    pominiete:{bezDystansu:b.filter(w=>metryTreningu(w)===null).length,bezCzasu:b.filter(w=>metryTreningu(w)!==null&&czasTreningu(w)===null).length},
+    odrzucone:{ile:wadliwe.length,pola:Object.fromEntries(['dystans','czas','ruch'].map(p=>[p,wadliwe.filter(x=>x.includes(p)).length]))}}
+}

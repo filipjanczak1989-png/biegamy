@@ -1,7 +1,7 @@
 import {naDystansie,SKROT} from './rekordy.mjs'
 import {FORMA_EFFORT_FACTORS as WAGI,TSB_PROGI,formaSeria,monotoniaIStrain} from '../supabase/functions/_shared/reguly-treningow.mjs'
 import riegel from '../js/riegel.js'
-import {zPlanu,sekundyTreningu,metryTreningu} from './rodzaje.mjs'
+import {zPlanu,sekundyTreningu,metryTreningu,pomiarTempa} from './rodzaje.mjs'
 
 // Obciążenie, forma, profil, rekordy i sygnały. Same obliczenia na wpisach dziennika, bez bazy i bez zegara. Metodologia: dokumenty/METODOLOGIA-FORMY.md.
 // Zasada: brak pomiaru to brak liczby. Trening bez rodzaju albo planu bez rozliczenia zatrzymuje wskaźnik, zamiast udawać zero.
@@ -70,7 +70,9 @@ export function profil(wpisy,dzis,ile=TYGODNI){
   const najdluzszy=zDystansem.sort((a,b)=>b.metry-a.metry)[0]
   return {od,do:koniec,tygodni:n,biegow:b.length,bezDystansu:b.length-zDystansem.length,metryTygodnia:Math.round(suma(b,metryTreningu)/n),biegiTygodnia:d1(b.length/n),
     dniTygodnia:d1(new Set(l.map(w=>w.dzien)).size/n),najdluzszy:najdluzszy?{dzien:najdluzszy.dzien,metry:najdluzszy.metry}:null,rodzaje,
-    tempoSpokojne:spokojne.length>=3?{biegow:spokojne.length,tempo:Math.round(suma(spokojne,sekundyTreningu)*1000/suma(spokojne,metryTreningu))}:null}
+    tempoSpokojne:spokojne.length>=3?{biegow:spokojne.length,tempo:Math.round(suma(spokojne,sekundyTreningu)*1000/suma(spokojne,metryTreningu))}:null,
+    // Z czego powstało tempo spokojne: tempo całkowite, tempo w ruchu i kompletność pomiaru tych samych biegów (U-02).
+    pomiarSpokojnych:pomiarTempa(b.filter(w=>zPlanu(w.rodzaj)==='Spokojny'))}
 }
 
 export const DYSTANSE=SKROT
