@@ -60,10 +60,12 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     a.onclick=()=>api.soul?.idz('Miasto Dobra')
   }
   let zeSkanu=false,kalk
-  if(globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+  // Adres skanera podaje serwer, i tylko tam, gdzie skaner jest włączony.
+  const skaner=globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')?.content
+  if(skaner){
     const skan=el(pole,'div','','one-skan')
     pole.insertBefore(skan,r)
-    import('/ocr-lab/panel.mjs').then(({panel})=>panel(skan,({dzien,start,km,czas})=>{
+    import(skaner).then(({panel})=>panel(skan,({dzien,start,km,czas})=>{
       if(([dystans,min].some(x=>x.value)||kalk?.maDane())&&!confirm('Zastąpić wprowadzony bieg danymi z podglądu?'))return false
       data.value=dzien
       godzina.value=start

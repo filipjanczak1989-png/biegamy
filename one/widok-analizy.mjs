@@ -7,7 +7,7 @@ import {czescWskaznikow} from './widok-nauki.mjs'
 const NAZWY={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
 const znak=n=>(n>0?'+':'')+String(n).replace('.',',')
 const l1=n=>String(n).replace('.',',')
-const tempo=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')+' min/km'
+const tempo=x=>{const s=Math.round(x);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min/km'}
 export const SYGNALY_FORMY={
   'szybki wzrost kilometrów':x=>'Kilometry rosną szybko · '+km(x.metry)+' w 7 dni, średnio '+km(x.srednia)+' w czterech poprzednich tygodniach',
   'nagła przerwa':x=>'Przerwa po regularnych treningach · ostatni wpis '+dzienPl(x.ostatni),

@@ -96,7 +96,7 @@ const lista=[
   ["warsztat.mjs","p.rozmowa(s,konto)===k.konto&&p.zakresyRaportu(s,konto).plan===true,403)","p.rozmowa(s,konto)===k.konto,403)",C],
   ["warsztat.mjs","wymagaj(liczba(q.wersja,1,1e9)&&w.wersja===q.wersja,409)","wymagaj(liczba(q.wersja,1,1e9),409)",C],
   ["warsztat.mjs","    wymagaj(!naDni.some(j=>kolizjaDnia(naDni,j)),409)\n","",C],
-  ["warsztat.mjs","...(j.odcinki||procent===100?{}:","...(procent===100?{}:",C],
+  ["rodzaje.mjs","...(j.odcinki||procent===100?{}:","...(procent===100?{}:",C],
   ["warsztat.mjs","{wymagaj(byl.podpis===podpis,409);return","{return",C],
   ["warsztat.mjs","wymagaj(w.wersja===q.wersja&&w.jednostki.length,409)","wymagaj(w.jednostki.length,409)",G],
   ["warsztat.mjs","        wymagaj(przed===o.wersja,409)\n","",C],

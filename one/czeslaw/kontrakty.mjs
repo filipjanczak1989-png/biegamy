@@ -92,7 +92,7 @@ export function komunikatTreningowy(z,stan={}){
   if(z.zdarzenie==='postep'&&z.sekundy-ostatnio<MIN_ODSTEP)return {tekst:null,stan:{ostatnio}}
   let zdanie=tekst
   if(z.zdarzenie==='postep'&&z.cel?.tempo&&z.metry>=200&&z.sekundy>0){
-    const tempo=z.sekundy*1000/z.metry,r=(tempo-z.cel.tempo)/z.cel.tempo,mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')
+    const tempo=z.sekundy*1000/z.metry,r=(tempo-z.cel.tempo)/z.cel.tempo,mmss=x=>{const s=Math.round(x);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
     zdanie='Tempo '+mmss(tempo)+', plan '+mmss(z.cel.tempo)+'. '+(Math.abs(r)<=TOLERANCJA?'Równo. Tak trzymaj.':r>0?'Jesteś wolniej od planu.':'Jesteś szybciej od planu. Pilnuj, żeby starczyło na koniec.')
   }
   if(z.zdarzenie==='postep'&&z.cel?.metry&&z.metry<z.cel.metry&&z.cel.metry-z.metry<=500)zdanie='Ostatnie '+Math.round(z.cel.metry-z.metry)+' metrów.'

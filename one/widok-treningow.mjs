@@ -90,10 +90,11 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.001,max:1000,step:.001,value:w?.metry?w.metry/1000:''})
     const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
     let zeSkanu=false
-    if(!w&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+    const skaner=globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')?.content
+    if(!w&&skaner){
       const skan=el(d,'div','','one-skan')
       d.insertBefore(skan,r)
-      import('/ocr-lab/panel.mjs').then(({panel})=>panel(skan,wynik=>{
+      import(skaner).then(({panel})=>panel(skan,wynik=>{
         if((minuty.value||dystans.value)&&!confirm('Zastąpić wprowadzone dane?'))return false
         zeSkanu=true
         rodzaj.value=wynik.sport

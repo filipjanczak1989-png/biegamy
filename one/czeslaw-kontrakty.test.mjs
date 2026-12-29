@@ -129,3 +129,9 @@ test('prawdziwy serwer: pole powierzchnia przycina odpowiedź po stronie serwera
   assert.equal((await pytaj('Kto wymaga uwagi?','lustro',await x.wejdz('piotr','trener'))).s,403,'trener nie omawia zespołu na lustrze')
 })
 
+test('RCII-02: tempo w komentarzu nigdy nie ma sześćdziesięciu sekund',()=>{
+  for(const [sekundy,ma] of [[1497,'4:59'],[1498,'5:00'],[1499,'5:00'],[1500,'5:00']]){
+    const w=komunikatTreningowy({zrodlo:'bieznia',zdarzenie:'postep',metry:5000,sekundy,cel:{tempo:300}})
+    assert.match(w.tekst,new RegExp('Tempo '+ma+', plan 5:00'),sekundy+' s')
+  }
+})

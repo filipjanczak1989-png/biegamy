@@ -17,4 +17,4 @@ export function zasob(req,res){
   res.writeHead(200,{'Cross-Origin-Resource-Policy':'same-origin','Content-Type':nazwa.endsWith('.gz')?'application/octet-stream':nazwa.endsWith('.css')?'text/css':'text/javascript;charset=utf-8'}).end(dane)
  }catch{res.writeHead(503).end()}
 }
-export const znacznik=html=>html.replace('<title>','<meta name="one-ocr-lab" content="1"><link rel="stylesheet" href="/ocr-lab/panel.css"><title>')
+export const znacznik=html=>html.replace('<title>','<meta name="one-ocr-lab" content="/ocr-lab/panel.mjs"><link rel="stylesheet" href="/ocr-lab/panel.css"><title>')
