@@ -1,0 +1,164 @@
+package run.biegamy.nr04
+
+import android.Manifest.permission.*
+import android.app.*
+import android.content.*
+import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.content.pm.ServiceInfo
+import android.location.*
+import android.os.*
+import android.provider.Settings
+
+const val CHANNEL="nr04"
+const val PROFILE="nr04-synthetic-athlete"
+object Screen {
+    @Volatile var visible=false
+    @Volatile var info="Sprawdzam pamięć sesji"
+    @Volatile var service=false
+}
+fun Context.notices():Boolean {
+    val n=getSystemService(NotificationManager::class.java)
+    return checkSelfPermission(POST_NOTIFICATIONS)==PERMISSION_GRANTED && n.areNotificationsEnabled() &&
+        (n.getNotificationChannel(CHANNEL)?.importance?:0)>0
+}
+fun Context.gpsAllowed()=checkSelfPermission(ACCESS_FINE_LOCATION)==PERMISSION_GRANTED
+fun Context.gpsOn()=getSystemService(LocationManager::class.java).isProviderEnabled(LocationManager.GPS_PROVIDER)
+
+class RunService:Service(),LocationListener {
+    private val thread=HandlerThread("nr04-gps")
+    private lateinit var worker:Handler
+    private val gps by lazy{getSystemService(LocationManager::class.java)}
+    private var db:Storage?=null
+    private lateinit var journal:Journal
+    private lateinit var port:Port
+    private var state:State?=null
+    private var speaker:Speaker?=null
+    private var since=0L
+    private var last=0L
+    private var closing=false
+    private var foreground=false
+    override fun onBind(i:Intent?)=null
+    override fun onCreate(){
+        super.onCreate()
+        thread.start();worker=Handler(thread.looper)
+        Screen.service=true
+    }
+    private fun notice(text:String):Notification {
+        val open=PendingIntent.getActivity(this,0,Intent(this,Lab::class.java),PendingIntent.FLAG_IMMUTABLE)
+        return Notification.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.ic_menu_mylocation)
+            .setContentTitle("BiegaMy • trening testowy").setContentText(text)
+            .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+            .setVisibility(Notification.VISIBILITY_SECRET).build()
+    }
+    override fun onStartCommand(i:Intent?,flags:Int,startId:Int):Int{
+        val action=i?.action
+        if(action==null||!Screen.visible){if(!foreground)stopSelf(startId);return START_NOT_STICKY}
+        if(!foreground){
+            if(action !in listOf("startSession","recoverSession")||!gpsAllowed()||!gpsOn()||!notices()){
+                Screen.info="Wymagane dokładne GPS i widoczne powiadomienia";stopSelf(startId);return START_NOT_STICKY
+            }
+            try{
+                startForeground(4,notice("Uruchamianie pomiaru"),ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                foreground=true
+            }catch(_:Exception){Screen.info="Android odmówił startu usługi";stopSelf(startId);return START_NOT_STICKY}
+        }
+        worker.post{safe{command(action)}}
+        return START_NOT_STICKY
+    }
+    private fun safe(block:()->Unit){
+        if(closing)return
+        try{block()}catch(_:Exception){
+            Screen.info="Pomiar zatrzymany. Sprawdź pamięć i zgodę. Odzyskaj ostatni zapis."
+            shutdown()
+        }
+    }
+    private fun command(action:String){
+        if(db==null){
+            db=Storage(this);journal=db!!.journal(PROFILE)
+            port=Port(journal,::now,{Screen.visible&&gpsAllowed()&&gpsOn()&&notices()})
+            val previous=port.getSessionState()
+            state=when{
+                previous!=null&&action=="recoverSession"->port.recoverSession(previous.id,previous.seq)
+                previous==null&&action=="startSession"->port.startSession()
+                else->{Screen.info="Sprawdź stan i wybierz odzyskanie lub nowy start";shutdown();return}
+            }
+            if(state!!.phase==Phase.RUN)listen()
+            speaker=runCatching{Speaker(this,worker)}.getOrNull()
+            show();worker.post(tick);return
+        }
+        val s=state?:return
+        when(action){
+            "pauseSession"->if(s.phase==Phase.RUN){
+                unsubscribe();state=port.pauseSession(s.id,s.seq);speaker?.cue("Pauza",3)
+            }
+            "resumeSession"->if(s.phase==Phase.PAUSE&&Screen.visible&&gpsAllowed()&&gpsOn()){
+                state=port.resumeSession(s.id,s.seq);listen();speaker?.cue("Wznawiam",3)
+            }
+            "lap"->if(s.phase==Phase.RUN){state=port.lap(s.id,s.seq);speaker?.cue("Okrążenie")}
+            "finishSession"->{
+                unsubscribe();state=port.finishSession(s.id,s.seq)
+                Screen.info="Zakończono. ${state!!.points} próbek. Oczekuje na potwierdzenie."
+                shutdown();return
+            }
+            "voice"->{
+                if(speaker?.enable()==true)speaker?.cue("Głos włączony")
+                else {Screen.info="Brak gotowego głosu PL lub słuchawek. Spróbuj ponownie.";return}
+            }
+            "mute"->speaker?.mute()
+        }
+        show()
+    }
+    private fun listen(){
+        since=SystemClock.elapsedRealtimeNanos();last=since/1000000
+        gps.requestLocationUpdates(LocationManager.GPS_PROVIDER,1000L,0f,this,thread.looper)
+    }
+    private fun unsubscribe(){runCatching{gps.removeUpdates(this)}}
+    private fun show(){
+        val s=state?:return
+        val text=when{ s.phase==Phase.PAUSE->"Pauza";s.gap->"Luka GPS";s.points==0->"Szukam GPS";else->"Pomiar GPS" }
+        Screen.info="$text • próbki ${s.points} • luki ${s.gaps} • ${s.active/1000} s do zapisu"
+        getSystemService(NotificationManager::class.java).notify(4,notice("$text • dotknij, aby sterować"))
+    }
+    private fun gap(){
+        val s=state?:return
+        if(!s.gap&&s.phase==Phase.RUN){
+            state=journal.append(s.id,Op.GAP,now());show()
+            speaker?.cue("Przerwa sygnału GPS",3)
+        }
+    }
+    private val tick=object:Runnable{
+        override fun run()=safe{
+            if(!gpsAllowed()||!notices()){
+                gap();Screen.info="Cofnięto zgodę. Pomiar przerwany";shutdown()
+            }else{
+                if(!gpsOn()||SystemClock.elapsedRealtime()-last>10000)gap()
+                worker.postDelayed(this,2000)
+            }
+        }
+    }
+    override fun onProviderDisabled(provider:String)=safe{gap()}
+    override fun onLocationChanged(p:Location)=safe{
+        val s=state?:return@safe
+        val t=now()
+        if(s.phase!=Phase.RUN||p.elapsedRealtimeNanos<since||p.elapsedRealtimeNanos<=s.fixNs)return@safe
+        if(!p.hasAccuracy()||p.accuracy !in 0.01f..40f||t.ms-p.elapsedRealtimeNanos/1000000 !in 0L..10000L){
+            gap();return@safe
+        }
+        state=journal.append(s.id,Op.FIX,t,Fix(p.elapsedRealtimeNanos,p.time,p.latitude,p.longitude,p.accuracy))
+        last=t.ms
+        if(s.gap)speaker?.cue("Wrócił sygnał GPS")
+        if(s.points%10==0||s.gap)show()
+    }
+    private fun shutdown(){
+        if(closing)return
+        closing=true
+        unsubscribe();speaker?.close();db?.close()
+        stopForeground(STOP_FOREGROUND_REMOVE);stopSelf()
+    }
+    override fun onDestroy(){
+        Screen.service=false
+        worker.post{shutdown();thread.quitSafely()}
+        super.onDestroy()
+    }
+}
