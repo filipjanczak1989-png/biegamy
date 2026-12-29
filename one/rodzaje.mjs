@@ -37,3 +37,7 @@ export const CZESC=70
 export const czesciowo=j=>j.stan==='wykonany'&&(j.wykonanie?.procent?.metry??j.wykonanie?.procent?.sekundy??100)<=CZESC
 // Tempo jednego biegu: z czasu w ruchu, gdy zegarek go podał, a inaczej z całego czasu. Rekord liczy się zawsze z całego czasu.
 export const tempoBiegu=w=>(w.ruch>0?w.ruch:w.czas)/w.metry*1000
+// Czas ruchu jest pomiarem tylko wtedy, gdy jest liczbą większą od zera i nie przekracza czasu całkowitego. Zero, brak i błąd znaczą to samo: pomiaru nie ma.
+export const zmierzonyRuch=w=>Number.isFinite(w.ruch)&&w.ruch>0&&!(w.czas>0&&w.ruch>w.czas)
+// Sekundy treningu do sum: czas ruchu, gdy jest zmierzony, a inaczej czas całkowity. Ta sama zasada co w tempie jednego biegu.
+export const sekundyTreningu=w=>zmierzonyRuch(w)?w.ruch:w.czas
