@@ -79,6 +79,9 @@ Postój: dobre odczyty przychodzą, a kotwica nie drgnęła przez `max(10 s, cza
 Zatrzymanie krótsze niż 10 s nie jest postojem (D06). Ruch wolniejszy niż 0,7 m/s jest nieodróżnialny od stania i zostaje policzony jako seria postojów.
 Tempo w ruchu (`szczegoly.tempo.wRuchu`) to czas ruchu przez dystans zmierzony.
 
+`szczegoly.tempo` podaje tempa osobno: `chwilowe` (ostatnie 6 s), `wygladzone` (30 s, to samo co `tempoChwilowe` w stanie), `ostatniKilometr` (ostatni pełny kilometr),
+`okrazenie` (bieżące okrążenie), `wRuchu` i `zPomiaru` (czas z pomiarem przez dystans zmierzony). Tempo całego biegu to `tempoSrednie` w stanie. Każde z nich jest `null`, gdy nie ma z czego go policzyć.
+
 ## 6. Kilometry, okrążenia, odcinki, wysokość, czujniki
 
 Kilometry i odcinki na metry: chwila przejścia progu z interpolacji wewnątrz kawałka, który próg przekroczył; nadmiar przechodzi na następny odcinek, więc odcinek ma dokładnie swoją długość

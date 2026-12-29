@@ -376,7 +376,10 @@ export function wynik(s){
     komunikaty:s.komunikaty.map(k=>k.kod),
     szczegoly:{wersja:WERSJA,komunikaty:s.komunikaty,
       czas:{ruchMs:r,postojeMs:s.postoje,bezPomiaruMs:s.bezPomiaru},
-      tempo:{wRuchu:s.m>0?zaokr(r/s.m):null,zPomiaru:s.m>0?zaokr((s.aktywny-s.bezPomiaru)/s.m):null},
+      // Tempa: z ostatnich 6 s, z 30 s (to samo co tempoChwilowe w stanie), ostatniego pełnego kilometra, bieżącego okrążenia, w ruchu i z samego czasu z pomiarem.
+      tempo:{chwilowe:trwa?zaokr(tempoOkna(s,0,P.oknoKrotkieMs,.8*P.oknoKrotkieMs,P.tempoMinM/4)):null,wygladzone:trwa?zaokr(tempoOkna(s)):null,
+        ostatniKilometr:s.kilometry.length?zaokr(s.kilometry.at(-1).czasAktywnyMs/1000):null,okrazenie:m-s.okrOd.m>=P.tempoMinM?zaokr((s.aktywny-s.okrOd.a)/(m-s.okrOd.m)):null,
+        wRuchu:s.m>0?zaokr(r/s.m):null,zPomiaru:s.m>0?zaokr((s.aktywny-s.bezPomiaru)/s.m):null},
       odcinek:o?{nr:s.etap+1,rodzaj:o.rodzaj,metry:zaokr(m-s.etapOd.m,2),czasAktywnyMs:s.aktywny-s.etapOd.a,tempo:trwa?zaokr(tempoOkna(s,s.etapOd.a)):null,cel:o.tempo??null}:null,
       planWykonany:s.planKoniec,postoj:s.postoj,postojow:s.postojow,
       luki:{razem:s.luki,szacowane:s.lukiSzacowane,bezSzacunku:s.lukiBezSzacunku,przeskoki:s.przeskoki},

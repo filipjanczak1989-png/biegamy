@@ -10,7 +10,7 @@ te same zdarzenia mają dać te same liczby. Nie ma tu interfejsu, głosu, GPS a
 | `wieslaw.mjs` | zdarzenia semantyczne dla warstwy głosu i filtr bezpieczeństwa |
 | `plan.mjs` | rozpisanie wierszy treningu na odcinki planu v1; trening wzorcowy 6 × 800 m |
 | `symulator.mjs` | trasy o znanej długości, biegacz, odbiornik z wadami, zamiana na dziennik v1 |
-| `scenariusze.mjs`, `egzamin.mjs` | egzamin sportowy: 133 scenariusze, 1084 warunki |
+| `scenariusze.mjs`, `egzamin.mjs` | egzamin sportowy: 133 scenariusze, 1088 warunków |
 | `wektory-nr01.mjs`, `sprawdz-nr01.mjs` | 15 wektorów z wynikiem policzonym ręcznie, dla dowolnego silnika |
 | `porownaj-silniki.mjs` | zgodność drugiej implementacji ze wzorcem na 158 dziennikach |
 | `porownanie.mjs` | „przed i po”: silnik historyczny, szkic sprzed RC XI, wzorzec |
