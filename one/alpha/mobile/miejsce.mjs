@@ -124,17 +124,34 @@ export function powroty(){
 }
 
 // Dostęp po zalogowaniu. Zmiana rewizji zgody lub sesji musi unieważnić aktualna().
-export async function dlaZawodnika(api,{typ='miejsce',aktualna,zgodaFormularza}){
+export async function dlaZawodnika(api,{typ='miejsce',aktualna,zgodaFormularza,signal,bladUsuwania}){
   const kto=api.kto?.()
-  const wazna=()=>kto!=null&&api.kto()===kto&&aktualna()===true
+  const wazna=()=>!signal?.aborted&&kto!=null&&api.kto()===kto&&aktualna()===true
   if(!wazna())fail('Dostęp')
   const k=await api('kontekst')
   if(!wazna()||k.rola!=='zawodnik'||!k.org||!k.konto)fail('Dostęp')
   const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto,k.rola])
   const dane=await api('kluczSzkicu')
   if(!wazna()||dane.owner!==owner)fail('Dostęp')
-  return pamiec({owner,kod:dane.kod,typ,aktualna:wazna,
+  const port=await pamiec({owner,kod:dane.kod,typ,aktualna:wazna,
     zgodaFormularza:()=>k.zdrowie?.odczucia===true&&zgodaFormularza?.()===true})
+  if(!wazna())fail('Dostęp')
+  if(typ==='formularz'){
+    if(k.zdrowie?.odczucia===false||zgodaFormularza?.()===false){
+      await port.wycofaj()
+      fail('Dostęp')
+    }
+    if(k.zdrowie?.odczucia!==true||zgodaFormularza?.()!==true)fail('Dostęp')
+    if(!signal||!globalThis.BroadcastChannel||typeof bladUsuwania!=='function')fail('Brak nadzoru zgody')
+    const kanal=new BroadcastChannel('one-odczucia')
+    kanal.onmessage=e=>{
+      if(e.data!==k.konto)return
+      kanal.close()
+      port.wycofaj().catch(bladUsuwania)
+    }
+    signal.addEventListener('abort',()=>kanal.close(),{once:true})
+  }
+  return port
 }
 
 // Obejmuje również dekodowanie po zniknięciu pola pliku oraz zapis przy zmianie trasy.

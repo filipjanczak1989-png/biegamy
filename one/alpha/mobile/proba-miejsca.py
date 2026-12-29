@@ -48,6 +48,14 @@ with TemporaryDirectory() as d,sync_playwright() as pw:
             assert p.evaluate(init)==expected
             print('reload',t,'OK')
         assert not any(v in p.evaluate('JSON.stringify(localStorage)') for v in ['Kasia',stan['trening'],'syntetyczna poprawka'])
+        assert p.evaluate("""async()=>{
+          const orig=Storage.prototype.setItem
+          Storage.prototype.setItem=()=>{throw new DOMException('limit','QuotaExceededError')}
+          try{return await m.zapisz({ekran:'nowy'}).catch(e=>e.name)}
+          finally{Storage.prototype.setItem=orig}
+        }""")=='QuotaExceededError'
+        assert p.evaluate(init)==expected
+        print('odmowa miejsca na dysku (wymuszona) OK')
         b.set_offline(True)
         assert p.evaluate(init)==expected
         p.evaluate('x=>m.zapisz(x)',stan)
@@ -72,5 +80,20 @@ with TemporaryDirectory() as d,sync_playwright() as pw:
         p2.evaluate('()=>tx(s=>{s.wspolne=false})')
         assert p.evaluate(init)==[None,None]
         print('izolacja, konflikt i wspólne urządzenie OK')
+        p.evaluate("""async()=>{
+          const {dlaZawodnika}=await import('/miejsce.mjs')
+          const api=async t=>t==='kontekst'?{org:'o',konto:'k',rola:'zawodnik',zdrowie:{odczucia:true}}:
+            {owner:JSON.stringify(['one-szkic-1-','o','k','zawodnik']),kod:'a'.repeat(32)}
+          api.kto=()=>1
+          window.zg=await dlaZawodnika(api,{typ:'formularz',aktualna:()=>true,zgodaFormularza:()=>true,
+            signal:new AbortController().signal,bladUsuwania:()=>window.problem=true})
+          await zg.odczytaj()
+          await zg.zapisz({rodzaj:'ocr',pola:{odczucie:'test'}})
+        }""")
+        p2.evaluate("new BroadcastChannel('one-odczucia').postMessage('k')")
+        p.wait_for_function("!Object.keys(localStorage).some(k=>k.startsWith('one-szkic-1-powrot-'))")
+        assert p.evaluate("zg.odczytaj().catch(e=>e.message)")=='Dostęp'
+        assert not p.evaluate('window.problem')
+        print('odwołanie zgody w innej karcie OK')
     finally:
         s.shutdown();s.server_close()
