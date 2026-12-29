@@ -59,4 +59,5 @@ P0: utrata danych, cudze dane albo zagrożenie zdrowia. P1: blokuje codzienne u�
 | ZDE-01 | P1 | naprawione, czeka na odbiór | „Wróć” cofało o jeden krok, a Wstecz działało osobno | Klaudiusz I | próba `nawigacja` |
 | ZDE-02 | P2 | otwarte | Ekrany trenera mają „Wróć” do ekranu, z którego się przyszło, ale bez wspólnej historii z przeglądarką dla World i Studia | Klaudiusz I | `panel.mjs` |
 | FORM-500 | P1 w 1.3.7 | naprawione, czeka na odbiór | Jeden błąd 500 w nasłuchu dostępu był brany za odebrany dostęp i usuwał otwarty formularz biegu | Klaudiusz I | próba `odczyt` |
-| U-02, U-03 | P1 | w pracy | Mieszanie podstaw tempa, walidacja błędnych pomiarów | Klaudiusz Cloud | `PRZYDZIALY.md` |
+| E-02 | P1 w 1.4.0 | naprawione po 1.4.0 | Trening złożony z dwóch części pokazywał tempo dwa razy za szybkie, 2:25 zamiast 4:50 | Klaudiusz Cloud | `esc/USTERKI.md` |
+| TEST-05 | P2 | naprawione po 1.4.0 | Próba „szkic” ścigała się z ochroną urządzenia wspólnego. Trzy czerwone zadania odbioru 1.4.0 | Klaudiusz I | `alpha/mobile/proba-szkicu.py` |
