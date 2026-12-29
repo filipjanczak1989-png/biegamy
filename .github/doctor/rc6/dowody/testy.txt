@@ -1,0 +1,14 @@
+✔ Niedziela 23 h, północ w Polsce i poniedziałek (12.167261ms)
+✔ Niedziela 25 h, obie 02:15 to osobne biegi (0.372826ms)
+✔ 90 dni wstecz z dzisiejszym dniem, zakres domknięty i rok przestępny (1.327338ms)
+✔ Rok, tydzień od poniedziałku, przyszłość, spacer i wycofanie (0.334498ms)
+✔ Cztery klasy, próg półmaratonu, remisy i niezależność dziennika (0.557401ms)
+✔ Brak podwójnego ID, błędnych dat i niejawnej strefy (1.171165ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.642719

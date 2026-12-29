@@ -1,0 +1,393 @@
+{
+  "teraz": "2026-12-22T12:00Z",
+  "strefa": "Europe/Warsaw",
+  "okresy": {
+    "2026": {
+      "od": "2026-01-01",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 2,
+        "dni": 2,
+        "metry": 4257,
+        "sekundy": 2657
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        },
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": [
+        {
+          "klasa": "zawody",
+          "metry": 5000,
+          "setne": 133741,
+          "wyniki": [
+            {
+              "id": "r",
+              "zrodlo": "zawody",
+              "dzien": "2026-12-13",
+              "metry": 5000,
+              "setne": 133741,
+              "aktywny": true
+            }
+          ]
+        }
+      ]
+    },
+    "dzisiaj": {
+      "od": "2026-12-22",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 0,
+        "dni": 0,
+        "metry": 0,
+        "sekundy": 0
+      },
+      "wszystkie": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 0,
+        "sekundy": 1320
+      },
+      "zrodla": [
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": []
+    },
+    "wczoraj": {
+      "od": "2026-12-21",
+      "do": "2026-12-21",
+      "bieg": {
+        "ile": 0,
+        "dni": 0,
+        "metry": 0,
+        "sekundy": 0
+      },
+      "wszystkie": {
+        "ile": 0,
+        "dni": 0,
+        "metry": 0,
+        "sekundy": 0
+      },
+      "zrodla": [],
+      "rekordy": []
+    },
+    "tydzien": {
+      "od": "2026-12-21",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 0,
+        "dni": 0,
+        "metry": 0,
+        "sekundy": 0
+      },
+      "wszystkie": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 0,
+        "sekundy": 1320
+      },
+      "zrodla": [
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": []
+    },
+    "poprzedniTydzien": {
+      "od": "2026-12-14",
+      "do": "2026-12-20",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        }
+      ],
+      "rekordy": []
+    },
+    "dni7": {
+      "od": "2026-12-16",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 2,
+        "dni": 2,
+        "metry": 4257,
+        "sekundy": 2657
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        },
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": []
+    },
+    "dni14": {
+      "od": "2026-12-09",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 2,
+        "dni": 2,
+        "metry": 4257,
+        "sekundy": 2657
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        },
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": [
+        {
+          "klasa": "zawody",
+          "metry": 5000,
+          "setne": 133741,
+          "wyniki": [
+            {
+              "id": "r",
+              "zrodlo": "zawody",
+              "dzien": "2026-12-13",
+              "metry": 5000,
+              "setne": 133741,
+              "aktywny": true
+            }
+          ]
+        }
+      ]
+    },
+    "dni30": {
+      "od": "2026-11-23",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 2,
+        "dni": 2,
+        "metry": 4257,
+        "sekundy": 2657
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        },
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": [
+        {
+          "klasa": "zawody",
+          "metry": 5000,
+          "setne": 133741,
+          "wyniki": [
+            {
+              "id": "r",
+              "zrodlo": "zawody",
+              "dzien": "2026-12-13",
+              "metry": 5000,
+              "setne": 133741,
+              "aktywny": true
+            }
+          ]
+        }
+      ]
+    },
+    "dni90": {
+      "od": "2026-09-24",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 2,
+        "dni": 2,
+        "metry": 4257,
+        "sekundy": 2657
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        },
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": [
+        {
+          "klasa": "zawody",
+          "metry": 5000,
+          "setne": 133741,
+          "wyniki": [
+            {
+              "id": "r",
+              "zrodlo": "zawody",
+              "dzien": "2026-12-13",
+              "metry": 5000,
+              "setne": 133741,
+              "aktywny": true
+            }
+          ]
+        }
+      ]
+    },
+    "2026-12": {
+      "od": "2026-12-01",
+      "do": "2026-12-22",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 2,
+        "dni": 2,
+        "metry": 4257,
+        "sekundy": 2657
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        },
+        {
+          "id": "b",
+          "zrodlo": "ręcznie",
+          "dzien": "2026-12-22"
+        }
+      ],
+      "rekordy": [
+        {
+          "klasa": "zawody",
+          "metry": 5000,
+          "setne": 133741,
+          "wyniki": [
+            {
+              "id": "r",
+              "zrodlo": "zawody",
+              "dzien": "2026-12-13",
+              "metry": 5000,
+              "setne": 133741,
+              "aktywny": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "zakresy": [
+    {
+      "od": "2026-12-18",
+      "do": "2026-12-20",
+      "bieg": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "wszystkie": {
+        "ile": 1,
+        "dni": 1,
+        "metry": 4257,
+        "sekundy": 1337
+      },
+      "zrodla": [
+        {
+          "id": "a",
+          "zrodlo": "intervals",
+          "dzien": "2026-12-18"
+        }
+      ],
+      "rekordy": []
+    }
+  ],
+  "rekordy": [
+    {
+      "klasa": "zawody",
+      "metry": 5000,
+      "setne": 133741,
+      "wyniki": [
+        {
+          "id": "r",
+          "zrodlo": "zawody",
+          "dzien": "2026-12-13",
+          "metry": 5000,
+          "setne": 133741,
+          "aktywny": true
+        }
+      ]
+    }
+  ]
+}
