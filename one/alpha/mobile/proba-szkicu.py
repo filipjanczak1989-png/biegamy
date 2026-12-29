@@ -254,6 +254,48 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         print('OK schowany formularz: krótki limit od chwili oznaczenia urządzenia', flush=True)
         c.close()
 
+        # 3c. V-04 i RC3-03: wyliczone tempo, wpisane odcinki i czas w ruchu wracają po zamknięciu karty i zapisują się razem z biegiem.
+        c, karta = telefon('serie')
+        p = karta()
+        wejdz(p, url, 'Kasia')
+        wpisz(p, '7.31', '43', '13:10')
+        tempo = lambda s: s.locator('[data-pole=tempo]:visible').first
+        expect(tempo(p)).to_have_value('5:53')
+        p.get_by_text('Powtórzenia, przerwy i międzyczasy', exact=True).filter(visible=True).first.click()
+        for rodzaj, ile, metry, czas in (('powtórzenie', '4', '400', '1:40'), ('przerwę', '3', '0', '0:45'), ('międzyczas', None, '1000', '5:2')):
+            klik(p, 'Dodaj ' + rodzaj)
+            wiersz = p.locator('fieldset:visible', has=p.get_by_label('Dystans (m)', exact=True)).last
+            if ile:
+                wiersz.get_by_label('Liczba', exact=True).fill(ile)
+            wiersz.get_by_label('Dystans (m)', exact=True).fill(metry)
+            wiersz.get_by_label('Czas (min:ss)', exact=True).fill(czas)
+        p.locator('[data-pole=ruch]:visible').first.fill('41:30')
+        p.wait_for_timeout(700)
+        expect(p.locator('.stan-kopii:visible')).to_contain_text('Zachowane na tym urządzeniu')
+        assert not re.search('1:40|41:30|powtorzenie', json.dumps(p.evaluate("Object.entries(localStorage).filter(([k])=>k.startsWith('one-szkic-'))")))
+        p.close()
+        p = karta()
+        wejdz(p, url, 'Kasia')
+        klik(p, 'Dokończ bieg')
+        expect(tempo(p)).to_have_value('5:53')
+        pola = "()=>[...document.querySelectorAll('dialog[open] fieldset,details[open] fieldset')].filter(f=>f.querySelector('legend')&&f.offsetParent).map(f=>[f.querySelector('legend').textContent,...[...f.querySelectorAll('input')].map(x=>x.value)]).filter(x=>/^(Powtórzenie|Przerwa|Międzyczas)$/.test(x[0]))"
+        assert p.evaluate(pola) == [['Powtórzenie', '4', '400', '1:40'], ['Przerwa', '3', '0', '0:45'], ['Międzyczas', '1000', '5:2']], p.evaluate(pola)
+        expect(p.locator('[data-pole=ruch]:visible').first).to_have_value('41:30')
+        # Niedokończony wiersz wraca niedokończony. Człowiek go kończy, a zmiana dystansu przelicza tempo.
+        p.get_by_label('Czas (min:ss)', exact=True).filter(visible=True).last.fill('5:29')
+        p.locator('[data-pole=dystans]:visible').first.fill('7.5')
+        expect(tempo(p)).to_have_value('5:44')
+        foto(p, '5c-serie')
+        klik(p, 'Sprawdź bieg')
+        klik(p, 'Zapisz bieg ręczny')
+        expect(p.locator('main')).to_contain_text('Bieg zapisany')
+        w = p.evaluate("""async()=>{const {sesja,rewizja}=window.__s,r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json','X-One-API':'1'},
+            body:JSON.stringify({typ:'treningi',q:{},sesja,rewizja})});const w=(await r.json()).wpisy.find(w=>w.metry===7500);return [w.czas,w.ruch,w.odcinkiReczne.map(o=>[o.ile,o.metry,o.czas])]}""")
+        assert w == [2580, 2490, [[4, 400, 100], [3, 0, 45], [1, 1000, 329]]], w
+        assert p.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('one-szkic-')).length") == 0
+        c.close()
+        print('OK odcinki, czas w ruchu i wyliczone tempo wracają po zamknięciu karty i zapisują się z biegiem', flush=True)
+
         # 3d. PA3-F1 i dwa formularze naraz: każda karta ma własną kopię, wyłączone sprawdzanie odznak wraca wyłączone, nowy wpis nie zastępuje dawnego.
         c, karta = telefon('dwa-formularze')
         a, b = karta(), karta()

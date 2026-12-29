@@ -29,7 +29,10 @@ export function podziel({metry,utc,czas,ruch,rodzaj,odcinkiReczne:lista,...reszt
     const pole=Z_IMPORTU[k]??k,p=POLA[pole]
     if(!p||p.stan==='czeka')niezapisane.push({pole,powod:p?.powod??'One nie ma na to miejsca'})
     else if(p.gdzie==='teczka/szczegoly')szczegoly[pole]=v
-    else if(p.gdzie==='teczka/link')link=adresTreningu(v)
+    else if(p.gdzie==='teczka/link'){
+      link=adresTreningu(v)
+      if(!link)niezapisane.push({pole,powod:'odnośnik ma parametry albo nie jest zwykłym adresem https. Wklej krótszy, bez znaków „?” i „#”'})
+    }
     else if(p.gdzie==='ocenaTreningu')ocena[pole]=v
   }
   return {wpis,...(Object.keys(szczegoly).length?{szczegoly}:{}),...(link?{link:{adres:link}}:{}),...(Object.keys(ocena).length?{ocena}:{}),niezapisane}

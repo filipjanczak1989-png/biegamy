@@ -348,7 +348,6 @@ const lista=[
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
-samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 lista.push(
   ["czeslaw/jezyk.mjs","  if(czysty(reszta).split(' ').length<2)return {tekst:String(tekst),krotko:false}\n","",PO],
   ["czeslaw/jezyk.mjs","  while(koniec>od&&CZLON.test(czysty(czlony[koniec-1])))koniec--\n","",PO],
@@ -366,7 +365,7 @@ lista.push(
   ["czeslaw/alarmy.mjs", "ZATRUCIE.test(t)?'zatrucie':", "",NG],
   ["czeslaw/silnik.mjs", "    if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)\n", "",NG],
   ["czeslaw/silnik.mjs", "      najpierw(w,NAJPIERW_POMOC)\n", "",NG],
-  ["czeslaw/bezpieczenstwo.mjs", "minelo<SWIEZY", "minelo<0",NG],
+  ["czeslaw/bezpieczenstwo.mjs", "swiezy:minelo<(SWIEZE[s.poziom]??0)", "swiezy:false",NG],
   ["czeslaw/silnik.mjs", "      if(samo!==q.tekst)q={...q,tekst:samo}\n", "",NG],
   ["czeslaw/silnik.mjs", "||niePoAlarmie(w,q.tekst)", "",NG],
   ["czeslaw/silnik.mjs", "    if(jak==='jeszcze-nie')return oOstroznosci(JESZCZE_NIE,true)\n", "",NG],
@@ -375,6 +374,7 @@ lista.push(
   ["czeslaw/bezpieczenstwo.mjs", "&&!NIE_ROZMAWIALEM.test(t)", "",NG],
   ["czeslaw-most.mjs", "        if(ostroznosc)await cz.wznow(u,ostroznosc)\n", "",NG]
 )
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}

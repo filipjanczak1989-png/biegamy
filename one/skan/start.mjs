@@ -16,6 +16,5 @@ writeFileSync(process.env.BM_ONE_ALPHA,JSON.stringify({...opis,sha}),{mode:0o600
 delete process.env.BM_ALPHA_PAKIETY
 process.env.BM_DIRECTOR_HOME=lab
 process.env.BM_DIRECTOR_OPEN='0'
-process.env.BM_OCR_LAB='1'
 console.log('OCR · syntetyczne One. Po zakończeniu procesu studio zostanie usunięte.')
 await import('../product-first/director.mjs')

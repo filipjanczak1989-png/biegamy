@@ -438,8 +438,10 @@ export function opisKopii(jednostki,procent){
     return [metry?km(metry):'',minuty?minuty+' min':''].filter(Boolean).join(' · ')||'bez dystansu i czasu'
   }
   const stale=jednostki.filter(j=>j.odcinki).length
+  // Decyzja sportowa 4 (RC2-08): interwałów nie skalujemy, bo tempo i liczba powtórzeń to dawka, a nie dystans. Człowiek ma zobaczyć, ile wyszło naprawdę.
+  const metry=l=>l.reduce((n,j)=>n+(j.metry??0),0),bylo=metry(jednostki),wyszlo=bylo?Math.round(metry(jednostki.map(j=>skaluj(j,procent)))/bylo*100):procent
   return 'Przed · '+suma(jednostki)+' → Kopia · '+suma(jednostki.map(j=>skaluj(j,procent)))+
-    (stale?' · Bez zmian z powodu odcinków: '+stale:'')
+    (stale?' · Bez zmian z powodu odcinków: '+stale:'')+(stale&&wyszlo!==procent?' · Cały tydzień wychodzi '+wyszlo+'%, a nie '+procent+'%':'')
 }
 export function podgladKopii(d,proc,jednostki,el){
   const wynik=el(d,'output','','rc-kopia')

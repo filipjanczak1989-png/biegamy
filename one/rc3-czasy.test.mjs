@@ -26,3 +26,11 @@ test('RC3-02 • 10 km 55/50, konflikt, idempotencja, restart',async t=>{
   const {wpisy}=await s.ok('treningi',{},await x.wejdz('ania'))
   assert.deepEqual(wpisy.map(w=>[w.id,w.metry,w.czas,w.ruch,tempoBiegu(w)]),[[id,10000,3300,3000,300]])
 })
+test('X01 • odnośnik, którego One nie zapisze, jest wymieniony, a nie gubiony po cichu',()=>{
+  assert.deepEqual(podziel({...bieg,link:'https://www.strava.com/activities/1'}).link,{adres:'https://www.strava.com/activities/1'})
+  for(const link of ['https://www.strava.com/activities/1?utm=x','https://a.pl/b#c','http://a.pl/b','javascript:alert(1)']){
+    const w=podziel({...bieg,link})
+    assert.equal(w.link,undefined,link)
+    assert.deepEqual(w.niezapisane.map(x=>x.pole),['link'],link)
+  }
+})

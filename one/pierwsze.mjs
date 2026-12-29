@@ -3,6 +3,7 @@ import {wejscieDoWorld} from './laboratorium.mjs'
 import {el,ikona,rysuj} from './signature.mjs'
 import {dzienPl,km,czas,opis} from './widok-planu.mjs'
 import {wpisReczny} from './wpis-biegu.mjs'
+import {BIEGI} from './rodzaje.mjs'
 
 const PLAN='Plan i wykonanie', HIST='Dziennik treningów', LUDZIE='Społeczność', CHAT='Wiesław', DOM='Dzisiaj'
 const trening={'Kalendarz':PLAN,Historia:HIST,Analiza:'Forma i analiza','Cele i zawody':'Cele'}
@@ -13,13 +14,18 @@ const etykieta={'Profil':'Mój profil i znajomi','Historia':'Importy i mobilnoś
 // Bez treści wpisów, szkiców, wiadomości, komend zapisu i sekretów sesji.
 const sekcje=[DOM,PLAN,HIST,'Forma i analiza',CHAT,LUDZIE,'Ja','Odznaki','Starty','Miasto Dobra','Profil sportowy','Cele','Profil','Kalendarz','Wyzwania','Porównywarka','Powiadomienia','Wiadomości']
 const kluczSekcji='one-powrot-v2'
+// Zamknięcie okna aplikacji kasuje pamięć karty, więc to samo miejsce czeka pół godziny na urządzeniu: numer ekranu, wpis i przewinięcie, z podpisem
+// konta, bez treści. Szukane słowo tylko wtedy, gdy jest nazwą rodzaju biegu. Urządzenie wspólne nie zachowuje niczego.
+const POWROT=30*60000
+const prywatne=()=>{try{return localStorage.getItem('one-wspolne-urzadzenie')!=='1'}catch{return false}}
+export const naUrzadzenie=({szukaj,...m})=>({...m,...(BIEGI.some(b=>b.toLowerCase()===String(szukaj??'').trim().toLowerCase())?{szukaj}:{})})
 async function wlasciciel({konto,org,rola}){
  if(!konto||!org||!rola||!globalThis.crypto?.subtle)return null
  const bajty=new TextEncoder().encode(JSON.stringify([konto,org,rola]))
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bajty))).join('.')
 }
-export function zgodnyPowrot(dane,kto,teraz){
- if(!kto||dane?.kto!==kto||!Number.isFinite(dane.czas)||dane.czas>teraz||teraz-dane.czas>=30000)return false
+export function zgodnyPowrot(dane,kto,teraz,limit=30000){
+ if(!kto||dane?.kto!==kto||!Number.isFinite(dane.czas)||dane.czas>teraz||teraz-dane.czas>=limit)return false
  return Number.isInteger(dane.nr)&&dane.nr>=0&&dane.nr<sekcje.length
 }
 function powrotDoSekcji(kto){
@@ -28,6 +34,11 @@ function powrotDoSekcji(kto){
    sessionStorage.removeItem(kluczSekcji)
    const punkt=JSON.parse(dane)
    if(zgodnyPowrot(punkt,kto,Date.now()))return punkt
+ }catch{}
+ try{
+   const punkt=JSON.parse(localStorage.getItem(kluczSekcji))
+   localStorage.removeItem(kluczSekcji)
+   if(prywatne()&&zgodnyPowrot(punkt,kto,Date.now(),POWROT))return punkt
  }catch{}
 }
 const wskazane=(root,sel)=>{
@@ -678,14 +689,20 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  if(signal.aborted)return
  const punkt=powrotDoSekcji(kto)
  const powrot=punkt&&sekcje[punkt.nr]
- addEventListener('beforeunload',()=>{
+ const zachowajMiejsce=trwale=>{
    try{
-     sessionStorage.removeItem(kluczSekcji)
+     if(!trwale)sessionStorage.removeItem(kluczSekcji)
+     if(!prywatne())localStorage.removeItem(kluczSekcji)
      if(!kto||root.inert||root.querySelector('dialog[open]'))return
      const miejsce=pozycjaWidoku(root,stan())
-     if(miejsce.nr>=0)sessionStorage.setItem(kluczSekcji,JSON.stringify({...miejsce,kto,czas:Date.now()}))
+     if(miejsce.nr<0)return
+     if(!trwale)sessionStorage.setItem(kluczSekcji,JSON.stringify({...miejsce,kto,czas:Date.now()}))
+     if(prywatne())localStorage.setItem(kluczSekcji,JSON.stringify({...naUrzadzenie(miejsce),kto,czas:Date.now()}))
    }catch{}
- },{capture:true,signal})
+ }
+ addEventListener('beforeunload',()=>zachowajMiejsce(false),{capture:true,signal})
+ // Telefon zamyka aplikację bez ostrzeżenia. Ostatnia pewna chwila to schowanie jej z ekranu.
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')zachowajMiejsce(true)},{capture:true,signal})
  await root.pf.dom(doJa?'Ja':DOM)
  if(powrot)await sprawdzenieSzkicu
  if(!doJa&&!signal.aborted&&stan()===DOM&&trasy.includes(powrot)&&!root.querySelector('.pf-odzysk,.pf-niedokonczony,dialog[open]')){

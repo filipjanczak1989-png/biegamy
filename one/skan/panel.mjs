@@ -110,7 +110,7 @@ export function panel(root,przenies,inne=false){
   window.addEventListener('pagehide',wyczysc,{signal:stop.signal})
   window.addEventListener('one-przed-aktualizacja',e=>{e.preventDefault();e.powod='podgląd OCR'},{signal:stop.signal})
   for(const n of ['one-wyjscie','one-wygasla'])window.addEventListener(n,wyczysc,{signal:stop.signal})
-  dodaj(blok,'strong','Skan treningu · laboratorium')
+  dodaj(blok,'strong','Skan treningu')
   dodaj(blok,'p','Odczyt w tej przeglądarce. Obrazy nie są wysyłane. Przytnij mapę i dane osobiste przed odczytem.')
   const wybor=dodaj(blok,'fieldset')
   const strefa=dodaj(wybor,'label','Wybierz, przeciągnij lub wklej do tego pola do 5 obrazów jednego treningu.','skan-drop')
