@@ -145,6 +145,7 @@ let cel=''
 try{cel=sessionStorage.getItem('one-alpha-cel')||'';sessionStorage.removeItem('one-alpha-cel')}catch{}
 async function kontrola(reczna=false){
   if(sprawdzam||wgrywam||document.hidden)return
+  if(!reczna&&(!online()||poPowrocie!==undefined))return
   const wiek=performance.now()-ostatnia
   if(!reczna&&ostatnia&&wiek<(bladKontroli?30000:1500)){
     if(!bladKontroli&&!ponowienie)ponowienie=setTimeout(()=>{
@@ -153,6 +154,7 @@ async function kontrola(reczna=false){
     },1550-wiek)
     return
   }
+  anulujPowrot()
   sprawdzam=true;blokuj(true);opis()
   if(reczna)nieudana=''
   if(!nieudana)info('Sprawdzam dostępność wydania…')
@@ -260,7 +262,24 @@ setInterval(async()=>{
     if(r.ok&&(await r.json()).build!==(oferta??current).build)kontrola()
   }catch{}
 },20000)
-addEventListener('online',()=>{bladKontroli=false;stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
+// Kolejne krótkie powroty zasięgu łączymy w jedno odświeżenie.
+// Natychmiastowe kontrole uprawnień i sesji w panelu pozostają niezależne.
+let poPowrocie
+function anulujPowrot(){
+  clearTimeout(poPowrocie)
+  poPowrocie=undefined
+}
+addEventListener('offline',anulujPowrot)
+addEventListener('pagehide',anulujPowrot)
+addEventListener('online',()=>{
+  anulujPowrot()
+  bladKontroli=false
+  stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.'
+  poPowrocie=setTimeout(()=>{
+    poPowrocie=undefined
+    if(online()&&!document.hidden)kontrola()
+  },2500)
+})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
 // Android bywa wznawiany bez pageshow. Po długiej przerwie w pracy zegara
 // tylko sprawdzamy manifest. Instalacja nadal wymaga potwierdzenia.
