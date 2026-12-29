@@ -1,6 +1,6 @@
-# Dwadzieścia przewag ciągłości pierwszego BiegaMy
+# 30 przewag ciągłości pierwszego BiegaMy
 
-Kolejność według skutków utraty kontekstu i pracy potrzebnej do odtworzenia. Każda przewaga dotyczy dostępu do własnej wcześniejszej historii po przejściu, nie stwierdza braku całego modułu One. Porównanie 51cdcf41 → d3617f9e. Kolumna danych wskazuje konkretny klucz kontrolowany w one/migracja/mapa-zrodla.mjs. Wynik automatycznej kontroli i powody wyłączeń w [dowodach](PROBY6.txt). Z użycia w kodzie nie wynika użycie przez konkretną osobę. Proponowani właściciele, bez przydzielania zadań. K1 odpowiada za migrację w każdym przypadku.
+Pozycje 1–20 to pierwotna lista, 21–30 to rozszerzenie. Kolejność w grupach według skutków utraty kontekstu i pracy potrzebnej do odtworzenia. Każda przewaga dotyczy dostępu do własnej wcześniejszej historii po przejściu, nie stwierdza braku całego modułu One. Porównanie 51cdcf41 → d3617f9e. Kolumna danych wskazuje konkretny klucz kontrolowany w one/migracja/mapa-zrodla.mjs. Wynik automatycznej kontroli i powody wyłączeń w [dowodach](PROBY6.txt). Z użycia w kodzie nie wynika użycie przez konkretną osobę. Proponowani właściciele, bez przydzielania zadań. K1 odpowiada za migrację w każdym przypadku.
 
 Nr | Czynność | Pierwsze BiegaMy | Dane niedostępne przez ten import | Priorytet | Właściciel | Odbiór po naprawie
 ---|---|---|---|---|---|---
@@ -24,6 +24,16 @@ Nr | Czynność | Pierwsze BiegaMy | Dane niedostępne przez ten import | Priory
 18 | Odszukać wcześniejszy przepis | nutrition.html:2697 | recipes | P2 | K3 | Zgodne porcje i składniki, zachowane autorstwo oraz prawa publikacji.
 19 | Otworzyć własną playlistę | radio.html:533 | radio_playlists | P2 | K1 | Zachowana kolejność identyfikatorów i prywatność. Bez kopiowania nagrań.
 20 | Odczytać wynik dawnej gry | gra.html:1502 | game_scores | P2 | K1 | Tylko archiwum, bez reaktywacji gry i bez kilometrów sportowych.
+21 | Odczytać trasę zapisaną przy dawnym biegu | sb.js:4231 | trasy | P1 | K1 | Oddzielna zgoda i odbiór prywatnego śladu albo bezpieczny odczyt u źródła. Trasa nie może stać się publiczna.
+22 | Porównać historyczne międzyczasy bez ponownego łączenia zegarka | zawodnik.html:8754 | training_logs.splits | P1 | K3 | Dla odłączonego urządzenia sprawdzić kolejność, etapy i dystanse. Jeśli zapis zostaje tylko w details, sprawdzić odrębnie odzyskanie tego pola.
+23 | Sprawdzić dawną kadencję zawodnika | trener.html:3565 | training_logs.cadence | P2 | K3 | Zgodne kroki na minutę po odzyskaniu z urządzenia i poprawna odmowa po cofnięciu zgody.
+24 | Odróżnić przeczytane raporty treningowe od nowych | trener.html:3416 | training_logs.read_by_coach | P1 | K3 | Stary odczyt nie tworzy nowej pozycji do obsługi. Nowe konto nie dostaje dostępu poprzednika.
+25 | Zachować odpowiedź obrazkową trenera | trener.html:3590 | training_logs.coach_gif | P2 | K3 | Dostępna pierwotna odpowiedź lub bezpieczny opis braku bez ujawnienia prywatnego adresu.
+26 | Otworzyć regulamin dawnego startu z profilu | profil.html:3750 | races.url_regulamin | P1 | K3 | Poprawny bezpieczny adres przy właściwym starcie. Brak adresu nie kieruje do innej imprezy.
+27 | Rozpoznać imprezę po dotychczasowej okładce | js/kalendarz-lista.mjs:105 | races.cover_url | P2 | K3 | Potwierdzić zgodę na obraz i właściwy identyfikator zawodów lub opisać niedostępność.
+28 | Zachować preferencję raportów e-mail | zawodnik.html:9872 | athletes.email_reports_enabled | P2 | K1 | Wyłączenie pozostaje wyłączeniem. Ponowna aktywacja wymaga zgody, próba bez wysyłki.
+29 | Rozliczyć historię cegiełek przypisanych do akcji | js/ulica.mjs:805 | akcja_cegielki | P1 | K1 | Zgodność historii publicznej i uprawnionego odczytu bez generowania wpłat lub ponownego naliczenia.
+30 | Odzyskać polubione pozycje radia | radio.html:196 | radio_likes | P2 | K1 | Własny zbiór identyfikatorów zgadza się po ponowieniu. Bez transferu nagrań.
 
 K1 — Klaudiusz I. K3 — Klaudiusz III. Dla danych szczególnych pierwszym krokiem jest zatwierdzona polityka i zgoda. Pozostawienie źródła dostępnego tylko uprawnionej osobie jest bezpieczniejszym rozwiązaniem przejściowym niż nieuprawniony import.
 

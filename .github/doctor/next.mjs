@@ -54,7 +54,8 @@ async function run(){
   if(r.sha||mode!=='--wait')break
   await wait(300000)
  }while(true)
- if(!r.sha||mode==='--check')return
+ if(mode==='--check')return
+ assert.ok(r.sha,'INCOMPLETE — brak nominacji')
  const {rev,sha}=r,dir=resolve(folder,sha)
  const root=git('rev-parse','--show-toplevel')
  assert.ok(!dir.startsWith(root+'/'))
@@ -69,12 +70,12 @@ async function run(){
  git('worktree','add','--detach',cwd,sha)
  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^(PATH|HOME|TEMP|TMP|USERPROFILE|SystemRoot|LOCALAPPDATA|LD_LIBRARY_PATH|BM_PG_BIN|BM_CHROMIUM|PLAYWRIGHT_BROWSERS_PATH)$/i.test(k)))
  Object.assign(env,{DOCTOR_REGISTRY:rev,BM_FILM:'0',TZ:'Europe/Warsaw',PYTHONDONTWRITEBYTECODE:'1'})
- function step(name,args){
+ function step(name,args,command=process.execPath){
   assert.equal(git('-C',cwd,'rev-parse','HEAD'),sha)
   assert.equal(git('-C',cwd,'status','--porcelain'),'')
   const file=fs.openSync(join(dir,name+'.log'),'wx')
   let result
-  try{result=spawnSync(process.execPath,args,{cwd,env,stdio:['ignore',file,file]})}finally{fs.closeSync(file)}
+  try{result=spawnSync(command,args,{cwd,env,stdio:['ignore',file,file]})}finally{fs.closeSync(file)}
   const status=result.error||result.signal||result.status===null?'INCOMPLETE':result.status===0?'PASS':'FAIL'
   report.steps.push({name,status,code:result.status,signal:result.signal})
   save()
@@ -85,6 +86,8 @@ async function run(){
  step('maturity',[join(here,'maturity6.mjs'),sha,join(dir,'product-check'),join(here,baseline)])
  step('counters6',[join(here,'counters6.mjs'),sha])
  for(const n of [48,480,1800])step('years-'+n,[join(here,'years6.mjs'),sha,String(n)])
+ for(const name of ['people7','race7','equipment7'])step(name,[join(here,name+'.mjs'),sha])
+ for(const name of ['journey7','return7'])step(name,[join(here,name+'.py'),sha],process.platform==='win32'?'python':'python3')
  step('doctor',[join(here,'doctor.mjs'),'DAILY',sha,cwd,join(dir,'daily')])
  for(const name of ['history3','decision3','city3','cross3'])step(name,[join(here,name+'.mjs'),sha])
  for(const mode of ['late','mixed','legacy'])step('ledger3-'+mode,[join(here,'ledger3.mjs'),sha,mode,'--no-copy'])

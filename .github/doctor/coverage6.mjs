@@ -9,7 +9,7 @@ assert.equal(git('rev-parse','HEAD'),process.argv[2])
 assert.equal(git('status','--porcelain'),'')
 const {TABELE}=await import(pathToFileURL(process.cwd()+'/one/migracja/mapa-zrodla.mjs'))
 const rows=readFileSync(new URL('PRZEWAGI6.md',import.meta.url),'utf8').split('\n').filter(l=>/^\d\d \|/.test(l))
-assert.equal(rows.length,20)
+assert.equal(rows.length,30)
 let drift=0
 for(const line of rows){
  const [id,,loc,field]=line.split(' | '),[file,at]=loc.split(':'),[table,column]=field.split('.')
