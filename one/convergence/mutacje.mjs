@@ -9,7 +9,7 @@ import {samWzorce} from '../wzorce-usterek.mjs'
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
 const WZ='wizyty.test.mjs',MG='genesis-most.test.mjs'
-const MD='ulica.test.mjs',TD='trasa.test.mjs',ZL='zywe.test.mjs'
+const MD='ulica.test.mjs',UO='ulica-odejscie.test.mjs',TD='trasa.test.mjs',ZL='zywe.test.mjs'
 const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
@@ -176,7 +176,7 @@ const lista=[
   ["tozsamosc.mjs","        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')\n","",U],
   ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        return osobowe.kopia","        return osobowe.kopia",U],
   ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        wymagaj(q.potwierdzenie","        wymagaj(q.potwierdzenie",U],
-  ["tozsamosc.mjs","        a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})\n        przedZamknieciem","        przedZamknieciem",U],
+  ["tozsamosc.mjs","        a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})\n        g.usunKonto","        g.usunKonto",U],
   ["tozsamosc.mjs","osobowe.kopia(a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod}))","osobowe.kopia(konto)",U],
   ["tozsamosc.mjs","    dokoncz()\n    // wzmocniona:","    // wzmocniona:",U],
   ["tozsamosc.mjs","gotowe:osobowe.gotowe(konto)}","gotowe:true}",U],
@@ -615,7 +615,12 @@ const lista=[
   ["../heritage/ulica-one.mjs","        if(!otwarta())throw blad(409)\n","",MD],
   ["../heritage/ulica-one.mjs","db.exec('BEGIN')\n    try{const w=fn();db.exec('COMMIT');return w}","try{return fn()}",MD],
   ["../heritage/one.mjs","if(prev?.v!==wersja||prev.h!==h)","",MD],
-  ["tozsamosc.mjs","        przedZamknieciem?.(konto)\n","",MD],
+  ["../heritage/ulica-one.mjs","metry:wkladOdchodzacego(uchwyt),znak})","metry:uchwyt.metry,znak})",UO],
+  ["../heritage/one.mjs","{...p.dziennikOdchodzacego(org,konto),para:undefined}","{...p.dziennikOdchodzacego(org,konto),wpisy:[],historia:[],para:undefined}",UO],
+  ["../serwer.mjs","  if(ulica&&tozsamosc)tozsamosc.wstrzymajCzyszczenie()\n","",UO],
+  ["../serwer.mjs","tozsamosc.podlaczOdejscie(konto=>zywaUlica?.przedUsunieciem(konto))","tozsamosc.podlaczOdejscie(()=>{})",UO],
+  ["dane-osobowe.mjs","    odejscie(konto)\n","",UO],
+  ["tozsamosc.mjs","    if(czekaNaSerwer)return\n","",UO],
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Wiesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.
   ["../czeslaw/silnik.mjs","czesci:uloz(bol.czesci),zdrowie:true,","czesci:uloz(bol.czesci),",TD],

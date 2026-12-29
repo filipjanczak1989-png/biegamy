@@ -7,7 +7,7 @@ import {samWzorce} from '../wzorce-usterek.mjs'
 // Mutacje zasady „ten sam trening” i wszystkiego, co z niej korzysta: dziennika, pytań do zawodnika, licznika akcji, powrotu i opisu migawki.
 // Element: plik, wzorzec, zamiana, plik testów, wzór nazwy testu uruchamianego najpierw. Mutacja przeżywa dopiero po wszystkich plikach testów.
 // Wymaga Postgresa: node one/migracja/mutacje-kilometrow.mjs [od-do]
-const S='ten-sam-bieg.test.mjs',D='rc3-dziennik.test.mjs',R='rc3-kilometry.test.mjs',L='migracja-licznik.test.mjs',P='migracja-powrot.test.mjs',O='migracja-one.test.mjs',B='bramka-fit.test.mjs',A='migracja-audyt.test.mjs'
+const S='ten-sam-bieg.test.mjs',D='rc3-dziennik.test.mjs',R='rc3-kilometry.test.mjs',L='migracja-licznik.test.mjs',P='migracja-powrot.test.mjs',O='migracja-one.test.mjs',B='bramka-fit.test.mjs',A='migracja-audyt.test.mjs',G='migracja-godziny.test.mjs'
 const zasada='../ten-sam-bieg.mjs',bramka='../bramka-fit.mjs',pytania='../convergence/powtorzenia.mjs',dawne='../convergence/dawne.mjs'
 const lista=[
   // Zasada: co jest pewne, o co pytamy, czego nie łączymy.
@@ -124,6 +124,11 @@ const lista=[
   ['biegi.mjs',"+DOBA).toISOString().slice(0,10)<dzis","+3*DOBA).toISOString().slice(0,10)<dzis",L],
   ['biegi.mjs',"&&a.testowa!==true&&ostateczna(a,dzis)","&&ostateczna(a,dzis)",R,'próba losowa'],
   ['przeklad.mjs',"pyta.has(l.id)||kopia.has(l.id)?'pytanie':'bieg'","'bieg'",R,'dwa treningi dziennie'],
+  ['przeklad.mjs',"(wybor?wybor==='miejscowa':!niepewny)","(wybor?wybor==='miejscowa':true)",G],
+  ['przeklad.mjs',"innyDzien&&!dowod&&!wybor","innyDzien&&!wybor",G],
+  ['przeklad.mjs',"innyDzien&&!dowod&&!wybor","!dowod&&!wybor",G],
+  ['przeklad.mjs',"...(niepewny&&ustalony===undefined?","...(false?",G],
+  ['przeklad.mjs',"(wybor?wybor==='miejscowa':!niepewny)","!niepewny",G],
   ['przeklad.mjs',"bezStrefy:przesuniete&&zapisano<godz.granica+DOBA","bezStrefy:false",R,'próba losowa'],
   // Licznik akcji i powrót: raz, bez zmiany historii i bez pośpiechu.
   ['licznik.mjs',"  if(ostateczna(a,dzis))throw","  if(false)throw",L],

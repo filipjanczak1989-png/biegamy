@@ -638,6 +638,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
     })
   }
+  // Dziennik osoby, której dostęp jest już zamknięty, a zapisy jeszcze istnieją: usunięte konto albo odebrana rola. Wyłącznie dla serwera, w chwili
+  // usuwania danych (heritage/ulica-one.mjs). Czyta zapisy z bazy, a nie z sesji, bo sesji już nie da się otworzyć. Żadne polecenie tu nie prowadzi.
+  function dziennikOdchodzacego(org,konto){
+    const zakres=zakresy.get(org+'/'+konto)
+    return obrazImportu({id:org},{id:konto,cel:null},zakres?importy.stan(zakres):{nr:0},korekty(org,konto),'porownaj',{})
+  }
   // Dla porównywarki, po sprawdzeniu decyzji obu stron. Wychodzi tylko dzień, dystans i czas biegu, bez nazw, tętna i źródeł.
   function biegiDoPorownania(id,konto){
     const s=sesje.get(id),{o}=dostep(s)
@@ -1354,5 +1360,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,okresPlanu,zakresyRaportu,poczatekZakresu,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,dziennikOdchodzacego,okresPlanu,zakresyRaportu,poczatekZakresu,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

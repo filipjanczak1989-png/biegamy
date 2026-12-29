@@ -72,7 +72,10 @@ export function imieSpolecznosci(pelna){
 // Do 1.12.2026 import z zegarka zapisywał czas lokalny jako UTC (blizna-444). Korekta dawnych wpisów mogła już być wykonana, więc
 // rozstrzygają dane: trening zaimportowany zaraz po biegu nie może kończyć się po swoim zapisie w bazie.
 export const POPRAWKA_GODZIN=Date.parse('2026-12-01T15:16:48Z')
-export function godzinyZegarka(logi,wymuszone=null){
+// decyzja: 'przesuniete', 'poprawne' albo {stan,wpisy}, gdzie wpisy to rozstrzygnięcia pojedynczych treningów: numer → 'zapisana' albo 'miejscowa'.
+export function godzinyZegarka(logi,decyzja=null){
+  const {stan:wymuszone=null,wpisy={}}=typeof decyzja==='object'&&decyzja?decyzja:{stan:decyzja}
+  if(Object.values(wpisy).some(x=>!['zapisana','miejscowa'].includes(x)))throw blad(409,'Decyzja o godzinie wpisu to zapisana albo miejscowa.')
   const probka=logi.filter(l=>l.source==='intervals'&&czasS(l.duration)>0).map(l=>({zapis:ms(l.created_at),start:ms(l.logged_at),czas:czasS(l.duration)*1000}))
     .filter(x=>x.zapis!==null&&x.start!==null&&Math.abs(x.zapis-x.start)<6*H).map(x=>({zapis:x.zapis,zle:x.start+x.czas>x.zapis+MIN})).sort((a,b)=>a.zapis-b.zapis)
   // Poprawka weszła między zatwierdzeniem a wdrożeniem funkcji. Granica to miejsce, które najlepiej dzieli wpisy złe i dobre.
@@ -85,7 +88,7 @@ export function godzinyZegarka(logi,wymuszone=null){
   const wykryte=!dotyczy?'poprawne':udzial(po)>.05&&po.niemozliwe>2?'niejasne':przed.probka<20?'za mało danych':udzial(przed)>=.5?'przesuniete':udzial(przed)<=.02?'poprawne':'niejasne'
   const stan=wymuszone??wykryte
   if(!['przesuniete','poprawne'].includes(stan))throw blad(409,'Godziny treningów z zegarka: '+wykryte+' ('+przed.niemozliwe+' z '+przed.probka+' wpisów sprzed poprawki kończy się po zapisie). Podaj decyzję: przesuniete albo poprawne.')
-  return {stan,wykryte,granica,przed,po}
+  return {stan,wykryte,granica,przed,po,wpisy}
 }
 // Starty ustalone przy poprzednich wczytaniach. Granica jest odgadywana z danych, więc nowe wpisy albo poprawka godzin w starej bazie mogą ją
 // przesunąć, a bieg, który już jest w dzienniku One, nie może od tego zmienić godziny ani dnia.
@@ -96,9 +99,14 @@ export function zapisStary(l,godz,starty=new Map()){
   const zapisano=ms(l.created_at)??Infinity,przesuniete=zapis!==null&&zegarek&&godz.stan==='przesuniete'
   // Dwa możliwe odczytania tego samego zapisu z zegarka: prawdziwa chwila albo godzina miejscowa bez strefy.
   const miejscowa=zapis!==null&&zegarek?lokalnyNaChwile(new Date(zapis).toISOString().slice(0,19)):NaN,ustalony=starty.get(l.id)
-  const utc=zegarek&&[zapis,miejscowa].includes(ustalony)?ustalony:przesuniete&&zapisano<godz.granica&&Number.isFinite(miejscowa)?miejscowa:zapis
+  // Większość dawnych wpisów jest przesunięta, ale nie wiemy tego o każdym z osobna (R15, 29.12.2026). Dowodem jest tylko trening, który według zapisanej
+  // godziny skończyłby się po swoim zapisie w bazie. Bez dowodu korekta nie może po cichu zmienić dnia, a więc i tygodnia: zostaje dzień znany ze
+  // starej aplikacji, a wpis trafia na listę do rozstrzygnięcia. W obrębie tego samego dnia poprawiamy samą godzinę, jak dotąd.
+  const cofany=przesuniete&&zapisano<godz.granica&&Number.isFinite(miejscowa)&&miejscowa!==zapis,dowod=cofany&&czas>0&&zapis+czas*1000>zapisano+MIN
+  const wybor=cofany?godz.wpisy?.[l.id]:undefined,innyDzien=cofany&&dzienW(miejscowa)!==dzienW(zapis),niepewny=innyDzien&&!dowod&&!wybor
+  const utc=zegarek&&[zapis,miejscowa].includes(ustalony)?ustalony:cofany&&(wybor?wybor==='miejscowa':!niepewny)?miejscowa:zapis
   // Chwilę wdrożenia poprawki znamy z danych, z dokładnością do kilku godzin, więc godzinie z zagranicy nie ufamy jeszcze przez dobę.
-  return {utc,metry,czas,ruch:czas,zTempa:zTempa!==null,start:zegarek&&godz.stan!=='nieznane'?'urzadzenie':'dzien',bezStrefy:przesuniete&&zapisano<godz.granica+DOBA,rodzaj:rodzaj(l.training_type)}
+  return {utc,metry,czas,ruch:czas,zTempa:zTempa!==null,start:zegarek&&godz.stan!=='nieznane'?'urzadzenie':'dzien',bezStrefy:przesuniete&&zapisano<godz.granica+DOBA,...(niepewny&&ustalony===undefined?{dzienNiepewny:{zapisany:dzienW(zapis),miejscowy:dzienW(miejscowa)}}:{}),rodzaj:rodzaj(l.training_type)}
 }
 
 // wlasne: numery rekordów, które do starej bazy dopisał powrót z One. wOne: treningi, które osoba ma w One z innego źródła, a stara baza dostała osobno.
@@ -157,7 +165,7 @@ export function przeklad(paczka,{strava=STRAVA,teraz=Date.parse(paczka.manifest.
     if(o)o.jestTrenerem=true
     zapisz('coaches',c,o?'trener':logowania.has(c.id)&&usuniete(logowania.get(c.id))?'usuniete-konto':poLogowaniu.has(c.id)?losOsoby.get(poLogowaniu.get(c.id)):'bez-profilu',o?.ath??null)
   }
-  const uwagi={trenerSam:0,trenerNieobecny:[],uszkodzoneCele:[],wpisyZeZdjeciem:0,treningiZeStravy:0,planBezMiejsca:{},skroconeOpisy:0},pary=[]
+  const uwagi={trenerSam:0,trenerNieobecny:[],uszkodzoneCele:[],wpisyZeZdjeciem:0,treningiZeStravy:0,planBezMiejsca:{},skroconeOpisy:0,niepewneDni:[]},pary=[]
   for(const o of osoby.values()){
     const t=kim(o.wiersz.coach_id)
     if(o.wiersz.coach_id&&!t?.jestTrenerem)uwagi.trenerNieobecny.push(o.ath)
@@ -195,7 +203,8 @@ export function przeklad(paczka,{strava=STRAVA,teraz=Date.parse(paczka.manifest.
         else{zapisz('training_logs',l,'odznaka-dawna',ath);dopisz(ath,'odznaka',l.id,dzienW(ms(l.logged_at)??teraz),{odznaka:id})}
         continue
       }
-      const zapis=zapisStary(l,godz,starty)
+      const {dzienNiepewny,...zapis}=zapisStary(l,godz,starty)
+      if(dzienNiepewny)uwagi.niepewneDni.push({id:l.id,...dzienNiepewny,innyTydzien:poniedzialek(dzienNiepewny.zapisany)!==poniedzialek(dzienNiepewny.miejscowy)})
       lista.push({l,...zapis,dz:dzienW(zapis.utc??ms(l.created_at)??teraz)})
       wlascicielTreningu.set(l.id,ath)
     }

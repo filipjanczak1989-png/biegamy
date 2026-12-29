@@ -175,10 +175,12 @@ const PONOWIENIE=600000
 export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarejestruj=()=>{},poUsunieciu=()=>{},zglos=console.error}){
   wymagaj(PLIKI.every(p=>typeof pliki?.[p]==='string'),503)
   const nieudane=new Map()
-  function wyczysc(konto,zapomnij){
+  // odejscie: to, co serwer musi zachować z danych osoby, zanim znikną (wkład w ulicę Miasta Dobra).
+  function wyczysc(konto,zapomnij,odejscie){
     zapomnij(konto)
     let blad=null
     try{zarejestruj(konto)}catch(e){blad=e}
+    odejscie(konto)
     przedUsunieciem(konto)
     const wynik=wyczyscPliki(pliki,konto)
     // Dane już zniknęły, ale bez wpisu w rejestrze usunięcie nie jest skończone. Zostaje na liście i będzie ponowione.
@@ -207,9 +209,9 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     // Usunięcie konta w Genesis odcina dostęp od razu, niezależnie od tego, kto je zlecił: osoba, operator czy
     // polecenie obsługi z innego procesu. Tutaj znikają pozostałe dane. Nieudane czyszczenie nie zatrzymuje
     // innych, zostaje na liście zaległych, którą widzi nadzór, i jest ponawiane najwyżej co dziesięć minut.
-    dokoncz(zapomnij){
+    dokoncz(zapomnij,odejscie=()=>{}){
       let gotowe=0
-      const zadania=[...g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).map(konto=>[konto,()=>wyczysc(konto,zapomnij)]),...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])]
+      const zadania=[...g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).map(konto=>[konto,()=>wyczysc(konto,zapomnij,odejscie)]),...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])]
       for(const [co,zrob] of zadania){
         if(zegar()-(nieudane.get(co)??-Infinity)<PONOWIENIE)continue
         try{

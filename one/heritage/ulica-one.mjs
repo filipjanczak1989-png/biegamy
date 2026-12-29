@@ -9,6 +9,8 @@ import {wymagaj} from './reguly.mjs'
 //  2. Cofnięcie zgody kasuje zapis od razu, a kilometry osoby wychodzą z sumy.
 //  3. Inni widzą sumę i liczbę biegnących, nigdy czyjś wkład. Przy mniej niż trzech osobach nie widzą nawet sumy.
 //  4. Usunięcie konta zostawia jedną liczbę na ulicę, tym samym zapisem, co licznik akcji.
+//     Liczba powstaje z dziennika w chwili usuwania, a nie z ostatniego odczytu ulicy. Nie ma znaczenia, kto usuwa konto ani czy osoba miała jeszcze
+//     rolę zawodnika (Reality Check IV, 29.12.2026: dopisany, wycofany i poprawiony bieg zostawał w sumie w dawnej postaci).
 //  5. World nie dokłada niczego: licznik czyta wyłącznie dziennik biegów.
 // Ulicę podaje gospodarz w konfiguracji, a serwer przyjmuje ją wyłącznie w laboratorium (moduly.mjs: miasto-ulica).
 export const WERSJA_ZGODY='ulica-1'
@@ -22,7 +24,7 @@ export function sprawdzUlice(u){
   return Object.freeze({...u,okno:Object.freeze({...o}),progi:u.progi??[]})
 }
 // p: platforma One ze wspólną tożsamością. znak(konto): odcisk usunięcia, ten sam przy każdym ponowieniu, nigdy sam numer konta.
-export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now}){
+export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now,zglos=()=>{}}){
   const u=sprawdzUlice(ulica),dziennik=dziennikOne(db,p,zegar,rodzaje)
   tabeleAkcji(db)
   const lista=db.prepare('SELECT konto FROM heritage_akcja_udzialy WHERE org=? AND id=? ORDER BY konto')
@@ -30,7 +32,7 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now}){
   const dolacz=db.prepare('INSERT OR IGNORE INTO heritage_akcja_udzialy(org,id,konto,kiedy,tekst) VALUES(?,?,?,?,?)')
   const wyjdz=db.prepare('DELETE FROM heritage_akcja_udzialy WHERE org=? AND id=? AND konto=?')
   const ostatnie=db.prepare('UPDATE heritage_akcja_udzialy SET metry=? WHERE org=? AND id=? AND konto=?')
-  const osoby=db.prepare('SELECT org,id,metry FROM heritage_akcja_udzialy WHERE konto=?')
+  const osoby=db.prepare('SELECT org,id,konto,metry FROM heritage_akcja_udzialy WHERE konto=?')
   const otwarta=()=>rozlicz(u.okno,[],zegar()).stan==='otwarte'
   // Jedno przeliczenie wszystkich, którzy dziś biegną. Kto ma w dzienniku nierozstrzygnięty import albo zamknięty dostęp, czeka, a reszta się liczy.
   // Całość to jeden zapis, a gdy nic się nie zmieniło, żaden. Wcześniej każdy uczestnik był osobnym zapisem przy każdym otwarciu ekranu przez kogokolwiek.
@@ -47,13 +49,19 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now}){
         try{m=dziennik.odczyt({id:sesja,rewizja:p.kontekst(sesja).rewizja})}
         catch(e){if([401,403,409].includes(e.kod))continue;throw e}
         uczestnicy.push({zakres:'akcja',org:u.org,konto,sprawdzAktualnosc:m.sprawdzAktualnosc,
-          zmiany:(filtr?filtr(u.org,u.id,konto,m.zmiany):m.zmiany).map(({id,wersja,aktywna,metry,typ,utc,zrodlo,ext})=>({id,wersja,aktywna,metry,typ,utc,zrodlo,ext:ext??null}))})
+          zmiany:zmianyUlicy(konto,m)})
       }
       const raport=odczytAkcji(db,{zegar,odczyt:m=>m,wydarzenie:()=>({...u,zatwierdzone:true,uczestnicy})})(null)
       if(raport.stan==='otwarte')for(const m of uczestnicy)ostatnie.run(rozlicz(u.okno,m.zmiany,zegar()).metry,u.org,u.id,m.konto)
       const moje=k&&uczestnicy.find(m=>m.konto===k.konto)
       return {raport,osob:uczestnicy.length,wklad:moje&&raport.stan==='otwarte'?mojWklad(moje,u.okno,zegar(),k):null}
     }))
+  }
+  // Ten sam zestaw pól dla obecnych i odchodzących, żeby obie sumy powstawały z tych samych danych.
+  const zmianyUlicy=(konto,m)=>(filtr?filtr(u.org,u.id,konto,m.zmiany):m.zmiany).map(({id,wersja,aktywna,metry,typ,utc,zrodlo,ext})=>({id,wersja,aktywna,metry,typ,utc,zrodlo,ext:ext??null}))
+  // Uszkodzony dziennik nie może na zawsze zatrzymać usunięcia konta. Wtedy zostaje ostatnia znana liczba, a gospodarz dostaje zgłoszenie bez danych osoby.
+  function wkladOdchodzacego({konto,metry}){
+    try{return rozlicz(u.okno,zmianyUlicy(konto,dziennik.odchodzacy(u.org,konto)),zegar()).metry}catch(e){zglos(e);return metry}
   }
   return Object.freeze({
     // Port akcji dla mostu Heritage. k pochodzi z sesji pytającego, a nie z żądania.
@@ -76,9 +84,8 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now}){
       if(q.op==='wyjdz')wyjdz.run(u.org,u.id,k.konto)
       return {uczestnicze:!!jedna.get(u.org,u.id,k.konto)}
     },
-    // Tuż przed zamknięciem konta, gdy dziennik osoby jeszcze da się przeczytać. Potem dostęp znika, a do sumy idzie ta właśnie liczba.
-    przedZamknieciem(konto){if(osoby.all(konto).length&&otwarta())policz()},
+    // Wołane, gdy konto jest już zamknięte, a dane osoby jeszcze istnieją.
     przedUsunieciem:zachowajPrzyUsunieciu({znak,akcjeOsoby:konto=>osoby.all(konto).filter(w=>w.org===u.org&&w.id===u.id&&otwarta())
-      .map(w=>({upowaznienie:null,uchwyt:w,raport:{zachowaj:(_,uchwyt,znak)=>dopiszOdeszlych(db,{org:uchwyt.org,id:uchwyt.id,metry:uchwyt.metry,znak})}}))})
+      .map(w=>({upowaznienie:null,uchwyt:w,raport:{zachowaj:(_,uchwyt,znak)=>dopiszOdeszlych(db,{org:uchwyt.org,id:uchwyt.id,metry:wkladOdchodzacego(uchwyt),znak})}}))})
   })
 }
