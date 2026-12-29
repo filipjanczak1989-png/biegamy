@@ -25,7 +25,7 @@ fun odczytaj(dane: ByteArray): Odczyt {
         val json = if (k - od > 9 && dane[od + 8] == ' '.code.toByte()) dane.copyOfRange(od + 9, k) else null
         if (json == null || String(dane, od, 8, Charsets.US_ASCII) != suma(json)) return Odczyt(l, false, nr, od.toLong())
         val tekst = String(json, Charsets.UTF_8)
-        if (Koperta.nowsza(tekst)) return Odczyt(l, false, null, od.toLong(), true)
+        if (Koperta.nowsza(tekst)) return Odczyt(l, false, nr, od.toLong(), true)
         val e = runCatching { sprawdzZdarzenie(Koperta.czytaj(tekst), l.lastOrNull()) }.getOrNull() ?: return Odczyt(l, false, nr, od.toLong())
         l += e
         od = k + 1

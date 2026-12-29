@@ -88,7 +88,7 @@ fun main() {
         p.appendBytes(suma(j).toByteArray() + " ".toByteArray() + j + "\n".toByteArray())
         val przed = p.readBytes().toList()
         val o = odczytaj(p.readBytes())
-        Samo.rowne(listOf(o.nowsza, o.uciety, o.uszkodzony, o.zdarzenia.size), listOf(true, false, null, 21))
+        Samo.rowne(listOf(o.nowsza, o.uciety, o.uszkodzony, o.zdarzenia.size), listOf(true, false, 22, 21))
         Samo.rzuca { Dziennik.wznow(p) }
         Samo.rowne(p.readBytes().toList(), przed)
     }

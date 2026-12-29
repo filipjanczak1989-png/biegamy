@@ -1,6 +1,6 @@
 # Kontrakt native-run-v1
 
-Stan: zamrożony 29.12.2026. Zmienia go tylko Klaudiusz I, osobnym commitem i z nowym numerem. Reszta zespołu zgłasza propozycję w swojej gałęzi, w pliku `PROPOZYCJE.md` obok własnego kodu.
+Stan: zamrożony 29.12.2026, uzupełnienie 1 z 30.12.2026. Uzupełnienie nie zmienia zdarzeń, dziennika, wektorów ani znaczenia liczb: dzienniki sprzed niego czyta się tak samo. Lista zmian jest na końcu. Zmienia go tylko Klaudiusz I, osobnym commitem i z nowym numerem. Reszta zespołu zgłasza propozycję w swojej gałęzi, w pliku `PROPOZYCJE.md` obok własnego kodu.
 
 Kod kontraktu: `zdarzenia.mjs` (kształt zdarzeń i dziennika), `wektory.mjs` (przebiegi z ręcznie policzonym wynikiem), `sprawdz.mjs` (porównanie dowolnego silnika z wektorami).
 
@@ -50,7 +50,7 @@ Odcinek planu: `{rodzaj, metry}` albo `{rodzaj, sekundy}`, opcjonalnie `tempo:[s
 
 - Jeden plik na sesję w prywatnym katalogu aplikacji. Wiersz: `suma json\n`, suma to CRC-32 bajtów JSON, osiem cyfr szesnastkowych.
 - Tylko dopisywanie. Decyzja człowieka jest utrwalana (`fsync`) przed potwierdzeniem na ekranie. Pomiary najpóźniej co 5 sekund, więc nagłe zabicie procesu zabiera najwyżej 5 sekund.
-- Ucięty ostatni wiersz jest pomijany. Uszkodzenie w środku zatrzymuje odczyt w tym miejscu i jest pokazane człowiekowi. Niczego nie zgadujemy i nie „naprawiamy” po cichu.
+- Ucięty ostatni wiersz, czyli bez znaku końca, jest pomijany. Pełny wiersz, który się nie zgadza, także ostatni, zatrzymuje odczyt w tym miejscu i jest pokazany człowiekowi. Takiej sesji nie da się wznowić, a pliku nie zmieniamy. Niczego nie zgadujemy i nie „naprawiamy” po cichu.
 
 ## 6. Stany sesji
 
@@ -91,7 +91,11 @@ Silnik zwraca kod z listy, a tekst układa jedna funkcja. Model językowy w tym 
 
 ## 9. Most `most-1`
 
-Polecenia: `stan`, `start {rodzaj, plan}`, `pauza`, `wznow`, `okrazenie`, `zakoncz`, `sesje`, `wznowPrzerwana {sesja}`, `zakonczPrzerwana {sesja}`, `wycofaj {sesja}`. Odpowiedź: `{v:1, ok, stan|sesje|powod}`.
+Polecenia: `stan`, `start {rodzaj, plan}`, `pauza`, `wznow`, `okrazenie`, `zakoncz`, `glos {wlaczony}`, `sesje`, `trening {sesja}`, `wznowPrzerwana {sesja}`, `zakonczPrzerwana {sesja}`, `wycofaj {sesja}`. Odpowiedź: `{v:1, ok, stan|sesje|trening|powod}`.
+
+- `stan` oddaje też `opis {rodzaj, plan}` trwającego treningu z jego dziennika, `glos {wlaczony, stan}`, `przerwana` i `blad`.
+- `trening` to wynik zakończonej sesji policzony od nowa z dziennika oraz liczniki próby. Bez punktów trasy.
+- Głos jest domyślnie wyłączony. Włącza go człowiek i od razu słyszy próbkę.
 
 - Dostępny tylko dla głównej ramki z zasobów aplikacji.
 - `start` i `wznowPrzerwana` działają wyłącznie, gdy aplikacja jest na ekranie, a człowiek udzielił zgody na lokalizację.
@@ -115,3 +119,21 @@ Aplikacja czyta dzienniki `v:1` bezterminowo. Nowe pole albo typ zdarzenia oznac
 - Powiadomienie widać przez cały pomiar i ma „Zakończ”.
 - W logach systemowych są kody i liczniki. Bez współrzędnych, identyfikatora właściciela i treści planu.
 - Kopia zapasowa Androida jest wyłączona dla aplikacji.
+
+## 13. Uzupełnienie 1, 30.12.2026
+
+| Zmiana | Skąd | Punkt |
+|---|---|---|
+| Pełny ostatni wiersz z błędną sumą to uszkodzenie, nie ucięcie | NR02-04 | 5 |
+| Czytnik rozpoznaje nowszą wersję (`wymagaAktualizacji`) i nie rusza pliku | NR02-03 | 11 |
+| Odczyt z tej samej chwili co `pauza` należy do biegu, a z tej samej co `wznow` zaczyna nowy ślad | NR-01, P5 | 4 |
+| Stan ma `szczegoly`: podział czasu, tempa, bieżący odcinek, luki, jakość pomiaru z oceną `pełna`, `ograniczona`, `słaba`, `brak` | NR-01, P7 | 7 |
+| `czasRuchuMs` jest mierzony. `null` zostaje, dopóki nie ma ani metra pomiaru | NR-01 | 7 |
+| `sygnal` jest `null` w pauzie i po wycofaniu | NR-01, R6 | 7 |
+| Most: `glos`, `trening`, `opis` w stanie | integracja z NR-03 | 9 |
+| Obowiązuje też 15 wektorów NR01–NR15 i porównanie ze wzorcem pole po polu (`native-run/zgodnosc/`) | NR-01, P6 | 8 |
+| Przed głosem stoi filtr: brak zatwierdzonego celu, sygnał zdrowotny i niepewny GPS uciszają uwagi o tempie | NR-01 | 8 |
+
+Cel tempa zatwierdza człowiek, odpowiadając na pytanie o start planu, który widzi na ekranie.
+
+Odłożone do wersji 2, bo zmieniają zdarzenia: `czujnik` (P1), czas pomiaru w paczkach odczytów (P2), rodzaje `marsz` i `podbieg` (P3), `kontekst` ze zdrowiem i samopoczuciem (P4). Do tego czasu sygnał zdrowotny nie ma w aplikacji przycisku ani wpisu w dzienniku. Filtr go zna, ale nikt go jeszcze nie podaje.
