@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.3.5",
-  "sequence": 14,
+  "version": "1.3.6",
+  "sequence": 15,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -16,6 +16,6 @@
     "Wiesław w nagłej sytuacji najpierw kieruje po pomoc i nie wraca do treningu, dopóki sprawa nie jest wyjaśniona.",
     "Gdy zniknie zasięg, dalej widzisz ostatni ekran. Niedokończony bieg pamięta też tempo, odcinki i czas w ruchu.",
     "Po ponownym otwarciu aplikacji wracasz do tego samego miejsca w dzienniku.",
-    "Trening dodasz ze zdjęcia ekranu zegarka, gdy komputer z One ma zainstalowany skaner. Obraz nie opuszcza urządzenia."
+    "Bieg z pliku FIT, TCX albo GPX zapiszesz po podglądzie i potwierdzeniu. Ze zdjęcia zegarka też, gdy komputer z One ma skaner."
   ]
 }

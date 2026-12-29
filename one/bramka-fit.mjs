@@ -4,7 +4,7 @@ import {kalendarzBiegow} from './terminy.mjs'
 import {zestaw} from './plan-importu.mjs'
 import {kluczDnia} from '../supabase/functions/_shared/domknij-plan.mjs'
 import {createHash} from 'node:crypto'
-import {podsumujGpx} from './lapy.mjs'
+import {podsumujFit,podsumujGpx} from './lapy.mjs'
 import {dziennik,poKorekcie,poprawiony} from './dziennik.mjs'
 import {nakladanie,porownaj,start} from './ten-sam-bieg.mjs'
 
@@ -142,19 +142,19 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return wyniki
     })
   }
-  // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go.
+  // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go. zrodlo: skąd był plik (gpx bez znacznika, tcx albo fit).
   function gpx(p,s,q,zrodlo){
     const {osobny,...reszta}=q??{}
     wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
     return transakcja(p,s,(k,m,stan)=>{
       sprawdz(k)
       let wynik
-      try{wynik=podsumujGpx(q.lapy)}catch{wymagaj(false)}
-      const {utc,metry,czas,ms,cm,lukaMs}=wynik
+      try{wynik=zrodlo==='fit'?podsumujFit(q.lapy):podsumujGpx(q.lapy)}catch{wymagaj(false)}
+      const {utc,metry,czas,ms,cm,lukaMs,ruch=null}=wynik
       wymagaj(utc+ms<=Date.now())
       const id=createHash('sha256').update(JSON.stringify(q.lapy)).digest('hex').slice(0,48)
       const d=dziennik().otworz(k.org,k.konto)
-      d.port('recznie','gpx')({id,utc,metry,czas,ruch:null,strefa:'Europe/Warsaw'})
+      d.port('recznie','gpx')({id,utc,metry,czas,ruch,strefa:'Europe/Warsaw'})
       const [w]=d.wpisy()
       const istnieje=m.historia.find(x=>tenSam(x,w))
       if(istnieje){
@@ -162,8 +162,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
         return {id,powtorzenie:true}
       }
       wymagaj(q.wersja===m.wersja,409)
-      zapisz(k,{...w,...(zrodlo==='tcx'?{zrodloImportu:'tcx'}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
-        pochodzenie:zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
+      zapisz(k,{...w,...(zrodlo?{zrodloImportu:zrodlo}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
+        pochodzenie:zrodlo==='fit'?'FIT · zapis zegarka potwierdzony ręcznie':zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
     })
@@ -191,7 +191,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
         if(ruch!==null)wymagaj(znany.wersje.at(-1).ruch===ruch,409)
         if(seria)wymagaj(JSON.stringify(znany.wersje.at(-1).odcinkiReczne)===JSON.stringify(seria),409)
         wymagaj(znany.wersje.at(-1).aktywny,409)
-        return {id,powtorzenie:true}
+        // RC3-06: ten sam bieg z innym rodzajem. Niczego nie zmieniamy i nie przemilczamy: różnica wraca, a zmianę potwierdza osoba poleceniem rodzajBiegu.
+        const oznaczenie=rodzaj&&db.prepare("SELECT rodzaj,wersja FROM rodzaje_biegow WHERE org=? AND konto=? AND dostawca='reczny' AND wpis=? ORDER BY wersja DESC LIMIT 1").get(k.org,k.konto,id)
+        return {id,powtorzenie:true,...(rodzaj&&oznaczenie?.rodzaj!==rodzaj?{roznica:{rodzaj:{jest:oznaczenie?.rodzaj??null,podany:rodzaj,wersja:oznaczenie?.wersja??0}}}:{})}
       }
       wymagaj(wersja===m.wersja,409)
       zapisz(k,{...w,...(zrodlo==='ocr'?{zrodloImportu:'ocr'}:{}),...(seria?{odcinkiReczne:seria}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})

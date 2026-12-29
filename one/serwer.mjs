@@ -483,7 +483,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='zapiszGpx'){
         if(!tozsamosc||typeof portFit?.prawo!=='function')return res.writeHead(403).end('{}')
         portFit.prawo(sesja)
-        if(skan&&q?.zrodlo==='tcx'){
+        if(['tcx','fit'].includes(q?.zrodlo)){
           const {zrodlo,...dane}=q
           wynik=uslugi.importy.gpx(p,sesja,dane,zrodlo)
         }else wynik=uslugi.importy.gpx(p,sesja,q)

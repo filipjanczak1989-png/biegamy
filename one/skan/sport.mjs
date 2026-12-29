@@ -189,7 +189,7 @@ export function zDziennikaOne(w,opis,szczegoly={}){
   sprawdz(w.grupa==='bieg'&&w.id&&w.dzien,'wpis biegu')
   const kanal={reczny:'reczny',intervals:'zegarek',fit:'fit',gpx:'gpx'}[w.dostawca]
   sprawdz(!!kanal&&(!w.zrodloImportu||
-    w.zrodloImportu==='ocr'&&kanal==='reczny'||w.zrodloImportu==='tcx'&&kanal==='gpx'),'dostawca')
+    w.zrodloImportu==='ocr'&&kanal==='reczny'||['tcx','fit'].includes(w.zrodloImportu)&&kanal==='gpx'),'dostawca')
   const x={...opis,id:w.id,zrodlo:w.zrodloImportu??kanal,dzien:w.dzien,utc:w.utc,fragment:'calosc',precyzja:{}}
   if(szczegoly.teren==='Bieżnia mechaniczna'||szczegoly.nawierzchnia==='Taśma'){
     sprawdz(!x.miejsce||x.miejsce==='bieznia-mechaniczna','sprzeczna nawierzchnia')

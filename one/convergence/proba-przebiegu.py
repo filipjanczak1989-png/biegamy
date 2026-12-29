@@ -174,7 +174,7 @@ def komentarz(a):
     # Zgubiona odpowiedź przy otwieraniu zamyka formularz, a drugie otwarcie działa. Wcześniej na stałe zostawało „Szukam tego treningu…”.
     a.route('**/v1', lambda r: r.abort() if '"treningi"' in (r.request.post_data or '') else r.continue_())
     rozwin(a, 'Napisz komentarz do zaznaczonego', b)
-    # To był sam odczyt, więc od 1.3.5 ekran nie pyta, czy coś się zapisało. Zostaje na miejscu i mówi, że widać ostatni odczyt.
+    # To był sam odczyt, więc od 1.3.6 ekran nie pyta, czy coś się zapisało. Zostaje na miejscu i mówi, że widać ostatni odczyt.
     stan(a, 'Brak połączenia. Widzisz ostatni odczyt.')
     a.unroute('**/v1')
     d = rozwin(a, 'Napisz komentarz do zaznaczonego', b)

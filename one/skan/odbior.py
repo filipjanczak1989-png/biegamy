@@ -114,7 +114,7 @@ try:
         """],cwd=root)
         klik("Dodaj aktywność")
         p.locator(".u-pliki > summary").filter(visible=True).click()
-        klik("Dodaj GPX lub TCX do dziennika")
+        klik("Dodaj bieg z pliku do dziennika")
         formularz=p.locator(".samodzielny-gpx").first
         formularz.locator("input").set_input_files({"name":"lab.tcx","mimeType":"application/xml","buffer":tcx})
         klik("Potwierdzam zapis TCX do dziennika")

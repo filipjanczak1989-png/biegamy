@@ -47,7 +47,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     spis.before(d)
   }
   let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
-  if(!cel&&beta&&globalThis.document?.querySelector?.('meta[name=one-ocr-lab]')){
+  if(!cel&&beta){
     const celPliku=el(root,'div')
     root.insertBefore(celPliku,root.firstChild)
     try{
@@ -234,7 +234,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     for(const o of w.odcinkiReczne??[])el(blok,"p",opisOdcinka(o))
     blok.dataset.grupa=w.grupa
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],w.grupa==='bieg'&&w.ruch>0&&w.ruch!==w.czas?'w ruchu '+czas(w.ruch):null,
-      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
+      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':w.zrodloImportu==='fit'?'plik FIT':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
     if(beta)komentarzeFragmentow(blok,w,teczka.fragmenty,narzedzia,odswiez,cel)

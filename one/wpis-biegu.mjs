@@ -139,6 +139,22 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
         trwa=true
         try{return await wykonaj(osobny)}finally{trwa=false}
       }
+      // Ten sam bieg jest już w dzienniku, tylko z innym rodzajem. Zmianę potwierdza człowiek, a wpis zostaje jeden.
+      const innyRodzaj=(id,{jest,wersja:rewizja})=>{
+        const nowy=rodzaj.value
+        wynik('409')
+        decyzja.replaceChildren()
+        el(decyzja,'h3','Ten bieg już jest w dzienniku')
+        el(decyzja,'p','Rodzaj w dzienniku: '+(jest??'nie podano')+'. W formularzu: '+nowy+'. Drugi wpis nie powstanie.')
+        const gotowe=async tekst=>{await zamknijSzkic?.();await odswiez();return tekst}
+        przycisk(decyzja,'Zmień rodzaj na „'+nowy+'”',async()=>{
+          await api('rodzajBiegu',{dostawca:'reczny',id,rodzaj:nowy,wersja:rewizja})
+          wynik('potwierdzono')
+          return gotowe('Rodzaj biegu zmieniony na „'+nowy+'”. Nadal jest to jeden wpis.')
+        },'glowny')
+        przycisk(decyzja,'Zostaw wpis bez zmian',()=>gotowe('Wpis w dzienniku został bez zmian.'))
+        return 'Ten bieg już jest w dzienniku z innym rodzajem. Zdecyduj, czy go zmienić.'
+      }
       const zgodny=w=>w?.dostawca==='reczny'&&w.utc===utc&&w.metry===metry&&w.czas===czasBiegu
       const wykonaj=async osobny=>{
         if(sprawdz){
@@ -150,10 +166,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           }while(!istnieje&&od!==undefined)
           if(istnieje){
             if(seria&&JSON.stringify(seria)!==JSON.stringify(istnieje.odcinkiReczne))return 'W dzienniku są inne odcinki. Sprawdź zapis.'
-            if(rodzaj.value&&istnieje.rodzaj!==rodzaj.value){
-              wynik('409')
-              return 'Konflikt zmian. Bieg ma inny rodzaj. Sprawdź dziennik. Kopia pozostaje bez zmian.'
-            }
+            if(rodzaj.value&&istnieje.rodzaj!==rodzaj.value)return innyRodzaj(istnieje.id,{jest:istnieje.rodzaj,wersja:istnieje.rewizja??0})
             if(!await ocen(istnieje.id))return niepelny
             wynik('potwierdzono')
             await zamknijSzkic?.()
@@ -170,11 +183,12 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
           const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(ruch!=null?{ruch}:{}),...(zeSkanu||skaner&&pochodzenie?.value==='ocr'?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          if(w.roznica?.rodzaj)return innyRodzaj(w.id,w.roznica.rodzaj)
           if(alpha&&w.powtorzenie){
             const {wpisy}=await api('treningi',{dostawca:'reczny',id:w.id})
-            if(!zgodny(wpisy[0])||rodzaj.value&&wpisy[0].rodzaj!==rodzaj.value){
+            if(!zgodny(wpisy[0])){
               wynik('409')
-              return 'Konflikt zmian. Sprawdź istniejący bieg i jego rodzaj. Kopia pozostaje bez zmian.'
+              return 'Konflikt zmian. Sprawdź istniejący bieg. Kopia pozostaje bez zmian.'
             }
           }
           if(!await ocen(w.id))return niepelny

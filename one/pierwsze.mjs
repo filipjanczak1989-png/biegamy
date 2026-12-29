@@ -264,27 +264,25 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const wskazowka=el(okno,'p','Wpisz czas i dystans z bieżni. Po zapisie biegu zatwierdź teren w szczegółach.','u-podpowiedz')
    wskazowka.hidden=true
    if(beta){
-     const analiza=inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
-     if(document.querySelector('meta[name=one-ocr-lab]')){
-       const pliki=rozwin(okno,'Plik FIT, GPX lub TCX')
-       pliki.classList.add('u-pliki')
-       pliki.append(analiza)
-       const importuj=btn(pliki,'Dodaj GPX lub TCX do dziennika',async()=>{
-         if(!zamknac())return
-         okno.close()
-         await idz(HIST)
-         const d=root.querySelector('.samodzielny-gpx')
-         if(d){d.open=true;cel(d)}
-       })
-       importuj.hidden=true
-       api('prawoImportu').then(x=>{
-         if(!okno.isConnected)return
-         if(x.zapis)importuj.hidden=false
-         else{opcje.append(analiza);pliki.remove()}}).catch(()=>{
-         if(okno.isConnected)el(pliki,'p','Nie udało się potwierdzić możliwości zapisu pliku.')
-       })
-       el(pliki,'p','Analiza nie zapisuje treningu. Plik FIT przypiszesz do odcinków w planie.','sub')
-     }
+     const analiza=inne('Tylko przeanalizuj plik','[data-blok=analiza-pliku]')
+     const pliki=rozwin(okno,'Plik FIT, GPX lub TCX')
+     pliki.classList.add('u-pliki')
+     const importuj=btn(pliki,'Dodaj bieg z pliku do dziennika',async()=>{
+       if(!zamknac())return
+       okno.close()
+       await idz(HIST)
+       const d=root.querySelector('.samodzielny-gpx')
+       if(d){d.open=true;cel(d)}
+     })
+     importuj.hidden=true
+     api('prawoImportu').then(x=>{
+       if(!okno.isConnected)return
+       if(x.zapis)importuj.hidden=false
+       else el(pliki,'p','Tutaj zapis z pliku nie jest włączony. Analiza działa bez zapisu.')}).catch(()=>{
+       if(okno.isConnected)el(pliki,'p','Nie udało się potwierdzić możliwości zapisu pliku.')
+     })
+     pliki.append(analiza)
+     el(pliki,'p','Dodanie zapisuje bieg po Twoim potwierdzeniu. Analiza pokazuje trasę, tempo i tętno, ale niczego nie zapisuje.','sub')
    }
    const zakres=rozwin(okno,'Co mogę dodać do biegu?')
    if(document.documentElement.hasAttribute('data-beta'))el(zakres,'p','W analizie pliku sprawdzisz międzyczasy, wysokość i tętno, jeśli zegarek je zarejestrował.')
