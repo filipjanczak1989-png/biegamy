@@ -70,7 +70,7 @@ const wOknie=(okna,t)=>okna?.find(o=>t>=o.od*1000&&t<o.do*1000)
 //   skoki         [{t, metry, ile}] próbki przesunięte o tyle metrów (ile=1: pojedynczy błąd)
 //   przesuniecie  [{od, metry}] od tej chwili wszystkie próbki przesunięte (odbiornik „przeskoczył” na stałe)
 //   duplikaty     co która próbka jest wysłana drugi raz z nowym numerem; powtorki: co które zdarzenie jest dostarczone ponownie z tym samym numerem
-//   zegar         [{t, ms}] przestawienie zegara UTC; restart: [{t, przerwa, utc}] restart telefonu: nowy rozruch, czas monotoniczny od zera
+//   zegar         [{t, ms}] przestawienie zegara UTC; restart: [{t, mono}] restart telefonu: nowy rozruch, czas monotoniczny od nowa (razem z oknem martwy)
 //   martwy        [{od, do}] proces nie działa: nie ma próbek ani tików
 //   paczki        {od, do, co} próbki z tego okna przychodzą paczkami co tyle sekund, po zdarzeniach tik
 //   predkosc      true: próbka niesie prędkość z odbiornika; wysokosc: d => m n.p.m., szumWys, dokladnoscWys, zrodloWys
@@ -81,16 +81,20 @@ export function odbiornik(tr,bieg,o={}){
   let nr=0,rozruch=1,monoPrzes=mono0,utcPrzes=utc0,dx=0,dy=0
   const dodaj=(t,typ,pola={})=>{zd.push({nr:nr++,typ,mono:Math.round(t+monoPrzes),utc:Math.round(t+utcPrzes),rozruch,...pola});return zd.at(-1)}
   const reczne=[...(o.zdarzenia??[])].sort((a,b)=>a.t-b.t),zegar=[...(o.zegar??[])],restart=[...(o.restart??[])],skoki=o.skoki??[],koniec=o.koniecMs??bieg.ms
+  const przestaw=t=>{
+    while(zegar.length&&zegar[0].t*1000<=t)utcPrzes+=zegar.shift().ms
+    while(restart.length&&restart[0].t*1000<=t){const x=restart.shift();rozruch++;monoPrzes=(x.mono??30000)-t}
+  }
   dodaj(0,'start')
   let t=0,nast=0,licznik=0,paczka=[]
   const wypusc=()=>{for(const p of paczka)zd.push({...p,nr:nr++});paczka=[]}
   for(let sek=0;;sek++){
     // Siatka sekundowa dla tików; próbki mają własny rytm.
     const tKoniec=Math.min((sek+1)*1000,koniec)
-    while(nast<tKoniec){
+    // Ostatni odczyt przypada na koniec biegu, gdy rytm odczytów na niego trafia.
+    while(nast<tKoniec||nast===koniec&&tKoniec===koniec){
       t=nast
-      while(zegar.length&&zegar[0].t*1000<=t)utcPrzes+=zegar.shift().ms
-      while(restart.length&&restart[0].t*1000<=t){const x=restart.shift();rozruch++;monoPrzes=(x.mono??30000)-t;if(x.utc===false)utcPrzes=NaN}
+      przestaw(t)
       while(reczne.length&&reczne[0].t*1000<=t){const {t:tz,typ,...pola}=reczne.shift();dodaj(tz*1000,typ,pola)}
       const slabe=wOknie(o.slabe,t),szum=slabe?.szum??o.szum??0,dryf=slabe?.dryf??o.dryf??0
       // Dryf: błąd, który zmienia się powoli, jak przy odbiciach od budynków.
@@ -116,6 +120,7 @@ export function odbiornik(tr,bieg,o={}){
     }
     if(tKoniec>=koniec)break
     while(reczne.length&&reczne[0].t*1000<=tKoniec){const {t:tz,typ,...pola}=reczne.shift();dodaj(tz*1000,typ,pola)}
+    przestaw(tKoniec)
     if(!wOknie(o.martwy,tKoniec))dodaj(tKoniec,'tik')
     if(paczka.length&&(!(o.paczki&&tKoniec<o.paczki.do*1000)||sek%o.paczki.co===o.paczki.co-1))wypusc()
   }
@@ -132,7 +137,7 @@ export function odbiornik(tr,bieg,o={}){
 const TYP={probka:'polozenie',tik:'takt',stop:'zakoncz',pauza:'pauza',wznow:'wznow',okrazenie:'okrazenie'}
 export function dziennik(zd,{plan=null,rodzaj='Bieg'}={}){
   const wynik=[],numery=new Map(),sesja='00000000-0000-4000-8000-0000000000aa'
-  let nr=0,t=0,mono=zd[0].mono,utc=zd[0].utc,rozruch=zd[0].rozruch
+  let nr=0,t=0,mono=zd[0].mono,utc=zd[0].utc,rozruch=zd[0].rozruch,rozruchPop=rozruch
   const daj=(typ,pola={})=>wynik.push({v:1,sesja,nr:++nr,t,typ,...pola})
   for(const z of zd){
     if(numery.has(z.nr)){wynik.push({...numery.get(z.nr)});continue}
@@ -143,7 +148,8 @@ export function dziennik(zd,{plan=null,rodzaj='Bieg'}={}){
       t+=Math.max(0,z.mono-mono)
       if(t-od>3000)daj('przerwa',{od,do:t,powod:'proces',zegar:'monotoniczny'})
     }
-    mono=z.mono;utc=z.utc??utc
+    // Odczyt dostarczony z opóźnieniem (paczka) dostaje czas dziennika z chwili dostarczenia: t nie może się cofać.
+    mono=z.rozruch!==rozruchPop?z.mono:Math.max(mono,z.mono);rozruchPop=z.rozruch;utc=z.utc??utc
     if(!TYP[z.typ])continue
     daj(TYP[z.typ],z.typ==='probka'?{lat:z.lat,lon:z.lon,dokl:z.dokladnosc,...(z.predkosc!==undefined?{predkosc:z.predkosc}:{}),...(z.wysokosc!==undefined?{wys:z.wysokosc,wysDokl:z.dokladnoscWys??3}:{})}:z.typ==='stop'?{utc:z.utc??utc}:{})
     numery.set(z.nr,wynik.at(-1))
