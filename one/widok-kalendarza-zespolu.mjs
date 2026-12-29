@@ -1,5 +1,6 @@
 import {dodaj,dzienPl,dzis,km,czas,ile} from './widok-planu.mjs'
 import {csv,pobierz} from './eksport.mjs'
+import {CZESC} from './rodzaje.mjs'
 // Tydzień, dwa albo cztery tygodnie wielu osób na jednym ekranie. Kliknięcie w osobę otwiera jej plan. Dane i zgody jak na ekranie osoby.
 const pon=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7))
 const miary=j=>[Number.isFinite(j?.metry)?km(j.metry):'',Number.isFinite(j?.sekundy)?czas(j.sekundy):''].filter(Boolean).join(' · ')
@@ -10,7 +11,8 @@ export function opisJednostki(j){
   const wynik=j.zrobione??j.wykonano
   const wiersze=['Plan · '+plan]
   if(j.stan==='wykonany'){
-    wiersze.push(miary(wynik)?'Wykonano · '+miary(wynik):j.szczegoly?'Wykonano · zobacz pomiary':'Wykonano · brak pomiaru')
+    const m=Number.isFinite(j.metry)?'metry':'sekundy',czesc=j[m]>0&&Number.isFinite(wynik?.[m])&&100*wynik[m]/j[m]<=CZESC
+    wiersze.push(miary(wynik)?(czesc?'Wykonano częściowo · ':'Wykonano · ')+miary(wynik):j.szczegoly?'Wykonano · zobacz pomiary':'Wykonano · brak pomiaru')
     for(const [k,nazwa,f] of [['metry','Dystans',km],['sekundy','Czas',czas]]){
       if(!Number.isFinite(j[k]))continue
       if(!Number.isFinite(wynik?.[k])){
@@ -30,10 +32,10 @@ function jednostka(x,j,el){
   if(j.stan!=='odpoczynek')el(s,'b',opis)
   for(const w of opisJednostki(j))el(s,'span',w)
 }
-export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz){
+export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz,stan={}){
   const m=el(root,'section')
   m.dataset.blok='kalendarz-zespolu'
-  let od=pon(dzis()),dni=7,grupa='',strona=0
+  let {od=pon(dzis()),dni=7,grupa='',strona=0,osoba,lewo}=stan
   async function pokaz(co){
     const r=await api('kalendarzZespolu',{od,dni,strona,...(grupa?{grupa}:{})})
     if(!m.isConnected)return
@@ -66,7 +68,18 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
       }
       const p=el(n,'button',a.nazwa)
       p.type='button'
-      p.onclick=()=>przycisk.wykonaj(()=>otworz('Plan i wykonanie',a.id))
+      if(osoba===a.id){
+        osoba=null
+        requestAnimationFrame(()=>{
+          if(!p.isConnected)return
+          okno.scrollLeft=lewo
+          p.focus({preventScroll:true})
+          p.scrollIntoView({block:'center',inline:'nearest'})
+        })
+      }
+      p.onclick=()=>przycisk.wykonaj(()=>otworz('Plan i wykonanie',a.id,{
+        od,kalendarz:{od,dni,grupa,strona,osoba:a.id,lewo:okno.scrollLeft}
+      }))
       const komorki=new Map()
       for(const d of l){
         const x=el(w,'td')
@@ -74,6 +87,7 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
         for(const v of a.starty.filter(v=>v.dzien===d))el(x,'b','Start '+km(v.metry)).title=v.nazwa
         const plan=el(x,'div')
         komorki.set(d,plan)
+        if(a.dni[d]?.length>1)el(plan,'strong','Jednostki · '+a.dni[d].length)
         for(const j of a.dni[d]??[])jednostka(plan,j.stan==='wykonany'&&!j.zrobione&&!j.wykonano?{...j,szczegoly:true}:j,el)
       }
       // Starsza odpowiedź zespołu zawiera tylko plan. Pobierz jeden uprawniony

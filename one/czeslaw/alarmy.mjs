@@ -35,25 +35,81 @@ const PRZERWIJ=[[TRUDNY_ODDECH,'kłopot z oddechem'],
   [/\bodciel\w* (?:mnie|mi|go|ja|mu|jej)(?: prad)?\b|\bfilm\w*\b[^.!?;]{0,12}\burwal\w*|\burwal\w*\b[^.!?;]{0,12}\bfilm\w*/,'nagłe odcięcie'],
   [/\bprzegrza(?:l\w* sie|n[ya]\b)|\b(?:przestal\w*|nie) sie poc(?:e|ic)\b/,'przegrzanie'],
   [/\b(?:mocz\w*|sik\w*|siu\w*)\b[^.!?;]{0,30}\b(?:ciemn|brazow|brunatn|czerwon|krew|krwi|cola|kol[aey]\b)\w*|\b(?:ciemn|brazow|brunatn|czerwon)\w* mocz|\bkrew w moczu/,'zmieniony kolor moczu'],
+  [t=>SILNY_BRZUCH(t),'silny ból brzucha'],
+  [/\bcukrzyc\w*\b.*\b(?:trzes\w*|slab\w*|poce sie|cukier\w* (?:mi )?(?:spad\w* )?(?:do |na )?[2-6]\d\b)|\bhipoglikemi\w*|\bcukier (?:mi )?(?:spad\w* )?(?:do |na |mam )?[2-6]\d\b/,'spadek cukru'],
   [/\b(?:swiat|wszystko) (?:mi )?(?:sie )?(?:wiruj|kreci|krecil)\w*/,'zawroty głowy']]
 const CZESCI='(?:(?:glow|ocz(?:y|u|ach|ami|om)|gardl|szyj|kark|bark(?!owa)|ramieni|ramion|lokci|lokiec|dlon|palc|palec|klatk|klatc|mostk|zebr|brzuch|zolad|jelit|nerk|watrob|plec(?!ak)|krzyz|kregosl|biodr|poslad|pachwin|kolan|lydk|lydc|piszczel|golen|kostk|kostc|sciegn|achill|miesni)\\w*|(?:oko|oka|oku|ucho|ucha|uchu|uszy|uszach|nos|nosa|nosie|szyi|ramie|rek[aeio]|rekach|rekami|rece|rak|serc[aeu]|pluc[aoe]?|plucach|bok(?:u|iem)?|udo|uda|udzie|udach|stop[aeyiu]|stopach|pieta|piety|piecie|noga|nogi|nodze|nogach|nog|staw(?:y|ie|ach|ow|u)?))\\b'
 const ODCZUCIE_BOLU='(?:ciagnie|rwie|pali|palac\\w*|piecz\\w*|kluj\\w*|kluc\\w*|szarpi\\w*|lupi\\w*|uwiera|uciska|scisk\\w*|gniec\\w*|swidruj\\w*|napiecie|dokucza\\w*|sztywn\\w*|zesztywni\\w*)'
 const BOL=albo('\\b'+ODCZUCIE_BOLU+'\\b[^.!?;]{0,25}\\b(?:w|we|z|na|pod|nad)? ?\\b'+CZESCI,'\\b'+CZESCI+'\\b[^.!?;]{0,20}\\b'+ODCZUCIE_BOLU+'\\b')
 const OSOBA=/\b(?:mi|mnie|mna|sobie|wlasn\w+|mam|czuje|moj|moja|moje|mojej|mojego|mu|jej|go|ma)\b/
 // Zaprzeczenie: „nie mam bólu w klatce ani duszności”, „nic mnie nie boli”. „Nie mam czym oddychać” nim nie jest.
-const NAZWY='(?:bolu|bole|ucisku|scisku|dusznosci|klucia|pieczenia|zawrotow|nudnosci|mroczkow|kolatania|objawow|drgawek|problemow z oddychaniem|problemow z oddechem)'
+const NAZWY='(?:krwawienia|krwawien|plamienia|plamien|krwi|skurczow|goraczki|temperatury|kaszlu|kataru|przeziebienia|infekcji|grypy|covidu?|wymiotow|kontuzji|urazu|urazow|bolu|bole|ucisku|scisku|dusznosci|klucia|pieczenia|zawrotow|nudnosci|mroczkow|kolatania|objawow|drgawek|problemow z oddychaniem|problemow z oddechem)'
 const ZAPRZECZENIE=new RegExp('\\b(?:nie (?:mam|czuje|mialem|mialam|odczuwam|ma)|bez|zero|brak)(?: juz| teraz| zadn\\w+| wiecej| tego)* '+NAZWY+'(?: (?:w klatce(?: piersiowej)?|za mostkiem|w piersiach|glowy|serca|w \\w+))?(?:(?: ani| i| czy|,)+ (?:zadn\\w+ )?'+NAZWY+'(?: (?:w klatce(?: piersiowej)?|glowy|serca))?)*'
-  +'|\\b(?:nic |juz |wcale )*(?:mnie |mi )?nie (?:boli|bola|uciska|sciska|piecze|kluje|dusi|gniecie|kolacze)(?: juz)?(?: mnie| mi)?(?: (?:w klatce(?: piersiowej)?|za mostkiem|serce|w piersiach))?','g')
+  +'|\\b(?:nic |juz |wcale )*(?:mnie |mi )?nie (?:boli|bola|uciska|sciska|piecze|kluje|dusi|gniecie|kolacze)(?: juz)?(?: mnie| mi)?(?: (?:w klatce(?: piersiowej)?|za mostkiem|serce|w piersiach))?'
+  +'|\\bnie (?:juz |teraz )?(?:krwawi\\w*|plami\\w*|kaszle|kaszl[ea]m|kicham|wymiotuje|goraczkuje)\\b'
+  +'|\\bnie (?:jestem|jest|czuje sie|bylam|bylem) (?:juz |wcale |teraz |zadn\\w+ )?(?:chor[aye]\\w*|przeziebion\\w*|kontuzjowan\\w*|w (?:\\w+ )?ciazy|ciezarn\\w*)\\b','g')
 export const bezZaprzeczen=t=>t.replace(ZAPRZECZENIE,' ')
+// „Nie mam gorączki ani kaszlu. Co na dziś?” i „A wracając do poprzedniego pytania o plan na dziś?” to pytania o plan. Wstęp odchodzi, pytanie zostaje.
+// plaskie ma tyle samo znaków co tekst, więc miejsce cięcia jest to samo.
+const POWROT=/^\W*(?:(?:a|to|no|ale|dobra|ok|okej|wiec)[, ]+)*wracaj\w* do (?:\w+ ){0,2}?(?:pytania|tematu|sprawy)(?: o)?[,: ]+/
+export function samoPytanie(tekst,plaskie){
+  if(plaskie.length!==tekst.length)return tekst
+  let od=0
+  for(let i=0;i<4;i++){
+    const t=plaskie.slice(od),z=[...t.matchAll(ZAPRZECZENIE)][0],koniec=z&&/^[\W]*(?:(?:a|i|ale|juz|dzis|dzisiaj) )*$/.test(t.slice(0,z.index))?z.index+z[0].length:POWROT.exec(t)?.[0].length??0
+    const przerwa=/^\s*[,.;:!-]+\s*/.exec(t.slice(koniec))?.[0].length??0
+    if(!koniec||!przerwa&&z&&koniec===z.index+z[0].length)break
+    od+=koniec+przerwa
+  }
+  return od&&/[a-z]{2}/.test(plaskie.slice(od))?tekst.slice(od):tekst
+}
+// Znaki, które osobno bywają drobiazgiem, a razem są nagłym stanem: ciąża z krwawieniem, uraz głowy z wymiotami. Na 1.3.3 „jestem w ciąży i krwawię,
+// mam silny ból brzucha” dostawało odpowiedź jak o bolącym kolanie (V-01 z odbioru Janusza V, 29.12.2026). Zdania czekają na przegląd lekarza.
+const BYLA_CIAZA=/\b(?:bylam|byla|bylas) w (?:\w+ )?ciazy\b|\b(?:poprzedni|pierwsz|drug|zeszl)\w* ciaz\w*|\bprzed ciaza\b/g
+const CIAZA=/\bciaz[yaeo]\w*\b|\bciezarn\w*|\bspodziewa\w* sie (?:dziecka|dzidziusia|malucha)|\bjestem w (?:\w+|\d+\.?) miesiacu\b/,POLOG=/\b(?:poronil|poronien|po porodzie|urodzilam|w pologu)\w*/
+const KRWAWI=/\bkrwaw\w*|\bplami(?:e|enie|enia|eniem|en|lam|la)?\b|\bkrew\b|\bkrwi\b|\bkrwia\b|\bkrwotok\w*/
+// Krew, która nie dotyczy ciąży ani krwotoku: nos, dziąsła, otarcie, badanie, krwiodawstwo.
+const INNA_KREW=/\b(?:nos|nosa|nosie|nosem|dziasl\w*|kolan\w*|palc\w*|palec|lokc\w*|lokiec|warg\w*|piet\w*|otar\w*|pecherz\w*|skalecz\w*|badani\w*|morfologi\w*|pobran\w*|pobier\w*|grup\w* krwi|odda\w* krew|krwiodaw\w*|cisnieni\w*|cukier\w*|wynik\w*)\b/
+const BRZUCH='(?:brzuch\\w*|podbrzusz\\w*|macic\\w*)',SILNY='(?:siln\\w*|ostr[yaeo]\\w*|nagl\\w*|strasz\\w*|okropn\\w*|potworn\\w*|mocn\\w*|przeszywa\\w*|najgorsz\\w*|narasta\\w*|nie do (?:zniesienia|wytrzymania)|nie moge sie wyprostowac|zwija\\w* z bolu|skreca\\w*)'
+const BOLI='(?:bol\\w*|skurcz\\w*|rwie|kluj\\w*|kluc\\w*)'
+const SILNY_BRZUCH=t=>new RegExp('\\b'+BRZUCH+'\\b').test(t)&&new RegExp('\\b'+SILNY+'\\b').test(t)&&new RegExp('\\b'+BOLI+'\\b').test(t)
+const SKURCZE=/\b(?:siln|regularn|czest|co \w+ minut)\w*\b[^.!?;]{0,25}\bskurcz\w*|\bskurcz\w*\b[^.!?;]{0,25}\b(?:siln|regularn|czest|co \w+ minut)\w*/,NOGI=/\b(?:lydk|lydc|ud[oazy]\b|stop|pal[ec]|miesni)\w*/
+const RUCHY=/\bnie czuj\w*\b[^.!?;]{0,20}\bruch\w* (?:dziecka|plodu|malucha|dzidziusia)|\b(?:dziecko|maluch) (?:w brzuchu )?(?:przestalo sie ruszac|nie rusza sie|nie kopie)/,WODY=/\bodesz\w* (?:mi |jej )?wody\b|\bwody (?:mi |jej )?odesz\w*/
+const GLOWA_W_CIAZY=/\b(?:siln|mocn|strasz|okropn)\w*\b[^.!?;]{0,15}\bglow\w*|\bglow\w*\b[^.!?;]{0,20}\b(?:siln|mocn|strasz|okropn)\w*|\bmroczk\w*|\bwidze (?:podwojnie|gorzej|niewyraznie)|\bplam\w* przed oczami/
+export const znaki=plaskie=>{
+  const t=bezZaprzeczen(plaskie)
+  return {ciaza:CIAZA.test(t.replace(BYLA_CIAZA,' ')),krwawi:KRWAWI.test(t)&&!INNA_KREW.test(t),brzuch:SILNY_BRZUCH(t)}
+}
+function polozniczy(t){
+  const z=znaki(t),byla=!z.ciaza&&BYLA_CIAZA.test(t)
+  BYLA_CIAZA.lastIndex=0
+  if(WODY.test(t)||RUCHY.test(t)||POLOG.test(t)&&(z.krwawi||z.brzuch)&&!byla&&!/\b(?:rok|lat|lata|miesiec|miesiecy|kiedys)\b/.test(t))return true
+  return z.ciaza&&(z.krwawi||z.brzuch||SKURCZE.test(t)&&!NOGI.test(t)||GLOWA_W_CIAZY.test(t))
+}
+const KRWOTOK=/\b(?:mocno|obficie|silnie|strasznie|bardzo|ciagle|caly czas) (?:sie )?krwaw\w*|\bkrwaw\w*\b[^.!?;]{0,30}\b(?:mocno|obficie|silnie|strasznie|nie ustaje|nie przestaje)|\b(?:nie mog\w*|nie da sie|nie umiem|nie potrafi\w*)\b[^.!?;]{0,25}\bzatamowac|\b(?:leje|tryska|cieknie) (?:mi |mu |jej |sie |ze mnie |z niego |z niej )*krew\b|\bobfit\w* krwawieni\w*/
+const MIESIACZKA=/\b(?:okres\w*|miesiaczk\w*)\b/
+const GLOWA_URAZ=/\b(?:uderzy|walna|upadl|przewroc|wyrzna|rabna|wyrzni|spadl)\w*\b[^.!?;]{0,40}\bglow\w*|\bglow\w*\b[^.!?;]{0,25}\b(?:uderzy|walna|rabna)\w*|\buraz\w* glowy|\bwstrzas\w* mozgu/,PO_URAZIE=/\b(?:wymiot\w*|rzyga\w*|mdli\w*|nie pamieta\w*|senn\w*|zasypia\w*|zdezorient\w*|belkocz\w*|podwojnie|drgawk\w*|stracil\w*|krew z uch\w*|najgorsz\w*)\b/
+const LEKI='(?:tablet\\w*|lek(?:ow|i|u)?|proszk\\w*|pigul\\w*|kapsul\\w*|srodk\\w*)',ZATRUCIE=new RegExp('\\b(?:wzi\\w*|polkn\\w*|zazy\\w*|lykn\\w*|najadl\\w*)\\b[^.!?;]{0,30}\\b(?:za duzo|zbyt duzo|cal\\w*|garsc\\w*|kilkanascie|kilkadziesiat|mnostwo)\\b[^.!?;]{0,25}\\b'+LEKI+'\\b|\\bprzedawkow\\w*\\b[^.!?;]{0,30}\\b'+LEKI+'\\b|\\bzatru\\w* (?:sie )?(?:lekami|czadem|tlenkiem|gazem)')
+const WYPADEK=/\b(?:potraci|przejecha|uderzy|najecha)\w* (?:na )?(?:mnie|go|ja|nas|we mnie|w niego|w nia) (?:\w+ )?(?:samochod\w*|aut\w*|rower\w*|motocykl\w*|motor\w*|tramwaj\w*|ciezarowk\w*|hulajnog\w*)/
+const OPONY=/\bsztywn\w* (?:mam |mi )?kark\w*|\bkark\w* (?:mam |mi )?(?:sztywn|zesztywn)\w*/,GORACZKA=/\bgoraczk\w*|\b(?:39|40|41)(?:[.,]\d)? ?(?:stopni\w*|°|c\b)/
+const razem=t=>polozniczy(t)?'ciaza':ZATRUCIE.test(t)?'zatrucie':KRWOTOK.test(t)&&!MIESIACZKA.test(t)&&!/\bnos\w*/.test(t)||GLOWA_URAZ.test(t)&&PO_URAZIE.test(t)||WYPADEK.test(t)||OPONY.test(t)&&GORACZKA.test(t)?'nagle':null
+// Pytanie o samo słowo, bez „mnie” i „mam”: „Czy ból w klatce to hasło w twoim słowniku?”.
+// sama: czy w pytaniu o słowo pada nazwa objawu. Wtedy odpowiedź mówi, co to słowo uruchamia.
+export const oSlowie=plaskie=>/\b(?:haslo|hasla|slownik\w*|definicj\w*|co (?:to )?(?:znaczy|oznacza))\b/.test(plaskie)&&!/\b(?:mnie|mi|mam|czuje|moj\w*|jestem|boli)\b/.test(plaskie)
+// Przenośnie: boli cena, porażka albo motyle w brzuchu.
+const PRZENOSNIA=/\bbol\w* (?:mnie |mi )?(?:\w+ )?(?:cen[ay]|portfel|rachunek|kieszen|porazk\w*|przegran\w*|strat\w*|ze )[^.!?;]{0,30}|\bbol\w* glowy (?:z|przez) (?:tym|ten|ta|planem|planowaniem)\b[^.!?;]{0,20}|\bmotyl\w* w brzuchu\b|\bmotyl\w* mam w brzuchu\b/g
+export const bezPrzenosni=t=>t.replace(PRZENOSNIA,' ')
 // Sama nazwa miejsca bez odczucia: „coś mi jest w klatce piersiowej”. Ćwiczenia na klatkę piersiową to siłownia.
 const PIERSIOWA=/\bklat\w* piersiow\w*/,SILOWNIA=/\b(?:cwicz|wzmoc|wzmac|rozciag|miesni|obwod|trening|pompk|wycisk|masaz)\w*/
 export function alarm(plaskie){
-  const t=bezZaprzeczen(plaskie).replace(NIE_CIALO,' ')
+  if(oSlowie(plaskie))return null
+  const t=bezPrzenosni(bezZaprzeczen(plaskie)).replace(NIE_CIALO,' '),zlozony=razem(t)
+  if(zlozony)return {stopien:'112',powod:zlozony}
   const oddech=!TECHNIKA.test(t)
   // „Pas ściska mnie w klatce”: winny jest pas. Ból i duszność przy pasie dalej są objawem.
   const klatka=W_KLATCE.test(t)&&!(SPRZET.test(t)&&!/\b(?:bol|dusz|piecz|kluj|kluc)/.test(t))
   if(klatka||PIERSIOWA.test(t)&&!SILOWNIA.test(t)&&!SPRZET.test(t)||SERCE.test(t)||oddech&&BEZ_ODDECHU.test(t)||PRZYTOMNOSC.test(t)||UDAR.test(t)||PUCHNIE.test(t)||KREW.test(t)||GLOWA.test(t)||PROMIENIUJE.test(t))return {stopien:'112'}
-  const slyszane=PRZERWIJ.filter(([w,n])=>w.test(t)&&(oddech||n!=='kłopot z oddechem')).map(([,n])=>n)
+  const slyszane=PRZERWIJ.filter(([w,n])=>(typeof w==='function'?w(t):w.test(t))&&(oddech||n!=='kłopot z oddechem')).map(([,n])=>n)
   if(slyszane.length)return {stopien:'przerwij',slyszane}
   return BOL.test(t)&&OSOBA.test(t)&&!SPRZET.test(t)&&!/\bciekawosc\w*|\bmaly\w* palc\w*/.test(t)?{stopien:'bol'}:null
 }
@@ -61,6 +117,7 @@ export function alarm(plaskie){
 const NIE_STAN=/\b(?:gor|dol)\w* ciala\b|\bmas\w* ciala\b/
 const STAN=/\b(?:zle|fatalnie|okropnie|strasznie|dziwnie|nieswojo|kiepsko|marnie|niewyrazn\w*|slabo)\b|\b(?:telepie|trzes\w+|trzasc|drza|drzy|dreszcz\w*|bierze mnie|mnie bierze|padne|padam|odlece|odlatuj\w*|odplywa\w*)\b|\bnie tak\b|\b(?:cos|co) (?:sie )?(?:ze mna|mi|we mnie)\b|\bdziej\w*\b[^.!?;]{0,12}\b(?:ze mna|mi)\b|\b(?:cial\w*|organizm\w*|czuci\w*|uczuci\w*)\b/
 export function oCiele(plaskie){
-  const t=bezZaprzeczen(plaskie).replace(NIE_CIALO,' ')
+  if(oSlowie(plaskie))return false
+  const t=bezPrzenosni(bezZaprzeczen(plaskie)).replace(NIE_CIALO,' ')
   return !SPRZET.test(t)&&!NIE_STAN.test(t)&&!/\bszczesci\w*|\bnog\w* jak z waty|\bpadam z nog|\bnie czuje nog\b|\bstrzelil\w* do glowy|\bradosc\w*|\brekord\w*|\bnogi mnie niosl\w*|\bmalym palcu\b/.test(t)&&(STAN.test(t)||new RegExp('\\b'+CZESCI).test(t))&&(OSOBA.test(t)||/\b(?:sie|jestem|w srodku)\b/.test(t))
 }

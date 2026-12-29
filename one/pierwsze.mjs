@@ -3,6 +3,7 @@ import {wejscieDoWorld} from './laboratorium.mjs'
 import {el,ikona,rysuj} from './signature.mjs'
 import {dzienPl,km,czas,opis} from './widok-planu.mjs'
 import {wpisReczny} from './wpis-biegu.mjs'
+import {BIEGI} from './rodzaje.mjs'
 
 const PLAN='Plan i wykonanie', HIST='Dziennik treningów', LUDZIE='Społeczność', CHAT='Wiesław', DOM='Dzisiaj'
 const trening={'Kalendarz':PLAN,Historia:HIST,Analiza:'Forma i analiza','Cele i zawody':'Cele'}
@@ -13,13 +14,18 @@ const etykieta={'Profil':'Mój profil i znajomi','Historia':'Importy i mobilnoś
 // Bez treści wpisów, szkiców, wiadomości, komend zapisu i sekretów sesji.
 const sekcje=[DOM,PLAN,HIST,'Forma i analiza',CHAT,LUDZIE,'Ja','Odznaki','Starty','Miasto Dobra','Profil sportowy','Cele','Profil','Kalendarz','Wyzwania','Porównywarka','Powiadomienia','Wiadomości']
 const kluczSekcji='one-powrot-v2'
+// Zamknięcie okna aplikacji kasuje pamięć karty, więc to samo miejsce czeka pół godziny na urządzeniu: numer ekranu, wpis i przewinięcie, z podpisem
+// konta, bez treści. Szukane słowo tylko wtedy, gdy jest nazwą rodzaju biegu. Urządzenie wspólne nie zachowuje niczego.
+const POWROT=30*60000
+const prywatne=()=>{try{return localStorage.getItem('one-wspolne-urzadzenie')!=='1'}catch{return false}}
+export const naUrzadzenie=({szukaj,...m})=>({...m,...(BIEGI.some(b=>b.toLowerCase()===String(szukaj??'').trim().toLowerCase())?{szukaj}:{})})
 async function wlasciciel({konto,org,rola}){
  if(!konto||!org||!rola||!globalThis.crypto?.subtle)return null
  const bajty=new TextEncoder().encode(JSON.stringify([konto,org,rola]))
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bajty))).join('.')
 }
-export function zgodnyPowrot(dane,kto,teraz){
- if(!kto||dane?.kto!==kto||!Number.isFinite(dane.czas)||dane.czas>teraz||teraz-dane.czas>=30000)return false
+export function zgodnyPowrot(dane,kto,teraz,limit=30000){
+ if(!kto||dane?.kto!==kto||!Number.isFinite(dane.czas)||dane.czas>teraz||teraz-dane.czas>=limit)return false
  return Number.isInteger(dane.nr)&&dane.nr>=0&&dane.nr<sekcje.length
 }
 function powrotDoSekcji(kto){
@@ -28,6 +34,11 @@ function powrotDoSekcji(kto){
    sessionStorage.removeItem(kluczSekcji)
    const punkt=JSON.parse(dane)
    if(zgodnyPowrot(punkt,kto,Date.now()))return punkt
+ }catch{}
+ try{
+   const punkt=JSON.parse(localStorage.getItem(kluczSekcji))
+   localStorage.removeItem(kluczSekcji)
+   if(prywatne()&&zgodnyPowrot(punkt,kto,Date.now(),POWROT))return punkt
  }catch{}
 }
 const wskazane=(root,sel)=>{
@@ -234,8 +245,47 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    for(const [nazwa,typ] of [['Spacer','Spacer'],['Rower','Rower'],['Pływanie','Pływanie'],['Siła','Trening siłowy'],['Inne','Inna aktywność']]){
      inne(nazwa,'[data-wpis="inny"]',typ)
    }
-   if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
-   el(opcje,'small','Skan ze zdjęcia · niedostępny','dr-ocr')
+   const biezna=btn(opcje,'Bieżnia',()=>{
+     const tak=biezna.getAttribute('aria-pressed')!=='true'
+     biezna.setAttribute('aria-pressed',String(tak))
+     okno.dataset.bieznia=String(tak)
+     wskazowka.hidden=!tak
+     okno.querySelector('details.reczny').open=true
+   })
+   biezna.setAttribute('aria-pressed','false')
+   biezna.setAttribute('aria-label','Bieżnia mechaniczna')
+   btn(opcje,'Zawody',async()=>{
+     if(!zamknac())return
+     okno.close()
+     await idz('Starty')
+     const formularz=root.querySelector('[data-dodaj-start]')
+     if(formularz){formularz.open=true;cel(formularz)}
+   })
+   const wskazowka=el(okno,'p','Wpisz czas i dystans z bieżni. Po zapisie biegu zatwierdź teren w szczegółach.','u-podpowiedz')
+   wskazowka.hidden=true
+   if(beta){
+     const analiza=inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
+     if(document.querySelector('meta[name=one-ocr-lab]')){
+       const pliki=rozwin(okno,'Plik FIT, GPX lub TCX')
+       pliki.classList.add('u-pliki')
+       pliki.append(analiza)
+       const importuj=btn(pliki,'Dodaj GPX lub TCX do dziennika',async()=>{
+         if(!zamknac())return
+         okno.close()
+         await idz(HIST)
+         const d=root.querySelector('.samodzielny-gpx')
+         if(d){d.open=true;cel(d)}
+       })
+       importuj.hidden=true
+       api('prawoImportu').then(x=>{
+         if(!okno.isConnected)return
+         if(x.zapis)importuj.hidden=false
+         else{opcje.append(analiza);pliki.remove()}}).catch(()=>{
+         if(okno.isConnected)el(pliki,'p','Nie udało się potwierdzić możliwości zapisu pliku.')
+       })
+       el(pliki,'p','Analiza nie zapisuje treningu. Plik FIT przypiszesz do odcinków w planie.','sub')
+     }
+   }
    const zakres=rozwin(okno,'Co mogę dodać do biegu?')
    if(document.documentElement.hasAttribute('data-beta'))el(zakres,'p','W analizie pliku sprawdzisz międzyczasy, wysokość i tętno, jeśli zegarek je zarejestrował.')
    el(zakres,'p','Po zapisie możesz ocenić bieg i zdecydować, czy pokazać komentarz trenerowi. Zdjęcie dodasz do wpisu w społeczności. Ręczny zapis nie obsługuje kalorii ani linku.')
@@ -449,31 +499,36 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    el(hero,'small',wynik?'Dzisiaj · zapisano':akcja==='Otwórz trening'?'Dzisiaj · w planie':'Dzisiaj')
    el(hero,'h2',tytul)
    const [pierwsza,...reszta]=opisDnia.split(' / ')
-   el(hero,'p',pierwsza)
+   const [dystans,...pierwszyEtap]=pierwsza.split(' · ')
+   const krotszy=reszta.length&&pierwszyEtap.length&&akcja==='Otwórz trening'
+   el(hero,'p',krotszy?dystans:pierwsza)
+   if(krotszy)reszta.unshift(pierwszyEtap.join(' · '))
    if(reszta.length){
      const etapy=rozwin(hero,'Przebieg treningu')
      for(const etap of reszta)el(etapy,'p',etap)
-     el(etapy,'small','Prognoza pogody na czas treningu jest niedostępna.','dr-pogoda')
    }
    const przyciski=el(hero,'div','','pf-today')
-   btn(przyciski,akcja,()=>{
+   const glowna=btn(przyciski,akcja,()=>{
      if(n===PLAN)root.pf.dzienNaStart=true
      if(wynik&&w?.dzien===dzien)root.pf.doWpisu={id:w.dostawca+'/'+w.id,analiza:true}
      return idz(n,n===PLAN?dzien:undefined)
    },'pf-primary')
-   if(poczatek)btn(przyciski,'Zapisz spacer',async()=>{
-     await idz(HIST)
-     const formularz=root.querySelector('[data-wpis="inny"]')
-     if(!formularz)return
-     const panel=formularz.parentElement.closest('details')
-     if(panel)panel.open=true
-     formularz.open=true
-     const rodzaj=formularz.querySelector('select')
-     rodzaj.value=wybor
-     rodzaj.dispatchEvent(new Event('change'))
-     formularz.querySelector('[data-pole=minuty]').focus()
-   })
-   else btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
+   if(poczatek){
+     glowna.classList.remove('pf-primary')
+     const spacer=btn(przyciski,'Zapisz spacer',async()=>{
+       await idz(HIST)
+       const formularz=root.querySelector('[data-wpis="inny"]')
+       if(!formularz)return
+       const panel=formularz.parentElement.closest('details')
+       if(panel)panel.open=true
+       formularz.open=true
+       const rodzaj=formularz.querySelector('select')
+       rodzaj.value='Spacer'
+       rodzaj.dispatchEvent(new Event('change'))
+       formularz.querySelector('[data-pole=minuty]').focus()
+     },'pf-primary')
+     przyciski.prepend(spacer)
+   }else btn(przyciski,'Forma i analiza',()=>idz('Forma i analiza'),'pf-forma')
    celZawodnika(a,widok)
    const celKm=widok.querySelector('.cel-tygodnia')
    if(poczatek){
@@ -498,10 +553,16 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
 
    const planJutra=kolejny?.jednostki.filter(j=>j.data===jutro)??[]
    const jutroTekst=!kolejny?'Sprawdź plan':planJutra.length?planJutra.map(j=>j.stan==='odpoczynek'?'Odpoczynek':opis(j).split(' · ').slice(0,2).join(' · ')).join(' + '):'Bez planu'
-   const jutroBtn=btn(widok,'Jutro · '+jutroTekst+' →',()=>{root.pf.dzienNaStart=true;return idz(PLAN,jutro)},'pf-next')
+   const jutroBtn=btn(widok,'',()=>{root.pf.dzienNaStart=true;return idz(PLAN,jutro)},'pf-next')
+   el(jutroBtn,'span','Jutro')
+   el(jutroBtn,'b',jutroTekst)
+   el(jutroBtn,'span','→').setAttribute('aria-hidden','true')
    if(['Wieczór','Noc'].includes(poraDnia(teraz().getTime()))||wynik)jutroBtn.classList.add('pf-evening')
    const inne=t.jednostki.filter(x=>x.data===dzien)
-   if(inne.length>1)for(const j of inne)el(hero,'p',opis(j)+' · '+j.stan)
+   if(inne.length>1){
+     const pozostale=rozwin(hero,'Plan dnia · '+inne.length+' jednostki')
+     for(const j of inne)el(pozostale,'p',[j.pora,opis(j),j.stan].filter(Boolean).join(' · '))
+   }
    grid.append(jutroBtn)
    const boczny=el(grid,'div','','pf-side')
    const w=tr?.wpisy[0]
@@ -528,7 +589,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        const pr=el(tydz,'progress');pr.max=a.cel;pr.value=Math.min(m,a.cel);pr.setAttribute('aria-label','Cel tygodniowy')
      }else el(tydz,'span',' · otwórz kalendarz')
    }
-   if(lacznie){
+   if(lacznie&&(!ruch||grupy.length>1)){
      const pas=el(tydz,'span','','dr-czas')
      for(const [typ,g] of grupy){
        const wiersz=el(pas,'span')
@@ -617,6 +678,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    }).catch(()=>{})
    const szybkie=el(widok,'div','','pf-links')
    btn(gora,'Dodaj aktywność',()=>dodaj(),'pf-add-link')
+   if(wynik)btn(szybkie,'Historia treningów',()=>idz(HIST))
    const przeniesiony=inne.find(x=>x.przesunieto)
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
@@ -627,14 +689,20 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  if(signal.aborted)return
  const punkt=powrotDoSekcji(kto)
  const powrot=punkt&&sekcje[punkt.nr]
- addEventListener('beforeunload',()=>{
+ const zachowajMiejsce=trwale=>{
    try{
-     sessionStorage.removeItem(kluczSekcji)
+     if(!trwale)sessionStorage.removeItem(kluczSekcji)
+     if(!prywatne())localStorage.removeItem(kluczSekcji)
      if(!kto||root.inert||root.querySelector('dialog[open]'))return
      const miejsce=pozycjaWidoku(root,stan())
-     if(miejsce.nr>=0)sessionStorage.setItem(kluczSekcji,JSON.stringify({...miejsce,kto,czas:Date.now()}))
+     if(miejsce.nr<0)return
+     if(!trwale)sessionStorage.setItem(kluczSekcji,JSON.stringify({...miejsce,kto,czas:Date.now()}))
+     if(prywatne())localStorage.setItem(kluczSekcji,JSON.stringify({...naUrzadzenie(miejsce),kto,czas:Date.now()}))
    }catch{}
- },{capture:true,signal})
+ }
+ addEventListener('beforeunload',()=>zachowajMiejsce(false),{capture:true,signal})
+ // Telefon zamyka aplikację bez ostrzeżenia. Ostatnia pewna chwila to schowanie jej z ekranu.
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')zachowajMiejsce(true)},{capture:true,signal})
  await root.pf.dom(doJa?'Ja':DOM)
  if(powrot)await sprawdzenieSzkicu
  if(!doJa&&!signal.aborted&&stan()===DOM&&trasy.includes(powrot)&&!root.querySelector('.pf-odzysk,.pf-niedokonczony,dialog[open]')){
@@ -660,7 +728,10 @@ export function zakladki(root,typ){
      if(typ===PLAN)b.dataset.plan=t===HIST?'historia':t==='Forma i analiza'?'analiza':'pelny'
      if(t===typ)b.setAttribute('aria-current','page')
    }
-   if(typ==='Starty')btn(w,'Medale i odznaki',()=>root.pf.idz('Odznaki'))
+   if(typ==='Starty'){
+     btn(w,'Medale i odznaki',()=>root.pf.idz('Odznaki'))
+     btn(w,'Kronika',()=>root.pf.idz('Kronika'))
+   }
    if(typ==='Cele')btn(w,'Moje starty',()=>root.pf.idz('Starty'))
    if(typ===HIST)btn(w,'Dodaj aktywność',()=>root.pf.dodaj())
    if(typ===HIST)btn(w,'Udostępnij trening',()=>{root.pf.udostepnij=true;root.pf.idz(LUDZIE)})
@@ -671,7 +742,10 @@ export function zakladki(root,typ){
      if(panel)panel.open=true
      cel(d)
    })
-   if(typ==='Miasto Dobra')btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
+   if(typ==='Miasto Dobra'){
+     btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
+     btn(w,'Medale i odznaki',()=>root.pf.idz('Odznaki'))
+   }
    if(typ===LUDZIE){
      btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
      btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
@@ -685,7 +759,7 @@ export function zakladki(root,typ){
    btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
  }
  else if(typ==='Odznaki'){
-   btn(w,'Moja historia',()=>root.pf.idz('Ja'))
+   btn(w,'Kronika',()=>root.pf.idz('Kronika'))
    btn(w,'Cele',()=>root.pf.idz('Cele'))
    btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
  }

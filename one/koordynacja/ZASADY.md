@@ -42,7 +42,7 @@ Brak któregokolwiek punktu oznacza odesłanie, a nie poprawianie za autora. Wyj
 ## Wydanie
 
 1. Integrator włącza zadania, podnosi `version` i `sequence` w `alpha/mobile/wydanie.json`, zapisuje commit. To jest zamrożony numer kandydata.
-2. Pełne próby na tym numerze: testy, 59 prób w oknie, przesunięte godziny, celowe usterki, Windows.
+2. Pełne próby na tym numerze: testy, wszystkie próby w oknie, przesunięte godziny, celowe usterki, Windows.
 3. Osobny commit wpisuje kandydata do `REJESTR-WYDAN.json`. Astra Cloud IV odbiera ten numer własnymi narzędziami.
 4. PASS od Astry IV: stan `dopuszczone`, pole `biezace`. BLOCK: stan `odrzucone`, a integrator otwiera zadania.
 5. Astra Lokalna uruchamia w Centrum to, co wskazuje `biezace`. Test na telefonach dotyczy tylko tego numeru.

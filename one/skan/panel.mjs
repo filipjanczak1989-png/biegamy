@@ -17,11 +17,32 @@ const przycisk=(r,t,f,k)=>{
 }
 const liczba=n=>Number(n.replace(',','.'))
 const zegar=n=>Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s'
+// Szukaj nachylenia długich linii tabeli. Pomijaj jednolite pasy i nagłówki.
+// Ograniczony koszt: 49 kierunków, co najwyżej 96 próbek na wiersz.
+export function skos(d,w,h){
+ const krok=Math.max(1,Math.ceil(w/96))
+ let najlepszy=0,maks=0
+ for(let k=-24;k<=24;k++){
+  const nachylenie=k/500
+  const pas=new Uint16Array(h)
+  for(let x=0;x<w;x+=krok){
+   const dy=Math.round((x-w/2)*nachylenie)
+   for(let y=3;y<h-3;y++){
+    const i=4*(y*w+x)
+    if(d[i]<216&&d[i]+22<Math.min(d[i-12*w],d[i+12*w]))pas[y-dy]++
+   }
+  }
+  let wynik=0
+  for(const n of pas)if(n*krok>w*.42)wynik+=n*n
+  if(wynik>maks){maks=wynik;najlepszy=nachylenie}
+ }
+ return najlepszy
+}
 export function wytnij({obraz,granice,uklad,naglowek}){
  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true})
  const [l,p,a,b]=granice.map(x=>+x.value/100)
  const w=obraz.width*(1-l-p),h=obraz.height*(1-a-b)
- const skala=Math.min(1.8,1300/w,2100/h)
+ const skala=Math.min(uklad?.value==='tabela'?2.8:1.8,1300/w,2100/h)
  c.width=Math.round(w*skala);c.height=Math.round(h*skala)
  g.fillStyle='white';g.fillRect(0,0,c.width,c.height)
  g.drawImage(obraz,obraz.width*l,obraz.height*a,w,h,0,0,c.width,c.height)
@@ -35,12 +56,26 @@ export function wytnij({obraz,granice,uklad,naglowek}){
  }
  // Usuwamy długie, cienkie separatory tylko w trybie wskazanym przez użytkownika.
  if(uklad?.value==='tabela'){
-  for(let y=0;y<c.height;y++){
-   let ile=0
-   const poczatek=y*c.width*4
-   for(let x=0;x<c.width;x++)if(d[poczatek+4*x]<210)ile++
-   if(ile>.64*c.width)d.fill(255,poczatek,poczatek+c.width*4)
+  const szer=c.width,wys=c.height,m=skos(d,szer,wys)
+  if(m){
+   const kopia=d.slice()
+   for(let x=0;x<szer;x++){
+    const dy=Math.round((x-szer/2)*m)
+    for(let y=0;y<wys;y++){
+     const i=4*(y*szer+x)
+     d[i]=d[i+1]=d[i+2]=y+dy<0||y+dy>=wys?255:kopia[i+4*dy*szer]
+    }
+   }
   }
+  const linie=[]
+  for(let y=0;y<wys;y++){
+   let ile=0
+   for(let x=0;x<szer;x++)if(d[4*(y*szer+x)]<223)ile++
+   if(ile>.54*szer)linie.push(y)
+  }
+  for(const y of linie)d.fill(255,Math.max(0,y-3)*szer*4,(y+4)*szer*4)
+  // Wzmocnij słabe znaki po kompresji JPEG.
+  for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=(d[i]-160)*1.6+160
  }
  g.putImageData(pix,0,0)
  if(uklad?.value!=='kolumny')return c
@@ -75,7 +110,7 @@ export function panel(root,przenies,inne=false){
   window.addEventListener('pagehide',wyczysc,{signal:stop.signal})
   window.addEventListener('one-przed-aktualizacja',e=>{e.preventDefault();e.powod='podgląd OCR'},{signal:stop.signal})
   for(const n of ['one-wyjscie','one-wygasla'])window.addEventListener(n,wyczysc,{signal:stop.signal})
-  dodaj(blok,'strong','Skan treningu · laboratorium')
+  dodaj(blok,'strong','Skan treningu')
   dodaj(blok,'p','Odczyt w tej przeglądarce. Obrazy nie są wysyłane. Przytnij mapę i dane osobiste przed odczytem.')
   const wybor=dodaj(blok,'fieldset')
   const strefa=dodaj(wybor,'label','Wybierz, przeciągnij lub wklej do tego pola do 5 obrazów jednego treningu.','skan-drop')
@@ -193,7 +228,7 @@ export function panel(root,przenies,inne=false){
     }
     if(!Object.keys(dane).length){status.textContent='Nie rozpoznano danych. Przytnij obraz lub wpisz trening ręcznie.';return}
     if(uwagi.length)dodaj(wynik,'p',uwagi.join('\n'),'skan-blad')
-    dodaj(wynik,'p',inne?'Do zwykłego wpisu ręcznego trafią rodzaj, data, pełne minuty i ewentualnie dystans do 0,001 km. Ten wpis nie zachowuje oznaczenia OCR. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans i czas całkowity. Pozostałe odczyty służą tylko do porównania.')
+    dodaj(wynik,'p',inne?'Do zwykłego wpisu ręcznego trafią rodzaj, data, pełne minuty i ewentualnie dystans do 0,001 km. Ten wpis nie zachowuje oznaczenia OCR. Pozostałe wartości są tylko do porównania.':'Do formularza biegu trafią data, start, dystans, czas całkowity i czas w ruchu, jeśli jest na obrazie. Pozostałe odczyty służą tylko do porównania.')
     const instrukcja=dodaj(wynik,'p','Porównaj każdy odczyt z obrazem. Jeśli dane dotyczą różnych aktywności, anuluj skan. Czas podaj w sekundach.')
     instrukcja.className='skan-blad'
     const stany={},wejscia={},obowiazkowe=inne?['sport','dzien','czas']:['sport','dzien','start','km','czas']

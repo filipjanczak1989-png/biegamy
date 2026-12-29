@@ -7,6 +7,25 @@ const hex=b=>Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).joi
 const bytes=s=>Uint8Array.from(s.match(/../g),p=>parseInt(p,16))
 const grupa='one-szkic-1-'
 const limit=48*3600000
+const naDysku=store=>!!globalThis.window&&store===globalThis.localStorage
+const trwale=async fn=>(await import('/bez-internetu.mjs')).transakcjaKopii(fn)
+const zgodnyStan=async store=>{
+  if(naDysku(store))await trwale()
+}
+function utrwal(store,id,bylo,zapis){
+  if(store.getItem(id)!==bylo)throw Error('Konflikt')
+  if(!naDysku(store)){
+    if(zapis===null)store.removeItem(id)
+    else store.setItem(id,zapis)
+    return
+  }
+  return trwale(stan=>{
+    if(stan.wspolne)throw Error('Wspólne')
+    if((stan.kopie[id]??null)!==bylo)throw Error('Konflikt')
+    if(zapis===null)delete stan.kopie[id]
+    else stan.kopie[id]=zapis
+  })
+}
 const WSPOLNE='one-wspolne-urzadzenie'
 export const wspolne=store=>{try{return (store??localStorage).getItem(WSPOLNE)==='1'}catch{return false}}
 export function kontekst(k){
@@ -27,6 +46,32 @@ export async function miejsca(kod,owner,store){
   const id=await stale(kod,owner)
   return Object.keys(store).filter(k=>k===id||k.startsWith(id+'-')).sort((a,b)=>doKiedyKopia(store,b)-doKiedyKopia(store,a))
 }
+// RC3-03 • wyłącznie surowe pola edytora. Nie odczytujemy DOM ani opisów.
+const rodzaje=['powtorzenie','przerwa','miedzyczas']
+function cyfry(x,n){
+  if(typeof x!=='string'||x.length>n||!/^[0-9]*$/.test(x))throw Error('Liczba')
+  return x
+}
+function zegar(x){
+  if(typeof x!=='string'||!/^([0-9]{0,4}:){0,2}[0-9]{0,4}$/.test(x)||x.length>10)throw Error('Czas odcinka')
+  return x
+}
+// Wersja 2 dokłada czas w ruchu. Bez niego zapis zostaje w wersji 1, którą zna także poprzednie wydanie.
+export function zapakujOdcinki({tempo='',ruch='',wiersze}){
+  if(!Array.isArray(wiersze)||wiersze.length>100)throw Error('Lista odcinków')
+  return JSON.stringify([ruch?2:1,zegar(tempo),wiersze.map(({rodzajOdcinka,ile,metry,czas})=>{
+    const i=rodzaje.indexOf(rodzajOdcinka)
+    if(i<0||i===2&&ile!=='1')throw Error('Rodzaj odcinka')
+    return [i,cyfry(ile,3),cyfry(metry,8),zegar(czas)]
+  }),...(ruch?[zegar(ruch)]:[])])
+}
+export function rozpakujOdcinki(s){
+  const [v,tempo,lista,ruch='']=JSON.parse(s)
+  if(![1,2].includes(v)||!Array.isArray(lista)||lista.length>100)throw Error('Wersja odcinków')
+  const dane={tempo,...(ruch?{ruch}:{}),wiersze:lista.map(([i,ile,metry,czas])=>({rodzajOdcinka:rodzaje[i],ile,metry,czas}))}
+  if(zapakujOdcinki(dane)!==s)throw Error('Format odcinków')
+  return dane
+}
 export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
   const s=czystyKod(kod)
   const additionalData=enc.encode(owner)
@@ -36,6 +81,7 @@ export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
   return {
     id,istnieje:()=>!!poprzedni,
     async zapisz(pola){
+      if(pola.length===11)rozpakujOdcinki(pola[10])
       const iv=crypto.getRandomValues(new Uint8Array(12))
       const doKiedy=czas()+limit
       const tekst=enc.encode(JSON.stringify({pola,doKiedy}))
@@ -44,7 +90,8 @@ export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
       if(wspolne(store))throw Error('Wspólne')
       if(store.getItem(id)!==poprzedni)throw Error('Konflikt')
       const zapis=JSON.stringify({iv:hex(iv),dane:hex(dane),doKiedy})
-      store.setItem(id,zapis)
+      if(zapis.length>24000)throw Error('Rozmiar kopii')
+      await utrwal(store,id,poprzedni,zapis)
       poprzedni=zapis
     },
     async czytaj(){
@@ -52,12 +99,14 @@ export async function sejf(kod,owner,store,czas=Date.now,miejsce=null){
       const r=JSON.parse(poprzedni)
       const tekst=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(r.iv),additionalData},key,bytes(r.dane))
       const {pola,doKiedy}=JSON.parse(new TextDecoder().decode(tekst))
-      if(doKiedy<=czas()||doKiedy!==r.doKiedy||!Array.isArray(pola)||pola.length<6||pola.length>7||pola.some(x=>typeof x!=='string'))throw Error('Nieaktualne')
+      if(doKiedy<=czas()||doKiedy!==r.doKiedy||!Array.isArray(pola)||pola.length<6||pola.length>11||pola.some(x=>typeof x!=='string'))throw Error('Nieaktualne')
+      if(pola.length===11)rozpakujOdcinki(pola[10])
       return pola
     },
     usun(){
       if(poprzedni!==store.getItem(id))throw Error('Konflikt')
-      store.removeItem(id)
+      const trwa=utrwal(store,id,poprzedni,null)
+      if(trwa)return trwa.then(()=>{poprzedni=null})
       poprzedni=null
     }
   }
@@ -74,13 +123,14 @@ const opisPol=([data,,dystans,min])=>[Number(dystans)?Number(dystans).toLocaleSt
 let zapamietany=null
 const bezSieci=e=>['TypeError','TimeoutError','AbortError'].includes(e?.name)||/^50[234]$/.test(e?.message)
 async function pobierz(api){
-  const kto=api.kto?.()??null,owner=kontekst(await api('kontekst')),dane=await api('kluczSzkicu')
+  const kto=api.kto?.()??null,k=await api('kontekst'),owner=kontekst(k),dane=await api('kluczSzkicu')
   if(dane.owner!==owner||(api.kto?.()??null)!==kto)throw Error('Inne konto')
-  return {kto,owner,kod:dane.kod}
+  return {kto,owner,kod:dane.kod,ocena:k.zdrowie?.odczucia===true||(!k.zdrowie&&!!globalThis.document?.documentElement?.dataset?.director)}
 }
 const moj=api=>zapamietany&&zapamietany.kto!==null&&zapamietany.kto===(api.kto?.()??null)?zapamietany:null
 export function zapomnijOchrone(){zapamietany=null}
 export async function przygotujOchrone(api){
+  try{if(globalThis.window)await zgodnyStan(localStorage)}catch{return false}
   if(wspolne()||!globalThis.navigator?.locks||!globalThis.crypto?.subtle)return false
   if(moj(api))return true
   try{zapamietany=await pobierz(api)}catch(e){if(!bezSieci(e))zapamietany=null}
@@ -95,7 +145,34 @@ async function mojaKopia(api,store=localStorage){
     k=moj(api)
     if(!k)throw e
   }
-  return {owner:k.owner,otworz:id=>sejf(k.kod,k.owner,store,Date.now,id),miejsca:()=>miejsca(k.kod,k.owner,store),stale:await stale(k.kod,k.owner)}
+  await zgodnyStan(store)
+  if(wspolne(store))throw Error('Wspólne')
+  if(!k.ocena&&naDysku(store))await usunOdczucia(k,store)
+  return {ocena:k.ocena,owner:k.owner,otworz:id=>sejf(k.kod,k.owner,store,Date.now,id),miejsca:()=>miejsca(k.kod,k.owner,store),stale:await stale(k.kod,k.owner)}
+}
+// Po odmowie usuwamy wyłącznie odczucia właściciela, także z porzuconych kart.
+async function usunOdczucia(k,store){
+  // Aktywny formularz zapisuje swoją zmianę sam, ze swoim numerem wersji.
+  const kopie={miejsca:()=>miejsca(k.kod,k.owner,store)}
+  for(const id of await porzucone(kopie)){
+    const cel=await sejf(k.kod,k.owner,store,Date.now,id)
+    let dane
+    try{dane=await cel.czytaj()}catch{continue}
+    if(dane[7]||dane[8]){
+      dane[7]=dane[8]=''
+      await cel.zapisz(dane)
+    }
+  }
+}
+if(globalThis.window&&globalThis.BroadcastChannel){
+  const kanal=new BroadcastChannel('one-odczucia')
+  kanal.onmessage=async e=>{
+    const k=zapamietany
+    if(!k||e.data!==JSON.parse(k.owner)[2])return
+    k.ocena=false
+    for(const ref of zywe)formularze.get(ref.deref())?.(false,true)
+    try{await usunOdczucia(k,localStorage)}catch{} // ponowienie przy logowaniu
+  }
 }
 // Kto trzyma miejsce: otwarty formularz ma na nie zamek przeglądarki, więc inna karta ani nie nadpisze jego kopii, ani nie zaproponuje jej jako
 // porzuconej. Zamek znika razem z kartą. Formularz zamknięty w tej samej karcie oddaje miejsce następnemu od razu, a innym kartom po chwili.
@@ -134,6 +211,9 @@ const ZAMEK='one-szkice'
 const usunKopie=store=>{for(const k of Object.keys(store))if(k.startsWith(grupa))store.removeItem(k)}
 export const oznaczWspolne=(wlacz,store=localStorage,zamki=globalThis.navigator?.locks)=>{
   const zrob=()=>{
+    if(naDysku(store))return trwale(stan=>{stan.wspolne=wlacz}).then(()=>{
+      if(wlacz)zapamietany=null
+    })
     if(!wlacz)return store.removeItem(WSPOLNE)
     store.setItem(WSPOLNE,'1')
     usunKopie(store)
@@ -161,6 +241,7 @@ globalThis.addEventListener?.('one-wygasla',zapomnijOchrone)
 // Ekran Dzisiaj pyta, czy ta osoba ma niedokończony bieg. Bez żadnej kopii na urządzeniu nie pyta nawet serwera.
 export async function niedokonczony(api,store=localStorage){
   try{
+    await zgodnyStan(store)
     sprzataj(store)
     if(wspolne(store)||!jakas(store))return null
     const kopie=await mojaKopia(api,store)
@@ -169,7 +250,17 @@ export async function niedokonczony(api,store=localStorage){
   }catch{return null}
 }
 // Zwraca funkcję, która po potwierdzonym zapisie usuwa kopię.
-export function szkic(pole,pola,api){
+export function szkic(pole,pola,api,seria=null){
+  const sesja=api.kto?.()
+  const aktualna=()=>api.kto?.()===sesja
+  function zgoda(tak){
+    if(!pola[7])return
+    for(const f of [pola[7],pola[8]]){
+      f.disabled=!tak
+      if(!tak)f.value=''
+    }
+    pola[7].closest('details').hidden=!tak
+  }
   const box=document.createElement('section')
   box.className='alpha-szkic'
   const odzysk=document.createElement('div')
@@ -188,7 +279,17 @@ export function szkic(pole,pola,api){
   try{sprzataj(localStorage)}catch{}
   let skrytka=null,czeka=null,kolejka=Promise.resolve(),numer=0,zmiana=false,ladowanie=null,nieudane=-Infinity
   const serial=(cel,fn)=>navigator.locks?navigator.locks.request(ZAMEK,{mode:'shared'},()=>navigator.locks.request(cel.id,fn)):fn()
-  const wartosc=f=>f.type==='checkbox'?f.checked?'tak':'nie':f.value,odczyt=()=>pola.map(wartosc)
+  const wartosc=f=>f.type==='checkbox'?f.checked?'tak':'nie':f.value,odczyt=()=>{
+    const dane=pola.map(wartosc)
+    if(seria){
+      const stan=seria.odczytaj()
+      if(stan.tempo||stan.ruch||stan.wiersze.length){
+        if(dane.length!==10)throw Error('Niepełny formularz')
+        dane.push(zapakujOdcinki(stan))
+      }
+    }
+    return dane.slice(7).some(Boolean)?dane:dane.slice(0,7)
+  }
   const info=(t,kopia=false)=>{komunikat.textContent=t;pole.dataset.kopia=kopia?'tak':'nie'}
   const utrata=e=>e?.message==='Wspólne'?bezKopii():info(e?.message==='Konflikt'?'Ten wpis zmienia też inna karta. Dokończ go w jednej z nich.':'Nie udało się zachować kopii na telefonie. Nie zamykaj tego formularza przed zapisem.')
   function pokazOpcje(){
@@ -206,7 +307,13 @@ export function szkic(pole,pola,api){
     info(BEZ_KOPII)
   }
   // Także formularz schowany po utracie sieci: nie ma go wtedy na stronie, a nadal twierdziłby, że kopia istnieje.
-  formularze.set(pole,wlaczone=>{
+  formularze.set(pole,(wlaczone,cofnieto)=>{
+    if(cofnieto){
+      zgoda(false)
+      if(czeka?.pola.length>=9)czeka.pola[7]=czeka.pola[8]=''
+      if(pola[7]&&zmiana)pola[7].dispatchEvent(new Event('input',{bubbles:true}))
+      return
+    }
     if(wlaczone)return bezKopii()
     ladowanie=null
     pokazOpcje()
@@ -217,6 +324,7 @@ export function szkic(pole,pola,api){
   function zapisz(){
     if(!skrytka)return
     const cel=skrytka,n=++numer
+    info('Zachowuję zmiany…')
     kolejka=kolejka.then(async()=>{
       if(n!==numer||skrytka!==cel)return
       // Formularz wrócił na stronę po przerwie, a jego miejsce zajęła w tym czasie inna karta: dostaje nowe, a tamta kopia zostaje.
@@ -224,7 +332,10 @@ export function szkic(pole,pola,api){
         skrytka=await noweMiejsce(await mojaKopia(api),false)
         return zapisz()
       }
-      await serial(cel,()=>cel.zapisz(odczyt()))
+      await serial(cel,async()=>{
+        if(n!==numer||!aktualna()||skrytka!==cel)return
+        await cel.zapisz(odczyt())
+      })
       if(n===numer)info('Zachowane na tym urządzeniu. W dzienniku będzie po zapisaniu.',true)
     }).catch(utrata)
   }
@@ -257,8 +368,10 @@ export function szkic(pole,pola,api){
     if(wspolne())return info(BEZ_KOPII)
     if(!navigator.locks||!globalThis.crypto?.subtle)throw Error('Bez szyfrowania')
     const kopie=await mojaKopia(api)
-    if(!pole.isConnected||wspolne())return
+    if(!pole.isConnected||wspolne()||!aktualna())return
+    zgoda(kopie.ocena)
     await zaproponuj(kopie)
+    if(!aktualna()||wspolne())return
     // Nowy wpis ma własne miejsce, więc nie czeka na decyzję o poprzednim i go nie zastąpi.
     skrytka??=await noweMiejsce(kopie,!czeka)
     if(zmiana)zapisz()
@@ -267,10 +380,20 @@ export function szkic(pole,pola,api){
   async function wczytaj(){
     const c=czeka
     if(!c)return
+    if(c.pola.length===11&&!seria)return info('Ten szkic zawiera odcinki. Otwórz go w wersji obsługującej ich odzyskanie.')
     // Dostęp sprawdzamy jeszcze raz: między otwarciem formularza a kliknięciem mogło zmienić się konto.
     const kopie=await mojaKopia(api)
     if(!(await kopie.miejsca()).includes(c.cel.id)||!pole.isConnected)throw Error('Inne konto')
     if(!await zajmij(c.cel.id,pole))throw Error('Inna karta')
+    if(!aktualna()||wspolne()||c!==czeka||!pole.isConnected)throw Error('Inne konto')
+    zgoda(kopie.ocena)
+    if(!kopie.ocena&&c.pola.length>=9&&(c.pola[7]||c.pola[8])){
+      c.pola[7]=c.pola[8]=''
+      await serial(c.cel,()=>c.cel.zapisz(c.pola))
+    }
+    if(!aktualna()||wspolne())throw Error('Inne konto')
+    const odcinki=c.pola.length===11?rozpakujOdcinki(c.pola[10]):{tempo:'',wiersze:[]}
+    seria?.przywroc(odcinki)
     c.pola.slice(0,pola.length).forEach((v,i)=>{if(pola[i].type==='checkbox')pola[i].checked=v==='tak';else pola[i].value=v})
     const moje=skrytka
     numer++
@@ -279,10 +402,11 @@ export function szkic(pole,pola,api){
       if(moje.istnieje())await serial(moje,()=>moje.usun()).catch(()=>{})
       oddaj(moje.id)
     }
-    pola[1].dispatchEvent(new Event('input',{bubbles:true}))
     skrytka=c.cel
+    pola[2].dispatchEvent(new Event('input',{bubbles:true}))
     czeka=null
     odzysk.hidden=true
+    await kolejka
     info('Bieg przywrócony. Sprawdź pola i zapisz.',true)
   }
   przywroc.onclick=async()=>{
@@ -319,12 +443,15 @@ export function szkic(pole,pola,api){
     info(wlacz?BEZ_KOPII:'')
     if(!wlacz)przygotuj()
   }
-  pole.addEventListener('input',e=>{
-    if(!pola.includes(e.target))return
+  // Edytor wysyła zdarzenie po edycji, dodaniu, usunięciu lub przestawieniu wiersza.
+  if(seria)pole.addEventListener('one-zmiana-odcinkow',zmieniono)
+  pole.addEventListener('input',e=>{if(pola.includes(e.target))zmieniono()})
+  function zmieniono(){
+    if(!aktualna())return
     zmiana=true
     if(skrytka)zapisz()
     else przygotuj()
-  })
+  }
   if(pole.closest('dialog')||pole.open)przygotuj()
   else pole.addEventListener('toggle',()=>{if(pole.open)przygotuj()})
   return async()=>{

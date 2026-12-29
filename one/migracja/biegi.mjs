@@ -177,6 +177,8 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
     if(!poprawiony(wersje)||jak(x)||!dystans&&!wersje.some(v=>v.czas!==x.czas))continue
     zmiana(wersje.some(v=>v!==x&&(jak(v)||!!t.polaczone&&tenSamDystans(v,t.polaczone[0]))))
   }
+  // Zapisy, o których sam zawodnik powiedział, że powtarzają inny bieg.
+  w.potwierdzone=w.ukryte.filter(id=>odp.odpada(kontoOsoby.get(stare.get(id).athlete_id),['stary/'+id]))
   return w
 }
 

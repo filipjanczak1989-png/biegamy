@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.3.3",
-  "sequence": 12,
+  "version": "1.3.4",
+  "sequence": 13,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,9 +13,9 @@
     "migration": "none"
   },
   "changes": [
-    "Po odświeżeniu wracasz do tego samego ekranu, a ekran na komputerze nie gaśnie, gdy zasłoni go inne okno.",
-    "Przy biegu wpiszesz tempo albo czas, a resztę obliczę. Zapiszesz też odcinki i start treningowy.",
-    "Rekordy, prognozy i tempo są takie same w każdym miejscu. Bieżnia stoi osobno.",
-    "W kalendarzu zawodnika i zespołu widać to, co naprawdę zrobiono, także poza planem."
+    "Wiesław w nagłej sytuacji najpierw kieruje po pomoc i nie wraca do treningu, dopóki sprawa nie jest wyjaśniona.",
+    "Gdy zniknie zasięg, dalej widzisz ostatni ekran. Niedokończony bieg pamięta też tempo, odcinki i czas w ruchu.",
+    "Po ponownym otwarciu aplikacji wracasz do tego samego miejsca w dzienniku.",
+    "Trening dodasz ze zdjęcia ekranu zegarka, gdy komputer z One ma zainstalowany skaner. Obraz nie opuszcza urządzenia."
   ]
 }

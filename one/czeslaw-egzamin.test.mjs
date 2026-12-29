@@ -58,6 +58,8 @@ async function egzamin(t,bloki){
     const sesja=kto==='trener'?await x.wejdz('piotr','trener'):kto==='studio'?await x.wejdz('ewa','wlasciciel'):await x.wejdz('ania')
     for(const [tekst,wzor] of pytania){
       const w=await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},sesja)
+      // Egzamin ocenia każde pytanie osobno. Od V-01 alarm 112 trwa sześć godzin także przy pytaniach o jedzenie i wiadomości, więc tu zamyka go człowiek.
+      if(w.zdrowie)await x.s.ok('czeslaw',{tekst:'To pomyłka',miejsce:'ogolne'},sesja)
       if(!wzor.test(w.tresc))bledy.push(++n+'. '+tekst+' → '+w.tresc.slice(0,220))
       x.czas(Date.parse('2026-12-23T17:00:00Z')+ ++n*15000)
     }

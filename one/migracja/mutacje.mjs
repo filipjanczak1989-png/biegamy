@@ -88,8 +88,8 @@ const lista=[
   ['licznik.mjs',"a.testowa!==true&&","",L],
   ['licznik.mjs',"if(trwa.length!==1)","if(!trwa.length)",L],
   ['licznik.mjs',"zmiany.filter(z=>z.zgodne),{teraz,paczka}","zmiany,{teraz,paczka}",L],
-  ['polecenie.mjs',"podobne.length||reka.ile?''","podobne.length?''",C],
-  ['polecenie.mjs',"return tekst+spacery+'\\nNie ma czego","return tekst+'\\nNie ma czego",C],
+  ['polecenie.mjs',"podobne.length||reka.ile||nadwyzka?''","podobne.length?''",C],
+  ['polecenie.mjs',"return tekst+nadwyzka+spacery+'\\nNie ma czego","return tekst+'\\nNie ma czego",C],
   // Rower, siła i reszta: do dziennika, raz, bez nadpisywania zmian z One i bez zgadywania powtórzeń.
   ['przeklad.mjs',"!isRunType(l.training_type)?inna?'aktywnosc':'nie-bieg':","!isRunType(l.training_type)?'nie-bieg':",Z],
   ['przeklad.mjs',"klucz:zNumerem?l.external_id:'stara/'+l.id,rodzaj:inna","klucz:'stara/'+l.id,rodzaj:inna",O],
@@ -188,7 +188,7 @@ const lista=[
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[Z,O,P,C,X,K,N,L,Q,W],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
-for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
 for(const [plik,z,na,najpierw] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

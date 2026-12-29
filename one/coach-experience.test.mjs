@@ -6,7 +6,7 @@ import {skaluj} from './warsztat.mjs'
 
 test('Plan i wykonanie mają oddzielne jednostki i znaki różnic',()=>{
   const j={typ:'Bieg',stan:'wykonany',metry:8000,sekundy:2700}
-  assert.deepEqual(opisJednostki({...j,zrobione:{metry:5000,sekundy:1800}}),['Plan · 8 km · 45:00','Wykonano · 5 km · 30:00','Dystans −3 km','Czas −15:00'])
+  assert.deepEqual(opisJednostki({...j,zrobione:{metry:5000,sekundy:1800}}),['Plan · 8 km · 45:00','Wykonano częściowo · 5 km · 30:00','Dystans −3 km','Czas −15:00'])
   assert.deepEqual(opisJednostki({...j,zrobione:{metry:9250,sekundy:2800}}).slice(2),['Dystans +1,25 km','Czas +1:40'])
   assert.equal(opisJednostki({...j,zrobione:{sekundy:2700}}).at(-1),'Dystans · brak danych')
   assert.equal(opisJednostki(j).at(-1),'Wykonano · brak pomiaru')

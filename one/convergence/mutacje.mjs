@@ -590,7 +590,7 @@ const lista=[
   ["../bramka-fit.mjs","czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&","czas<=172800&&",M],
   ["../bramka-fit.mjs","q.potwierdzam===true&&[undefined,true].includes(osobny))","[undefined,true].includes(osobny))",M],
   ["../bramka-fit.mjs","q.potwierdzam===true&&[undefined,true].includes(osobny))","q.potwierdzam===true)",'rc3-dziennik.test.mjs'],
-  ["../bramka-fit.mjs","      if(znany){\n        if(seria)wymagaj(JSON.stringify(znany.wersje.at(-1).odcinkiReczne)===JSON.stringify(seria),409)\n        wymagaj(znany.wersje.at(-1).aktywny,409)\n        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'","      if(znany)return {id,powtorzenie:true}\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'",'ra3-tydzien.test.mjs'],
+  ["../bramka-fit.mjs","      if(znany){\n        if(ruch!==null)wymagaj(znany.wersje.at(-1).ruch===ruch,409)\n        if(seria)wymagaj(JSON.stringify(znany.wersje.at(-1).odcinkiReczne)===JSON.stringify(seria),409)\n        wymagaj(znany.wersje.at(-1).aktywny,409)\n        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'","      if(znany)return {id,powtorzenie:true}\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'",'ra3-tydzien.test.mjs'],
   ["../bramka-fit.mjs","        return {id,powtorzenie:true}\n      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'","        return {id,powtorzenie:true}\n      }\n      zapisz(k,{...w,nazwa:'',odbiorca",M],
   ["../bramka-fit.mjs","      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())\n","",M],
   ["../terminy.mjs","w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')","w.typ,w.metry,czasPlanu(w)].join('/')",M],
@@ -671,7 +671,7 @@ const zakresy=process.argv[2]?.split(',').map(z=>z.split('-').map(Number))??[[1,
 const wybrane=lista.map((m,i)=>[i+1,m]).filter(([nr])=>zakresy.some(([od,po=od])=>nr>=od&&nr<=po))
 const adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 // Zestaw musi przejść bez zmian. Inaczej każda mutacja wyglądałaby na wykrytą.
-for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
 for(const [nr,[plik,z,na,najpierw=R]] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')

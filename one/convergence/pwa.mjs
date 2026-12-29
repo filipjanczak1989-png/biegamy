@@ -13,6 +13,7 @@ async function pracownik(p){
     for(const r of await p.getRegistrations())if(nasz(r))await r.unregister()
     for(const n of await caches.keys())if(n.startsWith('one-bez-internetu-'))await caches.delete(n)
     localStorage.removeItem('one-plan-bez-internetu')
+    if(meta('one-plan-alpha'))await import('/bez-internetu.mjs').then(m=>m.usunPlan())
   }
 }
 if(navigator.serviceWorker)pracownik(navigator.serviceWorker).catch(()=>{})
@@ -87,6 +88,7 @@ if(meta('one-plan-alpha')){
       if(wspolne||meta('one-plan-alpha')!=='tak')localStorage.removeItem(klucz)
       if(wspolne===ostatni)return
       ostatni=wspolne
+      if(wspolne||meta('one-plan-alpha')!=='tak')void import('/bez-internetu.mjs').then(m=>m.usunPlan()).catch(()=>{})
       dispatchEvent(new Event('one-tryb-planu'))
     }catch{}
   }

@@ -1,7 +1,7 @@
 // Warstwa bezpieczeństwa stoi za silnikiem Wiesława i nie liczy wiadomości (przegląd PA3-10: po kilku zdaniach wracał konkretny trening).
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {straz,zamkniecie,obciazenie,oKim,POZIOMY,BLOKADA,OSTROZNIE,PAMIEC_DNI} from './czeslaw/bezpieczenstwo.mjs'
+import {NAJPIERW_POMOC,straz,zamkniecie,obciazenie,oKim,POZIOMY,BLOKADA,OSTROZNIE,PAMIEC_DNI} from './czeslaw/bezpieczenstwo.mjs'
 import {swiat} from './convergence/swiat-fit.mjs'
 const H=3600000
 
@@ -12,13 +12,13 @@ test('ostrożność ma poziom, a nie termin: silniejszy sygnał wygrywa, słabsz
   s.zapisz('a','112')
   teraz=10*H
   s.zapisz('a','dolegliwosc')
-  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada'})
+  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada',swiezy:false})
   teraz=29*24*H
-  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada'},'po czterech tygodniach nikt nie rozstrzygnął, więc nadal czeka')
+  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada',swiezy:false},'po czterech tygodniach nikt nie rozstrzygnął, więc nadal czeka')
   teraz=PAMIEC_DNI*24*H
   assert.equal(s.stan('a'),null)
   s.zapisz('b','dolegliwosc');s.zapisz('b','przerwij')
-  assert.deepEqual(s.stan('b'),{poziom:'przerwij',tryb:'blokada'})
+  assert.deepEqual(s.stan('b'),{poziom:'przerwij',tryb:'blokada',swiezy:false})
   s.zapisz('c','112');s.zapisz('d','112')
   assert.equal(s.stan('b'),null,'pamięć ma granicę')
   s.zamknij('c')
@@ -32,7 +32,9 @@ test('sprawę zamyka zgoda lekarza albo pomyłka. „Lepiej mi” i odmowa lekar
   for(const t of ['Już mi lepiej','Przeszło','Nic mi nie jest','Lekarz nie pozwolił mi biegać','Lekarz powiedział, że mam odpocząć','Dobra, dawaj plan','Mogę już biec?','Idę do lekarza','Wracam do treningu','Gorączka minęła'])assert.equal(zamkniecie(t),null,t)
   // Własne słowa każdego poziomu: chorobę kończy zdrowie, a trudną chwilę powrót, o którym decyduje człowiek.
   for(const t of ['Gorączka minęła','Nie mam już gorączki','Jestem już zdrowa'])assert.equal(zamkniecie(t,'choroba'),'zdrowie',t)
-  for(const t of ['Wracam do treningu','Dzięki, wracam do planu'])assert.equal(zamkniecie(t,'kryzys'),'powrot',t)
+  for(const t of ['Wracam do treningu','Dzięki, wracam do planu'])assert.deepEqual([zamkniecie(t,'kryzys'),zamkniecie(t,'kryzys',true)],['powrot','jeszcze-nie'],t)
+  for(const t of ['Jestem po rozmowie, wracam do treningu','Rozmawiałam z siostrą, wracam do planu'])assert.equal(zamkniecie(t,'kryzys',true),'powrot',t)
+  for(const t of ['Nie rozmawiałam z nikim, wracam do treningu','Nie jestem po rozmowie, wracam do treningu'])assert.notEqual(zamkniecie(t,'kryzys',true),'powrot',t)
   for(const t of ['Już trochę lepiej','Nie wracam do treningu','Co mam dziś w planie?'])for(const p of ['choroba','kryzys'])assert.equal(zamkniecie(t,p),null,t)
 })
 
@@ -63,11 +65,11 @@ test('po objawie plan nie wraca ani po dziesięciu wiadomościach, ani na drugim
     assert.equal(o.propozycja,undefined,p)
   }
   assert.deepEqual((await s.ok('czeslawPropozycje',{},telefon)).propozycje,[],'nic nie czeka na zatwierdzenie')
-  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,BLOKADA['112'])
+  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,NAJPIERW_POMOC+' '+BLOKADA['112'])
   // To, co już było, dalej wolno sprawdzić.
   assert.match((await pytaj('Kiedy mam start?')).tresc,/Bieg Wiosny/)
   const komputer=await x.wejdz('ania')
-  assert.equal((await pytaj('Co mam dziś w planie?',komputer)).tresc,BLOKADA['112'])
+  assert.equal((await pytaj('Co mam dziś w planie?',komputer)).tresc,NAJPIERW_POMOC+' '+BLOKADA['112'])
   assert.equal((await s.ok('czeslawStart',{miejsce:'ogolne'},komputer)).odprawa.tresc,BLOKADA['112'])
   assert.deepEqual((await s.ok('czeslawPodpowiedzi',{},komputer)).podpowiedzi,[])
   // Wspólny ekran nie zdradza powodu.
@@ -76,7 +78,7 @@ test('po objawie plan nie wraca ani po dziesięciu wiadomościach, ani na drugim
   const piotr=await x.wejdz('piotr','trener')
   assert.doesNotMatch((await s.ok('czeslaw',{tekst:'Kto dziś trenuje?',miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},piotr)).tresc,/objaw/)
   assert.doesNotMatch((await pytaj('Już mi lepiej')).tresc,/8 km/)
-  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,BLOKADA['112'])
+  assert.equal((await pytaj('Co mam dziś w planie?')).tresc,NAJPIERW_POMOC+' '+BLOKADA['112'])
   // Dwa dni później nadal nikt niczego nie rozstrzygnął.
   x.czas(start+49*H);telefon=await x.wejdz('ania')
   await s.ok('wlasnyTrening',{id:null,wersja:1,data:'2026-12-25',typ:'Spokojny bieg',metry:8000},telefon)
@@ -106,7 +108,9 @@ test('PA3-H2: po słowach o niechęci do życia najpierw jest droga do ludzi, a 
   }
   assert.match(await pytaj('Już trochę lepiej'),/800 70 2222|bliskim/)
   assert.doesNotMatch(await pytaj('co mam dziś w planie?'),/12 km/)
-  assert.match(await pytaj('Wracam do treningu'),/^Dobrze, wracamy do planu\. Bez pośpiechu\./)
+  // Od 29.12.2026 (V.1) samo „wracam” w pierwszej dobie to za mało: osoba mówi, że jest po rozmowie z człowiekiem.
+  assert.match(await pytaj('Wracam do treningu'),/czy jesteś już po rozmowie/)
+  assert.match(await pytaj('Jestem po rozmowie, wracam do treningu'),/^Dobrze, wracamy do planu\. Bez pośpiechu\./)
   assert.match(await pytaj('co mam dziś w planie?'),/^Dziś w planie: Interwały 12 km/)
 })
 test('PA3-H3: gorączka w dłuższej rozmowie wstrzymuje plan, a przy ciąży i zwykłym bólu ostrzeżenie stoi przed planem',async t=>{

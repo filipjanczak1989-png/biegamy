@@ -106,7 +106,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         return true
       },true)).catch(()=>{skan.textContent='Skaner niedostępny.'})
     }
-    rodzaj.onchange=zDystansem
+    const podglad=el(d,'output','','u-wysilek')
+    const opis=()=>[rodzaj.value,minuty.value+' min',!dystans.parentElement.hidden&&dystans.value?km(Math.round(dystans.valueAsNumber*1000)):''].filter(Boolean).join(' · ')
+    const odswiezPodglad=()=>{
+      podglad.textContent=minuty.value&&minuty.validity.valid&&(dystans.parentElement.hidden||dystans.validity.valid)?opis():''
+    }
+    r.addEventListener('input',odswiezPodglad)
+    rodzaj.onchange=()=>{zDystansem();odswiezPodglad()}
     zDystansem()
     // Numer powstaje raz na formularz, więc drugie kliknięcie po utracie sieci nie zapisze treningu drugi raz.
     const id=w?.id??klucz()
@@ -127,12 +133,24 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         q.metry!==(dystans.parentElement.hidden||!dystans.value?null:Math.round(dystans.valueAsNumber*1000)))return 'Wpis się zmienił. Sprawdź go jeszcze raz.'
       return zmien('zapiszAktywnosc',q,'Trening zapisany.')
     }
-    przycisk(d,w?'Zapisz poprawkę':'Zapisz trening',()=>{
+    przycisk(d,w?'Zapisz poprawkę':'Zapisz trening',async()=>{
       const m=dystans.parentElement.hidden||dystans.value===''?null:Math.round(dystans.valueAsNumber*1000)
       if(![dzien,minuty,...(m===null?[]:[dystans])].every(x=>x.reportValidity()))return 'Uzupełnij dane treningu.'
       const q={id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m}
-      if(zeSkanu)return potwierdzSkan(q)
-      return zmien('zapiszAktywnosc',q,w?'Poprawka zapisana.':'Trening zapisany.')
+      const wysilek=opis()
+      const komunikat=zeSkanu?await potwierdzSkan(q):await zmien('zapiszAktywnosc',q,w?'Poprawka zapisana.':'Trening zapisany.')
+      if(komunikat!=='Trening zapisany.'||!root.pf||w||!root.isConnected)return komunikat
+      root.querySelector('.u-zapis')?.remove()
+      const wynik=el(root,'section','','pf-wynik zapis u-zapis')
+      root.prepend(wynik)
+      el(wynik,'h2',wysilek)
+      el(wynik,'p','Trening zapisany.')
+      const akcje=el(wynik,'div','','pf-links')
+      const krok=(opis,fn)=>{const b=el(akcje,'button',opis);b.type='button';b.onclick=fn}
+      krok('Zobacz dzień',()=>root.pf.idz('Dzisiaj'))
+      krok('Historia treningów',()=>{wynik.remove();spis.tabIndex=-1;spis.focus();spis.scrollIntoView({block:'start'})})
+      krok('Dodaj aktywność',()=>root.pf.dodaj())
+      root.pf.fokus=wynik
     },'glowny')
   }
   function rodzajBiegu(blok,w){
@@ -354,6 +372,14 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       }
     }
     if(celWidoku){
+      if(celPowrotu?.bieznia&&!cel){
+        const teren=celWidoku.querySelector('select[data-teren]')
+        if(teren){
+          teren.closest('details').open=true
+          if(!teren.value)teren.value='Bieżnia mechaniczna'
+          teren.dataset.wybrany=''
+        }
+      }
       if(celPowrotu?.analiza){
         const analiza=celWidoku.querySelector('[data-analiza-wpisu]')
         if(analiza)analiza.open=true
@@ -363,7 +389,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         const ocena=celWidoku.querySelector('details.odczucia')
         if(ocena)ocena.open=true
       }
-      if(root.pf)celWidoku.dataset.wybrany=''
+      if(root.pf){if(!celWidoku.querySelector('[data-wybrany]'))celWidoku.dataset.wybrany=''}
       else requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
     }else{
       const info=el(skroty,'p','Nie widzę tego treningu na tej stronie. Mógł zostać przesunięty lub wycofany.','uwaga')

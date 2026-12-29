@@ -80,10 +80,19 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
   let {grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
+  let powrot=pozycja.zespol?.osoba
+  spis.classList.add('u-osoby')
   const kz=el(root,'details','','reczny')
   root.insertBefore(kz,belka)
   el(kz,'summary','Kalendarz całego zespołu')
-  kz.ontoggle=()=>{if(kz.open&&kz.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-kalendarza-zespolu.mjs')).widokKalendarzaZespolu(kz,{el,przycisk,lista,api},otworz))}
+  const kalendarz=async stan=>{
+    const {widokKalendarzaZespolu}=await import('./widok-kalendarza-zespolu.mjs')
+    await widokKalendarzaZespolu(kz,{el,przycisk,lista,api},(typ,id,opcje)=>{
+      pozycja.zespol.kalendarz=opcje.kalendarz
+      return otworz(typ,id,{od:opcje.od})
+    },stan)
+  }
+  const przywroc=pozycja.zespol?.kalendarz
   const FILTRY=[['','Wszyscy'],['uwaga','Wymagają uwagi'],['ulubieni','Ulubieni'],['bez planu','Bez planu w tym tygodniu'],['bez odpowiedzi','Czekają na odpowiedź'],['start','Start w pobliżu'],['nie trenuje','Bez treningu od dawna'],['dziś trenuje','Trenują dziś'],['wczoraj bez wykonania','Wczoraj bez wykonania'],['inne wykonanie','Wykonali co innego niż plan'],['plan się kończy','Plan się kończy'],['brak zgody','Bez części zgód']]
   const PORZADEK=[['uwaga','Kto czeka'],['nazwa','Nazwa'],['start','Najbliższy start'],['kontakt','Najdawniejszy kontakt'],['realizacja','Najniższa realizacja'],['trening','Najdawniejszy trening']]
   async function pokaz(){
@@ -127,7 +136,17 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
     for(const a of p.osoby){
       const b=el(spis,'section','','zapis')
       b.dataset.osoba=a.nazwa
-      el(b,'h3',a.nazwa+(a.grupy.length?' · '+a.grupy.join(', '):''))
+      const nazwa=el(b,'h3',a.nazwa)
+      if(a.grupy.length)el(nazwa,'small',a.grupy.join(', '))
+      if(powrot===a.id){
+        powrot=null
+        b.tabIndex=-1
+        requestAnimationFrame(()=>{if(b.isConnected){b.focus({preventScroll:true});b.scrollIntoView({block:'center'})}})
+      }
+      const przejdz=typ=>{
+        pozycja.zespol.osoba=a.id
+        return otworz(typ,a.id,typ==='Plan i wykonanie'?{od:p.od}:{})
+      }
       for(const s of a.sygnaly){const w=el(b,'p',SYGNALY[s.rodzaj](s));w.dataset.sygnal=s.rodzaj}
       if(a.tydzien){
         const t=a.tydzien.plan
@@ -140,16 +159,16 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
       const g=przycisk(r,a.ulubiony?'★ Ulubiony':'☆ Dodaj do ulubionych',async()=>{await api('ustawGrupe',{cel:a.id,grupa:'Ulubieni',nalezy:!a.ulubiony});return pokaz()})
       g.setAttribute('aria-label',(a.ulubiony?'Usuń z ulubionych · ':'Dodaj do ulubionych · ')+a.nazwa)
       g.setAttribute('aria-pressed',String(!!a.ulubiony))
-      if(a.zakresy.treningi)przycisk(r,'Dziennik',()=>otworz('Dziennik treningów',a.id)).setAttribute('aria-label','Dziennik · '+a.nazwa)
-      if(a.sygnaly.some(x=>x.rodzaj==='zgłoszony ból'))przycisk(r,'Zgłoszenia bólu',()=>otworz('Ból i dyskomfort',a.id)).setAttribute('aria-label','Zgłoszenia bólu · '+a.nazwa)
+      if(a.zakresy.treningi)przycisk(r,'Dziennik',()=>przejdz('Dziennik treningów')).setAttribute('aria-label','Dziennik · '+a.nazwa)
+      if(a.sygnaly.some(x=>x.rodzaj==='zgłoszony ból'))przycisk(r,'Zgłoszenia bólu',()=>przejdz('Ból i dyskomfort')).setAttribute('aria-label','Zgłoszenia bólu · '+a.nazwa)
       if(a.zakresy.plan&&a.zakresy.treningi){
-        przycisk(r,'Plan',()=>otworz('Plan i wykonanie',a.id)).setAttribute('aria-label','Plan · '+a.nazwa)
-        przycisk(r,'Forma i analiza',()=>otworz('Forma i analiza',a.id)).setAttribute('aria-label','Forma i analiza · '+a.nazwa)
-        przycisk(r,'Profil sportowy',()=>otworz('Profil sportowy',a.id)).setAttribute('aria-label','Profil sportowy · '+a.nazwa)
-        przycisk(r,'Notatki i bloki',()=>otworz('Notatki i bloki',a.id)).setAttribute('aria-label','Notatki i bloki · '+a.nazwa)
-        przycisk(r,'Starty',()=>otworz('Starty zawodnika',a.id)).setAttribute('aria-label','Starty · '+a.nazwa)
-        przycisk(r,'Siła',()=>otworz('Siła zawodnika',a.id)).setAttribute('aria-label','Siła · '+a.nazwa)
-        przycisk(r,'Sprzęt',()=>otworz('Sprzęt zawodnika',a.id)).setAttribute('aria-label','Sprzęt · '+a.nazwa)
+        przycisk(r,'Plan',()=>przejdz('Plan i wykonanie')).setAttribute('aria-label','Plan · '+a.nazwa)
+        przycisk(r,'Forma i analiza',()=>przejdz('Forma i analiza')).setAttribute('aria-label','Forma i analiza · '+a.nazwa)
+        przycisk(r,'Profil sportowy',()=>przejdz('Profil sportowy')).setAttribute('aria-label','Profil sportowy · '+a.nazwa)
+        przycisk(r,'Notatki i bloki',()=>przejdz('Notatki i bloki')).setAttribute('aria-label','Notatki i bloki · '+a.nazwa)
+        przycisk(r,'Starty',()=>przejdz('Starty zawodnika')).setAttribute('aria-label','Starty · '+a.nazwa)
+        przycisk(r,'Siła',()=>przejdz('Siła zawodnika')).setAttribute('aria-label','Siła · '+a.nazwa)
+        przycisk(r,'Sprzęt',()=>przejdz('Sprzęt zawodnika')).setAttribute('aria-label','Sprzęt · '+a.nazwa)
       }
     }
     // Szukanie i filtry liczy serwer dla całego zespołu. Na stronie zostaje układ kart i porównanie.
@@ -188,6 +207,11 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
     }
   }
   await pokaz()
+  if(przywroc){
+    kz.open=true
+    await kalendarz(przywroc)
+  }
+  kz.ontoggle=()=>{if(kz.open&&kz.children.length===1)przycisk.wykonaj(()=>kalendarz())}
   poWczytaniu?.(async()=>{
     await pokaz()
     if(kz.isConnected&&kz.odswiez)await kz.odswiez()

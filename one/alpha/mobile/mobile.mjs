@@ -360,10 +360,15 @@ if(document.querySelector('meta[name=one-plan-alpha]')?.content==='tak'){
         kopia.hidden=false
         widok=plan.widokKopii(kopia,pokaz)
       }
-      usun.onclick=()=>{plan.usunPlan();pokaz()}
+      usun.onclick=async()=>{
+        numer++
+        const ok=await plan.usunPlan()
+        pokaz()
+        if(!ok)komunikat.textContent='Nie potwierdzono usunięcia kopii. Ponów próbę.'
+      }
       return
     }
-    opcje.innerHTML='<p>Zgadzam się na automatyczny zapis zaszyfrowanego planu na tym prywatnym urządzeniu na 14 dni od odświeżenia.</p><p>Tylko rodzaj, dystans, czas i odcinki. Wylogowanie i nowe logowanie usuwają kopię. Do otwarcia bez sieci ustaw osobne hasło, co najmniej 12 znaków. Nie używaj hasła konta.</p>'
+    opcje.innerHTML='<p>Zgadzam się na automatyczny zapis zaszyfrowanego planu na tym prywatnym urządzeniu na 14 dni od odświeżenia.</p><p>Tylko rodzaj, pora dnia, dystans, czas i odcinki. Wylogowanie i nowe logowanie usuwają kopię. Do otwarcia bez sieci ustaw osobne hasło, co najmniej 12 znaków. Nie używaj hasła konta.</p>'
     const haslo=plan.poleHasla(opcje,'Nowe hasło do planu')
     const tak=document.createElement('button')
     tak.type='button'

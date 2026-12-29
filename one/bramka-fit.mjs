@@ -170,10 +170,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
   }
   // Ręczny wpis nie potwierdza pomiaru ani nie przyjmuje właściciela z formularza.
   function reczny(p,s,q,zrodlo){
-    const {osobny,rodzaj,odcinkiReczne,...reszta}=q??{}
+    const {osobny,rodzaj,odcinkiReczne,ruch=null,...reszta}=q??{}
     wymagaj(rodzaj===undefined||BIEGI.includes(rodzaj))
     wymagaj(Object.keys(reszta).sort().join()==='czas,metry,potwierdzam,utc,wersja'&&q.potwierdzam===true&&[undefined,true].includes(osobny))
     const {utc,metry,czas,wersja}=q
+    wymagaj(ruch===null||Number.isSafeInteger(ruch)&&ruch>=0&&ruch<=czas)
     wymagaj([utc,metry,czas,wersja].every(Number.isSafeInteger)&&wersja>=0&&metry>0&&metry<=10000000&&
       czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&utc+czas*1000<=Date.now())
     let seria
@@ -183,10 +184,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
     return transakcja(p,s,(k,m,stan)=>{
       const id=createHash('sha256').update(JSON.stringify([utc,metry,czas])).digest('hex').slice(0,48)
       const d=dziennik().otworz(k.org,k.konto)
-      d.port('recznie','reczny')({id,utc,metry,czas,ruch:null,strefa:'Europe/Warsaw'})
+      d.port('recznie','reczny')({id,utc,metry,czas,ruch,strefa:'Europe/Warsaw'})
       const [w]=d.wpisy()
       const znany=m.historia.find(x=>tenSam(x,w))
       if(znany){
+        if(ruch!==null)wymagaj(znany.wersje.at(-1).ruch===ruch,409)
         if(seria)wymagaj(JSON.stringify(znany.wersje.at(-1).odcinkiReczne)===JSON.stringify(seria),409)
         wymagaj(znany.wersje.at(-1).aktywny,409)
         return {id,powtorzenie:true}

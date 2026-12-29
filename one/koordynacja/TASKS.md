@@ -16,6 +16,38 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | B2B-07 | Wicedyrektor | P1 | dwa raporty przyjęte | Niezależne kontrole wydania i liczb | |
 | B2B-08 | Klaudiusz I | P2 | po odbiorze wydania | Porządki z listy niżej, każdy osobnym, odwracalnym commitem | B2B-04 |
 
+## Operacja jednego wydania: 1.3.4
+
+Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odniesienia. Praca: `codex/claudius-stabilizacja-133`.
+
+**Pliki zamknięte dla pozostałych do nominacji 1.3.4:** `wpis-biegu`, `pierwsze`, `panel`, `serwer`, `widok-planu`, `widok-kalendarza-zespolu`, `widok-czeslawa`, `rozszerzony-trening`, `bramka-fit`, `alpha/mobile/`, `convergence/bez-internetu`, `skan/`, `czeslaw/`, `migracja/`, `koordynacja/`. Zmieniam je tylko ja. Pilna usterka: test na własnej gałęzi i wiersz tutaj. Po nominacji zakaz znika.
+
+| Dostawa | Numer | Włączone | Sprawdzone w działaniu |
+|---|---|---|---|
+| Astra Cloud I, historia i licznik | 87c7d412 | nie, to narzędzia odbioru w `.github` | jej scenariusze przepisane na testy: dwa i trzy źródła, po północy |
+| Astra Cloud II, codzienne ekrany | 73ce799d | tak | formularz na niskim laptopie, wejścia do startu i plików |
+| Astra Cloud III, trwałość danych | 9d02076a | tak | plan po awarii przeglądarki, pora dnia, oba czasy, szkic z odcinkami |
+| Janusz V | 4f9ee11f | nie, niezależny odbiór | ustalenia w tabeli niżej |
+| Janusz V.1 | brak na GitHubie | nie | zdania nie dotarły. Rozmowa po sygnale kryzysowym zbadana własnymi pytaniami |
+
+| Ustalenie | Waga | Stan | Dowód |
+|---|---|---|---|
+| V-01 ciąża, krwawienie, silny ból brzucha | P0 | naprawione, czeka na odbiór i przegląd lekarza | `czeslaw-nagle.test.mjs` |
+| V.1 zalecenia treningowe po sygnale kryzysowym | P0 | naprawione na własnych pytaniach, czeka na odbiór i przegląd psychologa | tamże |
+| Licznik akcji liczy jeden bieg dwa albo trzy razy | P0 | One nie podwaja. Stara baza: audyt tylko do odczytu gotowy, korekta czeka na decyzję Dyrektora | `migracja-audyt.test.mjs` |
+| RC1-DUP, 4257 m po przejściu | P1 | naprawione, czeka na odbiór | `rc3-kilometry.test.mjs` |
+| V-02, V-03, J3-04, J3-05 zaprzeczenia, przenośnie, pytanie o słowo | P1, P2 | naprawione, czeka na odbiór | `czeslaw-nagle.test.mjs` |
+| V-04, RC3-03 tempo i odcinki w szkicu | P2 | naprawione, czeka na odbiór | `proba-szkicu.py` |
+| RC3-02 dwa czasy, RC3-04 pora dnia w kopii planu | P1 | Astra III, włączone | `rc3-czasy.test.mjs`, `plan-offline.test.mjs` |
+| Plan po awarii przeglądarki | P1 | Astra III, włączone | próba `plan-awaria` |
+| RC1-PWA powrót do miejsca po zamknięciu okna | P2 | naprawione, czeka na odbiór | próba `powrot` |
+| RC1-UI „Sprawdź bieg” na niskim ekranie | P2 | Astra II, włączone | `design3/rc3/formularz.py` |
+| RC2-08 procent kopii tygodnia | P2 | opis naprawiony, reguła bez zmian | `DECYZJE-SPORTOWE.md`, punkt 4 |
+| X01, X02 pola gubione po cichu | P2 | naprawione | `rc3-czasy.test.mjs` |
+| Skaner poza laboratorium | P2 | włączony, silnik z kontrolą skrótu | próba `skaner` |
+| RC1-POLA kalorie, tętno, załącznik przy wpisie z ręki | P2 | otwarte, brakuje treści zgody | `rozszerzony-trening.mjs` |
+| RC3-01, RC3-05, RC3-06, RC3-07 | ? | treści nie ma w repozytorium, więc nic nie jest zamknięte | |
+
 ## Reality Check I i II: co stwierdzono
 
 | Pozycja | Wynik sprawdzenia | Stan | Dowód |
@@ -51,7 +83,7 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | Dziennik i bramki zapisu | `bramka-fit`, `dziennik*`, `rozszerzony-trening`, `platforma`, `serwer` | Klaudiusz I. Inni proponują zmianę na swojej gałęzi z testem |
 | Migracja | `migracja/` | Klaudiusz I |
 | Ekrany | `pierwsze`, `widok-*`, `design3/`, `heritage/wspolny` | Astra Cloud II |
-| Formularz biegu | `wpis-biegu` | wspólny: układ Astra II, obliczenia i skan Astra III. Kto pierwszy, ten uprzedza na tablicy |
+| Formularz biegu | `wpis-biegu` | Klaudiusz I do nominacji 1.3.4. Potem układ Astra II, obliczenia i skan Astra III |
 | Import i skan | `skan/`, `wartosci-treningu`, `przebieg`, `widok-przebiegu`, `widok-fit` | Astra Cloud III |
 | Próby odbiorowe | `janusz/` | Astra Cloud IV, nikt inny |
 | Centrum i Windows | `delivery/`, `centrum*` | Astra Lokalna |
@@ -68,7 +100,6 @@ Każdy punkt to osobny commit, który da się cofnąć. Przed usunięciem sprawd
 | Dawny układ jednego trenera obok Dzisiaj, Planu i Ja | dwa menu i dwa miejsca tych samych funkcji | po przeniesieniu ostatniej funkcji z `PODSTAWY.md` |
 | Osobny produkt na serwerze i osobny w laboratorium (ALFA-02) | Dyrektor ocenia co innego, niż trafi na serwer | PA3-04a, przed serwerem |
 | Dwa mechanizmy aktualizacji (`convergence/pwa.mjs` i `alpha/mobile`) | różne napisy i różne zasady | razem z PA3-04a |
-| Funkcje widoczne tylko z `BM_OCR_LAB` | skan ma zostać włączony dla wszystkich albo zniknąć z menu | po odbiorze B2B-03 |
 | Dokumenty, których nikt nie czyta (DOC-01) | trudno znaleźć aktualny | na końcu |
 
 Starych wydań i gałęzi nie usuwam.

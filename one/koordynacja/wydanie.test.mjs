@@ -26,3 +26,8 @@ test('Centrum dowiaduje się, że uruchomiło starsze, obce albo podmienione wyd
   assert.match(o('c'.repeat(40),'1.0.0',1).tekst,/spoza rejestru\. Bieżące to 1\.9\.0/)
   assert.equal(porownaj(x,null).zgodne,false)
 })
+
+test('kontrakt wydania: jeden numer Git to jedna wersja i jedna sekwencja, w obie strony',()=>{
+  const {wydania}=JSON.parse(readFileSync(new URL('./REJESTR-WYDAN.json',import.meta.url),'utf8'))
+  for(const pole of ['sha','wersja','sekwencja'])assert.equal(new Set(wydania.map(w=>w[pole])).size,wydania.length,'powtórzone pole '+pole)
+})

@@ -11,6 +11,7 @@
 // z danymi (kontekstHumoru), dopiero potem dobierane są słowa. Tę samą listę dostanie w przyszłości model językowy.
 import {createHash} from 'node:crypto'
 import {kasowanie} from './kasowanie.mjs'
+import {bezZaprzeczen} from './alarmy.mjs'
 import {IMIE,ZDROBNIENIA} from './tozsamosc.mjs'
 
 export {IMIE,ZDROBNIENIA}
@@ -116,7 +117,8 @@ const TRUDNE=[
   ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam (dzis |dzisiaj |juz )?sil|\bledwo zyje|\bjestem zajechan|\b(jestem|czuje sie|chodze) (\w+ )?przemecz|\bnie spalem|\bnie spalam|\bnie moge (spac|zasnac)|\bzle (spie|spalem|spalam)|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
-export const trudnaChwila=tekst=>{const t=plaski(tekst);return TRUDNE.find(([,w])=>w.test(t))?.[0]??null}
+// „Nie mam gorączki ani kaszlu” nie jest chorobą, a „nie jestem w ciąży” ciążą (V-02). Słów o kryzysie i jedzeniu zaprzeczenie nie zdejmuje.
+export const trudnaChwila=tekst=>{const t=plaski(tekst),czyste=bezZaprzeczen(t);return TRUDNE.find(([n,w])=>w.test(['choroba','ciaza'].includes(n)?czyste:t))?.[0]??null}
 export const mowiOSobie=tekst=>/\b(mi|mnie|jestem|mam|czuje|moj|moja|moje|nasz|nasza|placze|\w+l[ea]m)\b/.test(plaski(tekst))
 // Odpowiedź na trudną chwilę: bez liczb, bez żartu, bez oceniania. Najpierw człowiek, potem trening.
 const OTUCHA={

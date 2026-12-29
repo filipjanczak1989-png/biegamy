@@ -74,6 +74,18 @@ try:
     k = konto('Kasia')
     lab.click(k, 'Napisz do trenera')
     expect(k.locator('textarea[maxlength="1000"]')).to_be_focused()
+    # PA 1.3.3 · skrót ma wybrać spacer, nawet gdy pierwszy na liście jest trening siłowy.
+    e = konto('Ela Kalina')
+    lab.click(e, 'Zapisz spacer')
+    wpis = e.locator('[data-wpis=inny]')
+    expect(wpis.locator('select').first).to_have_value('Spacer')
+    wpis.locator('[data-pole=minuty]').fill('22')
+    expect(wpis.locator('output.u-wysilek')).to_have_text('Spacer · 22 min')
+    wpis.get_by_role('button', name='Zapisz trening', exact=True).click()
+    expect(e.locator('.u-zapis h2')).to_have_text('Spacer · 22 min')
+    lab.click(e, 'Zobacz dzień')
+    expect(e.locator('.pf-hero')).to_contain_text('Spacer')
+    expect(e.locator('.pf-week')).to_contain_text('22:00')
     assert not lab.errors, lab.errors
     print('OK · tydzień, klawiatura, raport, powrót, analiza, jutro i rozmowa')
 finally:

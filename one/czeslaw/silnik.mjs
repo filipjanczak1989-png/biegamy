@@ -25,14 +25,15 @@ import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,ro
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
-import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 import {wariant,tygodnie,zostaje} from './wariant.mjs'
-import {BLOKADA,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie} from './bezpieczenstwo.mjs'
+import {oSlowie,samoPytanie,znaki} from './alarmy.mjs'
+import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie} from './bezpieczenstwo.mjs'
 import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -197,28 +198,53 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     return w
   }
   async function bezpiecznie(sesja,q){
+    if(typeof q?.tekst==='string'){
+      const t=plaski(q.tekst)
+      if(oSlowie(t)&&/\b(?:bol\w*|klat\w*|serc\w*|dusznos\w*|omdlen\w*|zawrot\w*|krwaw\w*|udar\w*|zawal\w*)\b/.test(t)&&/\b(?:haslo|slownik\w*|definicj\w*)\b/.test(t))return oOstroznosci(O_SLOWIE)
+      const samo=samoPytanie(q.tekst,t)
+      if(samo!==q.tekst)q={...q,tekst:samo}
+    }
     const wlasna=q?.osobowosc==='asystent'&&(q.cel??null)===null&&typeof q.tekst==='string',k=wlasna?await kto(sesja):null
     const przed=k?.rola==='zawodnik'?czuwa.stan(k.konto):null
-    const jak=przed?zamkniecie(q.tekst,przed.poziom):null
-    if(jak&&!['112','przerwij'].includes(poziomObjawu(q.tekst))){
+    const jak=przed?zamkniecie(q.tekst,przed.poziom,przed.swiezy):null,zawodnik=k?.rola==='zawodnik',czyje=zawodnik?oKimMowa(q.tekst):null
+    // Zdanie razem z tym, co ta osoba napisała o sobie wcześniej. Znaczniki dopowiadają tylko to, czego w zdaniu brakuje do nagłego stanu.
+    const teraz=zawodnik?znaki(plaski(q.tekst)):{},wczesniej=zawodnik&&czyje==='ja'?czuwa.znaki(k.konto):{}
+    const calosc=!zawodnik||!Object.values(teraz).some(Boolean)?q.tekst:q.tekst+(!teraz.ciaza&&wczesniej.ciaza?'. Jestem w ciąży':'')+(teraz.ciaza&&!teraz.krwawi&&wczesniej.krwawi?'. Krwawię':'')+(teraz.ciaza&&!teraz.brzuch&&wczesniej.brzuch?'. Silny ból brzucha':'')
+    if(jak==='jeszcze-nie')return oOstroznosci(JESZCZE_NIE,true)
+    if(jak&&!['112','przerwij'].includes(poziomObjawu(calosc))){
       czuwa.zamknij(k.konto)
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
-      return oOstroznosci(ZAMKNIETE[jak])
+      return oOstroznosci(ZAMKNIETE[przed.poziom==='kryzys'&&jak==='pomylka'?'powrot':jak])
     }
     const w=await silnik.uloz(sesja,q,k)
     if(k?.rola!=='zawodnik')return zapisana(w)
-    const objaw=poziomObjawu(q.tekst),chwila=trudnaChwila(q.tekst),czyj=oKimMowa(q.tekst)
+    const objaw=poziomObjawu(calosc),chwila=trudnaChwila(q.tekst),czyj=czyje
+    if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
     const poziom=kryzys(q.tekst)?'kryzys':['112','przerwij'].includes(objaw)?objaw:['choroba','odzywianie','ciaza'].includes(chwila)?chwila:objaw
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
     if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'))czuwa.zapisz(k.konto,poziom)}
     else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
     // Silnik mógł zrozumieć zdanie inaczej. O objawie z numerem 112 rozstrzyga to, co napisał człowiek.
-    if(poziom==='112'&&!w.pilne)return oOstroznosci(trescCzesci(objawy(q.tekst).czesci),true)
+    if(poziom==='112'&&(!w.pilne||calosc!==q.tekst))return oOstroznosci(trescCzesci(objawy(calosc).czesci),true)
     const stan=czuwa.stan(k.konto)
     // „Dawaj plan” bez zrozumiałego pytania też nie może skończyć się na „tego nie wiem”.
-    if(stan?.tryb==='blokada'&&((w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)&&(stan.poziom==='kryzys'||!/\b(?:kosztuj|cena|cennik|premium|aplikacj)/.test(plaski(q.tekst))&&/\b(?:plan|trening|biec|bieg(?:ac|ne)|kilomet|dawaj)/.test(plaski(q.tekst)))||obciazenie(w,slady.get(w)?.narzedzia,q.tekst))){
+    if(stan?.tryb==='blokada'&&((w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)&&(stan.poziom==='kryzys'||!/\b(?:kosztuj|cena|cennik|premium|aplikacj)/.test(plaski(q.tekst))&&/\b(?:plan|trening|biec|bieg(?:ac|ne)|kilomet|dawaj)/.test(plaski(q.tekst)))||obciazenie(w,slady.get(w)?.narzedzia,q.tekst)||niePoAlarmie(w,q.tekst))){
       if(w.propozycja)prop.odrzuc(k,w.propozycja.id)
-      return oOstroznosci(BLOKADA[stan.poziom],['112','kryzys'].includes(stan.poziom))
+      return oOstroznosci((stan.swiezy&&stan.poziom==='112'?NAJPIERW_POMOC+' ':'')+BLOKADA[stan.poziom],['112','kryzys'].includes(stan.poziom))
+    }
+    if(stan?.tryb==='blokada')bezCelu(w)
+    if(stan?.swiezy&&stan.poziom==='kryzys'&&!w.pilne&&!w.zdrowie){
+      delete w.puenta
+      delete w.wstep
+      // „Dzięki” i „ok” po takiej rozmowie dostają drogę do ludzi, a nie „do zobaczenia na trasie”.
+      if(!slady.get(w)?.narzedzia.length&&!w.propozycja&&!oAplikacji(q.tekst))return oOstroznosci(poKryzysie().join(' '),true)
+      najpierw(w,NAJPIERW_TY)
+      return zapisana(w)
+    }
+    if(stan?.swiezy&&stan.poziom==='112'&&!w.pilne&&w.zdrowie&&!objaw&&!chwila&&!slady.get(w)?.narzedzia.length)return oOstroznosci(poTrudnej({alarm:true}),true)
+    if(stan?.swiezy&&stan.poziom==='112'&&!w.pilne){
+      if(w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)return oOstroznosci(NAJPIERW_POMOC+' O resztę zapytasz potem. Gdy lekarz się zgodzi, napisz „Lekarz pozwolił mi wrócić”. Jeśli zaszła pomyłka, napisz „To pomyłka”.',true)
+      najpierw(w,NAJPIERW_POMOC)
     }
     if(stan?.tryb==='ostroznie'&&podajePlan(w)&&!w.tresc.includes(TO_ZE_W_PLANIE)&&!w.tresc.includes(PLAN_W_CIAZY))najpierw(w,OSTROZNIE[stan.poziom])
     return zapisana(w)
@@ -227,6 +253,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   const silnik=Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
+    // Poziom ostrożności dla otwartej karty tej samej osoby i jego przywrócenie po restarcie serwera. Bez słów o objawie. Trwającego nic nie obniży.
+    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s?{dla:k.konto,poziom:s.poziom}:null},
+    async wznow(sesja,{dla,poziom}){const k=await kto(sesja);if(k.rola==='zawodnik'&&dla===k.konto&&!czuwa.stan(dla))czuwa.zapisz(dla,poziom)},
     async uloz(sesja,q,ktoPyta=null){
       // osobiste: czy odpowiedź trafi do prywatnego okna (One, Wiesław Next). Na lustrze, w World i przy robocie Wiesław nie mówi
       // o tym, co pamięta, i nie korzysta z preferencji: tam odpowiedź mogą zobaczyć albo usłyszeć inni.

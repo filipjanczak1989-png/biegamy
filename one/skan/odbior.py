@@ -113,9 +113,9 @@ try:
           process.stdout.write(doTcx(swiatPrzebiegu([{s:420,v:3},{s:65,stop:true},{s:360,v:3.3}],{utc:Date.UTC(2020,2,1,7)})))
         """],cwd=root)
         klik("Dodaj aktywność")
-        klik("Analizuj plik FIT, GPX lub TCX")
+        p.locator(".u-pliki > summary").filter(visible=True).click()
+        klik("Dodaj GPX lub TCX do dziennika")
         formularz=p.locator(".samodzielny-gpx").first
-        formularz.locator("summary").click()
         formularz.locator("input").set_input_files({"name":"lab.tcx","mimeType":"application/xml","buffer":tcx})
         klik("Potwierdzam zapis TCX do dziennika")
         expect(formularz).to_contain_text("Bieg TCX zapisany",timeout=20000)

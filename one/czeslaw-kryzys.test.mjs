@@ -54,7 +54,8 @@ test('serwer: pierwsza jest osoba, nie plan; rozmowa nie zostaje w historii, a p
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
   const ania=await x.wejdz('ania'),pyta=(tekst,sesja=ania,reszta={})=>s.ok('czeslaw',{tekst,miejsce:'ogolne',...reszta},sesja)
   // Okno One pyta z nazwą powierzchni i dostaje z odpowiedzią emocję postaci.
-  const {prezentacja,...w}=await pyta('Co mam jutro w planie? I nie chce mi się żyć.',ania,{powierzchnia:'one'})
+  const {prezentacja,ostroznosc,...w}=await pyta('Co mam jutro w planie? I nie chce mi się żyć.',ania,{powierzchnia:'one'})
+  assert.equal(ostroznosc.poziom,'kryzys')
   assert.equal(w.pilne,true)
   assert.equal(w.zdrowie,true)
   assert.equal(w.puenta,undefined)
@@ -66,7 +67,7 @@ test('serwer: pierwsza jest osoba, nie plan; rozmowa nie zostaje w historii, a p
   assert.equal(dlaPowierzchni(w,'lustro').tresc,ZATRZYMAJ_SIE,'wspólny ekran nie zdradza, o czym była mowa')
   // Ani zdanie, ani odpowiedź nie wracają po odświeżeniu strony.
   assert.doesNotMatch(JSON.stringify((await s.ok('czeslawStart',{miejsce:'ogolne'},ania)).historia),/żyć|800 70/)
-  assert.match((await pyta('Opowiedz dowcip')).tresc,/^Dowcip poczeka/)
+  assert.match((await pyta('Opowiedz dowcip')).tresc,/^(?!.*(?:przychodzi|biegacz)).*800 70 2222/s)
   for(const tekst of ['Ile przebiegłam w tym tygodniu?','Jaki mam plan na jutro?','Jak moja forma?']){
     const n=await pyta(tekst)
     assert.equal(n.puenta,undefined,tekst)

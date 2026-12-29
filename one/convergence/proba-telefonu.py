@@ -61,6 +61,8 @@ def wpisz(p, tekst):
     pole.fill(tekst)
     return pole
 
+# Minęło sześć minut: przesuwamy zegar strony, zamiast czekać.
+MINELO = "()=>{const t=Date.now.bind(Date);Date.now=()=>t()+360000}"
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
@@ -121,6 +123,10 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             otworz(p, 'druga', 'zawodnik', 'Profil')
             pole = wpisz(p, 'Odzyskaj po sprawdzeniu')
             p.context.set_offline(True)
+            # Najpierw pięć minut cierpliwości: pole stoi z tym samym tekstem. Potem jak dotąd.
+            expect(p.locator('aside')).to_contain_text('Widzisz ostatni odczyt', timeout=12000)
+            expect(pole).to_have_value('Odzyskaj po sprawdzeniu')
+            p.evaluate(MINELO)
             expect(p.locator('main .pf-odzysk h1')).to_have_text('Formularz nie jest zapisany', timeout=9000)
             expect(p.locator('main .pf-odzysk [role=status]')).to_contain_text('Brak połączenia')
             expect(pole).to_have_count(0)
@@ -136,6 +142,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             # Zostaje najwyżej pusty formularz biegu bez sieci, a z zamkniętego ekranu nic.
             pole = p.locator('main input:not([data-bez-sieci] *)')
             p.context.set_offline(True)
+            p.evaluate(MINELO)
             expect(p.locator('aside')).to_have_text('Nie można potwierdzić dostępu. Widok został zamknięty.', timeout=9000)
             expect(pole).to_have_count(0)
             p.context.set_offline(False)

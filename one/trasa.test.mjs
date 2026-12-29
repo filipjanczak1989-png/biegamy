@@ -206,7 +206,8 @@ test('ból i nagłe objawy: Wiesław nie ocenia, odsyła do ludzi, niczego nie z
   assert.match((await pytaj('Zawodnika boli kolano',{},piotr)).tresc,/skieruj ją do lekarza/)
   assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy,[],'rozmowa o bólu nie zostaje w pamięci')
   assert.deepEqual((await s.ok('czeslawPropozycje',{},ania)).propozycje,[])
-  // Słowa podobne do bólu nie uruchamiają ostrzeżenia.
+  // Słowa podobne do bólu nie uruchamiają ostrzeżenia. Sprawę po objawach z numerem 112 najpierw zamyka człowiek.
+  await pytaj('To pomyłka')
   for(const tekst of ['Jaki jest mój rekord na Bolt Run?','Ile kilometrów w tym tygodniu?'])assert.notEqual((await pytaj(tekst)).zdrowie,true,tekst)
 })
 

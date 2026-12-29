@@ -265,7 +265,7 @@ export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
     for(const w of przed)karta(miejsce,w,x)
     if(!przed.length)pusty(miejsce,{znak:'puchar',tytul:'Nie ma zaplanowanych startów.'})
     for(const c of x.dawneCele??[])uzupelnij(c)
-    if(!cel){const d=el(miejsce,'details','','reczny');el(d,'summary','Dodaj start');edytor(d,null)}
+    if(!cel){const d=el(miejsce,'details','','reczny');d.dataset.dodajStart='';el(d,'summary','Dodaj start');edytor(d,null)}
     if(po.length){
       const d=el(miejsce,'details')
       el(d,'summary','Historia startów · '+po.length)

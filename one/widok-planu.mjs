@@ -2,7 +2,7 @@ import {skaluj} from './rodzaje.mjs'
 import {csv,drukuj,pobierz,NAGLOWKI,wierszeTygodni} from './eksport.mjs'
 import {share} from './design3/share.mjs'
 import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
-import {AKTYWNOSCI,GRUPY,POZABIEGOWE,PORY,ODMIANY,odmianyPlanu} from './rodzaje.mjs'
+import {AKTYWNOSCI,GRUPY,POZABIEGOWE,PORY,ODMIANY,czesciowo,odmianyPlanu} from './rodzaje.mjs'
 import {granice} from './okres.mjs'
 import {opisBudowy} from './trening.mjs'
 import {edytorBudowy,podgladBudowy,typBudowy} from './widok-treningu.mjs'
@@ -220,7 +220,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     b.dataset.stan=j.stan
     const autor=j.autor==='trener'?(cel?'Twój plan':'Trener'):cel?'Własny trening zawodnika':'Własny trening'
     el(b,'b',opis(j)).style.overflowWrap='anywhere'
-    el(b,'p',[autor,STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie?.zlozony&&'razem z '+j.wykonanie.zlozony+' wpisów',j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
+    el(b,'p',[autor,czesciowo(j)?'Zrobiony częściowo':STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie?.zlozony&&'razem z '+j.wykonanie.zlozony+' wpisów',j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
     if(!cel&&j.autor==='zawodnik'&&t.trener)el(b,'p',j.dlaTrenera?'Trener widzi ten trening w planie.':'Trener nie widzi tego treningu. Zobaczy go, jeśli zapiszesz go ponownie przy zgodzie na plan.','sub')
     if(j.przesunieto)el(b,'p',(cel?'Zawodnik przesunął z dnia ':'Przesunięto z dnia ')+dzienPl(j.przesunieto)+'.','sub')
     if(j.budowa){
@@ -438,8 +438,10 @@ export function opisKopii(jednostki,procent){
     return [metry?km(metry):'',minuty?minuty+' min':''].filter(Boolean).join(' · ')||'bez dystansu i czasu'
   }
   const stale=jednostki.filter(j=>j.odcinki).length
+  // Decyzja sportowa 4 (RC2-08): interwałów nie skalujemy, bo tempo i liczba powtórzeń to dawka, a nie dystans. Człowiek ma zobaczyć, ile wyszło naprawdę.
+  const metry=l=>l.reduce((n,j)=>n+(j.metry??0),0),bylo=metry(jednostki),wyszlo=bylo?Math.round(metry(jednostki.map(j=>skaluj(j,procent)))/bylo*100):procent
   return 'Przed · '+suma(jednostki)+' → Kopia · '+suma(jednostki.map(j=>skaluj(j,procent)))+
-    (stale?' · Bez zmian z powodu odcinków: '+stale:'')
+    (stale?' · Bez zmian z powodu odcinków: '+stale:'')+(stale&&wyszlo!==procent?' · Cały tydzień wychodzi '+wyszlo+'%, a nie '+procent+'%':'')
 }
 export function podgladKopii(d,proc,jednostki,el){
   const wynik=el(d,'output','','rc-kopia')

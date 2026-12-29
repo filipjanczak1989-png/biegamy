@@ -120,6 +120,24 @@ Kod 1 oznacza kilometry bez wyjaśnienia. Prawdziwej paczki nie otworzy bez zgod
 
 `policz-przed.sql` daje te liczby dla całej starej bazy, bez osób i treści. Tylko czyta. Uruchamia je dyrektor, gdy chce wiedzieć, ile zależy od decyzji niżej.
 
+### Audyt liczników akcji (tylko odczyt)
+
+Stara baza sumuje każdy wiersz treningu. Ten sam bieg z zegarka i z ręki, a czasem jeszcze ze Stravy, liczy się w akcji dwa albo trzy razy. `audyt-licznikow.sql` pokazuje skalę, zanim ktokolwiek podejmie decyzję. Zapytanie działa w transakcji tylko do odczytu, nie pokazuje osób i nie dotyka wpłat ani ogłoszonych wyników. Uruchamia je dyrektor, w swoim katalogu z repozytorium:
+
+```bash
+supabase db query --linked --workdir ~/.cache/sb-audit -f "$PWD/one/migracja/audyt-licznikow.sql"
+```
+
+Jak czytać wynik, po jednym wierszu na akcję:
+
+1. `licznik_km` i `kontrola_km` muszą być równe. Jeżeli nie są, reszty wiersza nie używamy.
+2. `nadwyzka_km` to zapisy zgodne co do 10 metrów i 2 sekund. Prawie na pewno ten sam bieg.
+3. `do_sprawdzenia_km` to zapisy tylko podobne. Mogą być dwoma biegami, więc rozstrzyga zawodnik.
+
+Czego audyt nie robi: nie poprawia licznika, nie wskazuje winnych i nie zmienia zakończonych akcji. Korekta to osobna decyzja dyrektora. Dla trwającej akcji plik przygotuje `licznik` z opcją `--powtorzenia wylacz`: przestaje liczyć tylko te zapisy, które sam zawodnik uznał za powtórzenie, zostawia ich treść i da się cofnąć. Bez tej opcji licznik zostaje bez zmian, a raport podaje nadwyżkę.
+
+W One kopia zgodna co do metra i sekundy czeka przy pytaniu i do odpowiedzi nie podwaja kilometrów.
+
 ### Treningi ze źródłem Strava
 
 Domyślnie zostają w historii osoby i nie liczą się do kilometrów, formy, rekordów ani odznak. Taki sam trening wpisany z ręki liczy się w całości. Umowa Stravy pozwala pokazywać jej dane tylko ich właścicielowi, więc wariant `strava:'prywatnie'` wpuszcza je do dziennika bez odbiorcy: osoba widzi pełne sumy, a trener nie widzi tych biegów nawet po zgodzie. Oba warianty mają testy. Wybiera dyrektor, a treść umowy powinien potwierdzić prawnik.
