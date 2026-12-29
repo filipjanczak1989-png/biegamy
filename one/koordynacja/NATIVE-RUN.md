@@ -2,14 +2,14 @@
 
 Projekt laboratoryjny zatwierdzony przez Dyrektora 29.12.2026. Prowadzi i integruje Klaudiusz I. Nie dotyka wydania 1.4.0, `main` ani produkcji.
 
-**Obecny stan: patrz ostatnia sekcja.** Działanie przy wygaszonym ekranie na prawdziwym telefonie nie jest potwierdzone. Nikt tego nie ogłasza bez protokołu z urządzenia.
+**Obecny stan: ostatnia sekcja.** Działanie przy wygaszonym ekranie na prawdziwym telefonie nie jest potwierdzone. Nikt tego nie ogłasza bez protokołu z urządzenia.
 
 ## Gdzie co jest
 
 | Co | Gdzie |
 |---|---|
 | Gałąź integracyjna, pisze tylko Klaudiusz I | `codex/native-run-integration` |
-| Zamrożone bazy | `wydanie/native-run-baza-1` i kolejne |
+| Zamrożone bazy | `wydanie/native-run-baza-1` (`120ad29b`), `wydanie/native-run-baza-2` |
 | Kod projektu | `native-run/`, osobno od `one/` |
 | Kontrakt | `native-run/kontrakt/native-run-v1.md` |
 | Wektory i porównanie silnika | `native-run/kontrakt/wektory.mjs`, `sprawdz.mjs` |
@@ -123,10 +123,45 @@ Emulator potwierdza kod i cykl życia. Nie zastępuje żadnego z tych punktów.
 
 ## Stan
 
-| | Baza 1 |
+| | Baza 1 | Baza 2 |
+|---|---|---|
+| KOD GOTOWY | kontrakt, wektory, narzędzie porównania | silnik, dziennik, usługa GPS, głos offline, host z mostem, budowa APK |
+| LABORATORIUM PASS | testy kontraktu 6/6 | silnik 16/16 wektorów, dziennik 8/8, emulator Androida 14: 20/20 na `c5d6dfa3` |
+| APK ZBUDOWANE | nie | tak, na GitHubie, wersja 0.1-lab z podpisem próbnym |
+| URZĄDZENIE FIZYCZNE PASS | nie | **nie, brak prób** |
+| GOTOWOŚĆ DO CODZIENNEGO UŻYTKOWANIA | nie | **nie** |
+
+### Emulator, co sprawdza `native-run/android/emulator/proba.mjs`
+
+Emulator dostaje sztuczny GPS: ruch po prostej z prędkością 3 m/s. Ekran zgaszony, tryb samolotowy, brak ładowarki i wymuszone głębokie uśpienie systemu przez 3 minuty. Potem proces zabity sygnałem, bez ostrzeżenia.
+
+| Sprawdzenie | Wynik |
 |---|---|
-| KOD GOTOWY | kontrakt, wektory, narzędzie porównania |
-| LABORATORIUM PASS | testy kontraktu 6/6 |
-| APK ZBUDOWANE | nie |
-| URZĄDZENIE FIZYCZNE PASS | nie, brak prób |
-| GOTOWOŚĆ DO CODZIENNEGO UŻYTKOWANIA | nie |
+| Pomiar nie rusza bez pytania i odpowiedzi człowieka | tak |
+| Dziennik przy zgaszonym ekranie | najdłuższa dziura 1,6 s |
+| Odczyty GPS przy zgaszonym ekranie | 145 w 3 minuty, najdłuższa luka 1,8 s |
+| Strata po zabiciu procesu | 0,9 s |
+| Dystans wobec drogi między odczytami | 678 m wobec 678 m |
+| Czekanie na pierwszy odczyt | 3,9 s po starcie i 3,8 s po wznowieniu. Razem z końcówką przepadło 40 z 718 m |
+| Po zabiciu: pomiar nie wraca sam, telefon o tym mówi | tak |
+| Wznowienie z jawną przerwą, zakończenie, brak blokady procesora po końcu | tak |
+| Logi bez współrzędnych i identyfikatorów | tak |
+
+Droga do tego wyniku nie była prosta i zostaje w historii: pierwsze dwa przebiegi padły, bo aplikacja zamykała się przy starcie, a trzeci miał 18 na 19, bo mierzył dystans razem z czekaniem na GPS. To czekanie jest teraz osobną liczbą i ustaleniem NRU-01, a nie poprawionym progiem.
+
+**Czego to nie dowodzi:** prawdziwego odbiornika GPS w kieszeni, baterii, nakładek producentów, które zamykają aplikacje, głosu w słuchawkach i chodzenia przez 30 minut.
+
+### Ustalenia z budowy, do wzięcia
+
+| Nr | Co | Kto |
+|---|---|---|
+| NRU-01 | Zegar rusza od razu, a pierwszy odczyt GPS przychodzi po kilku sekundach. Ta droga przepada i zaniża dystans. Trzeba szukać sygnału przed startem i powiedzieć „mam sygnał” | NR-04, ekran NR-03 |
+| NRU-02 | Czas ruchu nie jest mierzony (`czasRuchuMs` równe `null`). Do One nie wolno wysłać go jako zera | NR-01 |
+| NRU-03 | Średnia z trzech odczytów opóźnia dystans o sekundę i ścina ciasne zakręty. Trzeba zmierzyć o ile | NR-01 |
+| NRU-04 | Silnik i dziennik pracują w jednym wątku z `fsync`. Zachowanie przy wolnej pamięci telefonu niezmierzone | NR-02, NR-04 |
+| NRU-05 | Zapis jest chroniony przez system i brak kopii zapasowej, ale nie jest osobno szyfrowany | NR-02, propozycja |
+| NRU-06 | Klucz próbnego podpisu zmienia się przy każdej budowie, więc aktualizacja wymaga odinstalowania | NR-06, decyzja Dyrektora o stałym kluczu |
+| NRU-07 | Prawdziwe konto One, plan z One i synchronizacja nie są podłączone. Właściciel jest lokalny i losowy | etap B |
+| NRU-08 | Po ponownym uruchomieniu telefonu długość przerwy zależy od zegara ściennego | NR-02, scenariusz |
+
+Instalacja i wycofanie: `native-run/INSTALACJA.md`. Protokół odbioru na telefonie: `native-run/ODBIOR-URZADZENIA.md`.
