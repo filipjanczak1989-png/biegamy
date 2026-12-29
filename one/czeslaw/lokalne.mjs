@@ -34,6 +34,9 @@ const notatka=l=>l.filter(j=>j.opis).map(j=>({od:j.autor==='trener'?'trener':'ty
 export const wDniu=(p,d,kiedy,potem='')=>{
   const l=naDzien(p,d),zrobione=l.length>0&&l.every(j=>j.stan==='wykonany')
   if(!l.length)return kiedy+' nie masz treningu w planie.'
+  // Pięć z ośmiu kilometrów to nie jest zrobiony plan. Próg 70% jest ten sam co na ekranach (CZESC w rodzaje.mjs).
+  const czesc=j=>j.metry>0&&j.wykonano?.metry>0&&j.wykonano.metry<=.7*j.metry
+  if(zrobione&&l.some(czesc))return kiedy+' z planu: '+l.map(j=>zadanie(j)+(czesc(j)?', zrobione częściowo, '+km(j.wykonano.metry):', zrobione')).join('; ')+'.'+potem
   if(zrobione)return kiedy+' plan jest już zrobiony: '+l.map(zadanie).join(', ')+'.'+potem
   const n=notatka(l)
   return {tresc:kiedy+' w planie: '+l.map(zadanie).join(', ')+'.'+l.map(j=>przebieg(j.odcinki)).join('')+potem,...(n?{notatka:n}:{})}

@@ -3,7 +3,7 @@ import {randomBytes} from 'node:crypto'
 import {pamiecOsob} from './pamiec-osob.mjs'
 import {obciazenie} from './forma.mjs'
 import {planPunkty} from './nauka-okresow.mjs'
-import {grupaPlanu} from './rodzaje.mjs'
+import {CZESC,grupaPlanu} from './rodzaje.mjs'
 import {dzienW} from './dzien-polski.mjs'
 
 // Codzienna praca trenera z grupą: kto czeka na odpowiedź, komu kończy się plan, gdzie brakuje danych. Do tego grupy, notatki i bloki sezonu.
@@ -15,7 +15,7 @@ const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
 const ID=/^[a-f0-9]{32}$/
 const tekst=(t,max,wiersze=false)=>typeof t==='string'&&t.trim()===t&&t.length>0&&t.length<=max&&!(wiersze?/[\u0000-\u0009\u000b-\u001f\u007f]/:/[\u0000-\u001f\u007f]/).test(t)
 export const RODZAJE_BLOKU=['Baza','Budowa','Szczyt','Zejście z obciążenia','Start','Regeneracja','Przejściowy']
-export const NA_KALENDARZU=25,NA_STRONIE=12,OKNO=14,CISZA=7,STARTY_DNI=14,PLAN_KONCZY=4,INNA=[70,130]
+export const NA_KALENDARZU=25,NA_STRONIE=12,OKNO=14,CISZA=7,STARTY_DNI=14,PLAN_KONCZY=4,INNA=[CZESC,130]
 // Najdłuższe zatrzymanie serwera przy liczeniu dużej grupy, w milisekundach.
 const KAWALEK=25
 // Sygnały z danych o zdrowiu nie wchodzą do porannego przeglądu, nawet gdy trener ma na nie zgodę.

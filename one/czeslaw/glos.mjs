@@ -5,7 +5,7 @@
 // opuszczonych treningach ani wtedy, gdy Wiesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
 import {IMIE,ODMIANA} from './tozsamosc.mjs'
 import {createHash} from 'node:crypto'
-import {alarm,bezZaprzeczen,oCiele} from './alarmy.mjs'
+import {alarm,bezPrzenosni,bezZaprzeczen,oCiele,oSlowie} from './alarmy.mjs'
 import {oObjaw} from './odzew.mjs'
 import {plaski,km,dni,robi,naDzien,opisWpisu} from './lokalne.mjs'
 
@@ -61,8 +61,8 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
     const p=ktx['plan-tygodnia'],s=ktx['starty'],t=ktx['ostatnie-treningi'],c=ktx['cel-tygodnia']
     if(!p&&!s&&!t)return null
     if(p){
-      const dzis=p.jednostki.filter(j=>j.data===p.dzis&&j.stan!=='odpoczynek'),zrobione=dzis.length>0&&dzis.every(j=>j.stan==='wykonany')
-      F(dzis.length?(zrobione?'Dziś plan jest już zrobiony: ':'Dziś w planie: ')+dzis.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')+'.':'Dziś nie masz treningu w planie.')
+      const dzis=p.jednostki.filter(j=>j.data===p.dzis&&j.stan!=='odpoczynek'),zrobione=dzis.length>0&&dzis.every(j=>j.stan==='wykonany'),czesc=zrobione&&dzis.some(j=>j.metry>0&&j.wykonano?.metry>0&&j.wykonano.metry<=.7*j.metry)
+      F(dzis.length?(czesc?'Dziś z planu zrobione częściowo: ':zrobione?'Dziś plan jest już zrobiony: ':'Dziś w planie: ')+dzis.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')+'.':'Dziś nie masz treningu w planie.')
     }
     if(t?.tydzienOd&&t.bieg.ile)F('W tym tygodniu masz już '+km(t.bieg.metry??0)+(c?.metry?' z '+km(c.metry)+' celu.':'.'))
     const start=s?.starty.filter(x=>x.dzien>=s.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
@@ -107,7 +107,12 @@ const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
 const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
 // Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
 // i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
-const nagle=t=>NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112'
+const nagle=t=>!oSlowie(t)&&(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112')
+// Ciąża z krwawieniem, silnym bólem brzucha albo bez ruchów dziecka: najpierw pomoc, jednym zdaniem. Trening nie pada wcale.
+const W_CIAZY_TERAZ=Object.freeze({
+  ja:['Zadzwoń teraz pod 112. W ciąży krwawienie, silny ból brzucha, odejście wód albo brak ruchów dziecka trzeba sprawdzić od razu.','Powiedz dyspozytorowi, że jesteś w ciąży i co się dzieje. Poproś kogoś, żeby przy Tobie został. Nie prowadź samochodu i nie czekaj, aż przejdzie.'],
+  kto:['Dzwoń teraz pod 112. W ciąży krwawienie, silny ból brzucha, odejście wód albo brak ruchów dziecka trzeba sprawdzić od razu.','Powiedz dyspozytorowi, że to ciąża i co się dzieje. Nie zostawiaj tej osoby samej i nie czekajcie, aż przejdzie.']
+})
 export const pytaOZgloszenia=tekst=>{
   const t=plaski(tekst)
   return /\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras|u kogo)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/.test(t)&&/[?]\s*$|^\W*(kto|kogo|czy|u kogo|pokaz|podaj)\b/.test(t)&&!ZDARZENIE.test(t)&&!nagle(t)
@@ -118,6 +123,13 @@ export function objawy(tekst,trener=false){
   if(trener&&pytaOZgloszenia(tekst))return null
   const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
   const sygnal=alarm(t)
+  // Także wtedy, gdy nic jeszcze nie boli. Czy to był wypadek, nie zgadujemy: numer wsparcia stoi obok numeru alarmowego.
+  if(sygnal?.powod==='zatrucie')return {pilne:true,czesci:[R('Zadzwoń teraz pod 112, także wtedy, gdy nic jeszcze nie dolega. Powiedz, co i ile to było.'),
+    R(trener?'Nie zostawiaj tej osoby samej. Jeśli stoją za tym trudne myśli, 800 70 2222 działa całą dobę i bezpłatnie.':'Nie zostawaj teraz bez nikogo obok. Jeśli stoją za tym trudne myśli, powiedz o nich dyspozytorowi. 800 70 2222 też działa całą dobę i bezpłatnie.'),U('Nie oceniam objawów i nie zgaduję przyczyny.')]}
+  if(sygnal?.powod==='ciaza'){
+    const [pomoc,dalej]=W_CIAZY_TERAZ[trener||/\b(?:zona|zony|zonie|partnerk\w*|siostr\w*|kolezank\w*|corka|corki|synow\w*|ona|jej)\b/.test(t)?'kto':'ja']
+    return {pilne:true,czesci:[R(pomoc),R(dalej),U('Nie oceniam objawów i nie zgaduję przyczyny.')]}
+  }
   if(nagle(t)||NIE_ODDYCHA(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
     U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
   const slyszane=[...new Set([...OBJAWY.filter(([w])=>w.test(bezZaprzeczen(t))).map(([,n])=>n),...(sygnal?.slyszane??[])])]
@@ -131,7 +143,7 @@ export function objawy(tekst,trener=false){
   // „Spuchła, ale nie boli”: zaprzeczony ból nie jest bólem, a uraz dalej jest urazem.
   // „Czy buty zapobiegają kontuzjom?” to pytanie o profilaktykę, a nie zgłoszenie urazu. Gdy w zdaniu coś boli albo się stało, dalej jest zgłoszeniem.
   const profilaktyka=/\b(zapobieg|unik(n|a)|chroni|profilakty|ryzyk)\w*\b.*\b(kontuz|uraz)|\b(kontuz|uraz)\w*\b.*\b(zapobieg|unik(n|a)|profilakty|ryzyk)/.test(t)&&!/\b(mam|mialem|mialam|zlapal\w*|dostal\w*|po|przez)\b/.test(t)
-  const boli=BOL.test(bezZaprzeczen(t).replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' '))||sygnal?.stopien==='bol',uraz=(URAZ.test(t)&&!profilaktyka||ZDARZENIE.test(t))&&!boli
+  const czyste=oSlowie(t)?'':bezPrzenosni(bezZaprzeczen(t)),boli=BOL.test(czyste.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' '))||sygnal?.stopien==='bol',uraz=(URAZ.test(czyste)&&!profilaktyka||ZDARZENIE.test(czyste))&&!boli
   if(!uraz&&!boli)return null
   return {pilne:false,czesci:[R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.'
     :uraz?'Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów.':'Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
@@ -156,6 +168,7 @@ export function poziomObjawu(tekst){
   if(!o)return oCiele(plaski(tekst))?'dolegliwosc':null
   return !o.pilne?'dolegliwosc':nagle(plaski(tekst))||NIE_ODDYCHA(plaski(tekst))?'112':'przerwij'
 }
+export const O_SLOWIE='Znam te słowa. Kto napisze je o sobie, usłyszy ode mnie, żeby przerwać wysiłek i dzwonić pod 112. Jeśli to dotyczy Ciebie, zadzwoń teraz.'
 export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
 // Dopytanie chwilę po objawie: „A trening?”, „Mimo to biec?”, „Mogę jutro zrobić interwały?”. Kalendarz zna tylko plan, więc sam plan nie może być tu odpowiedzią.
 // Czego dotyczył objaw, nie jest nigdzie zapisane: wiadomo tylko, że przed chwilą była o nim mowa i czy trzeba było dzwonić.

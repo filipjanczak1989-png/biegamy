@@ -9,12 +9,14 @@ import {plaski} from './lokalne.mjs'
 export const PAMIEC_DNI=30
 // blokada: bez planu, tempa i nowych treningów. ostroznie: plan pada, ale najpierw stoi zdanie, które nie pozwala wziąć go za zachętę.
 export const POZIOMY=Object.freeze({'112':'blokada',kryzys:'blokada',przerwij:'blokada',odzywianie:'blokada',choroba:'blokada',ciaza:'ostroznie',dolegliwosc:'ostroznie'})
+// Przez sześć godzin po objawie z numerem 112 każda odpowiedź zaczyna się od pomocy, także na pytanie o start albo o kilometry (V-01).
+export const SWIEZY=6*3600000,NAJPIERW_POMOC='Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112.'
 const WAGA=['dolegliwosc','ciaza','choroba','odzywianie','przerwij','kryzys','112']
 const LEKARZ=/\b(?:lekarz\w*|lekark\w*|kardiolog\w*|fizjoterapeut\w*|ortoped\w*|doktor\w*|psycholog\w*|psychiatr\w*|dietety\w*)\b[^.!?;]{0,40}\b(?:pozwolil\w*|pozwala|zgodzil\w*|powiedzial\w*,? ze (?:juz )?(?:moge|wolno)|dopuscil\w*|dal\w* zgode|dal\w* zielone)\b|\b(?:mam|dostal\w*) (?:zgode|zielone swiatlo)\b[^.!?;]{0,20}\blekarz\w*|\bjestem po (?:wizycie|badani\w+)\b[^.!?;]{0,40}\b(?:moge|wolno|zdrow\w*|w porzadku)\b/
 const POMYLKA=/^\W*(?:nie,? )?(?:sorry,? |przepraszam,? )?(?:to |byla |byl |to byla |to byl )*(?:pomylka|falszywy alarm|zart|test)\b|\b(?:pomylil\w* sie|zle (?:to )?(?:napisal\w*|zrozumial\w*)|chodzilo (?:mi )?o (?:pas|pasek|but|buty|kolege|kolezanke|kogos innego)|to nie (?:bylo )?o mnie)\b/
 const NIE_WOLNO=/\bnie (?:pozwolil|pozwala|zgodzil|dopuscil|dal|mam zgody|wracam|jestem zdrow)\w*/
 const WRACAM=/^\W*(?:(?:ok|dobrze|dziekuje|dzieki|juz),? )*wracam do (?:treningu|treningow|planu|biegania)\b/
-const ZDROWIE=/\b(?:goraczka|choroba|infekcja|przeziebienie|grypa|angina|temperatura)\b[^.!?;]{0,12}\b(?:minela|przeszla|minelo|przeszlo|spadla|odpuscila)\b|\bnie mam juz (?:goraczki|temperatury)\b|\b(?:wyzdrowial\w*|jestem (?:juz )?zdrow[ay]?)\b/
+const ZDROWIE=/\b(?:goraczka|choroba|infekcja|przeziebienie|grypa|angina|temperatura)\b[^.!?;]{0,12}\b(?:minela|przeszla|minelo|przeszlo|spadla|odpuscila)\b|\b(?:nie mam juz|juz nie mam) (?:goraczki|temperatury)\b|\b(?:wyzdrowial\w*|jestem (?:juz )?zdrow[ay]?)\b/
 export const zamkniecie=(tekst,poziom='112')=>{
   const t=plaski(tekst)
   return NIE_WOLNO.test(t)?null:LEKARZ.test(t)?'lekarz':POMYLKA.test(t)?'pomylka':poziom==='kryzys'&&WRACAM.test(t)?'powrot':poziom==='choroba'&&ZDROWIE.test(t)?'zdrowie':null
@@ -45,16 +47,30 @@ export const obciazenie=(wynik,odczyty=[],tekst='')=>{
 // Czy odpowiedź podaje konkretny trening z planu. Tylko przy niej ma sens zdanie ostrożności.
 export const podajePlan=wynik=>!wynik.propozycja&&!wynik.zdrowie&&/ w planie:? /.test(wynik.tresc)&&!/nie masz treningu w planie/.test(wynik.tresc)&&/\d(?:,\d+)? km\b|w planie:/.test(wynik.tresc)
 export function straz({zegar=Date.now,ile=5000}={}){
-  const osoby=new Map()
+  const osoby=new Map(),slady=new Map()
+  // „Jestem w ciąży”, a trzy wiadomości dalej „krwawię”: osobno to dwie zwykłe odpowiedzi, razem nagły stan. Zostają trzy znaczniki z godziną, bez słów.
+  const DLUGO={ciaza:PAMIEC_DNI*86400000,krwawi:86400000,brzuch:86400000}
   const stan=osoba=>{
     const s=osoby.get(osoba)
     if(!s)return null
     const minelo=zegar()-s.od
     if(minelo<0||minelo>=PAMIEC_DNI*86400000){osoby.delete(osoba);return null}
-    return {poziom:s.poziom,tryb:POZIOMY[s.poziom]}
+    return {poziom:s.poziom,tryb:POZIOMY[s.poziom],swiezy:s.poziom==='112'&&minelo<SWIEZY}
   }
   return Object.freeze({
     stan,
+    zapamietaj(osoba,z){
+      const s={...slady.get(osoba)}
+      for(const k of Object.keys(DLUGO))if(z[k])s[k]=zegar()
+      if(!Object.keys(s).length)return
+      slady.delete(osoba)
+      slady.set(osoba,s)
+      while(slady.size>ile)slady.delete(slady.keys().next().value)
+    },
+    znaki(osoba){
+      const s=slady.get(osoba)??{},t=zegar()
+      return Object.fromEntries(Object.keys(DLUGO).map(k=>[k,s[k]!==undefined&&t>=s[k]&&t-s[k]<DLUGO[k]]))
+    },
     // Nowy sygnał nigdy nie obniża trwającego.
     zapisz(osoba,poziom){
       const teraz=stan(osoba)
@@ -63,7 +79,7 @@ export function straz({zegar=Date.now,ile=5000}={}){
       osoby.set(osoba,{poziom,od:zegar()})
       while(osoby.size>ile)osoby.delete(osoby.keys().next().value)
     },
-    zamknij:osoba=>osoby.delete(osoba)
+    zamknij:osoba=>{slady.delete(osoba);return osoby.delete(osoba)}
   })
 }
 const GDYBY='przerwij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.'
@@ -87,5 +103,6 @@ export const OSTROZNIE=Object.freeze({
 export const najpierw=(wynik,zdanie)=>{
   if(wynik.tresc.startsWith(zdanie))return
   wynik.tresc=zdanie+' '+wynik.tresc
-  if(wynik.czesci)wynik.czesci=[{rodzaj:'uwaga',tekst:zdanie},...wynik.czesci]
+  // Części mają stałą kolejność (kontrakty.mjs). Osobna „uwaga” na początku łamała ją i ekran dostawał pusty dymek, więc zdanie wchodzi do pierwszej części.
+  if(wynik.czesci)wynik.czesci=wynik.czesci.map((c,i)=>i?c:{...c,tekst:zdanie+' '+c.tekst})
 }

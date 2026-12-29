@@ -1,5 +1,6 @@
 import {dodaj,dzienPl,dzis,km,czas,ile} from './widok-planu.mjs'
 import {csv,pobierz} from './eksport.mjs'
+import {CZESC} from './rodzaje.mjs'
 // Tydzień, dwa albo cztery tygodnie wielu osób na jednym ekranie. Kliknięcie w osobę otwiera jej plan. Dane i zgody jak na ekranie osoby.
 const pon=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7))
 const miary=j=>[Number.isFinite(j?.metry)?km(j.metry):'',Number.isFinite(j?.sekundy)?czas(j.sekundy):''].filter(Boolean).join(' · ')
@@ -10,7 +11,8 @@ export function opisJednostki(j){
   const wynik=j.zrobione??j.wykonano
   const wiersze=['Plan · '+plan]
   if(j.stan==='wykonany'){
-    wiersze.push(miary(wynik)?'Wykonano · '+miary(wynik):j.szczegoly?'Wykonano · zobacz pomiary':'Wykonano · brak pomiaru')
+    const m=Number.isFinite(j.metry)?'metry':'sekundy',czesc=j[m]>0&&Number.isFinite(wynik?.[m])&&100*wynik[m]/j[m]<=CZESC
+    wiersze.push(miary(wynik)?(czesc?'Wykonano częściowo · ':'Wykonano · ')+miary(wynik):j.szczegoly?'Wykonano · zobacz pomiary':'Wykonano · brak pomiaru')
     for(const [k,nazwa,f] of [['metry','Dystans',km],['sekundy','Czas',czas]]){
       if(!Number.isFinite(j[k]))continue
       if(!Number.isFinite(wynik?.[k])){

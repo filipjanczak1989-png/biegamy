@@ -108,6 +108,9 @@ const lista=[
   ['biegi.mjs',"t.watpliwy?DO_DECYZJI:null","null",R,'kolejność'],
   ['biegi.mjs',"jest!==PO_AKCJI:NASZE.includes(jest)","jest!==PO_AKCJI:false",R,'kolejność'],
   ['biegi.mjs',"&&wlasny.duration===null&&wiersz.duration)","&&false)",R,'uzupełnia czas'],
+  ['przeklad.mjs',"pyta.has(l.id)||kopia.has(l.id)?","pyta.has(l.id)?",R,'RC1-DUP'],
+  ['przeklad.mjs',"&&!rozstrzygniete(ath,x.l.id)","",R,'RC1-DUP'],
+  ['przeklad.mjs',"&&Math.abs(x.czas-z.czas)<=2","",R,'RC1-DUP'],
   ['biegi.mjs',"if(t.watpliwy)w.podobne.push(wiersz)","if(t.watpliwy)w.nowe.push(wiersz)",R,'audyt K3'],
   ['biegi.mjs',".filter(id=>!przejete.has(id))","",R,'schowany w One'],
   ['biegi.mjs',"if(!tenSamDystans(x,{metry:suma}))w.innaSuma","if(false)w.innaSuma",R,'pary'],
@@ -116,7 +119,7 @@ const lista=[
   ['biegi.mjs',"Math.abs(v.metry-1000*s.distance_km)<=10","km(v.metry)===Number(s.distance_km)",R,'pary'],
   ['biegi.mjs',"+DOBA).toISOString().slice(0,10)<dzis","+3*DOBA).toISOString().slice(0,10)<dzis",L],
   ['biegi.mjs',"&&a.testowa!==true&&ostateczna(a,dzis)","&&ostateczna(a,dzis)",R,'próba losowa'],
-  ['przeklad.mjs',"pyta.has(l.id)?'pytanie':'bieg'","'bieg'",R,'dwa treningi dziennie'],
+  ['przeklad.mjs',"pyta.has(l.id)||kopia.has(l.id)?'pytanie':'bieg'","'bieg'",R,'dwa treningi dziennie'],
   ['przeklad.mjs',"bezStrefy:przesuniete&&zapisano<godz.granica+DOBA","bezStrefy:false",R,'próba losowa'],
   // Licznik akcji i powrót: raz, bez zmiany historii i bez pośpiechu.
   ['licznik.mjs',"  if(ostateczna(a,dzis))throw","  if(false)throw",L],

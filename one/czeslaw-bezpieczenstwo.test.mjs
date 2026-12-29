@@ -12,13 +12,13 @@ test('ostrożność ma poziom, a nie termin: silniejszy sygnał wygrywa, słabsz
   s.zapisz('a','112')
   teraz=10*H
   s.zapisz('a','dolegliwosc')
-  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada'})
+  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada',swiezy:false})
   teraz=29*24*H
-  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada'},'po czterech tygodniach nikt nie rozstrzygnął, więc nadal czeka')
+  assert.deepEqual(s.stan('a'),{poziom:'112',tryb:'blokada',swiezy:false},'po czterech tygodniach nikt nie rozstrzygnął, więc nadal czeka')
   teraz=PAMIEC_DNI*24*H
   assert.equal(s.stan('a'),null)
   s.zapisz('b','dolegliwosc');s.zapisz('b','przerwij')
-  assert.deepEqual(s.stan('b'),{poziom:'przerwij',tryb:'blokada'})
+  assert.deepEqual(s.stan('b'),{poziom:'przerwij',tryb:'blokada',swiezy:false})
   s.zapisz('c','112');s.zapisz('d','112')
   assert.equal(s.stan('b'),null,'pamięć ma granicę')
   s.zamknij('c')

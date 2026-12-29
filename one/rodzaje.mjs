@@ -31,5 +31,9 @@ export const skaluj=(j,procent)=>{
   const skala=(n,krok)=>Math.max(krok,Math.round(n*procent/100/krok)*krok)
   return {...j,...(j.odcinki||procent===100?{}:{metry:j.metry?skala(j.metry,100):j.metry,...(j.minuty?{minuty:skala(j.minuty,1)}:{})})}
 }
+// Zrobione częściowo: najwyżej 70% planu. Ten sam próg, przy którym trener dostaje sygnał „wykonanie inne niż plan”. Stan zostaje „wykonany”, bo trening
+// się odbył i jest rozliczony. Zmienia się tylko słowo na ekranie, takie samo u zawodnika i u trenera.
+export const CZESC=70
+export const czesciowo=j=>j.stan==='wykonany'&&(j.wykonanie?.procent?.metry??j.wykonanie?.procent?.sekundy??100)<=CZESC
 // Tempo jednego biegu: z czasu w ruchu, gdy zegarek go podał, a inaczej z całego czasu. Rekord liczy się zawsze z całego czasu.
 export const tempoBiegu=w=>(w.ruch>0?w.ruch:w.czas)/w.metry*1000

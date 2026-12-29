@@ -26,7 +26,7 @@ test('RC2-01: przy zrobionym treningu kalendarz zespołu zna wykonanie, a plan z
   await x.bieg('2026-12-22',5000,1800)
   const k=await ok('kalendarzZespolu',{od:'2026-12-21',dni:7},x.piotr),[j]=k.osoby.find(o=>o.id==='ania').dni['2026-12-22']
   assert.deepEqual([j.stan,j.metry,j.wykonano],['wykonany',8000,{metry:5000,sekundy:1800}])
-  assert.deepEqual(opisJednostki(j),['Plan · 8 km','Wykonano · 5 km · 30:00','Dystans −3 km'])
+  assert.deepEqual(opisJednostki(j),['Plan · 8 km','Wykonano częściowo · 5 km · 30:00','Dystans −3 km'])
   assert.deepEqual(opisJednostki({typ:'Spokojny bieg',stan:'zaplanowany',metry:8000}),['Plan · 8 km'],'przed treningiem nikt nie widzi wykonania')
 })
 

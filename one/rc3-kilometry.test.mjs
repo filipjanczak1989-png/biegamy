@@ -572,6 +572,34 @@ test('historia przechodzi co do metra taka, jaka była, a o powtórzenia pyta. P
   await osoba(k,'ala',async({o,id,dziennik})=>{const w=dziennik().historia.find(x=>!x.wersje.at(-1).aktywny);await o.uslugi.koryguj(o.p,id,{id:w.id,dostawca:w.dostawca,operacja:'przywroc',wersja:dziennik().wersja})})
 })
 
+test('RC1-DUP: ten sam bieg z zegarka i z ręki, zgodny co do metra i sekundy, liczy się raz, a pytanie zostaje',{skip:pomin},async t=>{
+  const tydzien=k=>osoba(k,'ala',async({dziennik})=>dziennik().wpisy.filter(w=>w.utc>=D-6*DOBA&&w.utc<D+DOBA).reduce((s,w)=>s+w.metry,0)),bieg={km:4.257,czas:'22:17',start:chwila('2026-12-18T08:00:00Z')}
+  // Dziesięć sekund różnicy to za mało pewności: oba zostają w dzienniku, a osoba dostaje pytanie.
+  const przed=await tydzien(await przejscie())
+  stary({...bieg,zegarek:true});stary({...bieg,czas:'22:27'})
+  const inne=await przejscie()
+  assert.deepEqual([await tydzien(inne)-przed,(await pytania(inne)).some(p=>p.dzien==='2026-12-18')],[8514,true])
+  for(const kolejnosc of [[true,false],[false,true]]){
+    s.pg.zapytaj(`delete from public.training_logs where id::text >= '${uid(810000)}' and id::text < '${uid(1000000)}'`)
+    const bez=await tydzien(await przejscie()),nr=kolejnosc.map(zegarek=>stary({...bieg,zegarek}))[kolejnosc.indexOf(false)],k=await przejscie()
+    assert.equal(await tydzien(k)-bez,4257,'jeden wkład do tygodnia')
+    const r=zgodne(k),p=(await pytania(k)).find(p=>p.dzien==='2026-12-18')
+    assert.deepEqual([p.zapisy.length,p.podpowiedz?.length,r.bilans.find(b=>b.osoba===ath('ala')).czekaKm],[2,1,4257])
+    // Odpowiedź działa w obie strony i nie zmienia jej ponowne wczytanie tej samej bazy.
+    const wpis='stary/'+nr,zegarek=p.zapisy.map(z=>z.klucz).find(x=>x!==wpis),odp=licza=>osoba(k,'ala',async({pytaj,dziennik})=>pytaj({typ:'powtorzenia',odpowiedzi:[{nr:p.nr,licza}],wersja:dziennik().wersja}))
+    for(const [i,[licza,ile]] of [[[zegarek],1],[[zegarek,wpis],2],[[wpis],1],[[zegarek],1]].entries()){
+      await odp(licza)
+      for(const kiedy of [0,1]){
+        if(kiedy)await dogrywka(k,T+(i+2)*MIN)
+        assert.equal(await tydzien(k)-bez,4257*ile,JSON.stringify([licza,kiedy]))
+        zgodne(k)
+      }
+      assert.equal((await pytania(k)).some(p=>p.dzien==='2026-12-18'),false)
+    }
+  }
+  czysto(t)
+})
+
 test('odpowiedź przyjmuje tylko zawodnik, na aktualne pytanie i w całości',{skip:pomin},async t=>{
   czysto(t)
   const k=await przejscie(),kod=n=>e=>e.kod===n
