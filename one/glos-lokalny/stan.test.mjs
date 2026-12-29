@@ -25,3 +25,14 @@ test('Rozróżniamy przyczyny odmowy i błędy wejścia',()=>{
  const kody=['aborted','no-speech','network','not-allowed','service-not-allowed','language-not-supported','NotFoundError','NotReadableError','OverconstrainedError','NotAllowedError']
  assert.equal(new Set(kody.map(przyczynaPL)).size,kody.length)
 })
+import {poCiszy} from '../mowa.mjs'
+test('Cisza wymaga sygnału i tekstu, przerwa zegara nie kończy tury',()=>{
+ const s=poCiszy()
+ for(let i=0;i<30;i++)assert.equal(s(i*100,0),false)
+ for(let i=30;i<34;i++)assert.equal(s(i*100,.03),false)
+ s(3400,'tekst')
+ assert.equal(s(3500,0),false)
+ for(let i=100;i<118;i++)assert.equal(s(i*100,0),false)
+ assert.equal(s(11800,0),true)
+ assert.equal(s(11900,0),false)
+})

@@ -7,6 +7,7 @@ html="""<meta charset=utf-8><div class=cz-pisz><textarea maxlength=1000></textar
 def route(r):
     f=r.request.url.split('/')[-1]
     if not f:return r.fulfill(content_type='text/html',body=html)
+    if f=='glos-telefon.mjs':return r.fulfill(content_type='text/javascript',body=(here.parent/'alpha/mobile/glos-telefon.mjs').read_text())
     if f in ('mowa.mjs','wymowa.mjs','glos.mjs','vosk.mjs'):
         return r.fulfill(content_type='text/javascript',body=((here if f=='vosk.mjs' else here.parent)/f).read_text())
     r.abort()
@@ -16,7 +17,10 @@ mount="""async origin=>{
  window.pole=document.querySelector('textarea')
  window.ctrl=new AbortController()
  window.state=''
- window.adapter=m.adapterPL({zatwierdzonyOrigin:origin}).zamontuj({miejsce:slot,pole,rozmowa:dialog,
+ window.events=[]
+ document.addEventListener('one-glos',e=>events.push(e.detail.faza))
+ const active=origin?(await import('/glos-telefon.mjs')).zatwierdzonyTelefon(origin):m.adapterPL()
+ window.adapter=await active.zamontuj({miejsce:slot,pole,rozmowa:dialog,
    signal:ctrl.signal,mikrofon:mic,opcje:settings,ustawStan:t=>window.state=t,bezposrednio:true})
  window.sent=[]
  send.onclick=()=>{
@@ -76,6 +80,7 @@ def run():
                 else:
                     q('lab.end()')
                     p.wait_for_timeout(560)
+        assert q("['gotowy','nasluch','fragment','finalizacja','oczekiwanie','odpowiedz','synteza','stop'].every(f=>events.includes(f))"),q('events.slice(-18)')
         print('20 rozmów × 3 tury',q('[sent.length,lab.reads,lab.echo,lab.tracks]'))
         enter()
         for code in ['aborted','no-speech','network','not-allowed','service-not-allowed','language-not-supported','audio-capture']:
@@ -101,6 +106,8 @@ def run():
         q('ctrl.abort()')
         assert q('!lab.tracks&&!sent.length')
         enter('https://telefon.test')
+        assert q('mic.disabled&&!lab.requests')
+        enter('https://telefon.test','https://other.test')
         assert q('mic.disabled&&!lab.requests')
         enter('https://telefon.test','https://telefon.test')
         assert q('!mic.disabled&&!lab.requests')
