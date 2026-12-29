@@ -1,7 +1,8 @@
 // Pierwsze minuty rozmowy: pytania, od których zaczyna każdy. „W jakim tempie mam dziś biec?”, „Która godzina?”, „Gdzie są moje odznaki?”.
 // Pierwsza część odpowiada z danych i pyta ją wprost.mjs. Druga wchodzi na samym końcu, gdy żadna reguła nie ma odpowiedzi:
 // zamiast „Tego nie wiem z danych” człowiek dowiaduje się, na którym ekranie to jest.
-import {km,czas,naDzien,opisWpisu,przesun,poNiedzieli,tydzienZ,wDniu,dzienPytania} from './lokalne.mjs'
+import {km,czas,naDzien,przesun,poNiedzieli,tydzienZ,wDniu,dzienPytania} from './lokalne.mjs'
+import {opisWpisu} from './tempo.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'}),slowa=t=>t.match(/[a-z0-9]+/g)??[]
 const wszystkie=(s,zbior)=>s.length>0&&s.every(x=>zbior.has(x))
