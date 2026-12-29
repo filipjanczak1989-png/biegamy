@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.0",
-  "sequence": 17,
+  "version": "1.4.1",
+  "sequence": 18,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "„Wróć”, Wstecz i gest telefonu prowadzą w to samo miejsce: ten sam bieg, filtr, dzień i przewinięcie.",
-    "Wiesław mówi zdaniami, bez „Fakty:” i skrótów. Rozmawia o zmianie planu, zanim ją zatwierdzisz.",
-    "Tempo całkowite i tempo w ruchu mają swoje nazwy i nigdy się nie mieszają. Zero w czasie ruchu to brak pomiaru.",
-    "Dyktowanie mówi dokładnie, czego brakuje, i działa też na połączonym telefonie, jeśli ma polski pakiet.",
-    "Błąd serwera nie zabiera otwartego formularza."
+    "Trening złożony z dwóch części pokazuje prawdziwe tempo. Wcześniej wychodziło dwa razy za szybkie.",
+    "Postoje liczą się też w biegach bez dystansu. „Bez postojów” usłyszysz tylko wtedy, gdy każdy bieg ma pomiar.",
+    "Tempo spokojnych biegów ma jedną podstawę, zawsze nazwaną: w ruchu albo z postojami.",
+    "Wiesław lepiej rozumie potoczne pytania i dopytuje, gdy nie ma pewności.",
+    "Pobrane tabele mówią, z jakiego czasu policzono tempo."
   ]
 }
