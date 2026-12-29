@@ -65,7 +65,9 @@ export function transakcjaKopii(zmien=()=>{}){
               try{w=JSON.parse(stary)}catch{}
               stan.plan=w?.w===3&&stary.length<=LIMIT&&['id','publiczny','sejf','kopia','konto','org','iv','ivPlanu','k'].every(n=>typeof w[n]==='string'&&w[n])?stary:null
             }
-            if(stan.wspolne||localStorage.getItem(ODMOWA))stan.plan=null
+            // Po awarii lustro może zawierać odmowę dla wcześniejszej zgody.
+            // Nowe włączenie ma świeże, losowe id. Tylko odpowiadająca mu odmowa zamyka tę kopię.
+            if(stan.wspolne||stan.plan&&localStorage.getItem(ODMOWA)===JSON.parse(stan.plan).id)stan.plan=null
             przed=structuredClone(stan)
             zmien(stan)
             if(stan.wspolne)stan.kopie={}
@@ -99,7 +101,7 @@ export function wspolne(){
   try{return localStorage.getItem(WSPOLNE)==='1'}catch{return true}
 }
 const magazyn=()=>{try{
-  if(wspolne()||alfa()==='nie'||trwale()&&localStorage.getItem(ODMOWA)){wyczysc();return null}
+  if(wspolne()||alfa()==='nie'){wyczysc();return null}
   return localStorage
 }catch{return null}}
 function odczyt(){
@@ -107,6 +109,7 @@ function odczyt(){
     const w=JSON.parse(magazyn()?.getItem(KLUCZ))
     if(alfa()==='tak'){
       if(w?.w===1)usunPlan()
+      if(trwale()&&w?.id&&localStorage.getItem(ODMOWA)===w.id)return null
       if(w?.w!==3||!['id','publiczny','sejf','kopia','konto','org','iv','ivPlanu','k'].every(n=>typeof w[n]==='string'&&w[n]))return null
       return w
     }
@@ -119,11 +122,13 @@ function zapis(w){
   try{magazyn().setItem(KLUCZ,t);return localStorage.getItem(KLUCZ)===t}catch{return false}
 }
 export async function usunPlan(){
+  let id
+  try{id=JSON.parse(localStorage.getItem(KLUCZ))?.id}catch{}
   wyczysc()
   if(!globalThis.window||!alfa())return true
   try{
     // Do zakończenia transakcji (także po błędzie) zamknij dostęp w każdej karcie.
-    localStorage.setItem(ODMOWA,crypto.randomUUID())
+    if(id)localStorage.setItem(ODMOWA,id)
     await transakcjaKopii(stan=>{stan.plan=null;wyczysc()})
     return true
   }catch{return false}
@@ -136,7 +141,7 @@ export const tylkoDla=konto=>{
   if(w&&w.konto!==konto)return usunPlan()
   if(trwale())return transakcjaKopii(stan=>{
     if(stan.plan&&JSON.parse(stan.plan).konto!==konto){stan.plan=null;wyczysc()}
-  }).catch(()=>false)
+  }).then(()=>true).catch(()=>false)
 }
 const dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const dodaj=(d,n)=>new Date(Date.parse(d)+n*DOBA).toISOString().slice(0,10)

@@ -403,7 +403,7 @@ function kimJestes(osoby){
       const {osobyProbne}=await surowe('wejscie',{typ:'dostawcy'}),{email,haslo,kod}=osobyProbne.find(x=>x.email===o.email),d=kontoweLogowanie()
       const {dowodBiegaMy,pamiec}=await import('/logowanie.mjs'),dowod=await dowodBiegaMy(d.publiczne,{email,haslo,kod})
       await zaloguj(d,dowod)
-      pamiec.zapisz(dowod.odswiezenie,false)
+      await pamiec.zapisz(dowod.odswiezenie,false)
       kontekst={org:w.org,rola:w.rola}
       try{await otworzOne()}catch(e){
         // Kto opuścił studio, nadal ma konto. Tutaj przyjmie nowe zaproszenie.
@@ -463,7 +463,7 @@ async function logowanie(){
     przycisk(s,'Wejdź',async()=>{
       const {dowodBiegaMy,pamiec}=await import('/logowanie.mjs')
       await zaloguj(konto,await dowodBiegaMy(konto.publiczne))
-      pamiec.zapisz('telefon',true)
+      await pamiec.zapisz('telefon',true)
     })
     przycisk(s,'Odłącz ten telefon',odlaczTelefon,'drugi')
     return
@@ -480,7 +480,7 @@ async function logowanie(){
       const w=await dowod()
       try{await zaloguj(konto,w)}catch(e){await w.zakoncz();throw e}
       const {pamiec}=await import('/logowanie.mjs')
-      pamiec.zapisz(w.odswiezenie,trwale.checked)
+      await pamiec.zapisz(w.odswiezenie,trwale.checked)
     })
     for(const [href,tekst] of [[konto.publiczne.zmianaHasla,'Nie pamiętasz hasła? Zmień je w BiegaMy.run.'],[konto.publiczne.noweKonto,'Nie masz konta? Załóż je w BiegaMy.run.']])
       if(href)Object.assign(el(el(s,'p','','cichy'),'a',tekst),{href,rel:'noopener'})
