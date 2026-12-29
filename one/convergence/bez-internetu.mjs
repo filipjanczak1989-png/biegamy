@@ -1,6 +1,9 @@
 // Alfa korzysta z osobnej zgody przy planie i szyfrowanego formatu 3.
 // Format 1 i ustawienie w Moim koncie pozostają dla wersji poza Alfą.
 const KLUCZ='one-plan-bez-internetu',DOBA=86400000,DNI=14,SWIEZY=60000,LIMIT=60000
+const ODMOWA='one-plan-wylaczony'
+const trwale=()=>!!globalThis.window&&alfa()==='tak'
+const wyczysc=()=>{try{localStorage.removeItem(KLUCZ)}catch{}}
 const WSPOLNE='one-wspolne-urzadzenie'
 // Jedna transakcja obejmuje wybór prywatności i wszystkie zaszyfrowane szkice.
 // localStorage jest tylko lustrem zgodności. Nie przywracamy stamtąd usuniętych wpisów.
@@ -19,7 +22,7 @@ function pierwszaKopia(){
 }
 function lustro(stan){
   if(stan.wspolne){
-    usunPlan()
+    wyczysc()
     localStorage.setItem(WSPOLNE,'1')
   }
   for(const id of Object.keys(localStorage))if(id.startsWith(prefiksKopii)&&!Object.hasOwn(stan.kopie,id))localStorage.removeItem(id)
@@ -54,9 +57,19 @@ export function transakcjaKopii(zmien=()=>{}){
             if(stan.wspolne)stan.kopie={}
             for(const [id,zapis] of Object.entries(stan.kopie))
               if(JSON.parse(zapis).doKiedy<=Date.now())delete stan.kopie[id]
+            // Brak pola oznacza pierwsze przejście z wersji sprzed trwałego planu.
+            // null to zatwierdzone usunięcie, również gdy przeglądarka zwróci stare lustro.
+            if(trwale()&&!Object.hasOwn(stan,'plan')){
+              const stary=localStorage.getItem(KLUCZ)
+              let w
+              try{w=JSON.parse(stary)}catch{}
+              stan.plan=w?.w===3&&stary.length<=LIMIT&&['id','publiczny','sejf','kopia','konto','org','iv','ivPlanu','k'].every(n=>typeof w[n]==='string'&&w[n])?stary:null
+            }
+            if(stan.wspolne||localStorage.getItem(ODMOWA))stan.plan=null
             przed=structuredClone(stan)
             zmien(stan)
             if(stan.wspolne)stan.kopie={}
+            if(stan.wspolne)stan.plan=null
             lustro(stan)
             sklep.put(stan,'stan')
           }catch(e){problem=e;tx.abort()}
@@ -66,9 +79,16 @@ export function transakcjaKopii(zmien=()=>{}){
     }
   })
 }
-async function sprawdzPrywatnosc(){
+async function sprawdzPrywatnosc(k=null){
   if(!globalThis.window||alfa()!=='tak')return true
-  try{return !await transakcjaKopii()}catch{return false}
+  try{
+    return !await transakcjaKopii(stan=>{
+      const w=JSON.parse(stan.plan??'null')
+      if(w&&(k&&!tenSam(k,w)||!Number.isFinite(w.zapisano)||Date.now()-w.zapisano>=DNI*DOBA||w.zapisano-Date.now()>DOBA))stan.plan=null
+      if(!stan.plan)wyczysc()
+      else if(localStorage.getItem(KLUCZ)!==stan.plan)localStorage.setItem(KLUCZ,stan.plan)
+    })
+  }catch{return false}
 }
 function alfa(){
   const d=globalThis.document
@@ -79,7 +99,7 @@ export function wspolne(){
   try{return localStorage.getItem(WSPOLNE)==='1'}catch{return true}
 }
 const magazyn=()=>{try{
-  if(wspolne()||alfa()==='nie'){usunPlan();return null}
+  if(wspolne()||alfa()==='nie'||trwale()&&localStorage.getItem(ODMOWA)){wyczysc();return null}
   return localStorage
 }catch{return null}}
 function odczyt(){
@@ -98,11 +118,26 @@ function zapis(w){
   if(t.length>LIMIT)return false
   try{magazyn().setItem(KLUCZ,t);return localStorage.getItem(KLUCZ)===t}catch{return false}
 }
-export const usunPlan=()=>{try{localStorage.removeItem(KLUCZ)}catch{}}
+export async function usunPlan(){
+  wyczysc()
+  if(!globalThis.window||!alfa())return true
+  try{
+    // Do zakończenia transakcji (także po błędzie) zamknij dostęp w każdej karcie.
+    localStorage.setItem(ODMOWA,crypto.randomUUID())
+    await transakcjaKopii(stan=>{stan.plan=null;wyczysc()})
+    return true
+  }catch{return false}
+}
 export const wlaczony=konto=>odczyt()?.konto===konto
 export const wlacz=konto=>!alfa()&&zapis({w:1,konto})
 // Inna osoba na tym samym urządzeniu: ślad po poprzedniej znika, zanim cokolwiek zobaczy.
-export const tylkoDla=konto=>{const w=odczyt();if(w&&w.konto!==konto)usunPlan()}
+export const tylkoDla=konto=>{
+  const w=odczyt()
+  if(w&&w.konto!==konto)return usunPlan()
+  if(trwale())return transakcjaKopii(stan=>{
+    if(stan.plan&&JSON.parse(stan.plan).konto!==konto){stan.plan=null;wyczysc()}
+  }).catch(()=>false)
+}
 const dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const dodaj=(d,n)=>new Date(Date.parse(d)+n*DOBA).toISOString().slice(0,10)
 
@@ -186,6 +221,7 @@ const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
 // Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.
 export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs'),wazne=()=>true,potwierdzono=()=>{}}={}){
   if(!await sprawdzPrywatnosc())return false
+  const odmowa=trwale()&&localStorage.getItem(ODMOWA)
   const stara=aktualna(teraz),w=nowa??stara
   if(alfa()!=='tak'||!w||!tenSam(k,w)||nowa&&stara||!wazne())return false
   const m=await odcinki(),od=dzien(teraz),dni=Object.fromEntries(Array.from({length:DNI},(_,i)=>[dodaj(od,i),[]]))
@@ -205,10 +241,27 @@ export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=
   const wynik=await zamknij(w,{dni,zapisano:teraz})
   const kto=await api('kontekst')
   if(!tenSam(kto,w)||kto.rewizja!==k.rewizja)return false
-  return navigator.locks.request(KLUCZ,()=>{
+  return navigator.locks.request(KLUCZ,async()=>{
     const ostatnia=aktualna(teraz)
     if(!wazne()||ostatnia?.id!==stara?.id||ostatnia?.kopia!==stara?.kopia||wspolne())return false
-    if(!zapis(wynik))return false
+    if(trwale()){
+      const t=JSON.stringify(wynik)
+      if(t.length>LIMIT)return false
+      try{
+        await transakcjaKopii(stan=>{
+          const poprzedni=JSON.parse(stan.plan??'null')
+          if(stan.wspolne||!wazne()||localStorage.getItem(ODMOWA)!==odmowa||
+            poprzedni?.id!==stara?.id||poprzedni?.kopia!==stara?.kopia)throw Error('Zmiana zgody lub planu')
+          stan.plan=t
+          localStorage.setItem(KLUCZ,t)
+        })
+        if(!wazne()||wspolne()||localStorage.getItem(ODMOWA)!==odmowa||localStorage.getItem(KLUCZ)!==t)return false
+        if(nowa)localStorage.removeItem(ODMOWA)
+      }catch{
+        await sprawdzPrywatnosc()
+        return false
+      }
+    }else if(!zapis(wynik))return false
     // Numer wersji pozostaje wyłącznie w bieżącym widoku. Samo pobranie nie jest potwierdzeniem.
     potwierdzono(wersja)
     return true
@@ -294,8 +347,8 @@ export function widokKopii(r,poUsunieciu=()=>{}){
     usuwanie()
   }
   function usuwanie(){
-    przycisk(r,'Usuń kopię',()=>{
-      if(confirm('Wyłączyć plan bez internetu i usunąć kopię?')){usunPlan();zablokuj();poUsunieciu()}
+    przycisk(r,'Usuń kopię',async()=>{
+      if(confirm('Wyłączyć plan bez internetu i usunąć kopię?')){zablokuj();const ok=await usunPlan();zablokuj();if(ok)poUsunieciu();else element(r,'p','Nie potwierdzono usunięcia kopii. Ponów próbę.')}
     })
   }
   zablokuj()
@@ -324,7 +377,6 @@ async function polacz(k,api){
   if(alfa()!=='tak'){usunPlan();return false}
   const kto=await api('kontekst')
   if(!k.konto||!k.org||!tenSam(kto,k)||kto.rewizja!==k.rewizja)return false
-  const w=aktualna()
-  if(w&&!tenSam(k,w))usunPlan()
+  if(!await sprawdzPrywatnosc(k)&&!wspolne()){wyczysc();return false}
   return odbiorca?.(k,api)??false
 }

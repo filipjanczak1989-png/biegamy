@@ -86,6 +86,8 @@ export const pamiec={
     ;(trwale?urzadzenie:karta)?.setItem(MAGAZYN,odswiezenie)
   },
   usun(){
+    if(globalThis.document?.querySelector?.('meta[name=one-plan-alpha]'))
+      void import('/bez-internetu.mjs').then(m=>m.usunPlan()).catch(()=>{})
     // Razem z logowaniem znika plan do czytania bez internetu (bez-internetu.mjs).
     for(const m of magazyny())for(const k of [MAGAZYN,MAGAZYN+'-wydany','one-plan-bez-internetu'])m.removeItem(k)
     const urzadzenie=magazyny()[1]
