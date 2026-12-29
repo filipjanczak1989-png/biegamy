@@ -141,6 +141,12 @@ export function wymowa(wejscie,{plec=null}={}){
   t=plcie(t,plec)
   // Podsumowanie biegu jednym długim zdaniem brzmi jak odczyt z tabeli. Trener powie to w trzech krótkich.
   t=t.replace(/((?:prze|po)bieg\p{L}+|pokonał\p{L}+|zrobił\p{L}+)(\s+[\d.,]+ ?km)\s+w\s+(\d+(?::[0-5]\d){1,2}),?\s+(?:ze|przy)\s+średni[mo]\s+temp(?:em|ie)\s+(\d+:[0-5]\d)(?:\s*min)?\s*\/\s*km/giu,(c,co,ile,czas,tem)=>co+ile+'. Zajęło ci to '+trwanie(...naLiczby(czas),'b')+'. Średnie tempo, '+tempo(tem))
+  // Zakres dni jednego miesiąca: „od 21 do 27 grudnia”, „21–27 grudnia”.
+  t=t.replace(razem('(?:(?<!\\p{L})(od|między)\\s+)?(?<![\\d.,:])([0-3]?\\d)(?:',MYSLNIK,'|\\s+(?:do|a)\\s+)([0-3]?\\d) ('+MIES.join('|')+')(?!\\p{L})'),(c,pr,a,b,m)=>{
+    const mies=MIES.indexOf(m.toLowerCase())+1
+    if(!(+a>=1&&+a<=31&&+b>=1&&+b<=31))return c
+    return (/^[OM]/.test(c)?'Od ':'od ')+porzadkowy(+a,'dop')+' do '+data(b,mies)
+  })
   // Daty i dni tygodnia.
   t=t.replace(razem(PRZED,'(?<!\\d)(\\d{4})-(0[1-9]|1[012])-([012]\\d|3[01])(?!\\d)'),(c,pr='',o='',r,m,d)=>pr+o+data(d,m,r,pr))
     .replace(razem(PRZED,'(?<![\\d.])([0-3]?\\d)\\.(0[1-9]|1[012])\\.(\\d{4})(?!\\d)'),(c,pr='',o='',d,m,r)=>pr+o+data(d,m,r,pr))
@@ -151,7 +157,8 @@ export function wymowa(wejscie,{plec=null}={}){
   for(const [a,b] of SKROTY)t=t.replace(a,b)
   t=t.replace(/(?<![\p{L}\d.,])(\d{1,3}) ?[Kk](?!\p{L}|\d)/gu,'$1 km')
     .replace(/(?<=(?<![:\d])\d{1,3}) ?min\/km(?!\p{L})/gu,' min na kilometr')
-    // Wynik z setnymi: 3:05,10.
+    // Wynik z setnymi: 1:35:12,47 i 3:05,10.
+    .replace(razem(PRZED,'(?<![\\d:])(\\d+):([0-5]\\d):([0-5]\\d)[,.](\\d{1,2})(?!\\d)'),(c,pr='',o='',h,m,s,u)=>{const p=przypadek(pr);return pr+o+[+h&&miara(h,'h',p),+m&&miara(m,'min',p)].filter(Boolean).join(', ')+' i '+miara(+s+','+u,'s',p)})
     .replace(/(?<![\d:])(\d+):([0-5]\d)[,.](\d{1,2})(?!\d)/g,(c,m,s,u)=>(+m?miara(m,'min')+', ':'')+miara(+s+','+u,'s'))
     // Zakresy tempa, godzin i miar.
     .replace(razem('(?:od\\s+)?(\\d{1,2}:[0-5]\\d)(?:',MYSLNIK,'|\\s+do\\s+)(\\d{1,2}:[0-5]\\d)\\s*(?:min\\s*)?\\/\\s*km(?!\\p{L})'),(c,a,b)=>jak(c)+trwanie(...naLiczby(a),'d')+' do '+tempo(b,'d'))
@@ -183,6 +190,8 @@ export function wymowa(wejscie,{plec=null}={}){
       return wstep+(znak==='+'?'plus ':'minus ')+wartosc+kropka
     })
     .replace(/(\d+)(?:[,.](\d+))?\s+(?=(?:kilometr|metr|kilogram|litr|procent|stopni)\p{L}*)/giu,(c,a,b)=>b?liczba(a+','+b)+' ':c)
+    // Zakres bez jednostki, na przykład tętna: 140–150.
+    .replace(/(?:(?<!\p{L})od\s+)?(?<![\p{L}\d.,:–-])(\d{1,3})\s?–\s?(\d{1,3})(?![\d.,:–\p{L}]\S|\d)/gu,(c,a,b)=>+a<+b?jak(c)+licz(+a,'d')+' do '+licz(+b,'d'):c)
     .replace(/(?<!\p{L})(w|do|z|od) Z([1-5])(?!\p{L}|\d)/giu,(c,pr,n)=>pr+(/^w$/i.test(pr)?' strefie ':' strefy ')+porzadkowy(+n,'zenDop'))
     .replace(/(?<!\p{L})Z([1-5])(?!\p{L}|\d)/gu,(c,n)=>'strefa '+porzadkowy(+n,'zen'))
     .replace(/(?<![\p{L}\d])(CTL|ATL|TSB|HRV|RPE|GPS|GPX|TCX|BMI|OWB\d?|WB\d|BC\d|BPS|PZLA)(?![\p{L}\d])/gu,(c,s)=>literuj(s))

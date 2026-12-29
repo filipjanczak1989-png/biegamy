@@ -41,13 +41,13 @@ function powrotDoSekcji(kto){
    if(prywatne()&&zgodnyPowrot(punkt,kto,Date.now(),POWROT))return punkt
  }catch{}
 }
-const wskazane=(root,sel)=>{
+const wskazane=(root,sel,dotkniete)=>{
  const widoczne=[...root.querySelectorAll(sel)].filter(e=>e.offsetHeight)
  const wKadrze=e=>e.getBoundingClientRect().bottom>70&&e.getBoundingClientRect().top<innerHeight-60
- return widoczne.find(e=>e.contains(document.activeElement)&&wKadrze(e))??
+ return widoczne.find(e=>dotkniete&&e.contains(dotkniete)&&wKadrze(e))??widoczne.find(e=>e.contains(document.activeElement)&&wKadrze(e))??
    widoczne.find(e=>e.hasAttribute('data-wybrany')&&wKadrze(e))??widoczne.find(wKadrze)
 }
-function pozycjaWidoku(root,typ){
+function pozycjaWidoku(root,typ,dotkniete=null){
  const ekran=root.querySelector('.pf-screen:not([hidden])')
  const wynik={nr:sekcje.indexOf(typ),y:Math.round(scrollY)}
  if(!ekran)return wynik
@@ -63,7 +63,7 @@ function pozycjaWidoku(root,typ){
  }
  if(typ===LUDZIE||typ==='Profil')wynik.filtr=ekran.filtrOsob
  if(typ===HIST||typ===LUDZIE){
-   const wpis=wskazane(ekran,typ===HIST?'[data-trening]':'.pf-post')
+   const wpis=wskazane(ekran,typ===HIST?'[data-trening]':'.pf-post',dotkniete)
    if(wpis){
      wynik.id=wpis.wpis??wpis.dataset.trening
      wynik.gora=Math.round(wpis.getBoundingClientRect().top)
@@ -142,20 +142,62 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  const skrotWorld=p=>{
    if(jezioro)btn(p,'World · '+jezioro.oznaczenie,()=>idz('World')).dataset.drzwi='jezioro'
  }
- let dzien,aktywny,ostatni=DOM,wybranyDzien,sprawdzenieSzkicu
- // Dni zostają tylko w pamięci bieżącego konta. Historia ma wyłącznie numer kroku.
- const terminy=new Map(),powroty=new Map()
- // Historia przeglądarki nie zawiera filtrów, nazw osób ani identyfikatorów wpisów.
- function zapamietaj(typ,dane){
-   const klucz=crypto.randomUUID()
-   powroty.set(klucz,dane)
-   if(powroty.size>40)powroty.delete(powroty.keys().next().value)
-   history.replaceState({pf:typ,klucz},'')
+ let dzien,aktywny,sprawdzenieSzkicu
+ // Jedna droga powrotna: „Wróć” w aplikacji, Wstecz przeglądarki i gest telefonu cofają ten sam krok (Zero Dead Ends, 29.12.2026).
+ // Historia przeglądarki ma tylko nazwę ekranu, losowy klucz i numer kroku. Filtr, dzień, wpis i przewinięcie czekają w pamięci karty, do zmiany konta.
+ const miejsca=new Map()
+ let tu={pf:DOM,klucz:crypto.randomUUID(),nr:0},dotkniete=null,prosbaPowrotu=0,bezCzytania=0
+ root.addEventListener('click',e=>{dotkniete=e.target},{capture:true,signal})
+ const miejsce=(klucz,dane)=>{
+   const w={...miejsca.get(klucz),...dane}
+   miejsca.delete(klucz)
+   miejsca.set(klucz,w)
+   if(miejsca.size>60)miejsca.delete(miejsca.keys().next().value)
  }
- function dalej(typ){
-   history.pushState({pf:typ},'')
+ // Co jest na ekranie w chwili wyjścia. Woła się przed zmianą ekranu, bo potem pola i wpisy już nie istnieją.
+ const zapiszMiejsce=(dane={})=>{
+   if(stan()!==tu.pf)return
+   miejsce(tu.klucz,{punkt:{...pozycjaWidoku(root,tu.pf,dotkniete),...dane}})
+   dotkniete=null
  }
- let krok=0
+ // Nowy krok. otworz: jak pokazać ten ekran od nowa, gdy nie wystarcza sama nazwa (znajomy, wątek, tydzień). skad: to samo dla ekranu, z którego się wychodzi.
+ function krokDalej(typ,otworz=null,skad=null){
+   zapiszMiejsce()
+   if(skad)miejsce(tu.klucz,{otworz:skad})
+   const poprzedni=tu
+   tu={pf:typ,klucz:crypto.randomUUID(),nr:tu.nr+1}
+   if(otworz)miejsce(tu.klucz,{otworz})
+   history.pushState(tu,'')
+   return poprzedni
+ }
+ // Przejście się nie udało i na ekranie został poprzedni widok. Historia wraca do niego, żeby następne Wstecz nie było martwe.
+ function cofnijKrok(poprzedni){
+   if(signal.aborted||history.state?.klucz!==tu.klucz)return
+   tu=poprzedni
+   bezCzytania++
+   history.back()
+ }
+ async function przejdz(typ,otworz,skad,akcja){
+   const poprzedni=krokDalej(typ,otworz,skad),krok=tu
+   try{return await akcja()}
+   finally{if(tu===krok&&stan()!==typ&&root.isConnected&&!signal.aborted)cofnijKrok(poprzedni)}
+ }
+ async function naMiejsce(typ,klucz){
+   const {punkt,otworz}=miejsca.get(klucz)??{}
+   if(typ===HIST&&punkt&&!otworz)root.pf.doWpisu={id:punkt.id,ocen:punkt.ocen===true,analiza:punkt.analiza===true,strona:Number.isSafeInteger(punkt.strona)?punkt.strona:0}
+   if(otworz)await otworz()
+   else if(punkt?.filtr&&(typ===LUDZIE||typ==='Profil'))await sekcja(typ,null,null,false,null,punkt.filtr)
+   else await wejdz(typ,typ===PLAN?punkt?.dzien:undefined)
+   if(!signal.aborted&&stan()===typ&&punkt)setTimeout(()=>{if(!signal.aborted&&tu.klucz===klucz&&stan()===typ)ustawWidok(root,typ,punkt)},0)
+ }
+ function wroc(){
+   if(tu.nr>0)return void history.back()
+   // Aplikacja otwarta od razu na szczegółach: droga prowadzi do działu, a potem do ekranu Dzisiaj.
+   const dom={'Trening':PLAN,'Społeczność':LUDZIE,'Ja':'Ja'}[obecny()]??DOM,cel=stan()===dom?DOM:dom
+   tu={pf:cel,klucz:crypto.randomUUID(),nr:0}
+   history.replaceState(tu,'')
+   return wejdz(cel)
+ }
  const znacznik=document.querySelector('header>span')
  if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
  const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra',LUDZIE,
@@ -171,16 +213,11 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  const idz=(n,d,zDnia)=>{
    if(root.inert||signal.aborted)return
    if(n==='Dodaj')return dodaj(d)
-   if(n!==stan()){
-     ostatni=stan()
-     wybranyDzien=zDnia??root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien
-     if(ostatni===PLAN&&wybranyDzien){
-       terminy.set(++krok,wybranyDzien)
-       history.replaceState({pf:PLAN,krok},'')
-     }
-     history.pushState({pf:n},'')
-   }
-   return wykonaj(()=>wejdz(n,d))
+   // World, generator i studio mają własne wyjście i nie są krokiem w tej historii.
+   if(n===stan()||!trasy.includes(n)&&!sekcje.includes(n)&&n!=='Kronika')return wykonaj(()=>wejdz(n,d))
+   const poprzedni=krokDalej(n),krok=tu
+   if(zDnia&&poprzedni.pf===PLAN)miejsce(poprzedni.klucz,{punkt:{...miejsca.get(poprzedni.klucz)?.punkt,dzien:zDnia}})
+   return Promise.resolve(wykonaj(()=>wejdz(n,d))).finally(()=>{if(tu===krok&&stan()!==n&&root.pf)cofnijKrok(poprzedni)})
  }
  const stan=()=>root.dataset.ekran||DOM
  const obecny=()=>stan()===DOM?DOM:stan()===CHAT?CHAT:(ludzie.includes(stan())||stan()==='Profil')?LUDZIE:[...profil,'Ja'].includes(stan())?'Ja':'Trening'
@@ -358,7 +395,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
    }
  }
- root.pf={dzis:()=>dzien,zapamietaj,dalej,trasy,idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
+ root.pf={dzis:()=>dzien,trasy,idz,dodaj,signal,montuj,wroc,przejdz,sekcja,dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
@@ -383,20 +420,34 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  }
  addEventListener('popstate',e=>{
    const modal=root.querySelector('dialog[open]')
+   if(bezCzytania){bezCzytania--;return}
    if(modal){
-     history.pushState({pf:stan()},'')
+     // Wstecz zamyka okno. Krok wraca na miejsce, więc ekran pod oknem zostaje.
+     history.pushState(tu,'')
      if(modal.requestClose)modal.requestClose()
      else if(modal.dispatchEvent(new Event('cancel',{cancelable:true})))modal.close()
      return
    }
-   if(root.inert||!konto?.children.length)return
-   const typ=trasy.includes(e.state?.pf)?e.state.pf:DOM
-   const filtr=powroty.get(e.state?.klucz)
-   if(typ===HIST&&filtr?.powrotDoWpisu){
-     root.pf.doWpisu=filtr.powrotDoWpisu
-     return wykonaj(()=>wejdz(HIST))
+   if(!konto?.children.length)return
+   const s=e.state,zna=miejsca.has(s?.klucz)
+   const nowe={pf:zna||trasy.includes(s?.pf)||s?.pf==='Ja'?s.pf:DOM,klucz:s?.klucz??crypto.randomUUID(),nr:Number.isInteger(s?.nr)?s.nr:0}
+   const nr=++prosbaPowrotu
+   // Historia już się przesunęła, więc dotknięcie w trakcie wczytywania czeka na swoją kolej, zamiast zginąć.
+   const ruszaj=async()=>{
+     if(nr!==prosbaPowrotu||signal.aborted||!root.pf)return
+     if(root.inert)return void setTimeout(ruszaj,60)
+     zapiszMiejsce()
+     const poprzedni=tu
+     tu=nowe
+     if(!s?.klucz)history.replaceState(tu,'')
+     await wykonaj(()=>naMiejsce(nowe.pf,nowe.klucz))
+     if(tu===nowe&&!signal.aborted&&root.pf&&stan()!==nowe.pf&&stan()===poprzedni.pf&&poprzedni.nr!==nowe.nr){
+       tu=poprzedni
+       bezCzytania++
+       history.go(poprzedni.nr-nowe.nr)
+     }
    }
-   wykonaj(()=>filtr?sekcja(typ,null,null,false,null,filtr):wejdz(typ,terminy.get(e.state?.krok)))
+   ruszaj()
  },{signal})
  signal.addEventListener('abort',()=>{aktywny?.abort();nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
  const siec=()=>{
@@ -701,14 +752,18 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  addEventListener('beforeunload',()=>zachowajMiejsce(false),{capture:true,signal})
  // Telefon zamyka aplikację bez ostrzeżenia. Ostatnia pewna chwila to schowanie jej z ekranu.
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')zachowajMiejsce(true)},{capture:true,signal})
+ // Odświeżenie strony zachowuje historię karty: numer kroku zostaje, więc „Wróć” nadal ma dokąd prowadzić.
+ tu={pf:doJa?'Ja':DOM,klucz:crypto.randomUUID(),nr:history.state?.pf&&Number.isInteger(history.state.nr)?history.state.nr:0}
  await root.pf.dom(doJa?'Ja':DOM)
+ history.replaceState(tu,'')
  if(powrot)await sprawdzenieSzkicu
  if(!doJa&&!signal.aborted&&stan()===DOM&&trasy.includes(powrot)&&!root.querySelector('.pf-odzysk,.pf-niedokonczony,dialog[open]')){
    if(powrot===HIST)root.pf.doWpisu={id:punkt.id,ocen:punkt.ocen===true,analiza:punkt.analiza===true,strona:Number.isSafeInteger(punkt.strona)?punkt.strona:0}
    if(powrot===LUDZIE||powrot==='Profil')await sekcja(powrot,null,null,false,null,punkt.filtr)
    else if(powrot!==DOM)await wejdz(powrot,powrot===PLAN?punkt.dzien:undefined)
    if(!signal.aborted&&stan()===powrot){
-     history.replaceState({pf:powrot},'')
+     tu={...tu,pf:powrot}
+     history.replaceState(tu,'')
      ustawWidok(root,powrot,punkt)
    }
  }
@@ -760,8 +815,7 @@ export function zakladki(root,typ){
    btn(w,'Kronika',()=>root.pf.idz('Kronika'))
    btn(w,'Cele',()=>root.pf.idz('Cele'))
    btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
- }
- else btn(w,'Wróć do profilu',()=>root.pf.idz('Ja'))
+ }else w.remove()
 }
 
 

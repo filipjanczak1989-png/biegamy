@@ -55,3 +55,12 @@ test('każdy głos w One korzysta z tej warstwy',()=>{
   for(const [f,wzor] of [['mowa.mjs',/tekst=wymowa\(t\)/],['glos.mjs',/SpeechSynthesisUtterance\(wymowa\(w\.tekst\)\)/],['piper.mjs',/text:wymowa\(tekst\)/],['asysta.mjs',/SpeechSynthesisUtterance\(wymowa\(tekst\)\)/],['mirror/app.mjs',/SpeechSynthesisUtterance\(wymowa\(tekst\)\)/],
     ['alpha/mobile/glos-telefon.mjs',/SpeechSynthesisUtterance\(doMowy\(/],['studio/ekran/stanowisko.mjs',/SpeechSynthesisUtterance\(doMowy\(t\)\)/]])assert.match(czytaj(f),wzor,f)
 })
+test('wynik z setnymi, zakres dni i zakres tętna też brzmią naturalnie',()=>{
+  assert.equal(wymowa('Półmaraton w 1:35:12,47.'),'Półmaraton w godzinę, trzydzieści pięć minut i dwanaście i czterdzieści siedem setnych sekundy.')
+  assert.equal(wymowa('Wynik 1:35:12,00.'),'Wynik godzina, trzydzieści pięć minut i dwanaście sekund.')
+  assert.equal(wymowa('Od 21 do 27 grudnia pobiegłaś 8,2 km.'),'Od dwudziestego pierwszego do dwudziestego siódmego grudnia pobiegłaś osiem kilometrów i dwieście metrów.')
+  assert.equal(wymowa('Tydzień 21–27 grudnia.'),'Tydzień od dwudziestego pierwszego do dwudziestego siódmego grudnia.')
+  assert.equal(wymowa('Od 28 grudnia do 3 stycznia.'),'Od dwudziestego ósmego grudnia do trzeciego stycznia.')
+  assert.equal(wymowa('Trzymaj HR 140–150.'),'Trzymaj tętno od stu czterdziestu do stu pięćdziesięciu.')
+  for(let a=1;a<31;a++)assert.doesNotMatch(wymowa('od '+a+' do '+(a+1)+' stycznia'),/\d|jeden do/)
+})

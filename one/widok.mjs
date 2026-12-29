@@ -39,11 +39,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const idz=(t,kto=null,dodatek={})=>{
     const zrodlo={typ,cel,skad,...pozycja,tablica:dodatek.tablica}
     const opcje={skad:zrodlo,od:dodatek.od,wpis:dodatek.wpis}
-    // Odtworzenie nie może ponownie zadać pytania ani przygotować propozycji.
-    if(root.pf&&['Profil','Społeczność','Powiadomienia'].includes(typ)&&root.pf.trasy.includes(t)){
-      if(dodatek.tablica)root.pf.zapamietaj(typ,dodatek.tablica)
-      root.pf.dalej(t)
-      if(dodatek.filtrTablicy)root.pf.zapamietaj(t,dodatek.filtrTablicy)
+    // Odtworzenie nie może ponownie zadać pytania ani przygotować propozycji. Ten ekran i następny wracają przez tę samą sekcję co z menu, z żywym połączeniem.
+    if(root.pf){
+      const s=root.pf.sekcja
+      return root.pf.przejdz(t,()=>s(t,kto,opcje.od??null,true,null,dodatek.filtrTablicy??null,opcje),()=>s(typ,cel,pozycja.od??null,true,null,dodatek.tablica??null,{skad,powrot:zrodlo}),()=>otworzZ(t,kto,{...opcje,...dodatek}))
     }
     root.zapamietajWidok?.(()=>otworzZ(t,kto,opcje))
     return otworzZ(t,kto,{...opcje,...dodatek})
@@ -53,8 +52,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
   if(!root.pf)przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':root.pf?'Dzisiaj':'Wróć do tygodnia',pokaz)
-  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>otworzZ(skad.typ,skad.cel,{od:skad.od,skad:skad.skad,powrot:skad}))
-  if(root.pf&&typ==='Wiesław'&&!skad)przycisk(pasek,'Wróć',()=>root.pf.wroc())
+  if(root.pf){
+    // Pięć głównych miejsc jest w dolnym menu. Każdy inny ekran ma swoje „Wróć”.
+    if(!['Plan i wykonanie','Społeczność'].includes(typ))przycisk(pasek,skad?'Wróć · '+skad.typ:'Wróć',()=>root.pf.wroc())
+  }else if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>otworzZ(skad.typ,skad.cel,{od:skad.od,skad:skad.skad,powrot:skad}))
   if(!root.pf&&typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   // Wiesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
   // Tylko we własnej sprawie: rozmowa trenera o jednym zawodniku ma osobne zasady pamięci.

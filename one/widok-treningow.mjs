@@ -256,9 +256,6 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
         const b=el(opcje,'button','Plan na następny dzień')
         b.type='button'
         b.onclick=()=>{
-          root.pf.zapamietaj('Dziennik treningów',{powrotDoWpisu:{
-            id:w.dostawca+'/'+w.id,analiza:true,strona:pozycja.strona??0
-          }})
           root.pf.dzienNaStart=true
           root.pf.idz('Plan i wykonanie',jutro)
         }
