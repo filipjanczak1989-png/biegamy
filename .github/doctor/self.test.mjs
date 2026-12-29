@@ -88,3 +88,12 @@ test('Niepełny lub sprzeczny plan',()=>{
  assert.throws(()=>missing(names,names.slice(1)))
  assert.throws(()=>missing(names.slice(0,58),names.slice(0,58)))
 })
+import {stateCheck} from './verdict.mjs'
+const stable='RC2-12 normal STABLE',end='SIEC wynik polecenia 0 · nieoczekiwane hosty 0'
+for(const [description,body,code,status] of [
+ ['pełny',stable,0,'PASS'],['utrata','RC2-12 normal STATE_LOSS',1,'FAIL'],
+ ['przeładowanie','RC2-12 normal RELOAD',0,'FAIL'],['zamknięcie','RC2-12 normal CLOSED',1,'FAIL'],
+ ['brak','',0,'INCOMPLETE'],['zła próba','RC2-12 reload RELOAD',0,'INCOMPLETE'],
+ ['sprzeczny',stable+'\nRC2-12 normal RELOAD',0,'INCOMPLETE'],['zły kod',stable,1,'FAIL']
+])test('RC2-12 '+description,()=>assert.equal(stateCheck(body+'\n'+end,code),status))
+test('RC2-12 bez potwierdzenia izolacji',()=>assert.equal(stateCheck(stable,0),'INCOMPLETE'))

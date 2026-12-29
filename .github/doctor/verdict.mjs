@@ -58,7 +58,7 @@ export function release(p,reg,evidence={},issues=[]){
 export function panelOK(r,expected){
  if(!r||!same(r.product,expected)||!hex(expected.tool)||['mode','run','tool','sha','regSha'].some(k=>!expected[k]||r[k]!==expected[k]))return false
  const names=['Zależności','Rejestr','Kontrakty','Start, HTTP, klient i serwer']
- if(r.mode!=='QUICK')names.push('Dzień i trener','Konta, zgody i PWA','Migracja','Symulacja UTC','Symulacja Europe/Warsaw','Chromium')
+ if(r.mode!=='QUICK')names.push('Dzień i trener','Konta, zgody i PWA','Migracja','Symulacja UTC','Symulacja Europe/Warsaw','Chromium','RC2-12')
  if(['FULL','NIGHT','RELEASE'].includes(r.mode))names.push('Moduły zagnieżdżone')
  if(['FULL','NIGHT','RELEASE'].includes(r.mode)&&r.coverage?.missing?.length)names.push('Poza podziałem integratora')
  if(['NIGHT','RELEASE'].includes(r.mode))for(const n of ['--pokaz','historia','konta','trasa-tydzien'])names.push(n+' · 1',n+' · 2')
@@ -77,4 +77,14 @@ export function januszIII(decision,product,source){
  return {source,product:decision.product,examiner:decision.janusz,verdict:decision.verdict,
    history:!current,state:!current?'NOT TESTED':contradiction?'INCOMPLETE':decision.verdict,
    url:'https://github.com/filipjanczak1989-png/biegamy/blob/'+source+'/janusz/pa3/wynik/decyzja.json'}
+}
+
+// Brak obu dowodów nie pozwala uznać samego kodu wyjścia za sukces.
+export function stateCheck(log,code){
+ const rows=log.match(/^RC2-12 .*$/gm)??[]
+ const end=log.match(/^SIEC wynik polecenia .*$/gm)??[]
+ if(rows.length!==1||end.length!==1||end[0].includes('przerwane'))return 'INCOMPLETE'
+ if(/^RC2-12 normal (RELOAD|STATE_LOSS|CLOSED)$/.test(rows[0]))return 'FAIL'
+ if(rows[0]!=='RC2-12 normal STABLE')return 'INCOMPLETE'
+ return code===0&&end[0]==='SIEC wynik polecenia 0 · nieoczekiwane hosty 0'?'PASS':'FAIL'
 }

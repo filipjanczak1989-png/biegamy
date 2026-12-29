@@ -4,7 +4,7 @@ import {execFileSync,spawnSync} from 'node:child_process'
 import {join,resolve,dirname,sep} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {randomUUID,createHash} from 'node:crypto'
-import {hex,suite,release,januszIII} from './verdict.mjs'
+import {hex,suite,release,januszIII,stateCheck} from './verdict.mjs'
 import {plan} from './coverage.mjs'
 import {panel} from './panel.mjs'
 const [mode,sha,root,out,evidence,prior]=process.argv.slice(2)
@@ -113,6 +113,7 @@ if(mode!=='QUICK'){
  for(const tz of ['UTC','Europe/Warsaw'])group('Symulacja '+tz,[at('clock.mjs')],ok(/13\/13/),{TZ:tz,LANG:'en_US.UTF-8'})
  if(!report.host.caddy||!report.host.chrome||!report.host.python||spawnSync(python,['-c','import playwright.sync_api'],{cwd,env,timeout:5000}).status!==0)rows.push({name:'Chromium',status:'INFRA ERROR'})
  else group('Chromium',['one/convergence/proby.mjs',...daily],browser(daily))
+ group('RC2-12',['one/convergence/siec.mjs','--',python,at('state.py')],stateCheck)
 }
 if(['FULL','NIGHT','RELEASE'].includes(mode)){
  const nested=git('ls-files','one/*/*.test.mjs').split('\n').filter(Boolean)

@@ -557,7 +557,7 @@ jobs:
               core.notice(gap)
             }
             const checked=bound?panel.rows:[]
-            const expectedChecks={QUICK:4,DAILY:10,FULL:11,NIGHT:19,RELEASE:19}[MODE]+(target&&panel?.coverage?.missing?.length?1:0)
+            const expectedChecks={QUICK:4,DAILY:11,FULL:12,NIGHT:20,RELEASE:20}[MODE]+(target&&panel?.coverage?.missing?.length?1:0)
             const passed=checked.filter(r=>r.status==='PASS').length,failed=checked.filter(r=>r.status==='FAIL').length
             const diagnostics='Diagnostyka · PASS '+passed+' · FAIL '+failed+' · niewykonane w całości '+Math.max(0,expectedChecks-passed-failed)+' · powtórki zadań '+Math.max(0,doctorJobs.length-1)
             if(!target)baseline=MODE+' · bez pełnej regresji'
