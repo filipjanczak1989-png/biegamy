@@ -1,17 +1,17 @@
 {
  "etap": "before",
- "sha": "5cd9718a58bc8db74175c006514a051483fe8a46",
- "sprawdzen": 892,
- "zgodnych": 502,
+ "sha": "dac560a1ecacdf8275722233669d60b7b740d7ed",
+ "sprawdzen": 889,
+ "zgodnych": 504,
  "warstwy": {
   "U-03 walidacja": {
    "sprawdzen": 360,
-   "zgodnych": 213,
+   "zgodnych": 215,
    "przypadkow": 40,
    "przypadkowNiezgodnych": 40
   },
   "U-02 tempo mieszane": {
-   "sprawdzen": 78,
+   "sprawdzen": 75,
    "zgodnych": 58,
    "przypadkow": 11,
    "przypadkowNiezgodnych": 11
@@ -246,8 +246,8 @@
    "nazwa": "czas ruchu jako tekst",
    "miara": "zestawienie okresu (tempo całkowite i w ruchu)",
    "oczekiwane": "{\"biegow\":9,\"metry\":85000,\"czas\":28470,\"wRuchu\":{\"biegow\":6,\"metry\":64000,\"czas\":21570,\"sekundy\":19800}}",
-   "wynik": "{\"biegow\":9,\"metry\":85000,\"czas\":28470,\"wRuchu\":{\"biegow\":7,\"metry\":74000,\"czas\":24870,\"sekundy\":\"198003000\"}}",
-   "zgodne": false,
+   "wynik": "{\"biegow\":9,\"metry\":85000,\"czas\":28470,\"wRuchu\":{\"biegow\":6,\"metry\":64000,\"czas\":21570,\"sekundy\":19800}}",
+   "zgodne": true,
    "osiagalne": "bezposrednie"
   },
   {
@@ -276,8 +276,8 @@
    "nazwa": "czas ruchu jako tekst",
    "miara": "żadnego NaN, Infinity ani tekstu w liczbach",
    "oczekiwane": "[]",
-   "wynik": "[\"t.wRuchu.sekundy=\\\"198003000\\\"\"]",
-   "zgodne": false,
+   "wynik": "[]",
+   "zgodne": true,
    "osiagalne": "bezposrednie"
   },
   {
@@ -4210,40 +4210,13 @@
    "nr": 425,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "pusty zbiór",
-   "miara": "miesiąc: liczba, dystans, czas i najdłuższy bieg",
-   "oczekiwane": "{\"ile\":0,\"metry\":0,\"czas\":0,\"bezDystansu\":0,\"najdluzszy\":null}",
-   "wynik": "\"!undefined\"",
-   "zgodne": false
-  },
-  {
-   "nr": 426,
-   "warstwa": "U-02 tempo mieszane",
-   "nazwa": "pusty zbiór",
-   "miara": "miesiąc: tempo spokojne",
-   "oczekiwane": "null",
-   "wynik": "\"!undefined\"",
-   "zgodne": false
-  },
-  {
-   "nr": 427,
-   "warstwa": "U-02 tempo mieszane",
-   "nazwa": "pusty zbiór",
-   "miara": "miesiąc: obciążenie",
-   "oczekiwane": "{\"punkty\":0,\"treningi\":0,\"bezPunktow\":0,\"dni\":0}",
-   "wynik": "\"!undefined\"",
-   "zgodne": false
-  },
-  {
-   "nr": 428,
-   "warstwa": "U-02 tempo mieszane",
-   "nazwa": "pusty zbiór",
    "miara": "zestawienie okresu (tempo całkowite i w ruchu)",
    "oczekiwane": "{\"biegow\":0,\"metry\":0,\"czas\":0,\"wRuchu\":{\"biegow\":0,\"metry\":0,\"czas\":0,\"sekundy\":0}}",
    "wynik": "{\"biegow\":0,\"metry\":0,\"czas\":0,\"wRuchu\":{\"biegow\":0,\"metry\":0,\"czas\":0,\"sekundy\":0}}",
    "zgodne": true
   },
   {
-   "nr": 429,
+   "nr": 426,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "pusty zbiór",
    "miara": "podsumowanie dziennika",
@@ -4252,7 +4225,7 @@
    "zgodne": true
   },
   {
-   "nr": 430,
+   "nr": 427,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "pusty zbiór",
    "miara": "kontrakt tempa (U-02)",
@@ -4261,7 +4234,7 @@
    "zgodne": false
   },
   {
-   "nr": 431,
+   "nr": 428,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "pusty zbiór",
    "miara": "żadnego NaN, Infinity ani tekstu w liczbach",
@@ -4270,7 +4243,7 @@
    "zgodne": true
   },
   {
-   "nr": 432,
+   "nr": 429,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "postój 0 s",
    "miara": "miesiąc: liczba, dystans, czas i najdłuższy bieg",
@@ -4279,7 +4252,7 @@
    "zgodne": true
   },
   {
-   "nr": 433,
+   "nr": 430,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "postój 0 s",
    "miara": "miesiąc: tempo spokojne",
@@ -4288,7 +4261,7 @@
    "zgodne": true
   },
   {
-   "nr": 434,
+   "nr": 431,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "postój 0 s",
    "miara": "miesiąc: obciążenie",
@@ -4297,7 +4270,7 @@
    "zgodne": true
   },
   {
-   "nr": 435,
+   "nr": 432,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "postój 0 s",
    "miara": "zestawienie okresu (tempo całkowite i w ruchu)",
@@ -4306,7 +4279,7 @@
    "zgodne": true
   },
   {
-   "nr": 436,
+   "nr": 433,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "postój 0 s",
    "miara": "podsumowanie dziennika",
@@ -4315,7 +4288,7 @@
    "zgodne": true
   },
   {
-   "nr": 437,
+   "nr": 434,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "postój 0 s",
    "miara": "kontrakt tempa (U-02)",
@@ -4324,7 +4297,7 @@
    "zgodne": false
   },
   {
-   "nr": 438,
+   "nr": 435,
    "warstwa": "U-02 tempo mieszane",
    "nazwa": "postój 0 s",
    "miara": "żadnego NaN, Infinity ani tekstu w liczbach",
@@ -4333,7 +4306,7 @@
    "zgodne": true
   },
   {
-   "nr": 439,
+   "nr": 436,
    "warstwa": "Precyzja",
    "nazwa": "400 m w tempie 5:00/km",
    "miara": "czas odcinka",
@@ -4342,7 +4315,7 @@
    "zgodne": true
   },
   {
-   "nr": 440,
+   "nr": 437,
    "warstwa": "Precyzja",
    "nazwa": "7,5 km w tempie 5:30/km",
    "miara": "czas biegu 41:15",
@@ -4351,7 +4324,7 @@
    "zgodne": true
   },
   {
-   "nr": 441,
+   "nr": 438,
    "warstwa": "Precyzja",
    "nazwa": "7,5 km w 41:15",
    "miara": "tempo 5:30/km",
@@ -4360,7 +4333,7 @@
    "zgodne": true
   },
   {
-   "nr": 442,
+   "nr": 439,
    "warstwa": "Precyzja",
    "nazwa": "7315 m w 40:00, ruch 37:30",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4369,7 +4342,7 @@
    "zgodne": true
   },
   {
-   "nr": 443,
+   "nr": 440,
    "warstwa": "Precyzja",
    "nazwa": "7315 m w 40:00, ruch 37:30",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4378,7 +4351,7 @@
    "zgodne": false
   },
   {
-   "nr": 444,
+   "nr": 441,
    "warstwa": "Precyzja",
    "nazwa": "półmaraton 21 097,5 m w 1:45:00",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4387,7 +4360,7 @@
    "zgodne": true
   },
   {
-   "nr": 445,
+   "nr": 442,
    "warstwa": "Precyzja",
    "nazwa": "półmaraton 21 097,5 m w 1:45:00",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4396,7 +4369,7 @@
    "zgodne": false
   },
   {
-   "nr": 446,
+   "nr": 443,
    "warstwa": "Precyzja",
    "nazwa": "półmaraton 21 097 m w 1:44:59",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4405,7 +4378,7 @@
    "zgodne": true
   },
   {
-   "nr": 447,
+   "nr": 444,
    "warstwa": "Precyzja",
    "nazwa": "półmaraton 21 097 m w 1:44:59",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4414,7 +4387,7 @@
    "zgodne": false
   },
   {
-   "nr": 448,
+   "nr": 445,
    "warstwa": "Precyzja",
    "nazwa": "maraton 42 195 m w 3:30:00",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4423,7 +4396,7 @@
    "zgodne": true
   },
   {
-   "nr": 449,
+   "nr": 446,
    "warstwa": "Precyzja",
    "nazwa": "maraton 42 195 m w 3:30:00",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4432,7 +4405,7 @@
    "zgodne": false
   },
   {
-   "nr": 450,
+   "nr": 447,
    "warstwa": "Precyzja",
    "nazwa": "maraton 42 195 m w 2:59:59",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4441,7 +4414,7 @@
    "zgodne": true
   },
   {
-   "nr": 451,
+   "nr": 448,
    "warstwa": "Precyzja",
    "nazwa": "maraton 42 195 m w 2:59:59",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4450,7 +4423,7 @@
    "zgodne": false
   },
   {
-   "nr": 452,
+   "nr": 449,
    "warstwa": "Precyzja",
    "nazwa": "5 km w 19:45",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4459,7 +4432,7 @@
    "zgodne": true
   },
   {
-   "nr": 453,
+   "nr": 450,
    "warstwa": "Precyzja",
    "nazwa": "5 km w 19:45",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4468,7 +4441,7 @@
    "zgodne": false
   },
   {
-   "nr": 454,
+   "nr": 451,
    "warstwa": "Precyzja",
    "nazwa": "bieg 45 s na 200 m",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4477,7 +4450,7 @@
    "zgodne": true
   },
   {
-   "nr": 455,
+   "nr": 452,
    "warstwa": "Precyzja",
    "nazwa": "bieg 45 s na 200 m",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4486,7 +4459,7 @@
    "zgodne": false
   },
   {
-   "nr": 456,
+   "nr": 453,
    "warstwa": "Precyzja",
    "nazwa": "bieg 59 s na 250 m",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4495,7 +4468,7 @@
    "zgodne": true
   },
   {
-   "nr": 457,
+   "nr": 454,
    "warstwa": "Precyzja",
    "nazwa": "bieg 59 s na 250 m",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4504,7 +4477,7 @@
    "zgodne": false
   },
   {
-   "nr": 458,
+   "nr": 455,
    "warstwa": "Precyzja",
    "nazwa": "bieg 3:12:40 na 30 km z postojami 9:55",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4513,7 +4486,7 @@
    "zgodne": true
   },
   {
-   "nr": 459,
+   "nr": 456,
    "warstwa": "Precyzja",
    "nazwa": "bieg 3:12:40 na 30 km z postojami 9:55",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4522,7 +4495,7 @@
    "zgodne": false
   },
   {
-   "nr": 460,
+   "nr": 457,
    "warstwa": "Precyzja",
    "nazwa": "100 km w 9:59:59",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4531,7 +4504,7 @@
    "zgodne": true
   },
   {
-   "nr": 461,
+   "nr": 458,
    "warstwa": "Precyzja",
    "nazwa": "100 km w 9:59:59",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4540,7 +4513,7 @@
    "zgodne": false
   },
   {
-   "nr": 462,
+   "nr": 459,
    "warstwa": "Precyzja",
    "nazwa": "1 km w 2:59",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4549,7 +4522,7 @@
    "zgodne": true
   },
   {
-   "nr": 463,
+   "nr": 460,
    "warstwa": "Precyzja",
    "nazwa": "1 km w 2:59",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4558,7 +4531,7 @@
    "zgodne": false
   },
   {
-   "nr": 464,
+   "nr": 461,
    "warstwa": "Precyzja",
    "nazwa": "3333 m w 16:40",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4567,7 +4540,7 @@
    "zgodne": true
   },
   {
-   "nr": 465,
+   "nr": 462,
    "warstwa": "Precyzja",
    "nazwa": "3333 m w 16:40",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4576,7 +4549,7 @@
    "zgodne": false
   },
   {
-   "nr": 466,
+   "nr": 463,
    "warstwa": "Precyzja",
    "nazwa": "bieżnia 8 km w 40:00",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4585,7 +4558,7 @@
    "zgodne": true
   },
   {
-   "nr": 467,
+   "nr": 464,
    "warstwa": "Precyzja",
    "nazwa": "bieżnia 8 km w 40:00",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4594,7 +4567,7 @@
    "zgodne": false
   },
   {
-   "nr": 468,
+   "nr": 465,
    "warstwa": "Precyzja",
    "nazwa": "stadion 12,5 okrążenia w 19:59",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4603,7 +4576,7 @@
    "zgodne": true
   },
   {
-   "nr": 469,
+   "nr": 466,
    "warstwa": "Precyzja",
    "nazwa": "stadion 12,5 okrążenia w 19:59",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4612,7 +4585,7 @@
    "zgodne": false
   },
   {
-   "nr": 470,
+   "nr": 467,
    "warstwa": "Precyzja",
    "nazwa": "wynik z setnymi 42:30,12 na 10 km",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4621,7 +4594,7 @@
    "zgodne": true
   },
   {
-   "nr": 471,
+   "nr": 468,
    "warstwa": "Precyzja",
    "nazwa": "wynik z setnymi 42:30,12 na 10 km",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4630,7 +4603,7 @@
    "zgodne": false
   },
   {
-   "nr": 472,
+   "nr": 469,
    "warstwa": "Precyzja",
    "nazwa": "wynik z setnymi 1:44:59,12",
    "miara": "tempo biegu (s/km, 6 miejsc)",
@@ -4639,7 +4612,7 @@
    "zgodne": true
   },
   {
-   "nr": 473,
+   "nr": 470,
    "warstwa": "Precyzja",
    "nazwa": "wynik z setnymi 1:44:59,12",
    "miara": "tempo w zestawieniu (całe s/km)",
@@ -4648,7 +4621,7 @@
    "zgodne": false
   },
   {
-   "nr": 474,
+   "nr": 471,
    "warstwa": "Precyzja",
    "nazwa": "5 km w 19:45",
    "miara": "tempo 3:57/km w eksporcie",
@@ -4657,7 +4630,7 @@
    "zgodne": true
   },
   {
-   "nr": 475,
+   "nr": 472,
    "warstwa": "Precyzja",
    "nazwa": "7315 m w 40:00, ruch 37:30",
    "miara": "eksport: km, minuty, minuty ruchu, tempo",
@@ -4666,7 +4639,7 @@
    "zgodne": true
   },
   {
-   "nr": 476,
+   "nr": 473,
    "warstwa": "Precyzja",
    "nazwa": "tempo 4:59,6 nie staje się 4:60",
    "miara": "eksport",
@@ -4675,7 +4648,7 @@
    "zgodne": true
   },
   {
-   "nr": 477,
+   "nr": 474,
    "warstwa": "Precyzja",
    "nazwa": "półmaraton",
    "miara": "21 097 m liczy się jako półmaraton, 21 096 m nie",
@@ -4684,7 +4657,7 @@
    "zgodne": true
   },
   {
-   "nr": 478,
+   "nr": 475,
    "warstwa": "Precyzja",
    "nazwa": "maraton",
    "miara": "42 195 m liczy się, 42 194 m nie",
@@ -4693,7 +4666,7 @@
    "zgodne": true
   },
   {
-   "nr": 479,
+   "nr": 476,
    "warstwa": "Precyzja",
    "nazwa": "wynik zawodów 42:30,12",
    "miara": "rekordy 10 km: zawody, trening i bieżnia stoją osobno, setne bez zmiany",
@@ -4702,7 +4675,7 @@
    "zgodne": true
   },
   {
-   "nr": 480,
+   "nr": 477,
    "warstwa": "Precyzja",
    "nazwa": "półmaraton 1:44:59,12 na 21 097 m",
    "miara": "rekord z setnymi bez zaokrąglenia",
@@ -4711,7 +4684,7 @@
    "zgodne": true
   },
   {
-   "nr": 481,
+   "nr": 478,
    "warstwa": "Precyzja",
    "nazwa": "5 km w 19:45 na zawodach",
    "miara": "rekord 5 km",
@@ -4720,7 +4693,7 @@
    "zgodne": true
   },
   {
-   "nr": 482,
+   "nr": 479,
    "warstwa": "Precyzja",
    "nazwa": "6 × 400 m w 1:36 z przerwą 200 m w 1:30 i kilometrem 4:05",
    "miara": "sumy odcinków",
@@ -4729,7 +4702,7 @@
    "zgodne": true
   },
   {
-   "nr": 483,
+   "nr": 480,
    "warstwa": "Precyzja",
    "nazwa": "odcinki 400 m, 1 km, 3 km i 200 m",
    "miara": "tempo całości to suma czasów przez sumę dystansów, nie średnia temp",
@@ -4738,7 +4711,7 @@
    "zgodne": false
   },
   {
-   "nr": 484,
+   "nr": 481,
    "warstwa": "Precyzja",
    "nazwa": "odcinki 400 m, 1 km, 3 km i 200 m",
    "miara": "średnia arytmetyczna temp daje inny wynik niż suma przez sumę",
@@ -4747,7 +4720,7 @@
    "zgodne": true
   },
   {
-   "nr": 485,
+   "nr": 482,
    "warstwa": "Precyzja",
    "nazwa": "12 biegów z postojami",
    "miara": "czas postojów to różnica sum czasu całkowitego i ruchu",
@@ -4756,7 +4729,7 @@
    "zgodne": false
   },
   {
-   "nr": 486,
+   "nr": 483,
    "warstwa": "Precyzja",
    "nazwa": "trening bez dystansu",
    "miara": "nie ma tempa, czas zostaje w obciążeniu",
@@ -4765,7 +4738,7 @@
    "zgodne": false
   },
   {
-   "nr": 487,
+   "nr": 484,
    "warstwa": "Precyzja",
    "nazwa": "trening bez GPS (wpis ręczny bez czasu ruchu)",
    "miara": "tempo z czasu całkowitego, bieg liczony jako bez pomiaru ruchu",
@@ -4774,7 +4747,7 @@
    "zgodne": false
   },
   {
-   "nr": 488,
+   "nr": 485,
    "warstwa": "Precyzja",
    "nazwa": "punkty obciążenia",
    "miara": "59 s spokojnie to 1 punkt, 20 s to 1 punkt, 19 s to 0",
@@ -4783,7 +4756,7 @@
    "zgodne": true
   },
   {
-   "nr": 489,
+   "nr": 486,
    "warstwa": "Precyzja",
    "nazwa": "punkty obciążenia",
    "miara": "1:00:30 w tempie (waga 3,5) to 212 punktów",
@@ -4792,7 +4765,7 @@
    "zgodne": true
   },
   {
-   "nr": 490,
+   "nr": 487,
    "warstwa": "Precyzja",
    "nazwa": "trening z dwóch części 5 km (25:00, ruch 24:10 każda)",
    "miara": "złączone wykonanie: 10 km, 50:00, ruch 48:20",
@@ -4801,7 +4774,7 @@
    "zgodne": false
   },
   {
-   "nr": 491,
+   "nr": 488,
    "warstwa": "Precyzja",
    "nazwa": "trening z dwóch części 5 km (25:00, ruch 24:10 każda)",
    "miara": "tempo złączonego wykonania 4:50/km",
@@ -4810,7 +4783,7 @@
    "zgodne": false
   },
   {
-   "nr": 492,
+   "nr": 489,
    "warstwa": "Precyzja",
    "nazwa": "trening z dwóch części, druga bez pomiaru ruchu",
    "miara": "złączone wykonanie nie ma czasu ruchu, tempo 5:00/km z czasu całkowitego",
@@ -4819,7 +4792,7 @@
    "zgodne": false
   },
   {
-   "nr": 493,
+   "nr": 490,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -4828,7 +4801,7 @@
    "zgodne": false
   },
   {
-   "nr": 494,
+   "nr": 491,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -4837,7 +4810,7 @@
    "zgodne": true
   },
   {
-   "nr": 495,
+   "nr": 492,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -4846,7 +4819,7 @@
    "zgodne": true
   },
   {
-   "nr": 496,
+   "nr": 493,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "ponowne przeliczenie daje to samo",
@@ -4855,7 +4828,7 @@
    "zgodne": true
   },
   {
-   "nr": 497,
+   "nr": 494,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -4864,7 +4837,7 @@
    "zgodne": true
   },
   {
-   "nr": 498,
+   "nr": 495,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -4873,7 +4846,7 @@
    "zgodne": false
   },
   {
-   "nr": 499,
+   "nr": 496,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -4882,7 +4855,7 @@
    "zgodne": false
   },
   {
-   "nr": 500,
+   "nr": 497,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -4891,7 +4864,7 @@
    "zgodne": false
   },
   {
-   "nr": 501,
+   "nr": 498,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -4900,7 +4873,7 @@
    "zgodne": true
   },
   {
-   "nr": 502,
+   "nr": 499,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 1",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -4909,7 +4882,7 @@
    "zgodne": false
   },
   {
-   "nr": 503,
+   "nr": 500,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -4918,7 +4891,7 @@
    "zgodne": false
   },
   {
-   "nr": 504,
+   "nr": 501,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -4927,7 +4900,7 @@
    "zgodne": true
   },
   {
-   "nr": 505,
+   "nr": 502,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -4936,7 +4909,7 @@
    "zgodne": true
   },
   {
-   "nr": 506,
+   "nr": 503,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "ponowne przeliczenie daje to samo",
@@ -4945,7 +4918,7 @@
    "zgodne": true
   },
   {
-   "nr": 507,
+   "nr": 504,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -4954,7 +4927,7 @@
    "zgodne": true
   },
   {
-   "nr": 508,
+   "nr": 505,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -4963,7 +4936,7 @@
    "zgodne": false
   },
   {
-   "nr": 509,
+   "nr": 506,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -4972,7 +4945,7 @@
    "zgodne": false
   },
   {
-   "nr": 510,
+   "nr": 507,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -4981,7 +4954,7 @@
    "zgodne": false
   },
   {
-   "nr": 511,
+   "nr": 508,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -4990,7 +4963,7 @@
    "zgodne": true
   },
   {
-   "nr": 512,
+   "nr": 509,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 2",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -4999,7 +4972,7 @@
    "zgodne": false
   },
   {
-   "nr": 513,
+   "nr": 510,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5008,7 +4981,7 @@
    "zgodne": false
   },
   {
-   "nr": 514,
+   "nr": 511,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5017,7 +4990,7 @@
    "zgodne": true
   },
   {
-   "nr": 515,
+   "nr": 512,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5026,7 +4999,7 @@
    "zgodne": true
   },
   {
-   "nr": 516,
+   "nr": 513,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5035,7 +5008,7 @@
    "zgodne": true
   },
   {
-   "nr": 517,
+   "nr": 514,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5044,7 +5017,7 @@
    "zgodne": true
   },
   {
-   "nr": 518,
+   "nr": 515,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5053,7 +5026,7 @@
    "zgodne": false
   },
   {
-   "nr": 519,
+   "nr": 516,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5062,7 +5035,7 @@
    "zgodne": false
   },
   {
-   "nr": 520,
+   "nr": 517,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5071,7 +5044,7 @@
    "zgodne": false
   },
   {
-   "nr": 521,
+   "nr": 518,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5080,7 +5053,7 @@
    "zgodne": true
   },
   {
-   "nr": 522,
+   "nr": 519,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 3",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5089,7 +5062,7 @@
    "zgodne": false
   },
   {
-   "nr": 523,
+   "nr": 520,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5098,7 +5071,7 @@
    "zgodne": false
   },
   {
-   "nr": 524,
+   "nr": 521,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5107,7 +5080,7 @@
    "zgodne": true
   },
   {
-   "nr": 525,
+   "nr": 522,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5116,7 +5089,7 @@
    "zgodne": true
   },
   {
-   "nr": 526,
+   "nr": 523,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5125,7 +5098,7 @@
    "zgodne": true
   },
   {
-   "nr": 527,
+   "nr": 524,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5134,7 +5107,7 @@
    "zgodne": true
   },
   {
-   "nr": 528,
+   "nr": 525,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5143,7 +5116,7 @@
    "zgodne": false
   },
   {
-   "nr": 529,
+   "nr": 526,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5152,7 +5125,7 @@
    "zgodne": false
   },
   {
-   "nr": 530,
+   "nr": 527,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5161,7 +5134,7 @@
    "zgodne": false
   },
   {
-   "nr": 531,
+   "nr": 528,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5170,7 +5143,7 @@
    "zgodne": true
   },
   {
-   "nr": 532,
+   "nr": 529,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 4",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5179,7 +5152,7 @@
    "zgodne": false
   },
   {
-   "nr": 533,
+   "nr": 530,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5188,7 +5161,7 @@
    "zgodne": false
   },
   {
-   "nr": 534,
+   "nr": 531,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5197,7 +5170,7 @@
    "zgodne": true
   },
   {
-   "nr": 535,
+   "nr": 532,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5206,7 +5179,7 @@
    "zgodne": true
   },
   {
-   "nr": 536,
+   "nr": 533,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5215,7 +5188,7 @@
    "zgodne": true
   },
   {
-   "nr": 537,
+   "nr": 534,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5224,7 +5197,7 @@
    "zgodne": true
   },
   {
-   "nr": 538,
+   "nr": 535,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5233,7 +5206,7 @@
    "zgodne": false
   },
   {
-   "nr": 539,
+   "nr": 536,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5242,7 +5215,7 @@
    "zgodne": false
   },
   {
-   "nr": 540,
+   "nr": 537,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5251,7 +5224,7 @@
    "zgodne": false
   },
   {
-   "nr": 541,
+   "nr": 538,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5260,7 +5233,7 @@
    "zgodne": true
   },
   {
-   "nr": 542,
+   "nr": 539,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 5",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5269,7 +5242,7 @@
    "zgodne": false
   },
   {
-   "nr": 543,
+   "nr": 540,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5278,7 +5251,7 @@
    "zgodne": false
   },
   {
-   "nr": 544,
+   "nr": 541,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5287,7 +5260,7 @@
    "zgodne": true
   },
   {
-   "nr": 545,
+   "nr": 542,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5296,7 +5269,7 @@
    "zgodne": true
   },
   {
-   "nr": 546,
+   "nr": 543,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5305,7 +5278,7 @@
    "zgodne": true
   },
   {
-   "nr": 547,
+   "nr": 544,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5314,7 +5287,7 @@
    "zgodne": true
   },
   {
-   "nr": 548,
+   "nr": 545,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5323,7 +5296,7 @@
    "zgodne": false
   },
   {
-   "nr": 549,
+   "nr": 546,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5332,7 +5305,7 @@
    "zgodne": false
   },
   {
-   "nr": 550,
+   "nr": 547,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5341,7 +5314,7 @@
    "zgodne": false
   },
   {
-   "nr": 551,
+   "nr": 548,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5350,7 +5323,7 @@
    "zgodne": true
   },
   {
-   "nr": 552,
+   "nr": 549,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 6",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5359,7 +5332,7 @@
    "zgodne": false
   },
   {
-   "nr": 553,
+   "nr": 550,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5368,7 +5341,7 @@
    "zgodne": false
   },
   {
-   "nr": 554,
+   "nr": 551,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5377,7 +5350,7 @@
    "zgodne": true
   },
   {
-   "nr": 555,
+   "nr": 552,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5386,7 +5359,7 @@
    "zgodne": true
   },
   {
-   "nr": 556,
+   "nr": 553,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5395,7 +5368,7 @@
    "zgodne": true
   },
   {
-   "nr": 557,
+   "nr": 554,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5404,7 +5377,7 @@
    "zgodne": true
   },
   {
-   "nr": 558,
+   "nr": 555,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5413,7 +5386,7 @@
    "zgodne": false
   },
   {
-   "nr": 559,
+   "nr": 556,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5422,7 +5395,7 @@
    "zgodne": false
   },
   {
-   "nr": 560,
+   "nr": 557,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5431,7 +5404,7 @@
    "zgodne": false
   },
   {
-   "nr": 561,
+   "nr": 558,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5440,7 +5413,7 @@
    "zgodne": true
   },
   {
-   "nr": 562,
+   "nr": 559,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 7",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5449,7 +5422,7 @@
    "zgodne": false
   },
   {
-   "nr": 563,
+   "nr": 560,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5458,7 +5431,7 @@
    "zgodne": false
   },
   {
-   "nr": 564,
+   "nr": 561,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5467,7 +5440,7 @@
    "zgodne": true
   },
   {
-   "nr": 565,
+   "nr": 562,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5476,7 +5449,7 @@
    "zgodne": true
   },
   {
-   "nr": 566,
+   "nr": 563,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5485,7 +5458,7 @@
    "zgodne": true
   },
   {
-   "nr": 567,
+   "nr": 564,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5494,7 +5467,7 @@
    "zgodne": true
   },
   {
-   "nr": 568,
+   "nr": 565,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5503,7 +5476,7 @@
    "zgodne": false
   },
   {
-   "nr": 569,
+   "nr": 566,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5512,7 +5485,7 @@
    "zgodne": false
   },
   {
-   "nr": 570,
+   "nr": 567,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5521,7 +5494,7 @@
    "zgodne": false
   },
   {
-   "nr": 571,
+   "nr": 568,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5530,7 +5503,7 @@
    "zgodne": true
   },
   {
-   "nr": 572,
+   "nr": 569,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 8",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5539,7 +5512,7 @@
    "zgodne": false
   },
   {
-   "nr": 573,
+   "nr": 570,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5548,7 +5521,7 @@
    "zgodne": false
   },
   {
-   "nr": 574,
+   "nr": 571,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5557,7 +5530,7 @@
    "zgodne": true
   },
   {
-   "nr": 575,
+   "nr": 572,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5566,7 +5539,7 @@
    "zgodne": true
   },
   {
-   "nr": 576,
+   "nr": 573,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5575,7 +5548,7 @@
    "zgodne": true
   },
   {
-   "nr": 577,
+   "nr": 574,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5584,7 +5557,7 @@
    "zgodne": true
   },
   {
-   "nr": 578,
+   "nr": 575,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5593,7 +5566,7 @@
    "zgodne": false
   },
   {
-   "nr": 579,
+   "nr": 576,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5602,7 +5575,7 @@
    "zgodne": false
   },
   {
-   "nr": 580,
+   "nr": 577,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5611,7 +5584,7 @@
    "zgodne": false
   },
   {
-   "nr": 581,
+   "nr": 578,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5620,7 +5593,7 @@
    "zgodne": true
   },
   {
-   "nr": 582,
+   "nr": 579,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 9",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5629,7 +5602,7 @@
    "zgodne": false
   },
   {
-   "nr": 583,
+   "nr": 580,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5638,7 +5611,7 @@
    "zgodne": false
   },
   {
-   "nr": 584,
+   "nr": 581,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5647,7 +5620,7 @@
    "zgodne": true
   },
   {
-   "nr": 585,
+   "nr": 582,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5656,7 +5629,7 @@
    "zgodne": true
   },
   {
-   "nr": 586,
+   "nr": 583,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5665,7 +5638,7 @@
    "zgodne": true
   },
   {
-   "nr": 587,
+   "nr": 584,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5674,7 +5647,7 @@
    "zgodne": true
   },
   {
-   "nr": 588,
+   "nr": 585,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5683,7 +5656,7 @@
    "zgodne": false
   },
   {
-   "nr": 589,
+   "nr": 586,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5692,7 +5665,7 @@
    "zgodne": false
   },
   {
-   "nr": 590,
+   "nr": 587,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5701,7 +5674,7 @@
    "zgodne": false
   },
   {
-   "nr": 591,
+   "nr": 588,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5710,7 +5683,7 @@
    "zgodne": true
   },
   {
-   "nr": 592,
+   "nr": 589,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 10",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5719,7 +5692,7 @@
    "zgodne": false
   },
   {
-   "nr": 593,
+   "nr": 590,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5728,7 +5701,7 @@
    "zgodne": false
   },
   {
-   "nr": 594,
+   "nr": 591,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5737,7 +5710,7 @@
    "zgodne": true
   },
   {
-   "nr": 595,
+   "nr": 592,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5746,7 +5719,7 @@
    "zgodne": true
   },
   {
-   "nr": 596,
+   "nr": 593,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5755,7 +5728,7 @@
    "zgodne": true
   },
   {
-   "nr": 597,
+   "nr": 594,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5764,7 +5737,7 @@
    "zgodne": true
   },
   {
-   "nr": 598,
+   "nr": 595,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5773,7 +5746,7 @@
    "zgodne": false
   },
   {
-   "nr": 599,
+   "nr": 596,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5782,7 +5755,7 @@
    "zgodne": false
   },
   {
-   "nr": 600,
+   "nr": 597,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5791,7 +5764,7 @@
    "zgodne": false
   },
   {
-   "nr": 601,
+   "nr": 598,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5800,7 +5773,7 @@
    "zgodne": true
   },
   {
-   "nr": 602,
+   "nr": 599,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 11",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5809,7 +5782,7 @@
    "zgodne": false
   },
   {
-   "nr": 603,
+   "nr": 600,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5818,7 +5791,7 @@
    "zgodne": false
   },
   {
-   "nr": 604,
+   "nr": 601,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5827,7 +5800,7 @@
    "zgodne": true
   },
   {
-   "nr": 605,
+   "nr": 602,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5836,7 +5809,7 @@
    "zgodne": true
   },
   {
-   "nr": 606,
+   "nr": 603,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5845,7 +5818,7 @@
    "zgodne": true
   },
   {
-   "nr": 607,
+   "nr": 604,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5854,7 +5827,7 @@
    "zgodne": true
   },
   {
-   "nr": 608,
+   "nr": 605,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5863,7 +5836,7 @@
    "zgodne": false
   },
   {
-   "nr": 609,
+   "nr": 606,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5872,7 +5845,7 @@
    "zgodne": false
   },
   {
-   "nr": 610,
+   "nr": 607,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5881,7 +5854,7 @@
    "zgodne": false
   },
   {
-   "nr": 611,
+   "nr": 608,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5890,7 +5863,7 @@
    "zgodne": true
   },
   {
-   "nr": 612,
+   "nr": 609,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 12",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5899,7 +5872,7 @@
    "zgodne": false
   },
   {
-   "nr": 613,
+   "nr": 610,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5908,7 +5881,7 @@
    "zgodne": false
   },
   {
-   "nr": 614,
+   "nr": 611,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -5917,7 +5890,7 @@
    "zgodne": true
   },
   {
-   "nr": 615,
+   "nr": 612,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -5926,7 +5899,7 @@
    "zgodne": true
   },
   {
-   "nr": 616,
+   "nr": 613,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "ponowne przeliczenie daje to samo",
@@ -5935,7 +5908,7 @@
    "zgodne": true
   },
   {
-   "nr": 617,
+   "nr": 614,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -5944,7 +5917,7 @@
    "zgodne": true
   },
   {
-   "nr": 618,
+   "nr": 615,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -5953,7 +5926,7 @@
    "zgodne": false
   },
   {
-   "nr": 619,
+   "nr": 616,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -5962,7 +5935,7 @@
    "zgodne": false
   },
   {
-   "nr": 620,
+   "nr": 617,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -5971,7 +5944,7 @@
    "zgodne": false
   },
   {
-   "nr": 621,
+   "nr": 618,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -5980,7 +5953,7 @@
    "zgodne": true
   },
   {
-   "nr": 622,
+   "nr": 619,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 13",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -5989,7 +5962,7 @@
    "zgodne": false
   },
   {
-   "nr": 623,
+   "nr": 620,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -5998,7 +5971,7 @@
    "zgodne": false
   },
   {
-   "nr": 624,
+   "nr": 621,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6007,7 +5980,7 @@
    "zgodne": true
   },
   {
-   "nr": 625,
+   "nr": 622,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6016,7 +5989,7 @@
    "zgodne": true
   },
   {
-   "nr": 626,
+   "nr": 623,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6025,7 +5998,7 @@
    "zgodne": true
   },
   {
-   "nr": 627,
+   "nr": 624,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6034,7 +6007,7 @@
    "zgodne": true
   },
   {
-   "nr": 628,
+   "nr": 625,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6043,7 +6016,7 @@
    "zgodne": false
   },
   {
-   "nr": 629,
+   "nr": 626,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6052,7 +6025,7 @@
    "zgodne": false
   },
   {
-   "nr": 630,
+   "nr": 627,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6061,7 +6034,7 @@
    "zgodne": false
   },
   {
-   "nr": 631,
+   "nr": 628,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6070,7 +6043,7 @@
    "zgodne": true
   },
   {
-   "nr": 632,
+   "nr": 629,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 14",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6079,7 +6052,7 @@
    "zgodne": false
   },
   {
-   "nr": 633,
+   "nr": 630,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6088,7 +6061,7 @@
    "zgodne": false
   },
   {
-   "nr": 634,
+   "nr": 631,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6097,7 +6070,7 @@
    "zgodne": true
   },
   {
-   "nr": 635,
+   "nr": 632,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6106,7 +6079,7 @@
    "zgodne": true
   },
   {
-   "nr": 636,
+   "nr": 633,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6115,7 +6088,7 @@
    "zgodne": true
   },
   {
-   "nr": 637,
+   "nr": 634,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6124,7 +6097,7 @@
    "zgodne": true
   },
   {
-   "nr": 638,
+   "nr": 635,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6133,7 +6106,7 @@
    "zgodne": false
   },
   {
-   "nr": 639,
+   "nr": 636,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6142,7 +6115,7 @@
    "zgodne": false
   },
   {
-   "nr": 640,
+   "nr": 637,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6151,7 +6124,7 @@
    "zgodne": false
   },
   {
-   "nr": 641,
+   "nr": 638,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6160,7 +6133,7 @@
    "zgodne": true
   },
   {
-   "nr": 642,
+   "nr": 639,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 15",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6169,7 +6142,7 @@
    "zgodne": false
   },
   {
-   "nr": 643,
+   "nr": 640,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6178,7 +6151,7 @@
    "zgodne": false
   },
   {
-   "nr": 644,
+   "nr": 641,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6187,7 +6160,7 @@
    "zgodne": true
   },
   {
-   "nr": 645,
+   "nr": 642,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6196,7 +6169,7 @@
    "zgodne": true
   },
   {
-   "nr": 646,
+   "nr": 643,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6205,7 +6178,7 @@
    "zgodne": true
   },
   {
-   "nr": 647,
+   "nr": 644,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6214,7 +6187,7 @@
    "zgodne": true
   },
   {
-   "nr": 648,
+   "nr": 645,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6223,7 +6196,7 @@
    "zgodne": false
   },
   {
-   "nr": 649,
+   "nr": 646,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6232,7 +6205,7 @@
    "zgodne": false
   },
   {
-   "nr": 650,
+   "nr": 647,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6241,7 +6214,7 @@
    "zgodne": false
   },
   {
-   "nr": 651,
+   "nr": 648,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6250,7 +6223,7 @@
    "zgodne": true
   },
   {
-   "nr": 652,
+   "nr": 649,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 16",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6259,7 +6232,7 @@
    "zgodne": false
   },
   {
-   "nr": 653,
+   "nr": 650,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6268,7 +6241,7 @@
    "zgodne": false
   },
   {
-   "nr": 654,
+   "nr": 651,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6277,7 +6250,7 @@
    "zgodne": true
   },
   {
-   "nr": 655,
+   "nr": 652,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6286,7 +6259,7 @@
    "zgodne": true
   },
   {
-   "nr": 656,
+   "nr": 653,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6295,7 +6268,7 @@
    "zgodne": true
   },
   {
-   "nr": 657,
+   "nr": 654,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6304,7 +6277,7 @@
    "zgodne": true
   },
   {
-   "nr": 658,
+   "nr": 655,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6313,7 +6286,7 @@
    "zgodne": false
   },
   {
-   "nr": 659,
+   "nr": 656,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6322,7 +6295,7 @@
    "zgodne": false
   },
   {
-   "nr": 660,
+   "nr": 657,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6331,7 +6304,7 @@
    "zgodne": false
   },
   {
-   "nr": 661,
+   "nr": 658,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6340,7 +6313,7 @@
    "zgodne": true
   },
   {
-   "nr": 662,
+   "nr": 659,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 17",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6349,7 +6322,7 @@
    "zgodne": false
   },
   {
-   "nr": 663,
+   "nr": 660,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6358,7 +6331,7 @@
    "zgodne": false
   },
   {
-   "nr": 664,
+   "nr": 661,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6367,7 +6340,7 @@
    "zgodne": true
   },
   {
-   "nr": 665,
+   "nr": 662,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6376,7 +6349,7 @@
    "zgodne": true
   },
   {
-   "nr": 666,
+   "nr": 663,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6385,7 +6358,7 @@
    "zgodne": true
   },
   {
-   "nr": 667,
+   "nr": 664,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6394,7 +6367,7 @@
    "zgodne": true
   },
   {
-   "nr": 668,
+   "nr": 665,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6403,7 +6376,7 @@
    "zgodne": false
   },
   {
-   "nr": 669,
+   "nr": 666,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6412,7 +6385,7 @@
    "zgodne": false
   },
   {
-   "nr": 670,
+   "nr": 667,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6421,7 +6394,7 @@
    "zgodne": false
   },
   {
-   "nr": 671,
+   "nr": 668,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6430,7 +6403,7 @@
    "zgodne": true
   },
   {
-   "nr": 672,
+   "nr": 669,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 18",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6439,7 +6412,7 @@
    "zgodne": false
   },
   {
-   "nr": 673,
+   "nr": 670,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6448,7 +6421,7 @@
    "zgodne": false
   },
   {
-   "nr": 674,
+   "nr": 671,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6457,7 +6430,7 @@
    "zgodne": true
   },
   {
-   "nr": 675,
+   "nr": 672,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6466,7 +6439,7 @@
    "zgodne": true
   },
   {
-   "nr": 676,
+   "nr": 673,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6475,7 +6448,7 @@
    "zgodne": true
   },
   {
-   "nr": 677,
+   "nr": 674,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6484,7 +6457,7 @@
    "zgodne": true
   },
   {
-   "nr": 678,
+   "nr": 675,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6493,7 +6466,7 @@
    "zgodne": false
   },
   {
-   "nr": 679,
+   "nr": 676,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6502,7 +6475,7 @@
    "zgodne": false
   },
   {
-   "nr": 680,
+   "nr": 677,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6511,7 +6484,7 @@
    "zgodne": false
   },
   {
-   "nr": 681,
+   "nr": 678,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6520,16 +6493,16 @@
    "zgodne": true
   },
   {
-   "nr": 682,
+   "nr": 679,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 19",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
    "oczekiwane": "[[],{\"ile\":2,\"metry\":46262,\"czas\":17176,\"bezDystansu\":0,\"najdluzszy\":32654},null,{\"punkty\":667,\"treningi\":2,\"bezPunktow\":0,\"dni\":2},{\"biegow\":2,\"calkowite\":{\"biegow\":2,\"metry\":46262,\"sekundy\":18216,\"tempo\":394},\"wRuchu\":{\"biegow\":1,\"metry\":13608,\"sekundy\":2930,\"sekundyCalkowite\":3970,\"tempo\":215},\"postoje\":{\"biegow\":1,\"sekundy\":1040},\"zastepcze\":{\"biegow\":2,\"metry\":46262,\"sekundy\":17176,\"tempo\":371,\"podstawa\":\"mieszana\"},\"bezPomiaruRuchu\":{\"biegow\":1,\"metry\":32654},\"kompletnosc\":{\"biegowZPomiarem\":1,\"biegow\":2,\"metryZPomiarem\":13608,\"metry\":46262,\"pelna\":false},\"pominiete\":{\"bezDystansu\":0,\"bezCzasu\":0},\"odrzucone\":{\"ile\":1,\"pola\":{\"dystans\":0,\"czas\":0,\"ruch\":1}}}]",
-   "wynik": "[[\"t.wRuchu.sekundy=\\\"29303000\\\"\",\"d.ruch=\\\"29303000\\\"\"],{\"ile\":2,\"metry\":46262,\"czas\":17176,\"bezDystansu\":0,\"najdluzszy\":32654},null,{\"punkty\":667,\"treningi\":2,\"bezPunktow\":0,\"dni\":2},\"!brak funkcji\"]",
+   "wynik": "[[\"d.ruch=\\\"29303000\\\"\"],{\"ile\":2,\"metry\":46262,\"czas\":17176,\"bezDystansu\":0,\"najdluzszy\":32654},null,{\"punkty\":667,\"treningi\":2,\"bezPunktow\":0,\"dni\":2},\"!brak funkcji\"]",
    "zgodne": false
   },
   {
-   "nr": 683,
+   "nr": 680,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6538,7 +6511,7 @@
    "zgodne": false
   },
   {
-   "nr": 684,
+   "nr": 681,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6547,7 +6520,7 @@
    "zgodne": true
   },
   {
-   "nr": 685,
+   "nr": 682,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6556,7 +6529,7 @@
    "zgodne": true
   },
   {
-   "nr": 686,
+   "nr": 683,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6565,7 +6538,7 @@
    "zgodne": true
   },
   {
-   "nr": 687,
+   "nr": 684,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6574,7 +6547,7 @@
    "zgodne": true
   },
   {
-   "nr": 688,
+   "nr": 685,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6583,7 +6556,7 @@
    "zgodne": false
   },
   {
-   "nr": 689,
+   "nr": 686,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6592,7 +6565,7 @@
    "zgodne": false
   },
   {
-   "nr": 690,
+   "nr": 687,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6601,7 +6574,7 @@
    "zgodne": false
   },
   {
-   "nr": 691,
+   "nr": 688,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6610,7 +6583,7 @@
    "zgodne": true
   },
   {
-   "nr": 692,
+   "nr": 689,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 20",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6619,7 +6592,7 @@
    "zgodne": false
   },
   {
-   "nr": 693,
+   "nr": 690,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6628,7 +6601,7 @@
    "zgodne": false
   },
   {
-   "nr": 694,
+   "nr": 691,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6637,7 +6610,7 @@
    "zgodne": true
   },
   {
-   "nr": 695,
+   "nr": 692,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6646,7 +6619,7 @@
    "zgodne": true
   },
   {
-   "nr": 696,
+   "nr": 693,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6655,7 +6628,7 @@
    "zgodne": true
   },
   {
-   "nr": 697,
+   "nr": 694,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6664,7 +6637,7 @@
    "zgodne": true
   },
   {
-   "nr": 698,
+   "nr": 695,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6673,7 +6646,7 @@
    "zgodne": false
   },
   {
-   "nr": 699,
+   "nr": 696,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6682,7 +6655,7 @@
    "zgodne": false
   },
   {
-   "nr": 700,
+   "nr": 697,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6691,7 +6664,7 @@
    "zgodne": false
   },
   {
-   "nr": 701,
+   "nr": 698,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6700,7 +6673,7 @@
    "zgodne": true
   },
   {
-   "nr": 702,
+   "nr": 699,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 21",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6709,7 +6682,7 @@
    "zgodne": false
   },
   {
-   "nr": 703,
+   "nr": 700,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6718,7 +6691,7 @@
    "zgodne": false
   },
   {
-   "nr": 704,
+   "nr": 701,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6727,7 +6700,7 @@
    "zgodne": true
   },
   {
-   "nr": 705,
+   "nr": 702,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6736,7 +6709,7 @@
    "zgodne": true
   },
   {
-   "nr": 706,
+   "nr": 703,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6745,7 +6718,7 @@
    "zgodne": true
   },
   {
-   "nr": 707,
+   "nr": 704,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6754,7 +6727,7 @@
    "zgodne": true
   },
   {
-   "nr": 708,
+   "nr": 705,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6763,7 +6736,7 @@
    "zgodne": false
   },
   {
-   "nr": 709,
+   "nr": 706,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6772,7 +6745,7 @@
    "zgodne": false
   },
   {
-   "nr": 710,
+   "nr": 707,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6781,7 +6754,7 @@
    "zgodne": false
   },
   {
-   "nr": 711,
+   "nr": 708,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6790,7 +6763,7 @@
    "zgodne": true
   },
   {
-   "nr": 712,
+   "nr": 709,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 22",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6799,7 +6772,7 @@
    "zgodne": false
   },
   {
-   "nr": 713,
+   "nr": 710,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6808,7 +6781,7 @@
    "zgodne": false
   },
   {
-   "nr": 714,
+   "nr": 711,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6817,7 +6790,7 @@
    "zgodne": true
   },
   {
-   "nr": 715,
+   "nr": 712,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6826,7 +6799,7 @@
    "zgodne": true
   },
   {
-   "nr": 716,
+   "nr": 713,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6835,7 +6808,7 @@
    "zgodne": true
   },
   {
-   "nr": 717,
+   "nr": 714,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6844,7 +6817,7 @@
    "zgodne": true
   },
   {
-   "nr": 718,
+   "nr": 715,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6853,7 +6826,7 @@
    "zgodne": false
   },
   {
-   "nr": 719,
+   "nr": 716,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6862,7 +6835,7 @@
    "zgodne": false
   },
   {
-   "nr": 720,
+   "nr": 717,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6871,7 +6844,7 @@
    "zgodne": false
   },
   {
-   "nr": 721,
+   "nr": 718,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6880,7 +6853,7 @@
    "zgodne": true
   },
   {
-   "nr": 722,
+   "nr": 719,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 23",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6889,7 +6862,7 @@
    "zgodne": false
   },
   {
-   "nr": 723,
+   "nr": 720,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6898,7 +6871,7 @@
    "zgodne": false
   },
   {
-   "nr": 724,
+   "nr": 721,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6907,7 +6880,7 @@
    "zgodne": true
   },
   {
-   "nr": 725,
+   "nr": 722,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -6916,7 +6889,7 @@
    "zgodne": true
   },
   {
-   "nr": 726,
+   "nr": 723,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "ponowne przeliczenie daje to samo",
@@ -6925,7 +6898,7 @@
    "zgodne": true
   },
   {
-   "nr": 727,
+   "nr": 724,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -6934,7 +6907,7 @@
    "zgodne": true
   },
   {
-   "nr": 728,
+   "nr": 725,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -6943,7 +6916,7 @@
    "zgodne": false
   },
   {
-   "nr": 729,
+   "nr": 726,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -6952,7 +6925,7 @@
    "zgodne": false
   },
   {
-   "nr": 730,
+   "nr": 727,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -6961,7 +6934,7 @@
    "zgodne": false
   },
   {
-   "nr": 731,
+   "nr": 728,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -6970,7 +6943,7 @@
    "zgodne": true
   },
   {
-   "nr": 732,
+   "nr": 729,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 24",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -6979,7 +6952,7 @@
    "zgodne": false
   },
   {
-   "nr": 733,
+   "nr": 730,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -6988,7 +6961,7 @@
    "zgodne": false
   },
   {
-   "nr": 734,
+   "nr": 731,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -6997,7 +6970,7 @@
    "zgodne": true
   },
   {
-   "nr": 735,
+   "nr": 732,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7006,7 +6979,7 @@
    "zgodne": true
   },
   {
-   "nr": 736,
+   "nr": 733,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7015,7 +6988,7 @@
    "zgodne": true
   },
   {
-   "nr": 737,
+   "nr": 734,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7024,7 +6997,7 @@
    "zgodne": true
   },
   {
-   "nr": 738,
+   "nr": 735,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7033,7 +7006,7 @@
    "zgodne": false
   },
   {
-   "nr": 739,
+   "nr": 736,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7042,7 +7015,7 @@
    "zgodne": false
   },
   {
-   "nr": 740,
+   "nr": 737,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7051,7 +7024,7 @@
    "zgodne": false
   },
   {
-   "nr": 741,
+   "nr": 738,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7060,7 +7033,7 @@
    "zgodne": true
   },
   {
-   "nr": 742,
+   "nr": 739,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 25",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7069,7 +7042,7 @@
    "zgodne": false
   },
   {
-   "nr": 743,
+   "nr": 740,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7078,7 +7051,7 @@
    "zgodne": false
   },
   {
-   "nr": 744,
+   "nr": 741,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7087,7 +7060,7 @@
    "zgodne": true
   },
   {
-   "nr": 745,
+   "nr": 742,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7096,7 +7069,7 @@
    "zgodne": true
   },
   {
-   "nr": 746,
+   "nr": 743,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7105,7 +7078,7 @@
    "zgodne": true
   },
   {
-   "nr": 747,
+   "nr": 744,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7114,7 +7087,7 @@
    "zgodne": true
   },
   {
-   "nr": 748,
+   "nr": 745,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7123,7 +7096,7 @@
    "zgodne": false
   },
   {
-   "nr": 749,
+   "nr": 746,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7132,7 +7105,7 @@
    "zgodne": false
   },
   {
-   "nr": 750,
+   "nr": 747,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7141,7 +7114,7 @@
    "zgodne": false
   },
   {
-   "nr": 751,
+   "nr": 748,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7150,7 +7123,7 @@
    "zgodne": true
   },
   {
-   "nr": 752,
+   "nr": 749,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 26",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7159,7 +7132,7 @@
    "zgodne": false
   },
   {
-   "nr": 753,
+   "nr": 750,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7168,7 +7141,7 @@
    "zgodne": false
   },
   {
-   "nr": 754,
+   "nr": 751,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7177,7 +7150,7 @@
    "zgodne": true
   },
   {
-   "nr": 755,
+   "nr": 752,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7186,7 +7159,7 @@
    "zgodne": true
   },
   {
-   "nr": 756,
+   "nr": 753,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7195,7 +7168,7 @@
    "zgodne": true
   },
   {
-   "nr": 757,
+   "nr": 754,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7204,7 +7177,7 @@
    "zgodne": true
   },
   {
-   "nr": 758,
+   "nr": 755,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7213,7 +7186,7 @@
    "zgodne": false
   },
   {
-   "nr": 759,
+   "nr": 756,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7222,7 +7195,7 @@
    "zgodne": false
   },
   {
-   "nr": 760,
+   "nr": 757,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7231,7 +7204,7 @@
    "zgodne": false
   },
   {
-   "nr": 761,
+   "nr": 758,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7240,7 +7213,7 @@
    "zgodne": true
   },
   {
-   "nr": 762,
+   "nr": 759,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 27",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7249,7 +7222,7 @@
    "zgodne": false
   },
   {
-   "nr": 763,
+   "nr": 760,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7258,7 +7231,7 @@
    "zgodne": false
   },
   {
-   "nr": 764,
+   "nr": 761,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7267,7 +7240,7 @@
    "zgodne": true
   },
   {
-   "nr": 765,
+   "nr": 762,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7276,7 +7249,7 @@
    "zgodne": true
   },
   {
-   "nr": 766,
+   "nr": 763,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7285,7 +7258,7 @@
    "zgodne": true
   },
   {
-   "nr": 767,
+   "nr": 764,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7294,7 +7267,7 @@
    "zgodne": true
   },
   {
-   "nr": 768,
+   "nr": 765,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7303,7 +7276,7 @@
    "zgodne": false
   },
   {
-   "nr": 769,
+   "nr": 766,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7312,7 +7285,7 @@
    "zgodne": false
   },
   {
-   "nr": 770,
+   "nr": 767,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7321,7 +7294,7 @@
    "zgodne": false
   },
   {
-   "nr": 771,
+   "nr": 768,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7330,7 +7303,7 @@
    "zgodne": true
   },
   {
-   "nr": 772,
+   "nr": 769,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 28",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7339,7 +7312,7 @@
    "zgodne": false
   },
   {
-   "nr": 773,
+   "nr": 770,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7348,7 +7321,7 @@
    "zgodne": false
   },
   {
-   "nr": 774,
+   "nr": 771,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7357,7 +7330,7 @@
    "zgodne": true
   },
   {
-   "nr": 775,
+   "nr": 772,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7366,7 +7339,7 @@
    "zgodne": true
   },
   {
-   "nr": 776,
+   "nr": 773,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7375,7 +7348,7 @@
    "zgodne": true
   },
   {
-   "nr": 777,
+   "nr": 774,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7384,7 +7357,7 @@
    "zgodne": true
   },
   {
-   "nr": 778,
+   "nr": 775,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7393,7 +7366,7 @@
    "zgodne": false
   },
   {
-   "nr": 779,
+   "nr": 776,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7402,7 +7375,7 @@
    "zgodne": false
   },
   {
-   "nr": 780,
+   "nr": 777,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7411,7 +7384,7 @@
    "zgodne": false
   },
   {
-   "nr": 781,
+   "nr": 778,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7420,7 +7393,7 @@
    "zgodne": true
   },
   {
-   "nr": 782,
+   "nr": 779,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 29",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7429,7 +7402,7 @@
    "zgodne": false
   },
   {
-   "nr": 783,
+   "nr": 780,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7438,7 +7411,7 @@
    "zgodne": false
   },
   {
-   "nr": 784,
+   "nr": 781,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7447,7 +7420,7 @@
    "zgodne": true
   },
   {
-   "nr": 785,
+   "nr": 782,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7456,7 +7429,7 @@
    "zgodne": true
   },
   {
-   "nr": 786,
+   "nr": 783,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7465,7 +7438,7 @@
    "zgodne": true
   },
   {
-   "nr": 787,
+   "nr": 784,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7474,7 +7447,7 @@
    "zgodne": true
   },
   {
-   "nr": 788,
+   "nr": 785,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7483,7 +7456,7 @@
    "zgodne": false
   },
   {
-   "nr": 789,
+   "nr": 786,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7492,7 +7465,7 @@
    "zgodne": false
   },
   {
-   "nr": 790,
+   "nr": 787,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7501,7 +7474,7 @@
    "zgodne": false
   },
   {
-   "nr": 791,
+   "nr": 788,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7510,7 +7483,7 @@
    "zgodne": true
   },
   {
-   "nr": 792,
+   "nr": 789,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 30",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7519,7 +7492,7 @@
    "zgodne": false
   },
   {
-   "nr": 793,
+   "nr": 790,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7528,7 +7501,7 @@
    "zgodne": false
   },
   {
-   "nr": 794,
+   "nr": 791,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7537,7 +7510,7 @@
    "zgodne": true
   },
   {
-   "nr": 795,
+   "nr": 792,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7546,7 +7519,7 @@
    "zgodne": true
   },
   {
-   "nr": 796,
+   "nr": 793,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7555,7 +7528,7 @@
    "zgodne": true
   },
   {
-   "nr": 797,
+   "nr": 794,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7564,7 +7537,7 @@
    "zgodne": true
   },
   {
-   "nr": 798,
+   "nr": 795,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7573,7 +7546,7 @@
    "zgodne": false
   },
   {
-   "nr": 799,
+   "nr": 796,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7582,7 +7555,7 @@
    "zgodne": false
   },
   {
-   "nr": 800,
+   "nr": 797,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7591,7 +7564,7 @@
    "zgodne": false
   },
   {
-   "nr": 801,
+   "nr": 798,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7600,7 +7573,7 @@
    "zgodne": true
   },
   {
-   "nr": 802,
+   "nr": 799,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 31",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7609,7 +7582,7 @@
    "zgodne": false
   },
   {
-   "nr": 803,
+   "nr": 800,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7618,7 +7591,7 @@
    "zgodne": false
   },
   {
-   "nr": 804,
+   "nr": 801,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7627,7 +7600,7 @@
    "zgodne": true
   },
   {
-   "nr": 805,
+   "nr": 802,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7636,7 +7609,7 @@
    "zgodne": true
   },
   {
-   "nr": 806,
+   "nr": 803,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7645,7 +7618,7 @@
    "zgodne": true
   },
   {
-   "nr": 807,
+   "nr": 804,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7654,7 +7627,7 @@
    "zgodne": true
   },
   {
-   "nr": 808,
+   "nr": 805,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7663,7 +7636,7 @@
    "zgodne": false
   },
   {
-   "nr": 809,
+   "nr": 806,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7672,7 +7645,7 @@
    "zgodne": false
   },
   {
-   "nr": 810,
+   "nr": 807,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7681,7 +7654,7 @@
    "zgodne": false
   },
   {
-   "nr": 811,
+   "nr": 808,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7690,7 +7663,7 @@
    "zgodne": true
   },
   {
-   "nr": 812,
+   "nr": 809,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 32",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7699,7 +7672,7 @@
    "zgodne": false
   },
   {
-   "nr": 813,
+   "nr": 810,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7708,7 +7681,7 @@
    "zgodne": false
   },
   {
-   "nr": 814,
+   "nr": 811,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7717,7 +7690,7 @@
    "zgodne": true
   },
   {
-   "nr": 815,
+   "nr": 812,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7726,7 +7699,7 @@
    "zgodne": true
   },
   {
-   "nr": 816,
+   "nr": 813,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7735,7 +7708,7 @@
    "zgodne": true
   },
   {
-   "nr": 817,
+   "nr": 814,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7744,7 +7717,7 @@
    "zgodne": true
   },
   {
-   "nr": 818,
+   "nr": 815,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7753,7 +7726,7 @@
    "zgodne": false
   },
   {
-   "nr": 819,
+   "nr": 816,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7762,7 +7735,7 @@
    "zgodne": false
   },
   {
-   "nr": 820,
+   "nr": 817,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7771,7 +7744,7 @@
    "zgodne": false
   },
   {
-   "nr": 821,
+   "nr": 818,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7780,7 +7753,7 @@
    "zgodne": true
   },
   {
-   "nr": 822,
+   "nr": 819,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 33",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7789,7 +7762,7 @@
    "zgodne": false
   },
   {
-   "nr": 823,
+   "nr": 820,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7798,7 +7771,7 @@
    "zgodne": false
   },
   {
-   "nr": 824,
+   "nr": 821,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7807,7 +7780,7 @@
    "zgodne": true
   },
   {
-   "nr": 825,
+   "nr": 822,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7816,7 +7789,7 @@
    "zgodne": true
   },
   {
-   "nr": 826,
+   "nr": 823,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7825,7 +7798,7 @@
    "zgodne": true
   },
   {
-   "nr": 827,
+   "nr": 824,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7834,7 +7807,7 @@
    "zgodne": true
   },
   {
-   "nr": 828,
+   "nr": 825,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7843,7 +7816,7 @@
    "zgodne": false
   },
   {
-   "nr": 829,
+   "nr": 826,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7852,7 +7825,7 @@
    "zgodne": false
   },
   {
-   "nr": 830,
+   "nr": 827,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7861,7 +7834,7 @@
    "zgodne": false
   },
   {
-   "nr": 831,
+   "nr": 828,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7870,7 +7843,7 @@
    "zgodne": true
   },
   {
-   "nr": 832,
+   "nr": 829,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 34",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7879,7 +7852,7 @@
    "zgodne": false
   },
   {
-   "nr": 833,
+   "nr": 830,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7888,7 +7861,7 @@
    "zgodne": false
   },
   {
-   "nr": 834,
+   "nr": 831,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7897,7 +7870,7 @@
    "zgodne": true
   },
   {
-   "nr": 835,
+   "nr": 832,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7906,7 +7879,7 @@
    "zgodne": true
   },
   {
-   "nr": 836,
+   "nr": 833,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "ponowne przeliczenie daje to samo",
@@ -7915,7 +7888,7 @@
    "zgodne": true
   },
   {
-   "nr": 837,
+   "nr": 834,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -7924,7 +7897,7 @@
    "zgodne": true
   },
   {
-   "nr": 838,
+   "nr": 835,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -7933,7 +7906,7 @@
    "zgodne": false
   },
   {
-   "nr": 839,
+   "nr": 836,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -7942,7 +7915,7 @@
    "zgodne": false
   },
   {
-   "nr": 840,
+   "nr": 837,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -7951,7 +7924,7 @@
    "zgodne": false
   },
   {
-   "nr": 841,
+   "nr": 838,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -7960,7 +7933,7 @@
    "zgodne": true
   },
   {
-   "nr": 842,
+   "nr": 839,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 35",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -7969,7 +7942,7 @@
    "zgodne": false
   },
   {
-   "nr": 843,
+   "nr": 840,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -7978,7 +7951,7 @@
    "zgodne": false
   },
   {
-   "nr": 844,
+   "nr": 841,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -7987,7 +7960,7 @@
    "zgodne": true
   },
   {
-   "nr": 845,
+   "nr": 842,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -7996,7 +7969,7 @@
    "zgodne": true
   },
   {
-   "nr": 846,
+   "nr": 843,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "ponowne przeliczenie daje to samo",
@@ -8005,7 +7978,7 @@
    "zgodne": true
   },
   {
-   "nr": 847,
+   "nr": 844,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -8014,7 +7987,7 @@
    "zgodne": true
   },
   {
-   "nr": 848,
+   "nr": 845,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -8023,7 +7996,7 @@
    "zgodne": false
   },
   {
-   "nr": 849,
+   "nr": 846,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -8032,7 +8005,7 @@
    "zgodne": false
   },
   {
-   "nr": 850,
+   "nr": 847,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -8041,7 +8014,7 @@
    "zgodne": false
   },
   {
-   "nr": 851,
+   "nr": 848,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -8050,7 +8023,7 @@
    "zgodne": true
   },
   {
-   "nr": 852,
+   "nr": 849,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 36",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -8059,7 +8032,7 @@
    "zgodne": false
   },
   {
-   "nr": 853,
+   "nr": 850,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -8068,7 +8041,7 @@
    "zgodne": false
   },
   {
-   "nr": 854,
+   "nr": 851,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -8077,7 +8050,7 @@
    "zgodne": true
   },
   {
-   "nr": 855,
+   "nr": 852,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -8086,7 +8059,7 @@
    "zgodne": true
   },
   {
-   "nr": 856,
+   "nr": 853,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "ponowne przeliczenie daje to samo",
@@ -8095,7 +8068,7 @@
    "zgodne": true
   },
   {
-   "nr": 857,
+   "nr": 854,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -8104,7 +8077,7 @@
    "zgodne": true
   },
   {
-   "nr": 858,
+   "nr": 855,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -8113,7 +8086,7 @@
    "zgodne": false
   },
   {
-   "nr": 859,
+   "nr": 856,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -8122,7 +8095,7 @@
    "zgodne": false
   },
   {
-   "nr": 860,
+   "nr": 857,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -8131,7 +8104,7 @@
    "zgodne": false
   },
   {
-   "nr": 861,
+   "nr": 858,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -8140,7 +8113,7 @@
    "zgodne": true
   },
   {
-   "nr": 862,
+   "nr": 859,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 37",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -8149,7 +8122,7 @@
    "zgodne": false
   },
   {
-   "nr": 863,
+   "nr": 860,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -8158,7 +8131,7 @@
    "zgodne": false
   },
   {
-   "nr": 864,
+   "nr": 861,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -8167,7 +8140,7 @@
    "zgodne": true
   },
   {
-   "nr": 865,
+   "nr": 862,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -8176,7 +8149,7 @@
    "zgodne": true
   },
   {
-   "nr": 866,
+   "nr": 863,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "ponowne przeliczenie daje to samo",
@@ -8185,7 +8158,7 @@
    "zgodne": true
   },
   {
-   "nr": 867,
+   "nr": 864,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -8194,7 +8167,7 @@
    "zgodne": true
   },
   {
-   "nr": 868,
+   "nr": 865,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -8203,7 +8176,7 @@
    "zgodne": false
   },
   {
-   "nr": 869,
+   "nr": 866,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -8212,7 +8185,7 @@
    "zgodne": false
   },
   {
-   "nr": 870,
+   "nr": 867,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -8221,7 +8194,7 @@
    "zgodne": false
   },
   {
-   "nr": 871,
+   "nr": 868,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -8230,7 +8203,7 @@
    "zgodne": true
   },
   {
-   "nr": 872,
+   "nr": 869,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 38",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -8239,7 +8212,7 @@
    "zgodne": false
   },
   {
-   "nr": 873,
+   "nr": 870,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -8248,7 +8221,7 @@
    "zgodne": false
   },
   {
-   "nr": 874,
+   "nr": 871,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -8257,7 +8230,7 @@
    "zgodne": true
   },
   {
-   "nr": 875,
+   "nr": 872,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -8266,7 +8239,7 @@
    "zgodne": true
   },
   {
-   "nr": 876,
+   "nr": 873,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "ponowne przeliczenie daje to samo",
@@ -8275,7 +8248,7 @@
    "zgodne": true
   },
   {
-   "nr": 877,
+   "nr": 874,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -8284,7 +8257,7 @@
    "zgodne": true
   },
   {
-   "nr": 878,
+   "nr": 875,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -8293,7 +8266,7 @@
    "zgodne": false
   },
   {
-   "nr": 879,
+   "nr": 876,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -8302,7 +8275,7 @@
    "zgodne": false
   },
   {
-   "nr": 880,
+   "nr": 877,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -8311,7 +8284,7 @@
    "zgodne": false
   },
   {
-   "nr": 881,
+   "nr": 878,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -8320,7 +8293,7 @@
    "zgodne": true
   },
   {
-   "nr": 882,
+   "nr": 879,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 39",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
@@ -8329,7 +8302,7 @@
    "zgodne": false
   },
   {
-   "nr": 883,
+   "nr": 880,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "kontrakt tempa zgodny z kalkulatorem",
@@ -8338,7 +8311,7 @@
    "zgodne": false
   },
   {
-   "nr": 884,
+   "nr": 881,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "kolejność wpisów nie zmienia miesiąca",
@@ -8347,7 +8320,7 @@
    "zgodne": true
   },
   {
-   "nr": 885,
+   "nr": 882,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "kolejność wpisów nie zmienia kontraktu",
@@ -8356,7 +8329,7 @@
    "zgodne": true
   },
   {
-   "nr": 886,
+   "nr": 883,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "ponowne przeliczenie daje to samo",
@@ -8365,7 +8338,7 @@
    "zgodne": true
   },
   {
-   "nr": 887,
+   "nr": 884,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "miesiąc zgodny z kalkulatorem",
@@ -8374,7 +8347,7 @@
    "zgodne": true
   },
   {
-   "nr": 888,
+   "nr": 885,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "brak pomiaru nie staje się pomiarem",
@@ -8383,7 +8356,7 @@
    "zgodne": false
   },
   {
-   "nr": 889,
+   "nr": 886,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "podział biegów na odcinki zachowuje sumy i tempo",
@@ -8392,7 +8365,7 @@
    "zgodne": false
   },
   {
-   "nr": 890,
+   "nr": 887,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "korekta usuwa wpływ poprzedniej wartości",
@@ -8401,7 +8374,7 @@
    "zgodne": false
   },
   {
-   "nr": 891,
+   "nr": 888,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "usunięcie wpisu daje wynik jak bez niego",
@@ -8410,7 +8383,7 @@
    "zgodne": true
   },
   {
-   "nr": 892,
+   "nr": 889,
    "warstwa": "Własności",
    "nazwa": "zbiór losowy 40",
    "miara": "zepsuty wpis: bez NaN i Infinity, miesiąc zgodny z kalkulatorem",
