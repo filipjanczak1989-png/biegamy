@@ -27,7 +27,7 @@ te same zdarzenia mają dać te same liczby. Nie ma tu interfejsu, głosu, GPS a
 node native-run/kontrakt/sprawdz.mjs node native-run/wzorzec/odtworz.mjs      # 16/16 wektorów kontraktu
 node native-run/wzorzec/sprawdz-nr01.mjs node native-run/wzorzec/odtworz.mjs  # 15/15 wektorów NR-01
 node native-run/wzorzec/egzamin.mjs                                           # 133/133 scenariuszy
-node --test native-run/wzorzec/wzorzec.test.mjs                               # 145 testów
+node --test native-run/wzorzec/wzorzec.test.mjs                               # 146 testów
 node native-run/wzorzec/porownanie.mjs                                        # wymaga pełnej historii git
 ```
 

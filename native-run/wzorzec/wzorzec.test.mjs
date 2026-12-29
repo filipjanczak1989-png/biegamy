@@ -128,3 +128,33 @@ test('porównanie silników: wzorzec zgadza się sam ze sobą, a różnicę w dy
   inny.stan.metryZmierzone+=40;inny.stan.czasAktywnyMs+=1000;inny.komunikaty.push('za-szybko');inny.stan.odcinki.pop()
   assert.deepEqual(roznice(w,inny).map(x=>x.split(':')[0]),['czasAktywnyMs','metryZmierzone','odcinki.length','odcinki.12.czasAktywnyMs','odcinki.12.metry','komunikat'])
 })
+// Strumienie zdarzeń bez sensu sportowego: pauzy, okrążenia, przerwy i odczyty w dowolnej kolejności i odstępach.
+test('1500 losowych strumieni zdarzeń: nic nie jest ujemne ani nieskończone, czas się bilansuje, wznowienie ze stanu nie zmienia wyniku',()=>{
+  for(let z=1;z<=1500;z++){
+    const r=los(z),zd=[],plan=r()<.5?{id:'p',wersja:1,odcinki:Array.from({length:1+Math.floor(r()*6)},()=>({rodzaj:['rozgrzewka','praca','przerwa','bieg','schlodzenie'][Math.floor(r()*5)],...(r()<.5?{metry:10+Math.round(r()*300)}:{sekundy:5+Math.round(r()*60)}),...(r()<.6?{tempo:[200+Math.round(r()*100),320+Math.round(r()*200)]}:{})}))}:null
+    let t=0,nr=0,lat=52,lon=17,koniec=false
+    const daj=(typ,p={})=>zd.push({v:1,nr:++nr,t,typ,...p})
+    daj('start',{utc:1800000000000,plan})
+    for(let i=0,n=50+Math.floor(r()*600);i<n&&!koniec;i++){
+      const u=r(),v=r()
+      t+=u<.02?Math.floor(r()*700000):u<.1?Math.floor(r()*30000):Math.floor(r()*2000)
+      if(v<.6){lat+=r()<.05?(r()-.5)*.02:(r()-.3)*.0001;lon+=(r()-.5)*.0001;daj('polozenie',{lat:r()<.01?0:lat,lon:r()<.01?0:lon,dokl:r()<.1?40+r()*100:1+r()*25,...(r()<.3?{wys:100+r()*50,wysDokl:1+r()*30}:{}),...(r()<.3?{predkosc:r()*6}:{})})}
+      else if(v<.85)daj('takt')
+      else if(v<.89)daj('pauza')
+      else if(v<.93)daj('wznow')
+      else if(v<.96)daj('okrazenie')
+      else if(v<.995)daj('przerwa',{od:zd.at(-1).t,do:t,powod:r()<.5?'proces':'restart',zegar:r()<.5?'utc':'monotoniczny'})
+      else{daj('zakoncz',{utc:1800000000000+t});koniec=true}
+    }
+    const s=nowy(),opis='ziarno '+z,ciecie=Math.floor(zd.length*r())
+    let s2=nowy(),m=0
+    zd.forEach((e,i)=>{krok(s,e);assert.ok(s.m+s.szac>=m,opis);m=s.m+s.szac;if(i===ciecie)s2=JSON.parse(JSON.stringify(s2));krok(s2,e)})
+    const w=wynik(s),c=w.szczegoly.czas,tekst=JSON.stringify(w)
+    assert.ok([s.m,s.szac,s.aktywny,s.postoje,s.bezPomiaru].every(Number.isFinite)&&!/NaN|Infinity/.test(tekst),opis)
+    assert.equal(c.ruchMs+c.postojeMs+c.bezPomiaruMs,w.stan.czasAktywnyMs,opis)
+    assert.ok(c.ruchMs>=0&&c.postojeMs>=0&&c.bezPomiaruMs>=0&&w.stan.czasAktywnyMs<=w.stan.czasCalkowityMs,opis)
+    assert.ok(w.stan.okrazenia.every(o=>o.metry>=0&&o.czasAktywnyMs>0&&o.czasRuchuMs>=0&&o.czasRuchuMs<=o.czasAktywnyMs),opis)
+    assert.ok(w.stan.odcinki.every(o=>o.metry>=0&&o.czasAktywnyMs>=0&&o.czasRuchuMs>=0&&o.czasRuchuMs<=o.czasAktywnyMs),opis)
+    assert.equal(JSON.stringify(wynik(s2)),tekst,opis)
+  }
+})

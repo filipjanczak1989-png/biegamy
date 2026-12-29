@@ -11,7 +11,7 @@ Pierwszy commit gałęzi (`9c5cd422`) dodał szkic w `one/nr01/`; kolejny go sta
 Kolejność przejęcia:
 1. `git diff --stat 120ad29b…HEAD` ma pokazać tylko `native-run/wzorzec/`.
 2. `node native-run/kontrakt/sprawdz.mjs node native-run/wzorzec/odtworz.mjs` → 16/16.
-3. `node --test native-run/kontrakt/kontrakt.test.mjs native-run/wzorzec/wzorzec.test.mjs` → 6 + 145.
+3. `node --test native-run/kontrakt/kontrakt.test.mjs native-run/wzorzec/wzorzec.test.mjs` → 6 + 146.
 4. Decyzje do podjęcia są w `PROPOZYCJE.md`. Żadna nie jest potrzebna, żeby wzorzec działał na v1.
 
 Testy `native-run/` nie są dziś w żadnym workflow. Wpięcie ich do CI jest zmianą wspólną i należy do integratora (propozycja P8).

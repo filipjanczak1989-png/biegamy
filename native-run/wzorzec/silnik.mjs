@@ -103,15 +103,18 @@ function dopisz(s,d,a1,r1,szacowane){
   }
   // Odcinki na metry: próg może wypaść między dwoma odczytami, więc chwilę przejścia interpolujemy, a nadmiar przechodzi na następny odcinek.
   for(let o=s.plan?.odcinki[s.etap];o&&o.metry!==undefined&&s.etapOd.m+o.metry<=m1;o=s.plan.odcinki[s.etap]){
+    // Kawałek mógł się zacząć przed początkiem odcinka (odcinek na czas skończył się w jego trakcie): chwila przejścia nie może go wyprzedzić.
     const kres=s.etapOd.m+o.metry,x=wChwili(Math.max(kres,m0))
-    koniecOdcinka(s,{a:x.a,m:kres,ruch:x.ruch})
+    koniecOdcinka(s,{a:Math.max(x.a,s.etapOd.a),m:kres,ruch:Math.max(x.ruch,s.etapOd.ruch)})
   }
   s.kotwicaA=a1;s.kotwicaRuch=r1
   s.slad.push([a1,m1]);while(s.slad.length>2&&s.slad[1][0]<=a1-2*P.oknoTempaMs)s.slad.shift()
 }
 function koniecOdcinka(s,x){
   const o=s.plan.odcinki[s.etap],od=s.etapOd
-  s.odcinki.push({nr:s.etap+1,rodzaj:o.rodzaj,metry:o.metry!==undefined?o.metry:x.m-od.m,czasAktywnyMs:o.sekundy!==undefined?o.sekundy*1000:Math.round(x.a-od.a),czasRuchuMs:Math.round(x.ruch-od.ruch),odStartuMs:Math.round(x.a),tMs:Math.round(s.t-(s.aktywny-x.a))})
+  // Początek odcinka mógł wyprzedzić policzony dystans (podział na odcinki na czas); odcinek nie może mieć ujemnej długości.
+  x.m=Math.max(x.m,od.m)
+  s.odcinki.push({nr:s.etap+1,rodzaj:o.rodzaj,metry:o.metry!==undefined?o.metry:x.m-od.m,czasAktywnyMs:o.sekundy!==undefined?o.sekundy*1000:Math.round(x.a-od.a),czasRuchuMs:Math.min(Math.round(x.a-od.a),Math.max(0,Math.round(x.ruch-od.ruch))),odStartuMs:Math.round(x.a),tMs:Math.round(s.t-(s.aktywny-x.a))})
   s.etap++;s.etapOd=x;s.zapowiedz=false
   s.tempo={kier:null,od:null,ostatni:null,ile:{'za-szybko':0,'za-wolno':0},zgloszone:false,wZakresieOd:null}
   if(s.plan.odcinki[s.etap])powiedz(s,'odcinek',{nr:s.etap+1,rodzaj:s.plan.odcinki[s.etap].rodzaj,po:o.rodzaj})
@@ -253,6 +256,8 @@ function nadzor(s){
   if(cisza>=P.brakSygnaluMs&&!s.brakZgloszony){s.brakZgloszony=true;powiedz(s,'brak-sygnalu')}
   // Postój: dobre odczyty przychodzą, a kotwica nie drgnęła. Liczy się wstecz, od ostatniego przesunięcia.
   if(!s.postoj&&s.ostatnia&&cisza<=P.lukaMs&&!(s.ostatnia.predkosc>=P.predkoscMarszu)&&s.odRuchu>=Math.max(P.postojMs,1500*prog(s,s.srodek)/P.predkoscMarszu)){
+    // Postój zaczął się przy ostatnim przesunięciu. Granice okrążenia i odcinka postawione później dostały ten czas jako ruch: cofamy go.
+    for(const g of [s.okrOd,s.etapOd])g.ruch-=Math.max(0,Math.min(s.odRuchu,g.a-(a-s.odRuchu)))
     s.postoj=true;s.stoi={lat:s.kotwica.lat,lon:s.kotwica.lon,n:1};s.lamana=[];s.lamanaD=0;s.postojow++;s.postoje+=s.odRuchu;s.odProbkiPostoj+=s.odProbkiRuch;s.odProbkiRuch=0;s.odRuchu=0
   }
   ocenTempo(s,o)
@@ -342,9 +347,10 @@ export function krok(s,e){
     if(e.typ==='czujnik')czujnik(s,e)
     if(e.typ==='okrazenie'){
       domknij(s)
-      const o={nr:s.okrazenia.length+1,metry:razem(s)-s.okrOd.m,czasAktywnyMs:s.aktywny-s.okrOd.a,czasRuchuMs:ruch(s)-s.okrOd.ruch}
+      // Granica poprzedniego okrążenia mogła wyprzedzić policzony dystans (interpolacja między odczytami); okrążenie nie może mieć ujemnej długości.
+      const czas=s.aktywny-s.okrOd.a,o={nr:s.okrazenia.length+1,metry:Math.max(0,razem(s)-s.okrOd.m),czasAktywnyMs:czas,czasRuchuMs:Math.min(czas,Math.max(0,ruch(s)-s.okrOd.ruch))}
       if(o.czasAktywnyMs>0){
-        s.okrazenia.push(o);s.okrOd={a:s.aktywny,m:razem(s),ruch:ruch(s)}
+        s.okrazenia.push(o);s.okrOd={a:s.aktywny,m:Math.max(razem(s),s.okrOd.m),ruch:ruch(s)}
         s.okrCzeka=s.ostatnia&&s.aktywny-s.ostatnia.a<=P.gestoMs?{lat:s.srodek.lat,lon:s.srodek.lon,a:s.srodek.a}:null
       }
     }
