@@ -31,7 +31,7 @@ export function obliczenia(){
     if(l.length)dodaj(warstwa,nazwa,'miesiąc: tempo spokojne',K.tempoSpokojne(l),m?.tempoSpokojne===undefined?m:m.tempoSpokojne,x)
     if(l.length)dodaj(warstwa,nazwa,'miesiąc: obciążenie',K.obciazenie(l),m?.obciazenie??m,x)
     dodaj(warstwa,nazwa,'zestawienie okresu (tempo całkowite i w ruchu)',(z=>({biegow:z.calkowite.biegow,metry:z.calkowite.metry,czas:z.calkowite.sekundy,wRuchu:{biegow:z.wRuchu.biegow,metry:z.wRuchu.metry,czas:z.wRuchu.sekundyCalkowite,sekundy:z.wRuchu.sekundy}}))(K.zbior(b)),wolaj(R.tempoOkresu,b),x)
-    dodaj(warstwa,nazwa,'podsumowanie dziennika',(r=>({metry:r.metry,czas:r.czas,ruch:r.ruch,liczba:r.liczba,tempo:r.tempo}))(K.raport(l)),(r=>typeof r==='object'?{metry:r.metry,czas:r.czas,ruch:r.ruch,liczba:r.liczba,tempo:r.tempo}:r)(wolaj(D.podsumujImporty,l)),x)
+    dodaj(warstwa,nazwa,'podsumowanie dziennika',(r=>({metry:r.metry,czas:r.czas,ruch:r.ruch,liczba:r.liczba,tempo:r.tempo}))(K.raport(l)),(r=>typeof r==='object'?{metry:r.metry,czas:r.czas,ruch:r.ruch,liczba:r.liczba,tempo:r.tempo===null?null:Math.round(r.tempo*1e9)/1e9}:r)(wolaj(D.podsumujImporty,l)),x)
     dodaj(warstwa,nazwa,'kontrakt tempa (U-02)',K.zbior(b),wolaj(R.pomiarTempa,b),x)
     dodaj(warstwa,nazwa,'żadnego NaN, Infinity ani tekstu w liczbach',[],zepsute({m,t:wolaj(R.tempoOkresu,b),p:wolaj(D.podsumujImporty,l),ty:wolaj(F.tygodnie,l,DZIS,4),pr:wolaj(F.profil,l,DZIS),ro:wolaj(N.rozklad,l,'2026-12-01','2026-12-31'),k:wolaj(R.pomiarTempa,b)}),x)
   }

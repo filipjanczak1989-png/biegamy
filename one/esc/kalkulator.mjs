@@ -59,11 +59,6 @@ export const tempoSpokojne=wpisy=>{
 }
 export const obciazenie=wpisy=>{const p=wpisy.map(punkty);return {punkty:p.reduce((n,x)=>n+(x??0),0),treningi:wpisy.length,bezPunktow:p.filter(x=>x===null).length,dni:new Set(wpisy.map(w=>w.dzien)).size}}
 export const sumyBiegow=wpisy=>{const l=wpisy.filter(w=>w.grupa==='bieg').map(odczyt);return {ile:l.length,metry:ile(l,o=>mm(o.metry??0))/1000,czas:ile(l,o=>cs(o.ruch??o.czas??0))/100,bezDystansu:l.filter(o=>!(o.metry>0)).length,najdluzszy:Math.max(0,...l.map(o=>o.metry??0))||null}}
-// Podsumowanie dziennika: tempo w ruchu tylko wtedy, gdy każdy bieg ma pomiar.
-export const raport=wpisy=>{
-  const l=wpisy.map(odczyt),metry=ile(l,o=>mm(o.metry??0))/1000,czas=ile(l,o=>cs(o.czas??0))/100,wszystkie=l.length>0&&l.every(o=>o.ruch!==null),ruch=wszystkie?ile(l,o=>cs(o.ruch))/100:null
-  return {metry,czas,ruch,liczba:l.length,tempo:metry&&ruch?wartosc(ulamek(S(l,o=>cs(o.ruch))*10000n,S(l,o=>mm(o.metry??0)))):null}
-}
 // Odcinki: sumy powtórzeń i przerw oraz tempo z sum (nie średnia temp).
 export const sumaOdcinkow=l=>({metry:l.reduce((n,x)=>n+(x.ile??1)*x.metry,0),czas:l.reduce((n,x)=>n+(x.ile??1)*x.czas,0)})
 
@@ -87,3 +82,6 @@ export const postoje=wpisy=>{
   const stan=!l.length?'brak biegów':!r.length?'brak pomiaru':r.length<l.length?'częściowy pomiar':sek>0?'postoje':'bez postojów'
   return {stan,biegow:r.filter(o=>o.ruch<o.czas).length,sekundy:r.length?sek:null,zPomiarem:r.length,bezPomiaru:l.length-r.length}
 }
+// Podsumowanie dziennika. Od dogrywki (ESC-19) tempo dzieli czas ruchu wpisów z dystansem przez ich dystans; wcześniej ten wzorzec
+// powtarzał błąd produktu i dzielił czas ruchu wszystkich wpisów przez dystans tylko części z nich.
+export const raport=wpisy=>{const x=raportImportow(wpisy);return {metry:x.metry,czas:x.czas,ruch:x.ruch,liczba:x.liczba,tempo:x.tempo}}
