@@ -38,6 +38,8 @@
 :root :is(button,a,summary){touch-action:manipulation}
 :root :is(button,a):active{translate:0 1px}
 :root :focus-visible,:root .ds-motyw:focus-within{outline:3px solid var(--ds-cool)!important;outline-offset:3px}
+/* Po zmianie ekranu czytnik ekranu staje na nagłówku. To nie jest miejsce, w które się klika, więc nie dostaje ramki. */
+:root :is(h1,h2,h3,main,section,article,div)[tabindex="-1"]:focus-visible{outline:none!important}
 :root body button.glowny,:root .guzik.glowny,:root body .sig-przycisk.glowny{border:0;border-radius:99px;background:var(--ds-cta);color:#160b05;padding:13px 22px;font-weight:700}
 :root button.glowny:hover,:root .guzik.glowny:hover{background:#ff985b;color:#111}
 :root .sig-nawigacja{background:var(--czern);border-color:var(--linia)}

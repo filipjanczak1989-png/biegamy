@@ -2,13 +2,37 @@
 // Dopóki strona jest otwarta, przedłużamy tę sesję świeżym żetonem. Po przeładowaniu wracamy po nową, bez hasła.
 // Gdy osoba wychodzi albo BiegaMy.run zamknął jej sesję, nic po niej na tym urządzeniu nie zostaje.
 import {pamiec,swiezyDowod,zakonczSesje} from '/logowanie.mjs'
-const CO=600000
-let t=null
-try{t=JSON.parse(sessionStorage.getItem('one-tozsamosc'))}catch{}
-if(sessionStorage.getItem('one-wejscie')===null){
-  if(pamiec.jest())location.replace('/genesis#one')
-}else if(t?.zeton){
-  const wejscie=q=>fetch('/v1',{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({typ:'wejscie',q})})
+const CO=600000,ROLA_TELEFONU='one-rola-telefon'
+const odczyt=(m,k)=>{try{return JSON.parse(m.getItem(k))}catch{return null}}
+const api=document.querySelector('meta[name=one-alpha]')?.dataset.api
+const wejscie=q=>fetch('/v1',{method:'POST',keepalive:true,headers:{'content-type':'application/json',...(api?{'X-One-API':api}:{})},body:JSON.stringify({typ:'wejscie',q})})
+const dane=async q=>{const r=await wejscie(q);if(!r.ok)throw Object.assign(Error(String(r.status)),{kod:r.status});return r.json()}
+let t=odczyt(sessionStorage,'one-tozsamosc')
+// Powrót bez przechodzenia przez stronę konta: jedno wczytanie zamiast trzech. Oddaje true, gdy sesja One czeka na panel.
+// Wszystko, co wymaga człowieka (nowe konto, regulamin, brak roli), zostaje na stronie konta.
+async function wroc(){
+  const d=(await dane({typ:'dostawcy'})).dostawcy.find(d=>d.publiczne)
+  if(!d)throw Error('Brak dostawcy')
+  const w=await swiezyDowod(d.publiczne)
+  if(!w)return false
+  const {zeton}=await dane({typ:'zaloguj',dostawca:d.nazwa,dowod:w.dowod})
+  try{
+    const ja=await dane({typ:'ja',zeton}),chce=odczyt(sessionStorage,'one-rola')??odczyt(localStorage,ROLA_TELEFONU)
+    const rola=ja.regulamin!==false&&(ja.role.find(r=>r.org===chce?.org&&r.rola===chce?.rola)??ja.role.find(r=>r.org!=='platforma'))
+    if(!rola)throw Error('Strona konta')
+    const kontekst={org:rola.org,rola:rola.rola},{sesja}=await dane({typ:'wejdz',zeton,...kontekst})
+    sessionStorage.setItem('one-wejscie',sesja)
+    sessionStorage.setItem('one-rola',JSON.stringify(kontekst))
+    if(d.publiczne.parowanie)localStorage.setItem(ROLA_TELEFONU,JSON.stringify(kontekst))
+    t={zeton,dostawca:{nazwa:d.nazwa,publiczne:d.publiczne}}
+    sessionStorage.setItem('one-tozsamosc',JSON.stringify(t))
+    return true
+  }catch(e){
+    void wejscie({typ:'wyloguj',zeton}).catch(()=>{})
+    throw e
+  }
+}
+function pilnuj(){
   let kiedy=Date.now(),trwa=false
   async function odnow(){
     if(trwa||!t||Date.now()-kiedy<CO)return
@@ -39,3 +63,7 @@ if(sessionStorage.getItem('one-wejscie')===null){
     location.replace('/genesis#one')
   })
 }
+// Panel czeka na wynik, zanim zapyta o osobę (panel.mjs, wejscie).
+if(sessionStorage.getItem('one-wejscie')===null){
+  if(pamiec.jest())globalThis.oneWraca=wroc().then(ok=>{if(ok)pilnuj();return ok},()=>{location.replace('/genesis#one');return true})
+}else if(t?.zeton)pilnuj()

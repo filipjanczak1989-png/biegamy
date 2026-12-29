@@ -29,13 +29,16 @@ function wykonaj(p){
   if(p.typ==='powitaj')stan.textContent=p.dane.tekst
   if(p.typ==='gest')stan.textContent='Gest: '+p.dane.gest
 }
+// Wspólne przygotowanie tekstu dla głosu. Gdy strona działa bez One, zostaje tekst z ekranu.
+let doMowy=t=>t
+import('/wymowa.mjs').then(m=>{doMowy=m.wymowa},()=>{})
 // Głos tylko z polskiego silnika tego urządzenia. Tekst nie wychodzi do sieci.
 function powiedz(t){
   if(!glos||t===powiedziane||!globalThis.speechSynthesis)return
   const v=speechSynthesis.getVoices().find(x=>x.localService&&x.lang.startsWith('pl'))
   if(!v)return
   powiedziane=t
-  const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang='pl-PL';speechSynthesis.cancel();speechSynthesis.speak(u)
+  const u=new SpeechSynthesisUtterance(doMowy(t));u.voice=v;u.lang='pl-PL';speechSynthesis.cancel();speechSynthesis.speak(u)
 }
 function marka(m){
   if(!m)return

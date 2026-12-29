@@ -1,3 +1,5 @@
+// Pola daty i godziny po polsku na każdej stronie One, która wczytuje wspólny wygląd.
+if(globalThis.HTMLInputElement)void import('../polskie-pola.mjs')
 // Jedyna preferencja prezentacyjna w obrębie karty. Nie przechowuje treści ani identyfikatorów.
 const pole=document.querySelector('#ds-jasny')
 if(pole){

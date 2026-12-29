@@ -57,7 +57,7 @@ async function odpowiedz(q){
  }
  return {s,w:przySesji(s,{...DOMYSLNE,zart:'bez'})}
 }
-const pliki={'/diagnostyka.mjs':'diagnostyka.mjs','/lab.mjs':'lab.mjs','/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}
+const pliki={'/diagnostyka.mjs':'diagnostyka.mjs','/lab.mjs':'lab.mjs','/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/wymowa.mjs':'../wymowa.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm','.webp':'image/webp'}
 const server=createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')

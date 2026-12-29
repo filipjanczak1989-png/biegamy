@@ -323,10 +323,24 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 @media(max-width:760px){.pf .pf-grid>.pf-ostatnie{grid-row:3}}
 :root body main.pf .pf-skrot :is([data-plan="pelny"],.w-obecnosc){display:none}
 .pf .pf-tygodnie{display:flex;gap:6px;align-items:stretch}
-:root body main.pf .pf-tygodnie button{flex:1;min-width:0;padding:7px;min-height:44px;font-size:14px;white-space:normal}
+:root body main.pf .pf-tygodnie button{flex:1;min-width:0;padding:7px;min-height:44px;font-size:14px;line-height:1.2;white-space:normal}
 .pf .pf-daty small{display:block;color:var(--cichy);font-size:14px;line-height:1.45;margin:10px 0}
 .pf .pf-daty{margin-block:12px}
-:root body main.pf .pf-dzien{width:100%;margin-block:4px 12px;min-height:46px;background:var(--papier);color:var(--tekst);border:1px solid var(--linia);font-weight:700}
+.pf .pf-tydzien{list-style:none;margin:4px 0 12px;padding:0;border:1px solid var(--linia);border-radius:16px;overflow:hidden;background:var(--papier)}
+.pf .pf-tydzien li+li{border-top:1px solid var(--linia)}
+:root body main.pf .pf-tydzien button{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:50px;margin:0;padding:8px 14px;text-align:left;background:none;color:var(--tekst);border:0;border-radius:0;font-weight:500;font-size:15px;line-height:1.3;white-space:normal}
+:root body main.pf .pf-tydzien button[aria-pressed=true]{background:var(--papier2);box-shadow:inset 4px 0 0 var(--ds-pop)}
+.pf .pf-kiedy{display:flex;gap:.45em;color:var(--cichy)}
+.pf .pf-tydzien [aria-current] .pf-kiedy{color:var(--ds-pop);font-weight:700}
+.pf .pf-co{min-width:0;display:grid;gap:2px}
+.pf .pf-co>span{color:var(--cichy);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf .pf-tydzien [data-wolne] .pf-co b{font-weight:400;color:var(--cichy)}
+.pf .pf-daty>#pf-opis-planu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:root body main.pf .pf-tydzien small{font:600 13px/1.2 var(--ds-font);letter-spacing:0;text-transform:none;border:0;padding:0;margin:0;color:var(--cichy)}
+:root body main.pf .pf-tydzien small[data-stan=tak]{color:#6fce97}
+:root:has(#ds-jasny:checked) body main.pf .pf-tydzien small[data-stan=tak]{color:#1d6b3f}
+@media(min-width:900px){.pf .pf-tydzien{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.pf .pf-tydzien li+li{border-top:0;border-left:1px solid var(--linia)}
+ :root body main.pf .pf-tydzien button{grid-template-columns:1fr;align-content:start;height:100%;min-height:112px}:root body main.pf .pf-tydzien button[aria-pressed=true]{box-shadow:inset 0 4px 0 var(--ds-pop)}}
 :root body main.pf .pf-skrot>h1{margin-top:0}
 :root body main.pf .pf-links [data-dodaj-dzien]:not([hidden]){background:var(--ds-pop);color:var(--czern)}
 :root body main.pf [data-ekran="Ja"]>.pf-view{gap:12px}
@@ -351,4 +365,14 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
 @media(max-width:760px){
  :root body .pf-nav{flex-wrap:wrap}
  :root body .pf-nav button{min-width:44px;white-space:nowrap;flex:1 0 auto;padding-inline:5px}
+}
+
+/* Jeden wiersz nad ekranem telefonu zamiast dwóch: pięćdziesiąt pikseli więcej na trening. */
+@media(max-width:480px){
+ :root body>header:has(.pf-account){display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:4px 4vw}
+ :root body>header:has(.pf-account)>strong{display:none}
+ :root body>header:has(.pf-account)>svg{width:92px;flex:none}
+ :root body>header:has(.pf-account)>span{flex:0 1 auto;min-width:0;max-width:86px;font-size:10.5px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:normal}
+ :root body>header:has(.pf-account)>a{flex:none;max-width:4.2em;line-height:1.15;font-size:13px}
+ :root body .pf-account summary{max-width:5.4em;padding:7px 2px;font-size:13px;line-height:1.15}
 }

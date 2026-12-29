@@ -1,7 +1,8 @@
 import {DYSTANSE,ZRODLA} from '../rekordy.mjs'
 const datownik=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
 export const dzien=utc=>datownik.format(utc)
-export const czas=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')
+// 44:11 i 1:35:53, tak jak w całym One.
+export const czas=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0'):String(Math.floor(s/60)))+':'+String(s%60).padStart(2,'0')
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km'
 export const dystanse=DYSTANSE.map(x=>x[1])
 export const wynik=w=>czas(Math.floor(w.setne/100))+(w.setne%100?','+String(w.setne%100).padStart(2,'0'):'')

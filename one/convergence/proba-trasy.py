@@ -281,7 +281,7 @@ def trasa(b):
         f = p.locator('.importy > .reczny')
         expect(f).to_have_attribute('open', '')
         assert liczba(f.locator('[data-pole=dystans]').input_value().replace('.', ',')) == dystans, 'dystans jest z planu'
-        expect(f.locator('input[type=time]')).to_be_focused()
+        expect(f.locator('input[data-pl=time]')).to_be_focused()
     else:
         p.locator('.importy > .reczny > summary').click()
         f = p.locator('.importy > .reczny')

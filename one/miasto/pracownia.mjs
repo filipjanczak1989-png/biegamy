@@ -1,8 +1,9 @@
 import {obraz} from './medal.mjs'
 import {daneKarty} from '../design3/share.mjs'
+import {naEkran} from '../polski.mjs'
 export function el(p,t,v='',cl=''){
  const e=document.createElement(t)
- e.textContent=v
+ e.textContent=naEkran(v)
  if(cl)e.className=cl
  p.append(e)
  return e
@@ -48,7 +49,7 @@ export async function druk(i,f,pola,medale=[]){
  }
  const poziom=wide?470:h*.77
  napis(motywy[i].toUpperCase(),64,poziom,100,'#fffbec',wide?890:w-130)
- pola.forEach(([n,v],j)=>napis(n+'   /   '+v,70,poziom+(j+1)*Math.min(76,h*.049),42,'#ffd3ac',wide?805:w-146))
+ pola.forEach(([n,v],j)=>napis(naEkran(n+'   /   '+v),70,poziom+(j+1)*Math.min(76,h*.049),42,'#ffd3ac',wide?805:w-146))
  napis('KAŻDY KILOMETR ZOSTAWIA ŚLAD.',68,h-38,28,'#ff8849')
  return canvas
 }
@@ -63,7 +64,7 @@ export function plakat(p,i,pola,medale=[],opcje=[i]){
   const typ=wybor(d,'Motyw',opcje.map(k=>motywy[k])),format=wybor(d,'Rozmiar',formaty.map(a=>a.join(' × ')))
   function pole(n){
    const l=el(d,'label'),c=el(l,'input')
-   c.type='checkbox';l.append(' '+n);return c
+   c.type='checkbox';l.append(' '+naEkran(n));return c
   }
   const zaznaczone=pola.map(([n,v])=>pole(n+' · '+v))
   const zgoda=medale.length&&pole('Pokaż medale · '+medale.slice(0,3).map(b=>b.name).join(', '))

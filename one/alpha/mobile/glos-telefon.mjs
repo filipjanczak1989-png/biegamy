@@ -1,4 +1,7 @@
 // Kontrakt Voice PL. Nie otwiera mikrofonu, nie pobiera modeli i nie wysyła tekstu.
+// Wspólne przygotowanie tekstu dla głosu (wymowa.mjs).
+let doMowy=t=>t
+if(globalThis.document)import('/wymowa.mjs').then(m=>{doMowy=m.wymowa},()=>{})
 export function glosPL(lista){
   return lista.find(g=>g.localService===true&&/^pl(-PL)?$/i.test(g.lang)&&g.voiceURI)
 }
@@ -53,7 +56,7 @@ export function zamontuj({miejsce,opcje,mikrofon,pole,rozmowa,signal,ustawStan})
     if(signal.aborted||document.hidden||trwa||!syn||syn.speaking||!tekst)return
     const g=glosPL(syn.getVoices())
     if(!g||(!probny&&g.voiceURI!==sprawdzony)){ustawStan('brak-glosu');return}
-    const u=new SpeechSynthesisUtterance(tekst.slice(0,1200))
+    const u=new SpeechSynthesisUtterance(doMowy(tekst.slice(0,1200)))
     u.voice=g
     u.lang='pl-PL'
     trwa=u

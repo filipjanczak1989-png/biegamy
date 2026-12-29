@@ -48,6 +48,7 @@ import {biblioteka,kalibracja,ruch,profile,regulator,obserwacja} from './lab.mjs
 import {cwiczenia,pokaz,licznik} from './ruch.mjs'
 import {rysuj,model,punkty} from './obraz.mjs'
 import {polskie} from './glos.mjs'
+import {wymowa} from './wymowa.mjs'
 const $=n=>document.getElementById(n),txt=(n,v)=>$(n).textContent=v
 const klucz=location.hash.slice(1),video=document.createElement('video')
 video.muted=true;video.playsInline=true
@@ -94,7 +95,7 @@ function mowa(tekst){
  wypowiedzi.set(tekst,teraz)
  const v=polskie(window.speechSynthesis)[0]
  if(wyciszony||!v||!$('glos').checked||!tekst||w?.jest===false||document.hidden)return
- const u=new SpeechSynthesisUtterance(tekst);u.voice=v;u.lang='pl-PL'
+ const u=new SpeechSynthesisUtterance(wymowa(tekst));u.voice=v;u.lang='pl-PL'
  speechSynthesis.cancel();speechSynthesis.speak(u)
 }
 $('glos').onchange=()=>{
