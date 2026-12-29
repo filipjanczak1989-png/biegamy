@@ -322,3 +322,18 @@ main.pf .pf-add .dr-tempo:empty{display:none}
 .u-osoby>.zapis{scroll-margin-block:5rem}
 .u-osoby h3 small{display:block;font-weight:500;line-height:1.6}
 .u-glos{overflow-wrap:anywhere;white-space:normal}
+
+/* RC III · na niskim laptopie wykorzystaj szerokość okna do kontroli biegu. */
+@media (min-width:1000px) and (max-height:680px){
+ :root body main.pf dialog.pf-add[open]{width:min(940px,95vw)}
+ :root body main.pf dialog.pf-add [data-wpis=bieg]>.wiersz{
+   grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))
+ }
+}
+/* Zgoda na ocenę biegu ma własną kolumnę, bez rozciągania pola do szerokości tekstu. */
+:root body main.pf dialog.pf-add [data-wpis=bieg]>label:has(>input[type=checkbox]){
+ display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;min-height:44px
+}
+:root body main.pf dialog.pf-add [data-wpis=bieg]>label>input[type=checkbox]{
+ flex:0 0 22px;width:22px;min-height:22px;height:22px;margin:0;padding:0
+}
