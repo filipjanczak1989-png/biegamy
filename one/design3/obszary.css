@@ -561,3 +561,7 @@ main.pf .pf-add .dr-tempo:empty{display:none}
   & >button:not([aria-current]){background:transparent;color:var(--ds-ink);border-color:transparent}
  }
 }
+@media(max-width:440px){
+ /* Zespół i Warsztat mają węższy margines niż dawne odsunięcie powrotu. */
+ :root body main[data-rola=trener]>.wiersz:first-child>button:first-child{margin-inline-start:0!important}
+}
