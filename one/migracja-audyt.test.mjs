@@ -57,6 +57,16 @@ test('trzy źródła jednego biegu: w dzienniku raz przed odpowiedzią, jedno py
     assert.deepEqual(pytania.map(p=>[p.zapisy.length,p.podpowiedz]),[[strava==='historia'?2:3,['stary/'+uid(990003)]]],strava)
   }
 })
+test('wpis z ręki i ten sam bieg z prywatnej Stravy, bez zegarka: liczy się wpis człowieka, Strava czeka na odpowiedź',{skip:pomin,timeout:120000},async()=>{
+  const katalog=s.nowy(),zegar=()=>T+MIN
+  wpis(990001,'reka','2026-12-18T08:00Z');wpis(990002,'strava','2026-12-18T08:00Z')
+  await wczytaj({paczka:s.eksportuj(T).paczka,katalog,zegar,strava:'prywatnie',wlasciciel:ath('trener')})
+  usun()
+  const {DatabaseSync}=await import('node:sqlite'),o=otworzOne(katalog,{zegar}),db=new DatabaseSync(o.pliki.klub,{readOnly:true})
+  const stan=Object.fromEntries(db.prepare("SELECT id,stan FROM dawne WHERE rodzaj='trening' AND id IN (?,?)").all(uid(990001),uid(990002)).map(r=>[r.id,r.stan]))
+  db.close();o.zamknij()
+  assert.deepEqual(stan,{[uid(990001)]:'dziennik',[uid(990002)]:'pytanie'})
+})
 test('audyt niczego nie zapisuje i nie pokazuje osób',{skip:pomin},()=>{
   assert.match(AUDYT,/^begin transaction read only;$/m)
   const kod=AUDYT.replace(/^--.*$/gm,'')
