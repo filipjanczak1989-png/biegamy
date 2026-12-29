@@ -1,0 +1,139 @@
+{"sha":"120ad29b9c47fd25321615bd99beb8a53b7baf93","tool":"d8a6bbaedc90865675df0deab971a1d8d1a898d6","node":"v24.12.0"}
+## contract PASS exit 0
+✔ każdy wektor jest poprawnym dziennikiem i wraca bez zmian (95.055324ms)
+✔ ucięty ogon w każdym bajcie ostatniego wiersza zabiera tylko ten wiersz (3.132461ms)
+✔ uszkodzenie w środku zatrzymuje odczyt i podaje wiersz (0.303766ms)
+✔ kształt jest zamknięty: obce pole, zła kolejność, cofnięty czas, wpis po końcu, drugi start (0.685451ms)
+✔ ocena wektorów łapie błędy starego silnika (0.363116ms)
+✔ dokument i kod mówią to samo (0.429336ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.358753
+## journal PASS exit 0
+granice 1250
+✔ Ucięcie po każdym bajcie, także w środku znaku UTF-8 i CRC (42.095261ms)
+✔ Uszkodzenie każdego niekońcowego wiersza, powtórzenie i luka (0.489076ms)
+✔ Zegar ścienny cofnięty nie zmienia t. Przerwa po restarcie i po procesie (0.424689ms)
+✔ Pełny nośnik Linux · błąd zapisu nie jest potwierdzeniem (0.726362ms)
+✔ Dwa procesy startujące równocześnie, jedna wyłączna rezerwacja pliku (117.671172ms)
+✔ Odczyt dziennika v1 po zmianie wersji aplikacji, nieznane pole zatrzymuje prefiks (4.205465ms)
+✔ Model utraty nieutrwalonego ogona do pięciu sekund, zachowany poprzedni trwały prefiks (0.36544ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.13224
+## model PASS exit 0
+✔ Zakończenie, zgoda, utracona odpowiedź i potwierdzony zapis (1.491334ms)
+✔ Kolizja wersji i zmiana użytkownika, brak utraty lokalnego zapisu (0.416767ms)
+✔ Wycofanie przed wysłaniem i po utracie odpowiedzi. Stare ponowienie nie wskrzesza (0.260692ms)
+✔ Zamknięte pola statystyk. Brak ruchu nie jest zerem (0.309646ms)
+✔ Kontrola salda odrzuca utratę, duplikat, niepełny zapis i podmianę przy równych sumach (0.39896ms)
+✔ 1000 sesji dublera · późna odpowiedź, cofnięcie, ponowienie i inny telefon (11.962823ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.27483
+## port PASS exit 0
+✔ Tylko podsumowanie, bez śladu i deklarowania właściciela (40.642201ms)
+✔ Zmiana konta przed COMMIT, wylogowanie i izolacja organizacji (13.955681ms)
+✔ Powtórka oryginału nie cofa korekty ani wycofania (14.812729ms)
+✔ Drugi telefon i 720 kolejności sześciu etykiet na poziomie klasyfikatora (28.744135ms)
+✔ Północ, zmiana roku i podwójna godzina jesienna (10.991162ms)
+✔ UTC i 23:15 Z w poniedziałek lokalnie. Brak ruchu wymaga null na starym porcie (10.62445ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.717584
+## sync PASS exit 0
+{"counts":{"before":200,"rollback":200,"lost":400,"retryLost":200,"confirmed":1000,"replays":1000},"opens":40,"elapsedMs":5596,"result":{"ok":true,"count":1000,"meters":4499500,"diff":0,"missing":[],"duplicates":[],"unexpected":[],"partial":[]}}
+{ point: 'beforeCommit', before: 0, after: 1 }
+{ point: 'afterCommit', before: 1, after: 1 }
+## race PASS exit 0
+✔ Dwa procesy One, ten sam klucz, kopia SQLite i ponowienie po odtworzeniu (592.59122ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 603.443916
+## journey PASS exit 0
+watch intervals duplikat kolizja
+strava biegamy duplikat kolizja
+intervals intervals duplikat kolizja
+FIT 409
+GPX 409
+single choices 0
+{"journal":10000,"runs":[10000],"week":10000,"month":10000,"best":3000,"street":10000,"plan":["wykonany","brak danych"],"talk":"W tygodniu od 2026-12-21 masz 1 bieg, razem 10 km. Twój cel tygodnia to 30 km.","medals":["dwucyfrowy","pierwsza_5tka","pierwsze_10km","pierwszy_krok","pierwszy_kumpel","zimowy_wojownik"]}
+{"journal":20000,"runs":[10000,10000],"week":20000,"month":20000,"best":3000,"street":20000,"plan":["wykonany","wykonany"],"talk":"W tygodniu od 2026-12-21 masz 2 biegi, razem 20 km. Twój cel tygodnia to 30 km.","medals":["20km_tydzien","dwucyfrowy","pierwsza_5tka","pierwsze_10km","pierwszy_krok","pierwszy_kumpel","zimowy_wojownik"]}
+{"journal":20000,"runs":[10000,10000],"week":20000,"month":20000,"best":3000,"street":20000,"plan":["wykonany","wykonany"],"talk":"W tygodniu od 2026-12-21 masz 2 biegi, razem 20 km. Twój cel tygodnia to 30 km.","medals":["20km_tydzien","dwucyfrowy","pierwsza_5tka","pierwsze_10km","pierwszy_krok","pierwszy_kumpel","zimowy_wojownik"]}
+✔ GPS, zegarek, Strava, Intervals, FIT i GPX (1074.601424ms)
+✔ Eksport telefonu, usunięcie konta i ponowne otwarcie (454.417757ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1545.237847
+## gaps BLOCK exit 1
+{"planState":"brak danych","choices":0}
+✖ NR02-01 · jedna jednostka powinna mieć wykonanie albo możliwość przypisania (758.897251ms)
+✖ NR02-02 · bieg w dalekiej przyszłości nie może trafić do salda (11.118511ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 809.833642
+✖ failing tests:
+✖ NR02-01 · jedna jednostka powinna mieć wykonanie albo możliwość przypisania (758.897251ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+    actual: false,
+    expected: true,
+✖ NR02-02 · bieg w dalekiej przyszłości nie może trafić do salda (11.118511ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 4000,
+    expected: 0,
+## reader-gaps BLOCK exit 1
+{ uciety: true, uszkodzony: null }
+✖ NR02-03 · pełny wiersz v2 wymaga aktualizacji, nie jest uciętym v1 (1.902573ms)
+✖ NR02-04 · pełny ostatni wiersz z błędem CRC musi być odróżnialny od częściowego zapisu (3.456902ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.4435
+✖ failing tests:
+✖ NR02-03 · pełny wiersz v2 wymaga aktualizacji, nie jest uciętym v1 (1.902573ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: true,
+    expected: false,
+✖ NR02-04 · pełny ostatni wiersz z błędem CRC musi być odróżnialny od częściowego zapisu (3.456902ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+    actual: false,
+    expected: true,
