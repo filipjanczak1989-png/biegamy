@@ -2,6 +2,74 @@
 // Format 1 i ustawienie w Moim koncie pozostają dla wersji poza Alfą.
 const KLUCZ='one-plan-bez-internetu',DOBA=86400000,DNI=14,SWIEZY=60000,LIMIT=60000
 const WSPOLNE='one-wspolne-urzadzenie'
+// Jedna transakcja obejmuje wybór prywatności i wszystkie zaszyfrowane szkice.
+// localStorage jest tylko lustrem zgodności. Nie przywracamy stamtąd usuniętych wpisów.
+const prefiksKopii='one-szkic-1-'
+function pierwszaKopia(){
+  const stan={wspolne:wspolne(),kopie:{}}
+  if(!stan.wspolne)for(const id of Object.keys(localStorage)){
+    if(!/^one-szkic-1-[a-f0-9]{64}(-[a-f0-9]{8})?$/.test(id))continue
+    try{
+      const {iv,dane,doKiedy}=JSON.parse(localStorage.getItem(id))
+      if(/^[a-f0-9]{24}$/.test(iv)&&/^[a-f0-9]{32,23800}$/.test(dane)&&Number.isSafeInteger(doKiedy))
+        stan.kopie[id]=JSON.stringify({iv,dane,doKiedy})
+    }catch{}
+  }
+  return stan
+}
+function lustro(stan){
+  if(stan.wspolne){
+    usunPlan()
+    localStorage.setItem(WSPOLNE,'1')
+  }
+  for(const id of Object.keys(localStorage))if(id.startsWith(prefiksKopii)&&!Object.hasOwn(stan.kopie,id))localStorage.removeItem(id)
+  if(!stan.wspolne){
+    for(const [id,dane] of Object.entries(stan.kopie))if(localStorage.getItem(id)!==dane)localStorage.setItem(id,dane)
+    localStorage.removeItem(WSPOLNE)
+  }
+}
+export function transakcjaKopii(zmien=()=>{}){
+  return new Promise((ok,blad)=>{
+    const req=indexedDB.open('one-ochrona-wpisu',1)
+    req.onupgradeneeded=()=>req.result.createObjectStore('ochrona')
+    req.onerror=()=>blad(req.error)
+    req.onsuccess=()=>{
+      const db=req.result
+      let tx,problem,stan,przed
+      try{
+        tx=db.transaction('ochrona','readwrite',{durability:'strict'})
+        if(tx.durability!=='strict')throw Error('Brak potwierdzenia trwałości')
+        const sklep=tx.objectStore('ochrona'),czytaj=sklep.get('stan')
+        tx.oncomplete=()=>ok(stan.wspolne)
+        tx.onabort=()=>{
+          // Nie pokazuj niezatwierdzonego zapisu i nie cofaj wyboru urządzenia wspólnego.
+          try{if(przed&&!wspolne())lustro(przed)}catch{}
+          blad(problem??tx.error??Error('Brak zapisu'))
+        }
+        czytaj.onsuccess=()=>{
+          try{
+            stan=czytaj.result??pierwszaKopia()
+            // Starsza karta mogła wyłączyć kopie. Nigdy nie odwołuj tej decyzji samym odczytem.
+            if(wspolne())stan.wspolne=true
+            if(stan.wspolne)stan.kopie={}
+            for(const [id,zapis] of Object.entries(stan.kopie))
+              if(JSON.parse(zapis).doKiedy<=Date.now())delete stan.kopie[id]
+            przed=structuredClone(stan)
+            zmien(stan)
+            if(stan.wspolne)stan.kopie={}
+            lustro(stan)
+            sklep.put(stan,'stan')
+          }catch(e){problem=e;tx.abort()}
+        }
+      }catch(e){blad(e)}
+      finally{db.close()}
+    }
+  })
+}
+async function sprawdzPrywatnosc(){
+  if(!globalThis.window||alfa()!=='tak')return true
+  try{return !await transakcjaKopii()}catch{return false}
+}
 function alfa(){
   const d=globalThis.document
   return d?.querySelector?.('meta[name=one-plan-alpha]')?.content??
@@ -97,6 +165,7 @@ export function aktualna(teraz=Date.now()){
   return w
 }
 export async function otworz(haslo,teraz=Date.now()){
+  if(!await sprawdzPrywatnosc())return null
   const w=aktualna(teraz)
   if(!w)return null
   const klucz=await crypto.subtle.unwrapKey('pkcs8',bajty(w.sejf),await zHasla(haslo,w),dane(w,w.iv),rsa,false,['unwrapKey'])
@@ -116,6 +185,7 @@ function jednostka(j,m){
 const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
 // Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.
 export async function synchronizuj(k,api,nowa=null,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs'),wazne=()=>true,potwierdzono=()=>{}}={}){
+  if(!await sprawdzPrywatnosc())return false
   const stara=aktualna(teraz),w=nowa??stara
   if(alfa()!=='tak'||!w||!tenSam(k,w)||nowa&&stara||!wazne())return false
   const m=await odcinki(),od=dzien(teraz),dni=Object.fromEntries(Array.from({length:DNI},(_,i)=>[dodaj(od,i),[]]))
@@ -237,11 +307,14 @@ if(globalThis.document?.documentElement?.hasAttribute?.('data-alpha-offline')&&a
   const opis=document.getElementById('opis')
   opis.textContent='Po ponownym uruchomieniu bez połączenia możesz tylko odczytać zapisaną kopię planu. Wynik wpisz po połączeniu z One. Strona otworzy się wtedy automatycznie.'
   const r=element(document.querySelector('main'),'section')
+  void sprawdzPrywatnosc().then(dostep=>{
+  if(!dostep&&!wspolne()){element(r,'p','Nie można potwierdzić ustawień prywatności. Połącz się z One.');return}
   const widok=widokKopii(r)
   addEventListener('storage',e=>{if(!e.key||[WSPOLNE,KLUCZ].includes(e.key))widok.zablokuj()})
   addEventListener('pagehide',widok.zablokuj)
   document.addEventListener('visibilitychange',widok.zablokuj)
   setInterval(widok.sprawdz,1000)
+  })
 }
 
 // Panel udostępnia tylko wywołania w bieżącym kontekście, bez kopiowania sesji do magazynu.

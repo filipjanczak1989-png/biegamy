@@ -608,6 +608,11 @@ const sekcje={
       el(pewne,'p','Usuniemy z One wszystkie dane tego rodzaju, a zaraz potem także z kopii zapasowych. '+potem)
       przycisk(pewne,'Usuń te dane: '+nazwa,async()=>{
         const w=await wejscie({typ:'cofnijZdrowie',kategoria:k.kategoria,klucz:klucz()})
+        if(k.kategoria==='odczucia'&&globalThis.BroadcastChannel){
+          const kanal=new BroadcastChannel('one-odczucia')
+          kanal.postMessage(ja.konto)
+          kanal.close()
+        }
         sesjeOne.clear()
         return w.gotowe?'Usunęliśmy te dane z One: '+nazwa+'. Z kopii zapasowych znikną za chwilę.':'Zgoda cofnięta. Usuwanie danych dokończy się automatycznie.'
       },'grozny')
