@@ -80,7 +80,7 @@ export function zamontuj({miejsce,opcje,mikrofon,pole,rozmowa,signal,ustawStan})
   czytaj.onclick=()=>{
     const d=[...rozmowa.querySelectorAll('[data-kto=czeslaw]')].at(-1)
     if(!d){opis.textContent='Poczekaj na odpowiedź Wiesława.';return}
-    mow([...d.querySelectorAll('p')].map(e=>e.textContent).join(' '),false)
+    mow([...d.querySelectorAll('p')].filter(e=>!e.closest('details')).map(e=>e.textContent).join(' '),false)
   }
   stop.onclick=przerwij
   document.addEventListener('visibilitychange',()=>{if(document.hidden)przerwij()},{signal})

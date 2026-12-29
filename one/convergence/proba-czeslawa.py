@@ -1,7 +1,7 @@
 """Okno rozmowy z Wiesławem w prawdziwym Chromium, na telefonie 390 px. Zawodnik otwiera rozmowę z menu, z planu tygodnia, z dziennika
 treningów i z profilu sportowego; trener z panelu. Propozycja Wiesława niczego nie zmienia, dopóki człowiek jej nie zatwierdzi przyciskiem.
 Tylko lokalny serwer z danymi prób, bez modeli, a każde żądanie poza ten serwer kończy próbę błędem."""
-import json, os, subprocess, urllib.request
+import json, os, re, subprocess, urllib.request
 from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
@@ -107,15 +107,17 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                     klik(a, 'Wróć · ' + sekcja)
                     expect(a.get_by_role('button', name='Zapytaj Wiesława', exact=True)).to_have_count(1)
                     klik(a, 'Zapytaj Wiesława')
-                # Inteligencja sportowa: odpowiedź w częściach. Fakty, hipotezy, rekomendacje i uwagi mają własne podpisy.
+                # Inteligencja sportowa: odpowiedź w częściach, ale bez ich technicznych nazw. Zastrzeżenia i dalsze liczby czekają pod „Skąd to wiem”.
                 ile = rozmowa(a).locator('[data-kto=czeslaw]').count()
                 klik(a, 'Czy robię postępy w porównaniu z poprzednim miesiącem?')
                 expect(rozmowa(a).locator('[data-kto=czeslaw]')).to_have_count(ile + 1)
                 expect(ostatnia(a).locator('[data-czesc]').first).to_be_visible()
-                rodzaje = ostatnia(a).locator('[data-czesc]').evaluate_all('l=>l.map(e=>e.dataset.czesc)')
+                rodzaje = ostatnia(a).locator(':scope > [data-czesc]').evaluate_all('l=>l.map(e=>e.dataset.czesc)')
                 assert rodzaje and set(rodzaje) <= {'fakt', 'hipoteza', 'rekomendacja', 'uwaga'} and rodzaje == sorted(rodzaje, key=['fakt', 'hipoteza', 'rekomendacja', 'uwaga'].index), rodzaje
-                for r in rodzaje:
-                    expect(ostatnia(a).locator('[data-czesc=' + r + '] small')).to_have_text({'fakt': 'Fakty', 'hipoteza': 'Hipoteza', 'rekomendacja': 'Rekomendacja', 'uwaga': 'Uwaga'}[r])
+                calosc = ostatnia(a).text_content()
+                assert not re.search(r'Fakty|Hipoteza|Rekomendacja|Uwaga|Granice interpretacji', calosc), calosc[:300]
+                if 'hipoteza' in rodzaje:
+                    expect(ostatnia(a).locator(':scope > [data-czesc=hipoteza] small')).to_have_text('Możliwe wyjaśnienie')
                 klik(a, 'Jak wygląda moja forma przed startem?')
                 expect(ostatnia(a).locator('[data-czesc]').first).to_be_visible()
                 pole = a.get_by_label('Pytanie do Wiesława')
@@ -279,10 +281,16 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 pole = a.get_by_label('Pytanie do Wiesława')
                 pole.fill('Jaki mam cel tygodnia?')
                 pytan = rozmowa(a).locator('[data-kto=czlowiek]').count()
+                # Komunikat stoi do chwili, gdy dwa pytania o dostęp zostaną bez odpowiedzi: od dwóch do czterech sekund. Na zajętej maszynie próba patrzyła za późno
+                # (odbiór 1.3.7, +106 h), więc komunikaty zapisuje sama strona, a schowane pole odzyskujemy tak jak człowiek.
+                a.evaluate("()=>{const s=document.querySelector('body>aside');window.KOMUNIKATY=[];new MutationObserver(()=>KOMUNIKATY.push(s.textContent)).observe(s,{childList:true,characterData:true,subtree:true})}")
                 a.context.set_offline(True)
                 klik(a, 'Zapytaj')
-                expect(a.locator('body > aside')).to_have_text('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.')
+                a.wait_for_function("()=>KOMUNIKATY.includes('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.')")
                 a.context.set_offline(False)
+                a.wait_for_timeout(300)
+                if a.get_by_role('button', name='Odzyskaj formularz', exact=True).count():
+                    klik(a, 'Odzyskaj formularz')
                 expect(pole).to_have_value('Jaki mam cel tygodnia?')
                 expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_count(pytan)
                 klik(a, 'Zapytaj')

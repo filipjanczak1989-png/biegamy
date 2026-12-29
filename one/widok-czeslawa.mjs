@@ -3,6 +3,7 @@ import {share} from './design3/share.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
 import {postac,ustawWybor,wybor,wybory} from './widok-postaci.mjs'
 import {stanRozmowy} from './czeslaw/stany.mjs'
+import {poLudzku,doPrzeczytania,bezSkrotow,HIPOTEZA,NAZWA_CZESCI} from './odpowiedz.mjs'
 // Okno rozmowy z Wiesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
 // z którego człowiek otworzył rozmowę (kalendarz, trening, profil, panel trenera). Odpowiedź jest zawsze zwykłym tekstem.
 // Zmiany w One powstają wyłącznie z propozycji, którą człowiek zatwierdza tutaj przyciskiem.
@@ -12,7 +13,6 @@ const slownie=t=>String(t).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(calosc,r)=>{
   return Number.isNaN(+d)?calosc:d.toLocaleDateString('pl-PL',{day:'numeric',month:'long',...(+r===new Date().getFullYear()?{}:{year:'numeric'}),timeZone:'UTC'})
 })
 const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
-const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'}
 // Te same numery co w czeslaw/kryzys.mjs. Pilnuje tego czeslaw-kryzys.test.mjs.
 const TELEFONY={'112':'112','800 70 2222':'800702222','116 111':'116111'}
 // Publikacje pod kartą wiedzy: numer do wpisania w PubMed, bez odnośnika. One nie zna żadnych obcych adresów i nikomu nie zdradza, o co ktoś pyta.
@@ -107,7 +107,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   }
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,edukacja=null,diagnostyka=null,world=null,osoba:oKim=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,edukacja=null,diagnostyka=null,world=null,propozycja=null,osoba:oKim=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
     el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(oKim?' · '+oKim:'')+(zrodlo&&ZRODLO[zrodlo]?' · '+((cel||oKim)&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
@@ -115,18 +115,32 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     if(wstep)el(d,'p',wstep,'sub').dataset.wstep=''
     const zKarta=karta&&!pilne&&!zdrowie&&start.osobowosc==='asystent'?karta:null
     let pokazana=!zKarta
-    if(czesci?.length)for(const r of Object.keys(CZESCI)){
-      const l=czesci.filter(c=>c.rodzaj===r)
-      if(!l.length)continue
-      const blok=el(d,'div')
-      blok.dataset.czesc=r
-      el(blok,'small',CZESCI[r])
-      for(const c of l)el(blok,'p',slownie(c.tekst))
+    const mow=t=>slownie(cel||oKim?t:bezSkrotow(t))
+    const uklad=kto==='czlowiek'?null:poLudzku({czesci,zdrowie,pilne,propozycja})
+    if(uklad){
+      const pokaz=(gdzie,l)=>{
+        let blok=null
+        for(const c of l){
+          if(blok?.dataset.czesc!==c.rodzaj){
+            blok=el(gdzie,'div')
+            blok.dataset.czesc=c.rodzaj
+            if(c.rodzaj==='hipoteza')el(blok,'small',HIPOTEZA)
+          }
+          el(blok,'p',mow(c.tekst))
+        }
+      }
+      pokaz(d,uklad.glowne)
+      if(uklad.szczegoly.length){
+        const wiecej=el(d,'details','','wi-skad')
+        el(wiecej,'summary','Skąd to wiem')
+        pokaz(wiecej,uklad.szczegoly)
+      }
     }
     // Dni tygodnia pokazuje karta, w tym samym miejscu zdania. W historii rozmowy, już bez karty, zostają słowami.
     else for(const linia of String(tekst).split('\n')){
       if(zKarta?.plan&&DZIEN_W_LINII.test(linia)){if(!pokazana)pokazana=pokazKarte(d,zKarta)}
-      else el(d,'p',kto==='czlowiek'?linia:slownie(linia))
+      // Historia i dawne rozmowy trzymają samą treść, razem z nazwami części na początku wiersza.
+      else el(d,'p',kto==='czlowiek'?linia:mow(linia.replace(NAZWA_CZESCI,'')))
     }
     if(!pokazana)pokazKarte(d,zKarta)
     // Gdy trzeba dzwonić, numer jest przyciskiem. W odpowiedzi są tylko numery z listy (kryzys.mjs).
@@ -197,8 +211,8 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
-      const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,osoba:w.osoba})
-      zakonczGlos?.(w)
+      const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,propozycja:w.propozycja,osoba:w.osoba})
+      zakonczGlos?.({...w,tresc:doPrzeczytania(w,{trener:!!(cel||w.osoba)})})
       if(idz&&!w.zdrowie&&!w.pilne&&!w.propozycja&&w.zrodlo==='lokalna'){
         const temat=t.toLocaleLowerCase('pl')
         if(/plan|dzis|dziś|jutr|tygod|weekend|biegam/.test(temat))przycisk(odpowiedz,'Otwórz plan i wykonanie',()=>idz('Plan i wykonanie'))

@@ -623,8 +623,14 @@ const lista=[
   // Okresy u Wiesława, publikacja po korekcie i zachowanie ekranu w tym samym wydaniu.
   ["../czeslaw/okresy.mjs","o(przesun(koniec,1-ile),koniec,'dni',{dni:ile})","o(przesun(koniec,-ile),koniec,'dni',{dni:ile})",OK],
   ["../czeslaw/okresy.mjs","return tydzien(1)\n","return tydzien(0)\n",OK],
-  ["../czeslaw/okresy.mjs","if(PRZYSZLE.test(t)||INNE.test(t)||","if(",OK],
+  ["../czeslaw/okresy.mjs","if(PRZYSZLE.test(t)||INNE.test(t)||ZAMKNIETE.test(t)&&","if(ZAMKNIETE.test(t)&&",OK],
   ["../czeslaw/sport.mjs","  if(zeszly)w.F(zeszly)\n  else if(caly)","  if(caly)",OK],
+  // Podstawa tempa (RC8-01) i rozmowa o czekającej zmianie.
+  ["../rodzaje.mjs","wRuchu:{biegow:r.length,metry:suma(r,'metry')","wRuchu:{biegow:r.length,metry:suma(l,'metry')",'rc8/tempo.test.mjs'],
+  ["../czeslaw/tempo.mjs","ruch===calosc?null:ruch?'ruch':'calosc'","ruch===calosc?null:'calosc'",'rc8/tempo.test.mjs'],
+  ["../czeslaw/tempo.mjs","ruch:w.ruch>0&&w.ruch<=w.czas?w.ruch*1000/w.metry:null}:null","ruch:(w.ruch??w.czas)*1000/w.metry}:null",'rc8/tempo.test.mjs'],
+  ["../czeslaw/negocjacje.mjs","zaDuzo=!pokaz&&","zaDuzo=false&&",'czeslaw-negocjacje.test.mjs'],
+  ["../zywe/brama.mjs","data-glos-origin=\"'+origin+'\"","data-glos-origin=\"https://'+h.host.split(':')[0]+'\"",'zywe/brama.test.mjs'],
   ["../heritage/spolecznosc.mjs","if(!p.zrodlo||p.autor!==kto||","if(!p.zrodlo||",HP],
   ["../heritage/spolecznosc.mjs","q.wersja===podmiot.migawka?.wersja&&zmianaWyniku(p)","zmianaWyniku(p)",HP],
   ["../heritage/spolecznosc.mjs","function projekcja({zgloszenia,zrodlo,...dane})","function projekcja({zgloszenia,...dane})",HP],
