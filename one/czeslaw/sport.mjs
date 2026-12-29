@@ -125,9 +125,11 @@ async function dlaczego(d,tekst){
       w.H('Tętno spoczynkowe z ostatnich 7 dni (średnio '+hr.tydzien.srednia+') jest wyższe niż wcześniej ('+hr.wczesniej.srednia+').')
     }
   }
-  if(!w.ma('hipoteza'))w.F('W danych, które mam, nie widzę przyczyny: kilometry nie skoczyły i nie było mocnej jednostki tuż przed tym biegiem.')
-  w.R(w.ma('hipoteza')?'Jeśli kolejna jednostka też pójdzie ciężko, pokaż te liczby trenerowi i ustalcie lżejszy dzień.':'Jeden słabszy trening to jeszcze nie trend. Gdy się powtórzy, omów to z trenerem.')
-  w.RT(w.ma('hipoteza')?'Rozważ lżejszy dzień przed kolejną mocną jednostką i zapytaj zawodnika, jak się czuł.':'Jeden słabszy trening to jeszcze nie trend. Warto zapytać zawodnika o odczucia.')
+  // Bieg wcale nie był wolniejszy: nie ma czego tłumaczyć ani za co pocieszać.
+  const wNormie=wolniej===false&&!w.ma('hipoteza')
+  if(!w.ma('hipoteza')&&!wNormie)w.F('W danych, które mam, nie widzę przyczyny: kilometry nie skoczyły i nie było mocnej jednostki tuż przed tym biegiem.')
+  w.R(w.ma('hipoteza')?'Jeśli kolejna jednostka też pójdzie ciężko, pokaż te liczby trenerowi i ustalcie lżejszy dzień.':wNormie?'Dopisz przy tym biegu odczucie. Gdy tempo jest w normie, a nogi ciężkie, powie więcej niż liczby.':'Jeden słabszy trening to jeszcze nie trend. Gdy się powtórzy, omów to z trenerem.')
+  w.RT(w.ma('hipoteza')?'Rozważ lżejszy dzień przed kolejną mocną jednostką i zapytaj zawodnika, jak się czuł.':wNormie?'Zapytaj zawodnika o odczucia. Tempo było w normie.':'Jeden słabszy trening to jeszcze nie trend. Warto zapytać zawodnika o odczucia.')
   w.U(w.t(NIE_MEDYCZNE,'To obserwacje z danych treningowych, a nie ocena zdrowia zawodnika.'))
   return w.koniec()
 }
