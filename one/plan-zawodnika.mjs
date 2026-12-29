@@ -126,7 +126,7 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
     const grupy=Object.fromEntries(Object.keys(GRUPY).map(g=>{
       const w=wpisy.filter(x=>x.grupa===g),rodzaje=new Map()
       for(const x of w){const n=x.rodzaj??null;rodzaje.set(n,[...(rodzaje.get(n)??[]),x])}
-      const licz=l=>({ile:l.length,czas:suma(l,x=>x.czas),metry:suma(l,x=>x.metry),bezDystansu:l.filter(x=>x.metry==null).length})
+      const licz=l=>({ile:l.length,czas:suma(l,x=>x.czas),metry:suma(l,x=>x.metry),bezDystansu:l.filter(x=>!(x.metry>0)).length})
       const p=jednostki.filter(x=>x.stan!=='odpoczynek'&&grupaPlanu(x.typ)===g)
       const plan=l=>({jednostek:l.length,metry:suma(l,x=>x.cel.metry),sekundy:suma(l,x=>x.cel.sekundy)})
       return [g,{...licz(w),plan:plan(p),doDzis:plan(p.filter(x=>x.data<=t)),rodzaje:[...rodzaje].map(([rodzaj,l])=>({rodzaj,...licz(l)})).sort((a,b)=>b.czas-a.czas)}]

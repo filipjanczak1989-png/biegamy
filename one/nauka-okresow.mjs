@@ -1,5 +1,5 @@
 import {obciazenie,punkty,wagi} from './forma.mjs'
-import {zPlanu,grupaPlanu,sekundyTreningu} from './rodzaje.mjs'
+import {zPlanu,grupaPlanu,sekundyTreningu,metryTreningu,czasTreningu,pomiarTempa,tempoSpokojnych,podstawaSpokojnych} from './rodzaje.mjs'
 
 // Trendy tygodni, miesięcy i lat oraz to, co z nich wynika: bloki, przerwy, plan wobec wykonania. Same obliczenia, bez bazy, zegara i tekstów dla ludzi.
 // Jedno źródło dla ekranów i Wiesława (lista Klaudiusza II w czeslaw/CZESLAW-SPORT.md). Definicje: dokumenty/ANALITYKA.md.
@@ -27,13 +27,16 @@ export function okresy({wpisy,jednostki=[],dzis,skala,ile=SKALE[skala].ile}){
     const [od,koniec]=granice(skala,d)
     d=dodaj(od,-1)
     if(!pierwszy||koniec<pierwszy)break
-    const w=wpisy.filter(x=>x.dzien>=od&&x.dzien<=koniec),b=w.filter(x=>x.grupa==='bieg'),sp=b.filter(x=>x.metry>0&&sekundyTreningu(x)>0&&zPlanu(x.rodzaj)==='Spokojny'),j=jednostki.filter(x=>x.data>=od&&x.data<=koniec&&x.stan!=='odpoczynek')
+    const w=wpisy.filter(x=>x.dzien>=od&&x.dzien<=koniec),b=w.filter(x=>x.grupa==='bieg'),sp=b.filter(x=>metryTreningu(x)!==null&&sekundyTreningu(x)>0&&zPlanu(x.rodzaj)==='Spokojny'),j=jednostki.filter(x=>x.data>=od&&x.data<=koniec&&x.stan!=='odpoczynek')
     const minelo=j.filter(x=>x.stan!=='zaplanowany')
-    l.unshift({od,do:koniec,trwa:koniec>=dzis,niepelny:od<pierwszy,bieg:{ile:b.length,metry:suma(b,x=>x.metry),czas:suma(b,sekundyTreningu),bezDystansu:b.filter(x=>!(x.metry>0)).length,najdluzszy:Math.max(0,...b.map(x=>x.metry??0))||null},
-      inne:{ile:w.length-b.length,czas:suma(w.filter(x=>x.grupa!=='bieg'),x=>x.czas)},obciazenie:obciazenie(w,od,koniec),
+    l.unshift({od,do:koniec,trwa:koniec>=dzis,niepelny:od<pierwszy,bieg:{ile:b.length,metry:suma(b,metryTreningu),czas:suma(b,sekundyTreningu),bezDystansu:b.filter(x=>metryTreningu(x)===null).length,najdluzszy:Math.max(0,...b.map(x=>metryTreningu(x)??0))||null},
+      inne:{ile:w.length-b.length,czas:suma(w.filter(x=>x.grupa!=='bieg'),czasTreningu)},obciazenie:obciazenie(w,od,koniec),
       plan:j.length?{jednostek:j.length,wykonane:j.filter(x=>x.stan==='wykonany').length,minelo:minelo.length,metry:suma(j.filter(x=>grupaPlanu(x.typ)==='bieg'),x=>x.cel?.metry),obciazenie:planPunkty(j)}:null,
-      tempoSpokojne:sp.length>=MIN.spokojnych?{biegow:sp.length,tempo:Math.round(suma(sp,sekundyTreningu)/suma(sp,x=>x.metry)*1000)}:null})
+      tempoSpokojne:sp,pomiarSpokojnych:pomiarTempa(b.filter(x=>zPlanu(x.rodzaj)==='Spokojny'))})
   }
+  // Jedna podstawa tempa dla całej serii: zmiana sposobu pomiaru nie może wyglądać jak poprawa formy.
+  const dosc=l.map(t=>t.tempoSpokojne).filter(x=>x.length>=MIN.spokojnych),podstawa=dosc.length&&dosc.every(x=>podstawaSpokojnych(x,MIN.spokojnych)==='ruch')?'ruch':'calosc'
+  for(const t of l)t.tempoSpokojne=tempoSpokojnych(t.tempoSpokojne,MIN.spokojnych,podstawa)
   return l
 }
 // Nachylenie prostej najmniejszych kwadratów na okres, tylko z pełnych okresów. „zmiana” to nachylenie wobec średniej.

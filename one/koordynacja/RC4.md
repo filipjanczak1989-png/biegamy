@@ -103,3 +103,11 @@ Kolejność jest stała: audyt tylko do odczytu, odpowiedzi zawodników, raport 
 | WIE-05 | „Dlaczego ostatni bieg był wolniejszy?” | zdania bez „Fakty:”, zastrzeżenia pod „Skąd to wiem”, głos czyta to samo co widać na wierzchu |
 | RC8-01 | bieg 10 km, 55:00, w ruchu 50:00: „Jakie było tempo całkowite ostatniego biegu?” i „a bez postojów?” | 5:30 i 5:00, każda liczba z nazwaną podstawą |
 | GLOS-02 | „Porozmawiaj” na komputerze Dyrektora | działa albo podaje jeden konkretny powód |
+
+## Dodatkowe kryteria 1.4.1
+
+- [ ] Trening z dwóch części po 5 km w 24:10: tempo 4:50/km, nie 2:25.
+- [ ] 10 km bez postoju i bieg bez dystansu z 5 minutami postoju: „postoje 5:00”, nigdy „bez postojów”.
+- [ ] Trzy spokojne biegi, jeden bez pomiaru ruchu: tempo z postojami, podpisane. Cztery, w tym trzy z pomiarem: tempo w ruchu z trzech.
+- [ ] „Szybszy niż poprzedni?” dla biegu z pomiarem i bez pomiaru: porównanie po tempie z postojami.
+- [ ] Bez modelu językowego wszystko działa jak w 1.4.0, a w ustawieniach i w sieci nie widać żadnego dostawcy.

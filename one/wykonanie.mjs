@@ -1,5 +1,5 @@
 import {czasPlanu} from './odcinki.mjs'
-import {POZABIEGOWE,WYKONUJE,zPlanu} from './rodzaje.mjs'
+import {POZABIEGOWE,WYKONUJE,zPlanu,zmierzonyRuch} from './rodzaje.mjs'
 import {wiarygodneWykonanie} from '../supabase/functions/_shared/domknij-plan.mjs'
 
 // Jedno miejsce, które mówi, co z planu zostało zrobione: biegi, rower, siła i reszta, plan trenera i własny plan zawodnika.
@@ -36,7 +36,9 @@ export function wykonanie({plan,wpisy:zapisane,biegi=[],reczne=[],czesci=[],seri
     const grupy=Map.groupBy(czesci.filter(c=>mapa.has(c.id)&&mapa.has(c.do)),c=>c.do),usuniete=new Set
     for(const [id,l] of grupy){
       const w=mapa.get(id),wszystkie=[w,...l.map(c=>mapa.get(c.id))],metry=wszystkie.map(x=>x.metry).filter(m=>m!=null)
-      const razem={...w,metry:metry.length===wszystkie.length?metry.reduce((a,b)=>a+b,0):null,czas:wszystkie.reduce((a,x)=>a+x.czas,0),zlozony:wszystkie.length}
+      // Czas ruchu całości istnieje tylko wtedy, gdy ma go każda część. Inaczej tempo liczy się z czasu całkowitego.
+      const {ruch:_,...glowny}=w,zRuchem=wszystkie.every(zmierzonyRuch)
+      const razem={...glowny,metry:metry.length===wszystkie.length?metry.reduce((a,b)=>a+b,0):null,czas:wszystkie.reduce((a,x)=>a+x.czas,0),...(zRuchem?{ruch:wszystkie.reduce((a,x)=>a+x.ruch,0)}:{}),zlozony:wszystkie.length}
       zlaczone.add(id)
       mapa.set(id,razem)
       for(const c of l){mapa.set(c.id,razem);usuniete.add(c.id)}
@@ -83,7 +85,7 @@ export function wykonanie({plan,wpisy:zapisane,biegi=[],reczne=[],czesci=[],seri
   const jednostka=j=>{
     const {w,sposob}=wynik.get(j.id)??{},c=cel(j),stan=w?'wykonany':niewykonane.has(j.id)?'niewykonany':
       j.typ==='Mobilność'&&serie.has(j.data)?'wykonany':j.data>=dzis?'zaplanowany':'brak danych'
-    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(w.ruch>0&&w.ruch!==w.czas?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
+    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(zmierzonyRuch(w)?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
       procent:{metry:procent(w.metry,c.metry),sekundy:c.metry?null:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
       // Wpisy, z których zawodnik może wskazać wykonanie. Obce dni dopiero przy jego własnym wyborze.
       ...(w||stan==='wykonany'?{}:{kandydaci:wpisy.filter(x=>!wziete.has(para(x))&&moze(j,x)&&odleglosc(j.data,x.dzien)<=DNI_WYBORU).map(para)})}

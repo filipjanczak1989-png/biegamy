@@ -1,7 +1,7 @@
 import {naDystansie,SKROT} from './rekordy.mjs'
 import {FORMA_EFFORT_FACTORS as WAGI,TSB_PROGI,formaSeria,monotoniaIStrain} from '../supabase/functions/_shared/reguly-treningow.mjs'
 import riegel from '../js/riegel.js'
-import {zPlanu,sekundyTreningu} from './rodzaje.mjs'
+import {zPlanu,sekundyTreningu,metryTreningu,pomiarTempa,tempoSpokojnych} from './rodzaje.mjs'
 
 // Obciążenie, forma, profil, rekordy i sygnały. Same obliczenia na wpisach dziennika, bez bazy i bez zegara. Metodologia: dokumenty/METODOLOGIA-FORMY.md.
 // Zasada: brak pomiaru to brak liczby. Trening bez rodzaju albo planu bez rozliczenia zatrzymuje wskaźnik, zamiast udawać zero.
@@ -56,7 +56,7 @@ export function obciazenie(wpisy,od,koniec){
 }
 export const tygodnie=(wpisy,dzis,ile=TYGODNI)=>Array.from({length:ile},(_,i)=>dodaj(pon(dzis),7*(i+1-ile))).map(od=>{
   const l=wpisy.filter(w=>w.grupa==='bieg'&&w.dzien>=od&&w.dzien<=dodaj(od,6))
-  return {od,do:dodaj(od,6),trwa:dodaj(od,6)>=dzis,...obciazenie(wpisy,od,dodaj(od,6)),metry:suma(l,w=>w.metry),bezDystansu:l.filter(w=>w.metry==null).length}
+  return {od,do:dodaj(od,6),trwa:dodaj(od,6)>=dzis,...obciazenie(wpisy,od,dodaj(od,6)),metry:suma(l,metryTreningu),bezDystansu:l.filter(w=>metryTreningu(w)===null).length}
 })
 
 // Profil z pełnych tygodni. Tygodnie sprzed pierwszego wpisu nie obniżają średniej, a pusty tydzień w środku już tak.
@@ -65,12 +65,14 @@ export function profil(wpisy,dzis,ile=TYGODNI){
   if(!pierwszy)return null
   const koniec=dodaj(pon(dzis),-1),start=pon(pierwszy)===pierwszy?pierwszy:dodaj(pon(pierwszy),7),od=[dodaj(koniec,1-7*ile),start].sort().at(-1),n=(dni(od,koniec)+1)/7
   if(n<1)return {tygodni:0}
-  const l=wpisy.filter(w=>w.dzien>=od&&w.dzien<=koniec),b=l.filter(w=>w.grupa==='bieg'),zDystansem=b.filter(w=>w.metry>0),spokojne=zDystansem.filter(w=>zPlanu(w.rodzaj)==='Spokojny'&&sekundyTreningu(w)>0)
-  const rodzaje=[...new Set(b.map(w=>w.rodzaj??null))].map(rodzaj=>{const x=b.filter(w=>(w.rodzaj??null)===rodzaj);return {rodzaj,ile:x.length,metry:suma(x,w=>w.metry)}}).sort((a,b)=>b.metry-a.metry||b.ile-a.ile)
+  const l=wpisy.filter(w=>w.dzien>=od&&w.dzien<=koniec),b=l.filter(w=>w.grupa==='bieg'),zDystansem=b.filter(w=>metryTreningu(w)!==null),spokojne=zDystansem.filter(w=>zPlanu(w.rodzaj)==='Spokojny'&&sekundyTreningu(w)>0)
+  const rodzaje=[...new Set(b.map(w=>w.rodzaj??null))].map(rodzaj=>{const x=b.filter(w=>(w.rodzaj??null)===rodzaj);return {rodzaj,ile:x.length,metry:suma(x,metryTreningu)}}).sort((a,b)=>b.metry-a.metry||b.ile-a.ile)
   const najdluzszy=zDystansem.sort((a,b)=>b.metry-a.metry)[0]
-  return {od,do:koniec,tygodni:n,biegow:b.length,bezDystansu:b.length-zDystansem.length,metryTygodnia:Math.round(suma(b,w=>w.metry)/n),biegiTygodnia:d1(b.length/n),
+  return {od,do:koniec,tygodni:n,biegow:b.length,bezDystansu:b.length-zDystansem.length,metryTygodnia:Math.round(suma(b,metryTreningu)/n),biegiTygodnia:d1(b.length/n),
     dniTygodnia:d1(new Set(l.map(w=>w.dzien)).size/n),najdluzszy:najdluzszy?{dzien:najdluzszy.dzien,metry:najdluzszy.metry}:null,rodzaje,
-    tempoSpokojne:spokojne.length>=3?{biegow:spokojne.length,tempo:Math.round(suma(spokojne,sekundyTreningu)/suma(spokojne,w=>w.metry)*1000)}:null}
+    tempoSpokojne:tempoSpokojnych(spokojne),
+    // Z czego powstało tempo spokojne: tempo całkowite, tempo w ruchu i kompletność pomiaru tych samych biegów (U-02).
+    pomiarSpokojnych:pomiarTempa(b.filter(w=>zPlanu(w.rodzaj)==='Spokojny'))}
 }
 
 export const DYSTANSE=SKROT

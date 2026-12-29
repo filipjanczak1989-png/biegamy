@@ -5,6 +5,7 @@ Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`
 ## Które wydanie
 
 - **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.4.0, sekwencja 17. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
+- **1.4.1, sekwencja 18:** kandydat do prób, nienominowany. Zawiera poprawki czasu i tempa po 1.4.0 (E-02, postoje, jedna podstawa) i wyłączoną architekturę modelu dla Wiesława. Nominacja dopiero po werdykcie dla 1.4.0, żeby nie podmieniać numeru w trakcie odbioru.
 - **1.3.3 (`50cdf1cc`):** odrzucone przez Janusza V. Zostaje zamrożone na gałęzi `wydanie/one-1.3.3` jako punkt odniesienia.
 - **1.3.4 do 1.3.7:** zamrożone do prób, nienominowane. 1.3.7 przeszło cały odbiór na Windows, a na Linuksie próba wykryła utratę otwartego formularza po błędzie 500. Poprawka jest w 1.4.0.
 - **Dziś w Centrum:** główny przycisk otwiera 1.0.2 (`6dc69308`), z błędem w rozmowie o zdrowiu. Tylko do danych przykładowych. Kandydata otwiera „Kandydat do oceny”.
@@ -28,6 +29,7 @@ Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komput
 
 | Decyzja | Skutek braku |
 |---|---|
+| Jak Wiesław ma rozumieć zwykłą mowę (`dokumenty/WIESLAW-WARIANTY.md`) | bez modelu rozumie mniej więcej co trzecie nowe zdanie |
 | Uruchomienie audytu liczników akcji, tylko odczyt (`migracja/MIGRACJA.md`) | nie wiadomo, czy i o ile publiczny licznik jest zawyżony |
 | Korekta licznika trwającej akcji po audycie | stara baza dalej liczy powtórzone zapisy |
 | Treningi ze Stravy: liczyć prywatnie czy zostawić w historii | tej osobie po przejściu znikną kilometry, rekordy i forma |

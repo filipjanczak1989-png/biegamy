@@ -91,9 +91,9 @@ async function dlaczego(d,tekst){
   const wobec=wobecPodobnych(o,l)
   let wolniej=null
   if(wobec.stan==='policzone'){
-    const {srednie:sr,roznica:r}=wobec
+    const {srednie:sr,roznica:r,jak}=wobec
     wolniej=r>0
-    w.F('Poprzednie '+ile(wobec.biegow,'bieg','biegi','biegów')+' tego rodzaju: średnio '+tempo(sr)+'. Ten był '+(r===0?'w tym samym tempie.':'o '+Math.abs(r)+' s/km '+(r>0?'wolniejszy.':'szybszy.')))
+    w.F('Poprzednie '+ile(wobec.biegow,'bieg','biegi','biegów')+' tego rodzaju: średnio '+tempo(sr)+jak+'. Ten był '+(r===0?'w tym samym tempie.':'o '+Math.abs(r)+' s/km '+(r>0?'wolniejszy.':'szybszy.')))
   }else w.U('Za mało wcześniejszych biegów tego samego rodzaju, żeby porównać tempo (mam '+wobec.jest+', potrzebuję '+wobec.trzeba+').'+(o.rodzaj||w.trener?'':' Oznaczaj rodzaj biegu w dzienniku.'))
   if(wolniej===false)w.F('W tempie nie widać, żeby ten trening był słabszy. '+w.t('Jeśli był cięższy w odczuciu, liczby tego nie pokazują.','Jeśli zawodnik odebrał go jako cięższy, liczby tego nie pokazują.'))
   const f=await d('forma')
@@ -522,7 +522,7 @@ async function tempoSpokojne(d){
   const f=await d('forma'),t=await d('ostatnie-treningi')
   if(!f&&!t)return null
   const w=wynik(d.trener),o=biegi(t)[0]
-  if(f?.profil?.tempoSpokojne)w.F(w.t('Twoje tempo spokojne','Tempo spokojne zawodnika')+' z ostatnich tygodni: '+tempo(f.profil.tempoSpokojne.tempo)+' ('+ile(f.profil.tempoSpokojne.biegow,'bieg','biegi','biegów')+').')
+  if(f?.profil?.tempoSpokojne)w.F(w.t('Twoje tempo spokojne','Tempo spokojne zawodnika')+' z ostatnich tygodni: '+tempo(f.profil.tempoSpokojne.tempo)+({ruch:' w ruchu',calosc:' razem z postojami'}[f.profil.tempoSpokojne.podstawa]??'')+' ('+ile(f.profil.tempoSpokojne.biegow,'bieg','biegi','biegów')+').')
   else w.U('Żeby podać tempo spokojne, potrzebuję co najmniej trzech biegów oznaczonych jako spokojne w ostatnich tygodniach.')
   if(o)w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(tempoBiegu(o))+zCzego(o)+'.')
   w.U('Kadencję, moc i tempo powtórzeń czytam z pliku jednostki z planu. Zapytaj o interwały.')

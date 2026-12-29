@@ -1,0 +1,3190 @@
+{
+ "etap": "before",
+ "sha": "46e1388fe0380cfede448e31a362e4134e480c8d",
+ "sprawdzen": 352,
+ "zgodnych": 249,
+ "warstwy": {
+  "ESC-19 dziennik importów": {
+   "sprawdzen": 112,
+   "zgodnych": 92
+  },
+  "ESC-20 kierunek zmiany tempa": {
+   "sprawdzen": 162,
+   "zgodnych": 144
+  },
+  "ESC-21 czas postojów": {
+   "sprawdzen": 78,
+   "zgodnych": 13
+  }
+ },
+ "wiersze": [
+  {
+   "nr": 1,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "reprodukcja Wicedyrektora: 5000 m w 1500 s i 0 m w 600 s",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 2,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "reprodukcja Wicedyrektora: 5000 m w 1500 s i 0 m w 600 s",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 3,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "reprodukcja Wicedyrektora: 5000 m w 1500 s i 0 m w 600 s",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 4,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "odwrotna kolejność zapisów",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 5,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "odwrotna kolejność zapisów",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 6,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "odwrotna kolejność zapisów",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 7,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "kilka wpisów bez dystansu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":15000,\"czas\":6600,\"ruch\":6250,\"liczba\":5,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":15000,\"czas\":6600,\"ruch\":6250,\"liczba\":5,\"tempo\":416.666666667,\"kmh\":8.64}",
+   "zgodne": false
+  },
+  {
+   "nr": 8,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "kilka wpisów bez dystansu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":15000,\"czas\":6600,\"ruch\":6250,\"liczba\":5,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":15000,\"czas\":6600,\"ruch\":6250,\"liczba\":5,\"tempo\":416.666666667,\"kmh\":8.64}",
+   "zgodne": false
+  },
+  {
+   "nr": 9,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "kilka wpisów bez dystansu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,15000,4500]",
+   "wynik": "[300,15000,4500]",
+   "zgodne": true
+  },
+  {
+   "nr": 10,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wyłącznie wpisy bez dystansu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":0,\"czas\":1500,\"ruch\":1500,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":0,\"czas\":1500,\"ruch\":1500,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 11,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wyłącznie wpisy bez dystansu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":0,\"czas\":1500,\"ruch\":1500,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":0,\"czas\":1500,\"ruch\":1500,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 12,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wyłącznie wpisy bez dystansu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[null,0,0]",
+   "wynik": "[null,0,0]",
+   "zgodne": true
+  },
+  {
+   "nr": 13,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis bez dystansu i bez pomiaru ruchu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": false
+  },
+  {
+   "nr": 14,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis bez dystansu i bez pomiaru ruchu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": false
+  },
+  {
+   "nr": 15,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis bez dystansu i bez pomiaru ruchu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 16,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis bez dystansu z zerowym ruchem",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": false
+  },
+  {
+   "nr": 17,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis bez dystansu z zerowym ruchem",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": false
+  },
+  {
+   "nr": 18,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis bez dystansu z zerowym ruchem",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 19,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis z dystansem bez pomiaru ruchu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":10000,\"czas\":3700,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":10000,\"czas\":3700,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 20,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis z dystansem bez pomiaru ruchu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":10000,\"czas\":3700,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":10000,\"czas\":3700,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 21,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "wpis z dystansem bez pomiaru ruchu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 22,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "same wpisy z dystansem (bez zmiany zachowania)",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":15000,\"czas\":4800,\"ruch\":4500,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":15000,\"czas\":4800,\"ruch\":4500,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "zgodne": true
+  },
+  {
+   "nr": 23,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "same wpisy z dystansem (bez zmiany zachowania)",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":15000,\"czas\":4800,\"ruch\":4500,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":15000,\"czas\":4800,\"ruch\":4500,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "zgodne": true
+  },
+  {
+   "nr": 24,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "same wpisy z dystansem (bez zmiany zachowania)",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,15000,4500]",
+   "wynik": "[300,15000,4500]",
+   "zgodne": true
+  },
+  {
+   "nr": 25,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "jeden wpis",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "zgodne": true
+  },
+  {
+   "nr": 26,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "jeden wpis",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "zgodne": true
+  },
+  {
+   "nr": 27,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "jeden wpis",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 28,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "brak wpisów",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":0,\"czas\":0,\"ruch\":null,\"liczba\":0,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":0,\"czas\":0,\"ruch\":null,\"liczba\":0,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 29,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "brak wpisów",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":0,\"czas\":0,\"ruch\":null,\"liczba\":0,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":0,\"czas\":0,\"ruch\":null,\"liczba\":0,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 30,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "brak wpisów",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[null,0,0]",
+   "wynik": "[null,0,0]",
+   "zgodne": true
+  },
+  {
+   "nr": 31,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "postoje na wpisie bez dystansu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2570,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2570,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 32,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "postoje na wpisie bez dystansu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2570,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2570,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 33,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "postoje na wpisie bez dystansu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 34,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta dystansu do zera",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":620,\"kmh\":5.806451613}",
+   "zgodne": false
+  },
+  {
+   "nr": 35,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta dystansu do zera",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":620,\"kmh\":5.806451613}",
+   "zgodne": false
+  },
+  {
+   "nr": 36,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta dystansu do zera",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 37,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta dystansu do zera i przywrócenie dystansu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":10000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":310,\"kmh\":11.612903226}",
+   "wynik": "{\"metry\":10000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":310,\"kmh\":11.612903226}",
+   "zgodne": true
+  },
+  {
+   "nr": 38,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta dystansu do zera i przywrócenie dystansu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":10000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":310,\"kmh\":11.612903226}",
+   "wynik": "{\"metry\":10000,\"czas\":3100,\"ruch\":3100,\"liczba\":2,\"tempo\":310,\"kmh\":11.612903226}",
+   "zgodne": true
+  },
+  {
+   "nr": 39,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta dystansu do zera i przywrócenie dystansu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[310,10000,3100]",
+   "wynik": "[310,10000,3100]",
+   "zgodne": true
+  },
+  {
+   "nr": 40,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie wpisu bez dystansu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "zgodne": true
+  },
+  {
+   "nr": 41,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie wpisu bez dystansu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":1500,\"ruch\":1500,\"liczba\":1,\"tempo\":300,\"kmh\":12}",
+   "zgodne": true
+  },
+  {
+   "nr": 42,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie wpisu bez dystansu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 43,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie wpisu z dystansem",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":0,\"czas\":600,\"ruch\":600,\"liczba\":1,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":0,\"czas\":600,\"ruch\":600,\"liczba\":1,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 44,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie wpisu z dystansem",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":0,\"czas\":600,\"ruch\":600,\"liczba\":1,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":0,\"czas\":600,\"ruch\":600,\"liczba\":1,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 45,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie wpisu z dystansem",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[null,0,0]",
+   "wynik": "[null,0,0]",
+   "zgodne": true
+  },
+  {
+   "nr": 46,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie i przywrócenie wpisu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 47,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie i przywrócenie wpisu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2100,\"ruch\":2100,\"liczba\":2,\"tempo\":420,\"kmh\":8.571428571}",
+   "zgodne": false
+  },
+  {
+   "nr": 48,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "usunięcie i przywrócenie wpisu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 49,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta czasu wpisu bez dystansu",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2200,\"ruch\":2150,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2200,\"ruch\":2150,\"liczba\":2,\"tempo\":430,\"kmh\":8.372093023}",
+   "zgodne": false
+  },
+  {
+   "nr": 50,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta czasu wpisu bez dystansu",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":5000,\"czas\":2200,\"ruch\":2150,\"liczba\":2,\"tempo\":300,\"kmh\":12}",
+   "wynik": "{\"metry\":5000,\"czas\":2200,\"ruch\":2150,\"liczba\":2,\"tempo\":430,\"kmh\":8.372093023}",
+   "zgodne": false
+  },
+  {
+   "nr": 51,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "korekta czasu wpisu bez dystansu",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[300,5000,1500]",
+   "wynik": "[300,5000,1500]",
+   "zgodne": true
+  },
+  {
+   "nr": 52,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "ponowne przeliczenie",
+   "miara": "trzy kolejne raporty tego samego dziennika są równe",
+   "oczekiwane": "true",
+   "wynik": "true",
+   "zgodne": true
+  },
+  {
+   "nr": 53,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 1",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":29601,\"czas\":2434,\"ruch\":1609,\"liczba\":1,\"tempo\":54.356271748,\"kmh\":66.229707893}",
+   "wynik": "{\"metry\":29601,\"czas\":2434,\"ruch\":1609,\"liczba\":1,\"tempo\":54.356271748,\"kmh\":66.229707893}",
+   "zgodne": true
+  },
+  {
+   "nr": 54,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 1",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":29601,\"czas\":2434,\"ruch\":1609,\"liczba\":1,\"tempo\":54.356271748,\"kmh\":66.229707893}",
+   "wynik": "{\"metry\":29601,\"czas\":2434,\"ruch\":1609,\"liczba\":1,\"tempo\":54.356271748,\"kmh\":66.229707893}",
+   "zgodne": true
+  },
+  {
+   "nr": 55,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 1",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[54,29601,1609]",
+   "wynik": "[54,29601,1609]",
+   "zgodne": true
+  },
+  {
+   "nr": 56,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 2",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":43594,\"czas\":31150,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":43594,\"czas\":31150,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 57,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 2",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":43594,\"czas\":31150,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":43594,\"czas\":31150,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 58,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 2",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[501,14579,7300]",
+   "wynik": "[501,14579,7300]",
+   "zgodne": true
+  },
+  {
+   "nr": 59,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 3",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":46124,\"czas\":13650,\"ruch\":null,\"liczba\":5,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":46124,\"czas\":13650,\"ruch\":null,\"liczba\":5,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 60,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 3",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":46124,\"czas\":13650,\"ruch\":null,\"liczba\":5,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":46124,\"czas\":13650,\"ruch\":null,\"liczba\":5,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 61,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 3",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[184,23022,4226]",
+   "wynik": "[184,23022,4226]",
+   "zgodne": true
+  },
+  {
+   "nr": 62,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 4",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":24496,\"czas\":339,\"ruch\":189,\"liczba\":1,\"tempo\":7.715545395,\"kmh\":466.59047619}",
+   "wynik": "{\"metry\":24496,\"czas\":339,\"ruch\":189,\"liczba\":1,\"tempo\":7.715545395,\"kmh\":466.59047619}",
+   "zgodne": true
+  },
+  {
+   "nr": 63,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 4",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":24496,\"czas\":339,\"ruch\":189,\"liczba\":1,\"tempo\":7.715545395,\"kmh\":466.59047619}",
+   "wynik": "{\"metry\":24496,\"czas\":339,\"ruch\":189,\"liczba\":1,\"tempo\":7.715545395,\"kmh\":466.59047619}",
+   "zgodne": true
+  },
+  {
+   "nr": 64,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 4",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[8,24496,189]",
+   "wynik": "[8,24496,189]",
+   "zgodne": true
+  },
+  {
+   "nr": 65,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 5",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":129380,\"czas\":27388,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":129380,\"czas\":27388,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 66,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 5",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":129380,\"czas\":27388,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":129380,\"czas\":27388,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 67,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 5",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[195,66645,12966]",
+   "wynik": "[195,66645,12966]",
+   "zgodne": true
+  },
+  {
+   "nr": 68,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 6",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":70196,\"czas\":28231,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":70196,\"czas\":28231,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 69,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 6",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":70196,\"czas\":28231,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":70196,\"czas\":28231,\"ruch\":null,\"liczba\":8,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 70,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 6",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[334,24095,8056]",
+   "wynik": "[334,24095,8056]",
+   "zgodne": true
+  },
+  {
+   "nr": 71,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 7",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":113967,\"czas\":32915,\"ruch\":null,\"liczba\":9,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":113967,\"czas\":32915,\"ruch\":null,\"liczba\":9,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 72,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 7",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":113967,\"czas\":32915,\"ruch\":null,\"liczba\":9,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":113967,\"czas\":32915,\"ruch\":null,\"liczba\":9,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 73,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 7",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[163,74999,12205]",
+   "wynik": "[163,74999,12205]",
+   "zgodne": true
+  },
+  {
+   "nr": 74,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 8",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":27193,\"czas\":9603,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":27193,\"czas\":9603,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 75,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 8",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":27193,\"czas\":9603,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":27193,\"czas\":9603,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 76,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 8",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[62,11253,703]",
+   "wynik": "[62,11253,703]",
+   "zgodne": true
+  },
+  {
+   "nr": 77,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 9",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":60016,\"czas\":29646,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":60016,\"czas\":29646,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 78,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 9",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":60016,\"czas\":29646,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":60016,\"czas\":29646,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 79,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 9",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[193,40530,7816]",
+   "wynik": "[193,40530,7816]",
+   "zgodne": true
+  },
+  {
+   "nr": 80,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 10",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":144709,\"czas\":37409,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":144709,\"czas\":37409,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 81,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 10",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":144709,\"czas\":37409,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":144709,\"czas\":37409,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 82,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 10",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[159,118206,18752]",
+   "wynik": "[159,118206,18752]",
+   "zgodne": true
+  },
+  {
+   "nr": 83,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 11",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":90698,\"czas\":38512,\"ruch\":null,\"liczba\":12,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":90698,\"czas\":38512,\"ruch\":null,\"liczba\":12,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 84,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 11",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":90698,\"czas\":38512,\"ruch\":null,\"liczba\":12,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":90698,\"czas\":38512,\"ruch\":null,\"liczba\":12,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 85,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 11",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[226,70876,15998]",
+   "wynik": "[226,70876,15998]",
+   "zgodne": true
+  },
+  {
+   "nr": 86,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 12",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":89496,\"czas\":27082,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":89496,\"czas\":27082,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 87,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 12",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":89496,\"czas\":27082,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":89496,\"czas\":27082,\"ruch\":null,\"liczba\":7,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 88,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 12",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[213,52339,11124]",
+   "wynik": "[213,52339,11124]",
+   "zgodne": true
+  },
+  {
+   "nr": 89,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 13",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":88555,\"czas\":49370,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":88555,\"czas\":49370,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 90,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 13",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":88555,\"czas\":49370,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":88555,\"czas\":49370,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 91,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 13",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[182,26380,4797]",
+   "wynik": "[182,26380,4797]",
+   "zgodne": true
+  },
+  {
+   "nr": 92,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 14",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":350,\"czas\":6850,\"ruch\":6025,\"liczba\":2,\"tempo\":7680,\"kmh\":0.46875}",
+   "wynik": "{\"metry\":350,\"czas\":6850,\"ruch\":6025,\"liczba\":2,\"tempo\":17214.285714286,\"kmh\":0.209128631}",
+   "zgodne": false
+  },
+  {
+   "nr": 93,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 14",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":350,\"czas\":6850,\"ruch\":6025,\"liczba\":2,\"tempo\":7680,\"kmh\":0.46875}",
+   "wynik": "{\"metry\":350,\"czas\":6850,\"ruch\":6025,\"liczba\":2,\"tempo\":17214.285714286,\"kmh\":0.209128631}",
+   "zgodne": false
+  },
+  {
+   "nr": 94,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 14",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[7680,350,2688]",
+   "wynik": "[7680,350,2688]",
+   "zgodne": true
+  },
+  {
+   "nr": 95,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 15",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":134647,\"czas\":38652,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":134647,\"czas\":38652,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 96,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 15",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":134647,\"czas\":38652,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":134647,\"czas\":38652,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 97,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 15",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[227,65769,14937]",
+   "wynik": "[227,65769,14937]",
+   "zgodne": true
+  },
+  {
+   "nr": 98,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 16",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":24036,\"czas\":26119,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":24036,\"czas\":26119,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 99,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 16",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":24036,\"czas\":26119,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":24036,\"czas\":26119,\"ruch\":null,\"liczba\":6,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 100,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 16",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[null,0,0]",
+   "wynik": "[null,0,0]",
+   "zgodne": true
+  },
+  {
+   "nr": 101,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 17",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":49114,\"czas\":7840,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":49114,\"czas\":7840,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 102,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 17",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":49114,\"czas\":7840,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":49114,\"czas\":7840,\"ruch\":null,\"liczba\":2,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 103,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 17",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[89,26856,2396]",
+   "wynik": "[89,26856,2396]",
+   "zgodne": true
+  },
+  {
+   "nr": 104,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 18",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":41645,\"czas\":7544,\"ruch\":6841,\"liczba\":2,\"tempo\":164.269420098,\"kmh\":21.915217074}",
+   "wynik": "{\"metry\":41645,\"czas\":7544,\"ruch\":6841,\"liczba\":2,\"tempo\":164.269420098,\"kmh\":21.915217074}",
+   "zgodne": true
+  },
+  {
+   "nr": 105,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 18",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":41645,\"czas\":7544,\"ruch\":6841,\"liczba\":2,\"tempo\":164.269420098,\"kmh\":21.915217074}",
+   "wynik": "{\"metry\":41645,\"czas\":7544,\"ruch\":6841,\"liczba\":2,\"tempo\":164.269420098,\"kmh\":21.915217074}",
+   "zgodne": true
+  },
+  {
+   "nr": 106,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 18",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[164,41645,6841]",
+   "wynik": "[164,41645,6841]",
+   "zgodne": true
+  },
+  {
+   "nr": 107,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 19",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":95068,\"czas\":31112,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":95068,\"czas\":31112,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 108,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 19",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":95068,\"czas\":31112,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":95068,\"czas\":31112,\"ruch\":null,\"liczba\":11,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 109,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 19",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[88,68502,6058]",
+   "wynik": "[88,68502,6058]",
+   "zgodne": true
+  },
+  {
+   "nr": 110,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 20",
+   "miara": "raport dziennika: metry, czas, ruch, liczba, tempo, km/h",
+   "oczekiwane": "{\"metry\":47053,\"czas\":11075,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":47053,\"czas\":11075,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 111,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 20",
+   "miara": "to samo z listy wpisów (podsumujImporty)",
+   "oczekiwane": "{\"metry\":47053,\"czas\":11075,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "wynik": "{\"metry\":47053,\"czas\":11075,\"ruch\":null,\"liczba\":3,\"tempo\":null,\"kmh\":null}",
+   "zgodne": true
+  },
+  {
+   "nr": 112,
+   "warstwa": "ESC-19 dziennik importów",
+   "nazwa": "dziennik losowy 20",
+   "miara": "zgodność z pomiarTempa i tempoOkresu: tempo w ruchu tych samych wpisów",
+   "oczekiwane": "[128,28262,3629]",
+   "wynik": "[128,28262,3629]",
+   "zgodne": true
+  },
+  {
+   "nr": 113,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "reprodukcja Wicedyrektora: 333,4 m w 100,02 s wobec 10 000 m w 3000 s",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 114,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "reprodukcja Wicedyrektora: 333,4 m w 100,02 s wobec 10 000 m w 3000 s",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 115,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "299,6 s/km wobec 300,4 s/km",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 116,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "299,6 s/km wobec 300,4 s/km",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 117,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "299,6 s/km na 2,5 km wobec 299,6 s/km na 40 km",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 118,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "299,6 s/km na 2,5 km wobec 299,6 s/km na 40 km",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 119,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "300,4 s/km na 7,5 km wobec 300,4 s/km na 100 km",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 120,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "300,4 s/km na 7,5 km wobec 300,4 s/km na 100 km",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 121,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "różnica niewidoczna po formatowaniu: 5:00,00 wobec 5:00,49 na km",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 122,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "różnica niewidoczna po formatowaniu: 5:00,00 wobec 5:00,49 na km",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 123,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "różnica jednej setnej sekundy na 300 km",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 124,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "różnica jednej setnej sekundy na 300 km",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 125,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "różnica jednego milimetra na 300 km",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 126,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "różnica jednego milimetra na 300 km",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 127,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "wartości graniczne: 1 m w 0,01 s wobec 10 000 km w 100 000 s",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 128,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "wartości graniczne: 1 m w 0,01 s wobec 10 000 km w 100 000 s",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 129,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "wartości graniczne: najwolniej 1 m w 366 dni wobec 2 m w 366 dni",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 130,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "wartości graniczne: najwolniej 1 m w 366 dni wobec 2 m w 366 dni",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 131,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "długi okres: 15 biegów po 21 097,5 m w 6329,25 s wobec jednego biegu 333,4 m w 100,02 s",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 132,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "długi okres: 15 biegów po 21 097,5 m w 6329,25 s wobec jednego biegu 333,4 m w 100,02 s",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 133,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 30335.3 m i 10886.5 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 134,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 30335.3 m i 10886.5 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 135,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 23920.4 m i 10949.2 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 136,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 23920.4 m i 10949.2 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 137,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 29761.8 m i 34532.7 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 138,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 29761.8 m i 34532.7 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 139,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 25680.2 m i 25889.8 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 140,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 25680.2 m i 25889.8 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 141,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 8534.8 m i 25520.2 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 142,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 8534.8 m i 25520.2 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 143,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 13674.7 m i 9857.2 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 144,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 13674.7 m i 9857.2 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 145,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 29249.4 m i 22246.4 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 146,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 29249.4 m i 22246.4 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 147,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 19549.3 m i 7915.8 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 148,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 19549.3 m i 7915.8 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 149,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 12167.5 m i 19550.8 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 150,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 12167.5 m i 19550.8 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 151,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 31511.2 m i 36104.6 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 152,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 200 s/km na 31511.2 m i 36104.6 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 153,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 34923.4 m i 14937.7 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 154,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 34923.4 m i 14937.7 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 155,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 1385 m i 22765.4 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 156,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 1385 m i 22765.4 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 157,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 12295.5 m i 38192.2 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 158,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 12295.5 m i 38192.2 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 159,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 31924.7 m i 1173.3 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 160,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 31924.7 m i 1173.3 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 161,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 34832.4 m i 17786.4 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 162,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 34832.4 m i 17786.4 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 163,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 14439.8 m i 11479.8 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 164,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 14439.8 m i 11479.8 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 165,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 17805.4 m i 37227.2 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 166,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 17805.4 m i 37227.2 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 167,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 20748.5 m i 14194.9 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 168,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 20748.5 m i 14194.9 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 169,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 14080.4 m i 24579.8 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 170,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 14080.4 m i 24579.8 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 171,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 9400.4 m i 10115.3 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 172,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300 s/km na 9400.4 m i 10115.3 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 173,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 39873.8 m i 16041.9 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 174,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 39873.8 m i 16041.9 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 175,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 15816.8 m i 38382.1 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 176,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 15816.8 m i 38382.1 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 177,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 21668.5 m i 1635.5 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 178,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 21668.5 m i 1635.5 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 179,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 27719.2 m i 7184 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 180,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 27719.2 m i 7184 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 181,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 26770.7 m i 22510.7 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 182,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 26770.7 m i 22510.7 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 183,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 318.9 m i 18807.1 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 184,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 318.9 m i 18807.1 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 185,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 35041.1 m i 27831 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 186,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 35041.1 m i 27831 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 187,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 14052.8 m i 21465.7 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 188,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 14052.8 m i 21465.7 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 189,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 35648.9 m i 37102.3 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 190,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 35648.9 m i 37102.3 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 191,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 10980.7 m i 32761.3 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 192,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 400 s/km na 10980.7 m i 32761.3 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 193,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 34936.4 m i 29292 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 194,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 34936.4 m i 29292 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 195,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 32398.9 m i 18410.3 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 196,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 32398.9 m i 18410.3 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 197,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 7250.6 m i 1057.1 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 198,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 7250.6 m i 1057.1 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 199,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 28645.6 m i 35571.1 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 200,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 28645.6 m i 35571.1 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 201,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 34024.3 m i 32118.5 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 202,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 34024.3 m i 32118.5 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 203,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 761.1 m i 11754.1 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 204,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 761.1 m i 11754.1 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 205,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 9012.2 m i 32356.7 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 206,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 9012.2 m i 32356.7 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 207,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 6336.4 m i 34590.2 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 208,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 6336.4 m i 34590.2 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 209,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 11305.8 m i 23249.6 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 210,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 11305.8 m i 23249.6 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 211,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 35703.5 m i 14728.7 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 212,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 500 s/km na 35703.5 m i 14728.7 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 213,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 5900 m i 175 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 214,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 5900 m i 175 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 215,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 7225 m i 7675 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 216,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 7225 m i 7675 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 217,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 2875 m i 15950 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 218,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 2875 m i 15950 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 219,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 36125 m i 38425 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 220,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 36125 m i 38425 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 221,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 12175 m i 36875 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 222,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 12175 m i 36875 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 223,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 13250 m i 11025 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 224,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 13250 m i 11025 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 225,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 9250 m i 3500 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 226,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 9250 m i 3500 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 227,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 20850 m i 2050 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 228,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 20850 m i 2050 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"bez zmiany\"",
+   "zgodne": true
+  },
+  {
+   "nr": 229,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 26525 m i 25675 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 230,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 300.4 s/km na 26525 m i 25675 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 231,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 650 m i 14425 m",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 232,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "to samo tempo 299.6 s/km na 650 m i 14425 m",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"bez zmiany\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": false
+  },
+  {
+   "nr": 233,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 1",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 234,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 1",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 235,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 2",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 236,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 2",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 237,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 3",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 238,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 3",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 239,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 4",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 240,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 4",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 241,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 5",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 242,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 5",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 243,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 6",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 244,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 6",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 245,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 7",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 246,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 7",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 247,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 8",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 248,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 8",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 249,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 9",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 250,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 9",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 251,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 10",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 252,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 10",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 253,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 11",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 254,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 11",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 255,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 12",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 256,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 12",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 257,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 13",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 258,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 13",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 259,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 14",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 260,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 14",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 261,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 15",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 262,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 15",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 263,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 16",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 264,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 16",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 265,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 17",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 266,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 17",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 267,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 18",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 268,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 18",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 269,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 19",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 270,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 19",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 271,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 20",
+   "miara": "teraz wobec wcześniej",
+   "oczekiwane": "\"szybciej\"",
+   "wynik": "\"szybciej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 272,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "okresy losowe 20",
+   "miara": "kierunek odwrotny",
+   "oczekiwane": "\"wolniej\"",
+   "wynik": "\"wolniej\"",
+   "zgodne": true
+  },
+  {
+   "nr": 273,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "brak danych",
+   "miara": "jeden z okresów bez biegów: stan „brak danych”, bez kierunku",
+   "oczekiwane": "[\"brak danych\",\"!undefined\"]",
+   "wynik": "[\"brak danych\",\"!undefined\"]",
+   "zgodne": true
+  },
+  {
+   "nr": 274,
+   "warstwa": "ESC-20 kierunek zmiany tempa",
+   "nazwa": "zgodność z JSON",
+   "miara": "dane kontraktu przechodzą przez JSON bez zmiany i bez BigInt",
+   "oczekiwane": "true",
+   "wynik": "true",
+   "zgodne": true
+  },
+  {
+   "nr": 275,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "A: pełny pomiar, brak postojów",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"bez postojów\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":3,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 276,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "A: pełny pomiar, brak postojów",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"bez postojów\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":3,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 277,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "A: pełny pomiar, brak postojów",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"bez postojów\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 278,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "B: pełny pomiar, postoje 5:00",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":2,\"sekundy\":300,\"zPomiarem\":3,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":2,\"sekundy\":300}",
+   "zgodne": false
+  },
+  {
+   "nr": 279,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "B: pełny pomiar, postoje 5:00",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":2,\"sekundy\":300,\"zPomiarem\":3,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":2,\"sekundy\":300}",
+   "zgodne": false
+  },
+  {
+   "nr": 280,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "B: pełny pomiar, postoje 5:00",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 281,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "C: dwa z trzech z pomiarem, postoje 5:00",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":2,\"sekundy\":300,\"zPomiarem\":2,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":2,\"sekundy\":300}",
+   "zgodne": false
+  },
+  {
+   "nr": 282,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "C: dwa z trzech z pomiarem, postoje 5:00",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":2,\"sekundy\":300,\"zPomiarem\":2,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":2,\"sekundy\":300}",
+   "zgodne": false
+  },
+  {
+   "nr": 283,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "C: dwa z trzech z pomiarem, postoje 5:00",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 284,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "C: dwa z trzech z pomiarem, w zmierzonych bez postojów",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":2,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 285,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "C: dwa z trzech z pomiarem, w zmierzonych bez postojów",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":2,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 286,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "C: dwa z trzech z pomiarem, w zmierzonych bez postojów",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"częściowy pomiar\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 287,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "D: brak pomiaru czasu ruchu (null, zero, brak pola)",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 288,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "D: brak pomiaru czasu ruchu (null, zero, brak pola)",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 289,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "D: brak pomiaru czasu ruchu (null, zero, brak pola)",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 290,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "D: pomiar odrzucony (ruch dłuższy od czasu)",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 291,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "D: pomiar odrzucony (ruch dłuższy od czasu)",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 292,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "D: pomiar odrzucony (ruch dłuższy od czasu)",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 293,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: brak aktywności",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 294,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: brak aktywności",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 295,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: brak aktywności",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 296,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: same aktywności poza biegiem",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 297,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: same aktywności poza biegiem",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 298,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: same aktywności poza biegiem",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 299,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: bieg bez dystansu z pomiarem ruchu nie tworzy stanu postojów",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 300,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: bieg bez dystansu z pomiarem ruchu nie tworzy stanu postojów",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 301,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "E: bieg bez dystansu z pomiarem ruchu nie tworzy stanu postojów",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 302,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "jeden bieg, postój 1 s",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":1,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":1}",
+   "zgodne": false
+  },
+  {
+   "nr": 303,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "jeden bieg, postój 1 s",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":1,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":1}",
+   "zgodne": false
+  },
+  {
+   "nr": 304,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "jeden bieg, postój 1 s",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 305,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "jeden bieg, postój 0,01 s",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":0.01,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":0.01}",
+   "zgodne": false
+  },
+  {
+   "nr": 306,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "jeden bieg, postój 0,01 s",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":0.01,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":0.01}",
+   "zgodne": false
+  },
+  {
+   "nr": 307,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "jeden bieg, postój 0,01 s",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 308,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 1",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":2,\"sekundy\":3456,\"zPomiarem\":5,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":2,\"sekundy\":3456}",
+   "zgodne": false
+  },
+  {
+   "nr": 309,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 1",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":2,\"sekundy\":3456,\"zPomiarem\":5,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":2,\"sekundy\":3456}",
+   "zgodne": false
+  },
+  {
+   "nr": 310,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 1",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 311,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 2",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":1,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 312,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 2",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":1,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 313,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 2",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"częściowy pomiar\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 314,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 3",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":3,\"sekundy\":6362,\"zPomiarem\":4,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":3,\"sekundy\":6362}",
+   "zgodne": false
+  },
+  {
+   "nr": 315,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 3",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":3,\"sekundy\":6362,\"zPomiarem\":4,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":3,\"sekundy\":6362}",
+   "zgodne": false
+  },
+  {
+   "nr": 316,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 3",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 317,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 4",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":2}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 318,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 4",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":2}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 319,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 4",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 320,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 5",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 321,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 5",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 322,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 5",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 323,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 6",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":3827,\"zPomiarem\":2,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":3827}",
+   "zgodne": false
+  },
+  {
+   "nr": 324,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 6",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":3827,\"zPomiarem\":2,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":3827}",
+   "zgodne": false
+  },
+  {
+   "nr": 325,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 6",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 326,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 7",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":283,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":283}",
+   "zgodne": false
+  },
+  {
+   "nr": 327,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 7",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"postoje\",\"biegow\":1,\"sekundy\":283,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":1,\"sekundy\":283}",
+   "zgodne": false
+  },
+  {
+   "nr": 328,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 7",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 329,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 8",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":5}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 330,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 8",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak pomiaru\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":5}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 331,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 8",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 332,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 9",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":187,\"zPomiarem\":2,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":1,\"sekundy\":187}",
+   "zgodne": false
+  },
+  {
+   "nr": 333,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 9",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":187,\"zPomiarem\":2,\"bezPomiaru\":1}",
+   "wynik": "{\"biegow\":1,\"sekundy\":187}",
+   "zgodne": false
+  },
+  {
+   "nr": 334,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 9",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 335,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 10",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 336,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 10",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"brak biegów\",\"biegow\":0,\"sekundy\":null,\"zPomiarem\":0,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 337,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 10",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 338,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 11",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":2,\"sekundy\":1415,\"zPomiarem\":3,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":2,\"sekundy\":1415}",
+   "zgodne": false
+  },
+  {
+   "nr": 339,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 11",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":2,\"sekundy\":1415,\"zPomiarem\":3,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":2,\"sekundy\":1415}",
+   "zgodne": false
+  },
+  {
+   "nr": 340,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 11",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 341,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 12",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":911,\"zPomiarem\":2,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":1,\"sekundy\":911}",
+   "zgodne": false
+  },
+  {
+   "nr": 342,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 12",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":911,\"zPomiarem\":2,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":1,\"sekundy\":911}",
+   "zgodne": false
+  },
+  {
+   "nr": 343,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 12",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 344,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 13",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"bez postojów\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 345,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 13",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"bez postojów\",\"biegow\":0,\"sekundy\":0,\"zPomiarem\":1,\"bezPomiaru\":0}",
+   "wynik": "{\"biegow\":0,\"sekundy\":0}",
+   "zgodne": false
+  },
+  {
+   "nr": 346,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 13",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"bez postojów\"",
+   "wynik": "\"zero bez stanu\"",
+   "zgodne": false
+  },
+  {
+   "nr": 347,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 14",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":52,\"zPomiarem\":2,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":1,\"sekundy\":52}",
+   "zgodne": false
+  },
+  {
+   "nr": 348,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 14",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":52,\"zPomiarem\":2,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":1,\"sekundy\":52}",
+   "zgodne": false
+  },
+  {
+   "nr": 349,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 14",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  },
+  {
+   "nr": 350,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 15",
+   "miara": "postoje w kontrakcie tempa",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":1702,\"zPomiarem\":3,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":1,\"sekundy\":1702}",
+   "zgodne": false
+  },
+  {
+   "nr": 351,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 15",
+   "miara": "postoje w danych Wiesława (ostatnie 7 dni)",
+   "oczekiwane": "{\"stan\":\"częściowy pomiar\",\"biegow\":1,\"sekundy\":1702,\"zPomiarem\":3,\"bezPomiaru\":3}",
+   "wynik": "{\"biegow\":1,\"sekundy\":1702}",
+   "zgodne": false
+  },
+  {
+   "nr": 352,
+   "warstwa": "ESC-21 czas postojów",
+   "nazwa": "zbiór losowy 15",
+   "miara": "zero sekund pada tylko ze stanem „bez postojów” albo „częściowy pomiar”, nigdy przy braku pomiaru",
+   "oczekiwane": "\"nie zero\"",
+   "wynik": "\"nie zero\"",
+   "zgodne": true
+  }
+ ]
+}

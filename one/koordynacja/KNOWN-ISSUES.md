@@ -54,7 +54,13 @@ P0: utrata danych, cudze dane albo zagrożenie zdrowia. P1: blokuje codzienne u�
 | RC6-02, RC6-03 | P1 | naprawione, czeka na odbiór | Wiesław mylił ostatnie 7 dni, ostatni tydzień i ostatni bieg, a w styczniu nie widział zeszłego roku | Klaudiusz I | `czeslaw-okresy.test.mjs` |
 | GLOS-01 | P1 | naprawione w kodzie, fizycznie niesprawdzone | Dyktowanie na połączonym telefonie działa pod adresem podpisanym przez bramę, jeśli przeglądarka ma polski pakiet na urządzeniu | Klaudiusz I, Astra Cloud III, pomiar Astra Lokalna | próba `telefony`, `zywe/brama.test.mjs` |
 | GLOS-02 | P1 | otwarte, wymaga komputera Dyrektora | Dyktowanie odmówiło mimo pobranego pakietu. 1.3.5 nie mówiła, dlaczego. Od 1.4.0 napis nazywa powód | Astra Lokalna | `KONTRAKT-GLOSU.md` |
+| WIE-06 | P1 | otwarte, decyzja Dyrektora | Wiesław rozumie mniej więcej co trzecie nowe, potoczne zdanie. Dalsze reguły tego nie zmienią | Klaudiusz I, Dyrektor | `dokumenty/WIESLAW-WARIANTY.md` |
+| WIE-07 | P2 | otwarte | Po zdaniu, którego nie zrozumiał, następna odpowiedź zaczyna się od ostrzeżenia o zdrowiu. Bezpieczne, ale w zwykłej rozmowie dziwne | Klaudiusz I | `silnik.mjs`, `PO_NIEJASNEJ` |
 | ZDE-01 | P1 | naprawione, czeka na odbiór | „Wróć” cofało o jeden krok, a Wstecz działało osobno | Klaudiusz I | próba `nawigacja` |
 | ZDE-02 | P2 | otwarte | Ekrany trenera mają „Wróć” do ekranu, z którego się przyszło, ale bez wspólnej historii z przeglądarką dla World i Studia | Klaudiusz I | `panel.mjs` |
 | FORM-500 | P1 w 1.3.7 | naprawione, czeka na odbiór | Jeden błąd 500 w nasłuchu dostępu był brany za odebrany dostęp i usuwał otwarty formularz biegu | Klaudiusz I | próba `odczyt` |
-| U-02, U-03 | P1 | w pracy | Mieszanie podstaw tempa, walidacja błędnych pomiarów | Klaudiusz Cloud | `PRZYDZIALY.md` |
+| E-02 | P1 w 1.4.0 | naprawione po 1.4.0 | Trening złożony z dwóch części pokazywał tempo dwa razy za szybkie, 2:25 zamiast 4:50 | Klaudiusz Cloud | `esc/USTERKI.md` |
+| TEST-05 | P2 | naprawione po 1.4.0 | Próba „szkic” ścigała się z ochroną urządzenia wspólnego. Trzy czerwone zadania odbioru 1.4.0 | Klaudiusz I | `alpha/mobile/proba-szkicu.py` |
+| ESC-NODIST | P2 w 1.4.0 | naprawione w 1.4.1, czeka na odbiór | Bieg bez dystansu z postojem nie wchodził do postojów, więc odpowiedź mogła brzmieć „bez postojów” | Klaudiusz I | `esc/dogrywka.test.mjs` |
+| E-14 | P2 | otwarte | Analiza interwałów liczy tempo serii z czasu całkowitego odcinków, a powtórzenia z czasu ruchu | Klaudiusz I | `esc/USTERKI.md` |
+| WIE-08 | P1 | otwarte, czeka na decyzję o próbie modelu | Wiesław z samych reguł rozumie około 19 z 49 nowych, potocznych zdań. Dopisywanie przykładów tego nie zmieni | Klaudiusz I | `dokumenty/WIESLAW-WARIANTY.md` |

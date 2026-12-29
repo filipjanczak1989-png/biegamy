@@ -623,7 +623,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const grupy=Object.entries(tr?.tydzien?.grupy??{}).filter(([,g])=>g.czas>0)
    const lacznie=grupy.reduce((s,[,g])=>s+g.czas,0)
    if(lacznie&&(ruch||!m)){
-     el(tydz,'small','Ten tydzień · czas w ruchu')
+     el(tydz,'small','Ten tydzień · czas treningów')
      el(tydz,'strong',czas(lacznie))
      el(tydz,'span',' · liczba treningów: '+grupy.reduce((s,[,g])=>s+g.ile,0))
    }else if(poczatek&&!m){

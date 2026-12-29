@@ -4,7 +4,8 @@ import {seria,przebieg} from './nauka-biegu.mjs'
 // Wskaźniki sportowe na ekranie. Liczy je nauka.mjs i nauka-biegu.mjs, tutaj są tylko słowa. Układ i wykresy należą do Astry II (data-blok).
 const l1=n=>String(Math.round(n*10)/10).replace('.',',')
 const minuty=s=>{const x=Math.round(s);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
-const godz=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.round(s/60)+' min'
+// Najpierw całe minuty, potem godziny. Odwrotnie wychodziło „1 h 60 min”.
+const godz=s=>{const m=Math.round(s/60);return m>=60?Math.floor(m/60)+' h '+m%60+' min':m+' min'}
 export const brakSlowem=x=>x.stan==='za długie okrążenia'?'Okrążenia są za długie, żeby porównać części biegu.':'Za mało danych: '+x.jest+' z '+x.trzeba+' '+x.czego+'.'
 export function opisSerii(powtorzenia){
   const s=seria(powtorzenia)

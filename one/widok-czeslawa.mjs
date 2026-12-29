@@ -107,7 +107,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   }
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,edukacja=null,diagnostyka=null,world=null,propozycja=null,osoba:oKim=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,edukacja=null,diagnostyka=null,world=null,propozycja=null,osoba:oKim=null,rozmowa:slowaModelu=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
     el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(oKim?' · '+oKim:'')+(zrodlo&&ZRODLO[zrodlo]?' · '+((cel||oKim)&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
@@ -117,6 +117,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     let pokazana=!zKarta
     const mow=t=>slownie(cel||oKim?t:bezSkrotow(t))
     const uklad=kto==='czlowiek'?null:poLudzku({czesci,zdrowie,pilne,propozycja})
+    // Zdanie ułożone przez model stoi pierwsze i jest podpisane. Odpowiedź One, z której powstało, jest pod spodem w całości.
+    let gdzie0=d
+    if(slowaModelu){
+      el(d,'p',slowaModelu.tekst)
+      el(d,'small','Zdanie ułożył model językowy z danych One.')
+      gdzie0=el(d,'details','','wi-skad')
+      el(gdzie0,'summary','Dane One')
+    }
     if(uklad){
       const pokaz=(gdzie,l)=>{
         let blok=null
@@ -129,7 +137,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
           el(blok,'p',mow(c.tekst))
         }
       }
-      pokaz(d,uklad.glowne)
+      pokaz(gdzie0,uklad.glowne)
       if(uklad.szczegoly.length){
         const wiecej=el(d,'details','','wi-skad')
         el(wiecej,'summary','Skąd to wiem')
@@ -140,7 +148,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     else for(const linia of String(tekst).split('\n')){
       if(zKarta?.plan&&DZIEN_W_LINII.test(linia)){if(!pokazana)pokazana=pokazKarte(d,zKarta)}
       // Historia i dawne rozmowy trzymają samą treść, razem z nazwami części na początku wiersza.
-      else el(d,'p',kto==='czlowiek'?linia:mow(linia.replace(NAZWA_CZESCI,'')))
+      else el(gdzie0,'p',kto==='czlowiek'?linia:mow(linia.replace(NAZWA_CZESCI,'')))
     }
     if(!pokazana)pokazKarte(d,zKarta)
     // Gdy trzeba dzwonić, numer jest przyciskiem. W odpowiedzi są tylko numery z listy (kryzys.mjs).
@@ -211,7 +219,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
-      const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,propozycja:w.propozycja,osoba:w.osoba})
+      const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{rozmowa:w.rozmowa,czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,propozycja:w.propozycja,osoba:w.osoba})
       zakonczGlos?.({...w,tresc:doPrzeczytania(w,{trener:!!(cel||w.osoba)})})
       if(idz&&!w.zdrowie&&!w.pilne&&!w.propozycja&&w.zrodlo==='lokalna'){
         const temat=t.toLocaleLowerCase('pl')

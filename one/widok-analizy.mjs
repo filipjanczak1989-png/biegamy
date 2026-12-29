@@ -75,7 +75,7 @@ function czescProfilu(r,p,{el}){
   el(b,'p',ile(p.tygodni,'pełny tydzień','pełne tygodnie','pełnych tygodni')+' · '+dzienPl(p.od)+' – '+dzienPl(p.do))
   el(b,'p','Biegi w tygodniu · '+l1(p.biegiTygodnia)+' · dni z treningiem w tygodniu · '+l1(p.dniTygodnia))
   if(p.najdluzszy)el(b,'p','Najdłuższy bieg · '+km(p.najdluzszy.metry)+' · '+dzienPl(p.najdluzszy.dzien))
-  if(p.tempoSpokojne)el(b,'p','Tempo spokojnych biegów · '+tempo(p.tempoSpokojne.tempo)+' · biegów '+p.tempoSpokojne.biegow)
+  if(p.tempoSpokojne)el(b,'p','Tempo spokojnych biegów · '+tempo(p.tempoSpokojne.tempo)+' · '+(p.tempoSpokojne.podstawa==='ruch'?'w ruchu':'z postojami')+' · biegów '+p.tempoSpokojne.biegow)
   if(p.rodzaje.length)el(b,'p','Rodzaje biegów · '+p.rodzaje.map(x=>(x.rodzaj??'nieoznaczony')+' '+x.ile+(x.metry?' ('+km(x.metry)+')':'')).join(' / '))
   if(p.bezDystansu)el(b,'p','Biegi bez dystansu · '+p.bezDystansu+'. Nie ma ich w kilometrach.')
 }

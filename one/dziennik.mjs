@@ -154,11 +154,15 @@ export function dziennik(){
   return {otworz}
 }
 
+// Sumy liczą tylko liczby z zakresu pomiaru (te same granice co rodzaje.mjs, ten plik nie ma importów): tekst, NaN i wartość ujemna nie sklejają się z sumą.
+// Czas w ruchu jest sumą tylko wtedy, gdy każdy wpis ma pomiar większy od zera i nie dłuższy od czasu całkowitego.
+// Tempo i prędkość dzielą dystans przez czas ruchu tych samych wpisów: wpis bez dystansu zostaje w liczbie, czasie i ruchu, a do tempa nie wchodzi (ESC-19).
 export function podsumujImporty(wpisy){
-  const suma=k=>wpisy.reduce((a,b)=>a+b[k],0)
-  const metry=suma('metry'),czas=suma('czas')
-  const ruch=wpisy.length&&wpisy.every(w=>w.ruch>0)?suma('ruch'):null
+  const jest=(x,granica)=>typeof x==='number'&&Number.isFinite(x)&&x>0&&x<=granica,m=w=>jest(w.metry,10000000),c=w=>jest(w.czas,31622400),r=w=>jest(w.ruch,31622400)&&!(c(w)&&w.ruch>w.czas)
+  const suma=(k,wazne,l=wpisy)=>l.reduce((a,b)=>a+(wazne(b)?b[k]:0),0)
+  const metry=suma('metry',m),czas=suma('czas',c),zDystansem=wpisy.filter(m)
+  const ruch=wpisy.length&&wpisy.every(r)?suma('ruch',r):null,ruchNaDystansie=zDystansem.length&&zDystansem.every(r)?suma('ruch',r,zDystansem):null
   return {metry,czas,ruch,liczba:wpisy.length,
-    tempo:metry&&ruch?1000*ruch/metry:null,
-    kmh:metry&&ruch?3.6*metry/ruch:null}
+    tempo:metry&&ruchNaDystansie?1000*ruchNaDystansie/metry:null,
+    kmh:metry&&ruchNaDystansie?3.6*metry/ruchNaDystansie:null}
 }

@@ -295,7 +295,7 @@ export function podsumujFit(lapy){
   const ms=(lapy.at(-1)[0]-lapy[0][0])*1000+lapy.at(-1)[1],cm=lapy.reduce((a,w)=>a+(w[3]??0),0)
   const metry=Math.round(cm/100),czas=Math.round(ms/1000)
   sprawdz(utc>=Date.UTC(2000,0,1)&&metry>0&&metry<=10000000&&czas>0&&czas<=172800,'Sprawdź początek, dystans i czas biegu.')
-  const ruch=lapy.every(w=>w[2]!==null)?Math.min(czas,Math.round(lapy.reduce((a,w)=>a+w[2],0)/1000)):null
+  const ruch=lapy.every(w=>w[2]!==null)?Math.min(czas,Math.round(lapy.reduce((a,w)=>a+w[2],0)/1000))||null:null
   return {utc,metry,czas,cm,ms,lukaMs:Math.max(0,ms-lapy.reduce((a,w)=>a+w[1],0)),ruch}
 }
 export function podsumujGpx(lapy){

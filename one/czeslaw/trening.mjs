@@ -3,7 +3,8 @@
 // „nie widzę jednostki, która ma zapisane okrążenia”, chociaż miał przed sobą plan, dziennik i odczucie. Tu mówi to, co z nich wynika.
 // Zasady te same co wszędzie: każda liczba jest z danych, przypuszczenie jest nazwane przypuszczeniem, a punktem odniesienia są własne
 // wcześniejsze treningi osoby, nie tabele. Odczucia czyta wyłącznie we własnej rozmowie osoby i takiej odpowiedzi nie zapisuje.
-import {BIEGI,tempoBiegu,zPlanu as wDzienniku} from '../rodzaje.mjs'
+import {BIEGI,tempoBiegu,porownywalneTempo,zPlanu as wDzienniku} from '../rodzaje.mjs'
+import {zCzego} from './tempo.mjs'
 import {dataSlowami,naDzien,plaski,przesun,zasadaTreningu} from './lokalne.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 
@@ -43,9 +44,9 @@ const CO_POPRAWIC=/\b(co|nad czym|w czym)\b.*\b(popraw\w*|pracowac|robic lepiej|
 export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu}){
   const L=n=>({tresc:n,zrodlo:'lokalna'}),zTempem=w=>w.grupa==='bieg'&&w.metry>0&&w.czas>0
   // Tempo zaokrąglamy, zanim policzymy różnicę. Człowiek odejmie to, co widzi na ekranie, i ma mu wyjść to samo.
-  const tempoW=w=>Math.round(tempoBiegu(w)),srednie=l=>Math.round(srednia(l)),wOstatnich=n=>n===1?'W jedynym wpisie':'W ostatnich '+n+' wpisach'
+  const tempoW=w=>Math.round(tempoBiegu(w)),wOstatnich=n=>n===1?'W jedynym wpisie':'W ostatnich '+n+' wpisach'
   const nazwa=(w,j)=>j?.typ??(w.grupa==='bieg'?w.rodzaj?(['Spokojny','Długi'].includes(w.rodzaj)?w.rodzaj+' bieg':w.rodzaj):'Bieg':w.rodzaj??'Trening')
-  const liczby=w=>[w.metry?km(w.metry):null,w.czas?czas(w.czas):null,zTempem(w)?tempo(tempoW(w)):null].filter(Boolean).join(', ')
+  const liczby=w=>[w.metry?km(w.metry):null,w.czas?czas(w.czas):null,zTempem(w)?tempo(tempoW(w))+zCzego(w):null].filter(Boolean).join(', ')
 
   // Wpisy od najnowszego. Pierwsza strona ma dziesięć, następne dochodzą tylko wtedy, gdy pytanie sięga dalej.
   async function wpisy(d,{do:koniec=null,ile:tyle=10}={}){
@@ -129,8 +130,8 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
       szybciej=Math.round(T<szybki?szybki-T:T>wolny?wolny-T:0)
       W.F('Zadane tempo: '+zadane+'. Średnia wyszła '+(Math.abs(szybciej)<=PROGI_TRENINGU.tyle?'w tym zakresie.':'o '+Math.abs(szybciej)+' s/km '+(szybciej>0?'szybsza.':'wolniejsza.')))
     }
-    const dawne=bieg?(await poprzednie(d,w,j,l)).slice(0,PROGI_TRENINGU.poprzednich):[],r=dawne.length?T-srednie(dawne.map(tempoW)):null
-    if(r!==null)W.F((dawne.length===1?'Poprzedni taki trening ('+dawne[0].dzien+'): '+tempo(tempoW(dawne[0])):'Poprzednie '+dawne.length+' takie treningi: średnio '+tempo(srednie(dawne.map(tempoW))))+'. Ten '+(Math.abs(r)<=PROGI_TRENINGU.tyle?'w podobnym tempie.':'o '+Math.abs(r)+' s/km '+(r<0?'szybszy.':'wolniejszy.')))
+    const dawne=bieg?(await poprzednie(d,w,j,l)).slice(0,PROGI_TRENINGU.poprzednich):[],P=porownywalneTempo(bieg?[w,...dawne]:[]),r=dawne.length?P.jedno(w)-P.razem(dawne):null
+    if(r!==null)W.F((dawne.length===1?'Poprzedni taki trening ('+dawne[0].dzien+'): '+tempo(P.razem(dawne)):'Poprzednie '+dawne.length+' takie treningi: średnio '+tempo(P.razem(dawne)))+P.jak+'. Ten '+(Math.abs(r)<=PROGI_TRENINGU.tyle?'w podobnym tempie.':'o '+Math.abs(r)+' s/km '+(r<0?'szybszy.':'wolniejszy.')))
     const f=await odczucie(d,w,j)
     if(f){W.zdrowie();W.F('Twoje odczucie: '+ODCZUCIA[f.feel]+'.')}
     // Co z tego wynika. Najwyżej jedno przypuszczenie, zawsze z liczbą albo wpisem, z którego wychodzi.
@@ -155,10 +156,10 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
       const l=(await wpisy(d))?.filter(zTempem)
       if(!l)return null
       if(l.length<2){W.F('Mam '+ile(l.length,'bieg','biegi','biegów')+' z dystansem i czasem, więc nie ma czego zestawić.');return W.koniec()}
-      const [a,b]=l,r=tempoW(a)-tempoW(b)
+      const [a,b]=l,P=porownywalneTempo([a,b]),r=P.jedno(a)-P.jedno(b)
       for(const x of [a,b])W.F(nazwa(x)+' z '+x.dzien+': '+liczby(x)+'.')
       const dystans=a.metry-b.metry
-      W.F('Nowszy był '+(Math.abs(dystans)<100?'tak samo długi':'o '+km(Math.abs(dystans))+(dystans>0?' dłuższy':' krótszy'))+' i '+(Math.abs(r)<=PROGI_TRENINGU.tyle?'w podobnym tempie.':'o '+Math.abs(r)+' s/km '+(r<0?'szybszy.':'wolniejszy.')))
+      W.F('Nowszy był '+(Math.abs(dystans)<100?'tak samo długi':'o '+km(Math.abs(dystans))+(dystans>0?' dłuższy':' krótszy'))+' i '+(Math.abs(r)<=PROGI_TRENINGU.tyle?'w podobnym tempie':'o '+Math.abs(r)+' s/km '+(r<0?'szybszy':'wolniejszy'))+(P.jak&&', licząc tempo'+P.jak)+'.')
       if(a.rodzaj!==b.rodzaj)W.U('To dwa różne rodzaje treningu, więc różnica tempa sama z siebie o niczym nie świadczy.')
       const o=d.trener?null:await d('odczucia'),czuje=x=>o?.wpisy.find(y=>y.dzien===x.dzien&&(y.metry??null)===(x.metry??null))?.feel
       if(czuje(a)&&czuje(b)){W.zdrowie();W.F('Twoje odczucia: '+ODCZUCIA[czuje(a)]+' po nowszym, '+ODCZUCIA[czuje(b)]+' po wcześniejszym.')}
@@ -171,8 +172,8 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     for(const x of l)W.F(x.dzien+': '+liczby(x)+'.')
     const biegi=l.filter(zTempem)
     if(biegi.length<2){W.U('To jedyny taki trening w ostatnich wpisach, więc nie mam z czym porównać.');return W.koniec()}
-    const r=tempoW(biegi[0])-srednie(biegi.slice(1).map(tempoW)),podobne=biegi.slice(1).every(x=>Math.abs(x.metry-biegi[0].metry)<=biegi[0].metry*PROGI_TRENINGU.podobny)
-    W.F('Ostatni wobec '+(biegi.length===2?'poprzedniego':'średniej z poprzednich')+': '+(Math.abs(r)<=PROGI_TRENINGU.tyle?'podobne tempo.':'o '+Math.abs(r)+' s/km '+(r<0?'szybciej.':'wolniej.')))
+    const P=porownywalneTempo(biegi),r=P.jedno(biegi[0])-P.razem(biegi.slice(1)),podobne=biegi.slice(1).every(x=>Math.abs(x.metry-biegi[0].metry)<=biegi[0].metry*PROGI_TRENINGU.podobny)
+    W.F('Ostatni wobec '+(biegi.length===2?'poprzedniego':'średniej z poprzednich')+': '+(Math.abs(r)<=PROGI_TRENINGU.tyle?'podobne tempo':'o '+Math.abs(r)+' s/km '+(r<0?'szybciej':'wolniej'))+(P.jak&&', licząc tempo'+P.jak)+'.')
     if(!podobne)W.U('Te treningi miały różną długość, więc tempo porównuj ostrożnie.')
     if(SERIE.has(rodzaj[1]))W.B('To tempo całego treningu, z rozgrzewką i przerwami. Same powtórzenia porównam, gdy będą okrążenia z zegarka.')
     return W.koniec()
@@ -182,8 +183,8 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
   async function spokojneZaSzybko(d){
     const l=((await wpisy(d,{ile:PROGI_TRENINGU.wpisow}))??[]).filter(x=>x.rodzaj==='Spokojny'&&zTempem(x)).slice(0,8),W=wynik(d.trener)
     if(l.length<2){W.F('Spokojnych biegów z dystansem i czasem mam w ostatnich wpisach '+l.length+', a do odpowiedzi potrzebuję co najmniej dwóch.');W.R('Oznacz rodzaj biegu we wpisie, wtedy będę wiedział, które były spokojne.');return W.koniec()}
-    const T=l.map(tempoW),p=await d('plan-tygodnia'),q=await d('plan-wstecz',1)
-    W.F('Ostatnie '+ile(l.length,'spokojny bieg','spokojne biegi','spokojnych biegów')+': średnio '+tempo(srednie(T))+', od '+tempo(Math.min(...T))+' do '+tempo(Math.max(...T))+'.')
+    const P=porownywalneTempo(l),T=l.map(P.jedno),p=await d('plan-tygodnia'),q=await d('plan-wstecz',1)
+    W.F('Ostatnie '+ile(l.length,'spokojny bieg','spokojne biegi','spokojnych biegów')+': średnio '+tempo(P.razem(l))+P.jak+', od '+tempo(Math.min(...T))+' do '+tempo(Math.max(...T))+'.')
     const zadany=[...(p?.jednostki??[]),...(q?.jednostki??[])].filter(j=>j.typ==='Spokojny bieg').map(j=>j.odcinki?.length===1?j.odcinki[0]:null).find(o=>o?.tempo>0)
     if(zadany){
       const szybki=Math.min(zadany.tempo,zadany.tempoDo??zadany.tempo),za=T.filter(x=>x<szybki-PROGI_TRENINGU.tyle).length
@@ -193,7 +194,7 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
       return W.koniec()
     }
     const seria=[...(p?.jednostki??[]),...(q?.jednostki??[])].flatMap(j=>j.odcinki??[]).filter(o=>(o.powtorzenia??1)>1&&o.metry>=400&&o.tempo>0)[0]
-    if(seria)W.F('Interwały masz zadane po '+tempo(seria.tempo)+', więc spokojne biegi są wolniejsze o '+(srednie(T)-seria.tempo)+' s/km.')
+    if(seria)W.F('Interwały masz zadane po '+tempo(seria.tempo)+', więc spokojne biegi są wolniejsze o '+(P.razem(l)-seria.tempo)+' s/km.')
     W.B('Plan nie podaje tempa spokojnych biegów, więc z samych liczb nie rozstrzygnę, czy to za szybko.')
     W.R('Najprostszy sprawdzian: na spokojnym biegu da się swobodnie rozmawiać pełnymi zdaniami. Jeśli nie, zwolnij'+(p?.sam?'.':' i ustal z trenerem zakres tempa.'))
     W.RT('Dopisz zakres tempa do spokojnych biegów w planie, a powiem, które wyszły za szybko.')
@@ -204,8 +205,8 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
   async function trendTempa(d){
     const l=((await wpisy(d,{ile:PROGI_TRENINGU.wpisow}))??[]).filter(x=>x.rodzaj==='Spokojny'&&zTempem(x)),granica=przesun(d.dzis,-28),nowe=l.filter(x=>x.dzien>granica),dawne=l.filter(x=>x.dzien<=granica)
     if(nowe.length<2||dawne.length<2)return null
-    const W=wynik(d.trener),a=srednie(nowe.map(tempoW)),b=srednie(dawne.map(tempoW)),r=a-b
-    W.F('Spokojne biegi z ostatnich czterech tygodni: '+nowe.length+', średnio '+tempo(a)+'. Wcześniejsze '+dawne.length+' (od '+dawne.at(-1).dzien+'): średnio '+tempo(b)+'.')
+    const W=wynik(d.trener),P=porownywalneTempo([...nowe,...dawne]),a=P.razem(nowe),b=P.razem(dawne),r=a-b
+    W.F('Spokojne biegi z ostatnich czterech tygodni: '+nowe.length+', średnio '+tempo(a)+P.jak+'. Wcześniejsze '+dawne.length+' (od '+dawne.at(-1).dzien+'): średnio '+tempo(b)+'.')
     W.F(Math.abs(r)<=PROGI_TRENINGU.tyle?'Tempo spokojnych biegów stoi w miejscu.':'Spokojne biegi są o '+Math.abs(r)+' s/km '+(r<0?'szybsze.':'wolniejsze.'))
     W.B('Bez tętna nie powiem, czy to samo tempo kosztuje dziś mniej wysiłku.')
     W.R('Najpewniejszy sprawdzian to bieg testowy na stałym dystansie, raz na kilka tygodni.')
@@ -245,11 +246,11 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
   async function najszybszy(d,slowa){
     const l=((await wpisy(d,{ile:PROGI_TRENINGU.wpisow}))??[]).filter(w=>zTempem(w)&&w.metry>=1000),nr=(new Date(d.dzis+'T12:00:00Z').getUTCDay()+6)%7
     const [od,kiedy]=/\btydzien|\btygodni/.test(slowa)?[przesun(d.dzis,-nr),'w tym tygodniu']:/\bmiesia/.test(slowa)?[d.dzis.slice(0,8)+'01','w tym miesiącu']:/\brok/.test(slowa)?[d.dzis.slice(0,5)+'01-01','w tym roku']:['','wśród ostatnich '+l.length+' biegów w dzienniku']
-    const w=l.filter(x=>x.dzien>=od).sort((a,b)=>tempoW(a)-tempoW(b))[0]
+    const wOkresie=l.filter(x=>x.dzien>=od),P=porownywalneTempo(wOkresie),w=wOkresie.sort((a,b)=>P.jedno(a)-P.jedno(b))[0]
     if(!w)return {zdanie:kiedy[0].toUpperCase()+kiedy.slice(1)+' nie ma biegu z dystansem i czasem.'}
     const W=wynik(d.trener)
     W.F('Najszybszy bieg '+kiedy+': '+w.dzien+', '+nazwa(w)+', '+liczby(w)+'.')
-    W.U('To średnia z całego biegu. Wyniki na dystansach są w rekordach.')
+    W.U('To średnia z całego biegu'+(P.jak&&', a biegi porównałem po tempie'+P.jak)+'. Wyniki na dystansach są w rekordach.')
     return W.koniec()
   }
 
@@ -259,9 +260,9 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     const [,rodzaj,czego]=RODZAJ.find(([r,n])=>SERIE.has(n)&&r.test(t))??RODZAJ.find(([,n])=>n==='Interwały')
     const l=((await wpisy(d,{ile:PROGI_TRENINGU.wpisow}))??[]).filter(w=>w.rodzaj===rodzaj&&zTempem(w)).slice(0,4)
     if(!l.length)return null
-    const W=wynik(d.trener),naj=[...l].sort((a,b)=>tempoW(a)-tempoW(b))
-    W.F((l.length===1?'Jedyny taki trening w dzienniku':'Ostatnie treningi: '+rodzaj)+': '+l.map(w=>w.dzien+' '+km(w.metry)+' w '+tempo(tempoW(w))).join('; ')+'.')
-    if(l.length>1&&tempoW(naj[0])<tempoW(naj[1]))W.F('W całości najszybciej: '+naj[0].dzien+', '+tempo(tempoW(naj[0]))+'.')
+    const W=wynik(d.trener),P=porownywalneTempo(l),naj=[...l].sort((a,b)=>P.jedno(a)-P.jedno(b))
+    W.F((l.length===1?'Jedyny taki trening w dzienniku':'Ostatnie treningi: '+rodzaj)+': '+l.map(w=>w.dzien+' '+km(w.metry)+' w '+tempo(P.jedno(w))).join('; ')+(P.jak&&'. Tempo liczę'+P.jak)+'.')
+    if(l.length>1&&P.jedno(naj[0])<P.jedno(naj[1]))W.F('W całości najszybciej: '+naj[0].dzien+', '+tempo(P.jedno(naj[0]))+'.')
     W.G('W tym tygodniu nie widzę jednostki z planu, która ma zapisaną serię powtórzeń, więc to tempo całego treningu, razem z rozgrzewką i przerwami. Gdy w planie będzie plik z zegarka, powiem też, które powtórzenie było najlepsze.')
     if(l.length===1)W.U('Nie mam drugiego treningu '+czego+' do porównania.')
     return W.koniec()
@@ -330,7 +331,7 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     if(sygnal)rzecz('Obciążenie: w danych widać '+sygnal.rodzaj+' ('+opisSygnalu(sygnal)+').','Zacznij od tego: zatrzymaj kilometry na obecnym poziomie'+(p?.sam?'.':' i ustal z trenerem lżejszy tydzień.'))
     if(za>=4&&bez/za>=.2)rzecz('Plan: w tym miesiącu '+bez+' z '+za+' treningów opuszczonych albo nierozliczonych.','Lepiej mniejszy plan zrobiony w całości niż duży z dziurami'+(p?.sam?'.':'. Powiedz trenerowi, które dni wypadają najczęściej.'))
     const spokojne=l.filter(x=>x.rodzaj==='Spokojny'&&zTempem(x)),zadany=(p?.jednostki??[]).filter(j=>j.typ==='Spokojny bieg').map(j=>j.odcinki?.length===1?j.odcinki[0]:null).find(x=>x?.tempo>0)
-    if(zadany&&spokojne.length>=3){const szybki=Math.min(zadany.tempo,zadany.tempoDo??zadany.tempo),zaSzybkie=spokojne.filter(x=>tempoW(x)<szybki-PROGI_TRENINGU.tyle).length;if(zaSzybkie>spokojne.length/2)rzecz('Spokojne biegi: '+zaSzybkie+' z '+spokojne.length+' szybciej, niż prosi plan (od '+tempo(szybki)+').','Na łatwych dniach pilnuj wolniejszego końca zakresu.')}
+    if(zadany&&spokojne.length>=3){const szybki=Math.min(zadany.tempo,zadany.tempoDo??zadany.tempo),P=porownywalneTempo(spokojne),zaSzybkie=spokojne.filter(x=>P.jedno(x)<szybki-PROGI_TRENINGU.tyle).length;if(zaSzybkie>spokojne.length/2)rzecz('Spokojne biegi: '+zaSzybkie+' z '+spokojne.length+' szybciej, niż prosi plan (od '+tempo(szybki)+').','Na łatwych dniach pilnuj wolniejszego końca zakresu.')}
     // Tygodnie sprzed pierwszego wpisu to nie przerwa: osoby wtedy tu nie było.
     const tygodnie=f?.tygodnie??[],odPierwszego=tygodnie.findIndex(x=>x.treningi>0),pelne=(odPierwszego<0?[]:tygodnie.slice(odPierwszego)).filter(x=>!x.trwa).slice(-4),puste=pelne.filter(x=>!x.treningi).length
     if(pelne.length===4&&puste)rzecz('Regularność: '+puste+' z ostatnich 4 pełnych tygodni bez treningu.','Najpierw równe tygodnie, potem mocniejsze.')

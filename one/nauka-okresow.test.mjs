@@ -15,7 +15,7 @@ test('Okresy: suma zgadza się z dziennikiem, przed pierwszym wpisem nic nie ma,
   const l=okresy({wpisy:w,dzis:'2026-12-23',skala:'tydzien'})
   assert.deepEqual(l.map(t=>[t.od,t.bieg.metry,t.trwa,t.niepelny]),[['2026-11-23',10000,false,true],['2026-11-30',0,false,false],['2026-12-07',21000,false,false],['2026-12-14',0,false,false],['2026-12-21',0,true,false]])
   // 21 km w 126 min to 6:00/km. Trzy spokojne biegi wystarczają, jeden nie.
-  assert.deepEqual(l.map(t=>t.tempoSpokojne),[null,null,{biegow:3,tempo:360},null,null])
+  assert.deepEqual(l.map(t=>t.tempoSpokojne),[null,null,{biegow:3,tempo:360,podstawa:'calosc'},null,null])
   assert.deepEqual([l[2].inne.ile,l[2].obciazenie.dni],[1,4])
   const m=okresy({wpisy:w,dzis:'2026-12-23',skala:'miesiac'}),r=okresy({wpisy:w,dzis:'2026-12-23',skala:'rok'})
   assert.deepEqual([m.map(t=>t.bieg.metry),r.map(t=>t.bieg.metry)],[[10000,21000],[31000]])
@@ -85,4 +85,11 @@ test('Sezon: za mało czasu, nieosiągalny cel, wyjazd, start B i złe dane są 
     const d=dodaj('2026-12-23',i),y=ulozSezon({dzis:'2026-12-23',start:{dzien:d,metry:[5000,21098,42195][i%3],nazwa:'x'},teraz:30000,szczyt:50000,cykl:3+i%3})
     assert.ok(y.tygodnie.find(t=>t.rodzaj==='Start').od<=d&&y.tygodnie.every(t=>t.metry>0&&t.metry<=50000),d)
   }
+})
+
+test('Okresy: tempo spokojne ma jedną podstawę w całej serii, więc włączenie pomiaru ruchu nie udaje poprawy formy',()=>{
+  const x=(dzien,ruch)=>({dzien,grupa:'bieg',rodzaj:'Spokojny',metry:10000,czas:3300,ruch}),stare=['2026-12-08','2026-12-09','2026-12-11'],nowe=['2026-12-15','2026-12-16','2026-12-18']
+  const l=w=>okresy({wpisy:w,dzis:'2026-12-23',skala:'tydzien'}).slice(0,2).map(t=>t.tempoSpokojne)
+  assert.deepEqual(l([...stare.map(d=>x(d,null)),...nowe.map(d=>x(d,3000))]),[{biegow:3,tempo:330,podstawa:'calosc'},{biegow:3,tempo:330,podstawa:'calosc'}])
+  assert.deepEqual(l([...stare,...nowe].map(d=>x(d,3000))),[{biegow:3,tempo:300,podstawa:'ruch'},{biegow:3,tempo:300,podstawa:'ruch'}])
 })

@@ -14,6 +14,8 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | B2B-05 | Astra Lokalna | P1 | gotowe do wzięcia | Windows, Centrum, głos, telefony, instalacja i aktualizacja dla tego samego numeru. Pomiar migania (RC2-12) według opisu niżej | nominacja |
 | B2B-06 | Klaudiusz I | P1 | w pracy | Jedno wydanie dla Filipa i Kasi, zgodność danych, wspólne obliczenia, migracja z rozliczeniem | |
 | B2B-07 | Wicedyrektor | P1 | dwa raporty przyjęte | Niezależne kontrole wydania i liczb | |
+| WIE-MODEL | Klaudiusz I | P2 | architektura gotowa na atrapie, czeka na odbiór | Dostawcę modelu Wiesława zmienia jeden wpis, a bez modelu wszystko działa jak dotąd. `modele/README.md` | decyzja o próbie |
+| WIE-SPRZET | Astra Lokalna | P2 | gotowe do wzięcia | Odczyt RAM, karty, pamięci karty i miejsca na komputerze Dyrektora, bez instalowania | |
 | B2B-08 | Klaudiusz I | P2 | po odbiorze wydania | Porządki z listy niżej, każdy osobnym, odwracalnym commitem | B2B-04 |
 
 ## Operacja jednego wydania: 1.4.0

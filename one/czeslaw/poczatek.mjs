@@ -42,7 +42,7 @@ export async function tempoDnia(t,daj,trener=false){
   if(!l.length||l.some(j=>(j.odcinki??[]).some(o=>o.tempo)))return lok(tresc)
   if(!l.every(j=>LEKKIE.has(j.typ)))return lok(tresc+' Tempa plan nie podaje. '+(trener?'Dopiszesz je w edytorze planu.':'Zanim wyjdziesz, ustal je z trenerem.'))
   const ts=(await daj('forma'))?.profil?.tempoSpokojne
-  return lok((tresc+' Tempa plan nie podaje. '+(trener?'':'Biegnij tak, żeby dało się rozmawiać pełnymi zdaniami. ')+(ts?(trener?'Spokojne':'Twoje spokojne')+' biegi z ostatnich tygodni wychodzą średnio po '+czas(ts.tempo)+'/km.':'')).trim())
+  return lok((tresc+' Tempa plan nie podaje. '+(trener?'':'Biegnij tak, żeby dało się rozmawiać pełnymi zdaniami. ')+(ts?(trener?'Spokojne':'Twoje spokojne')+' biegi z ostatnich tygodni wychodzą średnio po '+czas(ts.tempo)+'/km'+({ruch:' w ruchu',calosc:' razem z postojami'}[ts.podstawa]??'')+'.':'')).trim())
 }
 
 // „Kiedy ostatnio biegałam?” pyta o bieg. Ostatnim wpisem w dzienniku bywa rozciąganie.

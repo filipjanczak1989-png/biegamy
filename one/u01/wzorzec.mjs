@@ -8,8 +8,9 @@ export const maPomiar=w=>typeof w.ruch==='number'&&Number.isFinite(w.ruch)&&w.ru
 export const sekundy=w=>maPomiar(w)?w.ruch:w.czas
 export const punkty=w=>WAGA[w.rodzaj]===undefined||!(sekundy(w)>0)?null:Math.round(sekundy(w)/60*WAGA[w.rodzaj])
 export const tempoSpokojne=l=>{
-  const s=l.filter(w=>w.grupa==='bieg'&&w.rodzaj==='Spokojny'&&w.metry>0&&sekundy(w)>0)
-  return s.length>=3?{biegow:s.length,tempo:Math.round(suma(s,sekundy)/suma(s,w=>w.metry)*1000)}:null
+  // Decyzja integratora z 29.12.2026: bez mieszania podstaw. Trzy zmierzone biegi: ruch z nich. Mniej: czas całkowity ze wszystkich.
+  const s=l.filter(w=>w.grupa==='bieg'&&w.rodzaj==='Spokojny'&&w.metry>0),z=s.filter(maPomiar),podstawa=z.length>=3?'ruch':'calosc',x=podstawa==='ruch'?z:s.filter(w=>w.czas>0),f=podstawa==='ruch'?(w=>w.ruch):(w=>w.czas)
+  return x.length>=3?{biegow:x.length,tempo:Math.round(suma(x,f)/suma(x,w=>w.metry)*1000),podstawa}:null
 }
 export const obciazenie=l=>{const p=l.map(punkty);return {punkty:suma(p,x=>x),treningi:l.length,bezPunktow:p.filter(x=>x===null).length,dni:new Set(l.map(w=>w.dzien)).size}}
 export const czasBiegow=l=>suma(l.filter(w=>w.grupa==='bieg'),sekundy)
@@ -43,8 +44,8 @@ export const UKLADY=[
 // Przypadki szczególne z ręcznie policzonym wynikiem (reka), żeby wzorzec też miał świadka.
 export const SZCZEGOLNE=[
   ['dyrektorski: 3 × 10 km, dwa po 50:00 w ruchu, trzeci 50:00 całkowity i zero ruchu',[bieg('2026-12-07'),bieg('2026-12-09'),bieg('2026-12-11',{ruch:0})],{tempo:300,punkty:[75,75,75]}],
-  ['postoje i zero: 55:00/50:00, 55:00/50:00, 55:00/0',[X('2026-12-07'),X('2026-12-09'),X('2026-12-11')].map((w,i)=>i===2?{...w,ruch:0}:w),{tempo:310,punkty:[75,75,83]}],
-  ['precyzja: 7315 m, 9999 m, 10 001 m; 40:01/38:20, 55:07/0, 51:13/brak',[bieg('2026-12-07',{metry:7315,czas:2401,ruch:2300}),bieg('2026-12-09',{metry:9999,czas:3307,ruch:0}),bez(bieg('2026-12-11',{metry:10001,czas:3073}),'ruch')],{tempo:318,punkty:[58,83,77]}],
+  ['postoje i zero: 55:00/50:00, 55:00/50:00, 55:00/0',[X('2026-12-07'),X('2026-12-09'),X('2026-12-11')].map((w,i)=>i===2?{...w,ruch:0}:w),{tempo:330,punkty:[75,75,83]}],
+  ['precyzja: 7315 m, 9999 m, 10 001 m; 40:01/38:20, 55:07/0, 51:13/brak',[bieg('2026-12-07',{metry:7315,czas:2401,ruch:2300}),bieg('2026-12-09',{metry:9999,czas:3307,ruch:0}),bez(bieg('2026-12-11',{metry:10001,czas:3073}),'ruch')],{tempo:321,punkty:[58,83,77]}],
   ['zaokrąglenie dopiero na końcu: 3 × 3333 m po 16:40 (zero ruchu w jednym)',[bieg('2026-12-07',{metry:3333,czas:1000,ruch:1000}),bieg('2026-12-09',{metry:3333,czas:1000,ruch:0}),bieg('2026-12-11',{metry:3334,czas:1001,ruch:1001})],{tempo:300,punkty:[25,25,25]}],
   ['zerowy dystans z zerem ruchu obok trzech zwykłych',[bieg('2026-12-07'),bieg('2026-12-08'),bieg('2026-12-09'),bieg('2026-12-11',{metry:0,czas:1800,ruch:0})],{tempo:300,punkty:[75,75,75,45]}],
   ['bieg bez dystansu (null) z zerem ruchu',[bieg('2026-12-07'),bieg('2026-12-08'),bieg('2026-12-09'),bieg('2026-12-11',{metry:null,czas:1800,ruch:0})],{tempo:300,punkty:[75,75,75,45]}],

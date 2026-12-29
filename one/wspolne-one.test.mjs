@@ -212,7 +212,11 @@ test('One nie łączy się z żadnym zewnętrznym dostawcą spoza listy, także 
   for(const p of pliki){
     const kod=p==='lapy.mjs'?zrodlo(p).replace("'"+TCX+"'",''):zrodlo(p)
     for(const [,host] of kod.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))if(![...DOSTAWCY.keys()].some(d=>host===d||host.endsWith('.'+d))&&!/^(127\.0\.0\.1|localhost)$|\.example(\.|$)|\.test$/.test(host))obce.push(p+' '+host)
-    if(/anthropic|openai|generativelanguage|gemini|mistral|x-api-key/i.test(kod))obce.push(p+' model sztucznej inteligencji')
+    // Dwa pliki nazywają model po imieniu: opis dostawców i kalkulator kosztu. Wolno im to tylko bez adresu, sieci i klucza, a podłączenie odmawia wszystkiemu poza atrapą.
+    if(['modele/dostawcy.mjs','modele/koszt.mjs'].includes(p)){
+      if(/https?:\/\/|\bfetch\(|node:https?|x-api-key|process\.env|\bimport\(/i.test(kod))obce.push(p+' prawdziwe połączenie z modelem')
+      if(p==='modele/dostawcy.mjs'&&!kod.includes("if(atrapa!==true)throw"))obce.push(p+' bez blokady atrapy')
+    }else if(/anthropic|openai|generativelanguage|gemini|mistral|x-api-key|claude-(?:haiku|sonnet|opus)|speakleash/i.test(kod))obce.push(p+' model sztucznej inteligencji')
   }
   assert.deepEqual(obce,[],'nowy dostawca: najpierw decyzja, zgoda i polityka prywatności, potem wpis na listę')
 })

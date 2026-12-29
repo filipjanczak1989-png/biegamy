@@ -39,7 +39,10 @@ export function obliczenia(){
     z('tempo każdego biegu (s/km, przed zaokrągleniem)',b.filter(w=>w.metry>0&&dziennikowy(w)).map(w=>W.sekundy(w)/w.metry*1000),()=>b.filter(w=>w.metry>0&&dziennikowy(w)).map(tempoBiegu))
     if(b.every(dziennikowy)){const d=b.map(w=>({...w,ruch:w.ruch??null}));z('podsumowanie dziennika: czas ruchu, tempo w ruchu, km/h',W.raport(d),()=>podsumujImporty(d))}
     else wiersz(l,p.nr,p.nazwa,'obliczenia','podsumowanie dziennika','nie dotyczy: dziennik odrzuca taki zapis','nie dotyczy: dziennik odrzuca taki zapis')
-    const czysty=p.wpisy.map(bezPola),obraz=w=>[forma.profil(w,W.DZIS),okresy({wpisy:w,dzis:W.DZIS,skala:'tydzien',ile:20}),okresy({wpisy:w,dzis:W.DZIS,skala:'miesiac',ile:3}),forma.tygodnie(w,W.DZIS),forma.forma(w,[],W.DZIS)]
+    // Egzamin III dodał licznik odrzuconych pól (pomiarSpokojnych.odrzucone). Zły czas ruchu liczy się w nim jako odrzucenie, a brak pola nie,
+    // więc ten jeden licznik wypada z porównania. Każda liczba sportowa dalej musi być taka sama.
+    const bezLicznika=x=>JSON.parse(JSON.stringify(x,(k,v)=>k==='odrzucone'?undefined:v))
+    const czysty=p.wpisy.map(bezPola),obraz=w=>bezLicznika([forma.profil(w,W.DZIS),okresy({wpisy:w,dzis:W.DZIS,skala:'tydzien',ile:20}),okresy({wpisy:w,dzis:W.DZIS,skala:'miesiac',ile:3}),forma.tygodnie(w,W.DZIS),forma.forma(w,[],W.DZIS)])
     z('to samo co zapis bez pola „ruch”',proba(()=>obraz(czysty)),()=>obraz(p.wpisy))
   }
   // Rozkład intensywności i forma potrzebują dłuższej historii niż trzy biegi.
@@ -56,7 +59,7 @@ export function obliczenia(){
   // Źródła: co naprawdę wychodzi z czytników, zanim trafi do dziennika.
   const lap=(start,ms,ruch,cm)=>[start,ms,ruch,cm,null,null,null,null,null],T0=Math.round((Date.parse('2026-12-11T07:00:00Z')-Date.UTC(1989,11,31))/1000)
   const fit=proba(()=>podsumujFit([lap(T0,1650000,0,500000),lap(T0+1650,1650000,0,500000)]))
-  wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','pomiar z pliku (metry, czas, ruch)',[10000,3300,0],[fit?.metry,fit?.czas,fit?.ruch])
+  wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','pomiar z pliku (metry, czas, ruch)',[10000,3300,null],[fit?.metry,fit?.czas,fit?.ruch])
   wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','tempo biegu z takiego pomiaru (s/km)',330,proba(()=>tempoBiegu({metry:fit.metry,czas:fit.czas,ruch:fit.ruch})))
   wiersz(l,'Z01','plik FIT: okrążenia z zerowym stoperem','źródło','punkty obciążenia',83,proba(()=>forma.punkty({rodzaj:'Spokojny',czas:fit.czas,ruch:fit.ruch})))
   const fit2=proba(()=>podsumujFit([lap(T0,1650000,1500000,500000),lap(T0+1650,1650000,1500000,500000)]))
@@ -109,7 +112,7 @@ SERWER['S01 ręczny zapis: dwa biegi 50:00 w ruchu i trzeci z zerem ruchu']=asyn
 }
 SERWER['S02 ręczny zapis: postoje (55:00/50:00) i zero ruchu']=async(t,z)=>{
   const l=[B('2026-12-07',{czas:3300}),B('2026-12-09',{czas:3300}),B('2026-12-11',{czas:3300,ruch:0})],[,a]=await scena(t);await zapisz(a,l)
-  z('analiza, trendy, raport okresu',obraz(l),await a.obraz());await rozmowa(z,a,310)
+  z('analiza, trendy, raport okresu',obraz(l),await a.obraz());await rozmowa(z,a,330)
 }
 SERWER['S03 zero, null i brak pola dają ten sam obraz']=async(t,z)=>{
   const [x,a]=await scena(t),e=osoba(x,await x.wejdz('ela'))
