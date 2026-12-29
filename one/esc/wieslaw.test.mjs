@@ -16,7 +16,7 @@ test('kontrakt: każdy okres zgodny z niezależnym kalkulatorem, rower nie wchod
   assert.deepEqual(d.okresy.ostatnie7dni.calkowite,{biegow:3,metry:30000,sekundy:9900,tempo:330})
 })
 test('kontrakt: porównanie z poprzednim miesiącem rozstrzygają sumy, nie zaokrąglone tempa',()=>{
-  assert.deepEqual(d.miesiacDoMiesiaca,{calkowite:{stan:'policzone',teraz:330,wczesniej:344,roznica:-14,kierunek:'szybciej',biegow:[3,2]},wRuchu:{stan:'policzone',teraz:300,wczesniej:335,roznica:-35,kierunek:'szybciej',biegow:[2,1],pelnyPomiar:false}})
+  assert.deepEqual(d.miesiacDoMiesiaca,{calkowite:{stan:'policzone',teraz:330,wczesniej:344,roznica:-14,kierunek:'szybciej',widoczna:true,biegow:[3,2]},wRuchu:{stan:'policzone',teraz:300,wczesniej:335,roznica:-35,kierunek:'szybciej',widoczna:true,biegow:[2,1],pelnyPomiar:false}})
   // 4:59,6 i 5:00,4 zaokrąglają się do tego samego 5:00, a kierunek dalej jest prawdziwy.
   const x=daneOTempie({wpisy:[b('2026-12-20',10000,2996,null),b('2026-11-20',10000,3004,null)],dzis:DZIS}).miesiacDoMiesiaca.calkowite
   assert.deepEqual([x.teraz,x.wczesniej,x.roznica,x.kierunek],[300,300,0,'szybciej'])
