@@ -95,7 +95,8 @@ with Popen(['node','one/heritage/proba-foto.mjs'],stdin=PIPE,stdout=PIPE,text=Tr
     click(c,'Odśwież widok')
     expect(c.get_by_text('Odznaki publiczne')).to_have_count(0)
     a.context.set_offline(True)
-    click(a,'Odśwież widok')
+    # Bez sieci widok zamyka się po dotknięciu albo sam, zależnie od tego, co będzie pierwsze. Oba prowadzą do tego samego przycisku.
+    btn(a,'Odśwież widok').or_(btn(a,'Odśwież')).first.click()
     expect(btn(a,'Odśwież')).to_be_visible()
     a.context.set_offline(False)
     click(a,'Odśwież')
