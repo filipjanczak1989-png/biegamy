@@ -61,6 +61,7 @@ class Lab:Activity(){
                             val s=j.current()?:error("Brak")
                             check(!Screen.service&&Screen.visible)
                             if(remove)j.discardLocal(s.id,s.seq) else {
+                                Projection(j).advance(s)
                                 val stamp=Stamp(SystemClock.elapsedRealtime(),System.currentTimeMillis(),
                                     Settings.Global.getInt(contentResolver,Settings.Global.BOOT_COUNT))
                                 val r=j.append(s.id,Op.RECOVER,stamp,expected=s.seq)
@@ -80,8 +81,14 @@ class Lab:Activity(){
                 try{
                     val j=db.journal(PROFILE)
                     val s=j.current()
+                    val pending=j.pending()
+                    val summary=pending.maxByOrNull{it.utc}?.let{end->
+                        val stats=Projection(j)
+                        stats.advance(end)
+                        "\nOstatni wg UTC • ${stats.measured.toInt()} m zmierzone • ${end.active} ms aktywne • ${end.total} ms ogółem • ${end.points} próbek • luki ${end.gaps} • maks. odstęp GPS w ruchu ${stats.longestMs} ms"
+                    }.orEmpty()
                     (s?.let{"Odzyskaj trening • próbki ${it.points} • luki ${it.gaps}"}?:"Brak aktywnego treningu")+
-                        "\nOczekujące na potwierdzenie: ${j.pending().size}"
+                        "\nOczekujące na potwierdzenie: ${pending.size}"+summary
                 }finally{db.close()}
             }.getOrDefault("Nie można odczytać danych. Nie usuwaj aplikacji.")
             if(!Screen.service)Screen.info=result

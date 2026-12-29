@@ -92,6 +92,11 @@ fun main(args:Array<String>){
         val end=r.finishSession(id,lap.seq)
         check(r.getPendingSessions()==listOf(end)&&k.current()==null)
         File(path+".v1").bufferedWriter().use{out->k.replay(id){out.write(it)}}
+        val engine=Projection(k)
+        engine.advance(end)
+        println("Silnik Klaudiusza, zmierzone m: ${engine.measured}")
+        check(engine.measured in 970.0..1030.0 && engine.longestMs==16000L)
+        engine.advance(end){_,_->error("powtórka")}
         val all=mutableListOf<Event>()
         while(all.size<end.seq)all.addAll(r.getPendingEvents(id,all.size.toLong()))
         var previous:Double?=null
@@ -113,7 +118,7 @@ fun main(args:Array<String>){
         val signed=Port(k,::time,{false}){o,s,n->o=="a".repeat(64)&&s==id&&n==last.seq}
         requireFailure{signed.acknowledgeSync(id,last.seq-1)}
         repeat(2){signed.acknowledgeSync(id,last.seq)}
-        check(k.pending().isEmpty()&&d.rows("SELECT n FROM events").isEmpty())
+        check(k.pending().isEmpty()&&d.rows("SELECT n FROM events").size.toLong()==last.seq)
         val s=k.start(time())
         val pages=d.rows("PRAGMA page_count").single().single()
         d.exec("PRAGMA max_page_count=$pages")
@@ -136,6 +141,29 @@ fun main(args:Array<String>){
         k.discardLocal(s.id,s.seq)
         check(k.current()==null)
         requireFailure{k.start(time(),s.id)}
+        val run=k.start(time())
+        val live=Projection(k)
+        live.advance(run)
+        var km=0
+        for(m in 0..1030 step 5){
+            val f=fix(m)
+            live.advance(k.append(run.id,Op.FIX,time(),f)){text,_->if(text.startsWith("Kilometr 1."))km++}
+        }
+        check(km==1&&live.longestMs==1000L)
+        val before=k.current()!!
+        requireFailure{k.append(run.id,Op.RECOVER,Stamp(1,1,boot+1))}
+        t+=40000
+        val back=k.append(run.id,Op.RECOVER,time(),expected=before.seq)
+        check(back.active==before.active&&back.total==before.total+40000&&back.phase==Phase.PAUSE)
+        val pre=live.measured
+        live.advance(back)
+        println("Granica przerwy w silniku: $pre -> ${live.measured} m")
+        val again=Projection(k)
+        again.advance(back)
+        check(again.measured==live.measured)
+        d.exec("DELETE FROM events WHERE id=? AND n=3",run.id)
+        requireFailure{Projection(k).advance(back)}
+        println("OK 1 komunikat kilometra, przerwa 40 s, sprzeczny UTC, brakujące zdarzenie")
         d.exec("PRAGMA user_version=2")
         requireFailure{journal(d)}
     }

@@ -99,6 +99,7 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
         require(!reboot||op==Op.RECOVER)
         val ms=if(f==null)t.ms else f.ns/1000000
         if(f!=null&&ms<s.last)return@write s
+        require(!reboot||t.utc>=s.utc){"Niespójny zegar po restarcie"}
         val dt=if(reboot)(t.utc-s.utc).coerceAtLeast(0) else ms-s.last
         require(dt>=0)
         require(s.phase==Phase.RUN||op in listOf(Op.RESUME,Op.FINISH,Op.RECOVER))
@@ -117,7 +118,7 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
             Op.GAP->next.copy(gap=true,gaps=s.gaps+1)
             Op.RECOVER->next.copy(gap=true,gaps=s.gaps+1,fixNs=if(reboot)-1 else s.fixNs,epoch=s.epoch+1,phase=Phase.PAUSE)
             Op.PAUSE->next.copy(phase=Phase.PAUSE)
-            Op.RESUME->{require(s.phase==Phase.PAUSE);next.copy(phase=Phase.RUN,gap=false)}
+            Op.RESUME->{require(s.phase==Phase.PAUSE);next.copy(phase=Phase.RUN,gap=false,fixNs=-1)}
             Op.LAP,Op.TICK->next
             Op.FINISH->next.copy(phase=Phase.PENDING)
             Op.START->error("Sesja już istnieje")
@@ -128,6 +129,7 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
         else stored
     }
     // Only the native engine receives the track. Never pass this stream to WebView or sync.
+    internal fun line(id:String,e:Event,p:Event?)=lineV1(owner,id,e,p)
     internal fun replay(id:String,consume:(String)->Unit) {
         val session=state(id)
         var previous:Event?=null
@@ -154,7 +156,7 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
         require(s.seq==seq&&s.phase in listOf(Phase.PENDING,Phase.ACK)&&verified(owner,id,seq))
         if(s.phase==Phase.PENDING){
             db.exec("UPDATE sessions SET body=? WHERE owner=? AND id=?",seal.encrypt(tag(id),s.copy(phase=Phase.ACK).encode()),owner,id)
-            db.exec("DELETE FROM events WHERE id=?",id)
+            // Acknowledging a summary never grants permission to erase the local track.
         }
     }
 }

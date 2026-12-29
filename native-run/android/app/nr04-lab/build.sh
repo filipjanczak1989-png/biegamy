@@ -7,7 +7,8 @@ BT=${BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}
 mkdir -p "$OUT"
 job=$(mktemp -d)
 trap 'rm -rf "$job"' EXIT
-java -cp "$KOTLIN_LIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 17 -classpath "$SDK:$KOTLIN_LIB/kotlin-stdlib.jar" core/*.kt src/main/kotlin/*.kt -d "$job/app.jar"
+source ./engine.sh
+java -cp "$KOTLIN_LIB/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -no-reflect -jvm-target 17 -classpath "$SDK:$KOTLIN_LIB/kotlin-stdlib.jar" core/*.kt "$job"/engine/*.kt src/main/kotlin/*.kt -d "$job/app.jar"
 "$BT/aapt2" link -I "$SDK" --manifest src/main/AndroidManifest.xml --version-code 1 --version-name 0.1-lab -o "$job/base.apk"
 java -cp "${R8_JAR:?R8 8.9.35}" com.android.tools.r8.D8 --min-api 33 --lib "$SDK" --output "$job" "$job/app.jar" "$KOTLIN_LIB/kotlin-stdlib.jar"
 (cd "$job" && zip -q base.apk classes*.dex)

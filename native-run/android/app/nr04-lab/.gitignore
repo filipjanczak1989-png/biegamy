@@ -1,0 +1,5 @@
+deps/
+out/
+*.jks
+*.apk
+*.sqlite*

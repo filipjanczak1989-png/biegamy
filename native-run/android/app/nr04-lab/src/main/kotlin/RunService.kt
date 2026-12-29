@@ -32,6 +32,13 @@ class RunService:Service(),LocationListener {
     private lateinit var journal:Journal
     private lateinit var port:Port
     private var state:State?=null
+    private var projection:Projection?=null
+    private fun project(){
+        val s=state?:return
+        try{
+            projection?.advance(s){text,priority->speaker?.cue(text,priority)}
+        }catch(_:Exception){projection=null}
+    }
     private var speaker:Speaker?=null
     private val boot by lazy{Settings.Global.getInt(contentResolver,Settings.Global.BOOT_COUNT)}
     private fun now()=Stamp(SystemClock.elapsedRealtime(),System.currentTimeMillis(),boot)
@@ -90,11 +97,14 @@ class RunService:Service(),LocationListener {
             db=Storage(this);journal=db!!.journal(PROFILE)
             port=Port(journal,::now,{Screen.visible&&gpsAllowed()&&gpsOn()&&notices()})
             val previous=port.getSessionState()
+            projection=Projection(journal)
+            if(previous!=null&&action=="recoverSession")projection!!.advance(previous)
             state=when{
                 previous!=null&&action=="recoverSession"->port.recoverSession(previous.id,previous.seq)
                 previous==null&&action=="startSession"->port.startSession()
                 else->{Screen.info="Sprawdź stan i wybierz odzyskanie lub nowy start";shutdown();return}
             }
+            project()
             if(state!!.phase==Phase.RUN)listen()
             speaker=runCatching{Speaker(this,worker)}.getOrNull()
             show();worker.post(tick);return
@@ -102,15 +112,16 @@ class RunService:Service(),LocationListener {
         val s=state?:return
         when(action){
             "pauseSession"->if(s.phase==Phase.RUN){
-                unsubscribe();state=port.pauseSession(s.id,s.seq);speaker?.cue("Pauza",3)
+                unsubscribe();state=port.pauseSession(s.id,s.seq)
             }
             "resumeSession"->if(s.phase==Phase.PAUSE&&Screen.visible&&gpsAllowed()&&gpsOn()){
-                state=port.resumeSession(s.id,s.seq);listen();speaker?.cue("Wznawiam",3)
+                state=port.resumeSession(s.id,s.seq);listen()
             }
             "lap"->if(s.phase==Phase.RUN){state=port.lap(s.id,s.seq);speaker?.cue("Okrążenie")}
             "finishSession"->{
                 unsubscribe();state=port.finishSession(s.id,s.seq)
-                Screen.info="Zakończono. ${state!!.points} próbek. Oczekuje na potwierdzenie."
+                project()
+                Screen.info="Zakończono. ${projection?.measured?.toInt()?:"?"} m zmierzone. ${state!!.points} próbek. Oczekuje na potwierdzenie."
                 shutdown();return
             }
             "voice"->{
@@ -132,15 +143,16 @@ class RunService:Service(),LocationListener {
     }
     private fun show(){
         val s=state?:return
+        project()
         val text=when{ s.phase==Phase.PAUSE->"Pauza";s.gap->"Luka GPS";s.points==0->"Szukam GPS";else->"Pomiar GPS" }
-        Screen.info="$text • próbki ${s.points} • luki ${s.gaps} • ${s.active/1000} s aktywne"
+        Screen.info="$text • ${projection?.measured?.toInt()?:"?"} m zmierzone • próbki ${s.points} • luki ${s.gaps} • ${s.active/1000} s aktywne"
         getSystemService(NotificationManager::class.java).notify(4,notice("$text • dotknij, aby sterować"))
     }
     private fun gap(){
         val s=state?:return
         if(!s.gap&&s.phase==Phase.RUN){
             state=journal.append(s.id,Op.GAP,now());show()
-            speaker?.cue("Przerwa sygnału GPS",3)
+
         }
     }
     private val tick=object:Runnable{
@@ -154,7 +166,7 @@ class RunService:Service(),LocationListener {
                     val t=now()
                     if(t.ms-last>=15000)gap()
                     val latest=state!!
-                    if(t.ms-latest.last>=2000)state=journal.append(latest.id,Op.TICK,t)
+                    if(t.ms-latest.last>=2000){state=journal.append(latest.id,Op.TICK,t);project()}
                 }
                 worker.postDelayed(this,2000)
             }
@@ -169,7 +181,7 @@ class RunService:Service(),LocationListener {
             t.ms-p.elapsedRealtimeNanos/1000000 !in 0L..10000L||p.elapsedRealtimeNanos/1000000<s.last)return@safe
         state=journal.append(s.id,Op.FIX,t,Fix(p.elapsedRealtimeNanos,p.time,p.latitude,p.longitude,p.accuracy))
         last=t.ms
-        if(s.gap)speaker?.cue("Wrócił sygnał GPS")
+        project()
         if(s.points%10==0||s.gap)show()
     }
     private fun shutdown(){
