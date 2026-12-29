@@ -11,7 +11,7 @@ Każdy blok kopiujesz w całości do właściwej osoby. Numer do odbioru stoi w 
 
 ## Astra Cloud I, B2B-01
 
-Dokończ spis z `REALITY.md`. Przenieś go na najnowszy numer integracji i przy każdej pozycji użyj jednego z siedmiu stanów z `PODSTAWY.md`. Sprawdź wiersze oznaczone przeze mnie jako „kod”, bo opierają się tylko na lekturze. Potwierdź albo obal: S28, H01, O01 (RD-OFFLINE-01), Q01 są naprawione. Release Doctor powinien brać liczbę prób z `one/convergence/warianty.mjs`, dziś jest ich 63.
+Uruchom Release Doctora na numerze z pola `kandydat`. Twoje `decision3` i `history3` przechodzą u mnie poza jednym wariantem `am-pm`, który jest świadomym kompromisem (`DECYZJE-SPORTOWE.md`, punkt 8). `city3` pokaże dalej wyższy licznik starej bazy, bo korekta publicznego wyniku czeka na decyzję Dyrektora. Z opcją `powtorzenia:'wylacz'` wynik się zgadza. Dołóż kryteria z `RC3.md`. R15 zostaje otwarte.
 
 ## Astra Cloud II, B2B-02
 
@@ -23,7 +23,7 @@ Twoja gałąź 5dc883ed jest włączona. `one/skan/sport.mjs` i kontrakt z `rozs
 
 ## Astra Cloud IV, B2B-04
 
-Niezależny werdykt dla numeru z pola `kandydat`. Ponowny odbiór RC2-01 do RC2-07, RC2-12, S28 i RD-OFFLINE-01 własnymi próbami, a nie moimi testami. Zmieniły się napisy: „Aktualizuj” to teraz „Aktualizuj teraz”, pola daty mają widoczne pole polskie, a pod nim ukryte `input[type=date]`. Przy ostrzeżeniu o życiu plan nie wraca przy następnym pytaniu.
+Niezależny werdykt dla numeru z pola `kandydat`, wersja 1.3.6. Zacznij od własnych pytań do V-01, V-02, V-03, V-04, V.1 i RC1-DUP, a nie od moich testów. Kryteria Reality Check III z polami do odhaczenia: `RC3.md`. Zmieniło się zachowanie, na które czekają Twoje próby: po sygnale kryzysowym samo „Wracam do treningu” nie otwiera planu, wystarcza „Jestem po rozmowie, wracam do treningu”. Przyciski pliku nazywają się „Dodaj bieg z pliku do dziennika” i „Tylko przeanalizuj plik”. Próg półmaratonu 21 097 m jest świadomą decyzją (`DECYZJE-SPORTOWE.md`, punkt 3).
 
 ## Astra Lokalna, B2B-05
 

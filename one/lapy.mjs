@@ -286,6 +286,18 @@ export function czytajTcx(b){
   return czytajGpx(gpx)
 }
 
+// Bieg z pliku FIT bez planu. Tętno, moc i kadencja nie wychodzą z przeglądarki, więc serwer ich nie przyjmie. Czas w ruchu zna stoper zegarka.
+export const bezPomiarow=lapy=>lapy.map(w=>[...w.slice(0,4),null,null,null,null,null])
+export function podsumujFit(lapy){
+  sprawdzLapy(lapy)
+  sprawdz(lapy.every(w=>w.length===9&&w.slice(4).every(n=>n===null)),'Plik zawiera pomiary, których tu nie zapisujemy.')
+  const utc=Date.UTC(1989,11,31)+lapy[0][0]*1000
+  const ms=(lapy.at(-1)[0]-lapy[0][0])*1000+lapy.at(-1)[1],cm=lapy.reduce((a,w)=>a+(w[3]??0),0)
+  const metry=Math.round(cm/100),czas=Math.round(ms/1000)
+  sprawdz(utc>=Date.UTC(2000,0,1)&&metry>0&&metry<=10000000&&czas>0&&czas<=172800,'Sprawdź początek, dystans i czas biegu.')
+  const ruch=lapy.every(w=>w[2]!==null)?Math.min(czas,Math.round(lapy.reduce((a,w)=>a+w[2],0)/1000)):null
+  return {utc,metry,czas,cm,ms,lukaMs:Math.max(0,ms-lapy.reduce((a,w)=>a+w[1],0)),ruch}
+}
 export function podsumujGpx(lapy){
   sprawdzLapy(lapy,true)
   sprawdz(lapy.every(w=>w[2]===null&&w[3]>0&&w.slice(4).every(n=>n===null)),'GPX wymaga segmentów bez danych stopera.')

@@ -690,7 +690,16 @@ async function wykonaj(akcja){
   if(skroty)skroty.inert=true
   const nr=generacja
   let przerysowany=false
-  const zmiany=lokalny?null:new MutationObserver(l=>{przerysowany||=l.some(z=>z.removedNodes.length>0)})
+  // Nieudany odczyt nowej zakładki usuwa ukryty ekran roboczy. To nie jest utrata tego, co człowiek widzi (Astra Lokalna, a1628ad6).
+  const widoczny=root.pf&&root.querySelector(':scope > .pf-screen:not([hidden])')
+  const zmiany=lokalny?null:new MutationObserver(lista=>{
+    for(const z of lista){
+      if(!z.removedNodes.length)continue
+      if(widoczny&&widoczny.parentNode===root&&!widoczny.hidden&&z.target===root&&
+        [...z.removedNodes].every(n=>n.nodeType===1&&n.matches('.pf-screen[hidden]')))continue
+      przerysowany=true
+    }
+  })
   zmiany?.observe(root,{childList:true,subtree:true})
   try{
     const komunikat=await akcja()
