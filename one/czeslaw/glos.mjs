@@ -7,7 +7,8 @@ import {IMIE,ODMIANA} from './tozsamosc.mjs'
 import {createHash} from 'node:crypto'
 import {alarm,bezPrzenosni,bezZaprzeczen,oCiele,oSlowie} from './alarmy.mjs'
 import {oObjaw} from './odzew.mjs'
-import {plaski,km,dni,robi,naDzien,opisWpisu} from './lokalne.mjs'
+import {plaski,km,dni,robi,naDzien} from './lokalne.mjs'
+import {opisWpisu} from './tempo.mjs'
 
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const wymien=(l,max=4)=>l.slice(0,max).join(', ')+(l.length>max?' i jeszcze '+(l.length-max):'')

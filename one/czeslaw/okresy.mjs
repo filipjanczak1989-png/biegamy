@@ -2,6 +2,7 @@
 // raport dziennika dla dokładnie tych dni. Wcześniej okres zgadywała każda reguła z osobna i „ostatnie 7 dni” bywało tygodniem, miesiącem albo ostatnim
 // biegiem (Reality Check VI, 29.12.2026). Tutaj nie ma zdań na pamięć: nowy sposób nazwania okresu dopisuje się w jednym miejscu.
 import {plaski,km,czas,dni,przesun} from './lokalne.mjs'
+import {podstawaTempa,bezPodstawy,O_TEMPO,O_POSTOJE,zdanieOTempieOkresu,zdanieOPostojachOkresu} from './tempo.mjs'
 
 const MIESIACE=['stycz','lut','mar[cz]','kwie[ct]','maj','czerw','lip[ci]','sierp','wrzes','pazdz','listop','grud'],MSC='('+MIESIACE.map(m=>m+'[a-z]*').join('|')+')'
 const DOPELNIACZ=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia']
@@ -89,8 +90,25 @@ export const miara=t=>MIARY.find(([,w])=>w.test(t))?.[0]??null
 const MAJA_REGULE=(o,co)=>o.typ==='dzien'||(o.typ==='miesiac'||o.typ==='rok'&&o.trwa||o.typ==='tydzien'&&o.ile===0||o.otwarty)&&['km','liczba','calosc'].includes(co)
 const ZAMKNIETE=/^(?:\w+ )?czy\b|\bprzekroczy|\bjuz\b|\b\d+ ?(?:km|kilometr)/
 // Pytanie o okres: pełne albo dopytanie do poprzedniego. przed: {od,do,typ,miara} z tej samej rozmowy.
+// miara 'tempo' niesie podstawę w nazwie: 'tempo-ruch', 'tempo-calosc' albo samo 'tempo', gdy pytanie jej nie nazywa. Dzięki temu „a z poprzedniego?”
+// pamięta, o które tempo chodziło. Słowa o postojach schodzą ze zdania przed rozpoznaniem okresu, bo „nie licząc postojów” to nie przeczenie,
+// a „od startu do mety” to nie pytanie o start (RC8-01).
+const JAKIE_TEMPO=/\bsredni\w* temp|\btemp\w* sredni|\b(?:w jakim|jakim|jakie|jaki|podaj|powiedz|ile)\b/
 export function pytanieOOkres(tekst,dzis,przed=null){
-  const t=plaski(tekst).replace(/[?!,;]/g,' ').replace(/\s+/g,' ').trim(),slow=t.split(' ').length
+  const t0=plaski(tekst).replace(/[?!,;]/g,' ').replace(/\s+/g,' ').trim(),pod=podstawaTempa(t0),oTempo=O_TEMPO.test(t0),postoje=O_POSTOJE.test(t0)&&!oTempo,byloTempo=/^tempo|^postoje$/.test(przed?.miara??'')
+  if(!oTempo&&!postoje&&!(byloTempo&&(pod||/\bsredni/.test(t0))))return okresZPytania(t0,dzis,przed)
+  const t=bezPodstawy(t0),slow=t0.split(' ').length,ile=postoje?'postoje':'tempo'+(pod?'-'+pod:'')
+  if(PRZYSZLE.test(t)||INNE.test(t)||ZAMKNIETE.test(t)||POROWNAJ.test(t)||/\bbieg\w* temp|\btempow/.test(t))return null
+  const okres=znajdzOkres(t,dzis)
+  if(okres&&okres.typ!=='dzien'&&(postoje||oTempo&&(pod||JAKIE_TEMPO.test(t0))))return {...okres,miara:ile}
+  // „Tempo ostatniego biegu” to pytanie o jeden wpis, także zaraz po rozmowie o tygodniu.
+  if(!byloTempo||okres?.typ==='dzien'||slow>8||/\bostatni\w* (?:\w+ )?(?:bieg|trening|wpis)|\b(?:bieg|trening)\w* ostatni|\bostatnio\b|\bwczoraj|\bdzis\w*/.test(t))return null
+  // Dopytanie do odpowiedzi o tempo okresu: „a bez postojów?”, „a całkowite?”, „jak wygląda średnia z całego tygodnia?”.
+  const ten=okres??(/\btydzien|\btygodni/.test(t)&&!/\b(?:tydzien|tygodni\w*) (?:temu|wczesniej)/.test(t)?znajdzOkres('ten tydzien',dzis):{od:przed.od,do:przed.do,typ:przed.typ,trwa:przed.trwa,ile:przed.ile,dni:przed.dni})
+  return ten?{...ten,miara:postoje?'postoje':pod?'tempo-'+pod:przed.miara==='postoje'?'tempo':przed.miara,zRozmowy:true}:null
+}
+function okresZPytania(t,dzis,przed){
+  const slow=t.split(' ').length
   if(PRZYSZLE.test(t)||INNE.test(t)||ZAMKNIETE.test(t)&&!POROWNAJ.test(t))return null
   if(POROWNAJ.test(t)){
     const c=t.split(/ (?:z|ze|niz|wobec|do) (?=\S)/),a=znajdzOkres(c[0],dzis)
@@ -135,7 +153,6 @@ function nazwa(x,dzis){
   const z=wDzien(x.od,x.do)
   return z[0].toUpperCase()+z.slice(1)
 }
-const tempo=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'/km'
 // d: odczyty Wiesława. Odpowiedź zaczyna się od tego, o co człowiek pytał.
 export async function odpowiedzOOkresie(d,p){
   const czytaj=async x=>(await d('zakres',x.od+'/'+x.do)),r=await czytaj(p)
@@ -151,7 +168,8 @@ export async function odpowiedzOOkresie(d,p){
   if(p.miara==='srednia')return 'Średnio '+dokladnie(Math.round(m/4))+' tygodniowo. Liczę cztery ostatnie pełne tygodnie, '+wDzien(p.od,p.do)+': '+biegow(n)+', '+dokladnie(m)+'.'
   const naj=o.najdluzszy?dokladnie(o.najdluzszy.metry)+(dni(p.od,p.do)<7?' '+W_DNIU[dzienTyg(o.najdluzszy.dzien)]:', '+dataSlownie(o.najdluzszy.dzien)):null
   if(p.miara==='najdluzszy')return gdzie+': najdłuższy bieg to '+naj+'.'
-  if(p.miara==='tempo')return s&&m>=100?gdzie+': średnie tempo '+tempo(Math.round(s/(m/1000)))+' z '+odmiana(n,'biegu','biegów','biegów')+', '+dokladnie(m)+'.':null
+  if(p.miara==='postoje')return zdanieOPostojachOkresu(o,gdzie)
+  if(/^tempo/.test(p.miara))return zdanieOTempieOkresu(o,gdzie,p.miara.split('-')[1]??null)
   if(p.miara==='czas')return s?gdzie+': '+czas(s)+' biegania, '+biegow(n)+' i '+dokladnie(m)+'.':null
   if(p.miara==='liczba')return gdzie+': '+biegow(n)+', razem '+dokladnie(m)+'.'
   if(p.miara==='km')return gdzie+': '+dokladnie(m)+', '+biegow(n)+'.'

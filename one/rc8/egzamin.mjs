@@ -18,7 +18,7 @@ export function tempaZOdpowiedzi(tresc){
   while(m=wzor.exec(tresc)){
     const za=tresc.slice(wzor.lastIndex).split(/[.,;(]/)[0],przed=tresc.slice(Math.max(koniec,tresc.lastIndexOf('. ',m.index)+1),m.index)
     const ost=(t,r)=>{let i=-1,x;const g=new RegExp(r.source,'gi');while(x=g.exec(t))i=x.index;return i}
-    const podstawa=RUCH.test(za)?'ruch':CALOSC.test(za)?'calosc':ost(przed,RUCH)>ost(przed,CALOSC)?'ruch':ost(przed,CALOSC)>-1?'calosc':/tak samo|bez postojów i z postojami/i.test(za+przed)?'obie':'brak'
+    const podstawa=RUCH.test(za)?'ruch':CALOSC.test(za)?'calosc':ost(przed,RUCH)>ost(przed,CALOSC)?'ruch':ost(przed,CALOSC)>-1?'calosc':/tak samo/i.test(tresc.slice(wzor.lastIndex).split(/\.(?:\s|$)/)[0])?'obie':'brak'
     w.push({tempo:m[1],podstawa})
     koniec=wzor.lastIndex
   }
@@ -95,7 +95,7 @@ PRZYPADKI.D=async(t,z)=>{
 const bezPomiaru=ruch=>async(t,z)=>{
   const [,a]=await scena(t),w={metry:8000,czas:2700},o=oczekiwane([w])
   await a.bieg('2026-12-22',8000,2700,ruch)
-  await seria(a,z,[['Jakie było tempo w ruchu ostatniego biegu?',{pyta:'ruch',...o}],[P2,{pyta:'calosc',...o}],[P1,{pyta:'ruch',...o}],['Jakim tempem biegłam wczoraj?',{pyta:null,...o}]])
+  await seria(a,z,[['Jakie było tempo w ruchu ostatniego biegu?',{pyta:'ruch',...o}],[P2,{pyta:'calosc',...o}],[P1,{pyta:'ruch',...o}],['Jakim tempem biegłam wczoraj?',{tempo:false,ma:[/8 km, 45:00, 5:38\/km/],bez:[/w ruchu/]}]])
 }
 PRZYPADKI.E=bezPomiaru(undefined)
 PRZYPADKI.F=bezPomiaru(0)
@@ -182,7 +182,7 @@ PRZYPADKI.R=async(t,z)=>{
   z('dziennik: bieg z zegarka ma oba czasy',JSON.stringify((await o.wpisy()).map(w=>w.slice(2))),{tempo:false,ma:[/^\[\[10000,3300,3000,"intervals"\]\]$/]})
   await o.bieg(new Date(Date.now()-3*3600000).toISOString(),5000,1650)
   const r=await s.ok('raportOkresu',{rodzaj:'zakres',od,do:dzis},ola)
-  z('raport okresu: zegarek i wpis ręczny, sumy do obu temp',JSON.stringify(r.okres.tempo??null),{tempo:false,ma:[/"biegow":2,"metry":15000,"czas":4950/,/"wRuchu":\{"biegow":1,"metry":10000,"sekundy":3000\}/]})
+  z('raport okresu: zegarek i wpis ręczny, sumy do obu temp',JSON.stringify(r.okres.tempo??null),{tempo:false,ma:[/"biegow":2,"metry":15000,"czas":4950/,/"wRuchu":\{"biegow":1,"metry":10000,"czas":3300,"sekundy":3000\}/]})
 }
 PRZYPADKI.S=async(t,z)=>{
   const [,a]=await scena(t),w={metry:7315,czas:2400,ruch:2300}
