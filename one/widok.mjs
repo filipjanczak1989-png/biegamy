@@ -48,7 +48,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     root.zapamietajWidok?.(()=>otworzZ(t,kto,opcje))
     return otworzZ(t,kto,{...opcje,...dodatek})
   }
-  const dalej=()=>otworz(przed)
+  let odswiezSekcje
+  const dalej=()=>odswiezSekcje?odswiezSekcje():otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
   if(!root.pf)przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':root.pf?'Dzisiaj':'Wróć do tygodnia',pokaz)
@@ -98,7 +99,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }},cel)
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja,powrot})
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
-    const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
+    const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api,poWczytaniu:f=>{odswiezSekcje=f}}
     if(typ==='Poranny przegląd')return m.widokPrzegladu(n,idz,{wiadomosci:beta})
     return typ==='Zespół'?m.widokZespolu(n,idz,pozycja):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
   }

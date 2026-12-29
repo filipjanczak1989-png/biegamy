@@ -430,7 +430,7 @@ export function wierszeRaportu(r,x,{el}){
 }
 export function podstawaPrognozy(z){
   const skad=({zawody:'zawody',dziennik:'dziennik treningów',wpisany:'wpis ręczny'})[z.skad]??'źródło nieoznaczone'
-  return 'Podstawa prognozy · '+z.dystans+' w '+czas(z.czas)+' · '+skad+' · '+(z.dzien?dzienZRokiem(z.dzien):'bez daty')
+  return 'Podstawa prognozy · '+z.dystans+' w '+czas(z.czas)+' · '+skad+' · '+(z.dzien?dzienPl(z.dzien)+' '+z.dzien.slice(0,4):'bez daty')
 }
 export function opisKopii(jednostki,procent){
   const suma=l=>{
@@ -473,9 +473,9 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
   const ustaw=()=>{
     const dwa=okres.value==='porownaj',zakres=dwa||okres.value==='sezon'
     dodatkowe.hidden=!zakres
-    odB.parentElement.hidden=doB.parentElement.hidden=!dwa
-    data.parentElement.firstChild.textContent=zakres?'Początek okresu':+okres.value?'Ostatni dzień':'Dzień z tego okresu'
-    koniecSezonu.parentElement.firstChild.textContent=dwa?'Koniec pierwszego okresu':'Koniec sezonu'
+    odB.closest('label').hidden=doB.closest('label').hidden=!dwa
+    data.closest('label').firstChild.textContent=zakres?'Początek okresu':+okres.value?'Ostatni dzień':'Dzień z tego okresu'
+    koniecSezonu.closest('label').firstChild.textContent=dwa?'Koniec pierwszego okresu':'Koniec sezonu'
   }
   okres.addEventListener('change',ustaw)
   ustaw()
@@ -496,13 +496,13 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
       const tabela=el(el(wynikRaportu,'div','','kalendarz-zespolu'),'table')
       el(tabela,'caption','Porównanie okresów · sumy za wybrane dni')
       const h=el(el(tabela,'thead'),'tr'),b=el(tabela,'tbody')
-      for(const n of ['Miara',od+' – '+koniec,odB.value+' – '+doB.value])el(h,'th',n).scope='col'
+      for(const n of ['Miara',dzienZRokiem(od)+' – '+dzienZRokiem(koniec),dzienZRokiem(odB.value)+' – '+dzienZRokiem(doB.value)])el(h,'th',n).scope='col'
       const para=(n,f)=>{const r=el(b,'tr');el(r,'th',n).scope='row';for(const a of [x,y])el(r,'td',f(a))}
       para('Wykonane jednostki',a=>a.plan.wykonane+' z '+a.plan.jednostek)
       para('Dystans w wykonanych',a=>a.plan.dystans.plan?procentMiary(a.plan.dystans):'Brak danych')
       for(const [k,n] of Object.entries(GRUPY))para(n,a=>{const g=a.grupy[k];return g.ile?[g.ile+' ×',g.metry?km(g.metry):'',czas(g.czas)].filter(Boolean).join(' · '):'Bez treningów'})
     }
-    el(wynikRaportu,'h3',(y?'Szczegóły pierwszego okresu · ':'')+od+' – '+koniec)
+    el(wynikRaportu,'h3',(y?'Szczegóły pierwszego okresu · ':'')+dzienPl(od)+' '+od.slice(0,4)+' – '+dzienPl(koniec)+' '+koniec.slice(0,4))
     wierszeRaportu(wynikRaportu,x,{el})
     if(!cel){
       const suma=Object.values(x.grupy).reduce((n,g)=>n+g.ile,0),b=x.grupy.bieg

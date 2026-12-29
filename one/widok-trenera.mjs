@@ -76,7 +76,7 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
   przycisk(el(root,'div','','wiersz'),'Zespół',()=>otworz('Zespół',null))
 }
 
-export async function widokZespolu({root,el,przycisk,lista,api},otworz,pozycja={}){
+export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otworz,pozycja={}){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
   let {grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
@@ -131,7 +131,7 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz,pozycja={
       for(const s of a.sygnaly){const w=el(b,'p',SYGNALY[s.rodzaj](s));w.dataset.sygnal=s.rodzaj}
       if(a.tydzien){
         const t=a.tydzien.plan
-        el(b,'p',t.jednostek?'Plan tygodnia · wykonane '+t.wykonane+' z '+t.jednostek+(t.brakDanych?' · bez danych '+t.brakDanych:'')+(t.niewykonane?' · niewykonane '+t.niewykonane:'')+(t.przedNami?' · przed nami '+t.przedNami:''):'W tym tygodniu nie ma planu.')
+        el(b,'p',t.jednostek?'Jednostki tygodnia · wykonane '+t.wykonane+' z '+t.jednostek+(t.brakDanych?' · bez danych '+t.brakDanych:'')+(t.niewykonane?' · niewykonane '+t.niewykonane:'')+(t.przedNami?' · przed nami '+t.przedNami:''):'W tym tygodniu nie ma planu.')
         porownanie(b,a.tydzien.grupy,{el})
       }
       const o=[a.start?'Start '+dzienPl(a.start.dzien)+' · '+a.start.nazwa:'',a.kontakt?'Ostatni kontakt '+dzienPl(a.kontakt):'Bez zapisanego kontaktu'].filter(Boolean)
@@ -165,7 +165,7 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz,pozycja={
       const tab=el(por,'table')
       el(tab,'caption','Bieżąca strona zespołu · '+dzienPl(p.od)+' – '+dzienPl(p.do))
       const nag=el(el(tab,'thead'),'tr')
-      for(const nazwa of ['Osoba','Wykonane / plan','Brak danych','Sygnały'])el(nag,'th',nazwa).scope='col'
+      for(const nazwa of ['Osoba','Jednostki · wykonane / plan','Brak danych','Sygnały'])el(nag,'th',nazwa).scope='col'
       const body=el(tab,'tbody')
       for(const [i,a] of p.osoby.entries()){
         const w=el(body,'tr'),plan=a.tydzien?.plan,karta=spis.children[i]
@@ -188,9 +188,13 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz,pozycja={
     }
   }
   await pokaz()
+  poWczytaniu?.(async()=>{
+    await pokaz()
+    if(kz.isConnected&&kz.odswiez)await kz.odswiez()
+  })
 }
 
-export async function widokWarsztatu({root,el,przycisk,lista,api}){
+export async function widokWarsztatu({root,el,przycisk,lista,api,poWczytaniu}){
   el(root,'p','Szkice i szablony widzisz tylko Ty. Zawodnik zobaczy trening dopiero, gdy zatwierdzisz plan dla niego.')
   const miejsce=el(root,'div')
   let typy=[],zespol={wszyscy:[],grupy:[]}
@@ -404,9 +408,10 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
     })
   }
   await spis()
+  poWczytaniu?.(spis)
 }
 
-export async function widokNotatek(cel,{root,el,przycisk,lista,api}){
+export async function widokNotatek(cel,{root,el,przycisk,lista,api,poWczytaniu}){
   const miejsce=el(root,'div')
   async function pokaz(){
     const n=await api('notatkiTrenera',{cel}),b=await api('blokiPlanu',{cel})
@@ -486,7 +491,7 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api}){
       przycisk(d,'Usuń notatkę',()=>zmien('usunNotatke',{id:x.id,wersja:x.wersja},'Usunięto notatkę.'))
     }
     filtr.onchange()
-    if(!n.notatki.length)el(miejsce,'p','Nie ma jeszcze notatek.')
+
     el(miejsce,'h2','Grupy')
     for(const g of n.grupy)przycisk(miejsce,'Usuń z grupy · '+g,()=>zmien('ustawGrupe',{grupa:g,nalezy:false},'Usunięto z grupy.'))
     const r=el(miejsce,'div','','wiersz'),grupa=poleW(r,el)('Dodaj do grupy','text',{maxLength:40}),podpowiedzi=el(r,'datalist')
@@ -496,6 +501,7 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api}){
     przycisk(r,'Zapisz grupę',()=>grupa.value.trim()?zmien('ustawGrupe',{grupa:grupa.value.trim(),nalezy:true},'Dodano do grupy.'):'Podaj nazwę grupy.')
   }
   await pokaz()
+  poWczytaniu?.(pokaz)
 }
 export function blokiLista(root,bloki,{el},wiecej=()=>{}){
   for(const x of bloki){

@@ -90,7 +90,8 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
           }
           szczegoly.hidden=true
           p.focus()
-          return 'Wczytano wykonanie i plan.'
+          const info=el(n,'span','Wczytano pomiary','sig-ukryte')
+          info.setAttribute('role','status')
         })
         szczegoly.setAttribute('aria-label','Pokaż pomiary · '+a.nazwa)
       }
@@ -122,4 +123,5 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
     }
   }
   await pokaz()
+  root.odswiez=pokaz
 }
