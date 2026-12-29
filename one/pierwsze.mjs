@@ -176,6 +176,19 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    for(const pole of [czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',poczatek)
    poczatek()
    czasStartu.lang='pl-PL'
+   // Natywny zegar zależy od systemu. W trybie 12 h użyj jawnej maski 24 h.
+   if(new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions().hour12){
+     czasStartu.type='text'
+     czasStartu.inputMode='numeric'
+     czasStartu.maxLength=5
+     czasStartu.placeholder='GG:MM'
+     czasStartu.pattern='([01][0-9]|2[0-3]):[0-5][0-9]'
+     czasStartu.title='Godzina od 00:00 do 23:59'
+     czasStartu.addEventListener('input',()=>{
+       const v=czasStartu.value
+       if(/^\d{3,4}$/.test(v))czasStartu.value=v.slice(0,2)+':'+v.slice(2)
+     })
+   }
    const zegar=el(czasStartu.parentElement,'small')
    const pokazCzas=()=>{zegar.textContent=czasStartu.value?'Polska · '+czasStartu.value:'Czas w Polsce'}
    for(const pole of [czasStartu,czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',pokazCzas)
@@ -418,18 +431,35 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    void odprawa(boczny,api,przycisk,sekcja,{jednostka:akcja==='Otwórz trening'?tytul:null})
    const tydz=btn(boczny,'',()=>idz(PLAN),'pf-week')
    const m=a.metry.reduce((s,v)=>s+v,0)
-   if((ruch||poczatek)&&!m&&!a.cel){
-     el(tydz,'small',ruch?'Ostatnia aktywność':'Twój tydzień')
-     el(tydz,'strong',ruch?czas(w.czas):'Kalendarz')
-     el(tydz,'span',ruch?' · '+dzienPl(w.dzien):' · wybierz dzień')
+   const grupy=Object.entries(tr?.tydzien?.grupy??{}).filter(([,g])=>g.czas>0)
+   const lacznie=grupy.reduce((s,[,g])=>s+g.czas,0)
+   if(lacznie&&(ruch||!m)){
+     el(tydz,'small','Ten tydzień · czas w ruchu')
+     el(tydz,'strong',czas(lacznie))
+     el(tydz,'span',' · liczba treningów: '+grupy.reduce((s,[,g])=>s+g.ile,0))
+   }else if(poczatek&&!m){
+     el(tydz,'small','Twój tydzień')
+     el(tydz,'strong','Kalendarz')
+     el(tydz,'span',' · wybierz dzień')
    }else{
-   el(tydz,'small','Ten tydzień · bieganie')
-   el(tydz,'strong',km(m))
-   if(poczatek&&!a.wersjaCelu)el(tydz,'span',' · Twój pierwszy tydzień')
-   else if(a.cel){
-     el(tydz,'span',' z '+km(a.cel))
-     const pr=el(tydz,'progress');pr.max=a.cel;pr.value=Math.min(m,a.cel);pr.setAttribute('aria-label','Cel tygodniowy')
-   }else el(tydz,'span',' · otwórz kalendarz')
+     el(tydz,'small','Ten tydzień · bieganie')
+     el(tydz,'strong',km(m))
+     if(a.cel){
+       el(tydz,'span',' z '+km(a.cel))
+       const pr=el(tydz,'progress');pr.max=a.cel;pr.value=Math.min(m,a.cel);pr.setAttribute('aria-label','Cel tygodniowy')
+     }else el(tydz,'span',' · otwórz kalendarz')
+   }
+   if(lacznie){
+     const pas=el(tydz,'span','','dr-czas')
+     for(const [typ,g] of grupy){
+       const wiersz=el(pas,'span')
+       const nazwa=({bieg:'Bieg',rower:'Rower',sila:'Siła',inne:'Inny ruch'})[typ]??'Inny ruch'
+       el(wiersz,'span',nazwa)
+       const pr=el(wiersz,'meter')
+       pr.max=lacznie;pr.value=g.czas;pr.setAttribute('aria-label',nazwa+' · udział w czasie ruchu')
+       pr.setAttribute('aria-valuetext',czas(g.czas))
+       el(wiersz,'span',czas(g.czas))
+     }
    }
    if(!poczatek&&celKm)widok.append(celKm)
    const dol=el(widok,'div','','pf-row')
