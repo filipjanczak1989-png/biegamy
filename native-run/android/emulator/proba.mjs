@@ -38,7 +38,8 @@ try{
   zapisz('aplikacja nie prosi o internet, mikrofon ani lokalizację w tle',!/INTERNET|RECORD_AUDIO|ACCESS_BACKGROUND_LOCATION/.test((sh('dumpsys','package',P).match(/requested permissions:[\s\S]*?install permissions:/)??[''])[0]))
   for(const z of ['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS'])sh('pm','grant',P,'android.permission.'+z)
   sh('settings','put','secure','location_mode','3');sh('svc','power','stayon','false');sh('settings','put','system','screen_off_timeout','600000')
-  sh('logcat','-c');sh('am','start','-W','-n',P+'/.Ekran');await spij(6000);zdjecie('1-start')
+  sh('logcat','-c');console.log(sh('am','start','-W','-n',P+'/.Ekran').trim());await spij(6000);zdjecie('1-start')
+  zapisz('ekran aplikacji jest na wierzchu',new RegExp('topResumedActivity.*'+P).test(spokojnie('dumpsys','activity','activities')))
   zapisz('ekran nie zaczyna pomiaru sam',pliki().length===0)
   if(!await dotknij('Rozpocznij spacer'))throw Error('nie widać przycisku startu')
   await spij(1500);zdjecie('2-pytanie')
@@ -93,7 +94,7 @@ try{
   // Co widać na ekranie i co powiedział system. Bez zdjęcia, bo log czyta się bez pobierania plików.
   spokojnie('uiautomator','dump','/sdcard/ui.xml')
   console.log('EKRAN '+[...spokojnie('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>['text','content-desc','class','package'].map(k=>(new RegExp(' '+k+'="([^"]*)"').exec(n[0])??[])[1]).filter(Boolean).join('|')).join('\n      '))
-  console.log(spokojnie('logcat','-d').split('\n').filter(w=>/NativeRun|AndroidRuntime: (?:FATAL|java|\s+at)|ActivityManager.*(?:biegamy|ANR)|chromium|cr_|WebView/.test(w)).slice(-60).join('\n'))
+  console.log(spokojnie('logcat','-d').split('\n').filter(w=>/NativeRun|E AndroidRuntime|(?:ActivityManager|ActivityTaskManager).*(?:biegamy|ANR)/.test(w)).slice(-60).join('\n'))
 }
 idzie=false;await karm
 writeFileSync(join(wyniki,'proba.json'),JSON.stringify(l,null,2))
