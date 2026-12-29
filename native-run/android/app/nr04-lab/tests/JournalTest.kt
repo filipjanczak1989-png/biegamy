@@ -130,6 +130,25 @@ fun main(args:Array<String>){
         }
         check(saved.seq<3001)
     }
+    Jdbc(path).use{d->
+        val k=journal(d)
+        val s=k.current()!!
+        k.discardLocal(s.id,s.seq)
+        check(k.current()==null)
+        requireFailure{k.start(time(),s.id)}
+        d.exec("PRAGMA user_version=2")
+        requireFailure{journal(d)}
+    }
+    var frame=false
+    var commands=0
+    val most=Most1({frame}){_,_->commands++;mapOf("stan" to "trwa")}
+    val req=mapOf("v" to 1,"typ" to "start","rodzaj" to "Spokojny bieg","plan" to null)
+    check(most.call(req)["ok"]==false)
+    frame=true
+    for(invalid in listOf(req+("v" to 2),req+("typ" to "eval"),req+("plan" to "skrypt"),
+        req+("wlasciciel" to "X"),req+("sesja" to "x")))check(most.call(invalid)["ok"]==false)
+    check(most.call(req)["ok"]==true&&commands==1)
+    println("OK wycofanie, przyszła wersja, odmowa obcej ramki, właściciela, URL lub nieznanej operacji")
     val q=Cues()
     q.offer("stare",5,100);q.offer("B",2,500);q.offer("A",3,300)
     check(q.take(100)=="A");q.clear();check(q.take(101)==null)

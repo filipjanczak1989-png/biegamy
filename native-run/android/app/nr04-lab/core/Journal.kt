@@ -43,9 +43,12 @@ data class Event(val seq:Long,val op:Op,val stamp:Stamp,val active:Long,val epoc
 class Journal(private val db:Db,private val seal:Seal,private val owner:String) {
     init {
         require(owner.matches(Regex("[a-f0-9]{64}")))
+        require(db.rows("PRAGMA user_version").single().single().toInt() in 0..1)
+        db.exec("CREATE TABLE IF NOT EXISTS removed(id TEXT PRIMARY KEY)")
         db.exec("CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,owner TEXT NOT NULL,body TEXT NOT NULL)")
         db.exec("CREATE TABLE IF NOT EXISTS events(id TEXT NOT NULL,n INTEGER NOT NULL,body TEXT NOT NULL,PRIMARY KEY(id,n))")
         db.exec("CREATE TABLE IF NOT EXISTS running(slot INTEGER PRIMARY KEY CHECK(slot=1),id TEXT NOT NULL)")
+        if(db.rows("PRAGMA user_version").single()[0]=="0")db.exec("PRAGMA user_version=1")
     }
     private fun tag(id:String,n:Long=0)="nr04/1/$owner/$id/$n"
     fun state(id:String):State {
@@ -71,6 +74,7 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
     }
     fun start(t:Stamp,id:String=UUID.randomUUID().toString()):State=db.write {
         require(UUID.fromString(id).toString()==id)
+        require(db.rows("SELECT id FROM removed WHERE id=?",id).isEmpty())
         db.exec("INSERT INTO running VALUES(1,?)",id)
         save(State(id,1,Phase.RUN,t.ms,0,-1,0,0,false,0,t.boot,t.utc,0),Op.START,t,null)
     }
@@ -136,6 +140,14 @@ class Journal(private val db:Db,private val seal:Seal,private val owner:String) 
                 n=e.seq
             }
         }
+    }
+    fun discardLocal(id:String,expected:Long)=db.write {
+        val s=state(id)
+        require(s.seq==expected&&s.phase!=Phase.ACK)
+        db.exec("INSERT INTO removed VALUES(?)",id)
+        db.exec("DELETE FROM running WHERE id=?",id)
+        db.exec("DELETE FROM events WHERE id=?",id)
+        db.exec("DELETE FROM sessions WHERE id=? AND owner=?",id,owner)
     }
     fun ack(id:String,seq:Long,verified:(String,String,Long)->Boolean)=db.write {
         val s=state(id)

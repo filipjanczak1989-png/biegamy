@@ -5,6 +5,7 @@ import android.app.*
 import android.content.*
 import android.os.*
 import android.widget.*
+import android.provider.Settings
 
 class Lab:Activity(){
     private lateinit var status:TextView
@@ -44,7 +45,32 @@ class Lab:Activity(){
                 }catch(_:Exception){Screen.info="Android odmówił operacji"}
             }
         }
+        button("Zakończ przerwany trening bez GPS"){resolve(false)}
+        button("Usuń przerwany trening"){resolve(true)}
         button("Stan lokalny"){inspect()}
+    }
+    private fun resolve(remove:Boolean){
+        if(Screen.service)return
+        AlertDialog.Builder(this).setMessage(if(remove)"Usunąć nieodwracalnie przerwany trening?" else "Zakończyć i zachować lokalnie?")
+            .setNegativeButton("Anuluj",null).setPositiveButton("Potwierdzam"){_,_->
+                if(!Screen.service&&Screen.visible)Thread{
+                    Screen.info=runCatching{
+                        val db=Storage(applicationContext)
+                        try{
+                            val j=db.journal(PROFILE)
+                            val s=j.current()?:error("Brak")
+                            check(!Screen.service&&Screen.visible)
+                            if(remove)j.discardLocal(s.id,s.seq) else {
+                                val stamp=Stamp(SystemClock.elapsedRealtime(),System.currentTimeMillis(),
+                                    Settings.Global.getInt(contentResolver,Settings.Global.BOOT_COUNT))
+                                val r=j.append(s.id,Op.RECOVER,stamp,expected=s.seq)
+                                j.append(s.id,Op.FINISH,stamp,expected=r.seq)
+                            }
+                            if(remove)"Usunięto" else "Zapisano lokalnie"
+                        }finally{db.close()}
+                    }.getOrDefault("Sprawdź stan lokalny. Nie potwierdzono operacji.")
+                }.start()
+            }.show()
     }
     private fun inspect(){
         if(Screen.service)return
