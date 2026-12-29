@@ -8,11 +8,19 @@ const trening={'Kalendarz':PLAN,Historia:HIST,Analiza:'Forma i analiza','Cele i 
 const profil=['Profil','Profil sportowy','Odznaki','Sprzęt','Ból i dyskomfort','Jedzenie','Dziennik żywieniowy']
 const ludzie=[LUDZIE,'Powiadomienia','Wiadomości','Wyzwania','Pojedynki','Miasto Dobra']
 const etykieta={'Profil':'Mój profil i znajomi','Historia':'Importy i mobilność','Kalendarz':'Wszystkie wydarzenia','Odznaki':'Medale i odznaki','Jedzenie':'Posiłki','Generator planu':'Ułóż plan','Mój dzień':'Szczegóły dnia'}
+export const powitanie=h=>h<5||h>=18?'Dobry wieczór':'Dzień dobry'
+// Jednorazowo po F5. Tylko nazwa obszaru z historii tej karty, bez danych konta.
+let wznowienie=globalThis.performance?.getEntriesByType?.('navigation')[0]?.type==='reload'?globalThis.history?.state?.pf:null
 export function dzisiaj({t,tr,startDzis}){
  if(!t)return ['Nie udało się odczytać planu','Spróbuj odświeżyć dzień.','Odśwież',DOM]
  const plan=t.jednostki.filter(j=>j.data===t.dzis),w=tr?.wpisy[0]
  const bieg=w?.dzien===t.dzis?w:plan.find(j=>j.wykonanie)?.wykonanie??t.pozaPlanem.find(j=>j.dzien===t.dzis)
  const czeka=plan.find(j=>['zaplanowany','brak danych'].includes(j.stan))
+ if(bieg?.grupa&&bieg.grupa!=='bieg'&&bieg.czas){
+   const nazwa=bieg.rodzaj||bieg.nazwa||'Aktywność'
+   const ile=bieg.czas%60===0?bieg.czas/60+' min':czas(bieg.czas)
+   return [nazwa+' · '+ile,[bieg.metry?km(bieg.metry):'',czeka?'Sprawdź też pozostały plan.':'Aktywność jest w dzienniku.'].filter(Boolean).join(' · '),'Zobacz trening',HIST,'wynik']
+ }
  if(bieg||plan.some(j=>j.stan==='wykonany'))return [bieg?.metry?km(bieg.metry)+' za Tobą':'Trening za Tobą',[bieg?.czas?czas(bieg.czas):'Zapisano wykonanie',czeka?'Sprawdź też pozostały plan.':'Zobacz wynik i zapisz, jak Ci poszło.'].join(' · '),'Zobacz trening',HIST,'wynik']
  if(startDzis)return [startDzis.nazwa,'Dziś start. Sprawdź szczegóły zawodów.','Zobacz start','Starty']
  if(czeka)return [czeka.typ,opis(czeka).split(' · ').slice(1).join(' · ')||'Sprawdź szczegóły i zapisz wykonanie.','Otwórz trening',PLAN]
@@ -117,9 +125,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const zamknac=()=>!zmiana||confirm('Porzucić niezapisany trening? Wybierz Anuluj, aby wrócić do wpisu.')
    okno.oncancel=e=>{if(!zamknac())e.preventDefault()}
    btn(r,'Zamknij',()=>{if(zamknac())okno.close()})
-   const opcje=el(okno,'div','','pf-links')
-   const inne=(tytul,sel)=>btn(opcje,tytul,async()=>{
+   const opcje=el(okno,'div','','pf-links dr-zrodla')
+   const inne=(tytul,sel)=>btn(opcje,tytul,async e=>{
      if(!zamknac())return
+     const spacer=e.currentTarget.dataset.spacer
      okno.close();await idz(HIST)
      const x=root.querySelector(sel)
      if(x){
@@ -128,11 +137,17 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
        x.open=true
        const dzien=x.querySelector('input[type=date]')
        if(data&&dzien)dzien.value=data
+       if(spacer){
+         const rodzaj=x.querySelector('select')
+         rodzaj.value='Spacer'
+         rodzaj.dispatchEvent(new Event('change'))
+       }
        cel(x)
      }
    })
    inne('Rower, siła i inne','[data-wpis="inny"]')
-   el(opcje,'span','Wybierz „Rower, siła i inne” także po spacerze lub pływaniu.','sub')
+   inne('Spacer','[data-wpis="inny"]').dataset.spacer='tak'
+   el(opcje,'small','Skan ze zdjęcia · niedostępny','dr-ocr')
    if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
    // Zapis odtwarza ekran dnia i usuwa dialog. Podsumowanie należy do nowego widoku.
    wpisReczny(okno,async()=>(await api('porownaj')).wersja,{
@@ -160,18 +175,25 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    }
    for(const pole of [czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',poczatek)
    poczatek()
-   czasStartu.parentElement.append(' · sprawdź godzinę')
+   czasStartu.lang='pl-PL'
+   const zegar=el(czasStartu.parentElement,'small')
+   const pokazCzas=()=>{zegar.textContent=czasStartu.value?'Polska · '+czasStartu.value:'Czas w Polsce'}
+   for(const pole of [czasStartu,czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',pokazCzas)
+   pokazCzas()
    const rzad=okno.querySelector('.reczny .wiersz')
    const dodatki=rozwin(rzad,'Sekundy i rodzaj biegu')
    dodatki.append(sekundy.parentElement,rzad.querySelector('select').parentElement)
    rzad.insertBefore(dodatki,rzad.querySelector('button'))
-   okno.querySelector('input[data-pole=dystans]').autofocus=true
+   const tytul=r.querySelector('h2')
+   tytul.tabIndex=-1
+   tytul.autofocus=true
    const ulica=okno.querySelector('.reczny>button')
    if(ulica)ulica.addEventListener('click',e=>{
      if(!zamknac()){e.stopImmediatePropagation();return}
      okno.close()
    },true)
    okno.showModal()
+   okno.scrollTop=0
  }
  // Moduły potrzebują podłączonego DOM. Bieżący ekran trwa aż do zatwierdzenia następnego.
  async function montuj(typ,rysuj){
@@ -274,6 +296,10 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      btn(skr,'Starty i rekordy',()=>idz('Starty'))
      btn(skr,'Znajomi',()=>idz('Profil'))
      const ustawienia=rozwin(widok,'Konto i prywatność')
+     for(const [id,nazwa] of [['one-mobile','Wydanie i aktualizacje'],['one-plan','Plan bez internetu']]){
+       const panel=document.getElementById(id)
+       if(panel&&!panel.hidden)btn(ustawienia,nazwa,()=>{panel.open=true;cel(panel)})
+     }
      btn(skr,'Ustawienia',()=>{ustawienia.open=true;cel(ustawienia)})
      if(beta)btn(ustawienia,'Powiadomienia',()=>idz('Powiadomienia'))
      linki(ustawienia,['Profil','Mój start'])
@@ -294,11 +320,11 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const startDzis=st.starty.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
    const teraz=()=>new Date(Number(document.documentElement.dataset.director)||Date.now())
    const godzina=Number(teraz().toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
-   const pora=godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
+   const pora=godzina<5?'Wieczór':godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
    const [tytul,opisDnia,akcja,n,etap]=dzisiaj({t,tr,startDzis})
    const wynik=etap==='wynik',poczatek=etap==='poczatek'
    const gora=el(widok,'div','','pf-row')
-   el(gora,'h1',pora==='Wieczór'?'Dobry wieczór':'Dzień dobry')
+   el(gora,'h1',powitanie(godzina))
    el(gora,'span',dzienPl(dzien))
    powrotZWorld(widok)
    // Serwer wyznacza dzień planu. Zegar urządzenia jedynie sygnalizuje przejście północy.
@@ -330,7 +356,13 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    }
    const grid=el(widok,'div','','pf-grid'),hero=el(grid,'section','','pf-hero')
    el(hero,'small',wynik?'Dzisiaj · zapisano':akcja==='Otwórz trening'?'Dzisiaj · w planie':'Dzisiaj')
-   el(hero,'h2',tytul);el(hero,'p',opisDnia)
+   el(hero,'h2',tytul)
+   const [pierwsza,...reszta]=opisDnia.split(' / ')
+   el(hero,'p',pierwsza)
+   if(reszta.length){
+     const etapy=rozwin(hero,'Przebieg treningu')
+     for(const etap of reszta)el(etapy,'p',etap)
+   }
    const przyciski=el(hero,'div','','pf-today')
    btn(przyciski,akcja,()=>{
      if(n===PLAN)root.pf.dzienNaStart=true
@@ -380,9 +412,17 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(inne.length>1)for(const j of inne)el(hero,'p',opis(j)+' · '+j.stan)
    grid.append(jutroBtn)
    const boczny=el(grid,'div','','pf-side')
-   void odprawa(boczny,api,przycisk,sekcja)
+   const w=tr?.wpisy[0]
+   const ruch=w&&w.grupa!=='bieg'&&w.czas
+   grid.dataset.dzienny=poczatek?'start':ruch?'ruch':wynik?'wynik':'plan'
+   void odprawa(boczny,api,przycisk,sekcja,{jednostka:akcja==='Otwórz trening'?tytul:null})
    const tydz=btn(boczny,'',()=>idz(PLAN),'pf-week')
    const m=a.metry.reduce((s,v)=>s+v,0)
+   if((ruch||poczatek)&&!m&&!a.cel){
+     el(tydz,'small',ruch?'Ostatnia aktywność':'Twój tydzień')
+     el(tydz,'strong',ruch?czas(w.czas):'Kalendarz')
+     el(tydz,'span',ruch?' · '+dzienPl(w.dzien):' · wybierz dzień')
+   }else{
    el(tydz,'small','Ten tydzień · bieganie')
    el(tydz,'strong',km(m))
    if(poczatek&&!a.wersjaCelu)el(tydz,'span',' · Twój pierwszy tydzień')
@@ -390,7 +430,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      el(tydz,'span',' z '+km(a.cel))
      const pr=el(tydz,'progress');pr.max=a.cel;pr.value=Math.min(m,a.cel);pr.setAttribute('aria-label','Cel tygodniowy')
    }else el(tydz,'span',' · otwórz kalendarz')
-   const w=tr?.wpisy[0]
+   }
    if(!poczatek&&celKm)widok.append(celKm)
    const dol=el(widok,'div','','pf-row')
    const ostatnie=el(grid,'div','','pf-ostatnie pf-last')
@@ -474,7 +514,12 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    skrotWorld(szybkie)
  }
+ const powrot=wznowienie
+ wznowienie=null
  await root.pf.dom(doJa?'Ja':DOM)
+ if(!doJa&&!signal.aborted&&trasy.includes(powrot)&&powrot!==DOM&&!root.querySelector('.pf-odzysk,dialog[open]')){
+   await wejdz(powrot)
+ }
 }
 export function zakladki(root,typ){
  if(!root.pf)return

@@ -797,7 +797,8 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     if(stan.blokady.length)await blokady()
     return
   }
-  el(root,'h2','Treningi znajomych')
+  const naglowek=el(root,'h2','Treningi znajomych')
+  if(root.pf)naglowek.className='dr-strumien'
   if(ja)wyszukaj()
   function zglos(a,id,komentarz){
     const d=el(a,'details'),s=el(d,'summary',root.pf?'⋯':komentarz?'Zgłoś komentarz':'Zgłoś wpis')
@@ -869,6 +870,8 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     if((w.id===tablica?.id||w.id===szukany&&w.autor===stan.kto)&&!w.ukryty)wybrany=a
     if(root.pf){
       a.classList.add('pf-post')
+      if(!w.ukryty&&!w.zdjecie)el(a,'span',Array.from(w.nazwa||'')[0]||'','dr-inicjal').setAttribute('aria-hidden','true')
+      if(w.rodzaj==='trening')a.dataset.trening=''
       a.setAttribute('aria-label','Wpis · '+w.nazwa)
       a.wpis=w.id
       if(w.id===wskazany&&!w.ukryty)a.dataset.wybrany=''
