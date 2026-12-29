@@ -37,9 +37,9 @@ test('podgląd, metry, strefy, niedostępne dane, linki i parametry urządzenia'
     assert.ok(podglad('zegarek',{...w,...v}).bledy.length)
   assert.throws(()=>podglad('ocr',{obraz:'x'}))
 })
-test('kolizje we wszystkich kierunkach, 5 źródeł, osobna sesja kolejnego dnia',()=>{
+test('kolizje we wszystkich kierunkach, 6 źródeł, osobna sesja kolejnego dnia',()=>{
   const baza={utc:Date.parse('2026-12-11T12:15:00Z'),metry:7315,czas:2500,strefa:'Europe/Warsaw'}
-  const wpisy=['ocr','fit','gpx','intervals','reczny'].map(k=>({...baza,dostawca:k==='ocr'?'reczny':k,zrodloImportu:k}))
+  const wpisy=['ocr','fit','gpx','intervals','strava','reczny'].map(k=>({...baza,dostawca:k==='ocr'?'reczny':k,zrodloImportu:k}))
   for(const a of wpisy)for(const b of wpisy){
     assert.equal(porownaj(a,b),[a,b].some(w=>w.dostawca==='reczny')?'moze':'ten sam')
     assert.equal(porownaj(a,{...b,utc:b.utc+86400000}),'inny')
