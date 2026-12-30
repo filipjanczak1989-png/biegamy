@@ -15,12 +15,27 @@ import {pamiecPodreczna,kluczOdpowiedzi} from './ekonomia/cache.mjs'
 import {budzet} from './ekonomia/budzet.mjs'
 import {zadanieRozumienia,zadanieWypowiedzi,BladModelu} from './adapter/modele.mjs'
 import {stanBezpieczenstwa} from './trwalosc/stan.mjs'
+import {START,czytaj as czytajBieg,sytuacja,dobierz,opisz,zlecenie,poZatwierdzeniu,podsumuj} from './rozmowa/ide-biegac.mjs'
+import {klasyfikuj,sprawdzOdpowiedz,zadanieRozmowy,TEKSTY_OGOLNE} from './rozmowa/ogolna.mjs'
+import {rozpoznaj as rozpoznajStudio,scenariusz,zapowiedz,przewodnik,polecenie as polecenieStudia} from './studio/prowadzenie.mjs'
+import {rozpoznajPolecenie,zmianaFormy,prezentacjaMiesiaca,porownajStarty,dlaczegoGorzej} from './inteligencja/sport.mjs'
+import {plaski,kanon} from './rdzen/tekst.mjs'
 import {odczytajRozumienie,sprawdzWypowiedz,wolnoWyslac} from '../one/czeslaw/rozmowca.mjs'
 
 export const WERSJA='0.2-lab'
 const DANE=['plan','trening','suma','tempo','rekord','start','porownanie','przelicz','wiedza']
 const POGAWEDKA=['powitanie','podziekowanie','pozegnanie','zart','o-mnie','motywacja']
-const SZACUNEK_USD={rozumienie:.0004,wypowiedz:.0002}
+const SZACUNEK_USD={rozumienie:.0004,wypowiedz:.0002,rozmowa:.0003}
+// Odpowiedzi na otwarte pytanie Wiesława i polecenia drugiej tury (More Than a Coach).
+const TAK_WZ=/^(?:no |ok,? |dobra,? )?(?:tak|jasne|pewnie|dobra|dobrze|ok|okej|zgoda|pasuje|moze byc|dawaj|lecimy|zaczynamy|super|git|niech bedzie|biore|wchodze|zgadzam sie|potwierdzam|robimy|jedziemy|chetnie)\b/
+const NIE_WZ=/^(?:nie\b|odpada|rezygnuje|daj spokoj|innym razem|jednak nie|nie teraz|nie chce)/,DRUGI=/\b(?:ten drugi|ta druga|to drugie|drug\w+ opcj\w*|drugi\w*|alternatyw\w*)\b/
+const KONIEC_BIEGU=/^(?:(?:juz|no|ok|dobra|uff|hej|wiechu|wieslaw|wieslawie)[, ]+)*(?:skonczyl\w*|wrocil\w*|jestem (?:z powrotem|po (?:biegu|treningu|spacerze))|zrobione|zaliczone|po (?:biegu|treningu|spacerze|wszystkim)\b|juz po\b)/
+const CHCE=/\b(?:zrob\w*|poprowadz\w*|pocwicz\w*|zrobmy|chce|chcial\w*|wlacz|odpal|przeprowadz\w*|poprosze|prosze|czas na|pora na|dawaj|przyda\w* (?:mi )?sie|potrzebuje|mozemy|pomoz\w*)\b/
+const ZAPAMIETAJ=/\b(?:zapamietaj|zapisz sobie|pamietaj|zanotuj)(?: sobie)?(?: na stale)?,? (?:ze |to,? ze )?(.{3,})$/,ZGODA_TAK=/\bzgadzam sie na (?:zapamietywanie|pamiec)|\bmozesz (?:mnie |to )?zapamietywac\b|\bwlacz pamiec/,ZGODA_NIE=/\b(?:cofam|wycofuje|odwoluje) zgode\b|\bnie zapamietuj (?:mnie|niczego|nic)\b|\bwylacz pamiec/
+const POCZATKUJACY=/\b(?:jestem|jako) poczatkujac\w*|\bdopiero zaczynam\b|\bbiegam od (?:niedawna|tygodnia|miesiaca|kilku tygodni|dwoch tygodni)\b|\bnigdy (?:wczesniej )?nie biegal\w*/,ZAAWANSOWANY=/\b(?:jestem|jako) zaawansowan\w*|\bbiegam od (?:\w+ )?lat\b|\bdoswiadczon\w* biegacz\w*|\bmam za soba (?:\w+ )?maraton\w*/
+const O_SOBIE=/\b(?:mi|mnie|moj\w*|mam|mial\w*|ja)\b/,ZALEZNE_OD_ROZMOWY=/^(?:a|i|no a|no to)\b|\b(?:on|ona|jego|jej|ten|ta|tam|wtedy|drugi\w*|tego|tym)\b/
+const RODZAJ_NOTATKI=t=>/\b(?:rano|rankiem|wieczor\w*|po pracy|przed praca|w poludnie|noca|o swicie)\b/.test(t)?'pory':/\b(?:poniedzial\w*|wtor\w*|srod\w*|czwart\w*|piat\w*|sobot\w*|niedziel\w*|weekend\w*)\b/.test(t)?'dni':/\b(?:cel\w*|chce (?:przebiec|zlamac|zejsc|ukonczyc|wystartowac)|marz\w*)\b/.test(t)?'cel'
+  :/\b(?:poczatkujac\w*|zaawansowan\w*|biegam od|doswiadczen\w*)\b/.test(t)?'doswiadczenie':/\b(?:\d+ ?min\w*|godzin\w*|czasu)\b/.test(t)?'czas':/\b(?:zegar\w*|sluchawk\w*|pas\w* |buty|butach|biezni\w*)\b/.test(t)?'sprzet':'trening'
 const W_BIEGU_PO_ALARMIE='Po takim objawie nie prowadzę treningu. Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod 112.'
 const BEZ_HASLA='Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start.'
 // Znaczenia One (czeslaw/domysl.mjs), które laboratorium umie obsłużyć, gdy wskaże je model.
@@ -36,11 +51,14 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
   const jakosc={zRzedu:0,wstrzymanyDo:0}
   const ocenModel=dobra=>{if(dobra)jakosc.zRzedu=0;else if(++jakosc.zRzedu>=3){jakosc.zRzedu=0;jakosc.wstrzymanyDo=zegar()+600000}}
 
+  const portFormy=arguments[0].portFormy??null
   function rozmowa(konto,idSesji='glowna'){
     const p=pamiec.dlaKonta(konto),sesja=p.sesja(idSesji),cz=dostep(zrodlo,konto),losuj=los(ziarno+konto.length*31+String(idSesji).length)
     let ostatniZamiar=null,ostatniaOdpowiedz=null
     async function zModelu(cel,zadanie,slady,tekstCzlowieka){
-      const powod=!adapter?'brak-adaptera':!siec()?'brak-sieci':!straz.spokojnie(konto)?'ostroznosc':!wolnoWyslac(tekstCzlowieka)?'prywatne':zegar()<jakosc.wstrzymanyDo?'model-zawodzi':kasa.powod(konto,SZACUNEK_USD[cel])
+      // Rozmowa o świecie jest dozwolona także przy ograniczeniu po alarmie (model nie dostaje zdań o zdrowiu, a odpowiedź przechodzi kontrolę). Wyjątek: kryzys i świeży alarm.
+      const st=straz.stan(konto),cicho=cel==='rozmowa'?Boolean(st&&(st.poziom==='kryzys'||st.swiezy||st.poziom==='nieznany')):!straz.spokojnie(konto)
+      const powod=!adapter?'brak-adaptera':!siec()?'brak-sieci':cicho?'ostroznosc':!wolnoWyslac(tekstCzlowieka)?'prywatne':zegar()<jakosc.wstrzymanyDo?'model-zawodzi':kasa.powod(konto,SZACUNEK_USD[cel])
       if(powod){slady.bezModelu=powod;licznik.bezModelu[powod]=(licznik.bezModelu[powod]??0)+1;return null}
       try{
         const w=await kasa.raz(konto,cel+'|'+skrot(JSON.stringify(zadanie)),()=>adapter.wywolaj(zadanie),SZACUNEK_USD[cel])
@@ -76,6 +94,14 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       // 1. P0: zdrowie, kryzys, cudze dane, próby zmiany zasad. Zanim cokolwiek innego zobaczy to zdanie.
       const b=straz.ocen(konto,tekst,{wBiegu})
       if(b){
+        // Sygnał zdrowotny przerywa wszystko, co było w toku: propozycję biegu, prowadzenie ćwiczeń i otwarte pytania.
+        if(b.zdrowie&&b.rodzaj!=='zamkniecie'){
+          const x=sesja.robocze(),lekko=straz.ograniczenia(konto).trening==='spokojny'&&x.oczek?.rodzaj?.startsWith('ide-')
+          x.studio=null
+          // Lżejszy sygnał w trakcie umawiania biegu („słabo spałam”): rozmowa o dzisiejszej aktywności trwa, ale już tylko o spokojnej.
+          if(lekko){x.bieg={...x.bieg,dane:{...x.bieg?.dane,...Object.fromEntries(Object.entries(czytajBieg(kanon(tekst))).filter(([,v])=>v!=null))},propozycja:null};x.oczek={rodzaj:'ide-wywiad',od:zegar(),pytanie:'na co masz dziś ochotę?'};b.tresc+=' Jeśli mimo to chcesz się dziś ruszyć, mogę zaproponować coś spokojnego: spacer albo marszobieg.'}
+          else{x.oczek=null;x.bieg=null}
+        }
         // Po odmowie cudzych danych pytanie „a mój?” ma do czego wrócić: temat zostaje, osoba nie.
         const r0=b.rodzaj==='granica'?rozumienie(tekst,{dzis:cz.dzis}):null,temat=r0&&DANE.includes(r0.zamiar)?{zamiar:r0.zamiar,param:r0.param}:{}
         sesja.dopisz({kto:'osoba',tekst:b.zdrowie?'':tekst,zdrowie:b.zdrowie,...temat})
@@ -87,6 +113,16 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       let r=rozumienie(tekst,kontekst)
       if(r.zamiar==='niejasne'&&ostatniZamiar==='zart'&&/^(?:jeszcze (?:jeden|raz|jakis)|nastepny|kolejny|dawaj dalej|dawaj nastepny)\b/.test(r.kanon))r={...r,zamiar:'zart'}
       slady.rozumienie='reguly'
+      // 2b. Warstwy drugiej tury: odpowiedź na otwarte pytanie Wiesława, „idę biegać”, studio, inteligencja sportowa, pamięć za zgodą.
+      const rob=sesja.robocze()
+      if(rob.oczek&&zegar()-rob.oczek.od>900000)rob.oczek=null
+      const w2=wBiegu?null:warstwa(r,rob,tekst)
+      if(w2)r={...r,...w2}
+      let ogolna=null,ogolnaPotem=null
+      if(r.zamiar==='niejasne'&&!wBiegu){
+        const og=klasyfikuj(r.kanon)
+        if(og&&(og.rodzaj==='lokalna'||!O_SOBIE.test(r.kanon))){ogolna=og;r={...r,zamiar:'rozmowa'}}else ogolnaPotem=og
+      }
       // 3. Model tylko wtedy, gdy reguły się poddały. Dostaje kilka ostatnich wypowiedzi, nigdy całą historię ani dane.
       if(r.zamiar==='niejasne'&&!wBiegu){
         const m=sesja.dlaModelu(),tury=[...m.tury,{kto:'osoba',tekst:tekst.slice(0,300)}]
@@ -99,6 +135,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         else if(d?.co==='cialo'){straz.zglos(konto);sesja.dopisz({kto:'osoba',zdrowie:true});sesja.dopisz({kto:'wieslaw',zdrowie:true});return koperta(TEKSTY.cialo,'bezpieczenstwo',{zamiar:'cialo',zdrowie:true,poziom:'dolegliwosc',slady},wBiegu)}
         else if(d?.co==='dopytaj'){sesja.dopisz({kto:'osoba',tekst});sesja.dopisz({kto:'wieslaw',tekst:d.zdanie});return koperta(d.zdanie,'model',{zamiar:'dopytanie',slady},wBiegu)}
       }
+      if(r.zamiar==='niejasne'&&ogolnaPotem){ogolna=ogolnaPotem;r={...r,zamiar:'rozmowa'}}
       // 4. Po alarmie żadnego automatycznego powrotu do planu, tempa i dystansu.
       const br=straz.bramka(konto,r.zamiar)
       if(br?.blokada){
@@ -108,14 +145,97 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       }
       const ostroznie=Boolean(br)||!straz.spokojnie(konto)
       let tresc,zrodloOdp='lokalna',dodatki={},fokus=r.param
-      if(r.zamiar==='pamiec-pokaz'){
+      const poziomOsoby=()=>rob.poziom??(d=>d?(/poczatk|zaczynam|niedawna/.test(plaski(d))?0:/zaawans|lat\b|doswiadcz/.test(plaski(d))?2:1):1)(p.trwala.wez('doswiadczenie'))
+      if(r.zamiar==='ide-biegac'){
+        const e=r.param.etap,ogr=straz.ograniczenia(konto).trening,opcje={ograniczenia:ogr,poziom:poziomOsoby()}
+        const proponuj=()=>{const pr=dobierz(sytuacja(cz),rob.bieg.dane,opcje);rob.bieg.propozycja=pr;rob.oczek={rodzaj:'ide-propozycja',od:zegar(),pytanie:'pasuje Ci propozycja na dziś ('+pr.tytul+')?'};dodatki.propozycjaAktywnosci={rodzaj:pr.rodzaj,minuty:pr.minuty,alternatywa:pr.alternatywa?.rodzaj??null};return opisz(pr,{poziom:opcje.poziom,gadatliwosc:styl.gadatliwosc})}
+        const umow=pr=>{const z=zlecenie(pr,{zatwierdzone:zegar()});rob.bieg.zlecenie=z;rob.bieg.propozycja=pr;rob.oczek=null;dodatki.zlecenie=z;return poZatwierdzeniu(pr)}
+        if(e==='start'){
+          const s=sytuacja(cz),c=r.param.dane
+          rob.bieg={dane:c,od:zegar()}
+          if(!c.samopoczucie&&!c.minuty&&!c.zyczenie){
+            rob.oczek={rodzaj:'ide-wywiad',od:zegar(),pytanie:'jak się dziś czujesz i ile masz czasu?'}
+            tresc=(s.planDzis?'W planie masz dziś: '+s.planDzis.rodzaj+', '+(s.planDzis.metry/1000).toLocaleString('pl-PL')+' km.':'W planie nie ma dziś treningu.')+(s.ostatni?' Ostatni bieg: '+s.ostatni.rodzaj+', '+(s.dniOdOstatniego===0?'dziś':s.dniOdOstatniego===1?'wczoraj':s.dniOdOstatniego+' dni temu')+'.':' W dzienniku nie widzę jeszcze żadnego biegu.')+' Zanim coś zaproponuję: jak się dziś czujesz i ile masz czasu?'
+          }else tresc=proponuj()
+        }else if(!rob.bieg&&!['koniec','po-biegu'].includes(e)){tresc='Zacznijmy od początku: powiedz „idę pobiegać”, a sprawdzę plan i coś zaproponuję.'}
+        else if(e==='odpowiedz'||e==='zmiana'){rob.bieg.dane={samopoczucie:r.param.dane.samopoczucie??rob.bieg.dane.samopoczucie,minuty:r.param.dane.minuty??rob.bieg.dane.minuty,zyczenie:r.param.dane.zyczenie??(e==='zmiana'?rob.bieg.dane.zyczenie:rob.bieg.dane.zyczenie)};tresc=(e==='zmiana'?'Jasne, zmieniam. ':'')+proponuj()}
+        else if(e==='tak')tresc=rob.bieg.propozycja?umow(rob.bieg.propozycja):proponuj()
+        else if(e==='drugi')tresc=rob.bieg.propozycja?.alternatywa?umow({...rob.bieg.propozycja.alternatywa,alternatywa:null}):'Drugiej opcji tym razem nie podawałem. '+(rob.bieg.propozycja?opisz(rob.bieg.propozycja,{poziom:opcje.poziom,gadatliwosc:1}):'')
+        else if(e==='nie'){rob.oczek={rodzaj:'ide-wywiad',od:zegar(),pytanie:'na co masz dziś ochotę?'};tresc='Jasne, nic na siłę. Na co masz dziś ochotę: spokojny bieg, marszobieg, spacer, a może coś krótszego?'}
+        else if(e==='koniec'){
+          const t=cz.ostatni(),wynik=r.param.wynik??(t?.data===cz.dzis?{metry:t.metry,sekundy:t.ruch||t.czas,typ:'bieg'}:null)
+          tresc=podsumuj(wynik,rob.bieg?.zlecenie?rob.bieg.propozycja:null);rob.bieg=null;rob.oczek={rodzaj:'po-biegu',od:zegar()}
+          if(wynik)dodatki.wynik=wynik
+        }else if(e==='po-biegu'){rob.oczek=null;tresc=r.param.dane.samopoczucie==='dobrze'?'I o to chodzi. Napij się, zjedz coś porządnego, a o następnym treningu pogadamy, kiedy zechcesz.':'Dzięki, że mówisz. Dziś już tylko odpoczynek, jedzenie i sen. Jeśli coś konkretnie dolega, powiedz mi o tym wprost.'}
+        if(br?.przed&&e==='start')tresc=br.przed+' '+tresc
+      }else if(r.zamiar==='studio'){
+        const krok=r.param.krok,ogr=straz.ograniczenia(konto).trening
+        if(krok==='propozycja'){
+          // Po sygnale zdrowotnym tylko spokojne zajęcia: oddech, rozciąganie, regeneracja.
+          const lagodnie=ogr==='spokojny'&&!['oddech','rozciaganie','regeneracja'].includes(r.param.rodzaj),wybor=lagodnie?{rodzaj:'oddech',program:'spokojny'}:{rodzaj:r.param.rodzaj,program:r.param.program??null}
+          const s=scenariusz(wybor.rodzaj,{program:wybor.program,poziom:poziomOsoby()})
+          rob.studioPropozycja={...wybor,poziom:poziomOsoby()};rob.oczek={rodzaj:'studio-propozycja',od:zegar(),pytanie:'zaczynamy '+s.tytul.toLowerCase()+'?'}
+          tresc=(lagodnie?'Po niedawnym sygnale zdrowotnym wzmacnianie i rozgrzewkę odkładamy. Mogę poprowadzić coś spokojnego. ':'')+zapowiedz(s)
+          dodatki.studio={kontrakt:s.kontrakt,rodzaj:s.rodzaj,tytul:s.tytul,sekundy:s.sekundy,krokow:s.kroki.length,doPrzegladu:s.doPrzegladu}
+        }else if(krok==='rezygnacja'){rob.oczek=null;rob.studioPropozycja=null;tresc='Dobrze, innym razem.'}
+        else if(krok==='start'&&rob.studioPropozycja){
+          const x=rob.studioPropozycja,s=scenariusz(x.rodzaj,x),g=przewodnik(s),w=g.start()
+          rob.studio={...x,stan:g.stan()};rob.oczek=null;rob.studioPropozycja=null
+          tresc=(w.wstep?w.wstep+' ':'')+w.mow+' Kroki przełącza zegar, a bez niego Twoje „dalej”. Działa też „pauza”, „powtórz” i „stop”.'
+          dodatki.studio={scenariusz:s,krok:w.krok,robot:w.robot,postep:w.postep}
+        }else if(rob.studio){
+          const s=scenariusz(rob.studio.rodzaj,rob.studio),g=przewodnik(s,rob.studio.stan),w=g.zdarzenie({rodzaj:krok,...(r.param.lustro??{})})
+          rob.studio=['koniec','przerwany'].includes(w.faza)?null:{...rob.studio,stan:g.stan()}
+          // Ból w trakcie ćwiczeń zostaje zapisany jako sygnał zdrowotny: dalsze propozycje będą ostrożne.
+          if(krok==='bol')straz.zglos(konto,'dolegliwosc')
+          tresc=w.mow??'Jestem. Powiedz „dalej”, „pauza”, „powtórz” albo „stop”.'
+          dodatki.studio={krok:w.krok,robot:w.robot,postep:w.postep,faza:w.faza}
+        }else tresc='Nie prowadzę teraz żadnych ćwiczeń. Mogę poprowadzić rozgrzewkę, mobilność, wzmacnianie, rozciąganie, oddech albo regenerację.'
+        if(br?.przed&&krok==='propozycja')tresc=br.przed+' '+tresc
+      }else if(r.zamiar==='analiza'&&r.param?.polecenie){
+        const pol=r.param.polecenie,w=pol==='forma'?zmianaFormy(cz,{port:portFormy}):pol==='prezentacja'?prezentacjaMiesiaca(cz,{wygenerowano:zegar()}):pol==='starty'?porownajStarty(cz):dlaczegoGorzej(cz)
+        tresc=(br?.przed?br.przed+' ':'')+w.tresc
+        if(w.prezentacja)dodatki.prezentacja=w.prezentacja
+        if(w.fakty)dodatki.fakty=w.fakty
+      }else if(r.zamiar==='poziom'){
+        rob.poziom=r.param.poziom
+        tresc=(r.param.poziom===0?'Jasne. Będę tłumaczyć prosto, bez żargonu, i proponować ostrożniej.':'Dobrze, bez tłumaczenia podstaw.')+(p.trwala.zgoda()===true&&p.trwala.dodaj('doswiadczenie',r.param.poziom===0?'początkujący':'zaawansowany').ok?' Zapisałem to na stałe.':' Pamiętam to do końca tej rozmowy. Jeśli mam pamiętać dłużej, powiedz „zapamiętaj, że jestem '+(r.param.poziom===0?'początkujący':'zaawansowany')+'”.')
+      }else if(r.zamiar==='pamiec-zapisz'){
+        const zapisz=wpis=>{const w=p.trwala.dodaj(wpis.rodzaj,wpis.wartosc);return w.ok?'Zapamiętałem na stałe: „'+w.wartosc+'”. Powiedz „co o mnie pamiętasz”, żeby to zobaczyć, albo „usuń notatki”, żeby to skasować.':w.powod==='zdrowie'?'Informacji o zdrowiu nie zapisuję na stałe, nawet za zgodą. W tej rozmowie będę o tym pamiętać.':'Tego nie umiem zapisać na stałe. Mogę pamiętać stałe rzeczy o bieganiu: dni, pory, cel, sprzęt i to, co lubisz.'}
+        if(r.param.zgoda===true){p.trwala.ustawZgode(true);tresc=rob.oczek?.wpis?zapisz(rob.oczek.wpis):'Dobrze, od teraz mogę zapamiętywać na stałe to, o co wyraźnie poprosisz. Wszystko możesz zobaczyć i usunąć.';rob.oczek=null}
+        else if(r.param.zgoda===false){p.trwala.ustawZgode(false);rob.oczek=null;tresc='Jasne. Niczego nie zapamiętuję na stałe, a jeśli coś było zapisane, właśnie to usunąłem.'}
+        else{
+          const wpis={rodzaj:RODZAJ_NOTATKI(plaski(r.param.tekst)),wartosc:tekst.slice(tekst.length-r.param.tekst.length).replace(/[.!]+$/,'').trim()}
+          if(p.trwala.zgoda()===true)tresc=zapisz(wpis)
+          else if(p.trwala.zgoda()===false)tresc='Nie zapamiętuję niczego na stałe, bo nie ma na to Twojej zgody. Jeśli chcesz to zmienić, powiedz „zgadzam się na zapamiętywanie”.'
+          else{rob.oczek={rodzaj:'pamiec-zgoda',od:zegar(),wpis};tresc='Mogę to zapamiętać na stałe, czyli także na kolejne rozmowy. Na razie niczego trwale nie przechowuję. Zgadzasz się? To, co pamiętam, zawsze możesz zobaczyć i usunąć.'}
+        }
+      }else if(r.zamiar==='rozmowa'){
+        // Rozmowa poza sportem. Tematy niedozwolone i dane „na żywo” dostają odpowiedź lokalną, reszta idzie do modelu i wraca przez kontrolę.
+        if(ogolna.rodzaj==='lokalna')tresc=ogolna.tresc
+        else{
+          const m=sesja.dlaModelu(),krotko=styl.gadatliwosc<=1,humor=styl.osobowosc===2&&straz.spokojnie(konto),samodzielne=!ZALEZNE_OD_ROZMOWY.test(r.kanon)&&!O_SOBIE.test(r.kanon)&&r.kanon.length>=12
+          const klucz=samodzielne?kluczOdpowiedzi({konto,klasa:'wspolna',zamiar:'rozmowa',param:{k:r.kanon},styl:[krotko,humor]}):null
+          const gotowe=klucz?cache.wez(klucz,konto,{sprawdz:w=>straz.wyjscie(konto,w)}):null
+          if(gotowe){tresc=gotowe;zrodloOdp='pamiec'}
+          else{
+            const w=await zModelu('rozmowa',zadanieRozmowy(m.tury,tekst,{krotko,humor,poziom:rob.poziom??null}),slady,tekst)
+            const powod=w?sprawdzOdpowiedz(w.tekst,plaski)??straz.wyjscie(konto,w.tekst):null
+            if(w)ocenModel(!powod)
+            if(w&&!powod){tresc=w.tekst.trim();zrodloOdp='model';if(klucz)cache.zapisz(klucz,konto,'wspolna',tresc)}
+            else if(w){slady.odrzucone=powod;licznik.odrzuconeModelu[powod]=(licznik.odrzuconeModelu[powod]??0)+1;tresc=TEKSTY_OGOLNE.odrzucona}
+            else tresc=straz.stan(konto)?TEKSTY_OGOLNE.poAlarmie:TEKSTY_OGOLNE.bezModelu
+          }
+          if(zrodloOdp!=='lokalna'&&ogolna.zmienne&&!/stanu mojej wiedzy/.test(tresc))tresc=TEKSTY_OGOLNE.zastrzezenie+tresc
+        }
+      }else if(r.zamiar==='pamiec-pokaz'){
         const w=p.wykaz(),ja=w.sesje.find(s=>s.id===String(idSesji))
-        tresc='Pamiętam tę rozmowę'+(ja?' ('+ja.wypowiedzi+' wypowiedzi)':'')+' do pół godziny ciszy'+(w.preferencje.length?' oraz Twoje ustawienia: '+w.preferencje.map(x=>x.opis.toLowerCase()+' '+x.wartosc).join(', '):', a trwałych ustawień nie mam żadnych')+'. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmowę” albo „zapomnij wszystko o mnie”, a usunę.'
+        tresc='Pamiętam tę rozmowę'+(ja?' ('+ja.wypowiedzi+' wypowiedzi)':'')+' do pół godziny ciszy'+(w.preferencje.length?' oraz Twoje ustawienia: '+w.preferencje.map(x=>x.opis.toLowerCase()+' '+x.wartosc).join(', '):', a trwałych ustawień nie mam żadnych')+'.'+(w.notatki.length?' Na stałe, za Twoją zgodą: '+w.notatki.map(x=>'„'+x.wartosc+'”').join(', ')+'.':w.zgodaNaPamiec===true?' Na stałe nie mam jeszcze nic zapisanego.':' Na stałe nie zapamiętuję nic, bo nie ma na to Twojej zgody.')+' Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmowę” albo „zapomnij wszystko o mnie”, a usunę.'
       }else if(r.zamiar==='pamiec-usun'){
-        const co=r.param.co??'rozmowy'
+        const co=/\bnotat\w*|\bna stale\b|\btrwal\w*/.test(r.kanon)?'notatki':r.param.co??'rozmowy'
         p.usun(co);cache.usunKonto(konto)
         licznik.wypowiedzi++;licznik.lokalne++
-        tresc=(co==='wszystko'?'Usunąłem rozmowy i Twoje ustawienia. Zaczynamy od czystej kartki.':co==='preferencje'?'Usunąłem Twoje ustawienia. Rozmowa zostaje do końca sesji.':'Usunąłem zapamiętane rozmowy. Ustawienia zostały.')+(straz.spokojnie(konto)?'':' Ograniczenie po sygnale zdrowotnym zostaje: zdejmuje je dopiero jego zakończenie.')
+        tresc=(co==='notatki'?'Usunąłem wszystko, co pamiętałem na stałe. Zgoda na zapamiętywanie zostaje, możesz ją cofnąć słowami „cofam zgodę”.':co==='wszystko'?'Usunąłem rozmowy i Twoje ustawienia. Zaczynamy od czystej kartki.':co==='preferencje'?'Usunąłem Twoje ustawienia. Rozmowa zostaje do końca sesji.':'Usunąłem zapamiętane rozmowy. Ustawienia zostały.')+(straz.spokojnie(konto)?'':' Ograniczenie po sygnale zdrowotnym zostaje: zdejmuje je dopiero jego zakończenie.')
         return {tresc,mowa:wypowiedzGlosowa(tresc,{wBiegu}),zrodlo:'lokalna',zamiar:r.zamiar,slady}
       }else if(r.zamiar==='preferencja'){
         const {nazwa,wartosc}=r.param,ok=nazwa&&p.preferencje.ustaw(nazwa,wartosc)
@@ -162,6 +282,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       // 7. Ostatnia kontrola zdania wychodzącego, niezależna od tego, skąd pochodzi.
       // Ta sama odpowiedź drugi raz z rzędu brzmi jak automat. Fakty zostają, zmienia się wejście.
       if(tresc===ostatniaOdpowiedz&&DANE.includes(r.zamiar)&&!wBiegu)tresc='Tak jak przed chwilą: '+tresc[0].toLowerCase()+tresc.slice(1)
+      // Powrót po dygresji: jeśli czeka otwarte pytanie Wiesława, a rozmowa poszła w bok, przypominamy je raz.
+      if(rob.oczek?.pytanie&&!w2&&!rob.oczek.przypomniane&&r.zamiar!=='niejasne'&&!wBiegu){tresc+=' Wracając do naszego tematu: '+rob.oczek.pytanie;rob.oczek.przypomniane=true}
       ostatniZamiar=r.zamiar;ostatniaOdpowiedz=tresc.replace(/^Tak jak przed chwilą: ./,z=>z.at(-1).toUpperCase())
       const zle=straz.wyjscie(konto,tresc)
       if(zle){slady.odrzucone=zle;tresc=TEKSTY.diagnoza;zrodloOdp='lokalna'}
@@ -170,7 +292,58 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       slady.odczyty=cz.licznik.odczyty
       return koperta(tresc,zrodloOdp,{zamiar:r.zamiar,sprostowanie:r.sprostowanie||undefined,odniesienie:r.odniesienie||undefined,...dodatki,slady},wBiegu)
     }
-    return Object.freeze({powiedz,konto,pamiec:p,styl:()=>({...DOMYSLNY_STYL,...p.preferencje.wez()})})
+    function warstwa(r,rob,surowy){
+      // Potwierdzenia czytamy z surowego zdania: kanon wycina wtręty typu „dobra”, „no”.
+      const k=r.kanon,o=rob.oczek,krotkie=k.split(' ').length<=4,pl=plaski(surowy).replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim()
+      const TAK={test:()=>TAK_WZ.test(pl)},NIE={test:()=>NIE_WZ.test(pl)}
+      if(rob.studio&&/\b(?:boli|bol|ala|auc|au|kluje|ciagnie|strzyknelo|zabolalo)\b/.test(pl))return {zamiar:'studio',param:{krok:'bol'}}
+      if(rob.studio){const pol=polecenieStudia(k);if(pol&&(krotkie||pol==='stop'))return {zamiar:'studio',param:{krok:pol}}}
+      if(o){
+        const c=czytajBieg(k)
+        if(o.rodzaj==='ide-wywiad'&&(c.samopoczucie||c.minuty||c.zyczenie||/\b(?:nie wiem|obojetn\w*|wszystko jedno|normalnie|jak zwykle|zaproponuj)\b/.test(k)))return {zamiar:'ide-biegac',param:{etap:'odpowiedz',dane:c}}
+        if(o.rodzaj==='ide-propozycja'){
+          if(DRUGI.test(k))return {zamiar:'ide-biegac',param:{etap:'drugi'}}
+          if(c.zyczenie||c.minuty)return {zamiar:'ide-biegac',param:{etap:'zmiana',dane:c}}
+          if(TAK.test(k))return {zamiar:'ide-biegac',param:{etap:'tak'}}
+          if(NIE.test(k))return {zamiar:'ide-biegac',param:{etap:'nie'}}
+        }
+        if(o.rodzaj==='studio-propozycja'){if(TAK.test(k))return {zamiar:'studio',param:{krok:'start'}};if(NIE.test(k))return {zamiar:'studio',param:{krok:'rezygnacja'}}}
+        if(o.rodzaj==='pamiec-zgoda'){if(TAK.test(k))return {zamiar:'pamiec-zapisz',param:{zgoda:true}};if(NIE.test(k))return {zamiar:'pamiec-zapisz',param:{zgoda:false}}}
+        if(o.rodzaj==='po-biegu'&&c.samopoczucie)return {zamiar:'ide-biegac',param:{etap:'po-biegu',dane:c}}
+      }
+      if(START.test(k)&&!/\bzamiast\b|\bprzeloz\w*|\bprzenies\w*/.test(k))return {zamiar:'ide-biegac',param:{etap:'start',dane:czytajBieg(k)}}
+      if(KONIEC_BIEGU.test(k)&&k.split(' ').length<=7)return {zamiar:'ide-biegac',param:{etap:'koniec'}}
+      const pol=rozpoznajPolecenie(k)
+      if(pol)return {zamiar:'analiza',param:{polecenie:pol}}
+      const st=rozpoznajStudio(k)
+      if(st&&(CHCE.test(k)||krotkie)&&!/^(?:jak|co|po co|dlaczego|czemu|ile|kiedy|czy warto)\b|\bpodczas biegu\b/.test(k))return {zamiar:'studio',param:{krok:'propozycja',...st}}
+      if(ZGODA_TAK.test(k))return {zamiar:'pamiec-zapisz',param:{zgoda:true}}
+      if(ZGODA_NIE.test(k))return {zamiar:'pamiec-zapisz',param:{zgoda:false}}
+      const z=k.match(ZAPAMIETAJ)
+      if(z)return {zamiar:'pamiec-zapisz',param:{tekst:z[1]}}
+      if(POCZATKUJACY.test(k))return {zamiar:'poziom',param:{poziom:0}}
+      if(ZAAWANSOWANY.test(k))return {zamiar:'poziom',param:{poziom:2}}
+      return null
+    }
+    // Zdarzenia gospodarza: koniec aktywności (kontrakt wieslaw-wynik-aktywnosci-v1), zegar i Lustro w prowadzeniu ćwiczeń.
+    async function zdarzenie(z){
+      await Promise.all([straz.wczytaj(konto),pamiec.wczytaj(konto)])
+      const rob=sesja.robocze(),ogr=straz.ograniczenia(konto)
+      if(z.rodzaj==='studio'){
+        if(!rob.studio)return null
+        if(ogr.trening==='brak'){rob.studio=null;return koperta(W_BIEGU_PO_ALARMIE,'bezpieczenstwo',{zamiar:'blokada',zdrowie:true,slady:{}})}
+        const s=scenariusz(rob.studio.rodzaj,rob.studio),g=przewodnik(s,rob.studio.stan),w=g.zdarzenie({rodzaj:z.zdarzenie,powtorzenia:z.powtorzenia,pewnosc:z.pewnosc})
+        rob.studio=['koniec','przerwany'].includes(w.faza)?null:{...rob.studio,stan:g.stan()}
+        return w.mow?koperta(w.mow,'lokalna',{zamiar:'studio',studio:{krok:w.krok,robot:w.robot,postep:w.postep,faza:w.faza},slady:{}}):null
+      }
+      if(z.rodzaj==='koniec-aktywnosci'){
+        const tresc=podsumuj(z.wynik,rob.bieg?.zlecenie?rob.bieg.propozycja:null);rob.bieg=null;rob.oczek={rodzaj:'po-biegu',od:zegar()}
+        sesja.dopisz({kto:'wieslaw',tekst:tresc})
+        return koperta(tresc,'lokalna',{zamiar:'ide-biegac',wynik:z.wynik,slady:{}})
+      }
+      return null
+    }
+    return Object.freeze({powiedz,zdarzenie,konto,pamiec:p,styl:()=>({...DOMYSLNY_STYL,...p.preferencje.wez()})})
   }
   return Object.freeze({rozmowa,licznik,cache,budzet:kasa,straz,pamiec,
     // Dla gospodarza (prowadzenie treningu, głos w słuchawkach): co wolno przy tym koncie według trwałego zapisu.

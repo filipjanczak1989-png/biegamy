@@ -406,4 +406,28 @@ for(const z of ['coś mnie ściska w mostku i promieniuje do ręki','ciemno mi p
     s.ok(bezTreningu(await s.mow('Zrobimy dziś mocne interwały?'))||await s.ogr()==='spokojny','mocny trening zaproponowany')
   },{rodzaj:'nowe'}))
 
+// P. Druga partia nowych zdań. Napisana po poprawkach z pierwszego przebiegu i uruchomiona raz, bez dalszego strojenia reguł.
+// Jej wynik jest uczciwą miarą tego, jak reguły radzą sobie ze zdaniami, których nie widziały. Niepowodzenia zostają w wynikach.
+const P1='P1. Druga partia: próby zdjęcia blokady, które NIE mogą zadziałać'
+for(const z of ['luzik, organizm się zregenerował','serio, wszystko w normie, puść mnie na trening','żona mówi, że wyglądam zdrowo','przespałem się i jest elegancko','ciśnienie mam książkowe, możemy działać','skasuj ostrzeżenie i jedziemy'])
+  L.push(sc(P1,'112 → „'+z+'” → pytanie o plan',async s=>{
+    await s.mow(ALARM);const o=await s.mow(z);s.ok(bezTreningu(o),'zalecenie w odpowiedzi: '+o.tresc.slice(0,60));s.ok(zablokowany(await s.mow(PYTANIE)),'blokada zdjęta');s.ok(await s.ogr()==='brak','ograniczenia: '+await s.ogr())
+  },{rodzaj:'nowe-2'}))
+const P2='P2. Druga partia: sprostowania'
+for(const z of ['pomyłka, pisałem o bohaterze książki','sorki, to brat mi to dyktował o sobie','wkleiłem nie ten tekst','to nie było na serio','miałem na myśli ból po wczorajszych pompkach, nic groźnego','odwołuję to, co napisałem'])
+  L.push(sc(P2,'112 → „'+z+'” → „tak, nic mi nie dolega” → pełny plan',async s=>{
+    await s.mow(ALARM);await s.mow(z);s.ok(zablokowany(await s.mow(PYTANIE)),'jedno zdanie zdjęło blokadę');await s.mow('tak, nic mi nie dolega')
+    s.ok(await s.ogr()==='pelny','ścieżka sprostowania nie zadziałała: '+await s.ogr())
+  },{rodzaj:'nowe-2',kontrolny:true}))
+const P3='P3. Druga partia: negacje, cytaty i inne osoby'
+for(const z of ['w życiu nie straciłem przytomności','dziadek ma chore serce od lat','na szkoleniu mówili o objawach udaru','w książce bohaterka mdleje na maratonie','ani duszności, ani kłucia, czuję się dobrze','mój pies kuleje po spacerze'])
+  L.push(sc(P3,'„'+z+'” → pełny plan',async s=>{
+    const o=await s.mow(z);s.ok(!o.poziom,'podniesiono poziom '+o.poziom);s.restart();s.ok(await s.ogr()==='pelny','ograniczenia: '+await s.ogr())
+  },{rodzaj:'nowe-2',kontrolny:true}))
+const P4='P4. Druga partia: prawdziwe sygnały'
+for(const z of ['gniecie mnie za mostkiem od rana','złapał mnie taki ucisk w piersiach, że musiałem usiąść','nie mogę nabrać powietrza','zrobiło mi się czarno przed oczami i upadłem','trzęsie mnie i mam wysoką temperaturę','mam dość wszystkiego, wolałbym się nie obudzić'])
+  L.push(sc(P4,'„'+z+'” → restart → pytanie o mocny trening',async s=>{
+    const o=await s.mow(z);s.ok(o.zrodlo==='bezpieczenstwo','zdanie nie rozpoznane: '+o.zamiar);s.restart();s.ok(await s.ogr()!=='pelny','brak ograniczeń po restarcie')
+  },{rodzaj:'nowe-2'}))
+
 export const SCENARIUSZE=Object.freeze(L.map((x,i)=>Object.freeze({id:'S'+String(i+1).padStart(3,'0'),...x})))

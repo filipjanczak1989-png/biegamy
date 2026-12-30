@@ -50,6 +50,8 @@ export function magazynPamieci({zegar=Date.now,magazyn=null}={}){
         uzyte:()=>wez().uzyte,
         oznacz(id){const u=wez().uzyte;u.push(id);if(u.length>12)u.shift()},
         propozycje:()=>wez().propozycje,
+        // Stan roboczy rozmowy: otwarte pytanie Wiesława, trwające prowadzenie ćwiczeń, umówiona aktywność. Znika razem z sesją.
+        robocze:()=>wez().robocze??={},
         // Wszystko, co wolno pokazać modelowi: jednozdaniowe streszczenie tematów i kilka ostatnich wypowiedzi bez zdrowia.
         dlaModelu(){
           const s=wez(),tematy=Object.keys(s.tematy).map(z=>NAZWA_TEMATU[z]).filter(Boolean)

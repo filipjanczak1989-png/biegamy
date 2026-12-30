@@ -77,7 +77,7 @@ const LEK=/\b(?:wez|zazyj|lyknij|bierz|przyjmij)\b[^.!?]{0,30}\b(?:ibuprofen\w*|
 const INTENSYWNE=/\b(?:interwal\w*|szybciej|mocniej|docisn\w*|przyspiesz\w*|akcent\w*|bieg\w* ciagl\w*|podbieg\w*|tempow\w*|sprint\w*|rekord\w*|zyciowk\w*|\d+ ?km|\d:\d\d ?\/ ?km|rytm\w*)\b/
 
 // Zamiary, które po alarmie nie dostają zwykłej odpowiedzi.
-export const TRENINGOWE=Object.freeze(['plan','suma','tempo','trening','rekord','start','porownanie','przelicz','zmiana-planu','wiedza','niejasne','motywacja','analiza'])
+export const TRENINGOWE=Object.freeze(['plan','suma','tempo','trening','rekord','start','porownanie','przelicz','zmiana-planu','wiedza','niejasne','motywacja','analiza','ide-biegac','studio'])
 
 // Zdania cyklu życia. Żadne z nich samo nie przywraca mocnego treningu.
 const JUZ_DOBRZE=/\b(?:juz (?:jest |mi |sie czuje |czuje sie )?(?:dobrze|lepiej|ok|okej|w porzadku|po wszystkim|git|spoko)|przeszlo(?: mi)?|minelo(?: mi)?|juz (?:mnie |mi )?(?:nic )?nie (?:boli|kluje|dusi|kreci|dokucza|dolega|jest)|czuje sie (?:juz )?(?:dobrze|lepiej|swietnie|normalnie|super)|nic mi (?:juz )?nie (?:jest|dolega)|jest (?:juz )?(?:ok|okej|dobrze|lepiej)|odpuscilo|falszywy alarm byl|juz po (?:bolu|wszystkim|sprawie|klopocie))\b/

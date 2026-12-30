@@ -4,6 +4,14 @@
 // Domyślnie nic nie wychodzi do sieci. Prawdziwy transport trzeba podać jawnie i osobno włączyć płatne wywołania.
 import {DOSTAWCY,tresc} from '../../one/modele/dostawcy.mjs'
 import {CENNIK,ZNAKOW_NA_TOKEN} from '../../one/modele/koszt.mjs'
+import {trescRozmowy} from '../rozmowa/ogolna.mjs'
+// Zadanie 'rozmowa' (pytania spoza sportu). One zna dziś tylko cele 'rozumienie' i 'wypowiedz', więc kształt żądania jest tu,
+// zbudowany tak samo jak w one/modele/dostawcy.mjs. Propozycja przeniesienia do One: dokumenty/PROPOZYCJE.md.
+function zapytanieRozmowy(nazwa,z,model){
+  const t=trescRozmowy(z)
+  if(nazwa==='bielik')return {model,stream:false,messages:[{role:'system',content:t.system},{role:'user',content:t.uzytkownik}],options:{temperature:.5,num_predict:t.limit,num_ctx:4096}}
+  return {model,max_tokens:t.limit,system:[{type:'text',text:t.system,cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:t.uzytkownik}],thinking:{type:'disabled'},output_config:{effort:'low'}}
+}
 
 export class BladModelu extends Error{constructor(rodzaj,opis=''){super('Model: '+rodzaj+(opis?' ('+opis+')':''));this.rodzaj=rodzaj}}
 export const RODZAJE_BLEDOW=Object.freeze(['wylaczony','brak-sieci','czas','limit','przeciazenie','odmowa','niepelna','klucz','zadanie'])
@@ -25,16 +33,16 @@ function zuzycieZOdpowiedzi(nazwa,o,zapytanie){
 }
 
 // nazwa: 'claude-haiku' | 'bielik' | dowolny wpis z DOSTAWCY. transport(zapytanie,{sygnal}) → surowa odpowiedź dostawcy.
-export function adapter(nazwa,{transport=null,model=null,limitCzasu={rozumienie:2500,wypowiedz:3500},zegar=Date.now,symulacja=false}={}){
+export function adapter(nazwa,{transport=null,model=null,limitCzasu={rozumienie:2500,wypowiedz:3500,rozmowa:5000},zegar=Date.now,symulacja=false}={}){
   const d=Object.hasOwn(DOSTAWCY,nazwa)?DOSTAWCY[nazwa]:null
   if(!d)throw new BladModelu('zadanie','nieznany dostawca '+nazwa)
   // Koszt liczony zawsze według cennika dostawcy. W symulacji to koszt, który BYŁBY poniesiony: nic nie jest płacone.
   const cennik=CENNIKI[nazwa]??CENNIKI.atrapa
   return Object.freeze({nazwa,rodzaj:d.rodzaj,model:(symulacja?'symulacja:':'')+(model??d.model),symulacja,cennik,
-    podglad:zadanie=>d.zapytanie(zadanie,model??undefined),
+    podglad:zadanie=>zadanie.cel==='rozmowa'?zapytanieRozmowy(nazwa,zadanie,model??d.model):d.zapytanie(zadanie,model??undefined),
     async wywolaj(zadanie){
       if(typeof transport!=='function')throw new BladModelu('wylaczony','brak transportu')
-      const zapytanie=d.zapytanie(zadanie,model??undefined),od=zegar(),ster=new AbortController(),ms=limitCzasu[zadanie.cel]??3000
+      const zapytanie=zadanie.cel==='rozmowa'?zapytanieRozmowy(nazwa,zadanie,model??d.model):d.zapytanie(zadanie,model??undefined),od=zegar(),ster=new AbortController(),ms=limitCzasu[zadanie.cel]??3000
       let stoper
       const czas=new Promise((_,odrzuc)=>{stoper=setTimeout(()=>{ster.abort();odrzuc(new BladModelu('czas',ms+' ms'))},ms)})
       let o
