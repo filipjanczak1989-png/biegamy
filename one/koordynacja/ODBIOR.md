@@ -43,6 +43,8 @@ Pierwszy stan do prób, `720dde0d`, odrzuciłem sam: regresja 2362 z 2370, siede
 
 Drugi stan, `54fbad9d`: regresja 2369 z 2370, zero błędów, Windows 10 z 10, siedem regresji Linuksa zielonych. Nie zamroziłem go, bo próba na Windows znalazła wyścig przy powrocie do karty (TEST-13), a Cloud III błąd w czasie podanym słowami (LICZ-01).
 
+Trzeci stan, `912a971e`: regresja 2370 z 2371, zero błędów, Windows 10 z 10. Na Linuksie `54fbad9d` cztery celowe usterki nie zostały wykryte: dwa testy zegarka były za słabe, jedna usterka wskazywała zły test, jedna psuła warunek, który od RC XVII jest tylko drugim zamkiem. Testy wzmocnione, każda poprawka sprawdzona na zepsutym kodzie. Kod produktu bez zmian wobec `912a971e`.
+
 Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w zestawie 117 przypadków 49, a w zestawie 156 przypadków 47 nadal nie budzi alarmu (WIE-19). To granica reguł. Poprawki 1.4.5 dotyczą tego, co dzieje się po rozpoznaniu objawu, a nie samego rozpoznawania takich opisów.
 
 ### Instrukcja dla każdego
