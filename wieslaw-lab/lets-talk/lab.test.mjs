@@ -15,7 +15,7 @@ function disk(t){
  t.after(()=>rmSync(dir,{recursive:true,force:true}))
  return join(dir,'test.db')
 }
-test('40 tur w 39 wirtualnych minutach, temat i sprostowanie',async()=>{
+test('41 tur w 39 wirtualnych minutach, temat i sprostowanie',async()=>{
  let time=0
  const app=lab({now:()=>time}),r=app.open('filip')
  await ask(r,'W niedzielę mam kino')
@@ -146,4 +146,21 @@ test('nieznany stan ochrony blokuje model i komunikaty',async()=>{
  const r=a.open('filip')
  assert.ok((await ask(r)).held)
  assert.equal(r.event({rodzaj:'start'}),undefined);a.close()
+})
+test('drugi czytelnik gospodarza blokuje także po błędzie',async()=>{
+ for(const secondReader of [()=>({state:'active'}),()=>{throw Error('offline')}]){
+  const a=lab({host:{secondReader},engine:mock(()=>assert.fail())})
+  const r=a.open('filip')
+  assert.ok((await ask(r)).held);assert.ok(r.state().held);a.close()
+ }
+})
+test('zmiana danych podczas pytania odrzuca stary plan',async()=>{
+ const source=zrodloSyntetyczne()
+ const a=lab({source,engine:mock(()=>{
+   source.zmienPlan('filip',source.dzis,{metry:7315,rodzaj:'bieg spokojny'})
+   return {text:'Chcesz porównać?',cost:0}
+ })})
+ const r=a.open('filip')
+ assert.match((await ask(r,'Co mam dzisiaj w planie?')).text,/zmieniły/)
+ a.close()
 })

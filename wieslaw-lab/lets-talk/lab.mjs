@@ -54,6 +54,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    const state=()=>({revision,held:!cleared(),spent,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0})
    function stop(){
      cancel();runOpen=false;proposal=null
+     chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
      return local(host?.stop?.(a)===true?'Zatrzymano trening.':'Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.',{stop:true})
    }
    const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.',{held:true})
@@ -69,6 +70,15 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        return local(risk.tresc,{held:true})
      }
      if(risk)return local(risk.tresc)
+     if(host?.secondReader){
+       let gate
+       try{gate=host.secondReader(a,text)}catch{}
+       if(gate?.state!=='clear'){
+         cancel();put(lock,true);proposal=null;history=[];summary={}
+         host.stop?.(a)
+         return guarded()
+       }
+     }
      if(review)return local('Sprawdź zapis i wyślij po korekcie.',{review:true})
      if(busy)return local('Poprzednia tura jeszcze trwa.',{busy:true})
      if(now()-last>1800000)forget()
@@ -80,7 +90,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(/^usun rozmow|^zapomnij rozmow/.test(k)){forget();return local('Rozmowa usunięta. Ochrona i ustawienia pozostają.')}
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        if(/kasi[aę].*wyprzedz.*koncze kariere/.test(k))return local('Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?')
-       if(proposal)proposal=null
+       proposal=null
        const askRun=/mam (pol godziny|[0-9]+ min).*co robimy/.test(k)
        const reluctant=/nie chce (mi sie )?biegac/.test(k)
        const distance=k.match(/(?:^| )(\d{1,2}(?:[.,]\d{1,3})?) *(km|kilometr[a-z]*)\b/)
@@ -166,7 +176,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(now()-last>1800000)forget()
        if(busy||!proposal||proposal.id!==id||!cleared())return local('Brak aktualnej propozycji.')
        const p=proposal,rev=revision;proposal=null
-       if(!cleared()||!(await core.ograniczenia(a)).model||!cleared()||rev!==revision||p.version!==JSON.stringify(source.wersja(a)))return local('Sprawdź ponownie plan i ograniczenia.')
+       if(!(await core.ograniczenia(a)).model||!cleared()||rev!==revision||p.version!==JSON.stringify(source.wersja(a)))return local('Sprawdź ponownie plan i ograniczenia.')
        const ok=await host?.accept?.(a,p.data,id)
        return rev!==revision||!cleared()?{stale:true}:local(ok===true?'One potwierdziło przyjęcie.':'Brak potwierdzenia One. Trening nie został uruchomiony przez laboratorium.')
      },
