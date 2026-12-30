@@ -5,6 +5,7 @@ A=Path(__file__).resolve().parent
 D=A.parent
 sys.path.insert(0,str(D/'nr145'))
 import doctor as core
+import rc19
 from doctor import git,require,read
 BASE='9ed3b0cbcf952614b4c6026b0c611b89d56666ab'
 sport=core.SPORT[1:]
@@ -17,6 +18,7 @@ jobs={
  'coach15':(7,['--test','one/rc15-trener.test.mjs']),
  'safety':(4,['--test','--test-name-pattern='+HEALTH,'one/rc17-bezpieczenstwo.test.mjs'])}
 extra=['Integrator XV-05','MEM-SCOPE','MEM-KEEP','MEM-DELETE','memory','coach14','coach15','safety']
+extra+=rc19.KEYS
 def qualify(r,sha):
     require(r['schema']==1 and r['kandydat']==sha and sha!=BASE,'Brak nominacji')
     c=[e for e in r['wydania'] if e['stan']=='kandydat']
@@ -51,6 +53,11 @@ def extras(job,sha,report):
         except Exception as exc:
             report['checks'].update(dict.fromkeys([name] if native else expected,'INCOMPLETE'))
             report['jobs'].setdefault(name,{})['error']=str(exc)
+    try:
+        report['checks'].update(rc19.execute(Path(sys.argv[4]).resolve()/'rc19',sha,git))
+    except Exception as exc:
+        report['checks'].update(dict.fromkeys(rc19.KEYS,'INCOMPLETE'))
+        report['jobs']['rc19']={'error':str(exc)}
 def matrix(out,report):
     require(set(report['checks'])==set(core.KEYS+extra),'Bramki')
     from matrix import build

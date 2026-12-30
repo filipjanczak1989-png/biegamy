@@ -1,0 +1,167 @@
+{
+  "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "source": "44d447bdda93343768cb38cae52966bdd995e560",
+  "archive": "98b07a3dc4c82c95b33e08610e6c1dffd15adf2eb86199e35c7a660f9873d219",
+  "failed": {
+    "lista": [
+      "strony 900",
+      "strony 901",
+      "strony 1200"
+    ],
+    "kontrola": [
+      "strony 900",
+      "strony 901"
+    ],
+    "szukanie": [
+      "strony 8",
+      "strony 9"
+    ],
+    "sesje": [
+      "strony 8",
+      "strony 9"
+    ],
+    "warsztat": [],
+    "progi": [
+      "próg 5603",
+      "próg 10396"
+    ]
+  },
+  "gaps": {
+    "lista-900": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "lista-901": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "lista-1200": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "kontrola-900": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "kontrola-901": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "szukanie-8": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "szukanie-9": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "sesje-8": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    },
+    "sesje-9": {
+      "total": 50,
+      "unique": 49,
+      "missing": [
+        "zaw9"
+      ],
+      "duplicate": [
+        "zaw19"
+      ],
+      "fresh": "zaw9"
+    }
+  },
+  "partial": [
+    true,
+    62.5,
+    100,
+    "Dziś nikt nie ma treningu w planie · wczoraj wykonane 1 z 1 · wymaga uwagi 2 osoby."
+  ],
+  "filters": [
+    [
+      true,
+      false
+    ],
+    [
+      true,
+      false
+    ]
+  ],
+  "coach": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      8034,
+      8134,
+      8134
+    ]
+  ],
+  "revoked": true,
+  "checks": {
+    "XIX-01": "BLOCK",
+    "XIX-02": "INCOMPLETE",
+    "RC15-02": "BLOCK",
+    "RC15-03": "BLOCK",
+    "RC15-04": "INCOMPLETE",
+    "RC15-05": "BLOCK"
+  }
+}

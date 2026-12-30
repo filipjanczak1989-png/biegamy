@@ -1,6 +1,6 @@
 """Preserve original 290 rows. Append only identifiable checks and attributed risks."""
 from pathlib import Path
-import csv,json,html,collections
+import csv,json,html,collections,rc19
 P=Path(__file__).resolve().parent
 D=P.parent
 BASE='9ed3b0cbcf952614b4c6026b0c611b89d56666ab'
@@ -30,12 +30,24 @@ WIE-20|||Dyrektor / K1|Decyzja o usunięciu ochrony bez powodu
 WIE-21|||K1|Rozpoznanie informacji o ciąży, otwarte według integratora
 LICZ-02|||K1|Wynik tylko jednego z dwóch odcinków, otwarte według integratora
 WIE-19|||K1|Ograniczenie rozpoznawania objawów bez słów kluczowych"""
+EXT+="""
+XIX-01|||K1|P1 · Ciągłość listy po 900 s i 8 wyszukiwaniach, również w drugiej sesji
+XIX-02|||Dyrektor / K1|Obserwacja · progi 70 i 130 procent przed zaokrągleniem
+LAB21-CTX|||Cloud III|Kontekst zwykłej rozmowy po dygresjach i wygaśnięciu, oddzielnie od trwałej pamięci
+LAB21-PRIV|||K1 / Cloud III|Osobne zgody na zapis i wysyłkę, usunięcie z indeksu i kopii po odtworzeniu, blokada starego zapisu
+LAB21-DAY|||Cloud III|Dzień wolny i jutrzejsza jednostka rozróżniane lokalnie bez przekazywania prywatnego planu
+LAB21-HOLD|||K1 / Cloud III|Brak wzrostu rezerwacji po odmowie przed wysłaniem, osobno stan niepewny po wysłaniu
+LAB21-COST|||K1 / Cloud III|Koszty zapisu i odczytu cache, osobne księgi czytnika i rozmowy, brak ponowienia odrzuconej generacji"""
 def build(out,r):
     assert __debug__ and r['mode'] in ('before','after')
     after=r['mode']=='after'
     prev=json.loads((P/'before/results.json').read_text()) if after else r
     assert prev['product']==BASE and prev['mode']=='before'
     assert not after or r['nomination']['wersja']=='1.4.6' and r['nomination']['sha']==r['product']!=BASE
+    if after:
+        frozen=json.loads((P/'xix/first/report.json').read_text())
+        rc19.need(frozen['product']==BASE and frozen['archive']==rc19.ZIP,'RC XIX BEFORE')
+        prev['checks'].update(frozen['checks'])
     with (D/'nr145/after/macierz.csv').open(encoding='utf-8-sig') as source:
         h,*data=csv.reader(source,delimiter=';')
     assert len(data)==290 and all(x[12]==BASE for x in data)
@@ -48,6 +60,14 @@ def build(out,r):
     assert len(set(x[0][0] for x in specs))==len(specs)
     result=[]
     for row,key,log,source in specs:
+        if row[0].startswith('LAB21-'):
+            source='RC XXI · ONE BUTTON II 37a9e981 · ryzyko integracji'
+        if row[0] in rc19.KEYS:
+            key=row[0]
+            log='rc19/report.json' if after else 'first/report.json'
+            source='RC XIX · Wicedyrektor · powtórka Doctor'
+        elif out==P/'xix' and log:
+            log='../before/'+log
         if key and key not in r['checks']:raise ValueError(key)
         status=r['checks'].get(key,'NOT TESTED')
         if key and status in ['BLOCK','PASS'] and not (out/log).is_file():raise ValueError(log)
@@ -67,4 +87,3 @@ def build(out,r):
     page+='''</tbody></table></section><script>const rows=[...document.querySelectorAll('tbody tr')],q=document.querySelector('#q'),s=document.querySelector('#s');document.oninput=()=>{let n=0;for(let r of rows){r.hidden=!!((s.value&&r.dataset.s!==s.value)||!r.textContent.toLowerCase().includes(q.value.toLowerCase()));if(!r.hidden)n++}document.querySelector('output').value=n}</script></html>'''
     (out/'index.html').write_text(page)
     print(len(result),collections.Counter(x[-2 if after else -4] for x in result))
-if __name__=='__main__':build(P/'before',json.loads((P/'before/results.json').read_text()))

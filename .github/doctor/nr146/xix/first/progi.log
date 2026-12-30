@@ -1,0 +1,60 @@
+(node:98666) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"m":5600,"exact":70,"alert":{"rodzaj":"wykonanie inne niż plan","waga":2,"ile":1,"procent":70,"typ":"Spokojny bieg","od":"2026-10-05"}}
+✔ próg 5600 (777.286253ms)
+{"m":5603,"exact":70.0375,"alert":{"rodzaj":"wykonanie inne niż plan","waga":2,"ile":1,"procent":70,"typ":"Spokojny bieg","od":"2026-10-05"}}
+✖ próg 5603 (357.24737ms)
+{"m":5604,"exact":70.05,"alert":null}
+✔ próg 5604 (341.239041ms)
+{"m":10395,"exact":129.9375,"alert":null}
+✔ próg 10395 (326.614015ms)
+{"m":10396,"exact":129.95,"alert":{"rodzaj":"wykonanie inne niż plan","waga":2,"ile":1,"procent":130,"typ":"Spokojny bieg","od":"2026-10-05"}}
+✖ próg 10396 (343.964539ms)
+{"m":10400,"exact":130,"alert":{"rodzaj":"wykonanie inne niż plan","waga":2,"ile":1,"procent":130,"typ":"Spokojny bieg","od":"2026-10-05"}}
+✔ próg 10400 (365.396256ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2516.68081
+
+✖ failing tests:
+
+test at ../progi.mjs:27:51
+✖ próg 5603 (357.24737ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///tmp/rc19src/RC19/progi.mjs:34:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../progi.mjs:27:51
+✖ próg 10396 (343.964539ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///tmp/rc19src/RC19/progi.mjs:34:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

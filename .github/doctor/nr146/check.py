@@ -1,5 +1,5 @@
 """Offline checks for the gate and evidence. Does not launch AFTER."""
-import csv,unittest,collections,json,tempfile
+import rc19,csv,unittest,collections,json,tempfile
 from pathlib import Path
 from run import A,D,BASE,core,extra,qualify,suite
 from matrix import build
@@ -25,7 +25,7 @@ class Controls(unittest.TestCase):
         with self.assertRaises(ValueError):suite(12,text,-9)
     def test_fixture(self):
         r=core.read(A/'before/results.json')
-        self.assertEqual(set(r['checks']),set(core.KEYS+extra))
+        self.assertEqual(set(r['checks']),set(core.KEYS+extra)-set(rc19.KEYS))
         self.assertEqual(collections.Counter(r['checks'].values()),{'PASS':27,'BLOCK':5})
         self.assertEqual((r['mode'],r['product'],r['status']),('before',BASE,'BLOCK'))
         old=rows(D/'nr145/after/macierz.csv')
@@ -36,6 +36,28 @@ class Controls(unittest.TestCase):
         self.assertEqual(len({x[0] for x in current[1:]}),315)
         self.assertTrue(all((A/'before'/x[-1]).is_file() for x in current[1:] if x[-1]))
         self.assertEqual(json.loads((A/'before/trust/summary.json').read_text())['sha'],BASE)
+    def test_rc19(self):
+        src=A/'xix/first'
+        codes={k:int(k!='warsztat') for k in rc19.NAMES}
+        r=rc19.assess(src,codes,BASE)
+        self.assertEqual(r,core.read(src/'report.json'))
+        self.assertEqual(len(r['gaps']),9)
+        self.assertEqual(r['failed']['progi'],['próg 5603','próg 10396'])
+        self.assertEqual(r['gaps']['sesje-8']['missing'],['zaw9'])
+        self.assertEqual(r['coach'],[[0,0,0],[8034,8134,8134]])
+        self.assertTrue(r['revoked'])
+        log=(src/'lista.log').read_text()
+        for bad in [log.split('ℹ tests')[0],log.replace('strony 899','strony 900'),log.replace('skipped 0','skipped 1'),log.replace('AssertionError','Error')]:
+            with self.assertRaises(ValueError):rc19.parse('lista',bad,1)
+    def test_extended(self):
+        old=rows(A/'before/macierz.csv')[1:]
+        new=rows(A/'xix/macierz.csv')[1:]
+        self.assertEqual([x[:17] for x in new[:315]],[x[:17] for x in old])
+        self.assertEqual(len({x[0] for x in new}),322)
+        self.assertTrue(all(not r[-3] and r[-2]=='NOT TESTED' for r in new))
+        self.assertTrue(all((A/'xix'/x[-1]).is_file() for x in new if x[-1]))
+        self.assertEqual({x[0]:x[-4] for x in new if x[0] in rc19.KEYS},core.read(A/'xix/first/report.json')['checks'])
+        self.assertTrue(all(x[-4]=='NOT TESTED' for x in new if x[0].startswith('LAB21-')))
     def test_html(self):
         with sync_playwright() as pw:
             b=pw.chromium.launch(executable_path='/usr/bin/chromium')
@@ -46,5 +68,10 @@ class Controls(unittest.TestCase):
                 self.assertEqual(t.locator('tbody tr:visible').count(),n)
             t.fill('#q','RC15-')
             self.assertEqual(t.locator('tbody tr:visible').count(),4)
+            t=b.new_page(offline=True)
+            t.set_content((A/'xix/index.html').read_text())
+            for status,n in [('',322),('BLOCK',15),('PASS',34),('INCOMPLETE',2),('NOT TESTED',271)]:
+                t.select_option('#s',status)
+                self.assertEqual(t.locator('tbody tr:visible').count(),n)
             b.close()
 if __name__=='__main__':unittest.main()

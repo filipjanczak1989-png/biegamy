@@ -1,0 +1,90 @@
+[
+  {
+    "label": "D1",
+    "owner": 0,
+    "coach": 0,
+    "team": 0,
+    "f": false,
+    "partial": false,
+    "score": 0,
+    "signals": [
+      "brak planu na 7 dni",
+      "brak danych o wykonaniu",
+      "brak wpisów w dzienniku"
+    ],
+    "brief": "Dziś nikt nie ma treningu w planie · wczoraj wykonane 0 z 1, bez danych 1 · wymaga uwagi 2 osoby.",
+    "w": [
+      "brak danych"
+    ]
+  },
+  {
+    "label": "D2",
+    "owner": 5000,
+    "coach": 5000,
+    "team": 5000,
+    "f": false,
+    "partial": true,
+    "score": 100,
+    "proc": {
+      "metry": 62.5,
+      "sekundy": null
+    },
+    "signals": [
+      "brak planu na 7 dni"
+    ],
+    "brief": "Dziś nikt nie ma treningu w planie · wczoraj bez treningów w planie · wymaga uwagi 2 osoby.",
+    "w": []
+  },
+  {
+    "label": "korekta",
+    "owner": 8051,
+    "coach": 8051,
+    "team": 8051,
+    "f": false,
+    "partial": false,
+    "score": 100,
+    "proc": {
+      "metry": 100.6,
+      "sekundy": null
+    },
+    "signals": [
+      "brak planu na 7 dni"
+    ],
+    "brief": "Dziś nikt nie ma treningu w planie · wczoraj bez treningów w planie · wymaga uwagi 2 osoby.",
+    "w": []
+  },
+  {
+    "label": "restart",
+    "owner": 8051,
+    "coach": 8051,
+    "team": 8051,
+    "f": false,
+    "partial": false,
+    "score": 100,
+    "proc": {
+      "metry": 100.6,
+      "sekundy": null
+    },
+    "signals": [
+      "brak planu na 7 dni"
+    ],
+    "brief": "Dziś nikt nie ma treningu w planie · wczoraj bez treningów w planie · wymaga uwagi 2 osoby.",
+    "w": []
+  },
+  {
+    "label": "wycofanie",
+    "owner": 0,
+    "coach": 0,
+    "team": 0,
+    "f": false,
+    "partial": false,
+    "score": 0,
+    "signals": [
+      "brak planu na 7 dni",
+      "brak danych o wykonaniu",
+      "brak wpisów w dzienniku"
+    ],
+    "brief": "Dziś nikt nie ma treningu w planie · wczoraj bez treningów w planie · wymaga uwagi 2 osoby.",
+    "w": []
+  }
+]

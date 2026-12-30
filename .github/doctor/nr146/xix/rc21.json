@@ -1,0 +1,15 @@
+{
+  "source": "50cb0f31e043d505868a6431ee77b0e4716128e5",
+  "lab": "37a9e98184e3e5138235915afaaab0a5eeb0c188",
+  "files": 11,
+  "trace": "bae019a1527eb369823e75e7cb14eba6fe440cdf8cf0fdc9df9cb76fe6d6f636",
+  "now": 12,
+  "later": 4,
+  "timeout": 0,
+  "reserved_delta_usd": [
+    "0.000290800000000000",
+    "0.000581600000000000",
+    "0.000872400000000000"
+  ],
+  "stable": false
+}

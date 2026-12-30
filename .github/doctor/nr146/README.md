@@ -1,6 +1,6 @@
 # NEVER REGRESS III · odbiór 1.4.6
 
-**BEFORE 1.4.5 — BLOCK. AFTER 1.4.6 — NOT TESTED. RC XIX — INCOMPLETE, brak raportu źródłowego.**
+**BEFORE 1.4.5 — BLOCK. AFTER 1.4.6 — NOT TESTED.** [Uzupełnienie RC XIX i RC XXI](xix/README.md) · [322 pozycje CSV](xix/macierz.csv) · [HTML offline](xix/index.html). Poniżej historyczny przebieg 32 bramek. Uzupełnienie ma osobne dowody.
 
 [Macierz 315 CSV](before/macierz.csv) · [Widok HTML offline](before/index.html) · [Pierwszy przebieg](before/results.json) · [Poprzednie 290](../nr145/after/macierz.csv) · [Kontrola macierzy](check.txt)
 
@@ -9,8 +9,6 @@
 BEFORE przeprowadzono na odłączonej kopii 9ed3b0cbcf952614b4c6026b0c611b89d56666ab z narzędziami 75c974bf1878546d13208f3f6f78a6d43e8b912d. Pierwsze wykonanie nowego profilu 32 bramek dało 27 PASS i 5 BLOCK, bez pominiętych grup. Numery dla wcześniejszego odbioru 1.4.5 pozostają w [oryginalnym raporcie](../nr145/after/README.md). Nie łączyć obu przebiegów. Produkt bez zmian.
 
 Nowy CSV zachowuje 290 poprzednich wierszy i wszystkie 17 pól w identycznej kolejności. Ich historyczne linki względne liczone są od nr145/after. Dodano 17 kontroli z wykonanymi grupami i 8 pozycji otwartych z [KNOWN-ISSUES](https://github.com/filipjanczak1989-png/biegamy/blob/422f8df87290f3bdb258cf93d67a8966fa6dc8e3/one/koordynacja/KNOWN-ISSUES.md). Kolumny NR III rozróżniają BEFORE/AFTER. Bieżące linki liczone są od katalogu wyników. 45 pozycji wskazuje wykonane grupy (34 przy PASS i 11 przy BLOCK). 270 nie otrzymało nowego wyniku. Nie oznacza to 315 niezależnych testów. Wiersze RC15-02–05 to sprawy Wicedyrektora, odrębne od numeracji integratora. K1-XV-05 dotyczy tylko dużej listy. WIE-19, WIE-20, WIE-21 i LICZ-02 pozostają do osobnego rozstrzygnięcia.
-
-RC XIX nie jest dostępny w rejestrze 422f8df87290f3bdb258cf93d67a8966fa6dc8e3 ani na odnalezionej gałęzi wicedyrektor/rc18 26dad14b4d8acd48ff305ea8f6981cb3801fc453. Nie przypisano mu wyników poprzednich kontroli. Po otrzymaniu źródła należy dopisać do EXT w matrix.py rzeczywiste identyfikatory, właścicieli, odnośnik do zamrożonego dowodu oraz powiązania z istniejącymi grupami. Dla kontroli zewnętrznych pozostawić puste pole grupy. Nie kopiować cudzych egzaminów. Zmiana zakresu wymaga nowej rewizji, bez nadpisywania tej migawki.
 
 ## Dowody
 
@@ -35,6 +33,13 @@ RC XIX nie jest dostępny w rejestrze 422f8df87290f3bdb258cf93d67a8966fa6dc8e3 a
 
 ## Instrukcja jednorazowa
 
+Od uzupełnienia wymagane są obiekty źródłowe Wicedyrektora w repozytorium narzędzi. Pobierz przed przebiegiem. Brak przypiętego ZIP daje INCOMPLETE. Polecenia nie przełączają gałęzi.
+
+```bash
+git -C "$D" fetch origin wicedyrektor/rc19:refs/remotes/origin/wicedyrektor/rc19 wicedyrektor/rc21:refs/remotes/origin/wicedyrektor/rc21
+python3 -B "$D/nr146/rc21.py"
+```
+
 Czyste kopie produktu, narzędzi i poprzedniej bazy 67ac501016b0b6adc14a75a888d15707eaa6a471. Linux, Node 24.12.0, PostgreSQL 17, Playwright, Chromium. Przygotować jak w [NR II](../nr145/README.md). Z katalogu głównego produktu. D to absolutna ścieżka .github/doctor z dostawy. Ustawić BM_PG_BIN i BM_CHROMIUM. Wskazać nowy katalog poza repozytorium.
 
 ```bash
@@ -52,6 +57,6 @@ python3 -B "$D/nr146/run.py" after "$(git rev-parse HEAD)" /clean/1.4.0 "$R/afte
 
 Nie ma harmonogramu. Skrypt wymaga jednego kandydata 1.4.6 Klaudiusza I w rejestrze na rzeczywistym czubku integratora. [Próba odmowy](non-nomination.txt) dla starego SHA zatrzymała się przed startem testów. Nie stanowi AFTER. Kod 0 PASS zestawu, 1 BLOCK, 2 INCOMPLETE. Brak końcowego raportu oznacza INCOMPLETE. Zmiana liczebności zestawów repozytorium wymaga przeglądu. Po wykonaniu zachować cały katalog. Silnik i próba dużej listy są wspólne z NR II. Dodano profil oraz parametr SHA bez zmiany domyślnego sposobu wykonania starych prób.
 
-Po przebiegu wygenerowano macierz z zachowanych logów. Pierwsza generacja odrzuciła stary prefiks first/ jako brakujący plik. Poprawiono rozwiązywanie ścieżek i włączono obowiązkową generację w run.py. Ponowne sprawdzenie danych i filtrów Chromium przez python3 -B nr146/check.py. Testy obejmują warunki laboratoryjne, bez prywatnych danych i sprzętu. Nie uruchomiono testerów Wicedyrektora, Janusza ani Astry III.
+Po przebiegu wygenerowano macierz z zachowanych logów. Pierwsza generacja odrzuciła stary prefiks first/ jako brakujący plik. Poprawiono rozwiązywanie ścieżek i włączono obowiązkową generację w run.py. Ponowne sprawdzenie danych i filtrów Chromium przez python3 -B nr146/check.py. Testy obejmują warunki laboratoryjne, bez prywatnych danych i sprzętu. W pierwotnych 32 bramkach nie uruchomiono testerów Wicedyrektora, Janusza ani Astry III.
 
 🔵 ASTRA CLOUD I — PRODUCT PARITY & RELEASE DOCTOR

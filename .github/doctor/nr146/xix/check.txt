@@ -1,0 +1,11 @@
+test_extended (__main__.Controls.test_extended) ... ok
+test_fixture (__main__.Controls.test_fixture) ... ok
+test_html (__main__.Controls.test_html) ... ok
+test_nomination (__main__.Controls.test_nomination) ... ok
+test_rc19 (__main__.Controls.test_rc19) ... ok
+test_truncation (__main__.Controls.test_truncation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.609s
+
+OK
