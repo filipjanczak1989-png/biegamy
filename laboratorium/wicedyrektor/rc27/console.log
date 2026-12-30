@@ -1,0 +1,47 @@
+ready { cpu: { user: 7384943, system: 3081383 }, rss: 346808, errors: 0 }
+{"name":"gun","n":500,"elapsed":555,"counts":{"200":500},"ms200":[329,411,418,420]}
+{"name":"crash","n":50,"elapsed":42,"counts":{"200":4,"UND_ERR_SOCKET":1,"ECONNRESET":45},"ms200":[24,25,25,25]}
+ready { cpu: { user: 6445989, system: 2246667 }, rss: 286100, errors: 0 }
+{"name":"pending","n":10,"elapsed":29,"counts":{"200":10},"ms200":[17,29,29,29]}
+{"name":"painRetry","n":50,"elapsed":154,"counts":{"200":50},"ms200":[73,145,152,152]}
+{"name":"phone","n":450,"elapsed":1300,"counts":{"200":450},"ms200":[676,1211,1260,1272]}
+{"name":"sources","n":100,"elapsed":281,"counts":{"200":100},"ms200":[129,259,270,274]}
+sources [ 0, [ [ 'intervals', 42195 ] ], 1 ] [ 5, [ [ 'telefon', 42193 ] ], 1 ]
+{"name":"status","n":100,"elapsed":92,"counts":{"200":100},"ms200":[57,84,86,87]}
+questions 50
+{"name":"resolve","n":50,"elapsed":146,"counts":{"200":50},"ms200":[79,137,145,145]}
+{"name":"watchState","n":100,"elapsed":67,"counts":{"200":100},"ms200":[35,61,63,64]}
+{"name":"resolveWatch","n":50,"elapsed":159,"counts":{"200":50},"ms200":[87,153,157,157]}
+{"name":"watchRetry","n":100,"elapsed":44,"counts":{"200":100},"ms200":[24,40,41,42]}
+{"name":"watchAfter","n":100,"elapsed":71,"counts":{"200":100},"ms200":[36,58,60,60]}
+{"name":"fileRetry","n":450,"elapsed":288,"counts":{"200":450},"ms200":[150,256,263,264]}
+{"name":"conflict","n":10,"elapsed":6,"counts":{"200":10},"ms200":[4,5,5,5]}
+{"name":"invalid","n":10,"elapsed":7,"counts":{"400":10},"ms200":[null,null,null,null]}
+{"name":"resolved","n":100,"elapsed":217,"counts":{"200":100},"ms200":[110,197,205,208]}
+resolved [ 0, [ [ 'intervals', 42195 ] ], 1 ] [ 5, [ [ 'telefon', 42193 ] ], 1 ]
+{"name":"late","n":50,"elapsed":171,"counts":{"200":50},"ms200":[68,162,169,169]}
+{"name":"lateRetry","n":50,"elapsed":25,"counts":{"200":50},"ms200":[13,23,24,24]}
+✔ RC27 (28406.466881ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28411.059702
+ready { cpu: { user: 6446843, system: 2128313 }, rss: 284096, errors: 0 }
+{"name":"final","n":500,"elapsed":1243,"counts":{"200":500},"ms200":[650,1165,1215,1226]}
+{"name":"other","n":10,"elapsed":8,"counts":{"403":10},"ms200":[null,null,null,null]}
+{"name":"coach","n":10,"elapsed":1767,"counts":{"200":10},"ms200":[1600,1767,1767,1767]}
+{"name":"painCold","n":10,"elapsed":32,"counts":{"200":10},"ms200":[19,31,31,31]}
+multiple 0 missing 0
+✔ RC27 (10878.867494ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10885.627753

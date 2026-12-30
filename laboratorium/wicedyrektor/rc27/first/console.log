@@ -1,0 +1,42 @@
+ready { cpu: { user: 7383345, system: 3442403 }, rss: 345292, errors: 0 }
+{"name":"gun","n":500,"elapsed":603,"counts":{"200":500},"ms200":[390,477,485,487]}
+{"name":"crash","n":50,"elapsed":43,"counts":{"200":6,"UND_ERR_SOCKET":1,"ECONNRESET":43},"ms200":[27,28,28,28]}
+ready { cpu: { user: 6750337, system: 2052597 }, rss: 283984, errors: 0 }
+{"name":"pending","n":10,"elapsed":36,"counts":{"200":10},"ms200":[22,36,36,36]}
+{"name":"painRetry","n":50,"elapsed":112,"counts":{"200":50},"ms200":[61,105,109,109]}
+{"name":"phone","n":450,"elapsed":1434,"counts":{"200":450},"ms200":[753,1347,1393,1407]}
+{"name":"sources","n":100,"elapsed":254,"counts":{"200":100},"ms200":[114,237,247,250]}
+sources [ 0, [ [ 'intervals', 42195 ] ], 1 ] [ 5, [ [ 'telefon', 42193 ] ], 1 ]
+{"name":"status","n":100,"elapsed":80,"counts":{"200":100},"ms200":[48,73,75,76]}
+questions 50
+{"name":"resolve","n":50,"elapsed":122,"counts":{"200":50},"ms200":[73,116,120,120]}
+{"name":"fileRetry","n":450,"elapsed":218,"counts":{"200":450},"ms200":[112,192,201,203]}
+{"name":"conflict","n":10,"elapsed":8,"counts":{"200":10},"ms200":[5,7,7,7]}
+{"name":"invalid","n":10,"elapsed":12,"counts":{"400":10},"ms200":[null,null,null,null]}
+{"name":"resolved","n":100,"elapsed":241,"counts":{"200":100},"ms200":[124,221,229,231]}
+resolved [ 0, [ [ 'intervals', 42195 ] ], 1 ] [ 5, [ [ 'telefon', 42193 ] ], 1 ]
+{"name":"late","n":50,"elapsed":160,"counts":{"200":50},"ms200":[80,153,157,157]}
+{"name":"lateRetry","n":50,"elapsed":27,"counts":{"200":50},"ms200":[15,22,23,23]}
+✔ RC27 (28761.29155ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28765.710175
+ready { cpu: { user: 6304718, system: 2130738 }, rss: 258148, errors: 0 }
+{"name":"final","n":500,"elapsed":1340,"counts":{"200":500},"ms200":[677,1228,1277,1288]}
+{"name":"coach","n":10,"elapsed":1620,"counts":{"200":10},"ms200":[1530,1620,1620,1620]}
+{"name":"painCold","n":10,"elapsed":32,"counts":{"200":10},"ms200":[17,31,31,31]}
+multiple 0 missing 0
+✔ RC27 (10518.761297ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10527.699627
