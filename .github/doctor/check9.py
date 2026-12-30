@@ -15,7 +15,7 @@ assert all(x['status'] in ['PASS','BLOCK'] for x in run['steps'].values())
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM'))
     p=b.new_page(viewport=dict(width=390,height=844),offline=True)
-    p.goto((d/'index.html').as_uri())
+    p.set_content((d/'index.html').read_text())
     assert p.locator('tbody tr:visible').count()==268
     p.check('#top')
     assert p.locator('tbody tr:visible').count()==30
