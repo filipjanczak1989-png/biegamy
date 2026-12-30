@@ -8,19 +8,16 @@ if(!T||!KOTLINC){console.error('Podaj katalog roboczy i KOTLINC.');process.exit(
 rmSync(T,{recursive:true,force:true});mkdirSync(T,{recursive:true})
 for(const m of ['silnik','dziennik','wysylka','odtworz'])cpSync(A+'/'+m+'/src/main',T+'/'+m,{recursive:true})
 const D=T+'/dziennik/kotlin/run/biegamy/bieg/dziennik/',W=T+'/wysylka/kotlin/run/biegamy/bieg/wysylka/',M=[
-[D+'Szyfr.kt','skrot + ByteArray(8) { (nr ushr (56 - 8 * it)).toByte() }','skrot'],
 [D+'Szyfr.kt','skrot + ByteArray(8)','ByteArray(8)'],
 [D+'Szyfr.kt','if (w == null) { zly = true; break }','if (w == null) continue'],
 [D+'Szyfr.kt','val iv = losowe(12)','val iv = ByteArray(12)'],
 [D+'Szyfr.kt','private val skrot = Aes.skrot(wiersz)','private val skrot = Aes.skrot(sesja.toByteArray())'],
-[D+'Kopia.kt','if (String(it) != "$nr") throw ZlaKopia("Kopia jest niepełna.");',''],
 [D+'Kopia.kt','"|$nr|$ostatni"','"|$ostatni"'],
 [D+'Magazyn.kt','        if (wycofana(p.sesja)) return Przywrocony.usuniety\n',''],
 [D+'Magazyn.kt','stare == null || stare.uszkodzony != null && !stare.nowsza -> Przywrocony.naprawiony','stare == null || stare.uszkodzony != null && !stare.nowsza -> return Przywrocony.inny'],
 [D+'Magazyn.kt','stare.zdarzenia.size >= nowe.zdarzenia.size -> return','false -> return'],
 [D+'Magazyn.kt','o.zdarzenia.isEmpty() && o.uszkodzony == null && !o.nowsza','o.zdarzenia.isEmpty()'],
 [D+'Podsumowanie.kt','if (zdarzenia.last().tresc !is Zakoncz) return null\n',''],
-[D+'Podsumowanie.kt','?.takeIf { it > 0 }',''],
 [W+'Kolejka.kt','val w = if (x.moglDojsc) x else zapisz(x.copy(moglDojsc = true))','val w = x'],
 [W+'Kolejka.kt',"|| x.stan == StanWysylki.oczekuje && m[\"odcisk\"] != x.odcisk",''],
 [W+'Kolejka.kt','|| m["konto"] != p.konto',''],
@@ -31,6 +28,8 @@ const D=T+'/dziennik/kotlin/run/biegamy/bieg/dziennik/',W=T+'/wysylka/kotlin/run
 [W+'Kolejka.kt','zegar() + (minOf(6.0 * H,','zegar() + (minOf(60.0 * H,'],
 [W+'Http.kt','u.scheme == "https" ||','u.scheme == "https" || u.scheme == "http" ||'],
 ]
+// Numer wpisu pod podpisem sesji i liczba treningów w ostatnim rekordzie kopii to druga linia: bez nich to samo łapią numer w dzienniku i numer rekordu.
+// Zamiany ruchu 0 na brak też tu nie ma: silnik sam oddaje wtedy null.
 let wykryte=0
 for(const [p,a,b] of M){
   const s=readFileSync(p,'utf8');if(s.split(a).length!==2){console.log('NIE PASUJE '+a);continue}

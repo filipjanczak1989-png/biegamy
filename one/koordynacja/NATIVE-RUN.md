@@ -2,14 +2,14 @@
 
 Projekt laboratoryjny zatwierdzony przez Dyrektora 29.12.2026. Prowadzi i integruje Klaudiusz I. Nie dotyka wydania 1.4.0, `main` ani produkcji.
 
-**Obecny stan: ostatnia sekcja.** Działanie przy wygaszonym ekranie na prawdziwym telefonie nie jest potwierdzone. Nikt tego nie ogłasza bez protokołu z urządzenia.
+**Obecny stan: ostatnia sekcja, baza 4.** Działanie przy wygaszonym ekranie na prawdziwym telefonie nie jest potwierdzone. Nikt tego nie ogłasza bez protokołu z urządzenia.
 
 ## Gdzie co jest
 
 | Co | Gdzie |
 |---|---|
 | Gałąź integracyjna, pisze tylko Klaudiusz I | `codex/native-run-integration` |
-| Zamrożone bazy | `wydanie/native-run-baza-1` (`120ad29b`), `wydanie/native-run-baza-2` (`85ff727d`), `wydanie/native-run-baza-3` |
+| Zamrożone bazy | `wydanie/native-run-baza-1` (`120ad29b`), `wydanie/native-run-baza-2` (`85ff727d`), `wydanie/native-run-baza-3` (`d423f164`), `wydanie/native-run-baza-4` |
 | Kod projektu | `native-run/`, osobno od `one/` |
 | Kontrakt | `native-run/kontrakt/native-run-v1.md` |
 | Wektory i porównanie silnika | `native-run/kontrakt/wektory.mjs`, `sprawdz.mjs` |
@@ -191,12 +191,30 @@ W pierwszym przebiegu bazy 3 emulator dał 25 z 26. Próba porównywała dystans
 | NRU-02 | Czas ruchu nie był mierzony | poprawione: silnik NR-01 |
 | NRU-03 | Średnia z trzech odczytów ścina zakręty | zmierzone przez NR-01: ALGORYTMY.md, punkt 8 |
 | NRU-04 | Silnik i dziennik w jednym wątku z `fsync`, wolna pamięć telefonu niezmierzona | otwarte: „najdłuższa cisza dziennika” na karcie próby |
-| NRU-05 | Zapis nie jest osobno szyfrowany | otwarte: decyzja przed etapem B, gotowy mechanizm w NR-04 |
-| NRU-06 | Klucz podpisu zmienia się przy każdej budowie, więc nowa wersja wymaga odinstalowania i kasuje treningi | otwarte: decyzja Dyrektora o stałym kluczu |
-| NRU-07 | Konto, plan z One i synchronizacja nie są podłączone. Plan na ekranie jest wpisany na stałe | etap B |
+| NRU-05 | Zapis nie jest osobno szyfrowany | poprawione w bazie 4 |
+| NRU-06 | Klucz podpisu zmienia się przy każdej budowie, więc nowa wersja wymaga odinstalowania i kasuje treningi | baza 4: narzędzie i próba gotowe, klucz zakłada Dyrektor (`native-run/podpis/PODPIS.md`) |
+| NRU-07 | Konto, plan z One i synchronizacja nie są podłączone. Plan na ekranie jest wpisany na stałe | wysyłka gotowa poza aplikacją, na One prowadzi plik. Plan z One: otwarte |
 | NRU-08 | Po ponownym uruchomieniu telefonu długość przerwy zależy od zegara ściennego | znane ograniczenie, jawne w wyniku |
 | NRU-09 | Drugi trening zaczęty w ciągu 8 sekund od końca poprzedniego kończył się błędem: usługa trzymała stary silnik | poprawione, próba w emulatorze |
 | NRU-10 | Aplikacja nie ma przycisku „źle się czuję”, a filtr głosu na taki sygnał czeka | zdarzenie `kontekst` w wersji 2 kontraktu |
 | NRU-11 | Lista treningów liczy każdy od nowa z dziennika po otwarciu aplikacji. Przy wielu długich biegach może to trwać kilka sekund | otwarte, do zmierzenia na telefonie |
 
 Instalacja i wycofanie: `native-run/INSTALACJA.md`. Pierwszy spacer: `native-run/PIERWSZY-SPACER.md`. Pełny protokół odbioru: `native-run/ODBIOR-URZADZENIA.md`.
+| NRU-12 | Nowy plik sesji nie miał utrwalonego wpisu w katalogu, więc po nagłym zaniku zasilania mógł zniknąć | poprawione w bazie 4 |
+| NRU-13 | Ekran pytający w chwili startu mógł wziąć powstający trening za zamknięty i po błędzie zapisu nie pokazać go jako przerwanego | poprawione w bazie 4 |
+
+## Baza 4: aktualizacja bez utraty treningów
+
+Wersja 0.3-lab, numer 3. Baza 3 zostaje zamrożona do porównania i czeka na próby w terenie.
+
+| Cel | Co jest | Czego nie ma |
+|---|---|---|
+| Stały podpis | Budowa oddaje paczkę bez podpisu, podpisuje ją właściciel klucza jednym poleceniem Node | Klucza. Zakłada go Dyrektor |
+| Aktualizacja | Próba na Androidzie 13: następna wersja na poprzednią, pliki treningów bajt w bajt te same, przerwany trening dalej czeka, obcy podpis i starsza wersja odrzucone | Próby na M12 |
+| Szyfrowanie | Każda sesja własnym kluczem, klucz główny w Android Keystore | |
+| Kopia | Plik z hasłem, powrót po odinstalowaniu, usunięte nie wracają | Kopii automatycznej |
+| Synchronizacja | Kolejka i kontrakt `synchro-1`, sprawdzone z prawdziwym serwerem One przez zawodną sieć | W aplikacji nie ma internetu. Włączenie wymaga serwera i decyzji Dyrektora |
+| Droga na One już teraz | „Podsumowanie do pliku”, wczytywane w One w zakładce Telefon | Zakładki Telefon nie ma w 1.4.0 ani 1.4.1. Będzie w następnym kandydacie |
+| Mapy i Wiesław | Polecenie mostu `przebieg`, tabela nazw zdarzeń | Samych modułów. Czekają na odbiór |
+
+Wyniki zamrożonego numeru są w `PRZYDZIALY.md` na gałęzi integracyjnej.

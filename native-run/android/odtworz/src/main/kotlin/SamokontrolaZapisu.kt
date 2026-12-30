@@ -46,8 +46,9 @@ fun main() {
         fun l(b: ByteArray) = String(b).trimEnd('\n').split('\n')
         val a = l(dane); val b = l(inny)
         fun z(x: List<String>) = (x.joinToString("\n") + "\n").toByteArray()
+        fun innaStrefa(n: String) = "BMZ1 " + java.util.Base64.getEncoder().encodeToString(String(java.util.Base64.getDecoder().decode(n.removePrefix("BMZ1 "))).replace("Europe/Warsaw", "Asia/Tokyo").toByteArray())
         val znak = if (a[9][20] == 'A') 'B' else 'A'
-        val zepsute = listOf(a.toMutableList().also { it[9] = it[9].replaceRange(20, 21, "$znak") } to 9, a.toMutableList().also { val t = it[9]; it[9] = it[10]; it[10] = t } to 9, (a.take(10) + a[9] + a.drop(10)) to 10, (a.take(9) + a.drop(10)) to 9, (a.take(9) + b[9] + a.drop(10)) to 9, (listOf(b[0]) + a.drop(1)) to 1)
+        val zepsute = listOf(a.toMutableList().also { it[9] = it[9].replaceRange(20, 21, "$znak") } to 9, a.toMutableList().also { val t = it[9]; it[9] = it[10]; it[10] = t } to 9, (a.take(10) + a[9] + a.drop(10)) to 10, (a.take(9) + a.drop(10)) to 9, (a.take(9) + b[9] + a.drop(10)) to 9, (listOf(b[0]) + a.drop(1)) to 1, (listOf(innaStrefa(a[0])) + a.drop(1)) to 1)
         for ((x, gdzie) in zepsute) {
             val p = File(k, "zepsuty").apply { writeBytes(z(x)) }
             val o = odczytajZapis(p.readBytes(), sj)
@@ -103,6 +104,10 @@ fun main() {
         check(runCatching { Kopia.czytaj(b, "bardzo złe hasło".toCharArray()) }.exceptionOrNull() is Kopia.ZleHaslo)
         for (n in 0 until b.size step 97) Samo.rzuca { Kopia.czytaj(b.copyOf(n), "bardzo dobre hasło".toCharArray()) }
         for (i in 120 until b.size step 211) Samo.rzuca { Kopia.czytaj(b.copyOf().also { it[i] = (it[i].toInt() xor 4).toByte() }, "bardzo dobre hasło".toCharArray()) }
+        val rek = ArrayList<ByteArray>(); val bb = java.nio.ByteBuffer.wrap(b); var od = 8 + bb.getInt(4); val glowa = b.copyOf(od); while (od < b.size) { val n = 4 + bb.getInt(od); rek += b.copyOfRange(od, od + n); od += n }
+        Samo.rowne(rek.size, 5)
+        fun zloz(l: List<Int>) = l.fold(glowa) { s, i -> s + rek[i] }
+        check(zloz(listOf(0, 1, 2, 3, 4)).contentEquals(b)); for (l2 in listOf(listOf(1, 0, 2, 3, 4), listOf(0, 1, 1, 2, 4), listOf(0, 1, 2, 4), listOf(4), listOf(0, 0, 1, 2, 3, 4), listOf(0, 1, 2, 3))) Samo.rzuca { Kopia.czytaj(zloz(l2), "bardzo dobre hasło".toCharArray()) }
         Samo.rzuca { Kopia.zapisz(java.io.ByteArrayOutputStream(), "krótkie".toCharArray(), l.asSequence()) }
         val pusta = java.io.ByteArrayOutputStream(); Kopia.zapisz(pusta, "bardzo dobre hasło".toCharArray(), emptySequence(), 1000); Samo.rowne(Kopia.czytaj(pusta.toByteArray(), "bardzo dobre hasło".toCharArray()).size, 0)
         check(!String(b, Charsets.ISO_8859_1).contains("polozenie"))
@@ -113,6 +118,8 @@ fun main() {
         val p = Podsumowanie.z(odczytajZapis(bieg(dir(), sj).readBytes(), sj).zdarzenia, "Europe/Warsaw")!!
         Samo.rowne(listOf(p.czas, p.aktywny, p.metry in 172..180, p.szacowaneM), listOf(61L, 61L, true, 0L))
         check(p.plik().let { "lat" !in it && "52." !in it && "lokalny" !in it && "plan" !in it })
+        val st = File(dir(), "stoi"); Dziennik.nowy(st).use { it.dopisz(S, 0, Start(1_798_617_600_000, "a", "b", "Bieg", null, "t")); for (i in 1..90) it.dopisz(S, i * 1000L, Polozenie(52.0, 17.0, 5.0)); it.dopisz(S, 91_000, Zakoncz(1_798_617_691_000)) }
+        Samo.rowne(Podsumowanie.z(odczytaj(st.readBytes()).zdarzenia, "UTC")!!.let { listOf(it.metry, it.ruch, it.jakosc) }, listOf(0L, null, "brak"))
         val s2 = File(dir(), "x"); Dziennik.nowy(s2).use { it.dopisz(S, 0, Start(1_798_617_600_000, "a", "b", "Bieg", null, "t")); it.dopisz(S, 90_000, Zakoncz(1_798_617_690_000)) }
         Samo.rowne(Podsumowanie.z(odczytaj(s2.readBytes()).zdarzenia, "UTC")!!.let { listOf(it.metry, it.ruch, it.jakosc) }, listOf(0L, null, "brak"))
     }
@@ -157,8 +164,8 @@ fun main() {
             x.o.odpowiedz = { zla }; x.teraz = x.stan.nastepna; x.q.tura(x.tresc); Samo.rowne(x.stan.stan, StanWysylki.oczekuje)
         }
         x.o.odpowiedz = null; x.teraz = x.stan.nastepna; Samo.rowne(x.q.tura(x.tresc), null); Samo.rowne(x.stan.stan, StanWysylki.potwierdzony)
-        repeat(30) { x.o.kod = 500; x.q.wyslij(x.t); x.teraz += 1; x.q.tura(x.tresc) }
-        check(x.stan.nastepna - x.teraz <= 6 * 3_600_000L)
+        x.o.kod = 500; x.q.wyslij(x.t); val odstepy = (1..30).map { x.q.tura(x.tresc); (x.stan.nastepna - x.teraz).also { x.teraz = x.stan.nastepna } }
+        Samo.rowne(odstepy.take(4), listOf(60_000L, 120_000L, 240_000L, 480_000L)); Samo.rowne(odstepy.takeLast(20).toSet(), setOf(6 * 3_600_000L))
     }
     Samo.proba("decyzje: podobny bieg czeka na One i sam się rozstrzyga, inna treść, zła data, inne konto i nowe liczby zatrzymują") {
         val x = Tel(One()).polacz(); x.o.stany[S] = "czeka"; x.q.wyslij(x.t); x.q.tura(x.tresc); Samo.rowne(listOf(x.stan.stan, x.stan.powod), listOf(StanWysylki.decyzja, "czeka-w-one"))

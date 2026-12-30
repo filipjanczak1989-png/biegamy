@@ -7,6 +7,7 @@ Laboratoryjny pomiar biegu na telefonie, niezależny od ekranu i internetu. Zasa
 | `kontrakt/`, pliki budowy | NR-00 Klaudiusz I |
 | `wzorzec/`, `android/silnik/` | NR-01 Klaudiusz Cloud |
 | `dane/` | NR-02 Astra Cloud I |
+| `podpis/`, `android/wysylka/`, `aplikacja/`, `zgodnosc/` | Klaudiusz I |
 | `ekran/` | NR-03 Astra Cloud II |
 | `android/app/`, `android/dziennik/` | NR-04 Astra Cloud III |
 | `odbior/` | NR-05 Janusz |

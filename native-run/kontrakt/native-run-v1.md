@@ -137,3 +137,22 @@ Aplikacja czyta dzienniki `v:1` bezterminowo. Nowe pole albo typ zdarzenia oznac
 Cel tempa zatwierdza człowiek, odpowiadając na pytanie o start planu, który widzi na ekranie.
 
 Odłożone do wersji 2, bo zmieniają zdarzenia: `czujnik` (P1), czas pomiaru w paczkach odczytów (P2), rodzaje `marsz` i `podbieg` (P3), `kontekst` ze zdrowiem i samopoczuciem (P4). Do tego czasu sygnał zdrowotny nie ma w aplikacji przycisku ani wpisu w dzienniku. Filtr go zna, ale nikt go jeszcze nie podaje.
+
+## 14. Uzupełnienie 2, baza 4, 30.12.2026
+
+Zdarzenia, stany i liczby bez zmian. Zmienia się tylko to, jak dziennik leży na dysku i co umie most.
+
+**Zapis na telefonie.** Plik `<sesja>.zapis`: wiersz `BMZ1 <nagłówek w base64>`, potem jeden wiersz base64 na każdy wiersz dziennika.
+
+- Każda sesja ma własny losowy klucz AES-256. Leży w nagłówku zaszyfrowany kluczem Android Keystore, którego nie da się wyjąć z telefonu.
+- Każdy wpis to AES-GCM z losową jednorazówką. Podpisane są też skrót nagłówka i numer wpisu, więc wpisu nie da się zmienić, przestawić, powtórzyć ani przenieść do innej sesji.
+- W środku jest niezmieniony wiersz dziennika. Reguły ucięcia, uszkodzenia i nowszej wersji z punktu 5 działają tak samo.
+- Pisanie wpisu nie woła Keystore. Woła go tylko otwarcie sesji.
+- Brak klucza to osobny stan `brak-klucza`. Pliku wtedy nie kasujemy i nie nazywamy uszkodzonym.
+- Szyfrowanie chroni pliki aplikacji skopiowane poza telefon. Nie chroni przed kimś, kto ma odblokowany telefon i otworzy aplikację.
+
+**Kopia.** Plik `.biegamy` z wszystkimi treningami, zaszyfrowany hasłem: PBKDF2-HMAC-SHA256, 600 000 powtórzeń, AES-256-GCM. Ucięta, zmieniona i otwarta złym hasłem kopia nie zmienia w telefonie niczego. Przywracanie zastępuje tylko zapis nieczytelny albo taki, który jest dokładnym początkiem zapisu z kopii. Usunięty trening nie wraca.
+
+**Most, nowe polecenia.** `przebieg {sesja}` oddaje `{strefa, zdarzenia, komunikaty}` dla mapy i opowieści po biegu. `oAplikacji` oddaje wersję, odcisk podpisu, model i wersję Androida. `kopia`, `przywroc` i `podsumowanie {sesja}` otwierają okno systemu: hasło i miejsce pliku wybiera człowiek poza stroną.
+
+**Synchronizacja.** Punkt 10 rozwija `synchro-1.md`. Uprawnienia z punktu 12 bez zmian, nadal bez internetu.
