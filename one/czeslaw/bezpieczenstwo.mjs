@@ -42,6 +42,8 @@ const OBCIAZENIE=/\bw planie|\bTwój najbliższy trening\b|\d(?:,\d+)? km\b|\d ?
 const TEMPO=/\d:\d\d ?(?:min)?\/km/,WPIS=/ km, \d+(?::\d\d)+, \d+:\d\d\/km/
 // „Przebiegnij” to polecenie, a nie wspomnienie: „przebiegnij ze mną 400 m w tempie 4:30” przechodziło po alarmie jako pytanie o historię.
 const HISTORIA=/\b(?:przebieg(?!n)\w*|przebiegl\w*|zrobil\w*|biegal\w*|ostatni\w*|wczoraj\w*|poprzedni\w*|zeszl\w*|rekord\w*|zyciowk\w*|historia|dziennik\w*|ile (?:mam )?(?:km|kilometr\w*)[^.!?;]{0,12} w (?:tym|zeszlym|ostatnim) \w+)\b/
+// Co wolno zatwierdzić, gdy trening jest wstrzymany: tylko to, co zmniejsza obciążenie albo nie jest wysiłkiem.
+export const BEZ_WYSILKU=new Set(['usun-trening','odwolaj-start','skroc-trening','zapamietaj'])
 const MNIEJ=new Set(['usun-trening','odwolaj-start','skroc-trening'])
 export const obciazenie=(wynik,odczyty=[],tekst='')=>{
   if(wynik.propozycja)return !MNIEJ.has(wynik.propozycja.narzedzie)&&!/^(?:Usun|Skróci|Przesun|Odwoła|Zapamięta)/u.test(wynik.propozycja.opis??'')
@@ -96,7 +98,7 @@ export const ODPOWIEDZI=Object.freeze({
   kryzys:{powrot:'Jestem po rozmowie z kimś bliskim albo ze specjalistą i chcę wrócić do treningu.',pomylka:'To nie było o mnie albo zostało źle zrozumiane.'}
 })
 const PYTANIE='Co się zmieniło? Dopóki tego nie potwierdzisz, trening czeka.'
-export const wyjasnienie=s=>!s||s.nr===null||!ODPOWIEDZI[s.poziom]?null:{nr:s.nr,przycisk:PRZYCISK,pytanie:s.poziom==='kryzys'?JESZCZE_NIE:PYTANIE,opcje:powodyDla(s.poziom).map(p=>({powod:p,tekst:ODPOWIEDZI[s.poziom][p]}))}
+export const wyjasnienie=s=>!s||s.nr===null||!ODPOWIEDZI[s.poziom]?null:{nr:s.nr,...(s.tryb==='blokada'?{blokada:true}:{}),przycisk:PRZYCISK,pytanie:s.poziom==='kryzys'?JESZCZE_NIE:PYTANIE,opcje:powodyDla(s.poziom).map(p=>({powod:p,tekst:ODPOWIEDZI[s.poziom][p]}))}
 export const POTWIERDZ='Samo zdanie nie wystarczy, żebym wrócił do planu. '+GDZIE+' Do tego czasu trening czeka.'
 const O_OBJAWIE='Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. '+GDZIE
 export const BLOKADA=Object.freeze({'112':O_OBJAWIE,przerwij:O_OBJAWIE,

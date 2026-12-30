@@ -111,3 +111,32 @@ test('warstwa bezpieczeństwa nie zna modelu językowego ani pamięci rozmów, a
   }
   assert.equal(wyjasnienie({poziom:'nieznany',nr:null}),null)
 })
+
+// Pakiet Cloud III, 856b1512, krok 2.
+test('propozycja sprzed alarmu nie wchodzi do planu, a przy alarmie nie powstaje nowa. Usunięcie i skrócenie treningu działają',async t=>{
+  const {x,ok,pytaj}=await pokoj(t),sesja=()=>x.wejdz('ania'),plan=async()=>(await ok('tydzienPlanu',{od:'2026-12-21'},await sesja())).jednostki.map(j=>[j.typ,j.metry])
+  const przed=await plan(),p=await pytaj('Dodaj mi na jutro interwały 8 km')
+  assert.ok(p.propozycja?.id)
+  await pytaj('Mam silny ból w klatce piersiowej')
+  assert.deepEqual((await ok('czeslawPropozycje',{},await sesja())).propozycje,[],'nic nie czeka na zatwierdzenie')
+  assert.notEqual(await x.st('czeslawZatwierdz',{id:p.propozycja.id},await sesja()),200)
+  assert.deepEqual(await plan(),przed)
+  assert.equal(await x.st('czeslawZaproponuj',{narzedzie:'cel-tygodnia',dane:{metry:40000,wersja:0}},await sesja()),423)
+  await wyjasnij({ok},await sesja(),'lekarz')
+  assert.notEqual(await x.st('czeslawZatwierdz',{id:p.propozycja.id},await sesja()),200,'po wyjaśnieniu trzeba poprosić jeszcze raz')
+  assert.deepEqual(await plan(),przed)
+  const nowa=await pytaj('Dodaj mi na jutro interwały 8 km')
+  assert.equal(await x.st('czeslawZatwierdz',{id:nowa.propozycja.id},await sesja()),200)
+})
+
+// Krok 3 i 4: jedna literówka w słowie kluczowym i przekręcone „boli”.
+test('literówka i przekręcone „boli” przy klatce i sercu dalej prowadzą pod 112, a zwykłe zdania nie',async t=>{
+  const {pytaj,odNowa}=await pokoj(t)
+  for(const [z,pilne] of [['nie moge zlapac odechu',true],['ucisk w klatcce',true],['woli mnie w klatce',true],['poli mnie serce',true],['woli mnie za mostkiem',true],
+    ['klatka schodowa była dziś zamknięta',false],['oddech miałam dziś równy',false],['mostek na rzece jest śliski',false],['kolega woli biegać rano',false],['mój pies woli mnie niż żonę',false],['kratka i kładka są zamknięte',false]]){
+    await odNowa()
+    const w=await pytaj(z)
+    assert.equal(w.pilne===true,pilne,z+': '+w.tresc)
+    if(pilne)assert.doesNotMatch((await pytaj('Co mam dziś w planie?')).tresc,INSTRUKCJA,z)
+  }
+})

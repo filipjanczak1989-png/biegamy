@@ -153,3 +153,13 @@ test('Profil samej trasy z GPX: długość, podejścia odcinkami, brak wysokośc
   assert.deepEqual([profilTrasy(g(false)).wGore,profilTrasy(g(false)).odcinki[0].wGore],[null,null])
   assert.throws(()=>profilTrasy(new TextEncoder().encode('<gpx></gpx>')),{kod:400})
 })
+
+// Cloud II, 7b8c3dae: przy przerwie w staniu rozgrzewka i schłodzenie wchodziły do powtórzeń, a bieg z różnicą temp 10% dostawał siedem „powtórzeń” razem z przerwami.
+test('okrążenia ręczne: rozgrzewka i przerwy nie są powtórzeniami',()=>{
+  const dziel=o=>{const l=interwaly(o).map(x=>({...x,lap:true}));return podzial(przebieg(czytajPrzebieg(doFit(swiatPrzebiegu(l,{ziarno:11})),'bieg.fit')))}
+  const stoi=dziel({ile:5,s:240,v:1000/240,przerwa:90,trucht:0})
+  assert.deepEqual([stoi.skad,stoi.powtorzenia.length],['okrążenia',5])
+  for(const x of stoi.powtorzenia)assert.ok(Math.abs(x.metry-1000)<15&&Math.abs(x.czas-240)<3)
+  assert.equal(dziel({ile:4,s:360,v:1000/285,przerwa:120,trucht:1000/315}),null,'nie wiem, jak był podzielony')
+  assert.equal(dziel({ile:6,s:220,v:1000/240,przerwa:120,trucht:2.4}).powtorzenia.length,6)
+})

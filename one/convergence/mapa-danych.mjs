@@ -123,7 +123,7 @@ export const MAPA={
     // Token nie trafia do kopii danych. Przed usunięciem konta przechodzi do odwołań (odlozOdwolanie), już bez wskazania osoby.
     intervals_polaczenia:{kolumny:'konto,org,atleta,zeton,stan,ujawnienie,od,ostatnio,nastepna,historia,odmowa,blad,zakres,plan,plan_od,plan_ostatnio,plan_nastepna,plan_odcisk,plan_przejecie,plan_blad',usun:'konto=:k',
       kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie,...(r.plan?{plan_na_zegarek_od:r.plan_od,plan_ostatnio_wyslany:r.plan_ostatnio,informacja_o_planie:r.plan}:{})})}},
-    intervals_plan:{kolumny:'konto,numer,dzien,podpis,kiedy',usun:'konto=:k',kopia:zwykla('Biegi z planu wysłane do intervals.icu','konto=:k',{pomin:['podpis']})},
+    intervals_plan:{kolumny:'konto,numer,dzien,podpis,kiedy,zdarzenie',usun:'konto=:k',kopia:zwykla('Biegi z planu wysłane do intervals.icu','konto=:k',{pomin:['podpis','zdarzenie']})},
     intervals_aktywnosci:{kolumny:'org,konto,id,stan,podpis,dzien,dane,kolizje,brak',usun:'konto=:k',kopia:zwykla('Aktywności z zegarka','konto=:k',{pomin:['podpis'],json:['dane','kolizje']})},
     intervals_zgody:{kolumny:'stan,konto,org,ujawnienie,wygasa',usun:'konto=:k',technika:'Jednorazowy znak łączenia zegarka, ważny dziesięć minut'},
     // Klucz telefonu nie trafia do kopii danych, bo jest hasłem urządzenia.

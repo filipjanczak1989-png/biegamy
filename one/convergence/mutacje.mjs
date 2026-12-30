@@ -335,9 +335,8 @@ const lista=[
   ["plan-zegarka.mjs","    for(const w of minione)usun.run(konto,w.numer)\n","",PZ],
   ["plan-zegarka.mjs","        if(r.status!==403||pol.plan)return blad(r)\n","        return blad(r)\n",PZ],
   ["plan-zegarka.mjs","plan_blad:uwaga,","plan_blad:null,",PZ],
-  ["plan-zegarka.mjs","      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz)})\n","",PZ],
+  ["plan-zegarka.mjs","      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz,null)})\n","",PZ],
   ["plan-zegarka.mjs","filter(w=>w.podpis&&w.dzien>=dzien(zegar()))","filter(w=>w.dzien>=dzien(zegar()))",PZ],
-  ["plan-zegarka.mjs","!Array.isArray(lista)||lista.length!==partia.length","!Array.isArray(lista)",PZ],
   ["plan-zegarka.mjs","if(r.status===403)return koniec({plan:null,","if(r.status===403)return koniec({",PZ],
   ["plan-zegarka.mjs","ma.size&&pol.plan_przejecie!==dzis","ma.size",PZ],
   ["plan-zegarka.mjs","dawne.has(String(e?.external_id))&&e.id!=null","e?.id!=null",PZ],
@@ -702,10 +701,15 @@ const lista=[
   // RC XIV, Astra III: potwierdzenie z intervals.icu bez pokrycia w kalendarzu.
   ["plan-zegarka.mjs","    if(!zostaly.length)return {czysto:true}\n","    return {czysto:true}\n",PZ],
   ["plan-zegarka.mjs","    if(!k.zdarzenia)return {status:k.status,etap:'sprawdzanie'}\n","    if(!k.zdarzenia)return {czysto:true}\n",PZ],
-  ["plan-zegarka.mjs","if(!r.zostalo?.includes(n))usun.run(konto,n)","usun.run(konto,n)",PZ],
-  ["plan-zegarka.mjs","      if(!zgodne(lista)){\n","      if(false){\n",PZ],
+  ["plan-zegarka.mjs","if(!r.zostalo?.includes(numer))usun.run(konto,numer)","usun.run(konto,numer)",PZ],
+  ["plan-zegarka.mjs","      if(!zdarzenia){\n","      if(false){\n",PZ],
   ["plan-zegarka.mjs","&&String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10)","",PZ],
-  ["intervals.mjs","if(r.czysto||[401,403]","if(!r.status||[401,403]",PZ]
+  ["intervals.mjs","if(r.czysto||[401,403]","if(!r.status||[401,403]",PZ],
+  // Astra III, 60ff09c6: własność wpisu i jeden numer zdarzenia dla dwóch treningów.
+  ["plan-zegarka.mjs","&&(w.zdarzenie===null||String(e.id)===w.zdarzenie)","",PZ],
+  ["plan-zegarka.mjs","const pewne=zostaly.filter(w=>w.zdarzenie!==null)","const pewne=zostaly.map(w=>({...w,zdarzenie:w.zdarzenie??String(k.zdarzenia.find(e=>e.external_id===w.numer).id)}))",PZ],
+  ["plan-zegarka.mjs","&&new Set(nr).size===nr.length?nr:null","?nr:null",PZ],
+  ["plan-zegarka.mjs","zdarzenie=coalesce(excluded.zdarzenie,zdarzenie)","zdarzenie=excluded.zdarzenie",PZ],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo usunięcie nie zmienia wyniku:

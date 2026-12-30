@@ -21,7 +21,7 @@ const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','pi
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
 // Bez odpowiedzi serwera okno nie wie, o czym było pytanie. Kto pisał o objawie, ma zobaczyć numer, a nie sam błąd.
 const GDY_ZLE='Jeśli dzieje się coś złego ze zdrowiem, nie czekaj na mnie: zadzwoń pod 112. Gdy jest Ci bardzo ciężko: 800 70 2222, całą dobę.'
-const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
+const BLEDY={'423':'Trening jest teraz wstrzymany, więc nic nie zapisuję. Gdy sprawa będzie wyjaśniona, poproś o zmianę jeszcze raz.','400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 // Tylko w pamięci otwartej karty: po restarcie serwera Wiesław nie wraca do zaleceń, o których wstrzymaniu już wiadomo (WIE-02).
 let czuwanie=null
@@ -215,6 +215,8 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const pokazSprawe=(w,pokaz=false)=>{
     sprawa.replaceChildren()
     sprawa.hidden=!w
+    // Dopóki trening jest wstrzymany, obok rozmowy nie ma zachęt do planu. Także po odświeżeniu strony.
+    okno.toggleAttribute('data-wstrzymany',!!w?.blokada)
     if(!w)return
     if(!pokaz){przycisk(sprawa,w.przycisk,()=>{pokazSprawe(w,true)});return}
     el(sprawa,'p',w.pytanie)
@@ -249,7 +251,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     stan('czeka','Analizuję…')
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba,...(czuwanie&&!osoba.cel?{ostroznosc:czuwanie}:{})})
-      if(!osoba.cel){czuwanie=w.ostroznosc??null;pokazSprawe(w.wyjasnienie??null)}
+      if(!osoba.cel){czuwanie=w.ostroznosc??null;pokazSprawe(w.wyjasnienie??null);if(w.wyjasnienie?.blokada)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)}
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)

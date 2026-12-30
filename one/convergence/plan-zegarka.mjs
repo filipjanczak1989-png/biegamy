@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto'
 import {WLASNE} from '../terminy.mjs'
+import {PORY} from '../rodzaje.mjs'
 
 // Plan biegów na zegarek przez kalendarz intervals.icu. Osobna zgoda osoby i osobny zakres CALENDAR:WRITE.
 //   co       biegi z planu trenera i z własnego, od dziś na 14 dni. Siły, roweru i odpoczynku nie wysyłamy;
@@ -27,23 +28,27 @@ function kroki(o){
 }
 // Słowa trenera idą nad krokami. Myślnik na początku wiersza i „3x” znaczyłyby dla intervals.icu krok i powtórzenie, więc zmieniamy sam znak.
 const slowa=t=>t.split('\n').map(w=>w.replace(/^\s*[-–—*+]+\s*/,'• ').replace(/(\d)\s*x(?![a-ząćęłńóśźż])/gi,'$1 ×')).join('\n').trim()
+// Kadencji nie zapisujemy jako kroku, bo jej składni nikt nie sprawdził na zegarku. Idzie zdaniem w opisie, więc trening jej nie gubi po cichu.
+const rytmy=l=>[...new Set(l.filter(o=>o.kadencja).map(o=>o.rodzaj+', '+ile(o).replace('mtr',' m').replace('km',' km')+': '+o.kadencja+' kroków/min'))].map(z=>'Kadencja · '+z).join('\n')
 export function naZegarek(w){
   if(Object.hasOwn(w,'minuty')||!w.odcinki&&!(w.metry>0))return null
   const opis=(w.odcinki??[{rodzaj:'Bieg',metry:w.metry,powtorzenia:1}]).flatMap(kroki).join('\n').replace(/\n{3,}/g,'\n\n').trim()
-  return {category:'WORKOUT',type:'Run',target:'PACE',start_date_local:w.data+'T00:00:00',name:w.typ+' · BiegaMy',description:(w.opis?slowa(w.opis)+'\n\n':'')+opis}
+  const rytm=rytmy(w.odcinki??[])
+  return {category:'WORKOUT',type:'Run',target:'PACE',start_date_local:w.data+'T00:00:00',name:w.typ+(w.ktory?' ('+w.ktory+')':'')+' · BiegaMy',description:(w.opis?slowa(w.opis)+'\n\n':'')+(rytm?rytm+'\n\n':'')+opis}
 }
 
-const KOLUMNY={intervals_polaczenia:{zakres:'TEXT',plan:'TEXT',plan_od:'INTEGER',plan_ostatnio:'INTEGER',plan_nastepna:'INTEGER',plan_odcisk:'TEXT',plan_przejecie:'TEXT',plan_blad:'TEXT'},intervals_odwolania:{plan:'TEXT'}}
+const KOLUMNY={intervals_polaczenia:{zakres:'TEXT',plan:'TEXT',plan_od:'INTEGER',plan_ostatnio:'INTEGER',plan_nastepna:'INTEGER',plan_odcisk:'TEXT',plan_przejecie:'TEXT',plan_blad:'TEXT'},intervals_odwolania:{plan:'TEXT'},intervals_plan:{zdarzenie:'TEXT'}}
 export function tabelePlanu(db){
+  db.exec(`CREATE TABLE IF NOT EXISTS intervals_plan(
+    konto TEXT NOT NULL,numer TEXT NOT NULL,dzien TEXT NOT NULL,podpis TEXT NOT NULL,kiedy INTEGER NOT NULL,PRIMARY KEY(konto,numer)) STRICT`)
   for(const [t,kolumny] of Object.entries(KOLUMNY)){
     const sa=new Set(db.prepare('PRAGMA table_info('+t+')').all().map(k=>k.name))
     if(sa.size)for(const [k,typ] of Object.entries(kolumny))if(!sa.has(k))db.exec('ALTER TABLE '+t+' ADD COLUMN '+k+' '+typ)
   }
-  db.exec(`CREATE TABLE IF NOT EXISTS intervals_plan(
-    konto TEXT NOT NULL,numer TEXT NOT NULL,dzien TEXT NOT NULL,podpis TEXT NOT NULL,kiedy INTEGER NOT NULL,PRIMARY KEY(konto,numer)) STRICT`)
 }
 // Numery treningów, które wyszły na zegarek i dopiero będą. Odwołując dostęp, usuwamy je z kalendarza osoby jako pierwsze.
-export const przedNami=(db,konto,dzis)=>db.prepare('SELECT numer FROM intervals_plan WHERE konto=? AND dzien>=? ORDER BY numer').all(konto,dzis).map(w=>w.numer)
+// zdarzenie: numer, który nadało intervals.icu, gdy przyjęło nasz trening. Tylko on dowodzi, że wpis w kalendarzu jest nasz.
+export const przedNami=(db,konto,dzis)=>db.prepare('SELECT numer,zdarzenie FROM intervals_plan WHERE konto=? AND dzien>=? ORDER BY numer').all(konto,dzis).map(w=>({numer:w.numer,zdarzenie:w.zdarzenie}))
 const usunZdarzenia=(zapytaj,api,konto,zeton,lista)=>zapytaj(konto,api+'/athlete/0/events/bulk-delete',{method:'PUT',auth:'Bearer '+zeton,naglowki:{'content-type':'application/json'},body:JSON.stringify(lista)})
 
 // Odpowiedź 200 nie dowodzi, że w kalendarzu coś się zmieniło: intervals.icu może pominąć wpis i nie zgłosić błędu (RC XIV). Rozstrzyga odczyt kalendarza.
@@ -54,42 +59,57 @@ async function kalendarzOsoby(zapytaj,zJson,api,konto,zeton,od){
   try{const zdarzenia=await zJson(r.odpowiedz);if(Array.isArray(zdarzenia))return {zdarzenia}}catch{}
   return {status:0}
 }
+// Numer naszej aplikacji (external_id) nie jest dowodem własności: druga aplikacja może nadać w tym samym kalendarzu taki sam. Wpisu, o którym intervals.icu
+// mówi, że należy do innego klienta, nie bierzemy pod uwagę nigdzie. Pole bywa puste, więc samo jego istnienie niczego nie przesądza.
+// Numer nadany przez kalendarz. Zero, puste i tekst nie wskazują żadnego zdarzenia, więc nie potwierdzają zapisu.
+const NUMER_ZDARZENIA=/^[1-9]\d{0,17}$/
+const cudze=(e,klient)=>e?.oauth_client_id!=null&&klient!=null&&String(e.oauth_client_id)!==String(klient)
+// wpisy: [{numer, zdarzenie}]. Same numery (zapisane przez 1.4.4 i starsze) znaczą, że własności nie da się potwierdzić.
 // Wynik: {czysto} potwierdzony brak, {zostalo} numery, które nadal tam są, {status,etap} nie udało się usunąć albo sprawdzić, {przerwane}.
-export async function usunIPotwierdz({zapytaj,zJson,api,konto,zeton,numery,od,nadal=()=>true}){
-  const usunListe=async lista=>{
-    for(let i=0;i<lista.length;i+=PACZKA){
-      const r=await usunZdarzenia(zapytaj,api,konto,zeton,lista.slice(i,i+PACZKA))
+export async function usunIPotwierdz({zapytaj,zJson,api,konto,zeton,klient=null,wpisy,od,nadal=()=>true}){
+  const lista=wpisy.map(w=>typeof w==='string'?{numer:w,zdarzenie:null}:w)
+  const usunListe=async co=>{
+    for(let i=0;i<co.length;i+=PACZKA){
+      const r=await usunZdarzenia(zapytaj,api,konto,zeton,co.slice(i,i+PACZKA))
       if(!nadal())return {przerwane:true}
       if(!r.ok)return {status:r.status,etap:'usuwanie'}
     }
     return null
   }
-  let zle=await usunListe(numery.map(external_id=>({external_id})))
+  let zle=await usunListe(lista.map(w=>({external_id:w.numer})))
   if(zle)return zle
-  // Wpis, którego numer aplikacji nie zadziałał, dostaje jeszcze jedną próbę po numerze zdarzenia.
+  // Wpis, którego numer aplikacji nie zadziałał, dostaje jeszcze jedną próbę po numerze zdarzenia, ale tylko po tym, który sami zapisaliśmy.
   for(let proba=0;;proba++){
     const k=await kalendarzOsoby(zapytaj,zJson,api,konto,zeton,od)
     if(!nadal())return {przerwane:true}
     if(!k.zdarzenia)return {status:k.status,etap:'sprawdzanie'}
-    const zostaly=k.zdarzenia.filter(e=>numery.includes(String(e?.external_id)))
+    // Znany numer zdarzenia rozstrzyga sam: gdy go nie ma, a został wpis o tym samym numerze aplikacji, to nie nasz i ma zostać.
+    const zostaly=lista.filter(w=>k.zdarzenia.some(e=>String(e?.external_id)===w.numer&&!cudze(e,klient)&&(w.zdarzenie===null||String(e.id)===w.zdarzenie)))
     if(!zostaly.length)return {czysto:true}
-    if(proba||zostaly.some(e=>e.id==null))return {zostalo:zostaly.map(e=>String(e.external_id))}
-    if(zle=await usunListe(zostaly.map(({id})=>({id}))))return zle
+    const pewne=zostaly.filter(w=>w.zdarzenie!==null)
+    if(proba||!pewne.length)return {zostalo:zostaly.map(w=>w.numer)}
+    if(zle=await usunListe(pewne.map(w=>({id:/^\d+$/.test(w.zdarzenie)?Number(w.zdarzenie):w.zdarzenie}))))return zle
   }
 }
 
-export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polaczenie,zmien,transakcja,zeton,przerwaDo}){
+export function wysylkaPlanu({klient=null,db,terminy,p,zegar,dzien,zapytaj,zJson,api,polaczenie,zmien,transakcja,zeton,przerwaDo}){
   const wyslane=db.prepare('SELECT * FROM intervals_plan WHERE konto=?')
-  const zapisz=db.prepare('INSERT OR REPLACE INTO intervals_plan VALUES(?,?,?,?,?)'),usun=db.prepare('DELETE FROM intervals_plan WHERE konto=? AND numer=?')
+  const zapisz=db.prepare('INSERT INTO intervals_plan(konto,numer,dzien,podpis,kiedy,zdarzenie) VALUES(?,?,?,?,?,?) ON CONFLICT(konto,numer) DO UPDATE SET dzien=excluded.dzien,podpis=excluded.podpis,kiedy=excluded.kiedy,zdarzenie=coalesce(excluded.zdarzenie,zdarzenie)'),usun=db.prepare('DELETE FROM intervals_plan WHERE konto=? AND numer=?')
   const wersje=db.prepare('SELECT trener,max(wersja) w,max(czas) c FROM plan_biegow WHERE org=? AND konto=? GROUP BY trener ORDER BY trener')
   const numerJednostki=(org,konto,trener,id)=>'one-'+skrot(JSON.stringify([org,konto,trener,id])).slice(0,32)
   // Ta sama lista, którą osoba widzi w One: plan obecnego trenera i własny.
+  // Dwa biegi jednego dnia: „1 z 2” i „2 z 2” w kolejności z planu. Godziny ani pory dnia nie wysyłamy, bo zgoda ich nie wymienia (INT-03).
+  function zKolejnoscia(l){
+    const biegi=l.filter(w=>naZegarek(w)),dni=Map.groupBy(biegi,w=>w.data),pora=w=>{const i=PORY.indexOf(w.pora);return i<0?PORY.length:i}
+    for(const d of dni.values())if(d.length>1)[...d].sort((a,b)=>pora(a)-pora(b)||a.id-b.id).forEach((w,i)=>{w.ktory=(i+1)+' z '+d.length})
+    return l
+  }
   function plan(pol){
-    return p.wTle(pol.konto,pol.org,s=>{
+    return zKolejnoscia(p.wTle(pol.konto,pol.org,s=>{
       const trener=p.rozmowa(s,pol.konto)
       return [...(terminy.czytaj(p,s)?.plan??[]).map(w=>({...w,numer:numerJednostki(pol.org,pol.konto,trener,w.id)})),
         ...terminy.wlasne(p,s).plan.map(w=>({...w,numer:numerJednostki(pol.org,pol.konto,pol.konto,w.id-WLASNE)}))]
-    })
+    }))
   }
   const dawneNumery=pol=>new Set(db.prepare("SELECT 1 FROM sqlite_master WHERE name='dawne'").get()?db.prepare("SELECT id FROM dawne WHERE org=? AND konto=? AND rodzaj='plan'").all(pol.org,pol.konto).map(w=>w.id):[])
   const odcisk=(pol,dzis,w)=>skrot(JSON.stringify([dzis,pol.org,pol.plan,w.map(x=>[x.trener,x.w])]))
@@ -112,7 +132,7 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
       if(e)ma.set(w.numer,{...e,external_id:w.numer})
     }
     const podpis=e=>skrot(JSON.stringify(e)),nowe=[...ma.values()].filter(e=>jest.get(e.external_id)?.podpis!==podpis(e))
-    const zbedne=[...jest.values()].filter(w=>w.dzien>=dzis&&!ma.has(w.numer)).map(w=>w.numer),minione=[...jest.values()].filter(w=>w.dzien<dzis&&!ma.has(w.numer))
+    const zbedne=[...jest.values()].filter(w=>w.dzien>=dzis&&!ma.has(w.numer)).map(({numer,zdarzenie})=>({numer,zdarzenie})),minione=[...jest.values()].filter(w=>w.dzien<dzis&&!ma.has(w.numer))
     const nadal=()=>polaczenie(konto)?.od===pol.od,koniec=pola=>{zmien(konto,pol.od,pola);return pola.plan_blad?'błąd':'gotowe'}
     function blad(r){
       if(r.status===403)return koniec({plan:null,plan_blad:'intervals.icu odmówił zapisu w kalendarzu. Włącz wysyłanie planu ponownie.',plan_nastepna:teraz+DOBA})
@@ -123,7 +143,7 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
     let uwaga=null,zalega=false
     for(const w of minione)usun.run(konto,w.numer)
     if(zbedne.length){
-      const r=await usunIPotwierdz({zapytaj,zJson,api,konto,zeton:klucz,numery:zbedne,od:dzis,nadal})
+      const r=await usunIPotwierdz({zapytaj,zJson,api,konto,zeton:klucz,klient,wpisy:zbedne,od:dzis,nadal})
       if(r.przerwane)return 'brak połączenia'
       // Bez prawa do kalendarza już niczego tam nie usuniemy. Zapominamy, zamiast pytać bez końca, i mówimy to osobie wprost.
       if(r.etap==='usuwanie'){
@@ -138,26 +158,32 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
         zalega=true
         uwaga='Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie.'
       }
-      transakcja(()=>{for(const n of zbedne)if(!r.zostalo?.includes(n))usun.run(konto,n)})
+      transakcja(()=>{for(const {numer} of zbedne)if(!r.zostalo?.includes(numer))usun.run(konto,numer)})
     }
     for(let i=0;i<nowe.length;i+=PACZKA){
       const partia=nowe.slice(i,i+PACZKA)
       // Numer zapisujemy przed wysłaniem, bez podpisu. Gdy odpowiedź zginie, a trening zostanie odwołany albo osoba się rozłączy, wiemy, co usunąć.
-      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz)})
+      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz,null)})
       const r=await zapytaj(konto,api+'/athlete/0/events/bulk?upsert=true',{method:'POST',auth:'Bearer '+klucz,naglowki:{'content-type':'application/json'},body:JSON.stringify(partia)})
       if(!nadal())return 'brak połączenia'
       if(!r.ok)return blad(r)
       let lista
       try{lista=await zJson(r.odpowiedz)}catch{}
-      if(!Array.isArray(lista)||lista.length!==partia.length)return blad({status:0})
+      if(!Array.isArray(lista))return blad({status:0})
       // Każdy wysłany trening musi wrócić raz, z własnym numerem i swoim dniem. Gdy odpowiedź tego nie mówi, rozstrzyga kalendarz.
-      const zgodne=l=>partia.every(e=>l.filter(x=>String(x?.external_id)===e.external_id&&x.id!=null&&String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10)).length===1)
-      if(!zgodne(lista)){
+      // Dwa treningi z tym samym numerem zdarzenia to jedno zdarzenie, a nie dwa: takiej odpowiedzi też nie wierzymy.
+      const zgodne=l=>{
+        const nr=partia.map(e=>{const m=l.filter(x=>String(x?.external_id)===e.external_id&&!cudze(x,klient)&&NUMER_ZDARZENIA.test(String(x.id))&&String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10));return m.length===1?String(m[0].id):null})
+        return nr.every(Boolean)&&new Set(nr).size===nr.length?nr:null
+      }
+      let zdarzenia=zgodne(lista)
+      if(!zdarzenia){
         const k=await kalendarzOsoby(zapytaj,zJson,api,konto,klucz,dzis)
         if(!nadal())return 'brak połączenia'
-        if(!k.zdarzenia||!zgodne(k.zdarzenia))return blad({status:0})
+        zdarzenia=k.zdarzenia?zgodne(k.zdarzenia):null
+        if(!zdarzenia)return blad({status:0})
       }
-      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,e.start_date_local.slice(0,10),podpis(e),teraz)})
+      transakcja(()=>{for(const [i,e] of partia.entries())zapisz.run(konto,e.external_id,e.start_date_local.slice(0,10),podpis(e),teraz,zdarzenia[i])})
     }
     // Te same treningi mógł wysłać wcześniej trener ze starej aplikacji. Bez tego zegarek pokazałby każdy dwa razy. Usuwamy je na końcu, żeby
     // przerwana wysyłka nie zostawiła osoby bez treningu.

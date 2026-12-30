@@ -37,7 +37,7 @@ import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} f
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 import {wariant,tygodnie,zostaje} from './wariant.mjs'
 import {oSlowie,samoPytanie,znaki,zWczesniej} from './alarmy.mjs'
-import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO,POTWIERDZ,wyjasnienie} from './bezpieczenstwo.mjs'
+import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO,POTWIERDZ,wyjasnienie,BEZ_WYSILKU} from './bezpieczenstwo.mjs'
 import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -217,6 +217,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     emocje.set(w,emocjaWieslawa({wynik:w,sygnaly:[],zart:null,trudna:null,bol:true,u:ustawienia({},{})}))
     return w
   }
+  // Propozycja przygotowana przed alarmem traci ważność: „Zatwierdź” wpisywało interwały do planu osoby, która przed chwilą zgłosiła ból w klatce.
+  const wstrzymane=k=>k.rola==='zawodnik'&&czuwa.stan(k.konto)?.tryb==='blokada'
+  const wstrzymajPropozycje=k=>{if(wstrzymane(k))for(const p of prop.lista(k))if(!BEZ_WYSILKU.has(p.narzedzie))try{prop.odrzuc(k,p.id)}catch{}}
   // Alarm, którego nie dało się zapisać, i tak obowiązuje. Człowiek ma o tym wiedzieć, bo po restarcie serwera mógłby zniknąć.
   async function bezpiecznie(sesja,q){
     const o={konto:null},w=await rozmowa(sesja,q,o)
@@ -253,11 +256,11 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     // Najcięższe sygnały trafiają na dysk, zanim zacznie powstawać odpowiedź.
     const pilne=['112','przerwij','kryzys'].includes(poziom)
     if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
-    if(poziom==='kryzys'||pilne&&czyj==='ja')czuwa.zapisz(k.konto,poziom)
+    if(poziom==='kryzys'||pilne&&czyj==='ja'){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}
     const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&(()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)))
     if(!zawodnik)return zapisana(w)
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
-    if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'))czuwa.zapisz(k.konto,poziom)}
+    if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc')){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}
     else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
     // Silnik mógł zrozumieć zdanie inaczej. O objawie z numerem 112 rozstrzyga to, co napisał człowiek.
     if(poziom==='112'&&(!w.pilne||calosc!==q.tekst))return oOstroznosci(trescCzesci(objawy(calosc).czesci),true)
@@ -849,7 +852,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     komentarz:komentarzWorld,
     async zaproponuj(sesja,q){
       if(!q||Object.keys(q).sort().join()!=='dane,narzedzie')throw blad(400,'zle-pola')
-      return prop.zaproponuj(await kto(sesja),q.narzedzie,q.dane)
+      const k=await kto(sesja)
+      if(wstrzymane(k)&&!BEZ_WYSILKU.has(q.narzedzie))throw blad(423,'trening-wstrzymany')
+      return prop.zaproponuj(k,q.narzedzie,q.dane)
     },
     // Trener może mieć propozycje o kilku osobach naraz. Każda mówi, o kogo chodzi: bez tego zatwierdziłby zmianę nie w tym planie.
     async propozycje(sesja){
@@ -860,7 +865,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     },
     async zatwierdz(sesja,q){
       if(typeof q?.id!=='string')throw blad(400,'zle-pola')
-      return prop.zatwierdz(await kto(sesja),q.id,(typ,dane)=>wykonaj(sesja,typ,dane))
+      const k=await kto(sesja),czeka=prop.lista(k).find(p=>p.id===q.id)
+      if(czeka&&wstrzymane(k)&&!BEZ_WYSILKU.has(czeka.narzedzie)){prop.odrzuc(k,q.id);throw blad(423,'trening-wstrzymany')}
+      return prop.zatwierdz(k,q.id,(typ,dane)=>wykonaj(sesja,typ,dane))
     },
     async odrzuc(sesja,q){
       if(typeof q?.id!=='string')throw blad(400,'zle-pola')

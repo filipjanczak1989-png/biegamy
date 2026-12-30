@@ -304,7 +304,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 a.evaluate("()=>{const s=document.querySelector('body>aside');window.KOMUNIKATY=[];new MutationObserver(()=>KOMUNIKATY.push(s.textContent)).observe(s,{childList:true,characterData:true,subtree:true})}")
                 a.context.set_offline(True)
                 klik(a, 'Zapytaj')
-                a.wait_for_function("()=>KOMUNIKATY.includes('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.')")
+                a.wait_for_function("()=>KOMUNIKATY.some(k=>k.startsWith('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.'))")
                 a.context.set_offline(False)
                 # Ochrona urządzenia wspólnego chowa pole do czterech sekund po utracie sieci, więc może to zrobić także między sprawdzeniem a dotknięciem
                 # (odbiór 1.4.1, +58 h). Wtedy robimy to, co człowiek: „Odzyskaj formularz” i jeszcze raz „Zapytaj”. Pytanie musi za każdym razem nadal stać w polu.

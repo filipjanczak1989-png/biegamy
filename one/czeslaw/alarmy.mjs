@@ -115,6 +115,22 @@ export const bezPrzenosni=t=>t.replace(PRZENOSNIA,' ')
 const PIERSIOWA=/\bklat\w* piersiow\w*/,SILOWNIA=/\b(?:cwicz|wzmoc|wzmac|rozciag|miesni|obwod|trening|pompk|wycisk|masaz)\w*/
 // Pisownia z błędem albo po dyktowaniu: „mgleję”, „kuje mnie w piersi”. Poprawiamy tylko w stronę ostrożności.
 export const pisownia=t=>t.replace(/\b(ze|o)?mgl(ej|al|ec)/g,(_,p='',k)=>p+'mdl'+k).replace(/\bkuj(e|a|ace)\b(?=[^.!?;]{0,20}\b(?:mnie|mi|w|pod|za)\b)/g,'kluj$1').replace(/\bbul\b/g,'bol')
+  // „Woli mnie w klatce”, „poli mnie serce”: przekręcone „boli” przy miejscu, którego nie wolno zlekceważyć. „Kolega woli biegać” zostaje bez zmian.
+  .replace(/\b(?:woli|poli|polli|bolli)\b(?=[^.!?;]{0,20}\b(?:klat|klac|mostk|piers|serc|oddech|oddych))/g,'boli')
+  .replace(/\b[a-z]{5,12}\b/g,poprawSlowo)
+// Jedna literówka w słowie, od którego zależy numer 112: „nie mogę złapać odechu”, „ucisk w klatcce”. Pierwsza litera musi się zgadzać, a słowa, które same
+// coś znaczą („kładka”, „kratka”, „złamać”), zostają.
+const KLUCZOWE=['klatce','klatka','klatke','klatki','piersiowej','oddechu','oddech','oddychac','oddycham','powietrza','dusznosc','dusznosci','zlapac','zemdlalam','zemdlalem','zemdleje','omdlenie','przytomnosc','kolatanie'],INNE_SLOWA=/^(?:klad|krat|zlam|oddec$|oddam|oddaw|klatek)/
+function poprawSlowo(w){
+  if(KLUCZOWE.includes(w)||INNE_SLOWA.test(w))return w
+  for(const k of KLUCZOWE){
+    if(k[0]!==w[0]||Math.abs(k.length-w.length)>1)continue
+    let i=0
+    while(i<k.length&&k[i]===w[i])i++
+    if(k.slice(i+1)===w.slice(i+1)||k.slice(i)===w.slice(i+1)||k.slice(i+1)===w.slice(i)||k[i]===w[i+1]&&k[i+1]===w[i]&&k.slice(i+2)===w.slice(i+2))return k
+  }
+  return w
+}
 export function alarm(zdanie){
   const plaskie=pisownia(zdanie)
   if(oSlowie(plaskie))return null

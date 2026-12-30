@@ -4,6 +4,8 @@
 import {dataSlowami,dzienPytania,km,czas,naDzien,plaski,zasadaTreningu} from './lokalne.mjs'
 import {opisWpisu,podstawaTempa,zdanieOTempie} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
+import {odcinekObcy} from '../sport-science/jednostki.mjs'
+import {portObliczen} from './rachunek.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'})
 export const DYSTANS=[[/\bpolmaraton/,'półmaraton'],[/\bmaraton/,'maraton'],[/\b10 ?km\b|\bdych/,'10 km'],[/\b5 ?km\b|\bpiatk[aei]\b/,'5 km']]
@@ -23,9 +25,10 @@ const cyframi=t=>t.replace(new RegExp('\\b('+slowa(SETKI)+') (?=metr)','g'),(_,s
 // Bieg na 160 km istnieje, a „400 kilometrów w tempie 4:30” to prawie na pewno metry. Powyżej tej granicy Wiesław pyta o jednostkę.
 const DALEKO=300000,SAMO_TEMPO=/\btempi?e? (\d{1,2})(?![\d:.,])(?! ?(?:km|kilometr|m\b|metr|proc|%|h\b|sek))/
 export function odcinekZ(tekst,byl=null){
-  const t=cyframi(tekst)
+  const t=cyframi(tekst),obcy=NIE_O_ODCINKU.test(t)?undefined:odcinekObcy(t,byl,portObliczen)
+  if(obcy!==undefined)return obcy
   const x=TEMPO_NA_KM.exec(t)??TEMPO_SLOWEM.exec(t),bez=x?t.replace(x[0],' '):t,sek=x?+x[1]*60+ +x[2]:null
-  const d=METRY.exec(bez),metry=d?d[1]?Math.round(Number(d[1].replace(',','.'))*1000):+d[2]:x&&/\bkilometr\b/.test(bez)?1000:null
+  const d=METRY.exec(bez),metry=d?d[1]?Math.round(Number(d[1].replace(',','.'))*1000):+d[2]:x&&/\bkilometr\b/.test(bez)||byl?.co==='odcinek'&&/^\W*(?:(?:a|to|nie|no|jeden) )*kilometr\W*$/.test(t)?1000:null
   if(NIE_O_ODCINKU.test(t))return null
   const nowy=(m,tempo,niepewne)=>({co:'odcinek',dzien:null,dystans:null,metry:m,tempo,...(niepewne?{niepewne}:{})}),dobre=m=>m>=10&&m<=DALEKO
   // Zła jednostka, „4:75” i samo „45” to nie są liczby do policzenia. Wiesław dopytuje, zamiast zgadywać.
