@@ -1,3 +1,4 @@
+import {permissions} from './pocket.mjs'
 // Widok korzysta tylko z /memory i /turn dostawy III.
 export function memoryView({request,forget,canOpen,onErase}){
  const get=id=>document.getElementById(id)
@@ -65,7 +66,7 @@ export function memoryView({request,forget,canOpen,onErase}){
   add(node,details?'summary':'h2',title)
   return node
  }
- function entry(parent,x,trash=false){
+ function entry(parent,x,w,trash=false){
   const a=add(parent,'div','');a.className='fact'
   add(a,'p',x.tresc)
   const origin={polecenie:'Na Twoje polecenie',rozmowa:'Z rozmowy',podsumowanie:'Z podsumowania',model:'Ze streszczenia',ekran:'Po edycji'}
@@ -76,12 +77,16 @@ export function memoryView({request,forget,canOpen,onErase}){
    confirm(a,'Usuń od razu','Tej operacji nie można cofnąć.',()=>run('delete',{id},'Usunięto wpis.'))
    return
   }
+  const details=add(a,'details','')
+  add(details,'summary','Sprawdź uprawnienia')
+  details.append(permissions(w,x,get('consent').checked))
+  add(details,'small','To ustawienia odczytane z silnika. Brak blokady nie oznacza, że udzielono świadomej zgody. Użycie w danej odpowiedzi sprawdzisz w jej diagnostyce.')
   if(get('memoryAlert').hidden===false){button(a,'Usuń',()=>run('delete',{id},'W koszu.'));return}
   if(x.stan==='czeka'){
    add(a,'strong','Czeka na potwierdzenie')
    button(a,'Potwierdź wpis',()=>run('confirm',{id},'Potwierdzono wpis.'))
   }
-  add(a,'small',x.lokalne?'Tylko lokalnie':'Przekazywanie zależy od zgód')
+  add(a,'small',x.lokalne?'Wpis zablokowany dla modelu':'Silnik nie oznaczył wpisu jako lokalnego')
   button(a,'Popraw',()=>{
    if(a.querySelector('textarea'))return
    const box=add(a,'div',''),field=add(box,'textarea','')
@@ -90,12 +95,14 @@ export function memoryView({request,forget,canOpen,onErase}){
    button(box,'Anuluj',()=>box.remove())
   })
   button(a,'Usuń',()=>run('delete',{id},'W koszu. Możesz cofnąć przez 10 minut.'))
-  button(a,x.lokalne?'Zezwól na przekazywanie':'Zostaw lokalnie',()=>run('share',{id,value:x.lokalne},'Zmieniono zakres.'))
+  if(x.lokalne)confirm(a,'Odblokuj dla modelu','Usuniesz lokalną blokadę tego wpisu. Przy aktywnej zgodzie na wspomnienia i model będzie mógł trafić do symulatora. Chmura pozostanie wyłączona.',()=>run('share',{id,value:true},'Odblokowano wpis.'))
+  else button(a,'Zostaw lokalnie',()=>run('share',{id,value:false},'Włączono blokadę wpisu.'))
  }
  function show(w){
   known.replaceChildren()
   const restricted=!get('memoryAlert').hidden
   const consent=section('Twoje zgody')
+  add(consent,'p','Zapis pozwala zachować fakt na urządzeniu. Wiesław może korzystać z niego lokalnie. O dostępie modelu do wspomnień i sportu decydujesz osobno.')
   for(const [name,title] of Object.entries({trwala:'Pamiętaj na tym komputerze po zakończeniu rozmowy',kontekst:'Pozwól przekazywać pasujące wspomnienia do modelu',sport:'Pozwól przekazywać dane sportowe z One do modelu'})){
    const label=add(consent,'label',''),c=add(label,'input','')
    c.disabled=restricted&&!w.zgody[name];c.type='checkbox';c.checked=w.zgody[name];c.id='z-'+name
@@ -106,12 +113,15 @@ export function memoryView({request,forget,canOpen,onErase}){
    }
   }
   add(consent,'small','Cofnięcie pierwszej zgody przeniesie wpisy do kosza na 10 minut. Model w tej próbie działa lokalnie.')
+  const warning=add(consent,'details','')
+  add(warning,'summary','Dlaczego chmura jest wyłączona?')
+  add(warning,'p','W badanej wersji polecenie „Zapamiętaj” może zapisać wpis bez blokady. Plan może wrócić przez historię mimo wyłączonej zgody sportowej. W tej próbie działa wyłącznie lokalny symulator. Używaj danych przykładowych.')
   const saved=section('Zapisane na później'),now=section('Tylko w tej rozmowie')
   for(const [key,title] of Object.entries(w.rodzaje)){
    for(const box of [saved,now]){
     const rows=w.wpisy.filter(x=>x.rodzaj===key&&Boolean(x.trwaly)===(box===saved))
     if(rows.length)add(box,'h3',title)
-    for(const x of rows)entry(box,x)
+    for(const x of rows)entry(box,x,w)
    }
   }
   if(saved.children.length===1)add(saved,'p','Nie ma jeszcze trwałych wpisów.')
@@ -121,7 +131,7 @@ export function memoryView({request,forget,canOpen,onErase}){
   confirm(now,'Usuń rozmowę','Zostaną ustawienia, zapisane wspomnienia i ochrona.',()=>run('forget'))
   if(w.kosz.length){
    const bin=section('Kosz · do 10 minut')
-   for(const x of w.kosz)entry(bin,x,true)
+   for(const x of w.kosz)entry(bin,x,w,true)
   }
   const sport=section('Dane sportowe z One',true)
   for(const line of restricted?['Dane ukryte.']:w.sport.length?w.sport:['Brak danych.'])add(sport,'p',line)

@@ -3,7 +3,7 @@
 <meta name="test" content="LAB_TEST"><meta name="lab" content="LAB_TOKEN"><title>Wiesław • BiegaMy One</title>
 <link rel="stylesheet" href="/style.css">
 <body data-stan="gotowy">
-<header><div class="brand"><i>///</i> Biega<b>My</b></div><small>One &nbsp; / &nbsp; Wiesław · laboratorium</small><button id="lite" aria-pressed="false">Lite</button>
+<header><div class="brand"><i>///</i> Biega<b>My</b></div><small>One &nbsp; / &nbsp; Wiesław · laboratorium</small><button id="outside" aria-pressed="false">W biegu</button><button id="lite" aria-pressed="false">Lite</button>
 <button id="stop" aria-label="STOP — zatrzymaj trening i rozmowę">■ STOP</button></header>
 <main id="conversation">
 <section id="postac" data-miejsce="postac-wieslawa" class="art" aria-label="Wiesław, projekt koncepcyjny">
@@ -14,7 +14,9 @@
 PORTRAIT
 </section>
 <section class="panel" aria-label="Rozmowa">
+<div class="reading">
 <div class="eyebrow">Wiesław <span>/</span> <span id="profile">Kasia</span></div>
+<div id="signals"><span id="mic" role="status"></span><span id="mode"></span></div>
 <h1 id="label" aria-live="polite">Chwila…</h1>
 <div role="alert" id="danger"></div>
 <div role="alert" id="receipt"></div>
@@ -25,13 +27,17 @@ PORTRAIT
 <small>Symuluj wypowiedź</small>
 <div><button id="plan">Plan na dziś</button> <button id="joke">Żart</button> <button id="alarm">Próba alarmu</button></div>
 </div>
+</div>
 <div class="controls">
 <button id="return" hidden>Wróć do ekranu rozmowy</button>
 <button id="talk" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg><span id="action">Porozmawiaj</span></button>
 <details id="write"><summary>Wolę napisać</summary>
 <form><label for="message">Twoje pytanie</label><textarea id="message" rows="2" required maxlength="500"></textarea><button>Wyślij</button></form></details>
 </div>
-<button id="remember" hidden>Co Wiesław o mnie pamięta?</button>
+<div class="shortcuts">
+<button id="history" hidden>Historia</button>
+<button id="remember" aria-label="Pamięć — Co Wiesław o mnie pamięta?" hidden>Pamięć</button>
+</div>
 <details id="diagnostics" hidden>
 <summary>Źródło, czas i koszt</summary>
 <dl></dl><small>Czas do tekstu nie obejmuje odtwarzania głosu. Rezerwacja może przewyższać ostateczny koszt.</small>
@@ -42,10 +48,16 @@ PORTRAIT
 <label><input id="consent" type="checkbox">Używaj lokalnego symulatora modelu do tej rozmowy</label>
 <small>Bez opłat. Wpisuj wyłącznie dane przykładowe.</small>
 <label><input id="phones" type="checkbox">Mam słuchawki i chcę przerywać głosem</label>
-<label>Portret próbny <select id="finish"><option value="A">A · Poranek</option><option value="B">B · Grafit</option><option value="C">C · Stadion</option></select></label>
+<label>Portret próbny <select id="finish"><option value="O">O · Obecny</option><option value="A">A · Poranek</option><option value="B">B · Grafit</option><option value="C">C · Stadion</option></select></label>
 <label>Głos na urządzeniu <select id="voices"></select></label>
 </details>
 </section>
+</main>
+<main id="transcript" hidden>
+<button id="closeHistory">← Wróć do rozmowy</button>
+<h1 tabindex="-1" id="historyTitle">Historia w tej karcie</h1>
+<p>Widoczne są ostatnie odpowiedzi z tej karty. Po ukryciu karty, odświeżeniu lub zmianie profilu ten widok się czyści. Zapisanymi danymi zarządzasz w pamięci.</p>
+<ol id="lines"></ol>
 </main>
 <main id="memory" hidden><div id="memoryAlert" role="alert" hidden>Ochrona jest aktywna. Możesz usuwać wpisy i cofać zgody. W razie zagrożenia dzwoń pod 112.</div>
 <button id="back">← Wróć do rozmowy</button>

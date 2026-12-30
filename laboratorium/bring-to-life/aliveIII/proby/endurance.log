@@ -1,0 +1,5 @@
+lite False
+{'log': ['listen', 'focus', 'think', 'unsure', 'smile', 'speak', 'still', 'still', 'quiet'], 'rest': 0, 'nodes': 0}
+lite True
+{'log': ['listen', 'focus', 'think', 'unsure', 'smile', 'speak', 'still', 'still', 'quiet'], 'rest': 0, 'nodes': 0}
+PASS

@@ -3,7 +3,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page(viewport=dict(width=1366,height=980));p.on('pageerror',lambda e:print(e))
  p.goto('http://127.0.0.1:8690/Portrety.html')
- for pose in ['listen','focus','think','unsure','smile','still']:
+ for pose in ['listen','quiet','focus','think','unsure','smile','still']:
   p.click('[data-key='+pose+']');p.wait_for_timeout(330)
   p.screenshot(path=pose+'.png',full_page=True)
  p.click('[data-key=listen]');p.wait_for_timeout(330)

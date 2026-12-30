@@ -1,3 +1,4 @@
+import {pocket} from './pocket.mjs'
 import {diagnostics} from './diagnostics.mjs'
 import {persona} from './persona.mjs'
 import {memoryView} from './memory.mjs'
@@ -6,6 +7,7 @@ import {expression} from './expression.mjs'
 const el=id=>document.getElementById(id)
 const zegar={teraz:()=>performance.now(),za:(ms,f)=>{const id=setTimeout(f,ms);return()=>clearTimeout(id)}}
 const test=document.querySelector('[name=test]').content==='yes'
+const screen=pocket(document.body)
 const face=expression(document.body)
 const {ucho,usta}=test?await import('./proba.mjs'):{
  ucho:(await import('./ucho-chrome.mjs')).uchoChrome(),
@@ -35,6 +37,7 @@ let joke=false,uncertain=false,serious=false,turnId=0
 const info=diagnostics(el('diagnostics'))
 
 function clearTurn(){
+ screen.clear()
  turnId++
  joke=false;uncertain=false;serious=false;silent=false;face.stop()
  info.reset()
@@ -72,7 +75,7 @@ async function request(action,data={},report=()=>{}){
 function protect(){
  closeMemory(false);held=true;clearTurn()
  document.body.dataset.held=''
- el('danger').textContent='Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112.'
+ el('danger').textContent='Ochrona jest aktywna. Sprawdź stan treningu na urządzeniu. W razie zagrożenia dzwoń pod 112.'
  el('you').textContent=el('reply').textContent=''
  render()
 }
@@ -88,13 +91,15 @@ function render(){
  el('action').textContent=busy?'Przerwij odpowiedź':listening?'Zakończ rozmowę':'Porozmawiaj'
  el('examples').hidden=!test||blocked||!listening||!current.sluchanie
  el('remember').hidden=!ready||busy||listening||pending
+ screen.refresh({state:current,blocked,pending})
  el('return').hidden=!stopped
- el('memoryAlert').textContent=held?'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112.':'Rozmowa przerwana. Możesz usuwać wpisy i cofać zgody.'
+ el('memoryAlert').textContent=held?'Ochrona jest aktywna. Sprawdź stan treningu na urządzeniu. W razie zagrożenia dzwoń pod 112.':'Rozmowa przerwana. Możesz usuwać wpisy i cofać zgody.'
  el('memoryAlert').hidden=!held&&!stopped
  el('write').hidden=held||stopped||el('remember').hidden
  el('settings').hidden=busy||listening||pending
  el('consent').disabled=held||stopped
  el('hint').textContent=held||stopped?'':help[powod]??(test?'Próba głosu · bez sprzętu':!usta.dostepne()?'Brak lokalnego głosu PL. Odpowiedzi przeczytasz na ekranie.':current.sluchanie?'Mikrofon włączony':'Mikrofon wyłączony · głos lokalny')
+ if(!test&&!blocked&&!help[powod])el('hint').textContent=!usta.dostepne()?'Brak głosu PL. Odpowiedzi są na ekranie.':''
  if(silent&&!blocked&&!busy)el('label').textContent='Jestem obok'
  if(stan==='gotowy'&&el('reply').textContent&&!held&&!stopped&&!pending&&el('you').textContent)el('label').textContent='Wiesław'
 
@@ -132,7 +137,10 @@ const controller=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:t
   if(z.ochrona&&!held)protect()
   if(stopped||z.stop||held&&!z.ochrona)return
   if(z.kto==='ty'){uncertain=!!z.niepewny;joke=false;silent=false;info.reset();el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
-  else{el('reply').textContent=z.cisza?'':z.tekst;pending=false;render()}
+  else{
+   if(!held&&!z.ochrona&&!z.cisza&&z.diag&&!uncertain&&ready&&!document.hidden)screen.remember(el('you').textContent,z.tekst)
+   el('reply').textContent=z.cisza?'':z.tekst;pending=false;render()
+  }
  },
  naZdarzenie(z){
   if(z.rodzaj==='stop'){
@@ -168,6 +176,7 @@ el('phones').onchange=()=>{
 }
 el('lite').addEventListener('click',()=>{if(document.body.hasAttribute('data-lite'))face.stop()})
 el('consent').onchange=()=>{
+ render()
  if(!el('consent').checked){
   clearTurn()
   request('revoke').catch(()=>{el('hint').textContent='Brak potwierdzenia cofnięcia zgody.'})

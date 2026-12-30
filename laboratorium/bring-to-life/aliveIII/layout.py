@@ -2,8 +2,8 @@ from playwright.sync_api import sync_playwright
 import os
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
- for width,height,scale,lite in [(360,800,1,False),(360,800,2,True),(1366,584,1,False),(1366,584,2,True)]:
-  p=b.new_page(viewport=dict(width=width,height=height),is_mobile=width<500,has_touch=width<500)
+ for width,height,scale,lite in [(320,568,1,False),(320,568,2,True),(360,800,1,False),(360,800,2,True),(1366,584,1,False),(1366,584,2,True)]:
+  p=b.new_page(viewport=dict(width=width,height=height),is_mobile=width<500,has_touch=width<500,device_scale_factor=2 if width==360 else 1,reduced_motion='reduce' if lite else 'no-preference')
   p.set_default_timeout(6500)
   if lite:p.context.new_cdp_session(p).send('Emulation.setCPUThrottlingRate',{'rate':4})
   p.goto(os.environ['LAB']+('/#lite' if lite else '/'))

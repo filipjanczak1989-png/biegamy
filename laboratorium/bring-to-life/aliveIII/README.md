@@ -1,6 +1,6 @@
-# Wiesław • Alive III
+# Wiesław • A Human in Your Pocket
 
-Jeden lokalny demonstrator dla Astry Lokalnej. Interfejs na bazie Alive II a188b507. Sterownik, pokój, bezpieczeństwo, moduł dusza, port pamięci, wymowa i adaptery Chrome pochodzą z claude-cloud/your-running-companion, SHA 5a907db40aaf6aa55e4ce9df214033a46cc40292. Portret koncepcyjny czeka na decyzję Dyrektora.
+Jeden lokalny demonstrator dla Astry Lokalnej. Widok rozwija Alive III z 04dd0d0d. Aktualna specyfikacja i ograniczenia są w POCKET.md. Sterownik, pokój, bezpieczeństwo, moduł dusza, port pamięci, wymowa i adaptery Chrome pochodzą z claude-cloud/your-running-companion, SHA 5a907db40aaf6aa55e4ce9df214033a46cc40292. Portret koncepcyjny czeka na decyzję Dyrektora.
 
 ## Start na Windows
 
@@ -28,7 +28,7 @@ W repozytorium polecenie node build.mjs ŚCIEŻKA_DO_CZYSTEJ_BAZY NOWY_KATALOG t
 
 ## Real Experience • odbiór wykończenia
 
-W ustawieniach rozmowy wybierz Portret próbny. A „Poranek” jest roboczym wyborem startowym. B „Grafit” wzmacnia kontur, C „Stadion” dodaje światło brzegowe. Wybór zmienia tylko prezentację w bieżącym widoku. Osobny plik Portrety.html działa bez serwera i pozwala obejrzeć 18 kombinacji. Przycisk odtwarzania uruchamia krótką próbkę głosu testowego. Ta próbka nie zastępuje głosu w aplikacji. Szczegóły w ONE-BUTTON-IV.md.
+W ustawieniach rozmowy wybierz Portret próbny. O zachowuje obecny portret. A „Poranek” przybliża twarz. B „Grafit” wzmacnia kontur, C „Stadion” dodaje światło brzegowe. Wybór zmienia tylko prezentację w bieżącym widoku. Osobny plik Portrety.html działa bez serwera i pozwala obejrzeć 28 kombinacji. Przycisk odtwarzania uruchamia krótką próbkę głosu testowego. Ta próbka nie zastępuje głosu w aplikacji. Szczegóły w ONE-BUTTON-IV.md.
 
 Do odtworzenia porównania w katalogu roboczym uruchom sample_pl.py z zainstalowanym pakietem espeakng-loader, następnie node ze ścieżką do compare.mjs. Test compare_test.py oczekuje katalogu udostępnionego lokalnie na 127.0.0.1:8690. Aplikacja nie wymaga tych narzędzi.
 

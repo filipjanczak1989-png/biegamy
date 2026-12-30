@@ -1,0 +1,28 @@
+['document', 'banner', '///', 'Biega', 'My', 'One / Wiesław · laboratorium', 'button, W biegu, not pressed', 'button, Lite, not pressed', 'button, STOP — zatrzymaj trening i rozmowę', '■ STOP', 'end of button, STOP — zatrzymaj trening i rozmowę', 'end of banner', 'main', 'region, Wiesław, projekt koncepcyjny', 'image, Wiesław · koncepcja rysunkowa trenera z siwym wąsem i pomarańczową opaską', 'group', 'Biega', 'My', 'end of group', 'end of image, Wiesław · koncepcja rysunkowa trenera z siwym wąsem i pomarańczową opaską', 'end of region, Wiesław, projekt koncepcyjny', 'region, Rozmowa', 'Wiesław', '/', 'Kasia · próba', 'status', 'Mikrofon wyłączony', 'end of status', 'Lokalnie · bez chmury · 0 USD', 'heading, Jestem tutaj, level 1', 'alert', 'alert', 'paragraph', 'paragraph', 'O czym dziś pogadamy?', 'end of paragraph', 'button', 'Porozmawiaj', 'end of button', 'group', 'Wolę napisać', 'end of group', 'button, Historia', 'button, Pamięć — Co Wiesław o mnie pamięta?', 'Pamięć', 'end of button, Pamięć — Co Wiesław o mnie pamięta?', 'status', 'Brak głosu PL. Odpowiedzi są na ekranie.', 'end of status', 'group', 'Profil i ustawienia rozmowy', 'end of group', 'end of region, Rozmowa', 'end of main', 'end of document', 'document', 'banner', '///', 'Biega', 'My', 'One / Wiesław · laboratorium', 'button, W biegu, not pressed', 'button, Lite, not pressed', 'button, STOP — zatrzymaj trening i rozmowę', '■ STOP', 'end of button, STOP — zatrzymaj trening i rozmowę', 'end of banner', 'main', 'region, Wiesław, projekt koncepcyjny', 'image, Wiesław · koncepcja rysunkowa trenera z siwym wąsem i pomarańczową opaską', 'group', 'Biega', 'My', 'end of group', 'end of image, Wiesław · koncepcja rysunkowa trenera z siwym wąsem i pomarańczową opaską', 'end of region, Wiesław, projekt koncepcyjny', 'region, Rozmowa']
+320 100 [0, [366, 442, True], [472, 556, True]] []
+320 200 [0, [366, 442, True], [472, 556, True]] []
+STOP Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.
+360 100 [0, [598, 674, True], [704, 788, True]] []
+360 200 [0, [598, 674, True], [704, 788, True]] []
+STOP Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.
+1366 100 [0, [382, 458, True], [488, 572, True]] []
+1366 200 [0, [382, 458, True], [487.9375, 572, True]] []
+STOP Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.
+history Ty · Mój pies wabi się Korek.
+
+Wiesław · Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?
+rights Zapis
+Na tym komputerze
+Użycie lokalne
+Wpis aktywny
+Blokada wpisu
+Tylko lokalnie
+Zgoda na wspomnienia
+Wyłączona
+Dane sportowe
+Zgoda wyłączona
+Model rozmowy
+Wyłączony
+Chmura
+Niepodłączona
+PASS

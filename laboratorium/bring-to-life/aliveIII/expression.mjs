@@ -9,13 +9,13 @@ export function articulation(root,win=window){
   last=-Infinity
  }
  function word(length,rate=1){
-  if(root.hasAttribute('data-lite')||reduce.matches||win.document.hidden||
+  if(root.hasAttribute('data-lite')||root.hasAttribute('data-outside')||reduce.matches||win.document.hidden||
      root.dataset.ochrona==='tak'||root.hasAttribute('data-stop')||!mouth?.animate)return false
   const now=win.performance.now()
   if(now-last<72)return false
   last=now
   const duration=Math.max(95,Math.min(295,(90+Math.min(length||3,10)*22)/(rate||1)))
-  const peak=Math.min(1.13,.77+.045*(length||3))
+  const peak=Math.min(1,.73+.036*(length||3))
   const initial=motion?.playState==='running'?win.getComputedStyle(mouth).transform:'scaleY(.51)'
   motion?.cancel()
   motion=mouth.animate([{transform:initial},{transform:'scaleY('+peak+')',offset:.35},{transform:'scaleY(.51)'}],

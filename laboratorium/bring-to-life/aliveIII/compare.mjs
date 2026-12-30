@@ -7,10 +7,11 @@ const js=read('expression.mjs').split('export function expression')[0].replace('
 const text=readFileSync('pl.json','utf8')
 const audio=readFileSync('pl.wav').toString('base64')
 const cuts=[
- ['A','Poranek','Ciepłe światło, łagodne cienie i kremowa siwizna.'],
- ['B','Grafit','Chłodniejsza siwizna, mocniejszy kontur i matowa kurtka.'],
- ['C','Stadion','Boczne światło na opasce i ramionach, srebrne włosy.']]
-const poses=[['listen','Spokojne słuchanie'],['focus','Skupienie'],['think','Namysł'],['unsure','Zakłopotanie'],['smile','Żart'],['still','Informacja ochronna']]
+ ['O','Obecny','Punkt odniesienia. Oryginalny kadr, opaska, wąs i kurtka.'],
+ ['A','Poranek','Bliższy kadr, większe oczy, pełniejsze policzki i łagodny uśmiech.'],
+ ['B','Grafit','Smuklejsza twarz, skupione spojrzenie i ciemna kurtka z wysokim kołnierzem.'],
+ ['C','Stadion','Szerszy uśmiech, zmarszczki przy oczach i sportowy krój w szerszym kadrze.']]
+const poses=[['listen','Spokojne słuchanie'],['quiet','Cisza'],['focus','Skupienie'],['think','Namysł'],['unsure','Zakłopotanie'],['smile','Żart'],['still','Informacja ochronna']]
 const image=i=>svg.replaceAll('id="','id="'+i+'-').replaceAll('url(#','url(#'+i+'-')
 const body=cuts.map(([key,title,desc])=>`<article data-finish="${key}"><div class="frame">${image(key)}</div><h2><b>${key}</b> ${title}</h2><p>${desc}</p></article>`).join('')
 const choices=poses.map(([k,t])=>`<button data-key="${k}" aria-pressed="${k==='listen'}">${t}</button>`).join('')
@@ -23,16 +24,16 @@ small{color:#d6d5d3}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.06;letter-sp
 nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 button{color:white;background:#292b32;min-height:44px;font:inherit;border:0;border-radius:22px;padding:8px 15px;cursor:pointer}
 button[aria-pressed=true]{background:#ff903e;color:#17120e;font-weight:650}button:focus-visible{outline:3px solid #6be2ff;outline-offset:3px}
-main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:24px}
 .frame{position:relative;overflow:hidden;border-radius:26px;background:radial-gradient(ellipse at bottom,#84432d,#22242b 73%);isolation:isolate}
 .frame:before{content:'';position:absolute;inset:10% 6%;background:linear-gradient(150deg,#ff953e,#b94117);border-radius:100%;z-index:-1}
 svg{display:block;width:94%;margin:5% auto 0}
 h2{font-size:1.36rem;margin:10px 0 2px}h2 b{margin-right:8px}p{color:#d1d1d4;margin:0 0 18px}
 footer{border-top:1px solid #41434b;padding:15px 0}audio{max-width:100%}footer div{flex:1 1 270px}footer p{margin:0}
-@media(max-width:730px){main{grid-template-columns:1fr}nav{gap:4px}button{padding:7px 10px}article{max-width:420px;margin:auto}.frame{max-height:360px}.frame svg{max-height:344px}}
+@media(max-width:850px){main{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}nav{gap:4px}button{padding:7px 10px}article{max-width:420px;margin:auto}.frame{max-height:360px}.frame svg{max-height:344px}}
 ${css.replaceAll('[id=warm]','[id$="-warm"]').replaceAll('[id=jacket]','[id$="-jacket"]')}
 </style><body data-pose="listen"><header><strong><b>///</b> Biega<b>My</b></strong><small>WIESŁAW &nbsp; / &nbsp; ODBIÓR PORTRETU</small><button aria-pressed="false" id="lite">Lite</button></header>
-<h1>Trzy wykończenia Wiesława</h1><p>Wybierz reakcję, żeby porównać ten sam wyraz twarzy. Wszystkie trzy portrety czekają na decyzję.</p>
+<h1>Wiesław • jeden portret i trzy propozycje</h1><p>Wybierz reakcję, żeby porównać ten sam wyraz twarzy. Wariant O zostaje do czasu decyzji.</p>
 <nav aria-label="Mimika">${choices}</nav><main>${body}</main>
 <footer><div><b>Próba ust · polski eSpeak NG</b><p id="line"></p><small>Granice słów z nagrania. W Lite i przy ograniczonym ruchu usta pozostają nieruchome. Wybór ochrony przerywa próbkę.</small></div>
 <audio controls aria-label="Próbka polskiego lektora" src="data:audio/wav;base64,${audio}"></audio></footer>

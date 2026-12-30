@@ -23,7 +23,7 @@ Do wizualizacji wystarcza obiekt zdania wystawiający start, boundary z charInde
 
 Jedno zdanie ma jednego aktywnego właściciela. Pierwsze słowo dostaje krótki akcent po start. Granica zdania, identyczny lub cofnięty indeks i zdarzenia bliższe niż 72 ms nie tworzą kolejnego impulsu. Pauza zamyka usta. Wznowienie czeka na kolejne słowo. Bez boundary pozostaje wyłącznie początek zdania. Nie jest to synchronizacja fonemów. Po anulowaniu, błędzie lub ukryciu karty stare zdarzenia nie uruchamiają ruchu. Lite i ograniczenie ruchu zachowują statyczne warianty mimiki.
 
-## Odbiór laboratoryjny
+## Archiwalny odbiór Real Experience (wyniki bieżące w POCKET.md)
 
 - Kontrola porównawcza Portrety.html wykorzystuje autorską kwestię testową oraz polski eSpeak NG 1.52.0. sample_pl.py pobiera granice słów z lokalnego wywołania syntezy. W testowanym odtworzeniu 8/8 impulsów, od 0 do 15 ms różnicy zegara odtwarzacza względem znacznika słowa. Pomiar dotyczy momentu zlecenia animacji. Nie obejmuje głośnika ani wyświetlacza. W Lite 0 impulsów.
 - Test voice.py na rzeczywistym sterowniku i adapterach z symulowanym API przeglądarki obejmuje start, pauzę, wznowienie, granicę, przerwanie, spóźniony start i koniec. Oddzielny test endurance.py przy CPU ×4 w Chromium sprawdził 18 000 powtórzeń tego samego stanu bez zmiany atrybutów oraz 120 przyspieszonych sekwencji bez wzrostu liczby elementów DOM. Nie jest to rozmowa z człowiekiem ani test długotrwałego zużycia RAM.
