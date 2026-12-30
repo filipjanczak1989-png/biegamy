@@ -106,6 +106,8 @@ with Popen(['node','one/heritage/proba-foto.mjs'],stdin=PIPE,stdout=PIPE,text=Tr
     assert not errors,errors
     print('OK · profile, odznaki, obserwowanie, relacje, trening, komentarz, skrzynka, blokada, offline i odświeżenie')
    except:
+    # Osoby są zmyślone. Bez treści ekranu nie wiadomo, czy zawiodła próba, czy aplikacja.
+    print('EKRAN',repr(a.locator('body').inner_text()[:500]),[x.inner_text() for x in a.locator('button:visible').all()][:12])
     for ctx in b.contexts:
      for page in ctx.pages:print(page.locator('body').inner_text()[:600])
     raise
