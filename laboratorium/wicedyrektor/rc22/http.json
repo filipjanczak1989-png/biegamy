@@ -1,0 +1,138 @@
+[
+  {
+    "action": "revoke",
+    "late": 1,
+    "answer": {
+      "text": "Opowiadaj dalej.",
+      "source": "symulacja"
+    },
+    "previousTextInNext": true,
+    "calls": [
+      {
+        "pytanie": "Mój rower to Piorun.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    ]
+  },
+  {
+    "action": "forget",
+    "late": 1,
+    "answer": {
+      "text": "Opowiadaj dalej.",
+      "source": "symulacja"
+    },
+    "previousTextInNext": true,
+    "calls": [
+      {
+        "pytanie": "Mój rower to Piorun.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    ]
+  },
+  {
+    "action": "stop",
+    "late": 1,
+    "answer": {
+      "text": "Opowiadaj dalej.",
+      "source": "symulacja"
+    },
+    "previousTextInNext": true,
+    "calls": [
+      {
+        "pytanie": "Mój rower to Piorun.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    ]
+  },
+  {
+    "action": "interrupt",
+    "late": 1,
+    "answer": {
+      "text": "Opowiadaj dalej.",
+      "source": "symulacja"
+    },
+    "previousTextInNext": true,
+    "calls": [
+      {
+        "pytanie": "Mój rower to Piorun.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    ]
+  }
+]

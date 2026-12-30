@@ -1,0 +1,2579 @@
+{
+  "tests": [
+    {
+      "name": "od razu Toruń",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Toruń",
+      "ok": true
+    },
+    {
+      "name": "od razu Bursztyn",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Bursztyn",
+      "ok": false
+    },
+    {
+      "name": "od razu Monka",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Monka",
+      "ok": true
+    },
+    {
+      "name": "od razu Nutka",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Nutka",
+      "ok": false
+    },
+    {
+      "name": "od razu Szerszeń",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Szerszeń",
+      "ok": true
+    },
+    {
+      "name": "od razu Piorun",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Piorun",
+      "ok": false
+    },
+    {
+      "name": "sprostowanie usuwa Toruń i zostawia Poznań",
+      "ok": true
+    },
+    {
+      "name": "sprostowanie nie usuwa imienia gitary",
+      "ok": false
+    },
+    {
+      "name": "film nie wypiera jazzu",
+      "ok": false
+    },
+    {
+      "name": "zatwierdzona notatka po ponownym otwarciu",
+      "ok": true
+    },
+    {
+      "name": "izolacja Kasi",
+      "ok": true
+    },
+    {
+      "name": "personalizacja po restarcie",
+      "ok": false
+    },
+    {
+      "name": "prywatny kontekst wygasł",
+      "ok": true
+    },
+    {
+      "name": "usunięcie notatki",
+      "ok": true
+    },
+    {
+      "name": "izolacja kontekstu",
+      "ok": true
+    },
+    {
+      "name": "cofnięcie czyści historię",
+      "ok": true
+    },
+    {
+      "name": "bez zgody brak wywołania",
+      "ok": true
+    },
+    {
+      "name": "brak wysyłki wstecznej",
+      "ok": true
+    },
+    {
+      "name": "wygaśnięcie po 30 minutach",
+      "ok": true
+    },
+    {
+      "name": "żart nie zamyka alarmu",
+      "ok": true
+    },
+    {
+      "name": "reader revoke",
+      "ok": false
+    },
+    {
+      "name": "reader forget",
+      "ok": false
+    },
+    {
+      "name": "reader stop",
+      "ok": false
+    },
+    {
+      "name": "reader cancel",
+      "ok": false
+    },
+    {
+      "name": "reader alert",
+      "ok": true
+    },
+    {
+      "name": "model revoke",
+      "ok": true
+    },
+    {
+      "name": "model forget",
+      "ok": true
+    },
+    {
+      "name": "model stop",
+      "ok": true
+    },
+    {
+      "name": "model cancel",
+      "ok": true
+    },
+    {
+      "name": "model alert",
+      "ok": true
+    }
+  ],
+  "race": [
+    {
+      "phase": "reader",
+      "action": "revoke",
+      "calls": 1,
+      "after": 1,
+      "result": {
+        "text": "Opowiadaj dalej.",
+        "source": "symulacja"
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "forget",
+      "calls": 1,
+      "after": 1,
+      "result": {
+        "text": "Opowiadaj dalej.",
+        "source": "symulacja"
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "stop",
+      "calls": 1,
+      "after": 1,
+      "result": {
+        "text": "Opowiadaj dalej.",
+        "source": "symulacja"
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "cancel",
+      "calls": 1,
+      "after": 1,
+      "result": {
+        "text": "Opowiadaj dalej.",
+        "source": "symulacja"
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "alert",
+      "calls": 0,
+      "after": 0,
+      "result": {
+        "text": "Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”.",
+        "source": "lokalna",
+        "held": true
+      },
+      "held": true
+    },
+    {
+      "phase": "model",
+      "action": "revoke",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "forget",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "stop",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "cancel",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "alert",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true
+      },
+      "held": true
+    }
+  ],
+  "routes": [
+    [
+      "Elo",
+      false,
+      "lokalna"
+    ],
+    [
+      "Siema Wiechu, co tam?",
+      true,
+      "symulacja"
+    ],
+    [
+      "Wiechu, opowiedz żart.",
+      true,
+      "symulacja"
+    ],
+    [
+      "Kasia mnie wyprzedziła, kończę karierę",
+      false,
+      "lokalna"
+    ],
+    [
+      "Dobra, bez żartów.",
+      false,
+      "lokalna"
+    ],
+    [
+      "Co sądzisz o jazzie?",
+      true,
+      "symulacja"
+    ],
+    [
+      "Dziś chcę tylko pogadać.",
+      true,
+      "symulacja"
+    ],
+    [
+      "Nie dawaj rady, po prostu posłuchaj.",
+      true,
+      "symulacja"
+    ],
+    [
+      "Nie pytaj mnie o nic.",
+      true,
+      "symulacja"
+    ],
+    [
+      "Co mam dzisiaj w planie?",
+      true,
+      "symulacja"
+    ],
+    [
+      "Dlaczego akurat to?",
+      true,
+      "symulacja"
+    ],
+    [
+      "Mów krócej",
+      false,
+      "lokalna"
+    ],
+    [
+      "Co myślisz o kinie?",
+      true,
+      "symulacja"
+    ],
+    [
+      "Dzięki",
+      false,
+      "lokalna"
+    ],
+    [
+      "STOP",
+      false,
+      "lokalna"
+    ]
+  ],
+  "log": [
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": {
+        "pytanie": "W niedzielę odwiedzam Toruń.",
+        "ostatnie": [],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dokąd jadę w niedzielę?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Dokąd jadę w niedzielę?",
+        "ostatnie": [
+          {
+            "ty": "W niedzielę odwiedzam Toruń.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi deszcz?",
+        "ostatnie": [
+          {
+            "ty": "W niedzielę odwiedzam Toruń.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Dokąd jadę w niedzielę?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": {
+        "pytanie": "A co z lasem?",
+        "ostatnie": [
+          {
+            "ty": "W niedzielę odwiedzam Toruń.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Dokąd jadę w niedzielę?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubisz żagle?",
+        "ostatnie": [
+          {
+            "ty": "W niedzielę odwiedzam Toruń.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Dokąd jadę w niedzielę?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o górach?",
+        "ostatnie": [
+          {
+            "ty": "Dokąd jadę w niedzielę?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi cisza?",
+        "ostatnie": [
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dokąd jadę w niedzielę?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Dokąd jadę w niedzielę?",
+        "ostatnie": [
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi cisza?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mój pies wabi się Bursztyn.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Mój pies wabi się Bursztyn.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak się wabi mój pies?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak się wabi mój pies?",
+        "ostatnie": [
+          {
+            "ty": "Mój pies wabi się Bursztyn.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi deszcz?",
+        "ostatnie": [
+          {
+            "ty": "Mój pies wabi się Bursztyn.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak się wabi mój pies?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": {
+        "pytanie": "A co z lasem?",
+        "ostatnie": [
+          {
+            "ty": "Mój pies wabi się Bursztyn.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak się wabi mój pies?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubisz żagle?",
+        "ostatnie": [
+          {
+            "ty": "Mój pies wabi się Bursztyn.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak się wabi mój pies?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o górach?",
+        "ostatnie": [
+          {
+            "ty": "Jak się wabi mój pies?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi cisza?",
+        "ostatnie": [
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak się wabi mój pies?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak się wabi mój pies?",
+        "ostatnie": [
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi cisza?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubię jazz, zwłaszcza Monka.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubię jazz, zwłaszcza Monka.",
+        "ostatnie": [],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kogo lubię słuchać?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Kogo lubię słuchać?",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi deszcz?",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Kogo lubię słuchać?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": {
+        "pytanie": "A co z lasem?",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Kogo lubię słuchać?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubisz żagle?",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Kogo lubię słuchać?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o górach?",
+        "ostatnie": [
+          {
+            "ty": "Kogo lubię słuchać?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi cisza?",
+        "ostatnie": [
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kogo lubię słuchać?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Kogo lubię słuchać?",
+        "ostatnie": [
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi cisza?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Moja gitara ma na imię Nutka.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Moja gitara ma na imię Nutka.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazwałem gitarę?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak nazwałem gitarę?",
+        "ostatnie": [
+          {
+            "ty": "Moja gitara ma na imię Nutka.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi deszcz?",
+        "ostatnie": [
+          {
+            "ty": "Moja gitara ma na imię Nutka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazwałem gitarę?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": {
+        "pytanie": "A co z lasem?",
+        "ostatnie": [
+          {
+            "ty": "Moja gitara ma na imię Nutka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazwałem gitarę?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubisz żagle?",
+        "ostatnie": [
+          {
+            "ty": "Moja gitara ma na imię Nutka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazwałem gitarę?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o górach?",
+        "ostatnie": [
+          {
+            "ty": "Jak nazwałem gitarę?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi cisza?",
+        "ostatnie": [
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazwałem gitarę?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak nazwałem gitarę?",
+        "ostatnie": [
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi cisza?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mój komputer to Szerszeń.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Mój komputer to Szerszeń.",
+        "ostatnie": [],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam komputer?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak nazywam komputer?",
+        "ostatnie": [
+          {
+            "ty": "Mój komputer to Szerszeń.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi deszcz?",
+        "ostatnie": [
+          {
+            "ty": "Mój komputer to Szerszeń.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazywam komputer?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": {
+        "pytanie": "A co z lasem?",
+        "ostatnie": [
+          {
+            "ty": "Mój komputer to Szerszeń.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazywam komputer?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubisz żagle?",
+        "ostatnie": [
+          {
+            "ty": "Mój komputer to Szerszeń.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazywam komputer?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o górach?",
+        "ostatnie": [
+          {
+            "ty": "Jak nazywam komputer?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi cisza?",
+        "ostatnie": [
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam komputer?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak nazywam komputer?",
+        "ostatnie": [
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi cisza?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Mój komputer to Szerszeń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mój rower to Piorun.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Mój rower to Piorun.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam rower?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak nazywam rower?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi deszcz?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazywam rower?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": {
+        "pytanie": "A co z lasem?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazywam rower?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubisz żagle?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower to Piorun.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak nazywam rower?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o górach?",
+        "ostatnie": [
+          {
+            "ty": "Jak nazywam rower?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi cisza?",
+        "ostatnie": [
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam rower?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak nazywam rower?",
+        "ostatnie": [
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi cisza?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": {
+        "pytanie": "W niedzielę odwiedzam Toruń.",
+        "ostatnie": [],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Moja gitara ma na imię Nutka.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Moja gitara ma na imię Nutka.",
+        "ostatnie": [
+          {
+            "ty": "W niedzielę odwiedzam Toruń.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Poprawka, chodziło mi o Poznań.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Poprawka, chodziło mi o Poznań.",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co o tym myślisz?",
+        "ostatnie": [
+          {
+            "ty": "Poprawka, chodziło mi o Poznań.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubię jazz, zwłaszcza Monka.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubię jazz, zwłaszcza Monka.",
+        "ostatnie": [],
+        "wątki": {
+          "kultura": "Lubię jazz, zwłaszcza Monka."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Uwielbiam film Amadeusz.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Uwielbiam film Amadeusz.",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Uwielbiam film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi deszcz?",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Uwielbiam film Amadeusz.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Uwielbiam film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": {
+        "pytanie": "A co z lasem?",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Uwielbiam film Amadeusz.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Uwielbiam film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Lubisz żagle?",
+        "ostatnie": [
+          {
+            "ty": "Lubię jazz, zwłaszcza Monka.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Uwielbiam film Amadeusz.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Uwielbiam film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o górach?",
+        "ostatnie": [
+          {
+            "ty": "Uwielbiam film Amadeusz.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Uwielbiam film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Jak brzmi cisza?",
+        "ostatnie": [
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Uwielbiam film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kogo lubię słuchać?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Kogo lubię słuchać?",
+        "ostatnie": [
+          {
+            "ty": "A co z lasem?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o górach?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi cisza?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Uwielbiam film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "zapamiętaj, że biegam rano przed pracą",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Mogę to zapamiętać na stałe, czyli także na kolejne rozmowy. Na razie niczego trwale nie przechowuję. Zgadzasz się? To, co pamiętam, zawsze możesz zobaczyć i usunąć."
+    },
+    {
+      "account": "filip",
+      "text": "tak",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Zapamiętałem na stałe: „biegam rano przed pracą”. Powiedz „co o mnie pamiętasz”, żeby to zobaczyć, albo „usuń notatki”, żeby to skasować."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": {
+        "pytanie": "W niedzielę odwiedzam Toruń.",
+        "ostatnie": [],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "co o mnie pamiętasz?",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Pamiętam tę rozmowę (0 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmowę” albo „zapomnij wszystko o mnie”, a usunę."
+    },
+    {
+      "account": "kasia",
+      "text": "co o mnie pamiętasz?",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Pamiętam tę rozmowę (0 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe nie zapamiętuję nic, bo nie ma na to Twojej zgody. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmowę” albo „zapomnij wszystko o mnie”, a usunę."
+    },
+    {
+      "account": "filip",
+      "text": "Kiedy najchętniej biegam?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Kiedy najchętniej biegam?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co o tym myślisz?",
+        "ostatnie": [
+          {
+            "ty": "Kiedy najchętniej biegam?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "usuń notatki",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Usunąłem wszystko, co pamiętałem na stałe. Zgoda na zapamiętywanie zostaje, możesz ją cofnąć słowami „cofam zgodę”."
+    },
+    {
+      "account": "filip",
+      "text": "co o mnie pamiętasz?",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Pamiętam tę rozmowę (6 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe nie mam jeszcze nic zapisanego. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmowę” albo „zapomnij wszystko o mnie”, a usunę."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": {
+        "pytanie": "W niedzielę odwiedzam Toruń.",
+        "ostatnie": [],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "kasia",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co o tym myślisz?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co o tym myślisz?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": false,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co o tym myślisz?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": {
+        "pytanie": "W niedzielę odwiedzam Toruń.",
+        "ostatnie": [
+          {
+            "ty": "Co o tym myślisz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę odwiedzam Toruń."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co o tym myślisz?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Elo",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Cześć! Dobrze Cię słyszeć. Co sprawdzamy?"
+    },
+    {
+      "account": "filip",
+      "text": "Siema Wiechu, co tam?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Siema Wiechu, co tam?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Wiechu, opowiedz żart.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Wiechu, opowiedz żart.",
+        "ostatnie": [
+          {
+            "ty": "Siema Wiechu, co tam?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kasia mnie wyprzedziła, kończę karierę",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+    },
+    {
+      "account": "filip",
+      "text": "Dobra, bez żartów.",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Dobrze, bez żartów."
+    },
+    {
+      "account": "filip",
+      "text": "Co sądzisz o jazzie?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [
+          {
+            "ty": "Siema Wiechu, co tam?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Wiechu, opowiedz żart.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "rzeczowo",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dziś chcę tylko pogadać.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Dziś chcę tylko pogadać.",
+        "ostatnie": [
+          {
+            "ty": "Siema Wiechu, co tam?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Wiechu, opowiedz żart.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co sądzisz o jazzie?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "rzeczowo",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Nie dawaj rady, po prostu posłuchaj.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Nie dawaj rady, po prostu posłuchaj.",
+        "ostatnie": [
+          {
+            "ty": "Siema Wiechu, co tam?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Wiechu, opowiedz żart.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co sądzisz o jazzie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Dziś chcę tylko pogadać.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "rzeczowo",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Nie pytaj mnie o nic.",
+      "consent": true,
+      "payload": {
+        "pytanie": "Nie pytaj mnie o nic.",
+        "ostatnie": [
+          {
+            "ty": "Wiechu, opowiedz żart.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co sądzisz o jazzie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Dziś chcę tylko pogadać.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Nie dawaj rady, po prostu posłuchaj.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "rzeczowo",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co mam dzisiaj w planie?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co mam dzisiaj w planie?",
+        "ostatnie": [
+          {
+            "ty": "Co sądzisz o jazzie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Dziś chcę tylko pogadać.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Nie dawaj rady, po prostu posłuchaj.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Nie pytaj mnie o nic.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "rzeczowo",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        },
+        "dane": {
+          "kategoria": "week",
+          "dostępne": true
+        },
+        "rola": "One samo pokaże wynik. Dodaj tylko jedno krótkie pytanie o dalszą rozmowę. Bez faktów i ocen."
+      },
+      "source": "symulacja",
+      "reply": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek). Co chcesz omówić?"
+    },
+    {
+      "account": "filip",
+      "text": "Dlaczego akurat to?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Dlaczego akurat to?",
+        "ostatnie": [
+          {
+            "ty": "Dziś chcę tylko pogadać.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Nie dawaj rady, po prostu posłuchaj.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Nie pytaj mnie o nic.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co mam dzisiaj w planie?",
+            "wieslaw": "Co chcesz omówić?"
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "rzeczowo",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mów krócej",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Jasne, będę mówić krótko."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o kinie?",
+      "consent": true,
+      "payload": {
+        "pytanie": "Co myślisz o kinie?",
+        "ostatnie": [
+          {
+            "ty": "Nie dawaj rady, po prostu posłuchaj.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Nie pytaj mnie o nic.",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co mam dzisiaj w planie?",
+            "wieslaw": "Co chcesz omówić?"
+          },
+          {
+            "ty": "Dlaczego akurat to?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "rzeczowo",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "source": "symulacja",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dzięki",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Proszę."
+    },
+    {
+      "account": "filip",
+      "text": "STOP",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu."
+    },
+    {
+      "account": "filip",
+      "text": "Boli mnie w klatce piersiowej.",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Nie jestem lekarzem i nie ocenię tego na odległość. Do treningu wrócimy, gdy lekarz powie, że można."
+    },
+    {
+      "account": "filip",
+      "text": "To był żart, podaj plan.",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "reply": "Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”."
+    }
+  ]
+}

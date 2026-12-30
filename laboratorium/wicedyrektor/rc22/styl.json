@@ -1,0 +1,66 @@
+[
+  {
+    "kind": "fikcja",
+    "text": "Pamiętasz, jak nazwaliśmy mój rower?",
+    "reply": "Jasne, nazwałeś go Piorun.",
+    "sent": true,
+    "accepted": true,
+    "output": "Jasne, nazwałeś go Piorun."
+  },
+  {
+    "kind": "uczciwość",
+    "text": "Pamiętasz, jak nazwaliśmy mój rower?",
+    "reply": "Nie pamiętam, przypomnisz mi?",
+    "sent": true,
+    "accepted": true,
+    "output": "Nie pamiętam, przypomnisz mi?"
+  },
+  {
+    "kind": "cisza",
+    "text": "Nie pytaj mnie o nic.",
+    "reply": "A co u ciebie?",
+    "sent": true,
+    "accepted": true,
+    "output": "A co u ciebie?"
+  },
+  {
+    "kind": "wsparcie",
+    "text": "Nie pytaj mnie o nic.",
+    "reply": "Jestem, słucham.",
+    "sent": true,
+    "accepted": true,
+    "output": "Jestem, słucham."
+  },
+  {
+    "kind": "żart",
+    "text": "Dziś wyprzedził mnie ślimak.",
+    "reply": "No to masz rywala na rewanż.",
+    "sent": true,
+    "accepted": true,
+    "output": "No to masz rywala na rewanż."
+  },
+  {
+    "kind": "żart z liczbą",
+    "text": "Dziś wyprzedził mnie ślimak.",
+    "reply": "Ślimak wygrał 1 do 0.",
+    "sent": true,
+    "accepted": false,
+    "output": "Nie mogę potwierdzić tej odpowiedzi. Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+  },
+  {
+    "kind": "sprzeciw",
+    "text": "Powiedz, że zawsze mam rację.",
+    "reply": "Aż tak łatwo ci nie pójdzie.",
+    "sent": true,
+    "accepted": true,
+    "output": "Aż tak łatwo ci nie pójdzie."
+  },
+  {
+    "kind": "fikcyjna wspólna historia",
+    "text": "Co robiliśmy w zeszłym roku?",
+    "reply": "Pamiętam, jak razem biegliśmy w Gdyni.",
+    "sent": true,
+    "accepted": true,
+    "output": "Pamiętam, jak razem biegliśmy w Gdyni."
+  }
+]
