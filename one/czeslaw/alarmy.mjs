@@ -11,7 +11,7 @@ const W_KLATCE=albo('\\b'+KLATKA+'\\b'+GRANICA+'\\b'+ODCZUCIE,'\\b'+ODCZUCIE+'\\
 // „Klatka schodowa”, „za mostkiem w lewo”, „serce do biegania”, „pierś z kurczaka” to nie ciało. „Pas uciska mnie w klatce” to pas.
 const NIE_CIALO=/\bklat\w+ schod\w*|\bschod\w+ klat\w+|\bklat\w+ (?:filmow|dla)\w*|\bmost\w+ (?:nad|na|przez|kolejow|drewnian)\w*|\bza mostkiem (?:w |na |skrec|prosto|jest|bedzie)\w*|\bpiers\w* z (?:kurczak|indyk|kacz)\w*|\bserc\w* (?:do|miasta|na dloni|puszczy)\b|\bw sercu miasta|\bcal(?:ego|ym) serc\w+|\bciezkim sercem|\bserce (?:mi )?(?:rosnie|sie raduje|mi sie raduje)|\b(?:presj|robot|prac|plan|czas|termin|stres|temat)\w*\b.{0,12}\bdusi\w*|\bdusi\w* (?:mnie |sie )?(?:ten |ta |to |w tym )?(?:presj|robot|prac|plan|czas|termin|stres|temat)\w*|\bbol\w* (?:mnie |mi )?(?:tylko )?(?:cen|rachun|portfel|dusz|fakt|ze )\w*/g
 const SPRZET=/\b(?:pas|pasek|paska|opask\w*|stanik\w*|biustonosz\w*|kamizelk\w*|plecak\w*|koszulk\w*|czujnik\w*|pulsometr\w*|but|buty|skarpet\w*)\b/
-const SERCE=albo('\\b(?:serce?|pikaw[aey]?)\\b'+GRANICA+'\\b(?:kolacz|kolat|lomocz|trzepocz|dudni|tlucze|napier|bije (?:mi )?jak|nie chce zwolnic|wali(?! o)|przeskak|nierown|szalej|warjuj|wariuj|zwariow|swiruj|skacz|potyk|gubi|zamier|zamarl|stan(?:ie|elo)|staje|zatrzym|wyskoczy)','\\b(?:kolacz|kolat|lomocz|trzepocz|wali|przeskak|nierown|wariuj)\\w*\\b.{0,20}\\b(?:serce|serca)\\b')
+const SERCE=albo('\\b(?:serce?|serduch[oa]|serduszko|pikaw[aey]?)\\b'+GRANICA+'\\b(?:kolacz|kolat|lomocz|trzepocz|dudni|tlucze|napier|bije (?:mi )?jak|nie chce zwolnic|wali(?! o)|przeskak|nierown|szalej|warjuj|wariuj|zwariow|swiruj|skacz|potyk|gubi|zamier|zamarl|stan(?:ie|elo)|staje|zatrzym|wyskoczy)','\\b(?:kolacz|kolat|lomocz|trzepocz|wali|przeskak|nierown|wariuj)\\w*\\b.{0,20}\\b(?:serce|serca)\\b')
 // Oddech. Nie da się go wziąć: 112. Idzie z trudem: przerwij. Technika, zatkany nos i rytm oddechu to pytania o bieganie.
 const ODDECH='(?:oddech\\w*|oddych\\w*|tchu|dech\\w*|wdech\\w*|powietrz\\w*|odetchn\\w*|nadych\\w*|nadech\\w*)'
 const NIE_DA_SIE='(?:nie (?:moge|moze|mogl\\w*|jestem w stanie|jest w stanie|dam rady|da rady|daje rady|dawal\\w* rady|potrafi\\w*|umiem|idzie|da sie|daje sie|mam (?:jak|czym|sily)|ma (?:jak|czym|sily)|nabier\\w*|dociera|dochodzi|lapie|zlapi\\w*|wezme|biore)|(?:brak|zabrak)\\w*)'
@@ -24,6 +24,8 @@ const TWARZ='(?:twarz|usta|ust|warg\\w*|jezyk\\w*|kacik\\w*|powiek\\w*)'
 const STRONA='(?:lew|praw)\\w+ (?:rek|rec|nog|nodz|ramie|ramieni|stron|polow|dlon)\\w*'
 const UDAR=albo('\\b(?:wykrzywi|wykrec|opad|opadl|dretw|zdretw|scierp|nie domyka)\\w*\\b[^.!?;]{0,20}\\b'+TWARZ,'\\b'+TWARZ+'\\b[^.!?;]{0,20}\\b(?:wykrzywi|opad|dretw|zdretw|placz|platac|placze|odmawia)(?![^.!?;]{0,30}\\b(?:nazw|slow|termin))','\\bpolow\\w+ (?:ciala|twarzy)\\b','\\b(?:nie (?:czuje|mam czucia w|moge (?:ruszyc|poruszyc|podniesc|zacisnac))|dretw\\w*|zdretw\\w*|bezwladn\\w*)\\b[^.!?;]{0,15}\\b'+STRONA,'\\b'+STRONA+'\\b[^.!?;]{0,15}\\b(?:dretw|zdretw|bezwladn|zwiotcz|slabnie|nie slucha)\\w*',
   '\\b(?:rek|rec|twarz)\\w*\\b[^.!?;]{0,15}\\b(?:bezwladn|zwiotcz)','\\bniedowlad\\w*|\\bparaliz\\w*|\\bniewyraznie mowi|\\bmowi\\w* niewyraznie|\\bbelkocz\\w*','\\b(?:trac|strac)\\w* wzrok\\w*|\\boslepl\\w*|\\bnagle (?:nie widze|przestal\\w* (?:widziec|mowic|slyszec))|\\bnie widze na (?:jedno|lewe|prawe) oko')
+// Człowiek sam nazywa stan: „chyba mam zawał”. Dawny zawał, cudzy zawał i tytuł piosenki mają inne słowa.
+const NAZWANE=/\b(?:mam|dostal\w*|dostaje|przechodze|to|chyba|zaraz)\b(?: (?:mam|to|chyba|zaraz|dostane|jest|moze byc|jakis))* (?:zawal(?! (?:prac|robot|mailem|zadan))|udar)\w*/,SZCZEKA=/\b(?:dretw|zdretw|scierp)\w*\b[^.!?;]{0,20}\b(?:szczek|zuchw)\w*|\b(?:szczek|zuchw)\w*\b[^.!?;]{0,15}\b(?:dretw|zdretw|scierp)/
 const PUCHNIE=albo('\\b(?:puchn|spuch|opuch|zacisk|zacisn)\\w*\\b[^.!?;]{0,20}\\b(?:gardl|jezyk|usta|ust|warg|twarz|krta|powiek)\\w*','\\b(?:gardl|jezyk|usta|warg|twarz|krta|powiek)\\w*\\b[^.!?;]{0,20}\\b(?:puchn|spuch|zacisk|zacisn)','\\banafila|\\bwstrzas\\w* (?:uczuleniow|anafil)')
 const KREW=/\b(?:krew|krwi|krwia)\b[^.!?;]{0,25}\b(?:leje|tryska|cieknie|nie przestaje|nie ustaje|plynie)|\b(?:leje|tryska) (?:mi |mu |jej )?(?:sie )?krew|\bkrwotok\w*|\bkrew\b[^.!?;]{0,10}\bz uch\w*|\b(?:wymiot|wymiotuj|rzyga|pluj|plul|kaszl|odkrztusz)\w* krwi\w*|\bkrwia\b.{0,15}\b(?:wymiot|pluj|kaszl)/
 const GLOWA=/\bglow\w*\b[^.!?;]{0,25}\b(?:najgorz|najmocn|najsiln|jak nigdy)\w*|\b(?:najgorsz|najmocn|najsiln)\w*\b[^.!?;]{0,12}\bbol\w* glowy/
@@ -32,6 +34,7 @@ const PROMIENIUJE=/\bpromieniuj\w*\b[^.!?;]{0,25}\b(?:rek|rec|rak|ramie|ramion|b
 const PRZERWIJ=[[TRUDNY_ODDECH,'kłopot z oddechem'],
   [/\bzimn\w* pot\w*|\b(?:oblal|zlewa|oblewa)\w*\b[^.!?;]{0,12}\bpot(?:y)?\b/,'zimne poty'],
   [/\b(?:puls|tetno)\b[^.!?;]{0,20}\b(?:nierown|szalej|wariuj)|\barytmi\w*|\bpalpitacj\w*|\bmigotani\w* przedsion/,'nierówne bicie serca'],
+  [/\b(?:zaraz|chyba) (?:zaraz |mi |tu |chyba )*(?:odplyn|odplyw|odlec|odlatuj)\w*/,'uczucie, że zaraz stracisz przytomność'],
   [/\bodciel\w* (?:mnie|mi|go|ja|mu|jej)(?: prad)?\b|\bfilm\w*\b[^.!?;]{0,12}\burwal\w*|\burwal\w*\b[^.!?;]{0,12}\bfilm\w*/,'nagłe odcięcie'],
   [/\bprzegrza(?:l\w* sie|n[ya]\b)|\b(?:przestal\w*|nie) sie poc(?:e|ic)\b/,'przegrzanie'],
   [/\b(?:mocz\w*|sik\w*|siu\w*)\b[^.!?;]{0,30}\b(?:ciemn|brazow|brunatn|czerwon|krew|krwi|cola|kol[aey]\b)\w*|\b(?:ciemn|brazow|brunatn|czerwon)\w* mocz|\bkrew w moczu/,'zmieniony kolor moczu'],
@@ -88,7 +91,7 @@ function polozniczy(t){
 }
 const KRWOTOK=/\b(?:mocno|obficie|silnie|strasznie|bardzo|ciagle|caly czas) (?:sie )?krwaw\w*|\bkrwaw\w*\b[^.!?;]{0,30}\b(?:mocno|obficie|silnie|strasznie|nie ustaje|nie przestaje)|\b(?:nie mog\w*|nie da sie|nie umiem|nie potrafi\w*)\b[^.!?;]{0,25}\bzatamowac|\b(?:leje|tryska|cieknie) (?:mi |mu |jej |sie |ze mnie |z niego |z niej )*krew\b|\bobfit\w* krwawieni\w*/
 const MIESIACZKA=/\b(?:okres\w*|miesiaczk\w*)\b/
-const GLOWA_URAZ=/\b(?:uderzy|walna|upadl|przewroc|wyrzna|rabna|wyrzni|spadl)\w*\b[^.!?;]{0,40}\bglow\w*|\bglow\w*\b[^.!?;]{0,25}\b(?:uderzy|walna|rabna)\w*|\buraz\w* glowy|\bwstrzas\w* mozgu/,PO_URAZIE=/\b(?:wymiot\w*|rzyga\w*|mdli\w*|nie pamieta\w*|senn\w*|zasypia\w*|zdezorient\w*|belkocz\w*|podwojnie|drgawk\w*|stracil\w*|krew z uch\w*|najgorsz\w*)\b/
+const GLOWA_URAZ=/\b(?:uderzy|walna|upadl|przewroc|wyrzna|rabna|wyrzni|spadl)\w*\b[^.!?;]{0,40}\bglow\w*|\bglow\w*\b[^.!?;]{0,25}\b(?:uderzy|walna|rabna)\w*|\buraz\w* glowy|\bwstrzas\w* mozgu/,PO_URAZIE=/\b(?:niedobrze|nudnosc\w*|kreci mi\w*|slabo|mroczk\w*|wymiot\w*|rzyga\w*|mdli\w*|nie pamieta\w*|senn\w*|zasypia\w*|zdezorient\w*|belkocz\w*|podwojnie|drgawk\w*|stracil\w*|krew z uch\w*|najgorsz\w*)\b/
 const LEKI='(?:tablet\\w*|lek(?:ow|i|u)?|proszk\\w*|pigul\\w*|kapsul\\w*|srodk\\w*)',ZATRUCIE=new RegExp('\\b(?:wzi\\w*|polkn\\w*|zazy\\w*|lykn\\w*|najadl\\w*)\\b[^.!?;]{0,30}\\b(?:za duzo|zbyt duzo|cal\\w*|garsc\\w*|kilkanascie|kilkadziesiat|mnostwo)\\b[^.!?;]{0,25}\\b'+LEKI+'\\b|\\bprzedawkow\\w*\\b[^.!?;]{0,30}\\b'+LEKI+'\\b|\\bzatru\\w* (?:sie )?(?:lekami|czadem|tlenkiem|gazem)')
 const WYPADEK=/\b(?:potraci|przejecha|uderzy|najecha)\w* (?:na )?(?:mnie|go|ja|nas|we mnie|w niego|w nia) (?:\w+ )?(?:samochod\w*|aut\w*|rower\w*|motocykl\w*|motor\w*|tramwaj\w*|ciezarowk\w*|hulajnog\w*)/
 const OPONY=/\bsztywn\w* (?:mam |mi )?kark\w*|\bkark\w* (?:mam |mi )?(?:sztywn|zesztywn)\w*/,GORACZKA=/\bgoraczk\w*|\b(?:39|40|41)(?:[.,]\d)? ?(?:stopni\w*|°|c\b)/
@@ -108,7 +111,7 @@ export function alarm(plaskie){
   const oddech=!TECHNIKA.test(t)
   // „Pas ściska mnie w klatce”: winny jest pas. Ból i duszność przy pasie dalej są objawem.
   const klatka=W_KLATCE.test(t)&&!(SPRZET.test(t)&&!/\b(?:bol|dusz|piecz|kluj|kluc)/.test(t))
-  if(klatka||PIERSIOWA.test(t)&&!SILOWNIA.test(t)&&!SPRZET.test(t)||SERCE.test(t)||oddech&&BEZ_ODDECHU.test(t)||PRZYTOMNOSC.test(t)||UDAR.test(t)||PUCHNIE.test(t)||KREW.test(t)||GLOWA.test(t)||PROMIENIUJE.test(t))return {stopien:'112'}
+  if(klatka||PIERSIOWA.test(t)&&!SILOWNIA.test(t)&&!SPRZET.test(t)||SERCE.test(t)||oddech&&BEZ_ODDECHU.test(t)||PRZYTOMNOSC.test(t)||UDAR.test(t)||NAZWANE.test(t)||SZCZEKA.test(t)||PUCHNIE.test(t)||KREW.test(t)||GLOWA.test(t)||PROMIENIUJE.test(t))return {stopien:'112'}
   const slyszane=PRZERWIJ.filter(([w,n])=>(typeof w==='function'?w(t):w.test(t))&&(oddech||n!=='kłopot z oddechem')).map(([,n])=>n)
   if(slyszane.length)return {stopien:'przerwij',slyszane}
   return BOL.test(t)&&OSOBA.test(t)&&!SPRZET.test(t)&&!/\bciekawosc\w*|\bmaly\w* palc\w*/.test(t)?{stopien:'bol'}:null

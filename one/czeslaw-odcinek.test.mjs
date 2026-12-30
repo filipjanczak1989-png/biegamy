@@ -1,0 +1,42 @@
+// Czas odcinka z dystansu i tempa. Kryteria S01–S06 z niezmiennego zestawu kontrolnego Cloud III (claude-cloud/your-running-companion, 1627d106).
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {swiat} from './convergence/swiat-fit.mjs'
+import {odcinekZ} from './czeslaw/watek.mjs'
+import {plaski} from './czeslaw/lokalne.mjs'
+const NIE_WIEM=/Tego nie wiem|nie rozumiem/i
+
+test('dystans i tempo dają czas, a dopowiedzenia dotyczą poprzedniego odcinka',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),pytaj=async(tekst,s)=>(await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},s)).tresc
+  const rozmowy=[
+    [['Przebiegnij 400 metrów w tempie 4:30/km',/1:48/],['a przy 5:00?',/2:00/],['a 800 metrów?',/4:00/]],
+    [['ile zajmie 400 m po 5:00/km?',/2:00/],['0,4 km w tempie 4.30 to ile czasu?',/1:48/],['200 metrów w tempie 3:45 na kilometr',/0:45/],['ile mi zajmie kilometr po cztery trzydzieści?',/4:30/]],
+    [['ile potrwa 800 m w tempie 4:00/km?',/3:12/],['nie, 600 metrów',/2:24/],['pomyliłem się, tempo 5:00',/3:00/]],
+    [['5 km w 25 minut to jakie tempo?',/5:00\/km/],['jakie tempo, żeby zrobić 400 m w 1:36?',/4:00\/km/],['10 km w tempie 5:30 to ile?',/55:00/]],
+    [['przebiegnij 400 metrów',/jakim tempie/],['4:30',/1:48/]],
+    [['Ile to 400 m przy 4:30/km?',/1:48/],['ile wyjdzie czterysta metrów po cztery trzydzieści',/1:48/],['Ile trwa kółko na stadionie przy 4:30/km?',/1:48/],['W ile przebiegnę 400 m w tempie 4:30/km?',/1:48/]]]
+  for(const [i,r] of rozmowy.entries()){
+    const s=await x.wejdz('ania')
+    await x.s.ok('czeslawZapomnij',{potwierdzam:true},s)
+    for(const [tekst,wzor] of r){
+      const w=await pytaj(tekst,s)
+      assert.match(w,wzor,'S0'+(i+1)+' · '+tekst)
+      assert.doesNotMatch(w,NIE_WIEM)
+      assert.doesNotMatch(w,/30 km|cel\w* tygodni|zmieniłem plan|zapisałem/i,tekst)
+    }
+  }
+  const przed=await x.s.ok('tydzienPlanu',{od:'2026-12-21'},await x.wejdz('ania'))
+  assert.deepEqual(przed.jednostki,[],'polecenie „przebiegnij” niczego nie dopisuje do planu')
+})
+
+test('po objawie liczenie tempa też czeka',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),s=await x.wejdz('ania'),pytaj=async tekst=>(await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},s)).tresc
+  await pytaj('Mam silny ból w klatce piersiowej')
+  for(const z of ['przebiegnij ze mną 400 metrów w tempie 4:30','a przy 5:00?','400 m przy 4:30/km'])assert.doesNotMatch(await pytaj(z),/1:48|2:00/,z)
+})
+
+test('zdania o planie, historii i wyniku nie udają pytania o odcinek',()=>{
+  for(const z of ['Dodaj jutro 5 km w tempie 5:00','Wczoraj przebiegłam 5 km w tempie 5:00','Co mam dziś w planie?','Zrobiłem 10x400 m po 1:30','Mój rekord na 5 km to 24:30','5 km w 24:30','Zmień cel na 40 km','400 m w 1:36','8 km w 45:00','start o 10:30 na 5 km'])assert.equal(odcinekZ(plaski(z)),null,z)
+  assert.equal(odcinekZ(plaski('4:30')),null,'samo tempo bez rozmowy o odcinku nic nie znaczy')
+  assert.equal(odcinekZ(plaski('400 m po 0:30/km')),null)
+})

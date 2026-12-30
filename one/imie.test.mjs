@@ -56,7 +56,17 @@ test('przypięte składniki wychodzą z serwera z obecnym imieniem, a Next dzia�
 test('rozmowa: obecne imię, dawne i zdrobnienia dają tę samą odpowiedź, a dawna rozmowa zostaje słowo w słowo',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
   await s.ok('zapiszReczny',{utc:utc('2026-12-22T07:00:00Z'),metry:8000,czas:2700,wersja:0,potwierdzam:true},ania)
-  const tresc=async(tekst,sesja,miejsce='ogolne')=>(await s.ok('czeslaw',{tekst,miejsce},sesja)).tresc
+  // 503 to umówione „spróbuj za chwilę”, gdy komputer nie zdążył z odczytem (czeslaw-most.mjs). Człowiek pyta wtedy drugi raz. Dwa z rzędu to usterka.
+  const tresc=async(tekst,sesja,miejsce='ogolne')=>{
+    const q={tekst,miejsce}
+    const r=await s.post('czeslaw',q,sesja)
+    if(r.s===503){
+      t.diagnostic('503, pytam drugi raz: '+tekst)
+      return (await s.ok('czeslaw',q,sesja)).tresc
+    }
+    assert.equal(r.s,200,tekst+' → '+r.s)
+    return r.j.tresc
+  }
   for(const [sesja,pytania] of [[ania,['co mam dziś w planie?','ile kilometrów w tym tygodniu?','jak wyglądał ostatni trening?','kiedy mam start?']],[piotr,['kto wymaga uwagi?','kto czeka na odpowiedź?']]])for(const p of pytania){
     const wzor=await tresc(p,sesja)
     for(const imie of ['Wiesław, ','Wiesławie, ','Wiesiek, ','Wiesiu, ','Panie Wiesławie, ','Czesław, ','Hej Wiesław! '])assert.equal(await tresc(imie+p,sesja),wzor,imie+p)

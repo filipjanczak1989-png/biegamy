@@ -96,6 +96,9 @@ def tydzien(p, nazwa):
     p.reload()
     p.locator('.konta button').filter(has_text=nazwa).click()
     gotowe(p)
+    # Trener wraca po odświeżeniu tam, gdzie był. Ta próba zaczyna od pulpitu.
+    if p.get_by_role('button', name='Wróć do planowania', exact=True).count():
+        klik(p, 'Wróć do planowania')
 
 def rozmowa_pod_treningiem(tr, a):
     # Bieg wpisany z ręki: bez planu, bez pliku i bez odcinków.
@@ -1068,6 +1071,48 @@ def caly_dzien_trenera(tr, a):
     expect(k).to_contain_text('Widzisz tylko Ty')
     tydzien(tr, 'Studio • trzy role')
     expect(tr.get_by_role('button', name='Zgłoszenia bólu')).to_have_count(0)
+    # Zgłoszenie z drugiego telefonu pokazuje się na otwartym pulpicie samo, najpóźniej po minucie, i tak samo znika (RC14-B).
+    k.get_by_text('Zmień albo zakończ', exact=True).click()
+    k.get_by_label('Pokaż to zgłoszenie trenerowi').check()
+    klik(a, 'Zapisz zmianę zgłoszenia')
+    expect(tr.get_by_role('button', name='Zgłoszenia bólu')).to_have_count(1, timeout=60000)
+    expect(tr.locator('h1')).to_have_text('Planowanie')
+    k.get_by_text('Zmień albo zakończ', exact=True).click()
+    k.get_by_label('Pokaż to zgłoszenie trenerowi').uncheck()
+    klik(a, 'Zapisz zmianę zgłoszenia')
+    expect(tr.get_by_role('button', name='Zgłoszenia bólu')).to_have_count(0, timeout=60000)
+
+def miejsce_po_odswiezeniu(tr, a):
+    def od_nowa(p):
+        p.reload()
+        p.locator('.konta button').filter(has_text='Studio • trzy role').click()
+        gotowe(p)
+    tr, = swieze_karty(('Studio • trzy role', 390))
+    klik(tr, 'Zespół')
+    wybor = lambda n: tr.locator('label').filter(has_text=re.compile('^' + n)).locator('select').first
+    wybor('Kolejność').select_option('nazwa')
+    klik(tr, 'Pokaż grupę')
+    klik(tr, 'Następny tydzień')
+    okres = tr.locator('main .wiersz > b').first.inner_text()
+    od_nowa(tr)
+    expect(tr.locator('h1')).to_have_text('Zespół')
+    expect(wybor('Kolejność')).to_have_value('nazwa')
+    expect(tr.locator('main .wiersz > b').first).to_have_text(okres)
+    klik(tr, 'Dziennik · Zawodnik 02')
+    od_nowa(tr)
+    expect(tr.locator('h1')).to_have_text('Dziennik treningów')
+    expect(tr.locator('main')).to_contain_text('Zawodnik 02')
+    klik(tr, 'Wróć · Zespół')
+    expect(wybor('Kolejność')).to_have_value('nazwa')
+    # Pulpit zostaje pulpitem, a inna osoba na tej karcie nie trafia na cudzy ekran.
+    klik(tr, 'Wróć do planowania')
+    od_nowa(tr)
+    expect(tr.locator('h1')).to_have_text('Planowanie')
+    klik(tr, 'Zespół')
+    tr.reload()
+    tr.locator('.konta button').filter(has_text='Zawodnik 02').click()
+    gotowe(tr)
+    expect(tr.locator('h1').first).not_to_have_text('Zespół')
 
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
@@ -1084,7 +1129,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, tekst_nie_ginie, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie, caly_dzien_zawodnika, caly_dzien_trenera):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, tekst_nie_ginie, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie, caly_dzien_zawodnika, caly_dzien_trenera, miejsce_po_odswiezeniu):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)

@@ -4,7 +4,7 @@
 import {km,czas,dni,przesun,dataSlowami} from './lokalne.mjs'
 import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
-import {DYSTANS} from './watek.mjs'
+import {DYSTANS,odcinekZ} from './watek.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'}),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c),biegow=n=>ile(n,'bieg','biegi','biegów')
@@ -13,8 +13,8 @@ const METRY={'półmaraton':21097.5,'maraton':42195,'10 km':10000,'5 km':5000}
 
 // Dystans i czas, które padły w pytaniu.
 function dystansZ(t){
-  const x=/(\d{1,3}(?:[.,]\d{1,2})?) ?km\b/.exec(t)
-  return x?Number(x[1].replace(',','.'))*1000:METRY[DYSTANS.find(([r])=>r.test(t))?.[1]]??null
+  const x=/(\d{1,3}(?:[.,]\d{1,2})?) ?km\b/.exec(t),m=/(?<![\d:.,])(\d{2,5}) ?(?:m|metr\w*)\b/.exec(t)
+  return x?Number(x[1].replace(',','.'))*1000:m?+m[1]:METRY[DYSTANS.find(([r])=>r.test(t))?.[1]]??null
 }
 function czasZ(t){
   const g=/\b(\d{1,2}):(\d{2}):(\d{2})\b/.exec(t),m=/\b(\d{1,3}):(\d{2})\b/.exec(t),min=/\b(\d{1,3}) ?min/.exec(t),godz=/\b(\d{1,2}) ?(h\b|godz)/.exec(t)
@@ -25,11 +25,19 @@ function czasZ(t){
 }
 const naKm=(sek,m)=>Math.round(sek*1000/m),kmh=(sek,m)=>lp(m/1000/(sek/3600))
 
+const odcinka=m=>m<1000?m+' m':km(m)
+// 0. „400 m przy 4:30/km”: czas odcinka z dystansu i tempa. Liczby podał człowiek, więc danych osoby tu nie ma.
+export function czasOdcinka(t,{watek=null}={}){
+  const o=odcinekZ(t,watek)
+  if(!o)return null
+  if(!o.tempo)return {...lok('W jakim tempie? Podaj je, na przykład 5:00/km, a policzę czas na '+odcinka(o.metry)+'.'),dopytanie:true}
+  return lok(odcinka(o.metry)+' w tempie '+czas(o.tempo)+'/km to '+czas(Math.round(o.metry*o.tempo/1000))+'.')
+}
 // 1. „45 minut na 8 km, ile to min/km?”, „Jakie tempo na dychę w 45 minut?”. Działa bez danych osoby.
 function samoTempo(t){
   if(!/\btemp|min\/km|na (km|kilometr)\b|km\/h|\bile to\b|miedzyczas|rozlozyc/.test(t)||/\b(wczoraj|ostatni|dzis|jutro|pobiegl|przebieg|bieglam|bieglem)/.test(t))return null
   const m=dystansZ(t.replace(/min\/km|na km\b/g,' ')),s=czasZ(t)
-  return m&&s?lok(czas(s)+' na '+km(m)+' to '+czas(naKm(s,m))+'/km, czyli '+kmh(s,m)+' km/h.'):null
+  return m&&s?lok(czas(s)+' na '+odcinka(m)+' to '+czas(naKm(s,m))+'/km, czyli '+kmh(s,m)+' km/h.'):null
 }
 // Bieg, o którym mowa: z dnia w pytaniu, z wątku albo ostatni.
 // „Jak rozłożyć tempo na 45 minut?”: dystansu nie ma w pytaniu, więc bierzemy najbliższy start.
@@ -225,7 +233,7 @@ async function konflikt(t,daj){
   const i=l.findIndex((x,n)=>n&&x.dzien===l[n-1].dzien&&min(x.godzina)-min(l[n-1].godzina)<60)
   return lok(i>0?'Blisko siebie: '+[l[i-1],l[i]].map(x=>x.nazwa+' o '+x.godzina).join(' i ')+', '+l[i].dzien+'.':'Nie widzę konfliktu w tym tygodniu. '+(l.length?'Z godziną masz zapisane: '+l.map(x=>x.nazwa+' '+x.dzien+' '+x.godzina).join(', ')+'.':'Nie masz w nim nic z godziną.'))
 }
-const REGULY=[samoTempo,tempoNaStart,twierdzenie,rekord,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
+const REGULY=[czasOdcinka,samoTempo,tempoNaStart,twierdzenie,rekord,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
 export async function rachunek(t,daj){
   for(const r of REGULY){const w=await r(t,daj);if(w)return w}
   return null

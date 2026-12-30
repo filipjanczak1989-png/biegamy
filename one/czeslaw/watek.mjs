@@ -7,7 +7,32 @@ import {dzienZTekstu} from './jezyk.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'})
 export const DYSTANS=[[/\bpolmaraton/,'półmaraton'],[/\bmaraton/,'maraton'],[/\b10 ?km\b|\bdych/,'10 km'],[/\b5 ?km\b|\bpiatk[aei]\b/,'5 km']]
+// Odcinek z pytania: „400 m przy 4:30/km”. Tempo to czas na kilometr, więc „400 m w 1:36” nim nie jest: tam pada wynik, a nie tempo.
+const METRY=/(?<![\d:.,/])(\d{1,3}(?:[.,]\d{1,3})?) ?(?:km|kilometr\w*)\b|(?<![\d:.,/])(\d{2,5}) ?(?:m|mtr|metr\w*)\b/,NA_KM=/ ?(?:min(?:ut\w*)?)? ?(?:\/ ?|na )(?:km|kilometr)\b/
+const TEMPO_NA_KM=new RegExp('(?<![\\d:.,])(\\d{1,2})[:.](\\d{2})(?![\\d:])'+NA_KM.source),TEMPO_SLOWEM=/(?:\btemp\w*|\bpo|\bprzy)(?: (?:okolo|rowno|na|to))? (\d{1,2})[:.](\d{2})(?![\d:])/
+const NIE_O_ODCINKU=/\b(wczoraj\w*|ostatni\w*|dzis\w*|jutr\w*|(?:prze|po)?bieg(?:l|la|lam|lem|am|alam|alem)|zrobil\w*|plan\w*|rekord\w*|zyciow\w*|dodaj|dopisz|wpisz|zapisz|zaplanuj|zmien|ustaw|przesun|cel\w*)\b/
+// To samo powiedziane słowami, bo tak mówi się do telefonu: „czterysta metrów po cztery trzydzieści”, „kółko na stadionie”.
+const LICZBY={dwie:2,dwa:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10,jedenascie:11},DZIESIATKI={dziesiec:10,pietnascie:15,dwadziescia:20,trzydziesci:30,czterdziesci:40,piecdziesiat:50}
+const SETKI={sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600,siedemset:700,osiemset:800,dziewiecset:900,tysiac:1000},slowa=o=>Object.keys(o).join('|')
+const cyframi=t=>t.replace(new RegExp('\\b('+slowa(SETKI)+') (?=metr)','g'),(_,s)=>SETKI[s]+' ').replace(/\b(?:jedno |jeden |pelne )?(?:kolk|okrazeni)\w* (?:na |dookola )?stadion\w*/g,'400 m')
+  .replace(new RegExp('\\b(tempi?e?|po|przy) ('+slowa(LICZBY)+') ('+slowa(DZIESIATKI)+')(?: ('+slowa(LICZBY)+'))?\\b','g'),(_,p,m,d,j)=>p+' '+LICZBY[m]+':'+String(DZIESIATKI[d]+(j&&DZIESIATKI[d]>=20?LICZBY[j]:0)).padStart(2,'0'))
+export function odcinekZ(tekst,byl=null){
+  const t=cyframi(tekst)
+  const x=TEMPO_NA_KM.exec(t)??TEMPO_SLOWEM.exec(t),bez=x?t.replace(x[0],' '):t,sek=x?+x[1]*60+ +x[2]:null
+  const d=METRY.exec(bez),metry=d?d[1]?Math.round(Number(d[1].replace(',','.'))*1000):+d[2]:x&&/\bkilometr\b/.test(bez)?1000:null
+  if(metry!==null&&(metry<10||metry>100000)||sek!==null&&(sek<120||sek>1200))return null
+  if(NIE_O_ODCINKU.test(t))return null
+  if(metry&&sek)return {co:'odcinek',dzien:null,dystans:null,metry,tempo:sek}
+  if(metry&&/\b(?:prze|po)biegnij\b/.test(t))return {co:'odcinek',dzien:null,dystans:null,metry,tempo:null}
+  if(byl?.co!=='odcinek'||t.split(/[^a-z0-9:.,/]+/).filter(Boolean).length>6)return null
+  // Dopowiedzenie do poprzedniego odcinka: „a przy 5:00?”, „nie, 600 metrów”, samo „4:30”.
+  const samo=sek??(/^\W*(?:a |to |nie,? )*(\d{1,2})[:.](\d{2})\W*$/.exec(t)?.slice(1).reduce((n,v,i)=>i?n+ +v:+v*60,0)??null)
+  if(metry&&!samo&&!/\b\d{1,2}:\d{2}\b/.test(bez))return {...byl,metry}
+  return samo&&samo>=120&&samo<=1200?{...byl,tempo:samo}:null
+}
 export function watekZ(kanon,dzis,byl=null){
+  const odcinek=odcinekZ(plaski(kanon),byl)
+  if(odcinek)return odcinek
   const t=plaski(kanon),powrot=/\bcofnij|\bwroc/.test(t),miniony=dzienZTekstu(powrot?t+' byl':t,dzis),data=dataSlowami(t,dzis)
   if(/\brekord|\bzyciow/.test(t))return {co:'rekord',dzien:null,dystans:DYSTANS.find(([r])=>r.test(t))?.[1]??null}
   if(/\bstart(?!ow\w* pakiet)|\bzawod(?!ni)|\bscigam/.test(t)&&!/\bczy to byl/.test(t))return {co:'start',dzien:null,dystans:null}

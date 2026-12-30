@@ -87,6 +87,8 @@ export const MAPA={
     czeslaw_preferencje:{kolumny:'org,konto,rodzaj,wartosc,zrodlo,zapisano,potwierdzono',usun:'konto=:k',kopia:zwykla('Co Wiesław o Tobie pamięta','konto=:k')},
     // Żarty, które osoba już słyszała (osobowość Wiesława): same identyfikatory zdań, żeby się nie powtarzać.
     czeslaw_zarty:{kolumny:'org,konto,zart,czas',usun:'konto=:k',kopia:zwykla('Żarty Wiesława, które już padły','konto=:k')},
+    // Ostrożność po objawie: sam poziom i godzina, bez słów. Trzyma ją serwer najwyżej trzydzieści dni albo do słów „Lekarz pozwolił mi wrócić”.
+    czeslaw_ostroznosc:{kolumny:'konto,poziom,waga,od',usun:'konto=:k',kopia:zwykla('Ostrożność Wiesława po Twoim objawie','konto=:k',{pomin:['waga']})},
     // Decyzje o podpowiedziach Wiesława (etap 10): tylko klucz sytuacji i decyzja, bez treści i bez nazw innych osób.
     czeslaw_podpowiedzi:{kolumny:'org,konto,rola,klucz,rodzaj,stan,pokazano,rozstrzygnieto,odlozono_do',usun:'konto=:k',kopia:zwykla('Twoje decyzje o podpowiedziach Wiesława','konto=:k',{pomin:['klucz','odlozono_do']})},
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',

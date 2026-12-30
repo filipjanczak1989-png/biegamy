@@ -37,7 +37,7 @@ const lista=[
   ["czeslaw/silnik.mjs","      if(w.propozycja)prop.odrzuc(k,w.propozycja.id)\n","",BE],
   ["czeslaw/silnik.mjs","      if(stan?.tryb==='blokada')return {tresc:BLOKADA[","      if(false)return {tresc:BLOKADA[",BE],
   ["czeslaw/silnik.mjs","      if(k.rola==='zawodnik'&&czuwa.stan(k.konto)?.tryb==='blokada')return []\n","",BE],
-  ["czeslaw/silnik.mjs","const poziom=kryzys(q.tekst)?'kryzys':","const poziom=",BE],
+  ["czeslaw/silnik.mjs","const poziom=!zawodnik?null:kryzys(q.tekst)?'kryzys':","const poziom=",BE],
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
   ["czeslaw/silnik.mjs","        trudna='zycie'\n","",Z],
@@ -344,7 +344,15 @@ const lista=[
   ["czeslaw/rachunek.mjs","||POBITY.test(t)||","||",PO],
   ["czeslaw/wieslaw.mjs","miesiaczk\\w*)\\b(?! \\w+(?:ow|n)\\w*)/","miesiaczk\\w*)\\b/",PO],
   ["czeslaw/dzialania.mjs","??t.match(/\\bo ([01]?\\d|2[0-3])()\\b/)","",PO],
-  ["czeslaw/odzew.mjs","(?:sama|sam|samotnie|ciem\\w*|","(?:",PO]
+  ["czeslaw/odzew.mjs","(?:sama|sam|samotnie|ciem\\w*|","(?:",PO],
+  // SOLID FOUNDATION: alarm na dysku i pomoc przed odczytami.
+  ["czeslaw/silnik.mjs","czuwa=straz({zegar,db})","czuwa=straz({zegar})",'alarm-trwaly.test.mjs'],
+  // Poza listą: zapis alarmu przed układaniem odpowiedzi. Ten po odpowiedzi daje ten sam wynik, a pierwszy chroni tylko przed śmiercią procesu w środku.
+  ["czeslaw/silnik.mjs","      if(czuwa.stan(k.konto))return oOstroznosci(NIE_ZAMKNIETO)\n","",'alarm-trwaly.test.mjs'],
+  ["czeslaw/bezpieczenstwo.mjs","WHERE excluded.waga>=waga OR od<=?","WHERE excluded.waga>=0 OR od<=?",'alarm-trwaly.test.mjs'],
+  ["czeslaw/bezpieczenstwo.mjs","        if(!s)return {poziom:'nieznany',tryb:'blokada',swiezy:false}\n","",'alarm-trwaly.test.mjs'],
+  ["czeslaw/bezpieczenstwo.mjs","    if(minelo>=TERMIN){","    if(minelo<0||minelo>=TERMIN){",'alarm-trwaly.test.mjs'],
+  ["czeslaw/bezpieczenstwo.mjs","ciaza:w.ciaza||stan(osoba)?.poziom==='ciaza'","ciaza:w.ciaza",'alarm-trwaly.test.mjs']
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
@@ -377,7 +385,7 @@ lista.push(
   ["czeslaw/silnik.mjs","      if(!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila))return oOstroznosci(poKryzysie().join(' '),true)\n","",NG]
 )
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG,'alarm-trwaly.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

@@ -221,6 +221,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     const autor=j.autor==='trener'?(cel?'Twój plan':'Trener'):cel?'Własny trening zawodnika':'Własny trening'
     el(b,'b',opis(j)).style.overflowWrap='anywhere'
     el(b,'p',[autor,czesciowo(j)?'Zrobiony częściowo':STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie?.zlozony&&'razem z '+j.wykonanie.zlozony+' wpisów',j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
+    if(j.podobny)el(b,'p',cel?'Zawodnik oznaczył ten trening jako pominięty, ale w dzienniku jest z tego dnia podobny trening. Zapytaj, zanim go rozliczysz.':'W dzienniku masz z tego dnia podobny trening. Jeśli to ten, wskaż go poniżej.','uwaga')
     if(!cel&&j.autor==='zawodnik'&&t.trener)el(b,'p',j.dlaTrenera?'Trener widzi ten trening w planie.':'Trener nie widzi tego treningu. Zobaczy go, jeśli zapiszesz go ponownie przy zgodzie na plan.','sub')
     if(j.przesunieto)el(b,'p',(cel?'Zawodnik przesunął z dnia ':'Przesunięto z dnia ')+dzienPl(j.przesunieto)+'.','sub')
     if(j.budowa){

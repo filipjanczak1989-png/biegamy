@@ -203,7 +203,7 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   assert.deepEqual([cz.kopia('ania').rozmowy.length,cz.kopia('ela').rozmowy.length],[0,2],'usunięcie rozmowy Ani nie rusza rozmowy Eli')
   await cz.zaproponuj(e2,{narzedzie:'dodaj-start',dane:{nazwa:'Start Eli',dzien:'2027-05-01',metry:5000}})
   assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0,podpowiedzi:0,zarty:0})
-  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[],zarty:[]})
+  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[],zarty:[],ostroznosc:[]})
 })
 
 test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje tylko pola celu, a jego tekst niczego nie uruchamia',async t=>{

@@ -35,15 +35,16 @@ function jednostka(x,j,el){
 export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz,stan={}){
   const m=el(root,'section')
   m.dataset.blok='kalendarz-zespolu'
-  let {od=pon(dzis()),dni=7,grupa='',strona=0,osoba,lewo}=stan
+  let {od=pon(dzis()),dni=7,grupa='',strona=0,uklad=null,osoba,lewo}=stan
   async function pokaz(co){
-    const r=await api('kalendarzZespolu',{od,dni,strona,...(grupa?{grupa}:{})})
+    const r=await api('kalendarzZespolu',{od,dni,strona,...(grupa?{grupa}:{}),...(uklad?{uklad}:{})})
     if(!m.isConnected)return
     strona=r.strona
+    uklad=r.uklad??null
     m.replaceChildren()
     const b=el(m,'div','','wiersz'),z=lista(b,'Zakres',[[7,'Tydzień'],[14,'Dwa tygodnie'],[28,'Cztery tygodnie']],dni),g=lista(b,'Grupa w kalendarzu',[['','Wszyscy'],...r.grupy.map(x=>[x,x])],grupa)
     z.onchange=()=>przycisk.wykonaj(()=>{dni=+z.value;return pokaz()})
-    g.onchange=()=>przycisk.wykonaj(()=>{grupa=g.value;strona=0;return pokaz()})
+    g.onchange=()=>przycisk.wykonaj(()=>{grupa=g.value;strona=0;uklad=null;return pokaz()})
     przycisk(b,'Wcześniejsze dni',()=>{od=dodaj(od,-dni);return pokaz()})
     przycisk(b,'Bieżący tydzień',()=>{od=pon(dzis());return pokaz()})
     przycisk(b,'Późniejsze dni',()=>{od=dodaj(od,dni);return pokaz()})
@@ -78,7 +79,7 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
         })
       }
       p.onclick=()=>przycisk.wykonaj(()=>otworz('Plan i wykonanie',a.id,{
-        od,kalendarz:{od,dni,grupa,strona,osoba:a.id,lewo:okno.scrollLeft}
+        od,kalendarz:{od,dni,grupa,strona,uklad,osoba:a.id,lewo:okno.scrollLeft}
       }))
       const komorki=new Map()
       for(const d of l){
