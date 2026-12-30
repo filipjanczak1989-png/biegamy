@@ -698,7 +698,14 @@ const lista=[
   ["../genesis/most-one.mjs","if(!konteksty.has(id))wynik.konta.push({id,role:[]})","if(false)wynik.konta.push({id,role:[]})",MG],
   ["../convergence/mapa-danych.mjs","json_set(wpis,'$.klient',","json_set(wpis,'$.inny',",U],
   ['siec.mjs',"    zamknijChrome()\n    await p.zamknij()\n","    await p.zamknij()\n",S],
-  ['siec.mjs',"    gniazdo.on('error',()=>{})\n","",S]
+  ['siec.mjs',"    gniazdo.on('error',()=>{})\n","",S],
+  // RC XIV, Astra III: potwierdzenie z intervals.icu bez pokrycia w kalendarzu.
+  ["plan-zegarka.mjs","    if(!zostaly.length)return {czysto:true}\n","    return {czysto:true}\n",PZ],
+  ["plan-zegarka.mjs","    if(!k.zdarzenia)return {status:k.status,etap:'sprawdzanie'}\n","    if(!k.zdarzenia)return {czysto:true}\n",PZ],
+  ["plan-zegarka.mjs","if(!r.zostalo?.includes(n))usun.run(konto,n)","usun.run(konto,n)",PZ],
+  ["plan-zegarka.mjs","      if(!zgodne(lista)){\n","      if(false){\n",PZ],
+  ["plan-zegarka.mjs","&&String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10)","",PZ],
+  ["intervals.mjs","if(r.czysto||[401,403]","if(!r.status||[401,403]",PZ]
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo usunięcie nie zmienia wyniku:

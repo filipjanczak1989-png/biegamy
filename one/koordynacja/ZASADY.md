@@ -29,6 +29,18 @@ Zmiana w cudzym pliku wymaga wiersza w `TASKS.md` z nazwą pliku i właściciela
 - Praca: `<osoba>/<numer zadania>-<słowo>`, od numeru podanego w zadaniu. Jedno zadanie, jedna gałąź, najwyżej kilka dni.
 - Zamrożone wydania i cudze gałęzie są nietykalne. Bez force push. Kasowanie starych gałęzi tylko za zgodą Dyrektora.
 
+## Radar Czesława
+
+Zanim napiszemy nowy mechanizm, sprawdzamy, czy ktoś już go nie zrobił. Najpierw nasze repozytorium, bo połowa odpowiedzi leży u nas, potem gotowe projekty. Autor zadania odpowiada na pięć pytań w opisie dostawy:
+
+1. Czy mamy to już w One albo na gałęzi innej osoby?
+2. Czy licencja pozwala na płatny produkt? Osobno: kod, dane, zdjęcia, wagi modelu i materiał, na którym model uczono.
+3. Czy działa bez sieci i bez wysyłania danych osób? Kto to utrzymuje i kiedy ostatnio wydał wersję?
+4. Ile waży i ile pamięci bierze na naszym najsłabszym sprzęcie?
+5. Jak to wyjąć bez utraty danych?
+
+Odpowiedzi trafiają do `zewnetrzne.json`, a `node one/koordynacja/laboratorium.mjs` robi z nich `ZEWNETRZNE.md`. Pozycja bez kompletu nie wchodzi. Nowa technologia działa za przełącznikiem `BM_LAB_…`, domyślnie wyłączonym, tylko w laboratorium i na danych zmyślonych. „Brak zgodności licencji” i „nie wiem” znaczą to samo: nie włączamy.
+
 ## Warunki przed włączeniem
 
 1. Zadanie istnieje w `TASKS.md`, a gałąź wychodzi z numeru, który tam stoi.

@@ -308,6 +308,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     skroty.replaceChildren()
     spis.replaceChildren()
     stopka.replaceChildren()
+    // Trener musi widzieć, czyj to dziennik, także po odświeżeniu strony i wejściu z linku.
+    if(cel&&r.podopieczny)el(skroty,'h2',r.podopieczny).style.overflowWrap='anywhere'
     if(cel)czekaja=el(skroty,'div')
     pokazCzekajace(r.czekaja)
     if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')

@@ -16,7 +16,7 @@ import {propozycje} from './propozycje.mjs'
 import {wprost,pomocnik} from './wprost.mjs'
 import {granica} from './granice.mjs'
 import {prosbaOZart,dowcip} from './dowcipy.mjs'
-import {watekZ,niejasne,oPropozycji,DO_WYBORU,DOPYTAJ} from './watek.mjs'
+import {watekZ,odcinekZ,niejasne,oPropozycji,DO_WYBORU,DOPYTAJ} from './watek.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
@@ -37,7 +37,7 @@ import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} f
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 import {wariant,tygodnie,zostaje} from './wariant.mjs'
 import {oSlowie,samoPytanie,znaki} from './alarmy.mjs'
-import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie} from './bezpieczenstwo.mjs'
+import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO} from './bezpieczenstwo.mjs'
 import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -47,6 +47,8 @@ const zwykly=t=>typeof t==='string'&&t.trim().length>0&&t.length<=LIMIT_PYTANIA&
 const OSTATECZNE=new Set(['brak-zgody','limit','rola-poza-celem','cudze-dane','dane-sprzed-zgody','zgoda-cofnieta-w-trakcie','nieznany-cel','zle-pytanie','zle-dane','zly-ksztalt','zly-rekord','nieznane-pole','brak-tozsamosci'])
 
 // Pojęcie z karty wiedzy → jak taki trening nazywa plan. Tylko te, o które da się zapytać „kiedy je mam?”.
+// Tyle najwyżej czeka człowiek, który pisze o objawie z numerem 112, na odczyty planu i dziennika.
+const CIERPLIWOSC=1500
 const W_PLANIE={interwaly:'interwały',dlugi:'długi bieg',baza:'spokojny bieg',sila:'trening siłowy',sen:'wolne'}
 
 // db: własna baza silnika (pamięć i propozycje). wykonaj(sesja,typ,q) → {s,j}: polecenie serwera One wykonane podaną sesją.
@@ -62,7 +64,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
-  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),watkiModelu=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straz({zegar})
+  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),watkiModelu=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straz({zegar,db})
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -215,7 +217,22 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     emocje.set(w,emocjaWieslawa({wynik:w,sygnaly:[],zart:null,trudna:null,bol:true,u:ustawienia({},{})}))
     return w
   }
+  // Alarm, którego nie dało się zapisać, i tak obowiązuje. Człowiek ma o tym wiedzieć, bo po restarcie serwera mógłby zniknąć.
   async function bezpiecznie(sesja,q){
+    const o={konto:null},w=await rozmowa(sesja,q,o)
+    if(o.konto===null||czuwa.utrwalona(o.konto)||w.tresc.includes(NIE_ZAPISANO))return w
+    w.tresc+=' '+NIE_ZAPISANO
+    if(w.czesci)w.czesci=w.czesci.map((c,i,l)=>i<l.length-1?c:{...c,tekst:c.tekst+' '+NIE_ZAPISANO})
+    return w
+  }
+  // Na numer 112 nikt nie czeka, aż serwer odczyta plan i dziennik. Odczyty, które stoją albo padają, zastępuje sama pomoc.
+  async function najpierwPomoc(praca,pomoc){
+    if(!pomoc)return praca
+    let zegarek
+    const czekaj=new Promise(ok=>{zegarek=setTimeout(ok,CIERPLIWOSC,null)})
+    try{return await Promise.race([praca,czekaj])??pomoc()}catch(e){if(e?.kod===503||e?.kod===undefined)return pomoc();throw e}finally{clearTimeout(zegarek);praca.catch(()=>{})}
+  }
+  async function rozmowa(sesja,q,slad){
     if(typeof q?.tekst==='string'){
       const t=plaski(q.tekst)
       if(oSlowie(t)&&/\b(?:bol\w*|klat\w*|serc\w*|dusznos\w*|omdlen\w*|zawrot\w*|krwaw\w*|udar\w*|zawal\w*)\b/.test(t)&&/\b(?:haslo|slownik\w*|definicj\w*)\b/.test(t))return oOstroznosci(O_SLOWIE)
@@ -224,6 +241,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     }
     const wlasna=q?.osobowosc==='asystent'&&(q.cel??null)===null&&typeof q.tekst==='string',k=wlasna?await kto(sesja):null
     const przed=k?.rola==='zawodnik'?czuwa.stan(k.konto):null
+    if(k?.rola==='zawodnik')slad.konto=k.konto
     const jak=przed?zamkniecie(q.tekst,przed.poziom,przed.swiezy):null,zawodnik=k?.rola==='zawodnik',czyje=zawodnik?oKimMowa(q.tekst):null
     // Zdanie razem z tym, co ta osoba napisała o sobie wcześniej. Znaczniki dopowiadają tylko to, czego w zdaniu brakuje do nagłego stanu.
     const teraz=zawodnik?znaki(plaski(q.tekst)):{},wczesniej=zawodnik&&czyje==='ja'?czuwa.znaki(k.konto):{}
@@ -231,14 +249,18 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     if(jak==='jeszcze-nie')return oOstroznosci(JESZCZE_NIE,true)
     if(jak&&!['112','przerwij'].includes(poziomObjawu(calosc))){
       czuwa.zamknij(k.konto)
+      if(czuwa.stan(k.konto))return oOstroznosci(NIE_ZAMKNIETO)
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
       return oOstroznosci(ZAMKNIETE[przed.poziom==='kryzys'&&jak==='pomylka'?'powrot':jak])
     }
-    const w=await silnik.uloz(sesja,q,k)
-    if(k?.rola!=='zawodnik')return zapisana(w)
-    const objaw=poziomObjawu(calosc),chwila=trudnaChwila(q.tekst),czyj=czyje
+    const objaw=zawodnik?poziomObjawu(calosc):null,chwila=zawodnik?trudnaChwila(q.tekst):null,czyj=czyje
+    const poziom=!zawodnik?null:kryzys(q.tekst)?'kryzys':['112','przerwij'].includes(objaw)?objaw:['choroba','odzywianie','ciaza'].includes(chwila)?chwila:objaw
+    // Najcięższe sygnały trafiają na dysk, zanim zacznie powstawać odpowiedź.
+    const pilne=['112','przerwij','kryzys'].includes(poziom)
+    if(poziom==='kryzys'||pilne&&czyj==='ja')czuwa.zapisz(k.konto,poziom)
+    const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&(()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)))
+    if(!zawodnik)return zapisana(w)
     if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
-    const poziom=kryzys(q.tekst)?'kryzys':['112','przerwij'].includes(objaw)?objaw:['choroba','odzywianie','ciaza'].includes(chwila)?chwila:objaw
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
     if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'))czuwa.zapisz(k.konto,poziom)}
     else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
@@ -278,7 +300,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
     // Poziom ostrożności dla otwartej karty tej samej osoby i jego przywrócenie po restarcie serwera. Bez słów o objawie. Trwającego nic nie obniży.
-    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s?{dla:k.konto,poziom:s.poziom}:null},
+    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s&&s.poziom!=='nieznany'?{dla:k.konto,poziom:s.poziom}:null},
     async wznow(sesja,{dla,poziom}){const k=await kto(sesja);if(k.rola==='zawodnik'&&dla===k.konto&&!czuwa.stan(dla))czuwa.zapisz(dla,poziom)},
     async uloz(sesja,q,ktoPyta=null){
       // osobiste: czy odpowiedź trafi do prywatnego okna (One, Wiesław Next). Na lustrze, w World i przy robocie Wiesław nie mówi
@@ -713,7 +735,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
         if(osobistyAlarm&&nastroj.niejasna&&podajePlan(w)&&w.zrodlo==='lokalna'&&!w.tresc.includes(TO_ZE_W_PLANIE))najpierw(w,GDY_DOLEGA)
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
         const przed=stan
-        stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
+        stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie&&!odcinekZ(plaski(p))?rozm.watek:watekZ(p,dzis,rozm.watek)}
         if(w.prosba)stan.prosba=w.prosba
         if(niepewne)stan.domysl=niepewne.map(z=>z.id)
         const padl=w.okres??(rozm.okres?.zReguly&&w.zrodlo==='lokalna'?rozm.okres:null)
@@ -898,8 +920,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     },
     // Dla mapy danych One: usunięcie konta i kopia danych. Bez sesji, woła je serwer przy usuwaniu konta.
     usunKonto:konto=>(czuwa.zamknij(konto),{rozmowy:rozmowy.usunKonto(konto),propozycje:prop.usunKonto(konto),preferencje:pref.usunKonto(konto),podpowiedzi:podp.usunKonto(konto),zarty:zarty.usunKonto(konto)}),
-    kopia:konto=>({rozmowy:rozmowy.kopia(konto),propozycje:prop.kopia(konto),preferencje:pref.kopia(konto),podpowiedzi:podp.kopia(konto),zarty:zarty.kopia(konto)}),
-    sprzataj:()=>({rozmowy:rozmowy.sprzataj(),propozycje:prop.sprzataj(),podpowiedzi:podp.sprzataj(),zarty:zarty.sprzataj()})
+    kopia:konto=>({rozmowy:rozmowy.kopia(konto),propozycje:prop.kopia(konto),preferencje:pref.kopia(konto),podpowiedzi:podp.kopia(konto),zarty:zarty.kopia(konto),ostroznosc:czuwa.kopia(konto)}),
+    sprzataj:()=>({rozmowy:rozmowy.sprzataj(),propozycje:prop.sprzataj(),podpowiedzi:podp.sprzataj(),zarty:zarty.sprzataj(),ostroznosc:czuwa.sprzataj()})
   })
   return silnik
 }

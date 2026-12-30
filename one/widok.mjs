@@ -64,6 +64,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   // Trener w widoku swojego zawodnika: rozmowa o tej jednej osobie. Serwer sprawdzi relację i zgody przy każdym pytaniu.
   if(cel&&['Plan i wykonanie','Dziennik treningów','Profil sportowy','Forma i analiza'].includes(typ)&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Wiesława o zawodnika',()=>idz('Wiesław',cel))
   root.dataset.ekran=typ
+  // Skąd wznowić pracę po odświeżeniu strony (miejsce-trenera.mjs). Zawodnik ma własny sposób w pierwsze.mjs.
+  root.miejsce=()=>({typ,cel,od:pozycja.od??od??null,zespol:pozycja.zespol,skad})
   el(root,'h1',typ)
   if(root.pf)(await import('./pierwsze.mjs')).zakladki(root,typ)
   if(!cel&&!(root.pf&&typ==='Wiesław')&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})

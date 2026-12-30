@@ -5,6 +5,7 @@ import {obciazenie} from './forma.mjs'
 import {planPunkty} from './nauka-okresow.mjs'
 import {CZESC,grupaPlanu} from './rodzaje.mjs'
 import {dzienW} from './dzien-polski.mjs'
+import {dobryUklad,stronaUkladu} from './uklad.mjs'
 
 // Codzienna praca trenera z grupą: kto czeka na odpowiedź, komu kończy się plan, gdzie brakuje danych. Do tego grupy, notatki i bloki sezonu.
 // Każda liczba pochodzi z tej samej strony dziennika, którą trener widzi przy zawodniku, w granicach jego zgód.
@@ -252,13 +253,13 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     return p.podopieczni(s).osoby.filter(a=>grupa===null||moje.includes(a.id)).sort((a,b)=>a.nazwa.localeCompare(b.nazwa,'pl'))
   }
   async function kalendarzZespolu(p,s,q){
-    const k=trener(p,s),{od,dni,grupa=null,strona=0,...reszta}=q??{}
-    wymagaj(klucze(reszta)&&data(od)&&[7,14,28].includes(dni)&&(grupa===null||tekst(grupa,40))&&Number.isSafeInteger(strona)&&strona>=0)
-    const koniec=dodaj(od,dni-1),wytnij=l=>{const stron=Math.max(1,Math.ceil(l.length/NA_KALENDARZU)),nr=Math.min(strona,stron-1);return {stron,nr,l:l.slice(nr*NA_KALENDARZU,(nr+1)*NA_KALENDARZU)}}
-    await przygotuj(p,s,k,wytnij(wybraneOsoby(p,s,k,grupa)).l.filter(a=>zPlanemIDziennikiem(dostep(p,s,k,a))),'dni',od+koniec,a=>dniOsoby(p,s,k,a,od,koniec))
+    const k=trener(p,s),{od,dni,grupa=null,strona=0,uklad=null,...reszta}=q??{}
+    wymagaj(klucze(reszta)&&dobryUklad(uklad)&&data(od)&&[7,14,28].includes(dni)&&(grupa===null||tekst(grupa,40))&&Number.isSafeInteger(strona)&&strona>=0)
+    const koniec=dodaj(od,dni-1),wytnij=l=>stronaUkladu(l,uklad,strona,NA_KALENDARZU)
+    await przygotuj(p,s,k,wytnij(wybraneOsoby(p,s,k,grupa)).osoby.filter(a=>zPlanemIDziennikiem(dostep(p,s,k,a))),'dni',od+koniec,a=>dniOsoby(p,s,k,a,od,koniec))
     // Nazwa grupy, w której została tylko osoba po rozstaniu, nie wraca na ekran. Tak samo robi panel trenera.
-    const osoby=wybraneOsoby(p,s,k,grupa),{stron,nr,l}=wytnij(osoby),moi=p.podopieczni(s),obecne=new Set(moi.osoby.map(a=>a.id))
-    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:moi.bezZgody,strona:nr,stron,grupy:[...new Set(grupy.all(k.org,k.konto).filter(g=>obecne.has(g.konto)).map(g=>g.grupa))],
+    const osoby=wybraneOsoby(p,s,k,grupa),{stron,strona:nr,osoby:l,uklad:dalej}=wytnij(osoby),moi=p.podopieczni(s),obecne=new Set(moi.osoby.map(a=>a.id))
+    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:moi.bezZgody,strona:nr,stron,uklad:dalej,grupy:[...new Set(grupy.all(k.org,k.konto).filter(g=>obecne.has(g.konto)).map(g=>g.grupa))],
       osoby:l.map(a=>{const d=dostep(p,s,k,a);return {id:a.id,nazwa:a.nazwa,...(zPlanemIDziennikiem(d)?dniOsoby(p,s,k,a,od,koniec,d):{brakZgody:Object.entries(d.zakresy).filter(([,v])=>!v).map(([n])=>n)})}})}
   }
   async function zestawienieZespolu(p,s,q){
@@ -272,8 +273,8 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   }
   const bezBriefu=({brief,bezPlanuTygodnia,...a})=>a
   async function panelTrenera(p,s,q){
-    const k=trener(p,s),{strona=0,grupa=null,od=dzis(),lista=false,szukaj='',sortuj='uwaga',filtr=[],...reszta}=q??{}
-    wymagaj(klucze(reszta)&&Number.isSafeInteger(strona)&&strona>=0&&(grupa===null||tekst(grupa,40))&&data(od)&&typeof lista==='boolean')
+    const k=trener(p,s),{strona=0,grupa=null,od=dzis(),lista=false,szukaj='',sortuj='uwaga',filtr=[],uklad=null,...reszta}=q??{}
+    wymagaj(klucze(reszta)&&dobryUklad(uklad)&&Number.isSafeInteger(strona)&&strona>=0&&(grupa===null||tekst(grupa,40))&&data(od)&&typeof lista==='boolean')
     wymagaj(typeof szukaj==='string'&&szukaj.length<=60&&typeof sortuj==='string'&&Object.hasOwn(PORZADKI,sortuj)&&Array.isArray(filtr)&&filtr.length<=FILTRY.length&&filtr.every(n=>FILTRY.includes(n)))
     const slowa=bezOgonkow(szukaj).split(/\s+/).filter(Boolean)
     // Indeks tylko na czas odczytu. Kolejność jak w SQL, bez ponownego
@@ -304,12 +305,12 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     const wybrane=osoby.filter(nalezy).map(a=>{const w=osoba(p,s,k,a,dostepy.get(a.id));return {...w,grupy:grupyOsoby(a.id),ulubiony:wGrupie(a,ULUBIENI),realizacja:realizacja(a,w),bezPlanuTygodnia:zPlanemIDziennikiem(w)&&!tydzienOsoby(p,s,k,a,pon,dostepy.get(a.id)).planTrenera}}).filter(a=>filtr.every(n=>PASUJE[n]?.(a)??true))
     wybrane.sort(kolejnosc)
     if(PORZADKI[sortuj])wybrane.sort((a,b)=>PORZADKI[sortuj](a,b)||a.nazwa.localeCompare(b.nazwa,'pl'))
-    const stron=Math.max(1,Math.ceil(wybrane.length/NA_STRONIE)),nr=Math.min(strona,stron-1),razem={}
+    const {stron,strona:nr,osoby:naStronie,uklad:dalej}=stronaUkladu(wybrane,uklad,strona,NA_STRONIE),razem={}
     for(const x of wybrane.flatMap(a=>a.sygnaly))razem[x.rodzaj]=(razem[x.rodzaj]??0)+1
     // Kogo planu nie widać, ten nie jest „bez planu”. Mówimy, ilu osób filtr nie sprawdził.
     const nieSprawdzono=filtr.some(n=>n.startsWith('bez planu'))?osoby.filter(a=>nalezy(a)&&!zPlanemIDziennikiem(dostepy.get(a.id))).length:0
-    return {od:pon,do:dodaj(pon,6),dzis:dzis(),liczba:wybrane.length,bezZgody,...(nieSprawdzono?{nieSprawdzono}:{}),strona:nr,stron,razem,...wykaz(osoby,a=>dostepy.get(a.id).zakresy.plan),
-      osoby:wybrane.slice(nr*NA_STRONIE,(nr+1)*NA_STRONIE).map(a=>({...bezBriefu(a),...(a.zakresy.plan&&a.zakresy.treningi?{tydzien:tydzienOsoby(p,s,k,a,pon,dostepy.get(a.id))}:{})}))}
+    return {od:pon,do:dodaj(pon,6),dzis:dzis(),liczba:wybrane.length,bezZgody,...(nieSprawdzono?{nieSprawdzono}:{}),strona:nr,stron,uklad:dalej,razem,...wykaz(osoby,a=>dostepy.get(a.id).zakresy.plan),
+      osoby:naStronie.map(a=>({...bezBriefu(a),...(a.zakresy.plan&&a.zakresy.treningi?{tydzien:tydzienOsoby(p,s,k,a,pon,dostepy.get(a.id))}:{})}))}
   }
   const ma=(a,...n)=>a.sygnaly.some(x=>n.includes(x.rodzaj))
   const PASUJE={'dziś trenuje':a=>!!a.brief?.dzis.length,'plan się kończy':a=>!!a.planDo&&a.planDo>=dzis()&&a.planDo<=dodaj(dzis(),PLAN_KONCZY),'inne wykonanie':a=>ma(a,'wykonanie inne niż plan'),'wczoraj bez wykonania':a=>!!a.brief?.wczoraj.some(v=>v.stan==='niewykonany'||v.stan==='brak danych'),uwaga:a=>waga(a)>=PROG_BRIEFU,'bez planu':a=>a.bezPlanuTygodnia,'bez planu 7 dni':a=>ma(a,'brak planu na 7 dni'),'bez odpowiedzi':a=>ma(a,'czeka na odpowiedź'),start:a=>!!a.start&&a.start.dzien<=dodaj(dzis(),28),'nie trenuje':a=>ma(a,'brak wpisów w dzienniku'),'brak zgody':a=>ma(a,'brak zgody')}

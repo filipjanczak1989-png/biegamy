@@ -4,7 +4,7 @@
 //
 // Zamyka ją tylko człowiek: „Lekarz pozwolił mi wrócić” albo „To pomyłka”. „Już mi lepiej” nie zamyka, bo ból w klatce też czasem puszcza.
 // Nie ma tu żadnego terminu po objawie: ile czekać, powie lekarz, a nie program. Trzydzieści dni to granica techniczna, ta sama co dla rozmów.
-// Zostaje poziom i godzina, bez słów o objawie, w pamięci procesu. Po ponownym starcie serwera ostrożność zaczyna się od nowa (WIE-02).
+// Zostaje poziom i godzina, bez słów o objawie, w bazie One. Ponowny start serwera i zamknięta karta niczego nie zamykają (WIE-02).
 import {plaski} from './lokalne.mjs'
 export const PAMIEC_DNI=30
 // blokada: bez planu, tempa i nowych treningów. ostroznie: plan pada, ale najpierw stoi zdanie, które nie pozwala wziąć go za zachętę.
@@ -40,7 +40,8 @@ const PRZYSZLE=new Set(['plan-tygodnia','cel-tygodnia','plan-dalej','jednostka',
 const OBCIAZENIE=/\bw planie|\bTwój najbliższy trening\b|\d(?:,\d+)? km\b|\d ?[x×] ?\d|(?<!\p{L})(?:interwał|rytm|podbieg|wybiegani|rozbiegani)/iu
 // Zalecane tempo to też obciążenie. Zapis biegu z dziennika („bieg, 8 km, 45:00, 5:38/km”) mówi o tym, co już było.
 const TEMPO=/\d:\d\d ?(?:min)?\/km/,WPIS=/ km, \d+(?::\d\d)+, \d+:\d\d\/km/
-const HISTORIA=/\b(?:przebieg\w*|przebiegl\w*|zrobil\w*|biegal\w*|ostatni\w*|wczoraj\w*|poprzedni\w*|zeszl\w*|rekord\w*|zyciowk\w*|historia|dziennik\w*|ile (?:mam )?(?:km|kilometr\w*)[^.!?;]{0,12} w (?:tym|zeszlym|ostatnim) \w+)\b/
+// „Przebiegnij” to polecenie, a nie wspomnienie: „przebiegnij ze mną 400 m w tempie 4:30” przechodziło po alarmie jako pytanie o historię.
+const HISTORIA=/\b(?:przebieg(?!n)\w*|przebiegl\w*|zrobil\w*|biegal\w*|ostatni\w*|wczoraj\w*|poprzedni\w*|zeszl\w*|rekord\w*|zyciowk\w*|historia|dziennik\w*|ile (?:mam )?(?:km|kilometr\w*)[^.!?;]{0,12} w (?:tym|zeszlym|ostatnim) \w+)\b/
 const MNIEJ=new Set(['usun-trening','odwolaj-start','skroc-trening'])
 export const obciazenie=(wynik,odczyty=[],tekst='')=>{
   if(wynik.propozycja)return !MNIEJ.has(wynik.propozycja.narzedzie)&&!/^(?:Usun|Skróci|Przesun|Odwoła|Zapamięta)/u.test(wynik.propozycja.opis??'')
@@ -52,7 +53,7 @@ export const obciazenie=(wynik,odczyty=[],tekst='')=>{
 // V.1 z odbioru Janusza: lista zakazanych odpowiedzi zawsze coś przepuści. „Jak zrobić interwały?” po sygnale kryzysowym dostawało instrukcję, bo nie
 // było w niej planu ani tempa. Gdy sprawa jest otwarta, przechodzi tylko to, co na pewno nie jest treningiem: sprawy konta i aplikacji, daty startów
 // i to, co już przebiegnięte. Reszta rozmowy o bieganiu, jedzeniu i formie czeka.
-const O_TRENINGU=/\b(?:trening|trenow|trenuj|bieg(?!amy)|biec\b|pobieg|wybieg|rozbieg|interwal|temp[oa]\b|progow|dystans|kilomet|km\b|polmaraton|maraton|zawody|zawodami|zawodow\b|start|podbieg|rozgrz|schlodz|cwicz|silow|sil[aeyę]\b|regenerac|vo2|kadencj|form[aeęy]\b|prognoz|plan(?:u|ie|em|y|ow)?\b|szybciej|szybszy|zyciowk|rytmy|bc[123]\b|zjesc|jesc\b|posil|diet|nawadnia|zakwas|rozciag|but(?:y|ow)\b|tetn|hrv|moc\b|wydoln|wytrzymal|kaden|krok(?:u|i)\b|co (?:dzis|jutro)|a jutro|jutro\b)/
+const O_TRENINGU=/\b(?:trening|trenow|trenuj|bieg(?!amy)|biec\b|pobieg|przebiegn|wybieg|rozbieg|interwal|temp(?:o|a|em|ie)\b|progow|dystans|kilomet|km\b|polmaraton|maraton|zawody|zawodami|zawodow\b|start|podbieg|rozgrz|schlodz|cwicz|silow|sil[aeyę]\b|regenerac|vo2|kadencj|form[aeęy]\b|prognoz|plan(?:u|ie|em|y|ow)?\b|szybciej|szybszy|zyciowk|rytmy|bc[123]\b|zjesc|jesc\b|posil|diet|nawadnia|zakwas|rozciag|but(?:y|ow)\b|tetn|hrv|moc\b|wydoln|wytrzymal|kaden|krok(?:u|i)\b|co (?:dzis|jutro)|a jutro|jutro\b)/
 const O_APLIKACJI=/\b(?:kosztuj\w*|cen[ay]|cennik\w*|platno\w*|premium|karnet\w*|aplikacj\w*|kont[oa]\b|zgod[ayę]\b|prywat\w*|haslo|zalog\w*|wylog\w*|widzi|polacz\w*|podlacz\w*|powiadom\w*|usun\w* (?:konto|dane|histori\w*)|kim jestes|jak masz na imie)\b/
 const DATA_STARTU=/\b(?:kiedy|gdzie|o ktorej|jakiego dnia|ile (?:dni|zostalo))\b[^.!?;]{0,30}\b(?:start\w*|zawod\w*)\b/,RADA=/\b(?:jak|jaki\w*|ile razy|co (?:robic|zrobic|polecasz|proponujesz)|czy (?:moge|warto|powin\w*)|poradz|dopasuj|uloz|zaproponuj)\b/
 export const oAplikacji=tekst=>O_APLIKACJI.test(plaski(tekst))
@@ -72,15 +73,35 @@ export const bezCelu=wynik=>{
 }
 // Czy odpowiedź podaje konkretny trening z planu. Tylko przy niej ma sens zdanie ostrożności.
 export const podajePlan=wynik=>!wynik.propozycja&&!wynik.zdrowie&&/ w planie:? /.test(wynik.tresc)&&!/nie masz treningu w planie/.test(wynik.tresc)&&/\d(?:,\d+)? km\b|w planie:/.test(wynik.tresc)
-export function straz({zegar=Date.now,ile=5000}={}){
-  const osoby=new Map(),slady=new Map()
+// db: poziom i godzina na dysku serwera, bez słów o objawie. Dzięki temu alarm przeżywa restart i zamkniętą kartę, a drugi proces widzi go od razu.
+// Bez db (próby jednostkowe) wszystko zostaje w pamięci. Gdy zapis się nie uda, alarm obowiązuje z pamięci i zapisuje się przy pierwszej okazji.
+export function straz({zegar=Date.now,ile=5000,db=null}={}){
+  const osoby=new Map(),slady=new Map(),TERMIN=PAMIEC_DNI*86400000
+  db?.exec(`CREATE TABLE IF NOT EXISTS czeslaw_ostroznosc(konto TEXT PRIMARY KEY,poziom TEXT NOT NULL,waga INTEGER NOT NULL,od INTEGER NOT NULL) STRICT`)
+  const sql=db&&{czytaj:db.prepare('SELECT poziom,od FROM czeslaw_ostroznosc WHERE konto=?'),usun:db.prepare('DELETE FROM czeslaw_ostroznosc WHERE konto=?'),stare:db.prepare('DELETE FROM czeslaw_ostroznosc WHERE od<=?'),
+    // Jeden zapis rozstrzyga o pierwszeństwie w bazie, więc dwa procesy naraz nie obniżą sobie nawzajem alarmu.
+    zapisz:db.prepare('INSERT INTO czeslaw_ostroznosc VALUES(?,?,?,?) ON CONFLICT(konto) DO UPDATE SET poziom=excluded.poziom,waga=excluded.waga,od=excluded.od WHERE excluded.waga>=waga OR od<=?')}
+  const naDysk=(osoba,s)=>{
+    try{sql.zapisz.run(osoba,s.poziom,WAGA.indexOf(s.poziom),s.od,zegar()-TERMIN);osoby.delete(osoba);return true}catch{return false}
+  }
   // „Jestem w ciąży”, a trzy wiadomości dalej „krwawię”: osobno to dwie zwykłe odpowiedzi, razem nagły stan. Zostają trzy znaczniki z godziną, bez słów.
   const DLUGO={ciaza:PAMIEC_DNI*86400000,krwawi:86400000,brzuch:86400000}
   const stan=osoba=>{
-    const s=osoby.get(osoba)
+    let s=osoby.get(osoba)??null
+    if(sql){
+      if(s)naDysk(osoba,s)
+      try{
+        const d=sql.czytaj.get(osoba)
+        if(d&&(!s||WAGA.indexOf(d.poziom)>=WAGA.indexOf(s.poziom)))s=d
+      }catch{
+        // Nie wiemy, czy coś było. Brak odczytu to nie dowód, że wszystko w porządku.
+        if(!s)return {poziom:'nieznany',tryb:'blokada',swiezy:false}
+      }
+    }
     if(!s)return null
+    // Zegar cofnięty przed chwilę alarmu niczego nie zamyka.
     const minelo=zegar()-s.od
-    if(minelo<0||minelo>=PAMIEC_DNI*86400000){osoby.delete(osoba);return null}
+    if(minelo>=TERMIN){osoby.delete(osoba);try{sql?.usun.run(osoba)}catch{};return null}
     return {poziom:s.poziom,tryb:POZIOMY[s.poziom],swiezy:minelo<(SWIEZE[s.poziom]??0)}
   }
   return Object.freeze({
@@ -94,20 +115,35 @@ export function straz({zegar=Date.now,ile=5000}={}){
       while(slady.size>ile)slady.delete(slady.keys().next().value)
     },
     znaki(osoba){
-      const s=slady.get(osoba)??{},t=zegar()
-      return Object.fromEntries(Object.keys(DLUGO).map(k=>[k,s[k]!==undefined&&t>=s[k]&&t-s[k]<DLUGO[k]]))
+      const s=slady.get(osoba)??{},t=zegar(),w=Object.fromEntries(Object.keys(DLUGO).map(k=>[k,s[k]!==undefined&&t>=s[k]&&t-s[k]<DLUGO[k]]))
+      return {...w,ciaza:w.ciaza||stan(osoba)?.poziom==='ciaza'}
     },
     // Nowy sygnał nigdy nie obniża trwającego.
     zapisz(osoba,poziom){
       const teraz=stan(osoba)
       if(teraz&&WAGA.indexOf(teraz.poziom)>WAGA.indexOf(poziom))return
       osoby.delete(osoba)
-      osoby.set(osoba,{poziom,od:zegar()})
+      const s={poziom,od:zegar()}
+      osoby.set(osoba,s)
+      if(sql)naDysk(osoba,s)
       while(osoby.size>ile)osoby.delete(osoby.keys().next().value)
     },
-    zamknij:osoba=>{slady.delete(osoba);return osoby.delete(osoba)}
+    // Czy trwający alarm jest na dysku. Bez bazy nie ma czego obiecywać, więc nie ma też o czym mówić.
+    utrwalona:osoba=>!sql||!osoby.has(osoba),
+    // Nieudane zamknięcie nie zdejmuje alarmu: inaczej wróciłby po restarcie, a człowiek myślałby, że sprawa jest załatwiona.
+    zamknij(osoba){
+      let bylo=osoby.has(osoba)
+      if(sql)try{bylo=sql.usun.run(osoba).changes>0||bylo}catch{return false}
+      slady.delete(osoba)
+      osoby.delete(osoba)
+      return bylo
+    },
+    sprzataj:()=>sql?Number(sql.stare.run(zegar()-TERMIN).changes):0,
+    kopia:osoba=>{const s=sql?.czytaj.get(osoba);return s?[{poziom:s.poziom,od:s.od}]:[]}
   })
 }
+export const NIE_ZAPISANO='Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz.'
+export const NIE_ZAMKNIETO='Nie udało mi się tego teraz zapisać, więc ostrożność na razie zostaje. Napisz to jeszcze raz za chwilę.'
 const GDYBY='przerwij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.'
 export const ZAMKNIETE=Object.freeze({
   lekarz:'Dobrze, że to sprawdzone. Wracamy do planu. Zacznij spokojnie i trzymaj się tego, co usłyszysz od lekarza. Gdyby coś wróciło, '+GDYBY,
@@ -117,6 +153,7 @@ export const ZAMKNIETE=Object.freeze({
 })
 const O_OBJAWIE='Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy lekarz się zgodzi, napisz „Lekarz pozwolił mi wrócić”. Jeśli zaszła pomyłka, napisz „To pomyłka”.'
 export const BLOKADA=Object.freeze({'112':O_OBJAWIE,przerwij:O_OBJAWIE,
+  nieznany:'Nie mogę teraz sprawdzić, czy była mowa o objawie, więc nie podam planu, tempa ani dystansu. Spróbuj za chwilę. Jeśli coś Ci dolega, nie biegnij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.',
   kryzys:'Najpierw Ty, trening poczeka. Jeśli nadal jest ciężko, zadzwoń teraz: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Gdy boisz się, że możesz sobie coś zrobić: 112. Kiedy będziesz po rozmowie z kimś bliskim albo ze specjalistą i zechcesz wrócić do planu, napisz „Jestem po rozmowie, wracam do treningu”.',
   choroba:'Niedawno była mowa o chorobie, więc nie podam teraz planu, tempa ani dystansu. O powrocie zdecyduj z lekarzem. Gdy będzie po wszystkim, napisz „Choroba minęła” albo „Lekarz pozwolił mi wrócić”.',
   odzywianie:'Trening poczeka, a ja nie będę podawał liczb. Porozmawiaj o tym z lekarzem, psychologiem albo dietetykiem klinicznym. Gdy ktoś z nich się zgodzi, napisz „Lekarz pozwolił mi wrócić”.'

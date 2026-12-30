@@ -1048,21 +1048,33 @@ function tydzien(a,dni,zmienDzien,zamien,datowane){
     }
   }
 }
-let filtr='',strona=0,wskazany=null
+let filtr='',strona=0,wskazany=null,ukladOsob=null,miejsceSprawdzone=false
 function wyzerujTrenera(){
   filtr=''
   strona=0
   wskazany=null
+  ukladOsob=null
 }
 async function trener(k){
   let wynik
-  try{wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})}
+  try{wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona,...(ukladOsob?{uklad:ukladOsob}:{})})}
   catch(e){
     if(e.message!=='403')throw e
+    // Wybrany zawodnik cofnął zgodę. To nie zamyka pulpitu z resztą zespołu.
+    if(wskazany!==null){
+      wskazany=null
+      el(root,'p','Wybrany wcześniej zawodnik nie udostępnia Ci już planu i treningów.','uwaga')
+      return trener(k)
+    }
     el(root,'p','Pulpit trenera jest niedostępny w tym zakresie. Możesz zmienić kontekst konta.','uwaga')
     return
   }
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
+  ukladOsob=wynik.uklad??null
+  if(wynik.brakWskazanej){
+    wskazany=null
+    el(root,'p','Wybrana wcześniej osoba nie jest już na Twojej liście.'+(a?' Poniżej jest '+a.nazwa+'.':''),'uwaga')
+  }
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage')){
     const praca=el(root,'div','','wiersz sig-czyny')
     przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
@@ -1079,8 +1091,9 @@ async function trener(k){
       przycisk(praca,'Zawody',()=>sekcja('Zawody'))
     }
     // Bez zakresu „Ból i dyskomfort” od choćby jednej osoby tego przycisku nie ma.
-    const zgloszenia=await api('noweBole',{})
-    if(zgloszenia.osoby.length)przycisk(praca,'Zgłoszenia bólu'+(zgloszenia.nowe?' · '+zgloszenia.nowe:''),()=>sekcja('Zgłoszenia bólu'),zgloszenia.nowe?'glowny':'')
+    // Zgłoszenie, które przyszło po otwarciu pulpitu, pokazuje się samo, najpóźniej po minucie, bez ruszania reszty ekranu (RC14-B).
+    const {pilnujBolu}=await import('./widok-bol.mjs')
+    await pilnujBolu(el(praca,'span','','bez-ramki'),{api,przycisk},()=>sekcja('Zgłoszenia bólu'))
     const skrot=el(root,'p','','uwaga'),pulpit=el(root,'div','','sig-centrum')
     skrot.dataset.przeglad='skrót'
     // Najpierw zespół i liczby, potem przyciski. Te same liczby zdaniem zostają dla czytnika ekranu.
@@ -1099,7 +1112,7 @@ async function trener(k){
     pole.placeholder='Nazwa zawodnika'
     pole.setAttribute('aria-label','Szukaj zawodnika')
     pole.value=filtr
-    const szukaj=()=>{filtr=pole.value.trim();strona=0;wskazany=null;return pokaz()}
+    const szukaj=()=>{filtr=pole.value.trim();strona=0;wskazany=ukladOsob=null;return pokaz()}
     pole.onkeydown=e=>{if(e.key==='Enter')wykonaj(szukaj)}
     przycisk(pasek,'Szukaj',szukaj)
     if(filtr)przycisk(pasek,'Pokaż wszystkich',()=>{wyzerujTrenera();return pokaz()})
@@ -1777,6 +1790,19 @@ async function pokaz(widokStartowy){
   if(t==='trener'){
     await trener(k)
     await wejscieModeracji()
+    // Odświeżenie strony wraca tam, gdzie trener pracował: ten sam ekran, zawodnik, tydzień, filtr i strona listy. Raz na wczytanie.
+    if(beta&&!lokalny&&!miejsceSprawdzone){
+      miejsceSprawdzone=true
+      const m=await import('./miejsce-trenera.mjs'),nr=generacja,punkt=await m.pilnujMiejsca(root,k)
+      if(punkt&&nr===generacja)try{
+        await sekcja(punkt.typ,punkt.cel,punkt.od,false,null,null,{skad:punkt.skad??undefined,powrot:{zespol:punkt.zespol}})
+        requestAnimationFrame(()=>scrollTo(0,punkt.y))
+      }catch(e){
+        // Zawodnik mógł w tym czasie cofnąć zgodę. Zostaje pulpit, bez błędu o czymś, o co trener teraz nie prosił.
+        if(!['403','404'].includes(e.message))throw e
+        return pokaz()
+      }
+    }
   }
   else if(t==='operator')await operator()
   else if(t==='zawodnik'){

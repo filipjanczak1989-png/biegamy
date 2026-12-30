@@ -365,7 +365,16 @@ const lista=[
   ["zespol-trenera.mjs","...(nieSprawdzono?{nieSprawdzono}:{}),","",'rc14-trener.test.mjs'],
   ["widok-trenera.mjs","  if(n&&n===b.osob)return 'Nie wiadomo, kto","  if(false)return 'Nie wiadomo, kto",'rc14-trener.test.mjs'],
   ["widok-trenera.mjs","n?'Dziś nie widać w planie żadnego treningu':","",'rc14-trener.test.mjs'],
-  ["czeslaw/lokalne.mjs","z.osoby.filter(a=>!a.sygnaly?.includes('brak zgody')&&","z.osoby.filter(a=>",'rc14-trener.test.mjs']
+  ["czeslaw/lokalne.mjs","z.osoby.filter(a=>!a.sygnaly?.includes('brak zgody')&&","z.osoby.filter(a=>",'rc14-trener.test.mjs'],
+  // SOLID FOUNDATION: układ list, osoba po numerze, zgoda w trakcie odpowiedzi, miejsce i spóźnione wykonanie.
+  ["uklad.mjs","[...(uklad??[]),...osoby.filter(a=>!znane.has(a.id)).map(a=>a.id)]","osoby.map(a=>a.id)",'rc15-trener.test.mjs'],
+  ["uklad.mjs","flatMap(id=>obecne.get(id)??[])","map(id=>obecne.get(id)??{id})",'rc15-trener.test.mjs'],
+  ["platforma.mjs","const a=wskazana??wiersze[0]\n","const a=wiersze[0]\n",'rc15-trener.test.mjs'],
+  ["czeslaw-most.mjs","if(o==='trener')await osobowosc(u);return w","return w",'rc15-trener.test.mjs'],
+  ["czeslaw/lokalne.mjs","const dzis=new Set(p.planDzis.map(a=>a.id)).size\n    return (dzis?","const dzis=p.planDzis.length\n    return (dzis?",'rc15-trener.test.mjs'],
+  ["miejsce-trenera.mjs","p&&p.kto===kto&&","p&&",'rc15-trener.test.mjs'],
+  ["miejsce-trenera.mjs","&&teraz-p.czas<WAZNE","",'rc15-trener.test.mjs'],
+  ["wykonanie.mjs","...(podobny(j)?{podobny:true}:{}),","",'rc15-trener.test.mjs']
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
@@ -379,7 +388,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
 // - właściciel konsultacji przy odwołaniu (rozmowa dwóch osób i tak rozpoznaje tylko te dwie),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,JC,PU,WY,'rc14-trener.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,JC,PU,WY,'rc14-trener.test.mjs','rc15-trener.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

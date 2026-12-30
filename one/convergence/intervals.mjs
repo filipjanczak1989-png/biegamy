@@ -8,7 +8,7 @@ import {RUN_ACT,ACT_MAP,rawActivityType,strumienieAktywnosci,trenazerAktywnosci}
 import {czyWydmuszka,wydmuszkaGarmina,zeStravy} from '../../supabase/functions/_shared/wydmuszka.mjs'
 import {DNI_OKNA,DNI_PELNY} from '../../supabase/functions/_shared/okno-syncu.mjs'
 import '../../js/zrodlo-zegarka.mjs'
-import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunZdarzenia,wysylkaPlanu} from './plan-zegarka.mjs'
+import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunIPotwierdz,wysylkaPlanu} from './plan-zegarka.mjs'
 
 // Zegarek przez intervals.icu we wspólnym dzienniku One. Próba w Convergence, właścicielem importów jest One.
 //   dane     wchodzą wyłącznie z API intervals.icu, tokenem tej osoby. Webhook tylko mówi "zajrzyj", niczego nie wpisuje;
@@ -297,9 +297,9 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       for(const o of db.prepare('SELECT * FROM intervals_odwolania WHERE nastepna<=? ORDER BY nr').all(teraz)){
         const zeton=kasa.otworz(o.zeton,'odwolanie')
         if(zeton&&o.plan){
-          const r=await usunZdarzenia(zapytaj,u.adresy.api,null,zeton,JSON.parse(o.plan).map(external_id=>({external_id})))
+          const r=await usunIPotwierdz({zapytaj,zJson,api:u.adresy.api,konto:null,zeton,numery:JSON.parse(o.plan),od:dzien(teraz)})
           if(koniec.signal.aborted)return
-          if(r.ok||[401,403].includes(r.status)||o.od<=teraz-ODWOLANIE_DNI*DOBA)db.prepare('UPDATE intervals_odwolania SET plan=NULL WHERE nr=?').run(o.nr)
+          if(r.czysto||[401,403].includes(r.status)||o.od<=teraz-ODWOLANIE_DNI*DOBA)db.prepare('UPDATE intervals_odwolania SET plan=NULL WHERE nr=?').run(o.nr)
           else{
             db.prepare('UPDATE intervals_odwolania SET nastepna=? WHERE nr=?').run(r.status===429?Math.max(przerwaDo,teraz+15*MIN):teraz+H,o.nr)
             continue

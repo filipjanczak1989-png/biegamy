@@ -105,16 +105,55 @@ async function bolPodopiecznego(cel,{root,el,przycisk,api}){
   }
   await odswiez()
 }
+export const CO_ILE_BOL=45000
+// Przycisk ze zgłoszeniami na pulpicie trenera. Pyta w tle tylko na widocznej karcie i dopóki ten ekran stoi. Bez zakresu „Ból i dyskomfort” od choćby
+// jednej osoby nie ma go wcale, a po cofnięciu zgody znika. O błędach i dostępie mówi kontrola panelu, nie ten przycisk.
+export async function pilnujBolu(miejsce,{api,przycisk},otworz){
+  let bylo=null
+  const pokaz=z=>{
+    const teraz=z.osoby.length?'Zgłoszenia bólu'+(z.nowe?' · '+z.nowe:''):''
+    if(teraz===bylo)return
+    const fokus=miejsce.contains(document.activeElement)
+    bylo=teraz
+    miejsce.replaceChildren()
+    if(!teraz)return
+    const b=przycisk(miejsce,teraz,otworz,z.nowe?'glowny':'')
+    if(fokus)b.focus({preventScroll:true})
+  }
+  pokaz(await api('noweBole',{}))
+  let trwa=false
+  const sprawdz=async()=>{
+    if(!miejsce.isConnected){clearInterval(co);document.removeEventListener('visibilitychange',sprawdz);return}
+    if(trwa||document.hidden)return
+    trwa=true
+    try{const z=await api('noweBole',{});if(miejsce.isConnected)pokaz(z)}catch{}finally{trwa=false}
+  }
+  const co=setInterval(sprawdz,CO_ILE_BOL)
+  document.addEventListener('visibilitychange',sprawdz)
+}
 // Lista dla trenera: kto zgłosił. Szczegóły są dopiero na ekranie osoby.
 export async function widokZgloszen({root,el,przycisk,api},otworz){
-  const {osoby}=await api('noweBole',{})
   el(root,'p','Osoby, które pokazały Ci zgłoszenie bólu lub dyskomfortu. Nie wysyłamy o tym wiadomości poza One, więc zaglądaj tu przed treningiem.')
-  for(const a of osoby){
-    const l=el(root,'div','','linia')
-    l.dataset.osoba=a.nazwa
-    el(l,'b',a.nazwa)
-    el(l,'span',[a.nowe?'nowe · '+a.nowe:'przeczytane',a.trwa?'trwa od '+dzienPl(a.od):'ustąpiło'].join(' · '))
-    przycisk(l,'Otwórz',()=>otworz('Ból i dyskomfort',a.id)).setAttribute('aria-label','Zgłoszenia · '+a.nazwa)
+  const spis=el(root,'div')
+  let bylo=null
+  const pokaz=({osoby})=>{
+    const teraz=JSON.stringify(osoby)
+    if(teraz===bylo)return
+    bylo=teraz
+    spis.replaceChildren()
+    for(const a of osoby){
+      const l=el(spis,'div','','linia')
+      l.dataset.osoba=a.nazwa
+      el(l,'b',a.nazwa)
+      el(l,'span',[a.nowe?'nowe · '+a.nowe:'przeczytane',a.trwa?'trwa od '+dzienPl(a.od):'ustąpiło'].join(' · '))
+      przycisk(l,'Otwórz',()=>otworz('Ból i dyskomfort',a.id)).setAttribute('aria-label','Zgłoszenia · '+a.nazwa)
+    }
+    if(!osoby.length)el(spis,'p','Nikt nie pokazał Ci zgłoszenia. To nie znaczy, że nikogo nic nie boli.')
   }
-  if(!osoby.length)el(root,'p','Nikt nie pokazał Ci zgłoszenia. To nie znaczy, że nikogo nic nie boli.')
+  pokaz(await api('noweBole',{}))
+  const co=setInterval(async()=>{
+    if(!spis.isConnected)return clearInterval(co)
+    if(document.hidden)return
+    try{const z=await api('noweBole',{});if(spis.isConnected)pokaz(z)}catch{}
+  },CO_ILE_BOL)
 }
