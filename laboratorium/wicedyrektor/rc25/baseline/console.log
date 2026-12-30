@@ -1,0 +1,65 @@
+ready { cpu: { user: 6737776, system: 3359822 }, rss: 301304, errors: 0 }
+{"name":"setup","n":100,"elapsed":311,"counts":{"200":100},"ms200":[183,269,275,277]}
+{"name":"18h","n":510,"elapsed":1279,"counts":{"200":510},"ms200":[716,1195,1233,1244]}
+{"name":"retry","n":500,"elapsed":435,"counts":{"200":500},"ms200":[213,356,374,379]}
+{"name":"race","n":20,"elapsed":43,"counts":{"200":10,"409":10},"ms200":[27,42,42,42]}
+{"name":"allowed","n":10,"elapsed":36,"counts":{"200":10},"ms200":[20,36,36,36]}
+{"name":"inflight","n":350,"elapsed":133,"counts":{"401":350},"ms200":[null,null,null,null]}
+{"name":"revoked","n":10,"elapsed":2,"counts":{"401":10},"ms200":[null,null,null,null]}
+{"name":"wrongTeam","n":10,"elapsed":3,"counts":{"401":10},"ms200":[null,null,null,null]}
+{"name":"lost","n":100,"elapsed":18,"counts":{"200":1,"AbortError":99},"ms200":[8,8,8,8]}
+{"name":"retryLost","n":100,"elapsed":281,"counts":{"200":98,"401":2},"ms200":[239,267,270,270]}
+{"name":"crash","n":250,"elapsed":93,"counts":{"200":7,"401":1,"ECONNRESET":241,"UND_ERR_SOCKET":1},"ms200":[55,55,55,55]}
+exit [ null, 'SIGKILL' ]
+ready { cpu: { user: 6241585, system: 2119726 }, rss: 296644, errors: 0 }
+{"name":"recovered","n":250,"elapsed":661,"counts":{"200":250},"ms200":[338,623,647,652]}
+{"name":"retryCrash","n":250,"elapsed":593,"counts":{"200":250},"ms200":[304,563,583,587]}
+{"name":"runs","n":350,"elapsed":758,"counts":{"200":350},"ms200":[374,701,742,750]}
+{"name":"fits","n":100,"elapsed":93,"counts":{"200":100},"ms200":[54,87,90,90]}
+{"name":"pain","n":10,"elapsed":26,"counts":{"200":10},"ms200":[14,25,25,25]}
+{"name":"plans","n":10,"elapsed":16,"counts":{"200":10},"ms200":[9,14,14,14]}
+{"name":"revokedCold","n":10,"elapsed":6,"counts":{"403":10},"ms200":[null,null,null,null]}
+{
+  cpu: [
+    { userMs: 91.906, systemMs: 33.57, maxRssKiB: 301432, errors: 0 },
+    { userMs: 505.287, systemMs: 295.52, maxRssKiB: 318456, errors: 0 },
+    {
+      userMs: 641.521,
+      systemMs: 197.621,
+      maxRssKiB: 329336,
+      errors: 0
+    },
+    {
+      userMs: 1458.431,
+      systemMs: 536.031,
+      maxRssKiB: 329540,
+      errors: 0
+    }
+  ],
+  crash: [],
+  badRuns: [ 49, 99 ],
+  badFits: [],
+  badPain: [],
+  race: [
+    [ 20, 200, 409, 2, [Array], 0 ],
+    [ 70, 200, 409, 2, [Array], 0 ],
+    [ 120, 200, 409, 2, [Array], 0 ],
+    [ 170, 200, 409, 2, [Array], 0 ],
+    [ 220, 200, 409, 2, [Array], 0 ],
+    [ 270, 200, 409, 2, [Array], 0 ],
+    [ 320, 200, 409, 2, [Array], 0 ],
+    [ 370, 200, 409, 2, [Array], 0 ],
+    [ 420, 200, 409, 2, [Array], 0 ],
+    [ 470, 200, 409, 2, [Array], 0 ]
+  ],
+  badAccess: 0
+}
+✔ RC25 (9849.695092ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9855.460101
