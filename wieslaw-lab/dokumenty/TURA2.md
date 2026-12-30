@@ -1,6 +1,6 @@
 # Tura 2: More Than a Coach i Wiesław Never Forgets
 
-Gałąź `claude-cloud/more-than-a-coach`, wszystko w `wieslaw-lab/`. Baza: punkt kontrolny 7 tury 1 (`7be86a814f8c74e1e595d0b39b9dd70facae0ea5`).
+Gałąź `claude-cloud/more-than-a-coach`, wszystko w `wieslaw-lab/`. Baza: ostatni punkt kontrolny tury 1 (`5707a30dd4249753a1f60b72d7aa5884a372df53`).
 Żadnej zmiany poza `wieslaw-lab/`. Żadnego płatnego wywołania, żadnego klucza. **Model językowy jest wszędzie symulowany.**
 
 ## Co zostało z tury 1, z One i ze starego Czesława

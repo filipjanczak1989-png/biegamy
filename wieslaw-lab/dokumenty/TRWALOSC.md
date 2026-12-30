@@ -133,7 +133,7 @@ Jedna korekta kryterium po pierwszym przebiegu (grupa N3): odpowiedź o osobie t
 2. Na urządzeniu daj magazyn lokalny (pierwszy zapis, działa bez sieci) i synchronizuj z serwerem funkcją `scal()` z `trwalosc/stan.mjs`. To zamyka ograniczenie 1.
 3. Przekaż magazyn do `wieslaw({..., magazyn})`. `powiedz()` samo wczytuje stan przed turą i utrwala go przed zwróceniem odpowiedzi.
 4. Przed każdym komunikatem zachęcającym w biegu pytaj `await wieslaw.ograniczenia(konto)` (`trening`: `pelny` / `spokojny` / `brak`, `zachety`, `model`) albo podaj dyrygentowi funkcję `alarm`. Przy alarmie wołaj `odtwarzacz.alarm()`.
-5. Po zakończeniu spokojnej aktywności w etapie „powrót” wołaj `straz.poAktywnosci(konto, {spokojna, objawy})`.
+5. Po zakończeniu spokojnej aktywności w etapie „powrót” wołaj `wieslaw.straz.poAktywnosci(konto, {spokojna, objawy})`.
 6. Usunięcie konta w One: `await wieslaw.usunKonto(konto)`.
 7. Nie loguj treści rozmów. Ślady odpowiedzi (`slady`) nie zawierają zdań o zdrowiu i mogą iść do zwykłych logów.
 8. Nie przenoś do One wyjątków z punktu 6 bez decyzji Dyrektora.

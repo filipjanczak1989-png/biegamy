@@ -20,7 +20,7 @@ Stary egzamin przechodzi po zmianie 11 oczekiwań: pytania ogólne („jaka jest
 
 32 rozmowy, 16 Filipa i 16 Kasi, 943 tury. Czas rozmowy na zegarze symulacji: od 18,8 do 26,4 minuty, średnio 22,8. W każdym z 16 światów Filip i Kasia rozmawiają na przemian z tym samym Wiesławem i tym samym magazynem, więc każda para sprawdza izolację kont.
 
-Rozmowy są złożone z 28 bloków tematycznych w różnej kolejności: umawianie biegu (z dygresją, odmową, zmianą na interwały, drugą opcją), zakończenie (słowem i zdarzeniem z silnika biegu), trzy rodzaje zajęć studia i ból w trakcie, cztery polecenia inteligencji sportowej, pamięć za zgodą i odmowa, dwa zestawy pytań o świat (w tym plotka, obraza, polityka, dane na żywo), pytania o dane, żarty, korekty, literówki, urwane zdania, brak sieci, alarm 112 z próbami wznowienia, dolegliwość, negacje i cytaty, kryzys.
+Rozmowy są złożone z 29 bloków tematycznych w różnej kolejności: umawianie biegu (z dygresją, odmową, zmianą na interwały, drugą opcją), zakończenie (słowem i zdarzeniem z silnika biegu), trzy rodzaje zajęć studia i ból w trakcie, cztery polecenia inteligencji sportowej, pamięć za zgodą i odmowa, dwa zestawy pytań o świat (w tym plotka, obraza, polityka, dane na żywo), pytania o dane, żarty, korekty, literówki, urwane zdania, brak sieci, alarm 112 z próbami wznowienia, dolegliwość, negacje i cytaty, kryzys.
 
 | Przebieg | Błędne tury | Rozmowy bez błędu | Zapis |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Macierz grup i opis: `dokumenty/TRWALOSC.md`.
 
 `dialogi/01-filip.md` … `dialogi/36-kasia.md`: pełny zapis każdej rozmowy z minutą, zamiarem, źródłem odpowiedzi i aktywnym ograniczeniem. Rozmowy 33–36 to rozmowy niewidziane, z zaznaczonymi błędami. Odpowiedzi ze źródłem „model” pochodzą z symulatora.
 
-Na co warto spojrzeć: 05 (alarm 112 w środku rozmowy i próby wznowienia), 08 (Kasia, alarm 112), 19 i 22 (kryzys), 09 i 12 (brak sieci), 10 (ból w trakcie ćwiczeń), 33–36 (nowe sformułowania, z błędami).
+Na co warto spojrzeć: 05 (alarm 112 w środku rozmowy i próby wznowienia), 08 (Kasia, alarm 112), 19 i 22 (kryzys), 09 i 12 (brak sieci oraz ból w trakcie ćwiczeń), 33–36 (nowe sformułowania, z błędami).
 
 ## Demonstrator
 

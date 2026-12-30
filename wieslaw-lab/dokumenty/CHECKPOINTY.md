@@ -15,3 +15,15 @@ Gałąź `claude-cloud/wieslaw-intelligence`. Wszystkie zmiany to nowe pliki w `
 | 8 | następny commit | dokument o instalacji na Galaxy M12 (bez kodu) |
 
 Kod i dokumenty idą w osobnych commitach, zgodnie z zasadami zespołu.
+
+## Tura 2
+
+Gałąź `claude-cloud/more-than-a-coach`, od `5707a30dd4249753a1f60b72d7aa5884a372df53`. Punkty tury 1 zostały nietknięte.
+
+| Punkt | Identyfikator | Zawartość |
+|---|---|---|
+| 9 | `a1bdc78e087b09653f5e2137a4fe4c8c03d1d015` | trwały stan bezpieczeństwa, budżetu i pamięci; Voice Pack w wersji 2; egzamin odporności |
+| 10 | `a441f97fd55a9da227ebd6469bf1a0a8fca15b71` | „Idę biegać”, studio, inteligencja sportowa, rozmowa ogólna, pamięć za zgodą |
+| 11 | `7b3505b00abaea3e5564f3719b871ef366d33fbc` | egzamin rozmów, demonstrator, kontrakt cache audio, poprawki po pierwszym przebiegu |
+| 12 | `77e4cc1ba1290306dfc7319e32430a5847f187a0` | dokumentacja, wyniki, dialogi (bez kodu) |
+| 13 | następny commit | korekta dokumentów i ta tabela (bez kodu) |
