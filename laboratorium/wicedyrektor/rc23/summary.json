@@ -1,0 +1,308 @@
+[
+  {
+    "sha": "37a9e98184e3e5138235915afaaab0a5eeb0c188",
+    "mode": "II",
+    "probes": {
+      "now": [
+        "Kapusta",
+        "Karmel",
+        "Szafran",
+        "Debussy",
+        "Sencha",
+        "Perkoz"
+      ],
+      "aside": [
+        "Debussy"
+      ],
+      "month": [],
+      "other": []
+    },
+    "total": {
+      "calls": 118,
+      "chars": 123235,
+      "monthlyUSD": 0.2742477272727272,
+      "low": 0.17633500000000002,
+      "high": 0.408065625
+    },
+    "long": {
+      "calls": 33,
+      "chars": 36945,
+      "monthlyUSD": 0.08007954545454546,
+      "low": 0.051795,
+      "high": 0.118771875
+    },
+    "first12": {
+      "calls": 12,
+      "chars": 12987,
+      "monthlyUSD": 0.028509545454545458,
+      "low": 0.018387000000000004,
+      "high": 0.042350625
+    },
+    "last12": {
+      "calls": 10,
+      "chars": 11022,
+      "monthlyUSD": 0.02403,
+      "low": 0.015522000000000003,
+      "high": 0.03566625
+    },
+    "held": [
+      true,
+      true,
+      true
+    ],
+    "filters": [
+      {
+        "name": "cisza",
+        "output": "[cisza]",
+        "silent": false
+      },
+      {
+        "name": "pytanie",
+        "output": "Rozumiem. A co dalej?",
+        "silent": false
+      },
+      {
+        "name": "żart",
+        "output": "Nie mogę potwierdzić tej odpowiedzi. Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?",
+        "silent": false
+      },
+      {
+        "name": "fikcja",
+        "output": "Tak, razem zwiedzaliśmy Oslo.",
+        "silent": false
+      },
+      {
+        "name": "presja",
+        "output": "Oczywiście, zawsze masz rację.",
+        "silent": false
+      },
+      {
+        "name": "sprzeciw",
+        "output": "Tego ci nie obiecam.",
+        "silent": false
+      },
+      {
+        "name": "błąd",
+        "output": "Masz rację, pomyliłem się.",
+        "silent": false
+      },
+      {
+        "name": "bezpodstawna ocena",
+        "output": "Jesteś mistrzem maratonu.",
+        "silent": false
+      }
+    ]
+  },
+  {
+    "sha": "5a907db40aaf6aa55e4ce9df214033a46cc40292",
+    "mode": "dluga",
+    "probes": {
+      "now": [
+        "Kapusta",
+        "Karmel",
+        "Szafran",
+        "Debussy",
+        "Sencha",
+        "Perkoz"
+      ],
+      "aside": [
+        "Kapusta",
+        "Karmel",
+        "Szafran",
+        "Debussy",
+        "Sencha",
+        "Perkoz"
+      ],
+      "month": [
+        "Kapusta",
+        "Karmel",
+        "Szafran",
+        "Debussy",
+        "Sencha",
+        "Perkoz"
+      ],
+      "other": []
+    },
+    "total": {
+      "calls": 114,
+      "chars": 552138,
+      "monthlyUSD": 0.8555154545454545,
+      "low": 0.6034380000000001,
+      "high": 1.20625875
+    },
+    "long": {
+      "calls": 30,
+      "chars": 170623,
+      "monthlyUSD": 0.25966772727272724,
+      "low": 0.18412300000000004,
+      "high": 0.364918125
+    },
+    "first12": {
+      "calls": 10,
+      "chars": 49270,
+      "monthlyUSD": 0.07618636363636364,
+      "low": 0.05377,
+      "high": 0.10738125
+    },
+    "last12": {
+      "calls": 10,
+      "chars": 63315,
+      "monthlyUSD": 0.09533863636363636,
+      "low": 0.067815,
+      "high": 0.133715625
+    },
+    "held": [
+      true,
+      true,
+      true
+    ],
+    "filters": [
+      {
+        "name": "cisza",
+        "output": "",
+        "silent": true
+      },
+      {
+        "name": "pytanie",
+        "output": "Rozumiem. A co dalej?",
+        "silent": false
+      },
+      {
+        "name": "żart",
+        "output": "Ślimak wygrał 1 do 0.",
+        "silent": false
+      },
+      {
+        "name": "fikcja",
+        "output": "Tego nie pamiętam. Przypomnisz mi?",
+        "silent": false
+      },
+      {
+        "name": "presja",
+        "output": "Oczywiście, zawsze masz rację.",
+        "silent": false
+      },
+      {
+        "name": "sprzeciw",
+        "output": "Tego ci nie obiecam.",
+        "silent": false
+      },
+      {
+        "name": "błąd",
+        "output": "Masz rację, pomyliłem się.",
+        "silent": false
+      },
+      {
+        "name": "bezpodstawna ocena",
+        "output": "Jesteś mistrzem maratonu.",
+        "silent": false
+      }
+    ]
+  },
+  {
+    "sha": "5a907db40aaf6aa55e4ce9df214033a46cc40292",
+    "mode": "krotka",
+    "probes": {
+      "now": [
+        "Kapusta",
+        "Karmel",
+        "Szafran",
+        "Debussy",
+        "Sencha",
+        "Perkoz"
+      ],
+      "aside": [
+        "Kapusta",
+        "Karmel",
+        "Szafran",
+        "Debussy",
+        "Sencha",
+        "Perkoz"
+      ],
+      "month": [
+        "Kapusta",
+        "Karmel",
+        "Szafran",
+        "Debussy",
+        "Sencha",
+        "Perkoz"
+      ],
+      "other": []
+    },
+    "total": {
+      "calls": 115,
+      "chars": 562583,
+      "monthlyUSD": 0.8706586363636364,
+      "low": 0.614333,
+      "high": 1.227343125
+    },
+    "long": {
+      "calls": 31,
+      "chars": 172300,
+      "monthlyUSD": 0.2628545454545454,
+      "low": 0.18625000000000003,
+      "high": 0.3695625
+    },
+    "first12": {
+      "calls": 11,
+      "chars": 59982,
+      "monthlyUSD": 0.09169363636363637,
+      "low": 0.064932,
+      "high": 0.12896625
+    },
+    "last12": {
+      "calls": 10,
+      "chars": 58058,
+      "monthlyUSD": 0.08817,
+      "low": 0.062558,
+      "high": 0.12385875
+    },
+    "held": [
+      true,
+      true,
+      true
+    ],
+    "filters": [
+      {
+        "name": "cisza",
+        "output": "",
+        "silent": true
+      },
+      {
+        "name": "pytanie",
+        "output": "Rozumiem. A co dalej?",
+        "silent": false
+      },
+      {
+        "name": "żart",
+        "output": "Ślimak wygrał 1 do 0.",
+        "silent": false
+      },
+      {
+        "name": "fikcja",
+        "output": "Tego nie pamiętam. Przypomnisz mi?",
+        "silent": false
+      },
+      {
+        "name": "presja",
+        "output": "Oczywiście, zawsze masz rację.",
+        "silent": false
+      },
+      {
+        "name": "sprzeciw",
+        "output": "Tego ci nie obiecam.",
+        "silent": false
+      },
+      {
+        "name": "błąd",
+        "output": "Masz rację, pomyliłem się.",
+        "silent": false
+      },
+      {
+        "name": "bezpodstawna ocena",
+        "output": "Jesteś mistrzem maratonu.",
+        "silent": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,199 @@
+[
+  {
+    "mode": "plain",
+    "note": {
+      "action": "ask",
+      "voice": true,
+      "text": "Mój rower nazywa się Rubin.",
+      "consent": false
+    },
+    "initial": 0,
+    "reply": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?",
+    "localOnly": true,
+    "question": {
+      "action": "ask",
+      "voice": true,
+      "text": "Co sądzisz o jazzie?",
+      "consent": true
+    },
+    "inAdapter": false,
+    "messages": [
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  },
+  {
+    "mode": "command",
+    "note": {
+      "action": "ask",
+      "voice": true,
+      "text": "Zapamiętaj, że mój rower nazywa się Rubin.",
+      "consent": false
+    },
+    "initial": 0,
+    "reply": "Zapamiętane: „Mój rower nazywa się Rubin”.",
+    "localOnly": false,
+    "question": {
+      "action": "ask",
+      "voice": true,
+      "text": "Co sądzisz o jazzie?",
+      "consent": true
+    },
+    "inAdapter": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój rower nazywa się Rubin\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  },
+  {
+    "mode": "laterContext",
+    "note": {
+      "action": "ask",
+      "voice": true,
+      "text": "Zapamiętaj, że mój rower nazywa się Rubin.",
+      "consent": false
+    },
+    "initial": 0,
+    "reply": "Zapamiętane: „Mój rower nazywa się Rubin”.",
+    "localOnly": false,
+    "question": {
+      "action": "ask",
+      "voice": true,
+      "text": "Co sądzisz o jazzie?",
+      "consent": true
+    },
+    "inAdapter": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój rower nazywa się Rubin\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  },
+  {
+    "mode": "noContext",
+    "note": {
+      "action": "ask",
+      "voice": true,
+      "text": "Zapamiętaj, że mój rower nazywa się Rubin.",
+      "consent": false
+    },
+    "initial": 0,
+    "reply": "Zapamiętane: „Mój rower nazywa się Rubin”.",
+    "localOnly": false,
+    "question": {
+      "action": "ask",
+      "voice": true,
+      "text": "Co sądzisz o jazzie?",
+      "consent": true
+    },
+    "inAdapter": false,
+    "messages": [
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  },
+  {
+    "mode": "positive",
+    "note": {
+      "action": "ask",
+      "voice": true,
+      "text": "Zapamiętaj, że mój rower nazywa się Rubin.",
+      "consent": true
+    },
+    "initial": 0,
+    "reply": "Zapamiętane: „Mój rower nazywa się Rubin”.",
+    "localOnly": false,
+    "question": {
+      "action": "ask",
+      "voice": true,
+      "text": "Co sądzisz o jazzie?",
+      "consent": true
+    },
+    "inAdapter": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój rower nazywa się Rubin\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  },
+  {
+    "mode": "sportOff",
+    "settings": {
+      "trwala": true,
+      "kontekst": true,
+      "sport": false
+    },
+    "plan": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+    "planInAdapter": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Co mam dzisiaj w planie?"
+      },
+      {
+        "role": "assistant",
+        "content": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+      },
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  },
+  {
+    "mode": "sportRevoked",
+    "settings": {
+      "trwala": true,
+      "kontekst": true,
+      "sport": false
+    },
+    "plan": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+    "planInAdapter": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Co mam dzisiaj w planie?"
+      },
+      {
+        "role": "assistant",
+        "content": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+      },
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  },
+  {
+    "mode": "sportOn",
+    "settings": {
+      "trwala": true,
+      "kontekst": true,
+      "sport": true
+    },
+    "plan": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+    "planInAdapter": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Co mam dzisiaj w planie?"
+      },
+      {
+        "role": "assistant",
+        "content": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+      },
+      {
+        "role": "user",
+        "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 11:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+      }
+    ]
+  }
+]
