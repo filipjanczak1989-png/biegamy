@@ -1,5 +1,6 @@
 // Statystyki sportowe dowolnego okresu: dzień, tydzień, miesiąc, sezon, rok albo własny zakres dat. Sumy i tempa liczą funkcje One
 // (rodzaje.mjs: pomiarTempa, forma.mjs: obciazenie, nauka.mjs: rozklad). Tempo okresu to suma czasów przez sumę dystansów, nigdy średnia temp.
+import {rozliczenie} from './plan.mjs'
 import {pomiarTempa,metryTreningu,czasTreningu,ruchTreningu,sekundyTreningu,grupaPlanu,czesciowo,zmierzonyRuch} from '../rodzaje.mjs'
 import {obciazenie} from '../forma.mjs'
 import {rozklad,zmianaProcent} from '../nauka.mjs'
@@ -48,7 +49,7 @@ export function podsumowanie(wpisy,od,koniec,{jednostki=[]}={}){
       rodzaj:r.stan==='policzone'?{sekundy:r.sekundy,procent:r.procent,biegow:r.biegow,bezRodzaju:r.bezRodzaju}:{sekundy:null,powod:powod(r)}},
     plan:j.length?{jednostek:j.length,minelo:minelo.length,wykonane:wyk.length,czesciowo:wyk.filter(czesciowo).length,niewykonane:j.filter(x=>x.stan==='niewykonany').length,zaplanowane:j.length-minelo.length,
       brakDanych:j.filter(x=>x.stan==='brak danych').length,realizacja:minelo.length?Math.round(wyk.length/minelo.length*100):null,
-      metryPlanu:suma(minelo.filter(x=>grupaPlanu(x.typ)==='bieg'),x=>x.cel?.metry),metryWykonane:suma(wyk.filter(x=>grupaPlanu(x.typ)==='bieg'),x=>x.wykonanie?.metry)}:null,
+      metryPlanu:suma(minelo.filter(x=>grupaPlanu(x.typ)==='bieg'),x=>x.cel?.metry),metryWykonane:suma(wyk.filter(x=>grupaPlanu(x.typ)==='bieg'),x=>x.wykonanie?.metry),rozliczenie:rozliczenie(jednostki,od,koniec)}:null,
     wiarygodnosc:{bezDystansu:t.pominiete.bezDystansu,bezCzasu:t.pominiete.bezCzasu,bezPomiaruRuchu:t.bezPomiaruRuchu.biegow,odrzucone:t.odrzucone.ile,postoje:t.postoje.stan,
       zrodla:Object.fromEntries(['gps','sprzet','recznie'].map(z=>[z,b.filter(x=>x.zrodlo===z).length]))}}
 }

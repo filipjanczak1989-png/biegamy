@@ -36,7 +36,12 @@
    "jednostka": "pkt/dzień"
   },
   "plan": {
-   "mediana": 96,
+   "mediana": 95.8,
+   "osob": 11,
+   "jednostka": "%"
+  },
+  "planDystans": {
+   "mediana": 97.1,
    "osob": 11,
    "jednostka": "%"
   }
@@ -183,10 +188,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": 100,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -195,7 +200,24 @@
     "liczbaBiegow": 9,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 101.6,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 9,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -324,10 +346,10 @@
     "powodBraku": "ostatni trening był ponad 14 dni temu"
    },
    "plan": {
-    "nazwa": "realizacja planu",
-    "wartosc": 86,
+    "nazwa": "realizacja jednostek",
+    "wartosc": 85.7,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -336,7 +358,24 @@
     "liczbaBiegow": 7,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 75.3,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 7,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -482,16 +521,33 @@
     "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": null,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": null,
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
      "do": "2026-12-20"
     },
-    "liczbaBiegow": 0,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": null,
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
     "kompletnosc": {
      "stan": "brak",
      "pokrycie": null
@@ -632,16 +688,33 @@
     "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": null,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": null,
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
      "do": "2026-12-20"
     },
-    "liczbaBiegow": 0,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": null,
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
     "kompletnosc": {
      "stan": "brak",
      "pokrycie": null
@@ -782,16 +855,33 @@
     "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": null,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": null,
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
      "do": "2026-12-20"
     },
-    "liczbaBiegow": 0,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": null,
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
     "kompletnosc": {
      "stan": "brak",
      "pokrycie": null
@@ -934,10 +1024,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": 100,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -946,7 +1036,24 @@
     "liczbaBiegow": 12,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 100.2,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 12,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -1081,10 +1188,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": 100,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -1093,7 +1200,24 @@
     "liczbaBiegow": 16,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 99.8,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -1228,16 +1352,33 @@
     "powodBraku": "ciągła historia jest krótsza niż 42 dni"
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": null,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": null,
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
      "do": "2026-12-20"
     },
-    "liczbaBiegow": 0,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": null,
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
     "kompletnosc": {
      "stan": "brak",
      "pokrycie": null
@@ -1375,10 +1516,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
-    "wartosc": 96,
+    "nazwa": "realizacja jednostek",
+    "wartosc": 95.8,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -1387,7 +1528,24 @@
     "liczbaBiegow": 24,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 95.3,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 24,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -1522,10 +1680,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": 100,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -1534,7 +1692,24 @@
     "liczbaBiegow": 12,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 100.2,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 12,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -1669,10 +1844,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
-    "wartosc": 88,
+    "nazwa": "realizacja jednostek",
+    "wartosc": 87.5,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -1681,7 +1856,24 @@
     "liczbaBiegow": 16,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 83.5,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -1816,10 +2008,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
+    "nazwa": "realizacja jednostek",
     "wartosc": 100,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -1828,7 +2020,24 @@
     "liczbaBiegow": 24,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 100.4,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 24,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -1963,10 +2172,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
-    "wartosc": 94,
+    "nazwa": "realizacja jednostek",
+    "wartosc": 93.8,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -1975,7 +2184,24 @@
     "liczbaBiegow": 16,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 95.2,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -2110,10 +2336,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
-    "wartosc": 96,
+    "nazwa": "realizacja jednostek",
+    "wartosc": 95.8,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -2122,7 +2348,24 @@
     "liczbaBiegow": 24,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 97.1,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 24,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },
@@ -2257,10 +2500,10 @@
     "powodBraku": null
    },
    "plan": {
-    "nazwa": "realizacja planu",
-    "wartosc": 83,
+    "nazwa": "realizacja jednostek",
+    "wartosc": 83.3,
     "jednostka": "%",
-    "zrodlo": "plan z rozliczeniem (One)",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
     "podstawa": null,
     "okres": {
      "od": "2026-11-23",
@@ -2269,7 +2512,24 @@
     "liczbaBiegow": 12,
     "kompletnosc": {
      "stan": "pełne",
-     "pokrycie": null
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "planDystans": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 84.9,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 12,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
     },
     "powodBraku": null
    },

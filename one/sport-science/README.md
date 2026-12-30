@@ -11,6 +11,8 @@ Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. Moduł laborato
 | `obciazenie.mjs` | Obciążenie krótko- i długoterminowe, świeżość, monotonia, zmiany objętości, regularność, bloki, przerwy, regeneracja wpisana przez zawodnika, sygnały. |
 | `wydolnosc.mjs` | Trend wydolności, tempo wobec tętna, dryf, ekonomia, długość kroku, tempo progowe, prognozy na 1, 3, 5, 10 km, półmaraton i maraton z przedziałem i odmową. |
 | `odcinki.mjs` | Interwały: każde powtórzenie i przerwa, cel, stabilność, pierwsze kontra ostatnie, tętno w przerwie, podobne jednostki, trening niedokończony. |
+| `plan.mjs` | Rozliczenie planu (RC XV): realizacja jednostek i realizacja dystansu osobno; czas odcinków, przerw i całego treningu osobno. |
+| `kontrakt-obliczen.mjs` | Kontrakt obliczeń dla Wiesława: wzór, jednostka, zaokrąglenie i odmowa każdej liczby. |
 | `trener.mjs` | Warsztat trenera (RC XIV): jeden trening dla wielu osób, ocena odcinków wobec planu, porównanie 2–4 osób, zestawienie grupy, progi indywidualne, stan danych. |
 | `intervals.mjs` | Adapter pól Intervals.icu (bez sieci, bez synchronizacji) i rekomendacje. |
 | `wieslaw.mjs` | Kontrakt dla Wiesława: siedem pytań, porty Cloud III, prezentacja sezonu. |
@@ -30,7 +32,7 @@ node one/sport-science/demo/serwer.mjs
 Adres: `http://127.0.0.1:8791/sport-science/demo/index.html`. Parametry: `z` (ola, marek, ewa, piotr), `karta`, `widok` (prosty, pelny), `skala`, `miara`, `sesja`, `prez`, `od`, `do`.
 
 ```bash
-node --test one/sport-science/sport-science.test.mjs one/sport-science/trener.test.mjs
+node --test one/sport-science/sport-science.test.mjs one/sport-science/trener.test.mjs one/sport-science/plan.test.mjs
 ```
 
 ```bash
@@ -43,6 +45,6 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 
 ## Stan
 
-- Testy: 30 (19 nauka, 11 trener). Egzamin własny: ponad 600 liczb zgodnych z kalkulatorem referencyjnym.
+- Testy: 37 (19 nauka, 11 trener, 7 plan i kontrakt obliczeń). Egzamin własny: ponad 600 liczb zgodnych z kalkulatorem referencyjnym.
 - Odbiór w przeglądarce: 193 sprawdzenia w emulacji (1366 × 584, 360 × 800, CPU ×6). To nie jest odbiór telefonu.
 - Ograniczenia i otwarte sprawy: `METODY.md` (ostatni rozdział) i `INTEGRACJA.md`.

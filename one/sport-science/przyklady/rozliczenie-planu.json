@@ -1,0 +1,254 @@
+{
+ "kontrakt": "biegamy-warsztat-trenera-v1 / biegamy-rozliczenie-planu-v1",
+ "rozliczenie": {
+  "kontrakt": "biegamy-rozliczenie-planu-v1",
+  "zrodlo": "biegamy-sport-science-v1",
+  "okres": {
+   "od": "2026-12-14",
+   "do": "2026-12-20"
+  },
+  "jednostki": {
+   "wszystkie": 4,
+   "minelo": 3,
+   "wykonane": 2,
+   "wTymNiepelnyDystans": 1,
+   "niewykonane": 1,
+   "brakDanych": 0,
+   "przedNami": 1,
+   "realizacja": {
+    "nazwa": "realizacja jednostek",
+    "wartosc": 66.7,
+    "jednostka": "%",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-12-14",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 3,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   }
+  },
+  "dystans": {
+   "plan": 23000,
+   "wykonano": 8000,
+   "jednostek": 3,
+   "bezCeluWMetrach": 0,
+   "bezPomiaruDystansu": 0,
+   "realizacja": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 34.8,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-12-14",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 3,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   }
+  },
+  "wiersze": [
+   {
+    "id": "a",
+    "data": "2026-12-14",
+    "typ": "Spokojny bieg",
+    "bieg": true,
+    "stan": "wykonany",
+    "dystans": {
+     "plan": 8000,
+     "wykonano": 5000,
+     "procent": 62.5
+    },
+    "czas": {
+     "plan": {
+      "odcinki": null,
+      "przerwy": null,
+      "calosc": {
+       "sekundy": null,
+       "zakres": null,
+       "powod": "jednostka nie ma zadanego czasu"
+      }
+     },
+     "wykonano": {
+      "calkowity": 1800,
+      "ruch": null
+     },
+     "procentCalosci": null
+    }
+   },
+   {
+    "id": "b",
+    "data": "2026-12-15",
+    "typ": "Interwały",
+    "bieg": true,
+    "stan": "wykonany",
+    "dystans": {
+     "plan": 3000,
+     "wykonano": 3000,
+     "procent": 100
+    },
+    "czas": {
+     "plan": {
+      "odcinki": {
+       "powtorzen": 3,
+       "metry": 3000,
+       "sekundy": null,
+       "zTempa": null,
+       "powod": "odcinki zadane w metrach bez tempa: ich czas zależy od biegu"
+      },
+      "przerwy": {
+       "ile": 2,
+       "sekundy": 120,
+       "metry": null,
+       "powod": null
+      },
+      "calosc": {
+       "sekundy": null,
+       "zakres": null,
+       "powod": "czasu całego treningu nie da się podać: odcinki są w metrach bez tempa"
+      }
+     },
+     "wykonano": {
+      "calkowity": 840,
+      "ruch": null
+     },
+     "procentCalosci": null
+    }
+   },
+   {
+    "id": "c",
+    "data": "2026-12-17",
+    "typ": "Długi bieg",
+    "bieg": true,
+    "stan": "niewykonany",
+    "dystans": {
+     "plan": 12000,
+     "wykonano": null,
+     "procent": null
+    },
+    "czas": {
+     "plan": {
+      "odcinki": null,
+      "przerwy": null,
+      "calosc": {
+       "sekundy": null,
+       "zakres": null,
+       "powod": "jednostka nie ma zadanego czasu"
+      }
+     },
+     "wykonano": {
+      "calkowity": null,
+      "ruch": null
+     },
+     "procentCalosci": null
+    }
+   },
+   {
+    "id": "d",
+    "data": "2026-12-19",
+    "typ": "Spokojny bieg",
+    "bieg": true,
+    "stan": "zaplanowany",
+    "dystans": {
+     "plan": 6000,
+     "wykonano": null,
+     "procent": null
+    },
+    "czas": {
+     "plan": {
+      "odcinki": null,
+      "przerwy": null,
+      "calosc": {
+       "sekundy": null,
+       "zakres": null,
+       "powod": "jednostka nie ma zadanego czasu"
+      }
+     },
+     "wykonano": {
+      "calkowity": null,
+      "ruch": null
+     },
+     "procentCalosci": null
+    }
+   }
+  ]
+ },
+ "czasyPlanu": {
+  "3 × 1000 m, przerwa 60 s": {
+   "odcinki": {
+    "powtorzen": 3,
+    "metry": 3000,
+    "sekundy": null,
+    "zTempa": null,
+    "powod": "odcinki zadane w metrach bez tempa: ich czas zależy od biegu"
+   },
+   "przerwy": {
+    "ile": 2,
+    "sekundy": 120,
+    "metry": null,
+    "powod": null
+   },
+   "calosc": {
+    "sekundy": null,
+    "zakres": null,
+    "powod": "czasu całego treningu nie da się podać: odcinki są w metrach bez tempa"
+   }
+  },
+  "3 × 1000 m w 3:50–4:00/km, przerwa 60 s": {
+   "odcinki": {
+    "powtorzen": 3,
+    "metry": 3000,
+    "sekundy": null,
+    "zTempa": {
+     "od": 690,
+     "do": 720
+    },
+    "powod": "odcinki zadane w metrach: czas wynika z zadanego tempa"
+   },
+   "przerwy": {
+    "ile": 2,
+    "sekundy": 120,
+    "metry": null,
+    "powod": null
+   },
+   "calosc": {
+    "sekundy": null,
+    "zakres": {
+     "od": 810,
+     "do": 840
+    },
+    "powod": "czas całego treningu to przedział z zadanego tempa plus przerwy"
+   }
+  },
+  "3 × 3 min, przerwa 60 s": {
+   "odcinki": {
+    "powtorzen": 3,
+    "metry": null,
+    "sekundy": 540,
+    "zTempa": null,
+    "powod": null
+   },
+   "przerwy": {
+    "ile": 2,
+    "sekundy": 120,
+    "metry": null,
+    "powod": null
+   },
+   "calosc": {
+    "sekundy": 660,
+    "zakres": null,
+    "powod": null
+   }
+  }
+ }
+}

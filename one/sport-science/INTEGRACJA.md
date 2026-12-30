@@ -37,12 +37,14 @@ const dane=centrum({zapisy,jednostki,treningi,regeneracja,odczucia,dzis})   // z
 6. **`interwaly.mjs` różni się między bazami** (tempo serii z czasu ruchu na bazie integratora). Moduł podaje `ruch = czas` w powtórzeniach, więc wynik jest ten sam na obu.
 7. **Wiesław (Cloud III):** cztery brakujące intencje i wersja 4 `daneOTempie`: `KONTRAKTY.md`.
 8. **Panel trenera (Astra II):** kontrakty i przykłady w `KONTRAKTY.md` i `przyklady/`. Zestawienie 100 osób: około 3 s, potrzebna pamięć podręczna.
+10. **`odcinki.mjs: rozpisz` i `wykonanie.mjs: cel` (RC XV).** Dla 3 × 1000 m z dwiema minutowymi przerwami `rozpisz` oddaje `sekundy: 120`, a `wykonanie` wpisuje to jako `cel.sekundy`. To suma przerw, nie czas treningu. `wykonanie` nie liczy z tego procentu (ma metry), ale każdy, kto czyta `cel.sekundy`, dostaje 2 minuty jako czas jednostki. Odtworzenie: `rozpisz([{rodzaj:'Interwał',metry:1000,powtorzenia:3,przerwa:0,postojSek:60,tempo:null}])`. Propozycja: w `rozpisz` rozdzielić `sekundyOdcinkow`, `sekundyPrzerw` i `sekundyCalosci` (to ostatnie `null`, gdy odcinki są w metrach); wzór w `plan.mjs: czasyPlanu`. Do tego czasu `plan.mjs` nie czyta `cel.sekundy` jednostki z odcinkami.
+11. **`wykonanie.mjs`: realizacja.** Procent metrów jednostki jest liczony dobrze (5 z 8 km = 62,5%). Brakuje sumy okresu: `plan.mjs: rozliczenie` oddaje osobno realizację jednostek i realizację dystansu.
 9. **`rodzaje.mjs: srodowisko`:** rozróżnienie bieg, zawody, bieżnia, stadion, spacer, World jest dziś tylko w tym module (`dziennik.mjs: srodowisko`); warto mieć je we wspólnym pliku.
 
 ## 5. Testy
 
 ```bash
-node --test one/sport-science/sport-science.test.mjs one/sport-science/trener.test.mjs
+node --test one/sport-science/sport-science.test.mjs one/sport-science/trener.test.mjs one/sport-science/plan.test.mjs
 ```
 
-Do listy testów CI (`testy.yml`) trzeba dopisać oba pliki; sam jej nie zmieniałem. Test wzorca uruchamia `python3`, a gdy go nie ma, zostaje porównanie z zapisanym `wzorzec.json`.
+Do listy testów CI (`testy.yml`) trzeba dopisać te pliki; sam jej nie zmieniałem. Test wzorca uruchamia `python3`, a gdy go nie ma, zostaje porównanie z zapisanym `wzorzec.json`.

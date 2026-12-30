@@ -154,5 +154,5 @@ test('przykłady dla Astry II i Cloud III są aktualne i mają kontrakt',()=>{
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(import.meta.dirname,'przyklady',nazwa),'utf8')),JSON.parse(JSON.stringify(tresc)),nazwa)
     assert.ok(JSON.stringify(tresc).includes(KONTRAKT_TRENERA)||nazwa.startsWith('wieslaw'),nazwa)
   }
-  assert.ok(Object.keys(p).length>=7)
+  assert.ok(Object.keys(p).length>=10)
 })

@@ -58,6 +58,13 @@ Każda liczba modułu jest faktem: `{nazwa, wartosc, jednostka, zrodlo, podstawa
 - Progi indywidualne: 10. i 90. percentyl własnych 12 pełnych tygodni z zapasem 10%; od 8 tygodni. Poniżej zostają progi ogólne One. Każdy sygnał niesie metodę, okres i wartości, z których powstał próg.
 - Stan danych: aktywny do 7 dni od ostatniego wpisu; synchronizacja nieaktualna po 48 h. Gdy synchronizacja stoi i po niej nie ma wpisów, wynik brzmi „nie wiadomo”, a nie „brak aktywności”.
 
+## 6a. Plan kontra wykonanie (RC XV)
+
+- Realizacja jednostek = jednostki wykonane ÷ jednostki, które minęły. Realizacja dystansu = metry wykonane ÷ metry zaplanowane w minionych jednostkach biegowych z celem w metrach. To dwa fakty: 5 km z planowanych 8 km to 100% jednostek i 62,5% dystansu.
+- Jednostka niewykonana wnosi 0 m. Jednostka wykonana bez zapisanego dystansu wypada z obu sum dystansu i obniża kompletność faktu. Wynik nie jest obcinany do 100%.
+- Czas planu ma trzy części: odcinki, przerwy, całość. Całość istnieje tylko wtedy, gdy każdy odcinek i każda przerwa są zadane w sekundach albo gdy jednostka ma zadane minuty. Przy odcinkach w metrach z tempem całość jest przedziałem; bez tempa jej nie ma. 3 × 1000 m z dwiema minutowymi przerwami: przerwy 120 s, całość nieznana.
+- Czas wykonania interwałów: czas odcinków (suma powtórzeń), czas przerw, czas całego treningu (czas zapisu, a bez niego suma zapisanych odcinków z rozgrzewką i schłodzeniem).
+
 ## 7. Egzamin własny
 
 - Zawodnicy: Ola (początkująca, 195 dni), Marek (zaawansowany, 413 dni, dwa sezony), Ewa (powrót po 5 tygodniach przerwy, 230 dni), Piotr (nieregularny, bez tętna, 215 dni).

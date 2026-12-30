@@ -36,7 +36,12 @@
    "jednostka": "pkt/dzień"
   },
   "plan": {
-   "mediana": 94,
+   "mediana": 93.8,
+   "osob": 75,
+   "jednostka": "%"
+  },
+  "planDystans": {
+   "mediana": 93.5,
    "osob": 75,
    "jednostka": "%"
   }
@@ -259,16 +264,33 @@
    "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
   },
   "plan": {
-   "nazwa": "realizacja planu",
+   "nazwa": "realizacja jednostek",
    "wartosc": null,
    "jednostka": "%",
-   "zrodlo": "plan z rozliczeniem (One)",
+   "zrodlo": null,
    "podstawa": null,
    "okres": {
     "od": "2026-11-23",
     "do": "2026-12-20"
    },
-   "liczbaBiegow": 0,
+   "liczbaBiegow": null,
+   "kompletnosc": {
+    "stan": "brak",
+    "pokrycie": null
+   },
+   "powodBraku": "brak planu w okresie"
+  },
+  "planDystans": {
+   "nazwa": "realizacja dystansu",
+   "wartosc": null,
+   "jednostka": "%",
+   "zrodlo": null,
+   "podstawa": null,
+   "okres": {
+    "od": "2026-11-23",
+    "do": "2026-12-20"
+   },
+   "liczbaBiegow": null,
    "kompletnosc": {
     "stan": "brak",
     "pokrycie": null

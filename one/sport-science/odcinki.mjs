@@ -40,7 +40,14 @@ export function analizaTreningu(trening,historia=[]){
   const F=(n,v,j,o={})=>fakt(n,v,j,{zrodlo:zr,okres,biegow:1,...o}),malo='mniej niż 2 powtórzenia z tempem (jest '+l.length+')'
   const pierwsze=l[0]??null,ostatnie=l.at(-1)??null,przerwy=a.powtorzenia.map(x=>x.przerwa).filter(Boolean),spadki=przerwy.map(x=>x.spadek).filter(x=>x!==null),minuty=przerwy.map(x=>x.spadekMinuta).filter(x=>x!==null),zTetnem=l.filter(x=>x.tetno)
   const sr=x=>x.reduce((n,y)=>n+y,0)/x.length
-  return {stan:a.stan,id:trening.id,dzien:trening.dzien,skad:a.skad,
+  // Trzy osobne czasy: odcinki pracy, przerwy między nimi i cały zapisany trening (z rozgrzewką i schłodzeniem). Żaden nie zastępuje drugiego.
+  const od=trening.odcinki??[],sek=r=>od.filter(x=>x.rodzaj===r).reduce((n,x)=>n+(x.czas??0),0),caly=trening.czas??od.reduce((n,x)=>n+(x.czas??0),0)
+  const czasy={odcinki:F('czas odcinków',sek('praca')||null,'s',{zrodlo:zr+': suma czasów powtórzeń, bez przerw',powod:'zapis nie ma odcinków pracy'}),
+    przerwy:F('czas przerw',przerwy.length?sek('przerwa'):null,'s',{zrodlo:zr+': suma czasów przerw między powtórzeniami',powod:'trening nie ma przerw w zapisie'}),
+    calosc:F('czas całego treningu',caly||null,'s',{zrodlo:trening.czas?'czas zapisu '+trening.id:zr+': suma wszystkich zapisanych odcinków z rozgrzewką i schłodzeniem',powod:'zapis nie ma czasu'}),
+    plan:trening.plan?{odcinki:trening.plan.sekundy?trening.plan.sekundy*trening.plan.powtorzen:null,przerwy:trening.plan.przerwa?trening.plan.przerwa*(trening.plan.powtorzen-1):null,calosc:null,
+      uwaga:'plan zadaje odcinki'+(trening.plan.sekundy?' w sekundach':' w metrach')+' i przerwy; czasu całego treningu plan nie podaje'}:null}
+  return {stan:a.stan,id:trening.id,dzien:trening.dzien,skad:a.skad,czasy,
     powtorzenia:a.powtorzenia.map(x=>({nr:x.nr,metry:x.metry,czas:x.czas,tempo:zaokr(x.tempo,1),wobecCelu:zaokr(x.wobecCelu,1),wobecPoprzedniego:zaokr(x.wobecPoprzedniego,1),tetno:x.tetno?Math.round(x.tetno.srednia):null,
       przerwa:x.przerwa?{czas:x.przerwa.czas,metry:x.przerwa.metry,spadek:x.przerwa.spadek,spadekMinuta:x.przerwa.spadekMinuta}:null})),
     tempo:F('tempo powtórzeń',jest?zaokr(a.tempo,1):null,'s/km',{podstawa:'ruch',powod:malo}),

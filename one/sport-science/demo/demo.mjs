@@ -37,7 +37,8 @@ function przeglad(p,c){
   kafel(k,'Tempo, 28 dni',d.tempoCalkowite,{opis:'łączny czas ÷ łączny dystans'})
   kafel(k,'Forma (42 dni)',o.dlugoterminowe,{opis:'średnie dzienne obciążenie'})
   kafel(k,'Świeżość',o.bilans,{opis:o.bilans.podstawa})
-  kafel(k,'Plan, 28 dni',liczba('plan',d.plan?.realizacja??null,'%',d.okres),{opis:d.plan?d.plan.wykonane+' z '+d.plan.minelo+' jednostek':null})
+  kafel(k,'Plan: jednostki, 28 dni',d.plan?d.plan.rozliczenie.jednostki.realizacja:liczba('plan',null,'%',d.okres),{opis:d.plan?d.plan.wykonane+' z '+d.plan.minelo+' jednostek':null})
+  kafel(k,'Plan: dystans, 28 dni',d.plan?d.plan.rozliczenie.dystans.realizacja:liczba('plan',null,'%',d.okres),{opis:d.plan&&d.plan.rozliczenie.dystans.plan!==null?km(d.plan.rozliczenie.dystans.wykonano)+' z '+km(d.plan.rozliczenie.dystans.plan)+' km':null})
   kafel(k,'Sezon',c.przeglad.sezon.dystans,{opis:zmianaProc(c.przeglad.wobecSezonu.dystans)??'od '+dzien(c.przeglad.sezon.okres.od)})
   wyjasnij(p,'Forma to średnie obciążenie z ostatnich sześciu tygodni: rośnie, gdy trenujesz regularnie. Świeżość mówi, czy ostatni tydzień był cięższy niż zwykle (wartość ujemna) czy lżejszy (dodatnia). To opis treningu, a nie ocena zdrowia.')
   const tyg=c.statystyki.tydzien
@@ -74,7 +75,10 @@ function okresSzczegoly(p,s,por){
   else el(b,'p','Strefy tętna: brak ('+s.strefy.tetno.powod+').','sc-stan')
   if(s.strefy.rodzaj.sekundy){const r=s.strefy.rodzaj;tabela(b,['Według rodzaju treningu','Czas','Udział'],[['Lekko',zegar(r.sekundy.lekko),r.procent.lekko+'%'],['Średnio',zegar(r.sekundy.srednio),r.procent.srednio+'%'],['Mocno',zegar(r.sekundy.mocno),r.procent.mocno+'%']])}
   else el(b,'p','Podział według rodzaju treningu: brak ('+s.strefy.rodzaj.powod+').','sc-stan sc-pelny')
-  if(s.plan){el(p,'h3','Plan kontra wykonanie');tabela(p,['Jednostki','Wykonane','W tym częściowo','Niewykonane','Przed nami','Realizacja','Kilometry: plan','wykonane'],[[s.plan.jednostek,s.plan.wykonane,s.plan.czesciowo,s.plan.niewykonane,s.plan.zaplanowane,s.plan.realizacja===null?'—':s.plan.realizacja+'%',km(s.plan.metryPlanu)+' km',km(s.plan.metryWykonane)+' km']])}
+  if(s.plan){const R=s.plan.rozliczenie,pr=f=>f.wartosc===null?'—':pl(f.wartosc,1)+'%';el(p,'h3','Plan kontra wykonanie')
+    tabela(p,['Jednostki, które minęły','Wykonane','W tym z niepełnym dystansem','Niewykonane','Przed nami','Realizacja jednostek'],[[R.jednostki.minelo,R.jednostki.wykonane,R.jednostki.wTymNiepelnyDystans,R.jednostki.niewykonane,R.jednostki.przedNami,pr(R.jednostki.realizacja)]])
+    tabela(p,['Kilometry w planie','Kilometry wykonane','Realizacja dystansu','Jednostki bez celu w metrach'],[[R.dystans.plan===null?'—':km(R.dystans.plan)+' km',R.dystans.wykonano===null?'—':km(R.dystans.wykonano)+' km',pr(R.dystans.realizacja),R.dystans.bezCeluWMetrach]])
+    el(p,'p','To dwie różne liczby: 5 km z planowanych 8 km to jedna wykonana jednostka i 62,5% dystansu.','sc-wyjasnienie')}
   else el(p,'p','Plan kontra wykonanie: w tym okresie nie ma planu.','sc-stan')
 }
 function statystyki(p,c){

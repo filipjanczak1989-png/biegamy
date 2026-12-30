@@ -843,7 +843,7 @@
    "o": ""
   },
   {
-   "n": "przegląd: siedem kafli i wykres tygodni",
+   "n": "przegląd: osiem kafli (plan osobno: jednostki i dystans) i wykres tygodni",
    "w": true,
    "o": ""
   },
@@ -960,7 +960,7 @@
   {
    "n": "emulacja słabego telefonu (CPU ×6): start poniżej 4 s, zmiana karty poniżej 1,5 s",
    "w": true,
-   "o": "start 546 ms, karta 354 ms"
+   "o": "start 616 ms, karta 337 ms"
   },
   {
    "n": "konsola bez błędów",

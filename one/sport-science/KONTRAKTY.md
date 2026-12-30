@@ -33,10 +33,22 @@ const d=daneDlaWieslawa({zapisy,jednostki,treningi,regeneracja,odczucia,dzis})
 | Czy moja forma rośnie? | `seria` (forma dzień po dniu), `tempoSpokojnych` (miesiące) |
 | Dlaczego dzisiaj biegło mi się gorzej? | `bieg`, `czynniki:[{kod,…liczby}]`, `nieZnamy`, `zastrzezenie` |
 | Jak zmieniło się moje tempo przez trzy miesiące? | `seria` (trzy okna po 30 dni na jednej podstawie), `uwaga` |
-| Czy realizuję plan? | `niewykonane` |
-| Jak wykonałem wczorajsze interwały? | `trening.wczoraj` (false: ostatni trening, nie wczorajszy), `powtorzenia`, `plan`, `podobne`, `odcinki`, `poprzedniTakiSam` |
+| Czy realizuję plan? | po dwa fakty na okres (jednostki, dystans), `rozliczenie`, `niepelne`, `niewykonane` |
+| Jak wykonałem wczorajsze interwały? | `trening.wczoraj` (false: ostatni trening, nie wczorajszy), `powtorzenia`, `plan`, `czasPlanu`, `podobne`, `odcinki`, `poprzedniTakiSam` |
 | Na jaki wynik mogę obecnie liczyć? | `dystanse` (wynik, ograniczenia), `strefyTempa`, `zastrzezenie` |
 | Pokaż mi prezentację mojego sezonu | `prezentacja` w kształcie `wieslaw-prezentacja-v1`, `narracja:null` |
+
+### Kontrakt obliczeń: `biegamy-obliczenia-wieslaw-v1`
+
+`kontrakt-obliczen.mjs: kontraktObliczen()` (przykład: `przyklady/wieslaw-kontrakt-obliczen.json`). Dla każdej liczby: których faktów dotyczy, wzór słowami, jednostka, zaokrąglenie, kiedy liczby nie ma i czego liczba nie znaczy. `obliczenie(fakt)` zwraca wpis dla faktu. Test pilnuje, że każdy fakt oddawany Wiesławowi ma wpis.
+
+Zasady dla rozmowy:
+
+1. Wiesław nie liczy i nie zaokrągla ponownie: mówi wartość faktu w jego jednostce.
+2. Fakt bez wartości ma powód braku i ten powód jest odpowiedzią.
+3. Przy kompletności częściowej trzeba powiedzieć, z jakiej części danych jest liczba.
+4. Realizacja jednostek i realizacja dystansu to dwie liczby (`biegamy-rozliczenie-planu-v1`, `plan.mjs: rozliczenie`, przykład `rozliczenie-planu.json`). 5 km z 8 km to 62,5% dystansu.
+5. Czas odcinków, czas przerw i czas całego treningu to trzy liczby (`czasy` w analizie interwałów, `czasPlanu` w pytaniu o interwały). Suma przerw nigdy nie jest czasem treningu.
 
 Podział pracy: liczby, kody czynników i powody braku są tu. Zdania, ton i interpretację pisze Wiesław. `czynniki` to zbieżność liczb, nie przyczyna. `regeneracja` i `odczucia` przekazuje wołający tylko przy zgodzie na AI na danych o zdrowiu; bez nich w kontrakcie ich nie ma.
 

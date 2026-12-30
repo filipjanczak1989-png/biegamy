@@ -152,15 +152,15 @@ export function progiMonitorowania({zapisy,jednostki=[],dzis,ustawienia={}}){
 // Jeden wiersz zawodnika: te same okna i te same definicje dla każdego. Zawodnik wchodzi tu tylko wtedy, gdy trener ma do niego dostęp (rozstrzyga One).
 export function wierszZawodnika({id,nazwa=null,zapisy,jednostki=[],synchronizacja=null,dzis,teraz}){
   const w=aktywne(zapisy).wpisy,p=podsumowanie(w,dodaj(dzis,-27),dzis,{jednostki}),wcz=podsumowanie(w,dodaj(dzis,-55),dodaj(dzis,-28)),o=obciazenieIRegeneracja({wpisy:w,jednostki,dzis}),t=trendWydolnosci(w,dzis),m=progiMonitorowania({zapisy,jednostki,dzis}),s=stanDanych({zapisy,synchronizacja,dzis,teraz})
-  const okres=p.okres,plan=fakt('realizacja planu',p.plan?.realizacja??null,'%',{zrodlo:'plan z rozliczeniem (One)',okres,biegow:p.plan?.minelo??0,powod:p.plan?'żadna jednostka jeszcze nie minęła':'brak planu w okresie'})
+  const okres=p.okres,plan=p.plan?p.plan.rozliczenie.jednostki.realizacja:fakt('realizacja jednostek',null,'%',{okres,powod:'brak planu w okresie'})
   const spok=t.tempoSpokojnych.miesiace.filter(x=>!x.trwa&&x.tempo!==null).at(-1)??null
   return {id,nazwa,stanDanych:s.wniosek,ostatniTrening:s.aktywnosc.ostatni,dniOdTreningu:s.aktywnosc.dni,
     dystans:p.dystans,zmianaDystansu:fakt('zmiana dystansu',p.dystans.wartosc!==null&&wcz.dystans.wartosc>0?Math.round((p.dystans.wartosc/wcz.dystans.wartosc-1)*100):null,'%',{zrodlo:'dziennik One',okres,powod:'brak dystansu w jednym z okresów'}),
-    biegow:p.biegow,dniAktywnych:p.dniAktywnych,obciazenie:p.obciazenie,forma:o.dlugoterminowe,swiezosc:o.bilans,plan,
+    biegow:p.biegow,dniAktywnych:p.dniAktywnych,obciazenie:p.obciazenie,forma:o.dlugoterminowe,swiezosc:o.bilans,plan,planDystans:p.plan?p.plan.rozliczenie.dystans.realizacja:fakt('realizacja dystansu',null,'%',{okres,powod:'brak planu w okresie'}),
     tempoSpokojnych:fakt('tempo spokojnych biegów',spok?.tempo??null,'s/km',{zrodlo:'nauka-okresow.mjs (One)',okres:spok?{od:spok.od,do:spok.do}:null,podstawa:spok?.podstawa??null,biegow:spok?.biegow??0,powod:'mniej niż 3 spokojne biegi w ostatnim pełnym miesiącu'}),
     wydolnosc:t.efektywnosc,sygnaly:m.sygnaly.map(x=>({kod:x.kod,rodzajProgu:x.rodzajProgu})),progi:m.stan}
 }
-const POLA=['dystans','zmianaDystansu','obciazenie','forma','swiezosc','plan','tempoSpokojnych','wydolnosc']
+const POLA=['dystans','zmianaDystansu','obciazenie','forma','swiezosc','plan','planDystans','tempoSpokojnych','wydolnosc']
 export function porownanieZawodnikow(zawodnicy,dzis){
   if(zawodnicy.length<2||zawodnicy.length>4)return {kontrakt:KONTRAKT_TRENERA,rodzaj:'porownanie',stan:'zła liczba zawodników',powod:'porównanie obejmuje od 2 do 4 osób, podano '+zawodnicy.length}
   const w=zawodnicy.map(z=>wierszZawodnika({...z,dzis})),podstawy=new Set(w.map(x=>x.tempoSpokojnych.podstawa).filter(Boolean))
@@ -174,7 +174,7 @@ export function zestawienieGrupy(zawodnicy,dzis,{teraz}={}){
   const w=zawodnicy.map(z=>wierszZawodnika({...z,dzis,teraz})),stany=Object.fromEntries(['dane kompletne','brak pomiarów','brak aktywności','nieaktualna synchronizacja'].map(s=>[s,w.filter(x=>x.stanDanych===s).length]))
   const med=(pole,n=0)=>{const v=w.map(x=>x[pole].wartosc).filter(x=>x!==null);return {mediana:zaokr(mediana(v),n),osob:v.length,jednostka:w[0]?.[pole].jednostka??null}}
   return {kontrakt:KONTRAKT_TRENERA,rodzaj:'zestawienie-grupy',zrodlo:WERSJA,dzis,osob:w.length,okres:{od:dodaj(dzis,-27),do:dzis},stany,
-    mediany:{dystans:med('dystans'),obciazenie:med('obciazenie'),forma:med('forma',1),swiezosc:med('swiezosc',1),plan:med('plan')},
+    mediany:{dystans:med('dystans'),obciazenie:med('obciazenie'),forma:med('forma',1),swiezosc:med('swiezosc',1),plan:med('plan',1),planDystans:med('planDystans',1)},
     zSygnalem:w.filter(x=>x.sygnaly.length).length,sygnaly:Object.entries(Object.groupBy(w.flatMap(x=>x.sygnaly.map(s=>({...s,id:x.id}))),s=>s.kod)).map(([kod,l])=>({kod,osob:l.length,rodzajProgu:l[0].rodzajProgu,kto:l.map(s=>s.id)})).sort((a,b)=>b.osob-a.osob),
     // Kolejność do przeglądu: najpierw osoby, o których nic nie wiadomo albo które zamilkły, potem sygnały, na końcu reszta alfabetycznie.
     wiersze:w.sort((a,b)=>({'nieaktualna synchronizacja':0,'brak aktywności':1,'brak pomiarów':3,'dane kompletne':3})[a.stanDanych]-({'nieaktualna synchronizacja':0,'brak aktywności':1,'brak pomiarów':3,'dane kompletne':3})[b.stanDanych]||b.sygnaly.length-a.sygnaly.length||String(a.nazwa??a.id).localeCompare(String(b.nazwa??b.id),'pl'))}

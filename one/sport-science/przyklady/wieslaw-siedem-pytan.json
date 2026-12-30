@@ -788,10 +788,10 @@
    "stan": "gotowe",
    "fakty": [
     {
-     "nazwa": "realizacja planu: bieżący tydzień",
+     "nazwa": "realizacja jednostek: bieżący tydzień",
      "wartosc": 100,
      "jednostka": "%",
-     "zrodlo": "plan z rozliczeniem (wykonanie.mjs, One)",
+     "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
      "podstawa": null,
      "okres": {
       "od": "2026-12-14",
@@ -802,21 +802,30 @@
       "stan": "pełne",
       "pokrycie": 1
      },
-     "powodBraku": null,
-     "zmiana": {
-      "wykonane": 6,
-      "minelo": 6,
-      "czesciowo": 0,
-      "niewykonane": 0,
-      "metryPlanu": 80400,
-      "metryWykonane": 82489
-     }
+     "powodBraku": null
     },
     {
-     "nazwa": "realizacja planu: poprzedni tydzień",
+     "nazwa": "realizacja dystansu: bieżący tydzień",
+     "wartosc": 102.6,
+     "jednostka": "%",
+     "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-14",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 6,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "realizacja jednostek: poprzedni tydzień",
      "wartosc": 100,
      "jednostka": "%",
-     "zrodlo": "plan z rozliczeniem (wykonanie.mjs, One)",
+     "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
      "podstawa": null,
      "okres": {
       "od": "2026-12-07",
@@ -827,21 +836,30 @@
       "stan": "pełne",
       "pokrycie": 1
      },
-     "powodBraku": null,
-     "zmiana": {
-      "wykonane": 6,
-      "minelo": 6,
-      "czesciowo": 0,
-      "niewykonane": 0,
-      "metryPlanu": 80200,
-      "metryWykonane": 79048
-     }
+     "powodBraku": null
     },
     {
-     "nazwa": "realizacja planu: ostatnie 28 dni",
-     "wartosc": 96,
+     "nazwa": "realizacja dystansu: poprzedni tydzień",
+     "wartosc": 98.6,
      "jednostka": "%",
-     "zrodlo": "plan z rozliczeniem (wykonanie.mjs, One)",
+     "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-07",
+      "do": "2026-12-13"
+     },
+     "liczbaBiegow": 6,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "realizacja jednostek: ostatnie 28 dni",
+     "wartosc": 95.8,
+     "jednostka": "%",
+     "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
      "podstawa": null,
      "okres": {
       "od": "2026-11-23",
@@ -852,18 +870,156 @@
       "stan": "pełne",
       "pokrycie": 1
      },
-     "powodBraku": null,
-     "zmiana": {
-      "wykonane": 23,
-      "minelo": 24,
-      "czesciowo": 0,
-      "niewykonane": 1,
-      "metryPlanu": 300600,
-      "metryWykonane": 283341
-     }
+     "powodBraku": null
+    },
+    {
+     "nazwa": "realizacja dystansu: ostatnie 28 dni",
+     "wartosc": 94.3,
+     "jednostka": "%",
+     "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-23",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 24,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
     }
    ],
    "brakujace": [],
+   "rozliczenie": [
+    {
+     "nazwa": "bieżący tydzień",
+     "okres": {
+      "od": "2026-12-14",
+      "do": "2026-12-20"
+     },
+     "jednostki": {
+      "wszystkie": 6,
+      "minelo": 6,
+      "wykonane": 6,
+      "wTymNiepelnyDystans": 0,
+      "niewykonane": 0,
+      "brakDanych": 0,
+      "przedNami": 0
+     },
+     "dystans": {
+      "plan": 80400,
+      "wykonano": 82489,
+      "jednostek": 6,
+      "bezCeluWMetrach": 0,
+      "bezPomiaruDystansu": 0
+     }
+    },
+    {
+     "nazwa": "poprzedni tydzień",
+     "okres": {
+      "od": "2026-12-07",
+      "do": "2026-12-13"
+     },
+     "jednostki": {
+      "wszystkie": 6,
+      "minelo": 6,
+      "wykonane": 6,
+      "wTymNiepelnyDystans": 3,
+      "niewykonane": 0,
+      "brakDanych": 0,
+      "przedNami": 0
+     },
+     "dystans": {
+      "plan": 80200,
+      "wykonano": 79048,
+      "jednostek": 6,
+      "bezCeluWMetrach": 0,
+      "bezPomiaruDystansu": 0
+     }
+    },
+    {
+     "nazwa": "ostatnie 28 dni",
+     "okres": {
+      "od": "2026-11-23",
+      "do": "2026-12-20"
+     },
+     "jednostki": {
+      "wszystkie": 24,
+      "minelo": 24,
+      "wykonane": 23,
+      "wTymNiepelnyDystans": 8,
+      "niewykonane": 1,
+      "brakDanych": 0,
+      "przedNami": 0
+     },
+     "dystans": {
+      "plan": 300600,
+      "wykonano": 283341,
+      "jednostek": 24,
+      "bezCeluWMetrach": 0,
+      "bezPomiaruDystansu": 0
+     }
+    }
+   ],
+   "niepelne": [
+    {
+     "data": "2026-11-28",
+     "typ": "Spokojny bieg",
+     "plan": 7500,
+     "wykonano": 7434,
+     "procent": 99.1
+    },
+    {
+     "data": "2026-11-30",
+     "typ": "Spokojny bieg",
+     "plan": 11100,
+     "wykonano": 10814,
+     "procent": 97.4
+    },
+    {
+     "data": "2026-12-01",
+     "typ": "Interwały",
+     "plan": 13300,
+     "wykonano": 13236,
+     "procent": 99.5
+    },
+    {
+     "data": "2026-12-05",
+     "typ": "Spokojny bieg",
+     "plan": 10000,
+     "wykonano": 9637,
+     "procent": 96.4
+    },
+    {
+     "data": "2026-12-06",
+     "typ": "Długi bieg",
+     "plan": 24500,
+     "wykonano": 24166,
+     "procent": 98.6
+    },
+    {
+     "data": "2026-12-07",
+     "typ": "Spokojny bieg",
+     "plan": 11100,
+     "wykonano": 10977,
+     "procent": 98.9
+    },
+    {
+     "data": "2026-12-12",
+     "typ": "Spokojny bieg",
+     "plan": 10000,
+     "wykonano": 9863,
+     "procent": 98.6
+    },
+    {
+     "data": "2026-12-13",
+     "typ": "Długi bieg",
+     "plan": 24500,
+     "wykonano": 23526,
+     "procent": 96
+    }
+   ],
    "niewykonane": [
     {
      "data": "2026-11-29",
@@ -972,6 +1128,57 @@
      "kompletnosc": {
       "stan": "pełne",
       "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "czas odcinków",
+     "wartosc": 860.1,
+     "jednostka": "s",
+     "zrodlo": "odcinki zapisu biegamy/325: suma czasów powtórzeń, bez przerw",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "czas przerw",
+     "wartosc": 675,
+     "jednostka": "s",
+     "zrodlo": "odcinki zapisu biegamy/325: suma czasów przerw między powtórzeniami",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "czas całego treningu",
+     "wartosc": 2815.1000000000004,
+     "jednostka": "s",
+     "zrodlo": "odcinki zapisu biegamy/325: suma wszystkich zapisanych odcinków z rozgrzewką i schłodzeniem",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
      },
      "powodBraku": null
     },
@@ -1232,6 +1439,12 @@
       "przerwa": null
      }
     ]
+   },
+   "czasPlanu": {
+    "odcinki": null,
+    "przerwy": 675,
+    "calosc": null,
+    "uwaga": "plan zadaje odcinki w metrach i przerwy; czasu całego treningu plan nie podaje"
    },
    "podobne": [
     {

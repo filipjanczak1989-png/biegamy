@@ -23,7 +23,7 @@ for(const [nazwa,vp] of [['komputer',{width:1366,height:584}],['telefon',{width:
 }
 // Treść.
 let p=await strona({width:1366,height:900},'?z=marek&karta=przeglad')
-ok('przegląd: siedem kafli i wykres tygodni',await p.locator('.sc-kafel').count()===7&&await p.locator('figure.sig-wykres').count()===1)
+ok('przegląd: osiem kafli (plan osobno: jednostki i dystans) i wykres tygodni',await p.locator('.sc-kafel').count()===8&&await p.locator('figure.sig-wykres').count()===1)
 ok('tryb prosty chowa wskaźniki zaawansowane',await p.evaluate(()=>document.getElementById('demo').dataset.widok==='prosty'))
 await p.getByRole('tab',{name:'Obciążenie'}).click();await p.waitForSelector('#demo[data-gotowe="1"]')
 ok('obciążenie prosto: monotonia ukryta',!(await p.locator('.sc-kafel.sc-pelny').first().isVisible()))
