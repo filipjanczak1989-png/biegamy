@@ -52,3 +52,10 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 ## Jednostki odcinka (RC XVII-03–05)
 
 `jednostki.mjs`: mile, prędkości, bieżnia, tempo na 100 m i okrążenie, okrążenia, złe jednostki i dokładna prezentacja dystansu, liczone przez port obliczeń One. Kontrakt, propozycja łatki i wyniki prób: `KONTRAKT-JEDNOSTKI.md`.
+
+## 1.4.5 Every Number Matters
+
+- `jednostki.mjs`: doszły `przeliczenie` (tempo z czasu, mile, kilometry, prędkości; bez danych osoby) i `tempoTreningu` (trening z niepełnym pomiarem).
+- `odbior/macierz-rc17.mjs`: niezależna macierz 68 przypadków granicznych; `odbior/przebieg-rc17.mjs` puszcza ją przez rozmowę na wskazanej kopii wydania.
+- `odbior/niepelne-rc17.mjs`, `odbior/brak-lap.mjs`: próby niepełnych pomiarów i pliku FIT bez LAP.
+- `RAPORT-1.4.5-EVERY-NUMBER-MATTERS.md`: BEFORE/AFTER. `REKOMENDACJA-BRAK-LAP.md`: rekomendacja dla integratora.

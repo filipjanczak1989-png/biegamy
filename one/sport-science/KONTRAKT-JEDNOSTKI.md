@@ -72,6 +72,29 @@ Wymaga katalogu `one/sport-science/` z plikiem `jednostki.mjs` (plik nie ma impo
 
 Uruchomienie rozmowy: `KOPIA=<katalog wydania z łatką> node --test one/sport-science/odbior/rozmowa-rc17.mjs`.
 
+## Rozszerzenie 1.4.5 (Every Number Matters)
+
+Kontrakt zostaje `biegamy-jednostki-odcinka-v1`: doszły dwie funkcje i jeden powód pytania, nic nie zmieniło znaczenia.
+
+| Funkcja | Co robi | Czego nie czyta |
+|---|---|---|
+| `przeliczenie(tekst,{port})` | Tempo z dystansu i czasu („5 mil w 40:00”, „4257 m w 21:17”), tempo i prędkość w innych jednostkach („12 km/h to jakie tempo?”), dystans w innych jednostkach („5 mil to ile kilometrów?”). Zwraca `policzone` ze zdaniem, `dopytaj` z powodem albo `null`. | Wątku, ostatniego treningu, planu, rekordów. Funkcja ma jeden argument z tekstem i nie przyjmuje danych osoby. |
+| `tempoTreningu({metry,czas,ruch},{port})` | Tempo całkowite i tempo w ruchu jednego treningu. Stan `pełny`, `niepełny` albo `brak`, lista `braki` z nazwanym powodem, zdanie. Brak liczby to `null`, nigdy zero ani kopia drugiego tempa. | Niczego poza trzema liczbami. |
+
+Nowy powód pytania: `czas`, gdy czas trwania ma minuty albo sekundy powyżej 59 („1:75”, „46:75”, „3:75:00”). Wydanie 1.4.4 przelicza taki zapis po cichu (1:75 jako 2:15).
+
+`przeliczenie` zwraca `null`, czyli oddaje pytanie dotychczasowym regułom One, gdy:
+
+- dystans jest w metrach albo kilometrach, mieści się w jednym miejscu po przecinku i czas jest poprawny („10 km w 46:40” liczy dalej reguła `samoTempo`);
+- w zdaniu pada słowo o własnym biegu, planie albo zapisie („wczoraj”, „ostatni”, „rekord”, „przebiegłem”, „plan”, „dodaj”; pełna lista w `NIE_O_ODCINKU`);
+- dystans tylko pada w zdaniu, bez pytania o przeliczenie („opowiedz mi coś o maratonie”).
+
+`odcinekObcy` zwraca `undefined`, gdy pytanie jest przeliczeniem, więc przeliczenie nie zapisuje się w wątku i nie zmienia poprzedniego odcinka.
+
+Łatka urosła o jedną regułę w `one/czeslaw/rachunek.mjs`: `przelicz` stoi pierwsza w `REGULY`, przed `czasOdcinka`. Macierz, BEFORE/AFTER i tabela niepełnych pomiarów: `RAPORT-1.4.5-EVERY-NUMBER-MATTERS.md`. Brak LAP w FIT: `REKOMENDACJA-BRAK-LAP.md`.
+
+Do decyzji Cloud III: brzmienie dziewięciu zdań z pytaniem (`PYTANIA` w module) i zdań wyniku; kolejność reguły `przelicz` względem reguł bezpieczeństwa (w próbach idzie po nich, bo `rachunek` jest wołany z `wprost.mjs`, a tego nie zmieniałem).
+
 ### Czego nie zrobiłem
 
 - Pełnej regresji One na kopii z łatką (tylko pliki Wiesława).

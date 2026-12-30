@@ -12,14 +12,14 @@ index d2fb9a7a..447442ea 100644
      const adres=kolejka.pop()
      if(czyste.has(adres))continue
 diff --git a/one/czeslaw/rachunek.mjs b/one/czeslaw/rachunek.mjs
-index 72200119..454aa0d9 100644
+index 72200119..d9ffcfe1 100644
 --- a/one/czeslaw/rachunek.mjs
 +++ b/one/czeslaw/rachunek.mjs
 @@ -5,6 +5,7 @@ import {km,czas,dni,przesun,dataSlowami} from './lokalne.mjs'
  import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
  import {dzienZTekstu} from './jezyk.mjs'
  import {DYSTANS,odcinekZ} from './watek.mjs'
-+import {dystansSlowem} from '../sport-science/jednostki.mjs'
++import {dystansSlowem,przeliczenie} from '../sport-science/jednostki.mjs'
  
  const lok=tresc=>({tresc,zrodlo:'lokalna'}),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
  const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c),biegow=n=>ile(n,'bieg','biegi','biegów')
@@ -45,6 +45,20 @@ index 72200119..454aa0d9 100644
  }
  // 1. „45 minut na 8 km, ile to min/km?”, „Jakie tempo na dychę w 45 minut?”. Działa bez danych osoby.
  function samoTempo(t){
+@@ -245,7 +247,12 @@ async function konflikt(t,daj){
+   const i=l.findIndex((x,n)=>n&&x.dzien===l[n-1].dzien&&min(x.godzina)-min(l[n-1].godzina)<60)
+   return lok(i>0?'Blisko siebie: '+[l[i-1],l[i]].map(x=>x.nazwa+' o '+x.godzina).join(' i ')+', '+l[i].dzien+'.':'Nie widzę konfliktu w tym tygodniu. '+(l.length?'Z godziną masz zapisane: '+l.map(x=>x.nazwa+' '+x.dzien+' '+x.godzina).join(', ')+'.':'Nie masz w nim nic z godziną.'))
+ }
+-const REGULY=[czasOdcinka,samoTempo,tempoNaStart,twierdzenie,rekord,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
++// Przeliczenie jednostek i tempo z czasu podanego w pytaniu: liczby podał człowiek, danych osoby i wątku tu nie ma.
++function przelicz(t){
++  const p=przeliczenie(t,{port:portObliczen})
++  return p?p.stan==='dopytaj'?{...lok(p.zdanie),dopytanie:true}:lok(p.zdanie):null
++}
++const REGULY=[przelicz,czasOdcinka,samoTempo,tempoNaStart,twierdzenie,rekord,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
+ export async function rachunek(t,daj){
+   for(const r of REGULY){const w=await r(t,daj);if(w)return w}
+   return null
 diff --git a/one/czeslaw/watek.mjs b/one/czeslaw/watek.mjs
 index 585ce97a..21347a17 100644
 --- a/one/czeslaw/watek.mjs

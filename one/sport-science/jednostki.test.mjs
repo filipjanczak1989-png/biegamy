@@ -1,7 +1,7 @@
 // Próby jednostek odcinka (RC XVII-03–05). Oczekiwane czasy policzone ręcznie z definicji: mila 1609,344 m, czas = metry × tempo / 1000, zaokrąglenie raz.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {odcinek,odcinekObcy,dystansSlowem,czasSlowem,portWzorcowy,kontraktJednostek,MILA,POLMARATON,MARATON} from './jednostki.mjs'
+import {odcinek,odcinekObcy,przeliczenie,tempoTreningu,dystansSlowem,czasSlowem,portWzorcowy,kontraktJednostek,MILA,POLMARATON,MARATON} from './jednostki.mjs'
 const z=(t,byl)=>odcinek(t,byl?{byl}:{}),czas=t=>z(t)?.pokazane?.czas??z(t)?.stan??null
 
 test('XVII-03: 400 m przy 8:00 na milę to 1:59, nie 3:12; mi, milę, mile, min/mi i dyktowane minuty',()=>{
@@ -141,10 +141,86 @@ test('wejście dla wątku: bierze tylko to, czego dotychczasowy czytnik nie zna,
   // Długie zdanie o czymś innym nie dziedziczy poprzedniego odcinka.
   assert.equal(odcinekObcy('wczoraj przebieglem 3 mile i bylo mi ciezko pod koniec',mila),undefined)
 })
+const p=t=>przeliczenie(t)
+test('tempo z dystansu i czasu: dokładny dystans, mile, nieprawidłowe minuty i sekundy',()=>{
+  // 10 km w 46:40 = 2800 s / 10 km = 280 s/km = 4:40/km. Okrągłe kilometry z poprawnym czasem zostają przy dotychczasowej regule One.
+  assert.equal(p('10 km w 46:40 to jakie tempo?'),null)
+  assert.equal(p('5 km w 25 minut to jakie tempo?'),null)
+  assert.equal(p('4257 m w 21:17 to jakie tempo?').zdanie,'21:17 na 4,257 km to 5:00/km, czyli 12 km/h.')                 // 1277 s / 4,257 km = 299,98
+  assert.equal(p('10,05 km w 46:54 to jakie tempo?').pokazane.tempo,'4:40/km')                                         // 2814 / 10,05 = 280,0
+  assert.equal(p('5 mil w 40:00 to jakie tempo?').zdanie,'40:00 na 5 mil (8,047 km) to 8:00/milę, czyli 4:58/km (12,1 km/h).')
+  assert.equal(p('półmaraton w 1:45:00 to jakie tempo?').zdanie,'1:45:00 na półmaraton (21,0975 km) to 4:59/km, czyli 12,1 km/h.')
+  assert.equal(p('okrążenie 400 m w 1:30 to jakie tempo?').pokazane.tempo,'3:45/km')
+  assert.equal(p('46:40 na 10,5 km, ile to min/km?'),null)                                                            // 10,5 km mieści się w jednym miejscu po przecinku: zostaje przy regule One
+  assert.equal(p('46:40 na 10,55 km, ile to min/km?').pokazane.tempo,'4:25/km')                                        // 2800 / 10,55 = 265,4
+  for(const [t,zapis] of [['400 m w 1:75 to jakie tempo?','1:75'],['10 km w 46:75 to jakie tempo?','46:75'],['maraton w 3:75:00 to jakie tempo?','3:75:00'],['maraton w 3:10:61, jakie tempo','3:10:61']]){
+    const o=p(t)
+    assert.deepEqual([o.stan,o.co,o.zapis],['dopytaj','czas',zapis],t)
+    assert.equal(o.tempoS,undefined,t)
+    assert.doesNotMatch(o.zdanie,/\/km/,t)
+  }
+  // „1:75 na 400 m” da się czytać jako czas odcinka albo tempo na okrążenie; w obu odczytaniach to pytanie, nie liczba.
+  assert.deepEqual((o=>[o.stan,o.zapis,o.tempoS])(p('1:75 na 400 m, ile to min/km?')),['dopytaj','1:75',undefined])
+  // Tempo podane słowem „w tempie” to odcinek, a nie tempo z czasu.
+  for(const t of ['10 km w tempie 5:30 to ile?','ile zajmie 5 mil w tempie 5:00/km?','400 m przy 4:30/km'])assert.equal(p(t),null,t)
+})
+test('przeliczenia mil, kilometrów i prędkości: bez wątku i bez danych osoby',()=>{
+  assert.equal(p('ile kilometrów to 5 mil?').zdanie,'5 mil to 8,047 km.')              // 5 × 1,609344 = 8,04672
+  assert.equal(p('5 mil to ile?').zdanie,'5 mil to 8,047 km.')
+  assert.equal(p('1 mila to ile km').zdanie,'1 mila to 1,609 km.')
+  assert.equal(p('10 km to ile mil?').zdanie,'10 km to 6,214 mili.')                   // 10000 / 1609,344 = 6,2137
+  assert.equal(p('4257 m to ile mil?').zdanie,'4,257 km to 2,645 mili.')               // 4257 / 1609,344 = 2,6452
+  assert.equal(p('12 okrążeń to ile km?').zdanie,'12 okrążeń po 400 m to 4,8 km.')
+  assert.equal(p('12 km/h to jakie tempo?').zdanie,'12 km/h to 5:00/km; w milach: 8:03/milę, czyli 7,5 mph.')
+  assert.equal(p('5:00/km ile to km/h?').zdanie,'5:00/km to 12 km/h; w milach: 8:03/milę, czyli 7,5 mph.')
+  assert.equal(p('8:00 na milę to ile na kilometr?').zdanie,'8:00/milę to 4:58/km, czyli 12,1 km/h; w milach: 7,5 mph.')
+  assert.equal(p('5:00/km to ile na milę?').zdanie,'5:00/km to 12 km/h; w milach: 8:03/milę, czyli 7,5 mph.')
+  assert.equal(p('7,5 mph ile to km/h?').zdanie,'7,5 mph to 4:58/km, czyli 12,1 km/h; w milach: 8:00/milę.')
+  assert.equal(p('10 mph to jakie tempo na kilometr?').zdanie,'10 mph to 3:44/km, czyli 16,1 km/h; w milach: 6:00/milę.')   // 3600 / 16,09344 = 223,7
+  assert.equal(p('1:36 na okrążenie to jakie tempo?').zdanie,'1:36 na okrążenie 400 m to 4:00/km, czyli 15 km/h; w milach: 6:26/milę, czyli 9,3 mph.')
+  assert.equal(p('4:75/km ile to km/h?').co,'tempo')
+  assert.equal(p('40 km/h to jakie tempo?').co,'zakres tempa')
+  assert.equal(p('400 jardów to ile metrów?').co,'jednostka dystansu')
+  // Pytania o własne biegi i dopowiedzenia do odcinka nie są przeliczeniem.
+  for(const t of ['wczoraj 5 mil to ile km','ile mil przebiegłem w ostatnim tygodniu','a 8:00 na milę?','a 2 mile?','4:30','jaki mam rekord na 5 mil'])assert.equal(p(t),null,t)
+  // Zdania, w których dystans tylko pada, nie są pytaniem o przeliczenie (pierwsze to zdanie z testu języka w wydaniu, które złapała wcześniejsza wersja tej reguły).
+  for(const t of ['Opowiedz mi coś o maratonie w Bostonie w latach siedemdziesiątych i o tym kto tam wygrał','powiedz mi coś o maratonie','ile osób biegnie maraton','daj mi plan na półmaraton','ile mam czasu do maratonu','czy 5 mil to dużo','przygotuj mi 12 okrążeń'])assert.equal(p(t),null,t)
+  // Wynik nie zależy od wątku: przeliczenie nie przyjmuje poprzedniego odcinka ani treningu.
+  assert.equal(przeliczenie.length,1)
+  assert.equal(odcinekObcy('ile kilometrów to 5 mil?',{co:'odcinek',dzien:null,dystans:null,metry:800,tempo:270}),undefined,'przeliczenie nie zmienia wątku')
+})
+test('trening z niepełnym pomiarem: tempo całkowite i w ruchu osobno, brak z powodem, nigdy zgadywanie',()=>{
+  const T=w=>tempoTreningu(w)
+  assert.deepEqual((({stan,tempoCalkowite,tempoWRuchu,postoj,braki})=>[stan,tempoCalkowite,tempoWRuchu,postoj,braki])(T({metry:10000,czas:3000,ruch:2940})),['pełny',300,294,60,[]])
+  assert.equal(T({metry:10000,czas:3000,ruch:2940}).zdanie,'10 km w 50:00: tempo całkowite 5:00/km, w ruchu 4:54/km, postoje 1:00.')
+  assert.equal(T({metry:10000,czas:3000,ruch:3000}).zdanie,'10 km w 50:00: tempo całkowite 5:00/km, w ruchu 5:00/km, bez postojów.')
+  // Brak czasu w ruchu: null, zero i brak pola znaczą to samo. Tempo w ruchu i postoje to null, nie zero i nie kopia tempa całkowitego.
+  for(const ruch of [undefined,null,0]){
+    const o=T({metry:10000,czas:3000,ruch})
+    assert.deepEqual([o.stan,o.tempoCalkowite,o.tempoWRuchu,o.postoj,o.braki],['niepełny',300,null,null,['brak czasu w ruchu']],String(ruch))
+  }
+  assert.deepEqual(T({metry:10000,czas:3000,ruch:3100}).braki,['czas w ruchu dłuższy od całego'])
+  assert.equal(T({metry:10000,czas:3000,ruch:3100}).tempoWRuchu,null)
+  // Bez dystansu nie ma żadnego tempa, ale postój da się policzyć.
+  assert.deepEqual((({stan,tempoCalkowite,tempoWRuchu,postoj,braki})=>[stan,tempoCalkowite,tempoWRuchu,postoj,braki])(T({metry:0,czas:1800,ruch:1700})),['brak',null,null,100,['brak dystansu']])
+  // Bez czasu całkowitego zostaje tempo w ruchu: 1277 s na 4,257 km.
+  const b=T({metry:4257,czas:null,ruch:1277})
+  assert.deepEqual([b.stan,b.tempoCalkowite,Math.round(b.tempoWRuchu),b.postoj,b.braki],['niepełny',null,300,null,['brak czasu']])
+  assert.equal(b.zdanie,'4,257 km, 21:17 w ruchu: tempo w ruchu 5:00/km. Trening nie ma czasu.')
+  // Tekst, NaN, wartości ujemne i ponad granicę są odrzucone i nazwane.
+  for(const [w,brak] of [[{metry:'5000',czas:1500,ruch:1400},'dystans odrzucony'],[{metry:NaN,czas:1500,ruch:1400},'dystans odrzucony'],[{metry:-5,czas:1500,ruch:1400},'dystans odrzucony'],[{metry:2e7,czas:1500,ruch:1400},'dystans odrzucony'],
+    [{metry:5000,czas:'25:00',ruch:1400},'czas odrzucony'],[{metry:5000,czas:Infinity,ruch:1400},'czas odrzucony'],[{metry:5000,czas:1500,ruch:-1},'czas w ruchu odrzucony'],[{metry:5000,czas:1500,ruch:'1400'},'czas w ruchu odrzucony']]){
+    const o=T(w)
+    assert.ok(o.braki.includes(brak),JSON.stringify(w)+' → '+o.braki)
+    assert.ok([o.tempoCalkowite,o.tempoWRuchu].every(x=>x===null||Number.isFinite(x)),JSON.stringify(w))
+  }
+  assert.deepEqual([T({}).stan,T(null).stan,T({}).zdanie.startsWith('Tempa nie policzę.')],['brak','brak',true])
+})
 test('kontrakt wymienia jednostki, powody pytań i zaokrąglenia',()=>{
   const k=kontraktJednostek()
   assert.equal(k.kontrakt,'biegamy-jednostki-odcinka-v1')
   assert.deepEqual(k.port.funkcje,['czasOdcinka','tempoOdcinka','dystans','tempoNaKm'])
-  assert.deepEqual(k.dopytaj,['tempo','jednostka tempa','jednostka prędkości','jednostka dystansu','zakres tempa','zakres dystansu','brak tempa','brak dystansu'])
+  assert.deepEqual(k.dopytaj,['tempo','jednostka tempa','jednostka prędkości','jednostka dystansu','zakres tempa','zakres dystansu','brak tempa','czas','brak dystansu'])
+  assert.deepEqual(Object.keys(k.funkcje),['odcinek','przeliczenie','tempoTreningu','odcinekObcy'])
   assert.deepEqual(k.stale,{MILA:1609.344,OKRAZENIE:400,POLMARATON:21097.5,MARATON:42195})
 })
