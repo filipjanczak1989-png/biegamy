@@ -71,7 +71,7 @@ try{
   const przywroc=async()=>{if(!await znajdz(/^Przywróć z kopii$/,2))przewin();await dotknij(/^Przywróć z kopii$/);await spij(3000);zdjecie('6-wybor');if(!await znajdz(/\.biegamy$/,4)){await dotknij(/Show roots/i,3);await dotknij(/^Downloads$/,5)};await dotknij(/\.biegamy$/);await spij(2000);await haslo(false);const t=await tekstOkna();await dotknij(/^Dobrze$/i);return t}
   const w1=await przywroc();zdjecie('7-przywrocone');await dotknij(/^Wróć do startu$/);const wrocily=await lista()
   zapisz('po przywróceniu są oba treningi z tymi samymi dystansami',/Przywrócone treningi: 2/.test(w1)&&[...wrocily.km].sort().join()===[...poKm.km].sort().join(),wrocily.km.join(' i '))
-  await dotknij(/Bieg|Trening|Spacer|swobodny/,5);await spij(1000);if(!await znajdz(/^Podsumowanie do pliku$/,2))przewin()
+  await dotknij(/\d,\d\d km/,5);await spij(1000);if(!await znajdz(/^Podsumowanie do pliku$/,2))przewin()
   await dotknij(/^Podsumowanie do pliku$/);await dotknij(/^Wybierz miejsce$/i);await spij(2000);await dotknij(/^SAVE$|^Zapisz$/i)
   const podsum=await tekstOkna();await dotknij(/^Dobrze$/i);const json=pliki().find(x=>x.endsWith('.json')),o=JSON.parse(sh('cat','/sdcard/Download/'+json))
   let przyjete=false;try{sprawdzTrening(o.trening);przyjete=true}catch{}

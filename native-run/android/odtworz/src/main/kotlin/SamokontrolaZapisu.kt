@@ -56,6 +56,14 @@ fun main() {
             Samo.rowne(p.readBytes().toList(), z(x).toList())
         }
     }
+    Samo.proba("trzy godziny biegu: szyfrowany zapis czyta się najwyżej kilka razy wolniej niż jawny") {
+        val k = dir(); val sj = sejf(k); val l = ArrayList<Zdarzenie>()
+        l += Zdarzenie(S, 1, 0, Start(1_798_617_600_000, "lokalny", "b1", "Bieg", null, "test")); for (i in 1..10_800) l += Zdarzenie(S, i + 1L, i * 1000L, Polozenie(52 + i * 3 / 111_195.0, 17.0, 5.0))
+        zapiszSesje(File(k, "d.zapis"), l, "UTC", sj); val b = File(k, "d.zapis").readBytes(); val j = dziennikJawny(l)
+        fun ms(f: () -> Unit): Long { repeat(3) { f() }; val t = System.nanoTime(); f(); return (System.nanoTime() - t) / 1_000_000 }
+        val s = ms { check(odczytajZapis(b, sj).zdarzenia.size == 10_801) }; val z = ms { odczytaj(j) }
+        println("    ${b.size / 1024} KB, $s ms zamiast $z ms na tym komputerze"); check(s <= 8 * z + 200)
+    }
     Samo.proba("obcy telefon albo utracony klucz: jawny brak klucza, nie uszkodzenie, i plik zostaje") {
         val k = dir(); val p = bieg(k, sejf(k)); val przed = p.readBytes().toList()
         for (s in listOf(sejf(dir()), null)) { val e = runCatching { odczytajZapis(p.readBytes(), s) }.exceptionOrNull(); check(e is BrakKlucza) { "$e" } }

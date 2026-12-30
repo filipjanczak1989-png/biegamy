@@ -37,10 +37,10 @@ internal object Aes {
         c.updateAAD(opis)
         return iv + c.doFinal(tresc)
     }
-    fun otworz(klucz: ByteArray, dane: ByteArray, opis: ByteArray): ByteArray {
+    // Godzina biegu to kilka tysięcy wpisów, więc przy odczycie szyfr powstaje raz, a nie dla każdego wiersza.
+    fun otworz(klucz: ByteArray, dane: ByteArray, opis: ByteArray, c: Cipher = Cipher.getInstance("AES/GCM/NoPadding"), k: SecretKeySpec = SecretKeySpec(klucz, "AES")): ByteArray {
         require(dane.size > 28)
-        val c = Cipher.getInstance("AES/GCM/NoPadding")
-        c.init(Cipher.DECRYPT_MODE, SecretKeySpec(klucz, "AES"), GCMParameterSpec(128, dane, 0, 12))
+        c.init(Cipher.DECRYPT_MODE, k, GCMParameterSpec(128, dane, 0, 12))
         c.updateAAD(opis)
         return c.doFinal(dane, 12, dane.size - 12)
     }
@@ -78,10 +78,12 @@ fun odczytajZapis(dane: ByteArray, sejf: Sejf?): Odczyt {
     val n = Naglowek.czytaj(dane.copyOf(granice[0])) ?: return Odczyt(emptyList(), false, 1, 0)
     val klucz = (sejf ?: throw BrakKlucza()).rozwin(n.zawiniety, Naglowek.opisKlucza(n.sesja))
     val jawne = java.io.ByteArrayOutputStream(dane.size)
+    val c = Cipher.getInstance("AES/GCM/NoPadding")
+    val k = SecretKeySpec(klucz, "AES")
     var zly = false
     var dobrych = 0
     for (i in 1 until granice.size) {
-        val w = runCatching { Aes.otworz(klucz, Base64.getDecoder().decode(dane.copyOfRange(granice[i - 1] + 1, granice[i])), n.opisWpisu(i.toLong())) }.getOrNull()
+        val w = runCatching { Aes.otworz(klucz, Base64.getDecoder().decode(dane.copyOfRange(granice[i - 1] + 1, granice[i])), n.opisWpisu(i.toLong()), c, k) }.getOrNull()
         if (w == null) { zly = true; break }
         jawne.write(w); jawne.write('\n'.code)
         dobrych++

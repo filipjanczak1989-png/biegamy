@@ -1,51 +1,61 @@
-# Instalacja i wycofanie aplikacji próbnej
+# Instalacja bez kabla, aktualizacja i kopia treningów
 
-Aplikacja nazywa się „BiegaMy Bieg • Próba”, identyfikator `run.biegamy.bieg.lab`. Instaluje się obok BiegaMy One i niczego w niej nie zmienia. Nie ma dostępu do internetu, mikrofonu ani lokalizacji w tle. To wersja testowa z podpisem deweloperskim, nie do codziennego biegania.
+Aplikacja „BiegaMy Bieg • Próba”, identyfikator `run.biegamy.bieg.lab`. Instaluje się obok BiegaMy One i niczego w niej nie zmienia. Nie ma dostępu do internetu, mikrofonu ani lokalizacji w tle. To wersja próbna.
 
-Instalacja na telefonie wymaga zgody Dyrektora. Robi to Astra Lokalna albo właściciel telefonu.
+## Droga na telefon
 
-## Skąd wziąć plik
+Paczki nigdzie nie publikujemy. Podpisany plik przekazuje jego właściciel:
 
-Każdy przebieg `native-run` na GitHubie ma załącznik `native-run-apk` ważny 30 dni: plik APK i jego opis JSON. W logu kroku „Budowa” stoją: numer Git, odcisk podpisu, suma SHA-256 i wynik kontroli statycznej NR-06. Porównaj ją z pobranym plikiem:
+1. Podpisz paczkę według `podpis/PODPIS.md`.
+2. Włóż `biegamy-bieg-0.3-lab.apk` do prywatnego folderu na swoim dysku w chmurze, na przykład na Dysku Google. Folder udostępnij tylko Kasi. Poczta często odrzuca pliki APK.
+3. W telefonie włącz Wi-Fi, otwórz folder i dotknij pliku.
+4. Telefon zapyta o zgodę na instalowanie z tego źródła. Zezwól tylko tej jednej aplikacji, a po instalacji cofnij zgodę.
+5. Play Protect może zaproponować sprawdzenie pliku. To normalne, potrzebuje internetu.
+6. Ikona bywa tylko na liście wszystkich aplikacji, nie na ekranie głównym.
 
-```powershell
-Get-FileHash .\biegamy-bieg-0.2-lab.apk -Algorithm SHA256
-```
+Dokładnych nazw ekranów na Galaxy M12 nie znam. Proszę je zapisać przy pierwszej instalacji.
 
-Kontrola statyczna na stanowisku Windows, bez uruchamiania pliku:
+## Gdy instalacja się nie uda
 
-```powershell
-node native-run/stanowisko/apk.mjs biegamy-bieg-0.2-lab.apk biegamy-bieg-0.2-lab.json <pełny numer Git z nominacji> <odcisk podpisu z logu>
-```
+Wystarczą trzy rzeczy, bez kabla: **dosłowny tekst ostatniego okna** albo zrzut ekranu, wersja Androida i One UI z „Informacje o telefonie” oraz to, czy w Ustawienia → Aplikacje widać „BiegaMy Bieg • Próba”.
 
-Numer Git i odcisk weź z logu przebiegu na GitHubie i z raportu integratora, a nie z pliku JSON, który przyszedł razem z paczką.
+| Co mówi telefon | Co to znaczy |
+|---|---|
+| „Aplikacja nie została zainstalowana” po wcześniejszej próbie | Możliwa pozostałość z innym podpisem. Odinstaluj „BiegaMy Bieg • Próba” i spróbuj ponownie |
+| Telefon chce otworzyć folder albo archiwum | To ZIP z GitHuba, a nie APK. Trzeba go rozpakować na komputerze |
+| „Problem z analizą pakietu” | Plik jest niepełny. Pobierz go jeszcze raz |
+| Okno sprawdzania bez końca | Brak internetu. Włącz Wi-Fi i zacznij od nowa |
 
-Każda budowa podpisuje plik innym kluczem próbnym. Nowsza wersja nie zainstaluje się na starszej: najpierw odinstaluj poprzednią, a to usuwa zapisane w niej treningi.
+Diagnoza na komputerze, z kablem: `wieslaw-lab/instalacja/diagnoza.mjs` Klaudiusza Cloud III. Przyczyna nieudanej instalacji bazy 3 na M12 **nie jest ustalona**.
 
-Budowa u siebie: Java 17, Android SDK 35 z Build Tools 35.0.0, potem `node native-run/android/buduj.mjs`. Samo sprawdzenie, czy jest czym budować: `node native-run/android/buduj.mjs --sprawdz`.
+Galaxy M12 dostał jako ostatni Androida 13, a aplikacja wymaga Androida 9. Próba aktualizacji na emulatorze działa właśnie na Androidzie 13, ale bez nakładki Samsunga.
 
-## Instalacja
+## Aktualizacja
 
-1. W telefonie włącz opcje programisty i debugowanie USB. Podłącz telefon i zaakceptuj pytanie o komputer.
-2. `adb install biegamy-bieg-0.2-lab.apk`
-3. Otwórz aplikację, dalej według `PIERWSZY-SPACER.md`. Przy pierwszym starcie zezwól na **dokładną** lokalizację podczas używania aplikacji i na powiadomienia.
+Otwórz nowszy plik tak samo i wybierz „Aktualizuj”. Treningi zostają. Nie odinstalowuj starej wersji. Jeśli telefon każe odinstalować, przerwij: podpis jest inny niż powinien.
 
-## Wycofanie
-
-1. Zakończ trwający pomiar w aplikacji albo w powiadomieniu.
-2. `adb uninstall run.biegamy.bieg.lab` albo zwykłe odinstalowanie w telefonie. Znika aplikacja i wszystkie zapisane w niej trasy.
-3. Wyłącz debugowanie USB.
-
-BiegaMy One, jego konto i dane zostają bez zmian, bo aplikacja próbna nie ma z nimi połączenia.
-
-## Wydobycie zapisu do badania
-
-Tylko za zgodą osoby, która biegła, bo dziennik zawiera trasę.
+Z bazy 3 nie da się zaktualizować, bo miała klucz jednorazowy. Jeżeli są w niej treningi do zachowania, przed odinstalowaniem trzeba je wyjąć kablem:
 
 ```bash
 adb exec-out run-as run.biegamy.bieg.lab ls files/sesje
-adb exec-out run-as run.biegamy.bieg.lab cat files/sesje/<numer>.dziennik > sesja.dziennik
-java -cp "native-run/android/odtworz/build/install/odtworz/lib/*" OdtworzKt < sesja.dziennik
+adb exec-out run-as run.biegamy.bieg.lab cat files/sesje/<numer>.dziennik > stare/<numer>.dziennik
+java -cp "<katalog lib odtwarzacza>/*" KopieKt zloz stare stare.biegamy
 ```
 
-Pliku z trasą nie wolno dodać do repozytorium, które jest publiczne.
+Hasło podaje się w zmiennej `BIEGAMY_HASLO`. Plik `stare.biegamy` nowa aplikacja wczyta przyciskiem „Przywróć z kopii”.
+
+## Kopia treningów
+
+Treningi są tylko w telefonie i zaszyfrowane jego kluczem. Odinstalowanie albo zgubienie telefonu zabiera jedno i drugie. Dlatego w „Zapisane treningi” jest „Zapisz kopię”: wszystkie treningi z trasami w jednym pliku z Twoim hasłem.
+
+- Bez hasła nikt kopii nie odczyta i nikt go nie odzyska.
+- „Przywróć z kopii” niczego nie skraca i nie przywraca treningów usuniętych w tym telefonie.
+- Kopia zawiera trasy. Nie wkładaj jej do repozytorium, które jest publiczne.
+
+## Bieg w BiegaMy One
+
+W wyniku treningu wybierz „Podsumowanie do pliku”, a w One wczytaj ten plik w zakładce Telefon. Trasy w nim nie ma. Ten sam plik wczytany dwa razy to nadal jeden trening.
+
+## Wycofanie
+
+Zakończ trwający pomiar, zapisz kopię, jeśli jest potrzebna, i odinstaluj aplikację. BiegaMy One zostaje bez zmian.
