@@ -58,22 +58,25 @@ let light=!!window.LEKKI||navigator.deviceMemory<=4||/SM-M127/i.test(navigator.u
 const active=()=>['listen','think','speak'].includes(phase)
 const host=()=>['robot','mirror'].includes(mode)?'Czesław':'Wiesław'
 function stage(){
+ delete $('.presenter').dataset.pose
+ $('#scene').classList.toggle('poseMode',chosen!=null)
  body.dataset.mode=mode
  body.classList.toggle('lite',light)
  $('[data-a=light]').setAttribute('aria-pressed',String(light))
  $('.land').innerHTML=light?'':landscape()
  $('.presenter').innerHTML=figures[mode]??(mode==='breath'?'':$(mode==='robot'?'#robot':'#wieslaw').innerHTML)
+ if(chosen!=null)exerciseFrame(body.classList.contains('up'),elapsed>=24)
  $('.badge').textContent=light?'Tryb lekki':'Koncepcja'
 }
 function mount(next){
  clearTimeout(timer);clearInterval(frame)
- mode=next;phase='idle';elapsed=0;playing=false
+ body.classList.remove('started');mode=next;phase='idle';elapsed=0;playing=false
  $('nav').innerHTML=Object.keys(names).map(k=>btn(k,names[k])).join('')
  $('nav [data-a='+mode+']').setAttribute('aria-current','page')
  stage()
  $('.label').textContent=scenes[mode][0]
  $('#speaker').textContent=host()
- $('#session').innerHTML=['studio','robot'].includes(mode)?'':btn('play','Zacznij')+btn('finish','Zakończ')
+ $('#session').innerHTML=['studio','robot'].includes(mode)?'':btn('play','Zacznij')+btn('halt','Stop')
  update();paint()
  $('h1').tabIndex=-1
 }
@@ -88,21 +91,25 @@ function update(){
  $('h1').textContent=end?'Koniec pokazu':title
  $('.prompt').textContent=end?'Powtórz pokaz lub wybierz inną scenę.':world?run[1]:mirror&&up?'Dalej · opuść ręce':scenes[mode][2]
  $('.numbers').innerHTML=world?`<div><b class="big">${run[2]}</b><small>Dystans</small></div><div><b class="big">${run[3]}</b><small>Tempo</small></div>`:mirror||breath?`<div><b class="big">${24-elapsed} s</b><small>Do końca</small></div>`:''
+ if(chosen!=null)exerciseFrame(up,end)
+ body.classList.toggle('workout',!end&&body.classList.contains('started'))
  const play=$('[data-a=play]')
- if(play)play.textContent=end?'Powtórz':playing?'Pauza':elapsed?'Wznów':'Zacznij'
+ if(play)play.textContent=end?'Powtórz':playing?'Pauza':body.classList.contains('workout')?'Wznów':'Zacznij'
 }
 function pause(){
  clearInterval(frame);playing=false;update()
+ if(!active()){phase='idle';paint()}
 }
 function run(){
  if(playing)return pause()
  if(elapsed>=24)elapsed=0
- playing=true;update()
+ body.classList.add('started');playing=true;update()
+ if(!active()){phase='idle';paint()}
  frame=setInterval(()=>{
   elapsed++
-  if(elapsed>=24)pause()
+  if(elapsed>=24){clearTimeout(timer);phase='idle';pause()}
   else update()
-  if(!active()&&elapsed%4===0)paint()
+  if(!active()&&elapsed%4===0){phase='idle';paint()}
  },1000)
 }
 function paint(){
@@ -114,7 +121,8 @@ function paint(){
  mute.setAttribute('aria-pressed',String(quiet))
  mute.title=quiet?'Wyłącz ciszę':'Cisza'
  const start={studio:'Powiedz, o czym chcesz porozmawiać. Możesz też napisać.',robot:'Wybierz Lustro albo Oddech. Do obu pokazów wystarczy ekran.',world:'Trzy próbki treningu w 24 sekundy. Bez pomiaru GPS.',mirror:'Pokaz ruchu bez kamery i oceny techniki.',breath:'Koło pokazuje przykładowy rytm. Tempo wybierasz samodzielnie.'}
- $('#phase').textContent=({idle:quiet?'Cisza':'Gotowy',listen:'Słucham',think:'Zastanawiam się',speak:'Odpowiadam',stop:'Przerwano',done:quiet?'Tylko napisy':'Odpowiedź'})[phase]
+ $('#phase').textContent=({idle:quiet?'Cisza':playing?'W toku':'Gotowy',listen:'Słucham',think:'Zastanawiam się',speak:'Odpowiadam',stop:'Przerwano',done:quiet?'Tylko napisy':'Odpowiedź'})[phase]
+ if(chosen!=null)start.mirror=elapsed===24?'Pokaz zakończony.':!playing?'Pauza · wznów, gdy chcesz.':guide?(elapsed%8<4?'Spójrz na drugą pozycję. Za chwilę wrócimy do pierwszej.':'Wracamy do pozycji wyjściowej.'):'Szkic ruchu · bez kamery i oceny techniki.'
  $('#caption').textContent=({idle:start[mode],listen:'„'+phrase+'”',think:'Już sprawdzam…',speak:answer,done:answer,stop:'Zatrzymano wypowiedź.'})[phase]
 }
 function stop(){clearTimeout(timer);phase='stop';paint()}
@@ -129,15 +137,20 @@ function talk(){
  if(active())return stop()
  phrase=scenes[mode][3];answer=scenes[mode][4]
  phase='listen';paint()
- timer=setTimeout(respond,2050)
+ if(sessionOpen()||chosen!=null||mode==='studio'){
+  phrase=mode==='studio'?'Co mam w pranie…':'Co da lej…';paint()
+  timer=setTimeout(()=>{phase='idle';paint();recognition()},1500)
+ }else timer=setTimeout(respond,2050)
 }
 function show(title,html){
  if(active())stop()
  if(playing)pause()
- dlg.innerHTML=`<h2 id="modal" tabindex="-1">${title}</h2>${html}${btn('close','Zamknij')}`
+ dlg.className=''
+ dlg.innerHTML=(sessionOpen()?btn('halt','Stop · zatrzymaj trening'):'')+`<h2 id="modal" tabindex="-1">${title}</h2>${html}${btn('close','Zamknij')}`
  dlg.showModal();$('#modal').focus()
 }
 function write(){
+ if(sessionOpen()||chosen!=null)return recognition()
  show('Napisz · '+host(),`<form><label>Pytanie próbne<input maxlength="120" required></label><small>Odpowiedź dostępna dla podanego przykładu. Bez połączenia z AI.</small><button class="primary">Wyślij</button></form>`)
  $('input').value=scenes[mode][3];$('input').select()
  $('form').onsubmit=e=>{
@@ -159,10 +172,9 @@ document.addEventListener('click',e=>{
  case 'play':run();break
  case 'write':write();break
  case 'hosts':show('Prowadzący',`<p>Autorskie koncepcje do zatwierdzenia.</p>${btn('studio','Wiesław · rozmowa i World')}${btn('robot','Czesław · robot w Studiu')}<div class="line">Filip <small>W przygotowaniu</small></div><div class="line">Kasia <small>W przygotowaniu</small></div>`);break
- case 'finish':show('Zakończyć pokaz?',btn('end','Tak, zakończ')+btn('stay','Wróć do pauzy'));break
- case 'end':elapsed=24;pause();phase='idle';paint();break
  }
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active())stop();if(playing)pause()}})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open&&active())stop()})
-mount('studio')
+window.addEventListener('DOMContentLoaded',()=>{mount('studio')
+ if(location.hash==='#library')library()})

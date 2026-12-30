@@ -150,7 +150,7 @@ function detail(){
  <small>Symulacja nie wysyła wiadomości.</small></section>
  <section class="card"><h2>${p.limited?'Ograniczony dostęp':'Tydzień zawodnika'}</h2>
  ${p.limited?'Zawodnik udostępnia tylko możliwość kontaktu. Treningi, plan i zegarek są ukryte.':`<p>${p.plan}</p><p>Ostatnio · ${p.last}</p><p>Zegarek · ${p.watch}</p>${sync(p)?'<small>Sprawdź połączenie z zawodnikiem. Brak synchronizacji nie oznacza braku treningu.</small>':''}
- ${!skip(p)?btn('single','Podgląd planu'):''}`}</section></div>
+ ${!skip(p)?btn('single','Podgląd planu'):''} ${btn('studioLibrary','Ćwiczenia Studia')}`}</section></div>
  ${p.limited?'':'<h2>Historia zmian</h2>'+changes(p.id)}`
 }
 function compare(){
@@ -288,6 +288,16 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('button')?.dataset.a
  if(!a)return
  if(a==='close'){dialog.close();return}
+ if(a==='studioLibrary'&&s.page==='detail'&&!who(s.id).limited){
+  dialog.classList.add('studioLibrary')
+  dialog.innerHTML='<button data-a="close" id="modal">← Wróć do zawodnika</button><iframe title="Ćwiczenia Studia · bez danych zawodnika" sandbox="allow-scripts"></iframe>'
+  const frame=dialog.querySelector('iframe')
+  const demo=document.querySelector('#studioDemo')
+  if(demo)frame.srcdoc=demo.content.textContent
+  else frame.src='../bring-to-life/index.html#library'
+  dialog.addEventListener('close',()=>{frame.remove();dialog.classList.remove('studioLibrary')},{once:true})
+  dialog.showModal();return
+ }
  if(a==='simulate')return simulate()
  if(a==='alerts')return alerts()
  if(a.startsWith('quick'))return quick(+a.slice(5))

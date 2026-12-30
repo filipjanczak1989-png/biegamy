@@ -1,3 +1,5 @@
+> Aktualna dostawa i sposób budowy Coach z biblioteką są opisane w [RC XVI](RC-XVI.md). Poniżej zachowano wyniki poprzedniego odbioru.
+
 # BiegaMy · Bring Wiesław to Life
 
 Otwórz Coach.html, Studio-World.html lub Studio-World-Lite.html w przeglądarce. Pliki działają samodzielnie. Galeria.html zawiera 26 zrzutów. Nagrania MP4 pokazują automatyczną obsługę stron. Biały okrąg wskazuje kliknięcie. Dane, zgłoszenia i wypowiedzi są przykładami. Demonstrator nie włącza kamery, mikrofonu, GPS ani audio.
