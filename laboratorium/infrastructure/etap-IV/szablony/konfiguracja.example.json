@@ -1,0 +1,8 @@
+{
+  "tryb":"test", "domena":"one.ruszamy.fun", "port":8291, "zdrowie":8292,
+  "katalog":"/var/lib/biegamy-one/test/bazy",
+  "kopie":"/var/lib/biegamy-one/test/kopie",
+  "lustro":"/var/lib/biegamy-one-lustro/test/stan.json",
+  "miejsca":2, "zegarek":false, "offline":false,
+  "logowanie":null
+}

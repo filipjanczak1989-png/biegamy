@@ -1,0 +1,5 @@
+{
+ "enabled":false, "model":"claude-haiku-5-5", "valid_until":"1970-01-01",
+ "rate_usd_per_million":[0.10,0.125,0.01,0.50], "max_input":8192,
+ "day":0, "month":0, "person_day":0, "person_month":0
+}

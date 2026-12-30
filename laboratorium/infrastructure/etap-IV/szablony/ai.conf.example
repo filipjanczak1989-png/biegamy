@@ -1,0 +1,19 @@
+# Wyłącznie dla przyszłego oddzielnego adaptera. Nie dodawać do One.
+[Unit]
+ConditionPathExists=/etc/m3one-ai/ENABLED
+ConditionPathExists=!/etc/m3one-ai/STOP
+[Service]
+User=m3one-ai
+Group=m3one-ai
+Slice=m3one.slice
+MemoryMax=128M
+TasksMax=16
+LoadCredentialEncrypted=anthropic:/etc/credstore.encrypted/m3one-ai.cred
+UnsetEnvironment=ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+LimitCORE=0
+UMask=0077

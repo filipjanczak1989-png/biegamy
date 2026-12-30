@@ -1,0 +1,17 @@
+[Unit]
+Description=One TEST only
+[Slice]
+CPUAccounting=yes
+CPUQuota=75%
+CPUWeight=10
+MemoryAccounting=yes
+MemoryHigh=2304M
+MemoryMax=3G
+MemorySwapMax=0
+TasksMax=192
+IOAccounting=yes
+IOWeight=10
+IOReadBandwidthMax=/srv/m3one 8M
+IOWriteBandwidthMax=/srv/m3one 4M
+IOReadIOPSMax=/srv/m3one 200
+IOWriteIOPSMax=/srv/m3one 100

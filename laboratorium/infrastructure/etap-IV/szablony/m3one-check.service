@@ -1,0 +1,58 @@
+[Unit]
+Description=One TEST check
+PartOf=m3one.target
+AssertPathExists=/run/netns/m3one
+AssertPathExists=/srv/m3one/APPROVED
+
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=m3one-mirror
+Group=m3one-mirror
+Slice=m3one.slice
+RootDirectory=/srv/m3one/root-mirror
+NetworkNamespacePath=/run/netns/m3one
+LogNamespace=m3one
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+Environment=TZ=Europe/Warsaw
+NoNewPrivileges=yes
+UnsetEnvironment=ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN NODE_OPTIONS NODE_PATH
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+PrivateIPC=yes
+ProtectClock=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+SystemCallArchitectures=native
+LimitCORE=0
+LimitNOFILE=1024
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=64M,mode=1777
+UMask=0027
+Nice=10
+TimeoutStopSec=45
+MemoryMax=512M
+TasksMax=48
+WorkingDirectory=/opt/biegamy-one/test/wydania/9ed3b0cbcf952614b4c6026b0c611b89d56666ab
+BindReadOnlyPaths=/srv/m3one/release:/opt/biegamy-one/test
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+AmbientCapabilities=CAP_DAC_READ_SEARCH
+SystemCallFilter=~open_by_handle_at name_to_handle_at
+BindReadOnlyPaths=/srv/m3one/data/kopie:/var/lib/biegamy-one/test/kopie
+BindPaths=/srv/m3one/state:/var/lib/biegamy-one-lustro/test
+ReadWritePaths=+/var/lib/biegamy-one-lustro/test
+Environment=HOME=/var/lib/biegamy-one-lustro/test
+TimeoutStartSec=90s
+IOSchedulingClass=idle
+ExecStart=/opt/biegamy-one/test/wydania/9ed3b0cbcf952614b4c6026b0c611b89d56666ab/.node/bin/node --no-warnings one/hosting/lustro.mjs /etc/biegamy-one/test/lustro.json --start
