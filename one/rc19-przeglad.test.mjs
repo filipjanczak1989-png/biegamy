@@ -142,3 +142,19 @@ test('dopisek: kto w tym czasie wypadł z filtra, zostawia puste miejsce; inny s
   for(const zly of ['AAAAAAAA','AAAAAAAAAAAAAA',d.slice(0,-4),d+'AAAA'])assert.equal(odtworzUklad(zly,wszyscy,12,wszyscy),null,zly)
   assert.deepEqual([dobryUklad('AAAAbbbbCCCC1234.'+d),dobryUklad('AAAAbbbbCCCC1234.<b>'),dobryUklad('AAAAbbbbCCCC1234.'+'A'.repeat(2001))],[true,false,false])
 })
+
+test('w trakcie przeglądu ktoś odchodzi z zespołu: po kwadransie i po dwunastu wyszukiwaniach w drugiej sesji przegląd idzie dalej bez przerwy',async t=>{
+  // Skład się zmienił, więc sam dopisek w numerze nie wystarczy. Przegląd prowadzi kolejność z pamięci serwera.
+  const x=await zespol50(t)
+  let teraz=START
+  for(const [co,kto,w_trakcie] of [['kwadrans','zaw30',async()=>x.czas(teraz+=1200000)],['wyszukiwania','zaw31',async c=>{for(let n=10;n<22;n++)await x.s.ok('panelTrenera',{szukaj:'Zawodnik zaw'+n},c)}]]){
+    const stara=await x.wejdz(T,'trener'),pierwsza=await x.s.ok('panelTrenera',{strona:0},stara),obecni=new Set((await dalej((nr,uklad)=>x.s.ok('panelTrenera',{strona:nr,uklad},stara),pierwsza)).widziane)
+    x.g.cofnijZgody(kto,{org,odbiorca:T,zakresy})
+    const c=await x.wejdz(T,'trener')
+    await w_trakcie(c)
+    const nowa=await x.wejdz(T,'trener'),r=await dalej((nr,uklad)=>x.s.ok('panelTrenera',{strona:nr,uklad},nowa),pierwsza)
+    obecni.delete(kto)
+    assert.equal(r.przerwane,0,co)
+    assert.deepEqual([...r.widziane].filter(i=>i!==kto).sort(),[...obecni].sort(),co)
+  }
+})

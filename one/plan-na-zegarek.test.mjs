@@ -85,7 +85,7 @@ test('włączenie: osobna zgoda i osobny zakres, potem biegi na 14 dni idą za p
   const byly=x.icu.kalendarz('i7').map(e=>e.id)
   await x.tura()
   assert.deepEqual(x.kalendarz(),[[dz(3),'Długi bieg','- Bieg 16km'],[dz(5),'Interwały','- Interwał 800mtr'],[dz(6),'Spokojny bieg','- Bieg 6km'],[dz(13),'Spokojny bieg','- Bieg 7km']])
-  assert.equal(x.zdarzen(),spokoj+1)
+  assert.equal(x.zdarzen(),spokoj+2,'jeden zapis i jedno sprawdzenie w kalendarzu')
   assert.ok(byly.every(id=>x.icu.kalendarz('i7').some(e=>e.id===id)),'zmieniony trening to ten sam wpis, a nie drugi')
   await x.decyzja(dlugi,'odwołano')
   await x.tura()
@@ -260,7 +260,7 @@ test('trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z 
   const ile=x.zdarzen()
   await x.zlec(dz(3),'Spokojny bieg',6000)
   await x.tura()
-  assert.equal(x.zdarzen(),ile+1,'dawnych treningów szukamy raz na dobę, a nie przy każdej zmianie')
+  assert.equal(x.zdarzen(),ile+2,'zapis i jego sprawdzenie; dawnych treningów szukamy raz na dobę, a nie przy każdej zmianie')
 })
 
 // INT-08, Astra III 7ece4d95: sam zgodny numer nie dowodzi, że wpis jest nasz.
@@ -473,4 +473,52 @@ test('kadencja nie znika z treningu, a dwa biegi jednego dnia da się odróżni�
   assert.deepEqual(nazwy,['Długi bieg · BiegaMy','Spokojny bieg (1 z 2) · BiegaMy','Spokojny bieg (2 z 2) · BiegaMy'])
   const wpisy=x.icu.kalendarz('i7')
   assert.ok(wpisy.every(e=>e.start_date_local.endsWith('T00:00:00'))&&!/rano|wieczor/i.test(JSON.stringify(wpisy)),'pory dnia zgoda nie wymienia, więc nie wychodzi')
+})
+
+test('INT-09: intervals.icu mówi „zapisane”, a w kalendarzu nic nie ma. One tego nie potwierdza, wysyła jeszcze raz i nie powiela',async t=>{
+  for(const odwrotnie of [false,true]){
+    const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
+    await x.polacz(ola,'i7')
+    await x.wlacz(ola)
+    await x.zlec(dz(2),'Spokojny bieg',5000);await x.zlec(dz(3),'Spokojny bieg',7000)
+    x.icu.awaria({kod:503})
+    await x.tura()
+    const lista=x.baza(db=>db.prepare('SELECT numer,dzien FROM intervals_plan ORDER BY dzien').all().map((w,i)=>({id:900+i,external_id:w.numer,start_date_local:w.dzien+'T00:00:00'})))
+    assert.equal(lista.length,2)
+    x.icu.awaria({kod:200,tresc:odwrotnie?lista.toReversed():lista})
+    await x.tura(17*MIN)
+    let {plan}=await x.zeg(ola,{typ:'stan'})
+    assert.deepEqual([x.kalendarz().length,plan.ile],[0,0])
+    assert.match(plan.blad,/nie ma go w kalendarzu/)
+    await x.restart()
+    await x.tura(H+MIN)
+    plan=(await x.zeg(await x.wejdz('ola'),{typ:'stan'})).plan
+    assert.deepEqual([x.kalendarz().map(w=>w[0]),plan.ile,plan.blad],[[dz(2),dz(3)],2,null])
+  }
+})
+
+test('INT-09: zapis się udał, a sprawdzić się nie da. Chwilowy błąd ponawiamy bez powielania, brak prawa do odczytu mówimy wprost',async t=>{
+  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.wlacz(ola)
+  await x.zlec(dz(2),'Spokojny bieg',5000)
+  x.icu.awaria(null,{kod:503})
+  await x.tura()
+  let {plan}=await x.zeg(ola,{typ:'stan'})
+  assert.deepEqual([x.kalendarz().length,plan.ile],[1,0])
+  assert.match(plan.blad,/nie udało się sprawdzić/)
+  await x.tura(17*MIN)
+  plan=(await x.zeg(ola,{typ:'stan'})).plan
+  assert.deepEqual([x.kalendarz().length,plan.ile,plan.blad],[1,1,null])
+  await x.zlec(dz(3),'Spokojny bieg',7000)
+  x.icu.awaria(null,{kod:403})
+  await x.tura()
+  plan=(await x.zeg(ola,{typ:'stan'})).plan
+  assert.deepEqual([x.kalendarz().length,plan.ile],[2,2])
+  assert.match(plan.blad,/nie pozwala nam sprawdzić, czy jest w kalendarzu/)
+  // Trening, który osoba sama potem usunie, zostaje usunięty.
+  x.icu.osoba('i7').kalendarz.delete(x.icu.kalendarz('i7')[0].id)
+  await x.tura(H+MIN)
+  await x.tura(H+MIN)
+  assert.deepEqual(x.kalendarz().map(w=>w[0]),[dz(3)])
 })

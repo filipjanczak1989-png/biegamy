@@ -39,3 +39,19 @@ test('porównanie dokładne: znak z wartości, a nie z zapisu',()=>{
   assert.equal(porownajDokladnie(10.04,10,{jednostka:'km'}).zapisRoznicy,'+0,04 km')
   assert.equal(porownajDokladnie(1,NaN),null)
 })
+test('realizacja jest monotoniczna: każdy dodatkowy metr zostawia klasę bez zmian albo przesuwa ją w górę, nigdy w dół',()=>{
+  const stopien=['częściowo','wykonany','ponad plan']
+  for(const plan of [333,4257,5000,8000,10000,21097,42195]){
+    let byl=0,bylProcent=0
+    const zmiany=[]
+    for(let m=1;m<=2*plan;m++){
+      const o=ocenaWykonania({plan:{metry:plan},wykonanie:{metry:m}}),s=stopien.indexOf(o.klasa)
+      if(s<byl||o.procent<=bylProcent||!o.odbylSie)assert.fail(plan+' m, bieg '+m+' m: '+o.klasa)
+      if(s!==byl)zmiany.push(m)
+      byl=s
+      bylProcent=o.procent
+    }
+    // Pierwszy metr ponad 70% i pierwszy metr co najmniej 130%, policzone na liczbach całkowitych.
+    assert.deepEqual(zmiany,[Math.floor(plan*70/100)+1,Math.ceil(plan*130/100)],plan+' m')
+  }
+})

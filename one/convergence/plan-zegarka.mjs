@@ -63,6 +63,7 @@ async function kalendarzOsoby(zapytaj,zJson,api,konto,zeton,od){
 // mówi, że należy do innego klienta, nie bierzemy pod uwagę nigdzie. Pole bywa puste, więc samo jego istnienie niczego nie przesądza.
 // Numer nadany przez kalendarz. Zero, puste i tekst nie wskazują żadnego zdarzenia, więc nie potwierdzają zapisu.
 const NUMER_ZDARZENIA=/^[1-9]\d{0,17}$/
+const tegoDnia=(x,e)=>String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10)
 const cudze=(e,klient)=>e?.oauth_client_id!=null&&klient!=null&&String(e.oauth_client_id)!==String(klient)
 // Trening wysłany dawniej przez BiegaMy.run usuwamy tylko wtedy, gdy intervals.icu mówi wprost, że dodała go nasza aplikacja: obecna albo dawna, podana
 // w ustawieniach. Zgodny numer nie wystarcza (INT-08). Wpis bez właściciela albo z cudzym zostaje, a osoba dowiaduje się, że ma go sprawdzić.
@@ -179,16 +180,22 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
       // Każdy wysłany trening musi wrócić raz, z własnym numerem i swoim dniem. Gdy odpowiedź tego nie mówi, rozstrzyga kalendarz.
       // Dwa treningi z tym samym numerem zdarzenia to jedno zdarzenie, a nie dwa: takiej odpowiedzi też nie wierzymy.
       const zgodne=l=>{
-        const nr=partia.map(e=>{const m=l.filter(x=>String(x?.external_id)===e.external_id&&!cudze(x,klient)&&NUMER_ZDARZENIA.test(String(x.id))&&String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10));return m.length===1?String(m[0].id):null})
+        const nr=partia.map(e=>{const m=l.filter(x=>String(x?.external_id)===e.external_id&&!cudze(x,klient)&&NUMER_ZDARZENIA.test(String(x.id))&&tegoDnia(x,e));return m.length===1?String(m[0].id):null})
         return nr.every(Boolean)&&new Set(nr).size===nr.length?nr:null
       }
-      let zdarzenia=zgodne(lista)
-      if(!zdarzenia){
-        const k=await kalendarzOsoby(zapytaj,zJson,api,konto,klucz,dzis)
-        if(!nadal())return 'brak połączenia'
-        zdarzenia=k.zdarzenia?zgodne(k.zdarzenia):null
-        if(!zdarzenia)return blad({status:0})
+      // Odpowiedź mówi, że żądanie przyjęto. O tym, że trening naprawdę jest w kalendarzu, mówi dopiero kalendarz (INT-09, Astra III, N2 i N7).
+      // Bez potwierdzenia trening nie liczy się jako wysłany i pójdzie jeszcze raz pod tym samym numerem, więc się nie powieli. Sprawdzamy raz, zaraz po
+      // zapisie: treningu, który osoba potem sama usunie z kalendarza, nie przywracamy.
+      const k=await kalendarzOsoby(zapytaj,zJson,api,konto,klucz,dzis),podane=zgodne(lista)
+      if(!nadal())return 'brak połączenia'
+      const jestTam=(id,e)=>k.zdarzenia.some(x=>String(x?.id)===id&&String(x.external_id)===e.external_id&&tegoDnia(x,e))
+      let zdarzenia=k.zdarzenia?podane?.every((id,n)=>jestTam(id,partia[n]))?podane:zgodne(k.zdarzenia):null
+      if(!k.zdarzenia&&k.status===403&&podane){
+        zdarzenia=podane
+        uwaga='Wysłaliśmy plan, ale intervals.icu nie pozwala nam sprawdzić, czy jest w kalendarzu. Zajrzyj tam przed treningiem.'
       }
+      if(!zdarzenia)return koniec({plan_blad:(k.zdarzenia?'intervals.icu przyjęło plan, ale nie ma go w kalendarzu.':'Wysłaliśmy plan, ale nie udało się sprawdzić, czy jest w kalendarzu intervals.icu.')+' Spróbujemy ponownie.',
+        plan_nastepna:k.status===429?Math.max(przerwaDo(),teraz+15*MIN):teraz+15*MIN})
       transakcja(()=>{for(const [i,e] of partia.entries())zapisz.run(konto,e.external_id,e.start_date_local.slice(0,10),podpis(e),teraz,zdarzenia[i])})
     }
     // Te same treningi mógł wysłać wcześniej trener ze starej aplikacji. Bez tego zegarek pokazałby każdy dwa razy. Usuwamy je na końcu, żeby
