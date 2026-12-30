@@ -1,0 +1,23 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BiegaMy · decyzja NR IV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4ef;color:#20232b;font:15px/1.45 system-ui}header{background:#121820;color:white;padding:2rem 5%;border-top:6px solid #ff732b}b{color:#ff985c}h1{font-size:clamp(24px,4vw,47px);letter-spacing:-.04em;margin:.4rem 0}code{overflow-wrap:anywhere}main{margin:1rem 5%}button,input,select{margin:.25rem;padding:10px;border:1px solid #87909a;background:white;border-radius:6px;color:inherit;font:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#152334;color:white}section{overflow:auto;max-height:62vh;border:1px solid #ddd}table{width:100%;border-collapse:collapse;background:white;text-align:left}th,td{padding:10px;border-bottom:1px solid #ddd;vertical-align:top}th{position:sticky;top:0;background:#e6e9ed}td:first-child,small{display:block;max-width:15ch;overflow-wrap:anywhere}small{font:11px monospace}td:nth-child(2){min-width:16em}td:nth-child(3){font-weight:bold;white-space:nowrap}.BLOCK td:nth-child(3){color:#ac192d}.PASS td:nth-child(3){color:#08634b}.INCOMPLETE td:nth-child(3){color:#8f5100}a{color:#15499e}output{font-weight:bold}header a{color:white}
+</style><header><b>BIEGAMY / RELEASE DOCTOR IV</b><h1>@MODE@ · @VERDICT@</h1><code>@SHA@</code> · <a href="matrix.csv">CSV</a></header>
+<main><p>Stan IV dotyczy wykonania na wskazanym SHA. Wynik grupy bez indywidualnego dowodu pozostaje niepełny. Wiersze mogą opierać się na tej samej próbie. Stan NR III służy wyłącznie do porównania.</p>
+<nav>@BUTTONS@</nav><input type="search" placeholder="ID, kontrola, grupa…" aria-label="Szukaj" id="query"><select aria-label="Rodzaj dowodu" id="kind"><option value="">Wszystkie dowody</option></select> <output></output>
+<section><table><thead><tr><th>ID</th><th>Kontrola</th><th>Stan IV</th><th>Rodzaj</th><th>Grupa</th><th>NR III</th><th>Dowód i SHA narzędzia</th></tr></thead><tbody>@ROWS@</tbody></table></section></main>
+<script>
+const rows=[...document.querySelectorAll('tbody tr')],buttons=[...document.querySelectorAll('button')],q=document.querySelector('#query'),k=document.querySelector('#kind')
+for(const x of new Set(rows.map(r=>r.cells[3].textContent)))k.add(new Option(x,x))
+let state='Wszystkie'
+function show(){
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b.textContent.startsWith(state+' ·')))
+ let n=0
+ for(const r of rows){
+ r.hidden=(state!=='Wszystkie'&&r.cells[2].textContent!==state)||(k.value&&r.cells[3].textContent!==k.value)||!r.textContent.toLowerCase().includes(q.value.toLowerCase())
+ if(!r.hidden)n++
+ }
+ document.querySelector('output').value=n+' z '+rows.length
+}
+buttons.forEach(b=>b.onclick=()=>{state=b.textContent.split(' ·')[0];show()})
+q.oninput=k.onchange=show;show()
+</script></html>
