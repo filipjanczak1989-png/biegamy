@@ -54,3 +54,23 @@ Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zesp
 1. Własna gałąź od numeru podanego w zleceniu. Najpierw test, który pokazuje błąd, potem poprawka.
 2. Commit kodu osobno od dokumentów. W opisie: pełny numer, baza, pliki, jak wycofać.
 3. Wiersz do tabeli dostaw wpisuje integrator po własnej regresji.
+
+## Native Run, baza 3
+
+Zamrożona: `wydanie/native-run-baza-3`, `d423f1642d0497f6486869c195534f084903d004`. Wyniki dotyczą dokładnie tego numeru, przebieg GitHub `52645743749`.
+
+| Próba | Wynik |
+|---|---|
+| Silnik wobec wektorów kontraktu i NR-01 | 16/16, 15/15 |
+| Silnik wobec wzorca, pole po polu | 179/179, 537/537, 3000/3000, 1200/1200 |
+| Egzamin sportowy NR-01 liczony przez Kotlina | 148/148 scenariuszy, 1177/1177 warunków |
+| Dziennik, teksty, filtr głosu | 12/12 |
+| Ekran treningu w Chrome na stanach z silnika | 24/24 |
+| Kontrola statyczna paczki (NR-06) | zgodna |
+| Emulator Androida 14 | 28/28 |
+| APK 0.2-lab, SHA-256 | `a12369a5c9c7c05601b795c3b50686b702149170d2cf3cf7143fc2a193a35f53` |
+| Fizyczny telefon | brak prób |
+
+W emulatorze: przy zgaszonym ekranie najdłuższa dziura w dzienniku 1,9 s i luka GPS 2,1 s, strata po zabiciu procesu 1,2 s, dystans 683 z 690 m i 660 z 660 m. Skrypt próby zatrzymywał podawanie położenia na 10,2 s przy dotykaniu ekranu. Stąd brakujące metry na brzegach treningu, nie z aplikacji.
+
+Polecenie dla stanowiska: `native-run/POLECENIE-ASTRA-LOKALNA.md`. Przydziały Cloud II i Cloud III są na gałęzi One, w `MIEJSCA-INTEGRACJI.md`. Native Run ich nie potrzebuje i na nie nie czeka.
