@@ -91,3 +91,11 @@ test('pytanie o plan ma dwa fakty na okres, a podsumowanie niesie rozliczenie',(
   const piotr=daneDlaWieslawa(zawodnik('piotr')).pytania.realizacjaPlanu
   assert.equal(piotr.stan,'brak danych')
 })
+test('kontrakt realizacji: 5 km z 8 km to wykonana jednostka i 62,5% dystansu, a przykład w repozytorium jest tym, co oddaje moduł',async()=>{
+  const {przyklad}=await import('./przyklady/generuj-realizacje.mjs'),{readFileSync}=await import('node:fs'),p=przyklad()
+  assert.deepEqual(JSON.parse(readFileSync(new URL('./przyklady/realizacja-5-z-8.json',import.meta.url),'utf8')),p)
+  // 5000 ÷ 8000 = 62,5%. Tydzień: wykonane 2 z 2 minionych (100%), dystans 15 000 ÷ 18 000 = 83,3%. Trzecia jednostka jest przed nami i nie wchodzi do żadnej sumy.
+  assert.deepEqual([p.jednostka.stan,p.jednostka.dystans],['wykonany',{plan:8000,wykonano:5000,procent:62.5}])
+  const t=p.tydzien
+  assert.deepEqual([t.jednostki.wykonane,t.jednostki.minelo,t.jednostki.realizacja.wartosc,t.jednostki.wTymNiepelnyDystans,t.jednostki.przedNami,t.dystans.wykonano,t.dystans.plan,t.dystans.realizacja.wartosc],[2,2,100,1,1,15000,18000,83.3])
+})

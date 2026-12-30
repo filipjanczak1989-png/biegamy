@@ -1,0 +1,227 @@
+{
+ "kontrakt": "biegamy-rozliczenie-planu-v1",
+ "uwaga": "5 km z planowanych 8 km: jednostka jest wykonana, a dystans zrealizowany w 62,5%. Tydzień: 2 z 2 jednostek (100%) i 15 km z 18 km (83,3%).",
+ "wejscie": [
+  {
+   "id": 1000000001,
+   "data": "2026-12-21",
+   "typ": "Spokojny bieg",
+   "metry": 8000,
+   "cel": {
+    "metry": 8000,
+    "sekundy": null
+   },
+   "stan": "wykonany",
+   "wykonanie": {
+    "metry": 5000,
+    "sekundy": 1700,
+    "procent": {
+     "metry": 62.5,
+     "sekundy": null
+    }
+   }
+  },
+  {
+   "id": 1000000002,
+   "data": "2026-12-22",
+   "typ": "Spokojny bieg",
+   "metry": 10000,
+   "cel": {
+    "metry": 10000,
+    "sekundy": null
+   },
+   "stan": "wykonany",
+   "wykonanie": {
+    "metry": 10000,
+    "sekundy": 3300,
+    "procent": {
+     "metry": 100,
+     "sekundy": null
+    }
+   }
+  },
+  {
+   "id": 1000000003,
+   "data": "2026-12-23",
+   "typ": "Spokojny bieg",
+   "metry": 6000,
+   "cel": {
+    "metry": 6000,
+    "sekundy": null
+   },
+   "stan": "zaplanowany"
+  }
+ ],
+ "jednostka": {
+  "id": 1000000001,
+  "data": "2026-12-21",
+  "typ": "Spokojny bieg",
+  "bieg": true,
+  "stan": "wykonany",
+  "dystans": {
+   "plan": 8000,
+   "wykonano": 5000,
+   "procent": 62.5
+  },
+  "czas": {
+   "plan": {
+    "odcinki": null,
+    "przerwy": null,
+    "calosc": {
+     "sekundy": null,
+     "zakres": null,
+     "powod": "jednostka nie ma zadanego czasu"
+    }
+   },
+   "wykonano": {
+    "calkowity": 1700,
+    "ruch": null
+   },
+   "procentCalosci": null
+  }
+ },
+ "tydzien": {
+  "kontrakt": "biegamy-rozliczenie-planu-v1",
+  "zrodlo": "biegamy-sport-science-v1",
+  "okres": {
+   "od": "2026-12-21",
+   "do": "2026-12-27"
+  },
+  "jednostki": {
+   "wszystkie": 3,
+   "minelo": 2,
+   "wykonane": 2,
+   "wTymNiepelnyDystans": 1,
+   "niewykonane": 0,
+   "brakDanych": 0,
+   "przedNami": 1,
+   "realizacja": {
+    "nazwa": "realizacja jednostek",
+    "wartosc": 100,
+    "jednostka": "%",
+    "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-12-21",
+     "do": "2026-12-27"
+    },
+    "liczbaBiegow": 2,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   }
+  },
+  "dystans": {
+   "plan": 18000,
+   "wykonano": 15000,
+   "jednostek": 2,
+   "bezCeluWMetrach": 0,
+   "bezPomiaruDystansu": 0,
+   "realizacja": {
+    "nazwa": "realizacja dystansu",
+    "wartosc": 83.3,
+    "jednostka": "%",
+    "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-12-21",
+     "do": "2026-12-27"
+    },
+    "liczbaBiegow": 2,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   }
+  },
+  "wiersze": [
+   {
+    "id": 1000000001,
+    "data": "2026-12-21",
+    "typ": "Spokojny bieg",
+    "bieg": true,
+    "stan": "wykonany",
+    "dystans": {
+     "plan": 8000,
+     "wykonano": 5000,
+     "procent": 62.5
+    },
+    "czas": {
+     "plan": {
+      "odcinki": null,
+      "przerwy": null,
+      "calosc": {
+       "sekundy": null,
+       "zakres": null,
+       "powod": "jednostka nie ma zadanego czasu"
+      }
+     },
+     "wykonano": {
+      "calkowity": 1700,
+      "ruch": null
+     },
+     "procentCalosci": null
+    }
+   },
+   {
+    "id": 1000000002,
+    "data": "2026-12-22",
+    "typ": "Spokojny bieg",
+    "bieg": true,
+    "stan": "wykonany",
+    "dystans": {
+     "plan": 10000,
+     "wykonano": 10000,
+     "procent": 100
+    },
+    "czas": {
+     "plan": {
+      "odcinki": null,
+      "przerwy": null,
+      "calosc": {
+       "sekundy": null,
+       "zakres": null,
+       "powod": "jednostka nie ma zadanego czasu"
+      }
+     },
+     "wykonano": {
+      "calkowity": 3300,
+      "ruch": null
+     },
+     "procentCalosci": null
+    }
+   },
+   {
+    "id": 1000000003,
+    "data": "2026-12-23",
+    "typ": "Spokojny bieg",
+    "bieg": true,
+    "stan": "zaplanowany",
+    "dystans": {
+     "plan": 6000,
+     "wykonano": null,
+     "procent": null
+    },
+    "czas": {
+     "plan": {
+      "odcinki": null,
+      "przerwy": null,
+      "calosc": {
+       "sekundy": null,
+       "zakres": null,
+       "powod": "jednostka nie ma zadanego czasu"
+      }
+     },
+     "wykonano": {
+      "calkowity": null,
+      "ruch": null
+     },
+     "procentCalosci": null
+    }
+   }
+  ]
+ }
+}

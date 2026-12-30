@@ -65,3 +65,10 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 - `kalkulator.mjs`: funkcje dla modelu językowego (tempo, czas, dystans, przeliczenia, międzyczasy, okrążenia, interwały, prognoza, plan kontra wykonanie, statystyki, rekordy, obciążenie, niepełne i sprzeczne pomiary). Model wybiera funkcję, liczby liczy silnik.
 - `kalkulator-kontrakt.json`, `przyklady/kalkulator-przyklady.json`: kontrakt i przykłady; odtwarza je `node odbior/generuj-kalkulator.mjs`.
 - `KALKULATOR-WIESLAWA.md`: dokument integracyjny i wyjaśnienie rozbieżności 10 km w 46 minut i 40 sekund.
+
+## Odbiór FINAL 1.4.5 i podłączenie do One Button
+
+- `ODBIOR-1.4.5-FINAL.md`: niezależny odbiór sportowy `9ed3b0cb…` (macierz, przerwy w staniu, czas słowami, niepełna realizacja).
+- `odbior/postoje-145.mjs`, `odbior/realizacja-145.mjs`: próby przerw w staniu i niepełnej realizacji; macierz ma grupę K.
+- `KONTRAKT-REALIZACJA.md`, `przyklady/realizacja-5-z-8.json`: wykonanie jednostki a realizacja dystansu.
+- `one-button.mjs`, `PODLACZENIE-ONE-BUTTON.md`: kalkulator w rozmowie jednym przyciskiem, z kontrolą argumentów i wypowiedzi.
