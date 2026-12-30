@@ -115,12 +115,12 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
   async function opowiedz(d,{w,l,inny},{krotko=false,zgodnie=false}={}){
     const W=wynik(d.trener),{p,t,j}=await jednostka(d,w),bieg=zTempem(w),T=bieg?tempoW(w):null
     if(inny)W.U(inny)
-    const procent=j?.metry>0&&w.metry>0?Math.round(w.metry/j.metry*100):j?.minuty>0&&w.czas>0?Math.round(w.czas/60/j.minuty*100):null
+    const procent=j?.metry>0&&w.metry>0?Math.round(w.metry/j.metry*1000)/10:j?.minuty>0&&w.czas>0?Math.round(w.czas/60/j.minuty*1000)/10:null
     const zgodny=procent!==null&&procent>=PROGI_TRENINGU.skrot&&procent<=PROGI_TRENINGU.nadmiar
     W.F((zgodnie?j?procent===null?'Trening jest zrobiony. ':zgodny?'Tak. ':'Nie do końca. ':'Tego treningu nie ma w planie. ':'')+nazwa(w,j)+' z '+w.dzien+': '+(liczby(w)||'bez dystansu i czasu')+'.')
     if(j&&procent!==null){
       const r=j.metry>0?Math.abs(w.metry-j.metry):Math.abs(w.czas-j.minuty*60),oIle=j.metry>0?km(r):Math.round(r/60)+' min',plan=j.metry>0?km(j.metry):j.minuty+' min'
-      W.F('Plan: '+plan+(zgodny?', czyli zrobione zgodnie z nim.':', zrobione '+procent+'%, o '+oIle+(procent<100?' mniej.':' więcej.')))
+      W.F('Plan: '+plan+(zgodny?', czyli zrobione zgodnie z nim.':', zrobione '+procent.toLocaleString('pl-PL')+'%, o '+oIle+(procent<100?' mniej.':' więcej.')))
     }else if(!j&&t?.jednostki?.length&&!zgodnie)W.F('Nie ma go w planie.')
     // Tempo wobec zadanego: tylko gdy cały trening to jeden odcinek. Średnia z rozgrzewki, powtórzeń i przerw nie mówi nic o powtórzeniach.
     const o=j?.odcinki??[],jeden=o.length===1&&(o[0].powtorzenia??1)===1&&o[0].tempo>0?o[0]:null,serie=o.some(x=>(x.powtorzenia??1)>1)
@@ -277,6 +277,12 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     return {zdanie:x?'Ostatnio '+x.dzien+': '+nazwa(x).toLowerCase()+(liczby(x)?', '+liczby(x):'')+'.':wOstatnich(l.length)+' dziennika nie widzę '+rodzaj[2]+'.'}
   }
 
+  // „2 z 2” przy pięciu z ośmiu kilometrów brzmiało jak cały plan. Kontrakt Cloud II (KONTRAKT-REALIZACJA): gdzie jest niepełny dystans, tam pada też suma metrów.
+  // Trening wykonany bez dystansu i trening bez rozliczenia nie wchodzą do sumy, bo nie wiadomo, ile w nich było.
+  const dystansPlanu=l=>{
+    const z=l.filter(j=>j.metry>0&&(j.stan==='niewykonany'||j.stan==='wykonany'&&j.wykonano?.metry>0)),plan=z.reduce((n,j)=>n+j.metry,0),bylo=z.reduce((n,j)=>n+(j.wykonano?.metry??0),0)
+    return z.some(j=>j.stan==='wykonany'&&j.wykonano.metry/j.metry*100<PROGI_TRENINGU.skrot)?', dystansem '+km(bylo)+' z '+km(plan)+' ('+lp((bylo/plan*100).toFixed(1))+'%)':''
+  }
   // Ten tydzień: co zrobione, co przed nami i na ile wyjdzie wobec celu. Dodawanie jest po stronie Wiesława.
   async function tydzien(d){
     const p=await d('plan-tygodnia'),r=await d('ostatnie-treningi')
@@ -284,7 +290,7 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     const W=wynik(d.trener),c=d.trener?null:(await d('cel-tygodnia'))?.metry??null,m=r.bieg?.metry??0,n=r.bieg?.ile??0,plan=p.jednostki.filter(j=>j.stan!=='odpoczynek')
     const przedNami=plan.filter(j=>j.data>=p.dzis&&j.stan==='zaplanowany').sort((a,b)=>a.data<b.data?-1:1),za=plan.filter(j=>!przedNami.includes(j)),zrobione=za.filter(j=>j.stan==='wykonany').length,razem=m+przedNami.reduce((a,j)=>a+(j.metry??0),0)
     W.F((n?'W tym tygodniu: '+ile(n,'bieg','biegi','biegów')+', '+km(m):'W tym tygodniu nie ma jeszcze biegu w dzienniku')+(c?n?' z '+km(c)+' celu.':'. Cel: '+km(c)+'.':'.'))
-    if(za.length)W.F('Z planu zrobione '+zrobione+' z '+za.length+'.')
+    if(za.length)W.F('Z planu zrobione '+zrobione+' z '+za.length+dystansPlanu(za)+'.')
     if(przedNami.length)W.F(W.t('Przed Tobą','Przed nami')+': '+przedNami.map(j=>(j.data===p.dzis?'dziś':j.data===przesun(p.dzis,1)?'jutro':j.data)+' '+j.typ+(j.metry?' '+km(j.metry):j.minuty?' '+j.minuty+' min':'')).join(', ')+'.'+(razem>m?' Razem wyjdzie '+km(razem)+(c?razem>=c?', czyli cel zrobiony.':', do celu zabraknie '+km(c-razem)+'.':'.'):''))
     else if(c&&m)W.F(m>=c?'Cel tygodnia jest zrobiony.':'Do celu zostało '+km(c-m)+', a w planie nie ma już biegu.')
     const f=await d('forma'),pelne=(f?.tygodnie??[]).filter(x=>!x.trwa&&x.metry>0).slice(-2)

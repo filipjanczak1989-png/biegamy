@@ -35,13 +35,15 @@ function jednostka(x,j,el){
 export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz,stan={}){
   const m=el(root,'section')
   m.dataset.blok='kalendarz-zespolu'
-  let {od=pon(dzis()),dni=7,grupa='',strona=0,uklad=null,osoba,lewo}=stan
+  let {od=pon(dzis()),dni=7,grupa='',strona=0,uklad=null,osoba,lewo}=stan,odNowa=false
   async function pokaz(co){
     const r=await api('kalendarzZespolu',{od,dni,strona,...(grupa?{grupa}:{}),...(uklad?{uklad}:{})})
     if(!m.isConnected)return
     strona=r.strona
     uklad=r.uklad??null
+    odNowa=r.odNowa===true||odNowa&&!strona
     m.replaceChildren()
+    if(odNowa)el(m,'p','Lista ułożyła się od nowa. Przejrzyj ją od pierwszej strony, żeby nikogo nie pominąć.','uwaga').role='status'
     const b=el(m,'div','','wiersz'),z=lista(b,'Zakres',[[7,'Tydzień'],[14,'Dwa tygodnie'],[28,'Cztery tygodnie']],dni),g=lista(b,'Grupa w kalendarzu',[['','Wszyscy'],...r.grupy.map(x=>[x,x])],grupa)
     z.onchange=()=>przycisk.wykonaj(()=>{dni=+z.value;return pokaz()})
     g.onchange=()=>przycisk.wykonaj(()=>{grupa=g.value;strona=0;uklad=null;return pokaz()})
@@ -86,6 +88,8 @@ export async function widokKalendarzaZespolu(root,{el,przycisk,lista,api},otworz
         const x=el(w,'td')
         if(d===r.dzis)x.dataset.dzis=''
         for(const v of a.starty.filter(v=>v.dzien===d))el(x,'b','Start '+km(v.metry)).title=v.nazwa
+        const przerwa=(a.przerwy??[]).find(v=>v.od<=d&&v.do>=d)
+        if(przerwa){const s=el(x,'span',a.dni[d]?.some(j=>j.stan==='zaplanowany')?'Plan w dniu: '+przerwa.rodzaj.toLowerCase():przerwa.rodzaj);s.dataset.przerwa=przerwa.rodzaj}
         const plan=el(x,'div')
         komorki.set(d,plan)
         if(a.dni[d]?.length>1)el(plan,'strong','Jednostki · '+a.dni[d].length)

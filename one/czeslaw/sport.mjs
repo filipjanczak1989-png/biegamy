@@ -492,7 +492,7 @@ async function realizacja(d,tekst){
     w.F('W tym '+nazwa+' ('+o.okres.od+' do '+o.okres.do+') '+w.t('nie masz jednostek w planie.','zawodnik nie ma jednostek w planie.'))
     return w.koniec()
   }
-  w.F('Plan w tym '+nazwa+' ('+o.okres.od+' do '+o.okres.do+'): '+ile(p.jednostek,'jednostka','jednostki','jednostek')+', wykonane '+p.wykonane+', niewykonane '+p.niewykonane+(p.przedNami&&nazwa==='miesiącu'?', na dziś zostało '+p.przedNami:'')+'.')
+  w.F('Plan w tym '+nazwa+' ('+o.okres.od+' do '+o.okres.do+'): '+ile(p.jednostek,'jednostka','jednostki','jednostek')+', wykonane '+p.wykonane+(p.czesciowe?', w tym częściowo '+p.czesciowe:'')+', niewykonane '+p.niewykonane+(p.przedNami&&nazwa==='miesiącu'?', na dziś zostało '+p.przedNami:'')+'.')
   if(dalej)w.F(w.t('Przed Tobą','Do wykonania')+' do niedzieli: '+ile(dalej,'jednostka','jednostki','jednostek')+'.')
   if(p.brakDanych)w.U(ile(p.brakDanych,'jednostka nie jest rozliczona','jednostki nie są rozliczone','jednostek nie jest rozliczonych')+'. '+w.t('Dopóki tego nie zaznaczysz, nie wiem, czy zostały wykonane.','Nie wiadomo, czy zostały wykonane.'))
   w.F('Poza planem i z planem łącznie: '+ile(o.okres.bieg.ile??0,'bieg','biegi','biegów')+', '+km(o.okres.bieg.metry??0)+'.')

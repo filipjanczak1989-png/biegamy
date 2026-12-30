@@ -1071,6 +1071,12 @@ async function trener(k){
   }
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
   ukladOsob=wynik.uklad??null
+  strona=wynik.strona
+  if(wynik.odNowa){
+    const n=el(root,'p','Lista osób ułożyła się od nowa. Przejrzyj ją od pierwszej strony, żeby nikogo nie pominąć.','uwaga')
+    n.role='status'
+    if(strona)przycisk(n,'Od pierwszej strony',()=>{strona=0;wskazany=null;return pokaz()})
+  }
   if(wynik.brakWskazanej){
     wskazany=null
     el(root,'p','Wybrana wcześniej osoba nie jest już na Twojej liście.'+(a?' Poniżej jest '+a.nazwa+'.':''),'uwaga')
@@ -1126,6 +1132,8 @@ async function trener(k){
     return
   }
   wskazany=a.id
+  // Po odświeżeniu strony pulpit wraca do tej samej osoby i strony listy (miejsce-trenera.mjs).
+  root.miejsce=()=>({typ:'Planowanie',cel:wskazany,zespol:{strona,uklad:ukladOsob}})
   const zawodnicy=el(root,'div','','zakladki')
   for(const x of osoby){
     const b=przycisk(zawodnicy,x.nazwa,()=>{wskazany=x.id;return pokaz()})
@@ -1795,13 +1803,20 @@ async function pokaz(widokStartowy){
       miejsceSprawdzone=true
       const m=await import('./miejsce-trenera.mjs'),nr=generacja,punkt=await m.pilnujMiejsca(root,k)
       if(punkt&&nr===generacja)try{
-        await sekcja(punkt.typ,punkt.cel,punkt.od,false,null,null,{skad:punkt.skad??undefined,powrot:{zespol:punkt.zespol}})
+        if(punkt.typ==='Planowanie'){
+          if(punkt.cel===wskazany)return requestAnimationFrame(()=>scrollTo(0,punkt.y))
+          wskazany=punkt.cel
+          strona=punkt.zespol?.strona??0
+          ukladOsob=punkt.zespol?.uklad??null
+          await pokaz()
+        }else await sekcja(punkt.typ,punkt.cel,punkt.od,false,null,null,{skad:punkt.skad??undefined,powrot:{zespol:punkt.zespol}})
         requestAnimationFrame(()=>scrollTo(0,punkt.y))
       }catch(e){
         // Zawodnik mógł w tym czasie cofnąć zgodę. Zostaje pulpit, bez błędu o czymś, o co trener teraz nie prosił.
         if(!['403','404'].includes(e.message))throw e
         return pokaz()
-      }
+      }finally{punkt?.gotowe()}
+      else punkt?.gotowe()
     }
   }
   else if(t==='operator')await operator()

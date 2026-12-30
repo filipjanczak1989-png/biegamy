@@ -51,7 +51,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
   const lista=db.prepare('SELECT zapis FROM przyjete_importy WHERE org=? AND konto=? ORDER BY nr')
   const dodaj=db.prepare('INSERT INTO przyjete_importy(org,konto,dostawca,id,wersja,zapis) VALUES(?,?,?,?,?,?)')
   function zapisz(k,w){
-    dodaj.run(k.org,k.konto,w.dostawca,w.id,w.wersja,JSON.stringify(w))
+    dodaj.run(k.org,k.konto,w.dostawca,w.id,w.wersja,JSON.stringify({...w,zapisano:Date.now()}))
   }
   function odczyt(org,konto){
     return lista.all(org,konto).map(x=>JSON.parse(x.zapis))

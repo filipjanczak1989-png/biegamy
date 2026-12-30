@@ -455,7 +455,7 @@ export function planRaportu(r,p,{el}){
   if(!p.jednostek)return el(r,'p','Bez planu w tym okresie.')
   const pas=el(r,'div','','rc-miary')
   const miara=(n,v,t)=>{const a=el(pas,'div');el(a,'span',n);el(a,'strong',v);el(a,'span',t)}
-  miara('Wykonane jednostki',p.wykonane+' z '+p.jednostek,'Nie wykonano · '+p.niewykonane+' · bez danych · '+p.brakDanych+' · przed nami · '+p.przedNami)
+  miara('Wykonane jednostki',p.wykonane+' z '+p.jednostek,(p.czesciowe?'W tym częściowo · '+p.czesciowe+' · ':'')+'Nie wykonano · '+p.niewykonane+' · bez danych · '+p.brakDanych+' · przed nami · '+p.przedNami)
   for(const [n,m,f] of [['Dystans',p.dystans,km],['Czas',p.czas,czas]]){
     if(m.jednostek&&m.plan>0)miara(n+' w wykonanych jednostkach',procentMiary(m),f(m.wykonano)+' z '+f(m.plan)+' · porównano '+m.jednostek)
   }

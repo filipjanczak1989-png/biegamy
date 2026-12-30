@@ -738,12 +738,15 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  if(signal.aborted)return
  const punkt=powrotDoSekcji(kto)
  const powrot=punkt&&sekcje[punkt.nr]
+ // Odświeżenie w trakcie powrotu zapisuje miejsce, do którego strona wraca, a nie ekran startowy.
+ let wraca=powrot?punkt:null
+ addEventListener('pointerdown',()=>{wraca=null},{once:true,capture:true,signal})
  const zachowajMiejsce=trwale=>{
    try{
      if(!trwale)sessionStorage.removeItem(kluczSekcji)
      if(!prywatne())localStorage.removeItem(kluczSekcji)
-     if(!kto||root.inert||root.querySelector('dialog[open]'))return
-     const miejsce=pozycjaWidoku(root,stan())
+     if(!kto||!wraca&&(root.inert||root.querySelector('dialog[open]')))return
+     const miejsce=wraca??pozycjaWidoku(root,stan())
      if(miejsce.nr<0)return
      if(!trwale)sessionStorage.setItem(kluczSekcji,JSON.stringify({...miejsce,kto,czas:Date.now()}))
      if(prywatne())localStorage.setItem(kluczSekcji,JSON.stringify({...naUrzadzenie(miejsce),kto,czas:Date.now()}))
@@ -767,6 +770,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      ustawWidok(root,powrot,punkt)
    }
  }
+ wraca=null
 
 }
 export function zakladki(root,typ){

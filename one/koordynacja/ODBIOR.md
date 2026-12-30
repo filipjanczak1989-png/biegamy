@@ -1,4 +1,4 @@
-# Centralny rejestr odbioru: 1.4.4 i 1.4.5
+# Centralny rejestr odbioru: 1.4.4, 1.4.5 i 1.4.6
 
 Prowadzi Klaudiusz I. Każdy wynik należy do jednego pełnego numeru i nie przechodzi na następny. Kolumna „Kto” to autor wyniku, nie autor poprawki. Moje próby nie są niezależnym odbiorem.
 
@@ -25,19 +25,78 @@ Wynik wspólny: **BLOCK**. Numer zamrożony, bez zmian. Poprawki są w następcy
 
 ## 1.4.5, gałąź `wydanie/one-1.4.5`
 
-Pełny numer i wyniki dopisuję po zamrożeniu, osobnym commitem. Do tego czasu **nic z 1.4.5 nie jest odebrane**.
+Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekwencja 22. **Odbiór w toku.** Stan w rejestrze wydań pozostaje „kandydat”, dopóki nie ma werdyktu Janusza.
 
-### Próby zespołu puszczone przez integratora na stanie roboczym
+### Dowody autora
+
+| Próba | Wynik na dokładnym numerze | Dowód |
+|---|---|---|
+| Regresja | 2372 z 2373, zero błędów, jeden test tylko dla Windows pominięty | log lokalny |
+| Linux, 36 zadań: siedem pór, próby w Chrome, celowe usterki | 36 z 36, bez powtórek | Actions 52796317024 |
+| Windows, 10 zadań | 10 z 10, bez powtórek | Actions 52796323658 |
+| Aktualizacja 1.4.3, 1.4.4, 1.4.5, powrót do 1.4.4, dwa profile | PASS, wpisy zostały | `proba-wydan.py` |
+
+### Niezależny odbiór
+
+| Kto | Zakres | Wynik na `9ed3b0cb` | Dowód | Co zostaje otwarte |
+|---|---|---|---|---|
+| Wicedyrektor, RC XVIII | XVII-01 do XVII-05 | **PASS, 23 z 23.** Zero pominiętych, zero powtórek | paczka `RC18-145.zip`, SHA-256 `f715c23a7e9987675737f99d31a931c6844e2daa3adb9cb2afb000d56a2fabfb`: raport, tester, `slad.jsonl`, `node.log`, `status.json` z tym samym numerem i rejestrem `e97de19d`. Sumy plików i komplet 23 różnych prób sprawdzone, prób nie powtarzano | rozpoznawanie objawów bez słów kluczowych (WIE-19) poza tym wynikiem |
+| Astra Cloud III, Never Lose a Run II | synchronizacja, FIT, PWA | **CZĘŚCIOWY.** Synchronizacja 23 PASS, 1 FAIL. FIT 13 PASS, 2 do oceny. 18 prób przeszło z FAIL do PASS, żadna odwrotnie. PWA 1.4.4, 1.4.5, 1.4.4 na dwóch profilach: 4 z 4 przejść | `7ece4d95`, `check145/AFTER.md` | S14 i S13 (INT-03), F07 i F12 (FIT-01), INT-08, FIT-03 |
+| Janusz | werdykt całości | nie otrzymano | | blokuje dopuszczenie |
+| Astra Cloud I, NEVER REGRESS II i III | alarmy, dostęp, cele, ból, migracja | **BLOCK dla rozliczeń i migracji.** Alarmy i prywatność 9 z 9, nowe próby HTTP 3 z 3. Pięć bramek starej akcji i migracji czerwonych. Powtórka RC XIX: te same wyniki | `b22e8c8a`, `655b095d` | MIG-UNDO do MIG-ORDER, decyzja Dyrektora przed przejściem |
+| Astra Cloud II | rozmowa przy alarmie na ekranie | **WARUNKOWY.** Dwa kroki, powrót do karty i tekst 200% działają. Po F5 wracały zachęty do planu | `d5300127` | ZACH-01 |
+| Astra Cloud III, powtórka i 1.4.6 w toku | INT-08, FIT, wybory, PWA | INT-08 odtworzone w 2 z 2 kolizji. Wybory FIT 14 z 14. F07 i F12 bez ostrzeżeń. Na stanie roboczym `56fd47a8` INT-08 6 z 6 | `92907e14`, `032a091b` | S14 |
+| Klaudiusz Cloud II | liczby | macierz 88 z 88, rozszerzona 95 z 105, przerwy 41 z 51, realizacja 5 z 10. Zaliczenia nie przyznaje | `fa615914` | ESC-01 do ESC-11 |
+| Klaudiusz Cloud III | rozumienie i utrzymanie alarmu | utrzymanie 50 z 50, rozpoznawanie 76 ze 115: 27 przeoczeń, 12 fałszywych alarmów. Zaliczenia nie przyznaje | `37a9e981` | WIE-19, WIE-21 |
+| Wicedyrektor, RC XIX | warsztat trenera | **BLOCK.** XIX-01 P1. Potwierdza XV-02 do XV-05. XIX-02 do uzgodnienia | `44d447bd`, `RC19-145.zip` SHA-256 `98b07a3dc4c82c95b33e08610e6c1dffd15adf2eb86199e35c7a660f9873d219`, sumy zgodne | XIX-01, XIX-02 |
+| Astra Lokalna | Centrum, Windows, telefon, dźwięk | nie otrzymano | | |
+
+**Otwarte kwalifikacje:** rozpoznawanie objawów bez słów kluczowych (WIE-19) i niezależny werdykt Janusza. Wynik 23 z 23 nie zamyka żadnej z nich.
+
+Granice wyniku Wicedyrektora, jego słowami w skrócie: serwer testowy, syntetyczny zegar, restart w tym samym procesie Node, dwie sesje jako dwa logowania. Bez ekranu, urządzeń, FIT, synchronizacji i modelu. Nie rozstrzyga o bezpieczeństwie medycznym ani o Becie.
+
+### Czego dowiedzieliśmy się z pełnych tekstów RC XIV, XV i XVII
+
+Do 30.12 znałem te raporty tylko z omówienia. Numery XV-02 do XV-05 nadałem sam i **nie są to numery Wicedyrektora**. Jego ustalenia mają teraz w rejestrze przedrostek RC15. Cztery z nich są nadal otwarte, choć tabela mogła sugerować inaczej.
+
+| Numer Wicedyrektora | Stan na `9ed3b0cb` |
+|---|---|
+| XIV-01, XIV-02, XIV-03 | poprawione w 1.4.3, bez niezależnego odbioru |
+| XV-01, osoba ginie między stronami listy | na 1.4.4 potwierdzone przez Wicedyrektora: 50 z 50 różnych osób. W 1.4.5 zmieniłem nośnik kolejności, więc wymaga ponownego odbioru |
+| XV-02, 5 z 8 km jako „wykonane” | otwarte: RC15-02 |
+| XV-03, spóźniony wpis omija filtr | otwarte: RC15-03 |
+| XV-04, która data decyduje o zgodzie | otwarte, decyzja: RC15-04 |
+| XV-05, plan w dniu niedostępności | otwarte: RC15-05 |
+| XVII-01 do XVII-05 | odebrane, RC XVIII |
+
+Pozostałe wnioski RC XIV, na przykład filtr bólu, odznaka zmian z 48 godzin i porównanie kilku osób, to propozycje funkcji, a nie usterki. Czekają na decyzję po odbiorze 1.4.5.
+
+### Co się zmieniło wobec 1.4.4
+
+| Obszar | Było | Jest |
+|---|---|---|
+| Usunięcie rozmowy po alarmie | wracał plan | ochrona zostaje, w zapisie nie ma słów |
+| Zamknięcie alarmu | wystarczało zwykłe zdanie | tylko przycisk, powód i drugie potwierdzenie |
+| Kolejność informacji i restart | zmieniały reakcję | bez wpływu, 45 par sprawdzonych |
+| Propozycja sprzed alarmu | dała się zatwierdzić | traci ważność |
+| Usuwanie z Intervals.icu | przy tym samym numerze także cudzy wpis | tylko nasz, po numerze wydarzenia |
+| Potwierdzenie zapisu planu | zerowy, cudzy i powtórzony numer | każdy trening musi mieć własny |
+| Plik FIT bez okrążenia | 2 km zamiast 3 km, bez pytania | oba dystanse i wybór |
+| Powtórzenia z przerwą w staniu | 7 zamiast 5 | 5 |
+| Mile, prędkość, sekundy słowami | złe liczby | macierz Cloud II 88 z 88 |
+| Lista ponad 100 zawodników | druga strona nie działała | działa |
+
+### Próby zespołu puszczone przez integratora
 
 To pomoc w integracji, a nie odbiór. Ostatnie słowo mają autorzy prób na zamrożonym numerze.
 
-| Zestaw | 1.4.4 | Stan roboczy 1.4.5 |
+| Zestaw | 1.4.4 | Zamrożone 1.4.5 |
 |---|---|---|
 | Astra I, alarmy i dostęp, `nr145/alarm.mjs`, 9 prób | BLOCK | 9 z 9. Pierwszy przebieg znalazł prawdziwy błąd LATE-RESTART |
 | Astra III, synchronizacja, 24 próby | 12 | 23. Zostaje S14, dokładna godzina: wymaga nowej zgody |
 | Astra III, FIT, 15 prób | 6 i 2 do oceny | 15. F07 i F12 nadal do oceny człowieka |
 | Cloud II, macierz liczb, 68 pytań, potem 88 | 17 z 68 | 88 z 88 |
-| Cloud III, nowe zdania o objawach, 50 | | 50 z 50 budzi alarm. Trzy spokojne zdania nadal traktowane ostrożnie |
+| Cloud III, pakiet 1.4.4, 50 zdań o objawach (na stanie roboczym) | | 50 z 50 budzi alarm. Trzy spokojne zdania nadal traktowane ostrożnie |
 
 Pierwszy stan do prób, `720dde0d`, odrzuciłem sam: regresja 2362 z 2370, siedem błędów. Poprawianie literówek gubiło alarm „łapię powietrze jak ryba”, a pytanie o jednostkę bieżni przechwytywało rezerwację stanowiska. Oba naprawione przed zamrożeniem, literówka może teraz tylko podnieść ocenę.
 
@@ -49,7 +108,7 @@ Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w ze
 
 ### Instrukcja dla każdego
 
-1. `git fetch origin wydanie/one-1.4.5`, potem `git rev-parse origin/wydanie/one-1.4.5`. Numer wpisz w raporcie w całości.
+1. `git fetch origin wydanie/one-1.4.5`, potem `git rev-parse FETCH_HEAD`. Musi wyjść `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`. Ten numer wpisz w raporcie w całości.
 2. Pracuj na odłączonej kopii tego numeru, tylko na danych syntetycznych. Nie bierz gałęzi roboczej.
 3. Uruchom własny zestaw. Podaj: numer, polecenie, wynik każdej próby, zrzut albo log. Timeout i brak pliku to INCOMPLETE.
 4. Nie poprawiaj kodu. Usterka: kroki, co jest, co powinno być, priorytet.
@@ -67,9 +126,24 @@ Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w ze
 | Astra Lokalna | Centrum i Windows, telefon Samsung M12, dźwięk |
 | Filip i Kasia | osobisty odbiór po werdykcie Janusza |
 
+## Laboratoria poza One
+
+Te wyniki nie dotyczą żadnego numeru One i nie zmieniają jego gotowości.
+
+| Kto | Co badał | Wynik | Dowód |
+|---|---|---|---|
+| Wicedyrektor, RC XXII | ONE BUTTON II `37a9e981`, atrapy | **BLOCK dla rozmowy z asynchronicznym drugim czytnikiem**, XXII-01 P1. 26 z 36 oczekiwań | `ced69355662e1ccd8e4a5c2ca33033fd6ef6773e` |
+| Wicedyrektor, RC XXI | pamięć i koszty tej samej wersji | zostać przy Haiku, najpierw kontekst i komunikaty. Żywy model niezmierzony | `50cb0f31` |
+| Astra Cloud III | dźwięk rozmowy, atrapy | 9 z 20, z propozycją poprawki 20 z 20 | `032a091b` |
+| Astra Cloud II | ekran i mimika na ONE BUTTON II | materiał do integracji, bez odbioru | `3b4d114d` |
+| Astra Cloud V | One 1.4.5 na ARM64, przygotowanie serwera testowego | materiał przygotowawczy, bez wdrożenia | `0107c98d` |
+
+## 1.4.6
+
+Zakres, dowody i instrukcja: `ODBIOR-1.4.6.md`. Naprawy: `NAPRAWY-1.4.6.md`.
+
 ## Brakujące dostawy
 
-- Werdykt Janusza dla 1.4.4 i dla 1.4.0.
+- Werdykt Janusza dla 1.4.5.
 - Wynik Astry Lokalnej: Centrum, Windows, telefony.
-- Pełne teksty RC XV i RC XVII Wicedyrektora oraz paczka RC14-Coach.
 - Fizyczne próby Native Run, baza 3 i 4.

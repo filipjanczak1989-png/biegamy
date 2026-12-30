@@ -7,6 +7,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
 const AL='czeslaw-alarmy.test.mjs',NG='czeslaw-nagle.test.mjs',BE='czeslaw-bezpieczenstwo.test.mjs',O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs',PO='czeslaw-poczatek.test.mjs',HU='human/rozmowa.test.mjs'
+const XR='rc19-warianty.test.mjs',XQ='czeslaw-proaktywny.test.mjs'
 const lista=[
   // Objawy ze znaczenia i warstwa bezpieczeństwa (PA3-10).
   ["czeslaw/alarmy.mjs","const klatka=W_KLATCE.test(t)&&!(","const klatka=false&&!(",AL],
@@ -388,6 +389,17 @@ const lista=[
   ["czeslaw/watek.mjs","  if(zamiast&&dobre(+zamiast[1])&&byl.tempo)return nowy(+zamiast[1],byl.tempo)\n","",'czeslaw-odcinek.test.mjs'],
   ["czeslaw/rachunek.mjs","Number.isFinite(n)&&n>0","n>0",'czeslaw-odcinek.test.mjs'],
   ["czeslaw/glos.mjs","const t=pisownia(plaski(tekst))","const t=plaski(tekst)",'czeslaw-odcinek.test.mjs'],
+  ["czeslaw/opisy.mjs", "ma(t,DRETWA_TWARZ,KLOPOT_Z_MOWA)||", "",XR],
+  ["czeslaw/opisy.mjs", "&&!CIEPLO_OBOK.test(t)", "",XR],
+  ["czeslaw/opisy.mjs", "&&!NIE_CIAZA.test(t)", "",XR],
+  ["czeslaw/opisy.mjs", "CIAZA_JA.test(t)&&", "false&&",XR],
+  ["czeslaw/opisy.mjs", "SINICA.test(t)&&!NIE_SINICA.test(t)", "SINICA.test(t)",XR],
+  ["czeslaw/silnik.mjs", "if(zawodnik)q=ciezsza(k,q)", "",XR],
+  ["czeslaw/silnik.mjs", "x=>zegar()-x.czas<180000", "x=>true",XR],
+  ["czeslaw/kryzys.mjs", "||opisKryzysu(t)", "",XR],
+  ["czeslaw/rachunek.mjs", "+((godz||min)&&sek?+sek[1]:0)", "",XR],
+  ["czeslaw/proaktywny.mjs", "a+(j.wykonano?.metry??0)", "a+(j.metry??0)",XQ],
+  ["czeslaw-most.mjs", "podpowiedzi:wyjasnienie?.blokada?[]:", "podpowiedzi:",XR],
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
@@ -419,7 +431,7 @@ lista.push(
   ["czeslaw/silnik.mjs","      if(!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila))return oOstroznosci(poKryzysie().join(' '),true)\n","",NG]
 )
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG,'alarm-trwaly.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG,'alarm-trwaly.test.mjs',XR,XQ],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
