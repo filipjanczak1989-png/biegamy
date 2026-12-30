@@ -406,7 +406,7 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
   const u=karta(siatka,'Do sprawdzenia',{znak:'uwaga'})
   const grupy=el(u,'div','','wiersz')
   const osobyUW=el(u,'div')
-  const kategorie=[['Wszyscy',null],['Czekają na odpowiedź',['czeka na odpowiedź']],['Bez planu',['brak planu na 7 dni']],['Do rozliczenia',['niewykonane treningi','brak danych o wykonaniu','wykonanie inne niż plan']]]
+  const kategorie=[['Wszyscy',null],['Czekają na odpowiedź',['czeka na odpowiedź']],['Bez planu',['brak planu na 7 dni']],['Do rozliczenia',['niewykonane treningi','brak danych o wykonaniu','późny zapis inny niż plan','wykonanie inne niż plan']]]
   function pokazUwagi(wybor){
     osobyUW.replaceChildren()
     const rodzaje=kategorie[wybor][1]
@@ -435,7 +435,7 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
   for(const o of osoby){
     const plan=o.tydzien.plan,bieg=o.tydzien.grupy.bieg,l=el(t,'div','','sig-realizacja')
     el(l,'b',o.nazwa)
-    el(l,'span',(plan.jednostek?plan.wykonane+' z '+plan.jednostek:'bez planu')+(bieg?.metry?' · '+km(bieg.metry):''))
+    el(l,'span',(plan.jednostek?plan.wykonane+' z '+plan.jednostek+(plan.czesciowe?', częściowo '+plan.czesciowe:''):'bez planu')+(bieg?.metry?' · '+km(bieg.metry):''))
     if(plan.jednostek)pasekPlanu(l,plan,{podpis:false})
   }
   if(osoby.length){

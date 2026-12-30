@@ -25,11 +25,11 @@ test('zapis kroków: te same kilometry co w planie, składnia sprawdzona na zega
 })
 
 const stoi=new WeakSet()
-async function scena(t){
+async function scena(t,opcje={}){
   // Cała próba stoi w południe dzisiejszego dnia. Na prawdziwym zegarze ostatnie dwie minuty przed północą przenosiły ją na jutro.
   if(!stoi.has(t))t.mock.timers.enable({apis:['Date'],now:Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})+'T11:00:00Z')})
   stoi.add(t)
-  const x=await swiat(t),{s,icu}=x
+  const x=await swiat(t,opcje),{s,icu}=x
   // Zegarek idzie godzinę przed resztą. Gdyby się zrównał, zmiana planu wyglądałaby na sprzed chwili i czekała minutę spokoju.
   x.czas.skok=H
   await x.zgoda()
@@ -241,7 +241,7 @@ test('wyłączenie po odebraniu prawa do kalendarza mówi wprost, że treningi t
 })
 
 test('trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z One',async t=>{
-  const x=await scena(t),{s,dz}=x,ola=await x.wejdz('ola')
+  const x=await scena(t,{klientDawny:'biegamy-run'}),{s,dz}=x,ola=await x.wejdz('ola')
   await x.polacz(ola,'i7')
   await x.zlec(dz(2),'Spokojny bieg',8000)
   const nr=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0')
@@ -261,6 +261,28 @@ test('trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z 
   await x.zlec(dz(3),'Spokojny bieg',6000)
   await x.tura()
   assert.equal(x.zdarzen(),ile+1,'dawnych treningów szukamy raz na dobę, a nie przy każdej zmianie')
+})
+
+// INT-08, Astra III 7ece4d95: sam zgodny numer nie dowodzi, że wpis jest nasz.
+test('dawny wpis bez potwierdzonego właściciela zostaje w kalendarzu, a osoba dostaje prośbę o sprawdzenie',async t=>{
+  for(const [nazwa,opcje,wlasciciel,ma] of [['cudza aplikacja',{klientDawny:'biegamy-run'},'inna',true],['bez właściciela',{klientDawny:'biegamy-run'},null,true],['nie znamy dawnej aplikacji',{},'biegamy-run',true],['nasza dawna',{klientDawny:'biegamy-run'},'biegamy-run',false],['ta sama aplikacja co dziś',{},'nasza',false]])await t.test(nazwa,async t=>{
+    const x=await scena(t,opcje),{s,dz}=x
+    await x.polacz(await x.wejdz('ola'),'i7')
+    await x.zlec(dz(2),'Spokojny bieg',8000)
+    const nr='00000000-0000-4000-8000-000000000001'
+    await s.stop()
+    const db=new DatabaseSync(s.pliki.klub)
+    db.prepare("INSERT INTO dawne(org,konto,rodzaj,id,dzien,inny,stan,odcisk,dane) VALUES('studio','ola','plan',?,?,NULL,'historia','x','{}')").run(nr,dz(2));db.close()
+    await s.start()
+    for(const kto of ['ola','tom'])x.zetony[kto]=await s.zetonDla('sub-'+kto)
+    const id=x.icu.zaplanuj('i7',{external_id:nr,oauth_client_id:wlasciciel==='nasza'?x.icu.klient:wlasciciel,start_date_local:dz(2)+'T00:00:00',name:'Spokojny · BiegaMy'})
+    const ola=await x.wejdz('ola');await x.wlacz(ola)
+    const stan=async()=>[x.icu.kalendarz('i7').some(e=>e.id===id),(await x.zeg(ola,{typ:'stan'})).plan.niepewne??0,(await x.zeg(ola,{typ:'stan'})).plan.blad]
+    assert.deepEqual(await stan(),[ma,ma?1:0,null])
+    assert.equal(x.icu.kalendarz('i7').length,ma?2:1,'trening z One jest raz')
+    // Osoba usuwa go sama: prośba znika przy następnej wysyłce.
+    if(ma){x.icu.osoba('i7').kalendarz.delete(id);await x.tura(61*MIN);assert.deepEqual(await stan(),[false,0,null])}
+  })
 })
 
 test('kopia danych mówi, co wysłaliśmy i na jakiej zgodzie',async t=>{

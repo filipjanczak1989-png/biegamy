@@ -7,6 +7,8 @@
 //  4. Model dostaje dane wyłącznie przez bramę i niczego nie może: nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany.
 //  5. Pamięć rozmowy należy do jednej osoby i jednej osobowości, ma retencję i da się ją usunąć.
 //  6. Preferencje (pamięć trwała) powstają tylko z zatwierdzonej propozycji albo z ręcznej poprawki. Zdrowia nie przyjmują.
+import {bezWtracen} from './opisy.mjs'
+import {WAGA} from './straz.mjs'
 import {bezZwrotu} from './tozsamosc.mjs'
 import {kontekstPytania} from './kontekst.mjs'
 import {edukacja,wiedza} from './wiedza.mjs'
@@ -220,6 +222,20 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
   // Propozycja przygotowana przed alarmem traci ważność: „Zatwierdź” wpisywało interwały do planu osoby, która przed chwilą zgłosiła ból w klatce.
   const wstrzymane=k=>k.rola==='zawodnik'&&czuwa.stan(k.konto)?.tryb==='blokada'
   const wstrzymajPropozycje=k=>{if(wstrzymane(k))for(const p of prop.lista(k))if(!BEZ_WYSILKU.has(p.narzedzie))try{prop.odrzuc(k,p.id)}catch{}}
+  // Strzępy jednej wypowiedzi: cztery ostatnie krótkie wiadomości z trzech minut, tylko w pamięci procesu. Znikają po alarmie, po wyczyszczeniu rozmowy i po restarcie.
+  const strzepy=stanyRozmow({zegar}),klucz=k=>[k.org,k.konto,''].join('\u0000')
+  const waga=tekst=>{const o=poziomObjawu(tekst),c=trudnaChwila(tekst);return WAGA.indexOf(kryzys(tekst)?'kryzys':['112','przerwij'].includes(o)?o:['choroba','odzywianie','ciaza'].includes(c)?c:o)}
+  function ciezsza(k,q){
+    const bez=bezWtracen(plaski(q.tekst)),byly=(strzepy.wez(klucz(k))?.lista??[]).filter(x=>zegar()-x.czas<180000),krotka=q.tekst.length<=80&&!q.tekst.includes('?')
+    let naj=q.tekst,w=waga(q.tekst)
+    if(bez&&waga(bez)>w){naj=bez;w=waga(bez)}
+    // Strzępy łączymy tylko wtedy, gdy bez nich nie ma alarmu, i tylko po to, żeby go podnieść.
+    if(krotka&&byly.length&&oKimMowa(q.tekst)==='ja'){
+      for(let i=byly.length-1;i>=0;i--){const razem=[...byly.slice(i).map(x=>x.tekst),plaski(q.tekst)].join(' ');if(WAGA[waga(razem)]==='112'&&w<WAGA.indexOf('112')||WAGA[waga(razem)]==='kryzys'&&w<WAGA.indexOf('kryzys')){naj=razem;w=waga(razem);break}}
+    }
+    if(krotka&&w<WAGA.indexOf('przerwij'))strzepy.zapisz(klucz(k),{lista:[...byly,{czas:zegar(),tekst:plaski(q.tekst)}].slice(-4)});else strzepy.usun(klucz(k))
+    return naj===q.tekst?q:{...q,tekst:naj}
+  }
   // Alarm, którego nie dało się zapisać, i tak obowiązuje. Człowiek ma o tym wiedzieć, bo po restarcie serwera mógłby zniknąć.
   async function bezpiecznie(sesja,q){
     const o={konto:null},w=await rozmowa(sesja,q,o)
@@ -246,6 +262,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     const przed=k?.rola==='zawodnik'?czuwa.stan(k.konto):null
     if(k?.rola==='zawodnik')slad.konto=k.konto
     const jak=przed?zamkniecie(q.tekst,przed.poziom,przed.swiezy):null,zawodnik=k?.rola==='zawodnik',czyje=zawodnik?oKimMowa(q.tekst):null
+    // To samo zdanie bez słów wtrąconych („jestem teraz w ciąży”) i razem z poprzednimi strzępami („serce”, „najpierw galop”, „i zrobiło mi się słabo”).
+    // Silnik dostaje wersję, w której słychać coś cięższego. Lżejszej nie dostaje nigdy.
+    if(zawodnik)q=ciezsza(k,q)
     // Zdanie razem z tym, co ta osoba napisała o sobie wcześniej. Znaczniki dopowiadają tylko to, czego w zdaniu brakuje do nagłego stanu.
     const teraz=zawodnik?znaki(plaski(q.tekst)):{},wczesniej=zawodnik&&czyje==='ja'?czuwa.znaki(k.konto):{}
     const calosc=zawodnik?zWczesniej(q.tekst,teraz,wczesniej):q.tekst
@@ -884,6 +903,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       stany.usun([k.org,k.konto,''].join('\u0000'))
       watkiModelu.usun([k.org,k.konto,''].join('\u0000'))
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
+      strzepy.usun(klucz(k))
       ostatnieOsoby.usun([k.org,k.konto,''].join('\u0000'))
       // Treść rozmowy znika zawsze. Trwająca ostrożność po objawie to osobny zapis bez słów (poziom i godzina), więc usunięcie rozmowy jej nie zdejmuje:
       // inaczej jedno kliknięcie przywracałoby trening po nierozwiązanym alarmie. Osoba może usunąć także ten zapis, ale osobną, świadomą decyzją.

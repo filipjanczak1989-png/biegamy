@@ -122,6 +122,8 @@ export function odlozOdwolanie(plik,klucz,konto,teraz=Date.now()){
 // ustawienia: {klient, sekret, sekretWebhooka, powrot, klucz(32 bajty), adresy?}. Inne adresy niż intervals.icu tylko w laboratorium.
 export function sprawdzUstawienia(u,{laboratorium=false}={}){
   wymagaj(u&&/^[\w-]{1,64}$/.test(u.klient??'')&&typeof u.sekret==='string'&&u.sekret.length>=8,503,'Brak danych aplikacji intervals.icu')
+  // klientDawny: numer aplikacji, którą używało BiegaMy.run. Bez niego dawne treningi zostają w kalendarzu, a osoba dostaje prośbę o sprawdzenie.
+  wymagaj(u.klientDawny===undefined||/^[\w-]{1,64}$/.test(u.klientDawny),503,'Zły numer dawnej aplikacji intervals.icu')
   wymagaj(u.sekretWebhooka===undefined||typeof u.sekretWebhooka==='string'&&u.sekretWebhooka.length>0,503,'Pusty sekret powiadomień')
   const adresy={...ADRESY,...u.adresy},powrot=new URL(u.powrot)
   const lokalny=x=>/^http:\/\/127\.0\.0\.1:\d+(\/|$)/.test(x)
@@ -274,7 +276,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       zmien(konto,pol.od,{ostatnio:teraz,nastepna:teraz+CO_ILE,odmowa:null,blad:null})
       return 'gotowe'
     }
-    const naZegarek=wysylkaPlanu({klient:u.klient,db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo})
+    const naZegarek=wysylkaPlanu({klient:u.klient,klientDawny:u.klientDawny??null,db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo})
     // Jedna synchronizacja naraz. Druga prośba o tę samą osobę dołącza do trwającej. Plan ma własną pozycję w tej samej kolejce.
     const praca=new Map()
     let kolej=Promise.resolve()

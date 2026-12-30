@@ -14,6 +14,7 @@ export const SYGNALY={...SYGNALY_FORMY,
   'czeka na odpowiedź':x=>'Czeka na odpowiedź · '+x.ile+' · najstarszy trening '+dzienPl(x.od),
   'brak planu na 7 dni':x=>'Brak planu na 7 dni'+(x.do?' · ostatni trening w planie '+dzienPl(x.do):''),
   'wykonanie inne niż plan':x=>'Wczoraj inaczej niż w planie · '+x.typ+' · '+x.procent+'% zaplanowanej długości',
+  'późny zapis inny niż plan':x=>'Zapisane później, inaczej niż w planie · '+x.typ+' z '+dzienPl(x.od)+' · '+x.procent+'% zaplanowanej długości · zapis '+dzienPl(x.zapisany)+(x.ile>1?' · razem '+x.ile:''),
   'niewykonane treningi':x=>'Niewykonane w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak danych o wykonaniu':x=>'Bez danych o wykonaniu w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak wpisów w dzienniku':x=>x.od?'Ostatni wpis w dzienniku · '+dzienPl(x.od):'W dzienniku nie ma jeszcze wpisów',
@@ -41,9 +42,9 @@ export const zakresPrzegladu=b=>'Przegląd obejmuje plan i wykonanie z wczoraj i
 export const skrotBriefu=b=>{
   const n=bezWgladu(b)
   if(n&&n===b.osob)return 'Nie wiadomo, kto dziś trenuje: nikt nie udostępnia Ci teraz planu razem z treningami.'
-  const w=stan=>b.planWczoraj.filter(x=>x.stan===stan).length,dnia=new Set(b.planDzis.map(x=>x.id)).size
+  const w=stan=>b.planWczoraj.filter(x=>x.stan===stan).length,dnia=new Set(b.planDzis.map(x=>x.id)).size,czesc=b.planWczoraj.filter(x=>x.czesciowo).length
   return [b.planDzis.length?'Dziś trenuje '+ile(dnia,'osoba','osoby','osób'):n?'Dziś nie widać w planie żadnego treningu':'Dziś nikt nie ma treningu w planie',
-    b.planWczoraj.length?'wczoraj wykonane '+w('wykonany')+' z '+b.planWczoraj.length+(w('brak danych')?', bez danych '+w('brak danych'):''):n?'':'wczoraj bez treningów w planie',
+    b.planWczoraj.length?'wczoraj wykonane '+w('wykonany')+' z '+b.planWczoraj.length+(czesc?', w tym częściowo '+czesc:'')+(w('brak danych')?', bez danych '+w('brak danych'):''):n?'':'wczoraj bez treningów w planie',
     b.uwaga.length?'wymaga uwagi '+ile(b.uwaga.length,'osoba','osoby','osób'):'',b.starty.length?'starty w 14 dni '+b.starty.length:'',n?'bez pełnej zgody '+ile(n,'osoba','osoby','osób'):''].filter(Boolean).join(' · ')+'.'
 }
 export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=false}={}){
@@ -70,13 +71,13 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
   }
   if(b.uwaga.length>12)el(u,'p','Pozostałe osoby zobaczysz w Zespole · '+(b.uwaga.length-12))
   if(nowe)przycisk(el(u,'div','','wiersz'),'Nowe wiadomości · '+nowe,()=>otworz('Rozmowy',null),'glowny')
-  czesc('Dziś w planie',b.planDzis,brak.dzis,x=>x.nazwa+' · '+zadanie(x)+(x.stan==='wykonany'?' · już wykonany':''))
+  czesc('Dziś w planie',b.planDzis,brak.dzis,x=>x.nazwa+' · '+zadanie(x)+(x.stan==='wykonany'?x.czesciowo?' · zrobiony częściowo':' · już wykonany':'')+(x.przerwa?' · w dniu niedostępności':''))
   const w=czesc('Wczoraj',b.planWczoraj,brak.wczoraj)
   for(const [stan,nazwa] of [['wykonany','Wykonane'],['niewykonany','Niewykonane'],['brak danych','Bez danych o wykonaniu']]){
     const l=b.planWczoraj.filter(x=>x.stan===stan)
     if(!l.length)continue
     el(w,'h3',nazwa+' · '+l.length)
-    pierwsze(w,l,x=>x.nazwa+' · '+zadanie(x)+(x.wykonano?' · zrobione '+[x.wykonano.metry?km(x.wykonano.metry):'',czas(x.wykonano.sekundy)].filter(Boolean).join(' · '):''),{el})
+    pierwsze(w,l,x=>x.nazwa+' · '+zadanie(x)+(x.wykonano?(x.czesciowo?' · częściowo ':' · zrobione ')+[x.wykonano.metry?km(x.wykonano.metry):'',czas(x.wykonano.sekundy)].filter(Boolean).join(' · '):''),{el})
   }
   if(b.pozaPlanem.length)el(w,'p','Poza planem trenowali · '+b.pozaPlanem.map(x=>x.nazwa).join(', '))
   czesc('Starty w najbliższych 14 dniach',b.starty,brak.starty,x=>dzienPl(x.dzien)+' · '+x.nazwa+' · '+x.start+' · '+km(x.metry))
@@ -88,12 +89,14 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
   }
 }
 
+// Kolejność przeglądu wygasła albo serwer wstał od nowa. Bez tego zdania trener myślałby, że ogląda dalszy ciąg listy.
+export const OD_NOWA='Lista ułożyła się od nowa. Przejrzyj ją od pierwszej strony, żeby nikogo nie pominąć.'
 export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otworz,pozycja={}){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
   // uklad: kolejność osób z pierwszej strony (uklad.mjs). Nowy wybór układa listę od nowa.
   let {grupa='',strona=0,uklad=null,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
-  let powrot=pozycja.zespol?.osoba
+  let powrot=pozycja.zespol?.osoba,odNowa=false
   spis.classList.add('u-osoby')
   const kz=el(root,'details','','reczny')
   root.insertBefore(kz,belka)
@@ -113,6 +116,7 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
     if(!spis.isConnected)return
     strona=p.strona
     uklad=p.uklad??null
+    odNowa=p.odNowa===true||odNowa&&!strona
     pozycja.zespol={grupa,strona,uklad,od,szukaj,sortuj,filtr}
     for(const x of [belka,skrot,spis])x.replaceChildren()
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
@@ -165,7 +169,7 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
       for(const s of a.sygnaly){const w=el(b,'p',SYGNALY[s.rodzaj](s));w.dataset.sygnal=s.rodzaj}
       if(a.tydzien){
         const t=a.tydzien.plan
-        el(b,'p',t.jednostek?'Jednostki tygodnia · wykonane '+t.wykonane+' z '+t.jednostek+(t.brakDanych?' · bez danych '+t.brakDanych:'')+(t.niewykonane?' · niewykonane '+t.niewykonane:'')+(t.przedNami?' · przed nami '+t.przedNami:''):a.tydzien.planTrenera?'W tym tygodniu w planie jest tylko odpoczynek.':'W tym tygodniu nie ma planu.')
+        el(b,'p',t.jednostek?'Jednostki tygodnia · wykonane '+t.wykonane+' z '+t.jednostek+(t.czesciowe?', w tym częściowo '+t.czesciowe:'')+(t.brakDanych?' · bez danych '+t.brakDanych:'')+(t.niewykonane?' · niewykonane '+t.niewykonane:'')+(t.przedNami?' · przed nami '+t.przedNami:''):a.tydzien.planTrenera?'W tym tygodniu w planie jest tylko odpoczynek.':'W tym tygodniu nie ma planu.')
         if(t.jednostek&&!a.tydzien.planTrenera)el(b,'p','To własne treningi zawodnika. Planu od trenera w tym tygodniu nie ma.')
         porownanie(b,a.tydzien.grupy,{el})
       }
@@ -208,11 +212,12 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
         b.parentElement.scope='row'
         b.type='button'
         b.onclick=()=>{karta.tabIndex=-1;karta.focus()}
-        el(w,'td',!plan?'—':plan.jednostek?plan.wykonane+' / '+plan.jednostek:'Bez planu')
+        el(w,'td',!plan?'—':plan.jednostek?plan.wykonane+' / '+plan.jednostek+(plan.czesciowe?' (częściowo '+plan.czesciowe+')':''):'Bez planu')
         el(w,'td',String(plan?.brakDanych??'—'))
         el(w,'td',a.sygnaly.map(s=>SYGNALY[s.rodzaj](s)).join(' · ')||'—')
       }
     }
+    if(odNowa)skrot.prepend(Object.assign(el(skrot,'p',OD_NOWA+(sortuj==='uwaga'?' Najpierw są osoby, które czekają.':'')),{role:'status'}))
     if(!p.osoby.length)el(spis,'p',p.liczba?'Osoby z tej strony nie pasują już do tego wyboru. Pozostałe są na innych stronach.':grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){
       const r=el(belka,'div','','wiersz')

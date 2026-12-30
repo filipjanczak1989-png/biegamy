@@ -46,10 +46,14 @@ const nowyProfil=({cel=null,tempo=null}={})=>({plan:Array(7).fill('Odpoczynek'),
 export function poczatkiZakresow(wszystkie,trener){
   // Decyzje liczą się tylko wobec bieżącego trenera, więc kolejny trener zaczyna od własnego nadania i niczego nie dziedziczy.
   const decyzje=wszystkie.filter(z=>z.odbiorca===trener)
-  return Object.fromEntries(ZDROWIE.map(z=>{
-    const o=decyzje.filter(x=>x.zakres===z).at(-1)
+  const ostatnia=z=>decyzje.filter(x=>x.zakres===z).at(-1)
+  const poczatki=Object.fromEntries(ZDROWIE.map(z=>{
+    const o=ostatnia(z)
     return [z,o?.stan!=='udzielona'?0:o.wersja>1?o.czas:o.czas-.5]
   }))
+  // Treningi: chwila ponownej zgody. Służy tylko do powiedzenia zawodnikowi, że trener widzi trening sprzed niej, bo zapisano go po niej (RC15-04).
+  const t=ostatnia('treningi')
+  return {...poczatki,treningi:t?.stan==='udzielona'&&t.wersja>1?t.czas:0}
 }
 export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,obiekt:zrodlo=()=>null,tylko=null,konta:wskazane=[],pamiec=null}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)

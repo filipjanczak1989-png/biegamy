@@ -1,7 +1,7 @@
 import {kalendarzBiegow,RODZAJE_BIEGU} from './terminy.mjs'
 import {powiazania} from './plan-importu.mjs'
 import {wykonanie,para,moze} from './wykonanie.mjs'
-import {GRUPY,grupaPlanu} from './rodzaje.mjs'
+import {GRUPY,grupaPlanu,czesciowo} from './rodzaje.mjs'
 import {dzis} from './dzien-polski.mjs'
 
 // Tydzień z planem trenera i własnym planem zawodnika obok wykonania, decyzje zawodnika o wykonaniu oraz raport wszystkich aktywności.
@@ -137,7 +137,7 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
       const l=wyk.filter(x=>x.cel[plan]&&x.wykonanie?.[jest]!=null)
       return {jednostek:l.length,plan:suma(l,x=>x.cel[plan]),wykonano:suma(l,x=>x.wykonanie[jest])}
     }
-    return {grupy,plan:{jednostek:j.length,wykonane:wyk.length,niewykonane:stan('niewykonany').length,brakDanych:stan('brak danych').length,przedNami:stan('zaplanowany').length,
+    return {grupy,plan:{jednostek:j.length,wykonane:wyk.length,czesciowe:wyk.filter(czesciowo).length,niewykonane:stan('niewykonany').length,brakDanych:stan('brak danych').length,przedNami:stan('zaplanowany').length,
       zaplanowane:{metry:suma(j,x=>x.cel.metry),sekundy:suma(j,x=>x.cel.sekundy)},dystans:wMierze('metry','metry'),czas:wMierze('sekundy','sekundy')}}
   }
   function raportTreningow(p,s,q){

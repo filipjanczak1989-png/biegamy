@@ -2,6 +2,7 @@
 // Powód: „Ściska mnie w klatce” i „Nie mogę nabrać powietrza” dostawały dzisiejszy plan biegu (przegląd PA3-10, 28.12.2026).
 // Wejście: zdanie po plaski(), czyli małe litery bez polskich znaków. Trzy stopnie: '112', 'przerwij', 'bol'. null: nic nie słychać.
 // Reguły nie poznają każdego zdania. Dlatego silnik ma drugą linię: zdanie o ciele, którego nie rozumie (oCiele), i ostrożność w następnej wiadomości.
+import {opisObjawu,sklej} from './opisy.mjs'
 const albo=(...l)=>new RegExp('(?:'+l.join('|')+')')
 const KLATKA='(?:klat(?:ce|ka|ke|ki|kach|a|e)|klacie|mostk(?:u|iem|a|owi)|mostek|piersi(?:ach|ami)?|serc[aeu]?|sercem|srodku klatki)'
 const ODCZUCIE='(?:scisk|zacisk|ucisk|uciska|ucisnel|u?gniat|gniec|gniot|gnieci|piecz|piekl|pali(?!w)|palac|kluj|klul|kluc|rozpier|rozsadz|rozryw|przygniat|przygniot|przytyk|zatyk|zatkal|napier|tlocz|dusi|dusz[ae]c|dlaw|rwie|rwac|rwan|ciezar|ciaz[ya]|ciezko mi|kamien|glaz|kowadl|cegl|slon(?!ec)|obrecz|imadl|cisn(?:ie|elo|ac)|scis|skurcz|bol|dziwn|dziwacz|kolat|swidr|miazdz|szarp|drapi|usiad|siedzi|stoi mi|dretw)'
@@ -132,6 +133,12 @@ function poprawSlowo(w){
 }
 // Poprawka literówek tylko podnosi ocenę do 112. Zdanie, które i bez niej jest alarmem („łapię powietrze jak ryba”), nigdy go przez nią nie traci.
 export function alarm(zdanie){
+  const w=zNazw(sklej(zdanie))
+  if(w?.stopien==='112')return w
+  const t=pisownia(zdanie),o=oSlowie(t)?null:opisObjawu(bezPrzenosni(bezZaprzeczen(t)))
+  return o==='112'?{stopien:'112'}:o==='przerwij'&&w?.stopien!=='przerwij'?{stopien:'przerwij',slyszane:['nierówne bicie serca albo kłopot z oddechem']}:w
+}
+function zNazw(zdanie){
   const w=ocen(zdanie),p=pisownia(zdanie).replace(/\b[a-z]{5,12}\b/g,poprawSlowo),z=p===pisownia(zdanie)?null:ocen(p)
   return z?.stopien==='112'?z:w
 }

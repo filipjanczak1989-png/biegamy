@@ -1071,6 +1071,12 @@ async function trener(k){
   }
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
   ukladOsob=wynik.uklad??null
+  strona=wynik.strona
+  if(wynik.odNowa){
+    const n=el(root,'p','Lista osób ułożyła się od nowa. Przejrzyj ją od pierwszej strony, żeby nikogo nie pominąć.','uwaga')
+    n.role='status'
+    if(strona)przycisk(n,'Od pierwszej strony',()=>{strona=0;wskazany=null;return pokaz()})
+  }
   if(wynik.brakWskazanej){
     wskazany=null
     el(root,'p','Wybrana wcześniej osoba nie jest już na Twojej liście.'+(a?' Poniżej jest '+a.nazwa+'.':''),'uwaga')

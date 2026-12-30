@@ -2,15 +2,19 @@
 // zaczyna się o jedno miejsce dalej i ktoś nie pojawia się na żadnej stronie. Dlatego układ z pierwszej strony obowiązuje do końca przeglądania:
 //   kto wypadł, zostawia puste miejsce; kto doszedł, staje na końcu; nikt nie jest pominięty ani pokazany dwa razy.
 // Serwer trzyma tę kolejność u siebie i oddaje krótki numer. Sama lista w żądaniu nie mieściła się w jego granicy 4096 znaków: w 1.4.4 trener z zespołem
-// powyżej około stu osób nie mógł przejść na drugą stronę (XV-05). Kolejność należy do jednego trenera, żyje kwadrans i ginie przy restarcie: wtedy lista układa się od nowa.
+// powyżej około stu osób nie mógł przejść na drugą stronę (XV-05). Kolejność należy do jednego trenera, żyje kwadrans i ginie przy restarcie.
+// Dalsza strona bez zapamiętanej kolejności to nie jest dalszy ciąg przeglądu: nowe sortowanie ze starym numerem strony pominęło osobę z silnym bólem (XIX-01).
+// Wtedy przegląd zaczyna się od pierwszej strony, a odpowiedź mówi to wprost polem odNowa.
 import {createHash} from 'node:crypto'
 const WAZNE=900000,TRENEROW=300,NA_TRENERA=8,pamiec=new Map()
 export const dobryUklad=u=>u===null||typeof u==='string'&&/^[A-Za-z0-9_-]{16}$/.test(u)
-export function zapamietajUklad(kto,osoby,teraz=Date.now()){
-  const nr=createHash('sha256').update(JSON.stringify(osoby)).digest('base64url').slice(0,16),moje=pamiec.get(kto)??new Map()
+const numerUkladu=osoby=>createHash('sha256').update(JSON.stringify(osoby)).digest('base64url').slice(0,16)
+// jedna: cała lista mieści się na jednej stronie. Taka kolejność ustępuje pierwsza, więc wyszukiwanie pojedynczych osób nie wypiera trwającego przeglądu.
+export function zapamietajUklad(kto,osoby,teraz=Date.now(),jedna=false){
+  const nr=numerUkladu(osoby),moje=pamiec.get(kto)??new Map()
   moje.delete(nr)
-  moje.set(nr,{osoby,czas:teraz})
-  while(moje.size>NA_TRENERA)moje.delete(moje.keys().next().value)
+  moje.set(nr,{osoby,czas:teraz,jedna})
+  while(moje.size>NA_TRENERA)moje.delete([...moje].find(([,w])=>w.jedna)?.[0]??moje.keys().next().value)
   pamiec.delete(kto)
   pamiec.set(kto,moje)
   while(pamiec.size>TRENEROW)pamiec.delete(pamiec.keys().next().value)
@@ -19,6 +23,12 @@ export function zapamietajUklad(kto,osoby,teraz=Date.now()){
 export function wezUklad(kto,nr,teraz=Date.now()){
   const w=nr===null?null:pamiec.get(kto)?.get(nr)
   return w&&Math.abs(teraz-w.czas)<WAZNE?w.osoby:null
+}
+// Gdy lista ma dziś dokładnie tę kolejność, z której powstał numer, nic nie zginęło: przegląd idzie dalej także po restarcie.
+export const zywyUklad=(kto,nr,osoby)=>wezUklad(kto,nr)??(nr!==null&&numerUkladu(osoby.map(a=>a.id))===nr?osoby.map(a=>a.id):null)
+export function stronaPrzegladu(kto,osoby,nr,strona,ile){
+  const uklad=zywyUklad(kto,nr,osoby),odNowa=strona>0&&!uklad,w=stronaUkladu(osoby,uklad,odNowa?0:strona,ile)
+  return {...w,...(odNowa?{odNowa:true}:{}),uklad:zapamietajUklad(kto,w.uklad,Date.now(),w.stron===1)}
 }
 // uklad: numery osób w kolejności z pierwszej strony albo null. Numer nie jest uprawnieniem: pokazujemy tylko tych, którzy są w liście z serwera.
 export function stronaUkladu(osoby,uklad,strona,ile){

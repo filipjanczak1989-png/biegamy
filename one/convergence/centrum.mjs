@@ -304,6 +304,7 @@ async function polaczZegarek(pytanie,udane='Połączono zegarek. Pobieramy treni
 function planNaZegarek(s,plan){
   el(s,'h3','Plan na zegarek')
   if(plan.blad)el(s,'p',plan.blad)
+  if(plan.niepewne)el(s,'p','W Twoim kalendarzu intervals.icu '+(plan.niepewne===1?'jest trening, który wygląda':'są treningi, które wyglądają')+' na dawne z BiegaMy.run ('+plan.niepewne+'), ale nie mamy pewności, że są nasze. Nie ruszamy ich. Jeśli któryś się powtarza, usuń go tam samodzielnie.')
   if(!plan.wlaczony){
     el(s,'p','Biegi z planu mogą same trafiać na zegarek. Zanim się zgodzisz:')
     const lista=el(s,'ul')
