@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>BiegaMy · Wiesław 1.4.5</title><style>/*STYLE*/</style>
+<body class="<!--CLASS-->">
+<header>
+<button data-a="back" class="back">← Dziennik</button>
+<div class="brand">Biega<span>My</span></div>
+<button data-a="lab" aria-expanded="false" aria-controls="lab">Próby</button>
+<button id="stop" data-a="stop" aria-label="STOP · zatrzymaj trening i rozmowę"><i></i> STOP</button>
+</header>
+<section id="lab" hidden aria-label="Próby laboratoryjne">
+<strong>Symulacja · ustaw warunki</strong>
+<div id="conditions"></div>
+<button data-a="alarm">Wywołaj alarm</button>
+<button data-a="restart">Symuluj restart</button>
+<button data-a="fresh">Nowy przykład treningu</button>
+<button data-a="lab">Zamknij próby</button>
+</section>
+<main id="chat">
+<section class="identity" aria-label="Prowadzący">
+<div class="portrait" aria-hidden="true"><!--PORTRAIT--></div>
+<div class="name"><strong>Wiesław</strong><span id="session"></span></div>
+</section>
+<section class="conversation" aria-label="Rozmowa">
+<div id="status" role="status"></div>
+<div id="panel"></div>
+<div id="notice" role="status"></div>
+<div id="dock"></div>
+</section></main>
+<main hidden id="journal">
+<h1 tabindex="-1">Dziennik</h1>
+<p id="summary" role="status"></p>
+<label>Rodzaj aktywności<select id="filter"><option>Wszystkie</option><option>Bieg</option><option>Spacer</option></select></label>
+<div id="list"></div>
+</main>
+<footer>Próba 1.4.5<!--MODE--> · bez mikrofonu, dźwięku i zapisu</footer>
+<script>/*FLOW*/</script></body></html>
