@@ -144,13 +144,13 @@ test('rozmowa i awatar trzymają się relacji i zgody: nowy trener nie czyta cud
   }finally{o.zamknij()}
 })
 
-test('zadany trening zalicza bieg z zegarka i ze starej aplikacji, a plik dodany bez planu zostaje bez planu',async()=>{
+test('zadany trening zalicza bieg z zegarka, z telefonu i ze starej aplikacji, a plik dodany bez planu zostaje bez planu',async()=>{
   const stan={plan:[{id:1,data:'2026-12-22',typ:'Spokojny bieg',metry:9000,wersja:1}]}
   const zaliczony=async(dostawca,metry)=>{
     const w={id:'x',dostawca,metry,utc:Date.parse('2026-12-22T07:00:00Z'),zrodlo:'recznie',wersja:1}
     return (await podgladImportu({kontekst:()=>({org:'o',konto:'k',rola:'zawodnik',rewizja:1}),wykonaj:()=>({wpisy:[w],wersja:1}),rozmowa:()=>null},'s',kalendarzBiegow(stan))).wyniki[0].planned_training_id
   }
-  assert.deepEqual(await Promise.all(['intervals','biegamy','gpx','telefon'].map(d=>zaliczony(d,9100))),['bieg-1','bieg-1',null,null])
+  assert.deepEqual(await Promise.all(['intervals','biegamy','gpx','telefon'].map(d=>zaliczony(d,9100))),['bieg-1','bieg-1',null,'bieg-1'],'plik wybiera człowiek przy dodawaniu, a bieg z telefonu przychodzi sam (NR02-01)')
   assert.equal(await zaliczony('biegamy',3000),null,'jedna trzecia dystansu to jeszcze nie wykonany trening')
 })
 

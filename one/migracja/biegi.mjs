@@ -54,7 +54,7 @@ export function osobyZOne({d,czytaj,org}){
 export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const stare=new Map(d.training_logs.map(l=>[l.id,l])),poNumerze=new Map(d.training_logs.filter(l=>l.external_id).map(l=>[l.athlete_id+'\n'+l.external_id,l.id]))
   const przeniesione=new Map(czytaj('klub',"SELECT konto,id,dane FROM dawne WHERE org=? AND rodzaj='trening' AND stan='dziennik'",org).map(r=>{const b=JSON.parse(r.dane).bieg;return [r.konto+'\n'+b.dostawca+'\n'+b.id,r.id]}))
-  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)??x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],innyRodzaj:[],pytania:[]}
+  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)||x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],innyRodzaj:[],pytania:[]}
   // Wersja 0 to rodzaj, który przyszedł razem z biegiem ze starej aplikacji. Od wersji 1 podała go osoba w One.
   const oznaczenia=czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='rodzaje_biegow'").length?
     czytaj('klub','SELECT konto,dostawca,wpis,wersja,rodzaj FROM rodzaje_biegow WHERE org=?',org).map(r=>({...r,klucz:r.konto+'\n'+r.dostawca+'\n'+r.wpis})):[]

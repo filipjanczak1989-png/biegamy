@@ -111,3 +111,9 @@ Kolejność jest stała: audyt tylko do odczytu, odpowiedzi zawodników, raport 
 - [ ] Trzy spokojne biegi, jeden bez pomiaru ruchu: tempo z postojami, podpisane. Cztery, w tym trzy z pomiarem: tempo w ruchu z trzech.
 - [ ] „Szybszy niż poprzedni?” dla biegu z pomiarem i bez pomiaru: porównanie po tempie z postojami.
 - [ ] Bez modelu językowego wszystko działa jak w 1.4.0, a w ustawieniach i w sieci nie widać żadnego dostawcy.
+
+## Dodatkowe kryteria 1.4.2
+
+- [ ] Trener pisze jedną wiadomość, zawodnik odpowiada ponad trzydzieści razy bez potwierdzania: licznik zawodnika nadal pokazuje 1.
+- [ ] Czterdzieści pięć wiadomości od trenera: potwierdzenie najnowszej zostawia nieprzeczytane te ze starszej strony, a przycisk „Starsze wiadomości” podaje ich liczbę.
+- [ ] Zakładka Telefon: ten sam plik podsumowania wczytany dwa razy to jeden trening. Bieg z tej samej godziny z zegarka kończy się pytaniem.

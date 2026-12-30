@@ -104,6 +104,10 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
         AND r.autor=CASE WHEN z.autor=? THEN ? ELSE ? END AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
       AND (watek IS NULL OR watek=?) AND nr<? ORDER BY nr DESC LIMIT 31`)
+    // Liczniki patrzą na całą rozmowę, a nie na jej ostatnią stronę. Inaczej wiadomość trenera znikała z licznika po trzydziestu następnych, nadal nieprzeczytana.
+    const ileNowych=db.prepare(`SELECT count(*) AS n FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor=? AND (watek IS NULL OR watek=?) AND nr<?
+      AND NOT EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto AND r.autor=? AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano')`)
+    const ostatniaOd=db.prepare("SELECT data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor=? AND (watek IS NULL OR watek=?) ORDER BY nr DESC LIMIT 1")
     const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj,zapisano FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
@@ -183,7 +187,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
     const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby,
       pisal(p,s,konto){
         const org=p.kontekst(s).org,strona=parySkrzynki(org,konto,p.rozmowa(s,konto))
-        return stronaSkrzynki(org,konto,strona('trener'),strona('zawodnik'),p.odbiorcaOceny(s,konto)).find(w=>w.autor===strona('trener'))?.data??null
+        return ostatniaOd.get(org,konto,strona('trener'),p.odbiorcaOceny(s,konto))?.data??null
       }})
     const samemu=samodzielny(db,{terminy:kalendarz,plan:planOsoby,szkice,prognozy:analizy.prognozyOsoby,zmianaZawodow:w=>oZawodach.zmiana(w),dawneCele:celeBezDystansu(db)})
     const oZawodach=zawody(db,{terminy:kalendarz,plan:planOsoby,starty:samemu.starty,rekordy:analizy.rekordy})
@@ -197,13 +201,14 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
       const pierwotna=(org==='bm'&&['demo','b2'].includes(konto)&&rozmowca==='demo')||(org==='klub'&&konto==='s1'&&rozmowca==='solo'),sufiks=pierwotna?'':':'+rozmowca
       return rola=>rola+sufiks
     }
+    const noweW=(org,konto,autor,druga,watek,przed=Number.MAX_SAFE_INTEGER)=>ileNowych.get(org,konto,druga,watek,przed,autor).n
     const stronaSkrzynki=(org,konto,autor,druga,watek,przed=Number.MAX_SAFE_INTEGER)=>ostatnie.all(autor,druga,autor,org,konto,autor,druga,watek,przed)
     const rozmowyOsob=rozmowy(db,{wyslij:(p,s,q)=>wykonaj(p,s,'wiadomosc',q),poWiadomosci:naTelefon.zdarzenie,wyciszona:ustawienia.wyciszona,
       // Skrót rozmowy trener–zawodnik na listę rozmów, z tej samej skrzynki i z tym samym stanem odczytu.
       skrzynka(p,s,konto){
         const k=p.kontekst(s),strona=parySkrzynki(k.org,konto,p.rozmowa(s,konto)),autor=strona(k.rola),druga=strona(k.rola==='trener'?'zawodnik':'trener')
-        const l=stronaSkrzynki(k.org,konto,autor,druga,p.odbiorcaOceny(s,konto)),w=l[0]
-        return {nowe:l.slice(0,30).filter(x=>x.autor===druga&&!x.odczyt).length,ostatnia:w?{nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:(w.tresc??zdania[w.wartosc]).slice(0,80)}:null}
+        const watek=p.odbiorcaOceny(s,konto),w=stronaSkrzynki(k.org,konto,autor,druga,watek)[0]
+        return {nowe:noweW(k.org,konto,autor,druga,watek),ostatnia:w?{nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:(w.tresc??zdania[w.wartosc]).slice(0,80)}:null}
       }})
     const porownania=porownywarka(db,{plan:planOsoby,znajomi:rozmowyOsob.znajomi,rekordy:analizy.rekordy}),oSobie=profilSportowy(db,{plan:planOsoby,rekordy:analizy.rekordy,starty:samemu.starty.widoczne})
     function wykonaj(p,s,typ,q){
@@ -286,7 +291,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
       }))
       if(typ==='powiadomienia'){
         pola([])
-        const info={dostepne:true,nowe:wiadomosci().slice(0,30).filter(w=>w.nowa).length}
+        const info={dostepne:true,nowe:noweW(org,konto,autor,druga,watek)}
         if(!trener){
           const liczba=kalendarz.sygnaly(p,s)
           if(liczba)info.odpowiedzi=liczba
@@ -299,14 +304,17 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
       }
       if(typ==='przeczytano'){
         pola(Object.hasOwn(q,'przed')?['nr','przed']:['nr'])
-        const wpis=wiadomosci().slice(0,30).find(w=>w.nr===q.nr&&!w.wlasna)
+        // Potwierdza tę wiadomość i wcześniejsze z tej samej strony, bo tylko je człowiek ma przed sobą. Starsze strony zostają nieprzeczytane.
+        const strona=wiadomosci().slice(0,30),wpis=strona.find(w=>w.nr===q.nr&&!w.wlasna)
         wymagaj(wpis,409)
-        return dodaj('czytam-'+q.nr,q.nr,wpis.dzien)
+        const wynik=dodaj('czytam-'+q.nr,q.nr,wpis.dzien)
+        for(const w of strona)if(w.nowa&&w.nr<q.nr)dodaj('czytam-'+w.nr,w.nr,w.dzien)
+        return wynik
       }
       if(typ==='skrzynka'){
         pola(Object.hasOwn(q,'przed')?['przed']:[])
         const strona=wiadomosci()
-        return {zdania,wiadomosci:strona.slice(0,30),...(strona.length>30?{przed:strona[29].nr}:{})}
+        return {zdania,wiadomosci:strona.slice(0,30),...(strona.length>30?{przed:strona[29].nr,starszeNowe:noweW(org,konto,autor,druga,watek,strona[29].nr)}:{})}
       }
       if(typ==='wiadomosc'){
         if(Object.hasOwn(q,'tekst')){

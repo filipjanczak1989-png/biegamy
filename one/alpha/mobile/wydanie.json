@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.1",
-  "sequence": 18,
+  "version": "1.4.2",
+  "sequence": 19,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Trening złożony z dwóch części pokazuje prawdziwe tempo. Wcześniej wychodziło dwa razy za szybkie.",
-    "Postoje liczą się też w biegach bez dystansu. „Bez postojów” usłyszysz tylko wtedy, gdy każdy bieg ma pomiar.",
-    "Tempo spokojnych biegów ma jedną podstawę, zawsze nazwaną: w ruchu albo z postojami.",
-    "Wiesław lepiej rozumie potoczne pytania i dopytuje, gdy nie ma pewności.",
-    "Pobrane tabele mówią, z jakiego czasu policzono tempo."
+    "Nieprzeczytana wiadomość od trenera zostaje w liczniku, dopóki jej nie przeczytasz. Wcześniej znikała po trzydziestu następnych.",
+    "Jednym przyciskiem potwierdzasz wiadomość i wcześniejsze z tej samej strony. Widać też, ile czeka na starszych stronach.",
+    "Nowa zakładka Telefon: wczytasz podsumowanie biegu z próbnej aplikacji pomiaru. Ten sam bieg nigdy nie policzy się dwa razy.",
+    "Trening złożony z dwóch części pokazuje prawdziwe tempo, a postoje liczą się też w biegach bez dystansu.",
+    "Wiesław lepiej rozumie potoczne pytania i dopytuje, gdy nie ma pewności."
   ]
 }

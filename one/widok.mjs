@@ -1214,18 +1214,19 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(!w.wiadomosci.length)el(root,'p','W tej rozmowie nie ma jeszcze wiadomości.')
     if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))
     const zdjeciaRozmowy=m?.pokazZdjecie
+    const nowych=w.wiadomosci.filter(m=>m.nowa).length
     for(const m of w.wiadomosci){
       const d=el(root,'section','','uwaga')
       el(d,'small',(beta?dzienPl(m.dzien):m.dzien)+' · '+(m.wlasna?(m.przeczytana?'Ty · oznaczona jako przeczytana':'Ty · bez potwierdzenia odczytu'):cel?'Zawodnik':'Trener'))
       el(d,'p',m.tekst,'wiadomosc-tekst')
       await zdjeciaRozmowy?.(d,m,cel,{el,przycisk,api},dalej)
-      if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
+      if(m.nowa)przycisk(d,nowych>1&&m.nr===w.wiadomosci.find(x=>x.nowa).nr?'Oznacz tę i wcześniejsze jako przeczytane':'Oznacz jako przeczytaną',async()=>{
         await api('przeczytano',{...stronaRozmowy,nr:m.nr})
         await dalej()
         return 'Wiadomość przeczytana.'
       })
     }
-    if(w.przed)przycisk(root,'Starsze wiadomości',()=>otworz(w.przed))
+    if(w.przed)przycisk(root,'Starsze wiadomości'+(w.starszeNowe?' · nieprzeczytane: '+w.starszeNowe:''),()=>otworz(w.przed))
     if(beta)await zdarzenia()
     return
   }
@@ -1330,7 +1331,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
-        if(info.nowe)przycisk(akcje,'Nieprzeczytane wiadomości · '+(info.nowe>=30?'30+':info.nowe),()=>otworz('Wiadomości'))
+        if(info.nowe)przycisk(akcje,'Nieprzeczytane wiadomości · '+(info.nowe>99?'99+':info.nowe),()=>otworz('Wiadomości'))
       }
     }
     return
