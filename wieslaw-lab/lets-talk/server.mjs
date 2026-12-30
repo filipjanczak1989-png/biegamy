@@ -6,9 +6,11 @@ import {randomUUID} from 'node:crypto'
 import {lab} from './lab.mjs'
 import {haiku,simulator} from './model.mjs'
 
-export function serve(app){
+// extra: dodatkowe pliki widoku (ścieżka → zawartość), index: która strona jest stroną główną.
+export function serve(app,{extra=new Map(),index='/index.html'}={}){
  const files=new Map(['index.html','ui.mjs','lab.css','mowa.mjs','glos.mjs','wymowa.mjs'].map((name,i)=>
    ['/'+name,readFileSync(new URL((i<3?'./':'../../one/')+name,import.meta.url))]))
+ for(const [k,v] of extra)files.set(k,v)
  const secret=randomUUID()
  return createServer(async(req,res)=>{
    const host='127.0.0.1:'+req.socket.localPort
@@ -18,16 +20,16 @@ export function serve(app){
    try{
      if(req.headers.host!==host||!['same-origin','none',undefined].includes(req.headers['sec-fetch-site']))throw Error()
      if(req.method==='GET'){
-       const path=req.url==='/'?'/index.html':req.url
+       const path=req.url==='/'?index:req.url
        if(!files.has(path))throw Error()
        res.setHeader('content-type',(path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript')+';charset=utf-8')
-       return res.end(path==='/index.html'?files.get(path).toString().replace('LAB_TOKEN',secret):files.get(path))
+       return res.end(path.endsWith('.html')?files.get(path).toString().replace('LAB_TOKEN',secret):files.get(path))
      }
      if(req.method!=='POST'||req.url!=='/turn'||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
-     const {account,action,text,consent,voice,offline,id}=JSON.parse(raw)
+     const {account,action,text,consent,voice,offline,id,detail,brief}=JSON.parse(raw)
      const room=app.open(account)
      let answer
      switch(action){
@@ -37,7 +39,7 @@ export function serve(app){
        case 'interrupt':room.cancel();break
        case 'forget':room.forget();answer={text:'Usunięto rozmowę. Ochrona i ustawienia pozostają.',source:'lokalna'};break
        case 'confirm':answer=await room.confirm(id);break
-       case 'ask':answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true});break
+       case 'ask':answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true});break
        default:throw Error()
      }
      res.setHeader('content-type','application/json')

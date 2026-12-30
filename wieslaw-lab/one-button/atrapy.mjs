@@ -1,0 +1,50 @@
+// Atrapy do symulacji: zegar wirtualny, ucho i usta bez sprzętu. Służą próbom w Node i próbie przeglądarkowej bez mikrofonu. Nie są dowodem fizycznym.
+const oddech=()=>new Promise(r=>setTimeout(r,0))
+export function zegarWirtualny(start=0){
+  let teraz=start,nr=0
+  const kolejka=[]
+  return {
+    teraz:()=>teraz,
+    za(ms,fn){const z={kiedy:teraz+Math.max(0,ms),fn,nr:nr++};kolejka.push(z);return()=>{const i=kolejka.indexOf(z);if(i>=0)kolejka.splice(i,1)}},
+    // Przesuwa czas i wykonuje zegary w kolejności. Po każdym oddaje sterowanie, żeby obietnice zdążyły się rozstrzygnąć.
+    async plyn(ms){
+      const cel=teraz+ms
+      for(;;){
+        kolejka.sort((a,b)=>a.kiedy-b.kiedy||a.nr-b.nr)
+        const z=kolejka[0]
+        if(!z||z.kiedy>cel){await oddech();kolejka.sort((a,b)=>a.kiedy-b.kiedy||a.nr-b.nr);if(!kolejka[0]||kolejka[0].kiedy>cel)break;continue}
+        kolejka.shift();teraz=z.kiedy;z.fn()
+        await oddech()
+      }
+      teraz=cel
+      await oddech()
+    }
+  }
+}
+export function uchoAtrapa({kod='available',echoBezpieczne=false}={}){
+  let sluchacz=null,otwarcia=0,stan=kod
+  return {
+    echoBezpieczne,
+    sprawdz:async()=>({kod:stan,opis:stan}),
+    start(s){otwarcia++;const moje=sluchacz=s;return {stop(){if(sluchacz===moje)sluchacz=null},porzuc(){if(sluchacz===moje)sluchacz=null}}},
+    // Sterowanie z próby.
+    aktywne:()=>Boolean(sluchacz),otwarcia:()=>otwarcia,ustawKod(k){stan=k},
+    slychac(tekst,{koncowy=true,pewnosc=.9}={}){const s=sluchacz;if(!s)return false;s.naWynik({tekst,koncowy,pewnosc});return true},
+    blad(kod){const s=sluchacz;sluchacz=null;s?.naBlad(kod)},
+    koniec(){const s=sluchacz;sluchacz=null;s?.naKoniec()}
+  }
+}
+export function ustaAtrapa({zegar,dostepne=true,msNaZnak=55}={}){
+  let teraz=null,jest=dostepne
+  const powiedziane=[]
+  return {
+    dostepne:()=>jest,
+    mow(tekst,{naKoniec}){
+      const moje=teraz={tekst}
+      powiedziane.push(tekst)
+      const odwolaj=zegar.za(300+tekst.length*msNaZnak,()=>{if(teraz===moje){teraz=null;naKoniec()}})
+      return {przerwij(){if(teraz===moje)teraz=null;odwolaj()}}
+    },
+    mowi:()=>teraz?.tekst??null,powiedziane,ustawDostepne(x){jest=x}
+  }
+}

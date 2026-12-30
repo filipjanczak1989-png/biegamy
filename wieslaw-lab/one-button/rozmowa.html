@@ -1,0 +1,35 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="lab" content="LAB_TOKEN"><meta name="proba" content="LAB_PROBA"><title>Wiesław • Rozmowa</title>
+<link rel="stylesheet" href="/widok.css"><script type="module" src="/rozmowa.mjs"></script>
+<body data-stan="gotowy">
+<header><div class="marka">Biega<span>My</span> <small>One • laboratorium</small></div>
+<select id="konto" aria-label="Konto próbne"><option value="filip">Filip • próba</option><option value="kasia">Kasia • próba</option></select>
+<button id="stop" type="button" aria-label="STOP. Zatrzymaj trening i rozmowę">STOP</button></header>
+<main>
+<section class="scena" aria-label="Wiesław">
+<div id="postac" class="postac" data-miejsce="postac-wieslawa" aria-hidden="true"><span class="fala"></span><span class="fala"></span><span class="inicjal">W</span></div>
+<p id="stan" role="status" aria-live="polite">Gotowy do rozmowy</p>
+<p id="mikrofon" class="mikrofon" hidden>● Mikrofon włączony. Słucham tylko w tej karcie, nic nie nagrywam.</p>
+<button id="rozmowa" type="button" class="glowny">Porozmawiaj z Wiesławem</button>
+<button id="przerwij" type="button" class="cichy" hidden>Przerwij odpowiedź</button>
+<p id="podpowiedz" class="podpowiedz"></p>
+<label class="zgoda"><input type="checkbox" id="zgoda"> Pozwalam przekazywać tekst rozmowy do modelu. Bez zgody odpowiada tylko lokalny Wiesław. W trybie Haiku naliczane są opłaty.</label>
+</section>
+<section class="ostatnie" aria-label="Ostatnia wymiana">
+<p class="ty"><small>Ty</small><span id="pytanie">—</span></p>
+<p class="on"><small>Wiesław</small><span id="odpowiedz">—</span></p>
+<div id="dodatki"></div>
+</section>
+<details id="napisz"><summary>Wolę napisać</summary>
+<form id="formularz"><textarea id="tekst" maxlength="880" rows="2" placeholder="Napisz do Wiesława" aria-label="Wiadomość"></textarea><button>Wyślij</button></form></details>
+<details id="historia"><summary>Historia rozmowy</summary><div id="lista" role="log"></div></details>
+<details id="ustawienia"><summary>Ustawienia rozmowy</summary>
+<label>Głos lektora <select id="glos"></select></label>
+<label><input type="checkbox" id="sluchawki"> Mam słuchawki. Pozwól przerywać Wiesławowi głosem.</label>
+<p><a href="/index.html">Tryb ręczny: dyktowanie z zatwierdzaniem</a></p>
+<button id="usun" type="button" class="cichy">Usuń rozmowę</button>
+</details>
+<details id="diagnostyka"><summary>Diagnostyka i koszty</summary><p id="tryb"></p><p id="koszt"></p><p id="liczniki"></p><p id="mowa"></p></details>
+</main>
+<footer>Dane wyłącznie fikcyjne. Dźwięk nie opuszcza tego komputera. Do modelu trafia tylko tekst, za Twoją zgodą.</footer>
+</body></html>

@@ -1,0 +1,285 @@
+// Sterownik rozmowy głosowej „jeden przycisk”. Nie zna przeglądarki, modelu ani silników mowy: dostaje ucho (rozpoznawanie), usta (lektor),
+// funkcję pytaj (jedna tura demonstratora) i zegar. Pilnuje kolejności: słucham, przetwarzam, odpowiadam, znowu słucham.
+// Zasady stałe: mikrofon działa tylko w trwającej sesji; w trybie naprzemiennym nie słucha, gdy Wiesław mówi; jedna wypowiedź to najwyżej
+// jedno pytanie do rozmowy; STOP treningu idzie osobną drogą i nie czeka na model; po alarmie rozmowa staje i sama nie rusza.
+// Bez importów: ten sam plik ładuje przeglądarka i próby w Node.
+const plaski=t=>String(t).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+
+export const STANY=Object.freeze({gotowy:'Gotowy do rozmowy',slucham:'Słucham',slysze:'Słyszę Cię',przetwarzam:'Przetwarzam',odpowiadam:'Odpowiadam',
+  czekam:'Czekam na Ciebie',wstrzymana:'Rozmowa wstrzymana',zakonczona:'Rozmowa zakończona'})
+export const USTAWIENIA=Object.freeze({
+  pauza:1100,pauzaMin:800,pauzaMax:4200,krotkaOdpowiedz:650,poWahaniu:1600,poPoprawce:1200,niedokonczone:300,
+  maksWypowiedz:45000,maksZnakow:880,poMowie:450,echoOkno:1500,czekamPo:8000,ostrzezeniePo:45000,wstrzymajPo:60000,
+  limitOdpowiedzi:20000,maksSesji:45*60000,ostrzezenieSesji:60000,odbicieKlikniecia:350,progPewnosci:.5,niepewnychPodRzad:3,wznowienUcha:6,
+  przerywanieGlosem:false
+})
+const WAHANIE=/(?:^| )(y{2,}|e{2,}|m{2,}|h?m+|yyy+|eee+|no|no wiesz|znaczy|to znaczy|jakby|w sensie|i|a|ale|bo|ze|zeby|czy|oraz|albo|lub|w|na|do|z|ze|o|od|po|przy|dla|ktory|ktora|ktore|jak|gdy|kiedy|wiec|tylko|jeszcze)$/
+const POPRAWKA=/(?:nie,? czekaj|czekaj|wroc|to znaczy|znaczy sie|a wlasciwie|nie nie|przepraszam)$/
+const WYPELNIACZ=/(?:^| )(?:y{2,}|e{2,}|m{2,}|hm+|yhm+|ekhm)(?= |$)/g
+const KROTKIE=/^(tak|nie|no|jasne|dobra|dobrze|ok|okej|moze|pewnie|nie wiem|dzieki|dziekuje|super)$/
+const P={
+  stop:/^(?:wiechu |wieslawie |wieslaw )?(?:stop|stop trening|zatrzymaj trening|przerwij trening|zatrzymaj bieg|stoj)$/,
+  koniec:/^(?:wiechu |no to |dobra )?(?:zakoncz rozmowe|koncz rozmowe|skoncz rozmowe|koniec rozmowy|konczymy rozmowe|konczymy|to wszystko dzieki|to wszystko|na razie tyle|do uslyszenia|pa wiechu)$/,
+  cisza:/^(?:wiechu |dobra |ok |okej )?(?:przestan mowic|wystarczy|cicho|juz wystarczy|starczy|dosc)$/,
+  zle:/^(?:wiechu |czekaj |nie )?(?:nie o to chodzilo|nie o to mi chodzilo|zle mnie zrozumiales|zle zrozumiales|czekaj nie o to chodzilo)$/,
+  czekaj:/^(?:czekaj|chwila|moment|poczekaj)$/,
+  powtorz:/^(?:jeszcze raz|powtorz|mozesz powtorzyc|powiedz jeszcze raz|co mowiles)$/,
+  krocej:/^(?:mow krocej|krocej|mow krotko|krotko prosze)$/,
+  ekran:/^(?:pokaz mi to na ekranie|pokaz to na ekranie|pokaz na ekranie|pokaz mi to)$/,
+  rozwin:/^(?:rozwin|rozwin to|powiedz wiecej|opowiedz wiecej|wiecej)$/
+}
+const bezZnakow=t=>plaski(t).replace(/[^a-z0-9 ]+/g,' ').replace(/ +/g,' ').trim()
+export const rozpoznajPolecenie=tekst=>{const k=bezZnakow(tekst);for(const [n,r] of Object.entries(P))if(r.test(k))return n;return null}
+export const oczysc=tekst=>String(tekst).replace(/\s+/g,' ').trim().split(' ').filter(s=>!/^(?:y{2,}|e{2,}|m{2,}|hm+|yhm+|ekhm)[,.…]*$/i.test(s)).join(' ').trim()
+const slowa=t=>bezZnakow(t).split(' ').filter(Boolean)
+// Czy to, co słychać, jest odbiciem własnego lektora: większość słów pochodzi z wypowiedzi Wiesława.
+export function toEcho(slyszane,mowione){
+  const a=slowa(slyszane),b=new Set(slowa(mowione))
+  if(!a.length||!b.size)return false
+  return a.filter(s=>b.has(s)).length/a.length>=.6
+}
+// Ile ciszy czekać, zanim wypowiedź uznać za skończoną. Dłużej po wahaniu, poprawce, niedokończonym zdaniu i przy wolnym albo urywanym mówieniu.
+export function pauzaPo(tekst,{koncowy=true,rytm=0,u=USTAWIENIA}={}){
+  const k=bezZnakow(tekst),ile=slowa(tekst).length
+  if(rozpoznajPolecenie(tekst)||KROTKIE.test(k))return u.krotkaOdpowiedz
+  let p=u.pauza+Math.min(900,Math.max(0,rytm-350)*1.2)
+  if(WAHANIE.test(k)||/[,…]$|\.\.\.$/.test(String(tekst).trim()))p+=u.poWahaniu
+  if(POPRAWKA.test(k))p+=u.poPoprawce
+  if(!koncowy)p+=u.niedokonczone
+  if(ile>14)p+=300
+  return Math.max(u.pauzaMin,Math.min(u.pauzaMax,Math.round(p)))
+}
+
+export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar,naStan=()=>{},naZapis=()=>{},naZdarzenie=()=>{},ustawienia={}}){
+  const u={...USTAWIENIA,...ustawienia}
+  let stan='gotowy',powod=null,sesja=0,tura=0,nasluch=null,mowa=null,zegary=new Set()
+  let tekst='',koncowy=false,pewnosc=null,ostatniWynik=0,poczatek=0,rytm=0,cichoOd=0,ostrzezono=false
+  let ostatniaOdpowiedz='',mowione='',koniecMowy=-Infinity,niepewne=0,wznowienia=[],start=0,klik=-Infinity,krotko=false,rozwin=false
+  const licznik={wyslane:0,odpowiedzi:0,odrzuconeSpoznione:0,echo:0,szum:0,stop:0,przerwania:0,dopytania:0}
+  const za=(ms,fn)=>{const s=sesja;let anulujTo=zegar.za(ms,()=>{zegary.delete(odwolaj);if(s===sesja)fn()});const odwolaj=()=>{anulujTo?.();anulujTo=null;zegary.delete(odwolaj)};zegary.add(odwolaj);return odwolaj}
+  const bezZegarow=()=>{for(const o of [...zegary])o()}
+  let zegarPauzy=null,zegarCiszy=null,zegarOdpowiedzi=null
+  const ustaw=(nowy,p=null)=>{stan=nowy;powod=p;naStan({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa)})}
+  const zamknijUcho=()=>{const n=nasluch;nasluch=null;try{n?.porzuc()}catch{}}
+  const zamknijUsta=()=>{const m=mowa;mowa=null;try{m?.przerwij()}catch{}}
+  const zapis=(kto,t,dodatki={})=>naZapis({kto,tekst:t,...dodatki})
+
+  function sluchaj(tryb='rozmowa',odNowa=true){
+    // tryb 'rozmowa': zbieram wypowiedź. tryb 'polecenia': słyszę tylko STOP, „czekaj” i koniec rozmowy (podczas czekania na model albo mowy).
+    zamknijUcho()
+    if(odNowa){tekst='';koncowy=false;pewnosc=null;rytm=0;poczatek=0}
+    const s=sesja
+    let moje
+    try{
+      moje=nasluch=ucho.start({
+        naWynik:w=>{if(s===sesja&&nasluch===moje)wynik(w,tryb)},
+        naBlad:kod=>{if(s===sesja&&nasluch===moje)bladUcha(kod,tryb)},
+        naKoniec:()=>{if(s===sesja&&nasluch===moje){nasluch=null;wznowUcho(tryb)}}
+      })
+    }catch{return wstrzymaj('mikrofon')}
+    if(tryb==='rozmowa'){
+      ustaw(tekst?'slysze':'slucham')
+      cichoOd=zegar.teraz();ostrzezono=false;pilnujCiszy()
+    }
+  }
+  function wznowUcho(tryb){
+    // Silnik sam kończy nasłuch po ciszy. Wznawiam, ale nie w pętli.
+    const t=zegar.teraz();wznowienia=wznowienia.filter(x=>t-x<10000);wznowienia.push(t)
+    if(wznowienia.length>u.wznowienUcha)return wstrzymaj('mikrofon')
+    if(tryb==='rozmowa'&&['slucham','slysze','czekam'].includes(stan)||tryb==='polecenia'&&['przetwarzam','odpowiadam'].includes(stan))sluchaj(tryb,false)
+  }
+  function bladUcha(kod,tryb){
+    if(kod==='no-speech'||kod==='aborted')return
+    nasluch=null
+    if(tryb==='polecenia')return
+    wstrzymaj(['not-allowed','service-not-allowed','denied'].includes(kod)?'odmowa':kod==='audio-capture'?'mikrofon':kod==='language-not-supported'?'pakiet':'mikrofon')
+  }
+  function pilnujCiszy(){
+    zegarCiszy?.()
+    zegarCiszy=za(1000,()=>{
+      if(!['slucham','czekam'].includes(stan))return
+      const cisza=zegar.teraz()-cichoOd
+      if(cisza>=u.wstrzymajPo)return wstrzymaj('bezczynnosc')
+      if(cisza>=u.ostrzezeniePo&&!ostrzezono){ostrzezono=true;naZdarzenie({rodzaj:'ostrzezenie',tekst:'Nic nie słyszę. Za chwilę wyłączę mikrofon.'})}
+      if(cisza>=u.czekamPo&&stan==='slucham')ustaw('czekam')
+      pilnujCiszy()
+    })
+  }
+  function wynik(w,tryb){
+    const t=String(w?.tekst??'').trim()
+    if(!t)return
+    const teraz=zegar.teraz(),polecenie=rozpoznajPolecenie(t)
+    // STOP działa od razu, także z niedokończonego zapisu, w każdym stanie i trybie.
+    if(polecenie==='stop')return stop('glos')
+    if(tryb==='polecenia'){
+      if(stan==='odpowiadam'&&toEcho(t,mowione)){licznik.echo++;return}
+      if(polecenie==='koniec'&&w.koncowy)return zakoncz('glos')
+      if(stan==='przetwarzam'&&w.koncowy&&['czekaj','zle','cisza'].includes(polecenie)){porzucTure();zapis('ty',t);return powiedzLokalnie('Dobrze, zostawiam to. Powiedz, o co chodzi.')}
+      if(stan==='odpowiadam'&&u.przerywanieGlosem&&ucho.echoBezpieczne){
+        if(['cisza','czekaj','zle','krocej','powtorz'].includes(polecenie)&&w.koncowy){licznik.przerwania++;zamknijUsta();return wypowiedz(t,1)}
+        if(w.koncowy&&slowa(t).length>=2){licznik.przerwania++;zamknijUsta();tekst=t;koncowy=true;sluchaj('rozmowa',false);return planujKoniec()}
+      }
+      return
+    }
+    // Odbicie końcówki własnej odpowiedzi tuż po wznowieniu nasłuchu.
+    if(teraz-koniecMowy<u.echoOkno&&toEcho(t,mowione)){licznik.echo++;return}
+    if(!poczatek)poczatek=teraz
+    if(ostatniWynik&&tekst)rytm=rytm?rytm*.6+(teraz-ostatniWynik)*.4:teraz-ostatniWynik
+    ostatniWynik=teraz;cichoOd=teraz;ostrzezono=false
+    tekst=t.slice(0,u.maksZnakow);koncowy=Boolean(w.koncowy);pewnosc=typeof w.pewnosc==='number'&&w.pewnosc>0?w.pewnosc:null
+    if(stan!=='slysze')ustaw('slysze')
+    naZdarzenie({rodzaj:'slysze',tekst})
+    if(teraz-poczatek>=u.maksWypowiedz||tekst.length>=u.maksZnakow)return koniecWypowiedzi()
+    planujKoniec()
+  }
+  function planujKoniec(){
+    zegarPauzy?.()
+    zegarPauzy=za(pauzaPo(tekst,{koncowy,rytm,u}),koniecWypowiedzi)
+  }
+  function koniecWypowiedzi(){
+    zegarPauzy?.();zegarPauzy=null
+    const t=oczysc(tekst),p=pewnosc
+    if(!['slysze','slucham','czekam'].includes(stan))return
+    tekst=''
+    // Same pomruki albo szum: nie jest to wypowiedź. Słucham dalej bez pytania modelu.
+    if(!t||!slowa(t).length){licznik.szum++;ustaw('slucham');cichoOd=zegar.teraz();pilnujCiszy();return}
+    wypowiedz(t,p)
+  }
+  function wypowiedz(t,p){
+    const polecenie=rozpoznajPolecenie(t)
+    zegarCiszy?.()
+    if(polecenie==='stop')return stop('glos')
+    if(polecenie==='koniec'){zapis('ty',t);return zakoncz('glos')}
+    // Niepewny zapis: dopytuję zamiast zgadywać. Polecenia sterujące rozmową są krótkie i bezpieczne, więc ich to nie dotyczy.
+    if(p!==null&&p<u.progPewnosci&&!polecenie){
+      niepewne++;licznik.dopytania++
+      zapis('ty',t,{niepewny:true})
+      if(niepewne>=u.niepewnychPodRzad){niepewne=0;return powiedzLokalnie('Słabo Cię słyszę. Wstrzymuję rozmowę. Możesz napisać albo spróbować w cichszym miejscu.',{potem:()=>wstrzymaj('halas')})}
+      return powiedzLokalnie('Nie jestem pewien, czy dobrze usłyszałem. Powiesz to jeszcze raz?')
+    }
+    niepewne=0
+    zapis('ty',t)
+    if(polecenie==='cisza')return powiedzLokalnie('Jasne.')
+    if(polecenie==='czekaj')return powiedzLokalnie('Czekam.')
+    if(polecenie==='zle')return powiedzLokalnie('Przepraszam. Powiedz jeszcze raz, o co chodzi.')
+    if(polecenie==='powtorz')return powiedzLokalnie(ostatniaOdpowiedz||'Nie mam jeszcze nic do powtórzenia.',{zapamietaj:false})
+    if(polecenie==='krocej'){krotko=true;return powiedzLokalnie('Jasne, będę mówił krócej.')}
+    if(polecenie==='ekran'){naZdarzenie({rodzaj:'ekran'});return powiedzLokalnie('Masz to na ekranie.')}
+    rozwin=polecenie==='rozwin'
+    zapytaj(t)
+  }
+  function porzucTure(){tura++;zegarOdpowiedzi?.();zegarOdpowiedzi=null;try{anuluj()}catch{}}
+  function zapytaj(t){
+    const mojaTura=++tura,s=sesja
+    licznik.wyslane++
+    ustaw('przetwarzam')
+    sluchaj('polecenia')
+    zegarOdpowiedzi=za(u.limitOdpowiedzi,()=>{if(mojaTura===tura){porzucTure();powiedzLokalnie('Nie mam teraz odpowiedzi. Spróbuj jeszcze raz za chwilę.')}})
+    let obietnica
+    try{obietnica=Promise.resolve(pytaj(t,{tura:mojaTura,krotko,rozwin}))}catch(e){obietnica=Promise.reject(e)}
+    obietnica.then(o=>{
+      if(s!==sesja||mojaTura!==tura||!o||o.stale){licznik.odrzuconeSpoznione++;return}
+      zegarOdpowiedzi?.();zegarOdpowiedzi=null
+      odpowiedz(o)
+    },()=>{
+      if(s!==sesja||mojaTura!==tura)return
+      zegarOdpowiedzi?.();zegarOdpowiedzi=null
+      powiedzLokalnie('Nie mam połączenia z rozmową. Plan i STOP działają dalej.')
+    })
+  }
+  function odpowiedz(o){
+    licznik.odpowiedzi++
+    const t=String(o.text??'').trim()
+    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,zrodloDanych:o.evidence?.source??null})
+    // Alarm: komunikat ochrony ma być usłyszany, a potem rozmowa staje. Sama nie rusza i niczego nie wznawia.
+    if(o.held)return powiedz(t,{potem:()=>wstrzymaj('ochrona')})
+    if(o.stop)return powiedz(t,{potem:()=>wstrzymaj('stop')})
+    powiedz(t||'Nie mam na to odpowiedzi.')
+  }
+  function powiedzLokalnie(t,{potem=null,zapamietaj=true}={}){zapis('wieslaw',t,{zrodlo:'lokalna'});powiedz(t,{potem,zapamietaj})}
+  function powiedz(t,{potem=null,zapamietaj=true}={}){
+    zamknijUsta();zegarPauzy?.();zegarCiszy?.()
+    if(zapamietaj)ostatniaOdpowiedz=t
+    mowione=t
+    const s=sesja,dalej=()=>{
+      if(s!==sesja||stan!=='odpowiadam')return
+      mowa=null;koniecMowy=zegar.teraz()
+      if(potem)return potem()
+      zamknijUcho()
+      za(u.poMowie,()=>{if(stan==='odpowiadam')sluchaj('rozmowa')})
+    }
+    // W trybie naprzemiennym mikrofon milczy, gdy mówi lektor. Z przerywaniem głosem słucha tylko poleceń i odsiewa własne odbicie.
+    if(u.przerywanieGlosem&&ucho.echoBezpieczne)sluchaj('polecenia');else zamknijUcho()
+    ustaw('odpowiadam')
+    if(!usta?.dostepne?.()){naZdarzenie({rodzaj:'bez-lektora'});za(Math.min(7000,1200+t.length*45),dalej);return}
+    let moje
+    try{moje=mowa=usta.mow(t,{naKoniec:()=>{if(mowa===moje)dalej()},naBlad:()=>{if(mowa===moje){mowa=null;naZdarzenie({rodzaj:'bez-lektora'});za(Math.min(7000,1200+t.length*45),dalej)}}})}
+    catch{mowa=null;za(Math.min(7000,1200+t.length*45),dalej)}
+    ustaw('odpowiadam')
+  }
+  function wstrzymaj(p){
+    porzucTure();zamknijUcho();zamknijUsta();bezZegarow()
+    ustaw('wstrzymana',p)
+  }
+  function zakoncz(p='uzytkownik'){
+    if(stan==='zakonczona'||stan==='gotowy')return
+    porzucTure();zamknijUcho();zamknijUsta();bezZegarow()
+    sesja++
+    ustaw('zakonczona',p)
+  }
+  // STOP treningu: osobna droga, bez modelu i bez czekania na trwającą turę. Rozmowa po nim staje.
+  function stop(zrodlo='przycisk'){
+    licznik.stop++
+    const trwala=!['gotowy','zakonczona'].includes(stan)
+    porzucTure()
+    if(trwala){zamknijUcho();zamknijUsta();bezZegarow()}
+    let w
+    try{w=stopTreningu?.(zrodlo)}catch{w=null}
+    Promise.resolve(w).then(o=>{const t=typeof o?.text==='string'?o.text:'STOP. Brak potwierdzenia zatrzymania treningu.';zapis('wieslaw',t,{zrodlo:'lokalna',stop:true});naZdarzenie({rodzaj:'stop',tekst:t})},
+      ()=>naZdarzenie({rodzaj:'stop',tekst:'STOP. Brak potwierdzenia zatrzymania treningu.'}))
+    if(trwala)ustaw('wstrzymana','stop')
+  }
+  async function rozpocznij(){
+    const s=++sesja
+    start=zegar.teraz();niepewne=0;wznowienia=[];tura++
+    ustaw('slucham','sprawdzam')
+    let d
+    try{d=await ucho.sprawdz()}catch{d={kod:'unknown'}}
+    if(s!==sesja)return
+    if(d?.kod!=='available')return ustaw('wstrzymana',{downloadable:'pakiet-do-pobrania',downloading:'pakiet-pobierany',unavailable:'pakiet',denied:'odmowa','no-api':'brak-rozpoznawania','no-local':'brak-rozpoznawania'}[d?.kod]??'mikrofon')
+    za(Math.max(0,u.maksSesji-u.ostrzezenieSesji),()=>naZdarzenie({rodzaj:'ostrzezenie',tekst:'Za minutę zakończę tę sesję. Możesz zacząć nową jednym kliknięciem.'}))
+    za(u.maksSesji,()=>zakoncz('limit-sesji'))
+    sluchaj('rozmowa')
+  }
+  return Object.freeze({
+    // Główny przycisk. Pierwsze kliknięcie zaczyna, drugie kończy. Dwa kliknięcia jedno po drugim liczą się jako jedno.
+    kliknij(){
+      const t=zegar.teraz()
+      if(t-klik<u.odbicieKlikniecia)return stan
+      klik=t
+      if(['gotowy','zakonczona','wstrzymana'].includes(stan))rozpocznij();else zakoncz('uzytkownik')
+      return stan
+    },
+    // Ręczne przerwanie odpowiedzi albo czekania na model. Rozmowa trwa dalej.
+    przerwij(){
+      if(stan==='odpowiadam'){licznik.przerwania++;zamknijUsta();koniecMowy=zegar.teraz();sluchaj('rozmowa')}
+      else if(stan==='przetwarzam'){licznik.przerwania++;porzucTure();sluchaj('rozmowa')}
+    },
+    zakoncz,stop,
+    // „Wolę napisać”: ta sama droga co wypowiedź, bez mikrofonu. W trwającej sesji odpowiedź jest też czytana.
+    napisz(t){
+      const czysty=String(t??'').trim().slice(0,u.maksZnakow)
+      if(!czysty||stan==='przetwarzam')return false
+      if(['gotowy','zakonczona','wstrzymana'].includes(stan)){
+        const p=rozpoznajPolecenie(czysty)
+        if(p==='stop'){stop('tekst');return true}
+        zapis('ty',czysty);const mojaTura=++tura;licznik.wyslane++
+        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null})}else licznik.odrzuconeSpoznione++},()=>zapis('wieslaw','Nie mam połączenia z rozmową. Plan i STOP działają dalej.',{zrodlo:'lokalna'}))
+        return true
+      }
+      zamknijUsta();zegarPauzy?.();tekst='';wypowiedz(czysty,null);return true
+    },
+    stan:()=>({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa),czasSesji:['gotowy','zakonczona'].includes(stan)?0:zegar.teraz()-start}),
+    licznik:()=>({...licznik})
+  })
+}

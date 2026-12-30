@@ -58,7 +58,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      return local(host?.stop?.(a)===true?'Zatrzymano trening.':'Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.',{stop:true})
    }
    const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.',{held:true})
-   async function run({text,voice=false,consent=false,review=false,offline=false}){
+   async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false}){
      if(typeof text!=='string'||!text.trim()||text.length>900)throw Error('Tekst')
      text=text.trim()
      const k=plaski(text)
@@ -107,6 +107,10 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        }
        if(id!==revision)return {stale:true}
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
+       // Liczby sportowe z kalkulatora Cloud II, gdy gospodarz go podłączył. Zdanie jest gotowe, model go nie dotyka.
+       let calc
+       try{calc=port.calc?.(text)}catch{}
+       if(typeof calc?.tresc==='string'&&calc.tresc.trim())return local(calc.tresc.slice(0,600),{evidence:{source:typeof calc.zrodlo==='string'?calc.zrodlo:'kalkulator Cloud II'}})
        const intent=out.zamiar
        if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}
        if(out.zrodlo==='bezpieczenstwo'||intent.startsWith('pamiec-')||intent==='preferencja')return local(out.tresc)
@@ -143,12 +147,12 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const correction=/jednak|sprostow|mial.em na mysli|poprawka|wroc,|pomyl/.test(k)
        if(correction){history=[];if(!Object.values(topics).some(r=>r.test(k)))summary={}}
        if(!text.includes('?')&&!sport&&!/pamietasz|wrocmy|wracamy/.test(k))for(const [topic,re] of Object.entries(topics))if(re.test(k))summary[topic]=text.slice(0,120)
-       const payload={pytanie:text,ostatnie:history,wątki:summary,styl:{humor:['rzeczowo','ciepło','żartobliwie'][style.osobowosc],dlugosc:voice?'krótko do słuchania, jedno zdanie':['jedno zdanie','krótko','normalnie','szczegółowo'][style.gadatliwosc]}}
+       const payload={pytanie:text,ostatnie:history,wątki:summary,styl:{humor:['rzeczowo','ciepło','żartobliwie'][style.osobowosc],dlugosc:voice?(detail?'do słuchania, najwyżej trzy krótkie zdania':brief?'bardzo krótko, kilka słów':'krótko do słuchania, jedno zdanie'):['jedno zdanie','krótko','normalnie','szczegółowo'][style.gadatliwosc]}}
        if(sport){
          payload.dane={kategoria:sport,dostępne:!out.tresc.includes('brak')}
          payload.rola='One samo pokaże wynik. Dodaj tylko jedno krótkie pytanie o dalszą rozmowę. Bez faktów i ocen.'
        }
-       const body={model:engine.model,system:persona,max_tokens:voice?120:300,messages:[{role:'user',content:JSON.stringify(payload)}]}
+       const body={model:engine.model,system:persona,max_tokens:voice&&!detail?120:300,messages:[{role:'user',content:JSON.stringify(payload)}]}
        const key='cost:'+a,reserve=engine.live?usd(engine.model,Buffer.byteLength(JSON.stringify(body))+1024,body.max_tokens):0
        const used=get(key)??0,all=get('all')??0
        if(used+reserve>cap||all+reserve>total)return local('Limit laboratorium. '+fallback.text,{limit:true})
@@ -168,7 +172,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        spent+=answer.cost
        if(sport&&JSON.stringify(evidence.version)!==JSON.stringify(source.wersja(a)))return local('Dane One zmieniły się podczas odpowiedzi. Zapytaj ponownie.')
        if(sport&&(reject(answer.text)||!answer.text.endsWith('?')||/[.!]/.test(answer.text)))return fallback
-       if(reject(answer.text)||voice&&answer.text.length>220)return local('Nie mogę potwierdzić tej odpowiedzi. '+fallback.text,{filtered:true})
+       if(reject(answer.text)||voice&&answer.text.length>(detail?600:220))return local('Nie mogę potwierdzić tej odpowiedzi. '+fallback.text,{filtered:true})
        history=[...history,{ty:text.slice(0,200),wieslaw:answer.text.slice(0,200)}].slice(-4)
        return {text:sport?out.tresc+' '+answer.text:answer.text,evidence,source:engine.live?'Haiku':'symulacja'}
      }finally{busy=false}

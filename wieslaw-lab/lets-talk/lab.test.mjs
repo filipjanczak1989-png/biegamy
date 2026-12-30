@@ -180,3 +180,41 @@ test('drugi czytelnik asynchroniczny: clear dopuszcza model, ocena wstrzymuje, a
  }
  assert.equal(pytan,1)
 })
+test('rozmowa głosowa: za długa zwykła odpowiedź odrzucona, po „rozwiń” ta sama przyjęta, „krócej” w poleceniu; każda wypowiedź to jedno wywołanie',async()=>{
+ const seen=[]
+ const app=lab({engine:mock(async body=>{seen.push(body);return {text:'Bardzo ciekawa sprawa z tym jazzem. '.repeat(8).trim(),cost:0}})}),r=app.open('filip')
+ const zwykla=await ask(r,'Co sądzisz o jazzie?',{voice:true})
+ const dluga=await ask(r,'Opowiedz o jazzie',{voice:true,detail:true})
+ await ask(r,'A blues?',{voice:true,brief:true})
+ assert.equal(seen.length,3)
+ assert.deepEqual(seen.map(b=>b.max_tokens),[120,300,120])
+ assert.match(JSON.parse(seen[0].messages[0].content).styl.dlugosc,/jedno zdanie/)
+ assert.match(JSON.parse(seen[1].messages[0].content).styl.dlugosc,/trzy krótkie zdania/)
+ assert.match(JSON.parse(seen[2].messages[0].content).styl.dlugosc,/kilka słów/)
+ assert.equal(zwykla.filtered,true);assert.equal(dluga.source,'Haiku');assert.ok(dluga.text.length>220&&dluga.text.length<=600)
+ app.close()
+})
+test('port kalkulatora: liczby z portu bez modelu; błąd portu i pusty wynik nie zmieniają rozmowy; ochrona ma pierwszeństwo',async()=>{
+ let calls=0,pytania=[]
+ const engine=mock(async()=>{calls++;return {text:'Brzmi ciekawie, opowiesz więcej?',cost:0}})
+ const app=lab({engine,ports:()=>({calc:t=>{pytania.push(t);if(/wybuch/.test(t))throw Error('x');return /tempo/.test(t)?{tresc:'10 km w 46:40 to 4:40/km.',zrodlo:'kalkulator Cloud II'}:null}})}),r=app.open('filip')
+ const liczba=await ask(r,'10 km w 46 minut i 40 sekund, jakie to tempo?',{voice:true})
+ assert.equal(liczba.source,'lokalna');assert.equal(liczba.text,'10 km w 46:40 to 4:40/km.');assert.equal(liczba.evidence.source,'kalkulator Cloud II');assert.equal(calls,0)
+ assert.equal((await ask(r,'Co sądzisz o filmach, wybuch?')).source,'Haiku')
+ assert.equal((await ask(r,'Co sądzisz o książkach?')).source,'Haiku');assert.equal(calls,2)
+ const alarm=await ask(r,'Mam silny ból w klatce piersiowej, jakie tempo?')
+ assert.equal(alarm.held,true);assert.doesNotMatch(alarm.text,/4:40/);assert.ok(!pytania.some(t=>/klatce/.test(t)))
+ app.close()
+})
+test('serwer z dodatkowym widokiem: strona startowa, token, polecenia długości, stary widok dalej dostępny',async t=>{
+ const app=lab(),server=serve(app,{extra:new Map([['/rozmowa.html',Buffer.from('<meta name="lab" content="LAB_TOKEN">nowy')],['/x.mjs',Buffer.from('export{}')]]),index:'/rozmowa.html'})
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();app.close()})
+ const base='http://127.0.0.1:'+server.address().port,html=await (await fetch(base+'/')).text()
+ assert.match(html,/nowy/);assert.doesNotMatch(html,/LAB_TOKEN/)
+ const token=html.match(/content="([^"]+)"/)[1]
+ assert.equal((await fetch(base+'/x.mjs')).status,200);assert.match(await (await fetch(base+'/index.html')).text(),/Próba rozmowy/)
+ const post=body=>fetch(base+'/turn',{method:'POST',headers:{'content-type':'application/json','x-lab':token,origin:base},body:JSON.stringify(body)})
+ const res=await post({account:'filip',action:'ask',text:'Co sądzisz o jazzie?',consent:true,voice:true,detail:true,brief:false})
+ assert.equal(res.status,200);assert.equal((await res.json()).answer.source,'symulacja')
+ assert.equal((await fetch(base+'/turn',{method:'POST',headers:{'content-type':'application/json','x-lab':'zly'},body:'{}'})).status>=400,true)
+})
