@@ -25,7 +25,9 @@ Wynik wspólny: **BLOCK**. Numer zamrożony, bez zmian. Poprawki są w następcy
 
 ## 1.4.5, gałąź `wydanie/one-1.4.5`
 
-Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekwencja 22. **Nieodebrane.** Poniżej tylko dowody autora.
+Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekwencja 22. **Odbiór w toku.** Stan w rejestrze wydań pozostaje „kandydat”, dopóki nie ma werdyktu Janusza.
+
+### Dowody autora
 
 | Próba | Wynik na dokładnym numerze | Dowód |
 |---|---|---|
@@ -34,12 +36,24 @@ Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekw
 | Windows, 10 zadań | 10 z 10, bez powtórek | Actions 52796323658 |
 | Aktualizacja 1.4.3, 1.4.4, 1.4.5, powrót do 1.4.4, dwa profile | PASS, wpisy zostały | `proba-wydan.py` |
 
+### Niezależny odbiór
+
+| Kto | Zakres | Wynik na `9ed3b0cb` | Dowód | Co zostaje otwarte |
+|---|---|---|---|---|
+| Wicedyrektor, RC XVIII | XVII-01 do XVII-05 | **PASS, 23 z 23.** Zero pominiętych, zero powtórek | wiadomość z 30.12, 19:37. Raport, tester i dowody zapowiedziane w załączniku, plik do integratora nie dotarł | rozpoznawanie objawów bez słów kluczowych (WIE-19) poza tym wynikiem |
+| Astra Cloud III, Never Lose a Run II | synchronizacja, FIT, PWA | **CZĘŚCIOWY.** Synchronizacja 23 PASS, 1 FAIL. FIT 13 PASS, 2 do oceny. 18 prób przeszło z FAIL do PASS, żadna odwrotnie. PWA 1.4.4, 1.4.5, 1.4.4 na dwóch profilach: 4 z 4 przejść | `7ece4d95`, `check145/AFTER.md` | S14 i S13 (INT-03), F07 i F12 (FIT-01), INT-08, FIT-03 |
+| Janusz | werdykt całości | nie otrzymano | | blokuje dopuszczenie |
+| Astra Cloud I, Astra Cloud II, Cloud II, Cloud III | jak w instrukcji | nie otrzymano wyników na tym numerze | | |
+| Astra Lokalna | Centrum, Windows, telefon, dźwięk | nie otrzymano | | |
+
+**Otwarte kwalifikacje:** rozpoznawanie objawów bez słów kluczowych (WIE-19) i niezależny werdykt Janusza. Wynik 23 z 23 nie zamyka żadnej z nich.
+
 ### Co się zmieniło wobec 1.4.4
 
 | Obszar | Było | Jest |
 |---|---|---|
 | Usunięcie rozmowy po alarmie | wracał plan | ochrona zostaje, w zapisie nie ma słów |
-| Zamknięcie alarmu | niejedno zwykłe zdanie | tylko przycisk, powód i drugie potwierdzenie |
+| Zamknięcie alarmu | wystarczało zwykłe zdanie | tylko przycisk, powód i drugie potwierdzenie |
 | Kolejność informacji i restart | zmieniały reakcję | bez wpływu, 45 par sprawdzonych |
 | Propozycja sprzed alarmu | dała się zatwierdzić | traci ważność |
 | Usuwanie z Intervals.icu | przy tym samym numerze także cudzy wpis | tylko nasz, po numerze wydarzenia |
@@ -91,7 +105,7 @@ Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w ze
 
 ## Brakujące dostawy
 
-- Werdykt Janusza dla 1.4.4 i dla 1.4.0.
+- Werdykt Janusza dla 1.4.5.
 - Wynik Astry Lokalnej: Centrum, Windows, telefony.
-- Pełne teksty RC XV i RC XVII Wicedyrektora oraz paczka RC14-Coach.
+- Pełne RC XV, RC XVII i RC14-Coach oraz raport, tester i dowody RC XVIII: Dyrektor przekazał je w załączniku 30.12, 19:37, ale plik nie dotarł do integratora. Do ponownego przesłania.
 - Fizyczne próby Native Run, baza 3 i 4.
