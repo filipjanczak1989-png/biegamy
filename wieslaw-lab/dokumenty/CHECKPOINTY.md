@@ -39,4 +39,5 @@ Gałąź `claude-cloud/your-running-companion`, od `8107057e1a5b72de7c718eac4602
 | 16 | `5abf123c` | P0: dziennik alarmów i strażnik; warstwa kompana, rytuał, Studio |
 | 17 | `9c80811e` | tryb trenera, brama modelu, adapter Cloud II, Voice Pack 2.0, testy tury 3 |
 | 18 | `f84da871` | rozszerzone słowa sprostowania tylko jako propozycja |
-| 19 | następny commit | dokumentacja, wyniki PO, dialogi (bez kodu Wiesława) |
+| 19 | `83b34caa` | dokumentacja, wyniki PO, dialogi (bez kodu Wiesława) |
+| 20 | następny commit | korekta tabeli macierzy odporności i ta lista (bez kodu) |
