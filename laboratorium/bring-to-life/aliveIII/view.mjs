@@ -3,14 +3,14 @@ import {pocket} from './pocket.mjs'
 import {diagnostics} from './diagnostics.mjs'
 import {persona} from './persona.mjs'
 import {memoryView} from './memory.mjs'
-import {rozmowaGlosowa,STANY} from './sterownik.mjs'
+import {rozmowaGlosowa,STANY,TRYBY} from './sterownik.mjs'
 import {expression} from './expression.mjs'
 const el=id=>document.getElementById(id)
 const zegar={teraz:()=>performance.now(),za:(ms,f)=>{const id=setTimeout(f,ms);return()=>clearTimeout(id)}}
 const test=document.querySelector('[name=test]').content==='yes'
 const screen=pocket(document.body)
-let playback='',extraRead=null,failure='',notice=''
-const audioSettings=()=>({rate:el('speed').valueAsNumber,volume:el('volume').valueAsNumber})
+let playback='',testing=false,failure='',notice=''
+const audioSettings=()=>({pitch:el('pitch').valueAsNumber,rate:el('speed').valueAsNumber,volume:el('volume').valueAsNumber})
 const face=expression(document.body,window,audioSettings,event=>{
  playback=event
  if(event==='error')failure='Nie udało się odtworzyć głosu. Sprawdź głośność i wybrany głos.'
@@ -28,6 +28,8 @@ el('scope').textContent=el('profile').textContent
 const auth={'content-type':'application/json','x-lab':document.querySelector('[name=lab]').content}
 let silent=false
 const help={
+ 'inna-karta':'Mikrofon działa w innej karcie. Zakończ tam rozmowę albo napisz.',
+ tryb:'W tym trybie mikrofon pozostaje wyłączony.',
  uniewazniona:'Pominięto poprzednią odpowiedź. Możesz zapytać ponownie.',
  zgoda:'Zgoda cofnięta. Możesz dalej rozmawiać lokalnie.',
  polaczenie:'Połączenie przerwane. Sprawdź połączenie z aplikacją i spróbuj ponownie.',
@@ -47,7 +49,7 @@ let joke=false,uncertain=false,serious=false,turnId=0
 const info=diagnostics(el('diagnostics'))
 
 function clearTurn(){
- pending=false;endRead();screen.clear()
+ pending=false;face.stop();screen.clear()
  turnId++
  joke=false;uncertain=false;serious=false;silent=false;face.stop()
  info.reset()
@@ -66,7 +68,7 @@ const closeMemory=memoryView({
  forget:()=>link.usunRozmowe(),onErase:clearTurn,
  canOpen:()=>!document.hidden&&ready&&!el('remember').hidden
 })
-let current={stan:'gotowy'}
+let current={stan:'gotowy',tryb:'rozmowa'}
 const questions=['Co mam dziś w planie?','Opowiedz żart','Mam silny ból w klatce piersiowej']
 let state,stopRequest
 const link=lacze({token:auth['x-lab'],konto:account,naStan(snapshot,k){
@@ -92,17 +94,18 @@ function protect(){
  render()
 }
 function render(){
- const {stan,powod}=current
+ const {stan,powod,tryb}=current
+ const extraRead=current.mowienie&&stan!=='odpowiadam'
  paint(extraRead?{stan:'odpowiadam'}:current,{held,stopped,joke,uncertain,serious,silent})
  const busy=['przetwarzam','odpowiadam'].includes(stan)
  const listening=['slucham','slysze','czekam'].includes(stan)
  const blocked=held||stopped||!ready
  el('label').textContent=held?'Aktywna ochrona':stopped?'Rozmowa przerwana':!ready?'Sprawdzam stan…':pending?'Myślę…':powod==='sprawdzam'?'Chwila…':({gotowy:'Jestem tutaj',czekam:'Jestem obok',przetwarzam:'Myślę…',odpowiadam:'Odpowiadam',zakonczona:'Do usłyszenia',wstrzymana:'Rozmowa wstrzymana'})[stan]??STANY[stan]
- el('talk').hidden=stopped||blocked&&!busy
+ el('talk').hidden=stopped||(!busy&&!extraRead&&(blocked||tryb!=='rozmowa'&&!pending))
  el('talk').disabled=!ready&&!busy
  el('action').textContent=busy?'Przerwij odpowiedź':listening?'Zakończ rozmowę':'Porozmawiaj'
  if(extraRead||pending)el('action').textContent=extraRead?'Przerwij odczyt':'Przerwij oczekiwanie'
- if(extraRead)el('label').textContent=extraRead.test?'Próba głosu':'Czytam odpowiedź'
+ if(extraRead&&!held&&!stopped)el('label').textContent=testing?'Próba głosu':'Czytam odpowiedź'
  el('examples').hidden=!test||blocked||!listening||!current.sluchanie
  el('remember').hidden=!ready||busy||listening||pending||!!extraRead
  screen.refresh({state:current,blocked,pending})
@@ -110,6 +113,9 @@ function render(){
  el('memoryAlert').textContent=held?'Ochrona jest aktywna. Sprawdź stan treningu na urządzeniu. W razie zagrożenia dzwoń pod 112.':'Rozmowa przerwana. Możesz usuwać wpisy i cofać zgody.'
  el('memoryAlert').hidden=!held&&!stopped
  el('write').hidden=held||stopped||el('remember').hidden
+ if(tryb!=='rozmowa')el('write').open=true
+ el('outside').disabled=tryb!=='rozmowa'
+ el('sampleResult').hidden=blocked||busy||listening||pending||extraRead
  el('account').disabled=stopped
  el('settings').hidden=busy||listening||pending||!!extraRead
  el('audioTools').hidden=blocked||busy||listening||pending||!!extraRead
@@ -155,7 +161,7 @@ const controller=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:t
  },
  naStan(x){
   current=x
-  if(!x.mowienie&&!extraRead){face.stop();playback=''}
+  if(!x.mowienie){face.stop();playback=''}
   render()
   if(x.mowienie&&!held&&!stopped&&document.activeElement===el('talk'))el('talk').scrollIntoView({block:'nearest'})
  },
@@ -165,11 +171,14 @@ const controller=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:t
   if(z.kto==='ty'){uncertain=!!z.niepewny;joke=false;silent=false;info.reset();el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
   else{
    if(!held&&!z.ochrona&&!z.cisza&&z.diag&&!uncertain&&ready&&!document.hidden)screen.remember(el('you').textContent,z.tekst)
-   const typed=pending
+   if(z.przepadla)notice=help.uniewazniona
    el('reply').textContent=z.cisza?'':z.tekst;pending=false
-   if(typed&&(z.diag||z.zrodlo)&&!z.cisza&&!held&&ready&&!document.hidden&&el('readTyped').checked)read(z.tekst,false)
    render()
   }
+ },
+ naDiagnoze(entry){
+  if(entry.co==='synteza'&&entry.faza==='blad')failure='Odtwarzanie nie powiodło się. Spróbuj innego głosu.'
+  if(el('speechLog').open)showLog()
  },
  naZdarzenie(z){
   if(z.rodzaj==='stop'){
@@ -188,7 +197,7 @@ function check(){
 }
 el('talk').onclick=()=>{
  notice=failure=''
- if(extraRead){endRead();render();return}
+ if(current.mowienie&&current.stan!=='odpowiadam'){controller.przerwij();return}
  if(pending){pending=false;turnId++;controller.uniewaznij();link.przerwij();render();return}
  if(['odpowiadam','przetwarzam'].includes(current.stan)){
   if(held||stopped)controller.zakoncz()
@@ -204,7 +213,7 @@ el('return').onclick=async()=>{
  location.reload()
 }
 function resetAudio(){
- endRead()
+ controller.uniewaznij()
  ucho.ustawEcho?.(false)
  el('phones').checked=false
  face.stop()
@@ -213,7 +222,6 @@ el('phones').onchange=()=>{
  if(el('phones').checked)ucho.ustawEcho?.(true)
  else{resetAudio();controller.zakoncz('uzytkownik')}
 }
-el('lite').addEventListener('click',()=>{if(document.body.hasAttribute('data-lite'))face.freeze()})
 el('consent').onchange=()=>{
  const enabled=el('consent').checked
  if(!enabled){
@@ -233,47 +241,40 @@ el('account').onchange=()=>{
  try{sessionStorage.setItem('alive-account',el('account').value)}catch{}
  location.reload()
 }
-// Usta Cloud III są jedynym odtwarzaczem także przy próbie i pytaniu z klawiatury.
-function endRead(){
- const active=extraRead
- extraRead=null;active?.handle?.przerwij()
- face.stop();playback=''
+function showLog(){
+ el('speechLog').querySelector('pre').textContent=controller.dziennik().slice(-15).map(e=>
+  [e.t+' ms',e.co,e.faza,e.kod,e.ms!=null?e.ms+' ms':''].filter(Boolean).join(' · ')
+ ).join('\n')||'Nie było jeszcze próby głosu.'
 }
-function read(text,sample){
- if(!text||held||stopped||!ready||document.hidden||extraRead||pending||current.sluchanie)return
- failure=''
- if(!usta.dostepne()||!audioSettings().volume){speaker();return}
- const active=extraRead={test:sample}
- el('talk').focus({preventScroll:true})
- const finish=err=>{
-  if(active!==extraRead)return
-  extraRead=null;face.stop();playback=''
-  if(err)failure='Głos nie wystartował lub został przerwany. Sprawdź dźwięk i spróbuj ponownie.'
-  render()
- }
- try{active.handle=usta.mow(text,{naKoniec:()=>finish(false),naBlad:()=>finish(true)})}
- catch{finish(true)}
- render()
+el('speechLog').ontoggle=()=>{if(el('speechLog').open)showLog()}
+current=controller.stan()
+const modes=el('voiceMode')
+modes.replaceChildren(...Object.entries(TRYBY).map(([v,n])=>new Option(n,v)))
+modes.value=controller.tryb()
+modes.onchange=()=>{
+ if(!controller.ustawTryb(modes.value))return
+ try{localStorage.setItem('wieslaw-tryb',modes.value)}catch{}
+ notice='';render()
 }
 function speaker(){
- const name=el('voices').value
+ const name=usta.nazwa?.()||el('voices').value
  const message=test?'Próba bez sprzętu':failure||(!usta.dostepne()?'Brak polskiego głosu · odpowiedzi na ekranie':
  !audioSettings().volume?'Lektor wyciszony · głośność 0%':
  playback==='speaking'?'Mówi '+name:playback==='paused'?'Lektor wstrzymany':
  playback==='waiting'?'Czekam na lektora. Jeśli nadal jest cicho, przerwij i sprawdź wybrany głos.':
- silent?'Wiesław czeka w ciszy':!el('readTyped').checked?'Odczyt po pisaniu wyłączony':'Lektor gotowy')
+ silent?'Wiesław czeka w ciszy':current.tryb==='pisze'?'Odczyt po pisaniu wyłączony':'Lektor gotowy')
  if(el('speaker').textContent!==message)el('speaker').textContent=message
 }
 function voices(){
  const names=usta.glosy?.()??[],select=el('voices'),old=select.value
- const selected=names.includes(old)?old:names.find(n=>/Adam/i.test(n))||names[0]
+ const selected=usta.nazwa?.()||names[0]
  select.replaceChildren(...names.map(name=>new Option(name,name)))
  for(const label of ['Adam','Paulina'])if(!names.some(n=>n.includes(label))){
   const option=new Option(label+' — brak w systemie','')
   option.disabled=true;select.add(option)
  }
  select.disabled=!names.length
- if(selected){select.value=selected;usta.wybierz?.(selected)}
+ if(selected)select.value=selected
  else select.selectedIndex=-1
  el('sample').disabled=!audioSettings().volume
  el('sample').textContent=names.length?'Test głosu':'Jak włączyć głos?'
@@ -282,20 +283,28 @@ function voices(){
 }
 el('voices').onchange=()=>{failure='';usta.wybierz?.(el('voices').value);speaker()}
 function levels(){
- const {rate,volume}=audioSettings()
+ const {rate,volume,pitch}=audioSettings()
+ el('pitchText').value=pitch.toLocaleString('pl-PL')+'×'
  el('speedText').value=rate.toLocaleString('pl-PL')+'×'
  el('volText').value=Math.round(volume*100)+'%'
  el('sample').disabled=!volume
  failure='';speaker()
 }
-el('speed').oninput=el('volume').oninput=el('readTyped').onchange=levels
+el('speed').oninput=el('pitch').oninput=el('volume').oninput=levels
 levels()
-el('sample').onclick=()=>{
+el('sample').onclick=async()=>{
  silent=false;notice=''
  if(!usta.dostepne()){
   el('sound').open=true;el('voiceInfo').focus();return
  }
- read('Cześć, tu Wiesław. Słyszysz mnie dobrze?',true)
+ testing=true;failure='';joke=false
+ el('talk').focus({preventScroll:true})
+ const r=await controller.testLektora('Cześć, tu Wiesław. Jak mnie słyszysz?')
+ testing=false
+ el('sampleResult').textContent=r.wynik==='ok'?
+  [r.glos,r.msDoGlosu==null?'Brak sygnału startu':'Start po '+r.msDoGlosu+' ms','Całość '+r.ms+' ms'].filter(Boolean).join(' · '):
+  r.wynik==='przerwana'?'Test przerwany.':'Nie udało się odtworzyć próby. Sprawdź głos i wyjście dźwięku.'
+ render()
 }
 const finish=el('finish'),preview=el('preview')
 function badge(){
@@ -322,7 +331,7 @@ document.querySelector('form').onsubmit=e=>{
 }
 window.addEventListener('offline',()=>{
  if(stopped||held)return
- pending=false;turnId++;endRead();controller.uniewaznij('polaczenie')
+ pending=false;turnId++;controller.uniewaznij('polaczenie')
  notice=help.polaczenie;render()
 })
 window.addEventListener('online',()=>{if(!stopped&&!held){notice='';check()}})

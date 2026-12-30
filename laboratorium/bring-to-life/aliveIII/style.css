@@ -317,3 +317,28 @@ body:has(#memory:not([hidden]),#transcript:not([hidden])) #outside{display:none}
 [data-outside] #audioTools{display:none}
 [data-outside] #speaker{color:#312312}
 @media(max-height:650px) and (min-width:751px){#conversation{padding-block:10px}#label{font-size:2rem}#reply{margin-block:6px}#talk{margin-top:4px}#hint{margin-block:4px}}
+
+/* Alive IV */
+#lite{color:white;min-width:0;font-weight:650;font-size:min(.94rem,4vw)}
+#motionWhy,#sampleResult{display:block;line-height:1.45}
+#sampleResult{color:#ffcb98;text-align:center}
+#speechLog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#d0d5da}
+[data-outside] #sampleResult{display:none}
+[data-static] .coach *,[data-stop] .coach *{transition:none!important;animation:none!important}
+[data-static] .coach .face,[data-static] .coach .eyes,[data-static] .coach .eyes g,[data-static] .coach .brows path{transform:none}
+[data-static] .coach .mouth{transform:scaleY(.51)}
+[data-static] .coach .teeth{transform:scaleY(.35)}
+[data-voicing]:not([data-static]) .coach .teeth{visibility:hidden}
+[data-paused]:not([data-static]) .coach .mouth{transform:scaleY(.24)}
+[data-pose=listen]:not([data-static]) .eyes{transform:scaleY(1.05)}
+[data-pose=listen]:not([data-static]) .brows path:last-child{transform:translateY(-4px) rotate(3deg)}
+@media(max-width:360px){#lite{padding:5px 2px}#stop,#outside{padding-inline:7px}}
+
+#motionWhy{color:#ffd2ac;font-size:.91rem}
+#motionLabel{color:#ddd;font-size:.88rem}
+@media(max-width:680px){#motionLabel{display:none}}
+[data-outside] #motionLabel{display:none}
+body[data-static]:not([data-pose=still]) .coach .teeth{visibility:visible}
+body[data-static] .face .cheek{opacity:.23}
+#sound label:has(select){font-weight:600}
+#sound label select{font-weight:400}

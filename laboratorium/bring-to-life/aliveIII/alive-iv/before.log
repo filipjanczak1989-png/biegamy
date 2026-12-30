@@ -1,0 +1,4 @@
+4 False [True, None, 0, 'yes']
+8 False [False, None, 1, 'yes']
+8 True [False, None, 0, 'yes']
+4 True [True, None, 0, 'yes']

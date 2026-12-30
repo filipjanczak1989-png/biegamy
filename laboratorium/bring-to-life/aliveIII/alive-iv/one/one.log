@@ -1,0 +1,62 @@
+✔ PA3-05 • hasło, zakres danych, niezgodny format, rozdzielenie kont (213.107815ms)
+✔ PA3-05 • brak miejsca, odmowa, zmiana wersji i niepełny tydzień zachowują poprzedni czas (9.795575ms)
+✔ PA3-05 • współdzielenie i cofnięcie zgody przy oczekiwaniu na odpowiedź (8.805241ms)
+✔ PA3-05 • Warszawa, północ, tydzień, zmiana roku oraz obie zmiany czasu (450.017626ms)
+✔ Mobile Endurance • wersja w pamięci karty tylko po potwierdzonym zapisie planu (3.895855ms)
+✔ RC3-04 • 5 km rano i ponownie wieczorem, pora tylko w szyfrogramie (69.094422ms)
+✔ JAN-003 • właściciel odzyska po 30 minutach i następnego dnia, po 48 godzinach odmowa (8.182843ms)
+✔ JAN-003 • zły kod, inne konto, organizacja, rola, podmiana treści (2.25861ms)
+✔ JAN-003 • konflikt kart, brak miejsca i usunięcie (1.064907ms)
+✔ Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy (4.388809ms)
+✔ kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy błędnej konfiguracji (1.313917ms)
+✔ bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta (0.196423ms)
+✔ ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania (18.157686ms)
+✔ urządzenie wspólne: zapis, który był w toku, nie zostawia kopii (3.008302ms)
+✔ klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji (1.924547ms)
+✔ 1.3.3 • pełny szkic Kasi z oceną, źródłem i wyłączonymi nagrodami (1.80519ms)
+(node:57916) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sesja One przedłuża się świeżym żetonem, a kończy razem z sesją BiegaMy.run (632.942377ms)
+✔ wylogowanie zamyka też otwarte strony One, a jedno konto nie zajmie wszystkich miejsc (393.507475ms)
+✔ drugi składnik: odnowienie nie obniża poziomu, a ES256 i HS256 działają tak samo (685.736339ms)
+✔ wydawca nie odpowiada: czytelny błąd zamiast złego hasła, nadzór to widzi, otwarte sesje działają (311.798486ms)
+(node:57931) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna aplikacja (1249.38953ms)
+✔ pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe (10.114711ms)
+✔ przeglądarka, która zrywa połączenie z pośrednikiem, nie kończy całego odbioru (112.183871ms)
+✔ klasyfikacja hostów: produkcja i CDN są nieoczekiwane, lista dozwolonych jest jawna (0.507746ms)
+✔ polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija pośrednika (97.543468ms)
+✔ lista prób pod izolacją obejmuje One, Heritage i Control Center (1.30229ms)
+✔ kopia oryginalnego wejścia podawana próbie nie zawiera wskazówek połączeń (1.604641ms)
+✔ zawieszona próba kończy się błędem po limicie razem z procesami potomnymi (717.352071ms)
+✔ izolacja zamyka także przeglądarkę oddzieloną przez Playwright od grupy próby (108.641382ms)
+(node:57985) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ jeden kalendarz: plan, start, zajęcia, kolejka i rezerwacja stanowiska w jednym tygodniu, po kolei i tylko własne (968.19934ms)
+✔ jeden kalendarz: brakująca część jest nazwana, a zmiana dostępu zamyka całość (0.907272ms)
+✔ jeden kalendarz nie ma własnej bazy: czyta, a nie zapisuje (0.332055ms)
+✔ kalendarz trenera: zajęcia, grafik studia, zmiana, konsultacja, zawody, wydarzenie i własny trening w jednym tygodniu (681.544662ms)
+✔ kalendarz trenera: nakładające się terminy z dwóch organizacji i start w dniu pracy (511.280865ms)
+✔ kalendarz trenera: własny trening w tym samym studiu i zmiana w drugim, gdzie jest tylko pracownikiem (765.962901ms)
+✔ kolizje: co jest zobowiązaniem, a co nie (0.515949ms)
+✔ konsultacja: umawia trener ze swoją osobą, widzą ją dwie osoby, odwołać może każda, a powtórka niczego nie dubluje (632.699968ms)
+✔ konsultacje po rozstaniu i po usunięciu konta: były trener ich nie widzi, kopia danych je zna, a wiersze znikają (648.170479ms)
+(node:58045) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ przeglądanie listy, z której ktoś wypada i do której ktoś dochodzi: każdy pokazany dokładnie raz (1.71817ms)
+✔ Zespół, kalendarz zespołu i pulpit przyjmują układ, a cudze numery niczego nie odsłaniają (726.648822ms)
+✔ pulpit pokazuje wskazaną osobę po numerze, a gdy jej nie ma, mówi to zamiast podstawić inną (385.089737ms)
+✔ Wiesław liczy osoby po numerze: dwa treningi jednej osoby to jedna osoba, a dwie o tym samym imieniu to dwie (1.133088ms)
+✔ zgoda cofnięta, gdy Wiesław układa odpowiedź trenerowi: policzona odpowiedź nie wychodzi (6.823317ms)
+✔ miejsce po odświeżeniu: ta sama osoba, dziesięć minut, bez nazwisk i szukanego słowa (0.937076ms)
+✔ spóźnione wykonanie: bieg dosłany po kilku dniach zalicza swój dzień, a pominięty trening nie milczy o podobnym biegu (610.645575ms)
+✔ miejsce trenera obejmuje pulpit z wybraną osobą i kalendarz zespołu, a rozmowy z Wiesławem nie zapamiętuje (0.345144ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12437.826255

@@ -1,0 +1,4 @@
+4 False [True, 'lite', 1, 'yes']
+8 False [False, 'full', 1, 'yes']
+8 True [False, 'static', 0, 'yes']
+4 True [False, 'static', 0, 'yes']

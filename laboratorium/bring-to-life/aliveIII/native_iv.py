@@ -29,5 +29,5 @@ with sync_playwright() as pw:
  print('TYPED',log)
  assert any(e['event']=='start' and e['speaking'] and e['animations'] for e in log)
  assert log[-1]['event']=='end' and not log[-1]['speaking'] and not log[-1]['animations']
- assert all(abs(e['rate']-.95)<1e-6 and abs(e['volume']-.95)<1e-6 for e in log)
+ assert all(abs(e['rate']-.9)<1e-6 and abs(e['volume']-.95)<1e-6 for e in log)
  print('PASS local synthesis, ALSA null output')

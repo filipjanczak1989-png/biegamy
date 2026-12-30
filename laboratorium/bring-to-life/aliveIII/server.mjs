@@ -5,13 +5,13 @@ import {homedir} from 'node:os'
 import {spawn} from 'node:child_process'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {execFileSync} from 'node:child_process'
-import {nominated,release} from './versions.mjs'
+import {release} from './versions.mjs'
 const here=fileURLToPath(new URL('.',import.meta.url))
 const bundled=existsSync(join(here,'core','wieslaw-lab'))
 const root=bundled?join(here,'core'):resolve(process.argv[2]||'.')
 if(!bundled){
  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim()
- if(![nominated,release].includes(git('rev-parse','HEAD'))||git('status','--porcelain'))throw Error('Wymagany czysty ONE BUTTON IV '+release)
+ if(git('rev-parse','HEAD')!==release||git('status','--porcelain'))throw Error('Wymagany czysty GIVE HIM A VOICE '+release)
 }
 delete process.env.ANTHROPIC_API_KEY
 const load=name=>import(pathToFileURL(join(root,'wieslaw-lab',name)))
@@ -39,6 +39,6 @@ const app=lab({path:join(dir,test?'test.db':'synthetic.db'),engine:symulator3,so
 const server=serve(app,{extra,index:'/rozmowa.html',routes:new Map([['/memory',pamiecHttp()]])})
 server.listen(Number(process.env.WIESLAW_PORT)||0,'127.0.0.1',()=>{
  const url='http://127.0.0.1:'+server.address().port
- console.log(url,'| Pocket II · ONE BUTTON IV | symulator lokalny |',test?'atrapy głosu':'głos lokalny')
+ console.log(url,'| Alive IV · Give Him a Voice | symulator lokalny |',test?'atrapy głosu':'głos lokalny')
  if(process.platform==='win32'&&process.argv.includes('--open'))spawn('explorer.exe',[url],{stdio:'ignore'})
 })

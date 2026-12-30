@@ -1,12 +1,15 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 24 ? 0 : 1)"
+set "ANTHROPIC_API_KEY="
+set "WIESLAW_LAB_PLATNE="
+set "RUNTIME=node"
+if exist "win-x64\node.exe" set "RUNTIME=%~dp0win-x64\node.exe"
+"%RUNTIME%" -e "process.exit(Number(process.versions.node.split('.')[0]) >= 24 ? 0 : 1)"
 if errorlevel 1 (
- echo Wymagany Node.js 24 LTS lub nowszy.
+ echo Rozpakuj caly pakiet Windows x64 lub zainstaluj Node.js 24 LTS.
  pause
  exit /b 1
 )
-set ANTHROPIC_API_KEY=
-node server.mjs --open
+"%RUNTIME%" server.mjs --open
 if errorlevel 1 pause

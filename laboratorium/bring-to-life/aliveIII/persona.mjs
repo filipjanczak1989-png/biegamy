@@ -12,13 +12,76 @@ export function pose({stan,powod},{held,stopped,joke,uncertain,silent,serious}){
  return 'rest'
 }
 export function persona(root,liteButton){
- const setLite=on=>{
-  root.toggleAttribute('data-lite',on)
-  liteButton.setAttribute('aria-pressed',String(on))
+ const media=matchMedia('(prefers-reduced-motion: reduce)')
+ const eyes=root.querySelector('.eyes'),pupils=[...eyes.querySelectorAll('g:not(:first-child)')]
+ const why=root.querySelector('#motionWhy'),modes=['full','lite','static']
+ let chosen,blink,gaze,timer,lookTimer
+ const slow=(navigator.deviceMemory??8)<=4,save=navigator.connection?.saveData
+ const fallback=location.hash.includes('lite')||slow||save?'lite':'full'
+ try{chosen=localStorage.getItem('wieslaw-motion')}catch{}
+ if(!modes.includes(chosen)||location.hash.includes('lite'))chosen=null
+ function rest(){
+  clearTimeout(timer);clearTimeout(lookTimer)
+  blink?.cancel()
+  for(const a of gaze??[])a.cancel()
  }
- setLite(root.hasAttribute('data-lite')||location.hash.includes('lite')||navigator.connection?.saveData===true||
-  (navigator.deviceMemory??8)<=4)
- liteButton.onclick=()=>setLite(!root.hasAttribute('data-lite'))
+ function visible(){
+  return !document.hidden&&!root.hasAttribute('data-static')&&!root.hasAttribute('data-outside')&&
+    !root.hasAttribute('data-stop')&&root.dataset.pose!=='still'&&!root.querySelector('#conversation').hidden
+ }
+ function nextBlink(){
+  const sparse=root.hasAttribute('data-lite')
+  timer=setTimeout(()=>{
+   if(!visible())return
+   blink?.cancel()
+   if(!root.dataset.paused)blink=eyes.animate([{scale:'1 1'},{scale:'1 .06',offset:.42},{scale:'1 1'}],{duration:158,easing:'ease-in-out'})
+   nextBlink()
+  },sparse?7500+Math.random()*8000:3100+Math.random()*4550)
+ }
+ function nextLook(){
+  lookTimer=setTimeout(()=>{
+   if(!visible())return
+   if(!root.dataset.paused&&!['focus','think'].includes(root.dataset.pose)){
+    const x=(Math.random()<.5?-1:1)*(root.dataset.pose==='listen'?1.2:2.4)
+    for(const a of gaze??[])a.cancel()
+    gaze=pupils.map(g=>g.animate([{translate:'0px'},{translate:x+'px 0.8px',offset:.12},{translate:x+'px 0.8px',offset:.72},{translate:'0px'}],{duration:800,easing:'ease-out'}))
+   }
+   nextLook()
+  },1800+Math.random()*4100)
+ }
+ function wake(){
+  rest()
+  if(!visible())return
+  nextBlink()
+  if(!root.hasAttribute('data-lite'))nextLook()
+ }
+ function apply(){
+  const mode=media.matches?'static':chosen||fallback
+  root.dataset.motion=mode
+  root.toggleAttribute('data-lite',mode==='lite')
+  root.toggleAttribute('data-static',mode==='static')
+  liteButton.value=mode
+  liteButton.disabled=media.matches
+  liteButton.title=media.matches?'Ruch wyłączony w systemie':'Mimika Wiesława'
+  why.textContent=media.matches?'System ogranicza ruch. Mimika jest wyłączona.':chosen?'Twój wybór dla tej przeglądarki.':
+    location.hash.includes('lite')?'Lite wybrany adresem strony.':slow?'Lite automatycznie. Przeglądarka zgłasza do 4 GB pamięci.':save?'Lite automatycznie przy oszczędzaniu danych.':'Pełna mimika włączona automatycznie.'
+  if(mode==='static')for(const a of root.querySelector('.coach').getAnimations({subtree:true}))a.cancel()
+  root.dispatchEvent(new Event('motionchange'))
+  wake()
+ }
+ liteButton.onchange=()=>{
+  chosen=liteButton.value
+  try{localStorage.setItem('wieslaw-motion',chosen)}catch{}
+  apply()
+ }
+ media.addEventListener('change',apply)
+ document.addEventListener('visibilitychange',wake)
+ window.addEventListener('pagehide',rest)
+ window.addEventListener('pageshow',wake)
+ const observer=new MutationObserver(wake)
+ observer.observe(root,{attributes:true,attributeFilter:['data-outside','data-stop']})
+ observer.observe(root.querySelector('#conversation'),{attributes:true,attributeFilter:['hidden']})
+ apply()
  const select=root.querySelector('#finish')
  if(select){
   const apply=()=>{root.dataset.finish=select.value}
@@ -31,6 +94,12 @@ export function persona(root,liteButton){
   update('stan',state.stan)
   update('ton',next==='smile'?'zart':'zwykly')
   update('ochrona',signals.held?'tak':'nie')
+  const was=root.dataset.pose
   update('pose',next)
+  if(next==='still'){
+   rest()
+   for(const a of root.querySelector('.coach').getAnimations({subtree:true}))a.cancel()
+  }
+  else if(was==='still')wake()
  }
 }

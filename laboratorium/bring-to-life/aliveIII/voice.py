@@ -36,7 +36,7 @@ with sync_playwright() as pw:
  p.click('#talk');p.wait_for_timeout(500);snap('listen')
  ask('Opowiedz żart');p.evaluate("emit('start')");motion(1);snap('joke')
  p.evaluate("emit('pause')");motion(0)
- p.evaluate("emit('resume')");motion(0)
+ p.evaluate("emit('resume')");motion(1)
  p.evaluate("emit('boundary')");motion(1)
  p.click('#talk');motion(0);snap('break')
  p.evaluate("emit('boundary');emit('start');emit('resume')");motion(0)
