@@ -1,0 +1,25 @@
+SYMULACJA (nie odbior fizyczny). Sterownik + pokoj demonstratora + atrapy modelu, ucha i ust, zegar wirtualny.
+Polecenie: node --test wieslaw-lab/one-button/sterownik.test.mjs
+ok 1 - polecenia głosowe są rozdzielone: przestań mówić, zakończ rozmowę, zatrzymaj trening
+ok 2 - koniec wypowiedzi: krótka odpowiedź szybko, wahanie, poprawka i urywane mówienie dłużej, zawsze w granicach
+ok 3 - 30 minut i ponad 100 tur w jednej sesji: jedno wysłanie na wypowiedź, mikrofon nigdy razem z lektorem
+# symulacja: 104 wypowiedzi w 30.6 min wirtualnych, wysłane 104, wywołania modelu 104, mikrofon razem z lektorem 0, echo 0
+ok 4 - wahanie i krótka pauza nie wysyłają pytania przed końcem wypowiedzi
+ok 5 - cisza i hałas: pomruki i szum nie idą do modelu, po dłuższej ciszy ostrzeżenie, potem mikrofon zwolniony
+ok 6 - niepewny zapis: Wiesław dopytuje zamiast zgadywać, a po trzech razach wstrzymuje rozmowę
+ok 7 - przerywanie: ręczne w trakcie odpowiedzi, potem polecenia „jeszcze raz”, „mów krócej”, „pokaż na ekranie” bez modelu
+ok 8 - przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie przerywa i nie wraca jako pytanie
+ok 9 - utrata internetu: komunikat lokalny, rozmowa trwa, po powrocie sieci działa dalej
+ok 10 - odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny
+ok 11 - brak lektora: odpowiedź zostaje na ekranie, a rozmowa wraca do słuchania
+ok 12 - spóźniona odpowiedź API: po limicie komunikat lokalny, późna odpowiedź przepada i nie jest czytana
+ok 13 - podwójne kliknięcie to jedno kliknięcie; drugie świadome kliknięcie kończy i zwalnia mikrofon
+ok 14 - zamknięcie i ponowne otwarcie: nowa sesja działa, stara odpowiedź nie wraca
+ok 15 - zmiana konta: sesja Filipa kończy się, Kasia nie dostaje jego odpowiedzi ani wątku
+ok 16 - alarm podczas rozmowy: komunikat ochrony wypowiedziany, rozmowa staje, nic się samo nie wznawia
+ok 17 - zaprzeczenia w rozmowie: stan sterownika zawsze zgodny ze stanem ochrony pokoju
+ok 18 - STOP: podczas czekania na model, w trakcie mowy, z niedokończonego zapisu i z przycisku poza sesją. Żaden nie ginie
+ok 19 - zakończenie rozmowy głosem i limit sesji zwalniają mikrofon
+# tests 19
+# pass 19
+# fail 0
