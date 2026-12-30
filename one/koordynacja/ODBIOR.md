@@ -25,19 +25,41 @@ Wynik wspólny: **BLOCK**. Numer zamrożony, bez zmian. Poprawki są w następcy
 
 ## 1.4.5, gałąź `wydanie/one-1.4.5`
 
-Pełny numer i wyniki dopisuję po zamrożeniu, osobnym commitem. Do tego czasu **nic z 1.4.5 nie jest odebrane**.
+Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekwencja 22. **Nieodebrane.** Poniżej tylko dowody autora.
 
-### Próby zespołu puszczone przez integratora na stanie roboczym
+| Próba | Wynik na dokładnym numerze | Dowód |
+|---|---|---|
+| Regresja | 2372 z 2373, zero błędów, jeden test tylko dla Windows pominięty | log lokalny |
+| Linux, 36 zadań: siedem pór, próby w Chrome, celowe usterki | 36 z 36, bez powtórek | Actions 52796317024 |
+| Windows, 10 zadań | 10 z 10, bez powtórek | Actions 52796323658 |
+| Aktualizacja 1.4.3, 1.4.4, 1.4.5, powrót do 1.4.4, dwa profile | PASS, wpisy zostały | `proba-wydan.py` |
+
+### Co się zmieniło wobec 1.4.4
+
+| Obszar | Było | Jest |
+|---|---|---|
+| Usunięcie rozmowy po alarmie | wracał plan | ochrona zostaje, w zapisie nie ma słów |
+| Zamknięcie alarmu | niejedno zwykłe zdanie | tylko przycisk, powód i drugie potwierdzenie |
+| Kolejność informacji i restart | zmieniały reakcję | bez wpływu, 45 par sprawdzonych |
+| Propozycja sprzed alarmu | dała się zatwierdzić | traci ważność |
+| Usuwanie z Intervals.icu | przy tym samym numerze także cudzy wpis | tylko nasz, po numerze wydarzenia |
+| Potwierdzenie zapisu planu | zerowy, cudzy i powtórzony numer | każdy trening musi mieć własny |
+| Plik FIT bez okrążenia | 2 km zamiast 3 km, bez pytania | oba dystanse i wybór |
+| Powtórzenia z przerwą w staniu | 7 zamiast 5 | 5 |
+| Mile, prędkość, sekundy słowami | złe liczby | macierz Cloud II 88 z 88 |
+| Lista ponad 100 zawodników | druga strona nie działała | działa |
+
+### Próby zespołu puszczone przez integratora
 
 To pomoc w integracji, a nie odbiór. Ostatnie słowo mają autorzy prób na zamrożonym numerze.
 
-| Zestaw | 1.4.4 | Stan roboczy 1.4.5 |
+| Zestaw | 1.4.4 | Zamrożone 1.4.5 |
 |---|---|---|
 | Astra I, alarmy i dostęp, `nr145/alarm.mjs`, 9 prób | BLOCK | 9 z 9. Pierwszy przebieg znalazł prawdziwy błąd LATE-RESTART |
 | Astra III, synchronizacja, 24 próby | 12 | 23. Zostaje S14, dokładna godzina: wymaga nowej zgody |
 | Astra III, FIT, 15 prób | 6 i 2 do oceny | 15. F07 i F12 nadal do oceny człowieka |
 | Cloud II, macierz liczb, 68 pytań, potem 88 | 17 z 68 | 88 z 88 |
-| Cloud III, nowe zdania o objawach, 50 | | 50 z 50 budzi alarm. Trzy spokojne zdania nadal traktowane ostrożnie |
+| Cloud III, pakiet 1.4.4, 50 zdań o objawach (na stanie roboczym) | | 50 z 50 budzi alarm. Trzy spokojne zdania nadal traktowane ostrożnie |
 
 Pierwszy stan do prób, `720dde0d`, odrzuciłem sam: regresja 2362 z 2370, siedem błędów. Poprawianie literówek gubiło alarm „łapię powietrze jak ryba”, a pytanie o jednostkę bieżni przechwytywało rezerwację stanowiska. Oba naprawione przed zamrożeniem, literówka może teraz tylko podnieść ocenę.
 
@@ -49,7 +71,7 @@ Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w ze
 
 ### Instrukcja dla każdego
 
-1. `git fetch origin wydanie/one-1.4.5`, potem `git rev-parse origin/wydanie/one-1.4.5`. Numer wpisz w raporcie w całości.
+1. `git fetch origin wydanie/one-1.4.5`, potem `git rev-parse FETCH_HEAD`. Musi wyjść `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`. Ten numer wpisz w raporcie w całości.
 2. Pracuj na odłączonej kopii tego numeru, tylko na danych syntetycznych. Nie bierz gałęzi roboczej.
 3. Uruchom własny zestaw. Podaj: numer, polecenie, wynik każdej próby, zrzut albo log. Timeout i brak pliku to INCOMPLETE.
 4. Nie poprawiaj kodu. Usterka: kroki, co jest, co powinno być, priorytet.
