@@ -31,12 +31,12 @@ const help={
 }
 let held=false,ready=false,stopped=false,pending=false,epoch=0
 const paint=persona(document.body,el('lite'))
-let joke=false,interrupted=false,turnId=0
+let joke=false,uncertain=false,serious=false,turnId=0
 const info=diagnostics(el('diagnostics'))
 
 function clearTurn(){
  turnId++
- joke=false;silent=false;face.stop()
+ joke=false;uncertain=false;serious=false;silent=false;face.stop()
  info.reset()
  el('you').textContent=el('reply').textContent=el('message').value=''
 }
@@ -78,7 +78,7 @@ function protect(){
 }
 function render(){
  const {stan,powod}=current
- paint(current,{held,stopped,joke,interrupted})
+ paint(current,{held,stopped,joke,uncertain,serious,silent})
  const busy=['przetwarzam','odpowiadam'].includes(stan)
  const listening=['slucham','slysze','czekam'].includes(stan)
  const blocked=held||stopped||!ready
@@ -110,6 +110,7 @@ const controller=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:t
   if(response.held&&!held)protect()
   if(mine!==turnId&&!response.held)return {stale:true}
   joke=!held&&(response.diag?.zamiar??response.intent)==='zart'&&!response.diag?.tryby?.includes('rzeczowo')
+  serious=response.diag?.tryby?.includes('rzeczowo')===true
   silent=response.silent===true
   return response
  },
@@ -124,14 +125,13 @@ const controller=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:t
  naStan(x){
   current=x
   if(!x.mowienie)face.stop()
-  if(x.stan!=='slucham')interrupted=false
   render()
   if(x.mowienie&&!held&&!stopped&&document.activeElement===el('talk'))el('talk').scrollIntoView({block:'nearest'})
  },
  naZapis(z){
   if(z.ochrona&&!held)protect()
   if(stopped||z.stop||held&&!z.ochrona)return
-  if(z.kto==='ty'){silent=false;info.reset();el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
+  if(z.kto==='ty'){uncertain=!!z.niepewny;joke=false;silent=false;info.reset();el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
   else{el('reply').textContent=z.cisza?'':z.tekst;pending=false;render()}
  },
  naZdarzenie(z){
@@ -152,7 +152,7 @@ function check(){
 el('talk').onclick=()=>{
  if(['odpowiadam','przetwarzam'].includes(current.stan)){
   if(held||stopped)controller.zakoncz()
-  else {interrupted=true;controller.przerwij()}
+  else controller.przerwij()
  }else if(!held&&!stopped&&ready){el('write').open=false;el('settings').open=false;controller.kliknij()}
 }
 el('stop').onclick=()=>controller.stop()

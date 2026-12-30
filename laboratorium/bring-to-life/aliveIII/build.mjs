@@ -20,6 +20,6 @@ for(const file of files){
  const dest=join(out,'core',rel)
  mkdirSync(dirname(dest),{recursive:true});copyFileSync(file,dest)
 }
-for(const name of ['Start.cmd','server.mjs','style.css','studio.html','persona.mjs','view.mjs','memory.mjs','expression.mjs','diagnostics.mjs','README.md'])
+for(const name of ['Start.cmd','server.mjs','style.css','studio.html','persona.mjs','view.mjs','memory.mjs','expression.mjs','portrait.mjs','diagnostics.mjs','README.md','ONE-BUTTON-IV.md'])
  copyFileSync(new URL(name,import.meta.url),join(out,name))
 writeFileSync(join(out,'portrait.svg'),readFileSync(new URL('../index.html',import.meta.url),'utf8').split('<template id="wieslaw">')[1].split('</template>')[0])

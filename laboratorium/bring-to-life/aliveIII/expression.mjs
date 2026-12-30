@@ -1,38 +1,71 @@
-// Port obserwuje wyłącznie zdarzenia obiektów utworzonych przez ustaChrome.
-// Nie przechwytuje audio i nie podmienia globalnych API.
-export function expression(root,win=window){
+// Port wyłącznie wizualny. Bez zmian syntezy, tekstu i sterowania.
+export function articulation(root,win=window){
  const mouth=root.querySelector('.mouth')
  const reduce=win.matchMedia('(prefers-reduced-motion: reduce)')
- let active=null,motion=null
+ let motion,last=-Infinity
  function stop(){
   motion?.cancel()
   motion=null
-  active=null
+  last=-Infinity
+ }
+ function word(length,rate=1){
+  if(root.hasAttribute('data-lite')||reduce.matches||win.document.hidden||
+     root.dataset.ochrona==='tak'||root.hasAttribute('data-stop')||!mouth?.animate)return false
+  const now=win.performance.now()
+  if(now-last<72)return false
+  last=now
+  const duration=Math.max(95,Math.min(295,(90+Math.min(length||3,10)*22)/(rate||1)))
+  const peak=Math.min(1.13,.77+.045*(length||3))
+  const initial=motion?.playState==='running'?win.getComputedStyle(mouth).transform:'scaleY(.51)'
+  motion?.cancel()
+  motion=mouth.animate([{transform:initial},{transform:'scaleY('+peak+')',offset:.35},{transform:'scaleY(.51)'}],
+    {duration,easing:'ease-in-out'})
+  return true
+ }
+ reduce.addEventListener?.('change',stop)
+ return {stop,word}
+}
+
+export function expression(root,win=window){
+ const lips=articulation(root,win)
+ let latest=null
+ function stop(){
+  latest=null
+  lips.stop()
   delete root.dataset.voicing
  }
- function move(u,event){
-  if(active!==u||root.hasAttribute('data-lite')||reduce.matches||
-     root.dataset.ochrona==='tak'||root.hasAttribute('data-stop')||!mouth.animate)return
-  motion?.cancel()
-  const count=event.charLength||u.text.slice(event.charIndex||0).split(/\s/)[0].length
-  const peak=Math.min(1.38,1.08+count*.045)
-  motion=mouth.animate([.65,peak,.76,1.05,.68].map(y=>({transform:'scaleY('+y+')'})),
-   {duration:Math.min(460,145+count*32),easing:'ease-in-out'})
- }
  function Utterance(text){
+  stop()
   const u=new win.SpeechSynthesisUtterance(text)
+  latest=u
+  let speaking=false,previous=-1
+  const pulse=e=>{
+   if(latest!==u||!speaking||e.name==='sentence')return
+   const index=e.charIndex
+   if(!Number.isInteger(index)||index<0||index>=u.text.length||index<=previous)return
+   previous=index
+   const len=e.charLength||u.text.slice(index).match(/^[\p{L}\p{N}]+/u)?.[0].length
+   if(len)lips.word(len,u.rate)
+  }
   const start=e=>{
-   if(root.hasAttribute('data-stop')||win.document.hidden)return
-   active=u
+   if(latest!==u||root.hasAttribute('data-stop')||win.document.hidden)return
+   speaking=true
    root.dataset.voicing='yes'
-   move(u,e)
+   // Pojedynczy akcent na początku zdania, jeżeli głos nie emituje granic.
+   if(e.type==='start')pulse({charIndex:0})
   }
   u.addEventListener('start',start)
   u.addEventListener('resume',start)
-  u.addEventListener('boundary',e=>move(u,e))
-  for(const name of ['end','error','pause'])u.addEventListener(name,()=>{if(active===u)stop()})
+  u.addEventListener('boundary',pulse)
+  u.addEventListener('pause',()=>{
+   if(latest!==u)return
+   speaking=false
+   lips.stop()
+   delete root.dataset.voicing
+  })
+  for(const name of ['end','error'])u.addEventListener(name,()=>{if(latest===u)stop()})
   return u
  }
- reduce.addEventListener?.('change',stop)
+ win.document.addEventListener('visibilitychange',()=>{if(win.document.hidden)stop()})
  return {stop,port:{speechSynthesis:win.speechSynthesis,SpeechSynthesisUtterance:Utterance}}
 }

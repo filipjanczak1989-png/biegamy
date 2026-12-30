@@ -18,7 +18,7 @@ with sync_playwright() as pw:
   addEventListener(){},getVoices(){return [{lang:'pl-PL',name:'test',localService:true}]},
   cancel(){},speak(u){window.word=u}
  }})
- window.emit=(name)=>word.dispatchEvent(Object.assign(new Event(name),{charIndex:0,charLength:4}))
+ window.emit=(name)=>word.dispatchEvent(Object.assign(new Event(name),{charIndex:name==='boundary'?4:0,charLength:4}))
  window.say=t=>{window.word=null;ear.onresult({results:[{0:{transcript:t,confidence:.95},isFinal:true}]})}
  """)
  p.goto(os.environ['LAB'])
@@ -29,17 +29,17 @@ with sync_playwright() as pw:
   actual=p.evaluate("document.querySelector('.mouth').getAnimations().length")
   assert actual==expected,(expected,actual)
  def ask(text):
-  p.locator('body[data-pose=listen],body[data-pose=pause]').wait_for()
+  p.locator('body[data-pose=listen]').wait_for()
   p.evaluate('t=>say(t)',text)
   p.locator('body[data-stan=odpowiadam]').wait_for()
   motion(0)
  p.click('#talk');p.wait_for_timeout(500);snap('listen')
  ask('Opowiedz żart');p.evaluate("emit('start')");motion(1);snap('joke')
  p.evaluate("emit('pause')");motion(0)
- p.evaluate("emit('resume')");motion(1)
+ p.evaluate("emit('resume')");motion(0)
  p.evaluate("emit('boundary')");motion(1)
  p.click('#talk');motion(0);snap('break')
- p.evaluate("emit('boundary')");motion(0)
+ p.evaluate("emit('boundary');emit('start');emit('resume')");motion(0)
  ask('Co mam dziś w planie?')
  p.evaluate("emit('start')");motion(1)
  p.evaluate("emit('end');word.onend()");motion(0)

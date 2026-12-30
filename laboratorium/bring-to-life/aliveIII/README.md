@@ -25,4 +25,11 @@ view.mjs przekazuje stany sterownika do persona.mjs, odpowiedzi z diag do diagno
 
 W repozytorium polecenie node build.mjs ŚCIEŻKA_DO_CZYSTEJ_BAZY NOWY_KATALOG tworzy pakiet z niezmienionych zależności wykonawczych. Z repo można też uruchomić node server.mjs ŚCIEŻKA_DO_CZYSTEJ_BAZY. W paczce wystarcza node server.mjs. Opcjonalne --proba podstawia tylko atrapy urządzeń Cloud III, używa oddzielnego test.db i oznacza symulację. Domyślny start korzysta z rzeczywistych adapterów Chrome. Port losowy, wyłącznie 127.0.0.1. Tryby płatne i płatne skrypty startowe nie są częścią tego uruchomienia.
 
+
+## Real Experience • odbiór wykończenia
+
+W ustawieniach rozmowy wybierz Portret próbny. A „Poranek” jest roboczym wyborem startowym. B „Grafit” wzmacnia kontur, C „Stadion” dodaje światło brzegowe. Wybór zmienia tylko prezentację w bieżącym widoku. Osobny plik Portrety.html działa bez serwera i pozwala obejrzeć 18 kombinacji. Przycisk odtwarzania uruchamia krótką próbkę głosu testowego. Ta próbka nie zastępuje głosu w aplikacji. Szczegóły w ONE-BUTTON-IV.md.
+
+Do odtworzenia porównania w katalogu roboczym uruchom sample_pl.py z zainstalowanym pakietem espeakng-loader, następnie node ze ścieżką do compare.mjs. Test compare_test.py oczekuje katalogu udostępnionego lokalnie na 127.0.0.1:8690. Aplikacja nie wymaga tych narzędzi.
+
 🟣 ASTRA CLOUD II — PRODUCT DESIGN & EXPERIENCE

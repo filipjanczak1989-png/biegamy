@@ -1,3 +1,4 @@
+import {refine} from './portrait.mjs'
 import {readFileSync,mkdirSync,existsSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {homedir} from 'node:os'
@@ -23,7 +24,7 @@ const {symulator3}=await load('dusza/model.mjs')
 const test=process.argv.includes('--proba')
 const read=name=>readFileSync(join(here,name),'utf8')
 const svg=bundled?read('portrait.svg'):read('../index.html').split('<template id="wieslaw">')[1].split('</template>')[0]
-const extra=new Map([['/rozmowa.html',Buffer.from(read('studio.html').replace('PORTRAIT',svg).replace('LAB_TEST',test?'yes':'no'))]])
+const extra=new Map([['/rozmowa.html',Buffer.from(read('studio.html').replace('PORTRAIT',refine(svg)).replace('LAB_TEST',test?'yes':'no'))]])
 for(const name of ['view.mjs','persona.mjs','memory.mjs','diagnostics.mjs','style.css','expression.mjs'])
  extra.set('/'+name,Buffer.from(read(name)))
 for(const name of ['sterownik.mjs',...(test?['atrapy.mjs','proba.mjs']:['ucho-chrome.mjs','usta-chrome.mjs'])])

@@ -66,31 +66,6 @@ textarea{width:100%;cursor:text}
 .art{border-radius:48%;background:radial-gradient(closest-side,#75351d,#101114)}
 .ring{background:linear-gradient(155deg,#ffb455,#ed571a 60%,#692008)}
 .coach{height:94%}
-[data-pose=listen] .ring{box-shadow:0 0 0 10px #ff8c4922,0 0 0 24px #ff8c4914}
-[data-pose=think] .ring{background:linear-gradient(150deg,#b08466,#5e4034)}
-[data-pose=still] .ring{background:#463c38}
-[data-pose=still] .mouth,[data-pose=still] .mouth+path{transform:scaleY(.28)}
-[data-pose=still] .mouth+path{visibility:hidden}
-.face,.eyes,.brows,.brows path,.mouth,.eyes g{transform-box:fill-box;transform-origin:center}
-.mouth{transform-origin:50% 12%}
-@media(prefers-reduced-motion:no-preference){
- body:not([data-lite]) .face,body:not([data-lite]) .brows,body:not([data-lite]) .eyes g{transition:transform .32s ease-out}
- body:not([data-lite],[data-pose=still]) .eyes{animation:blink 6.7s infinite}
- body:not([data-lite])[data-pose=rest] .face{animation:breathe 5.2s ease-in-out infinite}
- body:not([data-lite])[data-pose=listen] .face{transform:rotate(-5deg) translate(-4px,5px)}
- body:not([data-lite])[data-pose=listen] .brows{transform:translateY(-5px)}
- body:not([data-lite])[data-pose=think] .face{transform:rotate(5deg) translateY(-4px)}
- body:not([data-lite])[data-pose=think] .eyes g:not(:first-child){transform:translate(6px,-3px)}
- body:not([data-lite])[data-pose=think] .brows path:first-child{transform:translateY(-6px)}
- body:not([data-lite])[data-pose=smile] .face{animation:nod .78s ease-in-out}
- body:not([data-lite])[data-pose=smile] .brows{transform:translateY(-7px) rotate(4deg)}
- body:not([data-lite])[data-pose=smile] .eyes{animation:wink .46s .2s}
- body:not([data-lite])[data-pose=pause] .face{animation:nod .45s}
- @keyframes blink{0%,36%,39%,91%,94%,100%{transform:none}37.5%,92.5%{transform:scaleY(.07)}}
- @keyframes breathe{50%{transform:translateY(3px) rotate(.65deg)}}
- @keyframes nod{45%{transform:translateY(7px) rotate(-4deg)}}
- @keyframes wink{48%{transform:scaleY(.38)}}
-}
 [data-lite] :is(.ring,.lane){display:none}
 [data-lite] .art{background:none;border-radius:0}
 [data-lite] .coach{height:89%}
@@ -127,13 +102,11 @@ dd{margin:0;font-weight:700;text-align:right}
 #erase button[data-confirm]{background:#972a36}
 #erase p{font-weight:600}
 [data-pose=quiet] .ring{opacity:.5}
-[data-pose=quiet] .eyes{animation:none!important}
 [data-pose=quiet] #reply,[data-pose=quiet] #you{display:none}
 [data-pose=quiet] #label{font-weight:600}
 [data-pose=quiet] #examples small{color:#c1c5ce}
 [data-lite] .art{height:min(26svh,240px)}
 [data-lite] .coach{height:100%}
-[data-lite] .face,[data-lite] .eyes,[data-lite] .mouth{transition:none!important;animation:none!important}
 @media(min-width:751px){[data-lite] .art{height:min(60svh,398px)}}
 #settings{margin:auto;max-width:100%;text-align:left}
 #settings summary{font-size:.92rem;color:#c7cbd4}
@@ -155,11 +128,69 @@ input[type=checkbox]{accent-color:var(--hot);flex:none;width:24px;height:24px;ma
 #memory #heading{font-size:clamp(1.65rem,3vw,2.4rem)}
 #hint:empty,#you:empty,#reply:empty{display:none}
 #profile{color:#dedee6}
-#postac .eyes g:not(:first-child){transform-box:fill-box}
+/* PORTRET */
+.coach .face,.coach .brows path,.coach .eyes,.coach .eyes g,.coach .mouth,.coach .teeth{
+ transform-box:fill-box;transform-origin:center
+}
+.coach .face{transform-origin:50% 80%}
+.coach .eyes g:not(:first-child){transform:translate(var(--look-x,0px),var(--look-y,0px))}
+.coach .mouth,.coach .teeth{transform-origin:50% 14%}
+.coach .mouth{transform:scaleY(.51)}
+.coach .teeth{transform:scaleY(.35)}
+.coach .closed{display:none}
+.coach .cheek{opacity:.23}
+.coach .rim{opacity:0}
+.coach .thread{opacity:.45}
+.coach [fill="#b85d45"]{opacity:.43}
+.coach [fill="#f9c48e"]{opacity:.61}
+.coach [fill="#202c39"]{fill:#273b46}
+.coach [fill="#d0d4cc"]{fill:#d9d7c8}
+.coach [fill="#e5e3d9"]{fill:#f4ead6}
+.coach .brows{stroke:#55362e;stroke-width:9}
+.coach [id=warm] stop:first-child{stop-color:#ffcb98}
+.coach [id=warm] stop:nth-child(2){stop-color:#f5b27e}
+.coach [id=warm] stop:last-child{stop-color:#cf7a5a}
+[data-finish=B] .coach [id=warm] stop:first-child{stop-color:#f0b788}
+[data-finish=B] .coach [id=warm] stop:nth-child(2){stop-color:#eaa77a}
+[data-finish=B] .coach [id=warm] stop:last-child{stop-color:#ac5947}
+[data-finish=B] .coach [fill="#e5e3d9"],[data-finish=B] .coach [fill="#d0d4cc"]{fill:#cbd2d5}
+[data-finish=B] .coach [fill="#777d82"]{fill:#505e6a}
+[data-finish=B] .coach [fill="#101e2c"]{fill:#191f26}
+[data-finish=B] .coach .brows{stroke-width:10;stroke:#372e30}
+[data-finish=B] .coach .thread,[data-finish=B] .coach .cheek{opacity:0}
+[data-finish=B] .coach [id=jacket] stop:first-child{stop-color:#354250}
+[data-finish=C] .coach .rim{opacity:.9}
+[data-finish=C] .coach .thread{opacity:.78}
+[data-finish=C] .coach [id=warm] stop:last-child{stop-color:#b75f46}
+[data-finish=C] .coach [id=jacket] stop:first-child{stop-color:#4a7990}
+[data-finish=C] .coach [fill="#d0d4cc"],[data-finish=C] .coach [fill="#e5e3d9"]{fill:#eef3f6}
+[data-finish=C] .coach [fill="#202c39"]{fill:#193449}
+[data-finish=C] .coach [fill="#101e2c"]{fill:#132c40}
+[data-pose=listen] .face,[data-pose=quiet] .face{transform:rotate(-1.6deg)}
+[data-pose=listen] .brows path,[data-pose=quiet] .brows path{transform:translateY(-2px)}
+[data-pose=focus] .eyes{transform:scaleY(.91)}
+[data-pose=focus] .brows path:first-child{transform:translateY(3px) rotate(9deg)}
+[data-pose=focus] .brows path:last-child{transform:translateY(3px) rotate(-9deg)}
+[data-pose=think] .face{transform:rotate(2.4deg);--look-x:5px;--look-y:-3px}
+[data-pose=think] .brows path:first-child{transform:translateY(-7px) rotate(-6deg)}
+[data-pose=think] .eyes{transform:scaleY(.89)}
+[data-pose=unsure] .face{transform:rotate(-2.8deg);--look-x:-4px;--look-y:3px}
+[data-pose=unsure] .brows path:first-child{transform:rotate(-14deg)}
+[data-pose=unsure] .brows path:last-child{transform:translateY(-7px) rotate(14deg)}
+[data-pose=unsure] .face .cheek{opacity:.62}
+[data-pose=unsure] .teeth,[data-pose=focus] .teeth,[data-pose=think] .teeth{visibility:hidden}
+[data-pose=unsure] .mouth,[data-pose=focus] .mouth,[data-pose=think] .mouth{transform:scaleY(.24)}
+[data-pose=smile] .face{transform:rotate(-2deg)}
+[data-pose=smile] .eyes{transform:scaleY(.79)}
+[data-pose=smile] .brows path:last-child{transform:translateY(-7px) rotate(7deg)}
+[data-pose=smile] .mouth,[data-pose=smile] .teeth{transform:scaleY(1.02)}
+[data-pose=smile] .face .cheek{opacity:.6}
+[data-pose=still] .mouth,[data-pose=still] .teeth{visibility:hidden}
+[data-pose=still] .closed{display:block}
+[data-pose=still] .brows path:first-child{transform:translateY(-1px) rotate(-12deg)}
+[data-pose=still] .brows path:last-child{transform:translateY(-1px) rotate(12deg)}
+[data-pose=still] .eyes{transform:scaleY(1.06)}
+[data-pose=still] .ring{background:#463c38}
 @media(prefers-reduced-motion:no-preference){
- body:not([data-lite])[data-pose=listen] .eyes g:not(:first-child){transform:translate(1.8px,-1px)}
- body:not([data-lite])[data-pose=rest] .eyes g:not(:first-child){animation:gaze 10s ease-in-out infinite}
- body:not([data-lite])[data-pose=listen] .brows{transform:translateY(-3px) rotate(2deg)}
- body:not([data-lite])[data-pose=think] .brows{transform:rotate(-4deg)}
- @keyframes gaze{0%,21%,29%,73%,82%,100%{transform:none}23%,27%{transform:translate(-2px,1px)}75%,79%{transform:translate(3px,-1px)}}
+ body:not([data-lite],[data-pose=still]) .coach :is(.face,.eyes,.eyes g,.brows path){transition:transform .23s ease-out}
 }
