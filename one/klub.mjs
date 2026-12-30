@@ -94,7 +94,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
       // Chwila pierwszego zapisu posiłku, z zegara serwera. Wpisy sprzed tej kolumny jej nie mają i żadna późniejsza zmiana jej nie dopisuje.
       if(!pola.includes('zapisano'))db.exec('ALTER TABLE zdarzenia ADD COLUMN zapisano INTEGER')
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     const wiadomosc=db.prepare(`INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek)
       VALUES(?,?,'wiadomosc',?,?,?,-1,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING`)
     const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,zapisano) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
@@ -254,7 +254,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
           db.exec('COMMIT')
           return wynik
         }catch(e){
-          db.exec('ROLLBACK')
+          if(db.isTransaction)db.exec('ROLLBACK')
           throw e
         }
       }
@@ -367,7 +367,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
           db.exec('COMMIT')
           return wynik
         }catch(e){
-          db.exec('ROLLBACK')
+          if(db.isTransaction)db.exec('ROLLBACK')
           throw e
         }
       }
@@ -446,7 +446,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
           }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1,null)
           db.exec('COMMIT')
           return r
-        }catch(e){db.exec('ROLLBACK');throw e}
+        }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
       }
       if(typ==='posilek'){
         pola(['pora','kcal','klucz','data'])

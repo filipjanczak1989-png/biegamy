@@ -161,5 +161,10 @@ test('okrążenia ręczne: rozgrzewka i przerwy nie są powtórzeniami',()=>{
   assert.deepEqual([stoi.skad,stoi.powtorzenia.length],['okrążenia',5])
   for(const x of stoi.powtorzenia)assert.ok(Math.abs(x.metry-1000)<15&&Math.abs(x.czas-240)<3)
   assert.equal(dziel({ile:4,s:360,v:1000/285,przerwa:120,trucht:1000/315}),null,'nie wiem, jak był podzielony')
+  // Rozgrzewka i schłodzenie po dwa okrążenia tej samej długości co powtórzenia. Skrajnego okrążenia nie zdradza wtedy długość, tylko tempo.
+  const spokojne=[{s:240,v:2.7,lap:true},{s:240,v:2.7,lap:true}],serie=[1,2,3,4,5].flatMap(n=>[{s:240,v:1000/240,lap:true},...(n<5?[{s:90,v:0,lap:true}]:[])])
+  const w=podzial(przebieg(czytajPrzebieg(doFit(swiatPrzebiegu([...spokojne,...serie,...spokojne],{ziarno:11})),'bieg.fit')))
+  assert.equal(w?.powtorzenia.length,5)
+  for(const x of w.powtorzenia)assert.ok(Math.abs(x.metry-1000)<15)
   assert.equal(dziel({ile:6,s:220,v:1000/240,przerwa:120,trucht:2.4}).powtorzenia.length,6)
 })

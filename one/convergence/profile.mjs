@@ -17,6 +17,6 @@ export function przydzialProfili(db){
       db.prepare('INSERT INTO one_profile VALUES(?,?,?)').run(org,konto,nr)
       db.exec('COMMIT')
       return nr
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
 }

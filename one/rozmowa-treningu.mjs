@@ -46,7 +46,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
       const wynik=fn()
       db.exec('COMMIT')
       return wynik
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   // Trener dostaje tylko treningi z bieżącego okresu zgody, dokładnie te same, co w raporcie biegów.
   function strona(p,s,cel){
@@ -66,7 +66,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     const z={k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
       ukryte:trener&&zakresy.odczucia===false,
       // Ocena zapisana przed ponownym nadaniem zakresu „odczucia” nie wraca do trenera sama. Zawodnik może ją zapisać jeszcze raz.
-      odZgody:trener?0:p.ponownaZgoda?.(s,konto)??0,
+      odZgody:trener?0:p.chwilaZgody?.(s,konto)??0,
       odOdczuc:p.poczatekZakresu?.(s,konto,'odczucia')??0}
     // Rodzaj biegu: najpierw słowo zawodnika, potem plik, na końcu jednostka planu, którą ten bieg wykonał, także
     // z planu poprzedniego trenera. Inaczej zostaje nieoznaczony.

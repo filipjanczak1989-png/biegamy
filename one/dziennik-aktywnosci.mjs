@@ -42,7 +42,7 @@ export function dziennikAktywnosci(db){
       const wynik=fn()
       db.exec('COMMIT')
       return wynik
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function zawodnik(p,s){
     const k=p.kontekst(s)

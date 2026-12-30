@@ -39,7 +39,7 @@ export function dziennikMedali(db,wpis){
       }
       db.exec('COMMIT')
       return nowe
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   return {zapisz,zmiany}
 }

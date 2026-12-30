@@ -29,7 +29,7 @@ export function dziennikBolu(db){
   const przeczytaj=db.prepare('UPDATE zgloszenia_bolu SET odczyt=? WHERE org=? AND konto=? AND id=? AND wersja<=? AND dla=? AND odczyt IS NULL')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const zawodnik=(p,s)=>{
     const k=p.kontekst(s)

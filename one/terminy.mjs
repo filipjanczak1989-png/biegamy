@@ -77,7 +77,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
     }
     db.exec('COMMIT')
   }catch(e){
-    db.exec('ROLLBACK')
+    if(db.isTransaction)db.exec('ROLLBACK')
     throw e
   }
   db.exec(`CREATE TABLE IF NOT EXISTS odcinki_biegu(
@@ -258,7 +258,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
       }
       db.exec('COMMIT')
       return {wersja:q.wersja+7,ponowienie}
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function decyzjaBiegu(p,s,q){
     wymagaj(p.kontekst(s).rola==='trener',403)
@@ -294,7 +294,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
       db.exec('COMMIT')
       return {id,wersja:ponowienie?wersja:wersja+1,ponowienie}
     }catch(e){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       throw e
     }
   }
@@ -469,7 +469,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
       db.exec('COMMIT')
       return wynik
     }catch(e){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       throw e
     }
   }

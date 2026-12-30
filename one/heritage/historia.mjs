@@ -43,7 +43,7 @@ export function historia(db,{org,konto}){
         for(const id of ids)medal.run(org,konto,id,nr,teraz)
       }
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     return odczyt()
   }
   // Powtórny podgląd tej samej oceny nie tworzy zdarzenia. Wersja źródła i
@@ -70,7 +70,7 @@ export function historia(db,{org,konto}){
         .run(org,konto,id,stan,czas,autor,powod)
       db.prepare('INSERT INTO heritage_podstawy VALUES(?,?)').run(r.lastInsertRowid,podstawa)
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   return {ocen,ocenMigawke,odczyt,decyzja}
 }

@@ -1167,9 +1167,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const z=znajdz(poOsobie.get(sesje.get(id).org),konto).poczatki
     return z?.[zakres]??0
   }
-  // Chwila ponownej zgody na treningi, tylko do informacji dla zawodnika. O dostępie rozstrzyga odbiorca zapisany przy wpisie.
-  function ponownaZgoda(id,konto){
-    return zewnetrzna&&rozmowa(id,konto)?znajdz(poOsobie.get(sesje.get(id).org),konto).ponowne??0:0
+  // Chwila obecnej zgody na treningi, tylko do informacji dla zawodnika. O dostępie rozstrzyga odbiorca zapisany przy wpisie.
+  function chwilaZgody(id,konto){
+    return zewnetrzna&&rozmowa(id,konto)?znajdz(poOsobie.get(sesje.get(id).org),konto).zgodaOd??0:0
   }
   function zmienionoOcene(id){
     const s=sesje.get(id)
@@ -1279,7 +1279,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           // Zmiana flagi sama zaczyna nowy okres. Numer zapisuje się razem z nią, w tym samym COMMIT.
           if(a.zgoda!==na.zgoda)flagi.push([o,a,na])
           else{
-            a.ponowne=na.ponowne
+            a.zgodaOd=na.zgodaOd
             a.okresy=na.okresy
             a.poczatki=na.poczatki
             if(okresy?.treningi!==a.okresy?.treningi){
@@ -1318,7 +1318,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     utrwal(new Map(),odwolane,wizyty,Object.assign(ruszone.flatMap(o=>o.osoby),{dawne:zasypiaja}))
     ruszone.forEach(zwolnijMiejsca)
     for(const [o,a,na] of flagi){
-      a.ponowne=na.ponowne
+      a.zgodaOd=na.zgodaOd
       a.okresy=na.okresy
       a.poczatki=na.poczatki
       zgody(o,[a],na.zgoda,odwolane)
@@ -1369,5 +1369,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,dziennikOdchodzacego,okresPlanu,zakresyRaportu,poczatekZakresu,ponownaZgoda,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,dziennikOdchodzacego,okresPlanu,zakresyRaportu,poczatekZakresu,chwilaZgody,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

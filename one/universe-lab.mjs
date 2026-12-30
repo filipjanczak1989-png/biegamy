@@ -68,7 +68,7 @@ export function laboratoriumUniverse(ulice){
       g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},'lab-'+konto)
       db.exec('COMMIT')
     }catch(err){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       for(const [key,u] of stan)aktywne.set(key,u)
       throw err
     }

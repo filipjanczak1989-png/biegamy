@@ -70,7 +70,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
       wymagaj(['rola','org','konto','rewizja'].every(x=>teraz[x]===k[x])&&!teraz.zablokowane,409)
       db.exec('COMMIT')
       return wynik
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   // Wyłącznie zaufany adapter hosta. HTTP nie może deklarować pomiaru GPS. zanotuj() zapisuje notatkę adaptera w tej samej transakcji.
   function telefon(p,s,dane,{osobny,zanotuj=()=>{}}={}){

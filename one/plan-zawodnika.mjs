@@ -116,7 +116,7 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
       }
       db.exec('COMMIT')
       return {nowy:!ta}
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const przesunTrening=(p,s,q)=>terminy.przesunTrening(p,s,q,id=>strona(p,s).wynik.jednostki.find(j=>j.id===id)?.wykonanie!==undefined)
 

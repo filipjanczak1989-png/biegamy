@@ -139,7 +139,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       db.exec('COMMIT')
       return {...w,nowy,bieg:{...bieg,wersja:q.plan}}
     }catch(e){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       throw e
     }
   }
@@ -165,7 +165,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       db.exec('COMMIT')
       return {nowy:!uwagi.length}
     }catch(e){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       throw e
     }
   }
@@ -188,7 +188,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       if(nowy)dodajOcene.run(...args,nowy.wersja,nowy.feel??'',nowy.comment,nowy.dlaTrenera?odbiorca:null,Date.now())
       db.exec('COMMIT')
     }catch(e){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       throw e
     }
     if(nowy&&stary?.dlaTrenera)p.zmienionoOcene(s)
@@ -361,7 +361,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
         }
       }
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     if(ukryto)p.zmienionoOcene(s)
     return {powtorzenie}
   }
@@ -432,7 +432,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       db.exec('COMMIT')
       return {nr:nr+1,powtorzenie}
     }catch(e){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       throw e
     }
   }

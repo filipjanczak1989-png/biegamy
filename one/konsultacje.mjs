@@ -35,7 +35,7 @@ export function konsultacje(db){
   }
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function umowKonsultacje(p,s,q){
     const k=strona(p,s),teraz=dzis()

@@ -55,7 +55,7 @@ export function seriaSQLite(plik,punkt=()=>{}){
     function transakcja(fn){
       db.exec('BEGIN IMMEDIATE')
       try{fn();db.exec('COMMIT')}
-      catch(e){db.exec('ROLLBACK');throw e}
+      catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
       rewizja++
     }
     // Wpisy, które leżą już w tabeli: numer wiersza to miejsce na liście. Wpisów nikt nie zmienia w miejscu, więc wystarczy porównać same odnośniki.
@@ -115,7 +115,7 @@ export function seriaSQLite(plik,punkt=()=>{}){
         punkt('po')
         db.exec('COMMIT')
       }catch(e){
-        db.exec('ROLLBACK')
+        if(db.isTransaction)db.exec('ROLLBACK')
         throw e
       }
       punkt('zatwierdzono')

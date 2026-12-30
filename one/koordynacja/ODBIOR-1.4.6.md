@@ -11,7 +11,7 @@ Pełny numer wydania stoi w `REJESTR-WYDAN.json` w polu `kandydat`, a jego gał�
 | Co to jest | dziennik, plan, zespół, zegarek, okno Wiesława z regułami | One Button, głos ciągły, drugi czytelnik, Haiku, pamięć swobodna |
 | Czy jest w 1.4.6 | tak | **nie.** Zero wywołań modelu. W `modele/` leży z 1.4.1 opis dostawców, którego serwer nie wczytuje |
 | Kto odbiera | Janusz, Wicedyrektor, Astry | osobno, na gałęziach Cloud III i Astry II |
-| Co blokuje | pozycje w „Znane ograniczenia” | XXIII-01, XXIII-02, ZG-01 i warunki z `INTEGRACJA-ONE-BUTTON.md` |
+| Co blokuje | pozycje w „Znane ograniczenia” | odbiór One Button IV i warunki z `INTEGRACJA-ONE-BUTTON.md` |
 
 ## Zakres zmian wobec 1.4.5
 
@@ -29,14 +29,15 @@ Pełny numer wydania stoi w `REJESTR-WYDAN.json` w polu `kandydat`, a jego gał�
 | FIT | cofnięty licznik i luka bez słowa | ostrzeżenie z miejscem i liczbą, dwie godziny startu przy wyborze |
 | Liczby Wiesława | gubione sekundy, 18 km zamiast 15, podział z rozgrzewką | poprawione, moduły Cloud II |
 | Pulpit trenera po odświeżeniu | pierwsza osoba | ta sama osoba i strona listy |
-| Ponowna zgoda na treningi | bez informacji | zawodnik widzi, co dostał trener. Reguła bez zmian |
+| Drugi trener dla tej samej osoby | odmowa, która i tak zapisywała relację i zatrzymywała serwer | odmowa przed zapisem. Uszkodzona baza startuje i czeka na rozłączenie |
+| Zgoda na treningi | bez informacji | zawodnik widzi, co dostał trener. Reguła bez zmian |
 
 Baza bez zmian: te same tabele i kolumny co w 1.4.5. Powrót do 1.4.5 nie wymaga niczego więcej niż przycisk.
 
 ## Znane ograniczenia
 
 1. **Reguły nie rozumieją każdego opisu objawu (WIE-19).** Na zestawie, którego autor reguł nie znał, przepuszczają 41 groźnych zdań ze 156 przypadków, wobec 47 w 1.4.5. Fałszywych alarmów jest tyle samo. Wiesław nie zastępuje człowieka ani numeru 112.
-2. Bieg sprzed ponownej zgody dopisany po niej trafia do trenera (RC15-04). Czeka na decyzję o treści zgody.
+2. Bieg sprzed zgody dopisany po niej trafia do trenera, także nowego (RC15-04, XXIV-01). Czeka na decyzję o treści zgody.
 3. Pora dnia nie trafia do zegarka (INT-03, S14). Potrzebna nowa zgoda.
 4. Rozliczenie starej akcji i migracja mają pięć otwartych bramek (MIG). Nie dotyczą codziennego One, blokują przejście ze starej aplikacji.
 5. Po zgodzie lekarza plan wraca od razu (WIE-17). Decyzja medyczna.
@@ -60,10 +61,10 @@ Plik jest częścią zamrożonego numeru, a próby biegną po zamrożeniu. Dlate
 |---|---|---|
 | Janusz | werdykt całości. Najpierw alarm po odświeżeniu, warianty objawów, brak drogi zamknięcia alarmu zdaniem | |
 | Wicedyrektor | RC XIX na nowym numerze: `powtorz.sh` z nowym numerem. Warianty: restart, wyparcie kolejności i zmiana składu zespołu, pole `odNowa` | RC XVIII |
-| Astra Cloud I | `nr146/run.py after`, w tym COLD-LIST | macierz ręczna |
+| Astra Cloud I | `nr4/release.py after`, w tym IV-SHARED, IV-FULL i COLD-LIST | macierz ręczna |
 | Astra Cloud II | rozmowa przy alarmie: F5, powrót do karty, rezygnacja, tekst 200%, telefon 360 px | ekran One Button |
 | Astra Cloud III | `nothing/sport.py` i `nothing/more.py`: INT-08, N2 i N7, FIT, PWA 1.4.5, 1.4.6, 1.4.5 | dźwięk rozmowy |
-| Klaudiusz Cloud II | `postoje-145`, `realizacja-145`, `przebieg-146` | |
+| Klaudiusz Cloud II | `odbior-146`, `postoje-145`, `realizacja-145`, `przebieg-146` | |
 | Klaudiusz Cloud III | nowy, niewidziany zestaw zdań. D, E i F są już znane | rozmowa na żywo |
 | Astra Lokalna | Centrum, Windows, Samsung M12 | |
 | Filip i Kasia | osobisty odbiór, po werdykcie Janusza | |

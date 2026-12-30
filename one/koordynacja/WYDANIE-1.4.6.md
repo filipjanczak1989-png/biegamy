@@ -19,10 +19,11 @@ Sekwencja 23. Numer i stan: `REJESTR-WYDAN.json`. Odbiór i jego podział: `ODBI
 - Plan jest „wysłany” na zegarek dopiero wtedy, gdy naprawdę jest w kalendarzu Intervals.icu.
 - Dawne treningi z BiegaMy.run usuwamy z tego kalendarza tylko wtedy, gdy na pewno są nasze.
 - Plik FIT z luką albo cofniętym licznikiem dystansu dostaje ostrzeżenie przed zapisem.
-- Po ponownej zgodzie zawodnik widzi przy biegach, co dostał trener.
+- Przy biegu sprzed zgody zawodnik widzi, że trener go dostał, bo zapisał się po niej. Także po zmianie trenera.
+- Nie da się przypisać osobie drugiego trenera. Wcześniej taka pomyłka blokowała wejścia i start serwera.
 
 **Liczby**
-- Sekundy nie giną z pytań o tempo. Progi 70% i 130% liczą się co do metra. Podział na powtórzenia nie wciąga rozgrzewki.
+- Sekundy nie giną z pytań o tempo. Progi 70% i 130% liczą się co do metra, a próg monotonii tygodnia bez zaokrąglania. Podział na powtórzenia nie wciąga rozgrzewki.
 
 **Bez zmian:** tabele bazy, zakres zgód, reguły medyczne, zamykanie alarmu wyłącznie przyciskiem.
 

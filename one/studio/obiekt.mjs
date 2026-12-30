@@ -44,7 +44,7 @@ export function obiektStudia(db,{zegar,dziennik}){
   const transakcja=fn=>{
     if(db.isTransaction)return fn()
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const znajdz=(lista,id,kod=404)=>{const x=lista.find(w=>w.id===id);wymagaj(x,kod);return x}
   const wZasiegu=(k,x)=>k.miejsca.includes(x.lokalizacja??x.id)

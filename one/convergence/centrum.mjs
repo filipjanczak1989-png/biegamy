@@ -828,7 +828,11 @@ const sekcje={
     if(wolni.length&&trenerzy.length){
       el(s,'h3','Nowa relacja')
       const z=wybor(s,'Zawodnik',wolni.map(o=>[o.konto,o.nazwa])),t=wybor(s,'Trener',trenerzy.map(o=>[o.konto,o.nazwa]))
-      przycisk(s,'Połącz',async()=>{await gen({typ:'polacz',zawodnik:z.value,trener:t.value,klucz:klucz()});return 'Połączono. Trener zobaczy dane dopiero po zgodzie zawodnika.'})
+      przycisk(s,'Połącz',async()=>{
+        try{await gen({typ:'polacz',zawodnik:z.value,trener:t.value,klucz:klucz()})}
+        catch(e){throw e.kod===409?Object.assign(Error('Nie połączono. Ta osoba ma już trenera albo ktoś z tej pary nie jest już w organizacji. Odśwież stronę i użyj „Zmień trenera”.'),{kod:409}):e}
+        return 'Połączono. Trener zobaczy dane dopiero po zgodzie zawodnika.'
+      })
     }
   },
   async Zgody(s){
