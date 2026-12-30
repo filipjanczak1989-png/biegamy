@@ -3,7 +3,7 @@
 // Zgodnie z kontraktem native-run-v1 i KOMUNIKATY.md: „tempo za wolne” to informacja, nigdy polecenie przyspieszenia.
 // Sloty: {nr} numer kilometra albo powtórzenia, {z} liczba powtórzeń, {czas}, {tempo}, {dystans}, {zostalo}. Wartości wstawia się w zapisie One
 // („5:30/km”, „8,2 km”), a na słowa zamienia je wymowa.mjs. Znak ~ na początku: wariant żartobliwy, tylko przy osobowości „z humorem”.
-export const WERSJA_BANKU=1
+export const WERSJA_BANKU=2
 export const KATEGORIE=Object.freeze({
   start:{priorytet:1,opis:'Rozpoczęcie treningu'},
   rozgrzewka:{priorytet:2,opis:'Rozgrzewka'},
@@ -19,7 +19,11 @@ export const KATEGORIE=Object.freeze({
   gps:{priorytet:1,opis:'Utrata i powrót GPS'},
   pauza:{priorytet:1,opis:'Pauza i wznowienie'},
   zakonczenie:{priorytet:1,opis:'Zakończenie'},
-  bezpieczenstwo:{priorytet:0,opis:'Komunikaty bezpieczeństwa'}
+  bezpieczenstwo:{priorytet:0,opis:'Komunikaty bezpieczeństwa'},
+  // Wersja 2 banku. Dopisane na końcu, żeby identyfikatory wersji 1 zostały bez zmian.
+  'tempo-przyspiesz':{priorytet:3,opis:'Przyspiesz (polecenie tylko na wyraźne zdarzenie gospodarza)'},
+  pomiar:{priorytet:1,opis:'Niewiarygodny pomiar'},
+  pochwala:{priorytet:5,opis:'Pochwały'}
 })
 export const TEKSTY=Object.freeze({
   start:{start:[
@@ -133,6 +137,23 @@ export const TEKSTY=Object.freeze({
     'Może być ślisko. Skróć krok.','Mokra nawierzchnia. Ostrożnie na zakrętach.','Ślisko. Bezpieczny krok jest ważniejszy niż tempo.'],
     bateria:[
     'Bateria telefonu jest słaba. Pomiar może się przerwać.','Mało baterii. Rozważ krótszą trasę do domu.']}
+  ,'tempo-przyspiesz':{'bez-liczby':[
+    'Możesz odrobinę przyspieszyć.','Trochę żwawiej, jeśli nogi pozwalają.','Dodaj lekko tempa.','Spróbuj nieco szybciej, bez szarpania.','Delikatnie podkręć tempo.',
+    'Odrobinę szybszy krok.','Możesz docisnąć troszkę, płynnie.','Przyspiesz lekko i złap nowy rytm.','Trochę szybciej. Oddech ma zostać pod kontrolą.','Podnieś tempo o oczko.'],
+    tempo:[
+    'Przyspiesz lekko. Cel to {tempo}.','Trochę szybciej, celujemy w {tempo}.','Dodaj tempa do {tempo}.','Do celu brakuje trochę tempa. Celuj w {tempo}.','Podkręć delikatnie, do {tempo}.',
+    'Szybszy krok. Plan mówi {tempo}.','Możesz przyspieszyć do {tempo}.','Lekko w górę, do {tempo}.']},
+  pomiar:{niepewny:[
+    'Pomiar jest teraz niepewny. Nie sugeruj się tempem.','Sygnał jest słaby, liczby mogą się mylić.','Tempo na razie tylko orientacyjne, pomiar szwankuje.','Pomiar się waha. Biegnij na wyczucie.',
+    'Na razie nie ufam odczytom. Trzymaj swój rytm.','Dane są niepewne. Dam znać, gdy wrócą.','Liczby chwilowo niewiarygodne. Biegnij spokojnie.','Słaby sygnał. Dystans może być zaniżony albo zawyżony.'],
+    pewny:[
+    'Pomiar znów wiarygodny.','Odczyty wróciły do normy.','Liczby znowu się zgadzają.','Sygnał dobry, pomiar pewny.','Pomiar stabilny, wracam do podawania tempa.']},
+  pochwala:{rowno:[
+    'Równo jak metronom. Tak trzymaj.','Ładny, równy rytm.','Trzymasz tempo wzorowo.','To jest dobre, spokojne bieganie.','Świetnie to prowadzisz.','Równiutko. Nic nie zmieniaj.',
+    'Bardzo dobra robota na tym odcinku.','Tak wygląda mądry bieg.','Dobrze Ci idzie, naprawdę.','Pewny krok, spokojna głowa. Brawo.','~Biegniesz tak równo, że stoper się nudzi.','~Metronom dzwonił, prosi o lekcje.'],
+    odcinek:[
+    'Dobry odcinek.','Ten odcinek zrobiony porządnie.','Mocna robota, teraz złap oddech.','Zrobione jak trzeba.','Świetne powtórzenie.','To było równe i mocne.',
+    'Bardzo dobrze. Jeszcze chwila i następny.','Odcinek zaliczony z klasą.']}
 })
 // Płaska lista wpisów: {id, kat, typ, tekst, sloty, humor, priorytet}.
 export function bank(){

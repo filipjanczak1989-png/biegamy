@@ -16,8 +16,20 @@ export function atrapaSilnika({glosy=[{id:'pl-lokalny',jezyk:'pl-PL',lokalny:tru
 }
 // Odtwarzacz wypowiedzi dyrygenta. paczka: zbiór ścieżek nagrań obecnych na urządzeniu. pamiec: pamiecPodreczna z ekonomia/cache.mjs.
 export function odtwarzacz({silnik=null,paczka=new Set(),pamiec=null,glos='pl-lokalny',wersjaSilnika='1'}={}){
-  const stat={nagranie:0,pamiec:0,synteza:0,tekst:0}
-  return {stat,
+  const stat={nagranie:0,pamiec:0,synteza:0,tekst:0,anulowane:0}
+  // Komunikaty czekające na swoją kolej (odtwarzanie po bieżącym). Alarm je kasuje: po sygnale zdrowotnym nie pada już żadna zachęta do wysiłku.
+  const oczekujace=[],ZACHETY=['tempo-za-szybko','tempo-za-wolno','tempo-ok','tempo-przyspiesz','interwaly','kilometry','ostatnie-metry','motywacja','pochwala','start','rozgrzewka','marsz']
+  return {stat,oczekujace:()=>oczekujace.map(w=>w.id),
+    zakolejkuj(w){oczekujace.push(w);return oczekujace.length},
+    nastepny:()=>oczekujace.shift()??null,
+    // Woła gospodarz, gdy strażnik zgłosi alarm (z rozmowy, z innego urządzenia albo po odczycie zapisu przy starcie).
+    alarm(){
+      const przed=oczekujace.length
+      for(let i=oczekujace.length-1;i>=0;i--)if(ZACHETY.includes(oczekujace[i].kat))oczekujace.splice(i,1)
+      stat.anulowane+=przed-oczekujace.length
+      silnik?.przerwij?.()
+      return przed-oczekujace.length
+    },
     async powiedz(w){
       if(w.przerwij)silnik?.przerwij()
       if(w.plik&&paczka.has(w.plik)){stat.nagranie++;return {zrodlo:'nagranie',plik:w.plik}}

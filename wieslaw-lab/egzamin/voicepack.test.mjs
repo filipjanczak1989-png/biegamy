@@ -12,7 +12,7 @@ const b=bank()
 const WYMAGANE=['start','rozgrzewka','tempo-za-szybko','tempo-za-wolno','tempo-ok','interwaly','przerwy','kilometry','ostatnie-metry','marsz','motywacja','gps','pauza','zakonczenie','bezpieczenstwo']
 test('bank ma co najmniej 300 tekstów w 15 wymaganych kategoriach, każda z zapasem wariantów',()=>{
   assert.ok(b.length>=300,String(b.length))
-  assert.deepEqual(Object.keys(KATEGORIE).sort(),[...WYMAGANE].sort())
+  for(const k of WYMAGANE)assert.ok(Object.hasOwn(KATEGORIE,k),k)
   for(const k of WYMAGANE)assert.ok(b.filter(w=>w.kat===k).length>=20,k)
 })
 test('identyfikatory i teksty są niepowtarzalne, krótkie, bez cyfr i bez znaków do czytania',()=>{

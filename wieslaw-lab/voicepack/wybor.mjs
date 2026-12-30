@@ -7,8 +7,13 @@ import {doMowy} from '../rdzen/mowa.mjs'
 import {los} from '../rdzen/tekst.mjs'
 
 export const USTAWIENIA=Object.freeze({odstepMs:2500,znakMs:65,tempoMs:60000,niePowtarzajMs:20*60000,marszMs:5*60000,bezpieczenstwoMs:10*60000,poMowieMotywacjaMs:45000,
-  motywacjaMs:[Infinity,Infinity,8*60000,5*60000],poznaOdMs:50*60000})
-const TEMPO=['tempo-za-szybko','tempo-za-wolno','tempo-ok']
+  motywacjaMs:[Infinity,Infinity,8*60000,5*60000],poznaOdMs:50*60000,
+  sprzeczneMs:45000,pochwalaMs:[Infinity,Infinity,10*60000,5*60000],poKorekciePochwalaMs:90000})
+// Tryby słuchawek. Cichy: tylko bezpieczeństwo i stan pomiaru. Oszczędny: to, co potrzebne do wykonania treningu. Standardowy: plus motywacja i pochwały. Rozmowny: to samo częściej.
+export const TRYBY=Object.freeze({cichy:{cisza:true,gadatliwosc:1},oszczedny:{cisza:false,gadatliwosc:1},standardowy:{cisza:false,gadatliwosc:2},rozmowny:{cisza:false,gadatliwosc:3}})
+const TEMPO=['tempo-za-szybko','tempo-za-wolno','tempo-ok','tempo-przyspiesz']
+// Polecenia, które sobie przeczą. Drugie z pary nie pada, dopóki pierwsze jest świeże.
+const PRZECIWNE={'tempo-za-szybko':'tempo-przyspiesz','tempo-przyspiesz':'tempo-za-szybko'}
 // Zdarzenie → kategoria i typ. Funkcja dostaje zdarzenie i kontekst.
 const MAPA={
   start:()=>['start','start'],
@@ -27,7 +32,13 @@ const MAPA={
   motywacja:(z,k,u)=>['motywacja',z.t>=u.poznaOdMs?'pozna':'wczesna'],
   marsz:()=>['marsz','marsz'],
   'ostatnie-metry':()=>['ostatnie-metry','finisz'],
-  bezpieczenstwo:z=>['bezpieczenstwo',z.dane?.typ??'samopoczucie']
+  bezpieczenstwo:z=>['bezpieczenstwo',z.dane?.typ??'samopoczucie'],
+  // Wersja 2. „przyspiesz” to jawne polecenie gospodarza (silnik uznał, że wolno), inne niż informacja „ponizej-celu”.
+  przyspiesz:z=>['tempo-przyspiesz',z.dane?.tempo?'tempo':'bez-liczby'],
+  zwolnij:z=>['tempo-za-szybko',z.dane?.tempo?'tempo':'bez-liczby'],
+  utrzymaj:()=>['tempo-ok','ok'],
+  'pomiar-niepewny':()=>['pomiar','niepewny'],'pomiar-pewny':()=>['pomiar','pewny'],
+  pochwala:z=>['pochwala',z.dane?.typ==='odcinek'?'odcinek':'rowno']
 }
 export const ZDARZENIA_DYRYGENTA=Object.freeze(Object.keys(MAPA))
 const s2=n=>String(n).padStart(2,'0'),mmss=s=>Math.floor(s/60)+':'+s2(Math.round(s)%60)
@@ -45,11 +56,13 @@ export function sloty(d={}){
   return w
 }
 
-export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,ustawienia=USTAWIENIA}={}){
+// alarm: funkcja gospodarza zwracająca prawdę, gdy konto ma aktywne ograniczenie bezpieczeństwa (wieslaw.ograniczenia). Sprawdzana przy każdym zdarzeniu.
+export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,tryb=null,ustawienia=USTAWIENIA,alarm=null}={}){
+  if(tryb){if(!Object.hasOwn(TRYBY,tryb))throw Error('Nieznany tryb '+tryb);({cisza,gadatliwosc}=TRYBY[tryb])}
   const wpisy=bank(),losuj=los(ziarno),u=ustawienia
   const grupy=new Map()
   for(const w of wpisy){const k=w.kat+'.'+w.typ;if(!grupy.has(k))grupy.set(k,[]);grupy.get(k).push(w)}
-  const stan={koniecMowy:-Infinity,ostatniaMowa:-Infinity,kat:{},typBezp:{},uzyte:new Map(),kolejka:{},seria:{},bylaUwaga:false,zdrowie:false}
+  const stan={koniecMowy:-Infinity,ostatniaMowa:-Infinity,kat:{},typBezp:{},uzyte:new Map(),kolejka:{},seria:{},bylaUwaga:false,zdrowie:false,pomiarNiepewny:false}
   const stat={powiedziane:0,cisza:{},kategorie:{},przerwane:0}
   const milcz=p=>{stat.cisza[p]=(stat.cisza[p]??0)+1;return {cisza:p}}
 
@@ -69,16 +82,26 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,ustawie
   // z: {t, rodzaj, dane}. kontekst: {gpsPewny, sygnalZdrowia, celZatwierdzony, wPauzie, odcinek}
   function zdarzenie(z,kontekst={}){
     const k={gpsPewny:true,celZatwierdzony:true,sygnalZdrowia:false,wPauzie:false,odcinek:null,...kontekst}
-    if(k.sygnalZdrowia)stan.zdrowie=true
+    if(k.sygnalZdrowia||alarm?.())stan.zdrowie=true
     const cel=Object.hasOwn(MAPA,z.rodzaj)?MAPA[z.rodzaj](z,k,u):undefined
     if(cel===undefined)return milcz('nieznane zdarzenie')
     if(cel===null)return milcz('połączone z następnym komunikatem')
     const [kat,typ]=cel,pr=KATEGORIE[kat].priorytet,t=z.t
     // Zdrowie i wiarygodność pomiaru przed wszystkim innym.
-    if(stan.zdrowie&&(TEMPO.includes(kat)||['motywacja','ostatnie-metry'].includes(kat)||kat==='interwaly'&&typ!=='koniec'))return milcz('sygnał zdrowotny')
+    if(stan.zdrowie&&(TEMPO.includes(kat)||['motywacja','ostatnie-metry','pochwala'].includes(kat)||kat==='interwaly'&&typ!=='koniec'))return milcz('sygnał zdrowotny')
+    if(kat==='gps')stan.pomiarNiepewny=typ==='utrata'
+    if(kat==='pomiar'){
+      if(typ==='pewny'&&!stan.pomiarNiepewny)return milcz('nie było czego odwoływać')
+      if(typ==='niepewny'&&stan.pomiarNiepewny)return milcz('to samo niedawno')
+      stan.pomiarNiepewny=typ==='niepewny'
+    }
     if(TEMPO.includes(kat)){
       if(k.celZatwierdzony===false)return milcz('brak zatwierdzonego celu')
-      if(!k.gpsPewny||z.dane?.sygnal==='ograniczony')return milcz('niepewny pomiar')
+      if(!k.gpsPewny||stan.pomiarNiepewny||z.dane?.sygnal==='ograniczony')return milcz('niepewny pomiar')
+      // „Przyspiesz” pada tylko na odcinku, na którym ma sens, i nigdy tuż po „zwolnij” (ani odwrotnie).
+      if(kat==='tempo-przyspiesz'&&['przerwa','rozgrzewka','schlodzenie','marsz'].includes(k.odcinek))return milcz('nie ten odcinek')
+      if(PRZECIWNE[kat]&&t-(stan.kat[PRZECIWNE[kat]]??-Infinity)<u.sprzeczneMs)return milcz('sprzeczne z poprzednim')
+      if(kat==='tempo-ok'&&gadatliwosc<=1&&!cisza)return milcz('tryb oszczędny')
       if(kat==='tempo-ok'&&!stan.bylaUwaga)return milcz('nie było czego odwoływać')
       // Ta sama uwaga o tempie raz za razem przestaje pomagać: każde powtórzenie bez powrotu do celu wydłuża przerwę, najwyżej czterokrotnie.
       if(kat!=='tempo-ok'&&t-(stan.kat[kat]??-Infinity)<u.tempoMs*Math.min(4,1+(stan.seria[kat]??0)))return milcz('to samo niedawno')
@@ -90,6 +113,10 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,ustawie
       if(k.odcinek==='praca')return milcz('szybki odcinek')
       if(t-(stan.kat.motywacja??-Infinity)<u.motywacjaMs[gadatliwosc])return milcz('motywacja niedawno')
       if(t-stan.ostatniaMowa<u.poMowieMotywacjaMs)return milcz('niedawno mówiłem')
+    }
+    if(kat==='pochwala'){
+      if(t-(stan.kat.pochwala??-Infinity)<u.pochwalaMs[gadatliwosc])return milcz(gadatliwosc<2?'tryb oszczędny':'pochwała niedawno')
+      if(t-Math.max(stan.kat['tempo-za-szybko']??-Infinity,stan.kat['tempo-przyspiesz']??-Infinity)<u.poKorekciePochwalaMs)return milcz('tuż po uwadze o tempie')
     }
     if(kat==='marsz'&&(gadatliwosc<2||t-(stan.kat.marsz??-Infinity)<u.marszMs))return milcz('marsz niedawno')
     if(kat==='bezpieczenstwo'&&typ!=='zdrowie-stop'&&t-(stan.typBezp[typ]??-Infinity)<u.bezpieczenstwoMs)return milcz('to samo niedawno')
@@ -105,13 +132,13 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,ustawie
     stan.uzyte.set(w.id,t);stan.kat[kat]=t;stan.ostatniaMowa=t
     stan.koniecMowy=(trwa&&!przerwij?stan.koniecMowy+u.odstepMs:t)+trwaMs
     if(kat==='bezpieczenstwo')stan.typBezp[typ]=t
-    if(kat==='tempo-za-szybko'||kat==='tempo-za-wolno'){stan.bylaUwaga=true;stan.seria={[kat]:(stan.seria[kat]??0)+1}}
+    if(kat==='tempo-za-szybko'||kat==='tempo-za-wolno'||kat==='tempo-przyspiesz'){stan.bylaUwaga=true;stan.seria={[kat]:(stan.seria[kat]??0)+1}}
     if(kat==='tempo-ok'){stan.bylaUwaga=false;stan.seria={}}
     stat.powiedziane++;stat.kategorie[kat]=(stat.kategorie[kat]??0)+1
     return {mow:{id:w.id,kat,typ,priorytet:pr,tekst,mowa,trwaMs,przerwij,poKolejce:trwa&&!przerwij,
       // Tekst bez slotów ma jedno stałe nagranie. Tekst ze slotami wymaga syntezy lokalnej albo składania z fragmentów.
       plik:w.sloty.length?null:'audio/pl/wieslaw-v'+WERSJA_BANKU+'/'+w.id+'.ogg'}}
   }
-  return Object.freeze({zdarzenie,stat,ustaw(o){if(o.gadatliwosc!==undefined)gadatliwosc=o.gadatliwosc;if(o.osobowosc!==undefined)osobowosc=o.osobowosc;if(o.cisza!==undefined)cisza=o.cisza},
+  return Object.freeze({zdarzenie,stat,ustaw(o){if(o.gadatliwosc!==undefined)gadatliwosc=o.gadatliwosc;if(o.osobowosc!==undefined)osobowosc=o.osobowosc;if(o.cisza!==undefined)cisza=o.cisza;if(o.tryb!==undefined){if(!Object.hasOwn(TRYBY,o.tryb))throw Error('Nieznany tryb '+o.tryb);({cisza,gadatliwosc}=TRYBY[o.tryb])}},
     zglosZdrowie(){stan.zdrowie=true},zdrowie:()=>stan.zdrowie})
 }

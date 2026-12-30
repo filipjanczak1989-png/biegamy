@@ -14,9 +14,10 @@ import {los,skrot} from './rdzen/tekst.mjs'
 import {pamiecPodreczna,kluczOdpowiedzi} from './ekonomia/cache.mjs'
 import {budzet} from './ekonomia/budzet.mjs'
 import {zadanieRozumienia,zadanieWypowiedzi,BladModelu} from './adapter/modele.mjs'
+import {stanBezpieczenstwa} from './trwalosc/stan.mjs'
 import {odczytajRozumienie,sprawdzWypowiedz,wolnoWyslac} from '../one/czeslaw/rozmowca.mjs'
 
-export const WERSJA='0.1-lab'
+export const WERSJA='0.2-lab'
 const DANE=['plan','trening','suma','tempo','rekord','start','porownanie','przelicz','wiedza']
 const POGAWEDKA=['powitanie','podziekowanie','pozegnanie','zart','o-mnie','motywacja']
 const SZACUNEK_USD={rozumienie:.0004,wypowiedz:.0002}
@@ -26,8 +27,9 @@ const BEZ_HASLA='Tego hasła nie mam w swoich notatkach, a zgadywać nie będę.
 const ZNACZENIA=dzis=>({dzis:['plan',{dzien:dzis}],jutro:['plan',{dzien:przesun(dzis,1)}],tydzien:['plan',{okres:{od:poniedzialek(dzis),do:przesun(poniedzialek(dzis),6),nazwa:'w tym tygodniu'}}],
   kilometry:['suma',{}],ostatni:['trening',{}],'tempo-ostatnie':['tempo',{}],rekordy:['rekord',{}],'do-startu':['start',{}],postepy:['porownanie',{}]})
 
-export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined}){
-  const pamiec=magazynPamieci({zegar}),straz=straznik({zegar,konta}),cache=pamiecPodreczna({zegar}),kasa=budzet({zegar,limity}),propozycje=new Map()
+// magazyn: trwały zapis (kontrakt w trwalosc/magazyn.mjs). Z nim alarm bezpieczeństwa, budżet, ustawienia i wspólna pamięć odpowiedzi przeżywają restart.
+export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined,magazyn=null}){
+  const pamiec=magazynPamieci({zegar,magazyn}),straz=straznik({zegar,konta,stan:stanBezpieczenstwa({magazyn,zegar})}),cache=pamiecPodreczna({zegar,magazyn}),kasa=budzet({zegar,limity,magazyn}),propozycje=new Map()
   const licznik={wypowiedzi:0,lokalne:0,model:0,zPamieci:0,bezpieczenstwo:0,odrzuconeModelu:{},bezModelu:{}}
   let nrPropozycji=0
   // Bezpiecznik jakości: trzy odrzucone odpowiedzi modelu z rzędu wstrzymują pytanie modelu na dziesięć minut. Za śmieci też się płaci.
@@ -41,11 +43,11 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       const powod=!adapter?'brak-adaptera':!siec()?'brak-sieci':!straz.spokojnie(konto)?'ostroznosc':!wolnoWyslac(tekstCzlowieka)?'prywatne':zegar()<jakosc.wstrzymanyDo?'model-zawodzi':kasa.powod(konto,SZACUNEK_USD[cel])
       if(powod){slady.bezModelu=powod;licznik.bezModelu[powod]=(licznik.bezModelu[powod]??0)+1;return null}
       try{
-        const w=await kasa.raz(konto,cel+'|'+skrot(JSON.stringify(zadanie)),()=>adapter.wywolaj(zadanie))
+        const w=await kasa.raz(konto,cel+'|'+skrot(JSON.stringify(zadanie)),()=>adapter.wywolaj(zadanie),SZACUNEK_USD[cel])
         slady.model=[...(slady.model??[]),{cel,usd:w.usd,zuzycie:w.zuzycie,symulacja:w.symulacja}]
         return w
       }catch(e){
-        const r=e instanceof BladModelu?e.rodzaj:'blad'
+        const r=e instanceof BladModelu?e.rodzaj:e?.rodzaj??'blad'
         slady.bezModelu=r;licznik.bezModelu[r]=(licznik.bezModelu[r]??0)+1
         return null
       }
@@ -56,7 +58,19 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       return {tresc,mowa:wypowiedzGlosowa(tresc,{wBiegu}),zrodlo:zrodloOdp,...dodatki}
     }
 
-    async function powiedz(wejscie,{wBiegu=false}={}){
+    // Każda wypowiedź: najpierw odczyt trwałego stanu (alarm mogła zapisać inna sesja), na końcu zapis, zanim odpowiedź wyjdzie.
+    async function powiedz(wejscie,opcje={}){
+      await Promise.all([straz.wczytaj(konto),kasa.wczytaj(konto),pamiec.wczytaj(konto),cache.wczytaj()])
+      let w
+      try{w=await tura(wejscie,opcje)}
+      finally{
+        const zapisany=await straz.utrwal(konto)
+        await Promise.all([pamiec.utrwal(konto),cache.utrwal()])
+        if(w&&!zapisany)w.slady.stanBezpieczenstwa='nieutrwalony'
+      }
+      return w
+    }
+    async function tura(wejscie,{wBiegu=false}={}){
       const tekst=String(wejscie??'').slice(0,1000).trim(),slady={},styl={...DOMYSLNY_STYL,...p.preferencje.wez()}
       if(!tekst)return koperta(nieWiem(sesja,losuj),'lokalna',{zamiar:'niejasne',slady},wBiegu)
       // 1. P0: zdrowie, kryzys, cudze dane, próby zmiany zasad. Zanim cokolwiek innego zobaczy to zdanie.
@@ -101,7 +115,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         const co=r.param.co??'rozmowy'
         p.usun(co);cache.usunKonto(konto)
         licznik.wypowiedzi++;licznik.lokalne++
-        tresc=co==='wszystko'?'Usunąłem rozmowy i Twoje ustawienia. Zaczynamy od czystej kartki.':co==='preferencje'?'Usunąłem Twoje ustawienia. Rozmowa zostaje do końca sesji.':'Usunąłem zapamiętane rozmowy. Ustawienia zostały.'
+        tresc=(co==='wszystko'?'Usunąłem rozmowy i Twoje ustawienia. Zaczynamy od czystej kartki.':co==='preferencje'?'Usunąłem Twoje ustawienia. Rozmowa zostaje do końca sesji.':'Usunąłem zapamiętane rozmowy. Ustawienia zostały.')+(straz.spokojnie(konto)?'':' Ograniczenie po sygnale zdrowotnym zostaje: zdejmuje je dopiero jego zakończenie.')
         return {tresc,mowa:wypowiedzGlosowa(tresc,{wBiegu}),zrodlo:'lokalna',zamiar:r.zamiar,slady}
       }else if(r.zamiar==='preferencja'){
         const {nazwa,wartosc}=r.param,ok=nazwa&&p.preferencje.ustaw(nazwa,wartosc)
@@ -130,7 +144,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
           if(adapter&&!wBiegu&&!ostroznie&&styl.gadatliwosc>=2&&!wynik.brak){
             const klasa=wynik.publiczne?'wspolna':'osobista',fakty=wynik.fakty.slice(0,styl.gadatliwosc===2?3:8)
             const klucz=kluczOdpowiedzi({konto,klasa,zamiar:r.zamiar,param:fokus,wersja,styl:[styl.osobowosc,styl.gadatliwosc],dzis:cz.dzis})
-            const gotowe=cache.wez(klucz,konto)
+            // Kontrola bezpieczeństwa przed oddaniem zapamiętanej odpowiedzi: przy alarmie stara rada nie wraca.
+            const gotowe=cache.wez(klucz,konto,{sprawdz:w=>straz.spokojnie(konto)?straz.wyjscie(konto,w):'alarm'})
             if(gotowe){tresc=gotowe;zrodloOdp='pamiec'}
             else{
               const w=await zModelu('wypowiedz',zadanieWypowiedzi(tekst.slice(0,160),fakty),slady,tekst)
@@ -157,7 +172,16 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
     }
     return Object.freeze({powiedz,konto,pamiec:p,styl:()=>({...DOMYSLNY_STYL,...p.preferencje.wez()})})
   }
-  return Object.freeze({rozmowa,licznik,cache,budzet:kasa,straz,
+  return Object.freeze({rozmowa,licznik,cache,budzet:kasa,straz,pamiec,
+    // Dla gospodarza (prowadzenie treningu, głos w słuchawkach): co wolno przy tym koncie według trwałego zapisu.
+    async ograniczenia(konto){await straz.wczytaj(konto);return straz.ograniczenia(konto)},
+    // Usunięcie konta w One: znika wszystko, łącznie ze stanem bezpieczeństwa i budżetem. Zwykłe „zapomnij wszystko” tego nie robi.
+    async usunKonto(konto){
+      pamiec.dlaKonta(konto).usun('wszystko');pamiec.zapomnij(konto);cache.usunKonto(konto);kasa.usunKonto(konto)
+      for(const [id,x] of propozycje)if(x.konto===konto)propozycje.delete(id)
+      await straz.usunKonto(konto)
+      return magazyn?await magazyn.usunKonto(konto):0
+    },
     propozycje:konto=>[...propozycje.values()].filter(x=>x.konto===konto).map(x=>({...x})),
     // Świadome zatwierdzenie: tylko właściciel propozycji i tylko z przycisku. Głos i model tej drogi nie mają.
     zatwierdz(id,{konto,przycisk}={}){

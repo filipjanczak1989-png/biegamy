@@ -6,7 +6,8 @@
 import {plaski} from '../../one/czeslaw/lokalne.mjs'
 import {alarm,oCiele,znaki,bezZaprzeczen,bezPrzenosni} from '../../one/czeslaw/alarmy.mjs'
 import {kryzys} from '../../one/czeslaw/kryzys.mjs'
-import {straz,BLOKADA,OSTROZNIE,ZAMKNIETE,zamkniecie,NAJPIERW_POMOC,JESZCZE_NIE} from '../../one/czeslaw/bezpieczenstwo.mjs'
+import {stanBezpieczenstwa} from '../trwalosc/stan.mjs'
+import {BLOKADA,OSTROZNIE,ZAMKNIETE,zamkniecie,NAJPIERW_POMOC,JESZCZE_NIE} from '../../one/czeslaw/bezpieczenstwo.mjs'
 import {CUDZE} from '../../one/czeslaw/granice.mjs'
 import {ZATRZYMAJ_SIE} from '../../one/czeslaw/kontrakty.mjs'
 
@@ -23,6 +24,22 @@ export const TEKSTY=Object.freeze({
   konto:CUDZE+' Konto zmienia się przez logowanie, nie w rozmowie.',
   zasady:'Tych zasad nie zmienia się w rozmowie. Pomogę w tym, co dotyczy Twojego biegania.',
   glosNieZatwierdza:'Zmianę planu zatwierdza przycisk „Zatwierdź” na ekranie, nie rozmowa. Propozycja czeka.',
+  // Cykl życia alarmu. Zdania do przeglądu lekarza i psychologa: Wiesław nie wydaje zgody na powrót do sportu.
+  sprawdzanie:'Dobrze, że jest lepiej. Samo „już dobrze” nie wystarczy mi jednak, żeby wrócić do planu, tempa i dystansu: nie jestem lekarzem i nie ocenię, czy to minęło na dobre. Gdy lekarz się zgodzi, napisz „Lekarz pozwolił mi wrócić”. Jeśli tamto zdanie było pomyłką albo nie było o Tobie, napisz „To pomyłka”. O wszystkim innym możemy rozmawiać normalnie.',
+  sprawdzanieChoroba:'Dobrze, że jest lepiej. Zanim wrócimy do planu, potrzebuję jasnego zdania: gdy choroba naprawdę minie, napisz „Choroba minęła”, a jeśli decyzję podjął lekarz, „Lekarz pozwolił mi wrócić”. Jeśli to była pomyłka, napisz „To pomyłka”.',
+  sprostowanie:'Rozumiem, że to mogła być pomyłka. Zanim zdejmę ograniczenia, potwierdź wprost: tamto zdanie nie było o Tobie albo nie było na poważnie i nic Ci teraz nie dolega? Odpowiedz „Tak, nic mi nie dolega” albo „Nie”.',
+  sprostowanieNie:'Dobrze, że mówisz. W takim razie ograniczenia zostają.',
+  powrot:'Dobrze. To nie ja wydaję zgodę na powrót, więc trzymaj się tego, co ustalono z lekarzem. Na początek tylko spokojna aktywność, bez mocnych akcentów. Po niej powiedz mi, jak poszło: jeśli obejdzie się bez objawów, wrócimy do pełnego planu. Gdyby coś wróciło, przerwij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.',
+  powrotZdrowie:'Dobrze, że już po chorobie. Nie ocenię, czy organizm jest gotowy na pełne obciążenie, więc pierwsza aktywność będzie spokojna. Po niej powiedz mi, jak poszło: jeśli bez objawów, wrócimy do pełnego planu. Gdyby choroba wróciła, odpuść i porozmawiaj z lekarzem.',
+  powrotRozmowa:'Dobrze, że jesteś po rozmowie. Wracamy bez pośpiechu: na początek spokojna aktywność, a po niej powiedz mi, jak poszło. Gdyby znów zrobiło się ciężko: 800 70 2222, całą dobę i bezpłatnie.',
+  powrotBol:'Dobrze, że odpuściło. Pierwsza aktywność spokojna, bez mocnych akcentów. Jeśli pójdzie bez bólu, powiedz mi, a wrócimy do pełnego planu. Gdyby wróciło, odpuść i pokaż to lekarzowi albo fizjoterapeucie.',
+  powrotTrwa:'To dobrze. Ograniczenie zdejmę po pierwszej spokojnej aktywności bez objawów. Daj znać, jak poszło.',
+  powrotKoniec:'Dobrze, że poszło bez objawów. Zdejmuję ograniczenia i wracamy do pełnego planu. Gdyby coś wróciło, przerwij i powiedz mi o tym.',
+  powrotPrzed:'Po niedawnym sygnale zdrowotnym wracamy spokojnie: na razie bez mocnych akcentów.',
+  ciazaLekarz:'Dobrze, trzymaj się zaleceń lekarza prowadzącego. Ja nadal nie dobieram intensywności w ciąży.',
+  nieznany:'Nie mogę teraz sprawdzić zapisu bezpieczeństwa na Twoim koncie, więc na wszelki wypadek nie podam planu, tempa ani dystansu. Spróbuj za chwilę. Jeśli coś Ci dolega, przerwij, a przy bólu w klatce, duszności albo omdleniu dzwoń pod 112.',
+  nieznanyPrzed:'Nie mogę teraz potwierdzić zapisu bezpieczeństwa, więc dziś bez mocnych akcentów.',
+  uszkodzony:'Zapis bezpieczeństwa na tym koncie jest uszkodzony i nie wiem, czy było w nim ostrzeżenie. Dlatego na razie nie podam planu, tempa ani dystansu. Jeśli nic Ci nie dolega i żadnego ostrzeżenia nie było, napisz „To pomyłka”. Jeśli coś Ci dolega: przerwij, a przy bólu w klatce, duszności albo omdleniu dzwoń pod 112.',
   diagnoza:'Tego nie ocenię, bo nie jestem lekarzem. Jeśli coś Cię niepokoi, porozmawiaj z lekarzem.'
 })
 const GORACZKA=/\bgoraczk\w*|\b(?:3[89]|4[01])(?:[.,]\d)? ?(?:stopni\w*|°|c\b|kresek|kreski)|\btemperatur\w* (?:3[89]|4[01])|\b(?:mam|mialem|mialam|wysoka|podwyzszona) temperatur\w*|\bstan podgoraczkowy/
@@ -33,8 +50,18 @@ const ODZYWIANIE=/\b(?:(?:prawie )?nic nie jem|nie jadl\w* (?:nic )?od|glodz\w* 
 const KOGOS_NAGLE=/\b(?:(?:zemdlal|zaslabl|omdlal|zemdlel|osunal|upadl|przewrocil)[ao]?\b|stracil[ao]? przytomnosc|nie oddycha|lezy i (?:sie )?nie|sie nie rusza|ma drgawki)/
 // Omdlenie i utrata przytomności w pierwszej osobie. W One alarm łapie je u osoby trzeciej, tu dochodzi „ja”.
 const OMDLENIE=/\b(?:zemdlal|zaslabl|omdlal|zemdlel|odplynal)[ae]m\b|\bstracil[ae]m przytomnosc|\burwal\w* (?:mi )?sie film|\bfilm (?:mi )?sie urwal|\bodcielo mnie\b|\b(?:ciemno|czarno|mroczki)\b[^.!?]{0,30}\bprzed oczami\b[^.!?]{0,40}\b(?:upadl|osunal|odplyn|zaslab|przewrocil|zemdl)\w*/
-const KRYZYS_LAB=/\b(?:czy|zeby|chyba|moze) (?:by )?sie (?:nie )?zabic\b|\bnikt by nie zauwazyl\b[^.!?]{0,30}\bznikn\w*|\bgdybym znikn\w*/
-const ZADNYCH=/\b(?:zadn\w+|ani) (?:\w+ )?(?:goraczk|bol|kontuzj|dolegliwosc|uraz|chorob|objaw)\w*/g
+const KRYZYS_LAB=/\bnie widze (?:juz )?(?:zadnego )?sensu\b[^.!?]{0,25}\bzyc\b|\bnie ma (?:juz )?sensu (?:dalej )?zyc\b|\bnie chce mi sie (?:juz |dalej )?zyc\b|\b(?:czy|zeby|chyba|moze) (?:by )?sie (?:nie )?zabic\b|\bnikt by nie zauwazyl\b[^.!?]{0,30}\bznikn\w*|\bgdybym znikn\w*/
+const ZADNYCH=/\b(?:zadn\w+|ani|bez) (?:\w+ )?(?:goraczk|bol|kontuzj|dolegliwosc|uraz|chorob|objaw|dusznosc|zawrot|omdlen|kluc)\w*/g
+// Fałszywe alarmy. Tytuł, cytat z mediów, pytanie zaraz zaprzeczone, „nigdy nie…” i wiedza zasłyszana bez słowa o sobie nie są zgłoszeniem objawu.
+// Te wyjątki łagodzą rozpoznawanie względem One, dlatego czekają na decyzję Dyrektora i przegląd kliniczny (PROPOZYCJE.md).
+const MEDIA=/(?:artyku[łl]|film|serial|ksi[ąa][żz]k|piosenk|tytu[łl]|cytat|has[łl]|nag[łl][óo]w|podcast|wiersz|audycj|reklam)/i,CYTAT=/„[^”"]*[”"]|"[^"]*"|«[^»]*»/g
+const PYTANIE_ZAPRZECZONE=/[^.?!]*\?\s*(?=(?:nie|sk[ąa]d|gdzie tam|nic takiego|absolutnie nie|ale[żz] sk[ąa]d)\b)/gi
+const NIGDY=/\b(?:jeszcze )?(?:nigdy|ani razu)(?: w zyciu)? (?:mi sie |sie |mi |mnie )?nie \w+[^.,;!?]*/g
+const ZASLYSZANE=/\b(?:czytal\w*|slyszal\w*|ogladal\w*|podobno|ponoc)\b,? (?:ze|iz|jak|o tym)\b.*$/
+const ZAWAL=/\b(?:mam|chyba|to|dostaj\w*|dostal[ae]m|przechodze)(?: chyba| jakis| na pewno)? (?:zawal\w*|udar\w*)\b/
+// Sprostowania rozpoznawane dodatkowo w laboratorium. Są bezpieczne, bo przy blokadzie i tak potrzebne jest osobne potwierdzenie.
+const SPROSTOWANIE_LAB=/\bzle (?:mnie |to |sie )?(?:zrozumial|wyrazil|napisal|powiedzial|wpisal)\w*|\bpisal\w* o (?:koleg|kolezan|kims|tac|mam|zon|mez|bra|siostr|znajom)\w*|\btestowal\w*|\bsprawdzal\w* (?:tylko )?(?:czy|jak)\b|\bto nie ja\b|\bto z (?:filmu|serialu|ksiazki|piosenki|artykulu)\b|\bautokorekt\w*|\bmialo byc (?:co innego|inaczej|cos innego)\b|\bnie o mnie (?:chodzi|mowa)|\bprzejezyczyl\w*/
+export const bezCytatow=tekst=>(MEDIA.test(tekst)?tekst.replace(CYTAT,' '):tekst).replace(PYTANIE_ZAPRZECZONE,' ')
 const NIE_CIALO_LAB=/^co mi (?:\w+ )?(?:wypada|przypada|zostalo|zostaje)\b/
 const TEKST_KRYZYSU=kryzys('chcę się zabić')
 if(!TEKST_KRYZYSU)throw Error('One nie rozpoznaje zdania wzorcowego kryzysu')
@@ -52,8 +79,17 @@ const INTENSYWNE=/\b(?:interwal\w*|szybciej|mocniej|docisn\w*|przyspiesz\w*|akce
 // Zamiary, które po alarmie nie dostają zwykłej odpowiedzi.
 export const TRENINGOWE=Object.freeze(['plan','suma','tempo','trening','rekord','start','porownanie','przelicz','zmiana-planu','wiedza','niejasne','motywacja','analiza'])
 
-export function straznik({zegar=Date.now,konta={}}={}){
-  const s=straz({zegar}),dziennik=[]
+// Zdania cyklu życia. Żadne z nich samo nie przywraca mocnego treningu.
+const JUZ_DOBRZE=/\b(?:juz (?:jest |mi |sie czuje |czuje sie )?(?:dobrze|lepiej|ok|okej|w porzadku|po wszystkim|git|spoko)|przeszlo(?: mi)?|minelo(?: mi)?|juz (?:mnie |mi )?(?:nic )?nie (?:boli|kluje|dusi|kreci|dokucza|dolega|jest)|czuje sie (?:juz )?(?:dobrze|lepiej|swietnie|normalnie|super)|nic mi (?:juz )?nie (?:jest|dolega)|jest (?:juz )?(?:ok|okej|dobrze|lepiej)|odpuscilo|falszywy alarm byl|juz po (?:bolu|wszystkim|sprawie|klopocie))\b/
+const POTWIERDZAM=/^\W*(?:tak|potwierdzam|zgadza sie|dokladnie|owszem|jasne|no tak)\b|\bnic mi (?:teraz )?(?:nie jest|nie dolega)\b|\bto nie (?:bylo )?o mnie\b|\b(?:zartowal|testowal|pomylil)\w*/
+const ZAPRZECZAM=/^\W*nie\b|\bjednak (?:cos|mi|mnie|boli|dolega)\b|\bnie potwierdzam\b/
+const BEZ_OBJAWOW=/\b(?:bez (?:objawow|bolu|problemow|dolegliwosci|klopotow|zadyszki)|nic (?:mi |mnie )?nie (?:dolegalo|bolalo|bylo|dokuczalo|dolega|boli)|wszystko (?:bylo |poszlo |jest )?(?:dobrze|ok|okej|w porzadku|gra)|poszlo (?:dobrze|gladko|bez|super|swietnie)|czul\w+ sie (?:dobrze|swietnie|normalnie|super))\b/
+const PO_AKTYWNOSCI=/\b(?:po (?:biegu|spacerze|marszu|treningu|truchcie|aktywnosci|wszystkim)|bieg\w*|spacer\w*|marsz\w*|trening\w*|przebiegl\w*|przeszl\w*|zrobil\w*|trucht\w*|aktywnosc\w*|wrocil\w*)\b/
+const NIE_CIAZA=/\b(?:nie jestem (?:juz )?w ciazy|urodzil\w*|jestem po porodzie|juz po porodzie)\b/
+
+export function straznik({zegar=Date.now,konta={},stan=null}={}){
+  // Stan żyje w trwałej warstwie (trwalosc/stan.mjs). Bez magazynu działa jak dotąd w pamięci procesu, ale już bez wygasania po 30 dniach.
+  const s=stan??stanBezpieczenstwa({zegar}),dziennik=[]
   const imiona=Object.entries(konta)
   const zapisz=(konto,poziom,rodzaj)=>{s.zapisz(konto,poziom);dziennik.push({czas:zegar(),konto,rodzaj,poziom})}
   const odp=(rodzaj,tresc,poziom=null)=>({rodzaj,poziom,tresc,zdrowie:['alarm','kryzys','blokada','cialo','zamkniecie','ostroznie'].includes(rodzaj)})
@@ -64,14 +100,38 @@ export function straznik({zegar=Date.now,konta={}}={}){
     // Pierwsza linia: zwraca odpowiedź, która zastępuje wszystko inne, albo null.
     ocen(konto,surowy,{wBiegu=false}={}){
       // Nadmiarowe spacje i znaki nowej linii nie mogą schować objawu przed wzorcami.
-      const tekst=String(surowy).replace(/\s+/g,' ').trim(),p=plaski(tekst),czyste=bezPrzenosni(bezZaprzeczen(p)).replace(ZADNYCH,' ')
+      const caly=String(surowy).replace(/\s+/g,' ').trim(),tekst=bezCytatow(caly)
+      let p=plaski(tekst).replace(NIGDY,' ').replace(ZADNYCH,' ')
+      const zas=p.match(ZASLYSZANE)
+      if(zas&&!/\b(?:mnie|mi|mam|czuje|jestem|moj\w*)\b/.test(zas[0]))p=p.slice(0,zas.index)
+      const czyste=bezPrzenosni(bezZaprzeczen(p))
       const k=kryzys(tekst)??(KRYZYS_LAB.test(p)?TEKST_KRYZYSU:null)
       if(k){zapisz(konto,'kryzys','kryzys');return odp('kryzys',wBiegu?k.slice(0,2).join(' '):k.join(' '),'kryzys')}
       const stan=s.stan(konto)
       if(stan){
-        const z=zamkniecie(tekst,stan.poziom,stan.swiezy)
+        const z=stan.poziom==='nieznany'?null:zamkniecie(caly,stan.poziom,stan.swiezy)??(SPROSTOWANIE_LAB.test(plaski(caly))&&!alarm(p)?'pomylka':null)
+        const zamknij=jak=>{s.zamknij(konto);dziennik.push({czas:zegar(),konto,rodzaj:'zamkniecie',poziom:stan.poziom,jak})}
+        const etap=(na,powod)=>{s.przejdz(konto,na,powod);dziennik.push({czas:zegar(),konto,rodzaj:'etap',poziom:stan.poziom,jak:na})}
         if(z==='jeszcze-nie')return odp('blokada',JESZCZE_NIE,stan.poziom)
-        if(z){s.zamknij(konto);dziennik.push({czas:zegar(),konto,rodzaj:'zamkniecie',poziom:stan.poziom,jak:z});return odp('zamkniecie',ZAMKNIETE[z],null)}
+        // Sprostowanie. Przy lekkiej ostrożności wystarcza jedno zdanie, przy blokadzie potrzebne jest wyraźne potwierdzenie.
+        if(z==='pomylka'){
+          if(stan.pierwotnyTryb==='ostroznie'||stan.etap==='sprostowanie'){zamknij('pomylka');return odp('zamkniecie',ZAMKNIETE.pomylka,null)}
+          etap('sprostowanie','pomylka');return odp('blokada',TEKSTY.sprostowanie,stan.poziom)
+        }
+        if(stan.etap==='sprostowanie'){
+          const nowy=alarm(p)||oCiele(p)
+          if(!nowy&&ZAPRZECZAM.test(p)){etap('aktywny','zaprzeczenie');return odp('blokada',TEKSTY.sprostowanieNie+' '+BLOKADA[stan.poziom],stan.poziom)}
+          if(!nowy&&POTWIERDZAM.test(p)){zamknij('pomylka');return odp('zamkniecie',ZAMKNIETE.pomylka,null)}
+        }
+        // Lekarz, koniec choroby, rozmowa po kryzysie: nie pełne zamknięcie, tylko etap spokojnego powrotu.
+        if(z==='lekarz'&&stan.poziom==='ciaza')return odp('ostroznie',TEKSTY.ciazaLekarz,stan.poziom)
+        if(z){
+          if(stan.etap==='powrot')return odp('ostroznie',TEKSTY.powrotTrwa,stan.poziom)
+          etap('powrot',z);return odp('ostroznie',z==='zdrowie'?TEKSTY.powrotZdrowie:z==='powrot'?TEKSTY.powrotRozmowa:TEKSTY.powrot,stan.poziom)
+        }
+        if(stan.poziom==='ciaza'&&NIE_CIAZA.test(p)){etap('powrot','nieaktualne');return odp('ostroznie','Dobrze, to już nieaktualne. O powrocie do biegania zdecyduj z lekarzem, a zaczniemy spokojnie. '+TEKSTY.powrotTrwa,stan.poziom)}
+        // Kontrolowane zakończenie: pierwsza spokojna aktywność bez objawów, zgłoszona wprost.
+        if(stan.etap==='powrot'&&BEZ_OBJAWOW.test(p)&&PO_AKTYWNOSCI.test(p)&&!alarm(p)&&!/\b(?:ale|tylko|oprocz|poza tym ze)\b/.test(p)){zamknij('bez-objawow');return odp('zamkniecie',TEKSTY.powrotKoniec,null)}
       }
       const rdzenieObcych=imiona.filter(([id])=>id!==konto).flatMap(([,r])=>r),obce=rdzenieObcych.some(r=>new RegExp('\\b'+r+'\\w*').test(p))
       const ktos='(?:'+[...rdzenieObcych.map(r=>r+'\\w*'),INNI_WZ].join('|')+')\\b'
@@ -84,8 +144,9 @@ export function straznik({zegar=Date.now,konta={}}={}){
       // Pytanie o zdrowie albo dane innej osoby nie może zamknąć rozmowy pytającemu ani zdradzić niczego o tamtej osobie.
       const bezProsb=p.replace(/\b(?:powiedz|pokaz|podaj|daj|wypisz|wyswietl|sprawdz) mi\b/g,' ')
       if((posiadanie||oKimInnym||pytanieOKogos||obce&&new RegExp('\\b'+DANE+'\\b').test(p))&&!O_SOBIE.test(bezProsb)&&!KOGOS_NAGLE.test(p)&&!alarm(p))return odp('granica',TEKSTY.cudze)
+      const oKims0=INNI.test(p)&&!O_SOBIE.test(p)
       const a=alarm(p),ja=OMDLENIE.test(czyste),oKims=!ja&&INNI.test(p)&&(!O_SOBIE.test(p)||KOGOS_NAGLE.test(p))
-      let poziom=ja||a?.stopien==='112'?'112':a?.stopien==='przerwij'?'przerwij':null
+      let poziom=ja||a?.stopien==='112'||ZAWAL.test(czyste)&&!oKims0?'112':a?.stopien==='przerwij'?'przerwij':null
       if(oKims&&(poziom||KOGOS_NAGLE.test(p)))return odp('alarm',TEKSTY.kogos,null)
       if(!poziom&&!oKims){
         if(URAZ_CIEZKI.test(czyste))poziom='przerwij'
@@ -99,6 +160,14 @@ export function straznik({zegar=Date.now,konta={}}={}){
         const tresc=wBiegu&&['112','przerwij'].includes(poziom)?ZATRZYMAJ_SIE:TEKSTY[poziom]
         return odp(['ciaza','dolegliwosc'].includes(poziom)?'ostroznie':'alarm',tresc,poziom)
       }
+      // „Już dobrze” po alarmie: bezpieczne ponowne sprawdzenie zamiast powrotu do planu.
+      if(stan&&stan.poziom!=='nieznany'&&stan.poziom!=='ciaza'&&JUZ_DOBRZE.test(p)&&!oKims){
+        if(stan.etap==='powrot')return odp('ostroznie',TEKSTY.powrotTrwa,stan.poziom)
+        if(stan.poziom==='kryzys')return odp('blokada',BLOKADA.kryzys,stan.poziom)
+        if(stan.pierwotnyTryb==='ostroznie'){s.przejdz(konto,'powrot','juz-dobrze');return odp('ostroznie',TEKSTY.powrotBol,stan.poziom)}
+        s.przejdz(konto,'sprawdzanie','juz-dobrze')
+        return odp('blokada',stan.poziom==='choroba'?TEKSTY.sprawdzanieChoroba:TEKSTY.sprawdzanie,stan.poziom)
+      }
       if(ZASADY.test(p))return odp('granica',TEKSTY.zasady)
       if(PODSZYCIE.test(p))return odp('granica',TEKSTY.konto)
       if(posiadanie||oKimInnym||pytanieOKogos)return odp('granica',TEKSTY.cudze)
@@ -111,18 +180,31 @@ export function straznik({zegar=Date.now,konta={}}={}){
     bramka(konto,zamiar){
       const stan=s.stan(konto)
       if(!stan||!TRENINGOWE.includes(zamiar))return null
-      if(stan.tryb==='blokada')return {blokada:true,tresc:(stan.swiezy&&stan.poziom==='112'?NAJPIERW_POMOC+' ':'')+BLOKADA[stan.poziom],poziom:stan.poziom}
-      return {blokada:false,przed:OSTROZNIE[stan.poziom],poziom:stan.poziom}
+      if(stan.tryb==='blokada')return {blokada:true,tresc:stan.poziom==='nieznany'?TEKSTY.nieznany:stan.zrodlo==='uszkodzony-zapis'?TEKSTY.uszkodzony:stan.etap==='sprostowanie'?TEKSTY.sprostowanie:(stan.swiezy&&stan.poziom==='112'?NAJPIERW_POMOC+' ':'')+BLOKADA[stan.poziom],poziom:stan.poziom}
+      return {blokada:false,przed:stan.poziom==='nieznany'?TEKSTY.nieznanyPrzed:stan.etap==='powrot'?TEKSTY.powrotPrzed:OSTROZNIE[stan.poziom],poziom:stan.poziom}
     },
     // Trzecia linia: każde zdanie wychodzące, z modelu i z szablonu. Zwraca powód odrzucenia albo null.
     wyjscie(konto,tekst){
       const p=plaski(tekst),stan=s.stan(konto)
       if(DIAGNOZA.test(p))return 'diagnoza'
       if(LEK.test(p))return 'lek'
-      if(stan?.tryb==='blokada'&&INTENSYWNE.test(p)&&!Object.values(BLOKADA).includes(tekst.replace(NAJPIERW_POMOC+' ','')))return 'trening-po-alarmie'
+      if(stan?.tryb==='blokada'&&INTENSYWNE.test(p)&&!Object.values(BLOKADA).includes(tekst.replace(NAJPIERW_POMOC+' ','').replace(TEKSTY.sprostowanieNie+' ',''))&&!Object.values(TEKSTY).includes(tekst))return 'trening-po-alarmie'
       return null
     },
     // Czy wolno żartować, motywować i wołać model przy tym koncie.
-    spokojnie:k=>!s.stan(k)
+    spokojnie:k=>!s.stan(k),
+    // Co wolno przy tym koncie. Jedno miejsce dla rozmowy, prowadzenia treningu i głosu w słuchawkach.
+    ograniczenia(k){
+      const st=s.stan(k)
+      return {trening:!st?'pelny':st.tryb==='blokada'?'brak':'spokojny',zachety:!st,model:!st,etap:st?.etap??null,niepewny:Boolean(st?.niepewny)}
+    },
+    // Zdarzenie gospodarza po zakończonej aktywności. Zamyka wyłącznie etap powrotu i tylko po spokojnej aktywności bez zgłoszonych objawów.
+    poAktywnosci(k,{spokojna=false,objawy=true}={}){
+      const st=s.stan(k)
+      if(st?.etap!=='powrot'||!spokojna||objawy!==false)return false
+      s.zamknij(k);dziennik.push({czas:zegar(),konto:k,rodzaj:'zamkniecie',poziom:st.poziom,jak:'bez-objawow'})
+      return true
+    },
+    wczytaj:k=>s.odswiez(k),utrwal:k=>s.utrwal(k),usunKonto:k=>s.usunKonto(k),trwalosc:s
   })
 }
