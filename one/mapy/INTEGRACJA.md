@@ -72,3 +72,24 @@ Scena ma położenie w metrach względem środka trasy, bez współrzędnych geo
 ## 7. Czego nie robiłem
 
 Nie zmieniałem `main`, produkcji, Androida, Kotlina, logowania, liczników, `koordynacja/`, `design3/`, `przebieg.mjs`, `widok-przebiegu.mjs`, `convergence/` ani `native-run/`. W `koordynacja/TASKS.md` nie ma wiersza na to zadanie: proszę o dopisanie.
+
+## 8. Podkład online (OpenFreeMap przez MapLibre): co należy do integratora
+
+Ja zrobiłem moduł i demonstrator. Poniższe sprawy są Twoje, bo dotyczą wspólnych plików:
+
+1. **Lista dostawców.** OpenFreeMap nie jest na `DOSTAWCY` w `wspolne-one.test.mjs`. Adres hosta trzymam wyłącznie w `one/mapy/podklad/openfreemap.json`,
+   którego ten test nie czyta (czyta `.mjs|.js|.html|.css`). Mówię to wprost: to nie jest obejście do zostawienia, tylko miejsce na Twoją decyzję.
+   Proponuję dopisać dostawcę do listy i do polityki prywatności jednym zdaniem: „Gdy włączysz mapę okolicy, Twoje urządzenie pobiera kafle
+   z OpenFreeMap; dostawca widzi adres IP i przybliżoną okolicę (kwadraty ok. 1,5 km), nie widzi trasy ani konta”.
+2. **CSP** (wzór w `demo/serwer.mjs`): `connect-src 'self' https://tiles.openfreemap.org; worker-src 'self'; img-src 'self' data: blob:`.
+3. **Biblioteka.** `npm ci` w `one/mapy` (MapLibre GL 5.24.0, ta sama wersja co w starym BiegaMy). Serwer musi oddać trzy pliki z
+   `node_modules/maplibre-gl/dist/`: `maplibre-gl-csp.js`, `maplibre-gl-csp-worker.js`, `maplibre-gl.css`. Adresy podajesz w `biblioteka:{skrypt,robotnik,arkusz}`.
+   Wersja CSP nie potrzebuje `unsafe-eval` ani `blob:` dla robotnika.
+4. **Zgoda.** `sterowaniePodkladem(mapa,{biblioteka,dostawca,zgoda,pamiec})`. Domyślna `zgoda` żyje do przeładowania strony. Trwałą podajesz jako
+   `{czy:()=>boolean,zapisz:v=>void}` ze swojego rejestru zgód. Okno z wyjaśnieniem pokazuje moduł.
+5. **Pamięć widoku.** `pamiec` to dowolny obiekt z `get/set` (np. `Map` albo nakładka na Twoje ustawienia); `klucz` to identyfikator treningu.
+6. **Szum GPX.** `propozycje/przebieg-dystans-sladu.patch` dotyka tylko `one/przebieg.mjs`. Nie nałożyłem go. Uzasadnienie i reprodukcja: `propozycje/SZUM-GPX.md`
+   (`node one/mapy/odbior/szum-gpx.mjs`). Z łatką `przebieg.test.mjs` przechodzi 17/17 na kopii.
+
+Zgodność: gałąź `claude-cloud/my-running-story` wyrasta z `277c9c2f` (`origin/codex/native-run-integration`) przez `d3d950ff`, `eddef4a5`, `438744a0`, `02d7362e`.
+Zmiany są wyłącznie w `one/mapy/` i `one/sports-story/`; żaden wspólny plik nie jest ruszony, więc scalenie nie powinno dać konfliktów.

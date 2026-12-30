@@ -19,7 +19,7 @@ Wszystko działa w przeglądarce, na danych zmyślonych. Moduł niczego nie pobi
 | `mapy.test.mjs` | 17 testów | |
 | `odbior/kalkulator.py` | niezależny kalkulator w Pythonie | |
 | `odbior/przegladarka.mjs` | odbiór w Chromium i galeria | |
-| `galeria/` | 16 zrzutów: telefon i komputer, oba motywy | |
+| `galeria/` | `przed/` (16 zrzutów pierwszej dostawy), `po/`, `style/`, plansze przed/po | |
 
 ## Uruchomienie
 
@@ -72,3 +72,29 @@ Stan przy przekazaniu, wszystko na danych zmyślonych:
 Granice i rzeczy niesprawdzone: `PROBLEMY.md`.
 
 Dokumenty: `ROZPOZNANIE.md` (macierz, stare BiegaMy a One, biblioteki i źródła map), `INTEGRACJA.md` (dla Klaudiusza I), `PROBLEMY.md` (nierozwiązane).
+
+## Dogrywka: podkład online i styl BiegaMy Map Signature
+
+Decyzja Dyrektora: podkład OpenFreeMap przez MapLibre, dwa tryby, domyślnie prywatny.
+
+| Wariant | Co widać | Połączenia |
+|---|---|---|
+| Prywatna (domyślna) | sama trasa na siatce | żadne; biblioteka map nie jest nawet pobierana |
+| BiegaMy Night | grafit, ciemnoszare drogi, stonowana zieleń, głęboki niebieski wód, jasne nazwy ulic | kafle i fonty od dostawcy, po zgodzie |
+| BiegaMy Day | jasne naturalne tło, wyraźne drogi i ścieżki, ciemny obrys trasy | jak wyżej |
+| BiegaMy Minimal | tylko geometria terenu, bez etykiet; do kart i prezentacji | jak wyżej, bez fontów |
+
+Nowe pliki: `podklad.mjs` (style, zgoda, tło MapLibre, przełącznik), `podklad/openfreemap.json` (jedyny plik z adresem dostawcy),
+`package.json` (MapLibre GL 5.24.0, BSD-3; `npm ci` w `one/mapy`), `odbior/galeria-stylow.mjs`, `odbior/szum-gpx.mjs`, `propozycje/`.
+
+Trasa: adaptacyjna grubość 3,4–7 px, jasna poświata i ciemny obrys, strzałki kierunku, start i meta, kilometry, okrążenia, postoje,
+kolor według tempa, tętna, wysokości, nachylenia albo odcinków (praca i przerwa), legenda z jednostkami, luki GPS przerywane.
+Skale są jednobarwne od jasnego do ciemnego (nachylenie: dwie barwy z szarym środkiem), więc czyta je też osoba nierozróżniająca kolorów;
+odcinki pracy różnią się od przerw także grubością i kolejnością rysowania.
+
+Sterowanie: dotknięcie trasy pokazuje dane miejsca (przy wielu przejściach kolejne dotknięcia przechodzą po nich), wykres i mapa wskazują to samo
+w obie strony, pełny ekran (przycisk, `f`, Escape), powrót do całej trasy, warstwy, uszczypnięcie, podwójne dotknięcie, bezwład. Na dotyku
+przyciski są na dole, w zasięgu kciuka. Wybrany styl i widok wracają po powrocie do treningu (`pamiec`, `klucz`).
+
+Galeria: `galeria/style/` (osiem scen × cztery warianty, komputer i telefon, prawdziwe kafle pobrane w chwili zrzutu),
+`galeria/przed/` i `galeria/po/` oraz plansze `galeria/przed-po-*.png`. Raport: `PRYWATNOSC-WYDAJNOSC.md`. Szum GPX: `propozycje/SZUM-GPX.md`.

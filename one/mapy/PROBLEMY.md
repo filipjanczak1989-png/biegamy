@@ -32,3 +32,12 @@
 19. `przebieg.mjs`: `kilometry()` potrafi oddać ostatni „niepełny” kilometr o długości poniżej metra. Odfiltrowuję odcinki krótsze niż 10 m.
 20. `widok-przebiegu.mjs`: kształt trasy rysuje jedną linię przez luki.
 21. `inwentaryzacja.test.mjs` nie przechodzi już na bazie, z powodu `native-run/` (opisane w `NATIVE-RUN.md`).
+
+## Po dogrywce (podkład online, Map Signature)
+
+- OpenFreeMap nie jest na liście dostawców One ani w polityce prywatności: decyzja i wpis należą do integratora (`INTEGRACJA.md`, punkt 8).
+- Płynność podkładu na słabym telefonie niezmierzona (WebGL programowy w środowisku). Do sprawdzenia na fizycznym urządzeniu.
+- OpenFreeMap to usługa darmowa bez umowy o dostępności. Gdy nie odpowiada, mapa wraca do trybu prywatnego; nic więcej nie gwarantuję.
+- Trasy w galerii są zmyślone i nie idą po prawdziwych drogach, więc galeria pokazuje styl, a nie dopasowanie śladu do ulic.
+- Zawyżanie dystansu GPX przy szumie: przyczyna i poprawka opisane, łatka nienałożona (cudzy plik).
+- Nazwy na mapie pochodzą z danych OpenStreetMap w języku lokalnym; nie tłumaczę ich.
