@@ -1,0 +1,32 @@
+✔ (1) zdanie: kto co zrobił, czas teraźniejszy (bez płci), od najnowszej zmiany, najwyżej trzy osoby (6.173839ms)
+✔ (2) zdania nie ma: bez zmian, same zmiany trenera, cofnięte, starsze niż 48 h, z przyszłości, nieznany rodzaj, śmieci na wejściu (0.682026ms)
+✔ (3) tekst z bazy nie rozsadza zdania: długość, znaki sterujące, zła data; dzień tygodnia z samej daty (1.239507ms)
+✔ (4) licznik na kartę: zmiany niecofnięte, nie trenera, z 48 h; ta sama reguła w panelu trenera (0.873582ms)
+✔ (5) pigułka na karcie: tylko przy zmianach, otwiera kalendarz zawodnika na liście zmian, identyfikator przez dataset (0.505854ms)
+✔ (6) brief: zdanie dopisuje kod po wygenerowaniu, błąd go nie wywraca; panel pokazuje je jako tekst (0.532373ms)
+✔ (1) treść powiadomienia: imię, miejsce, poziom, bez diagnozy (0.942675ms)
+✔ (2) migracja ma te same etykiety miejsc i poziomów co moduł (0.318895ms)
+✔ (3) moduł zgadza się z sb.js (miejsca i dopełniacze) (0.421589ms)
+✔ (4) migracja: trigger AFTER INSERT na injuries, definer, połknięty wyjątek, bez granta (0.305496ms)
+✔ (5) migracja nie kopiuje notatki zawodnika ani niczego poza imieniem, miejscem i poziomem (0.136753ms)
+✔ (6) wycofanie usuwa trigger i funkcję i nic więcej (0.192186ms)
+✔ (7) send-push zna typ bol_zgloszony: własny tytuł, panel trenera, bez ciszy nocnej (0.168391ms)
+✔ (8) wybór najgorszego zgłoszenia: wyższy poziom, potem nowsze, bez zamkniętych (0.213158ms)
+✔ (9) brief: ból poziomu 2 i 3 trafia do pilnych, poziomu 1 do uwagi, nawet gdy model go pominął (0.884649ms)
+✔ (10) brief: bez duplikatów; ostrzeżenie o bólu poziomu 2 awansuje do pilnych (0.309922ms)
+✔ (11) brief: bez bólu brief się nie zmienia, zły brief przechodzi bez wyjątku (0.212537ms)
+✔ (12) priorytet raportu: poziom 3 = czerwony, 2 = co najmniej żółty, model nie obniży (0.184135ms)
+✔ (13) sekcja promptu raportu: bez diagnozy, pusta bez zgłoszenia (0.176312ms)
+✔ (14) brief EF: import, zapytanie o injuries, pole bol_aktywny, dopisanie po walidacji nazw (0.146028ms)
+✔ (15) raport EF: injuries tylko dla tego zawodnika, sekcja w prompcie, priorytet po odczycie z modelu (0.149903ms)
+✔ (16) panel trenera: sprawdzenie co minutę razem z wiadomościami, toast i odświeżenie listy (0.643819ms)
+✔ (17) żaden nowy tekst dla użytkownika nie zawiera "AI" (0.242221ms)
+✔ (18) brief: ból poziomu 1 u kogoś, kto już jest w briefie, nie dubluje wpisu (0.228901ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.619456

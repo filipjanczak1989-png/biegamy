@@ -1,5 +1,7 @@
 # Nothing Left Behind II · decyzja dla Filipa i Kasi
 
+**RC XIV · [Rejestr dla Klaudiusza I](RC14.md)** — 285 kontroli, w tym 17 nowych pod filtrem XIV-. Dwie regresje dotyczą rozkładu tygodni i nowych zgłoszeń bólu. TOP 30 i pierwotne wyniki poniżej opisują stan sprzed tego dodatku.
+
 **NIE — zachowajcie pierwsze BiegaMy.** One może służyć do prób na danych przykładowych. Pełne przejście blokują nieuzgodnione rozliczenia historycznej akcji oraz brak ciągłości części danych. Nie jest to werdykt całej Bety.
 
 [Macierz do otwarcia w przeglądarce](index.html) · [CSV](funkcje.csv) · [TOP 30](TOP30.md) · [Migracja](MIGRACJA.md) · [Raport automatyczny](run/RAPORT.md) · [Księga etapów](run/trust/summary.json)
@@ -18,7 +20,7 @@
 4. Zdecydować, czy wystarczy archiwum radia, gry, prywatnych załączników i własnych przepisów. Nie odtwarzać automatycznie zgód ani moderatorów. Nie wyłączać dotychczasowych kanałów powiadomień na podstawie pracy lokalnej skrzynki.
 5. W One warto sprawdzić kalkulator, odcinki OCR, czytelne rozstrzyganie wpisów, przywracanie sprzętu, osobne zgody i korektę wyniku. Fizyczny zegarek, telefon, wysyłka push, prawdziwe usługi i płatności nie były testowane.
 
-## Metoda
+## Metoda wcześniejszego odbioru 268 kontroli
 
 161 dotychczasowych ID + 35 rozszerzeń + 8 rozliczeń + 20 prób A + 30 pól H + 14 zasad B = 268 kontroli. Pojedyncze zachowanie może być w kilku kontrolach. Bez procentu kompletności. 95 laboratoryjnych, 71 częściowych, 43 nieweryfikowalne, 41 braków transferu, 13 wierszy regresji (w tym powiązane salda), 3 świadome zastąpienia, 1 przewaga, 1 pełna zgodność w wąskim zadaniu. Brak potwierdzonego przypadku funkcji dostępnej wyłącznie na innej gałęzi. Nie przeszukano całej historii wszystkich gałęzi. Warsztat trenera pozostaje wyłącznie w macierzy ogólnej.
 

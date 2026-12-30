@@ -1,0 +1,38 @@
+✔ zgłoszenie od wpisu do ustąpienia: wersje, historia, stary ekran i granice pól (1143.673714ms)
+✔ trener dowiaduje się w One: licznik, sygnał w Zespole, treść na ekranie osoby i potwierdzenie przeczytania (626.321429ms)
+✔ granice: bez pokazania, bez zakresu, po cofnięciu, u innego trenera i u innego zawodnika nie ma nic (734.566611ms)
+✔ bez zatwierdzonego tekstu zgody zgłoszenia są zamknięte: nie ma ich na ekranie zgód, nie da się ich zapisać ani dać trenerowi (407.53497ms)
+✔ z zatwierdzonym rozdziałem: osobna zgoda otwiera zapis, a jej cofnięcie usuwa wszystkie zgłoszenia i wygasza zakres trenera (540.626953ms)
+✔ cel tygodnia: właściciel profilu, wersja ekranu, powtórka, granice i brak historii u trenera (1302.309295ms)
+✔ kto odszedł, ma po powrocie swój cel, choć w międzyczasie serwer przy starcie zapisał wszystkich od nowa (515.308048ms)
+✔ cel tygodnia: zmiana od poniedziałku w Polsce nie ocenia na nowo wcześniejszych tygodni, także w Heritage (649.98022ms)
+✔ zapis celu: uszkodzona historia zatrzymuje start, a cele czyta tylko sesja zawodnika (657.482185ms)
+✔ cel w profilu próbnym obowiązuje wstecz do pierwszej zmiany, a lista tygodni ma swoje cele i granicę (0.36207ms)
+✔ dwa treningi jednego dnia, plik i wpis ręczny: po zmianie trenera zawodnik widzi przy obu ten sam rodzaj co przedtem (528.827367ms)
+✔ plany od poprzedniego trenera: zawodnik ma wszystkie, nowy trener żadnego, wykonanie nie miesza numerów (524.234312ms)
+✔ ustalenie: ten sam trening z ręki jest w dzienniku, a ze Stravy tylko w historii, i wiadomo co znika (1824.356836ms)
+✔ rodzaj biegu przechodzi razem z biegiem, a poprawka w One zaczyna się od wersji zero (1492.560213ms)
+✔ wariant prywatny: Strava liczy się osobie tak jak wpis z ręki, a trener jej nie widzi także po zgodzie (3202.678131ms)
+✔ pominięte pola: wiadomo ile i które przepadną na zawsze, bez jednego słowa treści (2232.20554ms)
+✔ zamek: prawdziwej paczki porównanie nie otworzy bez zgody dyrektora (1190.755691ms)
+✔ S28 i rozliczenie: dwa biegi o tej samej nazwie i dniu w dwóch miastach to dwa cele, a zgubiony cel zatrzymuje przejście (1543.930197ms)
+✔ RC2-07: nagranie, zdjęcie i cofnięta wiadomość są opisane po ludzku, a zwykły tekst zostaje co do znaku (1427.508496ms)
+✔ Kalendarz zespołu i zestawienie: te same liczby co u osoby, brak zgody bez liczb, tylko trener (883.541609ms)
+✔ Sezon zapisuje się w całości albo wcale, z celem każdego tygodnia, i widzi go zawodnik (403.120801ms)
+✔ Trendy, rekordy i kolejne wykonania jednostki: liczby, źródła i granice zgody (419.467415ms)
+✔ Kalendarz do pliku: całe dni, znaki specjalne i linie do 75 bajtów (0.878098ms)
+✔ Trening do pliku FIT: powtórzenia bez przerwy po ostatnim, cele i za długi trening (4.812994ms)
+✔ Wynik wpisany z ręki: setne, minuty i godziny (0.35565ms)
+✔ Wiesław odpowiada trenerowi o zespole z zestawienia One i nie zna osób bez zgody (618.301527ms)
+✔ Dwóch trenerów naraz: jedna zmiana wchodzi, druga dostaje konflikt, a przejście roku nie gubi dnia (405.598851ms)
+✔ Zmiana czasu: kopia tygodnia przez 28 marca trzyma dni tygodnia (369.857691ms)
+✔ Trendy, rekordy i wykonania jednostki: obca osoba i trener bez zgody dostają odmowę, zanim serwer spojrzy na treść (389.640118ms)
+✔ Połowa planu liczy tylko dni, które minęły, a czasy z World widzi wyłącznie właściciel (413.607739ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20366.083693

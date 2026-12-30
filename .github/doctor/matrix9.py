@@ -158,6 +158,29 @@ for n in [5,6,8,10,11,12,4,7,21,22,3,2,9,13,15,17,18,26,29]:
     top.append((id,*fix[id]))
 assert len(set(i for i,_,_ in top))==30
 rank={id:(j,p,c) for j,(id,p,c) in enumerate(top,1)}
+# RC XIV. Pierwotne dowody pozostają na 3f5d9efa.
+for n,(task,old,status,proof,detail) in enumerate([
+ ('Licznik na karcie za 48 godzin','trener.html:3241,3303','brak','old14 goals14','Po przesunięciu przez zawodniczkę wpis jest w historii, w panelu brak licznika.'),
+ ('Odszukać zmianę konkretnej jednostki','trener.html:3303','obecna','goals14','Plan i wykonanie → jednostka → Historia zmian. Przesunięcie 24 na 25 XII.'),
+ ('Otworzyć ankietę startową z karty','trener.html:3433','brak','coach14 coverage6','Strona ankiety pozostaje w pierwszej aplikacji. Brak przypięcia w karcie One.'),
+ ('Ponownie użyć wytycznych generatora','trener.html:1389,1641','działa częściowo','coach14 scope.json','Warsztat planów → Ułóż szkic generatorem. Są parametry, brak trwałego briefu osoby.'),
+ ('Redagować i udostępnić raport AI','trener.html:6031,6082,6117','brak','coach14 coverage6','Raport sezonu nie ma ścieżki redakcji, wysyłki i cofnięcia dawnego raportu AI.'),
+ ('Nagrać głosówkę w rozmowie','trener.html:5411','brak','coach14','Rozmowy → osoba. Tekst i zdjęcie, bez nagrywania wiadomości.'),
+ ('Odtworzyć dawną głosówkę','trener.html:5441','działa częściowo','access coach14','Zachowana informacja i czas, brak odtwarzania dźwięku w One.'),
+ ('Dotrzeć do udostępnionego zgłoszenia bólu','trener.html:3227','ukryta warunkowo','live14 suite14','Przycisk pojawia się po udostępnieniu i przeładowaniu. Wymaga zakresu i danych.'),
+ ('Zobaczyć nowe zgłoszenie bez F5','trener.html:4400,4482','regresja','live14 old14','Po 65 s brak odczytu noweBole. Serwer i odświeżony pulpit pokazują 1.'),
+ ('Zachować prywatne notatki w migracji','trener.html:7644','działa częściowo','goals14 coverage6','Dawna notatka pominięta. Nowa notatka One przetrwała dwie dogrywki bez duplikacji.'),
+ ('Zachować relację i cofnięcie zgody','prosby_trenera','wyłącznie laboratoryjnie','goals14','Przyjęta relacja działa. Bez potwierdzenia stan czeka. Dogrywka nie przywraca dostępu.'),
+ ('Dograć historię przy istniejących celach','kontrola One','wyłącznie laboratoryjnie','goals14','Osobny cel zawodniczki i tablica czterech tygodni zachowane.'),
+ ('Eksportować cele oraz kolejność','kontrola One','wyłącznie laboratoryjnie','goals14','Dwie osoby z tą samą średnią i różną kolejnością. Eksport sekcji danych zachowuje wartości przed edycją.'),
+ ('Odtworzyć cele z kopii serwera','kontrola One','wyłącznie laboratoryjnie','goals14','Odtworzenie pięciu baz z potwierdzeniem rejestru. Kontrola identyfikatorów i zerowego tygodnia.'),
+ ('Aktualizować bazy z 1.4.0','kontrola One','wyłącznie laboratoryjnie','goals14','Uruchomienie 1.4.2 na syntetycznych bazach 1.4.0 i restart, cele zachowane.'),
+ ('Zmienić tylko nazwę bloku sezonu','kontrola One','regresja','live14 goals14','Znikają cele poszczególnych tygodni, pozostaje średnia 26500 m. Po restarcie i w eksporcie nadal brak listy.'),
+ ('Jawnie zastąpić cały blok','kontrola One','wyłącznie laboratoryjnie','goals14','Nowa lista trwała po restarcie. Zakaz dla zawodnika i konflikt starej wersji.')],1):
+    add(f'XIV-{n:02}',task,proof,detail,status,'K1',old)
+setrow('T09','coach14 scope.json','Parametry szkicu w warsztacie, brak przeniesienia klaudiusz_brief. Nie sprawdzono całego dawnego ekranu.')
+setrow('CM1','coach14 access','Metadane nagrania, brak nowej głosówki i odtwarzania historycznego pliku.')
+
 cols=['ID','Czynność / ślad źródłowy','Pierwsze','Ocena','Zakres dowodu One 1.4.2','Dowód','Proponowany właściciel','TOP','Priorytet','Warunek']
 data=[]
 for id,(task,old,grade,detail,proof,owner) in rows.items():
@@ -183,8 +206,8 @@ page="""<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewpor
 <title>Przejście na One · 1.4.2</title>
 <style>body{margin:2%;color:#152734;background:#f6f7fa;font:16px/1.45 system-ui}header{background:#142333;color:white;padding:22px;border-left:7px solid #ff7b32}h1{margin:0;font-size:26px}code{overflow-wrap:anywhere}input,select,button{padding:10px;font:inherit;max-width:100%}nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}main{overflow:auto;max-height:68vh}table{border-collapse:collapse;min-width:1210px;font-size:14px}td,th{padding:10px;vertical-align:top;text-align:left}th{position:sticky;top:0;background:#20384b;color:white}td:nth-child(4){font-weight:bold;color:#8a340c}td:nth-child(2){min-width:190px}td:nth-child(5){min-width:260px}tr:nth-child(odd){background:white}a{color:#075695}tr:hover{background:#fff2dc}</style>
 <header>RELEASE DOCTOR · KANDYDAT DO PRÓB · BLOCK<h1>Co zostaje w pierwszym BiegaMy?</h1><code>"""+sha+"""</code></header>
-<p>„Brak” przy H lub B oznacza wyłączenie z migracji. Laboratorium obejmuje tylko opisaną próbę. W kolumnie Pierwsze „kod” oznacza ślad źródłowy, ? brak potwierdzenia. Wiersze W i D sprawdzają nawigację. Liczba kontroli nie jest liczbą niezależnych funkcji. <a href="funkcje.csv">CSV</a> · <a href="MIGRACJA.md">Rozliczenie</a></p>
-<nav><input id="q" aria-label="Szukaj" placeholder="np. sprzęt, zgoda, D5"><select aria-label="Ocena" id="s"><option value="">Każda ocena</option>"""+''.join(f'<option value="{k}">{k} ({v})</option>' for k,v in counts.items())+"""</select><label><input id="top" type="checkbox"> TOP 30</label><button id="reset">Wyczyść</button><output aria-live="polite"></output></nav>
+<p>„Brak” przy H lub B oznacza wyłączenie z migracji. Laboratorium obejmuje tylko opisaną próbę. W kolumnie Pierwsze „kod” oznacza ślad źródłowy, ? brak potwierdzenia. Wiersze W i D sprawdzają nawigację. Liczba kontroli nie jest liczbą niezależnych funkcji. <a href="RC14.md">RC XIV · rejestr</a> · <a href="funkcje.csv">CSV</a> · <a href="MIGRACJA.md">Rozliczenie</a></p>
+<nav><input id="q" aria-label="Szukaj" placeholder="np. sprzęt, zgoda, D5"><select aria-label="Ocena" id="s"><option value="">Każda ocena</option>"""+''.join(f'<option value="{k}">{k} ({v})</option>' for k,v in counts.items())+"""</select><label><input id="top" type="checkbox"> TOP 30 sprzed RC XIV</label><button id="reset">Wyczyść</button><output aria-live="polite"></output></nav>
 <main><table><thead><tr>"""+''.join('<th>'+v+'</th>' for v in cols)+"""</tr></thead><tbody>"""+''.join(row(x) for x in sorted(data,key=lambda x:x[7] or 999))+"""</tbody></table></main>
 <script>
 const find=s=>document.querySelector(s),q=find('#q'),s=find('#s'),t=find('#top'),r=[...document.querySelectorAll('tbody tr')];

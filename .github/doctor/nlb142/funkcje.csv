@@ -24,7 +24,7 @@ T05;kalendarz.html:1290–1348 powiązanie ćwiczenia;kod;nieweryfikowalna;Poprz
 T06;js/plan-prosby.mjs:67 otwarty wniosek;kod;działa częściowo;Ograniczenie ciągłości. plan_prosby — otwarte prośby zamyka trener w starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;K1;;;
 T07;js/plan-zmiany.mjs ustalenie kto przełożył;kod;działa częściowo;Ograniczenie ciągłości. plan_zmiany — wcześniejsze wersje planu. Przechodzi wersja obowiązująca. Bieżąca obsługa poza oceną.;coverage6;K3;;;
 T08;trener.html:7468 prywatne tagi i uwagi;kod;działa częściowo;Ograniczenie ciągłości. coach_athlete_notes — prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych. Bieżąca obsługa poza oceną.;coverage6;K1;;;
-T09;trener.html tp-screens-input oraz tp-coach-note;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+T09;trener.html tp-screens-input oraz tp-coach-note;kod;działa częściowo;Parametry szkicu w warsztacie, brak przeniesienia klaudiusz_brief. Nie sprawdzono całego dawnego ekranu.;coach14 scope.json;K3;;;
 T10;zawodnik.html komunikacja po treningu;kod;wyłącznie laboratoryjnie;Ocena i odpowiedź przy GPX i FIT, wycofanie zgody i przywrócenie.;sport;K3;;;
 T11;ankieta.html, wellness, injuries;kod;działa częściowo;Wyłączenie urazów i ankiety z migracji do czasu zgody.;coverage6;K1;;;
 T12;profil.html:2283 moderator usuwa wpis;kod;wyłącznie laboratoryjnie;Zgłoszenie i moderacja, cofnięcie przydziału, kontrola wersji.;extra;K1;;;
@@ -96,7 +96,7 @@ CN5;trener.html:7464 prywatny tag Życie;kod;nieweryfikowalna;Poprzedni zakres b
 CN6;trener.html:7464 prywatny tag Strategia;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
 CN7;trener.html:7676–7681,7970–7998 lista 20, najpierw aktywne, termin zdarzenia, zamknięcie i ponowne otwarcie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1 i K3;;;
 CN8;prywatne coach_athlete_notes poza migracją;kod;działa częściowo;Ograniczenie ciągłości. coach_athlete_notes — prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych. Bieżąca obsługa poza oceną.;coverage6;K1;;;
-CM1;trener.html:5407–5451 i zawodnik.html:4408–4418,13211–13276 nagranie obu stron, format zależy od urządzenia, odczyt z prywatnego magazynu;kod;działa częściowo;Tekst, zdjęcia i blokada rozmowy. Opis dawnej głosówki nie potwierdza odtworzenia.;access extra;A2 i K1;;;
+CM1;trener.html:5407–5451 i zawodnik.html:4408–4418,13211–13276 nagranie obu stron, format zależy od urządzenia, odczyt z prywatnego magazynu;kod;działa częściowo;Metadane nagrania, brak nowej głosówki i odtwarzania historycznego pliku.;coach14 access;A2 i K1;;;
 CM2;trener.html:5454–5476,6592 wiele zdjęć, osobne ścieżki, GIF :5374;kod;działa częściowo;Tekst, zdjęcia i blokada rozmowy. Opis dawnej głosówki nie potwierdza odtworzenia.;access extra;A2 i K1;;;
 CP1;trener.html:2578–2604 ruchome okna 7/30/90 od chwili odczytu;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
 CP2;trener.html:2578 najlepsze tempo = minimum z 30 dni, średnie arytmetyczne po wpisach mających tempo. Filtr biegania jest przy km, nie przy tej liście;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
@@ -267,3 +267,20 @@ B11;Otworzyć dawną dyskusję w radiu;mapa źródła;brak;radio_comments • ra
 B12;Odzyskać przepis własny;mapa źródła;brak;przepisy_reczne • przepisy działają dalej w starej aplikacji;scope.json;K1;;;
 B13;Przejrzeć powiadomienia sprzed migracji;mapa źródła;brak;notifications • powiadomienia starej aplikacji;scope.json;K1;;;
 B14;Zachować subskrypcję telefonu;mapa źródła;brak;push_subscriptions • adresy powiadomień działają tylko w starej aplikacji;scope.json;K1;;;
+XIV-01;Licznik na karcie za 48 godzin;trener.html:3241,3303;brak;Po przesunięciu przez zawodniczkę wpis jest w historii, w panelu brak licznika.;old14 goals14;K1;;;
+XIV-02;Odszukać zmianę konkretnej jednostki;trener.html:3303;obecna;Plan i wykonanie → jednostka → Historia zmian. Przesunięcie 24 na 25 XII.;goals14;K1;;;
+XIV-03;Otworzyć ankietę startową z karty;trener.html:3433;brak;Strona ankiety pozostaje w pierwszej aplikacji. Brak przypięcia w karcie One.;coach14 coverage6;K1;;;
+XIV-04;Ponownie użyć wytycznych generatora;trener.html:1389,1641;działa częściowo;Warsztat planów → Ułóż szkic generatorem. Są parametry, brak trwałego briefu osoby.;coach14 scope.json;K1;;;
+XIV-05;Redagować i udostępnić raport AI;trener.html:6031,6082,6117;brak;Raport sezonu nie ma ścieżki redakcji, wysyłki i cofnięcia dawnego raportu AI.;coach14 coverage6;K1;;;
+XIV-06;Nagrać głosówkę w rozmowie;trener.html:5411;brak;Rozmowy → osoba. Tekst i zdjęcie, bez nagrywania wiadomości.;coach14;K1;;;
+XIV-07;Odtworzyć dawną głosówkę;trener.html:5441;działa częściowo;Zachowana informacja i czas, brak odtwarzania dźwięku w One.;access coach14;K1;;;
+XIV-08;Dotrzeć do udostępnionego zgłoszenia bólu;trener.html:3227;ukryta warunkowo;Przycisk pojawia się po udostępnieniu i przeładowaniu. Wymaga zakresu i danych.;live14 suite14;K1;;;
+XIV-09;Zobaczyć nowe zgłoszenie bez F5;trener.html:4400,4482;regresja;Po 65 s brak odczytu noweBole. Serwer i odświeżony pulpit pokazują 1.;live14 old14;K1;;;
+XIV-10;Zachować prywatne notatki w migracji;trener.html:7644;działa częściowo;Dawna notatka pominięta. Nowa notatka One przetrwała dwie dogrywki bez duplikacji.;goals14 coverage6;K1;;;
+XIV-11;Zachować relację i cofnięcie zgody;prosby_trenera;wyłącznie laboratoryjnie;Przyjęta relacja działa. Bez potwierdzenia stan czeka. Dogrywka nie przywraca dostępu.;goals14;K1;;;
+XIV-12;Dograć historię przy istniejących celach;kontrola One;wyłącznie laboratoryjnie;Osobny cel zawodniczki i tablica czterech tygodni zachowane.;goals14;K1;;;
+XIV-13;Eksportować cele oraz kolejność;kontrola One;wyłącznie laboratoryjnie;Dwie osoby z tą samą średnią i różną kolejnością. Eksport sekcji danych zachowuje wartości przed edycją.;goals14;K1;;;
+XIV-14;Odtworzyć cele z kopii serwera;kontrola One;wyłącznie laboratoryjnie;Odtworzenie pięciu baz z potwierdzeniem rejestru. Kontrola identyfikatorów i zerowego tygodnia.;goals14;K1;;;
+XIV-15;Aktualizować bazy z 1.4.0;kontrola One;wyłącznie laboratoryjnie;Uruchomienie 1.4.2 na syntetycznych bazach 1.4.0 i restart, cele zachowane.;goals14;K1;;;
+XIV-16;Zmienić tylko nazwę bloku sezonu;kontrola One;regresja;Znikają cele poszczególnych tygodni, pozostaje średnia 26500 m. Po restarcie i w eksporcie nadal brak listy.;live14 goals14;K1;;;
+XIV-17;Jawnie zastąpić cały blok;kontrola One;wyłącznie laboratoryjnie;Nowa lista trwała po restarcie. Zakaz dla zawodnika i konflikt starej wersji.;goals14;K1;;;

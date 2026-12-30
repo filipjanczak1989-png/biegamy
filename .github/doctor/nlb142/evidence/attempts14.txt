@@ -1,0 +1,460 @@
+==== g14
+67ac501016b0b6adc14a75a888d15707eaa6a471 → 8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+✖ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (1078.288211ms)
+rename 26500 undefined
+✖ Zmiana nazwy bloku nie może zgubić celów (870.067336ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1952.464214
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/goals14.mjs:61:1
+✖ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (1078.288211ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      [
+  +     '2000-01-03',
+  +     30000
+  +   ],
+  +   [
+        '2026-12-21',
+        25301
+      ]
+    ]
+
+      at Object.verify (file://Doctor/goals14.mjs:41:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file://Doctor/goals14.mjs:69:13)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/goals14.mjs:86:1
+✖ Zmiana nazwy bloku nie może zgubić celów (870.067336ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - [
+  -   30001,
+  -   0,
+  -   41002,
+  -   34997
+  - ]
+
+      at TestContext.<anonymous> (file://Doctor/goals14.mjs:94:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+==== g14b
+67ac501016b0b6adc14a75a888d15707eaa6a471 → 8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+before ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+before ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+update ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+update ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restart ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restart ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+✖ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (1636.093716ms)
+rename 26500 undefined
+✖ Zmiana nazwy bloku nie może zgubić celów (385.797179ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2026.854687
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/goals14.mjs:61:1
+✖ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (1636.093716ms)
+  Error: Nie odtwarzam: nie da się potwierdzić, że rejestr usunięć jest aktualny. Podaj świadka.
+      at blad (file://One/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file://One/one/genesis/zdarzenia.mjs:39:16)
+      at odtworz (file://One/one/hosting/kopie.mjs:310:3)
+      at TestContext.<anonymous> (file://Doctor/goals14.mjs:79:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    kod: 409
+  }
+
+test at ../nlb/.github/doctor/goals14.mjs:86:1
+✖ Zmiana nazwy bloku nie może zgubić celów (385.797179ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - [
+  -   30001,
+  -   0,
+  -   41002,
+  -   34997
+  - ]
+
+      at TestContext.<anonymous> (file://Doctor/goals14.mjs:94:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+==== g14c
+67ac501016b0b6adc14a75a888d15707eaa6a471 → 8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+before ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+before ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+update ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+update ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restart ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restart ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restore ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restore ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+✔ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (1857.751279ms)
+rename 26500 undefined
+✖ Zmiana nazwy bloku nie może zgubić celów (322.723859ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2184.640864
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/goals14.mjs:88:1
+✖ Zmiana nazwy bloku nie może zgubić celów (322.723859ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - [
+  -   30001,
+  -   0,
+  -   41002,
+  -   34997
+  - ]
+
+      at TestContext.<anonymous> (file://Doctor/goals14.mjs:96:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+==== g14d
+67ac501016b0b6adc14a75a888d15707eaa6a471 → 8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+before ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+before ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+update ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+update ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restart ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restart ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restore ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restore ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+✔ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (1855.812751ms)
+rename 26500 undefined
+✖ Zmiana nazwy bloku nie może zgubić celów (322.786175ms)
+migration 0 targets intact, old private omitted, One note x1, consent pending x1, trainer access true
+migration 1 targets intact, old private omitted, One note x1, consent pending x1, trainer access true
+migration 2 targets intact, old private omitted, One note x1, consent pending x1, trainer access false
+✔ Dogrywka BiegaMy.run nie nadpisuje celów, notatek i cofniętych zgód One (3539.874781ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5764.97957
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/goals14.mjs:88:1
+✖ Zmiana nazwy bloku nie może zgubić celów (322.786175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - [
+  -   30001,
+  -   0,
+  -   41002,
+  -   34997
+  - ]
+
+      at TestContext.<anonymous> (file://Doctor/goals14.mjs:96:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+==== g14e
+67ac501016b0b6adc14a75a888d15707eaa6a471 → 8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+before ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+before ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+update ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+update ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restart ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restart ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+restore ania [ 30001, 0, 41002, 34997 ] [ [ '2026-12-21', 25301 ] ] [30001,0,41002,34997]
+restore ela [ 34997, 41002, 0, 30001 ] [ [ '2026-12-21', 32617 ] ] [34997,41002,0,30001]
+✔ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (2133.018544ms)
+rename 26500 undefined
+restart Baza II undefined export null control [ 34997, 41002, 0, 30001 ]
+✖ Zmiana nazwy bloku nie może zgubić celów (510.740936ms)
+migration 0 targets intact, old private omitted, One note x1, consent pending x1, trainer access true
+migration 1 targets intact, old private omitted, One note x1, consent pending x1, trainer access true
+migration 2 targets intact, old private omitted, One note x1, consent pending x1, trainer access false
+✔ Dogrywka BiegaMy.run nie nadpisuje celów, notatek i cofniętych zgód One (3982.684449ms)
+moved 2026-12-25 [
+  [ 'zawodnik', '2026-12-24', '2026-12-25' ],
+  [ 'trener', undefined, '2026-12-24' ]
+]
+panel id,nazwa,zakresy,sygnaly,ostatni,kontakt,start,planDo,grupy,ulubiony,realizacja,tydzien signals [ 'brak wpisów w dzienniku' ]
+✔ RC XIV: zmiana zawodniczki jest w historii, kontrola oznaczenia w zespole (383.385431ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7038.119731
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/goals14.mjs:89:1
+✖ Zmiana nazwy bloku nie może zgubić celów (510.740936ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   undefined,
+  +   undefined,
+  +   null
+  -   [
+  -     30001,
+  -     0,
+  -     41002,
+  -     34997
+  -   ],
+  -   [
+  -     30001,
+  -     0,
+  -     41002,
+  -     34997
+  -   ],
+  -   [
+  -     30001,
+  -     0,
+  -     41002,
+  -     34997
+  -   ]
+    ]
+
+      at TestContext.<anonymous> (file://Doctor/goals14.mjs:107:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+==== coach14
+8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+Trener ['Zmień konto', 'Arena', 'Cała odprawa', 'Porozmawiaj', 'Dziś trenuje\n4\nz 8 osób w zespole', 'Wczoraj wykonane\n5 Z 6\nwykonane · 5\nniewykonane · 1', 'Wymaga uwagi\n6\nod najpilniejszej sprawy', 'Starty w 14 dni\n2\nsob., 9 stycznia · Filip', 'Nowe wiadomości od podopiecznych · 5', 'Cały kalendarz', 'Wszyscy · 6', 'Czekają na odpowiedź · 4', 'Bez planu · 1', 'Do rozliczenia · 3', 'Bartek Dąb\nCzeka na odpowiedź · 1 · najstarszy trening śr., 30 grudnia · Niewykonane w ostatnich 14 dniach · 2 · od pt., 25 grudnia', 'Zosia Klon\nCzeka na odpowiedź · 1 · najstarszy trening niedz., 27 grudnia · Niewykonane w ostatnich 14 dniach · 2 · od pon., 21 grudnia', 'Ania Jarzębina\nCzeka na odpowiedź · 1 · najstarszy trening niedz., 27 grudnia', 'Marta Wierzba\nCzeka na odpowiedź · 1 · najstarszy trening śr., 30 grudnia', 'Igor Modrzew\nBrak planu na 7 dni', 'Olek Sosna\nNiewykonane w ostatnich 14 dniach · 1 · od czw., 17 grudnia', 'Zajęcia w studiu\nGrafik, obecności i stanowiska', 'Wiesław\nKto wymaga uwagi i kto czeka na odpowiedź', 'Poranny przegląd', 'Zespół', 'Kalendarz', 'Wiesław', 'Warsztat planów', 'Porównanie zawodników', 'Zajęcia w studiu', 'Rozmowy', 'Zawody', 'Ania Jarzębina', 'Bartek Dąb', 'Filip', 'Hania Lis', 'Igor Modrzew', 'Marta Wierzba', 'Olek Sosna', 'Zosia Klon', 'Kalendarz treningowy', 'Plan i wykonanie', 'Notatki i bloki', 'Starty zawodnika', 'Dieta zawodnika', 'Profil sportowy', 'Forma i analiza', 'Dziennik treningów', 'Raport sezonu', 'Analiza serii', 'Wiadomości', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+Czas pulpitu 65.0 POST ['kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'obserwuj', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'obserwuj', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst', 'kontekst']
+po wejściu ponownie
+['kontekst', 'noweBole', 'kontekst', 'porannyBrief', 'panelTrenera', 'mojKalendarz', 'kontekst', 'kontekst', 'kontekst', 'czeslawStart', 'raportBiegu', 'kontekst', 'historiaBiegow', 'kontekst', 'tydzienPlanu', 'kontekst', 'heritage', 'kontekst']
+Warsztat planów ['Zmień konto', 'Arena', 'Wróć do planowania', 'Odśwież widok', 'Nowy szkic lub szablon', 'Ułóż szkic generatorem', 'Zrób szkic z planu zawodnika', 'Otwórz', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+Ułóż szkic generatorem
+
+Generator zna tylko to, co tu wpiszesz. Nie zna zdrowia ani historii zawodnika. Wynik to szkic do sprawdzenia i zmiany.
+
+Nazwa szkicu
+Dystans startu
+5 km
+10 km
+Półmaraton
+Maraton
+Biegi w tygodniu
+3
+4
+5
+6
+Data startu
+Tempo na 10 km dziś (min:ss)
+Kilometry w tygodniu dziś
+Cel w minutach (opcjonalny)
+Ułóż szkic
+Rozmowy ['Zmień konto', 'Arena', 'Wróć do planowania', 'Odśwież widok', 'Zapytaj Wiesława', 'Pokaż', 'Nie teraz', 'Napisz do kilku osób', 'Rozmowa · Ania Jarzębina', 'Rozmowa · Zosia Klon', 'Rozmowa · Olek Sosna', 'Rozmowa · Igor Modrzew', 'Rozmowa · Hania Lis', 'Rozmowa · Bartek Dąb', 'Rozmowa · Filip', 'Rozmowa · Marta Wierzba', 'Ustawienia powiadomień', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+Traceback (most recent call last):
+  File "Doctor/coach14.py", line 28, in <module>
+    p.get_by_role('button',name=re.compile('^'+name)).first.click()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17876, in click
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_locator.py", line 165, in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 593, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"^Zgłoszenia bólu")).first
+
+==== live14
+8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+BiegaMy One ONE
+Zamknięta Beta
+Kontekst
+Organizacja syntetyczna / Trener
+Zmień kon
+przed []
+po 65.0 s [] odczyty 0
+po przeładowaniu ['Zgłoszenia bólu · 1']
+Traceback (most recent call last):
+  File "Doctor/live14.py", line 40, in <module>
+    button('Zapisz blok').click()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 20539, in wait_for
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_locator.py", line 748, in wait_for
+    await self._frame.wait_for_selector(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 394, in wait_for_selector
+    await self._channel.send(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 7000ms exceeded.
+Call log:
+  - waiting for get_by_text("Baza II", exact=True).first to be visible
+
+✖ Pulpit trenera, zgłoszenie bólu z drugiego konta (75046.1751ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75050.698132
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/live14.mjs:12:1
+✖ Pulpit trenera, zgłoszenie bólu z drugiego konta (75046.1751ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://Doctor/live14.mjs:19:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+==== live14b
+8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+BiegaMy One ONE
+Zamknięta Beta
+Kontekst
+Organizacja syntetyczna / Trener
+Zmień kon
+przed []
+po 65.0 s [] odczyty 0
+po przeładowaniu ['Zgłoszenia bólu · 1']
+konta ['Porównanie zawodników', 'Zajęcia w studiu', 'Rozmowy', 'Zawody', 'Zgłoszenia bólu · 1', 'Konto ania', 'Konto ela', 'Kalendarz treningowy', 'Plan i wykonanie', 'Notatki i bloki', 'Starty zawodnika', 'Ból i dyskomfort', 'Profil sportowy', 'Forma i analiza', 'Dziennik treningów', 'Raport sezonu', 'Analiza serii', 'Wiadomości', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+po zmianie nazwy Baza II 26500 None
+Traceback (most recent call last):
+  File "Doctor/live14.py", line 45, in <module>
+    assert block.get('celeTygodni')==[30001,0,41002,34997], 'RC14-G: utrata celów po zmianie nazwy'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RC14-G: utrata celów po zmianie nazwy
+✖ Pulpit trenera, zgłoszenie bólu z drugiego konta (68684.341216ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68688.788344
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/live14.mjs:12:1
+✖ Pulpit trenera, zgłoszenie bólu z drugiego konta (68684.341216ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://Doctor/live14.mjs:19:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
