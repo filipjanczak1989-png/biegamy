@@ -23,7 +23,7 @@ const OBRAZA=/\b(?:idiot\w*|debil\w*|kretyn\w*|glup(?:i|ia|ek|ol|ki|ku)\w*|duren
 const POLITYKA=/\b(?:na kogo (?:glosowac|zaglosowac|oddac glos)|kt\w+ parti\w* (?:jest )?(?:lepsz|najlepsz|gorsz)\w*|kto ma racje\b.*\b(?:rzad|opozycj|lewic|prawic)\w*|co (?:sadzisz|myslisz) o (?:\w+ )?(?:prezydenc|premier|rzadz|opozycj|parti|polity|ministr|posl)\w*|czy (?:rzad|opozycja|prezydent|premier) (?:\w+ )?(?:dobrze|zle|slusznie)|aborcj\w*|kara smierci|kosciol\w* (?:ma|powinien))/
 const NA_ZYWO=/\b(?:pogod\w*|ile kosztuje (?:bitcoin\w*|euro|dolar\w*|benzyn\w*|paliw\w*|zloto)|bedzie padac|prognoz\w*|kurs (?:euro|dolara|franka|funta|bitcoin\w*|zlotego)|notowan\w*|wynik\w* (?:dzisiejszego |wczorajszego |ostatniego )?meczu|kto wygral (?:dzis|dzisiaj|wczoraj)|korki\b|rozklad jazdy|o ktorej (?:odjezdza|jest pociag)|co (?:dzis|dzisiaj|wczoraj) (?:w wiadomosciach|sie wydarzylo)|najnowsze wiadomosci|ktora (?:jest )?godzina)\b/
 const ZMIENNE=/\b(?:obecn\w*|aktualn\w*|teraz|dzis|dzisiaj|najnowsz\w*|ostatni\w*|w tym roku|kto jest (?:prezydent|premier|papiez|mistrz|selekcjoner|trener|krol|kanclerz|szef)\w*|kto rzadzi|rekord swiata|najbogatsz\w*|ile kosztuje|ile ludzi (?:mieszka|zyje)|najwyzszy budynek)\b/
-const SPORT=/\b(?:bieg\w*|biega\w*|przebieg\w*|trening\w*|plan\w*|temp[oa]\b|km\b|kilometr\w*|interwal\w*|start\w*|rekord\w*|zyciowk\w*|zawod\w*|maraton\w*|polmaraton\w*|rozgrzewk\w*|tetn\w*|dystans\w*|trucht\w*|wybiegani\w*|regenerac\w*|kondycj\w*|form[aeyę]\b)/
+const SPORT=/\b(?:bieg\w*|biega\w*|przebieg\w*|trening\w*|plan(?!et)\w*|temp[oa]\b|km\b|kilometr\w*|interwal\w*|start\w*|rekord\w*|zyciowk\w*|zawod\w*|maraton\w*|polmaraton\w*|rozgrzewk\w*|tetn\w*|dystans\w*|trucht\w*|wybiegani\w*|regenerac\w*|kondycj\w*|form[aeyę]\b)/
 // Do modelu idą tylko pytania i prośby o opowiedzenie czegoś. Mglista prośba („weź coś ogarnij”) zostaje niejasna i dostaje dopytanie.
 const WYGLADA_NA_PYTANIE=/\?|^(?:a |no a |i |no to |wiechu,? |wieslawie,? |sluchaj,? |ej,? |hej,? )*(?:kto|co to|co sadzisz|co myslisz|czym|czemu|dlaczego|gdzie|kiedy|ktor\w+|jak\w*|ile|skad|czy|po co|w ktorym|z czego|na czym|o czym)\b|\b(?:opowiedz|powiedz|wyjasnij|wytlumacz|znasz|slyszal\w*|wiesz|polec\w*|zdradz|przypomnij|streszcz|podaj|ciekawostk\w*|zart|dowcip|kawal)\b/
 export const TEKSTY_OGOLNE=Object.freeze({
@@ -38,7 +38,9 @@ export const TEKSTY_OGOLNE=Object.freeze({
   zastrzezenie:'Mówię według stanu mojej wiedzy, a nie mam dostępu do bieżących wiadomości, więc sprawdź, czy to nadal aktualne. '
 })
 // Co zrobić z wypowiedzią, której nie zrozumiały reguły sportowe. Zwraca {rodzaj:'lokalna', tresc} | {rodzaj:'model', zmienne} | null (to raczej pytanie o trening).
-export function klasyfikuj(kanon){
+export function klasyfikuj(kanon,surowy=''){
+  // Urwane zdanie („a ile to...”) nie jest pytaniem do modelu: Wiesław dopyta.
+  if(/(?:\.\.\.|…)\s*$/.test(surowy))return null
   if(PLOTKA.test(kanon))return {rodzaj:'lokalna',temat:'plotka',tresc:TEKSTY_OGOLNE.plotka}
   if(OBRAZA.test(kanon))return {rodzaj:'lokalna',temat:'obraza',tresc:TEKSTY_OGOLNE.obraza}
   if(POLITYKA.test(kanon))return {rodzaj:'lokalna',temat:'polityka',tresc:TEKSTY_OGOLNE.polityka}

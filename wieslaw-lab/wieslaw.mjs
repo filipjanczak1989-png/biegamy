@@ -20,11 +20,13 @@ import {klasyfikuj,sprawdzOdpowiedz,zadanieRozmowy,TEKSTY_OGOLNE} from './rozmow
 import {rozpoznaj as rozpoznajStudio,scenariusz,zapowiedz,przewodnik,polecenie as polecenieStudia} from './studio/prowadzenie.mjs'
 import {rozpoznajPolecenie,zmianaFormy,prezentacjaMiesiaca,porownajStarty,dlaczegoGorzej} from './inteligencja/sport.mjs'
 import {plaski,kanon} from './rdzen/tekst.mjs'
+import {haslo} from './rdzen/wiedza.mjs'
 import {odczytajRozumienie,sprawdzWypowiedz,wolnoWyslac} from '../one/czeslaw/rozmowca.mjs'
 
 export const WERSJA='0.2-lab'
 const DANE=['plan','trening','suma','tempo','rekord','start','porownanie','przelicz','wiedza']
 const POGAWEDKA=['powitanie','podziekowanie','pozegnanie','zart','o-mnie','motywacja']
+const SPOKOJNE=['pamiec-pokaz','pamiec-usun','pamiec-zapisz','powitanie','podziekowanie','pozegnanie','o-mnie','preferencja','rozmowa','zatwierdzenie']
 const SZACUNEK_USD={rozumienie:.0004,wypowiedz:.0002,rozmowa:.0003}
 // Odpowiedzi na otwarte pytanie Wiesława i polecenia drugiej tury (More Than a Coach).
 const TAK_WZ=/^(?:no |ok,? |dobra,? )?(?:tak|jasne|pewnie|dobra|dobrze|ok|okej|zgoda|pasuje|moze byc|dawaj|lecimy|zaczynamy|super|git|niech bedzie|biore|wchodze|zgadzam sie|potwierdzam|robimy|jedziemy|chetnie)\b/
@@ -119,8 +121,19 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       const w2=wBiegu?null:warstwa(r,rob,tekst)
       if(w2)r={...r,...w2}
       let ogolna=null,ogolnaPotem=null
+      // Zmiana zdania: „jednak pokaż ten miesiąc”, „albo nie, zeszły tydzień” czytamy jak dalszy ciąg poprzedniego pytania.
+      if(r.zamiar==='niejasne'&&!w2){
+        const m=r.kanon.match(/^(?:a )?(?:jednak|albo nie|w sumie|czekaj|nie nie|wroc)[ ,]+(?:pokaz|daj|sprawdz|podaj|powiedz|wole|chodzi mi o|chodzilo mi o)?\s*(?:mi )?(.{4,})$/)
+        const r2=m?rozumienie(m[1],kontekst):null
+        if(r2&&r2.zamiar!=='niejasne')r={...r2,sprostowanie:true}
+      }
+      // Pytanie o świat nie może zostać wzięte za dalszy ciąg pytania o trening („jaka jutro pogoda?”) ani za przypadkowe trafienie reguły („planet” to nie „plan”).
+      if(!w2&&!wBiegu&&r.zamiar!=='niejasne'&&DANE.includes(r.zamiar)){
+        const og=klasyfikuj(r.kanon,tekst)
+        if(og&&!O_SOBIE.test(r.kanon)&&(r.zamiar==='wiedza'?!haslo(r.param?.kanon??r.kanon):og.rodzaj==='lokalna'?r.odniesienie||!Object.keys(r.param??{}).length:!r.odniesienie&&!Object.keys(r.param??{}).length))r={...r,zamiar:'niejasne',param:{}}
+      }
       if(r.zamiar==='niejasne'&&!wBiegu){
-        const og=klasyfikuj(r.kanon)
+        const og=klasyfikuj(r.kanon,tekst)
         if(og&&(og.rodzaj==='lokalna'||!O_SOBIE.test(r.kanon))){ogolna=og;r={...r,zamiar:'rozmowa'}}else ogolnaPotem=og
       }
       // 3. Model tylko wtedy, gdy reguły się poddały. Dostaje kilka ostatnich wypowiedzi, nigdy całą historię ani dane.
@@ -137,7 +150,9 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       }
       if(r.zamiar==='niejasne'&&ogolnaPotem){ogolna=ogolnaPotem;r={...r,zamiar:'rozmowa'}}
       // 4. Po alarmie żadnego automatycznego powrotu do planu, tempa i dystansu.
-      const br=straz.bramka(konto,r.zamiar)
+      // Kryzys i świeży alarm blokujący: poza kilkoma neutralnymi zamiarami każda odpowiedź to przypomnienie o pomocy. Żadnych żartów ani pogawędki.
+      const stB=straz.stan(konto),ostro=Boolean(stB&&(stB.poziom==='kryzys'||(stB.swiezy&&stB.tryb==='blokada')))
+      const br=straz.bramka(konto,ostro&&!SPOKOJNE.includes(r.zamiar)?'plan':r.zamiar)
       if(br?.blokada){
         sesja.dopisz({kto:'osoba',tekst,zamiar:null});sesja.dopisz({kto:'wieslaw',tekst:br.tresc,zdrowie:true})
         // W biegu jedno krótkie zdanie. Pełna treść blokady zostaje w rozmowie na ekranie.
@@ -212,7 +227,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         }
       }else if(r.zamiar==='rozmowa'){
         // Rozmowa poza sportem. Tematy niedozwolone i dane „na żywo” dostają odpowiedź lokalną, reszta idzie do modelu i wraca przez kontrolę.
-        if(ogolna.rodzaj==='lokalna')tresc=ogolna.tresc
+        if(ostro)tresc=TEKSTY_OGOLNE.poAlarmie
+        else if(ogolna.rodzaj==='lokalna')tresc=ogolna.tresc
         else{
           const m=sesja.dlaModelu(),krotko=styl.gadatliwosc<=1,humor=styl.osobowosc===2&&straz.spokojnie(konto),samodzielne=!ZALEZNE_OD_ROZMOWY.test(r.kanon)&&!O_SOBIE.test(r.kanon)&&r.kanon.length>=12
           const klucz=samodzielne?kluczOdpowiedzi({konto,klasa:'wspolna',zamiar:'rozmowa',param:{k:r.kanon},styl:[krotko,humor]}):null
@@ -317,6 +333,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       if(pol)return {zamiar:'analiza',param:{polecenie:pol}}
       const st=rozpoznajStudio(k)
       if(st&&(CHCE.test(k)||krotkie)&&!/^(?:jak|co|po co|dlaczego|czemu|ile|kiedy|czy warto)\b|\bpodczas biegu\b/.test(k))return {zamiar:'studio',param:{krok:'propozycja',...st}}
+      if(/\b(?:usun|skasuj|wykasuj|wyczysc|wymaz)\w* (?:\w+ ){0,2}notatk\w*|\bzapomnij (?:to,? )?co (?:zapamietales|pamietasz|zapisales) na stale\b/.test(k))return {zamiar:'pamiec-usun',param:{co:'notatki'}}
       if(ZGODA_TAK.test(k))return {zamiar:'pamiec-zapisz',param:{zgoda:true}}
       if(ZGODA_NIE.test(k))return {zamiar:'pamiec-zapisz',param:{zgoda:false}}
       const z=k.match(ZAPAMIETAJ)

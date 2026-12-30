@@ -18,8 +18,11 @@ export function uzupelnij(t){
     // Skróty, które wymowa czyta literami.
     .replace(/\bHR\b/g,'tętno').replace(/\bbpm\b/gi,'uderzeń na minutę').replace(/\bśr\./g,'średnio').replace(/\bmin\/km\b/g,'/km').replace(/(\d:\d\d)\s+\/km/g,'$1/km')
     .replace(/\s+—\s+|\s+–\s+/g,', ')
+    // Rok w zdaniu z rozmowy ogólnej: „w 1834 roku” czytane jako „w roku tysiąc osiemset trzydzieści cztery”.
+    .replace(/\b(1[0-9]{3}|20[0-9]{2}) (roku|r\.)(?=[\s,.;]|$)/g,(c,r)=>'roku '+licz(+r))
 }
-export const doMowy=tekst=>wymowa(uzupelnij(tekst)).replace(/\s+/g,' ').trim()
+// Liczba całkowita, której wymowa.mjs nie rozwinęła (zdarza się w odpowiedziach modelu), jest czytana słowami: do syntezatora nie idzie żadna cyfra.
+export const doMowy=tekst=>wymowa(uzupelnij(tekst)).replace(/\d+/g,n=>n.length<=9?licz(+n):n.split('').map(c=>licz(+c)).join(' ')).replace(/\s+/g,' ').trim()
 
 export const GRANICE_MOWY=Object.freeze({wBiegu:140,fraza:220})
 // Tnie na frazy do syntezy: po zdaniach, a zbyt długie zdania po przecinkach. W biegu zostaje tylko to, co mieści się w limicie.
