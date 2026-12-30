@@ -1,7 +1,8 @@
 // Etap A na emulatorze: ekran wygaszony, tryb samolotowy, uśpienie systemu, zabity proces, wznowienie i zakończenie.
 // To próba kodu i cyklu życia. Nie zastępuje telefonu: emulator nie ma prawdziwego GPS, kieszeni, baterii ani nakładek producenta.
 // node native-run/android/emulator/proba.mjs <apk> <katalog lib odtwarzacza> <katalog wyników>
-import {execFileSync,spawnSync} from 'node:child_process'
+import {execFileSync,fork,spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {odczytaj} from '../../kontrakt/zdarzenia.mjs'
@@ -14,8 +15,8 @@ const l=[],zapisz=(nazwa,ok,szczegol)=>{l.push({nazwa,ok,szczegol});console.log(
 const zdjecie=n=>{try{writeFileSync(join(wyniki,n+'.png'),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<27}))}catch{}}
 // Ruch po południku ze stałą prędkością. Droga podana emulatorowi jest znana.
 const V=3,NA_METR=180/Math.PI/6371008.8
-let m=0,podane=[],idzie=true
-const karm=(async()=>{for(let od=Date.now(),i=0;idzie;i++){m=V*(Date.now()-od)/1000;try{adb('emu','geo','fix','17.0000',(52+m*NA_METR).toFixed(7),'80');podane.push({czas:Date.now(),m})}catch{};await spij(Math.max(0,od+(i+1)*1000-Date.now()))}})()
+const podane=[],podajnik=fork(fileURLToPath(new URL('./podajnik.mjs',import.meta.url)),{silent:true})
+podajnik.stdout.on('data',d=>{for(const w of String(d).trim().split('\n')){const [czas,m]=w.split(' ').map(Number);podane.push({czas,m})}})
 
 async function dotknij(tekst,prob=25){
   for(let i=0;i<prob;i++){
@@ -111,7 +112,7 @@ try{
   await spij(5000);await dotknij('Okrążenie',8)
   sh('input','keyevent','SLEEP');await spij(150000);sh('input','keyevent','WAKEUP');spokojnie('wm','dismiss-keyguard');await spij(3000);zdjecie('8-plan')
   if(!await dotknij('Zakończ trening',10)||!await dotknij('Tak, zakończ trening',8))throw Error('nie widać zakończenia')
-  await spij(12000);zdjecie('9-wynik-planu');idzie=false
+  await spij(12000);zdjecie('9-wynik-planu')
   const drugi=pliki()[0],g=dziennik(),r2=JSON.parse(spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:jawny(drugi),encoding:'utf8',maxBuffer:1<<26}).stdout),ma=k=>g.zdarzenia.some(z=>z.typ===k)
   zapisz('drugi trening: nowa sesja z planem, pauzą, okrążeniem i końcem',drugi!==pliki()[1]&&g.zdarzenia[0].plan?.id==='lab-marszobieg'&&['pauza','wznow','okrazenie','zakoncz'].every(ma),g.zdarzenia.length+' zdarzeń')
   const pauzaMs=g.zdarzenia.find(z=>z.typ==='wznow').t-g.zdarzenia.find(z=>z.typ==='pauza').t,wPauzie=Math.round(V*pauzaMs/1000),przebyte=Math.round(V*r2.stan.czasAktywnyMs/1000),m2=r2.stan.metryZmierzone+r2.stan.metrySzacowane
@@ -136,7 +137,7 @@ try{
   console.log('EKRAN '+[...spokojnie('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>['text','content-desc','class','package'].map(k=>(new RegExp(' '+k+'="([^"]*)"').exec(n[0])??[])[1]).filter(Boolean).join('|')).join('\n      '))
   console.log(spokojnie('logcat','-d').split('\n').filter(w=>/NativeRun|E AndroidRuntime|(?:ActivityManager|ActivityTaskManager).*(?:biegamy|ANR)/.test(w)).slice(-60).join('\n'))
 }
-idzie=false;await karm
+podajnik.kill()
 writeFileSync(join(wyniki,'proba.json'),JSON.stringify(l,null,2))
 console.log(l.filter(x=>x.ok).length+'/'+l.length)
 process.exit(kod)

@@ -2,7 +2,8 @@
 // Trening zapisany w wersji 3, drugi przerwany w pół, wgrana wersja 4 z tym samym podpisem, potem odinstalowanie i powrót z kopii.
 // To emulator, nie telefon. Android 13 jest ostatnim systemem Galaxy M12, ale nakładki Samsunga tu nie ma.
 // node native-run/android/emulator/aktualizacja.mjs <katalog prób> <katalog lib odtwarzacza> <katalog wyników>
-import {execFileSync,spawnSync} from 'node:child_process'
+import {execFileSync,fork,spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
 import {mkdirSync,mkdtempSync,readdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -13,8 +14,8 @@ mkdirSync(wyniki,{recursive:true})
 const adb=(...a)=>{const r=spawnSync('adb',a,{encoding:'utf8',maxBuffer:1<<27,timeout:90000});return (r.stdout??'')+(r.stderr??'')},sh=(...a)=>adb('shell',...a)
 const l=[],zapisz=(nazwa,ok,szczegol)=>{l.push({nazwa,ok,szczegol});console.log((ok?'OK  ':'ŹLE ')+nazwa+(szczegol?' · '+szczegol:''))}
 const zdjecie=n=>{try{writeFileSync(join(wyniki,'a-'+n+'.png'),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<27}))}catch{}}
-let idzie=true,m=0
-const karm=(async()=>{for(const od=Date.now();idzie;){m=3*(Date.now()-od)/1000;adb('emu','geo','fix','17.0000',(52+m/111195).toFixed(7),'80');await spij(900)}})()
+const podajnik=fork(fileURLToPath(new URL('./podajnik.mjs',import.meta.url)),{silent:true})
+podajnik.stdout.resume()
 const wezly=()=>{sh('uiautomator','dump','/sdcard/ui.xml');return [...sh('cat','/sdcard/ui.xml').matchAll(/<node [^>]*>/g)].map(n=>n[0])},pole=(n,k)=>new RegExp(' '+k+'="([^"]*)"').exec(n)?.[1]??''
 async function znajdz(wzor,prob=20){for(let i=0;i<prob;i++){const n=wezly().filter(n=>wzor.test(pole(n,'text'))||wzor.test(pole(n,'content-desc'))).at(-1),b=/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/.exec(n?pole(n,'bounds'):'');if(b)return [(+b[1]+ +b[3])>>1,(+b[2]+ +b[4])>>1];await spij(1000)}return null}
 async function dotknij(wzor,prob){const x=await znajdz(wzor,prob);if(!x)throw Error('nie widać '+wzor);sh('input','tap',...x.map(String));await spij(1200)}
@@ -85,7 +86,7 @@ try{
   console.log('EKRAN '+wezly().map(n=>['text','content-desc','class'].map(k=>pole(n,k)).filter(Boolean).join('|')).join('\n      '))
   console.log(adb('logcat','-d').split('\n').filter(w=>/NativeRun|AndroidRuntime/.test(w)).slice(-40).join('\n'))
 }
-idzie=false;await karm
+podajnik.kill()
 writeFileSync(join(wyniki,'aktualizacja.json'),JSON.stringify(l,null,2))
 console.log(l.filter(x=>x.ok).length+'/'+l.length)
 process.exit(kod)
