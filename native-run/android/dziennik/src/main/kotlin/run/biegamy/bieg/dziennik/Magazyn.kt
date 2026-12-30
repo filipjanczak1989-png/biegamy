@@ -7,21 +7,26 @@ enum class Przywrocony { nowy, byl, uzupelniony, naprawiony, usuniety, inny }
 
 // Zapisy treningów w katalogu aplikacji. Jeden szyfrowany plik na sesję, a po usuniętej sam numer, żeby nie wróciła z kopii ani z synchronizacji.
 class Magazyn(val katalog: File, val sejf: Sejf) {
-    init { katalog.mkdirs() }
+    init { katalog.mkdirs(); dokonczWycofania() }
     private fun obok(sesja: String, co: String): File { require(WZOR.matches(sesja)); return File(katalog, "$sesja.$co") }
     fun plik(sesja: String) = obok(sesja, "zapis")
-    fun jest(sesja: String) = plik(sesja).exists()
+    fun jest(sesja: String) = !wycofana(sesja) && plik(sesja).exists()
     fun wycofana(sesja: String) = obok(sesja, "wycofana").exists()
-    fun lista(): List<String> = katalog.listFiles().orEmpty().filter { it.name.endsWith(".zapis") }.sortedByDescending { it.lastModified() }.map { it.name.removeSuffix(".zapis") }
-    fun odczyt(sesja: String): Odczyt = odczytajZapis(plik(sesja).readBytes(), sejf)
+    fun lista(): List<String> = katalog.listFiles().orEmpty().filter { it.name.endsWith(".zapis") }.sortedByDescending { it.lastModified() }.map { it.name.removeSuffix(".zapis") }.filterNot(::wycofana)
+    fun odczyt(sesja: String): Odczyt { check(!wycofana(sesja)) { "Trening usunięty." }; return odczytajZapis(plik(sesja).readBytes(), sejf) }
 
-    // Znak usunięcia jest na dysku przed skasowaniem zapisu.
+    // Znak usunięcia jest na dysku przed skasowaniem zapisu. Od tej chwili treningu nie ma na liście, w kopii ani w wysyłce, nawet gdy proces zginie przed skasowaniem.
     fun wycofaj(sesja: String) {
         obok(sesja, "wycofana").createNewFile()
         utrwalKatalog(katalog)
         plik(sesja).delete()
         utrwalKatalog(katalog)
-        check(!jest(sesja))
+        check(!plik(sesja).exists()) { "Telefon nie skasował zapisu treningu." }
+    }
+    // Usunięcie przerwane między znakiem a skasowaniem. Gdy telefon znowu odmówi, próbujemy przy następnym otwarciu.
+    private fun dokonczWycofania() {
+        val znaki = katalog.list().orEmpty().filter { it.endsWith(".wycofana") }.map { it.removeSuffix(".wycofana") }.filter(WZOR::matches)
+        if (znaki.map { listOf("zapis", "zegar", "proba").map { co -> obok(it, co).delete() } }.flatten().any { it }) utrwalKatalog(katalog)
     }
     // Start przerwany między założeniem pliku a pierwszym wpisem. Nic w nim nie ma. Pliku nieczytelnego albo uszkodzonego nie ruszamy.
     fun usunPuste() { for (s in lista()) { val o = runCatching { odczyt(s) }.getOrNull() ?: continue; if (o.zdarzenia.isEmpty() && o.uszkodzony == null && !o.nowsza) plik(s).delete() } }

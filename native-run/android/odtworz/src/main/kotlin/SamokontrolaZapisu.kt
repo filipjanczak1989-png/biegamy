@@ -88,6 +88,17 @@ fun main() {
         Samo.rowne(listOf(poz(1), poz(4)).map(m::przywroc), listOf(Przywrocony.byl, Przywrocony.byl))
         val obca = poz(7).let { Kopia.Pozycja(it.sesja, it.strefa, it.dziennik.copyOf(it.dziennik.size - 3)) }; Samo.rzuca { m.przywroc(obca) }; check(!m.jest(id(7)))
     }
+    Samo.proba("usunięcie przerwane w połowie: treningu nie ma na liście ani w kopii, nie wraca z kopii i znika przy następnym otwarciu") {
+        val k = dir(); val sj = sejf(k); val s = File(k, "s"); val inny = S.dropLast(1) + "1"; val m = Magazyn(s, sj)
+        bieg(s, sj, inny); val f = bieg(s, sj, S); val poz = m.doKopii(S)!!
+        for (co in listOf("proba", "zegar")) File(s, "$S.$co").writeText("x")
+        File(s, "$S.wycofana").createNewFile()
+        Samo.rowne(m.lista(), listOf(inny)); Samo.rowne(m.jest(S), false); Samo.rowne(m.doKopii(S), null); Samo.rzuca { m.odczyt(S) }; Samo.rowne(m.przywroc(poz), Przywrocony.usuniety); check(f.exists())
+        val po = Magazyn(s, sj)
+        Samo.rowne(s.list()!!.sorted(), listOf("$inny.zapis", "$S.wycofana").sorted()); Samo.rowne(po.lista(), listOf(inny)); Samo.rowne(po.przywroc(poz), Przywrocony.usuniety)
+        // Telefon odmawia skasowania: wycofanie zgłasza błąd, a trening i tak nie wraca na listę.
+        val z = S.dropLast(1) + "2"; File(s, "$z.zapis/x").mkdirs(); Samo.rzuca { po.wycofaj(z) }; Samo.rowne(po.lista(), listOf(inny))
+    }
     Samo.proba("magazyn: przerwany start bez jednego wpisu znika, a trening z zapisem nigdy") {
         val k = dir(); val sj = sejf(k); val m = Magazyn(File(k, "s"), sj)
         Dziennik.nowy(m.plik(S), S, "UTC", sj).close(); bieg(File(k, "s"), sj, S.dropLast(1) + "1", koniec = false); val bb = S.dropLast(1) + "2"; bieg(File(k, "s"), sejf(dir()), bb); File(k, "s/" + S.dropLast(1) + "3.zapis").writeBytes(ByteArray(50) { 65 } + LF)
