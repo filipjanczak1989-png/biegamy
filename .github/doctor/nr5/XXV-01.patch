@@ -1,19 +1,27 @@
 --- a/one/panel.mjs
 +++ b/one/panel.mjs
-@@ -513,4 +513,46 @@
+@@ -513,4 +513,54 @@
  // Do porównania, czy to nadal ta sama sesja. Nic nie wychodzi poza kartę.
  api.kto=()=>sesja??null
 +// Po 401. Pamięć bieżącej karty, bez tokenów i bez automatycznego wysyłania.
-+const pisane=new WeakMap()
++let pisane
 +let autorSzkicu, kopia, zegarSzkicu
 +function zapomnijSzkic(){
 +  clearTimeout(zegarSzkicu)
-+  kopia=null
++  kopia=pisane=null
 +}
 +for(const typ of ['pagehide','one-wyjscie'])addEventListener(typ,zapomnijSzkic)
 +api.ochrona=(sekcja,klucz,pola)=>{
 +  const kto=autorSzkicu
-+  for(const p of pola)pisane.set(p,{kto,klucz,czytaj:()=>pola.map(x=>x.value)})
++  function zachowaj(e){
++    if(!e.isTrusted)return
++    if(!kto||autorSzkicu!==kto||!sesja||!sekcja.isConnected)return
++    zapomnijSzkic()
++    if(klucz.startsWith('tekst:')&&!pola[0].value)return
++    pisane={kto,klucz,dane:pola.map(p=>p.value),do:Date.now()+300000}
++    zegarSzkicu=setTimeout(zapomnijSzkic,300000)
++  }
++  for(const p of pola)p.addEventListener('input',zachowaj)
 +  if(kto&&kopia?.kto===kto&&kopia.klucz===klucz){
 +    const zapis=kopia
 +    const b=el(sekcja,'button','Odzyskaj szkic')
@@ -32,7 +40,7 @@
 +    b.addEventListener('click',()=>clearTimeout(timer),{once:true})
 +  }
 +  return async(typ,q)=>{
-+    for(const p of pola)pisane.delete(p)
++    zapomnijSzkic()
 +    const dane=pola.map(p=>p.value),s=sesja
 +    try{return await api(typ,q)}
 +    catch(e){
@@ -47,30 +55,31 @@
 +}
  async function api(typ,q){
    if(!samOdczyt(typ,q))zapisWCzynnosci=true
-@@ -811,8 +853,16 @@
-       return
-     }
-+    if(e.message==='401'&&edycja?.isConnected&&edycja.value&&autorSzkicu&&pisane.get(edycja)?.kto===autorSzkicu){
-+      zapomnijSzkic()
-+      const {kto,klucz,czytaj}=pisane.get(edycja)
-+      kopia={kto,klucz,dane:czytaj(),do:Date.now()+300000}
-+      zegarSzkicu=setTimeout(zapomnijSzkic,300000)
-+    }
-     wyczysc()
-     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
+@@ -815,4 +865,7 @@
      if(e.message==='401'){
        stan.textContent='Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.'
++      if(pisane?.kto===autorSzkicu&&autorSzkicu&&Date.now()<pisane.do){kopia=pisane;pisane=null}
 +      if(e.odmowaPrzedZapisem)stan.textContent='Sesja wygasła. Nie wysłano tego biegu. Po zalogowaniu otwórz dziennik i sprawdź dostępne szkice.'
-+      if(kopia&&kopia.kto===autorSzkicu)stan.textContent='Sesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto i otwórz formularz w tej karcie w ciągu 5 minut, aby odzyskać szkic.'
++      if(kopia&&kopia.kto===autorSzkicu)stan.textContent='Sesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto i od razu otwórz formularz w tej karcie, aby odzyskać szkic.'
        glosWorld=null
        delete api.gablota
-@@ -1707,4 +1757,6 @@
+@@ -1707,4 +1760,6 @@
    }
    const k=wstep??await api('kontekst')
 +  autorSzkicu=k.konto&&JSON.stringify([k.org,k.konto,k.rola])
-+  if(kopia?.kto!==autorSzkicu)zapomnijSzkic()
++  if((kopia??pisane)?.kto!==autorSzkicu)zapomnijSzkic()
    rewizja=k.rewizja
    potwierdzony=Date.now()
+@@ -2019,4 +2074,9 @@
+       wyczysc()
+       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
++      if(e.message==='401'&&autorSzkicu&&pisane?.kto===autorSzkicu&&Date.now()<pisane.do){
++        kopia=pisane
++        pisane=null
++        stan.textContent='Sesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto i od razu otwórz formularz w tej karcie, aby odzyskać szkic.'
++      }
+       przycisk(root,'Sprawdź dostęp',pokaz)
+       if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed)){
 --- a/one/widok.mjs
 +++ b/one/widok.mjs
 @@ -531,4 +531,6 @@

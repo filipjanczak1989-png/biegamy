@@ -42,6 +42,7 @@ def main(sha,out,versions):
     for r in typing:d['jobs']['typing-'+r['kind']]=r['status']
     job('integrity',['node','--no-warnings',A/'integrity.mjs',sha])
     job('mutations',python+[A/'mutations.py',out/'integrity.log'])
+    os.environ['NR5_DETAILS']='1'
     job('transition',['node','--no-warnings',A/'transition.mjs',sha,*versions])
     job('versions',python+[A/'versions.py',out/'allvers',*versions,Path.cwd()])
     job('inventory',python+[A/'inventory.py',sha,out])
@@ -50,6 +51,7 @@ def main(sha,out,versions):
         sample=json.loads((out/'allvers'/(s+'.json')).read_text())
         need(sample['sha']==s,'Wersja porównania')
         if sample.get('data')!=[[5427,2160]] or 'Wiadomość wysłana.' not in sample.get('message','') or 'Zapisano.' not in sample.get('pain',''):d['jobs']['versions']='INCOMPLETE'
+    need(len(list((out/'allvers').glob('*.json')))==12,'Wersje')
     code=job('ui',python+[A/'ui.py',sha,out/'ui'])
     expected={f'{k}-{t}' for k in ('run','pain','message','plan') for t in ('revoke','expire','loss')}|{'message-tabs','run-switch','message-switch','pain-switch'}
     results=[json.loads(f.read_text()) for f in (out/'ui').glob('*.json')]
