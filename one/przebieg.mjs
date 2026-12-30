@@ -1,6 +1,7 @@
 // Przebieg jednego treningu z pliku FIT, GPX albo TCX: próbki co sekundę lub rzadziej, okrążenia, przerwy. Bez sieci, bazy i ekranu.
 // Plik czyta przeglądarka i tam zostają trasa oraz tętno. Opis i granice: dokumenty/ANALIZA-BIEGU.md.
 // Zasada: czego urządzenie nie zapisało, tego nie ma. Każda miara mówi, z jakiej części czasu powstała.
+import {jakoscZapisu,zdaniaJakosci} from './lapy.mjs'
 export const LIMIT=25*1024*1024
 const PROBEK=400000
 function wymagaj(ok,opis='Nie umiem odczytać tego pliku.'){
@@ -221,6 +222,8 @@ export function przebieg(plik,nr=0){
   const razy=['bieg','marsz'].includes(c.dyscyplina)&&(plik.format==='FIT'||polowa<120)?2:1
   for(const x of l)if(x.kad!==undefined)x.kad*=razy
   // Przerwy: stoper zatrzymany przez urządzenie, dziura w zapisie albo co najmniej 10 sekund prawie bez ruchu.
+  // Licznik, który się cofnął, wygląda na wykresie jak postój. Człowiek ma o tym wiedzieć, zanim oceni tempo (F07, F12).
+  if(zUrzadzenia)for(const z of zdaniaJakosci(jakoscZapisu(s.probki.filter(x=>x.t>=c.od&&x.t<=c.do+1).map(x=>({t:x.t,...(x.d===undefined?{}:{cm:Math.round(x.d*100)})})),s.stopy.flatMap(([a,b])=>[{t:a,stan:4},{t:b,stan:0}]))))uwagi.push(z)
   const przerwy=s.stopy.filter(([a,b])=>a>=c.od&&b<=c.do+1).map(([a,b])=>({od:a-c.od,do:b-c.od,skad:'stoper'}))
   if(dystans){
     let stoi=null

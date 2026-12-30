@@ -32,6 +32,7 @@ export function czytajFit(b,slad={}){
   sprawdz((i===12||!v.getUint16(12,true)||!crc(b.subarray(0,14)))&&!crc(b),'Niezgodna suma kontrolna FIT.')
   const typy=[],lapy=[]
   let aktywnosc=false,sesje=0
+  const probki=[],stoper=[]
   while(i<end){
     const h=b[i++],id=h&15
     sprawdz(!(h&128),'Skompresowane znaczniki czasu FIT nie są jeszcze obsługiwane.')
@@ -54,9 +55,11 @@ export function czytajFit(b,slad={}){
     }
     sprawdz(typy[id])
     const {numer,le,pola}=typy[id]
-    const w={}
+    const w={},p={}
     for(const [nr,n,t] of pola){
       sprawdz(i+n<=end)
+      if((numer===20||numer===21)&&n===4&&t===134&&(nr===253||nr===5&&numer===20)){const x=v.getUint32(i,le);if(x!==2**32-1)p[nr===5?'cm':'t']=x}
+      if(numer===21&&n===1&&nr<2)p[nr?'stan':'co']=b[i]
       const typ=numer===0&&nr===0||numer===18&&nr===5?0:numer===19?
         ({2:134,7:134,8:134,9:134,15:2,17:2,19:132,23:0,24:0,25:0,80:2})[nr]:undefined
       if(typ!==undefined){
@@ -68,6 +71,8 @@ export function czytajFit(b,slad={}){
       if(obok){const x=v.getUint32(i,le);if(x!==2**32-1)slad[obok]=Math.max(slad[obok]??0,x)}
       i+=n
     }
+    if(numer===20&&p.t!==undefined)probki.push(p)
+    if(numer===21&&p.co===0&&p.t!==undefined)stoper.push(p)
     if(numer===0){sprawdz(!aktywnosc&&w[0]===4);aktywnosc=true}
     if(numer===18)sprawdz(++sesje===1&&w[5]===1,'Wybierz pojedynczą sesję biegową.')
     if(numer===19){
@@ -83,8 +88,33 @@ export function czytajFit(b,slad={}){
   }
   sprawdz(aktywnosc&&sesje===1&&lapy.length,'Brak sesji z okrążeniami FIT.')
   sprawdzLapy(lapy)
+  const jakosc=jakoscZapisu(probki,stoper)
+  if(jakosc)slad.jakosc=jakosc
   return lapy
 }
+// Dwa miejsca, w których suma się zgadza, a przebieg nie jest cały (Astra III, F07 i F12): licznik dystansu cofnął się bez postoju albo przez dłuższą chwilę nie ma
+// próbek, choć stoper szedł. Tylko do powiedzenia człowiekowi przed zapisem. Dystansu, czasu ani podziału nie zmieniamy i niczego nie dopisujemy.
+// probki: {t,cm} w sekundach i centymetrach, stoper: {t,stan} (1 i 4 to stop, 0 to start). Zwraca null, gdy zapis jest cały.
+export const JAKOSC=Object.freeze({cofniecieCm:500,lukaS:30,razy:10})
+export function jakoscZapisu(probki,stoper=[]){
+  const l=probki.filter((x,i)=>!i||x.t>probki[i-1].t),postoje=[]
+  if(l.length<10)return null
+  let stop=null
+  for(const z of stoper){if([1,4].includes(z.stan))stop??=z.t;else if(z.stan===0&&stop!==null){postoje.push([stop,z.t]);stop=null}}
+  const odstepy=l.slice(1).map((x,i)=>x.t-l[i].t).sort((a,b)=>a-b),zwykly=odstepy[odstepy.length>>1],cofniecia=[],luki=[]
+  for(let i=1;i<l.length;i++){
+    const a=l[i-1],b=l[i],od=a.t-l[0].t,koniec=b.t-l[0].t
+    if(a.cm!==undefined&&b.cm!==undefined&&a.cm-b.cm>=JAKOSC.cofniecieCm)cofniecia.push({s:koniec,zCm:a.cm,naCm:b.cm})
+    const wPostoju=postoje.reduce((n,[p,k])=>n+Math.max(0,Math.min(b.t,k)-Math.max(a.t,p)),0),bez=b.t-a.t-wPostoju
+    if(bez>=JAKOSC.lukaS&&bez>zwykly*JAKOSC.razy)luki.push({od,do:koniec,s:bez,cm:a.cm!==undefined&&b.cm!==undefined&&b.cm>=a.cm?b.cm-a.cm:null})
+  }
+  return cofniecia.length||luki.length?{cofniecia,luki}:null
+}
+const zegarS=s=>{const x=Math.round(s),h=Math.floor(x/3600);return (h?h+':'+String(Math.floor(x%3600/60)).padStart(2,'0'):Math.floor(x/60))+':'+String(x%60).padStart(2,'0')},kmS=cm=>(cm/1e5).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+export const zdaniaJakosci=j=>!j?[]:[
+  ...j.cofniecia.map(x=>'W '+zegarS(x.s)+' licznik dystansu w zegarku cofnął się z '+kmS(x.zCm)+' do '+kmS(x.naCm)+', chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.'),
+  ...j.luki.map(x=>'Między '+zegarS(x.od)+' a '+zegarS(x.do)+' w pliku nie ma zapisu przez '+zegarS(x.s)+(x.cm?', a przybyło '+kmS(x.cm):'')+'. To nie jest postój. Nie wiadomo, jak wyglądał ten fragment, więc nic o nim nie dopisujemy.')
+]
 export function sprawdzLapy(lapy,dokladne=false){
   sprawdz(Array.isArray(lapy)&&lapy.length>0&&lapy.length<=40)
   let koniec=0
