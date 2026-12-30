@@ -900,9 +900,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const lista=przypisani().filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj)),uklad=zywyUklad('pulpit/'+o.id+'/'+s.konto,q.uklad??null,lista,strona>0||cel!==null)
       // Wskazana osoba rozstrzyga o stronie. Gdy lista się skróciła, trener nie może dostać po cichu planu kogoś innego.
       const wskazana=cel===null?null:lista.find(x=>x.id===cel)??null,miejsca=stronaUkladu(lista,uklad,0,12).uklad
-      const {stron,strona:indeks,osoby:wiersze}=stronaUkladu(lista,uklad,wskazana?Math.floor(miejsca.indexOf(cel)/12):uklad?strona:0,12)
+      const {stron,strona:indeks,osoby:wiersze}=stronaUkladu(lista,uklad,wskazana?Math.floor(miejsca.indexOf(cel)/12):uklad||(q.uklad??null)===null?strona:0,12)
       // Wskazana osoba zostaje na ekranie, ale jej strona w nowej kolejności nie jest dalszym ciągiem poprzedniego przeglądu.
-      const utracona=!uklad&&(wskazana?(q.uklad??null)!==null&&stron>1:strona>0)?{odNowa:true}:{}
+      const utracona=!uklad&&(q.uklad??null)!==null&&(wskazana?stron>1:strona>0)?{odNowa:true}:{}
       const osoby=wiersze.map(({id,nazwa,wersja})=>({id,nazwa,wersja})),brakWskazanej=cel!==null&&!wskazana?{brakWskazanej:true}:{}
       const a=wskazana??wiersze[0],dalej=zapamietajUklad('pulpit/'+o.id+'/'+s.konto,miejsca,Date.now(),stron===1)
       if(!a)return {osoby,stron:lista.length?stron:0,strona:indeks,liczba:lista.length,uklad:dalej,...utracona,...brakWskazanej}
@@ -1167,6 +1167,10 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const z=znajdz(poOsobie.get(sesje.get(id).org),konto).poczatki
     return z?.[zakres]??0
   }
+  // Chwila ponownej zgody na treningi, tylko do informacji dla zawodnika. O dostępie rozstrzyga odbiorca zapisany przy wpisie.
+  function ponownaZgoda(id,konto){
+    return zewnetrzna&&rozmowa(id,konto)?znajdz(poOsobie.get(sesje.get(id).org),konto).ponowne??0:0
+  }
   function zmienionoOcene(id){
     const s=sesje.get(id)
     if(s?.rola!=='zawodnik')return
@@ -1275,6 +1279,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           // Zmiana flagi sama zaczyna nowy okres. Numer zapisuje się razem z nią, w tym samym COMMIT.
           if(a.zgoda!==na.zgoda)flagi.push([o,a,na])
           else{
+            a.ponowne=na.ponowne
             a.okresy=na.okresy
             a.poczatki=na.poczatki
             if(okresy?.treningi!==a.okresy?.treningi){
@@ -1313,6 +1318,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     utrwal(new Map(),odwolane,wizyty,Object.assign(ruszone.flatMap(o=>o.osoby),{dawne:zasypiaja}))
     ruszone.forEach(zwolnijMiejsca)
     for(const [o,a,na] of flagi){
+      a.ponowne=na.ponowne
       a.okresy=na.okresy
       a.poczatki=na.poczatki
       zgody(o,[a],na.zgoda,odwolane)
@@ -1363,5 +1369,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,dziennikOdchodzacego,okresPlanu,zakresyRaportu,poczatekZakresu,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,dziennikOdchodzacego,okresPlanu,zakresyRaportu,poczatekZakresu,ponownaZgoda,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

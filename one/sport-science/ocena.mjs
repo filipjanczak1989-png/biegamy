@@ -56,6 +56,12 @@ export const PRZYPADKI=[
   {opis:'równo 70%: 5600 m z 8000 m',plan:{metry:8000},wykonanie:{metry:5600},klasa:'częściowo',procent:'70%'},             // próg włączny
   {opis:'metr ponad 70%: 5601 m z 8000 m',plan:{metry:8000},wykonanie:{metry:5601},klasa:'wykonany',procent:'70,01%'},      // 70,0125%: zapis „70,0%” przeczyłby klasie
   {opis:'metr poniżej 70%: 5599 m z 8000 m',plan:{metry:8000},wykonanie:{metry:5599},klasa:'częściowo',procent:'69,99%'},   // 69,9875%
+  // Wartości z RC XIX (XIX-02), plan 8000 m. Wydanie 1.4.5 zaokrągla przed porównaniem: 5603 m dostaje tam sygnał, 10 396 m też. Dokładnie żadna z nich nie jest na progu.
+  {opis:'RC XIX: 5603 m z 8000 m',plan:{metry:8000},wykonanie:{metry:5603},klasa:'wykonany',procent:'70,04%'},                // 70,0375%
+  {opis:'RC XIX: 5604 m z 8000 m',plan:{metry:8000},wykonanie:{metry:5604},klasa:'wykonany',procent:'70,1%'},                 // 70,05%
+  {opis:'RC XIX: 10 395 m z 8000 m',plan:{metry:8000},wykonanie:{metry:10395},klasa:'wykonany',procent:'129,9%'},             // 129,9375%
+  {opis:'RC XIX: 10 396 m z 8000 m',plan:{metry:8000},wykonanie:{metry:10396},klasa:'wykonany',procent:'129,95%'},            // 129,95%: zapis „130%” przeczyłby klasie
+  {opis:'RC XIX: 10 400 m z 8000 m',plan:{metry:8000},wykonanie:{metry:10400},klasa:'ponad plan',procent:'130%'},
   {opis:'7 km z 10 km',plan:{metry:10000},wykonanie:{metry:7000},klasa:'częściowo',procent:'70%'},
   {opis:'7,5 km z 10 km',plan:{metry:10000},wykonanie:{metry:7500},klasa:'wykonany',procent:'75%'},
   {opis:'równo plan',plan:{metry:8000},wykonanie:{metry:8000},klasa:'wykonany',procent:'100%'},

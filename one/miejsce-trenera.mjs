@@ -2,7 +2,8 @@
 // Zostaje nazwa ekranu, numer zawodnika, tydzień, filtr i strona listy. Bez nazwisk, szukanego słowa, treści i wyników. Urządzenie wspólne nie zachowuje niczego.
 // Numer zawodnika nie jest uprawnieniem: o tym, czy ekran wolno otworzyć, przy każdym odczycie decyduje serwer.
 const KLUCZ='one-miejsce-trenera',WAZNE=600000
-const EKRANY=new Set(['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody','Kalendarz','Plan i wykonanie','Dziennik treningów','Forma i analiza','Profil sportowy','Notatki i bloki','Starty zawodnika','Siła zawodnika','Sprzęt zawodnika','Ból i dyskomfort','Dieta zawodnika','Plan treningowy','Powiadomienia','Wiesław','Planowanie'])
+// Rozmowy z Wiesławem nie ma na liście: o zawodniku nie zostaje w niej ślad, więc po odświeżeniu nie ma do czego wracać.
+const EKRANY=new Set(['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody','Kalendarz','Plan i wykonanie','Dziennik treningów','Forma i analiza','Profil sportowy','Notatki i bloki','Starty zawodnika','Siła zawodnika','Sprzęt zawodnika','Ból i dyskomfort','Dieta zawodnika','Plan treningowy','Powiadomienia','Planowanie'])
 const DATA=/^\d{4}-\d{2}-\d{2}$/,numer=x=>typeof x==='string'&&/^[\w-]{1,64}$/.test(x)?x:null
 const wspolne=()=>{try{return localStorage.getItem('one-wspolne-urzadzenie')==='1'}catch{return true}}
 async function podpis({konto,org,rola}){

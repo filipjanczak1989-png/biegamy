@@ -28,9 +28,20 @@ Każdy z testem, który bez niego jest czerwony.
 8. **Pamięć z jednego magazynu.** Preferencje One (`czeslawPamietaj`) są jedynym trwałym zapisem o osobie. Druga baza wspomnień nie powstaje. Usunięcie obejmuje streszczenia i bufory.
 9. **Wycofanie.** Wyłączenie przełącznika przywraca dzisiejsze okno Wiesława bez zmiany danych.
 
+## Dostawy przyjęte do planu
+
+| Dostawa | Numer | Co bierzemy | Czego brakuje do wejścia |
+|---|---|---|---|
+| ONE BUTTON III, Cloud III | `5a907db4` | sterownik, `dusza/`, kontrakt `KONTRAKT-INTEGRACJI.md`, trasa `/memory` | GLOS-01 na tym numerze, magazyn pamięci konta z szyfrowaniem, kopią i usuwaniem, konto z sesji, tekst zgód, fałszywe alarmy na zwrotach potocznych |
+| SPORTS BRAIN i TRUST THE NUMBERS, Cloud II | `67146665` | `kalkulator.mjs`, `one-button.mjs`, `dane-wieslawa.mjs`, `plan.mjs` | niezależna macierz 116 przypadków na wpiętej wersji. `jednostki.mjs` i `ocena.mjs` są już w One |
+| ekran i mimika, Astra II | `a188b507` | wygląd rozmowy i pamięci | uzgodniony z trasą `/memory` |
+| dźwięk, Astra III | `032a091b`, `a5534597` | łatka i próby wyścigów | powtórka na `5a907db4`, potem próba na sprzęcie |
+
+W One pamięć rozmowy nie dostaje własnego pliku obok bazy. Wchodzi jako tabele klubu, z mapą danych, eksportem, usuwaniem konta i kopią, tak jak każda inna dana osoby. To zmiana bazy, więc nie nadaje się do 1.4.6.
+
 ## Kolejność
 
-1. Cloud III naprawia XXII-01 u siebie i przechodzi próby Wicedyrektora na nowym numerze.
-2. Cloud III włącza poprawki dźwięku Astry III, Astra II układa na tym swój ekran.
-3. Integrator bierze jeden numer z ich gałęzi, wpina za wyłączonym przełącznikiem w następcy 1.4.6 i puszcza powyższe warunki.
-4. Dyrektor decyduje o zgodzie, kosztach i pierwszej rozmowie na żywo.
+1. Cloud III i Astra III: powtórka wyścigów dźwięku na `5a907db4`, zero startów mikrofonu po STOP.
+2. Astra II układa ekran na tej samej wersji.
+3. Po odbiorze podstawowego 1.4.6 integrator wpina jeden numer z tych gałęzi za wyłączonym przełącznikiem, na osobnej gałęzi następcy, i puszcza powyższe warunki.
+4. Dyrektor decyduje o zgodach, limicie kosztów i pierwszej rozmowie na żywo. Tylko Haiku.

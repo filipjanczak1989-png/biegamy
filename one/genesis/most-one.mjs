@@ -46,14 +46,16 @@ const nowyProfil=({cel=null,tempo=null}={})=>({plan:Array(7).fill('Odpoczynek'),
 export function poczatkiZakresow(wszystkie,trener){
   // Decyzje liczą się tylko wobec bieżącego trenera, więc kolejny trener zaczyna od własnego nadania i niczego nie dziedziczy.
   const decyzje=wszystkie.filter(z=>z.odbiorca===trener)
-  const ostatnia=z=>decyzje.filter(x=>x.zakres===z).at(-1)
-  const poczatki=Object.fromEntries(ZDROWIE.map(z=>{
-    const o=ostatnia(z)
+  return Object.fromEntries(ZDROWIE.map(z=>{
+    const o=decyzje.filter(x=>x.zakres===z).at(-1)
     return [z,o?.stan!=='udzielona'?0:o.wersja>1?o.czas:o.czas-.5]
   }))
-  // Treningi: chwila ponownej zgody. Służy tylko do powiedzenia zawodnikowi, że trener widzi trening sprzed niej, bo zapisano go po niej (RC15-04).
-  const t=ostatnia('treningi')
-  return {...poczatki,treningi:t?.stan==='udzielona'&&t.wersja>1?t.czas:0}
+}
+// Chwila ponownej zgody na treningi albo zero. Służy tylko do powiedzenia zawodnikowi, że trener widzi trening sprzed niej, bo zapisano go po niej (RC15-04).
+// Osobno od zakresów zdrowotnych, bo tam taka liczba rozstrzyga o dostępie, a tutaj nie.
+export function ponowneTreningi(wszystkie,trener){
+  const t=wszystkie.filter(z=>z.odbiorca===trener&&z.zakres==='treningi').at(-1)
+  return t?.stan==='udzielona'&&t.wersja>1?t.czas:0
 }
 export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,obiekt:zrodlo=()=>null,tylko=null,konta:wskazane=[],pamiec=null}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
@@ -113,9 +115,10 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
       const wszystkieDecyzje=g.zgody(SYSTEM,{org:id,zawodnik:a.id}),decyzje=wszystkieDecyzje.filter(z=>z.odbiorca===a.trener)
       a.okresy=Object.fromEntries(ZAKRESY_TRENERSKIE.map(z=>[z,decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0]))
       a.poczatki=poczatkiZakresow(wszystkieDecyzje,a.trener)
+      a.ponowne=ponowneTreningi(wszystkieDecyzje,a.trener)
       if(pamiec){
         if(!pamiec.has(id))pamiec.set(id,new Map())
-        pamiec.get(id).set(a.id,structuredClone({trener:a.trener,zgoda:a.zgoda,okresy:a.okresy,poczatki:a.poczatki}))
+        pamiec.get(id).set(a.id,structuredClone({trener:a.trener,zgoda:a.zgoda,okresy:a.okresy,poczatki:a.poczatki,ponowne:a.ponowne}))
       }
       }
       a.nazwa=konteksty.get(a.id).nazwa

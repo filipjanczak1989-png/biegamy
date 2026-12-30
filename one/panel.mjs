@@ -1804,11 +1804,12 @@ async function pokaz(widokStartowy){
       const m=await import('./miejsce-trenera.mjs'),nr=generacja,punkt=await m.pilnujMiejsca(root,k)
       if(punkt&&nr===generacja)try{
         if(punkt.typ==='Planowanie'){
-          if(punkt.cel===wskazany)return requestAnimationFrame(()=>scrollTo(0,punkt.y))
-          wskazany=punkt.cel
-          strona=punkt.zespol?.strona??0
-          ukladOsob=punkt.zespol?.uklad??null
-          await pokaz()
+          if(punkt.cel!==wskazany){
+            wskazany=punkt.cel
+            strona=punkt.zespol?.strona??0
+            ukladOsob=punkt.zespol?.uklad??null
+            await pokaz()
+          }
         }else await sekcja(punkt.typ,punkt.cel,punkt.od,false,null,null,{skad:punkt.skad??undefined,powrot:{zespol:punkt.zespol}})
         requestAnimationFrame(()=>scrollTo(0,punkt.y))
       }catch(e){
