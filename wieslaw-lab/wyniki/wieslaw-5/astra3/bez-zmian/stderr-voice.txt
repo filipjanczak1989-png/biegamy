@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/tmp61rtqeuq/voice.py", line 109, in <module>
+    try:failures+=not check()
+                      ~~~~~^^
+  File "/tmp/tmp61rtqeuq/voice.py", line 54, in check
+    else:assert read()=='done'
+                ~~~~^^
+  File "/tmp/tmp61rtqeuq/voice.py", line 5, in read
+    assert select.select([proc.stdout],[],[],6)[0], 'barrier timeout'
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+AssertionError: barrier timeout

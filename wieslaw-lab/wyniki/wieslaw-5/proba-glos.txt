@@ -1,0 +1,33 @@
+OK   strona główna z --widok technika to widok techniczny z wyborem trybu
+OK   piszę i czytam: przycisk rozmowy głosowej znika, pole pisania jest otwarte
+OK   piszę i czytam: odpowiedź na ekranie, lektor milczy, mikrofon nie ruszył | {"mowi":null,"powiedziane":[],"slucha":false,"otwarcia":0,"stan":"gotowy","tryb":"pisze"}
+OK   piszę, Wiesław odpowiada głosem: odpowiedź jest czytana, a mikrofon nie ruszył | {"mowi":"Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).","powiedziane":["Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."],"slucha":false,"otwarcia":0,"s
+OK   w trakcie odczytu widać „Przerwij odpowiedź”
+OK   przerwanie odczytu ucisza lektora od razu i nie włącza mikrofonu
+OK   po odczycie i po czasie mikrofon nadal wyłączony
+OK   wybrany tryb zostaje po odświeżeniu strony
+OK   test lektora: głos ruszył i skończył, wynik z czasami, mikrofon nietknięty | Lektor działa: Atrapa lektora. Dźwięk ruszył po 40 ms, całość 1069 ms. Jeśli nic nie było słychać, sprawdź głośność i urządzenie wyjściowe Windows.
+OK   gotowość rozpoznawania: wynik nazwany, mikrofon nie został włączony | Rozpoznawanie: gotowe: lokalne rozpoznawanie pl-PL jest dostępne (available). Mikrofon nie został włączony.
+OK   diagnostyka mowy: początek, „dźwięk ruszył” i koniec syntezy, bez treści wypowiedzi |     0.11 s  synteza       początek  znakow=64  glos=Atrapa lektora  test=true
+    0.15 s  synteza       dźwięk ruszył  ms=40  test=true
+    1.18 s  synteza       koniec  ms=1069  test=true
+OK   test lektora bez polskiego głosu: komunikat mówi, co doinstalować w Windows | Brak lokalnego polskiego głosu. W Windows: Ustawienia, Czas i język, Mowa, dodaj głos polski (Adam albo Paulina), potem uruchom Chrome ponownie.
+OK   rozmawiam swobodnie: wiadomość wpisana przed rozpoczęciem rozmowy dostaje odpowiedź głosem, mikrofon czeka na przycisk
+OK   przycisk zaczyna rozmowę: mikrofon słucha
+OK   wypowiedź głosem: odpowiedź czytana, potem znowu słucha
+OK   druga karta nie otwiera mikrofonu, gdy pierwsza słucha, i mówi dlaczego | Wiesław słucha już w innej karcie tej przeglądarki. Zakończ rozmowę tam albo pisz tutaj.
+OK   w drugiej karcie można pisać
+OK   pierwsza karta słucha dalej
+OK   po zakończeniu rozmowy w pierwszej karcie druga może zacząć
+OK   pierwsza karta po zakończeniu: mikrofon sam nie wrócił | {"mowi":null,"powiedziane":["Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek). Spokojna głowa, to j
+OK   sześć kliknięć STOP: jedno żądanie do serwera, mikrofon i lektor wyłączone | żądań stop: 1
+OK   licznik pokazuje powtórzone STOP | Wysłane wypowiedzi 1 • odpowiedzi 1 • odrzucone spóźnione 0 • odsiane echo 0 • szum 0 • dopytania 0 • STOP 6 (powtórzone w trakcie 5)
+OK   po STOP mikrofon sam nie wraca
+OK   tura do modelu z potwierdzeniem obecności: odpowiedź przychodzi bez dodatkowego czekania (opóźnienie atrapy modelu 600 ms) | 659 ms | Symulacja bez Haiku. W kontekście: wspomnień 0, wcześniejszych wymian 0. | ŹródłosymulacjaDlaczegoRozmowa swobodna. Jest zgoda i sieć, a treść nie jest prywatna, więc odpowiada model.Użyta pamięćnie użytoKonteks
+OK   bez sieci: pytanie nie dostaje odpowiedzi modelu, jest komunikat o braku połączenia | Nie mam połączenia z rozmową. Plan i STOP działają dalej.
+OK   brak błędów strony w widoku technicznym
+OK   --tryb pisze-glos: widok techniczny startuje w tym trybie
+OK   Alive III (pliki Astry II bez zmian), tryb pisze-glos: odpowiedź na wpisaną wiadomość jest czytana, mikrofon nie rusza | {"powiedziane":["Jutro nie masz treningu w planie. Najbliższy: w sobotę, 2 stycznia, interwały, 6,5 km (6 × 800 m, przerwa 2 min w truchcie)."],"otwarcia":0,"sl
+OK   Alive III, tryb pisze-glos: przycisk rozmowy nie otwiera mikrofonu | {"powiedziane":["Jutro nie masz treningu w planie. Najbliższy: w sobotę, 2 stycznia, interwały, 6,5 km (6 × 800 m, przerwa 2 min w truchcie)."],"otwarcia":0,"sl
+OK   brak błędów strony w widoku Alive III
+30/30

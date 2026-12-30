@@ -9,6 +9,7 @@ Baza: ONE BUTTON III `5a907db40aaf6aa55e4ce9df214033a46cc40292`. Wszystko leży 
 1. Node.js 22 LTS albo nowszy, Chrome.
 2. `Start-Wieslaw.cmd` w katalogu głównym pakietu. Otwiera się widok Alive III pod adresem `http://127.0.0.1:<port>/`.
 3. Próba bez mikrofonu i głośnika: `wieslaw-lab\wieslaw-4\Proba.cmd`.
+4. **Rozmowa głosowa (GIVE HIM A VOICE):** `Start-Glos.cmd` w katalogu głównym. Otwiera widok techniczny z wyborem trybu (piszę i czytam; piszę, Wiesław odpowiada głosem; rozmawiam swobodnie), testem lektora bez mikrofonu i diagnostyką mowy. Kroki próby sprzętowej i instrukcja diagnostyczna: `wieslaw-lab\wieslaw-4\GLOS.md`. To samo bez sprzętu: `wieslaw-lab\wieslaw-4\Proba-Glos.cmd`.
 
 | Adres | Co to jest |
 |---|---|
@@ -32,6 +33,7 @@ Baza: ONE BUTTON III `5a907db40aaf6aa55e4ce9df214033a46cc40292`. Wszystko leży 
 
 ## Dokumenty
 
+- `GLOS.md`: rozmowa głosowa na Windows: trzy tryby, test lektora, instrukcja diagnostyczna, kontrakty dla Astry II i III, próba sprzętowa (`Start-Glos.cmd`).
 - `INSTRUKCJE.md`: odbiór krok po kroku dla Astry Lokalnej.
 - `PRZED-PO.md`: macierz BEFORE/AFTER i dowody HTTP.
 - `EKONOMIA.md`: pomiar kosztu, warianty, co jest szacunkiem.

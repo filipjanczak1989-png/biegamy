@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/s/946667964688/scratchpad/astra3/laboratorium/mobile-reliability/check146/iv/ui.py", line 111, in <module>
+    try:failures+=not check()
+                      ~~~~~^^
+  File "/tmp/claude-0/s/946667964688/scratchpad/astra3/laboratorium/mobile-reliability/check146/iv/ui.py", line 56, in check
+    else:assert read()=='done'
+                ~~~~^^
+  File "/tmp/claude-0/s/946667964688/scratchpad/astra3/laboratorium/mobile-reliability/check146/iv/ui.py", line 5, in read
+    assert select.select([proc.stdout],[],[],6)[0], 'barrier timeout'
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+AssertionError: barrier timeout

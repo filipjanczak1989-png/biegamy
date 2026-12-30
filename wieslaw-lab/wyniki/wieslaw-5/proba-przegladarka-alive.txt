@@ -1,0 +1,25 @@
+OK   Alive III: strona główna wstaje na rdzeniu IV
+OK   Alive III: pytanie o plan odpowiada One (lokalnie, bez modelu) | Jest, znalazłem. Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).
+OK   Alive III: „dlaczego” bez zgody sportowej: zdanie z zapisów Sports Brain i granica wiedzy | Jutro, czwartek 31 grudnia: bieg spokojny, w planie 9 km. To 20,9% planu tego tygodnia (43 km, jednostek biegowych: 4). Poprzednia jednostka (bieg spokojny) była 2 dni wcześniej, następna (interwały) 
+OK   Alive III: „zapamiętaj” bez zgody na model zostaje lokalnie i mówi o tym wprost | Zapamiętane: „Mój pies wabi się Korek”. Tylko do końca tej rozmowy, bo pamięć trwała jest wyłączona. Zostaje tylko na tym komputerze, bo ta wypowiedź padła bez zgody na rozmowę z modelem.
+OK   Alive III: zgoda cofnięta w trakcie: spóźniona odpowiedź nie jest pokazana ani wypowiedziana | ["Jest, znalazłem. Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).","Jutro, czwartek 31 grudnia: bieg spokojny, w planie 9 km. To 20,9% planu tego tygodnia (43 km, jednostek bie
+OK   W4-01 (Astra II, view.mjs): po unieważnionej turze widok wraca do gotowości bez odświeżania strony | Jestem tutaj
+OK   Alive III: zmiana konta w trakcie: Kasia nie widzi ani nie słyszy odpowiedzi dla Filipa
+OK   Alive III: ochrona działa lokalnie i jest widoczna
+OK   Alive III: STOP pokazuje potwierdzenie albo jego brak | STOP · Zatrzymanie treningu nie jest jeszcze potwierdzone.
+OK   zmiana konta w trakcie: brak odpowiedzi na ekranie, w historii i w głośniku; konto Kasi | Gotowy do rozmowy
+OK   zmiana konta: po powrocie na Filipa spóźniona odpowiedź nie wraca
+OK   cofnięcie zgody w trakcie: tura unieważniona od razu, bez głosu i bez wpisu | Gotowy do rozmowy
+OK   anulowanie w trakcie myślenia: spóźniona odpowiedź przepada | Słucham
+OK   anulowanie nie zatrzymuje treningu (brak potwierdzenia STOP)
+OK   wygaszanie oczekujących tur: drugie pytanie w trakcie pierwszego dostaje lokalną odmowę, a odpowiedź modelu jest najwyżej jedna | TyOpowiedz mi coś o starych rowerach szosowych.TyA teraz o starych rowerach miejskich.Wiesław • lokalnaPoprzednia tura jeszcze trwa.
+OK   utrata sieci: komunikat lokalny i wstrzymanie, bez odpowiedzi modelu | Nie mam połączenia z rozmową. Plan i STOP działają dalej. | Gotowy do rozmowy
+OK   utrata sieci: STOP działa lokalnie i mówi wprost, że zatrzymanie nie jest potwierdzone | STOP lokalny: mikrofon i lektor wyłączone. Serwer nie potwierdził zatrzymania, bo nie ma z nim połączenia. Wyślę STOP ponownie, zanim ruszy cokolwiek innego.
+OK   powrót sieci: zaległy STOP wysłany ponownie i potwierdzony | Serwer potwierdził zaległy STOP.
+OK   mikrofon otwiera się dopiero po kliknięciu
+OK   przerwanie wypowiedzi: lektor milknie, rozmowa trwa dalej, treningu nie dotyka | Słucham
+OK   zakończenie rozmowy: mikrofon zwolniony, trening nietknięty | Rozmowa zakończona
+OK   STOP w trakcie odpowiedzi: lektor milknie, mikrofon zwolniony, a stan zatrzymania treningu jest nazwany wprost (laboratorium nie ma silnika treningu, więc: brak potwierdzenia) | Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.
+OK   ukrycie karty zwalnia mikrofon
+OK   brak błędów strony
+23/23

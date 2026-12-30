@@ -129,3 +129,18 @@ Zmiany zachowania względem ONE BUTTON III (`5a907db4`). Żadna nie osłabia och
 Kopie cudzych dostaw w module (bez zmian w treści, z sumami kontrolnymi): `sports-brain-1.4.6/` (Cloud II, `67146665`), `alive-iii/` (Astra II, `04dd0d0d`), `regresja-rc/rc23/` (Wicedyrektor, `6dda9694`: `http.mjs` i `probe.mjs`).
 
 Niezmienione mimo zgłoszonego problemu: reguła części ciała w `rdzen/bezpieczenstwo.mjs` (fałszywe alarmy na zwrotach potocznych) nadal czeka na decyzję integratora.
+
+## GIVE HIM A VOICE (po ONE BUTTON IV)
+
+| Sprawa | ONE BUTTON IV | Teraz | Powód |
+|---|---|---|---|
+| Odpowiedź na wiadomość wpisaną poza sesją głosową | tylko zapis na ekranie | czytana przez lektora w trybach „pisze-glos” i „rozmowa”; w trybie „pisze” jak dotąd | zgłoszenie Wicedyrektora, priorytet Dyrektora |
+| Przycisk rozmowy w trybach pisanych | — | nie otwiera mikrofonu | „tryb pisany nigdy nie uruchamia mikrofonu” |
+| Wiele STOP naraz | każde wysyłało żądanie | jedno żądanie naraz; lokalne uciszenie przy każdym | wielokrotne żądania STOP |
+| Rozpoczęcie rozmowy, gdy mikrofon trzyma inna karta | obie słuchały | wstrzymanie z powodem „inna-karta” | równoczesny nasłuch w dwóch kartach |
+| Tura do modelu | bez pytania o obecność klienta | pytanie o obecność przed wywołaniem (do 500 ms) i po odpowiedzi; tylko dla stron z kanałem | W4-02, decyzja Dyrektora |
+| Tura wpisana unieważniona przez serwer albo łącze | brak zapisu | pusty zapis z oznaczeniem `przepadla` | ZG-01, W4-01 |
+| Kolejność głosów | pierwszy lokalny głos polski | Microsoft Adam, potem Paulina, potem pozostałe | decyzja Dyrektora |
+
+Kryteria zestawu Astry III nie zostały zmienione. Jedna adaptacja jej atrapy jest opisana w `wieslaw-4/GLOS.md` i wykonywana na kopii przez `regresja-rc/astra3.sh`; wynik bez adaptacji jest zachowany obok.
+
