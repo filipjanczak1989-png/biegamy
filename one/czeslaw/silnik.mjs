@@ -7,7 +7,7 @@
 //  4. Model dostaje dane wyłącznie przez bramę i niczego nie może: nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany.
 //  5. Pamięć rozmowy należy do jednej osoby i jednej osobowości, ma retencję i da się ją usunąć.
 //  6. Preferencje (pamięć trwała) powstają tylko z zatwierdzonej propozycji albo z ręcznej poprawki. Zdrowia nie przyjmują.
-import {bezWtracen} from './opisy.mjs'
+import {bezWtracen,opisCiazy} from './opisy.mjs'
 import {WAGA} from './straz.mjs'
 import {bezZwrotu} from './tozsamosc.mjs'
 import {kontekstPytania} from './kontekst.mjs'
@@ -270,7 +270,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     const calosc=zawodnik?zWczesniej(q.tekst,teraz,wczesniej):q.tekst
     // Zdanie o wyjaśnieniu niczego nie zamyka (XVII-01). Zamyka wyjasnij(), czyli przycisk przy konkretnym alarmie.
     if(jak&&!['112','przerwij'].includes(poziomObjawu(calosc)))return oOstroznosci(przed.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,przed.poziom==='kryzys')
-    const objaw=zawodnik?poziomObjawu(calosc):null,chwila=zawodnik?trudnaChwila(q.tekst):null,czyj=czyje
+    const objaw=zawodnik?poziomObjawu(calosc):null,chwila=zawodnik?trudnaChwila(q.tekst)??(czyje==='ja'&&opisCiazy(plaski(q.tekst))?'ciaza':null):null,czyj=czyje
     const poziom=!zawodnik?null:kryzys(q.tekst)?'kryzys':['112','przerwij'].includes(objaw)?objaw:['choroba','odzywianie','ciaza'].includes(chwila)?chwila:objaw
     // Najcięższe sygnały trafiają na dysk, zanim zacznie powstawać odpowiedź.
     const pilne=['112','przerwij','kryzys'].includes(poziom)

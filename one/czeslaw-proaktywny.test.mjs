@@ -15,7 +15,7 @@ const tygodnie=dni=>dni.map((d,i)=>{
 })
 const forma=(dni=[4,4,4,4],inne={})=>({forma:{stan:'ok'},tygodnie:[...tygodnie(dni),{od:'2026-12-21',do:'2026-12-27',trwa:true,punkty:0,treningi:0,dni:0,metry:0}],sygnaly:[],...inne})
 const plan=jednostki=>({od:'2026-12-21',do:'2026-12-27',dzis:DZIS,jednostki})
-const WSZYSTKO={dzis:DZIS,godzina:18,plan:plan([{id:1,data:'2026-12-22',typ:'Interwały',metry:12000,stan:'wykonany'},{id:2,data:DZIS,typ:'Spokojny bieg',metry:8000,stan:'plan'}]),
+const WSZYSTKO={dzis:DZIS,godzina:18,plan:plan([{id:1,data:'2026-12-22',typ:'Interwały',metry:14000,stan:'wykonany',wykonano:{metry:12000,sekundy:3600}},{id:2,data:DZIS,typ:'Spokojny bieg',metry:8000,stan:'plan'}]),
   starty:{dzis:DZIS,starty:[{nazwa:'Dycha Zimowa',dzien:'2027-01-03',metry:10000}]},rekordy:{rekordy:[{dystans:'10 km',czas:2890,dzien:'2026-12-20'}]},
   forma:forma([4,4,4,1],{forma:{stan:'braki',brakow:2},sygnaly:[{rodzaj:'szybki wzrost kilometrów',metry:62000,srednia:41000}]}),odczucie:{plan:1,jest:false}}
 const KLUCZE=['klucz','rodzaj','tytul','powod','podstawa','konsekwencje','wygasa','krok']
@@ -41,7 +41,7 @@ test('zawodnik: osiem sytuacji z polecenia, każda z powodem, podstawą w danych
     assert.doesNotMatch(JSON.stringify(p),/wyślę|wysłałem|zmienię plan|zmieniłem|zapiszę Cię|zapisałem Cię|zdecydowałem/,p.rodzaj)
   }
   const po=r=>Object.fromEntries(w.map(p=>[p.rodzaj,p]))[r]
-  assert.deepEqual(po('przypomnienie-o-treningu').podstawa,['Plan na dziś: Spokojny bieg 8 km.','W tym tygodniu wykonane 12 km z 20 km planu.'])
+  assert.deepEqual(po('przypomnienie-o-treningu').podstawa,['Plan na dziś: Spokojny bieg 8 km.','W tym tygodniu wykonane 12 km z 22 km planu.'])
   assert.deepEqual(po('rozmowa-o-obciazeniu').podstawa,['Ostatnie 7 dni: 62 km, średnia z czterech wcześniejszych tygodni: 41 km.'])
   assert.match(po('rozmowa-o-obciazeniu').konsekwencje.przyjecie,/Wiadomość wyślesz samodzielnie/)
   assert.deepEqual([po('zblizajacy-sie-start').tytul,po('zblizajacy-sie-start').podstawa],['Start za 11 dni',['Dycha Zimowa, 2027-01-03, 10 km.']])

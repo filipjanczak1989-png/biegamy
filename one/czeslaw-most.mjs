@@ -67,8 +67,10 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         if((m==='zawodnik')!==(q.cel!==undefined)||m==='zawodnik'&&o!=='trener')throw blad(400)
         if(m==='zawodnik')return {osobowosc:o,miejsce:m,cel:q.cel,powitanie:'Rozmawiamy o jednym zawodniku. Mówię tyle, ile wolno Ci dziś o nim zobaczyć.',podpowiedzi:PODPOWIEDZI.trener.zawodnik,pamiec:false,historia:[],
           propozycje:await cz.propozycje(u),odprawa:null}
-        return {osobowosc:o,miejsce:m,powitanie:POWITANIE[o],podpowiedzi:PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne,pamiec,
-          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o}),...(o==='asystent'?{wyjasnienie:await cz.wyjasnienie(u)}:{})}
+        // Przy wstrzymanym treningu nie ma gotowych pytań o plan i formę. Ekran, który je kopiuje, nie ma wtedy czego skopiować (Astra II, d5300127).
+        const wyjasnienie=o==='asystent'?await cz.wyjasnienie(u):null
+        return {osobowosc:o,miejsce:m,powitanie:POWITANIE[o],podpowiedzi:wyjasnienie?.blokada?[]:PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne,pamiec,
+          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o}),...(o==='asystent'?{wyjasnienie}:{})}
       }
       if(typ==='czeslaw'){
         // powierzchnia: gdzie odpowiedź zostanie pokazana albo wypowiedziana (kontrakty.mjs). Bez niej to okno w One i odpowiedź wraca bez zmian.

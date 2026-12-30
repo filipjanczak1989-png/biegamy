@@ -19,10 +19,13 @@ function dystansZ(t){
 }
 function czasZ(t){
   const g=/\b(\d{1,2}):(\d{2}):(\d{2})\b/.exec(t),m=/\b(\d{1,3}):(\d{2})\b/.exec(t),min=/\b(\d{1,3}) ?min/.exec(t),godz=/\b(\d{1,2}) ?(h\b|godz)/.exec(t)
+  // „1 godzinę i 30 sekund”, „46 minut 40”. Sekundy bez minut i liczba po minutach nie mogą zginąć (ESC-01, ESC-02).
+  const sek=/\b(\d{1,2}) ?(?:s|sek\w*)\b(?! ?(?:\/|na )(?:km|kilometr|100))/.exec(t)??/\bmin(?:ut\w*)? (?:i )?(\d{2})(?![\d.,:]*\d| ?(?:km|kilo|m\b|metr|mil|min|godz|h\b|okr|raz|%|\/|:))/.exec(t)
   // „1:75” to nie jest czas (XVII-04). NaN: liczba padła, ale nie da się jej przeczytać, więc Wiesław pyta zamiast liczyć.
   if(g)return +g[2]>59||+g[3]>59?NaN:+g[1]*3600+ +g[2]*60+ +g[3]
   if(m)return +m[2]>59?NaN:+m[1]*60+ +m[2]
-  const s=(godz?+godz[1]*3600:0)+(min?+min[1]*60:0)
+  if((godz||min)&&sek&&+sek[1]>59)return NaN
+  const s=(godz?+godz[1]*3600:0)+(min?+min[1]*60:0)+((godz||min)&&sek?+sek[1]:0)
   return s||null
 }
 const naKm=(sek,m)=>Math.round(sek*1000/m),kmh=(sek,m)=>lp(m/1000/(sek/3600))

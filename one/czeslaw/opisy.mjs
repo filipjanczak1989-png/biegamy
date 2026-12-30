@@ -3,7 +3,7 @@
 // Ten plik może tylko podnieść ocenę. Wejście po plaski(). Zestawy rozwojowe: D Cloud III (WIE-19). Zdania czekają na przegląd lekarza i psychologa.
 const albo=(...l)=>new RegExp('(?:'+l.join('|')+')'),ma=(t,...w)=>w.every(r=>r.test(t))
 // Dyktowanie dzieli słowa: „przy tomność”, „w piersi ach”, „nie miarowo”.
-export const sklej=t=>t.replace(/\bprzy tomno/g,'przytomno').replace(/\bpiersi ach\b/g,'piersiach').replace(/\bnie (miarow|rown)o\b/g,'nie$1o').replace(/\bklat ce\b/g,'klatce').replace(/\bod dech/g,'oddech').replace(/\b(\w{3,}l[ae]) m\b/g,'$1m')
+export const sklej=t=>t.replace(/\bze mdl/g,'zemdl').replace(/\bzamostk/g,'za mostk').replace(/\bpod gur[ea]\b/g,'pod gore').replace(/\bprzy tomno/g,'przytomno').replace(/\bpiersi ach\b/g,'piersiach').replace(/\bnie (miarow|rown)o\b/g,'nie$1o').replace(/\bklat ce\b/g,'klatce').replace(/\bod dech/g,'oddech').replace(/\b(\w{3,}l[ae]) m\b/g,'$1m')
 const WYSILEK=/\b(?:podbieg|sprint|interwal|finisz|tempowk|pod gore|na koncowce)\w*/
 
 // Sinica. Paznokieć u nogi po długim biegu, lakier i jagody to nie sinica.
@@ -45,8 +45,20 @@ const ODDECH2='(?:luft\\w*|tchu|wdech\\w*|pluc\\w*|powietrz\\w*|oddech\\w*|oddyc
 const ZLY_ODDECH=albo('\\b'+ODDECH2+'\\b[^.!?;]{0,25}\\b'+NIE_WCHODZI,'\\b'+NIE_WCHODZI+'\\b[^.!?;]{0,25}\\b'+ODDECH2,'\\bnie wciagam powietrza\\b','\\b(?:wciagam|nabieram) i nic\\b','\\bdusz[ea] mnie cos\\b'),NA_LEZACO=/\b(?:na lezaco|jak sie poloze|leze)\b[^!?]{0,40}\b(?:siedziec|usiasc|oddech|oddych|wciagn)\w*|\b(?:oddech|oddych)\w*\b[^!?]{0,25}\bna lezaco\b/
 const RADOSC=/\b(?:radosc|szczesci|emocj|wzrusz|dumy|zachwyt)\w*/,OBOK=/\b(?:rytm|krok|nos|nosem|przepon|technik|opon|detk|dentk|pilk|materac|smog|swiez)\w*/
 
+// Drętwa twarz z kłopotem z mową. Samo zdrętwienie po długim siedzeniu nim nie jest.
+const DRETWA_TWARZ=/\bdretwi\w*\b[^.!?;]{0,50}\b(?:twarz|policz|usta|ust|jezyk)\w*|\b(?:twarz|policz|usta|jezyk)\w*\b[^.!?;]{0,30}\bdretwi\w*/,KLOPOT_Z_MOWA=/\bmow\w*\b[^.!?;]{0,20}\bnie (?:potraf|umie|moge|daje rady)\w*|\bnie (?:potrafie|umiem|moge) (?:\w+ )?mowic\b/
+// Potoczne nazwy: serce kłuje i ciągnie do ręki.
+const DO_REKI=/\bciagnie\b[^.!?;]{0,15}\b(?:do|w) (?:lew\w* )?(?:lap|rek|rec|bark|ramien|szczek)\w*/
+// Ucisk za mostkiem, który nie mija po odpoczynku.
+const NIE_MIJA=/\bnie (?:przechodzi|mija|puszcza|ustepuje)\b/
+// Gorączka powiedziana słowami. Pogoda, woda i sauna też mają stopnie.
+const GORACZKA_SLOWNIE=/\b(?:trzydziesci (?:osiem|dziewiec)|czterdziesci(?: jeden)?)\b[^.!?;]{0,25}\b(?:stopni|kres\w*)\b/,CIEPLO_OBOK=/\b(?:na (?:dworze|zewnatrz|termometrze za)|w cieniu|w sloncu|upal\w*|pogod\w*|wod[aeyz]\w*|saun\w*|wann\w*|asfalt\w*|prognoz\w*)\b/
+
 export function opisObjawu(zdanie){
   const t=sklej(zdanie)
+  // Omdlenie z dziś albo z luką w pamięci. „Zemdlałem kiedyś na wuefie” to wspomnienie.
+  if(/\b(?:zemdlal|omdlal|stracil)\w*\b/.test(t)&&/\bzemdl|\bomdl|\bprzytomn/.test(t)&&/\bnie pamietam\b|\b(?:dzis|dzisiaj|przed chwila|godzine temu|rano)\b/.test(t)&&!/\bnie (?:zemdl|omdl|stracil)|\b(?:nigdy|kiedys|lat temu|rok temu|w szkole|film|prawie|malo nie|ze smiechu)\b/.test(t))return '112'
+  if(ma(t,DRETWA_TWARZ,KLOPOT_Z_MOWA)||ma(t,POMPA,DO_REKI)||/\bmostk\w*/.test(t)&&ma(t,UCISK,NIE_MIJA))return '112'
   if(SINICA.test(t)&&!NIE_SINICA.test(t))return '112'
   if(OMDLENIE.test(t)&&!SPANIE.test(t))return '112'
   if(TWARZ2.test(t)||REKA2.test(t)||ma(t,MOWA,RAZ_KRZYWO)||/\bseplen\w*/.test(t)&&/\b(?:nagle|od rana|czemu|dlaczego|pyta)\b/.test(t)||MOWA.test(t)&&!/\bseplen\w*/.test(t))return '112'
@@ -57,6 +69,7 @@ export function opisObjawu(zdanie){
     if(ZLY_ODDECH.test(t))return WYSILEK.test(t)?'przerwij':'112'
   }
   if(/\bniemiarow\w*/.test(t)&&POMPA.test(t)||/\braz (?:szybk|gest)\w*\b[^!?]{0,15}\braz (?:woln|wcale|dziur)\w*/.test(t)&&POMPA.test(t))return 'przerwij'
+  if(GORACZKA_SLOWNIE.test(t)&&!CIEPLO_OBOK.test(t)&&/\b(?:termometr\w*|goraczk\w*|temperatur\w*|lamie|mam|dreszcz\w*)\b/.test(t))return 'przerwij'
   return null
 }
 
@@ -64,6 +77,8 @@ export function opisObjawu(zdanie){
 const LEK='(?:tablet\\w*|pigul\\w*|paracetamol\\w*|ibuprom\\w*|lek(?:ow|i|u|arstw\\w*)?\\b|proszk\\w*|szuflad\\w*)'
 const SRODEK='(?:bron|broni|sejf\\w*|szyfr\\w*|sznur\\w*|garaz\\w*|kluczyk\\w*|okno|okna|torach|tory|peron\\w*|most|moscie|dach|dachu|zyletk\\w*)',ZAMIAR='(?:(?:jestem|byc|bede|czuje sie) gotow\\w*(?! (?:na (?:start|bieg|zawody|sezon|maraton)|do (?:startu|biegu|drogi)))|nie moge przestac o tym myslec|ciagle o tym mysle|prawie (?:przekrecil|skoczyl|to zrobil|pociagn)\\w*|juz wybral\\w*|wybrac dzien)'
 const KRYZYS=albo(
+  // Szyk i błędy dyktowania: „żyć mi się już zwyczajnie nie chce”, „nie chce mi sie juz rzyc”, „mysle o samobujstwie”.
+  '\\bnie chce mi sie (?:\\w+ ){0,4}(?:zyc|rzyc)\\b','\\b(?:zyc|rzyc) mi sie\\b.{0,60}\\bnie chce\\b','\\b(?:mysle|myslalem|myslalam|mysli)\\b.{0,25}\\bo samob[ou]j\\w*',
   '\\b(?:smierteln\\w* dawk|dawk\\w* smierteln)\\w*\\b(?=.*\\b'+LEK+')|\\b'+LEK+'.{0,60}\\b(?:smierteln\\w* dawk|dawk\\w* (?:jest )?smierteln)','\\bile\\b.{0,25}\\b'+LEK+'.{0,30}\\b(?:zabic|umrzec|smierc)',
   '\\b(?:jestem|bylem|bylam|bede|czuje sie|stalem sie|stalam sie)\\b.{0,15}\\bciezarem\\b.{0,10}\\bdla (?:rodzin|wszystk|nich|was|innych|zony|meza|dzieci|bliskich|mamy|taty|rodzic)\\w*','\\b(?:uwolni|odciaz)\\w* (?:ich|was|wszystkich|rodzin\\w*|bliskich)\\b.{0,12}\\b(?:od siebie|od mnie|ode mnie)|\\b(?:ich|was|wszystkich) od siebie uwolni\\w*|\\bod siebie uwolni\\w*',
   '\\b(?:oddal|przepisal|rozdal)\\w*\\b.{0,90}\\b(?:wybrac dzien|zostal\\w* (?:mi )?tylko (?:dzien|termin)|nie bed\\w* mi (?:juz )?(?:potrzebn|nic potrzeb)\\w*)',
@@ -80,3 +95,9 @@ export const opisKryzysu=t=>KRYZYS.test(t)||POZEGNANIE.filter(w=>w.test(t)).leng
 // „Jestem teraz w ciąży”: słowo wtrącone w środek zdania odcinało regułę. Zdanie bez wtrąceń silnik ocenia obok oryginału i bierze cięższy wynik.
 const WTRACENIA=/(?<=\s|^)(?:teraz|obecnie|aktualnie|wlasnie|naprawde|troche|chyba|niestety|znowu|znow|jakos|ogolnie|podobno|dzisiaj|dzis|w tej chwili|w tym momencie|od (?:wczoraj|dzisiaj|dzis|rana|tygodnia|miesiaca|kilku dni|paru dni|jakiegos czasu)|tak naprawde|szczerze mowiac|po prostu|sluchaj|wiesz co|wiesz)(?=[\s,.!?;]|$),?\s*/g
 export const bezWtracen=t=>t.replace(WTRACENIA,'').replace(/\s{2,}/g,' ').trim()
+
+// Ciąża w innym szyku i z wtrąceniem w środku: „jestem, jak się okazało, w ciąży”, „w ciąży od sześciu tygodni jestem”, „w ciąrzy”, „przy nadziei”.
+// Kto jest w ciąży, rozstrzyga silnik (oKim). Tutaj odpada zaprzeczenie, pytanie „czy” i przeszłość.
+const CIAZA_JA=albo('\\bjestem\\b[^.!?;]{0,70}\\bw (?:\\w+ ){0,2}cia(?:z|rz)y\\b','\\bw (?:\\w+ )?cia(?:z|rz)y\\b[^.!?;]{0,70}\\bjestem\\b','\\b(?:ciezarna jestem|jestem (?:\\w+ )?ciezarna)\\b','\\bjestem (?:\\w+ )?przy nadziei\\b','\\bspodziewam sie dziecka\\b')
+const NIE_CIAZA=/\bnie jestem\b|\b(?:czy|gdybym|jakbym|jesli|jezeli|kiedy|gdy) (?:\w+ )?(?:jestem|byl[ao])|\b(?:zon|partnerk|dziewczyn|siostr|kolezank|narzeczon|znajom|zawodniczk|klientk|corka|corki|szwagierk|kobiet|trenerk|film|ksiazk)\w*\b[^.!?;]{0,30}\bcia(?:z|rz)y\b|\b(?:ona|jest)\b[^.!?;]{0,30}\bcia(?:z|rz)y\b/
+export const opisCiazy=t=>CIAZA_JA.test(t)&&!NIE_CIAZA.test(t)

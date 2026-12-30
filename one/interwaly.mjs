@@ -27,7 +27,13 @@ export function podzial(p){
     const dzieli=l=>{const g=l.length>1?dwieGrupy(l):null;return g&&g.szybko/g.wolno>=PROGI.roznica&&l.filter(x=>x>=g.prog).length>=2?g:null},g=dzieli(v.filter(x=>x>.8))??dzieli(v)
     // Szybsze okrążenia jedno po drugim, bez ani jednej przerwy, to nie powtórzenia: tak wyglądał bieg z małą różnicą temp razem z przerwami.
     const szybkie=g?v.flatMap((x,i)=>x>=g.prog?[i]:[]):[]
-    if(szybkie.some((x,i)=>i&&x-szybkie[i-1]>1))return zloz(p,lapy.map((x,i)=>({od:x.od,do:x.do,praca:v[i]>=g.prog})),'okrążenia')
+    // Stoper zatrzymany na przerwę: okrążenia przerwy nie ma, jest luka w czasie między dwoma okrążeniami (ESC-05).
+    const luka=i=>lapy[i+1].od-lapy[i].do>=PROGI.przerwa
+    // Rozgrzewka albo schłodzenie w tempie zbliżonym do powtórzeń: skrajne okrążenie tuż obok innego szybkiego, o wyraźnie innej długości (ESC-04).
+    const dl=szybkie.map(i=>lapy[i].do-lapy[i].od).sort((a,b)=>a-b),sr=dl[dl.length>>1],inne=i=>{const t=lapy[i].do-lapy[i].od;return t<sr*.6||t>sr*1.6}
+    if(szybkie.length>2&&szybkie[1]-szybkie[0]===1&&!luka(szybkie[0])&&inne(szybkie[0]))szybkie.shift()
+    if(szybkie.length>2&&szybkie.at(-1)-szybkie.at(-2)===1&&!luka(szybkie.at(-2))&&inne(szybkie.at(-1)))szybkie.pop()
+    if(szybkie.some((x,i)=>i&&(x-szybkie[i-1]>1||luka(szybkie[i-1]))))return zloz(p,lapy.flatMap((x,i)=>[{od:x.od,do:x.do,praca:szybkie.includes(i)},...(i+1<lapy.length&&luka(i)?[{od:x.do,do:lapy[i+1].od,praca:false}]:[])]),'okrążenia')
   }
   return p.metry?zTempa(p):null
 }
@@ -49,8 +55,10 @@ function zTempa(p){
 function zloz(p,czesci,skad){
   const pierwsza=czesci.findIndex(x=>x.praca),ostatnia=czesci.findLastIndex(x=>x.praca),powtorzenia=[]
   if(pierwsza<0)return null
-  for(let i=pierwsza;i<=ostatnia;i++){
-    const x=czesci[i],m=miary(p,x.od,x.do)
+  // Przerwa z dwóch okrążeń, na przykład stanie i marsz, to jedna przerwa (ESC-06).
+  const zlaczone=czesci.slice(pierwsza,ostatnia+1).reduce((w,x)=>{const o=w.at(-1);if(o&&!o.praca&&!x.praca)o.do=x.do;else w.push({...x});return w},[])
+  for(const x of zlaczone){
+    const m=miary(p,x.od,x.do)
     if(x.praca)powtorzenia.push({nr:powtorzenia.length+1,...m,tetnoKonca:tetnoW(p,x.do),przerwa:null})
     else{const o=powtorzenia.at(-1);if(o)o.przerwa={...m,...regeneracja(p,x.od,x.do)}}
   }
