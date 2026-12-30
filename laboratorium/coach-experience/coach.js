@@ -25,17 +25,26 @@ const first=['Alicja','Jan','Maja','Piotr','Lena','Oskar','Nina','Karol','Iga','
 const family=['Nowak','Mazur','Zając','Kowal','Kruk','Wójcik','Kaczmarek','Witkowska','Wilk','Kalinowski']
 const programs=['Bieg spokojny','Bieg z odcinkami']
 const levels=[['6 km · 5:40/km','4 km · 6:20/km','5 km · 5:55/km'],['5 × 800 m · 4:10/km','4 × 400 m · 5:40/km','5 × 600 m · 4:50/km']]
-const storeKey='coach.rc14.sandbox.v1'
+const storeKey='coach.life.sandbox.v1'
 let memory={}
 try{memory=JSON.parse(localStorage.getItem(storeKey)||'{}')}catch{}
 function persist(){try{localStorage.setItem(storeKey,JSON.stringify(memory))}catch{notify('Zapis dostępny wyłącznie w tej karcie.')}}
 const initial={size:15,page:'home',week:0,group:0,filter:0,q:'',ids:[],depth:0,y:0,id:1}
-if(!history.state?.coach)history.replaceState({...initial,coach:true},'')
+const recentKey=storeKey+'.view'
+let recent=null
+try{recent=JSON.parse(localStorage.getItem(recentKey))}catch{}
+if(!history.state?.coach)history.replaceState({...initial,...recent,depth:0,coach:true},'')
 history.scrollRestoration='manual'
 let s=history.state,db,team,toast,tick,scrollTimer
-function set(patch){s={...s,...patch};history.replaceState(s,'')}
+function remember(){
+ if(s.page!=='home')return
+ const {size,week,group,filter,q,y,focus}=s
+ try{localStorage.setItem(recentKey,JSON.stringify({size,week,group,filter,q,y,focus}))}catch{}
+}
+function set(patch){s={...s,...patch};history.replaceState(s,'');remember()}
 function load(){
  db=memory[s.size]??={cols:['team','plan','last','watch','task'],sets:[],contacted:[],approved:[],edits:[],batches:[]}
+ db.alerts??=[]
  team=Array.from({length:s.size},(_,i)=>{
  const group=i%3+1,limited=i%11===4,read=i%9===3
  const name=first[i%10]+' '+family[(Math.floor(i/10)+i)%10]
@@ -43,9 +52,10 @@ function load(){
  const changed=db.edits.find(v=>v.id===i+1&&v.week===s.week)
  const history=i%3===0&&!limited
  const contacted=db.contacted.includes(i+1)
- const reason=i%5===0?'Prośba o rozmowę':i%7===2?'Pytanie o plan':''
+ const fresh=db.alerts.includes(i+1)
+ const reason=fresh?'Nowe zgłoszenie':db.inbox?.includes(i+1)?'Prośba o rozmowę':i%5===0?'Prośba o rozmowę':i%7===2?'Pytanie o plan':''
  const watch=limited?'Brak zgody':i%6===2?'Błąd połączenia':i%7===3?'Czeka od wczoraj':'Dziś · 06:12'
- return {id:i+1,name,group,limited,read,history,contacted,reason,
+ return {id:i+1,name,group,limited,read,history,contacted,reason,fresh,
   task:reason&&!contacted?reason:contacted?'Kontakt oznaczony':'—',
   team:groups[group],plan:limited?'Niewidoczny':changed?.after??(missing?'Bez planu':history?'Bieg ciągły · 8 km':'Bieg lekki · 5 km'),
   last:limited?'Niewidoczny':['8 km · 42:16','Spacer · 22 min','5 km · 27:10'][i%3],
@@ -66,7 +76,7 @@ function notify(t){
 }
 function openBox(title,html){
  dialog.innerHTML=`<h2 id="modal" tabindex="-1">${title}</h2>${html}${btn('close','Zamknij','ghost full')}`
- dialog.showModal();$('#modal').focus()
+ if(!dialog.open)dialog.showModal();$('#modal').focus()
 }
 function go(page,patch={}){
  clearTimeout(scrollTimer);set({y:scrollY,focus:document.activeElement?.dataset?.a||''})
@@ -83,12 +93,12 @@ function nav(){
  const running=db.batches.find(x=>x.running)
  return `<div class="bar"><div class="logo">Biega<em>My</em><span>COACH</span></div>
  <div class="nav" role="navigation" aria-label="Menu trenera">${[['home','Pulpit','home'],['history','Zmiany','clock'],['batches','Partie','batch']].map(([a,t,i])=>btn(a,icon(i)+t+(a==='batches'&&running?' •':''),'',s.page===a?'aria-current="page"':'')).join('')}</div>
- <span class="tag orange push">Symulacja</span>${sel('size','Wielkość zespołu',[5,15,50,100].map(n=>[n,'Zespół · '+n]),s.size)}</div>`
+ <div class="events push"><span class="announcement" role="status"></span>${btn('simulate','+ Zgłoszenie','ghost','title="Symuluj nowe zgłoszenie"')}${btn('alerts',icon('chat')+'Nowe · '+db.alerts.length,db.alerts.length?'primary':'')}</div><span class="tag orange lab">Symulacja</span>${sel('size','Wielkość zespołu',[5,15,50,100].map(n=>[n,'Zespół · '+n]),s.size)}</div>`
 }
 function home(){
  const n=team.filter(needs).length,unplanned=team.filter(rules[2]).length
  return `<section class="hero"><span class="tag orange">Poniedziałek · 28 grudnia · 07:15</span>
- <h1 tabindex="-1">Dzień dobry, trenerze!</h1>
+ <h1 tabindex="-1">Poranny przegląd</h1>
  <p>${n?'Najpierw kontakt z zawodnikami.':'Kontakty sprawdzone.'} ${unplanned?'Potem uzupełnij plany.':'Wszystkie widoczne plany są gotowe.'}</p>
  <div class="row">${n?btn('first',icon('chat')+'Pierwszy kontakt','primary'):''}${btn('missing',icon('plan')+'Uzupełnij plany',n?'':'primary')}</div></section>
  <div class="metrics">${[1,2,3,4].map((k,i)=>btn('priority'+k,`<b>${team.filter(rules[k]).length}</b><span>${['Do kontaktu','Bez planu','Zegarki','Ograniczone zgody'][i]}<small>${['Czekają na odpowiedź',weeks[s.week],'Wymagają uwagi','Sprawdź zakres'][i]}</small></span>${icon(['chat','plan','watch','people'][i])}`,'metric',`aria-pressed="${s.filter===k}"`)).join('')}</div>
@@ -114,9 +124,9 @@ function rows(){
  $('#rows').innerHTML=people.length?`<table aria-label="Zawodnicy"><thead><tr>
  <th><label class="check"><input aria-label="Zaznacz widocznych" id="all" type="checkbox" ${all?'checked':''}></label></th>
  <th>Zawodnik</th>${db.cols.map(k=>`<th>${columns[k]}</th>`).join('')}<th>Działanie</th></tr></thead>
- <tbody>${people.map(p=>`<tr><td class="select"><label class="check"><input type="checkbox" data-id="${p.id}" aria-label="Wybierz · ${p.name}" ${s.ids.includes(p.id)?'checked':''}></label></td>
+ <tbody>${people.map(p=>`<tr data-row="${p.id}" class="${p.fresh?'fresh':''}"><td class="select"><label class="check"><input type="checkbox" data-id="${p.id}" aria-label="Wybierz · ${p.name}" ${s.ids.includes(p.id)?'checked':''}></label></td>
  <td>${btn('person'+p.id,person(p),'person')}</td>${db.cols.map(k=>cell(p,k)).join('')}
- <td>${btn('person'+p.id,needs(p)?'Kontakt':rules[2](p)?'Plan':'Szczegóły','ghost '+(needs(p)?'orange':''))}</td></tr>`).join('')}</tbody></table>`:
+ <td>${btn('quick'+p.id,p.fresh?'Nowe ›':'Podgląd ›','ghost '+(needs(p)?'orange':''))}</td></tr>`).join('')}</tbody></table>`:
  `<div class="empty"><h2>Brak osób w tym widoku</h2><p>${s.filter===2?'Osoby bez zgody na podgląd planu są pomijane.':'Sprawdź grupę lub wyczyść filtry.'}</p>${btn('clear','Pokaż cały zespół')}</div>`
  if(s.filter===2)$('#rows').insertAdjacentHTML('beforeend','<small>Poza listą pozostają osoby bez zgody na podgląd planu.</small>')
  tray()
@@ -226,7 +236,7 @@ function render(keep=false){
  load()
  $('header').innerHTML=nav();$('aside').innerHTML=''
  main.innerHTML=({home,detail,compare,preview,report,batches,job,history:()=>head('Zmiany planu','Kolejność od najnowszej zmiany. Tylko osoby z prawem odczytu.')+sel('week','Wybrany tydzień',list(weeks),s.week)+changes()})[s.page]()
- if(s.page==='home')restoreSelection()
+ if(s.page==='home'){restoreSelection();remember()}
  const h=$('h1')
  document.title=h.textContent+' · BiegaMy Coach'
  if(!keep){
@@ -278,12 +288,23 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('button')?.dataset.a
  if(!a)return
  if(a==='close'){dialog.close();return}
+ if(a==='simulate')return simulate()
+ if(a==='alerts')return alerts()
+ if(a.startsWith('quick'))return quick(+a.slice(5))
+ if(a.startsWith('read-')){
+  const id=+a.slice(5)
+  db.alerts=db.alerts.filter(i=>i!==id)
+  db.inbox??=[]
+  if(!db.inbox.includes(id))db.inbox.push(id)
+  persist();dialog.close();render(true);return
+ }
+ if(dialog.open&&a.startsWith('person'))dialog.close()
  if(['home','history','batches'].includes(a)){
   if(s.page!==a)go(a,s.page==='job'?{ids:[]}:{})
-  else if(a==='home')resetFilter()
+  else if(a==='home')scrollTo(0,0)
   return
  }
- if(a.startsWith('priority')){const k=+a.slice(-1);return resetFilter({filter:s.filter===k?0:k},true)}
+ if(a.startsWith('priority')){const k=+a.slice(-1);return resetFilter({filter:s.filter===k?0:k,group:s.group,q:s.q},true)}
  if(a.startsWith('person'))return go('detail',{id:+a.slice(6)})
  if(a.startsWith('job'))return go('job',{job:db.batches[+a.slice(3)].number})
  if(a.startsWith('use-')){
@@ -297,9 +318,9 @@ document.addEventListener('click',e=>{
  case 'back':back();break
  case 'first':go('detail',{id:team.find(needs).id});break
  case 'contact':{
-  const id=s.id;db.contacted=db.contacted.includes(id)?db.contacted.filter(v=>v!==id):[...db.contacted,id]
+  const id=s.id;if(db.alerts.includes(id)){db.alerts=db.alerts.filter(i=>i!==id);db.inbox??=[];db.inbox.push(id)}db.contacted=db.contacted.includes(id)?db.contacted.filter(v=>v!==id):[...db.contacted,id]
   persist();render(true);notify('Zmieniono status kontaktu w symulacji.');break}
- case 'missing':resetFilter({filter:2},true);break
+ case 'missing':resetFilter({filter:2,group:s.group,q:s.q},true);break
  case 'clear':resetFilter({},true);break
  case 'deselect':set({ids:[]});rows();break
  case 'compare':go('compare');break
@@ -317,6 +338,37 @@ document.addEventListener('click',e=>{
  case 'apply':db.cols=Array.from(dialog.querySelectorAll('input:checked'),el=>el.dataset.col);persist();dialog.close();rows();break
  }
 })
+function simulate(){
+ const p=team.find(p=>!p.reason&&!p.limited)
+ if(!p)return notify('Wszystkie dostępne osoby mają już zgłoszenie.')
+ db.alerts.unshift(p.id)
+ persist();load()
+ // Nie przestawiaj listy w trakcie czytania. Dodaj tylko znacznik.
+ const row=$('[data-row="'+p.id+'"]')
+ if(row){
+  row.classList.add('fresh')
+  const b=row.querySelector('[data-a^=quick]')
+  b.textContent='Nowe ›';b.classList.add('orange')
+  const cell=row.querySelector('[data-label="Priorytet"]')
+  if(cell){cell.textContent='Nowe zgłoszenie';cell.classList.add('orange')}
+ }
+ const badge=$('[data-a=alerts]')
+ badge.innerHTML=icon('chat')+'Nowe · '+db.alerts.length;badge.classList.add('primary')
+ const count=$('[data-a=priority1] b')
+ if(count)count.textContent=team.filter(needs).length
+ $('.announcement').textContent='Nowe zgłoszenie · '+p.name
+}
+function alerts(){
+ openBox('Nowe zgłoszenia',db.alerts.length?db.alerts.map(id=>btn('quick'+id,who(id).name+' · sprawdź ›','full')).join(''):'<p>Brak nowych zgłoszeń. Przycisk „+ Zgłoszenie” symuluje wpływ prośby.</p>')
+}
+function quick(id){
+ const p=who(id),ids=visible().map(x=>x.id),i=ids.indexOf(id)
+ openBox(p.name,`<p>${p.team} · ${p.access}</p><p class="orange">${p.task==='—'?'Brak zgłoszeń':p.task}</p>
+ ${p.limited?'Tylko kontakt':`<p>${weeks[s.week]} · ${p.plan}</p><p>Ostatnio · ${p.last}</p><p>Zegarek · ${p.watch}</p>`}
+ ${p.fresh?btn('read-'+id,'Oznacz jako przeczytane','full'):''}
+ ${btn('person'+id,'Otwórz kartę','primary full')}
+ ${i<0?'':`<div class="spread">${i?btn('quick'+ids[i-1],'← Poprzedni'):''}<small>${i+1} / ${ids.length}</small>${i+1<ids.length?btn('quick'+ids[i+1],'Następny →'):''}</div>`}`)
+}
 function showSets(){
  openBox('Zestawy filtrów',`<p class="hint">Zapis obejmuje grupę, priorytet, tydzień i kolumny w tym zespole. Wyszukiwanie i zaznaczenia pozostają poza zestawem.</p>
  ${db.sets.map((v,i)=>`<div class="spread">${btn('use-'+i,escapeText(v.title))}${btn('delete-'+i,'Usuń','ghost')}</div>`).join('')}

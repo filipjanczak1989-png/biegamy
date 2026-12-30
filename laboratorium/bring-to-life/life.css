@@ -1,0 +1,116 @@
+@font-face{font-family:Sport;src:url(../../one/design3/media/stride.ttf)}
+*{box-sizing:border-box}
+:root{--accent:#ff853e;--sub:#c0c6ce;--panel:#1b2028;--line:#393f47;--bg:#0c0f13}
+body{background:var(--bg);color:#fff9f1;font:1rem/1.45 system-ui,sans-serif;margin:0 auto;width:min(94vw,1600px)}
+button,input{color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:13px;font:inherit;min-height:46px;padding:8px 15px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.95rem;font-weight:700;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffbd76;outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+header,nav,.line,.actions,.desk,#session{display:flex;align-items:center;gap:10px}
+header{height:74px;border-bottom:1px solid var(--line)}
+.logo,h1,h2,.big{font:normal 2.2rem/1 Sport,sans-serif;margin:0}
+.logo span,.label,#phase{color:var(--accent)}
+.lab,.label,.badge{font-size:.77rem;letter-spacing:.11em;text-transform:uppercase;font-weight:750}
+.lab{margin-right:auto;color:var(--sub)}
+nav{margin:12px 0}
+nav button{background:transparent;color:var(--sub);border-color:transparent}
+nav [aria-current],button[aria-pressed=true]{color:var(--accent);border-color:#a35833;background:#352319}
+#scene{border-radius:24px;min-height:345px;height:clamp(345px,calc(100svh - 318px),880px);overflow:hidden;position:relative;isolation:isolate;background:#152733}
+.land,.land svg,.land:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.land:after{content:'';background:linear-gradient(90deg,#0c141ffa,#0d1621bb 28%,transparent 72%),linear-gradient(0deg,#10182066,transparent 30%)}
+.presenter{position:absolute;height:97%;bottom:0;left:45%;width:48%;display:flex;justify-content:center;align-items:end}
+.presenter>svg{height:98%;width:100%;overflow:visible}
+.badge{position:absolute;right:2%;top:5%;padding:7px 12px;background:#10171eda;border-radius:20px;color:white}
+.copy{position:absolute;left:5%;width:43%;top:50%;transform:translateY(-50%)}
+h1{font-size:clamp(3.2rem,6.1vw,7.5rem);line-height:.98;margin:13px 0 16px}
+.prompt{font-size:clamp(1rem,1.52vw,1.6rem);max-width:31ch;margin:0;color:#ffeedd}
+.numbers{margin-top:22px;display:flex;gap:24px;flex-wrap:wrap}
+.numbers:empty,#session:empty{display:none}
+.big{font-size:clamp(2rem,3.8vw,5rem);display:block}
+small,footer{font-size:.86rem;color:var(--sub)}
+.desk{justify-content:space-between;gap:24px;padding:20px 4px;min-height:118px}
+.caption{flex:1}
+.line{gap:15px}
+#caption{margin:5px 0 0;color:#e6e8ed;font-size:clamp(1rem,1.2vw,1.4rem)}
+.actions button{height:60px;min-width:56px}
+button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.primary{border:0;background:var(--accent);color:#15110c;font-size:1.12rem;min-width:195px}
+#session{gap:5px}
+#session button{padding:9px}
+footer{border-top:1px solid var(--line);padding:10px 0 max(env(safe-area-inset-bottom),12px);text-align:center}
+dialog{background:var(--bg);border:1px solid var(--line);border-radius:20px;color:inherit;width:min(94vw,470px);max-height:88dvh}
+dialog::backdrop{background:#000b}
+dialog p{margin:10px 0}
+dialog button,input{width:100%;margin-top:8px}
+dialog .line{padding:12px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+input{border-color:var(--sub)}
+.head,.face,.mouth,.eyes,.brows,.arm{transform-box:fill-box;transform-origin:center}
+.dots{display:none}
+[data-phase=listen] :is(.face,.head){transform:rotate(-5deg) translateY(-4px)}
+[data-phase=listen] .brows{transform:translateY(-7px)}
+[data-phase=think] .dots{display:block}
+[data-phase=think] .head .mouth{visibility:hidden}
+[data-phase=think] :is(.face,.head){transform:rotate(5deg)}
+[data-phase=think] .eyes{transform:translateX(6px)}
+.breathing{display:none}
+[data-mode=breath] .breathing{display:block;position:absolute;left:68%;top:50%;height:57%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#a6ffe066,transparent 70%);border:3px solid #9af4de;box-shadow:0 0 0 20px #65cdb729,0 0 0 45px #65cdb71f,0 0 0 70px #95e9db19;transform:translate(-50%,-50%) scale(.6)}
+[data-mode=breath] .presenter{display:none}
+[data-mode=world] .presenter{left:58%;height:38%;width:21%;bottom:6%}
+[data-mode=mirror] .presenter{height:92%;width:48%;left:44%;bottom:3%}
+.arm{transform-origin:top center}
+.up .arm.left{transform:rotate(89deg)}
+.up .arm.right{transform:rotate(-89deg)}
+[data-mode=breath].up .breathing{transform:translate(-50%,-50%)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.lite) .eyes{animation:blink 5s infinite}
+ body:not(.lite) :is(.body,.bust){animation:rest 5s ease-in-out infinite}
+ body:not(.lite) :is(.face,.head){transition:transform .35s ease}
+ body:not(.lite)[data-phase=speak] .mouth{animation:voice .32s ease-in-out infinite alternate}
+ body:not(.lite) .arm{transition:transform 1.4s ease}
+ body:not(.lite).playing .breathing{transition:transform 4s ease-in-out}
+ body:not(.lite).playing .runleg{animation:pace .45s ease-in-out infinite alternate;transform-origin:100px 169px}
+ body:not(.lite).playing .runleg.other{animation-direction:alternate-reverse}
+}
+@keyframes blink{0%,34%,38%,100%{transform:none}36%{transform:scaleY(.06)}}
+@keyframes rest{50%{transform:translateY(-4px)}}
+@keyframes voice{to{transform:scale(1,1.6)}}
+@keyframes pace{from{transform:rotate(-25deg)}to{transform:rotate(24deg)}}
+.lite .land{background:linear-gradient(120deg,#16263a,#325455)}
+.lite .breathing{box-shadow:none}
+@media(min-width:1500px){header{height:86px}button{font-size:1.12rem}.desk{min-height:144px}.actions button{height:72px}.primary{min-width:250px}#caption{font-size:1.4rem}.label,.badge{font-size:1rem}}
+@media(min-width:901px) and (max-height:700px){header{height:54px}nav{margin:6px 0}.desk{padding:10px 0;min-height:90px}#scene{min-height:300px;height:calc(100svh - 254px)}h1{font-size:3.3rem}.numbers{margin-top:10px}.big{font-size:2rem}footer{padding:6px 0}}
+@media(max-width:900px){
+ .desk{flex-wrap:wrap;gap:10px;padding:12px 0}.caption{flex-basis:100%}.actions{flex:1}.primary{flex:1}nav button{flex:1;padding:5px}nav{gap:2px}
+ header{height:60px;gap:6px}header button{padding:6px 9px;font-size:.85rem}.logo{font-size:1.65rem}.lab{letter-spacing:0;font-size:.7rem}
+}
+@media(max-width:620px){
+ header{height:54px}nav{margin:6px 0}nav button{font-size:.8rem;padding:3px}
+ #scene{height:clamp(310px,calc(100svh - 338px),626px);border-radius:18px}
+ .copy{top:5%;left:5%;width:90%;transform:none}.label{letter-spacing:.05em;font-size:.74rem}
+ h1{font-size:clamp(2rem,9vw,3rem);margin:7px 0}.prompt{font-size:.94rem;max-width:98%}
+ .presenter{height:68%;left:3%;width:94%}.presenter>svg{height:100%}
+ .land:after{background:linear-gradient(180deg,#0c141fff,#0c141fca 23%,transparent 60%)}
+ .badge{top:auto;bottom:8px;right:9px;font-size:.63rem;letter-spacing:.04em}
+ .numbers{margin-top:9px;gap:14px}.big{font-size:1.75rem}.numbers small{font-size:.81rem;color:white}
+ #session{width:100%}#session button{flex:1}
+ .actions{gap:7px}.actions button{height:54px;min-width:48px;padding:6px}
+ .caption{min-height:76px}.line{gap:10px}#caption{font-size:.97rem}
+ [data-mode=breath] .breathing{left:50%;top:66%;height:34%}
+ [data-mode=mirror] .presenter{height:61%;width:90%;left:5%;bottom:1%}
+ [data-mode=world] .presenter{height:36%;left:35%;width:30%}
+ [data-mode=world] .land svg{left:-39%;width:139%}
+ footer{font-size:.72rem}
+}
+@media(max-width:620px) and (max-height:710px){
+ #scene{height:calc(100svh - 325px);min-height:240px}
+ .presenter{height:63%}
+ .prompt{font-size:.8rem}.copy{top:3%}.label{font-size:.67rem}
+ h1{font-size:1.8rem;margin:3px 0}.badge{font-size:.6rem;padding:4px 7px}
+ .desk{gap:5px;padding:6px 0}.caption{min-height:67px}#caption{font-size:.875rem}
+ .numbers{margin-top:6px}.big{font-size:1.45rem}
+ [data-mode=mirror] .prompt,[data-mode=breath] .prompt{display:none}
+ .actions button{height:48px}.lab{font-size:.62rem}
+ header button{font-size:.77rem;padding:4px 6px}
+ .logo{font-size:1.38rem}
+}
