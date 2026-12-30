@@ -1,0 +1,14 @@
+{
+  "tryb": "RC XVIII",
+  "produkt": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "rejestr": "e97de19d53e1b7da8f5f6f94bdee45a150fedd3f",
+  "node": "v24.22.3",
+  "tester": {
+    "proby.mjs": "39a55fe48e92f58316a55f3fc2709b900611d13abe49ec16052e7422846296ac",
+    "start.py": "a4307dbbed7b39891579bd74bfff9936c29e7932998f544f29715ec8ec9c9118"
+  },
+  "status": "PASS",
+  "wyniki": {
+    "PASS": 23
+  }
+}
