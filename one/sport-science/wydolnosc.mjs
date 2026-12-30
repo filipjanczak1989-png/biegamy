@@ -26,8 +26,18 @@ function krotkie(l,dzis,nazwa){
   const m=CELE[nazwa],baza=l.filter(w=>w.dystans!==nazwa)
   const z=baza.map(w=>({...w,razy:Math.max(KOTWICE[w.dystans]/m,m/KOTWICE[w.dystans])})).filter(w=>w.razy<=NAJDALEJ).sort((a,b)=>a.razy-b.razy||a.czas-b.czas)[0]
   if(!z)return {dystans:nazwa,od:null}
-  const k=m/KOTWICE[z.dystans],t=[riegel.WYKLADNIK,z.razy<=SIEGA?GORNY:DALEKI].map(w=>Math.round(z.czas*k**w)).sort((a,b)=>a-b)
+  const t=przedzial(z.czas,m/KOTWICE[z.dystans],z.razy)
   return {dystans:nazwa,od:t[0],do:t[1],razy:z.razy,zrodlo:{dystans:z.dystans,czas:z.czas,dzien:z.dzien,skad:z.skad}}
+}
+const przedzial=(czas,k,razy)=>[riegel.WYKLADNIK,razy<=SIEGA?GORNY:DALEKI].map(w=>Math.round(czas*k**w)).sort((a,b)=>a-b)
+// Prognoza z jednego wyniku podanego wprost (kalkulator Wiesława). Te same wykładniki i te same granice co wyżej: na 5 km, 10 km, półmaraton i maraton
+// One prognozuje tylko z dystansu do 2,2 raza innego; na pozostałe dystanse przedział rozszerza się powyżej 2,2 raza, a powyżej 5 razy prognozy nie ma.
+export function prognozaZWyniku({metry,czas},cel){
+  const razy=Math.max(metry/cel,cel/metry),glowny=Object.values(CZTERY).some(m=>naDystansie(cel,m)),granica=glowny?SIEGA:NAJDALEJ
+  if(!(razy>1))return {od:null,powod:'wynik jest z tego samego dystansu: to wynik, nie prognoza'}
+  if(razy>granica)return {od:null,razy,powod:'wynik jest z dystansu ponad '+granica.toLocaleString('pl-PL')+' razy innego'}
+  const t=przedzial(czas,cel/metry,razy)
+  return {od:t[0],do:t[1],razy,daleko:razy>SIEGA,wykladniki:[riegel.WYKLADNIK,razy<=SIEGA?GORNY:DALEKI]}
 }
 // Do prognozy staje tylko najszybszy świeży wynik z każdego dystansu, osobno z zawodów i z treningu. Najpierw liczymy z zawodów; trening jest źródłem
 // dopiero wtedy, gdy żaden start nie sięga dystansu. Prognoza z treningu wolniejsza niż świeży wynik osoby na tym dystansie nie jest prognozą: odmawiamy.

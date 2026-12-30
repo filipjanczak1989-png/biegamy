@@ -1,5 +1,7 @@
 # 1.4.5 Every Number Matters: macierz, BEFORE/AFTER, niepełne pomiary
 
+> Stan z dostawy `7b8c3dae`. Macierz ma od tamtej pory grupę J (Janusz X: czas słowami) i 88 przypadków: 22 dobre na 1.4.4, 88 po łatce. Opis w `KALKULATOR-WIESLAWA.md`.
+
 Badane wydanie: `wydanie/one-1.4.4`, `e770292384c13fb8a69a72b2d4702ec649bf8480` (nietknięte). BEFORE to rozmowa z Wiesławem na tym wydaniu. AFTER to ta sama rozmowa na prywatnej kopii wydania z nałożoną `propozycja-rc17-jednostki.patch` i modułem `jednostki.mjs`. Kopia nie trafiła na żadną gałąź.
 
 Oczekiwane liczby są w `odbior/macierz-rc17.mjs`. Powstają tam z definicji jednostek (mila 1609,344 m, okrążenie 400 m), bez importu modułów One i bez modułu jednostek. Dane syntetyczne.

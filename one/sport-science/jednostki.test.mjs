@@ -164,6 +164,25 @@ test('tempo z dystansu i czasu: dokładny dystans, mile, nieprawidłowe minuty i
   // Tempo podane słowem „w tempie” to odcinek, a nie tempo z czasu.
   for(const t of ['10 km w tempie 5:30 to ile?','ile zajmie 5 mil w tempie 5:00/km?','400 m przy 4:30/km'])assert.equal(p(t),null,t)
 })
+test('czas słowami niesie sekundy: 10 km w 46 minut i 40 sekund to 4:40/km, tak samo jak 46:40',()=>{
+  // Wydanie 1.4.4 i dostawa 7b8c3dae czytały „46 minut i 40 sekund” jako 46:00 (4:36/km). 2800 s / 10 km = 280 s/km = 4:40/km.
+  const ZDANIE='46:40 na 10 km to 4:40/km, czyli 12,9 km/h.'
+  for(const t of ['10 km w 46 minut i 40 sekund to jakie tempo?','10 km w 46 minut 40 sekund, jakie to tempo?','10 km w 46 min 40 s to jakie tempo?','10 km w 46 min i 40 sek, ile to min/km?','46 minut i 40 sekund na 10 km, jakie tempo?',
+    'Jakie tempo na 10 km w 46 minut i 40 sekund?','dycha w 46 minut i 40 sekund to jakie tempo?','10 km w 46\'40" jakie tempo?','Przebiegłem 10 km w 46 minut i 40 sekund, jakie to tempo?','Mam 10 km w 46 minut i 40 sekund. Jakie to tempo?']){
+    const o=p(t)
+    assert.deepEqual([o?.stan,o?.sekundy,o?.tempoS,o?.zdanie],['policzone',2800,280,ZDANIE],t)
+  }
+  // Zapis z dwukropkiem i pełne minuty liczy dotychczasowa reguła One (4:40/km i 4:36/km), więc moduł ich nie przejmuje.
+  for(const t of ['10 km w 46:40 to jakie tempo?','10 km w 0:46:40 to jakie tempo?','dycha w 46:40 to jakie tempo?','10 km w 46 minut to jakie tempo?'])assert.equal(p(t),null,t)
+  assert.equal(p('półmaraton w 1 godzinę 45 minut i 30 sekund to jakie tempo?').zdanie,'1:45:30 na półmaraton (21,0975 km) to 5:00/km, czyli 12 km/h.')   // 6330 / 21,0975 = 300,04
+  assert.equal(p('5 km w 24 minuty i 5 sekund to jakie tempo?').zdanie,'24:05 na 5 km to 4:49/km, czyli 12,5 km/h.')                                 // 1445 / 5 = 289
+  assert.equal(p('maraton w 3 h 29 min to jakie tempo?').pokazane.tempo,'4:57/km')                                                                  // 12540 / 42,195 = 297,2
+  assert.deepEqual((o=>[o.stan,o.co])(p('10 km w 46 minut i 75 sekund to jakie tempo?')),['dopytaj','czas'])
+  // „46.40” i „46,40”: 46 min 40 s czy 46,4 min. Pytanie zamiast liczby.
+  for(const t of ['10 km w 46.40 to jakie tempo?','10 km w 46,40 to jakie tempo?'])assert.deepEqual((o=>[o.stan,o.co,o.tempoS])(p(t)),['dopytaj','zapis czasu',undefined],t)
+  // Słowo o dzienniku oddaje pytanie regułom One, nawet gdy liczby stoją w zdaniu.
+  for(const t of ['wczoraj przebiegłem 10 km w 46 minut i 40 sekund, jakie to tempo?','mój rekord to 10 km w 46 minut i 40 sekund, jakie to tempo?'])assert.equal(p(t),null,t)
+})
 test('przeliczenia mil, kilometrów i prędkości: bez wątku i bez danych osoby',()=>{
   assert.equal(p('ile kilometrów to 5 mil?').zdanie,'5 mil to 8,047 km.')              // 5 × 1,609344 = 8,04672
   assert.equal(p('5 mil to ile?').zdanie,'5 mil to 8,047 km.')
@@ -220,7 +239,7 @@ test('kontrakt wymienia jednostki, powody pytań i zaokrąglenia',()=>{
   const k=kontraktJednostek()
   assert.equal(k.kontrakt,'biegamy-jednostki-odcinka-v1')
   assert.deepEqual(k.port.funkcje,['czasOdcinka','tempoOdcinka','dystans','tempoNaKm'])
-  assert.deepEqual(k.dopytaj,['tempo','jednostka tempa','jednostka prędkości','jednostka dystansu','zakres tempa','zakres dystansu','brak tempa','czas','brak dystansu'])
+  assert.deepEqual(k.dopytaj,['tempo','jednostka tempa','jednostka prędkości','jednostka dystansu','zakres tempa','zakres dystansu','brak tempa','czas','zapis czasu','brak dystansu'])
   assert.deepEqual(Object.keys(k.funkcje),['odcinek','przeliczenie','tempoTreningu','odcinekObcy'])
   assert.deepEqual(k.stale,{MILA:1609.344,OKRAZENIE:400,POLMARATON:21097.5,MARATON:42195})
 })

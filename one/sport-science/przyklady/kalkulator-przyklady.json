@@ -1,0 +1,2501 @@
+{
+ "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+ "uwaga": "pytanie to zdanie człowieka; wywolanie to to, co ma wybrać model; odpowiedz to dokładny wynik modułu. Dane osoby: syntetyczny zawodnik „marek”, dzień 2026-12-20.",
+ "przyklady": [
+  {
+   "pytanie": "10 km w 46:40 to jakie tempo?",
+   "wywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:40"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "tempo",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "czas": {
+      "sekundy": 2800,
+      "zapis": "46:40"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 280,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans (2800 s ÷ 10 km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 450.616,
+      "jednostka": "s/mi",
+      "zapis": "7:31/milę",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo na kilometr × 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.857,
+      "jednostka": "km/h",
+      "zapis": "12,9 km/h",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "3600 ÷ tempo w sekundach na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 7.989,
+      "jednostka": "mph",
+      "zapis": "8 mph",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "prędkość w km/h ÷ 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "10 km w 46 minut i 40 sekund to jakie tempo?",
+   "wywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "minuty": 46,
+      "sekundy": 40
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "tempo",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "czas": {
+      "sekundy": 2800,
+      "zapis": "46:40"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 280,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans (2800 s ÷ 10 km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 450.616,
+      "jednostka": "s/mi",
+      "zapis": "7:31/milę",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo na kilometr × 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.857,
+      "jednostka": "km/h",
+      "zapis": "12,9 km/h",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "3600 ÷ tempo w sekundach na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 7.989,
+      "jednostka": "mph",
+      "zapis": "8 mph",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "prędkość w km/h ÷ 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "10 km w 46:75 to jakie tempo?",
+   "wywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:75"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "tempo",
+    "stan": "dopytaj",
+    "wejscie": null,
+    "liczby": [],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": {
+     "co": "czas",
+     "opis": "czas: „46:75” ma minuty albo sekundy powyżej 59"
+    }
+   }
+  },
+  {
+   "pytanie": "Ile zajmie 400 m przy 8:00 na milę?",
+   "wywolanie": {
+    "funkcja": "czas",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 400,
+      "jednostka": "m"
+     },
+     "tempo": {
+      "zapis": "8:00",
+      "jednostka": "min/mi"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "czas",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 400,
+      "zapis": "400 m"
+     },
+     "tempo": {
+      "sKm": 298.258,
+      "zapis": "8:00 min/mi"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "czas",
+      "wartosc": 119.303,
+      "jednostka": "s",
+      "zapis": "1:59",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas = dystans × tempo (0,4 km × 298,258 s/km)",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "tempo",
+      "wartosc": 298.258,
+      "jednostka": "s/km",
+      "zapis": "4:58/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo z pytania przeliczone na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Ile zajmie 400 m przy 8:00?",
+   "wywolanie": {
+    "funkcja": "czas",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 400,
+      "jednostka": "m"
+     },
+     "tempo": {
+      "zapis": "8:00"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "czas",
+    "stan": "dopytaj",
+    "wejscie": null,
+    "liczby": [],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": {
+     "co": "jednostka tempa",
+     "opis": "tempo: „8:00” bez jednostki; obsługiwane: min/km, min/mi, min/100m, min/okrazenie"
+    }
+   }
+  },
+  {
+   "pytanie": "Ile przebiegnę w 45 minut po 5:30/km?",
+   "wywolanie": {
+    "funkcja": "dystans",
+    "argumenty": {
+     "czas": {
+      "minuty": 45
+     },
+     "tempo": {
+      "zapis": "5:30",
+      "jednostka": "min/km"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "dystans",
+    "stan": "policzone",
+    "wejscie": {
+     "czas": {
+      "sekundy": 2700,
+      "zapis": "45:00"
+     },
+     "tempo": {
+      "sKm": 330,
+      "zapis": "5:30 min/km"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "dystans",
+      "wartosc": 8181.818,
+      "jednostka": "m",
+      "zapis": "8,182 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "dystans = czas ÷ tempo (2700 s ÷ 330 s/km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans w milach",
+      "wartosc": 5.084,
+      "jednostka": "mi",
+      "zapis": "5,084 mi",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "metry ÷ 1609,344",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "5 mil to ile kilometrów?",
+   "wywolanie": {
+    "funkcja": "przelicz",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 5,
+      "jednostka": "mi"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "przelicz",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 8046.72,
+      "zapis": "5 mi (8,047 km)"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "dystans",
+      "wartosc": 8046.72,
+      "jednostka": "m",
+      "zapis": "8,047 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "przeliczenie jednostki: 1 mi = 1609,344 m",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans w milach",
+      "wartosc": 5,
+      "jednostka": "mi",
+      "zapis": "5 mi",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "metry ÷ 1609,344",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "okrążenia 400 m",
+      "wartosc": 20.117,
+      "jednostka": "okrążenia",
+      "zapis": "20,12",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "metry ÷ 400",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "12 km/h to jakie tempo?",
+   "wywolanie": {
+    "funkcja": "przelicz",
+    "argumenty": {
+     "tempo": {
+      "wartosc": 12,
+      "jednostka": "km/h"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "przelicz",
+    "stan": "policzone",
+    "wejscie": {
+     "tempo": {
+      "sKm": 300,
+      "zapis": "12 km/h"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 300,
+      "jednostka": "s/km",
+      "zapis": "5:00/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo z pytania przeliczone na kilometr",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 482.803,
+      "jednostka": "s/mi",
+      "zapis": "8:03/milę",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo na kilometr × 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12,
+      "jednostka": "km/h",
+      "zapis": "12 km/h",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "3600 ÷ tempo w sekundach na kilometr",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 7.456,
+      "jednostka": "mph",
+      "zapis": "7,5 mph",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "prędkość w km/h ÷ 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "czas okrążenia 400 m",
+      "wartosc": 120,
+      "jednostka": "s",
+      "zapis": "2:00",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "0,4 km × tempo",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "prędkość w metrach na sekundę",
+      "wartosc": 3.333,
+      "jednostka": "m/s",
+      "zapis": "3,33 m/s",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "1000 ÷ tempo w sekundach na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Jakie międzyczasy co 5 km na półmaraton w 1:45:30?",
+   "wywolanie": {
+    "funkcja": "miedzyczasy",
+    "argumenty": {
+     "dystans": {
+      "nazwa": "półmaraton"
+     },
+     "czas": {
+      "zapis": "1:45:30"
+     },
+     "co": {
+      "wartosc": 5,
+      "jednostka": "km"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "miedzyczasy",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 21097.5,
+      "zapis": "półmaraton (półmaraton (21,0975 km))"
+     },
+     "czas": "1:45:30",
+     "odcinek": "5 km"
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo średnie",
+      "wartosc": 300.036,
+      "jednostka": "s/km",
+      "zapis": "5:00/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "czas końcowy",
+      "wartosc": 6330,
+      "jednostka": "s",
+      "zapis": "1:45:30",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas z pytania",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "liczba odcinków",
+      "wartosc": 5,
+      "jednostka": "szt.",
+      "zapis": "5",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "dystans ÷ długość odcinka, w górę",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "ostatni odcinek",
+      "wartosc": 1097.5,
+      "jednostka": "m",
+      "zapis": "1,0975 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "reszta dystansu po pełnych odcinkach",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "równe tempo na całym dystansie"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "tabela": [
+     {
+      "nr": 1,
+      "odM": 0,
+      "doM": 5000,
+      "sekundy": 1500.178,
+      "narastajaco": 1500.178,
+      "tempoS": 300.036,
+      "zapis": {
+       "odcinek": "5 km",
+       "do": "5 km",
+       "czas": "25:00",
+       "narastajaco": "25:00",
+       "tempo": "5:00/km"
+      }
+     },
+     {
+      "nr": 2,
+      "odM": 5000,
+      "doM": 10000,
+      "sekundy": 1500.178,
+      "narastajaco": 3000.355,
+      "tempoS": 300.036,
+      "zapis": {
+       "odcinek": "5 km",
+       "do": "10 km",
+       "czas": "25:00",
+       "narastajaco": "50:00",
+       "tempo": "5:00/km"
+      }
+     },
+     {
+      "nr": 3,
+      "odM": 10000,
+      "doM": 15000,
+      "sekundy": 1500.178,
+      "narastajaco": 4500.533,
+      "tempoS": 300.036,
+      "zapis": {
+       "odcinek": "5 km",
+       "do": "15 km",
+       "czas": "25:00",
+       "narastajaco": "1:15:01",
+       "tempo": "5:00/km"
+      }
+     },
+     {
+      "nr": 4,
+      "odM": 15000,
+      "doM": 20000,
+      "sekundy": 1500.178,
+      "narastajaco": 6000.711,
+      "tempoS": 300.036,
+      "zapis": {
+       "odcinek": "5 km",
+       "do": "20 km",
+       "czas": "25:00",
+       "narastajaco": "1:40:01",
+       "tempo": "5:00/km"
+      }
+     },
+     {
+      "nr": 5,
+      "odM": 20000,
+      "doM": 21097.5,
+      "sekundy": 329.289,
+      "narastajaco": 6330,
+      "tempoS": 300.036,
+      "zapis": {
+       "odcinek": "1,0975 km",
+       "do": "półmaraton (21,0975 km)",
+       "czas": "5:29",
+       "narastajaco": "1:45:30",
+       "tempo": "5:00/km"
+      }
+     }
+    ],
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Ile okrążeń stadionu to 3 km i po ile każde, żeby wyszło 12:00?",
+   "wywolanie": {
+    "funkcja": "okrazenia",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 3,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "12:00"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "okrazenia",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 3000,
+      "zapis": "3 km"
+     },
+     "czas": "12:00",
+     "okrazenie": "400 m"
+    },
+    "liczby": [
+     {
+      "nazwa": "liczba okrążeń",
+      "wartosc": 7.5,
+      "jednostka": "okrążenia",
+      "zapis": "7,5",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "dystans ÷ długość okrążenia (3000 m ÷ 400 m)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas okrążenia",
+      "wartosc": 96,
+      "jednostka": "s",
+      "zapis": "1:36",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "długość okrążenia × tempo",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo",
+      "wartosc": 240,
+      "jednostka": "s/km",
+      "zapis": "4:00/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas całości",
+      "wartosc": 720,
+      "jednostka": "s",
+      "zapis": "12:00",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas z pytania",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "równe tempo",
+     "okrążenie 400 m po pierwszym torze; dalsze tory są dłuższe"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "tabela": [
+     {
+      "nr": 1,
+      "odM": 0,
+      "doM": 400,
+      "sekundy": 96,
+      "narastajaco": 96,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "400 m",
+       "do": "400 m",
+       "czas": "1:36",
+       "narastajaco": "1:36",
+       "tempo": "4:00/km"
+      }
+     },
+     {
+      "nr": 2,
+      "odM": 400,
+      "doM": 800,
+      "sekundy": 96,
+      "narastajaco": 192,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "400 m",
+       "do": "800 m",
+       "czas": "1:36",
+       "narastajaco": "3:12",
+       "tempo": "4:00/km"
+      }
+     },
+     {
+      "nr": 3,
+      "odM": 800,
+      "doM": 1200,
+      "sekundy": 96,
+      "narastajaco": 288,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "400 m",
+       "do": "1,2 km",
+       "czas": "1:36",
+       "narastajaco": "4:48",
+       "tempo": "4:00/km"
+      }
+     },
+     {
+      "nr": 4,
+      "odM": 1200,
+      "doM": 1600,
+      "sekundy": 96,
+      "narastajaco": 384,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "400 m",
+       "do": "1,6 km",
+       "czas": "1:36",
+       "narastajaco": "6:24",
+       "tempo": "4:00/km"
+      }
+     },
+     {
+      "nr": 5,
+      "odM": 1600,
+      "doM": 2000,
+      "sekundy": 96,
+      "narastajaco": 480,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "400 m",
+       "do": "2 km",
+       "czas": "1:36",
+       "narastajaco": "8:00",
+       "tempo": "4:00/km"
+      }
+     },
+     {
+      "nr": 6,
+      "odM": 2000,
+      "doM": 2400,
+      "sekundy": 96,
+      "narastajaco": 576,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "400 m",
+       "do": "2,4 km",
+       "czas": "1:36",
+       "narastajaco": "9:36",
+       "tempo": "4:00/km"
+      }
+     },
+     {
+      "nr": 7,
+      "odM": 2400,
+      "doM": 2800,
+      "sekundy": 96,
+      "narastajaco": 672,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "400 m",
+       "do": "2,8 km",
+       "czas": "1:36",
+       "narastajaco": "11:12",
+       "tempo": "4:00/km"
+      }
+     },
+     {
+      "nr": 8,
+      "odM": 2800,
+      "doM": 3000,
+      "sekundy": 48,
+      "narastajaco": 720,
+      "tempoS": 240,
+      "zapis": {
+       "odcinek": "200 m",
+       "do": "3 km",
+       "czas": "0:48",
+       "narastajaco": "12:00",
+       "tempo": "4:00/km"
+      }
+     }
+    ],
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Ile potrwa 3 × 1000 m po 4:00–4:10/km z minutą przerwy?",
+   "wywolanie": {
+    "funkcja": "interwaly_plan",
+    "argumenty": {
+     "odcinki": [
+      {
+       "powtorzenia": 3,
+       "dystans": {
+        "wartosc": 1000,
+        "jednostka": "m"
+       },
+       "tempo": {
+        "zapis": "4:00",
+        "jednostka": "min/km"
+       },
+       "tempoDo": {
+        "zapis": "4:10",
+        "jednostka": "min/km"
+       },
+       "przerwaCzas": {
+        "sekundy": 60
+       }
+      }
+     ]
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "interwaly_plan",
+    "stan": "policzone",
+    "wejscie": {
+     "odcinki": [
+      {
+       "rodzaj": "Interwał",
+       "powtorzenia": 3,
+       "metry": 1000,
+       "tempo": 240,
+       "tempoDo": 250,
+       "postojSek": 60
+      }
+     ]
+    },
+    "liczby": [
+     {
+      "nazwa": "liczba powtórzeń",
+      "wartosc": 3,
+      "jednostka": "szt.",
+      "zapis": "3",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma powtórzeń ze wszystkich pozycji",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans odcinków",
+      "wartosc": 3000,
+      "jednostka": "m",
+      "zapis": "3 km",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: metry × powtórzenia, bez przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas odcinków",
+      "wartosc": 735,
+      "jednostka": "s",
+      "zapis": "12:15",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: metry × tempo, bez przerw",
+      "niepewnosc": {
+       "stan": "przedział",
+       "od": 720,
+       "do": 750,
+       "zapis": "12:00 – 12:30",
+       "opis": "przedział z zakresu tempa; wartość to jego środek"
+      }
+     },
+     {
+      "nazwa": "liczba przerw",
+      "wartosc": 2,
+      "jednostka": "szt.",
+      "zapis": "2",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas przerw",
+      "wartosc": 120,
+      "jednostka": "s",
+      "zapis": "2:00",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: czas przerwy × liczba przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas całego treningu",
+      "wartosc": 855,
+      "jednostka": "s",
+      "zapis": "14:15",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "czas odcinków z tempa + czas przerw",
+      "niepewnosc": {
+       "stan": "przedział",
+       "od": 840,
+       "do": 870,
+       "zapis": "14:00 – 14:30",
+       "opis": "przedział z zakresu tempa; wartość to jego środek"
+      }
+     }
+    ],
+    "zalozenia": [
+     "czas odcinków, czas przerw i czas całego treningu to trzy osobne liczby",
+     "po ostatnim powtórzeniu nie ma przerwy"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Ile potrwa 3 × 1000 m z minutą przerwy?",
+   "wywolanie": {
+    "funkcja": "interwaly_plan",
+    "argumenty": {
+     "odcinki": [
+      {
+       "powtorzenia": 3,
+       "dystans": {
+        "wartosc": 1000,
+        "jednostka": "m"
+       },
+       "przerwaCzas": {
+        "sekundy": 60
+       }
+      }
+     ]
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "interwaly_plan",
+    "stan": "czesciowe",
+    "wejscie": {
+     "odcinki": [
+      {
+       "rodzaj": "Interwał",
+       "powtorzenia": 3,
+       "metry": 1000,
+       "postojSek": 60
+      }
+     ]
+    },
+    "liczby": [
+     {
+      "nazwa": "liczba powtórzeń",
+      "wartosc": 3,
+      "jednostka": "szt.",
+      "zapis": "3",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma powtórzeń ze wszystkich pozycji",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans odcinków",
+      "wartosc": 3000,
+      "jednostka": "m",
+      "zapis": "3 km",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: metry × powtórzenia, bez przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas odcinków",
+      "wartosc": null,
+      "jednostka": "s",
+      "zapis": null,
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": null,
+      "niepewnosc": {
+       "stan": "brak liczby",
+       "opis": "odcinki zadane w metrach bez tempa: ich czas zależy od biegu"
+      }
+     },
+     {
+      "nazwa": "liczba przerw",
+      "wartosc": 2,
+      "jednostka": "szt.",
+      "zapis": "2",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas przerw",
+      "wartosc": 120,
+      "jednostka": "s",
+      "zapis": "2:00",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: czas przerwy × liczba przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas całego treningu",
+      "wartosc": null,
+      "jednostka": "s",
+      "zapis": null,
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": null,
+      "niepewnosc": {
+       "stan": "brak liczby",
+       "opis": "czasu całego treningu nie da się podać: odcinki są w metrach bez tempa"
+      }
+     }
+    ],
+    "zalozenia": [
+     "czas odcinków, czas przerw i czas całego treningu to trzy osobne liczby",
+     "po ostatnim powtórzeniu nie ma przerwy"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Jak wyszły moje ostatnie interwały?",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "interwaly_wykonanie",
+    "argumenty": {}
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "interwaly_wykonanie",
+    "stan": "policzone",
+    "wejscie": {
+     "trening": {
+      "id": "biegamy/325",
+      "dzien": "2026-12-15"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo powtórzeń",
+      "wartosc": 215,
+      "jednostka": "s/km",
+      "zapis": "3:35/km",
+      "zrodlo": "odcinki zapisu biegamy/325",
+      "podstawa": "łączny czas powtórzeń ÷ łączny dystans powtórzeń, bez przerw",
+      "wariant": "ruch",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest tempem całego treningu"
+     },
+     {
+      "nazwa": "rozrzut tempa powtórzeń",
+      "wartosc": 4.8,
+      "jednostka": "%",
+      "zapis": "4,8%",
+      "zrodlo": "odcinki zapisu biegamy/325",
+      "podstawa": "(najwolniejsze − najszybsze powtórzenie) ÷ średnie tempo",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "ostatnie powtórzenie wobec pierwszego",
+      "wartosc": 10.3,
+      "jednostka": "s/km",
+      "zapis": "+0:10/km",
+      "zrodlo": "odcinki zapisu biegamy/325",
+      "podstawa": "łączny czas powtórzeń ÷ łączny dystans powtórzeń, bez przerw",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest tempem całego treningu",
+      "zmiana": {
+       "teraz": 220.8,
+       "wczesniej": 210.5,
+       "procent": 4.9
+      }
+     },
+     {
+      "nazwa": "powtórzenia w założonym tempie",
+      "wartosc": 5,
+      "jednostka": "szt.",
+      "zapis": "5",
+      "zrodlo": "odcinki zapisu biegamy/325",
+      "podstawa": "liczba powtórzeń, których tempo mieści się w zakresie z planu",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "zakres": {
+       "od": 208,
+       "do": 216
+      },
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "zmiana": {
+       "szybciej": 0,
+       "wolniej": 5,
+       "wszystkich": 10
+      }
+     },
+     {
+      "nazwa": "czas odcinków",
+      "wartosc": 860.1,
+      "jednostka": "s",
+      "zapis": "14:20",
+      "zrodlo": "odcinki zapisu biegamy/325: suma czasów powtórzeń, bez przerw",
+      "podstawa": "czas odcinków: suma czasów powtórzeń; czas przerw: suma czasów przerw między powtórzeniami; czas całego treningu: czas zapisu albo suma wszystkich zapisanych odcinków z rozgrzewką i schłodzeniem",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "3 × 1000 m z dwiema minutowymi przerwami ma 120 s przerw, a nie 120 s treningu"
+     },
+     {
+      "nazwa": "czas przerw",
+      "wartosc": 675,
+      "jednostka": "s",
+      "zapis": "11:15",
+      "zrodlo": "odcinki zapisu biegamy/325: suma czasów przerw między powtórzeniami",
+      "podstawa": "czas odcinków: suma czasów powtórzeń; czas przerw: suma czasów przerw między powtórzeniami; czas całego treningu: czas zapisu albo suma wszystkich zapisanych odcinków z rozgrzewką i schłodzeniem",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "3 × 1000 m z dwiema minutowymi przerwami ma 120 s przerw, a nie 120 s treningu"
+     },
+     {
+      "nazwa": "czas całego treningu",
+      "wartosc": 2815.1000000000004,
+      "jednostka": "s",
+      "zapis": "46:55",
+      "zrodlo": "odcinki zapisu biegamy/325: suma wszystkich zapisanych odcinków z rozgrzewką i schłodzeniem",
+      "podstawa": "czas odcinków: suma czasów powtórzeń; czas przerw: suma czasów przerw między powtórzeniami; czas całego treningu: czas zapisu albo suma wszystkich zapisanych odcinków z rozgrzewką i schłodzeniem",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "3 × 1000 m z dwiema minutowymi przerwami ma 120 s przerw, a nie 120 s treningu"
+     },
+     {
+      "nazwa": "średnia przerwa",
+      "wartosc": 75,
+      "jednostka": "s",
+      "zapis": "1:15",
+      "zrodlo": "odcinki zapisu biegamy/325",
+      "podstawa": "łączny czas przerw ÷ liczba przerw; czas odcinków, czas przerw i czas całego treningu to trzy osobne liczby",
+      "okres": {
+       "od": "2026-12-15",
+       "do": "2026-12-15"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "suma przerw nie jest czasem treningu"
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [
+     "podział: okrążenia"
+    ],
+    "pytanie": null,
+    "tabela": [
+     {
+      "nr": 1,
+      "metry": 400,
+      "sekundy": 84.2,
+      "tempoS": 210.5,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:24",
+       "tempo": "3:31/km"
+      }
+     },
+     {
+      "nr": 2,
+      "metry": 400,
+      "sekundy": 84.2,
+      "tempoS": 210.5,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:24",
+       "tempo": "3:31/km"
+      }
+     },
+     {
+      "nr": 3,
+      "metry": 400,
+      "sekundy": 85.3,
+      "tempoS": 213.3,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:25",
+       "tempo": "3:33/km"
+      }
+     },
+     {
+      "nr": 4,
+      "metry": 400,
+      "sekundy": 85.4,
+      "tempoS": 213.5,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:25",
+       "tempo": "3:34/km"
+      }
+     },
+     {
+      "nr": 5,
+      "metry": 400,
+      "sekundy": 85.4,
+      "tempoS": 213.5,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:25",
+       "tempo": "3:34/km"
+      }
+     },
+     {
+      "nr": 6,
+      "metry": 400,
+      "sekundy": 86.6,
+      "tempoS": 216.5,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:27",
+       "tempo": "3:37/km"
+      }
+     },
+     {
+      "nr": 7,
+      "metry": 400,
+      "sekundy": 86.6,
+      "tempoS": 216.5,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:27",
+       "tempo": "3:37/km"
+      }
+     },
+     {
+      "nr": 8,
+      "metry": 400,
+      "sekundy": 87.2,
+      "tempoS": 218,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:27",
+       "tempo": "3:38/km"
+      }
+     },
+     {
+      "nr": 9,
+      "metry": 400,
+      "sekundy": 86.9,
+      "tempoS": 217.3,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:27",
+       "tempo": "3:37/km"
+      }
+     },
+     {
+      "nr": 10,
+      "metry": 400,
+      "sekundy": 88.3,
+      "tempoS": 220.8,
+      "zapis": {
+       "odcinek": "400 m",
+       "czas": "1:28",
+       "tempo": "3:41/km"
+      }
+     }
+    ],
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Mam 10 km w 46:40. Na ile mogę liczyć w półmaratonie?",
+   "wywolanie": {
+    "funkcja": "prognoza",
+    "argumenty": {
+     "wynik": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:40"
+      }
+     },
+     "cel": {
+      "nazwa": "półmaraton"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "prognoza",
+    "stan": "policzone",
+    "wejscie": {
+     "wynik": {
+      "dystans": {
+       "metry": 10000,
+       "zapis": "10 km"
+      },
+      "czas": {
+       "sekundy": 2800,
+       "zapis": "46:40"
+      }
+     },
+     "cel": {
+      "metry": 21097.5,
+      "zapis": "półmaraton (półmaraton (21,0975 km))"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "prognoza: półmaraton",
+      "wartosc": 6251,
+      "jednostka": "s",
+      "zapis": "1:44:11",
+      "zrodlo": "wzór Riegela z wyniku podanego w pytaniu: 10 km w 46:40",
+      "podstawa": "czas × (dystans docelowy ÷ dystans wyniku) do potęgi 1,06 i 1,091",
+      "niepewnosc": {
+       "stan": "przedział",
+       "od": 6178,
+       "do": 6323,
+       "zapis": "1:42:58 – 1:45:23",
+       "opis": "wynikiem jest przedział; wartość to jego środek"
+      }
+     },
+     {
+      "nazwa": "tempo prognozy",
+      "wartosc": 296.267,
+      "jednostka": "s/km",
+      "zapis": "4:56/km",
+      "zrodlo": "wzór Riegela z wyniku podanego w pytaniu: 10 km w 46:40",
+      "podstawa": "środek przedziału ÷ dystans docelowy",
+      "niepewnosc": {
+       "stan": "przedział",
+       "od": 292.831,
+       "do": 299.704,
+       "zapis": "4:53/km – 5:00/km",
+       "opis": "tempo z krańców przedziału"
+      }
+     }
+    ],
+    "zalozenia": [
+     "prognoza jest przedziałem, a nie obietnicą",
+     "zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę",
+     "podany wynik jest świeży i z pełnego wysiłku: moduł tego nie sprawdza"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Mam 5 km w 22:00. Ile pobiegnę maraton?",
+   "wywolanie": {
+    "funkcja": "prognoza",
+    "argumenty": {
+     "wynik": {
+      "dystans": {
+       "wartosc": 5,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "22:00"
+      }
+     },
+     "cel": {
+      "nazwa": "maraton"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "prognoza",
+    "stan": "odmowa",
+    "wejscie": {
+     "wynik": {
+      "dystans": {
+       "metry": 5000,
+       "zapis": "5 km"
+      },
+      "czas": {
+       "sekundy": 1320,
+       "zapis": "22:00"
+      }
+     },
+     "cel": {
+      "metry": 42195,
+      "zapis": "maraton (maraton (42,195 km))"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "prognoza: maraton",
+      "wartosc": null,
+      "jednostka": "s",
+      "zapis": null,
+      "zrodlo": "wzór Riegela z wyniku podanego w pytaniu: 5 km w 22:00",
+      "podstawa": null,
+      "niepewnosc": {
+       "stan": "brak liczby",
+       "opis": "wynik jest z dystansu ponad 2,2 razy innego"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Na jaki wynik w półmaratonie mogę teraz liczyć?",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "prognoza",
+    "argumenty": {
+     "cel": {
+      "nazwa": "półmaraton"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "prognoza",
+    "stan": "policzone",
+    "wejscie": {
+     "cel": {
+      "nazwa": "półmaraton"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "prognoza: półmaraton",
+      "wartosc": 5081,
+      "jednostka": "s",
+      "zapis": "1:24:41",
+      "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+      "podstawa": "wzór Riegela z jednego świeżego wyniku, wykładniki 1,06 i 1,091 (daleka ekstrapolacja do 1,15); wynikiem jest przedział",
+      "wariant": "bliski dystans",
+      "okres": {
+       "od": "2026-11-15",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": 1,
+      "niepewnosc": {
+       "stan": "przedział",
+       "od": 5022,
+       "do": 5139,
+       "zapis": "1:23:42 – 1:25:39",
+       "opis": "wynikiem jest przedział; wartość to jego środek"
+      },
+      "nieZnaczy": "nie jest obietnicą; zakłada trening pod dystans, płaską trasę i dobrą pogodę"
+     }
+    ],
+    "zalozenia": [
+     "prognoza jest przedziałem, a nie obietnicą",
+     "zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę",
+     "prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Czy realizuję plan w tym tygodniu?",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "plan_wykonanie",
+    "argumenty": {
+     "skala": "tydzien"
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "plan_wykonanie",
+    "stan": "policzone",
+    "wejscie": {
+     "okres": {
+      "od": "2026-12-14",
+      "do": "2026-12-20"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "realizacja jednostek",
+      "wartosc": 100,
+      "jednostka": "%",
+      "zapis": "100%",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs): jednostki wykonane ÷ jednostki, które minęły",
+      "podstawa": "jednostki wykonane ÷ jednostki, które minęły",
+      "okres": {
+       "od": "2026-12-14",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": 6,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "jednostka wykonana w części liczy się jako wykonana; ile metrów zrobiono, mówi realizacja dystansu"
+     },
+     {
+      "nazwa": "realizacja dystansu",
+      "wartosc": 102.6,
+      "jednostka": "%",
+      "zapis": "102,6%",
+      "zrodlo": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach",
+      "podstawa": "metry wykonane ÷ metry zaplanowane w jednostkach biegowych, które minęły i miały cel w metrach; 5 km z 8 km to 62,5%",
+      "okres": {
+       "od": "2026-12-14",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": 6,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie mówi, ile jednostek wykonano; może przekroczyć 100%"
+     },
+     {
+      "nazwa": "jednostki, które minęły",
+      "wartosc": 6,
+      "jednostka": "szt.",
+      "zapis": "6",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs)",
+      "podstawa": "jednostki z okresu z datą do dziś, bez dni odpoczynku",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "jednostki wykonane",
+      "wartosc": 6,
+      "jednostka": "szt.",
+      "zapis": "6",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs)",
+      "podstawa": "stan „wykonany” nadany przez One",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "jednostki wykonane z niepełnym dystansem",
+      "wartosc": 0,
+      "jednostka": "szt.",
+      "zapis": "0",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs)",
+      "podstawa": "wykonane, w których zrobiono mniej metrów niż w planie",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "jednostki niewykonane",
+      "wartosc": 0,
+      "jednostka": "szt.",
+      "zapis": "0",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs)",
+      "podstawa": "stan „niewykonany” nadany przez One",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans zaplanowany",
+      "wartosc": 80400,
+      "jednostka": "m",
+      "zapis": "80,4 km",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs)",
+      "podstawa": "suma celów w metrach jednostek biegowych, które minęły",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans wykonany",
+      "wartosc": 82489,
+      "jednostka": "m",
+      "zapis": "82,489 km",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs)",
+      "podstawa": "suma metrów wykonanych w tych samych jednostkach",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "realizacja jednostek i realizacja dystansu to dwie różne liczby"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "tabela": [
+     {
+      "data": "2026-12-14",
+      "typ": "Spokojny bieg",
+      "stan": "wykonany",
+      "planM": 11200,
+      "wykonanoM": 11594,
+      "procent": 103.5
+     },
+     {
+      "data": "2026-12-15",
+      "typ": "Interwały",
+      "stan": "wykonany",
+      "planM": 13400,
+      "wykonanoM": 13925,
+      "procent": 103.9
+     },
+     {
+      "data": "2026-12-16",
+      "typ": "Spokojny bieg",
+      "stan": "wykonany",
+      "planM": 8900,
+      "wykonanoM": 8996,
+      "procent": 101.1
+     },
+     {
+      "data": "2026-12-17",
+      "typ": "Bieg ciągły",
+      "stan": "wykonany",
+      "planM": 12300,
+      "wykonanoM": 12582,
+      "procent": 102.3
+     },
+     {
+      "data": "2026-12-19",
+      "typ": "Spokojny bieg",
+      "stan": "wykonany",
+      "planM": 10000,
+      "wykonanoM": 10142,
+      "procent": 101.4
+     },
+     {
+      "data": "2026-12-20",
+      "typ": "Długi bieg",
+      "stan": "wykonany",
+      "planM": 24600,
+      "wykonanoM": 25250,
+      "procent": 102.6
+     }
+    ],
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Ile przebiegłem w listopadzie i jak to wygląda wobec października?",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "statystyki",
+    "argumenty": {
+     "od": "2026-11-01",
+     "do": "2026-11-30",
+     "porownaj": true
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "statystyki",
+    "stan": "policzone",
+    "wejscie": {
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-11-30"
+     },
+     "porownaj": true
+    },
+    "liczby": [
+     {
+      "nazwa": "biegi",
+      "wartosc": 24,
+      "jednostka": "szt.",
+      "zapis": "24",
+      "zrodlo": "dziennik One",
+      "podstawa": "liczba biegów w okresie",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dni z treningiem",
+      "wartosc": 28,
+      "jednostka": "szt.",
+      "zapis": "28",
+      "zrodlo": "dziennik One",
+      "podstawa": "liczba dni z co najmniej jednym treningiem",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans",
+      "wartosc": 285506,
+      "jednostka": "m",
+      "zapis": "285,506 km",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma metrów biegów z okresu (bieg, zawody, bieżnia, stadion); spacer, inne aktywności i World osobno",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 24,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest dystansem planu"
+     },
+     {
+      "nazwa": "czas całkowity",
+      "wartosc": 83528,
+      "jednostka": "s",
+      "zapis": "23:12:08",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma czasu od startu do końca każdego biegu, z postojami",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 24,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest czasem ruchu ani czasem odcinków"
+     },
+     {
+      "nazwa": "czas ruchu",
+      "wartosc": 82554,
+      "jednostka": "s",
+      "zapis": "22:55:54",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma czasu ruchu biegów, które mają jego pomiar",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 24,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "przy pokryciu poniżej 100% nie obejmuje wszystkich biegów"
+     },
+     {
+      "nazwa": "tempo całkowite",
+      "wartosc": 293,
+      "jednostka": "s/km",
+      "zapis": "4:53/km",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma czasów ÷ suma dystansów tych samych biegów; porównanie zawsze na jednej podstawie (czas ruchu albo czas całkowity)",
+      "wariant": "calosc",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 24,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest średnią z temp poszczególnych biegów"
+     },
+     {
+      "nazwa": "tempo w ruchu",
+      "wartosc": 289,
+      "jednostka": "s/km",
+      "zapis": "4:49/km",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma czasów ÷ suma dystansów tych samych biegów; porównanie zawsze na jednej podstawie (czas ruchu albo czas całkowity)",
+      "wariant": "ruch",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 24,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest średnią z temp poszczególnych biegów"
+     },
+     {
+      "nazwa": "najdłuższy bieg",
+      "wartosc": 24925,
+      "jednostka": "m",
+      "zapis": "24,925 km",
+      "zrodlo": "dziennik One",
+      "podstawa": "największy dystans jednego biegu w okresie",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 24,
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "obciążenie",
+      "wartosc": 3795,
+      "jednostka": "pkt",
+      "zapis": "3795 pkt",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma: minuty ruchu × waga rodzaju treningu (tabela wspólna BiegaMy)",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 29,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest obciążeniem z tętna i nie wolno go sumować z obciążeniem Intervals"
+     },
+     {
+      "nazwa": "zmiana: dystans",
+      "wartosc": 6613,
+      "jednostka": "m",
+      "zapis": "+6,613 km",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma metrów biegów z okresu (bieg, zawody, bieżnia, stadion); spacer, inne aktywności i World osobno",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest dystansem planu",
+      "zmiana": {
+       "teraz": 285506,
+       "wczesniej": 278893,
+       "procent": 2,
+       "okresWczesniej": {
+        "od": "2026-10-02",
+        "do": "2026-10-31"
+       }
+      }
+     },
+     {
+      "nazwa": "zmiana: czas całkowity",
+      "wartosc": 2257,
+      "jednostka": "s",
+      "zapis": "+37:37",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma czasu od startu do końca każdego biegu, z postojami",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest czasem ruchu ani czasem odcinków",
+      "zmiana": {
+       "teraz": 83528,
+       "wczesniej": 81271,
+       "procent": 3,
+       "okresWczesniej": {
+        "od": "2026-10-02",
+        "do": "2026-10-31"
+       }
+      }
+     },
+     {
+      "nazwa": "zmiana tempa",
+      "wartosc": -1,
+      "jednostka": "s/km",
+      "zapis": "−0:01/km",
+      "zrodlo": "dziennik One",
+      "podstawa": "suma czasów ÷ suma dystansów tych samych biegów; porównanie zawsze na jednej podstawie (czas ruchu albo czas całkowity)",
+      "wariant": "ruch",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": 24,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest średnią z temp poszczególnych biegów",
+      "zmiana": {
+       "teraz": 289,
+       "wczesniej": 290,
+       "kierunek": "szybciej",
+       "widoczna": true,
+       "okresWczesniej": {
+        "od": "2026-10-02",
+        "do": "2026-10-31"
+       }
+      }
+     },
+     {
+      "nazwa": "zmiana: obciążenie",
+      "wartosc": 132,
+      "jednostka": "pkt",
+      "zapis": "+132 pkt",
+      "zrodlo": "dziennik One",
+      "podstawa": "punkty obciążenia z okresu − punkty z okresu wcześniejszego",
+      "okres": {
+       "od": "2026-11-01",
+       "do": "2026-11-30"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "zmiana": {
+       "teraz": 3795,
+       "wczesniej": 3663,
+       "procent": 4,
+       "okresWczesniej": {
+        "od": "2026-10-02",
+        "do": "2026-10-31"
+       }
+      }
+     }
+    ],
+    "zalozenia": [
+     "tempo okresu to suma czasów ÷ suma dystansów, a nie średnia temp biegów",
+     "World, spacer i inne aktywności nie wchodzą do kilometrów biegowych"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "porownanie": {
+     "teraz": {
+      "od": "2026-11-01",
+      "do": "2026-11-30"
+     },
+     "wczesniej": {
+      "od": "2026-10-02",
+      "do": "2026-10-31"
+     }
+    },
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Jaki mam rekord na 10 km?",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "rekordy",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "rekordy",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "rekord: 10 km",
+      "wartosc": 2276,
+      "jednostka": "s",
+      "zapis": "37:56",
+      "zrodlo": "dziennik One: bieg biegamy/300 (zawody), 2026-11-15",
+      "podstawa": "najkrótszy czas całego biegu na tym dystansie (pełny dystans do +2%)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo rekordu: 10 km",
+      "wartosc": 226.693,
+      "jednostka": "s/km",
+      "zapis": "3:47/km",
+      "zrodlo": "dziennik One: bieg biegamy/300 (zawody), 2026-11-15",
+      "podstawa": "czas rekordu ÷ dystans",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [
+     "rekord z dziennika to cały bieg na dystansie; najszybszy fragment dłuższego biegu nie jest tu liczony",
+     "bieżnia, World i starty treningowe nie wchodzą"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Jakie mam obciążenie i czy rośnie?",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "obciazenie",
+    "argumenty": {}
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "obciazenie",
+    "stan": "policzone",
+    "wejscie": {
+     "dzis": "2026-12-20"
+    },
+    "liczby": [
+     {
+      "nazwa": "obciążenie z 7 dni",
+      "wartosc": 1077,
+      "jednostka": "pkt",
+      "zapis": "1077 pkt",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "suma: minuty ruchu × waga rodzaju treningu (tabela wspólna BiegaMy)",
+      "okres": {
+       "od": "2026-12-14",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": 7,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest obciążeniem z tętna i nie wolno go sumować z obciążeniem Intervals"
+     },
+     {
+      "nazwa": "7 dni wobec średniej 4 tygodni",
+      "wartosc": 1.13,
+      "jednostka": "×",
+      "zapis": "1,13 ×",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "punkty z 7 dni ÷ średnia tygodniowa z 28 dni wcześniej",
+      "okres": {
+       "od": "2026-11-16",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest progiem bezpieczeństwa",
+      "zmiana": {
+       "teraz": 1077,
+       "wczesniej": 951
+      }
+     },
+     {
+      "nazwa": "zmęczenie (7 dni)",
+      "wartosc": 159.6,
+      "jednostka": "pkt/dzień",
+      "zapis": "159,6 pkt/dzień",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "średnia wykładnicza dziennych punktów ze stałą 7 dni (forma.mjs, One)",
+      "okres": {
+       "od": "2025-11-03",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "forma (42 dni)",
+      "wartosc": 135.9,
+      "jednostka": "pkt/dzień",
+      "zapis": "135,9 pkt/dzień",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "średnia wykładnicza dziennych punktów ze stałą 42 dni",
+      "okres": {
+       "od": "2025-11-03",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "mówi o objętości treningu, nie o poziomie sportowym ani zdrowiu"
+     },
+     {
+      "nazwa": "świeżość",
+      "wartosc": -23.7,
+      "jednostka": "pkt/dzień",
+      "zapis": "−23,7 pkt/dzień",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "forma (42 dni) − zmęczenie (7 dni)",
+      "wariant": "obciążenie",
+      "okres": {
+       "od": "2025-11-03",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest oceną regeneracji ani ryzyka"
+     },
+     {
+      "nazwa": "monotonia (7 dni)",
+      "wartosc": 1.5,
+      "jednostka": "średnia/odchylenie",
+      "zapis": "1,5 średnia/odchylenie",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "średnia dziennych punktów z 7 dni ÷ ich odchylenie standardowe (forma.mjs, One)",
+      "okres": {
+       "od": "2026-12-14",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "zmiana tempa spokojnych biegów",
+      "wartosc": -0.6,
+      "jednostka": "s/km na miesiąc",
+      "zapis": "−0,6 s/km na miesiąc",
+      "zrodlo": "nauka-okresow.mjs (One): prosta najmniejszych kwadratów przez pełne miesiące",
+      "podstawa": "nachylenie prostej przez tempo spokojnych biegów z pełnych miesięcy; ujemne to szybciej",
+      "okres": {
+       "od": "2026-07-01",
+       "do": "2026-12-31"
+      },
+      "liczbaBiegow": 5,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie mówi o tempie startowym"
+     }
+    ],
+    "zalozenia": [
+     "obciążenie to minuty ruchu × waga rodzaju treningu, nie obciążenie z tętna",
+     "liczby opisują objętość treningu; nie są oceną zdrowia, regeneracji ani ryzyka"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Trening: 10 km, 50:00, czas w ruchu 51:40. Jakie tempo?",
+   "wywolanie": {
+    "funkcja": "tempo_treningu",
+    "argumenty": {
+     "metry": 10000,
+     "czas": 3000,
+     "ruch": 3100
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "tempo_treningu",
+    "stan": "sprzeczne",
+    "wejscie": {
+     "metry": 10000,
+     "czas": 3000,
+     "ruch": null
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo całkowite",
+      "wartosc": 300,
+      "jednostka": "s/km",
+      "zapis": "5:00/km",
+      "zrodlo": "pomiary podane w wywołaniu",
+      "podstawa": "czas całkowity ÷ dystans",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo w ruchu",
+      "wartosc": null,
+      "jednostka": "s/km",
+      "zapis": null,
+      "zrodlo": "pomiary podane w wywołaniu",
+      "podstawa": null,
+      "niepewnosc": {
+       "stan": "brak liczby",
+       "opis": "czas w ruchu jest dłuższy od czasu całkowitego"
+      }
+     },
+     {
+      "nazwa": "postoje",
+      "wartosc": null,
+      "jednostka": "s",
+      "zapis": null,
+      "zrodlo": "pomiary podane w wywołaniu",
+      "podstawa": null,
+      "niepewnosc": {
+       "stan": "brak liczby",
+       "opis": "czas w ruchu jest dłuższy od czasu całkowitego"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [
+     "czas w ruchu jest dłuższy od czasu całkowitego"
+    ],
+    "pytanie": {
+     "co": "sprzeczne pomiary",
+     "opis": "czas w ruchu (3100 s) jest dłuższy od czasu całkowitego (3000 s); tempo w ruchu i postoje nie są policzone"
+    },
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Trening bez pomiaru czasu w ruchu: 10 km w 50:00.",
+   "wywolanie": {
+    "funkcja": "tempo_treningu",
+    "argumenty": {
+     "metry": 10000,
+     "czas": 3000,
+     "ruch": null
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "tempo_treningu",
+    "stan": "czesciowe",
+    "wejscie": {
+     "metry": 10000,
+     "czas": 3000,
+     "ruch": null
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo całkowite",
+      "wartosc": 300,
+      "jednostka": "s/km",
+      "zapis": "5:00/km",
+      "zrodlo": "pomiary podane w wywołaniu",
+      "podstawa": "czas całkowity ÷ dystans",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo w ruchu",
+      "wartosc": null,
+      "jednostka": "s/km",
+      "zapis": null,
+      "zrodlo": "pomiary podane w wywołaniu",
+      "podstawa": null,
+      "niepewnosc": {
+       "stan": "brak liczby",
+       "opis": "zapis nie ma pomiaru czasu w ruchu"
+      }
+     },
+     {
+      "nazwa": "postoje",
+      "wartosc": null,
+      "jednostka": "s",
+      "zapis": null,
+      "zrodlo": "pomiary podane w wywołaniu",
+      "podstawa": null,
+      "niepewnosc": {
+       "stan": "brak liczby",
+       "opis": "zapis nie ma pomiaru czasu w ruchu"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [
+     "zapis nie ma pomiaru czasu w ruchu"
+    ],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  },
+  {
+   "pytanie": "Zrobiłem 10 km w 46:40, czyli po 4:36/km, tak?",
+   "wywolanie": {
+    "funkcja": "sprawdz_spojnosc",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:40"
+     },
+     "tempo": {
+      "zapis": "4:36",
+      "jednostka": "min/km"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "funkcja": "sprawdz_spojnosc",
+    "stan": "sprzeczne",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "czas": {
+      "sekundy": 2800,
+      "zapis": "46:40"
+     },
+     "tempo": {
+      "sKm": 276,
+      "zapis": "4:36 min/km"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo z dystansu i czasu",
+      "wartosc": 280,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo podane",
+      "wartosc": 276,
+      "jednostka": "s/km",
+      "zapis": "4:36/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo z pytania przeliczone na kilometr",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "różnica tempa",
+      "wartosc": 4,
+      "jednostka": "s/km",
+      "zapis": "+4 s/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo z dystansu i czasu − tempo podane; zgodne do 1 s/km, bo tempo podaje się w pełnych sekundach",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas, gdyby dystans i tempo były dobre",
+      "wartosc": 2760,
+      "jednostka": "s",
+      "zapis": "46:00",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas = dystans × tempo",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans, gdyby czas i tempo były dobre",
+      "wartosc": 10144.928,
+      "jednostka": "m",
+      "zapis": "10,145 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "dystans = czas ÷ tempo",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": {
+     "co": "sprzeczne dane",
+     "opis": "10 km w 46:40 daje 4:40/km, a podane tempo to 4:36/km; jedna z trzech liczb jest inna, niż podano"
+    },
+    "zgodne": false,
+    "zrodloObliczen": "wzorzec-kontraktu"
+   }
+  }
+ ]
+}

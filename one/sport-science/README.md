@@ -59,3 +59,9 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 - `odbior/macierz-rc17.mjs`: niezależna macierz 68 przypadków granicznych; `odbior/przebieg-rc17.mjs` puszcza ją przez rozmowę na wskazanej kopii wydania.
 - `odbior/niepelne-rc17.mjs`, `odbior/brak-lap.mjs`: próby niepełnych pomiarów i pliku FIT bez LAP.
 - `RAPORT-1.4.5-EVERY-NUMBER-MATTERS.md`: BEFORE/AFTER. `REKOMENDACJA-BRAK-LAP.md`: rekomendacja dla integratora.
+
+## Kalkulator sportowy Wiesława
+
+- `kalkulator.mjs`: funkcje dla modelu językowego (tempo, czas, dystans, przeliczenia, międzyczasy, okrążenia, interwały, prognoza, plan kontra wykonanie, statystyki, rekordy, obciążenie, niepełne i sprzeczne pomiary). Model wybiera funkcję, liczby liczy silnik.
+- `kalkulator-kontrakt.json`, `przyklady/kalkulator-przyklady.json`: kontrakt i przykłady; odtwarza je `node odbior/generuj-kalkulator.mjs`.
+- `KALKULATOR-WIESLAWA.md`: dokument integracyjny i wyjaśnienie rozbieżności 10 km w 46 minut i 40 sekund.

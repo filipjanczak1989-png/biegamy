@@ -93,7 +93,15 @@ Nowy powód pytania: `czas`, gdy czas trwania ma minuty albo sekundy powyżej 59
 
 Łatka urosła o jedną regułę w `one/czeslaw/rachunek.mjs`: `przelicz` stoi pierwsza w `REGULY`, przed `czasOdcinka`. Macierz, BEFORE/AFTER i tabela niepełnych pomiarów: `RAPORT-1.4.5-EVERY-NUMBER-MATTERS.md`. Brak LAP w FIT: `REKOMENDACJA-BRAK-LAP.md`.
 
-Do decyzji Cloud III: brzmienie dziewięciu zdań z pytaniem (`PYTANIA` w module) i zdań wyniku; kolejność reguły `przelicz` względem reguł bezpieczeństwa (w próbach idzie po nich, bo `rachunek` jest wołany z `wprost.mjs`, a tego nie zmieniałem).
+Do decyzji Cloud III: brzmienie dziesięciu zdań z pytaniem (`PYTANIA` w module) i zdań wyniku; kolejność reguły `przelicz` względem reguł bezpieczeństwa (w próbach idzie po nich, bo `rachunek` jest wołany z `wprost.mjs`, a tego nie zmieniałem).
+
+## Poprawka po Januszu X: czas słowami
+
+„10 km w 46 minut i 40 sekund” było czytane jako 46:00 (4:36/km), także przez `przeliczenie` z dostawy `7b8c3dae`. Teraz czas słowami niesie wszystkie części: godziny, minuty i sekundy, z „i” albo bez, także zapis 46'40". Pytanie z czasem słowami moduł liczy sam; zapis z dwukropkiem i pełne minuty przy okrągłych kilometrach liczy nadal reguła One.
+
+Dziesiąty powód pytania: `zapis czasu`, gdy czas ma kropkę albo przecinek bez jednostki („w 46.40”). Doszły też potoczne dystanse „dycha” (10 km) i „piątka” (5 km) oraz zdania z czasownikiem bez słowa o dzienniku („Przebiegłem 10 km w 46 minut i 40 sekund, jakie to tempo?”). Zdanie ze słowem „wczoraj”, „ostatni”, „rekord” albo „plan” dalej trafia do reguł One.
+
+Łatka dla silnika rozmów nie zmieniła się. Pełny opis i tabela: `KALKULATOR-WIESLAWA.md`.
 
 ### Czego nie zrobiłem
 
