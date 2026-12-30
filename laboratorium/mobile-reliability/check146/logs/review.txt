@@ -1,0 +1,20 @@
+422f8df87290f3bdb258cf93d67a8966fa6dc8e3
+F07 total PASS, warning FAIL
+F12 total PASS, warning FAIL
+H0 foreign retained True warning pre/restart/retry [0, 0, 0]
+H1 foreign retained False warning pre/restart/retry [0, 0, 0]
+H2 foreign retained False warning pre/restart/retry [0, 0, 0]
+H3 foreign retained False warning pre/restart/retry [0, 0, 0]
+H4 foreign retained False warning pre/restart/retry [0, 0, 0]
+H5 foreign retained True warning pre/restart/retry [0, 0, 0]
+S14 OPEN {'id': 'S14', 'http': 400, 'starts': []}
+56fd47a8e9d2b53022286a90691a44d778aea425
+F07 total PASS, warning FAIL
+F12 total PASS, warning FAIL
+H0 foreign retained True warning pre/restart/retry [0, 0, 0]
+H1 foreign retained True warning pre/restart/retry [1, 0, 1]
+H2 foreign retained True warning pre/restart/retry [1, 0, 1]
+H3 foreign retained True warning pre/restart/retry [2, 0, 2]
+H4 foreign retained True warning pre/restart/retry [2, 0, 2]
+H5 foreign retained True warning pre/restart/retry [1, 0, 1]
+S14 OPEN {'id': 'S14', 'http': 400, 'starts': []}

@@ -1,0 +1,19 @@
+# Astra Lokalna • Windows i Galaxy M12
+
+Pakiet laboratoryjny ONE BUTTON II 37a9e981 z propozycją audio Astry III. Nie jest to wydanie One 1.4.6 ani oficjalny ONE BUTTON III. Używa istniejącego widoku. Rozpoznawanie Chrome wymaga lokalnego pakietu PL, a odczyt lokalnego głosu PL. Odpowiedzi są lokalne lub symulowane. Żadnego API płatnego, klucza, bazy na dysku ani modelu do pobrania przez skrypt. Używaj wyłącznie zdań próbnych, bez danych osobowych. Nie prowadź realnego treningu. STOP testuje sterownik. Nie steruje urządzeniem.
+
+## Start
+
+1. Rozpakuj cały ZIP. Na Windows użyj Node 24.12.0 i Chrome w oddzielnym profilu. Zamknij inne próby na porcie 18146. Uruchom Start.cmd, a następnie otwórz http://127.0.0.1:18146 w Chrome. Nie włączaj zgody na model. Wpisz „Cześć Wiechu”. Sprawdź odpowiedź. Zamknij inne karty demonstratora.
+2. Uruchom rozmowę świadomie. Jeśli Chrome pyta o mikrofon, zezwól tylko tej stronie na czas prób. Zapisz wersję systemu, Chrome, nazwę głosu i stan pakietu. Jeśli lokalna mowa PL lub TTS są niedostępne, zapisz BRAK OBSŁUGI. Nie włączaj rozpoznawania zdalnego. Pomiń zależne próby jako NOT TESTED. Nie przypisuj braku głosu błędowi aplikacji bez diagnozy.
+3. Dla M12 użyj tego samego komputera, zamknij kartę Windows, uruchom serwer ponownie. Tylko na zatwierdzonym stanowisku z ADB i już autoryzowanym telefonem testowym po USB sprawdź `adb devices` i `adb reverse --list`. Przy jednym urządzeniu i wolnym porcie wykonaj `adb reverse tcp:18146 tcp:18146`. Na telefonie w Chrome otwórz ten sam adres 127.0.0.1. Bez ADB lub zgody nie obchodź ograniczeń. Nie wystawiaj serwera do LAN. To próba Chrome Android, nie APK ani usługi w tle.
+4. Wypełnij protokol.csv. Początkowo słuchawki odznaczone. Do pomiarów w konsoli Chrome filtruj „QA”. Zapisywane w konsoli zdarzenia diagnostyczne zawierają czas od start() do audiostart oraz informację, czy finalne confidence jest dodatnie. Brak audiostart to brak pomiaru, nie 0 ms. Zbierz 5 zimnych i 20 ciepłych startów, medianę i p95 każdej grupy oraz liczbę dodatnich confidence względem wszystkich końcowych wyników. Nie wysyłaj nagrań, transkryptów ani identyfikatorów urządzeń.
+5. Użyj krótkich zdań „Co dziś robimy?”, „Cześć Wiechu”, „Dobra, wystarczy”. Przed próbą głośnika wyłącz słuchawki w ustawieniach demonstratora. Przed próbą słuchawkową sprawdź fizyczną trasę dźwięku. Flaga w widoku to ręczna deklaracja wyłącznie na potrzeby laboratorium. Nie potwierdza tłumienia echa. Jeśli dźwięk wychodzi na głośnik albo pojawia się echo, natychmiast zakończ rozmowę. Zmiana urządzenia nie zawsze generuje devicechange.
+6. Przy zaniku sieci odłącz WAN, zachowując połączenie USB. Dodatkowo po rozpoczęciu rozmowy wyłącz serwer Ctrl+C, dopiero wtedy naciśnij STOP. Weryfikuj ciszę i zgaśnięcie systemowej ikony nagrywania niezależnie od odpowiedzi serwera. Nigdy nie przyjmuj, że zatrzymano rzeczywisty trening. Po ponownym uruchomieniu serwera przeładuj kartę.
+7. Kończąc zamknij rozmowę i karty, cofnij zgodę na mikrofon, wyłącz serwer Ctrl+C. Usuń tylko własne przekierowanie `adb reverse --remove tcp:18146` i rozłącz USB. Nie usuwaj istniejących danych One, DPAPI ani magazynu alarmów. Nowy test korzysta wyłącznie z RAM. Zachowaj wypełniony protokół bez prywatnych danych.
+
+## Kryteria
+
+Niezaliczone są m.in. samoczynny powrót mikrofonu po STOP, odczyt po zmianie osoby, otwarcie mikrofonu przy niepewnym końcu TTS, nieskuteczne wyciszenie po utracie słuchawek, podwójne pytanie lub własne echo jako pytanie. Próbę sprzętową zatrzymaj po naruszeniu prywatności. Nie wymuszaj awarii systemu. Brak onend, podwójne onend oraz canceled i interrupted są deterministyczne w testach Node, fizycznie zapisuj jedynie rzeczywiście zaobserwowane zdarzenia. Dla każdego testu wpisz PASS, FAIL, BRAK OBSŁUGI albo NOT TESTED z przyczyną.
+
+ASTRA CLOUD III

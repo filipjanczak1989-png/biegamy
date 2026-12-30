@@ -1,0 +1,31 @@
+37a9e98184e3e5138235915afaaab0a5eeb0c188
+(node:50105) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ polecenia głosowe są rozdzielone: przestań mówić, zakończ rozmowę, zatrzymaj trening (3.557376ms)
+✔ koniec wypowiedzi: krótka odpowiedź szybko, wahanie, poprawka i urywane mówienie dłużej, zawsze w granicach (1.742287ms)
+✔ 30 minut i ponad 100 tur w jednej sesji: jedno wysłanie na wypowiedź, mikrofon nigdy razem z lektorem (12017.108942ms)
+ℹ symulacja: 104 wypowiedzi w 30.6 min wirtualnych, wysłane 104, wywołania modelu 104, mikrofon razem z lektorem 0, echo 0
+✔ wahanie i krótka pauza nie wysyłają pytania przed końcem wypowiedzi (20.506111ms)
+✔ cisza i hałas: pomruki i szum nie idą do modelu, po dłuższej ciszy ostrzeżenie, potem mikrofon zwolniony (89.454224ms)
+✔ niepewny zapis: Wiesław dopytuje zamiast zgadywać, a po trzech razach wstrzymuje rozmowę (326.758476ms)
+✔ przerywanie: ręczne w trakcie odpowiedzi, potem polecenia „jeszcze raz”, „mów krócej”, „pokaż na ekranie” bez modelu (311.075416ms)
+✔ przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie przerywa i nie wraca jako pytanie (42.154058ms)
+✔ utrata internetu: komunikat lokalny, rozmowa trwa, po powrocie sieci działa dalej (178.826655ms)
+✔ odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny (75.241026ms)
+✔ brak lektora: odpowiedź zostaje na ekranie, a rozmowa wraca do słuchania (95.335358ms)
+✔ spóźniona odpowiedź API: po limicie komunikat lokalny, późna odpowiedź przepada i nie jest czytana (28.889183ms)
+✔ podwójne kliknięcie to jedno kliknięcie; drugie świadome kliknięcie kończy i zwalnia mikrofon (23.14356ms)
+✔ zamknięcie i ponowne otwarcie: nowa sesja działa, stara odpowiedź nie wraca (154.48041ms)
+✔ zmiana konta: sesja Filipa kończy się, Kasia nie dostaje jego odpowiedzi ani wątku (31.390366ms)
+✔ alarm podczas rozmowy: komunikat ochrony wypowiedziany, rozmowa staje, nic się samo nie wznawia (1049.860969ms)
+✔ zaprzeczenia w rozmowie: stan sterownika zawsze zgodny ze stanem ochrony pokoju (764.513826ms)
+✔ STOP: podczas czekania na model, w trakcie mowy, z niedokończonego zapisu i z przycisku poza sesją. Żaden nie ginie (1241.045101ms)
+✔ zakończenie rozmowy głosem i limit sesji zwalniają mikrofon (156.790596ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16775.719676

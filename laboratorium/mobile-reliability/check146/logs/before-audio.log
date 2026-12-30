@@ -1,0 +1,261 @@
+37a9e98184e3e5138235915afaaab0a5eeb0c188
+✔ A1 lokalność, confidence 0/0.8, cały zapis, porzucenie (5.43532ms)
+✖ A2 powtórzony koniec TTS musi dać jedno zamknięcie (23.140535ms)
+✔ A3 spóźniony koniec po świadomym przerwaniu (0.586377ms)
+normal {
+  stan: 'czekam',
+  opis: 'Czekam na Ciebie',
+  powod: null,
+  sluchanie: true,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A4 wyjście z odczytu normal (90.125793ms)
+interrupted {
+  stan: 'odpowiadam',
+  opis: 'Odpowiadam',
+  powod: null,
+  sluchanie: false,
+  mowienie: true,
+  czasSesji: 30600
+}
+✖ A5 wyjście z odczytu interrupted (8.43401ms)
+canceled {
+  stan: 'odpowiadam',
+  opis: 'Odpowiadam',
+  powod: null,
+  sluchanie: false,
+  mowienie: true,
+  czasSesji: 30600
+}
+✖ A6 wyjście z odczytu canceled (6.84921ms)
+silent {
+  stan: 'odpowiadam',
+  opis: 'Odpowiadam',
+  powod: null,
+  sluchanie: false,
+  mowienie: true,
+  czasSesji: 30600
+}
+✖ A7 wyjście z odczytu silent (6.82281ms)
+✖ B1 STOP w trakcie sprawdzania mikrofonu (6.701256ms)
+✖ B2 STOP i późny wynik tekst (5.776676ms)
+✔ B2 STOP i późny wynik głos (8.31615ms)
+✔ B2 STOP i późny wynik przycisk (6.933322ms)
+✔ B3 echo i polecenie słuchawkowe przy obu flagach (6.400777ms)
+✔ B4 brak połączenia i ponowne wejście (9.951346ms)
+✖ B5 przerwanie odczytu ochrony nie wznawia mikrofonu (9.367166ms)
+✖ B6 błąd audio-capture wymusza porzucenie silnika nawet bez end (5.318778ms)
+✔ B7 utrata trasy podczas odczytu, wyłączenie i późny end (8.960707ms)
+✖ B8 brak potwierdzenia audio nie może otworzyć wejścia (7.652545ms)
+✖ B9 dwie frazy i powtórzenie zdarzenia pierwszej (1.916803ms)
+A8 { received: false, interruptions: 0 }
+✖ A8 instrukcja 15, echoBezpieczne i komenda (11.238305ms)
+A9 { received: true, interruptions: 1 }
+✔ A9 instrukcja 15, echoBezpieczne i komenda (4.57775ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 9
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 346.484429
+
+✖ failing tests:
+
+test at qa.mjs:26:1
+✖ A2 powtórzony koniec TTS musi dać jedno zamknięcie (23.140535ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:31:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:39:2
+✖ A5 wyjście z odczytu interrupted (8.43401ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'odpowiadam'
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'odpowiadam',
+    expected: 'odpowiadam',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:39:2
+✖ A6 wyjście z odczytu canceled (6.84921ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'odpowiadam'
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'odpowiadam',
+    expected: 'odpowiadam',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:39:2
+✖ A7 wyjście z odczytu silent (6.82281ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'odpowiadam'
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'odpowiadam',
+    expected: 'odpowiadam',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:66:1
+✖ B1 STOP w trakcie sprawdzania mikrofonu (6.701256ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:70:38)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:72:49
+✖ B2 STOP i późny wynik tekst (5.776676ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:78:9)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:94:1
+✖ B5 przerwanie odczytu ochrony nie wznawia mikrofonu (9.367166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'slucham'
+  - 'wstrzymana'
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:97:9)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'slucham',
+    expected: 'wstrzymana',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:99:1
+✖ B6 błąd audio-capture wymusza porzucenie silnika nawet bez end (5.318778ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:103:50)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:110:1
+✖ B8 brak potwierdzenia audio nie może otworzyć wejścia (7.652545ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'odpowiadam'
+  - 'wstrzymana'
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:112:35)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'odpowiadam',
+    expected: 'wstrzymana',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:114:1
+✖ B9 dwie frazy i powtórzenie zdarzenia pierwszej (1.916803ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  3 !== 2
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:117:43)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at qa.mjs:122:2
+✖ A8 instrukcja 15, echoBezpieczne i komenda (11.238305ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///tmp/tmpwlfru6g9/wieslaw-lab/one-button/qa.mjs:130:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,39 @@
+56fd47a8e9d2b53022286a90691a44d778aea425
+(node:49441) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"S12","keys":2,"remaining":[1002]}
+✔ S12 same day and cancellation (1467.999312ms)
+OBS {"id":"S13","labels":[["2027-01-01T00:00:00","Spokojny bieg (1 z 2) · BiegaMy","- Bieg 5km"],["2027-01-01T00:00:00","Spokojny bieg (2 z 2) · BiegaMy","- Bieg 5km"]]}
+✔ S13 same day labels (826.605435ms)
+OBS {"id":"S14","http":400,"starts":[]}
+✖ S14 exact local hour (715.327329ms)
+OBS {"id":"S15","target":"PACE","description":"Kadencja · Bieg, 3 km: 174 kroków/min\n\n- Bieg 3km 5:00/km Pace Z3 HR"}
+✔ S15 cadence (791.65736ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 3
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4138.340032
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/check146/sync.mjs:105:1
+✖ S14 exact local hour (715.327329ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  400 !== 200
+
+      at TestContext.<anonymous> (file:///tmp/tmp7i_6bp14/laboratorium/mobile-reliability/check146/sync.mjs:111:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

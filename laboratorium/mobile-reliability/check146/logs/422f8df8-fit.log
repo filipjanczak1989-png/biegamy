@@ -1,0 +1,17 @@
+422f8df87290f3bdb258cf93d67a8966fa6dc8e3
+(node:49500) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F00","label":"control","sha":"c8c6559e6d64259471d2341d924ed320025dfec6ddeb4bf319d30205d1dd8f9f","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"saved":[3000]}
+✔ F00 control (3291.513241ms)
+OBS {"id":"F07","label":"record rollback","sha":"0b0aceb7720e8bc53ded8403240c7e50ffb5e7a32b0c4b63b01ee78d7bdea27c","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"saved":[3000]}
+✔ F07 record rollback (1707.486951ms)
+OBS {"id":"F12","label":"missing middle records","sha":"0413c1619bdcc42bd9300baba52ddac916e039fe4ba308fd65393ab2e3789d6a","session":3000,"duration":1020,"record":3000,"samples":604,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"saved":[3000]}
+✔ F12 missing middle records (1574.72706ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7301.863734
