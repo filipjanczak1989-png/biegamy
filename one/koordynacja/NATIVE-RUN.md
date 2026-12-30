@@ -149,14 +149,14 @@ NR-05 i NR-07 nie mają gałęzi. Wynik odbioru Wicedyrektora z polecenia: wekto
 
 Pięć scenariuszy (G08, N01–N04) używa zdarzeń spoza v1 i nie jest zadawanych. Poprzedni silnik bazy 2 zgadzał się ze wzorcem w 4 dziennikach ze 178, choć przechodził 16 z 16 wektorów. Same wektory nie dowodzą więc zgodności.
 
-Silnik zepsuty celowo w pojedynczym miejscu: wynik w `@@MUT@@`
+Silnik zepsuty celowo w jednym miejscu (`usterki.mjs`): porównanie wykryło 15 z 15 usterek. Same wektory kontraktu nie wykryły żadnej.
 
 ## Stan
 
 | | Baza 2 | Baza 3 |
 |---|---|---|
 | KOD GOTOWY | silnik szkieletowy, dziennik, usługa GPS, głos, host | silnik NR-01, ekran NR-03, rozgrzewka GPS, głos z zasadami NR-04, liczniki próby |
-| LABORATORIUM PASS | wektory 16/16, dziennik 8/8, emulator 20/20 | @@LAB@@ |
+| LABORATORIUM PASS | wektory 16/16, dziennik 8/8, emulator 20/20 | zgodność ze wzorcem 4916/4916, egzamin 148/148, dziennik 12/12, ekran 24/24, kontrola statyczna zgodna, emulator Androida 14: 28/28 na `277c9c2f`. Wynik zamrożonego numeru jest w `PRZYDZIALY.md` na gałęzi integracyjnej |
 | APK ZBUDOWANE | tak, 0.1-lab | tak, 0.2-lab, podpis próbny |
 | URZĄDZENIE FIZYCZNE PASS | **nie, brak prób** | **nie, brak prób** |
 | GOTOWOŚĆ DO CODZIENNEGO UŻYTKOWANIA | **nie** | **nie** |
@@ -165,7 +165,21 @@ Silnik zepsuty celowo w pojedynczym miejscu: wynik w `@@MUT@@`
 
 Emulator dostaje sztuczny GPS: ruch po prostej z prędkością 3 m/s. Ekran zgaszony, tryb samolotowy, brak ładowarki i wymuszone głębokie uśpienie systemu przez 3 minuty. Potem proces zabity sygnałem, bez ostrzeżenia.
 
-@@EMU@@
+| Sprawdzenie | Wynik na `277c9c2f` |
+|---|---|
+| Pomiar nie rusza bez pytania i odpowiedzi człowieka | tak |
+| Pierwszy odczyt po starcie, z rozgrzanym odbiornikiem | 1,3 s, wcześniej 3,9 s |
+| Dziennik przy zgaszonym ekranie, 3 minuty | najdłuższa dziura 1,3 s |
+| Odczyty GPS przy zgaszonym ekranie | 144, najdłuższa luka 1,7 s |
+| Strata po zabiciu procesu | 0,8 s |
+| Dystans wobec drogi między odczytami | 687 z 693 m i 656 z 660 m |
+| Drugi trening w tym samym procesie: plan, pauza, okrążenie, zmiana odcinka przy zgaszonym ekranie | tak |
+| Marsz w pauzie poza dystansem | tak, 66 m |
+| Po zabiciu: pomiar nie wraca sam, telefon o tym mówi, wznowienie z jawną przerwą | tak |
+| Logi bez współrzędnych i identyfikatorów | tak |
+| Głos | pięć zdań zleconych, zero wypowiedzianych: w emulatorze nie ma polskiego głosu. **Głosu nie sprawdził jeszcze nikt** |
+
+W pierwszym przebiegu bazy 3 emulator dał 25 z 26. Próba porównywała dystans z całym czasem aktywnym, razem z sekundami bez odczytu na brzegach, i wyszło 650 z 683 m. Teraz to dwie liczby: silnik ma zgadzać się z drogą między odczytami do 2 %, a brzegi są podane osobno. Próg 2 % jest ten sam co w pierwszym treningu.
 
 **Czego to nie dowodzi:** prawdziwego odbiornika GPS w kieszeni, baterii, nakładek producentów, które zamykają aplikacje, głosu w słuchawkach i chodzenia przez 30 minut.
 

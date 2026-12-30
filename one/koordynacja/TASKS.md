@@ -23,12 +23,12 @@ Osobny projekt laboratoryjny, osobna gałąź `codex/native-run-integration`. Za
 | ID | Kto | Stan | Co ma być prawdą na końcu |
 |---|---|---|---|
 | NR-00 | Klaudiusz I | w pracy | Kontrakt, baza dla zespołu, szkielet, integracja |
-| NR-01 | Klaudiusz Cloud | gotowe do wzięcia, baza 1 | Niezależny wzorzec z bazy 1, potem Kotlin z bazy 2 |
-| NR-02 | Astra Cloud I | gotowe do wzięcia, baza 1 | Awarie dziennika i synchronizacja bez duplikatów |
-| NR-03 | Astra Cloud II | gotowe do wzięcia, baza 1 | Ekran aktywnego treningu na atrapie mostu |
-| NR-04 | Astra Cloud III | gotowe do wzięcia, baza 2 | Usługa i dziennik działające bez ekranu |
-| NR-05 | Astra Cloud IV, Janusz | gotowe do wzięcia, baza 1 | Scenariusze awarii, potem niezależny werdykt |
-| NR-06 | Astra Lokalna | gotowe do wzięcia: sam spis komputera | Stanowisko i fizyczne urządzenie po zgodach |
+| NR-01 | Klaudiusz Cloud | wzorzec `375a3e88` włączony, Kotlin przepisany przez NR-00 | Niezależny przegląd portu: `native-run/zgodnosc/`. Dryf w ruchu z krokomierzem dopiero po nagraniach z telefonu |
+| NR-02 | Astra Cloud I | `2cea32c2` włączone, NR02-03 i NR02-04 poprawione, do ponownego odbioru | Awarie dziennika i synchronizacja bez duplikatów |
+| NR-03 | Astra Cloud II | `2ac6645b` włączone, przegląd `native-run/aplikacja/` na bazie 3 | Ekran aktywnego treningu na atrapie mostu |
+| NR-04 | Astra Cloud III | `6883bd87` włączone częściowo, przegląd usługi i głosu na bazie 3 | Usługa i dziennik działające bez ekranu |
+| NR-05 | Astra Cloud IV, Janusz | gotowe do wzięcia, **baza 3** | Scenariusze awarii i niezależny werdykt dla bazy 3 |
+| NR-06 | Astra Lokalna | `816fb869` włączone. Dalej: kontrola paczki bazy 3, pierwszy spacer po zgodach Dyrektora | Stanowisko i fizyczne urządzenie po zgodach |
 | NR-07 | Wicedyrektor | gotowe do wzięcia | Audyty i egzamin z niespodzianką |
 
 ## Operacja jednego wydania: 1.4.0
