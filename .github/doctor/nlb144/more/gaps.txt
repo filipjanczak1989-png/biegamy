@@ -1,0 +1,41 @@
+nutrition_meals zostaje
+coach_athlete_notes zostaje
+zgloszenia zostaje
+przepisy_ulubione zostaje
+akcja_cegielki zostaje
+radio poza mapą
+✔ Informacja o pominięciu hr (5.964682ms)
+✔ Informacja o pominięciu kcal (0.235531ms)
+✔ Informacja o pominięciu zalacznikId (0.193679ms)
+✔ X01 odrzucony link ma trafić na listę niezapisanych (0.390461ms)
+✔ X02 czas ruchu wyodrębniony w podziel (0.270603ms)
+✔ Kontrola dodatnia • link bez parametrów (0.34924ms)
+✖ X03 zakres wejściowy szkicu obejmuje tempo i odcinki (3.378221ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28.564884
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/gaps133.mjs:29:1
+✖ X03 zakres wejściowy szkicu obejmuje tempo i odcinki (3.378221ms)
+  AssertionError [ERR_ASSERTION]: data,godzina,dystans,min,sek,rodzaj,nagrody,...(samopoczucie?[samopoczucie,notatka,pochodzenie
+      at TestContext.<anonymous> (file://Doctor/gaps133.mjs:31:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

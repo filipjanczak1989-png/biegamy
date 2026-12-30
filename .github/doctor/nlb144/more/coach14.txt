@@ -1,0 +1,30 @@
+e770292384c13fb8a69a72b2d4702ec649bf8480
+Trener ['Zmień konto', 'Arena', 'Cała odprawa', 'Porozmawiaj', 'Dziś trenuje\n4\nz 8 osób w zespole', 'Wczoraj wykonane\n5 Z 6\nwykonane · 5\nniewykonane · 1', 'Wymaga uwagi\n6\nod najpilniejszej sprawy', 'Starty w 14 dni\n2\nsob., 9 stycznia · Filip', 'Nowe wiadomości od podopiecznych · 5', 'Cały kalendarz', 'Wszyscy · 6', 'Czekają na odpowiedź · 4', 'Bez planu · 1', 'Do rozliczenia · 3', 'Bartek Dąb\nCzeka na odpowiedź · 1 · najstarszy trening śr., 30 grudnia · Niewykonane w ostatnich 14 dniach · 2 · od pt., 25 grudnia', 'Zosia Klon\nCzeka na odpowiedź · 1 · najstarszy trening niedz., 27 grudnia · Niewykonane w ostatnich 14 dniach · 2 · od pon., 21 grudnia', 'Ania Jarzębina\nCzeka na odpowiedź · 1 · najstarszy trening niedz., 27 grudnia', 'Marta Wierzba\nCzeka na odpowiedź · 1 · najstarszy trening śr., 30 grudnia', 'Igor Modrzew\nBrak planu na 7 dni', 'Olek Sosna\nNiewykonane w ostatnich 14 dniach · 1 · od czw., 17 grudnia', 'Zajęcia w studiu\nGrafik, obecności i stanowiska', 'Wiesław\nKto wymaga uwagi i kto czeka na odpowiedź', 'Poranny przegląd', 'Zespół', 'Kalendarz', 'Wiesław', 'Warsztat planów', 'Porównanie zawodników', 'Zajęcia w studiu', 'Rozmowy', 'Zawody', 'Ania Jarzębina', 'Bartek Dąb', 'Filip', 'Hania Lis', 'Igor Modrzew', 'Marta Wierzba', 'Olek Sosna', 'Zosia Klon', 'Kalendarz treningowy', 'Plan i wykonanie', 'Notatki i bloki', 'Starty zawodnika', 'Dieta zawodnika', 'Profil sportowy', 'Forma i analiza', 'Dziennik treningów', 'Raport sezonu', 'Analiza serii', 'Wiadomości', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+Brak zgłoszeń w danych startowych True
+Czas pulpitu 0.0 POST []
+po wejściu ponownie
+['kontekst', 'noweBole', 'kontekst', 'porannyBrief', 'panelTrenera', 'mojKalendarz', 'kontekst', 'kontekst', 'kontekst', 'czeslawStart', 'raportBiegu', 'kontekst', 'historiaBiegow', 'kontekst', 'tydzienPlanu', 'kontekst', 'heritage', 'kontekst']
+Warsztat planów ['Zmień konto', 'Arena', 'Wróć do planowania', 'Odśwież widok', 'Nowy szkic lub szablon', 'Ułóż szkic generatorem', 'Zrób szkic z planu zawodnika', 'Otwórz', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+Ułóż szkic generatorem
+
+Generator zna tylko to, co tu wpiszesz. Nie zna zdrowia ani historii zawodnika. Wynik to szkic do sprawdzenia i zmiany.
+
+Nazwa szkicu
+Dystans startu
+5 km
+10 km
+Półmaraton
+Maraton
+Biegi w tygodniu
+3
+4
+5
+6
+Data startu
+Tempo na 10 km dziś (min:ss)
+Kilometry w tygodniu dziś
+Cel w minutach (opcjonalny)
+Ułóż szkic
+Rozmowy ['Zmień konto', 'Arena', 'Wróć do planowania', 'Odśwież widok', 'Zapytaj Wiesława', 'Pokaż', 'Nie teraz', 'Napisz do kilku osób', 'Rozmowa · Ania Jarzębina', 'Rozmowa · Zosia Klon', 'Rozmowa · Olek Sosna', 'Rozmowa · Igor Modrzew', 'Rozmowa · Hania Lis', 'Rozmowa · Bartek Dąb', 'Rozmowa · Filip', 'Rozmowa · Marta Wierzba', 'Ustawienia powiadomień', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+Wątek ['Zmień konto', 'Arena', 'Wróć do planowania', 'Wróć · Rozmowy', 'Odśwież widok', 'Wyślij', 'Oznacz tę i wcześniejsze jako przeczytane', 'Oznacz jako przeczytaną', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+audio 0 typy plików ['image/*']

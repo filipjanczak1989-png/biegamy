@@ -1,0 +1,50 @@
+npm warn tarball tarball data for three@https://registry.npmjs.org/three/-/three-0.180.0.tgz (sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==) seems to be corrupted. Trying again.
+npm warn tarball tarball data for three@https://registry.npmjs.org/three/-/three-0.180.0.tgz (sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==) seems to be corrupted. Trying again.
+npm warn cleanup Failed to remove some directories [
+npm warn cleanup   [
+npm warn cleanup     'One/one/world/node_modules',
+npm warn cleanup     [Error: ENOTEMPTY: directory not empty, rmdir 'One/one/world/node_modules/three/src/nodes/accessors'] {
+npm warn cleanup       errno: -39,
+npm warn cleanup       code: 'ENOTEMPTY',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'One/one/world/node_modules/three/src/nodes/accessors'
+npm warn cleanup     }
+npm warn cleanup   ]
+npm warn cleanup ]
+npm error code ENOENT
+npm error syscall mkdir
+npm error path HOME/.npm/_cacache
+npm error errno -2
+npm error enoent ENOENT: no such file or directory, mkdir 'HOME/.npm/_cacache'
+npm error enoent This is related to npm not being able to find a file.
+npm error enoent
+npm notice
+npm notice New minor version of npm available! 11.19.1 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+npm error Log files were not written due to an error writing to the directory: HOME/.npm/_logs
+npm error You can rerun the command with `--loglevel=verbose` to see the logs in your terminal
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: npm ci --prefix one/world --ignore-scripts --no-audit --no-fund
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at paczki (file://One/one/instaluj.mjs:19:3)
+    at file://One/one/instaluj.mjs:21:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 254,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 45531,
+  stdout: null,
+  stderr: null
+}
+
+Node.js v24.12.0

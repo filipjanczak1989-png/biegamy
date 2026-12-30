@@ -1,0 +1,17 @@
+e770292384c13fb8a69a72b2d4702ec649bf8480
+Traceback (most recent call last):
+  File "Doctor/state.py", line 13, in laboratory
+    url = next(re.match(r'http://127\.0\.0\.1:\d+',line)[0] for line in proc.stdout
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "Doctor/return7.py", line 9, in <module>
+    with laboratory() as p:
+         ^^^^^^^^^^^^
+  File "PYTHON/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+RuntimeError: generator raised StopIteration

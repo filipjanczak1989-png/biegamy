@@ -1,0 +1,17 @@
+✔ Granice wszystkich okien, poniedziałek po zmianie czasu i dzień przed nim (14.691312ms)
+✔ Powtórzona godzina, dwa różne biegi, inna strefa, przyszłość (0.971367ms)
+✔ 29 lutego i poprzedni rok (0.368679ms)
+✔ Czas ważony odległością, brak czasu nie staje się zerem (0.678561ms)
+✔ Korekta, ponowienie, usunięcie, cofnięcie, odrębna osoba (3.341459ms)
+✔ Trzy źródła i nierozwiązane decyzje (0.601346ms)
+✔ Półmaraton, rekordy wg źródeł, dystans zawodów nie mnoży dziennika (0.444232ms)
+✔ Limit 2%, korekta rekordu oraz DNF (0.526004ms)
+✔ Odmowa dat sprzecznych i czasu bez strefy, niedozwolone zakresy (4.267679ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76.885479

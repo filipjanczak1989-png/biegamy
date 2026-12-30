@@ -1,0 +1,15 @@
+e770292384c13fb8a69a72b2d4702ec649bf8480
+{"stage":"base","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"base","action":"dla-fabianka","exact":1186850,"server":1186850,"auditKm":1186.85,"controlKm":1186.85}
+{"stage":"Rower","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Rower","action":"dla-fabianka","exact":1186850,"server":1186850,"auditKm":1186.85,"controlKm":1186.85}
+{"stage":"Tempo","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Tempo","action":"dla-fabianka","exact":1246850,"server":1246850,"auditKm":1246.85,"controlKm":1246.85}
+{"stage":"Spacer","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"Spacer","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+{"stage":"cap","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"cap","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+{"stage":"repeat","action":"mikolajki","exact":219330,"server":219330,"auditKm":219.33,"controlKm":219.33}
+{"stage":"repeat","action":"dla-fabianka","exact":1286850,"server":1286850,"auditKm":1286.85,"controlKm":1286.85}
+(node:44413) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

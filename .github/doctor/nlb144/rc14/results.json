@@ -1,0 +1,30 @@
+{
+  "from": "67ac501016b0b6adc14a75a888d15707eaa6a471",
+  "product": "e770292384c13fb8a69a72b2d4702ec649bf8480",
+  "doctor": "6d738578253f775de64ea98342b461d739162903",
+  "status": "PASS",
+  "steps": {
+    "goals14": {
+      "status": "PASS",
+      "exit": 0,
+      "evidence": [
+        "✔ Aktualizacja 1.4.0 → kandydat, kopia, odtworzenie i ponowne otwarcie (1820.400269ms)",
+        "restart Baza II [ 30001, 0, 41002, 34997 ] export [30001,0,41002,34997] control [ 34997, 41002, 0, 30001 ]",
+        "✔ Zmiana nazwy bloku nie może zgubić celów (381.159703ms)",
+        "✔ Dogrywka BiegaMy.run nie nadpisuje celów, notatek i cofniętych zgód One (3656.025393ms)",
+        "✔ RC XIV: zmiana zawodniczki jest w historii, kontrola oznaczenia w zespole (371.057899ms)",
+        "✔ Kontrola dodatnia: jawna wymiana sezonu, stara wersja i brak prawa do edycji (394.097304ms)",
+        "ℹ fail 0"
+      ]
+    },
+    "live14": {
+      "status": "PASS",
+      "exit": 0,
+      "evidence": [
+        "RC14-UI []",
+        "✔ Pulpit trenera, zgłoszenie bólu z drugiego konta (68280.408942ms)",
+        "ℹ fail 0"
+      ]
+    }
+  }
+}

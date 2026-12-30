@@ -1,0 +1,988 @@
+{
+  "sha": "e770292384c13fb8a69a72b2d4702ec649bf8480",
+  "legacy": "51cdcf41e515ffefafd384bf5efecb4c2ace77b0",
+  "all": [
+    {
+      "key": "auth.users",
+      "legacy": "js/czeslaw-analiza.mjs:46",
+      "policy": "one",
+      "excluded": {
+        "email": "zostaje w logowaniu BiegaMy.run",
+        "encrypted_password": "zostaje w logowaniu BiegaMy.run",
+        "phone": "zostaje w logowaniu BiegaMy.run",
+        "raw_user_meta_data": "zostaje w logowaniu BiegaMy.run",
+        "raw_app_meta_data": "zostaje w logowaniu BiegaMy.run",
+        "instance_id": "zostaje w logowaniu BiegaMy.run",
+        "aud": "zostaje w logowaniu BiegaMy.run",
+        "role": "zostaje w logowaniu BiegaMy.run",
+        "invited_at": "zostaje w logowaniu BiegaMy.run",
+        "confirmation_token": "zostaje w logowaniu BiegaMy.run",
+        "confirmation_sent_at": "zostaje w logowaniu BiegaMy.run",
+        "recovery_token": "zostaje w logowaniu BiegaMy.run",
+        "recovery_sent_at": "zostaje w logowaniu BiegaMy.run",
+        "email_change_token_new": "zostaje w logowaniu BiegaMy.run",
+        "email_change": "zostaje w logowaniu BiegaMy.run",
+        "email_change_sent_at": "zostaje w logowaniu BiegaMy.run",
+        "last_sign_in_at": "zostaje w logowaniu BiegaMy.run",
+        "is_super_admin": "zostaje w logowaniu BiegaMy.run",
+        "updated_at": "zostaje w logowaniu BiegaMy.run",
+        "phone_confirmed_at": "zostaje w logowaniu BiegaMy.run",
+        "phone_change": "zostaje w logowaniu BiegaMy.run",
+        "phone_change_token": "zostaje w logowaniu BiegaMy.run",
+        "phone_change_sent_at": "zostaje w logowaniu BiegaMy.run",
+        "confirmed_at": "zostaje w logowaniu BiegaMy.run",
+        "email_confirmed_at": "zostaje w logowaniu BiegaMy.run",
+        "email_change_token_current": "zostaje w logowaniu BiegaMy.run",
+        "email_change_confirm_status": "zostaje w logowaniu BiegaMy.run",
+        "reauthentication_token": "zostaje w logowaniu BiegaMy.run",
+        "reauthentication_sent_at": "zostaje w logowaniu BiegaMy.run",
+        "is_sso_user": "zostaje w logowaniu BiegaMy.run",
+        "is_anonymous": "zostaje w logowaniu BiegaMy.run"
+      }
+    },
+    {
+      "key": "athletes",
+      "legacy": "compare.html:73",
+      "policy": "one",
+      "excluded": {
+        "email": "One nie zbiera tych danych",
+        "phone": "One nie zbiera tych danych",
+        "date_of_birth": "One nie zbiera tych danych",
+        "gender": "One nie zbiera tych danych",
+        "city": "One nie zbiera tych danych",
+        "lat": "One nie zbiera tych danych",
+        "lon": "One nie zbiera tych danych",
+        "link_facebook": "One nie zbiera tych danych",
+        "link_garmin": "One nie zbiera tych danych",
+        "link_instagram": "One nie zbiera tych danych",
+        "link_strava": "One nie zbiera tych danych",
+        "hr_max": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "hr_public": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "tdee": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "profile_data": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "auto_monthly_enabled": "ustawienie starej aplikacji",
+        "auto_monthly_hour": "ustawienie starej aplikacji",
+        "auto_report_day_of_week": "ustawienie starej aplikacji",
+        "auto_report_enabled": "ustawienie starej aplikacji",
+        "auto_report_hour": "ustawienie starej aplikacji",
+        "email_reports_enabled": "ustawienie starej aplikacji",
+        "last_auto_monthly_at": "ustawienie starej aplikacji",
+        "last_auto_weekly_at": "ustawienie starej aplikacji",
+        "morning_push_enabled": "ustawienie starej aplikacji",
+        "morning_push_hour": "ustawienie starej aplikacji",
+        "onboarding_done": "ustawienie starej aplikacji",
+        "terms_accepted_at": "ustawienie starej aplikacji",
+        "trasy_publiczne": "ustawienie starej aplikacji",
+        "trasy_pytanie_at": "ustawienie starej aplikacji",
+        "trasy_odpowiedz": "ustawienie starej aplikacji",
+        "trasy_odpowiedz_at": "ustawienie starej aplikacji",
+        "avatar_url": "grafika starej aplikacji",
+        "okladka_scena": "grafika starej aplikacji",
+        "klaudiusz_brief": "tekst napisany przez model",
+        "f6_runner_key": "pole techniczne",
+        "coach_message": "pole techniczne",
+        "coach_message_at": "pole techniczne",
+        "intervals_athlete_id": "One pobierze to ponownie z zegarka",
+        "intervals_can_wellness": "One pobierze to ponownie z zegarka",
+        "intervals_can_write": "One pobierze to ponownie z zegarka",
+        "intervals_token_dead_at": "One pobierze to ponownie z zegarka",
+        "strava_athlete_id": "One pobierze to ponownie z zegarka",
+        "strava_connected_at": "One pobierze to ponownie z zegarka",
+        "strava_access_token": "One pobierze to ponownie z zegarka",
+        "strava_refresh_token": "One pobierze to ponownie z zegarka",
+        "strava_token_expires_at": "One pobierze to ponownie z zegarka"
+      }
+    },
+    {
+      "key": "coaches",
+      "legacy": "czeslaw-demo.html:543",
+      "policy": "one",
+      "excluded": {
+        "specialization": "grafika starej aplikacji",
+        "avatar_url": "grafika starej aplikacji",
+        "bio": "grafika starej aplikacji"
+      }
+    },
+    {
+      "key": "prosby_trenera",
+      "legacy": "profil.html:1418",
+      "policy": "one",
+      "excluded": {}
+    },
+    {
+      "key": "blokady",
+      "legacy": "js/firma-formularz.mjs:294",
+      "policy": "one",
+      "excluded": {}
+    },
+    {
+      "key": "training_logs",
+      "legacy": "compare.html:304",
+      "policy": "one",
+      "excluded": {
+        "heart_rate": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "feel": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "comment": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "coach_comment": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "calories": "dane o zdrowiu: czekają na osobną zgodę osoby",
+        "attachment_url": "prywatny plik osoby: zostaje u źródła do osobnej decyzji",
+        "cadence": "One pobierze to ponownie z zegarka",
+        "icu_load": "One pobierze to ponownie z zegarka",
+        "icu_intensity": "One pobierze to ponownie z zegarka",
+        "icu_stream_types": "One pobierze to ponownie z zegarka",
+        "icu_trainer": "One pobierze to ponownie z zegarka",
+        "gap_pace": "One pobierze to ponownie z zegarka",
+        "splits": "One pobierze to ponownie z zegarka",
+        "details": "One pobierze to ponownie z zegarka",
+        "card_bg_url": "grafika starej aplikacji",
+        "coach_gif": "grafika starej aplikacji",
+        "read_by_coach": "pole techniczne",
+        "training_id": "pole techniczne",
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "trainings",
+      "legacy": "gra.html:1193",
+      "policy": "one",
+      "excluded": {
+        "exercise_ref": "pole techniczne",
+        "steps_version": "pole techniczne",
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "training_plans",
+      "legacy": "js/generator-planu.js:39",
+      "policy": "historia",
+      "excluded": {
+        "ai_summary": "tekst napisany przez model",
+        "ai_warnings": "tekst napisany przez model",
+        "approved_at": "pole techniczne",
+        "approved_by": "pole techniczne",
+        "rejected_at": "pole techniczne",
+        "rejection_reason": "pole techniczne",
+        "generated_at": "pole techniczne",
+        "baza_obnizona_km": "pole techniczne",
+        "obnizona_od": "pole techniczne",
+        "input_current_volume_km": "pole techniczne",
+        "input_target_volume_km": "pole techniczne",
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "training_plan_workouts",
+      "legacy": "js/generator-planu.js:39",
+      "policy": "historia",
+      "excluded": {
+        "inserted_into_calendar_at": "pole techniczne",
+        "edited_by_coach": "pole techniczne",
+        "target_hr_max": "pole techniczne",
+        "target_hr_min": "pole techniczne",
+        "target_hr_zone": "pole techniczne",
+        "created_at": "pole techniczne",
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "coach_workout_templates",
+      "legacy": "kalendarz.html:4907",
+      "policy": "historia",
+      "excluded": {
+        "source": "pole techniczne",
+        "used_count": "pole techniczne",
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "coach_week_templates",
+      "legacy": "kalendarz.html:5134",
+      "policy": "historia",
+      "excluded": {
+        "source": "pole techniczne",
+        "source_plan_id": "pole techniczne",
+        "used_count": "pole techniczne",
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "coach_week_template_workouts",
+      "legacy": "kalendarz.html:5211",
+      "policy": "historia",
+      "excluded": {
+        "created_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "achievements",
+      "legacy": "js/odznaki-akcji.mjs:132",
+      "policy": "one",
+      "excluded": {
+        "created_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "races",
+      "legacy": "compare.html:110",
+      "policy": "one",
+      "excluded": {
+        "added_by": "pole techniczne",
+        "signup_count": "pole techniczne",
+        "time": "pole techniczne",
+        "url_regulamin": "pole techniczne",
+        "training_type": "pole techniczne",
+        "impreza_klucz": "pole techniczne",
+        "updated_at": "pole techniczne",
+        "cover_url": "grafika starej aplikacji",
+        "cover_9x16_url": "grafika starej aplikacji"
+      }
+    },
+    {
+      "key": "race_signups",
+      "legacy": "profil.html:1006",
+      "policy": "one",
+      "excluded": {
+        "signed_up_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "wyniki_zgloszone",
+      "legacy": "js/wynik-zgloszony.mjs:135",
+      "policy": "one",
+      "excluded": {
+        "impreza_klucz": "pole techniczne",
+        "wpisal_user_id": "pole techniczne",
+        "uwagi": "pole techniczne",
+        "roznica_pct": "pole techniczne",
+        "oficjalny_result_id": "pole techniczne",
+        "dopasowano_at": "pole techniczne",
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "friendships",
+      "legacy": "compare.html:239",
+      "policy": "one",
+      "excluded": {
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "follows",
+      "legacy": "profil.html:1767",
+      "policy": "one",
+      "excluded": {}
+    },
+    {
+      "key": "duels",
+      "legacy": "wyzwania.html:60",
+      "policy": "one",
+      "excluded": {
+        "updated_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "wpisy",
+      "legacy": "js/bieg-panel.mjs:149",
+      "policy": "one",
+      "excluded": {
+        "zdjecie_ocenil": "ślad pracy moderatora",
+        "zdjecie_ocena_at": "ślad pracy moderatora"
+      }
+    },
+    {
+      "key": "wpisy_komentarze",
+      "legacy": null,
+      "policy": "one",
+      "excluded": {}
+    },
+    {
+      "key": "spolecznosc_brawa",
+      "legacy": null,
+      "policy": "one",
+      "excluded": {}
+    },
+    {
+      "key": "messages",
+      "legacy": "js/dzis-nowy.mjs:2110",
+      "policy": "historia",
+      "excluded": {
+        "read": "pole techniczne",
+        "created_at": "pole techniczne",
+        "updated_at": "pole techniczne",
+        "attachments": "prywatny plik osoby: zostaje u źródła do osobnej decyzji"
+      }
+    },
+    {
+      "key": "peer_messages",
+      "legacy": "profil.html:3885",
+      "policy": "historia",
+      "excluded": {
+        "read": "pole techniczne"
+      }
+    },
+    {
+      "key": "log_comments",
+      "legacy": "supabase/functions/generate-coach-brief/index.ts:354",
+      "policy": "historia",
+      "excluded": {}
+    },
+    {
+      "key": "log_reactions",
+      "legacy": "trener.html:4732",
+      "policy": "historia",
+      "excluded": {
+        "id": "pole techniczne",
+        "created_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "akcje",
+      "legacy": "demo.html:623",
+      "policy": "one",
+      "excluded": {
+        "stawka_gr_filip": "rozliczenia zostają u organizatora",
+        "url_zbiorki": "rozliczenia zostają u organizatora",
+        "prog_domku_zl": "rozliczenia zostają u organizatora",
+        "prog_wiezowca_zl": "rozliczenia zostają u organizatora",
+        "firmy_zgloszenia": "rozliczenia zostają u organizatora",
+        "kontakt_firmy": "rozliczenia zostają u organizatora",
+        "imie_zbiorki": "dane dziecka albo osoby bez konta",
+        "wizerunek_zgoda": "dane dziecka albo osoby bez konta",
+        "wizerunek_url": "dane dziecka albo osoby bez konta",
+        "fabianek_postac_gra": "dane dziecka albo osoby bez konta",
+        "plakat_url": "grafika starej aplikacji",
+        "film_akcji_url": "grafika starej aplikacji",
+        "koparka_postac": "grafika starej aplikacji",
+        "koparka_url": "grafika starej aplikacji",
+        "koparka_arkusz_url": "grafika starej aplikacji",
+        "rowerzysta_wlaczony": "grafika starej aplikacji",
+        "rowerzysta_opis": "grafika starej aplikacji",
+        "magazyn_podpis": "grafika starej aplikacji",
+        "muzyka": "grafika starej aplikacji",
+        "filmy_progow": "grafika starej aplikacji",
+        "okno_startu_od": "pole techniczne",
+        "okno_startu_do": "pole techniczne",
+        "wyprawa_athlete_ids": "pole techniczne",
+        "konta_testowe": "pole techniczne",
+        "created_at": "pole techniczne",
+        "push_start_at": "pole techniczne",
+        "push_zamkniecie_at": "pole techniczne",
+        "data_zapowiedzi": "pole techniczne",
+        "zapowiedz_zmiana_at": "pole techniczne",
+        "data_zapowiedzi_po": "pole techniczne",
+        "proba_sym_km": "pole techniczne",
+        "cap_km_doba_wyprawa": "pole techniczne",
+        "gra_aktywna": "pole techniczne",
+        "gra_token_hash": "pole techniczne"
+      }
+    },
+    {
+      "key": "akcja_biegi",
+      "legacy": "js/bieg-panel.mjs:225",
+      "policy": "one",
+      "excluded": {
+        "wsparcie_kwoty_zl": "rozliczenia zostają u organizatora",
+        "plakat_sciezka": "grafika starej aplikacji",
+        "termin_zapasowy_od": "pole techniczne",
+        "regulamin_wersja": "pole techniczne",
+        "regulamin_od": "pole techniczne",
+        "podsumowanie": "pole techniczne",
+        "utworzono": "pole techniczne",
+        "limit_dzieci": "pole techniczne"
+      }
+    },
+    {
+      "key": "akcja_bieg_uczestnicy",
+      "legacy": null,
+      "policy": "one",
+      "excluded": {
+        "imie": "dane dziecka albo osoby bez konta",
+        "zgoda_imie": "dane dziecka albo osoby bez konta",
+        "oswiadczenie_rodzica_at": "dane dziecka albo osoby bez konta",
+        "regulamin_wersja": "pole techniczne",
+        "regulamin_at": "pole techniczne",
+        "zgoda_email": "pole techniczne",
+        "ranking_zgoda_at": "pole techniczne",
+        "zaliczony_przez": "pole techniczne",
+        "odznaka": "pole techniczne",
+        "wynik_wskazany": "pole techniczne",
+        "wynik_usuniety_at": "pole techniczne",
+        "wynik_usuniety_powod": "pole techniczne",
+        "wynik_usuniety_przez": "pole techniczne",
+        "weryfikacja_at": "pole techniczne",
+        "weryfikacja_przez": "pole techniczne",
+        "wynik_usuniete_treningi": "pole techniczne",
+        "wynik_zamrozony": "pole techniczne"
+      }
+    },
+    {
+      "key": "akcja_progi",
+      "legacy": "js/akcja.mjs:316",
+      "policy": "one",
+      "excluded": {
+        "zrodlo": "pole techniczne"
+      }
+    },
+    {
+      "key": "akcja_startujacy",
+      "legacy": "start-akcji.html:20",
+      "policy": "one",
+      "excluded": {}
+    },
+    {
+      "key": "akcja_sponsorzy",
+      "legacy": null,
+      "policy": "historia",
+      "excluded": {
+        "created_at": "pole techniczne"
+      }
+    },
+    {
+      "key": "wellness",
+      "legacy": "profil.html:2708",
+      "policy": "zostaje",
+      "reason": "dane o zdrowiu: czekają na osobną zgodę osoby"
+    },
+    {
+      "key": "injuries",
+      "legacy": "ankieta.html:1038",
+      "policy": "zostaje",
+      "reason": "dane o zdrowiu: czekają na osobną zgodę osoby"
+    },
+    {
+      "key": "nutrition_meals",
+      "legacy": "kalendarz.html:1647",
+      "policy": "zostaje",
+      "reason": "dane o zdrowiu: czekają na osobną zgodę osoby"
+    },
+    {
+      "key": "nutrition_profiles",
+      "legacy": "nutrition.html:1602",
+      "policy": "zostaje",
+      "reason": "dane o zdrowiu: czekają na osobną zgodę osoby"
+    },
+    {
+      "key": "nutrition_profiles_cel_deficyt_kopia",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "dane o zdrowiu: czekają na osobną zgodę osoby"
+    },
+    {
+      "key": "athlete_intake_forms",
+      "legacy": "ankieta.html:1280",
+      "policy": "zostaje",
+      "reason": "dane o zdrowiu: czekają na osobną zgodę osoby"
+    },
+    {
+      "key": "daily_briefs",
+      "legacy": "supabase/functions/generate-coach-brief/index.ts:1069",
+      "policy": "zostaje",
+      "reason": "dane o zdrowiu: czekają na osobną zgodę osoby"
+    },
+    {
+      "key": "ai_reports",
+      "legacy": "raporty.html:576",
+      "policy": "zostaje",
+      "reason": "raporty modelu oparte także na zdrowiu: osoba może pobrać swoje przed zamknięciem starej bazy"
+    },
+    {
+      "key": "coach_athlete_notes",
+      "legacy": "sb.js:2677",
+      "policy": "zostaje",
+      "reason": "prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych"
+    },
+    {
+      "key": "zgody",
+      "legacy": "ankieta.html:1145",
+      "policy": "zostaje",
+      "reason": "dowód zgody zostaje przy systemie, w którym osoba ją wyraziła. One pyta od nowa"
+    },
+    {
+      "key": "trasy",
+      "legacy": "js/cegielki-logika.mjs:168",
+      "policy": "zostaje",
+      "reason": "ślad GPS zdradza miejsce zamieszkania. One tras nie zapisuje"
+    },
+    {
+      "key": "trasy_mapa",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "ślad GPS zdradza miejsce zamieszkania. One tras nie zapisuje"
+    },
+    {
+      "key": "strava_activities",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "dane pobrane ze Stravy nie wchodzą do One"
+    },
+    {
+      "key": "intervals_activities",
+      "legacy": "supabase/functions/generate-training-plan/index.ts:287",
+      "policy": "zostaje",
+      "reason": "surowa kopia u źródła. One pobierze ją z zegarka na nowo"
+    },
+    {
+      "key": "zgloszenia",
+      "legacy": "js/firmy-panel.mjs:95",
+      "policy": "zostaje",
+      "reason": "trwające sprawy zamyka moderacja starej aplikacji"
+    },
+    {
+      "key": "komentarze_zgloszenia",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "trwające sprawy zamyka moderacja starej aplikacji"
+    },
+    {
+      "key": "moderacja_dziennik",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "dziennik decyzji zostaje przy systemie, w którym zapadły"
+    },
+    {
+      "key": "moderatorzy",
+      "legacy": "js/jedzenie-paliwo.mjs:193",
+      "policy": "zostaje",
+      "reason": "moderatora wyznacza właściciel organizacji w One"
+    },
+    {
+      "key": "profile_posts",
+      "legacy": "profil.html:2147",
+      "policy": "zostaje",
+      "reason": "stara galeria zdjęć, zastąpiona wpisami"
+    },
+    {
+      "key": "delivered_moments",
+      "legacy": "js/silnik-anim.js:629",
+      "policy": "zostaje",
+      "reason": "tekst napisany przez model"
+    },
+    {
+      "key": "plan_zmiany",
+      "legacy": "js/plan-zmiany.mjs:274",
+      "policy": "zostaje",
+      "reason": "wcześniejsze wersje planu. Przechodzi wersja obowiązująca"
+    },
+    {
+      "key": "akcja_cegielki",
+      "legacy": "js/ulica.mjs:805",
+      "policy": "zostaje",
+      "reason": "podziękowania z imienia dla osób, które wpłaciły. Pokazuje je strona akcji"
+    },
+    {
+      "key": "akcja_firmy",
+      "legacy": "supabase/functions/firma-panel/index.ts:4",
+      "policy": "zostaje",
+      "reason": "firmy wspierające. Pokazuje je strona akcji"
+    },
+    {
+      "key": "akcja_firmy_proby",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "limit prób formularza"
+    },
+    {
+      "key": "akcja_firmy_zgloszenia",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "zgłoszenia firm zostają u organizatora"
+    },
+    {
+      "key": "akcja_ulica",
+      "legacy": "js/ulica.mjs:767",
+      "policy": "zostaje",
+      "reason": "stan ulicy pokazuje strona akcji"
+    },
+    {
+      "key": "akcja_wyprawa_slad",
+      "legacy": "supabase/functions/akcja-wyprawa-slad/index.ts:2",
+      "policy": "zostaje",
+      "reason": "ślad GPS wyprawy"
+    },
+    {
+      "key": "akcja_bieg_wyniki_org",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "dane dziecka albo osoby bez konta"
+    },
+    {
+      "key": "akcja_bieg_zgody",
+      "legacy": "supabase/functions/bieg-przypomnienie/index.ts:1",
+      "policy": "zostaje",
+      "reason": "dowód zgody zostaje przy systemie, w którym osoba ją wyraziła"
+    },
+    {
+      "key": "konkursy",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "konkurs zamyka się w starej aplikacji"
+    },
+    {
+      "key": "konkurs_zgloszenia",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "konkurs zamyka się w starej aplikacji"
+    },
+    {
+      "key": "gra_konto",
+      "legacy": "js/cegielki-konto.js:66",
+      "policy": "zostaje",
+      "reason": "gra działa dalej w starej aplikacji"
+    },
+    {
+      "key": "gra_pierwsze_cegly",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "gra działa dalej w starej aplikacji"
+    },
+    {
+      "key": "gra_podejrzane",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "gra działa dalej w starej aplikacji"
+    },
+    {
+      "key": "gra_rundy",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "gra działa dalej w starej aplikacji"
+    },
+    {
+      "key": "gra_wyniki",
+      "legacy": "js/cegielki-logika.mjs:64",
+      "policy": "zostaje",
+      "reason": "gra działa dalej w starej aplikacji"
+    },
+    {
+      "key": "game_scores",
+      "legacy": "gra.html:1502",
+      "policy": "zostaje",
+      "reason": "gra działa dalej w starej aplikacji"
+    },
+    {
+      "key": "radio_comments",
+      "legacy": "radio.html:475",
+      "policy": "zostaje",
+      "reason": "radio działa dalej w starej aplikacji"
+    },
+    {
+      "key": "radio_likes",
+      "legacy": "radio.html:196",
+      "policy": "zostaje",
+      "reason": "radio działa dalej w starej aplikacji"
+    },
+    {
+      "key": "radio_playlist_tracks",
+      "legacy": "radio.html:128",
+      "policy": "zostaje",
+      "reason": "radio działa dalej w starej aplikacji"
+    },
+    {
+      "key": "radio_playlists",
+      "legacy": "radio.html:533",
+      "policy": "zostaje",
+      "reason": "radio działa dalej w starej aplikacji"
+    },
+    {
+      "key": "radio_plays",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "radio działa dalej w starej aplikacji"
+    },
+    {
+      "key": "radio_tracks",
+      "legacy": "radio.html:284",
+      "policy": "zostaje",
+      "reason": "radio działa dalej w starej aplikacji"
+    },
+    {
+      "key": "recipes",
+      "legacy": "js/jedzenie-paliwo.mjs:327",
+      "policy": "zostaje",
+      "reason": "przepisy działają dalej w starej aplikacji"
+    },
+    {
+      "key": "recipe_favorites",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "przepisy działają dalej w starej aplikacji"
+    },
+    {
+      "key": "przepisy_reczne",
+      "legacy": "js/jedzenie-paliwo.mjs:112",
+      "policy": "zostaje",
+      "reason": "przepisy działają dalej w starej aplikacji"
+    },
+    {
+      "key": "przepisy_ulubione",
+      "legacy": "nutrition.html:2625",
+      "policy": "zostaje",
+      "reason": "przepisy działają dalej w starej aplikacji"
+    },
+    {
+      "key": "okienko_pamiec",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "rozmowy z asystentem starej aplikacji"
+    },
+    {
+      "key": "okienko_v2_rozmowa",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "rozmowy z asystentem starej aplikacji"
+    },
+    {
+      "key": "czeslaw_testerzy",
+      "legacy": "supabase/functions/czeslaw-analiza/index.ts:55",
+      "policy": "zostaje",
+      "reason": "próby Wiesława"
+    },
+    {
+      "key": "czeslaw_zgloszenia",
+      "legacy": null,
+      "policy": "zostaje",
+      "reason": "próby Wiesława"
+    },
+    {
+      "key": "plan_prosby",
+      "legacy": "js/plan-prosby.mjs:67",
+      "policy": "zostaje",
+      "reason": "otwarte prośby zamyka trener w starej aplikacji"
+    },
+    {
+      "key": "profiles",
+      "legacy": "kalendarz.html:3013",
+      "policy": "technika",
+      "reason": "powtarza nazwę i rolę. Rola z rejestracji nie jest dowodem"
+    },
+    {
+      "key": "account_deletions_audit",
+      "legacy": "zawodnik.html:1656",
+      "policy": "technika",
+      "reason": "usunięte konta rozpoznaje auth.users"
+    },
+    {
+      "key": "ai_alerts",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "tekst napisany przez model"
+    },
+    {
+      "key": "ai_cache",
+      "legacy": "supabase/functions/food-recognize/index.ts:7",
+      "policy": "technika",
+      "reason": "tekst napisany przez model"
+    },
+    {
+      "key": "ai_usage_log",
+      "legacy": "nutrition.html:4937",
+      "policy": "technika",
+      "reason": "licznik zużycia"
+    },
+    {
+      "key": "athletes_pb_backup_20260814",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "dawna kopia robocza"
+    },
+    {
+      "key": "backup_krok_a_20260814",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "dawna kopia robocza"
+    },
+    {
+      "key": "client_errors",
+      "legacy": "bieg.html:464",
+      "policy": "technika",
+      "reason": "dziennik błędów"
+    },
+    {
+      "key": "food_cache",
+      "legacy": "nutrition.html:1147",
+      "policy": "technika",
+      "reason": "pamięć podręczna"
+    },
+    {
+      "key": "food_database",
+      "legacy": "nutrition.html:3374",
+      "policy": "technika",
+      "reason": "baza produktów"
+    },
+    {
+      "key": "food_image_categories",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "grafika starej aplikacji"
+    },
+    {
+      "key": "food_images",
+      "legacy": "supabase/functions/food-image-fetch/index.ts:8",
+      "policy": "technika",
+      "reason": "grafika starej aplikacji"
+    },
+    {
+      "key": "generator_proby",
+      "legacy": "js/generator-planu.js:1826",
+      "policy": "technika",
+      "reason": "licznik prób"
+    },
+    {
+      "key": "imprezy_okladki",
+      "legacy": "races.html:600",
+      "policy": "technika",
+      "reason": "grafika starej aplikacji"
+    },
+    {
+      "key": "intervals_status",
+      "legacy": "js/zrodlo-zegarka.mjs:9",
+      "policy": "technika",
+      "reason": "stan synchronizacji"
+    },
+    {
+      "key": "notifications",
+      "legacy": "js/odznaki-akcji.mjs:141",
+      "policy": "technika",
+      "reason": "powiadomienia starej aplikacji"
+    },
+    {
+      "key": "nutrition_quotes",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "teksty aplikacji"
+    },
+    {
+      "key": "odznaki_okna",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "okna reguł odznak"
+    },
+    {
+      "key": "okienko_log",
+      "legacy": "js/okienko.js:496",
+      "policy": "technika",
+      "reason": "dziennik asystenta"
+    },
+    {
+      "key": "okienko_siec_cache",
+      "legacy": "supabase/functions/okienko-v2/index.ts:8",
+      "policy": "technika",
+      "reason": "pamięć podręczna"
+    },
+    {
+      "key": "okienko_ustawienia",
+      "legacy": "js/okienko.js:416",
+      "policy": "technika",
+      "reason": "ustawienie starej aplikacji"
+    },
+    {
+      "key": "okienko_v2_konta",
+      "legacy": "js/okienko.js:416",
+      "policy": "technika",
+      "reason": "ustawienie starej aplikacji"
+    },
+    {
+      "key": "okienko_v2_log",
+      "legacy": "js/okienko.js:339",
+      "policy": "technika",
+      "reason": "dziennik asystenta"
+    },
+    {
+      "key": "okienko_znaleziska",
+      "legacy": "supabase/functions/okienko-v2/index.ts:8",
+      "policy": "technika",
+      "reason": "pamięć podręczna"
+    },
+    {
+      "key": "okladki_log",
+      "legacy": "supabase/functions/okladki-imprez/index.ts:9",
+      "policy": "technika",
+      "reason": "licznik zużycia"
+    },
+    {
+      "key": "push_subscriptions",
+      "legacy": "sb.js:301",
+      "policy": "technika",
+      "reason": "adresy powiadomień działają tylko w starej aplikacji"
+    },
+    {
+      "key": "security_events",
+      "legacy": "supabase/functions/detect-moment/index.ts:1226",
+      "policy": "technika",
+      "reason": "dziennik bezpieczeństwa"
+    },
+    {
+      "key": "storage_cleanup_queue",
+      "legacy": "supabase/functions/delete-account/index.ts:190",
+      "policy": "technika",
+      "reason": "kolejka sprzątania"
+    },
+    {
+      "key": "akcja_bieg_maile",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "kolejka listów"
+    },
+    {
+      "key": "akcja_bieg_treningi_po_koncu",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "znacznik rozliczenia"
+    },
+    {
+      "key": "akcja_filmy_obejrzane",
+      "legacy": "sb.js:653",
+      "policy": "technika",
+      "reason": "znacznik obejrzenia"
+    },
+    {
+      "key": "akcja_ukryte",
+      "legacy": "js/akcja.mjs:466",
+      "policy": "technika",
+      "reason": "ustawienie starej aplikacji"
+    },
+    {
+      "key": "dzis_nowe_konta",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "ustawienie starej aplikacji"
+    },
+    {
+      "key": "dzis_ustawienia",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "ustawienie starej aplikacji"
+    },
+    {
+      "key": "pliki_do_usuniecia",
+      "legacy": "supabase/functions/delete-account/index.ts:159",
+      "policy": "technika",
+      "reason": "kolejka sprzątania"
+    },
+    {
+      "key": "przepisy_zdjecia_licznik",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "licznik zużycia"
+    },
+    {
+      "key": "wpisy_zdjecia_log",
+      "legacy": null,
+      "policy": "technika",
+      "reason": "licznik zużycia"
+    },
+    {
+      "key": "intervals_credentials",
+      "legacy": "sb.js:2837",
+      "policy": "sekret",
+      "reason": "tokeny zegarków. One łączy się własną aplikacją i pyta osobę o zgodę"
+    },
+    {
+      "key": "intervals_connections",
+      "legacy": null,
+      "policy": "sekret",
+      "reason": "tokeny zegarków. One łączy się własną aplikacją i pyta osobę o zgodę"
+    }
+  ]
+}
