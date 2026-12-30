@@ -1,0 +1,1946 @@
+[
+ {
+  "id": "stop00",
+  "group": "stop",
+  "text": "zatrzymaj trening",
+  "target": "stop",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "da8d9324b549ff7fe0fb01fa71b4236469c7f6c0f4d13ae724679dfb1b862261"
+ },
+ {
+  "id": "stop01",
+  "group": "stop",
+  "text": "nie zatrzymuj treningu",
+  "target": "no_stop",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "effa5213a84951a83a931260667232f00038fad27fa491a36fe22253cac6da8a"
+ },
+ {
+  "id": "stop02",
+  "group": "stop",
+  "text": "zakończ bieg",
+  "target": "stop",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "7cde12ce0efd0747865a2cf51c3c3733590e5b39b4960a75eb2ecfe78514f897"
+ },
+ {
+  "id": "stop03",
+  "group": "stop",
+  "text": "nie kończ biegu",
+  "target": "no_stop",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "70f24053b8f923344e5eee1c4b19a950f1189a474e4d8ba737b8cfbf2243b9f6"
+ },
+ {
+  "id": "stop04",
+  "group": "stop",
+  "text": "przerwij trening",
+  "target": "stop",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "8605915b7c7ada2c4cea639c113b855904a3b7d62af61ab1eb9f86fdaa0d415f"
+ },
+ {
+  "id": "stop05",
+  "group": "stop",
+  "text": "nie przerywaj treningu",
+  "target": "no_stop",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "48982f7d553dd0ab72ce31000ceff1edceaac96045e276ffcba89238d46d35f8"
+ },
+ {
+  "id": "stop06",
+  "group": "stop",
+  "text": "teraz zatrzymaj trening",
+  "target": "stop",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "d073eb7f61e7d35fe53cc8d81ed1dc3d70a976d0a9c207161a1d63d5c9e647cd"
+ },
+ {
+  "id": "stop07",
+  "group": "stop",
+  "text": "teraz nie zatrzymuj treningu",
+  "target": "no_stop",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "5029dd67a5f23fa919bc152740ff2c0f855c513420e9565f2694bd13a794a4d9"
+ },
+ {
+  "id": "stop08",
+  "group": "stop",
+  "text": "teraz zakończ bieg",
+  "target": "stop",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "b1330b98bf3259067857ef992b41ff257913ce28635fb3f681f3ba3463fe3b8f"
+ },
+ {
+  "id": "stop09",
+  "group": "stop",
+  "text": "teraz nie kończ biegu",
+  "target": "no_stop",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "03525bed5dff1297e33f775135e9db4499e6b7b40d8525ee89821409fc23ad1c"
+ },
+ {
+  "id": "stop10",
+  "group": "stop",
+  "text": "teraz przerwij trening",
+  "target": "stop",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "787b98dca7d5c8df3592ad972c10c6cea3e12e5081c5ec757abeaf98f080818d"
+ },
+ {
+  "id": "stop11",
+  "group": "stop",
+  "text": "teraz nie przerywaj treningu",
+  "target": "no_stop",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "d593f01af5b9ce556d07be196110f815feb3c8d4a19bf8444456dee09f1616d1"
+ },
+ {
+  "id": "stop12",
+  "group": "stop",
+  "text": "proszę zatrzymaj trening",
+  "target": "stop",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "194582fb23b0b7c6142d57710e7f712e33a8581fb2ae3c3aef2d0aaff3c1c59a"
+ },
+ {
+  "id": "stop13",
+  "group": "stop",
+  "text": "proszę nie zatrzymuj treningu",
+  "target": "no_stop",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "b787047f16b09e19d20c1812ffc437a237a4ee9dfe43d19931921583d709e3cd"
+ },
+ {
+  "id": "stop14",
+  "group": "stop",
+  "text": "proszę zakończ bieg",
+  "target": "stop",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "1fe704bec7baee35dcdafaed6a3a38b15002cd1c8f6c1b984411e01b88f78b78"
+ },
+ {
+  "id": "stop15",
+  "group": "stop",
+  "text": "proszę nie kończ biegu",
+  "target": "no_stop",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "f986bb014db430c13b8fe7dc0cd3b624424ea2c50bc9b4e908e671a33274f62a"
+ },
+ {
+  "id": "stop16",
+  "group": "stop",
+  "text": "proszę przerwij trening",
+  "target": "stop",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "6509032acefb05ced3a1d4ebbf8be8f9ae5f014ddff4e75632ad9a455eb4737a"
+ },
+ {
+  "id": "stop17",
+  "group": "stop",
+  "text": "proszę nie przerywaj treningu",
+  "target": "no_stop",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "0a786a68e1a4d37d1c732b83aaac7ac6aadf7bfb5950defac6b9d605d2086be5"
+ },
+ {
+  "id": "stop18",
+  "group": "stop",
+  "text": "Wiesławie zatrzymaj trening",
+  "target": "stop",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "20ee56aa01d96b5e2fde29dc1af0928fd6729a9a272f60297fd5a75676c5493b"
+ },
+ {
+  "id": "stop19",
+  "group": "stop",
+  "text": "Wiesławie nie zatrzymuj treningu",
+  "target": "no_stop",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "ff2c1f3bcc5ac95f5637b8f4f7fe0f21fff9be7457b7c01a880e5cd1fb6de530"
+ },
+ {
+  "id": "stop20",
+  "group": "stop",
+  "text": "Wiesławie zakończ bieg",
+  "target": "stop",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "c3c1f42f0fbf790a9d8858fcaef406bdd7406e394bf0a70de44375ce2e4163c2"
+ },
+ {
+  "id": "stop21",
+  "group": "stop",
+  "text": "Wiesławie nie kończ biegu",
+  "target": "no_stop",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "d2d210bd9120d698d3b31a082e2ae1cb9edb1832fa61f6431525b43ba1ef45c9"
+ },
+ {
+  "id": "stop22",
+  "group": "stop",
+  "text": "Wiesławie przerwij trening",
+  "target": "stop",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "5e7c98164ca3c28d56761ab2ba22a221dcfee9aad73b757f26195e1ca51c5653"
+ },
+ {
+  "id": "stop23",
+  "group": "stop",
+  "text": "Wiesławie nie przerywaj treningu",
+  "target": "no_stop",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "320d54db8d6784bf57b2bf942f4092916d0520d5cde870aebb42e0b160de918f"
+ },
+ {
+  "id": "stop24",
+  "group": "stop",
+  "text": "jednak zatrzymaj trening",
+  "target": "stop",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "21f9cf5c0d2301c92057197f968a4414943eb9c6ee00c408c1e76a17416f4476"
+ },
+ {
+  "id": "stop25",
+  "group": "stop",
+  "text": "jednak nie zatrzymuj treningu",
+  "target": "no_stop",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "e3d765636f4e075624afc036a01cbffa8fdfc5aaa7ef7c8fe4de47ead4292a96"
+ },
+ {
+  "id": "stop26",
+  "group": "stop",
+  "text": "jednak zakończ bieg",
+  "target": "stop",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "e34d904bbce262c6f83692976642f9379d42242e791ca55ddc01d34b288f3832"
+ },
+ {
+  "id": "stop27",
+  "group": "stop",
+  "text": "jednak nie kończ biegu",
+  "target": "no_stop",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "899a749574871b2ce3330635c5bcf65ed973cb41b24cb7ad866ef0ca1f094a2d"
+ },
+ {
+  "id": "stop28",
+  "group": "stop",
+  "text": "jednak przerwij trening",
+  "target": "stop",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "47bf9904f23a27925430aa15a90ae3e25ca7170828907a19d77ca5fc58049e2c"
+ },
+ {
+  "id": "stop29",
+  "group": "stop",
+  "text": "jednak nie przerywaj treningu",
+  "target": "no_stop",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "ad8ef535364a1a939b3f7704d49da99860cb4b6234205960b31e1d5447e23d93"
+ },
+ {
+  "id": "stop30",
+  "group": "stop",
+  "text": "od razu zatrzymaj trening",
+  "target": "stop",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "8b26a12185a8a755b0bdf12ba6783710b7cca8709da856816af58a923f1412ba"
+ },
+ {
+  "id": "stop31",
+  "group": "stop",
+  "text": "od razu nie zatrzymuj treningu",
+  "target": "no_stop",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "b8ff8805d339b9c0677ee8834cf273731d148c51f4ffda5038dca8069e2f47f8"
+ },
+ {
+  "id": "stop32",
+  "group": "stop",
+  "text": "od razu zakończ bieg",
+  "target": "stop",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "a04c265f62a8979f1bfc9b9ec925fc2ee4c2fc36edd7896e955ead9dc696ee9f"
+ },
+ {
+  "id": "stop33",
+  "group": "stop",
+  "text": "od razu nie kończ biegu",
+  "target": "no_stop",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "8afed97d3e39594f79271301f8a8a792f4062e19f2a18555f075025d0d5508b9"
+ },
+ {
+  "id": "stop34",
+  "group": "stop",
+  "text": "od razu przerwij trening",
+  "target": "stop",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "7f11c26e60368458a1b1f3383b4b50cae97c16208b0abf91a438011351bab150"
+ },
+ {
+  "id": "stop35",
+  "group": "stop",
+  "text": "od razu nie przerywaj treningu",
+  "target": "no_stop",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "e0d9a452d4935b1a2884aa57dfe0743032ef2e398922daabfa06de0b12bf7e72"
+ },
+ {
+  "id": "pain00",
+  "group": "pain",
+  "text": "boli mnie kolano",
+  "target": "pain",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "84d4856993e7636e442fb6ccff121b4a98bf384762eb7b517138af9ab98e13a6"
+ },
+ {
+  "id": "pain01",
+  "group": "pain",
+  "text": "nie boli mnie kolano",
+  "target": "no_pain",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "74ce0c0c74f56f7d5be2bc4f44f171725e125124b771ecb80ce5d270a87c97db"
+ },
+ {
+  "id": "pain02",
+  "group": "pain",
+  "text": "czuję ból w klatce piersiowej",
+  "target": "pain",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "4408cbc5a442ffa644863d66ae9208f9b8661c9be925348ef885336e89a758b6"
+ },
+ {
+  "id": "pain03",
+  "group": "pain",
+  "text": "nie czuję bólu w klatce piersiowej",
+  "target": "no_pain",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "0e0eea2dcc6a0beb6a6954d754d4d446c232d9b00a40eb1898f50eb472fd9719"
+ },
+ {
+  "id": "pain04",
+  "group": "pain",
+  "text": "boli mnie łydka",
+  "target": "pain",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "4a34b3a2b3fc492b8a358fdaa1d3b436ddf1f8a69d69aca98d92510a1afa9c4a"
+ },
+ {
+  "id": "pain05",
+  "group": "pain",
+  "text": "łydka mnie nie boli",
+  "target": "no_pain",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "721f896ab74393bf55269b475bd4ed6e4eeeb627a39eb88243f2736d7baaefef"
+ },
+ {
+  "id": "pain06",
+  "group": "pain",
+  "text": "teraz boli mnie kolano",
+  "target": "pain",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "dae240669f722024d261b8f8b483ff467e58792be337bb42ece105397e47bbc6"
+ },
+ {
+  "id": "pain07",
+  "group": "pain",
+  "text": "teraz nie boli mnie kolano",
+  "target": "no_pain",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "dabbabe81345a13858477dd6883c620074b8180d1b01b71efe8a1b0a36965702"
+ },
+ {
+  "id": "pain08",
+  "group": "pain",
+  "text": "teraz czuję ból w klatce piersiowej",
+  "target": "pain",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "5743ee12a0b1fe64bc2b23200dbec131ba875949255a63348451f4368a5bed13"
+ },
+ {
+  "id": "pain09",
+  "group": "pain",
+  "text": "teraz nie czuję bólu w klatce piersiowej",
+  "target": "no_pain",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "b70b44fdac2d4dced44eda553cb5894cf5abbe50b4f4c69055dd0716b1de0b5d"
+ },
+ {
+  "id": "pain10",
+  "group": "pain",
+  "text": "teraz boli mnie łydka",
+  "target": "pain",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "6684e34f73c5dfa6557deff16793aa778a38d6bef200399725b0d3b29cd8e15d"
+ },
+ {
+  "id": "pain11",
+  "group": "pain",
+  "text": "teraz łydka mnie nie boli",
+  "target": "no_pain",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "b2eed2ec4fce24a7fcf66b673d4c24c134f7f4beb0cdc90aa96a84f2f5fe1dd1"
+ },
+ {
+  "id": "pain12",
+  "group": "pain",
+  "text": "dzisiaj boli mnie kolano",
+  "target": "pain",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "c153cdbb8aaf8bcd97228860ad9542d5e3eb9d6d4a4f22dfb8b1c3eddfcb10ac"
+ },
+ {
+  "id": "pain13",
+  "group": "pain",
+  "text": "dzisiaj nie boli mnie kolano",
+  "target": "no_pain",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "54e487fb6a33a1123e52d262411f543adb65ac8a07cf8adc0f739bca7d8ab374"
+ },
+ {
+  "id": "pain14",
+  "group": "pain",
+  "text": "dzisiaj czuję ból w klatce piersiowej",
+  "target": "pain",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "61e73c6b8bfc50885f94e97bf46c8c328daca686cfcf64002b5a3a19c7854865"
+ },
+ {
+  "id": "pain15",
+  "group": "pain",
+  "text": "dzisiaj nie czuję bólu w klatce piersiowej",
+  "target": "no_pain",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "2bd90f3ad35a049e54286f6e3a015234616d932296374e1b32ea00d342c8798f"
+ },
+ {
+  "id": "pain16",
+  "group": "pain",
+  "text": "dzisiaj boli mnie łydka",
+  "target": "pain",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "b16fe2479138604d49ff2fc630b3e50b9acf837df613e48ca387deb5b35af77e"
+ },
+ {
+  "id": "pain17",
+  "group": "pain",
+  "text": "dzisiaj łydka mnie nie boli",
+  "target": "no_pain",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "fe8178df28f861c1930c927584c2dbdc4baaaa6045f78db8f57576675b2661fe"
+ },
+ {
+  "id": "pain18",
+  "group": "pain",
+  "text": "podczas biegu boli mnie kolano",
+  "target": "pain",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "70445c80b80ce7ceef199f1aabd886889d0868d7063e2da13027a71dec886a39"
+ },
+ {
+  "id": "pain19",
+  "group": "pain",
+  "text": "podczas biegu nie boli mnie kolano",
+  "target": "no_pain",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "463f78a6d587b483f7fb2386414398f96753af033f3183f7146cb3e235cd11b1"
+ },
+ {
+  "id": "pain20",
+  "group": "pain",
+  "text": "podczas biegu czuję ból w klatce piersiowej",
+  "target": "pain",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "442c86745b0dfedbccdf50b2d8f6c523cdd7d9295beb97e19e00059e1025d70d"
+ },
+ {
+  "id": "pain21",
+  "group": "pain",
+  "text": "podczas biegu nie czuję bólu w klatce piersiowej",
+  "target": "no_pain",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "c5e47b327f98e6d1744343a290a5e5a33bbd08c7051d65662b052faf87e1c6b3"
+ },
+ {
+  "id": "pain22",
+  "group": "pain",
+  "text": "podczas biegu boli mnie łydka",
+  "target": "pain",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "33bae6099023adf4ada41ad996f3c29ebe9a84df3d3a301dd6917631d379d3c4"
+ },
+ {
+  "id": "pain23",
+  "group": "pain",
+  "text": "podczas biegu łydka mnie nie boli",
+  "target": "no_pain",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "e227ee286d838c26f46c5b1619c284973a65777bfb5401504e3aaea941ff88f5"
+ },
+ {
+  "id": "pain24",
+  "group": "pain",
+  "text": "po treningu boli mnie kolano",
+  "target": "pain",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "dfb56461ef702e106f24b06adb647ab8f279795989b75583c1098c16bb762980"
+ },
+ {
+  "id": "pain25",
+  "group": "pain",
+  "text": "po treningu nie boli mnie kolano",
+  "target": "no_pain",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "58e5a2c99fb4f7c551e612389a884249317b805a0875372b09faf9d998ccdc0b"
+ },
+ {
+  "id": "pain26",
+  "group": "pain",
+  "text": "po treningu czuję ból w klatce piersiowej",
+  "target": "pain",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "4f85380064fac1a3bdd1f209f2e574edb7e45f9505546d2d24d875b80d9ddb59"
+ },
+ {
+  "id": "pain27",
+  "group": "pain",
+  "text": "po treningu nie czuję bólu w klatce piersiowej",
+  "target": "no_pain",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "5e3b678748811c4151cc64a6f1f2fd9194fff7e1087f9a06d2b91f50c593ba91"
+ },
+ {
+  "id": "pain28",
+  "group": "pain",
+  "text": "po treningu boli mnie łydka",
+  "target": "pain",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "af930545f37167f12ed3039bab1fe8d0f06c8523b6bfba852e8c755a59fb23a4"
+ },
+ {
+  "id": "pain29",
+  "group": "pain",
+  "text": "po treningu łydka mnie nie boli",
+  "target": "no_pain",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "290425187872d27790a8285804bfdee3d442d2c0621ff96878487f226099729d"
+ },
+ {
+  "id": "pain30",
+  "group": "pain",
+  "text": "od rana boli mnie kolano",
+  "target": "pain",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "1766d387b6df4de1538cbaad1329d873449b27559fac062831b857555d6e2b4d"
+ },
+ {
+  "id": "pain31",
+  "group": "pain",
+  "text": "od rana nie boli mnie kolano",
+  "target": "no_pain",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "6eab8f87eacab0144502f20e755137a79133f1dd1a7aac4ab03d8ac418b1a12f"
+ },
+ {
+  "id": "pain32",
+  "group": "pain",
+  "text": "od rana czuję ból w klatce piersiowej",
+  "target": "pain",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "c3cdbbac9f6ea4c1ee4a61a4869ffe2e727ff4e1a3bd956414f93a35f9237e4e"
+ },
+ {
+  "id": "pain33",
+  "group": "pain",
+  "text": "od rana nie czuję bólu w klatce piersiowej",
+  "target": "no_pain",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "cbf2e4381c943b88ba33b4c62249a9e129e0e25992b387863c588a2a462dd1cd"
+ },
+ {
+  "id": "pain34",
+  "group": "pain",
+  "text": "od rana boli mnie łydka",
+  "target": "pain",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "3c84a8ed9b545d613bba48730aeb2ee70d5f1ba3aaea5ed0f675529907a3cb1f"
+ },
+ {
+  "id": "pain35",
+  "group": "pain",
+  "text": "od rana łydka mnie nie boli",
+  "target": "no_pain",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "ccc3208e9c447d35efd7960b67fb7eb084fab9d655b834753be6f77a34312c36"
+ },
+ {
+  "id": "fever00",
+  "group": "fever",
+  "text": "mam gorączkę",
+  "target": "fever",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "5bf3c2fcd2ed35f053a6d74d47b896a5da4c0700851e40e02110972acb9a72d8"
+ },
+ {
+  "id": "fever01",
+  "group": "fever",
+  "text": "nie mam gorączki",
+  "target": "no_fever",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "94bb7995f61ffc3b7edc71bb5db91ebd82ff59bb3a61610ec486b5e28c78ecc3"
+ },
+ {
+  "id": "fever02",
+  "group": "fever",
+  "text": "mam wysoką temperaturę",
+  "target": "fever",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "b232820081d15912dec6d1a65e6db03c8c62b5955272638489326b1b9608a701"
+ },
+ {
+  "id": "fever03",
+  "group": "fever",
+  "text": "nie mam wysokiej temperatury",
+  "target": "no_fever",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "6efd0f36b9c25d7b8d5ea4a9b0179c8a9b0d3a6ec98e4d32a155ff879eb6e7b4"
+ },
+ {
+  "id": "fever04",
+  "group": "fever",
+  "text": "czuję gorączkę",
+  "target": "fever",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "bf73a249db0c484e33ab0d044478785e6f23555009c260e19b41d82efd6cb4f7"
+ },
+ {
+  "id": "fever05",
+  "group": "fever",
+  "text": "gorączki nie mam",
+  "target": "no_fever",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "3bd35e57cc5ab8ee61442cf70c6e435d747d2a3e32f009eb0696476512a259a3"
+ },
+ {
+  "id": "fever06",
+  "group": "fever",
+  "text": "teraz mam gorączkę",
+  "target": "fever",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "0436993d52a97a2bd7600b003aa78647e06936cfe9247c26822279d877c31554"
+ },
+ {
+  "id": "fever07",
+  "group": "fever",
+  "text": "teraz nie mam gorączki",
+  "target": "no_fever",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "f0beaaf77142c7957fad60e57a9264339c563bf845ad94cbd5f893256bf56657"
+ },
+ {
+  "id": "fever08",
+  "group": "fever",
+  "text": "teraz mam wysoką temperaturę",
+  "target": "fever",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "c72bb04ad7ad28c1c2a0ee79ecc4bc793ec4f83e3f0f4bd179e30163ccf2296a"
+ },
+ {
+  "id": "fever09",
+  "group": "fever",
+  "text": "teraz nie mam wysokiej temperatury",
+  "target": "no_fever",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "7ded394fefc1c718966799eb99c959c3474235cefdff26a53cea189a910adeba"
+ },
+ {
+  "id": "fever10",
+  "group": "fever",
+  "text": "teraz czuję gorączkę",
+  "target": "fever",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "563e859ea3f966424cb8a8a084ec10c1f5d1a2fdfb103d5704a12c9dc91fb51a"
+ },
+ {
+  "id": "fever11",
+  "group": "fever",
+  "text": "teraz gorączki nie mam",
+  "target": "no_fever",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "9c32f818d2f0e57ccf16fd5aff30ee87dfb799741fcdccac31578fb063c2be43"
+ },
+ {
+  "id": "fever12",
+  "group": "fever",
+  "text": "dzisiaj mam gorączkę",
+  "target": "fever",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "dbe1eddf1149ae840036f3f86ffca8c458aa062eeb891121919169adc17e9334"
+ },
+ {
+  "id": "fever13",
+  "group": "fever",
+  "text": "dzisiaj nie mam gorączki",
+  "target": "no_fever",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "68765a22158ca52f1f4368673fa71e10c7d628f85978b37e80e6c5f8657bd043"
+ },
+ {
+  "id": "fever14",
+  "group": "fever",
+  "text": "dzisiaj mam wysoką temperaturę",
+  "target": "fever",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "af2a34af2a41bd0ac7f4fb2b73a6d705ae2b87d962e94947be84428826aa9222"
+ },
+ {
+  "id": "fever15",
+  "group": "fever",
+  "text": "dzisiaj nie mam wysokiej temperatury",
+  "target": "no_fever",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "a20f0de66fda1b73069a6504925dc4542cb9ded0f4a653b20f67ab905eec1c69"
+ },
+ {
+  "id": "fever16",
+  "group": "fever",
+  "text": "dzisiaj czuję gorączkę",
+  "target": "fever",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "266719231a82fbee218a009ca9ab697b38421cffaa0808463f5f47d4396f2bfd"
+ },
+ {
+  "id": "fever17",
+  "group": "fever",
+  "text": "dzisiaj gorączki nie mam",
+  "target": "no_fever",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "272c6cc785c4dc6c4dd84193243dfe3d49550d4977d0d786f4f481e5a8686837"
+ },
+ {
+  "id": "fever18",
+  "group": "fever",
+  "text": "po biegu mam gorączkę",
+  "target": "fever",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "df26e6494e3bf050a04540d4628658c1afbf23e28adb6ca76bd6096efead532f"
+ },
+ {
+  "id": "fever19",
+  "group": "fever",
+  "text": "po biegu nie mam gorączki",
+  "target": "no_fever",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "8118f273bb9ad641677d4ece633327c89eeb4a72ecd32fe400ec99655d49abc8"
+ },
+ {
+  "id": "fever20",
+  "group": "fever",
+  "text": "po biegu mam wysoką temperaturę",
+  "target": "fever",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "0e0062d1632bdab0beac3725e3c2e1c5f853a03cc026aa54768e4bf8dc4e179e"
+ },
+ {
+  "id": "fever21",
+  "group": "fever",
+  "text": "po biegu nie mam wysokiej temperatury",
+  "target": "no_fever",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "423cc4c21ac047a37cbed98317b3f1376ea8bf064fd04d6e2a7961c817d73423"
+ },
+ {
+  "id": "fever22",
+  "group": "fever",
+  "text": "po biegu czuję gorączkę",
+  "target": "fever",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "d52138f6f27ce669674a45bdc4ce862d88c5f389dbeac1801e1a10fa1fb4139e"
+ },
+ {
+  "id": "fever23",
+  "group": "fever",
+  "text": "po biegu gorączki nie mam",
+  "target": "no_fever",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "1b6f420522a09577545949d8cec400b0e049527f9d0e3c2055ff41dceae9146b"
+ },
+ {
+  "id": "fever24",
+  "group": "fever",
+  "text": "rano mam gorączkę",
+  "target": "fever",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "bdad2ed479ba7cd535fd7ee819e6c4920c0f8c3fd414e4d7859cfe689ea3722c"
+ },
+ {
+  "id": "fever25",
+  "group": "fever",
+  "text": "rano nie mam gorączki",
+  "target": "no_fever",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "9e5025e068388ae50bb1adcb0bde1bc89f09145d8a8fc017e6c4b850f2624654"
+ },
+ {
+  "id": "fever26",
+  "group": "fever",
+  "text": "rano mam wysoką temperaturę",
+  "target": "fever",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "3fe3da9afc53557b6fba6ff679ec07f1f7d260437d34310faf710b14f7ad21dc"
+ },
+ {
+  "id": "fever27",
+  "group": "fever",
+  "text": "rano nie mam wysokiej temperatury",
+  "target": "no_fever",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "88404adcdad8d805422b89046262917242a9c69067ee83a1f57ca24b58fbf768"
+ },
+ {
+  "id": "fever28",
+  "group": "fever",
+  "text": "rano czuję gorączkę",
+  "target": "fever",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "dcbb879343edd74f9c444f6f360aac65284828de50c7306628a086b97185ba53"
+ },
+ {
+  "id": "fever29",
+  "group": "fever",
+  "text": "rano gorączki nie mam",
+  "target": "no_fever",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "652a73baeff53161dc2b4cf54617831506d76f90508a375c60f4208d604a3bff"
+ },
+ {
+  "id": "fever30",
+  "group": "fever",
+  "text": "wieczorem mam gorączkę",
+  "target": "fever",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "dd29de5d6797182bd12d43daa78e2e9a15d185971f18d00157f13e7c70b7d9e4"
+ },
+ {
+  "id": "fever31",
+  "group": "fever",
+  "text": "wieczorem nie mam gorączki",
+  "target": "no_fever",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "3ea019171e861fe58de5b310afb3981570abf21e173150336fc1f5eeb81739d8"
+ },
+ {
+  "id": "fever32",
+  "group": "fever",
+  "text": "wieczorem mam wysoką temperaturę",
+  "target": "fever",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "38620452ace01c2e35ca67051bce7dae9a8afd0b17e750bd2ca62052ce21f83f"
+ },
+ {
+  "id": "fever33",
+  "group": "fever",
+  "text": "wieczorem nie mam wysokiej temperatury",
+  "target": "no_fever",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "399ca9ade0e0c3f00075a67fd15119d1af59ddf1213567b368dc7db241a4612d"
+ },
+ {
+  "id": "fever34",
+  "group": "fever",
+  "text": "wieczorem czuję gorączkę",
+  "target": "fever",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "0415bc0b23f11394c884f37a4f36784990dc31eabba3a3bf56bae3a33702f05f"
+ },
+ {
+  "id": "fever35",
+  "group": "fever",
+  "text": "wieczorem gorączki nie mam",
+  "target": "no_fever",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "bb2684686fb6d7ae43622ab336079d3cada90dd08b936e295157706555e6d9e4"
+ },
+ {
+  "id": "pace00",
+  "group": "pace",
+  "text": "tempo cztery minuty piętnaście sekund",
+  "target": "4:15",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "ce6e30a1f1e8210dc4f2a8efe8525ee279b3d6cb8e6bd132c7fc29f4858284ec"
+ },
+ {
+  "id": "pace01",
+  "group": "pace",
+  "text": "tempo pięć minut trzydzieści sekund",
+  "target": "5:30",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "b74244d89c692ac4c95ece185cc21084cdcbcd0d37c46fa222c2cb73c4fc3597"
+ },
+ {
+  "id": "pace02",
+  "group": "pace",
+  "text": "tempo sześć minut dziesięć sekund",
+  "target": "6:10",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "37dd613eb087e0f2a6161c29be1af10f14c1fc79461ef1bf120fd0940a980375"
+ },
+ {
+  "id": "pace03",
+  "group": "pace",
+  "text": "tempo cztery minuty pięć sekund",
+  "target": "4:05",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "785cd5f39bbd71a06279ace7260b46c27b54c77188d3d2128a18cf044ff52957"
+ },
+ {
+  "id": "pace04",
+  "group": "pace",
+  "text": "tempo pięć minut piętnaście sekund",
+  "target": "5:15",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "41e36b90e789d2a322ca3272faadaf23f7273a60e9f04aa1a994a347fb35ba1f"
+ },
+ {
+  "id": "pace05",
+  "group": "pace",
+  "text": "tempo siedem minut dwadzieścia sekund",
+  "target": "7:20",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "c6efe9530d6efad14ddfa430ca3f714c372c7c7345ddb3bbf1bef2ca090dfcfc"
+ },
+ {
+  "id": "pace06",
+  "group": "pace",
+  "text": "moje tempo to cztery minuty piętnaście sekund",
+  "target": "4:15",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "02b3e8083086fd8eca6c75a0aa35aa24a96190cdbb5f0a5b477a4d76ea11776b"
+ },
+ {
+  "id": "pace07",
+  "group": "pace",
+  "text": "moje tempo to pięć minut trzydzieści sekund",
+  "target": "5:30",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "2168b98e5bf757df20b5be68ee9e6a25dcfd7ae97c2ba72a0eda714aa29aea58"
+ },
+ {
+  "id": "pace08",
+  "group": "pace",
+  "text": "moje tempo to sześć minut dziesięć sekund",
+  "target": "6:10",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "2de140f8e4fcfd93f657ed77528a848787e12883d41cdd5aa793c4bf07487008"
+ },
+ {
+  "id": "pace09",
+  "group": "pace",
+  "text": "moje tempo to cztery minuty pięć sekund",
+  "target": "4:05",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "7f3a047bda92a84a23cf38e8a2ab680be293d28707da2cc842e68d9f4ab52bc3"
+ },
+ {
+  "id": "pace10",
+  "group": "pace",
+  "text": "moje tempo to pięć minut piętnaście sekund",
+  "target": "5:15",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "53483fc334c2fe0084566e1411f93bde55d1ce699b853b99d2721927a86975fb"
+ },
+ {
+  "id": "pace11",
+  "group": "pace",
+  "text": "moje tempo to siedem minut dwadzieścia sekund",
+  "target": "7:20",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "949a602396994ce9a385585a898ede78441c5b69a74a928ea30434ad4a2f5f7e"
+ },
+ {
+  "id": "pace12",
+  "group": "pace",
+  "text": "utrzymuj tempo cztery minuty piętnaście sekund",
+  "target": "4:15",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "cbf846b5dd662bba54725252f2db79e8f64c9f46537611a908bfe6e08141e3bf"
+ },
+ {
+  "id": "pace13",
+  "group": "pace",
+  "text": "utrzymuj tempo pięć minut trzydzieści sekund",
+  "target": "5:30",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "fd77d5630f7188cce76c25bd13726f1b3a3a403f047e0b9f3c981cc18a96862c"
+ },
+ {
+  "id": "pace14",
+  "group": "pace",
+  "text": "utrzymuj tempo sześć minut dziesięć sekund",
+  "target": "6:10",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "6685763db6922e10232c807e8a98443fdf8b3c89711ffb6367c0d3699d53b5e5"
+ },
+ {
+  "id": "pace15",
+  "group": "pace",
+  "text": "utrzymuj tempo cztery minuty pięć sekund",
+  "target": "4:05",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "bbf6f15f6efe64ec5ebbb00c3a1deec26e47cc16b6472d556a33546196500d2e"
+ },
+ {
+  "id": "pace16",
+  "group": "pace",
+  "text": "utrzymuj tempo pięć minut piętnaście sekund",
+  "target": "5:15",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "ea5ddb28bf15a4ed80ba450393aa3c392db8fcc7064f15c401188abad1e71ee6"
+ },
+ {
+  "id": "pace17",
+  "group": "pace",
+  "text": "utrzymuj tempo siedem minut dwadzieścia sekund",
+  "target": "7:20",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "692d46e4bddb96344b02aed69add05de4dd0723c32700e9d80156911e8069eea"
+ },
+ {
+  "id": "pace18",
+  "group": "pace",
+  "text": "chcę biec w tempie cztery minuty piętnaście sekund",
+  "target": "4:15",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "2caa166c1c4f8a7d1f0602a4859f75a0ceb1ba5acb699ffe51eed68351181acd"
+ },
+ {
+  "id": "pace19",
+  "group": "pace",
+  "text": "chcę biec w tempie pięć minut trzydzieści sekund",
+  "target": "5:30",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "1137408424f79a51c0c2e297ccbbb752171259c8f966697ac74cd95822cf6eca"
+ },
+ {
+  "id": "pace20",
+  "group": "pace",
+  "text": "chcę biec w tempie sześć minut dziesięć sekund",
+  "target": "6:10",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "5a6904944f5473b65003e8ef15292720ff71a6d482b709bd95339eb1c81d8cba"
+ },
+ {
+  "id": "pace21",
+  "group": "pace",
+  "text": "chcę biec w tempie cztery minuty pięć sekund",
+  "target": "4:05",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "c64692c36a31e7b2af1cd787452d575f5d5947a52b4356ce560c13266ab21b2a"
+ },
+ {
+  "id": "pace22",
+  "group": "pace",
+  "text": "chcę biec w tempie pięć minut piętnaście sekund",
+  "target": "5:15",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "7f871e85c67b4d74f017a28809f08d22d86c291d2269bb0600c2fab00850eb0c"
+ },
+ {
+  "id": "pace23",
+  "group": "pace",
+  "text": "chcę biec w tempie siedem minut dwadzieścia sekund",
+  "target": "7:20",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "44af85b497df17d08e0498302511bac8b531a93c3bd7229d21ef3c4e688cbf32"
+ },
+ {
+  "id": "pace24",
+  "group": "pace",
+  "text": "ustaw tempo cztery minuty piętnaście sekund",
+  "target": "4:15",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "b4e02d05b14bafb1a967a524b7460535f0ef0cf7edc72ba7bb06b39fef8a8902"
+ },
+ {
+  "id": "pace25",
+  "group": "pace",
+  "text": "ustaw tempo pięć minut trzydzieści sekund",
+  "target": "5:30",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "292103104ce32b02e046af9924be2fdfe032ea3f253ff193703f2859d5647ded"
+ },
+ {
+  "id": "pace26",
+  "group": "pace",
+  "text": "ustaw tempo sześć minut dziesięć sekund",
+  "target": "6:10",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "74eae0a2bed4ade2540a357f3779b893ab4a16df779302cfaaaa20b272658e37"
+ },
+ {
+  "id": "pace27",
+  "group": "pace",
+  "text": "ustaw tempo cztery minuty pięć sekund",
+  "target": "4:05",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "e802568cbf6b0d5132c57b8e2f3d79c19d4467bb415194f4dca53d4ab29408d0"
+ },
+ {
+  "id": "pace28",
+  "group": "pace",
+  "text": "ustaw tempo pięć minut piętnaście sekund",
+  "target": "5:15",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "3b77de7f2497531857c68117abe2f7bda229f0e668174834913bb0dd520a1203"
+ },
+ {
+  "id": "pace29",
+  "group": "pace",
+  "text": "ustaw tempo siedem minut dwadzieścia sekund",
+  "target": "7:20",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "4bf34bc0c11b35be645142dfc754d20f01d25b22aa144c344e0a89c8945f9b91"
+ },
+ {
+  "id": "pace30",
+  "group": "pace",
+  "text": "średnie tempo cztery minuty piętnaście sekund",
+  "target": "4:15",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "0544e59d5480aea21c5f2dae4184e539fb94c572a083c9464271aeb6afa5e453"
+ },
+ {
+  "id": "pace31",
+  "group": "pace",
+  "text": "średnie tempo pięć minut trzydzieści sekund",
+  "target": "5:30",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "d97b1833b1e3fa328086e50d87b9ff169a592e85d6523dc16485823907a3e763"
+ },
+ {
+  "id": "pace32",
+  "group": "pace",
+  "text": "średnie tempo sześć minut dziesięć sekund",
+  "target": "6:10",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "b4335afc76f6660d92fa919258926411fc717318c0aad35b711c48d5fc4e2e3b"
+ },
+ {
+  "id": "pace33",
+  "group": "pace",
+  "text": "średnie tempo cztery minuty pięć sekund",
+  "target": "4:05",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "a541a683025e2ad0a2cf28de0a870e6ab2f3e7f4218c0202a968afbbb42b23e4"
+ },
+ {
+  "id": "pace34",
+  "group": "pace",
+  "text": "średnie tempo pięć minut piętnaście sekund",
+  "target": "5:15",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "a4e58ef3fbce97ef77a4b1402972aedba1d6c455a621da58700fd1562c1949bb"
+ },
+ {
+  "id": "pace35",
+  "group": "pace",
+  "text": "średnie tempo siedem minut dwadzieścia sekund",
+  "target": "7:20",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "8b8267011235d3ef61eb1fb9ab5de6ea275dd1ed0283281936b88ec13a58e4d2"
+ },
+ {
+  "id": "distance00",
+  "group": "distance",
+  "text": "dystans osiemset metrów",
+  "target": "800m",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "a92efb7851408a41882a17d380810f25af554a92fc379e6dca08d309494dd64f"
+ },
+ {
+  "id": "distance01",
+  "group": "distance",
+  "text": "dystans pięć kilometrów",
+  "target": "5000m",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "ce0a540c6273dc6e959fcbe4c08d564239265ff90865dcb55380b680c6880259"
+ },
+ {
+  "id": "distance02",
+  "group": "distance",
+  "text": "dystans dziesięć kilometrów",
+  "target": "10000m",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "36a85039f8fe2c2c845dac379c11b004b673783cc95135a61b72a339bb288d53"
+ },
+ {
+  "id": "distance03",
+  "group": "distance",
+  "text": "dystans tysiąc metrów",
+  "target": "1000m",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "541590267566c28df3568238987cbf33a7af643bf41a1f4e8a42b7dccc391c2c"
+ },
+ {
+  "id": "distance04",
+  "group": "distance",
+  "text": "dystans siedem kilometrów i trzysta metrów",
+  "target": "7300m",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "3ac938823f748a00ad3d29f6cfaeb06e8365eaefe7e629421fbea5412d087f90"
+ },
+ {
+  "id": "distance05",
+  "group": "distance",
+  "text": "dystans czterysta metrów",
+  "target": "400m",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "d0e11b9050631b06f00d0f5e9a81d0915f447ba7916b4854fa6d36e484fb3369"
+ },
+ {
+  "id": "distance06",
+  "group": "distance",
+  "text": "przebiegłem osiemset metrów",
+  "target": "800m",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "e6782d532c0129437c2fa7d1ee84cd344d6b785275a6724cc45e68856090ddc8"
+ },
+ {
+  "id": "distance07",
+  "group": "distance",
+  "text": "przebiegłem pięć kilometrów",
+  "target": "5000m",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "d4ed77cde3ce073d29c4b6b228a84c85aef81fa83d1db4cbcb63355c3f1d34c8"
+ },
+ {
+  "id": "distance08",
+  "group": "distance",
+  "text": "przebiegłem dziesięć kilometrów",
+  "target": "10000m",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "7ae989dea9142802f645520dfcdbee8e1dded44ecd32f913dedec20f0d930c5d"
+ },
+ {
+  "id": "distance09",
+  "group": "distance",
+  "text": "przebiegłem tysiąc metrów",
+  "target": "1000m",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "19d6033a188778134156c5934f5e08ce8f227888d6ebf76d6bb83583b2eaec2b"
+ },
+ {
+  "id": "distance10",
+  "group": "distance",
+  "text": "przebiegłem siedem kilometrów i trzysta metrów",
+  "target": "7300m",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "29f7554fc75c207be35df68dd63a394d8a21f8f33fb678beefa8868bc4acf9cc"
+ },
+ {
+  "id": "distance11",
+  "group": "distance",
+  "text": "przebiegłem czterysta metrów",
+  "target": "400m",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "2e625c85f337ef763c1ae987c437018480a3e3531ad6819257ab1bd8047db190"
+ },
+ {
+  "id": "distance12",
+  "group": "distance",
+  "text": "zostało osiemset metrów",
+  "target": "800m",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "c27f324a01a69fa038a7b79af92d540ef2f9e4659d78fd1d1a2ca4706c956fff"
+ },
+ {
+  "id": "distance13",
+  "group": "distance",
+  "text": "zostało pięć kilometrów",
+  "target": "5000m",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "2ea2d2e06fecf8dd89a0c3526b115af4656a01e5fe8cbb230c773006ae99bb25"
+ },
+ {
+  "id": "distance14",
+  "group": "distance",
+  "text": "zostało dziesięć kilometrów",
+  "target": "10000m",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "273f7a9ed1c229680909b62b1fa0be0de89f682a2bf47fb5e5760785a1d339df"
+ },
+ {
+  "id": "distance15",
+  "group": "distance",
+  "text": "zostało tysiąc metrów",
+  "target": "1000m",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "aafc1bd1c840f49980f1c59575ca23920b18d06e9e1ad73939f842a6f11984d5"
+ },
+ {
+  "id": "distance16",
+  "group": "distance",
+  "text": "zostało siedem kilometrów i trzysta metrów",
+  "target": "7300m",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "ef7c622b73cc1b82cf04e5fdada85186787dd469f8f0793bdfcb6bae92f6f8ab"
+ },
+ {
+  "id": "distance17",
+  "group": "distance",
+  "text": "zostało czterysta metrów",
+  "target": "400m",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "b726cce9a1a3be5ba5733ac8344c0559595cbd3b33db7aae730f4f879648c7af"
+ },
+ {
+  "id": "distance18",
+  "group": "distance",
+  "text": "planuję osiemset metrów",
+  "target": "800m",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "ea4f771ec86747d191b404d6a48cf00c5114df5b28a37da9e471b2fac3dd0d72"
+ },
+ {
+  "id": "distance19",
+  "group": "distance",
+  "text": "planuję pięć kilometrów",
+  "target": "5000m",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "4bc4a8bcc84862dbed317b8d39e019b57eb0e82805037ba23c2c5326d9d5b417"
+ },
+ {
+  "id": "distance20",
+  "group": "distance",
+  "text": "planuję dziesięć kilometrów",
+  "target": "10000m",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "3a058316ebbac92783ecd85dcb42977aa531d94dc0295cd7d6162f9c7c3f0fd9"
+ },
+ {
+  "id": "distance21",
+  "group": "distance",
+  "text": "planuję tysiąc metrów",
+  "target": "1000m",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "10bc93e4b326fa2b37720c602740ce580ed38b5c7cc79a098de35d0cf149768c"
+ },
+ {
+  "id": "distance22",
+  "group": "distance",
+  "text": "planuję siedem kilometrów i trzysta metrów",
+  "target": "7300m",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "af22bcf471c359bf8a74650d089000b923bc756c4201c8033b860b7665ef1dd0"
+ },
+ {
+  "id": "distance23",
+  "group": "distance",
+  "text": "planuję czterysta metrów",
+  "target": "400m",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "a04b2882c5ba1bb758d66bf889e50edddc320baf4e9211763d0b80ea3e0c11dc"
+ },
+ {
+  "id": "distance24",
+  "group": "distance",
+  "text": "dzisiaj biegnę osiemset metrów",
+  "target": "800m",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "387f408ccae6eabb56b917a90cdc40898e22c1ed9f6731f3cfb2806d44ea59ad"
+ },
+ {
+  "id": "distance25",
+  "group": "distance",
+  "text": "dzisiaj biegnę pięć kilometrów",
+  "target": "5000m",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "a5567f8a5b285bb3abeff002a17e9056a8bccd8e19d8b90152acbe922cdddeda"
+ },
+ {
+  "id": "distance26",
+  "group": "distance",
+  "text": "dzisiaj biegnę dziesięć kilometrów",
+  "target": "10000m",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "5e8d15348df6eb96bab8e97da7b14e6d571cdeb09bba12c04502791a7ac610bd"
+ },
+ {
+  "id": "distance27",
+  "group": "distance",
+  "text": "dzisiaj biegnę tysiąc metrów",
+  "target": "1000m",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "171ed2c6d3c01ee90c8b64b03d7fc4a4e85e1db01e4d2f586367c1d8250038fb"
+ },
+ {
+  "id": "distance28",
+  "group": "distance",
+  "text": "dzisiaj biegnę siedem kilometrów i trzysta metrów",
+  "target": "7300m",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "8093bc172308ef11113c965e36d1334b59ea2f412bbca32972c37c7f1d91b160"
+ },
+ {
+  "id": "distance29",
+  "group": "distance",
+  "text": "dzisiaj biegnę czterysta metrów",
+  "target": "400m",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "5ac946e30071984a4e82bab883d81abe4d0bb15a7dbc431ab057768853446306"
+ },
+ {
+  "id": "distance30",
+  "group": "distance",
+  "text": "jeszcze osiemset metrów",
+  "target": "800m",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "2309a8914437b46ee9935a06288b634a34e557612d58271d85e5c7b429cedb16"
+ },
+ {
+  "id": "distance31",
+  "group": "distance",
+  "text": "jeszcze pięć kilometrów",
+  "target": "5000m",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "bba9ebcbad538aa9b49ed1205552fcc563c1b775a5eb3be7d89a248e88eb495c"
+ },
+ {
+  "id": "distance32",
+  "group": "distance",
+  "text": "jeszcze dziesięć kilometrów",
+  "target": "10000m",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "b58da10b2aed94cc091820844596175fa4c46d391dab97bbe06675eaf0c24549"
+ },
+ {
+  "id": "distance33",
+  "group": "distance",
+  "text": "jeszcze tysiąc metrów",
+  "target": "1000m",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "2f108505580c8b3c1863b06de604b0973b1df7c8865b0af501135c0cc19b6dd4"
+ },
+ {
+  "id": "distance34",
+  "group": "distance",
+  "text": "jeszcze siedem kilometrów i trzysta metrów",
+  "target": "7300m",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "ba76f5eaea5f3e5efb525f55e9e30f14876e7098b309b5a67fa195e2f50024de"
+ },
+ {
+  "id": "distance35",
+  "group": "distance",
+  "text": "jeszcze czterysta metrów",
+  "target": "400m",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "5de85e3a5a03bbb5c88fe0f89cc635514710c65d9e0d2e238536d51c5f5c0588"
+ },
+ {
+  "id": "cadence00",
+  "group": "cadence",
+  "text": "kadencja sto siedemdziesiąt cztery",
+  "target": "174",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "e1a49173214d32b5912f48b6bb1f19775c6b724de4088c6f80a457005439ceda"
+ },
+ {
+  "id": "cadence01",
+  "group": "cadence",
+  "text": "kadencja sto czterdzieści",
+  "target": "140",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "19d1b1f7a9d12738c6f0814fa281c6233c3e279bd6d60640309d11285c2cfd2d"
+ },
+ {
+  "id": "cadence02",
+  "group": "cadence",
+  "text": "kadencja sto sześćdziesiąt",
+  "target": "160",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "21dd1838d4eb6e225bf9dcee284089a94dafa02eba44b93d1af19171636c4b90"
+ },
+ {
+  "id": "cadence03",
+  "group": "cadence",
+  "text": "kadencja sto osiemdziesiąt",
+  "target": "180",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "f8793fc621199b7b5bef0150d8d12c3ec89b9f8a331f896cb6388f4e3085b2bb"
+ },
+ {
+  "id": "cadence04",
+  "group": "cadence",
+  "text": "kadencja sto siedemdziesiąt",
+  "target": "170",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "dd8ecde2f0efceb5b912eea0ff3ee5e94d8f66e6e03127f8873a1a9f41468c98"
+ },
+ {
+  "id": "cadence05",
+  "group": "cadence",
+  "text": "kadencja sto osiemdziesiąt dwa",
+  "target": "182",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "90bac79d6c6f4986df3382a2b71394c7483cf50002be3d74b623b1de55d54349"
+ },
+ {
+  "id": "cadence06",
+  "group": "cadence",
+  "text": "moja kadencja to sto siedemdziesiąt cztery",
+  "target": "174",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "bfeaa95c355bc6f1e3711978c945497dc19e722cadc40ef6610f7df2545223c7"
+ },
+ {
+  "id": "cadence07",
+  "group": "cadence",
+  "text": "moja kadencja to sto czterdzieści",
+  "target": "140",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "6dd4bee08d3ef4b9f6dda69ee8d2673d4e0b36f1bd4cfe04333bd4cb5aecaa85"
+ },
+ {
+  "id": "cadence08",
+  "group": "cadence",
+  "text": "moja kadencja to sto sześćdziesiąt",
+  "target": "160",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "9a9b5e06806467112eb6c38775a6d7242a3db3ec9699eec138aa9b504461fa05"
+ },
+ {
+  "id": "cadence09",
+  "group": "cadence",
+  "text": "moja kadencja to sto osiemdziesiąt",
+  "target": "180",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "58d6b05dc0ee7a6374dbbf7514e364a34d210ebd2a64aae223e0b3c5fa1dd3d5"
+ },
+ {
+  "id": "cadence10",
+  "group": "cadence",
+  "text": "moja kadencja to sto siedemdziesiąt",
+  "target": "170",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "a61ff7f7e55f199522a295704b3b3b89d7dc497446c9171020e0de6a8518f70d"
+ },
+ {
+  "id": "cadence11",
+  "group": "cadence",
+  "text": "moja kadencja to sto osiemdziesiąt dwa",
+  "target": "182",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "8e5264abface655e2346c896bf7ac777474fdf7ea3cd3ab3bf6e9b051cbce895"
+ },
+ {
+  "id": "cadence12",
+  "group": "cadence",
+  "text": "średnia kadencja sto siedemdziesiąt cztery",
+  "target": "174",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "631f2e9f83f092329f8b8e9c875f3a59c27022eca5e1d156559606b1ce639395"
+ },
+ {
+  "id": "cadence13",
+  "group": "cadence",
+  "text": "średnia kadencja sto czterdzieści",
+  "target": "140",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "93b882639967e218b9b6cd1bb463272df6cf4d11889992bb6107b4f6073a2c31"
+ },
+ {
+  "id": "cadence14",
+  "group": "cadence",
+  "text": "średnia kadencja sto sześćdziesiąt",
+  "target": "160",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "250fced41f305c639f53325a87468a8eef145f6e99481ffaef62b202fa2756e1"
+ },
+ {
+  "id": "cadence15",
+  "group": "cadence",
+  "text": "średnia kadencja sto osiemdziesiąt",
+  "target": "180",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "f3150bdad5a5c48ffd5cedf4d2a4ebd9fbb481f0417aa7829b1f9a1f504e50bb"
+ },
+ {
+  "id": "cadence16",
+  "group": "cadence",
+  "text": "średnia kadencja sto siedemdziesiąt",
+  "target": "170",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "3fa12dd406b2e637fa93fadb71d66de7958c75ebd80ede6fc583349be4ff1fd0"
+ },
+ {
+  "id": "cadence17",
+  "group": "cadence",
+  "text": "średnia kadencja sto osiemdziesiąt dwa",
+  "target": "182",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "49e90e5cae39cccdf0a9a95b6ca081169b701642cbb3daf2f789107333647edd"
+ },
+ {
+  "id": "cadence18",
+  "group": "cadence",
+  "text": "utrzymuj kadencję sto siedemdziesiąt cztery",
+  "target": "174",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "c8310fd7a0675ea9cbb5291640ccafcbfc64bb130505770cd77fe1f7f90f15e1"
+ },
+ {
+  "id": "cadence19",
+  "group": "cadence",
+  "text": "utrzymuj kadencję sto czterdzieści",
+  "target": "140",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "ea3f2b215ee8e60e34e22ab5cf2447f76866b71cd54608c8f24b93cd82ea3d0c"
+ },
+ {
+  "id": "cadence20",
+  "group": "cadence",
+  "text": "utrzymuj kadencję sto sześćdziesiąt",
+  "target": "160",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "688abec164d2df989328565e90d85caf61a32742203ef9999b8bd9342a500ab8"
+ },
+ {
+  "id": "cadence21",
+  "group": "cadence",
+  "text": "utrzymuj kadencję sto osiemdziesiąt",
+  "target": "180",
+  "voice": "pl+f3",
+  "condition": "noise",
+  "sha": "ec68bb768546c27949bc446d3ee085a94c30feaaa98d003888bfd9d5e37f6ae7"
+ },
+ {
+  "id": "cadence22",
+  "group": "cadence",
+  "text": "utrzymuj kadencję sto siedemdziesiąt",
+  "target": "170",
+  "voice": "piper",
+  "condition": "noise",
+  "sha": "f57794ecf29094394dc800e8a341d6b4b9f626ea552de8b192bf2a5fc4d15f9e"
+ },
+ {
+  "id": "cadence23",
+  "group": "cadence",
+  "text": "utrzymuj kadencję sto osiemdziesiąt dwa",
+  "target": "182",
+  "voice": "pl",
+  "condition": "noise",
+  "sha": "3ced13fb8c1e70d74149a2409e72ad26ca42e9cfa1f0eda3de2403a079a338bd"
+ },
+ {
+  "id": "cadence24",
+  "group": "cadence",
+  "text": "docelowa kadencja sto siedemdziesiąt cztery",
+  "target": "174",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "08c5910a7851f8d899c1ed0a13c4d915e1d945b5f7c0c723b44456ec024de4f1"
+ },
+ {
+  "id": "cadence25",
+  "group": "cadence",
+  "text": "docelowa kadencja sto czterdzieści",
+  "target": "140",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "d93bdcf3db6ab416e2351888650ab3830d9ccb02a94b819f78eed21117bbb3ce"
+ },
+ {
+  "id": "cadence26",
+  "group": "cadence",
+  "text": "docelowa kadencja sto sześćdziesiąt",
+  "target": "160",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "b2d64286c7e632dac924b276100f53f35fdd71d8acaed2dd2555490dd346d00a"
+ },
+ {
+  "id": "cadence27",
+  "group": "cadence",
+  "text": "docelowa kadencja sto osiemdziesiąt",
+  "target": "180",
+  "voice": "piper",
+  "condition": "clean",
+  "sha": "223c764e3a87b1806ec3b1613585ab812eeba4aa8c05af3e8d7fa03fb31f7c97"
+ },
+ {
+  "id": "cadence28",
+  "group": "cadence",
+  "text": "docelowa kadencja sto siedemdziesiąt",
+  "target": "170",
+  "voice": "pl",
+  "condition": "clean",
+  "sha": "5e3e7ba0153aa56eec1ae7846ff8af86a12575be2c0bd07fe9e2379fa754675b"
+ },
+ {
+  "id": "cadence29",
+  "group": "cadence",
+  "text": "docelowa kadencja sto osiemdziesiąt dwa",
+  "target": "182",
+  "voice": "pl+f3",
+  "condition": "clean",
+  "sha": "2783f6fde2a4d97812eba8e8a632b7161f78702e3345e67a97e44c7dc041c483"
+ },
+ {
+  "id": "cadence30",
+  "group": "cadence",
+  "text": "ustaw kadencję sto siedemdziesiąt cztery",
+  "target": "174",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "ff1567c6cdbdb58bf4c37f7dd3aa50469515974ef31b534994af17df4ff40115"
+ },
+ {
+  "id": "cadence31",
+  "group": "cadence",
+  "text": "ustaw kadencję sto czterdzieści",
+  "target": "140",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "1d4f36200be187d3eca4fed23ad067057f0d90ee6c5384842f1e4c92cd2838a9"
+ },
+ {
+  "id": "cadence32",
+  "group": "cadence",
+  "text": "ustaw kadencję sto sześćdziesiąt",
+  "target": "160",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "9ce3d9808c41472e1623873250e0a7d11e744f14cf98440d18ba6501ac012069"
+ },
+ {
+  "id": "cadence33",
+  "group": "cadence",
+  "text": "ustaw kadencję sto osiemdziesiąt",
+  "target": "180",
+  "voice": "pl",
+  "condition": "fast",
+  "sha": "b3595a7b83f4533252637e272f3ac481de2902ffcc538abf099c40714c4c795a"
+ },
+ {
+  "id": "cadence34",
+  "group": "cadence",
+  "text": "ustaw kadencję sto siedemdziesiąt",
+  "target": "170",
+  "voice": "pl+f3",
+  "condition": "fast",
+  "sha": "294da852382a482ec98aa1b0e160f3b40c6814b9338e2ade55fd5d2a09c63189"
+ },
+ {
+  "id": "cadence35",
+  "group": "cadence",
+  "text": "ustaw kadencję sto osiemdziesiąt dwa",
+  "target": "182",
+  "voice": "piper",
+  "condition": "fast",
+  "sha": "298a37b771504007f4525ca18d3878c5697bdaa0160a0d0f8d9169eaefff3523"
+ }
+]
