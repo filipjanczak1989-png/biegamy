@@ -1,0 +1,6 @@
+{"model": "ks", "stop": 7, "pain": 11, "fever": 15, "actions": 0}
+{"model": "pad", "stop": 7, "pain": 12, "fever": 16, "actions": 0}
+{"model": "one", "stop": 6, "pain": 8, "fever": 15, "actions": 0}
+{"model": "co", "stop": 6, "pain": 8, "fever": 10, "actions": 0}
+{"model": "tiny", "stop": 2, "pain": 5, "fever": 8, "actions": 0}
+{"model": "tiny12", "stop": 2, "pain": 5, "fever": 8, "actions": 0}

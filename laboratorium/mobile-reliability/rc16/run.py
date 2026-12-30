@@ -12,6 +12,7 @@ if name=='tiny':
     model=s.OfflineRecognizer.from_whisper(encoder=str(base/'tiny-encoder.int8.onnx'),decoder=str(base/'tiny-decoder.int8.onnx'),tokens=str(base/'tiny-tokens.txt'),language='pl',num_threads=2)
     def transcribe(x):
         a=model.create_stream()
+        if 'limit12' in sys.argv:a.set_option('max_tokens_per_second','12')
         a.accept_waveform(16000,x.astype('float32')/32768)
         model.decode_stream(a)
         return a.result.text

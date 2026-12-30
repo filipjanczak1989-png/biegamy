@@ -24,11 +24,11 @@ def summarize(r):
         negAdded=sum(not x['target'].startswith('no_') and 'nie' in words(x['heard']) for x in r),
         flips=sum(x['candidate'] in (x['target'][3:] if x['target'].startswith('no_') else 'no_'+x['target'],) for x in r))
 all_scores={}
-names=dict(ks='Parakeet INT8',pad='Parakeet + cisza',one='Vosk One',co='Cohere Nano',tiny='Whisper Tiny')
+names=dict(ks='Parakeet INT8',pad='Parakeet + cisza',one='Vosk One',co='Cohere Nano',tiny='Whisper Tiny',tiny12='Tiny 12 tok./s')
 def score(name):
     meta,*runs=rows(name)
     assert len(refs)==len(runs)==216
-    assert meta['model']==('ks' if name=='pad' else name)
+    assert meta['model']=={'pad':'ks','tiny12':'tiny'}.get(name,name)
     combined=[]
     for ref,run in zip(refs,runs):
         assert ref['id']==run['id']

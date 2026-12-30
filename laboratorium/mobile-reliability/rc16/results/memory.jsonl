@@ -1,0 +1,29 @@
+{"stage": "idle", "active": [], "rssMiB": 11.81, "pssMiB": 8.78}
+{"stage": "load one", "active": ["one"], "rssMiB": 228.52, "pssMiB": 212.36, "ms": 3437.25}
+{"stage": "decode", "active": ["one"], "rssMiB": 247.74, "pssMiB": 231.06, "outputs": {"one": {"output": "zatrzymaj trening", "ms": 1685.72}}, "peakPssMiB": 232.4, "peakRssMiB": 248.95}
+{"stage": "load tts", "active": ["one", "tts"], "rssMiB": 401.29, "pssMiB": 366.33, "ms": 4464.66}
+{"stage": "decode", "active": ["one", "tts"], "rssMiB": 439.18, "pssMiB": 403.67, "outputs": {"one": {"output": "zatrzymaj trening", "ms": 1610.75}, "tts": {"output": 36864, "ms": 521.76}}, "peakPssMiB": 403.67, "peakRssMiB": 439.18}
+{"stage": "decode", "active": ["one", "tts"], "rssMiB": 450.68, "pssMiB": 415.62, "outputs": {"one": {"output": "zatrzymaj trening", "ms": 1093.48}, "tts": {"output": 33171, "ms": 520.15}}, "peakPssMiB": 421.12, "peakRssMiB": 450.68}
+{"stage": "release tts", "active": ["one"], "rssMiB": 249.6, "pssMiB": 232.95, "ms": 165.91}
+{"stage": "release one", "active": [], "rssMiB": 12.24, "pssMiB": 9.09, "ms": 264.64}
+{"stage": "load ks", "active": ["ks"], "rssMiB": 834.01, "pssMiB": 813.39, "ms": 4831.68}
+{"stage": "decode", "active": ["ks"], "rssMiB": 850.98, "pssMiB": 829.92, "outputs": {"ks": {"output": "Zatrzymaj trening.", "ms": 1018.81}}, "peakPssMiB": 829.92, "peakRssMiB": 850.98}
+{"stage": "load tts", "active": ["ks", "tts"], "rssMiB": 1005.53, "pssMiB": 960.64, "ms": 2361.7}
+{"stage": "decode", "active": ["ks", "tts"], "rssMiB": 1053.21, "pssMiB": 1007.48, "outputs": {"ks": {"output": "Zatrzymaj trening.", "ms": 994.99}, "tts": {"output": 37888, "ms": 496.68}}, "peakPssMiB": 1007.49, "peakRssMiB": 1053.21}
+{"stage": "decode", "active": ["ks", "tts"], "rssMiB": 1064.06, "pssMiB": 1018.33, "outputs": {"ks": {"output": "Zatrzymaj trening.", "ms": 867.85}, "tts": {"output": 32842, "ms": 402.87}}, "peakPssMiB": 1018.33, "peakRssMiB": 1064.06}
+{"stage": "release tts", "active": ["ks"], "rssMiB": 861.66, "pssMiB": 840.59, "ms": 207.32}
+{"stage": "release ks", "active": [], "rssMiB": 12.25, "pssMiB": 9.09, "ms": 287.5}
+{"stage": "load co", "active": ["co"], "rssMiB": 3025.76, "pssMiB": 2528.63, "ms": 9068.99}
+{"stage": "decode", "active": ["co"], "rssMiB": 3056.73, "pssMiB": 2547.83, "outputs": {"co": {"output": "Zatrzymaj trening.", "ms": 5372.42}}, "peakPssMiB": 2549.54, "peakRssMiB": 3056.75}
+{"stage": "load tts", "active": ["co", "tts"], "rssMiB": 3211.34, "pssMiB": 2683.32, "ms": 4746.44}
+{"stage": "decode", "active": ["co", "tts"], "rssMiB": 3252.31, "pssMiB": 2723.8, "outputs": {"co": {"output": "Zatrzymaj trening.", "ms": 3501.77}, "tts": {"output": 33491, "ms": 511.04}}, "peakPssMiB": 2723.8, "peakRssMiB": 3252.31}
+{"stage": "decode", "active": ["co", "tts"], "rssMiB": 3265.07, "pssMiB": 2736.52, "outputs": {"co": {"output": "Zatrzymaj trening.", "ms": 2029.56}, "tts": {"output": 38656, "ms": 318.68}}, "peakPssMiB": 2747.42, "peakRssMiB": 3275.93}
+{"stage": "release tts", "active": ["co"], "rssMiB": 3060.79, "pssMiB": 2551.89, "ms": 174.64}
+{"stage": "release co", "active": [], "rssMiB": 12.26, "pssMiB": 9.1, "ms": 2900.35}
+{"stage": "load ks", "active": ["ks"], "rssMiB": 827.2, "pssMiB": 806.35, "ms": 7278.11}
+{"stage": "decode", "active": ["ks"], "rssMiB": 844.24, "pssMiB": 822.91, "outputs": {"ks": {"output": "Zatrzymaj trening.", "ms": 636.69}}, "peakPssMiB": 822.92, "peakRssMiB": 844.24}
+{"stage": "load tts", "active": ["ks", "tts"], "rssMiB": 998.61, "pssMiB": 953.07, "ms": 2954.17}
+{"stage": "decode", "active": ["ks", "tts"], "rssMiB": 1045.22, "pssMiB": 998.84, "outputs": {"ks": {"output": "Zatrzymaj trening.", "ms": 1062.06}, "tts": {"output": 32306, "ms": 849.03}}, "peakPssMiB": 998.85, "peakRssMiB": 1045.23}
+{"stage": "decode", "active": ["ks", "tts"], "rssMiB": 1065.63, "pssMiB": 1018.5, "outputs": {"ks": {"output": "Zatrzymaj trening.", "ms": 872.46}, "tts": {"output": 33256, "ms": 653.38}}, "peakPssMiB": 1018.58, "peakRssMiB": 1065.63}
+{"stage": "release tts", "active": ["ks"], "rssMiB": 854.9, "pssMiB": 832.97, "ms": 138.5}
+{"stage": "release ks", "active": [], "rssMiB": 12.26, "pssMiB": 8.93, "ms": 171.88}

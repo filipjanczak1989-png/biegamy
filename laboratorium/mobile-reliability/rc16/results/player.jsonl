@@ -1,0 +1,2 @@
+{"restart": 0, "requests": 4, "values": [{"i": 0, "hit": false, "ms": 646.3999999985099}, {"i": 1, "hit": false, "ms": 67.40000000037253}, {"i": 2, "hit": false, "ms": 63.90000000037253}, {"i": 3, "hit": false, "ms": 52.19999999925494}]}
+{"restart": 1, "requests": 0, "values": [{"i": 0, "hit": true, "ms": 344.5}, {"i": 1, "hit": true, "ms": 14.199999999254942}, {"i": 2, "hit": true, "ms": 26.899999998509884}, {"i": 3, "hit": true, "ms": 19.59999999962747}]}

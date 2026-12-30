@@ -1,0 +1,37 @@
+{
+  "zipSha": "c0addaf87d9c3708eec76d6b9457e8b12165a6a7d40b18c5ce115243f3350e25",
+  "source": "mowa.py",
+  "count": 8,
+  "results": {
+    "para": {
+      "load": 1.588,
+      "minimum": 0.119,
+      "maximum": 0.401,
+      "rssMiB": 776
+    },
+    "pad": {
+      "load": 1.905,
+      "minimum": 0.171,
+      "maximum": 0.635,
+      "rssMiB": 810
+    },
+    "tiny": {
+      "load": 0.445,
+      "minimum": 0.132,
+      "maximum": 0.489,
+      "rssMiB": 263
+    },
+    "tinypad": {
+      "load": 0.368,
+      "minimum": 0.134,
+      "maximum": 0.393,
+      "rssMiB": 263
+    },
+    "tts": {
+      "load": 0.615,
+      "minimum": 0.053,
+      "maximum": 0.253,
+      "rssMiB": 226
+    }
+  }
+}
