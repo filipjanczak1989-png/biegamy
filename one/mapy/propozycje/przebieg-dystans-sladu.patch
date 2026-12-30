@@ -1,0 +1,57 @@
+--- a/one/przebieg.mjs
++++ b/one/przebieg.mjs
+@@ -9,6 +9,27 @@
+ export const DYSCYPLINY={1:'bieg',2:'rower',5:'pływanie',11:'marsz',17:'marsz'}
+ const EPOKA=Date.UTC(1989,11,31)
+ const R=6371000,rad=x=>x*Math.PI/180
++// Szum śladu z drugiej różnicy położeń: przy ruchu po gładkiej drodze to prawie sam błąd odbiornika. Oddaje null, gdy szum nie zawyża dystansu o więcej niż 3%.
++function wygladzonySlad(l,okno=3,prog=.03){
++  if(l.length<5)return null
++  const M=111320,cos=Math.cos(l[0].lat*Math.PI/180),xy=l.map(q=>[q.lon*M*cos,q.lat*M]),drugie=[],kroki=[]
++  for(let i=1;i<xy.length;i++)kroki.push(Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]))
++  for(let i=1;i<xy.length-1;i++)if(l[i+1].t-l[i-1].t<=2.5*(l[i].t-l[i-1].t))drugie.push((xy[i+1][0]-2*xy[i][0]+xy[i-1][0])**2+(xy[i+1][1]-2*xy[i][1]+xy[i-1][1])**2)
++  if(!drugie.length)return null
++  drugie.sort((a,b)=>a-b);kroki.sort((a,b)=>a-b)
++  const wariancja=drugie[drugie.length>>1]/Math.LN2/12,krok=kroki[kroki.length>>1]
++  if(!(krok>0)||wariancja/(krok*krok)<=prog)return null
++  const miejsca=new Map
++  for(const [i,x] of l.entries()){
++    let a=i,b=i,lat=0,lon=0
++    while(a>0&&x.t-l[a-1].t<=okno)a--
++    while(b<l.length-1&&l[b+1].t-x.t<=okno)b++
++    const n=Math.min(i-a,b-i)
++    for(let j=i-n;j<=i+n;j++){lat+=l[j].lat;lon+=l[j].lon}
++    miejsca.set(x,{lat:lat/(2*n+1),lon:lon/(2*n+1)})
++  }
++  return {szum:Math.sqrt(wariancja),miejsca}
++}
+ export const odleglosc=(a,b)=>{
+   const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lon-a.lon)/2)**2
+   return 2*R*Math.asin(Math.sqrt(Math.min(1,h)))
+@@ -200,6 +221,9 @@
+   if(plik.bezStrefy)uwagi.push('Plik nie podaje strefy czasowej, więc nie znamy godziny startu. Czasy w środku treningu są prawidłowe.')
+   // Dystans z urządzenia, a gdy go nie ma, ze śladu. Nigdy nie mieszamy obu.
+   const zUrzadzenia=l.filter(x=>x.d!==undefined).length>=l.length*.5,maSlad=l.filter(x=>x.lat!==undefined).length>=2
++  // Szum odbiornika wydłuża każdy krok średnio o (szum/krok)². Mierzymy go w samym śladzie i tylko gdy zawyża dystans o ponad 3%,
++  // liczymy drogę z położeń uśrednionych w oknie ±3 s. Czysty ślad zostaje nietknięty, więc zakręty nie są ścinane bez potrzeby.
++  const gladki=zUrzadzenia||!maSlad?null:wygladzonySlad(l.filter(x=>x.lat!==undefined))
+   let d=0,ost=null,skoki=0
+   const szybko=SZYBKO[c.dyscyplina]??40,baza=zUrzadzenia?l.find(x=>x.d!==undefined).d:0
+   for(const x of l){
+@@ -207,7 +231,7 @@
+       const nowy=x.d===undefined?null:x.d-baza
+       if(nowy!==null){if(nowy-d>szybko*Math.max(1,x.t-(ost?.t??0))){x.skok=true;skoki++}d=Math.max(d,nowy);ost=x}
+     }else if(maSlad&&x.lat!==undefined){
+-      if(ost){const m=odleglosc(ost,x);if(m>szybko*Math.max(1,x.t-ost.t)){x.skok=true;skoki++}d+=m}
++      if(ost){const m=odleglosc(ost,x);if(m>szybko*Math.max(1,x.t-ost.t)){x.skok=true;skoki++}d+=gladki?odleglosc(gladki.miejsca.get(ost),gladki.miejsca.get(x)):m}
+       ost=x
+     }
+     x.d=d
+@@ -215,6 +239,7 @@
+   const dystans=zUrzadzenia?'urządzenie':maSlad?'ślad GPS':null
+   if(!dystans)uwagi.push('W pliku nie ma dystansu ani śladu, więc nie policzę tempa.')
+   else if(!maSlad)uwagi.push('W pliku nie ma śladu GPS. Dystans podało urządzenie.')
++  if(gladki)uwagi.push('Ślad GPS jest zaszumiony (około '+String(Math.round(gladki.szum*10)/10).replace('.',',')+' m na odczyt). Dystans policzony z położeń wygładzonych, żeby szum go nie zawyżał.')
+   if(skoki)uwagi.push('Miejsca, w których pozycja przeskoczyła szybciej, niż da się biec: '+skoki+'. Nie liczą się do najlepszych odcinków.')
+   // Kadencja biegu bywa liczona dla jednej nogi. FIT zawsze, w GPX i TCX poznajemy to po wartości.
+   const kad=l.map(x=>x.kad).filter(x=>x>0).sort((a,b)=>a-b),polowa=kad[kad.length>>1]

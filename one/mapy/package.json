@@ -1,0 +1,8 @@
+{
+  "name": "biegamy-one-mapy",
+  "private": true,
+  "description": "Zależność mapy z podkładem online. Tryb prywatny (domyślny) jej nie potrzebuje.",
+  "dependencies": {
+    "maplibre-gl": "5.24.0"
+  }
+}

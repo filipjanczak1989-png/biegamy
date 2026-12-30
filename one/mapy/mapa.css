@@ -1,9 +1,11 @@
 /* Wygląd mapy trasy. Kolory bierze ze wspólnego arkusza One (design3/one.css), więc jasny i ciemny motyw działają bez osobnych reguł. */
 .mapa-trasy{display:grid;gap:10px;min-width:0}
 .mapa-rama{position:relative;border:1px solid var(--linia);border-radius:var(--promien,14px);overflow:hidden;background:var(--papier2);height:clamp(300px,56vh,620px)}
-.mapa-rama canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
-.mapa-rama canvas:active{cursor:grabbing}
-.mapa-rama canvas:focus-visible{outline:3px solid var(--ds-pop)}
+.mapa-tlo{position:absolute;inset:0}
+.mapa-tlo-ml{width:100%;height:100%}
+.mapa-rama>canvas{position:relative;display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+.mapa-rama>canvas:active{cursor:grabbing}
+.mapa-rama>canvas:focus-visible{outline:3px solid var(--ds-pop)}
 .mapa-przyciski{position:absolute;top:10px;right:10px;display:grid;gap:6px}
 .mapa-przyciski button{width:44px;height:44px;min-width:44px;padding:0;border-radius:10px;border:1px solid var(--linia);background:var(--papier);color:var(--ds-ink);font:700 20px/1 Arial,sans-serif;cursor:pointer}
 .mapa-przyciski button:hover{border-color:var(--ds-ink)}
@@ -12,3 +14,19 @@
 .mapa-legenda b{color:var(--ds-ink);font-weight:700}
 .mapa-pozycja{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .mapa-pozycja i{display:inline-block;width:18px;height:10px;border-radius:3px;flex:none}
+.mapa-tryb{position:absolute;top:10px;left:10px;display:flex;border:1px solid var(--linia);border-radius:10px;overflow:hidden;background:var(--papier)}
+.mapa-tryb button{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--ds-ink);font:600 .86rem/1 var(--ds-font,Arial,sans-serif);cursor:pointer}
+.mapa-tryb button[aria-pressed=true]{background:var(--ds-ink);color:var(--czern)}
+.mapa-tryb button:focus-visible{outline:3px solid var(--ds-pop);outline-offset:-3px}
+.mapa-podpis{position:absolute;right:0;bottom:0;margin:0;padding:3px 8px;border-top-left-radius:8px;background:var(--papier);color:var(--cichy);font-size:.72rem;opacity:.92}
+.mapa-podpis a{color:inherit}
+.mapa-stan{margin:0;font-size:.86rem;color:var(--cichy)}
+.mapa-zgoda{width:min(520px,calc(100vw - 24px));border:1px solid var(--linia);border-radius:16px;background:var(--papier);color:var(--ds-ink);padding:22px;font-size:.95rem;line-height:1.45}
+.mapa-zgoda::backdrop{background:rgba(0,0,0,.6)}
+.mapa-zgoda h2{margin:0 0 10px;font-size:1.25rem}
+.mapa-zgoda p{margin:0 0 10px}
+.mapa-zgoda ul{margin:0 0 10px;padding-left:20px}
+.mapa-zgoda-przyciski{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.mapa-zgoda-przyciski button{flex:1 1 200px;min-height:48px;border-radius:12px;border:1px solid var(--linia);background:transparent;color:var(--ds-ink);font:600 .95rem var(--ds-font,Arial,sans-serif);cursor:pointer;padding:0 14px}
+.mapa-zgoda-przyciski .mapa-zgoda-tak{background:var(--ds-ink);color:var(--czern);border-color:var(--ds-ink)}
+.mapa-zgoda-przyciski button:focus-visible{outline:3px solid var(--ds-pop);outline-offset:2px}

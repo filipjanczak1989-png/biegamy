@@ -1,0 +1,17 @@
+{
+  "nazwa": "OpenFreeMap",
+  "host": "tiles.openfreemap.org",
+  "zrodlo": "https://tiles.openfreemap.org/planet",
+  "glify": "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  "czcionki": {"zwykla": "Noto Sans Regular", "gruba": "Noto Sans Bold"},
+  "maksZoom": 14,
+  "bokKaflaKm": 1.5,
+  "podpis": [
+    {"tekst": "OpenFreeMap", "adres": "https://openfreemap.org"},
+    {"tekst": "© OpenMapTiles", "adres": "https://www.openmaptiles.org/"},
+    {"tekst": "dane OpenStreetMap", "adres": "https://www.openstreetmap.org/copyright"}
+  ],
+  "licencjaDanych": "ODbL",
+  "koszt": "bezpłatnie, bez konta i klucza, bez gwarancji dostępności",
+  "sprawdzono": "2026-12-30"
+}

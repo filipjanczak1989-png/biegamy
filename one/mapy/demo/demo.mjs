@@ -7,15 +7,17 @@ import * as silnik from '../../../native-run/wzorzec/silnik.mjs'
 import {zPliku} from '../zrodla.mjs'
 import {analiza,skorygowane} from '../analiza.mjs'
 import {mapaTrasy,zegar} from '../mapa.mjs'
+import {sterowaniePodkladem} from '../podklad.mjs'
 import {nowaStrefa,ukryj,miniatura,doUdostepnienia} from '../prywatnosc.mjs'
 import {scena,klatka,karta as kartaSportowa,prezentacja,animacja} from '../kontrakty.mjs'
 import {SCENARIUSZE,zbuduj} from '../scenariusze.mjs'
 import {BARWIENIE} from '../geometria.mjs'
 
+const T=p=>p.probki.some(x=>x.lat!==undefined)
 const main=document.querySelector('#demo'),adres=new URLSearchParams(location.search)
 const ile=(x,n=0)=>x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n})
 const tempo=s=>s===null||s===undefined?'brak':zegar(s)+'/km'
-const stan={id:adres.get('s')??'spokojny-10km',widok:adres.get('widok')??'wlasciciel',barwa:adres.get('barwa')??'tempo',zazn:null,wlasny:null}
+const stan={id:adres.get('s')??'spokojny-10km',widok:adres.get('widok')??'wlasciciel',barwa:adres.get('barwa')??'tempo',zazn:null,wlasny:null,podklad:adres.get('podklad')==='online'?'online':'prywatna'}
 if(adres.get('motyw')==='jasny')document.querySelector('#ds-jasny').checked=true
 const FORMAT={
   dystans:m=>[ile(m.wartosc/1000,2),'km'],czasCalkowity:m=>[zegar(m.wartosc),''],czasRuchu:m=>[zegar(m.wartosc),''],tempoSrednie:m=>[zegar(m.wartosc),'/km'],tempoCalkowite:m=>[zegar(m.wartosc),'/km'],
@@ -40,7 +42,7 @@ const gWidok=grupa('Kto patrzy',[['wlasciciel','Ja'],['inni','Inni']],'widok')
 const plik=el(el(pasek,'label','Albo własny plik FIT, GPX, TCX (zostaje w przeglądarce)'),'input')
 plik.type='file';plik.accept='.fit,.gpx,.tcx'
 const tresc=el(main,'div','','dm-kolumna')
-let mapa=null,odswiezBarwe=()=>{}
+let mapa=null,podklad=null,odswiezBarwe=()=>{}
 wybor.onchange=()=>{stan.id=wybor.value;stan.wlasny=null;stan.zazn=null;pokaz()}
 plik.onchange=async()=>{
   const f=plik.files[0]
@@ -50,6 +52,7 @@ plik.onchange=async()=>{
 }
 
 function pokaz(){
+  podklad?.zniszcz()
   mapa?.zniszcz()
   tresc.replaceChildren()
   const sc=stan.wlasny??zbuduj(stan.id,{silnik}),pelny=sc.przebieg
@@ -65,6 +68,8 @@ function pokaz(){
   const uklad=el(tresc,'div','','dm-uklad'),lewa=el(uklad,'div','','dm-kolumna'),prawa=el(uklad,'div','','dm-kolumna')
   const host=el(lewa,'div')
   mapa=mapaTrasy(host,{przebieg:p,analiza:aWidok,barwa:stan.barwa,podklad:adres.get('podklad')==='probny'?{adres:(z,x,y,jasny)=>'/kafle/'+z+'/'+x+'/'+y+'.svg'+(jasny?'':'?ciemny'),maks:19,opis:'Kafle próbne z serwera demonstratora. To nie jest mapa.'}:null,strefy:inni?[]:strefy,opis:'Mapa trasy: '+sc.nazwa})
+  // Podkład online: domyślnie wyłączony. Włączenie pyta o zgodę; parametr adresu tylko otwiera to pytanie, nie odpowiada na nie.
+  podklad=T(pelny)?sterowaniePodkladem(mapa,{biblioteka:{skrypt:'/mapy/biblioteka/maplibre-gl.js',robotnik:'/mapy/biblioteka/maplibre-gl-worker.js',arkusz:'/mapy/biblioteka/maplibre-gl.css'},dostawca:'/mapy/podklad/openfreemap.json',tryb:stan.podklad,naZmiane:t=>{stan.podklad=t}}):null
   odswiezBarwe=()=>{mapa.ustaw({barwa:stan.barwa});for(const b of gBarwa.children)b.setAttribute('aria-pressed',b.dataset.id===stan.barwa)}
   odswiezBarwe()
 
@@ -107,6 +112,7 @@ function pokaz(){
     const m=miary(pelny,z[0],z[1]),g=pelny.ma.wysokosc&&pelny.metry?skorygowane(pelny,z[0],z[1]):null
     el(frag,'b','Fragment '+zegar(z[0])+' – '+zegar(z[1]))
     el(frag,'span',[m.metry===null?'':ile(m.metry/1000,2)+' km',zegar(m.ruch)+' ruchu',m.tempo?tempo(m.tempo):'',g?.tempo?'na płaskim '+tempo(g.tempo):'',m.tetno?'tętno '+ile(m.tetno.srednia):'',m.wGore!==null?'+'+m.wGore+' m':''].filter(Boolean).join(' · '))
+    if(p.probki.some(x=>x.lat!==undefined&&x.t>=z[0]&&x.t<=z[1]))el(frag,'button','Przybliż fragment').onclick=()=>mapa.dopasuj(z)
     el(frag,'button','Wyczyść').onclick=()=>zaznacz(null)
   }
 
@@ -126,6 +132,8 @@ function pokaz(){
     obraz.addEventListener('ds-odczyt',e=>{if(e.detail.k===k)ostatni=e.detail.i})
     svg.style.touchAction='pan-y'
     svg.addEventListener('pointerdown',e=>{pierwszy=ostatni;svg.setPointerCapture(e.pointerId)})
+    // W trakcie przeciągania fragment od razu świeci na mapie, a nie dopiero po puszczeniu.
+    svg.addEventListener('pointermove',()=>{if(pierwszy!==null&&ostatni!==null&&Math.abs(ostatni-pierwszy)>2)mapa.ustaw({zaznaczenie:[t(Math.min(pierwszy,ostatni))-dl/2,t(Math.max(pierwszy,ostatni))+dl/2]})})
     svg.addEventListener('pointerup',()=>{if(pierwszy!==null&&ostatni!==null&&Math.abs(ostatni-pierwszy)>2)zaznacz([Math.round(t(Math.min(pierwszy,ostatni))-dl/2),Math.round(t(Math.max(pierwszy,ostatni))+dl/2)]);pierwszy=null})
   }
   if(!obraz.children.length)el(obraz,'p','Ten trening nie ma tempa, tętna ani wysokości, więc nie ma wykresów.','dm-opis')
@@ -172,6 +180,6 @@ function pokaz(){
   zaznacz(stan.zazn)
   if(adres.get('km')){const w=a.kilometry[Number(adres.get('km'))-1];if(w)zaznacz([w.od,w.do])}
   if(adres.get('t'))host.dispatchEvent(new CustomEvent('mapa-wskaz',{detail:{t:Number(adres.get('t')),stale:true}}))
-  globalThis.demoMapy={mapa,analiza:a,przebieg:p}
+  globalThis.demoMapy={mapa,analiza:a,przebieg:p,podklad}
 }
 pokaz()

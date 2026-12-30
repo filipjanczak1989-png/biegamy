@@ -340,12 +340,14 @@ test('niezależny kalkulator w Pythonie liczy to samo z surowych próbek',t=>{
     }
   }finally{rmSync(kat,{recursive:true,force:true})}
 })
-test('moduł nie łączy się z siecią, niczego nie zapisuje i nie zna żadnego dostawcy map',()=>{
-  const pliki=readdirSync(TU,{recursive:true}).filter(f=>/\.(mjs|html|css)$/.test(f)&&!/\.test\.mjs$/.test(f))
+// Decyzja Dyrektora z 30.12.2026: dochodzi podkład OpenFreeMap przez MapLibre. Dawny test „moduł nie zna żadnego dostawcy map” zmienia więc treść:
+// sieci dotyka wyłącznie podklad.mjs, a jedyny obcy adres stoi w jednym pliku danych (podklad/openfreemap.json).
+test('poza podkładem moduł nie łączy się z siecią i niczego nie zapisuje; adres dostawcy stoi w jednym pliku danych',()=>{
+  const pliki=readdirSync(TU,{recursive:true}).filter(f=>/\.(mjs|html|css)$/.test(f)&&!/\.test\.mjs$|node_modules/.test(f))
   assert.ok(pliki.length>=10)
   for(const f of pliki){
     const kod=readFileSync(TU+f,'utf8')
-    if(!f.startsWith('demo/'))assert.doesNotMatch(kod,/\bfetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.geolocation|sendBeacon/,f)
+    if(!f.startsWith('demo/')&&!f.startsWith('odbior/'))assert.doesNotMatch(kod,f==='podklad.mjs'?/XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.geolocation|sendBeacon/:/\bfetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.geolocation|sendBeacon/,f)
     for(const [,host] of kod.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))assert.ok(['www.topografix.com','www.w3.org','127.0.0.1'].includes(host),f+' wymienia '+host)
     assert.doesNotMatch(kod,/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/,f)
   }
@@ -362,8 +364,8 @@ test('serwer demonstratora: tylko odczyt, ścisła polityka treści, nic poza ka
     assert.equal(strona.status,200)
     assert.match(strona.headers.get('content-security-policy'),/^default-src 'self'/)
     assert.equal(strona.headers.get('cache-control'),'no-store')
-    for(const p of ['/mapy/mapa.mjs','/mapy/demo/demo.mjs','/przebieg.mjs','/signature.mjs','/design3/one.css','/native-run/wzorzec/silnik.mjs','/kafle/14/8900/5400.svg'])assert.equal((await fetch(u+p)).status,200,p)
-    for(const p of ['/dane.mjs/../../CLAUDE.md','/%2e%2e/%2e%2e/CLAUDE.md','/native-run/wzorzec/../kontrakt/native-run-v1.md','/.node-version','/mapy/odbior/kalkulator.py','/nie-ma.mjs'])assert.equal((await fetch(u+p)).status,404,p)
+    for(const p of ['/mapy/mapa.mjs','/mapy/podklad.mjs','/mapy/podklad/openfreemap.json','/mapy/demo/demo.mjs','/przebieg.mjs','/signature.mjs','/design3/one.css','/native-run/wzorzec/silnik.mjs','/kafle/14/8900/5400.svg'])assert.equal((await fetch(u+p)).status,200,p)
+    for(const p of ['/dane.mjs/../../CLAUDE.md','/%2e%2e/%2e%2e/CLAUDE.md','/native-run/wzorzec/../kontrakt/native-run-v1.md','/.node-version','/mapy/odbior/kalkulator.py','/nie-ma.mjs','/mapy/biblioteka/package.json','/mapy/node_modules/maplibre-gl/package.json','/mapy/package.json','/wersje.json'])assert.equal((await fetch(u+p)).status,404,p)
     assert.equal((await fetch(u+'/mapy/demo/index.html',{method:'POST'})).status,405)
     assert.equal((await fetch(u+'/',{redirect:'manual'})).status,302)
   }finally{s.close()}
@@ -375,4 +377,82 @@ test('ścieżki próbne mają kształt, o którym mówią',()=>{
   assert.deepEqual([w.w(50),w.w(150),w.w(250)],[[50,0],[50,0],[50,0]])
   const s=trasaProbna([{s:100,v:3,bezGps:true},{s:100,v:3}])
   assert.ok(s.probki[50].lat===undefined&&s.probki[150].lat!==undefined&&s.prawda.luki.length===1)
+})
+
+// ── Podkład online (dogrywka OpenFreeMap) ──
+const DOSTAWCA=JSON.parse(readFileSync(TU+'podklad/openfreemap.json','utf8'))
+test('podkład: własny styl jasny i ciemny sięga tylko do dostawcy kafli, a zgoda mówi prawdę o tym, co on zobaczy',async()=>{
+  const {styl,objasnienie,PALETY,zgodaUlotna}=await import('./podklad.mjs')
+  for(const jasny of [true,false]){
+    const st=styl(DOSTAWCA,jasny),adresy=[...JSON.stringify(st).matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(x=>x[1])
+    assert.deepEqual([...new Set(adresy)],[DOSTAWCA.host])
+    assert.equal(st.sprite,undefined)
+    assert.equal(st.layers[0].paint['background-color'],PALETY[jasny?'jasny':'ciemny'].lad)
+    assert.ok(st.layers.length>=20&&new Set(st.layers.map(x=>x.id)).size===st.layers.length)
+    // Sprawdzian oficjalnym walidatorem stylu, jeśli biblioteka jest zainstalowana (npm ci w one/mapy).
+    let waliduj=null
+    try{({validateStyleMin:waliduj}=await import('./node_modules/@maplibre/maplibre-gl-style-spec/dist/index.mjs'))}catch{}
+    if(waliduj)assert.deepEqual(waliduj(st).map(e=>e.message),[])
+  }
+  const o=objasnienie(DOSTAWCA),calosc=JSON.stringify(o)
+  for(const t of [DOSTAWCA.host,DOSTAWCA.nazwa,'adres IP','1,5 km','Nie wysyłamy przebiegu trasy','Cofniesz'])assert.ok(calosc.includes(t),t)
+  assert.equal(zgodaUlotna.czy(),false)
+  // Bok kafla, o którym mówi zgoda, zgadza się z geometrią: 40075 km · cos(51°) / 2^14.
+  assert.ok(Math.abs(40075.017*Math.cos(51.1*Math.PI/180)/2**DOSTAWCA.maksZoom-DOSTAWCA.bokKaflaKm)<.1)
+  // Mapa trasy nie zależy od podkładu: nie importuje go i bez niego działa.
+  assert.doesNotMatch(readFileSync(TU+'mapa.mjs','utf8'),/import[^\n]*podklad|maplibregl/)
+  // Jedyny obcy host w całym module (z plikami danych włącznie) to dostawca kafli i strony z jego podpisu.
+  const hosty=new Set
+  for(const f of readdirSync(TU,{recursive:true}).filter(f=>/\.(mjs|html|css|json)$/.test(f)&&!/node_modules|package-lock|\.test\.mjs$/.test(f)))for(const [,h] of readFileSync(TU+f,'utf8').matchAll(/https?:\/\/([a-z0-9.-]+)/gi))hosty.add(h)
+  assert.deepEqual([...hosty].filter(h=>!['www.topografix.com','www.w3.org','127.0.0.1'].includes(h)).sort(),['openfreemap.org','tiles.openfreemap.org','www.openmaptiles.org','www.openstreetmap.org'])
+})
+test('podkład: serwer demonstratora wpuszcza tylko dostawcę kafli i oddaje z biblioteki dokładnie trzy pliki',async()=>{
+  const s=serwer()
+  await new Promise(r=>s.listen(0,'127.0.0.1',r))
+  const u='http://127.0.0.1:'+s.address().port
+  try{
+    const csp=(await fetch(u+'/mapy/demo/index.html')).headers.get('content-security-policy')
+    assert.match(csp,new RegExp("connect-src 'self' https://"+DOSTAWCA.host.replaceAll('.','\\.')+";"))
+    assert.match(csp,/worker-src 'self'/)
+    assert.doesNotMatch(csp,/unsafe|\*|blob:.*script/)
+    assert.equal((await fetch(u+'/mapy/biblioteka/maplibre-gl-dev.js')).status,404)
+    let jest=true
+    try{readFileSync(TU+'node_modules/maplibre-gl/dist/maplibre-gl-csp.js')}catch{jest=false}
+    for(const p of ['maplibre-gl.js','maplibre-gl-worker.js','maplibre-gl.css'])assert.equal((await fetch(u+'/mapy/biblioteka/'+p)).status,jest?200:404,p)
+    assert.equal(JSON.parse(readFileSync(TU+'package.json','utf8')).dependencies['maplibre-gl'],'5.24.0')
+  }finally{s.close()}
+})
+test('kolory trasy: każdy stopień odstaje od tła mapy albo od rantu, a mocniejsza wartość odstaje bardziej',async()=>{
+  const {SKALE}=await import('./mapa.mjs').catch(()=>({})),{PALETY}=await import('./podklad.mjs')
+  const jasnosc=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b}
+  const kontrast=(a,b)=>{const [x,y]=[jasnosc(a),jasnosc(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)}
+  for(const [motyw,rant] of [['jasny','#1b1c20'],['ciemny','#000000']])for(const [co,stopnie] of Object.entries(SKALE[motyw])){
+    assert.equal(stopnie.length,5)
+    for(const [i,k] of stopnie.entries()){
+      assert.ok(Math.max(kontrast(k,PALETY[motyw].lad),kontrast(k,rant))>=3,motyw+' '+co+' '+i)
+      if(co!=='nachylenie'&&i)assert.ok(motyw==='jasny'?jasnosc(k)<jasnosc(stopnie[i-1]):jasnosc(k)>jasnosc(stopnie[i-1]),motyw+' '+co+' kolejność '+i)
+    }
+    // Sąsiednie stopnie da się odróżnić: różnica jasności co najmniej 1,25 raza.
+    if(co!=='nachylenie')for(let i=1;i<5;i++)assert.ok(kontrast(stopnie[i],stopnie[i-1])>=1.25,motyw+' '+co+' sąsiedzi '+i)
+  }
+})
+test('szum GPX: dystans ze śladu rośnie o (szum/krok)², a propozycja poprawki mierzy szum w samym śladzie i go zdejmuje',async()=>{
+  const {pomiar,szumSladu,zaszum}=await import('./odbior/szum-gpx.mjs')
+  // Reprodukcja na czytniku One: trucht 2,8 m/s, odczyt co sekundę.
+  const czysty=pomiar({ksztalt:'miasto',v:2.8,sigma:0,rodzaj:'biały'}),szum1=pomiar({ksztalt:'miasto',v:2.8,sigma:1,rodzaj:'biały'}),szum15=pomiar({ksztalt:'miasto',v:2.8,sigma:1.5,rodzaj:'biały'}),marsz=pomiar({ksztalt:'miasto',v:1.4,sigma:1,rodzaj:'biały'})
+  assert.ok(Math.abs(czysty.czytnik)<.005)
+  assert.ok(Math.abs(szum1.czytnik-(1/2.8)**2)<.03,'czytnik '+szum1.czytnik)
+  assert.ok(Math.abs(szum15.czytnik-(1.5/2.8)**2)<.05,'czytnik '+szum15.czytnik)
+  assert.ok(marsz.czytnik>.45,'marsz '+marsz.czytnik)
+  // Zmierzony szum zgadza się z zadanym, a wariant dopasowany trzyma się prawdy i nie rusza czystego śladu.
+  for(const [w,sigma] of [[szum1,1],[szum15,1.5],[marsz,1]]){assert.ok(Math.abs(w.szum-sigma)<.1,'szum '+w.szum);assert.ok(Math.abs(w.dopasowany)<.03,'dopasowany '+w.dopasowany)}
+  assert.equal(czysty.dopasowany,czysty.surowy)
+  // Odczyt co 5 s: krok jest pięć razy dłuższy, więc ten sam szum prawie nie szkodzi.
+  assert.ok(Math.abs(pomiar({ksztalt:'miasto',v:2.8,sigma:1.5,rodzaj:'biały',krok:5}).czytnik)<.02)
+  // Szum skorelowany (bliższy prawdziwemu odbiornikowi) szkodzi mniej niż biały o tej samej wielkości.
+  assert.ok(pomiar({ksztalt:'miasto',v:2.8,sigma:3,rodzaj:'skorelowany'}).czytnik<pomiar({ksztalt:'miasto',v:2.8,sigma:3,rodzaj:'biały'}).czytnik/5)
+  assert.equal(typeof zaszum,'function');assert.equal(szumSladu([]).sigma,0)
+  // Łatka dla właściciela przebieg.mjs leży obok jako propozycja i dotyka tylko tego jednego pliku.
+  const latka=readFileSync(TU+'propozycje/przebieg-dystans-sladu.patch','utf8')
+  assert.deepEqual([...latka.matchAll(/^\+\+\+ b\/(.+)$/gm)].map(x=>x[1]),['one/przebieg.mjs'])
 })
