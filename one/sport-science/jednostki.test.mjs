@@ -256,6 +256,9 @@ test('1.4.6: sekundy nie giną, liczebniki słowami stają się cyframi, dwa odc
   const p=przeliczenie('10 km w 46 minut 40 to jakie tempo?')
   assert.deepEqual([p.stan,p.co,/4:36|4:40/.test(p.zdanie)],['dopytaj','sekundy bez jednostki',false])
   assert.equal(przeliczenie('10 km w 46 minut 40 sekund to jakie tempo?').tempoS,280)
+  // Sprint do 400 m: 11 s na 100 m to 110 s na kilometr. Na dłuższym odcinku takie tempo to pomyłka.
+  assert.equal(przeliczenie('100 m w 11 sekund to jakie tempo?',{samodzielnie:true}).tempoS,110)
+  assert.equal(przeliczenie('10 km w 15 minut to jakie tempo?',{samodzielnie:true}).co,'zakres tempa')
   // Dwa odcinki (LICZ-02): 0,4 × 270 = 108 s i 0,8 × 300 = 240 s, razem 348 s.
   const d=przeliczenie('400 m po 4:30 i 800 m po 5:00')
   assert.deepEqual([d.rodzaj,d.odcinki.map(o=>o.sekundy),d.sekundy,d.zdanie],['dwa odcinki',[108,240],348,'400 m w tempie 4:30/km to 1:48; 800 m w tempie 5:00/km to 4:00. Razem 5:48 biegu, bez przerwy między odcinkami.'])

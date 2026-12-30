@@ -70,11 +70,11 @@ test('RC15-05: kalendarz grupy i brief ostrzegają o planie w dniu niedostępno�
   assert.doesNotMatch(JSON.stringify(await ok('kalendarzZespolu',{od:PON,dni:7},await x.wejdz('piotr','trener'))),/Wyjazd/)
 })
 
-test('RC15-04: zawodnik widzi przy wpisie, że trener go nie dostał albo że dostał trening sprzed ponownej zgody. Trener tych oznaczeń nie dostaje',async t=>{
+test('RC15-04: zawodnik widzi przy wpisie, że trener go nie dostał albo że dostał trening sprzed obecnej zgody. Trener tych oznaczeń nie dostaje',async t=>{
   const x=await swiat(t,BETA),{ok}=x.s,q={org:'bm',odbiorca:'piotr',zakresy:['treningi']}
   await bieg(x,PON,8000,2700)
   const wpisy=async()=>(await ok('treningi',{},await x.wejdz('ania'))).wpisy.map(w=>[w.dzien,w.tylkoMoj??false,w.sprzedZgody??false])
-  assert.deepEqual(await wpisy(),[[PON,false,false]],'pierwsza zgoda: zwykły wpis')
+  assert.deepEqual(await wpisy(),[[PON,false,true]],'bieg jest z poniedziałku, a pierwsza zgoda z późniejszego dnia (XXIV-01)')
   x.g.cofnijZgody('ania',q)
   x.czas(Date.now()+60000)
   x.g.udzielZgody('ania',{...q,tekst:'proba-zgody'})

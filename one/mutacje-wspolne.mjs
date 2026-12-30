@@ -401,6 +401,8 @@ const lista=[
   ["zespol-trenera.mjs", ".map(x=>({od:x.od,do:x.do,rodzaj:x.rodzaj}))", "",XW],
   ["wykonanie.mjs", "if(PROGI.every(g=>Math.sign(jest*100-g*mialo)===Math.sign(z-g)))return z", "return z",XW],
   ["rozmowa-treningu.mjs", "w.odbiorca!==undefined&&w.odbiorca!==z.odbiorca", "false",XW],
+  ["genesis/most-one.mjs", "trenerzy.length===1?trenerzy[0]:''", "trenerzy[0]??''",'rc24-relacje.test.mjs'],
+  ["genesis/most-one.mjs", "return t?.stan==='udzielona'?t.czas:0", "return t?.stan==='udzielona'&&t.wersja>1?t.czas:0",'rc24-relacje.test.mjs'],
   ["rozmowa-treningu.mjs", "w.odbiorca===z.odbiorca&&sprzedZgody(w,z.odZgody)", "w.odbiorca===z.odbiorca",XW],
   ["lapy.mjs", "a.cm-b.cm>=JAKOSC.cofniecieCm", "false",XF],
   ["lapy.mjs", "bez=b.t-a.t-wPostoju", "bez=b.t-a.t",XF],

@@ -115,7 +115,7 @@ export function odlozOdwolanie(plik,klucz,konto,teraz=Date.now()){
     db.exec('PRAGMA busy_timeout=5000')
     if(!db.prepare("SELECT 1 FROM sqlite_master WHERE name='intervals_polaczenia'").get())return
     db.exec('BEGIN IMMEDIATE')
-    try{doOdwolania(db,sejf(klucz),konto,teraz);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
+    try{doOdwolania(db,sejf(klucz),konto,teraz);db.exec('COMMIT')}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }finally{db.close()}
 }
 
@@ -156,7 +156,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
     }
     const transakcja=fn=>{
       db.exec('BEGIN IMMEDIATE')
-      try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+      try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     }
     const koniec=new AbortController()
     let przerwaDo=0,oszczednieDo=0

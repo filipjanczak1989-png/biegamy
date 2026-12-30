@@ -40,7 +40,7 @@ export function samodzielny(db,{terminy,plan,szkice,prognozy,zmianaZawodow=()=>n
   const usunS=db.prepare('DELETE FROM starty_zawodnika WHERE org=? AND konto=? AND id=?')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
 
   // Czego nie rusza operacja na całym planie: dni, które minęły, i treningów, o których wiadomo, czy się odbyły.

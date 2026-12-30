@@ -69,7 +69,7 @@ export function odcinek(db){
       db.exec('COMMIT')
       return stan
     }catch(e){
-      db.exec('ROLLBACK')
+      if(db.isTransaction)db.exec('ROLLBACK')
       throw e
     }
   }

@@ -32,9 +32,9 @@ Każdy z testem, który bez niego jest czerwony.
 
 | Dostawa | Numer | Co bierzemy | Czego brakuje do wejścia |
 |---|---|---|---|
-| ONE BUTTON IV, Cloud III | nieopublikowany | nic. Osobny moduł eksperymentalny | własny odbiór |
+| ONE BUTTON IV, Cloud III | `871b44ff` | protokół klienta `lacze.mjs`, znaczniki `lokalne` i `zakres`, notatka `wieslaw-4/INTEGRACJA.md`. Osobny moduł eksperymentalny, nie wchodzi do 1.4.6 | niezależny odbiór XXIII-01, XXIII-02 i ZG-01 na tym numerze, W4-01, W4-02, próba na sprzęcie |
 | ONE BUTTON III, Cloud III | `5a907db4` | sterownik, `dusza/`, kontrakt `KONTRAKT-INTEGRACJI.md`, trasa `/memory` | XXIII-01, XXIII-02, ZG-01, reszta GLOS-01, magazyn pamięci konta z szyfrowaniem, kopią i usuwaniem, konto z sesji, tekst zgód, fałszywe alarmy na zwrotach potocznych |
-| SPORTS BRAIN i TRUST THE NUMBERS, Cloud II | `67146665` | `kalkulator.mjs`, `one-button.mjs`, `dane-wieslawa.mjs`, `plan.mjs` | niezależna macierz 116 przypadków na wpiętej wersji. `jednostki.mjs` i `ocena.mjs` są już w One |
+| SPORTS BRAIN i TRUST THE NUMBERS, Cloud II | `249da528` | `kalkulator.mjs`, `one-button.mjs`, `dane-wieslawa.mjs`, `plan.mjs` | niezależna macierz 116 przypadków na wpiętej wersji. `jednostki.mjs` i `ocena.mjs` są już w One |
 | ekran i mimika, Astra II | `99c93796` | wygląd rozmowy i pamięci | uzgodniony z trasą `/memory` |
 | dźwięk, Astra III | `9116ad77`, `1e43194c` | próby wyścigów i protokół odbioru na sprzęcie | siedem otwartych przypadków na `5a907db4`, potem próba na sprzęcie |
 
@@ -42,7 +42,7 @@ W One pamięć rozmowy nie dostaje własnego pliku obok bazy. Wchodzi jako tabel
 
 ## Kolejność
 
-1. Cloud III: XXIII-01, XXIII-02, ZG-01. Astra III i Wicedyrektor: powtórka na nowym numerze.
+1. Astra III i Wicedyrektor: niezależna powtórka na `871b44ff`.
 2. Astra II układa ekran na tej samej wersji.
 3. Po odbiorze podstawowego 1.4.6 integrator wpina jeden numer z tych gałęzi za wyłączonym przełącznikiem, na osobnej gałęzi następcy, i puszcza powyższe warunki.
 4. Dyrektor decyduje o zgodach, limicie kosztów i pierwszej rozmowie na żywo. Tylko Haiku.

@@ -50,7 +50,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   const bloki=db.prepare('SELECT id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,cele_tygodni FROM bloki_planu WHERE org=? AND konto=? AND trener=? ORDER BY od')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   // Zapis i usunięcie jednego wiersza trenera o zawodniku. Ponowienie tej samej treści niczego nie zmienia.
   function wiersz(tabela,lista,klucz,q,nowa){

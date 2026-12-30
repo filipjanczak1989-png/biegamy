@@ -35,7 +35,7 @@ export function portOne(db){
       }
       sprawdz()
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     return cele(k)
   }
   function skrzynka({org,konto},lista,nr,sprawdz){

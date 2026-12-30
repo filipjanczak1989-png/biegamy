@@ -89,7 +89,7 @@ export function historiaSerii(db,wpis,medal){
         if(nowy)zapisz.run(...zakres,q.nr,nowy.wersja,nowy.feel,nowy.comment,nowy.dlaTrenera?odbiorca:null,teraz)
         db.exec('COMMIT')
       }catch(e){
-        db.exec('ROLLBACK')
+        if(db.isTransaction)db.exec('ROLLBACK')
         throw e
       }
       if(nowy&&poprzedni?.dlaTrenera)p.zmienionoOcene(s)

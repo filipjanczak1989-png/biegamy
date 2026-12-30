@@ -66,7 +66,7 @@ export function teczka(db,{terminy,plan,starty}){
   const zRola=(r,rola)=>r.rola==='obie'?['zawodnik','trener'].includes(rola):rola===(r.rola??'zawodnik')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function odbiorca(p,s,konto,widzi){
     if(widzi==='plan')return terminy.odbiorcaPlanu(p,s,konto)

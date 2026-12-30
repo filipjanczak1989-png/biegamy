@@ -224,7 +224,8 @@ export function przeliczenie(tekst,{port=portWzorcowy,samodzielnie=false}={}){
       const obce=d.czesci.some(c=>!['m','km'].includes(c.jednostka))
       if(!obce&&jednoMiejsce(d.metry)&&!trwanie.slownie&&!wlasny&&!slowami&&!samodzielnie)return null
       const sKm=port.tempoOdcinka({metry:d.metry,sekundy:trwanie.sekundy})
-      if(!(sKm>=GRANICE.tempoOd&&sKm<=GRANICE.tempoDo))return pytaj('zakres tempa',tempoSlowem(sKm))
+      // Na odcinku do 400 m dopuszczalny jest sprint (od 1:30/km); na dłuższym tempo szybsze niż 2:00/km jest pomyłką w danych.
+      if(!(sKm>=(d.metry<=400?90:GRANICE.tempoOd)&&sKm<=GRANICE.tempoDo))return pytaj('zakres tempa',tempoSlowem(sKm))
       const kmh=lp(port.dystans({sekundy:3600,tempoS:sKm})/1000,1)+' km/h',wMilach=d.czesci.some(c=>c.jednostka==='mila')
       return gotowe('tempo z czasu',{metry:d.metry,sekundy:trwanie.sekundy,tempoS:sKm,pokazane:{dystans:opisDystansu(d),czas:czasSlowem(trwanie.sekundy),tempo:tempoSlowem(sKm)}},
         czasSlowem(trwanie.sekundy)+' na '+opisDystansu(d)+' to '+(wMilach?czasSlowem(port.tempoOdcinka({metry:d.metry/MILA*1000,sekundy:trwanie.sekundy}))+'/milę, czyli '+tempoSlowem(sKm)+' ('+kmh+').':tempoSlowem(sKm)+', czyli '+kmh+'.'))
