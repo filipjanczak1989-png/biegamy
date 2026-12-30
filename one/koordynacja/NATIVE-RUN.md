@@ -202,6 +202,8 @@ W pierwszym przebiegu bazy 3 emulator dał 25 z 26. Próba porównywała dystans
 Instalacja i wycofanie: `native-run/INSTALACJA.md`. Pierwszy spacer: `native-run/PIERWSZY-SPACER.md`. Pełny protokół odbioru: `native-run/ODBIOR-URZADZENIA.md`.
 | NRU-12 | Nowy plik sesji nie miał utrwalonego wpisu w katalogu, więc po nagłym zaniku zasilania mógł zniknąć | poprawione w bazie 4 |
 | NRU-13 | Ekran pytający w chwili startu mógł wziąć powstający trening za zamknięty i po błędzie zapisu nie pokazać go jako przerwanego | poprawione w bazie 4 |
+| NRU-14 | P0. Gdy telefon przerwał usuwanie w połowie, usunięty trening zostawał na liście i trafiał do nowej kopii zapasowej. Znalazła Astra Cloud III (RC XIV) | poprawione po bazie 4: znak usunięcia wygrywa z plikiem na liście, w odczycie, w kopii i przy powrocie z kopii, a usuwanie kończy się przy następnym otwarciu. Zamrożona baza 4 ma tę usterkę |
+| NRU-15 | P1. Starsza kopia wczytana po utracie całej pamięci aplikacji przywraca także treningi usunięte po jej zrobieniu, bo telefon nie pamięta już, że je usunięto | otwarte. Ekran powinien to powiedzieć przed wczytaniem |
 
 ## Baza 4: aktualizacja bez utraty treningów
 
