@@ -705,8 +705,11 @@ const lista=[
   ["plan-zegarka.mjs","    if(!zostaly.length)return {czysto:true}\n","    return {czysto:true}\n",PZ],
   ["plan-zegarka.mjs","    if(!k.zdarzenia)return {status:k.status,etap:'sprawdzanie'}\n","    if(!k.zdarzenia)return {czysto:true}\n",PZ],
   ["plan-zegarka.mjs","if(!r.zostalo?.includes(numer))usun.run(konto,numer)","usun.run(konto,numer)",PZ],
-  ["plan-zegarka.mjs","      if(!zdarzenia){\n","      if(false){\n",PZ],
-  ["plan-zegarka.mjs","&&String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10)","",PZ],
+  ["plan-zegarka.mjs","k.zdarzenia?podane?.every((id,n)=>jestTam(id,partia[n]))?podane:zgodne(k.zdarzenia):null","podane",PZ],
+  ["plan-zegarka.mjs","podane?.every((id,n)=>jestTam(id,partia[n]))?podane:zgodne(k.zdarzenia)","podane",PZ],
+  ["plan-zegarka.mjs","if(!k.zdarzenia&&k.status===403&&podane){","if(!k.zdarzenia&&podane){",PZ],
+  ["plan-zegarka.mjs","if(!k.zdarzenia&&k.status===403&&podane){","if(false){",PZ],
+  ["plan-zegarka.mjs","NUMER_ZDARZENIA.test(String(x.id))&&tegoDnia(x,e)","NUMER_ZDARZENIA.test(String(x.id))",PZ],
   ["intervals.mjs","if(r.czysto||[401,403]","if(!r.status||[401,403]",PZ],
   // Astra III, 60ff09c6: własność wpisu i jeden numer zdarzenia dla dwóch treningów.
   ["plan-zegarka.mjs","&&(w.zdarzenie===null||String(e.id)===w.zdarzenie)","",PZ],

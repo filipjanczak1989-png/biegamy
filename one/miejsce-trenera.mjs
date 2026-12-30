@@ -11,7 +11,7 @@ async function podpis({konto,org,rola}){
   return Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')
 }
 const lista=z=>z&&typeof z==='object'?{grupa:String(z.grupa??''),strona:Number.isSafeInteger(z.strona)&&z.strona>=0?z.strona:0,od:DATA.test(z.od)?z.od:null,sortuj:String(z.sortuj??'uwaga'),filtr:String(z.filtr??''),
-  uklad:typeof z.uklad==='string'&&/^[A-Za-z0-9_-]{16}$/.test(z.uklad)?z.uklad:null,osoba:numer(z.osoba)??undefined,...(z.kalendarz?{kalendarz:{od:DATA.test(z.kalendarz.od)?z.kalendarz.od:undefined,dni:[7,14,28].includes(z.kalendarz.dni)?z.kalendarz.dni:7,...(({grupa,strona,uklad,osoba})=>({grupa,strona,uklad,osoba}))(lista(z.kalendarz)),lewo:Math.max(0,Math.round(Number(z.kalendarz.lewo)||0))}}:{})}:undefined
+  uklad:typeof z.uklad==='string'&&/^[A-Za-z0-9_-]{16}(?:\.[A-Za-z0-9_-]{8,2000})?$/.test(z.uklad)?z.uklad:null,osoba:numer(z.osoba)??undefined,...(z.kalendarz?{kalendarz:{od:DATA.test(z.kalendarz.od)?z.kalendarz.od:undefined,dni:[7,14,28].includes(z.kalendarz.dni)?z.kalendarz.dni:7,...(({grupa,strona,uklad,osoba})=>({grupa,strona,uklad,osoba}))(lista(z.kalendarz)),lewo:Math.max(0,Math.round(Number(z.kalendarz.lewo)||0))}}:{})}:undefined
 export function doZapisu(m,kto,teraz,y=0){
   if(!m||!EKRANY.has(m.typ))return null
   const skad=m.skad&&EKRANY.has(m.skad.typ)?{typ:m.skad.typ,cel:numer(m.skad.cel),od:DATA.test(m.skad.od)?m.skad.od:null,zespol:lista(m.skad.zespol)}:null

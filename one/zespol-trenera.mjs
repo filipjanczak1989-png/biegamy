@@ -266,7 +266,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   async function kalendarzZespolu(p,s,q){
     const k=trener(p,s),{od,dni,grupa=null,strona=0,uklad=null,...reszta}=q??{}
     wymagaj(klucze(reszta)&&dobryUklad(uklad)&&data(od)&&[7,14,28].includes(dni)&&(grupa===null||tekst(grupa,40))&&Number.isSafeInteger(strona)&&strona>=0)
-    const koniec=dodaj(od,dni-1),kto='kalendarz/'+k.org+'/'+k.konto,wytnij=l=>stronaPrzegladu(kto,l,uklad,strona,NA_KALENDARZU)
+    const koniec=dodaj(od,dni-1),kto='kalendarz/'+k.org+'/'+k.konto,wytnij=l=>stronaPrzegladu(kto,l,uklad,strona,NA_KALENDARZU,p.podopieczni(s).osoby)
     await przygotuj(p,s,k,wytnij(wybraneOsoby(p,s,k,grupa)).osoby.filter(a=>zPlanemIDziennikiem(dostep(p,s,k,a))),'dni',od+koniec,a=>dniOsoby(p,s,k,a,od,koniec))
     // Nazwa grupy, w której została tylko osoba po rozstaniu, nie wraca na ekran. Tak samo robi panel trenera.
     const osoby=wybraneOsoby(p,s,k,grupa),{stron,strona:nr,osoby:l,uklad:dalej,odNowa}=wytnij(osoby),moi=p.podopieczni(s),obecne=new Set(moi.osoby.map(a=>a.id))
@@ -316,7 +316,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     const wybrane=osoby.filter(nalezy).map(a=>{const w=osoba(p,s,k,a,dostepy.get(a.id));return {...w,grupy:grupyOsoby(a.id),ulubiony:wGrupie(a,ULUBIENI),realizacja:realizacja(a,w),bezPlanuTygodnia:zPlanemIDziennikiem(w)&&!tydzienOsoby(p,s,k,a,pon,dostepy.get(a.id)).planTrenera}}).filter(a=>filtr.every(n=>PASUJE[n]?.(a)??true))
     wybrane.sort(kolejnosc)
     if(PORZADKI[sortuj])wybrane.sort((a,b)=>PORZADKI[sortuj](a,b)||a.nazwa.localeCompare(b.nazwa,'pl'))
-    const {stron,strona:nr,osoby:naStronie,uklad:dalej,odNowa}=stronaPrzegladu('zespol/'+k.org+'/'+k.konto,wybrane,uklad,strona,NA_STRONIE),razem={}
+    const {stron,strona:nr,osoby:naStronie,uklad:dalej,odNowa}=stronaPrzegladu('zespol/'+k.org+'/'+k.konto,wybrane,uklad,strona,NA_STRONIE,osoby),razem={}
     for(const x of wybrane.flatMap(a=>a.sygnaly))razem[x.rodzaj]=(razem[x.rodzaj]??0)+1
     // Kogo planu nie widać, ten nie jest „bez planu”. Mówimy, ilu osób filtr nie sprawdził.
     const nieSprawdzono=filtr.some(n=>n.startsWith('bez planu'))?osoby.filter(a=>nalezy(a)&&!zPlanemIDziennikiem(dostepy.get(a.id))).length:0

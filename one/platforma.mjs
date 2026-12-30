@@ -1,4 +1,4 @@
-import {dobryUklad,stronaUkladu,zapamietajUklad,zywyUklad} from './uklad.mjs'
+import {dobryUklad,stronaUkladu,znakUkladu,zywyUklad} from './uklad.mjs'
 import {postep,dzienTreningu} from './postep.mjs'
 import {tygodnie} from './cele.mjs'
 import {podsumujImporty,opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
@@ -897,14 +897,14 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(typeof tekst==='string'&&tekst.length<=60&&Number.isInteger(strona)&&strona>=0&&
         (cel===null||typeof cel==='string')&&Object.keys(q).every(k=>['tekst','strona','cel','uklad'].includes(k))&&dobryUklad(q.uklad??null),400)
       const szukaj=tekst.trim().toLocaleLowerCase('pl')
-      const lista=przypisani().filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj)),uklad=zywyUklad('pulpit/'+o.id+'/'+s.konto,q.uklad??null,lista,strona>0||cel!==null)
+      const wszyscy=przypisani(),lista=wszyscy.filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj)),uklad=zywyUklad('pulpit/'+o.id+'/'+s.konto,q.uklad??null,lista,strona>0||cel!==null,12,wszyscy)
       // Wskazana osoba rozstrzyga o stronie. Gdy lista się skróciła, trener nie może dostać po cichu planu kogoś innego.
       const wskazana=cel===null?null:lista.find(x=>x.id===cel)??null,miejsca=stronaUkladu(lista,uklad,0,12).uklad
       const {stron,strona:indeks,osoby:wiersze}=stronaUkladu(lista,uklad,wskazana?Math.floor(miejsca.indexOf(cel)/12):uklad||(q.uklad??null)===null?strona:0,12)
       // Wskazana osoba zostaje na ekranie, ale jej strona w nowej kolejności nie jest dalszym ciągiem poprzedniego przeglądu.
       const utracona=!uklad&&(q.uklad??null)!==null&&(wskazana?stron>1:strona>0)?{odNowa:true}:{}
       const osoby=wiersze.map(({id,nazwa,wersja})=>({id,nazwa,wersja})),brakWskazanej=cel!==null&&!wskazana?{brakWskazanej:true}:{}
-      const a=wskazana??wiersze[0],dalej=zapamietajUklad('pulpit/'+o.id+'/'+s.konto,miejsca,Date.now(),stron===1)
+      const a=wskazana??wiersze[0],dalej=znakUkladu('pulpit/'+o.id+'/'+s.konto,miejsca,stron,indeks,12,wszyscy)
       if(!a)return {osoby,stron:lista.length?stron:0,strona:indeks,liczba:lista.length,uklad:dalej,...utracona,...brakWskazanej}
       const zakres=zakresy.get(o.id+'/'+a.id)
       const raport=zakres?trening.stan(zakres,zKalendarza(o,a),zegar()):null
