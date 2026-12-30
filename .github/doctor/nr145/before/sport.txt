@@ -1,0 +1,127 @@
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+pages 5 moved z47 50 -> 1 seen 50 50
+✔ XV-01 (1604.156262ms)
+400 m przy 8:00/km expected 3:12 actual 400 m w tempie 8:00/km to 3:12.
+400 m przy 8:00/mi expected 1:59 actual 400 m w tempie 8:00/km to 3:12.
+HTTP /v1 400 m przy 8:00/mi 400 m w tempie 8:00/km to 3:12.
+400 m przy 8:00/mile expected 1:59 actual 400 m w tempie 8:00/km to 3:12.
+400 m przy 8:00/milę expected 1:59 actual 400 m w tempie 8:00/km to 3:12.
+5000 m przy 8:00/km expected 40:00 actual 5 km w tempie 8:00/km to 40:00.
+5000 m przy 8:00/mi expected 24:51 actual 5 km w tempie 8:00/km to 40:00.
+HTTP /v1 5000 m przy 8:00/mi 5 km w tempie 8:00/km to 40:00.
+5000 m przy 8:00/mile expected 24:51 actual 5 km w tempie 8:00/km to 40:00.
+5000 m przy 8:00/milę expected 24:51 actual 5 km w tempie 8:00/km to 40:00.
+✖ XVII-03 (509.879816ms)
+400 m przy 4:59/km 400 m w tempie 4:59/km to 2:00. jakie tempo na 400 m w 1:59? 1:59 na 400 m to 4:58/km, czyli 12,1 km/h.
+400 m przy 4:60/km Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na 400 m. jakie tempo na 400 m w 1:60? 2:00 na 400 m to 5:00/km, czyli 12 km/h.
+HTTP /v1 jakie tempo na 400 m w 1:60? 2:00 na 400 m to 5:00/km, czyli 12 km/h.
+400 m przy 4:75/km Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na 400 m. jakie tempo na 400 m w 1:75? 2:15 na 400 m to 5:38/km, czyli 10,7 km/h.
+HTTP /v1 jakie tempo na 400 m w 1:75? 2:15 na 400 m to 5:38/km, czyli 10,7 km/h.
+400 m przy 4:99/km Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na 400 m. jakie tempo na 400 m w 1:99? 2:39 na 400 m to 6:38/km, czyli 9,1 km/h.
+HTTP /v1 jakie tempo na 400 m w 1:99? 2:39 na 400 m to 6:38/km, czyli 9,1 km/h.
+✖ XVII-04 (479.74691ms)
+400 expected 2:00 actual 400 m w tempie 5:00/km to 2:00.
+HTTP /v1 400 m przy 5:00/km 400 m w tempie 5:00/km to 2:00.
+1000 expected 5:00 actual 1 km w tempie 5:00/km to 5:00.
+HTTP /v1 1000 m przy 5:00/km 1 km w tempie 5:00/km to 5:00.
+1609 expected 8:03 actual 1,6 km w tempie 5:00/km to 8:03.
+HTTP /v1 1609 m przy 5:00/km 1,6 km w tempie 5:00/km to 8:03.
+4257 expected 21:17 actual 4,3 km w tempie 5:00/km to 21:17.
+HTTP /v1 4257 m przy 5:00/km 4,3 km w tempie 5:00/km to 21:17.
+5000 expected 25:00 actual 5 km w tempie 5:00/km to 25:00.
+HTTP /v1 5000 m przy 5:00/km 5 km w tempie 5:00/km to 25:00.
+✖ XVII-05 (445.232463ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3046.129142
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/xvii/gate.mjs:28:20
+✖ XVII-03 (509.879816ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'http 400 m przy 8:00/mi',
+  +   '400 m przy 8:00/mi',
+  +   '400 m przy 8:00/mile',
+  +   '400 m przy 8:00/milę',
+  +   'http 5000 m przy 8:00/mi',
+  +   '5000 m przy 8:00/mi',
+  +   '5000 m przy 8:00/mile',
+  +   '5000 m przy 8:00/milę'
+  + ]
+  - []
+
+      at file://Doctor/xvii/gate.mjs:172:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/xvii/gate.mjs:28:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/xvii/gate.mjs:28:20
+✖ XVII-04 (479.74691ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'http jakie tempo na 400 m w 1:60?',
+  +   'jakie tempo na 400 m w 1:60?',
+  +   'http jakie tempo na 400 m w 1:75?',
+  +   'jakie tempo na 400 m w 1:75?',
+  +   'http jakie tempo na 400 m w 1:99?',
+  +   'jakie tempo na 400 m w 1:99?'
+  + ]
+  - []
+
+      at file://Doctor/xvii/gate.mjs:190:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/xvii/gate.mjs:28:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/xvii/gate.mjs:28:20
+✖ XVII-05 (445.232463ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'http 1609',
+  +   1609,
+  +   'http 4257',
+  +   4257
+  + ]
+  - []
+
+      at file://Doctor/xvii/gate.mjs:204:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/xvii/gate.mjs:28:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

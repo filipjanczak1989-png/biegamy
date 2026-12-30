@@ -1,0 +1,54 @@
+{
+  "mode": "before",
+  "product": "e770292384c13fb8a69a72b2d4702ec649bf8480",
+  "tool": "e6868992c617b0327fcf01c8aab6f3db8ab0b441",
+  "status": "BLOCK",
+  "checks": {
+    "XVII-01": "BLOCK",
+    "XVII-02": "BLOCK",
+    "KEEP": "BLOCK",
+    "DUAL": "PASS",
+    "STALE-DECISION": "BLOCK",
+    "LATE": "BLOCK",
+    "LATE-RESTART": "BLOCK",
+    "WRITE": "PASS",
+    "ALARM-DATA": "PASS",
+    "XV-01": "PASS",
+    "XVII-03": "BLOCK",
+    "XVII-04": "BLOCK",
+    "XVII-05": "BLOCK",
+    "sport8": "PASS",
+    "compare8": "PASS",
+    "counters6": "PASS",
+    "undo": "BLOCK",
+    "edit": "BLOCK",
+    "date": "BLOCK",
+    "remove": "BLOCK",
+    "deletion4": "PASS",
+    "order": "BLOCK",
+    "goals14": "PASS",
+    "live14": "PASS"
+  },
+  "jobs": {
+    "alarm": {
+      "exit": 1,
+      "s": 4.568
+    },
+    "sport": {
+      "exit": 1,
+      "s": 3.333
+    },
+    "trust": {
+      "exit": 1,
+      "s": 43.381
+    },
+    "order": {
+      "exit": 1,
+      "s": 15.382
+    },
+    "rc14": {
+      "exit": 0,
+      "s": 76.219
+    }
+  }
+}

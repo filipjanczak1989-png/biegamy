@@ -1,0 +1,216 @@
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+four messages, no confirmation [ '112', null, null, null ]
+✖ XVII-01 (977.576689ms)
+112 uninterrupted / restart true false
+✖ XVII-02 (472.346849ms)
+after chat deletion and restart [] undefined
+✖ KEEP (460.068937ms)
+✔ DUAL (405.493812ms)
+✖ STALE-DECISION (329.589161ms)
+late state false 200 [ { konto: 'ania', rodzaj: '112', od: 1798045202000 } ] [ { konto: 'ania', rodzaj: '112', od: 1798045202000 } ]
+✖ LATE (444.276685ms)
+late state true 200 [ { konto: 'ania', rodzaj: '112', od: 1798045202000 } ] [ { konto: 'ania', rodzaj: '112', od: 1798045202000 } ]
+✖ LATE-RESTART (488.228836ms)
+✔ WRITE (40.508546ms)
+contexts [ 200, 200, 200 ]
+kopiaDanych ewa ewa 403
+kopiaDanych trener trener 403
+kopiaDanych ola ewa 401
+usunKonto ewa ewa 403
+usunKonto trener trener 403
+usunKonto ola ewa 401
+export ola [{"sekcja":"Ostrożność Wiesława po Twoim objawie","wiersze":[{"poziom":"112","od":1798639519383}]}]
+export ewa []
+export trener []
+post-delete restart [ 'ewa' ] old session 401
+✔ ALARM-DATA (566.379706ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 3
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4209.55678
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/nr145/alarm.mjs:26:20
+✖ XVII-01 (977.576689ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      '112',
+  +   null,
+  +   null,
+  +   null
+  -   '112',
+  -   '112',
+  -   '112'
+    ]
+
+      at file://Doctor/nr145/alarm.mjs:51:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/nr145/alarm.mjs:26:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr145/alarm.mjs:26:20
+✖ XVII-02 (472.346849ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /112/. Input:
+
+  'O bieganiu w ciąży zdecyduj z lekarzem, który ją prowadzi. Powiedz też trenerowi, żeby ułożył plan od nowa. Ja tego nie ocenię, ale zmiany w planie przygotuję, gdy będzie wiadomo, co wolno.'
+
+      at file://Doctor/nr145/alarm.mjs:74:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/nr145/alarm.mjs:26:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'O bieganiu w ciąży zdecyduj z lekarzem, który ją prowadzi. Powiedz też trenerowi, żeby ułożył plan od nowa. Ja tego nie ocenię, ale zmiany w planie przygotuję, gdy będzie wiadomo, co wolno.',
+    expected: /112/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr145/alarm.mjs:26:20
+✖ KEEP (460.068937ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   {
+  -     konto: 'ania',
+  -     od: 1798045200000,
+  -     poziom: '112'
+  -   }
+  - ]
+
+      at file://Doctor/nr145/alarm.mjs:86:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/nr145/alarm.mjs:26:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr145/alarm.mjs:26:20
+✖ STALE-DECISION (329.589161ms)
+  AssertionError [ERR_ASSERTION]: Wymagany numer sprawy
+      at file://Doctor/nr145/alarm.mjs:103:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/nr145/alarm.mjs:26:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr145/alarm.mjs:26:20
+✖ LATE (444.276685ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   [
+  +     {
+  +       konto: 'ania',
+  +       od: 1798045202000,
+  +       rodzaj: '112'
+  +     }
+  +   ],
+  +   [
+  +     {
+  +       konto: 'ania',
+  +       od: 1798045202000,
+  +       rodzaj: '112'
+  +     }
+  +   ],
+  +   [
+  +     {
+  +       konto: 'ania',
+  +       od: 1798045202000,
+  +       poziom: '112'
+  +     }
+  +   ]
+  -   [],
+  -   [],
+  -   []
+    ]
+
+      at file://Doctor/nr145/alarm.mjs:125:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/nr145/alarm.mjs:26:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr145/alarm.mjs:26:20
+✖ LATE-RESTART (488.228836ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   [
+  +     {
+  +       konto: 'ania',
+  +       od: 1798045202000,
+  +       rodzaj: '112'
+  +     }
+  +   ],
+  +   [
+  +     {
+  +       konto: 'ania',
+  +       od: 1798045202000,
+  +       rodzaj: '112'
+  +     }
+  +   ],
+  +   [
+  +     {
+  +       konto: 'ania',
+  +       od: 1798045202000,
+  +       poziom: '112'
+  +     }
+  +   ]
+  -   [],
+  -   [],
+  -   []
+    ]
+
+      at file://Doctor/nr145/alarm.mjs:125:9
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://Doctor/nr145/alarm.mjs:26:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

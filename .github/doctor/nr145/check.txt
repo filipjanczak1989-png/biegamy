@@ -1,0 +1,7 @@
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+Counter({'BLOCK': 14, 'PASS': 10})
+mapped Counter({'': 262, 'goals14': 6, 'undo': 5, 'edit': 3, 'counters6': 2, 'live14': 2, 'deletion4': 1, 'remove': 1, 'date': 1, 'order': 1, 'compare8': 1, 'XVII-01': 1, 'XVII-02': 1, 'XVII-03': 1, 'XVII-04': 1, 'XVII-05': 1})

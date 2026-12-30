@@ -1,0 +1,25 @@
+e770292384c13fb8a69a72b2d4702ec649bf8480
+{"revoke":false,"refresh":false,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":false,"action":"add"} (586.164526ms)
+{"revoke":false,"refresh":false,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":false,"action":"withdraw"} (477.671805ms)
+{"revoke":false,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"add"} (460.905487ms)
+{"revoke":false,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":false,"refresh":true,"action":"withdraw"} (551.256708ms)
+{"revoke":true,"refresh":false,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":false,"action":"add"} (451.247517ms)
+{"revoke":true,"refresh":false,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":false,"action":"withdraw"} (506.458771ms)
+{"revoke":true,"refresh":true,"action":"add","expected":4257,"actual":4257,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"add"} (451.60258ms)
+{"revoke":true,"refresh":true,"action":"withdraw","expected":0,"actual":0,"missing":0,"excess":0}
+✔ {"revoke":true,"refresh":true,"action":"withdraw"} (515.813894ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4007.037998
