@@ -1,0 +1,18 @@
+✔ XIV-01: zmiana nazwy i rodzaju bloku zostawia cele tygodni, także po ponowieniu i restarcie (866.668508ms)
+✔ XIV-01: cały blok przesuwa się razem z celami, a inna liczba kilometrów albo długość to świadoma zmiana (441.594934ms)
+✔ XIV-01: inna liczba kilometrów zastępuje cele tygodni jednym (363.014984ms)
+✔ XIV-01: ekran uprzedza, zanim zastąpi różne cele jednym (0.293347ms)
+✔ XIV-02: „bez planu” dotyczy wybranego tygodnia, a najbliższe siedem dni to osobny filtr (386.22664ms)
+✔ XIV-02: własny trening zawodnika nie jest planem od trenera, a zaplanowany odpoczynek jest (352.939035ms)
+✔ XIV-03: po cofnięciu zgody na treningi przegląd mówi o braku zgody, a nie o braku planu (388.793118ms)
+✔ XIV-03: rzeczywisty brak planu brzmi jak dotąd (333.642842ms)
+✔ XIV-03: Wiesław też odróżnia brak zgody od dnia wolnego (1.330323ms)
+✔ przegląd nie zdradza, że w Zespole jest zgłoszenie o zdrowiu (427.599944ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3799.998392

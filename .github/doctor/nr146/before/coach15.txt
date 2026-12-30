@@ -1,0 +1,15 @@
+✔ przeglądanie listy, z której ktoś wypada i do której ktoś dochodzi: każdy pokazany dokładnie raz (1.901856ms)
+✔ Zespół, kalendarz zespołu i pulpit przyjmują układ, a cudze numery niczego nie odsłaniają (682.848ms)
+✔ pulpit pokazuje wskazaną osobę po numerze, a gdy jej nie ma, mówi to zamiast podstawić inną (353.139248ms)
+✔ Wiesław liczy osoby po numerze: dwa treningi jednej osoby to jedna osoba, a dwie o tym samym imieniu to dwie (0.91891ms)
+✔ zgoda cofnięta, gdy Wiesław układa odpowiedź trenerowi: policzona odpowiedź nie wychodzi (5.55258ms)
+✔ miejsce po odświeżeniu: ta sama osoba, dziesięć minut, bez nazwisk i szukanego słowa (0.542169ms)
+✔ spóźnione wykonanie: bieg dosłany po kilku dniach zalicza swój dzień, a pominięty trening nie milczy o podobnym biegu (437.037536ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1702.608634

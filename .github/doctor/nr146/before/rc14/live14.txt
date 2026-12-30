@@ -1,0 +1,21 @@
+9ed3b0cbcf952614b4c6026b0c611b89d56666ab
+BiegaMy One ONE
+Zamknięta Beta
+Kontekst
+Organizacja syntetyczna / Trener
+Zmień kon
+przed []
+po 65.0 s ['Zgłoszenia bólu · 1'] odczyty 1
+po przeładowaniu ['Zgłoszenia bólu · 1']
+konta ['Porównanie zawodników', 'Zajęcia w studiu', 'Rozmowy', 'Zawody', 'Zgłoszenia bólu · 1', 'Konto ania', 'Konto ela', 'Kalendarz treningowy', 'Plan i wykonanie', 'Notatki i bloki', 'Starty zawodnika', 'Ból i dyskomfort', 'Profil sportowy', 'Forma i analiza', 'Dziennik treningów', 'Raport sezonu', 'Analiza serii', 'Wiadomości', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+po zmianie nazwy Baza II 26500 [30001, 0, 41002, 34997]
+RC14-UI []
+✔ Pulpit trenera, zgłoszenie bólu z drugiego konta (68232.831655ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68236.7133

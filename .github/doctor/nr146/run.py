@@ -53,9 +53,8 @@ def extras(job,sha,report):
             report['jobs'].setdefault(name,{})['error']=str(exc)
 def matrix(out,report):
     require(set(report['checks'])==set(core.KEYS+extra),'Bramki')
-    if (A/'matrix.py').is_file():
-        from matrix import build
-        build(out,report)
+    from matrix import build
+    build(out,report)
 if __name__=='__main__':
     try:sys.exit(core.run(sys.argv[1],sys.argv[2],Path(sys.argv[3]).resolve(),Path(sys.argv[4]).resolve(),sys.modules[__name__]))
     except Exception as e:

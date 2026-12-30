@@ -1,0 +1,86 @@
+{
+  "mode": "before",
+  "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "tool": "75c974bf1878546d13208f3f6f78a6d43e8b912d",
+  "status": "BLOCK",
+  "checks": {
+    "XVII-01": "PASS",
+    "XVII-02": "PASS",
+    "KEEP": "PASS",
+    "DUAL": "PASS",
+    "STALE-DECISION": "PASS",
+    "LATE": "PASS",
+    "LATE-RESTART": "PASS",
+    "WRITE": "PASS",
+    "ALARM-DATA": "PASS",
+    "XV-01": "PASS",
+    "XVII-03": "PASS",
+    "XVII-04": "PASS",
+    "XVII-05": "PASS",
+    "sport8": "PASS",
+    "compare8": "PASS",
+    "counters6": "PASS",
+    "undo": "BLOCK",
+    "edit": "BLOCK",
+    "date": "BLOCK",
+    "remove": "BLOCK",
+    "deletion4": "PASS",
+    "order": "BLOCK",
+    "goals14": "PASS",
+    "live14": "PASS",
+    "Integrator XV-05": "PASS",
+    "MEM-SCOPE": "PASS",
+    "MEM-KEEP": "PASS",
+    "MEM-DELETE": "PASS",
+    "memory": "PASS",
+    "coach14": "PASS",
+    "coach15": "PASS",
+    "safety": "PASS"
+  },
+  "jobs": {
+    "alarm": {
+      "exit": 0,
+      "s": 5.08
+    },
+    "sport": {
+      "exit": 0,
+      "s": 2.119
+    },
+    "team": {
+      "exit": 0,
+      "s": 4.481
+    },
+    "privacy": {
+      "exit": 0,
+      "s": 2.273
+    },
+    "memory": {
+      "exit": 0,
+      "s": 4.082
+    },
+    "coach14": {
+      "exit": 0,
+      "s": 3.836
+    },
+    "coach15": {
+      "exit": 0,
+      "s": 1.738
+    },
+    "safety": {
+      "exit": 0,
+      "s": 2.136
+    },
+    "trust": {
+      "exit": 1,
+      "s": 43.785
+    },
+    "rc14": {
+      "exit": 0,
+      "s": 76.424
+    },
+    "order": {
+      "exit": 1,
+      "s": 15.692
+    }
+  }
+}

@@ -1,0 +1,29 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+{
+  n: 50,
+  pages: 5,
+  originalBytes: 302,
+  handle: 16,
+  unique: 50,
+  from: 50,
+  to: 1
+}
+✔ XV-01 (1451.308454ms)
+{
+  n: 125,
+  pages: 11,
+  originalBytes: 4319,
+  handle: 16,
+  unique: 125,
+  from: 125,
+  to: 1
+}
+✔ Integrator XV-05 (2778.386255ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4233.66881

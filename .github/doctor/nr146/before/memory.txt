@@ -1,0 +1,20 @@
+✔ rozpoznanie: dziewięć rodzajów preferencji ze zwykłych zdań; pytanie, polecenie i zdanie o czymś innym preferencją nie są (7.53782ms)
+✔ zdrowie nie wchodzi do preferencji: ani ze zdania, ani z wyraźnej prośby, ani jako sama wartość, ani ręcznie, ani przez propozycję (1.462352ms)
+✔ wartość: lista rodzajów zamknięta, długość ograniczona, dni w kolejności tygodnia, styl z listy, bez znaków sterujących i znaczników (0.291064ms)
+✔ zapis: jedna wartość na rodzaj, nowa zastępuje starą; zakres osoby i organizacji; po 180 dniach zapis czeka na potwierdzenie i nie wpływa na odpowiedzi (1.189075ms)
+✔ sprzeczności z profilem: dni spoza preferowanych w planie trenera, cel bez takiego startu, jednostka dłuższa niż dostępny czas (0.839182ms)
+✔ poza rozmowę wychodzą dwie odpowiedzi: czy żartować i czy mówić krócej (794.449651ms)
+✔ prawdziwy serwer: nic nie zapisuje się bez zatwierdzenia; odrzucona i wygasła propozycja nie zostawiają zapisu; nowa wartość zastępuje starą (490.709464ms)
+✔ prawdziwy serwer: zdrowie nie trafia do pamięci żadną drogą, a odpowiedź z odmową nie zostaje w historii rozmów (361.865217ms)
+✔ prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, poprawia i usuwa; usunięta preferencja nie zostaje w propozycjach ani w odpowiedzi „co pamiętasz” (596.019866ms)
+✔ prawdziwy serwer: preferencje należą do jednej osoby. Druga zawodniczka, trener, właścicielka i brak sesji nie czytają ich ani nie zmieniają (646.506723ms)
+✔ prawdziwy serwer: personalizacja. Styl „krótko” zdejmuje hipotezy i puentę, preferowane dni dają uwagę przy zmianie planu, zapis sprzed pół roku przestaje działać (599.481733ms)
+✔ prawdziwy serwer: dane dostępne czasowo są osobną częścią pamięci. Po cofnięciu zgody obraz mówi „niedostępne”, a preferencje zostają nietknięte (323.41185ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4042.127042

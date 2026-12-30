@@ -1,0 +1,12 @@
+✔ każda sprawa zamyka się osobno: zgoda lekarza po bólu w klatce nie kończy kryzysu, a ciąża zostaje ciążą (1054.66866ms)
+✔ powrót do 1.4.4 widzi najcięższą sprawę, a alarm zapisany przez 1.4.4 przechodzi do nowego zapisu (0.757861ms)
+✔ propozycja sprzed alarmu nie wchodzi do planu, a przy alarmie nie powstaje nowa. Usunięcie i skrócenie treningu działają (480.812253ms)
+✔ drugi zamek: propozycja, która przetrwała alarm w innej organizacji albo po odtworzeniu, też nie wchodzi (335.840514ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2100.414285
