@@ -1,0 +1,77 @@
+d5eb1ea28f8f457931920e81742554c06f4506f9
+(node:86635) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"N1","kind":"partial","requests":["POST","POST","GET","POST"],"before":[0,true,0],"after":[2,2]}
+✔ N1 partial (1014.984097ms)
+OBS {"id":"N2","kind":"swapped","requests":["POST","POST"],"before":[2,false,0],"after":[2,0]}
+✖ N2 swapped (537.295536ms)
+OBS {"id":"N3","kind":"malformed","requests":["POST","POST","GET","POST"],"before":[0,true,0],"after":[2,2]}
+✔ N3 malformed (866.792655ms)
+OBS {"id":"N4","kind":"replay","requests":["POST","POST","GET","POST"],"before":[0,true,0],"after":[2,2]}
+✔ N4 replay (643.726194ms)
+OBS {"id":"N7","kind":"phantom","requests":["POST","POST"],"before":[2,false,0],"after":[2,0]}
+✖ N7 phantom (581.062324ms)
+OBS {"id":"N5","pending":0,"after":[1,1]}
+✔ N5 delayed ACK (2122.484085ms)
+OBS {"id":"N6","reversed":true,"count":2,"dates":[["2027-01-02T00:00:00","- Bieg 5km"],["2027-01-03T00:00:00","- Bieg 7km"]]}
+✔ N6 reverse a real batch after calendar commit (543.916281ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6871.045014
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/nothing/sync.mjs:45:2
+✖ N2 swapped (537.295536ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   2,
+  +   false,
+      0,
+  -   true,
+  -   0
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmp08h0c2ry/laboratorium/mobile-reliability/nothing/sync.mjs:58:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, false, 0 ],
+    expected: [ 0, true, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/nothing/sync.mjs:45:2
+✖ N7 phantom (581.062324ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   2,
+  +   false,
+      0,
+  -   true,
+  -   0
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmp08h0c2ry/laboratorium/mobile-reliability/nothing/sync.mjs:58:11)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, false, 0 ],
+    expected: [ 0, true, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

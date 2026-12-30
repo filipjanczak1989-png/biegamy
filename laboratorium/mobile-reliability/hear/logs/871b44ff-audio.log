@@ -1,0 +1,82 @@
+871b44ffbeca7209ba9b59f69a99fa7d5c2b9c6f
+✔ A1 lokalność, confidence 0/0.8, cały zapis, porzucenie (3.616142ms)
+✔ A2 powtórzony koniec TTS musi dać jedno zamknięcie (18.943945ms)
+✔ A3 spóźniony koniec po świadomym przerwaniu (0.555881ms)
+normal {
+  stan: 'czekam',
+  opis: 'Czekam na Ciebie',
+  powod: null,
+  sluchanie: true,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A4 wyjście z odczytu normal (75.096196ms)
+interrupted {
+  stan: 'wstrzymana',
+  opis: 'Rozmowa wstrzymana',
+  powod: 'lektor',
+  sluchanie: false,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A5 wyjście z odczytu interrupted (9.264583ms)
+canceled {
+  stan: 'wstrzymana',
+  opis: 'Rozmowa wstrzymana',
+  powod: 'lektor',
+  sluchanie: false,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A6 wyjście z odczytu canceled (7.980771ms)
+silent {
+  stan: 'wstrzymana',
+  opis: 'Rozmowa wstrzymana',
+  powod: 'lektor',
+  sluchanie: false,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A7 wyjście z odczytu silent (13.106772ms)
+✔ B1 STOP w trakcie sprawdzania mikrofonu (4.297512ms)
+✔ B2 STOP i późny wynik tekst (7.204372ms)
+✔ B2 STOP i późny wynik głos (7.50137ms)
+✔ B2 STOP i późny wynik przycisk (6.158258ms)
+✔ B3 echo i polecenie słuchawkowe przy obu flagach (5.457288ms)
+✖ B4 brak połączenia i ponowne wejście (14.042854ms)
+✔ B5 przerwanie odczytu ochrony nie wznawia mikrofonu (6.327895ms)
+✔ B6 błąd audio-capture wymusza porzucenie silnika nawet bez end (2.904415ms)
+✔ B7 utrata trasy podczas odczytu, wyłączenie i późny end (7.446217ms)
+✔ B8 brak potwierdzenia audio nie może otworzyć wejścia (7.648624ms)
+✔ B9 dwie frazy i powtórzenie zdarzenia pierwszej (0.624265ms)
+A8 { received: true, interruptions: 1 }
+✔ A8 instrukcja 15, echoBezpieczne i komenda (6.492083ms)
+A9 { received: true, interruptions: 1 }
+✔ A9 instrukcja 15, echoBezpieczne i komenda (6.472514ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 19
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.239215
+
+✖ failing tests:
+
+test at qa.mjs:88:1
+✖ B4 brak połączenia i ponowne wejście (14.042854ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(ear.aktywne())
+
+      at TestContext.<anonymous> (file:///tmp/tmpmsbvicdt/wieslaw-lab/one-button/qa.mjs:92:9)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

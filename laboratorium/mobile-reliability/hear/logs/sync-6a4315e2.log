@@ -1,0 +1,25 @@
+6a4315e289ae2a9e2dde44dfd549f31049bbfd1f
+(node:82651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"N1","kind":"partial","requests":["POST","POST","GET","POST","GET"],"before":[0,true,0],"after":[2,2]}
+✔ N1 partial (2396.807869ms)
+OBS {"id":"N2","kind":"swapped","requests":["POST","POST","GET","POST","GET"],"before":[0,true,0],"after":[2,2]}
+✔ N2 swapped (1042.030497ms)
+OBS {"id":"N3","kind":"malformed","requests":["POST","POST","GET","POST","GET"],"before":[0,true,0],"after":[2,2]}
+✔ N3 malformed (2115.630048ms)
+OBS {"id":"N4","kind":"replay","requests":["POST","POST","GET","POST","GET"],"before":[0,true,0],"after":[2,2]}
+✔ N4 replay (1518.676836ms)
+OBS {"id":"N7","kind":"phantom","requests":["POST","POST","GET","POST","GET"],"before":[0,true,0],"after":[2,2]}
+✔ N7 phantom (1057.127727ms)
+OBS {"id":"N5","pending":0,"after":[1,1]}
+✔ N5 delayed ACK (4592.291753ms)
+OBS {"id":"N6","reversed":true,"count":2,"dates":[["2027-01-02T00:00:00","- Bieg 5km"],["2027-01-03T00:00:00","- Bieg 7km"]]}
+✔ N6 reverse a real batch after calendar commit (467.851518ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13504.250089

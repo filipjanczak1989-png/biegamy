@@ -1,0 +1,1 @@
+{"seed":87144,"stats":{"cancel":{"total":99,"fail":0},"noEnd":{"total":79,"fail":0},"error":{"total":83,"fail":0},"normal":{"total":259,"fail":0},"double":{"total":76,"fail":0},"disconnect":{"total":103,"fail":0},"stop":{"total":100,"fail":0},"late":{"total":95,"fail":0},"stale":{"total":106,"fail":0}},"calls":1000,"failed":0,"overlap":0,"live":false,"ms":6881368}

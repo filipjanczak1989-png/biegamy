@@ -1,0 +1,2 @@
+{"phase":"reader","elapsed":26255,"answer":{"stale":true},"n":0,"events":["reader","ask@filip","reader","model","ask@filip"],"history":false,"ok":true}
+{"phase":"model","elapsed":26212,"answer":{"stale":true},"n":1,"events":["reader","model","abort","ask@filip","reader","model","ask@filip"],"history":false,"ok":true}

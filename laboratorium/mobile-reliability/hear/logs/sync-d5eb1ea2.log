@@ -1,0 +1,63 @@
+d5eb1ea28f8f457931920e81742554c06f4506f9
+(node:82056) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"N1","kind":"partial","requests":["POST","POST","GET","POST"],"before":[0,true,0],"after":[2,2]}
+✔ N1 partial (1063.51776ms)
+OBS {"id":"N2","kind":"swapped","requests":["POST","POST"],"before":[2,false,0],"after":[2,0]}
+✖ N2 swapped (1372.744326ms)
+OBS {"id":"N3","kind":"malformed","requests":["POST","POST","GET","POST"],"before":[0,true,0],"after":[2,2]}
+✔ N3 malformed (838.127922ms)
+OBS {"id":"N4","kind":"replay","requests":["POST","POST","GET","POST"],"before":[0,true,0],"after":[2,2]}
+✔ N4 replay (598.417377ms)
+OBS {"id":"N7","kind":"phantom","requests":["POST","POST"],"before":[2,false,0],"after":[2,0]}
+✖ N7 phantom (1179.151459ms)
+OBS {"id":"N5","pending":0,"after":[1,1]}
+✔ N5 delayed ACK (2485.257202ms)
+OBS {"id":"N6","reversed":true,"count":2,"dates":[["2027-01-02T00:00:00","- Bieg 5km"],["2027-01-03T00:00:00","- Bieg 7km"]]}
+✔ N6 reverse a real batch after calendar commit (626.01282ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8571.753743
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/nothing/sync.mjs:45:2
+✖ N2 swapped (1372.744326ms)
+  AssertionError [ERR_ASSERTION]: phantom acceptance without calendar writes
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///tmp/tmpmp34mk0b/laboratorium/mobile-reliability/nothing/sync.mjs:58:50)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/nothing/sync.mjs:45:2
+✖ N7 phantom (1179.151459ms)
+  AssertionError [ERR_ASSERTION]: phantom acceptance without calendar writes
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///tmp/tmpmp34mk0b/laboratorium/mobile-reliability/nothing/sync.mjs:58:50)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
