@@ -41,7 +41,7 @@ Stan na 30.12.2026. **INCOMPLETE** znaczy: nie dało się potwierdzić bez klucz
 14. **Teksty ze slotami (80)** nie mają stałego nagrania. Wymagają syntezy na urządzeniu albo składania z fragmentów, co brzmi gorzej. Do decyzji po próbie na telefonie.
 15. **Motywacja, marsz, ostatnie metry, połowa** nie są zdarzeniami kontraktu Native Run. Bez rozszerzenia kontraktu te kategorie nie zagrają.
 16. **Komunikaty priorytetu 2 czekają najwyżej 8 sekund**, potem przepadają. Wartość dobrana na oko.
-17. **Odstęp uwag o tempie** (60 sekund, rosnący do 4 minut) też jest dobrany na oko. W symulacji daje około 30 uwag na godzinę przy biegaczu, który stale faluje.
+17. **Odstęp uwag o tempie** (60 sekund, rosnący do 4 minut) też jest dobrany na oko. W symulacji daje około 17 komunikatów o tempie na godzinę (uwagi i potwierdzenia powrotu razem) przy biegaczu, który stale faluje.
 18. **Humor w biegu** ocenił tylko autor. Warianty żartobliwe padają wyłącznie przy osobowości „z humorem”.
 
 ## Ekonomia
