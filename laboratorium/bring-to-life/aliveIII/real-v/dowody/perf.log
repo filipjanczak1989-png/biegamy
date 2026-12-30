@@ -1,0 +1,9 @@
+full idle cpu 74.11
+full sec 24.26 cpu_pct_core 83.22 rssMiB_sum 633.4 645.3 heapMiB_nodes_docs_listeners_taskSec [2.38, 1237, 1, 71, 1.534735] [3.18, 1241, 1, 71, 5.704079] {'other': 18, 'blink': 5, 'mouth': 8}
+full 12 reloads [2.4, 1232, 1, 71, 0.738506]
+lite idle cpu 86.72
+lite sec 23.63 cpu_pct_core 93.4 rssMiB_sum 633.8 640.4 heapMiB_nodes_docs_listeners_taskSec [2.36, 1235, 1, 71, 0.95074] [3.24, 1239, 1, 71, 3.367456] {'mouth': 8, 'blink': 3, 'other': 4}
+lite 12 reloads [2.47, 1230, 1, 71, 0.723279]
+static idle cpu 82.76
+static sec 23.18 cpu_pct_core 86.09 rssMiB_sum 635.1 638.7 heapMiB_nodes_docs_listeners_taskSec [2.37, 1237, 1, 71, 0.843779] [3.12, 1241, 1, 71, 2.013063] {}
+static 12 reloads [2.35, 1232, 1, 71, 0.572943]

@@ -342,3 +342,10 @@ body[data-static]:not([data-pose=still]) .coach .teeth{visibility:visible}
 body[data-static] .face .cheek{opacity:.23}
 #sound label:has(select){font-weight:600}
 #sound label select{font-weight:400}
+/* Jednorazowe pochylenie przy nawiązaniu kontaktu. */
+@media(prefers-reduced-motion:no-preference){
+ body[data-motion=full]:not([data-outside])[data-pose=listen] .coach .face{animation:contact .62s ease-out}
+ @keyframes contact{0%,100%{translate:0 0}42%{translate:0 3px}}
+}
+#lipTrace{display:block;font-variant-numeric:tabular-nums}
+[data-voicing]:not([data-static]) .coach .mouth{fill:url(#lips)}

@@ -34,7 +34,7 @@ export function persona(root,liteButton){
   timer=setTimeout(()=>{
    if(!visible())return
    blink?.cancel()
-   if(!root.dataset.paused)blink=eyes.animate([{scale:'1 1'},{scale:'1 .06',offset:.42},{scale:'1 1'}],{duration:158,easing:'ease-in-out'})
+   if(!root.dataset.paused)blink=eyes.animate([{scale:'1 1'},{scale:'1 .06',offset:.42},{scale:'1 1'}],{duration:181,easing:'ease-in-out'})
    nextBlink()
   },sparse?7500+Math.random()*8000:3100+Math.random()*4550)
  }
@@ -47,13 +47,13 @@ export function persona(root,liteButton){
     gaze=pupils.map(g=>g.animate([{translate:'0px'},{translate:x+'px 0.8px',offset:.12},{translate:x+'px 0.8px',offset:.72},{translate:'0px'}],{duration:800,easing:'ease-out'}))
    }
    nextLook()
-  },1800+Math.random()*4100)
+  },root.hasAttribute("data-lite")?9200+Math.random()*5800:2200+Math.random()*4100)
  }
  function wake(){
   rest()
   if(!visible())return
   nextBlink()
-  if(!root.hasAttribute('data-lite'))nextLook()
+  nextLook()
  }
  function apply(){
   const mode=media.matches?'static':chosen||fallback

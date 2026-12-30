@@ -1,0 +1,5 @@
+listening {'starts': 1, 'mic': 0, 'spoken': 0, 'playing': False, 'seen': ['state:kasia', 'state:kasia', 'interrupt:kasia', 'revoke:kasia'], 'state': 'wstrzymana', 'face': False, 'held': False, 'reply': False, 'account': 'kasia', 'receipt': ''}
+reading {'starts': 2, 'mic': 0, 'spoken': 1, 'playing': False, 'seen': ['state:kasia', 'state:kasia', 'ask:kasia', 'state:kasia', 'interrupt:kasia', 'revoke:kasia'], 'state': 'wstrzymana', 'face': False, 'held': False, 'reply': False, 'account': 'kasia', 'receipt': ''}
+typed {'starts': 0, 'mic': 0, 'spoken': 1, 'playing': False, 'seen': ['state:kasia', 'state:kasia', 'ask:kasia', 'state:kasia', 'revoke:kasia'], 'state': 'gotowy', 'face': False, 'held': False, 'reply': False, 'account': 'kasia', 'receipt': ''}
+no-end {'starts': 0, 'mic': 0, 'spoken': 1, 'playing': False, 'seen': ['state:kasia'], 'state': 'gotowy', 'face': False, 'held': False, 'reply': False, 'account': 'kasia', 'receipt': ''}
+PASS

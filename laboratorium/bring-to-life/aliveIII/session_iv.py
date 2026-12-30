@@ -25,7 +25,7 @@ with sync_playwright() as pw:
   z=stats()
   print(mode,a,z,p.evaluate('counts'))
   assert p.evaluate("!!counts.blink")==(mode!='static')
-  assert p.evaluate("!!counts.pupil")==(mode=='full')
+  assert p.evaluate("!!counts.pupil")==(mode!='static')
   p.click('#stop');p.wait_for_timeout(250)
   before=p.evaluate('counts')
   p.clock.run_for(120000)

@@ -39,6 +39,6 @@ const app=lab({path:join(dir,test?'test.db':'synthetic.db'),engine:symulator3,so
 const server=serve(app,{extra,index:'/rozmowa.html',routes:new Map([['/memory',pamiecHttp()]])})
 server.listen(Number(process.env.WIESLAW_PORT)||0,'127.0.0.1',()=>{
  const url='http://127.0.0.1:'+server.address().port
- console.log(url,'| Alive IV · Give Him a Voice | symulator lokalny |',test?'atrapy głosu':'głos lokalny')
+ console.log(url,'| Alive V · Make Him Alive for Real | symulator lokalny |',test?'atrapy głosu':'głos lokalny')
  if(process.platform==='win32'&&process.argv.includes('--open'))spawn('explorer.exe',[url],{stdio:'ignore'})
 })

@@ -1,0 +1,34 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warsztat · RC XXVIII</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:660px;padding:5vh 5vw;background:#101115;color:#fafafa;font:1.12rem/1.5 system-ui}b,small{color:#ff994b}button{padding:.75rem 1rem;margin:.25rem .4rem .25rem 0;background:#30333c;border:none;border-radius:1rem;color:white;font:inherit;cursor:pointer}button:first-of-type{background:#ff903e;color:#17100d;font-weight:bold}button:focus-visible{outline:3px solid white}h1{line-height:1.1}section{border-top:1px solid #676973;margin:2rem 0}article{background:#21242b;border-radius:1rem;padding:1rem}footer{font-size:.87rem;color:#c3c4cb;margin-top:3rem}
+</style>
+<b>/// BiegaMy · Warsztat</b><p>Projekt interakcji · symulacja bez zapisu i wysyłki</p>
+<main tabindex="-1"></main>
+<footer>RC XXVIII · Przykładowe konta. W produkcie każda decyzja wymaga sprawdzenia aktualnych uprawnień przez serwer. Ten projekt niczego nie zabezpiecza ani nie udostępnia.</footer>
+<script>
+const states={
+ home:['Dwie decyzje','Wybierz sytuację do sprawdzenia.', ['Sesja trenera wygasła','expired'],['Dodaj zaległy bieg','run']],
+ expired:['Sesja wygasła','Treść szkicu jest ukryta. Nie wiemy, czy ostatni zapis się udał. Wróć na to samo konto i sprawdź wersję planu.', ['To samo konto i dostęp','restore'],['Inne konto lub brak dostępu','deny'],['Plan zmieniony w międzyczasie','diff']],
+ deny:['Szkic niedostępny','Nie można wyświetlić treści dla tego konta. Sprawdź konto i klub.', ['Wróć do logowania','expired']],
+ restore:['Przywrócić szkic?','Klub BiegaMy · trener Piotr · Ela · 14 lipca. Wersja na serwerze bez zmian. Szkic z 07:42 pozostaje niewysłany.', ['Wróć do edycji','edit'],['Zostaw ukryty','expired']],
+ diff:['Plan się zmienił','Ela · 14 lipca. Na serwerze jest już 6 km. W szkicu masz 5 km. Wybierz, od której wersji zaczniesz edycję. Nie nadpisz planu.', ['Otwórz aktualny plan','fresh'],['Otwórz kopię szkicu','edit']],
+ fresh:['Plan · 6 km','Wrócisz do tego samego dnia, zawodniczki i filtrów. Bez automatycznej publikacji.'],
+ edit:['Szkic · 5 km','Ela · 14 lipca · grupa poranna. Przywrócony do edycji. Publikacja wymaga osobnego zatwierdzenia.'],
+ run:['Bieg sprzed zgody','Bieg z 7 lipca dodajesz 11 lipca. Zgoda dla trenerki Toli obowiązuje od 10 lipca. Sprawdź odbiorcę, zanim zapiszesz.', ['Zachowaj dla siebie','private'],['Sprawdź zakres dla Toli','preview'],['Anuluj','home']],
+ private:['Tylko w moim dzienniku','Projekt wymaga potwierdzenia prywatnego zapisu przez serwer. Jeśli opcja jest niedostępna, pozostaw szkic bez zapisu.'],
+ preview:['Jeden bieg dla Toli','Tola · klub BiegaMy. Tylko 7 lipca, bieg, 5 km, 26:00. Bez trasy, tętna, bólu, zdjęć i notatek. Pozostałe wpisy bez zmian.', ['Wróć bez wysyłania','run'],['Udostępnij ten bieg Toli','sim'],['Zgoda wygasła','blocked']],
+ blocked:['Nie udostępniono','Dostęp się zmienił. Sprawdź aktualnego trenera. Nie wysyłaj automatycznie do następcy.', ['Wróć do wpisu','run']],
+ sim:['Decyzja w symulacji','W aplikacji poczekaj na potwierdzenie odbiorcy i zakresu przez serwer. Nie ponawiaj przy braku odpowiedzi bez sprawdzenia stanu.']
+}
+function openState(id){
+ const [title,copy,...actions]=states[id],main=document.querySelector('main')
+ main.innerHTML='<h1>'+title+'</h1><article>'+copy+'</article><section></section>'
+ if(id!=='home')actions.push(['Wróć do scenariuszy','home'])
+ for(const [text,next] of actions){
+ const button=document.createElement('button')
+ button.textContent=text;button.onclick=()=>openState(next);main.querySelector('section').append(button)}
+ main.focus()
+}
+openState('home')
+</script></html>

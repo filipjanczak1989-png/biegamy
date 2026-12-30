@@ -31,7 +31,7 @@ const help={
  'inna-karta':'Mikrofon działa w innej karcie. Zakończ tam rozmowę albo napisz.',
  tryb:'W tym trybie mikrofon pozostaje wyłączony.',
  uniewazniona:'Pominięto poprzednią odpowiedź. Możesz zapytać ponownie.',
- zgoda:'Zgoda cofnięta. Możesz dalej rozmawiać lokalnie.',
+ zgoda:'Zgoda cofnięta. Aby znów rozmawiać lokalnie, naciśnij „Porozmawiaj”.',
  polaczenie:'Połączenie przerwane. Sprawdź połączenie z aplikacją i spróbuj ponownie.',
  odmowa:'Zezwól na mikrofon w ustawieniach strony albo napisz.',
  mikrofon:'Sprawdź mikrofon. Możesz też napisać.',
@@ -117,10 +117,11 @@ function render(){
  el('outside').disabled=tryb!=='rozmowa'
  el('sampleResult').hidden=blocked||busy||listening||pending||extraRead
  el('account').disabled=stopped
- el('settings').hidden=busy||listening||pending||!!extraRead
+ el('settings').hidden=false
+ el('phones').closest('label').hidden=busy||listening||pending||!!extraRead
  el('audioTools').hidden=blocked||busy||listening||pending||!!extraRead
  el('preview').hidden=held||stopped
- el('withdraw').hidden=blocked||!el('consent').checked||!el('settings').hidden
+ el('withdraw').hidden=blocked||!el('consent').checked||!(busy||listening||pending||extraRead)
  speaker()
  el('consent').disabled=held||stopped
  el('hint').textContent=held||stopped?'':notice||help[powod]||(test?'Próba głosu · bez sprzętu':'')
@@ -213,6 +214,7 @@ el('return').onclick=async()=>{
  location.reload()
 }
 function resetAudio(){
+ if(pending){pending=false;turnId++;link.przerwij()}
  controller.uniewaznij()
  ucho.ustawEcho?.(false)
  el('phones').checked=false
@@ -260,7 +262,7 @@ function speaker(){
  const name=usta.nazwa?.()||el('voices').value
  const message=test?'Próba bez sprzętu':failure||(!usta.dostepne()?'Brak polskiego głosu · odpowiedzi na ekranie':
  !audioSettings().volume?'Lektor wyciszony · głośność 0%':
- playback==='speaking'?'Mówi '+name:playback==='paused'?'Lektor wstrzymany':
+ playback==='lost'?'Brak sygnału od lektora. Możesz przerwać odczyt.':playback==='speaking'?'Mówi '+name:playback==='paused'?'Lektor wstrzymany':
  playback==='waiting'?'Czekam na lektora. Jeśli nadal jest cicho, przerwij i sprawdź wybrany głos.':
  silent?'Wiesław czeka w ciszy':current.tryb==='pisze'?'Odczyt po pisaniu wyłączony':'Lektor gotowy')
  if(el('speaker').textContent!==message)el('speaker').textContent=message

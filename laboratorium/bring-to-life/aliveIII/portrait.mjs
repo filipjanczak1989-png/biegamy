@@ -1,6 +1,6 @@
 // Utrzymujemy wspólną geometrię. Osobne łuki brwi pozwalają na asymetrię.
 export function refine(svg){
- return svg.replace('<g class="face">',`<g class="kit" stroke-linecap="round" fill="none">
+ return svg.replace('<g class="face">',`<defs><linearGradient id="lips" x2="0" y2="1"><stop stop-color="#4f1d20"/><stop offset=".76" stop-color="#69242a"/><stop offset=".8" stop-color="#ca5e58"/></linearGradient></defs><g class="kit" stroke-linecap="round" fill="none">
  <g class="morning">
   <path d="M56 423L69 382 111 361M351 380L366 426" stroke="#88acb9" stroke-width="3"/>
   <path d="M88 406l16-22h8l-16 22zm13 0 16-22h8l-16 22z" fill="#ff862e"/>
