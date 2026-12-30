@@ -214,10 +214,22 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        return {text:sport?out.tresc+' '+answer.text:answer.text,evidence,source:engine.live?'Haiku':'symulacja'}
      }finally{busy=false}
    }
+   // Potwierdzenie doręczenia (tylko gdy klient o nie prosi polem receipts): odpowiedź, której klient nie potwierdził, nie zostaje w rozmowie.
+   // Wygasa przy następnej turze i przy zamknięciu rozmowy. Alarm, STOP i wpisy pamięci z własnych słów rozmówcy od tego nie zależą.
+   let niedoreczona=0,numer=0
+   const wygas=()=>{if(!niedoreczona)return;niedoreczona=0;if(dusza)dusza.cofnijTure();else history=history.slice(0,-1)}
+   const zDoreczeniem=wykonaj=>async q=>{
+     wygas()
+     const r=await wykonaj(q)
+     if(q?.receipts!==true||!r||r.stale||r.held||r.stop)return r
+     niedoreczona=++numer
+     return {...r,receipt:niedoreczona}
+   }
    const room={state,stop,forget,tool,
-     run:dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run,
+     run:zDoreczeniem(dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run),
+     ack(nr){if(nr===niedoreczona)niedoreczona=0;return niedoreczona===0},
      cancel:dusza?zamykanie=>{cancel();if(zamykanie!==true)dusza.przerwano()}:cancel,
-     memory:dusza?.pamiec??null,finish:()=>dusza?.zamknij()??null,
+     memory:dusza?.pamiec??null,finish:()=>{wygas();return dusza?.zamknij()??null},
      revoke(){cancel();history=[];summary={};dusza?.cofnietoZgode()},
      alert(){raise('112');stop();history=[];summary={}},
      // Jedyna droga, która zamyka alarm: świadome potwierdzenie alarmu o tym numerze, pełnym zdaniem z listy. Ten sam kształt co czeslawWyjasnij w One.

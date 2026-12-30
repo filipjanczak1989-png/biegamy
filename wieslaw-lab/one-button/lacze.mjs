@@ -23,11 +23,14 @@ export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>naviga
     catch(err){if(e!==epoka||kto!==konto)return {stale:true};throw err}
     if(e!==epoka||kto!==konto)return {stale:true}
     naStan(o.state,kto)
+    // Odpowiedź przeszła kontrolę epoki, więc trafi na ekran i do lektora: potwierdzenie doręczenia idzie od razu, osobnym lekkim żądaniem.
+    // Odpowiedź unieważniona (STOP, zmiana konta, cofnięta zgoda, brak sieci) potwierdzenia nie dostaje i serwer usunie ją z rozmowy.
+    if(Number.isInteger(o.answer?.receipt))wyslij(kto,'state',{ack:o.answer.receipt}).catch(()=>{})
     return o.answer??{}
   }
   return Object.freeze({
     konto:()=>konto,zgoda:()=>zgoda,zaleglyStop:()=>zaleglyStop,
-    pytaj:(text,o={})=>tura('ask',{text,...o}),
+    pytaj:(text,o={})=>tura('ask',{text,receipts:true,...o}),
     stan:()=>tura('state'),
     wyslij:(action,dane)=>tura(action,dane),
     // Przerwanie odpowiedzi: dotyczy tury tego konta, które ją zaczęło. Nie unieważnia następnych.

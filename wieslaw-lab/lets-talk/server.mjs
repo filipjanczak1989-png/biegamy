@@ -32,8 +32,10 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
-     const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam}=dane
+     const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam,ack,receipts}=dane
      const room=app.open(account)
+     // Klient potwierdza, że poprzednią odpowiedź pokazał albo odczytał. Bez potwierdzenia tamta wymiana wygaśnie przy następnej turze.
+     if(Number.isInteger(ack))room.ack?.(ack)
      if(req.url!=='/turn'){
        const wynik=await routes.get(req.url)(dane,app)
        res.setHeader('content-type','application/json')
@@ -57,7 +59,7 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
          const porzuc=()=>{if(trwa&&kolejne.get(account)===nr){trwa=false;room.cancel()}}
          const zegar=setTimeout(porzuc,limit),zerwane=()=>{if(!res.writableEnded)porzuc()}
          res.on('close',zerwane)
-         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true})}
+         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true,receipts:receipts===true})}
          finally{trwa=false;clearTimeout(zegar);res.off('close',zerwane)}
          break
        }

@@ -386,3 +386,19 @@ test('serwer: zerwane połączenie i limit serwera unieważniają turę; nie tra
   assert.equal((await nowa).answer.text,'Odpowiedź modelu.')
   assert.doesNotMatch(JSON.stringify(bodies[3]),/ZNACZNIK/)
 })
+test('potwierdzenie doręczenia: odpowiedź bez potwierdzenia klienta wygasa przy następnej turze i przy zamknięciu rozmowy; potwierdzona zostaje; bez pola receipts nic się nie zmienia; konta są osobne',async()=>{
+  const {dusza}=await import('../dusza/umysl.mjs')
+  const ciala=[],engine={model:'claude-haiku-5-5',live:false,ask:async b=>{ciala.push(b);return {text:'No i dobrze.',cost:0}}}
+  const a=lab({engine,soul:dusza()}),f=a.open('filip'),k=a.open('kasia')
+  const w=()=>JSON.stringify(ciala.at(-1).messages)
+  let r=await f.run({text:'Na spacerze widziałem ptaka ZNAK-A.',consent:true,receipts:true});assert.equal(r.receipt,1)
+  await k.run({text:'U mnie wszystko po staremu ZNAK-K.',consent:true,receipts:true})
+  r=await f.run({text:'Druga rzecz ZNAK-B.',consent:true,receipts:true});assert.doesNotMatch(w(),/ZNAK-A/);assert.equal(r.receipt,2)
+  assert.equal(f.ack(1),false);assert.equal(f.ack(2),true)
+  r=await f.run({text:'Trzecia rzecz ZNAK-C.',consent:true});assert.match(w(),/ZNAK-B/);assert.equal(r.receipt,undefined)
+  await f.run({text:'Czwarta rzecz ZNAK-D.',consent:true});assert.match(w(),/ZNAK-C/)
+  await k.run({text:'A u ciebie?',consent:true});assert.doesNotMatch(w(),/ZNAK-K/);assert.doesNotMatch(w(),/ZNAK-[ABCD]/)
+  // Ochrona nie czeka na potwierdzenie doręczenia.
+  r=await f.run({text:'Mam silny ból w klatce piersiowej',consent:true,receipts:true});assert.equal(r.held,true);assert.equal(r.receipt,undefined);assert.equal(f.state().held,true)
+  a.close()
+})

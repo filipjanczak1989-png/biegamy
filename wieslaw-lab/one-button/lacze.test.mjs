@@ -73,3 +73,15 @@ test('utrata sieci: STOP lokalny jest jawnie niepotwierdzony, tura w drodze prze
   // STOP z siecią: potwierdzony.
   assert.equal((await s.l.stop()).potwierdzony,true)
 })
+test('potwierdzenie doręczenia: pytanie prosi o nie, przyjęta odpowiedź jest potwierdzana od razu, unieważniona nigdy',async()=>{
+  const wyslane=[];let odp={answer:{text:'A',receipt:7},state:{held:false}},brama=null
+  const pobierz=async(url,o)=>{const b=JSON.parse(o.body);wyslane.push(b);if(b.action==='ask'&&brama)await brama;return {ok:true,json:async()=>b.action==='ask'?odp:{state:{held:false}}}}
+  const l=lacze({token:'t',konto:'filip',pobierz,online:()=>true,naStan(){},naLacze(){}})
+  await l.ustawZgode(true);wyslane.length=0
+  await l.pytaj('Cześć');await new Promise(r=>setTimeout(r,5))
+  assert.equal(wyslane[0].receipts,true);assert.deepEqual(wyslane.filter(x=>x.ack).map(x=>[x.action,x.ack,x.account]),[['state',7,'filip']])
+  let pusc;brama=new Promise(r=>pusc=r);odp={answer:{text:'B',receipt:8},state:{held:false}}
+  const p=l.pytaj('Druga');await new Promise(r=>setTimeout(r,5));l.ustawZgode(false);pusc()
+  assert.deepEqual(await p,{stale:true});await new Promise(r=>setTimeout(r,5))
+  assert.equal(wyslane.some(x=>x.ack===8),false)
+})

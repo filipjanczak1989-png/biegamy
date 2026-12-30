@@ -371,10 +371,12 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     }
     // Przerwana odpowiedź nie liczy się jako usłyszana w całości (RC XXI).
     function oznaczPrzerwana(){const o=sesja.tury.at(-1);if(o?.kto==='wieslaw'&&now()-o.czas<120000&&!o.przerwana){o.przerwana=true;o.tekst+=' [rozmówca przerwał tę odpowiedź i mógł nie usłyszeć całości]';utrwalKonto()}}
+    // Wymiana, której rozmówca nie zobaczył ani nie usłyszał (brak potwierdzenia doręczenia), znika z rozmowy. Skróty starszych tur zostają.
+    function cofnijTure(){const o=sesja.tury.at(-1),ty=sesja.tury.at(-2);if(o?.kto!=='wieslaw'||ty?.kto!=='ty')return false;sesja.tury.length-=2;licznikTur=Math.max(0,licznikTur-1);utrwalKonto();return true}
     const udostepnij=(id,tak)=>{const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.lokalne=tak!==true;utrwal(w);return true}
     // Czy poprzednia odpowiedź (najwyżej sprzed 10 minut) niosła dane One: wtedy „dlaczego akurat to?” dotyczy treningu.
     const ostatniaZOne=()=>{const t=sesja.tury.at(-1);return t&&t.kto==='wieslaw'&&t.zakres?.includes('sport')&&now()-t.czas<600000?t.tekst:null}
-    const api=Object.freeze({konto,ostatniaZOne,oznaczPrzerwana,podmien,udostepnij,wszystkoDoKosza,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
+    const api=Object.freeze({konto,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
       rodzajPolecenia:t=>rodzajPolecenia(t,now()),zapomnijRozmowe(){sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w);utrwalKonto()},
       sesja:()=>({id:sesja.id,wymian:sesja.tury.length/2,od:sesja.od,tury:sesja.tury.map(x=>({...x}))}),ile:()=>wpisy.filter(w=>w.stan==='aktywne').length,eksport:()=>JSON.parse(JSON.stringify({konto,zgody:stan.zgody,wpisy:wpisy.map(({s,...d})=>d)}))})
     konta.set(konto,api)
