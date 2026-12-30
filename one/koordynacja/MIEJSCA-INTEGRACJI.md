@@ -20,6 +20,7 @@ Gałąź `claude-cloud/maps-and-sports-intelligence`. Zakres: mapy GPS i analiza
 | Czas, ruch i tempo | `one/rodzaje.mjs`: `zmierzonyRuch`, `pomiarTempa`, `tempoOkresu`, `podstawaSpokojnych` | te same reguły i nazwa podstawy przy każdej liczbie. Własnej definicji tempa nie ma |
 | Dane dla Wiesława | `one/kontrakt-wieslawa.mjs`, `daneOTempie`, wersja 3 | nowe pole to propozycja wersji 4: wartość, jednostka, podstawa, okres, liczba biegów, powód braku |
 | Intervals.icu | `one/convergence/intervals.mjs`, próbny serwer `intervals-probny.mjs` | opis brakujących pól i testy na próbnym serwerze. Działającej integracji nie zmieniamy |
+| Mapa biegu w telefonie | od bazy 4 polecenie mostu `przebieg {sesja}` oddaje `{strefa, zdarzenia, komunikaty}`. `zdarzenia` to dziennik native-run-v1, dokładnie wejście `zNativeRun(zdarzenia,{silnik})` z `one/mapy/zrodla.mjs` (eddef4a5) | moduł jako zasób aplikacji. Ekran nie ma sieci, więc mapa jest bez podkładu, a trasa nie wychodzi z telefonu |
 | Bieg z telefonu | most `most-1`, polecenie `trening`, kontrakt Native Run v1 | `szczegoly.jakosc.ocena` idzie razem z dystansem. Analiza nie traktuje „słabej” jak „pełnej” |
 | Replay | nic | czysta funkcja: przebieg na klatki. Bez ekranu |
 
@@ -44,6 +45,17 @@ Gałąź `claude-cloud/wieslaw-intelligence`. Widziany checkpoint: `0315862b`, k
 | Wymowa | `one/wymowa.mjs`, jedyne miejsce | nowe przypadki do `wymowa-przyklady.json` i poprawki reguł |
 | Voice Pack PL | `KONTRAKT-GLOSU.md`, `one/glos.mjs`, `one/glos-lokalny/` | za istniejącym kontraktem głosu. Licencja głosu, rozmiar i suma pliku w opisie. Drugi adapter głosu nie wraca |
 | Głos w biegu | `Teksty.kt`, `Glos.kt` na `codex/native-run-integration` | sam zestaw zdań z kodami komunikatów kontraktu Native Run. Kotlina nie zmienia. W biegu nie ma modelu ani sieci |
+
+Opowieść po biegu (`narracjaReplay` z `wieslaw-lab/przyszlosc/interfejsy.mjs`): polecenie mostu `przebieg` oddaje `komunikaty` jako `{t, a, kod, dane}`, z `t` w milisekundach. Nazwy różnią się od tych w laboratorium:
+
+| Kod silnika | Nazwa w `narracjaReplay` |
+|---|---|
+| `odcinek` z rodzajem `praca` | `poczatek-interwalu` |
+| `za-szybko`, `za-wolno`, `w-tempie` | `powyzej-celu`, `ponizej-celu`, `w-celu` |
+| `brak-sygnalu`, `sygnal-wrocil` | `utrata-gps`, `powrot-gps` |
+| `kilometr`, `pauza`, `wznowienie`, `koniec-planu`, `koniec` | bez zmian |
+
+Kody są częścią kontraktu native-run-v1 i ich nie zmieniam. Tłumaczenie należy do modułu Cloud III. Zdania w biegu są w jednym pliku `Teksty.kt`: Cloud III przysyła zestaw zdań z kodami, a ja go wstawiam.
 
 **Co musi być prawdą przy włączeniu:**
 
