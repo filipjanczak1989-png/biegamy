@@ -49,6 +49,9 @@ function okno(tytul,html,zamknij='Wróć'){
 const zamknijOkno=()=>{if(dialog.open)dialog.close();dialog.replaceChildren()}
 const wynikPolecenia=r=>{if(!r.ok)okno('Nie udało się',"<p>"+e(POWOD[r.powod]??'Telefon odmówił ('+r.powod+').')+'</p>');return r.ok}
 
+// Po odłączeniu słuchawek głos milczy, choć jest włączony. Jedno dotknięcie ma go wtedy przywrócić, a nie wyłączyć.
+const glosDziala=g=>!!g?.wlaczony&&g.stan!=='sluchawki-odlaczone'
+const glosNapis=g=>!g?.wlaczony?'Głos wyłączony':g.stan==='sluchawki-odlaczone'?'Włącz głos':g.stan==='brak-polskiego-glosu'?'Brak głosu':'Głos włączony'
 function widokStart(r){
   const t=TRENINGI[wybor],glos=r.glos??{}
   szkielet('start|'+wybor+'|'+!!glos.wlaczony+'|'+(r.blad??''),()=>
@@ -72,7 +75,7 @@ const CEL={szybciej:'Szybciej niż w planie. Zwolnij trochę.',wolniej:'Wolniej 
 function widokTrwa(r){
   const s=r.stan,x=s.szczegoly,o=x.odcinek,pauza=s.stan==='pauza',lista=karta===2?s.kilometry.length+'.'+s.odcinki.length+'.'+s.okrazenia.length:''
   const rodzaj=r.opis?.rodzaj??'',plan=r.opis?.plan
-  szkielet(['trwa',s.stan,karta,blokada,o?.nr??(x.planWykonany?'koniec':''),lista,!!r.glos?.wlaczony,!!s.przerwy.length].join('|'),()=>
+  szkielet(['trwa',s.stan,karta,blokada,o?.nr??(x.planWykonany?'koniec':''),lista,glosNapis(r.glos),!!s.przerwy.length].join('|'),()=>
     '<section class="stage"><div class="row"><h1>'+(pauza?'Pauza':o?e(ODCINEK[o.rodzaj]):x.planWykonany?'Plan zrobiony':e(rodzaj||'Trening'))+'</h1>'+(blokada||pauza?'':b('blokuj',ikona('klodka')+' Blokuj','link'))+'</div>'+
       (plan?'<div class="track" aria-hidden="true">'+plan.odcinki.map((c,i)=>'<i class="d'+waga(c)+' '+(o?i<o.nr-1?'done':i===o.nr-1?'current':'':'done')+'"></i>').join('')+'</div>':'')+
       (o?'<div><strong>'+pole('zostalo')+'</strong></div><div class="sub">Odcinek '+o.nr+' z '+o.ile+(o.nastepny?'. Dalej: '+e(ODCINEK[o.nastepny.rodzaj].toLowerCase())+', '+ile(o.nastepny):'. Ostatni')+'</div>':x.planWykonany?'<div class="sub">Pomiar trwa, dopóki go nie zakończysz.</div>':'')+
@@ -82,7 +85,7 @@ function widokTrwa(r){
       para('srednie','Średnie · min/km','ruchu','W ruchu · min/km')+para('postoje','Postoje','caly','Od startu')+'<div class="sub">'+pole('jakosc')+'</div>',
       '<div class="przewijaj">'+tabele(s)+'</div>'][karta]+'</section>'+
     '<footer>'+(blokada?b('odblokuj','Odblokuj','cta'):'<nav aria-label="Widok treningu">'+['Tempo','Dane','Odcinki'].map((t,i)=>b('karta'+i,t,'','aria-pressed="'+(i===karta)+'"')).join('')+'</nav><div class="dock">'+
-      (pauza?b('wznow',ikona('start')+'Wznów','cta')+b('zakoncz','Zakończ'):b('pauza',ikona('pauza')+'Pauza','cta')+b('okrazenie',ikona('okrazenie')+'Okrążenie'))+b('glos',ikona('glos')+(r.glos?.wlaczony?'Głos włączony':'Głos wyłączony'),'','aria-pressed="'+!!r.glos?.wlaczony+'"')+'</div>'+
+      (pauza?b('wznow',ikona('start')+'Wznów','cta')+b('zakoncz','Zakończ'):b('pauza',ikona('pauza')+'Pauza','cta')+b('okrazenie',ikona('okrazenie')+'Okrążenie'))+b('glos',ikona('glos')+glosNapis(r.glos),'','aria-pressed="'+glosDziala(r.glos)+'"')+'</div>'+
       (pauza?'':b('zakoncz','Zakończ trening','link full')))+'</footer>')
   const j=x.jakosc
   wpisz({zostalo:o?'Zostało '+(o.zostaloM!=null?(o.zostaloM>=1000?liczba(o.zostaloM/1000,1)+' km':Math.ceil(o.zostaloM/10)*10+' m'):zegar(Math.ceil((o.zostaloMs??0)/1000)*1000)):'',
@@ -145,7 +148,7 @@ const CZYNNOSCI={
   start:()=>{const t=TRENINGI[wybor];wynikPolecenia(wyslij('start',{rodzaj:t.nazwa,plan:t.plan}))},
   plan:()=>{const t=TRENINGI[wybor];okno(e(t.skrot),tabela(['Odcinek','Ile','Tempo'],t.plan.odcinki.map(o=>[ODCINEK[o.rodzaj],ile(o),o.tempo?tempo(o.tempo[0])+'–'+tempo(o.tempo[1]):'dowolne'])))},
   pauza:()=>wynikPolecenia(wyslij('pauza'))&&oglos('Pauza'),wznow:()=>wynikPolecenia(wyslij('wznow'))&&oglos('Pomiar trwa'),okrazenie:()=>wynikPolecenia(wyslij('okrazenie'))&&oglos('Okrążenie zapisane'),
-  glos:()=>wynikPolecenia(wyslij('glos',{wlaczony:!wyslij('stan').glos?.wlaczony})),
+  glos:()=>wynikPolecenia(wyslij('glos',{wlaczony:!glosDziala(wyslij('stan').glos)})),
   zakoncz:()=>okno('Zakończyć trening?','<p>Wynik zostanie zapisany w tym telefonie.</p>'+b('takZakoncz','Tak, zakończ trening','cta'),'Wróć do treningu'),takZakoncz:()=>wynikPolecenia(wyslij('zakoncz')),
   blokuj:()=>{blokada=true},odblokuj:()=>okno('Odblokować ekran?',b('takOdblokuj','Tak, odblokuj','cta'),'Zostaw blokadę'),takOdblokuj:()=>{blokada=false},
   wznowPrzerwana:()=>wynikPolecenia(wyslij('wznowPrzerwana',{sesja:otwarty.sesja})),

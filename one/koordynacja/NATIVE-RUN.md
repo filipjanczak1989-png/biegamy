@@ -9,7 +9,7 @@ Projekt laboratoryjny zatwierdzony przez Dyrektora 29.12.2026. Prowadzi i integr
 | Co | Gdzie |
 |---|---|
 | Gałąź integracyjna, pisze tylko Klaudiusz I | `codex/native-run-integration` |
-| Zamrożone bazy | `wydanie/native-run-baza-1` (`120ad29b`), `wydanie/native-run-baza-2` |
+| Zamrożone bazy | `wydanie/native-run-baza-1` (`120ad29b`), `wydanie/native-run-baza-2` (`85ff727d`), `wydanie/native-run-baza-3` |
 | Kod projektu | `native-run/`, osobno od `one/` |
 | Kontrakt | `native-run/kontrakt/native-run-v1.md` |
 | Wektory i porównanie silnika | `native-run/kontrakt/wektory.mjs`, `sprawdz.mjs` |
@@ -67,10 +67,10 @@ Każdy pracuje na własnej gałęzi z zamrożonej bazy i zmienia tylko swój kat
 | Zadanie | Kto | Wolno zmieniać | Zaczyna od | Gałąź |
 |---|---|---|---|---|
 | NR-00 | Klaudiusz I | kontrakt, integracja, `native-run/kontrakt/`, pliki budowy, workflow | | `codex/native-run-integration` |
-| NR-01 | Klaudiusz Cloud | `native-run/wzorzec/` od razu, `native-run/android/silnik/` od bazy 2 | baza 1 | `claude-cloud/native-run-matematyka` |
-| NR-02 | Astra Cloud I | `native-run/dane/` | baza 1 | `astra-cloud-i/native-run-dane` |
-| NR-03 | Astra Cloud II | `native-run/ekran/` | baza 1 | `astra-cloud-ii/native-run-ekran` |
-| NR-04 | Astra Cloud III | `native-run/android/app/`, `native-run/android/dziennik/` | baza 2 | `astra-cloud-iii/native-run-usluga` |
+| NR-01 | Klaudiusz Cloud | `native-run/wzorzec/` od razu, `native-run/android/silnik/` od bazy 2 | baza 1 | `claude-cloud/NR-01-running-engine` |
+| NR-02 | Astra Cloud I | `native-run/dane/` | baza 1 | `astra-cloud-i/NR-02-every-meter-survives` |
+| NR-03 | Astra Cloud II | `native-run/ekran/` | baza 1 | `astra-cloud-ii/NR-03-run-with-me` |
+| NR-04 | Astra Cloud III | `native-run/android/app/`, `native-run/android/dziennik/` | baza 2 | `astra-cloud-iii/NR-04-keep-running` |
 | NR-05 | Astra Cloud IV, Janusz | `native-run/odbior/` | baza 1, werdykt dla nominowanej bazy | `codex/janusz-native-run` |
 | NR-06 | Astra Lokalna | `native-run/stanowisko/` | baza 1, urządzenie po zgodzie | `codex/local-native-run` |
 | NR-07 | Wicedyrektor | `native-run/audyt/` albo raport | dowolna baza | |
@@ -121,47 +121,68 @@ Emulator potwierdza kod i cykl życia. Nie zastępuje żadnego z tych punktów.
 - zapis tras w One i tekst zgody dla zawodnika,
 - podpis wydania i Google Play.
 
+## Integracja dostaw, 30.12.2026
+
+Polecenie Dyrektora i Wicedyrektora z 30.12.2026, 00:21: zielone światło na integrację laboratoryjną. Odbiór fizyczny pozostaje otwarty.
+
+| Dostawa | Rewizja | Co weszło do aplikacji | Co nie weszło i dlaczego |
+|---|---|---|---|
+| NR-01 Klaudiusz Cloud | silnik `375a3e88`, dokumentacja `75f29d39` | cały silnik, przepisany do Kotlina krok po kroku, z tymi samymi stałymi i filtrem głosu | czujniki tętna i kadencji: kontrakt v1 nie ma takiego zdarzenia |
+| NR-02 Astra Cloud I | `2cea32c2` | rozpoznanie nowszej wersji dziennika (NR02-03), uszkodzenie odróżnione od ucięcia (NR02-04), zatrzymanie przy braku miejsca | NR02-01 i NR02-02 dotyczą portu One i synchronizacji, czyli etapu B |
+| NR-03 Astra Cloud II | `2ac6645b` | styl, układ, blokada, motywy, potwierdzenia. Ekran `native-run/aplikacja/` na prawdziwym moście | mapa, tętno, kroki, rozmowa, karta do udostępnienia: były atrapami, a aplikacja nie pokazuje zmyślonych danych |
+| NR-04 Astra Cloud III | `6883bd87` | kolejka głosu z terminem ważności, cisza po odłączeniu słuchawek, przerwanie przy telefonie, dopuszczone pliki kroju i zdjęcia, skrócona treść na zablokowanym ekranie | druga baza SQLite z szyfrowaniem: dziennik ma być jeden. Szyfrowanie wraca jako decyzja przed etapem B |
+| NR-06 Astra Lokalna | `816fb869` | kontrola statyczna paczki biegnie w budowie, liczniki do karty odbioru są na ekranie wyniku | |
+
+NR-05 i NR-07 nie mają gałęzi. Wynik odbioru Wicedyrektora z polecenia: wektory 16/16, egzamin podstawowy 23/23, tajny 27/27, Ghost Runner A i B po 19/19, dodatkowe próby GPS 99/100. Setna próba to 8,29 m dryfu przy limicie 8 m, z prawidłowo ograniczoną oceną jakości. **Ten odbiór dotyczył wzorca w JavaScript.** Pakietów egzaminu nie mamy w repozytorium, więc na silniku w Kotlinie nikt ich jeszcze nie uruchomił. Narzędzie do tego jest gotowe: `native-run/zgodnosc/egzamin-rc11.mjs`.
+
+### Dowód zgodności Kotlina ze wzorcem
+
+`native-run/zgodnosc/porownaj.mjs` porównuje każde pole stanu, szczegółów i komunikatów. Dopuszcza 2 cm, 1 ms i 0,1 s/km, czyli samo zaokrąglenie.
+
+| Zbiór | Zgodnych |
+|---|---|
+| Wektory i scenariusze NR-01 | 179/179 |
+| Te same dzienniki, urwane w losowym miejscu | 537/537 |
+| Losowe strumienie zdarzeń | 3000/3000 |
+| Losowi biegacze z postojami, pauzami, lukami i dryfem | 1200/1200 |
+| Egzamin sportowy NR-01 liczony przez Kotlina | 148/148 scenariuszy, 1177/1177 warunków |
+
+Pięć scenariuszy (G08, N01–N04) używa zdarzeń spoza v1 i nie jest zadawanych. Poprzedni silnik bazy 2 zgadzał się ze wzorcem w 4 dziennikach ze 178, choć przechodził 16 z 16 wektorów. Same wektory nie dowodzą więc zgodności.
+
+Silnik zepsuty celowo w pojedynczym miejscu: wynik w `@@MUT@@`
+
 ## Stan
 
-| | Baza 1 | Baza 2 |
+| | Baza 2 | Baza 3 |
 |---|---|---|
-| KOD GOTOWY | kontrakt, wektory, narzędzie porównania | silnik, dziennik, usługa GPS, głos offline, host z mostem, budowa APK |
-| LABORATORIUM PASS | testy kontraktu 6/6 | silnik 16/16 wektorów, dziennik 8/8, emulator Androida 14: 20/20 na `c5d6dfa3` |
-| APK ZBUDOWANE | nie | tak, na GitHubie, wersja 0.1-lab z podpisem próbnym |
-| URZĄDZENIE FIZYCZNE PASS | nie | **nie, brak prób** |
-| GOTOWOŚĆ DO CODZIENNEGO UŻYTKOWANIA | nie | **nie** |
+| KOD GOTOWY | silnik szkieletowy, dziennik, usługa GPS, głos, host | silnik NR-01, ekran NR-03, rozgrzewka GPS, głos z zasadami NR-04, liczniki próby |
+| LABORATORIUM PASS | wektory 16/16, dziennik 8/8, emulator 20/20 | @@LAB@@ |
+| APK ZBUDOWANE | tak, 0.1-lab | tak, 0.2-lab, podpis próbny |
+| URZĄDZENIE FIZYCZNE PASS | **nie, brak prób** | **nie, brak prób** |
+| GOTOWOŚĆ DO CODZIENNEGO UŻYTKOWANIA | **nie** | **nie** |
 
 ### Emulator, co sprawdza `native-run/android/emulator/proba.mjs`
 
 Emulator dostaje sztuczny GPS: ruch po prostej z prędkością 3 m/s. Ekran zgaszony, tryb samolotowy, brak ładowarki i wymuszone głębokie uśpienie systemu przez 3 minuty. Potem proces zabity sygnałem, bez ostrzeżenia.
 
-| Sprawdzenie | Wynik |
-|---|---|
-| Pomiar nie rusza bez pytania i odpowiedzi człowieka | tak |
-| Dziennik przy zgaszonym ekranie | najdłuższa dziura 1,6 s |
-| Odczyty GPS przy zgaszonym ekranie | 145 w 3 minuty, najdłuższa luka 1,8 s |
-| Strata po zabiciu procesu | 0,9 s |
-| Dystans wobec drogi między odczytami | 678 m wobec 678 m |
-| Czekanie na pierwszy odczyt | 3,9 s po starcie i 3,8 s po wznowieniu. Razem z końcówką przepadło 40 z 718 m |
-| Po zabiciu: pomiar nie wraca sam, telefon o tym mówi | tak |
-| Wznowienie z jawną przerwą, zakończenie, brak blokady procesora po końcu | tak |
-| Logi bez współrzędnych i identyfikatorów | tak |
-
-Droga do tego wyniku nie była prosta i zostaje w historii: pierwsze dwa przebiegi padły, bo aplikacja zamykała się przy starcie, a trzeci miał 18 na 19, bo mierzył dystans razem z czekaniem na GPS. To czekanie jest teraz osobną liczbą i ustaleniem NRU-01, a nie poprawionym progiem.
+@@EMU@@
 
 **Czego to nie dowodzi:** prawdziwego odbiornika GPS w kieszeni, baterii, nakładek producentów, które zamykają aplikacje, głosu w słuchawkach i chodzenia przez 30 minut.
 
-### Ustalenia z budowy, do wzięcia
+### Ustalenia
 
-| Nr | Co | Kto |
+| Nr | Co | Stan |
 |---|---|---|
-| NRU-01 | Zegar rusza od razu, a pierwszy odczyt GPS przychodzi po kilku sekundach. Ta droga przepada i zaniża dystans. Trzeba szukać sygnału przed startem i powiedzieć „mam sygnał” | NR-04, ekran NR-03 |
-| NRU-02 | Czas ruchu nie jest mierzony (`czasRuchuMs` równe `null`). Do One nie wolno wysłać go jako zera | NR-01 |
-| NRU-03 | Średnia z trzech odczytów opóźnia dystans o sekundę i ścina ciasne zakręty. Trzeba zmierzyć o ile | NR-01 |
-| NRU-04 | Silnik i dziennik pracują w jednym wątku z `fsync`. Zachowanie przy wolnej pamięci telefonu niezmierzone | NR-02, NR-04 |
-| NRU-05 | Zapis jest chroniony przez system i brak kopii zapasowej, ale nie jest osobno szyfrowany | NR-02, propozycja |
-| NRU-06 | Klucz próbnego podpisu zmienia się przy każdej budowie, więc aktualizacja wymaga odinstalowania | NR-06, decyzja Dyrektora o stałym kluczu |
-| NRU-07 | Prawdziwe konto One, plan z One i synchronizacja nie są podłączone. Właściciel jest lokalny i losowy | etap B |
-| NRU-08 | Po ponownym uruchomieniu telefonu długość przerwy zależy od zegara ściennego | NR-02, scenariusz |
+| NRU-01 | Zegar ruszał przed pierwszym odczytem GPS i początek drogi przepadał | poprawione: odbiornik łapie sygnał, gdy widać pytanie o start |
+| NRU-02 | Czas ruchu nie był mierzony | poprawione: silnik NR-01 |
+| NRU-03 | Średnia z trzech odczytów ścina zakręty | zmierzone przez NR-01: ALGORYTMY.md, punkt 8 |
+| NRU-04 | Silnik i dziennik w jednym wątku z `fsync`, wolna pamięć telefonu niezmierzona | otwarte: „najdłuższa cisza dziennika” na karcie próby |
+| NRU-05 | Zapis nie jest osobno szyfrowany | otwarte: decyzja przed etapem B, gotowy mechanizm w NR-04 |
+| NRU-06 | Klucz podpisu zmienia się przy każdej budowie, więc nowa wersja wymaga odinstalowania i kasuje treningi | otwarte: decyzja Dyrektora o stałym kluczu |
+| NRU-07 | Konto, plan z One i synchronizacja nie są podłączone. Plan na ekranie jest wpisany na stałe | etap B |
+| NRU-08 | Po ponownym uruchomieniu telefonu długość przerwy zależy od zegara ściennego | znane ograniczenie, jawne w wyniku |
+| NRU-09 | Drugi trening zaczęty w ciągu 8 sekund od końca poprzedniego kończył się błędem: usługa trzymała stary silnik | poprawione, próba w emulatorze |
+| NRU-10 | Aplikacja nie ma przycisku „źle się czuję”, a filtr głosu na taki sygnał czeka | zdarzenie `kontekst` w wersji 2 kontraktu |
+| NRU-11 | Lista treningów liczy każdy od nowa z dziennika po otwarciu aplikacji. Przy wielu długich biegach może to trwać kilka sekund | otwarte, do zmierzenia na telefonie |
 
-Instalacja i wycofanie: `native-run/INSTALACJA.md`. Protokół odbioru na telefonie: `native-run/ODBIOR-URZADZENIA.md`.
+Instalacja i wycofanie: `native-run/INSTALACJA.md`. Pierwszy spacer: `native-run/PIERWSZY-SPACER.md`. Pełny protokół odbioru: `native-run/ODBIOR-URZADZENIA.md`.

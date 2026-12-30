@@ -108,7 +108,13 @@ try{
   const drugi=pliki()[0],g=dziennik(),r2=JSON.parse(spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+drugi],{maxBuffer:1<<27}),encoding:'utf8',maxBuffer:1<<26}).stdout),ma=k=>g.zdarzenia.some(z=>z.typ===k)
   zapisz('drugi trening: nowa sesja z planem, pauzą, okrążeniem i końcem',drugi!==pliki()[1]&&g.zdarzenia[0].plan?.id==='lab-marszobieg'&&['pauza','wznow','okrazenie','zakoncz'].every(ma),g.zdarzenia.length+' zdarzeń')
   const pauzaMs=g.zdarzenia.find(z=>z.typ==='wznow').t-g.zdarzenia.find(z=>z.typ==='pauza').t,wPauzie=Math.round(V*pauzaMs/1000),przebyte=Math.round(V*r2.stan.czasAktywnyMs/1000),m2=r2.stan.metryZmierzone+r2.stan.metrySzacowane
-  zapisz('ruch w pauzie nie wchodzi do dystansu',Math.abs(m2-przebyte)<=.04*przebyte,Math.round(m2)+' m wobec '+przebyte+' m w czasie aktywnym, w pauzie '+wPauzie+' m')
+  zapisz('ruch w pauzie nie wchodzi do dystansu',m2<=1.02*przebyte,Math.round(m2)+' m wobec '+przebyte+' m w czasie aktywnym, w pauzie '+wPauzie+' m')
+  // Rozbicie straty: silnik odpowiada za drogę między odczytami, odbiornik za czas bez odczytu na brzegach części.
+  const tor=[[]];let stoi=false
+  for(const x of g.zdarzenia){if(x.typ==='pauza'){stoi=true;tor.push([])}else if(x.typ==='wznow')stoi=false;else if(x.typ==='polozenie'&&!stoi)tor.at(-1).push(x)}
+  const metr=x=>(x.lat-52)/NA_METR,dr2=tor.reduce((n,x)=>n+metr(x.at(-1))-metr(x[0]),0),kroki=tor.flatMap(x=>x.slice(1).map((y,i)=>metr(y)-metr(x[i])))
+  zapisz('drugi trening: dystans zgodny z drogą między odczytami do 2%',Math.abs(m2-dr2)<=.02*dr2,Math.round(m2)+' m wobec '+Math.round(dr2)+' m')
+  zapisz('drugi trening: gdzie giną metry (informacja)',true,'na brzegach bez odczytu '+Math.round(przebyte-dr2)+' m, w silniku '+Math.round(dr2-m2)+' m. Odczytów '+tor.map(x=>x.length).join(' i ')+', stojących w miejscu '+kroki.filter(x=>x<.5).length+', podwójnych kroków '+kroki.filter(x=>x>5).length+', szum '+r2.stan.szczegoly.jakosc.szum+' m, postoje '+Math.round(r2.stan.szczegoly.czas.postojeMs/1000)+' s')
   zapisz('plan przy wygaszonym ekranie: zapowiedź i zmiana odcinka',r2.komunikaty.includes('koniec-odcinka-za')&&r2.komunikaty.includes('odcinek')&&r2.stan.odcinki.length===1,r2.komunikaty.join(', '))
   const karta=spokojnie('run-as',P,'cat','files/sesje/'+drugi.replace('.dziennik','.proba'));writeFileSync(join(wyniki,'karta.json'),karta)
   zapisz('głos (informacja: emulator nie ma dźwięku, a często też polskiego głosu)',true,karta)
