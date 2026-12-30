@@ -1,0 +1,69 @@
+(node:28244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+2x0 cancel 1 Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie. 1
+✔ dwa nieskuteczne usunięcia i restart cancel (3396.0979ms)
+2x0 revoke 1 Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie. 1
+✔ dwa nieskuteczne usunięcia i restart revoke (2156.889584ms)
+2x0 end 1 Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie. 1
+✔ dwa nieskuteczne usunięcia i restart end (2805.733456ms)
+KOLIZJA { planWlaczony: false, usuniete: true } pozostalo [] oczekiwano 1002
+✖ izolacja klienta OAuth, kolizja external_id (1243.094926ms)
+ID42 2 null 0
+✖ dwa różne zlecenia z tym samym serwerowym id (2007.620331ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12007.359862
+
+✖ failing tests:
+
+test at ../one144/laboratorium/mobile-reliability/check144/accept.test.mjs:318:1
+✖ izolacja klienta OAuth, kolizja external_id (1243.094926ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   1002
+  - ]
+
+      at TestContext.<anonymous> (file:///tmp/one144/laboratorium/mobile-reliability/check144/accept.test.mjs:327:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1002 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../one144/laboratorium/mobile-reliability/check144/accept.test.mjs:329:1
+✖ dwa różne zlecenia z tym samym serwerowym id (2007.620331ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   2,
+  +   false,
+      0,
+  -   true,
+  -   0
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/one144/laboratorium/mobile-reliability/check144/accept.test.mjs:341:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, false, 0 ],
+    expected: [ 0, true, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

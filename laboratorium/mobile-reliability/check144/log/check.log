@@ -1,0 +1,108 @@
+(node:29101) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+SIM 12 kroków, potwierdzenie urządzenia false
+✔ trener → One → lokalny kalendarz → odbiornik testowy (2134.116231ms)
+PORY [
+  [ '2026-12-30T00:00:00', 'Spokojny bieg · BiegaMy', '- Bieg 5km' ],
+  [ '2026-12-30T00:00:00', 'Spokojny bieg · BiegaMy', '- Bieg 5km' ]
+]
+✔ dwa takie same biegi, niezależne ID i pora (3174.177523ms)
+✔ trzy utracone odpowiedzi po zapisie, restart i cofnięcie zgody (2760.644749ms)
+ACK 0 Nie udało się wysłać planu. Spróbujemy ponownie. w kalendarzu 0
+ACK +61 min 1 1
+✔ reprodukcja • poprawna długość odpowiedzi, fałszywa zawartość (2016.415114ms)
+CEL PACE - Bieg 3km 5:00/km Pace Z3 HR
+✔ brakujące cele • One przyjmuje kadencję, kalendarz jej nie dostaje (1026.60585ms)
+✔ zakończenie współpracy i oddzielny plan zawodnika (850.036386ms)
+WYNIK fit 2 {"laps":2,"metry":2000,"czas":660,"ruch":600,"kanal":"gpx","zrodlo":"fit","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót fit 2/3 (4838.970906ms)
+WYNIK fit 3 {"laps":3,"metry":3000,"czas":1020,"ruch":900,"kanal":"gpx","zrodlo":"fit","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót fit 3/3 (4167.315214ms)
+WYNIK gpx 2 {"laps":2,"metry":2000,"czas":660,"ruch":null,"kanal":"gpx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót gpx 2/3 (5135.648388ms)
+WYNIK gpx 3 {"laps":3,"metry":3000,"czas":1020,"ruch":null,"kanal":"gpx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót gpx 3/3 (4080.923169ms)
+WYNIK tcx 2 {"laps":2,"metry":1997,"czas":660,"ruch":null,"kanal":"gpx","zrodlo":"tcx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót tcx 2/3 (3831.158391ms)
+WYNIK tcx 3 {"laps":3,"metry":2993,"czas":1020,"ruch":null,"kanal":"gpx","zrodlo":"tcx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót tcx 3/3 (3171.333917ms)
+WYNIK intervals 2 {"laps":null,"metry":2000,"czas":660,"ruch":600,"kanal":"intervals","plan":3000,"sekundy":120,"naCzas":660,"powiazano":true}
+✔ powrót intervals 2/3 (686.880487ms)
+WYNIK intervals 3 {"laps":null,"metry":3000,"czas":1020,"ruch":900,"kanal":"intervals","plan":3000,"sekundy":120,"naCzas":1020,"powiazano":true}
+✔ powrót intervals 3/3 (1654.978946ms)
+✔ brak uprawnień do importu mimo włączonego kalendarza (707.739844ms)
+✔ zmiana przed powtórką i odwołanie po utracie odpowiedzi (596.71738ms)
+✔ utrata odpowiedzi po zapisaniu i cofnięcie zgody na plan (1990.012272ms)
+BRAK LAP {"dystansRekordow":3000,"metry":2000,"lukaMs":420000,"czas":1020,"http":200}
+✔ brak środkowego okrążenia w FIT • bez dopisywania trzeciego (3290.367576ms)
+DELETE 0 null w kalendarzu po 61 minutach 0
+✔ reprodukcja • usunięcie HTTP 200 bez usuniętego wpisu (1188.626025ms)
+ZGODA { planWlaczony: false, usuniete: true } pozostało 0
+✔ reprodukcja • zgoda wyłączona, pojedyncze zero, skuteczna druga próba (2407.95574ms)
+2x0 cancel 1 Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie. 1
+✔ dwa nieskuteczne usunięcia i restart cancel (1853.08706ms)
+2x0 revoke 1 Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie. 1
+✔ dwa nieskuteczne usunięcia i restart revoke (823.604657ms)
+2x0 end 1 Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie. 1
+✔ dwa nieskuteczne usunięcia i restart end (863.35902ms)
+KOLIZJA { planWlaczony: false, usuniete: true } pozostalo [] oczekiwano 1002
+✖ izolacja klienta OAuth, kolizja external_id (2049.164693ms)
+ID42 2 null 0
+✖ dwa różne zlecenia z tym samym serwerowym id (820.80111ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 23
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56667.382424
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/check144/accept.test.mjs:318:1
+✖ izolacja klienta OAuth, kolizja external_id (2049.164693ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   1002
+  - ]
+
+      at TestContext.<anonymous> (file:///tmp/one144/laboratorium/mobile-reliability/check144/accept.test.mjs:327:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1002 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/check144/accept.test.mjs:329:1
+✖ dwa różne zlecenia z tym samym serwerowym id (820.80111ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   2,
+  +   false,
+      0,
+  -   true,
+  -   0
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/one144/laboratorium/mobile-reliability/check144/accept.test.mjs:341:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, false, 0 ],
+    expected: [ 0, true, 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

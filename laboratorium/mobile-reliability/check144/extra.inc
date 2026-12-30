@@ -1,0 +1,45 @@
+for(const mode of ['cancel','revoke','end'])test('dwa nieskuteczne usunięcia i restart '+mode,async t=>{
+ const z=await lab(t)
+ const id=await z.plan(3,4100)
+ await z.enable()
+ const zero={kod:200,tresc:{eventsDeleted:0}}
+ z.icu.awaria(zero,null,zero)
+ if(mode==='revoke'){
+   const r=await z.api({typ:'planWylacz'})
+   assert.deepEqual([r.planWlaczony,r.usuniete],[false,false])
+ }else{
+   if(mode==='cancel')await z.cancel(id)
+   else await z.s.cmd(z.x.zetony.ola,'studio','zawodnik',{typ:'rozlacz',zawodnik:'ola',trener:'tom',klucz:'roz'})
+   await z.tick(mode==='end'?61:17)
+ }
+ const before=await z.state()
+ console.log('2x0',mode,before.ile,before.blad,z.calendar().length)
+ assert.deepEqual([before.ile,!!before.blad,z.calendar().length],[1,true,1])
+ await z.x.restart();await z.tick(17)
+ assert.deepEqual([(await z.state()).ile,z.calendar().length],[0,0])
+})
+test('izolacja klienta OAuth, kolizja external_id',async t=>{
+ const z=await lab(t)
+ await z.plan(2,4500)
+ await z.enable()
+ const e=z.calendar()[0]
+ const foreign=z.icu.zaplanuj('i7',{external_id:e.external_id,oauth_client_id:'inne-lab',start_date_local:e.start_date_local,name:'inny plan'})
+ assert.equal(z.calendar().length,2)
+ const result=await z.api({typ:'planWylacz'})
+ console.log('KOLIZJA',result,'pozostalo',z.calendar().map(x=>x.id),'oczekiwano',foreign)
+ assert.deepEqual(z.calendar().map(x=>x.id),[foreign])
+})
+test('dwa różne zlecenia z tym samym serwerowym id',async t=>{
+ const z=await lab(t)
+ await z.enable()
+ await z.plan(2,4100);await z.plan(3,4200)
+ z.icu.awaria({kod:503})
+ await z.tick()
+ const list=await z.x.baza(db=>db.prepare('SELECT numer,dzien FROM intervals_plan ORDER BY dzien').all().map(w=>({id:42,external_id:w.numer,start_date_local:w.dzien+'T00:00:00'})))
+ assert.equal(list.length,2)
+ z.icu.awaria({kod:200,tresc:list})
+ await z.tick(17)
+ const s=await z.state()
+ console.log('ID42',s.ile,s.blad,z.calendar().length)
+ assert.deepEqual([s.ile,!!s.blad,z.calendar().length],[0,true,0])
+})

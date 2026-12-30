@@ -1,0 +1,6 @@
+1 SIGKILL ['Spokojny bieg · 5 km · rano', 'Spokojny bieg · 5 km · wieczorem']
+PASS isolation after restart
+2 SIGKILL ['Spokojny bieg · 5 km · rano', 'Spokojny bieg · 5 km · wieczorem']
+PASS isolation after restart
+3 SIGKILL ['Spokojny bieg · 5 km · rano', 'Spokojny bieg · 5 km · wieczorem']
+PASS isolation after restart
