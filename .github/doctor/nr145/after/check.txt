@@ -1,0 +1,2 @@
+Pokrycie Counter({'Tylko historia': 262, 'Powtórzona grupa': 28}) Grupy przy pozycjach Counter({'NOT TESTED': 262, 'PASS': 17, 'BLOCK': 11})
+156.0.8078.79 offline filters OK 32 HTML links OK

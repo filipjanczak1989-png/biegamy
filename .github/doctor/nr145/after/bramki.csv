@@ -1,0 +1,25 @@
+﻿Bramka;BEFORE;AFTER pierwszy;Log;Interpretacja
+XVII-01;BLOCK;PASS;first/alarm.txt;
+XVII-02;BLOCK;PASS;first/alarm.txt;
+KEEP;BLOCK;PASS;first/alarm.txt;
+DUAL;PASS;PASS;first/alarm.txt;
+STALE-DECISION;BLOCK;PASS;first/alarm.txt;
+LATE;BLOCK;PASS;first/alarm.txt;
+LATE-RESTART;BLOCK;PASS;first/alarm.txt;
+WRITE;PASS;PASS;first/alarm.txt;
+ALARM-DATA;PASS;PASS;first/alarm.txt;
+XV-01;PASS;BLOCK;first/sport.txt;Stary kontrakt testu. Osobna próba HTTP w xv01.txt PASS
+XVII-03;BLOCK;PASS;first/sport.txt;
+XVII-04;BLOCK;PASS;first/sport.txt;
+XVII-05;BLOCK;PASS;first/sport.txt;
+sport8;PASS;PASS;first/trust/sport8.log;
+compare8;PASS;PASS;first/trust/compare8.log;
+counters6;PASS;PASS;first/trust/counters6.log;
+undo;BLOCK;BLOCK;first/trust/undo.log;
+edit;BLOCK;BLOCK;first/trust/edit.log;
+date;BLOCK;BLOCK;first/trust/date.log;
+remove;BLOCK;BLOCK;first/trust/remove.log;
+deletion4;PASS;PASS;first/trust/deletion4.log;
+order;BLOCK;BLOCK;first/order.txt;
+goals14;PASS;PASS;first/rc14/goals14.txt;
+live14;PASS;PASS;first/rc14/live14.txt;

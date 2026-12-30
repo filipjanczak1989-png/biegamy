@@ -1,0 +1,65 @@
+{
+  "mode": "after",
+  "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "tool": "41f7f39494dcf2570cbd0a70f3242b39dc2d3894",
+  "registry": "422f8df87290f3bdb258cf93d67a8966fa6dc8e3",
+  "nomination": {
+    "sha": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+    "wersja": "1.4.5",
+    "sekwencja": 22,
+    "stan": "kandydat",
+    "integrator": "Klaudiusz I",
+    "galaz": "wydanie/one-1.4.5",
+    "odbior": null,
+    "uwagi": "Dowody autora, nie odbiór. Regresja 2372 z 2373, zero błędów, jeden test tylko dla Windows pominięty. Linux 52796317024: 36 z 36. Windows 52796323658: 10 z 10. Oba bez powtórek. Aktualizacja 1.4.3, 1.4.4, 1.4.5 i powrót do 1.4.4 na dwóch profilach. Znane ograniczenia: opisy objawów bez słów kluczowych często nie budzą alarmu (WIE-19), pora dnia nie trafia do zegarka (INT-03), S14. Niesprawdzone: fizyczne telefony, dźwięk i mikrofon Windows, prawdziwe Intervals.icu i zegarek, prawdziwy serwer. Wersje 1.4.1 do 1.4.4 nie były nominowane. Wyniki zespołu: ODBIOR.md."
+  },
+  "status": "BLOCK",
+  "checks": {
+    "XVII-01": "PASS",
+    "XVII-02": "PASS",
+    "KEEP": "PASS",
+    "DUAL": "PASS",
+    "STALE-DECISION": "PASS",
+    "LATE": "PASS",
+    "LATE-RESTART": "PASS",
+    "WRITE": "PASS",
+    "ALARM-DATA": "PASS",
+    "XV-01": "BLOCK",
+    "XVII-03": "PASS",
+    "XVII-04": "PASS",
+    "XVII-05": "PASS",
+    "sport8": "PASS",
+    "compare8": "PASS",
+    "counters6": "PASS",
+    "undo": "BLOCK",
+    "edit": "BLOCK",
+    "date": "BLOCK",
+    "remove": "BLOCK",
+    "deletion4": "PASS",
+    "order": "BLOCK",
+    "goals14": "PASS",
+    "live14": "PASS"
+  },
+  "jobs": {
+    "alarm": {
+      "exit": 0,
+      "s": 5.007
+    },
+    "sport": {
+      "exit": 1,
+      "s": 2.881
+    },
+    "trust": {
+      "exit": 1,
+      "s": 44.434
+    },
+    "order": {
+      "exit": 1,
+      "s": 14.575
+    },
+    "rc14": {
+      "exit": 0,
+      "s": 76.133
+    }
+  }
+}
