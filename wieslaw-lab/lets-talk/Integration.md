@@ -1,5 +1,7 @@
 # Integracja • Klaudiusz I oraz Cloud II
 
+> **Aktualizacja 30.12.2026.** Ten dokument opisuje stan z dostawy `fbed13c1`. Punkt 1 („zintegrować warstwę lab.mjs”) jest nieaktualny: jednym silnikiem rozmowy jest One, a z demonstratora przenosi się zachowania, nie warstwę. Obowiązuje `wieslaw-lab/pakiet-1.4.5/README.md`. `host.secondReader` może zwracać obietnicę; stan `unavailable` oznacza awarię odczytu (tura bez modelu, bez trwałej blokady). Gotowy most: `reader.mjs`.
+
 Wzorzec widoku i zdarzeń b088689bf55a45ad4ff9edb17d30f6b198f6327d. Zintegrować warstwę lab.mjs za istniejącym uwierzytelnieniem. Nie przenosić do produktu serwera demonstracyjnego ani selektora profili. Kod One pozostaje bez zmian.
 
 ## Przebieg tury

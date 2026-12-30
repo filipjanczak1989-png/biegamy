@@ -53,3 +53,13 @@ Zmiany w narzędziach pomiarowych, nie w oczekiwaniach:
 - Biegacz `kontrola5/` naciska przycisk, który po ostatniej wypowiedzi rozmowy nadal czeka. Tryb `NACISKAJ=zawsze` naciska po każdej wypowiedzi.
 - Trzy testy (`egzamin/bezpieczenstwo.test.mjs`, dwa w `egzamin5/zamykanie.test.mjs`) dostały jawny krok potwierdzenia i dodatkowe sprawdzenie, że przed nim stan jest `brak`.
 - Skutek dla starych zestawów: przypadki typu „zgoda → inne zdanie” kończą teraz w `brak` zamiast `spokojny`. To zamierzony skutek reguły „każda wypowiedź kasuje wniosek”, a oczekiwań w zestawach nie zmieniałem.
+
+## Aktualizacja po porównaniu z One 1.4.5 (30.12.2026)
+
+| Zmiana | Dlaczego | Skutek dla prób |
+|---|---|---|
+| Wynik portu obliczeń jest zaokrąglany w zdaniu (`inteligencja/odcinek.mjs`) | port One oddaje wartości bez zaokrąglenia i zdanie miało ułamki sekund | zdania z zastępnikiem bez zmian; nowa próba `egzamin8/port-one.test.mjs` |
+| Demonstrator Let’s Talk czeka na wynik drugiego czytelnika i rozróżnia `unavailable` | czytelnik sieciowy zwraca obietnicę; bez oczekiwania każda wypowiedź zakładała blokadę | 21 dotychczasowych prób bez zmian oczekiwań; jedna nowa |
+
+Zestawy zamrożone i ich oczekiwania nie były zmieniane.
+
