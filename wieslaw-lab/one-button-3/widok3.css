@@ -1,0 +1,30 @@
+/* ONE BUTTON III: poprawki układu z przeglądu Astry II (360 px, 200% tekstu, STOP zawsze w kadrze) i nowe elementy. */
+html,body{max-width:100%;overflow-x:hidden}
+header{flex-wrap:wrap;gap:8px 12px;padding:10px 12px}
+.marka{white-space:normal;min-width:0;flex:1 1 8rem}.marka small{display:inline-block;margin-left:0}
+header select{min-width:0;flex:0 1 auto;max-width:100%}
+#stop{flex:0 0 auto;margin-left:auto}
+main{padding:12px;min-width:0}main>*{min-width:0;max-width:100%}
+.postac{width:88px;height:88px}.inicjal{font-size:2rem}
+.glowny{font-size:1.15rem;padding:.9rem 1rem;max-width:100%}
+textarea,select,button{max-width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.ochrona{margin:0;padding:.7rem .9rem;border:2px solid var(--alarm);border-radius:12px;background:#3a1612;font-weight:700}
+.potwierdzenie-stop{margin:0;padding:.6rem .9rem;border:1px solid var(--linia);border-radius:12px;background:var(--panel)}
+.pamiec-link{margin:0;text-align:center}.pamiec-link a,a{color:var(--akcent2)}
+#skad,#diagnostyka{font-size:.85rem;color:var(--cichy)}
+#zrodlo{display:grid;grid-template-columns:minmax(6rem,auto) 1fr;gap:.2rem .8rem;margin:.5rem 0 0}#zrodlo dt{font-weight:700}#zrodlo dd{margin:0;min-width:0}
+@media(max-width:420px){#zrodlo{grid-template-columns:1fr}}
+/* Ekran pamięci */
+.pamiec main{gap:14px}
+.pamiec h1{font-size:1.4rem;margin:.2rem 0}.pamiec h2{font-size:1.05rem;margin:0 0 .4rem;color:var(--akcent2)}
+.pamiec section{background:var(--panel);border:1px solid var(--linia);border-radius:16px;padding:12px}
+.pamiec .opis{color:var(--cichy);font-size:.9rem;margin:.2rem 0 .6rem}
+.wpis{border-top:1px solid var(--linia);padding:.6rem 0;display:flex;flex-direction:column;gap:.35rem}
+.wpis:first-of-type{border-top:0}.wpis p{margin:0}.wpis small{color:var(--cichy)}
+.wpis .akcje{display:flex;flex-wrap:wrap;gap:.4rem}.wpis button{padding:.3rem .7rem;font-size:.9rem}
+.wpis textarea{width:100%}
+.znacznik{display:inline-block;border:1px solid var(--linia);border-radius:999px;padding:0 .5rem;font-size:.8rem;margin-right:.3rem}
+.znacznik.czeka{border-color:var(--akcent);color:var(--akcent2)}
+.zgody label{display:block;margin:.5rem 0}
+.grozne{border-color:var(--alarm)!important;color:#ffb4a8}

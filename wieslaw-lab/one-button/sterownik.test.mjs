@@ -230,3 +230,15 @@ test('zakończenie rozmowy głosem i limit sesji zwalniają mikrofon',async()=>{
   await y.zegar.plyn(60000);assert.deepEqual([y.s.stan().stan,y.s.stan().powod,y.ucho.aktywne()],['zakonczona','limit-sesji',false])
   assert.equal(Object.keys(STANY).length,8);x.a.close();y.a.close()
 })
+test('milczenie jest odpowiedzią: lektor nic nie czyta, sterownik od razu słucha dalej, a zapis niesie diagnostykę',async()=>{
+  const zegar=zegarWirtualny(1000),ucho=uchoAtrapa(),usta=ustaAtrapa({zegar}),zapisy=[]
+  const s=rozmowaGlosowa({ucho,usta,zegar,pytaj:async()=>({text:'',silent:true,source:'Haiku',diag:{kod:'cisza'}}),stopTreningu:()=>({text:'stop'}),naZapis:z=>zapisy.push(z)})
+  s.kliknij();await zegar.plyn(200)
+  s.napisz('Daj mi chwilę.');await zegar.plyn(600)
+  ucho.slychac('Daj mi jeszcze chwilę');await zegar.plyn(4000)
+  const cisze=zapisy.filter(z=>z.kto==='wieslaw'&&z.cisza)
+  assert.ok(cisze.length>=1);assert.equal(cisze[0].diag.kod,'cisza')
+  assert.ok(!usta.mowi());assert.equal(zapisy.some(z=>/Nie mam na to odpowiedzi/.test(z.tekst)),false)
+  assert.equal(s.stan().stan==='odpowiadam',false)
+  s.zakoncz()
+})

@@ -1,0 +1,30 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="lab" content="LAB_TOKEN"><title>Wiesław • Pamięć</title>
+<link rel="stylesheet" href="/widok.css"><link rel="stylesheet" href="/widok3.css"><script type="module" src="/pamiec.mjs"></script>
+<body class="pamiec" data-ochrona="nie">
+<header><div class="marka">Biega<span>My</span> <small>One • laboratorium III</small></div>
+<select id="konto" aria-label="Konto próbne"><option value="filip">Filip • próba</option><option value="kasia">Kasia • próba</option></select>
+<a id="wroc" href="/">Wróć do rozmowy</a></header>
+<main>
+<h1 id="naglowek" tabindex="-1">Co Wiesław o mnie pamięta</h1>
+<p id="ochrona" class="ochrona" role="alert" hidden>Ochrona jest aktywna. Teraz można tylko usuwać wspomnienia i cofać zgody.</p>
+<p id="komunikat" role="status" aria-live="polite"></p>
+<section class="zgody" aria-labelledby="hz"><h2 id="hz">Twoje zgody</h2>
+<p class="opis">Każda zgoda jest osobna i domyślnie wyłączona. Cofnięcie działa od razu.</p>
+<label><input type="checkbox" id="z-trwala"> Pamięć trwała: Wiesław może zapisywać na tym komputerze to, co mu mówię, i pamiętać to w następnych rozmowach.</label>
+<label><input type="checkbox" id="z-kontekst"> Przekazywanie wspomnień: pasujące wspomnienia mogą trafiać do modelu razem z moją wypowiedzią.</label>
+<label><input type="checkbox" id="z-sport"> Przekazywanie danych sportowych z One: plan, ostatnie treningi, rekordy i starty, gdy rozmowa ich dotyczy.</label>
+</section>
+<section aria-labelledby="hr"><h2 id="hr">Ta rozmowa</h2><p id="rozmowa" class="opis"></p>
+<div class="akcje wpis"><div class="akcje"><button id="zakoncz" type="button">Zakończ rozmowę i zapisz wspomnienie</button></div></div></section>
+<div id="warstwy"></div>
+<section aria-labelledby="hs"><h2 id="hs">Pamięć sportowa</h2>
+<p class="opis">Tego Wiesław nie zapisuje. Czyta to z One w chwili pytania, a liczby podaje dokładnie tak, jak je dostał. Poprawia się to w One, nie tutaj.</p><ul id="sport"></ul></section>
+<section aria-labelledby="hk" id="koszSekcja" hidden><h2 id="hk">Kosz</h2><p class="opis">Usunięte wspomnienia znikają po dziesięciu minutach. Do tego czasu da się je przywrócić.</p><div id="kosz"></div></section>
+<section aria-labelledby="hw"><h2 id="hw">Wszystko naraz</h2>
+<div class="akcje wpis"><div class="akcje"><button id="kopia" type="button">Pobierz kopię mojej pamięci</button><button id="wszystko" type="button" class="grozne">Usuń całą pamięć</button>
+<button id="napewno" type="button" class="grozne" hidden>Tak, usuń wszystko bez możliwości cofnięcia</button></div></div>
+<p class="opis">Czego tu nigdy nie ma: zdrowia, alarmów, nagrań głosu, tras. Ochrona zdrowotna ma własny, osobny zapis.</p></section>
+</main>
+<footer>Dane wyłącznie fikcyjne. Pamięć leży w pliku na tym komputerze i należy do jednego konta.</footer>
+</body></html>

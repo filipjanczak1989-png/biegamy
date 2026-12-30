@@ -7,11 +7,12 @@ const zegar={teraz:()=>performance.now(),za:(ms,fn)=>{const id=setTimeout(fn,ms)
 const konto=el('konto'),zgoda=el('zgoda'),lista=el('lista')
 let epoka=0
 const POWODY={
+  lektor:'Odczyt przerwany. Sprawdź słuchawki i uruchom rozmowę ponownie.',
   sprawdzam:'Sprawdzam mikrofon…',odmowa:'Mikrofon jest zablokowany. Zezwól tej stronie na mikrofon albo napisz.',mikrofon:'Straciłem mikrofon. Sprawdź urządzenie i kliknij, żeby wrócić do rozmowy.',
   'pakiet-do-pobrania':'Chrome nie ma jeszcze pakietu mowy polskiej. Zainstaluj go w ustawieniach głosu albo napisz.','pakiet-pobierany':'Chrome pobiera pakiet mowy polskiej. Spróbuj za chwilę albo napisz.',
   pakiet:'Ten Chrome nie rozpoznaje polskiej mowy lokalnie. Możesz pisać.','brak-rozpoznawania':'Ta przeglądarka nie ma lokalnego rozpoznawania mowy. Możesz pisać.',
   bezczynnosc:'Długo było cicho, więc wyłączyłem mikrofon. Kliknij, żeby rozmawiać dalej.',halas:'Słabo Cię słyszę. Spróbuj w cichszym miejscu albo napisz.',
-  ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',lektor:'Lektor urwał odpowiedź. Jest na ekranie. Kliknij, żeby rozmawiać dalej.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
+  ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
   'limit-sesji':'Sesja trwała długo, więc ją zakończyłem. Mikrofon wyłączony.','zmiana-konta':'Zmieniono konto. Mikrofon wyłączony.','karta-ukryta':'Karta była w tle. Mikrofon wyłączony.'
 }
 async function serwer(action,dane={}){
@@ -69,7 +70,8 @@ function wpis(z){
   // Przekazanie propozycji zatwierdza się wyłącznie przyciskiem, nigdy głosem.
   if(z.propozycja){const b=document.createElement('button');b.textContent='Zatwierdź przekazanie';b.onclick=async()=>{b.disabled=true;try{const o=await serwer('confirm',{id:z.propozycja});if(o.text)wpis({kto:'wieslaw',tekst:o.text,zrodlo:o.source})}catch{}};d.append(b)}
 }
-const s=rozmowaGlosowa({ucho,usta,zegar,
+// Wyłącznie próba słuchawkowa. Checkbox nie potwierdza sprzętowego AEC.
+const s=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:true},
   pytaj:(text,o)=>serwer('ask',{text,voice:!o.pisane,detail:o.rozwin,brief:o.krotko}),
   anuluj:()=>{serwer('interrupt').catch(()=>{})},
   stopTreningu:()=>serwer('stop'),
@@ -98,14 +100,23 @@ el('stop').onclick=()=>s.stop()
 el('formularz').onsubmit=e=>{e.preventDefault();const t=el('tekst').value.trim();if(t&&s.napisz(t))el('tekst').value=''}
 el('tekst').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();el('formularz').requestSubmit()}}
 zgoda.onchange=()=>{if(!zgoda.checked)serwer('revoke').catch(()=>{});else serwer('state').catch(()=>{})}
-el('sluchawki').onchange=()=>ucho.ustawEcho?.(el('sluchawki').checked)
+function utrataTrasy(){
+  ucho.ustawEcho?.(false)
+  el('sluchawki').checked=false
+  s.zakoncz('uzytkownik')
+}
+el('sluchawki').onchange=()=>{
+  if(!el('sluchawki').checked)return utrataTrasy()
+  ucho.ustawEcho?.(true)
+}
+navigator.mediaDevices?.addEventListener?.('devicechange',utrataTrasy)
 el('usun').onclick=async()=>{s.zakoncz('uzytkownik');try{await serwer('forget')}catch{};lista.replaceChildren();el('pytanie').textContent=el('odpowiedz').textContent='—';el('dodatki').replaceChildren()}
 konto.onchange=()=>{
-  s.zakoncz('zmiana-konta');epoka++
+  utrataTrasy();epoka++
   zgoda.checked=false;lista.replaceChildren();el('pytanie').textContent=el('odpowiedz').textContent='—';el('dodatki').replaceChildren()
   serwer('state').catch(()=>{})
 }
-document.onvisibilitychange=()=>{if(document.hidden)s.zakoncz('karta-ukryta')}
+document.onvisibilitychange=()=>{if(document.hidden)utrataTrasy()}
 window.onpagehide=()=>s.zakoncz('karta-ukryta')
 function glosy(){
   const g=el('glos'),nazwy=usta.glosy?.()??[]

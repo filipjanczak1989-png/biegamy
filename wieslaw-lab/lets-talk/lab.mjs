@@ -214,7 +214,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    }
    const room={state,stop,forget,tool,
      run:dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run,
-     cancel:dusza?()=>{cancel();dusza.przerwano()}:cancel,
+     cancel:dusza?zamykanie=>{cancel();if(zamykanie!==true)dusza.przerwano()}:cancel,
      memory:dusza?.pamiec??null,finish:()=>dusza?.zamknij()??null,
      revoke(){cancel();history=[];summary={};dusza?.cofnietoZgode()},
      alert(){raise('112');stop();history=[];summary={}},
@@ -253,5 +253,5 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    }
    rooms.set(a,room);return room
  }
- return {open,close(){for(const r of rooms.values())r.cancel();db.close()}}
+ return {open,close(){for(const r of rooms.values())r.cancel(true);db.close()}}
 }

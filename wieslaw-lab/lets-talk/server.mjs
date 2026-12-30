@@ -7,7 +7,8 @@ import {lab} from './lab.mjs'
 import {haiku,simulator} from './model.mjs'
 
 // extra: dodatkowe pliki widoku (ścieżka → zawartość), index: która strona jest stroną główną.
-export function serve(app,{extra=new Map(),index='/index.html'}={}){
+// routes: dodatkowe adresy POST (ścieżka → funkcja(dane, app)). Mają ten sam token, origin i limit treści co /turn.
+export function serve(app,{extra=new Map(),index='/index.html',routes=new Map()}={}){
  const files=new Map(['index.html','ui.mjs','lab.css','mowa.mjs','glos.mjs','wymowa.mjs'].map((name,i)=>
    ['/'+name,readFileSync(new URL((i<3?'./':'../../one/')+name,import.meta.url))]))
  for(const [k,v] of extra)files.set(k,v)
@@ -25,12 +26,17 @@ export function serve(app,{extra=new Map(),index='/index.html'}={}){
        res.setHeader('content-type',(path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript')+';charset=utf-8')
        return res.end(path.endsWith('.html')?files.get(path).toString().replace('LAB_TOKEN',secret):files.get(path))
      }
-     if(req.method!=='POST'||req.url!=='/turn'||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
+     if(req.method!=='POST'||req.url!=='/turn'&&!routes.has(req.url)||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
-     const {account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam}=JSON.parse(raw)
+     const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam}=dane
      const room=app.open(account)
+     if(req.url!=='/turn'){
+       const wynik=await routes.get(req.url)(dane,app)
+       res.setHeader('content-type','application/json')
+       return res.end(JSON.stringify({wynik,state:room.state()}))
+     }
      let answer
      switch(action){
        case 'state':break

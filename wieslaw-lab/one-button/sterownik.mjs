@@ -61,8 +61,8 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   let zegarPauzy=null,zegarCiszy=null,zegarOdpowiedzi=null
   const ustaw=(nowy,p=null)=>{stan=nowy;powod=p;naStan({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa)})}
   const zamknijUcho=()=>{const n=nasluch;nasluch=null;try{n?.porzuc()}catch{}}
-  let zegarMowy=null
-  const zamknijUsta=()=>{const m=mowa;mowa=null;zegarMowy?.();zegarMowy=null;try{m?.przerwij()}catch{}}
+  let zegarMowy=null,poAlarmie=null
+  const zamknijUsta=()=>{zegarMowy?.();zegarMowy=null;poAlarmie=null;const m=mowa;mowa=null;try{m?.przerwij()}catch{}}
   const zapis=(kto,t,dodatki={})=>naZapis({kto,tekst:t,...dodatki})
 
   function sluchaj(tryb='rozmowa',odNowa=true){
@@ -91,8 +91,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   }
   function bladUcha(kod,tryb){
     if(kod==='no-speech'||kod==='aborted')return
-    nasluch=null
-    if(tryb==='polecenia')return
+    zamknijUcho()
     wstrzymaj(['not-allowed','service-not-allowed','denied'].includes(kod)?'odmowa':kod==='audio-capture'?'mikrofon':kod==='language-not-supported'?'pakiet':'mikrofon')
   }
   function pilnujCiszy(){
@@ -190,8 +189,10 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   }
   function odpowiedz(o){
     licznik.odpowiedzi++
+    // Milczenie jest odpowiedzią: nic nie czytam i od razu słucham dalej.
+    if(o.silent){zapis('wieslaw','',{zrodlo:o.source,cisza:true,diag:o.diag??null});koniecMowy=zegar.teraz();return sluchaj('rozmowa')}
     const t=String(o.text??'').trim()
-    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,zrodloDanych:o.evidence?.source??null})
+    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,zrodloDanych:o.evidence?.source??null,diag:o.diag??null})
     // Alarm: komunikat ochrony ma być usłyszany, a potem rozmowa staje. Sama nie rusza i niczego nie wznawia.
     if(o.held)return powiedz(t,{potem:()=>wstrzymaj('ochrona')})
     if(o.stop)return powiedz(t,{potem:()=>wstrzymaj('stop')})
@@ -202,29 +203,36 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     zamknijUsta();zegarPauzy?.();zegarCiszy?.()
     if(zapamietaj)ostatniaOdpowiedz=t
     mowione=t
+    poAlarmie=potem
     const s=sesja,dalej=()=>{
       if(s!==sesja||stan!=='odpowiadam')return
-      mowa=null;zegarMowy?.();zegarMowy=null;koniecMowy=zegar.teraz()
+      zegarMowy?.();zegarMowy=null;poAlarmie=null
+      mowa=null;koniecMowy=zegar.teraz()
       if(potem)return potem()
       zamknijUcho()
       za(u.poMowie,()=>{if(stan==='odpowiadam')sluchaj('rozmowa')})
     }
     // W trybie naprzemiennym mikrofon milczy, gdy mówi lektor. Z przerywaniem głosem słucha tylko poleceń i odsiewa własne odbicie.
-    if(u.przerywanieGlosem&&ucho.echoBezpieczne)sluchaj('polecenia');else zamknijUcho()
+    if(!potem&&u.przerywanieGlosem&&ucho.echoBezpieczne){
+      sluchaj('polecenia')
+      if(stan==='wstrzymana')return
+    }else zamknijUcho()
     ustaw('odpowiadam')
-    if(!usta?.dostepne?.()){naZdarzenie({rodzaj:'bez-lektora'});za(Math.min(7000,1200+t.length*45),dalej);return}
-    let moje
-    // Odczyt bez potwierdzonego końca (urwany z zewnątrz albo bez żadnego zdarzenia) nie otwiera mikrofonu: rozmowa staje, odpowiedź jest na ekranie.
-    const urwany=()=>{if(s!==sesja||stan!=='odpowiadam')return;zamknijUsta();try{usta.cisza?.()}catch{};if(potem)potem();else wstrzymaj('lektor')}
-    try{
-      moje=mowa=usta.mow(t,{naKoniec:()=>{if(mowa===moje)dalej()},naBlad:kod=>{
-        if(mowa!==moje)return
-        if(['interrupted','canceled'].includes(kod))return urwany()
-        mowa=null;zegarMowy?.();zegarMowy=null;naZdarzenie({rodzaj:'bez-lektora'});za(Math.min(7000,1200+t.length*45),dalej)
-      }})
-      zegarMowy=zegar.za(Math.min(90000,6000+t.length*120),()=>{zegarMowy=null;if(mowa===moje)urwany()})
+    if(!usta?.dostepne?.()){naZdarzenie({rodzaj:'bez-lektora'});zegarMowy=za(Math.min(7000,1200+t.length*45),dalej);return}
+    // Ustaw właściciela przed mow(), także dla synchronicznych zdarzeń.
+    let odtwarzacz
+    const moje=mowa={przerwij:()=>odtwarzacz?.przerwij()}
+    const awaria=()=>{
+      if(s!==sesja||mowa!==moje)return
+      zamknijUsta()
+      if(potem)return potem()
+      wstrzymaj('lektor')
     }
-    catch{mowa=null;za(Math.min(7000,1200+t.length*45),dalej)}
+    zegarMowy=za(Math.min(120000,Math.max(12000,5000+t.length*150)),awaria)
+    try{
+      odtwarzacz=usta.mow(t,{naKoniec:()=>{if(mowa===moje)dalej()},naBlad:awaria})
+    }catch{awaria()}
+    if(mowa!==moje)return
     ustaw('odpowiadam')
   }
   function wstrzymaj(p){
@@ -242,7 +250,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     licznik.stop++
     const trwala=!['gotowy','zakonczona'].includes(stan)
     porzucTure()
-    if(trwala){zamknijUcho();zamknijUsta();bezZegarow()}
+    if(trwala){sesja++;zamknijUcho();zamknijUsta();bezZegarow()}
     let w
     try{w=stopTreningu?.(zrodlo)}catch{w=null}
     Promise.resolve(w).then(o=>{const t=typeof o?.text==='string'?o.text:'STOP. Brak potwierdzenia zatrzymania treningu.';zapis('wieslaw',t,{zrodlo:'lokalna',stop:true});naZdarzenie({rodzaj:'stop',tekst:t})},
@@ -272,19 +280,20 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     },
     // Ręczne przerwanie odpowiedzi albo czekania na model. Rozmowa trwa dalej.
     przerwij(){
-      if(stan==='odpowiadam'){licznik.przerwania++;zamknijUsta();koniecMowy=zegar.teraz();sluchaj('rozmowa')}
+      if(stan==='odpowiadam'){licznik.przerwania++;const koniec=poAlarmie;zamknijUsta();if(koniec)return koniec();koniecMowy=zegar.teraz();sluchaj('rozmowa')}
       else if(stan==='przetwarzam'){licznik.przerwania++;porzucTure();sluchaj('rozmowa')}
     },
     zakoncz,stop,
     // „Wolę napisać”: ta sama droga co wypowiedź, bez mikrofonu. W trwającej sesji odpowiedź jest też czytana.
     napisz(t){
       const czysty=String(t??'').trim().slice(0,u.maksZnakow)
-      if(!czysty||stan==='przetwarzam')return false
+      if(rozpoznajPolecenie(czysty)==='stop'){stop('tekst');return true}
+      if(!czysty||stan==='przetwarzam'||poAlarmie)return false
       if(['gotowy','zakonczona','wstrzymana'].includes(stan)){
         const p=rozpoznajPolecenie(czysty)
         if(p==='stop'){stop('tekst');return true}
         zapis('ty',czysty);const mojaTura=++tura;licznik.wyslane++
-        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null})}else licznik.odrzuconeSpoznione++},()=>zapis('wieslaw','Nie mam połączenia z rozmową. Plan i STOP działają dalej.',{zrodlo:'lokalna'}))
+        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null})}else licznik.odrzuconeSpoznione++},()=>zapis('wieslaw','Nie mam połączenia z rozmową. Plan i STOP działają dalej.',{zrodlo:'lokalna'}))
         return true
       }
       zamknijUsta();zegarPauzy?.();tekst='';wypowiedz(czysty,null);return true
