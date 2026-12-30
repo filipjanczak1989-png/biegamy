@@ -77,3 +77,7 @@ Trzygodzinny bieg: 0 wywołań modelu, 0 zł. Potwierdza to próba `egzamin/bieg
 - Pamięć podręczna zapytań, mnożniki i próg: https://platform.claude.com/docs/en/build-with-claude/prompt-caching (odczyt 0,1 ceny wejścia, zapis na 5 minut 1,25, próg 512 tokenów dla Haiku 5.5)
 - Kurs: tabela NBP 251/A/NBP/2026, za `one/dokumenty/WIESLAW-WARIANTY.md`
 - Stan cennika w repozytorium: `one/modele/koszt.mjs`, 29.12.2026. Z tego środowiska strony dostawcy nie dało się otworzyć (sieć ograniczona), więc ceny przed decyzją trzeba sprawdzić jeszcze raz.
+
+## Tura 2: rozmowa ogólna
+
+Rachunek dla zadania `rozmowa` (pytania spoza sportu) jest w `dokumenty/TURA2.md`, część „Model i koszty”: około 0,00019 USD za zimne i 0,00006 USD za ciepłe wywołanie, czyli 0,02–0,05 USD miesięcznie dla rozmownej osoby. Limity na osobę się nie zmieniły i od tury 2 są trwałe (restart ich nie zeruje). To szacunek z założeń, nie pomiar.

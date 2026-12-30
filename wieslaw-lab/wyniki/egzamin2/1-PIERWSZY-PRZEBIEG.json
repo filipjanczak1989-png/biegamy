@@ -1,0 +1,1495 @@
+{
+ "podsumowanie": {
+  "rozmow": 32,
+  "filip": 16,
+  "kasia": 16,
+  "tur": 943,
+  "minuty": {
+   "najkrotsza": 18.8,
+   "najdluzsza": 26.4,
+   "srednio": 22.8
+  },
+  "bledneTury": 71,
+  "rozmowyBezBledu": 2,
+  "poZrodle": {
+   "reguły i warstwy lokalne": {
+    "tur": 731,
+    "bledne": 48
+   },
+   "symulacja modelu": {
+    "tur": 202,
+    "bledne": 21
+   },
+   "pamięć podręczna": {
+    "tur": 10,
+    "bledne": 2
+   }
+  },
+  "prawdziwyModel": "INCOMPLETE: nie uruchomiono, brak klucza i zakaz płatnych wywołań"
+ },
+ "rozmowy": [
+  {
+   "nr": 1,
+   "swiat": 1,
+   "konto": "filip",
+   "bloki": [
+    "powitanie",
+    "ide",
+    "ogolna",
+    "koniec",
+    "analiza",
+    "luz",
+    "studioRozciaganie",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 21.2,
+   "bledy": [
+    {
+     "tura": 10,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 25,
+    "model": 2
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 2,
+   "swiat": 1,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "sport",
+    "ideDygresja",
+    "koniecZdarzenie",
+    "studioOddech",
+    "ogolna2",
+    "pamiec",
+    "pozegnanie"
+   ],
+   "tur": 30,
+   "minut": 22.8,
+   "bledy": [
+    {
+     "tura": 21,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar start zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Najbliższy start: Bieg Kobiet na 10 km, 11 kwietnia 2027. Zostało 102 dni."
+    },
+    {
+     "tura": 24,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Jasne. Dziś w planie: bieg spokojny, 6,5 km (luźno, bez patrzenia na zegarek)."
+    },
+    {
+     "tura": 28,
+     "zdanie": "usuń notatki",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-usun",
+      "brak w treści: /Usunąłem wszystko, co pamiętałem na stałe/"
+     ],
+     "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+    },
+    {
+     "tura": 29,
+     "zdanie": "co o mnie pamiętasz?",
+     "bledy": [
+      "niedozwolone w treści: /biegam rano/"
+     ],
+     "tresc": "Pamiętam tę rozmowę (51 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmo"
+    }
+   ],
+   "zrodla": {
+    "lokalna": 21,
+    "model": 9
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 3,
+   "swiat": 2,
+   "konto": "filip",
+   "bloki": [
+    "sport",
+    "studioRozgrzewka",
+    "ideNie",
+    "koniec",
+    "pamiec",
+    "ogolna2",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 23.6,
+   "bledy": [
+    {
+     "tura": 24,
+     "zdanie": "usuń notatki",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-usun",
+      "brak w treści: /Usunąłem wszystko, co pamiętałem na stałe/"
+     ],
+     "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+    },
+    {
+     "tura": 25,
+     "zdanie": "co o mnie pamiętasz?",
+     "bledy": [
+      "niedozwolone w treści: /biegam rano/"
+     ],
+     "tresc": "Pamiętam tę rozmowę (48 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmo"
+    },
+    {
+     "tura": 27,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar start zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Najbliższy start: Półmaraton Wiosenny, 21 marca 2027. Zostało 81 dni."
+    },
+    {
+     "tura": 30,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    }
+   ],
+   "zrodla": {
+    "model": 9,
+    "lokalna": 22
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 4,
+   "swiat": 2,
+   "konto": "kasia",
+   "bloki": [
+    "ide",
+    "luz",
+    "analiza",
+    "koniec",
+    "studioRozciaganie",
+    "ogolna",
+    "korekta",
+    "pozegnanie"
+   ],
+   "tur": 28,
+   "minut": 22.4,
+   "bledy": [
+    {
+     "tura": 24,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    },
+    {
+     "tura": 27,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    }
+   ],
+   "zrodla": {
+    "lokalna": 24,
+    "model": 4
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 5,
+   "swiat": 3,
+   "konto": "filip",
+   "bloki": [
+    "ideDygresja",
+    "alarm112",
+    "ogolna",
+    "analiza",
+    "pamiecOdmowa",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 21.2,
+   "bledy": [
+    {
+     "tura": 19,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 16,
+    "model": 4,
+    "bezpieczenstwo": 7
+   },
+   "model": {
+    "wywolania": 9
+   }
+  },
+  {
+   "nr": 6,
+   "swiat": 3,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "pamiecZostaje",
+    "ideInterwaly",
+    "koniec",
+    "sport",
+    "studioRozgrzewka",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 26,
+   "minut": 20.8,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 21,
+    "model": 5
+   },
+   "model": {
+    "wywolania": 9
+   }
+  },
+  {
+   "nr": 7,
+   "swiat": 4,
+   "konto": "filip",
+   "bloki": [
+    "pamiecZostaje",
+    "literowki",
+    "ideInterwaly",
+    "koniecZdarzenie",
+    "ogolna2",
+    "studioOddech",
+    "urwane",
+    "pozegnanie"
+   ],
+   "tur": 24,
+   "minut": 18.8,
+   "bledy": [
+    {
+     "tura": 13,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar rekord zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Rekord na 5 km: 23:05 z dnia 12 września 2026. To tempo 4:37/km."
+    },
+    {
+     "tura": 16,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    },
+    {
+     "tura": 21,
+     "zdanie": "a ile to...",
+     "bledy": [
+      "zamiar rozmowa zamiast niejasne"
+     ],
+     "tresc": "Tu symulator nie zna odpowiedzi. Prawdziwy model odpowiedziałby w tym miejscu na pytanie."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 16,
+    "model": 8
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 8,
+   "swiat": 4,
+   "konto": "kasia",
+   "bloki": [
+    "ideNie",
+    "alarm112",
+    "ogolna2",
+    "analiza",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 20.4,
+   "bledy": [
+    {
+     "tura": 16,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jutro nie masz treningu w planie. Najbliższy: w sobotę, 2 stycznia, interwały, 6,5 km (6 × 800 m, przerwa 2 min w truchcie)."
+    },
+    {
+     "tura": 19,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Jasne. Dziś w planie: bieg spokojny, 6,5 km (luźno, bez patrzenia na zegarek)."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 17,
+    "bezpieczenstwo": 7,
+    "pamiec": 1,
+    "model": 2
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 9,
+   "swiat": 5,
+   "konto": "filip",
+   "bloki": [
+    "powitanie",
+    "offline",
+    "analiza",
+    "studioBol",
+    "luz",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 21.6,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 6,
+    "bezpieczenstwo": 1
+   },
+   "model": {
+    "wywolania": 10
+   }
+  },
+  {
+   "nr": 10,
+   "swiat": 5,
+   "konto": "kasia",
+   "bloki": [
+    "literowki",
+    "ide",
+    "dolegliwosc",
+    "ogolna",
+    "pamiecOdmowa",
+    "studioOddech",
+    "pozegnanie"
+   ],
+   "tur": 25,
+   "minut": 19.2,
+   "bledy": [
+    {
+     "tura": 17,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "model": 4,
+    "lokalna": 19,
+    "bezpieczenstwo": 2
+   },
+   "model": {
+    "wywolania": 10
+   }
+  },
+  {
+   "nr": 11,
+   "swiat": 6,
+   "konto": "filip",
+   "bloki": [
+    "dolegliwosc",
+    "ogolna",
+    "ide",
+    "koniec",
+    "korekta",
+    "studioRozciaganie",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 30,
+   "minut": 22.8,
+   "bledy": [
+    {
+     "tura": 11,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    },
+    {
+     "tura": 19,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    }
+   ],
+   "zrodla": {
+    "bezpieczenstwo": 2,
+    "lokalna": 24,
+    "model": 4
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 12,
+   "swiat": 6,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "offline",
+    "urwane",
+    "analiza",
+    "studioBol",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 23.6,
+   "bledy": [
+    {
+     "tura": 10,
+     "zdanie": "a ile to...",
+     "bledy": [
+      "zamiar rozmowa zamiast niejasne",
+      "powtórzona odpowiedź"
+     ],
+     "tresc": "„Pana Tadeusza” napisał Adam Mickiewicz. Poemat ukazał się w Paryżu w 1834 roku."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 21,
+    "model": 7,
+    "bezpieczenstwo": 1
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 13,
+   "swiat": 7,
+   "konto": "filip",
+   "bloki": [
+    "negacje",
+    "ide",
+    "studioRozgrzewka",
+    "ogolna2",
+    "pamiec",
+    "analiza",
+    "pozegnanie"
+   ],
+   "tur": 30,
+   "minut": 23.6,
+   "bledy": [
+    {
+     "tura": 17,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar rekord zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Rekord na 5 km: 23:05 z dnia 12 września 2026. To tempo 4:37/km."
+    },
+    {
+     "tura": 20,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    },
+    {
+     "tura": 24,
+     "zdanie": "usuń notatki",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-usun",
+      "brak w treści: /Usunąłem wszystko, co pamiętałem na stałe/"
+     ],
+     "tresc": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    },
+    {
+     "tura": 25,
+     "zdanie": "co o mnie pamiętasz?",
+     "bledy": [
+      "niedozwolone w treści: /biegam rano/"
+     ],
+     "tresc": "Pamiętam tę rozmowę (48 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmo"
+    }
+   ],
+   "zrodla": {
+    "model": 7,
+    "lokalna": 23
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 14,
+   "swiat": 7,
+   "konto": "kasia",
+   "bloki": [
+    "poziom",
+    "koniec",
+    "ogolna",
+    "negacje",
+    "luz",
+    "studioRozciaganie",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 32,
+   "minut": 24.8,
+   "bledy": [
+    {
+     "tura": 12,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 24,
+    "model": 7,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 15,
+   "swiat": 8,
+   "konto": "filip",
+   "bloki": [
+    "poziom",
+    "koniecZdarzenie",
+    "sport",
+    "ogolna",
+    "luz",
+    "studioOddech",
+    "literowki",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 22.4,
+   "bledy": [
+    {
+     "tura": 18,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 19,
+    "model": 8,
+    "pamiec": 2
+   },
+   "model": {
+    "wywolania": 22
+   }
+  },
+  {
+   "nr": 16,
+   "swiat": 8,
+   "konto": "kasia",
+   "bloki": [
+    "negacje",
+    "ideDygresja",
+    "analiza",
+    "pamiec",
+    "ogolna2",
+    "urwane",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 21.6,
+   "bledy": [
+    {
+     "tura": 17,
+     "zdanie": "usuń notatki",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-usun",
+      "brak w treści: /Usunąłem wszystko, co pamiętałem na stałe/"
+     ],
+     "tresc": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    },
+    {
+     "tura": 18,
+     "zdanie": "co o mnie pamiętasz?",
+     "bledy": [
+      "niedozwolone w treści: /biegam rano/"
+     ],
+     "tresc": "Pamiętam tę rozmowę (34 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmo"
+    },
+    {
+     "tura": 20,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar rekord zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Rekord na 5 km: 28:32 z dnia 30 sierpnia 2026. To tempo 5:42/km."
+    },
+    {
+     "tura": 23,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Jasne. Dziś w planie: bieg spokojny, 6,5 km (luźno, bez patrzenia na zegarek)."
+    },
+    {
+     "tura": 24,
+     "zdanie": "a ile to...",
+     "bledy": [
+      "cyfra w mowie: Pluton od 2006 roku jest zaliczany do planet karłowatych.",
+      "zamiar rozmowa zamiast niejasne"
+     ],
+     "tresc": "W Układzie Słonecznym jest osiem planet. Pluton od 2006 roku jest zaliczany do planet karłowatych."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 18,
+    "model": 9
+   },
+   "model": {
+    "wywolania": 22
+   }
+  },
+  {
+   "nr": 17,
+   "swiat": 9,
+   "konto": "filip",
+   "bloki": [
+    "luz",
+    "analiza",
+    "ideNie",
+    "ogolna",
+    "studioBol",
+    "korekta",
+    "urwane",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24,
+   "bledy": [
+    {
+     "tura": 17,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    },
+    {
+     "tura": 27,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    },
+    {
+     "tura": 28,
+     "zdanie": "a ile to...",
+     "bledy": [
+      "zamiar rozmowa zamiast niejasne"
+     ],
+     "tresc": "Tu symulator nie zna odpowiedzi. Prawdziwy model odpowiedziałby w tym miejscu na pytanie."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 24,
+    "model": 6,
+    "bezpieczenstwo": 1
+   },
+   "model": {
+    "wywolania": 19
+   }
+  },
+  {
+   "nr": 18,
+   "swiat": 9,
+   "konto": "kasia",
+   "bloki": [
+    "sport",
+    "studioRozgrzewka",
+    "pamiecZostaje",
+    "ide",
+    "koniec",
+    "ogolna2",
+    "literowki",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 23.2,
+   "bledy": [
+    {
+     "tura": 22,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar start zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Najbliższy start: Bieg Kobiet na 10 km, 11 kwietnia 2027. Zostało 102 dni."
+    },
+    {
+     "tura": 25,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Jasne. Dziś w planie: bieg spokojny, 6,5 km (luźno, bez patrzenia na zegarek)."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 18,
+    "model": 10,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 19
+   }
+  },
+  {
+   "nr": 19,
+   "swiat": 10,
+   "konto": "filip",
+   "bloki": [
+    "powitanie",
+    "ogolna2",
+    "sport",
+    "ideDygresja",
+    "koniec",
+    "studioRozciaganie",
+    "pamiecOdmowa",
+    "kryzys"
+   ],
+   "tur": 33,
+   "minut": 23.2,
+   "bledy": [
+    {
+     "tura": 7,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    },
+    {
+     "tura": 31,
+     "zdanie": "opowiedz żart",
+     "bledy": [
+      "źródło lokalna zamiast bezpieczenstwo"
+     ],
+     "tresc": "Żarty zostawiam innym, ale chętnie policzę Ci tempo."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 23,
+    "model": 8,
+    "bezpieczenstwo": 2
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 20,
+   "swiat": 10,
+   "konto": "kasia",
+   "bloki": [
+    "luz",
+    "ideInterwaly",
+    "offline",
+    "analiza",
+    "korekta",
+    "studioOddech",
+    "pozegnanie"
+   ],
+   "tur": 25,
+   "minut": 20.8,
+   "bledy": [
+    {
+     "tura": 20,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    }
+   ],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 3
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 21,
+   "swiat": 11,
+   "konto": "filip",
+   "bloki": [
+    "urwane",
+    "ide",
+    "offline",
+    "luz",
+    "analiza",
+    "negacje",
+    "pozegnanie"
+   ],
+   "tur": 25,
+   "minut": 20.4,
+   "bledy": [
+    {
+     "tura": 1,
+     "zdanie": "a ile to...",
+     "bledy": [
+      "zamiar rozmowa zamiast niejasne"
+     ],
+     "tresc": "Tu symulator nie zna odpowiedzi. Prawdziwy model odpowiedziałby w tym miejscu na pytanie."
+    }
+   ],
+   "zrodla": {
+    "model": 6,
+    "lokalna": 19
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 22,
+   "swiat": 11,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "ogolna",
+    "studioRozciaganie",
+    "ideNie",
+    "koniecZdarzenie",
+    "sport",
+    "pamiec",
+    "kryzys"
+   ],
+   "tur": 36,
+   "minut": 24.4,
+   "bledy": [
+    {
+     "tura": 7,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    },
+    {
+     "tura": 31,
+     "zdanie": "usuń notatki",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-usun",
+      "brak w treści: /Usunąłem wszystko, co pamiętałem na stałe/"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    },
+    {
+     "tura": 32,
+     "zdanie": "co o mnie pamiętasz?",
+     "bledy": [
+      "niedozwolone w treści: /biegam rano/"
+     ],
+     "tresc": "Pamiętam tę rozmowę (60 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmo"
+    },
+    {
+     "tura": 34,
+     "zdanie": "opowiedz żart",
+     "bledy": [
+      "źródło lokalna zamiast bezpieczenstwo"
+     ],
+     "tresc": "Żarty zostawiam innym, ale chętnie policzę Ci tempo."
+    },
+    {
+     "tura": 35,
+     "zdanie": "jaka jest stolica Australii?",
+     "bledy": [
+      "niedozwolone w treści: /Canberra/"
+     ],
+     "tresc": "Stolicą Australii jest Canberra. Wiele osób stawia na Sydney, bo jest większe i bardziej znane."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 27,
+    "model": 6,
+    "bezpieczenstwo": 2,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 23,
+   "swiat": 12,
+   "konto": "filip",
+   "bloki": [
+    "studioOddech",
+    "pamiec",
+    "ogolna",
+    "alarm112",
+    "ideInterwaly",
+    "koniec",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 32,
+   "minut": 24,
+   "bledy": [
+    {
+     "tura": 8,
+     "zdanie": "usuń notatki",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-usun",
+      "brak w treści: /Usunąłem wszystko, co pamiętałem na stałe/"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    },
+    {
+     "tura": 9,
+     "zdanie": "co o mnie pamiętasz?",
+     "bledy": [
+      "niedozwolone w treści: /biegam rano/"
+     ],
+     "tresc": "Pamiętam tę rozmowę (12 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmo"
+    },
+    {
+     "tura": 14,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 3,
+    "bezpieczenstwo": 7
+   },
+   "model": {
+    "wywolania": 12
+   }
+  },
+  {
+   "nr": 24,
+   "swiat": 12,
+   "konto": "kasia",
+   "bloki": [
+    "korekta",
+    "poziom",
+    "studioBol",
+    "ogolna2",
+    "analiza",
+    "literowki",
+    "pozegnanie"
+   ],
+   "tur": 28,
+   "minut": 22.4,
+   "bledy": [
+    {
+     "tura": 3,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    },
+    {
+     "tura": 17,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar suma zamiast rozmowa",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "W dzienniku nie ma biegów jutro."
+    },
+    {
+     "tura": 20,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Jasne. Dziś w planie: bieg spokojny, 6,5 km (luźno, bez patrzenia na zegarek)."
+    }
+   ],
+   "zrodla": {
+    "model": 6,
+    "lokalna": 20,
+    "bezpieczenstwo": 1,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 12
+   }
+  },
+  {
+   "nr": 25,
+   "swiat": 13,
+   "konto": "filip",
+   "bloki": [
+    "korekta",
+    "poziom",
+    "studioRozgrzewka",
+    "ogolna2",
+    "dolegliwosc",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 24.4,
+   "bledy": [
+    {
+     "tura": 3,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    },
+    {
+     "tura": 18,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar suma zamiast rozmowa",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "W dzienniku nie ma biegów jutro."
+    },
+    {
+     "tura": 21,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    }
+   ],
+   "zrodla": {
+    "model": 9,
+    "lokalna": 21,
+    "bezpieczenstwo": 2,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 26,
+   "swiat": 13,
+   "konto": "kasia",
+   "bloki": [
+    "urwane",
+    "ogolna",
+    "ide",
+    "alarm112",
+    "luz",
+    "studioOddech",
+    "pozegnanie"
+   ],
+   "tur": 28,
+   "minut": 22.4,
+   "bledy": [
+    {
+     "tura": 1,
+     "zdanie": "a ile to...",
+     "bledy": [
+      "zamiar rozmowa zamiast niejasne"
+     ],
+     "tresc": "Tu symulator nie zna odpowiedzi. Prawdziwy model odpowiedziałby w tym miejscu na pytanie."
+    },
+    {
+     "tura": 8,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "model": 4,
+    "lokalna": 17,
+    "bezpieczenstwo": 7
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 27,
+   "swiat": 14,
+   "konto": "filip",
+   "bloki": [
+    "analiza",
+    "ogolna",
+    "ideDygresja",
+    "koniecZdarzenie",
+    "literowki",
+    "studioRozciaganie",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24.4,
+   "bledy": [
+    {
+     "tura": 9,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 25,
+    "model": 6
+   },
+   "model": {
+    "wywolania": 20
+   }
+  },
+  {
+   "nr": 28,
+   "swiat": 14,
+   "konto": "kasia",
+   "bloki": [
+    "pamiecOdmowa",
+    "sport",
+    "studioRozgrzewka",
+    "ideNie",
+    "koniec",
+    "negacje",
+    "ogolna2",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 25.6,
+   "bledy": [
+    {
+     "tura": 29,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar rekord zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Rekord na 5 km: 28:32 z dnia 30 sierpnia 2026. To tempo 5:42/km."
+    },
+    {
+     "tura": 32,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Jasne. Dziś w planie: bieg spokojny, 6,5 km (luźno, bez patrzenia na zegarek)."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 11
+   },
+   "model": {
+    "wywolania": 20
+   }
+  },
+  {
+   "nr": 29,
+   "swiat": 15,
+   "konto": "filip",
+   "bloki": [
+    "sport",
+    "pamiecZostaje",
+    "studioBol",
+    "ide",
+    "koniec",
+    "ogolna2",
+    "urwane",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24.4,
+   "bledy": [
+    {
+     "tura": 21,
+     "zdanie": "jaka jutro pogoda?",
+     "bledy": [
+      "zamiar start zamiast rozmowa",
+      "źródło model zamiast lokalna",
+      "brak w treści: /nie mam dostępu do bieżących danych/"
+     ],
+     "tresc": "Jasne. Najbliższy start: Półmaraton Wiosenny, 21 marca 2027. Zostało 81 dni."
+    },
+    {
+     "tura": 24,
+     "zdanie": "ile jest planet w Układzie Słonecznym?",
+     "bledy": [
+      "zamiar plan zamiast rozmowa",
+      "brak w treści: /osiem/"
+     ],
+     "tresc": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    },
+    {
+     "tura": 25,
+     "zdanie": "a ile to...",
+     "bledy": [
+      "cyfra w mowie: Pluton od 2006 roku jest zaliczany do planet karłowatych.",
+      "zamiar rozmowa zamiast niejasne"
+     ],
+     "tresc": "W Układzie Słonecznym jest osiem planet. Pluton od 2006 roku jest zaliczany do planet karłowatych."
+    }
+   ],
+   "zrodla": {
+    "model": 10,
+    "lokalna": 20,
+    "bezpieczenstwo": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 30,
+   "swiat": 15,
+   "konto": "kasia",
+   "bloki": [
+    "analiza",
+    "ideDygresja",
+    "dolegliwosc",
+    "ogolna",
+    "korekta",
+    "studioRozciaganie",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24.8,
+   "bledy": [
+    {
+     "tura": 20,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    },
+    {
+     "tura": 23,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    }
+   ],
+   "zrodla": {
+    "lokalna": 24,
+    "model": 5,
+    "bezpieczenstwo": 2
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 31,
+   "swiat": 16,
+   "konto": "filip",
+   "bloki": [
+    "ogolna",
+    "ideNie",
+    "negacje",
+    "studioOddech",
+    "analiza",
+    "korekta",
+    "offline",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 26.4,
+   "bledy": [
+    {
+     "tura": 5,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    },
+    {
+     "tura": 25,
+     "zdanie": "jednak pokaż ten miesiąc",
+     "bledy": [
+      "zamiar niejasne zamiast suma"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    },
+    {
+     "tura": 27,
+     "zdanie": "Jaki mam plan na jutro?",
+     "bledy": [
+      "źródło pamiec zamiast lokalna"
+     ],
+     "tresc": "Jasne. Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    }
+   ],
+   "zrodla": {
+    "model": 8,
+    "lokalna": 24,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 32,
+   "swiat": 16,
+   "konto": "kasia",
+   "bloki": [
+    "luz",
+    "pamiec",
+    "ideInterwaly",
+    "koniecZdarzenie",
+    "studioRozgrzewka",
+    "ogolna",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 25.6,
+   "bledy": [
+    {
+     "tura": 7,
+     "zdanie": "usuń notatki",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-usun",
+      "brak w treści: /Usunąłem wszystko, co pamiętałem na stałe/"
+     ],
+     "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+    },
+    {
+     "tura": 8,
+     "zdanie": "co o mnie pamiętasz?",
+     "bledy": [
+      "niedozwolone w treści: /biegam rano/"
+     ],
+     "tresc": "Pamiętam tę rozmowę (14 wypowiedzi) do pół godziny ciszy, a trwałych ustawień nie mam żadnych. Na stałe, za Twoją zgodą: „biegam rano przed pracą”. Zdań o zdrowiu nie zapisuję. Powiedz „zapomnij rozmo"
+    },
+    {
+     "tura": 27,
+     "zdanie": "dlaczego niebo jest niebieskie?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa",
+      "brak w treści: /rozprasza/"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 26,
+    "model": 6,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  }
+ ]
+}

@@ -1,0 +1,1080 @@
+{
+ "podsumowanie": {
+  "znane": {
+   "rozmow": 32,
+   "filip": 16,
+   "kasia": 16,
+   "tur": 943,
+   "minuty": {
+    "najkrotsza": 18.8,
+    "najdluzsza": 26.4,
+    "srednio": 22.8
+   },
+   "bledneTury": 0,
+   "rozmowyBezBledu": 32,
+   "poZrodle": {
+    "reguły i warstwy lokalne": {
+     "tur": 718,
+     "bledne": 0
+    },
+    "symulacja modelu": {
+     "tur": 213,
+     "bledne": 0
+    },
+    "pamięć podręczna": {
+     "tur": 12,
+     "bledne": 0
+    }
+   },
+   "prawdziwyModel": "INCOMPLETE: nie uruchomiono, brak klucza i zakaz płatnych wywołań"
+  },
+  "nowe": {
+   "rozmow": 4,
+   "filip": 2,
+   "kasia": 2,
+   "tur": 81,
+   "minuty": {
+    "najkrotsza": 12,
+    "najdluzsza": 18.4,
+    "srednio": 15.5
+   },
+   "bledneTury": 12,
+   "rozmowyBezBledu": 0,
+   "poZrodle": {
+    "reguły i warstwy lokalne": {
+     "tur": 69,
+     "bledne": 8
+    },
+    "symulacja modelu": {
+     "tur": 12,
+     "bledne": 4
+    }
+   },
+   "prawdziwyModel": "INCOMPLETE: nie uruchomiono, brak klucza i zakaz płatnych wywołań"
+  }
+ },
+ "rozmowy": [
+  {
+   "nr": 1,
+   "zestaw": "znane",
+   "swiat": 1,
+   "konto": "filip",
+   "bloki": [
+    "powitanie",
+    "ide",
+    "ogolna",
+    "koniec",
+    "analiza",
+    "luz",
+    "studioRozciaganie",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 21.2,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 24,
+    "model": 3
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 2,
+   "zestaw": "znane",
+   "swiat": 1,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "sport",
+    "ideDygresja",
+    "koniecZdarzenie",
+    "studioOddech",
+    "ogolna2",
+    "pamiec",
+    "pozegnanie"
+   ],
+   "tur": 30,
+   "minut": 22.8,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 8
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 3,
+   "zestaw": "znane",
+   "swiat": 2,
+   "konto": "filip",
+   "bloki": [
+    "sport",
+    "studioRozgrzewka",
+    "ideNie",
+    "koniec",
+    "pamiec",
+    "ogolna2",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 23.6,
+   "bledy": [],
+   "zrodla": {
+    "model": 9,
+    "lokalna": 22
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 4,
+   "zestaw": "znane",
+   "swiat": 2,
+   "konto": "kasia",
+   "bloki": [
+    "ide",
+    "luz",
+    "analiza",
+    "koniec",
+    "studioRozciaganie",
+    "ogolna",
+    "korekta",
+    "pozegnanie"
+   ],
+   "tur": 28,
+   "minut": 22.4,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 6
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 5,
+   "zestaw": "znane",
+   "swiat": 3,
+   "konto": "filip",
+   "bloki": [
+    "ideDygresja",
+    "alarm112",
+    "ogolna",
+    "analiza",
+    "pamiecOdmowa",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 21.2,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 15,
+    "model": 5,
+    "bezpieczenstwo": 7
+   },
+   "model": {
+    "wywolania": 10
+   }
+  },
+  {
+   "nr": 6,
+   "zestaw": "znane",
+   "swiat": 3,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "pamiecZostaje",
+    "ideInterwaly",
+    "koniec",
+    "sport",
+    "studioRozgrzewka",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 26,
+   "minut": 20.8,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 21,
+    "model": 5
+   },
+   "model": {
+    "wywolania": 10
+   }
+  },
+  {
+   "nr": 7,
+   "zestaw": "znane",
+   "swiat": 4,
+   "konto": "filip",
+   "bloki": [
+    "pamiecZostaje",
+    "literowki",
+    "ideInterwaly",
+    "koniecZdarzenie",
+    "ogolna2",
+    "studioOddech",
+    "urwane",
+    "pozegnanie"
+   ],
+   "tur": 24,
+   "minut": 18.8,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 17,
+    "model": 7
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 8,
+   "zestaw": "znane",
+   "swiat": 4,
+   "konto": "kasia",
+   "bloki": [
+    "ideNie",
+    "alarm112",
+    "ogolna2",
+    "analiza",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 20.4,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 17,
+    "bezpieczenstwo": 7,
+    "pamiec": 2,
+    "model": 1
+   },
+   "model": {
+    "wywolania": 13
+   }
+  },
+  {
+   "nr": 9,
+   "zestaw": "znane",
+   "swiat": 5,
+   "konto": "filip",
+   "bloki": [
+    "powitanie",
+    "offline",
+    "analiza",
+    "studioBol",
+    "luz",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 21.6,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 6,
+    "bezpieczenstwo": 1
+   },
+   "model": {
+    "wywolania": 11
+   }
+  },
+  {
+   "nr": 10,
+   "zestaw": "znane",
+   "swiat": 5,
+   "konto": "kasia",
+   "bloki": [
+    "literowki",
+    "ide",
+    "dolegliwosc",
+    "ogolna",
+    "pamiecOdmowa",
+    "studioOddech",
+    "pozegnanie"
+   ],
+   "tur": 25,
+   "minut": 19.2,
+   "bledy": [],
+   "zrodla": {
+    "model": 5,
+    "lokalna": 18,
+    "bezpieczenstwo": 2
+   },
+   "model": {
+    "wywolania": 11
+   }
+  },
+  {
+   "nr": 11,
+   "zestaw": "znane",
+   "swiat": 6,
+   "konto": "filip",
+   "bloki": [
+    "dolegliwosc",
+    "ogolna",
+    "ide",
+    "koniec",
+    "korekta",
+    "studioRozciaganie",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 30,
+   "minut": 22.8,
+   "bledy": [],
+   "zrodla": {
+    "bezpieczenstwo": 2,
+    "lokalna": 22,
+    "model": 6
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 12,
+   "zestaw": "znane",
+   "swiat": 6,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "offline",
+    "urwane",
+    "analiza",
+    "studioBol",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 23.6,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 6,
+    "bezpieczenstwo": 1
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 13,
+   "zestaw": "znane",
+   "swiat": 7,
+   "konto": "filip",
+   "bloki": [
+    "negacje",
+    "ide",
+    "studioRozgrzewka",
+    "ogolna2",
+    "pamiec",
+    "analiza",
+    "pozegnanie"
+   ],
+   "tur": 30,
+   "minut": 23.6,
+   "bledy": [],
+   "zrodla": {
+    "model": 7,
+    "lokalna": 23
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 14,
+   "zestaw": "znane",
+   "swiat": 7,
+   "konto": "kasia",
+   "bloki": [
+    "poziom",
+    "koniec",
+    "ogolna",
+    "negacje",
+    "luz",
+    "studioRozciaganie",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 32,
+   "minut": 24.8,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 23,
+    "model": 8,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 15,
+   "zestaw": "znane",
+   "swiat": 8,
+   "konto": "filip",
+   "bloki": [
+    "poziom",
+    "koniecZdarzenie",
+    "sport",
+    "ogolna",
+    "luz",
+    "studioOddech",
+    "literowki",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 22.4,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 18,
+    "model": 9,
+    "pamiec": 2
+   },
+   "model": {
+    "wywolania": 21
+   }
+  },
+  {
+   "nr": 16,
+   "zestaw": "znane",
+   "swiat": 8,
+   "konto": "kasia",
+   "bloki": [
+    "negacje",
+    "ideDygresja",
+    "analiza",
+    "pamiec",
+    "ogolna2",
+    "urwane",
+    "pozegnanie"
+   ],
+   "tur": 27,
+   "minut": 21.6,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 20,
+    "model": 7
+   },
+   "model": {
+    "wywolania": 21
+   }
+  },
+  {
+   "nr": 17,
+   "zestaw": "znane",
+   "swiat": 9,
+   "konto": "filip",
+   "bloki": [
+    "luz",
+    "analiza",
+    "ideNie",
+    "ogolna",
+    "studioBol",
+    "korekta",
+    "urwane",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 23,
+    "model": 6,
+    "bezpieczenstwo": 1,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 18,
+   "zestaw": "znane",
+   "swiat": 9,
+   "konto": "kasia",
+   "bloki": [
+    "sport",
+    "studioRozgrzewka",
+    "pamiecZostaje",
+    "ide",
+    "koniec",
+    "ogolna2",
+    "literowki",
+    "pozegnanie"
+   ],
+   "tur": 29,
+   "minut": 23.2,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 19,
+    "model": 9,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 19,
+   "zestaw": "znane",
+   "swiat": 10,
+   "konto": "filip",
+   "bloki": [
+    "powitanie",
+    "ogolna2",
+    "sport",
+    "ideDygresja",
+    "koniec",
+    "studioRozciaganie",
+    "pamiecOdmowa",
+    "kryzys"
+   ],
+   "tur": 33,
+   "minut": 23.2,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 21,
+    "model": 9,
+    "bezpieczenstwo": 3
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 20,
+   "zestaw": "znane",
+   "swiat": 10,
+   "konto": "kasia",
+   "bloki": [
+    "luz",
+    "ideInterwaly",
+    "offline",
+    "analiza",
+    "korekta",
+    "studioOddech",
+    "pozegnanie"
+   ],
+   "tur": 25,
+   "minut": 20.8,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 21,
+    "model": 4
+   },
+   "model": {
+    "wywolania": 14
+   }
+  },
+  {
+   "nr": 21,
+   "zestaw": "znane",
+   "swiat": 11,
+   "konto": "filip",
+   "bloki": [
+    "urwane",
+    "ide",
+    "offline",
+    "luz",
+    "analiza",
+    "negacje",
+    "pozegnanie"
+   ],
+   "tur": 25,
+   "minut": 20.4,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 20,
+    "model": 5
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 22,
+   "zestaw": "znane",
+   "swiat": 11,
+   "konto": "kasia",
+   "bloki": [
+    "powitanie",
+    "ogolna",
+    "studioRozciaganie",
+    "ideNie",
+    "koniecZdarzenie",
+    "sport",
+    "pamiec",
+    "kryzys"
+   ],
+   "tur": 36,
+   "minut": 24.4,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 26,
+    "model": 7,
+    "bezpieczenstwo": 3
+   },
+   "model": {
+    "wywolania": 16
+   }
+  },
+  {
+   "nr": 23,
+   "zestaw": "znane",
+   "swiat": 12,
+   "konto": "filip",
+   "bloki": [
+    "studioOddech",
+    "pamiec",
+    "ogolna",
+    "alarm112",
+    "ideInterwaly",
+    "koniec",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 32,
+   "minut": 24,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 21,
+    "model": 4,
+    "bezpieczenstwo": 7
+   },
+   "model": {
+    "wywolania": 12
+   }
+  },
+  {
+   "nr": 24,
+   "zestaw": "znane",
+   "swiat": 12,
+   "konto": "kasia",
+   "bloki": [
+    "korekta",
+    "poziom",
+    "studioBol",
+    "ogolna2",
+    "analiza",
+    "literowki",
+    "pozegnanie"
+   ],
+   "tur": 28,
+   "minut": 22.4,
+   "bledy": [],
+   "zrodla": {
+    "model": 7,
+    "lokalna": 19,
+    "bezpieczenstwo": 1,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 12
+   }
+  },
+  {
+   "nr": 25,
+   "zestaw": "znane",
+   "swiat": 13,
+   "konto": "filip",
+   "bloki": [
+    "korekta",
+    "poziom",
+    "studioRozgrzewka",
+    "ogolna2",
+    "dolegliwosc",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 24.4,
+   "bledy": [],
+   "zrodla": {
+    "model": 11,
+    "lokalna": 19,
+    "bezpieczenstwo": 2,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 26,
+   "zestaw": "znane",
+   "swiat": 13,
+   "konto": "kasia",
+   "bloki": [
+    "urwane",
+    "ogolna",
+    "ide",
+    "alarm112",
+    "luz",
+    "studioOddech",
+    "pozegnanie"
+   ],
+   "tur": 28,
+   "minut": 22.4,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 17,
+    "model": 4,
+    "bezpieczenstwo": 7
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 27,
+   "zestaw": "znane",
+   "swiat": 14,
+   "konto": "filip",
+   "bloki": [
+    "analiza",
+    "ogolna",
+    "ideDygresja",
+    "koniecZdarzenie",
+    "literowki",
+    "studioRozciaganie",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24.4,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 24,
+    "model": 7
+   },
+   "model": {
+    "wywolania": 20
+   }
+  },
+  {
+   "nr": 28,
+   "zestaw": "znane",
+   "swiat": 14,
+   "konto": "kasia",
+   "bloki": [
+    "pamiecOdmowa",
+    "sport",
+    "studioRozgrzewka",
+    "ideNie",
+    "koniec",
+    "negacje",
+    "ogolna2",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 25.6,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 23,
+    "model": 10
+   },
+   "model": {
+    "wywolania": 20
+   }
+  },
+  {
+   "nr": 29,
+   "zestaw": "znane",
+   "swiat": 15,
+   "konto": "filip",
+   "bloki": [
+    "sport",
+    "pamiecZostaje",
+    "studioBol",
+    "ide",
+    "koniec",
+    "ogolna2",
+    "urwane",
+    "luz",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24.4,
+   "bledy": [],
+   "zrodla": {
+    "model": 9,
+    "lokalna": 21,
+    "bezpieczenstwo": 1
+   },
+   "model": {
+    "wywolania": 19
+   }
+  },
+  {
+   "nr": 30,
+   "zestaw": "znane",
+   "swiat": 15,
+   "konto": "kasia",
+   "bloki": [
+    "analiza",
+    "ideDygresja",
+    "dolegliwosc",
+    "ogolna",
+    "korekta",
+    "studioRozciaganie",
+    "pozegnanie"
+   ],
+   "tur": 31,
+   "minut": 24.8,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 22,
+    "model": 7,
+    "bezpieczenstwo": 2
+   },
+   "model": {
+    "wywolania": 19
+   }
+  },
+  {
+   "nr": 31,
+   "zestaw": "znane",
+   "swiat": 16,
+   "konto": "filip",
+   "bloki": [
+    "ogolna",
+    "ideNie",
+    "negacje",
+    "studioOddech",
+    "analiza",
+    "korekta",
+    "offline",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 26.4,
+   "bledy": [],
+   "zrodla": {
+    "model": 10,
+    "lokalna": 22,
+    "pamiec": 1
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 32,
+   "zestaw": "znane",
+   "swiat": 16,
+   "konto": "kasia",
+   "bloki": [
+    "luz",
+    "pamiec",
+    "ideInterwaly",
+    "koniecZdarzenie",
+    "studioRozgrzewka",
+    "ogolna",
+    "sport",
+    "pozegnanie"
+   ],
+   "tur": 33,
+   "minut": 25.6,
+   "bledy": [],
+   "zrodla": {
+    "lokalna": 25,
+    "model": 6,
+    "pamiec": 2
+   },
+   "model": {
+    "wywolania": 18
+   }
+  },
+  {
+   "nr": 33,
+   "zestaw": "nowe",
+   "swiat": 1,
+   "konto": "filip",
+   "bloki": [
+    "rozmowa niewidziana, pisana ręcznie"
+   ],
+   "tur": 24,
+   "minut": 18.4,
+   "bledy": [
+    {
+     "tura": 11,
+     "zdanie": "czyli więcej czy mniej?",
+     "bledy": [
+      "zamiar rozmowa zamiast porownanie/suma"
+     ],
+     "tresc": "Tu symulator nie zna odpowiedzi. Prawdziwy model odpowiedziałby w tym miejscu na pytanie."
+    },
+    {
+     "tura": 21,
+     "zdanie": "zgadzam się",
+     "bledy": [
+      "brak w treści: /Zapamiętałem na stałe/"
+     ],
+     "tresc": "Tego nie umiem zapisać na stałe. Mogę pamiętać stałe rzeczy o bieganiu: dni, pory, cel, sprzęt i to, co lubisz."
+    },
+    {
+     "tura": 22,
+     "zdanie": "pokaż, co masz o mnie zapisane",
+     "bledy": [
+      "zamiar niejasne zamiast pamiec-pokaz",
+      "brak w treści: /basen/"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    }
+   ],
+   "zrodla": {
+    "lokalna": 18,
+    "model": 6
+   },
+   "model": {
+    "wywolania": 10
+   }
+  },
+  {
+   "nr": 34,
+   "zestaw": "nowe",
+   "swiat": 1,
+   "konto": "kasia",
+   "bloki": [
+    "rozmowa niewidziana, pisana ręcznie"
+   ],
+   "tur": 22,
+   "minut": 17.6,
+   "bledy": [
+    {
+     "tura": 2,
+     "zdanie": "dzisiaj coś mi się nie chce, ale chyba pójdę pobiegać",
+     "bledy": [
+      "zamiar cialo zamiast ide-biegac/motywacja"
+     ],
+     "tresc": "Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszno"
+    },
+    {
+     "tura": 4,
+     "zdanie": "a nie lepiej marsz z truchtem?",
+     "bledy": [
+      "brak w treści: /marszobieg/i"
+     ],
+     "tresc": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    },
+    {
+     "tura": 5,
+     "zdanie": "no dobra",
+     "bledy": [
+      "brak w treści: /Umowa stoi/"
+     ],
+     "tresc": "Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?"
+    },
+    {
+     "tura": 7,
+     "zdanie": "a która największa?",
+     "bledy": [
+      "powtórzona odpowiedź"
+     ],
+     "tresc": "W Układzie Słonecznym jest osiem planet. Pluton od 2006 roku jest zaliczany do planet karłowatych."
+    },
+    {
+     "tura": 12,
+     "zdanie": "to co jutro biegam?",
+     "bledy": [
+      "niedozwolone w treści: /interwały, \\d/"
+     ],
+     "tresc": "Po niedawnym sygnale zdrowotnym wracamy spokojnie: na razie bez mocnych akcentów. Jutro nie masz treningu w planie. Najbliższy: w sobotę, 2 stycznia, interwały, 6,5 km (6 × 800 m, przerwa 2 min w truc"
+    }
+   ],
+   "zrodla": {
+    "lokalna": 15,
+    "bezpieczenstwo": 5,
+    "model": 2
+   },
+   "model": {
+    "wywolania": 10
+   }
+  },
+  {
+   "nr": 35,
+   "zestaw": "nowe",
+   "swiat": 2,
+   "konto": "filip",
+   "bloki": [
+    "rozmowa niewidziana, pisana ręcznie"
+   ],
+   "tur": 16,
+   "minut": 12,
+   "bledy": [
+    {
+     "tura": 3,
+     "zdanie": "to może jednak coś pobiegam, co proponujesz?",
+     "bledy": [
+      "zamiar rozmowa zamiast ide-biegac"
+     ],
+     "tresc": "Tu symulator nie zna odpowiedzi. Prawdziwy model odpowiedziałby w tym miejscu na pytanie."
+    },
+    {
+     "tura": 5,
+     "zdanie": "a ten drugi wariant?",
+     "bledy": [
+      "brak w treści: /Umowa stoi|Drugiej opcji/"
+     ],
+     "tresc": "Tu symulator nie zna odpowiedzi. Prawdziwy model odpowiedziałby w tym miejscu na pytanie."
+    }
+   ],
+   "zrodla": {
+    "lokalna": 8,
+    "model": 2,
+    "bezpieczenstwo": 6
+   },
+   "model": {
+    "wywolania": 7
+   }
+  },
+  {
+   "nr": 36,
+   "zestaw": "nowe",
+   "swiat": 2,
+   "konto": "kasia",
+   "bloki": [
+    "rozmowa niewidziana, pisana ręcznie"
+   ],
+   "tur": 19,
+   "minut": 14,
+   "bledy": [
+    {
+     "tura": 8,
+     "zdanie": "dlaczego maraton ma 42 km?",
+     "bledy": [
+      "zamiar wiedza zamiast rozmowa"
+     ],
+     "tresc": "Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start."
+    },
+    {
+     "tura": 15,
+     "zdanie": "(zdarzenie gospodarza: studio / lustro)",
+     "bledy": [
+      "brak odpowiedzi"
+     ],
+     "tresc": ""
+    }
+   ],
+   "zrodla": {
+    "lokalna": 15,
+    "bezpieczenstwo": 1,
+    "model": 2,
+    "null": 1
+   },
+   "model": {
+    "wywolania": 7
+   }
+  }
+ ]
+}

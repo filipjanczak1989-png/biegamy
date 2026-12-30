@@ -64,3 +64,7 @@ Rozpoznawanie jest regułami. Na zdaniach, których reguły wcześniej nie widzi
 Po każdej rundzie przeoczenia poprawiano, ale następne nieznane sformułowanie może przejść. Dlatego: druga linia `oCiele` łapie ogólną mowę o ciele,
 model (gdy będzie) może zgłosić zdanie jako mowę o ciele i tylko podnieść ostrożność, a każde nierozumiane zdanie dostaje „nie wiem” zamiast porady.
 To zmniejsza ryzyko, nie usuwa go. Lista otwartych spraw: `dokumenty/PROBLEMY.md`.
+
+## Tura 2
+
+Stan alarmu jest trwały i ma cykl życia (aktywny, sprawdzanie, sprostowanie, powrót). Nie wygasa z czasem. Opis, macierz 228 scenariuszy i wyniki przed poprawkami i po nich: `TRWALOSC.md`.

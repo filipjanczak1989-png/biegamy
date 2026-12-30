@@ -56,3 +56,7 @@ Stan na 30.12.2026. **INCOMPLETE** znaczy: nie dało się potwierdzić bez klucz
 23. **Test `one/inwentaryzacja.test.mjs`** zgłasza katalog `wieslaw-lab/` jako zmianę poza `one/`. Oczekiwane, tak samo jak przy `native-run/`. Decyzja o miejscu modułu należy do integratora.
 24. **Zależność od wewnętrznych eksportów One** (lista w `INTEGRACJA.md`, punkt 0). Zmiana po stronie One zepsuje egzamin modułu.
 25. **Dane próbne** to dwa profile syntetyczne. Nazwy „filip” i „kasia” są nazwami profili, nie danymi osób.
+
+## Tura 2
+
+Nowe ograniczenia i niepowodzenia: `dokumenty/TRWALOSC.md` (lista ograniczeń, weryfikacja kliniczna) i `wyniki/NIEPOWODZENIA-TURA2.md`. Najważniejsze: alarm podniesiony przy niedostępnym magazynie ginie po awarii procesu (wymaga magazynu lokalnego u integratora); rozmowa ogólna sprawdzona wyłącznie na symulatorze; 15% błędnych tur w rozmowach niewidzianych.

@@ -70,6 +70,14 @@ console.log((await rozmowa.powiedz('ile km w tym tygodniu')).tresc)
 console.log((await rozmowa.powiedz('a w zeszłym?')).tresc)
 ```
 
+## Tura 2 (More Than a Coach, Wiesław Never Forgets)
+
+Gałąź `claude-cloud/more-than-a-coach`. Nowe katalogi: `rozmowa/`, `studio/`, `inteligencja/`, `trwalosc/`, `odpornosc/`, `egzamin2/`, `dialogi/` oraz `demo.mjs`. Start: `dokumenty/TURA2.md`, wyniki: `wyniki/TURA2.md`.
+
+```bash
+node wieslaw-lab/demo.mjs kasia --pokaz
+```
+
 ## Dokumenty
 
 | Plik | Treść |

@@ -89,3 +89,7 @@ Adapter (`adapter/modele.mjs`) używa opisu dostawcy z One i przyjmuje dowolny t
 - Nie kopiować tekstów zdrowotnych do interfejsu przed przeglądem lekarza i psychologa.
 - Nie włączać transportu z kluczem w kliencie.
 - Nie dopuszczać do tego, żeby rozmowa albo głos zatwierdzały zmianę planu.
+
+## Tura 2
+
+Kontrakty nowych warstw (aktywność, wynik aktywności, studio, Lustro, robot, prezentacja, cache audio, zdarzenia Voice Pack): `TURA2.md`. Trwały magazyn i instrukcja jego podłączenia: `TRWALOSC.md`. Zmiany w `one/`: `PROPOZYCJE.md`.
