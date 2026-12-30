@@ -149,3 +149,11 @@ test('drugi zamek: propozycja, która przetrwała alarm w innej organizacji albo
   assert.equal(await x.st('czeslawZatwierdz',{id:p.propozycja.id},await x.wejdz('ania')),423)
   assert.deepEqual((await x.s.ok('czeslawPropozycje',{},await x.wejdz('ania'))).propozycje,[])
 })
+
+test('po wyjaśnionym alarmie rozmowa zaczyna się od nowa i nie wraca do wątku sprzed objawu',async t=>{
+  const {pytaj,ok,x}=await pokoj(t)
+  await pytaj('Ile przebiegłam w tym tygodniu?')
+  await pytaj('Mam silny ból w klatce piersiowej')
+  await wyjasnij({ok},await x.wejdz('ania'),'lekarz')
+  assert.doesNotMatch((await pytaj('a w zeszłym?')).tresc,/tydzień|tygodni/i)
+})

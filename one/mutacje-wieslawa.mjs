@@ -292,7 +292,8 @@ const lista=[
   ["czeslaw/jezyk.mjs",":t.replace(SAMA_LICZBA,(_,przed,s,po)=>przed+wartosc(s)+po)",":t",DO],
   // Następna wiadomość po słowach o niechęci do życia, po objawie i po trudnej chwili.
   ["czeslaw/silnik.mjs","zycie:trudna==='zycie'?CISZA_PO_TRUDNEJ:","zycie:false?CISZA_PO_TRUDNEJ:",Z],
-  ["czeslaw/silnik.mjs","        if(odpowiedzi.some(w=>w.pilne))stany.usun(kluczStanu)\n        else if(stan)","        if(stan)",Z],
+  // Poza listą: czyszczenie wątku po pilnej odpowiedzi (stany.usun). Od RC XVII to drugi zamek, bo plan i tak wstrzymuje straz.mjs, więc brak nie zmienia odpowiedzi.
+  ["czeslaw/bezpieczenstwo.mjs", "&&!NIE_ROZMAWIALEM.test(t)", "",'czeslaw-bezpieczenstwo.test.mjs'],
   ["czeslaw/silnik.mjs","        if(ciag)delete rozm.dopytaj\n","",Z],
   ["czeslaw/silnik.mjs","dalszyCiag(rozm.slowa??oryginal,nastroj.zycie>0&&osobista)","dalszyCiag(rozm.slowa??oryginal)",BE],
   ["czeslaw/odzew.mjs","||/\\bnie (?:wiem|moge|umiem|potrafie|dam|mam|chce|radze)\\b/.test(t):",":",BE],
@@ -413,7 +414,6 @@ lista.push(
   ["czeslaw/silnik.mjs", "przed.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ", "POTWIERDZ",NG],
   ["czeslaw/silnik.mjs", "oAplikacji(q.tekst))return oOstroznosci(poKryzysie().join(' '),true)\n      najpierw(w,NAJPIERW_TY)\n","oAplikacji(q.tekst))return oOstroznosci(poKryzysie().join(' '),true)\n",NG],
   ["czeslaw/silnik.mjs", "k.rola==='zawodnik'&&dla===k.konto)czuwa.przywroc(dla,", "k.rola==='zawodnik')czuwa.przywroc(k.konto,",NG],
-  ["czeslaw/bezpieczenstwo.mjs", "&&!NIE_ROZMAWIALEM.test(t)", "",NG],
   ["czeslaw-most.mjs", "        if(ostroznosc)await cz.wznow(u,ostroznosc)\n", "",NG],
   ["czeslaw/kryzys.mjs","&&!CIEZKO.test(t)","",Z],
   ["czeslaw/silnik.mjs","      if(!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila))return oOstroznosci(poKryzysie().join(' '),true)\n","",NG]

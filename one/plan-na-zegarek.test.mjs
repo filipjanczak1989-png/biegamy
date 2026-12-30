@@ -330,7 +330,7 @@ test('potwierdzenie obcego treningu, innego dnia albo dwa razy tego samego nie j
   await x.wlacz(ola)
   await x.zlec(dz(2),'Spokojny bieg',6600)
   await x.zlec(dz(3),'Spokojny bieg',7700)
-  const moje=async()=>x.baza(db=>db.prepare('SELECT numer,dzien FROM intervals_plan ORDER BY dzien').all().map(w=>({id:1,external_id:w.numer,start_date_local:w.dzien+'T00:00:00'})))
+  const moje=async()=>x.baza(db=>db.prepare('SELECT numer,dzien FROM intervals_plan ORDER BY dzien').all().map((w,i)=>({id:i+1,external_id:w.numer,start_date_local:w.dzien+'T00:00:00'})))
   x.icu.awaria({kod:200,tresc:[{id:42,external_id:'inne-zlecenie'},{id:43,external_id:'drugie'}]})
   await x.tura()
   let {plan}=await x.zeg(ola,{typ:'stan'})
@@ -415,6 +415,21 @@ test('dwa treningi z jednym numerem zdarzenia to nie jest przyjęcie planu',asyn
   assert.deepEqual([lista.length,plan.ile,!!plan.blad,x.kalendarz().length],[2,0,true,0])
   await x.tura(16*MIN)
   assert.deepEqual([x.kalendarz().length,(await x.zeg(ola,{typ:'stan'})).plan.ile],[2,2])
+})
+
+test('nieudana zmiana treningu nie gubi numeru zdarzenia, po którym umiemy je usunąć',async t=>{
+  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.wlacz(ola)
+  const id=await x.zlec(dz(3),'Spokojny bieg',8000)
+  await x.tura()
+  const numer=()=>x.baza(db=>db.prepare('SELECT zdarzenie FROM intervals_plan').get().zdarzenie),[nasz]=x.icu.kalendarz('i7')
+  assert.equal(numer(),String(nasz.id))
+  x.icu.awaria({kod:503})
+  await x.zlec(dz(3),'Spokojny bieg',9000,{id})
+  await x.tura()
+  assert.ok((await x.zeg(ola,{typ:'stan'})).plan.blad,'wysyłka była i się nie udała')
+  assert.equal(numer(),String(nasz.id))
 })
 
 test('kadencja nie znika z treningu, a dwa biegi jednego dnia da się odróżnić bez podawania pory',async t=>{
