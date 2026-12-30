@@ -4,7 +4,7 @@
 import {km,czas,dni,przesun,dataSlowami} from './lokalne.mjs'
 import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
-import {DYSTANS,odcinekZ} from './watek.mjs'
+import {DYSTANS,REZERWACJA,odcinekZ} from './watek.mjs'
 import {dystansSlowem,przeliczenie} from '../sport-science/jednostki.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'}),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
@@ -62,6 +62,7 @@ function samoTempo(t){
 // Liczba z jednostką w pytaniu ma pierwszeństwo przed ostatnim biegiem: „5 mil na kilometry” dostawało 9,7 km z dziennika (Astra II, RC XVII).
 // Liczy moduł Cloud II, tylko z liczb podanych w pytaniu.
 function przelicz(t){
+  if(REZERWACJA.test(t))return null
   const p=przeliczenie(t,{port:portObliczen})
   // „Półmaraton w 1:50” moduł czyta jako minutę i pięćdziesiąt sekund. Godziny i minuty rozstrzyga samoTempo.
   if(p?.co==='zakres tempa'&&/(?<![\d:])\d{1,2}:[0-5]\d(?![\d:])/.test(t)){const w=samoTempo(t);if(w)return w}

@@ -33,11 +33,13 @@ To pomoc w integracji, a nie odbiór. Ostatnie słowo mają autorzy prób na zam
 
 | Zestaw | 1.4.4 | Stan roboczy 1.4.5 |
 |---|---|---|
-| Astra I, alarmy i dostęp, `nr145/alarm.mjs`, 9 prób | BLOCK | 8 z 9, dziewiąta (LATE-RESTART) naprawiona po tej próbie |
+| Astra I, alarmy i dostęp, `nr145/alarm.mjs`, 9 prób | BLOCK | 9 z 9. Pierwszy przebieg znalazł prawdziwy błąd LATE-RESTART |
 | Astra III, synchronizacja, 24 próby | 12 | 23. Zostaje S14, dokładna godzina: wymaga nowej zgody |
 | Astra III, FIT, 15 prób | 6 i 2 do oceny | 15. F07 i F12 nadal do oceny człowieka |
 | Cloud II, macierz liczb, 68 pytań | 17 | 68 |
 | Cloud III, nowe zdania o objawach, 50 | | 50 z 50 budzi alarm. Trzy spokojne zdania nadal traktowane ostrożnie |
+
+Pierwszy stan do prób, `720dde0d`, odrzuciłem sam: regresja 2362 z 2370, siedem błędów. Poprawianie literówek gubiło alarm „łapię powietrze jak ryba”, a pytanie o jednostkę bieżni przechwytywało rezerwację stanowiska. Oba naprawione przed zamrożeniem, literówka może teraz tylko podnieść ocenę.
 
 ### Instrukcja dla każdego
 
