@@ -5,7 +5,8 @@ import {execFileSync} from 'node:child_process'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
-const sha='9ed3b0cbcf952614b4c6026b0c611b89d56666ab'
+const sha=process.argv[2]??'9ed3b0cbcf952614b4c6026b0c611b89d56666ab'
+assert.match(sha,/^[a-f0-9]{40}$/)
 function guard(){
  assert.equal(git('rev-parse','HEAD'),sha)
  assert.equal(git('status','--porcelain'),'')

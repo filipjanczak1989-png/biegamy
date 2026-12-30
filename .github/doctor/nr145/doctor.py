@@ -45,14 +45,15 @@ def parse(log,names,code):
     bad=sum(v!='PASS' for v in checks.values())
     require(len(checks)==n and code==int(bool(bad)) and all(f'ℹ {k} {v}\n' in head for k,v in [('tests',n),('fail',bad),('pass',n-bad),('skipped',0),('cancelled',0),('todo',0)]),'Niepełny raport Node')
     return checks
-def run(mode,sha,prev,out):
-    evidence=check(mode,sha)
+def run(mode,sha,prev,out,profile=None):
+    evidence=(profile.check if profile else check)(mode,sha)
+    keys=KEYS+(profile.extra if profile else [])
     tool=git('rev-parse','HEAD',root=D)
     require(not git('status','--porcelain',root=D),'Niezatwierdzone narzędzia')
     require(git('rev-parse','HEAD',root=prev)=='67ac501016b0b6adc14a75a888d15707eaa6a471' and not git('status','--porcelain',root=prev),'Baza RC14')
     require(not any(out.is_relative_to(Path(git('rev-parse','--show-toplevel',root=p))) for p in (D,'.',prev)),'Katalog poza repo')
     out.mkdir()
-    report=dict(mode=mode,product=sha,tool=tool,**evidence,status='INCOMPLETE',checks=dict.fromkeys(KEYS,'NOT TESTED'),jobs={})
+    report=dict(mode=mode,product=sha,tool=tool,**evidence,status='INCOMPLETE',checks=dict.fromkeys(keys,'NOT TESTED'),jobs={})
     save=lambda:write(out/'results.json',report)
     save()
     os.environ.update(TZ='Europe/Warsaw',BM_FILM='0',DOCTOR_SHA=sha,NO_COLOR='1',PYTHONDONTWRITEBYTECODE='1')
@@ -70,7 +71,7 @@ def run(mode,sha,prev,out):
         report['jobs'][name]=dict(exit=p.returncode,s=round(time.monotonic()-start,3))
         return p.returncode,log
     def collect(name,args,limit=120):
-        names={'rc14':['goals14','live14'],'trust':TRUST,'order':['order'],'alarm':ALARM,'sport':SPORT}[name]
+        names={'rc14':['goals14','live14'],'trust':TRUST,'order':['order'],'alarm':ALARM,'sport':profile.sport if profile else SPORT}[name]
         try:
             code,log=job(name,args,limit)
             require(code in (0,1,2),'Proces przerwany')
@@ -100,7 +101,11 @@ def run(mode,sha,prev,out):
     with ThreadPoolExecutor(1) as pool:
         future=pool.submit(collect,'rc14',[sys.executable,D/'doctor14.py',prev,sha,out/'rc14'],240)
         collect('alarm',node+[A/'alarm.mjs',sha])
-        collect('sport',node+['--test-name-pattern=^(XVII-0[345]|XV-01)$',D/'xvii/gate.mjs',sha])
+        if profile:
+            collect('sport',node+['--test-name-pattern=^XVII-0[345]$',D/'xvii/gate.mjs',sha])
+            profile.extras(job,sha,report)
+        else:
+            collect('sport',node+['--test-name-pattern=^(XVII-0[345]|XV-01)$',D/'xvii/gate.mjs',sha])
         collect('trust',node+[D/'trust8.mjs',sha,out/'trust'],360)
         collect('order',node+[D/'order4.mjs',sha],180)
         future.result()
@@ -108,7 +113,7 @@ def run(mode,sha,prev,out):
     require(git('rev-parse','HEAD')==sha and not git('status','--porcelain') and git('rev-parse','HEAD',root=D)==tool and not git('status','--porcelain',root=D),'Zmiana kopii')
     values=set(report['checks'].values())
     if values<={'PASS','BLOCK'}:report['status']='BLOCK' if 'BLOCK' in values else 'PASS'
-    matrix(out,report)
+    (profile.matrix if profile else matrix)(out,report)
     save()
     print(report)
     return {'PASS':0,'BLOCK':1,'INCOMPLETE':2}[report['status']]
