@@ -48,3 +48,7 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 - Testy: 37 (19 nauka, 11 trener, 7 plan i kontrakt obliczeń). Egzamin własny: ponad 600 liczb zgodnych z kalkulatorem referencyjnym.
 - Odbiór w przeglądarce: 193 sprawdzenia w emulacji (1366 × 584, 360 × 800, CPU ×6). To nie jest odbiór telefonu.
 - Ograniczenia i otwarte sprawy: `METODY.md` (ostatni rozdział) i `INTEGRACJA.md`.
+
+## Jednostki odcinka (RC XVII-03–05)
+
+`jednostki.mjs`: mile, prędkości, bieżnia, tempo na 100 m i okrążenie, okrążenia, złe jednostki i dokładna prezentacja dystansu, liczone przez port obliczeń One. Kontrakt, propozycja łatki i wyniki prób: `KONTRAKT-JEDNOSTKI.md`.

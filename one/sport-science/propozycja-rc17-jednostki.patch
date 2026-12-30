@@ -1,0 +1,70 @@
+diff --git a/one/czeslaw.test.mjs b/one/czeslaw.test.mjs
+index d2fb9a7a..447442ea 100644
+--- a/one/czeslaw.test.mjs
++++ b/one/czeslaw.test.mjs
+@@ -360,7 +360,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
+   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
+   assert.deepEqual(pliki.sort(),['alarmy.mjs','bezpieczenstwo.mjs','domysl.mjs','dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontekst.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','negocjacje.mjs','odzew.mjs','okresy.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','poczatek.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','rozmowca.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','tempo.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wiedza.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
+   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
+-  const OBLICZENIA={'sport.mjs':['../rodzaje.mjs','../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs'],'watek.mjs':['../rodzaje.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
++  const OBLICZENIA={'sport.mjs':['../rodzaje.mjs','../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs'],'watek.mjs':['../rodzaje.mjs','../sport-science/jednostki.mjs'],'rachunek.mjs':['../sport-science/jednostki.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
+   while(kolejka.length){
+     const adres=kolejka.pop()
+     if(czyste.has(adres))continue
+diff --git a/one/czeslaw/rachunek.mjs b/one/czeslaw/rachunek.mjs
+index 72200119..454aa0d9 100644
+--- a/one/czeslaw/rachunek.mjs
++++ b/one/czeslaw/rachunek.mjs
+@@ -5,6 +5,7 @@ import {km,czas,dni,przesun,dataSlowami} from './lokalne.mjs'
+ import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
+ import {dzienZTekstu} from './jezyk.mjs'
+ import {DYSTANS,odcinekZ} from './watek.mjs'
++import {dystansSlowem} from '../sport-science/jednostki.mjs'
+ 
+ const lok=tresc=>({tresc,zrodlo:'lokalna'}),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
+ const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c),biegow=n=>ile(n,'bieg','biegi','biegów')
+@@ -25,7 +26,7 @@ function czasZ(t){
+ }
+ const naKm=(sek,m)=>Math.round(sek*1000/m),kmh=(sek,m)=>lp(m/1000/(sek/3600))
+ 
+-const odcinka=m=>m<1000?m+' m':km(m)
++const odcinka=dystansSlowem
+ // Kontrakt wieslaw-port-obliczen-v1 (Cloud III, INTEGRACJA-TURA4): jedno miejsce, w którym One liczy dystans, tempo i czas. Brak albo zła liczba to null.
+ const dodatnie=(...l)=>l.every(n=>Number.isFinite(n)&&n>0)
+ export const portObliczen={
+@@ -40,10 +41,11 @@ export function czasOdcinka(t,{watek=null}={}){
+   const o=odcinekZ(t,watek)
+   if(!o)return null
+   const pytaj=tresc=>({...lok(tresc),dopytanie:true})
++  if(o.jednostki)return o.jednostki.stan==='dopytaj'?pytaj(o.jednostki.zdanie):lok(o.jednostki.zdanie)
+   if(o.niepewne==='jednostka')return pytaj(lp(o.metry/1000)+' kilometrów czy '+lp(o.metry/1000)+' metrów? Wolę dopytać, niż policzyć nie to.')
+   if(o.niepewne==='tempo')return pytaj('Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na '+odcinka(o.metry)+'.')
+   if(!o.tempo)return pytaj('W jakim tempie? Podaj je, na przykład 5:00/km, a policzę czas na '+odcinka(o.metry)+'.')
+-  return lok(odcinka(o.metry)+' w tempie '+czas(o.tempo)+'/km to '+czas(Math.round(portObliczen.czasOdcinka({metry:o.metry,tempoS:o.tempo})))+'.')
++  return lok(odcinka(o.metry)+' w tempie '+czas(Math.round(o.tempo))+'/km to '+czas(Math.round(portObliczen.czasOdcinka({metry:o.metry,tempoS:o.tempo})))+'.')
+ }
+ // 1. „45 minut na 8 km, ile to min/km?”, „Jakie tempo na dychę w 45 minut?”. Działa bez danych osoby.
+ function samoTempo(t){
+diff --git a/one/czeslaw/watek.mjs b/one/czeslaw/watek.mjs
+index 585ce97a..21347a17 100644
+--- a/one/czeslaw/watek.mjs
++++ b/one/czeslaw/watek.mjs
+@@ -4,6 +4,8 @@
+ import {dataSlowami,dzienPytania,km,czas,naDzien,plaski,zasadaTreningu} from './lokalne.mjs'
+ import {opisWpisu,podstawaTempa,zdanieOTempie} from './tempo.mjs'
+ import {dzienZTekstu} from './jezyk.mjs'
++import {odcinekObcy} from '../sport-science/jednostki.mjs'
++import {portObliczen} from './rachunek.mjs'
+ 
+ const lok=tresc=>({tresc,zrodlo:'lokalna'})
+ export const DYSTANS=[[/\bpolmaraton/,'półmaraton'],[/\bmaraton/,'maraton'],[/\b10 ?km\b|\bdych/,'10 km'],[/\b5 ?km\b|\bpiatk[aei]\b/,'5 km']]
+@@ -23,7 +25,8 @@ const cyframi=t=>t.replace(new RegExp('\\b('+slowa(SETKI)+') (?=metr)','g'),(_,s
+ // Bieg na 160 km istnieje, a „400 kilometrów w tempie 4:30” to prawie na pewno metry. Powyżej tej granicy Wiesław pyta o jednostkę.
+ const DALEKO=300000,SAMO_TEMPO=/\btempi?e? (\d{1,2})(?![\d:.,])(?! ?(?:km|kilometr|m\b|metr|proc|%|h\b|sek))/
+ export function odcinekZ(tekst,byl=null){
+-  const t=cyframi(tekst)
++  const t=cyframi(tekst),obcy=NIE_O_ODCINKU.test(t)?undefined:odcinekObcy(t,byl,portObliczen)
++  if(obcy!==undefined)return obcy
+   const x=TEMPO_NA_KM.exec(t)??TEMPO_SLOWEM.exec(t),bez=x?t.replace(x[0],' '):t,sek=x?+x[1]*60+ +x[2]:null
+   const d=METRY.exec(bez),metry=d?d[1]?Math.round(Number(d[1].replace(',','.'))*1000):+d[2]:x&&/\bkilometr\b/.test(bez)?1000:null
+   if(NIE_O_ODCINKU.test(t))return null
