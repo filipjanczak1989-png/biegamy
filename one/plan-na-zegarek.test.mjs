@@ -522,3 +522,21 @@ test('INT-09: zapis się udał, a sprawdzić się nie da. Chwilowy błąd ponawi
   await x.tura(H+MIN)
   assert.deepEqual(x.kalendarz().map(w=>w[0]),[dz(3)])
 })
+
+test('INT-09: w kalendarzu jest nasz numer, ale pod innym dniem. To nie jest potwierdzenie',async t=>{
+  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.wlacz(ola)
+  await x.zlec(dz(2),'Spokojny bieg',5000)
+  x.icu.awaria({kod:503})
+  await x.tura()
+  const numer=x.baza(db=>db.prepare('SELECT numer FROM intervals_plan').get().numer),wpis=n=>[{id:900,external_id:numer,oauth_client_id:x.icu.klient,start_date_local:dz(n)+'T00:00:00'}]
+  x.icu.awaria({kod:200,tresc:wpis(2)},{kod:200,tresc:wpis(4)})
+  await x.tura(17*MIN)
+  let {plan}=await x.zeg(ola,{typ:'stan'})
+  assert.equal(plan.ile,0)
+  assert.match(plan.blad,/nie ma go w kalendarzu/)
+  await x.tura(17*MIN)
+  plan=(await x.zeg(ola,{typ:'stan'})).plan
+  assert.deepEqual([x.kalendarz().map(w=>w[0]),plan.ile,plan.blad],[[dz(2)],1,null])
+})

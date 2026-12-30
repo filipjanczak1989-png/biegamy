@@ -22,9 +22,9 @@ Każdy z testem, który bez niego jest czerwony.
 2. **Czytelnik tylko podnosi.** Nie obniża poziomu, nie zamyka alarmu, nie zmienia planu. Spóźniony sygnał zagrożenia z anulowanej tury zapisuje się mimo to, bez treści zdania.
 3. **Awaria jest jawna.** Brak odpowiedzi, limit albo koniec budżetu nie znaczy „bezpiecznie” i nie blokuje. Człowiek widzi, że sprawdzenie się nie odbyło, a reguły One działają dalej.
 4. **Alarm zamyka tylko przycisk**, na numerze bieżącej sprawy.
-5. **Zgoda przed wysłaniem.** Osobna zgoda na przekazanie treści do modelu, osobna na trwałą pamięć. Domyślnie obie wyłączone. Dziś w One nie ma zatwierdzonego tekstu takiej zgody, więc na prawdziwym serwerze droga jest zamknięta.
+5. **Zgoda przed wysłaniem.** Osobna zgoda na przekazanie treści do modelu, osobna na trwałą pamięć. Domyślnie obie wyłączone. Decyduje zgoda z chwili zapisania rekordu: późniejsza zgoda na model nie odsłania wcześniejszych notatek, także zapisanych słowem „zapamiętaj” (XXIII-01). Historia rozmowy przechodzi przez ten sam filtr co pamięć: bez zgody sportowej nie ma w niej planu ani liczb z dziennika, także po jej cofnięciu i po restarcie (XXIII-02). Dziś w One nie ma zatwierdzonego tekstu takiej zgody, więc na prawdziwym serwerze droga jest zamknięta.
 6. **Księga kosztów.** Limit wywołań sprawdzany przed rezerwacją. Gdy na pewno nic nie wysłano, rezerwacja wraca dokładnie raz. Osobne księgi rozmowy i czytelnika. Tylko Haiku.
-7. **Dźwięk.** Dwadzieścia prób Astry III (`032a091b`, `audio.patch`) na docelowej wersji sterownika. Mikrofon i lektor nigdy razem, dopóki tłumienie echa nie jest potwierdzone na urządzeniu.
+7. **Dźwięk.** Cofnięcie zgody, STOP i limit czasu zamykają nasłuch, a ponowny start wymaga naciśnięcia (ZG-01). Jedna aktywna karta na konto. Dwadzieścia prób Astry III (`032a091b`, `audio.patch`) na docelowej wersji sterownika. Mikrofon i lektor nigdy razem, dopóki tłumienie echa nie jest potwierdzone na urządzeniu.
 8. **Pamięć z jednego magazynu.** Preferencje One (`czeslawPamietaj`) są jedynym trwałym zapisem o osobie. Druga baza wspomnień nie powstaje. Usunięcie obejmuje streszczenia i bufory.
 9. **Wycofanie.** Wyłączenie przełącznika przywraca dzisiejsze okno Wiesława bez zmiany danych.
 
@@ -32,16 +32,17 @@ Każdy z testem, który bez niego jest czerwony.
 
 | Dostawa | Numer | Co bierzemy | Czego brakuje do wejścia |
 |---|---|---|---|
-| ONE BUTTON III, Cloud III | `5a907db4` | sterownik, `dusza/`, kontrakt `KONTRAKT-INTEGRACJI.md`, trasa `/memory` | GLOS-01 na tym numerze, magazyn pamięci konta z szyfrowaniem, kopią i usuwaniem, konto z sesji, tekst zgód, fałszywe alarmy na zwrotach potocznych |
+| ONE BUTTON IV, Cloud III | nieopublikowany | nic. Osobny moduł eksperymentalny | własny odbiór |
+| ONE BUTTON III, Cloud III | `5a907db4` | sterownik, `dusza/`, kontrakt `KONTRAKT-INTEGRACJI.md`, trasa `/memory` | XXIII-01, XXIII-02, ZG-01, reszta GLOS-01, magazyn pamięci konta z szyfrowaniem, kopią i usuwaniem, konto z sesji, tekst zgód, fałszywe alarmy na zwrotach potocznych |
 | SPORTS BRAIN i TRUST THE NUMBERS, Cloud II | `67146665` | `kalkulator.mjs`, `one-button.mjs`, `dane-wieslawa.mjs`, `plan.mjs` | niezależna macierz 116 przypadków na wpiętej wersji. `jednostki.mjs` i `ocena.mjs` są już w One |
-| ekran i mimika, Astra II | `a188b507` | wygląd rozmowy i pamięci | uzgodniony z trasą `/memory` |
-| dźwięk, Astra III | `032a091b`, `a5534597` | łatka i próby wyścigów | powtórka na `5a907db4`, potem próba na sprzęcie |
+| ekran i mimika, Astra II | `99c93796` | wygląd rozmowy i pamięci | uzgodniony z trasą `/memory` |
+| dźwięk, Astra III | `9116ad77`, `1e43194c` | próby wyścigów i protokół odbioru na sprzęcie | siedem otwartych przypadków na `5a907db4`, potem próba na sprzęcie |
 
 W One pamięć rozmowy nie dostaje własnego pliku obok bazy. Wchodzi jako tabele klubu, z mapą danych, eksportem, usuwaniem konta i kopią, tak jak każda inna dana osoby. To zmiana bazy, więc nie nadaje się do 1.4.6.
 
 ## Kolejność
 
-1. Cloud III i Astra III: powtórka wyścigów dźwięku na `5a907db4`, zero startów mikrofonu po STOP.
+1. Cloud III: XXIII-01, XXIII-02, ZG-01. Astra III i Wicedyrektor: powtórka na nowym numerze.
 2. Astra II układa ekran na tej samej wersji.
 3. Po odbiorze podstawowego 1.4.6 integrator wpina jeden numer z tych gałęzi za wyłączonym przełącznikiem, na osobnej gałęzi następcy, i puszcza powyższe warunki.
 4. Dyrektor decyduje o zgodach, limicie kosztów i pierwszej rozmowie na żywo. Tylko Haiku.

@@ -43,7 +43,8 @@ Niezależnych egzaminów Janusza, Wicedyrektora i Astr nikt z tej tabeli nie pow
 | WIE-19 | P1 | opisy objawów bez słów kluczowych | Klaudiusz I: reguły. Cloud III: zestawy i drugi czytelnik | zmniejszone, nadal otwarte | tamże |
 | ZACH-01 | P1 | zachęty do treningu przy trwającym alarmie po odświeżeniu | Klaudiusz I | gotowe u autora | `proba-odswiezenia.py` |
 | INT-08 | P1 | sprzątanie dawnych wpisów usuwało cudzy | Klaudiusz I | gotowe u autora | `plan-na-zegarek.test.mjs`, H0 do H2 Astry III |
-| XIX-01 | P1 | przegląd zespołu gubił osobę po 15 minutach i po ośmiu wyszukiwaniach | Klaudiusz I | gotowe u autora | `rc19-przeglad.test.mjs`, próby Wicedyrektora 14 z 14 |
+| XIX-01 | P1 | przegląd zespołu gubił osobę po 15 minutach, po ośmiu wyszukiwaniach i po restarcie | Klaudiusz I | gotowe u autora | `rc19-przeglad.test.mjs`, próby Wicedyrektora 14 z 14, COLD-LIST Astry I 3 z 3 |
+| INT-09 | P2 | „wysłane” bez wpisu w kalendarzu | Klaudiusz I | gotowe u autora | `plan-na-zegarek.test.mjs`, N2 i N7 Astry III |
 | XIX-02 | obserwacja | zaokrąglenie przed progiem | reguła Cloud II, Klaudiusz I | gotowe u autora | `progi.mjs` 6 z 6 |
 | RC15-02 | P2 | 5 z 8 km jako 100% | Klaudiusz I | gotowe u autora | `rc15-wykonanie.test.mjs` |
 | RC15-03 | P1 | późny, odbiegający trening omijał filtr | Klaudiusz I | gotowe u autora | tamże |
@@ -57,7 +58,8 @@ Niezależnych egzaminów Janusza, Wicedyrektora i Astr nikt z tej tabeli nie pow
 | FIT-02 | P2 | krótkie powtórzenia oceniane zbyt ostro | Cloud II, decyzja | czeka na decyzję | |
 | INT-03, S14 | P2 | pora dnia nie trafia do zegarka | Dyrektor: tekst zgody | czeka na decyzję | |
 | WIE-17 | P2 | powrót od razu po zgodzie lekarza | Dyrektor, lekarz | czeka na decyzję | |
-| XXII-01 | P1 demonstratora | anulowanie w trakcie odczytu nie działa | Cloud III | do zrobienia, poza One | `ced69355` |
+| XXII-01 | P1 demonstratora | anulowanie w trakcie odczytu nie działa | Cloud III | naprawione u Cloud III w `5a907db4`, poza One | `ced69355`, `6dda9694` |
+| XXIII-01, XXIII-02, ZG-01 | P1 demonstratora | zgoda na model i historia, samoczynny nasłuch | Cloud III | do zrobienia, poza One | `6dda9694`, `1e43194c` |
 | ONE-B | przygotowanie | warunki i miejsca wpięcia rozmowy głosowej | Klaudiusz I | opisane, bez kodu w One | `INTEGRACJA-ONE-BUTTON.md` |
 
 ## Zasada kolejności bezpieczeństwa
