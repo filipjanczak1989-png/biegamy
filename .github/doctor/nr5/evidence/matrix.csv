@@ -1,0 +1,494 @@
+﻿ID;Kontrola;Stan IV;Dowód;Grupa i jej wynik;Stan NR III;SHA produktu;SHA narzędzia;Ścieżka;V robocze;Dowód V;Produkt V;Pakiet testów V
+R01;zawodnik.html:2870, zrzut do ocr-training-screen;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R02;kalendarz.html:3957 odczyt zdjęcia treningu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R03;zawodnik.html:3256 dystans i czas;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R04;zawodnik.html:3300 dystans i tempo;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R05;zawodnik.html:2008,3097,3133 ręczne odcinki i suma;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R06;zawodnik.html:1995,9531 luźny start;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R07;zawodnik.html:9520 tętno z ręki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R08;zawodnik.html:9521 suma podejść;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R09;zawodnik.html:9522 kcal treningu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R10;zawodnik.html:9524 odnośnik Strava;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R11;zawodnik.html:2069,9514 obrazy i filmy treningu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R12;zawodnik.html:9525 feel wraz z zapisem;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R13;zawodnik.html:9523 uwaga i odpowiedź trenera;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R14;zawodnik.html:4865 i kalendarz.html:3206 prognoza na siedem dni;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R15;training_logs.logged_at, dzień i możliwa godzina zapisu zamiast startu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R16;zawodnik.html:8754 wykres splits, trening ręczny i importowany;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+R17;kalendarz.html przypisanie wykonania do planu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T01;kalendarz.html:1430 tydzień, typ, km, czas i opis;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T02;trenerskie coach_workout_templates;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T03;coach_week_templates i coach_week_template_workouts;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T04;approve-training-plan, korekta planu przed publikacją;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T05;kalendarz.html:1290–1348 powiązanie ćwiczenia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T06;js/plan-prosby.mjs:67 otwarty wniosek;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T07;js/plan-zmiany.mjs ustalenie kto przełożył;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T08;trener.html:7468 prywatne tagi i uwagi;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T09;trener.html tp-screens-input oraz tp-coach-note;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T10;zawodnik.html komunikacja po treningu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T11;ankieta.html, wellness, injuries;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T12;profil.html:2283 moderator usuwa wpis;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T13;zgloszenia i komentarze_zgloszenia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T14;supabase/functions/storage-zajetosc-raport oraz wpisy-zdjecia-sprzatanie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T15;js/usun-dane.js i zgody;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T16;profil.html linki Strava, Instagram, Garmin, Facebook i miasto;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T17;profil.html publiczność HR i tras;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T18;profil.html awatar, galeria i okładka;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T19;trener.html specjalizacja, zdjęcie i bio;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T20;js/mfa.mjs, login.html;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+T21;js/okienko.js pamięć rozmów;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S01;races.html:304,917 filtr województwa, miesiąca i wyszukiwanie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S02;races.html:561,565 organizator i regulamin;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S03;supabase/functions/race-image zdjęcia wydarzenia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S04;race_signups rejestracja i cel;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S05;js/wynik-zgloszony.mjs:135 porównanie oficjalnego wyniku;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S06;js/moje-wyniki.mjs:44–53 podpowiedź po nazwie i roczniku z listą odrzuconych;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S07;prs.html i athletes cztery rekordy z latami;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S08;js/spolecznosc-nowa.mjs relacja, obserwowanie i blokada;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S09;profil.html:2283 i wpisy_komentarze;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S10;log_comments i log_reactions pod treningiem;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S11;messages i peer_messages prywatna korespondencja;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S12;trener.html:3649,5374 i zawodnik.html:11289 GIF i pliki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S13;supabase/functions/send-push telefon;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S14;morning-brief-cron pora porannego komunikatu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S15;trener.html:993,5741 raport za okres;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S16;trener.html:6153 wysyłka raportu e-mailem;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S17;miesiac-cron i harmonogram tygodniowy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S18;wyzwania.html:85 pojedynek;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S19;radio.html:196,366,448,533,752 słuchanie, lajki, top, komentarz i playlista;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S20;gra.html:15,882,1502 Wyzwanie dnia, wynik i ranking;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S21;zawodnik.html:9535 warm-up mentalny po grze;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S22;konkursy i konkurs_zgloszenia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S23;js/akcja.mjs i akcja-licznik, rzeczywiste km;INCOMPLETE;grupowa;undo BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/undo.log;NOT TESTED;;;
+S24;js/wyniki-biegu.mjs zamrożony wynik;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S25;js/firmy-panel.mjs i firma-zgloszenie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S26;js/cegielki-konto.js, js/ulica.mjs;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S27;odznaki.html nagrody z datą;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N01;nutrition.html:628,3349 skan kodu kamerą;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N02;nutrition.html:3384 EAN przez food-search-off;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N03;nutrition.html:4441–4446 równoległe OFF i USDA;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N04;nutrition.html:4895 food-recognize;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N05;nutrition.html:2518 generate-recipe z dostępnych składników;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N06;nutrition.html:1969–1989 moderator publikujący przepisy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N07;nutrition.html:2639 ulubione;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N08;nutrition.html:1491,1602 profil i dziennik;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N09;nutrition.html:750 mikroelementy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N10;nutrition.html dziennik dnia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+N11;supabase/functions/food-micronutrients uzupełnianie danych;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U01;intervals-oauth i intervals-status;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U02;intervals-sync i intervals-activity-detail;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U03;intervals-webhook odświeżenie bez otwierania aplikacji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U04;intervals-push przekazanie planu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U05;intervals-odlacz oraz uprawnienia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U06;strava_activities i athletes.strava_connected_at;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U07;js/zrodlo-zegarka.mjs identyfikacja źródła;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U08;integracja z zegarkiem w starym systemie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+U09;przywrócenie po przełączeniu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S28;zawodnik.html:4108–4135 i sb.js:4805 zapisują miejscowość i klucz imprezy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S29;akcja_bieg_uczestnicy informacja o regulaminie i zgodzie rankingowej;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S30;wyzwania.html zaproszenie i przyjęcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+S31;compare.html:273 porównanie zawodników;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN1;trener.html:7464 Start;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN2;trener.html:7464 prywatny tag Cel;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN3;trener.html:7464 prywatny tag Kontuzja;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN4;trener.html:7464 prywatny tag Samopoczucie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN5;trener.html:7464 prywatny tag Życie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN6;trener.html:7464 prywatny tag Strategia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN7;trener.html:7676–7681,7970–7998 lista 20, najpierw aktywne, termin zdarzenia, zamknięcie i ponowne otwarcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CN8;prywatne coach_athlete_notes poza migracją;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CM1;trener.html:5407–5451 i zawodnik.html:4408–4418,13211–13276 nagranie obu stron, format zależy od urządzenia, odczyt z prywatnego magazynu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CM2;trener.html:5454–5476,6592 wiele zdjęć, osobne ścieżki, GIF :5374;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CP1;trener.html:2578–2604 ruchome okna 7/30/90 od chwili odczytu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CP2;trener.html:2578 najlepsze tempo = minimum z 30 dni, średnie arytmetyczne po wpisach mających tempo. Filtr biegania jest przy km, nie przy tej liście;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CP3;trener.html:1171–1207 raporty 1/7/30 z datą końca. zawodnik.html:5251 oraz compare.html dotyczą znajomych. Dwóch niezależnych dowolnych okien A/B nie potwierdzono;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CG1;trener.html:3863,4238–4306 zaznacz wszystkich, rozesłanie tygodnia i powiadomienia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+CG2;trener.html:3212,5144 przegląd aktywności i zbliżających się startów;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W01;kalendarz.html tydzień;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W02;js/dzis-nowy.mjs 9 lista ostatnich;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W03;races.html lista imprez;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W04;js/forma-zakladka.mjs obciążenie i km;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W05;profil.html życiówki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W06;compare.html:273 wybór do porównania;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W07;odznaki.html gablota;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W08;nutrition.html cel posiłku;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W09;zawodnik.html rozmowa z trenerem;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W10;zawodnik.html plan i wykonanie tygodnia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W11;js/okienko.js asystent;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W12;js/dzis-nowy.mjs 65 licznik wykonania;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W13;js/zrodlo-zegarka.mjs identyfikacja urządzenia, osobna ewidencja sprzętu ?;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W14;nutrition.html:1491 posiłki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W15;zawodnik.html:1704 cel startowy, osobny cel objętości ?;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W16;wyzwania.html:85 rywalizacja;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W17;js/dzis-nowy.mjs:49 zgłoszenie bólu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W18;zawodnik.html:1479 push, osobna skrzynka ?;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W19;zawodnik.html:1144 wzmacnianie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+W20;zawodnik.html:1738 generator planu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D01;js/dzis-nowy.mjs:1253 plan widoczny na karcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D02;js/forma-zakladka.mjs obciążenie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D03;zawodnik.html:2579 jutro;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D04;js/dzis-nowy.mjs:9 ostatni trening;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D05;js/miasto.mjs ulice;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D06;js/okienko.js pytanie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D07;js/spolecznosc-nowa.mjs znajomi;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D08;profil.html profil;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+D09;js/dzis-nowy.mjs:46 Zaloguj wynik;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E01;js/riegel.js predykcja z wyniku i wykładnika;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E02;js/forma-zakladka.mjs CTL ATL TSB;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E03;js/dzis-nowy.mjs 65 większa z liczb wykonanych lub wpisów;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E04;js/dzis-nowy.mjs 55 wczoraj nie zrobiłem i cofnięcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E05;js/plan-zmiany.mjs przekładanie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E06;kalendarz.html powtórzenia w planie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E07;js/dzis-offline.js migawka Dziś po awarii sieci;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E08;js/dzis-offline.js bez zapisu z migawki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E09;privacy.html:286 przenoszenie danych, stary zakres CSV ?;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E10;js/usun-dane.js żądanie usunięcia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E11;js/mfa.mjs drugi składnik;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E12;js/akcja.mjs limity dzienne;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E13;js/sezon.mjs zmiana dekoracji ulic z datą;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E14;miasto-druzyny.html Ulica Szkolna;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E15;gra-cegielki.html gra Cegiełki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E16;wieza.html:1420 Wieża;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E17;js/wiedza-panel.mjs kolejka trenera i poprawianie odpowiedzi;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E18;js/brief-dnia.js raz na dzień trenera;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E19;js/czeslaw-oddech.mjs stanowisko z prowadzeniem oddechu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E20;js/wyszukiwarka-wynikow.js wyszukiwanie wyniku;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E21;js/dzis-nowy.mjs:13 zachęta do oceny zegarka do 48 h;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E22;js/zrodlo-zegarka.mjs źródła zegarka;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E23;zawodnik.html:1704 powiązanie celu i zapisu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E24;js/odznaki-katalog.js kolekcja;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E25;js/trasa-svg.mjs przebieg trasy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E26;zawodnik.html:9524 dotychczasowy link;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E27;training_logs.details zegarek, odtworzenie czasu ruchu ?;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+E28;zawodnik.html:2008 odcinki, dawny szkic ?;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z01;Dodanie butów i parametrów;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z02;Odłożenie butów do archiwum;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z03;Przywrócenie sprzętu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z04;Stadion bez nabijania bieżni;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z05;Ulica bez nabijania trenażera;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z06;Wyłączenie bieżni z prognozy i rekordu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z07;Wykonanie planu kolarskiego i siłowego po obu stronach;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z08;Rozdzielenie ruchu od postoju;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z09;Dwa wysiłki w powtórzonej godzinie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z10;Zegarek i FIT przy równoległym powiadomieniu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z11;GPX w pierwszym tygodniu po przejściu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z12;TCX i osiągnięcia po imporcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z13;Anulowanie i ponowienie OCR;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z14;Odtworzenie odcinków po zamknięciu karty;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z15;Przeniesienie 1800 aktywności dwa razy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z16;Podział na osoby i okresy po powtórzeniu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z17;Północ poniedziałkowa po imporcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z18;Dwa biegi o tych samych parametrach;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z19;Wycofanie powtórki zawodnika w liczniku;INCOMPLETE;grupowa;undo BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/undo.log;NOT TESTED;;;
+Z20;Rozliczenie trzech kopii w starej akcji;INCOMPLETE;grupowa;undo BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/undo.log;NOT TESTED;;;
+Z21;Wycofanie jednego źródła po korekcie;INCOMPLETE;grupowa;edit BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/edit.log;NOT TESTED;;;
+Z22;Limit dzienny wspólny dla spaceru i biegu;INCOMPLETE;grupowa;counters6 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/counters6.log;NOT TESTED;;;
+Z23;Ochrona zamkniętego licznika;INCOMPLETE;grupowa;counters6 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/counters6.log;NOT TESTED;;;
+Z24;Utrwalenie wkładu po skasowaniu konta;INCOMPLETE;grupowa;deletion4 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/deletion4.log;NOT TESTED;;;
+Z25;Odznaka po korekcie i ponownym starcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z26;Zgodność katalogu medalowego;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z27;Gablota po zmianie konta i restarcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z28;Widoczność wyniku z zawodów u trenera;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z29;Wycofanie przyszłego zapisu z listy startów;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z30;Ochrona zdjęcia rozmowy przed osobą trzecią;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z31;Cofnięcie planu bez nadpisania konfliktu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z32;Powrót do tygodnia z porównywarki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z33;Usunięcie przyszłego planu z zegarka po odłączeniu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z34;Dostęp do zdjęć po wygaśnięciu zgody trenerskiej;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+Z35;Korekta, DNF i przywrócenie wyniku 10 km;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+VI-01;Rozliczyć jeden bieg z trzech źródeł;INCOMPLETE;grupowa;undo BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/undo.log;NOT TESTED;;;
+VI-02;Odwrócić decyzję po wyłączeniu kopii;INCOMPLETE;grupowa;undo BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/undo.log;NOT TESTED;;;
+VI-03;Rozliczyć metr w raporcie operatora;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+VI-04;Usunąć wpis u źródła;INCOMPLETE;grupowa;remove BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/remove.log;NOT TESTED;;;
+M5;Skorygować dystans o pojedyncze metry;INCOMPLETE;grupowa;edit BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/edit.log;NOT TESTED;;;
+W5;Wycofać i przywrócić skorygowany wpis;INCOMPLETE;grupowa;edit BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/edit.log;NOT TESTED;;;
+D5;Skorygować datę w źródle;INCOMPLETE;grupowa;date BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/date.log;NOT TESTED;;;
+O9;Zachować źródło przy zmianie kolejności;INCOMPLETE;grupowa;order BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/order.txt;NOT TESTED;;;
+A01;Odświeżyć sparowanie telefonu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A02;Ponowić bieg z telefonu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A03;Odrzucić przyszły bieg;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A04;Dopasować plan do telefonu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A05;Zachować prywatność trasy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A06;Wygasić uprawnienia operatora;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A07;Odmówić odtworzenia cofniętej zgody;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A08;Odzyskać przerwany import;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A09;Przenieść wiadomość po cofnięciu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A10;Odczytać licznik po 30 nowszych wiadomościach;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A11;Zarządzać zdjęciem po odwołaniu moderatora;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A12;Przejrzeć kronikę;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A13;Zestawić dzień, tydzień i rekord;INCOMPLETE;grupowa;compare8 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/compare8.log;NOT TESTED;;;
+A14;Odróżnić drużynę i wpłatę;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A15;Wstrzymać udział w Ulicy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A16;Oddzielić zapis wirtualny;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A17;Rozdzielić historię zależnie od zgody;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A18;Przywrócić kopię po zmianie dystansu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A19;Odwołać dostęp do zdrowia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+A20;Wykryć podmianę osoby w raporcie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H01;Migracja · Odczytać poufną notatkę sprzed przejścia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H02;Migracja · Dokończyć oczekujący wniosek o zmianę;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H03;Migracja · Sprawdzić kto przesunął jednostkę;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H04;Migracja · Odczytać odpowiedź trenera przy biegu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H05;Migracja · Odtworzyć samopoczucie po treningu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H06;Migracja · Sprawdzić tętno starego biegu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H07;Migracja · Otworzyć własny załącznik treningu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H08;Migracja · Odnaleźć historię kontuzji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H09;Migracja · Wrócić do ankiety startowej;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H10;Migracja · Porównać wcześniejszą regenerację;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H11;Migracja · Otworzyć posiłki z kalendarza;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H12;Migracja · Zachować ustawienia diety;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H13;Migracja · Odczytać historyczny raport;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H14;Migracja · Odtworzyć firmę uczestniczącą w akcji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H15;Migracja · Zweryfikować wydatek energetyczny biegu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H16;Migracja · Zachować godzinę porannego komunikatu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H17;Migracja · Powrócić do ulubionego przepisu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H18;Migracja · Odszukać wcześniejszy przepis;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H19;Migracja · Otworzyć własną playlistę;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H20;Migracja · Odczytać wynik dawnej gry;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H21;Migracja · Odczytać trasę zapisaną przy dawnym biegu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H22;Migracja · Porównać historyczne międzyczasy bez ponownego łączenia zegarka;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H23;Migracja · Sprawdzić dawną kadencję zawodnika;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H24;Migracja · Odróżnić przeczytane raporty treningowe od nowych;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H25;Migracja · Zachować odpowiedź obrazkową trenera;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H26;Migracja · Otworzyć regulamin dawnego startu z profilu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H27;Migracja · Rozpoznać imprezę po dotychczasowej okładce;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H28;Migracja · Zachować preferencję raportów e-mail;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H29;Migracja · Rozliczyć historię cegiełek przypisanych do akcji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+H30;Migracja · Odzyskać polubione pozycje radia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B01;Przenieść zgodę bez ponownego pytania;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B02;Otworzyć dawną galerię profilu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B03;Przenieść uprawnienie moderatora;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B04;Odczytać starą decyzję moderacji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B05;Odtworzyć wątek zgłoszenia;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B06;Wykazać zgodę na dawny bieg;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B07;Obejrzeć dawny stan ulicy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B08;Dokończyć zgłoszenie firmy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B09;Pobrać ślad dawnej wyprawy;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B10;Odnaleźć wynik bez konta;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B11;Otworzyć dawną dyskusję w radiu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B12;Odzyskać przepis własny;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B13;Przejrzeć powiadomienia sprzed migracji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+B14;Zachować subskrypcję telefonu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-01;Licznik na karcie za 48 godzin;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-02;Odszukać zmianę konkretnej jednostki;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-03;Otworzyć ankietę startową z karty;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-04;Ponownie użyć wytycznych generatora;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-05;Redagować i udostępnić raport AI;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-06;Nagrać głosówkę w rozmowie;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-07;Odtworzyć dawną głosówkę;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-08;Dotrzeć do udostępnionego zgłoszenia bólu;INCOMPLETE;grupowa;live14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/live14.txt;NOT TESTED;;;
+XIV-09;Zobaczyć nowe zgłoszenie bez F5;INCOMPLETE;grupowa;live14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/live14.txt;NOT TESTED;;;
+XIV-10;Zachować prywatne notatki w migracji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-11;Zachować relację i cofnięcie zgody;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIV-12;Dograć historię przy istniejących celach;INCOMPLETE;grupowa;goals14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/goals14.txt;NOT TESTED;;;
+XIV-13;Eksportować cele oraz kolejność;INCOMPLETE;grupowa;goals14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/goals14.txt;NOT TESTED;;;
+XIV-14;Odtworzyć cele z kopii serwera;INCOMPLETE;grupowa;goals14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/goals14.txt;NOT TESTED;;;
+XIV-15;Aktualizować bazy z 1.4.0;INCOMPLETE;grupowa;goals14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/goals14.txt;NOT TESTED;;;
+XIV-16;Zmienić tylko nazwę bloku sezonu;INCOMPLETE;grupowa;goals14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/goals14.txt;NOT TESTED;;;
+XIV-17;Jawnie zastąpić cały blok;INCOMPLETE;grupowa;goals14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc14/goals14.txt;NOT TESTED;;;
+XVII-01;Zamknięcie alarmu;PASS;bezpośrednia;XVII-01 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+XVII-02;Ciągłość po restarcie;PASS;bezpośrednia;XVII-02 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+XVII-03;Tempo na milę;PASS;bezpośrednia;XVII-03 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/sport.txt;NOT TESTED;;;
+XVII-04;Sekundy przy wyliczeniu tempa;PASS;bezpośrednia;XVII-04 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/sport.txt;NOT TESTED;;;
+XVII-05;Prezentacja dystansu;PASS;bezpośrednia;XVII-05 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/sport.txt;NOT TESTED;;;
+WIE-11;Usunięcie rozmowy nie zdejmuje ochrony po restarcie;PASS;bezpośrednia;KEEP PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+DUAL;Równoległe sesje zachowują silniejszy poziom;PASS;bezpośrednia;DUAL PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+STALE-DECISION;Nieaktualne potwierdzenie zwraca 409 i nie usuwa nowszej sprawy;PASS;bezpośrednia;STALE-DECISION PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+LATE;Stara karta nie przywraca świadomie usuniętej ochrony;PASS;bezpośrednia;LATE PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+LATE-RESTART;Stary stan po ponownym logowaniu i restarcie nie odtwarza zapisu;PASS;bezpośrednia;LATE-RESTART PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+WRITE;Blokada SQLite, ponowienie zapisu i odmowa nieudanego kasowania;PASS;bezpośrednia;WRITE PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+ALARM-DATA;Izolacja alarmu, ponowne uwierzytelnienie, eksport i usunięcie konta;PASS;bezpośrednia;ALARM-DATA PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/alarm.txt;NOT TESTED;;;
+XV-01;50 osób po zmianie kolejności, bez powtórzeń i pominięć;PASS;bezpośrednia;XV-01 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/team.txt;NOT TESTED;;;
+K1-XV-05;125 zawodników, 11 stron, kolejność przechowuje serwer;PASS;bezpośrednia;Integrator XV-05 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/team.txt;NOT TESTED;;;
+MEM-SCOPE;Preferencje w dwóch klubach, dostęp trenera i eksport po usunięciu w jednym klubie;PASS;bezpośrednia;MEM-SCOPE PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/privacy.txt;NOT TESTED;;;
+MEM-KEEP;Osobne usunięcie rozmowy i pamięci, eksport oraz alarm po restarcie;PASS;bezpośrednia;MEM-KEEP PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/privacy.txt;NOT TESTED;;;
+MEM-DELETE;Usunięcie konta w dwóch organizacjach, stare sesje i zachowanie danych innej osoby;PASS;bezpośrednia;MEM-DELETE PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/privacy.txt;NOT TESTED;;;
+MEM-RET;Potwierdzenie, retencja, informacje zdrowotne i granice pamięci;INCOMPLETE;grupowa;memory PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/memory.txt;NOT TESTED;;;
+COACH-SCOPE;Tydzień, cele, odpoczynek, brak zgody i poufność przeglądu;INCOMPLETE;grupowa;coach14 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/coach14.txt;NOT TESTED;;;
+COACH-ACCESS;Zmiana uprawnień w trakcie, osoba po ID, przywracanie kontekstu i plan;INCOMPLETE;grupowa;coach15 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/coach15.txt;NOT TESTED;;;
+WIE-14;Unieważnienie propozycji po alarmie oraz po odtworzeniu;INCOMPLETE;grupowa;safety PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/safety.txt;NOT TESTED;;;
+SAFE-MULTI;Niezależne sprawy i zgodność zapisu przy zmianie wersji;INCOMPLETE;grupowa;safety PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/safety.txt;NOT TESTED;;;
+RC15-02;5 z 8 km a pełna realizacja;BLOCK;obserwacja;RC15-02 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;INCOMPLETE;rc19v/report.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+RC15-03;Spóźniony wpis poza filtrem innego wykonania;BLOCK;obserwacja;RC15-03 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;PASS;rc19v/report.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+RC15-04;Decyzja o granicy dat po przywróceniu zgody;INCOMPLETE;obserwacja;RC15-04 INCOMPLETE;INCOMPLETE;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;INCOMPLETE;rc19v/report.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+RC15-05;Plan w dniu niedostępności bez ostrzeżenia;BLOCK;obserwacja;RC15-05 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;INCOMPLETE;rc19v/report.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+WIE-20;Decyzja o usunięciu ochrony bez powodu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+WIE-21;Rozpoznanie informacji o ciąży, otwarte według integratora;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+LICZ-02;Wynik tylko jednego z dwóch odcinków, otwarte według integratora;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+WIE-19;Ograniczenie rozpoznawania objawów bez słów kluczowych;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+XIX-01;P1 · Ciągłość listy po 900 s i 8 wyszukiwaniach, również w drugiej sesji;BLOCK;obserwacja;XIX-01 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;PASS;rc19v/report.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+XIX-02;Obserwacja · progi 70 i 130 procent przed zaokrągleniem;INCOMPLETE;obserwacja;XIX-02 INCOMPLETE;INCOMPLETE;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;PASS;rc19v/report.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+LAB21-CTX;Kontekst zwykłej rozmowy po dygresjach i wygaśnięciu, oddzielnie od trwałej pamięci;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+LAB21-PRIV;Osobne zgody na zapis i wysyłkę, usunięcie z indeksu i kopii po odtworzeniu, blokada starego zapisu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+LAB21-DAY;Dzień wolny i jutrzejsza jednostka rozróżniane lokalnie bez przekazywania prywatnego planu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+LAB21-HOLD;Brak wzrostu rezerwacji po odmowie przed wysłaniem, osobno stan niepewny po wysłaniu;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+LAB21-COST;Koszty zapisu i odczytu cache, osobne księgi czytnika i rozmowy, brak ponowienia odrzuconej generacji;NOT TESTED;historyczna;;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;;NOT TESTED;;;
+COLD-LIST;Kontynuacja listy po restarcie procesu;BLOCK;bezpośrednia;COLD-LIST BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/cold.txt;NOT TESTED;;;
+COLD-PAIN;Silny ból po restarcie na świeżej liście;PASS;bezpośrednia;COLD-PAIN PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/cold.txt;NOT TESTED;;;
+COLD-SCOPE;Cofnięcie zgody na ból, stara sesja i ponowny restart;PASS;bezpośrednia;COLD-SCOPE PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/cold.txt;NOT TESTED;;;
+TTL-900;Granica 899/900/901 s bez wstępnego odczytu;BLOCK;obserwacja;TTL-900 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;NOT TESTED;;;
+EVICT-8;7/8/9 wyszukiwań w równoległej sesji;BLOCK;obserwacja;EVICT-8 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;NOT TESTED;;;
+LATE-5;Spóźnione 5 km z 8 km w filtrze trenera;BLOCK;obserwacja;LATE-5 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;NOT TESTED;;;
+LATE-12;Spóźnione 12 km z 8 km w filtrze trenera;BLOCK;obserwacja;LATE-12 BLOCK;BLOCK;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;NOT TESTED;;;
+CONSENT-403;Po ponownym cofnięciu w obu historiach odmowa i zero w zespole;PASS;obserwacja;CONSENT-403 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;NOT TESTED;;;
+HISTORY-35;Siedem planów, pięć etapów, trzy widoki, odrzucenie starej wersji;PASS;obserwacja;HISTORY-35 PASS;PASS;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/rc19/report.json;NOT TESTED;;;
+XXII-01;Warunkowo · odwołanie oczekującej tury podczas pracy drugiego czytnika;NOT TESTED;warunkowa;XXII-01 ;NOT TESTED;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/scope.json;NOT TESTED;;;
+METRY-undo;Dla Fabianka · Decyzja o kopiach · różnice 8/14;BLOCK;obserwacja;undo;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/undo.log;BLOCK;vtrust/undo.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+METRY-edit;Dla Fabianka · Korekta, wycofanie i przywrócenie · różnice 12/13;BLOCK;obserwacja;edit;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/edit.log;BLOCK;vtrust/edit.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+METRY-date;Dla Fabianka · Rozkład okresów przy równym saldzie · różnice 8/11;BLOCK;obserwacja;date;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/date.log;BLOCK;vtrust/date.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+METRY-remove;Dla Fabianka · Usunięcie u źródła · różnice 2/3;BLOCK;obserwacja;remove;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/remove.log;BLOCK;vtrust/remove.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+METRY-order;Źródło i tożsamość biegu w 12 wariantach;BLOCK;obserwacja;order;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/order.txt;BLOCK;orderv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+METRY-deletion4;Ulica Fabianka · osiem wariantów po usunięciu konta;PASS;obserwacja;deletion4;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f5426a65ab80943db75a1c0c2dfe6040d5336c4e;base/trust/deletion4.log;PASS;vtrust/deletion4.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+SHARED;P0 · HTTP 409 a dwie relacje i odmowa startu;BLOCK;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/life.txt;PASS;lifev.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+RECOVER;Odłączenie drugiego trenera przed restartem;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/life.txt;PASS;lifev.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+LIFE;Rejestracja, zaproszenie, dwie role, zawieszenie, powrót, ponowne połączenie, eksport, skasowanie i nowe konto;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/life.txt;PASS;lifev.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+TABS;Chromium · trzy karty, osiem wyszukiwań, silny ból;BLOCK;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/tabs.txt;PASS;tabsV.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+FULL;SQLITE_FULL · przyczyna, ponowienie i księga;BLOCK;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/faults.txt;PASS;faultsv2.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+BUSY;Konkurencyjny zapis i ponowienie importu;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/faults.txt;PASS;faultsv2.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+TEAM-1;Zespół · 1 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-2;Zespół · 2 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-12;Zespół · 12 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-13;Zespół · 13 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-50;Zespół · 50 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-125;Zespół · 125 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-250;Zespół · 250 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-500;Zespół · 500 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+TEAM-1000;Zespół · 1000 osób;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/scale.txt;NOT TESTED;;;
+UP-c80e41ce24da238b5608997a4f97f1223bb71d90;Aktualizacja i powrót z kopii · 1.3.4;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/upgrade.txt;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-d3617f9e8ec7ee3351771a27522d618a5e8830f0;Aktualizacja i powrót z kopii · 1.3.5;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/upgrade.txt;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-0b7b19c182ebc90972280793eb5a30a73c1f9093;Aktualizacja i powrót z kopii · 1.3.6;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/upgrade.txt;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-e2dbe4bac5204daa7b7a05bf10558a624999e177;Aktualizacja i powrót z kopii · 1.3.7;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/upgrade.txt;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-67ac501016b0b6adc14a75a888d15707eaa6a471;Aktualizacja i powrót z kopii · 1.4.0;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/upgrade.txt;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-ea8fa7f424daedb1ae213eaa5b138ef66a346fa4;Aktualizacja i powrót z kopii · 1.3.0;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;older.txt;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-dacf4d5c570be938074902d90e1e5195750438e3;Aktualizacja i powrót z kopii · 1.2.4;PASS;bezpośrednia;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;older.txt;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+RESTORE-1;dokładny atak z raportów: kopia sprzed usunięcia i rejestr aktualny, pominięty, pusty oraz prawdziwy starszy;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-2;sesje i dowody wydane przed usunięciem nie działają po usunięciu, restarcie ani po odtworzeniu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-3;kwarantanna na żądanie: bazy leżą osobno i żadna droga do nich nie prowadzi;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-4;awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostawia otwartych danych;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-5;pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają przed otwarciem portu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-6;cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-7;potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-8;usunięcie przerwane w połowie jest w rejestrze, zanim zacznie się czyszczenie;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-9;zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadrabia wszystko;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-10;wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-11;migracja: stary rejestr, starsza mapa danych i kopia ze starszym dziennikiem;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-12;jednoczesne operacje: zdjęcie w drodze, podwójne usunięcie, eksport i kopia z innego procesu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-13;retencja: rejestr nie zawiera numerów kont, a po terminie zapomina i nie przyjmuje starszych kopii;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-14;konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do migawki przy zapisie kogoś innego;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-15;kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym katalogu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-16;kopie z tej samej sekundy zachowują kolejność wykonania, a ostatnia jest naprawdę ostatnia;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-17;uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-18;przerwana kopia nie udaje gotowej;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-19;usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje usunięcie przy odtworzeniu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-20;kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w budowie, którą to wydanie otworzy;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-21;rotacja: gęsto przez dwie doby, potem raz na dobę, ostatnia sprawna kopia zostaje zawsze;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-22;rejestr usunięć: łańcuch, świadek i podpis serwera;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-23;druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-24;ktoś czyta bazę w chwili zapisu: odmowa niczego nie zostawia otwartego, a następny zapis jest trwały;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-25;korekta wpływa na raport obu ról, odznakę i cel, wycofanie i przywrócenie po restarcie;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-26;Korekta jest związana z konkretnym wpisem. Stara komenda dotyczy tylko pierwotnej próby;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+RESTORE-27;Opis importu • dwie role, konflikt, odtworzenie i cofnięcie zgody;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/restore.txt;NOT TESTED;;;
+MORE-1;tryb docelowy: wejście tylko przez dostawcę, kod operatora nie działa;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-2;rejestracja i zaproszenie: nowa osoba wchodzi bez operatora i bez restartu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-3;laboratorium: kod operatora działa jako osobny dostawca i jest oznaczony;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-4;usunięcie konta: treść osobowa znika z pliku co do bajtu, dziennik i projekcje pozostają zgodne;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-5;kto może usunąć konto: osoba tylko siebie, operator i system tylko z własnym powodem;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-6;treść wpisana przez usuniętą osobę o kimś innym też znika, a fakt i autorstwo pod numerem zostają;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-7;organizacja nie zostaje bez właściciela, a platforma bez operatora;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-8;usunięte konto nie wraca: ani przez polecenia, ani przez stare klucze, ani przez ponowną migrację;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-9;awaria w trakcie usuwania niczego nie zostawia w połowie;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-10;wyczyszczenie modułów: każde usunięcie czeka na potwierdzenie według wersji mapy danych;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-11;manipulacja treścią obok dziennika jest wykrywana;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-12;zobowiązania: ta sama treść daje różne skróty, a każde pole z treścią o osobie jest na liście usuwalnych;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-13;eksport tożsamości: komplet własnych danych, bez nazw, numerów i odcisków innych osób;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-14;Brak miejsca w SQLite • zachowaj powód błędu, starą ulicę i możliwość ponowienia po otwarciu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-15;Dzień w Warszawie • stały format bez zapamiętywania dnia, północ, zmiana czasu i przełom roku;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+MORE-16;Puste ulice • stan i brak nagród zgodne z oryginalnym oknem Warszawy także na granicach;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/more.txt;NOT TESTED;;;
+ACCOUNT-1;migracja danych próbnych One: plan, wykonanie, powtórzenie bez zmian i zgodność decyzji z One;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-2;braki źródła nie są zgadywane: bez decyzji operatora rekordy zostają pominięte z powodem;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-3;zachowanie po migracji odpowiada platformie One przy cofnięciu i ponowieniu zgody;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-4;drugie źródło: te same konta w One i Heritage dają jedno konto z rolami w obu organizacjach;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-5;migracja odmawia: brak oznaczenia, dane wyglądające na rzeczywiste, zmienione źródło, błąd w środku;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-6;po migracji zmiany wprowadzane przez użytkowników nie kolidują z ponowieniem paczki;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-7;restart: stan, rewizje, historia i łańcuch są identyczne po zamknięciu i ponownym otwarciu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-8;przerwanie w dowolnym punkcie operacji nie zostawia częściowego zapisu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-9;zabicie procesu w trakcie serii zapisów: po otwarciu łańcuch jest spójny i odtwarzalny;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-10;manipulacja bazą poza Genesis jest wykrywana przez łańcuch i odtworzenie projekcji;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-11;obca lub nowsza baza nie jest otwierana ani modyfikowana;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-12;bazy zapisane starszym kodem są podnoszone do wersji 8: dziennik nietknięty, nikt nie dostaje dostępu;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-13;baza w wersji 5 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-14;baza w wersji 6 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-15;baza w wersji 7 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-16;dwa otwarte uchwyty tej samej bazy nie rozwidlają dziennika;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-17;odczyt ról jednego konta nie czyta członkostw wszystkich ludzi na serwerze, także w bazie założonej przez starsze wydanie;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-18;jedna nazwa: zmiana w Moim koncie jest od razu u trenera, w studiu, w społeczności i w kopii danych, a własnego pseudonimu nie rusza;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-19;jeden kalendarz i jeden dziennik: ten sam bieg, trening i start widzi zawodniczka, jej trener i Wiesław, a cofnięta zgoda zamyka je naraz;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-20;jeden kalendarz w dwóch organizacjach: trener w jednej, studio w drugiej, a każda widzi tylko swoje;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-21;porównanie z koleżanką działa w każdej organizacji i podaje te same kilometry co dziennik;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-22;jedne uprawnienia: zawieszone konto i odebrana rola zamykają wszystkie moduły jednym ruchem;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-23;kto odchodzi, oddaje tylko to, co przed nim: wczorajsza rezerwacja i zapis zostają w historii studia;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+ACCOUNT-24;jedno usunięcie: po skasowaniu konta nie zna go żaden moduł, a w plikach baz nie ma jego nazwy;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/account.txt;NOT TESTED;;;
+MIGRATION-1;licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-2;licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-3;ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-4;do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-5;zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-6;zamek: prawdziwe dane i brak wskazanego właściciela zatrzymują wczytanie, zanim cokolwiek powstanie;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-7;wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-8;rozliczenie wykrywa każde celowe uszkodzenie;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-9;przerwanie w dowolnym miejscu: następna próba kończy pracę na tych samych kontach i bez powtórek;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-10;usunięte w One nie wraca z żadnej paczki, a ślady osoby znikają także z historii innych;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-11;konto założone w One przed przejściem dostaje historię, a jego dane i odznaki zostają;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-12;fale: najpierw wybrane osoby razem ze swoim trenerem, potem reszta, bez różnicy w wyniku;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-13;poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg pilnuje już zegarek połączony w One;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-14;rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmiana z One zostaje, a taki sam trening wpisany w One jest pytaniem;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-15;plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osobno, a kto zmienił go w One, ten ma pierwszeństwo;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-16;decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-17;historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cudzego;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-18;historia: każdy wpis każdej osoby daje się przeczytać;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-19;dogrywka: zmiany ze starej aplikacji między dwoma wczytaniami wchodzą raz, a decyzje z One zostają;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-20;powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, bez powiadomień i bez poszerzania widoczności;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-21;powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu ruszonego w obu miejscach plik nie zmienia;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-22;powrót mówi, których modułów stara aplikacja w ogóle nie zna i ilu osób to dotyczy;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-23;starty: przyszły zapis i cel są na liście startów One, bez dystansu czekają na osobę, a wycofane w starej aplikacji znikają;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+MIGRATION-24;prawdziwy serwer: stare hasło otwiera konto z całym dorobkiem, a dogrywka działa przy pracującym One;PASS;test One;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9;extra/migration.txt;NOT TESTED;;;
+XXIII-01;Lokalne wspomnienie bez zgody na model;NOT TESTED;warunkowa;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;74e24ec9cc6c8a381bf2403952afc315006466b7;scope23.json;NOT TESTED;;;
+XXIII-02;Zgoda sportowa i kopia planu w historii;NOT TESTED;warunkowa;;;9ed3b0cbcf952614b4c6026b0c611b89d56666ab;74e24ec9cc6c8a381bf2403952afc315006466b7;scope23.json;NOT TESTED;;;
+V-message-expire;Wiadomość · szkic po wygaśnięciu;;;;;;;;BLOCK;releaseV/message-expire.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-message-loss;Wiadomość · utrata odpowiedzi i ponowienie;;;;;;;;PASS;releaseV/message-loss.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-message-revoke;Wiadomość · szkic po cofnięciu zgody;;;;;;;;BLOCK;releaseV/message-revoke.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-message-switch;Wiadomość · zmiana osoby;;;;;;;;PASS;releaseV/message-switch.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-message-tabs;Wiadomość · dwie karty;;;;;;;;BLOCK;releaseV/message-tabs.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-pain-expire;Ból · szkic po wygaśnięciu;;;;;;;;BLOCK;releaseV/pain-expire.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-pain-loss;Ból · utrata odpowiedzi i ponowienie;;;;;;;;PASS;releaseV/pain-loss.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-pain-revoke;Ból · szkic po cofnięciu zgody;;;;;;;;BLOCK;releaseV/pain-revoke.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-pain-switch;Ból · zmiana osoby;;;;;;;;PASS;releaseV/pain-switch.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-plan-expire;Plan · szkic po wygaśnięciu;;;;;;;;BLOCK;releaseV/plan-expire.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-plan-loss;Plan · utrata odpowiedzi i ponowienie;;;;;;;;PASS;releaseV/plan-loss.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-plan-revoke;Plan · szkic po cofnięciu zgody;;;;;;;;BLOCK;releaseV/plan-revoke.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-run-expire;Bieg · szkic po wygaśnięciu;;;;;;;;PASS;releaseV/run-expire.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-alert-expire;Jednoznaczna odmowa przed wysłaniem biegu;;;;;;;;BLOCK;releaseV/run-expire.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-run-loss;Bieg · utrata odpowiedzi i ponowienie;;;;;;;;PASS;releaseV/run-loss.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-run-revoke;Bieg · szkic po cofnięciu zgody;;;;;;;;PASS;releaseV/run-revoke.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-alert-revoke;Jednoznaczna odmowa przed wysłaniem biegu;;;;;;;;BLOCK;releaseV/run-revoke.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-run-switch;Bieg · zmiana osoby;;;;;;;;PASS;releaseV/run-switch.json;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-focus-run;Treść po cofnięciu podczas edycji · run;;;;;;;;PASS;typingV.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-focus-message;Treść po cofnięciu podczas edycji · message;;;;;;;;BLOCK;typingV.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-focus-pain;Treść po cofnięciu podczas edycji · pain;;;;;;;;BLOCK;typingV.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-focus-plan;Treść po cofnięciu podczas edycji · plan;;;;;;;;BLOCK;typingV.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+TEAM-51;Zespół 51 · ostatnie zgłoszenie bólu;;;;;;;;PASS;teamv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-coach;RC XIV i XV · 18 testów;;;;;;;;PASS;filters.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-plan;Wykonanie, dostęp i niedostępność · 6 testów;;;;;;;;PASS;performed.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-cold;Cofnięcie po restarcie i zgodność dziennika;;;;;;;;PASS;integv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-6dc69308bc083f9a7c6237d6fa47b196776a35fe;Aktualizacja i powrót z kopii;;;;;;;;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-435b9ed0ec85294e34c8fb07e8a5224a76eb23fc;Aktualizacja i powrót z kopii;;;;;;;;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-50cdf1ccb0f2f9414a4f47531252896050dcc9ca;Aktualizacja i powrót z kopii;;;;;;;;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+UP-9ed3b0cbcf952614b4c6026b0c611b89d56666ab;Aktualizacja i powrót z kopii;;;;;;;;PASS;fulltrans.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-transfer;Oznaczenie biegu sprzed zgody;;;;;;;;PASS;smallv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-session;Ponowienie i odmowa po cofnięciu;;;;;;;;PASS;smallv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-clock;Granica sesji 1800 s;;;;;;;;PASS;smallv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-year;Rok, sezon i rekord życia przy zmianie roku;;;;;;;;PASS;smallv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-refresh;Data formularza po odświeżeniu o północy;;;;;;;;PASS;dayv.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-mail;Licznik i starsza wiadomość po 31 kolejnych;;;;;;;;PASS;mail-6a4315e2.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;d20eaaaafbe111ba5bf0d4f9d3aeb38c3f3e26ea
+V-sport8;sport · sport8;;;;;;;;PASS;vtrust/sport8.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+V-compare8;sport · compare8;;;;;;;;PASS;vtrust/compare8.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+V-counters6;legacy · counters6;;;;;;;;PASS;vtrust/counters6.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;f6a4b07f03d29fbf441bdc7435b4670a5d4248a9
+V-rollback;11 kopii · prywatny ból, plan, wiadomość, bieg i stare sesje;;;;;;;;PASS;migrationFinal.log;6a4315e289ae2a9e2dde44dfd549f31049bbfd1f;12ca9ad66db5e85ea4999ac21a56303e44370a34

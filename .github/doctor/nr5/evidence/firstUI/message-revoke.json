@@ -1,0 +1,21 @@
+{
+  "id": "message-revoke",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "chromium": "156.0.8078.79",
+  "tabs": [
+    {
+      "requests": [
+        [
+          "wiadomosc",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "offers": [],
+      "value": "",
+      "hint": [],
+      "restored": false
+    }
+  ],
+  "status": "BLOCK"
+}

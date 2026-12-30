@@ -1,0 +1,80 @@
+run revoke [['porownaj', 401]] ONE
+Zamknięta Beta
+Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.
+Zaloguj się ponownie
+Odśwież
+Zaloguj się
+login ONE
+Zamknięta Beta
+Kontekst
+Organizacja syntetyczna / Zawodnik
+Zmień konto
+Arena
+Układ dnia
+ORGANIZACJA SYNTETYCZNA / ZAWODNIK
+MÓJ TYDZIEŃ
+
+Dziś · Bez planu · ś
+recovered  Dodaj bieg z pliku do dziennika
+Wróć do tygodnia
+Odśwież widok
+Zapytaj Wiesława
+DZIENNIK TRENINGÓW
+
+Bieganie, rower, siła i pozostałe treningi. Pod każdym możes
+message revoke [['wiadomosc', 401]] ONE
+Zamknięta Beta
+Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.
+Zaloguj się ponownie
+Odśwież
+Zaloguj się
+login ONE
+Zamknięta Beta
+Kontekst
+Organizacja syntetyczna / Zawodnik
+Zmień konto
+Arena
+Układ dnia
+ORGANIZACJA SYNTETYCZNA / ZAWODNIK
+MÓJ TYDZIEŃ
+
+Dziś · Bez planu · ś
+recovered  Wróć do tygodnia
+Odśwież widok
+WIADOMOŚCI
+Zawodnicy
+
+Pisać możesz ze znajomymi. Zaprosisz ich w „Profil”, w części „Osoby w organizacji”.
+
+Trener
+
+Rozmowa · z t
+pain Locator.select_option: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_label("Miejsce", exact=True)
+
+plan revoke [['zlecBieg', 401]] ONE
+Zamknięta Beta
+Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.
+Zaloguj się ponownie
+Odśwież
+Zaloguj się
+login ONE
+Zamknięta Beta
+Kontekst
+Organizacja syntetyczna / Trener
+Zmień konto
+Arena
+ORGANIZACJA SYNTETYCZNA / TRENER
+PLANOWANIE
+
+Dziś nie widać w planie żadnego tren
+recovered  Wróć do planowania
+Odśwież widok
+PLAN TRENINGOWY
+Konto ania
+Zaplanuj bieg
+Zaplanuj pojedynczy dzień
+Zaplanuj cały tydzień
+
+Wybierz tydzień od poniedziałku do ni

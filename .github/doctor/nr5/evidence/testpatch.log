@@ -1,0 +1,19 @@
+run-revoke PASS 
+message-revoke PASS 
+pain-revoke PASS 
+plan-revoke PASS 
+run-expire PASS 
+message-expire PASS 
+pain-expire PASS 
+plan-expire PASS 
+run-tabs INCOMPLETE Locator.click: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Zapisz bieg ręczny", exact=True).filter(visible=True).first
+
+run-switch PASS 
+message-switch PASS 
+pain-switch PASS 
+run-loss INCOMPLETE Locator.click: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Dziennik treningów", exact=True).filter(visible=True).first
+

@@ -1,0 +1,23 @@
+run-revoke PASS 
+message-revoke BLOCK 
+pain-revoke BLOCK 
+plan-revoke BLOCK 
+run-expire PASS 
+message-expire BLOCK 
+pain-expire BLOCK 
+plan-expire BLOCK 
+run-tabs INCOMPLETE Locator.click: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_text("Dodaj bieg ręcznie", exact=True).first
+    - locator resolved to <summary>Dodaj bieg ręcznie</summary>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+  
+run-switch PASS 
+message-switch PASS 
+pain-switch PASS 
+run-loss INCOMPLETE Locator.click: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Dziennik treningów", exact=True).filter(visible=True).first
+

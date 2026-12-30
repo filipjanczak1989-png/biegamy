@@ -1,0 +1,128 @@
+--- a/one/panel.mjs
++++ b/one/panel.mjs
+@@ -513,4 +513,46 @@
+ // Do porównania, czy to nadal ta sama sesja. Nic nie wychodzi poza kartę.
+ api.kto=()=>sesja??null
++// Po 401. Pamięć bieżącej karty, bez tokenów i bez automatycznego wysyłania.
++const pisane=new WeakMap()
++let autorSzkicu, kopia, zegarSzkicu
++function zapomnijSzkic(){
++  clearTimeout(zegarSzkicu)
++  kopia=null
++}
++for(const typ of ['pagehide','one-wyjscie'])addEventListener(typ,zapomnijSzkic)
++api.ochrona=(sekcja,klucz,pola)=>{
++  const kto=autorSzkicu
++  if(klucz.startsWith('tekst:'))pisane.set(pola[0],{kto,klucz})
++  if(kto&&kopia?.kto===kto&&kopia.klucz===klucz){
++    const zapis=kopia
++    const b=el(sekcja,'button','Odzyskaj szkic')
++    b.type='button'
++    b.onclick=()=>{
++      b.remove()
++      if(kto!==autorSzkicu||!sesja||kopia!==zapis||Date.now()>=zapis.do)return
++      if(!confirm('Sprawdź odbiorcę, termin i zgodę przed wysyłką. Zastąpić bieżące pola szkicem?'))return
++      zapomnijSzkic()
++      pola.forEach((p,i)=>{
++        p.value=zapis.dane[i]
++        for(const nazwa of ['input','change'])p.dispatchEvent(new Event(nazwa,{bubbles:true}))
++      })
++    }
++    const timer=setTimeout(()=>{b.onclick=null;b.remove()},Math.max(0,zapis.do-Date.now()))
++    b.addEventListener('click',()=>clearTimeout(timer),{once:true})
++  }
++  return async(typ,q)=>{
++    pisane.delete(pola[0])
++    const dane=pola.map(p=>p.value),s=sesja
++    try{return await api(typ,q)}
++    catch(e){
++      if(e.message==='401'&&kto&&kto===autorSzkicu&&s&&s===sesja){
++        zapomnijSzkic()
++        kopia={kto,klucz,dane,do:Date.now()+300000}
++        zegarSzkicu=setTimeout(zapomnijSzkic,300000)
++      }
++      throw e
++    }
++  }
++}
+ async function api(typ,q){
+   if(!samOdczyt(typ,q))zapisWCzynnosci=true
+@@ -811,8 +853,15 @@
+       return
+     }
++    if(e.message==='401'&&edycja?.isConnected&&edycja.value&&autorSzkicu&&pisane.get(edycja)?.kto===autorSzkicu){
++      zapomnijSzkic()
++      kopia={...pisane.get(edycja),dane:[edycja.value],do:Date.now()+300000}
++      zegarSzkicu=setTimeout(zapomnijSzkic,300000)
++    }
+     wyczysc()
+     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
+     if(e.message==='401'){
+       stan.textContent='Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.'
++      if(e.odmowaPrzedZapisem)stan.textContent='Sesja wygasła. Nie wysłano tego biegu. Po zalogowaniu otwórz dziennik i sprawdź dostępne szkice.'
++      if(kopia)stan.textContent='Sesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto i otwórz formularz w tej karcie w ciągu 5 minut, aby odzyskać szkic.'
+       glosWorld=null
+       delete api.gablota
+@@ -1707,4 +1756,6 @@
+   }
+   const k=wstep??await api('kontekst')
++  autorSzkicu=k.konto&&JSON.stringify([k.org,k.konto,k.rola])
++  if(kopia?.kto!==autorSzkicu)zapomnijSzkic()
+   rewizja=k.rewizja
+   potwierdzony=Date.now()
+--- a/one/widok.mjs
++++ b/one/widok.mjs
+@@ -531,4 +531,6 @@
+           return {legenda,pobierz}
+         })
++        const zapiszPlan=!tydzien&&!w.id&&!kopia&&api.ochrona
++          ?api.ochrona(edytor,'plan:'+cel,[data,...edytor.querySelectorAll('fieldset select,fieldset input[type=number],fieldset textarea')]):api
+         const decyzja=el(edytor,'div')
+         decyzja.setAttribute('aria-live','polite')
+@@ -558,5 +560,5 @@
+           przycisk(decyzja,tydzien?'Zatwierdź tydzień':'Zatwierdź trening',async()=>{
+             try{
+-              await api('zlecBieg',{cel,wersja,...(tydzien?{tydzien:wpisy}:{id:kopia?null:w.id??null,...wpisy[0]})})
++              await zapiszPlan('zlecBieg',{cel,wersja,...(tydzien?{tydzien:wpisy}:{id:kopia?null:w.id??null,...wpisy[0]})})
+             }catch(e){
+               if(e.message!=='409')throw e
+@@ -1193,4 +1195,5 @@
+     pole.rows=3
+     const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
++    const tekstowy=api.ochrona?.(r,'tekst:'+cel,[pole])??api
+     let poprzednia,token
+     const nadaj=m?.wyslijZeZdjeciem(r,zakres,pole,{el,api})
+@@ -1206,5 +1209,5 @@
+       const podpis=JSON.stringify(dane)
+       if(poprzednia!==podpis){poprzednia=podpis;token=klucz()}
+-      await api('wiadomosc',{...zakres,...dane,klucz:token})
++      await (pole.value?tekstowy:api)('wiadomosc',{...zakres,...dane,klucz:token})
+       await otworz(null)
+       return beta?'Wiadomość wysłana.':'Wiadomość zapisana lokalnie.'
+--- a/one/widok-bol.mjs
++++ b/one/widok-bol.mjs
+@@ -42,8 +42,9 @@
+       if(w?.dlaTrenera)el(d,'p','Gdy odznaczysz, trener straci dostęp do całego zgłoszenia, razem z wcześniejszymi wpisami.','sub')
+     }else el(d,'p','Trener tego nie zobaczy, bo nie ma od Ciebie zakresu „Ból i dyskomfort” razem z „Treningi i raporty”. Możesz je dać w Moim koncie, w zakładce Zgody.','sub')
++    const wyslij=!w&&api.ochrona?api.ochrona(d,'bol',[miejsca,strona,nasilenie,wplyw,od,st,koniec,opis]):api
+     const id=w?.id??klucz()
+     przycisk(d,w?'Zapisz zmianę zgłoszenia':'Zapisz zgłoszenie',async()=>{
+       if(![miejsca,od,koniec].every(e=>e.reportValidity()))return 'Uzupełnij zaznaczone pole.'
+-      try{await api('zapiszBol',{id,wersja:w?.wersja??0,dzien:od.value,miejsce:miejsca.value,strona:strona.value,nasilenie:nasilenie.value,wplyw:wplyw.value,opis:opis.value.trim(),stan:st.value,koniec:st.value==='trwa'?null:koniec.value,dlaTrenera:!!pokaz?.checked})}
++      try{await wyslij('zapiszBol',{id,wersja:w?.wersja??0,dzien:od.value,miejsce:miejsca.value,strona:strona.value,nasilenie:nasilenie.value,wplyw:wplyw.value,opis:opis.value.trim(),stan:st.value,koniec:st.value==='trwa'?null:koniec.value,dlaTrenera:!!pokaz?.checked})}
+       catch(e){if(e.message!=='409')throw e;await odswiez();return 'Zgłoszenie albo zgoda trenera zmieniły się w innym oknie. Sprawdź i spróbuj ponownie.'}
+       await odswiez()
+--- a/one/wpis-biegu.mjs
++++ b/one/wpis-biegu.mjs
+@@ -183,5 +183,10 @@
+           if(nagrody.checked&&!pole.isConnected)return
+           sprawdz=true
+-          const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(ruch!=null?{ruch}:{}),...(zeSkanu||skaner&&pochodzenie?.value==='ocr'?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
++          let numer=wersja
++          if(typeof wersja==='function'){
++            try{numer=await wersja()}
++            catch(e){if(e.message==='401')e.odmowaPrzedZapisem=true;throw e}
++          }
++          const w=await api('zapiszReczny',{utc,metry,...(seria?{odcinkiReczne:seria}:{}),...(ruch!=null?{ruch}:{}),...(zeSkanu||skaner&&pochodzenie?.value==='ocr'?{zrodlo:'ocr'}:{}),...(rodzaj.value?{rodzaj:rodzaj.value}:{}),czas:czasBiegu,wersja:numer,potwierdzam:true,...(osobny?{osobny}:{})})
+           if(w.roznica?.rodzaj)return innyRodzaj(w.id,w.roznica.rodzaj)
+           if(alpha&&w.powtorzenie){

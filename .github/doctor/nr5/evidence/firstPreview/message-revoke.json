@@ -1,0 +1,24 @@
+{
+  "overlay": true,
+  "id": "message-revoke",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "chromium": "156.0.8078.79",
+  "tabs": [
+    {
+      "requests": [
+        [
+          "wiadomosc",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto i otwórz formularz w tej karcie w ciągu 5 minut, aby odzyskać szkic.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "offers": [
+        "Odzyskaj szkic"
+      ],
+      "value": "Próba NR5 tempo",
+      "hint": [],
+      "restored": true
+    }
+  ],
+  "status": "PASS"
+}

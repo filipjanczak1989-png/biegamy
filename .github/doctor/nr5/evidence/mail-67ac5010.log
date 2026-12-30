@@ -1,0 +1,7 @@
+67ac501016b0b6adc14a75a888d15707eaa6a471 0 Starsze wiadomości
+after 0
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr5/mail.py", line 15, in <module>
+    assert [n,m]==[1,0]
+           ^^^^^^^^^^^^
+AssertionError

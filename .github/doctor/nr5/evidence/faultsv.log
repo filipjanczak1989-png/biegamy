@@ -1,0 +1,45 @@
+product 6a4315e289ae2a9e2dde44dfd549f31049bbfd1f v24.12.0
+✖ FULL (1.776837ms)
+✖ BUSY (0.420266ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9.043069
+
+✖ failing tests:
+
+test at ../../workspace/pa/nlb/.github/doctor/nr4/faults.mjs:17:35
+✖ FULL (1.776837ms)
+  TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received null
+      at join (node:path:1339:7)
+      at musi (file:///tmp/iv146/one/supabase-test/postgres.mjs:14:35)
+      at postgres (file:///tmp/iv146/one/supabase-test/postgres.mjs:15:3)
+      at staraBaza (file:///tmp/iv146/one/migracja/stara-probna.mjs:233:12)
+      at scena (file:///tmp/iv146/one/migracja/swiat-probny.mjs:11:57)
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/faults.mjs:18:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }
+
+test at ../../workspace/pa/nlb/.github/doctor/nr4/faults.mjs:17:35
+✖ BUSY (0.420266ms)
+  TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received null
+      at join (node:path:1339:7)
+      at musi (file:///tmp/iv146/one/supabase-test/postgres.mjs:14:35)
+      at postgres (file:///tmp/iv146/one/supabase-test/postgres.mjs:15:3)
+      at staraBaza (file:///tmp/iv146/one/migracja/stara-probna.mjs:233:12)
+      at scena (file:///tmp/iv146/one/migracja/swiat-probny.mjs:11:57)
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/faults.mjs:18:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19) {
+    code: 'ERR_INVALID_ARG_TYPE'
+  }

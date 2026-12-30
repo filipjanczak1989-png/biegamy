@@ -1,0 +1,14 @@
+✔ RC15-02: 5 z 8 km to trening zrobiony częściowo. Mówi to brief, panel i realizacja okresu (857.302917ms)
+✔ RC15-03: krótszy trening dopisany dwa dni później stoi w panelu z dniem treningu i dniem zapisu, a potem znika (447.441781ms)
+✔ RC15-03: wczorajszy trening wpisany dziś jest zwykłym wykonaniem, a nie zapisem po czasie (392.484876ms)
+✔ RC15-05: kalendarz grupy i brief ostrzegają o planie w dniu niedostępności, bez nazwy, i tylko ze zgodą na plan (463.476317ms)
+✔ RC15-04: zawodnik widzi przy wpisie, że trener go nie dostał albo że dostał trening sprzed obecnej zgody. Trener tych oznaczeń nie dostaje (407.24426ms)
+✔ XIX-02: próg 70% i 130% liczy się z metrów, a nie z zaokrąglonego procentu (634.173689ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3567.853048

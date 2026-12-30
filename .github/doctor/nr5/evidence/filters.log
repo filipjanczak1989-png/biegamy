@@ -1,0 +1,26 @@
+✔ XIV-01: zmiana nazwy i rodzaju bloku zostawia cele tygodni, także po ponowieniu i restarcie (1333.158596ms)
+✔ XIV-01: cały blok przesuwa się razem z celami, a inna liczba kilometrów albo długość to świadoma zmiana (573.610822ms)
+✔ XIV-01: inna liczba kilometrów zastępuje cele tygodni jednym (915.578208ms)
+✔ XIV-01: ekran uprzedza, zanim zastąpi różne cele jednym (0.238876ms)
+✔ XIV-02: „bez planu” dotyczy wybranego tygodnia, a najbliższe siedem dni to osobny filtr (1213.996947ms)
+✔ XIV-02: własny trening zawodnika nie jest planem od trenera, a zaplanowany odpoczynek jest (1149.214562ms)
+✔ XIV-03: po cofnięciu zgody na treningi przegląd mówi o braku zgody, a nie o braku planu (1312.345865ms)
+✔ XIV-03: rzeczywisty brak planu brzmi jak dotąd (701.829383ms)
+✔ XIV-03: Wiesław też odróżnia brak zgody od dnia wolnego (1.407023ms)
+✔ przegląd nie zdradza, że w Zespole jest zgłoszenie o zdrowiu (559.496262ms)
+✔ przeglądanie listy, z której ktoś wypada i do której ktoś dochodzi: każdy pokazany dokładnie raz (2.968896ms)
+✔ Zespół, kalendarz zespołu i pulpit przyjmują układ, a cudze numery niczego nie odsłaniają (1357.88002ms)
+✔ pulpit pokazuje wskazaną osobę po numerze, a gdy jej nie ma, mówi to zamiast podstawić inną (524.491262ms)
+✔ Wiesław liczy osoby po numerze: dwa treningi jednej osoby to jedna osoba, a dwie o tym samym imieniu to dwie (11.584983ms)
+✔ zgoda cofnięta, gdy Wiesław układa odpowiedź trenerowi: policzona odpowiedź nie wychodzi (14.612007ms)
+✔ miejsce po odświeżeniu: ta sama osoba, dziesięć minut, bez nazwisk i szukanego słowa (0.605921ms)
+✔ spóźnione wykonanie: bieg dosłany po kilku dniach zalicza swój dzień, a pominięty trening nie milczy o podobnym biegu (1944.317483ms)
+✔ miejsce trenera obejmuje pulpit z wybraną osobą i kalendarz zespołu, a rozmowy z Wiesławem nie zapamiętuje (0.837676ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8198.754171

@@ -1,0 +1,7 @@
+before 31.12.2026
+after 01.01.2027
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr5/midnight.py", line 23, in <module>
+    assert [a,b]==['2026-12-31','2027-01-01']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

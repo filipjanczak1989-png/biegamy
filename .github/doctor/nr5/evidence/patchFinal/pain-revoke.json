@@ -1,0 +1,206 @@
+{
+  "overlay": true,
+  "id": "pain-revoke",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "chromium": "156.0.8078.79",
+  "tabs": [
+    {
+      "requests": [
+        [
+          "zapiszBol",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto i otwórz formularz w tej karcie w ciągu 5 minut, aby odzyskać szkic.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "preWrite": [],
+      "offers": [
+        "Odzyskaj szkic"
+      ],
+      "value": "Próba NR5 schody",
+      "hint": [],
+      "restored": true,
+      "postWrite": [
+        "Próba NR5 schody"
+      ],
+      "retry": [
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "obserwuj",
+          200
+        ],
+        [
+          "teczka",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kluczSzkicu",
+          200
+        ],
+        [
+          "wlasne",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "tydzienPlanu",
+          200
+        ],
+        [
+          "analiza",
+          200
+        ],
+        [
+          "mojeStarty",
+          200
+        ],
+        [
+          "treningi",
+          200
+        ],
+        [
+          "profilSportowy",
+          200
+        ],
+        [
+          "mojKalendarz",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "zywienie",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "heritage",
+          200
+        ],
+        [
+          "teczka",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "czeslawStart",
+          200
+        ],
+        [
+          "dzien",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "seria",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "powiadomienia",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "historiaGry",
+          200
+        ],
+        [
+          "heritage",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "porownaj",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "bol",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ],
+        [
+          "zapiszBol",
+          200
+        ],
+        [
+          "bol",
+          200
+        ],
+        [
+          "kontekst",
+          200
+        ]
+      ]
+    }
+  ],
+  "status": "PASS"
+}

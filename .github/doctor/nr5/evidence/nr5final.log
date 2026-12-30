@@ -1,0 +1,16 @@
+run-revoke PASS 
+message-revoke BLOCK 
+pain-revoke BLOCK 
+plan-revoke BLOCK 
+run-expire PASS 
+message-expire BLOCK 
+pain-expire BLOCK 
+plan-expire BLOCK 
+message-tabs INCOMPLETE Locator.click: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Wyślij tekst", exact=True).filter(visible=True).first
+
+run-switch PASS 
+message-switch PASS 
+pain-switch PASS 
+run-loss PASS 

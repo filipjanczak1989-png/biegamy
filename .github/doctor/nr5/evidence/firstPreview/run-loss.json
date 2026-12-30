@@ -1,0 +1,17 @@
+{
+  "overlay": true,
+  "id": "run-loss",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "chromium": "156.0.8078.79",
+  "tabs": [],
+  "status": "INCOMPLETE",
+  "write": 200,
+  "before": [
+    [
+      5427,
+      2160
+    ]
+  ],
+  "notice": "ONE\nZamknięta Beta\nZapis niepotwierdzony\n\nNie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.\n\nBieg jest też zachowany na tym urządzeniu. Nawet po zamknięciu aplikacji dokończysz go z ek",
+  "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Dziennik treningów\", exact=True).filter(visible=True).first\n"
+}

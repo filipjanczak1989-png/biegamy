@@ -1,0 +1,17 @@
+{
+  "overlay": true,
+  "id": "pain-loss",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "chromium": "156.0.8078.79",
+  "tabs": [],
+  "status": "PASS",
+  "write": 200,
+  "before": [
+    "Próba NR5 schody"
+  ],
+  "notice": "ONE\nZamknięta Beta\nZapis niepotwierdzony\n\nNie wiem, czy zmiana dotarła. Po odzyskaniu sprawdź zapis, zanim spróbujesz ponownie.\n\nNie zamykaj ani nie odświeżaj tej karty.\n\nPola są tylko w tej otwartej karcie. Jeśli ją zam",
+  "after": [
+    "Próba NR5 schody"
+  ],
+  "retry": "ONE\nZamknięta Beta\nKontekst\nOrganizacja syntetyczna / Zawodnik\nZmień konto\nArena\nUkład dnia\nZapisano. Zgłoszenie widzisz tylko Ty.\nWróć do tygodnia\nOdśwież widok\nBÓL I DYSKOMFORT\n\nBiegaMy One zapisuje Twoje słowa. Niczego nie rozpoznaje i nie doradza"
+}

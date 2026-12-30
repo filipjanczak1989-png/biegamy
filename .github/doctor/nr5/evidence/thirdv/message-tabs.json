@@ -1,0 +1,9 @@
+{
+  "overlay": false,
+  "id": "message-tabs",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "chromium": "156.0.8078.79",
+  "tabs": [],
+  "status": "INCOMPLETE",
+  "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Wyślij tekst\", exact=True).filter(visible=True).first\n    - locator resolved to <button class=\"glowny\">Wyślij tekst</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n  - element w"
+}
