@@ -1,0 +1,87 @@
+[
+  {
+    "q": "Jak się nazywa mój jednoślad?",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Pamiętasz imię mojego instrumentu?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Moja gitara ma na imię Iskra.",
+        "zrodlo": "A1"
+      }
+    ]
+  },
+  {
+    "q": "Powiedz, jak wołam psa.",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Co lubię pić wieczorami?",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Co jest na puzzlach?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Po pracy układam puzzle z widokiem na Tatry.",
+        "zrodlo": "A4"
+      }
+    ]
+  },
+  {
+    "q": "Przypomnij nazwę projektu.",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Mój projekt nazywa się Latarnia.",
+        "zrodlo": "A5"
+      }
+    ]
+  },
+  {
+    "q": "Jakie mam plany na weekend?",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Kogo z muzyków jazzowych wymieniłem?",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Jakiej barwy był ten telefon?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Wczoraj kupiłem zielony telefon.",
+        "zrodlo": "A8"
+      }
+    ]
+  },
+  {
+    "q": "Co chętnie obejrzę w kinie?",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Jakie ciasto zrobię na weekend?",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Jaka podróż mi się marzyła?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Kiedyś marzyłem o podróży do Japonii.",
+        "zrodlo": "A11"
+      }
+    ]
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "q": "Jak nazwałem rower?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Mój rower nazywa się Kometa.",
+        "zrodlo": "A0"
+      }
+    ]
+  },
+  {
+    "q": "Jak nazwałem gitarę?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Moja gitara ma na imię Iskra.",
+        "zrodlo": "A1"
+      }
+    ]
+  },
+  {
+    "q": "Jak wabi się mój pies?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Mój pies wabi się Korek.",
+        "zrodlo": "A2"
+      }
+    ]
+  },
+  {
+    "q": "Jaka herbata mi smakuje?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Najbardziej lubię herbatę jaśminową.",
+        "zrodlo": "A3"
+      }
+    ]
+  },
+  {
+    "q": "Co przedstawiała moja układanka?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Po pracy układam puzzle z widokiem na Tatry.",
+        "zrodlo": "A4"
+      }
+    ]
+  },
+  {
+    "q": "Jak się nazywa mój projekt?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Mój projekt nazywa się Latarnia.",
+        "zrodlo": "A5"
+      }
+    ]
+  },
+  {
+    "q": "Gdzie będę w niedzielę?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "W niedzielę jadę do Torunia.",
+        "zrodlo": "A6"
+      }
+    ]
+  },
+  {
+    "q": "Kogo lubię słuchać w jazzie?",
+    "hit": false,
+    "context": []
+  },
+  {
+    "q": "Jaki kolor ma mój telefon?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Wczoraj kupiłem zielony telefon.",
+        "zrodlo": "A8"
+      }
+    ]
+  },
+  {
+    "q": "Który film najbardziej lubię?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "Najbardziej lubię film Amadeusz.",
+        "zrodlo": "A9"
+      }
+    ]
+  },
+  {
+    "q": "Co piekę w sobotę?",
+    "hit": true,
+    "context": [
+      {
+        "fakt": "W sobotę piekę sernik.",
+        "zrodlo": "A10"
+      }
+    ]
+  },
+  {
+    "q": "Dokąd chciałem kiedyś pojechać?",
+    "hit": false,
+    "context": []
+  }
+]

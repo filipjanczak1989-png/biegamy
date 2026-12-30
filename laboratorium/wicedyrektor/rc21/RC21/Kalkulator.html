@@ -1,0 +1,21 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wiechu • Haiku 5.5</title>
+<style>*{box-sizing:border-box}body{background:#101618;color:#f8f6ec;font:16px/1.5 system-ui;margin:auto;max-width:900px;padding:4vw}b,small{color:#ff985b}h1{font-size:clamp(28px,5vw,52px);margin:8px 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}article{padding:18px;border:1px solid #495355;border-radius:14px;margin:18px 0;background:#1a2225}label,p{color:#c6d1d1}input{width:100%;margin:5px 0;padding:10px;border:1px solid #697576;color:white;background:#101618;font:inherit;border-radius:8px}strong{display:block;color:#ff985b;font-size:26px}td,th{text-align:right;border-bottom:1px solid #495355;padding:8px}table{width:100%;font-variant-numeric:tabular-nums}a{color:#ffac73}</style>
+<b>BIEGAMY / RC XXI</b><h1>Ile kosztuje rozmowa?</h1>
+<p>Haiku 5.5 · miesięcznie · USD · symulacja offline</p>
+<article><section id="fields"></section></article>
+<section aria-live="polite"><div>Rozmowa<strong id="chat"></strong></div><div>Drugi czytelnik<strong id="guard"></strong></div><div>Razem<strong id="total"></strong></div><div>Osoby w budżecie<strong id="users"></strong></div></section>
+<article><table><thead><tr><th>Aktywni</th><th>Rozmowa</th><th>Obie usługi</th></tr></thead><tbody id="rows"></tbody></table></article>
+<p id="note"></p>
+<p>Jedna tura obejmuje wypowiedź użytkownika i odpowiedź. Udział wywołań opisuje ruch. Nie zmieniaj ochrony w celu obniżenia kosztów. Przyjęto 0,10 USD za milion tokenów wejścia i 0,50 USD za milion wyjścia przy krótkich zapytaniach. Bez rabatów, podatków, infrastruktury, dodatkowych prób i kosztu streszczania. Promocja nie jest odliczona. <a href="https://platform.claude.com/docs/en/about-claude/pricing">Cennik</a></p>
+<script>
+const $=id=>document.getElementById(id),fmt=(x,n=2)=>x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n})
+let labels=['Aktywne osoby','Dni w miesiącu','Tur dziennie','Budżet USD','Wejście rozmowy','Wyjście rozmowy','Wejście czytnika','Wyjście czytnika','% tur z rozmową API','% tur z czytnikiem'],v=[100,30,20,100,1000,60,1400,30,100,100]
+$('fields').innerHTML=labels.map((l,i)=>'<label>'+l+'<input type="number" min="0" max="'+[1e7,31,10000,1e8,100000,10000,100000,10000,100,100][i]+'" step="'+(i===3?'0.01':'1')+'" required value="'+v[i]+'"></label>').join('')
+function draw(){
+let a=[...document.querySelectorAll('input')],ok=a.every(x=>x.validity.valid)
+let [p,d,t,b,i,o,j,k,c,g]=a.map(x=>+x.value),q=d*t/1e8,chat=q*c*(i*.1+o*.5),guard=q*g*(j*.1+k*.5),sum=chat+guard
+for(let [id,val] of Object.entries({chat:p*chat,guard:p*guard,total:p*sum,users:sum?Math.floor(b/sum):null}))$(id).textContent=ok&&val!==null?fmt(val,id==='users'?0:2):'—'
+$('rows').innerHTML=ok?[2,100,1000,10000].map(n=>'<tr><td>'+fmt(n,0)+'</td><td>'+fmt(chat*n,3)+'</td><td>'+fmt(sum*n,3)+'</td></tr>').join(''):''
+$('note').textContent=!ok?'Uzupełnij pola w dozwolonych zakresach.':(p*sum>b?'Przekroczenie budżetu o ':'Zapas w budżecie ')+fmt(Math.abs(b-p*sum))+' USD. Koszt jednej osoby '+fmt(sum,4)+' USD.'
+}document.addEventListener('input',draw);draw()
+</script></html>

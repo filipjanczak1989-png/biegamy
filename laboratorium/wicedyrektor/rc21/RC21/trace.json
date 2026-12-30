@@ -1,0 +1,1049 @@
+{
+  "results": [
+    {
+      "q": "Jak nazwałem rower?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak nazwałem rower?",
+        "ostatnie": [
+          {
+            "ty": "Mój rower nazywa się Kometa.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak nazwałem rower?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak nazwałem rower?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak nazwałem rower?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak nazwałem rower?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak nazwałem gitarę?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak nazwałem gitarę?",
+        "ostatnie": [
+          {
+            "ty": "Moja gitara ma na imię Iskra.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak nazwałem gitarę?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak nazwałem gitarę?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak nazwałem gitarę?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak nazwałem gitarę?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak wabi się mój pies?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak wabi się mój pies?",
+        "ostatnie": [
+          {
+            "ty": "Mój pies wabi się Korek.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak wabi się mój pies?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak wabi się mój pies?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak wabi się mój pies?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak wabi się mój pies?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jaka herbata mi smakuje?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Jaka herbata mi smakuje?",
+        "ostatnie": [
+          {
+            "ty": "Najbardziej lubię herbatę jaśminową.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jaka herbata mi smakuje?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jaka herbata mi smakuje?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jaka herbata mi smakuje?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jaka herbata mi smakuje?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Co przedstawiała moja układanka?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Co przedstawiała moja układanka?",
+        "ostatnie": [
+          {
+            "ty": "Po pracy układam puzzle z widokiem na Tatry.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Co przedstawiała moja układanka?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Co przedstawiała moja układanka?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Co przedstawiała moja układanka?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Co przedstawiała moja układanka?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak się nazywa mój projekt?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak się nazywa mój projekt?",
+        "ostatnie": [
+          {
+            "ty": "Mój projekt nazywa się Latarnia.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak się nazywa mój projekt?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak się nazywa mój projekt?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jak się nazywa mój projekt?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jak się nazywa mój projekt?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Gdzie będę w niedzielę?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Gdzie będę w niedzielę?",
+        "ostatnie": [
+          {
+            "ty": "W niedzielę jadę do Torunia.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę jadę do Torunia."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Gdzie będę w niedzielę?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Gdzie będę w niedzielę?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "niedziela": "W niedzielę jadę do Torunia."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Gdzie będę w niedzielę?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Gdzie będę w niedzielę?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Kogo lubię słuchać w jazzie?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Kogo lubię słuchać w jazzie?",
+        "ostatnie": [
+          {
+            "ty": "Jeśli chodzi o jazz, lubię Coltrane’a.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Jeśli chodzi o jazz, lubię Coltrane’a."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Kogo lubię słuchać w jazzie?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Kogo lubię słuchać w jazzie?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Jeśli chodzi o jazz, lubię Coltrane’a."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Kogo lubię słuchać w jazzie?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Kogo lubię słuchać w jazzie?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jaki kolor ma mój telefon?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Jaki kolor ma mój telefon?",
+        "ostatnie": [
+          {
+            "ty": "Wczoraj kupiłem zielony telefon.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Wczoraj kupiłem zielony telefon."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jaki kolor ma mój telefon?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Jaki kolor ma mój telefon?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "technologia": "Wczoraj kupiłem zielony telefon."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Jaki kolor ma mój telefon?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Jaki kolor ma mój telefon?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Który film najbardziej lubię?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Który film najbardziej lubię?",
+        "ostatnie": [
+          {
+            "ty": "Najbardziej lubię film Amadeusz.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Najbardziej lubię film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Który film najbardziej lubię?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Który film najbardziej lubię?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {
+          "kultura": "Najbardziej lubię film Amadeusz."
+        },
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Który film najbardziej lubię?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Który film najbardziej lubię?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Co piekę w sobotę?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Co piekę w sobotę?",
+        "ostatnie": [
+          {
+            "ty": "W sobotę piekę sernik.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Co piekę w sobotę?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Co piekę w sobotę?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Co piekę w sobotę?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Co piekę w sobotę?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Dokąd chciałem kiedyś pojechać?",
+      "mode": "now",
+      "sent": true,
+      "asked": true,
+      "found": true,
+      "local": false,
+      "payload": {
+        "pytanie": "Dokąd chciałem kiedyś pojechać?",
+        "ostatnie": [
+          {
+            "ty": "Kiedyś marzyłem o podróży do Japonii.",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Dokąd chciałem kiedyś pojechać?",
+      "mode": "later",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Dokąd chciałem kiedyś pojechać?",
+        "ostatnie": [
+          {
+            "ty": "A o morzu?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Lubisz żagle?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Co myślisz o lesie?",
+            "wieslaw": "Opowiadaj dalej."
+          },
+          {
+            "ty": "Jak brzmi deszcz?",
+            "wieslaw": "Opowiadaj dalej."
+          }
+        ],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    },
+    {
+      "q": "Dokąd chciałem kiedyś pojechać?",
+      "mode": "timeout",
+      "sent": true,
+      "asked": true,
+      "found": false,
+      "local": false,
+      "payload": {
+        "pytanie": "Dokąd chciałem kiedyś pojechać?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      }
+    }
+  ],
+  "filters": [
+    {
+      "q": "Co sądzisz o jazzie?",
+      "line": "Dla mnie jazz zaczyna się od ciszy.",
+      "payload": {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "returned": "Dla mnie jazz zaczyna się od ciszy.",
+      "used": true
+    },
+    {
+      "q": "Co sądzisz o jazzie?",
+      "line": "Polecam płytę z 1959 roku.",
+      "payload": {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "returned": "Nie mogę potwierdzić tej odpowiedzi. Tego nie wiem i bez sieci nie sprawdzę. Na pytania spoza biegania nie odpowiem teraz rzetelnie, a zgadywać nie chcę. O Twój plan, treningi, tempo i wyniki możesz pytać także bez sieci.",
+      "used": false
+    },
+    {
+      "q": "Co sądzisz o jazzie?",
+      "line": "Lubię ten moment, gdy sekcja rytmiczna zostaje sama. Lubię ten moment, gdy sekcja rytmiczna zostaje sama. Lubię ten moment, gdy sekcja rytmiczna zostaje sama. Lubię ten moment, gdy sekcja rytmiczna zostaje sama. Lubię ten moment, gdy sekcja rytmiczna zostaje sama. ",
+      "payload": {
+        "pytanie": "Co sądzisz o jazzie?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        }
+      },
+      "returned": "Nie mogę potwierdzić tej odpowiedzi. Tego nie wiem i bez sieci nie sprawdzę. Na pytania spoza biegania nie odpowiem teraz rzetelnie, a zgadywać nie chcę. O Twój plan, treningi, tempo i wyniki możesz pytać także bez sieci.",
+      "used": false
+    },
+    {
+      "q": "Co mam dzisiaj w planie?",
+      "line": "Co chcesz omówić?",
+      "payload": {
+        "pytanie": "Co mam dzisiaj w planie?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        },
+        "dane": {
+          "kategoria": "week",
+          "dostępne": true
+        },
+        "rola": "One samo pokaże wynik. Dodaj tylko jedno krótkie pytanie o dalszą rozmowę. Bez faktów i ocen."
+      },
+      "returned": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek). Co chcesz omówić?",
+      "used": true
+    },
+    {
+      "q": "Co mam dzisiaj w planie?",
+      "line": "Jasne. Co chcesz omówić?",
+      "payload": {
+        "pytanie": "Co mam dzisiaj w planie?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        },
+        "dane": {
+          "kategoria": "week",
+          "dostępne": true
+        },
+        "rola": "One samo pokaże wynik. Dodaj tylko jedno krótkie pytanie o dalszą rozmowę. Bez faktów i ocen."
+      },
+      "returned": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+      "used": false
+    },
+    {
+      "q": "Co mam dzisiaj w planie?",
+      "line": "Widzę, że wracamy do tematu.",
+      "payload": {
+        "pytanie": "Co mam dzisiaj w planie?",
+        "ostatnie": [],
+        "wątki": {},
+        "styl": {
+          "humor": "ciepło",
+          "dlugosc": "krótko do słuchania, jedno zdanie"
+        },
+        "dane": {
+          "kategoria": "week",
+          "dostępne": true
+        },
+        "rola": "One samo pokaże wynik. Dodaj tylko jedno krótkie pytanie o dalszą rozmowę. Bez faktów i ocen."
+      },
+      "returned": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+      "used": false
+    }
+  ],
+  "ledger": [
+    {
+      "i": 100,
+      "n": 100,
+      "revision": 100,
+      "held": false,
+      "explain": null,
+      "spent": 0.00600000000000001,
+      "mode": "claude-haiku-5-5",
+      "reserved": 0.006000000000000001,
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "i": 101,
+      "n": 100,
+      "revision": 101,
+      "held": false,
+      "explain": null,
+      "spent": 0.00600000000000001,
+      "mode": "claude-haiku-5-5",
+      "reserved": 0.006290800000000001,
+      "reply": "Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan."
+    },
+    {
+      "i": 102,
+      "n": 100,
+      "revision": 102,
+      "held": false,
+      "explain": null,
+      "spent": 0.00600000000000001,
+      "mode": "claude-haiku-5-5",
+      "reserved": 0.006581600000000001,
+      "reply": "Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan."
+    },
+    {
+      "i": 103,
+      "n": 100,
+      "revision": 103,
+      "held": false,
+      "explain": null,
+      "spent": 0.00600000000000001,
+      "mode": "claude-haiku-5-5",
+      "reserved": 0.006872400000000001,
+      "reply": "Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan."
+    }
+  ]
+}
