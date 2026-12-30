@@ -66,8 +66,8 @@ function wpis(z){
   a.className=z.kto==='ty'?'ty':'on';m.textContent=z.kto==='ty'?'Ty'+(z.niepewny?' • niepewny zapis':''):'Wiesław'+(z.zrodlo?' • '+z.zrodlo:'')
   a.append(m,z.tekst);lista.append(a);lista.scrollTop=lista.scrollHeight
   if(z.kto==='ty'){el('pytanie').textContent=z.tekst;return}
-  if(z.cisza||!z.tekst){a.lastChild.remove?.();a.append('(milczy)')}
-  el('odpowiedz').textContent=z.cisza||!z.tekst?'(Wiesław milczy)':z.tekst
+  if(z.cisza||!z.tekst){a.lastChild.remove?.();a.append(z.przepadla?'(ta odpowiedź przepadła)':'(milczy)')}
+  el('odpowiedz').textContent=z.przepadla?'(ta odpowiedź została unieważniona i przepadła)':z.cisza||!z.tekst?'(Wiesław milczy)':z.tekst
   skad(z.diag)
   // Kontrakt z Astrą II: ton żartu dla mimiki bierze się z rozpoznanej intencji, nie z analizy tekstu.
   document.body.dataset.ton=z.diag?.zamiar==='zart'?'zart':'zwykly'

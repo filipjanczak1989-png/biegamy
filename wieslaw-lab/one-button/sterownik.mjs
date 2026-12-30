@@ -368,7 +368,9 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
         const p=rozpoznajPolecenie(czysty)
         if(p==='stop'){stop('tekst');return true}
         zamknijUsta();zapis('ty',czysty);const mojaTura=++tura;licznik.wyslane++
-        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null});if(tryb!=='pisze'&&o.silent!==true&&String(o.text??'').trim())przeczytaj(String(o.text).trim())}else licznik.odrzuconeSpoznione++},()=>{if(mojaTura!==tura)return;const t='Nie mam połączenia z rozmową. Plan i STOP działają dalej.';zapis('wieslaw',t,{zrodlo:'lokalna'});if(tryb!=='pisze')przeczytaj(t)})
+        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null});if(tryb!=='pisze'&&o.silent!==true&&String(o.text??'').trim())przeczytaj(String(o.text).trim())}else{licznik.odrzuconeSpoznione++
+          // Tura unieważniona po stronie serwera albo łącza, gdy sterownik jeszcze na nią czekał: widok dostaje pusty zapis z oznaczeniem, żeby przestał czekać.
+          if(mojaTura===tura&&o?.stale)zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true})}},()=>{if(mojaTura!==tura)return;const t='Nie mam połączenia z rozmową. Plan i STOP działają dalej.';zapis('wieslaw',t,{zrodlo:'lokalna'});if(tryb!=='pisze')przeczytaj(t)})
         return true
       }
       zamknijUsta();zegarPauzy?.();tekst='';wypowiedz(czysty,null);return true

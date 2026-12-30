@@ -3,6 +3,8 @@
 param([Parameter(Mandatory=$true)][string]$DpapiFile,
  [ValidateSet('dluga','krotka','oszczedna')][string]$Wariant='dluga',
  [switch]$Cache,
+ [switch]$Glos,
+ [ValidateSet('','pisze','pisze-glos','rozmowa')][string]$Tryb='',
  [switch]$Czytnik)
 $ErrorActionPreference='Stop'
 if ((Read-Host "Platne API, tylko dane syntetyczne. Wpisz HAIKU, aby kontynuowac") -cne 'HAIKU') {return}
@@ -14,6 +16,8 @@ try {
   $env:WIESLAW_MODEL = 'claude-haiku-5-5'
   $flags = @('--live','--open','--wariant',$Wariant)
   if ($Cache) { $flags += '--cache' }
+  if ($Glos) { $flags += @('--widok','technika') }
+  if ($Tryb) { $flags += @('--tryb',$Tryb) }
   if ($Czytnik) { $flags += '--czytnik' }
   & node (Join-Path $PSScriptRoot 'serwer.mjs') @flags
 } finally {

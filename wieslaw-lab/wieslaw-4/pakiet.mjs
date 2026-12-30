@@ -17,7 +17,8 @@ await import('./serwer.mjs');await import('../one-button-3/serwer.mjs');await im
 const dodaj=x=>files.add(fileURLToPath(new URL(x,import.meta.url)))
 const katalog=x=>{const d=fileURLToPath(new URL(x,import.meta.url));for(const n of readdirSync(d,{recursive:true})){const f=join(d,n);if(statSync(f).isFile())files.add(f)}}
 for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs',
-  'serwer.mjs','Start.cmd','Proba.cmd','Haiku.ps1','README.md','INSTRUKCJE.md','PRZED-PO.md','INTEGRACJA.md','EKONOMIA.md','proba-przegladarka.mjs','wieslaw4.test.mjs',
+  'serwer.mjs','Start.cmd','Glos.cmd','Proba.cmd','Proba-Glos.cmd','Haiku.ps1','README.md','GLOS.md','INSTRUKCJE.md','PRZED-PO.md','INTEGRACJA.md','EKONOMIA.md','proba-przegladarka.mjs','proba-glos.mjs','wieslaw4.test.mjs',
+  '../lets-talk/obecnosc.mjs','../one-button/tryby.test.mjs','../regresja-rc/astra3.sh',
   '../one-button-3/rozmowa.html','../one-button-3/rozmowa3.mjs','../one-button-3/widok3.css','../one-button-3/pamiec.html','../one-button-3/pamiec.mjs','../one-button-3/Start.cmd','../one-button-3/Haiku.ps1','../one-button-3/Egzamin.ps1',
   '../one-button-3/README.md','../one-button-3/INSTRUKCJE.md','../one-button-3/WIESLAW-DNA.md','../one-button-3/KONTRAKT-INTEGRACJI.md','../one-button-3/PRZED-PO.md','../one-button-3/proba-przegladarka.mjs',
   '../dusza/dusza.test.mjs','../dusza/ekonomia.test.mjs','../sports-brain/most.test.mjs',
@@ -27,7 +28,7 @@ for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs'
   '../zamrozone-1.4.5/ZRODLO.json','../zamrozone-1.4.5/zamrozone.test.mjs',
   '../lets-talk/index.html','../lets-talk/ui.mjs','../lets-talk/lab.css','../lets-talk/Privacy.md','../lets-talk/Personality.md','../lets-talk/lab.test.mjs','../lets-talk/reader.mjs',
   '../dokumenty/ZMIANY-SPECYFIKACJI.md'])dodaj(x)
-katalog('../alive-iii/');katalog('../sports-brain-1.4.6/');katalog('../wyniki/wieslaw-4/')
+katalog('../alive-iii/');katalog('../sports-brain-1.4.6/');katalog('../wyniki/wieslaw-4/');katalog('../wyniki/wieslaw-5/')
 for(const f of files){
   const rel=relative(root,f)
   if(rel.startsWith('..'))throw Error('Poza projektem')
@@ -38,4 +39,6 @@ for(const f of files){
 copyFileSync(join(dest,'wieslaw-lab/wieslaw-4/README.md'),join(dest,'README.md'))
 // Jeden launcher w katalogu głównym: symulator, bez klucza. Żywy model tylko przez Haiku.ps1 w katalogu wieslaw-4.
 writeFileSync(join(dest,'Start-Wieslaw.cmd'),'@echo off\r\ncd /d "%~dp0wieslaw-lab\\wieslaw-4"\r\ncall Start.cmd\r\n')
+// Próba głosu: widok techniczny z wyborem trybu, testem lektora i diagnostyką mowy. Też symulator, bez klucza.
+writeFileSync(join(dest,'Start-Glos.cmd'),'@echo off\r\ncd /d "%~dp0wieslaw-lab\\wieslaw-4"\r\ncall Glos.cmd\r\n')
 console.log(files.size,'plików')
