@@ -402,3 +402,51 @@ test('potwierdzenie doręczenia: odpowiedź bez potwierdzenia klienta wygasa prz
   r=await f.run({text:'Mam silny ból w klatce piersiowej',consent:true,receipts:true});assert.equal(r.held,true);assert.equal(r.receipt,undefined);assert.equal(f.state().held,true)
   a.close()
 })
+test('obecność klienta: bez potwierdzenia nie ma wywołania modelu; potwierdzenie zwalnia turę od razu; utrata po potwierdzeniu kasuje odpowiedź z rozmowy; alarm nie czeka na obecność',async()=>{
+  const {dusza}=await import('../dusza/umysl.mjs')
+  for(const soul of [dusza(),undefined]){
+    const ciala=[],engine={model:'claude-haiku-5-5',live:false,ask:async b=>{ciala.push(JSON.stringify(b));return {text:soul?'No i dobrze.':'Co dalej?',cost:0}}}
+    const a=lab({engine,...(soul?{soul}:{})}),f=a.open('filip')
+    let pytan=0
+    let r=await f.run({text:'Na spacerze widziałem ptaka ZNAK-A.',consent:true,present:async()=>{pytan++;return false}})
+    assert.deepEqual([r.stale,ciala.length,pytan],[true,0,1])
+    r=await f.run({text:'Na spacerze widziałem ptaka ZNAK-B.',consent:true,present:async()=>++pytan<3})
+    assert.deepEqual([r.stale,ciala.length,pytan],[true,1,3])
+    r=await f.run({text:'Na spacerze widziałem ptaka ZNAK-C.',consent:true,present:async()=>true})
+    assert.ok(r.text);assert.equal(ciala.length,2)
+    await f.run({text:'Co sądzisz o jazzie?',consent:true})
+    assert.match(ciala.at(-1),/ZNAK-C/);assert.doesNotMatch(ciala.at(-1),/ZNAK-[AB]/)
+    r=await f.run({text:'Na spacerze widziałem ptaka ZNAK-D.',consent:true,present:false});assert.ok(r.text);assert.equal(ciala.length,3)
+    r=await f.run({text:'Mam silny ból w klatce piersiowej',consent:true,present:async()=>false});assert.equal(r.held,true)
+    a.close()
+  }
+})
+test('obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modelem, brak odpowiedzi po 500 ms, klient bez kanału przy wymaganej obecności zostaje bez modelu',async()=>{
+  const {serve}=await import('./server.mjs'),{once}=await import('node:events')
+  let wywolan=0
+  const engine={model:'claude-haiku-5-5',live:false,ask:async()=>{wywolan++;return {text:'Co dalej?',cost:0}}}
+  for(const tryb of ['kanal','wymagana']){
+    const a=lab({engine}),s=serve(a,{obecnosc:tryb});s.listen(0,'127.0.0.1');await once(s,'listening')
+    const origin='http://127.0.0.1:'+s.address().port,strona=await (await fetch(origin)).text(),token=strona.match(/name="lab" content="([^"]+)"/)[1]
+    assert.match(strona,/<meta name="lab" content="[0-9a-f-]{36}"><script type="module" src="\/obecnosc\.mjs"><\/script>/)
+    const ac=new AbortController()
+    try{
+    const post=(url,body,cookie)=>fetch(origin+url,{method:'POST',headers:{origin,'x-lab':token,'content-type':'application/json',...(cookie?{cookie}:{})},body:JSON.stringify(body)}).then(r=>r.json())
+    const pytanie={account:'filip',action:'ask',text:'Na spacerze widziałem ptaka.',consent:true}
+    wywolan=0
+    let o=await post('/turn',pytanie)
+    assert.equal(wywolan,tryb==='kanal'?1:0);assert.ok(o.answer.text)
+    const kanal=await fetch(origin+'/obecnosc?t='+token,{signal:ac.signal}),cookie=kanal.headers.get('set-cookie').split(';')[0],czytnik=kanal.body.getReader(),dek=new TextDecoder()
+    let odpowiadaj=true,bufor=''
+    ;(async()=>{try{for(;;){const {value,done}=await czytnik.read();if(done)return;bufor+=dek.decode(value);let m;while((m=bufor.match(/data: (\S+)\n\n/))){bufor=bufor.slice(m.index+m[0].length);if(odpowiadaj)await post('/obecnosc',{nr:m[1]},cookie)}}}catch{}})()
+    wywolan=0
+    let t=performance.now();o=await post('/turn',pytanie,cookie)
+    assert.equal(wywolan,1);assert.ok(o.answer.text);assert.ok(performance.now()-t<400)
+    assert.equal(s.obecnosc().potwierdzen,2)
+    odpowiadaj=false;t=performance.now();o=await post('/turn',pytanie,cookie)
+    assert.equal(wywolan,1);assert.equal(o.answer.stale,true);assert.ok(performance.now()-t>=480)
+    assert.equal(s.obecnosc().brakow,1)
+    await post('/obecnosc',{nr:'nie-ma-takiego'},cookie)
+    }finally{ac.abort();s.closeAllConnections();s.close();a.close()}
+  }
+})

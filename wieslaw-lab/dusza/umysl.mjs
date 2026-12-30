@@ -148,7 +148,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         const x=p.znajdz(text,{rodzaje:['fakt','zainteresowanie','preferencja','watek']})[0]
         return x&&x.pokrycie>=.3?x.wpis:null
       }
-      async function odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne=false,evidence,fallback,signal,alive,spend}){
+      async function odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne=false,evidence,fallback,signal,alive,obecny,spend}){
         zgodaNaModel=consent===true
         const k=plaski(text),zg=p.zgody(),pomin=[]
         // „Dlaczego akurat to?” po odpowiedzi o treningu albo wprost o treningu: fakty daje Sports Brain (wyjasnij_jednostke), nie wcześniejsze zdanie.
@@ -211,7 +211,8 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         const rezerwa=engine.live?usd(engine.model,Buffer.byteLength(JSON.stringify(body))+1024,body.max_tokens):0
         if(ledger.used()+rezerwa>ledger.cap||ledger.all()+rezerwa>ledger.total)return {...fallback,text:'Limit laboratorium. '+fallback.text,limit:true,diag:diag('reguły lokalne','limit',{...opis,zakres:zOne('limit',fallback,sport)?[...new Set([...zakres,'sport'])]:zakres})}
         if(engine.left&&engine.left()<=0)return {...fallback,text:'Limit wywołań tej próby jest wykorzystany. '+fallback.text,limit:true,diag:diag('reguły lokalne','limit',{...opis,zakres:zOne('limit',fallback,sport)?[...new Set([...zakres,'sport'])]:zakres})}
-        if(!alive())return {stale:true}
+        // Klient, który nie potwierdził obecności, nie dostaje nowego wywołania modelu.
+        if(!alive()||obecny&&!(await obecny())||!alive())return {stale:true}
         if(rezerwa)ledger.book(rezerwa)
         let o
         try{o=await engine.ask(body,AbortSignal.any([signal,AbortSignal.timeout(18000)]))}
@@ -223,6 +224,8 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         if(rezerwa)ledger.book(o.cost-rezerwa)
         if(!alive())return {stale:true}
         spend(o.cost)
+        // Połączenie mogło zniknąć już po potwierdzeniu: odpowiedź bez odbiorcy nie trafia do rozmowy. Koszt wywołania zostaje policzony.
+        if(obecny&&!(await obecny())||!alive())return {stale:true}
         opis.tokeny={wejscie:o.input??szacujTokeny(body),wyjscie:o.output??szacujTokeny(o.text??''),szacunek:o.input==null||o.szacunek===true,...(o.cacheRead!=null?{zCache:o.cacheRead,doCache:o.cacheWrite??0}:{})};opis.kosztUSD=o.cost
         const zrodlo=engine.live?'Haiku':'symulacja'
         if(/^\[?cisza\]?[.! ]*$/i.test(String(o.text).trim()))return {text:'',silent:true,source:zrodlo,diag:diag(zrodlo,'cisza',opis)}

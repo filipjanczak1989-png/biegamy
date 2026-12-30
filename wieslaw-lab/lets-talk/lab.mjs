@@ -76,7 +76,9 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      return local(host?.stop?.(a)===true?'Zatrzymano trening.':'Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.',{stop:true})
    }
    const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.'+(guard.stan(a)?.nr?' Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”.':''),{held:true})
-   async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false}){
+   // present: pytanie o obecność klienta (funkcja z serwera). false: klient bez kanału przy wymaganej obecności, tura zostaje bez modelu.
+   async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false,present}){
+     if(present===false){offline=true;present=undefined}
      if(typeof text!=='string'||!text.trim()||text.length>900)throw Error('Tekst')
      text=text.trim()
      const k=plaski(text)
@@ -169,7 +171,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const sport=({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
-       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&cleared(),spend:c=>{spent+=c}})
+       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&cleared(),obecny:present,spend:c=>{spent+=c}})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
        if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback
@@ -195,6 +197,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
          catch(e){db.exec('ROLLBACK');throw e}
        }
        if(!cleared())return guarded()
+       // Klient, który nie potwierdził obecności, nie dostaje nowego wywołania modelu.
+       if(present&&!(await present())||id!==revision)return {stale:true}
        if(reserve)book(reserve)
        let answer
        try{answer=await engine.ask(body,AbortSignal.any([controller.signal,AbortSignal.timeout(18000)]))}
@@ -207,6 +211,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(reserve)book(answer.cost-reserve)
        if(id!==revision||!cleared())return {stale:true}
        spent+=answer.cost
+       // Połączenie mogło zniknąć już po potwierdzeniu: odpowiedź bez odbiorcy nie trafia do rozmowy. Koszt wywołania zostaje policzony.
+       if(present&&!(await present())||id!==revision||!cleared())return {stale:true}
        if(sport&&JSON.stringify(evidence.version)!==JSON.stringify(source.wersja(a)))return local('Dane One zmieniły się podczas odpowiedzi. Zapytaj ponownie.')
        if(sport&&(reject(answer.text)||!answer.text.endsWith('?')||/[.!]/.test(answer.text)))return fallback
        if(reject(answer.text)||voice&&answer.text.length>(detail?600:220))return local('Nie mogę potwierdzić tej odpowiedzi. '+fallback.text,{filtered:true})

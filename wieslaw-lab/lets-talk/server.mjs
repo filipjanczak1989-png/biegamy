@@ -9,30 +9,64 @@ import {haiku,simulator} from './model.mjs'
 // extra: dodatkowe pliki widoku (ścieżka → zawartość), index: która strona jest stroną główną.
 // routes: dodatkowe adresy POST (ścieżka → funkcja(dane, app)). Mają ten sam token, origin i limit treści co /turn.
 // limit: po tylu ms serwer sam unieważnia turę, na którą nikt już nie czeka. Liczy się zegar serwera, nie strony.
-export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),limit=25000}={}){
+// obecnosc: 'kanal' (domyślnie) pyta o obecność tylko strony, które otworzyły kanał; 'wymagana' nie woła modelu dla klienta bez kanału.
+// czekaj: najdłuższe oczekiwanie na potwierdzenie obecności. Odpowiedź klienta zwalnia turę od razu.
+export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),limit=25000,obecnosc='kanal',czekaj=500}={}){
  const kolejne=new Map()
+ // Kanały obecności: id z ciasteczka → otwarte strumienie i pytania bez odpowiedzi. Pytanie trafia też do strumienia otwartego w trakcie oczekiwania.
+ const kanaly=new Map(),pomiar={pytan:0,potwierdzen:0,brakow:0,msLacznie:0,msNajdluzej:0}
+ const ciastko=req=>{const m=('; '+(req.headers.cookie??'')).match(new RegExp('; lab-kanal-'+req.socket.localPort+'=([0-9a-f-]{36})'));return m?m[1]:null}
+ function zapytaj(k){
+   const nr=randomUUID(),od=performance.now()
+   pomiar.pytan++
+   return new Promise(gotowe=>{
+     const koniec=jest=>{if(!k.pytania.delete(nr))return;clearTimeout(zegar);const ms=performance.now()-od;if(jest){pomiar.potwierdzen++;pomiar.msLacznie+=ms;pomiar.msNajdluzej=Math.max(pomiar.msNajdluzej,ms)}else pomiar.brakow++;gotowe(jest)}
+     const zegar=setTimeout(()=>koniec(false),czekaj)
+     k.pytania.set(nr,koniec)
+     for(const s of k.strumienie)s.write('data: '+nr+'\n\n')
+   })
+ }
  const files=new Map(['index.html','ui.mjs','lab.css','mowa.mjs','glos.mjs','wymowa.mjs'].map((name,i)=>
    ['/'+name,readFileSync(new URL((i<3?'./':'../../one/')+name,import.meta.url))]))
  for(const [k,v] of extra)files.set(k,v)
- const secret=randomUUID()
- return createServer(async(req,res)=>{
+ const secret=randomUUID(),skrypt=readFileSync(new URL('./obecnosc.mjs',import.meta.url))
+ const serwer=createServer(async(req,res)=>{
    const host='127.0.0.1:'+req.socket.localPort
    res.setHeader('cache-control','no-store')
    res.setHeader('content-security-policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'")
    res.setHeader('x-content-type-options','nosniff')
    try{
      if(req.headers.host!==host||!['same-origin','none',undefined].includes(req.headers['sec-fetch-site']))throw Error()
+     if(req.method==='GET'&&req.url.startsWith('/obecnosc?t=')){
+       if(decodeURIComponent(req.url.slice(12))!==secret)throw Error()
+       let id=ciastko(req)
+       if(!kanaly.has(id)){id=randomUUID();kanaly.set(id,{strumienie:new Set(),pytania:new Map()})}
+       const k=kanaly.get(id)
+       res.writeHead(200,{'content-type':'text/event-stream','set-cookie':'lab-kanal-'+req.socket.localPort+'='+id+'; HttpOnly; SameSite=Strict; Path=/'})
+       res.write(': kanał obecności\n\n')
+       k.strumienie.add(res)
+       for(const nr of k.pytania.keys())res.write('data: '+nr+'\n\n')
+       res.on('close',()=>k.strumienie.delete(res))
+       return
+     }
      if(req.method==='GET'){
        const path=req.url==='/'?index:req.url
+       if(path==='/obecnosc.mjs'){res.setHeader('content-type','text/javascript;charset=utf-8');return res.end(skrypt)}
        if(!files.has(path))throw Error()
        res.setHeader('content-type',(path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript')+';charset=utf-8')
-       return res.end(path.endsWith('.html')?files.get(path).toString().replace('LAB_TOKEN',secret):files.get(path))
+       return res.end(path.endsWith('.html')?files.get(path).toString().replace('LAB_TOKEN',secret).replace(/(<meta name="lab" content="[^"]*">)/,'$1<script type="module" src="/obecnosc.mjs"></script>'):files.get(path))
      }
-     if(req.method!=='POST'||req.url!=='/turn'&&!routes.has(req.url)||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
+     if(req.method!=='POST'||req.url!=='/turn'&&req.url!=='/obecnosc'&&!routes.has(req.url)||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
      const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam,ack,receipts}=dane
+     if(req.url==='/obecnosc'){
+       const k=kanaly.get(ciastko(req))
+       k?.pytania.get(dane.nr)?.(true)
+       res.setHeader('content-type','application/json')
+       return res.end('{}')
+     }
      const room=app.open(account)
      // Klient potwierdza, że poprzednią odpowiedź pokazał albo odczytał. Bez potwierdzenia tamta wymiana wygaśnie przy następnej turze.
      if(Number.isInteger(ack))room.ack?.(ack)
@@ -56,10 +90,11 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
          // Dotyczy tylko najnowszej tury tego konta; nowsza tura i inne konta zostają nietknięte.
          const nr=(kolejne.get(account)??0)+1;kolejne.set(account,nr)
          let trwa=true
+         const kanal=kanaly.get(ciastko(req))
          const porzuc=()=>{if(trwa&&kolejne.get(account)===nr){trwa=false;room.cancel()}}
          const zegar=setTimeout(porzuc,limit),zerwane=()=>{if(!res.writableEnded)porzuc()}
          res.on('close',zerwane)
-         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true,receipts:receipts===true})}
+         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true,receipts:receipts===true,...(kanal?{present:()=>zapytaj(kanal)}:obecnosc==='wymagana'?{present:false}:{})})}
          finally{trwa=false;clearTimeout(zegar);res.off('close',zerwane)}
          break
        }
@@ -69,6 +104,9 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
      res.end(JSON.stringify({answer,state:room.state()}))
    }catch(e){res.writeHead(e?.status===409?409:400);res.end(JSON.stringify(e?.status?{blad:e.message}:{}))}
  })
+ // Pomiar potwierdzeń obecności: ile pytań, ile odpowiedzi, ile braków i ile trwało oczekiwanie.
+ serwer.obecnosc=()=>({...pomiar,kanalow:kanaly.size})
+ return serwer
 }
 if(import.meta.main){
  const dir=join(process.env.LOCALAPPDATA||homedir(),'.WiechuLab')
