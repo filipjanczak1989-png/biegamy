@@ -23,7 +23,7 @@ export function migruj(r){
   for(let i=0;i<5&&x&&x.schemat!==SCHEMAT_STANU;i++){if(!MIGRACJE[x.schemat])return null;x=MIGRACJE[x.schemat](x)}
   if(x?.schemat!==SCHEMAT_STANU)return null
   // Nagrobek: alarm zakończony. Zostaje sama godzina, bez poziomu, żeby numer wersji rekordu nigdy się nie cofał.
-  if(x.brak===true)return Number.isFinite(x.zmiana)?{schemat:SCHEMAT_STANU,brak:true,zmiana:x.zmiana,poAlarmieOd:x.poAlarmieOd??0}:null
+  if(x.brak===true)return Number.isFinite(x.zmiana)?{schemat:SCHEMAT_STANU,brak:true,zmiana:x.zmiana,poAlarmieOd:x.poAlarmieOd??0,...(x.poSprostowaniu?{poSprostowaniu:true}:{})}:null
   return WAGA.includes(x.poziom)&&ETAPY.includes(x.etap)&&Number.isFinite(x.od)&&Number.isFinite(x.zmiana)?x:null
 }
 // Który z dwóch zapisów obowiązuje, gdy dwie sesje albo dwa urządzenia zapisały różne. Wygrywa groźniejszy, potem surowszy etap, potem nowszy.
@@ -68,7 +68,7 @@ export function stanBezpieczenstwa({magazyn=null,dziennik=null,zegar=Date.now}={
   function stan(konto){
     const o=wez(konto),r=o.rekord
     if(!r)return !o.wczytany?NIEZNANY('blokada'):o.nieznany?NIEZNANY('ostroznie'):null
-    return {poziom:r.poziom,tryb:r.etap==='powrot'?'ostroznie':POZIOMY[r.poziom],pierwotnyTryb:POZIOMY[r.poziom],etap:r.etap,swiezy:zegar()-r.od<(SWIEZE[r.poziom]??0),niepewny:o.nieznany,zrodlo:r.zrodlo}
+    return {poziom:r.poziom,tryb:r.etap==='powrot'?'ostroznie':POZIOMY[r.poziom],pierwotnyTryb:POZIOMY[r.poziom],etap:r.etap,swiezy:zegar()-r.od<(SWIEZE[r.poziom]??0),niepewny:o.nieznany,zrodlo:r.zrodlo,odZmiany:zegar()-r.zmiana}
   }
   const przyjmij=(o,dane,wersja)=>{const m=migruj(dane);if(!m)throw Object.assign(Error('schemat'),{rodzaj:'uszkodzony'});o.rekord=m.brak?null:m;o.nagrobek=m.brak?m:null;o.wersja=wersja}
   return Object.freeze({stat,stan,
@@ -90,10 +90,10 @@ export function stanBezpieczenstwa({magazyn=null,dziennik=null,zegar=Date.now}={
       o.rekord.etap=etap;historia(o.rekord,etap,powod);o.brudny=true
       return true
     },
-    zamknij(konto){
+    zamknij(konto,jak){
       const o=wez(konto)
       if(!o.rekord)return false
-      o.nagrobek={schemat:SCHEMAT_STANU,brak:true,zmiana:zegar(),poAlarmieOd:o.rekord.od};o.rekord=null;o.brudny=true
+      o.nagrobek={schemat:SCHEMAT_STANU,brak:true,zmiana:zegar(),poAlarmieOd:o.rekord.od,...(jak==='pomylka'?{poSprostowaniu:true}:{})};o.rekord=null;o.brudny=true
       // Bez głównego magazynu dziennik jest jedynym zapisem, więc zamknięcie rozlicza go od razu. Z magazynem wpisy czekają na udany zapis.
       if(!magazyn&&dziennik){try{dziennik.potwierdz(konto,zegar());o.wDzienniku=false}catch{stat.bledyDziennika++}}
       return true
@@ -158,6 +158,8 @@ export function stanBezpieczenstwa({magazyn=null,dziennik=null,zegar=Date.now}={
     // Epoka bezpieczeństwa konta: zmienia się przy każdym podniesieniu i zamknięciu alarmu. Komunikat głosowy z innej epoki nie może już wyjść.
     epoka(konto){const o=wez(konto);return o.nieznany?null:o.rekord?'A'+o.rekord.od:'N'+(o.nagrobek?.zmiana??0)},
     ciaglosc(konto){const o=wez(konto);if(!o.rekord||!o.brudny)return o.rekord?'magazyn':null;return o.wDzienniku&&!o.bezDziennika?'dziennik':'tylko-pamiec'},
+    // Czy ostatni alarm zamknięto sprostowaniem. Samo zdanie „to jednak było o mnie” może go wtedy podnieść z powrotem.
+    poSprostowaniu(konto){const o=wez(konto);return !o.rekord&&Boolean(o.nagrobek?.poSprostowaniu)},
     rekord(konto){const r=wez(konto).rekord;return r?{poziom:r.poziom,etap:r.etap,od:r.od}:null},
     // Alarm przechowany przez gospodarza (kontrakt wieslaw-ciaglosc-alarmu-v1). Może tylko podnieść ograniczenie.
     przywroc(konto,{poziom,od}){

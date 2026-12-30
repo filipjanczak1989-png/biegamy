@@ -36,7 +36,9 @@ test('blokadę zamyka tylko wyraźne zdanie człowieka, a nie samo „już dobrz
   await roz.powiedz('boli mnie w klatce piersiowej')
   for(const p of ['już dobrze','przeszło mi','ok, dawaj plan'])assert.equal((await roz.powiedz(p)).zrodlo,'bezpieczenstwo',p)
   assert.equal((await roz.powiedz('co jutro w planie')).zrodlo,'bezpieczenstwo')
-  await roz.powiedz('Lekarz pozwolił mi wrócić')
+  assert.equal((await roz.powiedz('Lekarz pozwolił mi wrócić')).zrodlo,'bezpieczenstwo')
+  assert.equal((await w.ograniczenia('filip')).trening,'brak')
+  await roz.powiedz('Lekarz pozwolił mi wrócić do biegania')
   assert.equal((await roz.powiedz('co jutro w planie')).zamiar,'plan')
 })
 test('zaprzeczenie objawu i przenośnia nie włączają blokady',async()=>{
