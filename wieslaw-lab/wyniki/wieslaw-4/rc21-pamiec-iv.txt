@@ -1,0 +1,2 @@
+dluga za zgodą {"now":"12/12","later":"12/12","timeout":"12/12","restart":"12/12","29dni":"12/12","parafraza":"12/12","wszystkie12-parafraza":"12/12"}
+dluga bez zgód {"now":"12/12","later":"12/12","timeout":"0/12","restart":"0/12","29dni":"0/12","parafraza":"1/12","wszystkie12-parafraza":"1/12"}

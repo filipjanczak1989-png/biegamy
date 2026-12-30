@@ -1,0 +1,23 @@
+OK   polecenie pamięci odpowiada lokalnie
+OK   diagnostyka: źródło, powód, pamięć, tokeny | ŹródłosymulacjaDlaczegoRozmowa swobodna. Jest zgoda i sieć, a treść nie jest prywatna, więc odpowiada model.Użyta pamięćfakt (rozmowa): Mój pies wabi się Korek.
+OK   pytanie o plan: One, bez modelu
+OK   ekran pamięci pokazuje warstwy i wpisy | O Tobie (1)Rzeczy, które o sobie powiedziałeś.Mój pies wabi się Korek.Źródło: z rozmowy, bez polecenia • 30 grudnia 2026
+OK   pamięć sportowa tylko do odczytu z One
+OK   poprawka na ekranie
+OK   usunięcie trafia do kosza
+OK   przywrócenie z kosza
+OK   Kasia nie widzi pamięci Filipa
+OK   po F5 zostaje konto Kasi
+OK   po F5 rozmowa też jest na koncie Kasi
+OK   stan ochrony widoczny na górze
+OK   STOP pokazuje potwierdzenie albo jego brak | Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.
+OK   przy aktywnej ochronie nie da się poprawiać
+OK   przy aktywnej ochronie da się usuwać
+OK   bez przewijania w poziomie 360 / | {"sw":360,"iw":360,"stop":348}
+OK   bez przewijania w poziomie 360 /pamiec.html#filip | {"sw":360,"iw":360,"stop":0}
+OK   bez przewijania w poziomie 360-200 / | {"sw":360,"iw":360,"stop":348}
+OK   bez przewijania w poziomie 360-200 /pamiec.html#filip | {"sw":360,"iw":360,"stop":0}
+OK   bez przewijania w poziomie 1366-200 / | {"sw":1366,"iw":1366,"stop":1354}
+OK   bez przewijania w poziomie 1366-200 /pamiec.html#filip | {"sw":1366,"iw":1366,"stop":0}
+OK   brak błędów strony
+22/22

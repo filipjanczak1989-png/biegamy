@@ -1,0 +1,1 @@
+krotka za zgodą {"now":"12/12","later":"12/12","timeout":"12/12","restart":"12/12","29dni":"12/12","parafraza":"12/12","wszystkie12-parafraza":"12/12"}

@@ -1,0 +1,12 @@
+66a6de86b8b391c0e4cb38ff824d810b0c2ee156
+{"phase":"reader","action":"stop","before":0,"late":0,"stale":true,"history":false,"held":false,"events":["reader","stop@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"reader","action":"revoke","before":0,"late":0,"stale":true,"history":false,"held":false,"events":["reader","revoke@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"reader","action":"interrupt","before":0,"late":0,"stale":true,"history":false,"held":false,"events":["reader","interrupt@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"reader","action":"forget","before":0,"late":0,"stale":true,"history":false,"held":false,"events":["reader","forget@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"reader","action":"other","before":0,"late":1,"stale":false,"history":true,"held":false,"events":["reader","interrupt@kasia","model","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"reader","action":"alarm","before":0,"late":0,"stale":false,"held":true,"events":["reader","stop@filip","ask@filip"],"ok":true}
+{"phase":"model","action":"stop","before":1,"late":0,"stale":true,"history":false,"held":false,"events":["reader","model","abort","stop@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"model","action":"revoke","before":1,"late":0,"stale":true,"history":false,"held":false,"events":["reader","model","abort","revoke@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"model","action":"interrupt","before":1,"late":0,"stale":true,"history":false,"held":false,"events":["reader","model","abort","interrupt@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"model","action":"forget","before":1,"late":0,"stale":true,"history":false,"held":false,"events":["reader","model","abort","forget@filip","ask@filip","reader","model","ask@filip"],"ok":true}
+{"phase":"model","action":"other","before":1,"late":0,"stale":false,"history":true,"held":false,"events":["reader","model","interrupt@kasia","ask@filip","reader","model","ask@filip"],"ok":true}

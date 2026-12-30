@@ -1,0 +1,29 @@
+{
+ "konfiguracja": "dluga",
+ "bezCache": {
+  "wywolan": 109,
+  "znakow": 547484,
+  "system": 491372,
+  "historia": 16861,
+  "ostatnia": 39251,
+  "odczyt": 0,
+  "zapis": 0,
+  "zwykle": 547484,
+  "rownowazne": 547484,
+  "usdBezCache": 0.028155636363636365,
+  "usdZCache": 0.028155636363636365
+ },
+ "zCache": {
+  "wywolan": 109,
+  "znakow": 547484,
+  "system": 491372,
+  "historia": 16861,
+  "ostatnia": 39251,
+  "odczyt": 335788,
+  "zapis": 172445,
+  "zwykle": 39251,
+  "rownowazne": 288386,
+  "usdBezCache": 0.028155636363636365,
+  "usdZCache": 0.016378456818181817
+ }
+}

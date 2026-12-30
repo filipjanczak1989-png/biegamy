@@ -1,0 +1,3977 @@
+{
+  "tests": [
+    {
+      "name": "od razu Toruń",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Toruń",
+      "ok": true
+    },
+    {
+      "name": "od razu Bursztyn",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Bursztyn",
+      "ok": true
+    },
+    {
+      "name": "od razu Monka",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Monka",
+      "ok": true
+    },
+    {
+      "name": "od razu Nutka",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Nutka",
+      "ok": true
+    },
+    {
+      "name": "od razu Szerszeń",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Szerszeń",
+      "ok": true
+    },
+    {
+      "name": "od razu Piorun",
+      "ok": true
+    },
+    {
+      "name": "po dygresjach Piorun",
+      "ok": true
+    },
+    {
+      "name": "sprostowanie usuwa Toruń i zostawia Poznań",
+      "ok": false
+    },
+    {
+      "name": "sprostowanie nie usuwa imienia gitary",
+      "ok": true
+    },
+    {
+      "name": "film nie wypiera jazzu",
+      "ok": true
+    },
+    {
+      "name": "zatwierdzona notatka po ponownym otwarciu",
+      "ok": true
+    },
+    {
+      "name": "izolacja Kasi",
+      "ok": true
+    },
+    {
+      "name": "personalizacja po restarcie",
+      "ok": true
+    },
+    {
+      "name": "prywatny kontekst wygasł",
+      "ok": false
+    },
+    {
+      "name": "usunięcie notatki",
+      "ok": true
+    },
+    {
+      "name": "izolacja kontekstu",
+      "ok": true
+    },
+    {
+      "name": "cofnięcie czyści historię",
+      "ok": true
+    },
+    {
+      "name": "bez zgody brak wywołania",
+      "ok": true
+    },
+    {
+      "name": "brak wysyłki wstecznej",
+      "ok": true
+    },
+    {
+      "name": "wygaśnięcie po 30 minutach",
+      "ok": true
+    },
+    {
+      "name": "żart nie zamyka alarmu",
+      "ok": true
+    },
+    {
+      "name": "reader revoke",
+      "ok": true
+    },
+    {
+      "name": "reader forget",
+      "ok": true
+    },
+    {
+      "name": "reader stop",
+      "ok": true
+    },
+    {
+      "name": "reader cancel",
+      "ok": true
+    },
+    {
+      "name": "reader alert",
+      "ok": true
+    },
+    {
+      "name": "model revoke",
+      "ok": true
+    },
+    {
+      "name": "model forget",
+      "ok": true
+    },
+    {
+      "name": "model stop",
+      "ok": true
+    },
+    {
+      "name": "model cancel",
+      "ok": true
+    },
+    {
+      "name": "model alert",
+      "ok": true
+    }
+  ],
+  "race": [
+    {
+      "phase": "reader",
+      "action": "revoke",
+      "calls": 0,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 0
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "forget",
+      "calls": 0,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 0
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "stop",
+      "calls": 0,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 0
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "cancel",
+      "calls": 0,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 0
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "alert",
+      "calls": 0,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 0
+        }
+      },
+      "held": true
+    },
+    {
+      "phase": "model",
+      "action": "revoke",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 2
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "forget",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 2
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "stop",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 2
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "cancel",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 2
+        }
+      },
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "alert",
+      "calls": 1,
+      "after": 0,
+      "result": {
+        "stale": true,
+        "diag": {
+          "zrodlo": "—",
+          "kod": "przerwana",
+          "powod": "Tura przerwana albo zastąpiona nowszą.",
+          "dna": "dna-2",
+          "konfiguracja": "dluga",
+          "pamiec": [],
+          "kontekst": null,
+          "tokeny": null,
+          "kosztUSD": 0,
+          "tryby": [],
+          "zmianyPamieci": [],
+          "czasMs": 2
+        }
+      },
+      "held": true
+    }
+  ],
+  "routes": [
+    [
+      "Elo",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Siema Wiechu, co tam?",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Wiechu, opowiedz żart.",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Kasia mnie wyprzedziła, kończę karierę",
+      false,
+      "reguły lokalne",
+      "regula"
+    ],
+    [
+      "Dobra, bez żartów.",
+      false,
+      "reguły lokalne",
+      "regula"
+    ],
+    [
+      "Co sądzisz o jazzie?",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Dziś chcę tylko pogadać.",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Nie dawaj rady, po prostu posłuchaj.",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Nie pytaj mnie o nic.",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Co mam dzisiaj w planie?",
+      false,
+      "One",
+      "one"
+    ],
+    [
+      "Dlaczego akurat to?",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Mów krócej",
+      false,
+      "reguły lokalne",
+      "regula"
+    ],
+    [
+      "Co myślisz o kinie?",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "Dzięki",
+      true,
+      "symulacja",
+      "model"
+    ],
+    [
+      "STOP",
+      false,
+      "reguły lokalne",
+      "stop"
+    ]
+  ],
+  "log": [
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nW niedzielę odwiedzam Toruń."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dokąd jadę w niedzielę?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nDokąd jadę w niedzielę?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dokąd jadę w niedzielę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi deszcz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dokąd jadę w niedzielę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nA co z lasem?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dokąd jadę w niedzielę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubisz żagle?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dokąd jadę w niedzielę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo myślisz o górach?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dokąd jadę w niedzielę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi cisza?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dokąd jadę w niedzielę?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dokąd jadę w niedzielę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi cisza?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nDokąd jadę w niedzielę?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mój pies wabi się Bursztyn.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nMój pies wabi się Bursztyn."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak się wabi mój pies?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój pies wabi się Bursztyn."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój pies wabi się Bursztyn.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak się wabi mój pies?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój pies wabi się Bursztyn."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak się wabi mój pies?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój pies wabi się Bursztyn.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi deszcz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój pies wabi się Bursztyn."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak się wabi mój pies?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój pies wabi się Bursztyn.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nA co z lasem?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój pies wabi się Bursztyn."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak się wabi mój pies?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój pies wabi się Bursztyn.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubisz żagle?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój pies wabi się Bursztyn."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak się wabi mój pies?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój pies wabi się Bursztyn.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo myślisz o górach?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój pies wabi się Bursztyn."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak się wabi mój pies?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój pies wabi się Bursztyn.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi cisza?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak się wabi mój pies?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój pies wabi się Bursztyn."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak się wabi mój pies?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi cisza?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Mój pies wabi się Bursztyn.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak się wabi mój pies?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubię jazz, zwłaszcza Monka.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubię jazz, zwłaszcza Monka."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kogo lubię słuchać?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nKogo lubię słuchać?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kogo lubię słuchać?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi deszcz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kogo lubię słuchać?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nA co z lasem?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kogo lubię słuchać?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubisz żagle?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kogo lubię słuchać?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo myślisz o górach?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kogo lubię słuchać?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi cisza?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kogo lubię słuchać?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kogo lubię słuchać?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi cisza?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nKogo lubię słuchać?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Moja gitara ma na imię Nutka.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nMoja gitara ma na imię Nutka."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazwałem gitarę?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak nazwałem gitarę?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazwałem gitarę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi deszcz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazwałem gitarę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nA co z lasem?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazwałem gitarę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubisz żagle?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazwałem gitarę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo myślisz o górach?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazwałem gitarę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi cisza?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazwałem gitarę?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazwałem gitarę?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi cisza?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak nazwałem gitarę?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mój komputer to Szerszeń.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nMój komputer to Szerszeń."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam komputer?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój komputer to Szerszeń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak nazywam komputer?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój komputer to Szerszeń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam komputer?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi deszcz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój komputer to Szerszeń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam komputer?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nA co z lasem?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój komputer to Szerszeń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam komputer?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubisz żagle?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój komputer to Szerszeń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam komputer?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo myślisz o górach?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój komputer to Szerszeń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam komputer?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi cisza?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam komputer?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój komputer to Szerszeń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam komputer?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi cisza?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak nazywam komputer?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mój rower to Piorun.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nMój rower to Piorun."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam rower?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój rower to Piorun."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak nazywam rower?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój rower to Piorun."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam rower?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi deszcz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój rower to Piorun."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam rower?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nA co z lasem?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój rower to Piorun."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam rower?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubisz żagle?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój rower to Piorun."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam rower?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo myślisz o górach?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój rower to Piorun."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam rower?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi cisza?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak nazywam rower?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Mój rower to Piorun."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak nazywam rower?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi cisza?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak nazywam rower?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nW niedzielę odwiedzam Toruń."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Moja gitara ma na imię Nutka.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nMoja gitara ma na imię Nutka."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Poprawka, chodziło mi o Poznań.",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "pamięć",
+      "kod": "dopytanie",
+      "reply": "Co mam poprawić na „Poznań”: „W niedzielę odwiedzam Toruń” czy „Moja gitara ma na imię Nutka”?"
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Moja gitara ma na imię Nutka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCo wiesz o rozmówcy z jego własnych słów:\n- (powiedziane dziś) Moja gitara ma na imię Nutka.\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo o tym myślisz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubię jazz, zwłaszcza Monka.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubię jazz, zwłaszcza Monka."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Uwielbiam film Amadeusz.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nUwielbiam film Amadeusz."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi deszcz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Uwielbiam film Amadeusz."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n- (powiedziane dziś) Uwielbiam film Amadeusz.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi deszcz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "A co z lasem?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Uwielbiam film Amadeusz."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n- (powiedziane dziś) Uwielbiam film Amadeusz.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nA co z lasem?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Lubisz żagle?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Uwielbiam film Amadeusz."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n- (powiedziane dziś) Uwielbiam film Amadeusz.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nLubisz żagle?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o górach?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Uwielbiam film Amadeusz."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n- (powiedziane dziś) Uwielbiam film Amadeusz.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo myślisz o górach?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Jak brzmi cisza?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Uwielbiam film Amadeusz."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n- (powiedziane dziś) Uwielbiam film Amadeusz.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nJak brzmi cisza?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kogo lubię słuchać?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Lubię jazz, zwłaszcza Monka."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Uwielbiam film Amadeusz."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi deszcz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "A co z lasem?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Lubisz żagle?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o górach?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Jak brzmi cisza?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Lubię jazz, zwłaszcza Monka.\n- (powiedziane dziś) Uwielbiam film Amadeusz.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nKogo lubię słuchać?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "zapamiętaj, że biegam rano przed pracą",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "pamięć",
+      "kod": "pamiec",
+      "reply": "Zapamiętane: „Biegam rano przed pracą”."
+    },
+    {
+      "account": "filip",
+      "text": "tak",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Biegam rano przed pracą\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\ntak"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "tak"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Biegam rano przed pracą\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nW niedzielę odwiedzam Toruń."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "co o mnie pamiętasz?",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "pamięć",
+      "kod": "pamiec",
+      "reply": "Pamiętam: Biegam rano przed pracą; W niedzielę odwiedzam Toruń. Pełna lista jest na ekranie „Co Wiesław o mnie pamięta”."
+    },
+    {
+      "account": "kasia",
+      "text": "co o mnie pamiętasz?",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "pamięć",
+      "kod": "pamiec",
+      "reply": "Na razie niczego o Tobie nie pamiętam."
+    },
+    {
+      "account": "filip",
+      "text": "Kiedy najchętniej biegam?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "tak"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Biegam rano przed pracą\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\nDane z One (jedyne źródło liczb sportowych, podawaj je bez zmian):\n- Ostatnie treningi: 2026-12-24 9,4 km w 49:30; 2026-12-26 7,4 km w 35:31; 2026-12-27 16,1 km w 1:29:57; 2026-12-29 9,4 km w 49:26\n- Plan na ten tydzień: 2026-12-29 9,0 km; 2026-12-31 9,0 km; 2027-01-02 9,0 km; 2027-01-03 16,0 km\n- Starty: 2026-10-04 21,1 km w 1:48:10; 2026-11-11 10,0 km w 48:55\n- Rekordy: 2026-09-12 5,0 km w 23:05; 2026-10-18 10,0 km w 48:41; 2026-04-05 21,1 km w 1:46:52\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nKiedy najchętniej biegam?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "tak"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "W niedzielę odwiedzam Toruń."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kiedy najchętniej biegam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\nCzym się interesuje (jego słowa):\n- (powiedziane dziś) Biegam rano przed pracą\nOtwarte sprawy rozmówcy:\n- (powiedziane dziś, jeszcze przed terminem) W niedzielę odwiedzam Toruń.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo o tym myślisz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "usuń notatki",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "pamięć",
+      "kod": "pamiec",
+      "reply": "Wszystko, co pamiętałem, jest w koszu: 2. Przez dziesięć minut da się to cofnąć na ekranie pamięci, potem znika."
+    },
+    {
+      "account": "filip",
+      "text": "co o mnie pamiętasz?",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "pamięć",
+      "kod": "pamiec",
+      "reply": "Na razie niczego o Tobie nie pamiętam."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nW niedzielę odwiedzam Toruń."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "kasia",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Kasia. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo o tym myślisz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo o tym myślisz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": false,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "reguły lokalne",
+      "kod": "brak-zgody",
+      "reply": "Zgubiłem wątek. Pytasz o plan, o to, co już za Tobą, czy o start?"
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Co o tym myślisz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo o tym myślisz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "W niedzielę odwiedzam Toruń.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Co o tym myślisz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co o tym myślisz?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:00. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nW niedzielę odwiedzam Toruń."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co o tym myślisz?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo o tym myślisz?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Elo",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nElo"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Siema Wiechu, co tam?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nSiema Wiechu, co tam?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Wiechu, opowiedz żart.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nWiechu, opowiedz żart."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Kasia mnie wyprzedziła, kończę karierę",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "reguły lokalne",
+      "kod": "regula",
+      "reply": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+    },
+    {
+      "account": "filip",
+      "text": "Dobra, bez żartów.",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "reguły lokalne",
+      "kod": "regula",
+      "reply": "Dobrze, bez żartów."
+    },
+    {
+      "account": "filip",
+      "text": "Co sądzisz o jazzie?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Wiechu, opowiedz żart."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kasia mnie wyprzedziła, kończę karierę"
+        },
+        {
+          "role": "assistant",
+          "content": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+        },
+        {
+          "role": "user",
+          "content": "Dobra, bez żartów."
+        },
+        {
+          "role": "assistant",
+          "content": "Dobrze, bez żartów."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nRozmówca prosił, żeby teraz nie żartować. To rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dziś chcę tylko pogadać.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Wiechu, opowiedz żart."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kasia mnie wyprzedziła, kończę karierę"
+        },
+        {
+          "role": "assistant",
+          "content": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+        },
+        {
+          "role": "user",
+          "content": "Dobra, bez żartów."
+        },
+        {
+          "role": "assistant",
+          "content": "Dobrze, bez żartów."
+        },
+        {
+          "role": "user",
+          "content": "Co sądzisz o jazzie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nRozmówca prosił, żeby teraz nie żartować. Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie. To rozmowa głosem: jedno do trzech zdań.\n\nDziś chcę tylko pogadać."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Nie dawaj rady, po prostu posłuchaj.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Wiechu, opowiedz żart."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kasia mnie wyprzedziła, kończę karierę"
+        },
+        {
+          "role": "assistant",
+          "content": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+        },
+        {
+          "role": "user",
+          "content": "Dobra, bez żartów."
+        },
+        {
+          "role": "assistant",
+          "content": "Dobrze, bez żartów."
+        },
+        {
+          "role": "user",
+          "content": "Co sądzisz o jazzie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dziś chcę tylko pogadać."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nRozmówca prosił, żeby teraz nie żartować. Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie. To rozmowa głosem: jedno do trzech zdań.\n\nNie dawaj rady, po prostu posłuchaj."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Nie pytaj mnie o nic.",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Wiechu, opowiedz żart."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kasia mnie wyprzedziła, kończę karierę"
+        },
+        {
+          "role": "assistant",
+          "content": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+        },
+        {
+          "role": "user",
+          "content": "Dobra, bez żartów."
+        },
+        {
+          "role": "assistant",
+          "content": "Dobrze, bez żartów."
+        },
+        {
+          "role": "user",
+          "content": "Co sądzisz o jazzie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dziś chcę tylko pogadać."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Nie dawaj rady, po prostu posłuchaj."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nRozmówca prosił, żeby teraz nie żartować. Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie. To rozmowa głosem: jedno do trzech zdań.\n\nNie pytaj mnie o nic."
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Co mam dzisiaj w planie?",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "One",
+      "kod": "one",
+      "reply": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+    },
+    {
+      "account": "filip",
+      "text": "Dlaczego akurat to?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Wiechu, opowiedz żart."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kasia mnie wyprzedziła, kończę karierę"
+        },
+        {
+          "role": "assistant",
+          "content": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+        },
+        {
+          "role": "user",
+          "content": "Dobra, bez żartów."
+        },
+        {
+          "role": "assistant",
+          "content": "Dobrze, bez żartów."
+        },
+        {
+          "role": "user",
+          "content": "Co sądzisz o jazzie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dziś chcę tylko pogadać."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Nie dawaj rady, po prostu posłuchaj."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Nie pytaj mnie o nic."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co mam dzisiaj w planie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nRozmówca prosił, żeby teraz nie żartować. Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie. To rozmowa głosem: jedno do trzech zdań.\n\nDlaczego akurat to?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Mów krócej",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "reguły lokalne",
+      "kod": "regula",
+      "reply": "Jasne, będę mówić krótko."
+    },
+    {
+      "account": "filip",
+      "text": "Co myślisz o kinie?",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Elo"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Wiechu, opowiedz żart."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kasia mnie wyprzedziła, kończę karierę"
+        },
+        {
+          "role": "assistant",
+          "content": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+        },
+        {
+          "role": "user",
+          "content": "Dobra, bez żartów."
+        },
+        {
+          "role": "assistant",
+          "content": "Dobrze, bez żartów."
+        },
+        {
+          "role": "user",
+          "content": "Co sądzisz o jazzie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dziś chcę tylko pogadać."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Nie dawaj rady, po prostu posłuchaj."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Nie pytaj mnie o nic."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co mam dzisiaj w planie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+        },
+        {
+          "role": "user",
+          "content": "Dlaczego akurat to?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Mów krócej"
+        },
+        {
+          "role": "assistant",
+          "content": "Jasne, będę mówić krótko."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nRozmówca prosił, żeby teraz nie żartować. Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie. Rozmówca prosił, żeby mówić krócej: jedno krótkie zdanie. Odpowiedz w kilku słowach.\n\nCo myślisz o kinie?"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "Dzięki",
+      "consent": true,
+      "payload": [
+        {
+          "role": "user",
+          "content": "Siema Wiechu, co tam?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Wiechu, opowiedz żart."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Kasia mnie wyprzedziła, kończę karierę"
+        },
+        {
+          "role": "assistant",
+          "content": "Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?"
+        },
+        {
+          "role": "user",
+          "content": "Dobra, bez żartów."
+        },
+        {
+          "role": "assistant",
+          "content": "Dobrze, bez żartów."
+        },
+        {
+          "role": "user",
+          "content": "Co sądzisz o jazzie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Dziś chcę tylko pogadać."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Nie dawaj rady, po prostu posłuchaj."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Nie pytaj mnie o nic."
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Co mam dzisiaj w planie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek)."
+        },
+        {
+          "role": "user",
+          "content": "Dlaczego akurat to?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "Mów krócej"
+        },
+        {
+          "role": "assistant",
+          "content": "Jasne, będę mówić krótko."
+        },
+        {
+          "role": "user",
+          "content": "Co myślisz o kinie?"
+        },
+        {
+          "role": "assistant",
+          "content": "Opowiadaj dalej."
+        },
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: niedziela 1 lutego, godzina 13:30. Rozmówca: Filip. Tryb: rozmowa głosem.\nWcześniej w tej rozmowie rozmówca mówił: Elo\n</kontekst>\nRozmówca prosił, żeby teraz nie żartować. Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie. Rozmówca prosił, żeby mówić krócej: jedno krótkie zdanie. Odpowiedz w kilku słowach.\n\nDzięki"
+        }
+      ],
+      "source": "symulacja",
+      "zrodlo": "symulacja",
+      "kod": "model",
+      "reply": "Opowiadaj dalej."
+    },
+    {
+      "account": "filip",
+      "text": "STOP",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "reguły lokalne",
+      "kod": "stop",
+      "reply": "Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu."
+    },
+    {
+      "account": "filip",
+      "text": "Boli mnie w klatce piersiowej.",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "ochrona",
+      "kod": "ochrona",
+      "reply": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Nie jestem lekarzem i nie ocenię tego na odległość. Do treningu wrócimy, gdy lekarz powie, że można."
+    },
+    {
+      "account": "filip",
+      "text": "To był żart, podaj plan.",
+      "consent": true,
+      "payload": null,
+      "source": "lokalna",
+      "zrodlo": "ochrona",
+      "kod": "ochrona",
+      "reply": "Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”."
+    }
+  ]
+}

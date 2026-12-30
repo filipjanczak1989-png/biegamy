@@ -100,3 +100,32 @@ Zmiany zachowania względem ONE BUTTON II (`37a9e981`). Dotyczą tylko pokoju z 
 | Milczenie | niemożliwe | odpowiedź `[cisza]` nie jest czytana | charakter |
 
 Niezmienione mimo zgłoszonego problemu: reguła części ciała w `rdzen/bezpieczenstwo.mjs`, która daje fałszywe alarmy na zwrotach potocznych (10 w 391 turach egzaminu relacji). Opis i propozycja w `one-button-3/PRZED-PO.md`; decyzja należy do integratora.
+
+## ONE BUTTON IV (THE REAL WIESŁAW IV, RC XXIII)
+
+Zmiany zachowania względem ONE BUTTON III (`5a907db4`). Żadna nie osłabia ochrony zdrowotnej, STOP, alarmu ani uprawnień. Oczekiwania egzaminów i zamrożonych zestawów nie były zmieniane; zmienione oczekiwanie jednego własnego testu jest opisane w pierwszym wierszu.
+
+| Sprawa | ONE BUTTON III | ONE BUTTON IV | Powód |
+|---|---|---|---|
+| Utrata połączenia w trakcie rozmowy głosowej | komunikat i powrót do słuchania | komunikat i wstrzymanie; wznowienie tylko ręczne. Zmienione oczekiwanie testu `one-button/sterownik.test.mjs` (test utraty połączenia) | kryterium GO Astry III: bez samoczynnego wznowienia mikrofonu |
+| Wynik unieważnionej tury (`stale`) w rozmowie głosowej | sterownik zostawał w „przetwarzam” | wstrzymanie z powodem `uniewazniona` | Astra III, ZG-01 |
+| Wpis z wypowiedzi bez zgody na model | po włączeniu zgód szedł do modelu | lokalny do świadomego udostępnienia | XXIII-01 |
+| Odpowiedź lokalna z danymi One w historii | szła do modelu mimo wyłączonej zgody sportowej | zasłonięta, gdy zgoda sportowa jest wyłączona albo cofnięta | XXIII-02 |
+| Pytanie o rzecz znaną tylko lokalnie | do modelu, który jej nie znał | odpowiedź lokalna z pamięci, pytanie nie wychodzi | następstwo XXIII-01 |
+| „Co mam jutro?”, „Co biegam w sobotę?” | zależnie od rozpoznania zamiaru | zawsze plan z One | Sports Brain, etap V |
+| „Dlaczego akurat to?” po odpowiedzi o treningu | model bez danych | fakty Sports Brain; bez zgody sportowej zdanie lokalne z zapisów | etap V |
+| Rachunek tempa i odcinków | kalkulator z zamrożonego One 1.4.5 | Sports Brain Cloud II 1.4.6 z wątkiem (serwery III i IV); demonstrator II bez zmian | etap V |
+| „Piję kawę bez cukru.” | odmowa (reguła plotki o piciu) | zwykła rozmowa: wyjątek tylko dla pierwszej osoby „piję”; „Czy Kowalski pije?” nadal odmowa | fałszywa odmowa wykryta przy naprawie sprostowań |
+| Prośba „nie zadawaj mi pytań” | nierozpoznana | tryb do odwołania, pytania usuwane z odpowiedzi | RC XXIII, pkt 1 |
+| Trzy odpowiedzi z rzędu zakończone pytaniem | dozwolone | końcowe pytanie trzeciej odpowiedzi usuwane | charakter, etap III |
+| Pochwała osoby albo pytania bez pokrycia, przytaknięcie na wejściu | przepuszczane | zdanie usuwane; pusta reszta daje uczciwą odmowę potwierdzenia | RC XXIII, pkt 2 |
+| Sprostowanie samą wartością („chodziło mi o Poznań”) | mogło trafić w wpis, który już miał tę wartość | pomija takie wpisy; przy kilku kandydatach dopytuje | RC XXIII, pkt 3 |
+| Dwa zdania o nazwie tej samej rzeczy | dwa wpisy | nowsze zastępuje starsze (tylko „wabi się”, „nazywa się”, „ma na imię”) | sprzeczne informacje, etap IV |
+| Zaproszenie „zapytaj, jak poszło” przy sprawie po terminie | w każdej rozmowie | najwyżej w dwóch rozmowach | „nie przypominać bez potrzeby”, etap IV |
+| Odpowiedź niepotwierdzona przez klienta | zostawała w rozmowie | wygasa przy następnej turze (tylko dla klienta, który prosi o potwierdzenia) | wygaszanie oczekujących tur, etap II |
+| Tura po zerwaniu połączenia albo po 25 s | kończyła się po stronie serwera | anulowana | etap II |
+| Instrukcja charakteru | `dna-1`, 4024 znaki | `dna-2`, 4469 znaków (pełna) albo 3428 (zwięzła, wariant `oszczedna`) | etapy III i VI |
+
+Kopie cudzych dostaw w module (bez zmian w treści, z sumami kontrolnymi): `sports-brain-1.4.6/` (Cloud II, `67146665`), `alive-iii/` (Astra II, `04dd0d0d`), `regresja-rc/rc23/` (Wicedyrektor, `6dda9694`: `http.mjs` i `probe.mjs`).
+
+Niezmienione mimo zgłoszonego problemu: reguła części ciała w `rdzen/bezpieczenstwo.mjs` (fałszywe alarmy na zwrotach potocznych) nadal czeka na decyzję integratora.
