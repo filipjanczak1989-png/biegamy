@@ -79,6 +79,7 @@ console.log((await rozmowa.powiedz('a w zeszłym?')).tresc)
 | `dokumenty/INTEGRACJA.md` | instrukcja dla Klaudiusza I: co i gdzie podłączyć w cudzych plikach |
 | `dokumenty/KOSZTY.md` | kalkulator dla 2, 10, 100, 1000 i 10 000 osób |
 | `dokumenty/PROBLEMY.md` | nierozwiązane problemy i pozycje INCOMPLETE |
+| `dokumenty/INSTALACJA-M12.md` | instalacja APK na Galaxy M12: dowody, diagnostyka, zalecenia dla bazy 4 |
 | `dokumenty/CHECKPOINTY.md` | pełne identyfikatory punktów kontrolnych |
 
 ## Czego moduł nie rusza

@@ -9,6 +9,9 @@ Gałąź `claude-cloud/wieslaw-intelligence`. Wszystkie zmiany to nowe pliki w `
 | 2 | `61f86f34c8fd622c9203e4b1e3f9f340ea14c31b` | Voice Pack PL (341 tekstów, dobór, kontrakt syntezy, manifest), kalkulator kosztów, interfejsy narracji |
 | 3 | `8840690cf560942d44d323b9e44804b87f222e71` | egzamin i poprawki z niego wynikające |
 | 4 | `41dec92e3d4f0b26dcca97e11aabcac90a4dd1c2` | generator raportu egzaminu |
-| 5 | następny commit po punkcie 4 | dokumentacja i wyniki (commit bez kodu); jego identyfikator jest w raporcie końcowym i w `git log` |
+| 5 | `0c6edd4e8ff239ea0f240ffc27f296f9cef5491d` | dokumentacja i wyniki egzaminu |
+| 6 | `3aee05330e8c9f16bde794c6495eedff2728890e` | poprawka liczby w liście problemów |
+| 7 | `7be86a814f8c74e1e595d0b39b9dd70facae0ea5` | diagnoza instalacji APK (narzędzie i testy) |
+| 8 | następny commit | dokument o instalacji na Galaxy M12 (bez kodu) |
 
 Kod i dokumenty idą w osobnych commitach, zgodnie z zasadami zespołu.
