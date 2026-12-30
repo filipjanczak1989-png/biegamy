@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {SYSTEM} from './genesis/genesis.mjs'
-import {zapamietajUklad} from './uklad.mjs'
+import {dobryUklad,odtworzUklad,stronaPrzegladu,zapamietajUklad,zapiszWidziane} from './uklad.mjs'
 
 const T='piotr',org='bm',zakresy=['plan','treningi','odczucia','bol'],START=Date.UTC(2026,9,5,18),NR='22b'.padStart(32,'0')
 const ids=['ania','ela',...Array.from({length:48},(_,i)=>'zaw'+(i+2))]
@@ -31,12 +31,12 @@ async function dalej(strona,pierwsza){
 }
 const komplet=(w,co)=>assert.deepEqual([...w].sort(),[...ids].sort(),co+': każdy dokładnie raz')
 
-test('kwadrans nad jedną stroną nie przerywa przeglądu; po połowie doby i po restarcie przegląd zaczyna się od nowa i mówi o tym; nikt nie jest pominięty',async t=>{
+test('kwadrans, pół doby, restart i nowe zgłoszenie bólu w trakcie: przegląd idzie dalej i nikt nie jest pominięty',async t=>{
   const x=await zespol50(t),wejdz=()=>x.wejdz(T,'trener')
   let c=await wejdz()
   const strona=(nr,uklad=null)=>x.s.ok('panelTrenera',{strona:nr,uklad},c)
   let teraz=START
-  for(const [co,ms,ile] of [['899 s',899000,0],['900 s i nowe zgłoszenie',900000,0],['1200 s bez zmian na liście',1200000,0],['13 godzin i nowe zgłoszenie',46800000,1],['restart bez zmian na liście',1000,0],['restart i nowe zgłoszenie',1000,1]]){
+  for(const [co,ms,ile] of [['899 s',899000,0],['900 s i nowe zgłoszenie',900000,0],['1200 s bez zmian na liście',1200000,0],['13 godzin i nowe zgłoszenie',46800000,0],['restart bez zmian na liście',1000,0],['restart i nowe zgłoszenie',1000,0]]){
     const pierwsza=await strona(0)
     x.czas(teraz+=ms)
     if(co.startsWith('restart')){
@@ -62,13 +62,21 @@ test('wyszukiwania w drugiej sesji nie wypierają trwającego przeglądu, a wypa
   let r=await dalej(strona,pierwsza)
   assert.equal(r.przerwane,0)
   komplet(r.widziane,'dwanaście wyszukiwań')
-  // Osiem różnych długich list naprawdę wypiera kolejność.
+  // Osiem różnych długich list naprawdę wypiera kolejność. Dopisek w numerze wystarcza, żeby iść dalej.
   pierwsza=await strona(0)
   await x.bol('zaw8')
   for(let i=0;i<8;i++)zapamietajUklad('zespol/'+org+'/'+T,['x'+i,'y'])
   r=await dalej(strona,pierwsza)
-  assert.equal(r.przerwane,1)
+  assert.equal(r.przerwane,0)
   komplet(r.widziane,'po wyparciu')
+  // Numer ze starszego wydania nie ma dopisku. Gdy kolejność zginęła i lista jest inna, przegląd zaczyna się od początku i mówi o tym.
+  pierwsza=await strona(0)
+  await x.bol('zaw7')
+  for(let i=0;i<8;i++)zapamietajUklad('zespol/'+org+'/'+T,['x'+i,'y'])
+  r=await dalej(strona,{...pierwsza,uklad:pierwsza.uklad.slice(0,16)})
+  assert.equal(r.przerwane,1)
+  komplet(r.widziane,'numer bez dopisku')
+  assert.ok(r.widziane.indexOf('zaw7')<3)
 })
 
 test('kalendarz zespołu i pulpit: ta sama zasada, a wskazana osoba zostaje na ekranie',async t=>{
@@ -102,4 +110,35 @@ test('kalendarz zespołu i pulpit: ta sama zasada, a wskazana osoba zostaje na e
   const s=await x.wejdz(T,'trener'),q=(nr,uklad=null)=>x.s.ok('panelTrenera',{strona:nr,uklad},s),r=await dalej(q,await q(0))
   assert.equal(r.widziane.includes('zaw20'),false)
   assert.equal(r.widziane.length,48)
+})
+
+test('1, 50, 100, 500 i 1000 osób: kolejność zmienia się co stronę i co stronę ginie pamięć, a każda osoba jest pokazana dokładnie raz',()=>{
+  for(const n of [1,12,13,50,100,500,1000]){
+    const wszyscy=Array.from({length:n},(_,i)=>({id:'zawodnik-'+i})),kto='proba/'+n,widziane=[]
+    let ziarno=n,znak=null,najdluzszy=0
+    const los=()=>(ziarno=ziarno*48271%2147483647)/2147483647,potasuj=()=>wszyscy.map(a=>[los(),a]).sort((a,b)=>a[0]-b[0]).map(p=>p[1])
+    for(let nr=0,stron=1;nr<stron;nr++){
+      const w=stronaPrzegladu(kto,potasuj(),znak,nr,12,wszyscy)
+      assert.equal(w.odNowa,undefined,n+' osób, strona '+nr)
+      assert.equal(w.strona,nr)
+      stron=w.stron
+      znak=w.uklad
+      assert.ok(dobryUklad(znak))
+      najdluzszy=Math.max(najdluzszy,znak.length)
+      widziane.push(...w.osoby.map(o=>o.id))
+      for(let i=0;i<8;i++)zapamietajUklad(kto,['x'+i,'y'])
+    }
+    assert.deepEqual([widziane.length,new Set(widziane).size],[n,n],n+' osób')
+    assert.ok(najdluzszy<=192,'numer mieści się w żądaniu: '+najdluzszy)
+  }
+})
+
+test('dopisek: kto w tym czasie wypadł z filtra, zostawia puste miejsce; inny skład zespołu i zepsuty dopisek niczego nie udają',()=>{
+  const wszyscy=Array.from({length:30},(_,i)=>({id:'o'+i})),uklad=wszyscy.map(a=>a.id),d=zapiszWidziane(uklad,0,12,wszyscy)
+  const bez=wszyscy.filter(a=>!['o2','o5','o20'].includes(a.id)),w=odtworzUklad(d,bez,12,wszyscy)
+  assert.deepEqual(w.slice(12),bez.slice(10).map(a=>a.id),'druga strona zaczyna się od pierwszej niewidzianej osoby')
+  assert.equal(odtworzUklad(d,wszyscy,12,wszyscy.slice(1)),null)
+  assert.equal(odtworzUklad(d,wszyscy,12,[...wszyscy.slice(1),{id:'nowa'}]),null)
+  for(const zly of ['AAAAAAAA','AAAAAAAAAAAAAA',d.slice(0,-4),d+'AAAA'])assert.equal(odtworzUklad(zly,wszyscy,12,wszyscy),null,zly)
+  assert.deepEqual([dobryUklad('AAAAbbbbCCCC1234.'+d),dobryUklad('AAAAbbbbCCCC1234.<b>'),dobryUklad('AAAAbbbbCCCC1234.'+'A'.repeat(2001))],[true,false,false])
 })
