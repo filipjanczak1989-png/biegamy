@@ -1716,7 +1716,8 @@
       "dzien": "2026-10-04",
       "skad": "zawody",
       "metry": 3012,
-      "id": "biegamy/267"
+      "id": "biegamy/267",
+      "podejsciaNaKm": null
      },
      "ograniczenia": [
       "prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę",
@@ -1732,7 +1733,8 @@
       "dzien": "2026-10-31",
       "skad": "dziennik",
       "metry": 5000,
-      "id": "biegamy/sezon"
+      "id": "biegamy/sezon",
+      "podejsciaNaKm": 2.4
      },
      "ograniczenia": [
       "prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę"
@@ -1747,7 +1749,8 @@
       "dzien": "2026-11-15",
       "skad": "zawody",
       "metry": 10040,
-      "id": "biegamy/300"
+      "id": "biegamy/300",
+      "podejsciaNaKm": null
      },
      "ograniczenia": []
     },

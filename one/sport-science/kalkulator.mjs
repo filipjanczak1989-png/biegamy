@@ -95,7 +95,7 @@ const PODSTAWY=[[/^najdłuższy bieg/,'największy dystans jednego biegu w okres
 const ZMIANA=/^(zmiana|ostatnie powtórzenie wobec pierwszego)/
 const DOKLADNOSC={s:1,'s/km':1,'s/mi':1,m:.001,'km/h':.1,mph:.1,'m/s':.01,mi:.001,'%':.1,'okrążenia':.01}
 // Liczba z rachunku na liczbach podanych w pytaniu. Wartość jest dokładna (do 0,001), zapis zaokrąglony raz, od wartości dokładnej.
-function L(nazwa,wartosc,jednostka,podstawa,{zrodlo='liczby podane w pytaniu',niepewnosc=null}={}){
+export function L(nazwa,wartosc,jednostka,podstawa,{zrodlo='liczby podane w pytaniu',niepewnosc=null}={}){
   const v=z3(wartosc),d=DOKLADNOSC[jednostka],okragla=d===undefined||Math.abs(v/d-Math.round(v/d))<1e-6
   return {nazwa,wartosc:v,jednostka,zapis:zapisz(v,jednostka),zrodlo,podstawa,niepewnosc:niepewnosc??(okragla?PEWNA:{stan:'zaokrąglenie',opis:'zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc'})}
 }
@@ -239,7 +239,9 @@ const FUNKCJE_KOD={
     return {wejscie:{cel:a.cel??null},liczby:l.map(p=>zFaktu(p.prognoza)),zalozenia:[...ZAL,...new Set(l.flatMap(p=>p.ograniczenia))]}
   },
   plan_wykonanie(a,{dane}){
-    const {jednostki,dzis}=dziennik(dane),o=okresZ(a,dzis),r=rozliczenie(jednostki,o.od,o.do),zr={zrodlo:'plan rozliczony przez One (wykonanie.mjs)'},S=(n,v,p)=>L(n,v,'szt.',p,zr)
+    const {jednostki,dzis}=dziennik(dane)
+    if(!jednostki.length)brakDanych('osoba nie ma planu w One: nie ma czego rozliczać')
+    const o=okresZ(a,dzis),r=rozliczenie(jednostki,o.od,o.do),zr={zrodlo:'plan rozliczony przez One (wykonanie.mjs)'},S=(n,v,p)=>L(n,v,'szt.',p,zr)
     return {wejscie:{okres:o},liczby:[zFaktu(r.jednostki.realizacja),zFaktu(r.dystans.realizacja),S('jednostki, które minęły',r.jednostki.minelo,'jednostki z okresu z datą do dziś, bez dni odpoczynku'),S('jednostki wykonane',r.jednostki.wykonane,'stan „wykonany” nadany przez One'),
       S('jednostki wykonane z niepełnym dystansem',r.jednostki.wTymNiepelnyDystans,'wykonane, w których zrobiono mniej metrów niż w planie'),S('jednostki niewykonane',r.jednostki.niewykonane,'stan „niewykonany” nadany przez One'),
       ...(r.dystans.plan!==null?[L('dystans zaplanowany',r.dystans.plan,'m','suma celów w metrach jednostek biegowych, które minęły',zr),L('dystans wykonany',r.dystans.wykonano,'m','suma metrów wykonanych w tych samych jednostkach',zr)]:[])],
@@ -399,13 +401,13 @@ export const FUNKCJE=[
   {nazwa:'sprawdz_spojnosc',dane:false,opis:'Sprawdza, czy podany dystans, czas i tempo zgadzają się ze sobą. Przy sprzeczności pokazuje, co wynika z każdej pary.',wejscie:S({dystans:DYSTANS,czas:CZAS,tempo:TEMPO},['dystans','czas','tempo'])}]
 
 // ── Wywołanie ──
-const pusta=(funkcja,stan,reszta={})=>({kontrakt:KONTRAKT_KALKULATORA,funkcja,stan,wejscie:null,liczby:[],zalozenia:[],uwagi:[],pytanie:null,...reszta})
+export const pusta=(funkcja,stan,reszta={})=>({kontrakt:KONTRAKT_KALKULATORA,funkcja,stan,wejscie:null,liczby:[],zalozenia:[],uwagi:[],pytanie:null,...reszta})
 // ── Wątek obliczeń: wartość, nie pamięć ──
 // Każdy wynik niesie pole watek: funkcję, argumenty i dokładne liczby. Moduł niczego nie przechowuje. Gospodarz rozmowy trzyma tę wartość
 // i oddaje ją przy dopowiedzeniu („a w 45 minut?”, „a półmaraton w tym tempie?”) albo przy odpowiedzi na pytanie zwrotne.
 export const KONTRAKT_WATKU='biegamy-watek-obliczen-v1'
 const kopia=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x))
-const watekZ=(funkcja,argumenty,stan,liczby,pytanie)=>({kontrakt:KONTRAKT_WATKU,funkcja,argumenty:kopia(argumenty),stan,liczby:(liczby??[]).filter(l=>l.wartosc!==null&&typeof l.wartosc==='number').map(l=>({nazwa:l.nazwa,wartosc:l.wartosc,jednostka:l.jednostka})),pytanie})
+export const watekZ=(funkcja,argumenty,stan,liczby,pytanie)=>({kontrakt:KONTRAKT_WATKU,funkcja,argumenty:kopia(argumenty),stan,liczby:(liczby??[]).filter(l=>l.wartosc!==null&&typeof l.wartosc==='number').map(l=>({nazwa:l.nazwa,wartosc:l.wartosc,jednostka:l.jednostka})),pytanie})
 // Liczba z poprzedniego wyniku jako argument następnego wywołania. Idzie wartość dokładna, nie zapis: 279,6 s/km, a nie „4:40/km”.
 const jakoArgument=l=>l.jednostka==='s/km'?{wartosc:l.wartosc,jednostka:'s/km'}:l.jednostka==='m'?{wartosc:l.wartosc,jednostka:'m'}:l.jednostka==='s'?{sekundy:l.wartosc}:['km/h','mph','m/s'].includes(l.jednostka)?{wartosc:l.wartosc,jednostka:l.jednostka}:l.wartosc
 const wstaw=(o,sciezka,v)=>{const k=sciezka.split('.');let x=o;for(const c of k.slice(0,-1)){if(!x[c]||typeof x[c]!=='object')x[c]={};x=x[c]};x[k.at(-1)]=v}

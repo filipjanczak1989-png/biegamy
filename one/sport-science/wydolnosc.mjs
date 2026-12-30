@@ -16,7 +16,7 @@ export const CELE={'1 km':1000,'3 km':3000,...CZTERY}
 export function wyniki(wpisy){
   return wpisy.filter(w=>biegowe(w)&&['bieg','zawody','stadion'].includes(srodowisko(w))&&!w.szczegoly?.luzno&&metryTreningu(w)!==null&&czasTreningu(w)!==null).flatMap(w=>{
     const d=Object.entries(KOTWICE).find(([,m])=>naDystansie(w.metry,m))
-    return d?[{dystans:d[0],czas:w.czas,dzien:w.dzien,skad:srodowisko(w)==='zawody'?'zawody':'dziennik',metry:w.metry,id:w.dostawca+'/'+w.id}]:[]
+    return d?[{dystans:d[0],czas:w.czas,dzien:w.dzien,skad:srodowisko(w)==='zawody'?'zawody':'dziennik',metry:w.metry,id:w.dostawca+'/'+w.id,podejsciaNaKm:typeof w.pomiary?.podejscia==='number'?w.pomiary.podejscia*1000/w.metry:null}]:[]
   })
 }
 // Daleka ekstrapolacja: stara aplikacja BiegaMy rozszerzała przedział wykładnika do 1,15, gdy dystanse różnią się co najmniej trzykrotnie.
@@ -43,20 +43,23 @@ export function prognozaZWyniku({metry,czas},cel){
 // dopiero wtedy, gdy żaden start nie sięga dystansu. Prognoza z treningu wolniejsza niż świeży wynik osoby na tym dystansie nie jest prognozą: odmawiamy.
 // Sam wzór i wybór najbliższego dystansu zostają w One (forma.mjs: prognozy); tu jest tylko lista wyników, które do niego trafiają.
 export const najlepsze=(l,dzis)=>Object.values(Object.groupBy(l.filter(w=>w.dzien<=dzis&&dni(w.dzien,dzis)<=SWIEZY),w=>w.dystans)).map(x=>x.sort((a,b)=>a.czas-b.czas)[0])
+// Wzór Riegela opisuje płaską trasę. Wynik z trasy górskiej (od 30 m podejść na kilometr, czyli średnio 3%) nie jest podstawą prognozy; wynik z trasy
+// pofałdowanej (od 10 m na kilometr) zostaje, ale prognoza niesie ograniczenie. Oba progi są umową modułu, nie wynikiem badań (WIARYGODNOSC.md).
+export const TEREN=Object.freeze({gorski:30,pofaldowany:10})
 export function prognozy(wpisy,dzis){
-  const l=wyniki(wpisy),zrodla=[najlepsze(l.filter(w=>w.skad==='zawody'),dzis),najlepsze(l.filter(w=>w.skad!=='zawody'),dzis)]
+  const wszystkie=wyniki(wpisy),l=wszystkie.filter(w=>!(w.podejsciaNaKm>=TEREN.gorski)),gorskich=wszystkie.length-l.length,zrodla=[najlepsze(l.filter(w=>w.skad==='zawody'),dzis),najlepsze(l.filter(w=>w.skad!=='zawody'),dzis)]
   const licz=(nazwa,baza)=>Object.hasOwn(CZTERY,nazwa)?prognozyOne(baza.filter(w=>Object.hasOwn(CZTERY,w.dystans)),dzis).find(p=>p.dystans===nazwa):krotkie(baza,dzis,nazwa)
   return Object.keys(CELE).map(nazwa=>{
     const wlasny=najlepsze(l.filter(w=>w.dystans===nazwa),dzis)[0]??null
     let p=licz(nazwa,zrodla[0]),odmowa=null
     if(p.od===null){p=licz(nazwa,zrodla[1]);if(p.od!==null&&wlasny&&wlasny.czas<p.od){odmowa='jedyny wynik źródłowy pochodzi z treningu i daje czas wolniejszy niż świeży wynik na tym dystansie';p={dystans:nazwa,od:null}}}
-    const daleko=p.razy>SIEGA,z=p.zrodlo
+    const daleko=p.razy>SIEGA,z=p.zrodlo,zr=z?l.find(w=>w.dystans===z.dystans&&w.czas===z.czas&&w.dzien===z.dzien):null
     return {dystans:nazwa,metry:CELE[nazwa],
       prognoza:fakt('prognoza: '+nazwa,p.od===null?null:Math.round((p.od+p.do)/2),'s',{zrodlo:p.od===null?null:'wzór Riegela z wyniku: '+z.dystans+' '+z.czas+' s ('+z.skad+', '+z.dzien+')',okres:p.od===null?null:{od:z.dzien,do:dzis},biegow:p.od===null?0:1,
         zakres:p.od===null?undefined:{od:p.od,do:p.do},podstawa:p.od===null?null:daleko?'daleka ekstrapolacja':'bliski dystans',
-        powod:odmowa??'brak wyniku z ostatnich '+SWIEZY+' dni na dystansie do '+(Object.hasOwn(CZTERY,nazwa)?SIEGA:NAJDALEJ).toLocaleString('pl-PL')+' razy krótszym albo dłuższym'}),
+        powod:odmowa??'brak wyniku z ostatnich '+SWIEZY+' dni na dystansie do '+(Object.hasOwn(CZTERY,nazwa)?SIEGA:NAJDALEJ).toLocaleString('pl-PL')+' razy krótszym albo dłuższym'+(gorskich?'; wyniki z tras górskich (od '+TEREN.gorski+' m podejść na kilometr) nie są podstawą prognozy na płaską trasę':'')}),
       wynik:wlasny,
-      ograniczenia:p.od===null?[]:['prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę',...(daleko?['wynik źródłowy jest z dystansu ponad '+SIEGA.toLocaleString('pl-PL')+' razy innego: przedział jest szeroki']:[]),...(dni(z.dzien,dzis)>90?['wynik źródłowy ma ponad 90 dni']:[]),...(z.skad!=='zawody'?['wynik źródłowy pochodzi z treningu, nie z zawodów']:[])]}
+      ograniczenia:p.od===null?[]:['prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę',...(daleko?['wynik źródłowy jest z dystansu ponad '+SIEGA.toLocaleString('pl-PL')+' razy innego: przedział jest szeroki']:[]),...(dni(z.dzien,dzis)>90?['wynik źródłowy ma ponad 90 dni']:[]),...(z.skad!=='zawody'?['wynik źródłowy pochodzi z treningu, nie z zawodów']:[]),...(zr?.podejsciaNaKm>=TEREN.pofaldowany?['wynik źródłowy jest z trasy z podejściami ('+Math.round(zr.podejsciaNaKm)+' m na kilometr): na płaskiej trasie wynik byłby inny']:[])]}
   })
 }
 // One wybiera do progu wynik trwający najbliżej godziny. Gdy na liście stoi spokojny trening na 10 km obok startu na 10 km, wygrywa trening i próg wychodzi
