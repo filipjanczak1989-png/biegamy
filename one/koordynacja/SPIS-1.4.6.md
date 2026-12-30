@@ -1,6 +1,6 @@
 # Spis ustaleń dla 1.4.6
 
-Stan na 31 grudnia 2026, 00:40. Prowadzi Klaudiusz I. Pełna historia: `KNOWN-ISSUES.md`. Tu jest wszystko, co dotyczy odbioru 1.4.6: najpierw otwarte, potem naprawione i czekające na niezależny odbiór. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał.
+Stan na 30 grudnia 2026, 23:26. Prowadzi Klaudiusz I. Pełna historia: `KNOWN-ISSUES.md`. Tu jest wszystko, co dotyczy odbioru 1.4.6: najpierw otwarte, potem naprawione i czekające na niezależny odbiór. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał.
 
 ## Przeczytane dostawy
 
@@ -10,7 +10,7 @@ Stan na 31 grudnia 2026, 00:40. Prowadzi Klaudiusz I. Pełna historia: `KNOWN-IS
 | Astra Cloud I | `astra-cloud-i/nothing-left-behind-II` | `3bb42d4a` | COLD-LIST, IV-SHARED, IV-FULL, bramki MIG |
 | Astra Cloud II | `astra-cloud-ii/bring-wieslaw-to-life` | `99c93796`, w tym Alive III `04dd0d0d` | ekran demonstratora, bez zmian w One |
 | Astra Cloud III | `astra-cloud-iii/never-lose-a-run` | `1e43194c`, w tym `9116ad77` | INT-09, INT-10, ZG-01, potwierdzenie XXIII |
-| Astra Cloud V | `astra-cloud-v/ruszamy-infrastructure` | `750bb138` | M3 zablokowany, pilot na osobnej maszynie po nominacji |
+| Astra Cloud V | `astra-cloud-v/ruszamy-infrastructure` | `874af628` | M3 zablokowany, pilot na osobnej maszynie po nominacji |
 | Klaudiusz Cloud II | `claude-cloud/science-of-running` | `249da528` | moduły `jednostki` i `ocena` włączone, SB2-01. Rozmowa rachunkowa zostaje na gałęzi |
 | Klaudiusz Cloud III | `claude-cloud/your-running-companion` | `871b44ff` | One Button IV: naprawia XXIII-01, XXIII-02 i ZG-01 u autora. Poza One |
 | Janusz, Astra Lokalna | brak wyniku dla 1.4.5 i 1.4.6 | | czekamy |
