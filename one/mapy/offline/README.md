@@ -62,13 +62,13 @@ Chromium bez ekranu, grafika programowa. Sterta JS mierzona po wymuszonym odśmi
 
 | Etap | Sterta JS | Sterta przed odśmiecaniem | Procesy przeglądarki |
 |---|---|---|---|
-| sama trasa, bez regionu | 6,81 MB | 17,73 MB | 539 MB |
-| po pobraniu regionu lekkiego (0,5 MB), mapa prywatna | 7,78 MB | 19,33 MB | 670 MB |
-| Night z regionu lekkiego | 11,1 MB | 13,15 MB | 761 MB |
-| po Night, Day i Minimal z regionu pełnego (4,9 MB) | 14,64 MB | 17,92 MB | 886 MB |
-| po zbudowaniu karty z podkładem | 14,74 MB | 15,92 MB | 884 MB |
-| po usunięciu regionów Poznania, sama trasa | 32,43 MB | 41 MB | 1319 MB |
-| po restarcie bez sieci: Night, Day, Minimal i karta | 12,45 MB | 36,3 MB | 752 MB |
+| sama trasa, bez regionu | 6,81 MB | 23,15 MB | 513 MB |
+| po pobraniu regionu lekkiego (0,5 MB), mapa prywatna | 7,79 MB | 8,02 MB | 644 MB |
+| Night z regionu lekkiego | 11,1 MB | 12,83 MB | 773 MB |
+| po Night, Day i Minimal z regionu pełnego (4,9 MB) | 14,63 MB | 29,85 MB | 851 MB |
+| po zbudowaniu karty z podkładem | 14,73 MB | 16,43 MB | 852 MB |
+| po usunięciu regionów Poznania, sama trasa | 32,49 MB | 40,01 MB | 1269 MB |
+| po restarcie bez sieci: Night, Day, Minimal i karta | 12,47 MB | 38,22 MB | 748 MB |
 
 Odczyt jest oszczędny: mapa bierze z pliku tylko potrzebne kafle (w pomiarze 4 kafle, 0,3 MB po rozpakowaniu), a nie całe archiwum. Całe archiwum trafia do pamięci tylko na chwilę przy liczeniu sumy kontrolnej (po pobraniu i na żądanie „Sprawdź”).
 
@@ -81,7 +81,7 @@ Obserwacja do wyjaśnienia: po długiej sesji laboratoryjnej (kilkanaście map t
 | `../offline.mjs` | Nagłówek i kontrola archiwum, budżet, dobór regionu, magazyn OPFS, protokół dla MapLibre |
 | `../offline.test.mjs` | 5 testów na prawdziwych archiwach |
 | `katalog.json` | Regiony: rozmiar, suma, poziomy, ramka, licencje, podpis |
-| `regiony/*.pmtiles`, `czcionki/` | Archiwa laboratoryjne i czcionki (10,3 MB) |
+| `regiony/*.pmtiles.gz`, `czcionki/` | Archiwa laboratoryjne i czcionki, spakowane gzip; serwer oddaje je z `content-encoding: gzip`, a rozmiar i suma w katalogu dotyczą treści rozpakowanej |
 | `narzedzia/zbuduj-region.py` | Budowa archiwów |
 | `demo/` | Laboratorium i jego serwer |
 | `odbior/przegladarka.mjs`, `odbior/wynik.json`, `galeria/` | Odbiór (24 punkty), pomiary, 12 zrzutów |
@@ -95,4 +95,5 @@ Obserwacja do wyjaśnienia: po długiej sesji laboratoryjnej (kilkanaście map t
 5. **Skąd regiony w produkcie.** Nie z repozytorium kodu. Propozycja: pliki regionów w repozytorium zasobów albo na własnym serwerze, katalog z rozmiarem i sumą; budowa z pliku planety (`pmtiles extract`), nie z kafli publicznej instancji.
 6. **Android.** OPFS działa w WebView od Chromium 102; trwałość danych i limit miejsca w powłoce natywnej wymagają sprawdzenia na telefonie. Nie sprawdzałem.
 7. **Czego nie ma.** Wznawiania urwanego pobierania od miejsca przerwania (dziś: pobierz ponownie), aktualizacji regionu do nowszego wydania, łączenia regionów na jednej mapie (dziś: jeden region na trasę, wybierany przez `regionDlaSladu`), poziomów 0–9.
-8. **Testy do listy CI:** `node --test one/mapy/offline.test.mjs`.
+8. **`.gitattributes`.** Test `blizna-420` wymaga reguły `binary` dla każdego rozszerzenia pliku binarnego w repozytorium. `.pmtiles` i `.pbf` jej nie mają, a plik jest wspólny, więc go nie zmieniałem: archiwa leżą jako `.gz` (ta reguła już jest). Jeśli regiony mają kiedyś leżeć w repozytorium wprost, trzeba dopisać `*.pmtiles binary` i `*.pbf binary`.
+9. **Testy do listy CI:** `node --test one/mapy/offline.test.mjs`.

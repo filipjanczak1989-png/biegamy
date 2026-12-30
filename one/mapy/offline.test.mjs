@@ -3,9 +3,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {gunzipSync} from 'node:zlib'
 import {naglowek,sprawdzArchiwum,czyZmiesci,pokrycieSladu,regionDlaSladu,dostawcaOffline,opisRozmiaru,PROTOKOL,KONTRAKT_OFFLINE} from './offline.mjs'
 import {styl,STYLE} from './podklad.mjs'
-const K=new URL('./offline/',import.meta.url),katalog=JSON.parse(readFileSync(new URL('katalog.json',K))),plik=r=>readFileSync(new URL('regiony/'+r.plik,K))
+const K=new URL('./offline/',import.meta.url),katalog=JSON.parse(readFileSync(new URL('katalog.json',K))),plik=r=>gunzipSync(readFileSync(new URL('regiony/'+r.plik+'.gz',K)))
 const sha=b=>createHash('sha256').update(b).digest('hex'),R=katalog.regiony.find(r=>r.id==='poznan-malta-lekki')
 
 test('katalog opisuje archiwa: rozmiar, suma, poziomy i licencje',()=>{

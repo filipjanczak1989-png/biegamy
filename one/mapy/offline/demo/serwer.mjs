@@ -24,8 +24,9 @@ export function serwer(){
       if(!TYPY[rozsz]||rozsz==='.js'||/(^|\/)\./.test(sciezka))throw Object.assign(Error(),{kod:404})
       const [baza,reszta]=sciezka.startsWith('/native-run/wzorzec/')?[NR,sciezka.slice(20)]:[ONE,sciezka.slice(1)],plik=normalize(join(baza,reszta))
       if(!plik.startsWith(baza)||plik.includes(sep+'node_modules'+sep))throw Object.assign(Error(),{kod:404})
-      const tresc=await readFile(plik)
-      o.writeHead(200,{...glowy,'content-type':TYPY[rozsz],'content-length':tresc.length});o.end(tresc)
+      // Archiwa regionów i czcionki leżą w repozytorium spakowane (.gz); przeglądarka dostaje je z nagłówkiem content-encoding i rozpakowuje sama.
+      const spakowany=rozsz==='.pmtiles'||rozsz==='.pbf',tresc=await readFile(spakowany?plik+'.gz':plik)
+      o.writeHead(200,{...glowy,'content-type':TYPY[rozsz],'content-length':tresc.length,...(spakowany?{'content-encoding':'gzip'}:{})});o.end(tresc)
     }catch(e){
       o.writeHead(e.kod??404,{...glowy,'content-type':'text/plain; charset=utf-8'});o.end(e.kod===405?'Tylko odczyt.':'Nie ma takiego pliku.')
     }

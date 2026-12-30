@@ -42,6 +42,8 @@ for rid,nazwa,(w,s,e,n) in REGIONY:
               'center_zoom':min(maks,12),'center_lon_e7':int((w+e)/2*1e7),'center_lat_e7':int((s+n)/2*1e7)},
               {'name':nazwa,'attribution':'© OpenMapTiles, dane © OpenStreetMap','vector_layers':tj['vector_layers'],'wersjaDanych':wersja})
         tresc=open(f'{KAT}/regiony/{plik}','rb').read()
+        # W repozytorium plik leży spakowany (.gz); serwer oddaje go z nagłówkiem content-encoding. Rozmiar i suma w katalogu dotyczą treści rozpakowanej.
+        open(f'{KAT}/regiony/{plik}.gz','wb').write(gzip.compress(tresc,9,mtime=0));os.remove(f'{KAT}/regiony/{plik}')
         katalog.append({'id':f'{rid}-{sid}','region':rid,'nazwa':nazwa,'rozmiar':sid,'opis':opis,'plik':plik,'bajty':len(tresc),'sha256':hashlib.sha256(tresc).hexdigest(),'kafli':len(wyb),'zoom':{'od':OD,'do':maks},'poziomy':{str(z):{'kafli':sum(1 for (a,_,_) in kafle if a==z),'bajty':sum(len(gzip.compress(b,9,mtime=0)) for (a,_,_),b in kafle.items() if a==z)} for z in range(OD,maks+1)},'ramka':{'zachod':w,'poludnie':s,'wschod':e,'polnoc':n}})
         print(plik,len(wyb),'kafli',len(tresc),'B')
 czcionki=[]
@@ -50,7 +52,7 @@ for font in ('Noto Sans Regular','Noto Sans Bold'):
     for zakres in ('0-255','256-511'):
         b=wez(f'{DOSTAWCA}/fonts/{urllib.request.quote(font)}/{zakres}.pbf');time.sleep(.12)
         if b[:2]==b'\x1f\x8b': b=gzip.decompress(b)
-        open(f'{KAT}/czcionki/{font}/{zakres}.pbf','wb').write(b);czcionki.append({'plik':f'{font}/{zakres}.pbf','bajty':len(b),'sha256':hashlib.sha256(b).hexdigest()})
+        open(f'{KAT}/czcionki/{font}/{zakres}.pbf.gz','wb').write(gzip.compress(b,9,mtime=0));czcionki.append({'plik':f'{font}/{zakres}.pbf','bajty':len(b),'sha256':hashlib.sha256(b).hexdigest()})
 json.dump({'kontrakt':'biegamy-mapy-offline-v1','zbudowano':time.strftime('%Y-%m-%d'),'wersjaDanych':wersja,'zrodlo':'kafle wektorowe OpenFreeMap (schemat OpenMapTiles), dane OpenStreetMap',
   'licencje':{'dane':'ODbL 1.0, © autorzy OpenStreetMap','schemat':'CC-BY 4.0, © OpenMapTiles','czcionki':'SIL Open Font License 1.1, Noto Sans'},
   'podpis':[{'tekst':'© OpenMapTiles','adres':'https://www.openmaptiles.org/'},{'tekst':'dane © OpenStreetMap','adres':'https://www.openstreetmap.org/copyright'}],
