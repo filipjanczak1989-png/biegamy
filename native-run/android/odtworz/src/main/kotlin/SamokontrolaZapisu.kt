@@ -65,18 +65,24 @@ fun main() {
         val k = dir(); val sj = sejf(k); val a = String(bieg(k, sj).readBytes()).trim().split('\n').drop(1); val b = String(bieg(dir(), sj).readBytes()).trim().split('\n').drop(1)
         Samo.rowne((a + b).map { it.take(16) }.toSet().size, a.size + b.size)
     }
-    Samo.proba("zapis z bazy 3 przechodzi na szyfrowany bez zmiany ani jednego bajtu dziennika, także przerwany w sesji") {
-        for (koniec in listOf(true, false)) {
-            val k = dir(); val sj = sejf(k); val j = File(k, "$S.dziennik"); wypelnij(Dziennik.nowy(j), koniec = koniec); val przed = j.readBytes().toList(); val cel = File(k, "$S.zapis")
-            check(zaszyfruj(j, cel, sj, "Europe/Warsaw")); check(!j.exists())
-            Samo.rowne(dziennikJawny(odczytajZapis(cel.readBytes(), sj).zdarzenia).toList(), przed)
-        }
-        val k = dir(); val j = File(k, "zly").apply { writeBytes(ByteArray(300) { 65 } + LF) }
-        check(!zaszyfruj(j, File(k, "cel"), sejf(k), "UTC")); check(j.exists() && !File(k, "cel").exists()) { "uszkodzonego nie ruszamy" }
-        // Sejf, który oddaje inny klucz, niż dostał: weryfikacja musi zatrzymać usunięcie starego pliku.
-        val j2 = File(k, "dobry"); wypelnij(Dziennik.nowy(j2))
-        val psuje = object : Sejf { override fun zawin(klucz: ByteArray, opis: ByteArray) = klucz; override fun rozwin(zawiniety: ByteArray, opis: ByteArray) = ByteArray(32) }
-        check(!zaszyfruj(j2, File(k, "cel2"), psuje, "UTC")); check(j2.exists() && !File(k, "cel2").exists())
+    Samo.proba("przywracanie z kopii: brakujący wraca, usunięty nie wraca, lepszy zapis z telefonu zostaje, nieczytelny i krótszy są zastępowane") {
+        val k = dir(); val sj = sejf(k); val stary = sejf(dir()); fun id(i: Int) = S.dropLast(1) + i
+        fun poz(i: Int, koniec: Boolean = true) = Kopia.Pozycja(id(i), "Europe/Warsaw", dziennikJawny(odczytajZapis(bieg(dir(), sj, id(i), koniec).also { }.readBytes(), sj).zdarzenia))
+        val p = File(k, "s").apply { mkdirs() }; val m = Magazyn(p, sj)
+        bieg(p, sj, id(2)); bieg(p, sj, id(3), koniec = false); bieg(p, stary, id(4)); m.wycofaj(id(5))
+        // Zapis w telefonie jest dłuższy niż w kopii: kopia go nie skróci.
+        bieg(p, sj, id(6)); val dlugi = File(p, id(6) + ".zapis").readBytes().toList()
+        val w = listOf(poz(1), poz(2), poz(3), poz(4), poz(5), poz(6, koniec = false)).map(m::przywroc)
+        Samo.rowne(w, listOf(Przywrocony.nowy, Przywrocony.byl, Przywrocony.uzupelniony, Przywrocony.naprawiony, Przywrocony.usuniety, Przywrocony.byl))
+        for (i in listOf(1, 2, 3, 4, 6)) Samo.rowne(m.odczyt(id(i)).zdarzenia.last().tresc is Zakoncz, true)
+        check(!m.jest(id(5))); Samo.rowne(File(p, id(6) + ".zapis").readBytes().toList(), dlugi)
+        Samo.rowne(listOf(poz(1), poz(4)).map(m::przywroc), listOf(Przywrocony.byl, Przywrocony.byl))
+        val obca = poz(7).let { Kopia.Pozycja(it.sesja, it.strefa, it.dziennik.copyOf(it.dziennik.size - 3)) }; Samo.rzuca { m.przywroc(obca) }; check(!m.jest(id(7)))
+    }
+    Samo.proba("magazyn: przerwany start bez jednego wpisu znika, a trening z zapisem nigdy") {
+        val k = dir(); val sj = sejf(k); val m = Magazyn(File(k, "s"), sj)
+        Dziennik.nowy(m.plik(S), S, "UTC", sj).close(); bieg(File(k, "s"), sj, S.dropLast(1) + "1", koniec = false); val bb = S.dropLast(1) + "2"; bieg(File(k, "s"), sejf(dir()), bb); File(k, "s/" + S.dropLast(1) + "3.zapis").writeBytes(ByteArray(50) { 65 } + LF)
+        m.usunPuste(); Samo.rowne(m.lista().sorted(), listOf(S.dropLast(1) + "1", bb, S.dropLast(1) + "3"))
     }
     Samo.proba("kopia zapasowa: wraca bajt w bajt, złe hasło, ucięcie w każdym miejscu i zamiana rekordów są odrzucane") {
         val k = dir(); val sj = sejf(k)

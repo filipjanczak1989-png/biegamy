@@ -17,12 +17,14 @@ android {
         applicationId = "run.biegamy.bieg.lab"
         minSdk = 28
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2-lab"
+        // Numer rośnie z każdym wydaniem: Android nie wgra starszego na nowsze. Właściwość „kod” służy wyłącznie próbie aktualizacji na emulatorze.
+        versionCode = (findProperty("kod") as String? ?: "3").toInt()
+        versionName = "0.3-lab"
     }
+    buildFeatures { buildConfig = true }
     lint { abortOnError = true; checkReleaseBuilds = false; disable += setOf("OldTargetApi", "GradleDependency", "AndroidGradlePluginVersion") }
 }
 
-androidComponents { beforeVariants(selector().withBuildType("release")) { it.enable = false } }
+// Do instalacji idzie „release”, bez podpisu: podpisuje się go poza GitHubem (native-run/podpis). Odmiana „debug” ma podgląd dziennika i służy tylko próbom na emulatorze.
 kotlin { jvmToolchain(17) }
-dependencies { implementation(project(":wysylka")) }
+dependencies { implementation(project(":dziennik")) }

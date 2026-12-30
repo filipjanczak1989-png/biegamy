@@ -13,6 +13,7 @@ import android.location.LocationManager
 import android.os.*
 import android.util.Log
 import java.util.UUID
+import run.biegamy.bieg.dziennik.BrakKlucza
 import run.biegamy.bieg.dziennik.Dziennik
 import run.biegamy.bieg.silnik.*
 
@@ -68,10 +69,13 @@ class Pomiar : Service(), LocationListener {
         check(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED)
         if (i.action == START) {
             check(sesje.przerwana(null) == null)
+            sesje.magazyn.usunPuste()
             val s = UUID.randomUUID().toString()
+            // Od tej chwili ekran nie bierze powstającego pliku za przerwany trening.
+            otwierana = s
             poczatek = SystemClock.elapsedRealtime()
             sesje.zapiszZegar(s, poczatek)
-            dziennik = Dziennik.nowy(sesje.plik(s))
+            dziennik = sesje.nowy(s)
             sesja = s
             silnik = Silnik()
             prowadzenie = Prowadzenie(true)
@@ -83,7 +87,8 @@ class Pomiar : Service(), LocationListener {
             zdarzenie(0, Start(System.currentTimeMillis(), sesje.wlasciciel(), sesje.uruchomienie(), i.getStringExtra("rodzaj") ?: "Bieg", Koperta.plan(Json.czytaj(i.getStringExtra("plan") ?: "null")), WERSJA))
         } else {
             val s = checkNotNull(i.getStringExtra("sesja"))
-            val (d, o) = Dziennik.wznow(sesje.plik(s))
+            otwierana = s
+            val (d, o) = sesje.wznow(s)
             dziennik = d
             sesja = s
             silnik = Silnik()
@@ -105,6 +110,7 @@ class Pomiar : Service(), LocationListener {
         }
         opisTreningu = (sesje.odczyt(sesja!!).zdarzenia.first().tresc as Start).let { linkedMapOf("rodzaj" to it.rodzaj, "plan" to it.plan?.let(Koperta::planDoMapy)) }
         aktywna = sesja
+        otwierana = null
         // Bez tego procesor zasypia razem z ekranem i takt przestaje pilnować utraty sygnału. Zwalniamy przy każdym zakończeniu.
         procesor = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "biegamy:pomiar").apply { setReferenceCounted(false); acquire() }
         lokacja.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this, watek.looper)
@@ -163,7 +169,7 @@ class Pomiar : Service(), LocationListener {
     private fun bezpiecznie(f: () -> Unit) {
         runCatching(f).onFailure {
             Log.e(ZNAK, "pomiar zatrzymany ${it.javaClass.simpleName}")
-            blad = if (it is java.io.IOException) "brak-zapisu" else "pomiar-zatrzymany"
+            blad = when (it) { is java.io.IOException -> "brak-zapisu"; is BrakKlucza -> "brak-klucza"; else -> "pomiar-zatrzymany" }
             zamknij()
             powiadomOPrzerwie()
         }
@@ -177,6 +183,7 @@ class Pomiar : Service(), LocationListener {
         sesja?.let { sesje.zapiszProbe(it, mapOf("bateriaKoniec" to bateria(), "komunikatow" to glos?.zlecone, "wypowiedzianych" to glos?.wypowiedziane, "wstrzymanych" to prowadzenie.wstrzymane.values.sum())) }
         sesja = null
         aktywna = null
+        otwierana = null
         runCatching { procesor?.release() }
         procesor = null
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -218,7 +225,7 @@ class Pomiar : Service(), LocationListener {
 
     companion object {
         const val START = "start"; const val KONTYNUUJ = "kontynuuj"; const val PAUZA = "pauza"; const val WZNOW = "wznow"; const val OKRAZENIE = "okrazenie"; const val ZAKONCZ = "zakoncz"; const val GLOS = "glos"
-        const val WERSJA = "0.2-lab"
+        const val WERSJA = BuildConfig.VERSION_NAME
         // Odpowiedź na decyzję człowieka wyprzedza to, co czekało w kolejce.
         private val OD_RAZU = setOf("pauza", "wznowienie", "koniec", "przerwa")
         private const val ZNAK = "NativeRun"
@@ -226,6 +233,8 @@ class Pomiar : Service(), LocationListener {
         private const val KANAL = "pomiar"
         private const val KANAL_PRZERWA = "przerwa"
         @Volatile var aktywna: String? = null; private set
+        @Volatile private var otwierana: String? = null
+        val zajeta: String? get() = aktywna ?: otwierana
         @Volatile var migawka: Stan? = null; private set
         @Volatile var blad: String? = null; private set
         @Volatile var glosStan: Glos? = null; private set

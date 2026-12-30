@@ -2,7 +2,7 @@ package run.biegamy.bieg.wysylka
 
 import java.io.File
 import java.util.Base64
-import run.biegamy.bieg.dziennik.BrakKlucza
+import run.biegamy.bieg.dziennik.Podsumowanie
 import run.biegamy.bieg.dziennik.Sejf
 import run.biegamy.bieg.dziennik.zapiszCaly
 import run.biegamy.bieg.silnik.*

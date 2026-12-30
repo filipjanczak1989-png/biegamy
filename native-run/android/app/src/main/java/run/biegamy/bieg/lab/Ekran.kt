@@ -22,6 +22,7 @@ import run.biegamy.bieg.silnik.*
 class Ekran : Activity() {
     private lateinit var okno: WebView
     private val sesje by lazy { Sesje(this) }
+    private val pliki by lazy { Pliki(this, sesje) }
     @Volatile private var widoczny = false
     private var poZgodzie: (() -> Unit)? = null
     private val lokacja by lazy { getSystemService(LocationManager::class.java) }
@@ -41,6 +42,7 @@ class Ekran : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(stan: Bundle?) {
         super.onCreate(stan)
+        if (Pomiar.zajeta == null) sesje.magazyn.usunPuste()
         okno = WebView(this)
         okno.setBackgroundColor(Color.rgb(7, 7, 10))
         okno.fitsSystemWindows = true
@@ -78,12 +80,12 @@ class Ekran : Activity() {
 
     private fun wykonaj(q: Map<*, *>): Map<String, Any?> {
         val typ = q["typ"] as? String
-        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
+        val pola = when (typ) { "start" -> setOf("v", "typ", "rodzaj", "plan"); "wznowPrzerwana", "zakonczPrzerwana", "wycofaj", "trening", "przebieg", "podsumowanie" -> setOf("v", "typ", "sesja"); "glos" -> setOf("v", "typ", "wlaczony"); else -> setOf("v", "typ") }
         if (q["v"] != 1L || q.keys != pola) throw BladKontraktu("koperta")
         val sesja = q["sesja"] as? String
-        if ("sesja" in pola && (sesja == null || sesja !in sesje.lista() || sesja == Pomiar.aktywna)) throw BladKontraktu("sesja")
+        if ("sesja" in pola && (sesja == null || sesja !in sesje.lista() || sesja == Pomiar.zajeta)) throw BladKontraktu("sesja")
         when (typ) {
-            "stan" -> return ok("stan" to Pomiar.migawka?.takeIf { Pomiar.aktywna != null }?.let(Koperta::stan), "przerwana" to if (Pomiar.aktywna == null) sesje.przerwana(null) else null, "blad" to Pomiar.blad, "opis" to Pomiar.opisTreningu?.takeIf { Pomiar.aktywna != null },
+            "stan" -> return ok("stan" to Pomiar.migawka?.takeIf { Pomiar.aktywna != null }?.let(Koperta::stan), "przerwana" to if (Pomiar.zajeta == null) sesje.przerwana(null) else null, "blad" to Pomiar.blad, "opis" to Pomiar.opisTreningu?.takeIf { Pomiar.aktywna != null },
                 "glos" to linkedMapOf("wlaczony" to sesje.glos, "stan" to (Pomiar.glosStan ?: proba)?.stan))
             "trening" -> return ok("trening" to sesje.trening(sesja!!))
             "glos" -> {
@@ -94,6 +96,17 @@ class Ekran : Activity() {
                 else proba?.ustaw(false)
             }
             "sesje" -> return ok("sesje" to sesje.lista().take(20).map { sesje.opis(it, Pomiar.aktywna) })
+            "przebieg" -> return ok("przebieg" to sesje.przebieg(sesja!!))
+            // Wersja, podpis i telefon: do sprawdzenia aktualizacji i do karty próby. Bez numerów seryjnych.
+            "oAplikacji" -> return ok("aplikacja" to linkedMapOf("wersja" to BuildConfig.VERSION_NAME, "kod" to BuildConfig.VERSION_CODE, "podpis" to podpis(), "android" to Build.VERSION.RELEASE, "telefon" to "${Build.MANUFACTURER} ${Build.MODEL}"))
+            "kopia", "przywroc", "podsumowanie" -> {
+                if (Pomiar.zajeta != null) throw BladKontraktu("trwa-inny")
+                if (!widoczny) throw BladKontraktu("ekran-niewidoczny")
+                if (pliki.zajete) throw BladKontraktu("pliki-zajete")
+                if (typ == "kopia" && sesje.lista().isEmpty()) throw BladKontraktu("nie-ma-czego")
+                if (typ == "podsumowanie" && sesje.opis(sesja!!, null)["stan"] != "zakonczona") throw BladKontraktu("niezakonczony")
+                runOnUiThread { when (typ) { "kopia" -> pliki.kopia(); "przywroc" -> pliki.przywroc(); else -> pliki.podsumowanie(sesja!!) } }
+            }
             "pauza" -> usluga(Pomiar.PAUZA)
             "wznow" -> usluga(Pomiar.WZNOW)
             "okrazenie" -> usluga(Pomiar.OKRAZENIE)
@@ -102,12 +115,14 @@ class Ekran : Activity() {
                 val rodzaj = q["rodzaj"] as? String
                 if (rodzaj == null || !Regex("[\\p{L} -]{2,40}").matches(rodzaj)) throw BladKontraktu("rodzaj")
                 Koperta.plan(q["plan"])
-                if (Pomiar.aktywna != null) throw BladKontraktu("trwa-inny")
+                if (Pomiar.zajeta != null) throw BladKontraktu("trwa-inny")
+                if (pliki.zajete) throw BladKontraktu("pliki-zajete")
+                if (!SejfTelefonu.dziala()) throw BladKontraktu("brak-klucza")
                 if (sesje.przerwana(null) != null) throw BladKontraktu("jest-przerwana")
                 if (filesDir.usableSpace < 50_000_000) throw BladKontraktu("brak-miejsca")
                 zacznij(Intent(this, Pomiar::class.java).setAction(Pomiar.START).putExtra("rodzaj", rodzaj).putExtra("plan", Json.zapisz(q["plan"])))
             }
-            "wznowPrzerwana" -> { if (Pomiar.aktywna != null) throw BladKontraktu("trwa-inny"); zacznij(Intent(this, Pomiar::class.java).setAction(Pomiar.KONTYNUUJ).putExtra("sesja", sesja)) }
+            "wznowPrzerwana" -> { if (Pomiar.zajeta != null) throw BladKontraktu("trwa-inny"); zacznij(Intent(this, Pomiar::class.java).setAction(Pomiar.KONTYNUUJ).putExtra("sesja", sesja)) }
             "zakonczPrzerwana" -> sesje.zakoncz(sesja!!)
             "wycofaj" -> sesje.wycofaj(sesja!!)
             else -> throw BladKontraktu("polecenie")
@@ -150,6 +165,13 @@ class Ekran : Activity() {
         rozgrzewka = r
         lokacja.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, r, mainLooper)
     }
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(nr: Int, wynik: Int, dane: Intent?) { super.onActivityResult(nr, wynik, dane); pliki.wynik(nr, dane?.data.takeIf { wynik == RESULT_OK }) }
+    @Suppress("DEPRECATION")
+    private fun podpis(): String? = runCatching {
+        val c = packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo!!.apkContentsSigners.single().toByteArray()
+        java.security.MessageDigest.getInstance("SHA-256").digest(c).joinToString("") { "%02x".format(it) }
+    }.getOrNull()
     private fun koniecRozgrzewki() { rozgrzewka?.let { lokacja.removeUpdates(it) }; rozgrzewka = null }
     private fun ma(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     private fun zeZgoda(dalej: () -> Unit) {

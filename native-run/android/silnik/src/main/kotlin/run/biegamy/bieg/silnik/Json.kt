@@ -105,7 +105,8 @@ object Json {
 object Koperta {
     private val WSPOLNE = setOf("v", "sesja", "nr", "t", "typ")
 
-    fun zapisz(e: Zdarzenie): String {
+    fun zapisz(e: Zdarzenie): String = Json.zapisz(doMapy(e))
+    fun doMapy(e: Zdarzenie): Map<String, Any?> {
         val m = linkedMapOf<String, Any?>("v" to 1, "sesja" to e.sesja, "nr" to e.nr, "t" to e.t, "typ" to e.tresc.typ)
         when (val x = e.tresc) {
             is Start -> { m["utc"] = x.utc; m["wlasciciel"] = x.wlasciciel; m["uruchomienie"] = x.uruchomienie; m["rodzaj"] = x.rodzaj; m["plan"] = x.plan?.let(::planDoMapy); m["aplikacja"] = x.aplikacja }
@@ -115,7 +116,7 @@ object Koperta {
             is Wycofaj -> m["utc"] = x.utc
             else -> {}
         }
-        return Json.zapisz(m)
+        return m
     }
 
     fun planDoMapy(p: Plan): Map<String, Any?> = linkedMapOf("id" to p.id, "wersja" to p.wersja, "odcinki" to p.odcinki.map(::odcinek))

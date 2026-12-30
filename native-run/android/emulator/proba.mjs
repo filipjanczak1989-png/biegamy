@@ -29,8 +29,10 @@ async function dotknij(tekst,prob=25){
 }
 const widac=async t=>{for(let i=0;i<15;i++){spokojnie('uiautomator','dump','/sdcard/ui.xml');if(spokojnie('cat','/sdcard/ui.xml').includes(t))return true;await spij(1000)};return false}
 const pid=()=>spokojnie('pidof',P).trim()
-const pliki=()=>spokojnie('run-as',P,'ls','-t','files/sesje').split(/\s+/).filter(x=>x.endsWith('.dziennik'))
-const dziennik=()=>{const p=pliki();return p.length?odczytaj(execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+p[0]],{encoding:'utf8',maxBuffer:1<<27})):null}
+const pliki=()=>spokojnie('run-as',P,'ls','-t','files/sesje').split(/\s+/).filter(x=>x.endsWith('.zapis'))
+// Zapis w telefonie jest zaszyfrowany kluczem, którego nie da się wyjąć. Jawny dziennik oddaje tylko odmiana „debug” i tylko przez adb.
+const jawny=p=>execFileSync('adb',['exec-out','content','read','--uri','content://'+P+'.podglad/'+p.replace('.zapis','')],{maxBuffer:1<<27})
+const dziennik=()=>{const p=pliki();return p.length?odczytaj(jawny(p[0]).toString()):null}
 const usluga=()=>spokojnie('dumpsys','activity','services',P)
 
 let kod=1
@@ -82,11 +84,13 @@ try{
   await spij(12000);zdjecie('6-zakonczony')
   const e=dziennik()
   zapisz('trening zakończony przez człowieka',e.zdarzenia.at(-1).typ==='zakoncz')
+  const skryte=execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+pliki()[0]],{maxBuffer:1<<27}).toString('latin1')
+  zapisz('zapis na dysku jest zaszyfrowany: ani jednego jawnego wpisu',skryte.startsWith('BMZ1 ')&&!/polozenie|"lat"|lokalny/.test(skryte+skryte.split('\n').map(w=>Buffer.from(w.replace('BMZ1 ',''),'base64').toString('latin1')).join('')),Math.round(skryte.length/1024)+' KB')
   zapisz('po zakończeniu nie ma usługi ani blokady procesora',!/isForeground=true/.test(usluga())&&!/biegamy:pomiar/.test((spokojnie('dumpsys','power').match(/Wake Locks[\s\S]*?\n\n/)??[''])[0]))
 
   zapisz('wynik z dziennika jest na ekranie',await widac('Karta próby terenowej'))
 
-  const surowy=execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+pliki()[0]],{maxBuffer:1<<27}),o=spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:surowy,encoding:'utf8',maxBuffer:1<<26}),{stan:s,komunikaty}=JSON.parse(o.stdout)
+  const surowy=jawny(pliki()[0]),o=spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:surowy,encoding:'utf8',maxBuffer:1<<26}),{stan:s,komunikaty}=JSON.parse(o.stdout)
   // Dwie różne rzeczy. Silnik: ile z drogi między pierwszym a ostatnim odczytem policzył. Odbiornik: ile czasu mija bez pierwszego odczytu, choć zegar już biegnie.
   const czesci=[[]];for(const x of e.zdarzenia){if(x.typ==='przerwa')czesci.push([]);else if(x.typ==='polozenie')czesci.at(-1).push(x)}
   const droga=czesci.filter(x=>x.length).reduce((n,x)=>n+(x.at(-1).lat-x[0].lat)/NA_METR,0),jest=s.metryZmierzone+s.metrySzacowane
@@ -105,7 +109,7 @@ try{
   sh('input','keyevent','SLEEP');await spij(150000);sh('input','keyevent','WAKEUP');spokojnie('wm','dismiss-keyguard');await spij(3000);zdjecie('8-plan')
   if(!await dotknij('Zakończ trening',10)||!await dotknij('Tak, zakończ trening',8))throw Error('nie widać zakończenia')
   await spij(12000);zdjecie('9-wynik-planu');idzie=false
-  const drugi=pliki()[0],g=dziennik(),r2=JSON.parse(spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:execFileSync('adb',['exec-out','run-as',P,'cat','files/sesje/'+drugi],{maxBuffer:1<<27}),encoding:'utf8',maxBuffer:1<<26}).stdout),ma=k=>g.zdarzenia.some(z=>z.typ===k)
+  const drugi=pliki()[0],g=dziennik(),r2=JSON.parse(spawnSync(process.env.JAVA_HOME?join(process.env.JAVA_HOME,'bin/java'):'java',['-cp',lib+'/*','OdtworzKt'],{input:jawny(drugi),encoding:'utf8',maxBuffer:1<<26}).stdout),ma=k=>g.zdarzenia.some(z=>z.typ===k)
   zapisz('drugi trening: nowa sesja z planem, pauzą, okrążeniem i końcem',drugi!==pliki()[1]&&g.zdarzenia[0].plan?.id==='lab-marszobieg'&&['pauza','wznow','okrazenie','zakoncz'].every(ma),g.zdarzenia.length+' zdarzeń')
   const pauzaMs=g.zdarzenia.find(z=>z.typ==='wznow').t-g.zdarzenia.find(z=>z.typ==='pauza').t,wPauzie=Math.round(V*pauzaMs/1000),przebyte=Math.round(V*r2.stan.czasAktywnyMs/1000),m2=r2.stan.metryZmierzone+r2.stan.metrySzacowane
   zapisz('ruch w pauzie nie wchodzi do dystansu',m2<=1.02*przebyte,Math.round(m2)+' m wobec '+przebyte+' m w czasie aktywnym, w pauzie '+wPauzie+' m')
@@ -116,7 +120,7 @@ try{
   zapisz('drugi trening: dystans zgodny z drogą między odczytami do 2%',Math.abs(m2-dr2)<=.02*dr2,Math.round(m2)+' m wobec '+Math.round(dr2)+' m')
   zapisz('drugi trening: gdzie giną metry (informacja)',true,'na brzegach bez odczytu '+Math.round(przebyte-dr2)+' m, w silniku '+Math.round(dr2-m2)+' m. Odczytów '+tor.map(x=>x.length).join(' i ')+', stojących w miejscu '+kroki.filter(x=>x<.5).length+', podwójnych kroków '+kroki.filter(x=>x>5).length+', szum '+r2.stan.szczegoly.jakosc.szum+' m, postoje '+Math.round(r2.stan.szczegoly.czas.postojeMs/1000)+' s. Od ostatniego odczytu do pauzy i końca: '+['pauza','zakoncz'].map((k,i)=>(g.zdarzenia.find(z=>z.typ===k).t-tor[i].at(-1).t)+' ms').join(', ')+'. Położenie podane emulatorowi przed końcem stało najdłużej '+Math.max(...podane.slice(1).map((x,i)=>x.czas-podane[i].czas))+' ms')
   zapisz('plan przy wygaszonym ekranie: zapowiedź i zmiana odcinka',r2.komunikaty.includes('koniec-odcinka-za')&&r2.komunikaty.includes('odcinek')&&r2.stan.odcinki.length===1,r2.komunikaty.join(', '))
-  const karta=spokojnie('run-as',P,'cat','files/sesje/'+drugi.replace('.dziennik','.proba'));writeFileSync(join(wyniki,'karta.json'),karta)
+  const karta=spokojnie('run-as',P,'cat','files/sesje/'+drugi.replace('.zapis','.proba'));writeFileSync(join(wyniki,'karta.json'),karta)
   zapisz('głos (informacja: emulator nie ma dźwięku, a często też polskiego głosu)',true,karta)
   const log=sh('logcat','-d');writeFileSync(join(wyniki,'logcat-nativerun.txt'),log.split('\n').filter(w=>/NativeRun|AndroidRuntime/.test(w)).join('\n'))
   zapisz('w logach aplikacji nie ma współrzędnych ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0|lokalny-|[0-9a-f]{8}-[0-9a-f]{4}/.test(w)))

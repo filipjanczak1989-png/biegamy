@@ -1,4 +1,5 @@
-# Native Run: kontrakt, APK laboratoryjny i próba na emulatorze. Tylko odczyt repozytorium, bez sekretów, niczego nie publikuje ani nie wdraża.
+# Native Run: kontrakt, paczka do podpisu i próby na emulatorach. Tylko odczyt repozytorium, bez sekretów, niczego nie publikuje ani nie wdraża.
+# Stałego klucza tu nie ma: gotową paczkę podpisuje jej właściciel na swoim komputerze (native-run/podpis).
 # Działa na gałęziach projektu, nigdy na main. Emulator nie jest telefonem: wynik nie potwierdza pracy GPS w kieszeni.
 name: native-run
 on:
@@ -22,7 +23,7 @@ jobs:
       - name: Kontrakt, wzorzec, dziennik, plan, stanowisko
         run: >
           node --test native-run/kontrakt/kontrakt.test.mjs native-run/wzorzec/wzorzec.test.mjs native-run/zgodnosc/zgodnosc.test.mjs native-run/ekran/plan.test.mjs
-          native-run/dane/journal.test.mjs native-run/dane/sync-contract.test.mjs native-run/dane/reader-gaps.mjs native-run/stanowisko/apk.test.mjs native-run/stanowisko/pomiar.test.mjs native-run/android/app/nr04-lab/tests/update.test.mjs
+          native-run/dane/journal.test.mjs native-run/dane/sync-contract.test.mjs native-run/dane/reader-gaps.mjs native-run/stanowisko/apk.test.mjs native-run/stanowisko/pomiar.test.mjs native-run/android/app/nr04-lab/tests/update.test.mjs native-run/podpis/podpis.test.mjs
   apk:
     needs: kontrakt
     runs-on: ubuntu-24.04
@@ -34,28 +35,57 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Android SDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' 'platform-tools' 'emulator' 'system-images;android-34;google_apis;x86_64' > /dev/null
-      - name: Budowa, lint, silnik wobec wektorów, wzorca i egzaminu, kontrola statyczna
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0' > /dev/null
+      - name: Budowa, lint, silnik wobec wektorów, wzorca i egzaminu, zapis, kontrola statyczna
         run: node native-run/android/buduj.mjs
       - uses: actions/upload-artifact@v4
-        with: {name: native-run-apk, path: 'native-run/android/build/biegamy-bieg-*', retention-days: 30}
+        with: {name: native-run-do-podpisu, path: native-run/android/build/wydanie, retention-days: 30}
+      - run: cp -r native-run/android/odtworz/build/install/odtworz/lib native-run/android/build/proby/lib
+      - uses: actions/upload-artifact@v4
+        with: {name: native-run-tylko-emulator, path: native-run/android/build/proby, retention-days: 3}
+      - name: Synchronizacja z One przez zawodną sieć
+        run: TZ=Europe/Warsaw node --no-warnings native-run/zgodnosc/synchro.mjs "$PWD/native-run/android/build/proby/lib/*" 6
       - name: Ekran treningu na stanach z silnika
         run: |
           python3 -m venv /tmp/pw && /tmp/pw/bin/pip -q install playwright==1.49.1
           npm install --silent --no-audit --no-fund --prefix /tmp/axe axe-core@4.10.2
           node native-run/aplikacja/klatki.mjs /tmp/klatki.json java -Xmx2g -cp 'native-run/android/odtworz/build/install/odtworz/lib/*' OdtworzKt
           CHROMIUM=$(which google-chrome) AXE=/tmp/axe/node_modules/axe-core/axe.min.js /tmp/pw/bin/python native-run/aplikacja/proby.py native-run/android/build/zasoby /tmp/klatki.json /tmp/wyniki/ekran
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: native-run-ekran, path: /tmp/wyniki, retention-days: 14, if-no-files-found: ignore}
+  emulator:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {proba: pomiar, api: 34, skrypt: 'proba.mjs native-run/android/build/proby/podglad.apk'}
+          - {proba: aktualizacja, api: 33, skrypt: 'aktualizacja.mjs native-run/android/build/proby'}
+    name: emulator-${{ matrix.proba }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: actions/download-artifact@v4
+        with: {name: native-run-tylko-emulator, path: native-run/android/build/proby}
       - name: Emulator
+        env: {OBRAZ: 'system-images;android-${{ matrix.api }};google_apis;x86_64'}
         run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'emulator' "$OBRAZ" > /dev/null
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n bieg -k 'system-images;android-34;google_apis;x86_64' -d pixel_6 > /dev/null
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n bieg -k "$OBRAZ" -d pixel_6 > /dev/null
           nohup "$ANDROID_HOME/emulator/emulator" -avd bieg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emulator.log 2>&1 &
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 /tmp/emulator.log; exit 1; }
           sleep 20
-          node native-run/android/emulator/proba.mjs native-run/android/build/biegamy-bieg-0.2-lab.apk native-run/android/odtworz/build/install/odtworz/lib /tmp/wyniki
+          node native-run/android/emulator/${{ matrix.skrypt }} native-run/android/build/proby/lib /tmp/wyniki
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: native-run-proba, path: /tmp/wyniki, retention-days: 14}
+        with: {name: 'native-run-proba-${{ matrix.proba }}', path: /tmp/wyniki, retention-days: 14}

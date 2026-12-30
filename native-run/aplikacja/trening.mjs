@@ -13,8 +13,8 @@ const dystans=m=>m>=1000?liczba(m/1000,m%1000?1:0)+' km':Math.round(m)+' m'
 const razem=s=>s.metryZmierzone+s.metrySzacowane
 const ODCINEK={rozgrzewka:'Rozgrzewka',praca:'Szybko',przerwa:'Przerwa',bieg:'Bieg',schlodzenie:'Schłodzenie'}
 const ile=o=>o.metry!==undefined?dystans(o.metry):zegar(o.sekundy*1000)
-const POWOD={'jest-przerwana':'Najpierw zdecyduj, co z przerwanym treningiem.','trwa-inny':'Trening już trwa.','ekran-niewidoczny':'Otwórz aplikację na ekranie i spróbuj ponownie.','brak-miejsca':'W telefonie brakuje miejsca na zapis. Zwolnij trochę pamięci.','nowsza-wersja':'Ten zapis pochodzi z nowszej wersji aplikacji. Zaktualizuj ją, żeby go otworzyć.','brak-mostu':'Ten ekran działa w aplikacji na telefonie.'}
-const BLAD={'brak-zapisu':'Telefon nie przyjął zapisu, na przykład z braku miejsca. Pomiar stanął, a to, co zapisane, czeka poniżej.','pomiar-zatrzymany':'Pomiar zatrzymał się przez błąd. To, co zapisane, jest bezpieczne.','system-odmowil':'System nie pozwolił zacząć pomiaru. Otwórz aplikację na ekranie i spróbuj ponownie.'}
+const POWOD={'jest-przerwana':'Najpierw zdecyduj, co z przerwanym treningiem.','trwa-inny':'Trening już trwa.','ekran-niewidoczny':'Otwórz aplikację na ekranie i spróbuj ponownie.','brak-miejsca':'W telefonie brakuje miejsca na zapis. Zwolnij trochę pamięci.','nowsza-wersja':'Ten zapis pochodzi z nowszej wersji aplikacji. Zaktualizuj ją, żeby go otworzyć.','brak-klucza':'Telefon nie oddał klucza do zaszyfrowanego zapisu. Uruchom telefon ponownie i spróbuj jeszcze raz. Jeśli to nie pomoże, przywróć treningi z kopii.','pliki-zajete':'Trwa zapisywanie albo wczytywanie pliku. Poczekaj chwilę.','nie-ma-czego':'Nie ma jeszcze żadnego treningu do skopiowania.','niezakonczony':'Najpierw zakończ ten trening.','brak-mostu':'Ten ekran działa w aplikacji na telefonie.'}
+const BLAD={'brak-zapisu':'Telefon nie przyjął zapisu, na przykład z braku miejsca. Pomiar stanął, a to, co zapisane, czeka poniżej.','brak-klucza':'Telefon nie oddał klucza do zaszyfrowanego zapisu, więc pomiar stanął. To, co zapisane, zostaje w telefonie.','pomiar-zatrzymany':'Pomiar zatrzymał się przez błąd. To, co zapisane, jest bezpieczne.','system-odmowil':'System nie pozwolił zacząć pomiaru. Otwórz aplikację na ekranie i spróbuj ponownie.'}
 const GLOS={gotowy:'polski głos gotowy','przygotowuje':'sprawdzam głos','brak-polskiego-glosu':'brak polskiego głosu w telefonie','sluchawki-odlaczone':'cicho po odłączeniu słuchawek'}
 const IKONY={pauza:'M8 5v14M16 5v14',start:'M6 4v16l13-8Z',okrazenie:'M5 21V4h14l-3 5 3 5H5',klodka:'M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3',glos:'M3 16v-5a9 9 0 0 1 18 0v5M3 13h4v8H3ZM17 13h4v8h-4Z',slonce:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0'}
 const ikona=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='pauza'?4:2)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+IKONY[k]+'"/></svg>'
@@ -112,6 +112,7 @@ const OCENA={'pełna':'Dobra. Dystans pochodzi z ciągłego pomiaru.','ograniczo
 function widokWynik(){
   const t=otwarty.t,s=t?.stan,x=s?.szczegoly,p=t?.proba??{}
   szkielet('wynik|'+otwarty.sesja,()=>{
+    if(t?.zapis==='brak-klucza')return '<section class="stage"><h1>Zapis bez klucza</h1><p>'+POWOD['brak-klucza']+'</p></section><footer class="dwa">'+b('gotowe','Gotowe','cta')+b('przywroc','Przywróć z kopii')+'</footer>'
     if(!t||!s||t.zapis!=='zakonczona')return '<section class="stage"><h1>'+(t?.zapis==='nowsza-wersja'?'Zapis z nowszej wersji':'Uszkodzony zapis')+'</h1><p>'+(t?.zapis==='nowsza-wersja'?POWOD['nowsza-wersja']:'Plik tego treningu ma błąd. Odczytałem '+(s?km(razem(s))+' km i '+zegar(s.czasAktywnyMs):'0 km')+' sprzed uszkodzenia. Pliku nie zmieniam.')+'</p></section><footer class="dwa">'+b('gotowe','Gotowe','cta')+(t?.zapis==='nowsza-wersja'?'':b('usun','Usuń'))+'</footer>'
     return '<section class="stage"><h1>'+e(t.rodzaj)+'</h1><p class="sub">'+e(data(t.utc))+'</p></section>'+para('dystans','Dystans · km','czas','Czas aktywny')+para('srednie','Średnie · min/km','ruchu','W ruchu · min/km')+
       (s.metrySzacowane>0?'<p class="notice">W tym '+km(s.metrySzacowane)+' km oszacowane po prostej, bez sygnału. Droga mogła być dłuższa.</p>':'')+
@@ -121,14 +122,17 @@ function widokWynik(){
         ['Pierwszy odczyt GPS po starcie',p.pierwszyOdczytMs==null?'brak':liczba(p.pierwszyOdczytMs/1000,1)+' s'],['Najdłuższa luka GPS',p.lukaGpsMs==null?'brak':liczba(p.lukaGpsMs/1000,1)+' s'],['Najdłuższa cisza dziennika',liczba((p.ciszaDziennikaMs??0)/1000,1)+' s'],
         ['Odczyty GPS',p.odczytow],['Odczyty słabe i skoki',x.jakosc.slabe+' i '+x.jakosc.skoki],['Przerwy procesu',p.przerw],['Metry zmierzone',liczba(s.metryZmierzone,0)],['Metry oszacowane',liczba(s.metrySzacowane,0)],
         ['Czas od startu, ms',s.czasCalkowityMs],['Bateria na starcie i na końcu',(p.bateriaStart??'?')+' % i '+(p.bateriaKoniec??'?')+' %'],['Zdania zlecone i wypowiedziane',(p.komunikatow??0)+' i '+(p.wypowiedzianych??0)]])+'</details>'+
-      '<footer class="dwa">'+b('gotowe','Gotowe','cta')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
+      '<footer class="dwa">'+b('gotowe','Gotowe','cta')+b('podsumowanie','Podsumowanie do pliku')+b('historia','Wszystkie treningi')+b('usun','Usuń trening')+'</footer>'
   })
   if(s)wpisz({dystans:km(razem(s)),czas:zegar(s.czasAktywnyMs),srednie:tempo(s.tempoSrednie),ruchu:tempo(x?.tempo.wRuchu)})
 }
 function widokHistoria(){
   szkielet('historia',()=>{
-    const l=(wyslij('sesje').sesje??[]),STAN={uszkodzona:'uszkodzony zapis','nowsza-wersja':'zapis z nowszej wersji',przerwana:'przerwany'}
+    const a=wyslij('oAplikacji').aplikacja,l=(wyslij('sesje').sesje??[]),STAN={'brak-klucza':'zapis bez klucza',uszkodzona:'uszkodzony zapis','nowsza-wersja':'zapis z nowszej wersji',przerwana:'przerwany'}
     return '<section class="stage"><h1>Zapisane treningi</h1></section>'+(l.length?'<ul class="lista">'+l.map(o=>'<li>'+b('otworz:'+o.sesja,'<span>'+e(o.rodzaj??'Trening')+'<small>'+e(STAN[o.stan]??data(o.utc))+'</small></span><span>'+km((o.metryZmierzone??0)+(o.metrySzacowane??0))+' km<small>'+zegar(o.czasAktywnyMs)+'</small></span>')+'</li>').join('')+'</ul>':'<p class="puste">Nie ma jeszcze żadnego treningu.</p>')+
+      '<section class="stage"><h2>Kopia treningów</h2><p class="sub">Treningi są tylko w tym telefonie. Kopia z hasłem chroni je przed zgubieniem telefonu i odinstalowaniem aplikacji.</p></section>'+
+      '<div class="pair">'+(l.length?b('kopia','Zapisz kopię'):'')+b('przywroc','Przywróć z kopii')+'</div>'+
+      (a?'<details><summary>O aplikacji</summary>'+tabela(['Co','Wartość'],[['Wersja',a.wersja+' ('+a.kod+')'],['Podpis',(a.podpis??'brak').slice(0,16).replace(/(.{4})(?=.)/g,'$1 ')],['Telefon',a.telefon],['Android',a.android]])+'</details>':'')+
       '<footer>'+b('gotowe','Wróć do startu','cta')+'</footer>'
   })
 }
@@ -154,6 +158,7 @@ const CZYNNOSCI={
   wznowPrzerwana:()=>wynikPolecenia(wyslij('wznowPrzerwana',{sesja:otwarty.sesja})),
   zakonczPrzerwana:()=>{const s=otwarty.sesja;if(wynikPolecenia(wyslij('zakonczPrzerwana',{sesja:s})))otwarty={sesja:s,t:wyslij('trening',{sesja:s}).trening}},
   usun:()=>okno('Usunąć ten trening?',PYTANIE_USUN+b('takUsun','Tak, usuń','danger'),'Zostaw'),takUsun:()=>{if(wynikPolecenia(wyslij('wycofaj',{sesja:otwarty.sesja}))){otwarty=null;klucz=''}},
+  kopia:()=>wynikPolecenia(wyslij('kopia')),przywroc:()=>{if(wynikPolecenia(wyslij('przywroc')))klucz=''},podsumowanie:()=>wynikPolecenia(wyslij('podsumowanie',{sesja:otwarty.sesja})),
   gotowe:()=>{otwarty=null;historia=false},historia:()=>{otwarty=null;historia=true;klucz=''},
   motyw:()=>okno('Wygląd',b('styl','Ciemny')+b('stylday','Jasny')+b('stylsun','Słońce, wysoki kontrast')),styl:()=>motyw(''),stylday:()=>motyw('day'),stylsun:()=>motyw('sun'),
 }
@@ -168,6 +173,8 @@ document.addEventListener('click',z=>{
   pokaz()
 })
 document.addEventListener('change',z=>{if(z.target.id==='glos'){wynikPolecenia(wyslij('glos',{wlaczony:z.target.checked}));pokaz();$('#glos')?.focus()}})
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pokaz()})
+// Po powrocie z okna plików lista mogła się zmienić.
+const odswiez=()=>{if(document.visibilityState!=='visible')return;if(historia)klucz='';pokaz()}
+document.addEventListener('visibilitychange',odswiez)
 pokaz()
 setInterval(()=>{if(document.visibilityState==='visible')pokaz()},1000)

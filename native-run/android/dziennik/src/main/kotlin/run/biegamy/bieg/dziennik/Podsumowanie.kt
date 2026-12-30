@@ -1,4 +1,4 @@
-package run.biegamy.bieg.wysylka
+package run.biegamy.bieg.dziennik
 
 import java.security.MessageDigest
 import run.biegamy.bieg.silnik.*

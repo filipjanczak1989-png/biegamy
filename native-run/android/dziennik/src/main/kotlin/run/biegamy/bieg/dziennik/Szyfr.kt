@@ -104,23 +104,16 @@ fun zapiszCaly(plik: File, tresc: ByteArray) {
     utrwalKatalog(plik.parentFile)
 }
 
-// Jawny zapis z bazy 3 zamienia się w szyfrowany dopiero wtedy, gdy odczyt nowego pliku z dysku daje bajt w bajt ten sam dziennik.
-// Przerwane w dowolnym miejscu zostawia stary plik. Uszkodzonego i nowszego nie ruszamy.
-fun zaszyfruj(jawny: File, cel: File, sejf: Sejf, strefa: String): Boolean {
-    val dane = jawny.readBytes()
-    val o = odczytaj(dane)
-    if (o.uszkodzony != null || o.nowsza || o.zdarzenia.isEmpty()) return false
+// Cała sesja naraz, na przykład z kopii. Zastępuje plik dopiero wtedy, gdy odczyt nowego z dysku daje ten sam dziennik.
+fun zapiszSesje(cel: File, zdarzenia: List<Zdarzenie>, strefa: String, sejf: Sejf) {
     val klucz = Aes.losowe(32)
-    val n = Naglowek.nowy(o.zdarzenia.first().sesja, strefa, klucz, sejf)
-    val b = java.io.ByteArrayOutputStream(dane.size * 2)
+    val n = Naglowek.nowy(zdarzenia.first().sesja, strefa, klucz, sejf)
+    val b = java.io.ByteArrayOutputStream()
     b.write(n.wiersz); b.write('\n'.code)
-    for (e in o.zdarzenia) { b.write(szyfrujWpis(n, klucz, e)) }
+    for (e in zdarzenia) b.write(szyfrujWpis(n, klucz, e))
+    val o = odczytajZapis(b.toByteArray(), sejf)
+    if (o.uszkodzony != null || o.uciety || o.zdarzenia != zdarzenia) throw java.io.IOException("Zapis nie zgadza się z oryginałem.")
     zapiszCaly(cel, b.toByteArray())
-    val po = odczytajZapis(cel.readBytes(), sejf)
-    if (po.uszkodzony != null || po.uciety || po.zdarzenia != o.zdarzenia) { cel.delete(); return false }
-    jawny.delete()
-    utrwalKatalog(jawny.parentFile)
-    return true
 }
 internal fun szyfrujWpis(n: Naglowek, klucz: ByteArray, e: Zdarzenie): ByteArray {
     val w = wiersz(e)

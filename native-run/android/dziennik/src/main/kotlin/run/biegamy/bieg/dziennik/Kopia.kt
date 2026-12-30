@@ -41,7 +41,8 @@ object Kopia {
         d.flush()
         return ile
     }
-    fun czytaj(we: InputStream, haslo: CharArray): List<Pozycja> {
+    // Trening trafia do kazda od razu po odczytaniu, więc duża kopia nie musi się zmieścić w pamięci. Dopiero powrót z funkcji znaczy, że kopia jest cała.
+    fun czytaj(we: InputStream, haslo: CharArray, kazda: (Pozycja) -> Unit): Int {
         val d = DataInputStream(we)
         fun blok(naj: Int): ByteArray { val n = d.readInt(); if (n !in 1..naj) throw ZlaKopia("To nie jest kopia treningów BiegaMy."); return ByteArray(n).also(d::readFully) }
         try {
@@ -52,11 +53,10 @@ object Kopia {
             val iteracje = (m["iteracje"] as Long).toInt()
             if (m["kdf"] != "PBKDF2-HMAC-SHA256" || iteracje !in 1..5_000_000) throw ZlaKopia("Nieznany rodzaj kopii.")
             val k = klucz(haslo, Base64.getDecoder().decode(m["sol"] as String), iteracje)
-            val l = ArrayList<Pozycja>()
+            var nr = 0
             while (true) {
                 val c = blok(NAJWIEKSZY)
-                val nr = l.size
-                runCatching { Aes.otworz(k, c, opis(naglowek, nr, true)) }.getOrNull()?.let { if (String(it) != "$nr") throw ZlaKopia("Kopia jest niepełna."); return l }
+                runCatching { Aes.otworz(k, c, opis(naglowek, nr, true)) }.getOrNull()?.let { if (String(it) != "$nr") throw ZlaKopia("Kopia jest niepełna."); return nr }
                 val t = runCatching { Aes.otworz(k, c, opis(naglowek, nr, false)) }.getOrNull() ?: throw ZleHaslo()
                 val a = t.indexOf('\n'.code.toByte())
                 val b = (a + 1 until t.size).first { t[it] == '\n'.code.toByte() }
@@ -64,9 +64,10 @@ object Kopia {
                 val dziennik = t.copyOfRange(b + 1, t.size)
                 val o = odczytaj(dziennik)
                 if (o.uszkodzony != null || o.uciety || o.zdarzenia.firstOrNull()?.sesja != sesja) throw ZlaKopia("Kopia zawiera uszkodzony trening.")
-                l += Pozycja(sesja, String(t, a + 1, b - a - 1), dziennik)
+                kazda(Pozycja(sesja, String(t, a + 1, b - a - 1), dziennik))
+                nr++
             }
         } catch (e: java.io.EOFException) { throw ZlaKopia("Kopia jest niepełna.") }
     }
-    fun czytaj(dane: ByteArray, haslo: CharArray) = czytaj(ByteArrayInputStream(dane), haslo)
+    fun czytaj(dane: ByteArray, haslo: CharArray): List<Pozycja> { val l = ArrayList<Pozycja>(); czytaj(ByteArrayInputStream(dane), haslo) { l += it }; return l }
 }
