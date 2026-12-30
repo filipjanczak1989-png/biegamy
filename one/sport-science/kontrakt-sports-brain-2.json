@@ -1,0 +1,1701 @@
+{
+ "kontrakt": "biegamy-sports-brain-2-v1",
+ "uwaga": "Kontrakty Sports Brain II. Wszystkie dane w przykładach są syntetyczne. Moduł nie jest głosem, pamięcią ani osobowością Wiesława.",
+ "rozmowa": {
+  "kontrakt": "biegamy-rozmowa-sportowa-v1",
+  "rejestr": {
+   "kontrakt": "biegamy-rejestr-obliczen-v1",
+   "pojemnosc": 8,
+   "wpis": [
+    "id",
+    "funkcja",
+    "stan",
+    "zakres",
+    "wazne",
+    "zastepuje",
+    "zastapione",
+    "wariantDo",
+    "pochodneOd",
+    "argumenty",
+    "liczby",
+    "watek"
+   ],
+   "odwolania": {
+    "oN": "numer obliczenia",
+    "ostatnie": "ostatnie ważne obliczenie, które nie jest wariantem ani przeliczeniem",
+    "poprzednie": "ważne obliczenie przed ostatnim",
+    "wariant": "ostatni wariant „co gdyby”"
+   },
+   "zasady": [
+    "pytanie zwrotne nie dostaje numeru; czeka w polu oczekuje",
+    "korekta tworzy nowe obliczenie, a poprzednie traci ważność i wskazuje następcę",
+    "wariant i przeliczenie liczą się zawsze od wyniku, nigdy od poprzedniego wariantu ani przeliczenia",
+    "zakres danych dziedziczy się: przeliczenie, wariant i korekta obliczenia z danych sportowych mają zakres sport",
+    "odwołanie do obliczenia, które wypadło z rejestru, kończy się pytaniem, a nie liczbą",
+    "rejestr nie jest pamięcią rozmowy: przechowuje go wołający"
+   ]
+  },
+  "narzedzia": [
+   {
+    "name": "rozmowa_na_kilometr",
+    "description": "Tempo na kilometr (oraz na milę i czas okrążenia) z dokładnych liczb wcześniejszego obliczenia. Dla pytań „a ile to wychodzi na kilometr?”.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "obliczenie": {
+       "type": "string",
+       "description": "Które obliczenie: numer z rejestru („o3”) albo „ostatnie”, „poprzednie”, „wariant”. Domyślnie „ostatnie”: ostatnie ważne obliczenie, które nie jest wariantem ani przeliczeniem."
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "rozmowa_na_stadionie",
+    "description": "Liczba okrążeń i czas okrążenia dla wcześniejszego obliczenia. Dla pytań „a na stadionie?”, „ile to okrążeń?”.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "obliczenie": {
+       "type": "string",
+       "description": "Które obliczenie: numer z rejestru („o3”) albo „ostatnie”, „poprzednie”, „wariant”. Domyślnie „ostatnie”: ostatnie ważne obliczenie, które nie jest wariantem ani przeliczeniem."
+      },
+      "okrazenie": {
+       "type": "number",
+       "minimum": 100,
+       "maximum": 1000
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "rozmowa_co_gdyby",
+    "description": "Wariant „co by było, gdyby” liczony od wyniku wcześniejszego obliczenia. Gdy osoba nie podała liczby („trochę wolniej”), nie wpisuj własnej: pomiń pole o, a narzędzie odda pytanie i trzy przykłady.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "obliczenie": {
+       "type": "string",
+       "description": "Które obliczenie: numer z rejestru („o3”) albo „ostatnie”, „poprzednie”, „wariant”. Domyślnie „ostatnie”: ostatnie ważne obliczenie, które nie jest wariantem ani przeliczeniem."
+      },
+      "wielkosc": {
+       "enum": [
+        "tempo",
+        "czas",
+        "dystans"
+       ]
+      },
+      "kierunek": {
+       "enum": [
+        "wolniej",
+        "szybciej",
+        "dluzej",
+        "krocej",
+        "dalej",
+        "blizej"
+       ]
+      },
+      "bezJednostki": {
+       "type": "boolean",
+       "description": "osoba podała samą liczbę bez jednostki; wynik zaznaczy przyjętą jednostkę"
+      },
+      "o": {
+       "type": "object",
+       "description": "O ile: {wartosc} w sekundach na kilometr, sekundach albo metrach, albo {procent}. Tylko liczba, którą podała osoba.",
+       "properties": {
+        "wartosc": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        },
+        "procent": {
+         "type": "number",
+         "exclusiveMinimum": 0
+        }
+       },
+       "additionalProperties": false
+      },
+      "slowo": {
+       "type": "string",
+       "description": "słowo osoby, gdy liczby nie było: „trochę”, „odrobinę”"
+      }
+     },
+     "required": [
+      "kierunek"
+     ],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "rozmowa_popraw",
+    "description": "Korekta wcześniejszego obliczenia: poprawiona liczba (zmiany) albo inny okres (okres: słowami albo {od, do}). Poprzednie obliczenie przestaje być ważne.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "obliczenie": {
+       "type": "string",
+       "description": "Które obliczenie: numer z rejestru („o3”) albo „ostatnie”, „poprzednie”, „wariant”. Domyślnie „ostatnie”: ostatnie ważne obliczenie, które nie jest wariantem ani przeliczeniem."
+      },
+      "zmiany": {
+       "type": "object"
+      },
+      "usun": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "okres": {
+       "oneOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "od": {
+           "type": "string",
+           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "do": {
+           "type": "string",
+           "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+         },
+         "required": [
+          "od",
+          "do"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "rozmowa_do_celu",
+    "description": "Różnica między wynikiem a celem w liczbach: tempo, czas, okrążenie. Dla pytań „co muszę poprawić?”, „ile mi brakuje?”. Bez celu oddaje pytanie; nie doradza treningu.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "obliczenie": {
+       "type": "string",
+       "description": "Które obliczenie: numer z rejestru („o3”) albo „ostatnie”, „poprzednie”, „wariant”. Domyślnie „ostatnie”: ostatnie ważne obliczenie, które nie jest wariantem ani przeliczeniem."
+      },
+      "wynik": {
+       "type": "object",
+       "properties": {
+        "dystans": {
+         "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "wartosc": {
+             "type": "number",
+             "exclusiveMinimum": 0
+            },
+            "jednostka": {
+             "enum": [
+              "m",
+              "km",
+              "mi",
+              "okrazenie"
+             ]
+            },
+            "okrazenie": {
+             "type": "number",
+             "minimum": 100,
+             "maximum": 1000,
+             "description": "długość okrążenia w metrach, domyślnie 400"
+            }
+           },
+           "required": [
+            "wartosc"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "nazwa": {
+             "enum": [
+              "półmaraton",
+              "maraton"
+             ]
+            }
+           },
+           "required": [
+            "nazwa"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        },
+        "czas": {
+         "description": "Czas trwania. Zapis z dwukropkiem przepisz dokładnie tak, jak podał człowiek („46:40”, „1:45:30”). Czas słowami podaj w częściach (46 minut i 40 sekund to minuty 46, sekundy 40). Nie przeliczaj sam na sekundy.",
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "zapis": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "zapis"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "godziny": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "minuty": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "sekundy": {
+             "type": "number",
+             "minimum": 0
+            }
+           },
+           "additionalProperties": false,
+           "minProperties": 1
+          }
+         ]
+        }
+       },
+       "required": [
+        "dystans",
+        "czas"
+       ],
+       "additionalProperties": false
+      },
+      "cel": {
+       "type": "object",
+       "properties": {
+        "dystans": {
+         "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "wartosc": {
+             "type": "number",
+             "exclusiveMinimum": 0
+            },
+            "jednostka": {
+             "enum": [
+              "m",
+              "km",
+              "mi",
+              "okrazenie"
+             ]
+            },
+            "okrazenie": {
+             "type": "number",
+             "minimum": 100,
+             "maximum": 1000,
+             "description": "długość okrążenia w metrach, domyślnie 400"
+            }
+           },
+           "required": [
+            "wartosc"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "nazwa": {
+             "enum": [
+              "półmaraton",
+              "maraton"
+             ]
+            }
+           },
+           "required": [
+            "nazwa"
+           ],
+           "additionalProperties": false
+          }
+         ]
+        },
+        "czas": {
+         "description": "Czas trwania. Zapis z dwukropkiem przepisz dokładnie tak, jak podał człowiek („46:40”, „1:45:30”). Czas słowami podaj w częściach (46 minut i 40 sekund to minuty 46, sekundy 40). Nie przeliczaj sam na sekundy.",
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "zapis": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "zapis"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "godziny": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "minuty": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "sekundy": {
+             "type": "number",
+             "minimum": 0
+            }
+           },
+           "additionalProperties": false,
+           "minProperties": 1
+          }
+         ]
+        }
+       },
+       "required": [],
+       "additionalProperties": false
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "rozmowa_porownaj_start",
+    "description": "Porównanie dwóch ostatnich startów na tym samym dystansie albo wyniku z rozmowy z ostatnim startem na tym dystansie. Czasów z różnych dystansów nie porównuje. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "obliczenie": {
+       "type": "string",
+       "description": "Które obliczenie: numer z rejestru („o3”) albo „ostatnie”, „poprzednie”, „wariant”. Domyślnie „ostatnie”: ostatnie ważne obliczenie, które nie jest wariantem ani przeliczeniem."
+      },
+      "dystans": {
+       "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+       "oneOf": [
+        {
+         "type": "object",
+         "properties": {
+          "wartosc": {
+           "type": "number",
+           "exclusiveMinimum": 0
+          },
+          "jednostka": {
+           "enum": [
+            "m",
+            "km",
+            "mi",
+            "okrazenie"
+           ]
+          },
+          "okrazenie": {
+           "type": "number",
+           "minimum": 100,
+           "maximum": 1000,
+           "description": "długość okrążenia w metrach, domyślnie 400"
+          }
+         },
+         "required": [
+          "wartosc"
+         ],
+         "additionalProperties": false
+        },
+        {
+         "type": "object",
+         "properties": {
+          "nazwa": {
+           "enum": [
+            "półmaraton",
+            "maraton"
+           ]
+          }
+         },
+         "required": [
+          "nazwa"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "rozmowa_plan_trenera",
+    "description": "Realizacja planu ułożonego przez trenera: jednostki i dystans. Własny plan osoby nie jest tu liczony. Bez okresu liczy ostatnie 28 dni i mówi o tym. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "od": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "do": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "skala": {
+       "enum": [
+        "dzien",
+        "tydzien",
+        "miesiac",
+        "sezon",
+        "rok"
+       ],
+       "description": "bieżący okres tej skali; używane, gdy nie ma od i do"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "rozmowa_dlaczego",
+    "description": "Fakty do pytań „dlaczego dziś spokojnie?”, „po co ten trening?”: jednostka z dnia, jej miejsce w tygodniu i obciążenie. Zamiaru autora planu One nie przechowuje i wynik mówi to wprost. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "dzien": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "oczekiwany": {
+       "enum": [
+        "spokojny",
+        "mocny"
+       ],
+       "description": "co zakłada pytanie; narzędzie sprawdzi, czy plan mówi to samo"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "pytania": [
+   [
+    "A gdybym pobiegł trochę wolniej?",
+    "co_gdyby bez pola o: pytanie „o ile” i trzy przykłady"
+   ],
+   [
+    "Co muszę poprawić?",
+    "do_celu: bez celu pytanie „względem czego”"
+   ],
+   [
+    "Dlaczego dziś spokojnie?",
+    "dlaczego z oczekiwany: spokojny; pole nieWiadomo mówi, że zamiaru autora planu nie ma"
+   ],
+   [
+    "A ile to wychodzi na kilometr?",
+    "na_kilometr"
+   ],
+   [
+    "A na stadionie?",
+    "na_stadionie"
+   ],
+   [
+    "Pomyliłem się, chodziło mi o zeszły tydzień",
+    "popraw z polem okres"
+   ],
+   [
+    "Porównaj z moim poprzednim startem",
+    "porownaj_start"
+   ],
+   [
+    "Czy realizuję plan trenera?",
+    "plan_trenera"
+   ]
+  ]
+ },
+ "odpowiedz": {
+  "kontrakt": "biegamy-odpowiedz-sportowa-v1",
+  "poziomy": {
+   "krotka": {
+    "nazwa": "krótka, do słuchania w biegu",
+    "najwyzejLiczb": 2,
+    "najwyzejZnakow": 160,
+    "najwyzejZastrzezen": 1
+   },
+   "normalna": {
+    "nazwa": "normalna, do rozmowy",
+    "najwyzejLiczb": 5,
+    "najwyzejZnakow": 520,
+    "najwyzejZastrzezen": 2
+   },
+   "szczegolowa": {
+    "nazwa": "szczegółowa, dla trenera",
+    "najwyzejLiczb": "wszystkie",
+    "najwyzejZnakow": "bez limitu",
+    "najwyzejZastrzezen": "wszystkie"
+   }
+  },
+  "pola": [
+   "kontrakt",
+   "poziom",
+   "funkcja",
+   "stan",
+   "obliczenie",
+   "tekst",
+   "liczby[{nr,nazwa,zapis,wartosc,jednostka,zrodlo,podstawa,niepewnosc,przedzial?,okres?,obliczenie}]",
+   "zastrzezenia",
+   "metody (tylko szczegółowa)",
+   "pytanie"
+  ],
+  "liczbyGlowne": {
+   "tempo": [
+    "tempo",
+    "prędkość"
+   ],
+   "czas": [
+    "czas",
+    "tempo"
+   ],
+   "dystans": [
+    "dystans",
+    "dystans w milach"
+   ],
+   "przelicz": [
+    "tempo",
+    "dystans",
+    "prędkość",
+    "tempo na milę",
+    "dystans w milach",
+    "czas okrążenia 400 m"
+   ],
+   "miedzyczasy": [
+    "czas końcowy",
+    "tempo średnie",
+    "liczba odcinków"
+   ],
+   "okrazenia": [
+    "liczba okrążeń",
+    "czas okrążenia",
+    "tempo"
+   ],
+   "na_stadionie": [
+    "liczba okrążeń",
+    "czas okrążenia",
+    "tempo"
+   ],
+   "interwaly_plan": [
+    "czas całego treningu",
+    "czas odcinków",
+    "czas przerw",
+    "dystans odcinków",
+    "liczba powtórzeń"
+   ],
+   "prognoza": [
+    "prognoza*"
+   ],
+   "plan_wykonanie": [
+    "realizacja jednostek",
+    "realizacja dystansu",
+    "jednostki wykonane",
+    "jednostki niewykonane",
+    "dystans wykonany"
+   ],
+   "plan_trenera": [
+    "realizacja jednostek",
+    "realizacja dystansu",
+    "jednostki wykonane",
+    "jednostki niewykonane",
+    "dystans wykonany"
+   ],
+   "statystyki": [
+    "dystans",
+    "biegi",
+    "tempo całkowite",
+    "tempo w ruchu",
+    "czas całkowity"
+   ],
+   "rekordy": [
+    "rekord*"
+   ],
+   "obciazenie": [
+    "obciążenie z 7 dni",
+    "7 dni wobec średniej 4 tygodni",
+    "świeżość",
+    "monotonia (7 dni)"
+   ],
+   "tempo_treningu": [
+    "tempo całkowite",
+    "tempo w ruchu",
+    "postoje"
+   ],
+   "porownaj": [
+    "różnica tempa",
+    "różnica czasu",
+    "tempo: a",
+    "tempo: b"
+   ],
+   "przewyzszenia": [
+    "dystans równoważny po płaskim",
+    "przewyższenie na kilometr",
+    "tempo równoważne po płaskim",
+    "średnie nachylenie"
+   ],
+   "ocena_wykonania": [
+    "realizacja",
+    "różnica",
+    "plan",
+    "wykonano"
+   ],
+   "wyjasnij_jednostke": [
+    "plan: dystans",
+    "jednostki biegowe w tygodniu",
+    "udział w planie tygodnia",
+    "dni od poprzedniej jednostki"
+   ],
+   "dlaczego": [
+    "plan: dystans",
+    "jednostki biegowe w tygodniu",
+    "udział w planie tygodnia",
+    "dni od poprzedniej jednostki",
+    "7 dni wobec średniej 4 tygodni"
+   ],
+   "sprawdz_spojnosc": [
+    "różnica tempa",
+    "tempo z dystansu i czasu",
+    "tempo podane"
+   ],
+   "na_kilometr": [
+    "tempo",
+    "tempo na milę",
+    "czas okrążenia 400 m"
+   ],
+   "do_celu": [
+    "różnica tempa",
+    "różnica czasu",
+    "tempo na cel",
+    "tempo teraz",
+    "różnica na okrążeniu 400 m"
+   ],
+   "porownaj_start": [
+    "różnica czasu",
+    "różnica tempa",
+    "ostatni start: czas",
+    "wynik: czas",
+    "poprzedni start: czas"
+   ],
+   "interwaly_wykonanie": []
+  },
+  "zasady": [
+   "każda liczba w tekście pochodzi z pola zapis liczby narzędzia, z jej przedziału albo z założenia narzędzia; sprawdza to sprawdzSlad",
+   "przedział podaje się jako przedział na każdym poziomie, także w odpowiedzi krótkiej",
+   "prognoza i liczba z umowy dostają w odpowiedzi krótkiej dopisek, że to szacunek",
+   "brak liczby jest nazwany razem z powodem; nie zastępuje go zero ani przybliżenie",
+   "odpowiedź krótka nie zawiera znaków, których nie da się powiedzieć (/, %, ×, −)",
+   "pytanie zwrotne jest na każdym poziomie pytaniem, nie liczbą",
+   "tekst jest szkieletem treści: styl i głos należą do Cloud III, liczby i zastrzeżenia nie"
+  ]
+ },
+ "pakiet": {
+  "kontrakt": "biegamy-pakiet-dla-modelu-v1",
+  "zgody": {
+   "model": "rozmowa z modelem zewnętrznym",
+   "sport": "przekazywanie modelowi danych sportowych z One (plan, dziennik, wyniki)",
+   "zdrowie": "przekazywanie modelowi odczuć i pomiarów regeneracji"
+  },
+  "zakresy": {
+   "pytanie": [
+    "model"
+   ],
+   "sport": [
+    "model",
+    "sport"
+   ],
+   "zdrowie": [
+    "model",
+    "sport",
+    "zdrowie"
+   ]
+  },
+  "instrukcja": "Liczby sportowe podajesz wyłącznie z pola l pakietu narzędzia, dokładnie w zapisie, który tam stoi. Nie liczysz, nie zaokrąglasz i nie szacujesz sam. Pole b to braki: mówisz, że liczby nie ma i dlaczego. Pole q to pytanie do osoby: zadajesz je zamiast odpowiadać; przykłady z pola e nazywasz przykładami. Pola z i n to zastrzeżenia: nie pomijasz ich przy prognozie i przy pytaniu o cel treningu. Prognoza jest szacunkiem, nie obietnicą. Nie oceniasz zdrowia, nie zmieniasz planu i nie zgadujesz zamiaru trenera.",
+  "pola": {
+   "o": "numer obliczenia",
+   "f": "funkcja",
+   "s": "stan",
+   "k": "zakres zgody",
+   "l": "liczby: [nazwa, zapis]",
+   "b": "braki: [nazwa, powód]",
+   "z": "zastrzeżenia",
+   "n": "czego nie wiadomo",
+   "q": "pytanie zwrotne {co, opis, p propozycje, e przykłady}",
+   "r": "obliczenie, od którego liczono",
+   "x": "założenie pytania niezgodne z planem",
+   "j": "jednostka planu [dzień, typ, stan]",
+   "d": "kierunek różnicy"
+  },
+  "zasady": [
+   "model dostaje zapis liczby, nie wartość dokładną: nie ma z czego liczyć na nowo",
+   "wynik o zakresie sport nie trafia do modelu bez zgody sport; odpowiedź układa się wtedy lokalnie (poziomy.mjs)",
+   "historia jest filtrowana przy każdym żądaniu z aktualnymi zgodami, także po cofnięciu zgody",
+   "skrót i epizod dziedziczą najszerszy zakres fragmentów, z których powstały",
+   "fragment bez zakresu nie wychodzi",
+   "wypowiedź modelu z liczbą spoza pakietu jest odrzucana (sprawdzWypowiedz)",
+   "filtr dotyczy tylko tego, co wychodzi do modelu: lokalny dostęp osoby do własnego planu zostaje"
+  ]
+ },
+ "metody": {
+  "kontrakt": "biegamy-metody-sportowe-v1",
+  "metody": {
+   "tempo": {
+    "nazwa": "Tempo, prędkość, czas i dystans",
+    "wzor": "tempo = czas ÷ dystans; prędkość = dystans ÷ czas; czas = dystans × tempo",
+    "zrodla": [
+     {
+      "opis": "definicja wielkości",
+      "pewnosc": "definicja"
+     }
+    ],
+    "zakres": "dowolny dystans od 10 m do 300 km; tempo od 2:00/km do 20:00/km, na odcinku do 400 m od 1:30/km",
+    "ograniczenia": [
+     "zapis jest zaokrąglony do sekundy; obliczenia idą na wartości dokładnej",
+     "granice zakresu tempa są umową modułu chroniącą przed pomyłką w danych"
+    ]
+   },
+   "jednostki": {
+    "nazwa": "Mila, maraton, półmaraton, okrążenie",
+    "wzor": "1 mi = 1609,344 m; maraton 42 195 m; półmaraton 21 097,5 m; okrążenie stadionu 400 m",
+    "zrodla": [
+     {
+      "opis": "międzynarodowe porozumienie o jardzie i funcie z 1959 r.: jard = 0,9144 m, więc 1760 jardów = 1609,344 m",
+      "pewnosc": "źródło wtórne"
+     },
+     {
+      "opis": "World Athletics, opisy konkurencji: maraton 42,195 km, półmaraton 21,0975 km",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "przepisy World Athletics dla bieżni 400 m: pierwszy tor mierzony 0,30 m od krawężnika",
+      "pewnosc": "źródło wtórne"
+     }
+    ],
+    "zakres": "przeliczenia jednostek",
+    "ograniczenia": [
+     "400 m dotyczy pierwszego toru; dalsze tory są dłuższe",
+     "26,2 mili (42 164,8 m) i 13,1 mili (21 082,4 m) to przybliżenia, a nie dystans maratonu i półmaratonu",
+     "One uznaje półmaraton od 21 097 m (pełne metry): 0,5 m poniżej dystansu"
+    ]
+   },
+   "ruch": {
+    "nazwa": "Czas ruchu i czas całkowity",
+    "wzor": "tempo w ruchu = czas ruchu ÷ dystans; postoje = czas całkowity − czas ruchu; tempo okresu = Σ czasu ÷ Σ dystansu",
+    "zrodla": [
+     {
+      "opis": "definicja; reguły doboru podstawy: rodzaje.mjs (One)",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "biegi z dystansem i czasem; tempo w ruchu tylko z biegów z pomiarem czasu ruchu",
+    "ograniczenia": [
+     "czas ruchu zależy od progu autopauzy urządzenia: dwa zegarki dają różne wartości dla tego samego biegu",
+     "bez pomiaru czasu ruchu postoje są nieznane, a nie zerowe",
+     "rekord i wynik startu liczą się zawsze z czasu całkowitego"
+    ]
+   },
+   "przewyzszenia": {
+    "nazwa": "Przewyższenia i dystans równoważny",
+    "wzor": "suma podejść: różnice wysokości od 2 m (plik trasy: od 3 m); dystans równoważny = dystans + 10 × metry w górę",
+    "zrodla": [
+     {
+      "opis": "umowa One (wyscig.mjs, przebieg.mjs): 10 m po płaskim za metr w górę, progi 2 m i 3 m",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "Naismith W.W. (1892), Scottish Mountaineering Club Journal 2(3):136: godzina na 2000 stóp podejścia, czyli 1 m podejścia jak 7,92 m",
+      "pewnosc": "źródło wtórne"
+     },
+     {
+      "opis": "Scarf P. (2007). Route choice in mountain navigation, Naismith's rule, and the equivalence of distance and climb. J Sports Sci 25(6):719–726: rekordy biegów górskich dają 1:8 u mężczyzn i 1:10 u kobiet; bieżnia 1:3,3",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "Minetti A.E. i in. (2002). Energy cost of walking and running at extreme uphill and downhill slopes. J Appl Physiol 93(3):1039–1046: z wielomianu kosztu energii metr podejścia kosztuje tyle co około 6,0 m płaskiego przy nachyleniu 5%, 6,6 m przy 10%, 7,5 m przy 20% i 8,3 m przy 30% (przeliczenie własne modułu z opublikowanego wielomianu)",
+      "pewnosc": "rekord wydawcy"
+     }
+    ],
+    "zakres": "planowanie startu i porównywanie tras; nie pomiar wysiłku",
+    "ograniczenia": [
+     "1:10 jest ostrożniejsze niż reguły z literatury (1:8) i wyraźnie zawyża trud podejść na trasach biegowych o małym nachyleniu",
+     "zbiegi nie są liczone wcale, choć strome zbiegi też spowalniają",
+     "suma podejść zależy od progu wygładzania i od tego, czy wysokość pochodzi z barometru, GPS czy mapy: różnice kilkunastu procent są zwykłe",
+     "nawierzchnia i wysokość nad poziomem morza nie są uwzględnione"
+    ]
+   },
+   "interwaly": {
+    "nazwa": "Odcinki i przerwy",
+    "wzor": "czas odcinków = Σ dystans × tempo; czas przerw = (powtórzenia − 1) × przerwa; całość = odcinki + przerwy + podane przerwy między seriami",
+    "zrodla": [
+     {
+      "opis": "definicja; podział zapisu na odcinki: interwaly.mjs (One)",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "rozpis podany w pytaniu albo zapis z odcinkami",
+    "ograniczenia": [
+     "po ostatnim powtórzeniu nie ma przerwy",
+     "przerwa w metrach truchtu bez tempa nie ma czasu",
+     "przerwa między dwiema seriami musi być podana: moduł jej nie zakłada",
+     "rozgrzewka i schłodzenie wchodzą tylko wtedy, gdy są w rozpisie"
+    ]
+   },
+   "obciazenie": {
+    "nazwa": "Punkty obciążenia",
+    "wzor": "punkty = minuty ruchu × waga rodzaju treningu (regeneracja 1, spokojny 1,5, długi 2,5, progresja 3, tempo 3,5, interwały 4,5, start 5)",
+    "zrodla": [
+     {
+      "opis": "skala BiegaMy (reguly-treningow.mjs)",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "idea iloczynu czasu i intensywności: Foster C. i in. (2001). A new approach to monitoring exercise training. J Strength Cond Res 15(1):109–115 (obciążenie sesji = odczuwany wysiłek × minuty)",
+      "pewnosc": "rekord wydawcy"
+     }
+    ],
+    "zakres": "porównywanie tygodni tej samej osoby",
+    "ograniczenia": [
+     "wagi rodzajów są umową, nie pomiarem: ten sam „bieg spokojny” u dwóch osób to różny wysiłek",
+     "to nie TRIMP z tętna ani obciążenie innych aplikacji: liczb nie wolno z nimi sumować ani porównywać",
+     "trening bez rodzaju albo bez czasu nie ma punktów"
+    ]
+   },
+   "forma": {
+    "nazwa": "Forma, zmęczenie i świeżość",
+    "wzor": "forma: średnia wykładnicza punktów ze stałą 42 dni; zmęczenie: stała 7 dni; świeżość = forma − zmęczenie",
+    "zrodla": [
+     {
+      "opis": "Calvert T.W., Banister E.W., Savage M.V., Bach T. (1976). A systems model of the effects of training on physical performance. IEEE Trans Syst Man Cybern SMC-6(2):94–102",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "Morton R.H., Fitz-Clarke J.R., Banister E.W. (1990). Modeling human performance in running. J Appl Physiol 69(3):1171–1177",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "stałe 42 i 7 dni: praktyka „Performance Manager” (A. Coggan, TrainingPeaks); to wartości umowne, nie zmierzona fizjologia",
+      "pewnosc": "źródło wtórne"
+     },
+     {
+      "opis": "Hellard P. i in. (2006), J Sports Sci: krytyka modelu Banistera, duża niepewność parametrów",
+      "pewnosc": "źródło wtórne"
+     }
+    ],
+    "zakres": "opis trendu obciążenia osoby z co najmniej 42 dniami ciągłej historii",
+    "ograniczenia": [
+     "model nie przewiduje wyniku ani urazu pojedynczej osoby",
+     "stałe czasowe są takie same dla wszystkich, choć u ludzi różnią się kilkukrotnie",
+     "progi opisu świeżości (−30, −10, 5, 15) są umową BiegaMy",
+     "wartości nie są liczone przy ciszy ponad 14 dni, historii krótszej niż 42 dni i brakach w danych"
+    ]
+   },
+   "monotonia": {
+    "nazwa": "Monotonia tygodnia",
+    "wzor": "monotonia = średnia dzienna ÷ odchylenie standardowe dziennych punktów z 7 dni (ograniczona do 4); „strain” = suma × monotonia",
+    "zrodla": [
+     {
+      "opis": "Foster C. (1998). Monitoring training in athletes with reference to overtraining syndrome. Med Sci Sports Exerc 30(7):1164–1168: definicje monotonii i „strain”",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "próg 2,0 jako granica „mało zróżnicowanego tygodnia”",
+      "pewnosc": "niepotwierdzone w źródle"
+     }
+    ],
+    "zakres": "opis zróżnicowania tygodnia",
+    "ograniczenia": [
+     "praca Fostera dotyczyła zespołu przetrenowania i chorób, nie urazów; progi były indywidualne",
+     "próg 2 jest umową: w pracy źródłowej nie znaleziono go jako wartości ogólnej",
+     "przy niemal jednakowych dniach wartość rośnie bez ograniczeń, stąd obcięcie do 4",
+     "One porównuje z progiem wartość zaokrągloną do 0,1 (zgłoszone: SB2-01)"
+    ]
+   },
+   "wzrost": {
+    "nazwa": "Szybki wzrost kilometrów",
+    "wzor": "sygnał, gdy kilometry z 7 dni przekraczają 1,3 × średnia z czterech poprzednich tygodni (przy średniej od 10 km)",
+    "zrodla": [
+     {
+      "opis": "próg 1,3 i podstawa 10 km",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "Gabbett T.J. (2016). The training–injury prevention paradox. Br J Sports Med 50(5):273–280.; progów 0,8–1,3 i 1,5 nie potwierdzono w tekście pracy",
+      "pewnosc": "niepotwierdzone w źródle"
+     },
+     {
+      "opis": "Impellizzeri F.M. i in. (2020). Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform 15:907–913: brak dowodu przyczynowego",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "Buist I. i in. (2008). Am J Sports Med 36(1):33–39: program ze stopniowym wzrostem około 10% tygodniowo nie zmniejszył liczby urazów u początkujących",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "Nielsen R.O. i in. (2014). J Orthop Sports Phys Ther 44(10):739–747: związek szybkiego wzrostu dystansu z urazami zależny od rodzaju urazu, bez jednego progu",
+      "pewnosc": "rekord wydawcy"
+     }
+    ],
+    "zakres": "opis zmiany objętości",
+    "ograniczenia": [
+     "to nie jest próg bezpieczeństwa: badania nie dają progu, który przewiduje uraz u pojedynczej osoby",
+     "sygnał nie pojawia się, gdy w którymś z czterech tygodni nie było biegu"
+    ]
+   },
+   "prognoza": {
+    "nazwa": "Prognoza wyniku",
+    "wzor": "T₂ = T₁ × (D₂ ÷ D₁)^k; przedział dla k = 1,06 i k = 1,091 (dystans do 2,2 raza inny) albo k = 1,15 (do 5 razy)",
+    "zrodla": [
+     {
+      "opis": "Riegel P.S. (1981). Athletic records and human endurance. American Scientist 69(3):285–290. PMID 7235349: prawo potęgowe dopasowane do rekordów świata, zakres 3,5–230 minut",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "wykładnik 1,06: wartość spopularyzowana; w pracy z 1981 r. dopasowanie dla mężczyzn światowej klasy to około 1,077",
+      "pewnosc": "niepotwierdzone w źródle"
+     },
+     {
+      "opis": "Vickers A.J., Vertosick E.A. (2016). An empirical study of race times in recreational endurance runners. BMC Sports Sci Med Rehabil 8:26. doi:10.1186/s13102-016-0052-y: wzór trafny do półmaratonu, a w maratonie u połowy biegaczy rekreacyjnych daje czas o co najmniej 10 minut za szybki",
+      "pewnosc": "rekord wydawcy"
+     },
+     {
+      "opis": "górny wykładnik 1,091 (mediana z wyników BiegaMy) i 1,15 (reguła dawnej aplikacji dla dalekiej ekstrapolacji)",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "wynik z pełnego wysiłku, świeży (do 183 dni), z płaskiej trasy, czas od około 3,5 do 230 minut",
+    "ograniczenia": [
+     "prognoza jest przedziałem i szacunkiem, nigdy obietnicą wyniku",
+     "zakłada trening dopasowany do dystansu docelowego, płaską trasę i dobrą pogodę",
+     "w maratonie u biegaczy rekreacyjnych wzór zwykle zawyża możliwości",
+     "prognoza maratonu dłuższego niż 3 h 50 min wychodzi poza zakres pracy Riegela",
+     "wynik z treningu albo z trasy z podejściami daje prognozę zaniżoną; wynik z trasy górskiej (od 30 m podejść na km) nie jest podstawą"
+    ]
+   },
+   "rekordy": {
+    "nazwa": "Rekordy",
+    "wzor": "najkrótszy czas całego biegu na dystansie pełnym w całych metrach albo do 2% dłuższym",
+    "zrodla": [
+     {
+      "opis": "reguła One (rekordy.mjs)",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "cały bieg z dystansem i czasem całkowitym",
+    "ograniczenia": [
+     "najszybszy fragment dłuższego biegu nie jest tu rekordem",
+     "czas pochodzi z zapisu, nie z oficjalnego wyniku",
+     "dystans z GPS bywa o 1–2% inny niż atestowana trasa",
+     "bieżnia, World i starty treningowe nie wchodzą"
+    ]
+   },
+   "realizacja": {
+    "nazwa": "Realizacja planu",
+    "wzor": "realizacja jednostek = wykonane ÷ minione; realizacja dystansu = metry wykonane ÷ metry zaplanowane; klasy: częściowo do 70% włącznie, ponad plan od 130%",
+    "zrodla": [
+     {
+      "opis": "reguły One (wykonanie.mjs, rodzaje.mjs) i ocena z wartości dokładnych (ocena.mjs)",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "jednostki planu, które minęły",
+    "ograniczenia": [
+     "progi 70% i 130% są umową",
+     "realizacja nie mówi, czy trening był dobrze dobrany ani czy trener jest zadowolony: zamiaru autora planu One nie przechowuje",
+     "One porównuje z progami procent zaokrąglony do 0,1 (zgłoszone: XIX-02)"
+    ]
+   },
+   "dryf": {
+    "nazwa": "Dryf tętna i efektywność tlenowa",
+    "wzor": "efektywność = prędkość ÷ tętno; dryf = spadek tego stosunku między połowami biegu",
+    "zrodla": [
+     {
+      "opis": "praktyka trenerska (J. Friel, TrainingPeaks: „decoupling”, granica około 5%); autorzy sami zaznaczają brak twardej podstawy badawczej progów",
+      "pewnosc": "źródło wtórne"
+     },
+     {
+      "opis": "Smyth B. i in. (2022). Sports Med 52(9):2283–2295: w dużej próbie maratończyków mały dryf szedł w parze z lepszym wynikiem (inna definicja niż w module)",
+      "pewnosc": "rekord wydawcy"
+     }
+    ],
+    "zakres": "biegi ciągłe od 20 minut, w podobnych warunkach",
+    "ograniczenia": [
+     "zależy od temperatury, nawodnienia, terenu, kofeiny i błędu czujnika",
+     "granica 5% jest umową trenerską",
+     "moduł nie mierzy zużycia tlenu: to nie jest ekonomia biegu w sensie laboratoryjnym"
+    ]
+   },
+   "stanWiedzy": {
+    "nazwa": "Stan wiedzy o zawodniku",
+    "wzor": "obszar jest dostępny, częściowy (z pokryciem) albo go brak (z powodem)",
+    "zrodla": [
+     {
+      "opis": "reguły modułu (stan-wiedzy.mjs) na stanach One",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "wybór narzędzi i treść odmowy",
+    "ograniczenia": [
+     "brak pomiaru nie jest zerem",
+     "moduł nie ocenia jakości czujnika ani śladu GPS"
+    ]
+   }
+  },
+  "funkcje": {
+   "tempo": [
+    "tempo"
+   ],
+   "czas": [
+    "tempo"
+   ],
+   "dystans": [
+    "tempo"
+   ],
+   "przelicz": [
+    "tempo",
+    "jednostki"
+   ],
+   "miedzyczasy": [
+    "tempo"
+   ],
+   "okrazenia": [
+    "tempo",
+    "jednostki"
+   ],
+   "interwaly_plan": [
+    "interwaly"
+   ],
+   "interwaly_wykonanie": [
+    "interwaly"
+   ],
+   "prognoza": [
+    "prognoza"
+   ],
+   "plan_wykonanie": [
+    "realizacja"
+   ],
+   "statystyki": [
+    "ruch",
+    "obciazenie"
+   ],
+   "rekordy": [
+    "rekordy"
+   ],
+   "obciazenie": [
+    "obciazenie",
+    "forma",
+    "monotonia"
+   ],
+   "tempo_treningu": [
+    "ruch"
+   ],
+   "porownaj": [
+    "tempo"
+   ],
+   "przewyzszenia": [
+    "przewyzszenia"
+   ],
+   "ocena_wykonania": [
+    "realizacja"
+   ],
+   "wyjasnij_jednostke": [
+    "realizacja",
+    "obciazenie"
+   ],
+   "sprawdz_spojnosc": [
+    "tempo"
+   ],
+   "na_kilometr": [
+    "tempo"
+   ],
+   "na_stadionie": [
+    "tempo",
+    "jednostki"
+   ],
+   "co_gdyby": [
+    "tempo"
+   ],
+   "do_celu": [
+    "tempo"
+   ],
+   "porownaj_start": [
+    "rekordy"
+   ],
+   "plan_trenera": [
+    "realizacja"
+   ],
+   "dlaczego": [
+    "realizacja",
+    "obciazenie"
+   ]
+  },
+  "zasady": [
+   "prognoza i model formy są szacunkami: odpowiedź podaje je jako przedział albo opis trendu, nigdy jako pewny wynik",
+   "żadna metoda nie jest diagnozą, oceną zdrowia ani oceną ryzyka urazu",
+   "progi oznaczone jako umowa BiegaMy są decyzją produktu i mogą się zmienić bez zmiany wzoru"
+  ]
+ },
+ "stanWiedzy": {
+  "kontrakt": "biegamy-stan-wiedzy-v1",
+  "stany": {
+   "dostępne": "pomiar albo fakt jest dla wszystkich biegów, których dotyczy",
+   "częściowe": "jest dla części biegów; pokrycie mówi, dla jakiej",
+   "brak": "nie ma go wcale; powód mówi dlaczego"
+  },
+  "wymaga": {
+   "biegi": [
+    "statystyki",
+    "tempo_treningu"
+   ],
+   "tempo w ruchu": [],
+   "forma": [
+    "obciazenie"
+   ],
+   "rekordy": [
+    "rekordy"
+   ],
+   "prognoza": [
+    "prognoza"
+   ],
+   "plan": [
+    "plan_wykonanie",
+    "ocena_wykonania",
+    "wyjasnij_jednostke"
+   ],
+   "plan trenera": [
+    "plan_trenera"
+   ],
+   "odcinki": [
+    "interwaly_wykonanie"
+   ],
+   "starty": [
+    "porownaj_start"
+   ]
+  },
+  "profile": [
+   {
+    "klucz": "poczatkujaca",
+    "nazwa": "Osoba rozpoczynająca bieganie",
+    "opis": "Cztery tygodnie biegania, trzy krótkie biegi w tygodniu, zegarek z GPS bez tętna, bez planu i bez startów.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "rodzaj treningu",
+      "rekordy",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "prognoza",
+       0.167
+      ]
+     ],
+     "brak": [
+      [
+       "tętno",
+       "zapis bez czujnika tętna"
+      ],
+      [
+       "przewyższenia",
+       "zapis bez wysokości"
+      ],
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "forma",
+       "ciągła historia treningów jest krótsza niż 42 dni"
+      ],
+      [
+       "starty",
+       "w dzienniku nie ma biegu oznaczonego jako start"
+      ],
+      [
+       "plan",
+       "osoba nie ma planu w One"
+      ],
+      [
+       "plan trenera",
+       "osoba nie ma planu w One"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "powrot",
+    "nazwa": "Biegacz wracający po przerwie",
+    "opis": "Regularne bieganie od marca do sierpnia, dwanaście tygodni bez treningu, od czterech tygodni powrót na połowie objętości. Wynik na 10 km z maja.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "tętno",
+      "rodzaj treningu",
+      "starty",
+      "rekordy",
+      "plan",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "przewyższenia",
+       0.991
+      ],
+      [
+       "prognoza",
+       0.667
+      ]
+     ],
+     "brak": [
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "forma",
+       "ciągła historia treningów jest krótsza niż 42 dni"
+      ],
+      [
+       "plan trenera",
+       "plan ułożyła sama osoba: nie jest to plan trenera"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "rekreacyjny",
+    "nazwa": "Zawodnik rekreacyjny",
+    "opis": "Trzy biegi w tygodniu od kwietnia, tętno z opaski, własny plan, jeden start na 5 km w październiku.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "tętno",
+      "rodzaj treningu",
+      "forma",
+      "starty",
+      "rekordy",
+      "plan",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "przewyższenia",
+       0.989
+      ],
+      [
+       "prognoza",
+       0.5
+      ]
+     ],
+     "brak": [
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "plan trenera",
+       "plan ułożyła sama osoba: nie jest to plan trenera"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "ambitny",
+    "nazwa": "Zawodnik ambitny",
+    "opis": "Sześć treningów w tygodniu według planu trenera, interwały we wtorki z zapisanymi odcinkami, starty na 10 km i w półmaratonie.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "tętno",
+      "rodzaj treningu",
+      "odcinki",
+      "forma",
+      "starty",
+      "rekordy",
+      "plan",
+      "plan trenera",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "przewyższenia",
+       0.987
+      ],
+      [
+       "prognoza",
+       0.833
+      ]
+     ],
+     "brak": [
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "maratonka",
+    "nazwa": "Maratonka",
+    "opis": "Pięć treningów w tygodniu według planu trenera, długie biegi do 30 km, półmaraton w czerwcu i maraton we wrześniu.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "tętno",
+      "rodzaj treningu",
+      "forma",
+      "starty",
+      "rekordy",
+      "plan",
+      "plan trenera",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "przewyższenia",
+       0.991
+      ],
+      [
+       "prognoza",
+       0.5
+      ]
+     ],
+     "brak": [
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "gorski",
+    "nazwa": "Biegacz górski",
+    "opis": "Cztery treningi w tygodniu w terenie, około 70 m podejść na kilometr, start górski na 23 km z przewyższeniem 1350 m. Żadnego wyniku z płaskiej trasy.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "tętno",
+      "przewyższenia",
+      "rodzaj treningu",
+      "forma",
+      "starty",
+      "rekordy",
+      "plan",
+      "urządzenia"
+     ],
+     "czesciowo": [],
+     "brak": [
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "prognoza",
+       "brak wyniku z ostatnich 183 dni na dystansie do 5 razy krótszym albo dłuższym; wyniki z tras górskich (od 30 m podejść na kilometr) nie są podstawą prognozy na płaską trasę"
+      ],
+      [
+       "plan trenera",
+       "plan ułożyła sama osoba: nie jest to plan trenera"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "stadion",
+    "nazwa": "Zawodnik startujący na stadionie",
+    "opis": "Pięć treningów w tygodniu według planu trenera, powtórzenia po 200 m na stadionie, starty na 800 m, 1500 m i 3000 m. Żadnego wyniku na 5 km i dłużej.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "tętno",
+      "przewyższenia",
+      "rodzaj treningu",
+      "odcinki",
+      "forma",
+      "starty",
+      "rekordy",
+      "plan",
+      "plan trenera",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "prognoza",
+       0.333
+      ]
+     ],
+     "brak": [
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "nieregularny",
+    "nazwa": "Osoba z bardzo nieregularnymi treningami",
+    "opis": "Biega od kwietnia, kiedy może: średnio raz w tygodniu, z przerwami po kilka tygodni. Ostatni bieg 16 dni temu. Bez planu i bez startów.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "rodzaj treningu",
+      "rekordy",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "prognoza",
+       0.5
+      ]
+     ],
+     "brak": [
+      [
+       "tętno",
+       "zapis bez czujnika tętna"
+      ],
+      [
+       "przewyższenia",
+       "zapis bez wysokości"
+      ],
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "forma",
+       "od ostatniego treningu minęło ponad 14 dni"
+      ],
+      [
+       "starty",
+       "w dzienniku nie ma biegu oznaczonego jako start"
+      ],
+      [
+       "plan",
+       "osoba nie ma planu w One"
+      ],
+      [
+       "plan trenera",
+       "osoba nie ma planu w One"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "urzadzenia",
+    "nazwa": "Zawodnik korzystający z kilku urządzeń",
+    "opis": "Cztery biegi w tygodniu zapisywane zegarkiem; od dziesięciu tygodni ten sam bieg zapisuje też telefon. Połowa par jest rozstrzygnięta, połowa czeka.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "dystans",
+      "tempo całkowite",
+      "tempo w ruchu",
+      "postoje",
+      "tętno",
+      "rodzaj treningu",
+      "forma",
+      "starty",
+      "rekordy",
+      "plan",
+      "urządzenia"
+     ],
+     "czesciowo": [
+      [
+       "przewyższenia",
+       0.99
+      ],
+      [
+       "prognoza",
+       0.5
+      ]
+     ],
+     "brak": [
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "plan trenera",
+       "plan ułożyła sama osoba: nie jest to plan trenera"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ],
+      [
+       "wpisy ręczne",
+       "wszystkie biegi pochodzą z urządzenia: nie ma wpisów ręcznych"
+      ]
+     ]
+    }
+   },
+   {
+    "klucz": "bezZegarka",
+    "nazwa": "Osoba bez zegarka",
+    "opis": "Trzy biegi w tygodniu wpisywane ręcznie: dystans z mapy zaokrąglony do pół kilometra, czas do minuty, co szósty wpis bez dystansu. Bez czasu ruchu, tętna i przewyższeń.",
+    "skrot": {
+     "jest": [
+      "biegi",
+      "rodzaj treningu",
+      "forma",
+      "starty",
+      "rekordy",
+      "plan",
+      "urządzenia",
+      "wpisy ręczne"
+     ],
+     "czesciowo": [
+      [
+       "dystans",
+       0.841
+      ],
+      [
+       "tempo całkowite",
+       0.841
+      ],
+      [
+       "prognoza",
+       0.5
+      ]
+     ],
+     "brak": [
+      [
+       "tempo w ruchu",
+       "bieg bez pomiaru czasu ruchu ma tylko tempo z czasu całkowitego"
+      ],
+      [
+       "postoje",
+       "bez pomiaru czasu ruchu postoje są nieznane, a nie zerowe"
+      ],
+      [
+       "tętno",
+       "zapis bez czujnika tętna"
+      ],
+      [
+       "przewyższenia",
+       "zapis bez wysokości"
+      ],
+      [
+       "odcinki",
+       "żaden trening nie ma zapisanych odcinków"
+      ],
+      [
+       "plan trenera",
+       "plan ułożyła sama osoba: nie jest to plan trenera"
+      ],
+      [
+       "cel jednostki",
+       "One nie przechowuje uzasadnienia jednostki: zamiar autora planu jest nieznany"
+      ]
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,1330 @@
+{
+ "opis": "Niezależne oczekiwania rozmowy wieloturowej i profili (Sports Brain II). Tolerancja 0,002 w jednostce liczby.",
+ "rozmowa": [
+  {
+   "id": "RZ01",
+   "nazwa": "na kilometr po 10 km w 46:36",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "na_kilometr",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 279.6,
+    "tempo na milę": 449.9725824
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ02",
+   "nazwa": "na stadionie po 10 km w 46:36",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "liczba okrążeń": 25.0,
+    "czas okrążenia": 111.84,
+    "czas całości": 2796.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ03",
+   "nazwa": "wolniej o 10 s/km",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "wolniej",
+      "o": {
+       "wartosc": 10
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "czas": 2896.0,
+    "tempo": 289.6
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ04",
+   "nazwa": "szybciej o 5 s/km",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "szybciej",
+      "o": {
+       "wartosc": 5
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "czas": 2746.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ05",
+   "nazwa": "wolniej o 3 procent",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "wolniej",
+      "o": {
+       "procent": 3
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 287.988,
+    "czas": 2879.88
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ06",
+   "nazwa": "„trochę wolniej”: pytanie i trzy przykłady",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "wolniej",
+      "slowo": "trochę"
+     }
+    ]
+   ],
+   "oczekiwane": {},
+   "stan": "dopytaj",
+   "co": "o ile",
+   "przyklady": [
+    2846.0,
+    2896.0,
+    2946.0
+   ]
+  },
+  {
+   "id": "RZ07",
+   "nazwa": "do celu 45:00 na tym samym dystansie",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "do_celu",
+     {
+      "cel": {
+       "czas": {
+        "zapis": "45:00"
+       }
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "tempo na cel": 270.0,
+    "różnica tempa": 9.6,
+    "różnica czasu": 96.0,
+    "różnica w procentach": 3.4334763948497855,
+    "różnica na okrążeniu 400 m": 3.84
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ08",
+   "nazwa": "cel na innym dystansie: tylko tempo",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "do_celu",
+     {
+      "cel": {
+       "dystans": {
+        "nazwa": "półmaraton"
+       },
+       "czas": {
+        "zapis": "1:40:00"
+       }
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "tempo na cel": 284.3938855314611,
+    "różnica tempa": -4.793885531461074
+   },
+   "stan": null,
+   "brak": [
+    "różnica czasu"
+   ]
+  },
+  {
+   "id": "RZ09",
+   "nazwa": "korekta czasu, potem stadion liczy od poprawionego",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "popraw",
+     {
+      "zmiany": {
+       "czas": {
+        "zapis": "47:40"
+       }
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "czas okrążenia": 114.4,
+    "czas całości": 2860.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ10",
+   "nazwa": "po wariancie stadion liczy od wyniku, nie od wariantu",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "wolniej",
+      "o": {
+       "wartosc": 10
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "czas okrążenia": 111.84
+   },
+   "stan": null,
+   "odniesienie": "o1"
+  },
+  {
+   "id": "RZ11",
+   "nazwa": "interwały: tempo odcinków na kilometr",
+   "kroki": [
+    [
+     "interwaly_plan",
+     {
+      "odcinki": [
+       {
+        "powtorzenia": 6,
+        "dystans": {
+         "wartosc": 800,
+         "jednostka": "m"
+        },
+        "tempo": {
+         "zapis": "3:20",
+         "jednostka": "min/km"
+        },
+        "przerwaCzas": {
+         "sekundy": 120
+        }
+       }
+      ]
+     }
+    ],
+    [
+     "na_kilometr",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 200.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ12",
+   "nazwa": "interwały: czas okrążenia bez liczby okrążeń",
+   "kroki": [
+    [
+     "interwaly_plan",
+     {
+      "odcinki": [
+       {
+        "powtorzenia": 6,
+        "dystans": {
+         "wartosc": 800,
+         "jednostka": "m"
+        },
+        "tempo": {
+         "zapis": "3:20",
+         "jednostka": "min/km"
+        },
+        "przerwaCzas": {
+         "sekundy": 120
+        }
+       }
+      ]
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "czas okrążenia": 80.0
+   },
+   "stan": null,
+   "brak": [
+    "liczba okrążeń"
+   ]
+  },
+  {
+   "id": "RZ13",
+   "nazwa": "półmaraton na stadionie",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "nazwa": "półmaraton"
+      },
+      "czas": {
+       "zapis": "1:45:30"
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "liczba okrążeń": 52.74375,
+    "czas okrążenia": 120.01421969427658
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ14",
+   "nazwa": "pięć mil: tempo na kilometr",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 5,
+       "jednostka": "mi"
+      },
+      "czas": {
+       "zapis": "40:00"
+      }
+     }
+    ],
+    [
+     "na_kilometr",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 298.2581722739203,
+    "tempo na milę": 480.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ15",
+   "nazwa": "pięć mil na stadionie",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 5,
+       "jednostka": "mi"
+      },
+      "czas": {
+       "zapis": "40:00"
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "liczba okrążeń": 20.1168
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ16",
+   "nazwa": "czas z tempa, potem stadion",
+   "kroki": [
+    [
+     "czas",
+     {
+      "dystans": {
+       "wartosc": 5,
+       "jednostka": "km"
+      },
+      "tempo": {
+       "zapis": "4:30",
+       "jednostka": "min/km"
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "liczba okrążeń": 12.5,
+    "czas okrążenia": 108.0,
+    "czas całości": 1350.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ17",
+   "nazwa": "okrążenie 200 m (hala)",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {
+      "okrazenie": 200
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "liczba okrążeń": 50.0,
+    "czas okrążenia": 55.92
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ18",
+   "nazwa": "odwołanie do obliczenia, które wypadło z rejestru",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:30"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:31"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:32"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:33"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:34"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:35"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:37"
+      }
+     }
+    ],
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:38"
+      }
+     }
+    ],
+    [
+     "na_kilometr",
+     {
+      "obliczenie": "o1"
+     }
+    ]
+   ],
+   "oczekiwane": {},
+   "stan": "dopytaj",
+   "co": "brak obliczenia"
+  },
+  {
+   "id": "RZ19",
+   "nazwa": "pusty rejestr",
+   "kroki": [
+    [
+     "na_kilometr",
+     {}
+    ]
+   ],
+   "oczekiwane": {},
+   "stan": "dopytaj",
+   "co": "brak obliczenia"
+  },
+  {
+   "id": "RZ20",
+   "nazwa": "korekta okresu w obliczeniu bez okresu",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "popraw",
+     {
+      "okres": {
+       "od": "2026-12-07",
+       "do": "2026-12-13"
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {},
+   "stan": "dopytaj",
+   "co": "brak okresu"
+  },
+  {
+   "id": "RZ21",
+   "nazwa": "numer poprawionego obliczenia prowadzi do następcy",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "popraw",
+     {
+      "zmiany": {
+       "czas": {
+        "zapis": "47:40"
+       }
+      }
+     }
+    ],
+    [
+     "na_kilometr",
+     {
+      "obliczenie": "o1"
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 286.0
+   },
+   "stan": null,
+   "odniesienie": "o2",
+   "uwaga": "poprawione"
+  },
+  {
+   "id": "RZ22",
+   "nazwa": "„co muszę poprawić” bez celu",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "do_celu",
+     {}
+    ]
+   ],
+   "oczekiwane": {},
+   "stan": "dopytaj",
+   "co": "względem czego"
+  },
+  {
+   "id": "RZ23",
+   "nazwa": "cel lepszy od wyniku o sekundę",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "do_celu",
+     {
+      "cel": {
+       "czas": {
+        "zapis": "46:35"
+       }
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "różnica czasu": 1.0,
+    "różnica tempa": 0.1
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ24",
+   "nazwa": "wynik lepszy od celu",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "do_celu",
+     {
+      "cel": {
+       "czas": {
+        "zapis": "48:00"
+       }
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "różnica czasu": 84.0,
+    "różnica tempa": -8.4
+   },
+   "stan": null,
+   "kierunek": "wynik jest lepszy od celu"
+  },
+  {
+   "id": "RZ25",
+   "nazwa": "korekta dystansu: 10 km miało być 10 mil",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "popraw",
+     {
+      "zmiany": {
+       "dystans": {
+        "wartosc": 10,
+        "jednostka": "mi"
+       }
+      }
+     }
+    ],
+    [
+     "na_kilometr",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 173.73538534955858
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ26",
+   "nazwa": "dwie korekty z rzędu",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "popraw",
+     {
+      "zmiany": {
+       "czas": {
+        "zapis": "47:40"
+       }
+      }
+     }
+    ],
+    [
+     "popraw",
+     {
+      "zmiany": {
+       "czas": {
+        "zapis": "47:04"
+       }
+      }
+     }
+    ],
+    [
+     "na_kilometr",
+     {
+      "obliczenie": "o1"
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 282.4
+   },
+   "stan": null,
+   "odniesienie": "o3"
+  },
+  {
+   "id": "RZ27",
+   "nazwa": "wariant od wariantu jest liczony od wyniku",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "wolniej",
+      "o": {
+       "wartosc": 10
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "wolniej",
+      "o": {
+       "wartosc": 10
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "czas": 2896.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ28",
+   "nazwa": "sprint 100 m w 12,5 s na kilometr",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 100,
+       "jednostka": "m"
+      },
+      "czas": {
+       "sekundy": 12.5
+      }
+     }
+    ],
+    [
+     "na_kilometr",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 125.0
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ29",
+   "nazwa": "maraton 3:30:00 na stadionie",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "nazwa": "maraton"
+      },
+      "czas": {
+       "zapis": "3:30:00"
+      }
+     }
+    ],
+    [
+     "na_stadionie",
+     {}
+    ]
+   ],
+   "oczekiwane": {
+    "liczba okrążeń": 105.4875,
+    "czas okrążenia": 119.44543192321365
+   },
+   "stan": null
+  },
+  {
+   "id": "RZ30",
+   "nazwa": "wariant procentowy szybciej o 2,5%",
+   "kroki": [
+    [
+     "tempo",
+     {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     }
+    ],
+    [
+     "co_gdyby",
+     {
+      "kierunek": "szybciej",
+      "o": {
+       "procent": 2.5
+      }
+     }
+    ]
+   ],
+   "oczekiwane": {
+    "tempo": 272.61
+   },
+   "stan": null
+  }
+ ],
+ "profile": [
+  {
+   "klucz": "poczatkujaca",
+   "biegi": 12,
+   "zDystansem": 12,
+   "zRuchem": 12,
+   "zTetnem": 0,
+   "zPodejsciami": 0,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 3,
+    "metry": 9059,
+    "sekundy": 4114
+   },
+   "dniOdOstatniego": 1,
+   "starty": 0,
+   "paraStartow": null,
+   "jednostkiMinione": 0,
+   "jednostkiTrenera": 0,
+   "jednostkiWlasne": 0
+  },
+  {
+   "klucz": "powrot",
+   "biegi": 108,
+   "zDystansem": 108,
+   "zRuchem": 108,
+   "zTetnem": 108,
+   "zPodejsciami": 107,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 4,
+    "metry": 24563,
+    "sekundy": 8088
+   },
+   "dniOdOstatniego": 2,
+   "starty": 1,
+   "paraStartow": null,
+   "jednostkiMinione": 120,
+   "jednostkiTrenera": 0,
+   "jednostkiWlasne": 120
+  },
+  {
+   "klucz": "rekreacyjny",
+   "biegi": 95,
+   "zDystansem": 95,
+   "zRuchem": 95,
+   "zTetnem": 95,
+   "zPodejsciami": 94,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 3,
+    "metry": 23989,
+    "sekundy": 9158
+   },
+   "dniOdOstatniego": 3,
+   "starty": 1,
+   "paraStartow": null,
+   "jednostkiMinione": 107,
+   "jednostkiTrenera": 0,
+   "jednostkiWlasne": 107
+  },
+  {
+   "klucz": "ambitny",
+   "biegi": 233,
+   "zDystansem": 233,
+   "zRuchem": 233,
+   "zTetnem": 233,
+   "zPodejsciami": 230,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 6,
+    "metry": 72441,
+    "sekundy": 21555
+   },
+   "dniOdOstatniego": 2,
+   "starty": 3,
+   "paraStartow": {
+    "roznicaCzasu": -45,
+    "roznicaTempa": -4.48207171314741,
+    "dni": 203
+   },
+   "jednostkiMinione": 249,
+   "jednostkiTrenera": 249,
+   "jednostkiWlasne": 0
+  },
+  {
+   "klucz": "maratonka",
+   "biegi": 211,
+   "zDystansem": 211,
+   "zRuchem": 211,
+   "zTetnem": 211,
+   "zPodejsciami": 209,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 5,
+    "metry": 70633,
+    "sekundy": 23134
+   },
+   "dniOdOstatniego": 1,
+   "starty": 2,
+   "paraStartow": null,
+   "jednostkiMinione": 228,
+   "jednostkiTrenera": 228,
+   "jednostkiWlasne": 0
+  },
+  {
+   "klucz": "gorski",
+   "biegi": 152,
+   "zDystansem": 152,
+   "zRuchem": 152,
+   "zTetnem": 152,
+   "zPodejsciami": 152,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 4,
+    "metry": 48875,
+    "sekundy": 20052
+   },
+   "dniOdOstatniego": 1,
+   "starty": 1,
+   "paraStartow": null,
+   "jednostkiMinione": 167,
+   "jednostkiTrenera": 0,
+   "jednostkiWlasne": 167
+  },
+  {
+   "klucz": "stadion",
+   "biegi": 196,
+   "zDystansem": 196,
+   "zRuchem": 196,
+   "zTetnem": 196,
+   "zPodejsciami": 196,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 5,
+    "metry": 39473,
+    "sekundy": 11733
+   },
+   "dniOdOstatniego": 2,
+   "starty": 3,
+   "paraStartow": null,
+   "jednostkiMinione": 210,
+   "jednostkiTrenera": 210,
+   "jednostkiWlasne": 0
+  },
+  {
+   "klucz": "nieregularny",
+   "biegi": 32,
+   "zDystansem": 32,
+   "zRuchem": 32,
+   "zTetnem": 0,
+   "zPodejsciami": 0,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 0,
+    "metry": 0,
+    "sekundy": 0
+   },
+   "dniOdOstatniego": 17,
+   "starty": 0,
+   "paraStartow": null,
+   "jednostkiMinione": 0,
+   "jednostkiTrenera": 0,
+   "jednostkiWlasne": 0
+  },
+  {
+   "klucz": "urzadzenia",
+   "biegi": 102,
+   "zDystansem": 102,
+   "zRuchem": 102,
+   "zTetnem": 102,
+   "zPodejsciami": 101,
+   "duplikatyOznaczone": 16,
+   "duplikatyWykryte": 16,
+   "dostawcy": [
+    "biegamy",
+    "telefon"
+   ],
+   "reczne": 0,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 3,
+    "metry": 25152,
+    "sekundy": 7830
+   },
+   "dniOdOstatniego": 2,
+   "starty": 1,
+   "paraStartow": null,
+   "jednostkiMinione": 115,
+   "jednostkiTrenera": 0,
+   "jednostkiWlasne": 115
+  },
+  {
+   "klucz": "bezZegarka",
+   "biegi": 88,
+   "zDystansem": 74,
+   "zRuchem": 0,
+   "zTetnem": 0,
+   "zPodejsciami": 0,
+   "duplikatyOznaczone": 0,
+   "duplikatyWykryte": 0,
+   "dostawcy": [
+    "biegamy"
+   ],
+   "reczne": 88,
+   "poprzedniTydzien": {
+    "od": "2026-12-07",
+    "do": "2026-12-13",
+    "biegi": 3,
+    "metry": 11500,
+    "sekundy": 4680
+   },
+   "dniOdOstatniego": 2,
+   "starty": 1,
+   "paraStartow": null,
+   "jednostkiMinione": 98,
+   "jednostkiTrenera": 0,
+   "jednostkiWlasne": 98
+  }
+ ]
+}

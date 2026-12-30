@@ -7,7 +7,7 @@
 import {wywolaj,dopowiedz,L,pusta,watekZ,metryZ,sekundyZ,KONTRAKT_WATKU,FUNKCJE} from './kalkulator.mjs'
 import {aktywne,srodowisko,dodaj,dni} from './dziennik.mjs'
 import {granice} from './statystyki.mjs'
-import {metryTreningu,czasTreningu} from '../rodzaje.mjs'
+import {metryTreningu,czasTreningu,zPlanu} from '../rodzaje.mjs'
 import {OKRAZENIE,czasSlowem,dystansSlowem,portWzorcowy} from './jednostki.mjs'
 import {odpowiedzTekstem} from './one-button.mjs'
 export const KONTRAKT_ROZMOWY='biegamy-rozmowa-sportowa-v1',KONTRAKT_REJESTRU='biegamy-rejestr-obliczen-v1',POJEMNOSC=8
@@ -74,7 +74,8 @@ export function okresZeSlow(tekst,dzis){
 
 // ── Narzędzia ──
 const PROPOZYCJE_TEMPA=[5,10,15]
-const SPOKOJNE=new Set(['Spokojny bieg','Spokojny','Regeneracja','Dzień wolny'])
+// Tylko rodzaje, których nazwa rozstrzyga. Bieg długi, fartlek i trening mieszany nie są ani „spokojne”, ani „mocne”: narzędzie tego nie ocenia.
+const SPOKOJNE=new Set(['Spokojny','Regeneracja','Dzień wolny']),MOCNE=new Set(['Tempo','Interwały','Rytmy','Podbiegi','Progresja','Start'])
 const KOD={
   // „A ile to wychodzi na kilometr?”: tempo z dokładnych liczb wskazanego obliczenia. Dla interwałów to tempo odcinków, bez przerw.
   na_kilometr(a,{rejestr,port}){
@@ -95,7 +96,7 @@ const KOD={
       return odniesienie({...r,funkcja:'na_stadionie',liczby:[L('czas okrążenia',t,'s','tempo × długość okrążenia ('+okr+' m)'),...r.liczby.filter(l=>l.nazwa==='tempo')],zalozenia:[tor,w.odcinki?'czas okrążenia dotyczy tempa odcinków; liczba okrążeń zależy od rozpisu':'obliczenie nie ma dystansu: jest czas okrążenia, liczby okrążeń nie ma']},e,s.uwagi)
     }
     const r=wywolaj('okrazenia',{dystans:{wartosc:w.metry,jednostka:'m'},...(w.sekundy!==null?{czas:{sekundy:w.sekundy}}:{tempo:{wartosc:w.tempo,jednostka:'s/km'}}),...(a.okrazenie?{okrazenie:a.okrazenie}:{})},{port})
-    return odniesienie({...r,funkcja:'na_stadionie',zalozenia:[...r.zalozenia,tor]},e,s.uwagi)
+    return odniesienie({...r,funkcja:'na_stadionie',zalozenia:[...r.zalozenia,tor]},e,[...s.uwagi,...(e.funkcja==='statystyki'?['obliczenie '+e.id+' to suma okresu: okrążenia dotyczą całego dystansu okresu, nie jednego biegu']:[])])
   },
   // „A gdybym pobiegł trochę wolniej?”: wariant liczony od wyniku. „Trochę” nie jest liczbą: wynikiem jest pytanie, a obok niego trzy policzone
   // przykłady, żeby model mógł pokazać skalę, nie udając, że zna zamiar osoby.
@@ -107,15 +108,21 @@ const KOD={
     const zmiana=o&&typeof o==='object'?(typeof o.procent==='number'?{oProcent:plus*Math.abs(o.procent)}:typeof o.wartosc==='number'?{[pole]:plus*Math.abs(o.wartosc)}:null):null
     if(!zmiana){
       const przyklady=wielkosc==='tempo'?PROPOZYCJE_TEMPA.map(x=>{const w=licz({oSekundNaKm:plus*x});return w.stan==='policzone'?{zmiana:(plus>0?'+':'−')+x+' s/km',liczby:w.liczby.filter(l=>l.wartosc!==null).slice(0,3).map(l=>({nazwa:l.nazwa,wartosc:l.wartosc,jednostka:l.jednostka,zapis:l.zapis})),roznice:(w.coGdyby?.porownanie??[]).map(p=>({nazwa:p.nazwa,zapisRoznicy:p.zapisRoznicy}))}:null}).filter(Boolean):[]
-      return odniesienie(dopytaj('co_gdyby','o ile','„'+(a.slowo??'trochę')+'” nie jest liczbą: o ile '+a.kierunek+'? Poniżej trzy przykłady policzone od wyniku '+e.id+'; żaden nie jest odpowiedzią osoby',{pole:'o',propozycje:PROPOZYCJE_TEMPA.map(x=>x+' s/km'),przyklady}),e,s.uwagi)
+      return odniesienie(dopytaj('co_gdyby','o ile','„'+(a.slowo??a.kierunek)+'” nie jest liczbą: o ile '+a.kierunek+'? Poniżej trzy przykłady policzone od wyniku '+e.id+'; żaden nie jest odpowiedzią osoby',{pole:'o',propozycje:PROPOZYCJE_TEMPA.map(x=>x+' s/km'),przyklady}),e,s.uwagi)
     }
     const w=licz(zmiana)
-    return odniesienie({...w,funkcja:w.stan==='policzone'?w.funkcja:'co_gdyby',wariant:true},e,s.uwagi)
+    return odniesienie({...w,funkcja:w.stan==='policzone'?w.funkcja:'co_gdyby',wariant:true},e,[...s.uwagi,...(a.bezJednostki&&wielkosc==='tempo'?['liczba bez jednostki: przyjęto sekundy na kilometr']:[])])
   },
   // Korekta: „pomyliłem się, chodziło mi o zeszły tydzień”, „nie, 47:40”. Poprzednie obliczenie przestaje być ważne, nowe dostaje własny numer.
   popraw(a,{rejestr,dane,port}){
     const s=wskaz(rejestr,a.obliczenie);if(s.blad)return dopytaj('popraw','brak obliczenia',s.blad)
     const e=s.wpis,zmiany={...(a.zmiany??{})},usun=[...(a.usun??[])]
+    if(a.okres!==undefined&&['dlaczego','wyjasnij_jednostke'].includes(e.funkcja)){
+      const o=typeof a.okres==='string'?okresZeSlow(a.okres,dane?.dzis):a.okres
+      if(!o||o.od!==o.do)return odniesienie(dopytaj('popraw','dzień','obliczenie '+e.id+' dotyczy jednego dnia: podaj dzień (wczoraj, przedwczoraj, dziś albo datę), nie okres',{pole:'okres'}),e,s.uwagi)
+      const w=KOD.dlaczego({...(e.argumenty??{}),dzien:o.od},{dane})
+      return odniesienie({...w,poprawia:e.id,korekta:{pola:['dzien'],bylo:{dzien:e.argumenty?.dzien??dane?.dzis??null},jest:{dzien:o.od},poprzedniWynikNiewazny:['policzone','czesciowe'].includes(w.stan),porownanie:[]}},e,s.uwagi)
+    }
     if(a.okres!==undefined){
       const f=FUNKCJE.find(x=>x.nazwa===e.funkcja)??(e.funkcja==='plan_trenera'?{wejscie:{properties:{od:1,do:1}}}:null)
       if(!f||!Object.hasOwn(f.wejscie.properties,'od'))return odniesienie(dopytaj('popraw','brak okresu','obliczenie '+e.id+' ('+e.funkcja+') nie dotyczy okresu: nie ma w nim czego przesunąć na inny tydzień'),e,s.uwagi)
@@ -192,9 +199,9 @@ const KOD={
   dlaczego(a,{dane}){
     const dzien=a.dzien??dane?.dzis,w=wywolaj('wyjasnij_jednostke',dzien?{dzien}:{},{dane})
     if(w.stan!=='policzone'&&w.stan!=='czesciowe')return {...w,funkcja:'dlaczego'}
-    const typ=w.wejscie.jednostka.typ,zgodne=a.oczekiwany===undefined?null:a.oczekiwany==='spokojny'?SPOKOJNE.has(typ):!SPOKOJNE.has(typ)
-    return {...w,funkcja:'dlaczego',zDanych:true,...(a.oczekiwany!==undefined?{zalozeniePytania:{oczekiwany:a.oczekiwany,wPlanie:typ,zgodne}}:{}),
-      uwagi:[...w.uwagi,...(zgodne===false?['pytanie zakłada trening '+(a.oczekiwany==='spokojny'?'spokojny':'mocny')+', a w planie na '+w.wejscie.jednostka.dzien+' jest: '+typ]:[])]}
+    const typ=w.wejscie.jednostka.typ,r=zPlanu(typ),klasa=SPOKOJNE.has(r)?'spokojny':MOCNE.has(r)?'mocny':null,zgodne=a.oczekiwany===undefined||klasa===null?null:a.oczekiwany===klasa
+    return {...w,funkcja:'dlaczego',zDanych:true,watek:watekZ('dlaczego',{...a,dzien},w.stan,w.liczby,null),...(a.oczekiwany!==undefined?{zalozeniePytania:{oczekiwany:a.oczekiwany,wPlanie:typ,zgodne}}:{}),
+      uwagi:[...w.uwagi,...(zgodne===false?['pytanie zakłada trening '+(a.oczekiwany==='spokojny'?'spokojny':'mocny')+', a w planie na '+w.wejscie.jednostka.dzien+' jest: '+typ]:a.oczekiwany!==undefined&&zgodne===null?['plan na '+w.wejscie.jednostka.dzien+' to '+typ+': sama nazwa nie mówi, czy to trening spokojny, czy mocny']:[])]}
   },
 }
 const DZIEN={type:'string',pattern:'^\\d{4}-\\d{2}-\\d{2}$'},S=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false})
@@ -204,7 +211,7 @@ export const NARZEDZIA_ROZMOWY=[
   {nazwa:'na_kilometr',dane:false,opis:'Tempo na kilometr (oraz na milę i czas okrążenia) z dokładnych liczb wcześniejszego obliczenia. Dla pytań „a ile to wychodzi na kilometr?”.',wejscie:S({obliczenie:OBL})},
   {nazwa:'na_stadionie',dane:false,opis:'Liczba okrążeń i czas okrążenia dla wcześniejszego obliczenia. Dla pytań „a na stadionie?”, „ile to okrążeń?”.',wejscie:S({obliczenie:OBL,okrazenie:{type:'number',minimum:100,maximum:1000}})},
   {nazwa:'co_gdyby',dane:false,opis:'Wariant „co by było, gdyby” liczony od wyniku wcześniejszego obliczenia. Gdy osoba nie podała liczby („trochę wolniej”), nie wpisuj własnej: pomiń pole o, a narzędzie odda pytanie i trzy przykłady.',
-    wejscie:S({obliczenie:OBL,wielkosc:{enum:['tempo','czas','dystans']},kierunek:{enum:['wolniej','szybciej','dluzej','krocej','dalej','blizej']},o:{type:'object',description:'O ile: {wartosc} w sekundach na kilometr, sekundach albo metrach, albo {procent}. Tylko liczba, którą podała osoba.',properties:{wartosc:{type:'number',exclusiveMinimum:0},procent:{type:'number',exclusiveMinimum:0}},additionalProperties:false},slowo:{type:'string',description:'słowo osoby, gdy liczby nie było: „trochę”, „odrobinę”'}},['kierunek'])},
+    wejscie:S({obliczenie:OBL,wielkosc:{enum:['tempo','czas','dystans']},kierunek:{enum:['wolniej','szybciej','dluzej','krocej','dalej','blizej']},bezJednostki:{type:'boolean',description:'osoba podała samą liczbę bez jednostki; wynik zaznaczy przyjętą jednostkę'},o:{type:'object',description:'O ile: {wartosc} w sekundach na kilometr, sekundach albo metrach, albo {procent}. Tylko liczba, którą podała osoba.',properties:{wartosc:{type:'number',exclusiveMinimum:0},procent:{type:'number',exclusiveMinimum:0}},additionalProperties:false},slowo:{type:'string',description:'słowo osoby, gdy liczby nie było: „trochę”, „odrobinę”'}},['kierunek'])},
   {nazwa:'popraw',dane:false,opis:'Korekta wcześniejszego obliczenia: poprawiona liczba (zmiany) albo inny okres (okres: słowami albo {od, do}). Poprzednie obliczenie przestaje być ważne.',wejscie:S({obliczenie:OBL,zmiany:{type:'object'},usun:{type:'array',items:{type:'string'}},okres:{oneOf:[{type:'string'},S({od:DZIEN,do:DZIEN},['od','do'])]}})},
   {nazwa:'do_celu',dane:false,opis:'Różnica między wynikiem a celem w liczbach: tempo, czas, okrążenie. Dla pytań „co muszę poprawić?”, „ile mi brakuje?”. Bez celu oddaje pytanie; nie doradza treningu.',wejscie:S({obliczenie:OBL,wynik:S({dystans:KALK('tempo').dystans,czas:KALK('tempo').czas},['dystans','czas']),cel:S({dystans:KALK('tempo').dystans,czas:KALK('tempo').czas})})},
   {nazwa:'porownaj_start',dane:true,opis:'Porównanie dwóch ostatnich startów na tym samym dystansie albo wyniku z rozmowy z ostatnim startem na tym dystansie. Czasów z różnych dystansów nie porównuje.',wejscie:S({obliczenie:OBL,dystans:KALK('tempo').dystans})},
@@ -241,16 +248,16 @@ export function rozpoznaj(tekst,{rejestr,dane}={}){
   if(/dlaczego|po co|czemu/.test(t)&&/(dzi(ś|siaj)|jutro|ten trening|akurat)/.test(t))return {nazwa:'dlaczego',argumenty:{...(/jutro/.test(t)&&dane?{dzien:dodaj(dane.dzis,1)}:{}),...(/spokojn|wolno|lekko|luźn/.test(t)?{oczekiwany:'spokojny'}:/mocn|ciężk|szybk|interwał/.test(t)?{oczekiwany:'mocny'}:{})}}
   if(/plan\w* trenera|od trenera|trener\w* (plan|zada)/.test(t)&&/(realizuj|trzymam|wykonuj|robię|idzie)/.test(t)){const o=dane?okresZeSlow(t,dane.dzis):null;return {nazwa:'plan_trenera',argumenty:o?{od:o.od,do:o.do}:{}}}
   if(/por[óo]wnaj/.test(t)&&/start|zawod|wyścig/.test(t))return {nazwa:'porownaj_start',argumenty:jest&&/\b(to|ten wynik|ten czas)\b/.test(t)?{obliczenie:'ostatnie'}:{}}
-  if(/(pomyli|chodziło mi o|miał[oa]? być|nie ten)/.test(t)&&dane&&okresZeSlow(t,dane.dzis)&&jest)return {nazwa:'popraw',argumenty:{okres:okresZeSlow(t,dane.dzis)}}
+  if(/(pomyli|chodziło mi o|miał[oa]? być|nie ten)/.test(t)&&okresZeSlow(t,dane?.dzis??'2000-01-01'))return {nazwa:'popraw',argumenty:{okres:dane?okresZeSlow(t,dane.dzis):String(tekst)}}
   if(/(co|ile).*(poprawi|brakuje|urwać|zejść)/.test(t)){
     const c=/(\d{1,2}:\d{2}:\d{2}|\d{1,3}:\d{2})/.exec(t),m=/(\d{1,3}) minut/.exec(t)
     return {nazwa:'do_celu',argumenty:c?{cel:{czas:{zapis:c[1]}}}:m?{cel:{czas:{minuty:+m[1]}}}:{}}
   }
-  if(jest&&/(na|za) (kilometr|km)\b/.test(t)&&/(ile|wychodzi|to jest|jakie)/.test(t)&&!/\d/.test(t))return {nazwa:'na_kilometr',argumenty:{}}
-  if(jest&&/(stadion|okrąże|bieżni lekko|na torze)/.test(t)&&!/\d\s*(km|m\b)/.test(t))return {nazwa:'na_stadionie',argumenty:{}}
-  if(jest&&/gdyb/.test(t)&&/(wolniej|szybciej)/.test(t)){
+  if(/^a? ?(ile )?to (wychodzi|jest)? ?.*(na|za) (kilometr|km)\b/.test(t)&&!/\d/.test(t)||jest&&/(na|za) (kilometr|km)\b/.test(t)&&/(ile|wychodzi|to jest|jakie)/.test(t)&&!/\d/.test(t))return {nazwa:'na_kilometr',argumenty:{}}
+  if((jest||/^a (na|ile)/.test(t))&&/(stadion|okrąże|bieżni lekko|na torze)/.test(t)&&!/\d\s*(km|m\b)/.test(t))return {nazwa:'na_stadionie',argumenty:{}}
+  if((jest||/^a gdyb/.test(t)&&!/\d\s*(km|m\b)/.test(t))&&/gdyb/.test(t)&&/(wolniej|szybciej)/.test(t)){
     const kierunek=/wolniej/.test(t)?'wolniej':'szybciej',p=/(\d+(?:[.,]\d+)?)\s*(%|procent)/.exec(t),n=/(\d+(?:[.,]\d+)?)\s*(s\b|sek)/.exec(t),s=Object.entries(LICZBY_SLOWAMI).find(([k])=>new RegExp('\\b'+k+' sek').test(t))
-    return {nazwa:'co_gdyby',argumenty:{kierunek,...(p?{o:{procent:+p[1].replace(',','.')}}:n?{o:{wartosc:+n[1].replace(',','.')}}:s?{o:{wartosc:s[1]}}:{slowo:/(trochę|troszkę|odrobinę|nieco|ciut)/.exec(t)?.[1]??'wolniej'})}}
+    return {nazwa:'co_gdyby',argumenty:{kierunek,...(p?{o:{procent:+p[1].replace(',','.')}}:n?{o:{wartosc:+n[1].replace(',','.')}}:s?{o:{wartosc:s[1]}}:{slowo:/(trochę|troszkę|odrobinę|nieco|ciut)/.exec(t)?.[1]??kierunek})}}
   }
   if(dane&&/(ile|jak).*(przebieg|biega|kilometr|km)/.test(t)&&okresZeSlow(t,dane.dzis)){const o=okresZeSlow(t,dane.dzis);return {nazwa:'statystyki',argumenty:{od:o.od,do:o.do}}}
   return null
@@ -271,7 +278,7 @@ export function odpowiedzRozmowy(tekst,{rejestr=null,dane=null,port=portWzorcowy
   if(co){const k=krok(r0,co.nazwa,co.argumenty,{dane,port});return {stan:k.wynik.stan==='policzone'||k.wynik.stan==='czesciowe'?'policzone':k.wynik.stan,wynik:k.wynik,rejestr:k.rejestr,id:k.id,narzedzie:co.nazwa}}
   // Odpowiedź na pytanie „o ile?”: sama liczba trafia do wariantu, na który czeka rejestr.
   const o=r0.oczekuje,n=/^\s*(?:o\s+)?(\d+(?:[.,]\d+)?)\s*(%|procent|s\b|sek\w*)?/.exec(String(tekst).toLowerCase())
-  if(o?.funkcja==='co_gdyby'&&o.pytanie.co==='o ile'&&n){const k=krok(r0,'co_gdyby',{kierunek:/szybciej/.test(o.pytanie.opis)?'szybciej':'wolniej',o:n[2]&&/%|procent/.test(n[2])?{procent:+n[1].replace(',','.')}:{wartosc:+n[1].replace(',','.')}},{dane,port});return {stan:k.wynik.stan==='policzone'?'policzone':k.wynik.stan,wynik:k.wynik,rejestr:k.rejestr,id:k.id,narzedzie:'co_gdyby'}}
+  if(o?.funkcja==='co_gdyby'&&o.pytanie.co==='o ile'&&n){const k=krok(r0,'co_gdyby',{kierunek:/szybciej/.test(o.pytanie.opis)?'szybciej':'wolniej',o:n[2]&&/%|procent/.test(n[2])?{procent:+n[1].replace(',','.')}:{wartosc:+n[1].replace(',','.')},...(n[2]?{}:{bezJednostki:true})},{dane,port});return {stan:k.wynik.stan==='policzone'?'policzone':k.wynik.stan,wynik:k.wynik,rejestr:k.rejestr,id:k.id,narzedzie:'co_gdyby'}}
   const ost=wskaz(r0).wpis,liczace=r0.wpisy.filter(x=>x.wazne&&x.watekTekstowy).at(-1)??null,poprawka=/^\s*(nie[, ]|pomyłka|pomyli|poprawka)/i.test(tekst)
   // Poprawka liczby („nie, 47:40”) po obliczeniu innego rodzaju jest dwuznaczna: zamiast zgadywać, której liczby dotyczy, port pyta.
   if(poprawka&&liczace&&ost&&ost.id!==liczace.id&&!r0.oczekuje?.watek?.tekstowy){

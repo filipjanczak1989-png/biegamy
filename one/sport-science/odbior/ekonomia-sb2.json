@@ -1,0 +1,45 @@
+{
+ "opis": "Pomiar kontekstu na danych syntetycznych. Tokeny szacowane jak w raporcie RC XXIII Wicedyrektora: 2,2 znaku na token. Żadnego wywołania modelu.",
+ "wynikow": 100,
+ "wynikNarzedzia": {
+  "pelnyZnaki": 2577,
+  "pelnyTokeny": 1171,
+  "pakietZnaki": {
+   "krotka": 219,
+   "normalna": 316,
+   "szczegolowa": 375
+  },
+  "pakietTokeny": {
+   "krotka": 100,
+   "normalna": 144,
+   "szczegolowa": 170
+  },
+  "udzialPakietuNormalnego": "12.3%"
+ },
+ "definicjeNarzedzi": {
+  "liczba": 28,
+  "pelneZnaki": 40597,
+  "pelneTokeny": 18453,
+  "zwiezleZnaki": 31808,
+  "zwiezleTokeny": 14458,
+  "doborSrednioZnaki": 11418,
+  "doborSrednioTokeny": 5190,
+  "doborTrafiony": "30 z 30 przykładów",
+  "bezZgodySportZnaki": 27089,
+  "bezZgodySportTokeny": 12313
+ },
+ "instrukcja": {
+  "znaki": 511,
+  "tokeny": 232
+ },
+ "jednaTura": {
+  "przed": 19857,
+  "po": 5566,
+  "oszczednosc": "72%"
+ },
+ "zastrzezenia": [
+  "dobór narzędzi stroiłem na 30 przykładowych pytaniach i 8 pytaniach operacji: na innych zdaniach skuteczności nie zmierzono; gdy żadna reguła nie pasuje, model dostaje wszystkie narzędzia",
+  "zachowania modelu na zwięzłych schematach i na pakiecie nie sprawdzono: bez płatnych wywołań",
+  "liczba tokenów jest szacunkiem z długości tekstu, nie pomiarem tokenizera"
+ ]
+}

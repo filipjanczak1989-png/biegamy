@@ -88,3 +88,16 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 - `one-button.mjs`: te same dopytania i korekty w porcie tekstowym.
 - Macierz odbiorowa ma 116 przypadków, w tym wartości progowe z RC XIX i 5 km z 8 km.
 
+
+## Sports Brain II (Know Your Athlete)
+
+Raport integracyjny: [`SPORTS-BRAIN-2.md`](SPORTS-BRAIN-2.md). Wzory i źródła: [`WIARYGODNOSC.md`](WIARYGODNOSC.md). Kontrakty: `kontrakt-sports-brain-2.json`.
+
+| Plik | Rola |
+|---|---|
+| `rozmowa.mjs` | rejestr obliczeń i narzędzia rozmowy wieloturowej |
+| `profile.mjs`, `stan-wiedzy.mjs` | profile syntetyczne i stan wiedzy o zawodniku |
+| `poziomy.mjs` | odpowiedź krótka, normalna i szczegółowa ze śladem liczb |
+| `metody.mjs` | rejestr wzorów, źródeł i ograniczeń |
+| `pakiet.mjs` | minimalny pakiet dla modelu, zgody, filtr historii |
+| `odbior/wzorzec-sb2*.py` | niezależne oczekiwania (Python) |
