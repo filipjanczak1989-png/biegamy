@@ -42,3 +42,13 @@ export async function znajomosc({s},ania,ela){
   await s.her(ania,{typ:'zapros',id:'ela',klucz:'z'})
   await s.her(ela,{typ:'akceptuj',id:'ania',klucz:'a'})
 }
+
+// Otwarta sprawa zdrowotna w rozmowie z Wiesławem: jedno świadome potwierdzenie albo wszystkie po kolei, tak jak zrobiłaby to osoba na ekranie.
+export async function wyjasnij(s,sesja,powod='pomylka'){
+  const {wyjasnienie:w}=await s.ok('czeslawStart',{miejsce:'ogolne'},sesja)
+  if(!w)throw Error('Nie ma otwartej sprawy')
+  return s.ok('czeslawWyjasnij',{nr:w.nr,powod,potwierdzam:true},sesja)
+}
+export async function wyjasnijWszystko(s,sesja){
+  for(let n=0;n<8&&(await s.ok('czeslawStart',{miejsce:'ogolne'},sesja)).wyjasnienie;n++)await wyjasnij(s,sesja)
+}

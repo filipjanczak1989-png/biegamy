@@ -11,8 +11,8 @@ const RODZAJE=[
   ['potem',l('pozniej potem zastanowie pomysle zobacze zobaczymy poczekaj moment chwile chwilke chwila wiem pewny pewna jeszcze teraz razie moze hm hmm hmmm'),l(ZWROTY,'nie ja sie jestem daj mi nad tym tego na jednak ok dobra musze')],
   ['zgoda',l('tak ok okej oki okay dobra dobrze zgoda jasne pewnie spoko super swietnie pasuje akceptuje zatwierdz zatwierdzam zatwierdzamy potwierdz potwierdzam zgadzam zrob zrobmy zapisz dodaj wpisz dawaj lecimy idealnie git fajnie bedzie byc 👍 👌 ✅'),
     l(ZWROTY,'ja sie niech moze mi te ta zmiane propozycje je na pewno dzieki dziekuje wiec')],
-  ['odmowa',l('nie anuluj odrzuc odrzucam rezygnuje zostaw zostawmy wycofaj cofnij niewazne skasuj usun 👎 ❌'),
-    l(ZWROTY,'ja jednak chce chcemy trzeba dziekuje dzieki tego te ta je propozycje propozycja zmiane dzis jak jest bylo bez zmian niech zostanie zatwierdzam zatwierdzaj zapisuj rob dodawaj przesuwaj skracaj usuwaj zmieniaj niczego nic mi lepiej dobra ok')]
+  ['odmowa',l('nie anuluj odrzuc odrzucam rezygnuje zostaw zostawmy wycofaj cofnij niewazne skasuj usun stop rezygnuj 👎 ❌'),
+    l(ZWROTY,'ja jednak chce chcemy trzeba dziekuje dzieki tego te ta je propozycje propozycja zmiane dzis jak jest bylo bez zmian niech zostanie zatwierdzam zatwierdzaj zapisuj rob dodawaj przesuwaj skracaj usuwaj zmieniaj kontynuuj kontynuujmy idz idzmy dalej niczego nic mi lepiej dobra ok')]
 ]
 const CO=/\b(gdzie|jak|czym|kto|kiedy)\b.*\b(zatwierdz|potwierdz)|\bco (to |sie |ona )?(z|po)mieni|^(i |no )?co (teraz|dalej)$|^pokaz( mi)? (ja|to)$/
 // „Tak, usuń” po propozycji usunięcia to zgoda, a „usuń to” po propozycji dodania to odmowa. Rozstrzyga pierwsze słowo opisu.

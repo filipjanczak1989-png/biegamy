@@ -155,7 +155,12 @@
 /* Telefon do ludzi: duży, spokojny przycisk, bez ognia i bez alarmu. */
 :root main .cz-telefony{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 :root main .cz-telefony .sig-przycisk{min-height:48px;padding:12px 18px;font-size:1rem}
-:root main .cz-okno[data-pilne] :is(.cz-podpowiedzi,.cz-skroty){display:none}
+:root main .cz-okno:is([data-pilne],[data-wstrzymany]) :is(.cz-podpowiedzi,.cz-skroty){display:none}
+/* Otwarta sprawa zdrowotna: pełne zdania jako przyciski, w kolumnie, każdy na co najmniej 44 px. */
+:root main .cz-sprawa:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0;padding:12px;border:1px solid var(--linia);border-radius:16px}
+:root main .cz-sprawa p{margin:0}
+:root main .cz-sprawa button{min-height:44px;width:100%;margin:0;text-align:left;white-space:normal}
+:root main .cz-reszta:not([hidden]){display:grid;gap:8px;flex:1 1 100%}
 /* Powrót z World: jeden pas nad dniem, bez udawania treningu. */
 :root main .s4-powrot{display:flex;gap:16px;align-items:flex-start;margin:0 0 18px;padding:16px 18px;border:1px solid var(--linia);border-left:3px solid var(--ds-mark);border-radius:18px;background:var(--papier)}
 :root main .s4-powrot>.w-postac{width:84px}

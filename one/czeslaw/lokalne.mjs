@@ -172,7 +172,7 @@ const O_TRENINGU=[
   [/tydzien|tygodni|kilometr|przebieg|jak (mi )?(idzie|leci)/,(k,t0)=>{
     const t=k['ostatnie-treningi'],c=k['cel-tygodnia']
     // „Ile wczoraj?” i „Ile jutro?” to pytania o dzień, a nie o tydzień. Biorą je reguły niżej.
-    if(!t?.tydzienOd||/wczoraj|jutr/.test(t0))return null
+    if(!t?.tydzienOd||/wczoraj|jutr|\b(?:zeszl|poprzedn|ubiegl|minion|tamt)\w* (?:tydz|tygodn)|kilometr\?*$/.test(t0)&&!/\bile\b/.test(t0))return null
     const b=t.bieg,zdanie=b.ile?'W tygodniu od '+t.tydzienOd+' masz '+b.ile+' '+(b.ile===1?'bieg':b.ile<5?'biegi':'biegów')+', razem '+km(b.metry??0)+'.':'W tygodniu od '+t.tydzienOd+' nie masz jeszcze biegu w dzienniku.'
     return c?.metry?zdanie+' Twój cel tygodnia to '+km(c.metry)+'.':zdanie
   }],

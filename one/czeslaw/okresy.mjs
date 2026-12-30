@@ -94,8 +94,10 @@ const ZAMKNIETE=/^(?:\w+ )?czy\b|\bprzekroczy|\bjuz\b|\b\d+ ?(?:km|kilometr)/
 // pamięta, o które tempo chodziło. Słowa o postojach schodzą ze zdania przed rozpoznaniem okresu, bo „nie licząc postojów” to nie przeczenie,
 // a „od startu do mety” to nie pytanie o start (RC8-01).
 const JAKIE_TEMPO=/\bsredni\w* temp|\btemp\w* sredni|\b(?:w jakim|jakim|jakie|jaki|podaj|powiedz|ile)\b/
+// Sprostowanie i powrót do tematu: „chodziło mi o zeszły tydzień”, „wróćmy do biegania, a w zeszłym tygodniu?”. Liczy się to, co stoi po nich.
+const SPROSTOWANIE=/^(?:(?:nie|a|ale|no|sorry|przepraszam) )*(?:(?:chodzilo|chodzi) mi o|(?:mialem|mialam) na mysli|pytam o|pytalem o|pytalam o|(?:wracamy|wrocmy|wracajac) do biegania) (?=\S)/
 export function pytanieOOkres(tekst,dzis,przed=null){
-  const t0=plaski(tekst).replace(/[?!,;]/g,' ').replace(/\s+/g,' ').trim(),pod=podstawaTempa(t0),oTempo=O_TEMPO.test(t0),postoje=O_POSTOJE.test(t0)&&!oTempo,byloTempo=/^tempo|^postoje$/.test(przed?.miara??'')
+  const t1=plaski(tekst).replace(/[?!,;]/g,' ').replace(/\s+/g,' ').trim(),t0=przed?t1.replace(SPROSTOWANIE,'a '):t1,pod=podstawaTempa(t0),oTempo=O_TEMPO.test(t0),postoje=O_POSTOJE.test(t0)&&!oTempo,byloTempo=/^tempo|^postoje$/.test(przed?.miara??'')
   if(!oTempo&&!postoje&&!(byloTempo&&(pod||/\bsredni/.test(t0))))return okresZPytania(t0,dzis,przed)
   const t=bezPodstawy(t0),slow=t0.split(' ').length,ile=postoje?'postoje':'tempo'+(pod?'-'+pod:'')
   if(PRZYSZLE.test(t)||INNE.test(t)||ZAMKNIETE.test(t)||POROWNAJ.test(t)||/\bbieg\w* temp|\btempow/.test(t))return null
@@ -111,10 +113,10 @@ function okresZPytania(t,dzis,przed){
   const slow=t.split(' ').length
   if(PRZYSZLE.test(t)||INNE.test(t)||ZAMKNIETE.test(t)&&!POROWNAJ.test(t))return null
   if(POROWNAJ.test(t)){
-    const c=t.split(/ (?:z|ze|niz|wobec|do) (?=\S)/),a=znajdzOkres(c[0],dzis)
+    const c=t.split(/ (?:z|ze|niz|wobec|do) (?=\S)/),a=znajdzOkres(c[0],dzis)??(przed&&/^(?:a )?porownaj(?: (?:to|go|je))?$/.test(c[0])?{od:przed.od,do:przed.do,typ:przed.typ,trwa:przed.trwa,ile:przed.ile}:null)
     if(!a||c.length<2)return null
-    const reszta=c.slice(1).join(' '),b=znajdzOkres(reszta,dzis)??zaimek(reszta,a.typ,dzis)
-    return b?{...a,miara:'porownanie',drugi:b}:null
+    const reszta=c.slice(1).join(' '),b=znajdzOkres(reszta,dzis)??(new RegExp('^'+DAWNY+'\\w*$').test(reszta)?wczesniejszy(a):zaimek(reszta,a.typ,dzis))
+    return b?{...a,miara:'porownanie',drugi:b,...(przed&&!znajdzOkres(c[0],dzis)?{zRozmowy:true}:{})}:null
   }
   if(/\b(ile|kilometr\w*|km|kilometraz)\b/.test(t)&&/\btygodniowo\b|\bsrednio (?:w|na) (?:tydzien|tygodni\w*)/.test(t)){const p=poniedzialek(dzis);return {od:przesun(p,-28),do:przesun(p,-1),typ:'zakres',trwa:false,miara:'srednia',zReguly:/\b(?:biegam|robie)\b/.test(t)?undefined:true}}
   // Sam okres („ostatnie siedem dni”) to prośba o podsumowanie.

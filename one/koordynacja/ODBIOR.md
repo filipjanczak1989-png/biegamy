@@ -1,0 +1,75 @@
+# Centralny rejestr odbioru: 1.4.4 i 1.4.5
+
+Prowadzi Klaudiusz I. Każdy wynik należy do jednego pełnego numeru i nie przechodzi na następny. Kolumna „Kto” to autor wyniku, nie autor poprawki. Moje próby nie są niezależnym odbiorem.
+
+## 1.4.4, `e770292384c13fb8a69a72b2d4702ec649bf8480`
+
+Wynik wspólny: **BLOCK**. Numer zamrożony, bez zmian. Poprawki są w następcy.
+
+| Kto | Zakres | Wynik | Dowód | Co dalej |
+|---|---|---|---|---|
+| Klaudiusz I | regresja lokalna, 2319 testów | 1 błąd: rejestr izolacji nie znał znacznika `one:treningi`, bez wycieku. Dwa dalsze przez brak miejsca na dysku, po zwolnieniu zielone | log lokalny | poprawione w 1.4.5 |
+| Klaudiusz I | Linux, 36 zadań | 19 zielonych, 17 czerwonych, pięć przyczyn: rejestr izolacji, XV-05, treść próby Wiesława, zbędny warunek w usterce 4, brak pliku w próbie usterek 8. Raz TEST-12 | Actions 52753815786 | poprawione w 1.4.5 |
+| Klaudiusz I | Windows, 10 zadań | 9 zielonych, 1 czerwone: rejestr izolacji | Actions 52753821759 | poprawione w 1.4.5 |
+| Klaudiusz I | aktualizacja 1.4.2, 1.4.3, 1.4.4 i powrót, dwa profile | PASS | `proba-wydan.py` | powtórka na 1.4.5 |
+| Astra Cloud I | Release Doctor, macierz 290 | BLOCK: XVII-01, XVII-02, usunięcie rozmowy zdejmuje ochronę. XV-01 PASS | `3a1212f5`, `41f7f394` | WIE-11 do WIE-13 |
+| Astra Cloud II | rozmowa po alarmie | wstrzymane: po usunięciu rozmowy wraca plan | `34c5e466`, `b088689b` | WIE-11 |
+| Astra Cloud III | synchronizacja, 24 próby | 12 PASS, 12 FAIL | `e1cad9bf` | INT-04 do INT-07 |
+| Astra Cloud III | FIT, 15 prób importu | 6 PASS, 7 FAIL, 2 do oceny | `e1cad9bf` | FIT-01 |
+| Astra Cloud III | PWA, szkice, plan, prywatność | PASS | `60ff09c6` | |
+| Klaudiusz Cloud II | liczby, 68 pytań | 17 z 68 | `7b8c3dae` | XVII-03 do XVII-05 |
+| Klaudiusz Cloud III | bezpieczeństwo i rozumienie rozmowy | 13 ustaleń, w tym P0: propozycja sprzed alarmu daje się zatwierdzić | `856b1512` | WIE-14 do WIE-16 |
+| Wicedyrektor | RC XVII | XVII-01 i XVII-02 BLOCK. 400 m i alarm po restarcie PASS | polecenie Dyrektora z 30.12, 14:30. Pełnego tekstu nie mam | jak wyżej |
+| Janusz | niezależny werdykt | nie otrzymałem | | |
+| Astra Lokalna | Centrum, Windows, telefon | nie otrzymałem | | |
+
+## 1.4.5, gałąź `wydanie/one-1.4.5`
+
+Pełny numer i wyniki dopisuję po zamrożeniu, osobnym commitem. Do tego czasu **nic z 1.4.5 nie jest odebrane**.
+
+### Próby zespołu puszczone przez integratora na stanie roboczym
+
+To pomoc w integracji, a nie odbiór. Ostatnie słowo mają autorzy prób na zamrożonym numerze.
+
+| Zestaw | 1.4.4 | Stan roboczy 1.4.5 |
+|---|---|---|
+| Astra I, alarmy i dostęp, `nr145/alarm.mjs`, 9 prób | BLOCK | 9 z 9. Pierwszy przebieg znalazł prawdziwy błąd LATE-RESTART |
+| Astra III, synchronizacja, 24 próby | 12 | 23. Zostaje S14, dokładna godzina: wymaga nowej zgody |
+| Astra III, FIT, 15 prób | 6 i 2 do oceny | 15. F07 i F12 nadal do oceny człowieka |
+| Cloud II, macierz liczb, 68 pytań, potem 88 | 17 z 68 | 88 z 88 |
+| Cloud III, nowe zdania o objawach, 50 | | 50 z 50 budzi alarm. Trzy spokojne zdania nadal traktowane ostrożnie |
+
+Pierwszy stan do prób, `720dde0d`, odrzuciłem sam: regresja 2362 z 2370, siedem błędów. Poprawianie literówek gubiło alarm „łapię powietrze jak ryba”, a pytanie o jednostkę bieżni przechwytywało rezerwację stanowiska. Oba naprawione przed zamrożeniem, literówka może teraz tylko podnieść ocenę.
+
+Drugi stan, `54fbad9d`: regresja 2369 z 2370, zero błędów, Windows 10 z 10, siedem regresji Linuksa zielonych. Nie zamroziłem go, bo próba na Windows znalazła wyścig przy powrocie do karty (TEST-13), a Cloud III błąd w czasie podanym słowami (LICZ-01).
+
+Trzeci stan, `912a971e`: regresja 2370 z 2371, zero błędów, Windows 10 z 10. Na Linuksie `54fbad9d` cztery celowe usterki nie zostały wykryte: dwa testy zegarka były za słabe, jedna usterka wskazywała zły test, jedna psuła warunek, który od RC XVII jest tylko drugim zamkiem. Testy wzmocnione, każda poprawka sprawdzona na zepsutym kodzie. Kod produktu bez zmian wobec `912a971e`.
+
+Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w zestawie 117 przypadków 49, a w zestawie 156 przypadków 47 nadal nie budzi alarmu (WIE-19). To granica reguł. Poprawki 1.4.5 dotyczą tego, co dzieje się po rozpoznaniu objawu, a nie samego rozpoznawania takich opisów.
+
+### Instrukcja dla każdego
+
+1. `git fetch origin wydanie/one-1.4.5`, potem `git rev-parse origin/wydanie/one-1.4.5`. Numer wpisz w raporcie w całości.
+2. Pracuj na odłączonej kopii tego numeru, tylko na danych syntetycznych. Nie bierz gałęzi roboczej.
+3. Uruchom własny zestaw. Podaj: numer, polecenie, wynik każdej próby, zrzut albo log. Timeout i brak pliku to INCOMPLETE.
+4. Nie poprawiaj kodu. Usterka: kroki, co jest, co powinno być, priorytet.
+5. Wynik na własnej gałęzi. Do tej tabeli przepisuje go integrator.
+
+| Kto | Co odebrać |
+|---|---|
+| Janusz | werdykt całości, najpierw WIE-11 do WIE-16 |
+| Wicedyrektor | XVII-01 do XVII-05 własnymi zdaniami, kolejność informacji, restart, dwie sesje |
+| Astra Cloud I | `doctor.py after`, szczególnie LATE-RESTART, DUAL i STALE-DECISION |
+| Astra Cloud II | rozmowa przy otwartej sprawie na telefonie: dwa kroki potwierdzenia, ukryte zachęty, tekst 200% |
+| Astra Cloud III | `audit.py after <pełny numer>`, PWA 1.4.4, 1.4.5, 1.4.4, plik F01 z wyborem dystansu |
+| Klaudiusz Cloud II | `przebieg-rc17.mjs` na zamrożonym numerze, podział na powtórzenia przy przerwach w staniu |
+| Klaudiusz Cloud III | pakiet 1.4.4 powtórzony na 1.4.5, spokojne zdania |
+| Astra Lokalna | Centrum i Windows, telefon Samsung M12, dźwięk |
+| Filip i Kasia | osobisty odbiór po werdykcie Janusza |
+
+## Brakujące dostawy
+
+- Werdykt Janusza dla 1.4.4 i dla 1.4.0.
+- Wynik Astry Lokalnej: Centrum, Windows, telefony.
+- Pełne teksty RC XV i RC XVII Wicedyrektora oraz paczka RC14-Coach.
+- Fizyczne próby Native Run, baza 3 i 4.

@@ -1,4 +1,4 @@
-import {dobryUklad,stronaUkladu} from './uklad.mjs'
+import {dobryUklad,stronaUkladu,wezUklad,zapamietajUklad} from './uklad.mjs'
 import {postep,dzienTreningu} from './postep.mjs'
 import {tygodnie} from './cele.mjs'
 import {podsumujImporty,opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
@@ -893,23 +893,24 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         decyzje:structuredClone(widokPlanu(a).historia)}
     }
     if(typ==='pulpit'){
-      const {tekst='',strona=0,cel=null,uklad=null}=q
+      const {tekst='',strona=0,cel=null}=q
       wymagaj(typeof tekst==='string'&&tekst.length<=60&&Number.isInteger(strona)&&strona>=0&&
-        (cel===null||typeof cel==='string')&&Object.keys(q).every(k=>['tekst','strona','cel','uklad'].includes(k))&&dobryUklad(uklad),400)
+        (cel===null||typeof cel==='string')&&Object.keys(q).every(k=>['tekst','strona','cel','uklad'].includes(k))&&dobryUklad(q.uklad??null),400)
+      const uklad=wezUklad('pulpit/'+o.id+'/'+s.konto,q.uklad??null)
       const szukaj=tekst.trim().toLocaleLowerCase('pl')
       const lista=przypisani().filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj))
       // Wskazana osoba rozstrzyga o stronie. Gdy lista się skróciła, trener nie może dostać po cichu planu kogoś innego.
       const wskazana=cel===null?null:lista.find(x=>x.id===cel)??null,miejsca=stronaUkladu(lista,uklad,0,12).uklad
       const {stron,strona:indeks,osoby:wiersze}=stronaUkladu(lista,uklad,wskazana?Math.floor(miejsca.indexOf(cel)/12):strona,12)
       const osoby=wiersze.map(({id,nazwa,wersja})=>({id,nazwa,wersja})),brakWskazanej=cel!==null&&!wskazana?{brakWskazanej:true}:{}
-      const a=wskazana??wiersze[0]
-      if(!a)return {osoby,stron:lista.length?stron:0,strona:indeks,liczba:lista.length,uklad:miejsca,...brakWskazanej}
+      const a=wskazana??wiersze[0],dalej=zapamietajUklad('pulpit/'+o.id+'/'+s.konto,miejsca)
+      if(!a)return {osoby,stron:lista.length?stron:0,strona:indeks,liczba:lista.length,uklad:dalej,...brakWskazanej}
       const zakres=zakresy.get(o.id+'/'+a.id)
       const raport=zakres?trening.stan(zakres,zKalendarza(o,a),zegar()):null
       const profil=widokPlanu(a)
       profil.historia=profil.historia.slice(-4)
       profil.metry=biegiTygodnia(a,true)
-      return structuredClone({osoby,uklad:miejsca,...brakWskazanej,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport,...(jedenPlan?{jedenPlan:dzienTreningu(zegar()).tydzien}:{})})
+      return structuredClone({osoby,uklad:dalej,...brakWskazanej,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport,...(jedenPlan?{jedenPlan:dzienTreningu(zegar()).tydzien}:{})})
     }
     if(typ==='plan') return structuredClone({osoby:przypisani().map(widokPlanu),biblioteka,dni})
     if(['szkic','zatwierdz','odrzuc'].includes(typ)){

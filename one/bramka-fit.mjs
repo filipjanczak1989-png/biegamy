@@ -148,7 +148,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
   }
   // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go. zrodlo: skąd był plik (gpx bez znacznika, tcx albo fit).
   function gpx(p,s,q,zrodlo){
-    const {osobny,...reszta}=q??{}
+    const {osobny,wPlikuCm,...reszta}=q??{}
+    wymagaj(wPlikuCm===undefined||zrodlo==='fit'&&Number.isSafeInteger(wPlikuCm)&&wPlikuCm>0&&wPlikuCm<=1e9)
     wymagaj(Object.keys(reszta).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
     return transakcja(p,s,(k,m,stan)=>{
       sprawdz(k)
@@ -167,7 +168,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
       }
       wymagaj(q.wersja===m.wersja,409)
       zapisz(k,{...w,...(zrodlo?{zrodloImportu:zrodlo}:{}),nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny),
-        pochodzenie:zrodlo==='fit'?'FIT · zapis zegarka potwierdzony ręcznie':zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
+        pochodzenie:zrodlo==='fit'?'FIT · zapis zegarka potwierdzony ręcznie':zrodlo==='tcx'?'TCX · szacunek potwierdzony ręcznie':'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length,...(wPlikuCm!==undefined&&wPlikuCm!==cm?{wPlikuCm}:{})})
       wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
       return {id,powtorzenie:false}
     })

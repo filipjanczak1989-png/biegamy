@@ -4,7 +4,8 @@
 import {km,czas,dni,przesun,dataSlowami} from './lokalne.mjs'
 import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
-import {DYSTANS,odcinekZ} from './watek.mjs'
+import {DYSTANS,REZERWACJA,odcinekZ} from './watek.mjs'
+import {dystansSlowem,przeliczenie} from '../sport-science/jednostki.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'}),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c),biegow=n=>ile(n,'bieg','biegi','biegów')
@@ -18,14 +19,15 @@ function dystansZ(t){
 }
 function czasZ(t){
   const g=/\b(\d{1,2}):(\d{2}):(\d{2})\b/.exec(t),m=/\b(\d{1,3}):(\d{2})\b/.exec(t),min=/\b(\d{1,3}) ?min/.exec(t),godz=/\b(\d{1,2}) ?(h\b|godz)/.exec(t)
-  if(g)return +g[1]*3600+ +g[2]*60+ +g[3]
-  if(m)return +m[1]*60+ +m[2]
+  // „1:75” to nie jest czas (XVII-04). NaN: liczba padła, ale nie da się jej przeczytać, więc Wiesław pyta zamiast liczyć.
+  if(g)return +g[2]>59||+g[3]>59?NaN:+g[1]*3600+ +g[2]*60+ +g[3]
+  if(m)return +m[2]>59?NaN:+m[1]*60+ +m[2]
   const s=(godz?+godz[1]*3600:0)+(min?+min[1]*60:0)
   return s||null
 }
 const naKm=(sek,m)=>Math.round(sek*1000/m),kmh=(sek,m)=>lp(m/1000/(sek/3600))
 
-const odcinka=m=>m<1000?m+' m':km(m)
+const odcinka=dystansSlowem
 // Kontrakt wieslaw-port-obliczen-v1 (Cloud III, INTEGRACJA-TURA4): jedno miejsce, w którym One liczy dystans, tempo i czas. Brak albo zła liczba to null.
 const dodatnie=(...l)=>l.every(n=>Number.isFinite(n)&&n>0)
 export const portObliczen={
@@ -40,16 +42,31 @@ export function czasOdcinka(t,{watek=null}={}){
   const o=odcinekZ(t,watek)
   if(!o)return null
   const pytaj=tresc=>({...lok(tresc),dopytanie:true})
+  if(o.jednostki)return o.jednostki.stan==='dopytaj'?pytaj(o.jednostki.zdanie):lok(o.jednostki.zdanie)
   if(o.niepewne==='jednostka')return pytaj(lp(o.metry/1000)+' kilometrów czy '+lp(o.metry/1000)+' metrów? Wolę dopytać, niż policzyć nie to.')
   if(o.niepewne==='tempo')return pytaj('Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na '+odcinka(o.metry)+'.')
   if(!o.tempo)return pytaj('W jakim tempie? Podaj je, na przykład 5:00/km, a policzę czas na '+odcinka(o.metry)+'.')
-  return lok(odcinka(o.metry)+' w tempie '+czas(o.tempo)+'/km to '+czas(Math.round(portObliczen.czasOdcinka({metry:o.metry,tempoS:o.tempo})))+'.')
+  return lok(odcinka(o.metry)+' w tempie '+czas(Math.round(o.tempo))+'/km to '+czas(Math.round(portObliczen.czasOdcinka({metry:o.metry,tempoS:o.tempo})))+'.')
 }
 // 1. „45 minut na 8 km, ile to min/km?”, „Jakie tempo na dychę w 45 minut?”. Działa bez danych osoby.
 function samoTempo(t){
   if(!/\btemp|min\/km|na (km|kilometr)\b|km\/h|\bile to\b|miedzyczas|rozlozyc/.test(t)||/\b(wczoraj|ostatni|dzis|jutro|pobiegl|przebieg|bieglam|bieglem)/.test(t))return null
   const m=dystansZ(t.replace(/min\/km|na km\b/g,' ')),s=czasZ(t)
-  return m&&s?lok(czas(s)+' na '+odcinka(m)+' to '+czas(naKm(s,m))+'/km, czyli '+kmh(s,m)+' km/h.'):null
+  if(m&&Number.isNaN(s))return {...lok('Nie jestem pewien czasu: sekund i minut może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:45 albo 1:45:00.'),dopytanie:true}
+  if(!m||!s)return null
+  // „Półmaraton w 1:50” to godzina i pięćdziesiąt minut. Wynik poza biegiem i marszem (2:00–20:00/km) kończy się pytaniem, a nie prędkością 690 km/h.
+  const dobre=x=>naKm(x,m)>=120&&naKm(x,m)<=1200,wynik=[s,.../(?<![\d:])\d{1,2}:\d{2}(?![\d:])/.test(t)?[s*60]:[]].find(dobre)
+  if(!wynik)return {...lok(czas(s)+' na '+odcinka(m)+' to nie wygląda na bieg. Podaj czas jeszcze raz, z godzinami, minutami i sekundami, na przykład 1:50:00.'),dopytanie:true}
+  return lok(czas(wynik)+' na '+odcinka(m)+' to '+czas(naKm(wynik,m))+'/km, czyli '+kmh(wynik,m)+' km/h.')
+}
+// Liczba z jednostką w pytaniu ma pierwszeństwo przed ostatnim biegiem: „5 mil na kilometry” dostawało 9,7 km z dziennika (Astra II, RC XVII).
+// Liczy moduł Cloud II, tylko z liczb podanych w pytaniu.
+function przelicz(t){
+  if(REZERWACJA.test(t))return null
+  const p=przeliczenie(t,{port:portObliczen})
+  // „Półmaraton w 1:50” moduł czyta jako minutę i pięćdziesiąt sekund. Godziny i minuty rozstrzyga samoTempo.
+  if(p?.co==='zakres tempa'&&/(?<![\d:])\d{1,2}:[0-5]\d(?![\d:])/.test(t)){const w=samoTempo(t);if(w)return w}
+  return p?p.stan==='dopytaj'?{...lok(p.zdanie),dopytanie:true}:lok(p.zdanie):null
 }
 // Bieg, o którym mowa: z dnia w pytaniu, z wątku albo ostatni.
 // „Jak rozłożyć tempo na 45 minut?”: dystansu nie ma w pytaniu, więc bierzemy najbliższy start.
@@ -69,14 +86,19 @@ async function bieg(t,daj){
 const dnia=w=>' ('+w.dzien+')'
 // 2. Ten sam bieg w innych jednostkach.
 async function jednostki(t,daj){
-  const kmgodz=/km\/h|\bkilometr\w* na godzine/.test(t),sekKm=/\bsekund\w* na (km|kilometr)/.test(t),mile=/\bmil(e|i|ach)?\b/.test(t),wSek=/\bw sekundach\b|\bile (to )?sekund\b/.test(t)&&!/rekord|cel/.test(t)
+  const kmgodz=/km\/h|\bkilometr\w* na godzine/.test(t),sekKm=/\bsekund\w* na (km|kilometr)/.test(t),mile=/\bmil(e|i|ach)?\b|\bmin ?\/ ?mi\b|\bmph\b/.test(t),wSek=/\bw sekundach\b|\bile (to )?sekund\b/.test(t)&&!/rekord|cel/.test(t)
   const minut=/\bliczb\w* minut|\bile minut\b/.test(t)&&/\bostatni|\bbieg|\btrening/.test(t),szybciej=/\b(szybciej|wolniej) niz (\d{1,2})(?::(\d{2}))?/.exec(t)
   if(!kmgodz&&!sekKm&&!mile&&!wSek&&!minut&&!szybciej||/\bplan|\bjutr|\bcel\b/.test(t)||dystansZ(t)&&!/\bostatni|\bwczoraj/.test(t))return null
   // „Różnica w sekundach” nie jest prośbą o czas ostatniego biegu.
   if((wSek||sekKm)&&/\b(roznic|urwac|zerwac|zysk|strat|brakuj|odrob|popraw)\w*/.test(t))return lok('Które dwa wyniki mam porównać? Podaj dystans i oba czasy.')
   const {w}=await bieg(t,daj)
   if(!w)return null
-  if(mile)return w.metry?lok(km(w.metry)+' to '+lp(w.metry/1609.344,2)+' mili'+dnia(w)+'.'):null
+  if(mile&&/\btemp|min ?\/ ?mi|na mile\b|mph|predkosc/.test(t)){
+    if(!w.metry||!w.czas)return null
+    const cz=tempaWpisu(w).ruch===null?w.czas:w.ruch,s=cz*1609.344/w.metry
+    return lok(/mph|predkosc/.test(t)?'Średnio '+lp(3600/s,2)+' mph'+zCzego(w)+dnia(w)+'.':'Średnio '+czas(Math.round(s))+' na milę'+zCzego(w)+', czyli '+czas(naKm(cz,w.metry))+'/km'+dnia(w)+'.')
+  }
+  if(mile)return w.metry?lok(odcinka(w.metry)+' to '+lp(w.metry/1609.344,2)+' mili'+dnia(w)+'.'):null
   if(wSek&&!sekKm)return w.czas?lok(w.czas+' s, czyli '+czas(w.czas)+dnia(w)+'.'):null
   if(minut)return w.czas?lok(lp(w.czas/60)+' min'+dnia(w)+'.'):null
   if(!w.metry||!w.czas)return lok('Tempa z tego biegu nie policzę: we wpisie brakuje dystansu albo czasu'+dnia(w)+'.')
@@ -245,7 +267,7 @@ async function konflikt(t,daj){
   const i=l.findIndex((x,n)=>n&&x.dzien===l[n-1].dzien&&min(x.godzina)-min(l[n-1].godzina)<60)
   return lok(i>0?'Blisko siebie: '+[l[i-1],l[i]].map(x=>x.nazwa+' o '+x.godzina).join(' i ')+', '+l[i].dzien+'.':'Nie widzę konfliktu w tym tygodniu. '+(l.length?'Z godziną masz zapisane: '+l.map(x=>x.nazwa+' '+x.dzien+' '+x.godzina).join(', ')+'.':'Nie masz w nim nic z godziną.'))
 }
-const REGULY=[czasOdcinka,samoTempo,tempoNaStart,twierdzenie,rekord,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
+const REGULY=[przelicz,czasOdcinka,samoTempo,tempoNaStart,twierdzenie,rekord,jednostki,dwaMiesiace,rok,kalendarz,oWpisie,inne,konflikt]
 export async function rachunek(t,daj){
   for(const r of REGULY){const w=await r(t,daj);if(w)return w}
   return null

@@ -32,7 +32,7 @@ test('osiem wiadomości: przymiarka, tydzień, kilometry, dawny start i dopiero 
 
 test('Wiesław rozumie odpowiedź na własne pytanie: miejscami, oba, nie i samo „tak”',async t=>{
   const {api,pytaj}=await scena(t),rozmowa=async(...l)=>{
-    await api('czeslawZapomnij',{potwierdzam:true})
+    await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true})
     let w
     for(const q of l)w=await pytaj(q)
     if(w.propozycja)await api('czeslawOdrzuc',{id:w.propozycja.id})
@@ -132,7 +132,7 @@ test('sumy: cały tydzień planu, to, co jeszcze zostało, i dwa tygodnie z dzie
 })
 
 test('chwilę po objawie pytanie o trening nie dostaje samego planu. Po smutku dostaje, bo to nie ciało',async t=>{
-  const {api,pytaj}=await scena(t),od=async()=>api('czeslawZapomnij',{potwierdzam:true})
+  const {api,pytaj}=await scena(t),od=async()=>api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true})
   await pytaj('Boli mnie kolano')
   for(const q of ['A trening?','Mogę jutro zrobić interwały?','Co z planem?']){
     const w=await pytaj(q)

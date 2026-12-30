@@ -1,11 +1,12 @@
 # Stan na 30 grudnia 2026
 
-Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`. Kto nad czym pracuje: `PRZYDZIALY.md`. Głos: `KONTRAKT-GLOSU.md`.
+Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`. Kto nad czym pracuje: `PRZYDZIALY.md`. Głos: `KONTRAKT-GLOSU.md`. Wyniki odbioru całego zespołu: `ODBIOR.md`.
 
 ## Które wydanie
 
 - **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.4.0, sekwencja 17. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
-- **1.4.4, sekwencja 21:** kandydat do prób, nienominowany, jeden wspólny numer do odbioru: gałąź `wydanie/one-1.4.4`. 1.4.3 oraz potwierdzenia Intervals, trwały alarm, poprawki trenera z RC XV i liczenie odcinków. Lista: INT, WIE-02, WIE-08, WIE-09, XV i TEST-11 w `KNOWN-ISSUES.md`. Wyniki dokładnego numeru dopiszę po próbach.
+- **1.4.5, sekwencja 22, SAFETY & INTEGRITY:** wspólny numer do odbioru: gałąź `wydanie/one-1.4.5`. Alarm oddzielony od rozmowy i zamykany tylko świadomym potwierdzeniem, propozycje sprzed alarmu nieważne, Intervals i FIT bez cichych pomyłek, mile i prędkości. Lista: WIE-11 do WIE-16, XVII, XV-05, INT-04 do INT-07, FIT-01, SER-01 w `KNOWN-ISSUES.md`. Wyniki i instrukcja: `ODBIOR.md`. Bez niezależnego werdyktu nie jest gotowe.
+- **1.4.4, sekwencja 21:** zamrożone `e7702923`, wynik wspólny BLOCK, zastępuje je 1.4.5. 1.4.3 oraz potwierdzenia Intervals, trwały alarm, poprawki trenera z RC XV i liczenie odcinków. Lista: INT, WIE-02, WIE-08, WIE-09, XV i TEST-11 w `KNOWN-ISSUES.md`. Wyniki dokładnego numeru dopiszę po próbach.
 - **1.4.3, sekwencja 20:** kandydat do prób, nienominowany. 1.4.2 oraz poprawki z Reality Check XIV (XIV-01 do XIV-04) i trwalsze dowody w zestawie usterek (TEST-09). Numer zamrożony `65bf4e3e`: regresja 2282 z 2283, zero błędów, jeden test tylko dla Windows pominięty. Linux 35 z 36, jedyne czerwone zadanie to TEST-11, po stronie próby. Windows 9 z 10, po jednej powtórce 10 z 10 (TEST-10).
 - **1.4.2, sekwencja 19:** kandydat do prób, nienominowany. Numer zamrożony: gałąź `wydanie/one-1.4.2`. Zawiera 1.4.1, naprawione liczniki rozmów (LIC-01, LIC-02) i zakładkę Telefon do biegów z Native Run. Regresja na `7b716f83`, czyli na tym samym kodzie bez numeru wersji: 2272 z 2273, zero błędów, jeden test tylko dla Windows pominięty. Zamrożony numer `8298b089`: Windows bez błędów, Linux trzy czerwone zadania po stronie prób (TEST-08 dwa razy, naprawiona próba; TEST-09 niewyjaśnione). Nominacja po niezależnym werdykcie.
 - **1.4.1 (`ddc1007e`), sekwencja 18:** kandydat do prób, nienominowany. Pełna regresja 2255 z 2255, Windows 10 z 10, aktualizacja z 1.4.0 i powrót działają. Linux: dwa czerwone zadania, oba po stronie prób (TEST-06, TEST-07 w `KNOWN-ISSUES.md`), poprawione po zamrożeniu. Zawiera poprawki czasu i tempa po 1.4.0 (E-02, postoje, jedna podstawa) i wyłączoną architekturę modelu dla Wiesława. Nominacja dopiero po werdykcie dla 1.4.0, żeby nie podmieniać numeru w trakcie odbioru.
@@ -32,8 +33,9 @@ Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komput
 
 | Decyzja | Skutek braku |
 |---|---|
-| Poziom ostrożności Wiesława zapisany na serwerze: podstawa, czas przechowywania, czy „Usuń rozmowy” ma go usuwać | na prawdziwym serwerze nie wolno go włączyć |
+| Zapis ostrożności Wiesława na serwerze (rodzaj sprawy i godzina, bez słów, do 30 dni): podstawa prawna i czas. Usunięcie rozmowy go zostawia, osobny przycisk usuwa | na prawdziwym serwerze nie wolno go włączyć |
 | Pora dnia treningu w zegarku: nowy tekst zgody Intervals | zegarek nie wie, czy trening jest rano, czy wieczorem |
+| Spokojny powrót po zgodzie lekarza (WIE-17): lekarz ustala, czy i jak długo | po zgodzie plan wraca od razu |
 | Fizjoterapeuta do przeglądu 130 ćwiczeń | biblioteka Astry I nie wejdzie do Studia |
 | Jak Wiesław ma rozumieć zwykłą mowę (`dokumenty/WIESLAW-WARIANTY.md`) | bez modelu rozumie mniej więcej co trzecie nowe zdanie |
 | Uruchomienie audytu liczników akcji, tylko odczyt (`migracja/MIGRACJA.md`) | nie wiadomo, czy i o ile publiczny licznik jest zawyżony |

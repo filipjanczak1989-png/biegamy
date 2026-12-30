@@ -1,7 +1,7 @@
 // SOLID FOUNDATION: stronicowanie zmieniającej się listy, osoba po numerze, a nie po miejscu, i zgoda cofnięta w trakcie odpowiedzi.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {stronaUkladu,dobryUklad} from './uklad.mjs'
+import {stronaUkladu,dobryUklad,wezUklad,zapamietajUklad} from './uklad.mjs'
 import {mostCzeslawa} from './czeslaw-most.mjs'
 import {odpowiedzLokalna} from './czeslaw/lokalne.mjs'
 import {doZapisu,zZapisu} from './miejsce-trenera.mjs'
@@ -19,18 +19,25 @@ test('przeglądanie listy, z której ktoś wypada i do której ktoś dochodzi: k
   assert.ok(!widziane.includes('o20'))
   assert.deepEqual(stronaUkladu(lista,['obcy',...lista.map(a=>a.id)],0,3).osoby.map(a=>a.id),lista.slice(0,2).map(a=>a.id),'obcy numer nic nie pokazuje')
   assert.deepEqual([stronaUkladu([],null,4,12).strona,stronaUkladu(osoby(3),null,4,12).osoby.length],[0,3])
-  for(const zle of [['a','a'],[1],'a',{},['x'.repeat(65)]])assert.equal(dobryUklad(zle),false)
+  for(const zle of [['a','a'],[1],'a',{},7,'x'.repeat(17),'../../../etc/pass'])assert.equal(dobryUklad(zle),false)
+  // Kolejność leży na serwerze pod krótkim numerem, osobno dla każdego trenera i najwyżej kwadrans.
+  const nr=zapamietajUklad('piotr',['a','b'],1000)
+  assert.equal(dobryUklad(nr),true)
+  assert.deepEqual([wezUklad('piotr',nr,2000),wezUklad('ewa',nr,2000),wezUklad('piotr',nr,1000+900000),wezUklad('piotr',null)],[['a','b'],null,null,null])
 })
 
 test('Zespół, kalendarz zespołu i pulpit przyjmują układ, a cudze numery niczego nie odsłaniają',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s,s=await x.wejdz('piotr','trener')
   for(const [typ,q] of [['panelTrenera',{}],['kalendarzZespolu',{od:'2026-12-21',dni:7}],['pulpit',{tekst:'',strona:0,cel:null}]]){
     const r=await ok(typ,q,s)
-    assert.deepEqual([...r.uklad].sort(),['ania','ela'],typ)
-    const z=await ok(typ,{...q,uklad:['tola','ela']},s)
+    assert.match(r.uklad,/^[A-Za-z0-9_-]{16}$/,typ+': krótki numer, a nie lista osób')
+    const kto={panelTrenera:'zespol/bm/piotr',kalendarzZespolu:'kalendarz/bm/piotr',pulpit:'pulpit/bm/piotr'}[typ]
+    assert.deepEqual([...wezUklad(kto,r.uklad)].sort(),['ania','ela'],typ)
+    const z=await ok(typ,{...q,uklad:zapamietajUklad(kto,['tola','ela'])},s)
     assert.deepEqual(z.osoby.map(a=>a.id),['ela','ania'],typ)
     assert.doesNotMatch(JSON.stringify(z.osoby),/tola/i)
-    assert.equal(await x.st(typ,{...q,uklad:['ela','ela']},s),400)
+    for(const zle of [['ela'],'ela',7])assert.equal(await x.st(typ,{...q,uklad:zle},s),400)
+    assert.deepEqual((await ok(typ,{...q,uklad:'AAAAbbbbCCCC1234'},s)).osoby.map(a=>a.id).sort(),['ania','ela'],'nieznany numer: lista układa się od nowa')
   }
 })
 
@@ -59,11 +66,11 @@ test('zgoda cofnięta, gdy Wiesław układa odpowiedź trenerowi: policzona odpo
 })
 
 test('miejsce po odświeżeniu: ta sama osoba, dziesięć minut, bez nazwisk i szukanego słowa',()=>{
-  const m={typ:'Plan i wykonanie',cel:'ania',od:'2026-12-21',skad:{typ:'Zespół',cel:null,zespol:{grupa:'Poranna',strona:2,od:'2026-12-21',filtr:'bez planu',sortuj:'nazwa',szukaj:'Nowak',uklad:['a','b'],osoba:'ania'}}}
+  const m={typ:'Plan i wykonanie',cel:'ania',od:'2026-12-21',skad:{typ:'Zespół',cel:null,zespol:{grupa:'Poranna',strona:2,od:'2026-12-21',filtr:'bez planu',sortuj:'nazwa',szukaj:'Nowak',uklad:'AAAAbbbbCCCC1234',osoba:'ania'}}}
   const p=doZapisu(m,'x',1000,812.4),t=JSON.stringify(p)
   assert.doesNotMatch(t,/Nowak|szukaj/)
   const w=zZapisu(t,'x',2000)
-  assert.deepEqual([w.typ,w.cel,w.od,w.y,w.skad.zespol.strona,w.skad.zespol.filtr,w.skad.zespol.uklad],['Plan i wykonanie','ania','2026-12-21',812,2,'bez planu',['a','b']])
+  assert.deepEqual([w.typ,w.cel,w.od,w.y,w.skad.zespol.strona,w.skad.zespol.filtr,w.skad.zespol.uklad],['Plan i wykonanie','ania','2026-12-21',812,2,'bez planu','AAAAbbbbCCCC1234'])
   assert.deepEqual([zZapisu(t,'inna osoba',2000),zZapisu(t,'x',601000),zZapisu(t,'x',500),zZapisu('{',  'x',1)],[null,null,null,null])
   assert.equal(doZapisu({typ:'Zmyślony'},'x',1),null)
   assert.equal(doZapisu({typ:'Zespół',cel:'<b>',od:'jutro'},'x',1).cel,null)

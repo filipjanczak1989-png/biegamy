@@ -25,6 +25,14 @@ Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. K
 
 | Dostawa | Numer | Stan | Uwagi integratora |
 |---|---|---|---|
+| Pakiet 1.4.5, Klaudiusz Cloud III | a3cc2ed9 | przeczytany, krok 1 włączony | kroki 2 do 6 (kalkulator, drugi czytelnik, zgoda na chmurę, luźna rozmowa) to nowe funkcje, po odbiorze 1.4.5 |
+| Let's Talk, laboratorium rozmowy z modelem | fbed13c1 | demonstrator, niewłączany | silnikiem rozmowy zostaje One |
+| Kalkulator sportowy, Klaudiusz Cloud II | ccd4fce8 | włączony tylko parser czasu i dystansu | osiem plików kalkulatora po odbiorze 1.4.5 |
+| Every Number Matters, Klaudiusz Cloud II | 7b8c3dae | moduł `jednostki.mjs` włączony bez zmian w 1.4.5 | integrator dodał godziny w „półmaraton w 1:50”. Progi krótkich powtórzeń czekają na decyzję (FIT-02) |
+| Safe Wiesław, Klaudiusz Cloud III | 856b1512 | przypadki i kontrakt włączone, kod napisany w One | niewłączone: etap spokojny po zgodzie lekarza (WIE-17), własne propozycje Wiesława |
+| Rozmowa i STOP 1.4.5, Astra Cloud II | b088689b | zasady włączone, ekran demonstracyjny nie | dwa kroki potwierdzenia, ukryte zachęty, odświeżenie po powrocie. STOP treningu dotyczy Native Run, a nie rozmowy w One |
+| Never Regress II, Astra Cloud I | 41f7f394 | narzędzie odbioru, niewłączane | LATE-RESTART wykrył prawdziwy błąd, naprawiony |
+| Never Lose a Run II, Astra Cloud III | e1cad9bf | narzędzie odbioru, niewłączane | S14 wymaga nowej zgody Intervals |
 | Wiesław, tura 4, Klaudiusz Cloud III | 0f4e5a41 | przeczytane, niewłączone | naprawa odcinka jest w One, port obliczeń gotowy, zestawy kontrolne włączone jako testy |
 | Radar XVI i RC XIV, Astra Cloud I | 6d738578 | narzędzie i katalog, niewłączane | RC14-B zamknięte w 1.4.4, czeka na ponowny odbiór. Katalog czeka na fizjoterapeutę |
 | Coach, Studio i World, Astra Cloud II | 35ae424b | demonstrator, ocena w `MIEJSCA-INTEGRACJI.md` | po odbiorze stabilizacji |

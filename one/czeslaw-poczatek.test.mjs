@@ -19,7 +19,7 @@ async function pokoj(t,{plan=[['2026-12-23','Spokojny bieg',8000],['2026-12-24',
   for(const [data,typ,metry] of plan)await s.ok('wlasnyTrening',{id:null,wersja:w++,data,typ,metry},ania)
   for(const [i,[data,metry,czas]] of wpisy.entries())await s.ok('zapiszReczny',{utc:utc(data+'T07:00:00Z'),metry,czas,wersja:i,potwierdzam:true},ania)
   const pytaj=async(tekst,kto=ania,wiecej={})=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ania)
     return s.ok('czeslaw',{tekst,miejsce:'ogolne',...OKNO,...wiecej},kto)
   }
   return {x,s,ania,pytaj}
@@ -126,7 +126,7 @@ test('„przebiegłam dziś 5 km” to wiadomość: Wiesław sprawdza dziennik, 
 })
 
 test('pierwszy dzień: kto nie ma jeszcze planu ani dziennika, dostaje drogę, a nie „Tego nie wiem”',async t=>{
-  const {x,s,pytaj}=await pokoj(t),ela=await x.wejdz('ela'),o=async q=>{await s.ok('czeslawZapomnij',{potwierdzam:true},ela);return s.ok('czeslaw',{tekst:q,miejsce:'ogolne',...OKNO},ela)}
+  const {x,s,pytaj}=await pokoj(t),ela=await x.wejdz('ela'),o=async q=>{await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ela);return s.ok('czeslaw',{tekst:q,miejsce:'ogolne',...OKNO},ela)}
   for(const q of ['Od czego zacząć?','jak zacząć?','jestem nowa','jestem tu pierwszy raz'])assert.match((await o(q)).tresc,/^Zacznijmy od planu\. W planie nic jeszcze nie ma\. .*„Generator planu”.*„Zegarek”.*„Dziennik treningów”/,q)
   for(const q of ['Nie mam planu','dlaczego nie mam planu?','chcę plan'])assert.match((await o(q)).tresc,/^W planie nic jeszcze nie ma\./,q)
   assert.match((await o('Dodaj spokojny bieg 5 km jutro')).propozycja.opis,/^Dodać do Twojego planu: Spokojny bieg, 5 km, 2026-12-24/,'podsunięty przykład działa')

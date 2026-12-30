@@ -164,7 +164,8 @@
    "beta"
   ],
   "one:treningi": [
-   "beta"
+   "beta",
+   "pelny"
   ],
   "one:tydzienPlanu": [
    "beta",
@@ -295,6 +296,7 @@
   "one:czeslawPodpowiedz": "zmienia",
   "one:czeslawPodpowiedzi": "zmienia",
   "one:czeslawZapomnij": "zmienia",
+  "one:czeslawWyjasnij": "zmienia",
   "one:czeslawZaproponuj": "zmienia",
   "one:czeslawZatwierdz": "zmienia",
   "one:czyKod": "bez-znacznika",

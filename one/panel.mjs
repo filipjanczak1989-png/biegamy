@@ -2071,6 +2071,8 @@ document.addEventListener('visibilitychange',()=>{
         if(bezZmian===true||schowek||ostatni||(bezZmian===null&&(ukryjSzkic()||schowajWidok()))){
           document.body.classList.remove('ukryte')
           if(ostatni)stan.textContent=OSTATNI
+          // Dopiero teraz serwer potwierdził dostęp, więc otwarty ekran może bezpiecznie doczytać świeży stan.
+          if(bezZmian===true)document.dispatchEvent(new Event('one:powrot'))
           return
         }
       }

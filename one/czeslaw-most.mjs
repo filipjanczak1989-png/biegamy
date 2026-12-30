@@ -6,7 +6,7 @@ import {IMIE} from './czeslaw/tozsamosc.mjs'
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
 import {POZIOMY} from './czeslaw/bezpieczenstwo.mjs'
 
-export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
+export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawWyjasnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
 export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik','studio'])
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
@@ -68,7 +68,7 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         if(m==='zawodnik')return {osobowosc:o,miejsce:m,cel:q.cel,powitanie:'Rozmawiamy o jednym zawodniku. Mówię tyle, ile wolno Ci dziś o nim zobaczyć.',podpowiedzi:PODPOWIEDZI.trener.zawodnik,pamiec:false,historia:[],
           propozycje:await cz.propozycje(u),odprawa:null}
         return {osobowosc:o,miejsce:m,powitanie:POWITANIE[o],podpowiedzi:PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne,pamiec,
-          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o})}
+          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o}),...(o==='asystent'?{wyjasnienie:await cz.wyjasnienie(u)}:{})}
       }
       if(typ==='czeslaw'){
         // powierzchnia: gdzie odpowiedź zostanie pokazana albo wypowiedziana (kontrakty.mjs). Bez niej to okno w One i odpowiedź wraca bez zmian.
@@ -76,7 +76,7 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         // ostroznosc: poziom, który otwarta karta zapamiętała z poprzedniej odpowiedzi. Po ponownym starcie serwera przywraca ostrożność (WIE-02).
         // Klient może ją tylko podnieść, i tylko sobie.
         const {powierzchnia,tylkoRozmowa,ostroznosc,...reszta}=q??{}
-        if(ostroznosc!==undefined&&(powierzchnia!=='one'||!pola(ostroznosc,'dla','poziom')||!Object.hasOwn(POZIOMY,ostroznosc.poziom)||typeof ostroznosc.dla!=='string'))throw blad(400)
+        if(ostroznosc!==undefined&&(powierzchnia!=='one'||!pola(ostroznosc,'dla','poziom')&&!pola(ostroznosc,'dla','nr','poziom')||ostroznosc.nr!==undefined&&!/^[a-z0-9]{1,20}-\d{1,16}$/.test(ostroznosc.nr)||!Object.hasOwn(POZIOMY,ostroznosc.poziom)||typeof ostroznosc.dla!=='string'))throw blad(400)
         if(tylkoRozmowa!==undefined&&(powierzchnia!=='one'||tylkoRozmowa!==true))throw blad(400)
         if(!pola(reszta,'miejsce','tekst')&&!pola(reszta,'cel','miejsce','tekst'))throw blad(400)
         if(powierzchnia!==undefined&&!Object.hasOwn(POWIERZCHNIE,powierzchnia))throw blad(400)
@@ -92,7 +92,7 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         const calosc=await odpowiedz(await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})})),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
         const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{}),...(doUtrwalenia?{doUtrwalenia:true}:{})}:{}
-        if(powierzchnia==='one'){const s=await cz.ostroznosc(u);if(s)dopisek.ostroznosc=s}
+        if(powierzchnia==='one'){const s=await cz.ostroznosc(u),j=o==='asystent'?await cz.wyjasnienie(u):null;if(s)dopisek.ostroznosc=s;if(j)dopisek.wyjasnienie=j}
         if(powierzchnia==='one'){
           // Karta wiedzy: ogólne objaśnienie ze źródłami, bez danych osoby. Diagnostykę widać tylko w warsztacie na własnym komputerze.
           const s=cz.slad(calosc)
@@ -109,8 +109,14 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
       }
       if(typ==='czeslawZapomnij'){
         // Usunięcie wymaga wyraźnego potwierdzenia w żądaniu. Puste żądanie niczego nie kasuje.
-        if(!pola(q,'potwierdzam')||q.potwierdzam!==true)throw blad(400)
-        return cz.zapomnij(u,{})
+        // ostroznosc: true usuwa też zapis ostrożności po objawie. Bez niego zostaje.
+        const {ostroznosc,...reszta}=q??{}
+        if(!pola(reszta,'potwierdzam')||reszta.potwierdzam!==true||ostroznosc!==undefined&&ostroznosc!==true)throw blad(400)
+        return cz.zapomnij(u,ostroznosc?{ostroznosc}:{})
+      }
+      if(typ==='czeslawWyjasnij'){
+        // Zamknięcie alarmu to osobna, potwierdzona decyzja o alarmie z tym numerem. Samo zdanie w rozmowie niczego nie zamyka.
+        return cz.wyjasnij(u,q)
       }
       if(typ==='czeslawPropozycje'){
         if(!pola(q))throw blad(400)

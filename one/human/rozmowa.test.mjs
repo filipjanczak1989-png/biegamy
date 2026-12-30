@@ -20,7 +20,9 @@ test('Po alarmie także kilka pytań i powrót do wysiłku bez nazwy dyscypliny'
   assert.ok(w.pilne&&w.zdrowie&&!w.propozycja&&!w.puenta&&/112/.test(w.tresc),q+' '+w.tresc)
  }
  assert.deepEqual((await api('czeslawPropozycje')).propozycje,[])
- await api('czeslawZapomnij',{potwierdzam:true})
+ assert.equal((await api('czeslawZapomnij',{potwierdzam:true})).ostroznosc,true)
+ assert.doesNotMatch((await pytaj('Co mam jutro w planie?')).tresc,/6 km/,'usunięta rozmowa nie zdejmuje alarmu')
+ assert.equal((await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true})).ostroznosc,undefined)
  assert.match((await pytaj('Co mam jutro w planie?')).tresc,/6 km/)
 })
 test('Korekta dnia docelowego nie wykonuje zmiany',async t=>{
