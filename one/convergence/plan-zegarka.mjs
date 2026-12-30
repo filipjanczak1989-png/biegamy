@@ -44,7 +44,39 @@ export function tabelePlanu(db){
 }
 // Numery treningów, które wyszły na zegarek i dopiero będą. Odwołując dostęp, usuwamy je z kalendarza osoby jako pierwsze.
 export const przedNami=(db,konto,dzis)=>db.prepare('SELECT numer FROM intervals_plan WHERE konto=? AND dzien>=? ORDER BY numer').all(konto,dzis).map(w=>w.numer)
-export const usunZdarzenia=(zapytaj,api,konto,zeton,lista)=>zapytaj(konto,api+'/athlete/0/events/bulk-delete',{method:'PUT',auth:'Bearer '+zeton,naglowki:{'content-type':'application/json'},body:JSON.stringify(lista)})
+const usunZdarzenia=(zapytaj,api,konto,zeton,lista)=>zapytaj(konto,api+'/athlete/0/events/bulk-delete',{method:'PUT',auth:'Bearer '+zeton,naglowki:{'content-type':'application/json'},body:JSON.stringify(lista)})
+
+// Odpowiedź 200 nie dowodzi, że w kalendarzu coś się zmieniło: intervals.icu może pominąć wpis i nie zgłosić błędu (RC XIV). Rozstrzyga odczyt kalendarza.
+// Zakres CALENDAR:WRITE pozwala go czytać. Z odpowiedzi bierzemy tylko numery wysłane przez One, reszty nie zapisujemy.
+async function kalendarzOsoby(zapytaj,zJson,api,konto,zeton,od){
+  const r=await zapytaj(konto,`${api}/athlete/0/events?oldest=${od}&newest=${new Date(Date.parse(od)+365*DOBA).toISOString().slice(0,10)}`,{auth:'Bearer '+zeton})
+  if(!r.ok)return {status:r.status}
+  try{const zdarzenia=await zJson(r.odpowiedz);if(Array.isArray(zdarzenia))return {zdarzenia}}catch{}
+  return {status:0}
+}
+// Wynik: {czysto} potwierdzony brak, {zostalo} numery, które nadal tam są, {status,etap} nie udało się usunąć albo sprawdzić, {przerwane}.
+export async function usunIPotwierdz({zapytaj,zJson,api,konto,zeton,numery,od,nadal=()=>true}){
+  const usunListe=async lista=>{
+    for(let i=0;i<lista.length;i+=PACZKA){
+      const r=await usunZdarzenia(zapytaj,api,konto,zeton,lista.slice(i,i+PACZKA))
+      if(!nadal())return {przerwane:true}
+      if(!r.ok)return {status:r.status,etap:'usuwanie'}
+    }
+    return null
+  }
+  let zle=await usunListe(numery.map(external_id=>({external_id})))
+  if(zle)return zle
+  // Wpis, którego numer aplikacji nie zadziałał, dostaje jeszcze jedną próbę po numerze zdarzenia.
+  for(let proba=0;;proba++){
+    const k=await kalendarzOsoby(zapytaj,zJson,api,konto,zeton,od)
+    if(!nadal())return {przerwane:true}
+    if(!k.zdarzenia)return {status:k.status,etap:'sprawdzanie'}
+    const zostaly=k.zdarzenia.filter(e=>numery.includes(String(e?.external_id)))
+    if(!zostaly.length)return {czysto:true}
+    if(proba||zostaly.some(e=>e.id==null))return {zostalo:zostaly.map(e=>String(e.external_id))}
+    if(zle=await usunListe(zostaly.map(({id})=>({id}))))return zle
+  }
+}
 
 export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polaczenie,zmien,transakcja,zeton,przerwaDo}){
   const wyslane=db.prepare('SELECT * FROM intervals_plan WHERE konto=?')
@@ -88,17 +120,25 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
       return koniec({plan_blad:r.status===429?'intervals.icu prosi o przerwę. '+co[0]:co[1]+' Spróbujemy ponownie.',
         plan_nastepna:r.status===429?Math.max(przerwaDo(),teraz+15*MIN):teraz+(r.status===401?H:15*MIN)})
     }
-    let uwaga=null
+    let uwaga=null,zalega=false
     for(const w of minione)usun.run(konto,w.numer)
-    for(let i=0;i<zbedne.length;i+=PACZKA){
-      const partia=zbedne.slice(i,i+PACZKA),r=await usunZdarzenia(zapytaj,api,konto,klucz,partia.map(external_id=>({external_id})))
-      if(!nadal())return 'brak połączenia'
+    if(zbedne.length){
+      const r=await usunIPotwierdz({zapytaj,zJson,api,konto,zeton:klucz,numery:zbedne,od:dzis,nadal})
+      if(r.przerwane)return 'brak połączenia'
       // Bez prawa do kalendarza już niczego tam nie usuniemy. Zapominamy, zamiast pytać bez końca, i mówimy to osobie wprost.
-      if(!r.ok){
+      if(r.etap==='usuwanie'){
         if(r.status!==403||pol.plan)return blad(r)
         uwaga='intervals.icu nie pozwala nam już zmieniać kalendarza. Przyszłe treningi z BiegaMy usuń tam samodzielnie.'
       }
-      transakcja(()=>{for(const n of partia)usun.run(konto,n)})
+      if(r.etap==='sprawdzanie'){
+        if(r.status!==403)return koniec({plan_blad:'Nie udało się sprawdzić, czy odwołane treningi zniknęły z intervals.icu. Spróbujemy ponownie.',plan_nastepna:r.status===429?Math.max(przerwaDo(),teraz+15*MIN):teraz+15*MIN})
+        uwaga='intervals.icu nie pozwala nam sprawdzić, czy odwołane treningi zniknęły. Sprawdź swój kalendarz intervals.icu samodzielnie.'
+      }
+      if(r.zostalo){
+        zalega=true
+        uwaga='Odwołane treningi nadal są w Twoim kalendarzu intervals.icu. Spróbujemy ponownie. Możesz też usunąć je tam samodzielnie.'
+      }
+      transakcja(()=>{for(const n of zbedne)if(!r.zostalo?.includes(n))usun.run(konto,n)})
     }
     for(let i=0;i<nowe.length;i+=PACZKA){
       const partia=nowe.slice(i,i+PACZKA)
@@ -110,6 +150,13 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
       let lista
       try{lista=await zJson(r.odpowiedz)}catch{}
       if(!Array.isArray(lista)||lista.length!==partia.length)return blad({status:0})
+      // Każdy wysłany trening musi wrócić raz, z własnym numerem i swoim dniem. Gdy odpowiedź tego nie mówi, rozstrzyga kalendarz.
+      const zgodne=l=>partia.every(e=>l.filter(x=>String(x?.external_id)===e.external_id&&x.id!=null&&String(x.start_date_local??'').slice(0,10)===e.start_date_local.slice(0,10)).length===1)
+      if(!zgodne(lista)){
+        const k=await kalendarzOsoby(zapytaj,zJson,api,konto,klucz,dzis)
+        if(!nadal())return 'brak połączenia'
+        if(!k.zdarzenia||!zgodne(k.zdarzenia))return blad({status:0})
+      }
       transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,e.start_date_local.slice(0,10),podpis(e),teraz)})
     }
     // Te same treningi mógł wysłać wcześniej trener ze starej aplikacji. Bez tego zegarek pokazałby każdy dwa razy. Usuwamy je na końcu, żeby
@@ -128,7 +175,7 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
         if(!u.ok)return blad(u)
       }
     }
-    return koniec({plan_odcisk:slad,plan_nastepna:teraz+H,plan_blad:uwaga,...(ma.size?{plan_przejecie:dzis}:{}),...(nowe.length||zbedne.length?{plan_ostatnio:teraz}:{})})
+    return koniec({plan_odcisk:slad,plan_nastepna:teraz+(zalega?15*MIN:H),plan_blad:uwaga,...(ma.size?{plan_przejecie:dzis}:{}),...(nowe.length||zbedne.length?{plan_ostatnio:teraz}:{})})
   }
   const stan=pol=>{
     const l=pol?wyslane.all(pol.konto).filter(w=>w.podpis&&w.dzien>=dzien(zegar())):[]

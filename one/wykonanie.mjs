@@ -82,10 +82,12 @@ export function wykonanie({plan,wpisy:zapisane,biegi=[],reczne=[],czesci=[],seri
   const czekaja=jednostki.filter(j=>!wynik.has(j.id)&&!niewykonane.has(j.id))
   const pary=czekaja.map(j=>[j,wolne(j,czekaja)]).filter(([,k])=>k.length===1)
   for(const [j,[w]] of pary)if(pozabiegowa(j)||!j.metry||wiarygodneWykonanie(j.metry/1000,(w.metry??0)/1000))lacz(j,w,'automat')
+  // Oznaczony jako pominięty, a zegarek dosłał później taki trening z tego samego dnia. Decyzji człowieka nie poprawiamy, tylko mówimy, że jest co sprawdzić.
+  const podobny=j=>niewykonane.has(j.id)&&wpisy.some(w=>w.dzien===j.data&&!wziete.has(para(w))&&moze(j,w)&&(pozabiegowa(j)||!j.metry||wiarygodneWykonanie(j.metry/1000,(w.metry??0)/1000)))
   const jednostka=j=>{
     const {w,sposob}=wynik.get(j.id)??{},c=cel(j),stan=w?'wykonany':niewykonane.has(j.id)?'niewykonany':
       j.typ==='Mobilność'&&serie.has(j.data)?'wykonany':j.data>=dzis?'zaplanowany':'brak danych'
-    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(zmierzonyRuch(w)?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
+    return {...j,cel:c,stan,...(podobny(j)?{podobny:true}:{}),...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(zmierzonyRuch(w)?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
       procent:{metry:procent(w.metry,c.metry),sekundy:c.metry?null:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
       // Wpisy, z których zawodnik może wskazać wykonanie. Obce dni dopiero przy jego własnym wyborze.
       ...(w||stan==='wykonany'?{}:{kandydaci:wpisy.filter(x=>!wziete.has(para(x))&&moze(j,x)&&odleglosc(j.data,x.dzien)<=DNI_WYBORU).map(para)})}

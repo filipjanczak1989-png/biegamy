@@ -91,7 +91,8 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
 export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otworz,pozycja={}){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
-  let {grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
+  // uklad: kolejność osób z pierwszej strony (uklad.mjs). Nowy wybór układa listę od nowa.
+  let {grupa='',strona=0,uklad=null,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
   let powrot=pozycja.zespol?.osoba
   spis.classList.add('u-osoby')
   const kz=el(root,'details','','reczny')
@@ -108,17 +109,18 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
   const FILTRY=[['','Wszyscy'],['uwaga','Wymagają uwagi'],['ulubieni','Ulubieni'],['bez planu','Bez planu w wybranym tygodniu'],['bez planu 7 dni','Bez planu na najbliższe 7 dni'],['bez odpowiedzi','Czekają na odpowiedź'],['start','Start w pobliżu'],['nie trenuje','Bez treningu od dawna'],['dziś trenuje','Trenują dziś'],['wczoraj bez wykonania','Wczoraj bez wykonania'],['inne wykonanie','Wykonali co innego niż plan'],['plan się kończy','Plan się kończy'],['brak zgody','Bez części zgód']]
   const PORZADEK=[['uwaga','Kto czeka'],['nazwa','Nazwa'],['start','Najbliższy start'],['kontakt','Najdawniejszy kontakt'],['realizacja','Najniższa realizacja'],['trening','Najdawniejszy trening']]
   async function pokaz(){
-    const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{}),...(szukaj?{szukaj}:{}),...(sortuj==='uwaga'?{}:{sortuj}),...(filtr?{filtr:[filtr]}:{})})
+    const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{}),...(szukaj?{szukaj}:{}),...(sortuj==='uwaga'?{}:{sortuj}),...(filtr?{filtr:[filtr]}:{}),...(uklad?{uklad}:{})})
     if(!spis.isConnected)return
     strona=p.strona
-    pozycja.zespol={grupa,strona,od,szukaj,sortuj,filtr}
+    uklad=p.uklad??null
+    pozycja.zespol={grupa,strona,uklad,od,szukaj,sortuj,filtr}
     for(const x of [belka,skrot,spis])x.replaceChildren()
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
     const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
-    const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
+    const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;uklad=null;return pokaz()})
     s.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pokazGrupe.click()}}
     if(szukaj||filtr||grupa||sortuj!=='uwaga')przycisk(belka,'Wyczyść filtry',()=>{
-      grupa=filtr=szukaj='';sortuj='uwaga';strona=0;return pokaz()
+      grupa=filtr=szukaj='';sortuj='uwaga';strona=0;uklad=null;return pokaz()
     })
     if(document.documentElement.hasAttribute('data-beta')){
       widoki??=(await api('teczka',{rodzaj:'widok'})).wpisy
@@ -126,7 +128,7 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
       el(d,'summary','Zapisane widoki'+(widoki.length?' · '+widoki.length:''))
       for(const w of widoki){
         const l=el(d,'div','','linia')
-        przycisk(l,'Otwórz widok · '+w.nazwa,()=>{grupa=w.grupa;filtr=w.filtr;sortuj=w.sortuj;szukaj='';strona=0;return pokaz()})
+        przycisk(l,'Otwórz widok · '+w.nazwa,()=>{grupa=w.grupa;filtr=w.filtr;sortuj=w.sortuj;szukaj='';strona=0;uklad=null;return pokaz()})
         przycisk(l,'Usuń',async()=>{await api('zapiszTeczke',{rodzaj:'widok',id:w.id,wersja:w.wersja,dane:null});widoki=null;await pokaz();return 'Usunięto widok.'}).setAttribute('aria-label','Usuń widok · '+w.nazwa)
       }
       const nazwa=Object.assign(el(el(d,'label','Nazwa widoku'),'input'),{maxLength:40})
@@ -138,8 +140,8 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
         return 'Zapisano widok.'
       })
     }
-    przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(p.od,-7);return pokaz()})
-    przycisk(belka,'Następny tydzień',()=>{od=dodaj(p.od,7);return pokaz()})
+    przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(p.od,-7);strona=0;uklad=null;return pokaz()})
+    przycisk(belka,'Następny tydzień',()=>{od=dodaj(p.od,7);strona=0;uklad=null;return pokaz()})
     el(belka,'b',dzienPl(p.od)+' – '+dzienPl(p.do))
     el(skrot,'b','Osoby · '+p.liczba)
     for(const [n,l] of Object.entries(p.razem))el(skrot,'p',n[0].toUpperCase()+n.slice(1)+' · '+ile(l,'osoba','osoby','osób'))
@@ -211,7 +213,7 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
         el(w,'td',a.sygnaly.map(s=>SYGNALY[s.rodzaj](s)).join(' · ')||'—')
       }
     }
-    if(!p.osoby.length)el(spis,'p',grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
+    if(!p.osoby.length)el(spis,'p',p.liczba?'Osoby z tej strony nie pasują już do tego wyboru. Pozostałe są na innych stronach.':grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){
       const r=el(belka,'div','','wiersz')
       r.setAttribute('role','group');r.setAttribute('aria-label','Strony zespołu')

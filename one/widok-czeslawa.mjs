@@ -19,6 +19,8 @@ const TELEFONY={'112':'112','800 70 2222':'800702222','116 111':'116111'}
 const publikacja=z=>z.replace(/^pubmed:/,'PubMed ').replace(/^pmc:/,'').replace(/^doi:/,'DOI ')
 const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],W_DNIU=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
+// Bez odpowiedzi serwera okno nie wie, o czym było pytanie. Kto pisał o objawie, ma zobaczyć numer, a nie sam błąd.
+const GDY_ZLE='Jeśli dzieje się coś złego ze zdrowiem, nie czekaj na mnie: zadzwoń pod 112. Gdy jest Ci bardzo ciężko: 800 70 2222, całą dobę.'
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 // Tylko w pamięci otwartej karty: po restarcie serwera Wiesław nie wraca do zaleceń, o których wstrzymaniu już wiadomo (WIE-02).
@@ -246,7 +248,13 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
         zgubiona=true
         moje.remove()
         pole.value=t
-        return 'Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.'
+        return 'Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu. '+GDY_ZLE
+      }
+      if(['500','502','503','504'].includes(e.message)){
+        zgubiona=true
+        moje.remove()
+        pole.value=t
+        return 'Nie zdążyłem odpowiedzieć. Pytanie czeka w polu, spróbuj za chwilę. '+GDY_ZLE
       }
       if(!Object.hasOwn(BLEDY,e.message))throw e
       return BLEDY[e.message]

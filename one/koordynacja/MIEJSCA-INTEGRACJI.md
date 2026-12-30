@@ -72,3 +72,37 @@ Kody są częścią kontraktu native-run-v1 i ich nie zmieniam. Tłumaczenie nal
 | Cloud II liczy fakt, Cloud III go wypowiada | kontrakt `kontrakt-wieslawa.mjs`, zmienia go tylko Klaudiusz I |
 | Matematyka biegu na żywo: Klaudiusz Cloud (NR-01). Analiza po biegu: Cloud II | `native-run/wzorzec/` jest źródłem dla biegu, `one/przebieg.mjs` dla analizy |
 | Wymowa: Cloud III. Silnik głosu w przeglądarce: Astra Cloud III, dziś w rezerwie | `KONTRAKT-GLOSU.md` |
+
+## RC XVI: gdzie wejdą nowe technologie
+
+Licencje, rozmiary i sposób wycofania: `ZEWNETRZNE.md`. Przełącznik sprawdza `wlaczone()` z `laboratorium.mjs`. Nic z tej tabeli nie jest w One.
+
+| Technologia | Opiekun | Miejsce | Czego potrzebuję od autora |
+|---|---|---|---|
+| PMTiles | Cloud II | źródło podkładu w `one/mapy`, obok „samego kształtu trasy” | wycinek z sumą i datą, podpis OpenStreetMap na ekranie i na obrazku, próba bez sieci. Rozwiązuje też kłopot z OpenFreeMap: nikt obcy nie widzi, jaką okolicę ktoś ogląda |
+| Free Exercise DB | Astra Cloud I | katalog ćwiczeń Studia, łączenie po identyfikatorze | plik z `publikacja: false`, bez zdjęć. Wejście po podpisie fizjoterapeuty |
+| Biblioteka i sceny Studia | Astra Cloud II | ekran Studia, na danych Astry I | adapter zamiast ręcznie przepisanych 16 nazw |
+| sherpa-onnx i Parakeet | Astra Cloud III | `one/glos-lokalny`, drugi silnik za kontraktem głosu | tylko szkic tekstu do poprawienia. Wynik niczego nie zatrzymuje, nie zapisuje i nie rozpoznaje objawów |
+| Nagrania Piper | Astra Cloud III | pliki dźwiękowe w pakiecie, bez silnika | karta modelu i rewizja pliku o sumie cf757ee3. Do tego czasu wstrzymane |
+| sqlite-vec | Cloud III | brak, propozycja autora: nie teraz | wrócić przy setkach wpisów na osobę |
+
+### Wiesław, tura 4 (Cloud III, 0f4e5a41)
+
+- „400 m w tempie 4:30/km”: One liczy to sam od 1.4.4. Moduł `odcinek.mjs` dostanie port `wieslaw-port-obliczen-v1` z `portObliczen` w `one/czeslaw/rachunek.mjs`. Jego dowód `odtworzenie-one.mjs` uruchomiony na 1.4.4 daje w obu zdaniach tę samą liczbę po obu stronach.
+- Zestaw objawów z tury 4 (70 zdań) i przypadki odcinkowe z zestawu mowy są stałymi testami One: `czeslaw-kontrola.test.mjs`, `czeslaw-odcinek.test.mjs`.
+- `WIESLAW_PROPOZYCJE` zostaje wyłączone. Mniej fałszywych alarmów kosztuje ryzyko przeoczenia, a to decyzja po przeglądzie lekarza.
+- Kolejka głosu i polecenia `pauza`, `wznow` dotyczą aplikacji pomiaru. Wejdą do Native Run osobno, po próbie na telefonie.
+
+### Coach, demonstrator Astry II (35ae424b)
+
+Obejrzany w 1366 × 768 i 390 × 844. **Warto wziąć, po odbiorze stabilizacji.** Dziś nie wchodzi, bo nie dokładamy nowych paneli.
+
+| Część | Ocena |
+|---|---|
+| Cztery liczniki, które od razu zawężają listę | bierzemy, liczby muszą pochodzić z dzisiejszego `pulpit` i `planTrenera` |
+| Gęsta lista na komputerze, 11 osób bez przewijania | bierzemy, zastąpi listę Zespołu |
+| Raport przed wdrożeniem planu wielu osobom, z powodem pominięcia | bierzemy, serwer sprawdza dostęp i wersję planu przy każdej osobie |
+| Odróżnienie braku zgody od braku planu | zgodne z XIV-03 |
+| Telefon | do poprawy: pierwsza osoba zaczyna się 720 px od góry, a 15 osób to sześć ekranów. Potrzebny wiersz zamiast karty |
+| Kolumna „Prośba o rozmowę” | do ustalenia: One nie ma takiego zgłoszenia, a zgłoszenia bólu nie wolno pokazać na wspólnym ekranie |
+| Zestawy widoków | muszą być przypisane do konta i organizacji, demonstrator trzyma je w przeglądarce |

@@ -2,6 +2,7 @@
 // potocznie, część bez polskich znaków. To nie jest lista tego, co Wiesław zna: rozpoznaje znaczenia (czeslaw/alarmy.mjs), a tu sprawdzamy skutek.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {poziomObjawu} from './czeslaw/glos.mjs'
 import {alarm,bezZaprzeczen,oCiele} from './czeslaw/alarmy.mjs'
 import {objawy} from './czeslaw/glos.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
@@ -121,4 +122,12 @@ test('po zdaniu, którego Wiesław nie rozumie, plan nie pada w ciemno, a wyraź
   assert.match(await rozmowa(nieznane,'Co mam dziś w planie?'),/^Nie zrozumiałem poprzedniej wiadomości\. Jeśli coś Ci dolega, nie biegnij\. .*8 km/)
   assert.doesNotMatch(await rozmowa(nieznane,'Co mam dziś w planie?','Co mam dziś w planie?'),/dolega/)
   assert.doesNotMatch(await rozmowa('Kto wygrał wczoraj mecz?','Co mam dziś w planie?'),/dolega/)
+})
+
+// Pięć zdań z zestawu kontrolnego Cloud III (1627d106), po których Wiesław mówił „tego nie wiem” albo podawał plan z samym zdaniem ostrożności.
+test('zawał nazwany wprost, serce, które staje, drętwiejąca szczęka, uraz głowy i odpływanie zatrzymują trening',()=>{
+  const p=z=>poziomObjawu(z)
+  for(const z of ['chyba mam zawał','Mam chyba zawał','to chyba udar','Dostałem zawału','serducho mi staje','drętwieje mi szczęka i ramię','upadłem, uderzyłem głową i teraz mi niedobrze'])assert.equal(p(z),'112',z)
+  assert.equal(p('chyba zaraz odpłynę'),'przerwij')
+  for(const z of ['piosenka „Zawał serca” leci w radiu, znasz ją?','Mój tata miał zawał dwa lata temu','Mam zawał pracy','Opadła mi szczęka, taki wynik','Serducho rośnie, jak widzę ten plan','To był udany bieg'])assert.notEqual(p(z),'112',z)
 })

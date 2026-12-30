@@ -293,7 +293,9 @@ const TRENER=[
   [/dzis|dzisiaj|trenuje/,k=>{
     const p=k['poranny-przeglad']
     if(!p)return null
-    return (p.planDzis.length?'Dziś '+robi(p.planDzis.length,'trenuje','trenują')+' '+osob(p.planDzis.length)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':nikogo(p,'Dziś nikt nie ma treningu w planie.'))+pozaWidokiem(p)
+    // Dwa treningi jednej osoby to nadal jedna osoba. Liczy numer konta, a nie imię: w zespole mogą być dwie Anie.
+    const dzis=new Set(p.planDzis.map(a=>a.id)).size
+    return (dzis?'Dziś '+robi(dzis,'trenuje','trenują')+' '+osob(dzis)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':nikogo(p,'Dziś nikt nie ma treningu w planie.'))+pozaWidokiem(p)
   }],
   [/ilu|zespol|zawodnik|podopieczn/,k=>{
     const z=k['zespol']

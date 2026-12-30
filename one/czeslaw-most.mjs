@@ -86,8 +86,10 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
         const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
         const poczatek=performance.now()
+        // Zgoda cofnięta, gdy odpowiedź trenerowi dopiero powstawała, zamyka jego sesję. To, co już policzono, wtedy nie wychodzi.
+        const odpowiedz=async w=>{if(o==='trener')await osobowosc(u);return w}
         if(ostroznosc)await cz.wznow(u,ostroznosc)
-        const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
+        const calosc=await odpowiedz(await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})})),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
         const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{}),...(doUtrwalenia?{doUtrwalenia:true}:{})}:{}
         if(powierzchnia==='one'){const s=await cz.ostroznosc(u);if(s)dopisek.ostroznosc=s}

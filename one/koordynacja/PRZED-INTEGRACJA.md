@@ -11,7 +11,7 @@ Obie zmieniają tylko własne katalogi. Egzamin odporności Cloud III powtórzy�
 
 ## 1. Trwałość alarmu
 
-Alarm to zapamiętany sygnał zdrowotny, po którym Wiesław nie podaje treningu. W One 1.4.2 żyje w pamięci serwera. Po restarcie przywraca go otwarta karta, a po jej zamknięciu ginie (WIE-02). Dostawa Cloud III jest wyraźnie lepsza, ale ma luki.
+Alarm to zapamiętany sygnał zdrowotny, po którym Wiesław nie podaje treningu. Do 1.4.3 żył w pamięci serwera i ginął po restarcie, gdy karta była zamknięta (WIE-02). Od 1.4.4 One zapisuje go w swojej bazie, zanim odpowie: warunki 1, 3, 6 i 7 są spełnione, a 5 nie, bo powrót starszej kopii nadal cofa alarm. Dostawa Cloud III jest wyraźnie lepsza, ale ma luki.
 
 `node one/koordynacja/sondy/proba-alarmu-lab.mjs <katalog dostawy>`:
 

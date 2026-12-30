@@ -5,7 +5,7 @@
 4. Po pięciu minutach ciszy widok się zamyka, a po powrocie sieci otwiera się sam, bez przycisku.
 5. Trener widzi cudze dane, a urządzenie wspólne może trzymać ktoś inny: tam widok zamyka się od razu, jak dotąd. Też wraca sam."""
 from pathlib import Path
-import json, os, subprocess as sp, tempfile
+import json, os, re, subprocess as sp, tempfile
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +47,10 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         def szesc_minut(p):
             p.evaluate("()=>{const t=Date.now.bind(Date);Date.now=()=>t()+360000}")
 
+        # O 5, 12 i 18 ekran sam zmienia porę dnia i powitanie (TEST-11). Porównujemy wszystko poza tymi słowami.
+        def ekran(p):
+            return re.sub(r'(?i)\b(poranek|popołudnie|wieczór|noc)(?= · )|dzień dobry|dobry wieczór', 'PORA', p.locator('main').inner_text())
+
         for telefon in (True, False):
             p = wejdz('Kasia', 'Wejdź', telefon)
             ile = []
@@ -54,12 +58,12 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
             p.wait_for_timeout(30000)
             pytania = [x for x in ile if x == 'v1']
             assert len(pytania) <= 5, ('za dużo pytań w spoczynku', len(pytania))
-            przed = p.locator('main').inner_text()
+            przed = ekran(p)
             assert len(przed) > 200, przed
             cisza(p, not telefon)
             expect(p.locator('aside')).to_have_text(OSTATNI, timeout=35000)
             p.wait_for_timeout(8000)
-            assert p.locator('main').inner_text() == przed, 'ekran zmienił się podczas ciszy'
+            assert ekran(p) == przed, 'ekran zmienił się podczas ciszy'
             print('OK ', 'telefon' if telefon else 'komputer', '· w spoczynku', len(pytania), 'pytań na 30 s, a podczas ciszy ekran stoi')
             p.evaluate("()=>[...document.querySelectorAll('nav button')].find(e=>e.textContent.trim()==='Trening').click()")
             p.wait_for_timeout(1000)
