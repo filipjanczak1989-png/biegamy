@@ -1,0 +1,10 @@
+BUILD 9ed3b0cbcf952614b4c6026b0c611b89d56666ab 1.4.5
+BUILD d5eb1ea28f8f457931920e81742554c06f4506f9 1.4.6
+OK  A 1.4.5 9ed3b0cb: dwa profile, dwa wpisy
+OK  B 1.4.6 d5eb1ea2 sekwencja 23: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+OK  A po powrocie 1.4.5 9ed3b0cb sekwencja 24: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+OK  po zamknięciu i otwarciu przeglądarki ten sam numer i te same dane
+WESZŁY PRZY PONOWNYM LOGOWANIU ['Filip d5eb1ea2', 'Kasia d5eb1ea2', 'Filip 9ed3b0cb', 'Kasia 9ed3b0cb']
+STRONA BEZ INTERNETU Z NOWEGO WYDANIA PO OTWARCIU NR [1, 1]
+PYTANIA PRZY AKTUALIZACJI 0 []
+WYDANIA {"A": ["1.4.5", "9ed3b0cb", 22, false], "B": ["1.4.6", "d5eb1ea2", 23, false], "A po powrocie": ["1.4.5", "9ed3b0cb", 24, true]}

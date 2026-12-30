@@ -1,0 +1,27 @@
+d5eb1ea28f8f457931920e81742554c06f4506f9
+(node:77434) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"X00","label":"spring-before","sha":"bd24d1120c66e43eaf230faf9f71b4b5cd53fe0c3aadf9529e143d78aa578da6","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"29.03.2026, 01:30:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"saved":[3000]}
+✔ X00 spring-before (3121.941571ms)
+OBS {"id":"X01","label":"spring-after","sha":"d606ce6af852e9f48c5eef604a81fe5c5012f1e64eea95bb0cd2336140946bfa","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"29.03.2026, 03:30:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"saved":[3000]}
+✔ X01 spring-after (1060.635482ms)
+OBS {"id":"X02","label":"autumn-first","sha":"36ddb2cfb921df286ddcc2b16243b27040018558a910b1f18d9b188729e60233","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"25.10.2026, 02:30:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"saved":[3000]}
+✔ X02 autumn-first (1296.406144ms)
+OBS {"id":"X03","label":"autumn-second","sha":"d36c9db59dc3bfa1b8e8d80add50630ad9299843c6bc9900ae694d6707a70a8d","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"25.10.2026, 02:30:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"saved":[3000]}
+✔ X03 autumn-second (988.554018ms)
+OBS {"id":"X04","label":"double-record","sha":"7f47da049517f4982ea7f153a9e22cc16e931ebf9b3132f2cbe60f34763ecfe0","session":3000,"duration":1020,"record":3000,"samples":904,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"saved":[3000]}
+✔ X04 double-record (1128.899728ms)
+OBS {"id":"X05","label":"missing-and-roll","sha":"44e0ee82edb06e80d089cac57e0937ae3b133e73e59e57da9db8876342467f09","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 2 km · 17:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 420 s bez zapisu między segmentami.\n\nW 9:19 licznik dystansu w zegarku cofnął się z 1,66 km do 0,01 km, chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 17:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 2 km w 17:00Anuluj zapis FIT","offered":false,"saved":[]}
+✔ X05 missing-and-roll (987.175788ms)
+OBS {"id":"X06","label":"duplicate-and-gap","sha":"124041d31c93adf2a35590332843735e231e3ca4467ee8ef8045afdafc546558","session":3000,"duration":1020,"record":3000,"samples":604,"preview":"Okrążenia nachodzą na siebie lub są w złej kolejności.","offered":false,"saved":[]}
+✔ X06 duplicate-and-gap (1052.636917ms)
+PAIR {"delta":3600,"status":[200,200,200,200],"saved":[3000,3000]}
+✔ X07 same local time, distinct UTC, single account (647.6701ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11370.148964

@@ -1,0 +1,65 @@
+d5eb1ea28f8f457931920e81742554c06f4506f9
+(node:74777) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"L42","expected":["2027-01-01 - Bieg 4km","2027-01-02 - Bieg 5km","2027-01-03 - Bieg 6km","2027-01-04 - Bieg 7km","2027-01-05 - Bieg 8km","2027-01-06 - Bieg 9km","2027-01-08 - Bieg 5km","2027-01-09 - Bieg 6km","2027-01-10 - Bieg 7km","2027-01-11 - Bieg 8km","2027-01-12 - Bieg 9km","2027-01-13 - Bieg 4km","2027-01-14 - Bieg 5km","2027-01-15 - Bieg 6km","2027-01-16 - Bieg 7km","2027-01-18 - Bieg 9km","2027-01-19 - Bieg 4km","2027-01-20 - Bieg 5km","2027-01-21 - Bieg 6km","2027-01-22 - Bieg 7km","2027-01-23 - Bieg 8km","2027-01-24 - Bieg 9km","2027-01-25 - Bieg 4km","2027-01-26 - Bieg 5km","2027-01-28 - Bieg 7km","2027-01-29 - Bieg 8km","2027-01-30 - Bieg 9km","2027-01-31 - Bieg 4km","2027-02-01 - Bieg 5km","2027-02-02 - Bieg 6km","2027-02-03 - Bieg 7km","2027-02-04 - Bieg 8km","2027-02-05 - Bieg 9km","2027-02-07 - Bieg 5km","2027-02-08 - Bieg 6km","2027-02-09 - Bieg 7km","2027-02-10 - Bieg 8km","2027-02-11 - Bieg 9km"],"actual":["2027-01-01 - Bieg 4km","2027-01-02 - Bieg 5km","2027-01-03 - Bieg 6km","2027-01-04 - Bieg 7km","2027-01-05 - Bieg 8km","2027-01-06 - Bieg 9km","2027-01-08 - Bieg 5km","2027-01-09 - Bieg 6km","2027-01-10 - Bieg 7km","2027-01-11 - Bieg 8km","2027-01-12 - Bieg 9km","2027-01-13 - Bieg 4km","2027-01-14 - Bieg 5km","2027-01-15 - Bieg 6km","2027-01-16 - Bieg 7km","2027-01-18 - Bieg 9km","2027-01-19 - Bieg 4km","2027-01-20 - Bieg 5km","2027-01-21 - Bieg 6km","2027-01-22 - Bieg 7km","2027-01-23 - Bieg 8km","2027-01-24 - Bieg 9km","2027-01-25 - Bieg 4km","2027-01-26 - Bieg 5km","2027-01-28 - Bieg 7km","2027-01-29 - Bieg 8km","2027-01-30 - Bieg 9km","2027-01-31 - Bieg 4km","2027-02-01 - Bieg 5km","2027-02-02 - Bieg 6km","2027-02-03 - Bieg 7km","2027-02-04 - Bieg 8km","2027-02-05 - Bieg 9km","2027-02-07 - Bieg 5km","2027-02-08 - Bieg 6km","2027-02-09 - Bieg 7km","2027-02-10 - Bieg 8km","2027-02-11 - Bieg 9km"],"snapshots":[[0,1,1],[1,2,2],[2,3,3],[3,4,4],[4,5,5],[5,6,6],[6,6,6],[7,7,7],[8,8,8],[9,9,9],[10,10,10],[11,11,11],[12,12,12],[13,13,13],[14,14,14],[15,15,15],[16,15,15],[17,16,16],[18,17,17],[19,18,18],[20,19,19],[21,20,20],[22,21,21],[23,22,22],[24,23,23],[25,24,24],[26,24,24],[27,25,25],[28,26,26],[29,27,27],[30,28,28],[31,29,29],[32,30,30],[33,31,31],[34,32,32],[35,33,33],[36,33,33],[37,34,34],[38,35,35],[39,36,36],[40,37,37],[41,38,38]],"unique":38}
+✔ L42 rolling calendar (2729.810397ms)
+OBS {"id":"N1","kind":"partial","before":[0,true,0],"after":[2,2]}
+✔ N1 partial (671.30677ms)
+OBS {"id":"N2","kind":"swapped","before":[2,false,0],"after":[2,0]}
+✖ N2 swapped (982.750948ms)
+OBS {"id":"N3","kind":"malformed","before":[0,true,0],"after":[2,2]}
+✔ N3 malformed (872.988614ms)
+OBS {"id":"N4","kind":"replay","before":[0,true,0],"after":[2,2]}
+✔ N4 replay (695.418822ms)
+OBS {"id":"N7","kind":"phantom","before":[2,false,0],"after":[2,0]}
+✖ N7 phantom (829.920122ms)
+OBS {"id":"N5","pending":0,"after":[1,1]}
+✔ N5 delayed ACK (2635.567548ms)
+OBS {"id":"N6","reversed":true,"count":2,"dates":[["2027-01-02T00:00:00","- Bieg 5km"],["2027-01-03T00:00:00","- Bieg 7km"]]}
+✔ N6 reverse a real batch after calendar commit (748.750326ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 6
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10699.883093
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/nothing/life.mjs:70:2
+✖ N2 swapped (982.750948ms)
+  AssertionError [ERR_ASSERTION]: phantom acceptance without calendar writes
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///tmp/tmp9s0r2loz/laboratorium/mobile-reliability/nothing/life.mjs:83:50)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/nothing/life.mjs:70:2
+✖ N7 phantom (829.920122ms)
+  AssertionError [ERR_ASSERTION]: phantom acceptance without calendar writes
+
+  2 !== 0
+
+      at TestContext.<anonymous> (file:///tmp/tmp9s0r2loz/laboratorium/mobile-reliability/nothing/life.mjs:83:50)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

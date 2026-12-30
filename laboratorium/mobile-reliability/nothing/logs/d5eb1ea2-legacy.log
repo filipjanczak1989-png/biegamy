@@ -1,0 +1,23 @@
+d5eb1ea28f8f457931920e81742554c06f4506f9
+(node:69023) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"H0","known":true,"checking":false,"warnings":[0,0,0],"client":"other","collision":false,"old":1001,"foreign":1002,"first":[1002,1003],"after":[1002,1003],"http":["POST","GET","PUT"]}
+✔ H0 legacy ownership (1377.083112ms)
+OBS {"id":"H1","known":true,"checking":true,"warnings":[1,0,1],"client":"other","collision":true,"old":1001,"foreign":1002,"first":[1002,1003],"after":[1002,1003],"http":["POST","GET","PUT","GET"]}
+✔ H1 legacy ownership (745.373866ms)
+OBS {"id":"H2","known":true,"checking":true,"warnings":[1,0,1],"client":null,"collision":true,"old":1001,"foreign":1002,"first":[1002,1003],"after":[1002,1003],"http":["POST","GET","PUT","GET"]}
+✔ H2 legacy ownership (779.886653ms)
+OBS {"id":"H3","known":false,"checking":true,"warnings":[2,0,2],"client":"other","collision":true,"old":1001,"foreign":1002,"first":[1001,1002,1003],"after":[1001,1002,1003],"http":["POST","GET","GET"]}
+✔ H3 legacy ownership (841.03552ms)
+OBS {"id":"H4","known":false,"checking":true,"warnings":[2,0,2],"client":null,"collision":true,"old":1001,"foreign":1002,"first":[1001,1002,1003],"after":[1001,1002,1003],"http":["POST","GET","GET"]}
+✔ H4 legacy ownership (814.256771ms)
+OBS {"id":"H5","known":false,"checking":true,"warnings":[1,0,1],"client":"other","collision":false,"old":1001,"foreign":1002,"first":[1001,1002,1003],"after":[1001,1002,1003],"http":["POST","GET","GET"]}
+✔ H5 legacy ownership (647.227073ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5707.318179
