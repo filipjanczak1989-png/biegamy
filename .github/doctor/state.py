@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from playwright.sync_api import sync_playwright, expect
 
 @contextmanager
-def laboratory():
+def laboratory(role='Zawodnik'):
     with tempfile.TemporaryDirectory() as tmp:
         proc = subprocess.Popen(['node','--no-warnings','one/zywe/start.mjs'], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf8',
@@ -27,7 +27,7 @@ def laboratory():
                     p=context.new_page()
                     p.set_default_timeout(20000)
                     p.goto(url)
-                    p.locator('.osoby article',has=p.get_by_role('heading',name='Filip',exact=True)).get_by_role('button',name='Zawodnik',exact=True).click()
+                    p.locator('.osoby article',has=p.get_by_role('heading',name='Filip',exact=True)).get_by_role('button',name=role,exact=True).click()
                     p.wait_for_selector('header select')
                     ready(p)
                     yield p
