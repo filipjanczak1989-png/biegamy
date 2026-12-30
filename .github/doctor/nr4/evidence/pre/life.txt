@@ -1,0 +1,59 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+{ before: [ 200, 200, 200 ], after: [ 409, 409, 409 ] }
+✖ SHARED (886.046893ms)
+{ denied: 403 }
+✖ LIFE (525.045422ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1415.503359
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/nr4/life.mjs:33:1
+✖ SHARED (886.046893ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   409,
+  +   409,
+  +   409
+  -   200,
+  -   200,
+  -   200
+    ]
+
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/life.mjs:41:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/life.mjs:43:1
+✖ LIFE (525.045422ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  403 !== 200
+
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/life.mjs:59:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 403,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

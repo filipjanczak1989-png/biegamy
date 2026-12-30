@@ -1,0 +1,39 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+400 m przy 8:00/km expected 3:12 actual 400 m w tempie 8:00/km to 3:12.
+400 m przy 8:00/mi expected 1:59 actual 400 m w tempie 8:00/milę (4:58/km) to 1:59.
+HTTP /v1 400 m przy 8:00/mi 400 m w tempie 8:00/milę (4:58/km) to 1:59.
+400 m przy 8:00/mile expected 1:59 actual 400 m w tempie 8:00/milę (4:58/km) to 1:59.
+400 m przy 8:00/milę expected 1:59 actual 400 m w tempie 8:00/milę (4:58/km) to 1:59.
+5000 m przy 8:00/km expected 40:00 actual 5 km w tempie 8:00/km to 40:00.
+5000 m przy 8:00/mi expected 24:51 actual 5 km w tempie 8:00/milę (4:58/km) to 24:51.
+HTTP /v1 5000 m przy 8:00/mi 5 km w tempie 8:00/milę (4:58/km) to 24:51.
+5000 m przy 8:00/mile expected 24:51 actual 5 km w tempie 8:00/milę (4:58/km) to 24:51.
+5000 m przy 8:00/milę expected 24:51 actual 5 km w tempie 8:00/milę (4:58/km) to 24:51.
+✔ XVII-03 (893.926963ms)
+400 m przy 4:59/km 400 m w tempie 4:59/km to 2:00. jakie tempo na 400 m w 1:59? 1:59 na 400 m to 4:58/km, czyli 12,1 km/h.
+400 m przy 4:60/km Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na 400 m. jakie tempo na 400 m w 1:60? Nie jestem pewien czasu „1:60”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.
+HTTP /v1 jakie tempo na 400 m w 1:60? Nie jestem pewien czasu „1:60”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.
+400 m przy 4:75/km Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na 400 m. jakie tempo na 400 m w 1:75? Nie jestem pewien czasu „1:75”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.
+HTTP /v1 jakie tempo na 400 m w 1:75? Nie jestem pewien czasu „1:75”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.
+400 m przy 4:99/km Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na 400 m. jakie tempo na 400 m w 1:99? Nie jestem pewien czasu „1:99”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.
+HTTP /v1 jakie tempo na 400 m w 1:99? Nie jestem pewien czasu „1:99”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.
+✔ XVII-04 (498.19964ms)
+400 expected 2:00 actual 400 m w tempie 5:00/km to 2:00.
+HTTP /v1 400 m przy 5:00/km 400 m w tempie 5:00/km to 2:00.
+1000 expected 5:00 actual 1 km w tempie 5:00/km to 5:00.
+HTTP /v1 1000 m przy 5:00/km 1 km w tempie 5:00/km to 5:00.
+1609 expected 8:03 actual 1,609 km w tempie 5:00/km to 8:03.
+HTTP /v1 1609 m przy 5:00/km 1,609 km w tempie 5:00/km to 8:03.
+4257 expected 21:17 actual 4,257 km w tempie 5:00/km to 21:17.
+HTTP /v1 4257 m przy 5:00/km 4,257 km w tempie 5:00/km to 21:17.
+5000 expected 25:00 actual 5 km w tempie 5:00/km to 25:00.
+HTTP /v1 5000 m przy 5:00/km 5 km w tempie 5:00/km to 25:00.
+✔ XVII-05 (475.582572ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1872.300046

@@ -1,0 +1,47 @@
+✖ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (3.056224ms)
+✖ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (1.639353ms)
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (5.391032ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.406105ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.927002ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2108.701891
+
+✖ failing tests:
+
+test at one/migracja-licznik.test.mjs:32:1
+✖ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (3.056224ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at TestContext.<anonymous> (file:///workspace/pa/after145/one/migracja-licznik.test.mjs:33:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-licznik.test.mjs:155:1
+✖ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (1.639353ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at TestContext.<anonymous> (file:///workspace/pa/after145/one/migracja-licznik.test.mjs:156:20)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }

@@ -1,0 +1,14 @@
+✔ migracja danych próbnych One: plan, wykonanie, powtórzenie bez zmian i zgodność decyzji z One (40.969725ms)
+✔ braki źródła nie są zgadywane: bez decyzji operatora rekordy zostają pominięte z powodem (24.798831ms)
+✔ zachowanie po migracji odpowiada platformie One przy cofnięciu i ponowieniu zgody (15.632132ms)
+✔ drugie źródło: te same konta w One i Heritage dają jedno konto z rolami w obu organizacjach (22.842385ms)
+✔ migracja odmawia: brak oznaczenia, dane wyglądające na rzeczywiste, zmienione źródło, błąd w środku (20.616479ms)
+✔ po migracji zmiany wprowadzane przez użytkowników nie kolidują z ponowieniem paczki (14.834974ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 208.523802

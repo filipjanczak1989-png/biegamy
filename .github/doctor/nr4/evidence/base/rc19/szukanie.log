@@ -1,0 +1,88 @@
+7 zaw9 zaw9 50 50 [] []
+✔ strony 7 (1288.025053ms)
+8 zaw9 zaw9 50 49 [ 'zaw9' ] [ 'zaw19' ]
+✖ strony 8 (1132.187864ms)
+9 zaw9 zaw9 50 49 [ 'zaw9' ] [ 'zaw19' ]
+✖ strony 9 (936.557985ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3360.864093
+
+✖ failing tests:
+
+test at ../../tmps5v6mucl/RC19/szukanie.mjs:8:42
+✖ strony 8 (1132.187864ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      'ania',
+      'ela',
+      'zaw10',
+      'zaw11',
+  ...
+      'zaw19',
+  +   'zaw19',
+      'zaw2',
+      'zaw20',
+      'zaw21',
+      'zaw22',
+      'zaw23',
+  ...
+      'zaw8',
+  -   'zaw9'
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmps5v6mucl/RC19/szukanie.mjs:28:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../tmps5v6mucl/RC19/szukanie.mjs:8:42
+✖ strony 9 (936.557985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      'ania',
+      'ela',
+      'zaw10',
+      'zaw11',
+  ...
+      'zaw19',
+  +   'zaw19',
+      'zaw2',
+      'zaw20',
+      'zaw21',
+      'zaw22',
+      'zaw23',
+  ...
+      'zaw8',
+  -   'zaw9'
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmps5v6mucl/RC19/szukanie.mjs:28:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

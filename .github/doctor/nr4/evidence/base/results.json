@@ -1,0 +1,111 @@
+{
+  "mode": "before",
+  "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "tool": "f5426a65ab80943db75a1c0c2dfe6040d5336c4e",
+  "status": "INCOMPLETE",
+  "checks": {
+    "XVII-01": "PASS",
+    "XVII-02": "PASS",
+    "KEEP": "PASS",
+    "DUAL": "PASS",
+    "STALE-DECISION": "PASS",
+    "LATE": "PASS",
+    "LATE-RESTART": "PASS",
+    "WRITE": "PASS",
+    "ALARM-DATA": "PASS",
+    "XV-01": "PASS",
+    "XVII-03": "PASS",
+    "XVII-04": "PASS",
+    "XVII-05": "PASS",
+    "sport8": "PASS",
+    "compare8": "PASS",
+    "counters6": "PASS",
+    "undo": "BLOCK",
+    "edit": "BLOCK",
+    "date": "BLOCK",
+    "remove": "BLOCK",
+    "deletion4": "PASS",
+    "order": "BLOCK",
+    "goals14": "PASS",
+    "live14": "PASS",
+    "Integrator XV-05": "PASS",
+    "MEM-SCOPE": "PASS",
+    "MEM-KEEP": "PASS",
+    "MEM-DELETE": "PASS",
+    "memory": "PASS",
+    "coach14": "PASS",
+    "coach15": "PASS",
+    "safety": "PASS",
+    "XIX-01": "BLOCK",
+    "XIX-02": "INCOMPLETE",
+    "RC15-02": "BLOCK",
+    "RC15-03": "BLOCK",
+    "RC15-04": "INCOMPLETE",
+    "RC15-05": "BLOCK",
+    "COLD-LIST": "BLOCK",
+    "COLD-PAIN": "PASS",
+    "COLD-SCOPE": "PASS",
+    "TTL-900": "BLOCK",
+    "EVICT-8": "BLOCK",
+    "LATE-5": "BLOCK",
+    "LATE-12": "BLOCK",
+    "CONSENT-403": "PASS",
+    "HISTORY-35": "PASS"
+  },
+  "jobs": {
+    "alarm": {
+      "exit": 0,
+      "s": 4.888
+    },
+    "sport": {
+      "exit": 0,
+      "s": 2.128
+    },
+    "cold": {
+      "exit": 1,
+      "s": 3.719
+    },
+    "team": {
+      "exit": 0,
+      "s": 4.159
+    },
+    "privacy": {
+      "exit": 0,
+      "s": 2.223
+    },
+    "memory": {
+      "exit": 0,
+      "s": 4.352
+    },
+    "coach14": {
+      "exit": 0,
+      "s": 3.897
+    },
+    "coach15": {
+      "exit": 0,
+      "s": 2.16
+    },
+    "safety": {
+      "exit": 0,
+      "s": 2.241
+    },
+    "rc14": {
+      "exit": 0,
+      "s": 76.485
+    },
+    "trust": {
+      "exit": 1,
+      "s": 46.486
+    },
+    "order": {
+      "exit": 1,
+      "s": 15.754
+    }
+  },
+  "conditional": {
+    "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+    "source": "ced69355662e1ccd8e4a5c2ca33033fd6ef6773e",
+    "hits": [],
+    "status": "NOT TESTED"
+  }
+}

@@ -1,0 +1,154 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+c80e41ce24da238b5608997a4f97f1223bb71d90 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+c80e41ce24da238b5608997a4f97f1223bb71d90 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+c80e41ce24da238b5608997a4f97f1223bb71d90 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+c80e41ce24da238b5608997a4f97f1223bb71d90 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-c80e41ce24da238b5608997a4f97f1223bb71d90 (1403.503939ms)
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-d3617f9e8ec7ee3351771a27522d618a5e8830f0 (971.351362ms)
+0b7b19c182ebc90972280793eb5a30a73c1f9093 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+0b7b19c182ebc90972280793eb5a30a73c1f9093 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+0b7b19c182ebc90972280793eb5a30a73c1f9093 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+0b7b19c182ebc90972280793eb5a30a73c1f9093 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-0b7b19c182ebc90972280793eb5a30a73c1f9093 (857.41499ms)
+e2dbe4bac5204daa7b7a05bf10558a624999e177 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+e2dbe4bac5204daa7b7a05bf10558a624999e177 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+e2dbe4bac5204daa7b7a05bf10558a624999e177 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+e2dbe4bac5204daa7b7a05bf10558a624999e177 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-e2dbe4bac5204daa7b7a05bf10558a624999e177 (914.022594ms)
+67ac501016b0b6adc14a75a888d15707eaa6a471 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+67ac501016b0b6adc14a75a888d15707eaa6a471 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+67ac501016b0b6adc14a75a888d15707eaa6a471 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+67ac501016b0b6adc14a75a888d15707eaa6a471 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-67ac501016b0b6adc14a75a888d15707eaa6a471 (965.5853ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5253.194022

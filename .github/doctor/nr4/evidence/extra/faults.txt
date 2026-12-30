@@ -1,0 +1,55 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+{
+  mode: 'FULL',
+  stage: 2,
+  limited: 1,
+  code: 1,
+  message: 'cannot rollback - no transaction is active'
+}
+{
+  errors: [
+    [ 'run', 13, 'database or disk is full' ],
+    [ 'exec', 1, 'cannot rollback - no transaction is active' ]
+  ]
+}
+FULL 0 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+FULL 1 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+{
+  mode: 'BUSY',
+  stage: 2,
+  limited: 0,
+  code: 5,
+  message: 'database is locked'
+}
+{ errors: [ [ 'exec', 5, 'database is locked' ] ] }
+✖ FULL (3206.532348ms)
+BUSY 0 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+BUSY 1 { rekordow: 469, rozliczonych: 454, usunieteKonta: 10, doDecyzji: 5 }
+✔ BUSY (8463.407847ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11693.151021
+
+✖ failing tests:
+
+test at ../../..Doctor/faults.mjs:17:35
+✖ FULL (3206.532348ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 13
+
+      at TestContext.<anonymous> (file://Doctor/faults.mjs:65:9)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 13,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

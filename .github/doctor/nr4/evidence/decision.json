@@ -1,0 +1,15 @@
+{
+  "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "status": "BLOCK",
+  "rows": {
+    "BLOCK": 17,
+    "INCOMPLETE": 30,
+    "PASS": 132,
+    "NOT TESTED": 274
+  },
+  "groups": {
+    "PASS": 31,
+    "BLOCK": 14,
+    "INCOMPLETE": 2
+  }
+}

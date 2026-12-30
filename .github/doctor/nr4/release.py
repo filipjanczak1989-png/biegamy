@@ -31,6 +31,7 @@ def main(mode,product,folder,versions):
     write(folder/'older.json',dict(exit=rc,tool=tool,sha256=sha(folder/'older.txt')))
     supplement(folder,product,tool)
     require(proof==run.check(mode,product) and tool==git('rev-parse','HEAD',root=A) and not git('status','--porcelain',root=A),'Zmiana podstawy')
+    seal(folder)
     return panel(folder,product)
 if __name__=='__main__':
     status=main(sys.argv[1],sys.argv[2],Path(sys.argv[3]).resolve(),sys.argv[4:])

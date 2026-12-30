@@ -1,0 +1,21 @@
+✔ zamek: prawdziwe dane i brak wskazanego właściciela zatrzymują wczytanie, zanim cokolwiek powstanie (1094.995219ms)
+✔ wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach (255.559577ms)
+✔ rozliczenie wykrywa każde celowe uszkodzenie (6319.706884ms)
+✔ przerwanie w dowolnym miejscu: następna próba kończy pracę na tych samych kontach i bez powtórek (3992.731369ms)
+✔ usunięte w One nie wraca z żadnej paczki, a ślady osoby znikają także z historii innych (548.134648ms)
+✔ konto założone w One przed przejściem dostaje historię, a jego dane i odznaki zostają (1183.288053ms)
+✔ fale: najpierw wybrane osoby razem ze swoim trenerem, potem reszta, bez różnicy w wyniku (1130.494875ms)
+✔ poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg pilnuje już zegarek połączony w One (382.113174ms)
+✔ rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmiana z One zostaje, a taki sam trening wpisany w One jest pytaniem (922.965501ms)
+✔ plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osobno, a kto zmienił go w One, ten ma pierwszeństwo (1590.994234ms)
+✔ decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie (332.282552ms)
+✔ historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cudzego (70.157747ms)
+✔ historia: każdy wpis każdej osoby daje się przeczytać (82.26776ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20871.938493

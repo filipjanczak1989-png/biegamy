@@ -1,0 +1,15 @@
+✔ jedna nazwa: zmiana w Moim koncie jest od razu u trenera, w studiu, w społeczności i w kopii danych, a własnego pseudonimu nie rusza (858.745847ms)
+✔ jeden kalendarz i jeden dziennik: ten sam bieg, trening i start widzi zawodniczka, jej trener i Wiesław, a cofnięta zgoda zamyka je naraz (488.158895ms)
+✔ jeden kalendarz w dwóch organizacjach: trener w jednej, studio w drugiej, a każda widzi tylko swoje (652.367161ms)
+✔ porównanie z koleżanką działa w każdej organizacji i podaje te same kilometry co dziennik (467.435041ms)
+✔ jedne uprawnienia: zawieszone konto i odebrana rola zamykają wszystkie moduły jednym ruchem (559.746781ms)
+✔ kto odchodzi, oddaje tylko to, co przed nim: wczorajsza rezerwacja i zapis zostają w historii studia (452.539241ms)
+✔ jedno usunięcie: po skasowaniu konta nie zna go żaden moduł, a w plikach baz nie ma jego nazwy (440.763358ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4130.122256

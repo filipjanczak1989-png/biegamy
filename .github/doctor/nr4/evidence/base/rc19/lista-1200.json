@@ -1,0 +1,91 @@
+{
+  "delay": 1200,
+  "last": "zaw9",
+  "start": [
+    "ania",
+    "ela",
+    "zaw10",
+    "zaw11",
+    "zaw12",
+    "zaw13",
+    "zaw14",
+    "zaw15",
+    "zaw16",
+    "zaw17",
+    "zaw18",
+    "zaw19"
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "same": false,
+      "ids": [
+        "zaw19",
+        "zaw2",
+        "zaw20",
+        "zaw21",
+        "zaw22",
+        "zaw23",
+        "zaw24",
+        "zaw25",
+        "zaw26",
+        "zaw27",
+        "zaw28",
+        "zaw29"
+      ]
+    },
+    {
+      "page": 2,
+      "same": true,
+      "ids": [
+        "zaw3",
+        "zaw30",
+        "zaw31",
+        "zaw32",
+        "zaw33",
+        "zaw34",
+        "zaw35",
+        "zaw36",
+        "zaw37",
+        "zaw38",
+        "zaw39",
+        "zaw4"
+      ]
+    },
+    {
+      "page": 3,
+      "same": true,
+      "ids": [
+        "zaw40",
+        "zaw41",
+        "zaw42",
+        "zaw43",
+        "zaw44",
+        "zaw45",
+        "zaw46",
+        "zaw47",
+        "zaw48",
+        "zaw49",
+        "zaw5",
+        "zaw6"
+      ]
+    },
+    {
+      "page": 4,
+      "same": true,
+      "ids": [
+        "zaw7",
+        "zaw8"
+      ]
+    }
+  ],
+  "fresh": "zaw9",
+  "total": 50,
+  "unique": 49,
+  "missing": [
+    "zaw9"
+  ],
+  "duplicate": [
+    "zaw19"
+  ]
+}

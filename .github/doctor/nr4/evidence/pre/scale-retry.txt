@@ -1,0 +1,207 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+✖ TEAM-1 (812.772196ms)
+✖ TEAM-2 (422.322846ms)
+✖ TEAM-12 (388.776952ms)
+✖ TEAM-13 (369.265769ms)
+✖ TEAM-50 (607.852839ms)
+✖ TEAM-125 (1031.89438ms)
+seed 200
+✖ TEAM-250 (1874.905596ms)
+seed 200
+seed 400
+✖ TEAM-500 (3265.928692ms)
+seed 200
+seed 400
+seed 600
+seed 800
+✖ TEAM-1000 (6469.415792ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15249.383962
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-1 (812.772196ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-2 (422.322846ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-12 (388.776952ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-13 (369.265769ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-50 (607.852839ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-125 (1031.89438ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-250 (1874.905596ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-500 (3265.928692ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/scale.mjs:14:50
+✖ TEAM-1000 (6469.415792ms)
+  AssertionError [ERR_ASSERTION]: demo {"konto":"piotr"} → 409
+
+  409 !== 200
+
+      at ok (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:102:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Object.zaloguj (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:107:14)
+      at async TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/scale.mjs:29:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 409,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

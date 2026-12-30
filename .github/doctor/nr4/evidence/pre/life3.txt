@@ -1,0 +1,60 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+{
+  code: 409,
+  trainers: [ 'piotr', 'tola' ],
+  before: [ 200, 200, 200 ],
+  after: [ 409, 409, 409 ]
+}
+✖ SHARED (811.692039ms)
+{ denied: 403 }
+✖ LIFE (441.495095ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1261.545341
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/nr4/life.mjs:33:1
+✖ SHARED (811.692039ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'piotr',
+  +   'tola'
+    ]
+
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/life.mjs:42:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../nlb/.github/doctor/nr4/life.mjs:46:1
+✖ LIFE (441.495095ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(JSON.stringify(exported.j.dane).includes(marker))
+
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/life.mjs:68:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

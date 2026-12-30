@@ -1,0 +1,18 @@
+{
+  "source": "6dda969453583d4c2ee7ee95a03767faffa5f889",
+  "lab": "5a907db40aaf6aa55e4ce9df214033a46cc40292",
+  "checks": {
+    "XXIII-01": "BLOCK",
+    "XXIII-02": "BLOCK"
+  },
+  "signals": {
+    "plain": false,
+    "command": true,
+    "laterContext": true,
+    "noContext": false,
+    "positive": true,
+    "sportOff": true,
+    "sportRevoked": true,
+    "sportOn": true
+  }
+}

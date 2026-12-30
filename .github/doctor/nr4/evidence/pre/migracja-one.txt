@@ -1,0 +1,231 @@
+✖ zamek: prawdziwe dane i brak wskazanego właściciela zatrzymują wczytanie, zanim cokolwiek powstanie (0.726552ms)
+✖ wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach (0.070255ms)
+✖ rozliczenie wykrywa każde celowe uszkodzenie (0.06062ms)
+✖ przerwanie w dowolnym miejscu: następna próba kończy pracę na tych samych kontach i bez powtórek (0.035563ms)
+✖ usunięte w One nie wraca z żadnej paczki, a ślady osoby znikają także z historii innych (0.050885ms)
+✖ konto założone w One przed przejściem dostaje historię, a jego dane i odznaki zostają (0.038267ms)
+✖ fale: najpierw wybrane osoby razem ze swoim trenerem, potem reszta, bez różnicy w wyniku (0.070165ms)
+✖ poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg pilnuje już zegarek połączony w One (0.054871ms)
+✖ rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmiana z One zostaje, a taki sam trening wpisany w One jest pytaniem (0.090655ms)
+✖ plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osobno, a kto zmienił go w One, ten ma pierwszeństwo (0.068792ms)
+✖ decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie (0.030746ms)
+✖ historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cudzego (0.041011ms)
+✖ historia: każdy wpis każdej osoby daje się przeczytać (0.02685ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 0
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2119.545683
+
+✖ failing tests:
+
+test at one/migracja-one.test.mjs:35:1
+✖ zamek: prawdziwe dane i brak wskazanego właściciela zatrzymują wczytanie, zanim cokolwiek powstanie (0.726552ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:47:1
+✖ wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach (0.070255ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:61:1
+✖ rozliczenie wykrywa każde celowe uszkodzenie (0.06062ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:154:1
+✖ przerwanie w dowolnym miejscu: następna próba kończy pracę na tych samych kontach i bez powtórek (0.035563ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:178:1
+✖ usunięte w One nie wraca z żadnej paczki, a ślady osoby znikają także z historii innych (0.050885ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:206:1
+✖ konto założone w One przed przejściem dostaje historię, a jego dane i odznaki zostają (0.038267ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:225:1
+✖ fale: najpierw wybrane osoby razem ze swoim trenerem, potem reszta, bez różnicy w wyniku (0.070165ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:238:1
+✖ poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg pilnuje już zegarek połączony w One (0.054871ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:249:1
+✖ rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmiana z One zostaje, a taki sam trening wpisany w One jest pytaniem (0.090655ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:296:1
+✖ plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osobno, a kto zmienił go w One, ten ma pierwszeństwo (0.068792ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:375:1
+✖ decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie (0.030746ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:410:1
+✖ historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cudzego (0.041011ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }
+
+test at one/migracja-one.test.mjs:448:1
+✖ historia: każdy wpis każdej osoby daje się przeczytać (0.02685ms)
+  Error: Brak programu psql
+      at blad (file:///workspace/pa/after145/one/migracja/paczka.mjs:11:46)
+      at wymagaj (file:///workspace/pa/after145/one/migracja/paczka.mjs:12:45)
+      at psql (file:///workspace/pa/after145/one/migracja/paczka.mjs:20:3)
+      at jeden (file:///workspace/pa/after145/one/migracja/paczka.mjs:31:48)
+      at sprawdzZrodlo (file:///workspace/pa/after145/one/migracja/paczka.mjs:36:17)
+      at eksport (file:///workspace/pa/after145/one/migracja/paczka.mjs:53:11)
+      at Object.eksportuj (file:///workspace/pa/after145/one/migracja/swiat-probny.mjs:14:66)
+      at before.timeout (file:///workspace/pa/after145/one/migracja-one.test.mjs:22:43)
+      at TestHook.runInAsyncScope (node:async_hooks:214:14)
+      at TestHook.run (node:internal/test_runner/test:1106:25) {
+    kod: 503
+  }

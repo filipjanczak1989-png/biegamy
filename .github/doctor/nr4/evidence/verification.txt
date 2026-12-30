@@ -1,0 +1,13 @@
+test_consent (__main__.Verify.test_consent) ... ok
+test_corruption (__main__.Verify.test_corruption) ... ok
+test_dashboard (__main__.Verify.test_dashboard) ... 127.0.0.1 - - [30/Dec/2026 22:22:25] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 22:22:26] "GET /extra/life.txt HTTP/1.1" 200 -
+ok
+test_ledger (__main__.Verify.test_ledger) ... ok
+test_matrix (__main__.Verify.test_matrix) ... ok
+test_zero_and_truncation (__main__.Verify.test_zero_and_truncation) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.256s
+
+OK

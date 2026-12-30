@@ -1,7 +1,7 @@
 """Integrity checks and the evidence ledger. Raw results never inherit a PASS."""
 import csv,collections,html,re,sys
 from suites import *
-import consent
+import consent,balances
 from doctor import read
 OLD=['ea8fa7f424daedb1ae213eaa5b138ef66a346fa4','dacf4d5c570be938074902d90e1e5195750438e3']
 VERSIONS=['1.3.4','1.3.5','1.3.6','1.3.7','1.4.0','1.3.0','1.2.4']
@@ -23,6 +23,8 @@ def source_rows():
     with (A.parent/'nr146/persistent/macierz.csv').open(encoding='utf-8-sig') as f:h,*orig=csv.reader(f,delimiter=';')
     require(len(orig)==len({r[0] for r in orig})==332 and all(r[-5]==run.BASE for r in orig),'Macierz')
     return orig
+def seal(root):
+    write(root/'sha256.json',{str(p.relative_to(root)):sha(p) for p in sorted(root.rglob('*')) if p.is_file() and p.relative_to(root).as_posix() not in ('sha256.json','index.html','matrix.csv','decision.json','verification.txt')})
 def bind(root,product):
     base=read(root/'base/results.json')
     suites=read(root/'extra/suites.json')
@@ -33,6 +35,11 @@ def bind(root,product):
     require(read(root/'scope23.json')['product']==product,'Port innego wydania')
     require(sha(root/'older.txt')==read(root/'older.json')['sha256'],'Starsze bazy')
     for key,job in suites['jobs'].items():require(sha(root/'extra'/(key+'.txt'))==job['sha256'],'Podmiana '+key)
+    require((root/'sha256.json').exists(),'Brak manifestu')
+    require(read(root/'base/rc14/results.json')['product']==product and read(root/'base/scope.json')['product']==product,'Inna podstawa kontroli')
+    if (root/'sha256.json').exists():
+        for filename,digest in read(root/'sha256.json').items():
+            require(sha(root/filename)==digest,'Zmieniony dowód '+filename)
     return base,suites
 def decisions(root,product):
     base,suites=bind(root,product)
@@ -53,7 +60,13 @@ def decisions(root,product):
         require(row[-2 if after else -4]==state,'Rozbieżność '+row[0])
         kind='historyczna' if not key else 'warunkowa' if key=='XXII-01' else 'bezpośrednia' if key in direct else 'obserwacja' if key in run.rc19.KEYS+list(run.persistent.DETAIL) else 'grupowa'
         if kind=='grupowa' and state in ('PASS','BLOCK'):state='INCOMPLETE'
+        if kind=='bezpośrednia':
+            text=(root/'base'/row[-1]).read_text()
+            if state=='PASS' and not re.search('^✔ '+re.escape(key)+r' \(',text,re.M):state='INCOMPLETE'
         add(row[0],row[1],state,kind,'base/'+row[-1] if row[-1] else '',base['tool'],key+' '+base['checks'].get(key,'') if key else '',old[-4])
+    for key,title,state,path in balances.balances(root/'base'):
+        if state=='PASS' and base['checks'][key]!='PASS':state='INCOMPLETE'
+        add('METRY-'+key,title,state,'obserwacja','base/'+path,base['tool'],key)
     for key,names in SPECIAL.items():
         path='extra/'+key+'.txt' if key!='older' else 'older.txt'
         log=(root/path).read_text()

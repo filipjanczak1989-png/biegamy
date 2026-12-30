@@ -1,0 +1,94 @@
+✔ dokładny atak z raportów: kopia sprzed usunięcia i rejestr aktualny, pominięty, pusty oraz prawdziwy starszy (2366.616143ms)
+✔ sesje i dowody wydane przed usunięciem nie działają po usunięciu, restarcie ani po odtworzeniu (857.839351ms)
+✔ kwarantanna na żądanie: bazy leżą osobno i żadna droga do nich nie prowadzi (1069.897924ms)
+✔ awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostawia otwartych danych (861.203342ms)
+✔ pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają przed otwarciem portu (882.238219ms)
+✖ cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć (540.93612ms)
+✖ potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte (578.529968ms)
+✔ usunięcie przerwane w połowie jest w rejestrze, zanim zacznie się czyszczenie (686.173401ms)
+✔ zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadrabia wszystko (942.969352ms)
+✔ wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej (800.380988ms)
+✔ migracja: stary rejestr, starsza mapa danych i kopia ze starszym dziennikiem (841.104607ms)
+✔ jednoczesne operacje: zdjęcie w drodze, podwójne usunięcie, eksport i kopia z innego procesu (924.831188ms)
+✔ retencja: rejestr nie zawiera numerów kont, a po terminie zapomina i nie przyjmuje starszych kopii (609.543081ms)
+✔ konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do migawki przy zapisie kogoś innego (440.362703ms)
+✔ kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym katalogu (906.660189ms)
+✔ kopie z tej samej sekundy zachowują kolejność wykonania, a ostatnia jest naprawdę ostatnia (549.203614ms)
+✔ uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona (468.864167ms)
+✔ przerwana kopia nie udaje gotowej (342.690648ms)
+✔ usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje usunięcie przy odtworzeniu (1018.878318ms)
+✔ kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w budowie, którą to wydanie otworzy (688.948528ms)
+✔ rotacja: gęsto przez dwie doby, potem raz na dobę, ostatnia sprawna kopia zostaje zawsze (575.137003ms)
+✔ rejestr usunięć: łańcuch, świadek i podpis serwera (675.6771ms)
+✖ druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują (420.128639ms)
+✔ ktoś czyta bazę w chwili zapisu: odmowa niczego nie zostawia otwartego, a następny zapis jest trwały (23.959389ms)
+✔ korekta wpływa na raport obu ról, odznakę i cel, wycofanie i przywrócenie po restarcie (423.173703ms)
+✔ Korekta jest związana z konkretnym wpisem. Stara komenda dotyczy tylko pierwotnej próby (340.970414ms)
+✔ Opis importu • dwie role, konflikt, odtworzenie i cofnięcie zgody (298.051486ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 24
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13034.882082
+
+✖ failing tests:
+
+test at one/convergence-duchy.test.mjs:294:1
+✖ cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć (540.93612ms)
+  Error: Druga lokalizacja nie odpowiada. Bez niej nie wiadomo, czy rejestr usunięć jest aktualny.
+      at blad (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:39:16)
+      at potwierdzStart (file:///workspace/pa/after145/one/hosting/lustro.mjs:138:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/pa/after145/one/convergence-duchy.test.mjs:306:17)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    kod: 503
+  }
+
+test at one/convergence-duchy.test.mjs:333:1
+✖ potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte (578.529968ms)
+  Error: Druga lokalizacja nie odpowiada. Bez niej nie wiadomo, czy rejestr usunięć jest aktualny.
+      at blad (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:39:16)
+      at potwierdzStart (file:///workspace/pa/after145/one/hosting/lustro.mjs:138:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/pa/after145/one/convergence-duchy.test.mjs:341:3)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    kod: 503
+  }
+
+test at one/hosting-kopie.test.mjs:271:1
+✖ druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują (420.128639ms)
+  Error: spawnSync age-keygen ENOENT
+      at Object.spawnSync (node:internal/child_process:1120:20)
+      at spawnSync (node:child_process:911:24)
+      at execFileSync (node:child_process:954:15)
+      at TestContext.<anonymous> (file:///workspace/pa/after145/one/hosting-kopie.test.mjs:275:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'spawnSync age-keygen',
+    path: 'age-keygen',
+    spawnargs: [ '-o', '/tmp/kopie-PxYWVA/klucz.txt' ],
+    error: Error: spawnSync age-keygen ENOENT
+        at Object.spawnSync (node:internal/child_process:1120:20)
+        at spawnSync (node:child_process:911:24)
+        at execFileSync (node:child_process:954:15)
+        at TestContext.<anonymous> (file:///workspace/pa/after145/one/hosting-kopie.test.mjs:275:3)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    status: null,
+    signal: null,
+    output: null,
+    pid: 0,
+    stdout: undefined,
+    stderr: undefined
+  }

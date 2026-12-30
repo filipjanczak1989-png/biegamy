@@ -1,0 +1,60 @@
+{
+  "mode": "before",
+  "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "tool": "f6a4b07f03d29fbf441bdc7435b4670a5d4248a9",
+  "previous": [
+    "c80e41ce24da238b5608997a4f97f1223bb71d90",
+    "d3617f9e8ec7ee3351771a27522d618a5e8830f0",
+    "0b7b19c182ebc90972280793eb5a30a73c1f9093",
+    "e2dbe4bac5204daa7b7a05bf10558a624999e177",
+    "67ac501016b0b6adc14a75a888d15707eaa6a471"
+  ],
+  "jobs": {
+    "life": {
+      "exit": 1,
+      "seconds": 2.022,
+      "sha256": "f46e16ce5eed031382f012cd1bc53fdd7b77dee92ae4fc760a85c925ef735c6f"
+    },
+    "tabs": {
+      "exit": 1,
+      "seconds": 2.934,
+      "sha256": "7ccef8738ee96b71768507af9fb541b69b4e62ed50a356fdf944231359ebeb0a"
+    },
+    "faults": {
+      "exit": 1,
+      "seconds": 12.231,
+      "sha256": "a1c63d8586a044df2607fbe03502bd5db3523459c5245841af9d81826256d98a"
+    },
+    "upgrade": {
+      "exit": 0,
+      "seconds": 5.501,
+      "sha256": "7e468822baeeafb6e59986940cf3dd8f6051136f22810dd905017332293df5a4"
+    },
+    "scale": {
+      "exit": 0,
+      "seconds": 66.46,
+      "sha256": "f4ddad101c111c8d88ee872ce0db61cdac6b085a147f736cce54f5b2959d9a13"
+    },
+    "restore": {
+      "exit": 0,
+      "seconds": 14.874,
+      "sha256": "f235e7747e9436414f013b99633c407a308a138618d998dcece368519e4f9a14"
+    },
+    "more": {
+      "exit": 0,
+      "seconds": 1.777,
+      "sha256": "592ae101a10b53e72be02fd7d0a38c36683608ff2ea359c4f215da61778e835e"
+    },
+    "account": {
+      "exit": 0,
+      "seconds": 4.641,
+      "sha256": "133d6e4f2a7574211b43407d5296a401e12f51c0f912123653f18eb4bbb933a0"
+    },
+    "migration": {
+      "exit": 0,
+      "seconds": 24.46,
+      "sha256": "30573dcf6ecf126f4b8c9a99c2db0d8fc5f502e631b03f208d137bda273091bc"
+    }
+  },
+  "complete": true
+}

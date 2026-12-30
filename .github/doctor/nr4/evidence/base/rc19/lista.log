@@ -1,0 +1,128 @@
+0 zaw9 zaw9 50 50 [] []
+✔ strony 0 (1178.349508ms)
+899 zaw9 zaw9 50 50 [] []
+✔ strony 899 (935.922441ms)
+900 zaw9 zaw9 50 49 [ 'zaw9' ] [ 'zaw19' ]
+✖ strony 900 (862.701987ms)
+901 zaw9 zaw9 50 49 [ 'zaw9' ] [ 'zaw19' ]
+✖ strony 901 (974.939115ms)
+1200 zaw9 zaw9 50 49 [ 'zaw9' ] [ 'zaw19' ]
+✖ strony 1200 (876.71913ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4833.143969
+
+✖ failing tests:
+
+test at ../../tmps5v6mucl/RC19/lista.mjs:8:55
+✖ strony 900 (862.701987ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      'ania',
+      'ela',
+      'zaw10',
+      'zaw11',
+  ...
+      'zaw19',
+  +   'zaw19',
+      'zaw2',
+      'zaw20',
+      'zaw21',
+      'zaw22',
+      'zaw23',
+  ...
+      'zaw8',
+  -   'zaw9'
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmps5v6mucl/RC19/lista.mjs:23:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../tmps5v6mucl/RC19/lista.mjs:8:55
+✖ strony 901 (974.939115ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      'ania',
+      'ela',
+      'zaw10',
+      'zaw11',
+  ...
+      'zaw19',
+  +   'zaw19',
+      'zaw2',
+      'zaw20',
+      'zaw21',
+      'zaw22',
+      'zaw23',
+  ...
+      'zaw8',
+  -   'zaw9'
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmps5v6mucl/RC19/lista.mjs:23:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../tmps5v6mucl/RC19/lista.mjs:8:55
+✖ strony 1200 (876.71913ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    [
+      'ania',
+      'ela',
+      'zaw10',
+      'zaw11',
+  ...
+      'zaw19',
+  +   'zaw19',
+      'zaw2',
+      'zaw20',
+      'zaw21',
+      'zaw22',
+      'zaw23',
+  ...
+      'zaw8',
+  -   'zaw9'
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmps5v6mucl/RC19/lista.mjs:23:35)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

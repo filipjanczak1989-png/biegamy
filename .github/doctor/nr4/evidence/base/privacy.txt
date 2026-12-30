@@ -1,0 +1,12 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+✔ MEM-SCOPE (957.959705ms)
+✔ MEM-KEEP (585.214414ms)
+✔ MEM-DELETE (458.554162ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2005.525576

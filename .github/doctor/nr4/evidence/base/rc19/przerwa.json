@@ -1,0 +1,44 @@
+{
+  "z": {
+    "id": 1,
+    "wersja": 1,
+    "ponowienie": false
+  },
+  "ind": [
+    {
+      "id": "0000000000000000000000000000012d",
+      "wersja": 1,
+      "rodzaj": "Niedostępność",
+      "od": "2026-10-05",
+      "do": "2026-10-09",
+      "nazwa": "Urlop"
+    }
+  ],
+  "group": {
+    "id": "ania",
+    "nazwa": "Konto ania",
+    "dni": {
+      "2026-10-05": [
+        {
+          "typ": "Spokojny bieg",
+          "stan": "zaplanowany",
+          "metry": 8000,
+          "sekundy": null
+        }
+      ]
+    },
+    "starty": []
+  },
+  "today": [
+    {
+      "id": "ania",
+      "nazwa": "Konto ania",
+      "typ": "Spokojny bieg",
+      "cel": {
+        "metry": 8000,
+        "sekundy": null
+      },
+      "stan": "zaplanowany"
+    }
+  ]
+}

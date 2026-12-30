@@ -1,0 +1,67 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 (1890.660859ms)
+dacf4d5c570be938074902d90e1e5195750438e3 seed {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+dacf4d5c570be938074902d90e1e5195750438e3 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+dacf4d5c570be938074902d90e1e5195750438e3 update {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+dacf4d5c570be938074902d90e1e5195750438e3 rollback {
+  key: '24142bad2bb0303c0e9994d10de3b2aa74d1e1afb0ebdb01',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-dacf4d5c570be938074902d90e1e5195750438e3 (1015.825363ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2978.98549

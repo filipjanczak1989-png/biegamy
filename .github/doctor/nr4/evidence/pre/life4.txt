@@ -1,0 +1,40 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+✖ SHARED (864.337844ms)
+{ denied: 403 }
+[
+  'format',
+  'wersja',
+  'mapa',
+  'wykonano',
+  'tozsamosc',
+  'dane',
+  'objasnienia'
+] true
+{ reg: 200 }
+✔ LIFE (476.42308ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1345.328662
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/nr4/life.mjs:33:1
+✖ SHARED (864.337844ms)
+  Error: One obsługuje jednego trenera na zawodnika: bm/ola
+      at blad (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:39:16)
+      at daneOne (file:///workspace/pa/after145/one/genesis/most-one.mjs:104:7)
+      at Object.dane (file:///workspace/pa/after145/one/convergence/tozsamosc.mjs:60:13)
+      at serwer (file:///workspace/pa/after145/one/serwer.mjs:53:46)
+      at Object.start (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:67:12)
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr4/life.mjs:41:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    kod: 409
+  }

@@ -1,0 +1,19 @@
+✔ restart: stan, rewizje, historia i łańcuch są identyczne po zamknięciu i ponownym otwarciu (52.861073ms)
+✔ przerwanie w dowolnym punkcie operacji nie zostawia częściowego zapisu (50.877738ms)
+✔ zabicie procesu w trakcie serii zapisów: po otwarciu łańcuch jest spójny i odtwarzalny (857.988098ms)
+✔ manipulacja bazą poza Genesis jest wykrywana przez łańcuch i odtworzenie projekcji (71.399055ms)
+✔ obca lub nowsza baza nie jest otwierana ani modyfikowana (11.200299ms)
+✔ bazy zapisane starszym kodem są podnoszone do wersji 8: dziennik nietknięty, nikt nie dostaje dostępu (230.023386ms)
+✔ baza w wersji 5 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian (17.38898ms)
+✔ baza w wersji 6 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian (19.119558ms)
+✔ baza w wersji 7 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian (17.893421ms)
+✔ dwa otwarte uchwyty tej samej bazy nie rozwidlają dziennika (31.493585ms)
+✔ odczyt ról jednego konta nie czyta członkostw wszystkich ludzi na serwerze, także w bazie założonej przez starsze wydanie (52.004077ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1469.747945
