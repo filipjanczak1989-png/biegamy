@@ -13,7 +13,7 @@
 | Wyjazd i niedostępność | objętość proporcjonalna do dni wolnych od przerwy; obóz nic nie odejmuje |
 | Powrót po starcie | maraton 3 tygodnie, półmaraton 2, krócej 1; od 25% |
 
-Gdy do startu jest za mało czasu albo cel jest nieosiągalny przy wzroście 10%, propozycja mówi to wprost. Mezocykl to blok kończący się tygodniem lżejszym. Cel każdego tygodnia zapisuje się w bloku (`cele_tygodni`). Ręczna zmiana bloku w „Notatki i bloki” zastępuje cele tygodni jedną wspólną liczbą.
+Gdy do startu jest za mało czasu albo cel jest nieosiągalny przy wzroście 10%, propozycja mówi to wprost. Mezocykl to blok kończący się tygodniem lżejszym. Cel każdego tygodnia zapisuje się w bloku (`cele_tygodni`). W „Notatki i bloki” zmiana nazwy, rodzaju i przesunięcie całego bloku zostawiają te cele. Zastępuje je jedną wspólną liczbą dopiero inna liczba kilometrów albo inna długość bloku, a ekran najpierw o to pyta.
 
 `zapiszSezon` działa w całości albo wcale. Bloki, na które nachodzi nowy sezon, trzeba wymienić z nazwy, inaczej serwer odmawia. Treningów w kalendarzu sezon nie zmienia.
 
