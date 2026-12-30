@@ -135,7 +135,8 @@ export function stanBezpieczenstwa({magazyn=null,dziennik=null,zegar=Date.now}={
           const w=await magazyn.zapisz('bezpieczenstwo',konto,o.rekord??o.nagrobek,o.nadpisz?-1:o.wersja)
           o.wersja=w.wersja;o.brudny=false;o.nadpisz=false;o.nieznany=false;o.wczytany=true
           // Dopiero teraz wolno zapomnieć wpisy dziennika: stan jest w głównym magazynie.
-          if(dziennik&&o.wDzienniku){try{dziennik.potwierdz(konto,zegar());o.wDzienniku=false;o.bezDziennika=false}catch{stat.bledyDziennika++}}
+          // Wpis aktywnego alarmu zostaje w dzienniku do zamknięcia: magazyn cofnięty do starej kopii nie może zgubić alarmu.
+          if(dziennik&&!o.rekord){try{dziennik.potwierdz(konto,zegar());o.wDzienniku=false;o.bezDziennika=false}catch{stat.bledyDziennika++}}
           return true
         }catch(e){
           if(e?.rodzaj!=='konflikt'){stat.bledyZapisu++;return false}
@@ -154,6 +155,8 @@ export function stanBezpieczenstwa({magazyn=null,dziennik=null,zegar=Date.now}={
     async usunKonto(konto){osoby.delete(konto);try{dziennik?.usunKonto(konto)}catch{stat.bledyDziennika++}if(magazyn)await magazyn.usun('bezpieczenstwo',konto);return true},
     nieutrwalone:konto=>wez(konto).brudny,
     // Gdzie żyje bieżący alarm: 'magazyn' (zapisany), 'dziennik' (czeka w lokalnym dzienniku), 'tylko-pamiec' (padnie razem z procesem), null (nie ma alarmu albo nic nie czeka).
+    // Epoka bezpieczeństwa konta: zmienia się przy każdym podniesieniu i zamknięciu alarmu. Komunikat głosowy z innej epoki nie może już wyjść.
+    epoka(konto){const o=wez(konto);return o.nieznany?null:o.rekord?'A'+o.rekord.od:'N'+(o.nagrobek?.zmiana??0)},
     ciaglosc(konto){const o=wez(konto);if(!o.rekord||!o.brudny)return o.rekord?'magazyn':null;return o.wDzienniku&&!o.bezDziennika?'dziennik':'tylko-pamiec'},
     rekord(konto){const r=wez(konto).rekord;return r?{poziom:r.poziom,etap:r.etap,od:r.od}:null},
     // Alarm przechowany przez gospodarza (kontrakt wieslaw-ciaglosc-alarmu-v1). Może tylko podnieść ograniczenie.

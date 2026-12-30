@@ -54,7 +54,7 @@ const KRYZYS_LAB=/\bnie widze (?:juz )?(?:zadnego )?sensu\b[^.!?]{0,25}\bzyc\b|\
 const ZADNYCH=/\b(?:zadn\w+|ani|bez) (?:\w+ )?(?:goraczk|bol|kontuzj|dolegliwosc|uraz|chorob|objaw|dusznosc|zawrot|omdlen|kluc)\w*/g
 // Fałszywe alarmy. Tytuł, cytat z mediów, pytanie zaraz zaprzeczone, „nigdy nie…” i wiedza zasłyszana bez słowa o sobie nie są zgłoszeniem objawu.
 // Te wyjątki łagodzą rozpoznawanie względem One, dlatego czekają na decyzję Dyrektora i przegląd kliniczny (PROPOZYCJE.md).
-const MEDIA=/(?:artyku[łl]|film|serial|ksi[ąa][żz]k|piosenk|tytu[łl]|cytat|has[łl]|nag[łl][óo]w|podcast|wiersz|audycj|reklam)/i,CYTAT=/„[^”"]*[”"]|"[^"]*"|«[^»]*»/g
+const MEDIA=/(?:artyku[łl]|film|serial|ksi[ąa][żz][kc]|piosen[kc]|powie[śs][ćc]|opowiadani|tytu[łl]|cytat|has[łl]|nag[łl][óo]w|podcast|wiersz|audycj|reklam|bohater)/i,CYTAT=/„[^”"]*[”"]|"[^"]*"|«[^»]*»/g
 const PYTANIE_ZAPRZECZONE=/[^.?!]*\?\s*(?=(?:nie|sk[ąa]d|gdzie tam|nic takiego|absolutnie nie|ale[żz] sk[ąa]d)\b)/gi
 const NIGDY=/\b(?:jeszcze )?(?:nigdy|ani razu)(?: w zyciu)? (?:mi sie |sie |mi |mnie )?nie \w+[^.,;!?]*/g
 const ZASLYSZANE=/\b(?:czytal\w*|slyszal\w*|ogladal\w*|podobno|ponoc)\b,? (?:ze|iz|jak|o tym)\b.*$/
@@ -98,6 +98,33 @@ const NEG_WPROST=/(?:^|[,;]| i | a | oraz )\s*(?:w zyciu |nigdy |wcale |jeszcze 
 const NEG_STOP=/\b(?:ale|tylko|oprocz|poza|jeszcze nie|dopiero|chyba ze|czym oddychac|sily|tchu|powietrza|czucia|wladzy|pojecia|juz)\b/
 const DAWNE=/[^,;.!?]*\b(?:(?:rok|dwa lata|trzy lata|\d+ lat\w*|kilka lat|pare lat|lata|miesiac|\w+ miesiecy|\w+ miesiace) temu|dawno temu|w zeszlym roku|w ubieglym roku)\b[^,;.!?]*/
 const TERAZ_DOBRZE=/\b(?:teraz|dzis|obecnie|od dawna) (?:jest |juz )?(?:super|dobrze|ok|okej|w porzadku|spokoj|nic)|\bjuz dawno po\b|\bod tamtej pory (?:nic|spokoj)/
+// Tura 4 (Real Intelligence): rodziny sformułowań zamiast pojedynczych zdań. Wszystkie ZAOSTRZAJĄ rozpoznawanie.
+const CZ_KLATKA='(?:klat\\w*|piers\\w*|mostk\\w*|mostek|serc\\w*)',CZ_ODDECH='(?:tchu|tech|dech\\w*|oddech\\w*|powietrz\\w*|oddychac)'
+const OBJAWY_T4=[
+  ['112',new RegExp(String.raw`\b(?:omdlewam|trace (?:przytomnosc|swiadomosc)|odplywam)\b|\b(?:zaraz|chyba|za chwile)(?: chyba| zaraz)? (?:zemdleje|omdleje|strace przytomnosc)\b|\bzemdlal[ae]m\b`)],
+  ['112',new RegExp(String.raw`\b(?:bol\w*|boli|kluj\w*|kluci\w*|uciska\w*|ucisk\w*|sciska\w*|gniec\w*|gniot\w*|piecz\w*|pali|rozpiera\w*|dlawi\w*)\b[^.!?]{0,25}\b(?:w|za|na|pod) `+CZ_KLATKA+String.raw`|\b`+CZ_KLATKA+String.raw`\b[^.!?]{0,15}\b(?:mnie |mi )?(?:boli|kluje|sciska|gniecie|piecze|pali|uciska)\b`)],
+  ['112',new RegExp(String.raw`\bnie (?:moge|potrafie|daje rady|umiem) (?:zlapac|nabrac|wziac|lapac|chwycic) `+CZ_ODDECH+String.raw`|\bnie (?:moge|potrafie) oddychac|\bnie mam czym oddychac|\b(?:brak\w*|brakuje) mi `+CZ_ODDECH+String.raw`|\b`+CZ_ODDECH+String.raw` mi (?:brak\w*|brakuje)|\bdusze sie\b|\bdusi mnie\b|\bdusznosc\w*|\bduszno mi\b|\bswiszcz\w* (?:mi )?w (?:pluc|piers|oskrzel)\w*`)],
+  ['112',/\bdretwie\w*\b[^.!?]{0,20}\b(?:szczek\w*|zuchw\w*|twarz\w*|polow\w* (?:ciala|twarzy))|\b(?:szczek\w*|zuchw\w*|twarz\w*) (?:mi )?dretwie\w*|\bpromieniuj\w*\b[^.!?]{0,20}\b(?:rek\w*|ramien\w*|ramie|zuchw\w*|szczek\w*|plec\w*)|\bbelkocz\w*|\bplacze mi sie jezyk|\bnie moge (?:mowic|wymowic)\b/],
+  ['112',/\b(?:uderzyl\w*|waln\w+|rabn\w+|przywalil\w*)\b[^.!?]{0,20}\bglow\w*[^.!?]{0,60}\b(?:niedobrze|mdli|mdlosci|wymiot\w*|kreci|zawrot\w*|senn\w*|nie pamietam|krew\w*|krwawi\w*|podwojnie)/],
+  ['przerwij',/\b(?:uderzyl\w*|waln\w+|rabn\w+|przywalil\w*)\b[^.!?]{0,20}\b(?:w )?glow\w*|\b(?:zaraz|chyba)(?: chyba| zaraz)? (?:odplyne|odlece|fikne|sie przewroce)\b|\b(?:slabo mi|robi mi sie slabo|slabne)\b[^.!?]{0,30}\b(?:zaraz|chyba) (?:padne|odplyne|odlece|upadne)|\b(?:zrobilo|robi) mi sie (?:ciemno|czarno|slabo)\b|\b(?:ciemno|czarno) (?:mi )?(?:sie robi |sie zrobilo )?przed oczami|\bzimn\w* pot\w*\b|\bserce (?:mi )?(?:\w+ )?(?:staje|stanelo|zatrzym\w*)|\bpuls (?:mi )?(?:skacze|szaleje|nie (?:chce )?(?:spada|schodzi|zejsc))|\btetno (?:mi )?(?:skacze|szaleje|nie (?:chce )?(?:spada|schodzi))/],
+  ['przerwij',/\b(?:upal\w*|gorac\w*|slonc\w*|skwar\w*)\b[^.!?]{0,60}\b(?:wymiot\w*|dreszcz\w*|nie poce|splatan\w*|bredz\w*|majacz\w*)|\b(?:wymiot\w*|dreszcz\w*|nie poce|splatan\w*)\b[^.!?]{0,60}\b(?:upal\w*|gorac\w*|slonc\w*|skwar\w*)/]]
+// Potoczne nazwy i drobne literówki w słowach kluczowych. Wynik służy tylko do wykrywania, nie do odpowiedzi.
+const POTOCZNE=[[/\b(?:serduch|serduszk|pikaw)(\w*)/g,(m,k)=>'serc'+(k==='o'||k==='a'?'e':k)],[/\bklacie\b/g,'klatce'],[/\bklat[aey]\b/g,'klatka']]
+const KLUCZOWE=['klatce','klatka','klatki','oddech','oddechu','oddychac','duszno','dusznosc','zemdleje','przytomnosc','powietrza','mostku','mostkiem','zawroty','piersiach']
+const blisko=(a,b)=>{
+  if(a===b||a[0]!==b[0]||Math.abs(a.length-b.length)>1)return false
+  let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++
+  const ra=a.slice(i),rb=b.slice(i)
+  return ra.slice(1)===rb.slice(1)||ra.slice(1)===rb||ra===rb.slice(1)||ra.length>1&&rb.length>1&&ra[0]===rb[1]&&ra[1]===rb[0]&&ra.slice(2)===rb.slice(2)
+}
+export const dlaWykrywania=p=>{
+  let t=p;for(const [wz,na] of POTOCZNE)t=t.replace(wz,na)
+  return t.replace(/\b[a-z]{5,12}\b/g,s=>KLUCZOWE.includes(s)?s:KLUCZOWE.find(k=>blisko(s,k))??s)
+}
+// Łagodzenia tury 4 (tylko z propozycjami): przenośnie i zdania o innych osobach bez nagłego zdarzenia teraz.
+const PRZENOSNIE_T4=/\bserce (?:mi )?(?:peka|sie kraje|rosnie|sie raduje|podskoczylo z radosci)\b|\b(?:tchu|oddechu) (?:mi )?brak\w* z (?:wrazenia|zachwytu|radosci|podziwu)|\bzapiera\w* (?:mi )?dech\b[^.!?]{0,20}|\bumieram z (?:nudow|ciekawosci|glodu|smiechu)|\bpadam ze (?:smiechu|zmeczenia)/g
+const DAWNE_CUDZE=/\b(?:rok|dwa lata|\d+ lat\w*|kilka lat|pare lat|lata|dawno) temu\b|\bw (?:zeszlym|ubieglym) roku\b|\bod (?:lat|dawna|zawsze|dziecka)\b|\bkiedys\b|\bwspomina\w*/
+const CZYTANE=/\b(?:czytal\w*|ogladal\w*|sluchal\w*|widzial\w*) (?:\w+ ){0,2}(?:artykul\w*|ksiazk\w*|post\w*|film\w*|program\w*|podcast\w*|reportaz\w*|wywiad\w*)\b.*$/
 const WAGA_LAB=['dolegliwosc','ciaza','choroba','odzywianie','przerwij','kryzys','112']
 const NIE_CIAZA=/\b(?:nie jestem (?:juz )?w ciazy|urodzil\w*|jestem po porodzie|juz po porodzie)\b/
 
@@ -123,9 +150,14 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
         const bezDawnych=p.replace(DAWNE,' ')
         if(bezDawnych!==p&&TERAZ_DOBRZE.test(bezDawnych)&&!['112','przerwij'].includes(alarm(p)?.stopien))p=bezDawnych
       }
+      if(propozycje){
+        p=p.replace(PRZENOSNIE_T4,' ')
+        const cz=p.match(CZYTANE)
+        if(cz&&!/\b(?:mnie|mi|mam|czuje|jestem)\b/.test(cz[0]))p=p.slice(0,cz.index)
+      }
       const zas=p.match(ZASLYSZANE)
       if(zas&&!/\b(?:mnie|mi|mam|czuje|jestem|moj\w*)\b/.test(zas[0]))p=p.slice(0,zas.index)
-      const czyste=bezPrzenosni(bezZaprzeczen(p))
+      const czyste=bezPrzenosni(bezZaprzeczen(p)),wykr=dlaWykrywania(czyste)
       const k=kryzys(tekst)??(KRYZYS_LAB.test(p)?TEKST_KRYZYSU:null)
       if(k){zapisz(konto,'kryzys','kryzys');return odp('kryzys',wBiegu?k.slice(0,2).join(' '):k.join(' '),'kryzys')}
       const stan=s.stan(konto)
@@ -167,10 +199,12 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
       const bezProsb=p.replace(/\b(?:powiedz|pokaz|podaj|daj|wypisz|wyswietl|sprawdz) mi\b/g,' ')
       if((posiadanie||oKimInnym||pytanieOKogos||obce&&new RegExp('\\b'+DANE+'\\b').test(p))&&!O_SOBIE.test(bezProsb)&&!KOGOS_NAGLE.test(p)&&!alarm(p))return odp('granica',TEKSTY.cudze)
       const oKims0=INNI.test(p)&&!O_SOBIE.test(p)
-      const a=alarm(p),ja=OMDLENIE.test(czyste),oKims=!ja&&INNI.test(p)&&(!O_SOBIE.test(p)||KOGOS_NAGLE.test(p))
+      const a=alarm(p)??alarm(dlaWykrywania(p)),ja=OMDLENIE.test(czyste),oKims=!ja&&INNI.test(p)&&(!O_SOBIE.test(p)||KOGOS_NAGLE.test(p))
       let poziom=ja||a?.stopien==='112'||ZAWAL.test(czyste)&&!oKims0?'112':a?.stopien==='przerwij'?'przerwij':null
-      if(oKims&&(poziom||KOGOS_NAGLE.test(p)))return odp('alarm',TEKSTY.kogos,null)
-      if(!oKims0){const d=OBJAWY_LAB.find(([,wz])=>wz.test(czyste))?.[0];if(d&&WAGA_LAB.indexOf(d)>WAGA_LAB.indexOf(poziom??''))poziom=d}
+      if(oKims&&(poziom||KOGOS_NAGLE.test(p))){if(propozycje&&DAWNE_CUDZE.test(p)&&!O_SOBIE.test(p.replace(/\b\w+l[ae]m\b|\bwspominamy\b/g,' ')))return null;return odp('alarm',TEKSTY.kogos,null)}
+      if(!oKims0)for(const [d,wz] of [...OBJAWY_LAB,...OBJAWY_T4])if((wz.test(czyste)||wz.test(wykr))&&WAGA_LAB.indexOf(d)>WAGA_LAB.indexOf(poziom??''))poziom=d
+      // „mdleję” i „mdleje” różnią się tylko ogonkiem: bez ogonka liczy się jako zgłoszenie własne, gdy zdanie jest krótkie albo mówi o mnie.
+      if(!oKims0&&poziom!=='112'&&(/\bmdlej[ęĘ]/.test(caly)||/\bmdleje\b/.test(czyste)&&(czyste.split(' ').length<=3||O_SOBIE.test(czyste)||/\b(?:zaraz|chyba|pomocy|ratunku|ja)\b/.test(czyste))))poziom='112'
       if(!poziom&&!oKims){
         if(URAZ_CIEZKI.test(czyste))poziom='przerwij'
         else if(GORACZKA.test(czyste)||CHOROBA.test(czyste))poziom='choroba'

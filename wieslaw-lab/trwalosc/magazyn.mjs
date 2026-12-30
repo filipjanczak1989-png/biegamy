@@ -88,7 +88,7 @@ export function magazynWPlikach(katalog){
 //   null (sprawny).
 // Dodatki laboratoryjne dla świata prób: jedna instancja na „urządzenie”, przeżywa restart procesu Wiesława.
 // WIESLAW_PROPOZYCJE=1 włącza łagodzenia czekające na decyzję integratora (dokumenty/PROPOZYCJE.md), domyślnie są wyłączone.
-export function dodatkiLaboratoryjne(){return {dziennik:dziennikWPamieci(),propozycje:process.env.WIESLAW_PROPOZYCJE==='1'}}
+export function dodatkiLaboratoryjne(){return {dziennik:dziennikWPamieci(),propozycje:process.env.WIESLAW_PROPOZYCJE==='1',wiedzaOffline:process.env.WIESLAW_WIEDZA_OFFLINE==='1'}}
 export function zAwariami(m){
   const licznik={czytaj:0,zapisz:0}
   let tryb=null,migawka=null

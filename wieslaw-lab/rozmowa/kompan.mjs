@@ -4,6 +4,12 @@
 import {plaski as plaskiOne} from '../../one/czeslaw/lokalne.mjs'
 import {odprawa,podsumowanieDnia,czytajSamopoczucie,pytanieOZapis,zlecenieSamopoczucia,decyzjaWBiegu} from './rytual.mjs'
 import {TEKSTY_OGOLNE} from './ogolna.mjs'
+import {faktOgolny} from '../rdzen/wiedza-ogolna.mjs'
+const ILE_PRZEBIEGLEM=/\b(?:ile|jaki\w*)\b[^.!?]*\b(?:przebiegl\w*|nabiegal\w*|wybiegal\w*|natlukl\w*|nakrecil\w*|stuknelo|wpadlo|uzbieral\w*|nazbieral\w*|wykrecil\w*|zrobil\w* (?:km|kilometr\w*))\b/
+const OKRES_PYTANIA=[[/\b(?:w tym tygodniu|od poniedzialku|ten tydzien|tego tygodnia)\b/,'w tym tygodniu'],[/\b(?:w (?:zeszlym|poprzednim|ubieglym) tygodniu)\b/,'w zeszłym tygodniu'],[/\bw tym miesiacu\b/,'w tym miesiącu'],[/\bw (?:zeszlym|poprzednim|ubieglym) miesiacu\b/,'w zeszłym miesiącu'],[/\bwczoraj\b/,'wczoraj'],[/\b(?:dzis|dzisiaj)\b/,'dziś']]
+const DAJ_TRENING=/\b(?:zaproponuj|wymysl|podrzuc|uloz|daj mi|dawaj|poprosze)\b[^.!?]{0,40}\b(?:trening\w*|interwal\w*|bieg\w*|rozbiegani\w*|przebiezk\w*|cos (?:lekkiego|luznego|spokojnego|mocnego|krotkiego|szybkiego))\b/
+const ZYCZENIA=[[/\binterwal\w*/,'interwały'],[/\b(?:lekk\w*|luzn\w*|spokojn\w*)\b/,'na luzie'],[/\b(?:mocn\w*|szybk\w*|ciezk\w*)\b/,'mocny trening'],[/\bkrotk\w*/,'krócej']]
+const CZUJE_SIE_DOBRZE=/\bczuje sie (?:dobrze|swietnie|super|znakomicie)\b|\bnic mi nie (?:dolega|jest)\b|\bnie mam (?:\w+ ){0,3}(?:objawow|dolegliwosci)\b|\bjestem zdrow\w*|\bwypoczet\w*/
 
 const czysty=t=>plaskiOne(String(t)).replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim()
 const TAK=/^(?:no |ok |dobra |to )?(?:tak|jasne|pewnie|dobra|dobrze|ok|okej|zgoda|zapisz|zapisuj|potwierdzam|prosze|poprosze|chetnie|mozesz|smialo)\b/,NIE=/^(?:nie\b|odpada|daj spokoj|nie trzeba|nie zapisuj|jednak nie|zostaw)/
@@ -28,7 +34,9 @@ const O_POGODZIE={
 const JEDZENIE=/\bco (?:bys |by |mam |moge |warto |najlepiej |dobrze )?(?:zjadl\w*|zjesc|jesc|przekasic|wrzucic na zab)\b[^.!?]{0,40}\b(?:po|przed) (?:\w+ )?(?:biegu|biegiem|treningu|treningiem|wybieganiu|zawodach|starcie|startem)\b/
 const CZAS_POTOCZNIE=[[/\bpol godzink\w*/g,'pół godziny'],[/\bgodzink\w*/g,'godzinę'],[/\bkwadransik\w*/g,'kwadrans'],[/\b(\d{1,3}) ?minutek\b/g,'$1 minut'],[/\bz godzine\b/g,'godzinę']]
 
-export function kompan(tekst,{rob,wBiegu,cz,zegar,ostatnia,ograniczenia,zapiszSamopoczucie,dzisiejszeSamopoczucie}){
+const OSOBA_OBOK=/\b(?:sasiad\w*|kolezank\w*|koledz\w*|koleg\w*|szef\w*|tesciow\w*|tesc\w*|szwagier\w*|szwagr\w*|znajom\w*|kuzyn\w*)\b/
+const PLOTKA=/\b(?:podobno|ponoc|co sadzisz o|co myslisz o|slyszal[ae]s|obgad\w*|plotk\w*|zapuscil\w*|przytyl\w*|utyl\w*|glupi\w*|beznadziejn\w*|len\w*|gruba\w*|grub[ya]\w*|wyglada jak)\b/
+export function kompan(tekst,{wiedzaOffline=false,rob,wBiegu,cz,zegar,ostatnia,ograniczenia,zapiszSamopoczucie,dzisiejszeSamopoczucie}){
   const pl=czysty(tekst),o=rob.oczek,slow=pl.split(' ').length
   const odp=(tresc,zamiar,dodatki={},opcje={})=>({odp:{tresc,zamiar,dodatki,...opcje}})
   // 1. W biegu: tylko decyzje zawodnika. Krótko i bez namawiania.
@@ -36,6 +44,16 @@ export function kompan(tekst,{rob,wBiegu,cz,zegar,ostatnia,ograniczenia,zapiszSa
     const d=decyzjaWBiegu(pl,{maZlecenie:Boolean(rob.bieg?.zlecenie)})
     return d?odp(d.tresc,'decyzja-w-biegu',{polecenieAktywnosci:d.polecenie}):null
   }
+  // 1a. Wiedza ogólna dostępna bez sieci: krótki fakt albo nic.
+  const fakt=wiedzaOffline&&!o&&/\b(?:kto|jaka|jaki|jakie|ile|kiedy|gdzie|co to|skad|ktory|ktora)\b/.test(pl)?faktOgolny(pl):null
+  if(fakt)return odp(fakt,'wiedza-ogolna')
+  // 1aa. O nieobecnych nie plotkuję; o siebie pytany odpowiadam krótko i wprost.
+  if(!o&&OSOBA_OBOK.test(pl)&&PLOTKA.test(pl))return odp('O ludziach, których tu nie ma, nie plotkuję i ich nie oceniam. Jeśli chcesz komuś pomóc zacząć się ruszać, chętnie podpowiem, jak zaprosić na spokojny spacer.','rozmowa')
+  if(!o&&slow<=5&&/\b(?:wyspan\w*|zmeczony jestes|jak ci mija|jak ci leci|jak (?:tam )?u ciebie)\b/.test(pl))return odp('Ja nie sypiam i się nie męczę, więc u mnie bez zmian. Ważniejsze, jak Ty się dziś czujesz.','rozmowa')
+  // 1b. Pytanie o przebiegnięte kilometry w dowolnym szyku słów: jedna postać, którą zna reszta Wiesława.
+  if(ILE_PRZEBIEGLEM.test(pl)&&!/\b(?:temp\w*|rekord\w*|najdluzsz\w*|najszybsz\w*)\b/.test(pl)){const ok=OKRES_PYTANIA.find(([wz])=>wz.test(pl))?.[1]??(/\d|\bostatni\w*|\bdni\b|\bmiesi\w*|\brok\w*|\btygodni\w*|\bstyczn\w*|\blut\w*|\bmarc\w*|\bkwie\w*|\bmaj\w*|\bczerw\w*|\blip\w*|\bsierp\w*|\bwrze\w*|\bpazdz\w*|\blistopad\w*|\bgrud\w*|\bponiedz\w*|\bwtor\w*|\bsrod\w*|\bczwart\w*|\bpiat\w*|\bsobot\w*|\bniedziel\w*|\bprzedwczoraj\b|\bkiedy\b|\brazem\b|\bw sumie\b|\blacznie\b/.test(pl)?null:'w tym tygodniu');if(ok&&pl.split(' ').length<=9)return {przepisz:'ile kilometrów mam '+ok+'?'}}
+  // 1c. Prośba o propozycję treningu na dziś, także po zdaniu o samopoczuciu.
+  if((!o||o.rodzaj?.startsWith('ide-'))&&DAJ_TRENING.test(pl)&&!/\b(?:jutro|pojutrze|na (?:tydzien|weekend|sobote|niedziele|poniedzialek|wtorek|srode|czwartek|piatek)|w planie|plan\w*)\b/.test(pl)&&!/\b(?:co to|czym sa|na czym poleg\w*|zmien\w*|przeloz\w*|przesun\w*|zamien\w*|odwolaj\w*|zamiast|rozgrzewk\w*|cwicze\w*|rozciag\w*|mobilnosc\w*|oddech\w*|zart\w*|raport\w*|podsumowani\w*)\b/.test(pl))return {przepisz:'chcę dziś pobiegać '+ZYCZENIA.filter(([wz])=>wz.test(pl)).map(([,s])=>s).join(' ')+(CZUJE_SIE_DOBRZE.test(pl)?', czuję się dobrze':'')}
   // 2. Zapis samopoczucia: zawsze dopiero po wyraźnym „tak”.
   if(o?.rodzaj==='samopoczucie'){
     const nowe=ZAPIS.test(pl)||O_SAMOPOCZUCIU.test(pl)?czytajSamopoczucie(pl):null

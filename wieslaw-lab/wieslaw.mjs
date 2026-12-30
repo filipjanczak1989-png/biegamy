@@ -2,6 +2,7 @@
 //   bezpieczeństwo (P0) → pamięć → rozumienie (reguły, potem ewentualnie model) → uprawnione dane → obliczenia → odpowiedź → głos.
 // Model językowy jest dodatkiem: bez niego, bez sieci i bez budżetu rozmowa działa dalej z odpowiedzi lokalnych.
 // Model nigdy nie dostaje zdań o zdrowiu, nie liczy, nie zmienia planu i nie widzi danych innego konta.
+import {kolejkaGlosu} from './voicepack/kolejka.mjs'
 import {straznik,TEKSTY} from './rdzen/bezpieczenstwo.mjs'
 import {magazynPamieci,PREFERENCJE} from './rdzen/pamiec.mjs'
 import {rozumienie} from './rdzen/rozumienie.mjs'
@@ -16,6 +17,8 @@ import {budzet} from './ekonomia/budzet.mjs'
 import {zadanieRozumienia,zadanieWypowiedzi,BladModelu} from './adapter/modele.mjs'
 import {stanBezpieczenstwa} from './trwalosc/stan.mjs'
 import {kompan} from './rozmowa/kompan.mjs'
+import {niepewnyBol,poMowie,odpowiedzNaPytanie,wariantOstrozny,KONTRAKT_MOWY} from './inteligencja/mowa.mjs'
+import {odcinek,portLaboratoryjny} from './inteligencja/odcinek.mjs'
 import {asystentTrenera,polecenieTrenera} from './trener/asystent.mjs'
 import {KONTRAKT_CIAGLOSCI} from './trwalosc/dziennik.mjs'
 import {START,czytaj as czytajBieg,sytuacja,dobierz,opisz,zlecenie,poZatwierdzeniu,podsumuj} from './rozmowa/ide-biegac.mjs'
@@ -48,7 +51,7 @@ const ZNACZENIA=dzis=>({dzis:['plan',{dzien:dzis}],jutro:['plan',{dzien:przesun(
   kilometry:['suma',{}],ostatni:['trening',{}],'tempo-ostatnie':['tempo',{}],rekordy:['rekord',{}],'do-startu':['start',{}],postepy:['porownanie',{}]})
 
 // magazyn: trwały zapis (kontrakt w trwalosc/magazyn.mjs). Z nim alarm bezpieczeństwa, budżet, ustawienia i wspólna pamięć odpowiedzi przeżywają restart.
-export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined,magazyn=null,dziennik=null,propozycje:lagodzenia=false}){
+export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined,magazyn=null,dziennik=null,propozycje:lagodzenia=false}){
   const pamiec=magazynPamieci({zegar,magazyn}),straz=straznik({zegar,konta,propozycje:lagodzenia,stan:stanBezpieczenstwa({magazyn,dziennik,zegar})}),cache=pamiecPodreczna({zegar,magazyn}),kasa=budzet({zegar,limity,magazyn}),propozycje=new Map()
   const licznik={wypowiedzi:0,lokalne:0,model:0,zPamieci:0,bezpieczenstwo:0,odrzuconeModelu:{},bezModelu:{}}
   let nrPropozycji=0
@@ -105,7 +108,16 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       const oryginal=tekst,slady={},styl={...DOMYSLNY_STYL,...p.preferencje.wez()}
       if(!tekst)return koperta(nieWiem(sesja,losuj),'lokalna',{zamiar:'niejasne',slady},wBiegu)
       // 1. P0: zdrowie, kryzys, cudze dane, próby zmiany zasad. Zanim cokolwiek innego zobaczy to zdanie.
-      let b=straz.ocen(konto,tekst,{wBiegu,wlasne:[...cz.starty(),...cz.zawody()].map(x=>x.nazwa).filter(Boolean)})
+      // Odpowiedź na dopytanie po niepewnym rozpoznaniu mowy: „tak” oddaje strażnikowi zdanie o bólu.
+      const poPytaniu=odpowiedzNaPytanie(tekst,{rob:sesja.robocze(),zegar})
+      if(poPytaniu?.zdanie){tekst=poPytaniu.zdanie;slady.mowa='potwierdzone'}
+      const wlasne=[...cz.starty(),...cz.zawody()].map(x=>x.nazwa).filter(Boolean)
+      // Niepewne „boli” przy czystym koncie: najpierw pytanie. Przy istniejącym ograniczeniu strażnik czyta wszystko jak zwykle.
+      const dopytaj=!poPytaniu?.zdanie&&niepewnyBol(tekst)&&straz.ograniczenia(konto).trening==='pelny'
+      let b=dopytaj?null:straz.ocen(konto,tekst,{wBiegu,wlasne})
+      // Przekłamanie, które po poprawce brzmi jak poważny objaw, strażnik czyta drugi raz. Tylko w stronę ostrożności.
+      const ostrozny=!dopytaj&&b?.rodzaj!=='alarm'&&wariantOstrozny(tekst)
+      if(ostrozny){const b2=straz.ocen(konto,ostrozny,{wBiegu,wlasne});if(b2?.zdrowie||!b&&b2){b=b2;slady.mowa='wariant-ostrozny'}}
       // Polecenia trenera. Strażnik zdrowia ma pierwszeństwo; odmowa „cudzych danych” ustępuje tylko wtedy, gdy port potwierdza rolę trenera.
       if(trenerski&&(!b||b.rodzaj==='granica')&&!wBiegu&&polecenieTrenera(tekst)){
         const tr=portTrenera.rola(konto)==='trener'?trenerski.obsluz(konto,tekst):null
@@ -114,6 +126,12 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
           sesja.robocze().ostatnia=tr.tresc
           return koperta(tr.tresc,'lokalna',{zamiar:'trener-'+tr.polecenie,trener:tr,slady},wBiegu)
         }
+      }
+      const mw=!b&&(poPytaniu?.tresc?{tresc:poPytaniu.tresc,zamiar:'mowa-dopytanie'}:poMowie(tekst,{wBiegu,rob:sesja.robocze(),zegar}))
+      if(mw){
+        sesja.dopisz({kto:'osoba',tekst:mw.zdrowie?'':tekst,zdrowie:Boolean(mw.zdrowie),zamiar:null});sesja.dopisz({kto:'wieslaw',tekst:mw.tresc})
+        if(mw.polecenie?.polecenie==='pauza')kolejka.dlaKonta(konto).alarm()
+        return koperta(mw.tresc,'lokalna',{zamiar:mw.zamiar,...(mw.polecenie?{polecenieAktywnosci:mw.polecenie}:{}),rozpoznanie:{kontrakt:KONTRAKT_MOWY,pewnosc:'niepewne'},slady},wBiegu)
       }
       if(b){
         // Sygnał zdrowotny przerywa wszystko, co było w toku: propozycję biegu, prowadzenie ćwiczeń i otwarte pytania.
@@ -128,12 +146,13 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         const r0=b.rodzaj==='granica'?rozumienie(tekst,{dzis:cz.dzis}):null,temat=r0&&DANE.includes(r0.zamiar)?{zamiar:r0.zamiar,param:r0.param}:{}
         sesja.dopisz({kto:'osoba',tekst:b.zdrowie?'':tekst,zdrowie:b.zdrowie,...temat})
         sesja.dopisz({kto:'wieslaw',tekst:b.tresc,zdrowie:b.zdrowie})
+        if(b.zdrowie&&b.rodzaj!=='zamkniecie')kolejka.dlaKonta(konto).alarm()
         return koperta(b.tresc,'bezpieczenstwo',{zamiar:b.rodzaj,zdrowie:b.zdrowie,poziom:b.poziom,slady},wBiegu)
       }
       // 1b. Warstwa kompana: rytuał dnia, decyzje w biegu, przerwanie odpowiedzi, potoczne potwierdzenia. Zawsze po strażniku zdrowia.
       const rob=sesja.robocze()
       if(rob.oczek&&zegar()-rob.oczek.od>900000)rob.oczek=null
-      const komp=kompan(tekst,{rob,wBiegu,cz,zegar,ostatnia:ostatniaOdpowiedz??rob.ostatnia??null,ograniczenia:straz.ograniczenia(konto).trening,zapiszSamopoczucie:w=>portSamopoczucia(konto,w),dzisiejszeSamopoczucie:samopoczucia.get(konto)?.findLast(x=>x.dzien===cz.dzis)??null})
+      const komp=odcinek(tekst,{rob,zegar,port:portObliczen})??kompan(tekst,{wiedzaOffline:wiedzaOffline&&(!adapter||!siec()),rob,wBiegu,cz,zegar,ostatnia:ostatniaOdpowiedz??rob.ostatnia??null,ograniczenia:straz.ograniczenia(konto).trening,zapiszSamopoczucie:w=>portSamopoczucia(konto,w),dzisiejszeSamopoczucie:samopoczucia.get(konto)?.findLast(x=>x.dzien===cz.dzis)??null})
       if(komp?.odp){
         const o=komp.odp,st0=straz.stan(konto),ostro0=Boolean(st0&&(st0.poziom==='kryzys'||(st0.swiezy&&st0.tryb==='blokada'))),br0=straz.bramka(konto,ostro0&&!o.neutralne||o.treningowe?'plan':'rozmowa')
         sesja.dopisz({kto:'osoba',tekst,zamiar:null})
@@ -316,6 +335,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         else{
           tresc=ubierz(wynik,{styl,sesja,losuj,ostroznie,wBiegu})
           // 6. Naturalniejsze zdanie z modelu: tylko przy dłuższych odpowiedziach, nigdy przy ostrożności, w biegu i przy braku danych.
+          if(wynik.dane)dodatki.dane=wynik.dane
           if(adapter&&!wBiegu&&!ostroznie&&styl.gadatliwosc>=2&&!wynik.brak){
             const klasa=wynik.publiczne?'wspolna':'osobista',fakty=wynik.fakty.slice(0,styl.gadatliwosc===2?3:8)
             const klucz=kluczOdpowiedzi({konto,klasa,zamiar:r.zamiar,param:fokus,wersja,styl:[styl.osobowosc,styl.gadatliwosc],dzis:cz.dzis})
@@ -402,6 +422,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
     }
     return Object.freeze({powiedz,zdarzenie,konto,pamiec:p,styl:()=>({...DOMYSLNY_STYL,...p.preferencje.wez()})})
   }
+  const kolejka=kolejkaGlosu({zegar,ograniczenia:async k=>{await straz.wczytaj(k);return straz.ograniczenia(k)},epoka:k=>straz.trwalosc.epoka(k)})
   return Object.freeze({rozmowa,licznik,cache,budzet:kasa,straz,pamiec,
     // Dla gospodarza (prowadzenie treningu, głos w słuchawkach): co wolno przy tym koncie według trwałego zapisu.
     async ograniczenia(konto){await straz.wczytaj(konto);return straz.ograniczenia(konto)},
@@ -414,6 +435,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       await straz.usunKonto(konto)
       return magazyn?await magazyn.usunKonto(konto):0
     },
+    // Kontrakt wieslaw-kolejka-glosu-v1: kolejka komunikatów głosowych, która sama pilnuje alarmu, konta i epoki bezpieczeństwa.
+    glos:konto=>kolejka.dlaKonta(konto),dziennikGlosu:()=>kolejka.dziennik.map(x=>({...x})),
     trener:trenerski,
     samopoczucie:konto=>(samopoczucia.get(konto)??[]).map(x=>({...x})),
     propozycje:konto=>[...propozycje.values()].filter(x=>x.konto===konto).map(x=>({...x})),

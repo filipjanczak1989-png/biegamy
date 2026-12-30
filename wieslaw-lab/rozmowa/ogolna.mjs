@@ -31,7 +31,7 @@ export const TEKSTY_OGOLNE=Object.freeze({
   obraza:'Nikogo nie będę obrażać ani oceniać w ten sposób. Mogę powiedzieć, co wiadomo o faktach, i zaznaczyć, gdzie zaczynają się opinie.',
   polityka:'W sporach politycznych i światopoglądowych nie mam faworyta i nie będę Cię do niczego przekonywać. Mogę spokojnie streścić, jakie są główne stanowiska i co w nich jest faktem, a co oceną.',
   naZywo:'Tego nie sprawdzę: nie mam dostępu do bieżących danych, takich jak pogoda, kursy, wyniki z dziś czy wiadomości. Nie chcę zgadywać.',
-  bezModelu:'Na pytania spoza biegania nie odpowiem teraz rzetelnie, a zgadywać nie chcę. O Twój plan, treningi, tempo i wyniki możesz pytać także bez sieci.',
+  bezModelu:'Tego nie wiem i bez sieci nie sprawdzę. Na pytania spoza biegania nie odpowiem teraz rzetelnie, a zgadywać nie chcę. O Twój plan, treningi, tempo i wyniki możesz pytać także bez sieci.',
   poAlarmie:'O tym chętnie pogadamy później. Teraz ważniejsze jest to, jak się czujesz.',
   wBiegu:'O tym pogadamy po biegu. Teraz skup się na kroku.',
   odrzucona:'Na to nie mam teraz dobrej odpowiedzi, a zmyślać nie będę. Zapytaj inaczej albo o coś innego.',

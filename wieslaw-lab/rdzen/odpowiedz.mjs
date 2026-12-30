@@ -52,10 +52,11 @@ export function ulozFakty(zamiar,param,cz){
   }
   if(zamiar==='suma'||zamiar==='tempo'){
     const o=param.okres??(param.dzien?{od:param.dzien,do:param.dzien,nazwa:opisDnia(param.dzien,dzis)}:tenTydzien(dzis)),s=suma(cz.treningi(o))
-    if(!s.ile)return {fakty:['W dzienniku nie ma biegów '+o.nazwa+'.'],fokus:{okres:o},grupa:'dziennik',brak:true}
+    const dane={metry:Math.round(s.metry),biegi:s.ile,sekundy:Math.round(s.czas),od:o.od,do:o.do}
+    if(!s.ile)return {fakty:['W dzienniku nie ma biegów '+o.nazwa+'.'],fokus:{okres:o},grupa:'dziennik',brak:true,dane}
     if(zamiar==='tempo')return {fakty:[duza(o.nazwa)+' średnie tempo: '+naKm(s.tempo)+' ('+biegi(s.ile)+', '+km(s.metry)+').'],fokus:{okres:o},grupa:'dziennik'}
     return {fakty:[duza(o.nazwa)+': '+biegi(s.ile)+', '+km(s.metry)+', '+czas(s.czas)+'.','Średnie tempo '+naKm(s.tempo)+'.',
-      ...(s.ile>1?['Najdłuższy bieg: '+km(s.najdluzszy.metry)+', '+opisDnia(s.najdluzszy.data,dzis)+'.']:[])],fokus:{okres:o},grupa:'dziennik'}
+      ...(s.ile>1?['Najdłuższy bieg: '+km(s.najdluzszy.metry)+', '+opisDnia(s.najdluzszy.data,dzis)+'.']:[])],fokus:{okres:o},grupa:'dziennik',dane}
   }
   if(zamiar==='porownanie'){
     const a=param.okres??tenTydzien(dzis),dni=Math.round((Date.parse(a.do)-Date.parse(a.od))/86400000)+1,b=param.okres2??poprzedniOkres(a,dni)
