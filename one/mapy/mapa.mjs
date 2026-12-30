@@ -19,14 +19,14 @@ const ile=(x,n=0)=>x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFrac
 export const wartosc=(co,v)=>co==='tempo'?zegar(v)+'/km':co==='nachylenie'?ile(v,1)+'%':ile(v)+(co==='tetno'?'':' m')
 const KROKI=[5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000]
 
-export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednolita',strefy=[],opis='Mapa trasy'}){
+export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednolita',strefy=[],opis='Mapa trasy',pamiec=null,klucz=null}){
   host.classList.add('mapa-trasy')
   host.replaceChildren()
   const rama=el(host,'div','',{class:'mapa-rama'}),warstwaTla=el(rama,'div','',{class:'mapa-tlo','aria-hidden':'true'}),plotno=el(rama,'canvas','',{tabindex:'0',role:'img'}),g=plotno.getContext('2d')
   const przyciski=el(rama,'div','',{class:'mapa-przyciski',role:'group','aria-label':'Sterowanie mapą'})
   const podpowiedz=el(rama,'p','',{class:'mapa-podpowiedz',hidden:''})
   const legenda=el(host,'div','',{class:'mapa-legenda'})
-  const zL=luki(p),T=tor(p,zL),km=znaczniki(p,1000,zL),s={barwa,zaznaczenie:null,wskaz:null,strefy,tlo:null,W:0,H:0,dpr:1,sx:.5,sy:.5,k:1,klasy:null,czeka:false,ruch:0}
+  const zL=luki(p),T=tor(p,zL),km=znaczniki(p,1000,zL),s={barwa,zaznaczenie:null,wskaz:null,przejscie:null,strefy,tlo:null,warstwy:{kilometry:true,okrazenia:true,postoje:true,kierunek:true},W:0,H:0,dpr:1,sx:.5,sy:.5,k:1,klasy:null,czeka:false,ruch:0}
   const stopy=a.postoje.filter(x=>x.miejsce).map(x=>({...x,m:merkator(x.miejsce.lat,x.miejsce.lon)}))
   const granice=a.okrazenia.slice(0,-1).map(x=>({nr:x.nr,q:polozenieW(p,x.do,zL)})).filter(x=>x.q).map(x=>({...x,m:merkator(x.q.lat,x.q.lon)}))
   const kmM=km.filter(x=>x.miejsce).map(x=>({...x,m:merkator(x.miejsce.lat,x.miejsce.lon)}))
@@ -90,8 +90,9 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     return w
   }
   const barwy=()=>{
-    const c=getComputedStyle(host),v=n=>c.getPropertyValue(n).trim(),jasny=getComputedStyle(document.documentElement).colorScheme.includes('light')
-    return {jasny,tlo:v('--papier2')||'#212226',karta:v('--papier')||'#151619',linia:v('--linia')||'#35353a',tekst:v('--ds-ink')||'#fcf9f1',cichy:v('--cichy')||'#bcbcc3',znak:v('--ds-mark')||'#e8561e',
+    // Dwie jasności: motyw aplikacji (ramki, znaczniki, napisy) i jasność samej mapy (barwy i rant trasy). Night jest ciemny także w jasnej aplikacji.
+    const c=getComputedStyle(host),v=n=>c.getPropertyValue(n).trim(),motyw=getComputedStyle(document.documentElement).colorScheme.includes('light'),jasny=s.tlo?s.tlo.jasny(motyw):motyw
+    return {jasny,motyw,tlo:v('--papier2')||'#212226',karta:v('--papier')||'#151619',linia:v('--linia')||'#35353a',tekst:v('--ds-ink')||'#fcf9f1',cichy:v('--cichy')||'#bcbcc3',znak:v('--ds-mark')||'#e8561e',
       brak:jasny?'#6f7078':'#9a9ba3',obrys:jasny?'#ffffff':'#07070a',rant:jasny?'#1b1c20':'#000000'}
   }
   function rysuj(){
@@ -101,10 +102,11 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
   }
   function maluj(){
     if(!s.W)return
+    if(klucz&&T.n)pamiec?.set('widok:'+klucz,{sx:s.sx,sy:s.sy,k:s.k})
     const B=barwy(),d=s.dpr
     g.setTransform(d,0,0,d,0,0)
     // Podkład online leży pod płótnem. Dopóki nie ma na nim ani jednego kafla, zostaje widok prywatny.
-    const zTlem=!!T.n&&!!s.tlo?.kamera(zMerkatora(s.sx,s.sy),Math.log2(s.k/512),B.jasny)
+    const zTlem=!!T.n&&!!s.tlo?.kamera(zMerkatora(s.sx,s.sy),Math.log2(s.k/512),B.motyw)
     if(zTlem)g.clearRect(0,0,s.W,s.H);else{g.fillStyle=B.tlo;g.fillRect(0,0,s.W,s.H)}
     g.lineJoin='round';g.lineCap='round';g.font='600 12px Arial,"Segoe UI",sans-serif';g.textBaseline='middle'
     if(!T.n){g.fillStyle=B.cichy;g.textAlign='center';g.fillText('Ten trening nie ma śladu GPS.',s.W/2,s.H/2-9);g.fillText('Liczby i wykresy poniżej powstały z pozostałych pomiarów.',s.W/2,s.H/2+11);return}
@@ -138,7 +140,8 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     for(const q of T.luki)if(q.a&&q.b&&q.rodzaj!=='ukryte'){g.beginPath();g.moveTo(X(q.a[0]),Y(q.a[1]));g.lineTo(X(q.b[0]),Y(q.b[1]));g.stroke()}
     g.setLineDash([])
     // Trasa.
-    const L=linie(),kolory=s.klasy?skala(s.barwa,B.jasny):[B.znak],wyb=s.zaznaczenie
+    // Przy barwieniu odcinkami praca idzie na wierzch, żeby na okrążeniach nie ginęła pod przerwami.
+    const L=s.klasy?.odcinki?[...linie()].sort((x,y)=>y.klasa-x.klasa):linie(),kolory=s.klasy?.odcinki?[B.znak,B.brak]:s.klasy?skala(s.barwa,B.jasny):[B.znak],wyb=s.zaznaczenie
     const sciezka=(pkt,od=-Infinity,koniec=Infinity)=>{
       let rys=false
       g.beginPath()
@@ -158,19 +161,24 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
       g.lineWidth=grubosc
       for(const o of L){g.strokeStyle=o.klasa<0?B.brak:kolory[o.klasa]??kolory[0];sciezka(o.pkt,od,koniec);g.stroke()}
     }
-    if(wyb){g.globalAlpha=.38;warstwa(4);g.globalAlpha=1;warstwa(7,wyb[0],wyb[1])}
-    else warstwa(5)
+    // Grubość idzie za przybliżeniem: cienka przy całym maratonie, gruba przy jednym zakręcie.
+    const gr=Math.max(3.4,Math.min(7,3.4+(Math.log2(s.k/512)-12)*.62))
+    if(wyb){g.globalAlpha=.38;warstwa(gr-.8);g.globalAlpha=1;warstwa(gr+2,wyb[0],wyb[1])}
+    else warstwa(gr)
     // Strzałki kierunku co około 150 pikseli: na pętlach i nawrotach widać, w którą stronę szedł bieg.
     g.strokeStyle=B.jasny?'#ffffff':'#000000';g.lineWidth=1.6;g.globalAlpha=.9
+    // Na okrążeniach strzałki z kolejnych przejść trafiałyby obok siebie. Jedna na 70 pikseli w każdą stronę wystarczy.
     let doStrzalki=75
-    for(const o of L){
+    const strzalki=[]
+    if(s.warstwy.kierunek)for(const o of L){
       for(let j=1;j<o.pkt.length;j++){
         const ax=X(T.x[o.pkt[j-1]]),ay=Y(T.y[o.pkt[j-1]]),bx=X(T.x[o.pkt[j]]),by=Y(T.y[o.pkt[j]]),dl=Math.hypot(bx-ax,by-ay)
         if(dl<1e-6)continue
         if(wyb&&(T.t[o.pkt[j]]<wyb[0]||T.t[o.pkt[j-1]]>wyb[1])){doStrzalki=75;continue}
         for(;doStrzalki<=dl;doStrzalki+=150){
           const u=doStrzalki/dl,x=ax+(bx-ax)*u,y=ay+(by-ay)*u,kx=(bx-ax)/dl,ky=(by-ay)/dl
-          if(x<-8||y<-8||x>s.W+8||y>s.H+8)continue
+          if(x<-8||y<-8||x>s.W+8||y>s.H+8||strzalki.some(([a,b])=>Math.abs(a-x)<70&&Math.abs(b-y)<70))continue
+          strzalki.push([x,y])
           g.beginPath();g.moveTo(x-kx*2.2-ky*2.6,y-ky*2.2+kx*2.6);g.lineTo(x+kx*1.8,y+ky*1.8);g.lineTo(x-kx*2.2+ky*2.6,y-ky*2.2-kx*2.6);g.stroke()
         }
         doStrzalki-=dl
@@ -190,24 +198,25 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     const ukrytyStart=p.ukryte?.some(q=>q.od<=p.probki[0].t+1),ukrytaMeta=p.ukryte?.some(q=>q.do>=p.czas-1)
     if(!ukrytyStart){wolne(a0[0]-(razem?13:0),a0[1],12);pozniej.push(()=>kolo(a0[0]-(razem?13:0),a0[1],12,B.znak,B.obrys,'S','#fff'))}
     if(!ukrytaMeta){wolne(a1[0]+(razem?13:0),a1[1],12);pozniej.push(()=>kolo(a1[0]+(razem?13:0),a1[1],12,B.tekst,B.obrys,'M',B.karta))}
-    for(const q of stopy){
+    if(s.warstwy.postoje)for(const q of stopy){
       const x=X(q.m[0]),y=Y(q.m[1])
       if(wolne(x,y,9))pozniej.push(()=>{g.fillStyle=B.karta;g.strokeStyle=B.tekst;g.lineWidth=2;g.beginPath();g.roundRect(x-9,y-9,18,18,4);g.fill();g.stroke();g.fillStyle=B.tekst;g.fillRect(x-4,y-4.5,2.6,9);g.fillRect(x+1.4,y-4.5,2.6,9)})
     }
-    for(const krok of [10,5,2,1])for(const q of kmM){
+    if(s.warstwy.kilometry)for(const krok of [10,5,2,1])for(const q of kmM){
       const nr=Math.round(q.metry/1000)
       if(nr%krok||krok<10&&nr%(krok===5?10:krok===2?5:2)===0&&krok!==1)continue
       const x=X(q.m[0]),y=Y(q.m[1]),r=nr>99?13:10.5
       if(!q.rys&&wolne(x,y,r)){q.rys=true;pozniej.push(()=>kolo(x,y,r,B.karta,B.tekst,String(nr),B.tekst))}
     }
     for(const q of kmM)q.rys=false
-    for(const q of granice){const x=X(q.m[0]),y=Y(q.m[1]);if(wolne(x,y,4))pozniej.push(()=>kolo(x,y,4,B.tekst,B.obrys))}
+    if(s.warstwy.okrazenia)for(const q of granice){const x=X(q.m[0]),y=Y(q.m[1]);if(wolne(x,y,4))pozniej.push(()=>kolo(x,y,4,B.tekst,B.obrys))}
     for(const f of pozniej.reverse())f()
     // Wskazany punkt.
     if(s.wskaz!==null){
       const q=polozenieW(p,s.wskaz,zL)
       if(q){
         const [x,y]=merkator(q.lat,q.lon),px=X(x),py=Y(y),wiersze=odczyt(s.wskaz)
+        if(s.przejscie&&Math.abs(s.przejscie.t-s.wskaz)<1)wiersze.push('przejście '+s.przejscie.nr+' z '+s.przejscie.z+' w tym miejscu')
         kolo(px,py,8,B.znak,'#fff')
         // Dymek z odczytem: po tej stronie punktu, po której jest miejsce.
         g.font='600 12px Arial,"Segoe UI",sans-serif'
@@ -240,16 +249,27 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     if(reszta.length)w.push(reszta.join(' · '))
     return w
   }
+  // Barwienie odcinkami: praca w kolorze marki, przerwy i reszta szare. Podział przychodzi z analizy (interwaly.mjs albo plan natywny).
+  function odcinkiPracy(){
+    const praca=a.interwaly?.powtorzenia?.length?a.interwaly.powtorzenia:(a.plan??[]).filter(x=>x.wykonano&&x.plan?.rodzaj==='praca')
+    if(!praca.length)return null
+    const klasa=new Int8Array(T.n).fill(1)
+    for(let i=0,j=0;i<T.n;i++){while(j<praca.length&&praca[j].do<T.t[i])j++;if(j<praca.length&&praca[j].od<=T.t[i])klasa[i]=0}
+    return {stan:'policzone',klasa,odcinki:true,opis:'Odcinki',pokrycie:1,ile:praca.length}
+  }
   function opiszLegende(){
     legenda.replaceChildren()
     if(!T.n)return
     const B=barwy(),pozycja=(kolor,napis,styl='')=>{const x=el(legenda,'span','',{class:'mapa-pozycja'});el(x,'i').style.cssText='background:'+kolor+';'+styl;el(x,'span',napis)}
     if(s.klasy){
-      const k=skala(s.barwa,B.jasny),gr=s.klasy.granice
-      el(legenda,'b',s.klasy.opis)
-      for(let i=0;i<k.length;i++)pozycja(k[i],wartosc(s.barwa,gr[i])+' – '+wartosc(s.barwa,gr[i+1]))
+      if(s.klasy.odcinki){el(legenda,'b','Odcinki');pozycja(B.znak,'praca ('+s.klasy.ile+')');pozycja(B.brak,'przerwy, rozgrzewka i schłodzenie')}
+      else{
+        const k=skala(s.barwa,B.jasny),gr=s.klasy.granice
+        el(legenda,'b',s.klasy.opis+' ('+({tempo:'min/km',tetno:'ud./min',wysokosc:'m n.p.m.',nachylenie:'%'})[s.barwa]+')')
+        for(let i=0;i<k.length;i++)pozycja(k[i],wartosc(s.barwa,gr[i])+' – '+wartosc(s.barwa,gr[i+1]))
+      }
       if(s.klasy.pokrycie<.999)pozycja(B.brak,'brak pomiaru ('+ile((1-s.klasy.pokrycie)*100)+'% trasy)')
-    }else if(s.barwa!=='jednolita')el(legenda,'b',BARWIENIE[s.barwa].opis+': ten trening nie ma tego pomiaru, więc trasa ma jeden kolor.')
+    }else if(s.barwa!=='jednolita')el(legenda,'b',(BARWIENIE[s.barwa]?.opis??'Odcinki')+': ten trening nie ma tego pomiaru, więc trasa ma jeden kolor.')
     if(zL.some(q=>q.rodzaj!=='ukryte'))pozycja('none','luka: droga nieznana','border-top:3px dotted '+B.brak+';height:0;border-radius:0')
     if(stopy.length)pozycja(B.karta,'postój','border:2px solid '+B.tekst+';border-radius:4px')
     if(p.ukryte?.length)pozycja('none','część trasy ukryta (strefa prywatna)')
@@ -257,7 +277,7 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
   function ustaw(z={}){
     if('barwa' in z&&z.barwa!==s.barwa||!('klasyGotowe' in s)){
       s.barwa=z.barwa??s.barwa;s.klasyGotowe=true
-      const k=s.barwa==='jednolita'||!T.n?null:klasy(p,s.barwa)
+      const k=s.barwa==='jednolita'||!T.n?null:s.barwa==='odcinki'?odcinkiPracy():klasy(p,s.barwa)
       s.klasy=k?.stan==='policzone'?k:null
       opiszLegende()
     }
@@ -265,17 +285,40 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     if('wskaz' in z)s.wskaz=z.wskaz
     if('strefy' in z)s.strefy=z.strefy
     if('tlo' in z){s.tlo=z.tlo;rama.classList.toggle('mapa-z-podkladem',!!z.tlo)}
+    if('warstwy' in z){Object.assign(s.warstwy,z.warstwy);for(const [n,pole] of pola)pole.checked=s.warstwy[n]}
+    if('tlo' in z||!Object.keys(z).length)opiszLegende()
     rysuj()
   }
   // ── Sterowanie ──
   for(const [znak,nazwa,f] of [['+','Przybliż',()=>przybliz(1.6,undefined,undefined,240)],['−','Oddal',()=>przybliz(1/1.6,undefined,undefined,240)],['⤢','Pokaż całą trasę',()=>dopasuj()]]){const b=el(przyciski,'button',znak,{type:'button','aria-label':nazwa,title:nazwa});b.addEventListener('click',f)}
+  // Warstwy i pełny ekran. Pełny ekran to klasa na elemencie mapy, więc działa także w aplikacji zainstalowanej i w ramce.
+  const pola=new Map,panel=el(rama,'div','',{class:'mapa-warstwy',hidden:''}),bW=el(przyciski,'button','☰',{type:'button','aria-label':'Warstwy mapy',title:'Warstwy mapy','aria-expanded':'false'}),bE=el(przyciski,'button','⛶',{type:'button','aria-label':'Pełny ekran',title:'Pełny ekran','aria-pressed':'false'})
+  el(panel,'b','Warstwy')
+  for(const [n,napis] of [['kilometry','Kilometry'],['okrazenia','Okrążenia'],['postoje','Postoje'],['kierunek','Kierunek biegu']]){const l=el(panel,'label'),pole=el(l,'input','',{type:'checkbox'});pole.checked=true;l.append(' '+napis);pola.set(n,pole);pole.onchange=()=>{s.warstwy[n]=pole.checked;rysuj()}}
+  bW.onclick=()=>{panel.hidden=!panel.hidden;bW.setAttribute('aria-expanded',!panel.hidden)}
+  const pelny=tak=>{host.classList.toggle('mapa-pelny',tak);bE.setAttribute('aria-pressed',tak);bE.setAttribute('aria-label',tak?'Zamknij pełny ekran':'Pełny ekran');document.documentElement.classList.toggle('mapa-bez-przewijania',tak)}
+  bE.onclick=()=>pelny(!host.classList.contains('mapa-pelny'))
   const palce=new Map,slad=[]
   let ruszone=0,rozstaw=null,stuk=null,dotyk=false
   const miejsce=e=>{const r=plotno.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
   const wskazPrzy=(e,stale)=>{
     if(!T.n)return
-    const [x,y]=miejsce(e),n=najblizszy(T,s.sx+(x-s.W/2)/s.k,s.sy+(y-s.H/2)/s.k),blisko=n.odleglosc*s.k<=(e.pointerType==='touch'?30:18)
-    host.dispatchEvent(new CustomEvent('mapa-wskaz',{detail:{t:blisko?T.t[n.i]:null,stale}}))
+    const [x,y]=miejsce(e),mx=s.sx+(x-s.W/2)/s.k,my=s.sy+(y-s.H/2)/s.k,n=najblizszy(T,mx,my),prog=(e.pointerType==='touch'?30:18)/s.k,blisko=n.odleglosc<=prog
+    // Trasa bywa w tym miejscu kilka razy (okrążenia, powrót tą samą drogą). Zbieramy wszystkie przejścia; kolejne dotknięcie pokazuje następne.
+    let i=n.i,przejscia=[]
+    if(blisko&&stale){
+      let grupa=null
+      for(let j=0;j<T.n;j++){
+        const o=Math.hypot(T.x[j]-mx,T.y[j]-my)
+        if(o>prog){grupa=null;continue}
+        if(!grupa||T.t[j]-T.t[grupa.ost]>20){grupa={i:j,o,ost:j};przejscia.push(grupa)}else{grupa.ost=j;if(o<grupa.o){grupa.i=j;grupa.o=o}}
+      }
+      if(przejscia.length>1){
+        const byl=przejscia.findIndex(q=>s.przejscie&&Math.abs(T.t[q.i]-s.przejscie.t)<1),nr=byl<0?przejscia.findIndex(q=>q.i===n.i||Math.abs(q.i-n.i)<3):(byl+1)%przejscia.length,ktory=Math.max(0,nr)
+        i=przejscia[ktory].i;s.przejscie={t:T.t[i],nr:ktory+1,z:przejscia.length}
+      }else s.przejscie=null
+    }
+    host.dispatchEvent(new CustomEvent('mapa-wskaz',{detail:{t:blisko?T.t[i]:null,stale,przejscia:przejscia.map(q=>T.t[q.i])}}))
   }
   plotno.addEventListener('pointerdown',e=>{plotno.setPointerCapture(e.pointerId);palce.set(e.pointerId,miejsce(e));if(palce.size===1)ruszone=0;slad.length=0;s.ruch++;s.cel=null;dotyk=e.pointerType==='touch'
     // Rozstaw palców liczymy od chwili dotknięcia drugim palcem, żeby pierwszy ruch nie przepadał.
@@ -320,7 +363,8 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     e.preventDefault();przybliz(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),...miejsce(e))
   },{passive:false})
   plotno.addEventListener('keydown',e=>{
-    const f={ArrowLeft:()=>przesun(60,0,160),ArrowRight:()=>przesun(-60,0,160),ArrowUp:()=>przesun(0,60,160),ArrowDown:()=>przesun(0,-60,160),'+':()=>przybliz(1.5,undefined,undefined,200),'=':()=>przybliz(1.5,undefined,undefined,200),'-':()=>przybliz(1/1.5,undefined,undefined,200),'0':()=>dopasuj()}[e.key]
+    if(e.key==='Escape'&&host.classList.contains('mapa-pelny')){pelny(false);return}
+    const f={f:()=>pelny(!host.classList.contains('mapa-pelny')),ArrowLeft:()=>przesun(60,0,160),ArrowRight:()=>przesun(-60,0,160),ArrowUp:()=>przesun(0,60,160),ArrowDown:()=>przesun(0,-60,160),'+':()=>przybliz(1.5,undefined,undefined,200),'=':()=>przybliz(1.5,undefined,undefined,200),'-':()=>przybliz(1/1.5,undefined,undefined,200),'0':()=>dopasuj()}[e.key]
     if(f){e.preventDefault();f()}
   })
   const obserwator=new ResizeObserver(()=>{
@@ -330,12 +374,14 @@ export function mapaTrasy(host,{przebieg:p,analiza:a,podklad=null,barwa='jednoli
     const skalaStara=s.W?Math.min(r.width/s.W,r.height/s.H):1
     s.W=r.width;s.H=r.height;plotno.width=Math.round(r.width*s.dpr);plotno.height=Math.round(r.height*s.dpr)
     s.tlo?.wymiar()
-    if(pierwszy)dopasuj(null,0);else{s.k*=skalaStara;rysuj()}
+    const dawny=pierwszy&&klucz?pamiec?.get('widok:'+klucz):null
+    if(dawny&&T.n){s.sx=dawny.sx;s.sy=dawny.sy;s.k=dawny.k;rysuj()}
+    else if(pierwszy)dopasuj(null,0);else{s.k*=skalaStara;rysuj()}
   })
   obserwator.observe(plotno)
   const motyw=()=>{opiszLegende();rysuj()}
   document.addEventListener('change',motyw)
   ustaw({})
-  return {host,rama,tlo:warstwaTla,ustaw,dopasuj,przybliz,naEkranie:(lat,lon)=>{const [x,y]=merkator(lat,lon);return [X(x),Y(y)]},stan:()=>({srodek:[s.sx,s.sy],skala:s.k,metrowNaPiksel:mNaJ/s.k,jasny:barwy().jasny,podklad:s.tlo?'online':'prywatna',barwa:s.barwa,punktow:T.n,rysowanych:linie().reduce((n,o)=>n+o.pkt.length,0),odcinkow:T.odcinki.length,luk:T.luki.length}),
-    zniszcz(){s.ruch++;s.tlo=null;obserwator.disconnect();document.removeEventListener('change',motyw);host.replaceChildren()}}
+  return {host,rama,tlo:warstwaTla,ustaw,dopasuj,przybliz,naEkranie:(lat,lon)=>{const [x,y]=merkator(lat,lon);return [X(x),Y(y)]},stan:()=>({srodek:[s.sx,s.sy],skala:s.k,metrowNaPiksel:mNaJ/s.k,jasny:barwy().jasny,motywJasny:barwy().motyw,podklad:s.tlo?'online':'prywatna',warstwy:{...s.warstwy},pelnyEkran:host.classList.contains('mapa-pelny'),grubosc:Math.max(3.4,Math.min(7,3.4+(Math.log2(s.k/512)-12)*.62)),barwa:s.barwa,punktow:T.n,rysowanych:linie().reduce((n,o)=>n+o.pkt.length,0),odcinkow:T.odcinki.length,luk:T.luki.length}),
+    zniszcz(){s.ruch++;s.tlo=null;pelny(false);obserwator.disconnect();document.removeEventListener('change',motyw);host.replaceChildren()}}
 }

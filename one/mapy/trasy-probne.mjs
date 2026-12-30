@@ -84,3 +84,12 @@ export function doIntervals({utc,probki,lapy},{typ='Run',nazwa='Trening zmyślon
   const i=t=>probki.findIndex(p=>p.t>=t)
   return {aktywnosc:{type:typ,name:nazwa,start_date:new Date(utc).toISOString()},strumienie:s,interwaly:interwaly?lapy.filter(x=>!x.stop).map((x,nr,l)=>({start_index:i(x.od),end_index:i(x.do),type:x.praca?'WORK':nr===0?'WARMUP':nr===l.length-1?'COOLDOWN':'RECOVERY'})):[]}
 }
+
+// Miejsca do galerii stylów: publiczne, ogólnie znane okolice. Trasy są zmyślone i nie idą po prawdziwych drogach; chodzi o to, jak styl mapy wygląda w mieście, lesie, górach i nad wodą.
+export const MIEJSCA={miasto:{lat:51.1,lon:17.03,nazwa:'miasto (Wrocław, centrum)'},las:{lat:52.33,lon:20.6,nazwa:'las (Puszcza Kampinoska)'},stadion:{lat:51.1192,lon:17.0965,nazwa:'stadion (Wrocław, Stadion Olimpijski)'},
+  gory:{lat:49.255,lon:19.87,nazwa:'góry (Tatry Zachodnie)'},jezioro:{lat:52.4035,lon:16.975,nazwa:'jezioro (Poznań, Jezioro Maltańskie)'},stolica:{lat:52.2318,lon:21.006,nazwa:'miasto (Warszawa, centrum)'}}
+// Przenosi gotowy przebieg w inne miejsce bez zmiany kształtu i odległości.
+export function przenies(p,m){
+  const k=Math.cos(POCZATEK.lat*Math.PI/180)/Math.cos(m.lat*Math.PI/180)
+  return {...p,probki:p.probki.map(x=>x.lat===undefined?x:{...x,lat:x.lat-POCZATEK.lat+m.lat,lon:(x.lon-POCZATEK.lon)*k+m.lon})}
+}

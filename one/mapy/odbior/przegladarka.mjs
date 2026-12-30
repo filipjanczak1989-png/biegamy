@@ -169,7 +169,7 @@ for(const {id} of SCENARIUSZE)for(const [szer,wys,motyw] of [[1440,1000,''],[390
   const bib=()=>x.st.evaluate(()=>({ml:typeof globalThis.maplibregl,skrypty:[...document.scripts].filter(s=>s.src.includes('biblioteka')).length,stan:document.querySelector('.mapa-stan').textContent,tryb:globalThis.demoMapy.podklad.tryb()}))
   let w=await bib()
   sprawdz(x.obce.length===0&&w.ml==='undefined'&&w.skrypty===0&&w.tryb==='prywatna'&&w.stan.startsWith('Mapa prywatna'),'tryb prywatny jest domyślny: zero połączeń zewnętrznych, biblioteka podkładu nie jest nawet pobrana')
-  await x.st.getByRole('button',{name:'Z podkładem'}).click()
+  await x.st.getByRole('button',{name:'Night',exact:true}).click()
   await x.st.waitForSelector('dialog.mapa-zgoda[open]');await x.st.waitForTimeout(400)
   const tekst=await x.st.locator('dialog.mapa-zgoda').innerText(),fokus=await x.st.evaluate(()=>document.activeElement.textContent)
   sprawdz(['adres IP','około 1,5 km',DOSTAWCA.host,'Nie wysyłamy przebiegu trasy','Cofniesz'].every(t=>tekst.includes(t))&&fokus==='Zostań przy mapie prywatnej'&&x.obce.length===0,'okno zgody mówi, co zobaczy dostawca i czego nie dostanie; domyślnie zaznaczona jest odmowa; do tej chwili nic nie wyszło')
@@ -177,13 +177,13 @@ for(const {id} of SCENARIUSZE)for(const [szer,wys,motyw] of [[1440,1000,''],[390
   await x.st.getByRole('button',{name:'Zostań przy mapie prywatnej'}).click();await x.st.waitForTimeout(500)
   w=await bib()
   sprawdz(x.obce.length===0&&w.ml==='undefined'&&w.tryb==='prywatna','odmowa: mapa zostaje prywatna, nic nie zostało pobrane')
-  await x.st.getByRole('button',{name:'Z podkładem'}).click()
+  await x.st.getByRole('button',{name:'Night',exact:true}).click()
   await x.st.waitForSelector('dialog.mapa-zgoda[open]')
   await x.st.keyboard.press('Escape');await x.st.waitForTimeout(400)
   sprawdz(x.obce.length===0&&(await bib()).tryb==='prywatna','zamknięcie okna klawiszem Escape znaczy odmowę')
   if(!jestBiblioteka)console.log('  – podkład online pominięty: brak biblioteki (npm ci w one/mapy)')
   else{
-    await x.st.getByRole('button',{name:'Z podkładem'}).click()
+    await x.st.getByRole('button',{name:'Night',exact:true}).click()
     await x.st.getByRole('button',{name:'Zgadzam się, pokaż podkład'}).click()
     await x.st.waitForFunction(()=>/^Podkład:|Zostaje mapa prywatna|Nie udało|nie ma/.test(document.querySelector('.mapa-stan').textContent),null,{timeout:30000}).catch(()=>{})
     w=await bib()
@@ -208,15 +208,22 @@ for(const {id} of SCENARIUSZE)for(const [szer,wys,motyw] of [[1440,1000,''],[390
       await x.st.waitForTimeout(2500)
       await x.zrzut('19-komputer-podklad-online-przyblizenie-ciemny')
       await x.st.locator('label.ds-motyw').click();await x.st.waitForTimeout(3000)
-      sprawdz((await x.st.evaluate(()=>globalThis.demoMapy.podklad.stan().tlo.styl))==='BiegaMy jasny'&&await zgodne()<.6,'zmiana motywu przełącza podkład na jasny bez utraty kamery')
+      const wNocy=await x.st.evaluate(()=>({styl:globalThis.demoMapy.podklad.stan().tlo.styl,jasny:globalThis.demoMapy.mapa.stan().jasny,motyw:globalThis.demoMapy.mapa.stan().motywJasny}))
+      sprawdz(wNocy.styl==='BiegaMy Night'&&wNocy.jasny===false&&wNocy.motyw===true&&await zgodne()<.6,'Night zostaje ciemny w jasnej aplikacji, a trasa bierze barwy od mapy, nie od motywu')
+      await x.st.getByRole('button',{name:'Minimal',exact:true}).click();await x.st.waitForTimeout(2500)
+      const wMin=await x.st.evaluate(()=>({styl:globalThis.demoMapy.podklad.stan().tlo.styl,okno:document.querySelectorAll('dialog[open]').length}))
+      sprawdz(wMin.styl==='BiegaMy Minimal jasny'&&wMin.okno===0,'zmiana stylu na Minimal nie pyta drugi raz o zgodę i idzie za jasnym motywem')
+      await x.zrzut('21-komputer-podklad-minimal-jasny')
+      await x.st.getByRole('button',{name:'Day',exact:true}).click();await x.st.waitForTimeout(2500)
+      sprawdz((await x.st.evaluate(()=>globalThis.demoMapy.podklad.stan().tlo.styl))==='BiegaMy Day'&&await zgodne()<.6,'Day: jasny podkład, ta sama kamera')
       await x.st.evaluate(()=>globalThis.demoMapy.mapa.dopasuj());await x.st.waitForTimeout(3000)
       await x.zrzut('20-komputer-podklad-online-jasny')
-      await x.st.getByRole('button',{name:'Prywatna'}).click();await x.st.waitForTimeout(300)
+      await x.st.getByRole('button',{name:'Prywatna',exact:true}).click();await x.st.waitForTimeout(300)
       const odciecie=Date.now();await x.st.waitForTimeout(1500)
       await x.st.mouse.move(sx,sy);await x.st.mouse.down();await x.st.mouse.move(sx+200,sy,{steps:5});await x.st.mouse.up();await x.st.waitForTimeout(800)
       w=await bib()
       sprawdz(w.tryb==='prywatna'&&x.obce.filter(q=>q.kiedy>odciecie).length===0&&await x.st.locator('.mapa-tlo canvas').count()===0,'powrót do trybu prywatnego: podkład znika, a przesuwanie mapy nie wysyła już żadnej prośby')
-      await x.st.getByRole('button',{name:'Z podkładem'}).click();await x.st.waitForTimeout(600)
+      await x.st.getByRole('button',{name:'Night',exact:true}).click();await x.st.waitForTimeout(600)
       sprawdz(await x.st.locator('dialog.mapa-zgoda[open]').count()===1,'po cofnięciu zgody ponowne włączenie znów pyta')
       await x.st.keyboard.press('Escape')
     }
@@ -225,7 +232,7 @@ for(const {id} of SCENARIUSZE)for(const [szer,wys,motyw] of [[1440,1000,''],[390
   if(jestBiblioteka){
     // Dostawca nieosiągalny (brak sieci): mapa sama wraca do trybu prywatnego i mówi dlaczego.
     const y=await strona('s=spokojny-10km',{online:true,blokuj:true})
-    await y.st.getByRole('button',{name:'Z podkładem'}).click()
+    await y.st.getByRole('button',{name:'Night',exact:true}).click()
     await y.st.getByRole('button',{name:'Zgadzam się, pokaż podkład'}).click()
     await y.st.waitForFunction(()=>document.querySelector('.mapa-stan').textContent.includes('Zostaje mapa prywatna'),null,{timeout:20000}).catch(()=>{})
     const w2=await y.st.evaluate(()=>({stan:document.querySelector('.mapa-stan').textContent,tryb:globalThis.demoMapy.podklad.tryb(),rys:globalThis.demoMapy.mapa.stan().rysowanych}))
@@ -233,7 +240,57 @@ for(const {id} of SCENARIUSZE)for(const [szer,wys,motyw] of [[1440,1000,''],[390
     await y.zamknij()
   }
 }
-// 9. Galeria.
+// 9. Warstwy, pełny ekran, pamięć widoku i miejsca, przez które trasa przechodzi kilka razy. Ekran 1366 × 584 (niski laptop).
+{
+  const x=await strona('s=stadion-400&barwa=jednolita',{szer:1366,wys:584})
+  const ekran=await x.st.evaluate(()=>({przewija:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,rama:document.querySelector('.mapa-rama').getBoundingClientRect().height,okno:innerHeight}))
+  sprawdz(!ekran.przewija&&ekran.rama>=300&&ekran.rama<ekran.okno,'1366 × 584: bez poziomego przewijania, mapa ma '+Math.round(ekran.rama)+' px wysokości i mieści się w oknie')
+  await x.st.locator('.mapa-przyciski button[aria-label="Warstwy mapy"]').click()
+  await x.st.locator('.mapa-warstwy label',{hasText:'Kilometry'}).click();await x.st.waitForTimeout(100)
+  sprawdz((await x.stan()).warstwy.kilometry===false&&(await x.stan()).warstwy.postoje===true,'warstwy: kilometry dają się wyłączyć, reszta zostaje')
+  await x.st.locator('.mapa-przyciski button[aria-label="Warstwy mapy"]').click()
+  await x.st.locator('.mapa-przyciski button[aria-label="Pełny ekran"]').click();await x.st.waitForTimeout(200)
+  const pelny=await x.st.evaluate(()=>{const r=document.querySelector('.mapa-trasy').getBoundingClientRect();return [r.left,r.top,r.width,r.height,innerWidth,innerHeight]})
+  sprawdz(pelny[0]===0&&pelny[1]===0&&pelny[2]===pelny[4]&&pelny[3]===pelny[5]&&(await x.stan()).pelnyEkran,'pełny ekran: mapa zajmuje całe okno '+pelny[4]+' × '+pelny[5])
+  await x.zrzut('22-laptop-1366x584-pelny-ekran-stadion')
+  // Kilka okrążeń po tym samym torze: dotknięcie mówi, ile razy trasa tędy szła, a następne dotknięcia pokazują kolejne przejścia.
+  await x.st.evaluate(()=>{globalThis.wskazania=[];document.querySelector('.mapa-trasy').addEventListener('mapa-wskaz',e=>{if(e.detail.stale)globalThis.wskazania.push(e.detail)})})
+  const cel=await x.st.evaluate(()=>{const {mapa,przebieg}=globalThis.demoMapy,q=przebieg.probki.find(q=>q.lat!==undefined&&q.t>=40),r=document.querySelector('.mapa-rama>canvas').getBoundingClientRect(),[a,b]=mapa.naEkranie(q.lat,q.lon);return [r.left+a,r.top+b]})
+  for(const _ of [0,1,2]){await x.st.mouse.click(cel[0],cel[1]);await x.st.waitForTimeout(450)}
+  const ws=await x.st.evaluate(()=>globalThis.wskazania.map(w=>({t:Math.round(w.t),ile:w.przejscia.length})))
+  sprawdz(ws.length===3&&ws[0].ile>=3&&new Set(ws.map(w=>w.t)).size===3,'okrążenia: w jednym miejscu toru '+ws[0]?.ile+' przejść, trzy dotknięcia pokazują trzy różne chwile ('+ws.map(w=>w.t+' s').join(', ')+')')
+  await x.st.locator('.mapa-rama>canvas').focus();await x.st.keyboard.press('Escape');await x.st.waitForTimeout(150)
+  sprawdz(!(await x.stan()).pelnyEkran,'Escape zamyka pełny ekran')
+  // Pamięć: po przejściu do innego treningu i powrocie mapa stoi w tym samym miejscu i przybliżeniu.
+  await x.st.locator('.mapa-przyciski button[aria-label="Przybliż"]').click();await x.st.waitForTimeout(340)
+  const zostawione=await x.stan()
+  await x.st.selectOption('#demo select','gorska');await x.st.waitForTimeout(500)
+  await x.st.selectOption('#demo select','stadion-400');await x.st.waitForTimeout(500)
+  const powrot=await x.stan()
+  sprawdz(Math.abs(powrot.skala/zostawione.skala-1)<1e-6&&Math.abs(powrot.srodek[0]-zostawione.srodek[0])<1e-12,'powrót do treningu: to samo miejsce i przybliżenie mapy')
+  await x.zamknij()
+}
+// 10. Słaby telefon. EMULACJA, nie fizyczny Samsung Galaxy M12: ekran 360 × 800 przy gęstości 2, procesor spowolniony sześciokrotnie.
+{
+  const x=await strona('s=maraton&barwa=tempo',{szer:360,wys:800}),cdp=await x.st.context().newCDPSession(x.st)
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:6})
+  const t0=Date.now()
+  await x.st.selectOption('#demo select','dluga');await x.st.waitForFunction(()=>globalThis.demoMapy.mapa.stan().punktow>30000)
+  const wczytanie=Date.now()-t0
+  const ms=await x.st.evaluate(async()=>{
+    const m=globalThis.demoMapy.mapa,klatka=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),czasy=[]
+    for(let i=0;i<16;i++){const t=performance.now();m.przybliz(i%2?1/1.31:1.37);await klatka();czasy.push(performance.now()-t)}
+    const przesuw=[];for(let i=0;i<20;i++){const t=performance.now();m.przybliz(1,180+i,300);m.ustaw({wskaz:i*500});await klatka();przesuw.push(performance.now()-t)}
+    return {zmiana:czasy.sort((a,b)=>a-b),ruch:przesuw.sort((a,b)=>a-b)}
+  })
+  console.log('  · emulacja słabego telefonu (procesor ×6 wolniej, 360 × 800): 100 km i 36 tys. próbek wczytane w '+wczytanie+' ms; zmiana przybliżenia: mediana '+ms.zmiana[8].toFixed(0)+' ms, najgorsza '+ms.zmiana.at(-1).toFixed(0)+' ms; przesuwanie wskaźnika: mediana '+ms.ruch[10].toFixed(0)+' ms')
+  sprawdz(wczytanie<20000&&ms.zmiana[8]<250&&ms.ruch[10]<120,'emulacja słabego telefonu: mapa prywatna zostaje używalna na 100 km')
+  const przewija=await x.st.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),male=await x.st.evaluate(()=>[...document.querySelectorAll('.mapa-przyciski button,.mapa-tryb button')].filter(e=>e.getBoundingClientRect().height<44).length)
+  sprawdz(!przewija&&male===0,'360 px: bez poziomego przewijania, sterowanie mapą ma co najmniej 44 px wysokości i leży na dole, pod kciukiem')
+  await x.zrzut('23-telefon-360-emulacja-100km')
+  await x.zamknij()
+}
+// 11. Galeria.
 
 if(galeria)for(const [nazwa,zapytanie,szer,wys,caly] of [
   ['01-komputer-spokojny-10km-tempo-ciemny','s=spokojny-10km&barwa=tempo&t=1500',1440,1000,true],['02-komputer-gorska-wysokosc-jasny','s=gorska&barwa=wysokosc&motyw=jasny&km=4',1440,1000,false],

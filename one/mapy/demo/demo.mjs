@@ -11,13 +11,16 @@ import {sterowaniePodkladem} from '../podklad.mjs'
 import {nowaStrefa,ukryj,miniatura,doUdostepnienia} from '../prywatnosc.mjs'
 import {scena,klatka,karta as kartaSportowa,prezentacja,animacja} from '../kontrakty.mjs'
 import {SCENARIUSZE,zbuduj} from '../scenariusze.mjs'
+import {MIEJSCA,przenies} from '../trasy-probne.mjs'
 import {BARWIENIE} from '../geometria.mjs'
 
 const T=p=>p.probki.some(x=>x.lat!==undefined)
 const main=document.querySelector('#demo'),adres=new URLSearchParams(location.search)
 const ile=(x,n=0)=>x.toLocaleString('pl-PL',{minimumFractionDigits:n,maximumFractionDigits:n})
 const tempo=s=>s===null||s===undefined?'brak':zegar(s)+'/km'
-const stan={id:adres.get('s')??'spokojny-10km',widok:adres.get('widok')??'wlasciciel',barwa:adres.get('barwa')??'tempo',zazn:null,wlasny:null,podklad:adres.get('podklad')==='online'?'online':'prywatna'}
+const stan={id:adres.get('s')??'spokojny-10km',widok:adres.get('widok')??'wlasciciel',barwa:adres.get('barwa')??'tempo',zazn:null,wlasny:null,podklad:['night','day','minimal'].includes(adres.get('podklad'))?adres.get('podklad'):null,miejsce:MIEJSCA[adres.get('miejsce')]?adres.get('miejsce'):null}
+// Pamięć widoku i stylu na czas wizyty: po powrocie do treningu mapa stoi tam, gdzie ją zostawiono. Trwały zapis należy do One.
+const pamiec=new Map
 if(adres.get('motyw')==='jasny')document.querySelector('#ds-jasny').checked=true
 const FORMAT={
   dystans:m=>[ile(m.wartosc/1000,2),'km'],czasCalkowity:m=>[zegar(m.wartosc),''],czasRuchu:m=>[zegar(m.wartosc),''],tempoSrednie:m=>[zegar(m.wartosc),'/km'],tempoCalkowite:m=>[zegar(m.wartosc),'/km'],
@@ -37,7 +40,7 @@ const grupa=(nazwa,pozycje,pole)=>{
   for(const [id,napis] of pozycje){const b=el(g,'button',napis);b.type='button';b.dataset.id=id;b.onclick=()=>{stan[pole]=id;pole==='barwa'?odswiezBarwe():pokaz()}}
   return g
 }
-const gBarwa=grupa('Kolor trasy',[['jednolita','Jeden'],['tempo','Tempo'],['tetno','Tętno'],['wysokosc','Wysokość'],['nachylenie','Nachylenie']],'barwa')
+const gBarwa=grupa('Kolor trasy',[['jednolita','Jeden'],['tempo','Tempo'],['tetno','Tętno'],['wysokosc','Wysokość'],['nachylenie','Nachylenie'],['odcinki','Odcinki']],'barwa')
 const gWidok=grupa('Kto patrzy',[['wlasciciel','Ja'],['inni','Inni']],'widok')
 const plik=el(el(pasek,'label','Albo własny plik FIT, GPX, TCX (zostaje w przeglądarce)'),'input')
 plik.type='file';plik.accept='.fit,.gpx,.tcx'
@@ -55,21 +58,21 @@ function pokaz(){
   podklad?.zniszcz()
   mapa?.zniszcz()
   tresc.replaceChildren()
-  const sc=stan.wlasny??zbuduj(stan.id,{silnik}),pelny=sc.przebieg
+  const sc0=stan.wlasny??zbuduj(stan.id,{silnik}),sc=stan.miejsce&&!stan.wlasny?{...sc0,przebieg:przenies(sc0.przebieg,MIEJSCA[stan.miejsce]),opis:sc0.opis+' Okolica do pokazu stylu: '+MIEJSCA[stan.miejsce].nazwa+'; trasa jest zmyślona i nie idzie po prawdziwych drogach.'}:sc0,pelny=sc.przebieg
   // Zmyślony dom: miejsce startu. Strefa powstaje na urządzeniu właściciela i nie trafia do żadnego wyniku dla innych.
   const start=pelny.probki.find(x=>x.lat!==undefined),strefy=start?[nowaStrefa({lat:start.lat,lon:start.lon,promien:300},los(5))]:[]
   const inni=stan.widok==='inni',p=inni?ukryj(pelny,strefy):pelny,a=analiza(pelny,{tetno:{maks:186}}),aWidok=inni?analiza(p,{tetno:{maks:186}}):a
   for(const b of gWidok.children)b.setAttribute('aria-pressed',b.dataset.id===stan.widok)
-  for(const b of gBarwa.children){const pole=BARWIENIE[b.dataset.id]?.pole;b.disabled=!!pole&&!pelny.probki.some(x=>x.lat!==undefined&&x[pole]!==undefined)}
+  for(const b of gBarwa.children){const pole=BARWIENIE[b.dataset.id]?.pole;b.disabled=b.dataset.id==='odcinki'?!(a.interwaly?.powtorzenia?.length||a.plan?.some(x=>x.wykonano)):!!pole&&!pelny.probki.some(x=>x.lat!==undefined&&x[pole]!==undefined)}
   if([...gBarwa.children].find(b=>b.dataset.id===stan.barwa)?.disabled)stan.barwa='jednolita'
   el(tresc,'p',sc.opis+' Źródło: '+a.zrodlo+'.'+(inni?' Widok dla innych: okolica domu jest ukryta przy każdym przejściu, a liczby zostają.':''),'dm-opis')
   if(a.uwagi.length){const u=el(tresc,'ul','','dm-uwagi');for(const x of a.uwagi)el(u,'li',x)}
 
   const uklad=el(tresc,'div','','dm-uklad'),lewa=el(uklad,'div','','dm-kolumna'),prawa=el(uklad,'div','','dm-kolumna')
   const host=el(lewa,'div')
-  mapa=mapaTrasy(host,{przebieg:p,analiza:aWidok,barwa:stan.barwa,podklad:adres.get('podklad')==='probny'?{adres:(z,x,y,jasny)=>'/kafle/'+z+'/'+x+'/'+y+'.svg'+(jasny?'':'?ciemny'),maks:19,opis:'Kafle próbne z serwera demonstratora. To nie jest mapa.'}:null,strefy:inni?[]:strefy,opis:'Mapa trasy: '+sc.nazwa})
+  mapa=mapaTrasy(host,{przebieg:p,analiza:aWidok,barwa:stan.barwa,podklad:adres.get('podklad')==='probny'?{adres:(z,x,y,jasny)=>'/kafle/'+z+'/'+x+'/'+y+'.svg'+(jasny?'':'?ciemny'),maks:19,opis:'Kafle próbne z serwera demonstratora. To nie jest mapa.'}:null,strefy:inni?[]:strefy,opis:'Mapa trasy: '+sc.nazwa,pamiec,klucz:(stan.wlasny?'plik':stan.id)+'/'+stan.widok+'/'+(stan.miejsce??'')})
   // Podkład online: domyślnie wyłączony. Włączenie pyta o zgodę; parametr adresu tylko otwiera to pytanie, nie odpowiada na nie.
-  podklad=T(pelny)?sterowaniePodkladem(mapa,{biblioteka:{skrypt:'/mapy/biblioteka/maplibre-gl.js',robotnik:'/mapy/biblioteka/maplibre-gl-worker.js',arkusz:'/mapy/biblioteka/maplibre-gl.css'},dostawca:'/mapy/podklad/openfreemap.json',tryb:stan.podklad,naZmiane:t=>{stan.podklad=t}}):null
+  podklad=T(pelny)?sterowaniePodkladem(mapa,{biblioteka:{skrypt:'/mapy/biblioteka/maplibre-gl.js',robotnik:'/mapy/biblioteka/maplibre-gl-worker.js',arkusz:'/mapy/biblioteka/maplibre-gl.css'},dostawca:'/mapy/podklad/openfreemap.json',tryb:stan.podklad??undefined,pamiec,naZmiane:()=>{stan.podklad=null}}):null
   odswiezBarwe=()=>{mapa.ustaw({barwa:stan.barwa});for(const b of gBarwa.children)b.setAttribute('aria-pressed',b.dataset.id===stan.barwa)}
   odswiezBarwe()
 

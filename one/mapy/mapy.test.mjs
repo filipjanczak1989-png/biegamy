@@ -381,21 +381,28 @@ test('ścieżki próbne mają kształt, o którym mówią',()=>{
 
 // ── Podkład online (dogrywka OpenFreeMap) ──
 const DOSTAWCA=JSON.parse(readFileSync(TU+'podklad/openfreemap.json','utf8'))
-test('podkład: własny styl jasny i ciemny sięga tylko do dostawcy kafli, a zgoda mówi prawdę o tym, co on zobaczy',async()=>{
-  const {styl,objasnienie,PALETY,zgodaUlotna}=await import('./podklad.mjs')
-  for(const jasny of [true,false]){
-    const st=styl(DOSTAWCA,jasny),adresy=[...JSON.stringify(st).matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(x=>x[1])
+test('podkład: style Night, Day i Minimal sięgają tylko do dostawcy kafli, a zgoda mówi prawdę o tym, co on zobaczy',async()=>{
+  const {styl,objasnienie,STYLE,WARIANTY,wariantStylu,zgodaUlotna}=await import('./podklad.mjs')
+  assert.deepEqual(WARIANTY.map(x=>x[0]),['prywatna','night','day','minimal'])
+  assert.equal(wariantStylu('minimal',true),'minimal-jasny');assert.equal(wariantStylu('minimal',false),'minimal-ciemny');assert.equal(wariantStylu('night',true),'night')
+  assert.equal(STYLE.night.jasny,false);assert.equal(STYLE.day.jasny,true)
+  for(const wariant of Object.keys(STYLE)){
+    const st=styl(DOSTAWCA,wariant),adresy=[...JSON.stringify(st).matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map(x=>x[1])
     assert.deepEqual([...new Set(adresy)],[DOSTAWCA.host])
     assert.equal(st.sprite,undefined)
-    assert.equal(st.layers[0].paint['background-color'],PALETY[jasny?'jasny':'ciemny'].lad)
-    assert.ok(st.layers.length>=20&&new Set(st.layers.map(x=>x.id)).size===st.layers.length)
+    assert.equal(st.layers[0].paint['background-color'],STYLE[wariant].k.lad)
+    assert.ok(new Set(st.layers.map(x=>x.id)).size===st.layers.length)
+    // Minimal: sama geometria terenu. Bez budynków, ulic lokalnych, ścieżek i nazw ulic.
+    const id=st.layers.map(x=>x.id)
+    if(wariant.startsWith('minimal')){assert.ok(st.layers.length<=10,String(st.layers.length));for(const n of ['budynki','ulice','lokalne','sciezki','dzielnice'])assert.ok(!id.includes(n),n)}
+    else{assert.ok(st.layers.length>=22);for(const n of ['budynki','ulice','sciezki','woda','las'])assert.ok(id.includes(n),n)}
     // Sprawdzian oficjalnym walidatorem stylu, jeśli biblioteka jest zainstalowana (npm ci w one/mapy).
     let waliduj=null
     try{({validateStyleMin:waliduj}=await import('./node_modules/@maplibre/maplibre-gl-style-spec/dist/index.mjs'))}catch{}
     if(waliduj)assert.deepEqual(waliduj(st).map(e=>e.message),[])
   }
   const o=objasnienie(DOSTAWCA),calosc=JSON.stringify(o)
-  for(const t of [DOSTAWCA.host,DOSTAWCA.nazwa,'adres IP','1,5 km','Nie wysyłamy przebiegu trasy','Cofniesz'])assert.ok(calosc.includes(t),t)
+  for(const t of [DOSTAWCA.host,DOSTAWCA.nazwa,'adres IP','1,5 km','kroje pisma','pamięci podręcznej','żadnego pobierania na zapas','Nie wysyłamy przebiegu trasy','Cofniesz'])assert.ok(calosc.includes(t),t)
   assert.equal(zgodaUlotna.czy(),false)
   // Bok kafla, o którym mówi zgoda, zgadza się z geometrią: 40075 km · cos(51°) / 2^14.
   assert.ok(Math.abs(40075.017*Math.cos(51.1*Math.PI/180)/2**DOSTAWCA.maksZoom-DOSTAWCA.bokKaflaKm)<.1)
@@ -423,13 +430,14 @@ test('podkład: serwer demonstratora wpuszcza tylko dostawcę kafli i oddaje z b
   }finally{s.close()}
 })
 test('kolory trasy: każdy stopień odstaje od tła mapy albo od rantu, a mocniejsza wartość odstaje bardziej',async()=>{
-  const {SKALE}=await import('./mapa.mjs').catch(()=>({})),{PALETY}=await import('./podklad.mjs')
+  const {SKALE}=await import('./mapa.mjs').catch(()=>({})),{STYLE}=await import('./podklad.mjs'),PALETY={jasny:STYLE.day.k,ciemny:STYLE.night.k}
   const jasnosc=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b}
   const kontrast=(a,b)=>{const [x,y]=[jasnosc(a),jasnosc(b)].sort((p,q)=>q-p);return (x+.05)/(y+.05)}
   for(const [motyw,rant] of [['jasny','#1b1c20'],['ciemny','#000000']])for(const [co,stopnie] of Object.entries(SKALE[motyw])){
     assert.equal(stopnie.length,5)
     for(const [i,k] of stopnie.entries()){
       assert.ok(Math.max(kontrast(k,PALETY[motyw].lad),kontrast(k,rant))>=3,motyw+' '+co+' '+i)
+      assert.ok(Math.max(kontrast(k,STYLE['minimal-'+motyw].k.lad),kontrast(k,rant))>=3,'minimal '+motyw+' '+co+' '+i)
       if(co!=='nachylenie'&&i)assert.ok(motyw==='jasny'?jasnosc(k)<jasnosc(stopnie[i-1]):jasnosc(k)>jasnosc(stopnie[i-1]),motyw+' '+co+' kolejność '+i)
     }
     // Sąsiednie stopnie da się odróżnić: różnica jasności co najmniej 1,25 raza.
@@ -455,4 +463,15 @@ test('szum GPX: dystans ze śladu rośnie o (szum/krok)², a propozycja poprawki
   // Łatka dla właściciela przebieg.mjs leży obok jako propozycja i dotyka tylko tego jednego pliku.
   const latka=readFileSync(TU+'propozycje/przebieg-dystans-sladu.patch','utf8')
   assert.deepEqual([...latka.matchAll(/^\+\+\+ b\/(.+)$/gm)].map(x=>x[1]),['one/przebieg.mjs'])
+})
+
+test('trasa przeniesiona w inne miejsce zachowuje kształt i długość',async()=>{
+  const {MIEJSCA,przenies}=await import('./trasy-probne.mjs'),p=zbuduj('spokojny-10km',{silnik}).przebieg
+  for(const m of Object.values(MIEJSCA)){
+    const q=przenies(p,m),a=q.probki.filter(x=>x.lat!==undefined),b=p.probki.filter(x=>x.lat!==undefined)
+    let d0=0,d1=0
+    for(let i=1;i<a.length;i++){d0+=odleglosc(b[i-1],b[i]);d1+=odleglosc(a[i-1],a[i])}
+    assert.ok(Math.abs(d1/d0-1)<.002,m.nazwa+' '+d1/d0)
+    assert.ok(odleglosc(a[0],m)<1)
+  }
 })
