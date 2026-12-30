@@ -1,3 +1,5 @@
+> **Odbiór 1.4.5 zakończony.** [Raport AFTER i porównanie](AFTER.md). Poniżej zachowano historyczny stan BEFORE.
+
 # Never Lose a Run II · odbiór przed 1.4.5
 
 **Nie zamykać odbioru synchronizacji ani integralności FIT.** W pięciu wariantach kolizji identyfikatora symulator usunął także cudze zdarzenie. W osobnej próbie cudzy wpis posłużył jako potwierdzenie własnego. Przy braku pierwszego LAP import zmienił jednocześnie godzinę startu i dystans.

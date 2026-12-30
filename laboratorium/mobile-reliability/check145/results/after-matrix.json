@@ -1,0 +1,663 @@
+{
+  "S01": {
+    "case": "scope cancel",
+    "status": "PASS",
+    "observed": {
+      "id": "S01",
+      "own": 1001,
+      "foreign": 1002,
+      "first": [
+        1002
+      ],
+      "final": [
+        1002
+      ],
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S02": {
+    "case": "scope cancel",
+    "status": "PASS",
+    "observed": {
+      "id": "S02",
+      "own": 1001,
+      "foreign": 1002,
+      "first": [
+        1002
+      ],
+      "final": [
+        1002
+      ],
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S03": {
+    "case": "scope revoke",
+    "status": "PASS",
+    "observed": {
+      "id": "S03",
+      "own": 1001,
+      "foreign": 1002,
+      "first": [
+        1002
+      ],
+      "final": [
+        1002
+      ],
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S04": {
+    "case": "scope revoke",
+    "status": "PASS",
+    "observed": {
+      "id": "S04",
+      "own": 1001,
+      "foreign": 1002,
+      "first": [
+        1002
+      ],
+      "final": [
+        1002
+      ],
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S05": {
+    "case": "scope end",
+    "status": "PASS",
+    "observed": {
+      "id": "S05",
+      "own": 1001,
+      "foreign": 1002,
+      "first": [
+        1002
+      ],
+      "final": [
+        1002
+      ],
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S06": {
+    "case": "scope retry",
+    "status": "PASS",
+    "observed": {
+      "id": "S06",
+      "own": 1001,
+      "foreign": 1002,
+      "first": [
+        1002
+      ],
+      "final": [
+        1002
+      ],
+      "http": [
+        "POST",
+        "PUT",
+        "GET",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S07": {
+    "case": "ACK duplicate",
+    "status": "PASS",
+    "observed": {
+      "id": "S07",
+      "before": [
+        0,
+        true,
+        0
+      ],
+      "after": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "S08": {
+    "case": "ACK foreign",
+    "status": "PASS",
+    "observed": {
+      "id": "S08",
+      "before": [
+        0,
+        true,
+        0
+      ],
+      "after": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "S09": {
+    "case": "ACK bad-date",
+    "status": "PASS",
+    "observed": {
+      "id": "S09",
+      "before": [
+        0,
+        true,
+        0
+      ],
+      "after": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "S10": {
+    "case": "ACK client",
+    "status": "PASS",
+    "observed": {
+      "id": "S10",
+      "before": [
+        0,
+        true,
+        0
+      ],
+      "after": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "S11": {
+    "case": "ACK zero",
+    "status": "PASS",
+    "observed": {
+      "id": "S11",
+      "before": [
+        0,
+        true,
+        0
+      ],
+      "after": [
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "S12": {
+    "case": "same day and cancellation",
+    "status": "PASS",
+    "observed": {
+      "id": "S12",
+      "keys": 2,
+      "remaining": [
+        1002
+      ]
+    }
+  },
+  "S13": {
+    "case": "same day labels",
+    "status": "PASS",
+    "observed": {
+      "id": "S13",
+      "labels": [
+        [
+          "2027-01-01T00:00:00",
+          "Spokojny bieg (1 z 2) · BiegaMy",
+          "- Bieg 5km"
+        ],
+        [
+          "2027-01-01T00:00:00",
+          "Spokojny bieg (2 z 2) · BiegaMy",
+          "- Bieg 5km"
+        ]
+      ]
+    }
+  },
+  "S14": {
+    "case": "exact local hour",
+    "status": "FAIL",
+    "observed": {
+      "id": "S14",
+      "http": 400,
+      "starts": []
+    }
+  },
+  "S15": {
+    "case": "cadence",
+    "status": "PASS",
+    "observed": {
+      "id": "S15",
+      "target": "PACE",
+      "description": "Kadencja · Bieg, 3 km: 174 kroków/min\n\n- Bieg 3km 5:00/km Pace Z3 HR"
+    }
+  },
+  "S16": {
+    "case": "lost response x3",
+    "status": "PASS",
+    "observed": {
+      "id": "S16",
+      "ids": [
+        1001,
+        1001,
+        1001,
+        1001
+      ],
+      "count": 1
+    }
+  },
+  "S17": {
+    "case": "delayed reply revoke",
+    "status": "PASS",
+    "observed": {
+      "id": "S17",
+      "responseHeld": true,
+      "early": false,
+      "first": 0,
+      "after": 0,
+      "one": 0,
+      "enabled": false,
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S18": {
+    "case": "delayed reply cancel",
+    "status": "PASS",
+    "observed": {
+      "id": "S18",
+      "responseHeld": true,
+      "early": true,
+      "first": 1,
+      "after": 0,
+      "one": 0,
+      "enabled": true,
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S19": {
+    "case": "delayed reply repeat",
+    "status": "PASS",
+    "observed": {
+      "id": "S19",
+      "responseHeld": true,
+      "early": false,
+      "first": 1,
+      "after": 1,
+      "one": 1,
+      "enabled": true,
+      "http": [
+        "POST"
+      ]
+    }
+  },
+  "S20": {
+    "case": "double zero then restart",
+    "status": "PASS",
+    "observed": {
+      "id": "S20",
+      "acknowledged": false,
+      "before": [
+        1,
+        true,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ]
+    }
+  },
+  "S21": {
+    "case": "double zero then restart",
+    "status": "PASS",
+    "observed": {
+      "id": "S21",
+      "before": [
+        1,
+        true,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ]
+    }
+  },
+  "S22": {
+    "case": "double zero then restart",
+    "status": "PASS",
+    "observed": {
+      "id": "S22",
+      "before": [
+        1,
+        true,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ]
+    }
+  },
+  "S23": {
+    "case": "revoke while accepted request waits for calendar write",
+    "status": "PASS",
+    "observed": {
+      "id": "S23",
+      "enabled": false,
+      "after": 0,
+      "one": 0,
+      "http": [
+        "POST",
+        "PUT",
+        "GET"
+      ]
+    }
+  },
+  "S24": {
+    "case": "foreign calendar event cannot substitute for missing own ACK",
+    "status": "PASS",
+    "observed": {
+      "id": "S24",
+      "before": 0,
+      "after": 1,
+      "foreign": true,
+      "own": 1
+    }
+  },
+  "F00": {
+    "case": "control",
+    "status": "PASS",
+    "observed": {
+      "id": "F00",
+      "label": "control",
+      "sha": "c8c6559e6d64259471d2341d924ed320025dfec6ddeb4bf319d30205d1dd8f9f",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT",
+      "offered": true,
+      "http": 200,
+      "payload": [
+        "lapy",
+        "potwierdzam",
+        "wersja",
+        "zrodlo"
+      ],
+      "laps": 3,
+      "replay": 200,
+      "saved": [
+        3000
+      ]
+    }
+  },
+  "F01": {
+    "case": "missing first",
+    "status": "PASS",
+    "observed": {
+      "id": "F01",
+      "label": "missing first",
+      "sha": "cf3f47b401bcdc8329e0575d88c1f4500647b5a08395cd4db1f3adaf3d75a4cc",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:21:00 (Warszawa) · 2 km · 11:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 60 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 11:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 2 km w 11:00Anuluj zapis FIT",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F02": {
+    "case": "missing middle",
+    "status": "PASS",
+    "observed": {
+      "id": "F02",
+      "label": "missing middle",
+      "sha": "c684b6388943d11e76c454a8cd79daf14d37addcd7d6a735c3c58ec757146747",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 2 km · 17:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 420 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 17:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 2 km w 17:00Anuluj zapis FIT",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F03": {
+    "case": "missing last",
+    "status": "PASS",
+    "observed": {
+      "id": "F03",
+      "label": "missing last",
+      "sha": "712807f2c8bab420432f95a8ce6e31d6a385be28386e5b0b591302cfd8cbffeb",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 2 km · 11:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 60 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 11:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 2 km w 11:00Anuluj zapis FIT",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F04": {
+    "case": "duplicate",
+    "status": "PASS",
+    "observed": {
+      "id": "F04",
+      "label": "duplicate",
+      "sha": "5160c1f676773f24136378341927397d4e19dd3395785a0ee6deb1460f64fd7b",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "Okrążenia nachodzą na siebie lub są w złej kolejności.",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F05": {
+    "case": "lap +500m",
+    "status": "PASS",
+    "observed": {
+      "id": "F05",
+      "label": "lap +500m",
+      "sha": "2413c96cbde4fef8413265e803dce35c404024b284f912fd04f586f83c6e4bf0",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 3,5 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 4:17 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 3,5 km w 17:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 3,5 km w 17:00Anuluj zapis FIT",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F06": {
+    "case": "session +900m",
+    "status": "PASS",
+    "observed": {
+      "id": "F06",
+      "label": "session +900m",
+      "sha": "9e3e8a5115695d1fb1b99a0ef3dfac49d95ab702c736b442364764fdbfdf1bf2",
+      "session": 3900,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 3 km w 17:00, a podsumowanie zegarka 3,9 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3,9 km w 17:00Suma okrążeń, 3 km w 17:00Anuluj zapis FIT",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F07": {
+    "case": "record rollback",
+    "status": "REVIEW",
+    "observed": {
+      "id": "F07",
+      "label": "record rollback",
+      "sha": "0b0aceb7720e8bc53ded8403240c7e50ffb5e7a32b0c4b63b01ee78d7bdea27c",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT",
+      "offered": true,
+      "http": 200,
+      "payload": [
+        "lapy",
+        "potwierdzam",
+        "wersja",
+        "zrodlo"
+      ],
+      "laps": 3,
+      "saved": [
+        3000
+      ]
+    }
+  },
+  "F08": {
+    "case": "session +60s",
+    "status": "PASS",
+    "observed": {
+      "id": "F08",
+      "label": "session +60s",
+      "sha": "779420b4792af84b933581c166259550beb8b21f29d07f9162e9d959ed2c3bc0",
+      "session": 3000,
+      "duration": 1080,
+      "record": 3000,
+      "samples": 903,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 3 km w 17:00, a podsumowanie zegarka 3 km w 18:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 18:00Suma okrążeń, 3 km w 17:00Anuluj zapis FIT",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F09": {
+    "case": "no laps",
+    "status": "PASS",
+    "observed": {
+      "id": "F09",
+      "label": "no laps",
+      "sha": "5490cb462954aca9b1fa86693dc7a677774422e9ff7468128271b84437c6899e",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "Brak sesji z okrążeniami FIT.",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F10": {
+    "case": "bad CRC",
+    "status": "PASS",
+    "observed": {
+      "id": "F10",
+      "label": "bad CRC",
+      "sha": "6d2491f9f12e08d102d642b1048c387ea3eb2cad322217dc247e8bdcfe114147",
+      "fullReaderRejected": true,
+      "preview": "Niezgodna suma kontrolna FIT.",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F11": {
+    "case": "truncated",
+    "status": "PASS",
+    "observed": {
+      "id": "F11",
+      "label": "truncated",
+      "sha": "a0f2ded73a9f56ec97f6447bbffe520de19b4cb0a34b1d01ca7d06411d981329",
+      "fullReaderRejected": true,
+      "preview": "Nieprawidłowy nagłówek FIT.",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F12": {
+    "case": "missing middle records",
+    "status": "REVIEW",
+    "observed": {
+      "id": "F12",
+      "label": "missing middle records",
+      "sha": "0413c1619bdcc42bd9300baba52ddac916e039fe4ba308fd65393ab2e3789d6a",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 604,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT",
+      "offered": true,
+      "http": 200,
+      "payload": [
+        "lapy",
+        "potwierdzam",
+        "wersja",
+        "zrodlo"
+      ],
+      "laps": 3,
+      "saved": [
+        3000
+      ]
+    }
+  },
+  "F13": {
+    "case": "lap overlap",
+    "status": "PASS",
+    "observed": {
+      "id": "F13",
+      "label": "lap overlap",
+      "sha": "9a447fe9307462a4ffd7ee33a5d69b369c11fcce14113211de9387f5bb067edf",
+      "session": 3000,
+      "duration": 1020,
+      "record": 3000,
+      "samples": 903,
+      "preview": "Okrążenia nachodzą na siebie lub są w złej kolejności.",
+      "offered": false,
+      "saved": []
+    }
+  },
+  "F14": {
+    "case": "missing middle no pause",
+    "status": "PASS",
+    "observed": {
+      "id": "F14",
+      "label": "missing middle no pause",
+      "sha": "3a92860001343688d7a96d6dd70fc26c2c1c433d8492abe384eeea7b18898859",
+      "session": 3000,
+      "duration": 900,
+      "record": 3000,
+      "samples": 901,
+      "preview": "10.01.2026, 06:15:00 (Warszawa) · 2 km · 15:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 300 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 15:00, a podsumowanie zegarka 3 km w 15:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 15:00Suma okrążeń, 2 km w 15:00Anuluj zapis FIT",
+      "offered": false,
+      "saved": []
+    }
+  }
+}
