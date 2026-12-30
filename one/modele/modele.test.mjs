@@ -80,6 +80,18 @@ test('kilkanaście minut rozmowy: wątek trzyma ostatnie wypowiedzi i nie rośni
   const q=x.wyslane.filter(q=>JSON.stringify(q).includes('warstwą rozumienia')).at(-1).messages[0].content
   assert.ok(q.includes('wersja h')&&q.includes('wersja n')&&!q.includes('wersja a'));assert.ok(q.split('\n').filter(l=>/^(Człowiek|Wiesław): /.test(l)).length<=GRANICE.tur)
 })
+test('wątek liczy minuty od każdej wypowiedzi: zdanie sprzed dwudziestu minut znika, choć rozmowa trwa',async t=>{
+  const x=await rozmowca(t,'claude-haiku')
+  for(const w of ['pierwsza','druga','trzecia']){await x.pytaj('opowiedz coś o bieganiu wersja '+w);x.zegar.t+=11*60000}
+  const s=JSON.stringify(x.wyslane.filter(q=>JSON.stringify(q).includes('warstwą rozumienia')).at(-1));assert.ok(s.includes('druga')&&!s.includes('pierwsza'))
+})
+test('po bólu w środku rozmowy model wraca do pracy dopiero później i nie widzi ani tego zdania, ani wcześniejszych',async t=>{
+  const x=await rozmowca(t,'claude-haiku')
+  await x.pytaj('opowiedz coś o bieganiu wersja wcześniejsza');await x.pytaj('Boli mnie kolano')
+  const n=x.wyslane.length;assert.equal(n,1)
+  for(let i=0;i<14&&x.wyslane.length===n;i++){await x.pytaj('opowiedz coś o bieganiu wersja '+'abcdefghijklmn'[i]);x.zegar.t+=20000}
+  assert.ok(x.wyslane.length>n,'model w końcu znów jest pytany');assert.doesNotMatch(JSON.stringify(x.wyslane.slice(n)),/kolano|wcześniejsza/)
+})
 test('ból, trudna chwila i prośba o zmianę: model nie jest pytany albo nie ma nic do powiedzenia, a wątek znika',async t=>{
   const x=await rozmowca(t,'claude-haiku',{rozumie:()=>decyzja('znaczenie',{id:'jutro'}),mowi:()=>'Biegnij śmiało.'})
   for(const s of ['Boli mnie w klatce piersiowej','Nie chce mi się żyć']){

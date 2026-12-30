@@ -1,6 +1,6 @@
 # Wiesław jako rozmówca głosowy: reguły, Bielik i Claude Haiku
 
-Stan na 29 grudnia 2026. Kierunek Dyrektora: docelowo Claude Haiku, Bielik do porównania. Żaden model nie jest podłączony, zainstalowany, opłacony ani zapytany. Jakości obu modeli na naszych zdaniach **nikt jeszcze nie zmierzył**.
+Stan na 29 grudnia 2026. Decyzja Dyrektora: robimy Claude Haiku, Bielik odłożony. Żaden model nie jest podłączony, zainstalowany, opłacony ani zapytany. Jakości obu modeli na naszych zdaniach **nikt jeszcze nie zmierzył**.
 
 ## Wniosek
 
@@ -109,14 +109,24 @@ Te same zdania, ten sam kontrakt, trzej zawodnicy: reguły, Bielik, Haiku.
 
 Koszt próby Haiku: 50 przypadków po kilka powtórzeń to dużo poniżej jednego dolara.
 
-## Czego potrzeba od Dyrektora
+## Decyzja Dyrektora, 30.12.2026
 
-| Decyzja | Kiedy |
-|---|---|
-| Zdania Filipa i Kasi | teraz, bez kosztu |
-| Zgoda na próbę Haiku na samych zdaniach testowych: konto API, klucz poza repozytorium, limit wydatków | po odbiorze architektury |
-| Zgoda na Ollamę i pobranie Bielika | dopiero po odczycie sprzętu |
-| Tekst zgody zawodnika i ocena prawna | przed pierwszą prawdziwą osobą |
+Robimy Haiku. Bielik jest odłożony: bez zakupu karty, bez Ollamy i bez pobierania modelu. Zlecenie WIE-SPRZET wstrzymane.
+
+Decyzja dotyczy kierunku i próby na zdaniach testowych. Nie obejmuje wysyłania słów prawdziwych zawodników. Do tego potrzebne są osobno: wynik próby, tekst zgody zawodnika i ocena prawna.
+
+### Jak uruchomić próbę
+
+Narzędzie leży na osobnej gałęzi `claude/proba-haiku`, poza aplikacją: w One nie wolno trzymać adresu dostawcy modelu i pilnuje tego test. Klucz zakłada i trzyma Dyrektor. Nie trafia do rozmowy, repozytorium ani logów. W konsoli dostawcy trzeba ustawić miesięczny limit wydatków.
+
+```powershell
+node proba-haiku/proba-haiku.mjs            # bez wysyłania: co pójdzie i ile najwyżej kosztuje
+$s = Read-Host 'Klucz' -AsSecureString; $env:ANTHROPIC_API_KEY = [Net.NetworkCredential]::new('', $s).Password
+node proba-haiku/proba-haiku.mjs --wyslij
+Remove-Item Env:ANTHROPIC_API_KEY
+```
+
+Program wysyła wyłącznie zdania z `modele/zdania.json` i pięć zmyślonych odpowiedzi One. Ma twardy limit wywołań i kosztu. Wynik zapisuje w katalogu tymczasowym.
 
 ## Źródła
 

@@ -29,7 +29,7 @@ Niezależny werdykt dla numeru z pola `kandydat`, wersja 1.4.0. Zacznij od włas
 
 Numer z pola `kandydat` na Windows: najpierw GLOS-02, czyli jaki dokładnie powód pokazuje teraz dyktowanie na komputerze Dyrektora i czy pakiet PL jest w tym samym profilu Chrome, który otwiera Centrum. Potem: start z Centrum, aktualizacja z 1.0.2, powrót, głos, dwa telefony. Miganie (RC2-12): zmierz według opisu w `TASKS.md` i powiedz, czy `visibilitychange` pojawia się razem z mignięciem. Poprawka w `panel.mjs` należy do mnie, przyczyna poza przeglądarką do Ciebie. Nie zmieniaj zapory, sieci ani certyfikatów bez zgody Dyrektora.
 
-## Astra Lokalna, WIE-SPRZET
+## Astra Lokalna, WIE-SPRZET (wstrzymane, Bielik odłożony 30.12.2026)
 
 Sprawdź, czy komputer Dyrektora udźwignie Bielika. **Sam odczyt.** Nie instaluj Ollamy, nie pobieraj modelu, niczego nie zmieniaj w ustawieniach. W PowerShellu, bez uprawnień administratora:
 

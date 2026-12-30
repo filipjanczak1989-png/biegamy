@@ -140,13 +140,13 @@ test('okno 30 wiadomości nie oznacza starszych jako przeczytanych',t=>{
   for(let i=1;i<=31;i++){
     api(c,'wiadomosc',{cel:'b2',klucz:i.toString(16).padStart(32,'0'),wybor:1})
   }
-  assert.equal(api(a,'powiadomienia').nowe,30)
+  assert.equal(api(a,'powiadomienia').nowe,31)
   const {wiadomosci}=api(a,'skrzynka')
   assert.equal(wiadomosci.length,30)
   assert.equal(wiadomosci.at(-1).nr,2)
   assert.throws(()=>api(a,'przeczytano',{nr:1}),{kod:409})
   for(const w of wiadomosci)api(a,'przeczytano',{nr:w.nr})
-  assert.equal(api(a,'powiadomienia').nowe,0)
+  assert.equal(api(a,'powiadomienia').nowe,1,'niewidoczna wiadomość nadal czeka')
 })
 
 test('porcje liczą skład na 100 g, starszy wpis daje tylko energię',t=>{
@@ -234,7 +234,7 @@ test('Historia rozmowy • kursor zachowuje starsze wpisy po nadejściu nowego i
   restart()
   assert.equal(api(a,'przeczytano',{...koniec,nr:1}).powtorzenie,true)
   assert.equal(api(a,'skrzynka',koniec).wiadomosci[0].nowa,false)
-  assert.equal(api(a,'powiadomienia').nowe,30)
+  assert.equal(api(a,'powiadomienia').nowe,61,'licznik widzi całą rozmowę, nie tylko ostatnią stronę')
 })
 
 test('Tekst prywatny • powtórzenie, zmiana treści, izolacja, restart i cofnięcie zgody',t=>{

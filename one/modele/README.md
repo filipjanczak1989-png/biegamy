@@ -2,7 +2,7 @@
 
 Tu są opisy dostawców i porównanie. Kontrakt, który widzi aplikacja, leży w `czeslaw/rozmowca.mjs`. Decyzja, koszty i sprzęt: `dokumenty/WIESLAW-WARIANTY.md`.
 
-Dziś działa wyłącznie atrapa. Żaden plik w tym katalogu nie woła sieci i nie zna adresu ani klucza.
+Dziś działa wyłącznie atrapa. Żaden plik w tym katalogu nie woła sieci i nie zna adresu ani klucza. Narzędzie do próby Haiku na zdaniach testowych leży poza aplikacją, na gałęzi `claude/proba-haiku`.
 
 ```bash
 node --test one/modele/modele.test.mjs

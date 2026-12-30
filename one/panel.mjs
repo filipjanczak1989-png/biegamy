@@ -410,8 +410,7 @@ async function sciezki(a,datowane){
       nowosc(info.spolecznosc,'Nowe zdarzenia','Społeczność')
       nowosc(info.odpowiedzi,'Nowe odpowiedzi trenera','Wiadomości')
       nowosc(info.podTreningami,'Nowe odpowiedzi trenera pod treningami','Dziennik treningów')
-      // Serwer sprawdza ostatnich trzydzieści, więc od tej liczby mówimy „30+”, a nie udajemy dokładności.
-      nowosc(info.nowe>=30?'30+':info.nowe,'Nieprzeczytane wiadomości','Wiadomości')
+      nowosc(info.nowe>99?'99+':info.nowe,'Nieprzeczytane wiadomości','Wiadomości')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
   await powtorzenia(root)

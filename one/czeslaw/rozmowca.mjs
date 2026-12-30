@@ -13,8 +13,9 @@ export const KONTRAKT=1
 // tur i minut: ile rozmowy pamięta wątek. znakow: ile z jednej wypowiedzi. Czas w milisekundach, po nim odpowiadają reguły.
 export const GRANICE=Object.freeze({tur:16,minut:20,znakow:300,pytanie:160,wypowiedz:900,czasRozumienia:2500,czasWypowiedzi:3500})
 export const DECYZJE=Object.freeze(['znaczenie','przeformuluj','dopytaj','zmiana','cialo','nie-wiem'])
+// Same napisy, a brak to pusty napis: najprostszy schemat, który przyjmie każdy dostawca.
 export const SCHEMAT_ROZUMIENIA=Object.freeze({type:'object',additionalProperties:false,required:['co','id','zdanie'],
-  properties:{co:{type:'string',enum:[...DECYZJE]},id:{type:['string','null'],enum:[...ZNACZENIA.map(z=>z.id),null]},zdanie:{type:['string','null']}}})
+  properties:{co:{type:'string',enum:[...DECYZJE]},id:{type:'string',enum:[...ZNACZENIA.map(z=>z.id),'']},zdanie:{type:'string'}}})
 export const LISTA_ZNACZEN=ZNACZENIA.map(z=>z.id+': '+z.n+' (np. „'+z.p[0]+'”)').join('\n')
 
 const zPolem=(o,...p)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>p.includes(k))

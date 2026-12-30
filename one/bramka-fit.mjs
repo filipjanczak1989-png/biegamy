@@ -72,20 +72,24 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return wynik
     }catch(e){db.exec('ROLLBACK');throw e}
   }
-  // Wyłącznie zaufany adapter hosta. HTTP nie może deklarować pomiaru GPS.
-  function telefon(p,s,dane,{osobny}={}){
+  // Wyłącznie zaufany adapter hosta. HTTP nie może deklarować pomiaru GPS. zanotuj() zapisuje notatkę adaptera w tej samej transakcji.
+  function telefon(p,s,dane,{osobny,zanotuj=()=>{}}={}){
     return transakcja(p,s,(k,m)=>{
       const d=dziennik().otworz(k.org,k.konto)
       d.port('gps','telefon')(dane)
       const w=d.wpisy()[0]
       wymagaj(w.id!=='proba')
+      // Zegar telefonu przestawiony do przodu nie może dodać kilometrów z jutra (NR02-02). Pięć minut to zapas na różnicę zegarów.
+      wymagaj(w.utc+w.czas*1000<=Date.now()+300000)
       const pierwszy=odczyt(k.org,k.konto).find(x=>tenSam(x,w))
       if(pierwszy){
         wymagaj(Object.keys(w).every(x=>w[x]===pierwszy[x]),409)
+        zanotuj()
         return {powtorzenie:true}
       }
       const decyzja=osobnyTrening(m,w,osobny)
       zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...decyzja})
+      zanotuj()
       return {powtorzenie:false}
     })
   }

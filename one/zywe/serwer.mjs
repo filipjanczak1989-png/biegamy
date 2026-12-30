@@ -24,6 +24,7 @@ import {wygaszanie} from '../convergence/wygaszanie.mjs'
 import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
+import {biegZTelefonu} from '../convergence/bieg-z-telefonu.mjs'
 import {nowySekret,totp,wydawcaProbny} from '../convergence/wydawca-probny.mjs'
 import {dokumenty} from '../convergence/dokumenty.mjs'
 
@@ -52,7 +53,7 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   await zrodlo.odswiez()
   const dostawca=dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny})
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
-  const uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
+  const uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,biegZTelefonu:biegZTelefonu(),...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   // Kod z aplikacji liczymy przy każdym pytaniu, bo żyje pół minuty.
   const osobyProbne=()=>trasa(konta.filter(k=>!g.usuniete(k.konto)).map(k=>({...k,kod:totp(k.totp,Date.now())})))
