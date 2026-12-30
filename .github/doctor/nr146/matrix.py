@@ -62,7 +62,7 @@ def build(out,r):
         for key,title in persistent.TITLES.items():
             row=[key,title]+['']*(len(h)-2)
             row[5]='K1 / Cloud III' if key=='XXII-01' else 'K1'
-            log='cold.txt' if key in persistent.COLD else 'scope.json' if key=='XXII-01' else 'rc19/report.json' if after else '../xix/first/report.json'
+            log='cold.txt' if key in persistent.COLD else 'scope.json' if key=='XXII-01' else '../xix/first/report.json' if out==P/'persistent' else 'rc19/report.json'
             specs.append((row,key,log,'Warunkowa · One' if key=='XXII-01' else 'Doctor · restart procesu' if key in persistent.COLD else 'RC XIX · szczegóły'))
     assert len(set(x[0][0] for x in specs))==len(specs)
     result=[]
@@ -71,7 +71,7 @@ def build(out,r):
             source='RC XXI · ONE BUTTON II 37a9e981 · ryzyko integracji'
         if row[0] in rc19.KEYS:
             key=row[0]
-            log='rc19/report.json' if after else 'first/report.json'
+            log='first/report.json' if out in (P/'xix',P/'persistent') else 'rc19/report.json'
             source='RC XIX · Wicedyrektor · powtórka Doctor'
         elif out==P/'xix' and log:
             log='../before/'+log
