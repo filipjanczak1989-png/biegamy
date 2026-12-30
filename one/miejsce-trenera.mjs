@@ -10,7 +10,7 @@ async function podpis({konto,org,rola}){
   return Array.from(new Uint8Array(b),n=>n.toString(16).padStart(2,'0')).join('')
 }
 const lista=z=>z&&typeof z==='object'?{grupa:String(z.grupa??''),strona:Number.isSafeInteger(z.strona)&&z.strona>=0?z.strona:0,od:DATA.test(z.od)?z.od:null,sortuj:String(z.sortuj??'uwaga'),filtr:String(z.filtr??''),
-  uklad:Array.isArray(z.uklad)&&z.uklad.length<=500&&z.uklad.every(numer)?z.uklad:null,osoba:numer(z.osoba)??undefined}:undefined
+  uklad:typeof z.uklad==='string'&&/^[A-Za-z0-9_-]{16}$/.test(z.uklad)?z.uklad:null,osoba:numer(z.osoba)??undefined}:undefined
 export function doZapisu(m,kto,teraz,y=0){
   if(!m||!EKRANY.has(m.typ))return null
   const skad=m.skad&&EKRANY.has(m.skad.typ)?{typ:m.skad.typ,cel:numer(m.skad.cel),od:DATA.test(m.skad.od)?m.skad.od:null,zespol:lista(m.skad.zespol)}:null

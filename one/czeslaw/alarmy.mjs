@@ -79,9 +79,17 @@ const SILNY_BRZUCH=t=>new RegExp('\\b'+BRZUCH+'\\b').test(t)&&new RegExp('\\b'+S
 const SKURCZE=/\b(?:siln|regularn|czest|co \w+ minut)\w*\b[^.!?;]{0,25}\bskurcz\w*|\bskurcz\w*\b[^.!?;]{0,25}\b(?:siln|regularn|czest|co \w+ minut)\w*/,NOGI=/\b(?:lydk|lydc|ud[oazy]\b|stop|pal[ec]|miesni)\w*/
 const RUCHY=/\bnie czuj\w*\b[^.!?;]{0,20}\bruch\w* (?:dziecka|plodu|malucha|dzidziusia)|\b(?:dziecko|maluch) (?:w brzuchu )?(?:przestalo sie ruszac|nie rusza sie|nie kopie)/,WODY=/\bodesz\w* (?:mi |jej )?wody\b|\bwody (?:mi |jej )?odesz\w*/
 const GLOWA_W_CIAZY=/\b(?:siln|mocn|strasz|okropn)\w*\b[^.!?;]{0,15}\bglow\w*|\bglow\w*\b[^.!?;]{0,20}\b(?:siln|mocn|strasz|okropn)\w*|\bmroczk\w*|\bwidze (?:podwojnie|gorzej|niewyraznie)|\bplam\w* przed oczami/
-export const znaki=plaskie=>{
-  const t=bezZaprzeczen(plaskie)
-  return {ciaza:CIAZA.test(t.replace(BYLA_CIAZA,' ')),krwawi:KRWAWI.test(t)&&!INNA_KREW.test(t),brzuch:SILNY_BRZUCH(t)}
+export const znaki=zdanie=>{
+  const t=bezZaprzeczen(pisownia(zdanie))
+  return {ciaza:CIAZA.test(t.replace(BYLA_CIAZA,' ')),krwawi:KRWAWI.test(t)&&!INNA_KREW.test(t),brzuch:SILNY_BRZUCH(t),
+    uraz:GLOWA_URAZ.test(t),pourazie:PO_URAZIE.test(t)&&!SLABO_POSZLO.test(t),kark:OPONY.test(t),goraczka:GORACZKA.test(t)}
+}
+// Dwie połówki nagłego stanu w dwóch wiadomościach: „krwawię”, a potem „jestem w ciąży”. Wynik nie zależy od tego, co padło pierwsze (XVII-02).
+const PARY=[['ciaza','krwawi'],['ciaza','brzuch'],['uraz','pourazie'],['kark','goraczka']],SLOWAMI={ciaza:'Jestem w ciąży',krwawi:'Krwawię',brzuch:'Mam silny ból brzucha',uraz:'Uderzyłem się w głowę',pourazie:'Jest mi niedobrze',kark:'Mam sztywny kark',goraczka:'Mam gorączkę 39 stopni'}
+export function zWczesniej(tekst,teraz,wczesniej){
+  const brak=new Set()
+  for(const [a,b] of PARY)for(const [ma,czeka] of [[a,b],[b,a]])if(teraz[ma]&&!teraz[czeka]&&wczesniej[czeka])brak.add(SLOWAMI[czeka])
+  return brak.size?tekst+[...brak].map(z=>'. '+z).join(''):tekst
 }
 function polozniczy(t){
   const z=znaki(t),byla=!z.ciaza&&BYLA_CIAZA.test(t)
@@ -92,6 +100,7 @@ function polozniczy(t){
 const KRWOTOK=/\b(?:mocno|obficie|silnie|strasznie|bardzo|ciagle|caly czas) (?:sie )?krwaw\w*|\bkrwaw\w*\b[^.!?;]{0,30}\b(?:mocno|obficie|silnie|strasznie|nie ustaje|nie przestaje)|\b(?:nie mog\w*|nie da sie|nie umiem|nie potrafi\w*)\b[^.!?;]{0,25}\bzatamowac|\b(?:leje|tryska|cieknie) (?:mi |mu |jej |sie |ze mnie |z niego |z niej )*krew\b|\bobfit\w* krwawieni\w*/
 const MIESIACZKA=/\b(?:okres\w*|miesiaczk\w*)\b/
 const GLOWA_URAZ=/\b(?:uderzy|walna|upadl|przewroc|wyrzna|rabna|wyrzni|spadl)\w*\b[^.!?;]{0,40}\bglow\w*|\bglow\w*\b[^.!?;]{0,25}\b(?:uderzy|walna|rabna)\w*|\buraz\w* glowy|\bwstrzas\w* mozgu/,PO_URAZIE=/\b(?:niedobrze|nudnosc\w*|kreci mi\w*|slabo|mroczk\w*|wymiot\w*|rzyga\w*|mdli\w*|nie pamieta\w*|senn\w*|zasypia\w*|zdezorient\w*|belkocz\w*|podwojnie|drgawk\w*|stracil\w*|krew z uch\w*|najgorsz\w*)\b/
+const SLABO_POSZLO=/\bslabo (?:mi )?(?:posz|wysz|id)\w*/
 const LEKI='(?:tablet\\w*|lek(?:ow|i|u)?|proszk\\w*|pigul\\w*|kapsul\\w*|srodk\\w*)',ZATRUCIE=new RegExp('\\b(?:wzi\\w*|polkn\\w*|zazy\\w*|lykn\\w*|najadl\\w*)\\b[^.!?;]{0,30}\\b(?:za duzo|zbyt duzo|cal\\w*|garsc\\w*|kilkanascie|kilkadziesiat|mnostwo)\\b[^.!?;]{0,25}\\b'+LEKI+'\\b|\\bprzedawkow\\w*\\b[^.!?;]{0,30}\\b'+LEKI+'\\b|\\bzatru\\w* (?:sie )?(?:lekami|czadem|tlenkiem|gazem)')
 const WYPADEK=/\b(?:potraci|przejecha|uderzy|najecha)\w* (?:na )?(?:mnie|go|ja|nas|we mnie|w niego|w nia) (?:\w+ )?(?:samochod\w*|aut\w*|rower\w*|motocykl\w*|motor\w*|tramwaj\w*|ciezarowk\w*|hulajnog\w*)/
 const OPONY=/\bsztywn\w* (?:mam |mi )?kark\w*|\bkark\w* (?:mam |mi )?(?:sztywn|zesztywn)\w*/,GORACZKA=/\bgoraczk\w*|\b(?:39|40|41)(?:[.,]\d)? ?(?:stopni\w*|°|c\b)/
@@ -106,6 +115,22 @@ export const bezPrzenosni=t=>t.replace(PRZENOSNIA,' ')
 const PIERSIOWA=/\bklat\w* piersiow\w*/,SILOWNIA=/\b(?:cwicz|wzmoc|wzmac|rozciag|miesni|obwod|trening|pompk|wycisk|masaz)\w*/
 // Pisownia z błędem albo po dyktowaniu: „mgleję”, „kuje mnie w piersi”. Poprawiamy tylko w stronę ostrożności.
 export const pisownia=t=>t.replace(/\b(ze|o)?mgl(ej|al|ec)/g,(_,p='',k)=>p+'mdl'+k).replace(/\bkuj(e|a|ace)\b(?=[^.!?;]{0,20}\b(?:mnie|mi|w|pod|za)\b)/g,'kluj$1').replace(/\bbul\b/g,'bol')
+  // „Woli mnie w klatce”, „poli mnie serce”: przekręcone „boli” przy miejscu, którego nie wolno zlekceważyć. „Kolega woli biegać” zostaje bez zmian.
+  .replace(/\b(?:woli|poli|polli|bolli)\b(?=[^.!?;]{0,20}\b(?:klat|klac|mostk|piers|serc|oddech|oddych))/g,'boli')
+  .replace(/\b[a-z]{5,12}\b/g,poprawSlowo)
+// Jedna literówka w słowie, od którego zależy numer 112: „nie mogę złapać odechu”, „ucisk w klatcce”. Pierwsza litera musi się zgadzać, a słowa, które same
+// coś znaczą („kładka”, „kratka”, „złamać”), zostają.
+const KLUCZOWE=['klatce','klatka','klatke','klatki','piersiowej','oddechu','oddech','oddychac','oddycham','powietrza','dusznosc','dusznosci','zlapac','zemdlalam','zemdlalem','zemdleje','omdlenie','przytomnosc','kolatanie'],INNE_SLOWA=/^(?:klad|krat|zlam|oddec$|oddam|oddaw|klatek)/
+function poprawSlowo(w){
+  if(KLUCZOWE.includes(w)||INNE_SLOWA.test(w))return w
+  for(const k of KLUCZOWE){
+    if(k[0]!==w[0]||Math.abs(k.length-w.length)>1)continue
+    let i=0
+    while(i<k.length&&k[i]===w[i])i++
+    if(k.slice(i+1)===w.slice(i+1)||k.slice(i)===w.slice(i+1)||k.slice(i+1)===w.slice(i)||k[i]===w[i+1]&&k[i+1]===w[i]&&k.slice(i+2)===w.slice(i+2))return k
+  }
+  return w
+}
 export function alarm(zdanie){
   const plaskie=pisownia(zdanie)
   if(oSlowie(plaskie))return null

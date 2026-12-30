@@ -21,8 +21,13 @@ export function podzial(p){
   const lapy=p.okrazenia.filter(x=>x.do-x.od>=PROGI.najkrotsze)
   if(lapy.some(x=>x.zKroku&&x.przerwa)&&lapy.some(x=>x.zKroku&&!x.przerwa))return zloz(p,lapy.map(x=>({od:x.od,do:x.do,praca:!x.przerwa})),'kroki zegarka')
   if(lapy.length>=5&&lapy.some(x=>x.rodzaj==='ręczne')&&p.metry){
-    const v=lapy.map(x=>{const m=miary(p,x.od,x.do);return m.metry/m.czas}),g=dwieGrupy(v)
-    if(g&&g.szybko/g.wolno>=PROGI.roznica&&v.filter(x=>x>=g.prog).length>=2)return zloz(p,lapy.map((x,i)=>({od:x.od,do:x.do,praca:v[i]>=g.prog})),'okrążenia')
+    const v=lapy.map(x=>{const m=miary(p,x.od,x.do);return m.metry/m.czas})
+    // Przy przerwach w staniu drugą grupą było samo stanie, więc rozgrzewka i schłodzenie wchodziły do powtórzeń (Cloud II, 7b8c3dae: 7 zamiast 5).
+    // Najpierw dzielimy okrążenia przebiegnięte. Dopiero gdy same się nie dzielą, liczą się też postoje.
+    const dzieli=l=>{const g=l.length>1?dwieGrupy(l):null;return g&&g.szybko/g.wolno>=PROGI.roznica&&l.filter(x=>x>=g.prog).length>=2?g:null},g=dzieli(v.filter(x=>x>.8))??dzieli(v)
+    // Szybsze okrążenia jedno po drugim, bez ani jednej przerwy, to nie powtórzenia: tak wyglądał bieg z małą różnicą temp razem z przerwami.
+    const szybkie=g?v.flatMap((x,i)=>x>=g.prog?[i]:[]):[]
+    if(szybkie.some((x,i)=>i&&x-szybkie[i-1]>1))return zloz(p,lapy.map((x,i)=>({od:x.od,do:x.do,praca:v[i]>=g.prog})),'okrążenia')
   }
   return p.metry?zTempa(p):null
 }

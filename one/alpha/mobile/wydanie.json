@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.4",
-  "sequence": 21,
+  "version": "1.4.5",
+  "sequence": 22,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Usunięcie treningu z zegarka jest potwierdzane dopiero wtedy, gdy naprawdę zniknął z kalendarza.",
-    "Po poważnym objawie Wiesław wstrzymuje trening także po ponownym uruchomieniu serwera.",
-    "Zapytaj „400 metrów w tempie 4:30/km”, a Wiesław policzy czas odcinka.",
-    "Zgłoszenie bólu pojawia się u trenera samo, bez odświeżania.",
-    "Po odświeżeniu strony trener wraca do tej samej osoby i tygodnia."
+    "Po poważnym objawie trening wraca dopiero, gdy świadomie potwierdzisz, że sprawa jest wyjaśniona.",
+    "Usunięcie rozmowy z Wiesławem nie zdejmuje ochrony po objawie.",
+    "Odwołanie treningu nie rusza cudzych wpisów w kalendarzu zegarka.",
+    "Gdy liczby w pliku FIT się nie zgadzają, wybierasz, który dystans zapisać.",
+    "Wiesław liczy też w milach, okrążeniach i kilometrach na godzinę."
   ]
 }

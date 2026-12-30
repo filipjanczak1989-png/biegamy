@@ -274,7 +274,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       zmien(konto,pol.od,{ostatnio:teraz,nastepna:teraz+CO_ILE,odmowa:null,blad:null})
       return 'gotowe'
     }
-    const naZegarek=wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo})
+    const naZegarek=wysylkaPlanu({klient:u.klient,db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo})
     // Jedna synchronizacja naraz. Druga prośba o tę samą osobę dołącza do trwającej. Plan ma własną pozycję w tej samej kolejce.
     const praca=new Map()
     let kolej=Promise.resolve()
@@ -297,7 +297,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       for(const o of db.prepare('SELECT * FROM intervals_odwolania WHERE nastepna<=? ORDER BY nr').all(teraz)){
         const zeton=kasa.otworz(o.zeton,'odwolanie')
         if(zeton&&o.plan){
-          const r=await usunIPotwierdz({zapytaj,zJson,api:u.adresy.api,konto:null,zeton,numery:JSON.parse(o.plan),od:dzien(teraz)})
+          const r=await usunIPotwierdz({zapytaj,zJson,api:u.adresy.api,konto:null,zeton,klient:u.klient,wpisy:JSON.parse(o.plan),od:dzien(teraz)})
           if(koniec.signal.aborted)return
           if(r.czysto||[401,403].includes(r.status)||o.od<=teraz-ODWOLANIE_DNI*DOBA)db.prepare('UPDATE intervals_odwolania SET plan=NULL WHERE nr=?').run(o.nr)
           else{

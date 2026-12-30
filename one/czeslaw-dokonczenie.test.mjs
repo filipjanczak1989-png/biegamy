@@ -16,7 +16,7 @@ async function pokoj(t,o={}){
   const czekajace=async()=>(await s.ok('czeslawPropozycje',{},ania)).propozycje
   // Każda rozmowa zaczyna bez pamięci i bez propozycji z poprzedniej.
   const rozmowa=async(...l)=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ania)
     for(const {id} of await czekajace())await s.ok('czeslawOdrzuc',{id},ania)
     let o
     for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',...OKNO},ania)

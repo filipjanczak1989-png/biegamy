@@ -1,4 +1,4 @@
-import {bezPomiarow,czyProbka,podsumujFit,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
+import {bezPomiarow,calyZapis,rozbieznosc,czyProbka,podsumujFit,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {czas} from './widok-planu.mjs'
 import {km} from './wartosci-treningu.mjs'
@@ -234,11 +234,12 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     const format=/\.(fit|gpx|tcx)$/i.exec(f.name)?.[1].toLowerCase(),znak=format?.toUpperCase()
     if(!format||f.size>limitPliku){panel.textContent='Wybierz plik .fit, .tcx albo .gpx do 4 MiB.';return}
     panel.textContent='Sprawdzam ślad…'
-    let lapy,w,wersja
+    let lapy,w,wersja,roznica=null,drugi=null,slad={}
     try{
       const bajty=new Uint8Array(await f.arrayBuffer())
-      lapy=format==='fit'?bezPomiarow(czytajFit(bajty)):format==='tcx'?czytajTcx(bajty):czytajGpx(bajty)
+      lapy=format==='fit'?bezPomiarow(czytajFit(bajty,slad)):format==='tcx'?czytajTcx(bajty):czytajGpx(bajty)
       w=format==='fit'?podsumujFit(lapy):podsumujGpx(lapy)
+      if(format==='fit')roznica=rozbieznosc(lapy,slad)
     }catch(e){if(nr===proba)panel.textContent=e.message;return}
     try{wersja=(await api('porownaj')).wersja}
     catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Wybierz plik ponownie po połączeniu.';return}
@@ -247,11 +248,12 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     el(panel,'p','Źródło · plik '+znak+' · średnie tempo '+czas(Math.round((w.ruch||w.czas)*1000/w.metry))+' min/km. To jeszcze nie jest w dzienniku.')
     if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
     const wynik=el(panel,'div')
-    const zapisz=async osobny=>{
+    const zapisz=async(osobny,wersjaPliku=null)=>{
       if(proba!==nr)return
+      if(wersjaPliku){lapy=wersjaPliku;w=podsumujFit(lapy)}
       plik.disabled=true
       try{
-        const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{})})
+        const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(drugi?{wPlikuCm:drugi}:{})})
         panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
         await poZapisie()
@@ -261,7 +263,13 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
       }finally{plik.disabled=false}
     }
-    przycisk(panel,'Potwierdzam zapis '+znak+' do dziennika',()=>zapisz(false))
+    if(roznica){
+      // Nie zgadujemy, który dystans jest prawdziwy. Człowiek widzi oba i wybiera, a w dzienniku zostaje ślad po różnicy.
+      const opis=x=>km(x.cm/100)+' w '+czas(Math.round(x.ms/1000)),{okrazenia,calosci}=roznica,oryginal=lapy
+      el(panel,'p','Liczby w tym pliku się nie zgadzają. Okrążenia dają '+opis(okrazenia)+', a podsumowanie zegarka '+calosci.map(opis).join(' albo ')+'. Co ma trafić do dziennika?')
+      for(const c of calosci)przycisk(panel,'Cały bieg, '+opis(c),()=>{drugi=okrazenia.cm===c.cm?null:okrazenia.cm;return zapisz(false,calyZapis(c,slad))})
+      przycisk(panel,'Suma okrążeń, '+opis(okrazenia),()=>{const inna=calosci.find(c=>c.cm!==okrazenia.cm);drugi=inna?.cm??null;return zapisz(false,oryginal)})
+    }else przycisk(panel,'Potwierdzam zapis '+znak+' do dziennika',()=>zapisz(false))
     przycisk(panel,'Anuluj zapis '+znak,()=>{nr++;plik.value='';panel.replaceChildren()})
   }
 }

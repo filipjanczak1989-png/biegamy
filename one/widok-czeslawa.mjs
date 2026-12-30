@@ -21,7 +21,7 @@ const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','pi
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
 // Bez odpowiedzi serwera okno nie wie, o czym było pytanie. Kto pisał o objawie, ma zobaczyć numer, a nie sam błąd.
 const GDY_ZLE='Jeśli dzieje się coś złego ze zdrowiem, nie czekaj na mnie: zadzwoń pod 112. Gdy jest Ci bardzo ciężko: 800 70 2222, całą dobę.'
-const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
+const BLEDY={'423':'Trening jest teraz wstrzymany, więc nic nie zapisuję. Gdy sprawa będzie wyjaśniona, poproś o zmianę jeszcze raz.','400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 // Tylko w pamięci otwartej karty: po restarcie serwera Wiesław nie wraca do zaleceń, o których wstrzymaniu już wiadomo (WIE-02).
 let czuwanie=null
@@ -207,6 +207,40 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     return d
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
+  // Otwarta sprawa zdrowotna. Zdanie w rozmowie jej nie zamyka: człowiek wybiera pełne zdanie i potwierdza je drugim dotknięciem.
+  // Numer sprawy pochodzi z serwera. Gdy na innym urządzeniu doszło coś nowego, stare potwierdzenie niczego nie zamknie.
+  const sprawa=el(czat,'section','','cz-sprawa')
+  sprawa.setAttribute('aria-label','Sprawa zdrowotna')
+  rozmowa.after(sprawa)
+  const pokazSprawe=(w,pokaz=false)=>{
+    sprawa.replaceChildren()
+    sprawa.hidden=!w
+    // Dopóki trening jest wstrzymany, obok rozmowy nie ma zachęt do planu. Także po odświeżeniu strony.
+    okno.toggleAttribute('data-wstrzymany',!!w?.blokada)
+    if(!w)return
+    if(!pokaz){przycisk(sprawa,w.przycisk,()=>{pokazSprawe(w,true)});return}
+    el(sprawa,'p',w.pytanie)
+    const zamknij=o=>async()=>{
+      let r
+      try{r=await api('czeslawWyjasnij',{nr:w.nr,powod:o.powod,potwierdzam:true})}catch(e){
+        if(e.message!=='409')throw e
+        pokazSprawe((await api('czeslawStart',{miejsce:m})).wyjasnienie??null)
+        return 'Od tamtej pory coś się zmieniło. Sprawdź jeszcze raz.'
+      }
+      if(r.zamkniete)czuwanie=null
+      dymek('czeslaw',r.tresc,'brak',{zdrowie:true})
+      pokazSprawe(r.wyjasnienie)
+      return r.zamkniete?'Potwierdzone.':'Nie zapisałem.'
+    }
+    for(const o of w.opcje)przycisk(sprawa,o.tekst,()=>{
+      sprawa.replaceChildren()
+      el(sprawa,'p','Potwierdzasz: „'+o.tekst+'”')
+      przycisk(sprawa,'Tak, potwierdzam',zamknij(o),'glowny')
+      przycisk(sprawa,'Wróć',()=>{pokazSprawe(w,true)})
+    })
+    przycisk(sprawa,'Jeszcze nie',()=>{pokazSprawe(w);return 'Trening dalej czeka.'})
+  }
+  pokazSprawe(start.wyjasnienie??null)
   // Po zgubionej odpowiedzi nie wiadomo, czy powstała propozycja: następna udana odpowiedź odświeża listę.
   let zgubiona=false,lektorOne
   const pytaj=async tekst=>{
@@ -217,7 +251,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     stan('czeka','Analizuję…')
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba,...(czuwanie&&!osoba.cel?{ostroznosc:czuwanie}:{})})
-      if(!osoba.cel)czuwanie=w.ostroznosc??null
+      if(!osoba.cel){czuwanie=w.ostroznosc??null;pokazSprawe(w.wyjasnienie??null);if(w.wyjasnienie?.blokada)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)}
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
@@ -313,6 +347,19 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     if(obok)el(czekajace,'p','Na decyzję czekają też propozycje o innych zawodnikach · '+obok+'. Zobaczysz je w rozmowie o zespole.','sub')
   }
   pokazPropozycje(start.propozycje)
+  // Powrót do karty: sprawa mogła powstać albo zostać wyjaśniona na innym urządzeniu. Otwartego właśnie potwierdzenia nie zamykamy.
+  if(!cel){
+    const sprawdz=async()=>{
+      if(!okno.isConnected)return document.removeEventListener('visibilitychange',sprawdz)
+      if(document.hidden||sprawa.querySelector('p'))return
+      try{
+        const w=await api('czeslawStart',{miejsce:m})
+        if(!okno.isConnected||sprawa.querySelector('p'))return
+        pokazSprawe(w.wyjasnienie??null);pokazPropozycje(w.propozycje)
+      }catch{}
+    }
+    document.addEventListener('visibilitychange',sprawdz)
+  }
   // Podpowiedzi: to, co Wiesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.
   // Przyjęcie niczego nie zapisuje w One: zadaje pytanie albo wskazuje miejsce, w którym człowiek zrobi to sam.
   if(!cel&&['asystent','trener'].includes(start.osobowosc)){
@@ -358,11 +405,22 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const stopka=el(czat,'div','','cz-stopka')
   if(start.pamiec){
     el(stopka,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
+    const reszta=el(stopka,'div','','cz-reszta')
+    reszta.hidden=true
     przycisk(stopka,'Usuń tę rozmowę',async()=>{
-      czuwanie=null
-      await api('czeslawZapomnij',{potwierdzam:true})
+      const w=await api('czeslawZapomnij',{potwierdzam:true})
       rozmowa.replaceChildren()
-      return 'Rozmowa usunięta.'
+      reszta.replaceChildren()
+      reszta.hidden=!w.ostroznosc
+      if(!w.ostroznosc){czuwanie=null;return 'Rozmowa usunięta.'}
+      el(reszta,'p','Rozmowy już nie ma. Zostaje krótki zapis bez jej treści: data i to, że trening ma poczekać. Zniknie sam po 30 dniach albo wcześniej, gdy dotkniesz „To już wyjaśnione”.','sub')
+      przycisk(reszta,'Usuń także ten zapis',()=>{
+        reszta.replaceChildren()
+        el(reszta,'p','Zapomnę, że coś Ci dolegało, i znowu będę podawać treningi. Jeśli to nadal trwa, nie biegnij. Przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112. Gdy jest Ci ciężko: 800 70 2222, całą dobę.','sub')
+        przycisk(reszta,'Usuń zapis',async()=>{await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true});czuwanie=null;pokazSprawe(null);reszta.replaceChildren();reszta.hidden=true;return 'Zapis usunięty.'})
+        przycisk(reszta,'Zostaw',()=>{reszta.replaceChildren();reszta.hidden=true;return 'Zapis zostaje.'})
+      })
+      return 'Rozmowa usunięta. Trening nadal poczeka.'
     })
   }else el(stopka,'p','Tej rozmowy nie zapisuję.','sub')
   // Postać kosztuje komputer trochę pracy, więc o tym, czy się rusza, decyduje osoba, osobno na każdym urządzeniu.

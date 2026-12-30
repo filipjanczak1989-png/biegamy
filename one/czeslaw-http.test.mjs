@@ -24,8 +24,8 @@ async function uklad(t){
 test('okno rozmowy: start zależy od roli i miejsca, a rozmowa z kalendarza, treningu, profilu i panelu trenera odpowiada z danych pytającego',async t=>{
   const {x,s,ania}=await uklad(t)
   const start=await s.ok('czeslawStart',{miejsce:'ogolne'},ania)
-  assert.deepEqual(Object.keys(start).sort(),['historia','miejsce','odprawa','osobowosc','pamiec','podpowiedzi','powitanie','propozycje'])
-  assert.deepEqual([start.osobowosc,start.pamiec,start.historia,start.propozycje],['asystent',true,[],[]])
+  assert.deepEqual(Object.keys(start).sort(),['historia','miejsce','odprawa','osobowosc','pamiec','podpowiedzi','powitanie','propozycje','wyjasnienie'])
+  assert.deepEqual([start.osobowosc,start.pamiec,start.historia,start.propozycje,start.wyjasnienie],['asystent',true,[],[],null])
   // Każda podpowiedź z każdego miejsca ma odpowiedź lokalną: okno nigdy nie proponuje pytania, na które Wiesław nie umie odpowiedzieć.
   for(const [sesja,miejsca] of [[ania,['ogolne','kalendarz','trening','profil']],[await x.wejdz('piotr','trener'),['ogolne','panel']],[await s.zaloguj('ewa','bm','wlasciciel'),['ogolne']]])for(const miejsce of miejsca){
     const p=await s.ok('czeslawStart',{miejsce},sesja)
@@ -63,7 +63,7 @@ test('polecenia: ścisłe pola, nieznane miejsce i brak sesji są odrzucane; nie
   const {s,ania}=await uklad(t)
   for(const [typ,q] of [['czeslawStart',{}],['czeslawStart',{miejsce:'kuchnia'}],['czeslawStart',{miejsce:'ogolne',osobowosc:'trener'}],['czeslaw',{tekst:'Kiedy mam start?'}],
     ['czeslaw',{tekst:'Kiedy mam start?',miejsce:'ogolne',osobowosc:'trener'}],['czeslaw',{tekst:'',miejsce:'ogolne'}],['czeslaw',{tekst:'x'.repeat(1001),miejsce:'ogolne'}],['czeslaw',{tekst:7,miejsce:'ogolne'}],
-    ['czeslawHistoria',{konto:'ela'}],['czeslawPropozycje',{konto:'ela'}],['czeslawZapomnij',{}],['czeslawZapomnij',{potwierdzam:'tak'}],['czeslawZatwierdz',{}],['czeslawOdrzuc',{id:NR(1),konto:'ela'}],
+    ['czeslawHistoria',{konto:'ela'}],['czeslawPropozycje',{konto:'ela'}],['czeslawZapomnij',{}],['czeslawZapomnij',{potwierdzam:'tak'}],['czeslawZapomnij',{ostroznosc:true}],['czeslawZapomnij',{potwierdzam:true,ostroznosc:'tak'}],['czeslawZatwierdz',{}],['czeslawOdrzuc',{id:NR(1),konto:'ela'}],
     ['czeslawZaproponuj',{narzedzie:'dodaj-start'}],['czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'X',dzien:'2027-05-01',metry:5000,konto:'ela'}}]])
     assert.equal((await s.post(typ,q,ania)).s,400,typ+' '+JSON.stringify(q).slice(0,80))
   // Narzędzia spoza listy nie ma: Wiesław nie zaproponuje niczego, czego nie opisano w czeslaw/narzedzia.mjs.
@@ -119,7 +119,7 @@ test('pamięć przez HTTP: rozmowa wraca po restarcie, znika na żądanie i po o
   // Usunięcie na żądanie: znika z odpowiedzi, z tabeli i z bajtów pliku (także dziennika WAL).
   const wPliku=co=>readdirSync(dirname(s.pliki.klub)).filter(n=>n.startsWith(basename(s.pliki.klub))&&readFileSync(join(dirname(s.pliki.klub),n)).toString('latin1').includes(co))
   assert.deepEqual(wPliku('PYTANIE-PIERWSZE'),[basename(s.pliki.klub)],'kontrola dodatnia: przed usunięciem treść jest w pliku')
-  await s.ok('czeslawZapomnij',{potwierdzam:true},a)
+  assert.deepEqual(await s.ok('czeslawZapomnij',{potwierdzam:true},a),{usunieto:2})
   assert.deepEqual((await s.ok('czeslawHistoria',{},a)).wpisy,[])
   const wBazie=()=>{const db=new DatabaseSync(s.pliki.klub,{readOnly:true});try{return db.prepare('SELECT tekst FROM czeslaw_rozmowy').all().map(w=>w.tekst)}finally{db.close()}}
   assert.deepEqual(wBazie(),[])

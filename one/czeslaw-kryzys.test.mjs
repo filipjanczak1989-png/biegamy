@@ -101,7 +101,7 @@ test('następna wiadomość po takich słowach nie dostaje pogawędki ani „teg
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,OKNO={miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true}
   const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
   const rozmowa=async(sesja,...l)=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},sesja)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},sesja)
     let o
     for(const tekst of l)o=await s.ok('czeslaw',{tekst,...OKNO},sesja)
     return o

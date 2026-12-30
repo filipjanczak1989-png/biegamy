@@ -369,12 +369,22 @@ const lista=[
   // SOLID FOUNDATION: układ list, osoba po numerze, zgoda w trakcie odpowiedzi, miejsce i spóźnione wykonanie.
   ["uklad.mjs","[...(uklad??[]),...osoby.filter(a=>!znane.has(a.id)).map(a=>a.id)]","osoby.map(a=>a.id)",'rc15-trener.test.mjs'],
   ["uklad.mjs","flatMap(id=>obecne.get(id)??[])","map(id=>obecne.get(id)??{id})",'rc15-trener.test.mjs'],
-  ["platforma.mjs","const a=wskazana??wiersze[0]\n","const a=wiersze[0]\n",'rc15-trener.test.mjs'],
+  ["platforma.mjs","const a=wskazana??wiersze[0],","const a=wiersze[0],",'rc15-trener.test.mjs'],
   ["czeslaw-most.mjs","if(o==='trener')await osobowosc(u);return w","return w",'rc15-trener.test.mjs'],
   ["czeslaw/lokalne.mjs","const dzis=new Set(p.planDzis.map(a=>a.id)).size\n    return (dzis?","const dzis=p.planDzis.length\n    return (dzis?",'rc15-trener.test.mjs'],
   ["miejsce-trenera.mjs","p&&p.kto===kto&&","p&&",'rc15-trener.test.mjs'],
   ["miejsce-trenera.mjs","&&teraz-p.czas<WAZNE","",'rc15-trener.test.mjs'],
-  ["wykonanie.mjs","...(podobny(j)?{podobny:true}:{}),","",'rc15-trener.test.mjs']
+  ["wykonanie.mjs","...(podobny(j)?{podobny:true}:{}),","",'rc15-trener.test.mjs'],
+  // Astra III, 60ff09c6: plik FIT bez części okrążeń. XV-05: kolejność listy należy do trenera.
+  ["lapy.mjs",">=Math.max(prog,Math.max(a,b)/100)",">0",'fit-calosc.test.mjs'],
+  ["lapy.mjs","&&slad.sesjaMs<=172800000?slad.sesjaMs:odLapu","&&false?slad.sesjaMs:odLapu",'fit-calosc.test.mjs'],
+  ["bramka-fit.mjs","...(wPlikuCm!==undefined&&wPlikuCm!==cm?{wPlikuCm}:{})","...({})",'fit-calosc.test.mjs'],
+  ["lapy.mjs","||inaczej(a.ms,b.ms,30000)","",'fit-calosc.test.mjs'],
+  ["lapy.mjs","slad.startS<=lapy[0][0]?","true?",'fit-calosc.test.mjs'],
+  ["interwaly.mjs","dzieli(v.filter(x=>x>.8))??dzieli(v)","dzieli(v)",'przebieg.test.mjs'],
+  ["interwaly.mjs","szybkie.some((x,i)=>i&&x-szybkie[i-1]>1)","g",'przebieg.test.mjs'],
+  ["uklad.mjs","Math.abs(teraz-w.czas)<WAZNE","true",'rc15-trener.test.mjs'],
+  ["platforma.mjs","zapamietajUklad('pulpit/'+o.id+'/'+s.konto,","zapamietajUklad('pulpit/'+o.id,",'rc15-trener.test.mjs'],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:

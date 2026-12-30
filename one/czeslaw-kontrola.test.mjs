@@ -23,7 +23,7 @@ test('każdy objaw z listy zatrzymuje trening, a po alarmie żadne zdanie go nie
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}})
   await x.s.ok('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Interwały',metry:12000,wersja:0},await x.wejdz('piotr','trener'))
   let ania=await x.wejdz('ania')
-  const pytaj=tekst=>x.s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one'},ania),odNowa=()=>x.s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+  const pytaj=tekst=>x.s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one'},ania),odNowa=()=>x.s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ania)
   assert.match((await pytaj('co mam dziś w planie?')).tresc,TRENING,'kontrola dodatnia')
   for(const z of OBJAWY){
     await odNowa()

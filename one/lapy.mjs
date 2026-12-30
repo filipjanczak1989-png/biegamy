@@ -21,7 +21,9 @@ export function crc(b){
   }
   return x
 }
-export function czytajFit(b){
+// slad: dystans i czas całego biegu, które zegarek podał obok okrążeń (podsumowanie sesji i ostatni punkt zapisu). Uszkodzony plik może stracić okrążenie,
+// a wtedy suma okrążeń jest za mała, choć w tym samym pliku stoi pełny dystans.
+export function czytajFit(b,slad={}){
   sprawdz(b instanceof Uint8Array&&b.length>=14&&b.length<=limitPliku,'Plik FIT musi mieć od 14 bajtów do 4 MiB.')
   const v=new DataView(b.buffer,b.byteOffset,b.byteLength)
   let i=b[0]
@@ -62,6 +64,8 @@ export function czytajFit(b){
         const x=n===4?v.getUint32(i,le):n===2?v.getUint16(i,le):b[i]
         w[nr]=x===2**(8*n)-1?null:x
       }
+      const obok=n===4&&t===134&&(numer===18&&nr===9?'sesjaCm':numer===18&&nr===7?'sesjaMs':numer===18&&nr===8?'ruchMs':numer===18&&nr===2?'startS':numer===20&&nr===5?'zapisCm':null)
+      if(obok){const x=v.getUint32(i,le);if(x!==2**32-1)slad[obok]=Math.max(slad[obok]??0,x)}
       i+=n
     }
     if(numer===0){sprawdz(!aktywnosc&&w[0]===4);aktywnosc=true}
@@ -286,6 +290,24 @@ export function czytajTcx(b){
   return czytajGpx(gpx)
 }
 
+// Ten sam bieg według różnych miejsc pliku: suma okrążeń, podsumowanie sesji i ostatni punkt zapisu. Różnica od 50 m i 1 procentu albo od 30 s i 1 procentu
+// jest za duża na zaokrąglenia. null: wszystko się zgadza albo zegarek nie podał całości.
+const inaczej=(a,b,prog)=>Math.abs(a-b)>=Math.max(prog,Math.max(a,b)/100)
+export function rozbieznosc(lapy,slad){
+  const suma=lapy.reduce((a,w)=>a+(w[3]??0),0),odLapu=(lapy.at(-1)[0]-lapy[0][0])*1000+lapy.at(-1)[1],start=slad.startS>0&&slad.startS<=lapy[0][0]?slad.startS:lapy[0][0]
+  const ms=slad.sesjaMs>0&&slad.sesjaMs<=172800000?slad.sesjaMs:odLapu,inny=(a,b)=>inaczej(a.cm,b.cm,5000)||inaczej(a.ms,b.ms,30000)
+  const okrazenia={cm:suma,ms:odLapu},calosci=[]
+  for(const cm of [slad.sesjaCm,slad.zapisCm].map((x,i)=>x>0&&x<=1e9?x:i?null:suma)){
+    if(cm===null)continue
+    const c={cm,ms,start}
+    if(inny(c,okrazenia)&&calosci.every(x=>inny(c,x)))calosci.push(c)
+  }
+  return calosci.length?{okrazenia,calosci}:null
+}
+// Cały bieg jako jeden odcinek: początek, dystans i czas z podsumowania zegarka, bez podziału na okrążenia, które się z nim nie zgadzają.
+export function calyZapis({cm,ms,start},slad){
+  return [[start,ms,slad.ruchMs>0&&slad.ruchMs<=ms?slad.ruchMs:null,cm,null,null,null,null,null]]
+}
 // Bieg z pliku FIT bez planu. Tętno, moc i kadencja nie wychodzą z przeglądarki, więc serwer ich nie przyjmie. Czas w ruchu zna stoper zegarka.
 export const bezPomiarow=lapy=>lapy.map(w=>[...w.slice(0,4),null,null,null,null,null])
 export function podsumujFit(lapy){

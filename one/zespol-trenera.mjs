@@ -5,7 +5,7 @@ import {obciazenie} from './forma.mjs'
 import {planPunkty} from './nauka-okresow.mjs'
 import {CZESC,grupaPlanu} from './rodzaje.mjs'
 import {dzienW} from './dzien-polski.mjs'
-import {dobryUklad,stronaUkladu} from './uklad.mjs'
+import {dobryUklad,stronaUkladu,wezUklad,zapamietajUklad} from './uklad.mjs'
 
 // Codzienna praca trenera z grupą: kto czeka na odpowiedź, komu kończy się plan, gdzie brakuje danych. Do tego grupy, notatki i bloki sezonu.
 // Każda liczba pochodzi z tej samej strony dziennika, którą trener widzi przy zawodniku, w granicach jego zgód.
@@ -255,11 +255,11 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   async function kalendarzZespolu(p,s,q){
     const k=trener(p,s),{od,dni,grupa=null,strona=0,uklad=null,...reszta}=q??{}
     wymagaj(klucze(reszta)&&dobryUklad(uklad)&&data(od)&&[7,14,28].includes(dni)&&(grupa===null||tekst(grupa,40))&&Number.isSafeInteger(strona)&&strona>=0)
-    const koniec=dodaj(od,dni-1),wytnij=l=>stronaUkladu(l,uklad,strona,NA_KALENDARZU)
+    const koniec=dodaj(od,dni-1),kto='kalendarz/'+k.org+'/'+k.konto,wytnij=l=>stronaUkladu(l,wezUklad(kto,uklad),strona,NA_KALENDARZU)
     await przygotuj(p,s,k,wytnij(wybraneOsoby(p,s,k,grupa)).osoby.filter(a=>zPlanemIDziennikiem(dostep(p,s,k,a))),'dni',od+koniec,a=>dniOsoby(p,s,k,a,od,koniec))
     // Nazwa grupy, w której została tylko osoba po rozstaniu, nie wraca na ekran. Tak samo robi panel trenera.
     const osoby=wybraneOsoby(p,s,k,grupa),{stron,strona:nr,osoby:l,uklad:dalej}=wytnij(osoby),moi=p.podopieczni(s),obecne=new Set(moi.osoby.map(a=>a.id))
-    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:moi.bezZgody,strona:nr,stron,uklad:dalej,grupy:[...new Set(grupy.all(k.org,k.konto).filter(g=>obecne.has(g.konto)).map(g=>g.grupa))],
+    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:moi.bezZgody,strona:nr,stron,uklad:zapamietajUklad(kto,dalej),grupy:[...new Set(grupy.all(k.org,k.konto).filter(g=>obecne.has(g.konto)).map(g=>g.grupa))],
       osoby:l.map(a=>{const d=dostep(p,s,k,a);return {id:a.id,nazwa:a.nazwa,...(zPlanemIDziennikiem(d)?dniOsoby(p,s,k,a,od,koniec,d):{brakZgody:Object.entries(d.zakresy).filter(([,v])=>!v).map(([n])=>n)})}})}
   }
   async function zestawienieZespolu(p,s,q){
@@ -305,11 +305,11 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     const wybrane=osoby.filter(nalezy).map(a=>{const w=osoba(p,s,k,a,dostepy.get(a.id));return {...w,grupy:grupyOsoby(a.id),ulubiony:wGrupie(a,ULUBIENI),realizacja:realizacja(a,w),bezPlanuTygodnia:zPlanemIDziennikiem(w)&&!tydzienOsoby(p,s,k,a,pon,dostepy.get(a.id)).planTrenera}}).filter(a=>filtr.every(n=>PASUJE[n]?.(a)??true))
     wybrane.sort(kolejnosc)
     if(PORZADKI[sortuj])wybrane.sort((a,b)=>PORZADKI[sortuj](a,b)||a.nazwa.localeCompare(b.nazwa,'pl'))
-    const {stron,strona:nr,osoby:naStronie,uklad:dalej}=stronaUkladu(wybrane,uklad,strona,NA_STRONIE),razem={}
+    const {stron,strona:nr,osoby:naStronie,uklad:dalej}=stronaUkladu(wybrane,wezUklad('zespol/'+k.org+'/'+k.konto,uklad),strona,NA_STRONIE),razem={}
     for(const x of wybrane.flatMap(a=>a.sygnaly))razem[x.rodzaj]=(razem[x.rodzaj]??0)+1
     // Kogo planu nie widać, ten nie jest „bez planu”. Mówimy, ilu osób filtr nie sprawdził.
     const nieSprawdzono=filtr.some(n=>n.startsWith('bez planu'))?osoby.filter(a=>nalezy(a)&&!zPlanemIDziennikiem(dostepy.get(a.id))).length:0
-    return {od:pon,do:dodaj(pon,6),dzis:dzis(),liczba:wybrane.length,bezZgody,...(nieSprawdzono?{nieSprawdzono}:{}),strona:nr,stron,uklad:dalej,razem,...wykaz(osoby,a=>dostepy.get(a.id).zakresy.plan),
+    return {od:pon,do:dodaj(pon,6),dzis:dzis(),liczba:wybrane.length,bezZgody,...(nieSprawdzono?{nieSprawdzono}:{}),strona:nr,stron,uklad:zapamietajUklad('zespol/'+k.org+'/'+k.konto,dalej),razem,...wykaz(osoby,a=>dostepy.get(a.id).zakresy.plan),
       osoby:naStronie.map(a=>({...bezBriefu(a),...(a.zakresy.plan&&a.zakresy.treningi?{tydzien:tydzienOsoby(p,s,k,a,pon,dostepy.get(a.id))}:{})}))}
   }
   const ma=(a,...n)=>a.sygnaly.some(x=>n.includes(x.rodzaj))
