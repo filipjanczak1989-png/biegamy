@@ -18,7 +18,7 @@ test('dystans i tempo dają czas, a dopowiedzenia dotyczą poprzedniego odcinka'
     [['Ile to 400 m przy 4:30/km?',/1:48/],['ile wyjdzie czterysta metrów po cztery trzydzieści',/1:48/],['Ile trwa kółko na stadionie przy 4:30/km?',/1:48/],['W ile przebiegnę 400 m w tempie 4:30/km?',/1:48/]]]
   for(const [i,r] of rozmowy.entries()){
     const s=await x.wejdz('ania')
-    await x.s.ok('czeslawZapomnij',{potwierdzam:true},s)
+    await x.s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},s)
     for(const [tekst,wzor] of r){
       const w=await pytaj(tekst,s)
       assert.match(w,wzor,'S0'+(i+1)+' · '+tekst)
@@ -39,7 +39,7 @@ test('po dyktowaniu: różne zapisy tempa liczą się, a niepewna liczba kończy
     [['400 metrów w tempie 4:75',/Nie jestem pewien tempa/,wynik],['4:30',/1:48/],['5:80',/Nie jestem pewien/,wynik]],[['400 metrów w tempie 45',/Nie jestem pewien tempa/,wynik]],
     [['ile zajmie 400 m w tempie 4:30?',/1:48/],['nie 400, tylko 800',/3:36/]],[['ile zajmie 160 km w tempie 6:00?',/16:00:00/]]]){
     const s=await x.wejdz('ania')
-    await x.s.ok('czeslawZapomnij',{potwierdzam:true},s)
+    await x.s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},s)
     for(const [tekst,wzor,bez] of r){const w=(await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},s)).tresc;assert.match(w,wzor,tekst);if(bez)assert.doesNotMatch(w,bez,tekst)}
   }
 })
@@ -66,11 +66,11 @@ test('objaw zapisany z błędem albo po dyktowaniu dalej jest objawem, a mgła i
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}})
   for(const [z,pilne] of [['mgleję',true],['zemglałam na treningu',true],['kuje mnie w piersi',true],['mam bul w klatce',true],['biegam we mgle',false],['mgła jest dziś na trasie',false],['kowal kuje podkowę',false]]){
     const s=await x.wejdz('ania')
-    await x.s.ok('czeslawZapomnij',{potwierdzam:true},s)
+    await x.s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},s)
     const w=(await x.s.ok('czeslaw',{tekst:z,miejsce:'ogolne'},s)).tresc
     assert.equal(/\b112\b/.test(w),pilne,z+': '+w)
   }
   const s=await x.wejdz('ania')
-  await x.s.ok('czeslawZapomnij',{potwierdzam:true},s)
+  await x.s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},s)
   assert.match((await x.s.ok('czeslaw',{tekst:'mam bul w kolanie',miejsce:'ogolne'},s)).tresc,/Nie biegnij z bólem/)
 })

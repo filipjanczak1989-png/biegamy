@@ -172,6 +172,24 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(a, 'Odśwież widok')
                 expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
                 assert one('czeslawHistoria', {}, sesje['Zawodnik 02'])['wpisy'] == []
+                # 4a. Po alarmie usunięcie rozmowy zostawia zapis ostrożności bez treści i mówi o tym. Znika dopiero osobną decyzją (WIE-11).
+                a.get_by_label('Pytanie do Wiesława').fill('Mam silny ból w klatce piersiowej')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('112')
+                klik(a, 'Usuń tę rozmowę')
+                expect(a.locator('.cz-reszta')).to_contain_text('Zostaje krótki zapis bez jej treści')
+                expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
+                klik(a, 'Usuń także ten zapis')
+                expect(a.locator('.cz-reszta')).to_contain_text('Jeśli to nadal trwa, nie biegnij.')
+                klik(a, 'Zostaw')
+                a.get_by_label('Pytanie do Wiesława').fill('Co mam dziś w planie?')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('112')
+                klik(a, 'Usuń tę rozmowę')
+                klik(a, 'Usuń także ten zapis')
+                klik(a, 'Usuń zapis')
+                expect(a.locator('.cz-reszta')).to_be_hidden()
+                assert one('czeslawZapomnij', {'potwierdzam': True}, sesje['Zawodnik 02']).get('ostroznosc') is None
                 # 4b. Pamięć trwała: zdanie staje się propozycją, zapis następuje po „Zatwierdź”, a panel pokazuje pięć osobnych części.
                 # Zapis da się poprawić i usunąć, a informacja o zdrowiu nie przechodzi.
                 kto = sesje['Zawodnik 02']

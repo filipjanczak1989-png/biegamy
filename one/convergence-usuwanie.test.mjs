@@ -70,6 +70,7 @@ function osoba(pliki,k,druga,nr){
       {org:ORG,konto:TOM,rola:'trener',id:'t'+nr,narzedzie:'notatka-o-zawodniku',typ:'zapiszNotatke',polecenie:JSON.stringify({cel:k,tekst:K('notatka z propozycji')}),opis:K('opis notatki'),stan:'czeka',utworzono:1}])
     wiersze(db,'czeslaw_preferencje',[{...o,rodzaj:'cel',wartosc:K('preferencja u Wiesława'),zrodlo:'reczne',zapisano:1,potwierdzono:1}])
     wiersze(db,'czeslaw_ostroznosc',[{konto:o.konto,poziom:K('ostroznosc'),waga:6,od:1}])
+    wiersze(db,'czeslaw_alarmy',[{konto:o.konto,rodzaj:K('rodzaj sprawy'),od:1}])
     wiersze(db,'czeslaw_zarty',[{...o,zart:K('zart'),czas:1}])
     wiersze(db,'czeslaw_podpowiedzi',[{...o,rola:'zawodnik',klucz:'start:'+nr,rodzaj:K('rodzaj podpowiedzi'),stan:'odrzucona',pokazano:1,rozstrzygnieto:1}])
     wiersze(db,'profile_sportowe',[{...o,wersja:1,dane:JSON.stringify({uwagi:K('profil')}),zapisano:1}])

@@ -17,6 +17,7 @@
 "czeslawPropozycje":{},
 "czeslawStart":{"miejsce":"ogolne","osobowosc":"trener"},
 "czeslawZapomnij":{"potwierdzam":true},
+"czeslawWyjasnij":{"nr":"112-0","potwierdzam":true,"powod":"lekarz"},
 "czeslawZaproponuj":{"narzedzie":"dodaj-start","dane":{"nazwa":"Dycha Majowa","dzien":"2027-05-01","metry":10000}},
 "czeslawZatwierdz":{},
 "czyKod":{},

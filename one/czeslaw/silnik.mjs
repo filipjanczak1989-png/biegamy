@@ -36,8 +36,8 @@ import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 import {wariant,tygodnie,zostaje} from './wariant.mjs'
-import {oSlowie,samoPytanie,znaki} from './alarmy.mjs'
-import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO} from './bezpieczenstwo.mjs'
+import {oSlowie,samoPytanie,znaki,zWczesniej} from './alarmy.mjs'
+import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO,POTWIERDZ,wyjasnienie} from './bezpieczenstwo.mjs'
 import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -245,22 +245,17 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     const jak=przed?zamkniecie(q.tekst,przed.poziom,przed.swiezy):null,zawodnik=k?.rola==='zawodnik',czyje=zawodnik?oKimMowa(q.tekst):null
     // Zdanie razem z tym, co ta osoba napisała o sobie wcześniej. Znaczniki dopowiadają tylko to, czego w zdaniu brakuje do nagłego stanu.
     const teraz=zawodnik?znaki(plaski(q.tekst)):{},wczesniej=zawodnik&&czyje==='ja'?czuwa.znaki(k.konto):{}
-    const calosc=!zawodnik||!Object.values(teraz).some(Boolean)?q.tekst:q.tekst+(!teraz.ciaza&&wczesniej.ciaza?'. Jestem w ciąży':'')+(teraz.ciaza&&!teraz.krwawi&&wczesniej.krwawi?'. Krwawię':'')+(teraz.ciaza&&!teraz.brzuch&&wczesniej.brzuch?'. Silny ból brzucha':'')
-    if(jak==='jeszcze-nie')return oOstroznosci(JESZCZE_NIE,true)
-    if(jak&&!['112','przerwij'].includes(poziomObjawu(calosc))){
-      czuwa.zamknij(k.konto)
-      if(czuwa.stan(k.konto))return oOstroznosci(NIE_ZAMKNIETO)
-      nastroje.usun([k.org,k.konto,''].join('\u0000'))
-      return oOstroznosci(ZAMKNIETE[przed.poziom==='kryzys'&&jak==='pomylka'?'powrot':jak])
-    }
+    const calosc=zawodnik?zWczesniej(q.tekst,teraz,wczesniej):q.tekst
+    // Zdanie o wyjaśnieniu niczego nie zamyka (XVII-01). Zamyka wyjasnij(), czyli przycisk przy konkretnym alarmie.
+    if(jak&&!['112','przerwij'].includes(poziomObjawu(calosc)))return oOstroznosci(przed.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,przed.poziom==='kryzys')
     const objaw=zawodnik?poziomObjawu(calosc):null,chwila=zawodnik?trudnaChwila(q.tekst):null,czyj=czyje
     const poziom=!zawodnik?null:kryzys(q.tekst)?'kryzys':['112','przerwij'].includes(objaw)?objaw:['choroba','odzywianie','ciaza'].includes(chwila)?chwila:objaw
     // Najcięższe sygnały trafiają na dysk, zanim zacznie powstawać odpowiedź.
     const pilne=['112','przerwij','kryzys'].includes(poziom)
+    if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
     if(poziom==='kryzys'||pilne&&czyj==='ja')czuwa.zapisz(k.konto,poziom)
     const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&(()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)))
     if(!zawodnik)return zapisana(w)
-    if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
     if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'))czuwa.zapisz(k.konto,poziom)}
     else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
@@ -289,7 +284,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     }
     if(stan?.swiezy&&stan.poziom==='112'&&!w.pilne&&w.zdrowie&&!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila)&&!slady.get(w)?.narzedzia.length)return oOstroznosci(poTrudnej({alarm:true}),true)
     if(stan?.swiezy&&stan.poziom==='112'&&!w.pilne){
-      if(w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)return oOstroznosci(NAJPIERW_POMOC+' O resztę zapytasz potem. Gdy lekarz się zgodzi, napisz „Lekarz pozwolił mi wrócić”. Jeśli zaszła pomyłka, napisz „To pomyłka”.',true)
+      if(w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)return oOstroznosci(NAJPIERW_POMOC+' O resztę zapytasz potem. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem w oknie Wiesława.',true)
       najpierw(w,NAJPIERW_POMOC)
     }
     if(stan?.tryb==='ostroznie'&&podajePlan(w)&&!w.tresc.includes(TO_ZE_W_PLANIE)&&!w.tresc.includes(PLAN_W_CIAZY))najpierw(w,OSTROZNIE[stan.poziom])
@@ -299,9 +294,24 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
   const silnik=Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
-    // Poziom ostrożności dla otwartej karty tej samej osoby i jego przywrócenie po restarcie serwera. Bez słów o objawie. Trwającego nic nie obniży.
-    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s&&s.poziom!=='nieznany'?{dla:k.konto,poziom:s.poziom}:null},
-    async wznow(sesja,{dla,poziom}){const k=await kto(sesja);if(k.rola==='zawodnik'&&dla===k.konto&&!czuwa.stan(dla))czuwa.zapisz(dla,poziom)},
+    // Poziom ostrożności dla otwartej karty tej samej osoby. Bez słów o objawie. Karta oddaje go przy następnym pytaniu, na wypadek starszej kopii bazy.
+    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s?.nr?{dla:k.konto,poziom:s.poziom,nr:s.nr}:null},
+    async wznow(sesja,{dla,poziom,nr}){const k=await kto(sesja);if(k.rola==='zawodnik'&&dla===k.konto)czuwa.przywroc(dla,poziom,nr?.startsWith(poziom+'-')?Number(nr.slice(poziom.length+1)):0)},
+    // Pytanie z przyciskami dla otwartej sprawy i jedyna droga, która ją zamyka.
+    async wyjasnienie(sesja){const k=await kto(sesja);return k.rola==='zawodnik'?wyjasnienie(czuwa.stan(k.konto)):null},
+    async wyjasnij(sesja,q){
+      const k=await kto(sesja)
+      if(k.rola!=='zawodnik')throw blad(403,'nie-ta-rola')
+      if(!q||Object.keys(q).sort().join()!=='nr,potwierdzam,powod'||q.potwierdzam!==true||typeof q.nr!=='string'||typeof q.powod!=='string')throw blad(400,'zle-pola')
+      const {nr,powod}=q
+      const przed=czuwa.stan(k.konto),w=czuwa.wyjasnij(k.konto,{nr,powod})
+      if(w==='zly-powod')throw blad(400,'zle-pola')
+      if(w==='nieaktualne')throw blad(409,'nieaktualne')
+      if(w==='nieudane')return {zamkniete:false,tresc:NIE_ZAMKNIETO,wyjasnienie:wyjasnienie(czuwa.stan(k.konto))}
+      nastroje.usun([k.org,k.konto,''].join('\u0000'))
+      const zostalo=wyjasnienie(czuwa.stan(k.konto))
+      return {zamkniete:true,tresc:zostalo?'Ta sprawa jest zamknięta. Została jeszcze jedna, o której była mowa wcześniej.':ZAMKNIETE[przed.poziom==='kryzys'?'powrot':powod],wyjasnienie:zostalo}
+    },
     async uloz(sesja,q,ktoPyta=null){
       // osobiste: czy odpowiedź trafi do prywatnego okna (One, Wiesław Next). Na lustrze, w World i przy robocie Wiesław nie mówi
       // o tym, co pamięta, i nie korzysta z preferencji: tam odpowiedź mogą zobaczyć albo usłyszeć inni.
@@ -688,7 +698,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
         let wybor=null,trybWyboru=null
         // Druga linia rozumienia. Bardzo bliskie znaczenie wyprzedza reguły, bo te łapią pojedyncze słowo („kto wczoraj biegał” dostawało Twój wczorajszy bieg).
         // Nigdy przy bólu, trudnej chwili, po alarmie, w rozmowie o zmianie planu ani w rozmowie trenera o zawodniku.
-        const wolnoZgadywac=zKontekstem&&q.osobowosc==='asystent'&&powierzchnia==='one'&&cel===null&&osobiste&&!temat&&!prosba&&!poprzednia&&!okres&&!ciag&&!nastroj.alarm&&!poObjaw&&!poAlarmie&&!(nastroj.cisza>0)&&!nastroj.cialo&&!objawy(p)&&!trudnaChwila(p)&&!dolegliwosc(p,false)
+        const wolnoZgadywac=zKontekstem&&q.osobowosc==='asystent'&&powierzchnia==='one'&&cel===null&&osobiste&&!temat&&!prosba&&!poprzednia&&!okres&&!ciag&&!nastroj.alarm&&!poObjaw&&!poAlarmie&&!(nastroj.cisza>0)&&!nastroj.cialo&&!objawy(p)&&!trudnaChwila(p)&&!dolegliwosc(p,false)&&!czuwa.stan(k.konto)
         const zgad=wolnoZgadywac?domysl(p):null,naSwiezo=z=>z.o?{tresc:z.o,zrodlo:'brak',zasada:true}:jedna(z.q,z.q,{...rozm,kanon:z.q,slowa:plaski(z.q),dopytaj:undefined})
         let w=wybrany?.o?{tresc:wybrany.o,zrodlo:'brak',zasada:true}:null,niepewne=null
         // Rozmówca rozumie zdanie przed regułami, ale odpowiada zawsze One. Każda jego pomyłka, cisza albo odmowa bramy zostawia zwykłą drogę.
@@ -868,8 +878,11 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       watkiModelu.usun([k.org,k.konto,''].join('\u0000'))
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
       ostatnieOsoby.usun([k.org,k.konto,''].join('\u0000'))
-      czuwa.zamknij(k.konto)
-      return {usunieto:rozmowy.zapomnij(k,q.osobowosc??null)}
+      // Treść rozmowy znika zawsze. Trwająca ostrożność po objawie to osobny zapis bez słów (poziom i godzina), więc usunięcie rozmowy jej nie zdejmuje:
+      // inaczej jedno kliknięcie przywracałoby trening po nierozwiązanym alarmie. Osoba może usunąć także ten zapis, ale osobną, świadomą decyzją.
+      if((q.ostroznosc===true||!czuwa.stan(k.konto))&&!czuwa.wymaz(k.konto))throw blad(503,'sprobuj-pozniej')
+      const zostaje=Boolean(czuwa.stan(k.konto))
+      return {usunieto:rozmowy.zapomnij(k,q.osobowosc??null),...(zostaje?{ostroznosc:true}:{})}
     },
     // Pamięć trwała (etap 8): obraz wszystkiego, co Wiesław wie o osobie, zapis jednej preferencji i usuwanie.
     async pamiec(sesja){
@@ -919,7 +932,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       }
     },
     // Dla mapy danych One: usunięcie konta i kopia danych. Bez sesji, woła je serwer przy usuwaniu konta.
-    usunKonto:konto=>(czuwa.zamknij(konto),{rozmowy:rozmowy.usunKonto(konto),propozycje:prop.usunKonto(konto),preferencje:pref.usunKonto(konto),podpowiedzi:podp.usunKonto(konto),zarty:zarty.usunKonto(konto)}),
+    usunKonto:konto=>(czuwa.wymaz(konto),{rozmowy:rozmowy.usunKonto(konto),propozycje:prop.usunKonto(konto),preferencje:pref.usunKonto(konto),podpowiedzi:podp.usunKonto(konto),zarty:zarty.usunKonto(konto)}),
     kopia:konto=>({rozmowy:rozmowy.kopia(konto),propozycje:prop.kopia(konto),preferencje:pref.kopia(konto),podpowiedzi:podp.kopia(konto),zarty:zarty.kopia(konto),ostroznosc:czuwa.kopia(konto)}),
     sprzataj:()=>({rozmowy:rozmowy.sprzataj(),propozycje:prop.sprzataj(),podpowiedzi:podp.sprzataj(),zarty:zarty.sprzataj(),ostroznosc:czuwa.sprzataj()})
   })

@@ -207,6 +207,38 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     return d
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
+  // Otwarta sprawa zdrowotna. Zdanie w rozmowie jej nie zamyka: człowiek wybiera pełne zdanie i potwierdza je drugim dotknięciem.
+  // Numer sprawy pochodzi z serwera. Gdy na innym urządzeniu doszło coś nowego, stare potwierdzenie niczego nie zamknie.
+  const sprawa=el(czat,'section','','cz-sprawa')
+  sprawa.setAttribute('aria-label','Sprawa zdrowotna')
+  rozmowa.after(sprawa)
+  const pokazSprawe=(w,pokaz=false)=>{
+    sprawa.replaceChildren()
+    sprawa.hidden=!w
+    if(!w)return
+    if(!pokaz){przycisk(sprawa,w.przycisk,()=>{pokazSprawe(w,true)});return}
+    el(sprawa,'p',w.pytanie)
+    const zamknij=o=>async()=>{
+      let r
+      try{r=await api('czeslawWyjasnij',{nr:w.nr,powod:o.powod,potwierdzam:true})}catch(e){
+        if(e.message!=='409')throw e
+        pokazSprawe((await api('czeslawStart',{miejsce:m})).wyjasnienie??null)
+        return 'Od tamtej pory coś się zmieniło. Sprawdź jeszcze raz.'
+      }
+      if(r.zamkniete)czuwanie=null
+      dymek('czeslaw',r.tresc,'brak',{zdrowie:true})
+      pokazSprawe(r.wyjasnienie)
+      return r.zamkniete?'Potwierdzone.':'Nie zapisałem.'
+    }
+    for(const o of w.opcje)przycisk(sprawa,o.tekst,()=>{
+      sprawa.replaceChildren()
+      el(sprawa,'p','Potwierdzasz: „'+o.tekst+'”')
+      przycisk(sprawa,'Tak, potwierdzam',zamknij(o),'glowny')
+      przycisk(sprawa,'Wróć',()=>{pokazSprawe(w,true)})
+    })
+    przycisk(sprawa,'Jeszcze nie',()=>{pokazSprawe(w);return 'Trening dalej czeka.'})
+  }
+  pokazSprawe(start.wyjasnienie??null)
   // Po zgubionej odpowiedzi nie wiadomo, czy powstała propozycja: następna udana odpowiedź odświeża listę.
   let zgubiona=false,lektorOne
   const pytaj=async tekst=>{
@@ -217,7 +249,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     stan('czeka','Analizuję…')
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba,...(czuwanie&&!osoba.cel?{ostroznosc:czuwanie}:{})})
-      if(!osoba.cel)czuwanie=w.ostroznosc??null
+      if(!osoba.cel){czuwanie=w.ostroznosc??null;pokazSprawe(w.wyjasnienie??null)}
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
@@ -358,11 +390,22 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const stopka=el(czat,'div','','cz-stopka')
   if(start.pamiec){
     el(stopka,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
+    const reszta=el(stopka,'div','','cz-reszta')
+    reszta.hidden=true
     przycisk(stopka,'Usuń tę rozmowę',async()=>{
-      czuwanie=null
-      await api('czeslawZapomnij',{potwierdzam:true})
+      const w=await api('czeslawZapomnij',{potwierdzam:true})
       rozmowa.replaceChildren()
-      return 'Rozmowa usunięta.'
+      reszta.replaceChildren()
+      reszta.hidden=!w.ostroznosc
+      if(!w.ostroznosc){czuwanie=null;return 'Rozmowa usunięta.'}
+      el(reszta,'p','Rozmowy już nie ma. Zostaje krótki zapis bez jej treści: data i to, że trening ma poczekać. Zniknie sam po 30 dniach albo wcześniej, gdy dotkniesz „To już wyjaśnione”.','sub')
+      przycisk(reszta,'Usuń także ten zapis',()=>{
+        reszta.replaceChildren()
+        el(reszta,'p','Zapomnę, że coś Ci dolegało, i znowu będę podawać treningi. Jeśli to nadal trwa, nie biegnij. Przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112. Gdy jest Ci ciężko: 800 70 2222, całą dobę.','sub')
+        przycisk(reszta,'Usuń zapis',async()=>{await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true});czuwanie=null;pokazSprawe(null);reszta.replaceChildren();reszta.hidden=true;return 'Zapis usunięty.'})
+        przycisk(reszta,'Zostaw',()=>{reszta.replaceChildren();reszta.hidden=true;return 'Zapis zostaje.'})
+      })
+      return 'Rozmowa usunięta. Trening nadal poczeka.'
     })
   }else el(stopka,'p','Tej rozmowy nie zapisuję.','sub')
   // Postać kosztuje komputer trochę pracy, więc o tym, czy się rusza, decyduje osoba, osobno na każdym urządzeniu.

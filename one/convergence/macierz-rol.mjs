@@ -13,7 +13,7 @@ export const polecenia=(nazwy=nazwyPolecen())=>['one','genesis','heritage'].flat
 // w tej samej sesji, gdy najpierw trzeba coś założyć.
 const NOTATKA={narzedzie:'notatka-o-zawodniku',dane:{cel:'ania',dzien:'2026-12-23',tekst:'próba ról'}},START={narzedzie:'dodaj-start',dane:{nazwa:'Próba ról',dzien:'2027-03-21',metry:5000}}
 const propozycja=async pytaj=>{for(const q of [START,NOTATKA]){const r=await pytaj('czeslawZaproponuj',q);if(r.s===200)return {id:r.j.id}}return {id:'nieznana'}}
-const WLASNE={'one:czeslawStart':[{miejsce:'ogolne'}],'one:czeslaw':[{miejsce:'ogolne',tekst:'Kiedy mam start?'}],'one:czeslawZapomnij':[{potwierdzam:true}],'one:czeslawZaproponuj':[START,NOTATKA],
+const WLASNE={'one:czeslawStart':[{miejsce:'ogolne'}],'one:czeslaw':[{miejsce:'ogolne',tekst:'Kiedy mam start?'}],'one:czeslawZapomnij':[{potwierdzam:true}],'one:czeslawWyjasnij':[{nr:'112-1',powod:'lekarz',potwierdzam:true}],'one:czeslawZaproponuj':[START,NOTATKA],
   // Podpolecenia Studio OS mają własną bramkę: one/studio-os-dostep.test.mjs.
   'one:studioOs':[{typ:'obiekt'}],
   'one:czeslawOdrzuc':[propozycja],'one:czeslawZatwierdz':[propozycja],

@@ -27,7 +27,7 @@ test('Dodatkowa próba jakościowa bez dopasowania',async t=>{
  const {api,pytaj}=await scena(t),out=process.argv[2]
  writeFileSync(out,'')
  for(const [i,qs] of dialogi.entries()){
-  await api('czeslawZapomnij',{potwierdzam:true})
+  await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true})
   for(const tekst of qs){
    const w=await pytaj(tekst)
    appendFileSync(out,JSON.stringify({nr:i+1,tekst,tresc:w.tresc})+'\n')

@@ -166,7 +166,7 @@ test('prawdziwy serwer: rozmowa z polecenia Dyrektora. Wczorajsze tysiączki, po
   // Odpowiedź na dopytanie numerem. Ela nie ma treningów, więc dostaje uczciwe „nie widzę”.
   assert.match((await pytaj('1',ela)).tresc,/Nie widzę treningu z zapisaną serią powtórzeń w tym tygodniu\./)
   // „Usuń tę rozmowę” czyści także kontekst: następne dopytanie zaczyna od pytania, o co chodzi.
-  await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+  await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ania)
   assert.match((await pytaj('To co byś zmienił?')).tresc,/^W czym szukamy zmiany: 1\) interwały, 2\) kilometraż, 3\) forma\?$/)
 })
 

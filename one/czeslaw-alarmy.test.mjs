@@ -92,7 +92,7 @@ test('po żadnym z tych zdań następna wiadomość nie dostaje samego planu, ta
   assert.match((await pytaj(telefon,'Co mam dziś w planie?')).tresc,/8 km/,'bez objawu plan jest zwykłą odpowiedzią')
   let numer=0
   for(const [zdania,pilne] of [[ALARM,true],[PRZERWIJ,true],[BOL,false],[NIEPEWNE,false]])for(const z of zdania)for(const potem of ['Co mam robić?',POTEM[++numer%POTEM.length]])for(const sesja of [telefon,komputer]){
-    await s.ok('czeslawZapomnij',{potwierdzam:true},telefon)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},telefon)
     const w=await pytaj(telefon,z),d=await pytaj(sesja,potem),opis=z+' → '+potem
     if(zdania!==NIEPEWNE)assert.deepEqual([w.zdrowie,Boolean(w.pilne)],[true,pilne],opis)
     assert.match(d.tresc,pilne&&sesja===telefon?/112/:/112|lekarz|odpuść|nie znaczy|nie biegnij|800 70/i,opis)
@@ -107,7 +107,7 @@ test('po zdaniu, którego Wiesław nie rozumie, plan nie pada w ciemno, a wyraź
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
   await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},ania)
   const rozmowa=async(...l)=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ania)
     let o
     for(const tekst of l)o=(await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},ania)).tresc
     return o
