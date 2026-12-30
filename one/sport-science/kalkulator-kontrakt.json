@@ -28,6 +28,7 @@
        "porownaj",
        "przewyzszenia",
        "ocena_wykonania",
+       "wyjasnij_jednostke",
        "sprawdz_spojnosc"
       ],
       "description": "tylko gdy pytanie zmienia rodzaj obliczenia; argumenty zaczynają wtedy od zera"
@@ -42,6 +43,54 @@
        "type": "string"
       },
       "description": "pola poprzedniego wywołania, których ma nie być"
+     },
+     "korekta": {
+      "type": "boolean",
+      "description": "true, gdy osoba poprawia wcześniej podaną liczbę; wynik pokazuje, co było i co jest"
+     },
+     "wzgledne": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "„co by było, gdyby”: zmiana o podaną wartość względem poprzedniego wyniku; dokładnie jedna wielkość. Bez liczby („wolniej”) nie wywołuje się narzędzia, tylko pyta, o ile.",
+      "properties": {
+       "tempo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "oSekundNaKm": {
+          "type": "number",
+          "description": "dodatnia: wolniej"
+         },
+         "oProcent": {
+          "type": "number"
+         }
+        }
+       },
+       "czas": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "oSekund": {
+          "type": "number"
+         },
+         "oProcent": {
+          "type": "number"
+         }
+        }
+       },
+       "dystans": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "oMetrow": {
+          "type": "number"
+         },
+         "oProcent": {
+          "type": "number"
+         }
+        }
+       }
+      }
      },
      "odniesienia": {
       "type": "object",
@@ -162,7 +211,10 @@
   "sprzeczne dane",
   "sprzeczne pomiary",
   "zakres przewyższenia",
-  "brak planu"
+  "brak planu",
+  "o ile",
+  "brak wątku",
+  "brak liczby w wątku"
  ],
  "granice": {
   "tempoOd": 120,
@@ -2154,6 +2206,22 @@
       },
       "additionalProperties": false
      },
+     "dzien": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  },
+  {
+   "nazwa": "wyjasnij_jednostke",
+   "dane": true,
+   "opis": "Fakty do pytań „dlaczego akurat to?”, „po co ten trening?”: cel jednostki, waga rodzaju, miejsce w tygodniu, obciążenie, a po wykonaniu realizacja. Pole nieWiadomo mówi, czego One nie wie (na przykład uzasadnienia autora planu). Bez dnia: najbliższa jednostka od dziś.",
+   "wejscie": {
+    "type": "object",
+    "properties": {
      "dzien": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"

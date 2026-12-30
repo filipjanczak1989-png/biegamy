@@ -106,6 +106,35 @@ function swieze(t,ostatni,port){
   }
   const p=przeliczenie(t,{port,samodzielnie:true})
   if(p)return p.stan==='policzone'?{stan:'policzone',zdanie:p.zdanie,ostatni:p.rodzaj==='tempo z czasu'?{rodzaj:'tempo z czasu',metry:p.metry,sekundy:p.sekundy,tempoS:p.tempoS,opis:p.pokazane.dystans}:p.rodzaj==='tempo i prędkość'?{rodzaj:'tempo',tempoS:p.tempoS}:ostatni}:p
+  // „A gdybym pobiegł wolniej?”: zmiana względem dokładnego tempa z ostatniego obliczenia. Bez liczby pytamy, o ile; niczego nie zakładamy.
+  const gdyby=ostatni?.tempoS&&ostatni.metry&&krotkie?/\b(wolniej|szybciej)\b/.exec(t):null
+  if(gdyby){
+    const ile=/(\d{1,3}) ?(?:s|sek\w*)\b/.exec(t),pr=/(\d{1,2}(?:[.,]\d)?) ?(?:%|proc\w*)/.exec(t),znak=gdyby[1]==='wolniej'?1:-1
+    if(!ile&&!pr)return {stan:'dopytaj',co:'o ile',zdanie:'O ile '+gdyby[1]+'? Podaj różnicę w sekundach na kilometr, na przykład 10 sekund.',oczekuje:{znak,slowo:gdyby[1]}}
+    const baza=wywolaj('czas',{dystans:{wartosc:ostatni.metry,jednostka:'m'},tempo:{wartosc:ostatni.tempoS,jednostka:'s/km'}},{port}),w=dopowiedz(baza.watek,{wzgledne:{tempo:ile?{oSekundNaKm:znak*+ile[1]}:{oProcent:znak*Number(pr[1].replace(',','.'))}}},{port})
+    if(w.stan!=='policzone')return {stan:'dopytaj',co:w.pytanie?.co??'zakres tempa',zdanie:'Takie tempo jest poza zakresem biegu i marszu (od 2:00 do 20:00 na kilometr). Podaj mniejszą różnicę.'}
+    const c=w.coGdyby.porownanie.find(x=>x.nazwa==='czas')
+    return {stan:'policzone',zdanie:ostatni.opis+' w tempie '+tempoDokladnie(w.coGdyby.jest)+' to '+zap(w,'czas')+', czyli '+(c.roznica>0?c.zapisRoznicy.slice(1)+' dłużej':c.zapisRoznicy.slice(1)+' krócej')+' niż przy '+tempoSlowem(ostatni.tempoS)+'. To tylko wariant, niczego nie zmienia w planie.',
+      ostatni:{...ostatni,wariant:{tempoS:w.coGdyby.jest,sekundy:wart(w,'czas')}}}
+  }
+  // Korekta wcześniejszej liczby: „nie, 47:40”, „pomyłka, miało być 12 km”. Liczy się od nowa i mówi, co było.
+  const kor=ostatni?.metry&&ostatni.sekundy&&krotkie?/^\W*(?:nie|pomylk\w*|poprawk\w*|korekt\w*|zle|przepraszam|sorry|mialo byc|powinno byc|to bylo|jednak)\b/.exec(t):null
+  if(kor){
+    const tp=tempoZTekstu(t,port),jawneTempo=!!tp&&!tp.stan&&/\b(?:po|przy|temp\w*)\b|\//.test(t),ct=jawneTempo?null:czasTrwaniaZ(/\b(?:w|za|na|czas\w*) \d/.test(t)?t:t.replace(/(\d)/,'w $1')),d=dystansZTekstu(ct&&!ct.stan?ct.reszta:t)
+    const zTempa=ostatni.rodzaj==='odcinek',n=d&&!d.stan?{metry:d.metry,opis:opisDystansu(d)}:{metry:ostatni.metry,opis:ostatni.opis}
+    if(ct?.stan)return {stan:'dopytaj',co:ct.co,zapis:ct.zapis,zdanie:'Nie jestem pewien czasu „'+ct.zapis+'”. Podaj go z dwukropkiem, na przykład 47:40.'}
+    if(jawneTempo||(zTempa&&!ct&&tp&&!tp.stan)||(zTempa&&d&&!d.stan&&!ct)){
+      const sKm=tp&&!tp.stan?tp.sKm:ostatni.tempoS,w=wywolaj('czas',{dystans:{wartosc:n.metry,jednostka:'m'},tempo:{wartosc:sKm,jednostka:'s/km'}},{port})
+      if(w.stan==='policzone')return {stan:'policzone',zdanie:'Poprawione: '+n.opis+' w tempie '+tempoSlowem(sKm)+' to '+zap(w,'czas')+'. Poprzednio wyszło '+czasSlowem(ostatni.sekundy)+'.',ostatni:{rodzaj:'odcinek',metry:n.metry,sekundy:wart(w,'czas'),tempoS:sKm,opis:n.opis}}
+    }else if(ct||(d&&!d.stan)){
+      const sek=ct?ct.sekundy:ostatni.sekundy,w=wywolaj('tempo',{dystans:{wartosc:n.metry,jednostka:'m'},czas:{sekundy:sek}},{port})
+      if(w.stan==='policzone'){
+        const p=wywolaj('porownaj',{a:{tempo:{wartosc:wart(w,'tempo'),jednostka:'s/km'}},b:{tempo:{wartosc:ostatni.tempoS,jednostka:'s/km'}}},{port}),r=zap(p,'różnica tempa')
+        return {stan:'policzone',zdanie:'Poprawione: '+czasSlowem(sek)+' na '+n.opis+' to '+zap(w,'tempo')+', czyli '+zap(w,'prędkość')+'. Poprzednio wyszło '+tempoSlowem(ostatni.tempoS)+(r==='bez różnicy'?', bez różnicy.':', różnica '+r+'.'),ostatni:{rodzaj:'tempo z czasu',metry:n.metry,sekundy:sek,tempoS:wart(w,'tempo'),opis:n.opis}}
+      }
+      return {stan:'dopytaj',co:'zakres tempa',zdanie:'Z poprawionych liczb wychodzi tempo poza zakresem biegu i marszu. Sprawdź czas i dystans.'}
+    }
+  }
   // Dopowiedzenie do poprzedniego obliczenia: krótkie zdanie, które samo nie jest pełnym pytaniem.
   if(ostatni&&krotkie&&ostatni.tempoS){
     // „a w 45 minut?” to czas. „a przy 4:30?” i samo „4:30” to tempo: tym zajmuje się odcinek().
@@ -139,7 +168,10 @@ export function odpowiedzTekstem(tekst,{watek=null,port=portWzorcowy}={}){
   const q=w?.pytanie
   if(q){
     let proba=null
-    if(q.co==='tempo czy czas'&&q.oczekuje&&ostatni){
+    if(q.co==='o ile'&&q.oczekuje&&ostatni&&/\d/.test(t)){
+      const r=swieze('a gdybym pobiegl '+t.replace(/[?.! ]+$/,'')+(/\b(?:s|sek\w*)\b|%|proc/.test(t)?'':' sekund')+' '+q.oczekuje.slowo,ostatni,port)
+      if(r?.stan==='policzone')return oddaj(r)
+    }else if(q.co==='tempo czy czas'&&q.oczekuje&&ostatni){
       const tempo=/\btemp/.test(t),czas=/\bczas/.test(t)
       if(tempo!==czas){
         const k=tempo?wywolaj('czas',{dystans:{wartosc:q.oczekuje.metry,jednostka:'m'},tempo:{wartosc:ostatni.tempoS,jednostka:'s/km'}},{port}):wywolaj('tempo',{dystans:{wartosc:q.oczekuje.metry,jednostka:'m'},czas:{sekundy:ostatni.sekundy}},{port})

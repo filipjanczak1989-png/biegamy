@@ -7,5 +7,5 @@ test('macierz 1.4.6: rozmowy i narzędzia',async()=>{
   const w=await przebieg()
   assert.equal(w.length,ROZMOWY.length+NARZEDZIA.length)
   assert.deepEqual(w.filter(p=>!p.ok).map(p=>p.grupa+' '+p.nazwa),[])
-  assert.deepEqual([...new Set(w.map(p=>p.grupa))].join(''),'ABCDEFGHIJK')
+  assert.deepEqual([...new Set(w.map(p=>p.grupa))].sort().join(''),'ABCDEFGHIJKLMOP')
 })

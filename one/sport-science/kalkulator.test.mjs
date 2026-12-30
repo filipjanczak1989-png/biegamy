@@ -278,3 +278,65 @@ test('1.4.6: wątek obliczeń i dopowiedzenia; moduł niczego nie pamięta',()=>
   assert.deepEqual([dopowiedz(null,{zmiany:{}}).pytanie.co,dopowiedz(a.watek,{odniesienia:{tempo:'nie ma'}}).pytanie.co,dopowiedz(a.watek,{zmiany:[]}).stan,dopowiedz({kontrakt:KONTRAKT_WATKU,funkcja:'zmyslona'},{}).pytanie.co],['brak wątku','brak liczby w wątku','błąd wywołania','brak wątku'])
   assert.equal(dopowiedz(a.watek,{usun:['czas']}).stan,'dopytaj')
 })
+test('1.4.6 Trust the Numbers: „dlaczego akurat to?” dostaje fakty z planu i jawne „nie wiadomo”',()=>{
+  // Plan syntetyczny: tydzień 14–20 grudnia 2026, trzy jednostki biegowe. 8000 ÷ (8000 + 6000 + 16 000) = 26,67%, w zapisie 26,7%.
+  const jednostki=[{id:'a',data:'2026-12-15',typ:'Spokojny bieg',cel:{metry:8000,sekundy:null},stan:'wykonany',wykonanie:{metry:5000,sekundy:1650}},
+    {id:'b',data:'2026-12-17',typ:'Interwały',cel:{metry:6000,sekundy:null},stan:'zaplanowany',wykonanie:null},{id:'c',data:'2026-12-20',typ:'Długi bieg',cel:{metry:16000,sekundy:null},stan:'zaplanowany',wykonanie:null}]
+  const d=Object.freeze({zapisy:[],jednostki,treningi:[],dzis:'2026-12-16'}),l=(w,n)=>w.liczby.find(x=>x.nazwa===n)
+  const a=wywolaj('wyjasnij_jednostke',{dzien:'2026-12-15'},{dane:d})
+  assert.deepEqual([a.stan,l(a,'plan: dystans').wartosc,l(a,'waga rodzaju').wartosc,l(a,'plan tygodnia').wartosc,l(a,'udział w planie tygodnia').zapis,l(a,'w tygodniu wykonano').wartosc,l(a,'dni do następnej jednostki').wartosc],['policzone',8000,1.5,30000,'26,7%',5000,2])
+  // 5 km z 8 km: trening się odbył, realizacja 62,5%, klasa „częściowo”.
+  assert.deepEqual([l(a,'realizacja').zapis,a.kontekst.ocena],['62,5%',{klasa:'częściowo',odbylSie:true,pelny:false}])
+  assert.ok(a.nieWiadomo.some(x=>/uzasadnienia autora planu/.test(x))&&a.nieWiadomo.some(x=>/brak treningów/.test(x)))
+  assert.deepEqual(a.powody.map(p=>p.temat),['rodzaj i cel jednostki','miejsce w tygodniu','wykonanie'])
+  assert.ok(a.powody.every(p=>p.liczby.every(n=>l(a,n))))
+  // Bez dnia: najbliższa jednostka od dziś, czyli interwały z 17 grudnia. Waga interwałów w One to 4,5.
+  const b=wywolaj('wyjasnij_jednostke',{},{dane:d})
+  assert.deepEqual([b.wejscie.jednostka.dzien,b.wejscie.jednostka.typ,l(b,'waga rodzaju').wartosc,l(b,'realizacja'),b.kontekst.poprzednia.dzien],['2026-12-17','Interwały',4.5,undefined,'2026-12-15'])
+  assert.equal(wywolaj('wyjasnij_jednostke',{dzien:'2026-12-18'},{dane:d}).stan,'brak danych')
+  assert.equal(wywolaj('wyjasnij_jednostke',{}).stan,'brak danych')
+})
+test('1.4.6 Trust the Numbers: „a gdybym pobiegł wolniej?” liczy od wartości dokładnej, a bez liczby pyta',()=>{
+  const km=n=>({wartosc:n,jednostka:'km'}),l=(w,n)=>w.liczby.find(x=>x.nazwa===n)
+  const a=wywolaj('tempo',{dystans:km(10),czas:{zapis:'46:36'}})
+  // 279,6 + 15 = 294,6 s/km; 10 km × 294,6 = 2946 s = 49:06. Z zapisu 4:40 wyszłoby 295 s/km i 49:10.
+  const g=dopowiedz(a.watek,{wzgledne:{tempo:{oSekundNaKm:15}}})
+  assert.deepEqual([g.funkcja,g.stan,l(g,'czas').wartosc,l(g,'czas').zapis,g.coGdyby.bylo,g.coGdyby.jest],['czas','policzone',2946,'49:06',279.6,294.6])
+  assert.ok(g.zalozenia.some(x=>/nie zmienia planu/.test(x)))
+  // 5% wolniej od 5:00/km: 315 s/km, 3150 s; różnice +15 s/km i +2:30.
+  const c=wywolaj('czas',{dystans:km(10),tempo:{zapis:'5:00',jednostka:'min/km'}}),h=dopowiedz(c.watek,{wzgledne:{tempo:{oProcent:5}}})
+  assert.deepEqual(h.coGdyby.porownanie.map(x=>[x.nazwa,x.bylo,x.jest,x.zapisRoznicy]),[['czas',3000,3150,'+2:30'],['tempo',300,315,'+15 s/km']])
+  assert.equal(l(dopowiedz(c.watek,{wzgledne:{dystans:{oMetrow:-2000}}}),'czas').wartosc,2400)
+  // Samo „wolniej”: pytanie „o ile”, bez liczby. Zero i dwie wielkości naraz też nie są obliczeniem.
+  for(const w of [{tempo:{}},{tempo:{oSekundNaKm:0}}])assert.deepEqual([dopowiedz(a.watek,{wzgledne:w}).stan,dopowiedz(a.watek,{wzgledne:w}).pytanie.co,dopowiedz(a.watek,{wzgledne:w}).liczby.length],['dopytaj','o ile',0])
+  assert.equal(dopowiedz(a.watek,{wzgledne:{tempo:{oSekundNaKm:5},czas:{oSekund:5}}}).stan,'błąd wywołania')
+  assert.equal(dopowiedz(a.watek,{wzgledne:{tempo:{oSekundNaKm:2000}}}).stan,'dopytaj')
+  assert.equal(a.watek.liczby[0].wartosc,279.6)
+})
+test('1.4.6 Trust the Numbers: korekta podaje, co było i co jest, a narzędzia niczego nie zapisują',()=>{
+  const km=n=>({wartosc:n,jednostka:'km'}),l=(w,n)=>w.liczby.find(x=>x.nazwa===n)
+  const a=wywolaj('tempo',{dystans:km(10),czas:{zapis:'46:40'}}),k=dopowiedz(a.watek,{zmiany:{czas:{zapis:'47:40'}},korekta:true})
+  // 2860 ÷ 10 = 286 s/km; było 280. Różnica +6 s/km.
+  assert.deepEqual([l(k,'tempo').wartosc,k.korekta.pola,k.korekta.bylo,k.korekta.jest,k.korekta.poprzedniWynikNiewazny],[286,['czas'],{czas:{zapis:'46:40'}},{czas:{zapis:'47:40'}},true])
+  assert.deepEqual(k.korekta.porownanie.map(x=>[x.nazwa,x.bylo,x.jest,x.zapisRoznicy]),[['tempo',280,286,'+6 s/km']])
+  // Korekta, po której zapis się nie zmienia: 46:36 → 46:44 daje dwa razy 4:40/km, ale różnica jest i ma być powiedziana.
+  const b=wywolaj('tempo',{dystans:km(10),czas:{zapis:'46:36'}}),m=dopowiedz(b.watek,{zmiany:{czas:{zapis:'46:44'}},korekta:true}).korekta.porownanie[0]
+  assert.deepEqual([m.zapisBylo,m.zapisJest,m.rowneWZapisie,m.zapisRoznicy],['4:40/km','4:40/km',true,'+0,8 s/km'])
+  // Korekta na zły zapis: pytanie, a poprzedni wynik nie jest unieważniony.
+  const z=dopowiedz(a.watek,{zmiany:{czas:{zapis:'47:75'}},korekta:true})
+  assert.deepEqual([z.stan,z.korekta.poprzedniWynikNiewazny],['dopytaj',false])
+  // Żadne narzędzie nie zmienia danych: wszystkie funkcje z dziennikiem przechodzą na głęboko zamrożonych danych, a dane po przebiegu są takie same.
+  const zamroz=o=>{if(o&&typeof o==='object'){Object.values(o).forEach(zamroz);Object.freeze(o)};return o},d=zamroz(JSON.parse(JSON.stringify(dane('marek')))),przed=JSON.stringify(d)
+  for(const f of FUNKCJE.filter(x=>x.dane||x.nazwa==='ocena_wykonania'))assert.notEqual(wywolaj(f.nazwa,f.nazwa==='plan_wykonanie'?{skala:'tydzien'}:{},{dane:d}).stan,'błąd wywołania',f.nazwa)
+  assert.equal(JSON.stringify(d),przed)
+  assert.ok(narzedzia().every(n=>!/zapisz|zmien|usun|dodaj|ustaw/i.test(n.name)))
+})
+test('kontrakt danych Wiesława: plik jest tym, co oddaje moduł, każde narzędzie ma temat, a tematy wskazują istniejące narzędzia',async()=>{
+  const {kontraktDanych,TEMATY,DOPYTANIA}=await import('./dane-wieslawa.mjs'),k=kontraktDanych()
+  assert.deepEqual(JSON.parse(readFileSync(new URL('./wieslaw-dane-kontrakt.json',import.meta.url),'utf8')),JSON.parse(JSON.stringify(k)))
+  assert.deepEqual(k.narzedziaBezTematu,[])
+  const nazwy=new Set(narzedzia().map(n=>n.name))
+  for(const t of k.tematy){assert.ok(t.pytania.length&&t.mowi.length&&t.nieMowi.length,t.temat);for(const n of t.narzedzia)assert.ok(nazwy.has(n),n)}
+  for(const d of DOPYTANIA)assert.ok(d.wywolanie===null||nazwy.has(d.wywolanie.narzedzie),d.zdanie)
+  assert.deepEqual([k.uprawnienia.zapis,k.progiWykonania.czesciowo,k.progiWykonania.ponadPlan,TEMATY.map(t=>t.temat)],[false,70,130,['wynik i tempo','dystans i przewyższenia','realizacja planu','obciążenie','cel treningu','prognoza i rekordy']])
+})

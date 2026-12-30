@@ -4,11 +4,11 @@ Kontrakty: `biegamy-kalkulator-wieslawa-v2`, `biegamy-watek-obliczen-v1`, `biega
 Zasada bez zmian: **model prowadzi rozmowę, liczby liczy silnik.** Moduły nie mają osobowości, nie pamiętają rozmów, nie znają modelu ani głosu.
 
 Postać maszynowa: `kalkulator-kontrakt.json`. Przykłady z dokładnymi odpowiedziami: `przyklady/kalkulator-przyklady.json`
-(29 wywołań i 6 dopowiedzeń). Oba pliki odtwarza `node odbior/generuj-kalkulator.mjs`, a test pilnuje, że są tym, co oddaje moduł.
+(30 wywołań i 9 dopowiedzeń). Oba pliki odtwarza `node odbior/generuj-kalkulator.mjs`, a test pilnuje, że są tym, co oddaje moduł.
 
-Uwaga o nazwach: tekstów „ONE BUTTON III” i „XIX-02” nie znalazłem w repozytorium ani na gałęziach. Przyjąłem:
-One Button III to następca `wieslaw-lab/one-button/` (port `calc(tekst)`), a XIX-02 to zasada „porównuj wartości dokładne, zaokrąglaj dopiero zapis”.
-Jeśli XIX-02 znaczy coś innego, kontrakt porównań (pkt 4) zostaje, a brakującą część trzeba mi wskazać.
+XIX-02 to obserwacja z RC XIX Wicedyrektora (`wicedyrektor/rc19`): procent wykonania jest zaokrąglany przed porównaniem z progami 70 i 130.
+Kontrakt porównań (pkt 4) odpowiada na nią wprost. One Button III rozumiem jako następcę `wieslaw-lab/one-button/` (port `calc(tekst)`).
+Dane do wyjaśnień, „co by było, gdyby” i korekty opisuje `KONTRAKT-DANYCH-WIESLAWA.md`.
 
 ## 1. Dwie drogi podłączenia
 
@@ -52,6 +52,8 @@ Co port rozumie (każdy wiersz jest w macierzy odbiorowej):
 - **Dopowiedzenia:** „a w 45 minut?” (ten sam dystans), „a półmaraton w tym tempie?” (to samo tempo, wartość dokładna), „a przy 4:30?”, „a 10 km?”,
   po interwałach „a po 3:30?”, „a 8 razy?”, „a z przerwą 90 sekund?”.
 - **Odpowiedzi na pytania zwrotne:** „tak, sekundy”, „46:40”, „po 5:00”, „kilometry na godzinę”, „w tym samym tempie” / „w tym samym czasie”.
+- **„Co by było, gdyby”:** „a gdybym pobiegł 15 sekund wolniej?”, „5% szybciej”; samo „wolniej” kończy się pytaniem, o ile.
+- **Korekty:** „nie, 47:40”, „pomyłka, miało być 12 km”, „nie, po 5:10”: nowy wynik i to, co wyszło poprzednio.
 - **Dwuznaczność zamiast zgadywania:** po „10 km w 50 minut” samo „a 5 km?” kończy się pytaniem „w tym samym tempie czy w tym samym czasie?”.
 - **Odpowiedź bez treści:** pytanie wraca najwyżej dwa razy, potem `nie moje`. Liczba nie pada.
 
@@ -59,7 +61,7 @@ Port nie odpowiada na pytania o dziennik, plan, rekordy, zdrowie ani na poleceni
 
 ## 4. Narzędzia
 
-`K.narzedzia` to 19 definicji `{name, description, input_schema}`: 18 funkcji `kalkulator_*` i `kalkulator_dopowiedz`.
+`K.narzedzia` to 20 definicji `{name, description, input_schema}`: 19 funkcji `kalkulator_*` i `kalkulator_dopowiedz`.
 Nowe w 1.4.6:
 
 | Narzędzie | Do czego | Najważniejsze liczby |
@@ -67,7 +69,8 @@ Nowe w 1.4.6:
 | `kalkulator_porownaj` | który wynik albo tempo jest szybsze i o ile | tempo a, tempo b, różnica tempa, różnica względna, różnica czasu (ten sam dystans); `wniosek {szybszy, rowne, rowneWZapisie}` |
 | `kalkulator_przewyzszenia` | metry w górę na km, średnie nachylenie, dystans i tempo równoważne po płaskim | liczby z umowy One mają `niepewnosc.stan = 'założenie'` |
 | `kalkulator_ocena_wykonania` | czy trening się odbył i ile planu zrobiono | plan, wykonano, realizacja, różnica; `ocena {klasa, odbylSie, miara, pelny}` |
-| `kalkulator_dopowiedz` | dopowiedzenie albo odpowiedź na pytanie zwrotne | wynik funkcji, do której się odnosi, i `dopowiedzenie {do, zmienione}` |
+| `kalkulator_wyjasnij_jednostke` | fakty do „dlaczego akurat to?” | cel jednostki, waga rodzaju, miejsce w tygodniu, obciążenie; `powody`, `nieWiadomo` |
+| `kalkulator_dopowiedz` | dopowiedzenie, „co by było, gdyby” (`wzgledne`), korekta (`korekta`) albo odpowiedź na pytanie zwrotne | wynik funkcji, do której się odnosi, i `dopowiedzenie {do, zmienione}` |
 
 **Porównania (XIX-02).** Znak i różnica powstają z pola `wartosc`. `rowneWZapisie: true` przy `rowne: false` znaczy: oba zapisy wyglądają tak samo
 (4:40/km i 4:40/km), a wartości się różnią (279,6 i 280,4 s/km). Wtedy mówi się różnicę z zapisu `różnica tempa` („0,8 s/km”), a nie „to samo tempo”.

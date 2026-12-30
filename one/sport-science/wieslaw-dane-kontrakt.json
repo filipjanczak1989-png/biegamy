@@ -1,0 +1,209 @@
+{
+ "kontrakt": "biegamy-dane-wieslawa-v1",
+ "kalkulator": "biegamy-kalkulator-wieslawa-v2",
+ "watek": "biegamy-watek-obliczen-v1",
+ "ocena": "biegamy-ocena-wykonania-v1",
+ "uprawnienia": {
+  "odczyt": true,
+  "zapis": false,
+  "opis": "żadne narzędzie nie zmienia danych; test sprawdza to na zamrożonych danych"
+ },
+ "liczba": {
+  "pola": [
+   "nazwa",
+   "wartosc",
+   "jednostka",
+   "zapis",
+   "zrodlo",
+   "podstawa",
+   "niepewnosc"
+  ],
+  "wartosc": "dokładna, do porównań i dalszych obliczeń",
+  "zapis": "jedyna postać, którą wolno wypowiedzieć"
+ },
+ "progiWykonania": {
+  "czesciowo": 70,
+  "ponadPlan": 130,
+  "porownanie": "wykonano × 100 wobec progu × plan, bez zaokrąglania",
+  "wlaczne": true
+ },
+ "tematy": [
+  {
+   "temat": "wynik i tempo",
+   "pytania": [
+    "10 km w 46:40 to jakie tempo?",
+    "Ile zajmie półmaraton po 5:00?",
+    "Co szybsze: 46:36 czy 46:44 na 10 km?"
+   ],
+   "narzedzia": [
+    "kalkulator_tempo",
+    "kalkulator_czas",
+    "kalkulator_dystans",
+    "kalkulator_przelicz",
+    "kalkulator_porownaj",
+    "kalkulator_sprawdz_spojnosc",
+    "kalkulator_interwaly_plan",
+    "kalkulator_tempo_treningu"
+   ],
+   "mowi": [
+    "zapis liczby z pola zapis",
+    "przy porównaniu: różnicę z wartości dokładnych, także gdy oba zapisy są takie same"
+   ],
+   "nieMowi": [
+    "liczby policzonej samodzielnie",
+    "„to samo tempo”, gdy wniosek.rowne jest false"
+   ]
+  },
+  {
+   "temat": "dystans i przewyższenia",
+   "pytania": [
+    "Ile przebiegnę w 45 minut po 5:30?",
+    "10 km z 200 m podbiegów: ile to po płaskim?"
+   ],
+   "narzedzia": [
+    "kalkulator_dystans",
+    "kalkulator_przelicz",
+    "kalkulator_przewyzszenia",
+    "kalkulator_okrazenia",
+    "kalkulator_miedzyczasy"
+   ],
+   "mowi": [
+    "przy liczbie z niepewnością „założenie”: że to umowa One (metr w górę jak 10 m), a nie pomiar"
+   ],
+   "nieMowi": [
+    "tempa „skorygowanego o podbiegi” jako pomiaru"
+   ]
+  },
+  {
+   "temat": "realizacja planu",
+   "pytania": [
+    "Czy realizuję plan?",
+    "Zrobiłem 5 km z planowanych 8 km. Jak to się liczy?",
+    "Jak wyszła ostatnia jednostka?"
+   ],
+   "narzedzia": [
+    "kalkulator_plan_wykonanie",
+    "kalkulator_ocena_wykonania",
+    "kalkulator_interwaly_wykonanie"
+   ],
+   "mowi": [
+    "dwa fakty osobno: trening się odbył (ocena.odbylSie) i ile planu zrobiono (realizacja)",
+    "klasę z pola ocena.klasa: częściowo, wykonany, ponad plan"
+   ],
+   "nieMowi": [
+    "„plan zrobiony”, gdy ocena.pelny jest false",
+    "procentu innego niż zapis realizacji"
+   ]
+  },
+  {
+   "temat": "obciążenie",
+   "pytania": [
+    "Jakie mam obciążenie?",
+    "Czy nie trenuję za dużo?"
+   ],
+   "narzedzia": [
+    "kalkulator_obciazenie",
+    "kalkulator_statystyki"
+   ],
+   "mowi": [
+    "liczby obciążenia z ich podstawą: minuty ruchu × waga rodzaju treningu"
+   ],
+   "nieMowi": [
+    "oceny zdrowia, kontuzji ani ryzyka: liczby opisują objętość",
+    "progów, których nie ma w wyniku"
+   ]
+  },
+  {
+   "temat": "cel treningu",
+   "pytania": [
+    "Dlaczego akurat to?",
+    "Po co ten trening?",
+    "Co mam jutro i czemu tyle?"
+   ],
+   "narzedzia": [
+    "kalkulator_wyjasnij_jednostke"
+   ],
+   "mowi": [
+    "fakty z pola powody: cel jednostki, wagę rodzaju, miejsce w tygodniu, obciążenie",
+    "wprost to, co stoi w polu nieWiadomo: One nie zna uzasadnienia autora planu"
+   ],
+   "nieMowi": [
+    "zmyślonego uzasadnienia trenera",
+    "zmiany planu ani obietnicy zmiany"
+   ]
+  },
+  {
+   "temat": "prognoza i rekordy",
+   "pytania": [
+    "Na ile mogę liczyć w półmaratonie?",
+    "Jaki mam rekord na 10 km?"
+   ],
+   "narzedzia": [
+    "kalkulator_prognoza",
+    "kalkulator_rekordy"
+   ],
+   "mowi": [
+    "przedział z pola niepewnosc, a nie jedną liczbę",
+    "założenia prognozy"
+   ],
+   "nieMowi": [
+    "pewnego wyniku",
+    "rekordu spoza dziennika"
+   ]
+  }
+ ],
+ "dopytania": [
+  {
+   "zdanie": "Dlaczego akurat to?",
+   "po": "odpowiedzi o planie albo jednostce",
+   "wywolanie": {
+    "narzedzie": "kalkulator_wyjasnij_jednostke",
+    "argumenty": "{dzien} tej jednostki, o której była mowa"
+   },
+   "uwaga": "sterownik podaje modelowi wynik tego narzędzia, a nie samo wcześniejsze zdanie; bez dnia narzędzie bierze najbliższą jednostkę od dziś"
+  },
+  {
+   "zdanie": "A gdybym pobiegł wolniej?",
+   "po": "dowolnego obliczenia z tempem",
+   "wywolanie": {
+    "narzedzie": "kalkulator_dopowiedz",
+    "argumenty": "{wzgledne:{tempo:{oSekundNaKm}}} z liczbą z bieżącego zdania"
+   },
+   "uwaga": "bez liczby („wolniej”) wynik to „dopytaj”, powód „o ile”: model pyta, o ile, i niczego nie zakłada; wynik to wariant i nie zmienia planu"
+  },
+  {
+   "zdanie": "A w 45 minut? / A półmaraton w tym tempie?",
+   "po": "obliczenia tempa albo czasu",
+   "wywolanie": {
+    "narzedzie": "kalkulator_dopowiedz",
+    "argumenty": "{zmiany} albo {funkcja, zmiany, odniesienia}"
+   },
+   "uwaga": "liczby z poprzedniego wyniku idą przez odniesienia, w wartości dokładnej"
+  },
+  {
+   "zdanie": "Nie 46:40, tylko 47:40.",
+   "po": "obliczenia z liczbą podaną w rozmowie",
+   "wywolanie": {
+    "narzedzie": "kalkulator_dopowiedz",
+    "argumenty": "{zmiany:{czas:…}, korekta:true}"
+   },
+   "uwaga": "wynik niesie pole korekta: co było, co jest, różnicę; poprzedni wynik przestaje obowiązywać i nie wolno do niego wracać"
+  },
+  {
+   "zdanie": "Wczoraj było 12 km, nie 10.",
+   "po": "odpowiedzi z dziennika albo planu",
+   "wywolanie": null,
+   "uwaga": "to korekta danych w One, nie obliczenia: kalkulator jej nie wykonuje. Zapis w dzienniku zmienia osoba w One (wpis z numerem wersji); po zmianie sterownik woła narzędzie od nowa"
+  }
+ ],
+ "zasady": [
+  "każdą liczbę w wypowiedzi daje silnik: model przepisuje pole zapis i nie liczy, nie zaokrągla ani nie porównuje sam",
+  "porównanie z progiem i między wynikami robi silnik na wartościach dokładnych; zaokrągla się dopiero zapis",
+  "liczba bez wartości (wartosc: null) znaczy „nie wiem”: model mówi, czego brakuje, z pola niepewnosc.opis",
+  "stan „dopytaj” znaczy pytanie do osoby, nie zgadywanie; stan „sprzeczne” znaczy, że podane liczby się wykluczają",
+  "narzędzia tylko czytają: żadne nie zmienia planu, dziennika, rekordów ani celu; model nie obiecuje zmiany planu i jej nie ogłasza",
+  "dane osoby podaje gospodarz rozmowy dla zalogowanego konta; model nie wpisuje ich do argumentów",
+  "wątek obliczeń jest wartością trzymaną przez gospodarza; kalkulator nie pamięta rozmów"
+ ],
+ "narzedziaBezTematu": []
+}

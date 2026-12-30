@@ -4170,6 +4170,304 @@
      "pytanie": null
     }
    }
+  },
+  {
+   "pytanie": "Dlaczego akurat to? (bieg ciągły z 17 grudnia)",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "wyjasnij_jednostke",
+    "argumenty": {
+     "dzien": "2026-12-17"
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "wyjasnij_jednostke",
+    "stan": "policzone",
+    "wejscie": {
+     "jednostka": {
+      "dzien": "2026-12-17",
+      "typ": "Bieg ciągły",
+      "stan": "wykonany",
+      "autor": null
+     },
+     "dzis": "2026-12-20"
+    },
+    "liczby": [
+     {
+      "nazwa": "plan: dystans",
+      "wartosc": 12300,
+      "jednostka": "m",
+      "zapis": "12,3 km",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "cel jednostki w metrach",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "waga rodzaju",
+      "wartosc": 3.5,
+      "jednostka": "pkt/min",
+      "zapis": "3,5 pkt/min",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "waga rodzaju treningu w obciążeniu One: punkty za minutę ruchu",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "jednostki biegowe w tygodniu",
+      "wartosc": 6,
+      "jednostka": "szt.",
+      "zapis": "6",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "jednostki biegowe planu od poniedziałku do niedzieli",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "plan tygodnia",
+      "wartosc": 80400,
+      "jednostka": "m",
+      "zapis": "80,4 km",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "suma celów w metrach jednostek biegowych tygodnia",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "udział w planie tygodnia",
+      "wartosc": 15.299,
+      "jednostka": "%",
+      "zapis": "15,3%",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "cel jednostki ÷ plan tygodnia",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "w tygodniu wykonano",
+      "wartosc": 82489,
+      "jednostka": "m",
+      "zapis": "82,489 km",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "suma metrów jednostek wykonanych do dziś",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dni od poprzedniej jednostki",
+      "wartosc": 1,
+      "jednostka": "dni",
+      "zapis": "1 dni",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "data jednostki − data poprzedniej jednostki planu",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dni do następnej jednostki",
+      "wartosc": 2,
+      "jednostka": "dni",
+      "zapis": "2 dni",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "data następnej jednostki planu − data jednostki",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "7 dni wobec średniej 4 tygodni",
+      "wartosc": 1.13,
+      "jednostka": "×",
+      "zapis": "1,13 ×",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "punkty z 7 dni ÷ średnia tygodniowa z 28 dni wcześniej",
+      "okres": {
+       "od": "2026-11-16",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest progiem bezpieczeństwa",
+      "zmiana": {
+       "teraz": 1077,
+       "wczesniej": 951
+      }
+     },
+     {
+      "nazwa": "świeżość",
+      "wartosc": -23.7,
+      "jednostka": "pkt/dzień",
+      "zapis": "−23,7 pkt/dzień",
+      "zrodlo": "forma.mjs (One)",
+      "podstawa": "forma (42 dni) − zmęczenie (7 dni)",
+      "wariant": "obciążenie",
+      "okres": {
+       "od": "2025-11-03",
+       "do": "2026-12-20"
+      },
+      "liczbaBiegow": null,
+      "niepewnosc": {
+       "stan": "brak"
+      },
+      "nieZnaczy": "nie jest oceną regeneracji ani ryzyka"
+     },
+     {
+      "nazwa": "realizacja",
+      "wartosc": 102.293,
+      "jednostka": "%",
+      "zapis": "102,3%",
+      "zrodlo": "plan w One, jednostka z 2026-12-17",
+      "podstawa": "wykonano ÷ plan; klasa z wartości dokładnej",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [
+     "funkcja podaje fakty z planu i dziennika; nie ocenia, czy jednostka jest dobrze dobrana",
+     "waga rodzaju opisuje, jak mocno minuta takiego treningu liczy się do obciążenia w One"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "kontekst": {
+     "tydzien": {
+      "od": "2026-12-14",
+      "do": "2026-12-20"
+     },
+     "poprzednia": {
+      "dzien": "2026-12-16",
+      "typ": "Spokojny bieg",
+      "stan": "wykonany"
+     },
+     "nastepna": {
+      "dzien": "2026-12-19",
+      "typ": "Spokojny bieg",
+      "stan": "wykonany"
+     },
+     "ocena": {
+      "klasa": "wykonany",
+      "odbylSie": true,
+      "pelny": true
+     }
+    },
+    "powody": [
+     {
+      "temat": "rodzaj i cel jednostki",
+      "liczby": [
+       "plan: dystans",
+       "waga rodzaju"
+      ]
+     },
+     {
+      "temat": "miejsce w tygodniu",
+      "liczby": [
+       "jednostki biegowe w tygodniu",
+       "plan tygodnia",
+       "udział w planie tygodnia",
+       "w tygodniu wykonano",
+       "dni od poprzedniej jednostki",
+       "dni do następnej jednostki"
+      ]
+     },
+     {
+      "temat": "obciążenie z ostatnich tygodni",
+      "liczby": [
+       "7 dni wobec średniej 4 tygodni",
+       "świeżość"
+      ]
+     },
+     {
+      "temat": "wykonanie",
+      "liczby": [
+       "realizacja"
+      ]
+     }
+    ],
+    "nieWiadomo": [
+     "One nie przechowuje uzasadnienia autora planu: nie wiadomo, dlaczego wybrano akurat tę jednostkę",
+     "plan nie mówi, kto ułożył tę jednostkę",
+     "jednostka nie ma tempa docelowego"
+    ],
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "wyjasnij_jednostke",
+     "argumenty": {
+      "dzien": "2026-12-17"
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "plan: dystans",
+       "wartosc": 12300,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "waga rodzaju",
+       "wartosc": 3.5,
+       "jednostka": "pkt/min"
+      },
+      {
+       "nazwa": "jednostki biegowe w tygodniu",
+       "wartosc": 6,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "plan tygodnia",
+       "wartosc": 80400,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "udział w planie tygodnia",
+       "wartosc": 15.299,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "w tygodniu wykonano",
+       "wartosc": 82489,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "dni od poprzedniej jednostki",
+       "wartosc": 1,
+       "jednostka": "dni"
+      },
+      {
+       "nazwa": "dni do następnej jednostki",
+       "wartosc": 2,
+       "jednostka": "dni"
+      },
+      {
+       "nazwa": "7 dni wobec średniej 4 tygodni",
+       "wartosc": 1.13,
+       "jednostka": "×"
+      },
+      {
+       "nazwa": "świeżość",
+       "wartosc": -23.7,
+       "jednostka": "pkt/dzień"
+      },
+      {
+       "nazwa": "realizacja",
+       "wartosc": 102.293,
+       "jednostka": "%"
+      }
+     ],
+     "pytanie": null
+    }
+   }
   }
  ],
  "dopowiedzenia": [
@@ -4998,6 +5296,490 @@
       "czas"
      ],
      "usuniete": []
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "10 km w 46:36 to jakie tempo?",
+   "poprzednieWywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    },
+    "stan": "policzone",
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 279.6,
+      "jednostka": "s/km"
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 449.973,
+      "jednostka": "s/mi"
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.876,
+      "jednostka": "km/h"
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 8,
+      "jednostka": "mph"
+     }
+    ],
+    "pytanie": null
+   },
+   "pytanie": "A gdybym pobiegł 15 sekund na kilometr wolniej?",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "wzgledne": {
+      "tempo": {
+       "oSekundNaKm": 15
+      }
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "czas",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "tempo": {
+      "sKm": 294.6,
+      "zapis": "294,6 s/km"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "czas",
+      "wartosc": 2946,
+      "jednostka": "s",
+      "zapis": "49:06",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas = dystans × tempo (10 km × 294,6 s/km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo",
+      "wartosc": 294.6,
+      "jednostka": "s/km",
+      "zapis": "4:55/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo z pytania przeliczone na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [
+     "to wariant „co by było, gdyby”: nie zmienia planu, dziennika ani poprzedniego wyniku"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "czas",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "tempo": {
+       "wartosc": 294.6,
+       "jednostka": "s/km"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "czas",
+       "wartosc": 2946,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo",
+       "wartosc": 294.6,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "tempo",
+     "zmienione": [
+      "dystans",
+      "tempo"
+     ],
+     "usuniete": []
+    },
+    "coGdyby": {
+     "wielkosc": "tempo",
+     "zmiana": {
+      "o": 15
+     },
+     "bylo": 279.6,
+     "jest": 294.6,
+     "porownanie": [
+      {
+       "nazwa": "tempo",
+       "jednostka": "s/km",
+       "bylo": 279.6,
+       "jest": 294.6,
+       "zapisBylo": "4:40/km",
+       "zapisJest": "4:55/km",
+       "roznica": 15,
+       "zapisRoznicy": "+15 s/km",
+       "rowneWZapisie": false
+      }
+     ]
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "10 km w 46:36 to jakie tempo?",
+   "poprzednieWywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    },
+    "stan": "policzone",
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 279.6,
+      "jednostka": "s/km"
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 449.973,
+      "jednostka": "s/mi"
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.876,
+      "jednostka": "km/h"
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 8,
+      "jednostka": "mph"
+     }
+    ],
+    "pytanie": null
+   },
+   "pytanie": "A gdybym pobiegł wolniej?",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "wzgledne": {
+      "tempo": {}
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "tempo",
+    "stan": "dopytaj",
+    "wejscie": null,
+    "liczby": [],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": {
+     "co": "o ile",
+     "opis": "wzgledne.tempo: potrzebna liczba różna od zera: oSekundNaKm albo oProcent; samo „wolniej” albo „szybciej” to za mało, trzeba zapytać, o ile"
+    },
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo",
+       "wartosc": 279.6,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo na milę",
+       "wartosc": 449.973,
+       "jednostka": "s/mi"
+      },
+      {
+       "nazwa": "prędkość",
+       "wartosc": 12.876,
+       "jednostka": "km/h"
+      },
+      {
+       "nazwa": "prędkość w milach",
+       "wartosc": 8,
+       "jednostka": "mph"
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "10 km w 46:40 to jakie tempo?",
+   "poprzednieWywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:40"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:40"
+     }
+    },
+    "stan": "policzone",
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 280,
+      "jednostka": "s/km"
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 450.616,
+      "jednostka": "s/mi"
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.857,
+      "jednostka": "km/h"
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 7.989,
+      "jednostka": "mph"
+     }
+    ],
+    "pytanie": null
+   },
+   "pytanie": "Nie 46:40, tylko 47:40.",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "zmiany": {
+      "czas": {
+       "zapis": "47:40"
+      }
+     },
+     "korekta": true
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "tempo",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "czas": {
+      "sekundy": 2860,
+      "zapis": "47:40"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 286,
+      "jednostka": "s/km",
+      "zapis": "4:46/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans (2860 s ÷ 10 km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 460.272,
+      "jednostka": "s/mi",
+      "zapis": "7:40/milę",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo na kilometr × 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.587,
+      "jednostka": "km/h",
+      "zapis": "12,6 km/h",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "3600 ÷ tempo w sekundach na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 7.821,
+      "jednostka": "mph",
+      "zapis": "7,8 mph",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "prędkość w km/h ÷ 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [
+     "korekta dotyczy liczb podanych w rozmowie; wpis w dzienniku i plan zmienia tylko osoba w One"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "47:40"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo",
+       "wartosc": 286,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo na milę",
+       "wartosc": 460.272,
+       "jednostka": "s/mi"
+      },
+      {
+       "nazwa": "prędkość",
+       "wartosc": 12.587,
+       "jednostka": "km/h"
+      },
+      {
+       "nazwa": "prędkość w milach",
+       "wartosc": 7.821,
+       "jednostka": "mph"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "tempo",
+     "zmienione": [
+      "czas"
+     ],
+     "usuniete": []
+    },
+    "korekta": {
+     "pola": [
+      "czas"
+     ],
+     "bylo": {
+      "czas": {
+       "zapis": "46:40"
+      }
+     },
+     "jest": {
+      "czas": {
+       "zapis": "47:40"
+      }
+     },
+     "poprzedniWynikNiewazny": true,
+     "porownanie": [
+      {
+       "nazwa": "tempo",
+       "jednostka": "s/km",
+       "bylo": 280,
+       "jest": 286,
+       "zapisBylo": "4:40/km",
+       "zapisJest": "4:46/km",
+       "roznica": 6,
+       "zapisRoznicy": "+6 s/km",
+       "rowneWZapisie": false
+      }
+     ]
     }
    }
   },

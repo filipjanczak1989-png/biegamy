@@ -101,3 +101,22 @@ test('dopowiedzenie przez narzędzie: liczby w zmianach muszą stać w bieżący
   assert.equal(K.wywolaj('kalkulator_dopowiedz',{zmiany:{czas:{minuty:45}}},{pytanie:'A w 45 minut?'}).pytanie.co,'brak wątku')
   assert.equal(K.odpowiedz('10 km w 50 minut to jakie tempo?').tresc,'50:00 na 10 km to 5:00/km, czyli 12 km/h.')
 })
+test('port tekstowy: „a gdybym pobiegł wolniej?” i korekty wcześniejszych liczb',()=>{
+  // 279,6 + 10 = 289,6 s/km; 2896 s = 48:16; 100 s dłużej.
+  assert.deepEqual(rozmowa(['10 km w 46:36 to jakie tempo?','a gdybym pobiegł wolniej?','10 sekund']).slice(1),[
+    ['dopytaj','O ile wolniej? Podaj różnicę w sekundach na kilometr, na przykład 10 sekund.'],
+    ['policzone','10 km w tempie 4:50/km (dokładnie 289,6 s/km) to 48:16, czyli 1:40 dłużej niż przy 4:40/km. To tylko wariant, niczego nie zmienia w planie.']])
+  assert.deepEqual(rozmowa(['10 km w 50 minut to jakie tempo?','a gdybym pobiegł 15 sekund wolniej?','a gdybym pobiegł 5% szybciej?']).slice(1).map(x=>x[1]),[
+    '10 km w tempie 5:15/km to 52:30, czyli 2:30 dłużej niż przy 5:00/km. To tylko wariant, niczego nie zmienia w planie.',
+    '10 km w tempie 4:45/km to 47:30, czyli 2:30 krócej niż przy 5:00/km. To tylko wariant, niczego nie zmienia w planie.'])
+  // Wariant nie staje się nowym punktem odniesienia: drugi wariant liczy się od 5:00, nie od 5:15.
+  assert.equal(odpowiedzTekstem('a gdybym pobiegł wolniej?').stan,'nie moje')
+  assert.equal(rozmowa(['10 km w 50 minut to jakie tempo?','a gdybym pobiegł 300 sekund szybciej?'])[1][0],'dopytaj')
+  // Korekty: 2860 ÷ 10 = 286 s/km (+6). 2800 ÷ 12 = 233,33 s/km (−46,7). 5 × 310 = 1550 s. 6 × 300 = 1800 s.
+  assert.equal(rozmowa(['10 km w 46:40 to jakie tempo?','nie, 47:40'])[1][1],'Poprawione: 47:40 na 10 km to 4:46/km, czyli 12,6 km/h. Poprzednio wyszło 4:40/km, różnica +6 s/km.')
+  assert.equal(rozmowa(['10 km w 46:40 to jakie tempo?','pomyłka, miało być 12 km'])[1][1],'Poprawione: 46:40 na 12 km to 3:53/km, czyli 15,4 km/h. Poprzednio wyszło 4:40/km, różnica −46,7 s/km.')
+  assert.equal(rozmowa(['5 km po 5:00 ile to?','nie, po 5:10'])[1][1],'Poprawione: 5 km w tempie 5:10/km to 25:50. Poprzednio wyszło 25:00.')
+  assert.equal(rozmowa(['5 km po 5:00 ile to?','przepraszam, 6 km'])[1][1],'Poprawione: 6 km w tempie 5:00/km to 30:00. Poprzednio wyszło 25:00.')
+  // Po korekcie dopowiedzenia odnoszą się do poprawionych liczb.
+  assert.equal(rozmowa(['10 km w 46:40 to jakie tempo?','nie, 47:40','a półmaraton w tym tempie?'])[2][1],'półmaraton (21,0975 km) w tempie 4:46/km to 1:40:34.')
+})

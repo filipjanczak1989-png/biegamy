@@ -79,5 +79,12 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 - `kalkulator.mjs` (kontrakt v2): `porownaj`, `przewyzszenia`, `ocena_wykonania`, wątek obliczeń i `dopowiedz`.
 - `one-button.mjs` (kontrakt v2): port tekstowy `odpowiedz(tekst,{watek})` z dopowiedzeniami i odpowiedziami na pytania zwrotne.
 - `jednostki.mjs`: sekundy bez minut, liczebniki słowami, dwa odcinki w jednym pytaniu, dystans z czasu i tempa.
-- `KONTRAKT-NARZEDZI-1.4.6.md`: kontrakt dla Cloud III. `ODBIOR-1.4.6.md`, `odbior/macierz-146.mjs`: niezależna macierz odbiorowa (88 przypadków).
+- `KONTRAKT-NARZEDZI-1.4.6.md`: kontrakt dla Cloud III. `ODBIOR-1.4.6.md`, `odbior/macierz-146.mjs`: niezależna macierz odbiorowa.
+
+## 1.4.6 Trust the Numbers
+
+- `dane-wieslawa.mjs`, `wieslaw-dane-kontrakt.json`, `KONTRAKT-DANYCH-WIESLAWA.md`: kontrakt danych dla Wiesława (tematy, dopytania, zasady, progi).
+- `kalkulator.mjs`: `wyjasnij_jednostke` („dlaczego akurat to?”), `dopowiedz` z `wzgledne` („a gdybym pobiegł wolniej?”) i `korekta`.
+- `one-button.mjs`: te same dopytania i korekty w porcie tekstowym.
+- Macierz odbiorowa ma 116 przypadków, w tym wartości progowe z RC XIX i 5 km z 8 km.
 

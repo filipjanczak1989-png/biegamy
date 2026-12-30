@@ -4,7 +4,7 @@ Niezależna macierz do odbioru inteligencji sportowej i matematycznej Wiesława.
 z definicji (tempo = sekundy × 1000 ÷ metry, półmaraton 21 097,5 m, umowa 10 m za metr w górę, progi 70% i 130% na liczbach całkowitych),
 bez importu modułów One i bez modułów kalkulatora. Dane wyłącznie syntetyczne.
 
-## Zawartość: 88 przypadków
+## Zawartość: 116 przypadków
 
 | Grupa | Zakres | Przypadków |
 |---|---|---|
@@ -17,10 +17,14 @@ bez importu modułów One i bez modułów kalkulatora. Dane wyłącznie syntetyc
 | G | zdania spoza liczenia: port nie odpowiada | 5 |
 | H | porównanie wartości dokładnych (XIX-02) | 6 |
 | I | przewyższenia | 5 |
-| J | ocena wykonania: metry, czas, powtórzenia, progi | 26 |
+| J | ocena wykonania: metry, czas, powtórzenia, progi, wartości z RC XIX | 31 |
 | K | dopowiedzenia przez narzędzie, wątek obliczeń | 10 |
+| L | „a gdybym pobiegł wolniej?” w rozmowie | 5 |
+| M | korekty wcześniejszych liczb w rozmowie | 4 |
+| O | „co by było, gdyby” i korekty przez narzędzie | 9 |
+| P | „dlaczego akurat to?”: fakty z planu syntetycznego, 5 km z 8 km | 5 |
 
-A–G to rozmowy (41), H–K to wywołania narzędzi (47).
+A–G, L i M to rozmowy (50), H–K, O i P to wywołania narzędzi (66).
 
 ## Jak uruchomić
 
@@ -39,7 +43,7 @@ KOPIA=/sciezka/do/wydania WYNIK=rozmowa.json node --test odbior/przebieg-146.mjs
 ```
 
 Pierwsze polecenie bada moduł z tej gałęzi, drugie moduł z dowolnej kopii, trzecie rozmowę z Wiesławem na silniku wydania
-(grupy A–E; kroki oznaczone `tylkoPort` są pomijane). Kod wyjścia 1 przy pierwszej niezgodności, lista niezgodności na wyjściu.
+(grupy A–E, L i M; kroki oznaczone `tylkoPort` są pomijane). Kod wyjścia 1 przy pierwszej niezgodności, lista niezgodności na wyjściu.
 Macierz niczego nie poprawia i nie zna odpowiedzi modułu z góry.
 
 ## Kryteria
@@ -54,19 +58,22 @@ Macierz niczego nie poprawia i nie zna odpowiedzi modułu z góry.
 
 | Co badane | Wynik |
 |---|---|
-| moduł z tej gałęzi (`odbior-146.mjs`) | 88 / 88 |
+| moduł z tej gałęzi (`odbior-146.mjs`) | 116 / 116 |
 | rozmowa wydania 1.4.5 `9ed3b0cb`, bez zmian (`przebieg-146.mjs`) | 3 / 30 |
 | rozmowa 1.4.5 na prywatnej kopii z podmienionym samym `jednostki.mjs` | 14 / 31 |
 
 Wynik rozmowy 1.4.5 jest punktem odniesienia, a nie zarzutem: dopowiedzenia, interwały i pytania zwrotne z grup B–D to zakres 1.4.6
-i wejdą dopiero po podłączeniu portu tekstowego albo narzędzi. Wynik 3 / 30 pochodzi sprzed dodania jednego przypadku do grupy A.
+i wejdą dopiero po podłączeniu portu tekstowego albo narzędzi. Oba wyniki rozmowy 1.4.5 pochodzą z pierwszej wersji macierzy (grupy A–E);
+grup L i M na wydaniu nie uruchamiałem.
 
-Jedna poprawka oczekiwania w trakcie budowy macierzy: dla 2339 s z 1800 s wpisałem ręcznie „129,94%”; poprawny zapis według reguły
+Trzy poprawki oczekiwań w trakcie budowy macierzy, wszystkie po stronie macierzy, nie modułu: udział 8000 ÷ 30 000 ma zapis „26,7%”
+(wpisałem „26,67%”); zakaz „0:00” w pytaniu o zakres trafiał w tekst „20:00” i został zastąpiony słowami wyniku; oraz: dla 2339 s z 1800 s wpisałem ręcznie „129,94%”; poprawny zapis według reguły
 (jedno miejsce po przecinku, więcej tylko przy samym progu) to „129,9%”. Błąd był w macierzy, nie w module.
 
 ## Reguła częściowego wykonania (RC15-02) — rekomendacja dla Klaudiusza I
 
-Moduł bez zależności: `ocena.mjs` (`ocenaWykonania`, `porownajDokladnie`, `zapisProcentu`, 24 przypadki brzegowe w `PRZYPADKI`).
+Moduł bez zależności: `ocena.mjs` (`ocenaWykonania`, `porownajDokladnie`, `zapisProcentu`, 29 przypadków brzegowych w `PRZYPADKI`,
+w tym pięć wartości z RC XIX). Tabela wartości z RC XIX i wniosek: `KONTRAKT-DANYCH-WIESLAWA.md`, pkt 7.
 
 1. **Progi zostają: 70% i 130%, oba włączne.** Są już w One (`rodzaje.mjs: CZESC`, `zespol-trenera.mjs: INNA`) i nie mam danych, które uzasadniałyby inne.
    Jedna reguła dla planu w metrach, w czasie i w powtórzeniach; miara to ta, w której zadano trening (powtórzenia, potem metry, potem czas).
