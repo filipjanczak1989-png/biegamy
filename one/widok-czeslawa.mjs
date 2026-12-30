@@ -347,18 +347,18 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     if(obok)el(czekajace,'p','Na decyzję czekają też propozycje o innych zawodnikach · '+obok+'. Zobaczysz je w rozmowie o zespole.','sub')
   }
   pokazPropozycje(start.propozycje)
-  // Powrót do karty: sprawa mogła powstać albo zostać wyjaśniona na innym urządzeniu. Otwartego właśnie potwierdzenia nie zamykamy.
+  // Powrót do karty, po potwierdzeniu dostępu przez panel: sprawa mogła powstać albo zostać wyjaśniona na innym urządzeniu. Otwartego właśnie potwierdzenia nie zamykamy.
   if(!cel){
     const sprawdz=async()=>{
-      if(!okno.isConnected)return document.removeEventListener('visibilitychange',sprawdz)
-      if(document.hidden||sprawa.querySelector('p'))return
+      if(!okno.isConnected)return document.removeEventListener('one:powrot',sprawdz)
+      if(sprawa.querySelector('p'))return
       try{
         const w=await api('czeslawStart',{miejsce:m})
         if(!okno.isConnected||sprawa.querySelector('p'))return
         pokazSprawe(w.wyjasnienie??null);pokazPropozycje(w.propozycje)
       }catch{}
     }
-    document.addEventListener('visibilitychange',sprawdz)
+    document.addEventListener('one:powrot',sprawdz)
   }
   // Podpowiedzi: to, co Wiesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.
   // Przyjęcie niczego nie zapisuje w One: zadaje pytanie albo wskazuje miejsce, w którym człowiek zrobi to sam.
