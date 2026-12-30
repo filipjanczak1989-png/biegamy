@@ -31,6 +31,10 @@ PORTRAIT
 <form><label for="message">Twoje pytanie</label><textarea id="message" rows="2" required maxlength="500"></textarea><button>Wyślij</button></form></details>
 </div>
 <button id="remember" hidden>Co Wiesław o mnie pamięta?</button>
+<details id="diagnostics" hidden>
+<summary>Źródło, czas i koszt</summary>
+<dl></dl><small>Czas do tekstu nie obejmuje odtwarzania głosu. Rezerwacja może przewyższać ostateczny koszt.</small>
+</details>
 <small id="hint">Próba bez mikrofonu i dźwięku</small>
 </section>
 </main>
@@ -39,8 +43,13 @@ PORTRAIT
 <section>
 <div class="eyebrow">Wiesław <span>/</span> Prywatność</div>
 <h1 id="heading" tabindex="-1">Co Wiesław o mnie pamięta?</h1>
-<p id="known" aria-live="polite"></p>
 <small id="scope">Odpowiedź dotyczy konta próbnego Kasi.</small>
+<div id="known" aria-live="polite"></div>
+<div id="erase"></div>
+<details id="consents"><summary>Co oznacza zgoda?</summary>
+<p>Zapis notatek i przekazanie treści do modelu to dwie osobne decyzje. W tej próbie treść nie trafia do zewnętrznego modelu.</p>
+<p>Usunięcie rozmowy nie zamyka alarmu. Cofnięcie zgody nie cofnie danych przekazanych wcześniej.</p></details>
+
 </section>
 </main><script type="module" src="/rozmowa.mjs"></script>
 </body></html>

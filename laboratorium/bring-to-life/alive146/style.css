@@ -113,3 +113,28 @@ textarea{width:100%;cursor:text}
 #resolve button:last-child{background:transparent;text-decoration:underline}
 #resolve p{font-weight:650}
 #receipt:not(:empty),#danger:not(:empty){scroll-margin-top:7rem}
+#diagnostics,#consents{margin:6px 0;color:#e3e5e9;font-size:.95rem;line-height:1.55}
+#diagnostics[open],#consents[open]{background:#1b1d22;padding:0 16px 14px;border-radius:20px;text-align:left}
+#diagnostics summary,#consents summary{color:#d2d7e1;font-weight:550}
+#diagnostics dl{margin:0 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+dd{margin:0;font-weight:700;text-align:right}
+#known{border:0;padding:0;white-space:normal;font-size:1rem}
+#known article{padding:16px 0;border-top:1px solid #ffffff25}
+#known h2{margin:0;font-size:1.26rem}
+#known p{margin:8px 0;color:#e0e1e4}
+#known small,#scope{display:block;color:#bdc3cf}
+#known strong{color:#ffac6f}
+#memory h1{font-size:clamp(1.65rem,3.8vw,2.7rem);margin-bottom:20px}
+#memory section{margin-top:12px}
+#erase button{display:block;width:100%;margin-block:10px}
+#erase button[data-confirm]{background:#972a36}
+#erase p{font-weight:600}
+[data-pose=quiet] .ring{opacity:.5}
+[data-pose=quiet] .eyes{animation:none!important}
+[data-pose=quiet] #reply,[data-pose=quiet] #you{display:none}
+[data-pose=quiet] #label{font-weight:600}
+[data-pose=quiet] #examples small{color:#c1c5ce}
+[data-lite] .art{height:min(26svh,240px)}
+[data-lite] .coach{height:100%}
+[data-lite] .face,[data-lite] .eyes,[data-lite] .mouth{transition:none!important;animation:none!important}
+@media(min-width:751px){[data-lite] .art{height:min(60svh,398px)}}

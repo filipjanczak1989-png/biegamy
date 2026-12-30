@@ -14,7 +14,7 @@ with sync_playwright() as pw:
    p.screenshot(path=f'{width}-{scale}-{lite}-{name}.png')
    assert result[1]==0 and result[2] and (not lite or not result[3])
   def pose(v):p.locator(f'body[data-pose={v}]').wait_for()
-  p.goto('http://127.0.0.1:8624/Wieslaw.html'+('#lite' if lite else ''))
+  p.goto('http://127.0.0.1:8624/'+('Wieslaw-Lite.html' if lite else 'Wieslaw.html'))
   p.evaluate(f'document.documentElement.style.fontSize="{scale*100}%"')
   p.wait_for_timeout(380);shot('start')
   def axe():

@@ -1,0 +1,27 @@
+{
+  "sesje": [
+    {
+      "id": "przyklad",
+      "wypowiedzi": 1,
+      "od": 1700000000000,
+      "ostatnio": 1700000000000,
+      "tematy": []
+    }
+  ],
+  "preferencje": [
+    {
+      "nazwa": "gadatliwosc",
+      "opis": "Długość odpowiedzi",
+      "wartosc": "krótko"
+    }
+  ],
+  "zgodaNaPamiec": true,
+  "notatki": [
+    {
+      "rodzaj": "pory",
+      "opis": "Preferowane godziny",
+      "wartosc": "Biegam rano przed pracą",
+      "od": 1700000000000
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {diagnostics} from './diagnostics.mjs'
 import {persona} from './persona.mjs'
 import {memoryView} from './memory.mjs'
 import {rozmowaGlosowa,STANY} from './sterownik.mjs'
@@ -7,21 +8,32 @@ const zegar={teraz:()=>performance.now(),za:(ms,f)=>{const id=setTimeout(f,ms);r
 const replay=location.protocol==='file:'
 let held=false,ready=false,stopped=false,pending=false,epoch=0
 const paint=persona(document.body,el('lite'))
-let joke=false,interrupted=false
+let joke=false,interrupted=false,turnId=0
+const info=diagnostics(el('diagnostics'))
+const sample=/*SAMPLE*/null
+function clearTurn(){
+ turnId++
+ joke=false
+ info.reset()
+ el('you').textContent=el('reply').textContent=el('message').value=''
+}
 const closeMemory=memoryView({
- read:()=>request('ask',{text:questions[1],voice:false}),
+ read:()=>replay?{wykaz:sample}:request('ask',{text:questions[1],voice:false}),
+ forget:replay?null:()=>request('forget'),
+ onErase:clearTurn,
  canOpen:()=>!document.hidden&&!held&&!stopped&&ready&&!el('remember').hidden
 })
-if(replay)el('scope').textContent='Przykład z sesji testowej Kasi. To zapis odpowiedzi, niezależny od bieżącej próby.'
+if(replay)el('scope').textContent='Przykład z konta testowego Kasi • bez zmian w Twoich danych.'
 let current={stan:'gotowy'}
 const questions=['Co mam dziś w planie?','Co o mnie pamiętasz?','Opowiedz żart','Mam silny ból w klatce piersiowej']
 const records=/*FIXTURES*/[]
-async function request(action,data={}){
+async function request(action,data={},report=()=>{}){
  const generation=epoch
  if(replay){
   if(action==='ask'){
    const result=records[questions.indexOf(data.text)]
    await new Promise(resolve=>setTimeout(resolve,850))
+   report(result,{})
    return result
   }
   return action==='stop'?records[4]:{}
@@ -31,14 +43,15 @@ async function request(action,data={}){
  if(!res.ok)throw Error()
  const {state,answer}=await res.json()
  if(typeof state?.held!=='boolean')throw Error()
- if(generation!==epoch)return {stale:true}
  if(state.held&&!held)protect()
+ if(generation!==epoch)return {stale:true}
+ if(!state.held)report(answer,state)
  if(action==='resolve')return {...answer,clear:!state.held}
  if(state.held&&action!=='interrupt')showChoices(state.explain)
  return answer??{}
 }
 function protect(){
- closeMemory(false);held=true
+ closeMemory(false);held=true;clearTurn()
  document.body.dataset.held=''
  el('danger').textContent='Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112.'
  el('you').textContent=el('reply').textContent=''
@@ -50,24 +63,31 @@ function render(){
  const busy=['przetwarzam','odpowiadam'].includes(stan)
  const listening=['slucham','slysze','czekam'].includes(stan)
  const blocked=held||stopped||!ready
- el('label').textContent=held?'Aktywna ochrona':stopped?'Rozmowa przerwana':!ready?'Sprawdzam stan…':pending?'Myślę…':powod==='sprawdzam'?'Chwila…':({gotowy:'Jestem tutaj',przetwarzam:'Myślę…',odpowiadam:'Odpowiadam',zakonczona:'Do usłyszenia',wstrzymana:'Rozmowa wstrzymana'})[stan]??STANY[stan]
+ el('label').textContent=held?'Aktywna ochrona':stopped?'Rozmowa przerwana':!ready?'Sprawdzam stan…':pending?'Myślę…':powod==='sprawdzam'?'Chwila…':({gotowy:'Jestem tutaj',czekam:'Jestem obok',przetwarzam:'Myślę…',odpowiadam:'Odpowiadam',zakonczona:'Do usłyszenia',wstrzymana:'Rozmowa wstrzymana'})[stan]??STANY[stan]
  el('talk').hidden=stopped||blocked&&!busy
  el('talk').disabled=pending||(!ready&&!busy)
  el('action').textContent=busy?'Przerwij odpowiedź':listening?'Zakończ rozmowę':'Porozmawiaj'
  el('examples').hidden=blocked||!listening||!current.sluchanie
  el('remember').hidden=blocked||busy||listening||pending
  el('write').hidden=el('remember').hidden||replay
- el('hint').textContent=powod==='odmowa'&&!blocked?'Mikrofon jest zablokowany. Sprawdź uprawnienia strony.':replay?'Symulacja bez dźwięku · zapisane przykłady':'Symulacja bez mikrofonu i dźwięku'
+ el('hint').textContent=stan==='czekam'&&!blocked?'Mów, kiedy chcesz. Nasłuch jest symulowany.':powod==='odmowa'&&!blocked?'Mikrofon jest zablokowany. Sprawdź uprawnienia strony.':replay?'Symulacja bez dźwięku · zapisane przykłady':'Symulacja bez mikrofonu i dźwięku'
 }
 const controller=rozmowaGlosowa({ucho,usta,zegar,
  pytaj:async(text,o)=>{
-  const response=await request('ask',{text,voice:!o.pisane,brief:o.krotko,detail:o.rozwin})
-  joke=response?.intent==='zart'
+  const mine=++turnId,start=performance.now()
+  info.reset()
+  joke=false
+  const response=await request('ask',{text,voice:!o.pisane,brief:o.krotko,detail:o.rozwin},(answer,state)=>{
+   if(mine===turnId&&!stopped&&!held)info.update({answer,state,elapsed:performance.now()-start,replay})
+  })
+  if(response.held&&!held)protect()
+  if(mine!==turnId&&!response.held)return {stale:true}
+  joke=!held&&response.intent==='zart'
   return response
  },
- anuluj:()=>{request('interrupt').catch(()=>{})},
+ anuluj:()=>{turnId++;request('interrupt').catch(()=>{})},
  stopTreningu:()=>{
-  closeMemory(false);epoch++;stopped=true;showChoices(null);document.body.dataset.stop=''
+  closeMemory(false);clearTurn();epoch++;stopped=true;showChoices(null);document.body.dataset.stop=''
   el('receipt').textContent='STOP · Zatrzymanie treningu nie jest jeszcze potwierdzone.'
   el('you').textContent=el('reply').textContent=''
   render()
@@ -82,7 +102,7 @@ const controller=rozmowaGlosowa({ucho,usta,zegar,
  naZapis(z){
   if(z.ochrona&&!held)protect()
   if(stopped||z.stop||held&&!z.ochrona)return
-  if(z.kto==='ty'){el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
+  if(z.kto==='ty'){info.reset();el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
   else{el('reply').textContent=z.tekst;pending=false;render()}
  },
  naZdarzenie(z){
@@ -90,7 +110,7 @@ const controller=rozmowaGlosowa({ucho,usta,zegar,
    el('receipt').textContent=z.tekst
    el('receipt').scrollIntoView({block:'nearest'})
   }
-  if(!held&&!stopped&&z.rodzaj==='slysze'){el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
+  if(!held&&!stopped&&z.rodzaj==='slysze'){info.reset();el('you').textContent='Ty · '+z.tekst;el('reply').textContent=''}
  }
 })
 function check(){
@@ -117,10 +137,10 @@ document.querySelector('form').onsubmit=e=>{
  if(controller.napisz(t)){pending=!stopped;el('message').value='';render()}
 }
 document.onvisibilitychange=()=>{
- if(document.hidden){showChoices(null);closeMemory(false);el('reply').textContent=el('you').textContent='';epoch++;pending=ready=false;controller.zakoncz('karta-ukryta');render()}
+ if(document.hidden){showChoices(null);closeMemory(false);clearTurn();el('reply').textContent=el('you').textContent='';epoch++;pending=ready=false;controller.zakoncz('karta-ukryta');render()}
  else check()
 }
-window.onpagehide=()=>controller.zakoncz('karta-ukryta')
+window.onpagehide=()=>{closeMemory(false);clearTurn();controller.zakoncz('karta-ukryta')}
 check()
 
 // Numery, treść, dostępność opcji i wynik decyzji dostarcza ONE BUTTON II.
