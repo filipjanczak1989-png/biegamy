@@ -95,11 +95,13 @@ with Popen(['node','one/heritage/proba-foto.mjs'],stdin=PIPE,stdout=PIPE,text=Tr
     click(c,'Odśwież widok')
     expect(c.get_by_text('Odznaki publiczne')).to_have_count(0)
     a.context.set_offline(True)
-    # Bez sieci widok zamyka się po dotknięciu albo sam, zależnie od tego, co będzie pierwsze. Oba prowadzą do tego samego przycisku.
-    btn(a,'Odśwież widok').or_(btn(a,'Odśwież')).first.click()
-    expect(btn(a,'Odśwież')).to_be_visible()
+    # Bez sieci widok zamyka się po dotknięciu („Odśwież”) albo sam, gdy nie da się potwierdzić dostępu („Sprawdź dostęp”). W obu przypadkach profil znika.
+    zamkniety=btn(a,'Odśwież').or_(btn(a,'Sprawdź dostęp')).first
+    btn(a,'Odśwież widok').or_(zamkniety).first.click()
+    expect(zamkniety).to_be_visible()
+    expect(a.get_by_text('Kto co widzi')).to_have_count(0)
     a.context.set_offline(False)
-    click(a,'Odśwież')
+    zamkniety.click()
     expect(btn(a,'Profil')).to_be_visible()
     a.reload()
     expect(a.locator('.konta button').first).to_be_visible()

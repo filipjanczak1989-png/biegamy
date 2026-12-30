@@ -132,7 +132,7 @@ test('pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, G
   zeton.ala=await zaloguj(ala);zeton.trener=await zaloguj(trener)
   a=await wejdz(zeton.ala,'zawodnik');c=await wejdz(zeton.trener,'trener')
   assert.equal((await dziennik()).length,biegow+2)
-  for(const sesja of [a,c])assert.deepEqual((({metry,dostawca})=>[metry,dostawca])(await wykonanie(sesja)),[10900,'intervals'],'plan zaliczony tak samo u obojga')
+  for(const sesja of [a,c])assert.deepEqual((w=>[w?.metry,w?.dostawca])(await wykonanie(sesja)),[10900,'intervals'],'plan zaliczony tak samo u obojga')
   assert.deepEqual([(await listy(a)).length,(await sport()).historia.filter(b=>b.nr<0).length,(await kalendarz(a)).biegi.plan.length],[2,odznaki,6],'po restarcie i dogrywce wszystko jest na miejscu')
 
   // 9. Usunięcie konta: znika ze wszystkiego naraz, także z kopii, trafia do rejestru usunięć i nie wraca z następną dogrywką.

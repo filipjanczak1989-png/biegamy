@@ -117,3 +117,11 @@ Kolejność jest stała: audyt tylko do odczytu, odpowiedzi zawodników, raport 
 - [ ] Trener pisze jedną wiadomość, zawodnik odpowiada ponad trzydzieści razy bez potwierdzania: licznik zawodnika nadal pokazuje 1.
 - [ ] Czterdzieści pięć wiadomości od trenera: potwierdzenie najnowszej zostawia nieprzeczytane te ze starszej strony, a przycisk „Starsze wiadomości” podaje ich liczbę.
 - [ ] Zakładka Telefon: ten sam plik podsumowania wczytany dwa razy to jeden trening. Bieg z tej samej godziny z zegarka kończy się pytaniem.
+
+## Dodatkowe kryteria 1.4.3
+
+- [ ] Sezon z celami 30, 33, 36 i 27 km. Zmień nazwę bloku, zapisz, uruchom serwer od nowa: cele bez zmian, u trenera i u zawodnika.
+- [ ] Ten sam blok, inna liczba kilometrów: ekran pyta. „Anuluj” niczego nie zapisuje.
+- [ ] Zespół, „Bez planu w wybranym tygodniu”, potem „Następny tydzień”: lista zmienia się razem z tygodniem. „Bez planu na najbliższe 7 dni” nie zależy od wybranego tygodnia.
+- [ ] Zawodnik z planem na dziś cofa zgodę na treningi: przegląd, pulpit i Wiesław mówią o braku zgody, nigdy o braku planu.
+- [ ] Zawodnik zgłasza ból: poranny przegląd wygląda tak samo jak przed zgłoszeniem, a przycisk „Zespół” jest na górze.
