@@ -124,6 +124,7 @@
       "odcinki": {
        "powtorzen": 3,
        "metry": 3000,
+       "metryRazem": 3000,
        "sekundy": null,
        "zTempa": null,
        "powod": "odcinki zadane w metrach bez tempa: ich czas zależy od biegu"
@@ -222,6 +223,7 @@
    "odcinki": {
     "powtorzen": 3,
     "metry": 3000,
+    "metryRazem": 3000,
     "sekundy": null,
     "zTempa": null,
     "powod": "odcinki zadane w metrach bez tempa: ich czas zależy od biegu"
@@ -242,6 +244,7 @@
    "odcinki": {
     "powtorzen": 3,
     "metry": 3000,
+    "metryRazem": 3000,
     "sekundy": null,
     "zTempa": {
      "od": 690,
@@ -268,6 +271,7 @@
    "odcinki": {
     "powtorzen": 3,
     "metry": null,
+    "metryRazem": null,
     "sekundy": 540,
     "zTempa": null,
     "powod": null

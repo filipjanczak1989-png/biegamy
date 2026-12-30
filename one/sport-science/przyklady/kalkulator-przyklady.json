@@ -1276,7 +1276,7 @@
       "jednostka": "szt.",
       "zapis": "2",
       "zrodlo": "rozpis podany w pytaniu",
-      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą",
+      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą, plus podane przerwy między seriami",
       "niepewnosc": {
        "stan": "brak"
       }
@@ -1451,7 +1451,7 @@
       "jednostka": "szt.",
       "zapis": "2",
       "zrodlo": "rozpis podany w pytaniu",
-      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą",
+      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą, plus podane przerwy między seriami",
       "niepewnosc": {
        "stan": "brak"
       }
@@ -5942,7 +5942,7 @@
       "jednostka": "szt.",
       "zapis": "7",
       "zrodlo": "rozpis podany w pytaniu",
-      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą",
+      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą, plus podane przerwy między seriami",
       "niepewnosc": {
        "stan": "brak"
       }

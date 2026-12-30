@@ -76,10 +76,15 @@ export function tempoZ(t,port=portWzorcowy,pole='tempo'){
   if(!Object.hasOwn(PREDKOSCI,j))dopytaj('jednostka prędkości',pole+': nieobsługiwana jednostka „'+j+'”; obsługiwane: km/h, mph, m/s, s/km')
   return zakresTempa(port.tempoOdcinka({metry:t.wartosc*PREDKOSCI[j]*3600,sekundy:3600}),lp(t.wartosc,2)+' '+j,pole)
 }
-function zakresTempa(sKm,zapis,pole){
-  if(!(sKm>=GRANICE.tempoOd&&sKm<=GRANICE.tempoDo))dopytaj('zakres tempa',pole+': '+zapis+' to '+tempoSlowem(sKm)+', poza zakresem biegu od '+tempoSlowem(GRANICE.tempoOd)+' do '+tempoSlowem(GRANICE.tempoDo))
+// Zakres tempa zależy od dystansu: na odcinku do 400 m dopuszczalny jest sprint (od 1:30/km; rekord świata na 100 m to 1:36/km),
+// na dłuższym tempo szybsze niż 2:00/km jest pomyłką w danych. Samo tempo bez dystansu przechodzi z granicą sprintu, a funkcja znająca dystans sprawdza je ponownie.
+export const SPRINT=Object.freeze({metryDo:400,tempoOd:90})
+function zakresTempa(sKm,zapis,pole,metry=null){
+  const od=metry===null||metry<=SPRINT.metryDo?SPRINT.tempoOd:GRANICE.tempoOd
+  if(!(sKm>=od&&sKm<=GRANICE.tempoDo))dopytaj('zakres tempa',pole+': '+zapis+' to '+tempoSlowem(sKm)+', poza zakresem biegu od '+tempoSlowem(od)+' do '+tempoSlowem(GRANICE.tempoDo)+(metry!==null&&od===GRANICE.tempoOd&&sKm>=SPRINT.tempoOd?' na dystansie dłuższym niż '+SPRINT.metryDo+' m':''))
   return {sKm,zapis}
 }
+const naDystansie=(t,metry,pole='tempo')=>(zakresTempa(t.sKm,t.zapis,pole,metry),t)
 
 // ── Liczba: wartość, jednostka, zapis, źródło, podstawa, niepewność ──
 const ZAPIS={s:czasSlowem,'s/km':tempoSlowem,m:dystansSlowem,'s/mi':v=>czasSlowem(v)+'/milę','%':v=>lp(v,1)+'%','km/h':v=>lp(v,1)+' km/h',mph:v=>lp(v,1)+' mph','m/s':v=>lp(v,2)+' m/s','mi':v=>lp(v,3)+' mi','szt.':v=>lp(v,0),'okrążenia':v=>lp(v,2)}
@@ -141,20 +146,21 @@ function miedzy({metry,cel,krok,strategia='rowno',rozrzut=3},port){
 }
 const celMiedzy=(a,m,port)=>{
   if((a.czas===undefined)===(a.tempo===undefined))zle('podaj dokładnie jedno: czas albo tempo')
-  return a.czas!==undefined?{...sekundyZ(a.czas),zCzego:'czas'}:(t=>({sekundy:z3(port.czasOdcinka({metry:m,tempoS:t.sKm})),zapis:t.zapis,zCzego:'tempo'}))(tempoZ(a.tempo,port))
+  return a.czas!==undefined?{...sekundyZ(a.czas),zCzego:'czas'}:(t=>({sekundy:z3(port.czasOdcinka({metry:m,tempoS:t.sKm})),zapis:t.zapis,zCzego:'tempo'}))(naDystansie(tempoZ(a.tempo,port),m))
 }
 const FUNKCJE_KOD={
   tempo(a,{port}){
     const d=metryZ(a.dystans),c=sekundyZ(a.czas),sKm=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy})
-    zakresTempa(sKm,c.zapis+' na '+d.zapis,'wynik')
+    zakresTempa(sKm,c.zapis+' na '+d.zapis,'wynik',d.metry)
     return {wejscie:{dystans:d,czas:c},liczby:rownowazne(sKm,port,WZOR.tempo+' ('+lp(c.sekundy,3)+' s ÷ '+lp(d.metry/1000,4)+' km)')}
   },
   czas(a,{port}){
-    const d=metryZ(a.dystans),t=tempoZ(a.tempo,port)
+    const d=metryZ(a.dystans),t=naDystansie(tempoZ(a.tempo,port),d.metry)
     return {wejscie:{dystans:d,tempo:{sKm:z3(t.sKm),zapis:t.zapis}},liczby:[L('czas',port.czasOdcinka({metry:d.metry,tempoS:t.sKm}),'s',WZOR.czas+' ('+lp(d.metry/1000,4)+' km × '+lp(t.sKm,3)+' s/km)'),L('tempo',t.sKm,'s/km','tempo z pytania przeliczone na kilometr')]}
   },
   dystans(a,{port}){
     const c=sekundyZ(a.czas),t=tempoZ(a.tempo,port),m=port.dystans({sekundy:c.sekundy,tempoS:t.sKm})
+    naDystansie(t,m)
     return {wejscie:{czas:c,tempo:{sKm:z3(t.sKm),zapis:t.zapis}},liczby:[L('dystans',m,'m',WZOR.dystans+' ('+lp(c.sekundy,3)+' s ÷ '+lp(t.sKm,3)+' s/km)'),L('dystans w milach',m/MILA,'mi','metry ÷ 1609,344')]}
   },
   przelicz(a,{port}){
@@ -185,18 +191,30 @@ const FUNKCJE_KOD={
       if((o.dystans===undefined)===(o.czas===undefined))zle(p+': podaj dokładnie jedno: dystans albo czas')
       if(o.przerwaCzas!==undefined&&o.przerwaDystans!==undefined)zle(p+': przerwa w czasie albo w dystansie, nie obie')
       const t=o.tempo===undefined?null:tempoZ(o.tempo,port,p+'.tempo').sKm,td=o.tempoDo===undefined?null:tempoZ(o.tempoDo,port,p+'.tempoDo').sKm
-      return {rodzaj:o.rodzaj??'Interwał',powtorzenia:n,...(o.dystans!==undefined?{metry:metryZ(o.dystans,p+'.dystans').metry}:{sekundy:sekundyZ(o.czas,p+'.czas').sekundy}),...(t!==null?{tempo:Math.min(t,td??t),tempoDo:Math.max(t,td??t)}:{}),
-        ...(o.przerwaCzas!==undefined?{postojSek:sekundyZ(o.przerwaCzas,p+'.przerwaCzas').sekundy}:{}),...(o.przerwaDystans!==undefined?{przerwa:metryZ(o.przerwaDystans,p+'.przerwaDystans').metry}:{})}
+      const dl=o.dystans!==undefined?metryZ(o.dystans,p+'.dystans').metry:null
+      for(const x of [t,td])if(x!==null&&dl!==null)zakresTempa(x,tempoSlowem(x),p+'.tempo',dl)
+      return {rodzaj:o.rodzaj??'Interwał',powtorzenia:n,...(dl!==null?{metry:dl}:{sekundy:sekundyZ(o.czas,p+'.czas').sekundy}),...(t!==null?{tempo:Math.min(t,td??t),tempoDo:Math.max(t,td??t)}:{}),
+        ...(o.przerwaCzas!==undefined?{postojSek:sekundyZ(o.przerwaCzas,p+'.przerwaCzas').sekundy}:{}),...(o.przerwaDystans!==undefined?{przerwa:metryZ(o.przerwaDystans,p+'.przerwaDystans').metry}:{}),
+        ...(o.przerwaPoSerii!==undefined?{poSerii:o.przerwaPoSerii.sekundy===0?0:sekundyZ(o.przerwaPoSerii,p+'.przerwaPoSerii').sekundy}:{})}
     })
-    const c=czasyPlanu(odcinki),zr={zrodlo:'rozpis podany w pytaniu'},brak=(nazwa,j,powod)=>({nazwa,wartosc:null,jednostka:j,zapis:null,zrodlo:zr.zrodlo,podstawa:null,niepewnosc:{stan:'brak liczby',opis:powod}})
+    // Przerwa między dwiema seriami powtórzeń jest osobną liczbą. Gdy jej nie podano, czasu całości nie ma: zero byłoby zmyśleniem.
+    const seria=o=>o.powtorzenia>1&&(o.postojSek!==undefined||o.przerwa!==undefined),poSeriach=odcinki.slice(0,-1).reduce((n,o)=>n+(o.poSerii??0),0),ilePoSeriach=odcinki.slice(0,-1).filter(o=>o.poSerii>0).length
+    const nieznane=odcinki.slice(0,-1).filter((o,i)=>seria(o)&&seria(odcinki[i+1])&&o.poSerii===undefined).length
+    const c=czasyPlanu(odcinki.map(({poSerii,...o})=>o));c.przerwy.ile+=ilePoSeriach
+    if(c.przerwy.sekundy!==null)c.przerwy.sekundy+=poSeriach
+    if(c.calosc.sekundy!==null)c.calosc.sekundy+=poSeriach
+    if(c.calosc.zakres)c.calosc.zakres={od:c.calosc.zakres.od+poSeriach,do:c.calosc.zakres.do+poSeriach}
+    if(nieznane)c.calosc={sekundy:null,zakres:null,powod:'nie podano przerwy między seriami: czas całego treningu zależy od niej'}
+    const zr={zrodlo:'rozpis podany w pytaniu'},brak=(nazwa,j,powod)=>({nazwa,wartosc:null,jednostka:j,zapis:null,zrodlo:zr.zrodlo,podstawa:null,niepewnosc:{stan:'brak liczby',opis:powod}})
     const zakres=(nazwa,z,podstawa)=>z.od===z.do?L(nazwa,z.od,'s',podstawa,zr):L(nazwa,(z.od+z.do)/2,'s',podstawa,{...zr,niepewnosc:{stan:'przedział',od:z.od,do:z.do,zapis:czasSlowem(z.od)+' – '+czasSlowem(z.do),opis:'przedział z zakresu tempa; wartość to jego środek'}})
     return {wejscie:{odcinki},liczby:[L('liczba powtórzeń',c.odcinki.powtorzen,'szt.','suma powtórzeń ze wszystkich pozycji',zr),
-      ...(c.odcinki.metry?[L('dystans odcinków',c.odcinki.metry,'m','suma: metry × powtórzenia, bez przerw',zr)]:[]),
+      ...(c.odcinki.metryRazem?[L('dystans odcinków',c.odcinki.metryRazem,'m',c.odcinki.metryRazem===c.odcinki.metry?'suma: metry × powtórzenia, bez przerw':'suma odcinków, bez przerw; odcinki na czas przeliczone zadanym tempem',zr)]:[]),
       c.odcinki.sekundy!==null?L('czas odcinków',c.odcinki.sekundy,'s','suma: sekundy × powtórzenia, bez przerw',zr):c.odcinki.zTempa?zakres('czas odcinków',c.odcinki.zTempa,'suma: metry × tempo, bez przerw'):brak('czas odcinków','s',c.odcinki.powod),
-      L('liczba przerw',c.przerwy.ile,'szt.','powtórzenia − 1 w każdej pozycji z przerwą',zr),
+      L('liczba przerw',c.przerwy.ile,'szt.','powtórzenia − 1 w każdej pozycji z przerwą, plus podane przerwy między seriami',zr),
       c.przerwy.sekundy!==null?L('czas przerw',c.przerwy.sekundy,'s','suma: czas przerwy × liczba przerw',zr):brak('czas przerw','s',c.przerwy.powod),
       c.calosc.sekundy!==null?L('czas całego treningu',c.calosc.sekundy,'s','czas odcinków + czas przerw',zr):c.calosc.zakres?zakres('czas całego treningu',c.calosc.zakres,'czas odcinków z tempa + czas przerw'):brak('czas całego treningu','s',c.calosc.powod)],
-      zalozenia:['czas odcinków, czas przerw i czas całego treningu to trzy osobne liczby','po ostatnim powtórzeniu nie ma przerwy']}
+      zalozenia:['czas odcinków, czas przerw i czas całego treningu to trzy osobne liczby','po ostatnim powtórzeniu nie ma przerwy'],
+      ...(nieznane?{pytanie:{co:'przerwa między seriami',opis:'ile trwa przerwa między seriami? Bez niej nie ma czasu całego treningu',pole:'przerwaPoSerii'}}:{})}
   },
   interwaly_wykonanie(a,{dane}){
     const {treningi,dzis}=dziennik(dane),l=[...treningi].filter(t=>t.dzien<=dzis).sort((x,y)=>x.dzien<y.dzien?-1:1),t=a.id!==undefined?l.find(x=>x.id===a.id):a.dzien!==undefined?l.findLast(x=>x.dzien===a.dzien):l.at(-1)
@@ -259,7 +277,7 @@ const FUNKCJE_KOD={
       uwagi:t.braki.map(b=>P[b]),...(sprzeczne?{pytanie:{co:'sprzeczne pomiary',opis:'czas w ruchu ('+lp(m.ruch,1)+' s) jest dłuższy od czasu całkowitego ('+lp(m.czas,1)+' s); tempo w ruchu i postoje nie są policzone'}}:{})}
   },
   sprawdz_spojnosc(a,{port}){
-    const d=metryZ(a.dystans),c=sekundyZ(a.czas),t=tempoZ(a.tempo,port),zTego=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy}),roznica=zTego-t.sKm,zgodne=Math.abs(roznica)<=1
+    const d=metryZ(a.dystans),c=sekundyZ(a.czas),t=naDystansie(tempoZ(a.tempo,port),d.metry),zTego=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy}),roznica=zTego-t.sKm,zgodne=Math.abs(roznica)<=1
     const liczby=[L('tempo z dystansu i czasu',zTego,'s/km',WZOR.tempo),L('tempo podane',t.sKm,'s/km','tempo z pytania przeliczone na kilometr'),{...L('różnica tempa',roznica,'s/km','tempo z dystansu i czasu − tempo podane; zgodne do 1 s/km, bo tempo podaje się w pełnych sekundach'),zapis:(roznica<0?'−':'+')+lp(Math.abs(roznica),1)+' s/km'}]
     return {stan:zgodne?'policzone':'sprzeczne',wejscie:{dystans:d,czas:c,tempo:{sKm:z3(t.sKm),zapis:t.zapis}},zgodne,
       liczby:zgodne?liczby:[...liczby,L('czas, gdyby dystans i tempo były dobre',port.czasOdcinka({metry:d.metry,tempoS:t.sKm}),'s',WZOR.czas),L('dystans, gdyby czas i tempo były dobre',port.dystans({sekundy:c.sekundy,tempoS:t.sKm}),'m',WZOR.dystans)],
@@ -272,7 +290,7 @@ const FUNKCJE_KOD={
       if(x.tempo!==undefined&&(x.dystans!==undefined||x.czas!==undefined)||x.tempo===undefined&&(x.dystans===undefined||x.czas===undefined))zle(pole+': podaj dystans i czas albo samo tempo')
       if(x.tempo!==undefined){const t=tempoZ(x.tempo,port,pole+'.tempo');return {sKm:t.sKm,zapis:t.zapis,metry:null,sekundy:null}}
       const d=metryZ(x.dystans,pole+'.dystans'),c=sekundyZ(x.czas,pole+'.czas'),sKm=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy})
-      zakresTempa(sKm,c.zapis+' na '+d.zapis,pole)
+      zakresTempa(sKm,c.zapis+' na '+d.zapis,pole,d.metry)
       return {sKm,zapis:c.zapis+' na '+d.zapis,metry:d.metry,sekundy:c.sekundy}
     }
     const A=strona(a.a,'a'),B=strona(a.b,'b'),p=porownajDokladnie(A.sKm,B.sKm,{zapis:tempoSlowem,jednostka:'s/km',mniejLepiej:true}),tenSam=A.metry!==null&&A.metry===B.metry
@@ -293,8 +311,8 @@ const FUNKCJE_KOD={
     const liczby=[L('przewyższenie na kilometr',g/(d.metry/1000),'m/km','metry w górę ÷ dystans w kilometrach'),L('średnie nachylenie',100*g/d.metry,'%','metry w górę ÷ dystans; tak, jakby cała trasa szła równo pod górę'),
       ...(dol!==undefined?[L('bilans wysokości',g-dol,'m','metry w górę − metry w dół')]:[]),L('dystans równoważny po płaskim',rowno,'m',pod,{niepewnosc:umowa})]
     if(c){
-      const sKm=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy});zakresTempa(sKm,c.zapis+' na '+d.zapis,'wynik')
-      liczby.push(L('tempo',sKm,'s/km',WZOR.tempo),L('tempo równoważne po płaskim',port.tempoOdcinka({metry:rowno,sekundy:c.sekundy}),'s/km','czas ÷ dystans równoważny po płaskim',{niepewnosc:umowa}),...(g>0?[L('prędkość wznoszenia',g/c.sekundy*3600,'m/h','metry w górę ÷ czas całego biegu w godzinach')]:[]))
+      const sKm=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy});zakresTempa(sKm,c.zapis+' na '+d.zapis,'wynik',d.metry)
+      liczby.push(L('tempo',sKm,'s/km',WZOR.tempo),L('tempo równoważne po płaskim',port.tempoOdcinka({metry:rowno,sekundy:c.sekundy}),'s/km','czas ÷ dystans równoważny po płaskim',{niepewnosc:umowa}),...(g>=0?[L('prędkość wznoszenia',g/c.sekundy*3600,'m/h','metry w górę ÷ czas całego biegu w godzinach')]:[]))
     }
     return {wejscie:{dystans:d,wGoreM:g,...(dol!==undefined?{wDolM:dol}:{}),...(c?{czas:c}:{})},liczby,zalozenia:['metr w górę liczony jak 10 m po płaskim: to umowa One do planowania startu, a nie pomiar wysiłku','zbiegi, nawierzchnia i wysokość nad poziomem morza nie są uwzględnione']}
   },
@@ -366,7 +384,7 @@ export const FUNKCJE=[
   {nazwa:'przelicz',dane:false,opis:'Przeliczenie jednostek: dystans (m, km, mile, okrążenia) albo tempo i prędkość (min/km, min/mi, km/h, mph, m/s). Podaj dokładnie jedno pole.',wejscie:S({dystans:DYSTANS,tempo:TEMPO})},
   {nazwa:'miedzyczasy',dane:false,opis:'Międzyczasy na dystansie: z czasu końcowego albo z tempa, co zadany odcinek (domyślnie co 1 km). Strategie inne niż równe tempo liczy wyscig.mjs.',wejscie:S({dystans:DYSTANS,czas:CZAS,tempo:TEMPO,co:DYSTANS,strategia:{enum:Object.keys(STRATEGIE)},rozrzut:{type:'number',minimum:0,maximum:20}},['dystans'])},
   {nazwa:'okrazenia',dane:false,opis:'Liczba okrążeń, czas okrążenia i międzyczasy co okrążenie dla dystansu i tempa albo czasu.',wejscie:S({dystans:DYSTANS,czas:CZAS,tempo:TEMPO,okrazenie:{type:'number',minimum:100,maximum:1000}},['dystans'])},
-  {nazwa:'interwaly_plan',dane:false,opis:'Czas odcinków, czas przerw i czas całego treningu z rozpisu interwałów. Trzy osobne liczby.',wejscie:S({odcinki:{type:'array',minItems:1,maxItems:40,items:S({rodzaj:{type:'string'},powtorzenia:{type:'integer',minimum:1,maximum:100},dystans:DYSTANS,czas:CZAS,tempo:TEMPO,tempoDo:TEMPO,przerwaCzas:CZAS,przerwaDystans:DYSTANS})}},['odcinki'])},
+  {nazwa:'interwaly_plan',dane:false,opis:'Czas odcinków, czas przerw i czas całego treningu z rozpisu interwałów. Trzy osobne liczby.',wejscie:S({odcinki:{type:'array',minItems:1,maxItems:40,items:S({rodzaj:{type:'string'},powtorzenia:{type:'integer',minimum:1,maximum:100},dystans:DYSTANS,czas:CZAS,tempo:TEMPO,tempoDo:TEMPO,przerwaCzas:CZAS,przerwaDystans:DYSTANS,przerwaPoSerii:{...CZAS,description:'Przerwa po całej serii, przed następną pozycją rozpisu. Podaj {sekundy:0}, gdy osoba powiedziała, że przerwy nie ma. Bez tego pola czas całego treningu z dwóch serii nie jest podawany.'}})}},['odcinki'])},
   {nazwa:'interwaly_wykonanie',dane:true,opis:'Wykonane interwały z dziennika: tempo powtórzeń, rozrzut, czasy odcinków, przerw i całości. Bez id i dnia: ostatni trening z odcinkami.',wejscie:S({id:{type:'string'},dzien:DZIEN})},
   {nazwa:'prognoza',dane:false,opis:'Prognoza wyniku jako przedział, z założeniami. Z wyniku podanego w pytaniu (wynik i cel) albo z dziennika (bez pola wynik; wymaga danych).',wejscie:S({wynik:S({dystans:DYSTANS,czas:CZAS},['dystans','czas']),cel:DYSTANS})},
   {nazwa:'plan_wykonanie',dane:true,opis:'Plan kontra wykonanie w okresie: realizacja jednostek i realizacja dystansu jako dwie osobne liczby, także przy wykonaniu częściowym.',wejscie:S(OKRES)},

@@ -1261,6 +1261,42 @@
            "additionalProperties": false
           }
          ]
+        },
+        "przerwaPoSerii": {
+         "description": "Przerwa po całej serii, przed następną pozycją rozpisu. Podaj {sekundy:0}, gdy osoba powiedziała, że przerwy nie ma. Bez tego pola czas całego treningu z dwóch serii nie jest podawany.",
+         "oneOf": [
+          {
+           "type": "object",
+           "properties": {
+            "zapis": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "zapis"
+           ],
+           "additionalProperties": false
+          },
+          {
+           "type": "object",
+           "properties": {
+            "godziny": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "minuty": {
+             "type": "integer",
+             "minimum": 0
+            },
+            "sekundy": {
+             "type": "number",
+             "minimum": 0
+            }
+           },
+           "additionalProperties": false,
+           "minProperties": 1
+          }
+         ]
         }
        },
        "required": [],

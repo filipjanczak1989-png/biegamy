@@ -10,18 +10,21 @@ const proc=(jest,mialo)=>jest!=null&&mialo>0?Math.round(1000*jest/mialo)/10:null
 // Odcinki planu w postaci One (odcinki.mjs: rodzaj, metry albo sekundy, powtorzenia, przerwa w metrach truchtu, truchtSek albo postojSek, tempo, tempoDo).
 export function czasyPlanu(odcinki){
   if(!Array.isArray(odcinki)||!odcinki.length)return null
-  let metry=0,sekundy=0,naMetry=0,bezTempa=0,od=0,ko=0,przerwSek=0,przerwMetry=0,przerw=0,powtorzen=0
+  let metry=0,sekundy=0,naCzas=0,zCzasu=0,bezDystansu=0,naMetry=0,bezTempa=0,od=0,ko=0,przerwSek=0,przerwMetry=0,przerw=0,powtorzen=0
   for(const w of odcinki){
     const n=w.powtorzenia??1,pauza=w.truchtSek??w.postojSek??0
     powtorzen+=n
-    if(w.sekundy){sekundy+=w.sekundy*n;od+=w.sekundy*n;ko+=w.sekundy*n}
+    if(w.sekundy){sekundy+=w.sekundy*n;od+=w.sekundy*n;ko+=w.sekundy*n;naCzas++;if(w.tempo&&(w.tempoDo??w.tempo)===w.tempo)zCzasu+=w.sekundy*n*1000/w.tempo;else bezDystansu++}
     else{metry+=w.metry*n;naMetry++;if(w.tempo){od+=w.metry*n*w.tempo/1000;ko+=w.metry*n*(w.tempoDo??w.tempo)/1000}else bezTempa++}
     if(n>1&&(pauza||w.przerwa)){przerw+=n-1;przerwSek+=pauza*(n-1);przerwMetry+=(w.przerwa??0)*(n-1)}
   }
   const znana=!naMetry&&!przerwMetry,zakres=!znana&&!bezTempa&&!przerwMetry
-  return {odcinki:{powtorzen,metry:metry||null,sekundy:naMetry?null:sekundy,zTempa:naMetry&&!bezTempa?{od:Math.round(od),do:Math.round(ko)}:null,powod:naMetry?(bezTempa?'odcinki zadane w metrach bez tempa: ich czas zależy od biegu':'odcinki zadane w metrach: czas wynika z zadanego tempa'):null},
+  // Sumy idą na wartościach dokładnych (do tysięcznej): 7 × 300 m po 3:07/km to 392,7 s, a nie 393 s. Zaokrągla dopiero zapis.
+  // metryRazem: dystans wszystkich odcinków, gdy odcinki na czas mają jedno tempo; inaczej null, bo dystans zależy od biegu.
+  const z3=x=>Math.round(x*1000)/1000
+  return {odcinki:{powtorzen,metry:metry||null,metryRazem:bezDystansu?null:z3(metry+zCzasu)||null,sekundy:naMetry?null:sekundy,zTempa:naMetry&&!bezTempa?{od:z3(od),do:z3(ko)}:null,powod:naMetry?(bezTempa?'odcinki zadane w metrach bez tempa: ich czas zależy od biegu':'odcinki zadane w metrach: czas wynika z zadanego tempa'):null},
     przerwy:{ile:przerw,sekundy:przerwMetry?null:przerwSek,metry:przerwMetry||null,powod:przerwMetry?'przerwy zadane w metrach truchtu: ich czas zależy od biegu':null},
-    calosc:{sekundy:znana?sekundy+przerwSek:null,zakres:zakres?{od:Math.round(od)+przerwSek,do:Math.round(ko)+przerwSek}:null,
+    calosc:{sekundy:znana?sekundy+przerwSek:null,zakres:zakres?{od:z3(od+przerwSek),do:z3(ko+przerwSek)}:null,
       powod:znana?null:zakres?'czas całego treningu to przedział z zadanego tempa plus przerwy':'czasu całego treningu nie da się podać: '+(przerwMetry?'przerwy są w metrach':'odcinki są w metrach bez tempa')}}
 }
 // Jedna jednostka planu po rozliczeniu przez One (wykonanie.mjs). Nic nie dopasowuje: czyta stan i wykonanie, które One już ustalił.
