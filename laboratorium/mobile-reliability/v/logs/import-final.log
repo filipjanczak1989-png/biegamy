@@ -1,0 +1,48 @@
+(node:100288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"empty","before":{"rows":[],"warn":[],"error":null,"count":0},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ empty (1328.741005ms)
+OBS {"id":"partial","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"],["i1002",3012,1001,941,1767265200000,"Europe/Warsaw","Garmin Forerunner 965"]],"warn":[],"error":null,"count":2}}
+✔ partial (852.76794ms)
+OBS {"id":"delay","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ delay (1125.639795ms)
+OBS {"id":"429","before":{"rows":[],"warn":[],"error":null,"count":0},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ 429 (878.664917ms)
+OBS {"id":"lost","stale":true,"before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ lost (1061.456889ms)
+OBS {"id":"cut","before":{"rows":[],"warn":[],"error":"intervals.icu chwilowo nie odpowiada. Spróbujemy ponownie.","count":0},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ cut (717.163546ms)
+OBS {"id":"token","before":{"rows":[],"warn":[],"error":"intervals.icu odrzucił połączenie. Sprawdzimy jeszcze raz za godzinę.","count":0},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ token (726.639795ms)
+OBS {"id":"expired","stale":401,"before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ expired (884.693892ms)
+OBS {"id":"edit","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7411,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":["poprawka człowieka"],"error":null,"count":1}}
+✔ edit (1020.243837ms)
+OBS {"id":"dual","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ dual (821.25485ms)
+OBS {"id":"midnight","before":{"rows":[["i1001",7315,2640,2580,1767308100000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767308100000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ midnight (972.432875ms)
+OBS {"id":"zone","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ zone (1053.307886ms)
+OBS {"id":"year","before":{"rows":[["i1001",7315,2640,2580,1767221700000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7411,2640,2580,1767221700000,"Europe/Warsaw","Garmin A"]],"warn":["poprawka człowieka"],"error":null,"count":1}}
+✔ year (727.068955ms)
+OBS {"id":"dualChange","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ dualChange (664.475158ms)
+OBS {"id":"dualCorrect","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7411,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":["poprawka człowieka"],"error":null,"count":1}}
+✔ dualCorrect (832.992796ms)
+OBS {"id":"zoneShift","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ zoneShift (910.761834ms)
+OBS {"id":"separate","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"],["i1002",7315,2640,2580,1767366000000,"Europe/Warsaw","Garmin COROS B"]],"warn":[],"error":null,"count":2},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"],["i1002",7315,2640,2580,1767366000000,"Europe/Warsaw","Garmin COROS B"]],"warn":[],"error":null,"count":2}}
+✔ separate (934.736218ms)
+OBS {"id":"changed","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2530,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ changed (801.914094ms)
+OBS {"id":"repeat","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7411,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":["poprawka człowieka"],"error":null,"count":1}}
+✔ repeat (532.551899ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17256.545235

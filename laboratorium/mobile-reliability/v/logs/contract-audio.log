@@ -1,0 +1,67 @@
+contract
+✔ A1 lokalność, confidence 0/0.8, cały zapis, porzucenie (1.486709ms)
+✔ A2 powtórzony koniec TTS musi dać jedno zamknięcie (17.214621ms)
+✔ A3 spóźniony koniec po świadomym przerwaniu (0.367876ms)
+normal {
+  stan: 'czekam',
+  opis: 'Czekam na Ciebie',
+  powod: null,
+  tryb: 'rozmowa',
+  sluchanie: true,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A4 wyjście z odczytu normal (67.936838ms)
+interrupted {
+  stan: 'wstrzymana',
+  opis: 'Rozmowa wstrzymana',
+  powod: 'lektor',
+  tryb: 'rozmowa',
+  sluchanie: false,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A5 wyjście z odczytu interrupted (8.300826ms)
+canceled {
+  stan: 'wstrzymana',
+  opis: 'Rozmowa wstrzymana',
+  powod: 'lektor',
+  tryb: 'rozmowa',
+  sluchanie: false,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A6 wyjście z odczytu canceled (7.016203ms)
+silent {
+  stan: 'wstrzymana',
+  opis: 'Rozmowa wstrzymana',
+  powod: 'lektor',
+  tryb: 'rozmowa',
+  sluchanie: false,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A7 wyjście z odczytu silent (7.923275ms)
+✔ B1 STOP w trakcie sprawdzania mikrofonu (9.709228ms)
+✔ B2 STOP i późny wynik tekst (8.113543ms)
+✔ B2 STOP i późny wynik głos (7.583862ms)
+✔ B2 STOP i późny wynik przycisk (6.379239ms)
+✔ B3 echo i polecenie słuchawkowe przy obu flagach (4.483712ms)
+✔ B4 brak połączenia i ponowne wejście (9.738633ms)
+✔ B5 przerwanie odczytu ochrony nie wznawia mikrofonu (7.405181ms)
+✔ B6 błąd audio-capture wymusza porzucenie silnika nawet bez end (2.936231ms)
+✔ B7 utrata trasy podczas odczytu, wyłączenie i późny end (6.777662ms)
+✔ B8 brak potwierdzenia audio nie może otworzyć wejścia (7.406914ms)
+✔ B9 dwie frazy i powtórzenie zdarzenia pierwszej (0.579076ms)
+A8 { received: true, interruptions: 1 }
+✔ A8 instrukcja 15, echoBezpieczne i komenda (5.484256ms)
+A9 { received: true, interruptions: 1 }
+✔ A9 instrukcja 15, echoBezpieczne i komenda (5.661855ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.36873

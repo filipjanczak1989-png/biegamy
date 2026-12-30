@@ -1,0 +1,113 @@
+(node:99914) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F00","label":"control","sha":"c8c6559e6d64259471d2341d924ed320025dfec6ddeb4bf319d30205d1dd8f9f","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F00 control (2218.858597ms)
+OBS {"id":"F01","label":"missing first","sha":"cf3f47b401bcdc8329e0575d88c1f4500647b5a08395cd4db1f3adaf3d75a4cc","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:21:00 (Warszawa) · 2 km · 11:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 60 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 11:00, start 06:21, a podsumowanie zegarka 3 km w 17:00, start 06:15. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00, start 06:15Suma okrążeń, 2 km w 11:00, start 06:21Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F01 missing first (957.86453ms)
+OBS {"id":"F02","label":"missing middle","sha":"c684b6388943d11e76c454a8cd79daf14d37addcd7d6a735c3c58ec757146747","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 2 km · 17:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 420 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 17:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 2 km w 17:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F02 missing middle (818.336186ms)
+OBS {"id":"F03","label":"missing last","sha":"712807f2c8bab420432f95a8ce6e31d6a385be28386e5b0b591302cfd8cbffeb","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 2 km · 11:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 60 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 11:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 2 km w 11:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F03 missing last (1082.811638ms)
+OBS {"id":"F04","label":"duplicate","sha":"5160c1f676773f24136378341927397d4e19dd3395785a0ee6deb1460f64fd7b","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"Okrążenia nachodzą na siebie lub są w złej kolejności.","offered":false,"persisted":[],"saved":[]}
+✔ F04 duplicate (839.582824ms)
+OBS {"id":"F05","label":"lap +500m","sha":"2413c96cbde4fef8413265e803dce35c404024b284f912fd04f586f83c6e4bf0","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3,5 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 4:17 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 3,5 km w 17:00, a podsumowanie zegarka 3 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00Suma okrążeń, 3,5 km w 17:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F05 lap +500m (992.195621ms)
+OBS {"id":"F06","label":"session +900m","sha":"9e3e8a5115695d1fb1b99a0ef3dfac49d95ab702c736b442364764fdbfdf1bf2","session":3900,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 3 km w 17:00, a podsumowanie zegarka 3,9 km w 17:00. Co ma trafić do dziennika?\n\nCały bieg, 3,9 km w 17:00Suma okrążeń, 3 km w 17:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F06 session +900m (1117.548457ms)
+OBS {"id":"F07","label":"record rollback","sha":"0b0aceb7720e8bc53ded8403240c7e50ffb5e7a32b0c4b63b01ee78d7bdea27c","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nW 9:19 licznik dystansu w zegarku cofnął się z 1,66 km do 0,01 km, chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F07 record rollback (1040.902684ms)
+OBS {"id":"F08","label":"session +60s","sha":"779420b4792af84b933581c166259550beb8b21f29d07f9162e9d959ed2c3bc0","session":3000,"duration":1080,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 3 km w 17:00, a podsumowanie zegarka 3 km w 18:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 18:00Suma okrążeń, 3 km w 17:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F08 session +60s (1047.164374ms)
+OBS {"id":"F09","label":"no laps","sha":"5490cb462954aca9b1fa86693dc7a677774422e9ff7468128271b84437c6899e","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"Brak sesji z okrążeniami FIT.","offered":false,"persisted":[],"saved":[]}
+✔ F09 no laps (1072.842276ms)
+OBS {"id":"F10","label":"bad CRC","sha":"6d2491f9f12e08d102d642b1048c387ea3eb2cad322217dc247e8bdcfe114147","fullReaderRejected":true,"preview":"Niezgodna suma kontrolna FIT.","offered":false,"persisted":[],"saved":[]}
+✔ F10 bad CRC (1305.806044ms)
+OBS {"id":"F11","label":"truncated","sha":"a0f2ded73a9f56ec97f6447bbffe520de19b4cb0a34b1d01ca7d06411d981329","fullReaderRejected":true,"preview":"Nieprawidłowy nagłówek FIT.","offered":false,"persisted":[],"saved":[]}
+✔ F11 truncated (935.092393ms)
+OBS {"id":"F12","label":"missing middle records","sha":"0413c1619bdcc42bd9300baba52ddac916e039fe4ba308fd65393ab2e3789d6a","session":3000,"duration":1020,"record":3000,"samples":604,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nMiędzy 6:00 a 11:00 w pliku nie ma zapisu przez 5:00, a przybyło 1 km. To nie jest postój. Nie wiadomo, jak wyglądał ten fragment, więc nic o nim nie dopisujemy.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F12 missing middle records (1023.444268ms)
+OBS {"id":"F13","label":"lap overlap","sha":"9a447fe9307462a4ffd7ee33a5d69b369c11fcce14113211de9387f5bb067edf","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"Okrążenia nachodzą na siebie lub są w złej kolejności.","offered":false,"persisted":[],"saved":[]}
+✔ F13 lap overlap (885.59828ms)
+OBS {"id":"F14","label":"missing middle no pause","sha":"3a92860001343688d7a96d6dd70fc26c2c1c433d8492abe384eeea7b18898859","session":3000,"duration":900,"record":3000,"samples":901,"preview":"10.01.2026, 06:15:00 (Warszawa) · 2 km · 15:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 300 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 15:00, a podsumowanie zegarka 3 km w 15:00. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 15:00Suma okrążeń, 2 km w 15:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F14 missing middle no pause (888.084315ms)
+OBS {"id":"F15","label":"cadence 496","sha":"5369d5454209a46218ed815e51b6ac07d7eebcdb59c74991434f4843a32a069d","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✖ F15 cadence 496 (1063.297901ms)
+OBS {"id":"F16","label":"GPS fixed","sha":"9b370c96bc7d2e7f85191c7a0dedf5cecdb3e81b35d2107f061f2e01640f1b7e","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✖ F16 GPS fixed (1274.273406ms)
+OBS {"id":"F17","label":"auto pause","sha":"6e225029666440bc5622e548dcd0e71d872c2abaf2d0e4104219579f3535446a","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F17 auto pause (1086.377898ms)
+OBS {"id":"F18","label":"counter and gap","sha":"fa49fa6e6dd2c4994c717ffdbf01b3760f83888079020428d23122a45f618ff8","session":3000,"duration":1020,"record":3000,"samples":511,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nW 13:38 licznik dystansu w zegarku cofnął się z 2,32 km do 0 km, chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.\n\nMiędzy 2:29 a 10:01 w pliku nie ma zapisu przez 7:32, a przybyło 1,31 km. To nie jest postój. Nie wiadomo, jak wyglądał ten fragment, więc nic o nim nie dopisujemy.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F18 counter and gap (993.767947ms)
+OBS {"id":"F19","label":"tail missing","sha":"15d88ffd99d36f7c2d1e819529830c1576fb1bcc38dcc3d354044efc61aff8d5","session":2196.67,"duration":779,"record":2196.67,"samples":662,"preview":"10.01.2026, 06:15:00 (Warszawa) · 2,197 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 6:50 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2,197 km w 17:00, a podsumowanie zegarka 2,197 km w 12:59. Co ma trafić do dziennika?\n\nCały bieg, 2,197 km w 12:59Suma okrążeń, 2,197 km w 17:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F19 tail missing (984.752787ms)
+OBS {"id":"F20","label":"GPS double","sha":"95d914f79b5ede594d981f1245e47477cb05af37190888ce03f6c49ec1c6d579","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✖ F20 GPS double (1307.036493ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 18
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23800.918709
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/v/fit.mjs:73:2
+✖ F15 cadence 496 (1063.297901ms)
+  AssertionError [ERR_ASSERTION]: unflagged implausible cadence
+      at TestContext.<anonymous> (file:///tmp/runV/qa/laboratorium/mobile-reliability/v/fit.mjs:139:180)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/v/fit.mjs:73:2
+✖ F16 GPS fixed (1274.273406ms)
+  AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
+  + actual - expected
+
+  + [
+  +   3000
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///tmp/runV/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3000 ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/v/fit.mjs:73:2
+✖ F20 GPS double (1307.036493ms)
+  AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
+  + actual - expected
+
+  + [
+  +   3000
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///tmp/runV/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3000 ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

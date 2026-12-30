@@ -1,0 +1,9 @@
+{"case": "plain", "flags": {"trwala": true, "kontekst": true, "sport": false}, "initial": 0, "marker": false, "expected": false, "ok": true}
+{"case": "command", "flags": {"trwala": true, "kontekst": true, "sport": false}, "initial": 0, "marker": false, "expected": false, "ok": true}
+{"case": "later", "flags": {"trwala": true, "kontekst": true, "sport": false}, "initial": 0, "marker": false, "expected": false, "ok": true}
+{"case": "off", "flags": {"trwala": true, "kontekst": false, "sport": false}, "initial": 0, "marker": false, "expected": false, "ok": true}
+{"case": "positive", "flags": {"trwala": true, "kontekst": true, "sport": false}, "initial": 0, "marker": true, "expected": true, "ok": true}
+{"case": "restart", "flags": {"trwala": true, "kontekst": true, "sport": false}, "initial": 0, "marker": false, "expected": false, "ok": true}
+{"case": "sportOff", "flags": {"trwala": true, "kontekst": true, "sport": false}, "initial": 0, "marker": false, "expected": false, "ok": true}
+{"case": "sportRevoked", "flags": {"trwala": true, "kontekst": true, "sport": false}, "initial": 0, "marker": false, "expected": false, "ok": true}
+{"case": "sportOn", "flags": {"trwala": true, "kontekst": true, "sport": true}, "initial": 0, "marker": true, "expected": true, "ok": true}

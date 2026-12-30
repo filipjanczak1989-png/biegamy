@@ -1,0 +1,62 @@
+(node:98015) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"phantom","hit":1,"before":{"count":0,"error":true,"rows":[],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1004,"2026-01-06T00:00:00","- Bieg 5km"],[1005,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","POST","GET"]}}
+✔ phantom (1432.992448ms)
+OBS {"id":"partial","hit":1,"before":{"count":0,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1004,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","POST","GET"]}}
+✔ partial (667.612589ms)
+OBS {"id":"delay","hit":1,"before":{"count":0,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","POST","GET"]}}
+✔ delay (775.928264ms)
+OBS {"id":"lost","hit":0,"before":{"count":0,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ lost (673.035136ms)
+OBS {"id":"cut","hit":0,"before":{"count":0,"error":true,"rows":[],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ cut (1290.600659ms)
+OBS {"id":"429","hit":0,"before":{"count":0,"error":true,"rows":[],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ 429 (924.354737ms)
+OBS {"id":"token","hit":0,"before":{"count":0,"error":true,"rows":[],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ token (1164.891916ms)
+OBS {"id":"expired","hit":0,"stale":401,"before":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]}}
+✔ expired (797.953872ms)
+OBS {"id":"edit","hit":0,"before":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 6km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 6km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","POST","GET"]}}
+✖ edit (1060.881555ms)
+OBS {"id":"conflict","hit":1,"before":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]}}
+✖ conflict (614.272817ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9758.16441
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/v/outbound.mjs:44:101
+✖ edit (1060.881555ms)
+  AssertionError [ERR_ASSERTION]: remote conflict not surfaced
+      at TestContext.<anonymous> (file:///tmp/runV/qa/laboratorium/mobile-reliability/v/outbound.mjs:94:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/v/outbound.mjs:44:101
+✖ conflict (614.272817ms)
+  AssertionError [ERR_ASSERTION]: remote conflict not surfaced
+      at TestContext.<anonymous> (file:///tmp/runV/qa/laboratorium/mobile-reliability/v/outbound.mjs:94:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

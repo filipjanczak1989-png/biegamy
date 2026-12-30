@@ -1,0 +1,17 @@
+from pathlib import Path
+src=Path('../hear/gate.py').resolve()
+s=src.read_text().replace("open('combos.py')","open('../hear/combos.py')").replace("exec(open", "__file__=str(src)\nexec(open")
+s=s.replace("        a.click('#settings summary')","""        if action=='peer':
+            peer=a.context.new_page()
+            peer.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
+            peer.add_init_script('window.delay=false;window.slow=false;'+stub)
+            peer.goto(url)
+            peer.wait_for_selector('#remember')
+            a.bring_to_front()
+        a.click('#settings summary')""")
+s=s.replace("        if 'lost' in action:a.context.set_offline(True)", """        a.evaluate("Object.defineProperty(navigator,'onLine',{value:false,configurable:true});dispatchEvent(new Event('offline'))")
+        a.route('**/turn',lambda r:r.abort())
+        a.click('#stop')""").replace('a.context.set_offline(False)',"""a.unroute('**/turn')
+        a.evaluate("delete navigator.onLine;dispatchEvent(new Event('online'))")""")
+s=s.replace("['reader','model']","['reader']").replace("['lost-stop','lost','stop','profile','revoke','interrupt']","['solo','peer']")
+exec(s)
