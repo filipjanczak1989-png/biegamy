@@ -1,0 +1,63 @@
+ready 0
+seed { counts: { '200': 500 }, p95ms: 1108 }
+✔ RC29 (12806.631906ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12813.548778
+ready 0
+alone { counts: { '200': 30 }, p95ms: 65 }
+parallel { counts: { '200': 30 }, p95ms: 1571 }
+reports { counts: { '200': 10 }, p95ms: 1853 }
+[ 'od', 'do', 'dzis', 'liczba', 'bezZgody', 'osoby', 'razem' ] 50
+serial { counts: { '200': 30 }, p95ms: 80 }
+crashReports { counts: { '200': 9, '401': 1 }, p95ms: 535 }
+crash {
+  counts: { '200': 100, UND_ERR_SOCKET: 1, ECONNRESET: 441, ECONNREFUSED: 58 },
+  p95ms: 772
+}
+ready 0
+postCrash { counts: { '200': 600 }, p95ms: 1334 }
+replay 500
+retry { counts: { '200': 500 }, p95ms: 1097 }
+duplicate { counts: { '200': 60 }, p95ms: 47 }
+revoked { counts: { '403': 20 }, p95ms: null }
+✔ RC29 (10749.488066ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10756.382542
+ready 0
+owner { counts: { '200': 500 }, p95ms: 1225 }
+coach { counts: { '200': 490 }, p95ms: 1511 }
+ownerPain { counts: { '200': 190 }, p95ms: 120 }
+coachPain { counts: { '200': 190 }, p95ms: 187 }
+stillRevoked { counts: { '403': 20 }, p95ms: null }
+✔ RC29 (10987.204916ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10993.703409
+ready 0
+restore { counts: { '200': 500 }, p95ms: 1231 }
+✔ RC29 (9346.879087ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9354.990724
