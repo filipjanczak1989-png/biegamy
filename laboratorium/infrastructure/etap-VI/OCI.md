@@ -1,0 +1,18 @@
+# Historia OCI • odczyt przez Astrę Lokalną
+
+**PASS dla możliwości zapytań, INCOMPLETE dla pokrycia M3.** Zweryfikowano dokumentację. Dostępne są opis panelu i migawka. Nie pobierano prywatnych szeregów.
+
+1. W istniejącej sesji z prawami odczytu wybrać region hosta i właściwy compartment. Otworzyć Observability & Management → Monitoring → [Metrics Explorer](https://docs.oracle.com/en-us/iaas/Content/Monitoring/Tasks/query-metric.htm). Nie włączać wtyczek, alarmów ani nowych uprawnień.
+2. Ustawić czas UTC i własny zakres. Najpierw zabezpieczyć lokalnie najświeższe próbki 1 min. Wrócić do proponowanego w V okna 23–29.12.2026 UTC na kroku 5 min, jeżeli jest dostępne. Wyszukać faktyczne zdarzenia A1 również w starszych danych. [Oracle MetricData](https://docs.oracle.com/en-us/iaas/tools/python/latest/api/monitoring/models/oci.monitoring.models.MetricData.html) podaje maksymalne zakresy zwracane dla rozdzielczości 1 min → 7 dni, 5 min → 30 dni, 1 h lub 1 dzień → 90 dni, do 100 000 punktów w odpowiedzi. Ustawić interwał agregacji równy rozdzielczości, bez nakładających się okien. Sprawdzić najstarszy rzeczywisty punkt. Limity nie gwarantują kompletnej historii. Godzin używać tylko do lokalizacji zdarzeń.
+3. Dla każdej serii filtrować po resourceId odpowiedniego zasobu. Nie łączyć instancji, wolumenów ani interfejsów. W Advanced można użyć lokalnie np. `CpuUtilization[1m]{resourceId = "OCID_INSTANCJI"}.mean()`. Zmienić również krok dla starszych danych. Odczytać osobno max i count, gdzie dostępne.
+
+| Źródło | Co odczytać |
+|---|---|
+| [oci_computeagent](https://docs.oracle.com/en-us/iaas/Content/Compute/References/computemetrics.htm) • VM | CpuUtilization, LoadAverage, MemoryUtilization, MemoryAllocationStalls. Agent musiał wcześniej raportować. Użycie RAM nie określa minimum MemAvailable. |
+| [oci_vcn](https://docs.oracle.com/en-us/iaas/Content/Network/Reference/vnicmetrics.htm) • VNIC | VnicFromNetworkBytes, VnicToNetworkBytes, VnicIngressDropsThrottle, VnicEgressDropsThrottle, odrzucenia przy pełnej tabeli połączeń. Dla przyrostów sumy na koszyk. Nie dodawać drugi raz ruchu z Compute. |
+| [oci_blockstore](https://docs.oracle.com/en-us/iaas/Content/Block/References/volumemetrics-reference.htm) • boot i dane osobno | VolumeReadOps, VolumeWriteOps, VolumeReadThroughput, VolumeWriteThroughput, VolumeThrottledIOs. Dla liczby operacji i bajtów w koszyku podzielić sumę przez sekundy, zachować także sumę ograniczeń. |
+
+4. Sprawdzić jednostki, dostępność strumieni i luki. Dla pełnej doby UTC oczekiwać 1440 lub 288 koszyków przy kroku 1 lub 5 min. Bez interpolacji. Z posortowanych średnich CPU danego okna odczytać element ceil(0,95 × N), numerując od 1. Osobno maksimum. Podać krok przy każdym p95. Dla ruchu procent to 800 × bajty / (sekundy × limit bit/s), osobno oba kierunki i suma, jeśli limit jest wspólny. Porównać te same okna z lokalnymi zapisami A1–A3.
+5. Oddać jedynie agregaty. Wzór wiersza to `okno UTC | zdarzenie | źródło | metryka i jednostka | krok | N/oczekiwane | luki | min/p95/max lub suma | skutki dla usług`. Bez OCID, adresów, kluczy i surowych logów. Brak emisji w przeszłości nie da się naprawić włączeniem agenta dziś. Standardowe wykresy nie dowodzą braku OOM, kolejek, opóźnień publikacji ani przerw odsłuchu.
+
+**Osobne siedem dni.** [Oracle Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm#compute__idleinstances) dopuszcza odzyskanie nieaktywnej instancji A1 przy jednoczesnym spełnieniu w okresie 7 dni warunków CPU p95 <20%, wykorzystania sieci <20% i pamięci <20%. Opis panelu uzasadnia czujność, nie daje rozstrzygnięcia. To reguła odzyskiwania zasobów. Oracle nie uzależnia od niej startu pilota. Nie generować sztucznego ruchu.
