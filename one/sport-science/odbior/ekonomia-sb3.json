@@ -1,0 +1,64 @@
+{
+ "opis": "Ograniczenie pakietu narzędzi dla modelu. Tokeny są szacunkiem z długości tekstu (2,2 znaku na token), nie pomiarem tokenizera. Modelu nie uruchamiano.",
+ "narzedziDostepnych": 35,
+ "limit": 6,
+ "definicje": {
+  "wszystkiePelne": 20093,
+  "wszystkieZwiezle": 16098,
+  "samKatalog": 2402,
+  "doborGrupamiSB2": 7362,
+  "doborZLimitemSB3": 1903,
+  "doborZLimitemIKatalogiemReszty": 4000
+ },
+ "pytania": {
+  "ile": 44,
+  "uwaga": "pytania napisano po regułach; reguł po pierwszym pomiarze nie zmieniano",
+  "trafioneOdRazu": 37,
+  "chybioneAleWKatalogu": 7,
+  "nieosiagalne": 0,
+  "trafioneDoboremGrupamiSB2": 39,
+  "srednioNarzedzi": 4.5,
+  "chybione": [
+   {
+    "pytanie": "Ile tygodni miałem bez biegania?",
+    "oczekiwane": "sezon_przeglad",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Czy mój wynik na dychę to prawdziwa poprawa?",
+    "oczekiwane": "sezon_starty",
+    "tryb": "katalog"
+   },
+   {
+    "pytanie": "Ile treningów opuściłem i z jakiego powodu?",
+    "oczekiwane": "sezon_odchylenia",
+    "tryb": "katalog"
+   },
+   {
+    "pytanie": "Czy trzymam się planu przez cały sezon?",
+    "oczekiwane": "sezon_odchylenia",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Czy mam teraz wyższe tętno na spokojnych biegach niż wcześniej?",
+    "oczekiwane": "sezon_zmiana",
+    "tryb": "katalog"
+   },
+   {
+    "pytanie": "Mój zegarek czasem wariuje. Widać to?",
+    "oczekiwane": "sezon_dane",
+    "tryb": "katalog"
+   },
+   {
+    "pytanie": "Czy jestem przemęczony?",
+    "oczekiwane": "kalkulator_obciazenie",
+    "tryb": "katalog"
+   }
+  ]
+ },
+ "wynikNarzedziaSezonu": {
+  "pelnyWynik": 3244,
+  "pakietNormalny": 236,
+  "pakietKrotki": 144
+ }
+}

@@ -1,0 +1,493 @@
+{
+ "kontrakt": "biegamy-sports-brain-3-v1",
+ "uwaga": "Kontrakty Sports Brain III: analiza sezonu i ograniczenie pakietu narzędzi. Dane w profilach są syntetyczne. Moduł nie jest głosem, pamięcią ani osobowością Wiesława, nie podejmuje decyzji medycznych i nie zmienia planu.",
+ "sezon": {
+  "kontrakt": "biegamy-analiza-sezonu-v1",
+  "progi": {
+   "przerwa": 14,
+   "tempoOd": 120,
+   "tempoSprint": 90,
+   "sprintDo": 400,
+   "tempoDo": 1200,
+   "tetnoOd": 30,
+   "tetnoDo": 230,
+   "podejsciaNaKm": 300,
+   "opoznienie": 172800000,
+   "blok": 84,
+   "spokojnychMin": 8,
+   "spokojnychDni": 56,
+   "dystans": 0.01,
+   "podejscia": 5,
+   "temperatura": 5,
+   "tenSamDystans": 0.02,
+   "czesciowo": 70,
+   "ponad": 130
+  },
+  "flagi": {
+   "tempo": {
+    "twarda": true,
+    "opis": "tempo poza zakresem biegu"
+   },
+   "ruch": {
+    "twarda": true,
+    "opis": "czas ruchu dłuższy od czasu całkowitego"
+   },
+   "zero": {
+    "twarda": true,
+    "opis": "zerowy albo ujemny dystans lub czas"
+   },
+   "naklad": {
+    "twarda": true,
+    "opis": "zapis nakłada się w czasie na wcześniejszy zapis z tego samego urządzenia"
+   },
+   "tetno": {
+    "twarda": false,
+    "opis": "tętno poza zakresem 30–230: pomiar tętna pominięty"
+   },
+   "podejscia": {
+    "twarda": false,
+    "opis": "ponad 300 m podejść na kilometr: przewyższenie pominięte"
+   },
+   "reczny": {
+    "twarda": false,
+    "opis": "wpis ręczny: bez śladu GPS"
+   },
+   "opozniony": {
+    "twarda": false,
+    "opis": "wpis dopisany co najmniej dwie doby po biegu"
+   },
+   "bezDystansu": {
+    "twarda": false,
+    "opis": "bieg bez dystansu"
+   }
+  },
+  "przyczyny": {
+   "niedostepnosc": "zgłoszona niedostępność w tym dniu",
+   "zgloszenie": "zgłoszenie w dzienniku odczuć tego dnia albo do dwóch dni wcześniej",
+   "przesuniecie": "bieg o podobnym dystansie dzień wcześniej albo później, w dniu bez jednostki planu",
+   "start": "start w odstępie do dwóch dni",
+   "innaAktywnosc": "inna aktywność zapisana tego dnia",
+   "zapisNiewiarygodny": "tego dnia jest zapis biegu wykluczony jako niewiarygodny",
+   "brak": "brak przyczyny w danych"
+  },
+  "narzedzia": [
+   {
+    "name": "sezon_przeglad",
+    "description": "Sezon w liczbach: dystans, regularność (tygodnie z biegiem, najdłuższa przerwa, zmienność), progresja (trend tygodniowego dystansu, zmiana tempa biegów spokojnych). Bez okresu liczy ostatnie 52 tygodnie. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "od": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "do": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "sezon_przygotowania",
+    "description": "12 tygodni przed startem w liczbach i porównanie z przygotowaniem do poprzedniego startu. Bez daty bierze ostatni start. Nie mówi, która różnica wpłynęła na wynik. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "start": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "sezon_starty",
+    "description": "Dwa starty na tym samym dystansie: różnica wyniku oraz to, czy warunki (dystans zmierzony, podejścia, temperatura, teren) były porównywalne, różne czy nieznane. Dla pytań „czy się poprawiłem?”. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "start": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "sezon_odchylenia",
+    "description": "Realizacja planu i odchylenia z przyczynami, które są w danych: zgłoszona niedostępność, przeniesienie na sąsiedni dzień, start, inna aktywność, zapis niewiarygodny. Reszta to „brak przyczyny w danych”. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "od": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "do": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "sezon_zmiana",
+    "description": "Co się zmieniło między dwoma okresami: dystans i biegi na tydzień, najdłuższy bieg, udział jakości, tempo i tętno biegów spokojnych, podejścia, realizacja planu. Bez okresów: ostatnie 28 dni wobec poprzednich 28. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "a": {
+       "type": "object",
+       "properties": {
+        "od": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "do": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       },
+       "required": [
+        "od",
+        "do"
+       ],
+       "additionalProperties": false
+      },
+      "b": {
+       "type": "object",
+       "properties": {
+        "od": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "do": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       },
+       "required": [
+        "od",
+        "do"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "sezon_gdyby",
+    "description": "Rachunek „co by było, gdyby”: wariant wykonane (opuszczone jednostki planu zrobione) albo czestosc (inna liczba biegów w tygodniu). Liczy objętość i realizację, nie wynik sportowy. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "wariant": {
+       "enum": [
+        "wykonane",
+        "czestosc"
+       ]
+      },
+      "biegowNaTydzien": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 14
+      },
+      "od": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "do": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "sezon_dane",
+    "description": "Czego w danych brakuje i co jest niewiarygodne: zapisy wykluczone i oznaczone, pokrycie pomiarów (czas ruchu, tętno, wysokość, temperatura), wpisy ręczne i dopisane po czasie. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "od": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "do": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "odbiorcy": {
+   "wlasciciel": "wszystkie zapisy osoby",
+   "trener": "bez biegów oznaczonych sprzedZgody, chyba że dane.historiaUdostepniona jest true (RC XXIV-01, XV-04)"
+  },
+  "daneDodatkowe": {
+   "zapisano": "chwila dopisania wpisu (ms); bez niej wpis nie jest oznaczany jako dopisany po czasie",
+   "pomiaryTemperatura": "pomiary.temperatura w °C",
+   "niedostepnosci": "[{od, do}] bez przyczyny",
+   "zgloszenia": "[{dzien, rodzaj}], używane tylko przy zgodzie na dane o zdrowiu",
+   "sprzedZgody": "true na zapisie sprzed zgody dla obecnego trenera",
+   "autor": "autor jednostki planu"
+  },
+  "zasady": [
+   "przyczyna odchylenia to wyłącznie to, co w danych współwystępuje z odchyleniem; resztę moduł nazywa „brak przyczyny w danych”",
+   "poprawa wyniku jest nazywana poprawą przy porównywalnych warunkach tylko wtedy, gdy warunki są znane i mieszczą się w progach",
+   "zapis wykluczony nie wchodzi do żadnej liczby, a wynik mówi, ile zapisów pominięto",
+   "zgłoszenie w dzienniku odczuć jest faktem o danych, nie oceną zdrowia; moduł nie podejmuje decyzji medycznych",
+   "moduł nie zmienia planu i nie zaleca treningu"
+  ],
+  "wspolneSilniki": "moduł korzysta z dziennika One (aktywne zapisy, środowisko) i z reguły 10 m za metr podejścia; żadnego wspólnego silnika nie zmienia"
+ },
+ "dobor": {
+  "kontrakt": "biegamy-dobor-narzedzi-v1",
+  "limit": 6,
+  "tryby": {
+   "dobrane": "model dostaje pełne definicje wybranych narzędzi; katalog reszty jest opcjonalny",
+   "katalog": "żadna reguła nie pasuje: model dostaje sam katalog i prosi o schemat po nazwie"
+  },
+  "zasady": [
+   "dobór wybiera tylko spośród narzędzi dozwolonych przez zgody i stan wiedzy",
+   "narzędzie spoza wybranych nie jest zakazane: sterownik dosyła jego schemat, gdy model poda nazwę z katalogu",
+   "narzędzia korekty i odniesienia (rozmowa_na_*, co_gdyby, popraw, do_celu) oraz dopowiedzenie do krótkiej odpowiedzi (kalkulator_dopowiedz) wchodzą tylko wtedy, gdy rejestr ma obliczenie",
+   "reguły są słownikowe i polskie: zdanie w innym języku albo bez słów kluczowych kończy się katalogiem, nie zgadywaniem"
+  ]
+ },
+ "metody": {
+  "sezon_przeglad": [
+   "sezon",
+   "wiarygodnosc"
+  ],
+  "sezon_przygotowania": [
+   "przygotowania",
+   "odchylenia"
+  ],
+  "sezon_starty": [
+   "warunki"
+  ],
+  "sezon_odchylenia": [
+   "odchylenia",
+   "wiarygodnosc"
+  ],
+  "sezon_zmiana": [
+   "sezon",
+   "ruch"
+  ],
+  "sezon_gdyby": [
+   "odchylenia"
+  ],
+  "sezon_dane": [
+   "wiarygodnosc"
+  ]
+ },
+ "wywolanie": {
+  "funkcja": "krok(rejestr, nazwa, argumenty, {dane, odbiorca, zgody})",
+  "odbiorca": [
+   "wlasciciel",
+   "trener"
+  ],
+  "zgody": "{zdrowie:true} włącza zgłoszenia w sezon_odchylenia; wynik dostaje wtedy zakres zdrowie",
+  "korekta": "rozmowa_popraw z okresem albo zmianami (start, wariant, biegowNaTydzien, a, b) przelicza wynik sezonu i unieważnia poprzedni",
+  "odpowiedz": "odpowiedzSportowa(wynik, {poziom}) i pakietDlaModelu(wynik, {zgody, poziom}) działają dla narzędzi sezonu bez zmian"
+ },
+ "profile": {
+  "okres": {
+   "od": "2025-12-22",
+   "do": "2026-12-20"
+  },
+  "sezony": [
+   {
+    "klucz": "bazaRowna",
+    "nazwa": "Równy sezon bez startów",
+    "opis": "Cztery biegi w tygodniu przez cały rok, stała objętość, własny plan, bez zawodów."
+   },
+   {
+    "klucz": "progresja",
+    "nazwa": "Stała progresja",
+    "opis": "Objętość rośnie o około 1% tygodniowo, tempo spokojne poprawia się przez cały sezon, dwa starty na 10 km."
+   },
+   {
+    "klucz": "maratonDwa",
+    "nazwa": "Dwa maratony w sezonie",
+    "opis": "Maraton wiosenny i jesienny z dwoma pełnymi przygotowaniami; drugie z większą objętością i dłuższymi biegami."
+   },
+   {
+    "klucz": "upal",
+    "nazwa": "Ten sam bieg w chłodzie i w upale",
+    "opis": "Dwa starty na 10 km na tej samej trasie: kwiecień przy 8°C i lipiec przy 27°C. Wynik lipcowy jest słabszy przy tym samym treningu."
+   },
+   {
+    "klucz": "trasa",
+    "nazwa": "Płaska trasa i trasa z podbiegami",
+    "opis": "Dwa półmaratony: płaski w marcu i pagórkowaty (410 m podejść) w październiku. Czas październikowy jest gorszy, tempo po płaskim lepsze."
+   },
+   {
+    "klucz": "kontuzja",
+    "nazwa": "Przerwa po zgłoszeniu",
+    "opis": "Regularny trening, w czerwcu zgłoszenie w dzienniku odczuć i sześć tygodni bez biegania przy planie, który biegł dalej; potem powrót od połowy objętości."
+   },
+   {
+    "klucz": "urlop",
+    "nazwa": "Zgłoszona niedostępność",
+    "opis": "Dwie zgłoszone przerwy (luty i sierpień), w których plan trenera biegł dalej. Poza nimi plan wykonywany prawie w całości."
+   },
+   {
+    "klucz": "cisza",
+    "nazwa": "Przerwy bez powodu w danych",
+    "opis": "Trzy okresy po 2–4 tygodnie bez żadnego wpisu i bez zgłoszenia. Plan własny biegł dalej."
+   },
+   {
+    "klucz": "poczatek",
+    "nazwa": "Pierwszy sezon od zera",
+    "opis": "Od stycznia marszobiegi, od wiosny trzy biegi w tygodniu, pierwsze 5 km w czerwcu i 10 km w październiku."
+   },
+   {
+    "klucz": "zmianaTrenera",
+    "nazwa": "Zmiana trenera w lipcu",
+    "opis": "Do 30 czerwca plan trenera A, od 1 lipca trenera B. Biegi sprzed zgody dla trenera B są oznaczone; trzy z nich dopisano po zmianie."
+   },
+   {
+    "klucz": "poCzasie",
+    "nazwa": "Wpisy dopisywane po czasie",
+    "opis": "Co czwarty bieg wpisany dwa dni po treningu. Rozliczenie liczy się z daty biegu, nie z daty wpisu."
+   },
+   {
+    "klucz": "inaczej",
+    "nazwa": "Robi co innego niż plan",
+    "opis": "Plan trenera wykonywany często krócej albo dłużej niż zapisano; co ósma jednostka przeniesiona na następny dzień."
+   },
+   {
+    "klucz": "opuszcza",
+    "nazwa": "Opuszcza co trzecią jednostkę",
+    "opis": "Plan trenera na pięć dni, wykonanie około 65%. Żadnych zgłoszeń ani niedostępności."
+   },
+   {
+    "klucz": "gory",
+    "nazwa": "Sezon górski",
+    "opis": "Trening w terenie około 60 m podejść na kilometr, dwa starty górskie na różnych trasach. Żadnego wyniku z płaskiej trasy."
+   },
+   {
+    "klucz": "stadion",
+    "nazwa": "Sezon na stadionie",
+    "opis": "Starty na 1500 m i 3000 m od maja do września, powtórzenia na stadionie, zimą hala."
+   },
+   {
+    "klucz": "bieznia",
+    "nazwa": "Zima na bieżni",
+    "opis": "Od grudnia do lutego wszystkie biegi na bieżni mechanicznej: bez GPS i bez przewyższeń. Od marca na zewnątrz."
+   },
+   {
+    "klucz": "bezZegarka",
+    "nazwa": "Cały sezon bez zegarka",
+    "opis": "Wpisy ręczne: dystans do pół kilometra, czas do minuty, co szósty wpis bez dystansu. Bez czasu ruchu, tętna i przewyższeń."
+   },
+   {
+    "klucz": "dwaZegarki",
+    "nazwa": "Zmiana zegarka i telefon obok",
+    "opis": "Do czerwca jeden zegarek, od lipca nowy; od września ten sam bieg zapisuje też telefon. Nowy zegarek mierzy dystans o 1,5% dłuższy."
+   },
+   {
+    "klucz": "bledy",
+    "nazwa": "Zegarek z błędami",
+    "opis": "W sezonie jest siedem zapisów niewiarygodnych: skok GPS, czas ruchu dłuższy od całkowitego, tętno 245, dwa nakładające się zapisy, zerowy dystans, 480 m podejść na kilometr."
+   },
+   {
+    "klucz": "nieregularny",
+    "nazwa": "Bardzo nieregularny sezon",
+    "opis": "Biega, kiedy może: średnio co trzeci zaplanowany dzień, z ciszą po kilka tygodni. Bez planu i startów."
+   },
+   {
+    "klucz": "skok",
+    "nazwa": "Gwałtowny wzrost objętości",
+    "opis": "Do sierpnia trzy biegi w tygodniu, od września pięć i dwukrotnie więcej kilometrów. Start w półmaratonie w listopadzie."
+   },
+   {
+    "klucz": "wieloboj",
+    "nazwa": "Bieganie obok roweru",
+    "opis": "Trzy biegi i dwa treningi rowerowe w tygodniu; w dni roweru plan biegowy bywa opuszczany."
+   },
+   {
+    "klucz": "ultra",
+    "nazwa": "Sezon ultra",
+    "opis": "Duża objętość, długie biegi do 40 km, start na 50 km w czerwcu i 80 km we wrześniu na różnych trasach."
+   },
+   {
+    "klucz": "bezPlanu",
+    "nazwa": "Bez planu, trzy starty na 5 km",
+    "opis": "Biega bez planu cztery razy w tygodniu; trzy starty na 5 km na tej samej płaskiej trasie przy podobnej pogodzie."
+   }
+  ],
+  "graniczne": [
+   {
+    "klucz": "granica-70",
+    "opis": "Realizacja dokładnie 70% i 130% celu oraz o metr obok"
+   },
+   {
+    "klucz": "granica-temp-5",
+    "opis": "Dwa starty z różnicą temperatury dokładnie 5°C"
+   },
+   {
+    "klucz": "granica-temp-51",
+    "opis": "Dwa starty z różnicą temperatury 5,1°C"
+   },
+   {
+    "klucz": "granica-podejscia-5",
+    "opis": "Dwa starty z różnicą podejść dokładnie 5 m/km"
+   },
+   {
+    "klucz": "granica-podejscia-51",
+    "opis": "Dwa starty z różnicą podejść 5,1 m/km"
+   },
+   {
+    "klucz": "granica-dystans",
+    "opis": "Drugi start zmierzony dokładnie o 1% dłużej"
+   },
+   {
+    "klucz": "granica-dystans-101",
+    "opis": "Drugi start zmierzony o 1,01% dłużej"
+   },
+   {
+    "klucz": "granica-tempo",
+    "opis": "Tempo dokładnie na granicy zakresu i tuż za nią; sprint na 400 m i na 401 m"
+   },
+   {
+    "klucz": "granica-naklad",
+    "opis": "Drugi zapis zaczyna się dokładnie w chwili końca pierwszego, trzeci sekundę przed końcem drugiego"
+   },
+   {
+    "klucz": "granica-opoznienie",
+    "opis": "Wpis dopisany dokładnie po 48 godzinach i milisekundę wcześniej; czas ruchu dłuższy o sekundę i o 1,5 s"
+   },
+   {
+    "klucz": "granica-przesuniecie",
+    "opis": "Jednostka niewykonana, a dzień później bieg 70% celu (nie liczy się) i w innym tygodniu 70,01% (liczy się); start trzy dni po jednostce"
+   },
+   {
+    "klucz": "granica-tetno",
+    "opis": "Tętno 30 i 230 zostaje, 29 i 231 jest pomijane; podejścia dokładnie 300 m/km zostają, 301 nie"
+   },
+   {
+    "klucz": "granica-pusty",
+    "opis": "Pusty dziennik i pusty plan"
+   }
+  ]
+ }
+}

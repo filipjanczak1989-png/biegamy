@@ -16,7 +16,7 @@ export function kontrakt(){
 }
 export function wiarygodnosc(){
   const l=['# Wiarygodność: wzory, źródła, zakres i ograniczenia','','Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science/odbior/generuj-sb2.mjs`. Nie edytuj go ręcznie.','',
-    '**Jak czytać ocenę źródła.** *definicja*: wynika z definicji jednostki. *rekord wydawcy*: opis bibliograficzny i streszczenie potwierdzone w rekordzie wydawcy albo PubMed; pełnego tekstu pracy nie czytano. *źródło wtórne*: opis z opracowania. *niepotwierdzone w źródle*: liczba przypisywana pracy, której w niej nie znaleziono. *umowa BiegaMy*: decyzja produktu, nie wynik badań.','',
+    '**Jak czytać ocenę źródła.** *definicja*: wynika z definicji jednostki. *rekord wydawcy*: opis bibliograficzny i streszczenie potwierdzone w rekordzie wydawcy albo PubMed; pełnego tekstu pracy nie czytano. *źródło wtórne*: opis z opracowania. *niepotwierdzone w źródle*: liczba przypisywana pracy, której w niej nie znaleziono. *fragment wyszukiwarki*: opis i treść widziane tylko we fragmentach wyników wyszukiwania (strony wydawców były niedostępne), bez otwarcia rekordu i pełnego tekstu. *umowa BiegaMy*: decyzja produktu, nie wynik badań.','',
     '**Czego moduł nie robi.** Nie stawia diagnoz, nie ocenia zdrowia ani ryzyka urazu, nie zmienia planu i nie podaje prognozy jako pewnego wyniku. Liczby z modelu formy, monotonii i wzrostu kilometrów opisują trening; nie są progami bezpieczeństwa.','']
   for(const [id,m] of Object.entries(METODY)){
     l.push('## '+m.nazwa+' (`'+id+'`)','','**Wzór.** '+m.wzor,'','**Zakres zastosowania.** '+m.zakres,'','**Źródła.**','',...m.zrodla.map(z=>'- '+z.opis+' *('+z.pewnosc+')*'),'','**Ograniczenia.**','',...m.ograniczenia.map(o=>'- '+o),'',

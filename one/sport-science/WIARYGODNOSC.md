@@ -2,7 +2,7 @@
 
 Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science/odbior/generuj-sb2.mjs`. Nie edytuj go ręcznie.
 
-**Jak czytać ocenę źródła.** *definicja*: wynika z definicji jednostki. *rekord wydawcy*: opis bibliograficzny i streszczenie potwierdzone w rekordzie wydawcy albo PubMed; pełnego tekstu pracy nie czytano. *źródło wtórne*: opis z opracowania. *niepotwierdzone w źródle*: liczba przypisywana pracy, której w niej nie znaleziono. *umowa BiegaMy*: decyzja produktu, nie wynik badań.
+**Jak czytać ocenę źródła.** *definicja*: wynika z definicji jednostki. *rekord wydawcy*: opis bibliograficzny i streszczenie potwierdzone w rekordzie wydawcy albo PubMed; pełnego tekstu pracy nie czytano. *źródło wtórne*: opis z opracowania. *niepotwierdzone w źródle*: liczba przypisywana pracy, której w niej nie znaleziono. *fragment wyszukiwarki*: opis i treść widziane tylko we fragmentach wyników wyszukiwania (strony wydawców były niedostępne), bez otwarcia rekordu i pełnego tekstu. *umowa BiegaMy*: decyzja produktu, nie wynik badań.
 
 **Czego moduł nie robi.** Nie stawia diagnoz, nie ocenia zdrowia ani ryzyka urazu, nie zmienia planu i nie podaje prognozy jako pewnego wyniku. Liczby z modelu formy, monotonii i wzrostu kilometrów opisują trening; nie są progami bezpieczeństwa.
 
@@ -59,7 +59,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - bez pomiaru czasu ruchu postoje są nieznane, a nie zerowe
 - rekord i wynik startu liczą się zawsze z czasu całkowitego
 
-**Funkcje, które z niej korzystają.** `statystyki`, `tempo_treningu`
+**Funkcje, które z niej korzystają.** `statystyki`, `tempo_treningu`, `sezon_zmiana`
 
 ## Przewyższenia i dystans równoważny (`przewyzszenia`)
 
@@ -172,7 +172,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 **Źródła.**
 
 - próg 1,3 i podstawa 10 km *(umowa BiegaMy)*
-- Gabbett T.J. (2016). The training–injury prevention paradox. Br J Sports Med 50(5):273–280.; progów 0,8–1,3 i 1,5 nie potwierdzono w tekście pracy *(niepotwierdzone w źródle)*
+- Gabbett T.J. (2016). The training–injury prevention paradox. Br J Sports Med 50(5):273–280.; przedział 0,8–1,3 („sweet spot”) i granica 1,5 („danger zone”) są we fragmentach pracy widocznych w wyszukiwarce; pełnego tekstu nie czytano *(fragment wyszukiwarki)*
 - Impellizzeri F.M. i in. (2020). Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform 15:907–913: brak dowodu przyczynowego *(rekord wydawcy)*
 - Buist I. i in. (2008). Am J Sports Med 36(1):33–39: program ze stopniowym wzrostem około 10% tygodniowo nie zmniejszył liczby urazów u początkujących *(rekord wydawcy)*
 - Nielsen R.O. i in. (2014). J Orthop Sports Phys Ther 44(10):739–747: związek szybkiego wzrostu dystansu z urazami zależny od rodzaju urazu, bez jednego progu *(rekord wydawcy)*
@@ -194,6 +194,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 
 - Riegel P.S. (1981). Athletic records and human endurance. American Scientist 69(3):285–290. PMID 7235349: prawo potęgowe dopasowane do rekordów świata, zakres 3,5–230 minut *(rekord wydawcy)*
 - wykładnik 1,06: wartość spopularyzowana; w pracy z 1981 r. dopasowanie dla mężczyzn światowej klasy to około 1,077 *(niepotwierdzone w źródle)*
+- dopasowanie do rekordów świata mężczyzn podawane za pracą z 1981 r.: t = 2,299 × d^1,07732 (opracowania wtórne); kalibracja w pracy Vickersa i Vertosick używa wykładnika 1,07 *(źródło wtórne)*
 - Vickers A.J., Vertosick E.A. (2016). An empirical study of race times in recreational endurance runners. BMC Sports Sci Med Rehabil 8:26. doi:10.1186/s13102-016-0052-y: wzór trafny do półmaratonu, a w maratonie u połowy biegaczy rekreacyjnych daje czas o co najmniej 10 minut za szybki *(rekord wydawcy)*
 - górny wykładnik 1,091 (mediana z wyników BiegaMy) i 1,15 (reguła dawnej aplikacji dla dalekiej ekstrapolacji) *(umowa BiegaMy)*
 
@@ -262,6 +263,110 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - moduł nie mierzy zużycia tlenu: to nie jest ekonomia biegu w sensie laboratoryjnym
 
 **Funkcje, które z niej korzystają.** brak
+
+## Sezon: regularność i progresja (`sezon`)
+
+**Wzór.** trend = nachylenie prostej najmniejszych kwadratów przez tygodniowe dystanse; zmienność = odchylenie standardowe tygodni ÷ średnia; przerwa = najwięcej kolejnych dni bez biegu
+
+**Zakres zastosowania.** dziennik z co najmniej 8 tygodniami; biegi wiarygodne
+
+**Źródła.**
+
+- regresja liniowa metodą najmniejszych kwadratów i współczynnik zmienności: definicje statystyczne *(definicja)*
+- okno 52 tygodni, tygodnie od poniedziałku, próg 8 biegów spokojnych na 56 dni dla trendu tempa *(umowa BiegaMy)*
+- Feely C., Smyth B., Caulfield B., Lawlor A. (2023). Estimating the cost of training disruptions on marathon performance. Front Sports Act Living 4:1096124: w zapisach 292 323 biegaczy przerwa co najmniej 7 dni bez zapisanej aktywności szła w parze z czasem maratonu gorszym o 5–8% u tej samej osoby; przyczyna przerwy nieznana *(fragment wyszukiwarki)*
+
+**Ograniczenia.**
+
+- trend opisuje przeszłość: nie jest prognozą
+- prosta przez tygodnie nie widzi cykli: sezon z dwoma szczytami może mieć trend bliski zera
+- tempo biegów spokojnych zależy od trasy, pogody i urządzenia; jego zmiana nie dowodzi zmiany formy
+- przerwa w zapisach nie musi być przerwą w bieganiu: bieg bez zegarka nie zostawia śladu
+- wynik pracy o przerwach dotyczy grupy; moduł nie przelicza przerwy osoby na stratę czasu
+
+**Funkcje, które z niej korzystają.** `sezon_przeglad`, `sezon_zmiana`
+
+## Przygotowanie do startu (`przygotowania`)
+
+**Wzór.** 12 tygodni liczonych wstecz od startu; schodzenie = średnia tygodni 1–2 ÷ średnia trzech największych tygodni 3–12
+
+**Zakres zastosowania.** starty z dziennika, które mają co najmniej 84 dni wcześniejszych zapisów; krótszy dziennik daje wynik częściowy
+
+**Źródła.**
+
+- długość bloku 84 dni i miara schodzenia *(umowa BiegaMy)*
+- Bosquet L., Montpetit J., Arvisais D., Mujika I. (2007). Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 39(8):1358–1365: 27 ze 182 prac; największy efekt przy schodzeniu przez 2 tygodnie i zmniejszeniu objętości o 41–60% bez zmiany intensywności i częstotliwości *(fragment wyszukiwarki)*
+
+**Ograniczenia.**
+
+- porównanie mówi, czym różniły się przygotowania; nie mówi, która różnica wpłynęła na wynik
+- metaanaliza opisuje średni efekt w badaniach zawodników: nie jest zaleceniem dla osoby i moduł nie ocenia, czy schodzenie było „dobre”
+- rodzaj treningu pochodzi z oznaczenia w dzienniku, nie z analizy tętna ani tempa
+
+**Funkcje, które z niej korzystają.** `sezon_przygotowania`
+
+## Wynik a warunki (`warunki`)
+
+**Wzór.** warunki porównywalne, gdy: dystans zmierzony do 1%, podejścia do 5 m/km, temperatura do 5°C, ten sam teren; tempo równoważne po płaskim = czas ÷ (dystans + 10 × podejścia)
+
+**Zakres zastosowania.** dwa starty na tym samym dystansie (do 2%) z dystansem i czasem
+
+**Źródła.**
+
+- progi porównywalności i reguła 10 m za metr podejścia *(umowa BiegaMy)*
+- Ely M.R., Cheuvront S.N., Roberts W.O., Montain S.J. (2007). Impact of weather on marathon-running performance. Med Sci Sports Exerc 39(3):487–493: wyniki maratonów pogarszają się stopniowo wraz ze wzrostem WBGT od 5 do 25°C, mocniej u wolniejszych biegaczy; streszczenie nie podaje jednej wartości na stopień *(fragment wyszukiwarki)*
+- El Helou N. i in. (2012). Impact of environmental parameters on marathon running performance. PLoS ONE 7(5):e37407: 1 791 972 wyniki; zależność prędkości od temperatury jest krzywą z optimum zależnym od poziomu biegacza; wartości optimum i straty na stopień nie zweryfikowano *(fragment wyszukiwarki)*
+- Gilgen-Ammann R., Schweizer T., Wyss T. (2020). Accuracy of distance recordings in eight positioning-enabled sport watches. JMIR Mhealth Uhealth 8(6):e17118: średni błąd bezwzględny dystansu 3,2–6,1% zależnie od zegarka; zaniżenie w mieście i lesie do 9%, lekkie zawyżenie na bieżni *(fragment wyszukiwarki)*
+- Minetti A.E. i in. (2002). Energy cost of walking and running at extreme uphill and downhill slopes. J Appl Physiol 93(3):1039–1046: koszt biegu rośnie z nachyleniem (wielomian potwierdzony w pracy Minettiego i Paveiego z 2018 r.) *(źródło wtórne)*
+
+**Ograniczenia.**
+
+- moduł nie przelicza temperatury na sekundy: literatura nie daje jednej wartości na stopień, a efekt zależy od poziomu biegacza i wilgotności
+- temperatura w zapisie pochodzi z urządzenia albo wpisu: to nie jest WBGT
+- próg 1% dla dystansu jest węższy niż typowy błąd zegarka (kilka procent): różnica „dystansu zmierzonego” może być błędem pomiaru, a nie inną trasą
+- wiatr, nawierzchnia, tłok i samopoczucie nie są w danych
+- reguła 10 m jest ostrożniejsza niż literatura i nie liczy zbiegów: tempo równoważne służy do pokazania kierunku, nie do rankingu wyników
+
+**Funkcje, które z niej korzystają.** `sezon_starty`
+
+## Odchylenia od planu i ich przyczyny w danych (`odchylenia`)
+
+**Wzór.** jednostka: zgodnie (ponad 70% i poniżej 130% celu), częściowo (do 70% włącznie), ponad plan (od 130%), niewykonana; przyczyna = fakt z danych w tym samym dniu albo oknie
+
+**Zakres zastosowania.** jednostki planu, które minęły; starty z planu nie są rozliczane
+
+**Źródła.**
+
+- progi 70% i 130% (reguły One) na wartości dokładnej; okna: zgłoszenie do 2 dni wstecz, przeniesienie o 1 dzień, start do 2 dni; przerwa w bieganiu dłuższa niż 14 dni jest liczona osobno jako opis danych, nie przyczyna *(umowa BiegaMy)*
+- raporty Wicedyrektora RC XIX (XV-02, XV-03, XIX-02) i RC XXIV (XXIV-01): realizacja jednostek osobno od dystansu, data biegu osobno od daty wpisu, wartość dokładna na progu, biegi sprzed zgody poza widokiem trenera *(umowa BiegaMy)*
+
+**Ograniczenia.**
+
+- współwystępowanie nie jest przyczyną: moduł mówi „w danych jest”, nie „dlatego”
+- powodu, którego nikt nie zapisał, moduł nie zna: nazywa to „brak przyczyny w danych”
+- zgłoszenie z dziennika odczuć jest faktem o danych, używanym tylko przy zgodzie na dane o zdrowiu; nie jest oceną zdrowia
+- bieg wykonany innego dnia niż plan liczy się jako przeniesienie tylko o jeden dzień i tylko w dniu bez innej jednostki
+
+**Funkcje, które z niej korzystają.** `sezon_przygotowania`, `sezon_odchylenia`, `sezon_gdyby`
+
+## Wiarygodność zapisów (`wiarygodnosc`)
+
+**Wzór.** wykluczenie: tempo poza 2:00–20:00/km (do 400 m od 1:30/km), czas ruchu dłuższy od całkowitego o ponad 1 s, zerowy dystans albo czas, nakładanie się zapisów z jednego urządzenia; oznaczenie: tętno poza 30–230, ponad 300 m podejść na km, wpis ręczny, wpis po 48 h, bieg bez dystansu
+
+**Zakres zastosowania.** każdy zapis biegu w dzienniku
+
+**Źródła.**
+
+- progi wiarygodności *(umowa BiegaMy)*
+- Gilgen-Ammann R., Schweizer T., Wyss T. (2020). JMIR Mhealth Uhealth 8(6):e17118: błąd dystansu zegarków 3,2–6,1%, w mieście i lesie zaniżenie do 9% *(fragment wyszukiwarki)*
+
+**Ograniczenia.**
+
+- progi łapią oczywistą pomyłkę zapisu, a nie błąd pomiaru rzędu kilku procent
+- zapis wykluczony nie jest usuwany z dziennika: nie wchodzi tylko do analiz sezonu
+- moduł nie ocenia jakości czujnika ani śladu GPS
+
+**Funkcje, które z niej korzystają.** `sezon_przeglad`, `sezon_odchylenia`, `sezon_dane`
 
 ## Stan wiedzy o zawodniku (`stanWiedzy`)
 

@@ -218,7 +218,7 @@ test('brak liczby jest nazwany z powodem na każdym poziomie i nigdy nie staje s
 test('rejestr metod: każda funkcja ma metodę, każda metoda źródło z oceną pewności, zakres i ograniczenia', ()=>{
   // popraw nie ma własnej metody: jego wynik jest wynikiem funkcji, którą poprawia.
   for(const f of [...FUNKCJE,...NARZEDZIA_ROZMOWY].filter(f=>f.nazwa!=='popraw'))assert.ok(metodyDla(f.nazwa).length,f.nazwa)
-  const PEWNOSC=new Set(['definicja','rekord wydawcy','źródło wtórne','niepotwierdzone w źródle','umowa BiegaMy'])
+  const PEWNOSC=new Set(['definicja','rekord wydawcy','źródło wtórne','niepotwierdzone w źródle','umowa BiegaMy','fragment wyszukiwarki'])
   for(const [id,m] of Object.entries(METODY)){assert.ok(m.wzor&&m.zakres&&m.ograniczenia.length&&m.zrodla.length,id);for(const z of m.zrodla)assert.ok(PEWNOSC.has(z.pewnosc),id+': '+z.pewnosc)}
   for(const l of Object.values(METODY_FUNKCJI))for(const id of l)assert.ok(METODY[id],id)
   assert.ok(METODY.prognoza.zrodla.some(z=>z.pewnosc==='niepotwierdzone w źródle'&&/1,06/.test(z.opis)),'wykładnik 1,06 musi być oznaczony jako niepotwierdzony w pracy z 1981 r.')

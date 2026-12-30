@@ -1,0 +1,57 @@
+{
+ "wariant": "stan obecny",
+ "opis": "Jeden proces Node, jeden wątek, dane syntetyczne w pamięci; bez sieci, bazy, modelu i odczytu z dysku. Czasy w milisekundach.",
+ "osob": 500,
+ "profili": 24,
+ "zapisow": 96297,
+ "jednostekPlanu": 100028,
+ "wynikowNarzedzi": 3500,
+ "bledowWywolania": 0,
+ "generowanieDanych": {
+  "mediana": 0.98,
+  "p95": 1.35,
+  "najwiecej": 6.13,
+  "suma": 515.27
+ },
+ "siedemNarzedziPierwszyRaz": {
+  "mediana": 5.35,
+  "p95": 7.96,
+  "najwiecej": 35.38,
+  "suma": 2806.23
+ },
+ "pierwszeNarzedzieZPrzygotowaniem": {
+  "mediana": 1.13,
+  "p95": 1.47,
+  "najwiecej": 5.07,
+  "suma": 575.49
+ },
+ "siedemNarzedziPonownie": {
+  "mediana": 5.26,
+  "p95": 7.58,
+  "najwiecej": 523.29,
+  "suma": 3235.25
+ },
+ "stanWiedzy": {
+  "mediana": 31.75,
+  "p95": 39.74,
+  "najwiecej": 1308.89,
+  "suma": 16383.03
+ },
+ "calyPrzebiegMs": 22942.21,
+ "analizaNaOsobeMs": 5.61,
+ "osobNaSekundeJedenWatek": 178,
+ "pakietyDlaModeluTokenySrednioNaWynik": 227,
+ "pamiec": {
+  "stertaPrzedMB": 7.11,
+  "stertaPoMB": 93.24,
+  "stertaPoZwolnieniuMB": 7.68,
+  "rssMB": 4192.28,
+  "zwalnianieWymuszone": true
+ },
+ "srodowisko": {
+  "node": "v24.12.0",
+  "platforma": "linux/x64",
+  "rdzenie": 4
+ },
+ "uwaga": "Pierwsze 48 osób policzono wcześniej na rozgrzewkę i odrzucono. Czasy zależą od maszyny: liczby porządkowe (osoby, zapisy, wyniki) są powtarzalne, czasy nie."
+}

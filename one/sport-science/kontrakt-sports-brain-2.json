@@ -687,6 +687,60 @@
     "tempo teraz",
     "różnica na okrążeniu 400 m"
    ],
+   "sezon_przeglad": [
+    "dystans",
+    "średnio na tydzień",
+    "tygodnie z biegiem",
+    "najdłuższa przerwa",
+    "trend tygodniowego dystansu",
+    "zmiana tempa biegów spokojnych na 4 tygodnie",
+    "zmienność tygodni"
+   ],
+   "sezon_przygotowania": [
+    "różnica: dystans",
+    "różnica: najdłuższy bieg",
+    "przygotowanie: dystans",
+    "poprzednie przygotowanie: dystans",
+    "różnica: tygodnie bez biegu",
+    "przygotowanie: ostatnie dwa tygodnie wobec szczytu"
+   ],
+   "sezon_starty": [
+    "różnica czasu",
+    "różnica tempa",
+    "wcześniejszy start: temperatura",
+    "późniejszy start: temperatura",
+    "wcześniejszy start: podejścia na kilometr",
+    "późniejszy start: podejścia na kilometr"
+   ],
+   "sezon_odchylenia": [
+    "realizacja jednostek",
+    "niewykonane",
+    "odchylenia: brak przyczyny w danych",
+    "odchylenia: zgłoszona niedostępność w tym dniu",
+    "niewykonane w przerwie w bieganiu dłuższej niż 14 dni",
+    "realizacja dystansu"
+   ],
+   "sezon_zmiana": [
+    "zmiana: dystans na tydzień",
+    "zmiana: biegi na tydzień",
+    "zmiana: tempo biegów spokojnych",
+    "zmiana: najdłuższy bieg",
+    "zmiana: realizacja jednostek planu"
+   ],
+   "sezon_gdyby": [
+    "realizacja dystansu, gdyby je wykonano",
+    "realizacja dystansu teraz",
+    "dystans na tydzień przy podanej liczbie biegów",
+    "różnica na tydzień",
+    "dystans, gdyby je wykonano"
+   ],
+   "sezon_dane": [
+    "zapisy wykluczone",
+    "zapisy biegów",
+    "biegi z pomiarem: czas ruchu",
+    "biegi z pomiarem: tętno",
+    "biegi z pomiarem: przewyższenia"
+   ],
    "porownaj_start": [
     "różnica czasu",
     "różnica tempa",
@@ -936,8 +990,8 @@
       "pewnosc": "umowa BiegaMy"
      },
      {
-      "opis": "Gabbett T.J. (2016). The training–injury prevention paradox. Br J Sports Med 50(5):273–280.; progów 0,8–1,3 i 1,5 nie potwierdzono w tekście pracy",
-      "pewnosc": "niepotwierdzone w źródle"
+      "opis": "Gabbett T.J. (2016). The training–injury prevention paradox. Br J Sports Med 50(5):273–280.; przedział 0,8–1,3 („sweet spot”) i granica 1,5 („danger zone”) są we fragmentach pracy widocznych w wyszukiwarce; pełnego tekstu nie czytano",
+      "pewnosc": "fragment wyszukiwarki"
      },
      {
       "opis": "Impellizzeri F.M. i in. (2020). Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. Int J Sports Physiol Perform 15:907–913: brak dowodu przyczynowego",
@@ -969,6 +1023,10 @@
      {
       "opis": "wykładnik 1,06: wartość spopularyzowana; w pracy z 1981 r. dopasowanie dla mężczyzn światowej klasy to około 1,077",
       "pewnosc": "niepotwierdzone w źródle"
+     },
+     {
+      "opis": "dopasowanie do rekordów świata mężczyzn podawane za pracą z 1981 r.: t = 2,299 × d^1,07732 (opracowania wtórne); kalibracja w pracy Vickersa i Vertosick używa wykładnika 1,07",
+      "pewnosc": "źródło wtórne"
      },
      {
       "opis": "Vickers A.J., Vertosick E.A. (2016). An empirical study of race times in recreational endurance runners. BMC Sports Sci Med Rehabil 8:26. doi:10.1186/s13102-016-0052-y: wzór trafny do półmaratonu, a w maratonie u połowy biegaczy rekreacyjnych daje czas o co najmniej 10 minut za szybki",
@@ -1039,6 +1097,127 @@
      "zależy od temperatury, nawodnienia, terenu, kofeiny i błędu czujnika",
      "granica 5% jest umową trenerską",
      "moduł nie mierzy zużycia tlenu: to nie jest ekonomia biegu w sensie laboratoryjnym"
+    ]
+   },
+   "sezon": {
+    "nazwa": "Sezon: regularność i progresja",
+    "wzor": "trend = nachylenie prostej najmniejszych kwadratów przez tygodniowe dystanse; zmienność = odchylenie standardowe tygodni ÷ średnia; przerwa = najwięcej kolejnych dni bez biegu",
+    "zrodla": [
+     {
+      "opis": "regresja liniowa metodą najmniejszych kwadratów i współczynnik zmienności: definicje statystyczne",
+      "pewnosc": "definicja"
+     },
+     {
+      "opis": "okno 52 tygodni, tygodnie od poniedziałku, próg 8 biegów spokojnych na 56 dni dla trendu tempa",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "Feely C., Smyth B., Caulfield B., Lawlor A. (2023). Estimating the cost of training disruptions on marathon performance. Front Sports Act Living 4:1096124: w zapisach 292 323 biegaczy przerwa co najmniej 7 dni bez zapisanej aktywności szła w parze z czasem maratonu gorszym o 5–8% u tej samej osoby; przyczyna przerwy nieznana",
+      "pewnosc": "fragment wyszukiwarki"
+     }
+    ],
+    "zakres": "dziennik z co najmniej 8 tygodniami; biegi wiarygodne",
+    "ograniczenia": [
+     "trend opisuje przeszłość: nie jest prognozą",
+     "prosta przez tygodnie nie widzi cykli: sezon z dwoma szczytami może mieć trend bliski zera",
+     "tempo biegów spokojnych zależy od trasy, pogody i urządzenia; jego zmiana nie dowodzi zmiany formy",
+     "przerwa w zapisach nie musi być przerwą w bieganiu: bieg bez zegarka nie zostawia śladu",
+     "wynik pracy o przerwach dotyczy grupy; moduł nie przelicza przerwy osoby na stratę czasu"
+    ]
+   },
+   "przygotowania": {
+    "nazwa": "Przygotowanie do startu",
+    "wzor": "12 tygodni liczonych wstecz od startu; schodzenie = średnia tygodni 1–2 ÷ średnia trzech największych tygodni 3–12",
+    "zrodla": [
+     {
+      "opis": "długość bloku 84 dni i miara schodzenia",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "Bosquet L., Montpetit J., Arvisais D., Mujika I. (2007). Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 39(8):1358–1365: 27 ze 182 prac; największy efekt przy schodzeniu przez 2 tygodnie i zmniejszeniu objętości o 41–60% bez zmiany intensywności i częstotliwości",
+      "pewnosc": "fragment wyszukiwarki"
+     }
+    ],
+    "zakres": "starty z dziennika, które mają co najmniej 84 dni wcześniejszych zapisów; krótszy dziennik daje wynik częściowy",
+    "ograniczenia": [
+     "porównanie mówi, czym różniły się przygotowania; nie mówi, która różnica wpłynęła na wynik",
+     "metaanaliza opisuje średni efekt w badaniach zawodników: nie jest zaleceniem dla osoby i moduł nie ocenia, czy schodzenie było „dobre”",
+     "rodzaj treningu pochodzi z oznaczenia w dzienniku, nie z analizy tętna ani tempa"
+    ]
+   },
+   "warunki": {
+    "nazwa": "Wynik a warunki",
+    "wzor": "warunki porównywalne, gdy: dystans zmierzony do 1%, podejścia do 5 m/km, temperatura do 5°C, ten sam teren; tempo równoważne po płaskim = czas ÷ (dystans + 10 × podejścia)",
+    "zrodla": [
+     {
+      "opis": "progi porównywalności i reguła 10 m za metr podejścia",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "Ely M.R., Cheuvront S.N., Roberts W.O., Montain S.J. (2007). Impact of weather on marathon-running performance. Med Sci Sports Exerc 39(3):487–493: wyniki maratonów pogarszają się stopniowo wraz ze wzrostem WBGT od 5 do 25°C, mocniej u wolniejszych biegaczy; streszczenie nie podaje jednej wartości na stopień",
+      "pewnosc": "fragment wyszukiwarki"
+     },
+     {
+      "opis": "El Helou N. i in. (2012). Impact of environmental parameters on marathon running performance. PLoS ONE 7(5):e37407: 1 791 972 wyniki; zależność prędkości od temperatury jest krzywą z optimum zależnym od poziomu biegacza; wartości optimum i straty na stopień nie zweryfikowano",
+      "pewnosc": "fragment wyszukiwarki"
+     },
+     {
+      "opis": "Gilgen-Ammann R., Schweizer T., Wyss T. (2020). Accuracy of distance recordings in eight positioning-enabled sport watches. JMIR Mhealth Uhealth 8(6):e17118: średni błąd bezwzględny dystansu 3,2–6,1% zależnie od zegarka; zaniżenie w mieście i lesie do 9%, lekkie zawyżenie na bieżni",
+      "pewnosc": "fragment wyszukiwarki"
+     },
+     {
+      "opis": "Minetti A.E. i in. (2002). Energy cost of walking and running at extreme uphill and downhill slopes. J Appl Physiol 93(3):1039–1046: koszt biegu rośnie z nachyleniem (wielomian potwierdzony w pracy Minettiego i Paveiego z 2018 r.)",
+      "pewnosc": "źródło wtórne"
+     }
+    ],
+    "zakres": "dwa starty na tym samym dystansie (do 2%) z dystansem i czasem",
+    "ograniczenia": [
+     "moduł nie przelicza temperatury na sekundy: literatura nie daje jednej wartości na stopień, a efekt zależy od poziomu biegacza i wilgotności",
+     "temperatura w zapisie pochodzi z urządzenia albo wpisu: to nie jest WBGT",
+     "próg 1% dla dystansu jest węższy niż typowy błąd zegarka (kilka procent): różnica „dystansu zmierzonego” może być błędem pomiaru, a nie inną trasą",
+     "wiatr, nawierzchnia, tłok i samopoczucie nie są w danych",
+     "reguła 10 m jest ostrożniejsza niż literatura i nie liczy zbiegów: tempo równoważne służy do pokazania kierunku, nie do rankingu wyników"
+    ]
+   },
+   "odchylenia": {
+    "nazwa": "Odchylenia od planu i ich przyczyny w danych",
+    "wzor": "jednostka: zgodnie (ponad 70% i poniżej 130% celu), częściowo (do 70% włącznie), ponad plan (od 130%), niewykonana; przyczyna = fakt z danych w tym samym dniu albo oknie",
+    "zrodla": [
+     {
+      "opis": "progi 70% i 130% (reguły One) na wartości dokładnej; okna: zgłoszenie do 2 dni wstecz, przeniesienie o 1 dzień, start do 2 dni; przerwa w bieganiu dłuższa niż 14 dni jest liczona osobno jako opis danych, nie przyczyna",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "raporty Wicedyrektora RC XIX (XV-02, XV-03, XIX-02) i RC XXIV (XXIV-01): realizacja jednostek osobno od dystansu, data biegu osobno od daty wpisu, wartość dokładna na progu, biegi sprzed zgody poza widokiem trenera",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "jednostki planu, które minęły; starty z planu nie są rozliczane",
+    "ograniczenia": [
+     "współwystępowanie nie jest przyczyną: moduł mówi „w danych jest”, nie „dlatego”",
+     "powodu, którego nikt nie zapisał, moduł nie zna: nazywa to „brak przyczyny w danych”",
+     "zgłoszenie z dziennika odczuć jest faktem o danych, używanym tylko przy zgodzie na dane o zdrowiu; nie jest oceną zdrowia",
+     "bieg wykonany innego dnia niż plan liczy się jako przeniesienie tylko o jeden dzień i tylko w dniu bez innej jednostki"
+    ]
+   },
+   "wiarygodnosc": {
+    "nazwa": "Wiarygodność zapisów",
+    "wzor": "wykluczenie: tempo poza 2:00–20:00/km (do 400 m od 1:30/km), czas ruchu dłuższy od całkowitego o ponad 1 s, zerowy dystans albo czas, nakładanie się zapisów z jednego urządzenia; oznaczenie: tętno poza 30–230, ponad 300 m podejść na km, wpis ręczny, wpis po 48 h, bieg bez dystansu",
+    "zrodla": [
+     {
+      "opis": "progi wiarygodności",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "Gilgen-Ammann R., Schweizer T., Wyss T. (2020). JMIR Mhealth Uhealth 8(6):e17118: błąd dystansu zegarków 3,2–6,1%, w mieście i lesie zaniżenie do 9%",
+      "pewnosc": "fragment wyszukiwarki"
+     }
+    ],
+    "zakres": "każdy zapis biegu w dzienniku",
+    "ograniczenia": [
+     "progi łapią oczywistą pomyłkę zapisu, a nie błąd pomiaru rzędu kilku procent",
+     "zapis wykluczony nie jest usuwany z dziennika: nie wchodzi tylko do analiz sezonu",
+     "moduł nie ocenia jakości czujnika ani śladu GPS"
     ]
    },
    "stanWiedzy": {
@@ -1143,6 +1322,31 @@
    "dlaczego": [
     "realizacja",
     "obciazenie"
+   ],
+   "sezon_przeglad": [
+    "sezon",
+    "wiarygodnosc"
+   ],
+   "sezon_przygotowania": [
+    "przygotowania",
+    "odchylenia"
+   ],
+   "sezon_starty": [
+    "warunki"
+   ],
+   "sezon_odchylenia": [
+    "odchylenia",
+    "wiarygodnosc"
+   ],
+   "sezon_zmiana": [
+    "sezon",
+    "ruch"
+   ],
+   "sezon_gdyby": [
+    "odchylenia"
+   ],
+   "sezon_dane": [
+    "wiarygodnosc"
    ]
   },
   "zasady": [
@@ -1161,7 +1365,10 @@
   "wymaga": {
    "biegi": [
     "statystyki",
-    "tempo_treningu"
+    "tempo_treningu",
+    "sezon_przeglad",
+    "sezon_zmiana",
+    "sezon_dane"
    ],
    "tempo w ruchu": [],
    "forma": [
@@ -1176,7 +1383,8 @@
    "plan": [
     "plan_wykonanie",
     "ocena_wykonania",
-    "wyjasnij_jednostke"
+    "wyjasnij_jednostke",
+    "sezon_odchylenia"
    ],
    "plan trenera": [
     "plan_trenera"
@@ -1185,7 +1393,9 @@
     "interwaly_wykonanie"
    ],
    "starty": [
-    "porownaj_start"
+    "porownaj_start",
+    "sezon_starty",
+    "sezon_przygotowania"
    ]
   },
   "profile": [

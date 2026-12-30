@@ -8,7 +8,7 @@ import {wyniki,prognozy} from './wydolnosc.mjs'
 export const KONTRAKT_STANU_WIEDZY='biegamy-stan-wiedzy-v1'
 export const STANY_WIEDZY={'dostępne':'pomiar albo fakt jest dla wszystkich biegów, których dotyczy','częściowe':'jest dla części biegów; pokrycie mówi, dla jakiej','brak':'nie ma go wcale; powód mówi dlaczego'}
 // Obszar wiedzy → narzędzia kalkulatora, które bez niego nie mają sensu. Narzędzia czysto arytmetyczne (tempo, czas, dystans, przelicz…) nie zależą od danych.
-export const WYMAGA={biegi:['statystyki','tempo_treningu'],'tempo w ruchu':[],forma:['obciazenie'],rekordy:['rekordy'],prognoza:['prognoza'],plan:['plan_wykonanie','ocena_wykonania','wyjasnij_jednostke'],'plan trenera':['plan_trenera'],odcinki:['interwaly_wykonanie'],starty:['porownaj_start']}
+export const WYMAGA={biegi:['statystyki','tempo_treningu','sezon_przeglad','sezon_zmiana','sezon_dane'],'tempo w ruchu':[],forma:['obciazenie'],rekordy:['rekordy'],prognoza:['prognoza'],plan:['plan_wykonanie','ocena_wykonania','wyjasnij_jednostke','sezon_odchylenia'],'plan trenera':['plan_trenera'],odcinki:['interwaly_wykonanie'],starty:['porownaj_start','sezon_starty','sezon_przygotowania']}
 const POWODY_FORMY={'brak wpisów':'dziennik jest pusty','cisza':'od ostatniego treningu minęło ponad 14 dni','za krótko':'ciągła historia treningów jest krótsza niż 42 dni','braki':'trening z ostatnich 42 dni nie ma rodzaju albo czasu'}
 const pokrycie=(ile,z)=>z?Math.round(1000*ile/z)/1000:null
 const obszar=(nazwa,ile,z,powod,inne={})=>({obszar:nazwa,stan:!z||!ile?'brak':ile<z?'częściowe':'dostępne',ile,z,pokrycie:pokrycie(ile,z),powod:!z||!ile?powod:ile<z?powod:null,...inne})

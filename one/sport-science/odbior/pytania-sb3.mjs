@@ -1,0 +1,15 @@
+// Pytania kontrolne doboru narzędzi (Sports Brain III). Napisane PO regułach dobor.mjs i bez podglądania wyniku; reguł po pierwszym pomiarze nie strojono
+// pod te pytania (pierwszy pomiar jest w raporcie). trwa: w rejestrze jest wcześniejsze obliczenie.
+export const PYTANIA_DOBORU=[
+  ['Jak wyglądał mój rok biegania?','sezon_przeglad'],['Czy biegam regularnie?','sezon_przeglad'],['Czy robię postępy w tym sezonie?','sezon_przeglad'],['Ile tygodni miałem bez biegania?','sezon_przeglad'],
+  ['Czym różniły się moje przygotowania do wiosennego i jesiennego maratonu?','sezon_przygotowania'],['Jak wyglądało ostatnie 12 tygodni przed startem?','sezon_przygotowania'],['Czy przed zawodami zszedłem z objętości?','sezon_przygotowania'],
+  ['Pobiegłem wolniej niż wiosną, ale było gorąco. Czy jestem słabszy?','sezon_starty'],['Czy mój wynik na dychę to prawdziwa poprawa?','sezon_starty'],['Trasa była trudniejsza, czy mimo to pobiegłem lepiej?','sezon_starty'],['Czy pogoda zepsuła mi wynik?','sezon_starty'],
+  ['Dlaczego wypadają mi treningi?','sezon_odchylenia'],['Z czego wynikają moje odchylenia od planu?','sezon_odchylenia'],['Ile treningów opuściłem i z jakiego powodu?','sezon_odchylenia'],['Czy trzymam się planu przez cały sezon?','sezon_odchylenia'],
+  ['Co się zmieniło w moim bieganiu w ostatnim miesiącu?','sezon_zmiana'],['Biegam teraz inaczej niż jesienią?','sezon_zmiana'],['Czy mam teraz wyższe tętno na spokojnych biegach niż wcześniej?','sezon_zmiana'],
+  ['Co by było, gdybym nie odpuszczał treningów?','sezon_gdyby'],['Ile bym przebiegł, gdybym biegał pięć razy w tygodniu?','sezon_gdyby'],['A gdybym biegał rzadziej?','sezon_gdyby',true],
+  ['Czy moje dane są wiarygodne?','sezon_dane'],['Czego nie wiesz o moim bieganiu?','sezon_dane'],['Czy w dzienniku są błędne zapisy?','sezon_dane'],['Mój zegarek czasem wariuje. Widać to?','sezon_dane'],
+  ['Jakie tempo na 10 km w 50 minut?','kalkulator_tempo'],['Ile zajmie mi półmaraton w tempie 5:30?','kalkulator_czas'],['Rozpisz mi międzyczasy na maraton w 3:45','kalkulator_miedzyczasy'],['8 razy po 400 m z przerwą 200 m, ile to razem?','kalkulator_interwaly_plan'],
+  ['Na ile mogę liczyć w maratonie po 1:45 w połówce?','kalkulator_prognoza'],['Ile przebiegłem w zeszłym tygodniu?','kalkulator_statystyki'],['Jaki mam rekord na 5 km?','kalkulator_rekordy'],['Czy jestem przemęczony?','kalkulator_obciazenie'],
+  ['Ile sekund kosztuje mnie podbieg 60 m na 2 km?','kalkulator_przewyzszenia'],['Co mam dziś od trenera?','rozmowa_plan_trenera'],['Po co mi dzisiaj ten spokojny bieg?','rozmowa_dlaczego'],
+  ['A ile to wychodzi na kilometr?','rozmowa_na_kilometr',true],['Nie, chodziło mi o 15 km','rozmowa_popraw',true],['A gdybym pobiegł 10 sekund wolniej?','rozmowa_co_gdyby',true],['Ile mi brakuje do 45 minut?','rozmowa_do_celu',true],
+  ['Źle podałem datę, start był tydzień wcześniej','rozmowa_popraw',true],['A w poprzednim przygotowaniu?','sezon_przygotowania',true],['Opowiedz mi coś o bieganiu','(katalog)'],['Hej Wiesław','(katalog)']]

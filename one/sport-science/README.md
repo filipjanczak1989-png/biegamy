@@ -101,3 +101,15 @@ Raport integracyjny: [`SPORTS-BRAIN-2.md`](SPORTS-BRAIN-2.md). Wzory i źródła
 | `metody.mjs` | rejestr wzorów, źródeł i ograniczeń |
 | `pakiet.mjs` | minimalny pakiet dla modelu, zgody, filtr historii |
 | `odbior/wzorzec-sb2*.py` | niezależne oczekiwania (Python) |
+
+## Sports Brain III (The Coach Who Knows Why)
+
+Analiza całego sezonu: `sezon.mjs` (siedem narzędzi `sezon_*`), 24 profile z pełnym sezonem (`profile-sezon.mjs`), ograniczenie pakietu narzędzi (`dobor.mjs`).
+Raport, zgłoszenia i kontrakty: `SPORTS-BRAIN-3.md`, `kontrakt-sports-brain-3.json`.
+
+```bash
+node --test one/sport-science/sports-brain-3.test.mjs
+node one/sport-science/odbior/odbior-sb3.mjs
+node --expose-gc one/sport-science/odbior/obciazenie-500.mjs
+node one/sport-science/odbior/generuj-sb3.mjs
+```

@@ -17,11 +17,11 @@
   "udzialPakietuNormalnego": "12.3%"
  },
  "definicjeNarzedzi": {
-  "liczba": 28,
-  "pelneZnaki": 40597,
-  "pelneTokeny": 18453,
-  "zwiezleZnaki": 31808,
-  "zwiezleTokeny": 14458,
+  "liczba": 35,
+  "pelneZnaki": 44204,
+  "pelneTokeny": 20093,
+  "zwiezleZnaki": 35415,
+  "zwiezleTokeny": 16098,
   "doborSrednioZnaki": 11418,
   "doborSrednioTokeny": 5190,
   "doborTrafiony": "30 z 30 przykładów",
@@ -33,9 +33,9 @@
   "tokeny": 232
  },
  "jednaTura": {
-  "przed": 19857,
+  "przed": 21496,
   "po": 5566,
-  "oszczednosc": "72%"
+  "oszczednosc": "74.1%"
  },
  "zastrzezenia": [
   "dobór narzędzi stroiłem na 30 przykładowych pytaniach i 8 pytaniach operacji: na innych zdaniach skuteczności nie zmierzono; gdy żadna reguła nie pasuje, model dostaje wszystkie narzędzia",

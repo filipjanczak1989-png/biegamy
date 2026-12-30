@@ -10,9 +10,10 @@ import {granice} from './statystyki.mjs'
 import {metryTreningu,czasTreningu,zPlanu} from '../rodzaje.mjs'
 import {OKRAZENIE,czasSlowem,dystansSlowem,portWzorcowy} from './jednostki.mjs'
 import {odpowiedzTekstem} from './one-button.mjs'
+import {NARZEDZIA_SEZONU,KOD_SEZONU} from './sezon.mjs'
 export const KONTRAKT_ROZMOWY='biegamy-rozmowa-sportowa-v1',KONTRAKT_REJESTRU='biegamy-rejestr-obliczen-v1',POJEMNOSC=8
 const kopia=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x)),z3=n=>Math.round(n*1000)/1000,lp=(n,m)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
-const DANE=new Set(FUNKCJE.filter(f=>f.dane).map(f=>f.nazwa)),Z_DANYCH=new Set(['porownaj_start','plan_trenera','dlaczego'])
+const DANE=new Set(FUNKCJE.filter(f=>f.dane).map(f=>f.nazwa)),Z_DANYCH=new Set(['porownaj_start','plan_trenera','dlaczego',...NARZEDZIA_SEZONU.map(f=>f.nazwa)])
 
 // ── Rejestr obliczeń ──
 export const nowyRejestr=()=>({kontrakt:KONTRAKT_REJESTRU,nastepny:1,wpisy:[],oczekuje:null})
@@ -25,7 +26,7 @@ export function zapiszObliczenie(rejestr,wynik,{zastepuje=null,wariantDo=null,po
   if(zastepuje){const s=r.wpisy.find(x=>x.id===zastepuje);if(s){s.wazne=false;s.zastapione=id}}
   // Zakres dziedziczy się: przeliczenie, wariant i korekta obliczenia z danych sportowych też są danymi sportowymi (XXIII-02).
   const zrodlowe=[zastepuje,wariantDo,pochodneOd].filter(Boolean).map(x=>r.wpisy.find(w=>w.id===x)).filter(Boolean)
-  r.wpisy.push({id,funkcja:wynik.funkcja,stan:wynik.stan,zakres:zakres??(DANE.has(wynik.funkcja)||Z_DANYCH.has(wynik.funkcja)||wynik.zDanych||zrodlowe.some(w=>w.zakres==='sport')?'sport':'pytanie'),wazne:true,...(zastepuje?{zastepuje}:{}),...(wariantDo?{wariantDo}:{}),...(pochodneOd?{pochodneOd}:{}),
+  r.wpisy.push({id,funkcja:wynik.funkcja,stan:wynik.stan,zakres:zakres??wynik.zakres??(DANE.has(wynik.funkcja)||Z_DANYCH.has(wynik.funkcja)||wynik.zDanych||zrodlowe.some(w=>w.zakres==='sport')?'sport':'pytanie'),wazne:true,...(zastepuje?{zastepuje}:{}),...(wariantDo?{wariantDo}:{}),...(pochodneOd?{pochodneOd}:{}),
     argumenty:kopia(wynik.watek?.argumenty??null),liczby:(wynik.liczby??[]).filter(l=>l.wartosc!==null).map(l=>({nazwa:l.nazwa,wartosc:l.wartosc,jednostka:l.jednostka,zapis:l.zapis})),watek:kopia(wynik.watek??null)})
   r.oczekuje=null
   // Gdy rejestr jest pełny, najpierw wypadają obliczenia poprawione, potem przeliczenia i warianty, na końcu najstarsze wyniki.
@@ -102,6 +103,7 @@ const KOD={
   // przykłady, żeby model mógł pokazać skalę, nie udając, że zna zamiar osoby.
   co_gdyby(a,{rejestr,port}){
     const s=wskaz(rejestr,a.obliczenie);if(s.blad)return dopytaj('co_gdyby','brak obliczenia',s.blad)
+    if(KOD_SEZONU[s.wpis.funkcja])return odniesienie(dopytaj('co_gdyby','wariant','obliczenie '+s.wpis.id+' dotyczy sezonu: warianty sezonu liczy narzędzie sezon_gdyby (wykonane albo czestosc)',{propozycje:['sezon_gdyby: wykonane','sezon_gdyby: czestosc']}),s.wpis,s.uwagi)
     const e=s.wpis,wielkosc=a.wielkosc??'tempo',plus=['wolniej','dluzej','dalej'].includes(a.kierunek)?1:-1,pole={tempo:'oSekundNaKm',czas:'oSekund',dystans:'oMetrow'}[wielkosc]
     if(!pole||!['wolniej','szybciej','dluzej','krocej','dalej','blizej'].includes(a.kierunek))return pusta('co_gdyby','błąd wywołania',{pytanie:{co:'argumenty',opis:'wielkosc: tempo, czas albo dystans; kierunek: wolniej, szybciej, dluzej, krocej, dalej, blizej'}})
     const licz=z=>dopowiedz(e.watek,{wzgledne:{[wielkosc]:z}},{port}),o=a.o??null
@@ -114,9 +116,28 @@ const KOD={
     return odniesienie({...w,funkcja:w.stan==='policzone'?w.funkcja:'co_gdyby',wariant:true},e,[...s.uwagi,...(a.bezJednostki&&wielkosc==='tempo'?['liczba bez jednostki: przyjęto sekundy na kilometr']:[])])
   },
   // Korekta: „pomyliłem się, chodziło mi o zeszły tydzień”, „nie, 47:40”. Poprzednie obliczenie przestaje być ważne, nowe dostaje własny numer.
-  popraw(a,{rejestr,dane,port}){
+  popraw(a,{rejestr,dane,port,odbiorca,zgody}){
     const s=wskaz(rejestr,a.obliczenie);if(s.blad)return dopytaj('popraw','brak obliczenia',s.blad)
     const e=s.wpis,zmiany={...(a.zmiany??{})},usun=[...(a.usun??[])]
+    if(KOD_SEZONU[e.funkcja]){
+      const ma=Object.hasOwn(NARZEDZIA_SEZONU.find(x=>x.nazwa===e.funkcja).wejscie.properties,'od'),stare=e.argumenty??{}
+      if(a.okres!==undefined){
+        if(e.funkcja==='sezon_zmiana'){
+          const o=typeof a.okres==='string'?okresZeSlow(a.okres,dane?.dzis):a.okres
+          if(!o?.od||!o?.do)return odniesienie(dopytaj('popraw','okres','nie rozpoznaję okresu: podaj daty od i do albo: poprzedni tydzień, poprzedni miesiąc, ostatnie N dni',{pole:'okres'}),e,s.uwagi)
+          const w=KOD_SEZONU.sezon_zmiana({b:{od:o.od,do:o.do}},{dane,odbiorca,zgody})
+          return odniesienie({...w,poprawia:e.id,uwagi:[...w.uwagi,'poprawiony okres ('+o.od+' – '+o.do+') porównano z okresem tej samej długości bezpośrednio przed nim'],korekta:{pola:['b'],bylo:{b:stare.b??null},jest:{b:{od:o.od,do:o.do}},poprzedniWynikNiewazny:['policzone','czesciowe'].includes(w.stan),porownanie:[]}},e,s.uwagi)
+        }
+        if(!ma)return odniesienie(dopytaj('popraw','brak okresu',e.funkcja==='sezon_zmiana'?'obliczenie '+e.id+' porównuje dwa okresy: podaj, który poprawić (zmiany.a albo zmiany.b z datami od i do)':'obliczenie '+e.id+' ('+e.funkcja+') nie dotyczy okresu: można poprawić datę startu (zmiany.start)'),e,s.uwagi)
+        const o=typeof a.okres==='string'?okresZeSlow(a.okres,dane?.dzis):a.okres
+        if(!o||!/^\d{4}-\d{2}-\d{2}$/.test(o.od??'')||!/^\d{4}-\d{2}-\d{2}$/.test(o.do??''))return odniesienie(dopytaj('popraw','okres','nie rozpoznaję okresu: podaj daty od i do albo: poprzedni tydzień, bieżący tydzień, poprzedni miesiąc, ostatnie N dni',{pole:'okres'}),e,s.uwagi)
+        zmiany.od=o.od;zmiany.do=o.do
+      }
+      if(!Object.keys(zmiany).length)return odniesienie(dopytaj('popraw','co poprawić','nie podano, co było pomyłką: okres, data startu albo liczba'),e,s.uwagi)
+      const nowe={...stare,...zmiany};for(const k of usun)delete nowe[k]
+      const w=KOD_SEZONU[e.funkcja](nowe,{dane,odbiorca,zgody})
+      return odniesienie({...w,poprawia:e.id,korekta:{pola:Object.keys(zmiany),bylo:Object.fromEntries(Object.keys(zmiany).map(k=>[k,stare[k]??null])),jest:kopia(zmiany),poprzedniWynikNiewazny:['policzone','czesciowe'].includes(w.stan),porownanie:[]}},e,s.uwagi)
+    }
     if(a.okres!==undefined&&['dlaczego','wyjasnij_jednostke'].includes(e.funkcja)){
       const o=typeof a.okres==='string'?okresZeSlow(a.okres,dane?.dzis):a.okres
       if(!o||o.od!==o.do)return odniesienie(dopytaj('popraw','dzień','obliczenie '+e.id+' dotyczy jednego dnia: podaj dzień (wczoraj, przedwczoraj, dziś albo datę), nie okres',{pole:'okres'}),e,s.uwagi)
@@ -220,15 +241,16 @@ export const NARZEDZIA_ROZMOWY=[
 export const narzedziaRozmowy=()=>NARZEDZIA_ROZMOWY.map(f=>({name:'rozmowa_'+f.nazwa,description:f.opis+(f.dane?' Wymaga dziennika albo planu osoby.':''),input_schema:f.wejscie}))
 
 // Jedno wywołanie: narzędzie rozmowy albo funkcja kalkulatora. Wynik trafia do rejestru i wraca z numerem obliczenia.
-export function krok(rejestr,nazwa,argumenty={},{dane=null,port=portWzorcowy}={}){
-  const r0=rejestr?.kontrakt===KONTRAKT_REJESTRU?rejestr:nowyRejestr(),f=NARZEDZIA_ROZMOWY.find(x=>x.nazwa===nazwa)
+// odbiorca: 'wlasciciel' albo 'trener' (analizy sezonu pomijają wtedy biegi sprzed zgody); zgody: aktualne zgody osoby (zdrowie włącza zgłoszenia w odchyleniach).
+export function krok(rejestr,nazwa,argumenty={},{dane=null,port=portWzorcowy,odbiorca='wlasciciel',zgody=null}={}){
+  const r0=rejestr?.kontrakt===KONTRAKT_REJESTRU?rejestr:nowyRejestr(),f=NARZEDZIA_ROZMOWY.find(x=>x.nazwa===nazwa)??NARZEDZIA_SEZONU.find(x=>x.nazwa===nazwa)
   let w
   if(f){
     const obce=Object.keys(argumenty??{}).filter(k=>!Object.hasOwn(f.wejscie.properties,k)),brak=f.wejscie.required.filter(k=>argumenty?.[k]===undefined)
     if(obce.length)w=pusta(nazwa,'błąd wywołania',{pytanie:{co:'argumenty',opis:'nieznane pola: '+obce.join(', ')}})
     else if(brak.length)w=pusta(nazwa,'dopytaj',{pytanie:{co:'brak pola',opis:'brakuje: '+brak.join(', '),pole:brak[0]}})
     else if(f.dane&&!dane)w=pusta(nazwa,'brak danych',{pytanie:{co:'dane',opis:'funkcja potrzebuje dziennika albo planu osoby'}})
-    else try{w=KOD[nazwa](argumenty,{rejestr:r0,dane,port})}catch(e){w=e?.stan?pusta(nazwa,e.stan,{pytanie:{co:e.co,opis:e.message}}):pusta(nazwa,'błąd wywołania',{pytanie:{co:'wyjątek',opis:String(e.message).slice(0,200)}})}
+    else try{w=(KOD[nazwa]??KOD_SEZONU[nazwa])(argumenty,{rejestr:r0,dane,port,odbiorca,zgody})}catch(e){w=e?.stan?pusta(nazwa,e.stan,{pytanie:{co:e.co,opis:e.message}}):pusta(nazwa,'błąd wywołania',{pytanie:{co:'wyjątek',opis:String(e.message).slice(0,200)}})}
     if(!w.watek||w.watek.kontrakt!==KONTRAKT_WATKU)w={...w,watek:watekZ(w.funkcja,argumenty,w.stan,w.liczby,w.pytanie)}
   }else w=wywolaj(nazwa,argumenty,{dane,port})
   const z=zapiszObliczenie(r0,w,{zastepuje:w.poprawia&&['policzone','czesciowe'].includes(w.stan)?w.poprawia:null,wariantDo:w.wariant||w.coGdyby?w.odniesienie?.obliczenie??wskaz(r0).wpis?.id??null:null,pochodneOd:['na_kilometr','na_stadionie','do_celu'].includes(nazwa)?w.odniesienie?.obliczenie??null:null})
@@ -245,6 +267,14 @@ export const kontraktRozmowy=()=>({kontrakt:KONTRAKT_ROZMOWY,rejestr:{kontrakt:K
 const LICZBY_SLOWAMI={'pięć':5,'dziesięć':10,'piętnaście':15,'dwadzieścia':20,'trzydzieści':30}
 export function rozpoznaj(tekst,{rejestr,dane}={}){
   const t=String(tekst).toLowerCase().replace(/[?!.„”"]/g,' ').replace(/\s+/g,' ').trim(),jest=!!rejestr?.wpisy?.some(x=>x.wazne)
+  if(/(czego|co).*(brakuje|niewiarygodn|nie wiadomo).*(dan|zapis)|jakoś[ćc] danych|wiarygodn\w* (dan|zapis)/.test(t))return {nazwa:'sezon_dane',argumenty:{}}
+  if(/gdyb/.test(t)&&/(nie opuszcza|wykona\w* (wszystk|cały|caly)|zrobi\w* (wszystk|cały plan)|nie odpuszcza)/.test(t))return {nazwa:'sezon_gdyby',argumenty:{wariant:'wykonane'}}
+  if(/gdyb/.test(t)&&/(\d+|dwa|trzy|cztery|pięć|sześć) raz\w* w tygodniu/.test(t)){const n=/(\d+|dwa|trzy|cztery|pięć|sześć) raz/.exec(t)[1];return {nazwa:'sezon_gdyby',argumenty:{wariant:'czestosc',biegowNaTydzien:{dwa:2,trzy:3,cztery:4,'pięć':5,'sześć':6}[n]??+n}}}
+  if(/(dlaczego|czemu|skąd|z czego).*(opuszcza|odchyle|nie realizuj|nie wykon|odpuszcza|wypada)|przyczyn\w* odchyle/.test(t))return {nazwa:'sezon_odchylenia',argumenty:{}}
+  if(/co się zmieni/.test(t)){const kr=dane&&/ostatni\w* (tydzie|tygod)/.test(t)?7:dane&&/ostatni\w* miesi/.test(t)?30:0,o=kr?{od:dodaj(dane.dzis,1-kr),do:dane.dzis}:dane?okresZeSlow(t,dane.dzis):null;return {nazwa:'sezon_zmiana',argumenty:o?{b:{od:o.od,do:o.do}}:{}}}
+  if(/przygotowa/.test(t)&&/(por[óo]wnaj|różni|wobec|poprzedni|jak wyglądał)/.test(t))return {nazwa:'sezon_przygotowania',argumenty:{}}
+  if(/(czy|naprawdę).*(poprawi|lepiej|szybsz|postęp|progres).*(start|zawod|wynik)|czy (to|ten wynik) (jest )?(poprawa|postęp)|poprawi\w+ się.*czy.*(warunk|tras|pogod)|(warunk|tras|pogod)\w*.*czy.*poprawi/.test(t))return {nazwa:'sezon_starty',argumenty:{}}
+  if(/(jak|podsumuj).*(sezon|rok)|sezon w liczbach|regularn|progresj/.test(t))return {nazwa:'sezon_przeglad',argumenty:{}}
   if(/dlaczego|po co|czemu/.test(t)&&/(dzi(ś|siaj)|jutro|ten trening|akurat)/.test(t))return {nazwa:'dlaczego',argumenty:{...(/jutro/.test(t)&&dane?{dzien:dodaj(dane.dzis,1)}:{}),...(/spokojn|wolno|lekko|luźn/.test(t)?{oczekiwany:'spokojny'}:/mocn|ciężk|szybk|interwał/.test(t)?{oczekiwany:'mocny'}:{})}}
   if(/plan\w* trenera|od trenera|trener\w* (plan|zada)/.test(t)&&/(realizuj|trzymam|wykonuj|robię|idzie)/.test(t)){const o=dane?okresZeSlow(t,dane.dzis):null;return {nazwa:'plan_trenera',argumenty:o?{od:o.od,do:o.do}:{}}}
   if(/por[óo]wnaj/.test(t)&&/start|zawod|wyścig/.test(t))return {nazwa:'porownaj_start',argumenty:jest&&/\b(to|ten wynik|ten czas)\b/.test(t)?{obliczenie:'ostatnie'}:{}}

@@ -9,7 +9,8 @@ export const dodaj=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DOBA).toISOStrin
 export const dni=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DOBA)
 export const zaokr=(x,n=0)=>x===null||x===undefined||!Number.isFinite(x)?null:Math.round(x*10**n)/10**n
 // Dzień treningu to dzień w miejscu biegu. Zapis niesie go sam (dzien); gdy go nie ma, powstaje z chwili startu i strefy zapisu, nigdy ze strefy serwera.
-export const dzienLokalny=(utc,strefa='Europe/Warsaw')=>new Intl.DateTimeFormat('en-CA',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(utc))
+const FORMATERY=new Map,formater=strefa=>FORMATERY.get(strefa)??FORMATERY.set(strefa,new Intl.DateTimeFormat('en-CA',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'})).get(strefa)
+export const dzienLokalny=(utc,strefa='Europe/Warsaw')=>formater(strefa).format(new Date(utc))
 
 // Jedna liczba w kontrakcie: wartość, jednostka, źródło, zakres dat i kompletność. Brak pomiaru to null z powodem, nigdy zero.
 // Kształt jest zgodny z faktem Wiesława (nazwa, wartosc, jednostka, podstawa, okres, liczbaBiegow, powodBraku, zmiana) i dokłada źródło oraz kompletność.

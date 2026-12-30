@@ -7,17 +7,18 @@
 import {GLOWNE,POZIOMY,pulaLiczb,sprawdzSlad,zrodlaWyniku} from './poziomy.mjs'
 import {narzedzia as narzedziaKalkulatora,FUNKCJE} from './kalkulator.mjs'
 import {narzedziaRozmowy,NARZEDZIA_ROZMOWY} from './rozmowa.mjs'
+import {narzedziaSezonu,NARZEDZIA_SEZONU} from './sezon.mjs'
 export const KONTRAKT_PAKIETU='biegamy-pakiet-dla-modelu-v1'
 export const ZGODY={model:'rozmowa z modelem zewnętrznym',sport:'przekazywanie modelowi danych sportowych z One (plan, dziennik, wyniki)',zdrowie:'przekazywanie modelowi odczuć i pomiarów regeneracji'}
 export const ZAKRESY={pytanie:['model'],sport:['model','sport'],zdrowie:['model','sport','zdrowie']}
-const Z_DANYCH=new Set([...FUNKCJE.filter(f=>f.dane).map(f=>f.nazwa),...NARZEDZIA_ROZMOWY.filter(f=>f.dane).map(f=>f.nazwa)])
+const Z_DANYCH=new Set([...FUNKCJE.filter(f=>f.dane).map(f=>f.nazwa),...NARZEDZIA_ROZMOWY.filter(f=>f.dane).map(f=>f.nazwa),...NARZEDZIA_SEZONU.map(f=>f.nazwa)])
 export const zakresWyniku=w=>w?.zakres??(Z_DANYCH.has(w?.funkcja)||w?.zDanych?'sport':'pytanie')
 export const wolno=(zakres,zgody={})=>(ZAKRESY[zakres]??['model','sport','zdrowie']).every(z=>zgody[z]===true)
 const tnij=(s,n)=>{const t=String(s);return t.length<=n?t:t.slice(0,t.slice(0,n).lastIndexOf(' '))+'…'}
 // Pakiet jednego wyniku. Klucze jednoliterowe są częścią kontraktu: o obliczenie, f funkcja, s stan, l liczby [nazwa, zapis], b braki [nazwa, powód],
 // z zastrzeżenia, n czego nie wiadomo, q pytanie zwrotne, r odniesienie do wcześniejszego obliczenia, k zakres zgody.
 export function pakietDlaModelu(wynik,{zgody={},poziom='normalna',zakres=zakresWyniku(wynik)}={}){
-  if(!wolno(zakres,zgody))return {pakiet:null,zakres,powod:zgody.model!==true?'brak zgody na rozmowę z modelem':'brak zgody na przekazywanie modelowi danych sportowych: odpowiedź układa się lokalnie'}
+  if(!wolno(zakres,zgody))return {pakiet:null,zakres,powod:zgody.model!==true?'brak zgody na rozmowę z modelem':zgody.sport===true?'brak zgody na przekazywanie modelowi danych o zdrowiu: odpowiedź układa się lokalnie':'brak zgody na przekazywanie modelowi danych sportowych: odpowiedź układa się lokalnie'}
   const P=POZIOMY[poziom],wz=GLOWNE[wynik.funkcja]??[],jest=(wynik.liczby??[]),l=[]
   for(const n of wz)for(const x of jest)if((n.endsWith('*')?x.nazwa.startsWith(n.slice(0,-1)):x.nazwa===n)&&!l.includes(x))l.push(x)
   for(const x of jest)if(!l.includes(x))l.push(x)
@@ -70,8 +71,8 @@ export function kontrolaWysylki(zadanie,rejestr,zgody={}){
 // na zwięzłych schematach nie sprawdzono (bez płatnych wywołań).
 export function narzedziaDlaModelu({zgody={},stan=null,zwiezle=false}={}){
   if(zgody.model!==true)return []
-  const zDanych=new Set([...FUNKCJE.filter(f=>f.dane).map(f=>'kalkulator_'+f.nazwa),...NARZEDZIA_ROZMOWY.filter(f=>f.dane).map(f=>'rozmowa_'+f.nazwa)]),brak=new Set((stan?.niedostepne??[]).flatMap(n=>['kalkulator_'+n.narzedzie,'rozmowa_'+n.narzedzie]))
-  let l=[...narzedziaKalkulatora(),...narzedziaRozmowy()].filter(n=>(zgody.sport===true||!zDanych.has(n.name))&&!brak.has(n.name))
+  const zDanych=new Set([...FUNKCJE.filter(f=>f.dane).map(f=>'kalkulator_'+f.nazwa),...NARZEDZIA_ROZMOWY.filter(f=>f.dane).map(f=>'rozmowa_'+f.nazwa),...NARZEDZIA_SEZONU.map(f=>f.nazwa)]),brak=new Set((stan?.niedostepne??[]).flatMap(n=>['kalkulator_'+n.narzedzie,'rozmowa_'+n.narzedzie,n.narzedzie]))
+  let l=[...narzedziaKalkulatora(),...narzedziaRozmowy(),...narzedziaSezonu()].filter(n=>(zgody.sport===true||!zDanych.has(n.name))&&!brak.has(n.name))
   if(zwiezle){const bylo=new Set,chudnij=x=>Array.isArray(x)?x.map(chudnij):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([k,v])=>!(k==='description'&&typeof v==='string'&&v.length>40&&bylo.has(v))).map(([k,v])=>{if(k==='description'&&typeof v==='string')bylo.add(v);return [k,chudnij(v)]})):x
     l=l.map(n=>({name:n.name,description:n.description,input_schema:chudnij(n.input_schema)}))}
   return l
@@ -89,10 +90,11 @@ export const GRUPY_NARZEDZI={
   odcinki:{slowa:/×| x |razy|powtórze|interwał|odcink|przerw|seri/,narzedzia:['interwaly_plan','interwaly_wykonanie','ocena_wykonania']},
   plan:{slowa:/plan|trener|jednostk|realizuj|miało być|zaplanowan|dlaczego|po co|czemu|dziś|dzisiaj|jutro/,narzedzia:['plan_wykonanie','ocena_wykonania','wyjasnij_jednostke','rozmowa_plan_trenera','rozmowa_dlaczego']},
   dziennik:{slowa:/przebieg|tydzie|tygod|miesi|listopad|grud|paździer|rekord|życiów|obciąże|zmęcz|form|rośnie|ostatni|wobec/,narzedzia:['statystyki','rekordy','obciazenie','interwaly_wykonanie','ocena_wykonania','prognoza']},
+  sezon:{slowa:/sezon|rok\b|roku|regularn|progres|przygotowa|poprawi|postęp|warunk|pogod|upał|tras|odchyle|opuszcza|odpuszcza|przyczyn|co się zmieni|gdyb|brakuje|niewiarygod|wiarygod|jakość dan/,narzedzia:NARZEDZIA_SEZONU.map(f=>f.nazwa)},
   rozmowa:{slowa:/gdyb|a ile to|wychodzi|a na |pomyli|chodziło|poprawi|brakuje|porównaj|^a |^nie[, ]|wolniej|szybciej/,narzedzia:['rozmowa_na_kilometr','rozmowa_na_stadionie','rozmowa_co_gdyby','rozmowa_popraw','rozmowa_do_celu','rozmowa_porownaj_start']}}
 export function dobierzNarzedzia(tekst,{zgody={},stan=null,rejestr=null,zwiezle=true}={}){
   const wszystkie=narzedziaDlaModelu({zgody,stan,zwiezle}),t=String(tekst).toLowerCase(),grupy=Object.entries(GRUPY_NARZEDZI).filter(([k,g])=>g.slowa.test(t)&&(k!=='rozmowa'||rejestr?.wpisy?.length)).map(([k])=>k)
   if(!grupy.length)return {narzedzia:wszystkie,grupy:[],wszystkie:true}
-  const nazwy=new Set(grupy.flatMap(g=>GRUPY_NARZEDZI[g].narzedzia).map(n=>n.startsWith('rozmowa_')?n:'kalkulator_'+n))
+  const nazwy=new Set(grupy.flatMap(g=>GRUPY_NARZEDZI[g].narzedzia).map(n=>n.startsWith('rozmowa_')||n.startsWith('sezon_')?n:'kalkulator_'+n))
   return {narzedzia:wszystkie.filter(n=>nazwy.has(n.name)),grupy,wszystkie:false}
 }
