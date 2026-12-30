@@ -45,7 +45,7 @@ Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekw
 | Janusz | werdykt całości | nie otrzymano | | blokuje dopuszczenie |
 | Astra Cloud I, NEVER REGRESS II i III | alarmy, dostęp, cele, ból, migracja | **BLOCK dla rozliczeń i migracji.** Alarmy i prywatność 9 z 9, nowe próby HTTP 3 z 3. Pięć bramek starej akcji i migracji czerwonych. Powtórka RC XIX: te same wyniki | `b22e8c8a`, `655b095d` | MIG-UNDO do MIG-ORDER, decyzja Dyrektora przed przejściem |
 | Astra Cloud II | rozmowa przy alarmie na ekranie | **WARUNKOWY.** Dwa kroki, powrót do karty i tekst 200% działają. Po F5 wracały zachęty do planu | `d5300127` | ZACH-01 |
-| Astra Cloud III, powtórka i 1.4.6 w toku | INT-08, FIT, wybory, PWA | INT-08 odtworzone w 2 z 2 kolizji. Wybory FIT 14 z 14. F07 i F12 bez ostrzeżeń. Na stanie roboczym `56fd47a8` INT-08 6 z 6 | `92907e14`, `032a091b` | S14 |
+| Astra Cloud III, powtórka i próby stanów roboczych | INT-08, FIT, wybory, PWA | INT-08 odtworzone w 2 z 2 kolizji. Wybory FIT 14 z 14. F07 i F12 bez ostrzeżeń. Na stanie roboczym `56fd47a8` INT-08 6 z 6 | `92907e14`, `032a091b` | S14 |
 | Klaudiusz Cloud II | liczby | macierz 88 z 88, rozszerzona 95 z 105, przerwy 41 z 51, realizacja 5 z 10. Zaliczenia nie przyznaje | `fa615914` | ESC-01 do ESC-11 |
 | Klaudiusz Cloud III | rozumienie i utrzymanie alarmu | utrzymanie 50 z 50, rozpoznawanie 76 ze 115: 27 przeoczeń, 12 fałszywych alarmów. Zaliczenia nie przyznaje | `37a9e981` | WIE-19, WIE-21 |
 | Wicedyrektor, RC XIX | warsztat trenera | **BLOCK.** XIX-01 P1. Potwierdza XV-02 do XV-05. XIX-02 do uzgodnienia | `44d447bd`, `RC19-145.zip` SHA-256 `98b07a3dc4c82c95b33e08610e6c1dffd15adf2eb86199e35c7a660f9873d219`, sumy zgodne | XIX-01, XIX-02 |
@@ -134,6 +134,10 @@ Te wyniki nie dotyczą żadnego numeru One i nie zmieniają jego gotowości.
 |---|---|---|---|
 | Wicedyrektor, RC XXII | ONE BUTTON II `37a9e981`, atrapy | **BLOCK dla rozmowy z asynchronicznym drugim czytnikiem**, XXII-01 P1. 26 z 36 oczekiwań | `ced69355662e1ccd8e4a5c2ca33033fd6ef6773e` |
 | Wicedyrektor, RC XXI | pamięć i koszty tej samej wersji | zostać przy Haiku, najpierw kontekst i komunikaty. Żywy model niezmierzony | `50cb0f31` |
+| Klaudiusz Cloud III | ONE BUTTON III, charakter i pamięć, atrapy | tester Wicedyrektora 34 z 36, XXII-01: 0 z 4. Dwa czerwone uzasadnione. Żywy Haiku i Windows: INCOMPLETE | `5a907db40aaf6aa55e4ce9df214033a46cc40292` |
+| Wicedyrektor, powtórka RC XXII | ta sama dostawa | 34 z 36, usunięcie XXII-01 potwierdzone niezależnie | polecenie Dyrektora z 30.12, 21:39 |
+| Klaudiusz Cloud II | SPORTS BRAIN, TRUST THE NUMBERS: kalkulator i kontrakt danych | macierz autora 116 przypadków. Tylko `jednostki.mjs` i `ocena.mjs` są w One | `67146665e0d85b10174ae219f1a2d5cbebb2696f` |
+| Astra Cloud III, Never Lose a Run IV | wyścigi dźwięku na `43db1d1b` | XXII-01 na serwerze PASS. **P0: po STOP mikrofon może ruszyć, gdy trwa sprawdzanie dostępności.** P1: zmiana profilu, brak sieci, cofnięcie zgody w trakcie. Na `5a907db4` z jej łatką nie powtarzano | `a5534597` |
 | Astra Cloud III | dźwięk rozmowy, atrapy | 9 z 20, z propozycją poprawki 20 z 20 | `032a091b` |
 | Astra Cloud II | ekran i mimika na ONE BUTTON II | materiał do integracji, bez odbioru | `3b4d114d` |
 | Astra Cloud V | One 1.4.5 na ARM64, przygotowanie serwera testowego | materiał przygotowawczy, bez wdrożenia | `0107c98d` |

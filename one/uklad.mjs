@@ -4,7 +4,7 @@
 // Serwer trzyma tę kolejność u siebie i oddaje krótki numer. Sama lista w żądaniu nie mieściła się w jego granicy 4096 znaków: w 1.4.4 trener z zespołem
 // powyżej około stu osób nie mógł przejść na drugą stronę (XV-05). Kolejność należy do jednego trenera i ginie przy restarcie.
 // Dalsza strona bez zapamiętanej kolejności to nie jest dalszy ciąg przeglądu: nowe sortowanie ze starym numerem strony pominęło osobę z silnym bólem (XIX-01).
-// Wtedy przegląd zaczyna się od pierwszej strony, a odpowiedź mówi to wprost polem odNowa.
+// Gdy żądanie podało numer kolejności, której już nie ma, przegląd zaczyna się od pierwszej strony, a odpowiedź mówi to wprost polem odNowa.
 import {createHash} from 'node:crypto'
 const WAZNE=900000,PRZEGLAD=12*3600000,TRENEROW=300,NA_TRENERA=8,pamiec=new Map()
 export const dobryUklad=u=>u===null||typeof u==='string'&&/^[A-Za-z0-9_-]{16}$/.test(u)
@@ -29,7 +29,7 @@ export function wezUklad(kto,nr,teraz=Date.now(),wazne=WAZNE){
 // Gdy lista ma dziś dokładnie tę kolejność, z której powstał numer, nic nie zginęło: przegląd idzie dalej także po restarcie.
 export const zywyUklad=(kto,nr,osoby,dalsza=false)=>wezUklad(kto,nr,Date.now(),dalsza?PRZEGLAD:WAZNE)??(nr!==null&&numerUkladu(osoby.map(a=>a.id))===nr?osoby.map(a=>a.id):null)
 export function stronaPrzegladu(kto,osoby,nr,strona,ile){
-  const uklad=zywyUklad(kto,nr,osoby,strona>0),odNowa=strona>0&&!uklad,w=stronaUkladu(osoby,uklad,odNowa?0:strona,ile)
+  const uklad=zywyUklad(kto,nr,osoby,strona>0),odNowa=strona>0&&nr!==null&&!uklad,w=stronaUkladu(osoby,uklad,odNowa?0:strona,ile)
   return {...w,...(odNowa?{odNowa:true}:{}),uklad:zapamietajUklad(kto,w.uklad,Date.now(),w.stron===1)}
 }
 // uklad: numery osób w kolejności z pierwszej strony albo null. Numer nie jest uprawnieniem: pokazujemy tylko tych, którzy są w liście z serwera.
