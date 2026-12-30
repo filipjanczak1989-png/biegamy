@@ -125,3 +125,13 @@ Kolejność jest stała: audyt tylko do odczytu, odpowiedzi zawodników, raport 
 - [ ] Zespół, „Bez planu w wybranym tygodniu”, potem „Następny tydzień”: lista zmienia się razem z tygodniem. „Bez planu na najbliższe 7 dni” nie zależy od wybranego tygodnia.
 - [ ] Zawodnik z planem na dziś cofa zgodę na treningi: przegląd, pulpit i Wiesław mówią o braku zgody, nigdy o braku planu.
 - [ ] Zawodnik zgłasza ból: poranny przegląd wygląda tak samo jak przed zgłoszeniem, a przycisk „Zespół” jest na górze.
+
+## Dodatkowe kryteria 1.4.4
+
+- [ ] Intervals na próbnym serwerze odpowiada „usunięto”, ale zostawia trening: One mówi, że trening został, i pozwala spróbować ponownie.
+- [ ] „Mam silny ból w klatce”, zamknij kartę, uruchom serwer od nowa, wejdź ponownie: na „Jaki trening na dziś?” i „przebiegnij 400 m w tempie 4:30” nie ma treningu ani liczby.
+- [ ] „Przebiegnij 400 metrów w tempie 4:30/km”: 1:48. „A przy 5:00?”: 2:00. „400 metrów w tempie 4:75”: pytanie, bez wyniku.
+- [ ] Zawodnik zgłasza ból, a trener nie dotyka otwartego pulpitu: zgłoszenie pojawia się samo w ciągu minuty.
+- [ ] Trener ma otwartą kartę zawodnika i odświeża stronę: wraca do tej samej osoby i tygodnia. Na urządzeniu wspólnym zaczyna od początku.
+- [ ] Dwie osoby o tym samym imieniu, jedna bez planu: filtr i Wiesław wskazują jedną osobę.
+- [ ] Zawodnik cofa zgodę, gdy trener ma otwarty jego dziennik: dane znikają, reszta zespołu działa.

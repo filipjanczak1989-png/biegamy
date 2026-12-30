@@ -26,12 +26,24 @@ function czasZ(t){
 const naKm=(sek,m)=>Math.round(sek*1000/m),kmh=(sek,m)=>lp(m/1000/(sek/3600))
 
 const odcinka=m=>m<1000?m+' m':km(m)
+// Kontrakt wieslaw-port-obliczen-v1 (Cloud III, INTEGRACJA-TURA4): jedno miejsce, w którym One liczy dystans, tempo i czas. Brak albo zła liczba to null.
+const dodatnie=(...l)=>l.every(n=>Number.isFinite(n)&&n>0)
+export const portObliczen={
+  zrodlo:'one-rachunek',
+  czasOdcinka:({metry,tempoS}={})=>dodatnie(metry,tempoS)?metry*tempoS/1000:null,
+  tempoOdcinka:({metry,sekundy}={})=>dodatnie(metry,sekundy)?sekundy*1000/metry:null,
+  dystans:({sekundy,tempoS}={})=>dodatnie(sekundy,tempoS)?sekundy*1000/tempoS:null,
+  tempoNaKm:({tempoNaMile}={})=>dodatnie(tempoNaMile)?tempoNaMile/1.609344:null,
+}
 // 0. „400 m przy 4:30/km”: czas odcinka z dystansu i tempa. Liczby podał człowiek, więc danych osoby tu nie ma.
 export function czasOdcinka(t,{watek=null}={}){
   const o=odcinekZ(t,watek)
   if(!o)return null
-  if(!o.tempo)return {...lok('W jakim tempie? Podaj je, na przykład 5:00/km, a policzę czas na '+odcinka(o.metry)+'.'),dopytanie:true}
-  return lok(odcinka(o.metry)+' w tempie '+czas(o.tempo)+'/km to '+czas(Math.round(o.metry*o.tempo/1000))+'.')
+  const pytaj=tresc=>({...lok(tresc),dopytanie:true})
+  if(o.niepewne==='jednostka')return pytaj(lp(o.metry/1000)+' kilometrów czy '+lp(o.metry/1000)+' metrów? Wolę dopytać, niż policzyć nie to.')
+  if(o.niepewne==='tempo')return pytaj('Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na '+odcinka(o.metry)+'.')
+  if(!o.tempo)return pytaj('W jakim tempie? Podaj je, na przykład 5:00/km, a policzę czas na '+odcinka(o.metry)+'.')
+  return lok(odcinka(o.metry)+' w tempie '+czas(o.tempo)+'/km to '+czas(Math.round(portObliczen.czasOdcinka({metry:o.metry,tempoS:o.tempo})))+'.')
 }
 // 1. „45 minut na 8 km, ile to min/km?”, „Jakie tempo na dychę w 45 minut?”. Działa bez danych osoby.
 function samoTempo(t){

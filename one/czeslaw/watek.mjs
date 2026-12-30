@@ -12,23 +12,37 @@ const METRY=/(?<![\d:.,/])(\d{1,3}(?:[.,]\d{1,3})?) ?(?:km|kilometr\w*)\b|(?<![\
 const TEMPO_NA_KM=new RegExp('(?<![\\d:.,])(\\d{1,2})[:.](\\d{2})(?![\\d:])'+NA_KM.source),TEMPO_SLOWEM=/(?:\btemp\w*|\bpo|\bprzy)(?: (?:okolo|rowno|na|to))? (\d{1,2})[:.](\d{2})(?![\d:])/
 const NIE_O_ODCINKU=/\b(wczoraj\w*|ostatni\w*|dzis\w*|jutr\w*|(?:prze|po)?bieg(?:l|la|lam|lem|am|alam|alem)|zrobil\w*|plan\w*|rekord\w*|zyciow\w*|dodaj|dopisz|wpisz|zapisz|zaplanuj|zmien|ustaw|przesun|cel\w*)\b/
 // To samo powiedziane słowami, bo tak mówi się do telefonu: „czterysta metrów po cztery trzydzieści”, „kółko na stadionie”.
-const LICZBY={dwie:2,dwa:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10,jedenascie:11},DZIESIATKI={dziesiec:10,pietnascie:15,dwadziescia:20,trzydziesci:30,czterdziesci:40,piecdziesiat:50}
+const LICZBY={dwie:2,dwa:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10},DZIESIATKI={dziesiec:10,pietnascie:15,dwadziescia:20,trzydziesci:30,czterdziesci:40,piecdziesiat:50}
 const SETKI={sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600,siedemset:700,osiemset:800,dziewiecset:900,tysiac:1000},slowa=o=>Object.keys(o).join('|')
 const cyframi=t=>t.replace(new RegExp('\\b('+slowa(SETKI)+') (?=metr)','g'),(_,s)=>SETKI[s]+' ').replace(/\b(?:jedno |jeden |pelne )?(?:kolk|okrazeni)\w* (?:na |dookola )?stadion\w*/g,'400 m')
   .replace(new RegExp('\\b(tempi?e?|po|przy) ('+slowa(LICZBY)+') ('+slowa(DZIESIATKI)+')(?: ('+slowa(LICZBY)+'))?\\b','g'),(_,p,m,d,j)=>p+' '+LICZBY[m]+':'+String(DZIESIATKI[d]+(j&&DZIESIATKI[d]>=20?LICZBY[j]:0)).padStart(2,'0'))
+  // Zapisy po dyktowaniu: „w tempie 430”, „w tempie 4 30”, „cztery i pół minuty na kilometr”, „5 min/km”.
+  .replace(new RegExp('\\b(tempi?e?|po|przy) ('+slowa(LICZBY)+'|\\d{1,2}) i pol(?: minut\\w*)?\\b','g'),(_,p,m)=>p+' '+(LICZBY[m]??m)+':30')
+  .replace(/\b(tempi?e?) (?:(\d{1,2}) ([0-5]\d)|([2-9])([0-5]\d))\b(?! ?(?:m|metr\w*|km|kilometr\w*)\b)(?![:.,]\d)/g,(_,p,a,b,c,e)=>p+' '+(a??c)+':'+(b??e))
+  .replace(/(?<![\d:.,])(\d{1,2}) ?min(?:ut\w*)? ?(?=\/ ?km\b|na (?:km|kilometr)\b)/g,'$1:00 ')
+// Bieg na 160 km istnieje, a „400 kilometrów w tempie 4:30” to prawie na pewno metry. Powyżej tej granicy Wiesław pyta o jednostkę.
+const DALEKO=300000,SAMO_TEMPO=/\btempi?e? (\d{1,2})(?![\d:.,])(?! ?(?:km|kilometr|m\b|metr|proc|%|h\b|sek))/
 export function odcinekZ(tekst,byl=null){
   const t=cyframi(tekst)
   const x=TEMPO_NA_KM.exec(t)??TEMPO_SLOWEM.exec(t),bez=x?t.replace(x[0],' '):t,sek=x?+x[1]*60+ +x[2]:null
   const d=METRY.exec(bez),metry=d?d[1]?Math.round(Number(d[1].replace(',','.'))*1000):+d[2]:x&&/\bkilometr\b/.test(bez)?1000:null
-  if(metry!==null&&(metry<10||metry>100000)||sek!==null&&(sek<120||sek>1200))return null
   if(NIE_O_ODCINKU.test(t))return null
-  if(metry&&sek)return {co:'odcinek',dzien:null,dystans:null,metry,tempo:sek}
-  if(metry&&/\b(?:prze|po)biegnij\b/.test(t))return {co:'odcinek',dzien:null,dystans:null,metry,tempo:null}
+  const nowy=(m,tempo,niepewne)=>({co:'odcinek',dzien:null,dystans:null,metry:m,tempo,...(niepewne?{niepewne}:{})}),dobre=m=>m>=10&&m<=DALEKO
+  // Zła jednostka, „4:75” i samo „45” to nie są liczby do policzenia. Wiesław dopytuje, zamiast zgadywać.
+  if(byl?.niepewne==='jednostka'&&/^\W*(?:\w+ ){0,2}(?:kilo)?metr\w*\W*$/.test(t))return nowy(/kilometr/.test(t)?byl.metry:byl.metry/1000,byl.tempo)
+  if(metry&&dobre(metry)&&(x&&+x[2]>59||!x&&SAMO_TEMPO.test(t)))return nowy(metry,null,'tempo')
+  if(metry>DALEKO&&sek&&dobre(metry/1000))return nowy(metry,sek,'jednostka')
+  if(metry!==null&&!dobre(metry)||sek!==null&&(sek<120||sek>1200))return null
+  if(metry&&sek)return nowy(metry,sek)
+  if(metry&&/\b(?:prze|po)biegnij\b/.test(t))return nowy(metry,null)
   if(byl?.co!=='odcinek'||t.split(/[^a-z0-9:.,/]+/).filter(Boolean).length>6)return null
   // Dopowiedzenie do poprzedniego odcinka: „a przy 5:00?”, „nie, 600 metrów”, samo „4:30”.
+  const zamiast=/^\W*nie \d{2,5} ?(?:m|metr\w*)?\W+(?:tylko|ale|a|lecz) (\d{2,5}) ?(?:m|metr\w*)?\W*$/.exec(t)
+  if(zamiast&&dobre(+zamiast[1])&&byl.tempo)return nowy(+zamiast[1],byl.tempo)
+  if(/^\W*(?:a |to |nie,? )*\d{1,2}[:.][6-9]\d\W*$/.test(t))return nowy(byl.metry,null,'tempo')
   const samo=sek??(/^\W*(?:a |to |nie,? )*(\d{1,2})[:.](\d{2})\W*$/.exec(t)?.slice(1).reduce((n,v,i)=>i?n+ +v:+v*60,0)??null)
-  if(metry&&!samo&&!/\b\d{1,2}:\d{2}\b/.test(bez))return {...byl,metry}
-  return samo&&samo>=120&&samo<=1200?{...byl,tempo:samo}:null
+  if(metry&&!samo&&!/\b\d{1,2}:\d{2}\b/.test(bez))return nowy(metry,byl.tempo)
+  return samo&&samo>=120&&samo<=1200?nowy(byl.metry,samo):null
 }
 export function watekZ(kanon,dzis,byl=null){
   const odcinek=odcinekZ(plaski(kanon),byl)

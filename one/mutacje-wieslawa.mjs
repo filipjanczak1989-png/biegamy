@@ -352,7 +352,13 @@ const lista=[
   ["czeslaw/bezpieczenstwo.mjs","WHERE excluded.waga>=waga OR od<=?","WHERE excluded.waga>=0 OR od<=?",'alarm-trwaly.test.mjs'],
   ["czeslaw/bezpieczenstwo.mjs","        if(!s)return {poziom:'nieznany',tryb:'blokada',swiezy:false}\n","",'alarm-trwaly.test.mjs'],
   ["czeslaw/bezpieczenstwo.mjs","    if(minelo>=TERMIN){","    if(minelo<0||minelo>=TERMIN){",'alarm-trwaly.test.mjs'],
-  ["czeslaw/bezpieczenstwo.mjs","ciaza:w.ciaza||stan(osoba)?.poziom==='ciaza'","ciaza:w.ciaza",'alarm-trwaly.test.mjs']
+  ["czeslaw/bezpieczenstwo.mjs","ciaza:w.ciaza||stan(osoba)?.poziom==='ciaza'","ciaza:w.ciaza",'alarm-trwaly.test.mjs'],
+  // RC XVI: liczby i objawy po dyktowaniu.
+  ["czeslaw/watek.mjs","(x&&+x[2]>59||!x&&SAMO_TEMPO.test(t))","(!x&&SAMO_TEMPO.test(t))",'czeslaw-odcinek.test.mjs'],
+  ["czeslaw/watek.mjs","  if(metry>DALEKO&&sek&&dobre(metry/1000))return nowy(metry,sek,'jednostka')\n","",'czeslaw-odcinek.test.mjs'],
+  ["czeslaw/watek.mjs","  if(zamiast&&dobre(+zamiast[1])&&byl.tempo)return nowy(+zamiast[1],byl.tempo)\n","",'czeslaw-odcinek.test.mjs'],
+  ["czeslaw/rachunek.mjs","Number.isFinite(n)&&n>0","n>0",'czeslaw-odcinek.test.mjs'],
+  ["czeslaw/glos.mjs","const t=pisownia(plaski(tekst))","const t=plaski(tekst)",'czeslaw-odcinek.test.mjs'],
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.

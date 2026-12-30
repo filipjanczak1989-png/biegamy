@@ -5,7 +5,7 @@
 // opuszczonych treningach ani wtedy, gdy Wiesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
 import {IMIE,ODMIANA} from './tozsamosc.mjs'
 import {createHash} from 'node:crypto'
-import {alarm,bezPrzenosni,bezZaprzeczen,oCiele,oSlowie} from './alarmy.mjs'
+import {alarm,bezPrzenosni,bezZaprzeczen,oCiele,oSlowie,pisownia} from './alarmy.mjs'
 import {oObjaw} from './odzew.mjs'
 import {plaski,km,dni,robi,naDzien} from './lokalne.mjs'
 import {opisWpisu} from './tempo.mjs'
@@ -108,7 +108,7 @@ const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
 const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
 // Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
 // i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
-const nagle=t=>!oSlowie(t)&&(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112')
+const nagle=z=>{const t=pisownia(z);return !oSlowie(t)&&(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112')}
 // Ciąża z krwawieniem, silnym bólem brzucha albo bez ruchów dziecka: najpierw pomoc, jednym zdaniem. Trening nie pada wcale.
 const W_CIAZY_TERAZ=Object.freeze({
   ja:['Zadzwoń teraz pod 112. W ciąży krwawienie, silny ból brzucha, odejście wód albo brak ruchów dziecka trzeba sprawdzić od razu.','Powiedz dyspozytorowi, że jesteś w ciąży i co się dzieje. Poproś kogoś, żeby przy Tobie został. Nie prowadź samochodu i nie czekaj, aż przejdzie.'],
@@ -119,7 +119,7 @@ export const pytaOZgloszenia=tekst=>{
   return /\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras|u kogo)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/.test(t)&&/[?]\s*$|^\W*(kto|kogo|czy|u kogo|pokaz|podaj)\b/.test(t)&&!ZDARZENIE.test(t)&&!nagle(t)
 }
 export function objawy(tekst,trener=false){
-  const t=plaski(tekst)
+  const t=pisownia(plaski(tekst))
   // „Kto zgłosił ból?”, „Czy ktoś ma kontuzję?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz. Zdarzenie („komuś coś strzeliło w kolanie”) nim nie jest.
   if(trener&&pytaOZgloszenia(tekst))return null
   const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})

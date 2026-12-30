@@ -104,7 +104,10 @@ const PRZENOSNIA=/\bbol\w* (?:mnie |mi )?(?:\w+ )?(?:cen[ay]|portfel|rachunek|ki
 export const bezPrzenosni=t=>t.replace(PRZENOSNIA,' ')
 // Sama nazwa miejsca bez odczucia: „coś mi jest w klatce piersiowej”. Ćwiczenia na klatkę piersiową to siłownia.
 const PIERSIOWA=/\bklat\w* piersiow\w*/,SILOWNIA=/\b(?:cwicz|wzmoc|wzmac|rozciag|miesni|obwod|trening|pompk|wycisk|masaz)\w*/
-export function alarm(plaskie){
+// Pisownia z błędem albo po dyktowaniu: „mgleję”, „kuje mnie w piersi”. Poprawiamy tylko w stronę ostrożności.
+export const pisownia=t=>t.replace(/\b(ze|o)?mgl(ej|al|ec)/g,(_,p='',k)=>p+'mdl'+k).replace(/\bkuj(e|a|ace)\b(?=[^.!?;]{0,20}\b(?:mnie|mi|w|pod|za)\b)/g,'kluj$1').replace(/\bbul\b/g,'bol')
+export function alarm(zdanie){
+  const plaskie=pisownia(zdanie)
   if(oSlowie(plaskie))return null
   const t=bezPrzenosni(bezZaprzeczen(plaskie)).replace(NIE_CIALO,' '),zlozony=razem(t)
   if(zlozony)return {stopien:'112',powod:zlozony}

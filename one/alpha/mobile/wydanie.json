@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.3",
-  "sequence": 20,
+  "version": "1.4.4",
+  "sequence": 21,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Zmiana nazwy bloku sezonu zostawia cele każdego tygodnia. Wcześniej zastępowała je jedna średnia.",
-    "„Bez planu” w Zespole dotyczy tygodnia, który wybierzesz. Najbliższe siedem dni to osobny filtr.",
-    "Poranny przegląd odróżnia brak planu od braku zgody i zawsze ma przejście do Zespołu.",
-    "Nieprzeczytana wiadomość od trenera zostaje w liczniku, dopóki jej nie przeczytasz.",
-    "Zakładka Telefon wczytuje podsumowanie biegu z próbnej aplikacji pomiaru. Ten sam bieg nigdy nie policzy się dwa razy."
+    "Usunięcie treningu z zegarka jest potwierdzane dopiero wtedy, gdy naprawdę zniknął z kalendarza.",
+    "Po poważnym objawie Wiesław wstrzymuje trening także po ponownym uruchomieniu serwera.",
+    "Zapytaj „400 metrów w tempie 4:30/km”, a Wiesław policzy czas odcinka.",
+    "Zgłoszenie bólu pojawia się u trenera samo, bez odświeżania.",
+    "Po odświeżeniu strony trener wraca do tej samej osoby i tygodnia."
   ]
 }
