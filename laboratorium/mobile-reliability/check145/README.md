@@ -1,3 +1,5 @@
+> **Ponowny odbiór na polecenie Dyrektora.** [INT-08, wybory FIT, ocena F07 i F12 oraz ONE BUTTON](followup/README.md).
+
 > **Odbiór 1.4.5 zakończony.** [Raport AFTER i porównanie](AFTER.md). Poniżej zachowano historyczny stan BEFORE.
 
 # Never Lose a Run II · odbiór przed 1.4.5

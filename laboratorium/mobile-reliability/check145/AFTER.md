@@ -1,3 +1,5 @@
+> [Nowsza weryfikacja obejmuje historyczne wpisy, wybór FIT i ocenę jakości próbek](followup/README.md). Poniżej pierwszy przebieg.
+
 # One 1.4.5 · odbiór NEVER LOSE A RUN II
 
 **Odbiór częściowy.** W pięciu próbach kolizji usunięto tylko własny trening. S14 nadal odrzuca godzinę, a S13 odróżnia treningi numerem, bez przekazania pory. Przed zamknięciem integralności importu rozstrzygnąć ostrzeżenia F07 i F12. Nie rozszerzać wyników lokalnego symulatora na producenta ani zegarek.

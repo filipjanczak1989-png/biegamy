@@ -1,0 +1,76 @@
+(node:46129) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"H0","client":"other","collision":false,"old":1001,"foreign":1002,"first":[1002,1003],"after":[1002,1003],"http":["POST","GET","PUT"]}
+✔ H0 legacy ownership (1496.652338ms)
+OBS {"id":"H1","client":"other","collision":true,"old":1001,"foreign":1002,"first":[1003],"after":[1003],"http":["POST","GET","PUT"]}
+✖ H1 legacy ownership (868.823153ms)
+OBS {"id":"H2","client":null,"collision":true,"old":1001,"foreign":1002,"first":[1003],"after":[1003],"http":["POST","GET","PUT"]}
+✖ H2 legacy ownership (778.53014ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3541.806563
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/check145/legacy.mjs:46:2
+✖ H1 legacy ownership (868.823153ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   category: 'WORKOUT',
+  -   description: '- Bieg 5km',
+  -   external_id: '00000000-0000-4000-8000-000000000001',
+  -   id: 1002,
+  -   name: 'other',
+  -   oauth_client_id: 'other',
+  -   start_date_local: '2027-01-01T00:00:00',
+  -   type: 'Run'
+  - }
+
+      at TestContext.<anonymous> (file:///tmp/tmpqog_tk09/laboratorium/mobile-reliability/check145/legacy.mjs:67:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { id: 1002, category: 'WORKOUT', type: 'Run', oauth_client_id: 'other', external_id: '00000000-0000-4000-8000-000000000001', start_date_local: '2027-01-01T00:00:00', name: 'other', description: '- Bieg 5km' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/check145/legacy.mjs:46:2
+✖ H2 legacy ownership (778.53014ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   category: 'WORKOUT',
+  -   description: '- Bieg 5km',
+  -   external_id: '00000000-0000-4000-8000-000000000001',
+  -   id: 1002,
+  -   name: 'other',
+  -   oauth_client_id: null,
+  -   start_date_local: '2027-01-01T00:00:00',
+  -   type: 'Run'
+  - }
+
+      at TestContext.<anonymous> (file:///tmp/tmpqog_tk09/laboratorium/mobile-reliability/check145/legacy.mjs:67:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { id: 1002, category: 'WORKOUT', type: 'Run', oauth_client_id: null, external_id: '00000000-0000-4000-8000-000000000001', start_date_local: '2027-01-01T00:00:00', name: 'other', description: '- Bieg 5km' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

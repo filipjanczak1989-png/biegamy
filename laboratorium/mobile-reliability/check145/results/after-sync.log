@@ -1,53 +1,53 @@
-(node:41850) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(node:44595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
 (Use `node --trace-warnings ...` to show where the warning was created)
 OBS {"id":"S01","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
-✔ S01 scope cancel (1928.570257ms)
+✔ S01 scope cancel (1189.20931ms)
 OBS {"id":"S02","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
-✔ S02 scope cancel (839.495465ms)
+✔ S02 scope cancel (636.996364ms)
 OBS {"id":"S03","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
-✔ S03 scope revoke (1854.592661ms)
+✔ S03 scope revoke (695.431576ms)
 OBS {"id":"S04","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
-✔ S04 scope revoke (945.357018ms)
+✔ S04 scope revoke (741.423925ms)
 OBS {"id":"S05","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
-✔ S05 scope end (892.271355ms)
+✔ S05 scope end (769.063256ms)
 OBS {"id":"S06","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET","PUT","GET"]}
-✔ S06 scope retry (982.531061ms)
+✔ S06 scope retry (666.748471ms)
 OBS {"id":"S07","before":[0,true,0],"after":[2,2,2]}
-✔ S07 ACK duplicate (1664.714067ms)
+✔ S07 ACK duplicate (713.069898ms)
 OBS {"id":"S08","before":[0,true,0],"after":[2,2,2]}
-✔ S08 ACK foreign (836.665535ms)
+✔ S08 ACK foreign (1910.602774ms)
 OBS {"id":"S09","before":[0,true,0],"after":[2,2,2]}
-✔ S09 ACK bad-date (790.782149ms)
+✔ S09 ACK bad-date (995.380261ms)
 OBS {"id":"S10","before":[0,true,0],"after":[2,2,2]}
-✔ S10 ACK client (668.959618ms)
+✔ S10 ACK client (873.998372ms)
 OBS {"id":"S11","before":[0,true,0],"after":[2,2,2]}
-✔ S11 ACK zero (744.38735ms)
+✔ S11 ACK zero (814.949791ms)
 OBS {"id":"S12","keys":2,"remaining":[1002]}
-✔ S12 same day and cancellation (732.831773ms)
+✔ S12 same day and cancellation (671.537853ms)
 OBS {"id":"S13","labels":[["2027-01-01T00:00:00","Spokojny bieg (1 z 2) · BiegaMy","- Bieg 5km"],["2027-01-01T00:00:00","Spokojny bieg (2 z 2) · BiegaMy","- Bieg 5km"]]}
-✔ S13 same day labels (664.087875ms)
+✔ S13 same day labels (1225.792331ms)
 OBS {"id":"S14","http":400,"starts":[]}
-✖ S14 exact local hour (660.485241ms)
+✖ S14 exact local hour (928.971831ms)
 OBS {"id":"S15","target":"PACE","description":"Kadencja · Bieg, 3 km: 174 kroków/min\n\n- Bieg 3km 5:00/km Pace Z3 HR"}
-✔ S15 cadence (648.327885ms)
+✔ S15 cadence (628.644257ms)
 OBS {"id":"S16","ids":[1001,1001,1001,1001],"count":1}
-✔ S16 lost response x3 (726.198539ms)
+✔ S16 lost response x3 (732.596771ms)
 OBS {"id":"S17","responseHeld":true,"early":false,"first":0,"after":0,"one":0,"enabled":false,"http":["POST","PUT","GET"]}
-✔ S17 delayed reply revoke (902.443392ms)
+✔ S17 delayed reply revoke (934.915717ms)
 OBS {"id":"S18","responseHeld":true,"early":true,"first":1,"after":0,"one":0,"enabled":true,"http":["POST","PUT","GET"]}
-✔ S18 delayed reply cancel (1061.721239ms)
+✔ S18 delayed reply cancel (1181.764869ms)
 OBS {"id":"S19","responseHeld":true,"early":false,"first":1,"after":1,"one":1,"enabled":true,"http":["POST"]}
-✔ S19 delayed reply repeat (931.508655ms)
+✔ S19 delayed reply repeat (1446.090235ms)
 OBS {"id":"S20","acknowledged":false,"before":[1,true,1],"after":[0,0]}
-✔ S20 double zero then restart (671.624061ms)
+✔ S20 double zero then restart (1142.245639ms)
 OBS {"id":"S21","before":[1,true,1],"after":[0,0]}
-✔ S21 double zero then restart (684.905674ms)
+✔ S21 double zero then restart (1149.957626ms)
 OBS {"id":"S22","before":[1,true,1],"after":[0,0]}
-✔ S22 double zero then restart (933.989501ms)
+✔ S22 double zero then restart (921.815922ms)
 OBS {"id":"S23","enabled":false,"after":0,"one":0,"http":["POST","PUT","GET"]}
-✔ S23 revoke while accepted request waits for calendar write (1926.363645ms)
+✔ S23 revoke while accepted request waits for calendar write (1210.504782ms)
 OBS {"id":"S24","before":0,"after":1,"foreign":true,"own":1}
-✔ S24 foreign calendar event cannot substitute for missing own ACK (1173.380564ms)
+✔ S24 foreign calendar event cannot substitute for missing own ACK (1049.069265ms)
 ℹ tests 24
 ℹ suites 0
 ℹ pass 23
@@ -55,17 +55,17 @@ OBS {"id":"S24","before":0,"after":1,"foreign":true,"own":1}
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 24403.320717
+ℹ duration_ms 23804.136562
 
 ✖ failing tests:
 
 test at laboratorium/mobile-reliability/check145/sync.test.mjs:105:1
-✖ S14 exact local hour (660.485241ms)
+✖ S14 exact local hour (928.971831ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
 
   400 !== 200
 
-      at TestContext.<anonymous> (file:///tmp/tmp28l1lo75/laboratorium/mobile-reliability/check145/sync.test.mjs:111:9)
+      at TestContext.<anonymous> (file:///tmp/tmp4w3whhje/laboratorium/mobile-reliability/check145/sync.test.mjs:111:9)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1113:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {

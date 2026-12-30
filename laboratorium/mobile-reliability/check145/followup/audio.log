@@ -1,0 +1,139 @@
+✔ A1 lokalność, confidence 0/0.8, cały zapis, porzucenie (2.815286ms)
+✖ A2 powtórzony koniec TTS musi dać jedno zamknięcie (24.472408ms)
+✔ A3 spóźniony koniec po świadomym przerwaniu (0.610453ms)
+normal {
+  stan: 'czekam',
+  opis: 'Czekam na Ciebie',
+  powod: null,
+  sluchanie: true,
+  mowienie: false,
+  czasSesji: 30600
+}
+✔ A4 wyjście z odczytu normal (88.396584ms)
+interrupted {
+  stan: 'odpowiadam',
+  opis: 'Odpowiadam',
+  powod: null,
+  sluchanie: false,
+  mowienie: true,
+  czasSesji: 30600
+}
+✖ A5 wyjście z odczytu interrupted (9.521205ms)
+canceled {
+  stan: 'odpowiadam',
+  opis: 'Odpowiadam',
+  powod: null,
+  sluchanie: false,
+  mowienie: true,
+  czasSesji: 30600
+}
+✖ A6 wyjście z odczytu canceled (7.078492ms)
+silent {
+  stan: 'odpowiadam',
+  opis: 'Odpowiadam',
+  powod: null,
+  sluchanie: false,
+  mowienie: true,
+  czasSesji: 30600
+}
+✖ A7 wyjście z odczytu silent (8.940602ms)
+A8 { received: false, interruptions: 0 }
+✖ A8 instrukcja 15, echoBezpieczne i komenda (4.886748ms)
+A9 { received: true, interruptions: 1 }
+✔ A9 instrukcja 15, echoBezpieczne i komenda (6.66103ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 4
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.998194
+
+✖ failing tests:
+
+test at audio.mjs:26:1
+✖ A2 powtórzony koniec TTS musi dać jedno zamknięcie (24.472408ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file:///tmp/tmpvhy3z5s0/audio.mjs:31:9)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at audio.mjs:39:2
+✖ A5 wyjście z odczytu interrupted (9.521205ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'odpowiadam'
+      at TestContext.<anonymous> (file:///tmp/tmpvhy3z5s0/audio.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'odpowiadam',
+    expected: 'odpowiadam',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at audio.mjs:39:2
+✖ A6 wyjście z odczytu canceled (7.078492ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'odpowiadam'
+      at TestContext.<anonymous> (file:///tmp/tmpvhy3z5s0/audio.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'odpowiadam',
+    expected: 'odpowiadam',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at audio.mjs:39:2
+✖ A7 wyjście z odczytu silent (8.940602ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+  'odpowiadam'
+      at TestContext.<anonymous> (file:///tmp/tmpvhy3z5s0/audio.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'odpowiadam',
+    expected: 'odpowiadam',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at audio.mjs:53:2
+✖ A8 instrukcja 15, echoBezpieczne i komenda (4.886748ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///tmp/tmpvhy3z5s0/audio.mjs:61:10)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

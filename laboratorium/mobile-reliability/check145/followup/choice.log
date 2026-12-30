@@ -1,0 +1,38 @@
+(node:46179) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+CHOICE {"id":"F01","label":"missing first whole","sha":"cf3f47b401bcdc8329e0575d88c1f4500647b5a08395cd4db1f3adaf3d75a4cc","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Cały bieg, 3 km w 17:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":1020,"ruch":900,"utc":1768022100000,"wPlikuCm":200000}]}
+✔ F01 missing first whole (3229.917327ms)
+CHOICE {"id":"F01","label":"missing first laps","sha":"cf3f47b401bcdc8329e0575d88c1f4500647b5a08395cd4db1f3adaf3d75a4cc","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Suma okrążeń, 2 km w 11:00","http":200,"replay":200,"saved":[{"metry":2000,"czas":660,"ruch":600,"utc":1768022460000,"wPlikuCm":300000}]}
+✔ F01 missing first laps (1388.779154ms)
+CHOICE {"id":"F02","label":"missing middle whole","sha":"c684b6388943d11e76c454a8cd79daf14d37addcd7d6a735c3c58ec757146747","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Cały bieg, 3 km w 17:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":1020,"ruch":900,"utc":1768022100000,"wPlikuCm":200000}]}
+✔ F02 missing middle whole (3368.280044ms)
+CHOICE {"id":"F02","label":"missing middle laps","sha":"c684b6388943d11e76c454a8cd79daf14d37addcd7d6a735c3c58ec757146747","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Suma okrążeń, 2 km w 17:00","http":200,"replay":200,"saved":[{"metry":2000,"czas":1020,"ruch":600,"utc":1768022100000,"wPlikuCm":300000}]}
+✔ F02 missing middle laps (1823.668068ms)
+CHOICE {"id":"F03","label":"missing last whole","sha":"712807f2c8bab420432f95a8ce6e31d6a385be28386e5b0b591302cfd8cbffeb","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Cały bieg, 3 km w 17:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":1020,"ruch":900,"utc":1768022100000,"wPlikuCm":200000}]}
+✔ F03 missing last whole (1430.317993ms)
+CHOICE {"id":"F03","label":"missing last laps","sha":"712807f2c8bab420432f95a8ce6e31d6a385be28386e5b0b591302cfd8cbffeb","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Suma okrążeń, 2 km w 11:00","http":200,"replay":200,"saved":[{"metry":2000,"czas":660,"ruch":600,"utc":1768022100000,"wPlikuCm":300000}]}
+✔ F03 missing last laps (2531.351898ms)
+CHOICE {"id":"F05","label":"lap +500m whole","sha":"2413c96cbde4fef8413265e803dce35c404024b284f912fd04f586f83c6e4bf0","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Cały bieg, 3 km w 17:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":1020,"ruch":900,"utc":1768022100000,"wPlikuCm":350000}]}
+✔ F05 lap +500m whole (2181.23316ms)
+CHOICE {"id":"F05","label":"lap +500m laps","sha":"2413c96cbde4fef8413265e803dce35c404024b284f912fd04f586f83c6e4bf0","session":3000,"duration":1020,"record":3000,"samples":903,"choice":"Suma okrążeń, 3,5 km w 17:00","http":200,"replay":200,"saved":[{"metry":3500,"czas":1020,"ruch":900,"utc":1768022100000,"wPlikuCm":300000}]}
+✔ F05 lap +500m laps (1957.927219ms)
+CHOICE {"id":"F06","label":"session +900m whole","sha":"9e3e8a5115695d1fb1b99a0ef3dfac49d95ab702c736b442364764fdbfdf1bf2","session":3900,"duration":1020,"record":3000,"samples":903,"choice":"Cały bieg, 3,9 km w 17:00","http":200,"replay":200,"saved":[{"metry":3900,"czas":1020,"ruch":900,"utc":1768022100000,"wPlikuCm":300000}]}
+✔ F06 session +900m whole (1434.188517ms)
+CHOICE {"id":"F06","label":"session +900m laps","sha":"9e3e8a5115695d1fb1b99a0ef3dfac49d95ab702c736b442364764fdbfdf1bf2","session":3900,"duration":1020,"record":3000,"samples":903,"choice":"Suma okrążeń, 3 km w 17:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":1020,"ruch":900,"utc":1768022100000,"wPlikuCm":390000}]}
+✔ F06 session +900m laps (1692.201718ms)
+CHOICE {"id":"F08","label":"session +60s whole","sha":"779420b4792af84b933581c166259550beb8b21f29d07f9162e9d959ed2c3bc0","session":3000,"duration":1080,"record":3000,"samples":903,"choice":"Cały bieg, 3 km w 18:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":1080,"ruch":900,"utc":1768022100000}]}
+✔ F08 session +60s whole (2246.081763ms)
+CHOICE {"id":"F08","label":"session +60s laps","sha":"779420b4792af84b933581c166259550beb8b21f29d07f9162e9d959ed2c3bc0","session":3000,"duration":1080,"record":3000,"samples":903,"choice":"Suma okrążeń, 3 km w 17:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":1020,"ruch":900,"utc":1768022100000}]}
+✔ F08 session +60s laps (1664.936233ms)
+CHOICE {"id":"F14","label":"missing middle no pause whole","sha":"3a92860001343688d7a96d6dd70fc26c2c1c433d8492abe384eeea7b18898859","session":3000,"duration":900,"record":3000,"samples":901,"choice":"Cały bieg, 3 km w 15:00","http":200,"replay":200,"saved":[{"metry":3000,"czas":900,"ruch":900,"utc":1768022100000,"wPlikuCm":200000}]}
+✔ F14 missing middle no pause whole (1461.961673ms)
+CHOICE {"id":"F14","label":"missing middle no pause laps","sha":"3a92860001343688d7a96d6dd70fc26c2c1c433d8492abe384eeea7b18898859","session":3000,"duration":900,"record":3000,"samples":901,"choice":"Suma okrążeń, 2 km w 15:00","http":200,"replay":200,"saved":[{"metry":2000,"czas":900,"ruch":600,"utc":1768022100000,"wPlikuCm":300000}]}
+✔ F14 missing middle no pause laps (1729.575265ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28929.234817
