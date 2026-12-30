@@ -30,14 +30,16 @@ Strona: `http://127.0.0.1:4795/`. Polityka strony to `connect-src 'self'`: labor
 |---|---|---|---|
 | Dane mapy | OpenStreetMap | ODbL 1.0 | podpis „dane © OpenStreetMap” |
 | Schemat kafli | OpenMapTiles | CC-BY 4.0 | podpis „© OpenMapTiles” |
-| Kafle | publiczna instancja OpenFreeMap, wydanie z katalogu | usługa bezpłatna, kod MIT | podpis OpenFreeMap mile widziany, nieobowiązkowy |
+| Kafle | oficjalny plik planety OpenFreeMap, wydanie z katalogu | usługa bezpłatna, kod MIT | podpis OpenFreeMap mile widziany, nieobowiązkowy |
 | Czcionki napisów | Noto Sans (zakresy 0–511) | SIL OFL 1.1 | zachować notę przy redystrybucji |
 | Czytnik archiwum | `pmtiles` 4.5.0 z npm | BSD-3-Clause | nota licencyjna |
 | Mapa | `maplibre-gl` 5.24.0 z npm | BSD-3-Clause | nota licencyjna |
 
 Podpis praw jest na mapie także offline (`katalog.json: podpis`).
 
-**Skala pobrania.** Archiwa mają 118 kafli (67 + 51) i 4 pliki czcionek. Budowałem je dwa razy (pierwsza próba z poziomami 0–14, druga z 10–14), więc łącznie poszło około 260 żądań o kafle i 8 o czcionki, z przerwą między żądaniami; narzędzie ma teraz pamięć podręczną i nie pobiera drugi raz tego samego. To wycinek laboratoryjny. Miasta, województwa i kraj nie mogą powstawać tą drogą: właściwe źródło to oficjalny tygodniowy plik planety OpenFreeMap w formacie PMTiles i narzędzie `pmtiles extract` albo własna generacja z danych OpenStreetMap (Planetiler). Host z plikiem planety nie był dostępny z tego środowiska, więc tej drogi nie sprawdziłem.
+**Skąd archiwa.** `narzedzia/zbuduj-region.py` czyta oficjalny tygodniowy plik planety OpenFreeMap (PMTiles, wydanie z `katalog.json`) zakresami bajtów: nagłówek, katalogi i same kafle regionu. Cztery regiony to 127 odczytów i 9,4 MB z pliku liczącego dziesiątki gigabajtów. Publiczna instancja kafli nie jest do tego używana; z usługi pochodzą tylko 4 pliki czcionek.
+
+Historia, bez upiększeń: pierwsze archiwa zbudowałem z kafli publicznej instancji (około 260 żądań), bo host pliku planety był wtedy niedostępny. Po dopuszczeniu hosta przebudowałem je z pliku planety. Porównanie: 118 z 118 kafli identycznych bajt w bajt, więc oba źródła podają to samo wydanie.
 
 ## Wielkość danych
 
@@ -92,7 +94,7 @@ Obserwacja do wyjaśnienia: po długiej sesji laboratoryjnej (kilkanaście map t
 2. **Podłączenie w One.** Raz na stronę: `const ml=await bibliotekaMap(BIBLIOTEKA); const sklad=await magazyn(); podlacz(ml, pmtiles, sklad, {naBlad})`. Potem `sterowaniePodkladem(mapa, {dostawca: dostawcaOffline(region, katalog, location.host), zgoda: {czy:()=>true, zapisz(){}}})`. Zgoda na połączenie nie jest potrzebna, bo połączenia nie ma; decyzja, czy mimo to pytać, należy do Ciebie.
 3. **Serwer One** musi oddawać `pmtiles/dist/pmtiles.js` obok plików MapLibre (wzór w `offline/demo/serwer.mjs`) oraz typy `.pmtiles` i `.pbf`.
 4. **Polityka treści.** Tryb offline nie wymaga wpisu dostawcy w `connect-src`. Własny protokół ma host strony, więc filtr żądań w `tloOnline` przepuszcza go bez wyjątku.
-5. **Skąd regiony w produkcie.** Nie z repozytorium kodu. Propozycja: pliki regionów w repozytorium zasobów albo na własnym serwerze, katalog z rozmiarem i sumą; budowa z pliku planety (`pmtiles extract`), nie z kafli publicznej instancji.
+5. **Skąd regiony w produkcie.** Nie z repozytorium kodu. Propozycja: pliki regionów w repozytorium zasobów albo na własnym serwerze, katalog z rozmiarem i sumą; budowa z pliku planety (`narzedzia/zbuduj-region.py` albo `pmtiles extract`), nie z kafli publicznej instancji.
 6. **Android.** OPFS działa w WebView od Chromium 102; trwałość danych i limit miejsca w powłoce natywnej wymagają sprawdzenia na telefonie. Nie sprawdzałem.
 7. **Czego nie ma.** Wznawiania urwanego pobierania od miejsca przerwania (dziś: pobierz ponownie), aktualizacji regionu do nowszego wydania, łączenia regionów na jednej mapie (dziś: jeden region na trasę, wybierany przez `regionDlaSladu`), poziomów 0–9.
 8. **`.gitattributes`.** Test `blizna-420` wymaga reguły `binary` dla każdego rozszerzenia pliku binarnego w repozytorium. `.pmtiles` i `.pbf` jej nie mają, a plik jest wspólny, więc go nie zmieniałem: archiwa leżą jako `.gz` (ta reguła już jest). Jeśli regiony mają kiedyś leżeć w repozytorium wprost, trzeba dopisać `*.pmtiles binary` i `*.pbf binary`.

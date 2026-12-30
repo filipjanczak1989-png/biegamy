@@ -130,44 +130,44 @@
    {
     "etap": "sama trasa, bez regionu",
     "stertaJsMB": 6.81,
-    "stertaPrzedOdsmiecaniemMB": 23.15,
-    "procesyMB": 513
+    "stertaPrzedOdsmiecaniemMB": 17.68,
+    "procesyMB": 514
    },
    {
     "etap": "po pobraniu regionu lekkiego (0,5 MB), mapa prywatna",
-    "stertaJsMB": 7.79,
-    "stertaPrzedOdsmiecaniemMB": 8.02,
-    "procesyMB": 644
+    "stertaJsMB": 7.78,
+    "stertaPrzedOdsmiecaniemMB": 12.99,
+    "procesyMB": 645
    },
    {
     "etap": "Night z regionu lekkiego",
     "stertaJsMB": 11.1,
-    "stertaPrzedOdsmiecaniemMB": 12.83,
-    "procesyMB": 773
+    "stertaPrzedOdsmiecaniemMB": 12.78,
+    "procesyMB": 774
    },
    {
     "etap": "po Night, Day i Minimal z regionu pełnego (4,9 MB)",
-    "stertaJsMB": 14.63,
-    "stertaPrzedOdsmiecaniemMB": 29.85,
-    "procesyMB": 851
+    "stertaJsMB": 14.64,
+    "stertaPrzedOdsmiecaniemMB": 17.97,
+    "procesyMB": 870
    },
    {
     "etap": "po zbudowaniu karty z podkładem",
-    "stertaJsMB": 14.73,
-    "stertaPrzedOdsmiecaniemMB": 16.43,
-    "procesyMB": 852
+    "stertaJsMB": 14.75,
+    "stertaPrzedOdsmiecaniemMB": 16.62,
+    "procesyMB": 872
    },
    {
     "etap": "po usunięciu regionów Poznania, sama trasa",
-    "stertaJsMB": 32.49,
-    "stertaPrzedOdsmiecaniemMB": 40.01,
-    "procesyMB": 1269
+    "stertaJsMB": 32.42,
+    "stertaPrzedOdsmiecaniemMB": 40.78,
+    "procesyMB": 1308
    },
    {
     "etap": "po restarcie bez sieci: Night, Day, Minimal i karta",
-    "stertaJsMB": 12.47,
-    "stertaPrzedOdsmiecaniemMB": 38.22,
-    "procesyMB": 748
+    "stertaJsMB": 12.48,
+    "stertaPrzedOdsmiecaniemMB": 18.32,
+    "procesyMB": 743
    }
   ],
   "regiony": [
