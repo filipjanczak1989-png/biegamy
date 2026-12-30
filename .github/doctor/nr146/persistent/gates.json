@@ -1,0 +1,20 @@
+{
+  "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "checks": {
+    "COLD-LIST": "BLOCK",
+    "COLD-PAIN": "PASS",
+    "COLD-SCOPE": "PASS",
+    "TTL-900": "BLOCK",
+    "EVICT-8": "BLOCK",
+    "LATE-5": "BLOCK",
+    "LATE-12": "BLOCK",
+    "CONSENT-403": "PASS",
+    "HISTORY-35": "PASS"
+  },
+  "conditional": {
+    "product": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+    "source": "ced69355662e1ccd8e4a5c2ca33033fd6ef6773e",
+    "hits": [],
+    "status": "NOT TESTED"
+  }
+}

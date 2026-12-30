@@ -1,6 +1,6 @@
 """Preserve original 290 rows. Append only identifiable checks and attributed risks."""
 from pathlib import Path
-import csv,json,html,collections,rc19
+import csv,json,html,collections,rc19,persistent
 P=Path(__file__).resolve().parent
 D=P.parent
 BASE='9ed3b0cbcf952614b4c6026b0c611b89d56666ab'
@@ -48,6 +48,7 @@ def build(out,r):
         frozen=json.loads((P/'xix/first/report.json').read_text())
         rc19.need(frozen['product']==BASE and frozen['archive']==rc19.ZIP,'RC XIX BEFORE')
         prev['checks'].update(frozen['checks'])
+        prev['checks'].update(json.loads((P/'persistent/gates.json').read_text())['checks'])
     with (D/'nr145/after/macierz.csv').open(encoding='utf-8-sig') as source:
         h,*data=csv.reader(source,delimiter=';')
     assert len(data)==290 and all(x[12]==BASE for x in data)
@@ -57,6 +58,12 @@ def build(out,r):
         row=[ident,task]+['']*(len(h)-2)
         row[5]=owner
         specs.append((row,key,log+'.txt' if log else '', 'Rejestr 422f8df8, otwarte' if not key else 'Test repozytorium' if key in ['coach14','coach15','memory','safety'] else 'Doctor'))
+    if set(persistent.COLD)<=r['checks'].keys():
+        for key,title in persistent.TITLES.items():
+            row=[key,title]+['']*(len(h)-2)
+            row[5]='K1 / Cloud III' if key=='XXII-01' else 'K1'
+            log='cold.txt' if key in persistent.COLD else 'scope.json' if key=='XXII-01' else 'rc19/report.json' if after else '../xix/first/report.json'
+            specs.append((row,key,log,'Warunkowa · One' if key=='XXII-01' else 'Doctor · restart procesu' if key in persistent.COLD else 'RC XIX · szczegóły'))
     assert len(set(x[0][0] for x in specs))==len(specs)
     result=[]
     for row,key,log,source in specs:
@@ -68,7 +75,9 @@ def build(out,r):
             source='RC XIX · Wicedyrektor · powtórka Doctor'
         elif out==P/'xix' and log:
             log='../before/'+log
-        if key and key not in r['checks']:raise ValueError(key)
+        if out==P/'persistent' and key not in persistent.TITLES and log:
+            log='../xix/'+log if key in rc19.KEYS else '../before/'+log
+        if key and key not in r['checks'] and key!='XXII-01':raise ValueError(key)
         status=r['checks'].get(key,'NOT TESTED')
         if key and status in ['BLOCK','PASS'] and not (out/log).is_file():raise ValueError(log)
         result.append(row+[source,key,BASE,prev['checks'].get(key,'NOT TESTED'),r['product'] if after else '',status if after else 'NOT TESTED',log])

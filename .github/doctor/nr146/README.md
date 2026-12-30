@@ -1,5 +1,7 @@
 # NEVER REGRESS III · odbiór 1.4.6
 
+[Aktualne rozszerzenie po RC XXII · 332 pozycje](persistent/README.md)
+
 **BEFORE 1.4.5 — BLOCK. AFTER 1.4.6 — NOT TESTED.** [Uzupełnienie RC XIX i RC XXI](xix/README.md) · [322 pozycje CSV](xix/macierz.csv) · [HTML offline](xix/index.html). Poniżej historyczny przebieg 32 bramek. Uzupełnienie ma osobne dowody.
 
 [Macierz 315 CSV](before/macierz.csv) · [Widok HTML offline](before/index.html) · [Pierwszy przebieg](before/results.json) · [Poprzednie 290](../nr145/after/macierz.csv) · [Kontrola macierzy](check.txt)
@@ -36,7 +38,7 @@ Nowy CSV zachowuje 290 poprzednich wierszy i wszystkie 17 pól w identycznej kol
 Od uzupełnienia wymagane są obiekty źródłowe Wicedyrektora w repozytorium narzędzi. Pobierz przed przebiegiem. Brak przypiętego ZIP daje INCOMPLETE. Polecenia nie przełączają gałęzi.
 
 ```bash
-git -C "$D" fetch origin wicedyrektor/rc19:refs/remotes/origin/wicedyrektor/rc19 wicedyrektor/rc21:refs/remotes/origin/wicedyrektor/rc21
+git -C "$D" fetch origin wicedyrektor/rc19:refs/remotes/origin/wicedyrektor/rc19 wicedyrektor/rc21:refs/remotes/origin/wicedyrektor/rc21 wicedyrektor/rc22:refs/remotes/origin/wicedyrektor/rc22
 python3 -B "$D/nr146/rc21.py"
 ```
 

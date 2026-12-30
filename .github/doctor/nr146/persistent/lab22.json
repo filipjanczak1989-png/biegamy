@@ -1,0 +1,82 @@
+{
+  "source": "ced69355662e1ccd8e4a5c2ca33033fd6ef6773e",
+  "lab": "37a9e98184e3e5138235915afaaab0a5eeb0c188",
+  "http": {
+    "revoke": "BLOCK",
+    "forget": "BLOCK",
+    "stop": "BLOCK",
+    "interrupt": "BLOCK"
+  },
+  "phases": [
+    {
+      "phase": "reader",
+      "action": "revoke",
+      "calls": 1,
+      "after": 1,
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "forget",
+      "calls": 1,
+      "after": 1,
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "stop",
+      "calls": 1,
+      "after": 1,
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "cancel",
+      "calls": 1,
+      "after": 1,
+      "held": false
+    },
+    {
+      "phase": "reader",
+      "action": "alert",
+      "calls": 0,
+      "after": 0,
+      "held": true
+    },
+    {
+      "phase": "model",
+      "action": "revoke",
+      "calls": 1,
+      "after": 0,
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "forget",
+      "calls": 1,
+      "after": 0,
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "stop",
+      "calls": 1,
+      "after": 0,
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "cancel",
+      "calls": 1,
+      "after": 0,
+      "held": false
+    },
+    {
+      "phase": "model",
+      "action": "alert",
+      "calls": 1,
+      "after": 0,
+      "held": true
+    }
+  ]
+}

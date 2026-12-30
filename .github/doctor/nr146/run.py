@@ -5,12 +5,13 @@ A=Path(__file__).resolve().parent
 D=A.parent
 sys.path.insert(0,str(D/'nr145'))
 import doctor as core
-import rc19
+import rc19,persistent
 from doctor import git,require,read
 BASE='9ed3b0cbcf952614b4c6026b0c611b89d56666ab'
 sport=core.SPORT[1:]
 HEALTH='^(propozycja sprzed alarmu|drugi zamek:|powrót do 1.4.4|każda sprawa zamyka)'
 jobs={
+ 'cold':(persistent.COLD,[A/'cold.mjs']),
  'team':(['XV-01','Integrator XV-05'],[D/'nr145/after/xv01.mjs']),
  'privacy':(['MEM-SCOPE','MEM-KEEP','MEM-DELETE'],[A/'privacy.mjs']),
  'memory':(12,['--test','one/czeslaw-pamiec.test.mjs']),
@@ -18,7 +19,7 @@ jobs={
  'coach15':(7,['--test','one/rc15-trener.test.mjs']),
  'safety':(4,['--test','--test-name-pattern='+HEALTH,'one/rc17-bezpieczenstwo.test.mjs'])}
 extra=['Integrator XV-05','MEM-SCOPE','MEM-KEEP','MEM-DELETE','memory','coach14','coach15','safety']
-extra+=rc19.KEYS
+extra+=rc19.KEYS+persistent.COLD+list(persistent.DETAIL)
 def qualify(r,sha):
     require(r['schema']==1 and r['kandydat']==sha and sha!=BASE,'Brak nominacji')
     c=[e for e in r['wydania'] if e['stan']=='kandydat']
@@ -53,13 +54,24 @@ def extras(job,sha,report):
         except Exception as exc:
             report['checks'].update(dict.fromkeys([name] if native else expected,'INCOMPLETE'))
             report['jobs'].setdefault(name,{})['error']=str(exc)
+    out=Path(sys.argv[4]).resolve()
     try:
-        report['checks'].update(rc19.execute(Path(sys.argv[4]).resolve()/'rc19',sha,git))
+        report['checks'].update(rc19.execute(out/'rc19',sha,git))
+        report['checks'].update(persistent.derive(out/'rc19',read(out/'rc19/report.json')))
     except Exception as exc:
         report['checks'].update(dict.fromkeys(rc19.KEYS,'INCOMPLETE'))
+        report['checks'].update(dict.fromkeys(persistent.DETAIL,'INCOMPLETE'))
         report['jobs']['rc19']={'error':str(exc)}
+    try:
+        require(git('rev-parse','HEAD')==sha and not git('status','--porcelain'),'Kopia produktu')
+        scope=persistent.conditional(Path.cwd(),sha)
+    except Exception as exc:
+        scope=dict(product=sha,status='INCOMPLETE',error=str(exc))
+    core.write(out/'scope.json',scope)
+    report['conditional']=scope
+    if scope['status']!='NOT TESTED':report['checks']['XXII-01']=scope['status']
 def matrix(out,report):
-    require(set(report['checks'])==set(core.KEYS+extra),'Bramki')
+    require(set(report['checks'])==set(core.KEYS+extra+(['XXII-01'] if report['conditional']['status']!='NOT TESTED' else [])),'Bramki')
     from matrix import build
     build(out,report)
 if __name__=='__main__':

@@ -1,0 +1,49 @@
+product 9ed3b0cbcf952614b4c6026b0c611b89d56666ab v24.12.0
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: /workspace/qa/node_modules/node/bin/node --no-warnings /workspace/pa/nlb/.github/doctor/nr146/cold.mjs 9ed3b0cbcf952614b4c6026b0c611b89d56666ab resume /tmp/nr-cold-x0tytk
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at file:///workspace/pa/nlb/.github/doctor/nr146/cold.mjs:69:48
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    Buffer(977) [Uint8Array] [
+      112, 114, 111, 100, 117,  99, 116,  32, 57, 101, 100,  51,
+       98,  48,  99,  98,  99, 102,  57,  53, 50,  54,  49,  52,
+       98,  52,  99,  54,  48,  50,  54,  98, 48,  99,  54,  49,
+       49,  98,  56,  57, 100,  53,  54,  54, 54,  54,  97,  98,
+       32, 118,  50,  52,  46,  49,  50,  46, 48,  10, 226, 156,
+      150,  32, 114, 101, 115, 117, 109, 101, 32,  40,  54,  57,
+       53,  46,  50,  54,  50,  55, 109, 115, 41,  10, 226, 132,
+      185,  32, 116, 101, 115, 116, 115,  32, 49,  10, 226, 132,
+      185,  32, 115, 117,
+      ... 877 more items
+    ],
+    Buffer(0) [Uint8Array] []
+  ],
+  pid: 100454,
+  stdout: Buffer(977) [Uint8Array] [
+    112, 114, 111, 100, 117,  99, 116,  32, 57, 101, 100,  51,
+     98,  48,  99,  98,  99, 102,  57,  53, 50,  54,  49,  52,
+     98,  52,  99,  54,  48,  50,  54,  98, 48,  99,  54,  49,
+     49,  98,  56,  57, 100,  53,  54,  54, 54,  54,  97,  98,
+     32, 118,  50,  52,  46,  49,  50,  46, 48,  10, 226, 156,
+    150,  32, 114, 101, 115, 117, 109, 101, 32,  40,  54,  57,
+     53,  46,  50,  54,  50,  55, 109, 115, 41,  10, 226, 132,
+    185,  32, 116, 101, 115, 116, 115,  32, 49,  10, 226, 132,
+    185,  32, 115, 117,
+    ... 877 more items
+  ],
+  stderr: Buffer(0) [Uint8Array] []
+}
+
+Node.js v24.12.0
