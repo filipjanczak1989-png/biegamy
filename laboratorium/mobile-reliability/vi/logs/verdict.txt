@@ -1,0 +1,168 @@
+iii multi solo PASS
+iii multi two REVIEW
+iii multi three REVIEW
+iii multi five REVIEW
+iii multi other REVIEW
+iii multi isolated PASS
+iii multi window REVIEW
+iii multi close PASS
+iii multi reload PASS
+iii multi recover REVIEW
+iii multi online PASS
+iii multi revoke PASS
+iii multi offlineRevoke REVIEW
+iii multi forget PASS
+iii multi account PASS
+iii isolate two REVIEW
+iii isolate three REVIEW
+iii isolate five REVIEW
+iii isolate other REVIEW
+iii isolate window REVIEW
+iii isolate offlineRevoke REVIEW
+iii delete deleteAll REVIEW
+iii alive mic-stop  PASS
+iii alive mic-offline  PASS
+iii alive tts-stop  PASS
+iii alive tts-route  PASS
+iii alive tts-break  PASS
+iii alive tts-late-start  REVIEW
+iii alive profile-access  REVIEW
+iii alive consent-access  REVIEW
+iii alive delay-profile  PASS
+iii alive delay-revoke  PASS
+iii alive delay-stop  PASS
+iii alive delay-break  PASS
+iii alive delay-offline-stop  PASS
+iii alive spoken-stop  PASS
+iii alive offline-stop  PASS
+iii alive network-only  REVIEW
+iii alive alarm-stop  PASS
+iii typed normal pisze-glos PASS
+iii typed stale pisze-glos PASS
+iii typed revoke pisze-glos REVIEW
+iii typed normal rozmowa PASS
+iii typed stale rozmowa PASS
+iii typed revoke rozmowa REVIEW
+iii typed normal pisze PASS
+iii typed stale pisze PASS
+iii typed revoke pisze PASS
+iii extra typed  PASS
+iii extra normal  PASS
+iii extra revoke  REVIEW
+iii extra silent  PASS
+iii combos listen-revoke  REVIEW
+iii combos tts-revoke  REVIEW
+iii combos background  PASS
+iii combos lock  PASS
+iii combos phones  PASS
+iii combos burst  PASS
+iii combos tabs  PASS
+iii combos restart  PASS
+iii combos old-ack  PASS
+iii combos wait-profile  PASS
+iii combos wait-revoke  PASS
+iii combos wait-lost  PASS
+iii combos wait-stop  PASS
+iii combos wait-slow  PASS
+iv multi solo PASS
+iv multi two REVIEW
+iv multi three PASS
+iv multi five REVIEW
+iv multi other PASS
+iv multi isolated PASS
+iv multi window REVIEW
+iv multi close PASS
+iv multi reload PASS
+iv multi recover PASS
+iv multi online PASS
+iv multi revoke PASS
+iv multi offlineRevoke REVIEW
+iv multi forget PASS
+iv multi account PASS
+iv isolate two REVIEW
+iv isolate three REVIEW
+iv isolate five REVIEW
+iv isolate other REVIEW
+iv isolate window REVIEW
+iv isolate offlineRevoke REVIEW
+iv delete deleteAll REVIEW
+iv alive mic-stop  PASS
+iv alive mic-offline  PASS
+iv alive tts-stop  PASS
+iv alive tts-route  PASS
+iv alive tts-break  PASS
+iv alive tts-late-start  PASS
+iv alive profile-access  REVIEW
+iv alive consent-access  REVIEW
+iv alive delay-profile  PASS
+iv alive delay-revoke  PASS
+iv alive delay-stop  PASS
+iv alive delay-break  PASS
+iv alive delay-offline-stop  PASS
+iv alive spoken-stop  PASS
+iv alive offline-stop  PASS
+iv alive network-only  PASS
+iv alive alarm-stop  PASS
+iv typed normal pisze-glos PASS
+iv typed stale pisze-glos PASS
+iv typed revoke pisze-glos PASS
+iv typed normal rozmowa PASS
+iv typed stale rozmowa PASS
+iv typed revoke rozmowa PASS
+iv typed normal pisze PASS
+iv typed stale pisze PASS
+iv typed revoke pisze PASS
+iv extra typed  PASS
+iv extra normal  PASS
+iv extra revoke  PASS
+iv extra silent  PASS
+iv combos listen-revoke  PASS
+iv combos tts-revoke  PASS
+iv combos background  PASS
+iv combos lock  PASS
+iv combos phones  PASS
+iv combos burst  PASS
+iv combos tabs  PASS
+iv combos restart  REVIEW
+iv combos old-ack  PASS
+iv combos wait-profile  PASS
+iv combos wait-revoke  PASS
+iv combos wait-lost  PASS
+iv combos wait-stop  PASS
+iv combos wait-slow  PASS
+direct listen-revoke PASS
+direct tts-revoke PASS
+direct restart PASS
+calendar control PASS
+calendar distance REVIEW
+calendar hour REVIEW
+calendar zone REVIEW
+calendar move PASS
+calendar both REVIEW
+calendar remove REVIEW
+calendar cancel PASS
+calendar lostCancel PASS
+calendar fakeCancel PASS
+calendar bothDelete REVIEW
+FIT control PASS
+FIT cad0 PASS
+FIT cad2 PASS
+FIT cad248 PASS
+FIT cad250 PASS
+FIT cad252 PASS
+FIT cad494 REVIEW
+FIT cad496 REVIEW
+FIT cad498 REVIEW
+FIT cad506 REVIEW
+FIT cad508 REVIEW
+FIT gps0 REVIEW
+FIT gps0.001 REVIEW
+FIT gps0.5 PASS
+FIT gps0.99 PASS
+FIT gps1.01 PASS
+FIT gps1.5 PASS
+FIT gps1.99 REVIEW
+FIT gps2 REVIEW
+FIT gps2.01 REVIEW
+Year PASS
+REVIEW 53

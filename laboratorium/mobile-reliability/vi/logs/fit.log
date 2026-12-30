@@ -1,0 +1,50 @@
+(node:115316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F00","label":"control","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F00 control (2529.847557ms)
+OBS {"id":"F01","label":"cad0","points":[null,38],"notes":[],"cad":{"srednia":0,"min":0,"max":0,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F01 cad0 (1123.97209ms)
+OBS {"id":"F02","label":"cad2","points":[null,38],"notes":[],"cad":{"srednia":1.9948051948051948,"min":0,"max":2,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F02 cad2 (1133.508663ms)
+OBS {"id":"F03","label":"cad248","points":[null,38],"notes":[],"cad":{"srednia":247.35584415584415,"min":0,"max":248,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F03 cad248 (946.006469ms)
+OBS {"id":"F04","label":"cad250","points":[null,38],"notes":[],"cad":{"srednia":249.35064935064935,"min":0,"max":250,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F04 cad250 (950.637543ms)
+OBS {"id":"F05","label":"cad252","points":[null,38],"notes":[],"cad":{"srednia":251.34545454545454,"min":0,"max":252,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F05 cad252 (1076.914036ms)
+OBS {"id":"F06","label":"cad494","points":[null,38],"notes":[],"cad":{"srednia":492.71688311688314,"min":0,"max":494,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F06 cad494 (1115.940127ms)
+OBS {"id":"F07","label":"cad496","points":[null,38],"notes":[],"cad":{"srednia":494.7116883116883,"min":0,"max":496,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F07 cad496 (977.40336ms)
+OBS {"id":"F08","label":"cad498","points":[null,38],"notes":[],"cad":{"srednia":496.70649350649353,"min":0,"max":498,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F08 cad498 (881.279234ms)
+OBS {"id":"F09","label":"cad506","points":[null,38],"notes":[],"cad":{"srednia":504.6857142857143,"min":0,"max":506,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F09 cad506 (941.851687ms)
+OBS {"id":"F10","label":"cad508","points":[null,38],"notes":[],"cad":{"srednia":506.6805194805195,"min":0,"max":508,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F10 cad508 (1011.521797ms)
+OBS {"id":"F11","label":"gps0","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F11 gps0 (950.816185ms)
+OBS {"id":"F12","label":"gps0.001","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F12 gps0.001 (1043.424291ms)
+OBS {"id":"F13","label":"gps0.5","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F13 gps0.5 (1014.649547ms)
+OBS {"id":"F14","label":"gps0.99","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F14 gps0.99 (1181.997363ms)
+OBS {"id":"F15","label":"gps1.01","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F15 gps1.01 (1044.206835ms)
+OBS {"id":"F16","label":"gps1.5","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F16 gps1.5 (949.979693ms)
+OBS {"id":"F17","label":"gps1.99","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F17 gps1.99 (949.752085ms)
+OBS {"id":"F18","label":"gps2","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F18 gps2 (999.880948ms)
+OBS {"id":"F19","label":"gps2.01","points":[null,38],"notes":[],"cad":{"srednia":173.54805194805195,"min":0,"max":174,"pokrycie":1},"meters":[5000],"month":5000,"week":[{"od":"2026-01-05","do":"2026-01-11","trwa":false,"punkty":0,"treningi":1,"bezPunktow":1,"dni":1,"metry":5000,"bezDystansu":0}],"missing":["rodzaj"],"records":[["5 km",1],["10 km",0],["półmaraton",0],["maraton",0]]}
+✔ F19 gps2.01 (969.822797ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22754.983309

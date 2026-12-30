@@ -1,0 +1,65 @@
+(node:107923) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"i":7,"ver":"old","expected":7,"actual":7,"missing":0,"wrong":0,"duplicate":0,"meters":35028}
+{"i":14,"ver":"old","expected":14,"actual":14,"missing":0,"wrong":0,"duplicate":0,"meters":70105}
+{"i":21,"ver":"old","expected":21,"actual":21,"missing":0,"wrong":0,"duplicate":0,"meters":105231}
+{"i":28,"ver":"old","expected":28,"actual":28,"missing":0,"wrong":0,"duplicate":0,"meters":140406}
+{"i":35,"ver":"old","expected":35,"actual":35,"missing":0,"wrong":0,"duplicate":0,"meters":175700}
+{"i":42,"ver":"old","expected":42,"actual":42,"missing":0,"wrong":0,"duplicate":0,"meters":210973}
+{"i":49,"ver":"old","expected":49,"actual":49,"missing":0,"wrong":0,"duplicate":0,"meters":246295}
+{"i":56,"ver":"old","expected":56,"actual":56,"missing":0,"wrong":0,"duplicate":0,"meters":281666}
+{"i":70,"ver":"old","expected":70,"actual":70,"missing":0,"wrong":0,"duplicate":0,"meters":352625}
+{"i":77,"ver":"old","expected":77,"actual":77,"missing":0,"wrong":0,"duplicate":0,"meters":388143}
+{"i":84,"ver":"old","expected":84,"actual":84,"missing":0,"wrong":0,"duplicate":0,"meters":423710}
+{"i":91,"ver":"old","expected":91,"actual":91,"missing":0,"wrong":0,"duplicate":0,"meters":459326}
+{"i":91,"ver":"qa","expected":91,"actual":91,"missing":0,"wrong":0,"duplicate":0,"meters":459326}
+{"i":98,"ver":"qa","expected":98,"actual":98,"missing":0,"wrong":0,"duplicate":0,"meters":494991}
+{"i":105,"ver":"qa","expected":105,"actual":105,"missing":0,"wrong":0,"duplicate":0,"meters":530775}
+{"i":112,"ver":"qa","expected":112,"actual":112,"missing":0,"wrong":0,"duplicate":0,"meters":566538}
+{"i":119,"ver":"qa","expected":119,"actual":119,"missing":0,"wrong":0,"duplicate":0,"meters":602350}
+{"i":126,"ver":"qa","expected":126,"actual":126,"missing":0,"wrong":0,"duplicate":0,"meters":638211}
+{"i":133,"ver":"qa","expected":133,"actual":133,"missing":0,"wrong":0,"duplicate":0,"meters":674121}
+{"i":140,"ver":"qa","expected":140,"actual":140,"missing":0,"wrong":0,"duplicate":0,"meters":710150}
+{"i":147,"ver":"qa","expected":147,"actual":147,"missing":0,"wrong":0,"duplicate":0,"meters":746158}
+{"i":154,"ver":"qa","expected":154,"actual":154,"missing":0,"wrong":0,"duplicate":0,"meters":782215}
+{"i":161,"ver":"qa","expected":161,"actual":161,"missing":0,"wrong":0,"duplicate":0,"meters":818321}
+{"i":168,"ver":"qa","expected":168,"actual":168,"missing":0,"wrong":0,"duplicate":0,"meters":854476}
+{"i":175,"ver":"qa","expected":175,"actual":175,"missing":0,"wrong":0,"duplicate":0,"meters":890750}
+{"i":182,"ver":"qa","expected":182,"actual":182,"missing":0,"wrong":0,"duplicate":0,"meters":927003}
+{"i":182,"ver":"old","expected":182,"actual":182,"missing":0,"wrong":0,"duplicate":0,"meters":927003}
+{"i":189,"ver":"old","expected":189,"actual":189,"missing":0,"wrong":0,"duplicate":0,"meters":963305}
+{"i":196,"ver":"old","expected":196,"actual":196,"missing":0,"wrong":0,"duplicate":0,"meters":999656}
+{"i":203,"ver":"old","expected":203,"actual":203,"missing":0,"wrong":0,"duplicate":0,"meters":1036056}
+{"i":217,"ver":"old","expected":217,"actual":217,"missing":0,"wrong":0,"duplicate":0,"meters":1109003}
+{"i":224,"ver":"old","expected":224,"actual":224,"missing":0,"wrong":0,"duplicate":0,"meters":1145550}
+{"i":231,"ver":"old","expected":231,"actual":231,"missing":0,"wrong":0,"duplicate":0,"meters":1182146}
+{"i":238,"ver":"old","expected":238,"actual":238,"missing":0,"wrong":0,"duplicate":0,"meters":1218791}
+{"i":245,"ver":"old","expected":245,"actual":245,"missing":0,"wrong":0,"duplicate":0,"meters":1255555}
+{"i":252,"ver":"old","expected":252,"actual":252,"missing":0,"wrong":0,"duplicate":0,"meters":1292298}
+{"i":259,"ver":"old","expected":259,"actual":259,"missing":0,"wrong":0,"duplicate":0,"meters":1329090}
+{"i":266,"ver":"old","expected":266,"actual":266,"missing":0,"wrong":0,"duplicate":0,"meters":1365931}
+{"i":273,"ver":"old","expected":273,"actual":273,"missing":0,"wrong":0,"duplicate":0,"meters":1402821}
+{"i":273,"ver":"qa","expected":273,"actual":273,"missing":0,"wrong":0,"duplicate":0,"meters":1402821}
+{"i":280,"ver":"qa","expected":280,"actual":280,"missing":0,"wrong":0,"duplicate":0,"meters":1439830}
+{"i":287,"ver":"qa","expected":287,"actual":287,"missing":0,"wrong":0,"duplicate":0,"meters":1476818}
+{"i":294,"ver":"qa","expected":294,"actual":294,"missing":0,"wrong":0,"duplicate":0,"meters":1513855}
+{"i":301,"ver":"qa","expected":301,"actual":301,"missing":0,"wrong":0,"duplicate":0,"meters":1550941}
+{"i":308,"ver":"qa","expected":308,"actual":308,"missing":0,"wrong":0,"duplicate":0,"meters":1588076}
+{"i":322,"ver":"qa","expected":322,"actual":322,"missing":0,"wrong":0,"duplicate":0,"meters":1662493}
+{"i":329,"ver":"qa","expected":329,"actual":329,"missing":0,"wrong":0,"duplicate":0,"meters":1699775}
+{"i":336,"ver":"qa","expected":336,"actual":336,"missing":0,"wrong":0,"duplicate":0,"meters":1737106}
+{"i":343,"ver":"qa","expected":343,"actual":343,"missing":0,"wrong":0,"duplicate":0,"meters":1774486}
+{"i":350,"ver":"qa","expected":350,"actual":350,"missing":0,"wrong":0,"duplicate":0,"meters":1811985}
+{"i":357,"ver":"qa","expected":357,"actual":357,"missing":0,"wrong":0,"duplicate":0,"meters":1849463}
+{"i":364,"ver":"qa","expected":364,"actual":364,"missing":0,"wrong":0,"duplicate":0,"meters":1886990}
+{"i":365,"ver":"qa","expected":365,"actual":365,"missing":0,"wrong":0,"duplicate":0,"meters":1892355}
+{"i":365,"ver":"qa","expected":365,"actual":365,"missing":0,"wrong":0,"duplicate":0,"meters":1892355}
+✔ one athlete, two devices, 365 days (4532.83564ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4538.244601
