@@ -24,7 +24,7 @@ T05;kalendarz.html:1290–1348 powiązanie ćwiczenia;kod;nieweryfikowalna;Poprz
 T06;js/plan-prosby.mjs:67 otwarty wniosek;kod;działa częściowo;Ograniczenie ciągłości. plan_prosby — otwarte prośby zamyka trener w starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;K1;;;
 T07;js/plan-zmiany.mjs ustalenie kto przełożył;kod;działa częściowo;Ograniczenie ciągłości. plan_zmiany — wcześniejsze wersje planu. Przechodzi wersja obowiązująca. Bieżąca obsługa poza oceną.;coverage6;K3;;;
 T08;trener.html:7468 prywatne tagi i uwagi;kod;działa częściowo;Ograniczenie ciągłości. coach_athlete_notes — prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych. Bieżąca obsługa poza oceną.;coverage6;K1;;;
-T09;trener.html tp-screens-input oraz tp-coach-note;kod;działa częściowo;Parametry szkicu w warsztacie, brak przeniesienia klaudiusz_brief. Nie sprawdzono całego dawnego ekranu.;coach14 scope.json;K3;;;
+T09;trener.html tp-screens-input oraz tp-coach-note;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
 T10;zawodnik.html komunikacja po treningu;kod;wyłącznie laboratoryjnie;Ocena i odpowiedź przy GPX i FIT, wycofanie zgody i przywrócenie.;sport;K3;;;
 T11;ankieta.html, wellness, injuries;kod;działa częściowo;Wyłączenie urazów i ankiety z migracji do czasu zgody.;coverage6;K1;;;
 T12;profil.html:2283 moderator usuwa wpis;kod;wyłącznie laboratoryjnie;Zgłoszenie i moderacja, cofnięcie przydziału, kontrola wersji.;extra;K1;;;

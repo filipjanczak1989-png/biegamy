@@ -178,7 +178,6 @@ for n,(task,old,status,proof,detail) in enumerate([
  ('Zmienić tylko nazwę bloku sezonu','kontrola One','regresja','live14 goals14','Znikają cele poszczególnych tygodni, pozostaje średnia 26500 m. Po restarcie i w eksporcie nadal brak listy.'),
  ('Jawnie zastąpić cały blok','kontrola One','wyłącznie laboratoryjnie','goals14','Nowa lista trwała po restarcie. Zakaz dla zawodnika i konflikt starej wersji.')],1):
     add(f'XIV-{n:02}',task,proof,detail,status,'K1',old)
-setrow('T09','coach14 scope.json','Parametry szkicu w warsztacie, brak przeniesienia klaudiusz_brief. Nie sprawdzono całego dawnego ekranu.')
 setrow('CM1','coach14 access','Metadane nagrania, brak nowej głosówki i odtwarzania historycznego pliku.')
 
 cols=['ID','Czynność / ślad źródłowy','Pierwsze','Ocena','Zakres dowodu One 1.4.2','Dowód','Proponowany właściciel','TOP','Priorytet','Warunek']
