@@ -1,0 +1,29 @@
+REFERENCE 37a9e98184e3e5138235915afaaab0a5eeb0c188 + check146/audio.patch
+TARGET 5a907db40aaf6aa55e4ce9df214033a46cc40292
+4a7761aee4e12f09ccdd476cd7e636ee6a84b2f50d4901ed7cbd5518ebe67498  ../audio.patch
+c96d0ed0a7196946c20695d8e38fc14b7da417af853ecd18fee4ad7616c84f27  before/rozmowa.mjs
+c96d0ed0a7196946c20695d8e38fc14b7da417af853ecd18fee4ad7616c84f27  wieslaw-lab/one-button/rozmowa.mjs
+7c6f218178c9a6bd3029f4a2b67eb37a1bcbb9ae0ce5c606ed468b762912450a  before/sterownik.mjs
+fd4b974cf9e67a1bcac81e7cdaef87d9af3f61bff0079cc685f60c4957519e06  wieslaw-lab/one-button/sterownik.mjs
+--- before/sterownik.mjs
++++ wieslaw-lab/one-button/sterownik.mjs
+@@ -191,0 +192,2 @@
++    // Milczenie jest odpowiedzią: nic nie czytam i od razu słucham dalej.
++    if(o.silent){zapis('wieslaw','',{zrodlo:o.source,cisza:true,diag:o.diag??null});koniecMowy=zegar.teraz();return sluchaj('rozmowa')}
+@@ -193 +195 @@
+-    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,zrodloDanych:o.evidence?.source??null})
++    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,zrodloDanych:o.evidence?.source??null,diag:o.diag??null})
+@@ -294 +296 @@
+-        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null})}else licznik.odrzuconeSpoznione++},()=>zapis('wieslaw','Nie mam połączenia z rozmową. Plan i STOP działają dalej.',{zrodlo:'lokalna'}))
++        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null})}else licznik.odrzuconeSpoznione++},()=>zapis('wieslaw','Nie mam połączenia z rozmową. Plan i STOP działają dalej.',{zrodlo:'lokalna'}))
+232d648589c1c099265a884c926cb21fb27ac64011e3407d78f93c7e0837b3de  before/usta-chrome.mjs
+232d648589c1c099265a884c926cb21fb27ac64011e3407d78f93c7e0837b3de  wieslaw-lab/one-button/usta-chrome.mjs
+96:const s=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:true},
+125:function utrataTrasy(){
+126:  ucho.ustawEcho?.(false)
+131:  if(!el('sluchawki').checked)return utrataTrasy()
+132:  ucho.ustawEcho?.(true)
+134:navigator.mediaDevices?.addEventListener?.('devicechange',utrataTrasy)
+138:  utrataTrasy();epoka++
+144:document.onvisibilitychange=()=>{if(document.hidden)utrataTrasy()}
+145:window.onpagehide=()=>s.zakoncz('karta-ukryta')

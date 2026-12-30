@@ -1,0 +1,7 @@
+5a907db40aaf6aa55e4ce9df214033a46cc40292 156.0.8078.79
+slow-stop {"seen": ["state:filip", "interrupt:filip", "stop:filip"], "mic": 0, "starts": 0, "playing": false, "headphones": false, "state": "wstrzymana", "unconfirmed": true}
+spoken-stop {"seen": ["state:filip", "interrupt:filip", "stop:filip"], "mic": 0, "starts": 1, "playing": false, "headphones": false, "state": "wstrzymana", "unconfirmed": true}
+offline-stop {"seen": ["state:filip"], "mic": 0, "starts": 1, "playing": false, "headphones": false, "state": "wstrzymana", "unconfirmed": true}
+tts-stop {"seen": ["state:filip", "ask:filip", "interrupt:filip", "stop:filip"], "mic": 0, "starts": 2, "playing": false, "headphones": false, "state": "wstrzymana", "unconfirmed": true}
+devicechange {"seen": ["state:filip", "ask:filip", "interrupt:filip"], "mic": 0, "starts": 2, "playing": false, "headphones": false, "state": "zakonczona", "unconfirmed": false}
+headphones {"seen": ["state:filip", "ask:filip", "interrupt:filip"], "mic": 0, "starts": 3, "playing": false, "headphones": false, "state": "zakonczona", "unconfirmed": false}
