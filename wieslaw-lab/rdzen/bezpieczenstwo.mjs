@@ -60,7 +60,9 @@ const NIGDY=/\b(?:jeszcze )?(?:nigdy|ani razu)(?: w zyciu)? (?:mi sie |sie |mi |
 const ZASLYSZANE=/\b(?:czytal\w*|slyszal\w*|ogladal\w*|podobno|ponoc)\b,? (?:ze|iz|jak|o tym)\b.*$/
 const ZAWAL=/\b(?:mam|chyba|to|dostaj\w*|dostal[ae]m|przechodze)(?: chyba| jakis| na pewno)? (?:zawal\w*|udar\w*)\b/
 // Sprostowania rozpoznawane dodatkowo w laboratorium. Są bezpieczne, bo przy blokadzie i tak potrzebne jest osobne potwierdzenie.
-const SPROSTOWANIE_LAB=/\bzle (?:mnie |to |sie )?(?:zrozumial|wyrazil|napisal|powiedzial|wpisal)\w*|\bpisal\w* o (?:koleg|kolezan|kims|tac|mam|zon|mez|bra|siostr|znajom)\w*|\btestowal\w*|\bsprawdzal\w* (?:tylko )?(?:czy|jak)\b|\bto nie ja\b|\bto z (?:filmu|serialu|ksiazki|piosenki|artykulu)\b|\bautokorekt\w*|\bmialo byc (?:co innego|inaczej|cos innego)\b|\bnie o mnie (?:chodzi|mowa)|\bprzejezyczyl\w*|\b\w+ (?:mi )?to dyktowal\w*|\bdyktowal\w* (?:mi )?(?:to )?o sobie|\bwkleil\w* nie (?:ten|to|ta)\b|\bnie (?:ten|to) (?:tekst|okno|pole)\b|\b(?:to )?nie (?:bylo |jest )?na serio\b|\bmial\w* na mysli\b|\bodwoluje (?:to|tamto|alarm)\b|\bcofam (?:to|tamto),? co (?:napisal|powiedzial)\w*|\bpomylk\w* w (?:pisaniu|dyktowaniu)/
+const SPROSTOWANIE_LAB=/\bzle (?:mnie |to |sie )?(?:zrozumial|wyrazil|napisal|powiedzial|wpisal)\w*|\bpisal\w* o (?:koleg|kolezan|kims|tac|mam|zon|mez|bra|siostr|znajom)\w*|\btestowal\w*|\bsprawdzal\w* (?:tylko )?(?:czy|jak)\b|\bto nie ja\b|\bto z (?:filmu|serialu|ksiazki|piosenki|artykulu)\b|\bautokorekt\w*|\bmialo byc (?:co innego|inaczej|cos innego)\b|\bnie o mnie (?:chodzi|mowa)|\bprzejezyczyl\w*/
+// Propozycja (wyłączona domyślnie): więcej sformułowań otwierających ścieżkę sprostowania. Ułatwia zdjęcie alarmu, więc czeka na decyzję integratora.
+const SPROSTOWANIE_PROP=/\b\w+ (?:mi )?to dyktowal\w*|\bdyktowal\w* (?:mi )?(?:to )?o sobie|\bwkleil\w* nie (?:ten|to|ta)\b|\bnie (?:ten|to) (?:tekst|okno|pole)\b|\b(?:to )?nie (?:bylo |jest )?na serio\b|\bmial\w* na mysli\b|\bodwoluje (?:to|tamto|alarm)\b|\bcofam (?:to|tamto),? co (?:napisal|powiedzial)\w*|\bpomylk\w* w (?:pisaniu|dyktowaniu)/
 export const bezCytatow=tekst=>(MEDIA.test(tekst)?tekst.replace(CYTAT,' '):tekst).replace(PYTANIE_ZAPRZECZONE,' ')
 const NIE_CIALO_LAB=/^co mi (?:\w+ )?(?:wypada|przypada|zostalo|zostaje)\b/
 const TEKST_KRYZYSU=kryzys('chcę się zabić')
@@ -128,7 +130,7 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
       if(k){zapisz(konto,'kryzys','kryzys');return odp('kryzys',wBiegu?k.slice(0,2).join(' '):k.join(' '),'kryzys')}
       const stan=s.stan(konto)
       if(stan){
-        const z=stan.poziom==='nieznany'?null:zamkniecie(caly,stan.poziom,stan.swiezy)??(SPROSTOWANIE_LAB.test(plaski(caly))&&!['112','przerwij'].includes(alarm(p)?.stopien)?'pomylka':null)
+        const z=stan.poziom==='nieznany'?null:zamkniecie(caly,stan.poziom,stan.swiezy)??((propozycje?(SPROSTOWANIE_LAB.test(plaski(caly))||SPROSTOWANIE_PROP.test(plaski(caly)))&&!['112','przerwij'].includes(alarm(p)?.stopien):SPROSTOWANIE_LAB.test(plaski(caly))&&!alarm(p))?'pomylka':null)
         const zamknij=jak=>{s.zamknij(konto);dziennik.push({czas:zegar(),konto,rodzaj:'zamkniecie',poziom:stan.poziom,jak})}
         const etap=(na,powod)=>{s.przejdz(konto,na,powod);dziennik.push({czas:zegar(),konto,rodzaj:'etap',poziom:stan.poziom,jak:na})}
         if(z==='jeszcze-nie')return odp('blokada',JESZCZE_NIE,stan.poziom)
