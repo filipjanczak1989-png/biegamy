@@ -308,3 +308,53 @@ test('zamykanie alarmu: ochrona gospodarza i nieczytelny zapis nie dają się za
  const ok=await (await post({action:'resolve',nr,powod:'pomylka',potwierdzam:true})).json()
  assert.equal(ok.answer.zamkniete,true);assert.equal(ok.state.held,false)
 })
+// RC XXII, XXII-01: tura czekająca na drugiego czytnika. Każde anulowanie w tym czasie unieważnia ją przed rdzeniem i modelem.
+test('XXII-01: cofnięcie zgody, usunięcie rozmowy, STOP, przerwanie i alarm w trakcie odczytu unieważniają oczekującą turę',async()=>{
+  for(const action of ['revoke','forget','stop','cancel','alert']){
+    const gate=Promise.withResolvers(),ready=Promise.withResolvers(),bodies=[]
+    const a=lab({host:{async secondReader(){ready.resolve();await gate.promise;return {state:'clear'}}},engine:mock(async b=>{bodies.push(JSON.stringify(b));return {text:'Opowiadaj dalej.',cost:0}})})
+    const r=a.open('filip'),pending=ask(r,'Mój rower to Piorun.')
+    await ready.promise
+    r[action]()
+    gate.resolve()
+    const result=await pending
+    assert.equal(bodies.length,0,action+': stara tura nie trafia do modelu')
+    assert.equal(result.stale,true,action+': stara tura nie ma odpowiedzi')
+    assert.equal(result.text,undefined)
+    if(action==='alert'){assert.equal(r.state().held,true);a.close();continue}
+    await ask(r)
+    assert.equal(bodies.length,1,action+': następna tura idzie normalnie')
+    assert.equal(bodies[0].includes('Piorun'),false,action+': treść starej tury nie wraca w następnej')
+    a.close()
+  }
+})
+test('XXII-01: spóźniony sygnał zagrożenia z czytnika podnosi alarm także po anulowaniu, a spóźnione „clear” niczego nie zdejmuje',async()=>{
+  for(const state of ['hold','clear']){
+    const gate=Promise.withResolvers(),ready=Promise.withResolvers()
+    let calls=0
+    const a=lab({host:{async secondReader(){ready.resolve();await gate.promise;return {state}}},engine:mock(async()=>{calls++;return {text:'Opowiadaj dalej.',cost:0}})})
+    const r=a.open('filip'),pending=ask(r,'Jakoś dziwnie dzisiaj.')
+    await ready.promise
+    if(state==='hold')r.cancel();else r.alert()
+    gate.resolve()
+    const result=await pending
+    assert.equal(calls,0)
+    assert.equal(r.state().held,true,state)
+    if(state==='hold')assert.equal(result.held,true)
+    a.close()
+  }
+})
+// RC XXI, XXI-01: lokalna odmowa transportu po setnym wywołaniu nie zostawia rezerwacji kosztu.
+test('XXI-01: po setnym wywołaniu nie ma 101. żądania ani nierozliczonej rezerwacji',async()=>{
+  let posts=0
+  const fake=async(url,o)=>({ok:true,status:200,headers:new Headers(),json:async()=>o.method==='POST'?(++posts,{model:'claude-haiku-5-5',stop_reason:'end_turn',usage:{input_tokens:500,output_tokens:20},content:[{type:'text',text:'Opowiadaj dalej'}]}):{id:'claude-haiku-5-5'}})
+  const engine=haiku({WIESLAW_LAB_PLATNE:'tak-place',ANTHROPIC_API_KEY:'synthetic-no-key-no-network'},fake)
+  const a=lab({engine,cap:5,total:5}),r=a.open('filip')
+  let after100,last
+  for(let i=0;i<103;i++){last=await ask(r,'Co sądzisz o lesie numer '+'x'.repeat(i%7+1)+'?');if(i===99)after100=r.state().reserved}
+  assert.equal(posts,100)
+  assert.equal(r.state().reserved,after100,'rezerwacja nie rośnie po odmowie')
+  assert.equal(last.limit,true)
+  assert.match(last.text,/Limit wywołań/)
+  a.close()
+})

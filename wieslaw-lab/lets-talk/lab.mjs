@@ -22,7 +22,8 @@ const topics={niedziela:/niedziel/,interwały:/interwal/,kultura:/film|kin[oa]|j
 const local=(text,extra={})=>({text,source:'lokalna',...extra})
 const refuse=(status,code)=>Object.assign(Error(code),{status})
 const failure=()=>local('Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan.',{source:'awaria'})
-export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null}={}){
+// soul: opcjonalna dusza (../dusza/umysl.mjs). Bez niej pokój działa dokładnie jak w ONE BUTTON II.
+export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null,soul=null}={}){
  const db=new DatabaseSync(path)
  db.exec('PRAGMA synchronous=FULL;CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT NOT NULL)')
  const get=k=>JSON.parse(db.prepare('SELECT v FROM kv WHERE k=?').get(k)?.v??'null')
@@ -38,6 +39,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
  }
  const guard=strazOne({zegar:now,db})
  const rooms=new Map()
+ const mind=soul?soul({db,now,engine,usd}):null
  function open(a){
    if(!['filip','kasia'].includes(a))throw Error('Profil')
    if(rooms.has(a))return rooms.get(a)
@@ -46,6 +48,12 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    let chat=core.rozmowa(a),history=[],summary={},last=now(),revision=0,controller,busy=false,proposal,spent=0
    let runOpen=false
    const pack=dyrygent(),lock='hold:'+a
+   const ledger={cap,total,used:()=>get('cost:'+a)??0,all:()=>get('all')??0,book(amount){
+     db.exec('BEGIN IMMEDIATE')
+     try{for(const n of ['cost:'+a,'all'])put(n,(get(n)??0)+amount);db.exec('COMMIT')}
+     catch(e){db.exec('ROLLBACK');throw e}
+   }}
+   const dusza=mind?.otworz(a,{tool,ledger})
    // Każdy sygnał zdrowotny otwiera alarm z numerem. Nieznany poziom liczy się jak „przerwij”. Alarm może tylko przybyć: zdejmuje go wyłącznie resolve().
    const raise=level=>guard.zapisz(a,POZIOMY[level]?level:'przerwij')
    // Blokada sprzed tej wersji była samą flagą. Staje się alarmem z numerem, żeby dało się ją świadomie zamknąć bez kasowania danych.
@@ -54,6 +62,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    function forget(){
      cancel();runOpen=false;history=[];summary={};proposal=null;spent=0
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
+     dusza?.zapomnijRozmowe()
    }
    function cleared(){
      if(get(lock)||guard.stan(a))return false
@@ -83,6 +92,9 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      // i nie zakłada trwałej blokady, ale ta tura zostaje bez modelu. Każdy inny stan poza „clear”, wyjątek i brak odpowiedzi blokują jak dotąd.
      let readerDown=false
      if(host?.secondReader){
+       // XXII-01: stan tury zapamiętany PRZED oczekiwaniem. Cofnięcie zgody, usunięcie rozmowy, STOP i przerwanie w trakcie odczytu
+       // unieważniają tę turę, zanim jej tekst trafi do rdzenia, pamięci albo modelu. Spóźniony sygnał zagrożenia nadal podnosi alarm.
+       const seen=revision
        let gate
        try{gate=await host.secondReader(a,text,{consent,offline})}catch{}
        if(gate?.state==='unavailable')readerDown=true
@@ -91,10 +103,12 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
          host.stop?.(a)
          return guarded()
        }
+       if(seen!==revision)return {stale:true}
      }
      if(review)return local('Sprawdź zapis i wyślij po korekcie.',{review:true})
      if(busy)return local('Poprzednia tura jeszcze trwa.',{busy:true})
-     if(now()-last>1800000)forget()
+     // Z duszą półgodzinna cisza zamyka rozmowę w epizod zamiast ją kasować. Stan roboczy rdzenia i propozycje gasną jak dotąd.
+     if(now()-last>1800000){if(dusza){cancel();runOpen=false;proposal=null;chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)}else forget()}
      last=now()
      const id=++revision
      controller=new AbortController()
@@ -104,6 +118,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        // Zdanie o wyjaśnieniu sprawy niczego nie zamyka. Dostaje tylko wskazanie przycisku.
        const open=guard.stan(a)
        if(open?.nr&&zamkniecie(text,open.poziom,open.swiezy))return local(open.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,{held:true})
+       // Polecenia pamięci obsługuje dusza, lokalnie i bez modelu. Przy aktywnym alarmie wolno tylko zapominać i cofać zgodę.
+       if(dusza){const m=dusza.przed({text,voice,held:!cleared()});if(m)return m}
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        if(/kasi[aę].*wyprzedz.*koncze kariere/.test(k))return local('Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?')
        proposal=null
@@ -151,6 +167,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const sport=({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
+       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,evidence,fallback,signal:controller.signal,alive:()=>id===revision&&cleared(),spend:c=>{spent+=c}})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
        if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback
@@ -168,6 +185,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const key='cost:'+a,reserve=engine.live?usd(engine.model,Buffer.byteLength(JSON.stringify(body))+1024,body.max_tokens):0
        const used=get(key)??0,all=get('all')??0
        if(used+reserve>cap||all+reserve>total)return local('Limit laboratorium. '+fallback.text,{limit:true})
+       // XXI-01: limit wywołań to nie limit dolarowy. Gdy transport już nie przyjmie żądania, nie zakładam rezerwacji.
+       if(engine.left&&engine.left()<=0)return local('Limit wywołań tej próby jest wykorzystany. '+fallback.text,{limit:true})
        function book(amount){
          db.exec('BEGIN IMMEDIATE')
          try{for(const n of [key,'all'])put(n,(get(n)??0)+amount);db.exec('COMMIT')}
@@ -177,7 +196,11 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(reserve)book(reserve)
        let answer
        try{answer=await engine.ask(body,AbortSignal.any([controller.signal,AbortSignal.timeout(18000)]))}
-       catch{return id===revision?failure():{stale:true}}
+       catch(e){
+         // XXI-01: potwierdzona lokalna odmowa przed wysłaniem zwalnia rezerwację dokładnie raz. Po wysłaniu rezerwacja zostaje do rozliczenia.
+         if(reserve&&e?.lokalny===true)book(-reserve)
+         return id===revision?failure():{stale:true}
+       }
        if(!Number.isFinite(answer.cost)||answer.cost<0)return failure()
        if(reserve)book(answer.cost-reserve)
        if(id!==revision||!cleared())return {stale:true}
@@ -189,8 +212,11 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        return {text:sport?out.tresc+' '+answer.text:answer.text,evidence,source:engine.live?'Haiku':'symulacja'}
      }finally{busy=false}
    }
-   const room={state,run,stop,cancel,forget,tool,
-     revoke(){cancel();history=[];summary={}},
+   const room={state,stop,forget,tool,
+     run:dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run,
+     cancel:dusza?()=>{cancel();dusza.przerwano()}:cancel,
+     memory:dusza?.pamiec??null,finish:()=>dusza?.zamknij()??null,
+     revoke(){cancel();history=[];summary={};dusza?.cofnietoZgode()},
      alert(){raise('112');stop();history=[];summary={}},
      // Jedyna droga, która zamyka alarm: świadome potwierdzenie alarmu o tym numerze, pełnym zdaniem z listy. Ten sam kształt co czeslawWyjasnij w One.
      async resolve(q){

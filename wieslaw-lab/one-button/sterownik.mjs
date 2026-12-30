@@ -61,7 +61,8 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   let zegarPauzy=null,zegarCiszy=null,zegarOdpowiedzi=null
   const ustaw=(nowy,p=null)=>{stan=nowy;powod=p;naStan({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa)})}
   const zamknijUcho=()=>{const n=nasluch;nasluch=null;try{n?.porzuc()}catch{}}
-  const zamknijUsta=()=>{const m=mowa;mowa=null;try{m?.przerwij()}catch{}}
+  let zegarMowy=null
+  const zamknijUsta=()=>{const m=mowa;mowa=null;zegarMowy?.();zegarMowy=null;try{m?.przerwij()}catch{}}
   const zapis=(kto,t,dodatki={})=>naZapis({kto,tekst:t,...dodatki})
 
   function sluchaj(tryb='rozmowa',odNowa=true){
@@ -203,7 +204,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     mowione=t
     const s=sesja,dalej=()=>{
       if(s!==sesja||stan!=='odpowiadam')return
-      mowa=null;koniecMowy=zegar.teraz()
+      mowa=null;zegarMowy?.();zegarMowy=null;koniecMowy=zegar.teraz()
       if(potem)return potem()
       zamknijUcho()
       za(u.poMowie,()=>{if(stan==='odpowiadam')sluchaj('rozmowa')})
@@ -213,7 +214,16 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     ustaw('odpowiadam')
     if(!usta?.dostepne?.()){naZdarzenie({rodzaj:'bez-lektora'});za(Math.min(7000,1200+t.length*45),dalej);return}
     let moje
-    try{moje=mowa=usta.mow(t,{naKoniec:()=>{if(mowa===moje)dalej()},naBlad:()=>{if(mowa===moje){mowa=null;naZdarzenie({rodzaj:'bez-lektora'});za(Math.min(7000,1200+t.length*45),dalej)}}})}
+    // Odczyt bez potwierdzonego końca (urwany z zewnątrz albo bez żadnego zdarzenia) nie otwiera mikrofonu: rozmowa staje, odpowiedź jest na ekranie.
+    const urwany=()=>{if(s!==sesja||stan!=='odpowiadam')return;zamknijUsta();try{usta.cisza?.()}catch{};if(potem)potem();else wstrzymaj('lektor')}
+    try{
+      moje=mowa=usta.mow(t,{naKoniec:()=>{if(mowa===moje)dalej()},naBlad:kod=>{
+        if(mowa!==moje)return
+        if(['interrupted','canceled'].includes(kod))return urwany()
+        mowa=null;zegarMowy?.();zegarMowy=null;naZdarzenie({rodzaj:'bez-lektora'});za(Math.min(7000,1200+t.length*45),dalej)
+      }})
+      zegarMowy=zegar.za(Math.min(90000,6000+t.length*120),()=>{zegarMowy=null;if(mowa===moje)urwany()})
+    }
     catch{mowa=null;za(Math.min(7000,1200+t.length*45),dalej)}
     ustaw('odpowiadam')
   }

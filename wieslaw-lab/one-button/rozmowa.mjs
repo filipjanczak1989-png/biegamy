@@ -11,7 +11,7 @@ const POWODY={
   'pakiet-do-pobrania':'Chrome nie ma jeszcze pakietu mowy polskiej. Zainstaluj go w ustawieniach głosu albo napisz.','pakiet-pobierany':'Chrome pobiera pakiet mowy polskiej. Spróbuj za chwilę albo napisz.',
   pakiet:'Ten Chrome nie rozpoznaje polskiej mowy lokalnie. Możesz pisać.','brak-rozpoznawania':'Ta przeglądarka nie ma lokalnego rozpoznawania mowy. Możesz pisać.',
   bezczynnosc:'Długo było cicho, więc wyłączyłem mikrofon. Kliknij, żeby rozmawiać dalej.',halas:'Słabo Cię słyszę. Spróbuj w cichszym miejscu albo napisz.',
-  ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
+  ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',lektor:'Lektor urwał odpowiedź. Jest na ekranie. Kliknij, żeby rozmawiać dalej.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
   'limit-sesji':'Sesja trwała długo, więc ją zakończyłem. Mikrofon wyłączony.','zmiana-konta':'Zmieniono konto. Mikrofon wyłączony.','karta-ukryta':'Karta była w tle. Mikrofon wyłączony.'
 }
 async function serwer(action,dane={}){

@@ -18,18 +18,22 @@ export function haiku(env=process.env,fetcher=fetch){
   if(!Object.hasOwn(rates,model))throw Error('Nieobsługiwany model')
   const safe=(url,opt)=>fetcher(url,{...opt,redirect:'error'})
   const send=transportHaiku({klucz:key,limitWywolan:100,pobierz:safe,srodowisko:env})
-  let verified=false
-  return {model,live:true,async ask(body,signal){
+  let verified=false,calls=0
+  // left: ile wywołań zostało tej instancji. Sprawdzane przed rezerwacją kosztu, żeby limit wywołań nie mylił się z limitem dolarowym.
+  return {model,live:true,left:()=>100-calls,async ask(body,signal){
     if(!verified){
       const res=await safe('https://api.anthropic.com/v1/models/'+model,{headers:{'x-api-key':key,'anthropic-version':WERSJA_API},signal})
       if(!res.ok||(await res.json()).id!==model)throw Error('Model niedostępny')
       verified=true
     }
     const r=await send(body,{sygnal:signal})
+    calls++
     if(r.model!==model||!['end_turn','max_tokens'].includes(r.stop_reason)||!Array.isArray(r.content))throw Error('Format')
     const {input_tokens:i,output_tokens:o}=r.usage
     if(![i,o].every(x=>Number.isSafeInteger(x)&&x>0))throw Error('Usage')
-    return {cost:usd(model,i,o),text:r.stop_reason==='end_turn'&&r.content.length===1&&r.content[0].type==='text'?r.content[0].text:''}
+    // Zapis i odczyt pamięci podręcznej dostawcy liczą się do kosztu, gdy kiedyś zostanie włączona (zapis 1,25 stawki wejścia, odczyt 0,1).
+    const cw=Number(r.usage.cache_creation_input_tokens)||0,cr=Number(r.usage.cache_read_input_tokens)||0
+    return {input:i+cw+cr,output:o,cost:usd(model,i+cw*1.25+cr*.1,o),text:r.stop_reason==='end_turn'&&r.content.length===1&&r.content[0].type==='text'?r.content[0].text:''}
   }}
 }
 export const simulator={model:'sym',live:false,async ask(body){

@@ -20,8 +20,10 @@ export function ustaChrome(okno=window){
         if(i>=zdania.length)return naKoniec()
         const u=new okno.SpeechSynthesisUtterance(wymowa(zdania[i]))
         u.voice=v;u.lang='pl-PL'
-        u.onend=()=>dalej(i+1)
-        u.onerror=e=>{if(moje===nr&&!['interrupted','canceled'].includes(e.error)){nr++;naBlad(e.error)}}
+        // Każda fraza zamyka się dokładnie raz. Przerwanie z zewnątrz (system, inna karta) to też koniec odczytu, tylko nieudany.
+        let raz=false
+        u.onend=()=>{if(raz)return;raz=true;dalej(i+1)}
+        u.onerror=e=>{if(raz)return;raz=true;if(moje===nr){nr++;try{syn.cancel()}catch{};naBlad(e.error)}}
         syn.speak(u)
       }
       dalej(0)

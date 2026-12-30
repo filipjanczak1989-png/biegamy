@@ -12,7 +12,9 @@ export function transportHaiku({klucz,limitWywolan,pobierz=globalThis.fetch,srod
   if(!Number.isInteger(limitWywolan)||limitWywolan<1||limitWywolan>500)throw new BladModelu('wylaczony','brak limitu wywołań')
   let ile=0
   return async(zapytanie,{sygnal}={})=>{
-    if(++ile>limitWywolan)throw new BladModelu('limit','wyczerpany limit wywołań tej próby')
+    // Odmowa przed wysłaniem: nic nie poszło do dostawcy, więc wywołujący może zwolnić rezerwację kosztu (XXI-01).
+    if(ile>=limitWywolan)throw Object.assign(new BladModelu('limit','wyczerpany limit wywołań tej próby'),{lokalny:true})
+    ile++
     let r
     try{r=await pobierz(ADRES,{method:'POST',signal:sygnal,headers:{'content-type':'application/json','x-api-key':klucz,'anthropic-version':WERSJA_API},body:JSON.stringify(zapytanie)})}
     catch(e){throw new BladModelu(e?.name==='AbortError'?'czas':'brak-sieci')}
