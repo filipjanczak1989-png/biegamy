@@ -1,0 +1,51 @@
+[Unit]
+Description=One TEST web
+PartOf=m3one.target
+AssertPathExists=/run/netns/m3one
+AssertPathExists=/srv/m3one/APPROVED
+BindsTo=m3one-app.service
+After=m3one-app.service
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=m3one-web
+Group=m3one-web
+Slice=m3one.slice
+RootDirectory=/srv/m3one/root-web
+NetworkNamespacePath=/run/netns/m3one
+LogNamespace=m3one
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=100
+Environment=TZ=Europe/Warsaw
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+PrivateIPC=yes
+ProtectClock=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+SystemCallArchitectures=native
+LimitCORE=0
+LimitNOFILE=1024
+TemporaryFileSystem=/tmp:rw,nosuid,nodev,noexec,size=64M,mode=1777
+UMask=0077
+Nice=10
+TimeoutStopSec=45
+MemoryMax=320M
+TasksMax=32
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Environment=HOME=/tmp XDG_DATA_HOME=/tmp/data XDG_CONFIG_HOME=/tmp/config
+BindReadOnlyPaths=/srv/m3one/apk:/srv/ruszamy/current
+ExecStart=/usr/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile

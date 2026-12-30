@@ -1,0 +1,9 @@
+{
+  "kopie":"/var/lib/biegamy-one/test/kopie",
+  "robocze":"/var/lib/biegamy-one-lustro/test",
+  "odbiorca":"WSTAW_PUBLICZNY_AGE",
+  "cel":"one@backup.invalid:one-test/UNIKALNY",
+  "ssh":"ssh -F /dev/null -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/etc/mirror/known_hosts -o IdentitiesOnly=yes -i /etc/mirror/id",
+  "swiadek":"https://witness.invalid/rejestr",
+  "plikKlucza":"/etc/biegamy-one/test/klucz-kopii"
+}

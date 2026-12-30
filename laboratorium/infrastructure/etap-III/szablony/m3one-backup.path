@@ -1,0 +1,5 @@
+[Unit]
+PartOf=m3one.target
+[Path]
+PathChanged=/srv/m3one/data/kopie/usuniecia.json
+Unit=m3one-backup.service

@@ -1,0 +1,7 @@
+[Unit]
+PartOf=m3one.target
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=300
+Persistent=yes
+Unit=m3one-backup.service

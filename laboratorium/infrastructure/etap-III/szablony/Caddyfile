@@ -1,0 +1,94 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+	servers {
+		protocols h1 h2
+		strict_sni_host on
+		timeouts {
+			read_header 10s
+			idle 60s
+		}
+	}
+	log {
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+}
+(private) {
+	@foreign not remote_ip 10.77.0.2 10.77.0.3
+	respond @foreign 403
+	header {
+		-Server
+		Strict-Transport-Security max-age=86400
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		Cache-Control "private, no-store"
+	}
+}
+https://one.ruszamy.fun {
+	bind 10.77.0.1
+	tls /etc/tls/one.pem /etc/tls/one.key
+	route {
+		import private
+		@bad not method GET HEAD POST
+		respond @bad 405
+		@mobile {
+			path /v1/bieg-z-telefonu
+			method POST
+			header !Origin
+			header Content-Type application/json
+		}
+		handle @mobile {
+			request_body {
+				max_size 16KiB
+			}
+			reverse_proxy 127.0.0.1:8291 {
+				header_up Host 127.0.0.1:8291
+				header_up -Cookie
+			}
+		}
+		respond /v1/bieg-z-telefonu 403
+		@cross {
+			method POST
+			not header Origin https://one.ruszamy.fun
+		}
+		respond @cross 403
+		@reserved path /v1/zegarek /szczegoly*
+		respond @reserved 404
+		request_body {
+			max_size 2MB
+		}
+		respond /zdrowie* 404
+		@write method POST
+		reverse_proxy @write 127.0.0.1:8291 {
+			header_up Host 127.0.0.1:8291
+			header_up Origin http://127.0.0.1:8291
+		}
+		reverse_proxy 127.0.0.1:8291 {
+			header_up Host 127.0.0.1:8291
+			header_down Content-Security-Policy http://127\.0\.0\.1:8291 https://one.ruszamy.fun
+		}
+	}
+}
+https://apk.ruszamy.fun {
+	bind 10.77.0.1
+	tls /etc/tls/apk.pem /etc/tls/apk.key
+	route {
+		import private
+		header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+		@bad not method GET HEAD
+		respond @bad 405
+		root * /srv/ruszamy/current
+		@apk path_regexp ^/NativeRun-[a-f0-9]{64}\.apk$
+		header @apk Content-Type application/vnd.android.package-archive
+		header @apk Content-Disposition "attachment; filename=NativeRun.apk"
+		file_server @apk
+		file_server /
+		respond 404
+	}
+}

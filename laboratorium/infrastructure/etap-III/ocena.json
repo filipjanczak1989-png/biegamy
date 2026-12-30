@@ -1,0 +1,17 @@
+{
+  "raport_utc": null,
+  "dni": null,
+  "min_MemAvailable_GiB": null,
+  "cpu_p95_pct": null,
+  "iowait_p95_pct": null,
+  "siec_p95_pct": null,
+  "szczyt_wynikow_radio_i_backup_w_probie": null,
+  "brak_OOM_swapowania_awarii_i_presji_IO": null,
+  "sprawdzone_cron_docker_proxy_porty_i_konta": null,
+  "wyniki_i_radio_kopie_poza_M3_odtworzone": null,
+  "izolacja_netns_rootfs_quota_io_cgroup_potwierdzona": null,
+  "prywatny_VPN_TLS_DNS_i_zero_dodatkowych_kosztow": null,
+  "test_ARM64_limity_i_wycofanie_bez_regresji": null,
+  "One_TEST_Auth_kopia_odtworzenie_i_swiadek": null,
+  "zaakceptowano_ryzyko_OCI_i_wspolnego_jadra": null
+}
