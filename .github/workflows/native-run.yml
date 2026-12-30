@@ -62,8 +62,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {proba: pomiar, api: 34, skrypt: 'proba.mjs native-run/android/build/proby/podglad.apk'}
-          - {proba: aktualizacja, api: 33, skrypt: 'aktualizacja.mjs native-run/android/build/proby'}
+          - {proba: pomiar1, api: 34, skrypt: 'proba.mjs native-run/android/build/proby/podglad.apk'}
+          - {proba: pomiar2, api: 34, skrypt: 'proba.mjs native-run/android/build/proby/podglad.apk'}
+          - {proba: pomiar3, api: 34, skrypt: 'proba.mjs native-run/android/build/proby/podglad.apk'}
+          - {proba: pomiar4, api: 34, skrypt: 'proba.mjs native-run/android/build/proby/podglad.apk'}
     name: emulator-${{ matrix.proba }}
     steps:
       - uses: actions/checkout@v4
