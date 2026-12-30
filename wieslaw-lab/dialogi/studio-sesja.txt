@@ -1,0 +1,55 @@
+Ty: zrób ze mną mobilność
+Wiesław: Mobilność przed biegiem: 7 kroków, około 4 minut. Kilka minut ruchu w stawach, żeby pierwsze kilometry nie były sztywne. Zaczynamy?
+
+Ty: zaczynajmy
+Wiesław: Jeśli coś zaboli, przerywamy. Powiedz „stop”. Przygotuj się. Za chwilę: Krążenia ramion. Kroki przełącza zegar, a bez niego Twoje „dalej”. Możesz też powiedzieć „poczekaj”, „powtórz”, „nie rozumiem”, „łatwiejsza wersja” albo „kończymy”.
+   [scena: robot zapowiada, krok 1/14]
+
+(upłynął czas kroku)
+Wiesław: Krążenia ramion. 30 sekund. Start.
+   [scena: robot pokazuje, poza krazeniaRamion, animacja krazeniaRamion, krok 2/14]
+
+Ty: nie rozumiem
+Wiesław: Krążenia ramion. Stoisz prosto i zataczasz ramionami duże, spokojne koła: kilka w przód, kilka w tył. Jeśli to nadal niejasne, powiedz „łatwiejsza wersja” albo „pomiń”.
+   [scena: robot tlumaczy, poza krazeniaRamion, animacja krazeniaRamion, krok 2/14]
+
+Ty: pokaż łatwiejszą wersję
+Wiesław: Łatwiejsza wersja: Zrób to wolniej, w mniejszym zakresie ruchu i z podparciem. Jeśli nadal jest za trudno, pomiń to ćwiczenie. Rób w swoim tempie, czas leci dalej.
+   [scena: robot pokazuje-latwiej, poza krazeniaRamion (łatwiejsza), animacja krazeniaRamion, krok 2/14]
+
+(upłynął czas kroku)
+Wiesław: Zmiana strony.
+   [scena: robot odpoczywa, krok 3/14]
+
+Ty: poczekaj
+Wiesław: Pauza. Poczekam, ile trzeba. Powiedz „dalej”, kiedy chcesz wrócić.
+   [scena: robot czeka, krok 3/14]
+
+Ty: dalej
+Wiesław: Wracamy. Zmiana strony.
+   [scena: robot odpoczywa, krok 3/14]
+
+(upłynął czas kroku)
+Wiesław: Krążenia bioder. 30 sekund. Start.
+   [scena: robot pokazuje, poza krazeniaBioder, animacja krazeniaBioder, krok 4/14]
+
+Ty: powtórz
+Wiesław: Krążenia bioder. 30 sekund. Start.
+   [scena: robot pokazuje, poza krazeniaBioder, animacja krazeniaBioder, krok 4/14]
+
+Ty: zróbmy przerwę
+Wiesław: Pauza. Poczekam, ile trzeba. Powiedz „dalej”, kiedy chcesz wrócić.
+   [scena: robot czeka, poza krazeniaBioder, animacja krazeniaBioder, krok 4/14]
+
+Ty: wracamy
+Wiesław: Wracamy. Krążenia bioder. 30 sekund. Start.
+   [scena: robot pokazuje, poza krazeniaBioder, animacja krazeniaBioder, krok 4/14]
+
+(upłynął czas kroku)
+Wiesław: Zmiana strony.
+   [scena: robot odpoczywa, krok 5/14]
+
+Ty: kończymy
+Wiesław: Kończymy. Zrobione: 2 z 7. To też się liczy.
+   [scena: robot zatrzymany, krok 5/14]
+

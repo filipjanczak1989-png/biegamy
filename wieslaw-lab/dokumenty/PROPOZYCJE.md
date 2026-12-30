@@ -15,3 +15,15 @@ Laboratorium niczego w `one/` nie zmieniło. Poniżej zmiany, które wynikają z
 | 9 | `one/czeslaw/preferencje.mjs` | rodzaj notatki „wolny tekst o bieganiu” | „we wtorki mam basen i nie biegam” nie przechodzi walidacji i nie da się zapamiętać | niskie |
 | 10 | silnik formy / kontrakt Cloud I | port `forma({od, do}) → {wartosc, jednostka, zmiana, podstawa}` | bez niego Wiesław mówi tylko o dzienniku | brak |
 | 11 | moduł Cloud II | przyjęcie paczki `wieslaw-prezentacja-v1` | prezentacja miesiąca | do uzgodnienia z kontraktem `biegamy-prezentacja-v1` |
+
+## Tura 3 (Your Running Companion)
+
+| Nr | Propozycja | Stan w laboratorium | Decyzja |
+|---|---|---|---|
+| P3-1 | Negacja wprost nie podnosi alarmu (z wyjątkami) | zaimplementowane, wyłączone; `propozycje:true` albo `WIESLAW_PROPOZYCJE=1` | integrator |
+| P3-2 | Dawna, zakończona dolegliwość nie ogranicza treningu | jak wyżej | integrator |
+| P3-5 | Więcej sformułowań otwierających sprostowanie alarmu (z potwierdzeniem) | zaimplementowane, wyłączone; ta sama flaga | integrator |
+| P3-3 | WIE-07: zawęzić regułę „po niejasnej” w One do zdań ze słabym sygnałem ciała | analiza w `WIE-07.md`, bez zmian w One | integrator |
+| P3-4 | Dziennik alarmów na urządzeniu | kontrakt i wymagania w `CIAGLOSC-ALARMU.md` | integrator (INCOMPLETE) |
+
+Szczegóły i dowody: `BEZPIECZENSTWO-TURA3.md`, `wyniki/kontrola/POROWNANIE.md`.

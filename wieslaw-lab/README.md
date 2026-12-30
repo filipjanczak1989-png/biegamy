@@ -8,6 +8,12 @@ Moduł stoi obok One (`wieslaw-lab/` w katalogu głównym repozytorium), niczego
 - Punkty kontrolne: `dokumenty/CHECKPOINTY.md`
 - Stan: działa lokalnie, 118 testów przechodzi. Prawdziwy model i fizyczny głos: **INCOMPLETE** (brak klucza i urządzenia, zakaz płatnych wywołań).
 
+## Tura 3: Your Running Companion
+
+Gałąź `claude-cloud/your-running-companion`. Raport: `dokumenty/TURA3.md`. Stan: 196 testów przechodzi, zestaw kontrolny 71 z 73 (przed poprawkami 48 z 73).
+Nowe: ciągłość alarmu (`dokumenty/CIAGLOSC-ALARMU.md`), rytuał dnia i Studio (`dokumenty/STUDIO-I-RYTUAL.md`), Voice Pack 2.0 (`dokumenty/VOICEPACK-2.md`),
+brama modelu (`dokumenty/BRAMA-MODELU.md`), adapter Cloud II (`dokumenty/CLOUD2-ADAPTER.md`), asystent trenera (`dokumenty/TRENER.md`), WIE-07 (`dokumenty/WIE-07.md`).
+
 ## Diagnoza po audycie
 
 One ma już silnik rozmowy na regułach (`one/czeslaw/silnik.mjs`), kontrakt rozmówcy z kontrolą odpowiedzi modelu (`rozmowca.mjs`),

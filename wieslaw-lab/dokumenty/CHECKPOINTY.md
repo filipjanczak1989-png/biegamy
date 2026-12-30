@@ -27,3 +27,16 @@ Gałąź `claude-cloud/more-than-a-coach`, od `5707a30dd4249753a1f60b72d7aa5884a
 | 11 | `7b3505b00abaea3e5564f3719b871ef366d33fbc` | egzamin rozmów, demonstrator, kontrakt cache audio, poprawki po pierwszym przebiegu |
 | 12 | `77e4cc1ba1290306dfc7319e32430a5847f187a0` | dokumentacja, wyniki, dialogi (bez kodu) |
 | 13 | następny commit | korekta dokumentów i ta tabela (bez kodu) |
+
+## Tura 3
+
+Gałąź `claude-cloud/your-running-companion`, od `8107057e1a5b72de7c718eac4602f92c21ffb274` (zamrożona dostawa tury 2, gałąź `claude-cloud/more-than-a-coach` bez zmian).
+
+| Punkt | Identyfikator | Zawartość |
+|---|---|---|
+| 14 | `0e398ee1` | niezmienny zestaw kontrolny i jego suma (bez zmian w Wiesławie) |
+| 15 | `3487fc68` | wynik zestawu PRZED, na zamrożonej dostawie (bez kodu) |
+| 16 | `5abf123c` | P0: dziennik alarmów i strażnik; warstwa kompana, rytuał, Studio |
+| 17 | `9c80811e` | tryb trenera, brama modelu, adapter Cloud II, Voice Pack 2.0, testy tury 3 |
+| 18 | `f84da871` | rozszerzone słowa sprostowania tylko jako propozycja |
+| 19 | następny commit | dokumentacja, wyniki PO, dialogi (bez kodu Wiesława) |
