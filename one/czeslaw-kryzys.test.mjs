@@ -56,7 +56,7 @@ test('serwer: pierwsza jest osoba, nie plan; rozmowa nie zostaje w historii, a p
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
   const ania=await x.wejdz('ania'),pyta=(tekst,sesja=ania,reszta={})=>s.ok('czeslaw',{tekst,miejsce:'ogolne',...reszta},sesja)
   // Okno One pyta z nazwą powierzchni i dostaje z odpowiedzią emocję postaci.
-  const {prezentacja,ostroznosc,...w}=await pyta('Co mam jutro w planie? I nie chce mi się żyć.',ania,{powierzchnia:'one'})
+  const {prezentacja,ostroznosc,wyjasnienie,...w}=await pyta('Co mam jutro w planie? I nie chce mi się żyć.',ania,{powierzchnia:'one'})
   assert.equal(ostroznosc.poziom,'kryzys')
   assert.equal(w.pilne,true)
   assert.equal(w.zdrowie,true)
@@ -117,9 +117,9 @@ test('następna wiadomość po takich słowach nie dostaje pogawędki ani „teg
   const po=['Nie chcę już żyć','ok','nie','Co mam jutro?']
   assert.match((await rozmowa(ania,...po)).tresc,/^Jutro nie masz|800 70 2222/)
   assert.match((await rozmowa(ania,...po,'ok')).tresc,/800 70 2222/)
-  // „Nie” nie dotyczy propozycji sprzed tych słów, a żadna wiadomość z tej rozmowy nie zostaje w historii.
+  // Propozycja sprzed tych słów traci ważność, bo trening jest wstrzymany (WIE-14), a żadna wiadomość z tej rozmowy nie zostaje w historii.
   const przed=await rozmowa(ania,'Dodaj spokojny bieg 8 km w piątek','Nie chcę już żyć','nie')
   assert.match(przed.tresc,/800 70 2222/)
-  assert.equal((await s.ok('czeslawPropozycje',{},ania)).propozycje.length,1)
+  assert.equal((await s.ok('czeslawPropozycje',{},ania)).propozycje.length,0)
   assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy.filter(w=>/żyć|800 70|^nie$/i.test(w.tekst)),[])
 })

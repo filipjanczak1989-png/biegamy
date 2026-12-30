@@ -701,7 +701,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
         let wybor=null,trybWyboru=null
         // Druga linia rozumienia. Bardzo bliskie znaczenie wyprzedza reguły, bo te łapią pojedyncze słowo („kto wczoraj biegał” dostawało Twój wczorajszy bieg).
         // Nigdy przy bólu, trudnej chwili, po alarmie, w rozmowie o zmianie planu ani w rozmowie trenera o zawodniku.
-        const wolnoZgadywac=zKontekstem&&q.osobowosc==='asystent'&&powierzchnia==='one'&&cel===null&&osobiste&&!temat&&!prosba&&!poprzednia&&!okres&&!ciag&&!nastroj.alarm&&!poObjaw&&!poAlarmie&&!(nastroj.cisza>0)&&!nastroj.cialo&&!objawy(p)&&!trudnaChwila(p)&&!dolegliwosc(p,false)&&!czuwa.stan(k.konto)
+        const wolnoZgadywac=zKontekstem&&q.osobowosc==='asystent'&&powierzchnia==='one'&&cel===null&&osobiste&&!temat&&!prosba&&!poprzednia&&!okres&&!ciag&&!nastroj.alarm&&!poObjaw&&!poAlarmie&&!(nastroj.cisza>0)&&!nastroj.cialo&&!objawy(p)&&!trudnaChwila(p)&&!dolegliwosc(p,false)&&czuwa.stan(k.konto)?.tryb!=='blokada'
         const zgad=wolnoZgadywac?domysl(p):null,naSwiezo=z=>z.o?{tresc:z.o,zrodlo:'brak',zasada:true}:jedna(z.q,z.q,{...rozm,kanon:z.q,slowa:plaski(z.q),dopytaj:undefined})
         let w=wybrany?.o?{tresc:wybrany.o,zrodlo:'brak',zasada:true}:null,niepewne=null
         // Rozmówca rozumie zdanie przed regułami, ale odpowiada zawsze One. Każda jego pomyłka, cisza albo odmowa bramy zostawia zwykłą drogę.
