@@ -1,0 +1,19 @@
+89af1372c5be677d8138c7fb42779bc0fb2f0b5b
+(node:58036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F00","label":"control","sha":"c8c6559e6d64259471d2341d924ed320025dfec6ddeb4bf319d30205d1dd8f9f","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"replay":200,"saved":[3000]}
+✔ F00 control (3579.546043ms)
+OBS {"id":"F01","label":"missing first","sha":"cf3f47b401bcdc8329e0575d88c1f4500647b5a08395cd4db1f3adaf3d75a4cc","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:21:00 (Warszawa) · 2 km · 11:00 łącznie z postojami. W ruchu 10:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 60 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2 km w 11:00, start 06:21, a podsumowanie zegarka 3 km w 17:00, start 06:15. Co ma trafić do dziennika?\n\nCały bieg, 3 km w 17:00, start 06:15Suma okrążeń, 2 km w 11:00, start 06:21Anuluj zapis FIT","offered":false,"saved":[]}
+✔ F01 missing first (1067.862946ms)
+OBS {"id":"F07","label":"record rollback","sha":"0b0aceb7720e8bc53ded8403240c7e50ffb5e7a32b0c4b63b01ee78d7bdea27c","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nW 9:19 licznik dystansu w zegarku cofnął się z 1,66 km do 0,01 km, chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"saved":[3000]}
+✔ F07 record rollback (1063.624134ms)
+OBS {"id":"F12","label":"missing middle records","sha":"0413c1619bdcc42bd9300baba52ddac916e039fe4ba308fd65393ab2e3789d6a","session":3000,"duration":1020,"record":3000,"samples":604,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nMiędzy 6:00 a 11:00 w pliku nie ma zapisu przez 5:00, a przybyło 1 km. To nie jest postój. Nie wiadomo, jak wyglądał ten fragment, więc nic o nim nie dopisujemy.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"saved":[3000]}
+✔ F12 missing middle records (1605.931785ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8153.341045

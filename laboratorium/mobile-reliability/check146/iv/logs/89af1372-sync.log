@@ -1,0 +1,79 @@
+89af1372c5be677d8138c7fb42779bc0fb2f0b5b
+(node:57613) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"S01","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
+✔ S01 scope cancel (1872.856929ms)
+OBS {"id":"S02","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
+✔ S02 scope cancel (760.2779ms)
+OBS {"id":"S03","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
+✔ S03 scope revoke (1185.002935ms)
+OBS {"id":"S04","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
+✔ S04 scope revoke (641.991812ms)
+OBS {"id":"S05","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET"]}
+✔ S05 scope end (680.657011ms)
+OBS {"id":"S06","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","PUT","GET","PUT","GET"]}
+✔ S06 scope retry (635.195851ms)
+OBS {"id":"S07","before":[0,true,0],"after":[2,2,2]}
+✔ S07 ACK duplicate (1107.848241ms)
+OBS {"id":"S08","before":[0,true,0],"after":[2,2,2]}
+✔ S08 ACK foreign (766.135909ms)
+OBS {"id":"S09","before":[0,true,0],"after":[2,2,2]}
+✔ S09 ACK bad-date (684.257647ms)
+OBS {"id":"S10","before":[0,true,0],"after":[2,2,2]}
+✔ S10 ACK client (638.769106ms)
+OBS {"id":"S11","before":[0,true,0],"after":[2,2,2]}
+✔ S11 ACK zero (823.123524ms)
+OBS {"id":"S12","keys":2,"remaining":[1002]}
+✔ S12 same day and cancellation (822.647741ms)
+OBS {"id":"S13","labels":[["2027-01-01T00:00:00","Spokojny bieg (1 z 2) · BiegaMy","- Bieg 5km"],["2027-01-01T00:00:00","Spokojny bieg (2 z 2) · BiegaMy","- Bieg 5km"]]}
+✔ S13 same day labels (609.508918ms)
+OBS {"id":"S14","http":400,"starts":[]}
+✖ S14 exact local hour (574.589155ms)
+OBS {"id":"S15","target":"PACE","description":"Kadencja · Bieg, 3 km: 174 kroków/min\n\n- Bieg 3km 5:00/km Pace Z3 HR"}
+✔ S15 cadence (615.595661ms)
+OBS {"id":"S16","ids":[1001,1001,1001,1001],"count":1}
+✔ S16 lost response x3 (856.787309ms)
+OBS {"id":"S17","responseHeld":true,"early":false,"first":0,"after":0,"one":0,"enabled":false,"http":["POST","PUT","GET"]}
+✔ S17 delayed reply revoke (911.803704ms)
+OBS {"id":"S18","responseHeld":true,"early":true,"first":1,"after":0,"one":0,"enabled":true,"http":["POST","PUT","GET"]}
+✔ S18 delayed reply cancel (993.132788ms)
+OBS {"id":"S19","responseHeld":true,"early":false,"first":1,"after":1,"one":1,"enabled":true,"http":["POST"]}
+✔ S19 delayed reply repeat (970.157305ms)
+OBS {"id":"S20","acknowledged":false,"before":[1,true,1],"after":[0,0]}
+✔ S20 double zero then restart (652.893936ms)
+OBS {"id":"S21","before":[1,true,1],"after":[0,0]}
+✔ S21 double zero then restart (654.459256ms)
+OBS {"id":"S22","before":[1,true,1],"after":[0,0]}
+✔ S22 double zero then restart (708.128141ms)
+OBS {"id":"S23","enabled":false,"after":0,"one":0,"http":["POST","PUT","GET"]}
+✔ S23 revoke while accepted request waits for calendar write (1227.721032ms)
+OBS {"id":"S24","before":0,"after":1,"foreign":true,"own":1}
+✔ S24 foreign calendar event cannot substitute for missing own ACK (873.862578ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20679.848057
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/check146/sync.mjs:105:1
+✖ S14 exact local hour (574.589155ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  400 !== 200
+
+      at TestContext.<anonymous> (file:///tmp/tmpicw8hnyg/laboratorium/mobile-reliability/check146/sync.mjs:111:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

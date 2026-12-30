@@ -1,0 +1,145 @@
+b548f048cb93ce0ce4ce1e57b4134fc227068ff2
+(node:54939) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"H0","known":true,"warnings":[0,0,0],"client":"other","collision":false,"old":1001,"foreign":1002,"first":[1002,1003],"after":[1002,1003],"http":["POST","GET","PUT"]}
+✔ H0 legacy ownership (2754.295032ms)
+OBS {"id":"H1","known":true,"warnings":[1,0,1],"client":"other","collision":true,"old":1001,"foreign":1002,"first":[1002,1003],"after":[1002,1003],"http":["POST","GET","PUT","GET"]}
+✖ H1 legacy ownership (2936.918254ms)
+OBS {"id":"H2","known":true,"warnings":[1,0,1],"client":null,"collision":true,"old":1001,"foreign":1002,"first":[1002,1003],"after":[1002,1003],"http":["POST","GET","PUT","GET"]}
+✖ H2 legacy ownership (1931.038257ms)
+OBS {"id":"H3","known":false,"warnings":[2,0,2],"client":"other","collision":true,"old":1001,"foreign":1002,"first":[1001,1002,1003],"after":[1001,1002,1003],"http":["POST","GET","GET"]}
+✖ H3 legacy ownership (811.9631ms)
+OBS {"id":"H4","known":false,"warnings":[2,0,2],"client":null,"collision":true,"old":1001,"foreign":1002,"first":[1001,1002,1003],"after":[1001,1002,1003],"http":["POST","GET","GET"]}
+✖ H4 legacy ownership (1528.490622ms)
+OBS {"id":"H5","known":false,"warnings":[1,0,1],"client":"other","collision":false,"old":1001,"foreign":1002,"first":[1001,1002,1003],"after":[1001,1002,1003],"http":["POST","GET","GET"]}
+✖ H5 legacy ownership (691.978985ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11069.559669
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/check146/legacy.mjs:46:2
+✖ H1 legacy ownership (2936.918254ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      1,
+  +   0,
+      1,
+  -   1
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmp28jv1k8d/laboratorium/mobile-reliability/check146/legacy.mjs:74:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 0, 1 ],
+    expected: [ 1, 1, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/check146/legacy.mjs:46:2
+✖ H2 legacy ownership (1931.038257ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      1,
+  +   0,
+      1,
+  -   1
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmp28jv1k8d/laboratorium/mobile-reliability/check146/legacy.mjs:74:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 0, 1 ],
+    expected: [ 1, 1, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/check146/legacy.mjs:46:2
+✖ H3 legacy ownership (811.9631ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      2,
+  +   0,
+      2,
+  -   2
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmp28jv1k8d/laboratorium/mobile-reliability/check146/legacy.mjs:74:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 0, 2 ],
+    expected: [ 2, 2, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/check146/legacy.mjs:46:2
+✖ H4 legacy ownership (1528.490622ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      2,
+  +   0,
+      2,
+  -   2
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmp28jv1k8d/laboratorium/mobile-reliability/check146/legacy.mjs:74:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 0, 2 ],
+    expected: [ 2, 2, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/check146/legacy.mjs:46:2
+✖ H5 legacy ownership (691.978985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      1,
+  +   0,
+      1,
+  -   1
+    ]
+
+      at TestContext.<anonymous> (file:///tmp/tmp28jv1k8d/laboratorium/mobile-reliability/check146/legacy.mjs:74:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 0, 1 ],
+    expected: [ 1, 1, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
