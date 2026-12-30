@@ -1,0 +1,3 @@
+    A: http://schemas.android.com/apk/res/android:versionCode(0x0101021b)=3
+    A: package="run.biegamy.bieg.lab" (Raw: "run.biegamy.bieg.lab")
+        A: http://schemas.android.com/apk/res/android:allowBackup(0x01010280)=false

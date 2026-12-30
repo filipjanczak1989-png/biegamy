@@ -1,0 +1,145 @@
+{
+  "sha256": "abc101fa458b69c7560c3bf880ba22dabf406659e5a869ae48079efaae1109ba",
+  "build": "bcc0c4f8250a179a4d68f66e98bcea5cfaf5be6e",
+  "run": 52675377254,
+  "package": 18209986915,
+  "measurement": 18209209030,
+  "measured": 719.66,
+  "tests": [
+    {
+      "nazwa": "aplikacja nie prosi o internet, mikrofon ani lokalizację w tle",
+      "ok": true
+    },
+    {
+      "nazwa": "ekran aplikacji jest na wierzchu",
+      "ok": true
+    },
+    {
+      "nazwa": "ekran nie zaczyna pomiaru sam",
+      "ok": true
+    },
+    {
+      "nazwa": "przed odpowiedzią na pytanie pomiaru nie ma",
+      "ok": true
+    },
+    {
+      "nazwa": "pomiar trwa i zapisuje odczyty GPS",
+      "ok": true,
+      "szczegol": "21 zdarzeń"
+    },
+    {
+      "nazwa": "rozgrzany GPS: pierwszy odczyt najwyżej 3 s po starcie",
+      "ok": true,
+      "szczegol": "1780 ms"
+    },
+    {
+      "nazwa": "usługa pierwszoplanowa typu lokalizacja i widoczne powiadomienie",
+      "ok": true
+    },
+    {
+      "nazwa": "ekran wygaszony, tryb samolotowy",
+      "ok": true,
+      "szczegol": "uśpienie: Now forced in to deep idle mode"
+    },
+    {
+      "nazwa": "trzy minuty przy wygaszonym ekranie: dziennik bez dziur ponad 5 s",
+      "ok": true,
+      "szczegol": "najdłuższa 1336 ms"
+    },
+    {
+      "nazwa": "trzy minuty przy wygaszonym ekranie: odczyty GPS",
+      "ok": true,
+      "szczegol": "172 odczytów, najdłuższa luka 1917 ms"
+    },
+    {
+      "nazwa": "po zabiciu procesu dziennik jest cały",
+      "ok": true,
+      "szczegol": "strata 300 ms"
+    },
+    {
+      "nazwa": "strata przy zabiciu procesu najwyżej 5 sekund",
+      "ok": true
+    },
+    {
+      "nazwa": "pomiar nie wraca sam",
+      "ok": true
+    },
+    {
+      "nazwa": "telefon mówi o przerwanym pomiarze (informacja, zależy od systemu)",
+      "ok": true,
+      "szczegol": "powiadomienie jest"
+    },
+    {
+      "nazwa": "wznowienie zapisuje przerwę jawnie",
+      "ok": true,
+      "szczegol": "przerwa 41501 ms"
+    },
+    {
+      "nazwa": "trening zakończony przez człowieka",
+      "ok": true
+    },
+    {
+      "nazwa": "zapis na dysku jest zaszyfrowany: ani jednego jawnego wpisu",
+      "ok": true,
+      "szczegol": "64 KB"
+    },
+    {
+      "nazwa": "po zakończeniu nie ma usługi ani blokady procesora",
+      "ok": true
+    },
+    {
+      "nazwa": "wynik z dziennika jest na ekranie",
+      "ok": true
+    },
+    {
+      "nazwa": "dystans zgodny z drogą między odczytami do 2%",
+      "ok": true,
+      "szczegol": "720 m wobec 721 m, szacowane 0 m"
+    },
+    {
+      "nazwa": "czekanie na pierwszy odczyt GPS (informacja): start i wznowienie",
+      "ok": true,
+      "szczegol": "1780 ms, 1563 ms. Od startu biegacz przebył 731 m, więc bez odczytu przepadło 12 m"
+    },
+    {
+      "nazwa": "czas całkowity zgodny z zegarem ściennym do 2 s",
+      "ok": true,
+      "szczegol": "285267 ms"
+    },
+    {
+      "nazwa": "drugi trening: nowa sesja z planem, pauzą, okrążeniem i końcem",
+      "ok": true,
+      "szczegol": "256 zdarzeń"
+    },
+    {
+      "nazwa": "ruch w pauzie nie wchodzi do dystansu",
+      "ok": true,
+      "szczegol": "674 m wobec 685 m w czasie aktywnym, w pauzie 66 m"
+    },
+    {
+      "nazwa": "drugi trening: dystans zgodny z drogą między odczytami do 2%",
+      "ok": true,
+      "szczegol": "674 m wobec 679 m"
+    },
+    {
+      "nazwa": "drugi trening: gdzie giną metry (informacja)",
+      "ok": true,
+      "szczegol": "na brzegach bez odczytu 6 m, w silniku 5 m. Odczytów 51 i 134, stojących w miejscu 0, podwójnych kroków 43, szum 0.11 m, postoje 0 s. Od ostatniego odczytu do pauzy i końca: 650 ms, 42 ms. Położenie podane emulatorowi przed końcem stało najdłużej 1007 ms"
+    },
+    {
+      "nazwa": "plan przy wygaszonym ekranie: zapowiedź i zmiana odcinka",
+      "ok": true,
+      "szczegol": "pauza, wznowienie, koniec-odcinka-za, odcinek, koniec"
+    },
+    {
+      "nazwa": "głos (informacja: emulator nie ma dźwięku, a często też polskiego głosu)",
+      "ok": true,
+      "szczegol": "{\"bateriaStart\":100,\"bateriaKoniec\":100,\"komunikatow\":5,\"wypowiedzianych\":0,\"wstrzymanych\":0}"
+    },
+    {
+      "nazwa": "w logach aplikacji nie ma współrzędnych ani identyfikatorów",
+      "ok": true,
+      "szczegol": "10 wpisów"
+    }
+  ]
+}

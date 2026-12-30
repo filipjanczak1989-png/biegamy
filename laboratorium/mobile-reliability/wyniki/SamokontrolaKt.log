@@ -1,0 +1,13 @@
+OK  dziennik wraca bez zmian
+OK  ucięcie w każdym bajcie: zostaje cały poprawny początek, a wznowienie dopisuje dalej
+OK  zmieniony bajt w środku: odczyt staje, wznowienie odmawia, plik zostaje nietknięty
+OK  po końcu nie da się dopisać, a ta sama sesja nie powstaje drugi raz
+OK  cofnięty czas odczytu nie cofa treningu
+OK  obce pole, zła liczba i zagnieżdżenie są odrzucane
+OK  wznowienie z dziennika daje ten sam stan co ciągły pomiar
+OK  każdy kod komunikatu ma zdanie, a odmiana jest polska
+OK  dziennik z nowszej wersji: rozpoznany, niewznawiany, nieobcięty
+OK  pełny ostatni wiersz z błędną sumą to uszkodzenie, a nie ucięcie
+OK  liczniki próby: pierwszy odczyt, luka GPS i cisza dziennika osobno, bez pauzy i przerwy
+OK  filtr głosu: sygnał zdrowotny ucisza uwagi o tempie, niepewny GPS nie mówi „za wolno”, a kilometr słychać zawsze
+12/12

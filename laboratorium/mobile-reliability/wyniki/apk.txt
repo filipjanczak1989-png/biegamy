@@ -1,0 +1,37 @@
+{
+ "paczka": {
+  "sha256": "abc101fa458b69c7560c3bf880ba22dabf406659e5a869ae48079efaae1109ba",
+  "odcisk": null,
+  "podpisy": [],
+  "abi": []
+ },
+ "uwaga": "Nie znaleziono adb. Zbadano sam plik.",
+ "ustalenia": [
+  {
+   "kod": "plik",
+   "stan": "wykluczone",
+   "dowod": "Archiwum czytelne, 24 plików, manifest jest, kod jest."
+  },
+  {
+   "kod": "podpis-format",
+   "stan": "potwierdzone",
+   "dowod": "Schematy podpisu w paczce: brak.",
+   "dalej": "Android 11 i nowsze wymagają schematu v2 albo nowszego przy paczkach dla API 30+."
+  },
+  {
+   "kod": "architektura",
+   "stan": "wykluczone",
+   "dowod": "Paczka nie zawiera kodu maszynowego, więc architektura telefonu nie ma znaczenia."
+  },
+  {
+   "kod": "android",
+   "stan": "nieznane",
+   "dowod": "Wymagane API paczki: nieodczytane (potrzebne aapt z Android SDK). API telefonu: nieodczytane."
+  },
+  {
+   "kod": "podpis-zgodnosc",
+   "stan": "nieznane",
+   "dowod": "Nie udało się porównać podpisu paczki z aplikacją w telefonie."
+  }
+ ]
+}

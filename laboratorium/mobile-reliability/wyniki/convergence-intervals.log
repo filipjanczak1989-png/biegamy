@@ -1,0 +1,32 @@
+✔ łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę (1299.450295ms)
+✔ import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje (1076.31412ms)
+✔ odsiew i chwila startu takie jak w produkcji (5.485842ms)
+✔ korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują (847.39059ms)
+✔ nakładanie się treningów czeka na decyzję zawodnika (775.869948ms)
+✔ dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową (867.970977ms)
+✔ uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania (643.863016ms)
+✔ limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza (703.052954ms)
+✔ limit dzienny osoby nie zabiera dnia innym (848.405765ms)
+✔ powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie (624.149391ms)
+✔ sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa (516.157963ms)
+✔ rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają (776.193458ms)
+✔ konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie (730.900358ms)
+✔ odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze (546.743934ms)
+✔ rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów (607.26796ms)
+✔ sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom (2231.088523ms)
+✔ zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa (841.198025ms)
+✔ bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane (632.646045ms)
+✔ zegarek nie odblokowuje bramki FIT ani źródeł spoza listy (713.854577ms)
+✔ ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS (0.958779ms)
+✔ mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd (789.992772ms)
+✔ duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera (2276.421484ms)
+ℹ import 1.7 s, najdłuższe czekanie innej osoby 121 ms, Heritage 475 ms
+✔ odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart (865.224423ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19617.534283

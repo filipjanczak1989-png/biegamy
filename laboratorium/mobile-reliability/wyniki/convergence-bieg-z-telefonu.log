@@ -1,0 +1,20 @@
+✔ łączenie: kod jednorazowy, na dziesięć minut, z aktualną informacją o danych; klucz i kod nie leżą w bazie jawnie (821.889104ms)
+✔ bieg zapisuje się raz: powtórka, utracona odpowiedź, drugi telefon i plik dają jeden trening (416.246405ms)
+✔ zamknięta lista pól: ślad trasy, właściciel, zła strefa i ruch równy zero odrzucają całość (544.7268ms)
+✔ NR02-02: trening z jutra nie wchodzi do salda, a telefon poznaje powód (479.517498ms)
+✔ NR02-02 w bramce: trening z jutra odrzuca sam zapis, niezależnie od adaptera (14.213168ms)
+✔ NR02-01: jeden plan tego dnia i bieg z telefonu to wykonany plan, a przy dwóch planach wybiera osoba (534.746819ms)
+✔ podobny bieg z ręki: pytanie, żadnego podwójnego liczenia, obie odpowiedzi działają i są ostateczne dla ponowień (952.809694ms)
+✔ wycofanie przed wysłaniem, po wysłaniu i po decyzji: spóźniona wysyłka nie wskrzesza (389.45061ms)
+✔ korekta i ukrycie w One wygrywają z ponowioną wysyłką (521.407407ms)
+✔ inne konto: bieg Oli nie trafi do Ewy, odłączony telefon nie wchodzi, utrata roli wstrzymuje (508.073318ms)
+✔ usunięte konto zabiera telefony i biegi, a kopia danych nie zawiera klucza (539.612796ms)
+✔ po restarcie serwera połączenie, numer wycofanego i decyzja zostają (579.076194ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6586.622424

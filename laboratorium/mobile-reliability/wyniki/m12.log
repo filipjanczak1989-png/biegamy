@@ -1,0 +1,18 @@
+✔ paczka bez kodu maszynowego: brak architektur, schemat v2, odcisk certyfikatu (4.843811ms)
+✔ paczka z kodem maszynowym i dwoma schematami (0.653769ms)
+✔ plik, który nie jest paczką, i paczka bez podpisu (1.015805ms)
+✔ uszkodzony blok podpisu nie wywraca odczytu (0.461187ms)
+✔ bez dowodów ustalenia są „nieznane”, nie zgadnięte (1.065741ms)
+✔ telefon z Androidem 11 i paczka dla API 28: wymagania spełnione; API 26: nie (0.316068ms)
+✔ kod maszynowy tylko dla innej architektury jest przyczyną potwierdzoną (0.312533ms)
+✔ inny podpis wcześniejszej wersji w telefonie: potwierdzone; ten sam albo brak aplikacji: wykluczone (0.421937ms)
+✔ wynik próby: przerwana po czasie, odrzucona z kodem, udana (1.044529ms)
+✔ suma, miejsce i połączenie (0.547137ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.116406

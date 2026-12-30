@@ -1,0 +1,45 @@
+✔ H1 · Półmaraton. Zachowaj GPS i osobny nominał bez korekty. (13.045243ms)
+✔ H2 · Półmaraton. Zachowaj GPS i osobny nominał bez korekty. (0.671464ms)
+✔ H3 · Półmaraton. Zachowaj GPS i osobny nominał bez korekty. (0.614048ms)
+✔ H4 · Półmaraton. Zachowaj GPS i osobny nominał bez korekty. (0.493566ms)
+✔ M1 · Maraton. Pomiar niezależny od nominału. (0.515749ms)
+✔ M2 · Maraton. Pomiar niezależny od nominału. (0.527387ms)
+✔ M3 · Maraton. Pomiar niezależny od nominału. (0.658806ms)
+✔ M4 · Maraton. Pomiar niezależny od nominału. (0.364291ms)
+✔ T1 · Ręczny trening uliczny nie jest automatycznie zawodami. (0.694349ms)
+✔ T2 · Szybszy trening na bieżni. (0.659507ms)
+✔ T3 · Wolniejsze zawody uliczne od organizatora. (0.51626ms)
+✔ T4 · World. Źródło i środowisko wirtualne. (0.379293ms)
+✔ T5 · Start treningowy. Nie gub intencji. (0.225972ms)
+✔ T6 · Ręcznie przepisany oficjalny czas zawodów, bez poświadczenia organizatora. (0.957357ms)
+✔ S1 · DNF z częściowym dystansem. (0.514017ms)
+✔ S2 · DNS bez wykonania. (0.404201ms)
+✔ S3 · DNS z dystansem wykonanym. (0.580758ms)
+✔ S4 · DNF z czasem ukończenia. (0.091899ms)
+✔ S5 · Ruch dłuższy od całości. (0.069645ms)
+✔ Z1 · Ten sam bieg z OCR, zegarka i FIT. Nie sumować trzech czasów ani dystansów. (0.508639ms)
+✔ Z2 · Różnica 1 m pomiędzy FIT i zegarkiem. (0.223057ms)
+✔ Z3 · Po jawnym wyborze pliku zachowaj także dowód z zegarka. (0.795052ms)
+✔ Z4 · Niezatwierdzony OCR nie może trafić do silnika. (0.169446ms)
+✔ Z5 · Wspólna nazwa sesji dwóch zawodników. (0.08588ms)
+✔ Z6 · Niespójne środowiska tej samej sesji. (0.207154ms)
+✔ O1 · Stadion. 4 × 400 m po 79,99 s i trzy przerwy po 45 s. (0.719888ms)
+✔ O2 · Suma przekracza całość o 0,01 s. (0.098959ms)
+✔ D1 · Nowszy wynik przed importem historycznym. (0.250949ms)
+✔ D2 · Starszy szybszy wynik importowany później. (0.322548ms)
+✔ N1 · Nieznany teren bez GPS nie oznacza bieżni. (0.220163ms)
+✔ rozdzielczość i przeniesienie ułamków bez błędów binarnych (0.728291ms)
+✔ źródła nie rozstrzygają same o zawodach. Nie przyjmuj korekty ani cudzej decyzji jako ponowienia (1.888484ms)
+✔ OCR rozdziela trzy czasy, nie udaje organizatora i pomija etykiety okrążeń (2.471175ms)
+✔ przejście od pomiaru zegarka i ręcznego formularza do pakietu ze znaną rozdzielczością (1.550153ms)
+✔ odczyt zachowania istniejącego silnika bez zmiany reguł. Oddzielne grupy i data wykonania (1.427136ms)
+✔ źródło z dziennika, a nie z edytowalnej nazwy. Teren i rodzaj to osobne decyzje (0.50937ms)
+✔ osobne aktywności, pomiar z fragmentu i pomiar całości nie łączą się przez podobieństwo (0.431642ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.220646

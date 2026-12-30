@@ -1,0 +1,25 @@
+FIT 21096 21096000 571247 21096 5712
+GPX 21096 21094000 571247 21094 5712
+TCX 21096 21096000 571247 21096 5712
+FIT 21097 21097000 571247 21097 5712
+GPX 21097 21095000 571247 21095 5712
+TCX 21097 21097000 571247 21097 5712
+FIT 21097.5 21097500 571247 21098 5712
+GPX 21097.5 21096000 571247 21096 5712
+TCX 21097.5 21097500 571247 21098 5712
+FIT 21098 21098000 571247 21098 5712
+GPX 21098 21096000 571247 21096 5712
+TCX 21098 21098000 571247 21098 5712
+✔ Półmaraton 21096 m, setne przed projekcją do dziennika (481.922806ms)
+✔ Półmaraton 21097 m, setne przed projekcją do dziennika (403.726864ms)
+✔ Półmaraton 21097.5 m, setne przed projekcją do dziennika (321.85976ms)
+✔ Półmaraton 21098 m, setne przed projekcją do dziennika (314.292725ms)
+✔ OCR rozdziela dystans nominalny i zmierzony oraz setne od 00 do 99 (4.079815ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1626.842104

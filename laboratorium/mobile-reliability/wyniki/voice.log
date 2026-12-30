@@ -1,0 +1,43 @@
+✔ „8,2 km” → „osiem kilometrów i dwieście metrów” (26.509054ms)
+✔ „5:30/km” → „pięć minut i trzydzieści sekund na kilometr” (3.472779ms)
+✔ „6 × 800 m” → „sześć razy osiemset metrów” (0.361196ms)
+✔ „14:30” → „czternasta trzydzieści” (1.404113ms)
+✔ „10 km” → „dziesięć kilometrów” (0.319353ms)
+✔ „1 km” → „jeden kilometr” (3.227579ms)
+✔ „2 km” → „dwa kilometry” (0.203307ms)
+✔ „5 km” → „pięć kilometrów” (0.234475ms)
+✔ „22 km” → „dwadzieścia dwa kilometry” (0.368928ms)
+✔ „21,1 km” → „dwadzieścia jeden kilometrów i sto metrów” (0.397261ms)
+✔ „0,5 km” → „pół kilometra” (0.499175ms)
+✔ „12,5 km” → „dwanaście i pół kilometra” (0.213482ms)
+✔ „7,3 km” → „siedem kilometrów i trzysta metrów” (0.265572ms)
+✔ „400 m” → „czterysta metrów” (0.199491ms)
+✔ „4:05/km” → „cztery minuty i pięć sekund na kilometr” (0.305512ms)
+✔ „6:00/km” → „sześć minut na kilometr” (0.14579ms)
+✔ „Po 1 km zwolnij.” → „Po kilometrze zwolnij.” (0.177298ms)
+✔ „Start 30.12 o 14:30.” → „Start trzydziestego grudnia o czternastej trzydzieści.” (1.03189ms)
+✔ „3 biegi” → „trzy biegi” (0.413555ms)
+✔ „17 biegów” → „siedemnaście biegów” (0.296368ms)
+✔ „102 dni” → „sto dwa dni” (0.113352ms)
+✔ nigdzie nie pada „przecinek”, „dwukropek”, „ukośnik” ani cyfra (24.08165ms)
+✔ każdy tekst Voice Pack PL po wypełnieniu slotów daje mowę bez cyfr i skrótów (262.965547ms)
+✔ odpowiedzi rozmowy mają mowę dla każdej frazy, a w biegu fraza mieści się w limicie (107.934998ms)
+✔ bank ma co najmniej 300 tekstów w 15 wymaganych kategoriach, każda z zapasem wariantów (1.757356ms)
+✔ identyfikatory i teksty są niepowtarzalne, krótkie, bez cyfr i bez znaków do czytania (1.577614ms)
+✔ bank da się rozszerzać do tysiąca bez zmiany identyfikatorów: numeracja ma miejsce w każdej grupie (1.126883ms)
+✔ teksty o zbyt wolnym tempie nie każą przyspieszać, a teksty bezpieczeństwa nie żartują i nie diagnozują (0.688711ms)
+✔ manifest zgadza się z bankiem i nie zawiera żadnego nagrania (95.398248ms)
+✔ priorytety: bezpieczeństwo przerywa, komunikat stanu czeka, tempo i motywacja przepadają (4.304005ms)
+✔ cisza: tryb cichy przepuszcza tylko bezpieczeństwo i stan, brak zatwierdzonego celu wycisza tempo (3.006014ms)
+✔ uwaga o tempie powtarzana bez skutku pada coraz rzadziej (5.730963ms)
+✔ humor tylko na życzenie: przy osobowości rzeczowej i ciepłej warianty żartobliwe nie padają (200.208833ms)
+✔ dyrygent zna zdarzenia kontraktu Native Run (0.640578ms)
+✔ odtwarzanie: nagranie z paczki, potem pamięć urządzenia, potem lokalna synteza, na końcu sam tekst. Nigdy chmura (2.237873ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 579.340719

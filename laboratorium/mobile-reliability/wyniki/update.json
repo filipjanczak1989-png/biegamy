@@ -1,0 +1,85 @@
+[
+  {
+    "nazwa": "wersja 3 instaluje się",
+    "ok": true
+  },
+  {
+    "nazwa": "paczka do instalacji nie daje się debugować",
+    "ok": true
+  },
+  {
+    "nazwa": "pierwszy trening jest na liście",
+    "ok": true,
+    "szczegol": "0,15"
+  },
+  {
+    "nazwa": "drugi trening przerwany w pół, pliki na dysku",
+    "ok": true,
+    "szczegol": "6 plików"
+  },
+  {
+    "nazwa": "obcy podpis: telefon odmawia",
+    "ok": true
+  },
+  {
+    "nazwa": "następna wersja z tym samym podpisem wchodzi bez odinstalowania",
+    "ok": true
+  },
+  {
+    "nazwa": "wszystkie pliki treningów są bajt w bajt te same",
+    "ok": true
+  },
+  {
+    "nazwa": "starsza wersja nie zastąpi nowszej",
+    "ok": true
+  },
+  {
+    "nazwa": "po aktualizacji przerwany trening czeka na decyzję",
+    "ok": true
+  },
+  {
+    "nazwa": "po aktualizacji oba treningi czytają się, pierwszy ma ten sam dystans",
+    "ok": true,
+    "szczegol": "0,09 i 0,15"
+  },
+  {
+    "nazwa": "kopia zapisana i odczytana z powrotem",
+    "ok": true,
+    "szczegol": "Kopia zapisana Treningów w kopii: 2.&#10;&#10;Przenieś ją poza telefon i zapamiętaj hasło."
+  },
+  {
+    "nazwa": "złe hasło niczego nie oddaje",
+    "ok": true
+  },
+  {
+    "nazwa": "kopia na komputerze: dwa całe dzienniki",
+    "ok": true
+  },
+  {
+    "nazwa": "w pliku kopii nie widać trasy",
+    "ok": true
+  },
+  {
+    "nazwa": "po odinstalowaniu telefon nie ma treningów",
+    "ok": true
+  },
+  {
+    "nazwa": "po przywróceniu są oba treningi z tymi samymi dystansami",
+    "ok": true,
+    "szczegol": "0,09 i 0,15"
+  },
+  {
+    "nazwa": "plik podsumowania: One go przyjmuje, trasy w nim nie ma",
+    "ok": true,
+    "szczegol": "{\"sesja\":\"b0c64ea0-2cbf-4c58-9a7a-a64201a2b6cf\",\"utc\":1798603751802,\"strefa\":\"Etc/UTC\",\"rodzaj\":\"Spacer\",\"metry\":159,\"szacowaneM\":0,\"czas\":54,\"aktywny\":54,\"ruch\":53,\"przerw\":0,\"przerwyS\":0,\"jakosc\":\"pełna\",\"aplikacja\":\"0.3-lab\"}"
+  },
+  {
+    "nazwa": "usunięty trening nie wraca z kopii",
+    "ok": true,
+    "szczegol": "Przywrócone treningi: 0.&#10;Były już w telefonie: 1.&#10;Usunięte wcześniej, więc nie wróciły: 1."
+  },
+  {
+    "nazwa": "w logach aplikacji nie ma współrzędnych, hasła ani identyfikatorów",
+    "ok": true
+  }
+]

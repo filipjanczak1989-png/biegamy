@@ -1,0 +1,18 @@
+{
+  "profile":"M12-low-lab",
+  "physical":false,
+  "androidApi":33,
+  "avdRamMiB":2048,
+  "virtualCores":2,
+  "resolution":[720,1600],
+  "network":"airplane",
+  "gps":true,
+  "preflight":"synthetic-only",
+  "screenOffSeconds":1800,
+  "jvmHeapMiB":96,
+  "fileLimitBytes":8192,
+  "maxLossMs":5000,
+  "maxClockDriftMs":2000,
+  "maxCourseErrorPercent":3,
+  "reportGapOverMs":15000
+}

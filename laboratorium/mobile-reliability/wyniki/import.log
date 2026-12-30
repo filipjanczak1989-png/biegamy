@@ -1,0 +1,28 @@
+prosta czysto { n: 10, mae: 0, max: 0 } { n: 10, mae: 0, max: 0 }
+prosta szum { n: 30, mae: 360.24, max: 1609.23 } { n: 30, mae: 21.4, max: 82.06 }
+kolo czysto { n: 10, mae: 0.46, max: 0.88 } { n: 10, mae: 0.46, max: 0.88 }
+kolo szum { n: 30, mae: 359.97, max: 1635.09 } { n: 30, mae: 22.27, max: 78.85 }
+nawroty czysto { n: 10, mae: 0.08, max: 0.08 } { n: 10, mae: 0.08, max: 0.08 }
+nawroty szum { n: 30, mae: 369.39, max: 1635.44 } { n: 30, mae: 102.54, max: 197.98 }
+postoj czysto { n: 10, mae: 0, max: 0 } { n: 10, mae: 0, max: 0 }
+postoj szum { n: 30, mae: 842.4, max: 2624.09 } { n: 30, mae: 239.36, max: 510.47 }
+luka czysto { n: 10, mae: 0, max: 0 } { n: 10, mae: 0, max: 0 }
+luka szum { n: 30, mae: 326.52, max: 1444.52 } { n: 30, mae: 19.89, max: 71.89 }
+doFit [ 1200, 460, 400, 2, 'bieg', 1791010800000 ] ucięty odrzucony krótki odrzucony
+zdublowany lap [ 1200, 460, 400, 3, 'bieg', 1791010800000 ]
+doGpx [ 1200.000424003481, 460, 400, 0, 'bieg', 1791010800000 ] ucięty odrzucony krótki odrzucony
+zdublowany lap [ 1200.000424003481, 460, 400, 0, 'bieg', 1791010800000 ]
+doTcx [ 1200, 460, 399, 2, 'bieg', 1791010800000 ] ucięty odrzucony krótki odrzucony
+zdublowany lap [ 1200, 460, 399, 3, 'bieg', 1791010800000 ]
+FIT multisport [ 1200, 460, 400, 2, 'bieg', 1791010800000 ] [ 299.78, 60, 60, 1, 'rower', 1791011400000 ]
+FIT bez GPS [ 539.63, 180, 180, 1, 'bieg', 1791010800000 ]
+Intervals {} [ 7315, 2700, 2580, 'bieg', 1792890900000, 'Europe/Warsaw' ]
+Intervals { moving_time: 0 } [ 7315, 2700, null, 'bieg', 1792890900000, 'Europe/Warsaw' ]
+Intervals { moving_time: 2900 } [ 7315, 2900, 2900, 'bieg', 1792890900000, 'Europe/Warsaw' ]
+Intervals { distance: -5 } [ 0, 2700, 2580, 'bieg', 1792890900000, 'Europe/Warsaw' ]
+Intervals { start_date: 'bad' } [ 7315, 2700, 2580, 'bieg', 1792887300000, 'Europe/Warsaw' ]
+Intervals { id: '' } null
+manual { metry: 7500, czas: 2475, tempo: 330, wyliczone: 'czas' }
+FIT bieżnia [ 540, 180, 180, 1, 'bieg', 1791010800000 ] true
+Kontrola dystansu urządzenia doFit 1200 1200
+Kontrola dystansu urządzenia doTcx 1200 1200

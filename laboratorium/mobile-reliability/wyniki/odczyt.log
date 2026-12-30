@@ -1,0 +1,14 @@
+✔ odrębne czasy, liczby polskie, średnia i maksimum (7.357407ms)
+✔ mile, godziny, osobna etykieta, data angielska i czas 12 h (1.359775ms)
+✔ bez zgadywania daty, tempa, jednostki, dystansu okrążenia i separatorów (3.137991ms)
+✔ sprzeczności oraz niemożliwe wartości (1.300906ms)
+✔ jeden trening z kilku zdjęć, duplikat, konflikt (0.573396ms)
+✔ nominał zawodów nie zastępuje dystansu zmierzonego i nie wywołuje fałszywego konfliktu (0.225711ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.975942

@@ -1,0 +1,18 @@
+OK  szyfrowany zapis: ten sam dziennik co jawny, a w pliku nie widać ani współrzędnych, ani planu, ani właściciela
+OK  ucięcie szyfrowanego pliku w każdym bajcie: zostaje poprawny początek, wznowienie dopisuje dalej
+OK  zmieniony bajt, przestawione, powtórzone, wyjęte i przeniesione z innej sesji wpisy są uszkodzeniem, plik zostaje nietknięty
+    2457 KB, 49 ms zamiast 41 ms na tym komputerze
+OK  trzy godziny biegu: szyfrowany zapis czyta się najwyżej kilka razy wolniej niż jawny
+OK  obcy telefon albo utracony klucz: jawny brak klucza, nie uszkodzenie, i plik zostaje
+OK  jednorazówki się nie powtarzają, a dwa takie same biegi dają różne pliki
+OK  przywracanie z kopii: brakujący wraca, usunięty nie wraca, lepszy zapis z telefonu zostaje, nieczytelny i krótszy są zastępowane
+OK  magazyn: przerwany start bez jednego wpisu znika, a trening z zapisem nigdy
+OK  kopia zapasowa: wraca bajt w bajt, złe hasło, ucięcie w każdym miejscu i zamiana rekordów są odrzucane
+OK  podsumowanie: bez końca nie powstaje, brak pomiaru to null, a na liście pól nie ma trasy
+OK  połączenie: zły kod odmawia, klucz nie leży w pliku jawnie, rozłączenie działa bez sieci
+OK  wysyłka, utracona odpowiedź i ponowienie: jeden trening, coraz dłuższe odstępy, potwierdzenie tylko właściwą odpowiedzią
+OK  decyzje: podobny bieg czeka na One i sam się rozstrzyga, inna treść, zła data, inne konto i nowe liczby zatrzymują
+OK  wycofanie: przed wysłaniem kończy się w telefonie, po utraconej odpowiedzi trwa do skutku, a ponowna wysyłka jest niemożliwa
+OK  odłączony telefon, brak roli i starsze One: nic nie ginie, próby wracają
+OK  adres: tylko https, bez ścieżki, haseł i zapytań; w laboratorium ten komputer
+16/16

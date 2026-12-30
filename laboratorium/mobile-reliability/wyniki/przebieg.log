@@ -1,0 +1,25 @@
+✔ Ten sam bieg z FIT, GPX i TCX ma te same liczby, a plik mówi, skąd jest dystans (218.940015ms)
+✔ Czas ruchu bez postoju: stoper z zegarka i stanie w miejscu bez zatrzymania (84.244718ms)
+✔ Brak pomiaru to brak liczby: bez tętna, bez GPS, bieżnia, plik bez strefy czasowej (40.504711ms)
+✔ Pusty, urwany, podmieniony i niebezpieczny plik kończą się zdaniem, a nie awarią (2.067309ms)
+✔ Skok GPS zostaje opisany i nie robi rekordu (48.250191ms)
+✔ Kilometry sumują się do całości, a ostatni jest oznaczony jako niepełny (33.9898ms)
+✔ Najlepszy odcinek leży tam, gdzie był najszybszy bieg, z postojem w środku liczonym jako czas (39.106424ms)
+✔ Przewyższenie bez szumu wysokości, nachylenie z odcinka (21.870458ms)
+✔ Rower i bieg w jednym pliku to dwie części, każda ze swoim dystansem (42.800646ms)
+✔ TRIMP i strefy na przykładzie policzonym ręcznie (6.772974ms)
+✔ Interwały: ten sam podział z kroków zegarka, z okrążeń i z samego tempa (190.834648ms)
+✔ Równy bieg i bieg z narastającym tempem to nie interwały (200.978627ms)
+✔ Odpowiedzi na sześć pytań wynikają z liczb, a hipoteza stoi osobno (139.800431ms)
+✔ Plan obok wykonania tylko przy zgodnej liczbie powtórzeń (27.045018ms)
+✔ Porównanie fragmentów i dwunastogodzinny plik w rozsądnym czasie (1243.407418ms)
+✔ Analiza przebiegu niczego nie wysyła i nie zapisuje (1.868243ms)
+✔ Profil samej trasy z GPX: długość, podejścia odcinkami, brak wysokości to nie zero (3.681613ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2488.375821
