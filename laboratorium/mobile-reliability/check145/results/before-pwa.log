@@ -1,0 +1,10 @@
+BUILD 65bf4e3e3309e6ba68e909195a30f262e6966ba7 1.4.3
+BUILD e770292384c13fb8a69a72b2d4702ec649bf8480 1.4.4
+OK  A 1.4.3 65bf4e3e: dwa profile, dwa wpisy
+OK  B 1.4.4 e7702923 sekwencja 21: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+OK  A po powrocie 1.4.3 65bf4e3e sekwencja 22: oba telefony po aktualizacji, dawne i nowe wpisy, bez ponownej instalacji
+OK  po zamknięciu i otwarciu przeglądarki ten sam numer i te same dane
+WESZŁY PRZY PONOWNYM LOGOWANIU ['Filip e7702923', 'Kasia e7702923']
+STRONA BEZ INTERNETU Z NOWEGO WYDANIA PO OTWARCIU NR [1, 1]
+PYTANIA PRZY AKTUALIZACJI 0 []
+WYDANIA {"A": ["1.4.3", "65bf4e3e", 20, false], "B": ["1.4.4", "e7702923", 21, false], "A po powrocie": ["1.4.3", "65bf4e3e", 22, true]}

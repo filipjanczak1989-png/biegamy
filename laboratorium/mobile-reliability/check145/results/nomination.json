@@ -1,0 +1,16 @@
+{
+  "registers": {
+    "codex/native-run-integration": {
+      "commit": "aace587452219a90210901046e71927d7e5f50da",
+      "candidate": "67ac501016b0b6adc14a75a888d15707eaa6a471",
+      "version": "1.4.0"
+    },
+    "codex/claudius-master-integration": {
+      "commit": "d1b98c9f1bd17f5d1c2e18cb0ed9e45cf9751600",
+      "candidate": "67ac501016b0b6adc14a75a888d15707eaa6a471",
+      "version": "1.4.0"
+    }
+  },
+  "release": null,
+  "nominated": null
+}
