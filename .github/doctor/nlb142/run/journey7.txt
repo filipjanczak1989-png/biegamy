@@ -1,0 +1,22 @@
+8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+Jedzenie Dodaj posiłek
+Powrót przed Dziennik żywieniowy
+Dziennik żywieniowy Pokaż dzień
+Powrót przed Porównywarka
+Porównywarka Zapisz wybór
+Powrót przed Dziennik treningów
+Dziennik treningów Dodaj bieg ręcznie
+Powrót przed Starty
+Starty Plan startu
+Powrót przed Wiadomości
+Wiadomości Rozmowa ·
+Powrót przed Sprzęt
+Sprzęt Dodaj buty albo inny sprzęt
+Rodzaje ['Buty', 'Rower', 'Trenażer', 'Bieżnia', 'Zegarek', 'Pas tętna', 'Czujnik', 'Inny']
+Zapis sprzętu
+Powrót przed Kalendarz
+Kalendarz Poprzedni tydzień
+Powrót przed Sprzęt
+Sprzęt Dodaj buty albo inny sprzęt
+Sprzęt Dodaj buty albo inny sprzęt
+Archiwum → kalendarz → przywrócenie → F5 → sprzęt zachowany

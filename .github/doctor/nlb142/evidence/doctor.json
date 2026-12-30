@@ -1,0 +1,73 @@
+{
+  "product": "8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7",
+  "registryAtProduct": "67ac501016b0b6adc14a75a888d15707eaa6a471",
+  "tools": "c2aec84ce35286b3c87c0c752433c67bb36a4362",
+  "status": "BLOCK",
+  "steps": {
+    "history9": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 4.63
+    },
+    "coverage6": {
+      "status": "BLOCK",
+      "exit": 0,
+      "seconds": 0.3
+    },
+    "people7": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 4.13
+    },
+    "years6": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 6.0
+    },
+    "race7": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 0.88
+    },
+    "equipment7": {
+      "status": "BLOCK",
+      "exit": 1,
+      "seconds": 1.28
+    },
+    "order4": {
+      "status": "BLOCK",
+      "exit": 1,
+      "seconds": 15.73
+    },
+    "trust8": {
+      "status": "BLOCK",
+      "exit": 1,
+      "seconds": 47.3
+    },
+    "return7": {
+      "status": "BLOCK",
+      "exit": 1,
+      "seconds": 55.39
+    },
+    "journey7": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 22.33
+    },
+    "scan6": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 20.33
+    },
+    "calc133": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 1.18
+    },
+    "legacy9": {
+      "status": "PASS",
+      "exit": 0,
+      "seconds": 0.91
+    }
+  }
+}

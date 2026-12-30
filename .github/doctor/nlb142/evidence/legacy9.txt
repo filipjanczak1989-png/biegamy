@@ -1,0 +1,4 @@
+51cdcf41e515ffefafd384bf5efecb4c2ace77b0 156.0.8078.79
+400 m 1:40 4:10/km 1 interwałów · 0.40 km 0.40
+1 km 5:10 5:10/km 2 interwałów · 1.40 km 0.40
+po usunięciu 1 interwałów · 1.00 km 0.40

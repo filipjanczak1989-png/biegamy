@@ -1,0 +1,17 @@
+8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+previousWeek 2026-12-14 4257 4257
+thisWeek 2026-12-21 10000 10000
+today 2026-12-22 5000 5000
+yesterday 2026-12-21 5000 5000
+5 km manual 1450 dziennik 1450
+✔ Historia biegowa One i niezależny zegar Warszawy (661.092008ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 664.69836
+(node:17121) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

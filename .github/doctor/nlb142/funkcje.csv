@@ -1,0 +1,269 @@
+﻿ID;Czynność / ślad źródłowy;Pierwsze;Ocena;Zakres dowodu One 1.4.2;Dowód;Proponowany właściciel;TOP;Priorytet;Warunek
+R01;zawodnik.html:2870, zrzut do ocr-training-screen;kod;wyłącznie laboratoryjnie;PNG, anulowanie, ponowny OCR i jeden zapis 7315 m.;scan6;A3;;;
+R02;kalendarz.html:3957 odczyt zdjęcia treningu;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;A3;;;
+R03;zawodnik.html:3256 dystans i czas;kod;działa lepiej w One;5 km w 24:59. Stare 4:60, One 5:00. Izolowane formularze.;calc133;K3;;;
+R04;zawodnik.html:3300 dystans i tempo;kod;zachowana w całości;5 km po 4:30 daje 22:30 w obu kontrolkach.;calc133;K3;;;
+R05;zawodnik.html:2008,3097,3133 ręczne odcinki i suma;kod;działa częściowo;Pierwsze sumuje odcinki, ale pole dystansu zostaje na 0,40 po dodaniu 1 km. One zachowuje odcinki OCR. Brak porównania pełnej ręcznej edycji.;legacy9 scan6;K3;;;
+R06;zawodnik.html:1995,9531 luźny start;kod;wyłącznie laboratoryjnie;Start treningowy i link w kontrakcie. Odrzucony URL z parametrami wskazany jako niezapisany.;sport gaps;K3;;;
+R07;zawodnik.html:9520 tętno z ręki;kod;działa częściowo;Podział starszego wpisu sygnalizuje pominięcie pola. Nie potwierdzono ponownego pozyskania danych.;gaps coverage6;K1 + A2;;;
+R08;zawodnik.html:9521 suma podejść;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+R09;zawodnik.html:9522 kcal treningu;kod;działa częściowo;Podział starszego wpisu sygnalizuje pominięcie pola. Nie potwierdzono ponownego pozyskania danych.;gaps coverage6;K1 + A2;;;
+R10;zawodnik.html:9524 odnośnik Strava;kod;wyłącznie laboratoryjnie;Start treningowy i link w kontrakcie. Odrzucony URL z parametrami wskazany jako niezapisany.;sport gaps;K1 + A2;;;
+R11;zawodnik.html:2069,9514 obrazy i filmy treningu;kod;działa częściowo;Podział starszego wpisu sygnalizuje pominięcie pola. Nie potwierdzono ponownego pozyskania danych.;gaps coverage6;K1 + A2;;;
+R12;zawodnik.html:9525 feel wraz z zapisem;kod;działa częściowo;Zgody na odczucia i odpowiedzi. Dawne wartości poza migracją.;suite coverage6;A2;;;
+R13;zawodnik.html:9523 uwaga i odpowiedź trenera;kod;działa częściowo;Zgody na odczucia i odpowiedzi. Dawne wartości poza migracją.;suite coverage6;K3;;;
+R14;zawodnik.html:4865 i kalendarz.html:3206 prognoza na siedem dni;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;A2;;;
+R15;training_logs.logged_at, dzień i możliwa godzina zapisu zamiast startu;kod;wyłącznie laboratoryjnie;Start znany tylko z dnia, konflikt z ręcznym wpisem, wcześniejsze błędne przesunięcie godziny.;sport suite;P1 K1;;;
+R16;zawodnik.html:8754 wykres splits, trening ręczny i importowany;kod;działa częściowo;Pierwsze sumuje odcinki, ale pole dystansu zostaje na 0,40 po dodaniu 1 km. One zachowuje odcinki OCR. Brak porównania pełnej ręcznej edycji.;legacy9 scan6;K1;;;
+R17;kalendarz.html przypisanie wykonania do planu;kod;wyłącznie laboratoryjnie;Rozliczanie planu, rower i siła, postój na granicy roku. Kontrola logiki.;suite;K1;;;
+T01;kalendarz.html:1430 tydzień, typ, km, czas i opis;kod;działa częściowo;Transfer tygodnia i ochrona wersji. Brak pełnego odbioru warsztatu.;access suite;K3;;;
+T02;trenerskie coach_workout_templates;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+T03;coach_week_templates i coach_week_template_workouts;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+T04;approve-training-plan, korekta planu przed publikacją;kod;działa częściowo;Transfer tygodnia i ochrona wersji. Brak pełnego odbioru warsztatu.;access suite;K3;;;
+T05;kalendarz.html:1290–1348 powiązanie ćwiczenia;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+T06;js/plan-prosby.mjs:67 otwarty wniosek;kod;działa częściowo;Ograniczenie ciągłości. plan_prosby — otwarte prośby zamyka trener w starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+T07;js/plan-zmiany.mjs ustalenie kto przełożył;kod;działa częściowo;Ograniczenie ciągłości. plan_zmiany — wcześniejsze wersje planu. Przechodzi wersja obowiązująca. Bieżąca obsługa poza oceną.;coverage6;K3;;;
+T08;trener.html:7468 prywatne tagi i uwagi;kod;działa częściowo;Ograniczenie ciągłości. coach_athlete_notes — prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+T09;trener.html tp-screens-input oraz tp-coach-note;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+T10;zawodnik.html komunikacja po treningu;kod;wyłącznie laboratoryjnie;Ocena i odpowiedź przy GPX i FIT, wycofanie zgody i przywrócenie.;sport;K3;;;
+T11;ankieta.html, wellness, injuries;kod;działa częściowo;Wyłączenie urazów i ankiety z migracji do czasu zgody.;coverage6;K1;;;
+T12;profil.html:2283 moderator usuwa wpis;kod;wyłącznie laboratoryjnie;Zgłoszenie i moderacja, cofnięcie przydziału, kontrola wersji.;extra;K1;;;
+T13;zgloszenia i komentarze_zgloszenia;kod;wyłącznie laboratoryjnie;Zgłoszenie i moderacja, cofnięcie przydziału, kontrola wersji.;extra;K1;;;
+T14;supabase/functions/storage-zajetosc-raport oraz wpisy-zdjecia-sprzatanie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+T15;js/usun-dane.js i zgody;kod;wyłącznie laboratoryjnie;Usunięcie konta i ponowny import bez wskrzeszenia.;access;P0 K1;;;
+T16;profil.html linki Strava, Instagram, Garmin, Facebook i miasto;kod;działa częściowo;Dane kontaktowe lub preferencje raportów poza paczką. Nie wysyłano korespondencji.;scope.json;K1;;;
+T17;profil.html publiczność HR i tras;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+T18;profil.html awatar, galeria i okładka;kod;działa częściowo;Paczka zdjęć i awatary z potwierdzeniem. Bez odbioru okładki.;suite access;K1;;;
+T19;trener.html specjalizacja, zdjęcie i bio;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+T20;js/mfa.mjs, login.html;kod;wyłącznie laboratoryjnie;Drugi składnik dla ról z cudzymi danymi. Bez zewnętrznego dostawcy.;access;K1;;;
+T21;js/okienko.js pamięć rozmów;kod;działa częściowo;okienko_pamiec i okienko_v2_rozmowa zostają w pierwszym systemie.;scope.json;K2;;;
+S01;races.html:304,917 filtr województwa, miesiąca i wyszukiwanie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+S02;races.html:561,565 organizator i regulamin;kod;działa częściowo;Ograniczenie ciągłości. races.url_regulamin — pole techniczne. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+S03;supabase/functions/race-image zdjęcia wydarzenia;kod;działa częściowo;Ograniczenie ciągłości. races.cover_url — grafika starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;A2;;;
+S04;race_signups rejestracja i cel;kod;działa częściowo;Przyszłe starty, osobne cele w dwóch miastach, wycofanie.;access suite;K3;;;
+S05;js/wynik-zgloszony.mjs:135 porównanie oficjalnego wyniku;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+S06;js/moje-wyniki.mjs:44–53 podpowiedź po nazwie i roczniku z listą odrzuconych;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+S07;prs.html i athletes cztery rekordy z latami;kod;działa częściowo;Rekordy, prognoza lub brak podstaw i CTL/ATL/TSB w One. Stare próby predykcji. Bez pełnego porównania modeli.;extra old;K3;;;
+S08;js/spolecznosc-nowa.mjs relacja, obserwowanie i blokada;kod;działa częściowo;Blokada i publikacja z wersją, reakcja, cofnięcie i stary kursor. Bez pełnego odbioru komentarzy.;suite extra;K1;;;
+S09;profil.html:2283 i wpisy_komentarze;kod;działa częściowo;Blokada i publikacja z wersją, reakcja, cofnięcie i stary kursor. Bez pełnego odbioru komentarzy.;suite extra;K1;;;
+S10;log_comments i log_reactions pod treningiem;kod;działa częściowo;Blokada i publikacja z wersją, reakcja, cofnięcie i stary kursor. Bez pełnego odbioru komentarzy.;suite extra;K1;;;
+S11;messages i peer_messages prywatna korespondencja;kod;działa częściowo;Tekst, zdjęcia i blokada rozmowy. Opis dawnej głosówki nie potwierdza odtworzenia.;access extra;K1;;;
+S12;trener.html:3649,5374 i zawodnik.html:11289 GIF i pliki;kod;działa częściowo;Tekst, zdjęcia i blokada rozmowy. Opis dawnej głosówki nie potwierdza odtworzenia.;access extra;K1;;;
+S13;supabase/functions/send-push telefon;kod;wyłącznie laboratoryjnie;Odbiorca zastępczy działa, w konfiguracji Beta wysyłka wyłączona.;extra;K1;;;
+S14;morning-brief-cron pora porannego komunikatu;kod;działa częściowo;Ograniczenie ciągłości. athletes.morning_push_hour — ustawienie starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+S15;trener.html:993,5741 raport za okres;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+S16;trener.html:6153 wysyłka raportu e-mailem;kod;działa częściowo;Dane kontaktowe lub preferencje raportów poza paczką. Nie wysyłano korespondencji.;scope.json;K1;;;
+S17;miesiac-cron i harmonogram tygodniowy;kod;działa częściowo;Dane kontaktowe lub preferencje raportów poza paczką. Nie wysyłano korespondencji.;scope.json;K1;;;
+S18;wyzwania.html:85 pojedynek;kod;działa częściowo;Zgody i limity pojedynku, decyzja i remis. Nie potwierdzono każdego wyzwania grupowego.;extra suite;K3;;;
+S19;radio.html:196,366,448,533,752 słuchanie, lajki, top, komentarz i playlista;kod;działa częściowo;Ograniczenie ciągłości. radio_playlists — radio działa dalej w starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;D;;;
+S20;gra.html:15,882,1502 Wyzwanie dnia, wynik i ranking;kod;działa częściowo;Ograniczenie ciągłości. game_scores — gra działa dalej w starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;D;;;
+S21;zawodnik.html:9535 warm-up mentalny po grze;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+S22;konkursy i konkurs_zgloszenia;kod;działa częściowo;Konkurs i zgłoszenia do zamknięcia w starym systemie.;scope.json;K1;;;
+S23;js/akcja.mjs i akcja-licznik, rzeczywiste km;kod;regresja;Znane nadwyżki i niedobory historycznej akcji. Szczegóły VI-01–04.;trust.json;P0 K1 + Dyrektor;;;
+S24;js/wyniki-biegu.mjs zamrożony wynik;kod;działa częściowo;Archiwum i kontrola regulaminu. Nie przenosi to automatycznie zgody rankingowej.;extra;K1;;;
+S25;js/firmy-panel.mjs i firma-zgloszenie;kod;działa częściowo;Ograniczenie ciągłości. akcja_firmy — firmy wspierające. Pokazuje je strona akcji. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+S26;js/cegielki-konto.js, js/ulica.mjs;kod;działa częściowo;Ograniczenie ciągłości. akcja_cegielki — podziękowania z imienia dla osób, które wpłaciły. Pokazuje je strona akcji. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+S27;odznaki.html nagrody z datą;kod;działa częściowo;144 identyfikatory i reguły, archiwum. Bez oględzin wszystkich grafik w przeglądarce.;suite extra old;K1;;;
+N01;nutrition.html:628,3349 skan kodu kamerą;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;A2;;;
+N02;nutrition.html:3384 EAN przez food-search-off;kod;działa częściowo;Stary lookupBarcode z odpowiedzią syntetyczną. Wyszukanie EAN w lokalnym zbiorze One nie zwraca pozycji. Bez sprzętu i zewnętrznej usługi.;food;K3;;;
+N03;nutrition.html:4441–4446 równoległe OFF i USDA;kod;działa częściowo;Po nazwie Agrest 44 kcal/100 g z lokalnej biblioteki USDA. Brak dowodu równoległego OFF.;food suite;K3;;;
+N04;nutrition.html:4895 food-recognize;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K2;;;
+N05;nutrition.html:2518 generate-recipe z dostępnych składników;kod;nieweryfikowalna;One udostępnia przepisy biblioteki, nie potwierdzono generowania według składników.;coverage6 suite;K2;;;
+N06;nutrition.html:1969–1989 moderator publikujący przepisy;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+N07;nutrition.html:2639 ulubione;kod;działa częściowo;Ograniczenie ciągłości. przepisy_ulubione — przepisy działają dalej w starej aplikacji. Bieżąca obsługa poza oceną.;coverage6;K3;;;
+N08;nutrition.html:1491,1602 profil i dziennik;kod;działa częściowo;Zapis i korekta posiłku, daty i restart. Dawne posiłki nie są przenoszone.;suite journey7;K1;;;
+N09;nutrition.html:750 mikroelementy;kod;działa częściowo;Brak pomiaru różny od zera. Nie sprawdzono wszystkich mikroelementów.;suite;K3;;;
+N10;nutrition.html dziennik dnia;kod;działa częściowo;Zapis i korekta posiłku, daty i restart. Dawne posiłki nie są przenoszone.;suite journey7;K3;;;
+N11;supabase/functions/food-micronutrients uzupełnianie danych;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+U01;intervals-oauth i intervals-status;kod;wyłącznie laboratoryjnie;Intervals w laboratorium. Powiązanie, źródło, powiadomienia i ponowne pobranie.;sport;K1;;;
+U02;intervals-sync i intervals-activity-detail;kod;wyłącznie laboratoryjnie;Intervals w laboratorium. Powiązanie, źródło, powiadomienia i ponowne pobranie.;sport;P1 K1;;;
+U03;intervals-webhook odświeżenie bez otwierania aplikacji;kod;wyłącznie laboratoryjnie;Intervals w laboratorium. Powiązanie, źródło, powiadomienia i ponowne pobranie.;sport;AL;;;
+U04;intervals-push przekazanie planu;kod;wyłącznie laboratoryjnie;Wysłanie, awaria, rozłączenie i zdjęcie planu z zegarka na porcie testowym.;suite;K3;;;
+U05;intervals-odlacz oraz uprawnienia;kod;wyłącznie laboratoryjnie;Wysłanie, awaria, rozłączenie i zdjęcie planu z zegarka na porcie testowym.;suite;K1;;;
+U06;strava_activities i athletes.strava_connected_at;kod;działa częściowo;Wariant prywatnej migracji Strava. Bez autoryzacji żywego konta.;access;P0 K1;;;
+U07;js/zrodlo-zegarka.mjs identyfikacja źródła;kod;wyłącznie laboratoryjnie;Intervals w laboratorium. Powiązanie, źródło, powiadomienia i ponowne pobranie.;sport;P1 K1;;;
+U08;integracja z zegarkiem w starym systemie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;AL;;;
+U09;przywrócenie po przełączeniu;?;działa częściowo;Powrót danych oraz kontrpróba lokalnego przełączenia po błędzie Caddy.;suite access recheck;P1 K1;;;
+S28;zawodnik.html:4108–4135 i sb.js:4805 zapisują miejscowość i klucz imprezy;kod;działa częściowo;Przyszłe starty, osobne cele w dwóch miastach, wycofanie.;access suite;K1;;;
+S29;akcja_bieg_uczestnicy informacja o regulaminie i zgodzie rankingowej;kod;działa częściowo;Archiwum i kontrola regulaminu. Nie przenosi to automatycznie zgody rankingowej.;extra;K1;;;
+S30;wyzwania.html zaproszenie i przyjęcie;kod;działa częściowo;Zgody i limity pojedynku, decyzja i remis. Nie potwierdzono każdego wyzwania grupowego.;extra suite;K1;;;
+S31;compare.html:273 porównanie zawodników;kod;wyłącznie laboratoryjnie;Zgoda wzajemna, znajomi i wspólne kategorie.;suite;K1;;;
+CN1;trener.html:7464 Start;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+CN2;trener.html:7464 prywatny tag Cel;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+CN3;trener.html:7464 prywatny tag Kontuzja;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+CN4;trener.html:7464 prywatny tag Samopoczucie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+CN5;trener.html:7464 prywatny tag Życie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+CN6;trener.html:7464 prywatny tag Strategia;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+CN7;trener.html:7676–7681,7970–7998 lista 20, najpierw aktywne, termin zdarzenia, zamknięcie i ponowne otwarcie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1 i K3;;;
+CN8;prywatne coach_athlete_notes poza migracją;kod;działa częściowo;Ograniczenie ciągłości. coach_athlete_notes — prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+CM1;trener.html:5407–5451 i zawodnik.html:4408–4418,13211–13276 nagranie obu stron, format zależy od urządzenia, odczyt z prywatnego magazynu;kod;działa częściowo;Tekst, zdjęcia i blokada rozmowy. Opis dawnej głosówki nie potwierdza odtworzenia.;access extra;A2 i K1;;;
+CM2;trener.html:5454–5476,6592 wiele zdjęć, osobne ścieżki, GIF :5374;kod;działa częściowo;Tekst, zdjęcia i blokada rozmowy. Opis dawnej głosówki nie potwierdza odtworzenia.;access extra;A2 i K1;;;
+CP1;trener.html:2578–2604 ruchome okna 7/30/90 od chwili odczytu;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+CP2;trener.html:2578 najlepsze tempo = minimum z 30 dni, średnie arytmetyczne po wpisach mających tempo. Filtr biegania jest przy km, nie przy tej liście;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+CP3;trener.html:1171–1207 raporty 1/7/30 z datą końca. zawodnik.html:5251 oraz compare.html dotyczą znajomych. Dwóch niezależnych dowolnych okien A/B nie potwierdzono;?;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;D i K3;;;
+CG1;trener.html:3863,4238–4306 zaznacz wszystkich, rozesłanie tygodnia i powiadomienia;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+CG2;trener.html:3212,5144 przegląd aktywności i zbliżających się startów;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+W01;kalendarz.html tydzień;kod;wyłącznie laboratoryjnie;Kalendarz 1 KALENDARZ / pon., 28 grudnia – niedz., 3 stycznia / pon., 28 grudnia / wt., 29 grudnia | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W02;js/dzis-nowy.mjs 9 lista ostatnich;kod;wyłącznie laboratoryjnie;Dziennik treningów 1 DZIENNIK TRENINGÓW / wt., 29 grudnia 2026 / pon., 28 grudnia 2026 / niedz., 27 grudnia 2026 | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W03;races.html lista imprez;kod;wyłącznie laboratoryjnie;Starty 1 STARTY / Moje cele startowe / Zimowa dycha nad jeziorem / Półmaraton wiosenny | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W04;js/forma-zakladka.mjs obciążenie i km;kod;wyłącznie laboratoryjnie;Forma i analiza 1 FORMA I ANALIZA / Forma / Obciążenie tydzień po tygodniu / Realizacja planu | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W05;profil.html życiówki;kod;wyłącznie laboratoryjnie;Profil sportowy 1 PROFIL SPORTOWY / O mnie / Z dziennika / Rekordy | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W06;compare.html:273 wybór do porównania;kod;wyłącznie laboratoryjnie;Porównywarka 1 PORÓWNYWARKA / Co pokazuję znajomym / Znajomi do porównania | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W07;odznaki.html gablota;kod;wyłącznie laboratoryjnie;Odznaki 1 ODZNAKI / MOJA GABLOTA / PIERWSZY POJEDYNEK / Historia przyznań · 52 | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W08;nutrition.html cel posiłku;kod;wyłącznie laboratoryjnie;Jedzenie 1 JEDZENIE / Trening siłowy · Dzień lekki / Posiłki · środa, 30 grudnia / Archiwum posiłków | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W09;zawodnik.html rozmowa z trenerem;kod;wyłącznie laboratoryjnie;Wiadomości 1 WIADOMOŚCI / Zawodnicy / Trener / Sport i społeczność | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W10;zawodnik.html plan i wykonanie tygodnia;kod;wyłącznie laboratoryjnie;Historia 1 HISTORIA / Kalendarz biegów / Realizacja biegów / Wszystkie biegi w planie | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W11;js/okienko.js asystent;kod;wyłącznie laboratoryjnie;Wiesław 1 WIESŁAW / Wiesław podpowiada | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W12;js/dzis-nowy.mjs 65 licznik wykonania;kod;wyłącznie laboratoryjnie;Plan i wykonanie 1 PLAN I WYKONANIE / pon., 28 grudnia – niedz., 3 stycznia / pon., 28 grudnia / wt., 29 grudnia | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W13;js/zrodlo-zegarka.mjs identyfikacja urządzenia, osobna ewidencja sprzętu ?;?;wyłącznie laboratoryjnie;Sprzęt 1 SPRZĘT | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W14;nutrition.html:1491 posiłki;kod;wyłącznie laboratoryjnie;Dziennik żywieniowy 1 DZIENNIK ŻYWIENIOWY / śr., 30 grudnia / Nawodnienie / Jadłospis | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W15;zawodnik.html:1704 cel startowy, osobny cel objętości ?;?;wyłącznie laboratoryjnie;Cele 1 CELE / Tydzień od 28 grudnia 2026 / Miesiąc od 1 grudnia 2026 / Rok 2026 | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W16;wyzwania.html:85 rywalizacja;kod;wyłącznie laboratoryjnie;Wyzwania 1 WYZWANIA / Poziom 13 · 600 XP / Gablotka wypraw · tylko World / Ten tydzień | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W17;js/dzis-nowy.mjs:49 zgłoszenie bólu;kod;wyłącznie laboratoryjnie;Ból i dyskomfort 1 BÓL I DYSKOMFORT | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W18;zawodnik.html:1479 push, osobna skrzynka ?;?;wyłącznie laboratoryjnie;Wejście do powiadomień. Licznik i pierwsza strona dla 10, 100, 1000 odpowiedzi.;mobile133 sport;A2;;;
+W19;zawodnik.html:1144 wzmacnianie;kod;wyłącznie laboratoryjnie;Siła 1 SIŁA / Zestawy / Wykonane | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+W20;zawodnik.html:1738 generator planu;kod;wyłącznie laboratoryjnie;Generator planu 1 GENERATOR PLANU | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje | MÓJ TYDZIEŃ / TRENING SIŁOWY / Twój dziennik biegów / Poznaj kolejne funkcje • Tylko nawigacja. W = wejście, F5, próba offline.;mobile133;A2;;;
+D01;js/dzis-nowy.mjs:1253 plan widoczny na karcie;kod;wyłącznie laboratoryjnie;Otwórz trening ['Plan i wykonanie', 'śr., 30 grudnia · dziś', 'Trening'] F5 ['Plan i wykonanie', 'śr., 30 grudnia · dziś', 'Trening'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;A2;;;
+D02;js/forma-zakladka.mjs obciążenie;kod;wyłącznie laboratoryjnie;Forma i analiza ['Forma i analiza', 'Analiza', 'Forma'] F5 ['Forma i analiza', 'Analiza', 'Forma'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;A2;;;
+D03;zawodnik.html:2579 jutro;kod;wyłącznie laboratoryjnie;re.compile('^Jutro') ['Plan i wykonanie', 'czw., 31 grudnia', 'Trening'] F5 ['Plan i wykonanie', 'czw., 31 grudnia', 'Trening'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;A2;;;
+D04;js/dzis-nowy.mjs:9 ostatni trening;kod;wyłącznie laboratoryjnie;re.compile('^Ostatni bieg', re.IGNORECASE) ['Dziennik treningów', 'Historia', 'wt., 29 grudnia 2026'] F5 ['Dziennik treningów', 'Historia', 'wt., 29 grudnia 2026'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;A2;;;
+D05;js/miasto.mjs ulice;kod;wyłącznie laboratoryjnie;Miasto Dobra ['Miasto Dobra', 'Miasto Dobra', 'ULICA ŚWIETLIKÓW'] F5 ['Miasto Dobra', 'Miasto Dobra', 'ULICA ŚWIETLIKÓW'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;A2;;;
+D06;js/okienko.js pytanie;kod;wyłącznie laboratoryjnie;Wiesław ['Wiesław', 'Wiesław'] F5 ['Wiesław', 'Wiesław'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;K2 + K1;;;
+D07;js/spolecznosc-nowa.mjs znajomi;kod;wyłącznie laboratoryjnie;Społeczność ['Społeczność', 'Aktualności', 'Treningi znajomych'] F5 ['Społeczność', 'Aktualności', 'Treningi znajomych'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;A2;;;
+D08;profil.html profil;kod;wyłącznie laboratoryjnie;Ja ['Ja', 'Ja'] F5 ['Ja', 'Ja'] • Tylko nawigacja. W = wejście, F5, próba offline.;day133;A2;;;
+D09;js/dzis-nowy.mjs:46 Zaloguj wynik;kod;regresja;F5 zamyka pusty formularz w 3/3 ścieżkach. Brak dowodu utraty wpisanych danych.;return7;A2;11;P2;Po F5 formularz zostaje otwarty albo aplikacja wyjaśnia powrót.
+E01;js/riegel.js predykcja z wyniku i wykładnika;kod;działa częściowo;Rekordy, prognoza lub brak podstaw i CTL/ATL/TSB w One. Stare próby predykcji. Bez pełnego porównania modeli.;extra old;K3;;;
+E02;js/forma-zakladka.mjs CTL ATL TSB;kod;działa częściowo;Rekordy, prognoza lub brak podstaw i CTL/ATL/TSB w One. Stare próby predykcji. Bez pełnego porównania modeli.;extra old;K3;;;
+E03;js/dzis-nowy.mjs 65 większa z liczb wykonanych lub wpisów;kod;działa częściowo;Kalendarz odróżnia wykonanie i pozaplanowy bieg. Bez potwierdzenia tożsamości starej miary.;sport suite;K3;;;
+E04;js/dzis-nowy.mjs 55 wczoraj nie zrobiłem i cofnięcie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;A2;;;
+E05;js/plan-zmiany.mjs przekładanie;kod;działa częściowo;Transfer tygodnia i ochrona wersji. Brak pełnego odbioru warsztatu.;access suite;K3;;;
+E06;kalendarz.html powtórzenia w planie;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K3;;;
+E07;js/dzis-offline.js migawka Dziś po awarii sieci;kod;działa częściowo;Zamiast dawnego ekranu Dziś strona awaryjna i opcjonalny lokalny plan. Bez testu instalacji na urządzeniu.;access;A3;;;
+E08;js/dzis-offline.js bez zapisu z migawki;kod;działa częściowo;Zamiast dawnego ekranu Dziś strona awaryjna i opcjonalny lokalny plan. Bez testu instalacji na urządzeniu.;access;A3;;;
+E09;privacy.html:286 przenoszenie danych, stary zakres CSV ?;?;działa częściowo;Eksport własnej tożsamości i wiadomości, izolacja od cudzych pól.;access extra;K1;;;
+E10;js/usun-dane.js żądanie usunięcia;kod;wyłącznie laboratoryjnie;Usunięcie konta i ponowny import bez wskrzeszenia.;access;K1;;;
+E11;js/mfa.mjs drugi składnik;kod;wyłącznie laboratoryjnie;Drugi składnik dla ról z cudzymi danymi. Bez zewnętrznego dostawcy.;access;K1;;;
+E12;js/akcja.mjs limity dzienne;kod;wyłącznie laboratoryjnie;Limit, wykluczenie World i zamknięta akcja Mikołajki. 219330 m po powtórzeniu.;extra counters6;P2 K1;;;
+E13;js/sezon.mjs zmiana dekoracji ulic z datą;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+E14;miasto-druzyny.html Ulica Szkolna;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+E15;gra-cegielki.html gra Cegiełki;kod;działa częściowo;gra_konto, gra_rundy i gra_wyniki poza migracją.;scope.json;D;;;
+E16;wieza.html:1420 Wieża;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;D;;;
+E17;js/wiedza-panel.mjs kolejka trenera i poprawianie odpowiedzi;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K2;;;
+E18;js/brief-dnia.js raz na dzień trenera;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K2;;;
+E19;js/czeslaw-oddech.mjs stanowisko z prowadzeniem oddechu;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K2;;;
+E20;js/wyszukiwarka-wynikow.js wyszukiwanie wyniku;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;K1;;;
+E21;js/dzis-nowy.mjs:13 zachęta do oceny zegarka do 48 h;kod;nieweryfikowalna;Poprzedni zakres bez pełnej kontrpróby na 1.4.2.;MACIERZ7.md;A2;;;
+E22;js/zrodlo-zegarka.mjs źródła zegarka;kod;wyłącznie laboratoryjnie;Intervals w laboratorium. Powiązanie, źródło, powiadomienia i ponowne pobranie.;sport;K1;;;
+E23;zawodnik.html:1704 powiązanie celu i zapisu;kod;działa częściowo;Wynik zawodów w podsumowaniach obu ról. Brak pełnego odbioru zapisu na imprezę.;sport;K1;;;
+E24;js/odznaki-katalog.js kolekcja;kod;działa częściowo;144 identyfikatory i reguły, archiwum. Bez oględzin wszystkich grafik w przeglądarce.;suite extra old;K1;;;
+E25;js/trasa-svg.mjs przebieg trasy;kod;działa częściowo;Ograniczenie ciągłości. trasy — ślad GPS zdradza miejsce zamieszkania. One tras nie zapisuje. Bieżąca obsługa poza oceną.;coverage6;K1;;;
+E26;zawodnik.html:9524 dotychczasowy link;kod;wyłącznie laboratoryjnie;Start treningowy i link w kontrakcie. Odrzucony URL z parametrami wskazany jako niezapisany.;sport gaps;K1;;;
+E27;training_logs.details zegarek, odtworzenie czasu ruchu ?;?;działa częściowo;Czas ruchu w podziale i rachunku. Dawne szczegóły z zegarka nie mają pełnego pokrycia.;sport gaps coverage6;K1;;;
+E28;zawodnik.html:2008 odcinki, dawny szkic ?;?;działa częściowo;Adapter przywraca trzy odcinki i tempo po zamknięciu karty. Dawny test statyczny X03 nie rozpoznaje adaptera. Bez E2E całego formularza.;draft gaps;A3;;;
+Z01;Dodanie butów i parametrów;?;wyłącznie laboratoryjnie;Zapis sprzętu, archiwum, kalendarz, przywrócenie i F5.;journey7;A2;;;
+Z02;Odłożenie butów do archiwum;?;wyłącznie laboratoryjnie;Zapis sprzętu, archiwum, kalendarz, przywrócenie i F5.;journey7;A2;;;
+Z03;Przywrócenie sprzętu;?;wyłącznie laboratoryjnie;Zapis sprzętu, archiwum, kalendarz, przywrócenie i F5.;journey7;A2;;;
+Z04;Stadion bez nabijania bieżni;?;regresja;Stadion dopisuje 4257 m domyślnej bieżni. Jawny wybór butów daje zero.;equipment7;K1 / sprzęt;9;P1;Bez wyboru urządzenia stadion daje bieżni 0 m.
+Z05;Ulica bez nabijania trenażera;?;regresja;Ulica dopisuje 40000 m trenażerowi. Jawny wybór roweru daje zero.;equipment7;K1 / sprzęt;10;P1;Bez wyboru urządzenia ulica daje trenażerowi 0 m.
+Z06;Wyłączenie bieżni z prognozy i rekordu;?;wyłącznie laboratoryjnie;Bieżnia wyłączona z rekordu i prognozy.;sport;K3;;;
+Z07;Wykonanie planu kolarskiego i siłowego po obu stronach;?;wyłącznie laboratoryjnie;Rozliczanie planu, rower i siła, postój na granicy roku. Kontrola logiki.;suite;K3;;;
+Z08;Rozdzielenie ruchu od postoju;?;wyłącznie laboratoryjnie;Rozliczanie planu, rower i siła, postój na granicy roku. Kontrola logiki.;suite;K3;;;
+Z09;Dwa wysiłki w powtórzonej godzinie;?;wyłącznie laboratoryjnie;Dwa wysiłki przy zmianie czasu i poniedziałek po północy, jawna zmiana dnia.;suite;K1;;;
+Z10;Zegarek i FIT przy równoległym powiadomieniu;?;działa częściowo;Powiadomienia Intervals i import FIT z dwóch urządzeń. Bez łącznej próby kolizji.;sport;K1;;;
+Z11;GPX w pierwszym tygodniu po przejściu;?;działa częściowo;Import GPX po restarcie nie dubluje treningu. Bez próby w tygodniu przejścia.;sport;K1;;;
+Z12;TCX i osiągnięcia po imporcie;?;wyłącznie laboratoryjnie;Próba Heritage po TCX, OCR i odcinkach.;scan6;K1;;;
+Z13;Anulowanie i ponowienie OCR;?;wyłącznie laboratoryjnie;PNG, anulowanie, ponowny OCR i jeden zapis 7315 m.;scan6;A3;;;
+Z14;Odtworzenie odcinków po zamknięciu karty;?;działa częściowo;Adapter przywraca trzy odcinki i tempo po zamknięciu karty. Dawny test statyczny X03 nie rozpoznaje adaptera. Bez E2E całego formularza.;draft gaps;A3;;;
+Z15;Przeniesienie 1800 aktywności dwa razy;?;wyłącznie laboratoryjnie;1800 identyfikatorów dwukrotnie. 372 pozycje wyłącznie w historii.;years6;K1;;;
+Z16;Podział na osoby i okresy po powtórzeniu;?;wyłącznie laboratoryjnie;Cztery osoby, cztery lata, korekta, rozkłady okresów, kontrola zamiany właścicieli.;history9 people7;K1;;;
+Z17;Północ poniedziałkowa po imporcie;?;wyłącznie laboratoryjnie;Dwa wysiłki przy zmianie czasu i poniedziałek po północy, jawna zmiana dnia.;suite;K1;;;
+Z18;Dwa biegi o tych samych parametrach;?;wyłącznie laboratoryjnie;RC2-06. Poranne i wieczorne 5 km wchodzą osobno. Powtórzenie odrzucone.;sport;K1;;;
+Z19;Wycofanie powtórki zawodnika w liczniku;?;regresja;Historyczna akcja. Po zmianie decyzji, wycofaniu i korekcie saldo wymaga uzgodnienia.;trust.json;K1;;;
+Z20;Rozliczenie trzech kopii w starej akcji;?;regresja;Historyczna akcja. Po zmianie decyzji, wycofaniu i korekcie saldo wymaga uzgodnienia.;trust.json;K1;;;
+Z21;Wycofanie jednego źródła po korekcie;?;regresja;Historyczna akcja. Po zmianie decyzji, wycofaniu i korekcie saldo wymaga uzgodnienia.;trust.json;K1;;;
+Z22;Limit dzienny wspólny dla spaceru i biegu;?;wyłącznie laboratoryjnie;Limit, wykluczenie World i zamknięta akcja Mikołajki. 219330 m po powtórzeniu.;extra counters6;K1;;;
+Z23;Ochrona zamkniętego licznika;?;wyłącznie laboratoryjnie;Limit, wykluczenie World i zamknięta akcja Mikołajki. 219330 m po powtórzeniu.;extra counters6;K1;;;
+Z24;Utrwalenie wkładu po skasowaniu konta;?;wyłącznie laboratoryjnie;Ulica Fabianka. Osiem wariantów usunięcia, w tym po utracie roli.;deletion4;K1;;;
+Z25;Odznaka po korekcie i ponownym starcie;?;wyłącznie laboratoryjnie;Gablota po restarcie i zmianie konta, ocena po korekcie.;suite extra;K1;;;
+Z26;Zgodność katalogu medalowego;?;działa częściowo;144 identyfikatory i reguły, archiwum. Bez oględzin wszystkich grafik w przeglądarce.;suite extra old;K1;;;
+Z27;Gablota po zmianie konta i restarcie;?;wyłącznie laboratoryjnie;Gablota po restarcie i zmianie konta, ocena po korekcie.;suite extra;K1;;;
+Z28;Widoczność wyniku z zawodów u trenera;?;działa częściowo;Wynik zawodów w podsumowaniach obu ról. Brak pełnego odbioru zapisu na imprezę.;sport;K3;;;
+Z29;Wycofanie przyszłego zapisu z listy startów;?;wyłącznie laboratoryjnie;Wycofany przyszły start znika przy dogrywce.;suite;K1;;;
+Z30;Ochrona zdjęcia rozmowy przed osobą trzecią;?;wyłącznie laboratoryjnie;Osoba trzecia nie otrzymuje zdjęcia, kontrola okresu zgody.;extra;K1;;;
+Z31;Cofnięcie planu bez nadpisania konfliktu;?;działa częściowo;Konflikt wersji obu kart i ochrona zmienionych jednostek. Bez pełnego cofnięcia.;sport;K1;;;
+Z32;Powrót do tygodnia z porównywarki;?;wyłącznie laboratoryjnie;Powrót do tygodnia z porównywarki i wejście w dziennik.;journey7;A2;;;
+Z33;Usunięcie przyszłego planu z zegarka po odłączeniu;?;wyłącznie laboratoryjnie;Wysłanie, awaria, rozłączenie i zdjęcie planu z zegarka na porcie testowym.;suite;K1;;;
+Z34;Dostęp do zdjęć po wygaśnięciu zgody trenerskiej;?;wyłącznie laboratoryjnie;Osoba trzecia nie otrzymuje zdjęcia, kontrola okresu zgody.;extra;K1;;;
+Z35;Korekta, DNF i przywrócenie wyniku 10 km;?;wyłącznie laboratoryjnie;2710 → 2650 → DNF → 2700 s, trzy podsumowania.;race7;K3;;;
+VI-01;Rozliczyć jeden bieg z trzech źródeł;Dla Fabianka;regresja;Po wyborze 4257 m w One i 12771 m w akcji. Zostaw nie uzgadnia sum.;trust.json;K1;1;P0;Po decyzji operatora suma 4257 lub jawny wyjątek w księdze.
+VI-02;Odwrócić decyzję po wyłączeniu kopii;Dla Fabianka;regresja;Trzy odrębne wpisy po decyzji, akcja ma o 8514 m mniej.;trust.json;K1;2;P0;Odwrócenie wymusza ponowne rozliczenie albo blokuje zamknięcie.
+VI-03;Rozliczyć metr w raporcie operatora;Dla Fabianka;działa częściowo;Raport 8514 m poprawiony. SQL nadal wyświetla 8,51 km.;trust.json;K1;8;P1;SQL zwraca też 8514 m przed formatowaniem.
+VI-04;Usunąć wpis u źródła;Dla Fabianka;regresja;Akcja 0 m, One 4257 m po ponowieniu. Potrzebny konflikt.;trust.json;K1;5;P1;Brak w źródle ma jawny stan i decyzję osoby.
+M5;Skorygować dystans o pojedyncze metry;Dla Fabianka;regresja;5021 m wraca jako 5020 m.;trust.json;K1;6;P1;5021 m wraca jako 5021 m.
+W5;Wycofać i przywrócić skorygowany wpis;Dla Fabianka;regresja;Podczas wycofania 0 wobec 5020 m. Po przywróceniu nadal brak metra.;trust.json;K1;3;P0;Wycofany wkład wyjaśniony i rozliczony po wznowieniu.
+D5;Skorygować datę w źródle;Dla Fabianka;regresja;4257 m po obu stronach, różne okresy w 8/11 obserwacji.;trust.json;K1;4;P1;Prawidłowy dzień we wszystkich okresach lub oznaczony konflikt.
+O9;Zachować źródło przy zmianie kolejności;kontrola One;działa częściowo;W 4/6 dogrywek inne źródło niż w paczce, 4257 m w 12/12.;order4;K1;7;P1;Stały identyfikator albo widoczne uzasadnienie wyboru źródła.
+A01;Odświeżyć sparowanie telefonu;kontrola One;wyłącznie laboratoryjnie;Kod jednorazowy i utrata roli. Bez telefonu fizycznego.;extra;K1;;;
+A02;Ponowić bieg z telefonu;kontrola One;wyłącznie laboratoryjnie;Drugi telefon i plik, jedno wykonanie.;extra;K1;;;
+A03;Odrzucić przyszły bieg;kontrola One;wyłącznie laboratoryjnie;NR02-02 na dwóch poziomach.;extra;K1;;;
+A04;Dopasować plan do telefonu;kontrola One;wyłącznie laboratoryjnie;NR02-01 automatycznie lub jawny wybór.;extra;K1;;;
+A05;Zachować prywatność trasy;kontrola One;wyłącznie laboratoryjnie;Dodatkowe punkty odrzucane.;extra;K1;;;
+A06;Wygasić uprawnienia operatora;kontrola One;wyłącznie laboratoryjnie;Zmiana roli unieważnia sesję.;access;K1;;;
+A07;Odmówić odtworzenia cofniętej zgody;kontrola One;wyłącznie laboratoryjnie;Starsza kopia powtarza cofnięcie.;access;K1;;;
+A08;Odzyskać przerwany import;kontrola One;wyłącznie laboratoryjnie;Ponowienie na tych samych kontach.;access;K1;;;
+A09;Przenieść wiadomość po cofnięciu;kontrola One;wyłącznie laboratoryjnie;Opis zastępuje treść cofniętej wiadomości.;access;K1;;;
+A10;Odczytać licznik po 30 nowszych wiadomościach;kontrola One;wyłącznie laboratoryjnie;Odświeżenie i restart.;extra;K1;;;
+A11;Zarządzać zdjęciem po odwołaniu moderatora;kontrola One;wyłącznie laboratoryjnie;Odmowa starej decyzji.;extra;K1;;;
+A12;Przejrzeć kronikę;kontrola One;wyłącznie laboratoryjnie;Strony historii i archiwum z zachowaniem kolejności.;access extra;K1;;;
+A13;Zestawić dzień, tydzień i rekord;kontrola One;wyłącznie laboratoryjnie;Wzorzec i dziennik, m.in. 4257 i 10000 m.;compare8;K1;;;
+A14;Odróżnić drużynę i wpłatę;kontrola One;wyłącznie laboratoryjnie;Miasto, źródła i brak automatycznego potwierdzenia wpłaty.;extra;K1;;;
+A15;Wstrzymać udział w Ulicy;kontrola One;wyłącznie laboratoryjnie;Wznowienie nie mnoży kilometrów.;suite;K1;;;
+A16;Oddzielić zapis wirtualny;kontrola One;wyłącznie laboratoryjnie;Kilometry World poza zbiórką.;extra;K1;;;
+A17;Rozdzielić historię zależnie od zgody;kontrola One;wyłącznie laboratoryjnie;49 oczekujących bez publikacji w dzienniku.;history9;K1;;;
+A18;Przywrócić kopię po zmianie dystansu;kontrola One;wyłącznie laboratoryjnie;Kopia po korekcie i niezależna przed korektą.;history9;K1;;;
+A19;Odwołać dostęp do zdrowia;kontrola One;wyłącznie laboratoryjnie;Oddzielne zakresy tętna, ocen i żywienia.;suite;K1;;;
+A20;Wykryć podmianę osoby w raporcie;kontrola One;wyłącznie laboratoryjnie;Podmienione okresy wykryte mimo poprawnych sum.;people7;K1;;;
+H01;Migracja · Odczytać poufną notatkę sprzed przejścia;trener.html:7644;brak;coach_athlete_notes — prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych;coverage6;K1 + K3;;;
+H02;Migracja · Dokończyć oczekujący wniosek o zmianę;js/plan-prosby.mjs:67;brak;plan_prosby — otwarte prośby zamyka trener w starej aplikacji;coverage6;K1 + K3;23;P1;Jedna odpowiedź zmienia plan raz albo osoba dostaje instrukcję dokończenia w starym systemie.
+H03;Migracja · Sprawdzić kto przesunął jednostkę;js/plan-zmiany.mjs:274;brak;plan_zmiany — wcześniejsze wersje planu. Przechodzi wersja obowiązująca;coverage6;K1 + K3;22;P1;Historia zawiera autora, stan przed i po oraz cofnięcie.
+H04;Migracja · Odczytać odpowiedź trenera przy biegu;trener.html:3593;brak;training_logs.coach_comment — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K3;18;P1;Po zgodzie odpowiedź wraca do właściwego wykonania. Odmowa chroni tekst.
+H05;Migracja · Odtworzyć samopoczucie po treningu;zawodnik.html:9525;brak;training_logs.feel — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K3;12;P1;Zachowane wartości i braki. Brak nie staje się średnim samopoczuciem.
+H06;Migracja · Sprawdzić tętno starego biegu;zawodnik.html:9520;brak;training_logs.heart_rate — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K1;13;P1;Po zgodzie zgodne bpm. Cofnięcie blokuje panel trenera, sesje i eksport trenera.
+H07;Migracja · Otworzyć własny załącznik treningu;zawodnik.html:11029;brak;training_logs.attachment_url — prywatny plik osoby: zostaje u źródła do osobnej decyzji;coverage6;K1 + K1;19;P1;Osobny wybór właściciela, zgodny plik i odmowa odczytu po cofnięciu.
+H08;Migracja · Odnaleźć historię kontuzji;sb.js:2729;brak;injuries — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K1;14;P1;Odtworzyć daty po odrębnej zgodzie. Domyślna odmowa poza kontem.
+H09;Migracja · Wrócić do ankiety startowej;ankieta.html:1280;brak;athlete_intake_forms — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K3;24;P1;Właściwa wersja ankiety i zgody. Nowy trener bez automatycznego dostępu.
+H10;Migracja · Porównać wcześniejszą regenerację;sb.js:6086;brak;wellness — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K3;15;P1;Daty i skale zgodne po zgodzie, bez uzupełniania luk.
+H11;Migracja · Otworzyć posiłki z kalendarza;kalendarz.html:1647;brak;nutrition_meals — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K3;16;P1;Dzień, porcje i suma kcal zgodne po ponowieniu. Bez kopii przy odmowie.
+H12;Migracja · Zachować ustawienia diety;nutrition.html:1602;brak;nutrition_profiles — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K3;17;P1;Po zatwierdzeniu zachowane jednostki i cele. Brak samoczynnego uruchomienia zaleceń.
+H13;Migracja · Odczytać historyczny raport;raporty.html:620;brak;ai_reports — raporty modelu oparte także na zdrowiu: osoba może pobrać swoje przed zamknięciem starej bazy;coverage6;K1 + K1;25;P1;Oryginalny okres i treść w chronionym archiwum, bez ponownego generowania.
+H14;Migracja · Odtworzyć firmę uczestniczącą w akcji;trener.html:8970;brak;akcja_firmy — firmy wspierające. Pokazuje je strona akcji;coverage6;K1 + K1;;;
+H15;Migracja · Zweryfikować wydatek energetyczny biegu;zawodnik.html:9522;brak;training_logs.calories — dane o zdrowiu: czekają na osobną zgodę osoby;coverage6;K1 + K3;26;P2;Po zgodzie kcal odróżnialne od szacunku, brak pozostaje pusty.
+H16;Migracja · Zachować godzinę porannego komunikatu;zawodnik.html:9790;brak;athletes.morning_push_hour — ustawienie starej aplikacji;coverage6;K1 + K1;;;
+H17;Migracja · Powrócić do ulubionego przepisu;nutrition.html:2639;brak;przepisy_ulubione — przepisy działają dalej w starej aplikacji;coverage6;K1 + K3;27;P2;Lista per konto po restarcie i ponownym imporcie, bez duplikatów.
+H18;Migracja · Odszukać wcześniejszy przepis;nutrition.html:2697;brak;recipes — przepisy działają dalej w starej aplikacji;coverage6;K1 + K3;28;P2;Zgodne porcje i składniki, zachowane autorstwo oraz prawa publikacji.
+H19;Migracja · Otworzyć własną playlistę;radio.html:533;brak;radio_playlists — radio działa dalej w starej aplikacji;coverage6;K1 + K1;;;
+H20;Migracja · Odczytać wynik dawnej gry;gra.html:1502;brak;game_scores — gra działa dalej w starej aplikacji;coverage6;K1 + K1;;;
+H21;Migracja · Odczytać trasę zapisaną przy dawnym biegu;sb.js:4231;brak;trasy — ślad GPS zdradza miejsce zamieszkania. One tras nie zapisuje;coverage6;K1 + K1;20;P1;Oddzielna zgoda i odbiór prywatnego śladu albo bezpieczny odczyt u źródła. Trasa nie może stać się publiczna.
+H22;Migracja · Porównać historyczne międzyczasy bez ponownego łączenia zegarka;zawodnik.html:8754;brak;training_logs.splits — One pobierze to ponownie z zegarka;coverage6;K1 + K3;21;P1;Dla odłączonego urządzenia sprawdzić kolejność, etapy i dystanse. Jeśli zapis zostaje tylko w details, sprawdzić odrębnie odzyskanie tego pola.
+H23;Migracja · Sprawdzić dawną kadencję zawodnika;trener.html:3565;brak;training_logs.cadence — One pobierze to ponownie z zegarka;coverage6;K1 + K3;;;
+H24;Migracja · Odróżnić przeczytane raporty treningowe od nowych;trener.html:3416;brak;training_logs.read_by_coach — pole techniczne;coverage6;K1 + K3;;;
+H25;Migracja · Zachować odpowiedź obrazkową trenera;trener.html:3590;brak;training_logs.coach_gif — grafika starej aplikacji;coverage6;K1 + K3;;;
+H26;Migracja · Otworzyć regulamin dawnego startu z profilu;profil.html:3750;brak;races.url_regulamin — pole techniczne;coverage6;K1 + K3;29;P1;Poprawny bezpieczny adres przy właściwym starcie. Brak adresu nie kieruje do innej imprezy.
+H27;Migracja · Rozpoznać imprezę po dotychczasowej okładce;js/kalendarz-lista.mjs:105;brak;races.cover_url — grafika starej aplikacji;coverage6;K1 + K3;;;
+H28;Migracja · Zachować preferencję raportów e-mail;zawodnik.html:9872;brak;athletes.email_reports_enabled — ustawienie starej aplikacji;coverage6;K1 + K1;;;
+H29;Migracja · Rozliczyć historię cegiełek przypisanych do akcji;js/ulica.mjs:805;brak;akcja_cegielki — podziękowania z imienia dla osób, które wpłaciły. Pokazuje je strona akcji;coverage6;K1 + K1;30;P1;Zgodność historii publicznej i uprawnionego odczytu bez generowania wpłat lub ponownego naliczenia.
+H30;Migracja · Odzyskać polubione pozycje radia;radio.html:196;brak;radio_likes — radio działa dalej w starej aplikacji;coverage6;K1 + K1;;;
+B01;Przenieść zgodę bez ponownego pytania;mapa źródła;zastąpiona świadomie;zgody • dowód zgody zostaje przy systemie, w którym osoba ją wyraziła. One pyta od nowa;scope.json;K1;;;
+B02;Otworzyć dawną galerię profilu;mapa źródła;zastąpiona świadomie;profile_posts • stara galeria zdjęć, zastąpiona wpisami;scope.json;K1;;;
+B03;Przenieść uprawnienie moderatora;mapa źródła;zastąpiona świadomie;moderatorzy • moderatora wyznacza właściciel organizacji w One;scope.json;K1;;;
+B04;Odczytać starą decyzję moderacji;mapa źródła;brak;moderacja_dziennik • dziennik decyzji zostaje przy systemie, w którym zapadły;scope.json;K1;;;
+B05;Odtworzyć wątek zgłoszenia;mapa źródła;brak;komentarze_zgloszenia • trwające sprawy zamyka moderacja starej aplikacji;scope.json;K1;;;
+B06;Wykazać zgodę na dawny bieg;mapa źródła;brak;akcja_bieg_zgody • dowód zgody zostaje przy systemie, w którym osoba ją wyraziła;scope.json;K1;;;
+B07;Obejrzeć dawny stan ulicy;mapa źródła;brak;akcja_ulica • stan ulicy pokazuje strona akcji;scope.json;K1;;;
+B08;Dokończyć zgłoszenie firmy;mapa źródła;brak;akcja_firmy_zgloszenia • zgłoszenia firm zostają u organizatora;scope.json;K1;;;
+B09;Pobrać ślad dawnej wyprawy;mapa źródła;brak;akcja_wyprawa_slad • ślad GPS wyprawy;scope.json;K1;;;
+B10;Odnaleźć wynik bez konta;mapa źródła;brak;akcja_bieg_wyniki_org • dane dziecka albo osoby bez konta;scope.json;K1;;;
+B11;Otworzyć dawną dyskusję w radiu;mapa źródła;brak;radio_comments • radio działa dalej w starej aplikacji;scope.json;K1;;;
+B12;Odzyskać przepis własny;mapa źródła;brak;przepisy_reczne • przepisy działają dalej w starej aplikacji;scope.json;K1;;;
+B13;Przejrzeć powiadomienia sprzed migracji;mapa źródła;brak;notifications • powiadomienia starej aplikacji;scope.json;K1;;;
+B14;Zachować subskrypcję telefonu;mapa źródła;brak;push_subscriptions • adresy powiadomień działają tylko w starej aplikacji;scope.json;K1;;;

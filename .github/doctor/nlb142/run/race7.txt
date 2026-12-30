@@ -1,0 +1,14 @@
+8298b089ea2d4cc7e4c4f8bb3104ffb1903a3ef7
+{"wersja":1,"wynik":2710,"result":[[2710],[2710],[2710]],"source":2710}
+{"wersja":2,"wynik":2650,"result":[[2650],[2650],[2650]],"source":2650}
+{"wersja":3,"wynik":null,"result":[[],[],[]],"source":null}
+{"wersja":4,"wynik":2700,"result":[[2700],[2700],[2700]],"source":2700}
+✔ Z35 · wynik, korekta, DNF i przywrócenie we wszystkich podsumowaniach (671.310189ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 674.823807
