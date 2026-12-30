@@ -95,6 +95,9 @@ try{
   const czesci=[[]];for(const x of e.zdarzenia){if(x.typ==='przerwa')czesci.push([]);else if(x.typ==='polozenie')czesci.at(-1).push(x)}
   const droga=czesci.filter(x=>x.length).reduce((n,x)=>n+(x.at(-1).lat-x[0].lat)/NA_METR,0),jest=s.metryZmierzone+s.metrySzacowane
   zapisz('dystans zgodny z drogą między odczytami do 2%',Math.abs(jest-droga)<=.02*droga,Math.round(jest)+' m wobec '+Math.round(droga)+' m, szacowane '+Math.round(s.metrySzacowane)+' m')
+  // Położenia są zmyślone (prosta na południku 17), więc ślad wolno pokazać w logu: [ms, metr drogi]. Bez niego nie wiadomo, gdzie zginęły metry.
+  const jak=JSON.parse(o.stdout).szczegoly??s.szczegoly
+  console.log('ROZBICIE '+JSON.stringify({jakosc:jak?.jakosc,czas:jak?.czas,podane:Math.max(...podane.slice(1).map((x,i)=>x.czas-podane[i].czas))})+'\nŚLAD '+JSON.stringify(e.zdarzenia.filter(x=>x.typ!=='takt').map(x=>x.typ==='polozenie'?[x.t,+((x.lat-52)/NA_METR).toFixed(1),x.dokl,x.predkosc??null]:[x.t,x.typ])))
   const czekanie=[czesci[0][0]?.t,prz.length&&czesci[1]?.[0]?czesci[1][0].t-prz[0].do:null]
   zapisz('czekanie na pierwszy odczyt GPS (informacja): start i wznowienie',true,czekanie.join(' ms, ')+' ms. Od startu biegacz przebył '+Math.round(V*s.czasAktywnyMs/1000)+' m, więc bez odczytu przepadło '+Math.round(V*s.czasAktywnyMs/1000-jest)+' m')
   zapisz('czas całkowity zgodny z zegarem ściennym do 2 s',Math.abs(s.czasCalkowityMs-(e.zdarzenia.at(-1).utc-start))<=2000,s.czasCalkowityMs+' ms')
