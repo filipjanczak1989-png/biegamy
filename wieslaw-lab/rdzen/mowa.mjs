@@ -16,6 +16,8 @@ export function uzupelnij(t){
     // Zapis tempa z apostrofami: 5'30" na kilometr.
     .replace(/\b(\d{1,2})['′](\d{2})["″]?(?:\s*\/\s*km)?/g,'$1:$2/km')
     // Skróty, które wymowa czyta literami.
+    .replace(/\b(\d{1,2})\. (kilometr|km|powtórzenie|odcinek|okrążenie)\b/g,(c,n,r)=>(r==='powtórzenie'||r==='okrążenie'?porzadkowy(+n).replace(/(?:y|i)$/,m=>m==='i'?'ie':'e'):porzadkowy(+n))+' '+(r==='km'?'kilometr':r))
+    .replace(/\b(\d+) bpm\b/gi,(c,n)=>n+' '+(+n%10>=2&&+n%10<=4&&!(+n%100>=12&&+n%100<=14)?'uderzenia':+n===1?'uderzenie':'uderzeń')+' na minutę')
     .replace(/\bHR\b/g,'tętno').replace(/\bbpm\b/gi,'uderzeń na minutę').replace(/\bśr\./g,'średnio').replace(/\bmin\/km\b/g,'/km').replace(/(\d:\d\d)\s+\/km/g,'$1/km')
     .replace(/\s+—\s+|\s+–\s+/g,', ')
     // Rok w zdaniu z rozmowy ogólnej: „w 1834 roku” czytane jako „w roku tysiąc osiemset trzydzieści cztery”.

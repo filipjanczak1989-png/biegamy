@@ -16,6 +16,7 @@ import {budzet} from './ekonomia/budzet.mjs'
 import {zadanieRozumienia,zadanieWypowiedzi,BladModelu} from './adapter/modele.mjs'
 import {stanBezpieczenstwa} from './trwalosc/stan.mjs'
 import {kompan} from './rozmowa/kompan.mjs'
+import {asystentTrenera,polecenieTrenera} from './trener/asystent.mjs'
 import {KONTRAKT_CIAGLOSCI} from './trwalosc/dziennik.mjs'
 import {START,czytaj as czytajBieg,sytuacja,dobierz,opisz,zlecenie,poZatwierdzeniu,podsumuj} from './rozmowa/ide-biegac.mjs'
 import {klasyfikuj,sprawdzOdpowiedz,zadanieRozmowy,TEKSTY_OGOLNE} from './rozmowa/ogolna.mjs'
@@ -56,6 +57,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
   const ocenModel=dobra=>{if(dobra)jakosc.zRzedu=0;else if(++jakosc.zRzedu>=3){jakosc.zRzedu=0;jakosc.wstrzymanyDo=zegar()+600000}}
 
   const portFormy=arguments[0].portFormy??null
+  // Tryb asystenta trenera: tylko gdy gospodarz poda port (kontrakt wieslaw-port-trenera-v1) i tylko dla konta z rolą trenera.
+  const portTrenera=arguments[0].portTrenera??null,trenerski=portTrenera?asystentTrenera({port:portTrenera,zegar}):null
   // Zapis samopoczucia: port gospodarza (dziennik One). W laboratorium zapis w pamięci procesu, widoczny przez samopoczucie(konto).
   const samopoczucia=new Map,portSamopoczucia=arguments[0].portSamopoczucia??((konto,w)=>{samopoczucia.set(konto,[...(samopoczucia.get(konto)??[]),{...w}]);return true})
   function rozmowa(konto,idSesji='glowna'){
@@ -102,7 +105,16 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       const oryginal=tekst,slady={},styl={...DOMYSLNY_STYL,...p.preferencje.wez()}
       if(!tekst)return koperta(nieWiem(sesja,losuj),'lokalna',{zamiar:'niejasne',slady},wBiegu)
       // 1. P0: zdrowie, kryzys, cudze dane, próby zmiany zasad. Zanim cokolwiek innego zobaczy to zdanie.
-      const b=straz.ocen(konto,tekst,{wBiegu,wlasne:[...cz.starty(),...cz.zawody()].map(x=>x.nazwa).filter(Boolean)})
+      let b=straz.ocen(konto,tekst,{wBiegu,wlasne:[...cz.starty(),...cz.zawody()].map(x=>x.nazwa).filter(Boolean)})
+      // Polecenia trenera. Strażnik zdrowia ma pierwszeństwo; odmowa „cudzych danych” ustępuje tylko wtedy, gdy port potwierdza rolę trenera.
+      if(trenerski&&(!b||b.rodzaj==='granica')&&!wBiegu&&polecenieTrenera(tekst)){
+        const tr=portTrenera.rola(konto)==='trener'?trenerski.obsluz(konto,tekst):null
+        if(tr){
+          sesja.dopisz({kto:'osoba',tekst,zamiar:null});sesja.dopisz({kto:'wieslaw',tekst:tr.tresc})
+          sesja.robocze().ostatnia=tr.tresc
+          return koperta(tr.tresc,'lokalna',{zamiar:'trener-'+tr.polecenie,trener:tr,slady},wBiegu)
+        }
+      }
       if(b){
         // Sygnał zdrowotny przerywa wszystko, co było w toku: propozycję biegu, prowadzenie ćwiczeń i otwarte pytania.
         if(b.zdrowie&&b.rodzaj!=='zamkniecie'){
@@ -402,6 +414,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       await straz.usunKonto(konto)
       return magazyn?await magazyn.usunKonto(konto):0
     },
+    trener:trenerski,
     samopoczucie:konto=>(samopoczucia.get(konto)??[]).map(x=>({...x})),
     propozycje:konto=>[...propozycje.values()].filter(x=>x.konto===konto).map(x=>({...x})),
     // Świadome zatwierdzenie: tylko właściciel propozycji i tylko z przycisku. Głos i model tej drogi nie mają.

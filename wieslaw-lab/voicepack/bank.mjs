@@ -20,6 +20,7 @@ export const KATEGORIE=Object.freeze({
   pauza:{priorytet:1,opis:'Pauza i wznowienie'},
   zakonczenie:{priorytet:1,opis:'Zakończenie'},
   bezpieczenstwo:{priorytet:0,opis:'Komunikaty bezpieczeństwa'},
+  tryb:{priorytet:1,opis:'Zmiana trybu mówienia i przerwanie wypowiedzi'},
   // Wersja 2 banku. Dopisane na końcu, żeby identyfikatory wersji 1 zostały bez zmian.
   'tempo-przyspiesz':{priorytet:3,opis:'Przyspiesz (polecenie tylko na wyraźne zdarzenie gospodarza)'},
   pomiar:{priorytet:1,opis:'Niewiarygodny pomiar'},
@@ -97,7 +98,9 @@ export const TEKSTY=Object.freeze({
     'Masz już za sobą kawał drogi.','Długo biegniesz. Dobra robota.','Spokojnie do przodu. Krok za krokiem.','To już poważny trening. Brawo.','Trzymasz się świetnie.','Zmęczenie jest normalne. Biegnij rozsądnie.',
     'Pamiętaj o piciu, jeśli masz wodę.','Jeszcze trochę. Słuchaj nóg.','Wytrwałość robi różnicę.','Dużo już za Tobą. Nie musisz niczego udowadniać.','Dobrze rozkładasz siły.','Równy rytm to Twój sprzymierzeniec.',
     '~Jeszcze biegniesz? Szacunek.','~Twoje buty właśnie zarabiają na emeryturę.','~Gdzieś tam czeka prysznic. Najlepszy w tym tygodniu.']},
-  gps:{utrata:[
+  gps:{dlugo:['Nadal nie mam sygnału GPS. Dystans jest szacowany, czas liczę normalnie.','GPS wciąż milczy. Biegnij na samopoczucie, tempa teraz nie podaję.','Sygnału dalej nie ma. Kilometry podaję w przybliżeniu.','Wciąż bez GPS. Czas jest pewny, dystans orientacyjny.','Nadal bez sygnału. Nie poprawiam tempa, dopóki pomiar nie wróci.','GPS nie wrócił. Trening trwa, zapisuję to, co pewne.'],
+    slaby:['Sygnał GPS jest słaby. Tempo może się wahać.','GPS łapie słabo. Do tempa podchodź z dystansem.','Słaby sygnał. Przez chwilę nie komentuję tempa.','Pomiar położenia jest niedokładny. Trzymaj się samopoczucia.'],
+    utrata:[
     'Nie mam sygnału GPS. Czas biegnie dalej.','Zgubiłem sygnał GPS. Liczę czas, dystans doliczę po powrocie.','Brak sygnału GPS. Biegnij spokojnie, pomiar czasu działa.','Sygnał GPS zniknął. Nie podam teraz tempa.',
     'Bez sygnału GPS. Tempo wróci, gdy wróci sygnał.','Straciłem GPS. Czas liczę dalej.','Chwilowo nie widzę satelitów. Stoper działa.','Brak GPS. Dystans będzie szacowany.',
     'Sygnał GPS słaby. Wstrzymuję komunikaty o tempie.','Nie mam teraz GPS. Biegnij na wyczucie.'],
@@ -148,6 +151,12 @@ export const TEKSTY=Object.freeze({
     'Na razie nie ufam odczytom. Trzymaj swój rytm.','Dane są niepewne. Dam znać, gdy wrócą.','Liczby chwilowo niewiarygodne. Biegnij spokojnie.','Słaby sygnał. Dystans może być zaniżony albo zawyżony.'],
     pewny:[
     'Pomiar znów wiarygodny.','Odczyty wróciły do normy.','Liczby znowu się zgadzają.','Sygnał dobry, pomiar pewny.','Pomiar stabilny, wracam do podawania tempa.']},
+  tryb:{cichy:['Tryb cichy. Odezwę się tylko w sprawach bezpieczeństwa i pomiaru.','Milknę. Zostają tylko komunikaty bezpieczeństwa i pomiaru.','Cisza włączona. Ważne rzeczy nadal powiem.'],
+    oszczedny:['Tryb oszczędny. Tylko to, co potrzebne do treningu.','Mówię mniej: odcinki, kilometry i tempo.','Oszczędnie. Bez zachęt, same konkrety.'],
+    standardowy:['Tryb standardowy. Konkrety i czasem dobre słowo.','Wracam do zwykłego trybu.','Standardowo: prowadzę trening i od czasu do czasu coś dodam.'],
+    rozmowny:['Tryb rozmowny. Będę się odzywać częściej.','Dobrze, pogadamy więcej po drodze.','Rozmownie. Daj znać, gdy będzie mnie za dużo.'],
+    przerwanie:['Dobrze, milknę.','Już cicho.','Jasne, przerywam.','W porządku, nie kończę.'],
+    'bez-sieci':['Nie ma internetu. Trening prowadzę dalej, wszystko zapisuję w telefonie.','Sieć zniknęła. Dla treningu to bez znaczenia, liczę dalej.','Jesteśmy bez internetu. Pomiar i komunikaty działają normalnie.']},
   pochwala:{rowno:[
     'Równo jak metronom. Tak trzymaj.','Ładny, równy rytm.','Trzymasz tempo wzorowo.','To jest dobre, spokojne bieganie.','Świetnie to prowadzisz.','Równiutko. Nic nie zmieniaj.',
     'Bardzo dobra robota na tym odcinku.','Tak wygląda mądry bieg.','Dobrze Ci idzie, naprawdę.','Pewny krok, spokojna głowa. Brawo.','~Biegniesz tak równo, że stoper się nudzi.','~Metronom dzwonił, prosi o lekcje.'],

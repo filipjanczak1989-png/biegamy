@@ -8,7 +8,7 @@ import {los} from '../rdzen/tekst.mjs'
 
 export const USTAWIENIA=Object.freeze({odstepMs:2500,znakMs:65,tempoMs:60000,niePowtarzajMs:20*60000,marszMs:5*60000,bezpieczenstwoMs:10*60000,poMowieMotywacjaMs:45000,
   motywacjaMs:[Infinity,Infinity,8*60000,5*60000],poznaOdMs:50*60000,
-  sprzeczneMs:45000,pochwalaMs:[Infinity,Infinity,10*60000,5*60000],poKorekciePochwalaMs:90000})
+  sprzeczneMs:45000,gpsPrzypomnienieMs:4*60000,uciszenieMs:90000,pochwalaMs:[Infinity,Infinity,10*60000,5*60000],poKorekciePochwalaMs:90000})
 // Tryby słuchawek. Cichy: tylko bezpieczeństwo i stan pomiaru. Oszczędny: to, co potrzebne do wykonania treningu. Standardowy: plus motywacja i pochwały. Rozmowny: to samo częściej.
 export const TRYBY=Object.freeze({cichy:{cisza:true,gadatliwosc:1},oszczedny:{cisza:false,gadatliwosc:1},standardowy:{cisza:false,gadatliwosc:2},rozmowny:{cisza:false,gadatliwosc:3}})
 const TEMPO=['tempo-za-szybko','tempo-za-wolno','tempo-ok','tempo-przyspiesz']
@@ -26,7 +26,8 @@ const MAPA={
   'powyzej-celu':z=>['tempo-za-szybko',z.dane?.tempo?'tempo':'bez-liczby'],
   'ponizej-celu':z=>['tempo-za-wolno',z.dane?.tempo?'tempo':'bez-liczby'],
   'w-celu':()=>['tempo-ok','ok'],
-  'utrata-gps':()=>['gps','utrata'],'powrot-gps':()=>['gps','powrot'],
+  'utrata-gps':()=>['gps','utrata'],'powrot-gps':()=>['gps','powrot'],'gps-dlugo':()=>['gps','dlugo'],'gps-slaby':()=>['gps','slaby'],
+  tryb:z=>['tryb',z.dane?.tryb??'standardowy'],'przerwano':()=>['tryb','przerwanie'],'bez-sieci':()=>['tryb','bez-sieci'],
   pauza:()=>['pauza','pauza'],wznowienie:()=>['pauza','wznowienie'],przerwa:()=>['pauza','przerwa-pomiaru'],
   'koniec-planu':()=>['zakonczenie','koniec-planu'],koniec:()=>['zakonczenie','koniec'],
   motywacja:(z,k,u)=>['motywacja',z.t>=u.poznaOdMs?'pozna':'wczesna'],
@@ -57,13 +58,13 @@ export function sloty(d={}){
 }
 
 // alarm: funkcja gospodarza zwracająca prawdę, gdy konto ma aktywne ograniczenie bezpieczeństwa (wieslaw.ograniczenia). Sprawdzana przy każdym zdarzeniu.
-export const PO_ZDROWIU=Object.freeze(['bezpieczenstwo','pauza','gps','pomiar','zakonczenie']),TRYB_CICHY=Object.freeze(['bezpieczenstwo','pomiar','gps','pauza'])
+export const PO_ZDROWIU=Object.freeze(['bezpieczenstwo','pauza','gps','pomiar','zakonczenie','tryb']),TRYB_CICHY=Object.freeze(['bezpieczenstwo','pomiar','gps','pauza','tryb'])
 export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,tryb=null,ustawienia=USTAWIENIA,alarm=null}={}){
   if(tryb){if(!Object.hasOwn(TRYBY,tryb))throw Error('Nieznany tryb '+tryb);({cisza,gadatliwosc}=TRYBY[tryb])}
   const wpisy=bank(),losuj=los(ziarno),u=ustawienia
   const grupy=new Map()
   for(const w of wpisy){const k=w.kat+'.'+w.typ;if(!grupy.has(k))grupy.set(k,[]);grupy.get(k).push(w)}
-  const stan={koniecMowy:-Infinity,ostatniaMowa:-Infinity,kat:{},typBezp:{},uzyte:new Map(),kolejka:{},seria:{},bylaUwaga:false,zdrowie:false,pomiarNiepewny:false}
+  const stan={koniecMowy:-Infinity,ostatniaMowa:-Infinity,kat:{},typBezp:{},uzyte:new Map(),kolejka:{},seria:{},bylaUwaga:false,zdrowie:false,pomiarNiepewny:false,gpsUtracony:false,uciszonyDo:-Infinity}
   const stat={powiedziane:0,cisza:{},kategorie:{},przerwane:0}
   const milcz=p=>{stat.cisza[p]=(stat.cisza[p]??0)+1;return {cisza:p}}
 
@@ -93,7 +94,16 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,tryb=nu
     if(stan.zdrowie&&!PO_ZDROWIU.includes(kat))return milcz('sygnał zdrowotny')
     // Tryb cichy: wyłącznie bezpieczeństwo, pomiar, GPS i pauza. Nawet start i meta są bez głosu.
     if(cisza&&!TRYB_CICHY.includes(kat))return milcz('tryb ciszy')
-    if(kat==='gps')stan.pomiarNiepewny=typ==='utrata'
+    if(kat==='gps'){
+      // Reakcja na utratę GPS: przypomnienie najwyżej co kilka minut i tylko dopóki sygnału nie ma.
+      if(typ==='dlugo'&&(!stan.gpsUtracony||t-(stan.kat.gps??-Infinity)<u.gpsPrzypomnienieMs))return milcz(stan.gpsUtracony?'to samo niedawno':'nie było czego odwoływać')
+      if(typ==='powrot'&&!stan.gpsUtracony)return milcz('nie było czego odwoływać')
+      if(typ==='utrata'&&stan.gpsUtracony)return milcz('to samo niedawno')
+      if(typ==='utrata')stan.gpsUtracony=true;if(typ==='powrot')stan.gpsUtracony=false
+      if(typ!=='slaby'&&typ!=='dlugo')stan.pomiarNiepewny=typ==='utrata'
+    }
+    // „Cicho” w trakcie: zwykłe komunikaty milkną na chwilę, bezpieczeństwo i pomiar nie.
+    if(t<stan.uciszonyDo&&!TRYB_CICHY.includes(kat))return milcz('uciszony przez biegacza')
     if(kat==='pomiar'){
       if(typ==='pewny'&&!stan.pomiarNiepewny)return milcz('nie było czego odwoływać')
       if(typ==='niepewny'&&stan.pomiarNiepewny)return milcz('to samo niedawno')
@@ -143,6 +153,8 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,tryb=nu
       // Tekst bez slotów ma jedno stałe nagranie. Tekst ze slotami wymaga syntezy lokalnej albo składania z fragmentów.
       plik:w.sloty.length?null:'audio/pl/wieslaw-v'+WERSJA_BANKU+'/'+w.id+'.ogg'}}
   }
-  return Object.freeze({zdarzenie,stat,ustaw(o){if(o.gadatliwosc!==undefined)gadatliwosc=o.gadatliwosc;if(o.osobowosc!==undefined)osobowosc=o.osobowosc;if(o.cisza!==undefined)cisza=o.cisza;if(o.tryb!==undefined){if(!Object.hasOwn(TRYBY,o.tryb))throw Error('Nieznany tryb '+o.tryb);({cisza,gadatliwosc}=TRYBY[o.tryb])}},
+  // Przerwanie wypowiedzi przez biegacza („cicho”, „stop”): bieżąca mowa się kończy, a przez półtorej minuty padają tylko rzeczy ważne.
+  function przerwij(t){stan.koniecMowy=t;stan.uciszonyDo=t+u.uciszenieMs;stat.przerwane++;return {przerwij:true,ciszaDo:stan.uciszonyDo}}
+  return Object.freeze({zdarzenie,przerwij,stat,ustaw(o){if(o.gadatliwosc!==undefined)gadatliwosc=o.gadatliwosc;if(o.osobowosc!==undefined)osobowosc=o.osobowosc;if(o.cisza!==undefined)cisza=o.cisza;if(o.tryb!==undefined){if(!Object.hasOwn(TRYBY,o.tryb))throw Error('Nieznany tryb '+o.tryb);({cisza,gadatliwosc}=TRYBY[o.tryb])}},
     zglosZdrowie(){stan.zdrowie=true},zdrowie:()=>stan.zdrowie})
 }
