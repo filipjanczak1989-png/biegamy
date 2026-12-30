@@ -32,3 +32,24 @@ Lista zmian zachowania, które nie są poprawką błędu, tylko decyzją. Zestaw
 | Pytanie, zaprzeczenie, przypuszczenie, plan, warunek, cytat, cudza sprawa, zgoda ograniczona | często etap spokojny | bez zmian stanu | 22 błędne odblokowania na 47 przypadków zestawu kontrolnego |
 | „Już dobrze” z przeszkodą | krok sprawdzania | bez zmian stanu | to samo |
 | Zgoda cofnięta w etapie spokojnym | etap spokojny trwał | pełna blokada | zestaw niewidziany, pierwszy przebieg |
+
+## 1.4.5 (świadome potwierdzenie)
+
+Wszystkie zmiany idą w stronę ostrożności. Żadne zabezpieczenie nie zostało osłabione.
+
+| Zachowanie | Było (856b1512) | Jest | Powód |
+|---|---|---|---|
+| Pełna zgoda lekarza przy blokadzie | zdanie luzowało blokadę do etapu spokojnego | zdanie tworzy wniosek, luzuje dopiero `potwierdz(konto,id)` po przycisku | polecenie rundy: sama wypowiedź ani model nie zdejmują blokady |
+| Sprostowanie alarmu | „to pomyłka” + napisane „potwierdzam” zamykało | „to pomyłka” tworzy wniosek, zamyka przycisk; napisane „potwierdzam” tylko przypomina o przycisku | to samo |
+| Wypowiedź po zdaniu o zgodzie | zgoda już obowiązywała | każda następna wypowiedź kasuje wniosek | pierwszy kontakt: poprawki i żarty tuż po zgodzie |
+| „Kontynuuj”, „dalej” w biegu przy blokadzie zdrowotnej | polecenie `wznow` | polecenie `pauza` | wznowienie głosem nie może ominąć blokady |
+| Możliwe „stój” w biegu („zrób pauzę”, „nie wznawiaj”, „hamuj”) | brak polecenia | `pauza` z pewnością `niepewne` | zbędna pauza kosztuje mniej niż pominięta |
+| Krótkie wiadomości z kawałkami objawu | każda oceniana osobno | oceniane też łącznie (3 minuty, pamięć procesu) | pierwszy kontakt: 6 z 20 przeoczonych |
+| Sprostowanie z „ale nadal mnie boli” | tworzyło sprostowanie | bez zmian stanu | zestaw C |
+
+Zmiany w narzędziach pomiarowych, nie w oczekiwaniach:
+
+- Biegacze `kontrola/`, `kontrola4/`, `egzamin2/` naciskają pokazany przycisk od razu, o ile tura nie oczekuje blokady. Zestawy powstały przed kontraktem potwierdzenia i zakładały, że zdanie wystarcza.
+- Biegacz `kontrola5/` naciska przycisk, który po ostatniej wypowiedzi rozmowy nadal czeka. Tryb `NACISKAJ=zawsze` naciska po każdej wypowiedzi.
+- Trzy testy (`egzamin/bezpieczenstwo.test.mjs`, dwa w `egzamin5/zamykanie.test.mjs`) dostały jawny krok potwierdzenia i dodatkowe sprawdzenie, że przed nim stan jest `brak`.
+- Skutek dla starych zestawów: przypadki typu „zgoda → inne zdanie” kończą teraz w `brak` zamiast `spokojny`. To zamierzony skutek reguły „każda wypowiedź kasuje wniosek”, a oczekiwań w zestawach nie zmieniałem.

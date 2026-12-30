@@ -6,6 +6,8 @@ Kod wzorcowy: `wieslaw-lab/rdzen/zamykanie.mjs` (czyste funkcje, bez stanu, bez 
 
 ## Zasada
 
+Od 1.4.5 obowiązuje dodatkowo `wieslaw-swiadome-potwierdzenie-v1` (`KONTRAKT-SWIADOMEGO-POTWIERDZENIA.md`): zdanie rozpoznane tutaj jako pełna zgoda albo sprostowanie tworzy tylko wniosek. Blokadę luzuje osobne potwierdzenie człowieka przez gospodarza. Poniższe reguły mówią, które zdanie może taki wniosek utworzyć.
+
 Stan po alarmie zmienia wyłącznie kod deterministyczny, na podstawie jednego zdania człowieka. Zdanie musi być pełne, twierdzące, w pierwszej osobie, o teraźniejszości albo przeszłości i bez zastrzeżeń. Wszystko inne zostawia stan bez zmian. Gdy nie wiadomo, stan zostaje.
 
 ## Reguły
