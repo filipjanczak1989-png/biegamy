@@ -1,0 +1,31 @@
+ready { cpu: { user: 7616535, system: 3796002 }, rss: 315536, errors: 0 }
+{"name":"23-59","n":510,"elapsed":1682,"counts":{"200":510},"ms200":[956,1548,1599,1610]}
+{"name":"00-00-retry","n":500,"elapsed":541,"counts":{"200":500},"ms200":[277,498,517,521]}
+{"name":"00-20","n":510,"elapsed":1295,"counts":{"200":510},"ms200":[661,1173,1221,1231]}
+{"name":"00-40-replay","n":500,"elapsed":202,"counts":{"401":500},"ms200":[null,null,null,null]}
+{"name":"before","n":50,"elapsed":17,"counts":{"401":50},"ms200":[null,null,null,null]}
+✔ RC26 (16704.874308ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16711.581251
+ready { cpu: { user: 6193012, system: 2193108 }, rss: 285768, errors: 0 }
+{"name":"after","n":50,"elapsed":247,"counts":{"200":50},"ms200":[134,237,244,244]}
+{"name":"annual","n":500,"elapsed":2403,"counts":{"200":500},"ms200":[1293,2251,2334,2353]}
+{"name":"january","n":500,"elapsed":1717,"counts":{"200":500},"ms200":[868,1618,1687,1704]}
+{"name":"week","n":10,"elapsed":2443,"counts":{"200":10},"ms200":[2332,2442,2442,2442]}
+{"name":"january-coach","n":10,"elapsed":2404,"counts":{"200":10},"ms200":[2290,2404,2404,2404]}
+errors 0 []
+✔ RC26 (16780.015502ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16784.948007
