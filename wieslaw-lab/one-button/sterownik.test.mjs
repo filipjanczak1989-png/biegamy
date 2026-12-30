@@ -124,11 +124,15 @@ test('przerywanie głosem tylko w trybie bezpiecznym od echa: własny głos nie 
   y.ucho.slychac('Co sądzisz o jazzie?');await y.zegar.plyn(1200);await y.czekajNa('odpowiadam');assert.equal(y.ucho.aktywne(),false)
   x.a.close();y.a.close()
 })
-test('utrata internetu: komunikat lokalny, rozmowa trwa, po powrocie sieci działa dalej',async()=>{
+// Zmiana oczekiwania w ONE BUTTON IV (kryterium Astry III, zero-ghost/GO.md): po utracie połączenia mikrofon staje i nic nie rusza samo po powrocie sieci.
+test('utrata internetu: komunikat lokalny, potem mikrofon zamknięty; po powrocie sieci nic nie rusza samo, kliknięcie wznawia',async()=>{
   let siec=false
   const x=uklad({siec:()=>siec});await start(x)
-  assert.equal(await x.powiedz('Co sądzisz o jazzie?'),'slucham');assert.match(x.ostatnia().tekst,/Nie mam połączenia/)
-  siec=true;await x.powiedz('Co sądzisz o jazzie?');assert.equal(x.ostatnia().zrodlo,'Haiku');x.a.close()
+  assert.equal(await x.powiedz('Co sądzisz o jazzie?'),'wstrzymana');assert.match(x.ostatnia().tekst,/Nie mam połączenia/)
+  assert.deepEqual([x.s.stan().powod,x.ucho.aktywne(),x.s.stan().mowienie],['polaczenie',false,false])
+  siec=true;await x.zegar.plyn(60000)
+  assert.deepEqual([x.s.stan().stan,x.ucho.aktywne()],['wstrzymana',false])
+  await start(x);await x.powiedz('Co sądzisz o jazzie?');assert.equal(x.ostatnia().zrodlo,'Haiku');x.a.close()
 })
 test('odmowa mikrofonu, pakiet do pobrania, pobierany, niedostępny i utrata mikrofonu: rozmowa wstrzymana, mikrofon wolny',async()=>{
   for(const [kod,powod] of [['denied','odmowa'],['downloadable','pakiet-do-pobrania'],['downloading','pakiet-pobierany'],['unavailable','pakiet'],['no-api','brak-rozpoznawania'],['unknown','mikrofon']]){
@@ -241,4 +245,36 @@ test('milczenie jest odpowiedzią: lektor nic nie czyta, sterownik od razu słuc
   assert.ok(!usta.mowi());assert.equal(zapisy.some(z=>/Nie mam na to odpowiedzi/.test(z.tekst)),false)
   assert.equal(s.stan().stan==='odpowiadam',false)
   s.zakoncz()
+})
+// ONE BUTTON IV: zero ghost voice. Unieważniona tura nie wraca po limicie czasu komunikatem ani otwartym mikrofonem.
+test('ZG-01: tura unieważniona poza sterownikiem (stale) wstrzymuje rozmowę; po limicie odpowiedzi nie ma komunikatu ani nowego startu mikrofonu',async()=>{
+  const zegar=zegarWirtualny(0),ucho=uchoAtrapa(),usta=ustaAtrapa({zegar}),zapisy=[]
+  let oddaj
+  const s=rozmowaGlosowa({ucho,usta,zegar,pytaj:()=>new Promise(t=>{oddaj=t}),anuluj:()=>{},naZapis:z=>zapisy.push(z)})
+  s.kliknij();await zegar.plyn(10)
+  ucho.slychac('Co sądzisz o jazzie?',{koncowy:true});await zegar.plyn(3000)
+  assert.equal(s.stan().stan,'przetwarzam')
+  const startow=ucho.starty?.()??null
+  oddaj({stale:true});await zegar.plyn(10)
+  assert.deepEqual([s.stan().stan,s.stan().powod,ucho.aktywne(),usta.mowi()?1:0],['wstrzymana','uniewazniona',false,0])
+  await zegar.plyn(120000)
+  assert.deepEqual([s.stan().stan,ucho.aktywne()],['wstrzymana',false])
+  assert.equal(zapisy.filter(z=>z.kto==='wieslaw').length,0)
+  if(startow!==null)assert.equal(ucho.starty(),startow)
+})
+test('uniewaznij: cofnięcie zgody w trakcie czekania zamyka mikrofon od razu, spóźniona odpowiedź nie jest pokazana ani czytana, nic nie wznawia się samo',async()=>{
+  const zegar=zegarWirtualny(0),ucho=uchoAtrapa(),usta=ustaAtrapa({zegar}),zapisy=[]
+  let oddaj
+  const s=rozmowaGlosowa({ucho,usta,zegar,pytaj:()=>new Promise(t=>{oddaj=t}),anuluj:()=>{},naZapis:z=>zapisy.push(z)})
+  s.kliknij();await zegar.plyn(10)
+  ucho.slychac('Co sądzisz o jazzie?',{koncowy:true});await zegar.plyn(3000)
+  s.uniewaznij('zgoda')
+  assert.deepEqual([s.stan().stan,s.stan().powod,ucho.aktywne(),s.stan().sluchanie],['wstrzymana','zgoda',false,false])
+  oddaj({text:'ZNACZNIK-SPÓŹNIONY',source:'Haiku'});await zegar.plyn(120000)
+  assert.equal(JSON.stringify(zapisy).includes('ZNACZNIK'),false);assert.ok(!usta.mowi())
+  assert.deepEqual([s.stan().stan,ucho.aktywne()],['wstrzymana',false])
+  // W spoczynku unieważnia odpowiedź na pytanie pisane.
+  const s2=rozmowaGlosowa({ucho:uchoAtrapa(),usta:ustaAtrapa({zegar}),zegar,pytaj:()=>new Promise(t=>{oddaj=t}),anuluj:()=>{},naZapis:z=>zapisy.push(z)})
+  s2.napisz('Co sądzisz o jazzie?');await zegar.plyn(10);s2.uniewaznij('zgoda');oddaj({text:'ZNACZNIK-PISANY',source:'Haiku'});await zegar.plyn(100)
+  assert.equal(JSON.stringify(zapisy).includes('ZNACZNIK'),false)
 })

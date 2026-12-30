@@ -33,7 +33,7 @@ export function haiku(env=process.env,fetcher=fetch){
     if(![i,o].every(x=>Number.isSafeInteger(x)&&x>0))throw Error('Usage')
     // Zapis i odczyt pamięci podręcznej dostawcy liczą się do kosztu, gdy kiedyś zostanie włączona (zapis 1,25 stawki wejścia, odczyt 0,1).
     const cw=Number(r.usage.cache_creation_input_tokens)||0,cr=Number(r.usage.cache_read_input_tokens)||0
-    return {input:i+cw+cr,output:o,cost:usd(model,i+cw*1.25+cr*.1,o),text:r.stop_reason==='end_turn'&&r.content.length===1&&r.content[0].type==='text'?r.content[0].text:''}
+    return {input:i+cw+cr,output:o,cacheRead:cr,cacheWrite:cw,cost:usd(model,i+cw*1.25+cr*.1,o),text:r.stop_reason==='end_turn'&&r.content.length===1&&r.content[0].type==='text'?r.content[0].text:''}
   }}
 }
 export const simulator={model:'sym',live:false,async ask(body){

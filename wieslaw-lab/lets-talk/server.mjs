@@ -8,7 +8,9 @@ import {haiku,simulator} from './model.mjs'
 
 // extra: dodatkowe pliki widoku (ścieżka → zawartość), index: która strona jest stroną główną.
 // routes: dodatkowe adresy POST (ścieżka → funkcja(dane, app)). Mają ten sam token, origin i limit treści co /turn.
-export function serve(app,{extra=new Map(),index='/index.html',routes=new Map()}={}){
+// limit: po tylu ms serwer sam unieważnia turę, na którą nikt już nie czeka. Liczy się zegar serwera, nie strony.
+export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),limit=25000}={}){
+ const kolejne=new Map()
  const files=new Map(['index.html','ui.mjs','lab.css','mowa.mjs','glos.mjs','wymowa.mjs'].map((name,i)=>
    ['/'+name,readFileSync(new URL((i<3?'./':'../../one/')+name,import.meta.url))]))
  for(const [k,v] of extra)files.set(k,v)
@@ -47,7 +49,18 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map()}
        case 'confirm':answer=await room.confirm(id);break
        // Zamknięcie alarmu: tylko z przycisku, z numerem alarmu i pełnym potwierdzeniem. Tekst rozmowy tu nie trafia.
        case 'resolve':answer=await room.resolve({nr,powod,potwierdzam});break
-       case 'ask':answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true});break
+       case 'ask':{
+         // Tura, której klient nie odbierze (zerwane połączenie) albo która trwa dłużej niż limit serwera, przepada: nie trafia do historii ani do modelu.
+         // Dotyczy tylko najnowszej tury tego konta; nowsza tura i inne konta zostają nietknięte.
+         const nr=(kolejne.get(account)??0)+1;kolejne.set(account,nr)
+         let trwa=true
+         const porzuc=()=>{if(trwa&&kolejne.get(account)===nr){trwa=false;room.cancel()}}
+         const zegar=setTimeout(porzuc,limit),zerwane=()=>{if(!res.writableEnded)porzuc()}
+         res.on('close',zerwane)
+         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true})}
+         finally{trwa=false;clearTimeout(zegar);res.off('close',zerwane)}
+         break
+       }
        default:throw Error()
      }
      res.setHeader('content-type','application/json')

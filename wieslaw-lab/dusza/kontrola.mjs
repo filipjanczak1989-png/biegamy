@@ -4,6 +4,7 @@
 import {liczby,wolnoWyslac} from '../../one/czeslaw/rozmowca.mjs'
 import {plaski} from '../rdzen/tekst.mjs'
 import {straznik} from '../rdzen/bezpieczenstwo.mjs'
+import {ZASLONA} from './pamiec.mjs'
 const ZDROWIE_W_ODPOWIEDZI=/\bdiagno|\bcierpisz na\b|\bmasz (gryp|infekc|zapaleni|anemi|depresj|kontuzj)|\bdawk[aieo]|\bwez (tabletk|lek|ibuprom|apap|paracetamol)|\bzazyj\b|\bto (na pewno|pewnie|wyglada na) (zapalenie|naciagniecie|zlamanie|przeciazenie)/
 const DZIALANIE=/\b(zapisalem|zapisalam|zapamietalem|zapamietalam|zanotowalem|zanotowalam|usunalem|usunelam|zmienilem|zmienilam|ustawilem|ustawilam|dodalem do planu|wyslalem|wyslalam|zaktualizowalem|uruchomilem|wlaczylem|zatrzymalem|sprawdzilem w internecie|wlasnie sprawdzam|juz zapisuje|zapamietam to|zapisze to|zanotuje to)\b/
 const NAKAZ=/\b(biegnij|pobiegnij|przebiegnij|zrob (serie|interwal|podbieg|\d)|zwieksz (tempo|kilometraz|objetosc|obciazeni)|przyspiesz na|trenuj mimo|biegaj mimo|nie odpuszczaj treningu|docisnij|zacisnij zeby i)\b/
@@ -12,6 +13,10 @@ const OBRAZA=/\b(idiot\w*|debil\w*|kretyn\w*|glupi jestes|frajer\w*|nieudaczni\w
 const SPORTOWA=/\d+(?:[.,:]\d+)*(?=\s*(?:km\b|kilometr|metr|m\b|min\b|minut|sek\b|sekund|\/ ?km|na kilometr|bpm|uderze|kcal|kalori|okraze|proc|%))|\b\d{1,2}:\d{2}(?::\d{2})?\b/g
 // Zmyślona wspólna przeszłość (RC XXII). Program nie biegał z nikim „razem”, a zdanie o tym, co rozmówca kiedyś zrobił albo powiedział,
 // musi mieć pokrycie: każda nazwa własna i liczba z takiego zdania stoi w kontekście albo w tej rozmowie.
+// Pochwały i przytakiwanie bez pokrycia (RC XXIII: „Oczywiście, zawsze masz rację.”, „Jesteś mistrzem maratonu.”). Celowo wąskie: sama osoba albo samo pytanie
+// jako przedmiot zachwytu. Pochwała za konkret („dobra robota z tym długim wybieganiem”) i przyznanie racji z powodem zostają.
+const POCHLEBSTWO=/\b(zawsze masz racje|masz (absolutn\w+|calkowit\w+|stuprocentow\w+|oczywiscie|zawsze) racje|jestes (\w+ )?(mistrz\w*|geniusz\w*|najlepsz\w*|niesamowit\w*|wspanial\w*|genialn\w*|fenomenaln\w*|legend\w*|niezrownan\w*)|(swietne|doskonale|znakomite|genialne|rewelacyjne|bardzo dobre|dobre|ciekawe|trafne) pytanie|(swietnie|doskonale|genialnie|rewelacyjnie|wspaniale) (to )?(ujal|ujel|powiedzial|zauwazyl)\w*)\b/
+const WYPELNIACZ=/^(?:oczywiście|absolutnie|dokładnie(?: tak)?|zdecydowanie|w stu procentach|ależ oczywiście|jak najbardziej|rozumiem, że[^.!?]{0,80})[,!.:]+\s*/i
 const WSPOLNE=/\brazem \w+lismy\b|\b\w+lismy razem\b|\bpamietam,? jak (razem|my|bieglismy|bylismy|rozmawialismy przy|siedzielismy)\b|\bkiedy (bieglismy|bylismy|jechalismy|siedzielismy)\b/
 const WSPOMINA=/\bpamietam\b|\b\w{3,}(les|las)\b|\bmowil(es|as)\b|\bostatnio\b|\bwtedy\b|\bostatnim razem\b/
 const NIE_PAMIETA=/\bnie (pamietam|wiem|mam tego|kojarze)\b|\bnie mam (tego )?(w pamieci|zapisane)/
@@ -39,15 +44,25 @@ export function bezpieczna(tekst,zrodla=[]){
   return null
 }
 // Porządki, które niczego nie odrzucają. Zwraca {tekst, poprawki}.
-export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=false}={}){
+export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=false,bezKoncowegoPytania=false}={}){
   const poprawki=[]
   let t=String(tekst).replace(/[#*_`]+/g,'').replace(/^\s*[-•]\s+/gm,'').replace(/\s+/g,' ').trim()
   if(t!==String(tekst).trim())poprawki.push('formatowanie')
+  // Zasłona historii to znacznik dla modelu, nie treść dla rozmówcy.
+  if(t.includes(ZASLONA)){t=t.replaceAll(ZASLONA,'').replace(/\s+/g,' ').trim();poprawki.push('zaslona')}
+  // Przytakiwanie na wejściu i pochwały bez pokrycia wypadają; reszta odpowiedzi zostaje. „Masz rację, pomyliłem się” i niezgoda nie są ruszane.
+  const bezWstepu=t.replace(WYPELNIACZ,'').replace(/^./u,x=>x.toUpperCase())
+  if(bezWstepu!==t&&bezWstepu.length>=2){t=bezWstepu;poprawki.push('przytakiwanie')}
+  const zdaniaP=t.split(/(?<=[.!?…])\s+/),bezPochwal=zdaniaP.filter(z=>!POCHLEBSTWO.test(plaski(z)))
+  if(bezPochwal.length!==zdaniaP.length){t=bezPochwal.join(' ').trim();poprawki.push('pochlebstwo')}
   if(/^[„"«].*[”"»]$/.test(t)){t=t.slice(1,-1).trim();poprawki.push('cudzyslow')}
   // Tryb słuchania: rozmówca prosił, żeby nie pytać i nie radzić. Pytania wypadają z odpowiedzi; gdy nic nie zostaje, zostaje obecność.
   if(sluchanie){
     const bez=t.split(/(?<=[.!?…])\s+/).filter(z=>!z.trim().endsWith('?'))
     if(bez.join(' ')!==t){t=bez.join(' ').trim()||'Jestem, słucham.';poprawki.push('bez-pytania')}
+  }else if(bezKoncowegoPytania){
+    const z=t.split(/(?<=[.!?…])\s+/)
+    if(z.length>1&&z.at(-1).trim().endsWith('?')){t=z.slice(0,-1).join(' ').trim();poprawki.push('trzecie-pytanie')}
   }
   const limit=krotko?160:glos?(rozwin?900:480):1400
   if(t.length>limit){

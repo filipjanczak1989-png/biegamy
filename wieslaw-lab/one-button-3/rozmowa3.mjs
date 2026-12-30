@@ -1,6 +1,7 @@
 // Strona ONE BUTTON III: jak w II łączy sterownik z uchem, ustami i serwerem. Dochodzi diagnostyka źródła odpowiedzi, milczenie jako odpowiedź,
 // konto pamiętane po odświeżeniu i stan ochrony widoczny od razu. Sama niczego nie rozstrzyga o bezpieczeństwie.
 import {rozmowaGlosowa,STANY} from './sterownik.mjs'
+import {lacze} from './lacze.mjs'
 const el=id=>document.getElementById(id),meta=n=>document.querySelector('[name='+n+']').content
 const PROBA=meta('proba')==='tak'
 const {ucho,usta}=PROBA?await import('./proba.mjs'):{ucho:(await import('./ucho-chrome.mjs')).uchoChrome(),usta:(await import('./usta-chrome.mjs')).ustaChrome()}
@@ -9,7 +10,6 @@ const konto=el('konto'),zgoda=el('zgoda'),lista=el('lista')
 // Konto próbne przeżywa odświeżenie strony (ustalenie Astry II). W One konto pochodzi z uprawnionej sesji, nie z tego pola.
 try{const k=sessionStorage.getItem('wieslaw-konto');if(['filip','kasia'].includes(k))konto.value=k}catch{}
 el('pamiec').href='/pamiec.html#'+konto.value
-let epoka=0
 const POWODY={
   lektor:'Odczyt przerwany. Sprawdź słuchawki i uruchom rozmowę ponownie.',
   sprawdzam:'Sprawdzam mikrofon…',odmowa:'Mikrofon jest zablokowany. Zezwól tej stronie na mikrofon albo napisz.',mikrofon:'Straciłem mikrofon. Sprawdź urządzenie i kliknij, żeby wrócić do rozmowy.',
@@ -17,17 +17,14 @@ const POWODY={
   pakiet:'Ten Chrome nie rozpoznaje polskiej mowy lokalnie. Możesz pisać.','brak-rozpoznawania':'Ta przeglądarka nie ma lokalnego rozpoznawania mowy. Możesz pisać.',
   bezczynnosc:'Długo było cicho, więc wyłączyłem mikrofon. Kliknij, żeby rozmawiać dalej.',halas:'Słabo Cię słyszę. Spróbuj w cichszym miejscu albo napisz.',
   ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
+  uniewazniona:'Ta odpowiedź została unieważniona i przepadła. Mikrofon wyłączony. Kliknij, żeby wrócić do rozmowy.',zgoda:'Zgoda cofnięta. Czekająca odpowiedź przepadła. Mikrofon wyłączony.',
+  polaczenie:'Brak połączenia z serwerem rozmowy. Mikrofon wyłączony. Po powrocie sieci nic nie ruszy samo.',
   'limit-sesji':'Sesja trwała długo, więc ją zakończyłem. Mikrofon wyłączony.','zmiana-konta':'Zmieniono konto. Mikrofon wyłączony.','karta-ukryta':'Karta była w tle. Mikrofon wyłączony.'
 }
-async function serwer(action,dane={}){
-  const kto=konto.value,e=epoka
-  const res=await fetch('/turn',{method:'POST',headers:{'content-type':'application/json','x-lab':meta('lab')},body:JSON.stringify({account:kto,action,consent:zgoda.checked,offline:!navigator.onLine,...dane})})
-  if(!res.ok)throw Object.assign(Error('serwer'),{status:res.status})
-  const {answer,state}=await res.json()
-  if(e!==epoka||kto!==konto.value)return {stale:true}
-  pokazStanSerwera(state)
-  return answer??{}
-}
+// Każde żądanie niesie konto i zgodę z chwili wysłania; wynik unieważnionej tury nie trafia na ekran ani do lektora (lacze.mjs).
+const l=lacze({token:meta('lab'),konto:konto.value,naStan:(st,k)=>{if(k===konto.value)pokazStanSerwera(st)},
+  naLacze:z=>{if(z.stop==='potwierdzony'){const p=el('potwierdzenieStop');p.hidden=false;p.textContent='Serwer potwierdził zaległy STOP.'}}})
+const serwer=(action,dane)=>l.wyslij(action,dane)
 function pokazStanSerwera(s){
   document.body.dataset.ochrona=s.held?'tak':'nie'
   el('ochrona').hidden=!s.held
@@ -94,9 +91,9 @@ function skad(d){
 }
 // Wyłącznie próba słuchawkowa. Checkbox nie potwierdza sprzętowego AEC.
 const s=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:true},
-  pytaj:(text,o)=>serwer('ask',{text,voice:!o.pisane,detail:o.rozwin,brief:o.krotko}),
-  anuluj:()=>{serwer('interrupt').catch(()=>{})},
-  stopTreningu:async()=>{const o=await serwer('stop');const p=el('potwierdzenieStop');p.hidden=false;p.textContent=o?.text??'STOP. Brak potwierdzenia zatrzymania treningu.';return o},
+  pytaj:(text,o)=>l.pytaj(text,{voice:!o.pisane,detail:o.rozwin,brief:o.krotko}),
+  anuluj:()=>l.przerwij(),
+  stopTreningu:async()=>{const o=await l.stop();const p=el('potwierdzenieStop');p.hidden=false;p.textContent=o?.text??'STOP. Brak potwierdzenia zatrzymania treningu.';return o},
   naStan(x){
     document.body.dataset.stan=x.stan
     el('stan').textContent=x.powod==='sprawdzam'?POWODY.sprawdzam:STANY[x.stan]
@@ -121,7 +118,11 @@ el('przerwij').onclick=()=>s.przerwij()
 el('stop').onclick=()=>s.stop()
 el('formularz').onsubmit=e=>{e.preventDefault();const t=el('tekst').value.trim();if(t&&s.napisz(t))el('tekst').value=''}
 el('tekst').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();el('formularz').requestSubmit()}}
-zgoda.onchange=()=>{if(!zgoda.checked)serwer('revoke').catch(()=>{});else serwer('state').catch(()=>{})}
+// Cofnięcie zgody: czekająca tura przepada od razu po obu stronach, mikrofon staje. Odpowiedź, która już wróciła z serwera, nie zostanie pokazana ani przeczytana.
+zgoda.onchange=()=>{if(!zgoda.checked)s.uniewaznij('zgoda');l.ustawZgode(zgoda.checked)}
+// Utrata sieci przy rozmowie z modelem: mikrofon staje i nic nie rusza samo po powrocie. Zaległy STOP idzie do serwera jako pierwszy.
+window.addEventListener('offline',()=>{if(zgoda.checked)s.uniewaznij('polaczenie')})
+window.addEventListener('online',()=>{l.stan().catch(()=>{})})
 function utrataTrasy(){
   ucho.ustawEcho?.(false)
   el('sluchawki').checked=false
@@ -133,13 +134,14 @@ el('sluchawki').onchange=()=>{
 }
 navigator.mediaDevices?.addEventListener?.('devicechange',utrataTrasy)
 el('zakoncz').onclick=async()=>{s.zakoncz('uzytkownik');try{await fetch('/memory',{method:'POST',headers:{'content-type':'application/json','x-lab':meta('lab')},body:JSON.stringify({account:konto.value,action:'finish'})});el('podpowiedz').textContent='Rozmowa zamknięta. Jeśli pamięć trwała jest włączona, zostało z niej krótkie wspomnienie.'}catch{}}
-el('usun').onclick=async()=>{s.zakoncz('uzytkownik');try{await serwer('forget')}catch{};lista.replaceChildren();el('pytanie').textContent=el('odpowiedz').textContent='—';el('dodatki').replaceChildren()}
+el('usun').onclick=async()=>{s.zakoncz('uzytkownik');try{await l.usunRozmowe()}catch{};lista.replaceChildren();el('pytanie').textContent=el('odpowiedz').textContent='—';el('dodatki').replaceChildren()}
 konto.onchange=()=>{
-  utrataTrasy();epoka++
+  // Najpierw kończy się rozmowa starego konta (przerwanie idzie do NIEGO), dopiero potem łącze przechodzi na nowe.
+  utrataTrasy()
   try{sessionStorage.setItem('wieslaw-konto',konto.value)}catch{}
   el('pamiec').href='/pamiec.html#'+konto.value;el('potwierdzenieStop').hidden=true;skad(null)
   zgoda.checked=false;lista.replaceChildren();el('pytanie').textContent=el('odpowiedz').textContent='—';el('dodatki').replaceChildren()
-  serwer('state').catch(()=>{})
+  l.zmienKonto(konto.value)
 }
 document.onvisibilitychange=()=>{if(document.hidden)utrataTrasy()}
 window.onpagehide=()=>s.zakoncz('karta-ukryta')
@@ -152,4 +154,4 @@ function glosy(){
 el('glos').onchange=()=>usta.wybierz?.(el('glos').value)
 window.speechSynthesis?.addEventListener('voiceschanged',glosy);glosy()
 if(PROBA)window.__proba={s,ucho,usta}
-serwer('state').catch(()=>{el('tryb').textContent='Brak połączenia z serwerem demonstratora.'})
+l.stan().catch(()=>{el('tryb').textContent='Brak połączenia z serwerem demonstratora.'})

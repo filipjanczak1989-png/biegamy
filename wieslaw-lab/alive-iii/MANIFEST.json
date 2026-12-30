@@ -1,0 +1,17 @@
+{
+ "opis": "Widok Alive III Astry II, kopia bez zmian. portrait.svg to zawartość <template id=\"wieslaw\"> z laboratorium/bring-to-life/index.html tego samego zapisu (tak samo wycina ją build.mjs Astry II).",
+ "zrodlo": "laboratorium/bring-to-life/aliveIII",
+ "sha": "04dd0d0da9e1b816de9efa429c4b6c8e04c95b7b",
+ "pliki": {
+  "ODBIOR.md": "ee4c191c23a85073211c1cc9c0da302e78888e807e59c9ee2f71d317addb8a4d",
+  "README.md": "f4dba5932b5662bd471c2350a85e6fd8444b0ce75890de477f9cc356787ef415",
+  "diagnostics.mjs": "6ad37221d337655d6cb70c652e455036bf6c84e632425cf9ed2edb4783577fed",
+  "expression.mjs": "0f94137ac9450cdfe846e154f005e26c81e54d8e59decc62641469c331794f6e",
+  "memory.mjs": "9e031d3ac82abe3c5b734e2cb9db214a1bb612588352064fcaaeedbcf668dd7a",
+  "persona.mjs": "26d7ea11956330daa774b1123ed5b4cd9eae3ffd92d858c8e65ce959ca756795",
+  "portrait.svg": "94262872f1f8c9b7f8628ba207f9c7dffd2a9ddeb3054215aaae7252c647a53d",
+  "studio.html": "421e2fdcb8f2511eb4a5b36710c021e3cb6d2357c2f9cf720fcbec6331e16425",
+  "style.css": "99764f09da334ef49f1dfb97da80b2e126ca195ee6071b8a3ffb96c72728abe1",
+  "view.mjs": "ff53a22d101338c2df0a5d174b67a0c48d63c78a9e2381487c24f5a80c745c4c"
+ }
+}

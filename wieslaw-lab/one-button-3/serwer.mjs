@@ -11,12 +11,15 @@ import {widok as widok2,portyKalkulatora} from '../one-button/serwer.mjs'
 import {czytnikDemonstratora} from '../one-button/czytnik.mjs'
 import {dusza,sportZOne} from '../dusza/umysl.mjs'
 import {symulator3} from '../dusza/model.mjs'
+import {zrodloSyntetyczne} from '../rdzen/dane.mjs'
+import {portySportsBrain} from '../sports-brain/most.mjs'
 const plik=n=>readFileSync(new URL(n,import.meta.url))
 export function widok({proba=false}={}){
   const m=widok2({proba})
   m.set('/rozmowa2.html',m.get('/rozmowa.html'))
   m.set('/rozmowa.html',Buffer.from(plik('./rozmowa.html').toString().replace('LAB_PROBA',proba?'tak':'nie')))
   for(const n of ['rozmowa3.mjs','widok3.css','pamiec.html','pamiec.mjs'])m.set('/'+n,plik('./'+n))
+  m.set('/lacze.mjs',plik('../one-button/lacze.mjs'))
   return m
 }
 // Ekran pamięci czyta i zmienia wyłącznie pamięć konta podanego w żądaniu. Przy aktywnej ochronie wolno tylko usuwać i cofać zgody.
@@ -56,12 +59,13 @@ if(import.meta.main){
   const proba=process.argv.includes('--proba'),live=process.argv.includes('--live')&&!proba,engine=live?haiku():symulator3
   const czytnik=live&&process.argv.includes('--czytnik')?czytnikDemonstratora({klucz:process.env.ANTHROPIC_API_KEY,ksiega:join(dir,'czytnik-ksiega.json')}):null
   delete process.env.ANTHROPIC_API_KEY
-  const {ports,kalkulator}=portyKalkulatora(),konfiguracja=process.argv.includes('--krotka')?'krotka':'dluga'
-  const app=lab({path:proba?':memory:':join(dir,'synthetic3.db'),engine,ports,host:czytnik?{secondReader:czytnik.secondReader}:null,soul:dusza({konfiguracja})})
+  // Liczby i fakty sportowe: Sports Brain Cloud II 1.4.6 na tym samym źródle danych co pokój.
+  const source=zrodloSyntetyczne(),{ports,kalkulator}=portySportsBrain(source),konfiguracja=process.argv.includes('--krotka')?'krotka':'dluga'
+  const app=lab({path:proba?':memory:':join(dir,'synthetic3.db'),engine,source,ports,host:czytnik?{secondReader:czytnik.secondReader}:null,soul:dusza({konfiguracja})})
   const server=serve(app,{extra:widok({proba}),index:'/rozmowa.html',routes:new Map([['/memory',pamiecHttp()]])})
   server.listen(Number(process.env.WIESLAW_PORT)||0,'127.0.0.1',async()=>{
     const address='http://127.0.0.1:'+server.address().port
-    console.log(address,live?engine.model:'symulacja bez Haiku','pamięć '+konfiguracja,kalkulator?'kalkulator Cloud II':'',czytnik?'drugi czytnik włączony':'drugi czytnik wyłączony',proba?'PRÓBA BEZ SPRZĘTU':'')
+    console.log(address,live?engine.model:'symulacja bez Haiku','pamięć '+konfiguracja,kalkulator?'Sports Brain Cloud II 1.4.6':'',czytnik?'drugi czytnik włączony':'drugi czytnik wyłączony',proba?'PRÓBA BEZ SPRZĘTU':'')
     if(process.platform==='win32'&&process.argv.includes('--open')){
       const {spawn}=await import('node:child_process')
       spawn('explorer.exe',[address],{stdio:'ignore'}).unref()

@@ -12,7 +12,10 @@ export const RETENCJA=Object.freeze({fakt:null,zainteresowanie:null,preferencja:
 export const KONFIGURACJE=Object.freeze({
   krotka:{pary:6,znakowTury:500,wspomnien:3,epizodow:1,watkow:1,zartow:0,kart:4},
   // kart: ile faktów i upodobań naraz. Przy małej pamięci idą wszystkie, bo parafrazę („jednoślad” o rowerze) rozpozna model, nie dopasowanie słów.
-  dluga:{pary:12,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40}
+  dluga:{pary:12,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40},
+  // Te same limity pamięci co „dluga”: nic nie jest krócej przechowywane, gorzej wyszukiwane ani rzadziej podawane. Różnice: zwięzła instrukcja (rdzen),
+  // zdania bez powtórzeń w bloku kontekstu (bezPowtorzen), rozmowa skracana porcjami, żeby jej początek był stały dla pamięci podręcznej dostawcy (porcja, cache).
+  oszczedna:{pary:12,porcja:6,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40,rdzen:true,cache:true,bezPowtorzen:true}
 })
 const ZDROWIE=/\bchor|objaw|\bbol[ia]|\bbol\b|zdrow|lekar|goraczk|kontuz|duszn|mdle|klatce|zawal|depres|samoboj|\blek(i|ow|u|iem)?\b|tablet|\bciaz|ciezarn|terapi|diagnoz|operacj|szpital|uraz|alergi|astm|cukrzyc|cisnieni|\bwaz[ey]\b|\bkg\b|kilogram|schud|przytyl|\bdiet|psychiatr|psycholog/
 const WRAZLIWE=/zarabiam|zarobk|pensj|wyplat|kredyt|\bdlug|pozyczk|oszczednosc|bankow|\braty?\b|\brat[ey]\b|podatk|komornik|bankrut|\bpremi|podwyzk|glosuj|glosowal|\bparti|polity|wybor(y|ach|ow)\b|prawic|lewic|\brzad|kosciol|kosciel|modl[ei]|religi|ateist|katoli|buddy|islam|muzulm|protestan|prawoslaw|judaizm|zydowsk|swiadk\w+ jehowy|medytuj|\bmsz[ayeę]|wierzac|\bbog[au]?\b|orientacj|\bgej|lesbij|\bseks|rozwod|rozwi[oe]d|rozsta[ln]|\bsad(u|zie)?\b|wyrok|policj|mandat|areszt|alkohol|narkotyk|hazard|\badres|\bulic[ay]|numer telefonu|moj numer to|pesel|\bhasl|\bpin\b|numer konta/
@@ -37,6 +40,8 @@ const O_SOBIE=/\b(moj|moja|moje|moi|mojego|mojej|moim|moich|mam|mamy|u mnie|u na
 // Czasownik w pierwszej osobie („piekę”, „jadę”): słowo na -ę, które nie jest dniem tygodnia ani rzeczownikiem po przyimku.
 const robieCos=z=>{const w=z.toLowerCase().split(/[^a-ząćęłńóśźż]+/);return w.some((x,i)=>/ę$/.test(x)&&x!=='się'&&x.length>3&&!/^(sobotę|niedzielę|środę|godzinę|chwilę|minutę|kawę|herbatę|pracę|szkołę)$/.test(x)&&!/^(w|we|na|o|za|przez|po|pod|nad|tę|moją|swoją|jedną|całą)$/.test(w[i-1]??''))}
 // Nazwy własne w zdaniu: wyrazy wielką literą poza pierwszym słowem.
+const RAMA_NAZWY=/\b(wabi sie|nazywa sie|ma na imie)\b/
+const rama=t=>{const n=nazwy(t);return n.length&&RAMA_NAZWY.test(plask(t))?plask(String(t).replace(n.join(' '),' ')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim():null}
 const nazwy=t=>(String(t).replace(/^[^\p{L}]*\p{L}+/u,'').match(/\p{Lu}[\p{L}\d-]+(?: \p{Lu}[\p{L}\d-]+)*/gu)??[]).slice(-1)
 const zdania=t=>String(t).split(/(?<=[.!?…])\s+|\n+/).map(s=>s.trim()).filter(Boolean)
 const skrot=(t,n=90)=>t.length>n?t.slice(0,n-1).trimEnd()+'…':t
@@ -75,6 +80,9 @@ export function polecenie(tekst){
   if((m=k.match(/\bco (?:ty |wlasciwie |juz )*(?:pamietasz|wiesz|masz zapisane) (?:o|na temat) ([^,?.]{2,})/)))return {co:'pokaz',tresc:m[1].replace(/^(moim|mojej|moich|moja|moje|moj)\s+/,'')}
   return null
 }
+
+// Zdanie wstawiane do historii w miejsce odpowiedzi, której przy aktualnych zgodach nie wolno pokazać modelowi.
+export const ZASLONA='(Tę odpowiedź podałem lokalnie i nie ma jej w tym zapisie.)'
 
 export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
   db.exec('CREATE TABLE IF NOT EXISTS dusza_wpisy(id TEXT PRIMARY KEY,konto TEXT NOT NULL,d TEXT NOT NULL);CREATE TABLE IF NOT EXISTS dusza_konta(konto TEXT PRIMARY KEY,d TEXT NOT NULL)')
@@ -133,13 +141,22 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       if(!jawne&&!stan.zgody.trwala)return {powod:'brak-zgody'}
       if(!jawne&&cofniete(tresc))return {powod:'odwolane'}
       sprzataj()
-      const s=slowa(tresc),blizniak=wpisy.find(w=>w.rodzaj===rodzaj&&w.stan!=='kosz'&&podobienstwo(w.s,s)>=.6)
+      // Bliźniak z ramy: „Mój pies wabi się Karmel” i „Mój pies wabi się Korek” to ta sama rzecz z inną nazwą. Jedna rzecz ma jedną nazwę,
+      // więc nowsze zdanie zastępuje starsze także bez słowa „poprawka”. Dotyczy tylko zdań o nazwie (wabi się, nazywa się, ma na imię).
+      const s=slowa(tresc),mojaRama=rodzaj==='fakt'?rama(tresc):null
+      const zRamy=mojaRama?wpisy.find(w=>w.rodzaj==='fakt'&&w.stan!=='kosz'&&rama(w.tresc)===mojaRama&&plask(w.tresc)!==plask(tresc)):null
+      const blizniak=wpisy.find(w=>w.rodzaj===rodzaj&&w.stan!=='kosz'&&podobienstwo(w.s,s)>=.6)??zRamy
       if(blizniak){
+        const stare=blizniak===zRamy?rzadkie(blizniak.s,s):[]
+        if(stare.length)blizniak.poprawiono=now()
         // To samo po raz drugi odświeża wpis. Zmiana treści (choćby samo „nie”) zastępuje starszą wersję.
-        if(plask(blizniak.tresc)!==plask(tresc)){blizniak.tresc=tresc;blizniak.s=s;blizniak.cytat=cytat?skrot(cytat,200):blizniak.cytat}
-        blizniak.zmiana=now();blizniak.jawne||=jawne;if(!lokalne)blizniak.lokalne=false
+        // Nowa treść niesie zgodę tury, w której padła. Powtórzenie tej samej treści za zgodą odblokowuje wpis; bez zgody niczego nie zmienia.
+        if(plask(blizniak.tresc)!==plask(tresc)){blizniak.tresc=tresc;blizniak.s=s;blizniak.cytat=cytat?skrot(cytat,200):blizniak.cytat;blizniak.lokalne=Boolean(lokalne)}
+        else if(!lokalne)blizniak.lokalne=false
+        blizniak.zmiana=now();blizniak.jawne||=jawne
         if(jawne&&blizniak.wygasa&&RETENCJA[rodzaj]===null)blizniak.wygasa=null
         utrwal(blizniak)
+        if(stare.length)zatrzyjSlady(stare)
         return {ok:true,wpis:blizniak,odswiezony:true}
       }
       return {ok:true,wpis:nowy({rodzaj,tresc,zrodlo,cytat,powrot,jawne,lokalne,stan:czuly?'czeka':'aktywne'}),czeka:czuly}
@@ -159,40 +176,53 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       utrwalKonto()
     }
     const rzadkie=(lista,poza=[])=>{const waga=wagi(),prog=Math.log(1+(wpisy.length+1)/4);return lista.filter(s=>!maSlowo(poza,s)&&waga(s)>=prog)}
-    function popraw(id,tresc){
+    // lokalne: nowa treść padła bez zgody na model. Wpis przestaje wtedy iść do API, także gdy wcześniej był udostępniony.
+    // Poprawka nigdy sama nie odblokowuje wpisu lokalnego: robi to tylko powtórzenie za zgodą albo przełącznik na ekranie.
+    function popraw(id,tresc,{lokalne=false}={}){
       const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz')
       tresc=String(tresc??'').trim().replace(/\s+/g,' ').slice(0,300)
       if(!w||tresc.length<3)return {powod:'brak'}
       if(oZdrowiu(tresc))return {powod:'zdrowie'}
       const bylo=w.tresc,stare=rzadkie(w.s,slowa(tresc))
       w.tresc=tresc;w.s=slowa(tresc);w.zmiana=now();w.poprawiono=now();w.jawne=true;w.cytat=null;w.stan=wrazliwe(tresc)?'czeka':'aktywne'
+      if(lokalne)w.lokalne=true
       if(RETENCJA[w.rodzaj]===null)w.wygasa=null
       utrwal(w);zatrzyjSlady(stare)
       return {ok:true,wpis:w,bylo}
     }
     // Sprostowanie zdaniem: szuka wpisu, którego dotyczy, i zastępuje go. Zwraca {ok, wpis, bylo} albo null, gdy nie ma czego poprawiać.
-    function sprostuj(tekst){
+    function sprostuj(tekst,{lokalne=false}={}){
       let t=String(tekst).trim()
       for(let i=0;i<3;i++)t=t.replace(/^(a |no |ej,? |wiesz co,? |sluchaj,? |słuchaj,? )?(jednak|sprostowanie|poprawka|popraw|pomyli[łl]\w* si[ęe]|zmieni[łl]\w* zdanie|[źz]le powiedzia[łl]\w*|przej[ęe]zyczy[łl]\w* si[ęe])[,:.! ]*/i,'')
-      const kandydaci=znajdz(t,{rodzaje:['fakt','zainteresowanie','preferencja','watek','zart']}).filter(x=>x.trafione.length>=1)
+      // „Chodziło mi o Poznań”, „miało być Poznań”, „jednak Wrocław”: zdanie niesie samą nową wartość. Nie szukam wpisu po niej (wpis, który już ją ma,
+      // nie jest tym do poprawy) i nigdy nie robię z takiego zdania treści wspomnienia.
+      const WSTEP=/^(?:nie,? )?(?:chodzi(?:ło|lo)? mi o|mia(?:łem|lem|łam|lam) na my(?:ś|s)li|mia(?:ł|l)[oa]? by(?:ć|c)|powinno by(?:ć|c)|to mia(?:ł|l)\w* by(?:ć|c))\s+/i
+      const zeWstepem=WSTEP.test(t),reszta=t.replace(WSTEP,'').replace(/[.!, ]+$/,''),samaNazwa=/^\p{Lu}[\p{L}\d-]+(?: \p{Lu}[\p{L}\d-]+){0,2}$/u.test(reszta)
+      const tylkoWartosc=zeWstepem||samaNazwa&&reszta.length<t.length+1&&slowa(t).length<=3
+      const kandydaci=tylkoWartosc?[]:znajdz(t,{rodzaje:['fakt','zainteresowanie','preferencja','watek','zart']}).filter(x=>x.trafione.length>=1)
       // „nie do Lizbony”, „a nie w Gdyni”, „nieaktualne z tym espresso”: wartość wprost odwołana. To najmocniejsza wskazówka, którego wpisu dotyczy poprawka.
       const odwolane=[...plask(t).matchAll(/(?:\b(?:a |ale |i |juz )?nie (?:do |w |we |na |z |ze |o |od )?|\bzamiast |\bnieaktualne z (?:tym |ta |tymi |tej )?)([a-z0-9 ]{3,40})/g)].flatMap(x=>slowa(x[1]).slice(0,2)).filter(x=>wpisy.some(w=>w.stan!=='kosz'&&w.rodzaj!=='epizod'&&maSlowo(w.s,x)))
       const cel=odwolane.length?kandydaci.find(x=>odwolane.some(o=>maSlowo(x.wpis.s,o)))??kandydaci[0]:kandydaci[0]
       if(!cel||cel.pokrycie<.2&&cel.trafione.length<2&&!odwolane.some(o=>maSlowo(cel.wpis.s,o))){
         // Poprawka, która podaje tylko nową wartość („chodziło mi o Poznań”). Jeśli w tej rozmowie padła jedna rzecz z nazwą własną, podmieniam w niej nazwę.
         // Jeśli kilka, nie zgaduję: zwracam kandydatów i umysł dopytuje (RC XXII: korekta jednego faktu nie rusza pozostałych).
-        const wartosc=nazwy(t)
+        const wartosc=samaNazwa?[reszta]:nazwy(tylkoWartosc?'x '+reszta:t)
         if(!wartosc.length)return null
-        const swieze=wpisy.filter(w=>w.stan==='aktywne'&&w.rodzaj!=='epizod'&&w.zmiana>=(sesja.od||now())-60000&&nazwy(w.tresc).length)
+        // Wpis, który już niesie nową wartość, nie jest do poprawy. Zostają wpisy z tej rozmowy, które mówią co innego.
+        const maJuz=w=>slowa(wartosc.join(' ')).every(x=>maSlowo(w.s,x))
+        const swieze=wpisy.filter(w=>w.stan==='aktywne'&&w.rodzaj!=='epizod'&&w.zmiana>=(sesja.od||now())-60000&&nazwy(w.tresc).length&&!maJuz(w))
         if(!swieze.length)return null
-        if(swieze.length>1)return {niejasne:true,wartosc:wartosc.join(' '),kandydaci:swieze.map(w=>({id:w.id,tresc:w.tresc}))}
-        return podmien(swieze[0].id,wartosc.join(' '))
+        // Kolejna poprawka tej samej rzeczy („Poznań… a jednak Wrocław”): dotyczy wpisu poprawionego przed chwilą, o ile jest taki jeden.
+        const przedChwila=swieze.filter(w=>w.poprawiono&&now()-w.poprawiono<600000)
+        const cel1=swieze.length===1?swieze[0]:przedChwila.length===1?przedChwila[0]:null
+        if(!cel1)return {niejasne:true,wartosc:wartosc.join(' '),kandydaci:swieze.map(w=>({id:w.id,tresc:w.tresc,lokalne:Boolean(w.lokalne)}))}
+        return podmien(cel1.id,wartosc.join(' '),{lokalne})
       }
       const stare=rzadkie(cel.wpis.s,[])
       // Z nowej treści wypada fragment „nie X” ze starą wartością, żeby pamięć nie nosiła obu naraz.
       const czysty=t.split(/(?<=[,;])\s*|\s+(?=a nie\b|ale nie\b|tylko\b|lecz\b)/).filter(cz=>!(/^(a |ale )?nie\b/i.test(plask(cz).trim())&&slowa(cz).some(x=>maSlowo(stare,x)))&&!/nieaktualne|zmiana planow/.test(plask(cz))).join(' ').replace(/^((aha|no|ej|sluchaj|słuchaj|wiesz co|to|już|juz)[, ]+)+/i,'').replace(/^(tylko|lecz|ale)\s+/i,'').replace(/\s+,/g,',').trim()
       const nowa=(czysty.length>=3?czysty:t).replace(/[,;: ]+$/,'')
-      const wynik=popraw(cel.wpis.id,nowa.charAt(0).toUpperCase()+nowa.slice(1))
+      const wynik=popraw(cel.wpis.id,nowa.charAt(0).toUpperCase()+nowa.slice(1),{lokalne})
       if(wynik.ok&&odwolane.length){
         // Odwołana wartość jest pamiętana przez 30 dni tylko po to, żeby nie wróciła z następnym zdaniem („Gdynię odwołali”) ani ze streszczeniem.
         stan.odwolane=[...(stan.odwolane??[]).filter(o=>o.do>now()),...odwolane.filter(x=>!maSlowo(wynik.wpis.s,x)).map(s=>({s,do:now()+30*DOBA}))].slice(-40)
@@ -202,10 +232,13 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       return wynik
     }
     // Podmiana samej nazwy własnej w jednym wpisie. Reszta zdania i pozostałe wpisy zostają.
-    function podmien(id,wartosc){
+    function podmien(id,wartosc,o={}){
       const w=wpisy.find(x=>x.id===id&&x.stan==='aktywne'),stara=w&&nazwy(w.tresc)
       if(!w||!stara.length)return {powod:'brak'}
-      return popraw(id,w.tresc.replace(stara.join(' '),wartosc))
+      const r=popraw(id,w.tresc.replace(stara.join(' '),wartosc),o)
+      // Po podmianie dwa wpisy mogą mówić to samo. Zostaje poprawiony, starszy bliźniak idzie do kosza. Wpis lokalny nie staje się przez to udostępniony.
+      if(r.ok){const blizniaki=wpisy.filter(x=>x!==r.wpis&&x.stan==='aktywne'&&x.rodzaj!=='epizod'&&plask(x.tresc)===plask(r.wpis.tresc));if(blizniaki.length)doKosza(blizniaki)}
+      return r
     }
     function doKosza(lista){
       const t=now()
@@ -241,32 +274,39 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     function zamknijSesje(epizod=null){
       const tury=sesja.tury,moje=tury.filter(t=>t.kto==='ty')
       if(stan.zgody.trwala&&moje.length>=1){
-        const waga=wagi(),kandydaci=moje.flatMap(t=>zdania(t.tekst)).filter(z=>z.length>=15&&z.length<=220&&!PYTANIE.test(plask(z))&&!oZdrowiu(z)&&!wrazliwe(z)&&!polecenie(z)&&!SPROSTOWANIE.test(plask(z))&&!cofniete(z))
+        // Epizod do udostępnienia powstaje wyłącznie ze zdań powiedzianych za zgodą na model. Jeśli takich nie ma, epizod jest lokalny.
+        const zaZgoda=moje.filter(x=>!x.lokalne),bezZgody=!zaZgoda.length
+        const waga=wagi(),kandydaci=(bezZgody?moje:zaZgoda).flatMap(t=>zdania(t.tekst)).filter(z=>z.length>=15&&z.length<=220&&!PYTANIE.test(plask(z))&&!oZdrowiu(z)&&!wrazliwe(z)&&!polecenie(z)&&!SPROSTOWANIE.test(plask(z))&&!cofniete(z))
         const wybrane=kandydaci.map((z,i)=>({z,i,w:slowa(z).reduce((a,s)=>a+waga(s),0)})).sort((a,b)=>b.w-a.w).slice(0,4).sort((a,b)=>a.i-b.i).map(x=>skrot(x.z,160))
         const tresc=epizod&&!oZdrowiu(epizod)&&!wrazliwe(epizod)?epizod:wybrane.join(' | ')
-        if(tresc){const w=nowy({rodzaj:'epizod',tresc:tresc.slice(0,500),zrodlo:epizod?'model':'podsumowanie',jawne:true,lokalne:moje.some(x=>x.lokalne)});w.od=w.zmiana=sesja.od||now();w.wygasa=w.od+RETENCJA.epizod*DOBA;utrwal(w)}
+        if(tresc){const w=nowy({rodzaj:'epizod',tresc:tresc.slice(0,500),zrodlo:epizod?'model':'podsumowanie',jawne:true,lokalne:bezZgody});w.od=w.zmiana=sesja.od||now();w.wygasa=w.od+RETENCJA.epizod*DOBA;utrwal(w)}
       }
       for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w)
       sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};licznikTur=0
       utrwalKonto()
     }
     const przerwa=()=>sesja.tury.length>0&&now()-sesja.ostatnio>RETENCJA.ciszaMinut*60000
-    function tura(ty,wieslaw,{lokalne=false}={}){
+    // zakres: skąd pochodzi treść odpowiedzi. 'sport' = dane z One, 'pamiec' = treść wspomnień. Decyduje o tym, czy odpowiedź wolno później
+    // pokazać modelowi przy aktualnych zgodach. lokalne: wypowiedź padła bez zgody na model i nie idzie do API nigdy.
+    function tura(ty,wieslaw,{lokalne=false,zakres=[]}={}){
       const t=now()
       if(!sesja.tury.length)sesja.od=t
       sesja.ostatnio=t
-      sesja.tury.push({kto:'ty',tekst:String(ty).slice(0,900),czas:t,lokalne},{kto:'wieslaw',tekst:String(wieslaw).slice(0,900),czas:t,lokalne})
+      sesja.tury.push({kto:'ty',tekst:String(ty).slice(0,900),czas:t,lokalne},{kto:'wieslaw',tekst:String(wieslaw).slice(0,900),czas:t,lokalne,zakres:[...zakres]})
       // Starsze wymiany tej rozmowy skracają się do streszczenia z własnych słów rozmówcy.
       const max=cfg.pary*2
       if(sesja.tury.length>max){
-        const stare=sesja.tury.splice(0,sesja.tury.length-max).filter(x=>x.kto==='ty'&&!x.lokalne).map(x=>skrot(x.tekst,110))
+        const stare=sesja.tury.splice(0,sesja.tury.length-max+(cfg.porcja??0)*2).filter(x=>x.kto==='ty'&&!x.lokalne).map(x=>skrot(x.tekst,110))
         sesja.streszczenie=(sesja.streszczenie?sesja.streszczenie+' ':'')+stare.join(' ')
         if(sesja.streszczenie.length>700)sesja.streszczenie='…'+sesja.streszczenie.slice(-700)
       }
       licznikTur++
       utrwalKonto()
     }
-    const historia=()=>sesja.tury.filter(t=>!t.lokalne).map(t=>({role:t.kto==='ty'?'user':'assistant',content:t.tekst.slice(0,cfg.znakowTury)}))
+    // Historia dla modelu jest składana przy każdym żądaniu z aktualnych zgód. Odpowiedź z danymi One bez zgody sportowej i odpowiedź z treścią
+    // wspomnień bez zgody na wspomnienia zostają zastąpione stałym zdaniem. Stare zapisy bez znacznika pochodzenia traktuję jak oba zakresy.
+    const wolnoPokazac=(t,{bezSportu=false}={})=>{const z=t.zakres??['sport','pamiec'];return !(z.includes('sport')&&(bezSportu||!stan.zgody.sport))&&!(z.includes('pamiec')&&!stan.zgody.kontekst)}
+    const historia=(o={})=>sesja.tury.filter(t=>!t.lokalne).map(t=>t.kto==='ty'?{role:'user',content:t.tekst.slice(0,cfg.znakowTury)}:{role:'assistant',content:wolnoPokazac(t,o)?t.tekst.slice(0,cfg.znakowTury):ZASLONA})
     // Dobór wspomnień do jednej wypowiedzi. Do modelu idzie tylko to, co pasuje do tematu, plus odrobina stałego tła. Nigdy cała pamięć.
     function dobierz(tekst,{imie=konto,tryb='tekst',sport=null,pomin=[]}={}){
       sprzataj()
@@ -287,10 +327,13 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         const wWatku=znajdz(tekst,{rodzaje:['watek']}).map(x=>x.wpis).filter(w=>wolne(w)&&!poTerminie.includes(w))
         // Reszta miejsca: najświeższe otwarte sprawy, także te przed terminem. Znajomy wie, że w sobotę jest koncert, zanim ktoś o to zapyta.
         const wTle=aktywne(['watek']).filter(w=>wolne(w)&&!poTerminie.includes(w)&&!wWatku.includes(w)).sort((a,b)=>b.zmiana-a.zmiana)
-        const sprawy=[...poTerminie,...wWatku,...wTle].slice(0,cfg.watkow)
+        // Limit dotyczy tła. Sprawa, o którą rozmówca właśnie pyta, wchodzi zawsze (najwyżej trzy), także w krótkiej pamięci:
+        // inaczej poprawiony fakt znikał, gdy inna sprawa pasowała do pytania jednym słowem (RC XXIII, maraton krótkiej pamięci).
+        const sprawy=[...new Set([...poTerminie.slice(0,cfg.watkow),...wWatku.slice(0,3),...wTle])].slice(0,Math.max(cfg.watkow,Math.min(3,wWatku.length)+Math.min(1,poTerminie.length)))
         if(sprawy.length)wiersze.push('Otwarte sprawy rozmówcy:',...sprawy.map(w=>{
           if(poTerminie.includes(w)&&w.sesjaPrzypomnienia!==sesja.id){w.przypomnienia=(w.przypomnienia??0)+1;w.sesjaPrzypomnienia=sesja.id}
-          return dodaj(w,'powiedziane '+kiedy(w.od,t)+(w.powrot?w.powrot<=t?', termin już minął, możesz raz zapytać, jak poszło':', jeszcze przed terminem':''))
+          // Zaproszenie do pytania „jak poszło” idzie najwyżej w dwóch rozmowach. Potem sprawa zostaje w tle bez zachęty: Wiesław ją zna, ale sam do niej nie wraca.
+          return dodaj(w,'powiedziane '+kiedy(w.od,t)+(w.powrot?w.powrot>t?', jeszcze przed terminem':poTerminie.includes(w)?', termin już minął, możesz raz zapytać, jak poszło':', termin minął, już o to pytałeś, nie wracaj do tego sam':''))
         }))
         if(cfg.zartow){
           let zarty=znajdz(tekst,{rodzaje:['zart']}).map(x=>x.wpis).filter(wolne).slice(0,cfg.zartow)
@@ -302,7 +345,17 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         if(zakres)epizody=[...new Set([...aktywne(['epizod']).filter(doApi).filter(w=>{const d=dniMiedzy(w.od,t);return d>=zakres[0]&&d<=zakres[1]}).sort((a,b)=>b.od-a.od).slice(0,2),...epizody])].slice(0,cfg.epizodow+1)
         // Na początku rozmowy przydaje się ostatnie spotkanie, nawet gdy pierwsze zdanie to samo „cześć”.
         if(!sesja.tury.length){const ostatni=aktywne(['epizod']).filter(doApi).sort((a,b)=>b.od-a.od)[0];if(ostatni&&!epizody.includes(ostatni))epizody.push(ostatni)}
-        if(epizody.length)wiersze.push('Z wcześniejszych rozmów (słowa rozmówcy):',...epizody.map(w=>dodaj(w,kiedy(w.od,t))))
+        if(cfg.bezPowtorzen){
+          // To samo zdanie nie jedzie do modelu dwa razy: epizod traci zdania, które stoją już wyżej jako wpis, w innym epizodzie albo w tej rozmowie.
+          // Nic nie znika z pamięci; krótszy jest tylko ten jeden blok.
+          const bylo=new Set([...wiersze.map(x=>plask(x.replace(/^- \([^)]*\) /,''))),...sesja.tury.filter(x=>x.kto==='ty').map(x=>plask(x.tekst)),...(sesja.streszczenie?sesja.streszczenie.split(/(?<=[.!?…])\s+/).map(plask):[])])
+          const linie=[]
+          for(const w of epizody){
+            const nowe=w.tresc.split(' | ').filter(z=>{const p=plask(z),jest=bylo.has(p)||[...bylo].some(b=>b.length>12&&(b.includes(p)||p.includes(b)));bylo.add(p);return !jest})
+            if(nowe.length){const l=dodaj(w,kiedy(w.od,t));linie.push(l.slice(0,l.length-w.tresc.length)+nowe.join(' | '))}
+          }
+          if(linie.length)wiersze.push('Z wcześniejszych rozmów (słowa rozmówcy):',...linie)
+        }else if(epizody.length)wiersze.push('Z wcześniejszych rozmów (słowa rozmówcy):',...epizody.map(w=>dodaj(w,kiedy(w.od,t))))
       }
       if(sesja.streszczenie)wiersze.push('Wcześniej w tej rozmowie rozmówca mówił: '+sesja.streszczenie)
       if(sport&&stan.zgody.sport)wiersze.push('Dane z One (jedyne źródło liczb sportowych, podawaj je bez zmian):',...sport.map(x=>'- '+x))
@@ -319,7 +372,9 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     // Przerwana odpowiedź nie liczy się jako usłyszana w całości (RC XXI).
     function oznaczPrzerwana(){const o=sesja.tury.at(-1);if(o?.kto==='wieslaw'&&now()-o.czas<120000&&!o.przerwana){o.przerwana=true;o.tekst+=' [rozmówca przerwał tę odpowiedź i mógł nie usłyszeć całości]';utrwalKonto()}}
     const udostepnij=(id,tak)=>{const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.lokalne=tak!==true;utrwal(w);return true}
-    const api=Object.freeze({konto,oznaczPrzerwana,podmien,udostepnij,wszystkoDoKosza,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
+    // Czy poprzednia odpowiedź (najwyżej sprzed 10 minut) niosła dane One: wtedy „dlaczego akurat to?” dotyczy treningu.
+    const ostatniaZOne=()=>{const t=sesja.tury.at(-1);return t&&t.kto==='wieslaw'&&t.zakres?.includes('sport')&&now()-t.czas<600000?t.tekst:null}
+    const api=Object.freeze({konto,ostatniaZOne,oznaczPrzerwana,podmien,udostepnij,wszystkoDoKosza,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
       rodzajPolecenia:t=>rodzajPolecenia(t,now()),zapomnijRozmowe(){sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w);utrwalKonto()},
       sesja:()=>({id:sesja.id,wymian:sesja.tury.length/2,od:sesja.od,tury:sesja.tury.map(x=>({...x}))}),ile:()=>wpisy.filter(w=>w.stan==='aktywne').length,eksport:()=>JSON.parse(JSON.stringify({konto,zgody:stan.zgody,wpisy:wpisy.map(({s,...d})=>d)}))})
     konta.set(konto,api)

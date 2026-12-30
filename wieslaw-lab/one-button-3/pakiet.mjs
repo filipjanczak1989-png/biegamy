@@ -17,7 +17,7 @@ await import('./serwer.mjs');await import('./egzamin-osobowosci.mjs');await impo
 for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs',
   'rozmowa.html','rozmowa3.mjs','widok3.css','pamiec.html','pamiec.mjs','Start.cmd','Haiku.ps1','Egzamin.ps1','README.md','INSTRUKCJE.md','WIESLAW-DNA.md','KONTRAKT-INTEGRACJI.md','PRZED-PO.md','proba-przegladarka.mjs',
   '../dusza/dusza.test.mjs','../regresja-rc/rc22-test.mjs','../regresja-rc/rc22-http.mjs','../regresja-rc/rc21-pamiec.mjs',
-  '../one-button/rozmowa.html','../one-button/rozmowa.mjs','../one-button/widok.css','../one-button/sterownik.mjs','../one-button/ucho-chrome.mjs','../one-button/usta-chrome.mjs','../one-button/atrapy.mjs','../one-button/proba.mjs',
+  '../one-button/rozmowa.html','../one-button/rozmowa.mjs','../one-button/widok.css','../one-button/sterownik.mjs','../one-button/lacze.mjs','../one-button/lacze.test.mjs','../one-button/ucho-chrome.mjs','../one-button/usta-chrome.mjs','../one-button/atrapy.mjs','../one-button/proba.mjs',
   '../one-button/Start.cmd','../one-button/Haiku.ps1','../one-button/README.md','../one-button/INSTRUKCJE.md','../one-button/sterownik.test.mjs','../one-button/czytnik.test.mjs',
   '../zamrozone-1.4.5/ZRODLO.json','../zamrozone-1.4.5/zamrozone.test.mjs',
   '../lets-talk/index.html','../lets-talk/ui.mjs','../lets-talk/lab.css','../lets-talk/Privacy.md','../lets-talk/Personality.md','../lets-talk/lab.test.mjs','../lets-talk/reader.mjs'])

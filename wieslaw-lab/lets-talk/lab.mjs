@@ -53,7 +53,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      try{for(const n of ['cost:'+a,'all'])put(n,(get(n)??0)+amount);db.exec('COMMIT')}
      catch(e){db.exec('ROLLBACK');throw e}
    }}
-   const dusza=mind?.otworz(a,{tool,ledger})
+   const dusza=mind?.otworz(a,{tool,ledger,why:port.why,check:port.check})
    // Każdy sygnał zdrowotny otwiera alarm z numerem. Nieznany poziom liczy się jak „przerwij”. Alarm może tylko przybyć: zdejmuje go wyłącznie resolve().
    const raise=level=>guard.zapisz(a,POZIOMY[level]?level:'przerwij')
    // Blokada sprzed tej wersji była samą flagą. Staje się alarmem z numerem, żeby dało się ją świadomie zamknąć bez kasowania danych.
@@ -119,14 +119,16 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const open=guard.stan(a)
        if(open?.nr&&zamkniecie(text,open.poziom,open.swiezy))return local(open.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,{held:true})
        // Polecenia pamięci obsługuje dusza, lokalnie i bez modelu. Przy aktywnym alarmie wolno tylko zapominać i cofać zgodę.
-       if(dusza){const m=dusza.przed({text,voice,held:!cleared()});if(m)return m}
+       if(dusza){const m=dusza.przed({text,voice,held:!cleared(),consent});if(m)return m}
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        if(/kasi[aę].*wyprzedz.*koncze kariere/.test(k))return local('Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?')
        proposal=null
        const askRun=/mam (pol godziny|[0-9]+ min).*co robimy/.test(k)
        const reluctant=/nie chce (mi sie )?biegac/.test(k)
        const distance=k.match(/(?:^| )(\d{1,2}(?:[.,]\d{1,3})?) *(km|kilometr[a-z]*)\b/)
-       const out=await chat.powiedz(askRun?'Idę pobiegać, '+text:reluctant?'Nie mam motywacji':text)
+       // „Co mam jutro?” bez słowa „plan” to nadal pytanie o plan: rdzeń dostaje je w pełnej postaci, treść rozmówcy zostaje nietknięta.
+       const oPlan=/^(?:a |to |no |i )*co (?:ja )?(?:mam|robie|biegam|mnie czeka)(?: (?:na|w|we))? (?:dzis|dzisiaj|jutro|pojutrze|poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)(?: (?:rano|wieczorem|po poludniu))?[?.! ]*$/.test(k)
+       const out=await chat.powiedz(askRun?'Idę pobiegać, '+text:reluctant?'Nie mam motywacji':oPlan?text.replace(/[?.! ]+$/,'')+' w planie?':text)
        const safe=await core.ograniczenia(a)
        if(!safe.model||out.slady?.stanBezpieczenstwa||out.zdrowie){
          raise(core.straz.trwalosc.stan(a)?.poziom);proposal=null;history=[];summary={}
@@ -167,7 +169,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const sport=({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
-       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,evidence,fallback,signal:controller.signal,alive:()=>id===revision&&cleared(),spend:c=>{spent+=c}})
+       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&cleared(),spend:c=>{spent+=c}})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
        if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback

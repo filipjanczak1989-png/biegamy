@@ -1,0 +1,53 @@
+// Łącze strony z serwerem rozmowy. Jedno miejsce, w którym żądanie dostaje konto i zgodę z chwili wysłania, a odpowiedź jest sprawdzana
+// z chwilą odbioru: po zmianie konta, cofnięciu zgody, STOP albo usunięciu rozmowy wynik starej tury jest nieważny i nie trafia na ekran ani do lektora.
+// Niczego nie rozstrzyga o bezpieczeństwie: ochrona, STOP i unieważnianie tur działają na serwerze niezależnie od tej strony.
+export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>navigator.onLine,naStan=()=>{},naLacze=()=>{}}){
+  let epoka=0,zgoda=false,zaleglyStop=null
+  async function wyslij(account,action,dane={},url='/turn'){
+    const res=await pobierz(url,{method:'POST',headers:{'content-type':'application/json','x-lab':token},body:JSON.stringify({account,action,...dane})})
+    if(!res.ok)throw Object.assign(Error('serwer'),{status:res.status})
+    return res.json()
+  }
+  // STOP, którego serwer nie potwierdził, idzie jako pierwszy przy następnym połączeniu. Dopóki nie przejdzie, żadna tura nie rusza.
+  async function wyrownaj(){
+    if(!zaleglyStop)return
+    const k=zaleglyStop
+    await wyslij(k,'stop')
+    if(zaleglyStop===k)zaleglyStop=null
+    naLacze({stop:'potwierdzony',konto:k})
+  }
+  async function tura(action,dane={}){
+    const kto=konto,e=epoka,z=zgoda
+    let o
+    try{await wyrownaj();if(e!==epoka)return {stale:true};o=await wyslij(kto,action,{consent:z,offline:!online(),...dane})}
+    catch(err){if(e!==epoka||kto!==konto)return {stale:true};throw err}
+    if(e!==epoka||kto!==konto)return {stale:true}
+    naStan(o.state,kto)
+    return o.answer??{}
+  }
+  return Object.freeze({
+    konto:()=>konto,zgoda:()=>zgoda,zaleglyStop:()=>zaleglyStop,
+    pytaj:(text,o={})=>tura('ask',{text,...o}),
+    stan:()=>tura('state'),
+    wyslij:(action,dane)=>tura(action,dane),
+    // Przerwanie odpowiedzi: dotyczy tury tego konta, które ją zaczęło. Nie unieważnia następnych.
+    przerwij(){const k=konto;wyslij(k,'interrupt').catch(()=>{})},
+    // Zmiana konta: najpierw unieważnienie wszystkiego, co czeka, potem przerwanie tury STAREGO konta, dopiero potem nowe konto.
+    zmienKonto(nowe){const stare=konto;epoka++;konto=nowe;zgoda=false;if(stare&&stare!==nowe)wyslij(stare,'interrupt').catch(()=>{});return tura('state').catch(()=>null)},
+    // Cofnięcie zgody unieważnia oczekującą turę od razu, także gdy odpowiedź jest już w drodze. Włączenie niczego nie wysyła wstecz.
+    ustawZgode(tak){
+      const bylo=zgoda;zgoda=tak===true
+      if(bylo&&!zgoda){epoka++;const k=konto;return wyslij(k,'revoke').then(o=>{if(k===konto)naStan(o.state,k)},()=>{})}
+      return tura('state').catch(()=>null)
+    },
+    // Usunięcie rozmowy unieważnia oczekującą turę jak cofnięcie zgody.
+    usunRozmowe(){epoka++;const k=konto;return wyslij(k,'forget').then(o=>{if(k===konto)naStan(o.state,k);return o.answer})},
+    // STOP: lokalne zatrzymanie i potwierdzenie serwera to dwie różne rzeczy. Brak potwierdzenia jest jawny i zostaje do wyrównania.
+    async stop(){
+      epoka++
+      const k=konto
+      try{const o=await wyslij(k,'stop');if(zaleglyStop===k)zaleglyStop=null;if(k===konto)naStan(o.state,k);return {...(o.answer??{}),potwierdzony:true}}
+      catch{zaleglyStop=k;naLacze({stop:'niepotwierdzony',konto:k});return {text:'STOP lokalny: mikrofon i lektor wyłączone. Serwer nie potwierdził zatrzymania, bo nie ma z nim połączenia. Wyślę STOP ponownie, zanim ruszy cokolwiek innego.',potwierdzony:false}}
+    }
+  })
+}

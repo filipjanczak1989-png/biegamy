@@ -1,0 +1,33 @@
+{
+ "zrodlo": "claude-cloud/science-of-running",
+ "sha": "67146665e0d85b10174ae219f1a2d5cbebb2696f",
+ "pliki": {
+  "js/riegel.js": "9661b3c71f2a2744dcd92997766aa9d84f05c7394cda076266b85ff112ed5811",
+  "one/dziennik.mjs": "978464c25643ecf4531ede0832ef5796532b4de14f77163527db02dc60444940",
+  "one/forma.mjs": "6d5a8f282f361bba38246c93ae05a51bbd7a282b4841f0f25aa42a5b6fb7cdce",
+  "one/interwaly.mjs": "4eb6aa0430f65342b20e474f0f6997e8979a33e145fa1c210b3f6cd1261eccfd",
+  "one/nauka-biegu.mjs": "b561dcefa727186a00dceed7f04143a1975116e37ccb197e536d49fc6f1d48b1",
+  "one/nauka-okresow.mjs": "f4fde3cd6fa9f8b477b4df4cf630dd4106239e85699c25ee7b936d095ead25ba",
+  "one/nauka.mjs": "4bbc640b6b75faf4bd0d69efba10f5e48a9a7fc5f640419746c38e35c398a365",
+  "one/przebieg.mjs": "21b25501a2d75ed77bbc2ddf74f165bfb02cdea51896826b3827a1fbd1821c77",
+  "one/rekordy.mjs": "4069ece360410fcc8b52c2b41c4f96dfef2d209345e4488164e3dceb59699544",
+  "one/rodzaje.mjs": "4bdcea734eb2410427159e7a5b32aeb9b976cebe662542c70091507f292bb96b",
+  "one/sport-science/KONTRAKT-DANYCH-WIESLAWA.md": "d599234dc672f7b7238e2290e978f9411ee778e4cfe3f5cabdbb5c6234785aaa",
+  "one/sport-science/dane-wieslawa.mjs": "576a269fca931feb9ef4ad72555274841e6a73f2055a7e6745ac9a06a15ee365",
+  "one/sport-science/dziennik.mjs": "5849080e7f2810dcc1ee89660870edf2d1759b7dff94631082d9024160f862e4",
+  "one/sport-science/jednostki.mjs": "c2d422b4ddf834d3d2fba96c2b6809382081593eb98d052eaf1fb8c189cc2e08",
+  "one/sport-science/kalkulator.mjs": "4406bfed4fed09848b607a9f126a78f4822c45b041813411efe1eff5cc7746d1",
+  "one/sport-science/kontrakt-obliczen.mjs": "b9fc8d2d59a6c80e1701df84e71f57226094318b4f95295ed04c6466fd66d253",
+  "one/sport-science/obciazenie.mjs": "4f51cf91fc752fa611ede088f58a0a8b3fd3dc68418d6aedc2bc3c1d79222a2c",
+  "one/sport-science/ocena.mjs": "1f282e5942a80baeecd1a0cba0525997de62491e00e49192fb2c5dd1fe7ca9f5",
+  "one/sport-science/odcinki.mjs": "89b18cf3f6f6b1a08349cfbfe24c71653ff17f07ba43c725118cb08d2a31669b",
+  "one/sport-science/one-button.mjs": "d0454618944593ee8200d9112195483e98783bc3bdc7963fd639f9e9cceeb792",
+  "one/sport-science/plan.mjs": "776f626ef0f1aa5ee78a53a3d75c9b2fc923c0ee01585c5fbc357d4d44b142ee",
+  "one/sport-science/statystyki.mjs": "91b6c4ab70d3ddd849717c7a8fac6e5ea3a0d5798f715adde0484aebffe99fc2",
+  "one/sport-science/wieslaw-dane-kontrakt.json": "e5895bb8184eaec72bedbffa8197b0d8e237332e379bc688da9062770a9dbd96",
+  "one/sport-science/wydolnosc.mjs": "a8db18692baf56b4ceb7cc3760db2b17b6f649d2feabe5ed6e85cc66157c1db5",
+  "one/ten-sam-bieg.mjs": "5e9b818963b120a8e3b3b75e3c0461d384d504752ff72c770b352ee39681e6bb",
+  "one/wyscig.mjs": "b6a0a0a5d4fd6df2a56c6cdb4afb4797f658570672e9993080a9be83b4dc2283",
+  "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7"
+ }
+}

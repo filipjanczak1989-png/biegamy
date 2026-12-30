@@ -358,3 +358,31 @@ test('XXI-01: po setnym wywołaniu nie ma 101. żądania ani nierozliczonej reze
   assert.match(last.text,/Limit wywołań/)
   a.close()
 })
+// ONE BUTTON IV: tura, na którą nikt nie czeka, przepada po stronie serwera, bez udziału zegara strony.
+test('serwer: zerwane połączenie i limit serwera unieważniają turę; nie trafia do historii, a nowsza tura i drugie konto zostają',async t=>{
+  const {serve}=await import('./server.mjs'),{request}=await import('node:http')
+  const bodies=[],bramki=[]
+  const engine={model:'claude-haiku-5-5',live:false,ask:(b,signal)=>new Promise((tak,nie)=>{bodies.push(b);bramki.push(()=>tak({text:'Odpowiedź modelu.',cost:0}));signal?.addEventListener('abort',()=>nie(Error('abort')))})}
+  const app=lab({engine}),server=serve(app,{limit:300})
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.close();app.close()})
+  const port=server.address().port,host='127.0.0.1:'+port
+  const token=/content="([0-9a-f-]{36})"/.exec(await (await fetch('http://'+host+'/')).text())[1]
+  const post=(account,action,text)=>new Promise((tak,nie)=>{
+    const r=request({host:'127.0.0.1',port,path:'/turn',method:'POST',headers:{host,origin:'http://'+host,'x-lab':token,'content-type':'application/json'}},res=>{let d='';res.on('data',x=>d+=x);res.on('end',()=>tak(JSON.parse(d)))})
+    r.on('error',nie);r.end(JSON.stringify({account,action,text,consent:true}));post.ostatnie=r
+  })
+  const czekaj=async n=>{for(let i=0;i<200&&bodies.length<n;i++)await new Promise(r=>setTimeout(r,10))}
+  // 1. Klient zrywa połączenie w trakcie tury.
+  const zerwana=post('filip','ask','Co sądzisz o jazzie ZNACZNIK-PIERWSZY?').catch(()=>null);await czekaj(1)
+  post.ostatnie.destroy();await zerwana;await new Promise(r=>setTimeout(r,50));bramki[0]()
+  // 2. Tura trwa dłużej niż limit serwera.
+  const dluga=post('filip','ask','Co sądzisz o bluesie ZNACZNIK-DRUGI?');await czekaj(2)
+  const o=await dluga;bramki[1]()
+  assert.equal(o.answer.stale,true)
+  // 3. Następna tura nie widzi żadnej z nich; tura Kasi w tym czasie przechodzi.
+  const kasia=post('kasia','ask','Co sądzisz o jazzie?');await czekaj(3);bramki[2]()
+  assert.equal((await kasia).answer.text,'Odpowiedź modelu.')
+  const nowa=post('filip','ask','Co sądzisz o rocku?');await czekaj(4);bramki[3]()
+  assert.equal((await nowa).answer.text,'Odpowiedź modelu.')
+  assert.doesNotMatch(JSON.stringify(bodies[3]),/ZNACZNIK/)
+})

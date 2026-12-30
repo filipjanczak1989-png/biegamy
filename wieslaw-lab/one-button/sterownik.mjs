@@ -178,13 +178,17 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     let obietnica
     try{obietnica=Promise.resolve(pytaj(t,{tura:mojaTura,krotko,rozwin}))}catch(e){obietnica=Promise.reject(e)}
     obietnica.then(o=>{
-      if(s!==sesja||mojaTura!==tura||!o||o.stale){licznik.odrzuconeSpoznione++;return}
+      if(s!==sesja||mojaTura!==tura){licznik.odrzuconeSpoznione++;return}
       zegarOdpowiedzi?.();zegarOdpowiedzi=null
+      // Tura unieważniona poza sterownikiem (cofnięta zgoda, usunięta rozmowa, zmiana konta, STOP serwera): nic nie mówię, mikrofon zamknięty,
+      // rozmowa czeka na świadome wznowienie. Bez tego po limicie czasu padał komunikat i mikrofon otwierał się sam (ZG-01).
+      if(!o||o.stale){licznik.odrzuconeSpoznione++;return wstrzymaj('uniewazniona')}
       odpowiedz(o)
     },()=>{
       if(s!==sesja||mojaTura!==tura)return
       zegarOdpowiedzi?.();zegarOdpowiedzi=null
-      powiedzLokalnie('Nie mam połączenia z rozmową. Plan i STOP działają dalej.')
+      // Brak połączenia z serwerem rozmowy: komunikat lokalny, potem mikrofon zamknięty do świadomego wznowienia.
+      powiedzLokalnie('Nie mam połączenia z rozmową. Zatrzymuję się. STOP działa dalej.',{potem:()=>wstrzymaj('polaczenie')})
     })
   }
   function odpowiedz(o){
@@ -284,6 +288,13 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       else if(stan==='przetwarzam'){licznik.przerwania++;porzucTure();sluchaj('rozmowa')}
     },
     zakoncz,stop,
+    // Unieważnienie z zewnątrz (cofnięta zgoda, utrata połączenia): czekająca tura przepada, mikrofon i lektor stają od razu,
+    // rozmowa czeka na świadome wznowienie. Niczego nie wysyła i niczego nie zatrzymuje w treningu.
+    uniewaznij(p='uniewazniona'){
+      if(['gotowy','zakonczona'].includes(stan)){tura++;return}
+      if(stan==='wstrzymana')return
+      wstrzymaj(p)
+    },
     // „Wolę napisać”: ta sama droga co wypowiedź, bez mikrofonu. W trwającej sesji odpowiedź jest też czytana.
     napisz(t){
       const czysty=String(t??'').trim().slice(0,u.maksZnakow)
