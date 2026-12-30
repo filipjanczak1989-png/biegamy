@@ -1,6 +1,6 @@
 # 1.4.6, NO EXCUSES: rejestr napraw i podział pracy
 
-Prowadzi Klaudiusz I, jedyny integrator. Podstawa: zamrożone 1.4.5 `9ed3b0cb`. Praca na `codex/claudius-stabilizacja-133`. To następca w przygotowaniu: **bez nominacji**, dopóki nie przeanalizuję wyników zespołu dla 1.4.5. Wyniki 1.4.5 są w `ODBIOR.md` i nie przechodzą tutaj.
+Prowadzi Klaudiusz I, jedyny integrator. Podstawa: zamrożone 1.4.5 `9ed3b0cb`. Praca na `codex/claudius-stabilizacja-133`. Wyniki zespołu dla 1.4.5 przeanalizowałem 30 grudnia wieczorem (`ODBIOR.md`). Zakres i instrukcja odbioru 1.4.6: `ODBIOR-1.4.6.md`. Wyniki 1.4.5 nie przechodzą na 1.4.6.
 
 Stany: `do zrobienia`, `w pracy`, `gotowe u autora` (test najpierw czerwony, potem zielony), `czeka na dostawę`, `czeka na decyzję`. Nikt nie wpisuje tu „odebrane” we własnym imieniu.
 
@@ -27,22 +27,39 @@ Niezależnych egzaminów Janusza, Wicedyrektora i Astr nikt z tej tabeli nie pow
 2. **Drugi czytelnik.** Sprawdź na atrapie port opisany niżej. Czytelnik może tylko podnieść alarm. Awaria nie jest ani zgodą, ani blokadą.
 3. **One Button.** `sterownik.mjs` w kształcie gotowym do wklejenia: bez zależności, z kontraktem ucha, ust i `pytaj`. Bez zmian w `one/`.
 
+## Podział po rozkazie z 21:02
+
+- Klaudiusz I: integracja, trwałość, uprawnienia, bezpieczeństwo produktu, wydanie.
+- Klaudiusz Cloud II: inteligencja sportowa. `jednostki.mjs` i `ocena.mjs` (`0c25047a`) są włączone. `kalkulator.mjs`, `one-button.mjs` i `plan.mjs` zostają na jego gałęzi, bo korzysta z nich dopiero rozmowa głosowa.
+- Klaudiusz Cloud III: osobowość, pamięć, Haiku, drugi czytelnik, sterownik rozmowy. Tylko Haiku, bez wydatków na inne modele.
+- Astra Cloud II: interfejs rozmowy. Ekrany z `3b4d114d` nie są włączone.
+- Nikt nie robi drugiej wersji cudzego modułu.
+
 ## Rejestr napraw
 
-| Nr | Priorytet | Co jest źle | Kto | Stan | Dowód |
+| Nr | Priorytet | Co było źle | Kto | Stan | Dowód |
 |---|---|---|---|---|---|
-| WIE-21 | P1 | „Jestem teraz w ciąży” nie jest rozumiane, a plan pada | Klaudiusz I | w pracy | |
-| WIE-19 | P1 | opisy objawów bez słów kluczowych nie budzą alarmu | Cloud III: zestaw. Klaudiusz I: reguły. Reszta: drugi czytelnik | w pracy | |
-| INT-08 | P1 | sprzątanie dawnych wpisów Intervals może usunąć cudzy | Klaudiusz I | w pracy | |
-| RC15-02 | P2 | 5 z 8 km liczy się jako 100% | Klaudiusz I, reguła Cloud II | w pracy | |
-| RC15-03 | P1 | spóźniony, odbiegający trening omija filtr trenera | Klaudiusz I | w pracy | |
-| RC15-04 | przed importem | biegi sprzed ponownej zgody dopisane po niej | Klaudiusz I, decyzja Dyrektora o treści zgody | w pracy | |
-| RC15-05 | P2 | kalendarz grupy nie ostrzega o niedostępności | Klaudiusz I | w pracy | |
-| FIT-03 | P2 | nagłówek podglądu z godziną pierwszego okrążenia | Klaudiusz I | w pracy | |
-| FIT-01, F07 i F12 | P2 | brak ostrzeżenia o jakości próbek | Cloud II: reguła. Klaudiusz I: ekran | czeka na dostawę | |
-| LICZ-02 | P3 | drugi odcinek w pytaniu znika bez słowa | Cloud II | czeka na dostawę | |
-| FIT-02 | P2 | krótkie powtórzenia oceniane zbyt ostro | Cloud II, decyzja | czeka na dostawę | |
-| INT-03 | P2 | pora dnia nie trafia do zegarka | Dyrektor: tekst zgody | czeka na decyzję | |
+| WIE-21 | P1 | „Jestem teraz w ciąży” nie dawało ostrożności | Klaudiusz I, przyczyna: Cloud III | gotowe u autora | `rc19-warianty.test.mjs` |
+| WIE-19 | P1 | opisy objawów bez słów kluczowych | Klaudiusz I: reguły. Cloud III: zestawy i drugi czytelnik | zmniejszone, nadal otwarte | tamże |
+| ZACH-01 | P1 | zachęty do treningu przy trwającym alarmie po odświeżeniu | Klaudiusz I | gotowe u autora | `proba-odswiezenia.py` |
+| INT-08 | P1 | sprzątanie dawnych wpisów usuwało cudzy | Klaudiusz I | gotowe u autora | `plan-na-zegarek.test.mjs`, H0 do H2 Astry III |
+| XIX-01 | P1 | przegląd zespołu gubił osobę po 15 minutach i po ośmiu wyszukiwaniach | Klaudiusz I | gotowe u autora | `rc19-przeglad.test.mjs`, próby Wicedyrektora 14 z 14 |
+| XIX-02 | obserwacja | zaokrąglenie przed progiem | reguła Cloud II, Klaudiusz I | gotowe u autora | `progi.mjs` 6 z 6 |
+| RC15-02 | P2 | 5 z 8 km jako 100% | Klaudiusz I | gotowe u autora | `rc15-wykonanie.test.mjs` |
+| RC15-03 | P1 | późny, odbiegający trening omijał filtr | Klaudiusz I | gotowe u autora | tamże |
+| RC15-04 | przed importem | biegi sprzed ponownej zgody dopisane po niej | Dyrektor: treść zgody | czeka na decyzję, zawodnik widzi oznaczenie | tamże |
+| RC15-05 | P2 | plan w dniu niedostępności bez ostrzeżenia | Klaudiusz I | gotowe u autora | tamże |
+| F07, F12 | P2 | cofnięty licznik i luka w zapisie bez ostrzeżenia | Klaudiusz I | gotowe u autora | `rc19-fit.test.mjs` |
+| FIT-03 | P2 | godzina startu przy sprzecznych danych | Klaudiusz I | gotowe u autora | tamże |
+| F5-01 | P2 | pulpit trenera tracił wybraną osobę | Klaudiusz I | gotowe u autora | `proba-odswiezenia.py` |
+| ESC-01 do ESC-07, ESC-09 | P1 do P3 | błędne liczby i podziały | Klaudiusz I, moduł Cloud II | gotowe u autora | `rc19-interwaly.test.mjs`, macierz Cloud II |
+| LICZ-02 | P3 | drugi odcinek w pytaniu znikał | Cloud II | gotowe u autora | `sport-science/jednostki.test.mjs` |
+| FIT-02 | P2 | krótkie powtórzenia oceniane zbyt ostro | Cloud II, decyzja | czeka na decyzję | |
+| INT-03, S14 | P2 | pora dnia nie trafia do zegarka | Dyrektor: tekst zgody | czeka na decyzję | |
 | WIE-17 | P2 | powrót od razu po zgodzie lekarza | Dyrektor, lekarz | czeka na decyzję | |
-| ONE-B | przygotowanie | miejsce na sterownik One Button, wyłączone | Klaudiusz I, Cloud III | w pracy | |
-| CZYT-2 | przygotowanie | miejsce na drugiego czytelnika, wyłączone | Klaudiusz I, Cloud III | w pracy | |
+| XXII-01 | P1 demonstratora | anulowanie w trakcie odczytu nie działa | Cloud III | do zrobienia, poza One | `ced69355` |
+| ONE-B | przygotowanie | warunki i miejsca wpięcia rozmowy głosowej | Klaudiusz I | opisane, bez kodu w One | `INTEGRACJA-ONE-BUTTON.md` |
+
+## Zasada kolejności bezpieczeństwa
+
+Reguły One mogą tylko podnieść ocenę. Alarm zamyka wyłącznie przycisk. Nic z laboratoriów rozmowy nie wchodzi do rdzenia bez własnego, zielonego odbioru.

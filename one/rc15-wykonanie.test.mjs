@@ -47,6 +47,9 @@ test('RC15-03: wczorajszy trening wpisany dziś jest zwykłym wykonaniem, a nie 
   await bieg(x,WT,6000,2100)
   const r=rodzaje(osoba(await x.s.ok('panelTrenera',{},await x.wejdz('piotr','trener')),'ania'))
   assert.deepEqual([r.includes('wykonanie inne niż plan'),r.includes('późny zapis inny niż plan')],[true,false])
+  // Trener widział go nazajutrz jako wczorajszy, więc dzień później nie wraca pod inną nazwą.
+  x.czas(utc('2026-12-24T10:00:00Z'))
+  assert.ok(!rodzaje(osoba(await x.s.ok('panelTrenera',{},await x.wejdz('piotr','trener')),'ania')).includes('późny zapis inny niż plan'))
 })
 
 test('RC15-05: kalendarz grupy i brief ostrzegają o planie w dniu niedostępności, bez nazwy, i tylko ze zgodą na plan',async t=>{
@@ -81,4 +84,18 @@ test('RC15-04: zawodnik widzi przy wpisie, że trener go nie dostał albo że do
   const u=await ok('treningi',{cel:'ania'},await x.wejdz('piotr','trener'))
   assert.deepEqual(u.wpisy.map(w=>w.dzien),[WT])
   assert.doesNotMatch(JSON.stringify(u),/tylkoMoj|sprzedZgody/)
+})
+
+test('XIX-02: próg 70% i 130% liczy się z metrów, a nie z zaokrąglonego procentu',async t=>{
+  const {procent}=await import('./wykonanie.mjs')
+  for(const [m,czesc,nadmiar] of [[5600,true,false],[5601,false,false],[5603,false,false],[10396,false,false],[10399,false,false],[10400,false,true]]){
+    const p=procent(m,8000)
+    assert.deepEqual([p<=70,p>=130],[czesc,nadmiar],m+' → '+p)
+  }
+  assert.deepEqual([procent(5000,8000),procent(8051,8000),procent(null,8000),procent(5,0),procent(9996,10000)],[62.5,100.6,null,null,99.96])
+  const x=await swiat(t,BETA)
+  await plan(x,[[WT,8000]])
+  await bieg(x,WT,5603,1800)
+  const b=await x.s.ok('porannyBrief',{},await x.wejdz('piotr','trener'))
+  assert.equal(b.planWczoraj[0].czesciowo,undefined)
 })

@@ -53,3 +53,23 @@ test('cała rozmowa: wariant ciąży daje ostrożność, a objaw rozłożony na 
   x.czas(Date.now()+181000)
   assert.equal((await powiedz('w piersiach',await x.wejdz('ela'))).pilne,undefined)
 })
+
+test('liczby z pytania nie giną: godzina i sekundy bez minut (ESC-01), sekundy bez słowa (ESC-02)',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),s=await x.wejdz('ania'),pytaj=async tekst=>(await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},s)).tresc
+  assert.match(await pytaj('10 km w 1 godzinę i 30 sekund to jakie tempo?'),/1:00:30.*6:03\/km/)
+  assert.match(await pytaj('10 km w 46 minut 40 to jakie tempo?'),/46:40|sekund/)
+  assert.doesNotMatch(await pytaj('10 km w 46 minut 40 to jakie tempo?'),/4:36|46:00/)
+  // Tempo na najbliższy start czyta czas tą samą drogą co dawniej, więc sekundy muszą przetrwać i tam.
+  const {rachunek}=await import('./czeslaw/rachunek.mjs'),daj=Object.assign(async n=>n==='starty'?{dzis:'2026-12-23',starty:[{dzien:'2027-01-06',nazwa:'Bieg',metry:10000}]}:null,{dzis:'2026-12-23'})
+  assert.match((await rachunek(plaski('Jak rozłożyć tempo na 1 godzinę i 30 sekund?'),daj)).tresc,/1:00:30.*6:03\/km/)
+})
+test('przy wstrzymanym treningu serwer nie podsuwa pytań o plan i formę; po wyjaśnieniu wracają',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s,s=await x.wejdz('ania'),start=()=>ok('czeslawStart',{miejsce:'ogolne'},s)
+  assert.ok((await start()).podpowiedzi.length)
+  await ok('czeslaw',{tekst:'Mam silny ból w klatce piersiowej i duszność',miejsce:'ogolne'},s)
+  const w=await start()
+  assert.deepEqual([w.podpowiedzi,w.wyjasnienie.blokada],[[],true])
+  assert.match(w.odprawa.czesci[0].tekst,/112/)
+  await ok('czeslawWyjasnij',{nr:w.wyjasnienie.nr,powod:'pomylka',potwierdzam:true},s)
+  assert.ok((await start()).podpowiedzi.length)
+})

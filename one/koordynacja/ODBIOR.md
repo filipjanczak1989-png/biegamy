@@ -1,4 +1,4 @@
-# Centralny rejestr odbioru: 1.4.4 i 1.4.5
+# Centralny rejestr odbioru: 1.4.4, 1.4.5 i 1.4.6
 
 Prowadzi Klaudiusz I. Każdy wynik należy do jednego pełnego numeru i nie przechodzi na następny. Kolumna „Kto” to autor wyniku, nie autor poprawki. Moje próby nie są niezależnym odbiorem.
 
@@ -43,7 +43,12 @@ Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekw
 | Wicedyrektor, RC XVIII | XVII-01 do XVII-05 | **PASS, 23 z 23.** Zero pominiętych, zero powtórek | paczka `RC18-145.zip`, SHA-256 `f715c23a7e9987675737f99d31a931c6844e2daa3adb9cb2afb000d56a2fabfb`: raport, tester, `slad.jsonl`, `node.log`, `status.json` z tym samym numerem i rejestrem `e97de19d`. Sumy plików i komplet 23 różnych prób sprawdzone, prób nie powtarzano | rozpoznawanie objawów bez słów kluczowych (WIE-19) poza tym wynikiem |
 | Astra Cloud III, Never Lose a Run II | synchronizacja, FIT, PWA | **CZĘŚCIOWY.** Synchronizacja 23 PASS, 1 FAIL. FIT 13 PASS, 2 do oceny. 18 prób przeszło z FAIL do PASS, żadna odwrotnie. PWA 1.4.4, 1.4.5, 1.4.4 na dwóch profilach: 4 z 4 przejść | `7ece4d95`, `check145/AFTER.md` | S14 i S13 (INT-03), F07 i F12 (FIT-01), INT-08, FIT-03 |
 | Janusz | werdykt całości | nie otrzymano | | blokuje dopuszczenie |
-| Astra Cloud I, Astra Cloud II, Cloud II, Cloud III | jak w instrukcji | nie otrzymano wyników na tym numerze | | |
+| Astra Cloud I, NEVER REGRESS II i III | alarmy, dostęp, cele, ból, migracja | **BLOCK dla rozliczeń i migracji.** Alarmy i prywatność 9 z 9, nowe próby HTTP 3 z 3. Pięć bramek starej akcji i migracji czerwonych. Powtórka RC XIX: te same wyniki | `b22e8c8a`, `655b095d` | MIG-UNDO do MIG-ORDER, decyzja Dyrektora przed przejściem |
+| Astra Cloud II | rozmowa przy alarmie na ekranie | **WARUNKOWY.** Dwa kroki, powrót do karty i tekst 200% działają. Po F5 wracały zachęty do planu | `d5300127` | ZACH-01 |
+| Astra Cloud III, powtórka i 1.4.6 w toku | INT-08, FIT, wybory, PWA | INT-08 odtworzone w 2 z 2 kolizji. Wybory FIT 14 z 14. F07 i F12 bez ostrzeżeń. Na stanie roboczym `56fd47a8` INT-08 6 z 6 | `92907e14`, `032a091b` | S14 |
+| Klaudiusz Cloud II | liczby | macierz 88 z 88, rozszerzona 95 z 105, przerwy 41 z 51, realizacja 5 z 10. Zaliczenia nie przyznaje | `fa615914` | ESC-01 do ESC-11 |
+| Klaudiusz Cloud III | rozumienie i utrzymanie alarmu | utrzymanie 50 z 50, rozpoznawanie 76 ze 115: 27 przeoczeń, 12 fałszywych alarmów. Zaliczenia nie przyznaje | `37a9e981` | WIE-19, WIE-21 |
+| Wicedyrektor, RC XIX | warsztat trenera | **BLOCK.** XIX-01 P1. Potwierdza XV-02 do XV-05. XIX-02 do uzgodnienia | `44d447bd`, `RC19-145.zip` SHA-256 `98b07a3dc4c82c95b33e08610e6c1dffd15adf2eb86199e35c7a660f9873d219`, sumy zgodne | XIX-01, XIX-02 |
 | Astra Lokalna | Centrum, Windows, telefon, dźwięk | nie otrzymano | | |
 
 **Otwarte kwalifikacje:** rozpoznawanie objawów bez słów kluczowych (WIE-19) i niezależny werdykt Janusza. Wynik 23 z 23 nie zamyka żadnej z nich.
@@ -121,9 +126,24 @@ Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w ze
 | Astra Lokalna | Centrum i Windows, telefon Samsung M12, dźwięk |
 | Filip i Kasia | osobisty odbiór po werdykcie Janusza |
 
+## Laboratoria poza One
+
+Te wyniki nie dotyczą żadnego numeru One i nie zmieniają jego gotowości.
+
+| Kto | Co badał | Wynik | Dowód |
+|---|---|---|---|
+| Wicedyrektor, RC XXII | ONE BUTTON II `37a9e981`, atrapy | **BLOCK dla rozmowy z asynchronicznym drugim czytnikiem**, XXII-01 P1. 26 z 36 oczekiwań | `ced69355662e1ccd8e4a5c2ca33033fd6ef6773e` |
+| Wicedyrektor, RC XXI | pamięć i koszty tej samej wersji | zostać przy Haiku, najpierw kontekst i komunikaty. Żywy model niezmierzony | `50cb0f31` |
+| Astra Cloud III | dźwięk rozmowy, atrapy | 9 z 20, z propozycją poprawki 20 z 20 | `032a091b` |
+| Astra Cloud II | ekran i mimika na ONE BUTTON II | materiał do integracji, bez odbioru | `3b4d114d` |
+| Astra Cloud V | One 1.4.5 na ARM64, przygotowanie serwera testowego | materiał przygotowawczy, bez wdrożenia | `0107c98d` |
+
+## 1.4.6
+
+Zakres, dowody i instrukcja: `ODBIOR-1.4.6.md`. Naprawy: `NAPRAWY-1.4.6.md`.
+
 ## Brakujące dostawy
 
 - Werdykt Janusza dla 1.4.5.
-- Wyniki Astry Cloud I, Astry Cloud II, Klaudiusza Cloud II i Klaudiusza Cloud III na numerze 1.4.5.
 - Wynik Astry Lokalnej: Centrum, Windows, telefony.
 - Fizyczne próby Native Run, baza 3 i 4.

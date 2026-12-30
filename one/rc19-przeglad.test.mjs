@@ -31,12 +31,12 @@ async function dalej(strona,pierwsza){
 }
 const komplet=(w,co)=>assert.deepEqual([...w].sort(),[...ids].sort(),co+': każdy dokładnie raz')
 
-test('po wygaśnięciu kolejności i po restarcie przegląd zaczyna się od nowa i mówi o tym; nikt nie jest pominięty',async t=>{
+test('kwadrans nad jedną stroną nie przerywa przeglądu; po połowie doby i po restarcie przegląd zaczyna się od nowa i mówi o tym; nikt nie jest pominięty',async t=>{
   const x=await zespol50(t),wejdz=()=>x.wejdz(T,'trener')
   let c=await wejdz()
   const strona=(nr,uklad=null)=>x.s.ok('panelTrenera',{strona:nr,uklad},c)
   let teraz=START
-  for(const [co,ms,ile] of [['899 s',899000,0],['900 s',900000,1],['1200 s bez zmian na liście',1200000,0],['restart bez zmian na liście',1000,0],['restart i nowe zgłoszenie',1000,1]]){
+  for(const [co,ms,ile] of [['899 s',899000,0],['900 s i nowe zgłoszenie',900000,0],['1200 s bez zmian na liście',1200000,0],['13 godzin i nowe zgłoszenie',46800000,1],['restart bez zmian na liście',1000,0],['restart i nowe zgłoszenie',1000,1]]){
     const pierwsza=await strona(0)
     x.czas(teraz+=ms)
     if(co.startsWith('restart')){
@@ -45,12 +45,12 @@ test('po wygaśnięciu kolejności i po restarcie przegląd zaczyna się od nowa
       for(let i=0;i<8;i++)zapamietajUklad('zespol/'+org+'/'+T,['x'+i,'y'])
     }
     c=await wejdz()
-    const chory={'900 s':'zaw9','restart i nowe zgłoszenie':'zaw8'}[co]
+    const chory={'900 s i nowe zgłoszenie':'zaw9','restart i nowe zgłoszenie':'zaw8','13 godzin i nowe zgłoszenie':'zaw7'}[co]
     if(chory)await x.bol(chory)
     const r=await dalej(strona,pierwsza)
     assert.equal(r.przerwane,ile,co)
     komplet(r.widziane,co)
-    if(chory)assert.ok(r.widziane.indexOf(chory)<2,'silny ból jest na początku nowego przeglądu')
+    if(chory&&ile)assert.ok(r.widziane.indexOf(chory)<3,'silny ból jest na początku nowego przeglądu')
   }
 })
 

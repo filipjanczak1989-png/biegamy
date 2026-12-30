@@ -897,7 +897,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(typeof tekst==='string'&&tekst.length<=60&&Number.isInteger(strona)&&strona>=0&&
         (cel===null||typeof cel==='string')&&Object.keys(q).every(k=>['tekst','strona','cel','uklad'].includes(k))&&dobryUklad(q.uklad??null),400)
       const szukaj=tekst.trim().toLocaleLowerCase('pl')
-      const lista=przypisani().filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj)),uklad=zywyUklad('pulpit/'+o.id+'/'+s.konto,q.uklad??null,lista)
+      const lista=przypisani().filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj)),uklad=zywyUklad('pulpit/'+o.id+'/'+s.konto,q.uklad??null,lista,strona>0||cel!==null)
       // Wskazana osoba rozstrzyga o stronie. Gdy lista się skróciła, trener nie może dostać po cichu planu kogoś innego.
       const wskazana=cel===null?null:lista.find(x=>x.id===cel)??null,miejsca=stronaUkladu(lista,uklad,0,12).uklad
       const {stron,strona:indeks,osoby:wiersze}=stronaUkladu(lista,uklad,wskazana?Math.floor(miejsca.indexOf(cel)/12):uklad?strona:0,12)

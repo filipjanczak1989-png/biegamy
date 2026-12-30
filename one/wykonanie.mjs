@@ -1,3 +1,4 @@
+import {GRANICE_WYKONANIA} from './sport-science/ocena.mjs'
 import {czasPlanu} from './odcinki.mjs'
 import {POZABIEGOWE,WYKONUJE,zPlanu,zmierzonyRuch} from './rodzaje.mjs'
 import {wiarygodneWykonanie} from '../supabase/functions/_shared/domknij-plan.mjs'
@@ -24,7 +25,14 @@ export function moze(j,w){
   return j.typ===w.rodzaj&&w.grupa!=='bieg'||!!WYKONUJE[j.typ]?.includes(w.rodzaj)
 }
 const cel=j=>({metry:j.metry??null,sekundy:j.minuty?j.minuty*60:czasPlanu(j)})
-const procent=(jest,mialo)=>jest!=null&&mialo?Math.round(1000*jest/mialo)/10:null
+// Jedno miejsce po przecinku, a tuż przy progu tyle, żeby zaokrąglenie nie przeniosło treningu na drugą stronę: 5603 m z 8000 m to 70,04%, a nie 70%.
+// Dzięki temu „częściowo” i „inaczej niż w planie” wynikają z wartości dokładnej (XIX-02, reguła Cloud II w sport-science/ocena.mjs).
+const PROGI=[GRANICE_WYKONANIA.czesciowo,100,GRANICE_WYKONANIA.ponadPlan]
+export function procent(jest,mialo){
+  if(jest==null||!mialo)return null
+  for(let m=1;m<=4;m++){const z=Math.round(100*jest/mialo*10**m)/10**m;if(PROGI.every(g=>Math.sign(jest*100-g*mialo)===Math.sign(z-g)))return z}
+  return 100*jest/mialo
+}
 
 // plan: jednostki obu autorów. wpisy: dziennik z grupą i rodzajem. biegi: powiązania z pliku FIT i z wyboru biegu do planu trenera.
 // reczne: decyzje zawodnika {jednostka,wersja,stan,dostawca,wpis}. serie: dni z ukończoną mobilnością. dzis: dzień w Polsce.

@@ -98,7 +98,8 @@ export async function usunIPotwierdz({zapytaj,zJson,api,konto,zeton,klient=null,
 export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dzien,zapytaj,zJson,api,polaczenie,zmien,transakcja,zeton,przerwaDo}){
   const wyslane=db.prepare('SELECT * FROM intervals_plan WHERE konto=?')
   // Ile dawnych wpisów czeka na sprawdzenie przez osobę. Tylko w pamięci: liczymy je przy każdej wysyłce od nowa.
-  const niepewne=new Map(),klienci=[klient,klientDawny].filter(k=>k!=null).map(String)
+  // sprawdzone: konta, których kalendarz obejrzeliśmy od startu serwera. Do tego czasu mówimy „sprawdzamy”, a nie milczymy: po restarcie ostrzeżenie znikało (Astra III, check146).
+  const niepewne=new Map(),sprawdzone=new Set(),klienci=[klient,klientDawny].filter(k=>k!=null).map(String)
   const zapisz=db.prepare('INSERT INTO intervals_plan(konto,numer,dzien,podpis,kiedy,zdarzenie) VALUES(?,?,?,?,?,?) ON CONFLICT(konto,numer) DO UPDATE SET dzien=excluded.dzien,podpis=excluded.podpis,kiedy=excluded.kiedy,zdarzenie=coalesce(excluded.zdarzenie,zdarzenie)'),usun=db.prepare('DELETE FROM intervals_plan WHERE konto=? AND numer=?')
   const wersje=db.prepare('SELECT trener,max(wersja) w,max(czas) c FROM plan_biegow WHERE org=? AND konto=? GROUP BY trener ORDER BY trener')
   const numerJednostki=(org,konto,trener,id)=>'one-'+skrot(JSON.stringify([org,konto,trener,id])).slice(0,32)
@@ -202,6 +203,7 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
       if(!Array.isArray(lista))return blad({status:0})
       const kandydaci=lista.filter(e=>dawne.has(String(e?.external_id))),stare=kandydaci.filter(e=>dawnyNasz(e,klienci)&&NUMER_ZDARZENIA.test(String(e.id))).map(({id})=>({id}))
       if(kandydaci.length>stare.length)niepewne.set(konto,kandydaci.length-stare.length);else niepewne.delete(konto)
+      sprawdzone.add(konto)
       if(stare.length){
         const u=await usunZdarzenia(zapytaj,api,konto,klucz,stare)
         if(!nadal())return 'brak połączenia'
@@ -212,7 +214,7 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
   }
   const stan=pol=>{
     const l=pol?wyslane.all(pol.konto).filter(w=>w.podpis&&w.dzien>=dzien(zegar())):[]
-    return {ujawnienie:UJAWNIENIE_PLANU,prawo:(pol?.zakres??'').includes(ZAKRES_PLANU),wlaczony:!!pol?.plan,od:pol?.plan_od??null,ostatnio:pol?.plan_ostatnio??null,blad:pol?.plan_blad??null,...(pol?.plan&&niepewne.has(pol.konto)?{niepewne:niepewne.get(pol.konto)}:{}),ile:l.length,do:l.map(w=>w.dzien).sort().at(-1)??null}
+    return {ujawnienie:UJAWNIENIE_PLANU,prawo:(pol?.zakres??'').includes(ZAKRES_PLANU),wlaczony:!!pol?.plan,od:pol?.plan_od??null,ostatnio:pol?.plan_ostatnio??null,blad:pol?.plan_blad??null,...(pol?.plan&&niepewne.has(pol.konto)?{niepewne:niepewne.get(pol.konto)}:pol?.plan&&!sprawdzone.has(pol.konto)&&pol.plan_przejecie!==dzien(zegar())&&l.length&&dawneNumery(pol).size?{sprawdzamy:true}:{}),ile:l.length,do:l.map(w=>w.dzien).sort().at(-1)??null}
   }
   return {czekaja,wyslij,stan}
 }

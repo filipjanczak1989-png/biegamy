@@ -277,9 +277,14 @@ test('dawny wpis bez potwierdzonego właściciela zostaje w kalendarzu, a osoba 
     for(const kto of ['ola','tom'])x.zetony[kto]=await s.zetonDla('sub-'+kto)
     const id=x.icu.zaplanuj('i7',{external_id:nr,oauth_client_id:wlasciciel==='nasza'?x.icu.klient:wlasciciel,start_date_local:dz(2)+'T00:00:00',name:'Spokojny · BiegaMy'})
     const ola=await x.wejdz('ola');await x.wlacz(ola)
-    const stan=async()=>[x.icu.kalendarz('i7').some(e=>e.id===id),(await x.zeg(ola,{typ:'stan'})).plan.niepewne??0,(await x.zeg(ola,{typ:'stan'})).plan.blad]
+    const stan=async()=>{const {plan}=await x.zeg(await x.wejdz('ola'),{typ:'stan'});return [x.icu.kalendarz('i7').some(e=>e.id===id),plan.niepewne??0,plan.blad]}
     assert.deepEqual(await stan(),[ma,ma?1:0,null])
     assert.equal(x.icu.kalendarz('i7').length,ma?2:1,'trening z One jest raz')
+    // Restart: licznik był tylko w pamięci. Do następnego sprawdzenia ekran mówi, że sprawdza, zamiast milczeć (Astra III, check146).
+    await x.restart()
+    const po=(await x.zeg(await x.wejdz('ola'),{typ:'stan'})).plan
+    assert.deepEqual([po.niepewne,po.sprawdzamy],[undefined,ma?true:undefined],nazwa)
+    if(ma){await x.tura(61*MIN);const potem=(await x.zeg(await x.wejdz('ola'),{typ:'stan'})).plan;assert.deepEqual([potem.niepewne,potem.sprawdzamy],[1,undefined])}
     // Osoba usuwa go sama: prośba znika przy następnej wysyłce.
     if(ma){x.icu.osoba('i7').kalendarz.delete(id);await x.tura(61*MIN);assert.deepEqual(await stan(),[false,0,null])}
   })
