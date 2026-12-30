@@ -1,0 +1,13 @@
+*.apk
+*.aab
+*.jks
+*.keystore
+*.key
+*.env*
+*.sqlite*
+*.age
+*.conf
+!client.example.conf
+*.json
+!release.example.json
+__pycache__/
