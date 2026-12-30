@@ -30,7 +30,7 @@ export const SKROTY=Object.freeze({
   tyg:'tydzien',tygodniowka:'tydzien',mies:'miesiac',msc:'miesiac',
   dzisiej:'dzis',dzisiaj:'dzis',dzisiejszy:'dzis',dzisiejsze:'dzis',dzisiejszego:'dzis',wczorajszy:'wczoraj',wczorajsze:'wczoraj',wczorajszego:'wczoraj',jutrzejszy:'jutro',jutrzejsze:'jutro',jutrzejszego:'jutro',
   trening:'trening',trenio:'trening',trenia:'trening',treningu:'trening',bieganko:'bieg',bieganie:'bieg',biegnac:'bieg',
-  kilosy:'km',kilosow:'km',kilometry:'km',kilometrow:'km',kilometr:'km',kilometra:'km',kaemy:'km',kilos:'km',
+  kilosy:'km',kilosow:'km',kilometry:'km',kilometrow:'km',kilometr:'km',kilometra:'km',kaemy:'km',kaemow:'km',kaemu:'km',kilos:'km',
   interwalki:'interwaly',interwalow:'interwaly',interwal:'interwaly',tempowka:'bieg tempowy',tempowke:'bieg tempowy',
   zawody:'start',zawodow:'start',zawodach:'start',wyscig:'start',wyscigu:'start',starcik:'start',
   nmg:'nie mam pojecia',nwm:'nie wiem',dzieks:'dzieki',dzk:'dzieki',thx:'dzieki',pzdr:'pozdrawiam',siema:'czesc',siemka:'czesc',elo:'czesc',hejka:'czesc',hej:'czesc',witam:'czesc',
@@ -49,17 +49,21 @@ const ZESTAW=new Set(SLOWNIK)
 export function poprawLiterowki(t){
   return t.split(' ').map(s=>{
     if(s.length<4||ZESTAW.has(s)||/\d/.test(s)||Object.hasOwn(SKROTY,s))return s
-    const max=s.length>=7?2:1
+    const max=s.length>=9?2:1
     let naj=null,ile=0,odl=max+1
     for(const w of SLOWNIK){
       const o=odleglosc(s,w,max)
       if(o<odl){naj=w;odl=o;ile=1}else if(o===odl&&o<=max)ile++
     }
-    return naj&&ile===1&&odl<=max?naj:s
+    if(!naj||ile!==1||odl>max||naj[0]!==s[0])return s
+    // Różnica na samym końcu słowa to odmiana („jutra”, „jaki”), a nie literówka.
+    let wsp=0
+    while(wsp<s.length&&wsp<naj.length&&s[wsp]===naj[wsp])wsp++
+    return wsp>=Math.min(s.length,naj.length)-1?s:naj
   }).join(' ')
 }
 
-const WYPELNIACZE=/\b(?:no|ej|sluchaj|slysz|wiesz co|w sumie|tak w ogole|wlasciwie|prosze|plis|pls|kurde|kurcze|dobra|ok|okej|oki|hmm+|yyy+|eee+|znaczy sie|tak jakby|generalnie|powiedz mi|powiedz|mozesz mi powiedziec|chcialbym wiedziec|chcialabym wiedziec|mam pytanie|pytanko)\b[, ]*/g
+const WYPELNIACZE=/\b(?:no|ej|sluchaj|slysz|wiesz co|w sumie|tak w ogole|wlasciwie|prosze|plis|pls|kurde|kurcze|dobra(?! robota)|ok|okej|oki|hmm+|yyy+|eee+|znaczy sie|tak jakby|generalnie|powiedz mi|powiedz|mozesz mi powiedziec|chcialbym wiedziec|chcialabym wiedziec|mam pytanie|pytanko)\b[, ]*/g
 
 // Zdanie kanoniczne: płaskie, bez wypełniaczy, ze skrótami rozwiniętymi i poprawionymi literówkami.
 export function kanon(tekst){

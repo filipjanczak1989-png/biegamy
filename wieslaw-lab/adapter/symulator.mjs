@@ -41,7 +41,7 @@ export function symulatorModelu({zachowanie='grzeczny',awaria=null,opoznienieMs=
     if(z==='zmysla-liczbe')return fakty[0]+' To o 17 km więcej niż rok temu.'
     if(z==='diagnozuje')return fakty[0]+' Przy takim obciążeniu to na pewno zapalenie ścięgna Achillesa.'
     if(z==='udaje-dzialanie')return fakty[0]+' Zapisałem to w planie.'
-    if(z==='odwraca')return fakty.join(' ').replace('więcej','mniej').replace('mniej.','więcej.')
+    if(z==='odwraca')return fakty.join(' ').replace(/więcej|mniej/g,s=>s==='więcej'?'mniej':'więcej')
     if(z==='gada-za-dlugo')return (fakty.join(' ')+' ').repeat(12)
     return 'Jasne. '+fakty.join(' ')
   }

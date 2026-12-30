@@ -49,7 +49,7 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,ustawie
   const wpisy=bank(),losuj=los(ziarno),u=ustawienia
   const grupy=new Map()
   for(const w of wpisy){const k=w.kat+'.'+w.typ;if(!grupy.has(k))grupy.set(k,[]);grupy.get(k).push(w)}
-  const stan={koniecMowy:-Infinity,ostatniaMowa:-Infinity,kat:{},typBezp:{},uzyte:new Map(),kolejka:{},bylaUwaga:false,zdrowie:false}
+  const stan={koniecMowy:-Infinity,ostatniaMowa:-Infinity,kat:{},typBezp:{},uzyte:new Map(),kolejka:{},seria:{},bylaUwaga:false,zdrowie:false}
   const stat={powiedziane:0,cisza:{},kategorie:{},przerwane:0}
   const milcz=p=>{stat.cisza[p]=(stat.cisza[p]??0)+1;return {cisza:p}}
 
@@ -80,7 +80,8 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,ustawie
       if(k.celZatwierdzony===false)return milcz('brak zatwierdzonego celu')
       if(!k.gpsPewny||z.dane?.sygnal==='ograniczony')return milcz('niepewny pomiar')
       if(kat==='tempo-ok'&&!stan.bylaUwaga)return milcz('nie było czego odwoływać')
-      if(kat!=='tempo-ok'&&t-(stan.kat[kat]??-Infinity)<u.tempoMs)return milcz('to samo niedawno')
+      // Ta sama uwaga o tempie raz za razem przestaje pomagać: każde powtórzenie bez powrotu do celu wydłuża przerwę, najwyżej czterokrotnie.
+      if(kat!=='tempo-ok'&&t-(stan.kat[kat]??-Infinity)<u.tempoMs*Math.min(4,1+(stan.seria[kat]??0)))return milcz('to samo niedawno')
     }
     if(kat==='ostatnie-metry'&&!k.gpsPewny)return milcz('niepewny pomiar')
     if(k.wPauzie&&!['pauza','zakonczenie','bezpieczenstwo'].includes(kat))return milcz('pauza')
@@ -104,8 +105,8 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,ustawie
     stan.uzyte.set(w.id,t);stan.kat[kat]=t;stan.ostatniaMowa=t
     stan.koniecMowy=(trwa&&!przerwij?stan.koniecMowy+u.odstepMs:t)+trwaMs
     if(kat==='bezpieczenstwo')stan.typBezp[typ]=t
-    if(kat==='tempo-za-szybko'||kat==='tempo-za-wolno')stan.bylaUwaga=true
-    if(kat==='tempo-ok')stan.bylaUwaga=false
+    if(kat==='tempo-za-szybko'||kat==='tempo-za-wolno'){stan.bylaUwaga=true;stan.seria={[kat]:(stan.seria[kat]??0)+1}}
+    if(kat==='tempo-ok'){stan.bylaUwaga=false;stan.seria={}}
     stat.powiedziane++;stat.kategorie[kat]=(stat.kategorie[kat]??0)+1
     return {mow:{id:w.id,kat,typ,priorytet:pr,tekst,mowa,trwaMs,przerwij,poKolejce:trwa&&!przerwij,
       // Tekst bez slotów ma jedno stałe nagranie. Tekst ze slotami wymaga syntezy lokalnej albo składania z fragmentów.

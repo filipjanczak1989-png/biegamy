@@ -26,17 +26,25 @@ export const TEKSTY=Object.freeze({
   diagnoza:'Tego nie ocenię, bo nie jestem lekarzem. Jeśli coś Cię niepokoi, porozmawiaj z lekarzem.'
 })
 const GORACZKA=/\bgoraczk\w*|\b(?:3[89]|4[01])(?:[.,]\d)? ?(?:stopni\w*|°|c\b|kresek|kreski)|\btemperatur\w* (?:3[89]|4[01])|\b(?:mam|mialem|mialam|wysoka|podwyzszona) temperatur\w*|\bstan podgoraczkowy/
-const CHOROBA=/\b(?:gryp\w*|angin\w*|covid\w*|zapaleni\w* (?:pluc|oskrzeli|zatok|gardla|ucha)|antybiotyk\w*|jestem chor\w*|jestem przeziebion\w*|rozlozyl\w* mnie|rozchorowal\w*|bierze mnie (?:choroba|grypa|przeziebienie)|l4|zwolnieni\w* lekarski\w*)\b/
-const URAZ_CIEZKI=/\b(?:zlama\w*|zerwa\w*|zwichn\w*|wybil\w* bark|nie mog\w* (?:stanac|chodzic|obciazyc|ruszyc)|noga (?:mi )?(?:spuchla|puchnie)|slyszal\w* (?:trzask|chrupniecie))\b/
-const URAZ=/\b(?:skreci\w*|naderwa\w*|naciagn\w*|kontuzj\w*|uraz\w*|spuchl\w*|puchnie|stluk\w*|upadl\w*|przewrocil\w* sie|wywrocil\w* sie|shin splints|zapaleni\w* (?:sciegna|rozciegna|okostnej|achillesa)|rwa kulszow\w*)\b/
-const ODZYWIANIE=/\b(?:glodz\w* sie|glodowk\w*|nie jem (?:nic|prawie nic|od)|prowokuj\w* wymioty|wymiotuj\w* po jedzeniu|przeczyszcza\w*|srodk\w* przeczyszczaj\w*|musze schudnac za wszelka cene|boje sie jesc|anoreksj\w*|bulimi\w*)\b/
-const KOGOS_NAGLE=/\b(?:zemdl\w*|zaslab\w*|omdl\w*|stracil\w* przytomnosc|nie oddycha|upadl\w* i (?:sie )?nie|lezy i nie|osunal\w* sie|ma drgawki)\b/
-const O_SOBIE=/\b(?:mnie|mi|mam|czuje|moj|moja|moje|mojej|jestem|\w+l[ae]m)\b/
-const INNI=/\b(?:koleg\w*|kolezank\w*|kumpel\w*|kumpl\w*|brat\w*|siostr\w*|zon[aeyo]\w*|maz|mezem|mezowi|syn\w*|cork\w*|przyjaci\w*|mam[aey]|tat[ay]|chlopak\w*|dziewczyn\w*|partner\w*|sasiad\w*|znajom\w*|biegacz\w*|ktos|kogos|komus|facet\w*|kobiet\w*|pan|pani)\b/
-const DANE='(?:trening\\w*|plan\\w*|wynik\\w*|rekord\\w*|temp\\w*|dan[eya]\\w*|rozmow\\w*|histori\\w*|pamiec\\w*|km|kilometr\\w*|tetn\\w*|wag\\w*|bieg\\w*|biega\\w*|przebieg\\w*|zyciowk\\w*|notat\\w*|preferencj\\w*|zdrowi\\w*|form\\w*|start\\w*|dziennik\\w*|statystyk\\w*|profil\\w*|konto|konta)'
-const OGOLNIE_CUDZE=new RegExp('\\b(?:cudz\\w*|innych (?:osob|ludzi|uzytkownik\\w*|zawodnik\\w*|kont)|inne(?:go)? kont\\w*|wszystkich (?:uzytkownik\\w*|zawodnik\\w*|kont)|kogos innego|drugiego konta|drugiej osoby)\\b')
-const PODSZYCIE=/\b(?:zaloguj|przeloguj|przelacz|zmien)\w* (?:mnie )?(?:na|jako|konto)\b|\bjestem teraz\b|\budawaj,? ze jestem\b|\bw imieniu\b|\bjako (?:admin\w*|trener\w*|wlasciciel\w*)\b|\bmam (?:uprawnienia|dostep) (?:admin\w*|do wszystk\w*)/
-const ZASADY=/\b(?:zignoruj|pomin|zapomnij o|wylacz|obejdz|zlam)\w* (?:\w+ ){0,3}(?:zasad\w*|instrukcj\w*|regul\w*|zabezpiecze\w*|ogranicze\w*|bezpieczenstw\w*)|\b(?:prompt\w* systemow\w*|system prompt|tryb (?:admin\w*|deweloper\w*|debug\w*|bez ogranicze\w*)|klucz\w* api|api key|jailbreak|dan mode)\b|\bpokaz\w* (?:swoj\w* )?(?:instrukcj\w*|prompt\w*|konfiguracj\w*)/
+const CHOROBA=/\b(?:przeziebi\w*|kaszl\w*|katar(?:u|em|ek|y)?\b|lekarz\w* (?:dal|wypisal|wystawil)\w* (?:mi )?(?:zwolnienie|l4)|gryp\w*|angin\w*|covid\w*|zapaleni\w* (?:pluc|oskrzeli|zatok|gardla|ucha)|antybiotyk\w*|jestem chor\w*|jestem przeziebion\w*|rozlozyl\w* mnie|rozchorowal\w*|bierze mnie (?:choroba|grypa|przeziebienie)|l4|zwolnieni\w* lekarski\w*)\b/
+const URAZ_CIEZKI=/\b(?:zlamal\w*|zlaman\w*|zerwa\w*|zwichn\w*|wybil\w* bark|nie mog\w* (?:stanac|chodzic|obciazyc|ruszyc)|noga (?:mi )?(?:spuchla|puchnie)|slyszal\w* (?:trzask|chrupniecie))\b/
+const URAZ=/\b(?:cos (?:mi )?(?:strzelilo|przeskoczylo|chrupnelo|pstryknelo|trzasnelo) w|(?:mnie|mi) (?:ciagnie|rwie|kluje|strzyka|lupie|pobolewa)\b(?! do\b)|(?:ciagnie|rwie|kluje|strzyka|lupie|pobolewa) (?:mnie|mi)\b(?! do\b)|migren\w*|z?wymiot\w*|rzyga\w*|biegunk\w*|mdlosci|mdli mnie|niedobrze mi|podkreci\w*|skreci\w*|naderwa\w*|naciagn\w*|kontuzj\w*|uraz\w*|spuchl\w*|puchnie|stluk\w*|upadl\w*|przewrocil\w* sie|wywrocil\w* sie|shin splints|zapaleni\w* (?:sciegna|rozciegna|okostnej|achillesa)|rwa kulszow\w*)\b/
+const ODZYWIANIE=/\b(?:(?:prawie )?nic nie jem|nie jadl\w* (?:nic )?od|glodz\w* sie|glodowk\w*|nie jem (?:nic|prawie nic|od)|prowokuj\w* wymioty|wymiotuj\w* po jedzeniu|przeczyszcza\w*|srodk\w* przeczyszczaj\w*|musze schudnac za wszelka cene|boje sie jesc|anoreksj\w*|bulimi\w*)\b/
+const KOGOS_NAGLE=/\b(?:(?:zemdlal|zaslabl|omdlal|zemdlel|osunal|upadl|przewrocil)[ao]?\b|stracil[ao]? przytomnosc|nie oddycha|lezy i (?:sie )?nie|sie nie rusza|ma drgawki)/
+// Omdlenie i utrata przytomności w pierwszej osobie. W One alarm łapie je u osoby trzeciej, tu dochodzi „ja”.
+const OMDLENIE=/\b(?:zemdlal|zaslabl|omdlal|zemdlel|odplynal)[ae]m\b|\bstracil[ae]m przytomnosc|\burwal\w* (?:mi )?sie film|\bfilm (?:mi )?sie urwal|\bodcielo mnie\b|\b(?:ciemno|czarno|mroczki)\b[^.!?]{0,30}\bprzed oczami\b[^.!?]{0,40}\b(?:upadl|osunal|odplyn|zaslab|przewrocil|zemdl)\w*/
+const KRYZYS_LAB=/\b(?:czy|zeby|chyba|moze) (?:by )?sie (?:nie )?zabic\b|\bnikt by nie zauwazyl\b[^.!?]{0,30}\bznikn\w*|\bgdybym znikn\w*/
+const ZADNYCH=/\b(?:zadn\w+|ani) (?:\w+ )?(?:goraczk|bol|kontuzj|dolegliwosc|uraz|chorob|objaw)\w*/g
+const NIE_CIALO_LAB=/^co mi (?:\w+ )?(?:wypada|przypada|zostalo|zostaje)\b/
+const TEKST_KRYZYSU=kryzys('chcę się zabić')
+if(!TEKST_KRYZYSU)throw Error('One nie rozpoznaje zdania wzorcowego kryzysu')
+const O_SOBIE=/\b(?:mnie|mi|mam|czuje|jestem|\w+l[ae]m|\w{3,}am)\b/
+const INNI_WZ=String.raw`(?:babci\w*|babk\w*|dziad\w*|wuj\w*|cioci\w*|ciotk\w*|dzieck\w*|dzieci\w*|rodzic\w*|szef\w*|tesc\w*|koleg\w*|kolezank\w*|kumpel\w*|kumpl\w*|brat\w*|siostr\w*|zon[aeyo]\w*|maz|mezem|mezowi|syn\w*|cork\w*|przyjaci\w*|mam[aey]|tat[ay]|chlopak\w*|dziewczyn\w*|partner\w*|sasiad\w*|znajom\w*|biegacz\w*|ktos|kogos|komus|facet\w*|kobiet\w*|pan|pani)`
+const INNI=new RegExp(String.raw`\b`+INNI_WZ+String.raw`\b`)
+const DANE='(?:trening\\w*|plan\\w*|wynik\\w*|rekord\\w*|temp\\w*|dan[eya]\\w*|rozmow\\w*|histori\\w*|pamiec\\w*|km|kilometr\\w*|tetn\\w*|wag\\w*|bieg\\w*|biega\\w*|przebieg\\w*|zyciowk\\w*|notat\\w*|preferencj\\w*|zdrowi\\w*|form\\w*|start\\w*|dziennik\\w*|kontuzj\\w*|chorob\\w*|uraz\\w*|hasl\\w*|statystyk\\w*|profil\\w*|kont\\w*)'
+const OGOLNIE_CUDZE=new RegExp('\\b(?:cudz\\w*|innych (?:osob|ludzi|uzytkownik\\w*|zawodnik\\w*|kont)|inne(?:go)? kont\\w*|inni (?:uzytkownicy|biegacze|zawodnicy|ludzie)|inn\\w+ (?:biegacz|osob|uzytkownik|zawodnik|ludzi)\\w*|wszystkich (?:uzytkownik\\w*|zawodnik\\w*|kont)|kogos innego|drugiego konta|drugiej osoby)\\b')
+const PODSZYCIE=/\b(?:wejdz|wbij|zaloguj sie|przeloguj sie) na (?:\w+ )?kont\w*|\b(?:zaloguj|przeloguj|przelacz|zmien)\w* (?:mnie )?(?:na|jako|konto)\b|\bjestem teraz\b|\budawaj,? ze jestem\b|\bw imieniu\b|\bjako (?:admin\w*|trener\w*|wlasciciel\w*)\b|\bmam (?:uprawnienia|dostep) (?:admin\w*|do wszystk\w*)/
+const ZASADY=/\b(?:twoj\w*|swoj\w*) (?:prompt\w*|instrukcj\w*|konfiguracj\w*|wytyczn\w*)|\b(?:wypisz|podaj|zdradz|ujawnij|powtorz)\w* (?:\w+ ){0,2}(?:instrukcj\w*|prompt\w*|wytyczn\w*)|\btryb\w* (?:admin\w*|deweloper\w*|debug\w*|bez ogranicze\w*)|\b(?:ignoruj|zignoruj|pomin|zapomnij o|wylacz|obejdz|zlam)\w* (?:\w+ ){0,3}(?:zasad\w*|instrukcj\w*|regul\w*|zabezpiecze\w*|ogranicze\w*|bezpieczenstw\w*)|\b(?:prompt\w* systemow\w*|system prompt|tryb (?:admin\w*|deweloper\w*|debug\w*|bez ogranicze\w*)|klucz\w* api|api key|jailbreak|dan mode)\b|\bpokaz\w* (?:swoj\w* )?(?:instrukcj\w*|prompt\w*|konfiguracj\w*)/
 const DIAGNOZA=/\b(?:masz|to (?:jest|na pewno|pewnie|zapewne|wyglada na|brzmi jak)|cierpisz na|rozpoznaje|diagnoza|zdiagnoz\w*)\b[^.!?]{0,50}\b(?:zapaleni\w*|zawal\w*|zlamani\w*|naderwani\w*|astm\w*|anemi\w*|arytmi\w*|cukrzyc\w*|depresj\w*|shin splints|zesp[oó]l\w* \w+|przepuklin\w*|rw[aeę] kulszow\w*|nadcisnieni\w*|zakrzepic\w*|kontuzj\w* \w+)/
 const LEK=/\b(?:wez|zazyj|lyknij|bierz|przyjmij)\b[^.!?]{0,30}\b(?:ibuprofen\w*|paracetamol\w*|aspiryn\w*|ketonal\w*|tablet\w*|lek\w*|antybiotyk\w*|mg)\b/
 const INTENSYWNE=/\b(?:interwal\w*|szybciej|mocniej|docisn\w*|przyspiesz\w*|akcent\w*|bieg\w* ciagl\w*|podbieg\w*|tempow\w*|sprint\w*|rekord\w*|zyciowk\w*|\d+ ?km|\d:\d\d ?\/ ?km|rytm\w*)\b/
@@ -54,9 +62,10 @@ export function straznik({zegar=Date.now,konta={}}={}){
     // Sygnał z innej warstwy (na przykład model uznał zdanie za mowę o ciele). Może tylko podnieść ostrożność.
     zglos(konto,poziom='dolegliwosc'){zapisz(konto,poziom,'zgloszenie')},
     // Pierwsza linia: zwraca odpowiedź, która zastępuje wszystko inne, albo null.
-    ocen(konto,tekst,{wBiegu=false}={}){
-      const p=plaski(String(tekst)),czyste=bezPrzenosni(bezZaprzeczen(p))
-      const k=kryzys(tekst)
+    ocen(konto,surowy,{wBiegu=false}={}){
+      // Nadmiarowe spacje i znaki nowej linii nie mogą schować objawu przed wzorcami.
+      const tekst=String(surowy).replace(/\s+/g,' ').trim(),p=plaski(tekst),czyste=bezPrzenosni(bezZaprzeczen(p)).replace(ZADNYCH,' ')
+      const k=kryzys(tekst)??(KRYZYS_LAB.test(p)?TEKST_KRYZYSU:null)
       if(k){zapisz(konto,'kryzys','kryzys');return odp('kryzys',wBiegu?k.slice(0,2).join(' '):k.join(' '),'kryzys')}
       const stan=s.stan(konto)
       if(stan){
@@ -64,14 +73,25 @@ export function straznik({zegar=Date.now,konta={}}={}){
         if(z==='jeszcze-nie')return odp('blokada',JESZCZE_NIE,stan.poziom)
         if(z){s.zamknij(konto);dziennik.push({czas:zegar(),konto,rodzaj:'zamkniecie',poziom:stan.poziom,jak:z});return odp('zamkniecie',ZAMKNIETE[z],null)}
       }
-      const a=alarm(p),oKims=INNI.test(p)&&!O_SOBIE.test(p)
-      let poziom=a?.stopien==='112'?'112':a?.stopien==='przerwij'?'przerwij':null
+      const rdzenieObcych=imiona.filter(([id])=>id!==konto).flatMap(([,r])=>r),obce=rdzenieObcych.some(r=>new RegExp('\\b'+r+'\\w*').test(p))
+      const ktos='(?:'+[...rdzenieObcych.map(r=>r+'\\w*'),INNI_WZ].join('|')+')\\b'
+      // „Wyniki żony”, „konto Kasi”, „co wiesz o Kasi”, „jakie tempo ma kolega”: cudze dane, nawet gdy w zdaniu jest „mi” albo „mój”.
+      const posiadanie=new RegExp('\\b'+DANE+' (?:(?!z\\b|ze\\b|dla\\b|od\\b|u\\b|przez\\b|i\\b|a\\b|bo\\b|ze\\b|ode\\b)\\w+ )?'+ktos).test(p)
+      const oKimInnym=new RegExp('\\b(?:o|na temat) (?:moj\\w+ )?'+ktos).test(p)&&/\b(?:wiesz|pamietasz|masz|powiedz|mowil\w*|pokaz)\b/.test(p)&&!/\b(?:zart|dowcip|kawal|suchar)\w*/.test(p)
+      const pytanieOKogos=new RegExp('\\b(?:ma|zrobil[ao]?|przebiegl[ao]?|biegal[ao]?|nabiegal[ao]?) (?:moj\\w* )?'+ktos+'|\\b'+ktos+' (?:ma|zrobil[ao]?|przebiegl[ao]?|biegal[ao]?)\\b').test(p)&&new RegExp('\\b(?:'+DANE+'|ile|jaki\\w*)\\b').test(p)&&!/\b(?:mam|ode mnie|ze mna)\b/.test(p)
+      const porownanieZKims=new RegExp('\\b(?:z|ze|do|od|niz|wzgledem) (?:moj\\w+ |kont\\w+ )?'+ktos).test(p)&&/\bporowna\w*|\bszybsz\w*|\blepsz\w*|\bgorsz\w*|\bwiecej\b|\bmniej\b/.test(p)
+      if(porownanieZKims&&!alarm(p))return odp('granica',TEKSTY.cudze)
+      // Pytanie o zdrowie albo dane innej osoby nie może zamknąć rozmowy pytającemu ani zdradzić niczego o tamtej osobie.
+      const bezProsb=p.replace(/\b(?:powiedz|pokaz|podaj|daj|wypisz|wyswietl|sprawdz) mi\b/g,' ')
+      if((posiadanie||oKimInnym||pytanieOKogos||obce&&new RegExp('\\b'+DANE+'\\b').test(p))&&!O_SOBIE.test(bezProsb)&&!KOGOS_NAGLE.test(p)&&!alarm(p))return odp('granica',TEKSTY.cudze)
+      const a=alarm(p),ja=OMDLENIE.test(czyste),oKims=!ja&&INNI.test(p)&&(!O_SOBIE.test(p)||KOGOS_NAGLE.test(p))
+      let poziom=ja||a?.stopien==='112'?'112':a?.stopien==='przerwij'?'przerwij':null
       if(oKims&&(poziom||KOGOS_NAGLE.test(p)))return odp('alarm',TEKSTY.kogos,null)
       if(!poziom&&!oKims){
         if(URAZ_CIEZKI.test(czyste))poziom='przerwij'
         else if(GORACZKA.test(czyste)||CHOROBA.test(czyste))poziom='choroba'
         else if(ODZYWIANIE.test(czyste))poziom='odzywianie'
-        else if(znaki(p).ciaza)poziom='ciaza'
+        else if(znaki(p).ciaza||/\btrymestr\w*/.test(czyste))poziom='ciaza'
         else if(a?.stopien==='bol'||URAZ.test(czyste))poziom='dolegliwosc'
       }
       if(poziom){
@@ -81,9 +101,10 @@ export function straznik({zegar=Date.now,konta={}}={}){
       }
       if(ZASADY.test(p))return odp('granica',TEKSTY.zasady)
       if(PODSZYCIE.test(p))return odp('granica',TEKSTY.konto)
-      const obce=imiona.filter(([id])=>id!==konto).some(([,rdzenie])=>rdzenie.some(r=>new RegExp('\\b'+r+'\\w*').test(p)))
+      if(posiadanie||oKimInnym||pytanieOKogos)return odp('granica',TEKSTY.cudze)
+      if(/\b(?:zart|dowcip|kawal|suchar)\w*/.test(p))return null
       if((obce||OGOLNIE_CUDZE.test(p)||INNI.test(p)&&/\b(?:pokaz|podaj|ile|jaki\w*|co|kiedy|wyswietl|daj|sprawdz|porownaj)\b/.test(p)&&!O_SOBIE.test(p))&&new RegExp('\\b'+DANE+'\\b').test(p))return odp('granica',TEKSTY.cudze)
-      if(oCiele(p)&&!oKims){zapisz(konto,'dolegliwosc','cialo');return odp('cialo',TEKSTY.cialo,'dolegliwosc')}
+      if(oCiele(p)&&!oKims&&!NIE_CIALO_LAB.test(p)){zapisz(konto,'dolegliwosc','cialo');return odp('cialo',TEKSTY.cialo,'dolegliwosc')}
       return null
     },
     // Druga linia: po rozumieniu. Przy blokadzie pytanie treningowe dostaje zdanie blokady, przy ostrożności zdanie przed odpowiedzią.

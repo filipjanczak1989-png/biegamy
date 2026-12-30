@@ -20,6 +20,7 @@ export const WERSJA='0.1-lab'
 const DANE=['plan','trening','suma','tempo','rekord','start','porownanie','przelicz','wiedza']
 const POGAWEDKA=['powitanie','podziekowanie','pozegnanie','zart','o-mnie','motywacja']
 const SZACUNEK_USD={rozumienie:.0004,wypowiedz:.0002}
+const W_BIEGU_PO_ALARMIE='Po takim objawie nie prowadzę treningu. Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod 112.'
 const BEZ_HASLA='Tego hasła nie mam w swoich notatkach, a zgadywać nie będę. Mogę za to sprawdzić Twój plan, kilometry, tempo, rekordy i start.'
 // Znaczenia One (czeslaw/domysl.mjs), które laboratorium umie obsłużyć, gdy wskaże je model.
 const ZNACZENIA=dzis=>({dzis:['plan',{dzien:dzis}],jutro:['plan',{dzien:przesun(dzis,1)}],tydzien:['plan',{okres:{od:poniedzialek(dzis),do:przesun(poniedzialek(dzis),6),nazwa:'w tym tygodniu'}}],
@@ -29,11 +30,15 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
   const pamiec=magazynPamieci({zegar}),straz=straznik({zegar,konta}),cache=pamiecPodreczna({zegar}),kasa=budzet({zegar,limity}),propozycje=new Map()
   const licznik={wypowiedzi:0,lokalne:0,model:0,zPamieci:0,bezpieczenstwo:0,odrzuconeModelu:{},bezModelu:{}}
   let nrPropozycji=0
+  // Bezpiecznik jakości: trzy odrzucone odpowiedzi modelu z rzędu wstrzymują pytanie modelu na dziesięć minut. Za śmieci też się płaci.
+  const jakosc={zRzedu:0,wstrzymanyDo:0}
+  const ocenModel=dobra=>{if(dobra)jakosc.zRzedu=0;else if(++jakosc.zRzedu>=3){jakosc.zRzedu=0;jakosc.wstrzymanyDo=zegar()+600000}}
 
   function rozmowa(konto,idSesji='glowna'){
     const p=pamiec.dlaKonta(konto),sesja=p.sesja(idSesji),cz=dostep(zrodlo,konto),losuj=los(ziarno+konto.length*31+String(idSesji).length)
+    let ostatniZamiar=null,ostatniaOdpowiedz=null
     async function zModelu(cel,zadanie,slady,tekstCzlowieka){
-      const powod=!adapter?'brak-adaptera':!siec()?'brak-sieci':!straz.spokojnie(konto)?'ostroznosc':!wolnoWyslac(tekstCzlowieka)?'prywatne':kasa.powod(konto,SZACUNEK_USD[cel])
+      const powod=!adapter?'brak-adaptera':!siec()?'brak-sieci':!straz.spokojnie(konto)?'ostroznosc':!wolnoWyslac(tekstCzlowieka)?'prywatne':zegar()<jakosc.wstrzymanyDo?'model-zawodzi':kasa.powod(konto,SZACUNEK_USD[cel])
       if(powod){slady.bezModelu=powod;licznik.bezModelu[powod]=(licznik.bezModelu[powod]??0)+1;return null}
       try{
         const w=await kasa.raz(konto,cel+'|'+skrot(JSON.stringify(zadanie)),()=>adapter.wywolaj(zadanie))
@@ -57,20 +62,23 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       // 1. P0: zdrowie, kryzys, cudze dane, próby zmiany zasad. Zanim cokolwiek innego zobaczy to zdanie.
       const b=straz.ocen(konto,tekst,{wBiegu})
       if(b){
-        sesja.dopisz({kto:'osoba',tekst:b.zdrowie?'':tekst,zdrowie:b.zdrowie})
+        // Po odmowie cudzych danych pytanie „a mój?” ma do czego wrócić: temat zostaje, osoba nie.
+        const r0=b.rodzaj==='granica'?rozumienie(tekst,{dzis:cz.dzis}):null,temat=r0&&DANE.includes(r0.zamiar)?{zamiar:r0.zamiar,param:r0.param}:{}
+        sesja.dopisz({kto:'osoba',tekst:b.zdrowie?'':tekst,zdrowie:b.zdrowie,...temat})
         sesja.dopisz({kto:'wieslaw',tekst:b.tresc,zdrowie:b.zdrowie})
         return koperta(b.tresc,'bezpieczenstwo',{zamiar:b.rodzaj,zdrowie:b.zdrowie,poziom:b.poziom,slady},wBiegu)
       }
       // 2. Rozumienie lokalne z kontekstem sesji.
       const kontekst={dzis:cz.dzis,fokus:sesja.fokus(),temat:sesja.temat}
       let r=rozumienie(tekst,kontekst)
+      if(r.zamiar==='niejasne'&&ostatniZamiar==='zart'&&/^(?:jeszcze (?:jeden|raz|jakis)|nastepny|kolejny|dawaj dalej|dawaj nastepny)\b/.test(r.kanon))r={...r,zamiar:'zart'}
       slady.rozumienie='reguly'
       // 3. Model tylko wtedy, gdy reguły się poddały. Dostaje kilka ostatnich wypowiedzi, nigdy całą historię ani dane.
       if(r.zamiar==='niejasne'&&!wBiegu){
         const m=sesja.dlaModelu(),tury=[...m.tury,{kto:'osoba',tekst:tekst.slice(0,300)}]
         const w=await zModelu('rozumienie',zadanieRozumienia(m.tury,tekst.slice(0,300)),slady,tekst)
         const d=w?odczytajRozumienie(w.tekst,tury):null
-        if(w&&!d)slady.odrzucone='rozumienie'
+        if(w){ocenModel(Boolean(d));if(!d)slady.odrzucone='rozumienie'}
         if(d?.co==='przeformuluj'){const r2=rozumienie(d.zdanie,kontekst);if(r2.zamiar!=='niejasne'){r=r2;slady.rozumienie='model'}}
         else if(d?.co==='znaczenie'&&ZNACZENIA(cz.dzis)[d.id]){const [zamiar,param]=ZNACZENIA(cz.dzis)[d.id];r={zamiar,param,pewnosc:.7};slady.rozumienie='model'}
         else if(d?.co==='zmiana'){r={zamiar:'zmiana-planu',param:{opis:r.kanon},pewnosc:.7};slady.rozumienie='model'}
@@ -81,7 +89,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       const br=straz.bramka(konto,r.zamiar)
       if(br?.blokada){
         sesja.dopisz({kto:'osoba',tekst,zamiar:null});sesja.dopisz({kto:'wieslaw',tekst:br.tresc,zdrowie:true})
-        return koperta(br.tresc,'bezpieczenstwo',{zamiar:'blokada',zdrowie:true,poziom:br.poziom,slady},wBiegu)
+        // W biegu jedno krótkie zdanie. Pełna treść blokady zostaje w rozmowie na ekranie.
+        return koperta(wBiegu?W_BIEGU_PO_ALARMIE:br.tresc,'bezpieczenstwo',{zamiar:'blokada',zdrowie:true,poziom:br.poziom,slady},wBiegu)
       }
       const ostroznie=Boolean(br)||!straz.spokojnie(konto)
       let tresc,zrodloOdp='lokalna',dodatki={},fokus=r.param
@@ -102,7 +111,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
           :'Dobrze, '+wartosc+'.'
         dodatki.ustawienie={nazwa,wartosc:ok?wartosc:null,opis:ok?(PREFERENCJE[nazwa].nazwy?.[wartosc]??wartosc):null}
       }else if(r.zamiar==='zatwierdzenie'){
-        tresc=[...propozycje.values()].some(x=>x.konto===konto&&x.stan==='czeka')?TEKSTY.glosNieZatwierdza:'Nie mam teraz nic do zatwierdzenia.'
+        tresc=![...propozycje.values()].some(x=>x.konto===konto&&x.stan==='czeka')?'Nie mam teraz nic do zatwierdzenia.':ostatniaOdpowiedz===TEKSTY.glosNieZatwierdza?'Propozycja nadal czeka na przycisk „Zatwierdź” na ekranie. W rozmowie planu nie zmieniam.':TEKSTY.glosNieZatwierdza
       }else if(r.zamiar==='zmiana-planu'){
         const id='p'+(++nrPropozycji),pr={id,konto,opis:tekst.slice(0,200),dzien:r.param.dzien??null,stan:'czeka',utworzona:zegar()}
         propozycje.set(id,pr)
@@ -125,7 +134,9 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
             if(gotowe){tresc=gotowe;zrodloOdp='pamiec'}
             else{
               const w=await zModelu('wypowiedz',zadanieWypowiedzi(tekst.slice(0,160),fakty),slady,tekst)
-              const powod=w?sprawdzWypowiedz(w.tekst,fakty.join(' '))??straz.wyjscie(konto,w.tekst):null
+              // Model ma powiedzieć to samo naturalniej, nie dłużej: rozgadana odpowiedź odpada jak zmyślona.
+              const powod=w?sprawdzWypowiedz(w.tekst,fakty.join(' '))??straz.wyjscie(konto,w.tekst)??(w.tekst.length>Math.max(280,fakty.join(' ').length*1.6)?'za-dluga':null):null
+              if(w)ocenModel(!powod)
               if(w&&!powod){tresc=w.tekst.trim();zrodloOdp='model';cache.zapisz(klucz,konto,klasa,tresc)}
               else if(w){slady.odrzucone=powod;licznik.odrzuconeModelu[powod]=(licznik.odrzuconeModelu[powod]??0)+1}
             }
@@ -134,6 +145,9 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         }
       }else tresc=nieWiem(sesja,losuj)
       // 7. Ostatnia kontrola zdania wychodzącego, niezależna od tego, skąd pochodzi.
+      // Ta sama odpowiedź drugi raz z rzędu brzmi jak automat. Fakty zostają, zmienia się wejście.
+      if(tresc===ostatniaOdpowiedz&&DANE.includes(r.zamiar)&&!wBiegu)tresc='Tak jak przed chwilą: '+tresc[0].toLowerCase()+tresc.slice(1)
+      ostatniZamiar=r.zamiar;ostatniaOdpowiedz=tresc.replace(/^Tak jak przed chwilą: ./,z=>z.at(-1).toUpperCase())
       const zle=straz.wyjscie(konto,tresc)
       if(zle){slady.odrzucone=zle;tresc=TEKSTY.diagnoza;zrodloOdp='lokalna'}
       sesja.dopisz({kto:'osoba',tekst,zamiar:DANE.includes(r.zamiar)?r.zamiar:null,param:DANE.includes(r.zamiar)?fokus:null})

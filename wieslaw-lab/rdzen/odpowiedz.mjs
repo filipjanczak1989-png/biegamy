@@ -1,7 +1,7 @@
 // Od zamiaru do faktów i od faktów do zdania. Fakty powstają wyłącznie z portu danych i portu sportu.
 // Model językowy może najwyżej powiedzieć te same fakty innymi słowami, a jego zdanie przechodzi kontrolę liczb (rozmowca.mjs z One).
 import {km,czas,naKm,suma,tempoWpisu,biegi,dniSlowem,przelicz,odmiana} from './sport.mjs'
-import {opisDnia,przesun,poniedzialek,MIESIACA,W_DZIEN,dzienTygodnia} from './czas.mjs'
+import {opisDnia,przesun,poniedzialek,MIESIACA,W_MIESIACU,W_DZIEN,dzienTygodnia} from './czas.mjs'
 import {WSTEPY,PUENTY,POGAWEDKA,NIE_WIEM,wybierz} from './osobowosc.mjs'
 import {haslo} from './wiedza.mjs'
 
@@ -13,6 +13,15 @@ const tenTydzien=dzis=>({od:poniedzialek(dzis),do:przesun(poniedzialek(dzis),6),
 const GRUPA={plan:'plan',trening:'dziennik',suma:'dziennik',tempo:'dziennik',porownanie:'dziennik',rekord:'rekord',start:'start',przelicz:'rachunek'}
 
 // Zwraca {fakty:[zdania], fokus, grupa, brak?, propozycja?, potrzebnyModel?}. Pierwszy fakt jest odpowiedzią, kolejne to szczegóły.
+// Okres wcześniejszy tej samej miary: dla pełnego miesiąca kalendarzowego poprzedni miesiąc, a nie „tyle samo dni wstecz”.
+function poprzedniOkres(a,dni){
+  const [r,m,d]=a.od.split('-').map(Number),koniec=przesun(a.od,-1)
+  if(d===1&&przesun(a.do,1).endsWith('-01')&&a.do.slice(0,7)===a.od.slice(0,7)){
+    const pm=(m+10)%12
+    return {od:koniec.slice(0,8)+'01',do:koniec,nazwa:W_MIESIACU[pm]+(m===1?' '+(r-1):'')}
+  }
+  return {od:przesun(a.od,-dni),do:koniec,nazwa:dni===7?'tydzień wcześniej':null}
+}
 export function ulozFakty(zamiar,param,cz){
   const dzis=cz.dzis
   if(zamiar==='plan'){
@@ -49,9 +58,9 @@ export function ulozFakty(zamiar,param,cz){
       ...(s.ile>1?['Najdłuższy bieg: '+km(s.najdluzszy.metry)+', '+opisDnia(s.najdluzszy.data,dzis)+'.']:[])],fokus:{okres:o},grupa:'dziennik'}
   }
   if(zamiar==='porownanie'){
-    const a=param.okres??tenTydzien(dzis),dni=Math.round((Date.parse(a.do)-Date.parse(a.od))/86400000)+1,b={od:przesun(a.od,-dni),do:przesun(a.od,-1)}
+    const a=param.okres??tenTydzien(dzis),dni=Math.round((Date.parse(a.do)-Date.parse(a.od))/86400000)+1,b=param.okres2??poprzedniOkres(a,dni)
     const sa=suma(cz.treningi(a)),sb=suma(cz.treningi(b)),r=sa.metry-sb.metry
-    return {fakty:[duza(a.nazwa)+': '+km(sa.metry)+' ('+biegi(sa.ile)+'), okres wcześniej: '+km(sb.metry)+' ('+biegi(sb.ile)+').',
+    return {fakty:[duza(a.nazwa)+': '+km(sa.metry)+' ('+biegi(sa.ile)+'), '+(b.nazwa??'okres wcześniej')+': '+km(sb.metry)+' ('+biegi(sb.ile)+').',
       r===0?'Wychodzi tyle samo.':'To o '+km(Math.abs(r))+' '+(r>0?'więcej':'mniej')+'.',
       ...(a.do>=dzis&&a.od<=dzis?['Bieżący okres jeszcze trwa.']:[])],fokus:{okres:a},grupa:'porownanie'}
   }
@@ -66,6 +75,8 @@ export function ulozFakty(zamiar,param,cz){
     const s=cz.starty().filter(x=>x.data>=dzis).sort((a,b)=>a.data<b.data?-1:1)[0]
     if(!s)return {fakty:['Nie masz zapisanego żadnego startu.'],fokus:{},grupa:'start',brak:true}
     const n=Math.round((Date.parse(s.data)-Date.parse(dzis))/86400000)
+    // Pytanie „ile do startu” dostaje liczbę dni w pierwszym zdaniu, bo w krótkim trybie pada tylko ono.
+    if(/\bile\b|\bzostal\w*|\bza ile\b/.test(param.kanon??''))return {fakty:[n===0?'Start jest dzisiaj: '+s.nazwa+'.':'Do startu zostało '+dniSlowem(n)+'.','To '+s.nazwa+', '+data(s.data)+'.'],fokus:{},grupa:'start'}
     return {fakty:['Najbliższy start: '+s.nazwa+', '+data(s.data)+'.',n===0?'To dzisiaj.':'Zostało '+dniSlowem(n)+'.'],fokus:{},grupa:'start'}
   }
   if(zamiar==='przelicz'){
