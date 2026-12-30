@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "NativeRun"
-include(":silnik", ":dziennik", ":odtworz", ":app")
+include(":silnik", ":dziennik", ":wysylka", ":odtworz", ":app")

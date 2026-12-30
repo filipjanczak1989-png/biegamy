@@ -8,7 +8,7 @@ import run.biegamy.bieg.silnik.*
 // Dziennik sesji: jeden plik, tylko dopisywanie, suma kontrolna w każdym wierszu. Prawda o treningu jest tutaj, a nie w pamięci usługi.
 // uciety: brak końca ostatniego wiersza, czyli zapis przerwany w pół. uszkodzony: pełny wiersz, który się nie zgadza, także ostatni.
 // nowsza: poprawny wiersz nowszej wersji. Takiego pliku ta aplikacja nie wznawia, nie obcina i nie usuwa.
-class Odczyt(val zdarzenia: List<Zdarzenie>, val uciety: Boolean, val uszkodzony: Int?, val dobrychBajtow: Long, val nowsza: Boolean = false)
+class Odczyt(val zdarzenia: List<Zdarzenie>, val uciety: Boolean, val uszkodzony: Int?, val dobrychBajtow: Long, val nowsza: Boolean = false, val naglowek: Naglowek? = null, internal val klucz: ByteArray? = null)
 
 fun suma(json: ByteArray): String = CRC32().apply { update(json) }.value.toString(16).padStart(8, '0')
 fun wiersz(e: Zdarzenie): ByteArray { val j = Koperta.zapisz(e).toByteArray(); return suma(j).toByteArray() + ' '.code.toByte() + j + '\n'.code.toByte() }
@@ -34,13 +34,13 @@ fun odczytaj(dane: ByteArray): Odczyt {
 }
 
 // Otwarty dziennik jednej sesji. Dopisuje jeden wątek usługi. utrwal: decyzja człowieka jest na dysku, zanim ktokolwiek ją potwierdzi.
-class Dziennik private constructor(val plik: File, private val wy: FileOutputStream, private var ostatnie: Zdarzenie?) : AutoCloseable {
+class Dziennik private constructor(val plik: File, private val wy: FileOutputStream, private var ostatnie: Zdarzenie?, private val naglowek: Naglowek?, private val klucz: ByteArray?) : AutoCloseable {
     private var utrwalonyT = ostatnie?.t ?: 0L
     val ostatni get() = ostatnie
 
     fun dopisz(sesja: String, t: Long, tresc: Tresc): Zdarzenie {
         val e = sprawdzZdarzenie(Zdarzenie(sesja, (ostatnie?.nr ?: 0) + 1, maxOf(t, ostatnie?.t ?: 0), tresc), ostatnie)
-        wy.write(wiersz(e))
+        wy.write(if (naglowek != null) szyfrujWpis(naglowek, klucz!!, e) else wiersz(e))
         ostatnie = e
         if (tresc !is Polozenie && tresc !is Takt || e.t - utrwalonyT >= CO_ILE) { wy.fd.sync(); utrwalonyT = e.t }
         return e
@@ -50,15 +50,24 @@ class Dziennik private constructor(val plik: File, private val wy: FileOutputStr
 
     companion object {
         const val CO_ILE = 5_000L
-        fun nowy(plik: File): Dziennik { check(plik.createNewFile()) { "Ta sesja już ma dziennik." }; return Dziennik(plik, FileOutputStream(plik, true), null) }
+        fun nowy(plik: File): Dziennik = zaloz(plik, null, null)
+        // Nagłówek z zawiniętym kluczem jest na dysku przed pierwszym wpisem: bez niego wszystko po nim byłoby nie do odczytania.
+        fun nowy(plik: File, sesja: String, strefa: String, sejf: Sejf): Dziennik { val k = Aes.losowe(32); return zaloz(plik, Naglowek.nowy(sesja, strefa, k, sejf), k) }
+        private fun zaloz(plik: File, n: Naglowek?, k: ByteArray?): Dziennik {
+            check(plik.createNewFile()) { "Ta sesja już ma dziennik." }
+            val wy = FileOutputStream(plik, true)
+            if (n != null) { wy.write(n.wiersz + '\n'.code.toByte()); wy.fd.sync() }
+            utrwalKatalog(plik.absoluteFile.parentFile)
+            return Dziennik(plik, wy, null, n, k)
+        }
         // Ucięty ogon znika z pliku dopiero tutaj, przy świadomym wznowieniu. Uszkodzonego w środku pliku nie dotykamy.
-        fun wznow(plik: File): Pair<Dziennik, Odczyt> {
-            val o = odczytaj(plik.readBytes())
+        fun wznow(plik: File, sejf: Sejf? = null): Pair<Dziennik, Odczyt> {
+            val o = odczytajZapis(plik.readBytes(), sejf)
             check(!o.nowsza) { "Dziennik zapisała nowsza wersja aplikacji." }
             check(o.uszkodzony == null && o.zdarzenia.isNotEmpty()) { "Dziennik jest uszkodzony." }
             val wy = FileOutputStream(plik, true)
             if (o.uciety) { wy.channel.truncate(o.dobrychBajtow); wy.fd.sync() }
-            return Dziennik(plik, wy, o.zdarzenia.last()) to o
+            return Dziennik(plik, wy, o.zdarzenia.last(), o.naglowek, o.klucz) to o
         }
     }
 }

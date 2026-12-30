@@ -25,4 +25,4 @@ android {
 
 androidComponents { beforeVariants(selector().withBuildType("release")) { it.enable = false } }
 kotlin { jvmToolchain(17) }
-dependencies { implementation(project(":dziennik")) }
+dependencies { implementation(project(":wysylka")) }
