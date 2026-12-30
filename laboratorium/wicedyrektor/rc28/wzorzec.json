@@ -1,0 +1,80 @@
+{
+  "controlsBefore": 500,
+  "old.treningi": {
+    "401": 100
+  },
+  "old.bol": {
+    "401": 100
+  },
+  "old.historiaBiegow": {
+    "401": 100
+  },
+  "removed.login": {
+    "403": 2
+  },
+  "late.flag": {
+    "true": 100
+  },
+  "transfer.before": {
+    "false": 100
+  },
+  "transfer.late": {
+    "true": 100
+  },
+  "transfer.pain": {
+    "0": 100
+  },
+  "transfer.plan": {
+    "0": 100
+  },
+  "oldRevoked": {
+    "401": 50
+  },
+  "oldControl": {
+    "200": 50
+  },
+  "warm.revoked": {
+    "HTTP 403": 50
+  },
+  "warm.painRevoked": {
+    "HTTP 403": 50
+  },
+  "warm.dual": {
+    "onlySecond": 20
+  },
+  "warm.granted": {
+    "1 runs": 50
+  },
+  "warm.painGranted": {
+    "0": 50
+  },
+  "warm.unlinked": {
+    "HTTP 403": 80
+  },
+  "restart.login": {
+    "200": 1,
+    "403": 1
+  },
+  "restart.roleBm": {
+    "403": 1
+  },
+  "restart.revoked": {
+    "HTTP 403": 50
+  },
+  "restart.painRevoked": {
+    "HTTP 403": 50
+  },
+  "restart.dual": {
+    "onlySecond": 20
+  },
+  "restart.granted": {
+    "1 runs": 50
+  },
+  "restart.painGranted": {
+    "0": 50
+  },
+  "restart.unlinked": {
+    "HTTP 403": 80
+  },
+  "controlsAfter": 400
+}
