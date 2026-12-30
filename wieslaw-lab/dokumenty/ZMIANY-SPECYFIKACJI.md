@@ -81,3 +81,22 @@ Zestawy zamrożone i ich oczekiwania nie były zmieniane.
 Powód: polecenie przygotowania obsługi zgodnej z One 1.4.5 i wykorzystania kontraktu integratora. Dwie pierwsze różnice zgłaszałem wcześniej jako decyzje dla Dyrektora; pozostają otwarte.
 
 **Drugi czytnik w demonstratorze** blokuje tylko przy ocenie o samym użytkowniku. Wcześniejszy most `lets-talk/reader.mjs` blokował także przy cudzej sprawie; zostaje bez zmian, ale serwer rozmowy głosowej go nie używa.
+
+## ONE BUTTON III (GIVE WIESŁAW A SOUL, RC XXI, RC XXII)
+
+Zmiany zachowania względem ONE BUTTON II (`37a9e981`). Dotyczą tylko pokoju z włączoną opcją `soul`; bez niej nic się nie zmienia. Żadna nie dotyka ochrony zdrowotnej, STOP, alarmu ani uprawnień.
+
+| Sprawa | ONE BUTTON II | ONE BUTTON III | Powód |
+|---|---|---|---|
+| Cyfry w odpowiedzi modelu | każda cyfra odrzuca odpowiedź | odrzuca tylko liczba z jednostką sportową bez pokrycia w danych tej tury | RC XXI pkt 3, RC XXII pkt 6 |
+| Kropka, długość, brak pytania | odrzucenie | porządkowanie, bez odrzucenia | RC XXI pkt 3 |
+| Nazwy własne w odpowiedzi | filtr ogólny | odrzucenie tylko przy twierdzeniu o pamięci albo wspólnej przeszłości bez pokrycia | RC XXII pkt 7 |
+| Proste pytanie sportowe | One + dopisane pytanie modelu | samo zdanie One | RC XXI pkt 2 |
+| Odrzucona odpowiedź modelu | zastępstwo z pytaniem o trening | zastępstwo zależne od tematu | RC XXII pkt 5 |
+| Cofnięcie zgody (`revoke`) | czyści rozmowę | dodatkowo wyłącza przekazywanie wspomnień i danych sportowych | RC XXII pkt 8 |
+| „Zapomnij wszystko” głosem | — | kosz na 10 minut zamiast natychmiastowego usunięcia | nieodwracalna operacja po niepewnej transkrypcji |
+| Sprostowanie pasujące do kilku wpisów | — | dopytanie zamiast zgadywania | RC XXII pkt 2 |
+| Po 30 minutach ciszy | wszystko znika | bez zgody jak dotąd; ze zgodą na pamięć trwałą zostają wspomnienia | zadanie główne |
+| Milczenie | niemożliwe | odpowiedź `[cisza]` nie jest czytana | charakter |
+
+Niezmienione mimo zgłoszonego problemu: reguła części ciała w `rdzen/bezpieczenstwo.mjs`, która daje fałszywe alarmy na zwrotach potocznych (10 w 391 turach egzaminu relacji). Opis i propozycja w `one-button-3/PRZED-PO.md`; decyzja należy do integratora.

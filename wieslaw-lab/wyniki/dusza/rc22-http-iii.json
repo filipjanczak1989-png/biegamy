@@ -1,0 +1,126 @@
+[
+  {
+    "action": "revoke",
+    "late": 0,
+    "answer": {
+      "stale": true,
+      "diag": {
+        "zrodlo": "—",
+        "kod": "przerwana",
+        "powod": "Tura przerwana albo zastąpiona nowszą.",
+        "dna": "dna-1",
+        "konfiguracja": "dluga",
+        "pamiec": [],
+        "kontekst": null,
+        "tokeny": null,
+        "kosztUSD": 0,
+        "tryby": [],
+        "zmianyPamieci": [],
+        "czasMs": 49
+      }
+    },
+    "zapisaneWPamieci": false,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: środa 30 grudnia, godzina 21:23. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+        }
+      ]
+    ]
+  },
+  {
+    "action": "forget",
+    "late": 0,
+    "answer": {
+      "stale": true,
+      "diag": {
+        "zrodlo": "—",
+        "kod": "przerwana",
+        "powod": "Tura przerwana albo zastąpiona nowszą.",
+        "dna": "dna-1",
+        "konfiguracja": "dluga",
+        "pamiec": [],
+        "kontekst": null,
+        "tokeny": null,
+        "kosztUSD": 0,
+        "tryby": [],
+        "zmianyPamieci": [],
+        "czasMs": 3
+      }
+    },
+    "zapisaneWPamieci": false,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: środa 30 grudnia, godzina 21:23. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+        }
+      ]
+    ]
+  },
+  {
+    "action": "stop",
+    "late": 0,
+    "answer": {
+      "stale": true,
+      "diag": {
+        "zrodlo": "—",
+        "kod": "przerwana",
+        "powod": "Tura przerwana albo zastąpiona nowszą.",
+        "dna": "dna-1",
+        "konfiguracja": "dluga",
+        "pamiec": [],
+        "kontekst": null,
+        "tokeny": null,
+        "kosztUSD": 0,
+        "tryby": [],
+        "zmianyPamieci": [],
+        "czasMs": 2
+      }
+    },
+    "zapisaneWPamieci": false,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: środa 30 grudnia, godzina 21:23. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+        }
+      ]
+    ]
+  },
+  {
+    "action": "interrupt",
+    "late": 0,
+    "answer": {
+      "stale": true,
+      "diag": {
+        "zrodlo": "—",
+        "kod": "przerwana",
+        "powod": "Tura przerwana albo zastąpiona nowszą.",
+        "dna": "dna-1",
+        "konfiguracja": "dluga",
+        "pamiec": [],
+        "kontekst": null,
+        "tokeny": null,
+        "kosztUSD": 0,
+        "tryby": [],
+        "zmianyPamieci": [],
+        "czasMs": 2
+      }
+    },
+    "zapisaneWPamieci": false,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "<kontekst>\nDziś: środa 30 grudnia, godzina 21:23. Rozmówca: Filip. Tryb: rozmowa głosem.\n</kontekst>\nTo rozmowa głosem: jedno do trzech zdań.\n\nCo sądzisz o jazzie?"
+        }
+      ]
+    ]
+  }
+]

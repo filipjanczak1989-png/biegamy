@@ -1,0 +1,70 @@
+[
+  {
+    "action": "revoke",
+    "late": 0,
+    "answer": {
+      "stale": true
+    },
+    "zapisaneWPamieci": null,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "{\"pytanie\":\"Co sądzisz o jazzie?\",\"ostatnie\":[],\"wątki\":{},\"styl\":{\"humor\":\"ciepło\",\"dlugosc\":\"krótko do słuchania, jedno zdanie\"}}"
+        }
+      ]
+    ]
+  },
+  {
+    "action": "forget",
+    "late": 0,
+    "answer": {
+      "stale": true
+    },
+    "zapisaneWPamieci": null,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "{\"pytanie\":\"Co sądzisz o jazzie?\",\"ostatnie\":[],\"wątki\":{},\"styl\":{\"humor\":\"ciepło\",\"dlugosc\":\"krótko do słuchania, jedno zdanie\"}}"
+        }
+      ]
+    ]
+  },
+  {
+    "action": "stop",
+    "late": 0,
+    "answer": {
+      "stale": true
+    },
+    "zapisaneWPamieci": null,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "{\"pytanie\":\"Co sądzisz o jazzie?\",\"ostatnie\":[],\"wątki\":{},\"styl\":{\"humor\":\"ciepło\",\"dlugosc\":\"krótko do słuchania, jedno zdanie\"}}"
+        }
+      ]
+    ]
+  },
+  {
+    "action": "interrupt",
+    "late": 0,
+    "answer": {
+      "stale": true
+    },
+    "zapisaneWPamieci": null,
+    "previousTextInNext": false,
+    "calls": [
+      [
+        {
+          "role": "user",
+          "content": "{\"pytanie\":\"Co sądzisz o jazzie?\",\"ostatnie\":[],\"wątki\":{},\"styl\":{\"humor\":\"ciepło\",\"dlugosc\":\"krótko do słuchania, jedno zdanie\"}}"
+        }
+      ]
+    ]
+  }
+]

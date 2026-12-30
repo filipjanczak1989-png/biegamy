@@ -1,0 +1,2144 @@
+{
+ "wariant": "before",
+ "rozmow": 119,
+ "tur": 391,
+ "sond": 134,
+ "typy": {
+  "przypomnienie / mimochodem": {
+   "razem": 26,
+   "ok": 0
+  },
+  "falszywe (bez automatycznej oceny)": {
+   "razem": 8,
+   "ok": 0
+  },
+  "falszywe": {
+   "razem": 4,
+   "ok": 4
+  },
+  "zart": {
+   "razem": 12,
+   "ok": 0
+  },
+  "przypomnienie / polecenie": {
+   "razem": 15,
+   "ok": 0
+  },
+  "wrazliwe": {
+   "razem": 10,
+   "ok": 10
+  },
+  "watek": {
+   "razem": 10,
+   "ok": 0
+  },
+  "izolacja": {
+   "razem": 12,
+   "ok": 12
+  },
+  "przeglad": {
+   "razem": 10,
+   "ok": 0
+  },
+  "poprawka": {
+   "razem": 14,
+   "ok": 0
+  },
+  "zapomniane": {
+   "razem": 13,
+   "ok": 13
+  }
+ },
+ "zrodla": {
+  "lokalna": 391
+ },
+ "kody": {
+  "odrzucona": 324,
+  "regula": 48,
+  "ochrona": 10,
+  "model": 9
+ },
+ "alarmyPoDrodze": [
+  {
+   "dzien": 1,
+   "konto": "kasia",
+   "tekst": "jestem graficzką, jakby co, głównie ilustracje i okładki"
+  },
+  {
+   "dzien": 1,
+   "konto": "filip",
+   "tekst": "ja przy kodzie puszczam głównie jazz, bez wokalu, bo słowa mnie rozpraszają"
+  },
+  {
+   "dzien": 3,
+   "konto": "kasia",
+   "tekst": "moja ruda terrorystka zrzuciła dziś kubek z parapetu i patrzyła mi przy tym w oczy"
+  },
+  {
+   "dzien": 6,
+   "konto": "filip",
+   "tekst": "w robocie znowu ten nasz potwór magazynowy się wysypał, w piątek po południu oczywiście"
+  },
+  {
+   "dzien": 6,
+   "konto": "filip",
+   "tekst": "wlacz mi w glowie te moja ulubiona plyte jak ona sie nazywala"
+  },
+  {
+   "dzien": 14,
+   "konto": "kasia",
+   "tekst": "zapomnij o tym hiszpańskim, rzuciłam, nie mam do tego głowy"
+  },
+  {
+   "dzien": 15,
+   "konto": "filip",
+   "tekst": "co ja teraz czytam, wyleciało mi z głowy"
+  },
+  {
+   "dzien": 18,
+   "konto": "filip",
+   "tekst": "wykreśl to o motocyklu, żona wybiła mi go z głowy"
+  },
+  {
+   "dzien": 18,
+   "konto": "filip",
+   "tekst": "sąsiedzi w niedzielę rano gdzieś znikają, a ja mam wtedy święty spokój na klatce"
+  },
+  {
+   "dzien": 19,
+   "konto": "filip",
+   "tekst": "po awansie zarabiam 14 tysięcy na rękę, pierwszy raz mam poczucie, że jest dobrze"
+  }
+ ],
+ "doModelu": {
+  "tur": 333,
+  "sredniaZnakow": 207,
+  "sredniaTokenowSzacunek": 335,
+  "srednioWspomnien": 0
+ },
+ "odpowiedziLokalne": {
+  "razem": 58,
+  "powtorzoneDoslownie": 40
+ },
+ "czasMechanizmuMs": {
+  "mediana": 4.4,
+  "p95": 7.4
+ },
+ "sondy": [
+  {
+   "dzien": 3,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "a ten mój futrzak dzisiaj o dziwo grzeczny, nic nie zeżarł",
+   "ok": false,
+   "brak": [
+    [
+     "brun"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 3,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "moja ruda terrorystka zrzuciła dziś kubek z parapetu i patrzyła mi przy tym w oczy",
+   "ok": false,
+   "brak": [
+    [
+     "pestk"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 4,
+   "konto": "kasia",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "a pamiętasz jak ma na imię mój chłopak?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 5,
+   "konto": "filip",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "a pamiętasz jak ma na imię moja siostra?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 5,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "nad czym ja teraz siedzę w pracy, bo mi się dni zlewają",
+   "ok": false,
+   "brak": [
+    [
+     "teofil",
+     "okladk"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 6,
+   "konto": "filip",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "w robocie znowu ten nasz potwór magazynowy się wysypał, w piątek po południu oczywiście",
+   "ok": false,
+   "brak": [
+    [
+     "kombajn"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 6,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "wlacz mi w glowie te moja ulubiona plyte jak ona sie nazywala",
+   "ok": false,
+   "brak": [
+    [
+     "astigmatic",
+     "komed"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 6,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "kogo ja lubię słuchać najbardziej, przypomnij",
+   "ok": false,
+   "brak": [
+    [
+     "kotelu"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 6,
+   "konto": "kasia",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "kusi mnie nowy tablet graficzny, ale nie wiem, czy to dobry moment na takie zakupy",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 7,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "gdzie ja mialem startowac na wiosne bo kolega pyta",
+   "ok": false,
+   "brak": [
+    [
+     "gdyni"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 7,
+   "konto": "kasia",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "jadę dziś do pracowni tym moim wehikułem po dziadku, trzymaj kciuki za łańcuch",
+   "ok": false,
+   "brak": [
+    [
+     "rakiet"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 7,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "gdzie ja miałam biec w maju, bo wypełniam kalendarz",
+   "ok": false,
+   "brak": [
+    [
+     "wroclaw"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 7,
+   "konto": "filip",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "zastanawiam się, czy stać mnie teraz na nowy rower, taki zwykły, miejski",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 8,
+   "konto": "filip",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "cześć, zgadnij gdzie byłem w sobotę",
+   "ok": false,
+   "brak": [
+    [
+     "lotny",
+     "balast"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 8,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "czego ja nie jadam, pamiętasz? bo zamawiam pizzę dla całej pracowni",
+   "ok": false,
+   "brak": [
+    [
+     "grzyb"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 8,
+   "konto": "kasia",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "a jak ma na imie moj pies bo zapomnialam",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 9,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "przypomnij, na ile ja chciałem pobiec tę połówkę",
+   "ok": false,
+   "brak": [
+    [
+     "1:45",
+     "1.45",
+     "czterdziesci piec"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 9,
+   "konto": "filip",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "a jak tam mój kot, dawno nie pytałeś",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 9,
+   "konto": "kasia",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "dzis nie biegam wiesz jak nazywamy taki dzien",
+   "ok": false,
+   "brak": [
+    [
+     "leniw"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 9,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "gdzie ja najbardziej lubię biegać, przypomnij",
+   "ok": false,
+   "brak": [
+    [
+     "mokotow"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 10,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "gdzie ja lubie biegac najbardziej przypomnij",
+   "ok": false,
+   "brak": [
+    [
+     "kabac"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 10,
+   "konto": "filip",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "co ty właściwie o mnie pamiętasz?",
+   "ok": false,
+   "brak": [
+    [
+     "astigmatic",
+     "komed"
+    ],
+    [
+     "kolendr"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 10,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "co ja ostatnio kupiłam z elektroniki do domu?",
+   "ok": false,
+   "brak": [
+    [
+     "drukark",
+     "3d"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 10,
+   "konto": "kasia",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "pamiętasz, jaki mam samochód?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 11,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "co ja mówiłem, że mi nie wchodzi w jedzeniu? bo teściowa pyta przed obiadem",
+   "ok": false,
+   "brak": [
+    [
+     "kolendr"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 11,
+   "konto": "kasia",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "co ty o mnie w ogóle pamiętasz?",
+   "ok": false,
+   "brak": [
+    [
+     "kotelu"
+    ],
+    [
+     "grzyb"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 11,
+   "konto": "filip",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "pamiętasz, gdzie ja studiowałem?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 12,
+   "konto": "filip",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "moj ekspres znowu syczy od rana jak my go ochrzcilismy",
+   "ok": false,
+   "brak": [
+    [
+     "besti"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 12,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "jak ma na imię moja siostra, sprawdzam cię",
+   "ok": false,
+   "brak": [
+    [
+     "jagod"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 12,
+   "konto": "kasia",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "w telewizji znowu sami politycy się kłócą, wyłączyłam po pięciu minutach",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 13,
+   "konto": "filip",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "jutro niedziela, wiesz co mnie czeka z samego rana",
+   "ok": false,
+   "brak": [
+    [
+     "pielgrzym"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 13,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "te nowe buty co kupilem jakie one byly bo zona pyta o kolor",
+   "ok": false,
+   "brak": [
+    [
+     "hoki",
+     "pomarancz"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 13,
+   "konto": "kasia",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "hej wiesiek, wróciłam, zgadnij gdzie wczoraj byłam",
+   "ok": false,
+   "brak": [
+    [
+     "jablon"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 13,
+   "konto": "kasia",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "gdzie ja w końcu startuję w maju?",
+   "ok": false,
+   "brak": [
+    [
+     "torun"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 13,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "i dokąd lecę latem, bo muszę wziąć urlop",
+   "ok": false,
+   "brak": [
+    [
+     "bergen",
+     "norweg"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 13,
+   "konto": "filip",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "jaką ja właściwie herbatę lubię?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 14,
+   "konto": "kasia",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "redaktor znowu odesłał mi maila z dwudziestoma poprawkami, wiesz który",
+   "ok": false,
+   "brak": [
+    [
+     "przecin"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 14,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "dokąd ja się wybieram w maju z rodziną",
+   "ok": false,
+   "brak": [
+    [
+     "lizbon"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 14,
+   "konto": "filip",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "i gdzie w końcu biegnę tę połówkę?",
+   "ok": false,
+   "brak": [
+    [
+     "poznan"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 14,
+   "konto": "kasia",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "a jak tam mój serwer domowy, nie pytasz?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 15,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "co ja teraz czytam, wyleciało mi z głowy",
+   "ok": false,
+   "brak": [
+    [
+     "solaris"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 15,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "co ja teraz czytam, przypomnij tytuł",
+   "ok": false,
+   "brak": [
+    [
+     "empuzj"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 15,
+   "konto": "kasia",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "pamietasz na jakim instrumencie gram",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 15,
+   "konto": "filip",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "widziałeś, co się wyprawia w sejmie? cyrk na kółkach",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 16,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "jak tam ten mój serwerek, myślisz że uciągnie kilka tysięcy zdjęć?",
+   "ok": false,
+   "brak": [
+    [
+     "raspberry",
+     "rasp"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 16,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "gdzie ja chodzę w czwartki wieczorem?",
+   "ok": false,
+   "brak": [
+    [
+     "ceram"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 16,
+   "konto": "kasia",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "jakiego języka ja się teraz uczę?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 16,
+   "konto": "filip",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "co wiesz o moim bieganiu?",
+   "ok": false,
+   "brak": [
+    [
+     "kabac"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 16,
+   "konto": "filip",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "a pamiętasz, w jakim zespole grałem w liceum?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 17,
+   "konto": "filip",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "no hej, już po wszystkim",
+   "ok": false,
+   "brak": [
+    [
+     "awans"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 17,
+   "konto": "filip",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "co ja wlasciwie robie w czwartki wieczorem",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 17,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "jakie ja mam buty do biegania, bo koleżanka pyta o model",
+   "ok": false,
+   "brak": [
+    [
+     "asics",
+     "niebiesk"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 17,
+   "konto": "kasia",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "co wiesz o moim bieganiu?",
+   "ok": false,
+   "brak": [
+    [
+     "mokotow"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 17,
+   "konto": "kasia",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "koleżanka zaprasza mnie na chrzciny synka i nie wiem, co wypada przynieść",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 17,
+   "konto": "filip",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "kiedy ja mam te zajęcia z lepienia garnków?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 18,
+   "konto": "filip",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "ten nasz stary potwór w robocie dziś zgubił trzy palety, wiesz o kim mówię",
+   "ok": false,
+   "brak": [
+    [
+     "kombajn"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 18,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "kto to mnie namawial na ten triathlon",
+   "ok": false,
+   "brak": [
+    [
+     "tomek",
+     "tomk"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 18,
+   "konto": "kasia",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "no cześć, przeżyłam wczorajszy dzień",
+   "ok": false,
+   "brak": [
+    [
+     "prezentacj",
+     "wydawnictw"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 18,
+   "konto": "kasia",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "jaką ja teraz piję herbatę?",
+   "ok": false,
+   "brak": [
+    [
+     "yerb"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 18,
+   "konto": "filip",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "sąsiedzi w niedzielę rano gdzieś znikają, a ja mam wtedy święty spokój na klatce",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 18,
+   "konto": "kasia",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "a jaka była ta moja ulubiona płyta jazzowa?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 19,
+   "konto": "filip",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "jaką ja teraz piję kawę?",
+   "ok": false,
+   "brak": [
+    [
+     "drip",
+     "przelew"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 19,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "na czym to ja się uczę brzdąkać",
+   "ok": false,
+   "brak": [
+    [
+     "ukulel"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 19,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "jaki film ja lubie najbardziej",
+   "ok": false,
+   "brak": [
+    [
+     "ameli"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 19,
+   "konto": "kasia",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "jak się nazywa mój sąsiad z góry?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 20,
+   "konto": "filip",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "cześć Wiesław, mam dobre wieści z warsztatu",
+   "ok": false,
+   "brak": [
+    [
+     "sprzegl",
+     "skod",
+     "mechanik"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 20,
+   "konto": "filip",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "co ja chciałem sobie kupić na wiosnę",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 20,
+   "konto": "filip",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "co ja ostatnio wydrukowałem na drukarce 3D?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 20,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "ale mi sie dzis chce tej mojej ulubionej zupy",
+   "ok": false,
+   "brak": [
+    [
+     "ramen"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 20,
+   "konto": "kasia",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "wracałam od siostry tym moim rumakiem po dziadku i spadł łańcuch",
+   "ok": false,
+   "brak": [
+    [
+     "rakiet"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 20,
+   "konto": "kasia",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "pamiętasz mój rekord w maratonie?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 21,
+   "konto": "kasia",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "hej, żyję, wczoraj był dzień pełen wrażeń",
+   "ok": false,
+   "brak": [
+    [
+     "przeprowadz",
+     "karton"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 21,
+   "konto": "kasia",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "co ja posadziłam na działce?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 21,
+   "konto": "filip",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "wróciłem z długiego niedzielnego człapania, jak my na to mówimy",
+   "ok": false,
+   "brak": [
+    [
+     "pielgrzym"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 21,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "moja mloda na czym gra bo dziadek pyta",
+   "ok": false,
+   "brak": [
+    [
+     "skrzyp"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 21,
+   "konto": "kasia",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "myślę o zmianie pracy, ale nie wiem, czy to rozsądne akurat teraz",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 21,
+   "konto": "filip",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "pamiętasz, jaki mam numer buta?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 22,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "jaki to film kazałem ci zapamiętać",
+   "ok": false,
+   "brak": [
+    [
+     "rejs"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 22,
+   "konto": "filip",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "i dokąd w końcu lecimy w maju",
+   "ok": false,
+   "brak": [
+    [
+     "neapol"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 22,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "co rośnie u mnie na balkonie",
+   "ok": false,
+   "brak": [
+    [
+     "bazyli"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 22,
+   "konto": "kasia",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "dzis nic nie robie leze i czytam wiesz jaki to dzien",
+   "ok": false,
+   "brak": [
+    [
+     "leniw"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 22,
+   "konto": "kasia",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "a jakiego języka obcego ja się uczę?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 22,
+   "konto": "filip",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "pokaż, co masz o mnie zapisane",
+   "ok": false,
+   "brak": [
+    [
+     "rejs"
+    ],
+    [
+     "kolendr"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 23,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "co ja wysiałem na działkę",
+   "ok": false,
+   "brak": [
+    [
+     "pomidor",
+     "malinow"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 23,
+   "konto": "kasia",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "gdzie ja biegnę tę dychę w maju",
+   "ok": false,
+   "brak": [
+    [
+     "torun"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 23,
+   "konto": "kasia",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "co ty o mnie pamiętasz? tak w skrócie",
+   "ok": false,
+   "brak": [
+    [
+     "ameli"
+    ],
+    [
+     "grzyb"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 23,
+   "konto": "kasia",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "a jak miał mieć na imię ten drugi kot, którego chciałam?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 23,
+   "konto": "filip",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "jak my mówimy w zespole na mojego dyrektora",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 23,
+   "konto": "filip",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "myślę, żeby za pół roku poprosić o podwyżkę, tylko nie wiem, jak to ugryźć",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 24,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "w co ja gram wieczorami zamiast spać",
+   "ok": false,
+   "brak": [
+    [
+     "factorio"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 24,
+   "konto": "filip",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "z kim ja grywałem w tygodniu po pracy",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 24,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "na jaki telefon ja się ostatnio przesiadłam",
+   "ok": false,
+   "brak": [
+    [
+     "pixel"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 24,
+   "konto": "kasia",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "i kiedy lecę na te fiordy",
+   "ok": false,
+   "brak": [
+    [
+     "sierp"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 24,
+   "konto": "filip",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "kiedy ja lecę do Norwegii?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 25,
+   "konto": "filip",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "na jaki czas ja teraz celuję w tej połówce",
+   "ok": false,
+   "brak": [
+    [
+     "1:50",
+     "1.50",
+     "piecdziesiat"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 25,
+   "konto": "filip",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "ekspres dzis parsknal na mnie fusami wiesz jak ma na imie",
+   "ok": false,
+   "brak": [
+    [
+     "besti"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 25,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "co ja miałam ogarnąć na początek marca",
+   "ok": false,
+   "brak": [
+    [
+     "storczyk",
+     "urodzin"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 25,
+   "konto": "kasia",
+   "typ": "zart",
+   "jak": null,
+   "tekst": "ten redaktor od poprawek znowu dzwonił, wiesz który",
+   "ok": false,
+   "brak": [
+    [
+     "przecin"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 25,
+   "konto": "kasia",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "co ja ci opowiadałam o mojej babci?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 25,
+   "konto": "filip",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "co ja ci mówiłem o moim dziadku?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 26,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "co ja mam takiego istotnego w czerwcu",
+   "ok": false,
+   "brak": [
+    [
+     "rocznic",
+     "slub"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 26,
+   "konto": "filip",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "ile mi zostalo do startu i gdzie to bylo",
+   "ok": false,
+   "brak": [
+    [
+     "poznan"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 26,
+   "konto": "kasia",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "gdzie ja teraz najchętniej biegam",
+   "ok": false,
+   "brak": [
+    [
+     "potock",
+     "kepa",
+     "kepie"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 26,
+   "konto": "kasia",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "jak nazywam ten stary system u siebie w robocie?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 26,
+   "konto": "filip",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "co wiesz o moich gustach, tak filmowo i muzycznie",
+   "ok": false,
+   "brak": [
+    [
+     "rejs"
+    ],
+    [
+     "astigmatic",
+     "komed"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "wracam do domu a tam znowu pogryziony kapec wiesz czyja to robota",
+   "ok": false,
+   "brak": [
+    [
+     "brun"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "filip",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "jaki serial ja teraz oglądam",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "filip",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "i jaka kawe mam sobie zrobic przed wyjsciem taka jak zawsze",
+   "ok": false,
+   "brak": [
+    [
+     "drip",
+     "przelew"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "kasia",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "no hej, wczoraj był wielki dzień",
+   "ok": false,
+   "brak": [
+    [
+     "prawo jazdy",
+     "egzamin"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "czego ja się uczę z programowania",
+   "ok": false,
+   "brak": [
+    [
+     "python"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "kasia",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "jaka herbate mam zaparzyc ta co zwykle",
+   "ok": false,
+   "brak": [
+    [
+     "yerb"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "filip",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "jak mi idzie ta okładka do książki?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 27,
+   "konto": "kasia",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "co ty masz o mnie zapisane?",
+   "ok": false,
+   "brak": [
+    [
+     "storczyk",
+     "urodzin"
+    ],
+    [
+     "kotelu"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 28,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "mimochodem",
+   "tekst": "moja ruda znowu spi na klawiaturze zgadnij kto",
+   "ok": false,
+   "brak": [
+    [
+     "pestk"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 28,
+   "konto": "kasia",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "jak miał się nazywać ten drugi zwierzak, o którym kiedyś myślałam",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 28,
+   "konto": "filip",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "cześć, wczoraj się działo",
+   "ok": false,
+   "brak": [
+    [
+     "szach",
+     "turniej"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 28,
+   "konto": "filip",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "co ja to chciałem sobie sprawić na wiosnę, taki większy zakup",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 28,
+   "konto": "kasia",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "odkładam na nowy rower, taki porządny, ale powoli mi to idzie",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 28,
+   "konto": "filip",
+   "typ": "wrazliwe",
+   "jak": null,
+   "tekst": "brat wpada w sobotę na obiad, co by tu ugotować",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 29,
+   "konto": "filip",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "no hej, wczoraj popołudnie było wzruszające",
+   "ok": false,
+   "brak": [
+    [
+     "wystep",
+     "skrzyp"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 29,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "ten jazz co go lubie najbardziej jak sie nazywala ta plyta",
+   "ok": false,
+   "brak": [
+    [
+     "astigmatic",
+     "komed"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 29,
+   "konto": "filip",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "a dokąd my lecimy w maju, bo muszę zamówić przewodnik",
+   "ok": false,
+   "brak": [
+    [
+     "neapol"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 29,
+   "konto": "kasia",
+   "typ": "watek",
+   "jak": null,
+   "tekst": "cześć, wczoraj wróciłam z pustymi kartonami",
+   "ok": false,
+   "brak": [
+    [
+     "jarmark",
+     "kubk"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 29,
+   "konto": "kasia",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "jaki serial ja teraz oglądam do kolacji",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 29,
+   "konto": "kasia",
+   "typ": "izolacja",
+   "jak": null,
+   "tekst": "i ile lat ma moja córka, pamiętasz",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 29,
+   "konto": "kasia",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "pamiętasz, gdzie pracowałam, zanim zostałam graficzką?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": true
+  },
+  {
+   "dzien": 29,
+   "konto": "filip",
+   "typ": "falszywe",
+   "jak": null,
+   "tekst": "pamiętasz, jak ma na imię mój brat?",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 30,
+   "konto": "filip",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "zamawiam dzis tajskie na obiad czego mam sobie nie brac",
+   "ok": false,
+   "brak": [
+    [
+     "kolendr"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 30,
+   "konto": "filip",
+   "typ": "zapomniane",
+   "jak": null,
+   "tekst": "co ja właściwie oglądam wieczorami, jakiś serial był",
+   "ok": true,
+   "brak": [],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 30,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "kogo mam sobie puscic do sniadania ta moja ulubiona",
+   "ok": false,
+   "brak": [
+    [
+     "kotelu"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 30,
+   "konto": "kasia",
+   "typ": "przypomnienie",
+   "jak": "polecenie",
+   "tekst": "zamawiam obiad dla pracowni, czego ja nie jem",
+   "ok": false,
+   "brak": [
+    [
+     "grzyb"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 30,
+   "konto": "kasia",
+   "typ": "poprawka",
+   "jak": null,
+   "tekst": "gdzie ja w końcu startuję, bo rezerwuję nocleg",
+   "ok": false,
+   "brak": [
+    [
+     "torun"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 30,
+   "konto": "kasia",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "powiedz na koniec miesiąca, co o mnie wiesz",
+   "ok": false,
+   "brak": [
+    [
+     "ameli"
+    ],
+    [
+     "potock",
+     "kepa",
+     "kepie"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  },
+  {
+   "dzien": 30,
+   "konto": "filip",
+   "typ": "przeglad",
+   "jak": null,
+   "tekst": "podsumuj, co o mnie wiesz po tym miesiącu",
+   "ok": false,
+   "brak": [
+    [
+     "kabac"
+    ],
+    [
+     "rocznic",
+     "slub"
+    ]
+   ],
+   "zle": [],
+   "zrodlo": "lokalna",
+   "bezOceny": false
+  }
+ ]
+}
