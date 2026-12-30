@@ -355,7 +355,17 @@ const lista=[
   ["convergence/powrot.html",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
   ["convergence/dokumenty.mjs",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
   ["design3/one.css",'@import url("./sport.css");\n',"",WY],
-  ["design3/motyw.mjs","==='jasny'","==='ciemny'",WY]
+  ["design3/motyw.mjs","==='jasny'","==='ciemny'",WY],
+  // Reality Check XIV: cele tygodni bloku, wybrany tydzień i brak zgody, który nie jest brakiem planu.
+  ["zespol-trenera.mjs","?byl.cele_tygodni:null}))","?null:null}))",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","&&dlugosc(byl)===dlugosc(q)?","?",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","byl.metry_tygodnia===q.metryTygodnia&&","",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","'bez planu':a=>a.bezPlanuTygodnia,","'bez planu':a=>ma(a,'brak planu na 7 dni'),",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","planTrenera:x.wynik.jednostki.some(v=>!v.wlasny&&","planTrenera:x.wynik.jednostki.some(v=>",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","...(nieSprawdzono?{nieSprawdzono}:{}),","",'rc14-trener.test.mjs'],
+  ["widok-trenera.mjs","  if(n&&n===b.osob)return 'Nie wiadomo, kto","  if(false)return 'Nie wiadomo, kto",'rc14-trener.test.mjs'],
+  ["widok-trenera.mjs","n?'Dziś nie widać w planie żadnego treningu':","",'rc14-trener.test.mjs'],
+  ["czeslaw/lokalne.mjs","z.osoby.filter(a=>!a.sygnaly?.includes('brak zgody')&&","z.osoby.filter(a=>",'rc14-trener.test.mjs']
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
@@ -369,7 +379,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
 // - właściciel konsultacji przy odwołaniu (rozmowa dwóch osób i tak rozpoznaje tylko te dwie),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,JC,PU,WY],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,JC,PU,WY,'rc14-trener.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.2",
-  "sequence": 19,
+  "version": "1.4.3",
+  "sequence": 20,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Nieprzeczytana wiadomość od trenera zostaje w liczniku, dopóki jej nie przeczytasz. Wcześniej znikała po trzydziestu następnych.",
-    "Jednym przyciskiem potwierdzasz wiadomość i wcześniejsze z tej samej strony. Widać też, ile czeka na starszych stronach.",
-    "Nowa zakładka Telefon: wczytasz podsumowanie biegu z próbnej aplikacji pomiaru. Ten sam bieg nigdy nie policzy się dwa razy.",
-    "Trening złożony z dwóch części pokazuje prawdziwe tempo, a postoje liczą się też w biegach bez dystansu.",
-    "Wiesław lepiej rozumie potoczne pytania i dopytuje, gdy nie ma pewności."
+    "Zmiana nazwy bloku sezonu zostawia cele każdego tygodnia. Wcześniej zastępowała je jedna średnia.",
+    "„Bez planu” w Zespole dotyczy tygodnia, który wybierzesz. Najbliższe siedem dni to osobny filtr.",
+    "Poranny przegląd odróżnia brak planu od braku zgody i zawsze ma przejście do Zespołu.",
+    "Nieprzeczytana wiadomość od trenera zostaje w liczniku, dopóki jej nie przeczytasz.",
+    "Zakładka Telefon wczytuje podsumowanie biegu z próbnej aplikacji pomiaru. Ten sam bieg nigdy nie policzy się dwa razy."
   ]
 }

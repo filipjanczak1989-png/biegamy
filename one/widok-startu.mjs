@@ -385,9 +385,11 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     return b
   }
   void odprawa(p,api,przycisk,otworz,{trener:true,nastroj:stanZespolu({uwagi:b.uwaga.length,osob:b.osob})})
+  // Zero osób z planem i brak wglądu w plan to dwie różne odpowiedzi.
+  const widac=b.pelnyWglad,nic=b.osob>0&&!widac,czesc=widac<b.osob
   const r=plytki(p),dzis=new Set(b.planDzis.map(x=>x.id)).size,w=s=>b.planWczoraj.filter(x=>x.stan===s).length
-  kafel(r,{nazwa:'Dziś trenuje',wartosc:String(dzis),opis:'z '+ile(b.osob,'osoby','osób','osób')+' w zespole',znak:'bieg',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
-  const k=kafel(r,{nazwa:'Wczoraj wykonane',wartosc:b.planWczoraj.length?w('wykonany')+' z '+b.planWczoraj.length:'—',opis:b.planWczoraj.length?'':'nikt nie miał treningu',znak:'gotowe',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
+  kafel(r,{nazwa:'Dziś trenuje',wartosc:nic?'—':String(dzis),opis:nic?'nie widać niczyjego planu':'z '+ile(widac,'osoby','osób','osób')+(czesc?' z pełną zgodą':' w zespole'),znak:'bieg',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
+  const k=kafel(r,{nazwa:'Wczoraj wykonane',wartosc:b.planWczoraj.length?w('wykonany')+' z '+b.planWczoraj.length:'—',opis:b.planWczoraj.length?'':nic?'nie widać niczyjego planu':czesc?'nikt z pełną zgodą nie miał treningu':'nikt nie miał treningu',znak:'gotowe',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
   if(b.planWczoraj.length)pasekPlanu(k,{wykonane:w('wykonany'),niewykonane:w('niewykonany'),brakDanych:w('brak danych')})
   kafel(r,{nazwa:'Wymaga uwagi',wartosc:String(b.uwaga.length),opis:b.uwaga.length?'od najpilniejszej sprawy':'nikt nie czeka',znak:'uwaga',ton:b.uwaga.length?'uwaga':'',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
   kafel(r,{nazwa:'Starty w 14 dni',wartosc:String(b.starty.length),opis:b.starty[0]?dzienPl(b.starty[0].dzien)+' · '+b.starty[0].nazwa:'nic w najbliższym czasie',znak:'start',akcja:()=>wykonaj(()=>otworz(beta?'Zawody':'Poranny przegląd'))})

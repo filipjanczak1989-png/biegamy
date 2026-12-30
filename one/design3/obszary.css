@@ -225,6 +225,8 @@
  & >:is(#one-mobile,#one-plan)[open]{position:relative;max-height:40dvh;overflow:auto;order:0;flex:none}
 }
 :root:not([data-postac]) main:is(.pf,[data-rola=trener]) .w-postac[aria-hidden=true]{display:none}
+:root:not([data-postac]) main:is(.pf,[data-rola=trener]) .w-obecnosc:has(>.w-postac[aria-hidden=true]){grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:700px){:root:not([data-postac]) main:is(.pf,[data-rola=trener]) .w-obecnosc:has(>.w-postac[aria-hidden=true]){grid-template-columns:minmax(0,1fr)}}
 :root body:has(main[data-rola=trener]){
  & >main~#one-mobile:not([data-gora]){order:6}
  & >header{min-height:54px;padding-block:4px}

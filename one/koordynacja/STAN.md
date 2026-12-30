@@ -1,10 +1,11 @@
-# Stan na 29 grudnia 2026, wieczór
+# Stan na 30 grudnia 2026
 
 Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`. Kto nad czym pracuje: `PRZYDZIALY.md`. Głos: `KONTRAKT-GLOSU.md`.
 
 ## Które wydanie
 
 - **Do odbioru:** numer z pola `kandydat` w `REJESTR-WYDAN.json`, wersja 1.4.0, sekwencja 17. Nominacja nie jest dopuszczeniem. Werdykt wystawia Astra Cloud IV.
+- **1.4.3, sekwencja 20:** kandydat do prób, nienominowany. 1.4.2 oraz poprawki z Reality Check XIV (XIV-01 do XIV-04) i trwalsze dowody w zestawie usterek (TEST-09). Wyniki dokładnego numeru dopiszę po próbach.
 - **1.4.2, sekwencja 19:** kandydat do prób, nienominowany. Numer zamrożony: gałąź `wydanie/one-1.4.2`. Zawiera 1.4.1, naprawione liczniki rozmów (LIC-01, LIC-02) i zakładkę Telefon do biegów z Native Run. Regresja na `7b716f83`, czyli na tym samym kodzie bez numeru wersji: 2272 z 2273, zero błędów, jeden test tylko dla Windows pominięty. Zamrożony numer `8298b089`: Windows bez błędów, Linux trzy czerwone zadania po stronie prób (TEST-08 dwa razy, naprawiona próba; TEST-09 niewyjaśnione). Nominacja po niezależnym werdykcie.
 - **1.4.1 (`ddc1007e`), sekwencja 18:** kandydat do prób, nienominowany. Pełna regresja 2255 z 2255, Windows 10 z 10, aktualizacja z 1.4.0 i powrót działają. Linux: dwa czerwone zadania, oba po stronie prób (TEST-06, TEST-07 w `KNOWN-ISSUES.md`), poprawione po zamrożeniu. Zawiera poprawki czasu i tempa po 1.4.0 (E-02, postoje, jedna podstawa) i wyłączoną architekturę modelu dla Wiesława. Nominacja dopiero po werdykcie dla 1.4.0, żeby nie podmieniać numeru w trakcie odbioru.
 - **1.3.3 (`50cdf1cc`):** odrzucone przez Janusza V. Zostaje zamrożone na gałęzi `wydanie/one-1.3.3` jako punkt odniesienia.

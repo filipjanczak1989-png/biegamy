@@ -10,8 +10,8 @@ Stan na 30 grudnia 2026, noc. Prowadzi Klaudiusz I, jedyny integrator. Zespół 
 | Klaudiusz I | architektura, integracja, wydania, zgodność danych, nawigacja, migracja, Native Run: Kotlin, silnik GPS i APK | | `codex/claudius-stabilizacja-133` |
 | Klaudiusz Cloud | okres próbny zaliczony (94 na 100, Wicedyrektor). Specjalizacja: Sports Intelligence and Analytics. Teraz NR-01, matematyka biegu w Native Run | ekrany, głos, rozumienie języka, import, migracja, akcje, aktualizacje | `claude-cloud/every-second-counts` |
 | Klaudiusz Cloud I | The Science of Running: analiza sportowa w `one/sport-science/`, zlecenie Dyrektora z 30.12, 02:37. Gałęzi jeszcze nie widziałem | Kotlin, GPS, silniki, mapy, wspólne UI, Wiesław, synchronizacja, rejestry | `claude-cloud/science-of-running` |
-| Klaudiusz Cloud II | Sports Intelligence: mapy i trasy, braki Intervals.icu, statystyki, dane dla Wiesława, fundament Replay | Android, Kotlin, wspólne UI, `main`, produkcja | `claude-cloud/maps-and-sports-intelligence`, gałęzi jeszcze nie widać |
-| Klaudiusz Cloud III | Wiesław Intelligence: rozumienie, Haiku, pamięć, osobowość, bezpieczeństwo dialogu, Voice Pack PL, wymowa, koszty AI | Android, Kotlin, wspólne UI, `main`, produkcja | `claude-cloud/wieslaw-intelligence`, checkpoint `0315862b` |
+| Klaudiusz Cloud II | Sports Intelligence: mapy i trasy, braki Intervals.icu, statystyki, dane dla Wiesława, fundament Replay | Android, Kotlin, wspólne UI, `main`, produkcja | `claude-cloud/my-running-story`, dostawa `a4d8bfd1` |
+| Klaudiusz Cloud III | Wiesław Intelligence: rozumienie, Haiku, pamięć, osobowość, bezpieczeństwo dialogu, Voice Pack PL, wymowa, koszty AI | Android, Kotlin, wspólne UI, `main`, produkcja | `claude-cloud/more-than-a-coach`, dostawa `8107057e` |
 | Astra Cloud I | historia pierwszego BiegaMy, rozliczenia, Release Doctor | kod produktu | `codex/astra-ii-rc6-doctor` |
 | Astra Cloud II | wygląd ekranów i rozmowy | historia przeglądarki, silnik Wiesława | `codex/astra-ii-rc6-wieslaw` |
 | Astra Cloud III | OCR, import, PWA, silnik głosu | rozumienie języka | `astra-cloud-iii/voice-without-friction` |
@@ -25,6 +25,8 @@ Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. K
 
 | Dostawa | Numer | Stan | Uwagi integratora |
 |---|---|---|---|
+| Mapy i „Moja historia biegania”, Klaudiusz Cloud II | a4d8bfd1 | przeczytane, niewłączone | czeka na niezależny odbiór RC XIII, warunki w `PRZED-INTEGRACJA.md` |
+| Wiesław, tura 2, Klaudiusz Cloud III | 8107057e | przeczytane, niewłączone | jak wyżej. Najważniejsza jest trwałość alarmu |
 | RC8-01 Trust the Pace, Klaudiusz Cloud | 73f1c129 | włączone | konflikt w liście modułów: zostały `negocjacje.mjs` i `tempo.mjs` |
 | U-01 Zero Moving Time, Klaudiusz Cloud | 00e4fe63 (produkt 10fe1307) | włączone | jedna reguła pomiaru `zmierzonyRuch` służy też `tempoOkresu` |
 | Every Second Counts, dogrywka ESC-19 do 21, Klaudiusz Cloud | af880a7a | włączone po 1.4.0 | integrator dodał postoje biegów bez dystansu, kontrakt w wersji 3 |

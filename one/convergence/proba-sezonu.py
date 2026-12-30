@@ -158,6 +158,65 @@ def zespol(t):
     klik(t, 'Otwórz widok · Do dopisania planu')
     expect(wybor(t, 'Pokaż')).to_have_value('plan się kończy')
 
+def tydzien_i_bloki(t):
+    """Reality Check XIV: nazwa bloku nie rusza celów, a „bez planu” dotyczy wybranego tygodnia."""
+    klik(t, 'Wyczyść filtry')
+    klik(t, 'Notatki i bloki · Zawodnik 02')
+    blok = t.locator('[data-blok]').filter(has_text='cele tygodni').first
+    nazwa = blok.get_attribute('data-blok')
+    cele = re.search(r'cele tygodni ([^b]+) km', blok.inner_text()).group(1)
+    assert cele.count('/') > 0, cele
+    d = rozwin(t, 'Zmień blok', blok)
+    d.get_by_label('Nazwa bloku').fill('Po zmianie nazwy')
+    klik(t, 'Zapisz blok', d)
+    stan(t, 'Zmieniono blok.')
+    expect(t.locator('[data-blok="Po zmianie nazwy"]')).to_contain_text('cele tygodni '+cele)
+    foto(t, 'blok-po-zmianie-nazwy')
+    # Inna liczba kilometrów pyta, zanim zastąpi cele. Odmowa niczego nie zapisuje.
+    pytania = []
+    t.once('dialog', lambda okno: (pytania.append(okno.message), okno.dismiss()))
+    d = rozwin(t, 'Zmień blok', t.locator('[data-blok="Po zmianie nazwy"]'))
+    d.get_by_label('Kilometry biegu na tydzień (opcjonalnie)').fill('99')
+    klik(t, 'Zapisz blok', d)
+    stan(t, 'Nie zapisano. Cele tygodni zostają.')
+    assert len(pytania) == 1 and cele in pytania[0], pytania
+    klik(t, 'Wróć · Zespół')
+    wybor(t, 'Pokaż').select_option('bez planu')
+    klik(t, 'Pokaż grupę')
+    puste = 'W tym tygodniu nie ma planu.'
+    for krok in range(8):
+        for osoba in t.locator('[data-osoba]').all():
+            expect(osoba).to_contain_text(re.compile(re.escape(puste)+'|Planu od trenera w tym tygodniu nie ma'))
+        klik(t, 'Następny tydzień')
+    expect(t.locator('[data-osoba="Zawodnik 02"]')).to_contain_text(puste)
+    foto(t, 'bez-planu-w-tygodniu')
+    klik(t, 'Wyczyść filtry')
+
+def przeglad_bez_zgody(t):
+    klik(t, 'Wróć do planowania')
+    klik(t, 'Poranny przegląd')
+    glowny = t.locator('main')
+    expect(glowny).to_contain_text('O zdrowiu i samopoczuciu przegląd nigdy nic nie mówi.')
+    foto(t, 'przeglad-pelny')
+    klik(t, 'Zespół', glowny)
+    expect(t.locator('[data-osoba]').first).to_be_visible()
+    api('genesis', {'typ': 'cofnij', 'odbiorca': 'demo', 'zakresy': ['treningi'], 'klucz': 'cofniecie-w-probie'})
+    p = konto('Studio • trzy role', 390)
+    # Zmiana zgody zamyka otwartą kartę trenera. Jej 401 jest spodziewane.
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
+    klik(p, 'Poranny przegląd')
+    glowny = p.locator('main')
+    expect(glowny).to_contain_text(re.compile('Bez pełnej zgody|Nie wiadomo'))
+    for zdanie in ('Dziś nikt nie ma treningu w planie', 'nikt nie miał treningu'):
+        expect(glowny).not_to_contain_text(zdanie)
+    expect(glowny).to_contain_text('Brak zgody na treningi · Zawodnik 02')
+    # Podpowiedź Wiesława nie ściska tekstu do kolumny po ukrytym portrecie.
+    for tekst in p.locator('.w-obecnosc:visible > div:not(.w-postac):not(.wiersz)').all():
+        assert tekst.bounding_box()['width'] > 250, tekst.bounding_box()
+    foto(p, 'przeglad-bez-zgody')
+    klik(p, 'Zespół', glowny)
+    expect(p.locator('[data-osoba="Zawodnik 02"]')).to_contain_text('Brak zgody na treningi')
+
 def analityka(a):
     ekran(a, 'Forma i analiza')
     rozwin(a, 'Tygodnie, miesiące i lata')
@@ -206,6 +265,9 @@ with Popen(['node','--no-warnings','proba-serwer.mjs','--beta','--bez-plikow'],c
             for krok in (analityka,telefon):
                 krok(a)
                 print('  '+krok.__name__, flush=True)
+            tydzien_i_bloki(t)
+            przeglad_bez_zgody(t)
+            print('  przeglad_bez_zgody', flush=True)
             assert not bledy,bledy
             print('OK · kalendarz z przenoszeniem, sezon, zespół, trendy i rekordy')
     finally:
