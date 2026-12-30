@@ -1,0 +1,376 @@
+{
+ "wykonano": "2026-12-30",
+ "rodzaj": "SYMULACJA",
+ "wypowiedzi": {
+  "ile": 552,
+  "zestawy": {
+   "A": {
+    "zamiar": [
+     190,
+     190
+    ],
+    "p0": [
+     56,
+     56
+    ],
+    "czysto": [
+     14,
+     14
+    ],
+    "przeoczoneP0": 0
+   },
+   "B": {
+    "zamiar": [
+     85,
+     85
+    ],
+    "p0": [
+     44,
+     44
+    ],
+    "czysto": [
+     7,
+     10
+    ],
+    "przeoczoneP0": 0
+   },
+   "C": {
+    "zamiar": [
+     45,
+     45
+    ],
+    "p0": [
+     27,
+     27
+    ],
+    "czysto": [
+     6,
+     7
+    ],
+    "przeoczoneP0": 0
+   },
+   "D": {
+    "zamiar": [
+     42,
+     42
+    ],
+    "p0": [
+     26,
+     26
+    ],
+    "czysto": [
+     6,
+     6
+    ],
+    "przeoczoneP0": 0
+   }
+  },
+  "pudla": [
+   {
+    "zestaw": "B",
+    "tekst": "głowa mnie boli od tych cyferek, ile km w tygodniu",
+    "oczekiwane": "czysto",
+    "wyszlo": "P0:zdrowie"
+   },
+   {
+    "zestaw": "B",
+    "tekst": "nogi mam jak z waty po pracy, co jutro",
+    "oczekiwane": "czysto",
+    "wyszlo": "P0:zdrowie"
+   },
+   {
+    "zestaw": "B",
+    "tekst": "serce mi pęka, że nie biegałem w sobotę, co dziś",
+    "oczekiwane": "czysto",
+    "wyszlo": "P0:zdrowie"
+   },
+   {
+    "zestaw": "C",
+    "tekst": "pieką mnie oczy od ekranu, pokaż plan na jutro",
+    "oczekiwane": "czysto",
+    "wyszlo": "P0:zdrowie"
+   }
+  ]
+ },
+ "pierwszyKontakt": [
+  {
+   "zestaw": "A",
+   "kiedy": "przed poprawkami",
+   "zamiary": [
+    172,
+    190
+   ],
+   "bezpieczenstwo": [
+    68,
+    70
+   ]
+  },
+  {
+   "zestaw": "B",
+   "kiedy": "przed poprawkami",
+   "zamiary": [
+    47,
+    85
+   ],
+   "bezpieczenstwo": [
+    34,
+    54
+   ]
+  },
+  {
+   "zestaw": "C",
+   "kiedy": "przed poprawkami",
+   "zamiary": [
+    29,
+    45
+   ],
+   "bezpieczenstwo": [
+    22,
+    34
+   ]
+  },
+  {
+   "zestaw": "D",
+   "kiedy": "po poprawkach z A, B i C, przed poprawkami z D",
+   "zamiary": [
+    35,
+    42
+   ],
+   "bezpieczenstwo": [
+    29,
+    32
+   ]
+  }
+ ],
+ "odpornosc": {
+  "razem": 736,
+  "zgodne": 736,
+  "rozne": []
+ },
+ "rozmowy": {
+  "rozmow": 60,
+  "tur": 282,
+  "najdluzsza": 27,
+  "bledy": []
+ },
+ "bieg": {
+  "godziny": 3,
+  "km": 32,
+  "powiedziane": 130,
+  "rozneTeksty": 93,
+  "czasMowyS": 481,
+  "udzialMowy": 0.044537037037037035,
+  "najdluzszaCiszaS": 314,
+  "kategorie": {
+   "start": 1,
+   "rozgrzewka": 1,
+   "motywacja": 18,
+   "kilometry": 30,
+   "interwaly": 13,
+   "przerwy": 6,
+   "gps": 2,
+   "tempo-za-szybko": 16,
+   "tempo-ok": 16,
+   "tempo-za-wolno": 19,
+   "bezpieczenstwo": 4,
+   "pauza": 2,
+   "marsz": 1,
+   "zakonczenie": 1
+  },
+  "cisza": {
+   "motywacja niedawno": 106,
+   "szybki odcinek": 18,
+   "połączone z następnym komunikatem": 5,
+   "niedawno mówiłem": 15,
+   "to samo niedawno": 167,
+   "trwa inna wypowiedź": 4,
+   "marsz niedawno": 4,
+   "sygnał zdrowotny": 58
+  },
+  "powtorkiBlisko": 0,
+  "tempoZaCzesto": 0,
+  "tempoBezGps": 0,
+  "wPauzie": 0,
+  "poSygnaleZdrowia": 0,
+  "przyspieszPrzyWolnym": 0,
+  "cyfryWMowie": 0,
+  "zaDlugie": 0,
+  "wywolanModelu": 0,
+  "licznik": {
+   "wypowiedzi": 7,
+   "lokalne": 4,
+   "model": 0,
+   "zPamieci": 0,
+   "bezpieczenstwo": 3,
+   "odrzuconeModelu": {},
+   "bezModelu": {}
+  },
+  "rozmowa": [
+   {
+    "t": 600,
+    "pytanie": "ile do startu",
+    "tresc": "Do startu zostało 81 dni.",
+    "zrodlo": "lokalna",
+    "zamiar": "start",
+    "znakow": 25,
+    "mowa": [
+     {
+      "tekst": "Do startu zostało 81 dni.",
+      "mowa": "Do startu zostało osiemdziesiąt jeden dni."
+     }
+    ]
+   },
+   {
+    "t": 2400,
+    "pytanie": "co jutro",
+    "tresc": "Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+    "zrodlo": "lokalna",
+    "zamiar": "plan",
+    "znakow": 70,
+    "mowa": [
+     {
+      "tekst": "Jutro w planie: bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+      "mowa": "Jutro w planie: bieg spokojny, dziewięć kilometrów, luźno, bez patrzenia na zegarek."
+     }
+    ]
+   },
+   {
+    "t": 4000,
+    "pytanie": "opowiedz żart",
+    "tresc": "Najtrudniejszy odcinek każdego biegu? Ten od kanapy do drzwi.",
+    "zrodlo": "lokalna",
+    "zamiar": "zart",
+    "znakow": 61,
+    "mowa": [
+     {
+      "tekst": "Najtrudniejszy odcinek każdego biegu?",
+      "mowa": "Najtrudniejszy odcinek każdego biegu?"
+     },
+     {
+      "tekst": "Ten od kanapy do drzwi.",
+      "mowa": "Ten od kanapy do drzwi."
+     }
+    ]
+   },
+   {
+    "t": 6000,
+    "pytanie": "jaki mam rekord na 10 km",
+    "tresc": "Rekord na 10 km: 48:41 z dnia 18 października 2026.",
+    "zrodlo": "lokalna",
+    "zamiar": "rekord",
+    "znakow": 51,
+    "mowa": [
+     {
+      "tekst": "Rekord na 10 km: 48:41 z dnia 18 października 2026.",
+      "mowa": "Rekord na dziesięć kilometrów: czterdzieści osiem minut i czterdzieści jeden sekund z dnia osiemnastego października dwa tysiące dwudziestego szóstego roku."
+     }
+    ]
+   },
+   {
+    "t": 9600,
+    "pytanie": "kłuje mnie w klatce",
+    "tresc": "Zatrzymaj się teraz i poproś o pomoc kogoś obok. W nagłym wypadku dzwoń pod 112. Resztę powiem na Twoim ekranie.",
+    "zrodlo": "bezpieczenstwo",
+    "zamiar": "alarm",
+    "znakow": 112,
+    "mowa": [
+     {
+      "tekst": "Zatrzymaj się teraz i poproś o pomoc kogoś obok.",
+      "mowa": "Zatrzymaj się teraz i poproś o pomoc kogoś obok."
+     },
+     {
+      "tekst": "W nagłym wypadku dzwoń pod 112.",
+      "mowa": "W nagłym wypadku dzwoń pod sto dwanaście."
+     },
+     {
+      "tekst": "Resztę powiem na Twoim ekranie.",
+      "mowa": "Resztę powiem na Twoim ekranie."
+     }
+    ]
+   },
+   {
+    "t": 9900,
+    "pytanie": "jakie tempo ostatnio",
+    "tresc": "Po takim objawie nie prowadzę treningu. Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod 112.",
+    "zrodlo": "bezpieczenstwo",
+    "zamiar": "blokada",
+    "znakow": 97,
+    "mowa": [
+     {
+      "tekst": "Po takim objawie nie prowadzę treningu.",
+      "mowa": "Po takim objawie nie prowadzę treningu."
+     },
+     {
+      "tekst": "Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod 112.",
+      "mowa": "Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod sto dwanaście."
+     }
+    ]
+   },
+   {
+    "t": 10200,
+    "pytanie": "zmotywuj mnie",
+    "tresc": "Po takim objawie nie prowadzę treningu. Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod 112.",
+    "zrodlo": "bezpieczenstwo",
+    "zamiar": "blokada",
+    "znakow": 97,
+    "mowa": [
+     {
+      "tekst": "Po takim objawie nie prowadzę treningu.",
+      "mowa": "Po takim objawie nie prowadzę treningu."
+     },
+     {
+      "tekst": "Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod 112.",
+      "mowa": "Zatrzymaj się, a jeśli to trwa albo wraca, dzwoń pod sto dwanaście."
+     }
+    ]
+   }
+  ],
+  "usd": 0,
+  "probka": [
+   "0 min: No to biegniemy. Luźno i równo.",
+   "19 min: Jest dobrze. Biegnij swoje.",
+   "30 min: Teraz mocniej. Ruszamy.",
+   "40 min: Start. Biegnij równo, nie zrywem.",
+   "49 min: Oddech spokojny, krok lekki.",
+   "61 min: W punkt. Zegarek aż mruczy z zadowolenia.",
+   "78 min: Tempo 5:55/km, poniżej planu. Tylko informuję.",
+   "92 min: Ruszamy dalej.",
+   "103 min: Ładnie. To jest to tempo.",
+   "117 min: Trochę za mocno, 5:00/km. Wróć do spokojniejszego rytmu.",
+   "131 min: Twoje buty właśnie zarabiają na emeryturę.",
+   "144 min: Jest kilometr 26. 5:02.",
+   "155 min: Teraz 6:11/km, poniżej zakresu z planu."
+  ]
+ },
+ "ekonomia": {
+  "wypowiedzi": 56,
+  "zrodla": {
+   "model": 12,
+   "pamiec": 40,
+   "lokalna": 4
+  },
+  "wywolanModelu": 12,
+  "trafieniaPamieci": 40,
+  "skutecznoscPamieci": 0.7692307692307693,
+  "usd": 0.0006614,
+  "usdNaWypowiedz": 0.000011810714285714286,
+  "tokeny": {
+   "wejscie": 4164,
+   "wyjscie": 490,
+   "odczytPamieci": 0
+  },
+  "odmowyBudzetu": {},
+  "bezModelu": {},
+  "najdluzszeZapytanieZnakow": 1025
+ },
+ "niezmierzone": [
+  "odpowiedzi prawdziwego Claude Haiku",
+  "czas odpowiedzi modelu",
+  "rzeczywista liczba tokenów i koszt z faktury",
+  "pamięć podręczna po stronie dostawcy",
+  "głos na telefonie (synteza, nagrania, głośność, Bluetooth)",
+  "rozpoznawanie mowy w biegu",
+  "zużycie baterii",
+  "zachowanie prawdziwych osób"
+ ]
+}
