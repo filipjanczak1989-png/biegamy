@@ -31,10 +31,11 @@ export function otworz(tekst,haslo){
 function pytaj(tekst){
   const we=process.stdin
   if(!we.isTTY)stop('Hasło wpisuje się ręcznie, w oknie terminala.')
-  process.stdout.write(tekst);we.setRawMode(true);we.resume();we.setEncoding('utf8')
+  // Najpierw wyłączone echo, potem pytanie, i tak do końca programu. Inaczej hasło wpisane odrobinę za wcześnie mignęłoby na ekranie.
+  we.setRawMode(true);we.resume();we.setEncoding('utf8');process.stdout.write(tekst)
   return new Promise((ok,zle)=>{
     let h=''
-    const koniec=f=>{we.off('data',znaki);we.setRawMode(false);we.pause();process.stdout.write('\n');f()}
+    const koniec=f=>{we.off('data',znaki);we.pause();process.stdout.write('\n');f()}
     const znaki=s=>{for(const z of s){if(z==='\r'||z==='\n')return koniec(()=>ok(h));if(z==='\u0003')return koniec(()=>zle(Error('Przerwane.')));if(z==='\u007f'||z==='\b')h=h.slice(0,-1);else if(z>=' ')h+=z}}
     we.on('data',znaki)
   })
@@ -71,4 +72,4 @@ async function main([co,plik,klucz,oczekiwana]){
     if(przypiety()&&o!==przypiety())process.exitCode=1
   }else{console.error(readFileSync(fileURLToPath(import.meta.url),'utf8').split('\n').filter(w=>w.startsWith('//')).map(w=>w.slice(3)).join('\n'));process.exitCode=2}
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1})
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).catch(e=>{console.error(e.message);process.exitCode=1}).finally(()=>{if(process.stdin.isTTY)process.stdin.setRawMode(false)})
