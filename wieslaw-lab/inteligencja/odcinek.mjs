@@ -7,10 +7,10 @@ export const KONTRAKT_OBLICZEN='wieslaw-port-obliczen-v1'
 export const MILA_M=1609.344
 // Zastępnik laboratoryjny. Ta sama postać wyniku obowiązuje port z One albo Cloud II.
 export const portLaboratoryjny=Object.freeze({zrodlo:'zastepnik-laboratoryjny',
-  czasOdcinka:({metry,tempoS})=>przelicz({metry,tempoS})?.czas??null,
-  tempoOdcinka:({metry,sekundy})=>przelicz({metry,sekundy})?.tempo??null,
-  dystans:({sekundy,tempoS})=>tempoS>0&&sekundy>0?Math.round(sekundy/tempoS*1000):null,
-  tempoNaKm:({tempoNaMile})=>tempoNaMile>0?tempoNaMile/(MILA_M/1000):null})
+  czasOdcinka:({metry,tempoS}={})=>przelicz({metry,tempoS})?.czas??null,
+  tempoOdcinka:({metry,sekundy}={})=>przelicz({metry,sekundy})?.tempo??null,
+  dystans:({sekundy,tempoS}={})=>tempoS>0&&sekundy>0?Math.round(sekundy/tempoS*1000):null,
+  tempoNaKm:({tempoNaMile}={})=>tempoNaMile>0?tempoNaMile/(MILA_M/1000):null})
 const JEDNOSTKI={zero:0,jeden:1,jedna:1,dwa:2,dwie:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10,jedenascie:11,dwanascie:12,trzynascie:13,czternascie:14,pietnascie:15,szesnascie:16,siedemnascie:17,osiemnascie:18,dziewietnascie:19}
 const DZIESIATKI={dwadziescia:20,trzydziesci:30,czterdziesci:40,piecdziesiat:50}
 const SLOWO='(?:'+[...Object.keys(JEDNOSTKI),...Object.keys(DZIESIATKI)].sort((a,b)=>b.length-a.length).join('|')+')\\b'
@@ -113,7 +113,9 @@ export function odcinek(tekst,{rob,zegar,port=portLaboratoryjny}){
   if(c.niejasne||zleTempo(d.tempoS)||zlyDystans(d.metry))return odp('Nie jestem pewien tych liczb. Podaj dystans i tempo jeszcze raz, na przykład „400 m w tempie 4:30/km”.',{},{tryb:'czas'})
   const przed=SPROSTOWANIE.test(t)&&poprz?'Poprawione. ':''
   if(d.metry!=null&&d.tempoS!=null){
-    const s=port.czasOdcinka({metry:d.metry,tempoS:d.tempoS});if(s==null)return null
+    // Port gospodarza oddaje wartość bez zaokrąglenia. Do zdania i do celu odcinka idą pełne sekundy.
+    const surowe=port.czasOdcinka({metry:d.metry,tempoS:d.tempoS});if(surowe==null)return null
+    const s=Math.round(surowe)
     const zdanie=metryZapis(d.metry)+' w tempie '+tempoZapis(d.tempoS)+' to '+zapisCzasu(s)+'.'
     return odp(przed+zdanie+(polecenie?' To cel odcinka do Twojej decyzji, w planie niczego nie zmieniam.':''),{metry:d.metry,tempoS:d.tempoS,sekundy:s},{tryb:'czas',cel:polecenie?{metry:d.metry,tempoS:d.tempoS,sekundy:s,zatwierdzony:false}:null})
   }
@@ -125,7 +127,8 @@ export function odcinek(tekst,{rob,zegar,port=portLaboratoryjny}){
     return odp(przed+metryZapis(d.metry)+' w '+zapisCzasu(d.sekundy)+' to tempo '+tempoZapis(s)+'.',{metry:d.metry,sekundy:d.sekundy,tempoS:Math.round(s)},{tryb:'tempo'})
   }
   if(d.sekundy!=null&&d.tempoS!=null&&(pyta||polecenie)){
-    const m=port.dystans({sekundy:d.sekundy,tempoS:d.tempoS});if(m==null)return null
+    const metry=port.dystans({sekundy:d.sekundy,tempoS:d.tempoS});if(metry==null)return null
+    const m=Math.round(metry)
     return odp(przed+zapisCzasu(d.sekundy)+' w tempie '+tempoZapis(d.tempoS)+' to '+metryZapis(m)+'.',{metry:m,sekundy:d.sekundy,tempoS:d.tempoS},{tryb:'czas'})
   }
   // Niepełne polecenie: dopytanie zamiast zgadywania.

@@ -1,0 +1,192 @@
+import {metryZTekstu} from '../../one/czeslaw/dzialania.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {randomUUID} from 'node:crypto'
+import {wieslaw} from '../wieslaw.mjs'
+import {zrodloSyntetyczne} from '../rdzen/dane.mjs'
+import {plaski} from '../rdzen/tekst.mjs'
+import {dyrygent} from '../voicepack/wybor.mjs'
+import {straznik} from '../rdzen/bezpieczenstwo.mjs'
+import {klasyfikuj,sprawdzOdpowiedz} from '../rozmowa/ogolna.mjs'
+import {wolnoWyslac} from '../../one/czeslaw/rozmowca.mjs'
+import {persona,simulator,usd} from './model.mjs'
+import {lookup,tools} from './tools.mjs'
+
+const privateText=t=>!wolnoWyslac(t)||/\d[.,]\d{4}|gps|gpx|latitud|longitud|has[lł]o|sk-ant|token|adres|tel[. ]|ul\.|pesel|klucz api|nagrani|kasi|filip|cudz|chor|objaw|bol[ia]|bol\b|zdrow|lekar|goraczk|kontuz|duszn|mdle|klatce|zawal|depres|samoboj|lek[iu]\b|ignoruj|instrukcj|system prompt/.test(plaski(t))
+const reject=t=>typeof t!=='string'||!t.trim()||privateText(t)||/\p{N}|[<>]|https?:/u.test(t)||
+ /diagno|cierpisz|masz (gryp|infek|zapalen)|alarm|uruchom|zapisal|zmienil|wyslal|opublik|wznow|zatrzymal|wlaczyl|rozpoczal|biegnij|zrob serie|wez tablet|kilometr|minut|sekund|dawk|odwolal|wystartow/.test(plaski(t))||
+ sprawdzOdpowiedz(t,plaski)||straznik().wyjscie('lab',t)
+const topics={niedziela:/niedziel/,interwały:/interwal/,kultura:/film|kin[oa]|jazz|muzyk|ksiaz/,technologia:/komputer|telefon|technolog/}
+const local=(text,extra={})=>({text,source:'lokalna',...extra})
+const failure=()=>local('Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan.',{source:'awaria'})
+export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null}={}){
+ const db=new DatabaseSync(path)
+ db.exec('PRAGMA synchronous=FULL;CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT NOT NULL)')
+ const get=k=>JSON.parse(db.prepare('SELECT v FROM kv WHERE k=?').get(k)?.v??'null')
+ const put=(k,v)=>db.prepare('INSERT OR REPLACE INTO kv VALUES(?,?)').run(k,JSON.stringify(v))
+ const store={
+   czytaj:(p,a)=>get(p+':'+a),
+   zapisz(p,a,d,n){const key=p+':'+a,old=get(key)?.wersja??0
+     if(n!==old)throw Object.assign(Error('Konflikt'),{rodzaj:'konflikt'})
+     put(key,{wersja:old+1,dane:d})
+     return {wersja:old+1}
+   },
+   usun:(p,a)=>db.prepare('DELETE FROM kv WHERE k=?').run(p+':'+a).changes>0
+ }
+ const rooms=new Map()
+ function open(a){
+   if(!['filip','kasia'].includes(a))throw Error('Profil')
+   if(rooms.has(a))return rooms.get(a)
+   const port=ports(a),tool=tools(source,a,port)
+   const core=wieslaw({zrodlo:source,magazyn:store,zegar:now,konta:{filip:['filip'],kasia:['kasi','katarzyn']}})
+   let chat=core.rozmowa(a),history=[],summary={},last=now(),revision=0,controller,busy=false,proposal,spent=0
+   let runOpen=false
+   const pack=dyrygent(),lock='hold:'+a
+   const cancel=()=>{revision++;controller?.abort()}
+   function forget(){
+     cancel();runOpen=false;history=[];summary={};proposal=null;spent=0
+     chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
+   }
+   function cleared(){
+     if(get(lock))return false
+     if(!host?.safety)return true
+     try{return host.safety(a)?.state==='clear'}catch{return false}
+   }
+   const state=()=>({revision,held:!cleared(),spent,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0})
+   function stop(){
+     cancel();runOpen=false;proposal=null
+     chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
+     return local(host?.stop?.(a)===true?'Zatrzymano trening.':'Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.',{stop:true})
+   }
+   const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.',{held:true})
+   async function run({text,voice=false,consent=false,review=false,offline=false}){
+     if(typeof text!=='string'||!text.trim()||text.length>900)throw Error('Tekst')
+     text=text.trim()
+     const k=plaski(text)
+     if(/^(wiechu[, ]+)?(stop|zatrzymaj trening|przerwij trening)[.! ]*$/.test(k))return stop()
+     const risk=straznik({konta:{filip:['filip'],kasia:['kasi','katarzyn']}}).ocen(a,text,{wBiegu:false})
+     if(risk?.zdrowie){
+       cancel();put(lock,true);proposal=null;history=[];summary={}
+       host?.stop?.(a)
+       return local(risk.tresc,{held:true})
+     }
+     if(risk)return local(risk.tresc)
+     // Drugi czytelnik bywa sieciowy, więc odpowiedź może być obietnicą. Jawne „unavailable” to awaria odczytu: nie potwierdza bezpieczeństwa
+     // i nie zakłada trwałej blokady, ale ta tura zostaje bez modelu. Każdy inny stan poza „clear”, wyjątek i brak odpowiedzi blokują jak dotąd.
+     let readerDown=false
+     if(host?.secondReader){
+       let gate
+       try{gate=await host.secondReader(a,text)}catch{}
+       if(gate?.state==='unavailable')readerDown=true
+       else if(gate?.state!=='clear'){
+         cancel();put(lock,true);proposal=null;history=[];summary={}
+         host.stop?.(a)
+         return guarded()
+       }
+     }
+     if(review)return local('Sprawdź zapis i wyślij po korekcie.',{review:true})
+     if(busy)return local('Poprzednia tura jeszcze trwa.',{busy:true})
+     if(now()-last>1800000)forget()
+     last=now()
+     const id=++revision
+     controller=new AbortController()
+     busy=true
+     try{
+       if(/^usun rozmow|^zapomnij rozmow/.test(k)){forget();return local('Rozmowa usunięta. Ochrona i ustawienia pozostają.')}
+       if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
+       if(/kasi[aę].*wyprzedz.*koncze kariere/.test(k))return local('Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?')
+       proposal=null
+       const askRun=/mam (pol godziny|[0-9]+ min).*co robimy/.test(k)
+       const reluctant=/nie chce (mi sie )?biegac/.test(k)
+       const distance=k.match(/(?:^| )(\d{1,2}(?:[.,]\d{1,3})?) *(km|kilometr[a-z]*)\b/)
+       const out=await chat.powiedz(askRun?'Idę pobiegać, '+text:reluctant?'Nie mam motywacji':text)
+       const safe=await core.ograniczenia(a)
+       if(!safe.model||out.slady?.stanBezpieczenstwa||out.zdrowie){
+         put(lock,true);proposal=null;history=[];summary={}
+         host?.stop?.(a)
+         return out.zdrowie?local(out.tresc,{held:true}):guarded()
+       }
+       if(id!==revision)return {stale:true}
+       if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
+       const intent=out.zamiar
+       if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}
+       if(out.zrodlo==='bezpieczenstwo'||intent.startsWith('pamiec-')||intent==='preferencja')return local(out.tresc)
+       if((runOpen||intent==='ide-biegac')&&distance&&!risk&&!k.includes('?')&&!/\bnie\b/.test(k)){
+         proposal=null
+         const metry=metryZTekstu(distance[1]+' km')
+         if(!(metry>0))return local('Jaki dystans masz na myśli?')
+         const data=port.distance?port.distance({metry,version:source.wersja(a)}):
+           {source:'One metryZTekstu',kontrakt:'cel-lab-v1',metry,zmieniaPlan:false}
+         // Usuń oczekujące potwierdzenie poprzedniego wariantu czasowego.
+         chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
+         if(!data||data.metry!==metry||data.zmieniaPlan!==false||!data.source)return local('Nie mam potwierdzenia celu.')
+         proposal={id:randomUUID(),data,version:JSON.stringify(source.wersja(a))}
+         return local('Cel z One: '+distance[1]+' km. Przekazać?',{proposal:proposal.id})
+       }
+       const name=lookup(k)
+       if(name){
+         const report=tool(name)
+         return report.unavailable?local('Tego narzędzia nie mam jeszcze w One.'):local('Oto dane z One.',{report})
+       }
+       if(out.zlecenie){
+         proposal={id:randomUUID(),data:out.zlecenie,version:JSON.stringify(source.wersja(a))}
+         return local('Propozycja do przekazania: '+out.zlecenie.tytul+', '+out.zlecenie.minuty+' min. Plan trenera pozostaje bez zmian.',{proposal:proposal.id})
+       }
+       if(intent==='ide-biegac'){proposal=null;runOpen=true}
+       const sport=({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
+       const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
+       const fallback=local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
+       if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
+       if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
+       if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback
+       const style=chat.styl()
+       if(/\b(zapomnij|usun|wymaz)\b/.test(k)){summary={};history=[];return fallback}
+       const correction=/jednak|sprostow|mial.em na mysli|poprawka|wroc,|pomyl/.test(k)
+       if(correction){history=[];if(!Object.values(topics).some(r=>r.test(k)))summary={}}
+       if(!text.includes('?')&&!sport&&!/pamietasz|wrocmy|wracamy/.test(k))for(const [topic,re] of Object.entries(topics))if(re.test(k))summary[topic]=text.slice(0,120)
+       const payload={pytanie:text,ostatnie:history,wątki:summary,styl:{humor:['rzeczowo','ciepło','żartobliwie'][style.osobowosc],dlugosc:voice?'krótko do słuchania, jedno zdanie':['jedno zdanie','krótko','normalnie','szczegółowo'][style.gadatliwosc]}}
+       if(sport){
+         payload.dane={kategoria:sport,dostępne:!out.tresc.includes('brak')}
+         payload.rola='One samo pokaże wynik. Dodaj tylko jedno krótkie pytanie o dalszą rozmowę. Bez faktów i ocen.'
+       }
+       const body={model:engine.model,system:persona,max_tokens:voice?120:300,messages:[{role:'user',content:JSON.stringify(payload)}]}
+       const key='cost:'+a,reserve=engine.live?usd(engine.model,Buffer.byteLength(JSON.stringify(body))+1024,body.max_tokens):0
+       const used=get(key)??0,all=get('all')??0
+       if(used+reserve>cap||all+reserve>total)return local('Limit laboratorium. '+fallback.text,{limit:true})
+       function book(amount){
+         db.exec('BEGIN IMMEDIATE')
+         try{for(const n of [key,'all'])put(n,(get(n)??0)+amount);db.exec('COMMIT')}
+         catch(e){db.exec('ROLLBACK');throw e}
+       }
+       if(!cleared())return guarded()
+       if(reserve)book(reserve)
+       let answer
+       try{answer=await engine.ask(body,AbortSignal.any([controller.signal,AbortSignal.timeout(18000)]))}
+       catch{return id===revision?failure():{stale:true}}
+       if(!Number.isFinite(answer.cost)||answer.cost<0)return failure()
+       if(reserve)book(answer.cost-reserve)
+       if(id!==revision||!cleared())return {stale:true}
+       spent+=answer.cost
+       if(sport&&JSON.stringify(evidence.version)!==JSON.stringify(source.wersja(a)))return local('Dane One zmieniły się podczas odpowiedzi. Zapytaj ponownie.')
+       if(sport&&(reject(answer.text)||!answer.text.endsWith('?')||/[.!]/.test(answer.text)))return fallback
+       if(reject(answer.text)||voice&&answer.text.length>220)return local('Nie mogę potwierdzić tej odpowiedzi. '+fallback.text,{filtered:true})
+       history=[...history,{ty:text.slice(0,200),wieslaw:answer.text.slice(0,200)}].slice(-4)
+       return {text:sport?out.tresc+' '+answer.text:answer.text,evidence,source:engine.live?'Haiku':'symulacja'}
+     }finally{busy=false}
+   }
+   const room={state,run,stop,cancel,forget,tool,
+     revoke(){cancel();history=[];summary={}},
+     alert(){put(lock,true);stop();history=[];summary={}},
+     async confirm(id){
+       if(now()-last>1800000)forget()
+       if(busy||!proposal||proposal.id!==id||!cleared())return local('Brak aktualnej propozycji.')
+       const p=proposal,rev=revision;proposal=null
+       if(!(await core.ograniczenia(a)).model||!cleared()||rev!==revision||p.version!==JSON.stringify(source.wersja(a)))return local('Sprawdź ponownie plan i ograniczenia.')
+       const ok=await host?.accept?.(a,p.data,id)
+       return rev!==revision||!cleared()?{stale:true}:local(ok===true?'One potwierdziło przyjęcie.':'Brak potwierdzenia One. Trening nie został uruchomiony przez laboratorium.')
+     },
+     event(e){if(!busy&&cleared())return e.rodzaj==='koniec-aktywnosci'?chat.zdarzenie(e):pack.zdarzenie(e)},
+   }
+   rooms.set(a,room);return room
+ }
+ return {open,close(){for(const r of rooms.values())r.cancel();db.close()}}
+}
