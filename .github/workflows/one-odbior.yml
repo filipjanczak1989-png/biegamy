@@ -6,6 +6,7 @@
 #   sha      pełny numer badanego kodu. Kopia jest dokładnie tym numerem, bez żadnego dodanego pliku.
 #   odbior   czy uruchomić one/convergence/kandydat.mjs, czyli wszystkie bramki wydania.
 #   usterki  numery zestawów z listy MUTACJE w kandydat.mjs.
+#   powtorzenia  ile razy równolegle powtórzyć każdy zestaw, gdy szukamy wyniku, który bywa różny. Domyślnie 1.
 #   proby    nazwy pojedynczych prób w Chromium, gdy nie potrzeba całego odbioru. ["wszystkie"] to cały zestaw.
 #   dni      o ile dni przestawić zegar maszyny dla prób z listy powyżej, na przykład [1, 2]. Próby mają przechodzić w każdy dzień tygodnia.
 #   regresja to samo dla pełnej regresji, na przykład [1, 2, 3, 4, 5, 6].
@@ -41,6 +42,7 @@ jobs:
       odbior: ${{ steps.b.outputs.odbior }}
       usterki: ${{ steps.b.outputs.usterki }}
       proby: ${{ steps.b.outputs.proby }}
+      powtorzenia: ${{ steps.b.outputs.powtorzenia }}
       godziny: ${{ steps.b.outputs.godziny }}
       regresja: ${{ steps.b.outputs.regresja }}
     steps:
@@ -50,7 +52,7 @@ jobs:
           node -e '
             const fs=require("fs"),b=JSON.parse(fs.readFileSync("badany.json","utf8"))
             if(!/^[0-9a-f]{40}$/.test(b.sha))throw Error("Podaj pełny numer")
-            fs.appendFileSync(process.env.GITHUB_OUTPUT,"sha="+b.sha+"\nodbior="+(b.odbior===true)+"\nusterki="+JSON.stringify(b.usterki??[])+"\nproby="+JSON.stringify(b.proby??[])+"\ngodziny="+JSON.stringify(b.godziny??(b.dni??[0]).map(d=>d*24))+"\nregresja="+JSON.stringify(b.regresjaGodziny??(b.regresja??[]).map(d=>d*24))+"\n")
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"sha="+b.sha+"\nodbior="+(b.odbior===true)+"\nusterki="+JSON.stringify(b.usterki??[])+"\npowtorzenia="+JSON.stringify(Array.from({length:b.powtorzenia??1},(_,i)=>i+1))+"\nproby="+JSON.stringify(b.proby??[])+"\ngodziny="+JSON.stringify(b.godziny??(b.dni??[0]).map(d=>d*24))+"\nregresja="+JSON.stringify(b.regresjaGodziny??(b.regresja??[]).map(d=>d*24))+"\n")
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"Badany numer `"+b.sha+"`\n")'
 
   odbior:
@@ -147,13 +149,14 @@ jobs:
   usterki:
     needs: numer
     if: needs.numer.outputs.usterki != '[]'
-    name: usterki ${{ matrix.nr }}
+    name: usterki ${{ matrix.nr }}${{ matrix.raz > 1 && format(' raz {0}', matrix.raz) || '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix:
         nr: ${{ fromJSON(needs.numer.outputs.usterki) }}
+        raz: ${{ fromJSON(needs.numer.outputs.powtorzenia) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -171,6 +174,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: logi-usterki-${{ matrix.nr }}
+          name: logi-usterki-${{ matrix.nr }}-${{ matrix.raz }}
           path: /srv/logi
           retention-days: 14
