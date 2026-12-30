@@ -49,7 +49,7 @@ const lista=[
   ["czeslaw/kryzys.mjs","gdy mnie (juz )?nie bedzie)\\\\b(?!.*\\\\b(bieg|sztafet|druzyn|start|trening))","gdy mnie (juz )?nie bedzie)\\\\b",Z],
   ["czeslaw/wieslaw.mjs","  const l=(trener?OTUCHA_TRENERA:OTUCHA)[rodzaj]\n","  const l=OTUCHA[rodzaj]\n",Z],
   // Jeden trening z dziennika: liczby z zapisu, żadnego innego treningu po cichu, odczucie tylko we własnej rozmowie i bez śladu w historii.
-  ["czeslaw/trening.mjs","const tempoW=w=>Math.round(tempoBiegu(w))","const tempoW=w=>tempoBiegu(w)",TR],
+  ["rodzaje.mjs","tempo=x=>Math.round(razem(x,f)*1000/razem(x,w=>w.metry))","tempo=x=>razem(x,f)*1000/razem(x,w=>w.metry)",TR],
   ["czeslaw/trening.mjs","    if(f){W.zdrowie();W.F('Twoje odczucie: '","    if(f){W.F('Twoje odczucie: '",TR],
   ["czeslaw/trening.mjs","    if(inny)W.U(inny)\n","",TR],
   ["czeslaw/trening.mjs","!j&&t?.jednostki?.length&&","!j&&t&&",TR],

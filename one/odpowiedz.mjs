@@ -25,6 +25,8 @@ export function poLudzku({czesci,zdrowie=false,pilne=false,propozycja=null}={}){
 export function doPrzeczytania(w,{trener=false}={}){
   const x=poLudzku(w)
   const slowa=trener?t=>t:bezSkrotow
+  // Te same fakty powiedziane przez model, już sprawdzone przez silnik (czeslaw/rozmowca.mjs).
+  if(w?.rozmowa)return w.rozmowa.tekst
   if(!x)return slowa(w?.tresc??'')
   const z=t=>/[.!?…]$/.test(t.trim())?t.trim():t.trim()+'.'
   return x.glowne.map((c,i,l)=>(c.rodzaj==='hipoteza'&&l[i-1]?.rodzaj!=='hipoteza'?HIPOTEZA+'. ':'')+z(slowa(c.tekst))).join(' ')

@@ -61,3 +61,8 @@ P0: utrata danych, cudze dane albo zagrożenie zdrowia. P1: blokuje codzienne u�
 | FORM-500 | P1 w 1.3.7 | naprawione, czeka na odbiór | Jeden błąd 500 w nasłuchu dostępu był brany za odebrany dostęp i usuwał otwarty formularz biegu | Klaudiusz I | próba `odczyt` |
 | E-02 | P1 w 1.4.0 | naprawione po 1.4.0 | Trening złożony z dwóch części pokazywał tempo dwa razy za szybkie, 2:25 zamiast 4:50 | Klaudiusz Cloud | `esc/USTERKI.md` |
 | TEST-05 | P2 | naprawione po 1.4.0 | Próba „szkic” ścigała się z ochroną urządzenia wspólnego. Trzy czerwone zadania odbioru 1.4.0 | Klaudiusz I | `alpha/mobile/proba-szkicu.py` |
+| ESC-NODIST | P2 w 1.4.0 | naprawione w 1.4.1, czeka na odbiór | Bieg bez dystansu z postojem nie wchodził do postojów, więc odpowiedź mogła brzmieć „bez postojów” | Klaudiusz I | `esc/dogrywka.test.mjs` |
+| E-14 | P2 | naprawione po 1.4.1, czeka na odbiór | Analiza interwałów liczy tempo serii z czasu całkowitego odcinków, a powtórzenia z czasu ruchu | Klaudiusz I | `esc/USTERKI.md` |
+| WIE-08 | P1 | otwarte, czeka na decyzję o próbie modelu | Wiesław z samych reguł rozumie około 19 z 49 nowych, potocznych zdań. Dopisywanie przykładów tego nie zmieni | Klaudiusz I | `dokumenty/WIESLAW-WARIANTY.md` |
+| TEST-06 | P2 | naprawione po 1.4.1 | Próba „czeslaw” ścigała się z ochroną urządzenia wspólnego, jak TEST-05. Jeden czerwony wynik na siedem godzin startu. Pytanie nie ginęło, chowało się pod „Odzyskaj formularz” | Klaudiusz I | GitHub Actions 52617160349, `convergence/proba-czeslawa.py` |
+| TEST-07 | P2 | naprawione po 1.4.1 | Celowa usterka 39 u Wiesława stała się martwa, bo zaokrąglanie tempa przeszło do wspólnej reguły porównań. Usterka jest teraz w tamtym miejscu | Klaudiusz I | `mutacje-wieslawa.mjs` |

@@ -28,7 +28,8 @@ import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
 import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {pytanieOOkres} from './okresy.mjs'
 import {negocjuj,przepisz} from './negocjacje.mjs'
-import {domysl,PRZED,PROGI as PROGI_DOMYSLU,wybranyDomysl,dopytanieODomysl,INNY_DZIEN} from './domysl.mjs'
+import {GRANICE as GRANICE_ROZMOWCY,DO_POWIEDZENIA,odczytajRozumienie,sprawdzWypowiedz,watekModelu,wolnoWyslac} from './rozmowca.mjs'
+import {ZNACZENIA,domysl,PRZED,PROGI as PROGI_DOMYSLU,wybranyDomysl,dopytanieODomysl,INNY_DZIEN} from './domysl.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {bezWstepu,bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
@@ -56,11 +57,12 @@ const pytanieODzien=(watek,dzis)=>{
   const d=watek?.co==='plan'?watek.dzien:null,za=d?Math.round((Date.parse(d)-Date.parse(dzis))/86400000):null
   return d===null?null:'co mam '+(['dzis','jutro','pojutrze'][za]??Number(d.slice(8))+' '+MIESIACA[Number(d.slice(5,7))-1])
 }
-export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
+// rozmowca: {rozumienie,wypowiedz} (rozmowca.mjs). null: Wiesław z samych reguł. Działa tylko razem z bramą i routerem.
+export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
-  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straz({zegar})
+  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),watkiModelu=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straz({zegar})
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -84,12 +86,15 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     }
     return w
   }
-  async function model(k,o,dane,pytanie){
-    if(!o.cel||!brama||!router)return null
+  const model=(k,o,dane,pytanie)=>o.cel?zapytaj(k,o.cel,dane,o.cel==='czeslaw'?pytanie:undefined):null
+  // Rozmówca nie może trzymać człowieka w ciszy: po czasie odpowiadają reguły, a spóźniona odpowiedź przepada.
+  const zCzasem=(obietnica,ms)=>{let z;return Promise.race([obietnica,new Promise((_,nie)=>{z=setTimeout(()=>nie(Error('czas')),ms);z.unref?.()})]).finally(()=>clearTimeout(z))}
+  async function zapytaj(k,cel,dane,pytanie,ms=null){
+    if(!brama||!router)return null
     const ai=brama.dlaSesji(k)
-    for(const dostawca of router.dla(o.cel)){
+    for(const dostawca of router.dla(cel)){
       try{
-        const od=zegar(),w=await ai.wywolaj({podmiot:o.cel==='asystent-studia'?k.org:k.konto,cel:o.cel,dostawca,dane,...(o.cel==='czeslaw'?{pytanie}:{})})
+        const od=zegar(),wolanie=ai.wywolaj({podmiot:cel==='asystent-studia'?k.org:k.konto,cel,dostawca,dane,...(pytanie===undefined?{}:{pytanie})}),w=await(ms===null?wolanie:zCzasem(wolanie,ms))
         router.zglos?.(dostawca,{ok:true,ms:zegar()-od})
         return {tresc:w.tresc,ai:w.ai}
       }catch(e){
@@ -99,6 +104,16 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       }
     }
     return null
+  }
+  async function zrozum(k,zdanie,watek){
+    if(!rozmowca?.rozumienie||!wolnoWyslac(zdanie))return null
+    const tury=watek.tury(zdanie),w=await zapytaj(k,'rozumienie',tury.map(({kto,tekst},i)=>({nr:i+1,kto,tekst})),zdanie,GRANICE_ROZMOWCY.czasRozumienia)
+    return w?odczytajRozumienie(w.tresc,tury):null
+  }
+  async function powiedz(k,pytanie,fakty){
+    if(!rozmowca?.wypowiedz||!wolnoWyslac(pytanie)||!wolnoWyslac(fakty)||fakty.length>900)return null
+    const w=await zapytaj(k,'wypowiedz',[{fakt:fakty}],pytanie,GRANICE_ROZMOWCY.czasWypowiedzi)
+    return w&&sprawdzWypowiedz(w.tresc,fakty)===null?{tekst:w.tresc.trim(),ai:w.ai}:null
   }
   // Rekordy dla modelu: tylko treningi osoby, która pyta, w polach celu. Resztę i tak wytnie brama.
   const daneModelu=(o,ktx)=>o.cel==='czeslaw'?(ktx['ostatnie-treningi']?.treningi??[]).filter(t=>t.dzien&&t.metry&&t.czas).map(t=>({dzien:t.dzien,rodzaj:t.rodzaj??'bieg',metry:t.metry,czas:t.czas}))
@@ -654,7 +669,17 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const wolnoZgadywac=zKontekstem&&q.osobowosc==='asystent'&&powierzchnia==='one'&&cel===null&&osobiste&&!temat&&!prosba&&!poprzednia&&!okres&&!ciag&&!nastroj.alarm&&!poObjaw&&!poAlarmie&&!(nastroj.cisza>0)&&!nastroj.cialo&&!objawy(p)&&!trudnaChwila(p)&&!dolegliwosc(p,false)
         const zgad=wolnoZgadywac?domysl(p):null,naSwiezo=z=>z.o?{tresc:z.o,zrodlo:'brak',zasada:true}:jedna(z.q,z.q,{...rozm,kanon:z.q,slowa:plaski(z.q),dopytaj:undefined})
         let w=wybrany?.o?{tresc:wybrany.o,zrodlo:'brak',zasada:true}:null,niepewne=null
-        if(!w&&zgad?.pewne&&PRZED.has(zgad.pewne.id)&&!zgad.zmiana&&zgad.wynik>=PROGI_DOMYSLU.przed&&!INNY_DZIEN(p,zgad.pewne)){const x=await naSwiezo(zgad.pewne);if(!x.pusta){w=x;delete rozm.dopytaj}}
+        // Rozmówca rozumie zdanie przed regułami, ale odpowiada zawsze One. Każda jego pomyłka, cisza albo odmowa bramy zostawia zwykłą drogę.
+        const zrozumiane=!w&&wolnoZgadywac&&rozmowca?await zrozum(k,czesciPytania.length===1?q.tekst:p,watekModelu(watkiModelu,kluczStanu,zegar)):null
+        if(zrozumiane?.co==='znaczenie'){const x=await naSwiezo(ZNACZENIA.find(z=>z.id===zrozumiane.id));if(!x.pusta){w=x;delete rozm.dopytaj}}
+        else if(zrozumiane?.co==='przeformuluj'){
+          const r={...dopelnij(zrozumiane.zdanie,stan,dzis),watek:stan?.watek??null,wariant:stan?.wariant,slowa:plaski(zrozumiane.zdanie)},ok=pytanieOOkres(zrozumiane.zdanie,dzis,stan?.okres)
+          if(ok){r.okres=ok;delete r.dopytaj}
+          const x=r.dopytaj?null:await jedna(r.kanon,zrozumiane.zdanie,r)
+          if(x&&!x.pusta){w=x;Object.assign(rozm,r);delete rozm.dopytaj}
+        }else if(zrozumiane?.co==='dopytaj'){w={tresc:zrozumiane.zdanie,zrodlo:'brak',dopytanie:true};delete rozm.dopytaj}
+        else if(zrozumiane?.co==='cialo'){zBolu=true;w={tresc:PO_NIEJASNEJ.replace('poprzedniej wiadomości','tej wiadomości do końca'),zrodlo:'brak',zdrowie:true};delete rozm.dopytaj}
+        if(!w&&!zrozumiane&&zgad?.pewne&&PRZED.has(zgad.pewne.id)&&!zgad.zmiana&&zgad.wynik>=PROGI_DOMYSLU.przed&&!INNY_DZIEN(p,zgad.pewne)){const x=await naSwiezo(zgad.pewne);if(!x.pusta){w=x;delete rozm.dopytaj}}
         w??=rozm.dopytaj?{tresc:rozm.dopytaj.tresc,zrodlo:'brak',dopytanie:true}:await jedna(rozm.kanon,oryginal,rozm)
         if(w.pusta&&zgad&&!rozm.dopytaj){
           if(zgad.pewne&&!INNY_DZIEN(p,zgad.pewne)){const x=await naSwiezo(zgad.pewne);if(!x.pusta)w=x}
@@ -766,6 +791,18 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         rozmowy.dopisz(k,q.osobowosc,'czlowiek',q.tekst)
         rozmowy.dopisz(k,q.osobowosc,'czeslaw',wynik.tresc,wynik.zrodlo)
       })
+      if(rozmowca&&zKontekstem&&osobistyAlarm&&osobiste&&powierzchnia==='one'){
+        const watek=watekModelu(watkiModelu,kluczStanu,zegar)
+        if(wynik.zdrowie||wynik.pilne||trudna||zBolu||nastroj.cisza>0)watek.zapomnij()
+        else{
+          if(wynik.zrodlo==='lokalna'&&!wynik.propozycja&&!ulotna&&slad.odczyty.length&&slad.odczyty.every(n=>DO_POWIEDZENIA.includes(n))){
+            const r=await powiedz(k,q.tekst,wynik.tresc)
+            if(r)wynik.rozmowa=r
+          }
+          // Wątek dla rozumienia: słowa człowieka i temat odpowiedzi. Liczb z danych w nim nie ma, bo do zrozumienia zdania nie są potrzebne.
+          watek.dopisz(q.tekst,wynik.zrodlo==='brak'&&/\?$/.test(wynik.tresc)?wynik.tresc:'Odpowiedź na temat: '+slady.get(wynik).intencja)
+        }
+      }
       return wynik
     },
     // Odprawa na dzień dobry: co dziś ważne. Z tych samych odczytów co rozmowa, niczego nie zapisuje.
@@ -806,6 +843,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       if(q.osobowosc!==undefined)osobowosc(k,q.osobowosc)
       // Razem z historią znika kontekst bieżącej rozmowy.
       stany.usun([k.org,k.konto,''].join('\u0000'))
+      watkiModelu.usun([k.org,k.konto,''].join('\u0000'))
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
       ostatnieOsoby.usun([k.org,k.konto,''].join('\u0000'))
       czuwa.zamknij(k.konto)

@@ -20,6 +20,7 @@ import {ADRES,strona as ograniczenia} from './ograniczenia.mjs'
 import {EKRANY,DUZE} from './studio/index.mjs'
 import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 import {mostCzeslawa} from './czeslaw-most.mjs'
+import {LIMIT_TRESCI as LIMIT_BIEGU} from './convergence/bieg-z-telefonu.mjs'
 import {paczkaPostaci} from './paczka-postaci.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
 const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-kalendarza.mjs','widok-kalendarza.mjs'],['/widok-miesiaca.mjs','widok-miesiaca.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/odpowiedz.mjs','odpowiedz.mjs'],['/widok-postaci.mjs','widok-postaci.mjs'],['/widok-paczki.mjs','widok-paczki.mjs'],['/widok-obecnosci.mjs','widok-obecnosci.mjs'],['/czeslaw/stany.mjs','czeslaw/stany.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/polski.mjs','polski.mjs'],['/wymowa.mjs','wymowa.mjs'],['/polskie-pola.mjs','polskie-pola.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
@@ -114,6 +115,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   if(bazaHeritage&&tozsamosc)uslugi.rozmowyOsob.polacz(wymagany('./heritage/znajomi.mjs').znajomi(bazaHeritage))
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
+  // Biegi z aplikacji pomiaru na telefonie. Bez adaptera tej drogi nie ma.
+  const biegi=tozsamosc?uslugi.biegZTelefonu?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
   // Wiesław: tylko w laboratoryjnym One. Czyta i proponuje wyłącznie poleceniami tego serwera, sesją pytającego (czeslaw-most.mjs).
   const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi,{paraOne}):null
   // Przeterminowane rozmowy i propozycje znikają także wtedy, gdy nikt z serwera nie korzysta.
@@ -310,6 +313,26 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         return res.writeHead(kod).end('{}')
       }
     }
+    // Telefon z aplikacją pomiaru nie ma strony ani sesji. Uwierzytelnia go własny klucz z łączenia kodem.
+    if(biegi&&req.method==='POST'&&req.url==='/v1/bieg-z-telefonu'){
+      res.setHeader('Content-Type','application/json')
+      if(req.headers.origin!==undefined||req.headers['content-type']!=='application/json')return res.writeHead(403).end('{}')
+      try{
+        let tresc=''
+        req.setEncoding('utf8')
+        try{for await(const fragment of req){
+          tresc+=fragment
+          if(tresc.length>LIMIT_BIEGU)return res.writeHead(413).end('{}')
+        }}catch{return res.destroy()}
+        let q
+        try{q=JSON.parse(tresc)}catch{return res.writeHead(400).end('{}')}
+        return res.end(JSON.stringify(biegi.zTelefonu(req.headers.authorization,q)))
+      }catch(e){
+        const kod=e.kod===426?426:kodOdpowiedzi(e)
+        diagnostyka?.zglos(e,{praca:'bieg z telefonu',kod})
+        return res.writeHead(kod).end(JSON.stringify(kod<500&&Number.isInteger(e.kod)?{v:1,opis:e.message}:{v:1}))
+      }
+    }
     if(req.method!=='POST'||(req.url!=='/v1'&&(!heritage||req.url!=='/v1/foto'))||req.headers.origin!=='http://'+host||
        req.headers['content-type']!=='application/json') return res.writeHead(403).end()
     res.setHeader('Content-Type','application/json')
@@ -368,6 +391,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='zegarek'&&tozsamosc){
         p.kontekst(sesja)
         wynik=zegarek?await zegarek.polecenie(sesja,rewizja,q):{wlaczone:false}
+      }
+      else if(typ==='telefonBiegu'&&tozsamosc){
+        p.kontekst(sesja)
+        wynik=biegi?biegi.polecenie(sesja,rewizja,q):{wlaczone:false}
       }
       else if(typ==='dawne'&&tozsamosc){
         p.kontekst(sesja)

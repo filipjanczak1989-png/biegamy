@@ -58,5 +58,5 @@ Numery E-xx odsyłają do `AUDYT.md`.
 | E-15, E-16, E-18 | Podpis „czas treningów”, „2 h 0 min” zamiast „1 h 60 min”, kolumna „Tempo liczone z” w CSV. | `pierwsze.mjs`, `widok-nauki.mjs`, `eksport.mjs` |
 | D-02, D-04 | Zerowy stoper w pliku FIT to brak pomiaru. Ekran nie pokazuje „0:00 ruchu”. | `lapy.mjs`, `panel.mjs` |
 | D-03 | Bez zmian: zapis nadal przyjmuje zero, a obliczenia czytają je jako brak pomiaru. Zmiana zapisu dotknęłaby powtórzonych poleceń z telefonu. | |
-| E-14 | Otwarte: tempo całej serii i tempo powtórzenia w analizie interwałów. | `interwaly.mjs` |
+| E-14 | Naprawione po 1.4.1: tempo serii liczy się z czasu w ruchu, tak jak powtórzenia. | `interwaly.mjs` |
 | D-05, D-06 | Otwarte, dziś nieosiągalne: `ruch??czas` w Centrum i w porównaniu migracji. | |

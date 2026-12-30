@@ -122,6 +122,11 @@ export const MAPA={
     intervals_plan:{kolumny:'konto,numer,dzien,podpis,kiedy',usun:'konto=:k',kopia:zwykla('Biegi z planu wysłane do intervals.icu','konto=:k',{pomin:['podpis']})},
     intervals_aktywnosci:{kolumny:'org,konto,id,stan,podpis,dzien,dane,kolizje,brak',usun:'konto=:k',kopia:zwykla('Aktywności z zegarka','konto=:k',{pomin:['podpis'],json:['dane','kolizje']})},
     intervals_zgody:{kolumny:'stan,konto,org,ujawnienie,wygasa',usun:'konto=:k',technika:'Jednorazowy znak łączenia zegarka, ważny dziesięć minut'},
+    // Klucz telefonu nie trafia do kopii danych, bo jest hasłem urządzenia.
+    telefony_biegu:{kolumny:'id,konto,org,klucz,nazwa,ujawnienie,od,ostatnio',usun:'konto=:k',
+      kopia:{etykieta:'Telefony wysyłające biegi',gdzie:'konto=:k',wiersz:r=>({nazwa:r.nazwa,polaczono:r.od,ostatnio:r.ostatnio,informacja_o_danych:r.ujawnienie})}},
+    telefony_kody:{kolumny:'konto,org,kod,ujawnienie,wygasa',usun:'konto=:k',technika:'Skrót jednorazowego kodu łączenia telefonu, ważny dziesięć minut'},
+    biegi_z_telefonu:{kolumny:'org,konto,sesja,stan,odcisk,dane,kolizje,czas',usun:'konto=:k',kopia:zwykla('Biegi wysłane z telefonu','konto=:k',{pomin:['odcisk'],json:['dane','kolizje']})},
     // Rekord, w którym występuje druga osoba, znika razem z jej kontem.
     dawne:{kolumny:'org,konto,rodzaj,id,dzien,inny,stan,odcisk,dane',usun:'konto=:k OR inny=:k',
       kopia:{etykieta:'Historia z BiegaMy.run',gdzie:"konto=:k OR inny=:k AND rodzaj='komentarz'",wiersz:(r,m)=>{

@@ -1,4 +1,5 @@
 // Every Second Counts, dogrywka: trwałe testy regresyjne ESC-19, ESC-20 i ESC-21.
+import {analizaInterwalow} from '../interwaly.mjs'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {dogrywka} from './dogrywka.mjs'
@@ -89,4 +90,8 @@ test('ESC-21: postój w biegu bez dystansu liczy się tak samo, więc „bez pos
   // Tempo nadal liczy się tylko z biegów z dystansem.
   assert.deepEqual([pomiarTempa([A,bezDystansu]).calkowite.sekundy,pomiarTempa([A,bezDystansu]).wRuchu.sekundy],[3000,3000])
   assert.doesNotMatch(wzorcowe(daneOTempie({wpisy:[A,bezDystansu],dzis:DZIS})).map(x=>x.odpowiedz).join(' '),/bez postojów\./)
+})
+test('E-14: tempo całej serii ma tę samą podstawę co powtórzenia, także gdy ktoś stanął w środku odcinka',()=>{
+  const p=(nr,czas,ruch)=>({nr,metry:1000,czas,ruch,tempo:ruch,tetno:null,przerwa:null}),w=analizaInterwalow({skad:'tempo',rozgrzewka:null,schlodzenie:null,powtorzenia:[p(1,240,240),p(2,300,240),p(3,240,240)]})
+  assert.equal(w.tempo,240,'dawniej 260: jedna minuta postoju wchodziła tylko do serii')
 })

@@ -65,7 +65,7 @@ const OBSZARY=[
 const RESZTA='One'
 export const MODULY_DZIENNIKA=[...new Set([...OBSZARY.map(o=>o[1]),RESZTA])]
 // Prace w tle i miejsca poza poleceniami. Nazwa spoza listy nie wejdzie do dziennika.
-export const PRACE=['proces','plik strony','powiadomienie zegarka','zegarek w tle','kopia zapasowa','czyszczenie kopii','odświeżenie zmian','pamięć Wiesława','strona publiczna']
+export const PRACE=['proces','plik strony','powiadomienie zegarka','bieg z telefonu','zegarek w tle','kopia zapasowa','czyszczenie kopii','odświeżenie zmian','pamięć Wiesława','strona publiczna']
 
 // Znane są tylko polecenia z rejestrów, których kompletności pilnuje bramka izolacji. Nazwa wymyślona przez klienta to „nieznane”.
 let polecenia=null

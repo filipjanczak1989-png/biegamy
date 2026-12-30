@@ -7,7 +7,7 @@ import {ZGODY_AI,wymagaj} from '../genesis/zdarzenia.mjs'
 
 // Cel bramy AI → zgoda w Genesis. Kilka celów bramy może wymagać tej samej zgody. Cel bez wpisu nie ma zgody, więc brama go nie przepuści.
 export const ZGODA_CELU=Object.freeze({
-  'czeslaw':'ai-czeslaw','plan':'ai-plan','analiza-treningu':'ai-analiza','analiza-treningu-z-odczuciami':'ai-analiza','analiza-tetna':'ai-analiza',
+  'czeslaw':'ai-czeslaw','rozumienie':'ai-czeslaw','wypowiedz':'ai-czeslaw','plan':'ai-plan','analiza-treningu':'ai-analiza','analiza-treningu-z-odczuciami':'ai-analiza','analiza-tetna':'ai-analiza',
   'analiza-regeneracji':'ai-analiza','raport-okresu':'ai-raport','raport-trenera':'ai-raport','analiza-zywienia':'ai-zywienie',
   'posilek-ze-zdjecia':'ai-zdjecia','asystent-studia':'ai-studio'})
 const NAGLOWKI=Object.freeze({'ai-czeslaw':'Wiesław','ai-plan':'Generator planów','ai-analiza':'Analizy treningowe','ai-raport':'Raporty',

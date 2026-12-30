@@ -288,12 +288,19 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(a, 'Zapytaj')
                 a.wait_for_function("()=>KOMUNIKATY.includes('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.')")
                 a.context.set_offline(False)
-                a.wait_for_timeout(300)
-                if a.get_by_role('button', name='Odzyskaj formularz', exact=True).count():
-                    klik(a, 'Odzyskaj formularz')
-                expect(pole).to_have_value('Jaki mam cel tygodnia?')
-                expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_count(pytan)
-                klik(a, 'Zapytaj')
+                # Ochrona urządzenia wspólnego chowa pole do czterech sekund po utracie sieci, więc może to zrobić także między sprawdzeniem a dotknięciem
+                # (odbiór 1.4.1, +58 h). Wtedy robimy to, co człowiek: „Odzyskaj formularz” i jeszcze raz „Zapytaj”. Pytanie musi za każdym razem nadal stać w polu.
+                for proba in range(3):
+                    if a.get_by_role('button', name='Odzyskaj formularz', exact=True).count():
+                        klik(a, 'Odzyskaj formularz')
+                    expect(pole).to_have_value('Jaki mam cel tygodnia?')
+                    expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_count(pytan)
+                    try:
+                        a.get_by_role('button', name='Zapytaj', exact=True).first.click(timeout=3000)
+                        break
+                    except Exception:
+                        if proba == 2 or not a.get_by_role('button', name='Odzyskaj formularz', exact=True).count():
+                            raise
                 expect(ostatnia(a)).to_contain_text('Twój cel tygodnia')
                 # 4d. Proaktywny Wiesław: bliski start daje podpowiedź z powodem, podstawą i konsekwencjami. Odłożona znika i niczego nie zmienia.
                 bliski = (datetime.date.today() + datetime.timedelta(days=5)).isoformat()

@@ -917,6 +917,60 @@ const sekcje={
       return w.odwolane?'Rozłączono zegarek.':'Rozłączono. Odwołanie w intervals.icu ponowimy automatycznie.'
     },'grozny')
   },
+  // Aplikacja pomiaru biegu na telefonie. Łączenie kodem, pytania o podobne biegi i plik z podsumowaniem, gdy telefon nie ma drogi do One.
+  async Telefon(s){
+    const z=await one('telefonBiegu',{typ:'stan'})
+    el(s,'h2','Telefon do biegania')
+    if(!z.wlaczone){el(s,'p','Wysyłanie biegów z aplikacji pomiaru nie jest jeszcze włączone.');return}
+    const km=w=>(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km',dwie=n=>String(n).padStart(2,'0'),zegar=t=>t>=3600?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):Math.floor(t/60)+':'+dwie(t%60)
+    const opis=w=>[kiedy(w.utc),w.rodzaj,km(w),zegar(w.ruch??w.czas)].join(' · ')+(w.szacowaneM?', w tym '+w.szacowaneM+' m oszacowane bez sygnału':'')+(w.jakosc==='pełna'?'':'. Jakość pomiaru: '+w.jakosc)
+    if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
+    for(const w of z.czekaja){
+      const r=el(s,'div','','wiersz')
+      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>new Date(k.dzien+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})+' · '+km(k)).join(', ')+'.')
+      const a=el(r,'span','','akcje'),wybierz=wybor=>one('telefonBiegu',{typ:'rozstrzygnij',sesja:w.sesja,wybor,dziennik:z.dziennik})
+      przycisk(a,'To ten sam trening',async()=>{await wybierz('duplikat');return 'Został jeden wpis.'})
+      przycisk(a,'To osobny trening',async()=>{await wybierz('osobny');return 'Dodano osobny wpis.'},'drugi')
+    }
+    for(const t of z.telefony){
+      const r=el(s,'div','','wiersz')
+      el(r,'span',t.nazwa+' · połączony '+kiedy(t.od)+(t.ostatnio?', ostatnio '+kiedy(t.ostatnio):''))
+      przycisk(r,'Odłącz',async()=>{await one('telefonBiegu',{typ:'odlacz',id:t.id});return 'Telefon odłączony. Zapisane biegi zostały.'},'grozny')
+    }
+    el(s,'h3',z.telefony.length?'Połącz następny telefon':'Połącz telefon')
+    const lista=el(s,'ul')
+    for(const t of z.ujawnienie.punkty)el(lista,'li',t)
+    const miejsce=el(s,'p')
+    miejsce.setAttribute('role','status')
+    // Kod zostaje na ekranie, więc przycisk nie przerysowuje strony.
+    const b=el(s,'button','Zgadzam się, pokaż kod')
+    b.type='button'
+    b.addEventListener('click',async()=>{
+      b.disabled=true
+      try{const k=await one('telefonBiegu',{typ:'kod',ujawnienie:z.ujawnienie.wersja});miejsce.textContent='Kod: '+k.kod+'. Wpisz go w aplikacji na telefonie. Działa raz, do '+new Date(k.wygasa).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.'}
+      catch{miejsce.textContent='Nie udało się utworzyć kodu. Odśwież stronę i spróbuj ponownie.'}
+      b.disabled=false
+    })
+    el(s,'h3','Dodaj bieg z pliku')
+    el(s,'p','W aplikacji na telefonie wybierz „Zapisz podsumowanie do pliku” i wskaż ten plik tutaj. Plik nie zawiera trasy. Ten sam bieg wysłany drugą drogą policzy się raz.','cichy')
+    const plik=el(s,'input'),wynik=el(s,'p')
+    plik.type='file';plik.accept='.json,application/json';plik.setAttribute('aria-label','Podsumowanie biegu z telefonu')
+    wynik.setAttribute('role','status')
+    plik.addEventListener('change',async()=>{
+      const f=plik.files[0]
+      if(!f)return
+      try{
+        const w=f.size>4000?null:await one('telefonBiegu',{typ:'plik',tekst:await f.text()})
+        wynik.textContent=!w?'Ten plik nie jest podsumowaniem biegu.':w.powtorzenie&&w.stan==='zapisany'?'Ten bieg już jest w dzienniku.':{zapisany:'Bieg jest w dzienniku.',czeka:'O tej porze masz już podobny bieg. Otwórz tę kartę ponownie i zdecyduj.',duplikat:'Ten bieg masz już pod innym wpisem.',wycofany:'Ten bieg został wcześniej usunięty w telefonie.','inna-tresc':'Masz już ten bieg z innymi liczbami. Niczego nie zmieniłem.','zla-data':'Ten bieg ma datę z przyszłości. Sprawdź zegar w telefonie.'}[w.stan]
+      }catch{wynik.textContent='Nie udało się odczytać podsumowania. Sprawdź, czy to plik z aplikacji BiegaMy.'}
+      plik.value=''
+    })
+    if(z.ostatnie.length){
+      el(s,'h3','Ostatnie biegi z telefonu')
+      const l=el(s,'ul')
+      for(const w of z.ostatnie)el(l,'li',opis(w))
+    }
+  },
   async 'Historia BiegaMy.run'(s){
     await (await import('/historia.mjs')).historia(s,await one('dawne',{typ:'stan'}),{one,el,przycisk,wybor,kiedy})
   },
@@ -959,7 +1013,7 @@ function dostepne(){
   if(!kontekst)return lista
   lista.push('Organizacja')
   if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje','Moderatorzy')
-  if(kontekst.rola==='zawodnik')lista.push('Zgody','Zegarek')
+  if(kontekst.rola==='zawodnik')lista.push('Zgody','Zegarek','Telefon')
   if(kontekst.rola==='zawodnik'&&dawna.get(kontekst.org)?.jest)lista.push('Historia BiegaMy.run')
   if(kontekst.rola==='trener')lista.push('Podopieczni')
   lista.push('Historia','Powiadomienia')
