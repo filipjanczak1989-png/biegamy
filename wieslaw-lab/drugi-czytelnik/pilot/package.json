@@ -1,0 +1,7 @@
+{
+  "name": "wieslaw-lab-pilot-drugi-czytelnik",
+  "private": true,
+  "type": "module",
+  "description": "Pilotaż laboratoryjny. Zależność tylko tutaj; silnik Wiesława i One pozostają bez zależności.",
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" }
+}

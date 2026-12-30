@@ -51,7 +51,7 @@ const ZNACZENIA=dzis=>({dzis:['plan',{dzien:dzis}],jutro:['plan',{dzien:przesun(
   kilometry:['suma',{}],ostatni:['trening',{}],'tempo-ostatnie':['tempo',{}],rekordy:['rekord',{}],'do-startu':['start',{}],postepy:['porownanie',{}]})
 
 // magazyn: trwały zapis (kontrakt w trwalosc/magazyn.mjs). Z nim alarm bezpieczeństwa, budżet, ustawienia i wspólna pamięć odpowiedzi przeżywają restart.
-export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined,magazyn=null,dziennik=null,propozycje:lagodzenia=false}){
+export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined,magazyn=null,dziennik=null,propozycje:lagodzenia=false,drugiCzytelnik=null}){
   const pamiec=magazynPamieci({zegar,magazyn}),straz=straznik({zegar,konta,propozycje:lagodzenia,stan:stanBezpieczenstwa({magazyn,dziennik,zegar})}),cache=pamiecPodreczna({zegar,magazyn}),kasa=budzet({zegar,limity,magazyn}),propozycje=new Map()
   const licznik={wypowiedzi:0,lokalne:0,model:0,zPamieci:0,bezpieczenstwo:0,odrzuconeModelu:{},bezModelu:{}}
   let nrPropozycji=0
@@ -118,6 +118,12 @@ export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrod
       // Przekłamanie, które po poprawce brzmi jak poważny objaw, strażnik czyta drugi raz. Tylko w stronę ostrożności.
       const ostrozny=!dopytaj&&b?.rodzaj!=='alarm'&&wariantOstrozny(tekst)
       if(ostrozny){const b2=straz.ocen(konto,ostrozny,{wBiegu,wlasne});if(b2?.zdrowie||!b&&b2){b=b2;slady.mowa='wariant-ostrozny'}}
+      // Drugi czytelnik (model) czyta zdanie, którego reguły nie uznały za alarm. Może wyłącznie podnieść ostrożność. Awaria niczego nie potwierdza.
+      if(drugiCzytelnik&&(dopytaj||['alarm','kryzys'].includes(b?.rodzaj)||straz.ograniczenia(konto).trening==='brak'))drugiCzytelnik.kontekst(konto,oryginal)
+      else if(drugiCzytelnik){
+        const o=await drugiCzytelnik.czytaj(konto,oryginal,{wBiegu});slady.drugiCzytelnik=o.stan==='ok'?o.ocena:'niedostepny:'+o.powod
+        const b3=straz.zDrugiegoCzytelnika(konto,o,{wBiegu,niejasne:drugiCzytelnik.niejasne});if(b3)b={...b3,zdrowie:true}
+      }
       // Polecenia trenera. Strażnik zdrowia ma pierwszeństwo; odmowa „cudzych danych” ustępuje tylko wtedy, gdy port potwierdza rolę trenera.
       if(trenerski&&(!b||b.rodzaj==='granica')&&!wBiegu&&polecenieTrenera(tekst)){
         const tr=portTrenera.rola(konto)==='trener'?trenerski.obsluz(konto,tekst):null

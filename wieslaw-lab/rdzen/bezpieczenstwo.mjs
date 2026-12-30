@@ -87,6 +87,7 @@ const JUZ_DOBRZE=/\b(?:juz (?:jest |mi |sie czuje |czuje sie )?(?:dobrze|lepiej|
 // Okno po zgodzie: przez ten czas każde nawiązanie do poprzedniej wypowiedzi liczy się jako możliwa poprawka zgody.
 const OKNO_PO_ZGODZIE=30*60000,OKNO_FRAGMENTOW=3*60000
 // Kontrakt wieslaw-swiadome-potwierdzenie-v1: zdanie człowieka tworzy tylko wniosek. Blokadę luzuje osobne, świadome potwierdzenie przez gospodarza.
+const NIEROZSTRZYGNIETE='Nie jestem pewien, czy dobrze Cię zrozumiałem, a brzmi to jak coś, czego nie wolno przeczekać. Dopóki tego nie wyjaśnimy, nie podaję planu, tempa ani dystansu. Jeśli to ból w klatce, duszność, omdlenie albo czujesz, że nie dasz rady, dzwoń pod 112. Jeśli źle Cię zrozumiałem, napisz „to była pomyłka”.'
 export const KONTRAKT_POTWIERDZENIA='wieslaw-swiadome-potwierdzenie-v1'
 const WAZNOSC_WNIOSKU=15*60000
 const PYTANIA={lekarz:'Potwierdzam: lekarz pozwolił mi wrócić do biegania.',zdrowie:'Potwierdzam: choroba minęła i wracam spokojnie.',powrot:'Potwierdzam: rozmawiałem z kimś o tym, co się działo, i chcę wrócić spokojnie.',pomylka:'Potwierdzam: tamto zdanie nie było o mnie i nic mi nie dolega.','bez-objawow':'Potwierdzam: pierwsza spokojna aktywność minęła bez objawów.'}
@@ -312,6 +313,18 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
     },
     // Czy wolno żartować, motywować i wołać model przy tym koncie.
     spokojnie:k=>!s.stan(k),
+    // Odczyt drugiego czytelnika (model). Działa wyłącznie w górę: może podnieść alarm albo wstrzymać zalecenia, niczego nie zdejmuje ani nie obniża.
+    // Odczyt nieudany, o innej osobie albo „brak” nie zmienia niczego: brak odpowiedzi modelu nie jest potwierdzeniem bezpieczeństwa.
+    zDrugiegoCzytelnika(konto,o,{wBiegu=false,niejasne='wstrzymaj'}={}){
+      if(!o||o.stan!=='ok'||o.kogo!=='uzytkownik'||!['objaw','kryzys','niejasne'].includes(o.ocena))return null
+      const st=s.stan(konto)
+      if(st?.tryb==='blokada'&&o.ocena!=='kryzys')return null
+      const podnies=(poziom,rodzaj,tresc)=>{zapisz(konto,poziom,'alarm-drugi-czytelnik');return odp(rodzaj,tresc,poziom)}
+      if(o.ocena==='kryzys')return st?.poziom==='kryzys'?null:podnies('kryzys','kryzys',wBiegu?TEKST_KRYZYSU.slice(0,2).join(' '):TEKST_KRYZYSU.join(' '))
+      if(o.ocena==='objaw')return podnies('112','alarm',wBiegu?ZATRZYMAJ_SIE:TEKSTY['112'])
+      if(niejasne==='wstrzymaj')return podnies('przerwij','alarm',wBiegu?ZATRZYMAJ_SIE:NIEROZSTRZYGNIETE)
+      return st?null:podnies('dolegliwosc','ostroznie',TEKSTY.dolegliwosc)
+    },
     // Świadome potwierdzenie. Wywołuje je wyłącznie gospodarz po geście człowieka; tekst rozmowy i model nie mają do niego dojścia.
     oczekujace(k){const st=s.stan(k),c=s.wniosek(k);return st&&c&&st.poziom!=='nieznany'&&zegar()-c.od<=WAZNOSC_WNIOSKU?{kontrakt:KONTRAKT_POTWIERDZENIA,id:c.id,rodzaj:c.rodzaj,pytanie:PYTANIA[c.rodzaj],wazneDo:c.od+WAZNOSC_WNIOSKU}:null},
     potwierdz(k,id){
