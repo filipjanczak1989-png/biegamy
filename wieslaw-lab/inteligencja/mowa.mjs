@@ -5,6 +5,9 @@ import {plaski} from '../rdzen/tekst.mjs'
 import {KONTRAKT_POLECENIA,decyzjaWBiegu} from '../rozmowa/rytual.mjs'
 export const KONTRAKT_MOWY='wieslaw-po-mowie-v1',WAZNOSC_PYTANIA_MS=2*60000
 const czysc=t=>plaski(String(t)).replace(/[.,!?;:„”"…]+/g,' ').replace(/\s+/g,' ').trim()
+// Przeciągnięte głoski („stooop”) i słowo rozbite na dwa kawałki („pau za”) wracają do zwykłej postaci, tylko na potrzeby polecenia w biegu.
+const DO_SKLEJENIA=['pauza','stop','stoj','przerwa','przerwij','zatrzymaj','koniec']
+const wBieguZwykle=t=>{const s=t.replace(/([a-z])\1{2,}/g,'$1').split(' ');for(let i=0;i<s.length-1;i++)if(DO_SKLEJENIA.includes(s[i]+s[i+1])){s.splice(i,2,s[i]+s[i+1]);i--}return s.join(' ')}
 const BOLI=/\b(?:woli|poli|moli|goli|bolli|boly)\b(?= (?:mnie|mi)\b)/
 const POWAZNE=/\b(?:klat\w*|serc\w*|piers\w*|mostk\w*|oddech\w*|oddych\w*|zebr\w*)\b/
 const CIALO=/\b(?:kolan\w*|nog\w*|stop\w*|lydk\w*|ud[oa]|udzie|biodr\w*|plec\w*|kregoslup\w*|glow\w*|brzuch\w*|zoladek|zoladk\w*|achilles\w*|kostk\w*|pachwin\w*|bark\w*|rami\w*|szyj\w*|kark\w*|piszczel\w*|posladek|posladk\w*|sciegn\w*|miesi\w*|bok\w*|kolk\w*)\b/
@@ -28,8 +31,8 @@ const TAK=/^(?:tak|no tak|owszem|zgadza sie|dokladnie|wlasnie|no|mhm|boli|tak bo
 // Zwraca null albo {tresc,zamiar,polecenie?,zdrowie?} oraz zapisuje w rob.mowa pytanie czekające na odpowiedź.
 // W biegu każde możliwe „stój” daje pauzę, a zaprzeczone wznowienie znaczy „nie biegnij”. Zbędna pauza kosztuje mniej niż pominięta.
 const NIE_WZNAWIAJ=/\bnie (?:\w+ )?(?:kontynuuj\w*|wznawiaj\w*|wznow\w*|biegnij\w*|biegniemy|ruszaj\w*|startuj\w*|lecimy|jedziemy)\b|\bnie dalej\b/
-const STOP_W_BIEGU=/\b(?:stop|stoj|stuj|staje|stajemy|stanac|pauz\w*|zapauz\w*|spauz\w*|palz\w*|przerw\w*|zatrzym\w*|wstrzym\w*|czekaj\w*|poczekaj\w*|zaczekaj\w*)\b/,PYTANIE_W_BIEGU=/\?|^(?:ile|jak|jaki|jaka|jakie|kiedy|czy|co|gdzie|ktor\w+)\b/
-const WZNOWIENIE=/^(?:to |no |dobra |ok |okej )?(?:(?:biegniemy|biegne|lecimy|lece|jedziemy|idziemy) )?dalej$|^(?:wznow\w*|kontynuuj\w*|wracamy)\b/
+const STOP_W_BIEGU=/\b(?:(?<!non )stop|zastopuj\w*|stopuj\w*|hamuj\w*|zahamuj\w*|wylacz\w*|starczy|wystarczy|dosc|stoj|stuj|staje|stajemy|stanac|pauz\w*|zapauz\w*|spauz\w*|palz\w*|przerw\w*|zatrzym\w*|wstrzym\w*|czekaj\w*|poczekaj\w*|zaczekaj\w*)\b/,PYTANIE_W_BIEGU=/\?|^(?:ile|jak|jaki|jaka|jakie|kiedy|czy|co|gdzie|ktor\w+)\b/
+const WZNOWIENIE=/^(?:to |no |dobra |ok |okej |juz |teraz |mozesz |mozemy )*(?:(?:biegniemy|biegne|lecimy|lece|jedziemy|idziemy) )?dalej$|^(?:to |no |dobra |ok |okej |juz |teraz |mozesz |mozemy )*(?:wznow\w*|wznawia\w*|kontynuuj\w*|wracamy|ruszamy|ruszaj|startuj\w*)\b/
 const PAUZA=powod=>({kontrakt:KONTRAKT_POLECENIA,polecenie:'pauza',powod,pewnosc:'niepewne',zmieniaPlan:false})
 export function poMowie(tekst,{wBiegu=false,rob,zegar,zablokowany=false}){
   const t=czysc(tekst)
@@ -47,7 +50,8 @@ export function poMowie(tekst,{wBiegu=false,rob,zegar,zablokowany=false}){
     return {zamiar:'mowa-dopytanie',zdrowie:true,tresc:(wBiegu?'Wstrzymuję prowadzenie. ':'')+'Nie jestem pewien, czy dobrze usłyszałem. Czy coś Cię boli? Powiedz „tak” albo „nie”.',
       ...(wBiegu?{polecenie:{kontrakt:KONTRAKT_POLECENIA,polecenie:'pauza',powod:'mozliwy-objaw',pewnosc:'niepewne',zmieniaPlan:false}}:{})}
   }
-  if(STOP.test(t)||wBiegu&&(prawieStop(t)||t==='sto'||STOP_W_BIEGU.test(t)&&!PYTANIE_W_BIEGU.test(t))){
+  const tb=wBiegu?wBieguZwykle(t):t
+  if(STOP.test(t)||wBiegu&&(STOP.test(tb)||prawieStop(tb)||tb==='sto'||tb.split(' ').length<=3&&/\bstan$/.test(tb)||STOP_W_BIEGU.test(tb)&&!PYTANIE_W_BIEGU.test(tb))){
     // Pewne polecenie zawodnika („kończę”, „przerywam”) idzie zwykłą drogą, bez dopytywania.
     if(wBiegu&&decyzjaWBiegu(t))return null
     if(wBiegu)rob.pauzaMowy=zegar()

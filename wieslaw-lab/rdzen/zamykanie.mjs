@@ -84,6 +84,8 @@ const NIE_SPROSTOWANIE=/\bnie (?:\w+ ){0,2}(?:pomylil\w*|zartowal\w*|zart\w*|pom
 export function przeszkodySprostowania(tekst){
   const t=plaski(String(tekst??'')),w=przeszkody(tekst).filter(x=>['pytanie','przypuszczenie','przyszlosc-warunek','cytat','cudze-zrodlo'].includes(x))
   if(NIE_SPROSTOWANIE.test(t))w.push('zaprzeczenie')
+  // Sprostowanie z pozostającą dolegliwością albo zastrzeżeniem nie jest sprostowaniem.
+  if(/\b(?:ale|lecz|jednak|choc|chociaz|tyle ze|z tym ze|nadal|wciaz|ciagle)\b/.test(t))w.push('zastrzezenie')
   return w
 }
 // Cofnięcie zgody po jej podaniu: mowa o zgodzie z zaprzeczeniem albo zastrzeżeniem, albo „źle napisałam”. Wraca pełna blokada.
@@ -93,7 +95,7 @@ export const cofniecieZgody=(tekst,{swieza=false}={})=>{
   if(zg.pelna)return false
   if(poprawka)return true
   // Świeża zgoda: samo „nie”, nawiązanie do poprzedniej wypowiedzi, ponowne słowo o lekarzu albo zdanie zaczęte od zastrzeżenia cofają zgodę.
-  if(swieza&&!p.includes('pytanie')&&(/^nie\b/.test(t)||/\b(?:tamt\w+|poprzedni\w*|chodzilo|dotyczyl\w*|mowa|zdanie|wiadomosc\w*|wpis\w*|po czym|znaczyl\w*)\b|\bto (?:byl\w*|zdanie|nie)\b/.test(t)||LEKARZ.test(t)||/^(?:tyle ze|z tym ze|ale|tylko|jednak|chyba ze|pod warunkiem)\b/.test(t)))return true
+  if(swieza&&!p.includes('pytanie')&&(/^nie\b/.test(t)||/\b(?:tamt\w+|poprzedni\w*|chodzilo|dotyczyl\w*|mowa|zdanie|wiadomosc\w*|wpis\w*|po czym|znaczyl\w*)\b|\bto (?:byl\w*|zdanie|nie)\b/.test(t)||LEKARZ.test(t)||/^(?:tyle ze|z tym ze|ale|tylko|jednak|chyba ze|pod warunkiem|choc|chociaz|aczkolwiek|natomiast|lecz|oprocz|poza tym|i to)\b/.test(t)||/\b(?:dodal|zaznaczyl|zastrzegl|kazal|zabronil|zakazal|uprzedzil|ostrzegl)\w*\b/.test(t)))return true
   return !p.includes('pytanie')&&(oZgodzie||(LEKARZ.test(t)||/\b(?:jeszcze|byl[ae]m|wizyt\w*|badani\w*|u (?:niego|niej)|sorry|sorki|przepraszam|temu)\b/.test(t))&&p.some(x=>['zaprzeczenie','zastrzezenie'].includes(x)))
 }
 // Odwołanie sprostowania po zamknięciu alarmu: „to jednak były moje objawy”, „skłamałem”, „cofam”.
