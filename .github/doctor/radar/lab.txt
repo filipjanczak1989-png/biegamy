@@ -1,0 +1,9 @@
+bridge1|Mostek jednonóż|wzmacnianie||Mostek biodrowy|Zatrzymanie w górze|W leżeniu oprzyj jedną stopę o podłoże. Unieś biodra bez skręcania miednicy i opuść. Zmień nogę.
+lunge|Wykrok chodzony|wzmacnianie||Wykrok|Pauza przed następnym krokiem|Wykonaj wykrok w przód. Przenieś ciężar na przednią stopę i przejdź do wykroku drugą nogą na wolnym odcinku.
+step|Wejście z uniesieniem kolana|stabilizacja|stabilna skrzynia|Wejście na skrzynię|Zatrzymaj kolano w górze|Postaw całą stopę na niskiej stabilnej skrzyni. Wejdź, unieś wolne kolano i zejdź pod kontrolą.
+band|Kroki boczne z gumą|wzmacnianie|guma pętlowa|Kroki bez gumy|Wolniejszy powrót nogi|Załóż gumę nad kolanami. Lekko ugnij nogi i zrób krok w bok. Dostaw drugą stopę utrzymując napięcie. Zmień kierunek.
+pallof|Pallof z gumą|stabilizacja|guma,dedykowany stabilny zaczep|Mniejsze napięcie gumy|Węższy rozstaw stóp|Sprawdź zaczep gumy na wysokości mostka. Stań bokiem, przesuń dłonie od klatki w przód bez skrętu i wróć. Zmień stronę.
+bird|Przekątna w klęku|stabilizacja||Wyprost tylko nogi|Pauza bez ruchu bioder|W klęku podpartym wyciągnij przeciwną rękę i nogę do linii tułowia. Wróć i zmień strony.
+march|Marsz z unoszeniem kolan|przygotowanie do biegu||Marsz w miejscu|Skip A|Maszeruj rytmicznie, unoś naprzemiennie kolana i pracuj przeciwną ręką.
+knee|Deska na kolanach|stabilizacja||Krótszy podpór|Deska|Oprzyj przedramiona i kolana o podłoże. Ustaw barki nad łokciami i utrzymaj linię barków, bioder i kolan.
+hinge|Zawias biodrowy bez ciężaru|przygotowanie do biegu||Mniejsze pochylenie|Martwy ciąg rumuński|Lekko ugnij kolana. Cofnij biodra, pochyl tułów bez zaokrąglania pleców i wróć do pionu.

@@ -1,0 +1,44 @@
+{
+  "one": "65bf4e3e3309e6ba68e909195a30f262e6966ba7",
+  "one_id": 34,
+  "studio_id": 44,
+  "katalog": 53,
+  "cele": {
+    "wzmacnianie": 30,
+    "stabilizacja": 10,
+    "siła dynamiczna": 3,
+    "przygotowanie do biegu": 5,
+    "mobilność": 5
+  },
+  "bez_sprzetu": 19,
+  "free": 897,
+  "free_alias": 8,
+  "ryzyka": 50,
+  "wger": 872,
+  "tlumaczenia": 2035,
+  "wger_alias": 10,
+  "wger_sygnaly": 66,
+  "licencje": {
+    "ruch": {
+      "CC-BY-SA 4": 719,
+      "CC-BY-SA 3": 133,
+      "CC0": 20
+    },
+    "tekst": {
+      "CC-BY-SA 3": 344,
+      "CC0": 85,
+      "CC-BY-SA 4": 1606
+    }
+  },
+  "radar": [
+    "Bodyweight_Squat",
+    "Bodyweight_Walking_Lunge",
+    "Butt_Lift_Bridge",
+    "Chair_Squat",
+    "Dead_Bug",
+    "Plank",
+    "Side_Bridge",
+    "Single_Leg_Glute_Bridge",
+    "Step-up_with_Knee_Raise"
+  ]
+}

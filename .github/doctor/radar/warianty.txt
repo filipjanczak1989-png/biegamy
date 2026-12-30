@@ -1,0 +1,44 @@
+Przysiad|sztanga,klatka z zabezpieczeniami|Przysiad bez ciężaru|Pauza nad dolną granicą ruchu
+Przysiad bez ciężaru||Krótsze zejście|Przysiad z kettlem
+Przysiad z kettlem|kettlebell|Przysiad bez ciężaru|Zatrzymanie w połowie zejścia
+Przysiad z przodu|sztanga,klatka z zabezpieczeniami|Przysiad bez ciężaru|Wolniejszy powrót z pauzą
+Suwnica|suwnica|Mniejszy opór|Wolniejsze opuszczanie platformy
+Prostowanie nóg|maszyna do prostowania nóg|Mniejszy opór|Krótka pauza w wyproście
+Przysiad bułgarski|stabilna ławka|Obie stopy na podłodze w rozkroku wykrocznym|Powolne zejście z pauzą
+Wykrok||Ugięcie nóg w miejscu w pozycji wykrocznej|Wykrok chodzony
+Wejście na skrzynię|stabilna skrzynia|Niższy stopień|Wejście z uniesieniem kolana
+Martwy ciąg|sztanga|Zawias biodrowy bez ciężaru|Kontrolowane wolniejsze odkładanie
+Martwy ciąg rumuński|hantle|Zawias biodrowy bez ciężaru|Zatrzymanie tuż poniżej kolan w wygodnym zakresie
+Martwy ciąg na jednej nodze|?poręcz|Tylna stopa dotyka podłogi|Pauza w pochyleniu bez podparcia
+Mostek biodrowy||Obustronnie z mniejszym uniesieniem|Mostek jednonóż
+Uginanie nóg|maszyna do uginania nóg|Mniejszy opór|Powolny powrót
+Wspięcie na palce|stabilna podpora|Mniejszy zakres obunóż|Wspięcie na palce na jednej nodze
+Wspięcie na palce na jednej nodze|stabilna podpora|Wspięcie na palce|Wolniejsze opuszczanie pięty
+Deska||Deska na kolanach|Naprzemienne krótkie oderwanie stopy
+Deska bokiem||Dolne kolano na podłodze|Uniesienie górnej nogi
+Martwy robak|mata|Poruszaj tylko jedną kończyną|Wydłuż dźwignię nogi bez odrywania pleców
+Unoszenie nóg w zwisie|drążek,stopień|Unoś zgięte kolana|Wolniejsze opuszczenie prostych nóg
+Pallof|wyciąg z linką i uchwytem|Mniejszy opór linki|Węższe ustawienie stóp
+Spacer farmera|para hantli|Lżejsze obciążenie|Powolny marsz z zatrzymaniem
+Pompki|?ławka|Podpór na kolanach|Wolne zejście z pauzą
+Wyciskanie leżąc|ławka,sztanga,stojaki z zabezpieczeniami|Lżejsza sztanga|Kontrolowana pauza nad klatką
+Wyciskanie siedząc|maszyna do wyciskania|Mniejszy opór|Wolniejszy powrót
+Rozpiętki|maszyna do rozpiętek|Mniejszy opór|Pauza po złączeniu ramion
+Wyciskanie nad głowę|hantle|Mniejszy ciężar|Wolne opuszczenie
+Podciąganie|drążek,?guma,?maszyna z odciążeniem|Z odciążeniem na maszynie|Pauza w górze
+Ściąganie drążka|wyciąg górny z drążkiem i blokadą ud|Mniejszy opór|Wolniejszy powrót
+Wiosłowanie|hantle,?ławka|Podparcie dłoni na ławce|Pauza przy tułowiu
+Wiosłowanie siedząc|wyciąg dolny z siedziskiem|Mniejszy opór|Pauza przy brzuchu
+Uginanie ramion|hantle|Lżejsze hantle|Powolny wyprost
+Prostowanie ramion|wyciąg z linką|Mniejszy opór|Pauza w wyproście
+Skok na skrzynię|stabilna skrzynia do skoków|Wejście na skrzynię|Zatrzymaj lądowanie przed zejściem
+Skip A||Marsz z unoszeniem kolan|Dłuższa sekwencja bez utraty rytmu
+Skip C||Marsz z ugięciem kolan|Płynne przejście do truchtu
+Wieloskok||Naprzemienne wydłużone kroki|Dłuższa sekwencja z cichym lądowaniem
+Skok w dal z miejsca||Wspięcie po półprzysiadzie|Zatrzymanie po lądowaniu bez kroku
+Krążenia bioder||Małe koła|Powolne koła ze zmianą kierunku
+Otwarcie biodra|mata|Mały ruch miednicy|Powrót z krótką pauzą
+Kostka przy ścianie|ściana|Stopa bliżej ściany|Stopa nieco dalej bez unoszenia pięty
+Rotacja kręgosłupa||Mały obrót łokcia|Obrót z wyprostowaną ręką
+Rozciąganie łydki|ściana|Krótszy wykrok|Aktywny powrót do pionu
+Rozciąganie czworogłowego|ściana|Mniejsze ugięcie kolana|Utrzymanie stabilnej miednicy przy lżejszym podparciu

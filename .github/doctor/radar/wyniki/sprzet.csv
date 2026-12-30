@@ -1,0 +1,51 @@
+﻿id;etykieta;sygnaly;decyzja
+Ankle_Circles;body only;rack;sprawdź kontekst
+Bench_Dips;body only;bench;sprawdź kontekst
+Bench_Jump;body only;bench | box;sprawdź kontekst
+Body_Tricep_Press;body only;bar | rack;sprawdź kontekst
+Calf_Stretch_Elbows_Against_Wall;body only;wall;sprawdź kontekst
+Calf_Stretch_Hands_Against_Wall;body only;wall;sprawdź kontekst
+Chin-Up;body only;bar | pull-up bar;sprawdź kontekst
+Close-Grip_Push-Up_off_of_a_Dumbbell;body only;dumbbell;sprawdź kontekst
+Crunches;body only;bench;sprawdź kontekst
+Decline_Crunch;body only;bench;sprawdź kontekst
+Decline_Oblique_Crunch;body only;bench;sprawdź kontekst
+Decline_Push-Up;body only;bench | box;sprawdź kontekst
+Decline_Reverse_Crunch;body only;bench;sprawdź kontekst
+Dips_-_Triceps_Version;body only;bars;sprawdź kontekst
+Flat_Bench_Leg_Pull-In;body only;bench;sprawdź kontekst
+Flat_Bench_Lying_Leg_Raise;body only;bench;sprawdź kontekst
+Flutter_Kicks;body only;bench;sprawdź kontekst
+Freehand_Jump_Squat;body only;ball;sprawdź kontekst
+Front_Leg_Raises;body only;chair | support;sprawdź kontekst
+Gorilla_Chin_Crunch;body only;bar;sprawdź kontekst
+Handstand_Push-Ups;body only;wall;sprawdź kontekst
+Hanging_Leg_Raise;body only;bar;sprawdź kontekst
+Hanging_Pike;body only;bar;sprawdź kontekst
+Hyperextensions_With_No_Hyperextension_Bench;body only;bench;sprawdź kontekst
+Incline_Push-Up;body only;bench | box | platform;sprawdź kontekst
+Incline_Push-Up_Close-Grip;body only;bar | platform;sprawdź kontekst
+Incline_Push-Up_Medium;body only;bar | platform;sprawdź kontekst
+Incline_Push-Up_Reverse_Grip;body only;bar | platform;sprawdź kontekst
+Incline_Push-Up_Wide;body only;bar | platform;sprawdź kontekst
+Leg_Lift;body only;chair | rack;sprawdź kontekst
+Linear_Acceleration_Wall_Drill;body only;wall;sprawdź kontekst
+Natural_Glute_Ham_Raise;body only;band | bench | box;sprawdź kontekst
+One_Arm_Against_Wall;body only;wall;sprawdź kontekst
+Pullups;body only;bar | pull-up bar;sprawdź kontekst
+Push-Up_Wide;body only;support;sprawdź kontekst
+Push-Ups_With_Feet_Elevated;body only;bench;sprawdź kontekst
+Scapular_Pull-Up;body only;pull-up bar;sprawdź kontekst
+Seated_Calf_Stretch;body only;band;sprawdź kontekst
+Seated_Flat_Bench_Leg_Pull-In;body only;bench;sprawdź kontekst
+Seated_Leg_Tucks;body only;bench;sprawdź kontekst
+Side_Leg_Raises;body only;chair | support;sprawdź kontekst
+Spider_Crawl;body only;support;sprawdź kontekst
+Standing_Hip_Circles;body only;support;sprawdź kontekst
+Standing_Lateral_Stretch;body only;support;sprawdź kontekst
+Step-up_with_Knee_Raise;body only;bench | box;sprawdź kontekst
+V-Bar_Pullup;body only;bar | pull-up bar;sprawdź kontekst
+Wide-Grip_Rear_Pull-Up;body only;bar | pull-up bar;sprawdź kontekst
+Wind_Sprints;body only;pull-up bar;sprawdź kontekst
+Worlds_Greatest_Stretch;body only;support;sprawdź kontekst
+Chair_Squat;machine;bar | rack;wstrzymaj

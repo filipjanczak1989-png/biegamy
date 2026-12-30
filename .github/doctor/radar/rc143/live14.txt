@@ -1,0 +1,46 @@
+65bf4e3e3309e6ba68e909195a30f262e6966ba7
+BiegaMy One ONE
+Zamknięta Beta
+Kontekst
+Organizacja syntetyczna / Trener
+Zmień kon
+przed []
+po 65.0 s [] odczyty 0
+po przeładowaniu ['Zgłoszenia bólu · 1']
+konta ['Porównanie zawodników', 'Zajęcia w studiu', 'Rozmowy', 'Zawody', 'Zgłoszenia bólu · 1', 'Konto ania', 'Konto ela', 'Kalendarz treningowy', 'Plan i wykonanie', 'Notatki i bloki', 'Starty zawodnika', 'Ból i dyskomfort', 'Profil sportowy', 'Forma i analiza', 'Dziennik treningów', 'Raport sezonu', 'Analiza serii', 'Wiadomości', 'Planowanie', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+po zmianie nazwy Baza II 26500 [30001, 0, 41002, 34997]
+RC14-UI ["RC14-B"]
+Traceback (most recent call last):
+  File "Doctor/live14.py", line 49, in <module>
+    assert not issues,issues
+           ^^^^^^^^^^
+AssertionError: ['RC14-B']
+✖ Pulpit trenera, zgłoszenie bólu z drugiego konta (67978.907374ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67982.88341
+
+✖ failing tests:
+
+test at ../nlb/.github/doctor/live14.mjs:12:1
+✖ Pulpit trenera, zgłoszenie bólu z drugiego konta (67978.907374ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://Doctor/live14.mjs:19:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

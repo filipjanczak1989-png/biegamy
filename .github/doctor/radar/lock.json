@@ -1,0 +1,42 @@
+{
+  "free-exercise-db-exercises.json": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/dist/exercises.json",
+    "sha256": "92bc8e1dc8f083023edfdf3e10eae7e829e9f64d3d3631d7d268b438b38dc248"
+  },
+  "free-exercise-db-LICENSE": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/LICENSE",
+    "sha256": "6b0382b16279f26ff69014300541967a356a666eb0b91b422f6862f6b7dad17e"
+  },
+  "free-exercise-db-README.md": {
+    "url": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/README.md",
+    "sha256": "82301d82239262d19dfeb7f9b2cca95f7cc743abdd3d5b579ddfbc4e596b6bf1"
+  },
+  "LICENSE.txt": {
+    "url": "https://raw.githubusercontent.com/wger-project/wger/d4ce46b9e8ea22bddc4173e06c246b31abed52c3/LICENSE.txt",
+    "sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6"
+  },
+  "wger-README.md": {
+    "url": "https://raw.githubusercontent.com/wger-project/wger/d4ce46b9e8ea22bddc4173e06c246b31abed52c3/README.md",
+    "sha256": "11b4826a7357eabd8756a6a5d21099f5660122e87ef6c4ec688249b351b42f05"
+  },
+  "licenses.json": {
+    "url": "https://raw.githubusercontent.com/wger-project/wger/d4ce46b9e8ea22bddc4173e06c246b31abed52c3/wger/core/fixtures/licenses.json",
+    "sha256": "edf3db0c27a00e4650bf6200753f0e02dd851439c95cc846c1aa78c0d07e2c54"
+  },
+  "serializers.py": {
+    "url": "https://raw.githubusercontent.com/wger-project/wger/d4ce46b9e8ea22bddc4173e06c246b31abed52c3/wger/exercises/api/serializers.py",
+    "sha256": "70981a2ecf8762d54bf1aa78194c996c7c4fbb2796f9e2b15538a83a427dca4e"
+  },
+  "exercise-base-data.json": {
+    "url": "https://raw.githubusercontent.com/wger-project/wger/d4ce46b9e8ea22bddc4173e06c246b31abed52c3/wger/exercises/fixtures/exercise-base-data.json",
+    "sha256": "3b003dd64259ef6e06fac5e6cd6fbc7a1170aafebf1ee82b69039454cfc30254"
+  },
+  "translations.json": {
+    "url": "https://raw.githubusercontent.com/wger-project/wger/d4ce46b9e8ea22bddc4173e06c246b31abed52c3/wger/exercises/fixtures/translations.json",
+    "sha256": "e76dc38796fa4e002855832209772535aac819043c348a88a98fe3949596c207"
+  },
+  "equipment.json": {
+    "url": "https://raw.githubusercontent.com/wger-project/wger/d4ce46b9e8ea22bddc4173e06c246b31abed52c3/wger/exercises/fixtures/equipment.json",
+    "sha256": "1a4ec8c9c13bb35ea2c5a04c762d2872ececdfb34f1eec1ddee7ae9418cf29e0"
+  }
+}

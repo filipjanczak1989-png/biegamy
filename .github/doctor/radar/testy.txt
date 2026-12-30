@@ -1,0 +1,16 @@
+test_bad_key (__main__.Radar.test_bad_key) ... ok
+test_bad_name (__main__.Radar.test_bad_name) ... ok
+test_csv (__main__.Radar.test_csv) ... ok
+test_inventory (__main__.Radar.test_inventory) ... ok
+test_mismatch (__main__.Radar.test_mismatch) ... ok
+test_mismatch_source (__main__.Radar.test_mismatch_source) ... ok
+test_overlay (__main__.Radar.test_overlay) ... ok
+test_radar_blocks (__main__.Radar.test_radar_blocks) ... ok
+test_two_pushups_one_id (__main__.Radar.test_two_pushups_one_id) ... ok
+test_untrusted_media (__main__.Radar.test_untrusted_media) ... ok
+test_wrong_mapping (__main__.Radar.test_wrong_mapping) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.011s
+
+OK

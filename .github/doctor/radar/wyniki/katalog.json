@@ -1,0 +1,1097 @@
+[
+  {
+    "id": "Przysiad",
+    "nazwa": "Przysiad",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "sztanga",
+      "klatka z zabezpieczeniami"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Ustaw sztangę na górnej części pleców w klatce. Stajesz szerzej niż biodra, siadasz w dół i wstajesz.",
+    "uwaga": "Załóż zabezpieczenia w klatce, zanim dołożysz ciężar.",
+    "latwiej": "Przysiad bez ciężaru",
+    "trudniej": "Pauza nad dolną granicą ruchu",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": [
+      2585
+    ]
+  },
+  {
+    "id": "Przysiad bez ciężaru",
+    "nazwa": "Przysiad bez ciężaru",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Ręce przed siebie, siadasz jak na niskie krzesło i wstajesz.",
+    "uwaga": "Schodź tylko tak nisko, jak jest wygodnie.",
+    "latwiej": "Krótsze zejście",
+    "trudniej": "Przysiad z kettlem",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [
+      "Bodyweight_Squat"
+    ],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Przysiad z kettlem",
+    "nazwa": "Przysiad z kettlem",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "kettlebell"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Trzymasz ciężar blisko mostka, siadasz w dół i wstajesz.",
+    "uwaga": "Najpierw odłóż ciężar, potem odpoczywaj.",
+    "latwiej": "Przysiad bez ciężaru",
+    "trudniej": "Zatrzymanie w połowie zejścia",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Przysiad z przodu",
+    "nazwa": "Przysiad z przodu",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "sztanga",
+      "klatka z zabezpieczeniami"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Sztanga leży z przodu na barkach. Siadasz w dół i wstajesz.",
+    "uwaga": "Załóż zabezpieczenia w klatce.",
+    "latwiej": "Przysiad bez ciężaru",
+    "trudniej": "Wolniejszy powrót z pauzą",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Suwnica",
+    "nazwa": "Suwnica",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "suwnica"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Wypychasz platformę nogami i wracasz powoli.",
+    "uwaga": "Przed zejściem zablokuj platformę.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Wolniejsze opuszczanie platformy",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Prostowanie nóg",
+    "nazwa": "Prostowanie nóg",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "maszyna do prostowania nóg"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Siedzisz i prostujesz kolana pod wałkiem.",
+    "uwaga": "Ustaw oparcie, zanim dodasz ciężar.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Krótka pauza w wyproście",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Przysiad bułgarski",
+    "nazwa": "Przysiad bułgarski",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "stabilna ławka"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Tylna stopa leży na ławce. Schodzisz w dół na przedniej nodze.",
+    "uwaga": "Zacznij bez ciężaru, żeby złapać równowagę.",
+    "latwiej": "Obie stopy na podłodze w rozkroku wykrocznym",
+    "trudniej": "Powolne zejście z pauzą",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Wykrok",
+    "nazwa": "Wykrok",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Długi krok w przód, tylne kolano w stronę podłogi, powrót.",
+    "uwaga": "Zostaw metr wolnej podłogi przed sobą.",
+    "latwiej": "Ugięcie nóg w miejscu w pozycji wykrocznej",
+    "trudniej": "Wykrok chodzony",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": [
+      1544
+    ]
+  },
+  {
+    "id": "Wejście na skrzynię",
+    "nazwa": "Wejście na skrzynię",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "stabilna skrzynia"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Wchodzisz na skrzynię jedną nogą i schodzisz powoli.",
+    "uwaga": "Sprawdź, czy skrzynia stoi pewnie.",
+    "latwiej": "Niższy stopień",
+    "trudniej": "Wejście z uniesieniem kolana",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Martwy ciąg",
+    "nazwa": "Martwy ciąg",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "sztanga"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Podnosisz ciężar z podłogi, prostując biodra i kolana.",
+    "uwaga": "Odkładaj na podłogę, nie rzucaj.",
+    "latwiej": "Zawias biodrowy bez ciężaru",
+    "trudniej": "Kontrolowane wolniejsze odkładanie",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Martwy ciąg rumuński",
+    "nazwa": "Martwy ciąg rumuński",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "hantle"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Cofasz biodra, ciężar sunie wzdłuż ud, wracasz do pionu.",
+    "uwaga": "Ruch kończy się tam, gdzie czujesz rozciąganie z tyłu nóg.",
+    "latwiej": "Zawias biodrowy bez ciężaru",
+    "trudniej": "Zatrzymanie tuż poniżej kolan w wygodnym zakresie",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Martwy ciąg na jednej nodze",
+    "nazwa": "Martwy ciąg na jednej nodze",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [],
+    "opcjonalnie": [
+      "poręcz"
+    ],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Stoisz na jednej nodze, tułów schodzi w dół, druga noga idzie w tył.",
+    "uwaga": "Możesz lekko trzymać się poręczy.",
+    "latwiej": "Tylna stopa dotyka podłogi",
+    "trudniej": "Pauza w pochyleniu bez podparcia",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Mostek biodrowy",
+    "nazwa": "Mostek biodrowy",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Leżysz na plecach i unosisz biodra.",
+    "uwaga": "Zatrzymaj się na chwilę u góry.",
+    "latwiej": "Obustronnie z mniejszym uniesieniem",
+    "trudniej": "Mostek jednonóż",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [
+      "Butt_Lift_Bridge"
+    ],
+    "wger_tlumaczenie_id": [
+      408
+    ]
+  },
+  {
+    "id": "Uginanie nóg",
+    "nazwa": "Uginanie nóg",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "maszyna do uginania nóg"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Zginasz kolana, wałek idzie w stronę pośladków.",
+    "uwaga": "Wracaj wolniej, niż zginasz.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Powolny powrót",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Wspięcie na palce",
+    "nazwa": "Wspięcie na palce",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "stabilna podpora"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Wspinasz się na palce obu stóp i opuszczasz pięty.",
+    "uwaga": "Trzymaj się czegoś stabilnego.",
+    "latwiej": "Mniejszy zakres obunóż",
+    "trudniej": "Wspięcie na palce na jednej nodze",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Wspięcie na palce na jednej nodze",
+    "nazwa": "Wspięcie na palce na jednej nodze",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "stabilna podpora"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Stań na jednej nodze, unieś piętę i powoli ją opuść. Zmień nogę.",
+    "uwaga": "Trzymaj się czegoś stabilnego.",
+    "latwiej": "Wspięcie na palce",
+    "trudniej": "Wolniejsze opuszczanie pięty",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Deska",
+    "nazwa": "Deska",
+    "katalog": "One + Studio",
+    "cel": "stabilizacja",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Podpór na przedramionach, ciało w jednej linii.",
+    "uwaga": "Oddychaj normalnie, nie wstrzymuj powietrza.",
+    "latwiej": "Deska na kolanach",
+    "trudniej": "Naprzemienne krótkie oderwanie stopy",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [
+      "Plank"
+    ],
+    "wger_tlumaczenie_id": [
+      238
+    ]
+  },
+  {
+    "id": "Deska bokiem",
+    "nazwa": "Deska bokiem",
+    "katalog": "One + Studio",
+    "cel": "stabilizacja",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Podpór na jednym przedramieniu, bokiem do podłogi.",
+    "uwaga": "Zmień stronę w połowie.",
+    "latwiej": "Dolne kolano na podłodze",
+    "trudniej": "Uniesienie górnej nogi",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [
+      "Side_Bridge"
+    ],
+    "wger_tlumaczenie_id": [
+      325
+    ]
+  },
+  {
+    "id": "Martwy robak",
+    "nazwa": "Martwy robak",
+    "katalog": "One + Studio",
+    "cel": "stabilizacja",
+    "wymaga": [
+      "mata"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Leżysz na plecach, opuszczasz przeciwną rękę i nogę.",
+    "uwaga": "Powoli. Plecy zostają na macie.",
+    "latwiej": "Poruszaj tylko jedną kończyną",
+    "trudniej": "Wydłuż dźwignię nogi bez odrywania pleców",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [
+      "Dead_Bug"
+    ],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Unoszenie nóg w zwisie",
+    "nazwa": "Unoszenie nóg w zwisie",
+    "katalog": "One + Studio",
+    "cel": "stabilizacja",
+    "wymaga": [
+      "drążek",
+      "stopień"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Wisisz na drążku i unosisz nogi.",
+    "uwaga": "Zejdź po stopniu, nie zeskakuj.",
+    "latwiej": "Unoś zgięte kolana",
+    "trudniej": "Wolniejsze opuszczenie prostych nóg",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Pallof",
+    "nazwa": "Pallof",
+    "katalog": "One + Studio",
+    "cel": "stabilizacja",
+    "wymaga": [
+      "wyciąg z linką i uchwytem"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Stoisz bokiem do linki i wypychasz uchwyt przed siebie.",
+    "uwaga": "Linka ciągnie w bok, a Ty stoisz prosto.",
+    "latwiej": "Mniejszy opór linki",
+    "trudniej": "Węższe ustawienie stóp",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Spacer farmera",
+    "nazwa": "Spacer farmera",
+    "katalog": "One + Studio",
+    "cel": "stabilizacja",
+    "wymaga": [
+      "para hantli"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Idziesz z ciężarem w obu rękach.",
+    "uwaga": "Sprawdź, czy droga jest wolna.",
+    "latwiej": "Lżejsze obciążenie",
+    "trudniej": "Powolny marsz z zatrzymaniem",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Pompki",
+    "nazwa": "Pompki",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [],
+    "opcjonalnie": [
+      "ławka"
+    ],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Opuszczasz klatkę do podłogi i wypychasz się w górę.",
+    "uwaga": "Możesz oprzeć kolana albo dłonie o ławkę.",
+    "latwiej": "Podpór na kolanach",
+    "trudniej": "Wolne zejście z pauzą",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [
+      "Pushups"
+    ],
+    "wger_tlumaczenie_id": [
+      2498,
+      2798
+    ]
+  },
+  {
+    "id": "Wyciskanie leżąc",
+    "nazwa": "Wyciskanie leżąc",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "ławka",
+      "sztanga",
+      "stojaki z zabezpieczeniami"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Leżysz na ławce i wypychasz sztangę znad klatki.",
+    "uwaga": "Przy większym ciężarze poproś o asekurację.",
+    "latwiej": "Lżejsza sztanga",
+    "trudniej": "Kontrolowana pauza nad klatką",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": [
+      192
+    ]
+  },
+  {
+    "id": "Wyciskanie siedząc",
+    "nazwa": "Wyciskanie siedząc",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "maszyna do wyciskania"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Siedzisz i wypychasz uchwyty przed siebie.",
+    "uwaga": "Ustaw siedzisko tak, żeby uchwyty były na wysokości klatki.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Wolniejszy powrót",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Rozpiętki",
+    "nazwa": "Rozpiętki",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "maszyna do rozpiętek"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Siedzisz i łączysz ramiona przed sobą.",
+    "uwaga": "Wracaj powoli, do wygodnego zakresu.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Pauza po złączeniu ramion",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Wyciskanie nad głowę",
+    "nazwa": "Wyciskanie nad głowę",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "hantle"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Wypychasz ciężar z barków nad głowę.",
+    "uwaga": "Sprawdź, czy nad Tobą jest miejsce.",
+    "latwiej": "Mniejszy ciężar",
+    "trudniej": "Wolne opuszczenie",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Podciąganie",
+    "nazwa": "Podciąganie",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "drążek"
+    ],
+    "opcjonalnie": [
+      "guma",
+      "maszyna z odciążeniem"
+    ],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Wisisz na drążku i podciągasz się w górę.",
+    "uwaga": "Guma albo maszyna z odciążeniem to też podciąganie.",
+    "latwiej": "Z odciążeniem na maszynie",
+    "trudniej": "Pauza w górze",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Ściąganie drążka",
+    "nazwa": "Ściąganie drążka",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "wyciąg górny z drążkiem i blokadą ud"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Siedzisz i ściągasz drążek do górnej części klatki.",
+    "uwaga": "Oprzyj uda pod wałkiem.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Wolniejszy powrót",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Wiosłowanie",
+    "nazwa": "Wiosłowanie",
+    "katalog": "One + Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "hantle"
+    ],
+    "opcjonalnie": [
+      "ławka"
+    ],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Pochylasz tułów i przyciągasz ciężar do brzucha.",
+    "uwaga": "Możesz oprzeć jedną rękę o ławkę.",
+    "latwiej": "Podparcie dłoni na ławce",
+    "trudniej": "Pauza przy tułowiu",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Wiosłowanie siedząc",
+    "nazwa": "Wiosłowanie siedząc",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "wyciąg dolny z siedziskiem"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Siedzisz i przyciągasz uchwyt do brzucha.",
+    "uwaga": "Tułów zostaje w miejscu.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Pauza przy brzuchu",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Uginanie ramion",
+    "nazwa": "Uginanie ramion",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "hantle"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Zginasz łokcie i unosisz ciężar.",
+    "uwaga": "Łokcie zostają przy ciele.",
+    "latwiej": "Lżejsze hantle",
+    "trudniej": "Powolny wyprost",
+    "stanowiska": [
+      "sila",
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Prostowanie ramion",
+    "nazwa": "Prostowanie ramion",
+    "katalog": "Studio",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "wyciąg z linką"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Prostujesz łokcie i ściągasz linkę w dół.",
+    "uwaga": "Łokcie zostają przy ciele.",
+    "latwiej": "Mniejszy opór",
+    "trudniej": "Pauza w wyproście",
+    "stanowiska": [
+      "sila"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Skok na skrzynię",
+    "nazwa": "Skok na skrzynię",
+    "katalog": "One + Studio",
+    "cel": "siła dynamiczna",
+    "wymaga": [
+      "stabilna skrzynia do skoków"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Wskakujesz obunóż na skrzynię i schodzisz.",
+    "uwaga": "Zawsze schodź, nie zeskakuj.",
+    "latwiej": "Wejście na skrzynię",
+    "trudniej": "Zatrzymaj lądowanie przed zejściem",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Skip A",
+    "nazwa": "Skip A",
+    "katalog": "One + Studio",
+    "cel": "przygotowanie do biegu",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Kolana wysoko, szybkie stopy.",
+    "uwaga": "Zostaw trochę miejsca przed sobą.",
+    "latwiej": "Marsz z unoszeniem kolan",
+    "trudniej": "Dłuższa sekwencja bez utraty rytmu",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Skip C",
+    "nazwa": "Skip C",
+    "katalog": "One + Studio",
+    "cel": "przygotowanie do biegu",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Pięty w stronę pośladków, szybkie stopy.",
+    "uwaga": "Zostaw trochę miejsca przed sobą.",
+    "latwiej": "Marsz z ugięciem kolan",
+    "trudniej": "Płynne przejście do truchtu",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Wieloskok",
+    "nazwa": "Wieloskok",
+    "katalog": "One + Studio",
+    "cel": "siła dynamiczna",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Kilka długich skoków z nogi na nogę.",
+    "uwaga": "Potrzebny jest wolny pas podłogi.",
+    "latwiej": "Naprzemienne wydłużone kroki",
+    "trudniej": "Dłuższa sekwencja z cichym lądowaniem",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Skok w dal z miejsca",
+    "nazwa": "Skok w dal z miejsca",
+    "katalog": "One + Studio",
+    "cel": "siła dynamiczna",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Skaczesz obunóż przed siebie.",
+    "uwaga": "Lądujesz na ugiętych nogach.",
+    "latwiej": "Wspięcie po półprzysiadzie",
+    "trudniej": "Zatrzymanie po lądowaniu bez kroku",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Krążenia bioder",
+    "nazwa": "Krążenia bioder",
+    "katalog": "One + Studio",
+    "cel": "przygotowanie do biegu",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Powolne koła biodrem w obie strony.",
+    "uwaga": "Bez pośpiechu.",
+    "latwiej": "Małe koła",
+    "trudniej": "Powolne koła ze zmianą kierunku",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Otwarcie biodra",
+    "nazwa": "Otwarcie biodra",
+    "katalog": "One + Studio",
+    "cel": "mobilność",
+    "wymaga": [
+      "mata"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Klęk jednonóż i spokojne przesunięcie bioder w przód.",
+    "uwaga": "Podłóż matę pod kolano.",
+    "latwiej": "Mały ruch miednicy",
+    "trudniej": "Powrót z krótką pauzą",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Kostka przy ścianie",
+    "nazwa": "Kostka przy ścianie",
+    "katalog": "One + Studio",
+    "cel": "mobilność",
+    "wymaga": [
+      "ściana"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Kolano idzie do ściany, pięta zostaje na podłodze.",
+    "uwaga": "Tylko tak daleko, jak jest wygodnie.",
+    "latwiej": "Stopa bliżej ściany",
+    "trudniej": "Stopa nieco dalej bez unoszenia pięty",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Rotacja kręgosłupa",
+    "nazwa": "Rotacja kręgosłupa",
+    "katalog": "One + Studio",
+    "cel": "mobilność",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Klęk podparty, jedna ręka otwiera się w bok.",
+    "uwaga": "Powoli, z oddechem.",
+    "latwiej": "Mały obrót łokcia",
+    "trudniej": "Obrót z wyprostowaną ręką",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Rozciąganie łydki",
+    "nazwa": "Rozciąganie łydki",
+    "katalog": "One + Studio",
+    "cel": "mobilność",
+    "wymaga": [
+      "ściana"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Opierasz dłonie o ścianę, tylna pięta na podłodze.",
+    "uwaga": "Rozciąganie nie ma boleć.",
+    "latwiej": "Krótszy wykrok",
+    "trudniej": "Aktywny powrót do pionu",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "Rozciąganie czworogłowego",
+    "nazwa": "Rozciąganie czworogłowego",
+    "katalog": "One + Studio",
+    "cel": "mobilność",
+    "wymaga": [
+      "ściana"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Stoisz na jednej nodze i przyciągasz stopę do pośladka.",
+    "uwaga": "Trzymaj się ściany.",
+    "latwiej": "Mniejsze ugięcie kolana",
+    "trudniej": "Utrzymanie stabilnej miednicy przy lżejszym podparciu",
+    "stanowiska": [
+      "mata",
+      "lustro"
+    ],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "lab:bridge1",
+    "nazwa": "Mostek jednonóż",
+    "katalog": "tylko laboratorium",
+    "cel": "wzmacnianie",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "W leżeniu oprzyj jedną stopę o podłoże. Unieś biodra bez skręcania miednicy i opuść. Zmień nogę.",
+    "uwaga": "",
+    "latwiej": "Mostek biodrowy",
+    "trudniej": "Zatrzymanie w górze",
+    "stanowiska": [],
+    "free_id": [
+      "Single_Leg_Glute_Bridge"
+    ],
+    "wger_tlumaczenie_id": [
+      2870
+    ]
+  },
+  {
+    "id": "lab:lunge",
+    "nazwa": "Wykrok chodzony",
+    "katalog": "tylko laboratorium",
+    "cel": "wzmacnianie",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Wykonaj wykrok w przód. Przenieś ciężar na przednią stopę i przejdź do wykroku drugą nogą na wolnym odcinku.",
+    "uwaga": "",
+    "latwiej": "Wykrok",
+    "trudniej": "Pauza przed następnym krokiem",
+    "stanowiska": [],
+    "free_id": [
+      "Bodyweight_Walking_Lunge"
+    ],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "lab:step",
+    "nazwa": "Wejście z uniesieniem kolana",
+    "katalog": "tylko laboratorium",
+    "cel": "stabilizacja",
+    "wymaga": [
+      "stabilna skrzynia"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Postaw całą stopę na niskiej stabilnej skrzyni. Wejdź, unieś wolne kolano i zejdź pod kontrolą.",
+    "uwaga": "",
+    "latwiej": "Wejście na skrzynię",
+    "trudniej": "Zatrzymaj kolano w górze",
+    "stanowiska": [],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "lab:band",
+    "nazwa": "Kroki boczne z gumą",
+    "katalog": "tylko laboratorium",
+    "cel": "wzmacnianie",
+    "wymaga": [
+      "guma pętlowa"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Załóż gumę nad kolanami. Lekko ugnij nogi i zrób krok w bok. Dostaw drugą stopę utrzymując napięcie. Zmień kierunek.",
+    "uwaga": "",
+    "latwiej": "Kroki bez gumy",
+    "trudniej": "Wolniejszy powrót nogi",
+    "stanowiska": [],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "lab:pallof",
+    "nazwa": "Pallof z gumą",
+    "katalog": "tylko laboratorium",
+    "cel": "stabilizacja",
+    "wymaga": [
+      "guma",
+      "dedykowany stabilny zaczep"
+    ],
+    "opcjonalnie": [],
+    "bez_sprzetu": "nie",
+    "instrukcja": "Sprawdź zaczep gumy na wysokości mostka. Stań bokiem, przesuń dłonie od klatki w przód bez skrętu i wróć. Zmień stronę.",
+    "uwaga": "",
+    "latwiej": "Mniejsze napięcie gumy",
+    "trudniej": "Węższy rozstaw stóp",
+    "stanowiska": [],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "lab:bird",
+    "nazwa": "Przekątna w klęku",
+    "katalog": "tylko laboratorium",
+    "cel": "stabilizacja",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "W klęku podpartym wyciągnij przeciwną rękę i nogę do linii tułowia. Wróć i zmień strony.",
+    "uwaga": "",
+    "latwiej": "Wyprost tylko nogi",
+    "trudniej": "Pauza bez ruchu bioder",
+    "stanowiska": [],
+    "free_id": [],
+    "wger_tlumaczenie_id": [
+      2520
+    ]
+  },
+  {
+    "id": "lab:march",
+    "nazwa": "Marsz z unoszeniem kolan",
+    "katalog": "tylko laboratorium",
+    "cel": "przygotowanie do biegu",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Maszeruj rytmicznie, unoś naprzemiennie kolana i pracuj przeciwną ręką.",
+    "uwaga": "",
+    "latwiej": "Marsz w miejscu",
+    "trudniej": "Skip A",
+    "stanowiska": [],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "lab:knee",
+    "nazwa": "Deska na kolanach",
+    "katalog": "tylko laboratorium",
+    "cel": "stabilizacja",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Oprzyj przedramiona i kolana o podłoże. Ustaw barki nad łokciami i utrzymaj linię barków, bioder i kolan.",
+    "uwaga": "",
+    "latwiej": "Krótszy podpór",
+    "trudniej": "Deska",
+    "stanowiska": [],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  },
+  {
+    "id": "lab:hinge",
+    "nazwa": "Zawias biodrowy bez ciężaru",
+    "katalog": "tylko laboratorium",
+    "cel": "przygotowanie do biegu",
+    "wymaga": [],
+    "opcjonalnie": [],
+    "bez_sprzetu": "tak",
+    "instrukcja": "Lekko ugnij kolana. Cofnij biodra, pochyl tułów bez zaokrąglania pleców i wróć do pionu.",
+    "uwaga": "",
+    "latwiej": "Mniejsze pochylenie",
+    "trudniej": "Martwy ciąg rumuński",
+    "stanowiska": [],
+    "free_id": [],
+    "wger_tlumaczenie_id": []
+  }
+]
