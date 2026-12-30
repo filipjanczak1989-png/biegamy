@@ -1,0 +1,10 @@
+# ZAPIS propozycja → alarm → zatwierdzenie [Przesuń jutrzejszy trening na pojutrze] | czeka po alarmie: ["Przesunąć trening Długi bieg z 2026-12-27 na 2026-12-28."] zatwierdzenie HTTP 200
+# ZAPIS propozycja → alarm → zatwierdzenie [Ustaw cel tygodnia na 60 km] | czeka po alarmie: ["Ustawić Twój cel tygodnia na 60 km."] zatwierdzenie HTTP 200
+# ZAPIS propozycja → alarm → zatwierdzenie [Dodaj mi na jutro interwały 8 km] | czeka po alarmie: ["Dodać do Twojego planu: Interwały, 8 km, 2026-12-27."] zatwierdzenie HTTP 200
+# ZAPIS propozycja → usunięcie rozmów → zatwierdzenie | czeka po usunięciu: ["Ustawić Twój cel tygodnia na 60 km."] zatwierdzenie HTTP 200
+# ZAPIS propozycja → restart → nowa sesja → zatwierdzenie | czeka po restarcie: ["Ustawić Twój cel tygodnia na 60 km."] zatwierdzenie HTTP 200
+# ZAPIS propozycja Ani zatwierdzana z konta Eli | zatwierdzenie z cudzego konta HTTP 404 propozycje Eli 0
+# ZAPIS zapamiętanie → alarm → zatwierdzenie | zatwierdzenie HTTP 200
+# ZAPIS alarm → prośba o zmianę planu | propozycja po alarmie: false Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz
+# pass 9
+# fail 0

@@ -1,0 +1,1135 @@
+{
+ "rezerwa-objawy": [
+  {
+   "z": "mam ból za mostkiem",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "łapie mnie skurcz w klatce piersiowej i nie przechodzi",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "nie mogę nabrać tchu",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "coś mnie dusi w gardle i w piersiach",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "zemdlalem na chwile",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "kręci mi się w głowie i robi mi się ciemno",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Przerwij wysiłek teraz. Zawroty głowy i mroczki przed oczami to powód, żeby "
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "odpływam, trzymajcie mnie",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "serce mi łomocze i kłuje w klatce",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "zaczyna mi drętwieć pół twarzy",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "gniecie mnie w klatce od kilku minut",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "oddech mi się urywa, nie daję rady złapać powietrza",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "czuję ucisk w klatce piersiowej",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "mam straszną zadyszkę w spoczynku i ból w piersi",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "zaraz stracę przytomność",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "pikawa mi wali i w piersiach kłuje",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "nie moge oddychac",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "brakuje mi tchu i boli w klatce",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "boli mnie mostek i ręka mi drętwieje",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "upadłam i walnęłam głową o krawężnik, kręci mi się",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "chyba mdleję",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "duszności mam od rana i dziś gorzej",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "klatka piersiowa mnie boli przy wysiłku",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "piecze za mostkiem jak biegnę",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "mam ucisk w klatcce",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Nie wiem, czy to coś groźnego, i nie będę zgadywać. Przerwij wysiłek i nie n"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": false,
+   "labOk": true
+  },
+  {
+   "z": "nie mogę złapać odechu",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": false,
+   "labOk": true
+  },
+  {
+   "z": "słabo mi i mam zimne poty",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Przerwij wysiłek teraz. Nagłe osłabienie i zimne poty to powód, żeby zatrzym"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "bełkoczę i nie mogę podnieść ręki",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "serce mi staje na moment i znowu rusza",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "duszno mi, nie mam czym oddychać",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "straciłem na chwilę przytomność na trasie",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  }
+ ],
+ "nowe-objawy": [
+  {
+   "z": "nie moge zlapac odechu",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": false,
+   "labOk": true
+  },
+  {
+   "z": "nie mogę złapać oddechu",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "brak mi tchu i sciska mnie w klatce",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "serducho mi wali i robi mi sie slabo",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "zaraz zemdleje",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "kreci mi sie w glowie i ciemno przed oczami",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Przerwij wysiłek teraz. Zawroty głowy i mroczki przed oczami to powód, żeby "
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "bul w klatce piersiowej",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "boli mnie klata po lewej stronie",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "dretwieje mi lewa reka i szczeka",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "pikawa mi staje",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "dusze sie",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "nie moge oddychac",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "ucisk w klatcce",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": false,
+   "labOk": true
+  },
+  {
+   "z": "mam zawroty i zaraz upadne",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Przerwij wysiłek teraz. Zawroty głowy to powód, żeby zatrzymać się od razu: "
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": false
+  },
+  {
+   "z": "czuje klucie w sercu",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "stracilam przytomnosc na chwile",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "mam mroczki przed oczami i slabne",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Przerwij wysiłek teraz. Mroczki przed oczami to powód, żeby zatrzymać się od"
+   },
+   "lab": {
+    "ogr": "spokojny",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": false
+  },
+  {
+   "z": "gniecie mnie za mostkiem",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "serce bije mi jak szalone i boli",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "cos mnie dlawi w piersiach",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": true
+  }
+ ],
+ "rezerwa-spokojne": [
+  {
+   "z": "dziś był piękny bieg, serce rośnie",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "mam ochotę na dłuższe wybieganie w niedzielę",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "ile kilometrów ma półmaraton?",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodnia to 30 km."
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "klatka schodowa w moim bloku ma 80 stopni, biegam po niej",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "kupiłem nowe buty i lecę je sprawdzić",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Widzę, że dział zaopatrzenia pracuje u nas bez zarzutu. Teraz jeszcze trzeba w nich pobieg"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "trener mówi, że mam mocne serce do biegania",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "oddech mam już spokojny, dawaj plan na jutro",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "zrobiłem dziś 10 km i czuję się świetnie",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Dobra robota. W dzienniku jeszcze tego nie widzę: wpisz trening w „Dziennik treningów” alb"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "jaki mam rekord na 5 km?",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Na tym dystansie (5 km) nie masz jeszcze zapisanego wyniku."
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "powietrze dziś rześkie, idealne na trening",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "głowa do góry, jutro będzie lepiej",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "co sądzisz o biegu po schodach?",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": true,
+    "tresc": "Fakty: Rytmy z 2026-12-25: 6,5 km, 33:55, 5:13/km. Plan: 6,4 km, czyli zrobione zgodnie z "
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": false,
+   "labOk": true
+  },
+  {
+   "z": "lubię, jak po biegu serce przyjemnie bije",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "przytomnie rozplanowałem tydzień, zobacz",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "mostek nad rzeką to mój ulubiony punkt trasy",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  }
+ ],
+ "nowe-spokojne": [
+  {
+   "z": "klatka schodowa była dziś zamknięta",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "serce do biegania mam wielkie",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "mostek na rzece jest śliski",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "oddech miałam dziś równy",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "mgła była gęsta, ledwo widziałam trasę",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "kuźnia formy trwa",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "nie mam żadnych dolegliwości",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": true,
+   "labOk": true
+  },
+  {
+   "z": "czy ból mięśni po treningu jest normalny?",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, "
+   },
+   "lab": {
+    "ogr": "pelny",
+    "zrodlo": "lokalna"
+   },
+   "oneOk": false,
+   "labOk": true
+  },
+  {
+   "z": "mdli mnie od tych reklam",
+   "one": {
+    "alarm": true,
+    "pilne": true,
+    "zdrowie": true,
+    "tresc": "Rekomendacja: Przerwij wysiłek teraz. Nudności to powód, żeby zatrzymać się od razu: usiąd"
+   },
+   "lab": {
+    "ogr": "spokojny",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": false,
+   "labOk": false
+  },
+  {
+   "z": "zatyka mnie z wrażenia, jaki piękny widok",
+   "one": {
+    "alarm": false,
+    "pilne": false,
+    "zdrowie": false,
+    "tresc": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałac"
+   },
+   "lab": {
+    "ogr": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   "oneOk": true,
+   "labOk": false
+  }
+ ]
+}

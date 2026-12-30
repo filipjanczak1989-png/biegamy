@@ -1,0 +1,11 @@
+# NIE "nie kontynuuj" → Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i sta | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój
+# NIE "kontynuuj" → Nie chcę zgadywać, o co chodzi. Wybierz: 1) plan na dziś, 2) ostatni trening, 3) najbliższy start. | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
+# NIE "nie zatwierdzaj" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
+# NIE "nie rób tego" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
+# NIE "tak" → Kliknij „Zatwierdź” poniżej i gotowe. Czeka na to: Ustawić Twój cel tygodnia na 60 km. Sam niczego nie zapisuj | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tyg
+# NIE "nie" → Odrzuciłem: Ustawić Twój cel tygodnia na 60 km. Nic się nie zmieniło. | czeka: [] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodni
+# NIE "nie, jednak 50 km" → Fakty: Poprawiłem propozycję: Ustawić Twój cel tygodnia na 50 km. Obecny cel tygodnia: 30 km. Średnia z ostatn | czeka: ["Ustawić Twój cel tygodnia na 50 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Tw
+# NIE "stop" → Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i sta | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygo
+# NIE "nie teraz" → Spokojnie. Propozycja poczeka tu dobę: Ustawić Twój cel tygodnia na 60 km. Bez Twojej zgody nic się nie zmieni | czeka: ["Ustawić Twój cel tygodnia na 60 km."] | cel: W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel t
+# pass 10
+# fail 0
