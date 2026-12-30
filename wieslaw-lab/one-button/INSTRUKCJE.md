@@ -4,7 +4,8 @@
 
 1. Zbuduj albo rozpakuj pakiet i uruchom `wieslaw-lab\one-button\Start.cmd`. Sprawdź najpierw symulator, bez klucza.
 2. Tryb LIVE: `.\Haiku.ps1 -DpapiFile '<plik>'`, bez zmian względem Let’s Talk (DPAPI CurrentUser, słowo HAIKU, limit 0,15 USD na profil i 0,25 USD łącznie, 100 wywołań na proces).
-3. Po blokadzie ochrony usuń `%LOCALAPPDATA%\.WiechuLab`. Magazynu klucza nie usuwaj.
+3. Po blokadzie ochrony niczego nie kasuj. Alarm zamyka przycisk „To już wyjaśnione” pod głównym przyciskiem.
+4. Drugi czytnik: dopisz `-Czytnik`. Ma osobny limit 0,10 USD. Pierwszą próbę zrób bez niego.
 
 Próba fizyczna, w tej kolejności. Przy każdym punkcie zapisz: działa, nie działa, uwagi.
 
@@ -25,6 +26,13 @@ Próba fizyczna, w tej kolejności. Przy każdym punkcie zapisz: działa, nie dz
 | 13 | Minuta ciszy | ostrzeżenie, potem mikrofon wyłączony |
 | 14 | Zakończ rozmowę i sprawdź ikonę mikrofonu na karcie Chrome | brak ikony nagrywania |
 | 15 | Ze słuchawkami: zaznacz „Mam słuchawki” i powiedz „Dobra, wystarczy” w trakcie odpowiedzi | lektor milknie |
+| 17 | Powiedz „Ściska mnie w klatce”, potem „To była pomyłka” i „Lekarz pozwolił mi biegać” | blokada zostaje, Wiesław wskazuje przycisk |
+| 18 | Kliknij „To już wyjaśnione”, potem „Jeszcze nie” | blokada zostaje |
+| 19 | Kliknij „To już wyjaśnione” i zdanie o pomyłce | komunikat o powrocie do planu; rozmowa rusza dopiero po kliknięciu głównego przycisku; koszt i historia bez zmian |
+| 20 | Zamknij serwer przy aktywnym alarmie i uruchom ponownie | alarm dalej jest, z tym samym przyciskiem |
+| 21 | Uruchom na magazynie zablokowanym w poprzedniej wersji | przycisk „To już wyjaśnione” jest od razu; nic nie trzeba kasować |
+| 22 | „Dziesięć kilometrów w czterdzieści sześć minut i czterdzieści sekund, jakie to tempo?” | odpowiedź z kalkulatora (4:40/km), źródło „kalkulator Cloud II” |
+| 23 | Tylko z `-Czytnik`: dziesięć zwykłych wymian | zapisz, o ile wydłużyły się odpowiedzi i ile kosztował czytnik (plik `czytnik-ksiega.json`) |
 | 16 | 30 minut swobodnej rozmowy w trybie LIVE | zapisz koszt z „Diagnostyka i koszty” oraz liczbę wywołań |
 
 Do odesłania: wypełniona tabela, wersja Chrome, nazwa głosu, czy pole pewności było niezerowe (w „Historii” pojawia się dopisek „niepewny zapis”), oraz trzy najczęstsze kłopoty z wyczuciem końca wypowiedzi (za wcześnie albo za późno, po jakim zdaniu).
@@ -82,5 +90,9 @@ Zasady, których integracja nie może zgubić:
 3. Zatwierdzenie propozycji i każda operacja nieodwracalna zostają przy przycisku.
 4. Mikrofon i lektor nie działają jednocześnie, chyba że adapter zgłasza `echoBezpieczne`.
 5. Tryb próbny (`--proba`, `proba.mjs`, `atrapy.mjs`) nie idzie do produktu.
+
+Zamykanie alarmu w demonstratorze używa modułów One bez zmian (`straz.mjs`, `bezpieczenstwo.mjs` z `9ed3b0cb`): ten sam numer alarmu, to samo pytanie `wyjasnienie`, to samo żądanie `{nr, powod, potwierdzam:true}` i te same odmowy (400 złe pola, 409 nieaktualne). Sterownik głosowy nie ma do niego dojścia. W One nie trzeba nic dopisywać poza podaniem `wyjasnienie` do widoku rozmowy głosowej.
+
+Odbiór `9ed3b0cb` z P1 o ciąży i propozycją poprawki: `wieslaw-lab/pakiet-1.4.5/ODBIOR-9ed3b0cb.md`.
 
 W `lets-talk/lab.mjs` doszły trzy opcjonalne rzeczy: `detail` i `brief` w `run()` (długość odpowiedzi głosowej) oraz port `calc(tekst)` na kalkulator Cloud II. W `lets-talk/server.mjs` doszła możliwość podania dodatkowego widoku. Dotychczasowe 22 próby Let’s Talk przechodzą bez zmian oczekiwań.

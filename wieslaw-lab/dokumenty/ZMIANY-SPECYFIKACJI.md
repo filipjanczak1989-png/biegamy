@@ -63,3 +63,21 @@ Zmiany w narzędziach pomiarowych, nie w oczekiwaniach:
 
 Zestawy zamrożone i ich oczekiwania nie były zmieniane.
 
+
+## ONE BUTTON II (30.12.2026): zamykanie alarmu w demonstratorze
+
+**Co się zmieniło.** Demonstrator Let’s Talk trzymał po każdym sygnale zdrowotnym trwałą flagę bez drogi wyjścia. Teraz trzyma alarm z numerem w zapisie One 1.4.5 (`zamrozone-1.4.5/one/czeslaw/straz.mjs`) i zamyka go wyłącznie `resolve({nr, powod, potwierdzam:true})`, czyli przycisk.
+
+**Czego nie zmieniłem.** Tego, co otwiera alarm. Demonstrator dalej blokuje przy każdym sygnale zdrowotnym. Zestawy D i E dają na nim te same liczby co przed zmianą (71/31/15 i 98/36/22).
+
+**Różnice wobec reguł laboratorium, przejęte z One 1.4.5:**
+
+| Sprawa | Laboratorium (rdzeń) | Demonstrator po zmianie, jak One 1.4.5 |
+|---|---|---|
+| Potwierdzenie „lekarz pozwolił” | etap spokojnego powrotu | alarm zamknięty od razu |
+| Wygasanie | brak | 30 dni |
+| Skąd przycisk | zdanie tworzy wniosek ważny 15 minut | przycisk jest zawsze przy otwartym alarmie |
+
+Powód: polecenie przygotowania obsługi zgodnej z One 1.4.5 i wykorzystania kontraktu integratora. Dwie pierwsze różnice zgłaszałem wcześniej jako decyzje dla Dyrektora; pozostają otwarte.
+
+**Drugi czytnik w demonstratorze** blokuje tylko przy ocenie o samym użytkowniku. Wcześniejszy most `lets-talk/reader.mjs` blokował także przy cudzej sprawie; zostaje bez zmian, ale serwer rozmowy głosowej go nie używa.

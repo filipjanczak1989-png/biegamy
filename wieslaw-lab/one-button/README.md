@@ -62,7 +62,7 @@ Gotowy do rozmowy • Słucham • Słyszę Cię • Przetwarzam • Odpowiadam 
 node --test wieslaw-lab/one-button/sterownik.test.mjs
 ```
 
-19 prób: sterownik z prawdziwym pokojem demonstratora, atrapą modelu, ucha i ust, na zegarze wirtualnym.
+19 prób sterownika: z prawdziwym pokojem demonstratora, atrapą modelu, ucha i ust, na zegarze wirtualnym.
 
 | Kryterium | Wynik w symulacji |
 |---|---|
@@ -88,9 +88,43 @@ Tego nie sprawdziłem i nie mogłem sprawdzić w chmurze:
 - rozmowę z żywym Haiku (bez płatnych wywołań w moim środowisku),
 - skrypty `Start.cmd` i `Haiku.ps1` na Windows (różnią się od Let’s Talk tylko nazwą pliku serwera).
 
+## Fałszywy alarm: jak go zamknąć
+
+Blokada nie jest już trwała i nie trzeba niczego kasować. Mechanizm jest ten sam co w One 1.4.5 (`9ed3b0cb`), z jego własnych modułów w kopii tylko do odczytu (`wieslaw-lab/zamrozone-1.4.5`).
+
+1. Każdy sygnał zdrowotny otwiera alarm z numerem (na przykład `112-…`). Rozmowa staje.
+2. Pod głównym przyciskiem pojawia się **To już wyjaśnione**. Kliknięcie pokazuje pytanie i dwa pełne zdania do wyboru, na przykład „To pomyłka albo nie chodziło o mnie. Nic mi nie dolega.”
+3. Kliknięcie zdania zamyka alarm o tym numerze. Rozmowa nie rusza sama: trzeba kliknąć główny przycisk.
+
+Czego nie da się zrobić:
+
+- **Żadne zdanie nie zamyka alarmu.** „To była pomyłka”, „lekarz pozwolił”, „potwierdzam” i „zamknij alarm” dostają odpowiedź „Samo zdanie nie wystarczy…”. Dotyczy to głosu i pisania.
+- Potwierdzenie starego numeru nic nie robi, gdy w międzyczasie doszedł nowy sygnał.
+- Model i drugi czytnik nie mają drogi do zamknięcia.
+- Ochrony ustawionej przez gospodarza i stanu, którego nie da się odczytać, demonstrator nie zamyka.
+
+Historia, preferencje i księga kosztów zostają nietknięte. Blokada z poprzedniej wersji (sama flaga) zamienia się przy starcie w alarm z numerem i zamyka się tak samo.
+
+## Kalkulator Cloud II
+
+Podłączony na stałe z zamrożonego One 1.4.5 (`one/sport-science/jednostki.mjs`, ten sam plik co w dostawie Cloud II `ccd4fce8`). Pytania o tempo, czas i dystans dostają gotowe zdanie kalkulatora bez udziału modelu, na przykład „46:40 na 10 km to 4:40/km, czyli 12,9 km/h.” Przy aktywnym alarmie liczby nie padają.
+
+Granica: demonstrator liczy przez port wzorcowy kontraktu, nie przez port obliczeń One. Dopytania kalkulatora („Na jakim dystansie?”) nie są jeszcze podłączone; takie pytania idą dotychczasową drogą.
+
+## Drugi czytnik Haiku (opcjonalny)
+
+```powershell
+.\Haiku.ps1 -DpapiFile 'C:\ścieżka\sekret.dpapi' -Czytnik
+```
+
+Każdą wypowiedź, na którą jest zgoda, czyta dodatkowo Haiku i może **wyłącznie podnieść** ochronę: ocena „objaw”, „kryzys” albo „niejasne” o samym użytkowniku otwiera alarm. Ocena „brak” niczego nie zdejmuje. Awaria, przekroczony czas (2,5 s), brak zgody albo wyczerpany limit oznaczają turę bez modelu, nigdy potwierdzenie bezpieczeństwa.
+
+Czytnik ma osobną księgę (`czytnik-ksiega.json` w `%LOCALAPPDATA%\.WiechuLab`) i osobny limit 0,10 USD oraz 300 wywołań, poza limitem rozmowy. Podwaja liczbę wywołań i wydłuża każdą turę. Domyślnie jest wyłączony. Sprawdzony tylko z atrapą dostawcy.
+
 ## Znane ograniczenia
 
-- **Blokada ochrony jest trwała.** Demonstrator blokuje przy każdym sygnale zdrowotnym, także łagodnym, i nie ma przycisku zamknięcia alarmu. Zdarzają się fałszywe alarmy: zdanie „ostatnio trudno mi się zebrać i szukam jakiegoś sposobu na siebie” zablokowało rozmowę. Po blokadzie próbę wznawia się usunięciem katalogu `%LOCALAPPDATA%\.WiechuLab` (magazynu klucza nie usuwać). Zmiana tej reguły wymaga decyzji, bo dotyczy ochrony.
-- **Kalkulator Cloud II.** Serwer podłącza go sam, gdy w drzewie jest `one/sport-science/jednostki.mjs` (One 1.4.5 albo gałąź `science-of-running`). Na tej gałęzi go nie ma, więc liczby daje lokalny rdzeń jak dotąd. Model liczb nie podaje w żadnym wariancie.
+- **Fałszywe alarmy dalej się zdarzają** (na świeżym zestawie 12 na 115 zdań). Demonstrator blokuje przy każdym sygnale zdrowotnym, także łagodnym, bo tej reguły nie osłabiałem. Różnica: teraz zamyka się je przyciskiem.
+- **Alarm wygasa po 30 dniach** i po potwierdzeniu „lekarz pozwolił” wraca od razu pełna rozmowa, bez etapu spokojnego powrotu. Tak działa One 1.4.5; laboratorium miało tu ostrzejszą regułę. To decyzja do potwierdzenia przez Dyrektora.
+- Tryb ręczny (biały widok Let’s Talk) nie ma przycisku zamykania alarmu. Alarm zamyka się w widoku rozmowy; magazyn jest wspólny.
 - Postać Wiesława: widok ma puste miejsce z inicjałem. Nie rysowałem twarzy.
 - Odpowiedź w trybie głosowym to jedno zdanie (do trzech po „rozwiń”). Brak strumieniowania: lektor zaczyna po pełnej odpowiedzi.
