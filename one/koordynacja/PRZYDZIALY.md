@@ -1,20 +1,24 @@
 # Kto nad czym pracuje, z jakiego numeru i co jest włączone
 
-Stan na 29 grudnia 2026, wieczór. Prowadzi Klaudiusz I, jedyny integrator. Zespół nie widzi nawzajem swoich rozmów, więc obowiązuje to, co jest tutaj i w `TASKS.md`.
+Stan na 30 grudnia 2026, noc. Prowadzi Klaudiusz I, jedyny integrator. Zespół nie widzi nawzajem swoich rozmów, więc obowiązuje to, co jest tutaj i w `TASKS.md`.
 „Włączone” znaczy, że numer jest w historii gałęzi `codex/claudius-stabilizacja-133`. Nie znaczy, że ktoś to odebrał.
 
 ## Przydziały
 
 | Kto | Zakres | Czego nie rusza | Gałąź robocza |
 |---|---|---|---|
-| Klaudiusz I | architektura, integracja, wydania, zgodność danych, nawigacja, rozumienie języka przez Wiesława, migracja | | `codex/claudius-stabilizacja-133` |
+| Klaudiusz I | architektura, integracja, wydania, zgodność danych, nawigacja, migracja, Native Run: Kotlin, silnik GPS i APK | | `codex/claudius-stabilizacja-133` |
 | Klaudiusz Cloud | okres próbny zaliczony (94 na 100, Wicedyrektor). Specjalizacja: Sports Intelligence and Analytics. Teraz NR-01, matematyka biegu w Native Run | ekrany, głos, rozumienie języka, import, migracja, akcje, aktualizacje | `claude-cloud/every-second-counts` |
+| Klaudiusz Cloud II | Sports Intelligence: mapy i trasy, braki Intervals.icu, statystyki, dane dla Wiesława, fundament Replay | Android, Kotlin, wspólne UI, `main`, produkcja | `claude-cloud/maps-and-sports-intelligence`, gałęzi jeszcze nie widać |
+| Klaudiusz Cloud III | Wiesław Intelligence: rozumienie, Haiku, pamięć, osobowość, bezpieczeństwo dialogu, Voice Pack PL, wymowa, koszty AI | Android, Kotlin, wspólne UI, `main`, produkcja | `claude-cloud/wieslaw-intelligence`, checkpoint `0315862b` |
 | Astra Cloud I | historia pierwszego BiegaMy, rozliczenia, Release Doctor | kod produktu | `codex/astra-ii-rc6-doctor` |
 | Astra Cloud II | wygląd ekranów i rozmowy | historia przeglądarki, silnik Wiesława | `codex/astra-ii-rc6-wieslaw` |
 | Astra Cloud III | OCR, import, PWA, silnik głosu | rozumienie języka | `astra-cloud-iii/voice-without-friction` |
 | Astra Cloud IV (Janusz) | niezależny odbiór nominowanego numeru | poprawki | `codex/janusz-v` |
 | Astra Lokalna | Centrum, Windows, telefony, dźwięk | pliki w `one/` poza `delivery` i `pwa` | `codex/local-one-personal-alpha` |
 | Wicedyrektor | niezależne kontrole liczb i wydania | poprawki | |
+
+Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. Kształty, w których wchodzą moduły Cloud II i III, oraz zgody, których jeszcze nie ma: `MIEJSCA-INTEGRACJI.md`.
 
 ## Dostawy
 

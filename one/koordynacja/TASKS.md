@@ -17,6 +17,8 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | WIE-MODEL | Klaudiusz I | P2 | architektura gotowa na atrapie, próba Haiku czeka na klucz Dyrektora | Dostawcę modelu Wiesława zmienia jeden wpis, a bez modelu wszystko działa jak dotąd. `modele/README.md` | decyzja o próbie |
 | WIE-SPRZET | Astra Lokalna | P2 | wstrzymane, Bielik odłożony 30.12.2026 | Odczyt RAM, karty, pamięci karty i miejsca na komputerze Dyrektora, bez instalowania | |
 | B2B-08 | Klaudiusz I | P2 | po odbiorze wydania | Porządki z listy niżej, każdy osobnym, odwracalnym commitem | B2B-04 |
+| SI-01 | Klaudiusz Cloud II | P2 | przydzielone, gałęzi nie widać | Analiza trasy i statystyki jako czyste funkcje na `przebieg()`, z jedną definicją tempa. Miejsca: `MIEJSCA-INTEGRACJI.md` | nowy tekst zgody przed użyciem tras i tętna z Intervals |
+| WI-01 | Klaudiusz Cloud III | P2 | w pracy, potwierdzone: 0315862b | Lepsze rozumienie i mowa Wiesława przez `rozmowca`, bez drugiego silnika. Bez klucza działa jak dziś | wynik próby Haiku Dyrektora |
 
 ## Operacja jednego wydania: 1.4.0
 
