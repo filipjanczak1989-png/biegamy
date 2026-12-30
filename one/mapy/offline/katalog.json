@@ -1,0 +1,201 @@
+{
+ "kontrakt": "biegamy-mapy-offline-v1",
+ "zbudowano": "2026-12-30",
+ "wersjaDanych": "20261227_080001_pt",
+ "zrodlo": "kafle wektorowe OpenFreeMap (schemat OpenMapTiles), dane OpenStreetMap",
+ "licencje": {
+  "dane": "ODbL 1.0, © autorzy OpenStreetMap",
+  "schemat": "CC-BY 4.0, © OpenMapTiles",
+  "czcionki": "SIL Open Font License 1.1, Noto Sans"
+ },
+ "podpis": [
+  {
+   "tekst": "© OpenMapTiles",
+   "adres": "https://www.openmaptiles.org/"
+  },
+  {
+   "tekst": "dane © OpenStreetMap",
+   "adres": "https://www.openstreetmap.org/copyright"
+  }
+ ],
+ "czcionki": [
+  {
+   "plik": "Noto Sans Regular/0-255.pbf",
+   "bajty": 76580,
+   "sha256": "ef1f38a3f1978591e846e9eaddf8a54f7047f546fc6aaed7872cc53151a5de78"
+  },
+  {
+   "plik": "Noto Sans Regular/256-511.pbf",
+   "bajty": 127219,
+   "sha256": "992557f9e2574cfb9a75e16c7b52832578849772b7c9a6e480d6213fb008fe5d"
+  },
+  {
+   "plik": "Noto Sans Bold/0-255.pbf",
+   "bajty": 81170,
+   "sha256": "f60ce4cb899455c2203bd8293b550394ade53ffce8032bf9cc7f59255e49259c"
+  },
+  {
+   "plik": "Noto Sans Bold/256-511.pbf",
+   "bajty": 134545,
+   "sha256": "77c830f114b84a58f8829ca1eac4627a6a688bbce4bdb6a04de00f98fa74bb52"
+  }
+ ],
+ "regiony": [
+  {
+   "id": "poznan-malta-lekki",
+   "region": "poznan-malta",
+   "nazwa": "Poznań · Jezioro Maltańskie",
+   "rozmiar": "lekki",
+   "opis": "Lekki: główne drogi, woda i zieleń",
+   "plik": "poznan-malta-lekki.pmtiles",
+   "bajty": 562863,
+   "sha256": "d662c0653b28a6e1d4e05802f5092ece39d31eae65e632ef17d19b608266357d",
+   "kafli": 9,
+   "zoom": {
+    "od": 10,
+    "do": 12
+   },
+   "poziomy": {
+    "10": {
+     "kafli": 1,
+     "bajty": 110643
+    },
+    "11": {
+     "kafli": 2,
+     "bajty": 137700
+    },
+    "12": {
+     "kafli": 6,
+     "bajty": 313007
+    }
+   },
+   "ramka": {
+    "zachod": 16.9,
+    "poludnie": 52.375,
+    "wschod": 17.05,
+    "polnoc": 52.43
+   }
+  },
+  {
+   "id": "poznan-malta-pelny",
+   "region": "poznan-malta",
+   "nazwa": "Poznań · Jezioro Maltańskie",
+   "rozmiar": "pelny",
+   "opis": "Pełny: ulice, ścieżki, budynki i nazwy",
+   "plik": "poznan-malta-pelny.pmtiles",
+   "bajty": 5131126,
+   "sha256": "30e6093bb3c05562811711193394aae402d4d394abca2febb29ed1aa7abf2caa",
+   "kafli": 67,
+   "zoom": {
+    "od": 10,
+    "do": 14
+   },
+   "poziomy": {
+    "10": {
+     "kafli": 1,
+     "bajty": 110643
+    },
+    "11": {
+     "kafli": 2,
+     "bajty": 137700
+    },
+    "12": {
+     "kafli": 6,
+     "bajty": 313007
+    },
+    "13": {
+     "kafli": 16,
+     "bajty": 736385
+    },
+    "14": {
+     "kafli": 42,
+     "bajty": 3831666
+    }
+   },
+   "ramka": {
+    "zachod": 16.9,
+    "poludnie": 52.375,
+    "wschod": 17.05,
+    "polnoc": 52.43
+   }
+  },
+  {
+   "id": "wroclaw-olimpijski-lekki",
+   "region": "wroclaw-olimpijski",
+   "nazwa": "Wrocław · Stadion Olimpijski",
+   "rozmiar": "lekki",
+   "opis": "Lekki: główne drogi, woda i zieleń",
+   "plik": "wroclaw-olimpijski-lekki.pmtiles",
+   "bajty": 581764,
+   "sha256": "ffbcb7d8380846c666f13f25285d17eaed6ef2cbd46abc63ce96b09f4b5d6330",
+   "kafli": 9,
+   "zoom": {
+    "od": 10,
+    "do": 12
+   },
+   "poziomy": {
+    "10": {
+     "kafli": 1,
+     "bajty": 117077
+    },
+    "11": {
+     "kafli": 2,
+     "bajty": 154479
+    },
+    "12": {
+     "kafli": 6,
+     "bajty": 308696
+    }
+   },
+   "ramka": {
+    "zachod": 17.04,
+    "poludnie": 51.085,
+    "wschod": 17.16,
+    "polnoc": 51.145
+   }
+  },
+  {
+   "id": "wroclaw-olimpijski-pelny",
+   "region": "wroclaw-olimpijski",
+   "nazwa": "Wrocław · Stadion Olimpijski",
+   "rozmiar": "pelny",
+   "opis": "Pełny: ulice, ścieżki, budynki i nazwy",
+   "plik": "wroclaw-olimpijski-pelny.pmtiles",
+   "bajty": 4027971,
+   "sha256": "337e02a4810d40a0e3174140f231b0b8097f570b57af20323c0dc2714d2a1d6f",
+   "kafli": 51,
+   "zoom": {
+    "od": 10,
+    "do": 14
+   },
+   "poziomy": {
+    "10": {
+     "kafli": 1,
+     "bajty": 117077
+    },
+    "11": {
+     "kafli": 2,
+     "bajty": 154479
+    },
+    "12": {
+     "kafli": 6,
+     "bajty": 308696
+    },
+    "13": {
+     "kafli": 12,
+     "bajty": 554333
+    },
+    "14": {
+     "kafli": 30,
+     "bajty": 2891708
+    }
+   },
+   "ramka": {
+    "zachod": 17.04,
+    "poludnie": 51.085,
+    "wschod": 17.16,
+    "polnoc": 51.145
+   }
+  }
+ ]
+}

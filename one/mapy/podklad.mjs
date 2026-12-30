@@ -69,6 +69,8 @@ let ulotna=false
 export const zgodaUlotna={czy:()=>ulotna,zapisz:v=>{ulotna=!!v}}
 
 let ladowanie=null
+// Wspólne wczytanie biblioteki: mapy offline dopinają do niej swój protokół przed pierwszą mapą.
+export const bibliotekaMap=b=>wczytaj(b)
 const wczytaj=b=>ladowanie??=new Promise((gotowe,blad)=>{
   el(document.head,'link','',{rel:'stylesheet',href:b.arkusz})
   const s=el(document.head,'script','',{src:b.skrypt})
@@ -111,6 +113,8 @@ export async function tloOnline(pojemnik,{biblioteka,dostawca:d,wybor,jasny,naGo
 
 // Przełącznik stylu z oknem zgody. Tryb prywatny jest domyślny i nie ładuje biblioteki ani niczego od dostawcy.
 // Wybrany styl wraca po powrocie do treningu (pamiec), ale tylko dopóki trwa zgoda.
+// Podkład z urządzenia nie ma dostawcy, który cokolwiek widzi, więc opis jest inny niż dla mapy online.
+const opisPodkladu=(d,wybor)=>d.offline?d.nazwa+', styl '+STYLE[wariantStylu(wybor,true)].nazwa+'. Z pamięci urządzenia, bez połączeń zewnętrznych.':'Podkład: '+d.nazwa+', styl '+STYLE[wariantStylu(wybor,true)].nazwa+'. Dostawca widzi Twój adres IP i oglądaną okolicę; trasy nie dostaje.'
 export function sterowaniePodkladem(mapa,{biblioteka,dostawca,zgoda=zgodaUlotna,tryb,pamiec=null,naZmiane}){
   const rama=mapa.rama,grupa=el(rama,'div','',{class:'mapa-tryb',role:'group','aria-label':'Styl mapy'}),guziki=new Map
   for(const [id,napis,opis] of WARIANTY){const b=el(grupa,'button',napis,{type:'button','aria-pressed':'false',title:opis});guziki.set(id,b);b.onclick=()=>id==='prywatna'?(zgoda.zapisz(false),prywatna()):online(id)}
@@ -126,18 +130,18 @@ export function sterowaniePodkladem(mapa,{biblioteka,dostawca,zgoda=zgodaUlotna,
   }
   async function online(wybor='night'){
     if(zajety)return
-    if(tlo){tlo.wybierz(wybor);teraz=wybor;mapa.ustaw({});opisz('Podkład: '+d.nazwa+', styl '+STYLE[wariantStylu(wybor,true)].nazwa+'. Dostawca widzi Twój adres IP i oglądaną okolicę; trasy nie dostaje.');return}
+    if(tlo){tlo.wybierz(wybor);teraz=wybor;mapa.ustaw({});opisz(opisPodkladu(d,wybor));return}
     zajety=true
     try{
       d??=typeof dostawca==='string'?await (await fetch(dostawca)).json():dostawca
       if(!zgoda.czy()&&!await zapytaj(d)){opisz(PRYWATNA);return}
       zgoda.zapisz(true)
-      stan.textContent='Łączę z '+d.nazwa+'…'
+      stan.textContent=d.offline?'Otwieram mapę z urządzenia…':'Łączę z '+d.nazwa+'…'
       if(!podpis.children.length)for(const [i,x] of d.podpis.entries()){if(i)podpis.append(' · ');el(podpis,'a',x.tekst,{href:x.adres,target:'_blank',rel:'noopener noreferrer'})}
       tlo=await tloOnline(mapa.tlo,{biblioteka,dostawca:d,wybor,jasny:mapa.stan().motywJasny,naGotowe:()=>mapa.ustaw({}),naBlad:prywatna})
       teraz=wybor
       mapa.ustaw({tlo})
-      opisz('Podkład: '+d.nazwa+', styl '+STYLE[wariantStylu(wybor,true)].nazwa+'. Dostawca widzi Twój adres IP i oglądaną okolicę; trasy nie dostaje.')
+      opisz(opisPodkladu(d,wybor))
     }catch(e){prywatna(e.message||'Nie udało się włączyć podkładu.')}
     finally{zajety=false}
   }

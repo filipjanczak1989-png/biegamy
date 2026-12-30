@@ -347,13 +347,16 @@ test('poza podkładem moduł nie łączy się z siecią i niczego nie zapisuje; 
   assert.ok(pliki.length>=10)
   for(const f of pliki){
     const kod=readFileSync(TU+f,'utf8')
-    if(!f.startsWith('demo/')&&!f.startsWith('odbior/'))assert.doesNotMatch(kod,f==='podklad.mjs'?/XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.geolocation|sendBeacon/:/\bfetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.geolocation|sendBeacon/,f)
+    // offline.mjs pobiera region z własnego serwera aplikacji pod adresem podanym przez wywołującego i trzyma go w OPFS; reszta zakazów go obowiązuje,
+    // a pętla niżej pilnuje, że nie wymienia żadnego hosta.
+    if(!/(^|\/)(demo|odbior)\//.test(f))assert.doesNotMatch(kod,f==='podklad.mjs'||f==='offline.mjs'?/XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.geolocation|sendBeacon/:/\bfetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|document\.cookie|navigator\.geolocation|sendBeacon/,f)
     for(const [,host] of kod.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))assert.ok(['www.topografix.com','www.w3.org','127.0.0.1'].includes(host),f+' wymienia '+host)
     assert.doesNotMatch(kod,/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/,f)
   }
   // Silniki liczące nie dotykają ekranu.
   for(const f of ['zrodla.mjs','analiza.mjs','geometria.mjs','prywatnosc.mjs','kontrakty.mjs'])assert.doesNotMatch(readFileSync(TU+f,'utf8'),/document\.|window\.|canvas/,f)
   assert.ok(readFileSync(TU+'demo/index.html','utf8').includes('<link rel="stylesheet" href="/design3/one.css">'))
+  assert.doesNotMatch(readFileSync(TU+'offline.mjs','utf8'),/https?:\/\//)
 })
 test('serwer demonstratora: tylko odczyt, ścisła polityka treści, nic poza katalogiem',async()=>{
   const s=serwer()

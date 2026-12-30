@@ -1,0 +1,280 @@
+{
+ "kiedy": "2026-12-30",
+ "srodowisko": "Chromium bez ekranu, grafika programowa (SwiftShader), MapLibre GL 5.24.0, PMTiles 4.5.0; telefon to emulacja ekranu 360 × 800",
+ "razem": 24,
+ "dobre": 24,
+ "wyniki": [
+  {
+   "nazwa": "świeże urządzenie: żadnego regionu, widać samą trasę, Replay i kartę bez podkładu",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "budżet 2 MB: region 4,9 MB odmówiony przed pobraniem",
+   "ok": true,
+   "szczegol": "Region ma 4,9 MB, a w budżecie map zostało 2,0 MB. Usuń inny region albo zwiększ budżet."
+  },
+  {
+   "nazwa": "region lekki (0,5 MB) mieści się w budżecie 2 MB i przechodzi kontrolę sumy",
+   "ok": true,
+   "szczegol": "Region „Poznań · Jezioro Maltańskie” (lekki) jest na urządzeniu: 550 kB, suma kontrolna zgodna."
+  },
+  {
+   "nazwa": "region lekki: mapa rysuje się z poziomów 10–12 (kafle nadciągnięte)",
+   "ok": true,
+   "szczegol": "kamera 13.5"
+  },
+  {
+   "nazwa": "budżet 8 MB: region pełny pobrany, licznik zajętości zgadza się z plikami",
+   "ok": true,
+   "szczegol": "Zajęte 5,4 MB z 8,0 MB"
+  },
+  {
+   "nazwa": "BiegaMy Night z archiwum na urządzeniu",
+   "ok": true,
+   "szczegol": "BiegaMy Night, 2 kafli"
+  },
+  {
+   "nazwa": "BiegaMy Day z archiwum na urządzeniu",
+   "ok": true,
+   "szczegol": "BiegaMy Day, 2 kafli"
+  },
+  {
+   "nazwa": "BiegaMy Minimal z archiwum na urządzeniu",
+   "ok": true,
+   "szczegol": "BiegaMy Minimal ciemny, 4 kafli"
+  },
+  {
+   "nazwa": "podpis praw na mapie: OpenMapTiles i OpenStreetMap",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "karta treningowa dostaje podkład z urządzenia",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "Replay gra obok mapy offline",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "mapa, karta i Replay nie wysłały żadnego żądania o kafle ani czcionki",
+   "ok": true,
+   "szczegol": "z urządzenia: 4 kafli, 10 odczytów czcionek; żądań w tym czasie: 0"
+  },
+  {
+   "nazwa": "urwane pobieranie: region oznaczony jako niekompletny i nieużywany",
+   "ok": true,
+   "szczegol": "Pobieranie zostało przerwane (1,9 MB z 3,8 MB)."
+  },
+  {
+   "nazwa": "okolica bez gotowego regionu: prywatny ślad bez podkładu, z liczbami i Replay",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "ponowne pobranie naprawia niekompletny region",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "uszkodzony plik: kontrola sumy to wykrywa, a mapa przechodzi na sprawny region lekki",
+   "ok": true,
+   "szczegol": "Region „Poznań · Jezioro Maltańskie”: Suma kontrolna nie zgadza się z katalogiem. Usuń region i pobierz go ponownie."
+  },
+  {
+   "nazwa": "usunięcie regionów zwalnia miejsce i zostawia samą trasę",
+   "ok": true,
+   "szczegol": "Usunięto region „Poznań · Jezioro Maltańskie” (lekki). Zwolniono 550 kB."
+  },
+  {
+   "nazwa": "przebieg 1 bez błędów w konsoli i bez połączeń poza własny serwer",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "po restarcie bez serwera i bez sieci regiony są na urządzeniu",
+   "ok": true,
+   "szczegol": "serwer wyłączony: true"
+  },
+  {
+   "nazwa": "po restarcie wraca ostatnia okolica i styl, a mapa rysuje się z urządzenia",
+   "ok": true,
+   "szczegol": "BiegaMy Night, 2 kafli z urządzenia"
+  },
+  {
+   "nazwa": "bez sieci: Day, Minimal i karta z podkładem działają",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "bez sieci: żadne żądanie nie wyszło poza pliki aplikacji",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "„Usuń wszystkie mapy” czyści magazyn do zera i zostawia prywatny ślad",
+   "ok": true,
+   "szczegol": "szacunek przeglądarki po usunięciu: 0 MB"
+  },
+  {
+   "nazwa": "telefon 360 px: bez przewijania w poziomie, przyciski od 44 px, mapa offline działa",
+   "ok": true,
+   "szczegol": "{\"poziomo\":false,\"male\":0}"
+  }
+ ],
+ "pomiary": {
+  "pamiec": [
+   {
+    "etap": "sama trasa, bez regionu",
+    "stertaJsMB": 6.81,
+    "stertaPrzedOdsmiecaniemMB": 17.73,
+    "procesyMB": 539
+   },
+   {
+    "etap": "po pobraniu regionu lekkiego (0,5 MB), mapa prywatna",
+    "stertaJsMB": 7.78,
+    "stertaPrzedOdsmiecaniemMB": 19.33,
+    "procesyMB": 670
+   },
+   {
+    "etap": "Night z regionu lekkiego",
+    "stertaJsMB": 11.1,
+    "stertaPrzedOdsmiecaniemMB": 13.15,
+    "procesyMB": 761
+   },
+   {
+    "etap": "po Night, Day i Minimal z regionu pełnego (4,9 MB)",
+    "stertaJsMB": 14.64,
+    "stertaPrzedOdsmiecaniemMB": 17.92,
+    "procesyMB": 886
+   },
+   {
+    "etap": "po zbudowaniu karty z podkładem",
+    "stertaJsMB": 14.74,
+    "stertaPrzedOdsmiecaniemMB": 15.92,
+    "procesyMB": 884
+   },
+   {
+    "etap": "po usunięciu regionów Poznania, sama trasa",
+    "stertaJsMB": 32.43,
+    "stertaPrzedOdsmiecaniemMB": 41,
+    "procesyMB": 1319
+   },
+   {
+    "etap": "po restarcie bez sieci: Night, Day, Minimal i karta",
+    "stertaJsMB": 12.45,
+    "stertaPrzedOdsmiecaniemMB": 36.3,
+    "procesyMB": 752
+   }
+  ],
+  "regiony": [
+   {
+    "id": "poznan-malta-lekki",
+    "MB": 0.54,
+    "kafli": 9,
+    "poziomy": {
+     "10": {
+      "kafli": 1,
+      "kB": 108
+     },
+     "11": {
+      "kafli": 2,
+      "kB": 134
+     },
+     "12": {
+      "kafli": 6,
+      "kB": 306
+     }
+    }
+   },
+   {
+    "id": "poznan-malta-pelny",
+    "MB": 4.89,
+    "kafli": 67,
+    "poziomy": {
+     "10": {
+      "kafli": 1,
+      "kB": 108
+     },
+     "11": {
+      "kafli": 2,
+      "kB": 134
+     },
+     "12": {
+      "kafli": 6,
+      "kB": 306
+     },
+     "13": {
+      "kafli": 16,
+      "kB": 719
+     },
+     "14": {
+      "kafli": 42,
+      "kB": 3742
+     }
+    }
+   },
+   {
+    "id": "wroclaw-olimpijski-lekki",
+    "MB": 0.55,
+    "kafli": 9,
+    "poziomy": {
+     "10": {
+      "kafli": 1,
+      "kB": 114
+     },
+     "11": {
+      "kafli": 2,
+      "kB": 151
+     },
+     "12": {
+      "kafli": 6,
+      "kB": 301
+     }
+    }
+   },
+   {
+    "id": "wroclaw-olimpijski-pelny",
+    "MB": 3.84,
+    "kafli": 51,
+    "poziomy": {
+     "10": {
+      "kafli": 1,
+      "kB": 114
+     },
+     "11": {
+      "kafli": 2,
+      "kB": 151
+     },
+     "12": {
+      "kafli": 6,
+      "kB": 301
+     },
+     "13": {
+      "kafli": 12,
+      "kB": 541
+     },
+     "14": {
+      "kafli": 30,
+      "kB": 2824
+     }
+    }
+   }
+  ],
+  "czcionkiKB": 410,
+  "odczyt": {
+   "kafli": 4,
+   "bajtowPoRozpakowaniuMB": 0.3,
+   "czcionek": 10
+  },
+  "magazyn": {
+   "plikiMB": 8.73,
+   "szacunekPrzegladarkiMB": 9.14
+  },
+  "magazynPoUsunieciuMB": 0,
+  "zrzuty": 12
+ }
+}

@@ -1,0 +1,235 @@
+{
+ "kiedy": "2026-12-30",
+ "srodowisko": "Chromium bez ekranu, grafika programowa (SwiftShader); telefon to emulacja ekranu 360 × 800 i procesor spowolniony 6 razy",
+ "razem": 34,
+ "dobre": 34,
+ "wyniki": [
+  {
+   "nazwa": "strona wstaje bez błędów i bez połączeń poza własny serwer",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "sześć szlaków World do wyboru",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "przed startem film stoi na początku trasy",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "odliczanie 3-2-1 przed ruszeniem",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "po odliczaniu sesja biegnie z pomiaru",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "film trzyma dystans biegacza przy 10 km/h (uchyb do 1 m)",
+   "ok": true,
+   "szczegol": "średnio 0.04 m, najwięcej 0.08 m"
+  },
+  {
+   "nazwa": "przyspieszenie do 16 km/h przyspiesza film i nie gubi dystansu",
+   "ok": true,
+   "szczegol": "tempo odtwarzania 0.81 → 1.37, uchyb do 0.11 m"
+  },
+  {
+   "nazwa": "zwolnienie do 6 km/h zwalnia film",
+   "ok": true,
+   "szczegol": "tempo odtwarzania 0.46, uchyb do 0.15 m"
+  },
+  {
+   "nazwa": "pauza zatrzymuje dystans i film, czas pauzy rośnie osobno",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "wznowienie rusza dalej z tego samego miejsca, bez utraty pomiaru",
+   "ok": true,
+   "szczegol": "+7.1 m"
+  },
+  {
+   "nazwa": "utrata pomiaru: film płynie ostatnim tempem, metry idą jako symulowane",
+   "ok": true,
+   "szczegol": "symulowane 6.4 m"
+  },
+  {
+   "nazwa": "po 10 s bez pomiaru film staje i dystans nie rośnie",
+   "ok": true,
+   "szczegol": "symulowane 22.6 m"
+  },
+  {
+   "nazwa": "odzyskanie pomiaru: bieg z pomiaru, bez nadrabiania dystansu",
+   "ok": true,
+   "szczegol": "+6.9 m w 2,5 s"
+  },
+  {
+   "nazwa": "klawiatura: strzałka zmienia prędkość, spacja pauzuje",
+   "ok": true,
+   "szczegol": "10,5 km/h · 5:43/km"
+  },
+  {
+   "nazwa": "podsumowanie rozdziela kilometry realne i symulowane",
+   "ok": true,
+   "szczegol": "{\"razem\":105.5,\"realne\":82.9,\"symulowane\":22.6,\"udzialRealnych\":78.6,\"okrazenia\":0.26}"
+  },
+  {
+   "nazwa": "podsumowanie rozdziela czas całkowity, ruch, pauzy i czas bez pomiaru",
+   "ok": true,
+   "szczegol": "{\"calkowity\":42.7,\"ruch\":36.9,\"pauzy\":2.2,\"postoj\":3.6,\"bezPomiaru\":11.6}"
+  },
+  {
+   "nazwa": "zdarzenia sesji są w podsumowaniu w kolejności",
+   "ok": true,
+   "szczegol": "start, pauza, wznowienie, utrata pomiaru, film wstrzymany, pomiar odzyskany, pauza, wznowienie, koniec"
+  },
+  {
+   "nazwa": "Replay odtwarza zapis ośmiokrotnie szybciej",
+   "ok": true,
+   "szczegol": "po 1,5 s chwila 12.1 s"
+  },
+  {
+   "nazwa": "Replay: klatka filmu zgadza się z dystansem zapisu w wybranej chwili",
+   "ok": true,
+   "szczegol": "pasek 56.4 m, licznik 0,06 km"
+  },
+  {
+   "nazwa": "oś Replay ma pasma pomiaru, symulacji i pauzy z legendą słowną",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "sesja A bez błędów w konsoli i bez obcych połączeń",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "plan pokazuje czas całości jako przedział i osobno czas przerw",
+   "ok": true,
+   "szczegol": "4 kroków. Czas całego treningu: 0:33–0:35 (zależy od tempa odcinków na dystans). W tym przerwy: 0:05."
+  },
+  {
+   "nazwa": "krok 1: rozbieg z widełkami tempa i oceną",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "prowadzący laboratoryjny ma miejsce na ekranie i mówi jednym zdaniem",
+   "ok": true,
+   "szczegol": "Prowadzący A: Biegniemy razem."
+  },
+  {
+   "nazwa": "krok 2: odcinek na dystans, licznik pokazuje metry do końca",
+   "ok": true,
+   "szczegol": "{\"metry\":48.19424932881211}"
+  },
+  {
+   "nazwa": "krok 3: przerwa na czas, film stoi razem z biegaczem",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "trening kończy się sam po ostatnim kroku, cztery kroki wykonane",
+   "ok": true,
+   "szczegol": "Rozbieg 6 s 16.7 m; Odcinek 60 m 14.8 s 60 m; Przerwa 5 s 0.9 m; Odcinek 8 s 8 s 32.6 m"
+  },
+  {
+   "nazwa": "kroki mają własny czas i dystans: odcinek 60 m, przerwa 5 s, odcinek 8 s",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "sesja B bez błędów w konsoli",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "każdy z sześciu szlaków ma działające nagranie od 0 m",
+   "ok": true,
+   "szczegol": "polska:0 iten:0 gory:0 morze:0 miasto:0 stadion:0"
+  },
+  {
+   "nazwa": "komputer: sesja 22 km/h bez błędów",
+   "ok": true,
+   "szczegol": ""
+  },
+  {
+   "nazwa": "telefon 360 px: bez przewijania w poziomie, scena na pierwszym ekranie, przyciski od 44 px",
+   "ok": true,
+   "szczegol": "{\"poziomo\":false,\"scena\":true,\"male\":0}"
+  },
+  {
+   "nazwa": "szew pętli: po 400 m film wraca na początek i dalej trzyma dystans",
+   "ok": true,
+   "szczegol": "okrążenie 2, uchyb w ostatnich 5 s do 0.34 m"
+  },
+  {
+   "nazwa": "telefon-x6: sesja 22 km/h bez błędów",
+   "ok": true,
+   "szczegol": ""
+  }
+ ],
+ "pomiary": {
+  "synchronizacja10": {
+   "sredni": 0.04,
+   "maks": 0.08,
+   "probek": 12
+  },
+  "synchronizacja16": {
+   "sredni": 0.03,
+   "maks": 0.11
+  },
+  "nagranie": {
+   "plik": "nagranie-sesji.webm",
+   "bajty": 4422749
+  },
+  "komputer": {
+   "sekund": 20,
+   "predkoscKmh": 22,
+   "tempoOdtwarzania": 1.8,
+   "klatekNaSekunde": 60.6,
+   "dlugichKlatekProcent": 0,
+   "najdluzszaKlatkaMs": 17,
+   "klatekFilmu": 1021,
+   "zgubionychKlatekFilmu": 11,
+   "uchybSredniM": 0.11,
+   "uchybMaksM": 0.2,
+   "odczytowPaska": 40,
+   "dystansM": 132.7,
+   "okrazenie": 1,
+   "stertaMB": 2.4,
+   "przyrostStertyMB": 0.2
+  },
+  "telefon-x6": {
+   "sekund": 72,
+   "predkoscKmh": 22,
+   "tempoOdtwarzania": 2.18,
+   "klatekNaSekunde": 37.6,
+   "dlugichKlatekProcent": 11.6,
+   "najdluzszaKlatkaMs": 100,
+   "klatekFilmu": 3738,
+   "zgubionychKlatekFilmu": 31,
+   "uchybSredniM": 0.21,
+   "uchybMaksM": 0.74,
+   "odczytowPaska": 144,
+   "dystansM": 473.7,
+   "okrazenie": 2,
+   "stertaMB": 2.4,
+   "przyrostStertyMB": 0.1
+  },
+  "zasoby": {
+   "gory.webm": 2262334,
+   "iten.webm": 1601591,
+   "miasto.webm": 1146942,
+   "morze.webm": 1144297,
+   "polska.webm": 1998938,
+   "stadion.webm": 1148969
+  }
+ }
+}

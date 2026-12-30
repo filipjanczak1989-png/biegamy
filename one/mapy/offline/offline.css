@@ -1,0 +1,30 @@
+/* Laboratorium map offline. Barwy i kroje z design3/one.css, mapa z mapa.css. */
+.mo-glowa{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;font:14px Arial,sans-serif}
+.mo-glowa strong{font:800 18px var(--ds-font,Arial),Arial,sans-serif;letter-spacing:.08em}
+.mo{max-width:1120px;margin:0 auto;padding:0 16px 40px;font:15px/1.4 Arial,sans-serif}
+.mo h2{font:800 20px var(--ds-font,Arial),Arial,sans-serif;margin:24px 0 10px}
+.mo-rzad{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.mo label{font:600 14px Arial,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mo select{min-height:40px;font:15px Arial,sans-serif;max-width:100%}
+.mo button{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ds-ink) 30%,transparent);background:color-mix(in srgb,var(--ds-ink) 8%,transparent);color:inherit;font:700 13px Arial,sans-serif;cursor:pointer}
+.mo button:disabled{opacity:.4;cursor:default}
+.mo button:focus-visible,.mo select:focus-visible{outline:3px solid var(--ds-cool,#94dae5);outline-offset:2px}
+.mo-uwaga{margin:0 0 12px;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ds-cool,#94dae5) 12%,transparent);max-width:95ch}
+.mo-miara{height:12px;border-radius:99px;background:color-mix(in srgb,var(--ds-ink) 12%,transparent);overflow:hidden;margin:0 0 6px;max-width:520px}
+.mo-miara i{display:block;height:100%;background:var(--ds-mark,#ff7138);border-radius:99px}
+.mo-regiony{display:grid;gap:10px;margin:0 0 12px;padding:0;list-style:none}
+.mo-region{border:1px solid color-mix(in srgb,var(--ds-ink) 18%,transparent);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.mo-region header{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline}
+.mo-region header b{font:700 16px Arial,sans-serif}
+.mo-region header span{font-size:13px;opacity:.85;font-variant-numeric:tabular-nums}
+.mo-stan{font:700 12px Arial,sans-serif;padding:2px 8px;border-radius:99px;border:1px solid currentColor;margin-left:auto;white-space:nowrap}
+.mo-stan[data-stan="dobre"]{color:var(--ds-cool,#94dae5)}
+.mo-stan[data-stan="uszkodzone"],.mo-stan[data-stan="niekompletne"]{color:var(--ds-mark,#ff7138)}
+.mo-stan[data-stan="brak"]{opacity:.6}
+.mo-region p{margin:0;font-size:13px;opacity:.9}
+.mo-dwa{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.mo-karta canvas{width:100%;max-width:420px;height:auto;border-radius:14px;display:block}
+.mo-tabela{overflow-x:auto;margin:0 0 14px;border:1px solid color-mix(in srgb,var(--ds-ink) 14%,transparent);border-radius:12px}
+.mo-tabela table{border-collapse:collapse;width:100%;font:14px Arial,sans-serif;font-variant-numeric:tabular-nums}
+.mo-tabela th,.mo-tabela td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid color-mix(in srgb,var(--ds-ink) 10%,transparent)}
+.mo-tabela th:first-child,.mo-tabela td:first-child{text-align:left}

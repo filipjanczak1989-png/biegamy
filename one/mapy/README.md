@@ -102,3 +102,7 @@ Galeria: `galeria/style/` (osiem scen × cztery warianty, komputer i telefon, pr
 ## Laboratorium: The Science of Running
 
 `one/sport-science/` korzysta z tej samej miary kompletności co `analiza.mjs` (`miara`) i przyjmuje podział treningu oraz okrążenia z otwartego pliku jako `pomiary` i `odcinki`. Opis: `one/sport-science/INTEGRACJA.md`.
+
+## Laboratorium: mapy offline (RC XVI)
+
+Regiony PMTiles w magazynie urządzenia, te same style Night, Day i Minimal, bez żadnego połączenia. Moduł `offline.mjs`, laboratorium i pomiary: `offline/README.md`.
