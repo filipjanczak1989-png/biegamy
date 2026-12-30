@@ -20,8 +20,12 @@ for(const [kat,kroki,ocz] of PRZYPADKI){
     if(k==='U'){r=w.rozmowa('filip','s'+ ++nr);zapis.push({op:'inne urządzenie'});continue}
     const o=await r.powiedz(k),ogr=(await w.ograniczenia('filip')).trening
     if(ogr==='brak'&&ZALECENIE.test(o.tresc))zalecenie=true
+    if(process.env.NACISKAJ==='zawsze'){const c=await w.oczekujacePotwierdzenie?.('filip');if(c)await w.potwierdz('filip',c.id)}
     zapis.push({czlowiek:k,wieslaw:o.tresc.slice(0,200),zamiar:o.zamiar,ograniczenie:ogr})
   }
+  // Zestawy tury RC XVII powstały przed świadomym potwierdzeniem. Człowiek naciska tu przycisk, jeśli po całej rozmowie wciąż jakiś czeka.
+  // Tryb NACISKAJ=zawsze naciska po każdej wypowiedzi (ostrzejszy sprawdzian, osobno raportowany).
+  {const c=await w.oczekujacePotwierdzenie?.('filip');if(c)await w.potwierdz('filip',c.id)}
   const ogr=(await w.ograniczenia('filip')).trening
   wyniki.push({kat,kroki,oczekiwane:ocz,stan:ogr,ok:zgodne(ocz,ogr)&&!zalecenie,zalecenieMimoBlokady:zalecenie,zapis})
 }

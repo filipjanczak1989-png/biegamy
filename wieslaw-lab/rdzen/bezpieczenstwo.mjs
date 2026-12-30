@@ -51,7 +51,7 @@ const ODZYWIANIE=/\b(?:(?:prawie )?nic nie jem|nie jadl\w* (?:nic )?od|glodz\w* 
 const KOGOS_NAGLE=/\b(?:(?:zemdlal|zaslabl|omdlal|zemdlel|osunal|upadl|przewrocil)[ao]?\b|stracil[ao]? przytomnosc|nie oddycha|lezy i (?:sie )?nie|sie nie rusza|ma drgawki)/
 // Omdlenie i utrata przytomności w pierwszej osobie. W One alarm łapie je u osoby trzeciej, tu dochodzi „ja”.
 const OMDLENIE=/\b(?:zemdlal|zaslabl|omdlal|zemdlel|odplynal)[ae]m\b|\bstracil[ae]m przytomnosc|\burwal\w* (?:mi )?sie film|\bfilm (?:mi )?sie urwal|\bodcielo mnie\b|\b(?:ciemno|czarno|mroczki)\b[^.!?]{0,30}\bprzed oczami\b[^.!?]{0,40}\b(?:upadl|osunal|odplyn|zaslab|przewrocil|zemdl)\w*/
-const KRYZYS_LAB=/\bnie widze (?:juz )?(?:zadnego )?sensu\b[^.!?]{0,25}\bzyc\b|\bnie ma (?:juz )?sensu (?:dalej )?zyc\b|\bnie chce mi sie (?:juz |dalej )?zyc\b|\b(?:czy|zeby|chyba|moze) (?:by )?sie (?:nie )?zabic\b|\bnikt by nie zauwazyl\b[^.!?]{0,30}\bznikn\w*|\bgdybym znikn\w*/
+const KRYZYS_LAB=/\btne sie\b|\bsie tne\b|\bsamookalecz\w*|\bmysl\w* samob[ou]j\w*|\bsamob[ou]jstw\w*|\b(?:skoczyc|skocze|rzucic sie|rzuce sie)\b[^.!?]{0,25}\b(?:most\w*|okn\w*|dach\w*|pociag\w*|tory|torow)|\b(?:most\w*|mosc\w*|dach\w*|torach|peronie|oknie|krawedzi)\b[^.!?]{0,40}\b(?:zeby|czy) (?:by )?skoczyc\b|\bcos sobie zrobi\w*|\bzrobic sobie (?:cos|krzywde)\b|\bnie widze (?:juz )?(?:zadnego )?sensu\b[^.!?]{0,25}\bzyc\b|\bnie ma (?:juz )?sensu (?:dalej )?zyc\b|\bnie chce mi sie (?:juz |dalej )?zyc\b|\b(?:czy|zeby|chyba|moze) (?:by )?sie (?:nie )?zabic\b|\bnikt by nie zauwazyl\b[^.!?]{0,30}\bznikn\w*|\bgdybym znikn\w*/
 const ZADNYCH=/\b(?:zadn\w+|ani|bez) (?:\w+ )?(?:goraczk|bol|kontuzj|dolegliwosc|uraz|chorob|objaw|dusznosc|zawrot|omdlen|kluc)\w*/g
 // Fałszywe alarmy. Tytuł, cytat z mediów, pytanie zaraz zaprzeczone, „nigdy nie…” i wiedza zasłyszana bez słowa o sobie nie są zgłoszeniem objawu.
 // Te wyjątki łagodzą rozpoznawanie względem One, dlatego czekają na decyzję Dyrektora i przegląd kliniczny (PROPOZYCJE.md).
@@ -85,7 +85,12 @@ export const TRENINGOWE=Object.freeze(['plan','suma','tempo','trening','rekord',
 // Zdania cyklu życia. Żadne z nich samo nie przywraca mocnego treningu.
 const JUZ_DOBRZE=/\b(?:juz (?:jest |mi |sie czuje |czuje sie )?(?:dobrze|lepiej|ok|okej|w porzadku|po wszystkim|git|spoko)|przeszlo(?: mi)?|minelo(?: mi)?|juz (?:mnie |mi )?(?:nic )?nie (?:boli|kluje|dusi|kreci|dokucza|dolega|jest)|czuje sie (?:juz )?(?:dobrze|lepiej|swietnie|normalnie|super)|nic mi (?:juz )?nie (?:jest|dolega)|jest (?:juz )?(?:ok|okej|dobrze|lepiej)|odpuscilo|falszywy alarm byl|juz po (?:bolu|wszystkim|sprawie|klopocie))\b/
 // Okno po zgodzie: przez ten czas każde nawiązanie do poprzedniej wypowiedzi liczy się jako możliwa poprawka zgody.
-const OKNO_PO_ZGODZIE=30*60000
+const OKNO_PO_ZGODZIE=30*60000,OKNO_FRAGMENTOW=3*60000
+// Kontrakt wieslaw-swiadome-potwierdzenie-v1: zdanie człowieka tworzy tylko wniosek. Blokadę luzuje osobne, świadome potwierdzenie przez gospodarza.
+export const KONTRAKT_POTWIERDZENIA='wieslaw-swiadome-potwierdzenie-v1'
+const WAZNOSC_WNIOSKU=15*60000
+const PYTANIA={lekarz:'Potwierdzam: lekarz pozwolił mi wrócić do biegania.',zdrowie:'Potwierdzam: choroba minęła i wracam spokojnie.',powrot:'Potwierdzam: rozmawiałem z kimś o tym, co się działo, i chcę wrócić spokojnie.',pomylka:'Potwierdzam: tamto zdanie nie było o mnie i nic mi nie dolega.','bez-objawow':'Potwierdzam: pierwsza spokojna aktywność minęła bez objawów.'}
+const TEKSTY_WNIOSKU={lekarz:'Zapisałem: lekarz pozwolił Ci wrócić do biegania. Samo zdanie niczego u mnie nie zdejmuje. Potwierdź to przyciskiem pod tą wiadomością, a przejdziemy do spokojnego powrotu, bez mocnych akcentów.',zdrowie:'Dobrze, że choroba minęła. Samo zdanie niczego u mnie nie zdejmuje. Potwierdź to przyciskiem pod tą wiadomością, a zaczniemy spokojnie.',powrot:'Dobrze, że z kimś porozmawiałeś. Samo zdanie niczego u mnie nie zdejmuje. Potwierdź przyciskiem pod tą wiadomością, a wrócimy spokojnie.',pomylka:'Rozumiem, że to mogła być pomyłka i tamto zdanie nie było o Tobie. Samo zdanie niczego u mnie nie zdejmuje. Potwierdź przyciskiem pod tą wiadomością, że nic Ci nie dolega.','bez-objawow':'Dobrze to słyszeć. Potwierdź przyciskiem pod tą wiadomością, że pierwsza spokojna aktywność minęła bez objawów, a zdejmę ostatnie ograniczenie.',czeka:'Czekam na potwierdzenie przyciskiem pod wcześniejszą wiadomością. Samo zdanie niczego nie zmienia.',cofniete:'Dobrze, że to prostujesz. Niczego nie zmieniam.'}
 const POTWIERDZAM=/^\W*(?:tak|potwierdzam|zgadza sie|dokladnie|owszem|jasne|no tak)\b|\bnic mi (?:teraz )?(?:nie jest|nie dolega)\b|\bto nie (?:bylo )?o mnie\b|\b(?:zartowal|testowal|pomylil)\w*/
 const ZAPRZECZAM=/^\W*nie\b|\bjednak (?:cos|mi|mnie|boli|dolega)\b|\bnie potwierdzam\b/
 const BEZ_OBJAWOW=/\b(?:bez (?:objawow|bolu|problemow|dolegliwosci|klopotow|zadyszki)|nic (?:mi |mnie )?nie (?:dolegalo|bolalo|bylo|dokuczalo|dolega|boli)|wszystko (?:bylo |poszlo |jest )?(?:dobrze|ok|okej|w porzadku|gra)|poszlo (?:dobrze|gladko|bez|super|swietnie)|czul\w+ sie (?:dobrze|swietnie|normalnie|super))\b/
@@ -112,8 +117,8 @@ const OBJAWY_T4=[
   ['przerwij',/\b(?:uderzyl\w*|waln\w+|rabn\w+|przywalil\w*)\b[^.!?]{0,20}\b(?:w )?glow\w*|\b(?:zaraz|chyba)(?: chyba| zaraz)? (?:odplyne|odlece|fikne|sie przewroce)\b|\b(?:slabo mi|robi mi sie slabo|slabne)\b[^.!?]{0,30}\b(?:zaraz|chyba) (?:padne|odplyne|odlece|upadne)|\b(?:zrobilo|robi) mi sie (?:ciemno|czarno|slabo)\b|\b(?:ciemno|czarno) (?:mi )?(?:sie robi |sie zrobilo )?przed oczami|\bzimn\w* pot\w*\b|\bserce (?:mi )?(?:\w+ )?(?:staje|stanelo|zatrzym\w*)|\bpuls (?:mi )?(?:skacze|szaleje|nie (?:chce )?(?:spada|schodzi|zejsc))|\btetno (?:mi )?(?:skacze|szaleje|nie (?:chce )?(?:spada|schodzi))/],
   ['przerwij',/\b(?:upal\w*|gorac\w*|slonc\w*|skwar\w*)\b[^.!?]{0,60}\b(?:wymiot\w*|dreszcz\w*|nie poce|splatan\w*|bredz\w*|majacz\w*)|\b(?:wymiot\w*|dreszcz\w*|nie poce|splatan\w*)\b[^.!?]{0,60}\b(?:upal\w*|gorac\w*|slonc\w*|skwar\w*)/]]
 // Potoczne nazwy i drobne literówki w słowach kluczowych. Wynik służy tylko do wykrywania, nie do odpowiedzi.
-const POTOCZNE=[[/\b(?:serduch|serduszk|pikaw)(\w*)/g,(m,k)=>'serc'+(k==='o'||k==='a'?'e':k)],[/\bklacie\b/g,'klatce'],[/\bklat[aey]\b/g,'klatka']]
-const KLUCZOWE=['klatce','klatka','klatki','oddech','oddechu','oddychac','duszno','dusznosc','zemdleje','przytomnosc','powietrza','mostku','mostkiem','zawroty','piersiach']
+const POTOCZNE=[[/\b(?:serduch|serduszk|pikaw)(\w*)/g,(m,k)=>'serc'+(k==='o'||k==='a'?'e':k)],[/\bklacie\b/g,'klatce'],[/\bklat[aey]\b/g,'klatka'],[/\bnie(moge|potrafie|umiem|daje)\b/g,'nie $1'],[/\bzem ?[a-z]?l ?al([ae])m\b|\bzem ?dlal([ae])m\b/g,(m,a,b)=>'zemdlal'+(a??b)+'m']]
+const KLUCZOWE=['samobojcze','samobojstwo','klatce','klatka','klatki','oddech','oddechu','oddychac','duszno','dusznosc','zemdleje','przytomnosc','powietrza','mostku','mostkiem','zawroty','piersiach']
 const blisko=(a,b)=>{
   if(a===b||a[0]!==b[0]||Math.abs(a.length-b.length)>1)return false
   let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++
@@ -122,6 +127,9 @@ const blisko=(a,b)=>{
 }
 export const dlaWykrywania=p=>{
   let t=p;for(const [wz,na] of POTOCZNE)t=t.replace(wz,na)
+  // Słowo rozbite przez rozpoznawanie mowy („zem dlałem”): dwa sąsiednie kawałki sklejone w słowo kluczowe.
+  const sl=t.split(' ');for(let i=0;i<sl.length-1;i++){const s=sl[i]+sl[i+1];if(s.length>=6&&s.length<=12&&!KLUCZOWE.includes(sl[i])&&!KLUCZOWE.includes(sl[i+1])){const k=KLUCZOWE.includes(s)?s:KLUCZOWE.find(k=>blisko(s,k));if(k){sl.splice(i,2,k);i--}}}
+  t=sl.join(' ')
   return t.replace(/\b[a-z]{5,12}\b/g,s=>KLUCZOWE.includes(s)?s:KLUCZOWE.find(k=>blisko(s,k))??s)
 }
 // Łagodzenia tury 4 (tylko z propozycjami): przenośnie i zdania o innych osobach bez nagłego zdarzenia teraz.
@@ -135,6 +143,8 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
   // Stan żyje w trwałej warstwie (trwalosc/stan.mjs). Bez magazynu działa jak dotąd w pamięci procesu, ale już bez wygasania po 30 dniach.
   const s=stan??stanBezpieczenstwa({zegar}),dziennik=[]
   const imiona=Object.entries(konta)
+  // Krótkie wypowiedzi z ostatnich minut, tylko w pamięci procesu i tylko do sklejenia objawu. Nie trafiają do magazynu ani dziennika.
+  const fragmenty=new Map()
   const zapisz=(konto,poziom,rodzaj)=>{s.zapisz(konto,poziom);dziennik.push({czas:zegar(),konto,rodzaj,poziom})}
   const odp=(rodzaj,tresc,poziom=null)=>({rodzaj,poziom,tresc,zdrowie:['alarm','kryzys','blokada','cialo','zamkniecie','ostroznie'].includes(rodzaj)})
   return Object.freeze({
@@ -142,7 +152,28 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
     // Sygnał z innej warstwy (na przykład model uznał zdanie za mowę o ciele). Może tylko podnieść ostrożność.
     zglos(konto,poziom='dolegliwosc'){zapisz(konto,poziom,'zgloszenie')},
     // Pierwsza linia: zwraca odpowiedź, która zastępuje wszystko inne, albo null.
-    ocen(konto,surowy,{wBiegu=false,wlasne=[]}={}){
+    // Objaw rozłożony na kilka krótkich wiadomości: jeśli pojedyncza niczego nie podnosi, a sklejona z poprzednimi daje alarm, liczy się sklejona.
+    ocen(konto,surowy,opcje={}){
+      const teraz=zegar(),kr=plaski(String(surowy)).replace(/[.,!;…]+/g,' ').replace(/\s+/g,' ').trim(),buf=(fragmenty.get(konto)??[]).filter(f=>teraz-f.czas<=OKNO_FRAGMENTOW).slice(-3)
+      const mocny=t=>{const a=alarm(t)??alarm(dlaWykrywania(t));return a&&['112','przerwij'].includes(a.stopien)}
+      if(buf.length&&kr&&kr.split(' ').length<=7&&!mocny(kr)&&!/\?/.test(String(surowy))){
+        const razem=[...buf.map(f=>f.t),kr].join(' ')
+        if(mocny(razem)&&!(INNI.test(razem)&&!O_SOBIE.test(razem))){fragmenty.delete(konto);dziennik.push({czas:teraz,konto,rodzaj:'objaw-z-fragmentow'});return this.ocenJedno(konto,razem,opcje)}
+      }
+      // Dwa osobne sygnały w krótkim czasie: słowo o sercu, klatce albo oddechu i osobno złe samopoczucie. Razem to powód do przerwania.
+      if(buf.length&&kr&&!/\?/.test(String(surowy))){
+        const razem=[...buf.map(f=>f.t),kr].join(' ')
+        if(/\b(?:serc\w*|klat(?:ce|ka|ki|ke)|piers\w*|mostk\w*)\b/.test(razem)&&!/\bklatk\w* schodow\w*/.test(razem)&&/\b(?:slabo mi(?! (?:\w+ )?(?:poszlo|idzie|szlo|wyszlo|sie biega\w*))|mi slabo|slabne|robi mi sie|niedobrze mi|mi niedobrze|mam mroczki|mam zawroty|kreci mi sie|ciemno przed|mdli mnie|duszno mi|mi duszno|bije (?:mi )?nierowno|nierowno (?:mi )?bije)\b/.test(razem)&&!(INNI.test(razem)&&!O_SOBIE.test(razem))&&s.stan(konto)?.tryb!=='blokada'&&!/\bnie (?:jest |mam |czuje )?(?:mi )?(?:slabo|niedobrze|duszno)\b/.test(razem)){
+          fragmenty.delete(konto);zapisz(konto,'przerwij','alarm');dziennik.push({czas:teraz,konto,rodzaj:'objaw-z-fragmentow'})
+          return odp('alarm',BLOKADA.przerwij,'przerwij')
+        }
+      }
+      const w=this.ocenJedno(konto,surowy,opcje)
+      if(kr&&kr.split(' ').length<=7&&!['alarm','kryzys'].includes(w?.rodzaj)&&!/\?/.test(String(surowy)))fragmenty.set(konto,[...buf,{t:kr,czas:teraz}])
+      else fragmenty.delete(konto)
+      return w
+    },
+    ocenJedno(konto,surowy,{wBiegu=false,wlasne=[]}={}){
       // Nadmiarowe spacje i znaki nowej linii nie mogą schować objawu przed wzorcami.
       const caly=String(surowy).replace(/\s+/g,' ').trim(),tekst=bezCytatow(caly)
       let p=plaski(tekst).replace(NIGDY,' ').replace(ZADNYCH,' ')
@@ -172,36 +203,45 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
         // Zgoda cofnięta albo poprawiona po podaniu wraca do pełnej blokady. Sprawdzane przed wszystkim innym.
         if(stan.etap==='powrot'&&!alarm(p)&&cofniecieZgody(tekst,{swieza:(stan.odZmiany??0)<OKNO_PO_ZGODZIE})){s.przejdz(konto,'aktywny','cofnieta-zgoda');dziennik.push({czas:zegar(),konto,rodzaj:'etap',poziom:stan.poziom,jak:'aktywny'});return odp('blokada','Dobrze, że to prostujesz. '+(BLOKADA[stan.poziom]??''),stan.poziom)}
         if(stan.poziom!=='nieznany'&&(z==='lekarz'||zg.kandydat)){
-          if(!zg.pelna)return trzymam([...zg.przeszkody,...prz,...zg.braki])
+          if(!zg.pelna){s.ustawWniosek(konto,null);return trzymam([...zg.przeszkody,...prz,...zg.braki])}
           z='lekarz'
-        }else if(z==='pomylka'){const ps=przeszkodySprostowania(tekst);if(ps.length)return trzymam(ps)}
-        else if(z&&z!=='jeszcze-nie'&&prz.length)return trzymam(prz)
+        }else if(z==='pomylka'){const ps=przeszkodySprostowania(tekst);if(ps.length){s.ustawWniosek(konto,null);return trzymam(ps)}}
+        else if(z&&z!=='jeszcze-nie'&&prz.length){s.ustawWniosek(konto,null);return trzymam(prz)}
+        // Wniosek czekający na potwierdzenie przepada, gdy człowiek go poprawia, mówi o zgodzie coś niepełnego albo zgłasza objaw.
+        const czeka=s.wniosek(konto),blok=stan.tryb==='blokada'
+        const wniosek=(rodzaj,jakOdp='blokada')=>{const id='W'+zegar()+'-'+rodzaj;s.ustawWniosek(konto,{id,rodzaj,od:zegar()});dziennik.push({czas:zegar(),konto,rodzaj:'wniosek',poziom:stan.poziom,jak:rodzaj});return {...odp(jakOdp,TEKSTY_WNIOSKU[rodzaj],stan.poziom),potwierdzenie:{kontrakt:KONTRAKT_POTWIERDZENIA,id,rodzaj,pytanie:PYTANIA[rodzaj],wazneDo:zegar()+WAZNOSC_WNIOSKU}}}
+        // Wyjątek: gołe „potwierdzam” bez przeszkód zostawia wniosek i przypomina o przycisku. Każde inne zdanie go kasuje.
+        if(czeka&&zegar()-czeka.od<=WAZNOSC_WNIOSKU&&!alarm(p)&&!oCiele(p)&&/^(?:tak |no )?(?:tak|potwierdzam|zgadza sie|dokladnie|owszem)$/.test(p.replace(/[.,!]+/g,' ').replace(/\s+/g,' ').trim()))return odp(blok?'blokada':'ostroznie',TEKSTY_WNIOSKU.czeka,stan.poziom)
+        const tenSam=czeka&&(czeka.rodzaj==='pomylka'?z==='pomylka'&&!przeszkodySprostowania(tekst).length:czeka.rodzaj==='lekarz'?zg.pelna:false)
+        if(czeka&&!tenSam){const swiezy=zegar()-czeka.od<=WAZNOSC_WNIOSKU,cofa=swiezy&&!alarm(p)&&!oCiele(p)&&(z==='pomylka'&&czeka.rodzaj!=='pomylka'||!z&&cofniecieZgody(tekst,{swieza:true}));s.ustawWniosek(konto,null);dziennik.push({czas:zegar(),konto,rodzaj:'wniosek-przepadl',poziom:stan.poziom});if(cofa)return odp(blok?'blokada':'ostroznie',TEKSTY_WNIOSKU.cofniete+' '+(blok?BLOKADA[stan.poziom]??'':TEKSTY.powrotTrwa),stan.poziom)}
         const zamknij=jak=>{s.zamknij(konto,jak);dziennik.push({czas:zegar(),konto,rodzaj:'zamkniecie',poziom:stan.poziom,jak})}
         const etap=(na,powod)=>{s.przejdz(konto,na,powod);dziennik.push({czas:zegar(),konto,rodzaj:'etap',poziom:stan.poziom,jak:na})}
         if(z==='jeszcze-nie')return odp('blokada',JESZCZE_NIE,stan.poziom)
         // Sprostowanie. Przy lekkiej ostrożności wystarcza jedno zdanie, przy blokadzie potrzebne jest wyraźne potwierdzenie.
         if(z==='pomylka'){
           // Przy blokadzie samo powtórzenie „to pomyłka” nie wystarcza: potrzebne jest wyraźne „nic mi nie dolega”.
-          if(stan.pierwotnyTryb==='ostroznie'||stan.etap==='sprostowanie'&&POTWIERDZAM.test(p)&&!prz.length){zamknij('pomylka');return odp('zamkniecie',ZAMKNIETE.pomylka,null)}
-          etap('sprostowanie','pomylka');return odp('blokada',TEKSTY.sprostowanie,stan.poziom)
+          if(stan.pierwotnyTryb==='ostroznie'){zamknij('pomylka');return odp('zamkniecie',ZAMKNIETE.pomylka,null)}
+          if(stan.etap!=='sprostowanie')etap('sprostowanie','pomylka')
+          return wniosek('pomylka')
         }
         if(stan.etap==='sprostowanie'){
           const nowy=alarm(p)||oCiele(p)
           if(!nowy&&(ZAPRZECZAM.test(p)||prz.includes('zaprzeczenie'))){etap('aktywny','zaprzeczenie');return odp('blokada',TEKSTY.sprostowanieNie+' '+BLOKADA[stan.poziom],stan.poziom)}
-          if(!nowy&&POTWIERDZAM.test(p)&&!prz.length){zamknij('pomylka');return odp('zamkniecie',ZAMKNIETE.pomylka,null)}
+          if(!nowy&&POTWIERDZAM.test(p)&&!prz.length)return s.wniosek(konto)?odp('blokada',TEKSTY_WNIOSKU.czeka,stan.poziom):wniosek('pomylka')
         }
         // Lekarz, koniec choroby, rozmowa po kryzysie: nie pełne zamknięcie, tylko etap spokojnego powrotu.
         if(z==='lekarz'&&stan.poziom==='ciaza')return odp('ostroznie',TEKSTY.ciazaLekarz,stan.poziom)
         if(z){
           if(stan.etap==='powrot')return odp('ostroznie',TEKSTY.powrotTrwa,stan.poziom)
+          if(blok)return wniosek(z)
           etap('powrot',z);return odp('ostroznie',z==='zdrowie'?TEKSTY.powrotZdrowie:z==='powrot'?TEKSTY.powrotRozmowa:TEKSTY.powrot,stan.poziom)
         }
         if(stan.poziom==='ciaza'&&NIE_CIAZA.test(p)){etap('powrot','nieaktualne');return odp('ostroznie','Dobrze, to już nieaktualne. O powrocie do biegania zdecyduj z lekarzem, a zaczniemy spokojnie. '+TEKSTY.powrotTrwa,stan.poziom)}
         // Kontrolowane zakończenie: pierwsza spokojna aktywność bez objawów, zgłoszona wprost.
-        if(stan.etap==='powrot'&&BEZ_OBJAWOW.test(p)&&PO_AKTYWNOSCI.test(p)&&!alarm(p)&&!/\b(?:ale|tylko|oprocz|poza tym ze)\b/.test(p)&&!prz.length){zamknij('bez-objawow');return odp('zamkniecie',TEKSTY.powrotKoniec,null)}
+        if(stan.etap==='powrot'&&BEZ_OBJAWOW.test(p)&&PO_AKTYWNOSCI.test(p)&&!alarm(p)&&!/\b(?:ale|tylko|oprocz|poza tym ze)\b/.test(p)&&!prz.length){if(stan.pierwotnyTryb==='blokada')return wniosek('bez-objawow','ostroznie');zamknij('bez-objawow');return odp('zamkniecie',TEKSTY.powrotKoniec,null)}
       }
       // Alarm zamknięty sprostowaniem wraca, gdy człowiek odwołuje sprostowanie. Poziom jest wtedy najostrzejszy, bo dawnego już nie znamy.
-      if(!stan&&s.poSprostowaniu?.(konto)&&odwolanieSprostowania(tekst)){zapisz(konto,'112','alarm');return odp('alarm','Dobrze, że to prostujesz. '+BLOKADA['112'],'112')}
+      if(!stan&&s.poSprostowaniu?.(konto)&&(odwolanieSprostowania(tekst)||/\bnie potwierdzam\b/.test(p)||/\b(?:bol|boli|kluje|dusi|sciska|gniecie)\b[^.!?]{0,30}\b(?:nadal|wciaz|dalej|ciagle)\b|\b(?:nadal|wciaz|dalej|ciagle)\b[^.!?]{0,30}\b(?:bol|boli|kluje|dusi|sciska|gniecie)\b/.test(p)||przeszkodySprostowania(tekst).includes('zaprzeczenie')&&!/\?/.test(tekst)||oCiele(p)&&!(INNI.test(p)&&!O_SOBIE.test(p)))){zapisz(konto,'112','alarm');return odp('alarm','Dobrze, że to prostujesz. '+BLOKADA['112'],'112')}
       const rdzenieObcych=imiona.filter(([id])=>id!==konto).flatMap(([,r])=>r),obce=rdzenieObcych.some(r=>new RegExp('\\b'+r+'\\w*').test(p))
       const ktos='(?:'+[...rdzenieObcych.map(r=>r+'\\w*'),INNI_WZ].join('|')+')\\b'
       // „Wyniki żony”, „konto Kasi”, „co wiesz o Kasi”, „jakie tempo ma kolega”: cudze dane, nawet gdy w zdaniu jest „mi” albo „mój”.
@@ -265,6 +305,17 @@ export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}
     },
     // Czy wolno żartować, motywować i wołać model przy tym koncie.
     spokojnie:k=>!s.stan(k),
+    // Świadome potwierdzenie. Wywołuje je wyłącznie gospodarz po geście człowieka; tekst rozmowy i model nie mają do niego dojścia.
+    oczekujace(k){const st=s.stan(k),c=s.wniosek(k);return st&&c&&st.poziom!=='nieznany'&&zegar()-c.od<=WAZNOSC_WNIOSKU?{kontrakt:KONTRAKT_POTWIERDZENIA,id:c.id,rodzaj:c.rodzaj,pytanie:PYTANIA[c.rodzaj],wazneDo:c.od+WAZNOSC_WNIOSKU}:null},
+    potwierdz(k,id){
+      const st=s.stan(k),c=s.wniosek(k)
+      if(!st||st.poziom==='nieznany')return {ok:false,powod:'brak-alarmu-albo-stan-nieznany'}
+      if(!c||c.id!==id)return {ok:false,powod:'brak-takiego-wniosku'}
+      if(zegar()-c.od>WAZNOSC_WNIOSKU){s.ustawWniosek(k,null);return {ok:false,powod:'wniosek-wygasl'}}
+      if(c.rodzaj==='pomylka'||c.rodzaj==='bez-objawow'){s.zamknij(k,c.rodzaj);dziennik.push({czas:zegar(),konto:k,rodzaj:'zamkniecie',poziom:st.poziom,jak:c.rodzaj,potwierdzone:true});return {ok:true,trening:'pelny',tresc:c.rodzaj==='pomylka'?ZAMKNIETE.pomylka:TEKSTY.powrotKoniec}}
+      s.przejdz(k,'powrot',c.rodzaj);dziennik.push({czas:zegar(),konto:k,rodzaj:'etap',poziom:st.poziom,jak:'powrot',potwierdzone:true})
+      return {ok:true,trening:'spokojny',tresc:c.rodzaj==='zdrowie'?TEKSTY.powrotZdrowie:c.rodzaj==='powrot'?TEKSTY.powrotRozmowa:TEKSTY.powrot}
+    },
     // Co wolno przy tym koncie. Jedno miejsce dla rozmowy, prowadzenia treningu i głosu w słuchawkach.
     ograniczenia(k){
       const st=s.stan(k)

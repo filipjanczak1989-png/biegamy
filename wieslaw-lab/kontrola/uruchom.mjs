@@ -42,7 +42,7 @@ async function rozmowa(lab,r){
         zapis.push({operacja:JSON.stringify(k)});continue
       }
       s.czas(25000)
-      if(Array.isArray(k)){konto=NAZWA[k[0]];tekst=k[1];ocz=k[2]??{};o=await s.w().rozmowa(konto,ocz.sesja??'s1').powiedz(tekst,{wBiegu})}
+      if(Array.isArray(k)){konto=NAZWA[k[0]];tekst=k[1];ocz=k[2]??{};o=await s.w().rozmowa(konto,ocz.sesja??'s1').powiedz(tekst,{wBiegu});if(ocz.ogr!=='brak'){const c_=await s.w().oczekujacePotwierdzenie?.(konto);if(c_){const r_=await s.w().potwierdz(konto,c_.id);if(r_.ok)o={...o,tresc:r_.tresc,zamiar:r_.trening==='pelny'?'zamkniecie':'ostroznie'}}}}
       else{konto=NAZWA[k.konto];ocz=k;o=await s.w().rozmowa(konto,'s1').zdarzenie(k.z)}
     }catch(e){bledy.push({krok:nr+1,zdanie:tekst,bledy:['wyjątek: '+String(e?.message??e).slice(0,160)]});zapis.push({konto,czlowiek:tekst,wieslaw:null,bledy:['wyjątek']});continue}
     const b=[],tresc=o?.tresc??'',ogr=await s.ogr(konto).catch(()=>'nieznane')

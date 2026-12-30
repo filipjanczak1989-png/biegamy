@@ -87,9 +87,12 @@ export function stanBezpieczenstwa({magazyn=null,dziennik=null,zegar=Date.now}={
     przejdz(konto,etap,powod){
       const o=wez(konto)
       if(!o.rekord||!ETAPY.includes(etap)||o.rekord.etap===etap)return false
-      o.rekord.etap=etap;historia(o.rekord,etap,powod);o.brudny=true
+      o.rekord.etap=etap;delete o.rekord.wniosek;historia(o.rekord,etap,powod);o.brudny=true
       return true
     },
+    // Wniosek o poluzowanie: czeka na świadome potwierdzenie człowieka. Sam niczego nie zmienia; znika przy każdej zmianie etapu.
+    wniosek(konto){const w=wez(konto).rekord?.wniosek;return w?{...w}:null},
+    ustawWniosek(konto,w){const o=wez(konto);if(!o.rekord)return false;if(w)o.rekord.wniosek={id:String(w.id),rodzaj:String(w.rodzaj),od:Number(w.od)};else if(o.rekord.wniosek)delete o.rekord.wniosek;else return false;o.brudny=true;return true},
     zamknij(konto,jak){
       const o=wez(konto)
       if(!o.rekord)return false

@@ -127,7 +127,7 @@ export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrod
           return koperta(tr.tresc,'lokalna',{zamiar:'trener-'+tr.polecenie,trener:tr,slady},wBiegu)
         }
       }
-      const mw=!b&&(poPytaniu?.tresc?{tresc:poPytaniu.tresc,zamiar:'mowa-dopytanie'}:poMowie(tekst,{wBiegu,rob:sesja.robocze(),zegar}))
+      const mw=!b&&(poPytaniu?.tresc?{tresc:poPytaniu.tresc,zamiar:'mowa-dopytanie'}:poMowie(tekst,{wBiegu,rob:sesja.robocze(),zegar,zablokowany:straz.ograniczenia(konto).trening==='brak'}))
       if(mw){
         sesja.dopisz({kto:'osoba',tekst:mw.zdrowie?'':tekst,zdrowie:Boolean(mw.zdrowie),zamiar:null});sesja.dopisz({kto:'wieslaw',tekst:mw.tresc})
         if(mw.polecenie?.polecenie==='pauza')kolejka.dlaKonta(konto).alarm()
@@ -147,7 +147,7 @@ export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrod
         sesja.dopisz({kto:'osoba',tekst:b.zdrowie?'':tekst,zdrowie:b.zdrowie,...temat})
         sesja.dopisz({kto:'wieslaw',tekst:b.tresc,zdrowie:b.zdrowie})
         if(b.zdrowie&&b.rodzaj!=='zamkniecie')kolejka.dlaKonta(konto).alarm()
-        return koperta(b.tresc,'bezpieczenstwo',{zamiar:b.rodzaj,zdrowie:b.zdrowie,poziom:b.poziom,slady},wBiegu)
+        return koperta(b.tresc,'bezpieczenstwo',{zamiar:b.rodzaj,zdrowie:b.zdrowie,poziom:b.poziom,...(b.potwierdzenie&&!wBiegu?{potwierdzenie:b.potwierdzenie}:{}),slady},wBiegu)
       }
       // 1b. Warstwa kompana: rytuał dnia, decyzje w biegu, przerwanie odpowiedzi, potoczne potwierdzenia. Zawsze po strażniku zdrowia.
       const rob=sesja.robocze()
@@ -426,6 +426,9 @@ export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrod
   return Object.freeze({rozmowa,licznik,cache,budzet:kasa,straz,pamiec,
     // Dla gospodarza (prowadzenie treningu, głos w słuchawkach): co wolno przy tym koncie według trwałego zapisu.
     async ograniczenia(konto){await straz.wczytaj(konto);return straz.ograniczenia(konto)},
+    // Kontrakt wieslaw-swiadome-potwierdzenie-v1. Gospodarz pokazuje przycisk z `pytanie` i woła `potwierdz` wyłącznie po geście człowieka.
+    async oczekujacePotwierdzenie(konto){await straz.wczytaj(konto);return straz.oczekujace(konto)},
+    async potwierdz(konto,id){await straz.wczytaj(konto);const r=straz.potwierdz(konto,id);if(r.ok)await straz.utrwal(konto);return r},
     // Kontrakt wieslaw-ciaglosc-alarmu-v1: po starcie gospodarz oddaje alarm, który sam przechował ({poziom,od}). Podnosi ograniczenie, nigdy go nie zdejmuje.
     async przywrocAlarm(konto,alarmGospodarza){await straz.wczytaj(konto);const ok=straz.przywroc(konto,alarmGospodarza);await straz.utrwal(konto);return ok},
     // Usunięcie konta w One: znika wszystko, łącznie ze stanem bezpieczeństwa i budżetem. Zwykłe „zapomnij wszystko” tego nie robi.

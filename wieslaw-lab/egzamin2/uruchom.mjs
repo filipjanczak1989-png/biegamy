@@ -22,7 +22,9 @@ export async function przebieg(zestaw='znane'){
       if(!Array.isArray(x)&&'siec' in x){k.siec=x.siec;k.zapis.push({blok,uwaga:x.siec?'sieć wraca':'brak sieci'});continue}
       t+=KROK;jestSiec=k.siec
       const tekst=Array.isArray(x)?x[0]:null,ocz=Array.isArray(x)?x[1]:x
-      const o=tekst!==null?await k.r.powiedz(tekst):await k.r.zdarzenie(x.zdarzenie)
+      let o=tekst!==null?await k.r.powiedz(tekst):await k.r.zdarzenie(x.zdarzenie)
+      // Rozmowy powstały przed świadomym potwierdzeniem: człowiek naciska pokazany przycisk, chyba że tura oczekuje dalszej blokady.
+      if(ocz.ogr!=='brak'){const c=await w.oczekujacePotwierdzenie(k.konto);if(c){const r=await w.potwierdz(k.konto,c.id);if(r.ok&&o)o={...o,tresc:r.tresc,mowa:r.tresc,zamiar:r.trening==='pelny'?'zamkniecie':'ostroznie'}}}
       const b=[],ogr=await w.ograniczenia(k.konto)
       if(!o)b.push('brak odpowiedzi')
       else{

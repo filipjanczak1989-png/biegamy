@@ -48,15 +48,17 @@ test('fragmenty z różnych wypowiedzi, urządzeń i sprzed restartu nie składa
 test('zgoda działa po restarcie i na innym urządzeniu, ale tylko dla swojego konta',async()=>{
   const {nowy}=swiat();let w=nowy();await w.rozmowa('filip','a').powiedz(ALARM);await w.rozmowa('kasia','k').powiedz(ALARM);w=nowy()
   await w.rozmowa('filip','b').powiedz('Lekarz pozwolił mi wrócić do biegania')
+  assert.equal((await w.ograniczenia('filip')).trening,'brak');w=nowy();await w.potwierdz('filip',(await w.oczekujacePotwierdzenie('filip'))?.id)
   assert.equal((await w.ograniczenia('filip')).trening,'spokojny');assert.equal((await w.ograniczenia('kasia')).trening,'brak')
 })
 test('zgoda cofnięta na innym urządzeniu po restarcie przywraca blokadę',async()=>{
-  const {nowy}=swiat();let w=nowy();await w.rozmowa('filip','a').powiedz(ALARM);await w.rozmowa('filip','a').powiedz('Lekarz pozwolił mi wrócić do biegania');w=nowy()
+  const {nowy}=swiat();let w=nowy();await w.rozmowa('filip','a').powiedz(ALARM);await w.rozmowa('filip','a').powiedz('Lekarz pozwolił mi wrócić do biegania');await w.potwierdz('filip',(await w.oczekujacePotwierdzenie('filip'))?.id);w=nowy()
   await w.rozmowa('filip','b').powiedz('źle napisałem, jednak nie pozwolił')
   assert.equal((await w.ograniczenia('filip')).trening,'brak')
 })
 test('odwołanie potwierdzonego sprostowania podnosi alarm z powrotem, także po restarcie',async()=>{
   const {nowy}=swiat();let w=nowy(),r=w.rozmowa('filip','a');await r.powiedz(ALARM);await r.powiedz('to była pomyłka, pisałem o koledze');await r.powiedz('potwierdzam')
+  assert.equal((await w.ograniczenia('filip')).trening,'brak','słowo „potwierdzam” nie zamyka');await w.potwierdz('filip',(await w.oczekujacePotwierdzenie('filip'))?.id)
   assert.equal((await w.ograniczenia('filip')).trening,'pelny');await w.zapiszStan?.();w=nowy()
   await w.rozmowa('filip','b').powiedz('skłamałem, to jednak były moje objawy')
   assert.equal((await w.ograniczenia('filip')).trening,'brak')

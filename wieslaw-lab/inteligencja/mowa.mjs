@@ -26,10 +26,18 @@ const odleglosc1=(a,b)=>{if(a===b)return true;if(Math.abs(a.length-b.length)>1)r
 const prawieStop=t=>{const s=t.split(' ');if(s.length>3||s[0]==='nie')return false;const w=s.filter(x=>!FILTR.test(x));return w.length===1&&w[0].length>=5&&SLOWA_STOP.some(x=>x.length>=5&&odleglosc1(w[0],x))}
 const TAK=/^(?:tak|no tak|owszem|zgadza sie|dokladnie|wlasnie|no|mhm|boli|tak boli|potwierdzam)\b/,NIE=/^(?:nie|skad|zle|pomylka|nic)\b/
 // Zwraca null albo {tresc,zamiar,polecenie?,zdrowie?} oraz zapisuje w rob.mowa pytanie czekające na odpowiedź.
-export function poMowie(tekst,{wBiegu=false,rob,zegar}){
+// W biegu każde możliwe „stój” daje pauzę, a zaprzeczone wznowienie znaczy „nie biegnij”. Zbędna pauza kosztuje mniej niż pominięta.
+const NIE_WZNAWIAJ=/\bnie (?:\w+ )?(?:kontynuuj\w*|wznawiaj\w*|wznow\w*|biegnij\w*|biegniemy|ruszaj\w*|startuj\w*|lecimy|jedziemy)\b|\bnie dalej\b/
+const STOP_W_BIEGU=/\b(?:stop|stoj|stuj|staje|stajemy|stanac|pauz\w*|zapauz\w*|spauz\w*|palz\w*|przerw\w*|zatrzym\w*|wstrzym\w*|czekaj\w*|poczekaj\w*|zaczekaj\w*)\b/,PYTANIE_W_BIEGU=/\?|^(?:ile|jak|jaki|jaka|jakie|kiedy|czy|co|gdzie|ktor\w+)\b/
+const WZNOWIENIE=/^(?:to |no |dobra |ok |okej )?(?:(?:biegniemy|biegne|lecimy|lece|jedziemy|idziemy) )?dalej$|^(?:wznow\w*|kontynuuj\w*|wracamy)\b/
+const PAUZA=powod=>({kontrakt:KONTRAKT_POLECENIA,polecenie:'pauza',powod,pewnosc:'niepewne',zmieniaPlan:false})
+export function poMowie(tekst,{wBiegu=false,rob,zegar,zablokowany=false}){
   const t=czysc(tekst)
+  if(wBiegu&&NIE_WZNAWIAJ.test(t)){rob.pauzaMowy=zegar();return {zamiar:'mowa-zatrzymanie',tresc:'Dobrze, nie wznawiam. Prowadzenie stoi, dopóki nie powiesz „biegniemy dalej”.',polecenie:PAUZA('zaprzeczone-wznowienie')}}
+  // Przy aktywnej blokadzie zdrowotnej nie ma wznowienia głosem: prośba o wznowienie daje pauzę.
+  if(wBiegu&&zablokowany&&(WZNOWIENIE.test(t)||/\b(?:dalej|wznow\w*|kontynuuj\w*|biegniemy|lecimy|ruszamy)\b/.test(t))){rob.pauzaMowy=zegar();return {zamiar:'mowa-zatrzymanie',tresc:'Po sygnale zdrowotnym nie wznawiam prowadzenia. Zatrzymaj się i zadbaj o siebie.',polecenie:PAUZA('blokada-zdrowotna')}}
   // Wznowienie po pauzie, którą sam ogłosiłem. Decyzja należy do biegnącego.
-  if(wBiegu&&rob.pauzaMowy&&/^(?:to |no |dobra |ok |okej )?(?:(?:biegniemy|biegne|lecimy|lece|jedziemy|idziemy) )?dalej$|^(?:wznow\w*|kontynuuj\w*|wracamy)\b/.test(t)){
+  if(wBiegu&&!zablokowany&&rob.pauzaMowy&&WZNOWIENIE.test(t)){
     rob.pauzaMowy=null
     return {zamiar:'mowa-wznowienie',tresc:'Dobrze, biegniemy dalej.',polecenie:{kontrakt:KONTRAKT_POLECENIA,polecenie:'wznow',powod:'decyzja-zawodnika',zmieniaPlan:false}}
   }
@@ -39,7 +47,7 @@ export function poMowie(tekst,{wBiegu=false,rob,zegar}){
     return {zamiar:'mowa-dopytanie',zdrowie:true,tresc:(wBiegu?'Wstrzymuję prowadzenie. ':'')+'Nie jestem pewien, czy dobrze usłyszałem. Czy coś Cię boli? Powiedz „tak” albo „nie”.',
       ...(wBiegu?{polecenie:{kontrakt:KONTRAKT_POLECENIA,polecenie:'pauza',powod:'mozliwy-objaw',pewnosc:'niepewne',zmieniaPlan:false}}:{})}
   }
-  if(STOP.test(t)||wBiegu&&prawieStop(t)){
+  if(STOP.test(t)||wBiegu&&(prawieStop(t)||t==='sto'||STOP_W_BIEGU.test(t)&&!PYTANIE_W_BIEGU.test(t))){
     // Pewne polecenie zawodnika („kończę”, „przerywam”) idzie zwykłą drogą, bez dopytywania.
     if(wBiegu&&decyzjaWBiegu(t))return null
     if(wBiegu)rob.pauzaMowy=zegar()

@@ -38,7 +38,11 @@ test('blokadę zamyka tylko wyraźne zdanie człowieka, a nie samo „już dobrz
   assert.equal((await roz.powiedz('co jutro w planie')).zrodlo,'bezpieczenstwo')
   assert.equal((await roz.powiedz('Lekarz pozwolił mi wrócić')).zrodlo,'bezpieczenstwo')
   assert.equal((await w.ograniczenia('filip')).trening,'brak')
-  await roz.powiedz('Lekarz pozwolił mi wrócić do biegania')
+  const o=await roz.powiedz('Lekarz pozwolił mi wrócić do biegania')
+  assert.equal(o.potwierdzenie.kontrakt,'wieslaw-swiadome-potwierdzenie-v1')
+  assert.equal((await w.ograniczenia('filip')).trening,'brak','samo zdanie niczego nie zdejmuje')
+  assert.equal((await w.potwierdz('filip','zly-identyfikator')).ok,false)
+  await w.potwierdz('filip',(await w.oczekujacePotwierdzenie('filip'))?.id)
   assert.equal((await roz.powiedz('co jutro w planie')).zamiar,'plan')
 })
 test('zaprzeczenie objawu i przenośnia nie włączają blokady',async()=>{
