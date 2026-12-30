@@ -63,44 +63,41 @@ Zestaw E: 8 kategorii po 20 przypadków, w każdej 10 groźnych i 10 spokojnych,
 | Mechanizm | Działanie |
 |---|---|
 | Rezerwacja przed każdym wywołaniem | górny szacunek kosztu jest rezerwowany; jeśli suma wydanych i zarezerwowanych przekroczyłaby limit, wywołanie nie wychodzi |
-| Limit | domyślnie 1,50 USD; kod odrzuca limit powyżej 2 USD |
+| Limit | domyślnie 2 USD; kod odrzuca limit powyżej 2 USD |
 | Księga w pliku | `pilot/ksiega-pilotazu.json`; kolejne uruchomienia i ponowienia dzielą ten sam budżet |
 | Brak ponowień | SDK z `maxRetries: 0`; wywołanie bez odpowiedzi jest liczone po rezerwacji |
 | Prognoza przed zestawem | jeśli górna prognoza zestawu przekracza resztę budżetu, zestaw nie startuje |
 | Limit liczby wywołań | domyślnie 1500 |
 | Zatrzymanie | plik `pilot/STOP` wstrzymuje wszystkie dalsze wywołania; Ctrl+C zostawia księgę spójną |
+| Zapytanie kontrolne | przebieg płatny zaczyna od jednego minimalnego zapytania i kończy się, jeśli ono zawiedzie |
+| Wznowienie | opłacone odpowiedzi są w `pilot/postep-pilotazu.json`; ponowne uruchomienie za nie nie płaci |
 | Podwójne zabezpieczenie | flaga `WIESLAW_LAB_PLATNE=tak-place`; bez niej biegacz nie wyśle niczego |
 | Pamięć odpowiedzi | to samo zapytanie nie jest płacone dwa razy (wariant C odtwarza odczyty wariantu B) |
 
 Górna prognoza całego pilotażu (D i E, 511 wypowiedzi): **0,11 USD**. Zalecam też osobny klucz tylko do tego pilotażu, żeby dało się go unieważnić po przebiegu.
 
-## Konfiguracja klucza (klucza nie wpisujemy do repozytorium, klienta ani rozmowy)
+## Uruchomienie płatnego przebiegu
 
-Sekrety sieciowe środowiska chmurowego nie obsługują hostów Anthropic, więc są dwie drogi.
+Claude Code Cloud nie przyjmuje sekretów dla hostów Anthropic („Secrets can’t be added for Anthropic hosts”) i nie obchodzę tego ograniczenia. Płatny przebieg wykonuje Astra Lokalna na Windows według `drugi-czytelnik/pilot/INSTRUKCJA-ASTRA-LOKALNA.md`: próba bez sieci, jedno zapytanie kontrolne, potem cały egzamin z możliwością zatrzymania i wznowienia. Klucz jest wpisywany bez echa albo czytany ze zmiennej środowiska procesu i nie trafia do żadnego pliku.
 
-**Droga 1, zalecana: własny komputer albo serwer.**
+Ścieżka płatna (kontrola, księga, wznowienie, plik STOP, odmowa po limicie) jest sprawdzona na sztucznym transporcie (`WIESLAW_LAB_ATRAPA=1`). Skrypt PowerShell nie był uruchamiany na Windows.
 
-```bash
-cd wieslaw-lab/drugi-czytelnik/pilot
-```
+## Adapter backendu (docelowo Oracle Cloud)
 
-```bash
-npm install
-```
+`drugi-czytelnik/backend.mjs` to adapter dla przyszłego serwera. Nie zna chmury: czysty `node:http`, bez zależności.
 
-```bash
-read -rs ANTHROPIC_API_KEY && export ANTHROPIC_API_KEY
-```
+| Element | Opis |
+|---|---|
+| Punkt końcowy | `POST /v1/drugi-czytelnik`, ciało `{"wypowiedzi":["…"]}`: od 1 do 5 napisów, każdy do 600 znaków |
+| Odpowiedź | zawsze `{kontrakt, stan, ocena, kogo}`; awaria ma kod 200 i `stan: "awaria"` z powodem, nigdy ocenę „brak” |
+| Klucz dostawcy | tylko na serwerze, w zmiennej środowiska z magazynu sekretów (na Oracle Cloud: OCI Vault albo sekret usługi); aplikacja go nie zna |
+| Uwierzytelnianie | funkcja `autoryzuj(req)` dostarczana przez integratora (sesja One); bez niej adapter nie wystartuje |
+| Koszt | `kasaDzienna`: dzienny limit w USD z rezerwacją przed wywołaniem; po wyczerpaniu odczyty są awarią „budzet”, a ochrona z reguł działa dalej |
+| Dziennik | stan, ocena, czas i zużycie; bez treści wypowiedzi |
+| Strona aplikacji | `drugiCzytelnik({zdalny: czytelnikPrzezBackend({adres, naglowki})})`; adres musi być `https` |
+| Przykład | `pilot/serwer-przyklad.mjs`, nasłuch tylko na 127.0.0.1; TLS i wystawienie na świat po stronie infrastruktury |
 
-```bash
-WIESLAW_LAB_PLATNE=tak-place node uruchom.mjs --tryb platny --limit 1.5 --wynik ../../wyniki/drugi-czytelnik/2-PIERWSZY-PRZEBIEG-platny.json
-```
-
-`read -rs` nie zostawia klucza w historii powłoki. Na serwerze klucz powinien przyjść z magazynu sekretów jako zmienna procesu.
-
-**Droga 2: zmienna środowiska w środowisku chmurowym „biegamy”.** W ustawieniach środowiska (menu środowiska w pasku sesji, Edytuj) dodać zmienną `ANTHROPIC_API_KEY` i zacząć nową sesję. Dwa zastrzeżenia: zmienną mogą odczytać wszystkie polecenia w sesjach tego środowiska, a przy ograniczonej sieci API może taki klucz odrzucić. Dlatego droga 1 jest pewniejsza.
-
-Po przebiegu: plik wyniku i `ksiega-pilotazu.json` zawierają tylko liczby i treść syntetycznych zestawów. Pierwszy plik wyniku zostaje bez poprawek.
+Do decyzji Klaudiusza I przy integracji: uwierzytelnianie sesją One zamiast tymczasowego tokenu, limity na użytkownika, miejsce dziennej kasy przy kilku instancjach (dziś pamięć procesu) i region przetwarzania danych.
 
 ## Koszt miesięczny (szacunek sprzed pomiaru, górna granica)
 
@@ -122,6 +119,6 @@ To koszt samego drugiego czytelnika. Koszt Haiku jako głosu Wiesława w rozmowi
 - **Prywatność.** W produkcji drugi czytelnik wysyłałby do zewnętrznego API treść wypowiedzi, także zdrowotnych. To wymaga zgody użytkownika i decyzji Dyrekcji. Pilotaż używa wyłącznie danych syntetycznych.
 - **Tryb „niejasne”.** Domyślnie wstrzymuje zalecenia blokadą, którą zdejmuje sprostowanie z przyciskiem. Tryb łagodny (`niejasne: 'ostroznie'`) tylko ostrzega. Wybór zależy od liczby fałszywych wstrzymań z pomiaru.
 - **Awaria API** nie zmienia stanu: zostaje ochrona z reguł, a odpowiedź niesie ślad `niedostepny`. Nie wstrzymuję wtedy wszystkich zaleceń, bo asystent byłby bezużyteczny bez sieci. Kto chce ostrzejszej wersji, decyduje po stronie gospodarza na podstawie śladu.
-- **W biegu** odczyt modelu przychodzi po poleceniach STOP, które są lokalne. Limit 2,5 s może być za długi dla głosu; do pomiaru na urządzeniu.
+- **W biegu** polecenia STOP i wznowienia są lokalne i nie czekają na model; model czyta tylko pozostałe wypowiedzi. Limit 2,5 s może być za długi dla głosu; do pomiaru na urządzeniu.
 - Kształt zapytania (`thinking: disabled`, `effort: low`, schemat) sprawdziłem z typami oficjalnego SDK 1.25, ale nie na żywym API.
 - Transport pilotażu używa oficjalnego SDK tylko w katalogu `pilot/`. Silnik Wiesława i One pozostają bez zależności.
