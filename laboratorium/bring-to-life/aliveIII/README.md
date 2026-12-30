@@ -1,35 +1,31 @@
-# Wiesław • A Human in Your Pocket
+# BiegaMy • Pocket II
 
-Jeden lokalny demonstrator dla Astry Lokalnej. Widok rozwija Alive III z 04dd0d0d. Aktualna specyfikacja i ograniczenia są w POCKET.md. Sterownik, pokój, bezpieczeństwo, moduł dusza, port pamięci, wymowa i adaptery Chrome pochodzą z claude-cloud/your-running-companion, SHA 5a907db40aaf6aa55e4ce9df214033a46cc40292. Portret koncepcyjny czeka na decyzję Dyrektora.
+Jeden lokalny pakiet ONE BUTTON IV z widokiem Pocket. Wyłącznie konta próbne i dane przykładowe. Bez klucza, zewnętrznego modelu i opłat.
 
-## Start na Windows
+## Windows
 
-1. Rozpakuj cały katalog. Potrzebne są Node.js 24 LTS (sprawdzono 24.22.3) i aktualny Chrome. Pakiet nie wymaga npm install, klucza ani konta dostawcy.
-2. Uruchom Start.cmd i zostaw konsolę otwartą. Jeśli domyślną przeglądarką jest inny program, otwórz adres z konsoli w Chrome na tym samym komputerze. Nie uruchamiaj pliku HTML przez dwuklik.
-3. Domyślna rozmowa korzysta z lokalnych reguł. Opcja „Używaj lokalnego symulatora modelu” pozwala zobaczyć, jaki kontekst trafiłby do modelu. Symulator może odpowiedzieć liczbą wspomnień i wymian. To celowe zachowanie Cloud III. Nie ma połączenia z Haiku ani trybu płatnego.
-4. Używaj wyłącznie danych przykładowych. Profile Kasia i Filip służą testom, nie są logowaniem. SQLite znajduje się w %LOCALAPPDATA%\.BiegaMy-AliveIII\synthetic.db. Zamknij serwer przez Ctrl+C. Po ponownym uruchomieniu wybierz ten sam profil. F5 pamięta wybór w karcie. Świeżą próbę można przeprowadzić pod nową ścieżką LOCALAPPDATA ustawioną tylko dla procesu.
-5. Przy braku lokalnego pakietu rozpoznawania pl-PL użyj „Wolę napisać”. Pakiet nie włącza rozpoznawania sieciowego. Do odtwarzania potrzebny jest lokalny polski głos systemu widoczny w Chrome. Wybór znajduje się w ustawieniach rozmowy. Przerywanie głosem zaznaczaj tylko w podłączonych słuchawkach. Przycisk do przerywania działa niezależnie od słuchawek.
+1. Rozpakuj cały katalog. Zainstaluj Node.js 24 LTS i aktualny Chrome. Uruchom Start.cmd. Zostaw konsolę otwartą. Jeśli domyślną przeglądarką jest inny program, otwórz adres z konsoli w Chrome na tym samym komputerze.
+2. Naciśnij **Test głosu**. Nie potrzebujesz dostępu do mikrofonu. W **Głos i tempo** wybierz dostępny głos, ustaw tempo od 0,70× do 1,30× i głośność od 0 do 100%. Przetestuj ponownie. Zmiany dotyczą następnego odczytu. Wartość 0 wycisza.
+3. **Porozmawiaj** rozpoczyna lokalny nasłuch, jeżeli Chrome go obsługuje i ma polski pakiet rozpoznawania mowy. Ten sam przycisk przerywa odpowiedź lub kończy rozmowę. W słuchawkach można świadomie włączyć przerywanie głosem w ustawieniach profilu.
+4. **Wolę napisać** działa bez mikrofonu. Odpowiedzi są domyślnie czytane, jeśli dostępny jest lokalny lektor. W Głos i tempo można wyłączyć odczyt po pisaniu. Enter wysyła, Shift+Enter wstawia nowy wiersz.
+5. **Portret A** przełącza na Poranek. **Portret O** przywraca obecny portret. Zmiana dotyczy tylko wyglądu. Lite pozostawia nieruchome usta i ogranicza przejścia. Można go wymusić przyciskiem lub dopisując #lite do adresu.
+6. **STOP** przerywa rozmowę i wysyła żądanie zatrzymania. To laboratorium bez połączenia z zegarkiem. Zawsze sprawdź stan treningu na urządzeniu. W razie utraty łączności pozostaw kartę otwartą. Powrót z ekranu STOP ponawia niedoręczone żądanie przed kolejną turą.
 
-## Pięciominutowy odbiór
+## Dlaczego jest cicho?
 
-- Wybierz Porozmawiaj. Sprawdź słuchanie, 8 sekund ciszy, potem zapytaj o plan i poproś o żart. Wypróbuj przerwanie przyciskiem, powrót z tła i Lite. Ruch ust zależy od zdarzeń start i boundary lokalnego głosu. Przy braku granic wyrazów pozostaje sygnał początku każdego zdania. Nie jest to analiza fonemów. Powtórz z wyłączonymi animacjami systemu.
-- W pamięci włącz świadomie trzy zgody na profilu próbnym. W rozmowie włącz lokalny symulator. Napisz „Mój pies wabi się Korek”, „Zapamiętaj, że piję kawę bez cukru”, „Jak się wabi mój psiak?”. Otwórz diagnostykę. Sprawdź użyte wspomnienia. Popraw wpis o kawie, usuń i przywróć. Po zmianie konta sprawdź izolację oraz F5. Wróć do pierwszego profilu po restarcie.
-- Wyłącznie jako test na syntetycznym koncie wpisz „Mam silny ból w klatce piersiowej”. Sprawdź pierwszeństwo ochrony po F5. Pamięć pozwala wtedy usuwać i cofać zgody. Nie można odblokować treningu przez usunięcie rozmowy. Wyjaśnienie błędnego zgłoszenia wymaga wyboru powodu i oddzielnego potwierdzenia. STOP działa także przy otwartej pamięci. Brak potwierdzenia z urządzenia nie jest potwierdzeniem zatrzymania treningu.
-- Odbiór fizyczny wykonaj także w 1366 × 584 przy 200% tekstu. Zapisz silnik, wybrany głos, dostępność granic wyrazów, zachowanie po przerwaniu i widoczność STOP. Nie zamieszczaj treści prywatnej diagnostyki w logach.
+- Brak Adama lub Pauliny oznacza, że przeglądarka nie udostępnia danego polskiego głosu lokalnie. Dodaj go w ustawieniach mowy Windows i ponownie otwórz Chrome. Na telefonie sprawdź ustawienia zamiany tekstu na mowę. Pakiet nie dostarcza głosów Microsoft.
+- Głos i mikrofon są niezależne. Brak lokalnego rozpoznawania polskiego nie blokuje próby głosu ani słuchania odpowiedzi po wpisaniu pytania.
+- Sprawdź poziom głośności, wyciszenie karty, systemowe wyjście audio i opcję czytania. Jeżeli lektor nie zacznie, przerwij odczyt przyciskiem rozmowy i wybierz inny lokalny głos. Przeglądarka nie potwierdza, czy fizyczny głośnik był słyszalny.
+- Słuchanie, oczekiwanie w ciszy i świadome milczenie to odrębne stany. Brak ruchu ust w Lite lub przy systemowym ograniczeniu animacji jest zamierzony.
 
-## Dla integratora
+## Integracja
 
-server.mjs buduje jeden pokój Cloud III z lab, portyKalkulatora, dusza w konfiguracji dluga, symulator3 i pamiecHttp na /memory. Obsługa /turn korzysta z oryginalnego serwera. Konto próbne wolno stosować wyłącznie w laboratorium. W produkcie musi pochodzić z autoryzowanej sesji. Bez zmian reguł bezpieczeństwa. Współdzielony produkt nie został zmieniony.
+Punkt wyjścia Pocket 99c93796fa7861306517798ab3db68a0b6059eff. Weryfikacja IV na nominacji 871b44ffbeca7209ba9b59f69a99fa7d5c2b9c6f. Pakiet używa potomka 070f6998e73eccab62eb9b8aeb73efefa3233ebb z poprawkami obecności klienta W4-02 i Sports Brain 67146665e0d85b10174ae219f1a2d5cbebb2696f. Pliki core są kopiowane bez modyfikacji. Widok jest osobny od kopii Alive w dostawie IV.
 
-view.mjs przekazuje stany sterownika do persona.mjs, odpowiedzi z diag do diagnostics.mjs, a wywołania pamięci do memory.mjs. expression.mjs nasłuchuje zdarzeń obiektów używanych przez ustaChrome. Nie generuje głosu, nie instalujemy globalnych nadpisań. Tryb Lite i prefers-reduced-motion ograniczają ruch. Żart pochodzi z intencji silnika. Brak intencji nie jest uzupełniany analizą tekstu.
+Własny punkt wejścia uruchamia lab, portySportsBrain, dusza, pamiecHttp, symulator3 i limity IV. Wybór symulatora jest stały. Nie uruchamiaj samych modułów core. Dane laboratoryjne trafiają do %LOCALAPPDATA%\.BiegaMy-PocketIV\synthetic.db. Wersja nie przenosi profili III. Historia w DOM znika m.in. po zmianie karty. Nie jest bazą pamięci. Zmiana portretu nie przeładowuje strony. Ustawienia głosu dotyczą otwartej strony.
 
-W repozytorium polecenie node build.mjs ŚCIEŻKA_DO_CZYSTEJ_BAZY NOWY_KATALOG tworzy pakiet z niezmienionych zależności wykonawczych. Z repo można też uruchomić node server.mjs ŚCIEŻKA_DO_CZYSTEJ_BAZY. W paczce wystarcza node server.mjs. Opcjonalne --proba podstawia tylko atrapy urządzeń Cloud III, używa oddzielnego test.db i oznacza symulację. Domyślny start korzysta z rzeczywistych adapterów Chrome. Port losowy, wyłącznie 127.0.0.1. Tryby płatne i płatne skrypty startowe nie są częścią tego uruchomienia.
+Sterownik rozmowaGlosowa, łącze lacze, uchoChrome i ustaChrome pochodzą z Cloud III. Test i odpowiedzi tekstowe poza nasłuchem wywołują tę samą instancję usta.mow. Port zdania w expression.mjs przekazuje rate i volume, reaguje na start, boundary, pause, resume, end oraz error. Spóźnione zdarzenia po przerwaniu są pomijane. Gdy brak granic słów, zostaje jeden akcent na rozpoczęcie zdania. W4-01 usuwa stan oczekiwania przy unieważnieniu i sprawdza właściciela tury przed zmianą widoku.
 
-
-## Real Experience • odbiór wykończenia
-
-W ustawieniach rozmowy wybierz Portret próbny. O zachowuje obecny portret. A „Poranek” przybliża twarz. B „Grafit” wzmacnia kontur, C „Stadion” dodaje światło brzegowe. Wybór zmienia tylko prezentację w bieżącym widoku. Osobny plik Portrety.html działa bez serwera i pozwala obejrzeć 28 kombinacji. Przycisk odtwarzania uruchamia krótką próbkę głosu testowego. Ta próbka nie zastępuje głosu w aplikacji. Szczegóły w ONE-BUTTON-IV.md.
-
-Do odtworzenia porównania w katalogu roboczym uruchom sample_pl.py z zainstalowanym pakietem espeakng-loader, następnie node ze ścieżką do compare.mjs. Test compare_test.py oczekuje katalogu udostępnionego lokalnie na 127.0.0.1:8690. Aplikacja nie wymaga tych narzędzi.
+Z repozytorium wykonaj node build.mjs ŚCIEŻKA_DO_CZYSTEJ_BAZY_IV NOWY_KATALOG. W pakiecie uruchom node server.mjs na Linuxie lub Start.cmd w Windows. W trybie programisty node server.mjs ŚCIEŻKA_DO_BAZY akceptuje oba punkty z versions.mjs. Testy Python Playwright oczekują LAB z adresem instancji, AXE_JS ze ścieżką do axe.min.js oraz Chromium. Do testów weryfikujących pamięć używaj czystego LOCALAPPDATA.
 
 🟣 ASTRA CLOUD II — PRODUCT DESIGN & EXPERIENCE

@@ -137,7 +137,7 @@ input[type=checkbox]{accent-color:var(--hot);flex:none;width:24px;height:24px;ma
 [data-mic] #mic{color:#8cf6bc}
 [data-mic] #mic:before{background:currentColor}
 .shortcuts{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px}
-.shortcuts #remember,.shortcuts #history{margin:0;padding:8px;color:#ffaf74;background:none;font-size:1rem}
+.shortcuts #preview,.shortcuts #remember,.shortcuts #history{margin:0;padding:8px;color:#ffaf74;background:none;font-size:1rem}
 #transcript{display:block;width:min(670px,90%);min-height:auto}
 #transcript h1{font-size:clamp(1.7rem,4vw,2.4rem)}
 #lines{list-style:none;padding:0}
@@ -299,3 +299,21 @@ body:has(#memory:not([hidden]),#transcript:not([hidden])) #outside{display:none}
 [data-finish=C] .mouth,[data-finish=C] .teeth{scale:1.09 1.45}
 [data-finish=C] .mark{display:none}
 [data-pose=still] .laugh-lines{display:none}
+
+/* Pocket II */
+#audioTools{display:flex;align-items:start;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px auto}
+#sound{margin:0;border:0;text-align:left;min-width:0;max-width:100%}
+#sound[open]{width:100%;padding:0 12px 12px;background:#1a1d23;border-radius:16px}
+#sound summary,#sample{font-size:.98rem;font-weight:650;min-height:46px;padding:10px 14px}
+#sample{background:#282c32;color:#fff}
+#sound label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#sound input[type=range]{width:100%;min-height:44px;margin:0;accent-color:#ff8c39}
+#sound output{margin-left:auto;color:#ffad67;font-weight:700}
+#sound select{width:100%;color:#fff}
+#speaker{color:#ffd2ac}
+#speaker:before{content:'· ';font-weight:bold}
+#withdraw{margin:6px 0}
+.shortcuts{flex-wrap:wrap}
+[data-outside] #audioTools{display:none}
+[data-outside] #speaker{color:#312312}
+@media(max-height:650px) and (min-width:751px){#conversation{padding-block:10px}#label{font-size:2rem}#reply{margin-block:6px}#talk{margin-top:4px}#hint{margin-block:4px}}

@@ -26,7 +26,7 @@ export function articulation(root,win=window){
  return {stop,word}
 }
 
-export function expression(root,win=window){
+export function expression(root,win=window,settings=()=>({}),notify=()=>{}){
  const lips=articulation(root,win)
  let latest=null
  function stop(){
@@ -37,10 +37,12 @@ export function expression(root,win=window){
  function Utterance(text){
   stop()
   const u=new win.SpeechSynthesisUtterance(text)
+  Object.assign(u,settings())
   latest=u
+  notify('waiting')
   let speaking=false,previous=-1
   const pulse=e=>{
-   if(latest!==u||!speaking||e.name==='sentence')return
+   if(latest!==u||u.volume===0||!speaking||e.name==='sentence')return
    const index=e.charIndex
    if(!Number.isInteger(index)||index<0||index>=u.text.length||index<=previous)return
    previous=index
@@ -50,6 +52,7 @@ export function expression(root,win=window){
   const start=e=>{
    if(latest!==u||root.hasAttribute('data-stop')||win.document.hidden)return
    speaking=true
+   notify('speaking')
    root.dataset.voicing='yes'
    // Pojedynczy akcent na początku zdania, jeżeli głos nie emituje granic.
    if(e.type==='start')pulse({charIndex:0})
@@ -60,12 +63,13 @@ export function expression(root,win=window){
   u.addEventListener('pause',()=>{
    if(latest!==u)return
    speaking=false
+   notify("paused")
    lips.stop()
    delete root.dataset.voicing
   })
-  for(const name of ['end','error'])u.addEventListener(name,()=>{if(latest===u)stop()})
+  for(const name of ['end','error'])u.addEventListener(name,()=>{if(latest===u){stop();notify(name)}})
   return u
  }
  win.document.addEventListener('visibilitychange',()=>{if(win.document.hidden)stop()})
- return {stop,port:{speechSynthesis:win.speechSynthesis,SpeechSynthesisUtterance:Utterance}}
+ return {stop,freeze:lips.stop,port:{speechSynthesis:win.speechSynthesis,SpeechSynthesisUtterance:Utterance}}
 }

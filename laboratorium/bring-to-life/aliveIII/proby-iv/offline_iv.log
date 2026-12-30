@@ -1,0 +1,3 @@
+STOP lokalny: mikrofon i lektor wyłączone. Serwer nie potwierdził zatrzymania, bo nie ma z nim połączenia. Wyślę STOP ponownie, zanim ruszy cokolwiek innego.
+['interrupt', 'stop', 'stop', 'state', 'state']
+PASS

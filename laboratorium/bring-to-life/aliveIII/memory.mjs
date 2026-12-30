@@ -115,7 +115,7 @@ export function memoryView({request,forget,canOpen,onErase}){
   add(consent,'small','Cofnięcie pierwszej zgody przeniesie wpisy do kosza na 10 minut. Model w tej próbie działa lokalnie.')
   const warning=add(consent,'details','')
   add(warning,'summary','Dlaczego chmura jest wyłączona?')
-  add(warning,'p','W badanej wersji polecenie „Zapamiętaj” może zapisać wpis bez blokady. Plan może wrócić przez historię mimo wyłączonej zgody sportowej. W tej próbie działa wyłącznie lokalny symulator. Używaj danych przykładowych.')
+  add(warning,'p','Wpis zapisany bez zgody na model pozostaje lokalny również po późniejszym włączeniu modelu. Odblokowanie dotyczy wyłącznie tego wpisu. W tej próbie działa wyłącznie lokalny symulator. Używaj danych przykładowych.')
   const saved=section('Zapisane na później'),now=section('Tylko w tej rozmowie')
   for(const [key,title] of Object.entries(w.rodzaje)){
    for(const box of [saved,now]){
