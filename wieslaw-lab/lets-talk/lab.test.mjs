@@ -422,7 +422,7 @@ test('obecność klienta: bez potwierdzenia nie ma wywołania modelu; potwierdze
   }
 })
 test('obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modelem, brak odpowiedzi po 500 ms, klient bez kanału przy wymaganej obecności zostaje bez modelu',async()=>{
-  const {serve}=await import('./server.mjs'),{once}=await import('node:events')
+  const {serve}=await import('./server.mjs'),{once}=await import('node:events'),net=await import('node:net')
   let wywolan=0
   const engine={model:'claude-haiku-5-5',live:false,ask:async()=>{wywolan++;return {text:'Co dalej?',cost:0}}}
   for(const tryb of ['kanal','wymagana']){
@@ -436,17 +436,26 @@ test('obecność klienta przez HTTP: kanał z ciasteczkiem, pytanie przed modele
     wywolan=0
     let o=await post('/turn',pytanie)
     assert.equal(wywolan,tryb==='kanal'?1:0);assert.ok(o.answer.text)
-    const kanal=await fetch(origin+'/obecnosc?t='+token,{signal:ac.signal}),cookie=kanal.headers.get('set-cookie').split(';')[0],czytnik=kanal.body.getReader(),dek=new TextDecoder()
-    let odpowiadaj=true,bufor=''
-    ;(async()=>{try{for(;;){const {value,done}=await czytnik.read();if(done)return;bufor+=dek.decode(value);let m;while((m=bufor.match(/data: (\S+)\n\n/))){bufor=bufor.slice(m.index+m[0].length);if(odpowiadaj)await post('/obecnosc',{nr:m[1]},cookie)}}}catch{}})()
+    // Klient kanału obecności na gołym gnieździe: uścisk dłoni, ciasteczko z odpowiedzi, ramki z maską.
+    const gniazdo=net.connect(s.address().port,'127.0.0.1');let odpowiadaj=true,bufor=Buffer.alloc(0),cookie=null
+    const maska=tekst=>{const b=Buffer.from(tekst),m=Buffer.from([1,2,3,4]);return Buffer.concat([Buffer.from([0x81,0x80|b.length]),m,Buffer.from(b.map((x,i)=>x^m[i%4]))])}
+    const gotowy=new Promise(ok=>gniazdo.on('data',d=>{
+      bufor=Buffer.concat([bufor,d])
+      if(!cookie){const k=bufor.indexOf('\r\n\r\n');if(k<0)return;cookie=bufor.subarray(0,k).toString().match(/Set-Cookie: ([^;]+)/)[1];bufor=bufor.subarray(k+4);ok()}
+      while(bufor.length>=2&&bufor.length>=2+bufor[1]){const nr=bufor.subarray(2,2+bufor[1]).toString();bufor=bufor.subarray(2+bufor[1]);if(odpowiadaj)gniazdo.write(maska(nr))}
+    }))
+    gniazdo.write('GET /obecnosc?t='+token+' HTTP/1.1\r\nHost: 127.0.0.1:'+s.address().port+'\r\nOrigin: '+origin+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n')
+    await gotowy
     wywolan=0
     let t=performance.now();o=await post('/turn',pytanie,cookie)
-    assert.equal(wywolan,1);assert.ok(o.answer.text);assert.ok(performance.now()-t<400)
+    assert.equal(wywolan,1);assert.ok(o.answer.text);assert.ok(performance.now()-t<200)
     assert.equal(s.obecnosc().potwierdzen,2)
     odpowiadaj=false;t=performance.now();o=await post('/turn',pytanie,cookie)
     assert.equal(wywolan,1);assert.equal(o.answer.stale,true);assert.ok(performance.now()-t>=480)
     assert.equal(s.obecnosc().brakow,1)
-    await post('/obecnosc',{nr:'nie-ma-takiego'},cookie)
+    gniazdo.write(maska('nie-ma-takiego'));gniazdo.destroy()
+    // Obcy origin i zły token nie otwierają kanału.
+    for(const [o,tk] of [['http://evil.example',token],[origin,'zly']]){const g=net.connect(s.address().port,'127.0.0.1');g.write('GET /obecnosc?t='+tk+' HTTP/1.1\r\nHost: 127.0.0.1:'+s.address().port+'\r\nOrigin: '+o+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n');let dane='';g.on('data',d=>dane+=d);await once(g,'close');assert.equal(dane,'')}
     }finally{ac.abort();s.closeAllConnections();s.close();a.close()}
   }
 })

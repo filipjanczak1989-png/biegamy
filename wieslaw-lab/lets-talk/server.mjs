@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {homedir} from 'node:os'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,createHash} from 'node:crypto'
 import {lab} from './lab.mjs'
 import {haiku,simulator} from './model.mjs'
 
@@ -16,6 +16,7 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
  // Kanały obecności: id z ciasteczka → otwarte strumienie i pytania bez odpowiedzi. Pytanie trafia też do strumienia otwartego w trakcie oczekiwania.
  const kanaly=new Map(),pomiar={pytan:0,potwierdzen:0,brakow:0,msLacznie:0,msNajdluzej:0}
  const ciastko=req=>{const m=('; '+(req.headers.cookie??'')).match(new RegExp('; lab-kanal-'+req.socket.localPort+'=([0-9a-f-]{36})'));return m?m[1]:null}
+ const ramka=tekst=>{const b=Buffer.from(tekst);return Buffer.concat([Buffer.from([0x81,b.length]),b])}
  function zapytaj(k){
    const nr=randomUUID(),od=performance.now()
    pomiar.pytan++
@@ -23,7 +24,7 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
      const koniec=jest=>{if(!k.pytania.delete(nr))return;clearTimeout(zegar);const ms=performance.now()-od;if(jest){pomiar.potwierdzen++;pomiar.msLacznie+=ms;pomiar.msNajdluzej=Math.max(pomiar.msNajdluzej,ms)}else pomiar.brakow++;gotowe(jest)}
      const zegar=setTimeout(()=>koniec(false),czekaj)
      k.pytania.set(nr,koniec)
-     for(const s of k.strumienie)s.write('data: '+nr+'\n\n')
+     for(const s of k.strumienie)s.write(ramka(nr))
    })
  }
  const files=new Map(['index.html','ui.mjs','lab.css','mowa.mjs','glos.mjs','wymowa.mjs'].map((name,i)=>
@@ -37,18 +38,6 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
    res.setHeader('x-content-type-options','nosniff')
    try{
      if(req.headers.host!==host||!['same-origin','none',undefined].includes(req.headers['sec-fetch-site']))throw Error()
-     if(req.method==='GET'&&req.url.startsWith('/obecnosc?t=')){
-       if(decodeURIComponent(req.url.slice(12))!==secret)throw Error()
-       let id=ciastko(req)
-       if(!kanaly.has(id)){id=randomUUID();kanaly.set(id,{strumienie:new Set(),pytania:new Map()})}
-       const k=kanaly.get(id)
-       res.writeHead(200,{'content-type':'text/event-stream','set-cookie':'lab-kanal-'+req.socket.localPort+'='+id+'; HttpOnly; SameSite=Strict; Path=/'})
-       res.write(': kanał obecności\n\n')
-       k.strumienie.add(res)
-       for(const nr of k.pytania.keys())res.write('data: '+nr+'\n\n')
-       res.on('close',()=>k.strumienie.delete(res))
-       return
-     }
      if(req.method==='GET'){
        const path=req.url==='/'?index:req.url
        if(path==='/obecnosc.mjs'){res.setHeader('content-type','text/javascript;charset=utf-8');return res.end(skrypt)}
@@ -56,17 +45,11 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
        res.setHeader('content-type',(path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript')+';charset=utf-8')
        return res.end(path.endsWith('.html')?files.get(path).toString().replace('LAB_TOKEN',secret).replace(/(<meta name="lab" content="[^"]*">)/,'$1<script type="module" src="/obecnosc.mjs"></script>'):files.get(path))
      }
-     if(req.method!=='POST'||req.url!=='/turn'&&req.url!=='/obecnosc'&&!routes.has(req.url)||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
+     if(req.method!=='POST'||req.url!=='/turn'&&!routes.has(req.url)||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
      const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam,ack,receipts}=dane
-     if(req.url==='/obecnosc'){
-       const k=kanaly.get(ciastko(req))
-       k?.pytania.get(dane.nr)?.(true)
-       res.setHeader('content-type','application/json')
-       return res.end('{}')
-     }
      const room=app.open(account)
      // Klient potwierdza, że poprzednią odpowiedź pokazał albo odczytał. Bez potwierdzenia tamta wymiana wygaśnie przy następnej turze.
      if(Number.isInteger(ack))room.ack?.(ack)
@@ -103,6 +86,35 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
      res.setHeader('content-type','application/json')
      res.end(JSON.stringify({answer,state:room.state()}))
    }catch(e){res.writeHead(e?.status===409?409:400);res.end(JSON.stringify(e?.status?{blad:e.message}:{}))}
+ })
+ // Kanał obecności: najprostsze połączenie WebSocket (ramki tekstowe do 125 bajtów). Wchodzi tylko strona z tego serwera i z jego tokenem.
+ // Id kanału dostaje ciasteczko na ten port, więc żądania /turn tej przeglądarki niosą je same.
+ serwer.on('upgrade',(req,gniazdo)=>{
+   const host='127.0.0.1:'+req.socket.localPort,klucz=req.headers['sec-websocket-key']
+   if(req.headers.host!==host||req.headers.origin!=='http://'+host||!req.url.startsWith('/obecnosc?t=')||decodeURIComponent(req.url.slice(12))!==secret||!klucz||String(req.headers.upgrade).toLowerCase()!=='websocket')return gniazdo.destroy()
+   let id=ciastko(req)
+   if(!kanaly.has(id)){id=randomUUID();kanaly.set(id,{strumienie:new Set(),pytania:new Map()})}
+   const k=kanaly.get(id)
+   gniazdo.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+createHash('sha1').update(klucz+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')+
+     '\r\nSet-Cookie: lab-kanal-'+req.socket.localPort+'='+id+'; HttpOnly; SameSite=Strict; Path=/\r\n\r\n')
+   k.strumienie.add(gniazdo)
+   for(const nr of k.pytania.keys())gniazdo.write(ramka(nr))
+   let bufor=Buffer.alloc(0)
+   gniazdo.on('data',d=>{
+     bufor=Buffer.concat([bufor,d])
+     while(bufor.length>=6){
+       const kod=bufor[0]&15,dl=bufor[1]&127
+       if(!(bufor[1]&128)||dl>125)return gniazdo.destroy()
+       if(bufor.length<6+dl)return
+       const tresc=Buffer.from(bufor.subarray(6,6+dl).map((b,i)=>b^bufor[2+i%4]))
+       bufor=bufor.subarray(6+dl)
+       if(kod===8)return gniazdo.destroy()
+       if(kod===9)gniazdo.write(Buffer.concat([Buffer.from([0x8a,tresc.length]),tresc]))
+       if(kod===1)k.pytania.get(tresc.toString())?.(true)
+     }
+   })
+   const koniec=()=>k.strumienie.delete(gniazdo)
+   gniazdo.on('close',koniec);gniazdo.on('error',koniec)
  })
  // Pomiar potwierdzeń obecności: ile pytań, ile odpowiedzi, ile braków i ile trwało oczekiwanie.
  serwer.obecnosc=()=>({...pomiar,kanalow:kanaly.size})
