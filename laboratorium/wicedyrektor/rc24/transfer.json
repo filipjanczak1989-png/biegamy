@@ -1,0 +1,29 @@
+[
+  {
+    "mode": "pierwsza",
+    "meters": 4444,
+    "flag": false,
+    "private": false,
+    "seen": [
+      4444
+    ]
+  },
+  {
+    "mode": "ponowna",
+    "meters": 4444,
+    "flag": true,
+    "private": false,
+    "seen": [
+      4444
+    ]
+  },
+  {
+    "mode": "transfer",
+    "meters": 4444,
+    "flag": false,
+    "private": false,
+    "seen": [
+      4444
+    ]
+  }
+]

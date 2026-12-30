@@ -1,0 +1,24 @@
+{
+  "before": {
+    "integrity": "ok",
+    "plan_biegow": {
+      "n": 53575,
+      "sha256": "9499d9583c6be872db0cb8c651d994aabf05ef9768e4c9fc43486db3cc07e1c0"
+    },
+    "przyjete_importy": {
+      "n": 50163,
+      "sha256": "610c44f6138f7288939ce660122a4a54372b54adb2cc99473e1f5d756d2a8bae"
+    }
+  },
+  "after": {
+    "integrity": "ok",
+    "plan_biegow": {
+      "n": 53575,
+      "sha256": "9499d9583c6be872db0cb8c651d994aabf05ef9768e4c9fc43486db3cc07e1c0"
+    },
+    "przyjete_importy": {
+      "n": 50163,
+      "sha256": "610c44f6138f7288939ce660122a4a54372b54adb2cc99473e1f5d756d2a8bae"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const load=n=>JSON.parse(readFileSync(n+'.json'))
+const s=load('season'),c=load('club'),cold=load('cold'),y=load('year'),cr=load('crash')
+const ledger=readFileSync('ledger.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(','))
+assert.equal(new Set(ledger.map(l=>l[0])).size,500)
+for(const [i,n] of ['planned','runs','meters','late','retries'].entries())assert.equal(ledger.reduce((a,l)=>a+Number(l[i+2]),0),s[n])
+assert.deepEqual(cr.before,cr.after)
+assert.equal(cr.after.plan_biegow.n,s.planned)
+assert.equal(cr.after.przyjete_importy.n,s.runs)
+assert.equal(c.periods.length,40)
+for(const p of c.periods){
+ assert.deepEqual(p.errors,[])
+ assert.deepEqual([p.actual.osob,p.actual.metry,p.actual.treningi,p.actual.jednostek,p.actual.wykonane],[50,p.meters,p.count,p.plans,p.count])
+}
+assert.equal(c.periods.reduce((a,p)=>a+p.actual.metry,0),s.meters)
+assert.equal(c.annual.length,20)
+for(const a of c.annual)assert(a.m===a.ath&&a.m===a.coach&&!a.unlinked)
+for(const group of [c.permissions,c.recovery,cold,y.sample])assert.equal(group.length,10)
+for(const a of c.permissions)assert(a.revoked[0]===401&&a.former[0]===403&&a.after[1]===0&&a.previousStatus===403&&a.owner===a.expected)
+for(const a of c.recovery)assert(a.n===49&&!a.missing.length&&!a.extra.length)
+for(const a of cold)assert(a.rows===50&&a.unique===50&&!a.missing.length&&a.painFirst&&a.painSeen&&!a.reset)
+assert(y.disconnected&&y.retry&&y.meters===5555)
+for(const a of y.sample)assert(a.away===1&&a.group===1&&a.revoked[0]===403&&a.old[0]===403&&a.owner===39444)
+console.log('Kontrole integralności OK. Do decyzji — widoczność wpisów historycznych:')
+for(const k of ['lateOnly','repeatFlag','transferLate','transferFlag','final'])console.log(k,y.sample.map(r=>r[k]))

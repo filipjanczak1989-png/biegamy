@@ -1,0 +1,427 @@
+{
+  "sample": [
+    {
+      "tr": "piotr",
+      "id": "zaw4",
+      "next": "tola",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "tola",
+      "id": "zaw54",
+      "next": "coach0",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach0",
+      "id": "zaw104",
+      "next": "coach1",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach1",
+      "id": "zaw154",
+      "next": "coach2",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach2",
+      "id": "zaw204",
+      "next": "coach3",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach3",
+      "id": "zaw254",
+      "next": "coach4",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach4",
+      "id": "zaw304",
+      "next": "coach5",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach5",
+      "id": "zaw354",
+      "next": "coach6",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach6",
+      "id": "zaw404",
+      "next": "coach7",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    },
+    {
+      "tr": "coach7",
+      "id": "zaw454",
+      "next": "piotr",
+      "away": 1,
+      "group": 1,
+      "revoked": [
+        403,
+        null
+      ],
+      "lateOnly": [
+        200,
+        7000
+      ],
+      "repeatFlag": true,
+      "after": [
+        200,
+        15000
+      ],
+      "beforeLate": [
+        200,
+        0
+      ],
+      "transferLate": [
+        200,
+        4444
+      ],
+      "transferFlag": false,
+      "old": [
+        403,
+        null
+      ],
+      "current": [
+        200,
+        13444
+      ],
+      "final": [
+        200,
+        13444
+      ],
+      "owner": 39444
+    }
+  ],
+  "disconnected": true,
+  "retry": true,
+  "meters": 5555
+}
