@@ -1,0 +1,17 @@
+zadanie	harmonogram_UTC	na_dobe_lub_okres	plik	linia
+miesiac-karta	0 4 1 * *	1/mies	supabase/migrations/20260807190000_suma_biegowa.sql	77
+okienko-log-30d	27 3 * * *	1/d	supabase/migrations/20261101_okienko_log.sql	45
+okienko-siec-cache-24h	7 * * * *	24	supabase/migrations/20261101_okienko_pamiec.sql	54
+akcja-zamkniecie	15 23 * * *	1/d	supabase/migrations/20261102_akcja_dzien5.sql	96
+akcja-niedziela	0 18 * * 0	1/tydz	supabase/migrations/20261102_akcja_dzien5.sql	103
+akcja-wyprawa-slad	*/15 * * * *	96	supabase/migrations/20261104_akcja_wyprawa.sql	123
+akcja-firmy-sprzatanie	17 3 * * *	1/d	supabase/migrations/20261105_akcja_firmy_zgloszenia.sql	175
+okienko-v2-log-30d	29 3 * * *	1/d	supabase/migrations/20261105_okienko_v2_przelacznik.sql	88
+okienko-v2-rozmowa-1d	31 3 * * *	1/d	supabase/migrations/20261105_okienko_v2_przelacznik.sql	102
+okladki-imprez-noc	40 2 * * *	1/d	supabase/migrations/20261105_okladki_automat.sql	26
+akcja-bieg-automat	25 * * * *	24	supabase/migrations/20261126_akcja_bieg_wyniki.sql	462
+akcja-bieg-sprzatanie	43 3 * * *	1/d	supabase/migrations/20261126_akcja_bieg_wyniki.sql	463
+akcja-bieg-przypomnienie	0,20,40 7 * * *	3	supabase/migrations/20261128_akcja_bieg_przypomnienie_cron.sql	9
+akcja-progi	*/5 * * * *	288	supabase/migrations/20261210_akcja_progi.sql	137
+wpisy-zdjecia-sprzatanie	*/15 * * * *	96	supabase/migrations/20261256_wpisy_zdjecia_e2.sql	74
+zdjecia-przepisow-kolejka	*/2 * * * *	720	supabase/migrations/20261269_przepisy_zdjecia_kolejka.sql	84

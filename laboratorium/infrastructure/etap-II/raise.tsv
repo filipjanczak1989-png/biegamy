@@ -1,0 +1,14 @@
+plik	linia	poziom
+supabase/migrations/20261102_akcja_push_nie_blokuje_startu.sql	24	warning
+supabase/migrations/20261106_akcja_start_przelaczniki.sql	89	notice
+supabase/migrations/20261207_WYCOFANIE_akcja_bieg_okno_19_dni.sql	42	notice
+supabase/migrations/20261210_akcja_progi.sql	56	warning
+supabase/migrations/20261211_WYCOFANIE_akcja_bieg_najlepszy_proba.sql	10	warning
+supabase/migrations/20261211_akcja_bieg_najlepszy_proba.sql	40	warning
+supabase/migrations/20261215_akcja_bieg_czas_z_tempa_bez_limitu.sql	90	notice
+supabase/migrations/20261215_akcja_bieg_czas_z_tempa_bez_limitu.sql	101	notice
+supabase/migrations/20261217_akcja_bieg_v7_czas_wymagany.sql	103	notice
+supabase/migrations/20261217_akcja_bieg_v7_czas_wymagany.sql	105	notice
+supabase/migrations/20261217_akcja_bieg_v7_czas_wymagany.sql	118	notice
+supabase/migrations/20261218_akcja_bieg_v8_profil.sql	43	notice
+supabase/migrations/20261218_akcja_bieg_v8_profil.sql	53	notice

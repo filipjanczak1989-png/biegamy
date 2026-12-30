@@ -1,0 +1,12 @@
+--- a/supabase/functions/morning-brief-cron/index.ts
++++ b/supabase/functions/morning-brief-cron/index.ts
+@@ -39,5 +39,8 @@
+     if (!aths || !aths.length) return json({ ok: true, sent: 0, reason: "no athletes" });
+
+-    const ids = aths.map((a: any) => a.id);
++    // Tylko osoby należne w tej godzinie. Licznik total nadal obejmuje całą listę.
++    const ids = aths.filter((a: any) => (a.morning_push_hour ?? 6) === plHour)
++      .map((a: any) => a.id);
++    if (!ids.length) return json({ ok: true, sent: 0, total: aths.length });
+     const od90 = new Date(Date.now() - 90 * 864e5).toISOString();
+     const { data: l90 } = await sb.from("training_logs")

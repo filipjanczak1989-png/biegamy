@@ -1,0 +1,145 @@
+--- a/supabase/functions/generate-training-plan/index.ts
++++ b/supabase/functions/generate-training-plan/index.ts
+@@ -1795,5 +1795,5 @@
+     // Early bail — raw > 4.5 MB na pewno > 5 MB w base64
+     if (buffer.byteLength > 4.5 * 1024 * 1024) {
+-      console.warn(`[fetchImageAsBase64] Skip — raw ${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB > 4.5 MB threshold. URL: ${url.substring(0, 80)}...`);
++      console.warn("image.raw_too_large", buffer.byteLength);
+       return null;
+     }
+@@ -1808,5 +1808,5 @@
+     // KLUCZOWY FIX: real base64.length check (Anthropic limit 5 MB)
+     if (base64.length > 5 * 1024 * 1024) {
+-      console.warn(`[fetchImageAsBase64] Skip — base64 ${(base64.length / 1024 / 1024).toFixed(2)} MB > 5 MB Anthropic limit (raw ${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB). URL: ${url.substring(0, 80)}...`);
++      console.warn("image.encoded_too_large", base64.length);
+       return null;
+     }
+@@ -1814,5 +1814,5 @@
+     return { data: base64, mediaType: contentType };
+   } catch (e) {
+-    console.error("fetchImageAsBase64 error:", e);
++    console.error("image.fetch_failed");
+     return null;
+   }
+@@ -1865,5 +1865,5 @@
+     const firstBrace = cleaned.indexOf('{');
+     if (firstBrace === -1) {
+-      console.error("Failed to parse (no { found):", cleaned.substring(0, 800));
++      console.error("plan.missing_brace", cleaned.length);
+       throw new Error("Claude zwrócił nieprawidłowy JSON (brak otwierającego nawiasu)");
+     }
+@@ -1879,5 +1879,5 @@
+     }
+     if (lastBrace === -1) {
+-      console.error("Failed to parse (unbalanced braces):", cleaned.substring(0, 800));
++      console.error("plan.unbalanced", cleaned.length);
+       console.error("Full length:", cleaned.length, "firstBrace:", firstBrace);
+       throw new Error("Claude zwrócił nieprawidłowy JSON (niezamknięte nawiasy — odpowiedź obcięta na max_tokens?)");
+@@ -1889,7 +1889,5 @@
+       return parsed;
+     } catch (e2) {
+-      console.error("Failed extracted JSON:", extracted.substring(0, 500));
+-      console.error("Full text first 300:", cleaned.substring(0, 300));
+-      console.error("Full text last 300:", cleaned.substring(Math.max(0, cleaned.length - 300)));
++      console.error("plan.invalid_json", extracted.length, cleaned.length);
+       throw new Error("Claude zwrócił nieprawidłowy JSON (parse failed nawet po bracket matching)");
+     }
+@@ -2303,5 +2301,5 @@
+     }
+     
+-    console.log(`[generate-training-plan] Calling Claude — athlete:${athlete_id} plan_type:${plan_type} weeks:${weeks}`);
++    console.log("plan.generation_started");
+     const zuzycie: { usage?: any; model?: string } = {};
+     let aiResponse: any;
+@@ -2472,5 +2470,5 @@
+         stepsOkCount++;
+       } else {
+-        console.warn(`[generate-training-plan] ⚠️ Odrzucone steps [${w.date} ${w.workout_type}]: ${v.errors.join('; ')}`);
++        console.warn("plan.invalid_steps", v.errors.length);
+         w.steps = null; // anti-fabrication — nie ufamy modelowi w ciemno
+         stepsRejectedCount++;
+--- a/supabase/functions/generate-coach-brief/index.ts
++++ b/supabase/functions/generate-coach-brief/index.ts
+@@ -266,5 +266,5 @@
+     
+     if (actualName && actualName.toLowerCase().trim() !== expectedName.toLowerCase().trim()) {
+-      console.warn(`[Klaudiusz] NAME MISMATCH: id ${item.athlete_id.slice(0,8)} — AI napisało "${actualName}", powinno być "${expectedName}". Koryguję.`);
++      console.warn("brief.name_mismatch");
+       corrections++;
+       // Korekta: name w urgent/warning, to w actions
+@@ -1040,5 +1040,5 @@
+     brief = JSON.parse(extractJson(text));
+   } catch (e) {
+-    console.error("[Klaudiusz] JSON parse error. Raw:", text.slice(0, 500));
++    console.error("brief.invalid_json", text.length);
+   }
+
+--- a/supabase/functions/generate-athlete-report/index.ts
++++ b/supabase/functions/generate-athlete-report/index.ts
+@@ -517,5 +517,5 @@
+     return { data: base64, mediaType: contentType };
+   } catch (e) {
+-    console.error("fetchImageAsBase64 error:", e);
++    console.error("report.image_fetch_failed");
+     return null;
+   }
+@@ -1310,5 +1310,4 @@
+     if (violations.length > 0 && reportMarkdown.length > 100) {
+       console.log(`🛡️ Post-validator: ${violations.length} naruszeń, regeneruję raport`);
+-      console.log(`   ${violations.join("\n   ")}`);
+       
+       const fixPrompt = `Twój poprzedni raport zawiera BŁĘDY które musisz poprawić:
+--- a/supabase/functions/generate-recipe/index.ts
++++ b/supabase/functions/generate-recipe/index.ts
+@@ -204,5 +204,5 @@
+     try { parsed = JSON.parse(extractJson(rawText)); }
+     catch (e) {
+-      console.error("[recipe] JSON parse error:", (e as Error)?.message, "raw(500):", rawText.slice(0, 500));
++      console.error("recipe.invalid_json", rawText.length);
+       return jsonResponse({ ok: false, error: "parse_error" }, 200);
+     }
+--- a/supabase/functions/ocr-training-screen/index.ts
++++ b/supabase/functions/ocr-training-screen/index.ts
+@@ -184,5 +184,5 @@
+       parsed = JSON.parse(extractJson(rawText));
+     } catch (e) {
+-      console.error("[ocr] JSON parse error:", e.message, "raw(500):", rawText.slice(0, 500));
++      console.error("ocr.invalid_json", rawText.length);
+       return new Response(
+         JSON.stringify({ ok: false, error: "parse_error" }),
+--- a/supabase/functions/food-recognize/index.ts
++++ b/supabase/functions/food-recognize/index.ts
+@@ -224,5 +224,5 @@
+     parsed = JSON.parse(extractJson(text));
+   } catch (e) {
+-    console.error("Failed to parse Claude response:", text.slice(0, 500));
++    console.error("food.invalid_json", text.length);
+   }
+
+--- a/supabase/functions/food-micronutrients/index.ts
++++ b/supabase/functions/food-micronutrients/index.ts
+@@ -146,5 +146,5 @@
+       micros = JSON.parse(extractJson(text));
+     } catch (e) {
+-      console.error('JSON parse failed:', text.slice(0, 500));
++      console.error("micronutrients.invalid_json", text.length);
+       return new Response(JSON.stringify({ error: 'AI returned invalid JSON' }), {
+         status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+--- a/supabase/functions/send-push/index.ts
++++ b/supabase/functions/send-push/index.ts
+@@ -277,5 +277,5 @@
+             expiredIds.push(sub.id);
+           } else {
+-            console.error("push failed", sub.endpoint.slice(0, 60), err.statusCode, err.message);
++            console.error("push.failed", err.statusCode);
+           }
+         }
+--- a/supabase/functions/detect-moment/index.ts
++++ b/supabase/functions/detect-moment/index.ts
+@@ -1261,5 +1261,5 @@
+     Object.keys(wkAny).forEach((k) => { if (!wkRun[k]) planowy_odpoczynek[k] = true; });   // ma workouty, zero biegów → rest
+   }
+-  console.log('[detect] athlete', athlete_id, 'plans', planIds.length, 'rest-weeks', Object.keys(planowy_odpoczynek).length);   // czujnik mostka streak: rest-weeks>0 = mostek aktywny (sam id+liczby, bez treści planów)
++  console.log("detect.counts", planIds.length, Object.keys(planowy_odpoczynek).length);
+
+   // ── snapshot-builder (LUSTRO browser buildSnapshot; is_run = SM.isRunType) ──

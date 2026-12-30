@@ -1,0 +1,27 @@
+--- a/supabase/functions/get-weather/index.ts
++++ b/supabase/functions/get-weather/index.ts
+@@ -131,5 +131,4 @@
+     const cached = cache.get(cacheKey);
+     if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+-      console.log(`[Weather] Cache HIT for "${cityRaw}" (${reqDays}d)`);
+       return new Response(
+         JSON.stringify({ ...cached.data, _cached: true }),
+@@ -138,5 +137,4 @@
+     }
+
+-    console.log(`[Weather] Cache MISS, fetching for "${cityRaw}" (${reqDays}d)`);
+
+     // ── Krok 1: Geocoding ──
+@@ -152,5 +150,5 @@
+     const geoData = await geoResp.json();
+     if (!geoData?.results || geoData.results.length === 0) {
+-      console.log(`[Weather] City not found: "${cityRaw}"`);
++      console.log('[Weather] City not found');
+       return new Response(
+         JSON.stringify({ ok: false, _error: 'city_not_found', _message: `Nie znaleziono miasta "${cityRaw}"`, city_query: cityRaw }),
+@@ -229,5 +227,4 @@
+     }
+
+-    console.log(`[Weather] OK: ${foundCity}, ${country_code}, ${days.length} days, bad=[${days.filter((d: any) => d.is_bad).map((d: any) => d.date).join(',')}]`);
+
+     return new Response(

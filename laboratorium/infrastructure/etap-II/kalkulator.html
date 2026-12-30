@@ -1,0 +1,51 @@
+<!doctype html><html lang="pl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ruszamy • A1 i ruch czatu</title>
+<style>
+*{box-sizing:border-box}body{max-width:890px;margin:auto;font:16px/1.5 system-ui;color:#122d39;background:#f2f6f5;padding:4vw}section{border-top:5px solid #007968;background:white;margin:1.6rem 0;padding:1.4rem}small{font-weight:bold;letter-spacing:.13em;color:#006e60}h1,h2{line-height:1.16;margin:.3em 0 .7em}div{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:1em}input{font:inherit;width:100%;border:1px solid #849d9a;border-radius:4px;padding:.55em}output{display:block;font-weight:650;margin-top:1rem;background:#ebf6f2;padding:1rem;white-space:pre-line}p{margin:.65em 0}label{font-size:.92em}
+</style>
+<small>RUSZAMY.FUN / ETAP II</small><h1>Sprawdź, co mieści się w limicie</h1>
+<p>Obliczenia działają lokalnie. Dane początkowe przedstawiają dwa serwery A1 po 2 OCPU i 12 GB przez 31 dni. Model nie sprawdza uprawnień, dostępności ani cen Twojego konta.</p>
+<form id="f" onsubmit="return false">
+<section><h2>Oracle Ampere A1</h2>
+<p>Podaj prognozę użycia wszystkich dotychczasowych zasobów A1 za cały miesiąc, razem z pozostałymi dniami.</p>
+<div>
+<label>Obecne OCPU-h<input id="c" type="number" min="0" value="1488" step="any" required></label>
+<label>Obecne GB-h<input id="g" type="number" min="0" value="8928" step="any" required></label>
+<label>Nowa VM • OCPU<input id="p" type="number" min="0" value="2" required></label>
+<label>Nowa VM • GB<input id="m" type="number" min="0" value="12" required></label>
+<label>Godziny nowej VM<input id="h" type="number" min="0" max="744" value="744" required></label>
+<label>USD/OCPU-h<input id="u" type="number" min="0" value="0.01" step="any" required></label>
+<label>USD/GB-h<input id="v" type="number" min="0" value="0.0015" step="any" required></label>
+<label>Dyski już użyte GB<input id="d" type="number" placeholder="Odczytaj z OCI" min="0" step="any"></label>
+<label>Nowy dysk GB<input id="e" type="number" min="0" value="50" required></label>
+</div>
+<output id="a"></output>
+<p>Wartość nadwyżki jest symulacją według stawek bazowych. Free może odmówić przydziału. Drugi próg wymaga potwierdzenia warunków płatnej subskrypcji. Dyski, sieć, dodatkowe usługi i podatki nie są wliczone w USD.</p></section>
+<section><h2>Czat między zawodnikami</h2><p>Jeden wątek, jedna karta. Model liczy wywołania zegara bez pierwszego wejścia i ręcznych zapisów.</p>
+<div>
+<label>Minuty na ekranie<input id="x" type="number" value="15" min="0" required></label>
+<label>Minuty w tle<input id="y" type="number" value="45" min="0" required></label>
+<label>Odstęp w tle, s<input id="t" type="number" value="4" min="4" required></label>
+<label>Powroty do karty<input id="r" type="number" value="1" min="0" required></label>
+<label>Średnio wierszy<input id="n" type="number" value="200" min="0" max="200" required></label>
+<label>Bajtów na wiersz<input id="b" type="number" value="200" min="0" required></label>
+</div><output id="q"></output>
+<p>Wpisz 60 s w tle, aby sprawdzić wpływ ograniczeń przeglądarki. Uśpiona karta może nie wykonywać zapytań. MB dotyczą modelowego JSON bez nagłówków i kompresji. Nie przeliczaj ich na Logs Ingest.</p></section>
+<button type="reset">Przywróć przykład</button></form>
+<script>
+const el=k=>document.getElementById(k), val=k=>el(k).valueAsNumber
+function policz(){
+ if(!el('f').checkValidity()){el('a').textContent=el('q').textContent='Popraw pola liczbowe.';return}
+ const cpu=val('c')+val('h')*val('p'), ram=val('g')+val('h')*val('m')
+ function prog(c,g){
+ const x=Math.max(0,cpu-c),y=Math.max(0,ram-g)
+ return c+' / '+g+' → '+(x+y?'ponad próg o '+x+' OCPU-h i '+y+' GB-h, wartość '+(x*val('u')+y*val('v')).toFixed(3)+' USD':'mieści się godzinowo')
+ }
+ el('a').textContent='Łącznie '+cpu+' OCPU-h i '+ram+' GB-h\n'+prog(1500,9000)+'\n'+prog(3000,18000)+'\n'+(el('d').value===''?'Dyski • brak wartości z panelu':'Saldo puli 200 GB po dodaniu dysku • '+(200-val('d')-val('e'))+' GB')
+ const old=val('x')*15+Math.floor(val('y')*60/val('t')),now=val('x')*15+val('r')
+ el('q').textContent=old+' → '+now+' wywołań. Różnica '+(old-now)+' odczytów, ok. '+((old-now)*val('n')*val('b')/1e6).toFixed(2)+' MB.'
+}
+el('f').oninput=policz;el('f').onreset=()=>setTimeout(policz,0);policz()
+</script></html>

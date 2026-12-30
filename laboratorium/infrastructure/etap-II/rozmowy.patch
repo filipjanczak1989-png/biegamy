@@ -1,0 +1,158 @@
+--- a/profil.html
++++ b/profil.html
+@@ -3877,8 +3877,10 @@
+
+   // Auto-refresh co 4s
+-  window._pcRefreshTimer = setInterval(function(){
+-    if(document.getElementById('pc-ov')) _pcLoad(tid, true);
++  if (document.getElementById('pc-ov') !== ov) return;
++  _pcCleanup();
++  window._pcRefreshTimer = bmOdczytWidoczny(4000, function(){
++    if(document.getElementById('pc-ov') === ov) return _pcLoad(tid, true);
+     else _pcCleanup();
+-  }, 4000);
++  });
+
+   // Mark as read
+@@ -3886,6 +3888,37 @@
+ }
+
++// LAB II: tylko odczyty cykliczne interfejsu. Bez pamięci danych i bez wpływu na zapisy.
++function bmOdczytWidoczny(ms, odczyt) {
++  let timer = null, trwa = false, koniec = false, ponow = false;
++  async function tik() {
++    if (koniec || document.hidden || trwa) return;
++    trwa = true;
++    try { await odczyt(); }
++    catch (e) { console.warn('Nie udało się odświeżyć rozmów', e?.name); }
++    finally {
++      trwa = false;
++      if (ponow) { ponow = false; void tik(); }
++    }
++  }
++  function zmiana() {
++    clearInterval(timer);
++    timer = null;
++    if (koniec || document.hidden) return;
++    timer = setInterval(tik, ms);
++    if (trwa) ponow = true;
++    else void tik();
++  }
++  document.addEventListener('visibilitychange', zmiana);
++  if (!document.hidden) timer = setInterval(tik, ms);
++  return function stop() {
++    koniec = true;
++    clearInterval(timer);
++    document.removeEventListener('visibilitychange', zmiana);
++  };
++}
++// Koniec LAB II
++
+ function _pcCleanup(){
+-  if(window._pcRefreshTimer){clearInterval(window._pcRefreshTimer);window._pcRefreshTimer=null;}
++  if(window._pcRefreshTimer){window._pcRefreshTimer();window._pcRefreshTimer=null;}
+ }
+
+--- a/zawodnik.html
++++ b/zawodnik.html
+@@ -12127,4 +12127,35 @@
+ let _msgPaginationActive = false; // true tylko gdy aktywny czat trenera
+
++// LAB II: tylko odczyty cykliczne interfejsu. Bez pamięci danych i bez wpływu na zapisy.
++function bmOdczytWidoczny(ms, odczyt) {
++  let timer = null, trwa = false, koniec = false, ponow = false;
++  async function tik() {
++    if (koniec || document.hidden || trwa) return;
++    trwa = true;
++    try { await odczyt(); }
++    catch (e) { console.warn('Nie udało się odświeżyć rozmów', e?.name); }
++    finally {
++      trwa = false;
++      if (ponow) { ponow = false; void tik(); }
++    }
++  }
++  function zmiana() {
++    clearInterval(timer);
++    timer = null;
++    if (koniec || document.hidden) return;
++    timer = setInterval(tik, ms);
++    if (trwa) ponow = true;
++    else void tik();
++  }
++  document.addEventListener('visibilitychange', zmiana);
++  if (!document.hidden) timer = setInterval(tik, ms);
++  return function stop() {
++    koniec = true;
++    clearInterval(timer);
++    document.removeEventListener('visibilitychange', zmiana);
++  };
++}
++// Koniec LAB II
++
+ async function showSection_msgs_init() {
+   // Pokaż listę konwersacji
+@@ -12140,9 +12171,9 @@
+   await loadChatConvList();
+   // Auto-refresh listy co 8s
+-  if (window._zChatListTimer) clearInterval(window._zChatListTimer);
+-  window._zChatListTimer = setInterval(function(){
++  if (window._zChatListTimer) window._zChatListTimer();
++  window._zChatListTimer = bmOdczytWidoczny(8000, function(){
+     var msgsSection = document.getElementById('section-msgs');
+     if (!msgsSection || msgsSection.style.display === 'none') {
+-      clearInterval(window._zChatListTimer);
++      window._zChatListTimer();
+       window._zChatListTimer = null;
+       return;
+@@ -12151,7 +12182,7 @@
+     var lv = document.getElementById('chat-list-view');
+     if (lv && lv.style.display !== 'none') {
+-      loadChatConvList();
++      return loadChatConvList();
+     }
+-  }, 8000);
++  });
+ }
+
+@@ -12417,16 +12448,18 @@
+   } else {
+     await _loadPeerThreadZ(pid);
++    if (_chatMode !== 'peer' || _chatPeerId !== pid) return;
+     // Auto-refresh co 4s dla peer chat
+-    if (window._zChatRefreshTimer) clearInterval(window._zChatRefreshTimer);
+-    window._zChatRefreshTimer = setInterval(function(){
++    if (window._zChatRefreshTimer) window._zChatRefreshTimer();
++    window._zChatRefreshTimer = bmOdczytWidoczny(4000, function(){
+       // Sprawdź czy wątek peer jest dalej otwarty
+       var tv = document.getElementById('chat-thread-view');
+       if (!tv || tv.style.display === 'none' || _chatMode !== 'peer' || !_chatPeerId) {
+-        clearInterval(window._zChatRefreshTimer);
++        window._zChatRefreshTimer();
+         window._zChatRefreshTimer = null;
+         return;
+       }
+-      _loadPeerThreadZ(_chatPeerId, true);
+-    }, 4000);
++      var section = document.getElementById('section-msgs');
++      if (section && section.style.display !== 'none') return _loadPeerThreadZ(_chatPeerId, true);
++    });
+   }
+ }
+@@ -12438,5 +12471,5 @@
+   // Cleanup peer auto-refresh
+   if (window._zChatRefreshTimer) {
+-    clearInterval(window._zChatRefreshTimer);
++    window._zChatRefreshTimer();
+     window._zChatRefreshTimer = null;
+   }
+@@ -12471,4 +12504,5 @@
+
+ async function _loadPeerThreadZ(tid, silent) {
++  const rozmowca = window._chatPeerId;
+   if (!_athleteId) return;
+   var el = document.getElementById('msgs-thread');
+@@ -12480,3 +12514,4 @@
+     .or('and(from_id.eq.'+_athleteId+',to_id.eq.'+tid+'),and(from_id.eq.'+tid+',to_id.eq.'+_athleteId+')')
+     .order('sent_at',{ascending:false}).limit(200);   // 200 NAJNOWSZYCH: z ascending:true i limitem długa rozmowa pokazywała 200 najstarszych (blizna-354)
++  if (silent && (window._chatPeerId !== rozmowca || document.hidden)) return;
+   var msgs = (res.data||[]).slice().reverse();        // w oknie jak dotąd: od najstarszej do najnowszej

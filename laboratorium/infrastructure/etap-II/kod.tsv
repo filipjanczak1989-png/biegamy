@@ -1,0 +1,2539 @@
+plik	linia	funkcja_lub_kontekst	operacja	obiekt_lub_ms	detale
+ankieta.html	1249	'-	setTimeout	100	r
+ankieta.html	1254	'-	console	error	∅
+ankieta.html	1279	loadDraft	select	athlete_intake_forms	wszystkie pola eq eq maybeSingle
+ankieta.html	1287	loadDraft	console	warn	∅
+ankieta.html	1297	loadDraft	console	log	∅
+ankieta.html	1299	loadDraft	console	error	∅
+ankieta.html	1383	debouncedSave	setTimeout	1200	saveDraft
+ankieta.html	1393	saveDraft	select	athlete_intake_forms	wybór maybeSingle
+ankieta.html	1393	saveDraft	update	∅	∅
+ankieta.html	1396	saveDraft	select	athlete_intake_forms	wybór maybeSingle
+ankieta.html	1396	saveDraft	insert	∅	∅
+ankieta.html	1401	saveDraft	console	warn	∅
+ankieta.html	1407	saveDraft	console	error	∅
+ankieta.html	1415	showSaveIndicator	setTimeout	1500	∅
+ankieta.html	1691	submitForm	update	∅	∅
+ankieta.html	1694	submitForm	insert	∅	∅
+ankieta.html	1714	submitForm	console	error	∅
+bieg.html	381	'-	setTimeout	1500	∅
+bieg.html	440	licznikProbyZapas	rpc	auth_my_athlete_id	∅
+bieg.html	441	licznikProbyZapas	rpc	akcja_licznik	∅
+bieg.html	457	pobierzSesje	getSession	∅	∅
+bieg.html	462	pobierzMoich	rpc	akcja_bieg_moi	∅
+bieg.html	468	rpc	rpc	∅	∅
+bieg.html	491	pobierzUkonczyli	fetch	∅	∅
+bieg.html	507	fonty	setTimeout	1500	ok
+bieg.html	525	pobierzPlik	setTimeout	2000	∅
+bieg.html	556	uzupelnijLinkiCzasu	rpc	akcja_bieg_treningi_z_okna	∅
+bieg.html	596	'-	rpc	akcja_bieg_zgoda_email	∅
+bieg.html	604	czytajZgode	rpc	akcja_bieg_moja_zgoda	∅
+bieg.html	610	ustalWynik	rpc	akcja_bieg_wynik_ustal	∅
+bieg.html	690	'-	rpc	akcja_bieg_dziecko_ukoncz	∅
+bieg.html	695	otworzTreningi	rpc	akcja_bieg_treningi_z_okna	∅
+bieg.html	724	'-	rpc	akcja_bieg_zapisz	∅
+bieg.html	736	otworzDziecko	setTimeout	50	∅
+bieg.html	746	'-	rpc	akcja_bieg_dopisz_dziecko	∅
+bieg.html	749	'-	rpc	akcja_bieg_zgoda_email	∅
+bieg.html	765	'-	rpc	akcja_bieg_ranking_zgoda	∅
+bieg.html	795	'-	fetch	∅	∅
+compare.html	226	init	getSession	∅	∅
+compare.html	232	init	select	athletes	wybór eq maybeSingle
+compare.html	239	init	select	friendships	wybór eq maybeSingle
+compare.html	260	renderPicker	select	friendships	wybór eq
+compare.html	273	renderPicker	select	public_athletes	wybór in order
+compare.html	302	renderCompare	select	athletes	wybór eq maybeSingle
+compare.html	303	renderCompare	select	public_athletes	wybór eq maybeSingle
+compare.html	304	renderCompare	select	training_logs	wybór eq gte order
+compare.html	305	renderCompare	select	training_logs	wybór eq gte order
+compare.html	306	renderCompare	getSession	∅	∅
+compare.html	377	renderCompare	console	warn	∅
+compare.html	560	renderCompareChart	console	error	∅
+czeslaw-demo.html	284	glosZdalny	setTimeout	limit	∅
+czeslaw-demo.html	299	glosZdalny	getSession	∅	∅
+czeslaw-demo.html	302	glosZdalny	fetch	∅	∅
+czeslaw-demo.html	322	glosZdalny	setTimeout	GLOS_POBIERZ_MS	∅
+czeslaw-demo.html	368	rozgrzej	getSession	∅	∅
+czeslaw-demo.html	373	rozgrzej	fetch	∅	∅
+czeslaw-demo.html	391	pytajMozg	getSession	∅	∅
+czeslaw-demo.html	400	pytajMozg	fetch	∅	∅
+czeslaw-demo.html	483	zlaOdpowiedz	rpc	czeslaw_zglos	∅
+czeslaw-demo.html	556	odczytajSesje	getSession	∅	∅
+czeslaw-demo.html	564	tylkoTrener	setTimeout	CZEKAJ_NA_SESJE_MS	ok
+czeslaw-demo.html	569	tylkoTrener	select	coaches	wybór eq maybeSingle
+czeslaw-demo.html	575	tylkoTrener	rpc	czeslaw_moja_rola	∅
+demo.html	641	'-	setInterval	3500	∅
+dla-fabianka.html	235	pokaz	setTimeout	1500	uporzadkujPodpis
+dla-fabianka.html	235	pokaz	setTimeout	4500	uporzadkujPodpis
+dla-fabianka.html	262	'-	setInterval	5000	∅
+gra.html	1146	'-	setTimeout	3500	∅
+gra.html	1161	_dopiszImiona	select	public_athletes	wybór in
+gra.html	1163	_dopiszImiona	select	athletes	wybór eq maybeSingle
+gra.html	1167	initUser	getSession	∅	∅
+gra.html	1169	initUser	select	athletes	wybór eq maybeSingle
+gra.html	1188	initUser	setTimeout	200	∅
+gra.html	1199	loadTodayPlanned	select	trainings	wybór eq eq maybeSingle
+gra.html	1205	loadTodayPlanned	console	warn	∅
+gra.html	1313	_showGemToast	setTimeout	3500	∅
+gra.html	1320	loadBonuses	select	training_logs	wybór eq gte
+gra.html	1331	loadBonuses	select	training_logs	wybór eq gte
+gra.html	1395	loadBonuses	console	warn	∅
+gra.html	1502	loadHighScore	select	game_scores	wybór eq order limit
+gra.html	1539	loadGlobalLeaderboard	select	game_scores	wybór order limit
+gra.html	1568	loadGlobalLeaderboard	console	warn	∅
+gra.html	1579	loadFriendsLeaderboard	select	friendships	wybór eq
+gra.html	1589	loadFriendsLeaderboard	select	game_scores	wybór in order limit
+gra.html	1677	'-	setTimeout	100	resize
+gra.html	1681	'-	setTimeout	100	resize
+gra.html	2288	checkMissionProgress	setTimeout	1500	∅
+gra.html	2394	activatePowerup	setTimeout	300	∅
+gra.html	3194	stopMusic	setTimeout	400	∅
+gra.html	3258	showPhaseBanner	setTimeout	1500	∅
+gra.html	8052	loop	console	error	∅
+gra.html	8065	loop	console	error	∅
+gra.html	8145	realStart	setTimeout	500	∅
+gra.html	8150	realStart	setTimeout	500	∅
+gra.html	8173	realStart	setTimeout	400	∅
+gra.html	8174	realStart	setTimeout	800	∅
+gra.html	8182	realStart	setTimeout	popupDelay	∅
+gra.html	8188	realStart	setTimeout	popupDelay	∅
+gra.html	8195	realStart	setTimeout	popupDelay	∅
+gra.html	8201	realStart	setTimeout	popupDelay	∅
+gra.html	8207	realStart	setTimeout	popupDelay	∅
+gra.html	8213	realStart	setTimeout	popupDelay	∅
+gra.html	8233	realStart	setTimeout	200	∅
+gra.html	8239	realStart	setTimeout	600	∅
+gra.html	8244	realStart	setTimeout	1200	∅
+gra.html	8251	realStart	setTimeout	1800	∅
+gra.html	8290	endGame	console	error	∅
+gra.html	8424	endGame	console	error	∅
+gra.html	8437	spawnEndScreenConfetti	setTimeout	wyrażenie	∅
+gra.html	8460	spawnEndScreenConfetti	setTimeout	wyrażenie	∅
+gra.html	8468	_saveScoreInBackground	insert	∅	∅
+gra.html	8479	_saveScoreInBackground	console	warn	∅
+gra.html	8519	showToast	setTimeout	1200	∅
+index.html	815	'-	setTimeout	150	∅
+index.html	833	'-	onAuthStateChange	∅	∅
+index.html	876	setNewPassword	setTimeout	900	∅
+index.html	881	checkSession	getSession	∅	∅
+index.html	1006	redirectUser	select	coaches	wybór eq maybeSingle
+index.html	1109	login	signInWithPassword	∅	∅
+index.html	1192	register	setTimeout	1500	∅
+index.html	1273	'-	setTimeout	3000	∅
+index.html	1336	'-	setTimeout	1200	∅
+intervals-callback.html	113	'-	getSession	∅	∅
+intervals-callback.html	121	'-	fetch	∅	∅
+intervals-callback.html	165	'-	select	athletes	wybór eq maybeSingle
+intervals-callback.html	169	'-	setTimeout	2500	∅
+js/akcja-cytaty.mjs	89	oznaczFilm	rpc	akcja_film_obejrzany	∅
+js/akcja-cytaty.mjs	96	filmyKonta	rpc	akcja_filmy_konta	∅
+js/akcja-cytaty.mjs	111	wizerunekProby	invoke	akcja-proba-wizerunek	∅
+js/akcja-cytaty.mjs	149	odswiezStan	rpc	akcja_licznik	∅
+js/akcja-wklad-karta.mjs	79	fonty	setTimeout	1500	ok
+js/akcja-wklad-karta.mjs	81	pobierz	setTimeout	2000	∅
+js/akcja-wklad-karta.mjs	184	fontyB	setTimeout	2000	ok
+js/akcja-wklad-karta.mjs	216	policzMojeDni	rpc	akcja_moje_dni	∅
+js/akcja.mjs	118	pobierzPubliczny	fetch	∅	∅
+js/akcja.mjs	131	sprawdzGre	fetch	∅	∅
+js/akcja.mjs	330	banerProguHtml	setTimeout	wyrażenie	∅
+js/akcja.mjs	381	sprawdzFirmyDoSprawdzenia	setTimeout	wyrażenie	pokaz
+js/akcja.mjs	383	sprawdzFirmyDoSprawdzenia	rpc	akcja_firmy_do_sprawdzenia	∅
+js/akcja.mjs	475	rpcUkryj	rpc	akcja_kafel_ukryj	∅
+js/akcja.mjs	478	rpcPokaz	rpc	akcja_kafel_ukryj	∅
+js/akcja.mjs	486	sprawdzUkrycie	rpc	akcja_kafel_ukryty	∅
+js/akcja.mjs	560	odlozKafel	setTimeout	300	∅
+js/akcja.mjs	622	zapamietajKarte	setTimeout	4000	∅
+js/akcja.mjs	644	pilnujSekcji	setTimeout	wyrażenie	∅
+js/akcja.mjs	698	otworzPierwszyKm	setTimeout	80	∅
+js/akcja.mjs	801	punktUlicy	setTimeout	wyrażenie	∅
+js/akcja.mjs	850	powrotPoLogowaniu	getSession	∅	∅
+js/akcja.mjs	964	pasekZPamieci	setTimeout	PASEK_CZEKA_MS	∅
+js/akcja.mjs	997	pasekBiegu	rpc	akcja_bieg_moi	∅
+js/bieg-panel.mjs	97	wolaj	rpc	∅	∅
+js/bieg.mjs	364	zLimitem	setTimeout	wyrażenie	∅
+js/bieg.mjs	733	wycofaj	rpc	akcja_bieg_wycofaj	∅
+js/cegielki-konto.js	89	polacz	getSession	∅	∅
+js/cegielki-konto.js	92	polacz	select	gra_konto	wybór maybeSingle
+js/cegielki-konto.js	96	polacz	select	gra_konto	wybór maybeSingle
+js/cegielki-konto.js	99	polacz	rpc	gra_moj_postep	∅
+js/cegielki-konto.js	116	sciezkaGry	invoke	akcja-proba-wizerunek	∅
+js/cegielki-konto.js	165	zapiszStroje	setTimeout	700	∅
+js/cegielki-konto.js	165	zapiszStroje	rpc	gra_zapisz_stroje	∅
+js/cegielki-konto.js	174	przedRunda	rpc	gra_start_rundy	∅
+js/cegielki-konto.js	219	poRundzie	rpc	gra_zapisz_wynik	∅
+js/cegielki-konto.js	238	pobierzRanking	rpc	gra_ranking	∅
+js/cegielki-konto.js	241	pobierzRanking	fetch	∅	∅
+js/cegielki-konto.js	327	ogloszNowa	setTimeout	2800	∅
+js/cegielki-konto.js	426	zapiszPseudonim	invoke	gra-pseudonim	∅
+js/cegielki-konto.js	564	'-	setInterval	KLATKA_STROJU_MS	∅
+js/cegielki-konto.js	640	klikPrzedmiotu	rpc	gra_kup	∅
+js/cegielki-konto.js	669	klikPlecaka	rpc	gra_kup_do_plecaka	∅
+js/cegielki-konto.js	771	'-	rpc	bonus_treningu_odbierz	∅
+js/cegielki-konto.js	794	sprawdzDostep	fetch	∅	∅
+js/cegielki-konto.js	824	adresPremiery	invoke	akcja-proba-wizerunek	∅
+js/cegielki-konto.js	832	adresPremiery	fetch	∅	∅
+js/cegielki-konto.js	840	powodObrazu	fetch	∅	∅
+js/cegielki-konto.js	851	uruchomPremiere	setTimeout	PRZERWA_PREMIERY_MS	ok
+js/cegielki-konto.js	859	uruchomPremiere	setTimeout	6000	ok
+js/cegielki-konto.js	883	zapiszPremiere	setTimeout	2000	ok
+js/cegielki-konto.js	884	zapiszPremiere	rpc	premiera_szefa_zapisz	∅
+js/cegielki-konto.js	896	poZaladowaniu	setTimeout	200	ok
+js/cegielki.js	522	ekranPrzedRunda	setTimeout	1300	dalej
+js/cegielki.js	927	udostepnijWynik	setTimeout	2000	∅
+js/cegielki.js	1401	'-	setTimeout	70	∅
+js/cegielki.js	1463	'-	fetch	∅	∅
+js/cegielki.js	1488	'-	fetch	∅	∅
+js/czeslaw-analiza.mjs	43	token	getSession	∅	∅
+js/czeslaw-analiza.mjs	48	kontoSesji	getSession	∅	∅
+js/czeslaw-analiza.mjs	56	zapytaj	setTimeout	CZEKAJ_MS	∅
+js/czeslaw-analiza.mjs	58	zapytaj	fetch	∅	∅
+js/czeslaw-analiza.mjs	80	zawodnicyTrenera	select	athletes	wybór eq order
+js/czeslaw-demo.mjs	262	ruszajUstami	setInterval	USTA_MS	∅
+js/czeslaw-demo.mjs	286	wbudowany	setTimeout	wyrażenie	skoncz
+js/czeslaw-demo.mjs	301	czesc	setTimeout	wyrażenie	skoncz
+js/czeslaw-demo.mjs	379	odpowiedz	setTimeout	CZEKAJ_NA_MOZG_MS	∅
+js/czeslaw-demo.mjs	478	pusc	setTimeout	DOSLUCH_MS	∅
+js/czeslaw-oddech.mjs	98	startZegar	setInterval	1000	tik
+js/czeslaw-strumien.mjs	35	cisza	setTimeout	ciszaMs	∅
+js/czeslaw-trening.mjs	126	startZegar	setInterval	1000	tik
+js/dzis-nowy.mjs	472	napisz	setTimeout	400	∅
+js/dzis-nowy.mjs	511	trasyPytanie	rpc	trasy_pytanie	∅
+js/dzis-nowy.mjs	525	trasyOdpowiedz	rpc	trasy_pytanie_odpowiedz	∅
+js/dzis-nowy.mjs	538	trasyDociagnij	invoke	trasy-mapa-dociagnij	∅
+js/dzis-nowy.mjs	755	sprawdz	setTimeout	500	sprawdz
+js/dzis-nowy.mjs	908	ulicaZwin	rpc	akcja_kafel_ukryj	∅
+js/dzis-nowy.mjs	999	montujScene	setTimeout	10000	∅
+js/dzis-nowy.mjs	1047	wpiszUlice	setTimeout	wyrażenie	∅
+js/dzis-nowy.mjs	1103	spolLaduj	rpc	spolecznosc_dzis	∅
+js/dzis-nowy.mjs	1359	ostTrasaPytaj	select	trasy	wybór eq maybeSingle
+js/dzis-nowy.mjs	1628	jpZapisz	select	training_logs	wybór
+js/dzis-nowy.mjs	1628	jpZapisz	update	∅	∅
+js/dzis-nowy.mjs	1637	jpZapisz	setTimeout	PODZIEKOWANIE_MS	∅
+js/dzis-nowy.mjs	2022	odswiezSesje	setTimeout	LIMIT_MS	∅
+js/dzis-nowy.mjs	2024	odswiezSesje	onAuthStateChange	∅	∅
+js/dzis-nowy.mjs	2027	odswiezSesje	refreshSession	∅	∅
+js/dzis-nowy.mjs	2046	pytaj	setTimeout	LIMIT_MS	∅
+js/dzis-nowy.mjs	2053	akcja	rpc	akcja_licznik	∅
+js/dzis-nowy.mjs	2053	akcja	rpc	akcja_moj_wklad	∅
+js/dzis-nowy.mjs	2073	wczytaj	getSession	∅	∅
+js/dzis-nowy.mjs	2083	wczytaj	select	athletes	wybór eq maybeSingle
+js/dzis-nowy.mjs	2096	wczytaj	select	trainings	wybór eq
+js/dzis-nowy.mjs	2106	wczytaj	select	training_logs	wybór eq gte order limit
+js/dzis-nowy.mjs	2110	wczytaj	select	messages	wybór eq eq gte order limit
+js/dzis-nowy.mjs	2113	wczytaj	select	training_logs	wybór eq order limit
+js/dzis-offline.js	83	'-	getSession	∅	∅
+js/dzis-offline.js	229	'-	setTimeout	1500	∅
+js/firma-formularz.mjs	89	formularz	setTimeout	150	rysujCegle
+js/firma-formularz.mjs	134	formularz	setTimeout	200	rysujPodglad
+js/firma-formularz.mjs	190	diagnostyka	fetch	∅	∅
+js/firma-formularz.mjs	244	formularz	fetch	∅	∅
+js/firma-formularz.mjs	286	cegielka	setTimeout	150	rysuj
+js/firmy-panel.mjs	8	wolaj	invoke	firma-panel	∅
+js/forma-zakladka.mjs	426	zaladuj	rpc	forma_statystyki	∅
+js/generator-planu.js	3593	check	console	log	∅
+js/generator-planu.js	3594	check	console	log	∅
+js/generator-planu.js	3596	sekcja	console	log	∅
+js/generator-planu.js	3620	runSelfTest	console	log	∅
+js/generator-planu.js	5219	runSelfTest	console	log	∅
+js/logo-firmy.mjs	88	czekaj	setTimeout	ms	ok
+js/miasto-pokaz.mjs	60	wykonaj	setTimeout	350	∅
+js/miasto-pokaz.mjs	66	nast	setTimeout	250	nast
+js/miasto-pokaz.mjs	99	startPaska	setTimeout	250	∅
+js/miasto-pokaz.mjs	111	listaPlikow	fetch	∅	∅
+js/miasto-pokaz.mjs	116	listaPlikow	fetch	∅	∅
+js/miasto-pokaz.mjs	136	pobierz	fetch	∅	∅
+js/miasto-pokaz.mjs	205	ekranGotowosci	setTimeout	300	pobierzWszystko
+js/miasto-pokaz.mjs	214	'-	setTimeout	wyrażenie	start
+js/moje-wyniki.mjs	42	pokaz	select	athletes	wybór eq maybeSingle
+js/moje-wyniki.mjs	48	pokaz	select	f6_klucze_odrzucone	wybór eq
+js/moje-wyniki.mjs	49	pokaz	rpc	search_runners	∅
+js/moje-wyniki.mjs	60	pokaz	rpc	ustaw_f6_runner_key	∅
+js/moje-wyniki.mjs	65	pokaz	insert	∅	∅
+js/muzyka.js	42	zSieci	fetch	∅	∅
+js/odznaki-akcji.mjs	116	nastepnyPopup	setTimeout	30	∅
+js/odznaki-akcji.mjs	117	nastepnyPopup	setTimeout	3800	∅
+js/odznaki-akcji.mjs	118	nastepnyPopup	setTimeout	4300	∅
+js/odznaki-akcji.mjs	127	przyznajPoLogu	rpc	akcja_moj_wklad	∅
+js/odznaki-akcji.mjs	127	przyznajPoLogu	rpc	akcja_moje_dni	∅
+js/odznaki-akcji.mjs	132	przyznajPoLogu	select	achievements	wybór eq in
+js/odznaki-akcji.mjs	137	przyznajPoLogu	insert	∅	∅
+js/odznaki-akcji.mjs	141	przyznajPoLogu	insert	∅	∅
+js/okienko.js	351	ocen	rpc	okienko_ocena	∅
+js/okienko.js	422	wersjaOkienka	rpc	okienko_wersja	∅
+js/okienko.js	440	zglosAwarie	insert	∅	∅
+js/okienko.js	448	jednoZapytanie	setTimeout	20000	∅
+js/okienko.js	451	jednoZapytanie	fetch	∅	∅
+js/okienko.js	469	zapytaj	getSession	∅	∅
+js/okienko.js	549	otworz	setTimeout	50	∅
+js/okienko.js	597	akcjaKtoTy	rpc	ustaw_f6_runner_key	∅
+js/okienko.js	650	akcjaPlanu	setTimeout	400	∅
+js/okienko.js	664	akcjaOsoby	setTimeout	400	∅
+js/plan-prosby.mjs	67	wczytaj	select	plan_prosby	wybór eq order limit
+js/plan-zmiany.mjs	39	wolaj	rpc	∅	∅
+js/plan-zmiany.mjs	52	zegarek	getSession	∅	∅
+js/plan-zmiany.mjs	55	zegarek	setTimeout	6000	∅
+js/plan-zmiany.mjs	56	zegarek	fetch	∅	∅
+js/plan-zmiany.mjs	129	pasekCofnij	setTimeout	12000	schowajCofnij
+js/plan-zmiany.mjs	272	historia	getSession	∅	∅
+js/plan-zmiany.mjs	274	historia	select	plan_zmiany	wybór eq gte order limit
+js/plan-zmiany.mjs	279	historia	select	trainings	wybór in
+js/potwierdzenie-maila.js	49	wysylka	setTimeout	ms	f
+js/silnik-anim.js	90	_silnikPobierzKarte	setTimeout	4000	∅
+js/silnik-anim.js	92	_silnikPobierzKarte	console	error	∅
+js/silnik-anim.js	124	_silnikDodajPobierz	setTimeout	1200	∅
+js/silnik-anim.js	143	'-	console	warn	∅
+js/silnik-anim.js	144	'-	console	error	∅
+js/silnik-anim.js	146	_silnikZamknijAnim	console	error	∅
+js/silnik-anim.js	179	_silnikRenderAnimWolumen	console	warn	∅
+js/silnik-anim.js	226	_silnikRenderAnimWolumen	setTimeout	delay	∅
+js/silnik-anim.js	228	_silnikRenderAnimWolumen	setTimeout	peakStart	∅
+js/silnik-anim.js	235	_silnikRenderAnimWolumen	setTimeout	wyrażenie	∅
+js/silnik-anim.js	236	_silnikRenderAnimWolumen	setTimeout	wyrażenie	∅
+js/silnik-anim.js	247	_silnikRenderAnimDystans	console	warn	∅
+js/silnik-anim.js	319	_silnikRenderAnimDystans	setTimeout	300	∅
+js/silnik-anim.js	322	_silnikRenderAnimDystans	setTimeout	wyrażenie	∅
+js/silnik-anim.js	333	_silnikRenderAnimDystans	setTimeout	wyrażenie	∅
+js/silnik-anim.js	334	_silnikRenderAnimDystans	setTimeout	wyrażenie	∅
+js/silnik-anim.js	343	_silnikRenderAnimTop5	console	warn	∅
+js/silnik-anim.js	385	_silnikRenderAnimTop5	setTimeout	delay	∅
+js/silnik-anim.js	387	_silnikRenderAnimTop5	setTimeout	peakStart	∅
+js/silnik-anim.js	394	_silnikRenderAnimTop5	setTimeout	wyrażenie	∅
+js/silnik-anim.js	395	_silnikRenderAnimTop5	setTimeout	wyrażenie	∅
+js/silnik-anim.js	444	_silnikRenderAnimNajdluzszy	setTimeout	wyrażenie	∅
+js/silnik-anim.js	454	_silnikRenderAnimNajdluzszy	setTimeout	wyrażenie	∅
+js/silnik-anim.js	455	_silnikRenderAnimNajdluzszy	setTimeout	wyrażenie	∅
+js/silnik-anim.js	464	_silnikRenderAnimNajmocniejsza	console	warn	∅
+js/silnik-anim.js	512	_silnikRenderAnimNajmocniejsza	setTimeout	delay	∅
+js/silnik-anim.js	514	_silnikRenderAnimNajmocniejsza	setTimeout	peakStart	∅
+js/silnik-anim.js	521	_silnikRenderAnimNajmocniejsza	setTimeout	wyrażenie	∅
+js/silnik-anim.js	522	_silnikRenderAnimNajmocniejsza	setTimeout	wyrażenie	∅
+js/silnik-anim.js	561	_silnikRenderAnimPb	setTimeout	wyrażenie	∅
+js/silnik-anim.js	566	_silnikRenderAnimPb	setTimeout	wyrażenie	∅
+js/silnik-anim.js	567	_silnikRenderAnimPb	setTimeout	wyrażenie	∅
+js/silnik-anim.js	610	_silnikRenderAnimStreak	setTimeout	wyrażenie	∅
+js/silnik-anim.js	613	_silnikRenderAnimStreak	setTimeout	180	∅
+js/silnik-anim.js	624	_silnikRenderAnimStreak	setTimeout	wyrażenie	∅
+js/silnik-anim.js	625	_silnikRenderAnimStreak	setTimeout	wyrażenie	∅
+js/silnik-momentu.js	644	check	console	log	∅
+js/silnik-momentu.js	645	check	console	log	∅
+js/silnik-momentu.js	655	runSelfTest	console	log	∅
+js/silnik-momentu.js	665	runSelfTest	console	log	∅
+js/silnik-momentu.js	675	runSelfTest	console	log	∅
+js/silnik-momentu.js	717	runSelfTest	console	log	∅
+js/silnik-momentu.js	723	runSelfTest	console	log	∅
+js/silnik-momentu.js	729	runSelfTest	console	log	∅
+js/silnik-momentu.js	759	runSelfTest	console	log	∅
+js/silnik-momentu.js	772	runSelfTest	console	log	∅
+js/silnik-momentu.js	783	runSelfTest	console	log	∅
+js/silnik-momentu.js	802	runSelfTest	console	log	∅
+js/silnik-momentu.js	819	runSelfTest	console	log	∅
+js/silnik-momentu.js	827	runSelfTest	console	log	∅
+js/silnik-momentu.js	838	runSelfTest	console	log	∅
+js/silnik-momentu.js	854	runSelfTest	console	log	∅
+js/silnik-momentu.js	863	runSelfTest	console	log	∅
+js/silnik-momentu.js	878	runSelfTest	console	log	∅
+js/silnik-momentu.js	886	runSelfTest	console	log	∅
+js/silnik-momentu.js	891	runSelfTest	console	log	∅
+js/silnik-momentu.js	910	runSelfTest	console	log	∅
+js/silnik-momentu.js	915	runSelfTest	console	log	∅
+js/silnik-momentu.js	951	runSelfTest	console	log	∅
+js/silnik-momentu.js	994	runSelfTest	console	log	∅
+js/silnik-momentu.js	1029	runSelfTest	console	log	∅
+js/silnik-momentu.js	1046	runSelfTest	console	log	∅
+js/silnik-momentu.js	1190	runSelfTest	console	log	∅
+js/spolecznosc-nowa.mjs	556	brawo	rpc	spolecznosc_brawo	∅
+js/spolecznosc-nowa.mjs	611	przeczytajBrawa	update	∅	∅
+js/spolecznosc-nowa.mjs	741	uprawnienia	rpc	wpisy_uprawnienia	∅
+js/spolecznosc-nowa.mjs	748	czytajWiersz	getUser	∅	∅
+js/spolecznosc-nowa.mjs	750	czytajWiersz	select	athletes	wybór eq order limit
+js/spolecznosc-nowa.mjs	771	opublikuj	rpc	wpis_dodaj	∅
+js/spolecznosc-nowa.mjs	923	wczytajKom	rpc	wpis_komentarze	∅
+js/spolecznosc-nowa.mjs	938	wyslijKom	rpc	wpis_komentarz_dodaj	∅
+js/spolecznosc-nowa.mjs	965	usunKom	rpc	wpis_komentarz_usun	∅
+js/spolecznosc-nowa.mjs	976	zglosKom	rpc	wpis_komentarz_zglos	∅
+js/spolecznosc-nowa.mjs	1015	przeczytajKomentarze	update	∅	∅
+js/spolecznosc-nowa.mjs	1032	wejscieWpis	rpc	wpis_szczegol	∅
+js/spolecznosc-nowa.mjs	1129	usunWpis	rpc	wpis_usun	∅
+js/spolecznosc-nowa.mjs	1142	zglosWpis	rpc	wpis_zglos	∅
+js/spolecznosc-nowa.mjs	1156	zablokuj	rpc	uzytkownik_zablokuj	∅
+js/spolecznosc-nowa.mjs	1172	pytaj	setTimeout	LIMIT_MS	∅
+js/spolecznosc-nowa.mjs	1173	pytaj	rpc	spolecznosc_tablica	∅
+js/spolecznosc-nowa.mjs	1281	zapytajEF	getSession	∅	∅
+js/spolecznosc-nowa.mjs	1285	zapytajEF	setTimeout	ms	∅
+js/spolecznosc-nowa.mjs	1287	zapytajEF	fetch	∅	∅
+js/spolecznosc-nowa.mjs	1486	podpisz	createSignedUrl	∅	∅
+js/ulica-scena.mjs	212	noweAudio	fetch	∅	∅
+js/ulica-scena.mjs	542	wjazdKoparki	setTimeout	2450	∅
+js/ulica-scena.mjs	732	budujUlice	setTimeout	80	∅
+js/ulica-scena.mjs	733	budujUlice	setTimeout	6000	∅
+js/ulica-scena.mjs	950	zKlasa	setTimeout	ms	∅
+js/ulica-scena.mjs	955	kladzCegle	setTimeout	800	∅
+js/ulica-scena.mjs	1007	reakcja	setTimeout	550	∅
+js/ulica-scena.mjs	1009	reakcja	setTimeout	250	∅
+js/ulica-scena.mjs	1051	naGore	setTimeout	60	∅
+js/ulica-scena.mjs	1081	baner	setTimeout	3300	∅
+js/ulica-scena.mjs	1090	swietuj	setTimeout	wyrażenie	∅
+js/ulica-scena.mjs	1177	udostepnij	setTimeout	4000	∅
+js/ulica-scena.mjs	1180	udostepnij	setTimeout	2500	∅
+js/ulica-scena.mjs	1213	zamontuj	setInterval	60000	∅
+js/ulica-scena.mjs	1218	zamontuj	fetch	∅	∅
+js/ulica-scena.mjs	1248	zamontuj	setInterval	wyrażenie	∅
+js/ulica.mjs	581	licznikProby	getSession	∅	∅
+js/ulica.mjs	583	licznikProby	select	athletes	wybór eq maybeSingle
+js/ulica.mjs	588	licznikProby	rpc	akcja_sciezka_stan	∅
+js/ulica.mjs	593	licznikProby	rpc	akcja_licznik	∅
+js/ulica.mjs	767	wczytajKwote	select	akcja_ulica	wybór eq maybeSingle
+js/ulica.mjs	788	wierszCegielki	rpc	akcja_cegla_zlota	∅
+js/ulica.mjs	805	wierszCegielki	select	akcja_cegielki	wybór
+js/ulica.mjs	805	wierszCegielki	insert	∅	∅
+js/ulica.mjs	808	wierszCegielki	rpc	akcja_cegla_zlota	∅
+js/ulica.mjs	811	wierszCegielki	select	akcja_cegielki	wybór
+js/ulica.mjs	811	wierszCegielki	delete	∅	∅
+js/ulica.mjs	822	wierszCegielki	select	akcja_cegielki	wybór
+js/ulica.mjs	822	wierszCegielki	delete	∅	∅
+js/ulica.mjs	830	zapytaj	select	akcja_cegielki	wybór in order order order
+js/ulica.mjs	852	panelTrenera	upsert	∅	∅
+js/ulica.mjs	864	panelTrenera	select	akcja_cegielki	wybór
+js/ulica.mjs	864	panelTrenera	insert	∅	∅
+js/ulica.mjs	867	panelTrenera	rpc	akcja_cegla_zlota	∅
+js/usun-dane.js	142	initUsunDane	setInterval	ms	f
+js/usun-dane.js	181	sesja	getSession	∅	∅
+js/usun-dane.js	295	szukaj	rpc	search_runners	∅
+js/usun-dane.js	310	pokazWnioski	rpc	erasure_status	∅
+js/usun-dane.js	329	pokazWnioski	rpc	erasure_confirm	∅
+js/usun-dane.js	345	pokazWnioski	rpc	erasure_cancel	∅
+js/usun-dane.js	361	podglad	rpc	erasure_preview	∅
+js/usun-dane.js	419	podsumuj	rpc	erasure_preview_nazwisko0	∅
+js/usun-dane.js	438	podsumuj	rpc	erasure_request	∅
+js/usun-dane.js	460	potwierdz	rpc	erasure_confirm	∅
+js/wiedza-panel.mjs	82	zaladuj	select	okienko_wiedza	wybór eq order order limit
+js/wiedza-panel.mjs	89	zmien	select	okienko_wiedza	wybór
+js/wiedza-panel.mjs	89	zmien	update	∅	∅
+js/wynik-zgloszony.mjs	135	zapisz	select	wyniki_zgloszone	wybór maybeSingle
+js/wynik-zgloszony.mjs	135	zapisz	insert	∅	∅
+js/wynik-zgloszony.mjs	147	zapiszDopasowanie	rpc	wynik_zgloszony_dopasuj	∅
+js/wyniki-api.js	54	token	getSession	∅	∅
+js/wyniki-api.js	67	zapytanie	setTimeout	timeoutMs	∅
+js/wyniki-api.js	93	rpc	refreshSession	∅	∅
+js/wyniki-biegu.mjs	75	pobierzJson	fetch	∅	∅
+js/wyniki-biegu.mjs	131	start	setInterval	ODSWIEZ_MS	tik
+js/wyszukiwarka-wynikow.js	114	search	rpc	search_runners	∅
+js/wyszukiwarka-wynikow.js	132	open	rpc	runner_results	∅
+js/wyszukiwarka-wynikow.js	158	initResultsSearch	setTimeout	debounceMs	∅
+js/zgoda-analizy.mjs	42	stan	select	zgody	wybór
+js/zgoda-analizy.mjs	55	wlacz	rpc	zgody_wyraz	∅
+js/zgoda-analizy.mjs	60	wylacz	rpc	zgody_wycofaj	∅
+kalendarz.html	1527	'-	getSession	∅	∅
+kalendarz.html	1529	'-	select	athletes	wybór eq maybeSingle
+kalendarz.html	1611	getCurrentNutritionUserId	getSession	∅	∅
+kalendarz.html	1619	getCurrentNutritionUserId	select	athletes	wybór eq maybeSingle
+kalendarz.html	1638	loadMealsForWeek	rpc	jedzenie_zgody_trenera	∅
+kalendarz.html	1647	loadMealsForWeek	select	nutrition_meals	wybór eq gte lte order
+kalendarz.html	1654	loadMealsForWeek	console	warn	∅
+kalendarz.html	1882	render	setTimeout	200	∅
+kalendarz.html	1888	render	setTimeout	5000	∅
+kalendarz.html	1895	render	setTimeout	250	∅
+kalendarz.html	2109	wyslijNaZegarek	getSession	∅	∅
+kalendarz.html	2112	wyslijNaZegarek	fetch	∅	∅
+kalendarz.html	2143	skasujZZegarka	getSession	∅	∅
+kalendarz.html	2146	skasujZZegarka	setTimeout	4000	∅
+kalendarz.html	2147	skasujZZegarka	fetch	∅	∅
+kalendarz.html	2534	saveCalMealEdit	update	∅	∅
+kalendarz.html	2539	saveCalMealEdit	console	error	∅
+kalendarz.html	2555	deleteCalMeal	delete	∅	∅
+kalendarz.html	2558	deleteCalMeal	console	error	∅
+kalendarz.html	2640	saveTraining	getSession	∅	∅
+kalendarz.html	2649	saveTraining	update	∅	∅
+kalendarz.html	2670	saveTraining	insert	∅	∅
+kalendarz.html	2730	saveTraining	update	∅	∅
+kalendarz.html	2768	saveTraining	select	athletes	wybór eq maybeSingle
+kalendarz.html	2772	saveTraining	insert	∅	∅
+kalendarz.html	2789	saveTraining	select	athletes	wybór eq maybeSingle
+kalendarz.html	2808	saveTraining	select	training_logs	wybór eq gte lte order limit maybeSingle
+kalendarz.html	2872	oznaczNieZrobioneKal	update	∅	∅
+kalendarz.html	2912	deleteTraining	delete	∅	∅
+kalendarz.html	2931	deleteLogForDay	getSession	∅	∅
+kalendarz.html	2933	deleteLogForDay	select	athletes	wybór eq maybeSingle
+kalendarz.html	2937	deleteLogForDay	delete	∅	∅
+kalendarz.html	2955	notify	setTimeout	2800	∅
+kalendarz.html	3004	initRole	getSession	∅	∅
+kalendarz.html	3009	initRole	select	coaches	wybór eq maybeSingle
+kalendarz.html	3033	loadAthletesSelect	getSession	∅	∅
+kalendarz.html	3035	loadAthletesSelect	select	athletes	wybór eq
+kalendarz.html	3091	loadTrainingsFromDB	getSession	∅	∅
+kalendarz.html	3094	loadTrainingsFromDB	select	trainings	wszystkie pola
+kalendarz.html	3098	loadTrainingsFromDB	select	athletes	wybór eq maybeSingle
+kalendarz.html	3151	loadTrainingsFromDB	select	training_logs	wybór order
+kalendarz.html	3156	loadTrainingsFromDB	select	athletes	wybór eq maybeSingle
+kalendarz.html	3163	loadTrainingsFromDB	select	athletes	wybór eq
+kalendarz.html	3197	loadTrainingsFromDB	setTimeout	2500	r
+kalendarz.html	3210	loadCalendarWeather	getSession	∅	∅
+kalendarz.html	3214	loadCalendarWeather	select	athletes	wybór eq maybeSingle
+kalendarz.html	3217	loadCalendarWeather	select	athletes	wybór eq maybeSingle
+kalendarz.html	3238	wolaj	fetch	∅	∅
+kalendarz.html	3248	loadCalendarWeather	refreshSession	∅	∅
+kalendarz.html	3265	loadCalendarWeather	console	warn	∅
+kalendarz.html	3344	smartSuggest	select	athletes	wybór eq maybeSingle
+kalendarz.html	3426	smartSuggest	select	training_logs	wybór eq gte order
+kalendarz.html	3503	loadGoals	getSession	∅	∅
+kalendarz.html	3505	loadGoals	select	athletes	wybór
+kalendarz.html	3595	openGoalModal	getSession	∅	∅
+kalendarz.html	3597	openGoalModal	select	athletes	wybór eq
+kalendarz.html	3614	openGoalModal	select	athletes	wybór eq maybeSingle
+kalendarz.html	3649	deleteGoal	select	athletes	wybór eq maybeSingle
+kalendarz.html	3664	deleteGoal	update	∅	∅
+kalendarz.html	3679	saveGoal	getSession	∅	∅
+kalendarz.html	3686	saveGoal	select	athletes	wybór eq maybeSingle
+kalendarz.html	3692	saveGoal	select	athletes	wybór eq maybeSingle
+kalendarz.html	3717	saveGoal	update	∅	∅
+kalendarz.html	3780	'-	setTimeout	3000	∅
+kalendarz.html	3909	openLogModal	setTimeout	20	∅
+kalendarz.html	3919	closeLogModal	setTimeout	200	∅
+kalendarz.html	3979	runLogOcr	getSession	∅	∅
+kalendarz.html	3982	runLogOcr	fetch	∅	∅
+kalendarz.html	4010	runLogOcr	console	warn	∅
+kalendarz.html	4045	saveLog	getSession	∅	∅
+kalendarz.html	4047	saveLog	select	athletes	wybór eq maybeSingle
+kalendarz.html	4087	saveLog	update	∅	∅
+kalendarz.html	4110	saveLog	setTimeout	400	∅
+kalendarz.html	4139	dragStart	setTimeout	wyrażenie	∅
+kalendarz.html	4191	executeMoveScreen	select	training_logs	wybór eq maybeSingle
+kalendarz.html	4200	executeMoveScreen	select	training_logs	wybór eq gte lte order limit maybeSingle
+kalendarz.html	4210	executeMoveScreen	update	∅	∅
+kalendarz.html	4218	executeMoveScreen	update	∅	∅
+kalendarz.html	4227	executeMoveScreen	insert	∅	∅
+kalendarz.html	4310	_planHistoria	getSession	∅	∅
+kalendarz.html	4312	_planHistoria	select	athletes	wybór eq maybeSingle
+kalendarz.html	4327	moveTraining	update	∅	∅
+kalendarz.html	4374	openCopyModalFromCard	getSession	∅	∅
+kalendarz.html	4376	openCopyModalFromCard	select	athletes	wybór eq
+kalendarz.html	4394	openCopyModal	getSession	∅	∅
+kalendarz.html	4396	openCopyModal	select	athletes	wybór eq
+kalendarz.html	4418	copyTraining	getSession	∅	∅
+kalendarz.html	4420	copyTraining	insert	∅	∅
+kalendarz.html	4726	_kalBTrasyPobierz	select	trasy	wybór in
+kalendarz.html	4906	getTemplates	select	coach_workout_templates	wybór order
+kalendarz.html	4910	getTemplates	console	error	∅
+kalendarz.html	4925	getTemplates	console	error	∅
+kalendarz.html	4938	saveTemplate	getUser	∅	∅
+kalendarz.html	4952	saveTemplate	insert	∅	∅
+kalendarz.html	4954	saveTemplate	console	error	∅
+kalendarz.html	4973	deleteTemplate	delete	∅	∅
+kalendarz.html	4989	applyTemplate	update	∅	∅
+kalendarz.html	4997	applyTemplate	setTimeout	100	∅
+kalendarz.html	5102	refreshCurrentWeekPreview	select	trainings	wybór eq gte lte order
+kalendarz.html	5133	getWeekTemplates	select	coach_week_templates	wybór order
+kalendarz.html	5137	getWeekTemplates	console	error	∅
+kalendarz.html	5141	getWeekTemplates	console	error	∅
+kalendarz.html	5164	saveWeekTemplate	select	trainings	wybór eq gte lte order
+kalendarz.html	5178	saveWeekTemplate	getUser	∅	∅
+kalendarz.html	5182	saveWeekTemplate	select	coach_week_templates	wybór single
+kalendarz.html	5182	saveWeekTemplate	insert	∅	∅
+kalendarz.html	5211	saveWeekTemplate	insert	∅	∅
+kalendarz.html	5214	saveWeekTemplate	delete	∅	∅
+kalendarz.html	5229	deleteWeekTemplate	delete	∅	∅
+kalendarz.html	5284	openApplyWeekTemplate	getSession	∅	∅
+kalendarz.html	5286	openApplyWeekTemplate	select	athletes	wybór eq
+kalendarz.html	5328	confirmApplyWeekTemplate	select	coach_week_template_workouts	wybór eq order
+kalendarz.html	5341	confirmApplyWeekTemplate	getSession	∅	∅
+kalendarz.html	5360	confirmApplyWeekTemplate	select	trainings	wybór eq eq maybeSingle
+kalendarz.html	5368	confirmApplyWeekTemplate	insert	∅	∅
+kalendarz.html	5387	confirmApplyWeekTemplate	update	∅	∅
+kalendarz.html	5439	openWeekTemplateModal	getSession	∅	∅
+kalendarz.html	5441	openWeekTemplateModal	select	athletes	wybór eq
+kalendarz.html	5506	sendWeekTemplate	getSession	∅	∅
+kalendarz.html	5524	sendWeekTemplate	select	trainings	wybór eq eq maybeSingle
+kalendarz.html	5527	sendWeekTemplate	insert	∅	∅
+kalendarz.html	5597	'-	console	error	∅
+kalendarz.html	5621	_calPoPowrocie	console	error	∅
+kalendarz.html	5656	'-	getSession	∅	∅
+kalendarz.html	5658	'-	select	athletes	wybór eq maybeSingle
+kalendarz.html	5682	'-	setTimeout	50	animateDays
+kalendarz.html	5687	'-	setTimeout	50	animateDays
+kalendarz.html	6229	_openDayScreen	setTimeout	50	∅
+kalendarz.html	6235	_openDayScreen	setTimeout	250	∅
+kalendarz.html	6256	_openDayScreen	setTimeout	250	∅
+kalendarz.html	6276	_openDayScreen	setTimeout	50	∅
+kalendarz.html	6282	_openDayScreen	setTimeout	250	∅
+kalendarz.html	6291	_openDayScreen	setTimeout	250	∅
+kalendarz.html	6329	_closeDayScreen	setTimeout	180	∅
+kalendarz.html	6333	_closeDayScreen	setTimeout	200	∅
+kalendarz.html	6652	openCopyWeekModal	getSession	∅	∅
+kalendarz.html	6654	openCopyWeekModal	select	athletes	wybór eq
+kalendarz.html	6681	doCopyWeek	getSession	∅	∅
+kalendarz.html	6702	doCopyWeek	insert	∅	∅
+login.html	347	checkSession	getSession	∅	∅
+login.html	479	login	signInWithPassword	∅	∅
+login.html	554	register	setTimeout	1500	∅
+miasto-bieg.html	318	zasob	fetch	∅	∅
+miasto-bieg.html	335	fonty	setTimeout	1500	ok
+miasto-bieg.html	385	pobierz	setTimeout	2000	∅
+miasto-bieg.html	417	'-	setTimeout	50	∅
+miasto-bieg.html	433	'-	setTimeout	wyrażenie	∅
+miasto-bieg.html	435	'-	setTimeout	50	∅
+miasto-bieg.html	449	'-	setTimeout	60	∅
+miasto-druzyny.html	279	zasob	fetch	∅	∅
+miasto-druzyny.html	293	fonty	setTimeout	1500	ok
+miasto-druzyny.html	333	pobierz	setTimeout	2000	∅
+miasto-druzyny.html	342	drukujObraz	setTimeout	60	∅
+miasto-druzyny.html	357	'-	setTimeout	50	∅
+miasto-druzyny.html	370	'-	setTimeout	50	∅
+miasto-druzyny.html	419	'-	setTimeout	60	∅
+miasto-druzyny.html	427	'-	setTimeout	200	rysujHero
+miasto-firmy.html	241	zasob	fetch	∅	∅
+miasto-firmy.html	249	fonty	setTimeout	1500	ok
+miasto-firmy.html	297	'-	setTimeout	400	rysujPodziekowanie
+miasto-firmy.html	301	pobierz	setTimeout	2000	∅
+miasto-firmy.html	311	drukuj	setTimeout	60	∅
+miasto.html	396	grafikiZCache	fetch	∅	∅
+nutrition.html	1453	init	getSession	∅	∅
+nutrition.html	1462	init	select	athletes	wybór eq maybeSingle
+nutrition.html	1465	init	console	warn	∅
+nutrition.html	1492	init	setTimeout	300	∅
+nutrition.html	1602	saveOnboardProfile	select	nutrition_profiles	wszystkie pola
+nutrition.html	1602	saveOnboardProfile	update	∅	∅
+nutrition.html	1608	saveOnboardProfile	insert	∅	∅
+nutrition.html	1614	saveOnboardProfile	console	error	∅
+nutrition.html	1630	finishOnboarding	setTimeout	200	callback
+nutrition.html	1638	loadProfile	select	nutrition_profiles	wszystkie pola eq maybeSingle
+nutrition.html	1642	loadProfile	console	warn	∅
+nutrition.html	1686	zaladujZgodyTrenera	select	athletes	wybór eq maybeSingle
+nutrition.html	1688	zaladujZgodyTrenera	rpc	jedzenie_zgody_trenera	∅
+nutrition.html	1703	zapiszZgodeTrenera	select	nutrition_profiles	wybór
+nutrition.html	1703	zapiszZgodeTrenera	update	∅	∅
+nutrition.html	1706	zapiszZgodeTrenera	insert	∅	∅
+nutrition.html	1747	saveProfile	select	nutrition_profiles	wszystkie pola
+nutrition.html	1747	saveProfile	update	∅	∅
+nutrition.html	1756	saveProfile	insert	∅	∅
+nutrition.html	1763	saveProfile	console	error	∅
+nutrition.html	1780	loadTodayMeals	select	nutrition_meals	wszystkie pola eq gte lte order
+nutrition.html	1786	loadTodayMeals	console	warn	∅
+nutrition.html	1912	zaladujPaliwo	select	trainings	wybór eq gte lte
+nutrition.html	1913	zaladujPaliwo	select	athletes	wybór eq maybeSingle
+nutrition.html	1922	zaladujPaliwo	console	warn	∅
+nutrition.html	1934	zaladujTydzien	select	trainings	wybór eq gte lte
+nutrition.html	1935	zaladujTydzien	select	athletes	wybór eq maybeSingle
+nutrition.html	1943	zaladujTydzien	console	warn	∅
+nutrition.html	1988	zaladujPrzepisyReczne	select	przepisy_reczne	wybór order limit
+nutrition.html	1989	zaladujPrzepisyReczne	rpc	przepisy_czy_moderator	∅
+nutrition.html	1997	zaladujPrzepisyReczne	select	athletes	wybór in
+nutrition.html	2012	przepisAdresZdjecia	createSignedUrl	∅	∅
+nutrition.html	2194	zapiszPrzepis	upload	∅	∅
+nutrition.html	2200	zapiszPrzepis	select	przepisy_reczne	wybór
+nutrition.html	2200	zapiszPrzepis	update	∅	∅
+nutrition.html	2201	zapiszPrzepis	select	przepisy_reczne	wybór
+nutrition.html	2201	zapiszPrzepis	insert	∅	∅
+nutrition.html	2222	usunPrzepis	select	przepisy_reczne	wybór
+nutrition.html	2222	usunPrzepis	delete	∅	∅
+nutrition.html	2387	loadQuickAdd	select	nutrition_meals	wybór eq gte
+nutrition.html	2391	loadQuickAdd	console	warn	∅
+nutrition.html	2456	quickAddMeal	insert	∅	∅
+nutrition.html	2457	quickAddMeal	console	error	∅
+nutrition.html	2479	_recipeContext	select	trainings	wybór eq gte order limit
+nutrition.html	2491	_recipeContext	console	warn	∅
+nutrition.html	2516	proposeMeal	getSession	∅	∅
+nutrition.html	2518	proposeMeal	fetch	∅	∅
+nutrition.html	2529	proposeMeal	console	warn	∅
+nutrition.html	2615	addRecipeToJournal	insert	∅	∅
+nutrition.html	2617	addRecipeToJournal	console	error	∅
+nutrition.html	2639	_loadFavs	select	przepisy_ulubione	wybór order
+nutrition.html	2643	_loadFavs	console	warn	∅
+nutrition.html	2665	toggleUlubiony	delete	∅	∅
+nutrition.html	2666	toggleUlubiony	insert	∅	∅
+nutrition.html	2668	toggleUlubiony	console	warn	∅
+nutrition.html	2697	_libDane	select	recipes	wybór order
+nutrition.html	2701	_libDane	console	warn	∅
+nutrition.html	2796	przepisyCzekajNaZdjecie	setTimeout	ms	∅
+nutrition.html	2802	przepisyOdczytajZdjecie	select	recipes	wybór eq maybeSingle
+nutrition.html	2872	przepisySzukajWpis	setTimeout	250	∅
+nutrition.html	2897	'-	setTimeout	600	_przepisZAdresu
+nutrition.html	2912	'-	setTimeout	wyrażenie	∅
+nutrition.html	2913	'-	setTimeout	300	ustawDolnyOdstep
+nutrition.html	2933	loadTrainingContext	select	training_logs	wszystkie pola eq gte lte
+nutrition.html	2943	loadTrainingContext	console	warn	∅
+nutrition.html	3017	loadDateBarMealIndicators	select	nutrition_meals	wybór eq gte lt
+nutrition.html	3267	deleteMeal	delete	∅	∅
+nutrition.html	3286	openScanner	console	error	∅
+nutrition.html	3316	openScanner	console	error	∅
+nutrition.html	3354	openScanner	console	error	∅
+nutrition.html	3361	closeScanner	console	warn	∅
+nutrition.html	3380	lookupBarcode	getSession	∅	∅
+nutrition.html	3384	lookupBarcode	fetch	∅	∅
+nutrition.html	3431	lookupBarcode	console	error	∅
+nutrition.html	3628	loadMicroNutrients	getSession	∅	∅
+nutrition.html	3630	loadMicroNutrients	fetch	∅	∅
+nutrition.html	3653	loadMicroNutrients	console	error	∅
+nutrition.html	3778	confirmMeal	insert	∅	∅
+nutrition.html	3779	confirmMeal	console	error	∅
+nutrition.html	3846	loadHistoryView	select	nutrition_meals	wybór eq gte
+nutrition.html	3980	openDayDetails	select	nutrition_meals	wszystkie pola eq gte lte order
+nutrition.html	4047	exportCSV	select	nutrition_meals	wybór eq gte order
+nutrition.html	4055	exportCSV	console	error	∅
+nutrition.html	4100	exportCSV	setTimeout	1000	∅
+nutrition.html	4163	loadWeekView	select	nutrition_meals	wybór eq gte order
+nutrition.html	4379	_loadUserUsageMap	select	nutrition_meals	wybór eq gte
+nutrition.html	4391	_loadUserUsageMap	console	warn	∅
+nutrition.html	4402	openTextModal	setTimeout	100	∅
+nutrition.html	4407	openTextModal	setTimeout	250	∅
+nutrition.html	4427	doSearch	getSession	∅	∅
+nutrition.html	4441	doSearch	fetch	∅	∅
+nutrition.html	4446	doSearch	fetch	∅	∅
+nutrition.html	4594	doSearch	console	error	∅
+nutrition.html	4634	manualEntry	setTimeout	100	∅
+nutrition.html	4665	saveManualMeal	insert	∅	∅
+nutrition.html	4666	saveManualMeal	console	error	∅
+nutrition.html	4709	duplicateMeal	insert	∅	∅
+nutrition.html	4722	deleteMealConfirm	delete	∅	∅
+nutrition.html	4788	saveEditMeal	update	∅	∅
+nutrition.html	4793	saveEditMeal	console	error	∅
+nutrition.html	4843	handlePhotoFile	console	error	∅
+nutrition.html	4896	callFoodRecognize	getSession	∅	∅
+nutrition.html	4902	callFoodRecognize	fetch	∅	∅
+nutrition.html	5078	confirmAIMeal	insert	∅	∅
+nutrition.html	5079	confirmAIMeal	console	error	∅
+nutrition.html	5102	showToast	setTimeout	2200	∅
+o-nas.html	1584	'-	fetch	∅	∅
+odznaki.html	287	showBadgeDetail	select	achievements	wybór eq eq maybeSingle
+odznaki.html	302	showBadgeDetail	select	training_logs	wybór eq gte lte order limit maybeSingle
+odznaki.html	325	showBadgeDetail	console	warn	∅
+odznaki.html	352	init	getSession	∅	∅
+odznaki.html	354	init	select	athletes	wybór eq single
+odznaki.html	362	init	select	achievements	wybór eq
+odznaki.html	407	'-	getSession	∅	∅
+odznaki.html	408	'-	select	athletes	wybór eq maybeSingle
+profil.html	853	wczytajZgodeTras	select	athletes	wybór eq maybeSingle
+profil.html	862	_trasyMapaDociagnij	getSession	∅	∅
+profil.html	863	_trasyMapaDociagnij	fetch	∅	∅
+profil.html	869	toggleTrasyPubliczne	update	∅	∅
+profil.html	894	togglePrivacy	update	∅	∅
+profil.html	902	toggleHrPublic	update	∅	∅
+profil.html	931	'-	getSession	∅	∅
+profil.html	941	'-	select	coaches	wybór eq maybeSingle
+profil.html	945	'-	select	athletes	wybór eq maybeSingle
+profil.html	1025	'-	select	public_athletes	wybór eq maybeSingle
+profil.html	1026	'-	select	athletes	wybór eq eq maybeSingle
+profil.html	1037	'-	rpc	wizytowka_relacji	∅
+profil.html	1076	'-	setTimeout	300	∅
+profil.html	1081	'-	setTimeout	300	∅
+profil.html	1083	'-	setTimeout	350	∅
+profil.html	1085	'-	setTimeout	300	∅
+profil.html	1087	'-	setTimeout	350	∅
+profil.html	1089	'-	setTimeout	350	∅
+profil.html	1097	initPublicView	select	public_athletes	wybór eq maybeSingle
+profil.html	1177	loadProfile	select	athletes	wybór eq maybeSingle
+profil.html	1183	loadProfile	select	public_athletes	wybór eq maybeSingle
+profil.html	1184	loadProfile	select	public_athletes	wybór eq maybeSingle
+profil.html	1253	loadOdznakiPasek	select	achievements	wybór eq order limit
+profil.html	1326	savePB	update	∅	∅
+profil.html	1418	_mojaProsbaOTrenera	select	prosby_trenera	wybór eq eq maybeSingle
+profil.html	1422	_mojaProsbaOTrenera	select	coaches	wybór eq maybeSingle
+profil.html	1441	wycofajProsbeOTrenera	rpc	wycofaj_prosbe_o_trenera	∅
+profil.html	1548	selectCoach	rpc	wycofaj_prosbe_o_trenera	∅
+profil.html	1550	selectCoach	update	∅	∅
+profil.html	1560	selectCoach	rpc	popros_o_trenera	∅
+profil.html	1589	saveDateOfBirth	update	∅	∅
+profil.html	1597	clearDateOfBirth	update	∅	∅
+profil.html	1619	setGender	update	∅	∅
+profil.html	1646	usunMiasto	update	∅	∅
+profil.html	1729	showRaceDetailsById	select	races	wybór eq maybeSingle
+profil.html	1735	loadBadges	select	dynamiczne	wybór eq
+profil.html	1760	loadStats	select	friendships	wybór eq
+profil.html	1768	loadStats	rpc	obserwujacy_liczba	∅
+profil.html	1773	loadStats	select	dynamiczne	HEAD eq
+profil.html	1789	loadForma	rpc	forma_statystyki	∅
+profil.html	1881	loadFriendStatus	select	friendships	wybór maybeSingle
+profil.html	1893	loadFriendStatus	select	follows	wybór eq eq maybeSingle
+profil.html	1936	sendFriendRequest	insert	∅	∅
+profil.html	1949	_powiadomRelacje	select	athletes	wybór eq maybeSingle
+profil.html	1951	_powiadomRelacje	insert	∅	∅
+profil.html	1956	cancelFriendRequest	delete	∅	∅
+profil.html	1965	acceptFriendRequest	update	∅	∅
+profil.html	1977	rejectFriendRequest	delete	∅	∅
+profil.html	1987	removeFriend	delete	∅	∅
+profil.html	1998	toggleFollow	delete	∅	∅
+profil.html	2001	toggleFollow	insert	∅	∅
+profil.html	2027	uploadAvatar	upload	∅	∅
+profil.html	2032	uploadAvatar	update	∅	∅
+profil.html	2154	loadPosts	select	training_logs	wybór eq order limit
+profil.html	2160	loadPosts	select	public_training_logs	wybór eq order limit
+profil.html	2217	_wpisZdjPodpisz	createSignedUrl	∅	∅
+profil.html	2290	_wpisyModeratorCzytaj	rpc	wpisy_uprawnienia	∅
+profil.html	2316	_wpisModUsun	rpc	wpis_usun	∅
+profil.html	2352	loadWpisy	rpc	wpisy_osoby	∅
+profil.html	2370	usunWpis	rpc	wpis_usun	∅
+profil.html	2452	_pobierzTrasyLogow	select	trasy	wybór in
+profil.html	2464	_openTrainingDetail	select	dynamiczne	wszystkie pola eq maybeSingle
+profil.html	2611	wczytajBlokady	rpc	moje_blokady	∅
+profil.html	2621	odblokujKonto	rpc	uzytkownik_odblokuj	∅
+profil.html	2633	sprawdzUkrytaAkcje	rpc	akcja_kafel_ukryty	∅
+profil.html	2644	pokazAkcje	rpc	akcja_kafel_ukryj	∅
+profil.html	2725	potwierdzOdlaczenieIntervals	getSession	∅	∅
+profil.html	2727	potwierdzOdlaczenieIntervals	fetch	∅	∅
+profil.html	2754	pokazProsbeOAuth	select	intervals_status	wybór eq maybeSingle
+profil.html	2757	pokazProsbeOAuth	getSession	∅	∅
+profil.html	2759	pokazProsbeOAuth	fetch	∅	∅
+profil.html	2809	openDeleteAccount	getSession	∅	∅
+profil.html	2838	confirmDeleteAccount	invoke	delete-account	∅
+profil.html	2866	openLightbox	console	warn	∅
+profil.html	2923	loadProfileFriends	select	friendships	wybór eq
+profil.html	2932	loadProfileFriends	select	friendships	wybór eq
+profil.html	2952	loadProfileFriends	select	public_athletes	wybór in
+profil.html	2959	loadProfileFriends	rpc	wizytowka_relacji	∅
+profil.html	3000	loadProfileFriends	update	∅	∅
+profil.html	3004	loadProfileFriends	select	athletes	wybór eq maybeSingle
+profil.html	3006	loadProfileFriends	insert	∅	∅
+profil.html	3027	loadProfileFriends	delete	∅	∅
+profil.html	3047	loadProfileFriends	select	public_athletes	wybór in
+profil.html	3087	loadProfileFriends	delete	∅	∅
+profil.html	3115	loadProfileFriends	select	public_athletes	wybór in
+profil.html	3122	loadProfileFriends	select	friendships	wybór
+profil.html	3183	profileSearch	setTimeout	350	∅
+profil.html	3188	_doProfileSearch	select	public_athletes	wybór limit
+profil.html	3208	_doProfileSearch	select	friendships	wybór
+profil.html	3213	_doProfileSearch	select	follows	wybór eq
+profil.html	3258	quickAddFriend	insert	∅	∅
+profil.html	3263	quickAddFriend	select	athletes	wybór eq maybeSingle
+profil.html	3265	quickAddFriend	insert	∅	∅
+profil.html	3270	quickAccept	update	∅	∅
+profil.html	3281	quickFollow	delete	∅	∅
+profil.html	3284	quickFollow	insert	∅	∅
+profil.html	3367	wybierzOkladke	select	athletes	wybór
+profil.html	3367	wybierzOkladke	update	∅	∅
+profil.html	3413	addGoalPrompt	setTimeout	100	∅
+profil.html	3435	_getRacesCache	select	races	wybór eq gte order limit
+profil.html	3464	goalAutocomplete	setTimeout	200	∅
+profil.html	3528	saveGoalFromModal	update	∅	∅
+profil.html	3539	saveGoalFromModal	upsert	∅	∅
+profil.html	3572	saveGoalFromModal	update	∅	∅
+profil.html	3582	saveGoalFromModal	upsert	∅	∅
+profil.html	3653	proposeGoalAsRace	update	∅	∅
+profil.html	3667	proposeGoalAsRace	insert	∅	∅
+profil.html	3699	removeGoal	update	∅	∅
+profil.html	3709	removeGoal	delete	∅	∅
+profil.html	3718	openRaceDetails	select	races	wybór limit
+profil.html	3769	showToast	setTimeout	3000	∅
+profil.html	3785	_openPeerChat	select	public_athletes	wybór eq maybeSingle
+profil.html	3876	_openPeerChat	setTimeout	200	∅
+profil.html	3879	_openPeerChat	setInterval	4000	∅
+profil.html	3885	_openPeerChat	update	∅	∅
+profil.html	3898	_pcLoad	select	peer_messages	wybór order limit
+profil.html	3968	_pcSend	insert	∅	∅
+profil.html	3976	_pcSend	insert	∅	∅
+profil.html	4003	openFollowersList	select	follows	wybór eq limit
+profil.html	4010	openFollowersList	select	public_athletes	wybór in
+profil.html	4045	openTrainingsList	select	training_logs	wybór eq order limit
+profil.html	4046	openTrainingsList	select	public_training_logs	wybór eq order limit
+profil.html	4071	checkProfilFriendRequests	select	friendships	HEAD eq eq
+prs.html	130	show	setInterval	50	∅
+prs.html	182	startConfetti	setTimeout	4500	∅
+races.html	608	imprezyUkryj	rpc	event_hide	∅
+races.html	639	okladkiLaduj	select	imprezy_okladki	wybór
+races.html	719	'-	getSession	∅	∅
+races.html	741	'-	select	athletes	wybór eq maybeSingle
+races.html	756	'-	select	coaches	wybór eq maybeSingle
+races.html	780	_osobyPoId	select	public_athletes	wybór in
+races.html	783	_osobyPoId	select	athletes	wybór in
+races.html	789	loadRaces	select	races	wszystkie pola gte order
+races.html	822	loadRaces	select	races	wybór eq eq
+races.html	853	loadRaceParticipantsAvatars	select	race_signups	wybór in order
+races.html	897	loadMySignups	select	race_signups	wybór eq
+races.html	906	loadMyFriends	select	friendships	wybór eq
+races.html	1391	zlecOkladke	getSession	∅	∅
+races.html	1393	zlecOkladke	fetch	∅	∅
+races.html	1433	approveRace	update	∅	∅
+races.html	1448	rejectRace	update	∅	∅
+races.html	1462	deleteRace	delete	∅	∅
+races.html	1524	efOkladki	getSession	∅	∅
+races.html	1526	efOkladki	fetch	∅	∅
+races.html	1581	imprezaDoNaszych	rpc	impreza_do_races	∅
+races.html	1630	doSignup	select	race_signups	wybór
+races.html	1630	doSignup	upsert	∅	∅
+races.html	1657	doSignup	delete	∅	∅
+races.html	1677	doUnsignup	delete	∅	∅
+races.html	1710	addToGoals	update	∅	∅
+races.html	1720	addToGoals	update	∅	∅
+races.html	1744	removeFromGoals	update	∅	∅
+races.html	1905	submitRace	update	∅	∅
+races.html	1911	submitRace	select	races	wybór single
+races.html	1911	submitRace	insert	∅	∅
+races.html	1920	submitRace	update	∅	∅
+races.html	1922	submitRace	select	races	wybór single
+races.html	1922	submitRace	insert	∅	∅
+races.html	1941	submitRace	upsert	∅	∅
+races.html	1946	submitRace	update	∅	∅
+races.html	2030	showToast	setTimeout	3000	∅
+radio.html	137	radioInit	getSession	∅	∅
+radio.html	138	radioInit	setTimeout	1000	∅
+radio.html	139	radioInit	getSession	∅	∅
+radio.html	196	loadLikes	select	radio_likes	wybór eq
+radio.html	201	radioCheckCoach	select	coaches	wybór eq maybeSingle
+radio.html	284	radioDoUpload	select	radio_tracks	wybór eq maybeSingle
+radio.html	307	radioDoUpload	insert	∅	∅
+radio.html	347	radioToggleLike	delete	∅	∅
+radio.html	351	radioToggleLike	insert	∅	∅
+radio.html	366	loadTop	select	radio_top	wszystkie pola order order order
+radio.html	389	radioOpenTrack	select	radio_top	wszystkie pola eq maybeSingle
+radio.html	433	radioDeleteTrack	delete	∅	∅
+radio.html	448	loadTrackComments	select	radio_comments_view	wszystkie pola eq order
+radio.html	475	radioAddComment	insert	∅	∅
+radio.html	484	radioDeleteComment	delete	∅	∅
+radio.html	501	loadCatalog	select	radio_top	wszystkie pola order
+radio.html	533	loadPlaylists	select	radio_playlists	wszystkie pola eq order
+radio.html	618	radioPlayAt	setTimeout	5000	∅
+radio.html	620	radioPlayAt	rpc	increment_play	∅
+radio.html	622	radioPlayAt	console	warn	∅
+radio.html	652	radioUstawZrodlo	setTimeout	20000	∅
+radio.html	742	radioNewPlaylist	insert	∅	∅
+radio.html	749	radioOpenPlaylist	select	radio_playlists	wszystkie pola eq maybeSingle
+radio.html	752	radioOpenPlaylist	select	radio_playlist_tracks	wybór eq order
+radio.html	790	radioRemoveFromPlaylist	delete	∅	∅
+radio.html	803	radioMoveInPlaylist	update	∅	∅
+radio.html	811	radioAddToPlaylistPicker	select	radio_playlists	wszystkie pola eq order
+radio.html	825	radioAddTrackToPlaylist	select	radio_playlist_tracks	wybór eq order limit
+radio.html	827	radioAddTrackToPlaylist	insert	∅	∅
+raporty.html	362	startBannerRotation	setInterval	BANNER_INTERVAL_MS	nextBannerSlide
+raporty.html	367	restartBannerRotation	setInterval	BANNER_INTERVAL_MS	nextBannerSlide
+raporty.html	379	toast	setTimeout	2800	∅
+raporty.html	469	waitForSb	setTimeout	50	r
+raporty.html	479	init	console	log	∅
+raporty.html	505	init	console	log	∅
+raporty.html	507	init	console	error	∅
+raporty.html	534	init	console	error	∅
+raporty.html	538	init	console	log	∅
+raporty.html	548	init	console	error	∅
+raporty.html	552	init	getSession	∅	∅
+raporty.html	555	init	setTimeout	1200	r
+raporty.html	556	init	getSession	∅	∅
+raporty.html	567	init	console	log	∅
+raporty.html	579	init	select	athletes	wybór eq maybeSingle
+raporty.html	584	init	console	error	∅
+raporty.html	589	init	console	log	∅
+raporty.html	597	init	console	warn	∅
+raporty.html	610	init	setTimeout	300	∅
+raporty.html	617	loadReports	console	log	∅
+raporty.html	620	loadReports	select	ai_reports	wybór eq order limit
+raporty.html	626	loadReports	console	log	∅
+raporty.html	638	loadReports	select	ai_reports	wybór eq eq order limit
+raporty.html	645	loadReports	console	log	∅
+raporty.html	722	openReportModal	select	ai_reports	wszystkie pola eq eq maybeSingle
+raporty.html	787	openReportModal	update	∅	∅
+raporty.html	826	setReaction	update	∅	∅
+raporty.html	855	sendFeedback	update	∅	∅
+sb.js	188	'-	onAuthStateChange	∅	∅
+sb.js	205	'-	select	athletes	wybór
+sb.js	290	'-	console	warn	∅
+sb.js	296	'-	console	error	∅
+sb.js	311	_zapiszSubskrypcje	upsert	∅	∅
+sb.js	315	_zapiszSubskrypcje	upsert	∅	∅
+sb.js	330	'-	delete	∅	∅
+sb.js	368	'-	console	log	∅
+sb.js	376	'-	console	warn	∅
+sb.js	379	'-	select	push_subscriptions	wybór eq
+sb.js	382	'-	update	∅	∅
+sb.js	383	'-	console	log	∅
+sb.js	386	'-	console	log	∅
+sb.js	387	'-	console	warn	∅
+sb.js	388	'-	console	log	∅
+sb.js	390	'-	console	warn	∅
+sb.js	398	'-	console	log	∅
+sb.js	489	podpowiedz	rpc	events_search	∅
+sb.js	506	szukaj	rpc	events_search	∅
+sb.js	507	szukaj	rpc	upcoming_races	∅
+sb.js	539	podepnijPodpowiedz	setTimeout	250	∅
+sb.js	566	'-	invoke	impreza-zglos	∅
+sb.js	720	zglosMedia	insert	∅	∅
+sb.js	786	koniecFilmu	setTimeout	5000	zakoncz
+sb.js	819	zakoncz	setTimeout	520	∅
+sb.js	862	zDzwiekiem	setTimeout	wyrażenie	∅
+sb.js	868	start	setTimeout	16	f
+sb.js	871	start	setTimeout	CZEKAJ_MS	∅
+sb.js	890	'-	rpc	lista_trenerow	∅
+sb.js	891	'-	select	coaches	wybór order
+sb.js	1659	animBar	setInterval	50	∅
+sb.js	1709	confetti	setTimeout	4000	∅
+sb.js	1732	open	setTimeout	150	∅
+sb.js	1733	open	setTimeout	200	∅
+sb.js	1748	close	setTimeout	300	∅
+sb.js	1806	'-	setTimeout	2500	∅
+sb.js	1808	'-	setTimeout	300	∅
+sb.js	1903	'-	setTimeout	1500	∅
+sb.js	1929	'-	setTimeout	4000	r
+sb.js	1970	'-	setInterval	60000	∅
+sb.js	1975	'-	console	warn	∅
+sb.js	1980	'-	console	warn	∅
+sb.js	2284	'-	getSession	∅	∅
+sb.js	2286	'-	fetch	∅	∅
+sb.js	2297	'-	console	warn	∅
+sb.js	2411	'-	fetch	∅	∅
+sb.js	2460	'-	select	radio_top_weekly	wszystkie pola limit
+sb.js	2491	'-	getSession	∅	∅
+sb.js	2494	'-	select	athletes	wybór eq maybeSingle
+sb.js	2525	'-	rpc	accept_terms	∅
+sb.js	2587	'-	fetch	∅	∅
+sb.js	2647	'-	setTimeout	300	∅
+sb.js	2652	'-	setTimeout	60	∅
+sb.js	2660	'-	update	∅	∅
+sb.js	2729	'-	select	injuries	wybór eq order limit
+sb.js	2740	'-	insert	∅	∅
+sb.js	2755	'-	update	∅	∅
+sb.js	2879	'-	select	intervals_status	wybór eq
+sb.js	2886	'-	getSession	∅	∅
+sb.js	2888	'-	fetch	∅	∅
+sb.js	2986	'-	select	athletes	wybór eq maybeSingle
+sb.js	3031	'-	select	training_logs	HEAD eq eq
+sb.js	3039	'-	select	training_logs	HEAD eq gt
+sb.js	3241	'-	getSession	∅	∅
+sb.js	3243	'-	fetch	∅	∅
+sb.js	3446	'-	select	athletes	wybór eq maybeSingle
+sb.js	3447	'-	select	coaches	wybór eq maybeSingle
+sb.js	3457	'-	getSession	∅	∅
+sb.js	3501	'-	setTimeout	2000	∅
+sb.js	3581	'-	setTimeout	1600	∅
+sb.js	4116	'-	getSession	∅	∅
+sb.js	4119	'-	fetch	∅	∅
+sb.js	4231	'-	select	trasy	wybór eq maybeSingle
+sb.js	4237	'-	rpc	trasa_mapa	∅
+sb.js	4353	'-	getSession	∅	∅
+sb.js	4356	'-	fetch	∅	∅
+sb.js	4363	'-	setTimeout	CZEKAJ_MS	∅
+sb.js	4376	'-	setTimeout	CZEKAJ_MS	∅
+sb.js	4531	'-	select	public_training_logs	wybór eq maybeSingle
+sb.js	4601	'-	rpc	spolecznosc_brawa_osoby	∅
+sb.js	4701	'-	insert	∅	∅
+sb.js	4733	'-	insert	∅	∅
+sb.js	4827	'-	getSession	∅	∅
+sb.js	4829	'-	select	athletes	wybór eq maybeSingle
+sb.js	4835	'-	update	∅	∅
+sb.js	5000	'-	console	warn	∅
+sb.js	5102	'-	select	training_logs	wybór
+sb.js	5102	'-	update	∅	∅
+sb.js	5147	'-	select	training_logs	wybór
+sb.js	5147	'-	insert	∅	∅
+sb.js	5152	'-	console	warn	∅
+sb.js	5167	'-	console	error	∅
+sb.js	5308	'-	select	nutrition_profiles	wybór eq maybeSingle
+sb.js	5664	'-	console	warn	∅
+sb.js	6004	'-	getSession	∅	∅
+sb.js	6007	'-	fetch	∅	∅
+sb.js	6076	'-	select	athletes	wybór eq maybeSingle
+sb.js	6086	'-	select	wellness	wybór eq gte order limit
+sb.js	6121	'-	select	wellness	wybór eq limit
+sb.js	6230	'-	select	training_logs	wybór eq gte order
+sb.js	6237	'-	console	error	∅
+sb.js	6242	'-	select	athletes	wybór eq maybeSingle
+sb.js	6255	'-	console	warn	∅
+sb.js	6266	'-	rpc	jedzenie_zgody_trenera	∅
+sb.js	6284	'-	select	trainings	wybór eq gt lte
+sb.js	6439	'-	console	warn	∅
+sb.js	7505	'-	setTimeout	attempt	r
+sb.js	7507	'-	createSignedUrl	∅	∅
+sb.js	7515	'-	console	warn	∅
+sb.js	7518	'-	console	warn	∅
+sb.js	7521	'-	console	warn	∅
+sb.js	7524	'-	console	error	∅
+sb.js	7533	'-	setTimeout	attempt	r
+sb.js	7535	'-	createSignedUrls	∅	∅
+sb.js	7540	'-	console	warn	∅
+sb.js	7543	'-	console	warn	∅
+sb.js	7546	'-	console	error	∅
+sb.js	7644	'-	setTimeout	2000	∅
+sb.js	7667	'-	setTimeout	attempt	r
+sb.js	7669	'-	upload	∅	∅
+sb.js	7677	'-	console	warn	∅
+sb.js	7680	'-	console	warn	∅
+sb.js	7807	'-	upload	∅	∅
+sb.js	7836	'-	console	error	∅
+sb.js	7887	schedule	setTimeout	50	flush
+sb.js	7889	start	setTimeout	50	start
+sb.js	7914	_initClientErrorLog	onAuthStateChange	∅	∅
+sb.js	7915	_initClientErrorLog	getSession	∅	∅
+sb.js	7946	_logClientError	insert	∅	∅
+sb.js	7986	_initClientErrorLog	setTimeout	2000	∅
+sb.js	8178	policz	select	training_logs	HEAD eq eq gte
+sb.js	8179	policz	select	training_logs	wybór eq gte
+sb.js	8180	policz	select	achievements	HEAD eq
+sb.js	8181	policz	select	athletes	wybór eq maybeSingle
+sb.js	8182	policz	select	peer_messages	HEAD eq eq
+sb.js	8349	odpal	setTimeout	wyrażenie	res
+sb.js	8351	start	setTimeout	wyrażenie	odpal
+sb.js	8565	powiadom	console	warn	∅
+sb.js	8707	odswiezWskazowke	console	log	∅
+sb.js	8718	wskazowkaPoGescie	setTimeout	150	odswiezWskazowke
+sb.js	8867	zatwierdzKadr	update	∅	∅
+sb.js	8886	usunTlo	update	∅	∅
+sb.js	8945	zamknijPodglad	console	error	∅
+sb.js	8952	pobierzKarte	getSession	∅	∅
+sb.js	8959	pobierzKarte	fetch	∅	∅
+sb.js	8971	pobierzKarte	fetch	∅	∅
+sb.js	8982	przygotujKarte	setTimeout	2500	∅
+sb.js	9039	zapisz	setTimeout	2000	∅
+sb.js	9078	pokazMoment	select	delivered_moments	wybór eq maybeSingle
+start-akcji.html	277	zLimitem	setTimeout	ms	∅
+start-akcji.html	288	wyslij	rpc	akcja_start	∅
+start-akcji.html	294	wyslij	getUser	∅	∅
+start-akcji.html	299	wyslij	setTimeout	PONOW_MS	wyslij
+start-akcji.html	304	wyslij	setTimeout	30000	wyslij
+start-akcji.html	313	wyslij	setTimeout	PONOW_MS	wyslij
+start-akcji.html	331	zapisz	rpc	akcja_dotarlismy	∅
+start-akcji.html	360	wczytajRysunek	setTimeout	PRZERWA_RYSUNKU_MS	∅
+start-akcji.html	376	otworzGuzik	setTimeout	800	∅
+start-akcji.html	378	otworzGuzik	setTimeout	1500	∅
+start-akcji.html	402	odslonAdres	setTimeout	wyrażenie	∅
+start-akcji.html	418	pokazZapisane	setTimeout	zostalo	∅
+start-akcji.html	458	dziennikGlosnika	setTimeout	1000	∅
+start-akcji.html	468	wlaczDziennik	setInterval	250	∅
+start-akcji.html	528	nacisnij	setTimeout	1800	∅
+start-akcji.html	578	uzbrojGdyCzas	setTimeout	wyrażenie	uzbrojGdyCzas
+start-akcji.html	592	'-	rpc	akcja_url_zbiorki	∅
+start-akcji.html	615	sciezkaRpc	rpc	∅	∅
+start-akcji.html	641	wlaczSciezke	rpc	akcja_sciezka_stan	∅
+start-akcji.html	649	wlaczSciezke	setTimeout	4000	∅
+start-akcji.html	674	wgrajLogoProby	upload	∅	∅
+start-akcji.html	688	'-	rpc	akcja_proba_reset	∅
+start-akcji.html	706	init	getSession	∅	∅
+start-akcji.html	718	init	rpc	akcja_tydzien	∅
+start-akcji.html	727	init	rpc	akcja_licznik	∅
+supabase/functions/_shared/bieg-wysylka.mjs	35	rpc	rpc	∅	∅
+supabase/functions/_shared/bieg-wysylka.mjs	43	rozeslij	rpc	∅	∅
+supabase/functions/_shared/bieg-wysylka.mjs	49	rozeslij	rpc	∅	∅
+supabase/functions/_shared/domknij-plan.mjs	80	domknijPlanyPoImporcie	select	trainings	wybór eq gte lte
+supabase/functions/_shared/domknij-plan.mjs	100	domknijPlanyPoImporcie	update	∅	∅
+supabase/functions/_shared/domknij-plan.mjs	105	domknijPlanyPoImporcie	update	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	22	progiAkcji	select	akcje	wybór eq maybeSingle
+supabase/functions/_shared/firma-obsluga.mjs	30	minutyBlokady	select	akcja_firmy_proby	wybór eq gt order limit
+supabase/functions/_shared/firma-obsluga.mjs	53	zapiszDiagnostyke	select	client_errors	HEAD eq gt
+supabase/functions/_shared/firma-obsluga.mjs	54	zapiszDiagnostyke	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	55	zapiszDiagnostyke	insert	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	56	zapiszDiagnostyke	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	57	zapiszDiagnostyke	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	63	wpuscPrzezBaze	rpc	akcja_firmy_wpusc	∅
+supabase/functions/_shared/firma-obsluga.mjs	64	wpuscPrzezBaze	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	108	przyjmijZgloszenie	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	113	przyjmijZgloszenie	upload	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	114	przyjmijZgloszenie	upload	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	116	przyjmijZgloszenie	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	117	przyjmijZgloszenie	rpc	akcja_firmy_zgloszenie_dodaj	∅
+supabase/functions/_shared/firma-obsluga.mjs	118	przyjmijZgloszenie	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	120	przyjmijZgloszenie	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	137	przyjmijCegielke	upload	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	138	przyjmijCegielke	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	139	przyjmijCegielke	insert	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	141	przyjmijCegielke	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	145	przyjmijCegielke	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	160	akcjaPanelu	rpc	akcja_firmy_zgloszenia_lista	∅
+supabase/functions/_shared/firma-obsluga.mjs	165	akcjaPanelu	rpc	akcja_firmy_zgloszenia_lista	∅
+supabase/functions/_shared/firma-obsluga.mjs	166	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	171	akcjaPanelu	createSignedUrl	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	179	akcjaPanelu	rpc	akcja_firmy_progi	∅
+supabase/functions/_shared/firma-obsluga.mjs	180	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	188	akcjaPanelu	rpc	akcja_firmy_odrzuc	∅
+supabase/functions/_shared/firma-obsluga.mjs	189	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	192	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	196	akcjaPanelu	select	akcja_firmy_zgloszenia	wybór eq maybeSingle
+supabase/functions/_shared/firma-obsluga.mjs	201	akcjaPanelu	download	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	203	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	205	akcjaPanelu	upload	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	207	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	213	akcjaPanelu	rpc	akcja_firmy_zatwierdz	∅
+supabase/functions/_shared/firma-obsluga.mjs	215	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	221	akcjaPanelu	update	∅	∅
+supabase/functions/_shared/firma-obsluga.mjs	222	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	225	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	227	akcjaPanelu	console	error	∅
+supabase/functions/_shared/firma-obsluga.mjs	228	akcjaPanelu	console	error	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	61	zapytajIntervals	console	warn	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	84	rozlacz	delete	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	85	rozlacz	update	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	86	rozlacz	delete	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	88	rozlacz	delete	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	89	rozlacz	delete	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	98	oznaczMartwyToken	select	athletes	wybór
+supabase/functions/_shared/intervals-zapytanie.mjs	98	oznaczMartwyToken	update	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	103	oznaczMartwyToken	insert	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	109	oznaczMartwyToken	select	athletes	wybór eq maybeSingle
+supabase/functions/_shared/intervals-zapytanie.mjs	111	oznaczMartwyToken	insert	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	119	oznaczMartwyToken	delete	∅	∅
+supabase/functions/_shared/intervals-zapytanie.mjs	129	powiadomOKluczuApi	select	notifications	wybór eq eq limit
+supabase/functions/_shared/intervals-zapytanie.mjs	131	powiadomOKluczuApi	insert	∅	∅
+supabase/functions/_shared/liczba-biegaczy.mjs	13	liczbaBiegaczy	select	athletes	HEAD
+supabase/functions/_shared/okladka-gemini.mjs	77	wgrajOkladke	upload	∅	∅
+supabase/functions/_shared/proba-wizerunek.mjs	11	filmyProgowProby	select	akcje	wybór eq eq maybeSingle
+supabase/functions/_shared/proba-wizerunek.mjs	17	filmyProgowProby	createSignedUrl	∅	∅
+supabase/functions/_shared/proba-wizerunek.mjs	27	maDostep	select	coaches	wybór eq maybeSingle
+supabase/functions/_shared/proba-wizerunek.mjs	29	maDostep	select	athletes	wybór eq maybeSingle
+supabase/functions/_shared/proba-wizerunek.mjs	30	maDostep	select	akcje	wybór eq eq maybeSingle
+supabase/functions/_shared/proba-wizerunek.mjs	42	odpowiedzWizerunku	createSignedUrl	∅	∅
+supabase/functions/_shared/proba-wizerunek.mjs	46	odpowiedzWizerunku	createSignedUrl	∅	∅
+supabase/functions/_shared/proba-wizerunek.mjs	50	odpowiedzWizerunku	rpc	akcja_licznik	∅
+supabase/functions/_shared/proba-wizerunek.mjs	53	odpowiedzWizerunku	select	akcje	wybór eq maybeSingle
+supabase/functions/_shared/trasa-ksztalt.mjs	196	zapiszTrase	upsert	∅	∅
+supabase/functions/_shared/trasa-ksztalt.mjs	200	zapiszTrase	upsert	∅	∅
+supabase/functions/_shared/trasy-dociagnij.mjs	27	dociagnijTrasy	setTimeout	ms	ok
+supabase/functions/_shared/trasy-dociagnij.mjs	33	dociagnijTrasy	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/_shared/trasy-dociagnij.mjs	35	dociagnijTrasy	select	training_logs	wybór eq eq
+supabase/functions/_shared/trasy-dociagnij.mjs	41	dociagnijTrasy	select	trasy	wybór eq limit
+supabase/functions/_shared/trasy-dociagnij.mjs	73	dociagnijTrasy	update	∅	∅
+supabase/functions/_shared/trasy-mapa-dociagnij.mjs	12	dociagnijMapy	setTimeout	ms	ok
+supabase/functions/_shared/trasy-mapa-dociagnij.mjs	18	dociagnijMapy	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/_shared/trasy-mapa-dociagnij.mjs	20	dociagnijMapy	select	training_logs	wybór eq eq gte order limit
+supabase/functions/_shared/trasy-mapa-dociagnij.mjs	25	dociagnijMapy	select	trasy_mapa	wybór eq limit
+supabase/functions/_shared/trasy-mapa-dociagnij.mjs	30	dociagnijMapy	select	trasy	wybór eq limit
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	8	konto	select	athletes	wybór eq order limit
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	13	limity	rpc	wpis_zdjecie_limity	∅
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	18	dodaj	rpc	wpis_dodaj_ze_zdjeciem	∅
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	23	log	insert	∅	∅
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	30	logiMiesiaca	select	wpisy_zdjecia_log	wybór gte in
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	35	jestOstrzezenie	select	wpisy_zdjecia_log	HEAD eq gte
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	40	wgraj	upload	∅	∅
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	51	doKolejki	upsert	∅	∅
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	55	kolejka	select	pliki_do_usuniecia	wybór eq lt order limit
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	61	uzywane	select	wpisy	wybór in
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	67	zdejmijZKolejki	delete	∅	∅
+supabase/functions/_shared/wpisy-zdjecia-baza.mjs	71	oznaczBlad	update	∅	∅
+supabase/functions/_shared/wstaw-z-odzyskiem.mjs	69	wstawZOdzyskiem	insert	∅	∅
+supabase/functions/_shared/wstaw-z-odzyskiem.mjs	88	wstawZOdzyskiem	insert	∅	∅
+supabase/functions/_shared/wymagaj-usera.mjs	31	wymagajUsera	getUser	∅	∅
+supabase/functions/_shared/zdjecie-przepisu-prompt.mjs	68	dodajZdjecie	upload	∅	∅
+supabase/functions/_shared/zgody.mjs	27	maZgode	rpc	ma_zgode	∅
+supabase/functions/akcja-licznik/index.ts	51	'-	rpc	akcja_licznik	∅
+supabase/functions/akcja-push/index.ts	25	odbiorcy	select	push_subscriptions	wybór
+supabase/functions/akcja-push/index.ts	32	wyslij	fetch	∅	∅
+supabase/functions/akcja-push/index.ts	42	licznik	rpc	akcja_licznik	∅
+supabase/functions/akcja-push/index.ts	46	'-	select	akcje	wybór eq maybeSingle
+supabase/functions/akcja-push/index.ts	49	'-	select	akcje	wybór
+supabase/functions/akcja-push/index.ts	49	'-	update	∅	∅
+supabase/functions/akcja-push/index.ts	53	'-	select	akcje	wybór eq order limit maybeSingle
+supabase/functions/akcja-push/index.ts	59	'-	rpc	akcja_zamknij_dobe	∅
+supabase/functions/akcja-push/index.ts	63	'-	select	akcje	wybór eq maybeSingle
+supabase/functions/akcja-push/index.ts	65	'-	select	akcje	wybór
+supabase/functions/akcja-push/index.ts	65	'-	update	∅	∅
+supabase/functions/akcja-push/index.ts	73	'-	select	akcje	wybór
+supabase/functions/akcja-push/index.ts	78	'-	rpc	akcja_km_okna	∅
+supabase/functions/akcja-wyprawa-slad/index.ts	41	odswiez	select	akcja_wyprawa_slad	wybór eq
+supabase/functions/akcja-wyprawa-slad/index.ts	45	odswiez	select	athletes	wybór eq maybeSingle
+supabase/functions/akcja-wyprawa-slad/index.ts	46	odswiez	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/akcja-wyprawa-slad/index.ts	72	odswiez	insert	∅	∅
+supabase/functions/akcja-wyprawa-slad/index.ts	73	odswiez	insert	∅	∅
+supabase/functions/akcja-wyprawa-slad/index.ts	80	odswiez	console	error	∅
+supabase/functions/akcja-wyprawa-slad/index.ts	96	'-	select	akcje	wybór
+supabase/functions/approve-training-plan/index.ts	51	'-	getUser	∅	∅
+supabase/functions/approve-training-plan/index.ts	79	'-	select	training_plans	wybór eq maybeSingle
+supabase/functions/approve-training-plan/index.ts	107	'-	select	training_plan_workouts	wszystkie pola eq order
+supabase/functions/approve-training-plan/index.ts	121	'-	select	trainings	wybór eq gte lte
+supabase/functions/approve-training-plan/index.ts	182	'-	delete	∅	∅
+supabase/functions/approve-training-plan/index.ts	241	'-	select	trainings	wybór single
+supabase/functions/approve-training-plan/index.ts	241	'-	insert	∅	∅
+supabase/functions/approve-training-plan/index.ts	253	'-	update	∅	∅
+supabase/functions/approve-training-plan/index.ts	265	'-	update	∅	∅
+supabase/functions/approve-training-plan/index.ts	276	'-	insert	∅	∅
+supabase/functions/approve-training-plan/index.ts	287	'-	fetch	∅	∅
+supabase/functions/approve-training-plan/index.ts	297	'-	console	error	∅
+supabase/functions/approve-training-plan/index.ts	299	'-	console	error	∅
+supabase/functions/approve-training-plan/index.ts	302	'-	console	log	∅
+supabase/functions/approve-training-plan/index.ts	321	'-	console	error	∅
+supabase/functions/bieg-przypomnienie/index.ts	61	'-	rpc	akcja_bieg_do_przypomnienia	∅
+supabase/functions/bieg-przypomnienie/index.ts	62	'-	console	error	∅
+supabase/functions/bieg-przypomnienie/index.ts	66	czekaj	setTimeout	ms	ok
+supabase/functions/bieg-przypomnienie/index.ts	69	'-	console	error	∅
+supabase/functions/bieg-rezygnacja/index.ts	24	'-	rpc	akcja_bieg_rezygnacja	∅
+supabase/functions/bieg-rezygnacja/index.ts	25	'-	console	error	∅
+supabase/functions/bieg-ukonczyli/index.ts	31	'-	rpc	akcja_bieg_ukonczyli	∅
+supabase/functions/czeslaw-analiza/index.ts	35	'-	console	error	∅
+supabase/functions/czeslaw-analiza/index.ts	50	'-	select	coaches	wybór eq maybeSingle
+supabase/functions/czeslaw-analiza/index.ts	55	'-	select	czeslaw_testerzy	wybór eq maybeSingle
+supabase/functions/czeslaw-analiza/index.ts	61	'-	select	athletes	wybór
+supabase/functions/czeslaw-analiza/index.ts	69	'-	select	ai_usage_log	HEAD eq eq gte
+supabase/functions/czeslaw-analiza/index.ts	73	'-	select	ai_usage_log	HEAD eq eq eq gte
+supabase/functions/czeslaw-analiza/index.ts	78	'-	select	trainings	wybór eq gte lte order limit
+supabase/functions/czeslaw-analiza/index.ts	83	'-	select	training_logs	wybór eq order limit
+supabase/functions/czeslaw-analiza/index.ts	89	'-	select	training_logs	wybór eq gte order limit
+supabase/functions/czeslaw-analiza/index.ts	97	'-	fetch	∅	∅
+supabase/functions/czeslaw-analiza/index.ts	105	'-	console	error	∅
+supabase/functions/czeslaw-analiza/index.ts	108	'-	console	error	∅
+supabase/functions/czeslaw-analiza/index.ts	114	'-	insert	∅	∅
+supabase/functions/czeslaw-analiza/index.ts	115	'-	console	error	∅
+supabase/functions/czeslaw-analiza/index.ts	120	'-	console	error	∅
+supabase/functions/czeslaw-glos/index.ts	47	'-	console	error	∅
+supabase/functions/czeslaw-glos/index.ts	67	'-	select	coaches	wybór eq maybeSingle
+supabase/functions/czeslaw-glos/index.ts	72	'-	select	czeslaw_testerzy	wybór eq maybeSingle
+supabase/functions/czeslaw-glos/index.ts	77	'-	download	∅	∅
+supabase/functions/czeslaw-glos/index.ts	82	'-	upload	∅	∅
+supabase/functions/czeslaw-glos/index.ts	83	'-	console	error	∅
+supabase/functions/czeslaw-glos/index.ts	88	'-	setTimeout	CZAS_DOSTAWCY_MS	∅
+supabase/functions/czeslaw-glos/index.ts	90	'-	fetch	∅	∅
+supabase/functions/czeslaw-glos/index.ts	96	'-	setTimeout	CZAS_STRUMIENIA_MS	∅
+supabase/functions/czeslaw-glos/index.ts	101	'-	console	error	∅
+supabase/functions/czeslaw-glos/index.ts	106	'-	console	log	∅
+supabase/functions/czeslaw-glos/index.ts	112	'-	console	error	∅
+supabase/functions/czeslaw/index.ts	47	'-	console	error	∅
+supabase/functions/czeslaw/index.ts	65	'-	console	error	∅
+supabase/functions/czeslaw/index.ts	75	'-	select	coaches	wybór eq maybeSingle
+supabase/functions/czeslaw/index.ts	81	'-	select	czeslaw_testerzy	wybór eq maybeSingle
+supabase/functions/czeslaw/index.ts	86	'-	select	ai_usage_log	HEAD eq eq eq gte
+supabase/functions/czeslaw/index.ts	93	'-	select	ai_usage_log	HEAD eq eq gte
+supabase/functions/czeslaw/index.ts	94	'-	console	error	∅
+supabase/functions/czeslaw/index.ts	104	'-	fetch	∅	∅
+supabase/functions/czeslaw/index.ts	112	'-	console	error	∅
+supabase/functions/czeslaw/index.ts	115	'-	console	error	∅
+supabase/functions/czeslaw/index.ts	123	'-	console	log	∅
+supabase/functions/czeslaw/index.ts	125	'-	insert	∅	∅
+supabase/functions/czeslaw/index.ts	126	'-	console	error	∅
+supabase/functions/delete-account/index.ts	56	'-	getUser	∅	∅
+supabase/functions/delete-account/index.ts	67	'-	signInWithPassword	∅	∅
+supabase/functions/delete-account/index.ts	78	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/delete-account/index.ts	84	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/delete-account/index.ts	90	'-	select	training_logs	wybór eq
+supabase/functions/delete-account/index.ts	94	'-	select	profile_posts	wybór eq
+supabase/functions/delete-account/index.ts	102	'-	select	athlete_intake_forms	wybór eq
+supabase/functions/delete-account/index.ts	107	'-	select	athlete_intake_forms	wybór eq
+supabase/functions/delete-account/index.ts	142	'-	rpc	delete_my_account	∅
+supabase/functions/delete-account/index.ts	145	'-	console	error	∅
+supabase/functions/delete-account/index.ts	155	'-	console	error	∅
+supabase/functions/delete-account/index.ts	165	'-	upsert	∅	∅
+supabase/functions/delete-account/index.ts	166	'-	console	error	∅
+supabase/functions/delete-account/index.ts	190	'-	insert	∅	∅
+supabase/functions/delete-account/index.ts	191	'-	console	error	∅
+supabase/functions/delete-account/index.ts	192	'-	console	error	∅
+supabase/functions/detect-moment/index.ts	650	check	console	log	∅
+supabase/functions/detect-moment/index.ts	651	check	console	log	∅
+supabase/functions/detect-moment/index.ts	661	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	671	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	681	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	723	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	729	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	735	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	765	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	778	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	789	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	808	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	825	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	833	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	844	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	860	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	869	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	884	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	892	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	897	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	916	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	921	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	957	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	1000	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	1035	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	1052	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	1196	runSelfTest	console	log	∅
+supabase/functions/detect-moment/index.ts	1226	'-	insert	∅	∅
+supabase/functions/detect-moment/index.ts	1234	'-	console	error	∅
+supabase/functions/detect-moment/index.ts	1240	'-	select	athletes	wybór eq single
+supabase/functions/detect-moment/index.ts	1245	'-	select	training_logs	wybór eq order
+supabase/functions/detect-moment/index.ts	1250	'-	select	delivered_moments	wybór eq in
+supabase/functions/detect-moment/index.ts	1254	'-	select	training_plans	wybór eq eq
+supabase/functions/detect-moment/index.ts	1258	'-	select	training_plan_workouts	wybór in
+supabase/functions/detect-moment/index.ts	1263	'-	console	log	∅
+supabase/functions/detect-moment/index.ts	1304	'-	update	∅	∅
+supabase/functions/detect-moment/index.ts	1310	'-	select	delivered_moments	wybór eq eq eq
+supabase/functions/detect-moment/index.ts	1317	'-	insert	∅	∅
+supabase/functions/detect-moment/index.ts	1319	'-	console	error	∅
+supabase/functions/firma-panel/index.ts	22	wyslijMaila	fetch	∅	∅
+supabase/functions/firma-panel/index.ts	23	wyslijMaila	console	error	∅
+supabase/functions/firma-panel/index.ts	37	'-	rpc	akcja_firmy_sprzatanie	∅
+supabase/functions/firma-panel/index.ts	38	'-	console	error	∅
+supabase/functions/firma-panel/index.ts	40	'-	console	error	∅
+supabase/functions/firma-panel/index.ts	46	'-	select	coaches	wybór eq maybeSingle
+supabase/functions/firma-zgloszenie/index.ts	51	'-	fetch	∅	∅
+supabase/functions/food-image-fetch/index.ts	160	searchUnsplash	fetch	∅	∅
+supabase/functions/food-image-fetch/index.ts	168	searchUnsplash	console	warn	∅
+supabase/functions/food-image-fetch/index.ts	182	searchUnsplash	console	error	∅
+supabase/functions/food-image-fetch/index.ts	215	'-	select	food_images	wybór eq maybeSingle
+supabase/functions/food-image-fetch/index.ts	224	'-	select	food_images	wybór eq maybeSingle
+supabase/functions/food-image-fetch/index.ts	230	'-	update	∅	∅
+supabase/functions/food-image-fetch/index.ts	266	'-	rpc	match_food_category	∅
+supabase/functions/food-image-fetch/index.ts	297	'-	upsert	∅	∅
+supabase/functions/food-image-fetch/index.ts	318	'-	console	error	∅
+supabase/functions/food-micronutrients/index.ts	98	'-	select	food_database	wybór eq maybeSingle
+supabase/functions/food-micronutrients/index.ts	99	'-	select	food_database	wybór eq maybeSingle
+supabase/functions/food-micronutrients/index.ts	117	'-	fetch	∅	∅
+supabase/functions/food-micronutrients/index.ts	134	'-	console	error	∅
+supabase/functions/food-micronutrients/index.ts	148	'-	console	error	∅
+supabase/functions/food-micronutrients/index.ts	160	'-	select	food_database	wybór eq maybeSingle
+supabase/functions/food-micronutrients/index.ts	161	'-	select	food_database	wybór eq maybeSingle
+supabase/functions/food-micronutrients/index.ts	165	'-	update	∅	∅
+supabase/functions/food-micronutrients/index.ts	168	'-	console	error	∅
+supabase/functions/food-micronutrients/index.ts	177	'-	console	error	∅
+supabase/functions/food-recognize/index.ts	172	callClaude	fetch	∅	∅
+supabase/functions/food-recognize/index.ts	189	callClaude	console	error	∅
+supabase/functions/food-recognize/index.ts	192	callClaude	fetch	∅	∅
+supabase/functions/food-recognize/index.ts	226	callClaude	console	error	∅
+supabase/functions/food-recognize/index.ts	237	cacheLookup	select	ai_cache	wybór eq maybeSingle
+supabase/functions/food-recognize/index.ts	244	cacheLookup	update	∅	∅
+supabase/functions/food-recognize/index.ts	248	cacheLookup	console	warn	∅
+supabase/functions/food-recognize/index.ts	259	cacheSave	insert	∅	∅
+supabase/functions/food-recognize/index.ts	266	cacheSave	console	warn	∅
+supabase/functions/food-recognize/index.ts	286	logUsage	insert	∅	∅
+supabase/functions/food-recognize/index.ts	287	logUsage	console	error	∅
+supabase/functions/food-recognize/index.ts	288	logUsage	console	error	∅
+supabase/functions/food-recognize/index.ts	305	checkLimit	select	ai_usage_log	HEAD eq eq eq gte
+supabase/functions/food-recognize/index.ts	322	getUserPlan	select	nutrition_profiles	wybór eq maybeSingle
+supabase/functions/food-recognize/index.ts	353	'-	getUser	∅	∅
+supabase/functions/food-recognize/index.ts	472	'-	console	error	∅
+supabase/functions/food-search-off/index.ts	89	'-	select	food_database	wszystkie pola eq maybeSingle
+supabase/functions/food-search-off/index.ts	97	'-	rpc	bump_food_hit	∅
+supabase/functions/food-search-off/index.ts	105	'-	fetch	∅	∅
+supabase/functions/food-search-off/index.ts	125	'-	select	food_database	wszystkie pola single
+supabase/functions/food-search-off/index.ts	125	'-	upsert	∅	∅
+supabase/functions/food-search-off/index.ts	148	'-	rpc	search_food_by_name	∅
+supabase/functions/food-search-off/index.ts	166	'-	fetch	∅	∅
+supabase/functions/food-search-off/index.ts	196	'-	upsert	∅	∅
+supabase/functions/food-search-off/index.ts	219	'-	console	error	∅
+supabase/functions/food-search-off/index.ts	234	'-	console	error	∅
+supabase/functions/food-search-usda/index.ts	119	translateBatchClaude	fetch	∅	∅
+supabase/functions/food-search-usda/index.ts	134	translateBatchClaude	console	warn	∅
+supabase/functions/food-search-usda/index.ts	153	translateBatchClaude	console	error	∅
+supabase/functions/food-search-usda/index.ts	328	'-	fetch	∅	∅
+supabase/functions/food-search-usda/index.ts	357	'-	select	food_database	wybór eq in
+supabase/functions/food-search-usda/index.ts	400	'-	select	food_database	wybór eq eq maybeSingle
+supabase/functions/food-search-usda/index.ts	410	'-	insert	∅	∅
+supabase/functions/food-search-usda/index.ts	429	'-	console	error	∅
+supabase/functions/food-search-usda/index.ts	444	'-	console	error	∅
+supabase/functions/generate-athlete-report/index.ts	382	fetchCoachStyleExamples	select	ai_reports	wybór eq order limit
+supabase/functions/generate-athlete-report/index.ts	391	fetchCoachStyleExamples	console	warn	∅
+supabase/functions/generate-athlete-report/index.ts	399	fetchCoachStyleExamples	select	ai_reports	wybór order limit
+supabase/functions/generate-athlete-report/index.ts	502	fetchImageAsBase64	fetch	∅	∅
+supabase/functions/generate-athlete-report/index.ts	519	fetchImageAsBase64	console	error	∅
+supabase/functions/generate-athlete-report/index.ts	588	'-	getUser	∅	∅
+supabase/functions/generate-athlete-report/index.ts	612	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/generate-athlete-report/index.ts	640	'-	select	trainings	wybór eq gte lte order
+supabase/functions/generate-athlete-report/index.ts	649	'-	select	training_logs	wybór eq gte lte order
+supabase/functions/generate-athlete-report/index.ts	669	'-	select	training_logs	wybór eq gte
+supabase/functions/generate-athlete-report/index.ts	694	'-	select	wellness	wybór eq gte order
+supabase/functions/generate-athlete-report/index.ts	780	'-	select	races	wybór eq gte order limit
+supabase/functions/generate-athlete-report/index.ts	790	'-	select	coach_athlete_notes	wybór eq eq gte order limit
+supabase/functions/generate-athlete-report/index.ts	802	'-	select	injuries	wybór eq
+supabase/functions/generate-athlete-report/index.ts	804	'-	console	error	∅
+supabase/functions/generate-athlete-report/index.ts	806	'-	select	ai_reports	wybór eq eq gte order limit
+supabase/functions/generate-athlete-report/index.ts	817	'-	select	messages	wybór eq gte lte order limit
+supabase/functions/generate-athlete-report/index.ts	936	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	941	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	945	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	948	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	953	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	1007	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	1093	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	1194	'-	fetch	∅	∅
+supabase/functions/generate-athlete-report/index.ts	1213	'-	console	error	∅
+supabase/functions/generate-athlete-report/index.ts	1227	zapiszZuzycieRaportu	insert	∅	∅
+supabase/functions/generate-athlete-report/index.ts	1228	zapiszZuzycieRaportu	console	error	∅
+supabase/functions/generate-athlete-report/index.ts	1229	zapiszZuzycieRaportu	console	error	∅
+supabase/functions/generate-athlete-report/index.ts	1311	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	1312	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	1339	'-	fetch	∅	∅
+supabase/functions/generate-athlete-report/index.ts	1359	'-	console	log	∅
+supabase/functions/generate-athlete-report/index.ts	1382	'-	select	ai_reports	wybór single
+supabase/functions/generate-athlete-report/index.ts	1382	'-	insert	∅	∅
+supabase/functions/generate-athlete-report/index.ts	1439	'-	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	84	'-	getUser	∅	∅
+supabase/functions/generate-coach-brief/index.ts	93	'-	select	coaches	wybór eq maybeSingle
+supabase/functions/generate-coach-brief/index.ts	116	'-	console	log	∅
+supabase/functions/generate-coach-brief/index.ts	120	'-	console	log	∅
+supabase/functions/generate-coach-brief/index.ts	160	'-	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	169	'-	insert	∅	∅
+supabase/functions/generate-coach-brief/index.ts	170	'-	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	172	'-	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	177	'-	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	198	resolveAthleteId	console	warn	∅
+supabase/functions/generate-coach-brief/index.ts	207	resolveAthleteId	console	warn	∅
+supabase/functions/generate-coach-brief/index.ts	219	resolveAthleteId	console	warn	∅
+supabase/functions/generate-coach-brief/index.ts	224	resolveAthleteId	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	268	fixName	console	warn	∅
+supabase/functions/generate-coach-brief/index.ts	287	validateBriefNames	console	warn	∅
+supabase/functions/generate-coach-brief/index.ts	289	validateBriefNames	console	log	∅
+supabase/functions/generate-coach-brief/index.ts	328	collectCoachContext	select	coaches	wybór eq maybeSingle
+supabase/functions/generate-coach-brief/index.ts	336	collectCoachContext	select	athletes	wybór eq eq
+supabase/functions/generate-coach-brief/index.ts	363	collectCoachContext	select	trainings	wybór in gte lte order
+supabase/functions/generate-coach-brief/index.ts	372	collectCoachContext	select	training_logs	wybór in gte order
+supabase/functions/generate-coach-brief/index.ts	381	collectCoachContext	select	training_logs	wybór in gte lt
+supabase/functions/generate-coach-brief/index.ts	393	collectCoachContext	select	log_comments	wybór in order
+supabase/functions/generate-coach-brief/index.ts	402	collectCoachContext	select	messages	wybór in gte order limit
+supabase/functions/generate-coach-brief/index.ts	411	collectCoachContext	select	coach_athlete_notes	wybór eq eq
+supabase/functions/generate-coach-brief/index.ts	420	collectCoachContext	select	injuries	wybór in
+supabase/functions/generate-coach-brief/index.ts	422	collectCoachContext	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	425	collectCoachContext	select	athlete_intake_forms	wybór in eq
+supabase/functions/generate-coach-brief/index.ts	439	collectCoachContext	select	athlete_intake_forms	wybór eq order limit
+supabase/functions/generate-coach-brief/index.ts	447	collectCoachContext	select	ai_reports	wybór in gte order
+supabase/functions/generate-coach-brief/index.ts	459	collectCoachContext	select	ai_reports	wybór in gte order limit
+supabase/functions/generate-coach-brief/index.ts	469	collectCoachContext	select	training_plans	wybór in
+supabase/functions/generate-coach-brief/index.ts	478	collectCoachContext	select	training_plan_workouts	wybór in gte lte
+supabase/functions/generate-coach-brief/index.ts	488	collectCoachContext	select	race_signups	wybór in
+supabase/functions/generate-coach-brief/index.ts	496	collectCoachContext	select	races	wybór in gte lte
+supabase/functions/generate-coach-brief/index.ts	506	collectCoachContext	select	athlete_intake_forms	HEAD eq
+supabase/functions/generate-coach-brief/index.ts	517	collectCoachContext	select	training_logs	wybór in gte
+supabase/functions/generate-coach-brief/index.ts	522	collectCoachContext	select	wellness	wybór in gte order
+supabase/functions/generate-coach-brief/index.ts	1014	callClaude	fetch	∅	∅
+supabase/functions/generate-coach-brief/index.ts	1042	callClaude	console	error	∅
+supabase/functions/generate-coach-brief/index.ts	1057	zmianyPlanuDlaTrenera	select	plan_zmiany	wybór in gte order limit
+supabase/functions/generate-coach-brief/index.ts	1062	zmianyPlanuDlaTrenera	select	trainings	wybór in
+supabase/functions/generate-coach-brief/index.ts	1074	briefBaza	insert	∅	∅
+supabase/functions/generate-coach-brief/index.ts	1075	briefBaza	select	daily_briefs	wybór eq eq maybeSingle
+supabase/functions/generate-coach-brief/index.ts	1077	briefBaza	select	daily_briefs	wybór
+supabase/functions/generate-coach-brief/index.ts	1077	briefBaza	update	∅	∅
+supabase/functions/generate-coach-brief/index.ts	1079	briefBaza	delete	∅	∅
+supabase/functions/generate-coach-brief/index.ts	1087	saveBrief	upsert	∅	∅
+supabase/functions/generate-recipe/index.ts	21	zapiszZuzycie	insert	∅	∅
+supabase/functions/generate-recipe/index.ts	22	zapiszZuzycie	console	error	∅
+supabase/functions/generate-recipe/index.ts	23	zapiszZuzycie	console	error	∅
+supabase/functions/generate-recipe/index.ts	139	'-	select	recipes	wybór eq gte lte limit
+supabase/functions/generate-recipe/index.ts	152	'-	console	warn	∅
+supabase/functions/generate-recipe/index.ts	159	'-	select	ai_usage_log	HEAD eq eq eq gte
+supabase/functions/generate-recipe/index.ts	167	'-	console	warn	∅
+supabase/functions/generate-recipe/index.ts	188	'-	fetch	∅	∅
+supabase/functions/generate-recipe/index.ts	196	'-	console	error	∅
+supabase/functions/generate-recipe/index.ts	206	'-	console	error	∅
+supabase/functions/generate-recipe/index.ts	221	'-	console	warn	∅
+supabase/functions/generate-recipe/index.ts	243	'-	select	recipes	wszystkie pola single
+supabase/functions/generate-recipe/index.ts	243	'-	insert	∅	∅
+supabase/functions/generate-recipe/index.ts	246	'-	console	error	∅
+supabase/functions/generate-recipe/index.ts	253	'-	console	error	∅
+supabase/functions/generate-training-plan/index.ts	224	buildAthleteContext	select	athletes	wybór eq maybeSingle
+supabase/functions/generate-training-plan/index.ts	235	buildAthleteContext	select	training_logs	wybór eq gte order limit
+supabase/functions/generate-training-plan/index.ts	249	buildAthleteContext	select	training_logs	wybór eq gte
+supabase/functions/generate-training-plan/index.ts	273	buildAthleteContext	select	wellness	wybór eq gte order
+supabase/functions/generate-training-plan/index.ts	286	buildAthleteContext	select	intervals_activities	wybór eq gte order limit
+supabase/functions/generate-training-plan/index.ts	295	buildAthleteContext	select	trainings	wybór eq gte order limit
+supabase/functions/generate-training-plan/index.ts	305	buildAthleteContext	select	training_plans	wybór eq in order limit
+supabase/functions/generate-training-plan/index.ts	317	buildAthleteContext	select	training_plan_workouts	wybór eq order limit
+supabase/functions/generate-training-plan/index.ts	332	buildAthleteContext	select	training_plan_workouts	wybór in eq order limit
+supabase/functions/generate-training-plan/index.ts	347	buildAthleteContext	select	athletes	wybór eq limit
+supabase/functions/generate-training-plan/index.ts	351	buildAthleteContext	select	training_plans	wybór in in order limit
+supabase/functions/generate-training-plan/index.ts	357	buildAthleteContext	select	training_plan_workouts	wybór in eq order limit
+supabase/functions/generate-training-plan/index.ts	374	buildAthleteContext	select	ai_reports	wybór eq eq gte order limit
+supabase/functions/generate-training-plan/index.ts	386	buildAthleteContext	select	coach_athlete_notes	wybór eq eq gte order limit
+supabase/functions/generate-training-plan/index.ts	399	buildAthleteContext	select	messages	wybór eq gte order limit
+supabase/functions/generate-training-plan/index.ts	1788	fetchImageAsBase64	fetch	∅	∅
+supabase/functions/generate-training-plan/index.ts	1797	fetchImageAsBase64	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	1810	fetchImageAsBase64	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	1816	fetchImageAsBase64	console	error	∅
+supabase/functions/generate-training-plan/index.ts	1829	callClaude	fetch	∅	∅
+supabase/functions/generate-training-plan/index.ts	1867	callClaude	console	error	∅
+supabase/functions/generate-training-plan/index.ts	1881	callClaude	console	error	∅
+supabase/functions/generate-training-plan/index.ts	1882	callClaude	console	error	∅
+supabase/functions/generate-training-plan/index.ts	1888	callClaude	console	log	∅
+supabase/functions/generate-training-plan/index.ts	1891	callClaude	console	error	∅
+supabase/functions/generate-training-plan/index.ts	1892	callClaude	console	error	∅
+supabase/functions/generate-training-plan/index.ts	1893	callClaude	console	error	∅
+supabase/functions/generate-training-plan/index.ts	1919	'-	getUser	∅	∅
+supabase/functions/generate-training-plan/index.ts	1967	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/generate-training-plan/index.ts	1999	'-	select	injuries	wybór eq order limit
+supabase/functions/generate-training-plan/index.ts	2097	'-	fetch	∅	∅
+supabase/functions/generate-training-plan/index.ts	2143	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2146	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2149	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2152	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2256	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2302	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2305	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2315	'-	insert	∅	∅
+supabase/functions/generate-training-plan/index.ts	2316	'-	console	error	∅
+supabase/functions/generate-training-plan/index.ts	2318	'-	console	error	∅
+supabase/functions/generate-training-plan/index.ts	2355	'-	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	2362	'-	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	2366	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2368	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2449	'-	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	2450	'-	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	2459	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2474	'-	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	2480	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2522	'-	select	training_plans	wybór single
+supabase/functions/generate-training-plan/index.ts	2522	'-	insert	∅	∅
+supabase/functions/generate-training-plan/index.ts	2530	'-	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	2532	'-	select	training_plans	wybór single
+supabase/functions/generate-training-plan/index.ts	2532	'-	insert	∅	∅
+supabase/functions/generate-training-plan/index.ts	2569	'-	insert	∅	∅
+supabase/functions/generate-training-plan/index.ts	2578	'-	console	warn	∅
+supabase/functions/generate-training-plan/index.ts	2583	'-	insert	∅	∅
+supabase/functions/generate-training-plan/index.ts	2592	'-	delete	∅	∅
+supabase/functions/generate-training-plan/index.ts	2596	'-	console	log	∅
+supabase/functions/generate-training-plan/index.ts	2613	'-	console	error	∅
+supabase/functions/get-weather/index.ts	99	'-	getUser	∅	∅
+supabase/functions/get-weather/index.ts	133	'-	console	log	∅
+supabase/functions/get-weather/index.ts	140	'-	console	log	∅
+supabase/functions/get-weather/index.ts	144	'-	fetch	∅	∅
+supabase/functions/get-weather/index.ts	146	'-	console	error	∅
+supabase/functions/get-weather/index.ts	154	'-	console	log	∅
+supabase/functions/get-weather/index.ts	166	'-	fetch	∅	∅
+supabase/functions/get-weather/index.ts	168	'-	console	error	∅
+supabase/functions/get-weather/index.ts	231	'-	console	log	∅
+supabase/functions/get-weather/index.ts	238	'-	console	error	∅
+supabase/functions/gif-search/index.ts	92	'-	fetch	∅	∅
+supabase/functions/gra-pseudonim/index.ts	32	'-	getUser	∅	∅
+supabase/functions/gra-pseudonim/index.ts	41	'-	rpc	gra_ustaw_pseudonim	∅
+supabase/functions/gra-pseudonim/index.ts	43	'-	console	error	∅
+supabase/functions/gra-ranking/index.ts	41	'-	rpc	gra_ranking	∅
+supabase/functions/gra-ranking/index.ts	44	'-	console	error	∅
+supabase/functions/gra-ranking/index.ts	51	'-	rpc	gra_token_ok	∅
+supabase/functions/impreza-zglos/zglos.mjs	28	zglos	setTimeout	TIMEOUT_MS	∅
+supabase/functions/intervals-activity-detail/index.ts	56	'-	getUser	∅	∅
+supabase/functions/intervals-activity-detail/index.ts	59	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-activity-detail/index.ts	72	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-activity-detail/index.ts	84	'-	select	intervals_activities	wybór eq eq maybeSingle
+supabase/functions/intervals-activity-detail/index.ts	96	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-activity-detail/index.ts	144	'-	select	training_logs	wybór eq eq eq maybeSingle
+supabase/functions/intervals-activity-detail/index.ts	155	'-	update	∅	∅
+supabase/functions/intervals-activity-detail/index.ts	156	'-	insert	∅	∅
+supabase/functions/intervals-hr-aggregate/index.ts	23	'-	getUser	∅	∅
+supabase/functions/intervals-hr-aggregate/index.ts	29	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-hr-aggregate/index.ts	35	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-oauth/index.ts	20	'-	getUser	∅	∅
+supabase/functions/intervals-oauth/index.ts	23	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-oauth/index.ts	28	'-	fetch	∅	∅
+supabase/functions/intervals-oauth/index.ts	41	'-	fetch	∅	∅
+supabase/functions/intervals-oauth/index.ts	54	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-oauth/index.ts	61	'-	upsert	∅	∅
+supabase/functions/intervals-oauth/index.ts	65	'-	update	∅	∅
+supabase/functions/intervals-oauth/index.ts	70	'-	select	intervals_status	wybór eq maybeSingle
+supabase/functions/intervals-oauth/index.ts	71	'-	update	∅	∅
+supabase/functions/intervals-oauth/index.ts	81	'-	setTimeout	3500	∅
+supabase/functions/intervals-oauth/index.ts	82	'-	fetch	∅	∅
+supabase/functions/intervals-odlacz/index.ts	25	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-odlacz/index.ts	28	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-odlacz/index.ts	31	'-	console	error	∅
+supabase/functions/intervals-push/index.ts	116	handle	select	trainings	wybór eq maybeSingle
+supabase/functions/intervals-push/index.ts	121	handle	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-push/index.ts	132	handle	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-push/index.ts	190	'-	getUser	∅	∅
+supabase/functions/intervals-status/index.ts	26	sprawdz	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-status/index.ts	27	sprawdz	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-status/index.ts	42	sprawdz	select	training_logs	wybór eq eq order limit maybeSingle
+supabase/functions/intervals-status/index.ts	50	sprawdz	select	intervals_status	wybór limit
+supabase/functions/intervals-status/index.ts	55	sprawdz	upsert	∅	∅
+supabase/functions/intervals-status/index.ts	58	sprawdz	update	∅	∅
+supabase/functions/intervals-status/index.ts	59	sprawdz	update	∅	∅
+supabase/functions/intervals-status/index.ts	68	'-	getUser	∅	∅
+supabase/functions/intervals-status/index.ts	73	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-status/index.ts	76	'-	select	athletes	wybór eq limit
+supabase/functions/intervals-status/index.ts	81	'-	setTimeout	PRZERWA_MS	r
+supabase/functions/intervals-status/index.ts	94	'-	select	athletes	wybór eq eq maybeSingle
+supabase/functions/intervals-sync/index.ts	60	clearIntervalsDead	update	∅	∅
+supabase/functions/intervals-sync/index.ts	72	'-	getUser	∅	∅
+supabase/functions/intervals-sync/index.ts	76	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-sync/index.ts	85	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-sync/index.ts	105	'-	select	training_logs	wybór eq eq
+supabase/functions/intervals-sync/index.ts	110	'-	select	trainings	wybór eq gte lte
+supabase/functions/intervals-sync/index.ts	119	'-	select	training_logs	wybór eq gte lte
+supabase/functions/intervals-sync/index.ts	228	'-	select	training_logs	wybór eq eq in
+supabase/functions/intervals-sync/index.ts	235	'-	console	error	∅
+supabase/functions/intervals-sync/index.ts	246	'-	select	training_logs	wybór eq eq in
+supabase/functions/intervals-sync/index.ts	250	'-	console	error	∅
+supabase/functions/intervals-sync/index.ts	255	'-	console	error	∅
+supabase/functions/intervals-sync/index.ts	261	'-	update	∅	∅
+supabase/functions/intervals-sync/index.ts	269	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/intervals-sync/index.ts	276	'-	update	∅	∅
+supabase/functions/intervals-sync/index.ts	294	'-	upsert	∅	∅
+supabase/functions/intervals-webhook/index.ts	112	'-	select	athletes	wybór in limit maybeSingle
+supabase/functions/intervals-webhook/index.ts	118	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-webhook/index.ts	119	'-	console	error	∅
+supabase/functions/intervals-webhook/index.ts	142	'-	select	trainings	wybór eq eq maybeSingle
+supabase/functions/intervals-webhook/index.ts	156	'-	select	training_logs	wybór eq gte lte
+supabase/functions/intervals-webhook/index.ts	165	'-	select	training_logs	wybór
+supabase/functions/intervals-webhook/index.ts	165	'-	update	∅	∅
+supabase/functions/intervals-webhook/index.ts	168	'-	console	error	∅
+supabase/functions/intervals-webhook/index.ts	178	'-	select	training_logs	wybór single
+supabase/functions/intervals-webhook/index.ts	178	'-	insert	∅	∅
+supabase/functions/intervals-webhook/index.ts	182	'-	console	error	∅
+supabase/functions/intervals-webhook/index.ts	192	'-	console	error	∅
+supabase/functions/intervals-webhook/index.ts	197	'-	select	intervals_credentials	wybór eq maybeSingle
+supabase/functions/intervals-webhook/index.ts	201	'-	console	error	∅
+supabase/functions/intervals-webhook/index.ts	204	'-	console	error	∅
+supabase/functions/intervals-webhook/index.ts	212	'-	fetch	∅	∅
+supabase/functions/intervals-webhook/index.ts	214	'-	console	error	∅
+supabase/functions/miesiac-cron/index.ts	42	'-	select	athletes	wybór
+supabase/functions/miesiac-cron/index.ts	44	'-	console	error	∅
+supabase/functions/miesiac-cron/index.ts	51	'-	rpc	suma_biegowa	∅
+supabase/functions/miesiac-cron/index.ts	60	'-	select	delivered_moments	wybór eq eq eq maybeSingle
+supabase/functions/miesiac-cron/index.ts	68	'-	insert	∅	∅
+supabase/functions/miesiac-cron/index.ts	72	'-	console	error	∅
+supabase/functions/miesiac-cron/index.ts	74	'-	insert	∅	∅
+supabase/functions/miesiac-cron/index.ts	85	'-	setTimeout	100	r
+supabase/functions/miesiac-cron/index.ts	88	'-	console	log	∅
+supabase/functions/morning-brief-cron/index.ts	36	'-	select	athletes	wybór
+supabase/functions/morning-brief-cron/index.ts	43	'-	select	training_logs	wybór in gte
+supabase/functions/morning-brief-cron/index.ts	50	'-	select	wellness	wybór in gte order
+supabase/functions/morning-brief-cron/index.ts	57	'-	select	trainings	wybór in eq
+supabase/functions/morning-brief-cron/index.ts	62	'-	select	races	wybór gte lte
+supabase/functions/morning-brief-cron/index.ts	65	'-	select	race_signups	wybór in in
+supabase/functions/morning-brief-cron/index.ts	117	'-	select	notifications	wybór eq eq gte limit
+supabase/functions/morning-brief-cron/index.ts	122	'-	insert	∅	∅
+supabase/functions/morning-brief-cron/index.ts	131	'-	console	error	∅
+supabase/functions/ocr-training-screen/index.ts	155	'-	fetch	∅	∅
+supabase/functions/ocr-training-screen/index.ts	172	'-	console	error	∅
+supabase/functions/ocr-training-screen/index.ts	186	'-	console	error	∅
+supabase/functions/ocr-training-screen/index.ts	221	'-	console	error	∅
+supabase/functions/okienko-raport-dane/index.ts	28	'-	select	okienko_v2_log	wybór gte lt order limit
+supabase/functions/okienko-raport-dane/index.ts	29	'-	select	okienko_log	wybór gte lt order limit
+supabase/functions/okienko-raport-dane/index.ts	30	'-	select	okienko_wiedza	wybór eq limit
+supabase/functions/okienko-v2/baza-wiedzy.mjs	184	rozwinZrodla	setTimeout	3000	∅
+supabase/functions/okienko-v2/baza-wiedzy.mjs	197	wiedzaZatwierdzone	select	okienko_wiedza	wybór eq limit
+supabase/functions/okienko-v2/baza-wiedzy.mjs	203	wiedzaPolicz	rpc	okienko_wiedza_policz	∅
+supabase/functions/okienko-v2/baza-wiedzy.mjs	222	wiedzaKandydat	select	okienko_wiedza	wybór eq limit
+supabase/functions/okienko-v2/baza-wiedzy.mjs	229	wiedzaKandydat	rpc	okienko_wiedza_kandydat	∅
+supabase/functions/okienko-v2/baza-wiedzy.mjs	242	wiedzaKandydat	rpc	okienko_wiedza_przepisana	∅
+supabase/functions/okienko-v2/gemini.mjs	12	generujJson	setTimeout	timeoutMs	∅
+supabase/functions/okienko-v2/index.ts	45	'-	console	error	∅
+supabase/functions/okienko-v2/index.ts	68	obsluz	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko-v2/log-v2.mjs	15	uzyteDzisV2	select	dynamiczne	HEAD eq in gte
+supabase/functions/okienko-v2/log-v2.mjs	23	uzyteSiecDzisV2	select	dynamiczne	HEAD eq eq gte
+supabase/functions/okienko-v2/log-v2.mjs	26	uzyteSiecDzisV2	select	dynamiczne	HEAD eq in gte gte
+supabase/functions/okienko-v2/log-v2.mjs	33	kosztMiesiacaV2	select	dynamiczne	wybór gte
+supabase/functions/okienko-v2/log-v2.mjs	46	sprawdzLimityV2	select	dynamiczne	HEAD eq gte
+supabase/functions/okienko-v2/log-v2.mjs	58	uzyteRozmowDzisV2	select	dynamiczne	HEAD eq eq gte
+supabase/functions/okienko-v2/log-v2.mjs	66	zapiszLogV2	insert	∅	∅
+supabase/functions/okienko-v2/log-v2.mjs	73	zapiszLogV2	select	dynamiczne	wybór single
+supabase/functions/okienko-v2/log-v2.mjs	81	zapiszOdpowiedzV2	update	∅	∅
+supabase/functions/okienko-v2/plan-startowy.mjs	384	wykonajPlanStartowy	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko-v2/potok.mjs	104	potok	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko-v2/potok.mjs	118	potok	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko-v2/produkt.mjs	34	szukajProduktu	select	food_database	wybór eq order limit
+supabase/functions/okienko-v2/produkt.mjs	38	szukajProduktu	select	food_database	wybór order limit
+supabase/functions/okienko-v2/produkt.mjs	41	szukajProduktu	select	food_database	wybór order limit
+supabase/functions/okienko-v2/rozmowa.mjs	15	czytajRozmowe	select	okienko_v2_rozmowa	wybór eq gte order limit
+supabase/functions/okienko-v2/rozmowa.mjs	32	zapiszTure	insert	∅	∅
+supabase/functions/okienko/f6.mjs	22	f6	setTimeout	F6_TIMEOUT_MS	∅
+supabase/functions/okienko/impreza.mjs	63	naszeStarty	select	races	wybór eq gte
+supabase/functions/okienko/index.ts	71	'-	console	error	∅
+supabase/functions/okienko/index.ts	91	obsluz	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/index.ts	122	obsluz	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/index.ts	134	obsluz	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/katalog.mjs	58	szukajWKatalogu	select	radio_tracks	wybór limit
+supabase/functions/okienko/katalog.mjs	59	szukajWKatalogu	select	recipes	wybór limit
+supabase/functions/okienko/limity.mjs	18	uzyteDzis	select	okienko_log	HEAD eq in gte
+supabase/functions/okienko/limity.mjs	26	uzyteSiecDzis	select	okienko_log	HEAD eq eq gte
+supabase/functions/okienko/limity.mjs	30	uzyteSiecDzis	select	okienko_log	HEAD eq in gte gte
+supabase/functions/okienko/limity.mjs	38	kosztMiesiaca	select	okienko_log	wybór gte
+supabase/functions/okienko/limity.mjs	51	sprawdzLimity	select	okienko_log	HEAD eq gte
+supabase/functions/okienko/limity.mjs	60	zapiszLog	insert	∅	∅
+supabase/functions/okienko/model.mjs	59	krok	setTimeout	timeoutMs	∅
+supabase/functions/okienko/moje.mjs	19	mojeRekordy	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/moje.mjs	45	mojeWyniki	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/narzedzia.mjs	182	wykonaj	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/narzedzia.mjs	185	wykonaj	select	coaches	wybór eq maybeSingle
+supabase/functions/okienko/narzedzia.mjs	190	wykonaj	select	training_logs	wybór eq gte lt
+supabase/functions/okienko/narzedzia.mjs	201	wykonaj	select	friendships	wybór eq
+supabase/functions/okienko/narzedzia.mjs	208	wykonaj	select	athletes	wybór in
+supabase/functions/okienko/narzedzia.mjs	209	wykonaj	select	public_training_logs	wybór in gte lt
+supabase/functions/okienko/narzedzia.mjs	224	wykonaj	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/narzedzia.mjs	228	wykonaj	select	athletes	wybór eq order limit
+supabase/functions/okienko/narzedzia.mjs	262	wykonaj	select	trainings	wybór eq gte lte order
+supabase/functions/okienko/narzedzia.mjs	269	wykonaj	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/narzedzia.mjs	272	wykonaj	select	trainings	wybór eq eq gte limit
+supabase/functions/okienko/narzedzia.mjs	278	wykonaj	select	training_logs	wybór eq gte lt order
+supabase/functions/okienko/narzedzia.mjs	291	wykonaj	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/narzedzia.mjs	297	wykonaj	select	races	wybór in
+supabase/functions/okienko/narzedzia.mjs	307	wykonaj	select	training_logs	wybór eq gte
+supabase/functions/okienko/narzedzia.mjs	316	wykonaj	select	achievements	wybór eq order limit
+supabase/functions/okienko/osoba.mjs	137	osobyWAplikacji	select	athletes	wybór
+supabase/functions/okienko/osoba.mjs	145	osobyWAplikacji	select	friendships	wybór
+supabase/functions/okienko/osoba.mjs	189	kartyProfilu	select	athletes	wybór eq maybeSingle
+supabase/functions/okienko/pamiec.mjs	61	zPamieci	select	okienko_siec_cache	wybór eq gte maybeSingle
+supabase/functions/okienko/pamiec.mjs	68	doPamieci	upsert	∅	∅
+supabase/functions/okienko/pamiec.mjs	96	zapiszZnaleziska	upsert	∅	∅
+supabase/functions/okienko/siec.mjs	121	jednoWyszukanie	setTimeout	timeoutMs	∅
+supabase/functions/okienko/straz-http.mjs	15	zTerminem	setTimeout	ms	∅
+supabase/functions/okladki-imprez/index.ts	39	dzisWLogu	select	okladki_log	HEAD in eq gte
+supabase/functions/okladki-imprez/index.ts	43	log	insert	∅	∅
+supabase/functions/okladki-imprez/index.ts	46	zapiszOkladkeImprezy	upsert	∅	∅
+supabase/functions/okladki-imprez/index.ts	58	imprezyZF6	signInWithPassword	∅	∅
+supabase/functions/okladki-imprez/index.ts	64	imprezyZF6	fetch	∅	∅
+supabase/functions/okladki-imprez/index.ts	111	'-	select	imprezy_okladki	wybór
+supabase/functions/okladki-imprez/index.ts	127	'-	select	coaches	wybór eq maybeSingle
+supabase/functions/okladki-imprez/index.ts	135	'-	select	imprezy_okladki	wybór eq maybeSingle
+supabase/functions/okladki-imprez/index.ts	153	'-	select	races	wybór eq maybeSingle
+supabase/functions/okladki-imprez/index.ts	157	'-	update	∅	∅
+supabase/functions/okladki-imprez/index.ts	165	'-	select	imprezy_okladki	wybór eq maybeSingle
+supabase/functions/race-image/index.ts	80	log	insert	∅	∅
+supabase/functions/race-image/index.ts	81	log	console	error	∅
+supabase/functions/race-image/index.ts	91	'-	select	coaches	wybór eq maybeSingle
+supabase/functions/race-image/index.ts	105	'-	select	races	wybór eq maybeSingle
+supabase/functions/race-image/index.ts	116	'-	select	okladki_log	HEAD in eq gte
+supabase/functions/race-image/index.ts	124	'-	console	error	∅
+supabase/functions/race-image/index.ts	132	'-	console	error	∅
+supabase/functions/race-image/index.ts	138	'-	console	error	∅
+supabase/functions/race-image/index.ts	139	'-	update	∅	∅
+supabase/functions/race-image/index.ts	141	'-	console	error	∅
+supabase/functions/send-push/index.ts	69	_reject	insert	∅	∅
+supabase/functions/send-push/index.ts	90	'-	getUser	∅	∅
+supabase/functions/send-push/index.ts	109	'-	select	notifications	wybór eq maybeSingle
+supabase/functions/send-push/index.ts	169	'-	select	ai_reports	wybór eq eq order limit maybeSingle
+supabase/functions/send-push/index.ts	223	'-	select	push_subscriptions	wybór eq
+supabase/functions/send-push/index.ts	279	'-	console	error	∅
+supabase/functions/send-push/index.ts	286	'-	delete	∅	∅
+supabase/functions/send-push/index.ts	294	'-	console	error	∅
+supabase/functions/send-report-email/index.ts	264	'-	getUser	∅	∅
+supabase/functions/send-report-email/index.ts	283	'-	select	ai_reports	wybór eq maybeSingle
+supabase/functions/send-report-email/index.ts	405	'-	fetch	∅	∅
+supabase/functions/send-report-email/index.ts	422	'-	console	error	∅
+supabase/functions/send-report-email/index.ts	425	'-	update	∅	∅
+supabase/functions/send-report-email/index.ts	445	'-	update	∅	∅
+supabase/functions/send-report-email/index.ts	463	'-	console	error	∅
+supabase/functions/share-card/index.ts	136	liczbyOkresu	rpc	suma_biegowa	∅
+supabase/functions/share-card/index.ts	139	liczbyOkresu	console	error	∅
+supabase/functions/share-card/index.ts	218	pobierzUrl	fetch	∅	∅
+supabase/functions/share-card/index.ts	286	pobierz	fetch	∅	∅
+supabase/functions/share-card/index.ts	420	avatarUri	fetch	∅	∅
+supabase/functions/share-card/index.ts	628	wyrenderuj	console	error	∅
+supabase/functions/share-card/index.ts	652	wyrenderuj	upload	∅	∅
+supabase/functions/share-card/index.ts	656	wyrenderuj	console	error	∅
+supabase/functions/share-card/index.ts	670	kartaMomentu	select	delivered_moments	wybór eq maybeSingle
+supabase/functions/share-card/index.ts	674	kartaMomentu	select	athletes	wybór eq maybeSingle
+supabase/functions/share-card/index.ts	746	kartaMomentu	select	training_logs	wybór eq order
+supabase/functions/share-card/index.ts	859	kartaAkcji	select	athletes	wybór eq maybeSingle
+supabase/functions/share-card/index.ts	862	kartaAkcji	select	akcje	wybór eq maybeSingle
+supabase/functions/share-card/index.ts	865	kartaAkcji	rpc	akcja_licznik	∅
+supabase/functions/share-card/index.ts	868	kartaAkcji	rpc	akcja_km_okna	∅
+supabase/functions/share-card/index.ts	901	'-	getUser	∅	∅
+supabase/functions/share-card/index.ts	908	'-	select	training_logs	wybór eq maybeSingle
+supabase/functions/share-card/index.ts	917	'-	select	athletes	wybór eq maybeSingle
+supabase/functions/share-card/index.ts	970	'-	console	error	∅
+supabase/functions/storage-zajetosc-raport/index.ts	15	'-	rpc	storage_zajetosc	∅
+supabase/functions/trasy-mapa-dociagnij/index.ts	21	'-	getUser	∅	∅
+supabase/functions/trasy-mapa-dociagnij/index.ts	25	'-	select	athletes	wybór eq order limit maybeSingle
+supabase/functions/wpis-zdjecie/moderacja.mjs	86	moderuj	setTimeout	limitMs	∅
+supabase/functions/wpisy-zdjecia-sprzatanie/index.ts	17	'-	console	error	∅
+supabase/functions/zdjecia-przepisow-kolejka/index.ts	13	zapiszSciezke	select	recipes	wybór
+supabase/functions/zdjecia-przepisow-kolejka/index.ts	13	zapiszSciezke	update	∅	∅
+supabase/functions/zdjecia-przepisow-kolejka/index.ts	17	zapiszBlad	update	∅	∅
+supabase/functions/zdjecia-przepisow-kolejka/index.ts	26	'-	rpc	zdjecia_kolejka_zajmij	∅
+supabase/functions/zdjecia-przepisow-kolejka/index.ts	33	'-	console	log	∅
+supabase/functions/zdjecia-przepisow-kolejka/index.ts	37	'-	console	error	∅
+supabase/functions/zdjecia-przepisow-kolejka/kolejka.mjs	18	zLimitem	setTimeout	ms	∅
+sw.js	159	'-	console	log	∅
+sw.js	166	zSieci	fetch	∅	∅
+sw.js	175	wymagany	console	warn	∅
+sw.js	176	wymagany	console	warn	∅
+sw.js	202	'-	console	log	∅
+sw.js	211	'-	console	log	∅
+sw.js	352	filmZCache	fetch	∅	∅
+sw.js	364	pobierzFilm	fetch	∅	∅
+sw.js	391	obrazStaleWhileRevalidate	fetch	∅	∅
+sw.js	430	staleWhileRevalidate	fetch	∅	∅
+sw.js	453	cacheFirst	fetch	∅	∅
+sw.js	478	navigationHandler	fetch	∅	∅
+sw.js	484	navigationHandler	setTimeout	limit	∅
+sw.js	610	'-	console	warn	∅
+sw.js	623	'-	console	warn	∅
+sw.js	676	'-	console	log	∅
+sw.js	691	'-	console	warn	∅
+trener.html	930	loadPanelAI	select	ai_reports	wybór eq order limit
+trener.html	982	generateAIReportFromPanel	getSession	∅	∅
+trener.html	993	generateAIReportFromPanel	fetch	∅	∅
+trener.html	1005	generateAIReportFromPanel	console	error	∅
+trener.html	1016	generateAIReportFromPanel	console	error	∅
+trener.html	1055	pickCoachNote	select	athletes	wybór eq maybeSingle
+trener.html	1136	pickCoachNote	setTimeout	100	∅
+trener.html	1142	pickCoachNote	update	∅	∅
+trener.html	1286	loadPanelTrainingPlans	select	training_plans	wybór eq order limit
+trener.html	1392	openCreateTrainingPlanModal	select	athletes	wybór eq maybeSingle
+trener.html	1424	tpHandleScreensUpload	upload	∅	∅
+trener.html	1429	tpHandleScreensUpload	console	warn	∅
+trener.html	1438	tpHandleScreensUpload	console	warn	∅
+trener.html	1492	loadAthleteGoalsIntoModal	select	athletes	wybór eq maybeSingle
+trener.html	1531	loadAthleteGoalsIntoModal	console	error	∅
+trener.html	1637	generateTrainingPlan	getSession	∅	∅
+trener.html	1641	generateTrainingPlan	update	∅	∅
+trener.html	1659	generateTrainingPlan	fetch	∅	∅
+trener.html	1679	generateTrainingPlan	console	warn	∅
+trener.html	1681	generateTrainingPlan	console	error	∅
+trener.html	1684	generateTrainingPlan	setTimeout	600	∅
+trener.html	1690	generateTrainingPlan	console	error	∅
+trener.html	1708	autoSaveAIWeekTemplates	getSession	∅	∅
+trener.html	1711	autoSaveAIWeekTemplates	select	athletes	wybór eq maybeSingle
+trener.html	1717	autoSaveAIWeekTemplates	select	training_plan_workouts	wybór eq order
+trener.html	1723	autoSaveAIWeekTemplates	console	error	∅
+trener.html	1746	autoSaveAIWeekTemplates	console	log	∅
+trener.html	1760	autoSaveAIWeekTemplates	select	coach_week_templates	wybór single
+trener.html	1760	autoSaveAIWeekTemplates	insert	∅	∅
+trener.html	1770	autoSaveAIWeekTemplates	console	error	∅
+trener.html	1792	autoSaveAIWeekTemplates	insert	∅	∅
+trener.html	1794	autoSaveAIWeekTemplates	console	error	∅
+trener.html	1796	autoSaveAIWeekTemplates	delete	∅	∅
+trener.html	1805	autoSaveAIWeekTemplates	console	error	∅
+trener.html	1820	tpUsunWorkout	delete	∅	∅
+trener.html	1830	_tpProjekcjaTSB	select	training_logs	wybór eq gte
+trener.html	1861	renderPlanPreviewInCreateModal	select	training_plans	wszystkie pola eq maybeSingle
+trener.html	1867	renderPlanPreviewInCreateModal	select	training_plan_workouts	wszystkie pola eq order
+trener.html	1958	openViewTrainingPlanModal	select	training_plans	wszystkie pola eq maybeSingle
+trener.html	1964	openViewTrainingPlanModal	select	training_plan_workouts	wszystkie pola eq order
+trener.html	2031	wyslijPlanNaZegarek	getSession	∅	∅
+trener.html	2034	wyslijPlanNaZegarek	select	trainings	wybór eq gte lte order
+trener.html	2048	wyslijPlanNaZegarek	fetch	∅	∅
+trener.html	2078	approveTrainingPlanFlow	getSession	∅	∅
+trener.html	2086	approveTrainingPlanFlow	fetch	∅	∅
+trener.html	2133	approveTrainingPlanFlow	fetch	∅	∅
+trener.html	2163	rejectTrainingPlan	update	∅	∅
+trener.html	2302	saveEditedWorkout	update	∅	∅
+trener.html	2364	openCopyToAthleteDialog	getSession	∅	∅
+trener.html	2367	openCopyToAthleteDialog	select	athletes	wybór eq order
+trener.html	2428	doCopyToAthlete	getSession	∅	∅
+trener.html	2466	doCopyToAthlete	select	trainings	wybór
+trener.html	2466	doCopyToAthlete	insert	∅	∅
+trener.html	2563	loadPanelForma	console	warn	∅
+trener.html	2582	loadPanelStats	select	training_logs	wszystkie pola eq gte order
+trener.html	2732	loadPanelStats	setTimeout	50	renderPstChart
+trener.html	2740	loadPanelPB	select	athletes	wybór eq maybeSingle
+trener.html	2842	savePanelPB	update	∅	∅
+trener.html	2859	deletePanelGoal	update	∅	∅
+trener.html	2875	savePanelGoal	update	∅	∅
+trener.html	2901	showToast	setTimeout	3000	∅
+trener.html	2935	initAuth	getSession	∅	∅
+trener.html	2937	initAuth	setTimeout	800	r
+trener.html	2938	initAuth	getSession	∅	∅
+trener.html	2944	initAuth	select	coaches	wybór eq maybeSingle
+trener.html	2961	initAuth	select	coaches	wybór eq maybeSingle
+trener.html	2983	loadAthletes	select	athletes	wybór eq order
+trener.html	2997	loadAthletes	console	error	∅
+trener.html	3053	loadFreshFeedbacks	select	ai_reports	wybór gte order limit
+trener.html	3061	loadFreshFeedbacks	console	log	∅
+trener.html	3068	loadFreshFeedbacks	console	warn	∅
+trener.html	3145	openFeedbackFromList	update	∅	∅
+trener.html	3158	openFeedbackFromList	setTimeout	600	∅
+trener.html	3194	renderDbAthletes	select	training_logs	wybór eq in
+trener.html	3208	renderDbAthletes	select	training_logs	wybór in
+trener.html	3213	renderDbAthletes	select	training_logs	wybór in gte order
+trener.html	3220	renderDbAthletes	select	trainings	wybór in lte gte
+trener.html	3235	renderDbAthletes	select	injuries	wybór in
+trener.html	3247	renderDbAthletes	getSession	∅	∅
+trener.html	3249	renderDbAthletes	select	plan_zmiany	wybór in gte
+trener.html	3262	renderDbAthletes	select	plan_prosby	wybór in eq
+trener.html	3325	deleteAthlete	delete	∅	∅
+trener.html	3416	selA_db	update	∅	∅
+trener.html	3435	selA_db	select	athlete_intake_forms	wybór eq in order limit maybeSingle
+trener.html	3454	selA_db	console	warn	∅
+trener.html	3481	loadAthleteTrainings	select	trainings	wszystkie pola eq gte lte order
+trener.html	3516	loadAthleteLogs	select	training_logs	wszystkie pola eq order limit
+trener.html	3537	'-	console	warn	∅
+trener.html	3619	saveCoachComment	update	∅	∅
+trener.html	3627	removeCoachGif	update	∅	∅
+trener.html	3646	searchCoachGif	getSession	∅	∅
+trener.html	3649	searchCoachGif	fetch	∅	∅
+trener.html	3684	saveTr_db	insert	∅	∅
+trener.html	3730	_ensureCoachAthleteId	getSession	∅	∅
+trener.html	3732	_ensureCoachAthleteId	select	athletes	wybór eq maybeSingle
+trener.html	4211	openDrillEditor	setTimeout	100	∅
+trener.html	4273	sendTemplate	select	trainings	wybór eq eq maybeSingle
+trener.html	4277	sendTemplate	insert	∅	∅
+trener.html	4312	'-	setTimeout	100	∅
+trener.html	4319	loadRacesPendingBadge	select	races	wybór eq
+trener.html	4340	loadAppStats	rpc	get_app_stats	∅
+trener.html	4348	loadAppStats	console	warn	∅
+trener.html	4365	initRealtimeNotifications	channel	new-athletes	∅
+trener.html	4378	initRealtimeNotifications	setTimeout	3000	∅
+trener.html	4386	initRealtimeNotifications	console	warn	∅
+trener.html	4403	sprawdzNowyBol	select	injuries	wybór in
+trener.html	4419	sprawdzNoweProsby	select	plan_prosby	wybór in eq
+trener.html	4444	checkUnreadMessages	select	messages	HEAD eq eq in
+trener.html	4482	_zegarNieprzeczytanych	setInterval	NIEPRZECZYTANE_CO_MS	checkUnreadMessages
+trener.html	4515	openCoachNotifications	setTimeout	100	∅
+trener.html	4531	_renderNotifPanel	rpc	nowe_konta_trenera	∅
+trener.html	4532	_renderNotifPanel	select	public_athletes	wybór order limit
+trener.html	4533	_renderNotifPanel	select	athletes	wybór order limit
+trener.html	4666	loadCoachSocialFeed	select	training_logs	wybór order limit
+trener.html	4732	coachLoadReactionCounts	select	log_reactions	wybór in
+trener.html	4741	coachLoadCommentCounts	select	log_comments	wybór in
+trener.html	4750	coachToggleReact	select	athletes	wybór eq maybeSingle
+trener.html	4750	coachToggleReact	getSession	∅	∅
+trener.html	4759	coachToggleReact	delete	∅	∅
+trener.html	4760	coachToggleReact	insert	∅	∅
+trener.html	4778	openCoachComments	setTimeout	200	∅
+trener.html	4783	_loadCComments	select	log_comments	wybór eq order limit
+trener.html	4802	submitCoachComment	select	athletes	wybór eq maybeSingle
+trener.html	4802	submitCoachComment	getSession	∅	∅
+trener.html	4804	submitCoachComment	insert	∅	∅
+trener.html	4814	coachSocialSearch	setTimeout	400	∅
+trener.html	4835	_publiczniIPodopieczni	select	public_athletes	wybór limit
+trener.html	4836	_publiczniIPodopieczni	select	athletes	wybór eq limit
+trener.html	4848	_dopiszPublicznych	select	public_athletes	wybór in
+trener.html	4873	loadCoachRanking	select	training_logs	wybór gte
+trener.html	4910	loadCoachMsgsList	select	athletes	wybór eq
+trener.html	4918	loadCoachMsgsList	select	messages	HEAD eq eq eq
+trener.html	4924	loadCoachMsgsList	select	messages	wybór eq order limit maybeSingle
+trener.html	5011	openCoachChat	console	log	∅
+trener.html	5012	openCoachChat	console	error	∅
+trener.html	5028	openCoachChat	console	error	∅
+trener.html	5053	sprawdzZegarki	getSession	∅	∅
+trener.html	5054	sprawdzZegarki	fetch	∅	∅
+trener.html	5066	zaladujPoranek	select	athletes	wybór eq
+trener.html	5072	zaladujPoranek	select	intervals_status	wybór in
+trener.html	5074	zaladujPoranek	select	training_logs	wybór in gte
+trener.html	5082	zaladujPoranek	select	wellness	wybór in gte order
+trener.html	5158	zaladujPoranek	select	races	wybór gte order
+trener.html	5161	zaladujPoranek	select	race_signups	wybór in in
+trener.html	5228	zaladujPoranek	console	warn	∅
+trener.html	5233	openAthleteProfile	console	log	∅
+trener.html	5248	openAthleteProfile	console	log	∅
+trener.html	5253	openAthleteProfile	console	warn	∅
+trener.html	5272	loadCoachChat	select	messages	wszystkie pola eq order limit
+trener.html	5297	loadCoachChat	update	∅	∅
+trener.html	5318	deleteCoachMsg	setTimeout	50	∅
+trener.html	5334	clearCoachChat	delete	∅	∅
+trener.html	5341	toggleEmojiPickerCoach	setTimeout	50	∅
+trener.html	5361	toggleGifPickerCoach	setTimeout	50	∅
+trener.html	5371	searchGifsCoach	getSession	∅	∅
+trener.html	5374	searchGifsCoach	fetch	∅	∅
+trener.html	5392	sendCoachGif	insert	∅	∅
+trener.html	5422	toggleVoiceCoach	upload	∅	∅
+trener.html	5426	toggleVoiceCoach	insert	∅	∅
+trener.html	5437	recallCoachMsg	update	∅	∅
+trener.html	5444	playVoiceMsg	console	warn	∅
+trener.html	5463	sendCoachFile	upload	∅	∅
+trener.html	5470	sendCoachFile	insert	∅	∅
+trener.html	5488	sendCoachMessage	insert	∅	∅
+trener.html	5517	loadZnaleziskaOkienka	select	okienko_znaleziska	wybór order limit
+trener.html	5553	loadAnalytics	rpc	get_app_stats	∅
+trener.html	5557	loadAnalytics	select	athletes	HEAD eq
+trener.html	5577	loadAnalytics	select	athletes	wybór eq
+trener.html	5591	loadAnalytics	select	training_logs	wybór eq gte order
+trener.html	5701	loadAthleteAIReports	select	ai_reports	wybór eq order limit
+trener.html	5738	generateAIReport	getSession	∅	∅
+trener.html	5741	generateAIReport	fetch	∅	∅
+trener.html	5757	generateAIReport	console	error	∅
+trener.html	5769	generateAIReport	console	error	∅
+trener.html	5792	openAIReportModal	setTimeout	10	∅
+trener.html	5794	openAIReportModal	select	ai_reports	wybór eq maybeSingle
+trener.html	5896	openAIReportModal	update	∅	∅
+trener.html	5972	exportAIReportToPDF	setTimeout	100	∅
+trener.html	5974	exportAIReportToPDF	setTimeout	1000	∅
+trener.html	5984	deleteAIReport	delete	∅	∅
+trener.html	6004	unsendAIReport	update	∅	∅
+trener.html	6081	saveAIReportEdit	update	∅	∅
+trener.html	6118	sendAIReportToAthlete	update	∅	∅
+trener.html	6135	sendAIReportToAthlete	insert	∅	∅
+trener.html	6144	sendAIReportToAthlete	console	warn	∅
+trener.html	6151	sendAIReportToAthlete	getSession	∅	∅
+trener.html	6153	sendAIReportToAthlete	fetch	∅	∅
+trener.html	6169	sendAIReportToAthlete	console	warn	∅
+trener.html	6174	sendAIReportToAthlete	console	warn	∅
+trener.html	6184	sendAIReportToAthlete	console	error	∅
+trener.html	6195	closeAIReportModal	setTimeout	250	∅
+trener.html	6254	openAthleteStatsModal	setTimeout	10	∅
+trener.html	6262	closeAthleteStatsModal	setTimeout	250	∅
+trener.html	6283	loadAthleteDetailStats	select	training_logs	wszystkie pola eq gte order
+trener.html	6412	loadAthleteDetailStats	setTimeout	50	renderChart
+trener.html	6428	loadPanelChat	select	athletes	wybór eq maybeSingle
+trener.html	6447	sendPanelMessage	insert	∅	∅
+trener.html	6469	loadProsbyTrenera	rpc	prosby_do_mnie	∅
+trener.html	6504	rozpatrzProsbe	rpc	rozpatrz_prosbe	∅
+trener.html	6519	'-	setTimeout	900	∅
+trener.html	6526	_sendTrainingNotif	insert	∅	∅
+trener.html	6534	_sendTrainingNotif	console	warn	∅
+trener.html	6544	_notifyCoachMessage	insert	∅	∅
+trener.html	6883	'-	console	warn	∅
+trener.html	7492	openNotesModal	getUser	∅	∅
+trener.html	7495	openNotesModal	select	athletes	wybór eq eq order
+trener.html	7503	openNotesModal	console	error	∅
+trener.html	7572	openNotesModal	setTimeout	50	∅
+trener.html	7633	saveCoachNote	getUser	∅	∅
+trener.html	7644	saveCoachNote	insert	∅	∅
+trener.html	7649	saveCoachNote	setTimeout	700	∅
+trener.html	7658	saveCoachNote	console	error	∅
+trener.html	7676	loadCoachNotesForAthlete	select	coach_athlete_notes	wybór eq order order limit
+trener.html	7720	loadCoachNotesForAthlete	console	error	∅
+trener.html	7755	loadPanelDiet	rpc	jedzenie_zgody_trenera	∅
+trener.html	7760	loadPanelDiet	select	nutrition_profiles	wybór eq maybeSingle
+trener.html	7768	loadPanelDiet	select	nutrition_meals	wybór eq gte order
+trener.html	7961	loadPanelDiet	console	error	∅
+trener.html	7970	resolveCoachNote	update	∅	∅
+trener.html	7984	unresolveCoachNote	update	∅	∅
+trener.html	7998	deleteCoachNote	delete	∅	∅
+trener.html	8048	kbToast	setTimeout	2500	∅
+trener.html	8048	kbToast	setTimeout	250	∅
+trener.html	8056	kbLoad	getUser	∅	∅
+trener.html	8060	kbLoad	select	daily_briefs	wszystkie pola eq eq maybeSingle
+trener.html	8069	kbLoad	console	error	∅
+trener.html	8084	kbLoad	console	error	∅
+trener.html	8100	kbCzekaj	setTimeout	CZEKAJ_MS	kbLoad
+trener.html	8106	kbAuto	getSession	∅	∅
+trener.html	8301	'-	getSession	∅	∅
+trener.html	8304	'-	fetch	∅	∅
+trener.html	8322	'-	console	error	∅
+trener.html	8334	kbOpenAthlete	console	log	∅
+trener.html	8340	kbUseMessage	console	log	∅
+trener.html	8356	tryFill	setTimeout	200	∅
+trener.html	8359	kbUseMessage	setTimeout	300	∅
+trener.html	8421	'-	getUser	∅	∅
+trener.html	8424	'-	select	daily_briefs	wybór eq order limit
+trener.html	8453	'-	console	error	∅
+trener.html	8461	'-	getUser	∅	∅
+trener.html	8462	'-	select	daily_briefs	wybór eq eq maybeSingle
+trener.html	8468	'-	console	error	∅
+trener.html	8517	'-	getUser	∅	∅
+trener.html	8520	'-	select	athlete_intake_forms	wybór eq order
+trener.html	8527	'-	console	error	∅
+trener.html	8572	'-	console	error	∅
+trener.html	8626	'-	getUser	∅	∅
+trener.html	8628	'-	select	delivered_moments	wybór eq order
+trener.html	8634	'-	console	error	∅
+trener.html	8669	'-	console	error	∅
+trener.html	8679	'-	rpc	review_moment	∅
+trener.html	8680	'-	console	error	∅
+trener.html	8706	'-	select	athlete_intake_forms	wszystkie pola eq single
+trener.html	8825	'-	rpc	accept_intake_form	∅
+trener.html	8843	'-	console	error	∅
+trener.html	8861	'-	update	∅	∅
+trener.html	8880	'-	console	error	∅
+trener.html	8933	plikWolny	select	akcja_firmy	wybór eq limit
+trener.html	8970	zapytanie	select	akcja_firmy	wybór in
+trener.html	9005	usunFirme	rpc	akcja_firmy_usun	∅
+trener.html	9060	'-	upload	∅	∅
+trener.html	9070	'-	upload	∅	∅
+trener.html	9075	'-	select	akcja_firmy	wybór
+trener.html	9075	'-	update	∅	∅
+trener.html	9086	'-	select	akcja_firmy	wybór
+trener.html	9086	'-	update	∅	∅
+trener.html	9090	'-	insert	∅	∅
+trener.html	9107	'-	select	akcja_firmy	wybór
+trener.html	9107	'-	update	∅	∅
+trener.html	9115	'-	select	akcja_firmy	wybór
+trener.html	9115	'-	update	∅	∅
+usun-dane.html	49	sesjaUd	getSession	∅	∅
+wieza.html	394	'-	setTimeout	100	resize
+wieza.html	396	'-	setTimeout	100	resize
+wieza.html	778	playFlip	setTimeout	80	∅
+wieza.html	780	playCoin	setTimeout	60	∅
+wieza.html	784	playGameOver	setTimeout	wyrażenie	∅
+wieza.html	1346	loop	console	error	∅
+wieza.html	1353	loop	console	error	∅
+wieza.html	1403	endGame	setTimeout	600	∅
+wyniki.html	106	showToast	setTimeout	2800	∅
+wyniki.html	122	rpc	rpc	∅	∅
+wyniki.html	127	wyniki	rpc	runner_results	∅
+wyniki.html	185	ekranImprezy	rpc	event_info	∅
+wyniki.html	212	ekranImprezy	setTimeout	350	∅
+wyniki.html	230	tabelaImprezy	rpc	event_results	∅
+wyniki.html	251	oznaczNaszych	rpc	nasi_po_kluczach_f6	∅
+wyniki.html	347	toJa	rpc	ustaw_f6_runner_key	∅
+wyniki.html	355	mojeZgloszone	select	wyniki_zgloszone	wybór eq order limit
+wyniki.html	386	usunWynik	delete	∅	∅
+wyniki.html	393	init	getSession	∅	∅
+wyniki.html	397	init	select	athletes	wybór eq maybeSingle
+wyniki.html	399	init	select	coaches	wybór eq maybeSingle
+wyzwania.html	69	init	getSession	∅	∅
+wyzwania.html	71	init	select	athletes	wybór eq single
+wyzwania.html	85	loadDuels	select	duels	wszystkie pola in order
+wyzwania.html	91	loadDuels	console	warn	∅
+wyzwania.html	96	loadDuels	select	public_athletes	wybór in
+wyzwania.html	158	acceptDuel	select	duels	wybór eq maybeSingle
+wyzwania.html	161	acceptDuel	update	∅	∅
+wyzwania.html	169	acceptDuel	select	athletes	wybór eq maybeSingle
+wyzwania.html	171	acceptDuel	insert	∅	∅
+wyzwania.html	185	rejectDuel	update	∅	∅
+wyzwania.html	191	cancelDuel	update	∅	∅
+wyzwania.html	277	loadChallenges	select	training_logs	wybór eq gte
+wyzwania.html	279	loadChallenges	select	achievements	wybór eq
+wyzwania.html	336	'-	getSession	∅	∅
+wyzwania.html	337	'-	select	athletes	wybór eq maybeSingle
+zawodnik.html	52	modul	setTimeout	10000	∅
+zawodnik.html	66	'-	setTimeout	3000	∅
+zawodnik.html	67	'-	rpc	dzis_wersja	∅
+zawodnik.html	2128	'-	console	error	∅
+zawodnik.html	2198	init	getSession	∅	∅
+zawodnik.html	2200	init	select	coaches	wybór eq maybeSingle
+zawodnik.html	2310	_odswiezBol	setTimeout	400	∅
+zawodnik.html	2416	_pokazNieZrobioneWczoraj	select	trainings	wybór eq eq limit
+zawodnik.html	2439	oznaczNieZrobione	update	∅	∅
+zawodnik.html	2515	openModal	setTimeout	50	_updateLogDateDisplay
+zawodnik.html	2597	openModalForDate	setTimeout	50	_updateLogDateDisplay
+zawodnik.html	2631	_prefillLogFromDate	select	trainings	wszystkie pola eq eq order limit maybeSingle
+zawodnik.html	2836	'-	console	error	∅
+zawodnik.html	2846	'-	console	warn	∅
+zawodnik.html	2848	'-	console	warn	∅
+zawodnik.html	2854	'-	getSession	∅	∅
+zawodnik.html	2870	'-	fetch	∅	∅
+zawodnik.html	2951	'-	console	warn	∅
+zawodnik.html	3027	toggleTimer	setInterval	1000	∅
+zawodnik.html	3064	stopTimer	setTimeout	150	∅
+zawodnik.html	3276	_wagaSwoja	getSession	∅	∅
+zawodnik.html	3402	showSection	setTimeout	20	∅
+zawodnik.html	3407	showSection	setTimeout	200	∅
+zawodnik.html	3414	showSection	select	athletes	wybór eq maybeSingle
+zawodnik.html	3414	showSection	select	profiles	wybór eq maybeSingle
+zawodnik.html	3417	showSection	setTimeout	100	_startProfileBanner
+zawodnik.html	3427	showSection	setTimeout	300	∅
+zawodnik.html	3515	_loadProfileMsgs	select	messages	wszystkie pola eq order limit
+zawodnik.html	3536	sendProfileMsg	insert	∅	∅
+zawodnik.html	3554	_loadStatsInProfile	select	training_logs	wszystkie pola eq gte order
+zawodnik.html	3672	togglePrivacy	update	∅	∅
+zawodnik.html	3721	loadProfile	getSession	∅	∅
+zawodnik.html	3735	loadProfile	select	athletes	wybór eq single
+zawodnik.html	3780	loadProfile	update	∅	∅
+zawodnik.html	3787	loadProfile	select	athletes	wybór eq maybeSingle
+zawodnik.html	3793	loadProfile	select	coaches	wybór eq maybeSingle
+zawodnik.html	3928	savePBs	update	∅	∅
+zawodnik.html	4000	goalSuggest	setTimeout	200	∅
+zawodnik.html	4004	goalSuggest	select	races	wybór eq gte order limit
+zawodnik.html	4099	saveGoal	select	athletes	wybór eq maybeSingle
+zawodnik.html	4131	saveGoal	update	∅	∅
+zawodnik.html	4144	saveGoal	upsert	∅	∅
+zawodnik.html	4149	saveGoal	console	warn	∅
+zawodnik.html	4150	saveGoal	console	warn	∅
+zawodnik.html	4171	deleteGoal	update	∅	∅
+zawodnik.html	4181	deleteGoal	delete	∅	∅
+zawodnik.html	4185	deleteGoal	console	warn	∅
+zawodnik.html	4216	uploadAvatar	update	∅	∅
+zawodnik.html	4225	checkNewMessages	select	messages	HEAD eq eq eq
+zawodnik.html	4256	_showMsgToast	setTimeout	6000	∅
+zawodnik.html	4265	loadMessages	select	messages	wszystkie pola eq order limit
+zawodnik.html	4272	loadMessages	console	error	∅
+zawodnik.html	4299	loadMessages	update	∅	∅
+zawodnik.html	4333	loadOlderMessages	select	messages	wszystkie pola eq lt order limit
+zawodnik.html	4343	loadOlderMessages	console	error	∅
+zawodnik.html	4375	deleteMsgPrompt	setTimeout	50	∅
+zawodnik.html	4379	recallMsg	update	∅	∅
+zawodnik.html	4394	clearAllMessages	delete	∅	∅
+zawodnik.html	4402	sendGif	insert	∅	∅
+zawodnik.html	4416	uploadVoiceMsg	insert	∅	∅
+zawodnik.html	4424	playVoice	console	warn	∅
+zawodnik.html	4451	sendFileMessage	insert	∅	∅
+zawodnik.html	4469	_origSendMessageFn	insert	∅	∅
+zawodnik.html	4478	_origSendMessageFn	select	athletes	wybór eq maybeSingle
+zawodnik.html	4480	_origSendMessageFn	select	athletes	wybór eq maybeSingle
+zawodnik.html	4481	_origSendMessageFn	rpc	moj_trener_id	∅
+zawodnik.html	4484	_origSendMessageFn	insert	∅	∅
+zawodnik.html	4491	_origSendMessageFn	console	warn	∅
+zawodnik.html	4515	toast	setTimeout	3000	∅
+zawodnik.html	4564	'-	select	delivered_moments	wybór eq eq order
+zawodnik.html	4569	'-	console	error	∅
+zawodnik.html	4579	domknij	update	∅	∅
+zawodnik.html	4609	'-	console	warn	∅
+zawodnik.html	4613	'-	console	error	∅
+zawodnik.html	4639	loadDailyMotivation	select	training_logs	HEAD gte
+zawodnik.html	4650	loadDailyMotivation	select	athletes	wybór eq maybeSingle
+zawodnik.html	4721	'-	rpc	akcja_moj_wklad	∅
+zawodnik.html	4731	'-	setTimeout	150	∅
+zawodnik.html	4748	'-	rpc	akcja_deklaruj	∅
+zawodnik.html	4750	'-	rpc	akcja_wycofaj_deklaracje	∅
+zawodnik.html	4755	'-	setTimeout	300	∅
+zawodnik.html	4770	'-	getSession	∅	∅
+zawodnik.html	4772	'-	fetch	∅	∅
+zawodnik.html	4777	'-	fetch	∅	∅
+zawodnik.html	4797	'-	rpc	akcja_moje_dni	∅
+zawodnik.html	4811	'-	select	athletes	wybór eq maybeSingle
+zawodnik.html	4813	'-	console	error	∅
+zawodnik.html	4842	'-	console	error	∅
+zawodnik.html	4865	wolaj	fetch	∅	∅
+zawodnik.html	4872	'-	getSession	∅	∅
+zawodnik.html	4880	'-	refreshSession	∅	∅
+zawodnik.html	5050	_getWellness	select	wellness	wybór eq gte order
+zawodnik.html	5075	'-	console	warn	∅
+zawodnik.html	5094	_formaKontekst	select	trainings	wybór eq eq
+zawodnik.html	5109	_renderPredykcje	select	athletes	wybór eq maybeSingle
+zawodnik.html	5255	'-	select	friendships	wybór eq
+zawodnik.html	5267	'-	select	public_athletes	wybór in order
+zawodnik.html	5321	loadAvatarTopbar	select	athletes	wybór eq maybeSingle
+zawodnik.html	5579	_zbierzDaneKontrolnego	select	training_plans	wybór eq eq eq gte order limit maybeSingle
+zawodnik.html	5585	_zbierzDaneKontrolnego	select	training_plan_workouts	wybór eq lte
+zawodnik.html	5591	_zbierzDaneKontrolnego	select	training_logs	wybór eq gte lte
+zawodnik.html	6181	_genZbierzPoziom	select	training_logs	wybór eq gte order
+zawodnik.html	6435	_zbierzDaneAdaptacji	select	training_plans	wybór eq eq eq lte gte order limit maybeSingle
+zawodnik.html	6465	_zbierzDaneAdaptacji	select	training_plan_workouts	wybór eq gte lte
+zawodnik.html	6467	_zbierzDaneAdaptacji	select	training_logs	wybór eq gte lte
+zawodnik.html	6475	_zbierzDaneAdaptacji	select	training_logs	wybór eq lte order limit maybeSingle
+zawodnik.html	6483	_zbierzDaneAdaptacji	select	trainings	wybór eq gte lte
+zawodnik.html	6581	_zapiszObnizke	update	∅	∅
+zawodnik.html	6659	_genZalogujProbe	insert	∅	∅
+zawodnik.html	6939	genZapiszPlan	select	trainings	wybór eq gte lte
+zawodnik.html	6966	genZapiszPlan	select	training_plans	wybór single
+zawodnik.html	6966	genZapiszPlan	insert	∅	∅
+zawodnik.html	6991	genZapiszPlan	delete	∅	∅
+zawodnik.html	6993	genZapiszPlan	delete	∅	∅
+zawodnik.html	6998	genZapiszPlan	select	trainings	wybór eq eq gte lte
+zawodnik.html	7002	genZapiszPlan	delete	∅	∅
+zawodnik.html	7021	genZapiszPlan	select	trainings	wybór
+zawodnik.html	7021	genZapiszPlan	insert	∅	∅
+zawodnik.html	7023	genZapiszPlan	delete	∅	∅
+zawodnik.html	7044	genZapiszPlan	insert	∅	∅
+zawodnik.html	7047	genZapiszPlan	delete	∅	∅
+zawodnik.html	7048	genZapiszPlan	delete	∅	∅
+zawodnik.html	7054	genZapiszPlan	setTimeout	1200	∅
+zawodnik.html	7087	_silnikBuildSnapshot	select	training_logs	wybór eq order
+zawodnik.html	7092	_silnikBuildSnapshot	select	athletes	wybór eq single
+zawodnik.html	7121	_silnikDebug	console	warn	∅
+zawodnik.html	7123	_silnikDebug	console	log	∅
+zawodnik.html	7125	_silnikDebug	console	log	∅
+zawodnik.html	7126	_silnikDebug	console	log	∅
+zawodnik.html	7127	_silnikDebug	console	log	∅
+zawodnik.html	7135	_silnikDebug	console	error	∅
+zawodnik.html	7164	initAuth	getSession	∅	∅
+zawodnik.html	7167	initAuth	setTimeout	1200	r
+zawodnik.html	7168	initAuth	getSession	∅	∅
+zawodnik.html	7180	initAuth	select	athletes	wybór eq maybeSingle
+zawodnik.html	7211	initAuth	select	athletes	wybór eq maybeSingle
+zawodnik.html	7267	initAuth	select	athletes	wybór eq maybeSingle
+zawodnik.html	7302	initAuth	select	athletes	wybór maybeSingle
+zawodnik.html	7302	initAuth	insert	∅	∅
+zawodnik.html	7318	initAuth	select	athletes	wybór eq maybeSingle
+zawodnik.html	7336	initAuth	setTimeout	500	∅
+zawodnik.html	7337	initAuth	console	warn	∅
+zawodnik.html	7375	showOnboarding	getSession	∅	∅
+zawodnik.html	7566	obFinish	getSession	∅	∅
+zawodnik.html	7619	obFinish	update	∅	∅
+zawodnik.html	7620	obFinish	console	warn	∅
+zawodnik.html	7623	obFinish	select	athletes	wybór maybeSingle
+zawodnik.html	7623	obFinish	insert	∅	∅
+zawodnik.html	7631	obFinish	select	athletes	wybór eq maybeSingle
+zawodnik.html	7634	obFinish	update	∅	∅
+zawodnik.html	7637	obFinish	console	error	∅
+zawodnik.html	7648	obFinish	rpc	popros_o_trenera	∅
+zawodnik.html	7650	obFinish	console	warn	∅
+zawodnik.html	7673	obFinish	update	∅	∅
+zawodnik.html	7676	obFinish	console	warn	∅
+zawodnik.html	7716	obFinish	setTimeout	800	∅
+zawodnik.html	7731	obFinish	console	error	∅
+zawodnik.html	7807	_mojaProsbaOTrenera	select	prosby_trenera	wybór eq eq maybeSingle
+zawodnik.html	7810	_mojaProsbaOTrenera	select	coaches	wybór eq maybeSingle
+zawodnik.html	7825	wycofajProsbeOTrenera	rpc	wycofaj_prosbe_o_trenera	∅
+zawodnik.html	7850	openChangeCoach	select	athletes	wybór eq maybeSingle
+zawodnik.html	7886	saveCoachChange	rpc	wycofaj_prosbe_o_trenera	∅
+zawodnik.html	7888	saveCoachChange	update	∅	∅
+zawodnik.html	7897	saveCoachChange	rpc	popros_o_trenera	∅
+zawodnik.html	8159	_heroConfettiBurst	setTimeout	1800	∅
+zawodnik.html	8228	_okladkaStartu	select	athletes	wybór eq maybeSingle
+zawodnik.html	8233	_okladkaStartu	select	races	wybór eq maybeSingle
+zawodnik.html	8275	_heroInit	console	warn	∅
+zawodnik.html	8281	_heroInit	setTimeout	300	∅
+zawodnik.html	8296	'-	setTimeout	500	∅
+zawodnik.html	8298	'-	console	log	∅
+zawodnik.html	8299	'-	console	warn	∅
+zawodnik.html	8305	'-	setTimeout	500	∅
+zawodnik.html	8307	'-	console	log	∅
+zawodnik.html	8308	'-	console	warn	∅
+zawodnik.html	8377	_startProfileBanner	setInterval	4000	∅
+zawodnik.html	8379	_startProfileBanner	setTimeout	400	∅
+zawodnik.html	8401	loadWeekPlan	select	trainings	wszystkie pola eq gte lte order
+zawodnik.html	8526	loadLogs	select	training_logs	wszystkie pola eq order limit
+zawodnik.html	8541	loadLogs	console	log	∅
+zawodnik.html	8543	loadLogs	console	log	∅
+zawodnik.html	8551	loadLogs	console	error	∅
+zawodnik.html	8578	loadLogs	console	error	∅
+zawodnik.html	8605	loadLogs	setInterval	30000	∅
+zawodnik.html	8608	loadLogs	channel	∅	∅
+zawodnik.html	8620	loadLogs	console	error	∅
+zawodnik.html	8631	updateWeekProgress	setTimeout	1500	∅
+zawodnik.html	8649	updateWeekProgress	select	trainings	wszystkie pola eq gte lte
+zawodnik.html	8654	updateWeekProgress	select	training_logs	wybór eq gte lte
+zawodnik.html	8713	updateWeekProgress	setTimeout	50	∅
+zawodnik.html	8717	updateWeekProgress	setTimeout	50	∅
+zawodnik.html	8737	'-	select	training_logs	wybór eq eq order limit
+zawodnik.html	8746	'-	getSession	∅	∅
+zawodnik.html	8748	'-	fetch	∅	∅
+zawodnik.html	8810	loadTodayTraining	select	trainings	wszystkie pola eq eq limit maybeSingle
+zawodnik.html	8926	loadCoachMessage	select	athletes	wybór eq maybeSingle
+zawodnik.html	8944	loadCoachMessage	select	trainings	wybór eq eq gte limit
+zawodnik.html	8960	loadCoachMessage	select	messages	wybór eq eq order limit
+zawodnik.html	9161	deleteLog	select	training_logs	wybór
+zawodnik.html	9161	deleteLog	delete	∅	∅
+zawodnik.html	9165	deleteLog	console	error	∅
+zawodnik.html	9171	deleteLog	console	error	∅
+zawodnik.html	9190	editLog	setTimeout	50	_updateLogDateDisplay
+zawodnik.html	9264	deleteLogFromModal	select	training_logs	wybór
+zawodnik.html	9264	deleteLogFromModal	delete	∅	∅
+zawodnik.html	9412	saveLog	console	error	∅
+zawodnik.html	9471	saveLog	select	training_logs	wybór eq gte lte limit
+zawodnik.html	9504	saveLog	console	error	∅
+zawodnik.html	9507	saveLog	console	warn	∅
+zawodnik.html	9539	saveLog	select	game_scores	wybór eq gte order limit
+zawodnik.html	9551	saveLog	console	warn	∅
+zawodnik.html	9609	saveLog	select	trainings	wybór eq eq limit
+zawodnik.html	9627	saveLog	update	∅	∅
+zawodnik.html	9635	saveLog	update	∅	∅
+zawodnik.html	9663	saveLog	setTimeout	200	∅
+zawodnik.html	9682	saveLog	console	error	∅
+zawodnik.html	9713	checkIntervalsHomeBanner	select	athletes	wybór eq maybeSingle
+zawodnik.html	9790	_loadOdprawaPushState	select	athletes	wybór eq maybeSingle
+zawodnik.html	9809	toggleOdprawaPush	update	∅	∅
+zawodnik.html	9818	setOdprawaHour	update	∅	∅
+zawodnik.html	9871	refreshEmailToggleUI	select	athletes	wybór eq maybeSingle
+zawodnik.html	9901	refreshEmailToggleUI	console	warn	∅
+zawodnik.html	9909	toggleEmailReports	select	athletes	wybór eq maybeSingle
+zawodnik.html	9926	toggleEmailReports	update	∅	∅
+zawodnik.html	9961	maybeShowPushPrompt	select	training_logs	HEAD eq
+zawodnik.html	9964	maybeShowPushPrompt	console	warn	∅
+zawodnik.html	9967	maybeShowPushPrompt	console	warn	∅
+zawodnik.html	10055	blockUser	delete	∅	∅
+zawodnik.html	10056	blockUser	delete	∅	∅
+zawodnik.html	10285	'-	setInterval	1000	∅
+zawodnik.html	10300	'-	setInterval	1000	∅
+zawodnik.html	10357	'-	setInterval	700	tick
+zawodnik.html	10382	'-	setTimeout	380	∅
+zawodnik.html	10446	'-	setTimeout	2400	∅
+zawodnik.html	10514	'-	insert	∅	∅
+zawodnik.html	10603	start	setInterval	1000	∅
+zawodnik.html	10609	resume	setInterval	1000	∅
+zawodnik.html	10701	_wimStartBreaths	setInterval	750	∅
+zawodnik.html	10733	_wimToRetention	setInterval	1000	∅
+zawodnik.html	10753	_wimToRecovery	setInterval	1000	∅
+zawodnik.html	10814	loadHomeAIReportsTile	select	ai_reports	wybór eq eq order limit
+zawodnik.html	10888	_spolAktywnosc	setTimeout	100	∅
+zawodnik.html	10899	_spolAktywnosc	setTimeout	3000	∅
+zawodnik.html	10915	loadSocialFeed	select	public_athletes	wybór limit
+zawodnik.html	10924	loadSocialFeed	select	coaches	wybór eq maybeSingle
+zawodnik.html	10926	loadSocialFeed	getSession	∅	∅
+zawodnik.html	10929	loadSocialFeed	select	athletes	wybór eq limit
+zawodnik.html	10960	loadSocialFeed	select	training_logs	wybór in order limit
+zawodnik.html	10968	loadSocialFeed	select	public_training_logs	wybór in order limit
+zawodnik.html	10991	loadSocialFeed	select	follows	wybór eq
+zawodnik.html	11090	loadHomeSocialPreview	setTimeout	300	∅
+zawodnik.html	11118	loadRadioBanner	select	radio_top	wszystkie pola order limit
+zawodnik.html	11142	loadReactionCounts	select	log_reactions	wybór in
+zawodnik.html	11148	loadReactionCounts	console	warn	∅
+zawodnik.html	11154	loadCommentCounts	select	log_comments	wybór in
+zawodnik.html	11158	loadCommentCounts	console	warn	∅
+zawodnik.html	11170	toggleReact	delete	∅	∅
+zawodnik.html	11173	toggleReact	insert	∅	∅
+zawodnik.html	11177	toggleReact	select	training_logs	wybór eq maybeSingle
+zawodnik.html	11180	toggleReact	select	athletes	wybór eq maybeSingle
+zawodnik.html	11190	toggleReact	console	error	∅
+zawodnik.html	11240	openComments	setTimeout	200	∅
+zawodnik.html	11286	cmSearchGifs	getSession	∅	∅
+zawodnik.html	11289	cmSearchGifs	fetch	∅	∅
+zawodnik.html	11312	sendCommentGif	insert	∅	∅
+zawodnik.html	11323	_loadComments	select	log_comments	wybór eq order limit
+zawodnik.html	11360	submitComment	insert	∅	∅
+zawodnik.html	11374	_notifyLogOwnerAboutComment	select	training_logs	wybór eq maybeSingle
+zawodnik.html	11377	_notifyLogOwnerAboutComment	select	athletes	wybór eq maybeSingle
+zawodnik.html	11388	deleteComment	delete	∅	∅
+zawodnik.html	11397	editFeedLog	select	training_logs	wszystkie pola eq eq maybeSingle
+zawodnik.html	11408	deleteFeedLog	select	training_logs	wybór
+zawodnik.html	11408	deleteFeedLog	delete	∅	∅
+zawodnik.html	11410	deleteFeedLog	console	error	∅
+zawodnik.html	11413	deleteFeedLog	console	error	∅
+zawodnik.html	11494	loadChallenges	select	training_logs	wybór eq gte
+zawodnik.html	11496	loadChallenges	select	achievements	wybór eq
+zawodnik.html	11527	loadFollowing	select	follows	wybór eq
+zawodnik.html	11538	loadFollowing	select	public_athletes	wybór in
+zawodnik.html	11581	socialSearch	setTimeout	400	∅
+zawodnik.html	11589	loadSuggestedProfiles	select	public_athletes	wybór limit
+zawodnik.html	11598	loadSuggestedProfiles	select	follows	wybór eq
+zawodnik.html	11609	_doSearch	select	public_athletes	wybór limit
+zawodnik.html	11618	_doSearch	select	follows	wybór eq
+zawodnik.html	11630	_dopiszAutorow	select	public_athletes	wybór in
+zawodnik.html	11633	_dopiszAutorow	select	athletes	wybór in
+zawodnik.html	11683	loadFriendStatusesForSearch	select	friendships	wybór
+zawodnik.html	11695	sendFriendFromSearch	insert	∅	∅
+zawodnik.html	11701	sendFriendFromSearch	select	athletes	wybór eq maybeSingle
+zawodnik.html	11708	acceptFriendFromSearch	update	∅	∅
+zawodnik.html	11724	acceptFriendFromSearch	select	athletes	wybór eq maybeSingle
+zawodnik.html	11735	loadFriends	select	friendships	wybór
+zawodnik.html	11751	loadFriends	select	public_athletes	wybór in
+zawodnik.html	11791	loadFriends	update	∅	∅
+zawodnik.html	11799	toggleFollow	delete	∅	∅
+zawodnik.html	11806	toggleFollow	insert	∅	∅
+zawodnik.html	11821	rejectFriend	delete	∅	∅
+zawodnik.html	11827	checkFriendRequests	select	friendships	wybór eq eq
+zawodnik.html	11843	unfollowAthlete	delete	∅	∅
+zawodnik.html	11861	_apToggleFollow	delete	∅	∅
+zawodnik.html	11870	_apToggleFollow	insert	∅	∅
+zawodnik.html	11891	checkFriendsRacesDot	select	races	wybór eq gt limit
+zawodnik.html	11896	checkFriendsRacesDot	select	friendships	wybór eq
+zawodnik.html	11901	checkFriendsRacesDot	select	race_signups	wybór in gt limit
+zawodnik.html	11909	checkFriendsRacesDot	console	warn	∅
+zawodnik.html	11931	_sendNotification	insert	∅	∅
+zawodnik.html	11936	_sendNotification	console	warn	∅
+zawodnik.html	11941	_sendFollowNotification	select	athletes	wybór eq maybeSingle
+zawodnik.html	11949	checkNotifications	select	notifications	wybór eq eq
+zawodnik.html	12000	openNotifications	setTimeout	100	∅
+zawodnik.html	12010	openNotifications	select	notifications	wszystkie pola eq order limit
+zawodnik.html	12103	openNotifications	update	∅	∅
+zawodnik.html	12143	showSection_msgs_init	setInterval	8000	∅
+zawodnik.html	12164	loadChatConvList	select	messages	wybór eq order limit
+zawodnik.html	12169	loadChatConvList	select	friendships	wybór eq
+zawodnik.html	12175	loadChatConvList	select	public_athletes	wybór in
+zawodnik.html	12184	loadChatConvList	select	peer_messages	wybór order limit
+zawodnik.html	12259	loadChatConvList	setTimeout	300	∅
+zawodnik.html	12314	setupChatViewportFix	setTimeout	300	∅
+zawodnik.html	12394	openChatThread	select	public_athletes	wybór eq maybeSingle
+zawodnik.html	12421	openChatThread	setInterval	4000	∅
+zawodnik.html	12463	closeChatThread	console	warn	∅
+zawodnik.html	12479	_loadPeerThreadZ	select	peer_messages	wybór order limit
+zawodnik.html	12530	_loadPeerThreadZ	update	∅	∅
+zawodnik.html	12556	_sendPeerMsgZ	insert	∅	∅
+zawodnik.html	12567	_sendPeerMsgZ	select	athletes	wybór eq maybeSingle
+zawodnik.html	12568	_sendPeerMsgZ	insert	∅	∅
+zawodnik.html	12588	loadStats	select	training_logs	wszystkie pola eq gte order
+zawodnik.html	12817	cardEntry	setTimeout	10	∅
+zawodnik.html	12849	progressBar	setTimeout	30	∅
+zawodnik.html	12864	ringArc	setTimeout	60	∅
+zawodnik.html	12867	ringArc	setTimeout	1000	∅
+zawodnik.html	12912	successToast	setTimeout	duration	∅
+zawodnik.html	12916	successToast	setTimeout	350	∅
+zawodnik.html	13048	'-	onAuthStateChange	∅	∅
+zawodnik.html	13051	'-	setTimeout	1500	∅
+zawodnik.html	13056	'-	setTimeout	300	∅
+zawodnik.html	13072	'-	setTimeout	200	∅
+zawodnik.html	13109	'-	setTimeout	100	∅
+zawodnik.html	13123	'-	console	warn	∅
+zawodnik.html	13129	'-	console	warn	∅
+zawodnik.html	13136	'-	setTimeout	800	∅
+zawodnik.html	13141	'-	setTimeout	600	∅
+zawodnik.html	13157	toggleEmojiPicker	setTimeout	50	∅
+zawodnik.html	13182	toggleGifPicker	setTimeout	50	∅
+zawodnik.html	13192	searchGifs	getSession	∅	∅
+zawodnik.html	13195	searchGifs	fetch	∅	∅
+zawodnik.html	13269	toggleVoice	setTimeout	60000	∅
+zawodnik.html	13278	toggleVoice	console	error	∅
+zawodnik.html	13309	loadPendingDuelsBanner	select	duels	wybór eq eq
+zawodnik.html	13314	loadPendingDuelsBanner	select	duels	wybór eq
+zawodnik.html	13324	loadPendingDuelsBanner	select	public_athletes	wybór in
+zawodnik.html	13373	loadDuelsToContainer	select	duels	wszystkie pola order limit
+zawodnik.html	13380	loadDuelsToContainer	console	warn	∅
+zawodnik.html	13394	loadDuelsToContainer	select	public_athletes	wybór in
+zawodnik.html	13571	_calculateDuelScores	select	training_logs	wybór in gte lte
+zawodnik.html	13610	_calculateDuelScores	update	∅	∅
+zawodnik.html	13629	finalizeExpiredDuels	select	duels	wszystkie pola eq lte
+zawodnik.html	13648	finalizeExpiredDuels	update	∅	∅
+zawodnik.html	13656	finalizeExpiredDuels	insert	∅	∅
+zawodnik.html	13670	finalizeExpiredDuels	select	duels	HEAD eq eq
+zawodnik.html	13680	acceptDuel	select	duels	wybór eq maybeSingle
+zawodnik.html	13683	acceptDuel	update	∅	∅
+zawodnik.html	13691	acceptDuel	select	duels	wybór eq maybeSingle
+zawodnik.html	13694	acceptDuel	select	athletes	wybór eq maybeSingle
+zawodnik.html	13696	acceptDuel	insert	∅	∅
+zawodnik.html	13711	rejectDuel	update	∅	∅
+zawodnik.html	13718	cancelDuel	update	∅	∅
+zawodnik.html	13792	sendDuelChallenge	select	duels	wybór in
+zawodnik.html	13801	sendDuelChallenge	insert	∅	∅
+zawodnik.html	13812	sendDuelChallenge	select	athletes	wybór eq maybeSingle
+zawodnik.html	13816	sendDuelChallenge	insert	∅	∅
+zawodnik.html	13870	attachEasterEgg	setTimeout	1000	bind
+zawodnik.html	13905	attachChatBindings	setTimeout	500	bindAll
+zawodnik.html	13906	attachChatBindings	setTimeout	2000	bindAll
+zawodnik.html	14236	_dzisPoPowrocie	console	error	∅
+zawodnik.html	14665	_frSave	update	∅	∅
+zawodnik.html	14686	_frSave	setTimeout	2600	∅
+zawodnik.html	14693	_frCheck	setTimeout	2000	∅
+zawodnik.html	14695	_frCheck	select	training_logs	wybór eq eq gte order limit
+zawodnik.html	14708	'-	setTimeout	1500	∅
+zawodnik.html	14858	showBadgePopup	setTimeout	3800	∅
+zawodnik.html	14926	showBadgeDetail	select	achievements	wybór eq eq maybeSingle
+zawodnik.html	14943	showBadgeDetail	select	training_logs	wybór eq gte lte order limit maybeSingle
+zawodnik.html	14967	showBadgeDetail	console	warn	∅
+zawodnik.html	15034	awardBadge	select	achievements	wybór eq eq maybeSingle
+zawodnik.html	15038	awardBadge	insert	∅	∅
+zawodnik.html	15042	awardBadge	setTimeout	400	∅
+zawodnik.html	15046	awardBadge	insert	∅	∅
+zawodnik.html	15070	_wyslijOdznaki	select	achievements	wybór
+zawodnik.html	15070	_wyslijOdznaki	upsert	∅	∅
+zawodnik.html	15076	_wyslijOdznaki	console	error	∅
+zawodnik.html	15102	_wyslijOdznaki	setTimeout	wyrażenie	∅
+zawodnik.html	15104	_wyslijOdznaki	insert	∅	∅
+zawodnik.html	15118	loadAchievements	select	achievements	wybór eq
+zawodnik.html	15158	checkBadges	select	training_logs	wybór eq order
+zawodnik.html	15163	checkBadges	console	error	∅
+zawodnik.html	15199	checkBadges	select	friendships	HEAD eq
+zawodnik.html	15200	checkBadges	select	race_signups	HEAD eq
+zawodnik.html	15210	checkBadges	console	error	∅
+zawodnik.html	15217	checkBadges	console	log	∅
+zawodnik.html	15401	_checkBadgeRules	select	log_comments	HEAD eq
+zawodnik.html	15668	_checkBadgeRules	select	athletes	wybór eq maybeSingle
+zawodnik.html	15698	_checkBadgeRules	select	follows	HEAD eq
+zawodnik.html	15706	_checkBadgeRules	select	friendships	HEAD eq eq
+zawodnik.html	15716	_checkBadgeRules	select	friendships	HEAD eq lt
+zawodnik.html	15727	_checkBadgeRules	select	messages	HEAD eq
+zawodnik.html	15735	_checkBadgeRules	select	peer_messages	wybór eq
