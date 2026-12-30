@@ -1,0 +1,19 @@
+{
+  "product": "e770292384c13fb8a69a72b2d4702ec649bf8480",
+  "files": {
+    "gate.mjs": "5d4a90239b5277d83a7a1f001d03249d07dbf1b544902d20886919b7a4654fb4",
+    "run.py": "61957819f2b997b6191df446f661ff69596ac0bc06bf6f046d90caefcc3cb853",
+    "sport8.mjs": "e281590daf500d22c2c8d106d2c2826be3d6a1aedec854b9014c1f1941599e3d"
+  },
+  "status": "BLOCK",
+  "checks": {
+    "XVII-01": "BLOCK",
+    "XVII-02": "BLOCK",
+    "XVII-03": "BLOCK",
+    "XVII-04": "BLOCK",
+    "XVII-05": "BLOCK",
+    "XV-01": "PASS",
+    "ALARM-DATA": "PASS",
+    "ALARM-ERASE": "BLOCK"
+  }
+}

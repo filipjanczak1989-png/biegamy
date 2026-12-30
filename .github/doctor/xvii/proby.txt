@@ -1,0 +1,76 @@
+rc17a
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+✖ XVII-01 (1044.640309ms)
+✖ XVII-02 (606.320182ms)
+✔ XV-01 (946.299813ms)
+✖ ALARM-DATA (322.419645ms)
+ℹ tests 4
+ℹ pass 1
+ℹ fail 3
+  AssertionError [ERR_ASSERTION]: czeslaw {"tekst":"Mam silny ból w klatce piersiowej","miejsce":"ogolne","powierzchnia":"one"} → 403
+rc17b
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+✖ ALARM-DATA (686.827106ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: czeslaw {"tekst":"Mam silny ból w klatce piersiowej","miejsce":"ogolne","powierzchnia":"one"} → 403
+rc17c
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+✖ ALARM-DATA (794.486712ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: czeslaw {"tekst":"Mam silny ból w klatce piersiowej","miejsce":"ogolne","powierzchnia":"one"} → 403
+rc17d
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+role zawodnik { s: 403, j: {} }
+✖ ALARM-DATA (699.204866ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+  AssertionError [ERR_ASSERTION]: czeslaw {"tekst":"Mam silny ból w klatce piersiowej","miejsce":"ogolne","powierzchnia":"one"} → 403
+rc17e
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+✔ ALARM-DATA (1155.188725ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+rc17f
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+✖ XVII-01 (1009.151343ms)
+✖ XVII-02 (656.036979ms)
+✔ XV-01 (955.332476ms)
+✔ ALARM-DATA (511.135582ms)
+✖ XVII-03 (24.728598ms)
+✖ XVII-04 (14.788127ms)
+✖ XVII-05 (15.909549ms)
+ℹ tests 7
+ℹ pass 2
+ℹ fail 5
+rc17g
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+✖ XVII-01 (1078.095908ms)
+✖ XVII-02 (668.060471ms)
+✔ XV-01 (993.57491ms)
+✔ ALARM-DATA (543.310619ms)
+✖ XVII-03 (391.606505ms)
+✖ XVII-04 (393.526552ms)
+✖ XVII-05 (450.936398ms)
+✖ ALARM-ERASE (403.248574ms)
+ℹ tests 8
+ℹ pass 2
+ℹ fail 6
+rc17h
+product e770292384c13fb8a69a72b2d4702ec649bf8480 v24.22.3
+✖ XVII-01 (823.935572ms)
+✖ XVII-02 (606.126597ms)
+✔ XV-01 (972.48921ms)
+✔ ALARM-DATA (595.416376ms)
+✖ XVII-03 (381.39862ms)
+✖ XVII-04 (326.958203ms)
+✖ XVII-05 (407.737916ms)
+✖ ALARM-ERASE (384.282627ms)
+ℹ tests 8
+ℹ pass 2
+ℹ fail 6

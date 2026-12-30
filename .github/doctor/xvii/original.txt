@@ -1,0 +1,30 @@
+✔ alarm bez otwartej karty: po restarcie serwera inne urządzenie nadal nie dostaje planu, a zgoda lekarza zamyka sprawę na stałe (1514.045677ms)
+✔ zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, granica trzydziestu dni i cofnięty zegar (9.949188ms)
+✔ awaria zapisu: alarm obowiązuje, przyznaje się do niej i zapisuje przy pierwszej okazji; nieudane zamknięcie nie zdejmuje alarmu (6.721323ms)
+✔ zapis, którego nie da się odczytać, to nie brak alarmu (4.092931ms)
+▶ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany
+  ✔ stoją (34.027653ms)
+  ✔ padają (22.676719ms)
+✔ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany (57.441869ms)
+✔ gdy alarmu nie udało się zapisać, człowiek słyszy to w odpowiedzi (23.923684ms)
+✔ dystans i tempo dają czas, a dopowiedzenia dotyczą poprzedniego odcinka (1224.130179ms)
+✔ po dyktowaniu: różne zapisy tempa liczą się, a niepewna liczba kończy się pytaniem (644.403353ms)
+✔ port obliczeń dla modułu Cloud III: cztery działania, a brak liczby to null (0.550389ms)
+✔ po objawie liczenie tempa też czeka (366.352963ms)
+✔ zdania o planie, historii i wyniku nie udają pytania o odcinek (1.591278ms)
+✔ objaw zapisany z błędem albo po dyktowaniu dalej jest objawem, a mgła i kuźnia nie (477.298249ms)
+✔ przeglądanie listy, z której ktoś wypada i do której ktoś dochodzi: każdy pokazany dokładnie raz (1.637568ms)
+✔ Zespół, kalendarz zespołu i pulpit przyjmują układ, a cudze numery niczego nie odsłaniają (977.25742ms)
+✔ pulpit pokazuje wskazaną osobę po numerze, a gdy jej nie ma, mówi to zamiast podstawić inną (408.35935ms)
+✔ Wiesław liczy osoby po numerze: dwa treningi jednej osoby to jedna osoba, a dwie o tym samym imieniu to dwie (1.244332ms)
+✔ zgoda cofnięta, gdy Wiesław układa odpowiedź trenerowi: policzona odpowiedź nie wychodzi (5.526866ms)
+✔ miejsce po odświeżeniu: ta sama osoba, dziesięć minut, bez nazwisk i szukanego słowa (0.709196ms)
+✔ spóźnione wykonanie: bieg dosłany po kilku dniach zalicza swój dzień, a pominięty trening nie milczy o podobnym biegu (639.878077ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5837.580025
