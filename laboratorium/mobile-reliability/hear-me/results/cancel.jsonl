@@ -1,0 +1,4 @@
+{"model": "vosk", "signalAfterMs": 50, "exit": -15, "output": "", "stopMs": 14.8}
+{"model": "ks", "signalAfterMs": 50, "exit": -15, "output": "", "stopMs": 36.1}
+{"model": "para", "signalAfterMs": 50, "exit": -15, "output": "", "stopMs": 25.9}
+{"model": "co", "signalAfterMs": 50, "exit": -15, "output": "", "stopMs": 108.1}

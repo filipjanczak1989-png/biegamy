@@ -1,0 +1,312 @@
+[
+  {
+    "model": "vosk",
+    "offline": true,
+    "init": 2.206,
+    "bytes": 95652517,
+    "normal": {
+      "wer": 62.5,
+      "exact": 3,
+      "numeric": 8,
+      "distance": 2,
+      "pace": 0,
+      "cadence": 1,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "fast": {
+      "wer": 59.72,
+      "exact": 3,
+      "numeric": 6,
+      "distance": 2,
+      "pace": 2,
+      "cadence": 0,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "noise": {
+      "wer": 79.17,
+      "exact": 0,
+      "numeric": 3,
+      "distance": 2,
+      "pace": 0,
+      "cadence": 0,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "all": {
+      "wer": 67.13,
+      "exact": 6,
+      "numeric": 17,
+      "distance": 6,
+      "pace": 2,
+      "cadence": 1,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "p50": 1471.2,
+    "p95": 2113.0,
+    "rssMiB": 267.2,
+    "cpuSec": 74.0,
+    "cpuPercent": 82,
+    "rtf": 0.869,
+    "audio": 104.41,
+    "restart": 4,
+    "probes": {
+      "silence": "",
+      "cut": "",
+      "echo0": "to nie się",
+      "echo1": "został jeden kilometr",
+      "echo2": "no i",
+      "echo3": "to trochę i"
+    }
+  },
+  {
+    "model": "one",
+    "offline": true,
+    "init": 2.396,
+    "bytes": 95652517,
+    "normal": {
+      "wer": 61.11,
+      "exact": 3,
+      "numeric": 8,
+      "distance": 2,
+      "pace": 0,
+      "cadence": 1,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "fast": {
+      "wer": 63.89,
+      "exact": 3,
+      "numeric": 5,
+      "distance": 2,
+      "pace": 1,
+      "cadence": 0,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "noise": {
+      "wer": 81.94,
+      "exact": 0,
+      "numeric": 2,
+      "distance": 2,
+      "pace": 0,
+      "cadence": 0,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "all": {
+      "wer": 68.98,
+      "exact": 6,
+      "numeric": 15,
+      "distance": 6,
+      "pace": 1,
+      "cadence": 1,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "p50": 1296.3,
+    "p95": 2024.2,
+    "rssMiB": 265.1,
+    "cpuSec": 67.39,
+    "cpuPercent": 84,
+    "rtf": 0.772,
+    "audio": 104.41,
+    "restart": 4,
+    "probes": {
+      "silence": "",
+      "cut": "",
+      "echo0": "to nie się",
+      "echo1": "został jeden kilometr",
+      "echo2": "no i",
+      "echo3": "to trochę i"
+    }
+  },
+  {
+    "model": "ks",
+    "offline": true,
+    "init": 3.813,
+    "bytes": 671607391,
+    "normal": {
+      "wer": 27.78,
+      "exact": 6,
+      "numeric": 11,
+      "distance": 3,
+      "pace": 4,
+      "cadence": 1,
+      "neg": 1,
+      "falseNeg": 0
+    },
+    "fast": {
+      "wer": 34.72,
+      "exact": 7,
+      "numeric": 9,
+      "distance": 4,
+      "pace": 4,
+      "cadence": 0,
+      "neg": 1,
+      "falseNeg": 0
+    },
+    "noise": {
+      "wer": 51.39,
+      "exact": 3,
+      "numeric": 8,
+      "distance": 3,
+      "pace": 3,
+      "cadence": 0,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "all": {
+      "wer": 37.96,
+      "exact": 16,
+      "numeric": 28,
+      "distance": 10,
+      "pace": 11,
+      "cadence": 1,
+      "neg": 2,
+      "falseNeg": 0
+    },
+    "p50": 322.4,
+    "p95": 692.2,
+    "rssMiB": 891.8,
+    "cpuSec": 39.74,
+    "cpuPercent": 192,
+    "rtf": 0.198,
+    "audio": 104.41,
+    "restart": 4,
+    "probes": {
+      "silence": "",
+      "cut": "Yeah.",
+      "echo0": "Koniec przerwy.",
+      "echo1": "Został jeden kilometr.",
+      "echo2": "",
+      "echo3": "Zakończ trening."
+    }
+  },
+  {
+    "model": "para",
+    "offline": true,
+    "init": 6.949,
+    "bytes": 2509473204,
+    "normal": {
+      "wer": 29.17,
+      "exact": 8,
+      "numeric": 9,
+      "distance": 3,
+      "pace": 4,
+      "cadence": 0,
+      "neg": 1,
+      "falseNeg": 0
+    },
+    "fast": {
+      "wer": 38.89,
+      "exact": 7,
+      "numeric": 9,
+      "distance": 4,
+      "pace": 4,
+      "cadence": 0,
+      "neg": 1,
+      "falseNeg": 0
+    },
+    "noise": {
+      "wer": 47.22,
+      "exact": 4,
+      "numeric": 9,
+      "distance": 3,
+      "pace": 3,
+      "cadence": 1,
+      "neg": 0,
+      "falseNeg": 0
+    },
+    "all": {
+      "wer": 38.43,
+      "exact": 19,
+      "numeric": 27,
+      "distance": 10,
+      "pace": 11,
+      "cadence": 1,
+      "neg": 2,
+      "falseNeg": 0
+    },
+    "p50": 1135.3,
+    "p95": 1758.1,
+    "rssMiB": 2894.1,
+    "cpuSec": 143.57,
+    "cpuPercent": 191,
+    "rtf": 0.721,
+    "audio": 104.41,
+    "restart": 4,
+    "probes": {
+      "silence": "",
+      "cut": "Yeah chrome.",
+      "echo0": "Koniec przerwy.",
+      "echo1": "Został jeden kilometr.",
+      "echo2": "Small yeah.",
+      "echo3": "Zakończ trening."
+    }
+  },
+  {
+    "model": "co",
+    "offline": true,
+    "init": 11.395,
+    "bytes": 915617602,
+    "normal": {
+      "wer": 66.67,
+      "exact": 1,
+      "numeric": 6,
+      "distance": 2,
+      "pace": 2,
+      "cadence": 0,
+      "neg": 1,
+      "falseNeg": 0
+    },
+    "fast": {
+      "wer": 86.11,
+      "exact": 1,
+      "numeric": 2,
+      "distance": 0,
+      "pace": 1,
+      "cadence": 0,
+      "neg": 1,
+      "falseNeg": 2
+    },
+    "noise": {
+      "wer": 87.5,
+      "exact": 1,
+      "numeric": 3,
+      "distance": 0,
+      "pace": 3,
+      "cadence": 0,
+      "neg": 1,
+      "falseNeg": 1
+    },
+    "all": {
+      "wer": 80.09,
+      "exact": 3,
+      "numeric": 11,
+      "distance": 2,
+      "pace": 6,
+      "cadence": 0,
+      "neg": 3,
+      "falseNeg": 3
+    },
+    "p50": 1205.1,
+    "p95": 1801.1,
+    "rssMiB": 3142.6,
+    "cpuSec": 115.66,
+    "cpuPercent": 151,
+    "rtf": 0.731,
+    "audio": 104.41,
+    "restart": 4,
+    "probes": {
+      "silence": "",
+      "cut": "Nie, nie.",
+      "echo0": "Koniec Kerwy",
+      "echo1": "Został jeden kilometer.",
+      "echo2": "Zwolnie.",
+      "echo3": "Na koniec training."
+    }
+  }
+]

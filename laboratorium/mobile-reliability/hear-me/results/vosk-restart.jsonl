@@ -1,0 +1,5 @@
+{"model": "vosk", "offline": true, "init": 1.422, "bytes": 95652517}
+{"name": "normal0", "mode": "normal", "category": "dystans", "text": "dzisiaj biegnę pięć kilometrów", "values": "pięć", "heard": "od dzisiaj pięć kilometrów", "ms": 983.0, "cpu": 967.3, "rss": 257080, "seconds": 2.1757}
+{"name": "normal1", "mode": "normal", "category": "dystans", "text": "zostały mi trzy kilometry", "values": "trzy", "heard": "zostały mi trzy kilometry", "ms": 1103.2, "cpu": 1103.1, "rss": 258116, "seconds": 1.7926}
+{"name": "normal2", "mode": "normal", "category": "dystans", "text": "przebiegłem dziesięć kilometrów", "values": "dziesięć", "heard": "przebiegłe się kilometrów", "ms": 574.2, "cpu": 574.2, "rss": 258116, "seconds": 2.3615}
+{"name": "normal3", "mode": "normal", "category": "dystans", "text": "jeszcze osiemset metrów", "values": "osiemset", "heard": "trzynaście osiemset metrów", "ms": 885.8, "cpu": 778.7, "rss": 258116, "seconds": 1.6909}

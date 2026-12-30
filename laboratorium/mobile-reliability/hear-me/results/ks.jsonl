@@ -1,0 +1,67 @@
+{"model": "ks", "offline": true, "init": 3.813, "bytes": 671607391}
+{"name": "normal0", "mode": "normal", "category": "dystans", "text": "dzisiaj biegnę pięć kilometrów", "values": "pięć", "heard": "Dzisia biegnę 5 kilometrów.", "ms": 315.9, "cpu": 631.6, "rss": 869380, "seconds": 2.1757}
+{"name": "normal1", "mode": "normal", "category": "dystans", "text": "zostały mi trzy kilometry", "values": "trzy", "heard": "Zostały mi 3 kilometry.", "ms": 503.1, "cpu": 824.1, "rss": 869380, "seconds": 1.7926}
+{"name": "normal2", "mode": "normal", "category": "dystans", "text": "przebiegłem dziesięć kilometrów", "values": "dziesięć", "heard": "Przebiegłem 10 km.", "ms": 811.9, "cpu": 1429.6, "rss": 871044, "seconds": 2.3615}
+{"name": "normal3", "mode": "normal", "category": "dystans", "text": "jeszcze osiemset metrów", "values": "osiemset", "heard": "10800 metrów.", "ms": 477.0, "cpu": 738.9, "rss": 871044, "seconds": 1.6909}
+{"name": "normal4", "mode": "normal", "category": "tempo", "text": "tempo pięć minut trzydzieści sekund na kilometr", "values": "pięć|trzydzieści", "heard": "Tempo 5 minut trzydzieści sekund a kilometr.", "ms": 488.2, "cpu": 902.6, "rss": 906628, "seconds": 3.3259}
+{"name": "normal5", "mode": "normal", "category": "tempo", "text": "utrzymuj tempo cztery minuty piętnaście sekund", "values": "cztery|piętnaście", "heard": "Utrzymuj tempo 4 minuty 15 sekund.", "ms": 476.9, "cpu": 841.5, "rss": 906628, "seconds": 3.2131}
+{"name": "normal6", "mode": "normal", "category": "tempo", "text": "moje tempo to sześć minut na kilometr", "values": "sześć", "heard": "Moje tempo to 6 minut a kilometr.", "ms": 425.4, "cpu": 774.4, "rss": 907140, "seconds": 2.5078}
+{"name": "normal7", "mode": "normal", "category": "tempo", "text": "przyspiesz do pięciu minut na kilometr", "values": "pięciu", "heard": "Wszystkież do pięciu minut a kilometr.", "ms": 505.2, "cpu": 926.6, "rss": 907268, "seconds": 2.5324}
+{"name": "normal8", "mode": "normal", "category": "liczba", "text": "kadencja sto siedemdziesiąt cztery", "values": "sto siedemdziesiąt cztery", "heard": "Kadencja 174", "ms": 457.9, "cpu": 719.7, "rss": 907268, "seconds": 2.5226}
+{"name": "normal9", "mode": "normal", "category": "liczba", "text": "tętno sto czterdzieści", "values": "sto czterdzieści", "heard": "Pętno 140", "ms": 384.7, "cpu": 583.5, "rss": 907268, "seconds": 1.6573}
+{"name": "normal10", "mode": "normal", "category": "liczba", "text": "przerwa dziewięćdziesiąt sekund", "values": "dziewięćdziesiąt", "heard": "Szerma dziewięćdziesiąt sekund.", "ms": 457.9, "cpu": 762.1, "rss": 907268, "seconds": 2.1899}
+{"name": "normal11", "mode": "normal", "category": "liczba", "text": "zostały dwa powtórzenia", "values": "dwa", "heard": "Zostały dwa powtórzenia.", "ms": 493.4, "cpu": 811.3, "rss": 907268, "seconds": 1.7787}
+{"name": "normal12", "mode": "normal", "category": "negacja", "text": "nie kończ treningu", "values": "", "heard": "Nie kroń treningu.", "ms": 346.9, "cpu": 539.5, "rss": 907396, "seconds": 1.2833}
+{"name": "normal13", "mode": "normal", "category": "negacja", "text": "nie zapisuj tego biegu", "values": "", "heard": "Ja zapisuj tego biegu.", "ms": 359.0, "cpu": 610.5, "rss": 907396, "seconds": 1.5558}
+{"name": "normal14", "mode": "normal", "category": "negacja", "text": "nie wznawiaj pomiaru", "values": "", "heard": "Jam zamiaj pomiaru.", "ms": 326.3, "cpu": 503.1, "rss": 907396, "seconds": 1.3704}
+{"name": "normal15", "mode": "normal", "category": "negacja", "text": "nie zwiększaj tempa", "values": "", "heard": "Zwiększaj tempa.", "ms": 329.6, "cpu": 547.7, "rss": 907396, "seconds": 1.3639}
+{"name": "normal16", "mode": "normal", "category": "kontrola", "text": "zapisz ten bieg", "values": "", "heard": "Napiś ten bieg.", "ms": 316.6, "cpu": 514.7, "rss": 907396, "seconds": 1.0672}
+{"name": "normal17", "mode": "normal", "category": "kontrola", "text": "wznów pomiar", "values": "", "heard": "Znów pomiar.", "ms": 360.0, "cpu": 577.0, "rss": 907396, "seconds": 0.9432}
+{"name": "normal18", "mode": "normal", "category": "kontrola", "text": "włącz pauzę", "values": "", "heard": "Won't pause that.", "ms": 297.2, "cpu": 463.7, "rss": 907396, "seconds": 0.9976}
+{"name": "normal19", "mode": "normal", "category": "kontrola", "text": "zakończ trening", "values": "", "heard": "Zakończ trening.", "ms": 410.0, "cpu": 676.4, "rss": 907396, "seconds": 1.2483}
+{"name": "fast0", "mode": "fast", "category": "dystans", "text": "dzisiaj biegnę pięć kilometrów", "values": "pięć", "heard": "Dzisiaj biegnę 5 kilometrów.", "ms": 319.7, "cpu": 583.8, "rss": 907396, "seconds": 1.6813}
+{"name": "fast1", "mode": "fast", "category": "dystans", "text": "zostały mi trzy kilometry", "values": "trzy", "heard": "Zostały mi 3 kilometry.", "ms": 301.1, "cpu": 568.2, "rss": 907396, "seconds": 1.3811}
+{"name": "fast2", "mode": "fast", "category": "dystans", "text": "przebiegłem dziesięć kilometrów", "values": "dziesięć", "heard": "Biedłem 10 km.", "ms": 225.9, "cpu": 491.7, "rss": 907396, "seconds": 1.8614}
+{"name": "fast3", "mode": "fast", "category": "dystans", "text": "jeszcze osiemset metrów", "values": "osiemset", "heard": "Jeszcze 800 metrów.", "ms": 235.6, "cpu": 500.2, "rss": 907396, "seconds": 1.321}
+{"name": "fast4", "mode": "fast", "category": "tempo", "text": "tempo pięć minut trzydzieści sekund na kilometr", "values": "pięć|trzydzieści", "heard": "Tempo 5 minut 30 sekund na kilometr.", "ms": 339.8, "cpu": 714.3, "rss": 907396, "seconds": 2.582}
+{"name": "fast5", "mode": "fast", "category": "tempo", "text": "utrzymuj tempo cztery minuty piętnaście sekund", "values": "cztery|piętnaście", "heard": "Utrzymuj ten po 4 minuty 15 sekund.", "ms": 279.8, "cpu": 628.6, "rss": 907396, "seconds": 2.4619}
+{"name": "fast6", "mode": "fast", "category": "tempo", "text": "moje tempo to sześć minut na kilometr", "values": "sześć", "heard": "Moje tempo to 6 minut na kilometr.", "ms": 318.7, "cpu": 691.0, "rss": 907396, "seconds": 1.9215}
+{"name": "fast7", "mode": "fast", "category": "tempo", "text": "przyspiesz do pięciu minut na kilometr", "values": "pięciu", "heard": "Wszystkie do 5 minut na kilometr.", "ms": 325.2, "cpu": 737.6, "rss": 907396, "seconds": 1.9815}
+{"name": "fast8", "mode": "fast", "category": "liczba", "text": "kadencja sto siedemdziesiąt cztery", "values": "sto siedemdziesiąt cztery", "heard": "K274.", "ms": 754.9, "cpu": 1559.9, "rss": 907396, "seconds": 1.9215}
+{"name": "fast9", "mode": "fast", "category": "liczba", "text": "tętno sto czterdzieści", "values": "sto czterdzieści", "heard": "Tentlost czterdziestki.", "ms": 284.6, "cpu": 581.5, "rss": 907396, "seconds": 1.261}
+{"name": "fast10", "mode": "fast", "category": "liczba", "text": "przerwa dziewięćdziesiąt sekund", "values": "dziewięćdziesiąt", "heard": "7-90 sekund.", "ms": 202.6, "cpu": 505.4, "rss": 912900, "seconds": 1.6813}
+{"name": "fast11", "mode": "fast", "category": "liczba", "text": "zostały dwa powtórzenia", "values": "dwa", "heard": "Zostały dwa powtórzenia.", "ms": 182.1, "cpu": 444.7, "rss": 912900, "seconds": 1.3811}
+{"name": "fast12", "mode": "fast", "category": "negacja", "text": "nie kończ treningu", "values": "", "heard": "Nie kończ treningu.", "ms": 151.5, "cpu": 363.9, "rss": 912900, "seconds": 1.0208}
+{"name": "fast13", "mode": "fast", "category": "negacja", "text": "nie zapisuj tego biegu", "values": "", "heard": "Ja zapisuj te do biegu.", "ms": 180.0, "cpu": 430.4, "rss": 912900, "seconds": 1.2009}
+{"name": "fast14", "mode": "fast", "category": "negacja", "text": "nie wznawiaj pomiaru", "values": "", "heard": "Jamie Pani.", "ms": 167.1, "cpu": 372.9, "rss": 912900, "seconds": 1.0809}
+{"name": "fast15", "mode": "fast", "category": "negacja", "text": "nie zwiększaj tempa", "values": "", "heard": "Jest większa tympa.", "ms": 177.2, "cpu": 391.0, "rss": 912900, "seconds": 1.0809}
+{"name": "fast16", "mode": "fast", "category": "kontrola", "text": "zapisz ten bieg", "values": "", "heard": "Napisz ten bieg.", "ms": 163.9, "cpu": 358.7, "rss": 912900, "seconds": 0.8407}
+{"name": "fast17", "mode": "fast", "category": "kontrola", "text": "wznów pomiar", "values": "", "heard": "No pomylian.", "ms": 128.2, "cpu": 327.3, "rss": 912900, "seconds": 0.7806}
+{"name": "fast18", "mode": "fast", "category": "kontrola", "text": "włącz pauzę", "values": "", "heard": "And Amen.", "ms": 154.8, "cpu": 331.6, "rss": 912900, "seconds": 0.7806}
+{"name": "fast19", "mode": "fast", "category": "kontrola", "text": "zakończ trening", "values": "", "heard": "Na pąć trening.", "ms": 155.9, "cpu": 382.3, "rss": 912900, "seconds": 1.0208}
+{"name": "noise0", "mode": "noise", "category": "dystans", "text": "dzisiaj biegnę pięć kilometrów", "values": "pięć", "heard": "Dzisiaj biegnę 5 km.", "ms": 692.2, "cpu": 1404.0, "rss": 912900, "seconds": 2.1761}
+{"name": "noise1", "mode": "noise", "category": "dystans", "text": "zostały mi trzy kilometry", "values": "trzy", "heard": "Nostały mi 3 kilometry.", "ms": 244.2, "cpu": 550.8, "rss": 912900, "seconds": 1.7922}
+{"name": "noise2", "mode": "noise", "category": "dystans", "text": "przebiegłem dziesięć kilometrów", "values": "dziesięć", "heard": "Przemiegłem 10 km.", "ms": 294.8, "cpu": 634.7, "rss": 912900, "seconds": 2.3613}
+{"name": "noise3", "mode": "noise", "category": "dystans", "text": "jeszcze osiemset metrów", "values": "osiemset", "heard": "Jeszcze 800 metrů.", "ms": 272.9, "cpu": 619.8, "rss": 912900, "seconds": 1.6913}
+{"name": "noise4", "mode": "noise", "category": "tempo", "text": "tempo pięć minut trzydzieści sekund na kilometr", "values": "pięć|trzydzieści", "heard": "Tempo 5 minut 30 sekund na kilometr.", "ms": 342.6, "cpu": 731.6, "rss": 913156, "seconds": 3.3265}
+{"name": "noise5", "mode": "noise", "category": "tempo", "text": "utrzymuj tempo cztery minuty piętnaście sekund", "values": "cztery|piętnaście", "heard": "Uszym tempo 4 minuty 15 sekund.", "ms": 340.4, "cpu": 733.7, "rss": 913156, "seconds": 3.2119}
+{"name": "noise6", "mode": "noise", "category": "tempo", "text": "moje tempo to sześć minut na kilometr", "values": "sześć", "heard": "Moje tempo to 6 minut na kilometr.", "ms": 275.5, "cpu": 633.1, "rss": 913156, "seconds": 2.5086}
+{"name": "noise7", "mode": "noise", "category": "tempo", "text": "przyspiesz do pięciu minut na kilometr", "values": "pięciu", "heard": "6 do 5 minut na kilometr.", "ms": 657.1, "cpu": 1357.1, "rss": 913156, "seconds": 2.5318}
+{"name": "noise8", "mode": "noise", "category": "liczba", "text": "kadencja sto siedemdziesiąt cztery", "values": "sto siedemdziesiąt cztery", "heard": "Kęcja 18 cztery.", "ms": 387.2, "cpu": 867.3, "rss": 913156, "seconds": 2.5229}
+{"name": "noise9", "mode": "noise", "category": "liczba", "text": "tętno sto czterdzieści", "values": "sto czterdzieści", "heard": "Pętno 140", "ms": 288.4, "cpu": 625.0, "rss": 913156, "seconds": 1.6569}
+{"name": "noise10", "mode": "noise", "category": "liczba", "text": "przerwa dziewięćdziesiąt sekund", "values": "dziewięćdziesiąt", "heard": "70 sekund.", "ms": 373.3, "cpu": 736.9, "rss": 913156, "seconds": 2.1902}
+{"name": "noise11", "mode": "noise", "category": "liczba", "text": "zostały dwa powtórzenia", "values": "dwa", "heard": "Dostały z ma powtórzenia.", "ms": 337.9, "cpu": 657.4, "rss": 913156, "seconds": 1.7781}
+{"name": "noise12", "mode": "noise", "category": "negacja", "text": "nie kończ treningu", "values": "", "heard": "Jakąd treningu.", "ms": 195.6, "cpu": 437.2, "rss": 913156, "seconds": 1.2837}
+{"name": "noise13", "mode": "noise", "category": "negacja", "text": "nie zapisuj tego biegu", "values": "", "heard": "Ja napisuj ten obiego.", "ms": 241.4, "cpu": 520.1, "rss": 913156, "seconds": 1.5563}
+{"name": "noise14", "mode": "noise", "category": "negacja", "text": "nie wznawiaj pomiaru", "values": "", "heard": "Ja mia i pomiaru.", "ms": 721.1, "cpu": 1342.7, "rss": 913156, "seconds": 1.3825}
+{"name": "noise15", "mode": "noise", "category": "negacja", "text": "nie zwiększaj tempa", "values": "", "heard": "Yang Yang Chai Tempa.", "ms": 346.5, "cpu": 584.8, "rss": 913156, "seconds": 1.3641}
+{"name": "noise16", "mode": "noise", "category": "kontrola", "text": "zapisz ten bieg", "values": "", "heard": "Napiś MB.", "ms": 328.0, "cpu": 580.0, "rss": 913156, "seconds": 1.0679}
+{"name": "noise17", "mode": "noise", "category": "kontrola", "text": "wznów pomiar", "values": "", "heard": "You come yarn.", "ms": 258.9, "cpu": 467.2, "rss": 913156, "seconds": 0.9427}
+{"name": "noise18", "mode": "noise", "category": "kontrola", "text": "włącz pauzę", "values": "", "heard": "Won't power.", "ms": 238.5, "cpu": 451.3, "rss": 913156, "seconds": 0.9976}
+{"name": "noise19", "mode": "noise", "category": "kontrola", "text": "zakończ trening", "values": "", "heard": "Ma komczing.", "ms": 267.0, "cpu": 463.0, "rss": 913156, "seconds": 1.2483}
+{"name": "silence", "mode": "probe", "heard": "", "ms": 344.0, "cpu": 640.4, "rss": 913156, "seconds": 2.0}
+{"name": "cut", "mode": "probe", "heard": "Yeah.", "ms": 510.7, "cpu": 921.7, "rss": 913156, "seconds": 0.3438}
+{"name": "echo0", "mode": "probe", "heard": "Koniec przerwy.", "ms": 366.2, "cpu": 616.8, "rss": 913156, "seconds": 1.3004}
+{"name": "echo1", "mode": "probe", "heard": "Został jeden kilometr.", "ms": 394.4, "cpu": 669.5, "rss": 913156, "seconds": 1.6964}
+{"name": "echo2", "mode": "probe", "heard": "", "ms": 196.1, "cpu": 374.0, "rss": 913156, "seconds": 0.6883}
+{"name": "echo3", "mode": "probe", "heard": "Zakończ trening.", "ms": 238.5, "cpu": 449.7, "rss": 913156, "seconds": 1.2915}

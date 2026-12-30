@@ -1,0 +1,3 @@
+{"model": "ks", "offline": true, "init": 2.799, "bytes": 671607391}
+{"name": "zonos0", "mode": "probe", "heard": "Koniec przerwy.", "ms": 256.3, "cpu": 490.0, "rss": 849580, "seconds": 1.5334}
+{"name": "zonos1", "mode": "probe", "heard": "Został jeden kilometr.", "ms": 345.1, "cpu": 630.0, "rss": 852908, "seconds": 1.8667}

@@ -1,0 +1,63 @@
+{
+  "vosk": {
+    "url": "https://alphacephei.com/vosk/models/",
+    "files": {
+      "vosk-model-small-pl-0.22.zip": "c4cd16498ea544f446f9e9a55cbd602b71cfe5a2b6f2b0834d81e1b6fce15f0d"
+    }
+  },
+  "ks": {
+    "url": "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/1b9656b62082e659d631466eedad15e7fa75b2e0/",
+    "files": {
+      "decoder.int8.onnx": "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5",
+      "encoder.int8.onnx": "75746d7d8c3c386eb12e4a853f97bc821c577f2635aba078777ed3466c5dfd2f",
+      "joiner.int8.onnx": "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98",
+      "tokens.txt": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"
+    }
+  },
+  "co": {
+    "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano/resolve/d99838e261282b5198596c33d7a106ca66230ff0/",
+    "files": {
+      "alignment_tokenizer/tokenizer.json": "f8cc0473d6eddf38289a2084c3a12bbf211911ff95819fe5f3ee43c113bb1587",
+      "alignment_tokenizer/tokenizer_config.json": "0c661b8af99274bf302673793b8e85ae90050d330a8be42cf121f61c64c75f68",
+      "chat_template.jinja": "54a355aeca36937a3152140f93316847497717c68bdcbd534ec0db154812746c",
+      "config.json": "257e3681520efc671c34dc065cb04efdb93cb0688ace7654ea2662e5ee506d95",
+      "generation_config.json": "66f1c7bee7c16a0ec29b660a9c178693aa3aebc527b5b49491eae5485f947bf4",
+      "model.safetensors": "4b59b6cec716eb988ac7e2e519293d42c5ddd6c615f58914849508f6d2bedc14",
+      "processor_config.json": "c6b8badb39b4621af0348edf9c2fca088ff178d8b6e664933c5023ced493b773",
+      "special_tokens_map.json": "d385b32b139031cd70ae6d5010b6ad47803e4e5e672418a8e2a10353eddb09bf",
+      "tokenizer.json": "e1d0e811976d86979b8d4320d26b52c626b45588b1d9bb39846613bdb054fee5",
+      "tokenizer_config.json": "9acb489676f6933e83f121cb0974d1f055b283dca5b7bf7c99cc647c7942abc3"
+    }
+  },
+  "para": {
+    "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/resolve/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/",
+    "files": {
+      "config.json": "e747b85e1bdfd300c8b8ac63bac8dd5221f8fe9bc275b48d06c735fcd6971b6e",
+      "generation_config.json": "b141de6ec6d7f982ece13f98f604e3fe1807ea9c0e839185d0ab7064604209d0",
+      "model.safetensors": "3a2026366188c8c68598edbbff92f8d11590a08e0ae2e6775544e7b07d6a5e11",
+      "processor_config.json": "8346a93a3b987fa1dec57a78f045cd0817d21786589a5a096b41a57a446fd1d7",
+      "tokenizer.json": "bd321b096832a3f270bd3b2a88823957920f1a5c5ada71114a26ea729d0cbe91",
+      "tokenizer_config.json": "0b2fe0037599ee335f0b972fa682bf0ece74e4ccfec755cb7daa3405d3d3e874"
+    }
+  },
+  "zo": {
+    "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/8843977b1f3340c2bd8d7082692809ad5189e33c/",
+    "files": {
+      "chat_template.jinja": "6c6cd8d7a575d6600aea31d1d2be377ab84058d5dcfffdd941855829c43de355",
+      "config.json": "152068be57868be3041889b61ea4aa55d817e4af5e9c3402d4e5d444201545dd",
+      "generation_config.json": "ac61ea4cc500ee98c4cba451b2ad0d777e1879f1321280cd777d5550ccd4ff32",
+      "model.safetensors": "149a275b669afa21b776595f3c47e39f75a17f676bd637254878637756ed7ead",
+      "processor_config.json": "8b5df82deca86d6bacb8b7c77493a52411606190fdd1c754ce3149155eea1361",
+      "tokenizer.json": "975ed247fd651d5fe70a2ce8e75ab7e20eebe14fcbd706913c96100771a9fad5",
+      "tokenizer_config.json": "a59453e572e3a7ca86fdac1b85430c38e259bbb59180ef92968cd68d33df75bf"
+    }
+  },
+  "zac": {
+    "url": "https://huggingface.co/Zyphra/ZAC-1/resolve/3acf2d66a636d03881d23115ddf05c20b02ae2d8/",
+    "files": {
+      "config.json": "6ed7986a88c6bcf737af5b05adfc05745782b2bdd8882a08a5981ec3c51deee2",
+      "preprocessor_config.json": "55b2121e32fb76c51160a75d47fcd0278acfd99f9c0e8eb498e361c04a73a731",
+      "zac-1-decoder-keep2_plain.safetensors": "851ee0748dbcbf0b257944d8380c5c412418fea1628c8b2e142ae600c3c7ef40"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; media-src blob:">
+<title>Odsłuch PL • laboratorium</title>
+<style>
+body{max-width:36em;margin:10vh auto;padding:1.4rem;background:#122231;color:#f7f4ed;font:18px/1.5 system-ui}
+small{color:#ffc171}button{padding:.8rem;margin:.25rem 0;background:#ffe3b7;border:0;border-radius:.35rem;font:inherit;cursor:pointer}
+#stop{background:#e3eefa}output{color:#a7ead1;display:block;margin:1.2rem 0}
+</style>
+<small>BIEGAMY / LABORATORIUM GŁOSU</small>
+<h1>Gotowe komunikaty PL</h1>
+<p>Dwa syntetyczne nagrania ZONOS3-Mini. Odsłuch nie uruchamia mikrofonu. Pierwsze odtworzenie pobiera WAV z lokalnego serwera.</p>
+<button id="pause">Koniec przerwy</button>
+<button id="distance">Został jeden kilometr</button>
+<button id="stop">Przerwij</button>
+<output aria-live="polite">Wybierz komunikat.</output>
+<script type="module" src="demo.mjs"></script>
+</html>
