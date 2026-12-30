@@ -40,13 +40,31 @@ Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekw
 
 | Kto | Zakres | Wynik na `9ed3b0cb` | Dowód | Co zostaje otwarte |
 |---|---|---|---|---|
-| Wicedyrektor, RC XVIII | XVII-01 do XVII-05 | **PASS, 23 z 23.** Zero pominiętych, zero powtórek | wiadomość z 30.12, 19:37. Raport, tester i dowody zapowiedziane w załączniku, plik do integratora nie dotarł | rozpoznawanie objawów bez słów kluczowych (WIE-19) poza tym wynikiem |
+| Wicedyrektor, RC XVIII | XVII-01 do XVII-05 | **PASS, 23 z 23.** Zero pominiętych, zero powtórek | paczka `RC18-145.zip`, SHA-256 `f715c23a7e9987675737f99d31a931c6844e2daa3adb9cb2afb000d56a2fabfb`: raport, tester, `slad.jsonl`, `node.log`, `status.json` z tym samym numerem i rejestrem `e97de19d`. Sumy plików i komplet 23 różnych prób sprawdzone, prób nie powtarzano | rozpoznawanie objawów bez słów kluczowych (WIE-19) poza tym wynikiem |
 | Astra Cloud III, Never Lose a Run II | synchronizacja, FIT, PWA | **CZĘŚCIOWY.** Synchronizacja 23 PASS, 1 FAIL. FIT 13 PASS, 2 do oceny. 18 prób przeszło z FAIL do PASS, żadna odwrotnie. PWA 1.4.4, 1.4.5, 1.4.4 na dwóch profilach: 4 z 4 przejść | `7ece4d95`, `check145/AFTER.md` | S14 i S13 (INT-03), F07 i F12 (FIT-01), INT-08, FIT-03 |
 | Janusz | werdykt całości | nie otrzymano | | blokuje dopuszczenie |
 | Astra Cloud I, Astra Cloud II, Cloud II, Cloud III | jak w instrukcji | nie otrzymano wyników na tym numerze | | |
 | Astra Lokalna | Centrum, Windows, telefon, dźwięk | nie otrzymano | | |
 
 **Otwarte kwalifikacje:** rozpoznawanie objawów bez słów kluczowych (WIE-19) i niezależny werdykt Janusza. Wynik 23 z 23 nie zamyka żadnej z nich.
+
+Granice wyniku Wicedyrektora, jego słowami w skrócie: serwer testowy, syntetyczny zegar, restart w tym samym procesie Node, dwie sesje jako dwa logowania. Bez ekranu, urządzeń, FIT, synchronizacji i modelu. Nie rozstrzyga o bezpieczeństwie medycznym ani o Becie.
+
+### Czego dowiedzieliśmy się z pełnych tekstów RC XIV, XV i XVII
+
+Do 30.12 znałem te raporty tylko z omówienia. Numery XV-02 do XV-05 nadałem sam i **nie są to numery Wicedyrektora**. Jego ustalenia mają teraz w rejestrze przedrostek RC15. Cztery z nich są nadal otwarte, choć tabela mogła sugerować inaczej.
+
+| Numer Wicedyrektora | Stan na `9ed3b0cb` |
+|---|---|
+| XIV-01, XIV-02, XIV-03 | poprawione w 1.4.3, bez niezależnego odbioru |
+| XV-01, osoba ginie między stronami listy | na 1.4.4 potwierdzone przez Wicedyrektora: 50 z 50 różnych osób. W 1.4.5 zmieniłem nośnik kolejności, więc wymaga ponownego odbioru |
+| XV-02, 5 z 8 km jako „wykonane” | otwarte: RC15-02 |
+| XV-03, spóźniony wpis omija filtr | otwarte: RC15-03 |
+| XV-04, która data decyduje o zgodzie | otwarte, decyzja: RC15-04 |
+| XV-05, plan w dniu niedostępności | otwarte: RC15-05 |
+| XVII-01 do XVII-05 | odebrane, RC XVIII |
+
+Pozostałe wnioski RC XIV, na przykład filtr bólu, odznaka zmian z 48 godzin i porównanie kilku osób, to propozycje funkcji, a nie usterki. Czekają na decyzję po odbiorze 1.4.5.
 
 ### Co się zmieniło wobec 1.4.4
 
@@ -106,6 +124,6 @@ Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w ze
 ## Brakujące dostawy
 
 - Werdykt Janusza dla 1.4.5.
+- Wyniki Astry Cloud I, Astry Cloud II, Klaudiusza Cloud II i Klaudiusza Cloud III na numerze 1.4.5.
 - Wynik Astry Lokalnej: Centrum, Windows, telefony.
-- Pełne RC XV, RC XVII i RC14-Coach oraz raport, tester i dowody RC XVIII: Dyrektor przekazał je w załączniku 30.12, 19:37, ale plik nie dotarł do integratora. Do ponownego przesłania.
 - Fizyczne próby Native Run, baza 3 i 4.
