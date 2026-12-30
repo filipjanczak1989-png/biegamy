@@ -12,7 +12,14 @@ const WZ='wizyty.test.mjs',MG='genesis-most.test.mjs'
 const MD='ulica.test.mjs',UO='ulica-odejscie.test.mjs',OK='czeslaw-okresy.test.mjs',HP='heritage-publikacja.test.mjs',TD='trasa.test.mjs',ZL='zywe.test.mjs'
 const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const BT='convergence-bieg-z-telefonu.test.mjs'
+const LR='liczniki-rozmow.test.mjs'
 const lista=[
+  // Nieprzeczytana wiadomość nie znika z licznika i nikt nie potwierdza tego, czego nie widział.
+  ["../klub.mjs","        return {nowe:noweW(k.org,konto,autor,druga,watek),","        return {nowe:stronaSkrzynki(k.org,konto,autor,druga,watek).filter(x=>x.autor===druga&&!x.odczyt).length,",LR],
+  ["../klub.mjs","nowe:noweW(org,konto,autor,druga,watek)}","nowe:wiadomosci().filter(w=>w.nowa).length}",LR],
+  ["../klub.mjs","if(w.nowa&&w.nr<q.nr)","if(w.nowa)",LR],
+  ["../klub.mjs","        for(const w of strona)if(w.nowa&&w.nr<q.nr)dodaj('czytam-'+w.nr,w.nr,w.dzien)\n","",LR],
+  ["../klub.mjs","druga,watek,strona[29].nr)}:{})}","druga,watek)}:{})}",LR],
   // Biegi z telefonu: dokładnie raz, właściwa osoba, wycofane nie wraca.
   ["bieg-z-telefonu.mjs", "z&&z.wygasa>zegar()&&", "z&&",BT],
   ["bieg-z-telefonu.mjs", "sql.kod.get(skrot(", "sql.kod.get((",BT],
@@ -352,7 +359,7 @@ const lista=[
   ["../bramka-fit.mjs","        if(poprawiony(wersje))return wynik('poprawka człowieka')\n","",I],
   ["../bramka-fit.mjs","&&decyzja.dziennik===m.wersja,409)",",409)",I],
   ["../bramka-fit.mjs","['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)","w.dostawca==='telefon'",I],
-  ["../plan-importu.mjs","w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy','telefon','gpx'].includes(w.dostawca)","w.wersja",I],
+  ["../plan-importu.mjs","w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy','telefon'].includes(w.dostawca)","w.wersja",I],
   ["tozsamosc.mjs","        try{return fn(id)}finally{zamknij(id)}\n","        return fn(id)\n",I],
   ["tozsamosc.mjs","{odswiez();return rola(konto,org,'zawodnik')}","true",I],
   ["../serwer.mjs","    if(zegarek&&req.method==='POST'&&req.url==='/v1/zegarek'){","    if(false){",I],
@@ -573,8 +580,8 @@ const lista=[
   ["../hosting/nadzor.mjs","s.monitoring=zZewnatrz.length===5&&teraz-zZewnatrz[0]<H","s.monitoring=zZewnatrz.length===5",H],
   ["../hosting/nadzor.mjs","if(skad&&!/^(127\\.|::1$)/.test(skad)&&","if(skad&&",H],
   // Dawny bieg zalicza plan tak samo jak bieg z zegarka.
-  ["../plan-importu.mjs","!['intervals','biegamy','telefon','gpx'].includes(w.dostawca)","w.dostawca!=='biegamy'",'rc3-tydzien.test.mjs'],
-  ["../plan-importu.mjs","!['intervals','biegamy','telefon','gpx'].includes(w.dostawca)","w.dostawca!=='intervals'",$],
+  ["../plan-importu.mjs","!['intervals','biegamy','telefon'].includes(w.dostawca)","w.dostawca!=='biegamy'",'rc3-tydzien.test.mjs'],
+  ["../plan-importu.mjs","!['intervals','biegamy','telefon'].includes(w.dostawca)","w.dostawca!=='intervals'",$],
   // Tydzień trenera i ręczny bieg z RA3-tydzien w złożeniu.
   ["../serwer.mjs","        if(!tozsamosc)return res.writeHead(403).end('{}')\n        if(skan&&q?.zrodlo==='ocr')","        if(skan&&q?.zrodlo==='ocr')",M],
   ["../serwer.mjs","||Object.keys(q).sort().join()!=='cel,kalendarz')",")",M],

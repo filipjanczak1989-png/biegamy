@@ -865,7 +865,7 @@ const sekcje={
     const dwie=n=>String(n).padStart(2,'0'),zegar=t=>t>=3600?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):Math.floor(t/60)+':'+dwie(t%60)
     const dzienPl=d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',...(d.slice(0,4)===String(new Date().getFullYear())?{}:{year:'numeric'}),timeZone:'UTC'})
     // Czas w ruchu, jak w BiegaMy.run. Garmin wymaga podpisu z modelem przy swoich danych.
-    const opis=w=>[dzienPl(w.dzien),w.rodzaj,w.metry===0?'':km(w),w.ruch||w.czas?zegar(w.ruch??w.czas):'',w.urzadzenie].filter(Boolean).join(' · ')
+    const opis=w=>[dzienPl(w.dzien),w.rodzaj,w.metry===0?'':km(w),w.ruch||w.czas?zegar(w.ruch||w.czas):'',w.urzadzenie].filter(Boolean).join(' · ')
     el(s,'h2','Zegarek')
     if(!z.wlaczone){el(s,'p','Połączenie z zegarkiem nie jest jeszcze włączone.');return}
     if(pol?.stan!=='czynne'){
@@ -923,7 +923,7 @@ const sekcje={
     el(s,'h2','Telefon do biegania')
     if(!z.wlaczone){el(s,'p','Wysyłanie biegów z aplikacji pomiaru nie jest jeszcze włączone.');return}
     const km=w=>(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km',dwie=n=>String(n).padStart(2,'0'),zegar=t=>t>=3600?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):Math.floor(t/60)+':'+dwie(t%60)
-    const opis=w=>[kiedy(w.utc),w.rodzaj,km(w),zegar(w.ruch??w.czas)].join(' · ')+(w.szacowaneM?', w tym '+w.szacowaneM+' m oszacowane bez sygnału':'')+(w.jakosc==='pełna'?'':'. Jakość pomiaru: '+w.jakosc)
+    const opis=w=>[kiedy(w.utc),w.rodzaj,km(w),zegar(w.ruch||w.czas)].join(' · ')+(w.szacowaneM?', w tym '+w.szacowaneM+' m oszacowane bez sygnału':'')+(w.jakosc==='pełna'?'':'. Jakość pomiaru: '+w.jakosc)
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
