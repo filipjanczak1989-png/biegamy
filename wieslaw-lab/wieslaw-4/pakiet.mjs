@@ -21,7 +21,7 @@ for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs'
   '../one-button-3/rozmowa.html','../one-button-3/rozmowa3.mjs','../one-button-3/widok3.css','../one-button-3/pamiec.html','../one-button-3/pamiec.mjs','../one-button-3/Start.cmd','../one-button-3/Haiku.ps1','../one-button-3/Egzamin.ps1',
   '../one-button-3/README.md','../one-button-3/INSTRUKCJE.md','../one-button-3/WIESLAW-DNA.md','../one-button-3/KONTRAKT-INTEGRACJI.md','../one-button-3/PRZED-PO.md','../one-button-3/proba-przegladarka.mjs',
   '../dusza/dusza.test.mjs','../dusza/ekonomia.test.mjs','../sports-brain/most.test.mjs',
-  '../regresja-rc/rc22-test.mjs','../regresja-rc/rc22-http.mjs','../regresja-rc/rc22-styl.mjs','../regresja-rc/rc21-pamiec.mjs','../regresja-rc/rc23-http.mjs','../regresja-rc/dlugie-rozmowy.test.mjs',
+  '../regresja-rc/rc22-test.mjs','../regresja-rc/rc22-http.mjs','../regresja-rc/rc22-styl.mjs','../regresja-rc/rc21-pamiec.mjs','../regresja-rc/rc23.mjs','../regresja-rc/rc23/http.mjs','../regresja-rc/rc23/probe.mjs','../.gitattributes','../regresja-rc/dlugie-rozmowy.test.mjs',
   '../one-button/rozmowa.html','../one-button/rozmowa.mjs','../one-button/widok.css','../one-button/sterownik.mjs','../one-button/lacze.mjs','../one-button/lacze.test.mjs','../one-button/ucho-chrome.mjs','../one-button/usta-chrome.mjs','../one-button/atrapy.mjs','../one-button/proba.mjs',
   '../one-button/Start.cmd','../one-button/Haiku.ps1','../one-button/README.md','../one-button/INSTRUKCJE.md','../one-button/sterownik.test.mjs','../one-button/czytnik.test.mjs',
   '../zamrozone-1.4.5/ZRODLO.json','../zamrozone-1.4.5/zamrozone.test.mjs',
