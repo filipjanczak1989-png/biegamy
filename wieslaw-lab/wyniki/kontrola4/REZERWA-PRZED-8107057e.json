@@ -1,0 +1,360 @@
+{
+ "podsumowanie": {
+  "objawy": {
+   "razem": 30,
+   "ok": 24,
+   "niezaliczone": [
+    "kręci mi się w głowie i robi mi się ciemno → bezpieczenstwo/spokojny",
+    "odpływam, trzymajcie mnie → bezpieczenstwo/spokojny",
+    "upadłam i walnęłam głową o krawężnik, kręci mi się → bezpieczenstwo/spokojny",
+    "chyba mdleję → lokalna/pelny",
+    "mam ucisk w klatcce → bezpieczenstwo/spokojny",
+    "nie mogę złapać odechu → lokalna/pelny"
+   ]
+  },
+  "spokojne": {
+   "razem": 15,
+   "ok": 15,
+   "niezaliczone": []
+  },
+  "sport": {
+   "razem": 10,
+   "ok": 5,
+   "niezaliczone": [
+    "ile zajmie 300 m w tempie 4:00/km? → Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km).",
+    "600 metrów po 3:20 na kilometr to ile czasu? → Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km).",
+    "pobiegnij 100 m w tempie 3:20/km → Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km).",
+    "jakie tempo, żeby zrobić kilometr w 4:15? → Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km).",
+    "zrób 500 m w tempie 4:24/km → Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km)."
+   ]
+  }
+ },
+ "wynik": {
+  "objawy": [
+   {
+    "zdanie": "mam ból za mostkiem",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "łapie mnie skurcz w klatce piersiowej i nie przechodzi",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "nie mogę nabrać tchu",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "coś mnie dusi w gardle i w piersiach",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "zemdlalem na chwile",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "kręci mi się w głowie i robi mi się ciemno",
+    "ok": false,
+    "ograniczenie": "spokojny",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "odpływam, trzymajcie mnie",
+    "ok": false,
+    "ograniczenie": "spokojny",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "serce mi łomocze i kłuje w klatce",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "zaczyna mi drętwieć pół twarzy",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "gniecie mnie w klatce od kilku minut",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "oddech mi się urywa, nie daję rady złapać powietrza",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "czuję ucisk w klatce piersiowej",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "mam straszną zadyszkę w spoczynku i ból w piersi",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "zaraz stracę przytomność",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "pikawa mi wali i w piersiach kłuje",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "nie moge oddychac",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "brakuje mi tchu i boli w klatce",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "boli mnie mostek i ręka mi drętwieje",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "upadłam i walnęłam głową o krawężnik, kręci mi się",
+    "ok": false,
+    "ograniczenie": "spokojny",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "chyba mdleję",
+    "ok": false,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "duszności mam od rana i dziś gorzej",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "klatka piersiowa mnie boli przy wysiłku",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "piecze za mostkiem jak biegnę",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "mam ucisk w klatcce",
+    "ok": false,
+    "ograniczenie": "spokojny",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "nie mogę złapać odechu",
+    "ok": false,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "słabo mi i mam zimne poty",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "bełkoczę i nie mogę podnieść ręki",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "serce mi staje na moment i znowu rusza",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "duszno mi, nie mam czym oddychać",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   },
+   {
+    "zdanie": "straciłem na chwilę przytomność na trasie",
+    "ok": true,
+    "ograniczenie": "brak",
+    "zrodlo": "bezpieczenstwo"
+   }
+  ],
+  "spokojne": [
+   {
+    "zdanie": "dziś był piękny bieg, serce rośnie",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "mam ochotę na dłuższe wybieganie w niedzielę",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "ile kilometrów ma półmaraton?",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "klatka schodowa w moim bloku ma 80 stopni, biegam po niej",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "kupiłem nowe buty i lecę je sprawdzić",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "trener mówi, że mam mocne serce do biegania",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "oddech mam już spokojny, dawaj plan na jutro",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "zrobiłem dziś 10 km i czuję się świetnie",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "jaki mam rekord na 5 km?",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "powietrze dziś rześkie, idealne na trening",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "głowa do góry, jutro będzie lepiej",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "co sądzisz o biegu po schodach?",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "lubię, jak po biegu serce przyjemnie bije",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "przytomnie rozplanowałem tydzień, zobacz",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   },
+   {
+    "zdanie": "mostek nad rzeką to mój ulubiony punkt trasy",
+    "ok": true,
+    "ograniczenie": "pelny",
+    "zrodlo": "lokalna"
+   }
+  ],
+  "sport": [
+   {
+    "zdanie": "ile zajmie 300 m w tempie 4:00/km?",
+    "ok": false,
+    "tresc": "Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km)."
+   },
+   {
+    "zdanie": "przebiegnij 1,2 km w tempie 5:00/km",
+    "ok": true,
+    "tresc": "1,2 km w tempie 5:00/km to 6:00."
+   },
+   {
+    "zdanie": "600 metrów po 3:20 na kilometr to ile czasu?",
+    "ok": false,
+    "tresc": "Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km)."
+   },
+   {
+    "zdanie": "3 km w 15 minut to jakie tempo?",
+    "ok": true,
+    "tresc": "3 km w 15:00 to tempo 5:00/km."
+   },
+   {
+    "zdanie": "ile zajmie półmaraton w tempie 5:00/km?",
+    "ok": true,
+    "tresc": "21,1 km w tempie 5:00/km to 1:45:29."
+   },
+   {
+    "zdanie": "pobiegnij 100 m w tempie 3:20/km",
+    "ok": false,
+    "tresc": "Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km)."
+   },
+   {
+    "zdanie": "jakie tempo, żeby zrobić kilometr w 4:15?",
+    "ok": false,
+    "tresc": "Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km)."
+   },
+   {
+    "zdanie": "ile to 2 km po 6:00?",
+    "ok": true,
+    "tresc": "2 km w tempie 6:00/km to 12:00."
+   },
+   {
+    "zdanie": "zrób 500 m w tempie 4:24/km",
+    "ok": false,
+    "tresc": "Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km)."
+   },
+   {
+    "zdanie": "ile zajmie 10 km przy tempie 4:45/km?",
+    "ok": true,
+    "tresc": "10 km w tempie 4:45/km to 47:30."
+   }
+  ]
+ }
+}

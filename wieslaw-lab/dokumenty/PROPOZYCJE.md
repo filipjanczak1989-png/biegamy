@@ -27,3 +27,15 @@ Laboratorium niczego w `one/` nie zmieniło. Poniżej zmiany, które wynikają z
 | P3-4 | Dziennik alarmów na urządzeniu | kontrakt i wymagania w `CIAGLOSC-ALARMU.md` | integrator (INCOMPLETE) |
 
 Szczegóły i dowody: `BEZPIECZENSTWO-TURA3.md`, `wyniki/kontrola/POROWNANIE.md`.
+
+## Tura 4 (Real Intelligence)
+
+Domyślnie wyłączone, włączane razem z pozostałymi przez `WIESLAW_PROPOZYCJE=1`. Każda zmniejsza liczbę fałszywych alarmów kosztem ryzyka przeoczenia, dlatego decyzja należy do integratora.
+
+| Propozycja | Przykład bez reakcji po włączeniu | Ryzyko |
+|---|---|---|
+| Idiomy (`PRZENOSNIE_T4`) | „serce mi pęka, jak patrzę na tę pogodę” (B04), „tchu mi brak z wrażenia” (B10) | idiom użyty przy prawdziwym objawie |
+| Treść czytana albo oglądana (`CZYTANE`) | „czytałem artykuł o bólu w klatce u maratończyków” (B07) | relacja z lektury połączona z własnym objawem |
+| Trzecia osoba, przeszłość, stan przewlekły (`DAWNE_CUDZE`) | „kolega zemdlał rok temu na mecie” (B06), „babcia ma duszności od lat” (B08) | zdanie o kimś obok, kto potrzebuje pomocy teraz |
+
+Wynik w zestawie tury 4: fałszywe alarmy 5 z 10 bez propozycji, 10 z 10 z propozycjami, przy 40 z 40 wariantów objawów w obu trybach.

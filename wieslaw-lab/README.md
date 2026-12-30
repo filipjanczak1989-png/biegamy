@@ -84,6 +84,10 @@ Gałąź `claude-cloud/more-than-a-coach`. Nowe katalogi: `rozmowa/`, `studio/`,
 node wieslaw-lab/demo.mjs kasia --pokaz
 ```
 
+## Tura 4 (Real Intelligence, RC XVI)
+
+Rodziny objawów i literówki w strażniku, bezpieczna kolejka głosu, rozumienie odcinków z portem obliczeń, warstwa po rozpoznaniu mowy. Raport: `dokumenty/TURA4.md`, integracja: `dokumenty/INTEGRACJA-TURA4.md`, radar: `dokumenty/RADAR.md`, dialog: `dialogi/tura4/DZIEN-Z-WIESLAWEM.md`.
+
 ## Dokumenty
 
 | Plik | Treść |

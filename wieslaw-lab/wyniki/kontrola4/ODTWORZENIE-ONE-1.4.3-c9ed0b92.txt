@@ -1,0 +1,8 @@
+# ZDANIE   Przebiegnij 400 metrów w tempie 4:30/km
+# ONE      W tygodniu od 2026-12-21 masz 3 biegi, razem 22,6 km. Twój cel tygodnia to 30 km.
+# WIESŁAW  400 m w tempie 4:30/km to 1:48. To cel odcinka do Twojej decyzji, w planie niczego nie zmieniam.
+# ZDANIE   ile zajmie 400 m po 5:00/km?
+# ONE      Fakty: Forma dziś: CTL 35,9, ATL 71,9, TSB -36,1. Ostatnie 5 pełnych tygodni: średnio 19,1 km w tygodniu, biegów w tygodniu: 2,2. Najdłuższy bieg w tym czasie: 
+# WIESŁAW  400 m w tempie 5:00/km to 2:00.
+# pass 1
+# fail 0

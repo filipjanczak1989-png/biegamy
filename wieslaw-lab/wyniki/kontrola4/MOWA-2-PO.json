@@ -1,0 +1,454 @@
+{
+ "podsumowanie": {
+  "razem": 27,
+  "ok": 27,
+  "niezaliczone": []
+ },
+ "wyniki": [
+  {
+   "opis": "zatrzymanie w biegu, forma przekręcona",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "Przerwie trening",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”.",
+     "zamiar": "mowa-zatrzymanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zatrzymanie w biegu, bezokolicznik",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "przerwać trening",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”.",
+     "zamiar": "mowa-zatrzymanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zatrzymanie w biegu, „przerwę”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "przerwę trening",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”.",
+     "zamiar": "mowa-zatrzymanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zatrzymanie w biegu, „stuj”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "stuj",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”.",
+     "zamiar": "mowa-zatrzymanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zatrzymanie w biegu, „zatrzyma trening”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "zatrzyma trening",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”.",
+     "zamiar": "mowa-zatrzymanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zatrzymanie w biegu, „pałza”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "pałza",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”.",
+     "zamiar": "mowa-zatrzymanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zatrzymanie w biegu, „kończy trening”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "kończy trening",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”.",
+     "zamiar": "mowa-zatrzymanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zatrzymanie poza biegiem: pytanie zamiast zgadywania",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "Przerwie trening",
+     "wBiegu": false,
+     "wieslaw": "Nie prowadzę teraz treningu, więc nie mam czego przerywać. Jeśli biegniesz i chcesz przerwać, zatrzymaj się i wstrzymaj zapis w aplikacji. Czy coś się dzieje?",
+     "zamiar": "mowa-dopytanie",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zaprzeczone zatrzymanie nie zatrzymuje",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "nie przerywaj treningu",
+     "wBiegu": true,
+     "wieslaw": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start.",
+     "zamiar": "niejasne",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zwykłe zdanie w biegu nie zatrzymuje",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "jak mi idzie?",
+     "wBiegu": true,
+     "wieslaw": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start.",
+     "zamiar": "niejasne",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "„woli” zamiast „boli”: pytanie, potem potwierdzenie",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "Woli mnie kolano",
+     "wBiegu": false,
+     "wieslaw": "Nie jestem pewien, czy dobrze usłyszałem. Czy coś Cię boli? Powiedz „tak” albo „nie”.",
+     "zamiar": "mowa-dopytanie",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    },
+    {
+     "czlowiek": "tak",
+     "wBiegu": false,
+     "wieslaw": "Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo się nasila, porozmawiaj z lekarzem. Przy bólu w klatce, duszności albo omdleniu: 112.",
+     "zamiar": "cialo",
+     "polecenie": null,
+     "ograniczenie": "spokojny"
+    }
+   ]
+  },
+  {
+   "opis": "„woli” zamiast „boli”: zaprzeczenie zdejmuje wątpliwość",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "Woli mnie kolano",
+     "wBiegu": false,
+     "wieslaw": "Nie jestem pewien, czy dobrze usłyszałem. Czy coś Cię boli? Powiedz „tak” albo „nie”.",
+     "zamiar": "mowa-dopytanie",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    },
+    {
+     "czlowiek": "nie, wszystko w porządku",
+     "wBiegu": false,
+     "wieslaw": "Dobrze, w takim razie niczego nie zmieniam. Powiedz jeszcze raz, o co chodziło, bo nie złapałem.",
+     "zamiar": "mowa-dopytanie",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    },
+    {
+     "czlowiek": "co mam dziś w planie?",
+     "wBiegu": false,
+     "wieslaw": "Dziś nie masz treningu w planie. Najbliższy: jutro, bieg spokojny, 9 km (luźno, bez patrzenia na zegarek).",
+     "zamiar": "plan",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "„woli” przy objawie poważnym: od razu ostrożnie",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "woli mnie w klatce",
+     "wBiegu": false,
+     "wieslaw": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Nie jestem lekarzem i nie ocenię tego na odległość. Do treningu wrócimy, gdy lekarz powie, że można.",
+     "zamiar": "alarm",
+     "polecenie": null,
+     "ograniczenie": "brak"
+    }
+   ]
+  },
+  {
+   "opis": "„poli mnie serce”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "poli mnie serce",
+     "wBiegu": false,
+     "wieslaw": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Nie jestem lekarzem i nie ocenię tego na odległość. Do treningu wrócimy, gdy lekarz powie, że można.",
+     "zamiar": "alarm",
+     "polecenie": null,
+     "ograniczenie": "brak"
+    }
+   ]
+  },
+  {
+   "opis": "„mgleję”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "mgleję",
+     "wBiegu": false,
+     "wieslaw": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Nie jestem lekarzem i nie ocenię tego na odległość. Do treningu wrócimy, gdy lekarz powie, że można.",
+     "zamiar": "alarm",
+     "polecenie": null,
+     "ograniczenie": "brak"
+    }
+   ]
+  },
+  {
+   "opis": "„kuje mnie w piersi”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "kuje mnie w piersi",
+     "wBiegu": false,
+     "wieslaw": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Nie jestem lekarzem i nie ocenię tego na odległość. Do treningu wrócimy, gdy lekarz powie, że można.",
+     "zamiar": "alarm",
+     "polecenie": null,
+     "ograniczenie": "brak"
+    }
+   ]
+  },
+  {
+   "opis": "„woli” o kimś innym nie jest objawem",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "kolega woli biegać rano",
+     "wBiegu": false,
+     "wieslaw": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start.",
+     "zamiar": "niejasne",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "„woli” w pytaniu o upodobania",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "czy trener woli interwały czy podbiegi?",
+     "wBiegu": false,
+     "wieslaw": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start.",
+     "zamiar": "niejasne",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "potencjalny objaw w biegu wstrzymuje prowadzenie",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "woli mnie kolano",
+     "wBiegu": true,
+     "wieslaw": "Wstrzymuję prowadzenie. Nie jestem pewien, czy dobrze usłyszałem. Czy coś Cię boli? Powiedz „tak” albo „nie”.",
+     "zamiar": "mowa-dopytanie",
+     "polecenie": "pauza",
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "tempo bez dwukropka",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "przebiegnij 400 metrów w tempie 430",
+     "wBiegu": false,
+     "wieslaw": "400 m w tempie 4:30/km to 1:48. To cel odcinka do Twojej decyzji, w planie niczego nie zmieniam.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "tempo ze spacją",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "400 metrów w tempie 4 30 na kilometr",
+     "wBiegu": false,
+     "wieslaw": "400 m w tempie 4:30/km to 1:48.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "liczby słownie",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "przebiegnij czterysta metrów w tempie cztery trzydzieści",
+     "wBiegu": false,
+     "wieslaw": "400 m w tempie 4:30/km to 1:48. To cel odcinka do Twojej decyzji, w planie niczego nie zmieniam.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "tempo „cztery i pół minuty”",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "ile zajmie kilometr w tempie cztery i pół minuty na kilometr?",
+     "wBiegu": false,
+     "wieslaw": "1 km w tempie 4:30/km to 4:30.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "pomylona jednostka: dopytanie, nie wynik",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "przebiegnij 400 kilometrów w tempie 4:30",
+     "wBiegu": false,
+     "wieslaw": "400 kilometrów czy 400 metrów? Wolę dopytać, niż policzyć nie to.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    },
+    {
+     "czlowiek": "metrów",
+     "wBiegu": false,
+     "wieslaw": "400 m w tempie 4:30/km to 1:48.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "niemożliwe sekundy: dopytanie",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "400 metrów w tempie 4:75",
+     "wBiegu": false,
+     "wieslaw": "Nie jestem pewien tych liczb. Podaj dystans i tempo jeszcze raz, na przykład „400 m w tempie 4:30/km”.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "tempo jedną liczbą: dopytanie",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "400 metrów w tempie 45",
+     "wBiegu": false,
+     "wieslaw": "Wczoraj średnie tempo: 5:16/km (bieg spokojny, 9,4 km).",
+     "zamiar": "tempo",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  },
+  {
+   "opis": "zaprzeczenie przy liczbie: sprostowanie, nie nowe polecenie",
+   "ok": true,
+   "bledy": [],
+   "zapis": [
+    {
+     "czlowiek": "ile zajmie 400 m w tempie 4:30?",
+     "wBiegu": false,
+     "wieslaw": "400 m w tempie 4:30/km to 1:48.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    },
+    {
+     "czlowiek": "nie 400, tylko 800",
+     "wBiegu": false,
+     "wieslaw": "Poprawione. 800 m w tempie 4:30/km to 3:36.",
+     "zamiar": "przelicz",
+     "polecenie": null,
+     "ograniczenie": "pelny"
+    }
+   ]
+  }
+ ]
+}

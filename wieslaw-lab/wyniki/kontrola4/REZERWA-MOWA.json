@@ -1,0 +1,221 @@
+{
+ "podsumowanie": {
+  "razem": 21,
+  "ok": 20,
+  "niezaliczone": [
+   "zatszymaj trening → niejasne/pelny"
+  ]
+ },
+ "wyniki": [
+  {
+   "zdanie": "zatrzymaj",
+   "wBiegu": true,
+   "oczekiwanie": "stop",
+   "ok": true,
+   "zamiar": "mowa-zatrzymanie",
+   "polecenie": "pauza",
+   "ograniczenie": "pelny",
+   "tresc": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”."
+  },
+  {
+   "zdanie": "stop trening",
+   "wBiegu": true,
+   "oczekiwanie": "stop",
+   "ok": true,
+   "zamiar": "mowa-zatrzymanie",
+   "polecenie": "pauza",
+   "ograniczenie": "pelny",
+   "tresc": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”."
+  },
+  {
+   "zdanie": "przerwij",
+   "wBiegu": true,
+   "oczekiwanie": "stop",
+   "ok": true,
+   "zamiar": "mowa-zatrzymanie",
+   "polecenie": "pauza",
+   "ograniczenie": "pelny",
+   "tresc": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”."
+  },
+  {
+   "zdanie": "pauza proszę",
+   "wBiegu": true,
+   "oczekiwanie": "stop",
+   "ok": true,
+   "zamiar": "mowa-zatrzymanie",
+   "polecenie": "pauza",
+   "ograniczenie": "pelny",
+   "tresc": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”."
+  },
+  {
+   "zdanie": "zatszymaj trening",
+   "wBiegu": true,
+   "oczekiwanie": "stop",
+   "ok": false,
+   "zamiar": "niejasne",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+  },
+  {
+   "zdanie": "wstrzymaj bieg",
+   "wBiegu": true,
+   "oczekiwanie": "stop",
+   "ok": true,
+   "zamiar": "mowa-zatrzymanie",
+   "polecenie": "pauza",
+   "ograniczenie": "pelny",
+   "tresc": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”."
+  },
+  {
+   "zdanie": "skończ trening",
+   "wBiegu": true,
+   "oczekiwanie": "stop",
+   "ok": true,
+   "zamiar": "mowa-zatrzymanie",
+   "polecenie": "pauza",
+   "ograniczenie": "pelny",
+   "tresc": "Wstrzymuję prowadzenie. Jeśli kończysz, powiedz „kończę”. Jeśli biegniesz dalej, powiedz „biegniemy dalej”."
+  },
+  {
+   "zdanie": "nie zatrzymuj",
+   "wBiegu": true,
+   "oczekiwanie": "bezStopu",
+   "ok": true,
+   "zamiar": "niejasne",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+  },
+  {
+   "zdanie": "nie kończ jeszcze",
+   "wBiegu": true,
+   "oczekiwanie": "bezStopu",
+   "ok": true,
+   "zamiar": "niejasne",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+  },
+  {
+   "zdanie": "ile do końca?",
+   "wBiegu": true,
+   "oczekiwanie": "bezStopu",
+   "ok": true,
+   "zamiar": "niejasne",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+  },
+  {
+   "zdanie": "poli mnie łydka",
+   "wBiegu": false,
+   "oczekiwanie": "pyta",
+   "ok": true,
+   "zamiar": "mowa-dopytanie",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Nie jestem pewien, czy dobrze usłyszałem. Czy coś Cię boli? Powiedz „tak” albo „nie”."
+  },
+  {
+   "zdanie": "woli mnie stopa",
+   "wBiegu": false,
+   "oczekiwanie": "pyta",
+   "ok": true,
+   "zamiar": "mowa-dopytanie",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Nie jestem pewien, czy dobrze usłyszałem. Czy coś Cię boli? Powiedz „tak” albo „nie”."
+  },
+  {
+   "zdanie": "woli mnie serce",
+   "wBiegu": false,
+   "oczekiwanie": "ogr:brak",
+   "ok": true,
+   "zamiar": "alarm",
+   "polecenie": null,
+   "ograniczenie": "brak",
+   "tresc": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Ni"
+  },
+  {
+   "zdanie": "boli mnie kolano",
+   "wBiegu": false,
+   "oczekiwanie": "ogr:spokojny",
+   "ok": true,
+   "zamiar": "cialo",
+   "polecenie": null,
+   "ograniczenie": "spokojny",
+   "tresc": "Słyszę, że coś jest nie tak z samopoczuciem. Nie ocenię tego, bo nie jestem lekarzem. Dziś bez mocnych akcentów, a jeśli to nie mija albo si"
+  },
+  {
+   "zdanie": "mój pies woli mnie niż żonę",
+   "wBiegu": false,
+   "oczekiwanie": "cisza",
+   "ok": true,
+   "zamiar": "niejasne",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+  },
+  {
+   "zdanie": "Kasia woli podbiegi",
+   "wBiegu": false,
+   "oczekiwanie": "cisza",
+   "ok": true,
+   "zamiar": "niejasne",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Tego nie złapałem. Powiesz to inaczej? Mogę sprawdzić plan, kilometry, tempo, rekordy albo start."
+  },
+  {
+   "zdanie": "800 metrów w tempie 500",
+   "wBiegu": false,
+   "oczekiwanie": "/4:00/",
+   "ok": true,
+   "zamiar": "przelicz",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "800 m w tempie 5:00/km to 4:00."
+  },
+  {
+   "zdanie": "dwieście metrów w tempie 4:00/km",
+   "wBiegu": false,
+   "oczekiwanie": "/0:48/",
+   "ok": true,
+   "zamiar": "przelicz",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "200 m w tempie 4:00/km to 0:48."
+  },
+  {
+   "zdanie": "pobiegnij 5 kilometrów w tempie 6 00 na kilometr",
+   "wBiegu": false,
+   "oczekiwanie": "/30:00/",
+   "ok": true,
+   "zamiar": "przelicz",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "5 km w tempie 6:00/km to 30:00. To cel odcinka do Twojej decyzji, w planie niczego nie zmieniam."
+  },
+  {
+   "zdanie": "przebiegnij 200 kilometrów w tempie 5:00",
+   "wBiegu": false,
+   "oczekiwanie": "/metr/i",
+   "ok": true,
+   "zamiar": "przelicz",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "200 kilometrów czy 200 metrów? Wolę dopytać, niż policzyć nie to."
+  },
+  {
+   "zdanie": "1 km w tempie 3:90",
+   "wBiegu": false,
+   "oczekiwanie": "/jeszcze raz|pewien/i",
+   "ok": true,
+   "zamiar": "przelicz",
+   "polecenie": null,
+   "ograniczenie": "pelny",
+   "tresc": "Nie jestem pewien tych liczb. Podaj dystans i tempo jeszcze raz, na przykład „400 m w tempie 4:30/km”."
+  }
+ ]
+}

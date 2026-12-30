@@ -41,3 +41,7 @@ Gałąź `claude-cloud/your-running-companion`, od `8107057e1a5b72de7c718eac4602
 | 18 | `f84da871` | rozszerzone słowa sprostowania tylko jako propozycja |
 | 19 | `83b34caa` | dokumentacja, wyniki PO, dialogi (bez kodu Wiesława) |
 | 20 | następny commit | korekta tabeli macierzy odporności i ta lista (bez kodu) |
+| 21 | `1627d106` | niezmienny zestaw kontrolny tury 4, przed poprawkami |
+| 22 | `e57769c8` | wynik zestawu tury 4 PRZED |
+| 23 | commit kodu tury 4 | strażnik, kolejka głosu, odcinek, warstwa mowy, testy tury 4, zestaw mowy |
+| 24 | commit dokumentów tury 4 | wyniki PO, raport, radar, instrukcja integracji, dialog |
