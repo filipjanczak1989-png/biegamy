@@ -1,6 +1,8 @@
 // THE REAL WIESŁAW IV: jeden serwer laboratoryjny. Łączy pokój i ochronę (lets-talk), sterownik głosu (one-button), duszę (charakter i pamięć),
 // Sports Brain Cloud II 1.4.6 i widok Alive III Astry II. Domyślnie symulator: bez klucza, bez sieci, bez kosztów.
-//   node serwer.mjs [--open] [--proba] [--wariant dluga|krotka|oszczedna] [--cache] [--live] [--czytnik]
+//   node serwer.mjs [--open] [--proba] [--wariant dluga|krotka|oszczedna] [--cache] [--live] [--czytnik] [--tryb pisze|pisze-glos|rozmowa] [--widok technika]
+// --tryb     domyślny sposób rozmowy na stronach (piszę i czytam; piszę, Wiesław odpowiada głosem; rozmawiam swobodnie). Strona może go zmienić.
+// --widok technika   stroną główną jest widok techniczny z wyborem trybu, testem lektora i diagnostyką mowy
 // --proba    atrapy mikrofonu i lektora (bez sprzętu), baza w pamięci
 // --live     Claude Haiku; działa tylko z WIESLAW_LAB_PLATNE=tak-place i kluczem w środowisku (uruchamia Haiku.ps1), z limitami kosztu i liczby wywołań
 // --cache    znaczniki pamięci podręcznej dostawcy także w wariancie referencyjnym (ma znaczenie wyłącznie z --live)
@@ -37,14 +39,14 @@ export function widokAlive({proba=false}={}){
   return m
 }
 // Jeden zestaw plików: widok Alive III jako strona główna, widok techniczny III pod /technika.html. Moduły głosu są wspólne.
-export function widok({proba=false}={}){
+export function widok({proba=false,technika=false}={}){
   const m=widok3({proba}),alive=widokAlive({proba})
   m.set('/technika.html',m.get('/rozmowa.html'))
   if(!alive)return {pliki:m,index:'/technika.html',alive:false}
   for(const [k,v] of alive)m.set(k,v)
   // Widok Alive III ładuje atrapy tylko w próbie, a moduły Chrome tylko poza nią; oba komplety pochodzą z one-button.
   for(const n of ['atrapy.mjs','proba.mjs','ucho-chrome.mjs','usta-chrome.mjs'])if(!m.has('/'+n))m.set('/'+n,readFileSync(new URL('../one-button/'+n,import.meta.url)))
-  return {pliki:m,index:'/wieslaw.html',alive:true}
+  return {pliki:m,index:technika?'/technika.html':'/wieslaw.html',alive:true}
 }
 export function uruchom({argv=[],env=process.env,sciezka=null}={}){
   const ma=x=>argv.includes(x),proba=ma('--proba'),live=ma('--live')&&!proba
@@ -57,10 +59,11 @@ export function uruchom({argv=[],env=process.env,sciezka=null}={}){
   const source=zrodloSyntetyczne(),{ports}=portySportsBrain(source)
   const app=lab({path:proba||!sciezka?':memory:':join(sciezka,'wieslaw4.db'),engine,source,ports,cap:LIMITY.naKontoUSD,total:LIMITY.lacznieUSD,
     host:czytnik?{secondReader:czytnik.secondReader}:null,soul:dusza({konfiguracja,cache:ma('--cache')?true:null})})
-  const {pliki,index,alive}=widok({proba})
-  const server=serve(app,{extra:pliki,index,routes:new Map([['/memory',pamiecHttp()]])})
+  const t=argv[argv.indexOf('--tryb')+1],tryb=argv.includes('--tryb')&&['pisze','pisze-glos','rozmowa'].includes(t)?t:null
+  const {pliki,index,alive}=widok({proba,technika:argv[argv.indexOf('--widok')+1]==='technika'&&argv.includes('--widok')})
+  const server=serve(app,{extra:pliki,index,tryb,routes:new Map([['/memory',pamiecHttp()]])})
   const opis=[WYDANIE,live?'LIVE '+engine.model+' (limit '+LIMITY.lacznieUSD+' USD, '+LIMITY.wywolan+' wywołań)':'symulator, bez klucza i bez kosztów','pamięć '+konfiguracja,WERSJA_DNA,
-    'Sports Brain Cloud II 1.4.6 ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
+    'Sports Brain Cloud II 1.4.6 ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',tryb?'tryb '+tryb:'',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
   return {app,server,opis,live,alive}
 }
 if(import.meta.main){

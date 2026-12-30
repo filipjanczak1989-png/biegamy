@@ -21,10 +21,13 @@ export function zegarWirtualny(start=0){
     }
   }
 }
-export function uchoAtrapa({kod='available',echoBezpieczne=false}={}){
+// blokada: wspólny obiekt dla dwóch atrap udaje dwie karty jednej przeglądarki (mikrofon trzyma najwyżej jedna).
+export function uchoAtrapa({kod='available',echoBezpieczne=false,blokada=null}={}){
   let sluchacz=null,otwarcia=0,stan=kod
+  const ja={}
   return {
     echoBezpieczne,
+    ...(blokada?{zajmij:async()=>{if(blokada.kto&&blokada.kto!==ja)return false;blokada.kto=ja;return true},zwolnij(){if(blokada.kto===ja)blokada.kto=null}}:{}),
     sprawdz:async()=>({kod:stan,opis:stan}),
     start(s){otwarcia++;const moje=sluchacz=s;return {stop(){if(sluchacz===moje)sluchacz=null},porzuc(){if(sluchacz===moje)sluchacz=null}}},
     // Sterowanie z próby.
@@ -35,16 +38,20 @@ export function uchoAtrapa({kod='available',echoBezpieczne=false}={}){
   }
 }
 export function ustaAtrapa({zegar,dostepne=true,msNaZnak=55}={}){
-  let teraz=null,jest=dostepne
+  let teraz=null,jest=dostepne,awaria=null,niema=false
   const powiedziane=[]
   return {
-    dostepne:()=>jest,
-    mow(tekst,{naKoniec}){
+    dostepne:()=>jest,nazwa:()=>jest?'Atrapa lektora':null,
+    mow(tekst,{naKoniec,naStart,naBlad}){
+      if(awaria==='start')throw Error('Brak głosu')
       const moje=teraz={tekst}
       powiedziane.push(tekst)
+      zegar.za(40,()=>{if(teraz===moje)naStart?.()})
+      if(awaria){zegar.za(120,()=>{if(teraz===moje){teraz=null;naBlad?.(awaria)}});return {przerwij(){if(teraz===moje)teraz=null}}}
+      if(niema)return {przerwij(){if(teraz===moje)teraz=null}}
       const odwolaj=zegar.za(300+tekst.length*msNaZnak,()=>{if(teraz===moje){teraz=null;naKoniec()}})
       return {przerwij(){if(teraz===moje)teraz=null;odwolaj()}}
     },
-    mowi:()=>teraz?.tekst??null,powiedziane,ustawDostepne(x){jest=x}
+    mowi:()=>teraz?.tekst??null,powiedziane,ustawDostepne(x){jest=x},ustawAwarie(kod){awaria=kod},ustawBrakZdarzen(x){niema=x===true}
   }
 }

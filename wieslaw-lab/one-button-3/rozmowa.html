@@ -10,6 +10,11 @@
 <p id="potwierdzenieStop" class="potwierdzenie-stop" role="status" hidden></p>
 <section class="scena" aria-label="Wiesław">
 <div id="postac" class="postac" data-miejsce="postac-wieslawa" aria-hidden="true"><span class="fala"></span><span class="fala"></span><span class="inicjal">W</span></div>
+<fieldset id="tryby" class="tryby"><legend>Jak chcesz rozmawiać</legend>
+<label><input type="radio" name="tryb" value="pisze"> Piszę i czytam</label>
+<label><input type="radio" name="tryb" value="pisze-glos"> Piszę, Wiesław odpowiada głosem</label>
+<label><input type="radio" name="tryb" value="rozmowa"> Rozmawiam swobodnie jednym przyciskiem</label>
+</fieldset>
 <p id="stan" role="status" aria-live="polite">Gotowy do rozmowy</p>
 <p id="mikrofon" class="mikrofon" hidden>● Mikrofon włączony. Słucham tylko w tej karcie, nic nie nagrywam.</p>
 <button id="rozmowa" type="button" class="glowny">Porozmawiaj z Wiesławem</button>
@@ -33,12 +38,15 @@
 <details id="historia"><summary>Historia rozmowy</summary><div id="lista" role="log"></div></details>
 <details id="ustawienia"><summary>Ustawienia rozmowy</summary>
 <label>Głos lektora <select id="glos"></select></label>
+<p><button id="testLektora" type="button" class="cichy">Test lektora (bez mikrofonu)</button> <span id="wynikLektora" role="status"></span></p>
+<p><button id="testUcha" type="button" class="cichy">Sprawdź gotowość rozpoznawania (bez włączania mikrofonu)</button> <span id="wynikUcha" role="status"></span></p>
 <label><input type="checkbox" id="sluchawki"> Mam słuchawki. Pozwól przerywać Wiesławowi głosem.</label>
 <p><a href="/index.html">Tryb ręczny: dyktowanie z zatwierdzaniem</a> • <a href="/rozmowa2.html">Poprzedni widok (II)</a></p>
 <button id="zakoncz" type="button" class="cichy">Zakończ rozmowę i zapisz ją we wspomnieniach</button>
 <button id="usun" type="button" class="cichy">Usuń rozmowę</button>
 </details>
 <details id="diagnostyka"><summary>Diagnostyka i koszty</summary><p id="tryb"></p><p id="koszt"></p><p id="liczniki"></p><p id="mowa"></p></details>
+<details id="diagnostykaMowy"><summary>Diagnostyka mowy</summary><p>Początek, koniec i błędy lektora oraz rozpoznawania. Bez treści rozmowy: tylko czasy, długości i kody.</p><pre id="dziennikMowy" aria-live="off">(pusto)</pre><button id="kopiujDziennik" type="button" class="cichy">Kopiuj do schowka</button></details>
 </main>
 <footer>Dane wyłącznie fikcyjne. Dźwięk nie opuszcza tego komputera. Do modelu trafia tylko tekst, za Twoją zgodą.</footer>
 </body></html>

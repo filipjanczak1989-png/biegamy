@@ -11,8 +11,13 @@ export const USTAWIENIA=Object.freeze({
   pauza:1100,pauzaMin:800,pauzaMax:4200,krotkaOdpowiedz:650,poWahaniu:1600,poPoprawce:1200,niedokonczone:300,
   maksWypowiedz:45000,maksZnakow:880,poMowie:450,echoOkno:1500,czekamPo:8000,ostrzezeniePo:45000,wstrzymajPo:60000,
   limitOdpowiedzi:20000,maksSesji:45*60000,ostrzezenieSesji:60000,odbicieKlikniecia:350,progPewnosci:.5,niepewnychPodRzad:3,wznowienUcha:6,
-  przerywanieGlosem:false
+  przerywanieGlosem:false,
+  // Tryb: 'pisze' (piszę i czytam: bez mikrofonu i bez lektora), 'pisze-glos' (piszę, Wiesław odpowiada głosem: bez mikrofonu),
+  // 'rozmowa' (rozmawiam swobodnie jednym przyciskiem; odpowiedź na wiadomość wpisaną poza sesją też jest czytana, mikrofon przy tym nie rusza).
+  // Bez podanego trybu obowiązuje wybór zapisany w przeglądarce, potem domyślny tryb serwera (znacznik meta), na końcu 'rozmowa'.
+  tryb:null
 })
+export const TRYBY=Object.freeze({pisze:'Piszę i czytam','pisze-glos':'Piszę, Wiesław odpowiada głosem',rozmowa:'Rozmawiam swobodnie'})
 const WAHANIE=/(?:^| )(y{2,}|e{2,}|m{2,}|h?m+|yyy+|eee+|no|no wiesz|znaczy|to znaczy|jakby|w sensie|i|a|ale|bo|ze|zeby|czy|oraz|albo|lub|w|na|do|z|ze|o|od|po|przy|dla|ktory|ktora|ktore|jak|gdy|kiedy|wiec|tylko|jeszcze)$/
 const POPRAWKA=/(?:nie,? czekaj|czekaj|wroc|to znaczy|znaczy sie|a wlasciwie|nie nie|przepraszam)$/
 const WYPELNIACZ=/(?:^| )(?:y{2,}|e{2,}|m{2,}|hm+|yhm+|ekhm)(?= |$)/g
@@ -50,23 +55,58 @@ export function pauzaPo(tekst,{koncowy=true,rytm=0,u=USTAWIENIA}={}){
   return Math.max(u.pauzaMin,Math.min(u.pauzaMax,Math.round(p)))
 }
 
-export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar,naStan=()=>{},naZapis=()=>{},naZdarzenie=()=>{},ustawienia={}}){
+function trybZOtoczenia(){
+  try{const z=globalThis.localStorage?.getItem('wieslaw-tryb');if(Object.hasOwn(TRYBY,z))return z}catch{}
+  try{const m=globalThis.document?.querySelector('meta[name="wieslaw-tryb"]')?.content;if(Object.hasOwn(TRYBY,m))return m}catch{}
+  return 'rozmowa'
+}
+export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar,naStan=()=>{},naZapis=()=>{},naZdarzenie=()=>{},naDiagnoze=()=>{},ustawienia={}}){
   const u={...USTAWIENIA,...ustawienia}
+  let tryb=Object.hasOwn(TRYBY,u.tryb)?u.tryb:trybZOtoczenia()
+  // Dziennik techniczny mowy: początek, koniec i błędy syntezy oraz rozpoznawania. Bez treści wypowiedzi, tylko długości, kody i czasy.
+  const dziennik=[]
+  const diag=(co,faza,dane={})=>{const w={t:Math.round(zegar.teraz()),co,faza,...Object.fromEntries(Object.entries(dane).filter(([,v])=>v!==null&&v!==undefined))};dziennik.push(w);if(dziennik.length>80)dziennik.shift();try{naDiagnoze(w)}catch{}}
   let stan='gotowy',powod=null,sesja=0,tura=0,nasluch=null,mowa=null,zegary=new Set()
   let tekst='',koncowy=false,pewnosc=null,ostatniWynik=0,poczatek=0,rytm=0,cichoOd=0,ostrzezono=false
   let ostatniaOdpowiedz='',mowione='',koniecMowy=-Infinity,niepewne=0,wznowienia=[],start=0,klik=-Infinity,krotko=false,rozwin=false
-  const licznik={wyslane:0,odpowiedzi:0,odrzuconeSpoznione:0,echo:0,szum:0,stop:0,przerwania:0,dopytania:0}
+  const licznik={wyslane:0,odpowiedzi:0,odrzuconeSpoznione:0,echo:0,szum:0,stop:0,stopPowtorzone:0,przerwania:0,dopytania:0}
   const za=(ms,fn)=>{const s=sesja;let anulujTo=zegar.za(ms,()=>{zegary.delete(odwolaj);if(s===sesja)fn()});const odwolaj=()=>{anulujTo?.();anulujTo=null;zegary.delete(odwolaj)};zegary.add(odwolaj);return odwolaj}
   const bezZegarow=()=>{for(const o of [...zegary])o()}
   let zegarPauzy=null,zegarCiszy=null,zegarOdpowiedzi=null
-  const ustaw=(nowy,p=null)=>{stan=nowy;powod=p;naStan({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa)})}
-  const zamknijUcho=()=>{const n=nasluch;nasluch=null;try{n?.porzuc()}catch{}}
-  let zegarMowy=null,poAlarmie=null
-  const zamknijUsta=()=>{zegarMowy?.();zegarMowy=null;poAlarmie=null;const m=mowa;mowa=null;try{m?.przerwij()}catch{}}
+  const odswiez=()=>naStan({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa),tryb})
+  const ustaw=(nowy,p=null)=>{stan=nowy;powod=p;odswiez()}
+  const zamknijUcho=()=>{const n=nasluch;nasluch=null;if(n)diag('rozpoznawanie','zamkniete');try{n?.porzuc()}catch{}}
+  let zegarMowy=null,poAlarmie=null,zegarLektora=null,stopWToku=false
+  const zamknijUsta=()=>{zegarMowy?.();zegarMowy=null;poAlarmie=null;const m=mowa;mowa=null;if(m&&!m.pisane&&!m.zgloszone)diag('synteza','przerwana');try{m?.przerwij()}catch{}}
+  // Sam lektor, poza sesją głosową: odpowiedź na wiadomość wpisaną klawiaturą i test lektora. Ta droga nigdy nie otwiera mikrofonu.
+  function przeczytaj(t,{test=false}={}){
+    zamknijUsta()
+    return new Promise(gotowe=>{
+      const od=zegar.teraz(),glos=usta?.nazwa?.()??null,znak=test?{test:true}:{pisane:true}
+      if(!t)return gotowe({wynik:'pusty',glos})
+      if(!usta?.dostepne?.()){naZdarzenie({rodzaj:'bez-lektora'});diag('synteza','brak-glosu',znak);return gotowe({wynik:'brak-glosu',glos:null})}
+      let odtwarzacz,doGlosu=null
+      const koniec=(wynik,kod=null)=>{
+        if(moje.zgloszone)return
+        moje.zgloszone=true
+        zegarLektora?.();zegarLektora=null
+        if(mowa===moje)mowa=null
+        const ms=Math.round(zegar.teraz()-od)
+        diag('synteza',wynik==='ok'?'koniec':wynik,{ms,kod,...znak})
+        odswiez();gotowe({wynik,kod,glos,msDoGlosu:doGlosu,ms})
+      }
+      const moje=mowa={pisane:true,przerwij:()=>{try{odtwarzacz?.przerwij()}catch{};koniec('przerwana')}}
+      diag('synteza','start',{znakow:t.length,glos,...znak})
+      zegarLektora=zegar.za(Math.min(120000,Math.max(12000,5000+t.length*150)),()=>{zegarLektora=null;try{odtwarzacz?.przerwij()}catch{};koniec('blad','brak-zakonczenia')})
+      try{odtwarzacz=usta.mow(t,{naStart:()=>{if(doGlosu===null&&!moje.zgloszone){doGlosu=Math.round(zegar.teraz()-od);diag('synteza','slychac',{ms:doGlosu,...znak})}},naKoniec:()=>koniec('ok'),naBlad:k=>koniec('blad',String(k??'nieznany'))})}
+      catch{koniec('blad','start')}
+      odswiez()
+    })
+  }
   const zapis=(kto,t,dodatki={})=>naZapis({kto,tekst:t,...dodatki})
 
   function sluchaj(tryb='rozmowa',odNowa=true){
-    // tryb 'rozmowa': zbieram wypowiedź. tryb 'polecenia': słyszę tylko STOP, „czekaj” i koniec rozmowy (podczas czekania na model albo mowy).
+    // tryb nasłuchu 'rozmowa': zbieram wypowiedź. tryb 'polecenia': słyszę tylko STOP, „czekaj” i koniec rozmowy (podczas czekania na model albo mowy).
     zamknijUcho()
     if(odNowa){tekst='';koncowy=false;pewnosc=null;rytm=0;poczatek=0}
     const s=sesja
@@ -74,10 +114,11 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     try{
       moje=nasluch=ucho.start({
         naWynik:w=>{if(s===sesja&&nasluch===moje)wynik(w,tryb)},
-        naBlad:kod=>{if(s===sesja&&nasluch===moje)bladUcha(kod,tryb)},
-        naKoniec:()=>{if(s===sesja&&nasluch===moje){nasluch=null;wznowUcho(tryb)}}
+        naBlad:kod=>{if(s===sesja&&nasluch===moje){diag('rozpoznawanie','blad',{kod:String(kod)});bladUcha(kod,tryb)}},
+        naKoniec:()=>{if(s===sesja&&nasluch===moje){nasluch=null;diag('rozpoznawanie','koniec');wznowUcho(tryb)}}
       })
-    }catch{return wstrzymaj('mikrofon')}
+    }catch{diag('rozpoznawanie','blad',{kod:'start'});return wstrzymaj('mikrofon')}
+    diag('rozpoznawanie','start',{tryb})
     if(tryb==='rozmowa'){
       ustaw(tekst?'slysze':'slucham')
       cichoOd=zegar.teraz();ostrzezono=false;pilnujCiszy()
@@ -222,30 +263,34 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       if(stan==='wstrzymana')return
     }else zamknijUcho()
     ustaw('odpowiadam')
-    if(!usta?.dostepne?.()){naZdarzenie({rodzaj:'bez-lektora'});zegarMowy=za(Math.min(7000,1200+t.length*45),dalej);return}
+    if(!usta?.dostepne?.()){naZdarzenie({rodzaj:'bez-lektora'});diag('synteza','brak-glosu');zegarMowy=za(Math.min(7000,1200+t.length*45),dalej);return}
     // Ustaw właściciela przed mow(), także dla synchronicznych zdarzeń.
-    let odtwarzacz
-    const moje=mowa={przerwij:()=>odtwarzacz?.przerwij()}
-    const awaria=()=>{
+    let odtwarzacz,slychac=false
+    const od=zegar.teraz(),moje=mowa={przerwij:()=>odtwarzacz?.przerwij()}
+    diag('synteza','start',{znakow:t.length,glos:usta.nazwa?.()??null})
+    const awaria=kod=>{
       if(s!==sesja||mowa!==moje)return
+      moje.zgloszone=true;diag('synteza','blad',{kod:String(kod??'brak-zakonczenia'),ms:Math.round(zegar.teraz()-od)})
       zamknijUsta()
       if(potem)return potem()
       wstrzymaj('lektor')
     }
-    zegarMowy=za(Math.min(120000,Math.max(12000,5000+t.length*150)),awaria)
+    zegarMowy=za(Math.min(120000,Math.max(12000,5000+t.length*150)),()=>awaria('brak-zakonczenia'))
     try{
-      odtwarzacz=usta.mow(t,{naKoniec:()=>{if(mowa===moje)dalej()},naBlad:awaria})
-    }catch{awaria()}
+      odtwarzacz=usta.mow(t,{naStart:()=>{if(mowa===moje&&!slychac){slychac=true;diag('synteza','slychac',{ms:Math.round(zegar.teraz()-od)})}},
+        naKoniec:()=>{if(mowa===moje){moje.zgloszone=true;diag('synteza','koniec',{ms:Math.round(zegar.teraz()-od)});dalej()}},naBlad:awaria})
+    }catch{awaria('start')}
     if(mowa!==moje)return
     ustaw('odpowiadam')
   }
+  const zwolnijMikrofon=()=>{try{ucho.zwolnij?.()}catch{}}
   function wstrzymaj(p){
-    porzucTure();zamknijUcho();zamknijUsta();bezZegarow()
+    porzucTure();zamknijUcho();zamknijUsta();bezZegarow();zwolnijMikrofon()
     ustaw('wstrzymana',p)
   }
   function zakoncz(p='uzytkownik'){
-    if(stan==='zakonczona'||stan==='gotowy')return
-    porzucTure();zamknijUcho();zamknijUsta();bezZegarow()
+    if(stan==='zakonczona'||stan==='gotowy'){if(mowa){zamknijUsta();odswiez()}return}
+    porzucTure();zamknijUcho();zamknijUsta();bezZegarow();zwolnijMikrofon()
     sesja++
     ustaw('zakonczona',p)
   }
@@ -254,14 +299,23 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     licznik.stop++
     const trwala=!['gotowy','zakonczona'].includes(stan)
     porzucTure()
-    if(trwala){sesja++;zamknijUcho();zamknijUsta();bezZegarow()}
-    let w
-    try{w=stopTreningu?.(zrodlo)}catch{w=null}
-    Promise.resolve(w).then(o=>{const t=typeof o?.text==='string'?o.text:'STOP. Brak potwierdzenia zatrzymania treningu.';zapis('wieslaw',t,{zrodlo:'lokalna',stop:true});naZdarzenie({rodzaj:'stop',tekst:t})},
-      ()=>naZdarzenie({rodzaj:'stop',tekst:'STOP. Brak potwierdzenia zatrzymania treningu.'}))
-    if(trwala)ustaw('wstrzymana','stop')
+    if(trwala){sesja++;zamknijUcho();bezZegarow();zwolnijMikrofon()}
+    zamknijUsta()
+    // Każdy STOP ucisza wszystko od razu. Do serwera idzie jedno żądanie naraz: kolejne kliknięcia w trakcie nie mnożą żądań ani komunikatów.
+    if(stopWToku)licznik.stopPowtorzone++
+    else{
+      stopWToku=true
+      let w
+      try{w=stopTreningu?.(zrodlo)}catch{w=null}
+      Promise.resolve(w).then(o=>{stopWToku=false;const t=typeof o?.text==='string'?o.text:'STOP. Brak potwierdzenia zatrzymania treningu.';zapis('wieslaw',t,{zrodlo:'lokalna',stop:true});naZdarzenie({rodzaj:'stop',tekst:t})},
+        ()=>{stopWToku=false;naZdarzenie({rodzaj:'stop',tekst:'STOP. Brak potwierdzenia zatrzymania treningu.'})})
+    }
+    if(trwala)ustaw('wstrzymana','stop');else odswiez()
   }
   async function rozpocznij(){
+    // Mikrofon rusza wyłącznie w trybie rozmowy i wyłącznie z przycisku.
+    if(tryb!=='rozmowa')return
+    zamknijUsta()
     const s=++sesja
     start=zegar.teraz();niepewne=0;wznowienia=[];tura++
     ustaw('slucham','sprawdzam')
@@ -269,6 +323,13 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     try{d=await ucho.sprawdz()}catch{d={kod:'unknown'}}
     if(s!==sesja)return
     if(d?.kod!=='available')return ustaw('wstrzymana',{downloadable:'pakiet-do-pobrania',downloading:'pakiet-pobierany',unavailable:'pakiet',denied:'odmowa','no-api':'brak-rozpoznawania','no-local':'brak-rozpoznawania'}[d?.kod]??'mikrofon')
+    // Jedna karta naraz: gdy mikrofon trzyma inna karta tej przeglądarki, ta nie zaczyna słuchać.
+    if(ucho.zajmij){
+      let wolny=true
+      try{wolny=await ucho.zajmij()}catch{}
+      if(s!==sesja){if(wolny!==false&&!['slucham','slysze','czekam','przetwarzam','odpowiadam'].includes(stan))zwolnijMikrofon();return}
+      if(wolny===false){diag('rozpoznawanie','zajete');return ustaw('wstrzymana','inna-karta')}
+    }
     za(Math.max(0,u.maksSesji-u.ostrzezenieSesji),()=>naZdarzenie({rodzaj:'ostrzezenie',tekst:'Za minutę zakończę tę sesję. Możesz zacząć nową jednym kliknięciem.'}))
     za(u.maksSesji,()=>zakoncz('limit-sesji'))
     sluchaj('rozmowa')
@@ -279,11 +340,13 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       const t=zegar.teraz()
       if(t-klik<u.odbicieKlikniecia)return stan
       klik=t
+      if(tryb!=='rozmowa'){naZdarzenie({rodzaj:'tryb',tekst:'W tym trybie mikrofon jest wyłączony. Żeby mówić, wybierz „'+TRYBY.rozmowa+'”.'});return stan}
       if(['gotowy','zakonczona','wstrzymana'].includes(stan))rozpocznij();else zakoncz('uzytkownik')
       return stan
     },
     // Ręczne przerwanie odpowiedzi albo czekania na model. Rozmowa trwa dalej.
     przerwij(){
+      if(mowa?.pisane){licznik.przerwania++;zamknijUsta();return}
       if(stan==='odpowiadam'){licznik.przerwania++;const koniec=poAlarmie;zamknijUsta();if(koniec)return koniec();koniecMowy=zegar.teraz();sluchaj('rozmowa')}
       else if(stan==='przetwarzam'){licznik.przerwania++;porzucTure();sluchaj('rozmowa')}
     },
@@ -291,11 +354,12 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     // Unieważnienie z zewnątrz (cofnięta zgoda, utrata połączenia): czekająca tura przepada, mikrofon i lektor stają od razu,
     // rozmowa czeka na świadome wznowienie. Niczego nie wysyła i niczego nie zatrzymuje w treningu.
     uniewaznij(p='uniewazniona'){
-      if(['gotowy','zakonczona'].includes(stan)){tura++;return}
-      if(stan==='wstrzymana')return
+      if(['gotowy','zakonczona'].includes(stan)){tura++;zamknijUsta();return}
+      if(stan==='wstrzymana'){if(mowa?.pisane){tura++;zamknijUsta()}return}
       wstrzymaj(p)
     },
-    // „Wolę napisać”: ta sama droga co wypowiedź, bez mikrofonu. W trwającej sesji odpowiedź jest też czytana.
+    // „Wolę napisać”: ta sama droga co wypowiedź, bez mikrofonu. W trwającej sesji odpowiedź jest czytana i rozmowa trwa.
+    // Poza sesją odpowiedź czyta sam lektor (tryby „pisze-glos” i „rozmowa”); w trybie „pisze” zostaje na ekranie. Mikrofon tu nigdy nie rusza.
     napisz(t){
       const czysty=String(t??'').trim().slice(0,u.maksZnakow)
       if(rozpoznajPolecenie(czysty)==='stop'){stop('tekst');return true}
@@ -303,13 +367,29 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       if(['gotowy','zakonczona','wstrzymana'].includes(stan)){
         const p=rozpoznajPolecenie(czysty)
         if(p==='stop'){stop('tekst');return true}
-        zapis('ty',czysty);const mojaTura=++tura;licznik.wyslane++
-        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null})}else licznik.odrzuconeSpoznione++},()=>zapis('wieslaw','Nie mam połączenia z rozmową. Plan i STOP działają dalej.',{zrodlo:'lokalna'}))
+        zamknijUsta();zapis('ty',czysty);const mojaTura=++tura;licznik.wyslane++
+        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null});if(tryb!=='pisze'&&o.silent!==true&&String(o.text??'').trim())przeczytaj(String(o.text).trim())}else licznik.odrzuconeSpoznione++},()=>{if(mojaTura!==tura)return;const t='Nie mam połączenia z rozmową. Plan i STOP działają dalej.';zapis('wieslaw',t,{zrodlo:'lokalna'});if(tryb!=='pisze')przeczytaj(t)})
         return true
       }
       zamknijUsta();zegarPauzy?.();tekst='';wypowiedz(czysty,null);return true
     },
-    stan:()=>({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa),czasSesji:['gotowy','zakonczona'].includes(stan)?0:zegar.teraz()-start}),
+    // Zmiana trybu. Wyjście z trybu rozmowy kończy sesję głosową; tryb „pisze” ucisza też lektora.
+    ustawTryb(nowy){
+      if(!Object.hasOwn(TRYBY,nowy))return false
+      if(nowy===tryb)return true
+      tryb=nowy;diag('tryb','zmiana',{tryb})
+      if(nowy!=='rozmowa'&&!['gotowy','zakonczona'].includes(stan))zakoncz('tryb')
+      if(nowy==='pisze')zamknijUsta()
+      odswiez();return true
+    },
+    tryb:()=>tryb,
+    // Test lektora bez mikrofonu: czyta jedno zdanie i podaje, czy głos ruszył, kiedy skończył i z jakim błędem. W trakcie sesji głosowej odmawia.
+    testLektora(zdanie='Tu Wiesław. Sprawdzamy głos. Jeśli mnie słyszysz, lektor działa.'){
+      if(!['gotowy','zakonczona','wstrzymana'].includes(stan))return Promise.resolve({wynik:'sesja-trwa'})
+      return przeczytaj(String(zdanie).slice(0,300),{test:true})
+    },
+    dziennik:()=>dziennik.map(x=>({...x})),
+    stan:()=>({stan,opis:STANY[stan],powod,tryb,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa),czasSesji:['gotowy','zakonczona'].includes(stan)?0:zegar.teraz()-start}),
     licznik:()=>({...licznik})
   })
 }

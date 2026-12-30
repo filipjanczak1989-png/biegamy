@@ -10,8 +10,9 @@ import {haiku,simulator} from './model.mjs'
 // routes: dodatkowe adresy POST (ścieżka → funkcja(dane, app)). Mają ten sam token, origin i limit treści co /turn.
 // limit: po tylu ms serwer sam unieważnia turę, na którą nikt już nie czeka. Liczy się zegar serwera, nie strony.
 // obecnosc: 'kanal' (domyślnie) pyta o obecność tylko strony, które otworzyły kanał; 'wymagana' nie woła modelu dla klienta bez kanału.
+// tryb: domyślny tryb rozmowy dla stron (pisze, pisze-glos, rozmowa); strona może go zmienić.
 // czekaj: najdłuższe oczekiwanie na potwierdzenie obecności. Odpowiedź klienta zwalnia turę od razu.
-export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),limit=25000,obecnosc='kanal',czekaj=500}={}){
+export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),limit=25000,obecnosc='kanal',czekaj=500,tryb=null}={}){
  const kolejne=new Map()
  // Kanały obecności: id z ciasteczka → otwarte strumienie i pytania bez odpowiedzi. Pytanie trafia też do strumienia otwartego w trakcie oczekiwania.
  const kanaly=new Map(),pomiar={pytan:0,potwierdzen:0,brakow:0,msLacznie:0,msNajdluzej:0}
@@ -43,7 +44,7 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
        if(path==='/obecnosc.mjs'){res.setHeader('content-type','text/javascript;charset=utf-8');return res.end(skrypt)}
        if(!files.has(path))throw Error()
        res.setHeader('content-type',(path.endsWith('.html')?'text/html':path.endsWith('.css')?'text/css':'text/javascript')+';charset=utf-8')
-       return res.end(path.endsWith('.html')?files.get(path).toString().replace('LAB_TOKEN',secret).replace(/(<meta name="lab" content="[^"]*">)/,'$1<script type="module" src="/obecnosc.mjs"></script>'):files.get(path))
+       return res.end(path.endsWith('.html')?files.get(path).toString().replace('LAB_TOKEN',secret).replace(/(<meta name="lab" content="[^"]*">)/,'$1'+(tryb?'<meta name="wieslaw-tryb" content="'+tryb+'">':'')+'<script type="module" src="/obecnosc.mjs"></script>'):files.get(path))
      }
      if(req.method!=='POST'||req.url!=='/turn'&&!routes.has(req.url)||req.headers.origin!=='http://'+host||req.headers['x-lab']!==secret||req.headers['content-type']!=='application/json')throw Error()
      let raw=''

@@ -3,6 +3,7 @@
 // Niczego nie rozstrzyga o bezpieczeństwie: ochrona, STOP i unieważnianie tur działają na serwerze niezależnie od tej strony.
 export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>navigator.onLine,naStan=()=>{},naLacze=()=>{}}){
   let epoka=0,zgoda=false,zaleglyStop=null
+  const stopy=new Map()
   async function wyslij(account,action,dane={},url='/turn'){
     const res=await pobierz(url,{method:'POST',headers:{'content-type':'application/json','x-lab':token},body:JSON.stringify({account,action,...dane})})
     if(!res.ok)throw Object.assign(Error('serwer'),{status:res.status})
@@ -28,7 +29,7 @@ export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>naviga
     if(Number.isInteger(o.answer?.receipt))wyslij(kto,'state',{ack:o.answer.receipt}).catch(()=>{})
     return o.answer??{}
   }
-  return Object.freeze({
+  const api=Object.freeze({
     konto:()=>konto,zgoda:()=>zgoda,zaleglyStop:()=>zaleglyStop,
     pytaj:(text,o={})=>tura('ask',{text,receipts:true,...o}),
     stan:()=>tura('state'),
@@ -46,11 +47,18 @@ export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>naviga
     // Usunięcie rozmowy unieważnia oczekującą turę jak cofnięcie zgody.
     usunRozmowe(){epoka++;const k=konto;return wyslij(k,'forget').then(o=>{if(k===konto)naStan(o.state,k);return o.answer})},
     // STOP: lokalne zatrzymanie i potwierdzenie serwera to dwie różne rzeczy. Brak potwierdzenia jest jawny i zostaje do wyrównania.
-    async stop(){
+    // Kilka kliknięć STOP naraz to jedno żądanie: kolejne dostają wynik tego, które już leci.
+    stop(){
       epoka++
       const k=konto
+      if(stopy.has(k))return stopy.get(k)
+      const p=api.stopRaz(k).finally(()=>stopy.delete(k))
+      stopy.set(k,p);return p
+    },
+    async stopRaz(k){
       try{const o=await wyslij(k,'stop');if(zaleglyStop===k)zaleglyStop=null;if(k===konto)naStan(o.state,k);return {...(o.answer??{}),potwierdzony:true}}
       catch{zaleglyStop=k;naLacze({stop:'niepotwierdzony',konto:k});return {text:'STOP lokalny: mikrofon i lektor wyłączone. Serwer nie potwierdził zatrzymania, bo nie ma z nim połączenia. Wyślę STOP ponownie, zanim ruszy cokolwiek innego.',potwierdzony:false}}
     }
   })
+  return api
 }

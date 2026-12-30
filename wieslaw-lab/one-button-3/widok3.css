@@ -28,3 +28,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .znacznik.czeka{border-color:var(--akcent);color:var(--akcent2)}
 .zgody label{display:block;margin:.5rem 0}
 .grozne{border-color:var(--alarm)!important;color:#ffb4a8}
+.tryby{border:1px solid #2c3a44;border-radius:12px;padding:.6rem .9rem;margin:.4rem 0 1rem;display:grid;gap:.35rem;text-align:left}
+.tryby legend{padding:0 .4rem;font-size:.85rem;opacity:.8}
+.tryby label{display:flex;gap:.5rem;align-items:center;cursor:pointer}
+#dziennikMowy{max-height:18rem;overflow:auto;font-size:.78rem;white-space:pre;text-align:left}

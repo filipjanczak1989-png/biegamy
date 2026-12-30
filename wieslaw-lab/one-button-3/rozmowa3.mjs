@@ -1,6 +1,6 @@
 // Strona ONE BUTTON III: jak w II łączy sterownik z uchem, ustami i serwerem. Dochodzi diagnostyka źródła odpowiedzi, milczenie jako odpowiedź,
 // konto pamiętane po odświeżeniu i stan ochrony widoczny od razu. Sama niczego nie rozstrzyga o bezpieczeństwie.
-import {rozmowaGlosowa,STANY} from './sterownik.mjs'
+import {rozmowaGlosowa,STANY,TRYBY} from './sterownik.mjs'
 import {lacze} from './lacze.mjs'
 const el=id=>document.getElementById(id),meta=n=>document.querySelector('[name='+n+']').content
 const PROBA=meta('proba')==='tak'
@@ -19,6 +19,7 @@ const POWODY={
   ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
   uniewazniona:'Ta odpowiedź została unieważniona i przepadła. Mikrofon wyłączony. Kliknij, żeby wrócić do rozmowy.',zgoda:'Zgoda cofnięta. Czekająca odpowiedź przepadła. Mikrofon wyłączony.',
   polaczenie:'Brak połączenia z serwerem rozmowy. Mikrofon wyłączony. Po powrocie sieci nic nie ruszy samo.',
+  'inna-karta':'Wiesław słucha już w innej karcie tej przeglądarki. Zakończ rozmowę tam albo pisz tutaj.',tryb:'Zmieniono sposób rozmowy. Mikrofon wyłączony.',
   'limit-sesji':'Sesja trwała długo, więc ją zakończyłem. Mikrofon wyłączony.','zmiana-konta':'Zmieniono konto. Mikrofon wyłączony.','karta-ukryta':'Karta była w tle. Mikrofon wyłączony.'
 }
 // Każde żądanie niesie konto i zgodę z chwili wysłania; wynik unieważnionej tury nie trafia na ekran ani do lektora (lacze.mjs).
@@ -99,11 +100,14 @@ const s=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:true},
     el('stan').textContent=x.powod==='sprawdzam'?POWODY.sprawdzam:STANY[x.stan]
     el('mikrofon').hidden=!x.sluchanie
     el('rozmowa').textContent=['gotowy','zakonczona'].includes(x.stan)?'Porozmawiaj z Wiesławem':x.stan==='wstrzymana'?'Wróć do rozmowy':'Zakończ rozmowę'
-    el('przerwij').hidden=!['odpowiadam','przetwarzam'].includes(x.stan)
+    el('przerwij').hidden=!['odpowiadam','przetwarzam'].includes(x.stan)&&!x.mowienie
+    document.body.dataset.tryb=x.tryb
+    el('rozmowa').hidden=x.tryb!=='rozmowa'
     el('podpowiedz').textContent=['wstrzymana','zakonczona'].includes(x.stan)?POWODY[x.powod]??'':x.stan==='slucham'&&x.powod!=='sprawdzam'?'Mów swobodnie. Sam wyczuję, kiedy skończysz.':x.stan==='czekam'?'Jestem. Mów, kiedy chcesz.':''
     liczniki()
   },
   naZapis:wpis,
+  naDiagnoze:()=>pokazDziennik(),
   naZdarzenie(z){
     if(z.rodzaj==='slysze')el('pytanie').textContent=z.tekst+' …'
     else if(z.rodzaj==='ekran'){el('historia').open=true;el('historia').scrollIntoView({block:'nearest'})}
@@ -111,7 +115,7 @@ const s=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:true},
     else if(z.tekst)el('podpowiedz').textContent=z.tekst
   }
 })
-function liczniki(){const l=s.licznik();el('liczniki').textContent='Wysłane wypowiedzi '+l.wyslane+' • odpowiedzi '+l.odpowiedzi+' • odrzucone spóźnione '+l.odrzuconeSpoznione+' • odsiane echo '+l.echo+' • szum '+l.szum+' • dopytania '+l.dopytania+' • STOP '+l.stop}
+function liczniki(){const l=s.licznik();el('liczniki').textContent='Wysłane wypowiedzi '+l.wyslane+' • odpowiedzi '+l.odpowiedzi+' • odrzucone spóźnione '+l.odrzuconeSpoznione+' • odsiane echo '+l.echo+' • szum '+l.szum+' • dopytania '+l.dopytania+' • STOP '+l.stop+' (powtórzone w trakcie '+l.stopPowtorzone+')'}
 el('rozmowa').onclick=()=>s.kliknij()
 el('przerwij').onclick=()=>s.przerwij()
 // STOP nie zależy od rozmowy: działa w każdym stanie, także bez sesji i bez sieci (wtedy widać brak potwierdzenia).
@@ -153,5 +157,40 @@ function glosy(){
 }
 el('glos').onchange=()=>usta.wybierz?.(el('glos').value)
 window.speechSynthesis?.addEventListener('voiceschanged',glosy);glosy()
+// Trzy sposoby rozmowy. Wybór zostaje w tej przeglądarce; w trybach pisanych przycisk rozmowy znika i mikrofon nie ma jak ruszyć.
+function pokazTryb(){
+  const t=s.tryb()
+  for(const r of document.querySelectorAll('input[name=tryb]'))r.checked=r.value===t
+  document.body.dataset.tryb=t;el('rozmowa').hidden=t!=='rozmowa'
+  if(t!=='rozmowa')el('napisz').open=true
+  el('podpowiedz').textContent=t==='pisze'?'Piszesz, odpowiedź czytasz na ekranie. Mikrofon i lektor są wyłączone.':t==='pisze-glos'?'Piszesz, a Wiesław odpowiada głosem. Mikrofon jest wyłączony.':''
+}
+for(const r of document.querySelectorAll('input[name=tryb]'))r.onchange=()=>{if(!r.checked)return;s.ustawTryb(r.value);try{localStorage.setItem('wieslaw-tryb',r.value)}catch{};pokazTryb()}
+pokazTryb()
+// Test lektora: sam głos, bez mikrofonu i bez rozmowy. Wynik mówi, czy dźwięk ruszył, po jakim czasie i czym się skończył.
+const BLEDY_LEKTORA={'brak-zakonczenia':'przeglądarka nie zgłosiła końca odczytu','synthesis-failed':'silnik mowy zgłosił błąd','synthesis-unavailable':'silnik mowy jest niedostępny','audio-busy':'urządzenie dźwiękowe jest zajęte','audio-hardware':'brak urządzenia dźwiękowego','not-allowed':'przeglądarka zablokowała odczyt (kliknij stronę i spróbuj ponownie)','voice-unavailable':'wybrany głos jest niedostępny','language-unavailable':'brak głosu dla języka polskiego',interrupted:'odczyt przerwany',canceled:'odczyt anulowany',start:'nie udało się rozpocząć odczytu'}
+el('testLektora').onclick=async()=>{
+  const w=el('wynikLektora');w.textContent='Czytam zdanie próbne…'
+  const o=await s.testLektora()
+  w.textContent=o.wynik==='ok'?'Lektor działa: '+o.glos+'. Dźwięk ruszył po '+o.msDoGlosu+' ms, całość '+o.ms+' ms. Jeśli nic nie było słychać, sprawdź głośność i urządzenie wyjściowe Windows.':
+    o.wynik==='brak-glosu'?'Brak lokalnego polskiego głosu. W Windows: Ustawienia, Czas i język, Mowa, dodaj głos polski (Adam albo Paulina), potem uruchom Chrome ponownie.':
+    o.wynik==='sesja-trwa'?'Najpierw zakończ rozmowę głosową.':o.wynik==='przerwana'?'Test przerwany.':'Lektor nie zadziałał: '+(BLEDY_LEKTORA[o.kod]??o.kod)+' ('+o.kod+', '+(o.glos??'bez głosu')+').'
+}
+const KODY_UCHA={available:'gotowe: lokalne rozpoznawanie pl-PL jest dostępne',downloadable:'Chrome może pobrać pakiet mowy polskiej, ale jeszcze go nie ma',downloading:'Chrome pobiera pakiet mowy polskiej',unavailable:'ten Chrome nie rozpoznaje polskiej mowy lokalnie',denied:'mikrofon jest zablokowany dla tej strony','no-api':'ta przeglądarka nie ma rozpoznawania mowy','no-local':'ta przeglądarka nie ma lokalnego rozpoznawania mowy',origin:'rozmowa głosowa działa tylko pod adresem tego komputera'}
+el('testUcha').onclick=async()=>{
+  const w=el('wynikUcha');w.textContent='Sprawdzam…'
+  let d;try{d=await ucho.sprawdz()}catch{d={kod:'unknown'}}
+  w.textContent='Rozpoznawanie: '+(KODY_UCHA[d?.kod]??'stan nieznany')+' ('+(d?.kod??'unknown')+'). Mikrofon nie został włączony.'
+  pokazDziennik()
+}
+const NAZWY_FAZ={start:'początek',slychac:'dźwięk ruszył',koniec:'koniec',blad:'BŁĄD',przerwana:'przerwane','brak-glosu':'brak głosu',zamkniete:'zamknięte',zajete:'mikrofon w innej karcie',zmiana:'zmiana'}
+function pokazDziennik(){
+  const d=s.dziennik()
+  el('dziennikMowy').textContent=d.length?d.slice(-40).map(x=>(x.t/1000).toFixed(2).padStart(8)+' s  '+x.co.padEnd(14)+(NAZWY_FAZ[x.faza]??x.faza)+Object.entries(x).filter(([k])=>!['t','co','faza'].includes(k)).map(([k,v])=>'  '+k+'='+v).join('')).join('\n'):'(pusto)'
+}
+el('kopiujDziennik').onclick=async()=>{
+  const naglowek={przegladarka:navigator.userAgent,glosyPL:usta.glosy?.()??[],wybranyGlos:usta.nazwa?.()??null,tryb:s.tryb(),stan:s.stan().stan,powod:s.stan().powod,liczniki:s.licznik()}
+  try{await navigator.clipboard.writeText(JSON.stringify({naglowek,dziennik:s.dziennik()},null,1));el('kopiujDziennik').textContent='Skopiowano'}catch{el('kopiujDziennik').textContent='Nie udało się skopiować'}
+}
 if(PROBA)window.__proba={s,ucho,usta}
 l.stan().catch(()=>{el('tryb').textContent='Brak połączenia z serwerem demonstratora.'})

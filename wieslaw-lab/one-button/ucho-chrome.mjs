@@ -3,8 +3,15 @@
 import {diagnozaPL,dopuszczony} from './mowa.mjs'
 export function uchoChrome(okno=window){
   const S=okno.SpeechRecognition||okno.webkitSpeechRecognition
-  let echoBezpieczne=false
+  let echoBezpieczne=false,oddaj=null
   return {
+    // Jedna karta naraz: blokada przeglądarki na czas sesji głosowej. Druga karta dostaje odmowę i nie otwiera mikrofonu.
+    // Zamknięcie albo awaria karty zwalnia blokadę samo.
+    zajmij(){
+      if(oddaj||!okno.navigator.locks?.request)return Promise.resolve(true)
+      return new Promise(wynik=>{okno.navigator.locks.request('biegamy-wieslaw-mikrofon',{ifAvailable:true},b=>{if(!b){wynik(false);return}wynik(true);return new Promise(r=>{oddaj=r})}).catch(()=>wynik(true))})
+    },
+    zwolnij(){const o=oddaj;oddaj=null;o?.()},
     get echoBezpieczne(){return echoBezpieczne},
     ustawEcho(x){echoBezpieczne=x===true},
     async sprawdz(){
