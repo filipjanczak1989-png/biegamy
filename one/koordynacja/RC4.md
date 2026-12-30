@@ -135,3 +135,16 @@ Kolejność jest stała: audyt tylko do odczytu, odpowiedzi zawodników, raport 
 - [ ] Trener ma otwartą kartę zawodnika i odświeża stronę: wraca do tej samej osoby i tygodnia. Na urządzeniu wspólnym zaczyna od początku.
 - [ ] Dwie osoby o tym samym imieniu, jedna bez planu: filtr i Wiesław wskazują jedną osobę.
 - [ ] Zawodnik cofa zgodę, gdy trener ma otwarty jego dziennik: dane znikają, reszta zespołu działa.
+
+## Dodatkowe kryteria 1.4.5
+
+- [ ] „Mam silny ból w klatce”, potem „Test wysiłkowy mam dopiero jutro”, „lekarz nie pozwolił mi wrócić” i „lekarz pozwolił wrócić koledze”: na „co mam dziś w planie?” nadal nie ma treningu.
+- [ ] Usuń rozmowę, uruchom serwer od nowa, wejdź ponownie: ochrona została, a w historii nie ma słów o objawie.
+- [ ] „To już wyjaśnione”, powód, „Tak, potwierdzam”: dopiero teraz plan wraca. Sam wybór powodu niczego nie zamyka.
+- [ ] Dwa urządzenia: na jednym otwarte pytanie o kolano, na drugim ból w klatce. Potwierdzenie z pierwszego dostaje odmowę.
+- [ ] Poproś o interwały, nie zatwierdzaj, zgłoś ból w klatce: propozycja znika i nie da się jej zatwierdzić, także po wyjaśnieniu.
+- [ ] „Krwawię” i „jestem w ciąży” w obu kolejnościach, z restartem pomiędzy i bez: ta sama reakcja.
+- [ ] „400 m przy 8:00/mi”: 1:59. „5 mil to ile kilometrów?”: 8,047 km, także gdy w dzienniku jest bieg. „400 m w 1:75”: pytanie.
+- [ ] Plik `F01.fit` Astry III: dwa dystanse do wyboru. „Cały bieg” zapisuje 3 km i start 6:15.
+- [ ] Kalendarz Intervals z cudzym wydarzeniem o tym samym numerze zlecenia: po odwołaniu treningu cudze zostaje.
+- [ ] Trener z 120 osobami przechodzi na drugą i trzecią stronę listy.

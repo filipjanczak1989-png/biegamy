@@ -84,7 +84,8 @@ i rewizją człowieka, który pyta. Nie ma drugiego systemu kont, ról ani zgód
 | `czeslawStart` | `miejsce` | powitanie, podpowiedzi dla miejsca, historia (jeśli osobowość ma pamięć), czekające propozycje |
 | `czeslaw` | `miejsce`, `tekst` | odpowiedź; `zrodlo`: `lokalna`, `model` albo `brak` |
 | `czeslawHistoria` | — | własna rozmowa, do 50 wpisów |
-| `czeslawZapomnij` | `potwierdzam: true` | usuwa własną rozmowę |
+| `czeslawZapomnij` | `potwierdzam: true`, opcjonalnie `ostroznosc: true` | usuwa własną rozmowę. Otwarta sprawa po objawie zostaje (`ostroznosc: true` w odpowiedzi), dopóki osoba nie usunie także jej zapisu |
+| `czeslawWyjasnij` | `nr`, `powod`, `potwierdzam: true` | jedyna droga zamknięcia alarmu. 409, gdy w międzyczasie doszło coś nowego |
 | `czeslawPropozycje` | — | własne czekające propozycje |
 | `czeslawZaproponuj` | `narzedzie`, `dane` | zapisuje propozycję; niczego nie zmienia |
 | `czeslawZatwierdz`, `czeslawOdrzuc` | `id` | decyzja człowieka; zatwierdzenie wykonuje zwykłe polecenie serwera jego sesją |

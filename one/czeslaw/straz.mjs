@@ -26,16 +26,21 @@ const dlugo=r=>r.startsWith('znak-')?ZNAKI[r.slice(5)]:PAMIEC_DNI*DOBA
 // db: na dysku serwera, bez słów o objawie. Alarm przeżywa restart i zamkniętą kartę, a drugi proces i drugie urządzenie widzą go od razu.
 // Bez db (próby jednostkowe) wszystko zostaje w pamięci. Gdy zapis się nie uda, alarm obowiązuje z pamięci i zapisuje się przy pierwszej okazji.
 export function straz({zegar=Date.now,ile=5000,db=null}={}){
-  // zamkniete: kiedy osoba ostatnio zamknęła albo usunęła sprawę. Tylko w pamięci procesu, bo służy otwartym kartom, a po usunięciu ma nie zostać nic.
+  // zamkniete: kiedy osoba ostatnio wyczyściła rozmowę albo zamknęła sprawę. Służy otwartym kartom: stara karta nie przywraca zapisu usuniętego na innym
+  // urządzeniu, także po restarcie serwera (Astra I, LATE-RESTART). To sama godzina. Powstaje przy każdym czyszczeniu rozmowy, więc nie mówi, że był alarm.
   const pamiec=new Map(),zamkniete=new Map()
   const zamknieto=osoba=>{zamkniete.delete(osoba);zamkniete.set(osoba,zegar());while(zamkniete.size>ile)zamkniete.delete(zamkniete.keys().next().value)}
   // czeslaw_ostroznosc to tabela z 1.4.4. Trzyma najcięższą otwartą sprawę, żeby powrót do tamtego wydania nie zgubił alarmu.
   db?.exec(`CREATE TABLE IF NOT EXISTS czeslaw_ostroznosc(konto TEXT PRIMARY KEY,poziom TEXT NOT NULL,waga INTEGER NOT NULL,od INTEGER NOT NULL) STRICT;
     CREATE TABLE IF NOT EXISTS czeslaw_alarmy(konto TEXT NOT NULL,rodzaj TEXT NOT NULL,od INTEGER NOT NULL,PRIMARY KEY(konto,rodzaj)) STRICT;
+    CREATE TABLE IF NOT EXISTS czeslaw_wyczyszczono(konto TEXT PRIMARY KEY,kiedy INTEGER NOT NULL) STRICT;
     INSERT OR IGNORE INTO czeslaw_alarmy SELECT konto,poziom,od FROM czeslaw_ostroznosc`)
   const sql=db&&{czytaj:db.prepare('SELECT rodzaj,od FROM czeslaw_alarmy WHERE konto=?'),zapisz:db.prepare('INSERT INTO czeslaw_alarmy VALUES(?,?,?) ON CONFLICT(konto,rodzaj) DO UPDATE SET od=excluded.od'),
     usun:db.prepare('DELETE FROM czeslaw_alarmy WHERE konto=? AND rodzaj=?'),wszystko:db.prepare('DELETE FROM czeslaw_alarmy WHERE konto=?'),osoby:db.prepare('SELECT DISTINCT konto FROM czeslaw_alarmy'),
-    usunSkrot:db.prepare('DELETE FROM czeslaw_ostroznosc WHERE konto=?'),skrot:db.prepare('INSERT INTO czeslaw_ostroznosc VALUES(?,?,?,?)')}
+    czyste:db.prepare('INSERT INTO czeslaw_wyczyszczono VALUES(?,?) ON CONFLICT(konto) DO UPDATE SET kiedy=excluded.kiedy'),kiedy:db.prepare('SELECT kiedy FROM czeslaw_wyczyszczono WHERE konto=?'),
+    bezSladu:db.prepare('DELETE FROM czeslaw_wyczyszczono WHERE konto=?'),dawno:db.prepare('DELETE FROM czeslaw_wyczyszczono WHERE kiedy<=?'),usunSkrot:db.prepare('DELETE FROM czeslaw_ostroznosc WHERE konto=?'),skrot:db.prepare('INSERT INTO czeslaw_ostroznosc VALUES(?,?,?,?)')}
+  // Bez odczytu nie wiadomo, czy sprawy nie zamknięto, więc karta wtedy niczego nie przywraca. Sam nieczytelny dysk i tak wstrzymuje trening.
+  const ostatnio=osoba=>{const p=zamkniete.get(osoba)??-1;if(!sql)return p;try{return Math.max(p,sql.kiedy.get(osoba)?.kiedy??-1)}catch{return Infinity}}
   const najciezszy=m=>WAGA.findLast(p=>m.has(p))??null
   const zDysku=osoba=>new Map(sql.czytaj.all(osoba).map(w=>[w.rodzaj,w.od]))
   // Zmiana i skrót razem albo wcale. Pierwsze polecenie jest zapisem, więc dwa procesy ustawiają się w kolejce.
@@ -95,7 +100,7 @@ export function straz({zegar=Date.now,ile=5000,db=null}={}){
     // Otwarta karta oddaje alarm, którego serwer już nie ma: po starszej kopii bazy albo po nieudanym zapisie. Sprawy zamkniętej lub usuniętej
     // na innym urządzeniu nie przywraca. Zostaje pierwotna godzina, więc karta niczego też nie przedłuża.
     przywroc(osoba,poziom,od=0){
-      if(stan(osoba)||od<=(zamkniete.get(osoba)??-1))return false
+      if(stan(osoba)||od<=ostatnio(osoba))return false
       dodaj(osoba,[poziom],od>0&&od<=zegar()?od:zegar())
       return true
     },
@@ -107,7 +112,7 @@ export function straz({zegar=Date.now,ile=5000,db=null}={}){
       const s=stan(osoba),rodzaje=s&&ZAMYKA[s.poziom]?.[powod]
       if(!s||s.nr===null||s.nr!==nr)return 'nieaktualne'
       if(!rodzaje)return 'zly-powod'
-      if(sql)try{razem(osoba,()=>{for(const r of rodzaje)sql.usun.run(osoba,r)})}catch{return 'nieudane'}
+      if(sql)try{razem(osoba,()=>{for(const r of rodzaje)sql.usun.run(osoba,r);sql.czyste.run(osoba,zegar())})}catch{return 'nieudane'}
       const m=pamiec.get(osoba)
       for(const r of rodzaje)m?.delete(r)
       if(!m?.size)pamiec.delete(osoba)
@@ -115,15 +120,17 @@ export function straz({zegar=Date.now,ile=5000,db=null}={}){
       return 'zamkniete'
     },
     // Prawo do usunięcia danych: znika wszystko, co ta warstwa wie o osobie.
-    wymaz(osoba){
-      let bylo=false
-      if(sql)try{bylo=razem(osoba,()=>sql.wszystko.run(osoba)).changes>0}catch{return false}
-      if(pamiec.delete(osoba)||bylo)zamknieto(osoba)
+    // Usunięte konto nie zostawia nawet godziny.
+    wymaz(osoba,{slad=true}={}){
+      if(sql)try{razem(osoba,()=>{sql.wszystko.run(osoba);if(slad)sql.czyste.run(osoba,zegar());else sql.bezSladu.run(osoba)})}catch{return false}
+      pamiec.delete(osoba)
+      zamknieto(osoba)
       return true
     },
     sprzataj(){
       if(!sql)return 0
       let n=0
+      sql.dawno.run(zegar()-PAMIEC_DNI*DOBA)
       for(const {konto} of sql.osoby.all()){
         const stare=[...zDysku(konto)].filter(([r,od])=>!(dlugo(r)>zegar()-od))
         if(stare.length)n+=razem(konto,()=>stare.reduce((s,[r])=>s+Number(sql.usun.run(konto,r).changes),0))

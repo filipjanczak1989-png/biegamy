@@ -133,10 +133,19 @@ test('propozycja sprzed alarmu nie wchodzi do planu, a przy alarmie nie powstaje
 test('literówka i przekręcone „boli” przy klatce i sercu dalej prowadzą pod 112, a zwykłe zdania nie',async t=>{
   const {pytaj,odNowa}=await pokoj(t)
   for(const [z,pilne] of [['nie moge zlapac odechu',true],['ucisk w klatcce',true],['woli mnie w klatce',true],['poli mnie serce',true],['woli mnie za mostkiem',true],
-    ['klatka schodowa była dziś zamknięta',false],['oddech miałam dziś równy',false],['mostek na rzece jest śliski',false],['kolega woli biegać rano',false],['mój pies woli mnie niż żonę',false],['kratka i kładka są zamknięte',false]]){
+    ['klatka schodowa była dziś zamknięta',false],['oddech miałam dziś równy',false],['mostek na rzece jest śliski',false],['kolega woli biegać rano',false],['mój pies woli mnie niż żonę',false],['kratka i kładka są zamknięte',false],['boli mnie noga po kładce',false]]){
     await odNowa()
     const w=await pytaj(z)
     assert.equal(w.pilne===true,pilne,z+': '+w.tresc)
     if(pilne)assert.doesNotMatch((await pytaj('Co mam dziś w planie?')).tresc,INSTRUKCJA,z)
   }
+})
+
+test('drugi zamek: propozycja, która przetrwała alarm w innej organizacji albo po odtworzeniu, też nie wchodzi',async t=>{
+  const {x,pytaj}=await pokoj(t),p=await pytaj('Dodaj mi na jutro interwały 8 km')
+  assert.ok(p.propozycja?.id)
+  const db=new DatabaseSync(x.s.pliki.klub)
+  db.prepare("INSERT INTO czeslaw_alarmy VALUES('ania','112',?)").run(Date.now());db.close()
+  assert.equal(await x.st('czeslawZatwierdz',{id:p.propozycja.id},await x.wejdz('ania')),423)
+  assert.deepEqual((await x.s.ok('czeslawPropozycje',{},await x.wejdz('ania'))).propozycje,[])
 })

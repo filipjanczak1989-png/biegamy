@@ -89,7 +89,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const rejestruj=(wlasnie=null)=>zapiszRejestr(kopie,[...g.usuniecia(SYSTEM),...g.cofnieciaDoRejestru(SYSTEM)],{zegar,klucz,wlasnie})
   rejestruj()
   const stan={ostatnia:null,wynik:'brak',nieoczyszczone:0}
-  let trwa=Promise.resolve(),zamykam=false,wKolejce=0
+  let trwa=Promise.resolve(),zamykam=false,wKolejce=0,ponowienie=null
   // Czyszczenie kopii działa w osobnym procesie: przebudowa wielu plików nie zatrzymuje użytkowników. Bierze cały rejestr, a nie
   // jedną osobę, więc nadrabia też to, czego nie dokończono przed zatrzymaniem serwera.
   function oczysc(){
@@ -110,14 +110,20 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
       })
       return trwa
     }
-    trwa=trwa.then(()=>new Promise(gotowe=>execFile(process.execPath,['--no-warnings',fileURLToPath(new URL('polecenie.mjs',import.meta.url)),'oczysc',kopie],{timeout:H,env:{...process.env,BIEGAMY_ONE_KLUCZ_KOPII:klucz?.toString('hex')??''}},(e,wyjscie)=>{
+    // Zajęty plik albo przerwany proces nie może zostawić cofniętej zgody w kopii do następnej okazji: druga próba po dwóch sekundach, kolejne co dziesięć minut.
+    const przebieg=proba=>new Promise(gotowe=>execFile(process.execPath,['--no-warnings',fileURLToPath(new URL('polecenie.mjs',import.meta.url)),'oczysc',kopie],{timeout:H,env:{...process.env,BIEGAMY_ONE_KLUCZ_KOPII:klucz?.toString('hex')??''}},(e,wyjscie)=>{
       let w=null
       try{w=JSON.parse(wyjscie)}catch{}
+      const dobrze=!e&&w&&!w.bledy.length
+      // Powód bez danych osób: rodzaj błędu z procesu albo z kopii, bez nazw katalogów.
+      log('kopie-oczyszczone',{oczyszczone:w?.oczyszczone??0,bledy:w?.bledy.length??1,...(dobrze?{}:{proba,powod:String(w?.bledy[0]?.replace(/^[^:]*: /,'')??e?.code??e?.signal??'brak wyniku').slice(0,120)})})
+      if(!dobrze&&proba===1&&!zamykam)return setTimeout(()=>gotowe(przebieg(2)),2000)
       wKolejce--
-      if(!wKolejce&&!e&&w&&!w.bledy.length)stan.nieoczyszczone=0
-      log('kopie-oczyszczone',{oczyszczone:w?.oczyszczone??0,bledy:w?.bledy.length??1})
+      if(!wKolejce&&dobrze)stan.nieoczyszczone=0
+      if(!dobrze&&!zamykam&&!ponowienie)ponowienie=setTimeout(()=>{ponowienie=null;if(!zamykam)void oczysc()},600000).unref()
       gotowe()
-    })))
+    }))
+    trwa=trwa.then(()=>przebieg(1))
     return trwa
   }
   let straznik=null

@@ -256,7 +256,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     // Najcięższe sygnały trafiają na dysk, zanim zacznie powstawać odpowiedź.
     const pilne=['112','przerwij','kryzys'].includes(poziom)
     if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
-    if(poziom==='kryzys'||pilne&&czyj==='ja'){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}
+    if(poziom==='kryzys'||pilne&&czyj==='ja')czuwa.zapisz(k.konto,poziom)
     const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&(()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)))
     if(!zawodnik)return zapisana(w)
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
@@ -939,7 +939,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       }
     },
     // Dla mapy danych One: usunięcie konta i kopia danych. Bez sesji, woła je serwer przy usuwaniu konta.
-    usunKonto:konto=>(czuwa.wymaz(konto),{rozmowy:rozmowy.usunKonto(konto),propozycje:prop.usunKonto(konto),preferencje:pref.usunKonto(konto),podpowiedzi:podp.usunKonto(konto),zarty:zarty.usunKonto(konto)}),
+    usunKonto:konto=>(czuwa.wymaz(konto,{slad:false}),{rozmowy:rozmowy.usunKonto(konto),propozycje:prop.usunKonto(konto),preferencje:pref.usunKonto(konto),podpowiedzi:podp.usunKonto(konto),zarty:zarty.usunKonto(konto)}),
     kopia:konto=>({rozmowy:rozmowy.kopia(konto),propozycje:prop.kopia(konto),preferencje:pref.kopia(konto),podpowiedzi:podp.kopia(konto),zarty:zarty.kopia(konto),ostroznosc:czuwa.kopia(konto)}),
     sprzataj:()=>({rozmowy:rozmowy.sprzataj(),propozycje:prop.sprzataj(),podpowiedzi:podp.sprzataj(),zarty:zarty.sprzataj(),ostroznosc:czuwa.sprzataj()})
   })

@@ -190,6 +190,24 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(a, 'Usuń zapis')
                 expect(a.locator('.cz-reszta')).to_be_hidden()
                 assert one('czeslawZapomnij', {'potwierdzam': True}, sesje['Zawodnik 02']).get('ostroznosc') is None
+                # 4aa. Alarm z drugiego urządzenia: po powrocie do karty znika czekająca propozycja i zachęty, a sprawa ma pytanie z potwierdzeniem w dwóch krokach.
+                a.get_by_label('Pytanie do Wiesława').fill('Ustaw cel tygodnia na 42 km')
+                klik(a, 'Zapytaj')
+                expect(a.locator('[data-propozycja=cel-tygodnia]')).to_have_count(1)
+                one('czeslaw', {'tekst': 'Mam silny ból w klatce piersiowej', 'miejsce': 'ogolne'}, sesje['Zawodnik 02'])
+                a.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+                expect(a.locator('.cz-sprawa')).to_be_visible()
+                expect(a.locator('[data-propozycja]')).to_have_count(0)
+                for ukryte in a.locator('.cz-skroty, .cz-podpowiedzi').all():
+                    expect(ukryte).to_be_hidden()
+                klik(a, 'To już wyjaśnione')
+                a.locator('.cz-sprawa button').first.click()
+                expect(a.locator('.cz-sprawa')).to_contain_text('Potwierdzasz:')
+                foto(a, 'czeslaw-potwierdzenie-sprawy')
+                klik(a, 'Tak, potwierdzam')
+                expect(a.locator('.cz-sprawa')).to_be_hidden()
+                assert one('celTygodnia', {}, sesje['Zawodnik 02'])['metry'] == 40000
+                klik(a, 'Usuń tę rozmowę')
                 # 4b. Pamięć trwała: zdanie staje się propozycją, zapis następuje po „Zatwierdź”, a panel pokazuje pięć osobnych części.
                 # Zapis da się poprawić i usunąć, a informacja o zdrowiu nie przechodzi.
                 kto = sesje['Zawodnik 02']

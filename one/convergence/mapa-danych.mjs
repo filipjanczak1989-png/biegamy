@@ -89,6 +89,7 @@ export const MAPA={
     czeslaw_zarty:{kolumny:'org,konto,zart,czas',usun:'konto=:k',kopia:zwykla('Żarty Wiesława, które już padły','konto=:k')},
     // Ostrożność po objawie: sam poziom i godzina, bez słów. Trzyma ją serwer najwyżej trzydzieści dni albo do potwierdzenia przez osobę.
     // Każda sprawa osobno, a do tego połówki nagłego stanu („krwawię”, „ciąża”). Tabela niżej to skrót dla wydania 1.4.4.
+    czeslaw_wyczyszczono:{kolumny:'konto,kiedy',usun:'konto=:k',kopia:zwykla('Kiedy ostatnio wyczyszczono rozmowę z Wiesławem','konto=:k')},
     czeslaw_alarmy:{kolumny:'konto,rodzaj,od',usun:'konto=:k',kopia:zwykla('Ostrożność Wiesława po Twoim objawie','konto=:k')},
     czeslaw_ostroznosc:{kolumny:'konto,poziom,waga,od',usun:'konto=:k',kopia:zwykla('Najcięższa z tych spraw','konto=:k',{pomin:['waga']})},
     // Decyzje o podpowiedziach Wiesława (etap 10): tylko klucz sytuacji i decyzja, bez treści i bez nazw innych osób.

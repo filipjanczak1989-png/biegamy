@@ -43,6 +43,8 @@ test('zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, 
   assert.deepEqual(d.prepare('SELECT * FROM czeslaw_ostroznosc').all().map(w=>({...w})),[{konto:'ania',poziom:'112',waga:6,od:teraz}])
   const nr=a.stan('ania').nr
   assert.deepEqual(d.prepare('SELECT rodzaj FROM czeslaw_alarmy ORDER BY rodzaj').all().map(w=>w.rodzaj),['112','dolegliwosc','przerwij'],'każda sprawa ma własny wiersz')
+  straz({zegar:()=>teraz,db:otworz()})
+  assert.equal(d.prepare('SELECT count(*) n FROM czeslaw_alarmy').get().n,3,'restart nie gubi lżejszych spraw')
   teraz-=3*DOBA
   assert.deepEqual(a.stan('ania'),{poziom:'112',tryb:'blokada',swiezy:true,nr},'zegar cofnięty o trzy dni nie kasuje alarmu')
   teraz+=(3+PAMIEC_DNI)*DOBA-1
@@ -54,6 +56,9 @@ test('zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, 
   a.zapisz('ela','ciaza')
   assert.equal(straz({zegar:()=>teraz,db:otworz()}).znaki('ela').ciaza,true,'ciąża z poziomu działa także po restarcie')
   assert.deepEqual([a.wyjasnij('ela',{nr:b.stan('ela').nr,powod:'pomylka'}),b.stan('ela'),b.znaki('ela').ciaza],['zamkniete',null,false])
+  // Zgoda lekarza zamyka sprawę, ale ciąża trwa dalej i zmienia ocenę następnych objawów.
+  a.zapisz('ola','ciaza');a.zapamietaj('ola',{ciaza:true})
+  assert.deepEqual([a.wyjasnij('ola',{nr:a.stan('ola').nr,powod:'lekarz'}),a.stan('ola'),b.znaki('ola').ciaza],['zamkniete',null,true])
 })
 
 test('awaria zapisu: alarm obowiązuje, przyznaje się do niej i zapisuje przy pierwszej okazji; nieudane zamknięcie nie zdejmuje alarmu',t=>{
@@ -145,4 +150,29 @@ test('zajęta baza: usunięcie zapisu ostrożności kończy się błędem, a nie
   await assert.rejects(silnik.zapomnij({id:1},{ostroznosc:true}),e=>e.kod===503)
   druga.exec('COMMIT')
   assert.equal(straz({db:otworz()}).stan('ania').poziom,'112')
+})
+
+// Astra I, NEVER REGRESS II, LATE-RESTART: po restarcie druga, stara karta przywracała alarm, który osoba usunęła.
+test('usunięcie i zamknięcie działają po restarcie, a godzina bez alarmu nie mówi, że był',()=>{
+  const db=new DatabaseSync(':memory:'),czas={t:1e12},nowa=()=>straz({db,zegar:()=>czas.t}),slad=()=>db.prepare('SELECT konto,kiedy FROM czeslaw_wyczyszczono ORDER BY konto').all().map(w=>({...w}))
+  let s=nowa()
+  s.zapisz('ania','112');const od=czas.t
+  czas.t+=1000;assert.equal(s.wymaz('ania'),true)
+  czas.t+=1000;s=nowa()
+  assert.deepEqual([s.przywroc('ania','112',od),s.stan('ania')],[false,null])
+  // Zamknięcie potwierdzeniem tak samo.
+  s.zapisz('ela','przerwij');const e=czas.t
+  czas.t+=1000;assert.equal(s.wyjasnij('ela',{nr:s.stan('ela').nr,powod:'lekarz'}),'zamkniete')
+  s=nowa();assert.deepEqual([s.przywroc('ela','przerwij',e),s.stan('ela')],[false,null])
+  // Zgłoszenie późniejsze niż czyszczenie wraca z karty, jeśli serwer je zgubił.
+  czas.t+=5000
+  assert.equal(s.przywroc('ania','112',czas.t-1000),true)
+  // Zwykłe czyszczenie rozmowy bez żadnego alarmu zostawia taki sam ślad, więc sama godzina niczego nie zdradza.
+  s.wymaz('ola')
+  assert.deepEqual(slad().map(w=>w.konto),['ania','ela','ola'])
+  s.wymaz('ola',{slad:false})
+  assert.deepEqual(slad().map(w=>w.konto),['ania','ela'],'usunięte konto nie zostawia nic')
+  czas.t+=31*86400000;s.sprzataj()
+  assert.deepEqual(slad(),[])
+  db.close()
 })
