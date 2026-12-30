@@ -1,6 +1,6 @@
 {
- "kontrakt": "biegamy-kalkulator-wieslawa-v1",
- "uwaga": "pytanie to zdanie człowieka; wywolanie to to, co ma wybrać model; odpowiedz to dokładny wynik modułu. Dane osoby: syntetyczny zawodnik „marek”, dzień 2026-12-20.",
+ "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+ "uwaga": "pytanie to zdanie człowieka; wywolanie to to, co ma wybrać model; odpowiedz to dokładny wynik modułu. Dane osoby: syntetyczny zawodnik „marek”, dzień 2026-12-20. dopowiedzenia: watek to pole watek poprzedniej odpowiedzi, które gospodarz rozmowy oddaje przy następnym zdaniu.",
  "przyklady": [
   {
    "pytanie": "10 km w 46:40 to jakie tempo?",
@@ -17,7 +17,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "tempo",
     "stan": "policzone",
     "wejscie": {
@@ -82,7 +82,44 @@
     "zalozenia": [],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:40"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo",
+       "wartosc": 280,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo na milę",
+       "wartosc": 450.616,
+       "jednostka": "s/mi"
+      },
+      {
+       "nazwa": "prędkość",
+       "wartosc": 12.857,
+       "jednostka": "km/h"
+      },
+      {
+       "nazwa": "prędkość w milach",
+       "wartosc": 7.989,
+       "jednostka": "mph"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -101,7 +138,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "tempo",
     "stan": "policzone",
     "wejscie": {
@@ -166,7 +203,45 @@
     "zalozenia": [],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "minuty": 46,
+       "sekundy": 40
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo",
+       "wartosc": 280,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo na milę",
+       "wartosc": 450.616,
+       "jednostka": "s/mi"
+      },
+      {
+       "nazwa": "prędkość",
+       "wartosc": 12.857,
+       "jednostka": "km/h"
+      },
+      {
+       "nazwa": "prędkość w milach",
+       "wartosc": 7.989,
+       "jednostka": "mph"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -184,7 +259,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "tempo",
     "stan": "dopytaj",
     "wejscie": null,
@@ -193,7 +268,27 @@
     "uwagi": [],
     "pytanie": {
      "co": "czas",
-     "opis": "czas: „46:75” ma minuty albo sekundy powyżej 59"
+     "opis": "czas: „46:75” ma minuty albo sekundy powyżej 59",
+     "pole": "czas"
+    },
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:75"
+      }
+     },
+     "stan": "dopytaj",
+     "liczby": [],
+     "pytanie": {
+      "co": "czas",
+      "pole": "czas"
+     }
     }
    }
   },
@@ -213,7 +308,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "czas",
     "stan": "policzone",
     "wejscie": {
@@ -255,7 +350,35 @@
     "zalozenia": [],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "czas",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 400,
+       "jednostka": "m"
+      },
+      "tempo": {
+       "zapis": "8:00",
+       "jednostka": "min/mi"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "czas",
+       "wartosc": 119.303,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo",
+       "wartosc": 298.258,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -273,7 +396,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "czas",
     "stan": "dopytaj",
     "wejscie": null,
@@ -282,7 +405,27 @@
     "uwagi": [],
     "pytanie": {
      "co": "jednostka tempa",
-     "opis": "tempo: „8:00” bez jednostki; obsługiwane: min/km, min/mi, min/100m, min/okrazenie"
+     "opis": "tempo: „8:00” bez jednostki; obsługiwane: min/km, min/mi, min/100m, min/okrazenie",
+     "pole": "tempo"
+    },
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "czas",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 400,
+       "jednostka": "m"
+      },
+      "tempo": {
+       "zapis": "8:00"
+      }
+     },
+     "stan": "dopytaj",
+     "liczby": [],
+     "pytanie": {
+      "co": "jednostka tempa",
+      "pole": "tempo"
+     }
     }
    }
   },
@@ -301,7 +444,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "dystans",
     "stan": "policzone",
     "wejscie": {
@@ -341,7 +484,34 @@
     "zalozenia": [],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "dystans",
+     "argumenty": {
+      "czas": {
+       "minuty": 45
+      },
+      "tempo": {
+       "zapis": "5:30",
+       "jednostka": "min/km"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "dystans",
+       "wartosc": 8181.818,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "dystans w milach",
+       "wartosc": 5.084,
+       "jednostka": "mi"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -356,7 +526,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "przelicz",
     "stan": "policzone",
     "wejscie": {
@@ -404,7 +574,36 @@
     "zalozenia": [],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "przelicz",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 5,
+       "jednostka": "mi"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "dystans",
+       "wartosc": 8046.72,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "dystans w milach",
+       "wartosc": 5,
+       "jednostka": "mi"
+      },
+      {
+       "nazwa": "okrążenia 400 m",
+       "wartosc": 20.117,
+       "jednostka": "okrążenia"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -419,7 +618,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "przelicz",
     "stan": "policzone",
     "wejscie": {
@@ -502,7 +701,51 @@
     "zalozenia": [],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "przelicz",
+     "argumenty": {
+      "tempo": {
+       "wartosc": 12,
+       "jednostka": "km/h"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo",
+       "wartosc": 300,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo na milę",
+       "wartosc": 482.803,
+       "jednostka": "s/mi"
+      },
+      {
+       "nazwa": "prędkość",
+       "wartosc": 12,
+       "jednostka": "km/h"
+      },
+      {
+       "nazwa": "prędkość w milach",
+       "wartosc": 7.456,
+       "jednostka": "mph"
+      },
+      {
+       "nazwa": "czas okrążenia 400 m",
+       "wartosc": 120,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "prędkość w metrach na sekundę",
+       "wartosc": 3.333,
+       "jednostka": "m/s"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -523,7 +766,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "miedzyczasy",
     "stan": "policzone",
     "wejscie": {
@@ -663,7 +906,47 @@
       }
      }
     ],
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "miedzyczasy",
+     "argumenty": {
+      "dystans": {
+       "nazwa": "półmaraton"
+      },
+      "czas": {
+       "zapis": "1:45:30"
+      },
+      "co": {
+       "wartosc": 5,
+       "jednostka": "km"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo średnie",
+       "wartosc": 300.036,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "czas końcowy",
+       "wartosc": 6330,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "liczba odcinków",
+       "wartosc": 5,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "ostatni odcinek",
+       "wartosc": 1097.5,
+       "jednostka": "m"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -681,7 +964,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "okrazenia",
     "stan": "policzone",
     "wejscie": {
@@ -866,7 +1149,44 @@
       }
      }
     ],
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "okrazenia",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 3,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "12:00"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "liczba okrążeń",
+       "wartosc": 7.5,
+       "jednostka": "okrążenia"
+      },
+      {
+       "nazwa": "czas okrążenia",
+       "wartosc": 96,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo",
+       "wartosc": 240,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "czas całości",
+       "wartosc": 720,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -897,7 +1217,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "interwaly_plan",
     "stan": "policzone",
     "wejscie": {
@@ -994,7 +1314,67 @@
     ],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "interwaly_plan",
+     "argumenty": {
+      "odcinki": [
+       {
+        "powtorzenia": 3,
+        "dystans": {
+         "wartosc": 1000,
+         "jednostka": "m"
+        },
+        "tempo": {
+         "zapis": "4:00",
+         "jednostka": "min/km"
+        },
+        "tempoDo": {
+         "zapis": "4:10",
+         "jednostka": "min/km"
+        },
+        "przerwaCzas": {
+         "sekundy": 60
+        }
+       }
+      ]
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "liczba powtórzeń",
+       "wartosc": 3,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "dystans odcinków",
+       "wartosc": 3000,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "czas odcinków",
+       "wartosc": 735,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "liczba przerw",
+       "wartosc": 2,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "czas przerw",
+       "wartosc": 120,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "czas całego treningu",
+       "wartosc": 855,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -1017,7 +1397,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "interwaly_plan",
     "stan": "czesciowe",
     "wejscie": {
@@ -1106,7 +1486,49 @@
     ],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "interwaly_plan",
+     "argumenty": {
+      "odcinki": [
+       {
+        "powtorzenia": 3,
+        "dystans": {
+         "wartosc": 1000,
+         "jednostka": "m"
+        },
+        "przerwaCzas": {
+         "sekundy": 60
+        }
+       }
+      ]
+     },
+     "stan": "czesciowe",
+     "liczby": [
+      {
+       "nazwa": "liczba powtórzeń",
+       "wartosc": 3,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "dystans odcinków",
+       "wartosc": 3000,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "liczba przerw",
+       "wartosc": 2,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "czas przerw",
+       "wartosc": 120,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -1117,7 +1539,7 @@
     "argumenty": {}
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "interwaly_wykonanie",
     "stan": "policzone",
     "wejscie": {
@@ -1394,7 +1816,56 @@
       }
      }
     ],
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "interwaly_wykonanie",
+     "argumenty": {},
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo powtórzeń",
+       "wartosc": 215,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "rozrzut tempa powtórzeń",
+       "wartosc": 4.8,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "ostatnie powtórzenie wobec pierwszego",
+       "wartosc": 10.3,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "powtórzenia w założonym tempie",
+       "wartosc": 5,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "czas odcinków",
+       "wartosc": 860.1,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "czas przerw",
+       "wartosc": 675,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "czas całego treningu",
+       "wartosc": 2815.1000000000004,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "średnia przerwa",
+       "wartosc": 75,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -1417,7 +1888,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "prognoza",
     "stan": "policzone",
     "wejscie": {
@@ -1475,7 +1946,39 @@
     ],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "prognoza",
+     "argumenty": {
+      "wynik": {
+       "dystans": {
+        "wartosc": 10,
+        "jednostka": "km"
+       },
+       "czas": {
+        "zapis": "46:40"
+       }
+      },
+      "cel": {
+       "nazwa": "półmaraton"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "prognoza: półmaraton",
+       "wartosc": 6251,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo prognozy",
+       "wartosc": 296.267,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -1498,7 +2001,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "prognoza",
     "stan": "odmowa",
     "wejscie": {
@@ -1534,7 +2037,28 @@
     "zalozenia": [],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "prognoza",
+     "argumenty": {
+      "wynik": {
+       "dystans": {
+        "wartosc": 5,
+        "jednostka": "km"
+       },
+       "czas": {
+        "zapis": "22:00"
+       }
+      },
+      "cel": {
+       "nazwa": "maraton"
+      }
+     },
+     "stan": "odmowa",
+     "liczby": [],
+     "pytanie": null
+    }
    }
   },
   {
@@ -1549,7 +2073,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "prognoza",
     "stan": "policzone",
     "wejscie": {
@@ -1588,7 +2112,25 @@
     ],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "prognoza",
+     "argumenty": {
+      "cel": {
+       "nazwa": "półmaraton"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "prognoza: półmaraton",
+       "wartosc": 5081,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -1601,7 +2143,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "plan_wykonanie",
     "stan": "policzone",
     "wejscie": {
@@ -1767,7 +2309,58 @@
       "procent": 102.6
      }
     ],
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "plan_wykonanie",
+     "argumenty": {
+      "skala": "tydzien"
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "realizacja jednostek",
+       "wartosc": 100,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "realizacja dystansu",
+       "wartosc": 102.6,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "jednostki, które minęły",
+       "wartosc": 6,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "jednostki wykonane",
+       "wartosc": 6,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "jednostki wykonane z niepełnym dystansem",
+       "wartosc": 0,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "jednostki niewykonane",
+       "wartosc": 0,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "dystans zaplanowany",
+       "wartosc": 80400,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "dystans wykonany",
+       "wartosc": 82489,
+       "jednostka": "m"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -1782,7 +2375,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "statystyki",
     "stan": "policzone",
     "wejscie": {
@@ -2057,7 +2650,85 @@
       "do": "2026-10-31"
      }
     },
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "statystyki",
+     "argumenty": {
+      "od": "2026-11-01",
+      "do": "2026-11-30",
+      "porownaj": true
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "biegi",
+       "wartosc": 24,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "dni z treningiem",
+       "wartosc": 28,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "dystans",
+       "wartosc": 285506,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "czas całkowity",
+       "wartosc": 83528,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "czas ruchu",
+       "wartosc": 82554,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo całkowite",
+       "wartosc": 293,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo w ruchu",
+       "wartosc": 289,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "najdłuższy bieg",
+       "wartosc": 24925,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "obciążenie",
+       "wartosc": 3795,
+       "jednostka": "pkt"
+      },
+      {
+       "nazwa": "zmiana: dystans",
+       "wartosc": 6613,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "zmiana: czas całkowity",
+       "wartosc": 2257,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "zmiana tempa",
+       "wartosc": -1,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "zmiana: obciążenie",
+       "wartosc": 132,
+       "jednostka": "pkt"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -2073,7 +2744,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "rekordy",
     "stan": "policzone",
     "wejscie": {
@@ -2113,7 +2784,31 @@
     ],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "rekordy",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "rekord: 10 km",
+       "wartosc": 2276,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo rekordu: 10 km",
+       "wartosc": 226.693,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -2124,7 +2819,7 @@
     "argumenty": {}
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "obciazenie",
     "stan": "policzone",
     "wejscie": {
@@ -2260,7 +2955,51 @@
     ],
     "uwagi": [],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "obciazenie",
+     "argumenty": {},
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "obciążenie z 7 dni",
+       "wartosc": 1077,
+       "jednostka": "pkt"
+      },
+      {
+       "nazwa": "7 dni wobec średniej 4 tygodni",
+       "wartosc": 1.13,
+       "jednostka": "×"
+      },
+      {
+       "nazwa": "zmęczenie (7 dni)",
+       "wartosc": 159.6,
+       "jednostka": "pkt/dzień"
+      },
+      {
+       "nazwa": "forma (42 dni)",
+       "wartosc": 135.9,
+       "jednostka": "pkt/dzień"
+      },
+      {
+       "nazwa": "świeżość",
+       "wartosc": -23.7,
+       "jednostka": "pkt/dzień"
+      },
+      {
+       "nazwa": "monotonia (7 dni)",
+       "wartosc": 1.5,
+       "jednostka": "średnia/odchylenie"
+      },
+      {
+       "nazwa": "zmiana tempa spokojnych biegów",
+       "wartosc": -0.6,
+       "jednostka": "s/km na miesiąc"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -2274,7 +3013,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "tempo_treningu",
     "stan": "sprzeczne",
     "wejscie": {
@@ -2327,7 +3066,25 @@
      "co": "sprzeczne pomiary",
      "opis": "czas w ruchu (3100 s) jest dłuższy od czasu całkowitego (3000 s); tempo w ruchu i postoje nie są policzone"
     },
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo_treningu",
+     "argumenty": {
+      "metry": 10000,
+      "czas": 3000,
+      "ruch": 3100
+     },
+     "stan": "sprzeczne",
+     "liczby": [
+      {
+       "nazwa": "tempo całkowite",
+       "wartosc": 300,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -2341,7 +3098,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "tempo_treningu",
     "stan": "czesciowe",
     "wejscie": {
@@ -2391,7 +3148,25 @@
      "zapis nie ma pomiaru czasu w ruchu"
     ],
     "pytanie": null,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo_treningu",
+     "argumenty": {
+      "metry": 10000,
+      "czas": 3000,
+      "ruch": null
+     },
+     "stan": "czesciowe",
+     "liczby": [
+      {
+       "nazwa": "tempo całkowite",
+       "wartosc": 300,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    }
    }
   },
   {
@@ -2413,7 +3188,7 @@
     }
    },
    "odpowiedz": {
-    "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
     "funkcja": "sprawdz_spojnosc",
     "stan": "sprzeczne",
     "wejscie": {
@@ -2494,7 +3269,1995 @@
      "opis": "10 km w 46:40 daje 4:40/km, a podane tempo to 4:36/km; jedna z trzech liczb jest inna, niż podano"
     },
     "zgodne": false,
-    "zrodloObliczen": "wzorzec-kontraktu"
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "sprawdz_spojnosc",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:40"
+      },
+      "tempo": {
+       "zapis": "4:36",
+       "jednostka": "min/km"
+      }
+     },
+     "stan": "sprzeczne",
+     "liczby": [
+      {
+       "nazwa": "tempo z dystansu i czasu",
+       "wartosc": 280,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo podane",
+       "wartosc": 276,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "różnica tempa",
+       "wartosc": 4,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "czas, gdyby dystans i tempo były dobre",
+       "wartosc": 2760,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "dystans, gdyby czas i tempo były dobre",
+       "wartosc": 10144.928,
+       "jednostka": "m"
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  },
+  {
+   "pytanie": "Co szybsze: 10 km w 46:36 czy 10 km w 46:44?",
+   "wywolanie": {
+    "funkcja": "porownaj",
+    "argumenty": {
+     "a": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:36"
+      }
+     },
+     "b": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "zapis": "46:44"
+      }
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "porownaj",
+    "stan": "policzone",
+    "wejscie": {
+     "a": {
+      "sKm": 279.6,
+      "zapis": "46:36 na 10 km",
+      "metry": 10000,
+      "sekundy": 2796
+     },
+     "b": {
+      "sKm": 280.4,
+      "zapis": "46:44 na 10 km",
+      "metry": 10000,
+      "sekundy": 2804
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo: a",
+      "wartosc": 279.6,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "tempo: b",
+      "wartosc": 280.4,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "różnica tempa",
+      "wartosc": -0.8,
+      "jednostka": "s/km",
+      "zapis": "−0,8 s/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo a − tempo b, z wartości dokładnych; ujemna znaczy, że a jest szybsze",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapisy obu temp są takie same; różnica wynika z wartości dokładnych"
+      }
+     },
+     {
+      "nazwa": "różnica względna",
+      "wartosc": -0.285,
+      "jednostka": "%",
+      "zapis": "−0,3%",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "(tempo a − tempo b) ÷ tempo b",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapisy obu temp są takie same; różnica wynika z wartości dokładnych"
+      }
+     },
+     {
+      "nazwa": "różnica czasu",
+      "wartosc": -8,
+      "jednostka": "s",
+      "zapis": "−0:08",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas a − czas b na tym samym dystansie",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapisy obu temp są takie same; różnica wynika z wartości dokładnych"
+      }
+     }
+    ],
+    "zalozenia": [
+     "porównanie dotyczy tempa na kilometr i czasu na tym samym dystansie",
+     "po zaokrągleniu oba zapisy są takie same, ale wartości dokładne się różnią"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "wniosek": {
+     "szybszy": "a",
+     "rowne": false,
+     "rowneWZapisie": true
+    },
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "porownaj",
+     "argumenty": {
+      "a": {
+       "dystans": {
+        "wartosc": 10,
+        "jednostka": "km"
+       },
+       "czas": {
+        "zapis": "46:36"
+       }
+      },
+      "b": {
+       "dystans": {
+        "wartosc": 10,
+        "jednostka": "km"
+       },
+       "czas": {
+        "zapis": "46:44"
+       }
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo: a",
+       "wartosc": 279.6,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo: b",
+       "wartosc": 280.4,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "różnica tempa",
+       "wartosc": -0.8,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "różnica względna",
+       "wartosc": -0.285,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "różnica czasu",
+       "wartosc": -8,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  },
+  {
+   "pytanie": "10 km z 200 m podbiegów w 55 minut: ile to po płaskim?",
+   "wywolanie": {
+    "funkcja": "przewyzszenia",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "wGoreM": 200,
+     "czas": {
+      "minuty": 55
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "przewyzszenia",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "wGoreM": 200,
+     "czas": {
+      "sekundy": 3300,
+      "zapis": "55:00"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "przewyższenie na kilometr",
+      "wartosc": 20,
+      "jednostka": "m/km",
+      "zapis": "20 m/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "metry w górę ÷ dystans w kilometrach",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "średnie nachylenie",
+      "wartosc": 2,
+      "jednostka": "%",
+      "zapis": "2%",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "metry w górę ÷ dystans; tak, jakby cała trasa szła równo pod górę",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans równoważny po płaskim",
+      "wartosc": 12000,
+      "jednostka": "m",
+      "zapis": "12 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "dystans + 10 × metry w górę (wyscig.mjs, One)",
+      "niepewnosc": {
+       "stan": "założenie",
+       "opis": "liczba wynika z umowy One: metr w górę liczy się jak 10 m po płaskim; zbiegów umowa nie uwzględnia"
+      }
+     },
+     {
+      "nazwa": "tempo",
+      "wartosc": 330,
+      "jednostka": "s/km",
+      "zapis": "5:30/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo równoważne po płaskim",
+      "wartosc": 275,
+      "jednostka": "s/km",
+      "zapis": "4:35/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas ÷ dystans równoważny po płaskim",
+      "niepewnosc": {
+       "stan": "założenie",
+       "opis": "liczba wynika z umowy One: metr w górę liczy się jak 10 m po płaskim; zbiegów umowa nie uwzględnia"
+      }
+     },
+     {
+      "nazwa": "prędkość wznoszenia",
+      "wartosc": 218.182,
+      "jednostka": "m/h",
+      "zapis": "218,18 m/h",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "metry w górę ÷ czas całego biegu w godzinach",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "metr w górę liczony jak 10 m po płaskim: to umowa One do planowania startu, a nie pomiar wysiłku",
+     "zbiegi, nawierzchnia i wysokość nad poziomem morza nie są uwzględnione"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "przewyzszenia",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "wGoreM": 200,
+      "czas": {
+       "minuty": 55
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "przewyższenie na kilometr",
+       "wartosc": 20,
+       "jednostka": "m/km"
+      },
+      {
+       "nazwa": "średnie nachylenie",
+       "wartosc": 2,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "dystans równoważny po płaskim",
+       "wartosc": 12000,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "tempo",
+       "wartosc": 330,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo równoważne po płaskim",
+       "wartosc": 275,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "prędkość wznoszenia",
+       "wartosc": 218.182,
+       "jednostka": "m/h"
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  },
+  {
+   "pytanie": "Zrobiłem 5 km z planowanych 8 km. Jak to się liczy?",
+   "wywolanie": {
+    "funkcja": "ocena_wykonania",
+    "argumenty": {
+     "plan": {
+      "dystans": {
+       "wartosc": 8,
+       "jednostka": "km"
+      }
+     },
+     "wykonanie": {
+      "dystans": {
+       "wartosc": 5,
+       "jednostka": "km"
+      }
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "ocena_wykonania",
+    "stan": "policzone",
+    "wejscie": {
+     "plan": {
+      "metry": 8000
+     },
+     "wykonanie": {
+      "metry": 5000
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "plan",
+      "wartosc": 8000,
+      "jednostka": "m",
+      "zapis": "8 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "cel jednostki w mierze, w której zadano trening",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "wykonano",
+      "wartosc": 5000,
+      "jednostka": "m",
+      "zapis": "5 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "pomiar z treningu w mierze planu",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "realizacja",
+      "wartosc": 62.5,
+      "jednostka": "%",
+      "zapis": "62,5%",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "wykonano ÷ plan; klasa wynika z wartości dokładnej, a nie z zapisu",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "różnica",
+      "wartosc": -3000,
+      "jednostka": "m",
+      "zapis": "−3 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "wykonano − plan",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "to, czy trening się odbył, i to, ile planu zrobiono, to dwa osobne fakty",
+     "klasy: częściowo do 70% włącznie, ponad plan od 130%; porównanie na wartościach dokładnych"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "ocena": {
+     "klasa": "częściowo",
+     "odbylSie": true,
+     "miara": "metry",
+     "pelny": false,
+     "granice": {
+      "czesciowo": 70,
+      "ponadPlan": 130
+     }
+    },
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "ocena_wykonania",
+     "argumenty": {
+      "plan": {
+       "dystans": {
+        "wartosc": 8,
+        "jednostka": "km"
+       }
+      },
+      "wykonanie": {
+       "dystans": {
+        "wartosc": 5,
+        "jednostka": "km"
+       }
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "plan",
+       "wartosc": 8000,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "wykonano",
+       "wartosc": 5000,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "realizacja",
+       "wartosc": 62.5,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "różnica",
+       "wartosc": -3000,
+       "jednostka": "m"
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  },
+  {
+   "pytanie": "Miało być 8 km, wyszło 5601 m.",
+   "wywolanie": {
+    "funkcja": "ocena_wykonania",
+    "argumenty": {
+     "plan": {
+      "dystans": {
+       "wartosc": 8,
+       "jednostka": "km"
+      }
+     },
+     "wykonanie": {
+      "dystans": {
+       "wartosc": 5601,
+       "jednostka": "m"
+      }
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "ocena_wykonania",
+    "stan": "policzone",
+    "wejscie": {
+     "plan": {
+      "metry": 8000
+     },
+     "wykonanie": {
+      "metry": 5601
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "plan",
+      "wartosc": 8000,
+      "jednostka": "m",
+      "zapis": "8 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "cel jednostki w mierze, w której zadano trening",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "wykonano",
+      "wartosc": 5601,
+      "jednostka": "m",
+      "zapis": "5,601 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "pomiar z treningu w mierze planu",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "realizacja",
+      "wartosc": 70.013,
+      "jednostka": "%",
+      "zapis": "70,01%",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "wykonano ÷ plan; klasa wynika z wartości dokładnej, a nie z zapisu",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "różnica",
+      "wartosc": -2399,
+      "jednostka": "m",
+      "zapis": "−2,399 km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "wykonano − plan",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "to, czy trening się odbył, i to, ile planu zrobiono, to dwa osobne fakty",
+     "klasy: częściowo do 70% włącznie, ponad plan od 130%; porównanie na wartościach dokładnych"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "ocena": {
+     "klasa": "wykonany",
+     "odbylSie": true,
+     "miara": "metry",
+     "pelny": false,
+     "granice": {
+      "czesciowo": 70,
+      "ponadPlan": 130
+     }
+    },
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "ocena_wykonania",
+     "argumenty": {
+      "plan": {
+       "dystans": {
+        "wartosc": 8,
+        "jednostka": "km"
+       }
+      },
+      "wykonanie": {
+       "dystans": {
+        "wartosc": 5601,
+        "jednostka": "m"
+       }
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "plan",
+       "wartosc": 8000,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "wykonano",
+       "wartosc": 5601,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "realizacja",
+       "wartosc": 70.013,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "różnica",
+       "wartosc": -2399,
+       "jednostka": "m"
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  },
+  {
+   "pytanie": "Z 6 powtórzeń zrobiłem 4.",
+   "wywolanie": {
+    "funkcja": "ocena_wykonania",
+    "argumenty": {
+     "plan": {
+      "powtorzenia": 6
+     },
+     "wykonanie": {
+      "powtorzenia": 4
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "ocena_wykonania",
+    "stan": "policzone",
+    "wejscie": {
+     "plan": {
+      "powtorzenia": 6
+     },
+     "wykonanie": {
+      "powtorzenia": 4
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "plan",
+      "wartosc": 6,
+      "jednostka": "szt.",
+      "zapis": "6",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "cel jednostki w mierze, w której zadano trening",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "wykonano",
+      "wartosc": 4,
+      "jednostka": "szt.",
+      "zapis": "4",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "pomiar z treningu w mierze planu",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "realizacja",
+      "wartosc": 66.667,
+      "jednostka": "%",
+      "zapis": "66,7%",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "wykonano ÷ plan; klasa wynika z wartości dokładnej, a nie z zapisu",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "różnica",
+      "wartosc": -2,
+      "jednostka": "szt.",
+      "zapis": "−2",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "wykonano − plan",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "to, czy trening się odbył, i to, ile planu zrobiono, to dwa osobne fakty",
+     "klasy: częściowo do 70% włącznie, ponad plan od 130%; porównanie na wartościach dokładnych"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "ocena": {
+     "klasa": "częściowo",
+     "odbylSie": true,
+     "miara": "powtorzenia",
+     "pelny": false,
+     "granice": {
+      "czesciowo": 70,
+      "ponadPlan": 130
+     }
+    },
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "ocena_wykonania",
+     "argumenty": {
+      "plan": {
+       "powtorzenia": 6
+      },
+      "wykonanie": {
+       "powtorzenia": 4
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "plan",
+       "wartosc": 6,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "wykonano",
+       "wartosc": 4,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "realizacja",
+       "wartosc": 66.667,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "różnica",
+       "wartosc": -2,
+       "jednostka": "szt."
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  },
+  {
+   "pytanie": "Jak wyszła moja ostatnia jednostka wobec planu?",
+   "dane": "marek",
+   "wywolanie": {
+    "funkcja": "ocena_wykonania",
+    "argumenty": {}
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "ocena_wykonania",
+    "stan": "policzone",
+    "wejscie": {
+     "plan": {
+      "metry": 24600
+     },
+     "wykonanie": {
+      "metry": 25250,
+      "sekundy": 7659
+     },
+     "jednostka": {
+      "dzien": "2026-12-20",
+      "typ": "Długi bieg",
+      "stan": "wykonany"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "plan",
+      "wartosc": 24600,
+      "jednostka": "m",
+      "zapis": "24,6 km",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs), jednostka z 2026-12-20",
+      "podstawa": "cel jednostki w mierze, w której zadano trening",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "wykonano",
+      "wartosc": 25250,
+      "jednostka": "m",
+      "zapis": "25,25 km",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs), jednostka z 2026-12-20",
+      "podstawa": "pomiar z treningu w mierze planu",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "realizacja",
+      "wartosc": 102.642,
+      "jednostka": "%",
+      "zapis": "102,6%",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs), jednostka z 2026-12-20",
+      "podstawa": "wykonano ÷ plan; klasa wynika z wartości dokładnej, a nie z zapisu",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "różnica",
+      "wartosc": 650,
+      "jednostka": "m",
+      "zapis": "+650 m",
+      "zrodlo": "plan rozliczony przez One (wykonanie.mjs), jednostka z 2026-12-20",
+      "podstawa": "wykonano − plan",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "to, czy trening się odbył, i to, ile planu zrobiono, to dwa osobne fakty",
+     "klasy: częściowo do 70% włącznie, ponad plan od 130%; porównanie na wartościach dokładnych"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "ocena": {
+     "klasa": "wykonany",
+     "odbylSie": true,
+     "miara": "metry",
+     "pelny": true,
+     "granice": {
+      "czesciowo": 70,
+      "ponadPlan": 130
+     }
+    },
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "ocena_wykonania",
+     "argumenty": {},
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "plan",
+       "wartosc": 24600,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "wykonano",
+       "wartosc": 25250,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "realizacja",
+       "wartosc": 102.642,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "różnica",
+       "wartosc": 650,
+       "jednostka": "m"
+      }
+     ],
+     "pytanie": null
+    }
+   }
+  }
+ ],
+ "dopowiedzenia": [
+  {
+   "poprzedniePytanie": "10 km w 46:36 to jakie tempo?",
+   "poprzednieWywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    },
+    "stan": "policzone",
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 279.6,
+      "jednostka": "s/km"
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 449.973,
+      "jednostka": "s/mi"
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.876,
+      "jednostka": "km/h"
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 8,
+      "jednostka": "mph"
+     }
+    ],
+    "pytanie": null
+   },
+   "pytanie": "A w 45 minut?",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "zmiany": {
+      "czas": {
+       "minuty": 45
+      }
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "tempo",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "czas": {
+      "sekundy": 2700,
+      "zapis": "45:00"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 270,
+      "jednostka": "s/km",
+      "zapis": "4:30/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans (2700 s ÷ 10 km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 434.523,
+      "jednostka": "s/mi",
+      "zapis": "7:15/milę",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo na kilometr × 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 13.333,
+      "jednostka": "km/h",
+      "zapis": "13,3 km/h",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "3600 ÷ tempo w sekundach na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 8.285,
+      "jednostka": "mph",
+      "zapis": "8,3 mph",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "prędkość w km/h ÷ 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "minuty": 45
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo",
+       "wartosc": 270,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo na milę",
+       "wartosc": 434.523,
+       "jednostka": "s/mi"
+      },
+      {
+       "nazwa": "prędkość",
+       "wartosc": 13.333,
+       "jednostka": "km/h"
+      },
+      {
+       "nazwa": "prędkość w milach",
+       "wartosc": 8.285,
+       "jednostka": "mph"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "tempo",
+     "zmienione": [
+      "czas"
+     ],
+     "usuniete": []
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "10 km w 46:36 to jakie tempo?",
+   "poprzednieWywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    },
+    "stan": "policzone",
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 279.6,
+      "jednostka": "s/km"
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 449.973,
+      "jednostka": "s/mi"
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.876,
+      "jednostka": "km/h"
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 8,
+      "jednostka": "mph"
+     }
+    ],
+    "pytanie": null
+   },
+   "pytanie": "A półmaraton w tym tempie?",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "funkcja": "czas",
+     "zmiany": {
+      "dystans": {
+       "nazwa": "półmaraton"
+      }
+     },
+     "odniesienia": {
+      "tempo": "tempo"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "czas",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 21097.5,
+      "zapis": "półmaraton (półmaraton (21,0975 km))"
+     },
+     "tempo": {
+      "sKm": 279.6,
+      "zapis": "279,6 s/km"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "czas",
+      "wartosc": 5898.861,
+      "jednostka": "s",
+      "zapis": "1:38:19",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas = dystans × tempo (21,0975 km × 279,6 s/km)",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "tempo",
+      "wartosc": 279.6,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo z pytania przeliczone na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "czas",
+     "argumenty": {
+      "dystans": {
+       "nazwa": "półmaraton"
+      },
+      "tempo": {
+       "wartosc": 279.6,
+       "jednostka": "s/km"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "czas",
+       "wartosc": 5898.861,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo",
+       "wartosc": 279.6,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "tempo",
+     "zmienione": [
+      "dystans",
+      "tempo"
+     ],
+     "usuniete": []
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "10 km w 46:36 to jakie tempo?",
+   "poprzednieWywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46:36"
+     }
+    },
+    "stan": "policzone",
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 279.6,
+      "jednostka": "s/km"
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 449.973,
+      "jednostka": "s/mi"
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.876,
+      "jednostka": "km/h"
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 8,
+      "jednostka": "mph"
+     }
+    ],
+    "pytanie": null
+   },
+   "pytanie": "A o ile to szybciej niż 46:44?",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "funkcja": "porownaj",
+     "zmiany": {
+      "b": {
+       "dystans": {
+        "wartosc": 10,
+        "jednostka": "km"
+       },
+       "czas": {
+        "zapis": "46:44"
+       }
+      }
+     },
+     "odniesienia": {
+      "a.dystans": "argument:dystans",
+      "a.czas": "argument:czas"
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "porownaj",
+    "stan": "policzone",
+    "wejscie": {
+     "a": {
+      "sKm": 279.6,
+      "zapis": "46:36 na 10 km",
+      "metry": 10000,
+      "sekundy": 2796
+     },
+     "b": {
+      "sKm": 280.4,
+      "zapis": "46:44 na 10 km",
+      "metry": 10000,
+      "sekundy": 2804
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo: a",
+      "wartosc": 279.6,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "tempo: b",
+      "wartosc": 280.4,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "różnica tempa",
+      "wartosc": -0.8,
+      "jednostka": "s/km",
+      "zapis": "−0,8 s/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo a − tempo b, z wartości dokładnych; ujemna znaczy, że a jest szybsze",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapisy obu temp są takie same; różnica wynika z wartości dokładnych"
+      }
+     },
+     {
+      "nazwa": "różnica względna",
+      "wartosc": -0.285,
+      "jednostka": "%",
+      "zapis": "−0,3%",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "(tempo a − tempo b) ÷ tempo b",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapisy obu temp są takie same; różnica wynika z wartości dokładnych"
+      }
+     },
+     {
+      "nazwa": "różnica czasu",
+      "wartosc": -8,
+      "jednostka": "s",
+      "zapis": "−0:08",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas a − czas b na tym samym dystansie",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapisy obu temp są takie same; różnica wynika z wartości dokładnych"
+      }
+     }
+    ],
+    "zalozenia": [
+     "porównanie dotyczy tempa na kilometr i czasu na tym samym dystansie",
+     "po zaokrągleniu oba zapisy są takie same, ale wartości dokładne się różnią"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "wniosek": {
+     "szybszy": "a",
+     "rowne": false,
+     "rowneWZapisie": true
+    },
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "porownaj",
+     "argumenty": {
+      "b": {
+       "dystans": {
+        "wartosc": 10,
+        "jednostka": "km"
+       },
+       "czas": {
+        "zapis": "46:44"
+       }
+      },
+      "a": {
+       "dystans": {
+        "wartosc": 10,
+        "jednostka": "km"
+       },
+       "czas": {
+        "zapis": "46:36"
+       }
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo: a",
+       "wartosc": 279.6,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo: b",
+       "wartosc": 280.4,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "różnica tempa",
+       "wartosc": -0.8,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "różnica względna",
+       "wartosc": -0.285,
+       "jednostka": "%"
+      },
+      {
+       "nazwa": "różnica czasu",
+       "wartosc": -8,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "tempo",
+     "zmienione": [
+      "b",
+      "a.dystans",
+      "a.czas"
+     ],
+     "usuniete": []
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "Ile zajmie 10 km?",
+   "poprzednieWywolanie": {
+    "funkcja": "czas",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "czas",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     }
+    },
+    "stan": "dopytaj",
+    "liczby": [],
+    "pytanie": {
+     "co": "brak pola",
+     "pole": "tempo"
+    }
+   },
+   "pytanie": "Po 5:00 na kilometr.",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "zmiany": {
+      "tempo": {
+       "zapis": "5:00",
+       "jednostka": "min/km"
+      }
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "czas",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "tempo": {
+      "sKm": 300,
+      "zapis": "5:00 min/km"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "czas",
+      "wartosc": 3000,
+      "jednostka": "s",
+      "zapis": "50:00",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "czas = dystans × tempo (10 km × 300 s/km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo",
+      "wartosc": 300,
+      "jednostka": "s/km",
+      "zapis": "5:00/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo z pytania przeliczone na kilometr",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "czas",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "tempo": {
+       "zapis": "5:00",
+       "jednostka": "min/km"
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "czas",
+       "wartosc": 3000,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "tempo",
+       "wartosc": 300,
+       "jednostka": "s/km"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "czas",
+     "zmienione": [
+      "tempo"
+     ],
+     "usuniete": []
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "10 km w 46.40 to jakie tempo?",
+   "poprzednieWywolanie": {
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46.40"
+     }
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "tempo",
+    "argumenty": {
+     "dystans": {
+      "wartosc": 10,
+      "jednostka": "km"
+     },
+     "czas": {
+      "zapis": "46.40"
+     }
+    },
+    "stan": "dopytaj",
+    "liczby": [],
+    "pytanie": {
+     "co": "zapis czasu",
+     "pole": "czas"
+    }
+   },
+   "pytanie": "46 minut 40 sekund.",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "zmiany": {
+      "czas": {
+       "minuty": 46,
+       "sekundy": 40
+      }
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "tempo",
+    "stan": "policzone",
+    "wejscie": {
+     "dystans": {
+      "metry": 10000,
+      "zapis": "10 km"
+     },
+     "czas": {
+      "sekundy": 2800,
+      "zapis": "46:40"
+     }
+    },
+    "liczby": [
+     {
+      "nazwa": "tempo",
+      "wartosc": 280,
+      "jednostka": "s/km",
+      "zapis": "4:40/km",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo = czas ÷ dystans (2800 s ÷ 10 km)",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "tempo na milę",
+      "wartosc": 450.616,
+      "jednostka": "s/mi",
+      "zapis": "7:31/milę",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "tempo na kilometr × 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość",
+      "wartosc": 12.857,
+      "jednostka": "km/h",
+      "zapis": "12,9 km/h",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "3600 ÷ tempo w sekundach na kilometr",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     },
+     {
+      "nazwa": "prędkość w milach",
+      "wartosc": 7.989,
+      "jednostka": "mph",
+      "zapis": "8 mph",
+      "zrodlo": "liczby podane w pytaniu",
+      "podstawa": "prędkość w km/h ÷ 1,609344",
+      "niepewnosc": {
+       "stan": "zaokrąglenie",
+       "opis": "zapis jest zaokrąglony; wartość dokładna stoi w polu wartosc"
+      }
+     }
+    ],
+    "zalozenia": [],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "tempo",
+     "argumenty": {
+      "dystans": {
+       "wartosc": 10,
+       "jednostka": "km"
+      },
+      "czas": {
+       "minuty": 46,
+       "sekundy": 40
+      }
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "tempo",
+       "wartosc": 280,
+       "jednostka": "s/km"
+      },
+      {
+       "nazwa": "tempo na milę",
+       "wartosc": 450.616,
+       "jednostka": "s/mi"
+      },
+      {
+       "nazwa": "prędkość",
+       "wartosc": 12.857,
+       "jednostka": "km/h"
+      },
+      {
+       "nazwa": "prędkość w milach",
+       "wartosc": 7.989,
+       "jednostka": "mph"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "tempo",
+     "zmienione": [
+      "czas"
+     ],
+     "usuniete": []
+    }
+   }
+  },
+  {
+   "poprzedniePytanie": "Ile potrwa 6 × 800 m po 3:20 z przerwą 2 minuty?",
+   "poprzednieWywolanie": {
+    "funkcja": "interwaly_plan",
+    "argumenty": {
+     "odcinki": [
+      {
+       "powtorzenia": 6,
+       "dystans": {
+        "wartosc": 800,
+        "jednostka": "m"
+       },
+       "tempo": {
+        "zapis": "3:20",
+        "jednostka": "min/km"
+       },
+       "przerwaCzas": {
+        "minuty": 2
+       }
+      }
+     ]
+    }
+   },
+   "watek": {
+    "kontrakt": "biegamy-watek-obliczen-v1",
+    "funkcja": "interwaly_plan",
+    "argumenty": {
+     "odcinki": [
+      {
+       "powtorzenia": 6,
+       "dystans": {
+        "wartosc": 800,
+        "jednostka": "m"
+       },
+       "tempo": {
+        "zapis": "3:20",
+        "jednostka": "min/km"
+       },
+       "przerwaCzas": {
+        "minuty": 2
+       }
+      }
+     ]
+    },
+    "stan": "policzone",
+    "liczby": [
+     {
+      "nazwa": "liczba powtórzeń",
+      "wartosc": 6,
+      "jednostka": "szt."
+     },
+     {
+      "nazwa": "dystans odcinków",
+      "wartosc": 4800,
+      "jednostka": "m"
+     },
+     {
+      "nazwa": "czas odcinków",
+      "wartosc": 960,
+      "jednostka": "s"
+     },
+     {
+      "nazwa": "liczba przerw",
+      "wartosc": 5,
+      "jednostka": "szt."
+     },
+     {
+      "nazwa": "czas przerw",
+      "wartosc": 600,
+      "jednostka": "s"
+     },
+     {
+      "nazwa": "czas całego treningu",
+      "wartosc": 1560,
+      "jednostka": "s"
+     }
+    ],
+    "pytanie": null
+   },
+   "pytanie": "A z 8 powtórzeniami?",
+   "wywolanie": {
+    "funkcja": "dopowiedz",
+    "argumenty": {
+     "zmiany": {
+      "odcinki": [
+       {
+        "powtorzenia": 8,
+        "dystans": {
+         "wartosc": 800,
+         "jednostka": "m"
+        },
+        "tempo": {
+         "zapis": "3:20",
+         "jednostka": "min/km"
+        },
+        "przerwaCzas": {
+         "minuty": 2
+        }
+       }
+      ]
+     }
+    }
+   },
+   "odpowiedz": {
+    "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+    "funkcja": "interwaly_plan",
+    "stan": "policzone",
+    "wejscie": {
+     "odcinki": [
+      {
+       "rodzaj": "Interwał",
+       "powtorzenia": 8,
+       "metry": 800,
+       "tempo": 200,
+       "tempoDo": 200,
+       "postojSek": 120
+      }
+     ]
+    },
+    "liczby": [
+     {
+      "nazwa": "liczba powtórzeń",
+      "wartosc": 8,
+      "jednostka": "szt.",
+      "zapis": "8",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma powtórzeń ze wszystkich pozycji",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "dystans odcinków",
+      "wartosc": 6400,
+      "jednostka": "m",
+      "zapis": "6,4 km",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: metry × powtórzenia, bez przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas odcinków",
+      "wartosc": 1280,
+      "jednostka": "s",
+      "zapis": "21:20",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: metry × tempo, bez przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "liczba przerw",
+      "wartosc": 7,
+      "jednostka": "szt.",
+      "zapis": "7",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "powtórzenia − 1 w każdej pozycji z przerwą",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas przerw",
+      "wartosc": 840,
+      "jednostka": "s",
+      "zapis": "14:00",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "suma: czas przerwy × liczba przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     },
+     {
+      "nazwa": "czas całego treningu",
+      "wartosc": 2120,
+      "jednostka": "s",
+      "zapis": "35:20",
+      "zrodlo": "rozpis podany w pytaniu",
+      "podstawa": "czas odcinków z tempa + czas przerw",
+      "niepewnosc": {
+       "stan": "brak"
+      }
+     }
+    ],
+    "zalozenia": [
+     "czas odcinków, czas przerw i czas całego treningu to trzy osobne liczby",
+     "po ostatnim powtórzeniu nie ma przerwy"
+    ],
+    "uwagi": [],
+    "pytanie": null,
+    "zrodloObliczen": "wzorzec-kontraktu",
+    "watek": {
+     "kontrakt": "biegamy-watek-obliczen-v1",
+     "funkcja": "interwaly_plan",
+     "argumenty": {
+      "odcinki": [
+       {
+        "powtorzenia": 8,
+        "dystans": {
+         "wartosc": 800,
+         "jednostka": "m"
+        },
+        "tempo": {
+         "zapis": "3:20",
+         "jednostka": "min/km"
+        },
+        "przerwaCzas": {
+         "minuty": 2
+        }
+       }
+      ]
+     },
+     "stan": "policzone",
+     "liczby": [
+      {
+       "nazwa": "liczba powtórzeń",
+       "wartosc": 8,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "dystans odcinków",
+       "wartosc": 6400,
+       "jednostka": "m"
+      },
+      {
+       "nazwa": "czas odcinków",
+       "wartosc": 1280,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "liczba przerw",
+       "wartosc": 7,
+       "jednostka": "szt."
+      },
+      {
+       "nazwa": "czas przerw",
+       "wartosc": 840,
+       "jednostka": "s"
+      },
+      {
+       "nazwa": "czas całego treningu",
+       "wartosc": 2120,
+       "jednostka": "s"
+      }
+     ],
+     "pytanie": null
+    },
+    "dopowiedzenie": {
+     "do": "interwaly_plan",
+     "zmienione": [
+      "odcinki"
+     ],
+     "usuniete": []
+    }
    }
   }
  ]

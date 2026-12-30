@@ -58,6 +58,17 @@
   "typ": "Spokojny bieg",
   "bieg": true,
   "stan": "wykonany",
+  "ocena": {
+   "klasa": "częściowo",
+   "miara": "metry",
+   "zapis": {
+    "plan": "8 km",
+    "wykonano": "5 km",
+    "procent": "62,5%",
+    "roznica": "−3 km"
+   },
+   "pelny": false
+  },
   "dystans": {
    "plan": 8000,
    "wykonano": 5000,
@@ -144,6 +155,17 @@
     "typ": "Spokojny bieg",
     "bieg": true,
     "stan": "wykonany",
+    "ocena": {
+     "klasa": "częściowo",
+     "miara": "metry",
+     "zapis": {
+      "plan": "8 km",
+      "wykonano": "5 km",
+      "procent": "62,5%",
+      "roznica": "−3 km"
+     },
+     "pelny": false
+    },
     "dystans": {
      "plan": 8000,
      "wykonano": 5000,
@@ -172,6 +194,17 @@
     "typ": "Spokojny bieg",
     "bieg": true,
     "stan": "wykonany",
+    "ocena": {
+     "klasa": "wykonany",
+     "miara": "metry",
+     "zapis": {
+      "plan": "10 km",
+      "wykonano": "10 km",
+      "procent": "100%",
+      "roznica": "bez różnicy"
+     },
+     "pelny": true
+    },
     "dystans": {
      "plan": 10000,
      "wykonano": 10000,
@@ -200,6 +233,12 @@
     "typ": "Spokojny bieg",
     "bieg": true,
     "stan": "zaplanowany",
+    "ocena": {
+     "klasa": "niewykonany",
+     "miara": "metry",
+     "zapis": null,
+     "pelny": null
+    },
     "dystans": {
      "plan": 6000,
      "wykonano": null,

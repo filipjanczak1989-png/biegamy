@@ -12,9 +12,10 @@ import {prognozy,prognozaZWyniku,wyniki,trendWydolnosci,CELE} from './wydolnosc.
 import {analizaTreningu} from './odcinki.mjs'
 import {czasyPlanu,rozliczenie} from './plan.mjs'
 import {obliczenie} from './kontrakt-obliczen.mjs'
+import {ocenaWykonania,porownajDokladnie,GRANICE_WYKONANIA} from './ocena.mjs'
 import {MILA,OKRAZENIE,POLMARATON,MARATON,GRANICE,portWzorcowy,czasSlowem,tempoSlowem,dystansSlowem,tempoTreningu} from './jednostki.mjs'
 
-export const KONTRAKT_KALKULATORA='biegamy-kalkulator-wieslawa-v1'
+export const KONTRAKT_KALKULATORA='biegamy-kalkulator-wieslawa-v2'
 export const STANY={policzone:'wszystkie liczby są policzone',czesciowe:'część liczb jest, części nie ma; każda brakująca ma powód',dopytaj:'wejście jest niepełne albo niejednoznaczne; pole pytanie mówi, czego brakuje',
   sprzeczne:'podane liczby nie zgadzają się ze sobą; odpowiedź pokazuje, co z czego wynika',odmowa:'kalkulator celowo nie podaje liczby, bo wynik byłby niewiarygodny; powód stoi przy liczbie','brak danych':'funkcja potrzebuje dziennika albo planu, a ich nie ma, albo nie ma w nich potrzebnego pomiaru','błąd wywołania':'nieznana funkcja albo argumenty niezgodne ze schematem; liczb nie ma'}
 const lp=(n,m)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m}),z3=n=>Math.round(n*1000)/1000,calk=n=>Number.isInteger(n)&&n>=0,liczba=n=>typeof n==='number'&&Number.isFinite(n)
@@ -261,6 +262,64 @@ const FUNKCJE_KOD={
     return {stan:zgodne?'policzone':'sprzeczne',wejscie:{dystans:d,czas:c,tempo:{sKm:z3(t.sKm),zapis:t.zapis}},zgodne,
       liczby:zgodne?liczby:[...liczby,L('czas, gdyby dystans i tempo były dobre',port.czasOdcinka({metry:d.metry,tempoS:t.sKm}),'s',WZOR.czas),L('dystans, gdyby czas i tempo były dobre',port.dystans({sekundy:c.sekundy,tempoS:t.sKm}),'m',WZOR.dystans)],
       ...(zgodne?{}:{pytanie:{co:'sprzeczne dane',opis:d.zapis+' w '+c.zapis+' daje '+tempoSlowem(zTego)+', a podane tempo to '+tempoSlowem(t.sKm)+'; jedna z trzech liczb jest inna, niż podano'}})}
+  },
+  // Porównanie dwóch wyników albo temp. Znak i różnica powstają z wartości dokładnych; zaokrągla się dopiero zapis (XIX-02).
+  porownaj(a,{port}){
+    const strona=(x,pole)=>{
+      if(!x||typeof x!=='object')zle(pole+': oczekiwany obiekt {dystans, czas} albo {tempo}')
+      if(x.tempo!==undefined&&(x.dystans!==undefined||x.czas!==undefined)||x.tempo===undefined&&(x.dystans===undefined||x.czas===undefined))zle(pole+': podaj dystans i czas albo samo tempo')
+      if(x.tempo!==undefined){const t=tempoZ(x.tempo,port,pole+'.tempo');return {sKm:t.sKm,zapis:t.zapis,metry:null,sekundy:null}}
+      const d=metryZ(x.dystans,pole+'.dystans'),c=sekundyZ(x.czas,pole+'.czas'),sKm=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy})
+      zakresTempa(sKm,c.zapis+' na '+d.zapis,pole)
+      return {sKm,zapis:c.zapis+' na '+d.zapis,metry:d.metry,sekundy:c.sekundy}
+    }
+    const A=strona(a.a,'a'),B=strona(a.b,'b'),p=porownajDokladnie(A.sKm,B.sKm,{zapis:tempoSlowem,jednostka:'s/km',mniejLepiej:true}),tenSam=A.metry!==null&&A.metry===B.metry
+    const R=(n,v,j,pod,zapis)=>({...L(n,v,j,pod),zapis,niepewnosc:p.rowneWZapisie&&!p.rowne?{stan:'zaokrąglenie',opis:'zapisy obu temp są takie same; różnica wynika z wartości dokładnych'}:PEWNA})
+    return {wejscie:{a:A,b:B},wniosek:{szybszy:p.ktory,rowne:p.rowne,rowneWZapisie:p.rowneWZapisie},
+      liczby:[L('tempo: a',A.sKm,'s/km',WZOR.tempo),L('tempo: b',B.sKm,'s/km',WZOR.tempo),R('różnica tempa',p.roznica,'s/km','tempo a − tempo b, z wartości dokładnych; ujemna znaczy, że a jest szybsze',p.zapisRoznicy),
+        ...(p.rowne?[]:[R('różnica względna',100*p.wzgledna,'%','(tempo a − tempo b) ÷ tempo b',(p.wzgledna<0?'−':'+')+lp(Math.abs(100*p.wzgledna),Math.abs(100*p.wzgledna)<.05?3:1)+'%')]),
+        ...(tenSam?[(()=>{const r=porownajDokladnie(A.sekundy,B.sekundy,{zapis:czasSlowem,zapisRoznicy:(v,m)=>m?lp(v,m)+' s':czasSlowem(v),mniejLepiej:true});return R('różnica czasu',r.roznica,'s','czas a − czas b na tym samym dystansie',r.zapisRoznicy)})()]:[])],
+      zalozenia:['porównanie dotyczy tempa na kilometr'+(tenSam?' i czasu na tym samym dystansie':A.metry!==null&&B.metry!==null?'; dystanse są różne, więc czasy nie są porównywane':''),...(p.uwaga?[p.uwaga]:[])]}
+  },
+  // Przewyższenia. Jedyna reguła przeliczenia to ta z One (wyscig.mjs): metr w górę liczy się jak 10 m po płaskim. To umowa do planowania, nie pomiar.
+  przewyzszenia(a,{port}){
+    const d=metryZ(a.dystans),g=a.wGoreM,dol=a.wDolM
+    if(!liczba(g)||g<0||g>20000)zle('wGoreM: metry w górę od 0 do 20 000')
+    if(dol!==undefined&&(!liczba(dol)||dol<0||dol>20000))zle('wDolM: metry w dół od 0 do 20 000')
+    if(g>d.metry*.5)dopytaj('zakres przewyższenia','wGoreM: '+lp(g,0)+' m w górę na '+d.zapis+' to średnio ponad 50% nachylenia')
+    const c=a.czas!==undefined?sekundyZ(a.czas):null,rowno=d.metry+10*g,umowa={stan:'założenie',opis:'liczba wynika z umowy One: metr w górę liczy się jak 10 m po płaskim; zbiegów umowa nie uwzględnia'},pod='dystans + 10 × metry w górę (wyscig.mjs, One)'
+    const liczby=[L('przewyższenie na kilometr',g/(d.metry/1000),'m/km','metry w górę ÷ dystans w kilometrach'),L('średnie nachylenie',100*g/d.metry,'%','metry w górę ÷ dystans; tak, jakby cała trasa szła równo pod górę'),
+      ...(dol!==undefined?[L('bilans wysokości',g-dol,'m','metry w górę − metry w dół')]:[]),L('dystans równoważny po płaskim',rowno,'m',pod,{niepewnosc:umowa})]
+    if(c){
+      const sKm=port.tempoOdcinka({metry:d.metry,sekundy:c.sekundy});zakresTempa(sKm,c.zapis+' na '+d.zapis,'wynik')
+      liczby.push(L('tempo',sKm,'s/km',WZOR.tempo),L('tempo równoważne po płaskim',port.tempoOdcinka({metry:rowno,sekundy:c.sekundy}),'s/km','czas ÷ dystans równoważny po płaskim',{niepewnosc:umowa}),...(g>0?[L('prędkość wznoszenia',g/c.sekundy*3600,'m/h','metry w górę ÷ czas całego biegu w godzinach')]:[]))
+    }
+    return {wejscie:{dystans:d,wGoreM:g,...(dol!==undefined?{wDolM:dol}:{}),...(c?{czas:c}:{})},liczby,zalozenia:['metr w górę liczony jak 10 m po płaskim: to umowa One do planowania startu, a nie pomiar wysiłku','zbiegi, nawierzchnia i wysokość nad poziomem morza nie są uwzględnione']}
+  },
+  // Ocena jednej jednostki: czy się odbyła i ile planu zrobiono. Z liczb w pytaniu albo z planu rozliczonego przez One.
+  ocena_wykonania(a,{dane}){
+    const miary=(x,pole)=>{
+      if(x===undefined||x===null)return null
+      if(typeof x!=='object')zle(pole+': oczekiwany obiekt z polami dystans, czas albo powtorzenia')
+      if(x.powtorzenia!==undefined&&!(calk(x.powtorzenia)&&x.powtorzenia<=200))zle(pole+'.powtorzenia: liczba całkowita od 0 do 200')
+      return {...(x.dystans!==undefined?{metry:metryZ(x.dystans,pole+'.dystans').metry}:{}),...(x.czas!==undefined?{sekundy:sekundyZ(x.czas,pole+'.czas').sekundy}:{}),...(x.powtorzenia!==undefined?{powtorzenia:x.powtorzenia}:{})}
+    }
+    let plan,wyk,stan=null,zrodlo='liczby podane w pytaniu',opis=null
+    if(a.dzien!==undefined||a.plan===undefined){
+      const {jednostki,dzis}=dziennik(dane),dzien=a.dzien??jednostki.filter(j=>j.data<=dzis&&j.stan!=='odpoczynek'&&j.stan!=='zaplanowany').map(j=>j.data).sort().at(-1)
+      if(a.dzien!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(a.dzien))zle('dzien: RRRR-MM-DD')
+      const j=jednostki.find(x=>x.data===dzien&&x.stan!=='odpoczynek')
+      if(!j)brakDanych(dzien?'w planie nie ma jednostki z dnia '+dzien:'w planie nie ma jednostki, która już minęła')
+      plan={...(j.cel?.metry?{metry:j.cel.metry}:{}),...(j.cel?.sekundy?{sekundy:j.cel.sekundy}:{})};wyk=j.wykonanie?{metry:j.wykonanie.metry??undefined,sekundy:j.wykonanie.sekundy??undefined}:null;stan=j.stan
+      zrodlo='plan rozliczony przez One (wykonanie.mjs), jednostka z '+j.data;opis={dzien:j.data,typ:j.typ,stan:j.stan}
+    }else{plan=miary(a.plan,'plan');wyk=miary(a.wykonanie,'wykonanie')}
+    const o=ocenaWykonania({plan,wykonanie:wyk,stan}),zr={zrodlo},J={metry:'m',sekundy:'s',powtorzenia:'szt.'}[o.miara]
+    const liczby=o.miara?[L('plan',o.plan,J,'cel jednostki w mierze, w której zadano trening',zr),
+      o.wykonano===null?{nazwa:'wykonano',wartosc:null,jednostka:J,zapis:null,zrodlo,podstawa:'pomiar z treningu w mierze planu',niepewnosc:{stan:'brak liczby',opis:o.klasa==='niewykonany'?'trening się nie odbył':'trening nie ma pomiaru w mierze planu'}}:L('wykonano',o.wykonano,J,'pomiar z treningu w mierze planu',zr),
+      ...(o.procent!==null?[{...L('realizacja',o.procent,'%','wykonano ÷ plan; klasa wynika z wartości dokładnej, a nie z zapisu',zr),zapis:o.zapis.procent},{...L('różnica',o.roznica,J,'wykonano − plan',zr),zapis:o.zapis.roznica}]:[])]:[]
+    return {stan:o.miara?o.procent!==null?'policzone':'czesciowe':'brak danych',wejscie:{plan,wykonanie:wyk,...(opis?{jednostka:opis}:{})},ocena:{klasa:o.klasa,odbylSie:o.odbylSie,miara:o.miara,pelny:o.pelny??null,granice:GRANICE_WYKONANIA},liczby,
+      zalozenia:['to, czy trening się odbył, i to, ile planu zrobiono, to dwa osobne fakty','klasy: częściowo do '+GRANICE_WYKONANIA.czesciowo+'% włącznie, ponad plan od '+GRANICE_WYKONANIA.ponadPlan+'%; porównanie na wartościach dokładnych'],
+      ...(o.miara?{}:{pytanie:{co:'brak planu',opis:'jednostka nie ma celu w metrach, w czasie ani w powtórzeniach'}})}
   }}
 
 // ── Schematy wejścia (JSON Schema) ──
@@ -269,6 +328,8 @@ const CZAS={description:'Czas trwania. Zapis z dwukropkiem przepisz dokładnie t
 const TEMPO={description:'Tempo albo prędkość, zawsze z jednostką. Zapis M:SS przepisz dokładnie („4:40”). Brak jednostki kończy się stanem „dopytaj”.',oneOf:[{type:'object',properties:{zapis:{type:'string'},jednostka:{enum:['min/km','min/mi','min/100m','min/okrazenie']}},required:['zapis'],additionalProperties:false},{type:'object',properties:{wartosc:{type:'number',exclusiveMinimum:0},jednostka:{enum:['km/h','mph','m/s','s/km']}},required:['wartosc'],additionalProperties:false}]}
 const DZIEN={type:'string',pattern:'^\\d{4}-\\d{2}-\\d{2}$'},OKRES={od:DZIEN,do:DZIEN,skala:{enum:SKALE,description:'bieżący okres tej skali; używane, gdy nie ma od i do'}}
 const S=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false})
+const WYNIK={description:'Wynik do porównania: dystans i czas albo samo tempo.',type:'object',properties:{dystans:DYSTANS,czas:CZAS,tempo:TEMPO},additionalProperties:false}
+const MIARY_PLANU={description:'Miary jednostki: dystans, czas albo liczba powtórzeń. Ocena idzie w mierze, w której zadano plan: najpierw powtórzenia, potem dystans, potem czas.',type:'object',properties:{dystans:DYSTANS,czas:CZAS,powtorzenia:{type:'integer',minimum:0,maximum:200}},additionalProperties:false}
 export const FUNKCJE=[
   {nazwa:'tempo',dane:false,opis:'Tempo i prędkość z dystansu i czasu. Przykład: 10 km w 46:40.',wejscie:S({dystans:DYSTANS,czas:CZAS},['dystans','czas'])},
   {nazwa:'czas',dane:false,opis:'Czas biegu albo odcinka z dystansu i tempa. Przykład: 400 m przy 8:00 na milę.',wejscie:S({dystans:DYSTANS,tempo:TEMPO},['dystans','tempo'])},
@@ -284,34 +345,83 @@ export const FUNKCJE=[
   {nazwa:'rekordy',dane:true,opis:'Rekordy na dystansach z dziennika albo z rejestru rekordów One, z tempem i źródłem.',wejscie:S({dystans:DYSTANS})},
   {nazwa:'obciazenie',dane:true,opis:'Obciążenie treningowe i trendy: 7 dni, 7 dni wobec czterech tygodni, zmęczenie, forma, świeżość, monotonia, trend tempa spokojnych biegów.',wejscie:S({})},
   {nazwa:'tempo_treningu',dane:false,opis:'Tempo całkowite, tempo w ruchu i postoje jednego treningu, także przy niepełnych albo sprzecznych pomiarach. Z dnia w dzienniku (wymaga danych) albo z podanych pomiarów w metrach i sekundach.',wejscie:S({dzien:DZIEN,metry:{type:['number','null']},czas:{type:['number','null']},ruch:{type:['number','null']}})},
+  {nazwa:'porownaj',dane:false,opis:'Porównuje dwa wyniki albo dwa tempa: który szybszy i o ile. Liczy na wartościach dokładnych, więc dwa zapisy „4:40/km” mogą się różnić. Każda strona to dystans i czas albo samo tempo.',wejscie:S({a:WYNIK,b:WYNIK},['a','b'])},
+  {nazwa:'przewyzszenia',dane:false,opis:'Przewyższenia trasy: metry w górę na kilometr, średnie nachylenie, dystans równoważny po płaskim według umowy One (metr w górę jak 10 m), a z czasem także tempo równoważne i prędkość wznoszenia.',wejscie:S({dystans:DYSTANS,wGoreM:{type:'number',minimum:0,maximum:20000,description:'suma podbiegów w metrach'},wDolM:{type:'number',minimum:0,maximum:20000,description:'suma zbiegów w metrach'},czas:CZAS},['dystans','wGoreM'])},
+  {nazwa:'ocena_wykonania',dane:false,opis:'Ocena jednej jednostki względem planu: czy trening się odbył i ile planu zrobiono (częściowo, wykonany, ponad plan). Z liczb w pytaniu (plan i wykonanie) albo z planu osoby (dzien albo ostatnia miniona jednostka; wymaga danych).',wejscie:S({plan:MIARY_PLANU,wykonanie:MIARY_PLANU,dzien:DZIEN})},
   {nazwa:'sprawdz_spojnosc',dane:false,opis:'Sprawdza, czy podany dystans, czas i tempo zgadzają się ze sobą. Przy sprzeczności pokazuje, co wynika z każdej pary.',wejscie:S({dystans:DYSTANS,czas:CZAS,tempo:TEMPO},['dystans','czas','tempo'])}]
 
 // ── Wywołanie ──
 const pusta=(funkcja,stan,reszta={})=>({kontrakt:KONTRAKT_KALKULATORA,funkcja,stan,wejscie:null,liczby:[],zalozenia:[],uwagi:[],pytanie:null,...reszta})
+// ── Wątek obliczeń: wartość, nie pamięć ──
+// Każdy wynik niesie pole watek: funkcję, argumenty i dokładne liczby. Moduł niczego nie przechowuje. Gospodarz rozmowy trzyma tę wartość
+// i oddaje ją przy dopowiedzeniu („a w 45 minut?”, „a półmaraton w tym tempie?”) albo przy odpowiedzi na pytanie zwrotne.
+export const KONTRAKT_WATKU='biegamy-watek-obliczen-v1'
+const kopia=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x))
+const watekZ=(funkcja,argumenty,stan,liczby,pytanie)=>({kontrakt:KONTRAKT_WATKU,funkcja,argumenty:kopia(argumenty),stan,liczby:(liczby??[]).filter(l=>l.wartosc!==null&&typeof l.wartosc==='number').map(l=>({nazwa:l.nazwa,wartosc:l.wartosc,jednostka:l.jednostka})),pytanie})
+// Liczba z poprzedniego wyniku jako argument następnego wywołania. Idzie wartość dokładna, nie zapis: 279,6 s/km, a nie „4:40/km”.
+const jakoArgument=l=>l.jednostka==='s/km'?{wartosc:l.wartosc,jednostka:'s/km'}:l.jednostka==='m'?{wartosc:l.wartosc,jednostka:'m'}:l.jednostka==='s'?{sekundy:l.wartosc}:['km/h','mph','m/s'].includes(l.jednostka)?{wartosc:l.wartosc,jednostka:l.jednostka}:l.wartosc
+const wstaw=(o,sciezka,v)=>{const k=sciezka.split('.');let x=o;for(const c of k.slice(0,-1)){if(!x[c]||typeof x[c]!=='object')x[c]={};x=x[c]};x[k.at(-1)]=v}
+// watek: pole watek z poprzedniego wyniku. zmiany: pola, które osoba zmieniła albo dopowiedziała (całe pole, na przykład czas). usun: pola do pominięcia.
+// odniesienia: {pole albo ścieżka: nazwa liczby z poprzedniego wyniku | 'argument:pole'}. funkcja: inna funkcja niż poprzednio; wtedy argumenty zaczynają od zera.
+export function dopowiedz(watek,{funkcja,zmiany={},usun=[],odniesienia={}}={},opcje={}){
+  const zly=(co,opis)=>pusta(String(funkcja??watek?.funkcja??'dopowiedz'),'dopytaj',{pytanie:{co,opis},watek:watek?.kontrakt===KONTRAKT_WATKU?watek:null})
+  if(watek?.kontrakt!==KONTRAKT_WATKU||!FUNKCJE.some(f=>f.nazwa===watek.funkcja))return zly('brak wątku','nie ma poprzedniego obliczenia, do którego można się odnieść; potrzebne pełne pytanie')
+  if(!zmiany||typeof zmiany!=='object'||Array.isArray(zmiany)||!Array.isArray(usun)||!odniesienia||typeof odniesienia!=='object')return pusta(watek.funkcja,'błąd wywołania',{pytanie:{co:'argumenty',opis:'zmiany i odniesienia muszą być obiektami, usun listą'},watek})
+  const nazwa=funkcja??watek.funkcja,a=nazwa===watek.funkcja?kopia(watek.argumenty)??{}:{}
+  for(const k of usun)delete a[k]
+  for(const [k,v] of Object.entries(zmiany))a[k]=kopia(v)
+  for(const [sciezka,skad] of Object.entries(odniesienia)){
+    if(typeof skad!=='string')return pusta(nazwa,'błąd wywołania',{pytanie:{co:'argumenty',opis:'odniesienie musi być nazwą liczby albo „argument:pole”'},watek})
+    if(skad.startsWith('argument:')){
+      const v=watek.argumenty?.[skad.slice(9)]
+      if(v===undefined)return zly('brak liczby w wątku','poprzednie obliczenie nie miało pola „'+skad.slice(9)+'”; ma: '+Object.keys(watek.argumenty??{}).join(', '))
+      wstaw(a,sciezka,kopia(v))
+    }else{
+      const l=watek.liczby.find(x=>x.nazwa===skad)
+      if(!l)return zly('brak liczby w wątku','poprzedni wynik nie ma liczby „'+skad+'”; ma: '+(watek.liczby.map(x=>x.nazwa).join(', ')||'żadnej'))
+      wstaw(a,sciezka,jakoArgument(l))
+    }
+  }
+  return {...wywolaj(nazwa,a,opcje),dopowiedzenie:{do:watek.funkcja,zmienione:[...Object.keys(zmiany),...Object.keys(odniesienia)],usuniete:usun}}
+}
 export function wywolaj(nazwa,argumenty={},{dane=null,port=portWzorcowy}={}){
   const f=FUNKCJE.find(x=>x.nazwa===nazwa)
   if(!f)return pusta(String(nazwa),'błąd wywołania',{pytanie:{co:'funkcja',opis:'nieznana funkcja; dostępne: '+FUNKCJE.map(x=>x.nazwa).join(', ')}})
   if(!argumenty||typeof argumenty!=='object'||Array.isArray(argumenty))return pusta(nazwa,'błąd wywołania',{pytanie:{co:'argumenty',opis:'argumenty muszą być obiektem'}})
   const obce=Object.keys(argumenty).filter(k=>!Object.hasOwn(f.wejscie.properties,k)),brak=f.wejscie.required.filter(k=>argumenty[k]===undefined)
   if(obce.length)return pusta(nazwa,'błąd wywołania',{pytanie:{co:'argumenty',opis:'nieznane pola: '+obce.join(', ')}})
-  if(brak.length)return pusta(nazwa,'dopytaj',{pytanie:{co:'brak pola',opis:'brakuje: '+brak.join(', ')}})
+  if(brak.length)return pusta(nazwa,'dopytaj',{watek:watekZ(nazwa,argumenty,'dopytaj',[],{co:'brak pola',pole:brak[0]}),pytanie:{co:'brak pola',opis:'brakuje: '+brak.join(', '),pole:brak[0],brak}})
   try{
-    const w=FUNKCJE_KOD[nazwa](argumenty,{dane,port})
-    return {...pusta(nazwa,w.stan??stanZ(w.liczby)),...w,zrodloObliczen:port.zrodlo??null}
+    const w=FUNKCJE_KOD[nazwa](argumenty,{dane,port}),stan=w.stan??stanZ(w.liczby)
+    return {...pusta(nazwa,stan),...w,zrodloObliczen:port.zrodlo??null,watek:watekZ(nazwa,argumenty,stan,w.liczby,null)}
   }catch(e){
-    if(e instanceof Odmowa)return pusta(nazwa,e.stan,{pytanie:{co:e.co,opis:e.message}})
+    if(e instanceof Odmowa){
+      // Pole, którego dotyczy pytanie, stoi na początku opisu. Dla zapisu „46.40” są dwie możliwe poprawki, każda do podania wprost w dopowiedzeniu.
+      const pole=/^([a-zA-Z.]+): /.exec(e.message)?.[1]??null,z=e.co==='zapis czasu'?/„(\d{1,3})[.,](\d{1,2})”/.exec(e.message):null
+      return pusta(nazwa,e.stan,{watek:watekZ(nazwa,argumenty,e.stan,[],{co:e.co,...(pole?{pole}:{})}),pytanie:{co:e.co,opis:e.message,...(pole?{pole}:{}),...(z&&+z[2]<60?{propozycje:[{znaczenie:z[1]+' min '+ +z[2]+' s',wartosc:{minuty:+z[1],sekundy:+z[2]}},{znaczenie:z[1]+','+z[2]+' min',wartosc:{minuty:+z[1],sekundy:z3(Number('0.'+z[2])*60)}}]}:{})}})
+    }
     return pusta(nazwa,'błąd wywołania',{pytanie:{co:'wyjątek',opis:String(e.message).slice(0,200)}})
   }
 }
 // Definicje narzędzi w postaci przyjmowanej przez modele Claude (name, description, input_schema). Sam moduł niczego nie wysyła.
-export const narzedzia=()=>FUNKCJE.map(f=>({name:'kalkulator_'+f.nazwa,description:f.opis+(f.dane?' Wymaga dziennika osoby.':''),input_schema:f.wejscie}))
+export const DOPOWIEDZ={name:'kalkulator_dopowiedz',description:'Dopowiedzenie do poprzedniego obliczenia albo odpowiedź na pytanie zwrotne kalkulatora. Podaje się tylko to, co osoba zmieniła albo dodała (zmiany), a liczby z poprzedniego wyniku wskazuje się nazwą (odniesienia), bez przepisywania. Poprzednie obliczenie dołącza gospodarz rozmowy.',
+  input_schema:{type:'object',additionalProperties:false,properties:{funkcja:{enum:FUNKCJE.map(f=>f.nazwa),description:'tylko gdy pytanie zmienia rodzaj obliczenia; argumenty zaczynają wtedy od zera'},zmiany:{type:'object',description:'pola funkcji w tej samej postaci co w jej schemacie; każde pole zastępuje poprzednie w całości'},
+    usun:{type:'array',items:{type:'string'},description:'pola poprzedniego wywołania, których ma nie być'},odniesienia:{type:'object',additionalProperties:{type:'string'},description:'pole albo ścieżka (np. „tempo”, „a.tempo”) → nazwa liczby z poprzedniego wyniku (np. „tempo”, „czas”) albo „argument:pole”'}}}}
+export const narzedzia=()=>[...FUNKCJE.map(f=>({name:'kalkulator_'+f.nazwa,description:f.opis+(f.dane?' Wymaga dziennika osoby.':''),input_schema:f.wejscie})),DOPOWIEDZ]
 export const kontraktKalkulatora=()=>({kontrakt:KONTRAKT_KALKULATORA,
+  watek:{kontrakt:KONTRAKT_WATKU,opis:'pole watek każdej odpowiedzi: funkcja, argumenty, stan, dokładne liczby i ewentualne pytanie. Moduł niczego nie pamięta; wartość trzyma gospodarz rozmowy i oddaje ją przy dopowiedzeniu',
+    dopowiedz:{narzedzie:DOPOWIEDZ.name,wejscie:DOPOWIEDZ.input_schema,zasady:['zmiany zastępują całe pole poprzedniego wywołania','odniesienie bierze dokładną wartość liczby z poprzedniego wyniku, nie jej zapis','z inną funkcją argumenty zaczynają od zera: potrzebne pola podaje się w zmianach albo w odniesieniach',
+      'po stanie „dopytaj” odpowiedź osoby trafia do zmian w polu wskazanym przez pytanie.pole','bez wątku wynik to „dopytaj” z powodem „brak wątku”: potrzebne pełne pytanie'],
+      przeliczenieOdniesien:{'s/km':'{wartosc, jednostka: "s/km"}','m':'{wartosc, jednostka: "m"}','s':'{sekundy}','km/h, mph, m/s':'{wartosc, jednostka}','inne':'sama liczba'}}},
+  ocenaWykonania:{granice:GRANICE_WYKONANIA,klasy:['brak planu','niewykonany','brak pomiaru','częściowo','wykonany','ponad plan'],miara:'powtórzenia, gdy plan je ma; potem metry; potem sekundy',porownanie:'wykonano × 100 wobec granicy × plan, na wartościach dokładnych'},
   zasady:['model językowy nie liczy: wybiera funkcję, przepisuje liczby z pytania do argumentów i mówi pole zapis','zapis czasu i tempa przepisuje się znak w znak; czas słowami idzie w częściach (godziny, minuty, sekundy)','liczba bez jednostki nie jest argumentem: kalkulator odpowie stanem „dopytaj”',
     'stan inny niż „policzone” nie zawiera liczby do powiedzenia jako wyniku: mówi się pytanie albo powód braku','przy niepewności „przedział” mówi się przedział, a nie sam środek','przy niepewności „częściowe dane” mówi się, że liczba obejmuje część biegów','założenia z pola zalozenia trzeba ujawnić przy prognozie',
-    'funkcje z dane: true czytają dziennik przekazany przez integratora; model nie podaje danych osoby w argumentach'],
+    'funkcje z dane: true czytają dziennik przekazany przez integratora; model nie podaje danych osoby w argumentach',
+    'porównuje się wartości dokładne z pola wartosc, nigdy zapisy: dwa takie same zapisy mogą oznaczać różne liczby','przy niepewności „założenie” mówi się, że liczba wynika z umowy, a nie z pomiaru',
+    'to, czy trening się odbył, i to, ile planu zrobiono, to dwa fakty: nie mówi się „plan zrobiony”, gdy realizacja jest niższa niż 100%'],
   stany:STANY,
   liczba:{nazwa:'co to za liczba',wartosc:'wartość dokładna albo null',jednostka:'jednostka wartości',zapis:'gotowy napis do powiedzenia, zaokrąglony raz',zrodlo:'skąd pochodzą dane wejściowe',podstawa:'wzór albo reguła, z której powstała liczba',
-    niepewnosc:{stan:['brak','zaokrąglenie','przedział','częściowe dane','brak liczby'],od:'dolna granica przedziału',do:'górna granica przedziału',zapis:'gotowy napis przedziału',pokrycie:'część biegów objęta liczbą',opis:'słowny opis albo powód braku'}},
-  odpowiedz:{kontrakt:'identyfikator',funkcja:'nazwa funkcji',stan:Object.keys(STANY),wejscie:'argumenty po sprawdzeniu, z gotowym zapisem',liczby:'lista liczb',tabela:'wiersze międzyczasów, powtórzeń albo jednostek (opcjonalnie)',zalozenia:'lista założeń do ujawnienia',uwagi:'lista uwag o pomiarze',pytanie:'null albo {co, opis}',zrodloObliczen:'port, który liczył dystans, tempo i czas'},
-  dopytaj:['jednostka dystansu','zakres dystansu','zapis czasu','czas','tempo','jednostka tempa','jednostka prędkości','zakres tempa','brak pola','sprzeczne dane','sprzeczne pomiary'],
+    niepewnosc:{stan:['brak','zaokrąglenie','przedział','częściowe dane','założenie','brak liczby'],od:'dolna granica przedziału',do:'górna granica przedziału',zapis:'gotowy napis przedziału',pokrycie:'część biegów objęta liczbą',opis:'słowny opis albo powód braku'}},
+  odpowiedz:{kontrakt:'identyfikator',funkcja:'nazwa funkcji',stan:Object.keys(STANY),wejscie:'argumenty po sprawdzeniu, z gotowym zapisem',liczby:'lista liczb',tabela:'wiersze międzyczasów, powtórzeń albo jednostek (opcjonalnie)',zalozenia:'lista założeń do ujawnienia',uwagi:'lista uwag o pomiarze',pytanie:'null albo {co, opis, pole?, propozycje?}',zrodloObliczen:'port, który liczył dystans, tempo i czas'},
+  dopytaj:['jednostka dystansu','zakres dystansu','zapis czasu','czas','tempo','jednostka tempa','jednostka prędkości','zakres tempa','brak pola','sprzeczne dane','sprzeczne pomiary','zakres przewyższenia','brak planu'],
   granice:GRANICE,funkcje:FUNKCJE,narzedzia:{przedrostekNazwy:'kalkulator_',postac:'{name, description, input_schema}: nazwa to przedrostek i nazwa funkcji, schemat to pole wejscie funkcji',skad:'narzedzia() w kalkulator.mjs'}})

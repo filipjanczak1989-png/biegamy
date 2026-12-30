@@ -2,7 +2,9 @@
 
 Dla Cloud III. Przyjmuję, że One Button to rozmowa z Wiesławem jednym przyciskiem z laboratorium Let's Talk (`wieslaw-lab/lets-talk`, `lab.mjs`, `tools.mjs`, stan `fbed13c1`). Nazwy „One Button” nie ma w repozytorium; jeśli chodzi o inne wejście, kroki 2 do 6 zostają bez zmian.
 
-Moduł: `one/sport-science/one-button.mjs`, kontrakt `biegamy-kalkulator-one-button-v1`. Niczego nie wysyła, nie zna modelu i nie był uruchamiany z Haiku.
+> 1.4.6: kontrakt ma wersję v2 (`biegamy-kalkulator-one-button-v2`). Doszły port tekstowy, wątek obliczeń, dopowiedzenia i trzy narzędzia. Aktualny opis: `KONTRAKT-NARZEDZI-1.4.6.md`. Kroki poniżej pozostają ważne.
+
+Moduł: `one/sport-science/one-button.mjs`, kontrakt `biegamy-kalkulator-one-button-v2`. Niczego nie wysyła, nie zna modelu i nie był uruchamiany z Haiku.
 
 ## Zasada
 

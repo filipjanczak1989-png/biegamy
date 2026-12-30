@@ -1,5 +1,7 @@
 # Kalkulator sportowy Wiesława: kontrakt i integracja
 
+> 1.4.6: kontrakt ma wersję `biegamy-kalkulator-wieslawa-v2`. Doszły `porownaj`, `przewyzszenia`, `ocena_wykonania`, wątek obliczeń i `dopowiedz`; wyniki funkcji z v1 mają te same liczby i dodatkowe pole `watek`. Opis zmian: `KONTRAKT-NARZEDZI-1.4.6.md`.
+
 Dla Klaudiusza I (integracja) i Cloud III (język, Haiku, bezpieczeństwo). Moduł laboratoryjny: `one/sport-science/kalkulator.mjs`, kontrakt `biegamy-kalkulator-wieslawa-v1`.
 
 **Zasada.** Model językowy rozumie pytanie i wybiera funkcję. Każdą liczbę liczy silnik BiegaMy. Model nie dodaje, nie dzieli i nie zaokrągla: przepisuje liczby z pytania do argumentów i mówi pole `zapis` z odpowiedzi.

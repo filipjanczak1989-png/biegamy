@@ -72,3 +72,12 @@ python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
 - `odbior/postoje-145.mjs`, `odbior/realizacja-145.mjs`: próby przerw w staniu i niepełnej realizacji; macierz ma grupę K.
 - `KONTRAKT-REALIZACJA.md`, `przyklady/realizacja-5-z-8.json`: wykonanie jednostki a realizacja dystansu.
 - `one-button.mjs`, `PODLACZENIE-ONE-BUTTON.md`: kalkulator w rozmowie jednym przyciskiem, z kontrolą argumentów i wypowiedzi.
+
+## 1.4.6 The Sports Brain
+
+- `ocena.mjs`: ocena wykonania jednostki (częściowo, wykonany, ponad plan) i porównanie wartości dokładnych; bez zależności.
+- `kalkulator.mjs` (kontrakt v2): `porownaj`, `przewyzszenia`, `ocena_wykonania`, wątek obliczeń i `dopowiedz`.
+- `one-button.mjs` (kontrakt v2): port tekstowy `odpowiedz(tekst,{watek})` z dopowiedzeniami i odpowiedziami na pytania zwrotne.
+- `jednostki.mjs`: sekundy bez minut, liczebniki słowami, dwa odcinki w jednym pytaniu, dystans z czasu i tempa.
+- `KONTRAKT-NARZEDZI-1.4.6.md`: kontrakt dla Cloud III. `ODBIOR-1.4.6.md`, `odbior/macierz-146.mjs`: niezależna macierz odbiorowa (88 przypadków).
+

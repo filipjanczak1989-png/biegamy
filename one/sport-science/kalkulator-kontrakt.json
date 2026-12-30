@@ -1,5 +1,89 @@
 {
- "kontrakt": "biegamy-kalkulator-wieslawa-v1",
+ "kontrakt": "biegamy-kalkulator-wieslawa-v2",
+ "watek": {
+  "kontrakt": "biegamy-watek-obliczen-v1",
+  "opis": "pole watek każdej odpowiedzi: funkcja, argumenty, stan, dokładne liczby i ewentualne pytanie. Moduł niczego nie pamięta; wartość trzyma gospodarz rozmowy i oddaje ją przy dopowiedzeniu",
+  "dopowiedz": {
+   "narzedzie": "kalkulator_dopowiedz",
+   "wejscie": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "funkcja": {
+      "enum": [
+       "tempo",
+       "czas",
+       "dystans",
+       "przelicz",
+       "miedzyczasy",
+       "okrazenia",
+       "interwaly_plan",
+       "interwaly_wykonanie",
+       "prognoza",
+       "plan_wykonanie",
+       "statystyki",
+       "rekordy",
+       "obciazenie",
+       "tempo_treningu",
+       "porownaj",
+       "przewyzszenia",
+       "ocena_wykonania",
+       "sprawdz_spojnosc"
+      ],
+      "description": "tylko gdy pytanie zmienia rodzaj obliczenia; argumenty zaczynają wtedy od zera"
+     },
+     "zmiany": {
+      "type": "object",
+      "description": "pola funkcji w tej samej postaci co w jej schemacie; każde pole zastępuje poprzednie w całości"
+     },
+     "usun": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "pola poprzedniego wywołania, których ma nie być"
+     },
+     "odniesienia": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "pole albo ścieżka (np. „tempo”, „a.tempo”) → nazwa liczby z poprzedniego wyniku (np. „tempo”, „czas”) albo „argument:pole”"
+     }
+    }
+   },
+   "zasady": [
+    "zmiany zastępują całe pole poprzedniego wywołania",
+    "odniesienie bierze dokładną wartość liczby z poprzedniego wyniku, nie jej zapis",
+    "z inną funkcją argumenty zaczynają od zera: potrzebne pola podaje się w zmianach albo w odniesieniach",
+    "po stanie „dopytaj” odpowiedź osoby trafia do zmian w polu wskazanym przez pytanie.pole",
+    "bez wątku wynik to „dopytaj” z powodem „brak wątku”: potrzebne pełne pytanie"
+   ],
+   "przeliczenieOdniesien": {
+    "s/km": "{wartosc, jednostka: \"s/km\"}",
+    "m": "{wartosc, jednostka: \"m\"}",
+    "s": "{sekundy}",
+    "km/h, mph, m/s": "{wartosc, jednostka}",
+    "inne": "sama liczba"
+   }
+  }
+ },
+ "ocenaWykonania": {
+  "granice": {
+   "czesciowo": 70,
+   "ponadPlan": 130
+  },
+  "klasy": [
+   "brak planu",
+   "niewykonany",
+   "brak pomiaru",
+   "częściowo",
+   "wykonany",
+   "ponad plan"
+  ],
+  "miara": "powtórzenia, gdy plan je ma; potem metry; potem sekundy",
+  "porownanie": "wykonano × 100 wobec granicy × plan, na wartościach dokładnych"
+ },
  "zasady": [
   "model językowy nie liczy: wybiera funkcję, przepisuje liczby z pytania do argumentów i mówi pole zapis",
   "zapis czasu i tempa przepisuje się znak w znak; czas słowami idzie w częściach (godziny, minuty, sekundy)",
@@ -8,7 +92,10 @@
   "przy niepewności „przedział” mówi się przedział, a nie sam środek",
   "przy niepewności „częściowe dane” mówi się, że liczba obejmuje część biegów",
   "założenia z pola zalozenia trzeba ujawnić przy prognozie",
-  "funkcje z dane: true czytają dziennik przekazany przez integratora; model nie podaje danych osoby w argumentach"
+  "funkcje z dane: true czytają dziennik przekazany przez integratora; model nie podaje danych osoby w argumentach",
+  "porównuje się wartości dokładne z pola wartosc, nigdy zapisy: dwa takie same zapisy mogą oznaczać różne liczby",
+  "przy niepewności „założenie” mówi się, że liczba wynika z umowy, a nie z pomiaru",
+  "to, czy trening się odbył, i to, ile planu zrobiono, to dwa fakty: nie mówi się „plan zrobiony”, gdy realizacja jest niższa niż 100%"
  ],
  "stany": {
   "policzone": "wszystkie liczby są policzone",
@@ -32,6 +119,7 @@
     "zaokrąglenie",
     "przedział",
     "częściowe dane",
+    "założenie",
     "brak liczby"
    ],
    "od": "dolna granica przedziału",
@@ -58,7 +146,7 @@
   "tabela": "wiersze międzyczasów, powtórzeń albo jednostek (opcjonalnie)",
   "zalozenia": "lista założeń do ujawnienia",
   "uwagi": "lista uwag o pomiarze",
-  "pytanie": "null albo {co, opis}",
+  "pytanie": "null albo {co, opis, pole?, propozycje?}",
   "zrodloObliczen": "port, który liczył dystans, tempo i czas"
  },
  "dopytaj": [
@@ -72,7 +160,9 @@
   "zakres tempa",
   "brak pola",
   "sprzeczne dane",
-  "sprzeczne pomiary"
+  "sprzeczne pomiary",
+  "zakres przewyższenia",
+  "brak planu"
  ],
  "granice": {
   "tempoOd": 120,
@@ -1464,6 +1554,609 @@
        "number",
        "null"
       ]
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   }
+  },
+  {
+   "nazwa": "porownaj",
+   "dane": false,
+   "opis": "Porównuje dwa wyniki albo dwa tempa: który szybszy i o ile. Liczy na wartościach dokładnych, więc dwa zapisy „4:40/km” mogą się różnić. Każda strona to dystans i czas albo samo tempo.",
+   "wejscie": {
+    "type": "object",
+    "properties": {
+     "a": {
+      "description": "Wynik do porównania: dystans i czas albo samo tempo.",
+      "type": "object",
+      "properties": {
+       "dystans": {
+        "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "wartosc": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "jednostka": {
+            "enum": [
+             "m",
+             "km",
+             "mi",
+             "okrazenie"
+            ]
+           },
+           "okrazenie": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 1000,
+            "description": "długość okrążenia w metrach, domyślnie 400"
+           }
+          },
+          "required": [
+           "wartosc"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "nazwa": {
+            "enum": [
+             "półmaraton",
+             "maraton"
+            ]
+           }
+          },
+          "required": [
+           "nazwa"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
+       "czas": {
+        "description": "Czas trwania. Zapis z dwukropkiem przepisz dokładnie tak, jak podał człowiek („46:40”, „1:45:30”). Czas słowami podaj w częściach (46 minut i 40 sekund to minuty 46, sekundy 40). Nie przeliczaj sam na sekundy.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "zapis": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "zapis"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "godziny": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minuty": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "sekundy": {
+            "type": "number",
+            "minimum": 0
+           }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+         }
+        ]
+       },
+       "tempo": {
+        "description": "Tempo albo prędkość, zawsze z jednostką. Zapis M:SS przepisz dokładnie („4:40”). Brak jednostki kończy się stanem „dopytaj”.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "zapis": {
+            "type": "string"
+           },
+           "jednostka": {
+            "enum": [
+             "min/km",
+             "min/mi",
+             "min/100m",
+             "min/okrazenie"
+            ]
+           }
+          },
+          "required": [
+           "zapis"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "wartosc": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "jednostka": {
+            "enum": [
+             "km/h",
+             "mph",
+             "m/s",
+             "s/km"
+            ]
+           }
+          },
+          "required": [
+           "wartosc"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "b": {
+      "description": "Wynik do porównania: dystans i czas albo samo tempo.",
+      "type": "object",
+      "properties": {
+       "dystans": {
+        "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "wartosc": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "jednostka": {
+            "enum": [
+             "m",
+             "km",
+             "mi",
+             "okrazenie"
+            ]
+           },
+           "okrazenie": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 1000,
+            "description": "długość okrążenia w metrach, domyślnie 400"
+           }
+          },
+          "required": [
+           "wartosc"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "nazwa": {
+            "enum": [
+             "półmaraton",
+             "maraton"
+            ]
+           }
+          },
+          "required": [
+           "nazwa"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
+       "czas": {
+        "description": "Czas trwania. Zapis z dwukropkiem przepisz dokładnie tak, jak podał człowiek („46:40”, „1:45:30”). Czas słowami podaj w częściach (46 minut i 40 sekund to minuty 46, sekundy 40). Nie przeliczaj sam na sekundy.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "zapis": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "zapis"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "godziny": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minuty": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "sekundy": {
+            "type": "number",
+            "minimum": 0
+           }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+         }
+        ]
+       },
+       "tempo": {
+        "description": "Tempo albo prędkość, zawsze z jednostką. Zapis M:SS przepisz dokładnie („4:40”). Brak jednostki kończy się stanem „dopytaj”.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "zapis": {
+            "type": "string"
+           },
+           "jednostka": {
+            "enum": [
+             "min/km",
+             "min/mi",
+             "min/100m",
+             "min/okrazenie"
+            ]
+           }
+          },
+          "required": [
+           "zapis"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "wartosc": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "jednostka": {
+            "enum": [
+             "km/h",
+             "mph",
+             "m/s",
+             "s/km"
+            ]
+           }
+          },
+          "required": [
+           "wartosc"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "a",
+     "b"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "nazwa": "przewyzszenia",
+   "dane": false,
+   "opis": "Przewyższenia trasy: metry w górę na kilometr, średnie nachylenie, dystans równoważny po płaskim według umowy One (metr w górę jak 10 m), a z czasem także tempo równoważne i prędkość wznoszenia.",
+   "wejscie": {
+    "type": "object",
+    "properties": {
+     "dystans": {
+      "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "wartosc": {
+          "type": "number",
+          "exclusiveMinimum": 0
+         },
+         "jednostka": {
+          "enum": [
+           "m",
+           "km",
+           "mi",
+           "okrazenie"
+          ]
+         },
+         "okrazenie": {
+          "type": "number",
+          "minimum": 100,
+          "maximum": 1000,
+          "description": "długość okrążenia w metrach, domyślnie 400"
+         }
+        },
+        "required": [
+         "wartosc"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "nazwa": {
+          "enum": [
+           "półmaraton",
+           "maraton"
+          ]
+         }
+        },
+        "required": [
+         "nazwa"
+        ],
+        "additionalProperties": false
+       }
+      ]
+     },
+     "wGoreM": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20000,
+      "description": "suma podbiegów w metrach"
+     },
+     "wDolM": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 20000,
+      "description": "suma zbiegów w metrach"
+     },
+     "czas": {
+      "description": "Czas trwania. Zapis z dwukropkiem przepisz dokładnie tak, jak podał człowiek („46:40”, „1:45:30”). Czas słowami podaj w częściach (46 minut i 40 sekund to minuty 46, sekundy 40). Nie przeliczaj sam na sekundy.",
+      "oneOf": [
+       {
+        "type": "object",
+        "properties": {
+         "zapis": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "zapis"
+        ],
+        "additionalProperties": false
+       },
+       {
+        "type": "object",
+        "properties": {
+         "godziny": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "minuty": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "sekundy": {
+          "type": "number",
+          "minimum": 0
+         }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+       }
+      ]
+     }
+    },
+    "required": [
+     "dystans",
+     "wGoreM"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "nazwa": "ocena_wykonania",
+   "dane": false,
+   "opis": "Ocena jednej jednostki względem planu: czy trening się odbył i ile planu zrobiono (częściowo, wykonany, ponad plan). Z liczb w pytaniu (plan i wykonanie) albo z planu osoby (dzien albo ostatnia miniona jednostka; wymaga danych).",
+   "wejscie": {
+    "type": "object",
+    "properties": {
+     "plan": {
+      "description": "Miary jednostki: dystans, czas albo liczba powtórzeń. Ocena idzie w mierze, w której zadano plan: najpierw powtórzenia, potem dystans, potem czas.",
+      "type": "object",
+      "properties": {
+       "dystans": {
+        "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "wartosc": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "jednostka": {
+            "enum": [
+             "m",
+             "km",
+             "mi",
+             "okrazenie"
+            ]
+           },
+           "okrazenie": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 1000,
+            "description": "długość okrążenia w metrach, domyślnie 400"
+           }
+          },
+          "required": [
+           "wartosc"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "nazwa": {
+            "enum": [
+             "półmaraton",
+             "maraton"
+            ]
+           }
+          },
+          "required": [
+           "nazwa"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
+       "czas": {
+        "description": "Czas trwania. Zapis z dwukropkiem przepisz dokładnie tak, jak podał człowiek („46:40”, „1:45:30”). Czas słowami podaj w częściach (46 minut i 40 sekund to minuty 46, sekundy 40). Nie przeliczaj sam na sekundy.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "zapis": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "zapis"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "godziny": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minuty": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "sekundy": {
+            "type": "number",
+            "minimum": 0
+           }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+         }
+        ]
+       },
+       "powtorzenia": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 200
+       }
+      },
+      "additionalProperties": false
+     },
+     "wykonanie": {
+      "description": "Miary jednostki: dystans, czas albo liczba powtórzeń. Ocena idzie w mierze, w której zadano plan: najpierw powtórzenia, potem dystans, potem czas.",
+      "type": "object",
+      "properties": {
+       "dystans": {
+        "description": "Dystans z jednostką albo nazwany. Liczba bez jednostki kończy się stanem „dopytaj”.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "wartosc": {
+            "type": "number",
+            "exclusiveMinimum": 0
+           },
+           "jednostka": {
+            "enum": [
+             "m",
+             "km",
+             "mi",
+             "okrazenie"
+            ]
+           },
+           "okrazenie": {
+            "type": "number",
+            "minimum": 100,
+            "maximum": 1000,
+            "description": "długość okrążenia w metrach, domyślnie 400"
+           }
+          },
+          "required": [
+           "wartosc"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "nazwa": {
+            "enum": [
+             "półmaraton",
+             "maraton"
+            ]
+           }
+          },
+          "required": [
+           "nazwa"
+          ],
+          "additionalProperties": false
+         }
+        ]
+       },
+       "czas": {
+        "description": "Czas trwania. Zapis z dwukropkiem przepisz dokładnie tak, jak podał człowiek („46:40”, „1:45:30”). Czas słowami podaj w częściach (46 minut i 40 sekund to minuty 46, sekundy 40). Nie przeliczaj sam na sekundy.",
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "zapis": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "zapis"
+          ],
+          "additionalProperties": false
+         },
+         {
+          "type": "object",
+          "properties": {
+           "godziny": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "minuty": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "sekundy": {
+            "type": "number",
+            "minimum": 0
+           }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+         }
+        ]
+       },
+       "powtorzenia": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 200
+       }
+      },
+      "additionalProperties": false
+     },
+     "dzien": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
      }
     },
     "required": [],

@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {wywolaj,FUNKCJE,STANY,narzedzia,kontraktKalkulatora,KONTRAKT_KALKULATORA} from './kalkulator.mjs'
+import {wywolaj,FUNKCJE,STANY,narzedzia,kontraktKalkulatora,KONTRAKT_KALKULATORA,dopowiedz,KONTRAKT_WATKU} from './kalkulator.mjs'
 import {miedzyczasy} from '../wyscig.mjs'
 import {prognozy} from './wydolnosc.mjs'
 import {podsumowanie} from './statystyki.mjs'
@@ -192,7 +192,9 @@ test('kontrakt JSON i przykłady w repozytorium są tym, co oddaje moduł; narz�
   const plik=n=>JSON.parse(readFileSync(new URL(n,import.meta.url),'utf8'))
   assert.deepEqual(plik('./kalkulator-kontrakt.json'),JSON.parse(JSON.stringify(kontraktKalkulatora())))
   const n=narzedzia()
-  assert.equal(n.length,FUNKCJE.length)
+  // 1.4.6: do funkcji doszło jedno narzędzie dopowiedzenia.
+  assert.equal(n.length,FUNKCJE.length+1)
+  assert.equal(n.at(-1).name,'kalkulator_dopowiedz')
   for(const x of n){
     assert.match(x.name,/^[a-zA-Z0-9_-]{1,64}$/)
     assert.ok(x.description.length>20&&x.input_schema.type==='object'&&x.input_schema.additionalProperties===false,x.name)
@@ -201,4 +203,78 @@ test('kontrakt JSON i przykłady w repozytorium są tym, co oddaje moduł; narz�
   assert.ok(P.przyklady.length>=FUNKCJE.length)
   assert.deepEqual([...new Set(P.przyklady.map(x=>x.wywolanie.funkcja))].sort(),FUNKCJE.map(x=>x.nazwa).sort())
   for(const x of P.przyklady)assert.deepEqual(JSON.parse(JSON.stringify(wywolaj(x.wywolanie.funkcja,x.wywolanie.argumenty,x.dane==='marek'?{dane:d}:{}))),x.odpowiedz,x.pytanie)
+  assert.ok(P.dopowiedzenia.length>=6)
+  for(const x of P.dopowiedzenia)assert.deepEqual(JSON.parse(JSON.stringify(dopowiedz(x.watek,x.wywolanie.argumenty))),x.odpowiedz,x.pytanie)
+})
+test('1.4.6 XIX-02: porównanie liczy na wartościach dokładnych, a dwa takie same zapisy mogą się różnić',()=>{
+  const km=n=>({wartosc:n,jednostka:'km'}),l=(w,n)=>w.liczby.find(x=>x.nazwa===n)
+  // 2796 s ÷ 10 km = 279,6 s/km i 2804 s ÷ 10 km = 280,4 s/km: oba zapisy to 4:40/km. Różnica −0,8 s/km, −8 s, −0,8 ÷ 280,4 = −0,285%.
+  const w=wywolaj('porownaj',{a:{dystans:km(10),czas:{zapis:'46:36'}},b:{dystans:km(10),czas:{zapis:'46:44'}}})
+  assert.deepEqual([w.stan,w.wniosek,l(w,'tempo: a').zapis,l(w,'tempo: b').zapis],['policzone',{szybszy:'a',rowne:false,rowneWZapisie:true},'4:40/km','4:40/km'])
+  assert.deepEqual([l(w,'różnica tempa').wartosc,l(w,'różnica tempa').zapis,l(w,'różnica czasu').wartosc,l(w,'różnica czasu').zapis,l(w,'różnica względna').zapis],[-0.8,'−0,8 s/km',-8,'−0:08','−0,3%'])
+  assert.ok(w.zalozenia.some(x=>/zapisy są takie same/.test(x)))
+  // Równe naprawdę: 2800 s ÷ 10 km = 280 s/km wobec tempa 4:40.
+  const r=wywolaj('porownaj',{a:{dystans:km(10),czas:{zapis:'46:40'}},b:{tempo:{zapis:'4:40',jednostka:'min/km'}}})
+  assert.deepEqual([r.wniosek.szybszy,l(r,'różnica tempa').zapis,r.liczby.length],['równe','bez różnicy',3])
+  // Różne dystanse: tempo się porównuje, czasu nie. 1390 ÷ 5 = 278 s/km wobec 280 s/km.
+  const x=wywolaj('porownaj',{a:{dystans:km(5),czas:{zapis:'23:10'}},b:{dystans:km(10),czas:{zapis:'46:40'}}})
+  assert.deepEqual([x.wniosek.szybszy,l(x,'różnica tempa').zapis,l(x,'różnica czasu')],['a','−2 s/km',undefined])
+  assert.equal(wywolaj('porownaj',{a:{dystans:km(10)},b:{tempo:{zapis:'4:40',jednostka:'min/km'}}}).stan,'błąd wywołania')
+})
+test('1.4.6: przewyższenia liczą z umowy One i mówią, że to umowa',()=>{
+  const km=n=>({wartosc:n,jednostka:'km'}),l=(w,n)=>w.liczby.find(x=>x.nazwa===n)
+  // 200 m na 10 km: 20 m/km, 2%. Równoważnie 10 000 + 10 × 200 = 12 000 m. 3300 s ÷ 10 = 330 s/km; 3300 ÷ 12 = 275 s/km. 200 ÷ (3300 ÷ 3600) = 218,18 m/h.
+  const w=wywolaj('przewyzszenia',{dystans:km(10),wGoreM:200,wDolM:150,czas:{minuty:55}})
+  assert.deepEqual(['przewyższenie na kilometr','średnie nachylenie','bilans wysokości','dystans równoważny po płaskim','tempo','tempo równoważne po płaskim'].map(n=>l(w,n).wartosc),[20,2,50,12000,330,275])
+  assert.equal(l(w,'prędkość wznoszenia').zapis,'218,18 m/h')
+  assert.deepEqual([l(w,'dystans równoważny po płaskim').niepewnosc.stan,l(w,'tempo równoważne po płaskim').niepewnosc.stan,l(w,'tempo').niepewnosc.stan],['założenie','założenie','brak'])
+  // Płaska trasa: nic się nie zmienia. Bez czasu nie ma tempa. Nachylenie ponad 50% to pytanie.
+  assert.equal(l(wywolaj('przewyzszenia',{dystans:km(10),wGoreM:0}),'dystans równoważny po płaskim').wartosc,10000)
+  assert.equal(l(wywolaj('przewyzszenia',{dystans:km(10),wGoreM:200}),'tempo'),undefined)
+  assert.deepEqual([wywolaj('przewyzszenia',{dystans:km(1),wGoreM:600}).stan,wywolaj('przewyzszenia',{dystans:km(1),wGoreM:600}).pytanie.co],['dopytaj','zakres przewyższenia'])
+  assert.equal(wywolaj('przewyzszenia',{dystans:km(10),wGoreM:-5}).stan,'błąd wywołania')
+})
+test('1.4.6: ocena wykonania rozdziela „trening się odbył” od „ile planu zrobiono”',()=>{
+  const km=n=>({wartosc:n,jednostka:'km'}),m=n=>({wartosc:n,jednostka:'m'}),l=(w,n)=>w.liczby.find(x=>x.nazwa===n)
+  const a=wywolaj('ocena_wykonania',{plan:{dystans:km(8)},wykonanie:{dystans:km(5)}})
+  assert.deepEqual([a.stan,a.ocena.klasa,a.ocena.odbylSie,a.ocena.pelny,l(a,'realizacja').wartosc,l(a,'realizacja').zapis,l(a,'różnica').zapis],['policzone','częściowo',true,false,62.5,'62,5%','−3 km'])
+  // Próg 70%: 5600 m z 8000 m to dokładnie próg (częściowo), 5601 m jest ponad nim, a zapis tego nie ukrywa.
+  assert.deepEqual([5599,5600,5601].map(x=>{const w=wywolaj('ocena_wykonania',{plan:{dystans:km(8)},wykonanie:{dystans:m(x)}});return [w.ocena.klasa,l(w,'realizacja').zapis]}),[['częściowo','69,99%'],['częściowo','70%'],['wykonany','70,01%']])
+  assert.deepEqual([12999,13000].map(x=>wywolaj('ocena_wykonania',{plan:{dystans:km(10)},wykonanie:{dystans:m(x)}}).ocena.klasa),['wykonany','ponad plan'])
+  // Plan w czasie i w powtórzeniach: ta sama reguła. 1680 ÷ 2400 = 70%. 4 ÷ 6 = 66,7%.
+  assert.equal(wywolaj('ocena_wykonania',{plan:{czas:{minuty:40}},wykonanie:{czas:{minuty:28}}}).ocena.klasa,'częściowo')
+  assert.equal(wywolaj('ocena_wykonania',{plan:{czas:{minuty:40}},wykonanie:{czas:{minuty:28,sekundy:1}}}).ocena.klasa,'wykonany')
+  const p=wywolaj('ocena_wykonania',{plan:{powtorzenia:6,dystans:km(6)},wykonanie:{powtorzenia:4,dystans:km(4)}})
+  assert.deepEqual([p.ocena.klasa,p.ocena.miara,l(p,'realizacja').zapis],['częściowo','powtorzenia','66,7%'])
+  // Trening był, ale bez pomiaru w mierze planu: liczby nie ma i nie jest zgadywana.
+  const b=wywolaj('ocena_wykonania',{plan:{czas:{minuty:40}},wykonanie:{dystans:km(7)}})
+  assert.deepEqual([b.stan,b.ocena.klasa,b.ocena.odbylSie,l(b,'wykonano').wartosc],['czesciowe','brak pomiaru',true,null])
+  // Z planu osoby: jednostka rozliczona przez One. Bez danych stan „brak danych”.
+  assert.equal(wywolaj('ocena_wykonania',{}).stan,'brak danych')
+  const d=wywolaj('ocena_wykonania',{},{dane:dane('marek')})
+  assert.ok(['policzone','czesciowe'].includes(d.stan)&&d.wejscie.jednostka.dzien<=dane('marek').dzis&&d.liczby.every(x=>/One/.test(x.zrodlo)))
+})
+test('1.4.6: wątek obliczeń i dopowiedzenia; moduł niczego nie pamięta',()=>{
+  const km=n=>({wartosc:n,jednostka:'km'}),l=(w,n)=>w.liczby.find(x=>x.nazwa===n)
+  const a=wywolaj('tempo',{dystans:km(10),czas:{zapis:'46:36'}})
+  assert.deepEqual([a.watek.kontrakt,a.watek.funkcja,a.watek.liczby[0]],[KONTRAKT_WATKU,'tempo',{nazwa:'tempo',wartosc:279.6,jednostka:'s/km'}])
+  // „A w 45 minut?”: 2700 ÷ 10 = 270 s/km.
+  const b=dopowiedz(a.watek,{zmiany:{czas:{minuty:45}}})
+  assert.deepEqual([b.funkcja,l(b,'tempo').wartosc,b.dopowiedzenie.zmienione],['tempo',270,['czas']])
+  // „A półmaraton w tym tempie?”: 279,6 × 21,0975 = 5898,861 s → 1:38:19. Z zapisu 4:40 wyszłoby 280 × 21,0975 = 5907,3 s → 1:38:27.
+  const c=dopowiedz(a.watek,{funkcja:'czas',zmiany:{dystans:{nazwa:'półmaraton'}},odniesienia:{tempo:'tempo'}})
+  assert.deepEqual([c.funkcja,l(c,'czas').wartosc,l(c,'czas').zapis],['czas',5898.861,'1:38:19'])
+  // Wątek jest wartością: to samo wejście daje to samo wyjście, a pierwszy wynik się nie zmienił.
+  assert.deepEqual(dopowiedz(a.watek,{zmiany:{czas:{minuty:45}}}),b)
+  assert.equal(a.watek.argumenty.czas.zapis,'46:36')
+  // Odpowiedź na pytanie zwrotne: pytanie wskazuje pole, propozycje dają dwie możliwe wartości.
+  const q=wywolaj('tempo',{dystans:km(10),czas:{zapis:'46.40'}})
+  assert.deepEqual([q.stan,q.pytanie.pole,q.pytanie.propozycje.map(x=>x.znaczenie),q.watek.pytanie],['dopytaj','czas',['46 min 40 s','46,40 min'],{co:'zapis czasu',pole:'czas'}])
+  assert.deepEqual(q.pytanie.propozycje.map(x=>l(dopowiedz(q.watek,{zmiany:{czas:x.wartosc}}),'tempo').wartosc),[280,278.4])
+  const brak=wywolaj('czas',{dystans:km(10)})
+  assert.deepEqual([brak.stan,brak.pytanie.pole],['dopytaj','tempo'])
+  assert.equal(l(dopowiedz(brak.watek,{zmiany:{tempo:{zapis:'5:00',jednostka:'min/km'}}}),'czas').wartosc,3000)
+  // Bez wątku, z obcą nazwą liczby i ze złym kształtem: pytanie albo błąd, nigdy liczba.
+  assert.deepEqual([dopowiedz(null,{zmiany:{}}).pytanie.co,dopowiedz(a.watek,{odniesienia:{tempo:'nie ma'}}).pytanie.co,dopowiedz(a.watek,{zmiany:[]}).stan,dopowiedz({kontrakt:KONTRAKT_WATKU,funkcja:'zmyslona'},{}).pytanie.co],['brak wątku','brak liczby w wątku','błąd wywołania','brak wątku'])
+  assert.equal(dopowiedz(a.watek,{usun:['czas']}).stan,'dopytaj')
 })

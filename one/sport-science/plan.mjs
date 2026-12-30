@@ -4,6 +4,7 @@
 // czasu całości nie ma, dopóki odcinki są zadane w metrach bez tempa.
 import {fakt,zaokr,WERSJA} from './dziennik.mjs'
 import {grupaPlanu} from '../rodzaje.mjs'
+import {ocenaWykonania} from './ocena.mjs'
 export const KONTRAKT_PLANU='biegamy-rozliczenie-planu-v1'
 const proc=(jest,mialo)=>jest!=null&&mialo>0?Math.round(1000*jest/mialo)/10:null
 // Odcinki planu w postaci One (odcinki.mjs: rodzaj, metry albo sekundy, powtorzenia, przerwa w metrach truchtu, truchtSek albo postojSek, tempo, tempoDo).
@@ -28,7 +29,10 @@ export function rozliczJednostke(j){
   const cz=czasyPlanu(j.odcinki),planM=j.cel?.metry??null,wyk=j.wykonanie??null,bieg=grupaPlanu(j.typ)==='bieg'
   // Czas zaplanowany wprost (minuty jednostki) jest czasem całości. Sekundy policzone z odcinków są sumą tego, co zadano w sekundach, i same całości nie znaczą.
   const calosc=j.minuty?{sekundy:j.minuty*60,zakres:null,powod:null}:cz?cz.calosc:{sekundy:j.odcinki?null:j.cel?.sekundy??null,zakres:null,powod:j.cel?.sekundy||j.odcinki?null:'jednostka nie ma zadanego czasu'}
-  return {id:j.id??null,data:j.data,typ:j.typ,bieg,stan:j.stan,
+  // Ocena z wartości dokładnych (ocena.mjs): klasa i zapis procentu, który jej nie przeczy. Pole dystans.procent zostaje zaokrąglone do 0,1 tylko do pokazania.
+  const powt=j.odcinki?.reduce((n,o)=>n+((o.powtorzenia??1)>1?o.powtorzenia:0),0)||null,sek=calosc.sekundy
+  const ocena=ocenaWykonania({plan:{...(powt&&wyk?.powtorzenia!==undefined?{powtorzenia:powt}:{}),...(planM?{metry:planM}:{}),...(sek?{sekundy:sek}:{})},wykonanie:wyk?{metry:wyk.metry,sekundy:wyk.sekundy,powtorzenia:wyk.powtorzenia}:null,stan:j.stan})
+  return {id:j.id??null,data:j.data,typ:j.typ,bieg,stan:j.stan,ocena:{klasa:ocena.klasa,miara:ocena.miara,zapis:ocena.zapis,pelny:ocena.pelny??null},
     dystans:{plan:planM,wykonano:wyk?.metry??null,procent:proc(wyk?.metry,planM)},
     czas:{plan:{odcinki:cz?.odcinki??null,przerwy:cz?.przerwy??null,calosc},wykonano:{calkowity:wyk?.sekundy??null,ruch:wyk?.ruch??null},procentCalosci:calosc.sekundy?proc(wyk?.sekundy,calosc.sekundy):null}}
 }
@@ -38,7 +42,7 @@ export function rozliczenie(jednostki,od,koniec){
   const j=jednostki.filter(x=>x.data>=od&&x.data<=koniec&&x.stan!=='odpoczynek').map(rozliczJednostke),okres={od,do:koniec}
   const minelo=j.filter(x=>x.stan!=='zaplanowany'),wyk=minelo.filter(x=>x.stan==='wykonany'),nie=minelo.filter(x=>x.stan==='niewykonany'),brak=minelo.filter(x=>x.stan==='brak danych')
   const zCelem=minelo.filter(x=>x.bieg&&x.dystans.plan>0&&x.stan!=='brak danych'),bezPomiaru=zCelem.filter(x=>x.stan==='wykonany'&&x.dystans.wykonano===null),licz=zCelem.filter(x=>!bezPomiaru.includes(x))
-  const plan=licz.reduce((s,x)=>s+x.dystans.plan,0),zrobione=licz.reduce((s,x)=>s+(x.stan==='wykonany'?x.dystans.wykonano:0),0),niepelne=wyk.filter(x=>x.dystans.procent!==null&&x.dystans.procent<100)
+  const plan=licz.reduce((s,x)=>s+x.dystans.plan,0),zrobione=licz.reduce((s,x)=>s+(x.stan==='wykonany'?x.dystans.wykonano:0),0),niepelne=wyk.filter(x=>x.dystans.plan>0&&x.dystans.wykonano!==null&&x.dystans.wykonano<x.dystans.plan)
   const powod=!j.length?'w okresie nie ma planu':!minelo.length?'żadna jednostka z okresu jeszcze nie minęła':null
   return {kontrakt:KONTRAKT_PLANU,zrodlo:WERSJA,okres,
     jednostki:{wszystkie:j.length,minelo:minelo.length,wykonane:wyk.length,wTymNiepelnyDystans:niepelne.length,niewykonane:nie.length,brakDanych:brak.length,przedNami:j.length-minelo.length,
