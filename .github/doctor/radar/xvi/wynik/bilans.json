@@ -1,0 +1,57 @@
+{
+  "TOP30": {
+    "liczba": 30,
+    "fizjo": {
+      "standard": 23,
+      "priorytet": 7
+    },
+    "rodziny": {
+      "łydka": 2,
+      "kostka": 1,
+      "przysiad": 2,
+      "wykrok": 3,
+      "stopień": 2,
+      "mostek": 2,
+      "biodro": 1,
+      "zawias": 3,
+      "tułów": 5,
+      "antyrotacja": 1,
+      "rytm": 3,
+      "mobilność": 4,
+      "noszenie": 1
+    },
+    "bez_przyborow": 16,
+    "powiazane": 6,
+    "body_only_warunki": 2
+  },
+  "K100": {
+    "liczba": 100,
+    "fizjo": {
+      "standard": 54,
+      "priorytet": 46
+    },
+    "rodziny": {
+      "mobilność": 17,
+      "kostka": 1,
+      "wytrzymałość": 9,
+      "obręcz barkowa": 4,
+      "krok": 3,
+      "równowaga": 1,
+      "mostek": 4,
+      "wykrok": 8,
+      "łydka": 4,
+      "stopień": 5,
+      "biodro": 10,
+      "tułów": 3,
+      "dynamiczne": 11,
+      "zawias": 5,
+      "rytm": 6,
+      "tył uda": 3,
+      "przysiad": 4,
+      "rotacja": 2
+    },
+    "bez_przyborow": 28,
+    "powiazane": 37,
+    "body_only_warunki": 8
+  }
+}

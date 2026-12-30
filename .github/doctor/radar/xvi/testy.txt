@@ -1,0 +1,21 @@
+PASS K100.csv 04ddf5fd861adfb8ba6c92a8c3575af15fa7c24426bd55a56e2cc1cbc119a3e4
+PASS TOP30.csv 4fe36e683feaa8fed6332db18892927523fed236a39401669205042e4bf2bb33
+PASS bilans.json f991ad3cd96fb621cf6b48fffaed6de6d29875943b3dcd5df438ea1a4e5a44af
+PASS ciaglosc.csv 28789af897d7e6a080baf6fe203f7480c6e8fe575c2118bd6269e632699d6bd8
+PASS fizjo.csv 929a216622c2ee70c87c54dcc3b82e551cfc6c93063d835796a963f6608470f5
+PASS katalog.json 9dc436c06849e44e00ccfb3e468eb60e30016ba605da77d29103186a1a07abb6
+PASS powiazania.csv 45b5718c5f2bb4fd470a317ffafa62a94d3dddf19da9d8649050162fea8ab468
+PASS wstrzymane.csv e4278f33ac496a6f30885ea10145e387e607a8ffeee158dc112556e7f8efdf34
+PASS odrzucenie obcej wersji JSON
+PASS odrzucenie zmiany id
+PASS odrzucenie zmiany free_id
+PASS odrzucenie zmiany nazwa_pl
+PASS odrzucenie zmiany sprzet
+PASS odrzucenie zmiany publikacja
+PASS odrzucenie zmiany media
+PASS odrzucenie zmiany opis_pl
+PASS odrzucenie zmiany free_commit
+PASS odrzucenie zmiany powiazany_id
+PASS odrzucenie zmiany fizjo
+PASS odrzucenie zmiany etap
+PASS 30 + 100, bez zgody na publikację ćwiczeń w produkcie

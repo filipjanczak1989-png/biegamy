@@ -1,0 +1,54 @@
+﻿id;nazwa;stan
+Przysiad;Przysiad;pozostaje w bazie RADAR
+Przysiad bez ciężaru;Przysiad bez ciężaru;TOP30
+Przysiad z kettlem;Przysiad z kettlem;TOP30
+Przysiad z przodu;Przysiad z przodu;pozostaje w bazie RADAR
+Suwnica;Suwnica;pozostaje w bazie RADAR
+Prostowanie nóg;Prostowanie nóg;pozostaje w bazie RADAR
+Przysiad bułgarski;Przysiad bułgarski;TOP30
+Wykrok;Wykrok;TOP30
+Wejście na skrzynię;Wejście na skrzynię;TOP30
+Martwy ciąg;Martwy ciąg;pozostaje w bazie RADAR
+Martwy ciąg rumuński;Martwy ciąg rumuński;TOP30
+Martwy ciąg na jednej nodze;Martwy ciąg na jednej nodze;TOP30
+Mostek biodrowy;Mostek biodrowy;TOP30
+Uginanie nóg;Uginanie nóg;pozostaje w bazie RADAR
+Wspięcie na palce;Wspięcie na palce;TOP30
+Wspięcie na palce na jednej nodze;Wspięcie na palce na jednej nodze;TOP30
+Deska;Deska;TOP30
+Deska bokiem;Deska bokiem;TOP30
+Martwy robak;Martwy robak;TOP30
+Unoszenie nóg w zwisie;Unoszenie nóg w zwisie;pozostaje w bazie RADAR
+Pallof;Pallof;pozostaje w bazie RADAR
+Spacer farmera;Spacer farmera;TOP30
+Pompki;Pompki;pozostaje w bazie RADAR
+Wyciskanie leżąc;Wyciskanie leżąc;pozostaje w bazie RADAR
+Wyciskanie siedząc;Wyciskanie siedząc;pozostaje w bazie RADAR
+Rozpiętki;Rozpiętki;pozostaje w bazie RADAR
+Wyciskanie nad głowę;Wyciskanie nad głowę;pozostaje w bazie RADAR
+Podciąganie;Podciąganie;pozostaje w bazie RADAR
+Ściąganie drążka;Ściąganie drążka;pozostaje w bazie RADAR
+Wiosłowanie;Wiosłowanie;pozostaje w bazie RADAR
+Wiosłowanie siedząc;Wiosłowanie siedząc;pozostaje w bazie RADAR
+Uginanie ramion;Uginanie ramion;pozostaje w bazie RADAR
+Prostowanie ramion;Prostowanie ramion;pozostaje w bazie RADAR
+Skok na skrzynię;Skok na skrzynię;pozostaje w bazie RADAR
+Skip A;Skip A;TOP30
+Skip C;Skip C;TOP30
+Wieloskok;Wieloskok;pozostaje w bazie RADAR
+Skok w dal z miejsca;Skok w dal z miejsca;pozostaje w bazie RADAR
+Krążenia bioder;Krążenia bioder;TOP30
+Otwarcie biodra;Otwarcie biodra;TOP30
+Kostka przy ścianie;Kostka przy ścianie;TOP30
+Rotacja kręgosłupa;Rotacja kręgosłupa;TOP30
+Rozciąganie łydki;Rozciąganie łydki;TOP30
+Rozciąganie czworogłowego;Rozciąganie czworogłowego;pozostaje w bazie RADAR
+lab:bridge1;Mostek jednonóż;TOP30
+lab:lunge;Wykrok chodzony;TOP30
+lab:step;Wejście z uniesieniem kolana;TOP30
+lab:band;Kroki boczne z gumą;TOP30
+lab:pallof;Pallof z gumą;TOP30
+lab:bird;Przekątna w klęku;TOP30
+lab:march;Marsz z unoszeniem kolan;TOP30
+lab:knee;Deska na kolanach;TOP30
+lab:hinge;Zawias biodrowy bez ciężaru;TOP30

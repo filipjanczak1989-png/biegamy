@@ -1,0 +1,30 @@
+Wspięcie na palce|łydka|Obunóż łatwo utrzymać podparcie i obserwować tor pięt.|Unieś pięty obu stóp, zatrzymaj na chwilę i opuść bez odbijania.
+Wspięcie na palce na jednej nodze|łydka|Pozwala ćwiczyć każdą stronę oddzielnie.|Przy stabilnej podporze odciąż jedną stopę. Unieś i opuść piętę nogi podporowej. Zmień stronę.
+Kostka przy ścianie|kostka|Ruch kolana nad stopą przy zachowaniu kontaktu pięty.|Ustaw stopę przed ścianą. Skieruj kolano ku ścianie w linii palców, pozostawiając piętę na podłodze.
+Przysiad bez ciężaru|przysiad|Prosty wzorzec zgięcia bioder i kolan bez obciążenia.|Rozstaw stopy wygodnie. Cofnij biodra, ugnij kolana nad stopami i wróć do stania.
+Wykrok|wykrok|Kontrolowanie ciężaru ciała po postawieniu stopy.|Zrób krok w przód. Ugnij oba kolana, zachowaj stabilną przednią stopę i wróć. Zmień nogę.
+Wejście na skrzynię|stopień|Praca jednej nogi przydatna na podbiegach.|Oprzyj całą stopę na niskiej stabilnej skrzyni. Wejdź bez odbicia tylną nogą i powoli zejdź. Zmień stronę.
+Mostek biodrowy|mostek|Wyprost bioder w stabilnym podparciu.|Połóż się na plecach i zegnij kolana. Dociśnij stopy, unieś miednicę bez wyginania lędźwi i powoli wróć.
+lab:bridge1|mostek|Utrzymanie miednicy przy jednostronnym podparciu.|W leżeniu unieś jedną stopę. Drugą dociśnij do podłoża, unieś biodra bez skrętu i opuść. Zmień stronę.
+lab:band|biodro|Boczna praca biodra z lekkim oporem.|Umieść gumę nad kolanami. Lekko ugnij nogi, zrób krok w bok i dostaw drugą stopę bez szarpania. Wróć w drugą stronę.
+lab:hinge|zawias|Nauka ruchu bioder przed dołożeniem obciążenia.|Przy miękkich kolanach cofnij biodra. Pochyl tułów z prostymi plecami i wróć do pionu.
+Martwy ciąg na jednej nodze|zawias|Łączy równowagę z pracą tylnej strony uda.|Na lekko ugiętej nodze cofnij biodra i wyciągnij drugą nogę w tył. Utrzymaj biodra równo, wróć i zmień stronę.
+Martwy ciąg rumuński|zawias|Stopniowanie oporu w ruchu cofania bioder.|Prowadź hantle blisko ud, cofając biodra. Zatrzymaj ruch przed utratą ustawienia pleców i wyprostuj biodra.
+Martwy robak|tułów|Koordynacja przeciwległych kończyn w leżeniu.|Leżąc na macie, unieś ramiona i zegnij nogi. Opuść przeciwną rękę i nogę bez odrywania lędźwi. Zmień strony.
+lab:bird|tułów|Kontrola rotacji w podporze naprzemiennym.|W klęku podpartym wyciągnij rękę i przeciwną nogę. Zatrzymaj miednicę poziomo, wróć i zmień strony.
+Deska bokiem|tułów|Stabilizacja boczna tułowia bez przyborów.|Ustaw łokieć pod barkiem, oprzyj bok stopy i unieś biodra do linii tułowia. Oddychaj swobodnie. Zmień stronę.
+Deska|tułów|Kontrola linii tułowia pod obciążeniem własnym.|Oprzyj przedramiona i palce stóp na podłodze. Ustaw łokcie pod barkami i utrzymaj linię barków, bioder i kostek.
+lab:pallof|antyrotacja|Trening przeciw skręcaniu tułowia poza siłownią.|Sprawdź zaczep gumy na wysokości mostka. Stań bokiem, wyprostuj ręce bez obrotu tułowia i przyciągnij dłonie do mostka. Zmień stronę.
+lab:march|rytm|Spokojny wzorzec naprzemiennej pracy rąk i nóg.|Maszeruj, unosząc naprzemiennie kolana. Prowadź przeciwną rękę do przodu i stawiaj stopę pod biodrem.
+Skip A|rytm|Przejście od marszu do dynamicznej pracy nóg.|Przemieszczaj się drobnymi sprężystymi krokami. Unieś kolano i postaw stopę pod biodrem, pracując przeciwległą ręką.
+Skip C|rytm|Rytm powrotu stopy w fazie przenoszenia.|W lekkim truchcie na zmianę zginaj kolana, kierując pięty ku pośladkom. Nie wymuszaj ich dotknięcia.
+Krążenia bioder|mobilność|Rozruszanie bioder przed treningiem.|Stań stabilnie i prowadź miednicę po małym kole w obie strony bez zadzierania głowy.
+Otwarcie biodra|mobilność|Mobilność biodra w klęku jednonóż.|Oprzyj tylne kolano na macie. Ustaw miednicę neutralnie i przesuń ją lekko w przód bez przeprostu pleców. Zmień stronę.
+Rotacja kręgosłupa|mobilność|Ruch odcinka piersiowego przy stabilnych biodrach.|W klęku podpartym połóż dłoń na potylicy. Obróć klatkę, prowadząc łokieć ku górze. Wróć i zmień stronę.
+Rozciąganie łydki|mobilność|Spokojna praca nad zakresem przy prostym kolanie.|Oprzyj dłonie o ścianę. Cofnij stopę, zostaw piętę na ziemi i przenieś ciężar lekko w przód. Zmień stronę.
+lab:step|stopień|Równowaga po wejściu na podest.|Postaw stopę na niskiej skrzyni, wejdź i unieś wolne kolano. Zejdź bez zeskoku. Powtórz drugą stroną.
+Przysiad bułgarski|wykrok|Większe wymagania kontroli nogi przedniej.|Oprzyj tylną stopę o stabilną ławkę. Ugnij przednią nogę, utrzymaj całą stopę na podłożu i wstań. Zmień nogę.
+Przysiad z kettlem|przysiad|Progresja przysiadu z obciążeniem z przodu.|Trzymaj kettlebell oburącz przy mostku. Zejdź w przysiad w wygodnym zakresie i wróć do stania.
+Spacer farmera|noszenie|Stabilizacja tułowia podczas chodu.|Weź po hantlu do każdej ręki. Idź równym krokiem po wolnej drodze, nie przechylając się. Odłóż ciężary pod kontrolą.
+lab:knee|tułów|Łagodniejszy wariant podporu z krótszą dźwignią.|Oprzyj kolana i przedramiona. Ustaw łokcie pod barkami i utrzymaj biodra w linii barków i kolan.
+lab:lunge|wykrok|Łączenie kolejnych podpór przy przemieszczaniu.|Zrób wykrok, zegnij oba kolana, wstań na przedniej nodze i przejdź do wykroku drugą nogą. Zachowaj wolny tor.
