@@ -1,0 +1,59 @@
+✔ łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę (1708.301829ms)
+✔ import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje (1095.012028ms)
+✔ odsiew i chwila startu takie jak w produkcji (8.188983ms)
+✔ korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują (1843.702795ms)
+✔ nakładanie się treningów czeka na decyzję zawodnika (799.994626ms)
+✔ dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową (667.002805ms)
+✔ uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania (722.805476ms)
+✔ limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza (660.435069ms)
+✔ limit dzienny osoby nie zabiera dnia innym (898.028043ms)
+✔ powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie (504.67817ms)
+✔ sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa (438.350369ms)
+✔ rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają (546.863315ms)
+✔ konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie (584.847014ms)
+✔ odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze (363.115785ms)
+✔ rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów (363.891869ms)
+✔ sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom (1880.868012ms)
+✔ zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa (512.58199ms)
+✔ bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane (502.160707ms)
+✔ zegarek nie odblokowuje bramki FIT ani źródeł spoza listy (504.176915ms)
+✔ ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS (0.659868ms)
+✔ mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd (847.892925ms)
+✔ duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera (2101.970611ms)
+ℹ import 1.5 s, najdłuższe czekanie innej osoby 122 ms, Heritage 472 ms
+✔ odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart (740.754584ms)
+✔ zapis kroków: te same kilometry co w planie, składnia sprawdzona na zegarku, a słowa trenera nie udają kroków (2.465829ms)
+✔ włączenie: osobna zgoda i osobny zakres, potem biegi na 14 dni idą za planem trenera i własnym (1837.389448ms)
+✔ koniec współpracy, rozłączenie i usunięcie konta: przyszłe treningi znikają z zegarka, zanim odwołamy dostęp (3379.230296ms)
+✔ awarie: nic nie ginie i nic się nie dubluje, a odmowa zapisu wyłącza wysyłanie z wyjaśnieniem (945.136537ms)
+✔ trening w drodze: odwołany przed ponowieniem albo rozłączony w trakcie nie zostaje w kalendarzu na zawsze (966.417462ms)
+✔ wyłączenie planu i utrata roli: przyszłe treningi znikają także po awarii, a miniony zostaje w kalendarzu osoby (679.450011ms)
+✔ wyłączenie po odebraniu prawa do kalendarza mówi wprost, że treningi trzeba usunąć tam samemu (597.421103ms)
+✔ trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z One (535.764817ms)
+✔ kopia danych mówi, co wysłaliśmy i na jakiej zgodzie (541.149085ms)
+✔ od binarnego FIT bez GPS do jednej realizacji po restarcie i kolizji z formularzem (1433.085182ms)
+FIT 21096 21096000 571247 21096 5712
+GPX 21096 21094000 571247 21094 5712
+TCX 21096 21096000 571247 21096 5712
+FIT 21097 21097000 571247 21097 5712
+GPX 21097 21095000 571247 21095 5712
+TCX 21097 21097000 571247 21097 5712
+FIT 21097.5 21097500 571247 21098 5712
+GPX 21097.5 21096000 571247 21096 5712
+TCX 21097.5 21097500 571247 21098 5712
+FIT 21098 21098000 571247 21098 5712
+GPX 21098 21096000 571247 21096 5712
+TCX 21098 21098000 571247 21098 5712
+✔ Półmaraton 21096 m, setne przed projekcją do dziennika (957.110092ms)
+✔ Półmaraton 21097 m, setne przed projekcją do dziennika (600.741531ms)
+✔ Półmaraton 21097.5 m, setne przed projekcją do dziennika (370.4979ms)
+✔ Półmaraton 21098 m, setne przed projekcją do dziennika (317.532049ms)
+✔ OCR rozdziela dystans nominalny i zmierzony oraz setne od 00 do 99 (3.708688ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18664.995381

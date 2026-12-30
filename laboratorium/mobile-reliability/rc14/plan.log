@@ -1,0 +1,47 @@
+SIM 12 kroków, potwierdzenie urządzenia false
+✔ trener → One → lokalny kalendarz → odbiornik testowy (2913.153308ms)
+PORY [
+  [ '2026-12-30T00:00:00', 'Spokojny bieg · BiegaMy', '- Bieg 5km' ],
+  [ '2026-12-30T00:00:00', 'Spokojny bieg · BiegaMy', '- Bieg 5km' ]
+]
+✔ dwa takie same biegi, niezależne ID i pora (1010.960567ms)
+✔ trzy utracone odpowiedzi po zapisie, restart i cofnięcie zgody (828.047507ms)
+ACK 1 null w kalendarzu 0
+ACK +61 min 1 0
+✔ reprodukcja • poprawna długość odpowiedzi, fałszywa zawartość (801.488126ms)
+CEL PACE - Bieg 3km 5:00/km Pace Z3 HR
+✔ brakujące cele • One przyjmuje kadencję, kalendarz jej nie dostaje (591.572205ms)
+✔ zakończenie współpracy i oddzielny plan zawodnika (531.31248ms)
+WYNIK fit 2 {"laps":2,"metry":2000,"czas":660,"ruch":600,"kanal":"gpx","zrodlo":"fit","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót fit 2/3 (2200.620038ms)
+WYNIK fit 3 {"laps":3,"metry":3000,"czas":1020,"ruch":900,"kanal":"gpx","zrodlo":"fit","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót fit 3/3 (1334.851636ms)
+WYNIK gpx 2 {"laps":2,"metry":2000,"czas":660,"ruch":null,"kanal":"gpx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót gpx 2/3 (1779.064349ms)
+WYNIK gpx 3 {"laps":3,"metry":3000,"czas":1020,"ruch":null,"kanal":"gpx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót gpx 3/3 (1709.308536ms)
+WYNIK tcx 2 {"laps":2,"metry":1997,"czas":660,"ruch":null,"kanal":"gpx","zrodlo":"tcx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót tcx 2/3 (1798.074506ms)
+WYNIK tcx 3 {"laps":3,"metry":2993,"czas":1020,"ruch":null,"kanal":"gpx","zrodlo":"tcx","plan":3000,"sekundy":120,"powiazano":false}
+✔ powrót tcx 3/3 (4583.881398ms)
+WYNIK intervals 2 {"laps":null,"metry":2000,"czas":660,"ruch":600,"kanal":"intervals","plan":3000,"sekundy":120,"naCzas":660,"powiazano":true}
+✔ powrót intervals 2/3 (1218.785093ms)
+WYNIK intervals 3 {"laps":null,"metry":3000,"czas":1020,"ruch":900,"kanal":"intervals","plan":3000,"sekundy":120,"naCzas":1020,"powiazano":true}
+✔ powrót intervals 3/3 (1027.103817ms)
+✔ brak uprawnień do importu mimo włączonego kalendarza (701.51742ms)
+✔ zmiana przed powtórką i odwołanie po utracie odpowiedzi (992.993832ms)
+✔ utrata odpowiedzi po zapisaniu i cofnięcie zgody na plan (667.260864ms)
+BRAK LAP {"dystansRekordow":3000,"metry":2000,"lukaMs":420000,"czas":1020,"http":200}
+✔ brak środkowego okrążenia w FIT • bez dopisywania trzeciego (1708.113382ms)
+DELETE 0 null w kalendarzu po 61 minutach 1
+✔ reprodukcja • usunięcie HTTP 200 bez usuniętego wpisu (715.721878ms)
+ZGODA { planWlaczony: false, usuniete: true } pozostało 1
+✔ reprodukcja • zgoda wyłączona, eventsDeleted=0, plan pozostał (705.114833ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28218.029982

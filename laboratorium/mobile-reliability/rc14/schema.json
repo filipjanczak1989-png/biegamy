@@ -1,0 +1,54 @@
+{
+  "source": "https://intervals.icu/api/v1/docs",
+  "sha256": "6a4b892ea494abb5c99745b5b3e3048488d215ba1fce4aeaf6642de363ff0280",
+  "calendar": {
+    "/api/v1/athlete/{id}/events/bulk": {
+      "description": "OK",
+      "content": {
+        "*/*": {
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/athlete/{id}/events/bulk-delete": {
+      "description": "OK",
+      "content": {
+        "*/*": {
+          "schema": {
+            "$ref": "#/components/schemas/DeleteEventsResponse"
+          }
+        }
+      }
+    }
+  },
+  "fields": {
+    "id": {
+      "type": "integer",
+      "format": "int32"
+    },
+    "external_id": {
+      "type": "string"
+    },
+    "start_date_local": {
+      "type": "string"
+    },
+    "oauth_client_id": {
+      "type": "integer",
+      "format": "int32"
+    }
+  },
+  "deletion": {
+    "type": "object",
+    "properties": {
+      "eventsDeleted": {
+        "type": "integer",
+        "format": "int32"
+      }
+    }
+  }
+}
