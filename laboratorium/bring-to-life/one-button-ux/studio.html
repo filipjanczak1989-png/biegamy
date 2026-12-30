@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="lab" content="LAB_TOKEN"><title>Wiesław • BiegaMy One</title>
+<link rel="stylesheet" href="/widok.css">
+<body data-stan="gotowy">
+<header><div class="brand"><i>///</i> Biega<b>My</b></div><small>Laboratorium · symulacja</small>
+<button id="stop" aria-label="STOP — zatrzymaj trening i rozmowę">■ STOP</button></header>
+<main>
+<section class="art" aria-label="Wiesław, projekt koncepcyjny">
+<div class="ring"></div>
+PORTRAIT
+</section>
+<section class="panel" aria-label="Rozmowa">
+<div class="eyebrow">Wiesław <span>/</span> Twój trener</div>
+<h1 id="label" aria-live="polite">Chwila…</h1>
+<div role="alert" id="danger"></div>
+<div role="alert" id="receipt"></div>
+<p id="you"></p>
+<p id="reply" aria-live="polite">Co chcesz dziś omówić?</p>
+<div id="examples" hidden>
+<small>Symuluj wypowiedź</small>
+<div><button id="plan">Plan na dziś</button> <button id="alarm">Próba alarmu</button></div>
+</div>
+<div class="controls">
+<button id="talk" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg><span id="action">Porozmawiaj</span></button>
+<details id="write"><summary>Wolę napisać</summary>
+<form><label for="message">Twoje pytanie</label><textarea id="message" rows="2" required maxlength="500"></textarea><button>Wyślij</button></form></details>
+</div>
+<small id="hint">Próba bez mikrofonu i dźwięku</small>
+</section>
+</main><script type="module" src="/rozmowa.mjs"></script>
+</body></html>

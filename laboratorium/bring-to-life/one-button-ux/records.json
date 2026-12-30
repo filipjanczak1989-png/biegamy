@@ -1,0 +1,24 @@
+[
+  {
+    "text": "Jest, znalazłem. Dziś w planie: bieg spokojny, 6,5 km (luźno, bez patrzenia na zegarek).",
+    "source": "lokalna",
+    "intent": "plan",
+    "evidence": {
+      "source": "One / week",
+      "version": {
+        "dane": 1,
+        "plan": 1
+      }
+    }
+  },
+  {
+    "text": "Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo poproś o pomoc kogoś obok. Nie jestem lekarzem i nie ocenię tego na odległość. Do treningu wrócimy, gdy lekarz powie, że można.",
+    "source": "lokalna",
+    "held": true
+  },
+  {
+    "text": "Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.",
+    "source": "lokalna",
+    "stop": true
+  }
+]

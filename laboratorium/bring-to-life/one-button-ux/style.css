@@ -1,0 +1,63 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--hot:#ff862e}
+body{margin:0;background:#101114;color:#fff;font:1rem/1.45 system-ui,sans-serif;overflow-wrap:anywhere}
+header,.brand,#talk{display:flex;align-items:center}
+header{position:sticky;top:0;padding:10px 4vw;background:#101114;gap:14px;border-bottom:1px solid #ffffff20;z-index:3}
+.brand{font-size:1.24rem;font-weight:900;letter-spacing:-.05em;white-space:nowrap}
+i,b,.eyebrow span{color:var(--hot)}
+i{letter-spacing:-.12em;margin-right:10px;font-weight:1000}
+small,#you{color:#c1c5ce}
+button,summary,textarea{font:inherit;color:inherit;cursor:pointer;border:none}
+button,textarea{padding:10px 16px;min-height:46px;background:#303238;border-radius:16px;font-weight:650;max-width:100%}
+button:hover{filter:brightness(1.13)}
+:focus-visible{outline:3px solid #89e8ff;outline-offset:3px}
+*{scroll-margin-top:6rem}
+#stop{margin-left:auto;background:#a52330;border:1px solid #ff7b82;white-space:nowrap;font-weight:850}
+main{width:min(1120px,94%);margin:auto;min-height:calc(100svh - 76px);display:grid;grid-template-columns:48% 46%;gap:6%;align-items:center;padding:18px 0}
+.art{height:min(75svh,575px);align-self:center;position:relative;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#7a3418,transparent 69%)}
+.ring,.ring:before,.ring:after{position:absolute;height:82%;aspect-ratio:1;border:1px solid #ff8c4955;border-radius:100%}
+.ring{background:linear-gradient(160deg,#ff9038,#ee5211 50%,#742408);box-shadow:0 0 0 11px #ff8f3911;z-index:-1}
+.ring:before,.ring:after{content:'';inset:-6%;height:112%}
+.ring:after{inset:-13%;height:126%;opacity:.45}
+.coach{position:absolute;width:100%;height:98%;bottom:0}
+.eyebrow{font-size:.84rem;text-transform:uppercase;letter-spacing:.13em;font-weight:750}
+h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.06;letter-spacing:-.045em;margin:12px 0}
+p{margin:12px 0}
+#reply{font-size:1.23rem;line-height:1.47}
+#danger:not(:empty),#receipt:not(:empty){border-left:4px solid #ff7278;padding:12px;background:#351a21;margin-block:12px}
+#examples button{margin:6px 0}
+#talk{margin:18px 0 4px;justify-content:center;gap:12px;background:var(--hot);color:#160e06;width:100%;min-height:64px;font-size:1.15rem;font-weight:800;border-radius:40px}
+#talk svg{width:26px;flex:none}
+summary{text-align:center;padding:12px;font-weight:650}
+textarea{width:100%;cursor:text}
+#hint{display:block;text-align:center;margin:10px 0}
+@media(prefers-reduced-motion:no-preference){
+ .face,.mouth{transform-box:fill-box;transform-origin:center;transition:transform .35s}
+ [data-stan=slucham] .face{transform:rotate(-4deg) translateY(3px)}
+ [data-stan=przetwarzam] .face{transform:rotate(4deg)}
+ [data-stan=odpowiadam] .mouth{animation:answer .46s ease-in-out infinite alternate}
+ @keyframes answer{to{transform:scaleY(1.55)}}
+}
+@media(max-width:750px){
+ main{display:block;width:90%;padding:0 0 30px}
+ .art{height:clamp(140px,34svh,330px);margin:10px 0 16px}
+ header small{display:none}
+ header{gap:4px}
+ .panel{text-align:center}
+ #reply{font-size:1.08rem}
+ #stop{padding:8px 11px}
+ .brand{font-size:min(1.24rem,6vw)}
+ body[data-held] .art,body[data-stop] .art{display:none}
+ .eyebrow{margin-top:16px}
+ .eyebrow:after{content:" · Próba";color:var(--hot)}
+ #talk{border-radius:22px}
+ #talk span{min-width:0}
+}
+@media(max-height:600px) and (max-width:750px){.art{height:104px}}
+@media(forced-colors:active){button{border:2px solid ButtonText}}
+@media(max-width:750px){
+ h1{font-size:clamp(1.35rem,9vw,2.4rem)}
+ #talk{font-size:1rem}
+ #talk svg{width:20px}
+}
