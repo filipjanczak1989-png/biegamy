@@ -59,3 +59,7 @@ Słabszy telefon (360 × 800, procesor ×6): studio kart 1,0 s, przerysowanie ka
 - Replay to laboratorium: bez podkładu mapy, bez eksportu filmu. Nagranie w galerii to zapis ekranu z odbioru.
 - Prezentacje nie mają modelu językowego ani głosu; komentarz to tekst podany z zewnątrz.
 - Systemowe udostępnianie sprawdzone tylko jako obecność przycisku tam, gdzie przeglądarka je ma; arkusza udostępniania Androida nie da się tu odebrać.
+
+## Laboratorium: The Science of Running
+
+Liczby okresu, formy i interwałów dla kart i prezentacji może podawać `one/sport-science/` (`most.mjs: okresStory, sprawdziany, kartaInterwalow`). Demonstrator: `node one/sport-science/demo/serwer.mjs`, karta „Historia”.

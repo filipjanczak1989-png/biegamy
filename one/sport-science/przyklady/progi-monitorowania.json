@@ -1,0 +1,41 @@
+{
+ "kontrakt": "biegamy-warsztat-trenera-v1",
+ "rodzaj": "progi-monitorowania",
+ "dzis": "2026-12-20",
+ "stan": "policzone",
+ "ocenianyTydzien": {
+  "od": "2026-12-07",
+  "do": "2026-12-13"
+ },
+ "progi": {
+  "obciazenie": {
+   "dolny": 630.9,
+   "gorny": 1112.7,
+   "mediana": 962,
+   "jednostka": "pkt/tydzień"
+  },
+  "dni": {
+   "dolny": 5.5,
+   "gorny": 7.7,
+   "mediana": 7,
+   "jednostka": "dni/tydzień"
+  },
+  "kilometry": {
+   "dolny": 44.6,
+   "gorny": 88.8,
+   "mediana": 74.7,
+   "jednostka": "km/tydzień"
+  }
+ },
+ "zrodloProgow": {
+  "metoda": "10. i 90. percentyl własnych tygodni zawodnika z zapasem 10%",
+  "okres": {
+   "od": "2026-09-14",
+   "do": "2026-12-06"
+  },
+  "tygodni": 12,
+  "ustawieniaTrenera": null
+ },
+ "sygnaly": [],
+ "zastrzezenie": "sygnał mówi, że tydzień odbiega od własnej historii zawodnika; nie jest oceną zdrowia ani ryzyka"
+}

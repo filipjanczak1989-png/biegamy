@@ -1,0 +1,528 @@
+{
+ "plan": [
+  {
+   "rodzaj": "rozgrzewka",
+   "metry": null,
+   "sekundy": 900,
+   "cel": {
+    "rodzaj": "tetno",
+    "od": 110,
+    "do": 129
+   }
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "sekundy": null,
+   "cel": {
+    "rodzaj": "tempo",
+    "od": 233,
+    "do": 249
+   }
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": null,
+   "sekundy": 120,
+   "cel": null
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "sekundy": null,
+   "cel": {
+    "rodzaj": "tempo",
+    "od": 233,
+    "do": 249
+   }
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": null,
+   "sekundy": 120,
+   "cel": null
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "sekundy": null,
+   "cel": {
+    "rodzaj": "tempo",
+    "od": 233,
+    "do": 249
+   }
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": null,
+   "sekundy": 120,
+   "cel": null
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "sekundy": null,
+   "cel": {
+    "rodzaj": "tempo",
+    "od": 233,
+    "do": 249
+   }
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": null,
+   "sekundy": 120,
+   "cel": null
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "sekundy": null,
+   "cel": {
+    "rodzaj": "tempo",
+    "od": 233,
+    "do": 249
+   }
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": null,
+   "sekundy": 120,
+   "cel": null
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "sekundy": null,
+   "cel": {
+    "rodzaj": "tempo",
+    "od": 233,
+    "do": 249
+   }
+  },
+  {
+   "rodzaj": "schlodzenie",
+   "metry": null,
+   "sekundy": 600,
+   "cel": null
+  }
+ ],
+ "wykonanie": [
+  {
+   "rodzaj": "rozgrzewka",
+   "metry": 2600,
+   "czas": 905,
+   "tetno": 128,
+   "pokrycieGps": 1
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "czas": 241,
+   "tetno": 165,
+   "pokrycieGps": 1
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": 260,
+   "czas": 121,
+   "pokrycieGps": 1
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1000,
+   "czas": 224,
+   "tetno": 171,
+   "pokrycieGps": 1
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": 250,
+   "czas": 118,
+   "pokrycieGps": 1
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 640,
+   "czas": 243,
+   "tetno": 172,
+   "pokrycieGps": 0.55
+  },
+  {
+   "rodzaj": "przerwa",
+   "metry": 240,
+   "czas": 185,
+   "pokrycieGps": 1
+  },
+  {
+   "rodzaj": "praca",
+   "metry": 1005,
+   "czas": 250,
+   "tetno": 174,
+   "pokrycieGps": 1
+  },
+  {
+   "rodzaj": "schlodzenie",
+   "metry": 1400,
+   "czas": 540,
+   "pokrycieGps": 1
+  }
+ ],
+ "wynik": {
+  "kontrakt": "biegamy-warsztat-trenera-v1",
+  "rodzaj": "ocena-odcinkow",
+  "zrodlo": "biegamy-sport-science-v1",
+  "tolerancje": {
+   "dlugosc": 0.1,
+   "przerwa": 0.2,
+   "gps": 0.8
+  },
+  "odcinki": [
+   {
+    "krok": 1,
+    "odcinek": 1,
+    "rodzaj": "rozgrzewka",
+    "stan": "zgodny",
+    "plan": {
+     "rodzaj": "rozgrzewka",
+     "metry": null,
+     "sekundy": 900,
+     "cel": {
+      "rodzaj": "tetno",
+      "od": 110,
+      "do": 129
+     }
+    },
+    "wykonano": {
+     "metry": 2600,
+     "czas": 905,
+     "tempo": 348.1,
+     "tetno": 128,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": 0.6,
+    "cel": {
+     "rodzaj": "tetno",
+     "zmierzone": 128,
+     "odchylenie": 0,
+     "kierunek": null
+    },
+    "uwagi": []
+   },
+   {
+    "krok": 2,
+    "odcinek": 2,
+    "rodzaj": "praca",
+    "stan": "zgodny",
+    "plan": {
+     "rodzaj": "praca",
+     "metry": 1000,
+     "sekundy": null,
+     "cel": {
+      "rodzaj": "tempo",
+      "od": 233,
+      "do": 249
+     }
+    },
+    "wykonano": {
+     "metry": 1000,
+     "czas": 241,
+     "tempo": 241,
+     "tetno": 165,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": 0,
+    "cel": {
+     "rodzaj": "tempo",
+     "zmierzone": 241,
+     "odchylenie": 0,
+     "kierunek": null
+    },
+    "uwagi": []
+   },
+   {
+    "krok": 3,
+    "odcinek": 3,
+    "rodzaj": "przerwa",
+    "stan": "zgodny",
+    "plan": {
+     "rodzaj": "przerwa",
+     "metry": null,
+     "sekundy": 120,
+     "cel": null
+    },
+    "wykonano": {
+     "metry": 260,
+     "czas": 121,
+     "tempo": 465.4,
+     "tetno": null,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": 0.8,
+    "cel": null,
+    "uwagi": []
+   },
+   {
+    "krok": 4,
+    "odcinek": 4,
+    "rodzaj": "praca",
+    "stan": "poza celem",
+    "plan": {
+     "rodzaj": "praca",
+     "metry": 1000,
+     "sekundy": null,
+     "cel": {
+      "rodzaj": "tempo",
+      "od": 233,
+      "do": 249
+     }
+    },
+    "wykonano": {
+     "metry": 1000,
+     "czas": 224,
+     "tempo": 224,
+     "tetno": 171,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": 0,
+    "cel": {
+     "rodzaj": "tempo",
+     "zmierzone": 224,
+     "odchylenie": -9,
+     "kierunek": "za szybko"
+    },
+    "uwagi": []
+   },
+   {
+    "krok": 5,
+    "odcinek": 5,
+    "rodzaj": "przerwa",
+    "stan": "zgodny",
+    "plan": {
+     "rodzaj": "przerwa",
+     "metry": null,
+     "sekundy": 120,
+     "cel": null
+    },
+    "wykonano": {
+     "metry": 250,
+     "czas": 118,
+     "tempo": 472,
+     "tetno": null,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": -1.7,
+    "cel": null,
+    "uwagi": []
+   },
+   {
+    "krok": 6,
+    "odcinek": 6,
+    "rodzaj": "praca",
+    "stan": "bez oceny",
+    "plan": {
+     "rodzaj": "praca",
+     "metry": 1000,
+     "sekundy": null,
+     "cel": {
+      "rodzaj": "tempo",
+      "od": 233,
+      "do": 249
+     }
+    },
+    "wykonano": {
+     "metry": 640,
+     "czas": 243,
+     "tempo": null,
+     "tetno": 172,
+     "moc": null,
+     "pokrycieGps": 0.55
+    },
+    "dlugosc": null,
+    "cel": {
+     "rodzaj": "tempo",
+     "zmierzone": null,
+     "odchylenie": null,
+     "kierunek": null
+    },
+    "uwagi": [
+     "niepełny GPS: ślad pokrywa 55% odcinka, dystans i tempo bez oceny"
+    ]
+   },
+   {
+    "krok": 7,
+    "odcinek": 7,
+    "rodzaj": "przerwa",
+    "stan": "wydłużony",
+    "plan": {
+     "rodzaj": "przerwa",
+     "metry": null,
+     "sekundy": 120,
+     "cel": null
+    },
+    "wykonano": {
+     "metry": 240,
+     "czas": 185,
+     "tempo": 770.8,
+     "tetno": null,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": 54.2,
+    "cel": null,
+    "uwagi": []
+   },
+   {
+    "krok": 8,
+    "odcinek": 8,
+    "rodzaj": "praca",
+    "stan": "zgodny",
+    "plan": {
+     "rodzaj": "praca",
+     "metry": 1000,
+     "sekundy": null,
+     "cel": {
+      "rodzaj": "tempo",
+      "od": 233,
+      "do": 249
+     }
+    },
+    "wykonano": {
+     "metry": 1005,
+     "czas": 250,
+     "tempo": 248.8,
+     "tetno": 174,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": 0.5,
+    "cel": {
+     "rodzaj": "tempo",
+     "zmierzone": 248.8,
+     "odchylenie": 0,
+     "kierunek": null
+    },
+    "uwagi": []
+   },
+   {
+    "krok": 9,
+    "rodzaj": "przerwa",
+    "stan": "pominięty",
+    "plan": {
+     "rodzaj": "przerwa",
+     "metry": null,
+     "sekundy": 120,
+     "cel": null
+    },
+    "wykonano": null,
+    "uwagi": []
+   },
+   {
+    "krok": 10,
+    "rodzaj": "praca",
+    "stan": "pominięty",
+    "plan": {
+     "rodzaj": "praca",
+     "metry": 1000,
+     "sekundy": null,
+     "cel": {
+      "rodzaj": "tempo",
+      "od": 233,
+      "do": 249
+     }
+    },
+    "wykonano": null,
+    "uwagi": []
+   },
+   {
+    "krok": 11,
+    "rodzaj": "przerwa",
+    "stan": "pominięty",
+    "plan": {
+     "rodzaj": "przerwa",
+     "metry": null,
+     "sekundy": 120,
+     "cel": null
+    },
+    "wykonano": null,
+    "uwagi": []
+   },
+   {
+    "krok": 12,
+    "rodzaj": "praca",
+    "stan": "pominięty",
+    "plan": {
+     "rodzaj": "praca",
+     "metry": 1000,
+     "sekundy": null,
+     "cel": {
+      "rodzaj": "tempo",
+      "od": 233,
+      "do": 249
+     }
+    },
+    "wykonano": null,
+    "uwagi": []
+   },
+   {
+    "krok": 13,
+    "odcinek": 9,
+    "rodzaj": "schlodzenie",
+    "stan": "zgodny",
+    "plan": {
+     "rodzaj": "schlodzenie",
+     "metry": null,
+     "sekundy": 600,
+     "cel": null
+    },
+    "wykonano": {
+     "metry": 1400,
+     "czas": 540,
+     "tempo": 385.7,
+     "tetno": null,
+     "moc": null,
+     "pokrycieGps": 1
+    },
+    "dlugosc": -10,
+    "cel": null,
+    "uwagi": []
+   }
+  ],
+  "podsumowanie": {
+   "krokow": 13,
+   "zgodne": 6,
+   "pozaCelem": 1,
+   "skrocone": 0,
+   "wydluzone": 1,
+   "pominiete": 4,
+   "czesciowoOcenione": 0,
+   "bezOceny": 1,
+   "pozaPlanem": 0,
+   "powtorzenia": {
+    "plan": 6,
+    "wykonane": 4
+   },
+   "niepelnyGps": 1,
+   "zgodnosc": {
+    "nazwa": "zgodność z planem",
+    "wartosc": 50,
+    "jednostka": "%",
+    "zrodlo": "kroki planu zgodne co do długości (±10%, przerwy ±20%) i celu",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": 1,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.923
+    },
+    "powodBraku": null
+   },
+   "stan": "niedokończony"
+  }
+ }
+}

@@ -98,3 +98,7 @@ przyciski są na dole, w zasięgu kciuka. Wybrany styl i widok wracają po powro
 
 Galeria: `galeria/style/` (osiem scen × cztery warianty, komputer i telefon, prawdziwe kafle pobrane w chwili zrzutu),
 `galeria/przed/` i `galeria/po/` oraz plansze `galeria/przed-po-*.png`. Raport: `PRYWATNOSC-WYDAJNOSC.md`. Szum GPX: `propozycje/SZUM-GPX.md`.
+
+## Laboratorium: The Science of Running
+
+`one/sport-science/` korzysta z tej samej miary kompletności co `analiza.mjs` (`miara`) i przyjmuje podział treningu oraz okrążenia z otwartego pliku jako `pomiary` i `odcinki`. Opis: `one/sport-science/INTEGRACJA.md`.

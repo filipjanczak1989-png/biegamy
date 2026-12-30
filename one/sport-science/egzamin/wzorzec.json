@@ -1,0 +1,1394 @@
+{
+ "ewa": {
+  "dniNiezgodne": 0,
+  "dryfOstatniegoDlugiego": 3.2,
+  "dzienZagraniczny": null,
+  "dziennik": {
+   "duplikaty": 0,
+   "starszeWersje": 0,
+   "tenSamBieg": 0,
+   "usuniete": 0,
+   "wAnalizie": 110
+  },
+  "efektywnosc": {
+   "punktow": 38,
+   "trend": 1.2
+  },
+  "forma": {
+   "atl": 77.8,
+   "ctl": 63.1,
+   "monotonia": 0.9,
+   "stan": "policzona",
+   "strain": 455,
+   "tsb": -14.7
+  },
+  "interwaly": {},
+  "okresy": {
+   "30dni": {
+    "biegow": 17,
+    "czasCalkowity": 55887.0,
+    "czasRuchu": 55468.0,
+    "dniAktywnych": 17,
+    "do": "2026-12-20",
+    "dystans": 167083.0,
+    "obciazenie": 2149,
+    "od": "2026-11-21",
+    "srodowiska": {
+     "bieg": 17,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 334,
+    "tempoWRuchu": 332,
+    "tetnoSrednie": 152,
+    "treningow": 17
+   },
+   "7dni": {
+    "biegow": 4,
+    "czasCalkowity": 13308.0,
+    "czasRuchu": 13151.0,
+    "dniAktywnych": 4,
+    "do": "2026-12-20",
+    "dystans": 39988.0,
+    "obciazenie": 505,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 4,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 333,
+    "tempoWRuchu": 329,
+    "tetnoSrednie": 152,
+    "treningow": 4
+   },
+   "dzien": {
+    "biegow": 1,
+    "czasCalkowity": 5359.0,
+    "czasRuchu": 5359.0,
+    "dniAktywnych": 1,
+    "do": "2026-12-20",
+    "dystans": 15602.0,
+    "obciazenie": 223,
+    "od": "2026-12-20",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 343,
+    "tempoWRuchu": 343,
+    "tetnoSrednie": 151,
+    "treningow": 1
+   },
+   "miesiac": {
+    "biegow": 11,
+    "czasCalkowity": 34071.0,
+    "czasRuchu": 33914.0,
+    "dniAktywnych": 11,
+    "do": "2026-12-31",
+    "dystans": 102893.0,
+    "obciazenie": 1336,
+    "od": "2026-12-01",
+    "srodowiska": {
+     "bieg": 11,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 331,
+    "tempoWRuchu": 330,
+    "tetnoSrednie": 153,
+    "treningow": 11
+   },
+   "nocZmianyCzasu": {
+    "biegow": 1,
+    "czasCalkowity": 4474.0,
+    "czasRuchu": 4474.0,
+    "dniAktywnych": 1,
+    "do": "2026-10-25",
+    "dystans": 12699.0,
+    "obciazenie": 186,
+    "od": "2026-10-25",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 352,
+    "tempoWRuchu": 352,
+    "tetnoSrednie": 149,
+    "treningow": 1
+   },
+   "ostatniDzienSezonu": {
+    "biegow": 0,
+    "czasCalkowity": null,
+    "czasRuchu": null,
+    "dniAktywnych": 0,
+    "do": "2026-10-31",
+    "dystans": null,
+    "obciazenie": null,
+    "od": "2026-10-31",
+    "srodowiska": {
+     "bieg": 0,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": null,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 0
+   },
+   "pierwszyDzienSezonu": {
+    "biegow": 1,
+    "czasCalkowity": 5090.0,
+    "czasRuchu": 5023.0,
+    "dniAktywnych": 1,
+    "do": "2026-11-01",
+    "dystans": 14321.0,
+    "obciazenie": 209,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 355,
+    "tempoWRuchu": 351,
+    "tetnoSrednie": 150,
+    "treningow": 1
+   },
+   "poprzedniSezon": {
+    "biegow": 81,
+    "czasCalkowity": 224466.0,
+    "czasRuchu": 221836.0,
+    "dniAktywnych": 81,
+    "do": "2026-10-31",
+    "dystans": 661808.0,
+    "obciazenie": 8583,
+    "od": "2025-11-01",
+    "srodowiska": {
+     "bieg": 80,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 1
+    },
+    "tempoCalkowite": 339,
+    "tempoWRuchu": 335,
+    "tetnoSrednie": 152,
+    "treningow": 81
+   },
+   "poprzednie30": {
+    "biegow": 17,
+    "czasCalkowity": 49084.0,
+    "czasRuchu": 48452.0,
+    "dniAktywnych": 17,
+    "do": "2026-11-20",
+    "dystans": 145863.0,
+    "obciazenie": 1830,
+    "od": "2026-10-22",
+    "srodowiska": {
+     "bieg": 17,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 337,
+    "tempoWRuchu": 332,
+    "tetnoSrednie": 151,
+    "treningow": 17
+   },
+   "rok": {
+    "biegow": 110,
+    "czasCalkowity": 315786.0,
+    "czasRuchu": 312326.0,
+    "dniAktywnych": 110,
+    "do": "2026-12-31",
+    "dystans": 934713.0,
+    "obciazenie": 12077,
+    "od": "2026-01-01",
+    "srodowiska": {
+     "bieg": 109,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 1
+    },
+    "tempoCalkowite": 338,
+    "tempoWRuchu": 334,
+    "tetnoSrednie": 152,
+    "treningow": 110
+   },
+   "sezon": {
+    "biegow": 29,
+    "czasCalkowity": 91320.0,
+    "czasRuchu": 90490.0,
+    "dniAktywnych": 29,
+    "do": "2027-10-31",
+    "dystans": 272905.0,
+    "obciazenie": 3494,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 29,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 335,
+    "tempoWRuchu": 332,
+    "tetnoSrednie": 152,
+    "treningow": 29
+   },
+   "tydzien": {
+    "biegow": 4,
+    "czasCalkowity": 13308.0,
+    "czasRuchu": 13151.0,
+    "dniAktywnych": 4,
+    "do": "2026-12-20",
+    "dystans": 39988.0,
+    "obciazenie": 505,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 4,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 333,
+    "tempoWRuchu": 329,
+    "tetnoSrednie": 152,
+    "treningow": 4
+   }
+  },
+  "prognozy": {
+   "1 km": {
+    "do": 274,
+    "od": 237,
+    "srodek": 256,
+    "zDnia": "2026-10-14",
+    "zDystansu": "5 km"
+   },
+   "10 km": {
+    "do": 3217,
+    "od": 3148,
+    "srodek": 3183,
+    "zDnia": "2026-10-14",
+    "zDystansu": "5 km"
+   },
+   "3 km": {
+    "do": 879,
+    "od": 865,
+    "srodek": 872,
+    "zDnia": "2026-10-14",
+    "zDystansu": "5 km"
+   },
+   "5 km": null,
+   "maraton": null,
+   "półmaraton": null
+  },
+  "progowe": {
+   "do": 325,
+   "od": 317,
+   "tempo": 321
+  }
+ },
+ "marek": {
+  "dniNiezgodne": 0,
+  "dryfOstatniegoDlugiego": 2.9,
+  "dzienZagraniczny": null,
+  "dziennik": {
+   "duplikaty": 0,
+   "starszeWersje": 0,
+   "tenSamBieg": 0,
+   "usuniete": 0,
+   "wAnalizie": 394
+  },
+  "efektywnosc": {
+   "punktow": 46,
+   "trend": 1.2
+  },
+  "forma": {
+   "atl": 159.6,
+   "ctl": 135.9,
+   "monotonia": 1.5,
+   "stan": "policzona",
+   "strain": 1594,
+   "tsb": -23.7
+  },
+  "interwaly": {
+   "2026-11-10": {
+    "brakuje": 0,
+    "ostatnieDoPierwszego": 4.0,
+    "plan": "zgodny",
+    "powtorzen": 10,
+    "rozrzut": 2.0,
+    "tempo": 210.6,
+    "wCelu": 10
+   },
+   "2026-11-17": {
+    "brakuje": 0,
+    "ostatnieDoPierwszego": 2.1,
+    "plan": "zgodny",
+    "powtorzen": 6,
+    "rozrzut": 1.9,
+    "tempo": 230.4,
+    "wCelu": 6
+   },
+   "2026-11-24": {
+    "brakuje": 6,
+    "ostatnieDoPierwszego": 1.0,
+    "plan": "niedokończony",
+    "powtorzen": 4,
+    "rozrzut": 1.2,
+    "tempo": 210.6,
+    "wCelu": 4
+   },
+   "2026-12-01": {
+    "brakuje": 0,
+    "ostatnieDoPierwszego": 4.0,
+    "plan": "zgodny",
+    "powtorzen": 10,
+    "rozrzut": 2.0,
+    "tempo": 210.0,
+    "wCelu": 9
+   },
+   "2026-12-08": {
+    "brakuje": 0,
+    "ostatnieDoPierwszego": 2.8,
+    "plan": "zgodny",
+    "powtorzen": 6,
+    "rozrzut": 2.2,
+    "tempo": 230.8,
+    "wCelu": 5
+   },
+   "2026-12-15": {
+    "brakuje": 0,
+    "ostatnieDoPierwszego": 10.3,
+    "plan": "zgodny",
+    "powtorzen": 10,
+    "rozrzut": 4.8,
+    "tempo": 215.0,
+    "wCelu": 5
+   }
+  },
+  "okresy": {
+   "30dni": {
+    "biegow": 25,
+    "czasCalkowity": 93120.0,
+    "czasRuchu": 92246.0,
+    "dniAktywnych": 29,
+    "do": "2026-12-20",
+    "dystans": 317558.0,
+    "obciazenie": 4200,
+    "od": "2026-11-21",
+    "srodowiska": {
+     "bieg": 18,
+     "bieżnia": 3,
+     "inne": 4,
+     "spacer": 1,
+     "stadion": 4,
+     "world": 1,
+     "zawody": 0
+    },
+    "tempoCalkowite": 293,
+    "tempoWRuchu": 290,
+    "tetnoSrednie": 144,
+    "treningow": 31
+   },
+   "7dni": {
+    "biegow": 6,
+    "czasCalkowity": 24052.0,
+    "czasRuchu": 23778.0,
+    "dniAktywnych": 7,
+    "do": "2026-12-20",
+    "dystans": 82489.0,
+    "obciazenie": 1077,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 4,
+     "bieżnia": 1,
+     "inne": 1,
+     "spacer": 0,
+     "stadion": 1,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 292,
+    "tempoWRuchu": 288,
+    "tetnoSrednie": 142,
+    "treningow": 7
+   },
+   "dzien": {
+    "biegow": 1,
+    "czasCalkowity": 7659.0,
+    "czasRuchu": 7659.0,
+    "dniAktywnych": 1,
+    "do": "2026-12-20",
+    "dystans": 25250.0,
+    "obciazenie": 319,
+    "od": "2026-12-20",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 303,
+    "tempoWRuchu": 303,
+    "tetnoSrednie": 139,
+    "treningow": 1
+   },
+   "miesiac": {
+    "biegow": 17,
+    "czasCalkowity": 67094.0,
+    "czasRuchu": 66642.0,
+    "dniAktywnych": 20,
+    "do": "2026-12-31",
+    "dystans": 230313.0,
+    "obciazenie": 3158,
+    "od": "2026-12-01",
+    "srodowiska": {
+     "bieg": 11,
+     "bieżnia": 3,
+     "inne": 3,
+     "spacer": 1,
+     "stadion": 3,
+     "world": 1,
+     "zawody": 0
+    },
+    "tempoCalkowite": 291,
+    "tempoWRuchu": 289,
+    "tetnoSrednie": 144,
+    "treningow": 22
+   },
+   "nocZmianyCzasu": {
+    "biegow": 2,
+    "czasCalkowity": 9020.0,
+    "czasRuchu": 9010.0,
+    "dniAktywnych": 1,
+    "do": "2026-10-25",
+    "dystans": 29301.0,
+    "obciazenie": 344,
+    "od": "2026-10-25",
+    "srodowiska": {
+     "bieg": 2,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 308,
+    "tempoWRuchu": 307,
+    "tetnoSrednie": 141,
+    "treningow": 2
+   },
+   "ostatniDzienSezonu": {
+    "biegow": 2,
+    "czasCalkowity": 3828.0,
+    "czasRuchu": 3823.0,
+    "dniAktywnych": 1,
+    "do": "2026-10-31",
+    "dystans": 12632.0,
+    "obciazenie": 95,
+    "od": "2026-10-31",
+    "srodowiska": {
+     "bieg": 2,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 303,
+    "tempoWRuchu": 303,
+    "tetnoSrednie": 139,
+    "treningow": 2
+   },
+   "pierwszyDzienSezonu": {
+    "biegow": 1,
+    "czasCalkowity": 5429.0,
+    "czasRuchu": 5402.0,
+    "dniAktywnych": 1,
+    "do": "2026-11-01",
+    "dystans": 17623.0,
+    "obciazenie": 225,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 308,
+    "tempoWRuchu": 307,
+    "tetnoSrednie": 142,
+    "treningow": 1
+   },
+   "poprzedniSezon": {
+    "biegow": 290,
+    "czasCalkowity": 996924.0,
+    "czasRuchu": 989385.0,
+    "dniAktywnych": 340,
+    "do": "2026-10-31",
+    "dystans": 3359272.0,
+    "obciazenie": 45199,
+    "od": "2025-11-01",
+    "srodowiska": {
+     "bieg": 239,
+     "bieżnia": 0,
+     "inne": 52,
+     "spacer": 1,
+     "stadion": 48,
+     "world": 0,
+     "zawody": 3
+    },
+    "tempoCalkowite": 297,
+    "tempoWRuchu": 295,
+    "tetnoSrednie": 146,
+    "treningow": 343
+   },
+   "poprzednie30": {
+    "biegow": 25,
+    "czasCalkowity": 83265.0,
+    "czasRuchu": 82578.0,
+    "dniAktywnych": 28,
+    "do": "2026-11-20",
+    "dystans": 286391.0,
+    "obciazenie": 3800,
+    "od": "2026-10-22",
+    "srodowiska": {
+     "bieg": 21,
+     "bieżnia": 0,
+     "inne": 5,
+     "spacer": 1,
+     "stadion": 3,
+     "world": 0,
+     "zawody": 1
+    },
+    "tempoCalkowite": 291,
+    "tempoWRuchu": 288,
+    "tetnoSrednie": 145,
+    "treningow": 31
+   },
+   "rok": {
+    "biegow": 283,
+    "czasCalkowity": 984549.0,
+    "czasRuchu": 977066.0,
+    "dniAktywnych": 332,
+    "do": "2026-12-31",
+    "dystans": 3334129.0,
+    "obciazenie": 44966,
+    "od": "2026-01-01",
+    "srodowiska": {
+     "bieg": 228,
+     "bieżnia": 3,
+     "inne": 51,
+     "spacer": 3,
+     "stadion": 48,
+     "world": 1,
+     "zawody": 4
+    },
+    "tempoCalkowite": 295,
+    "tempoWRuchu": 293,
+    "tetnoSrednie": 145,
+    "treningow": 338
+   },
+   "sezon": {
+    "biegow": 41,
+    "czasCalkowity": 150622.0,
+    "czasRuchu": 149196.0,
+    "dniAktywnych": 48,
+    "do": "2027-10-31",
+    "dystans": 515819.0,
+    "obciazenie": 6953,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 30,
+     "bieżnia": 3,
+     "inne": 7,
+     "spacer": 2,
+     "stadion": 7,
+     "world": 1,
+     "zawody": 1
+    },
+    "tempoCalkowite": 292,
+    "tempoWRuchu": 289,
+    "tetnoSrednie": 144,
+    "treningow": 51
+   },
+   "tydzien": {
+    "biegow": 6,
+    "czasCalkowity": 24052.0,
+    "czasRuchu": 23778.0,
+    "dniAktywnych": 7,
+    "do": "2026-12-20",
+    "dystans": 82489.0,
+    "obciazenie": 1077,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 4,
+     "bieżnia": 1,
+     "inne": 1,
+     "spacer": 0,
+     "stadion": 1,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 292,
+    "tempoWRuchu": 288,
+    "tetnoSrednie": 142,
+    "treningow": 7
+   }
+  },
+  "prognozy": {
+   "1 km": {
+    "do": 197,
+    "od": 178,
+    "srodek": 188,
+    "zDnia": "2026-10-04",
+    "zDystansu": "3 km"
+   },
+   "10 km": null,
+   "3 km": {
+    "do": 635,
+    "od": 570,
+    "srodek": 603,
+    "zDnia": "2026-11-15",
+    "zDystansu": "10 km"
+   },
+   "5 km": {
+    "do": 1092,
+    "od": 1068,
+    "srodek": 1080,
+    "zDnia": "2026-11-15",
+    "zDystansu": "10 km"
+   },
+   "maraton": null,
+   "półmaraton": {
+    "do": 5139,
+    "od": 5022,
+    "srodek": 5081,
+    "zDnia": "2026-11-15",
+    "zDystansu": "10 km"
+   }
+  },
+  "progowe": {
+   "do": 236,
+   "od": 234,
+   "tempo": 235
+  }
+ },
+ "ola": {
+  "dniNiezgodne": 0,
+  "dryfOstatniegoDlugiego": 3.5,
+  "dzienZagraniczny": null,
+  "dziennik": {
+   "duplikaty": 0,
+   "starszeWersje": 0,
+   "tenSamBieg": 0,
+   "usuniete": 0,
+   "wAnalizie": 79
+  },
+  "efektywnosc": {
+   "punktow": 35,
+   "trend": 6.4
+  },
+  "forma": {
+   "atl": 31.2,
+   "ctl": 31.4,
+   "monotonia": 0.6,
+   "stan": "policzona",
+   "strain": 89,
+   "tsb": 0.2
+  },
+  "interwaly": {},
+  "okresy": {
+   "30dni": {
+    "biegow": 11,
+    "czasCalkowity": 26626.0,
+    "czasRuchu": 26241.0,
+    "dniAktywnych": 11,
+    "do": "2026-12-20",
+    "dystans": 67065.0,
+    "obciazenie": 959,
+    "od": "2026-11-21",
+    "srodowiska": {
+     "bieg": 10,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 1
+    },
+    "tempoCalkowite": 397,
+    "tempoWRuchu": 391,
+    "tetnoSrednie": 150,
+    "treningow": 11
+   },
+   "7dni": {
+    "biegow": 2,
+    "czasCalkowity": 4502.0,
+    "czasRuchu": 4502.0,
+    "dniAktywnych": 2,
+    "do": "2026-12-20",
+    "dystans": 11384.0,
+    "obciazenie": 157,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 2,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 395,
+    "tempoWRuchu": 395,
+    "tetnoSrednie": 148,
+    "treningow": 2
+   },
+   "dzien": {
+    "biegow": 0,
+    "czasCalkowity": null,
+    "czasRuchu": null,
+    "dniAktywnych": 0,
+    "do": "2026-12-20",
+    "dystans": null,
+    "obciazenie": null,
+    "od": "2026-12-20",
+    "srodowiska": {
+     "bieg": 0,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": null,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 0
+   },
+   "miesiac": {
+    "biegow": 8,
+    "czasCalkowity": 18508.0,
+    "czasRuchu": 18313.0,
+    "dniAktywnych": 8,
+    "do": "2026-12-31",
+    "dystans": 47206.0,
+    "obciazenie": 663,
+    "od": "2026-12-01",
+    "srodowiska": {
+     "bieg": 7,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 1
+    },
+    "tempoCalkowite": 392,
+    "tempoWRuchu": 388,
+    "tetnoSrednie": 149,
+    "treningow": 8
+   },
+   "nocZmianyCzasu": {
+    "biegow": 0,
+    "czasCalkowity": null,
+    "czasRuchu": null,
+    "dniAktywnych": 0,
+    "do": "2026-10-25",
+    "dystans": null,
+    "obciazenie": null,
+    "od": "2026-10-25",
+    "srodowiska": {
+     "bieg": 0,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": null,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 0
+   },
+   "ostatniDzienSezonu": {
+    "biegow": 1,
+    "czasCalkowity": 3373.0,
+    "czasRuchu": 3373.0,
+    "dniAktywnych": 1,
+    "do": "2026-10-31",
+    "dystans": 8215.0,
+    "obciazenie": 141,
+    "od": "2026-10-31",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 411,
+    "tempoWRuchu": 411,
+    "tetnoSrednie": 150,
+    "treningow": 1
+   },
+   "pierwszyDzienSezonu": {
+    "biegow": 0,
+    "czasCalkowity": null,
+    "czasRuchu": null,
+    "dniAktywnych": 0,
+    "do": "2026-11-01",
+    "dystans": null,
+    "obciazenie": null,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 0,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": null,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 0
+   },
+   "poprzedniSezon": {
+    "biegow": 61,
+    "czasCalkowity": 134618.0,
+    "czasRuchu": 133259.0,
+    "dniAktywnych": 61,
+    "do": "2026-10-31",
+    "dystans": 319942.0,
+    "obciazenie": 4367,
+    "od": "2025-11-01",
+    "srodowiska": {
+     "bieg": 60,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 1
+    },
+    "tempoCalkowite": 421,
+    "tempoWRuchu": 417,
+    "tetnoSrednie": 151,
+    "treningow": 61
+   },
+   "poprzednie30": {
+    "biegow": 12,
+    "czasCalkowity": 28075.0,
+    "czasRuchu": 27919.0,
+    "dniAktywnych": 12,
+    "do": "2026-11-20",
+    "dystans": 69698.0,
+    "obciazenie": 907,
+    "od": "2026-10-22",
+    "srodowiska": {
+     "bieg": 12,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 403,
+    "tempoWRuchu": 401,
+    "tetnoSrednie": 149,
+    "treningow": 12
+   },
+   "rok": {
+    "biegow": 79,
+    "czasCalkowity": 177529.0,
+    "czasRuchu": 175785.0,
+    "dniAktywnych": 79,
+    "do": "2026-12-31",
+    "dystans": 427830.0,
+    "obciazenie": 5844,
+    "od": "2026-01-01",
+    "srodowiska": {
+     "bieg": 77,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 2
+    },
+    "tempoCalkowite": 415,
+    "tempoWRuchu": 411,
+    "tetnoSrednie": 151,
+    "treningow": 79
+   },
+   "sezon": {
+    "biegow": 18,
+    "czasCalkowity": 42911.0,
+    "czasRuchu": 42526.0,
+    "dniAktywnych": 18,
+    "do": "2027-10-31",
+    "dystans": 107888.0,
+    "obciazenie": 1477,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 17,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 1
+    },
+    "tempoCalkowite": 398,
+    "tempoWRuchu": 394,
+    "tetnoSrednie": 149,
+    "treningow": 18
+   },
+   "tydzien": {
+    "biegow": 2,
+    "czasCalkowity": 4502.0,
+    "czasRuchu": 4502.0,
+    "dniAktywnych": 2,
+    "do": "2026-12-20",
+    "dystans": 11384.0,
+    "obciazenie": 157,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 2,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 395,
+    "tempoWRuchu": 395,
+    "tetnoSrednie": 148,
+    "treningow": 2
+   }
+  },
+  "prognozy": {
+   "1 km": {
+    "do": 322,
+    "od": 278,
+    "srodek": 300,
+    "zDnia": "2026-12-06",
+    "zDystansu": "5 km"
+   },
+   "10 km": {
+    "do": 3775,
+    "od": 3694,
+    "srodek": 3735,
+    "zDnia": "2026-12-06",
+    "zDystansu": "5 km"
+   },
+   "3 km": {
+    "do": 1031,
+    "od": 1015,
+    "srodek": 1023,
+    "zDnia": "2026-12-06",
+    "zDystansu": "5 km"
+   },
+   "5 km": null,
+   "maraton": null,
+   "półmaraton": null
+  },
+  "progowe": {
+   "do": 376,
+   "od": 369,
+   "tempo": 372
+  }
+ },
+ "piotr": {
+  "dniNiezgodne": 0,
+  "dryfOstatniegoDlugiego": null,
+  "dzienZagraniczny": "2026-11-03",
+  "dziennik": {
+   "duplikaty": 1,
+   "starszeWersje": 2,
+   "tenSamBieg": 1,
+   "usuniete": 1,
+   "wAnalizie": 58
+  },
+  "efektywnosc": {
+   "punktow": 0,
+   "trend": null
+  },
+  "forma": {
+   "stan": "braki"
+  },
+  "interwaly": {},
+  "okresy": {
+   "30dni": {
+    "biegow": 7,
+    "czasCalkowity": 20347.0,
+    "czasRuchu": null,
+    "dniAktywnych": 7,
+    "do": "2026-12-20",
+    "dystans": 57481.0,
+    "obciazenie": 176,
+    "od": "2026-11-21",
+    "srodowiska": {
+     "bieg": 7,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 354,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 7
+   },
+   "7dni": {
+    "biegow": 1,
+    "czasCalkowity": 2084.0,
+    "czasRuchu": null,
+    "dniAktywnych": 1,
+    "do": "2026-12-20",
+    "dystans": 5792.0,
+    "obciazenie": 52,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 360,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 1
+   },
+   "dzien": {
+    "biegow": 0,
+    "czasCalkowity": null,
+    "czasRuchu": null,
+    "dniAktywnych": 0,
+    "do": "2026-12-20",
+    "dystans": null,
+    "obciazenie": null,
+    "od": "2026-12-20",
+    "srodowiska": {
+     "bieg": 0,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": null,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 0
+   },
+   "miesiac": {
+    "biegow": 5,
+    "czasCalkowity": 14054.0,
+    "czasRuchu": null,
+    "dniAktywnych": 5,
+    "do": "2026-12-31",
+    "dystans": 40078.0,
+    "obciazenie": 176,
+    "od": "2026-12-01",
+    "srodowiska": {
+     "bieg": 5,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 351,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 5
+   },
+   "nocZmianyCzasu": {
+    "biegow": 0,
+    "czasCalkowity": null,
+    "czasRuchu": null,
+    "dniAktywnych": 0,
+    "do": "2026-10-25",
+    "dystans": null,
+    "obciazenie": null,
+    "od": "2026-10-25",
+    "srodowiska": {
+     "bieg": 0,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": null,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 0
+   },
+   "ostatniDzienSezonu": {
+    "biegow": 0,
+    "czasCalkowity": null,
+    "czasRuchu": null,
+    "dniAktywnych": 0,
+    "do": "2026-10-31",
+    "dystans": null,
+    "obciazenie": null,
+    "od": "2026-10-31",
+    "srodowiska": {
+     "bieg": 0,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": null,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 0
+   },
+   "pierwszyDzienSezonu": {
+    "biegow": 1,
+    "czasCalkowity": 2764.0,
+    "czasRuchu": null,
+    "dniAktywnych": 1,
+    "do": "2026-11-01",
+    "dystans": 7643.0,
+    "obciazenie": 0,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 362,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 1
+   },
+   "poprzedniSezon": {
+    "biegow": 44,
+    "czasCalkowity": 124573.0,
+    "czasRuchu": null,
+    "dniAktywnych": 44,
+    "do": "2026-10-31",
+    "dystans": 331838.0,
+    "obciazenie": 1615,
+    "od": "2025-11-01",
+    "srodowiska": {
+     "bieg": 44,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 367,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 44
+   },
+   "poprzednie30": {
+    "biegow": 9,
+    "czasCalkowity": 25407.0,
+    "czasRuchu": null,
+    "dniAktywnych": 9,
+    "do": "2026-11-20",
+    "dystans": 69666.0,
+    "obciazenie": 391,
+    "od": "2026-10-22",
+    "srodowiska": {
+     "bieg": 9,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 365,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 9
+   },
+   "rok": {
+    "biegow": 58,
+    "czasCalkowity": 165259.0,
+    "czasRuchu": null,
+    "dniAktywnych": 58,
+    "do": "2026-12-31",
+    "dystans": 445403.0,
+    "obciazenie": 2056,
+    "od": "2026-01-01",
+    "srodowiska": {
+     "bieg": 58,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 365,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 58
+   },
+   "sezon": {
+    "biegow": 14,
+    "czasCalkowity": 40686.0,
+    "czasRuchu": null,
+    "dniAktywnych": 14,
+    "do": "2027-10-31",
+    "dystans": 113565.0,
+    "obciazenie": 441,
+    "od": "2026-11-01",
+    "srodowiska": {
+     "bieg": 14,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 358,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 14
+   },
+   "tydzien": {
+    "biegow": 1,
+    "czasCalkowity": 2084.0,
+    "czasRuchu": null,
+    "dniAktywnych": 1,
+    "do": "2026-12-20",
+    "dystans": 5792.0,
+    "obciazenie": 52,
+    "od": "2026-12-14",
+    "srodowiska": {
+     "bieg": 1,
+     "bieżnia": 0,
+     "inne": 0,
+     "spacer": 0,
+     "stadion": 0,
+     "world": 0,
+     "zawody": 0
+    },
+    "tempoCalkowite": 360,
+    "tempoWRuchu": null,
+    "tetnoSrednie": null,
+    "treningow": 1
+   }
+  },
+  "prognozy": {
+   "1 km": null,
+   "10 km": null,
+   "3 km": {
+    "do": 1022,
+    "od": 917,
+    "srodek": 970,
+    "zDnia": "2026-08-23",
+    "zDystansu": "10 km"
+   },
+   "5 km": {
+    "do": 1756,
+    "od": 1719,
+    "srodek": 1738,
+    "zDnia": "2026-08-23",
+    "zDystansu": "10 km"
+   },
+   "maraton": null,
+   "półmaraton": {
+    "do": 8269,
+    "od": 8080,
+    "srodek": 8175,
+    "zDnia": "2026-08-23",
+    "zDystansu": "10 km"
+   }
+  },
+  "progowe": {
+   "do": 366,
+   "od": 366,
+   "tempo": 366
+  }
+ }
+}

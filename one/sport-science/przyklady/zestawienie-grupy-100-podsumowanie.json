@@ -1,0 +1,332 @@
+{
+ "kontrakt": "biegamy-warsztat-trenera-v1",
+ "rodzaj": "zestawienie-grupy",
+ "zrodlo": "biegamy-sport-science-v1",
+ "dzis": "2026-12-20",
+ "osob": 100,
+ "okres": {
+  "od": "2026-11-23",
+  "do": "2026-12-20"
+ },
+ "stany": {
+  "dane kompletne": 52,
+  "brak pomiarów": 32,
+  "brak aktywności": 10,
+  "nieaktualna synchronizacja": 6
+ },
+ "mediany": {
+  "dystans": {
+   "mediana": 78532,
+   "osob": 100,
+   "jednostka": "m"
+  },
+  "obciazenie": {
+   "mediana": 1087,
+   "osob": 100,
+   "jednostka": "pkt"
+  },
+  "forma": {
+   "mediana": 56,
+   "osob": 71,
+   "jednostka": "pkt/dzień"
+  },
+  "swiezosc": {
+   "mediana": -5.7,
+   "osob": 71,
+   "jednostka": "pkt/dzień"
+  },
+  "plan": {
+   "mediana": 94,
+   "osob": 75,
+   "jednostka": "%"
+  }
+ },
+ "zSygnalem": 28,
+ "sygnaly": [
+  {
+   "kod": "liczba dni treningowych poniżej własnego zakresu",
+   "osob": 18,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z007",
+    "z011",
+    "z014",
+    "z017",
+    "z021",
+    "z027",
+    "z028",
+    "z035",
+    "z042",
+    "z043",
+    "z049",
+    "z056",
+    "z063",
+    "z070",
+    "z077",
+    "z084",
+    "z097",
+    "z098"
+   ]
+  },
+  {
+   "kod": "kilometry tygodnia poniżej własnego zakresu",
+   "osob": 16,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z007",
+    "z014",
+    "z021",
+    "z027",
+    "z028",
+    "z035",
+    "z042",
+    "z043",
+    "z049",
+    "z056",
+    "z063",
+    "z068",
+    "z070",
+    "z077",
+    "z084",
+    "z098"
+   ]
+  },
+  {
+   "kod": "obciążenie tygodnia poniżej własnego zakresu",
+   "osob": 16,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z011",
+    "z014",
+    "z021",
+    "z028",
+    "z035",
+    "z040",
+    "z042",
+    "z043",
+    "z049",
+    "z056",
+    "z063",
+    "z068",
+    "z070",
+    "z077",
+    "z084",
+    "z098"
+   ]
+  },
+  {
+   "kod": "nagła przerwa",
+   "osob": 8,
+   "rodzajProgu": "ogólny One",
+   "kto": [
+    "z014",
+    "z021",
+    "z042",
+    "z049",
+    "z063",
+    "z070",
+    "z077",
+    "z098"
+   ]
+  },
+  {
+   "kod": "kilometry tygodnia powyżej własnego zakresu",
+   "osob": 4,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z015",
+    "z031",
+    "z075",
+    "z087"
+   ]
+  },
+  {
+   "kod": "szybki wzrost kilometrów",
+   "osob": 3,
+   "rodzajProgu": "ogólny One",
+   "kto": [
+    "z023",
+    "z026",
+    "z071"
+   ]
+  },
+  {
+   "kod": "liczba dni treningowych powyżej własnego zakresu",
+   "osob": 3,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z031",
+    "z075",
+    "z087"
+   ]
+  },
+  {
+   "kod": "obciążenie tygodnia powyżej własnego zakresu",
+   "osob": 2,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z083",
+    "z087"
+   ]
+  }
+ ],
+ "wierszy": 100,
+ "przykladowyWiersz": {
+  "id": "z063",
+  "nazwa": "Zawodnik 063",
+  "stanDanych": "nieaktualna synchronizacja",
+  "ostatniTrening": "2026-12-06",
+  "dniOdTreningu": 14,
+  "dystans": {
+   "nazwa": "dystans",
+   "wartosc": 29789,
+   "jednostka": "m",
+   "zrodlo": "dziennik One",
+   "podstawa": null,
+   "okres": {
+    "od": "2026-11-23",
+    "do": "2026-12-20"
+   },
+   "liczbaBiegow": 4,
+   "kompletnosc": {
+    "stan": "pełne",
+    "pokrycie": 1
+   },
+   "powodBraku": null
+  },
+  "zmianaDystansu": {
+   "nazwa": "zmiana dystansu",
+   "wartosc": -60,
+   "jednostka": "%",
+   "zrodlo": "dziennik One",
+   "podstawa": null,
+   "okres": {
+    "od": "2026-11-23",
+    "do": "2026-12-20"
+   },
+   "liczbaBiegow": null,
+   "kompletnosc": {
+    "stan": "pełne",
+    "pokrycie": null
+   },
+   "powodBraku": null
+  },
+  "biegow": 4,
+  "dniAktywnych": 4,
+  "obciazenie": {
+   "nazwa": "obciążenie",
+   "wartosc": 94,
+   "jednostka": "pkt",
+   "zrodlo": "dziennik One",
+   "podstawa": null,
+   "okres": {
+    "od": "2026-11-23",
+    "do": "2026-12-20"
+   },
+   "liczbaBiegow": 2,
+   "kompletnosc": {
+    "stan": "częściowe",
+    "pokrycie": 0.5
+   },
+   "powodBraku": null
+  },
+  "forma": {
+   "nazwa": "forma (42 dni)",
+   "wartosc": null,
+   "jednostka": "pkt/dzień",
+   "zrodlo": "forma.mjs (One)",
+   "podstawa": null,
+   "okres": null,
+   "liczbaBiegow": null,
+   "kompletnosc": {
+    "stan": "brak",
+    "pokrycie": null
+   },
+   "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+  },
+  "swiezosc": {
+   "nazwa": "świeżość",
+   "wartosc": null,
+   "jednostka": "pkt/dzień",
+   "zrodlo": "forma.mjs (One)",
+   "podstawa": null,
+   "okres": null,
+   "liczbaBiegow": null,
+   "kompletnosc": {
+    "stan": "brak",
+    "pokrycie": null
+   },
+   "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+  },
+  "plan": {
+   "nazwa": "realizacja planu",
+   "wartosc": null,
+   "jednostka": "%",
+   "zrodlo": "plan z rozliczeniem (One)",
+   "podstawa": null,
+   "okres": {
+    "od": "2026-11-23",
+    "do": "2026-12-20"
+   },
+   "liczbaBiegow": 0,
+   "kompletnosc": {
+    "stan": "brak",
+    "pokrycie": null
+   },
+   "powodBraku": "brak planu w okresie"
+  },
+  "tempoSpokojnych": {
+   "nazwa": "tempo spokojnych biegów",
+   "wartosc": 336,
+   "jednostka": "s/km",
+   "zrodlo": "nauka-okresow.mjs (One)",
+   "podstawa": "calosc",
+   "okres": {
+    "od": "2026-11-01",
+    "do": "2026-11-30"
+   },
+   "liczbaBiegow": 5,
+   "kompletnosc": {
+    "stan": "pełne",
+    "pokrycie": null
+   },
+   "powodBraku": null
+  },
+  "wydolnosc": {
+   "nazwa": "trend efektywności tlenowej",
+   "wartosc": null,
+   "jednostka": "% na 90 dni",
+   "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+   "podstawa": null,
+   "okres": {
+    "od": "2026-09-22",
+    "do": "2026-12-20"
+   },
+   "liczbaBiegow": 0,
+   "kompletnosc": {
+    "stan": "brak",
+    "pokrycie": null
+   },
+   "powodBraku": "za mało danych: jest 0, trzeba 5 (spokojnych biegów z tętnem w 90 dniach)"
+  },
+  "sygnaly": [
+   {
+    "kod": "obciążenie tygodnia poniżej własnego zakresu",
+    "rodzajProgu": "indywidualny"
+   },
+   {
+    "kod": "liczba dni treningowych poniżej własnego zakresu",
+    "rodzajProgu": "indywidualny"
+   },
+   {
+    "kod": "kilometry tygodnia poniżej własnego zakresu",
+    "rodzajProgu": "indywidualny"
+   },
+   {
+    "kod": "nagła przerwa",
+    "rodzajProgu": "ogólny One"
+   }
+  ],
+  "progi": "policzone"
+ }
+}

@@ -1,0 +1,971 @@
+{
+ "razem": 193,
+ "zle": 0,
+ "wyniki": [
+  {
+   "n": "komputer marek przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer marek historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ola historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer ewa historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "komputer piotr historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon marek historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ola historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon ewa historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr przeglad: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr przeglad: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr przeglad: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr statystyki: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr statystyki: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr statystyki: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr obciazenie: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr obciazenie: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr obciazenie: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr forma: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr forma: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr forma: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr interwaly: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr interwaly: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr interwaly: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr wieslaw: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr wieslaw: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr wieslaw: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr historia: bez przewijania w poziomie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr historia: przyciski co najmniej 44 px",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "telefon piotr historia: bez NaN, undefined i null w tekście",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "przegląd: siedem kafli i wykres tygodni",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "tryb prosty chowa wskaźniki zaawansowane",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "obciążenie prosto: monotonia ukryta",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "obciążenie szczegółowo: monotonia widoczna, trzy wykresy",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "wykres: klawiatura pokazuje odczyt",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: skala Dni ma wykres i tabelę",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: skala Miesiące ma wykres i tabelę",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: skala Sezony ma wykres i tabelę",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: skala Lata ma wykres i tabelę",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: dwa sezony w tabeli",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: miara tempo rysuje linię",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: własny zakres liczy okres i porównanie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "statystyki: odwrócony zakres dostaje komunikat, nie liczby",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "interwały: trening niedokończony jest nazwany",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "interwały: tabela ma każde powtórzenie",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "interwały: zmiana treningu, 10 powtórzeń i podobne treningi",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "forma bez tętna: odmowa z powodem zamiast liczby",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "obciążenie przy brakach: forma nie jest liczona",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "Wiesław: siedem pytań ze stanem",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "Wiesław: prognoza ma tabelę faktów ze źródłem",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "historia: prezentacja sezonu i trzy karty",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "historia: prezentacja przechodzi klawiaturą",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "historia: karty są narysowane",
+   "w": true,
+   "o": ""
+  },
+  {
+   "n": "emulacja słabego telefonu (CPU ×6): start poniżej 4 s, zmiana karty poniżej 1,5 s",
+   "w": true,
+   "o": "start 546 ms, karta 354 ms"
+  },
+  {
+   "n": "konsola bez błędów",
+   "w": true,
+   "o": ""
+  }
+ ]
+}

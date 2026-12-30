@@ -1,0 +1,2290 @@
+{
+ "kontrakt": "biegamy-nauka-wieslaw-v1",
+ "zrodlo": "biegamy-sport-science-v1",
+ "dzis": "2026-12-20",
+ "jednostki": {
+  "dystans": "m",
+  "czas": "s",
+  "tempo": "s/km",
+  "tetno": "ud./min",
+  "obciazenie": "pkt",
+  "daty": "RRRR-MM-DD, dzień w miejscu biegu"
+ },
+ "dziennik": {
+  "zapisow": 394,
+  "wAnalizie": 394,
+  "pominiete": {
+   "starszeWersje": 0,
+   "usuniete": 0,
+   "duplikaty": 0,
+   "tenSamBieg": 0,
+   "bezDnia": 0
+  },
+  "doSprawdzenia": [],
+  "od": "2025-11-03",
+  "do": "2026-12-20"
+ },
+ "pytania": {
+  "formaRosnie": {
+   "pytanie": "Czy moja forma rośnie?",
+   "stan": "częściowe",
+   "fakty": [
+    {
+     "nazwa": "forma (42 dni)",
+     "wartosc": 135.9,
+     "jednostka": "pkt/dzień",
+     "zrodlo": "forma.mjs (One)",
+     "podstawa": null,
+     "okres": {
+      "od": "2025-11-03",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 135.9,
+      "wczesniej": 130.8,
+      "okresWczesniej": {
+       "od": "2026-11-22",
+       "do": "2026-11-22"
+      }
+     }
+    },
+    {
+     "nazwa": "świeżość",
+     "wartosc": -23.7,
+     "jednostka": "pkt/dzień",
+     "zrodlo": "forma.mjs (One)",
+     "podstawa": "obciążenie",
+     "okres": {
+      "od": "2025-11-03",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "trend efektywności tlenowej",
+     "wartosc": 1.2,
+     "jednostka": "% na 90 dni",
+     "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-09-22",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 46,
+     "kompletnosc": {
+      "stan": "częściowe",
+      "pokrycie": 0.939
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "zmiana efektywności tlenowej",
+     "wartosc": 1,
+     "jednostka": "%",
+     "zrodlo": "średnia efektywność spokojnych biegów z tętnem w dwóch oknach po 42 dni",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-09-28",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 43,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 24.16,
+      "wczesniej": 23.93
+     }
+    },
+    {
+     "nazwa": "zmiana tempa spokojnych biegów",
+     "wartosc": -0.6,
+     "jednostka": "s/km na miesiąc",
+     "zrodlo": "nauka-okresow.mjs (One): prosta najmniejszych kwadratów przez pełne miesiące",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-07-01",
+      "do": "2026-12-31"
+     },
+     "liczbaBiegow": 5,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    }
+   ],
+   "brakujace": [],
+   "seria": [
+    {
+     "etykieta": "2026-11-09",
+     "wartosc": 124.5,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-10",
+     "wartosc": 128.3,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-11",
+     "wartosc": 126.8,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-12",
+     "wartosc": 128.2,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-13",
+     "wartosc": 126.5,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-14",
+     "wartosc": 125.2,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-15",
+     "wartosc": 126.7,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-16",
+     "wartosc": 125.7,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-17",
+     "wartosc": 129.6,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-18",
+     "wartosc": 128.1,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-19",
+     "wartosc": 129.5,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-20",
+     "wartosc": 127.7,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-21",
+     "wartosc": 126.4,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-22",
+     "wartosc": 130.8,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-23",
+     "wartosc": 129.2,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-24",
+     "wartosc": 131.3,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-25",
+     "wartosc": 129.4,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-26",
+     "wartosc": 129.6,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-27",
+     "wartosc": 127.8,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-28",
+     "wartosc": 126,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-29",
+     "wartosc": 123,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-11-30",
+     "wartosc": 122,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-01",
+     "wartosc": 125.8,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-02",
+     "wartosc": 124.5,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-03",
+     "wartosc": 126,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-04",
+     "wartosc": 124.3,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-05",
+     "wartosc": 123,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-06",
+     "wartosc": 127.4,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-07",
+     "wartosc": 126.3,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-08",
+     "wartosc": 130.1,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-09",
+     "wartosc": 128.5,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-10",
+     "wartosc": 130.8,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-11",
+     "wartosc": 129,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-12",
+     "wartosc": 127.7,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-13",
+     "wartosc": 132.4,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-14",
+     "wartosc": 131.3,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-15",
+     "wartosc": 135,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-16",
+     "wartosc": 133.4,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-17",
+     "wartosc": 134.7,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-18",
+     "wartosc": 132.8,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-19",
+     "wartosc": 131.4,
+     "jednostka": "pkt/dzień"
+    },
+    {
+     "etykieta": "2026-12-20",
+     "wartosc": 135.9,
+     "jednostka": "pkt/dzień"
+    }
+   ],
+   "tempoSpokojnych": [
+    {
+     "od": "2026-07-01",
+     "do": "2026-07-31",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 300,
+     "biegow": 12,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-08-01",
+     "do": "2026-08-31",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 299,
+     "biegow": 14,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-09-01",
+     "do": "2026-09-30",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 298,
+     "biegow": 11,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-10-01",
+     "do": "2026-10-31",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 299,
+     "biegow": 14,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-11-01",
+     "do": "2026-11-30",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 297,
+     "biegow": 13,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-12-01",
+     "do": "2026-12-31",
+     "trwa": true,
+     "niepelny": false,
+     "tempo": 296,
+     "biegow": 8,
+     "podstawa": "ruch"
+    }
+   ]
+  },
+  "dlaczegoGorzej": {
+   "pytanie": "Dlaczego dzisiaj biegło mi się gorzej?",
+   "stan": "częściowe",
+   "fakty": [
+    {
+     "nazwa": "tempo dzisiejszego biegu",
+     "wartosc": 303,
+     "jednostka": "s/km",
+     "zrodlo": "dziennik One: bieg biegamy/329",
+     "podstawa": "ruch",
+     "okres": {
+      "od": "2026-12-20",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 303,
+      "roznica": -1,
+      "zCzego": "3 wcześniejsze biegi tego samego rodzaju"
+     }
+    },
+    {
+     "nazwa": "tętno dzisiejszego biegu",
+     "wartosc": 139,
+     "jednostka": "ud./min",
+     "zrodlo": "dziennik One: bieg biegamy/329",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-20",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 139,
+      "wczesniej": 141
+     }
+    },
+    {
+     "nazwa": "świeżość",
+     "wartosc": -23.7,
+     "jednostka": "pkt/dzień",
+     "zrodlo": "forma.mjs (One)",
+     "podstawa": "obciążenie",
+     "okres": {
+      "od": "2025-11-03",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "7 dni wobec średniej 4 tygodni",
+     "wartosc": 1.13,
+     "jednostka": "×",
+     "zrodlo": "forma.mjs (One)",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-16",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 1077,
+      "wczesniej": 951
+     }
+    },
+    {
+     "nazwa": "dryf tętna",
+     "wartosc": 2.9,
+     "jednostka": "%",
+     "zrodlo": "okrążenia zapisu biegamy/329",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-20",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "obciążenie z trzech poprzednich dni",
+     "wartosc": 317,
+     "jednostka": "pkt",
+     "zrodlo": "forma.mjs (One)",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-17",
+      "do": "2026-12-19"
+     },
+     "liczbaBiegow": 3,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "podejścia dzisiejszego biegu",
+     "wartosc": 250,
+     "jednostka": "m",
+     "zrodlo": "dziennik One: bieg biegamy/329",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-20",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 250,
+      "wczesniej": 140
+     }
+    },
+    {
+     "nazwa": "sen (7 dni)",
+     "wartosc": 454,
+     "jednostka": "min",
+     "zrodlo": "pomiary regeneracji wpisane przez zawodnika",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-14",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "częściowe",
+      "pokrycie": 0.857
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "hrv (7 dni)",
+     "wartosc": 59,
+     "jednostka": "ms",
+     "zrodlo": "pomiary regeneracji wpisane przez zawodnika",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-14",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "częściowe",
+      "pokrycie": 0.857
+     },
+     "powodBraku": null
+    }
+   ],
+   "brakujace": [],
+   "bieg": {
+    "id": "biegamy/329",
+    "rodzaj": "Długi",
+    "srodowisko": "bieg"
+   },
+   "czynniki": [
+    {
+     "kod": "nie wolniej niż podobne biegi",
+     "sekundNaKm": -1
+    },
+    {
+     "kod": "zmęczenie nad formą",
+     "tsb": -23.7
+    },
+    {
+     "kod": "więcej podejść niż zwykle",
+     "metry": 250,
+     "zwykle": 140
+    }
+   ],
+   "nieZnamy": [
+    "pogoda",
+    "sen i odżywianie, jeśli nie są wpisane",
+    "trasa i nawierzchnia poza sumą podejść",
+    "samopoczucie w dniu biegu"
+   ],
+   "zastrzezenie": "czynniki są zbieżnością liczb, a nie rozpoznaniem przyczyny ani oceną zdrowia"
+  },
+  "tempoTrzyMiesiace": {
+   "pytanie": "Jak zmieniło się moje tempo przez trzy miesiące?",
+   "stan": "gotowe",
+   "fakty": [
+    {
+     "nazwa": "zmiana tempa",
+     "wartosc": -1,
+     "jednostka": "s/km",
+     "zrodlo": "dziennik One",
+     "podstawa": "ruch",
+     "okres": {
+      "od": "2026-11-21",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 25,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 290,
+      "wczesniej": 291,
+      "kierunek": "szybciej",
+      "widoczna": true,
+      "okresWczesniej": {
+       "od": "2026-09-22",
+       "do": "2026-10-21"
+      }
+     }
+    },
+    {
+     "nazwa": "tempo całkowite",
+     "wartosc": 293,
+     "jednostka": "s/km",
+     "zrodlo": "dziennik One",
+     "podstawa": "calosc",
+     "okres": {
+      "od": "2026-09-22",
+      "do": "2026-10-21"
+     },
+     "liczbaBiegow": 24,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "tempo całkowite",
+     "wartosc": 291,
+     "jednostka": "s/km",
+     "zrodlo": "dziennik One",
+     "podstawa": "calosc",
+     "okres": {
+      "od": "2026-10-22",
+      "do": "2026-11-20"
+     },
+     "liczbaBiegow": 25,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "tempo całkowite",
+     "wartosc": 293,
+     "jednostka": "s/km",
+     "zrodlo": "dziennik One",
+     "podstawa": "calosc",
+     "okres": {
+      "od": "2026-11-21",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 25,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "zmiana tempa spokojnych biegów",
+     "wartosc": -0.6,
+     "jednostka": "s/km na miesiąc",
+     "zrodlo": "nauka-okresow.mjs (One): prosta najmniejszych kwadratów przez pełne miesiące",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-07-01",
+      "do": "2026-12-31"
+     },
+     "liczbaBiegow": 5,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    }
+   ],
+   "brakujace": [],
+   "seria": [
+    {
+     "etykieta": "2026-09-22 – 2026-10-21",
+     "wartosc": 291,
+     "jednostka": "s/km",
+     "podstawa": "ruch",
+     "biegow": 24
+    },
+    {
+     "etykieta": "2026-10-22 – 2026-11-20",
+     "wartosc": 288,
+     "jednostka": "s/km",
+     "podstawa": "ruch",
+     "biegow": 25
+    },
+    {
+     "etykieta": "2026-11-21 – 2026-12-20",
+     "wartosc": 290,
+     "jednostka": "s/km",
+     "podstawa": "ruch",
+     "biegow": 25
+    }
+   ],
+   "tempoSpokojnych": [
+    {
+     "od": "2026-07-01",
+     "do": "2026-07-31",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 300,
+     "biegow": 12,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-08-01",
+     "do": "2026-08-31",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 299,
+     "biegow": 14,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-09-01",
+     "do": "2026-09-30",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 298,
+     "biegow": 11,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-10-01",
+     "do": "2026-10-31",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 299,
+     "biegow": 14,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-11-01",
+     "do": "2026-11-30",
+     "trwa": false,
+     "niepelny": false,
+     "tempo": 297,
+     "biegow": 13,
+     "podstawa": "ruch"
+    },
+    {
+     "od": "2026-12-01",
+     "do": "2026-12-31",
+     "trwa": true,
+     "niepelny": false,
+     "tempo": 296,
+     "biegow": 8,
+     "podstawa": "ruch"
+    }
+   ],
+   "uwaga": "tempo wszystkich biegów zależy od tego, co było w planie; tempo spokojnych biegów porównuje podobne z podobnym"
+  },
+  "realizacjaPlanu": {
+   "pytanie": "Czy realizuję plan?",
+   "stan": "gotowe",
+   "fakty": [
+    {
+     "nazwa": "realizacja planu: bieżący tydzień",
+     "wartosc": 100,
+     "jednostka": "%",
+     "zrodlo": "plan z rozliczeniem (wykonanie.mjs, One)",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-14",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 6,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "wykonane": 6,
+      "minelo": 6,
+      "czesciowo": 0,
+      "niewykonane": 0,
+      "metryPlanu": 80400,
+      "metryWykonane": 82489
+     }
+    },
+    {
+     "nazwa": "realizacja planu: poprzedni tydzień",
+     "wartosc": 100,
+     "jednostka": "%",
+     "zrodlo": "plan z rozliczeniem (wykonanie.mjs, One)",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-07",
+      "do": "2026-12-13"
+     },
+     "liczbaBiegow": 6,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "wykonane": 6,
+      "minelo": 6,
+      "czesciowo": 0,
+      "niewykonane": 0,
+      "metryPlanu": 80200,
+      "metryWykonane": 79048
+     }
+    },
+    {
+     "nazwa": "realizacja planu: ostatnie 28 dni",
+     "wartosc": 96,
+     "jednostka": "%",
+     "zrodlo": "plan z rozliczeniem (wykonanie.mjs, One)",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-23",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 24,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "wykonane": 23,
+      "minelo": 24,
+      "czesciowo": 0,
+      "niewykonane": 1,
+      "metryPlanu": 300600,
+      "metryWykonane": 283341
+     }
+    }
+   ],
+   "brakujace": [],
+   "niewykonane": [
+    {
+     "data": "2026-11-29",
+     "typ": "Długi bieg",
+     "metry": 18300
+    }
+   ]
+  },
+  "wczorajszeInterwaly": {
+   "pytanie": "Jak wykonałem wczorajsze interwały?",
+   "stan": "gotowe",
+   "fakty": [
+    {
+     "nazwa": "tempo powtórzeń",
+     "wartosc": 215,
+     "jednostka": "s/km",
+     "zrodlo": "odcinki zapisu biegamy/325",
+     "podstawa": "ruch",
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "rozrzut tempa powtórzeń",
+     "wartosc": 4.8,
+     "jednostka": "%",
+     "zrodlo": "odcinki zapisu biegamy/325",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "ostatnie powtórzenie wobec pierwszego",
+     "wartosc": 10.3,
+     "jednostka": "s/km",
+     "zrodlo": "odcinki zapisu biegamy/325",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 220.8,
+      "wczesniej": 210.5,
+      "procent": 4.9
+     }
+    },
+    {
+     "nazwa": "powtórzenia w założonym tempie",
+     "wartosc": 5,
+     "jednostka": "szt.",
+     "zrodlo": "odcinki zapisu biegamy/325",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 208,
+      "do": 216
+     },
+     "zmiana": {
+      "szybciej": 0,
+      "wolniej": 5,
+      "wszystkich": 10
+     }
+    },
+    {
+     "nazwa": "tętno ostatniego powtórzenia wobec pierwszego",
+     "wartosc": 14,
+     "jednostka": "ud./min",
+     "zrodlo": "odcinki zapisu biegamy/325",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "średnia przerwa",
+     "wartosc": 75,
+     "jednostka": "s",
+     "zrodlo": "odcinki zapisu biegamy/325",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "spadek tętna w przerwie",
+     "wartosc": 24,
+     "jednostka": "ud./min",
+     "zrodlo": "odcinki zapisu biegamy/325",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-12-15",
+      "do": "2026-12-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    }
+   ],
+   "brakujace": [],
+   "trening": {
+    "id": "biegamy/325",
+    "dzien": "2026-12-15",
+    "wczoraj": false
+   },
+   "powtorzenia": [
+    {
+     "nr": 1,
+     "metry": 400,
+     "czas": 84.2,
+     "tempo": 210.5,
+     "wobecCelu": 0,
+     "wobecPoprzedniego": null,
+     "tetno": 162,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 28,
+      "spadekMinuta": 23
+     }
+    },
+    {
+     "nr": 2,
+     "metry": 400,
+     "czas": 84.2,
+     "tempo": 210.5,
+     "wobecCelu": 0,
+     "wobecPoprzedniego": 0,
+     "tetno": 164,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 27,
+      "spadekMinuta": 22
+     }
+    },
+    {
+     "nr": 3,
+     "metry": 400,
+     "czas": 85.3,
+     "tempo": 213.3,
+     "wobecCelu": 0,
+     "wobecPoprzedniego": 2.8,
+     "tetno": 165,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 26,
+      "spadekMinuta": 21
+     }
+    },
+    {
+     "nr": 4,
+     "metry": 400,
+     "czas": 85.4,
+     "tempo": 213.5,
+     "wobecCelu": 0,
+     "wobecPoprzedniego": 0.3,
+     "tetno": 167,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 25,
+      "spadekMinuta": 20
+     }
+    },
+    {
+     "nr": 5,
+     "metry": 400,
+     "czas": 85.4,
+     "tempo": 213.5,
+     "wobecCelu": 0,
+     "wobecPoprzedniego": 0,
+     "tetno": 168,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 24,
+      "spadekMinuta": 19
+     }
+    },
+    {
+     "nr": 6,
+     "metry": 400,
+     "czas": 86.6,
+     "tempo": 216.5,
+     "wobecCelu": 0.5,
+     "wobecPoprzedniego": 3,
+     "tetno": 170,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 23,
+      "spadekMinuta": 18
+     }
+    },
+    {
+     "nr": 7,
+     "metry": 400,
+     "czas": 86.6,
+     "tempo": 216.5,
+     "wobecCelu": 0.5,
+     "wobecPoprzedniego": 0,
+     "tetno": 171,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 22,
+      "spadekMinuta": 17
+     }
+    },
+    {
+     "nr": 8,
+     "metry": 400,
+     "czas": 87.2,
+     "tempo": 218,
+     "wobecCelu": 2,
+     "wobecPoprzedniego": 1.5,
+     "tetno": 173,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 21,
+      "spadekMinuta": 16
+     }
+    },
+    {
+     "nr": 9,
+     "metry": 400,
+     "czas": 86.9,
+     "tempo": 217.3,
+     "wobecCelu": 1.3,
+     "wobecPoprzedniego": -0.7,
+     "tetno": 174,
+     "przerwa": {
+      "czas": 75,
+      "metry": 165,
+      "spadek": 20,
+      "spadekMinuta": 15
+     }
+    },
+    {
+     "nr": 10,
+     "metry": 400,
+     "czas": 88.3,
+     "tempo": 220.8,
+     "wobecCelu": 4.8,
+     "wobecPoprzedniego": 3.5,
+     "tetno": 176,
+     "przerwa": null
+    }
+   ],
+   "plan": {
+    "plan": 10,
+    "jest": 10,
+    "stan": "zgodny",
+    "ukonczono": 100,
+    "brakuje": 0,
+    "ponadPlan": 0,
+    "pary": [
+     {
+      "nr": 1,
+      "dlugosc": 0,
+      "tempo": 0,
+      "przerwa": 0
+     },
+     {
+      "nr": 2,
+      "dlugosc": 0,
+      "tempo": 0,
+      "przerwa": 0
+     },
+     {
+      "nr": 3,
+      "dlugosc": 0,
+      "tempo": 0,
+      "przerwa": 0
+     },
+     {
+      "nr": 4,
+      "dlugosc": 0,
+      "tempo": 0,
+      "przerwa": 0
+     },
+     {
+      "nr": 5,
+      "dlugosc": 0,
+      "tempo": 0,
+      "przerwa": 0
+     },
+     {
+      "nr": 6,
+      "dlugosc": 0,
+      "tempo": 0.5,
+      "przerwa": 0
+     },
+     {
+      "nr": 7,
+      "dlugosc": 0,
+      "tempo": 0.5,
+      "przerwa": 0
+     },
+     {
+      "nr": 8,
+      "dlugosc": 0,
+      "tempo": 2,
+      "przerwa": 0
+     },
+     {
+      "nr": 9,
+      "dlugosc": 0,
+      "tempo": 1.3,
+      "przerwa": 0
+     },
+     {
+      "nr": 10,
+      "dlugosc": 0,
+      "tempo": 4.8,
+      "przerwa": null
+     }
+    ]
+   },
+   "podobne": [
+    {
+     "id": "biegamy/313",
+     "dzien": "2026-12-01",
+     "powtorzen": 10,
+     "tempo": 210,
+     "rozrzut": 2,
+     "roznicaTempa": 5
+    },
+    {
+     "id": "biegamy/308",
+     "dzien": "2026-11-24",
+     "powtorzen": 4,
+     "tempo": 210.6,
+     "rozrzut": 1.2,
+     "roznicaTempa": 4.4
+    },
+    {
+     "id": "biegamy/296",
+     "dzien": "2026-11-10",
+     "powtorzen": 10,
+     "tempo": 210.6,
+     "rozrzut": 2,
+     "roznicaTempa": 4.5
+    },
+    {
+     "id": "biegamy/291",
+     "dzien": "2026-11-03",
+     "powtorzen": 10,
+     "tempo": 210.7,
+     "rozrzut": 1.4,
+     "roznicaTempa": 4.3
+    },
+    {
+     "id": "biegamy/281",
+     "dzien": "2026-10-20",
+     "powtorzen": 10,
+     "tempo": 210.3,
+     "rozrzut": 1.3,
+     "roznicaTempa": 4.7
+    }
+   ],
+   "odcinki": [
+    {
+     "nr": 1,
+     "metry": 400,
+     "czas": 84.2
+    },
+    {
+     "nr": 2,
+     "metry": 400,
+     "czas": 84.2
+    },
+    {
+     "nr": 3,
+     "metry": 400,
+     "czas": 85.3
+    },
+    {
+     "nr": 4,
+     "metry": 400,
+     "czas": 85.4
+    },
+    {
+     "nr": 5,
+     "metry": 400,
+     "czas": 85.4
+    },
+    {
+     "nr": 6,
+     "metry": 400,
+     "czas": 86.6
+    },
+    {
+     "nr": 7,
+     "metry": 400,
+     "czas": 86.6
+    },
+    {
+     "nr": 8,
+     "metry": 400,
+     "czas": 87.2
+    },
+    {
+     "nr": 9,
+     "metry": 400,
+     "czas": 86.9
+    },
+    {
+     "nr": 10,
+     "metry": 400,
+     "czas": 88.3
+    }
+   ],
+   "poprzedniTakiSam": {
+    "id": "biegamy/313",
+    "dzien": "2026-12-01",
+    "powtorzen": 10,
+    "tempo": 210,
+    "rozrzut": 2,
+    "roznicaTempa": 5
+   }
+  },
+  "prognoza": {
+   "pytanie": "Na jaki wynik mogę obecnie liczyć?",
+   "stan": "częściowe",
+   "fakty": [
+    {
+     "nazwa": "prognoza: 1 km",
+     "wartosc": 188,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 3 km 631 s (zawody, 2026-10-04)",
+     "podstawa": "daleka ekstrapolacja",
+     "okres": {
+      "od": "2026-10-04",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 178,
+      "do": 197
+     }
+    },
+    {
+     "nazwa": "prognoza: 3 km",
+     "wartosc": 603,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+     "podstawa": "daleka ekstrapolacja",
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 570,
+      "do": 635
+     }
+    },
+    {
+     "nazwa": "prognoza: 5 km",
+     "wartosc": 1080,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+     "podstawa": "bliski dystans",
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 1068,
+      "do": 1092
+     }
+    },
+    {
+     "nazwa": "prognoza: 10 km",
+     "wartosc": null,
+     "jednostka": "s",
+     "zrodlo": null,
+     "podstawa": null,
+     "okres": null,
+     "liczbaBiegow": 0,
+     "kompletnosc": {
+      "stan": "brak",
+      "pokrycie": null
+     },
+     "powodBraku": "jedyny wynik źródłowy pochodzi z treningu i daje czas wolniejszy niż świeży wynik na tym dystansie"
+    },
+    {
+     "nazwa": "prognoza: półmaraton",
+     "wartosc": 5081,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+     "podstawa": "bliski dystans",
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 5022,
+      "do": 5139
+     }
+    },
+    {
+     "nazwa": "prognoza: maraton",
+     "wartosc": null,
+     "jednostka": "s",
+     "zrodlo": null,
+     "podstawa": null,
+     "okres": null,
+     "liczbaBiegow": 0,
+     "kompletnosc": {
+      "stan": "brak",
+      "pokrycie": null
+     },
+     "powodBraku": "brak wyniku z ostatnich 183 dni na dystansie do 2,2 razy krótszym albo dłuższym"
+    },
+    {
+     "nazwa": "tempo progowe",
+     "wartosc": 235,
+     "jednostka": "s/km",
+     "zrodlo": "tempo na godzinę biegu, wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 234,
+      "do": 236
+     }
+    }
+   ],
+   "brakujace": [
+    {
+     "pomiar": "prognoza: 10 km",
+     "powod": "jedyny wynik źródłowy pochodzi z treningu i daje czas wolniejszy niż świeży wynik na tym dystansie"
+    },
+    {
+     "pomiar": "prognoza: maraton",
+     "powod": "brak wyniku z ostatnich 183 dni na dystansie do 2,2 razy krótszym albo dłuższym"
+    }
+   ],
+   "dystanse": [
+    {
+     "dystans": "1 km",
+     "metry": 1000,
+     "wynik": null,
+     "ograniczenia": [
+      "prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę",
+      "wynik źródłowy jest z dystansu ponad 2,2 razy innego: przedział jest szeroki"
+     ]
+    },
+    {
+     "dystans": "3 km",
+     "metry": 3000,
+     "wynik": {
+      "dystans": "3 km",
+      "czas": 631,
+      "dzien": "2026-10-04",
+      "skad": "zawody",
+      "metry": 3012,
+      "id": "biegamy/267"
+     },
+     "ograniczenia": [
+      "prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę",
+      "wynik źródłowy jest z dystansu ponad 2,2 razy innego: przedział jest szeroki"
+     ]
+    },
+    {
+     "dystans": "5 km",
+     "metry": 5000,
+     "wynik": {
+      "dystans": "5 km",
+      "czas": 1540,
+      "dzien": "2026-10-31",
+      "skad": "dziennik",
+      "metry": 5000,
+      "id": "biegamy/sezon"
+     },
+     "ograniczenia": [
+      "prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę"
+     ]
+    },
+    {
+     "dystans": "10 km",
+     "metry": 10000,
+     "wynik": {
+      "dystans": "10 km",
+      "czas": 2276,
+      "dzien": "2026-11-15",
+      "skad": "zawody",
+      "metry": 10040,
+      "id": "biegamy/300"
+     },
+     "ograniczenia": []
+    },
+    {
+     "dystans": "półmaraton",
+     "metry": 21097.5,
+     "wynik": null,
+     "ograniczenia": [
+      "prognoza zakłada trening dopasowany do dystansu, płaską trasę i dobrą pogodę"
+     ]
+    },
+    {
+     "dystans": "maraton",
+     "metry": 42195,
+     "wynik": null,
+     "ograniczenia": []
+    }
+   ],
+   "strefyTempa": [
+    {
+     "strefa": 1,
+     "szybciej": 303,
+     "wolniej": null
+    },
+    {
+     "strefa": 2,
+     "szybciej": 268,
+     "wolniej": 303
+    },
+    {
+     "strefa": 3,
+     "szybciej": 249,
+     "wolniej": 268
+    },
+    {
+     "strefa": 4,
+     "szybciej": 233,
+     "wolniej": 249
+    },
+    {
+     "strefa": 5,
+     "szybciej": null,
+     "wolniej": 233
+    }
+   ],
+   "zastrzezenie": "prognoza jest przedziałem z jednego świeżego wyniku, a nie obietnicą; bez wyniku z ostatnich 183 dni prognozy nie ma"
+  },
+  "prezentacjaSezonu": {
+   "pytanie": "Pokaż mi prezentację mojego sezonu.",
+   "stan": "gotowe",
+   "prezentacja": {
+    "kontrakt": "wieslaw-prezentacja-v1",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-12-20"
+    },
+    "zrodlo": "biegamy-sport-science-v1",
+    "wygenerowano": "2026-12-20",
+    "slajdy": [
+     {
+      "narracja": null,
+      "id": "objetosc",
+      "tytul": "Sezon 2026/2027 w liczbach",
+      "fakty": [
+       {
+        "nazwa": "dystans",
+        "wartosc": 515819,
+        "jednostka": "m",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 41,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": 1
+        },
+        "powodBraku": null
+       },
+       {
+        "nazwa": "czas całkowity",
+        "wartosc": 150622,
+        "jednostka": "s",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 41,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": 1
+        },
+        "powodBraku": null
+       },
+       {
+        "nazwa": "biegi",
+        "wartosc": 41,
+        "jednostka": "szt.",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 41,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null
+       },
+       {
+        "nazwa": "dni z treningiem",
+        "wartosc": 48,
+        "jednostka": "dni",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": null,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null
+       }
+      ]
+     },
+     {
+      "narracja": null,
+      "id": "poprzedni",
+      "tytul": "Wobec poprzedniego sezonu",
+      "fakty": [
+       {
+        "nazwa": "zmiana: dystans",
+        "wartosc": 82432,
+        "jednostka": "m",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": null,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zmiana": {
+         "teraz": 515819,
+         "wczesniej": 433387,
+         "procent": 19,
+         "okresWczesniej": {
+          "od": "2025-11-01",
+          "do": "2025-12-20"
+         }
+        }
+       },
+       {
+        "nazwa": "zmiana: czas całkowity",
+        "wartosc": 20114,
+        "jednostka": "s",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": null,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zmiana": {
+         "teraz": 150622,
+         "wczesniej": 130508,
+         "procent": 15,
+         "okresWczesniej": {
+          "od": "2025-11-01",
+          "do": "2025-12-20"
+         }
+        }
+       },
+       {
+        "nazwa": "zmiana tempa",
+        "wartosc": -9,
+        "jednostka": "s/km",
+        "zrodlo": "dziennik One",
+        "podstawa": "ruch",
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 41,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zmiana": {
+         "teraz": 289,
+         "wczesniej": 298,
+         "kierunek": "szybciej",
+         "widoczna": true,
+         "okresWczesniej": {
+          "od": "2025-11-01",
+          "do": "2025-12-20"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "narracja": null,
+      "id": "miesiac",
+      "tytul": "Najmocniejszy miesiąc",
+      "fakty": [
+       {
+        "nazwa": "dystans w miesiącu 2026-11",
+        "wartosc": 285506,
+        "jednostka": "m",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-11-30"
+        },
+        "liczbaBiegow": 24,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": 1
+        },
+        "powodBraku": null
+       },
+       {
+        "nazwa": "obciążenie",
+        "wartosc": 3795,
+        "jednostka": "pkt",
+        "zrodlo": "dziennik One",
+        "podstawa": null,
+        "okres": {
+         "od": "2026-11-01",
+         "do": "2026-11-30"
+        },
+        "liczbaBiegow": 29,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": 1
+        },
+        "powodBraku": null
+       }
+      ],
+      "seria": [
+       {
+        "etykieta": "2026-11",
+        "wartosc": 285506,
+        "jednostka": "m"
+       },
+       {
+        "etykieta": "2026-12",
+        "wartosc": 230313,
+        "jednostka": "m"
+       }
+      ]
+     },
+     {
+      "narracja": null,
+      "id": "starty",
+      "tytul": "Starty",
+      "fakty": [
+       {
+        "nazwa": "Bieg Niepodległości 10 km",
+        "wartosc": 2276,
+        "jednostka": "s",
+        "zrodlo": "dziennik One: start biegamy/300",
+        "podstawa": "calosc",
+        "okres": {
+         "od": "2026-11-15",
+         "do": "2026-11-15"
+        },
+        "liczbaBiegow": 1,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zakres": {
+         "metry": 10040
+        }
+       }
+      ]
+     },
+     {
+      "narracja": null,
+      "id": "forma",
+      "tytul": "Forma na koniec okresu",
+      "fakty": [
+       {
+        "nazwa": "forma (42 dni)",
+        "wartosc": 135.9,
+        "jednostka": "pkt/dzień",
+        "zrodlo": "forma.mjs (One)",
+        "podstawa": null,
+        "okres": {
+         "od": "2025-11-03",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": null,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null
+       },
+       {
+        "nazwa": "świeżość",
+        "wartosc": -23.7,
+        "jednostka": "pkt/dzień",
+        "zrodlo": "forma.mjs (One)",
+        "podstawa": "obciążenie",
+        "okres": {
+         "od": "2025-11-03",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": null,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null
+       },
+       {
+        "nazwa": "prognoza: 1 km",
+        "wartosc": 188,
+        "jednostka": "s",
+        "zrodlo": "wzór Riegela z wyniku: 3 km 631 s (zawody, 2026-10-04)",
+        "podstawa": "daleka ekstrapolacja",
+        "okres": {
+         "od": "2026-10-04",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 1,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zakres": {
+         "od": 178,
+         "do": 197
+        }
+       },
+       {
+        "nazwa": "prognoza: 3 km",
+        "wartosc": 603,
+        "jednostka": "s",
+        "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+        "podstawa": "daleka ekstrapolacja",
+        "okres": {
+         "od": "2026-11-15",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 1,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zakres": {
+         "od": 570,
+         "do": 635
+        }
+       },
+       {
+        "nazwa": "prognoza: 5 km",
+        "wartosc": 1080,
+        "jednostka": "s",
+        "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+        "podstawa": "bliski dystans",
+        "okres": {
+         "od": "2026-11-15",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 1,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zakres": {
+         "od": 1068,
+         "do": 1092
+        }
+       },
+       {
+        "nazwa": "prognoza: półmaraton",
+        "wartosc": 5081,
+        "jednostka": "s",
+        "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+        "podstawa": "bliski dystans",
+        "okres": {
+         "od": "2026-11-15",
+         "do": "2026-12-20"
+        },
+        "liczbaBiegow": 1,
+        "kompletnosc": {
+         "stan": "pełne",
+         "pokrycie": null
+        },
+        "powodBraku": null,
+        "zakres": {
+         "od": 5022,
+         "do": 5139
+        }
+       }
+      ]
+     }
+    ],
+    "brakujace": []
+   },
+   "fakty": [
+    {
+     "nazwa": "dystans",
+     "wartosc": 515819,
+     "jednostka": "m",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 41,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "czas całkowity",
+     "wartosc": 150622,
+     "jednostka": "s",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 41,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "biegi",
+     "wartosc": 41,
+     "jednostka": "szt.",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 41,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "dni z treningiem",
+     "wartosc": 48,
+     "jednostka": "dni",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "zmiana: dystans",
+     "wartosc": 82432,
+     "jednostka": "m",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 515819,
+      "wczesniej": 433387,
+      "procent": 19,
+      "okresWczesniej": {
+       "od": "2025-11-01",
+       "do": "2025-12-20"
+      }
+     }
+    },
+    {
+     "nazwa": "zmiana: czas całkowity",
+     "wartosc": 20114,
+     "jednostka": "s",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 150622,
+      "wczesniej": 130508,
+      "procent": 15,
+      "okresWczesniej": {
+       "od": "2025-11-01",
+       "do": "2025-12-20"
+      }
+     }
+    },
+    {
+     "nazwa": "zmiana tempa",
+     "wartosc": -9,
+     "jednostka": "s/km",
+     "zrodlo": "dziennik One",
+     "podstawa": "ruch",
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 41,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zmiana": {
+      "teraz": 289,
+      "wczesniej": 298,
+      "kierunek": "szybciej",
+      "widoczna": true,
+      "okresWczesniej": {
+       "od": "2025-11-01",
+       "do": "2025-12-20"
+      }
+     }
+    },
+    {
+     "nazwa": "dystans w miesiącu 2026-11",
+     "wartosc": 285506,
+     "jednostka": "m",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-11-30"
+     },
+     "liczbaBiegow": 24,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "obciążenie",
+     "wartosc": 3795,
+     "jednostka": "pkt",
+     "zrodlo": "dziennik One",
+     "podstawa": null,
+     "okres": {
+      "od": "2026-11-01",
+      "do": "2026-11-30"
+     },
+     "liczbaBiegow": 29,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": 1
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "Bieg Niepodległości 10 km",
+     "wartosc": 2276,
+     "jednostka": "s",
+     "zrodlo": "dziennik One: start biegamy/300",
+     "podstawa": "calosc",
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-11-15"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "metry": 10040
+     }
+    },
+    {
+     "nazwa": "forma (42 dni)",
+     "wartosc": 135.9,
+     "jednostka": "pkt/dzień",
+     "zrodlo": "forma.mjs (One)",
+     "podstawa": null,
+     "okres": {
+      "od": "2025-11-03",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "świeżość",
+     "wartosc": -23.7,
+     "jednostka": "pkt/dzień",
+     "zrodlo": "forma.mjs (One)",
+     "podstawa": "obciążenie",
+     "okres": {
+      "od": "2025-11-03",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": null,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null
+    },
+    {
+     "nazwa": "prognoza: 1 km",
+     "wartosc": 188,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 3 km 631 s (zawody, 2026-10-04)",
+     "podstawa": "daleka ekstrapolacja",
+     "okres": {
+      "od": "2026-10-04",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 178,
+      "do": 197
+     }
+    },
+    {
+     "nazwa": "prognoza: 3 km",
+     "wartosc": 603,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+     "podstawa": "daleka ekstrapolacja",
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 570,
+      "do": 635
+     }
+    },
+    {
+     "nazwa": "prognoza: 5 km",
+     "wartosc": 1080,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+     "podstawa": "bliski dystans",
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 1068,
+      "do": 1092
+     }
+    },
+    {
+     "nazwa": "prognoza: półmaraton",
+     "wartosc": 5081,
+     "jednostka": "s",
+     "zrodlo": "wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+     "podstawa": "bliski dystans",
+     "okres": {
+      "od": "2026-11-15",
+      "do": "2026-12-20"
+     },
+     "liczbaBiegow": 1,
+     "kompletnosc": {
+      "stan": "pełne",
+      "pokrycie": null
+     },
+     "powodBraku": null,
+     "zakres": {
+      "od": 5022,
+      "do": 5139
+     }
+    }
+   ],
+   "brakujace": []
+  }
+ }
+}

@@ -1,0 +1,2314 @@
+{
+ "kontrakt": "biegamy-warsztat-trenera-v1",
+ "rodzaj": "zestawienie-grupy",
+ "zrodlo": "biegamy-sport-science-v1",
+ "dzis": "2026-12-20",
+ "osob": 15,
+ "okres": {
+  "od": "2026-11-23",
+  "do": "2026-12-20"
+ },
+ "stany": {
+  "dane kompletne": 7,
+  "brak pomiarów": 5,
+  "brak aktywności": 2,
+  "nieaktualna synchronizacja": 1
+ },
+ "mediany": {
+  "dystans": {
+   "mediana": 78769,
+   "osob": 15,
+   "jednostka": "m"
+  },
+  "obciazenie": {
+   "mediana": 974,
+   "osob": 15,
+   "jednostka": "pkt"
+  },
+  "forma": {
+   "mediana": 59,
+   "osob": 10,
+   "jednostka": "pkt/dzień"
+  },
+  "swiezosc": {
+   "mediana": -12.9,
+   "osob": 10,
+   "jednostka": "pkt/dzień"
+  },
+  "plan": {
+   "mediana": 96,
+   "osob": 11,
+   "jednostka": "%"
+  }
+ },
+ "zSygnalem": 4,
+ "sygnaly": [
+  {
+   "kod": "liczba dni treningowych poniżej własnego zakresu",
+   "osob": 3,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z007",
+    "z011",
+    "z014"
+   ]
+  },
+  {
+   "kod": "kilometry tygodnia poniżej własnego zakresu",
+   "osob": 2,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z007",
+    "z014"
+   ]
+  },
+  {
+   "kod": "obciążenie tygodnia poniżej własnego zakresu",
+   "osob": 2,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z011",
+    "z014"
+   ]
+  },
+  {
+   "kod": "nagła przerwa",
+   "osob": 1,
+   "rodzajProgu": "ogólny One",
+   "kto": [
+    "z014"
+   ]
+  },
+  {
+   "kod": "kilometry tygodnia powyżej własnego zakresu",
+   "osob": 1,
+   "rodzajProgu": "indywidualny",
+   "kto": [
+    "z015"
+   ]
+  }
+ ],
+ "wiersze": [
+  {
+   "id": "z009",
+   "nazwa": "Zawodnik 009",
+   "stanDanych": "nieaktualna synchronizacja",
+   "ostatniTrening": "2026-12-12",
+   "dniOdTreningu": 8,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 64565,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 10,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": -8,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 10,
+   "dniAktywnych": 10,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 858,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 10,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 29.2,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": 14.2,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "optimum",
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 100,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 9,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 368,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 8,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 6.9,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 35,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z014",
+   "nazwa": "Zawodnik 014",
+   "stanDanych": "brak aktywności",
+   "ostatniTrening": "2026-12-04",
+   "dniOdTreningu": 16,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 48712,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 6,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": -66,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 6,
+   "dniAktywnych": 6,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 515,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 6,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "ostatni trening był ponad 14 dni temu"
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "ostatni trening był ponad 14 dni temu"
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 86,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 7,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 311,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 9,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 2.9,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 29,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [
+    {
+     "kod": "obciążenie tygodnia poniżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    },
+    {
+     "kod": "liczba dni treningowych poniżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    },
+    {
+     "kod": "kilometry tygodnia poniżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    },
+    {
+     "kod": "nagła przerwa",
+     "rodzajProgu": "ogólny One"
+    }
+   ],
+   "progi": "policzone"
+  },
+  {
+   "id": "z007",
+   "nazwa": "Zawodnik 007",
+   "stanDanych": "brak aktywności",
+   "ostatniTrening": "2026-12-06",
+   "dniOdTreningu": 14,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 23497,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 3,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": -44,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 3,
+   "dniAktywnych": 3,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 58,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 1,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.333
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 367,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "calosc",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 4,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": null,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "za mało danych: jest 0, trzeba 5 (spokojnych biegów z tętnem w 90 dniach)"
+   },
+   "sygnaly": [
+    {
+     "kod": "liczba dni treningowych poniżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    },
+    {
+     "kod": "kilometry tygodnia poniżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    }
+   ],
+   "progi": "policzone"
+  },
+  {
+   "id": "z011",
+   "nazwa": "Zawodnik 011",
+   "stanDanych": "brak pomiarów",
+   "ostatniTrening": "2026-12-13",
+   "dniOdTreningu": 7,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 41713,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 5,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": -8,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 5,
+   "dniAktywnych": 5,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 121,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 2,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.4
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 396,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "calosc",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 6,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": null,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "za mało danych: jest 0, trzeba 5 (spokojnych biegów z tętnem w 90 dniach)"
+   },
+   "sygnaly": [
+    {
+     "kod": "obciążenie tygodnia poniżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    },
+    {
+     "kod": "liczba dni treningowych poniżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    }
+   ],
+   "progi": "policzone"
+  },
+  {
+   "id": "z015",
+   "nazwa": "Zawodnik 015",
+   "stanDanych": "brak pomiarów",
+   "ostatniTrening": "2026-12-15",
+   "dniOdTreningu": 5,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 57154,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 8,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": -20,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 8,
+   "dniAktywnych": 8,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 389,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 6,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.75
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": null,
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "część treningów z ostatnich 42 dni nie ma rodzaju albo czasu"
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 402,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "calosc",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 8,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": null,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "za mało danych: jest 0, trzeba 5 (spokojnych biegów z tętnem w 90 dniach)"
+   },
+   "sygnaly": [
+    {
+     "kod": "kilometry tygodnia powyżej własnego zakresu",
+     "rodzajProgu": "indywidualny"
+    }
+   ],
+   "progi": "policzone"
+  },
+  {
+   "id": "z001",
+   "nazwa": "Zawodnik 001",
+   "stanDanych": "dane kompletne",
+   "ostatniTrening": "2026-12-19",
+   "dniOdTreningu": 1,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 78789,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 13,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 22,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 13,
+   "dniAktywnych": 13,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 974,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 13,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 31.3,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -0.1,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "neutralna",
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 100,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 12,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 345,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 7,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 7.2,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 37,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z002",
+   "nazwa": "Zawodnik 002",
+   "stanDanych": "dane kompletne",
+   "ostatniTrening": "2026-12-20",
+   "dniOdTreningu": 0,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 151009,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 20,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 16,
+   "dniAktywnych": 16,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 2081,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 64.7,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-21",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -20.3,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "obciążenie",
+    "okres": {
+     "od": "2026-09-21",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 100,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 370,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 9,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 1.3,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 35,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z003",
+   "nazwa": "Zawodnik 003",
+   "stanDanych": "brak pomiarów",
+   "ostatniTrening": "2026-12-20",
+   "dniOdTreningu": 0,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 39333,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 5,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 44,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 5,
+   "dniAktywnych": 5,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 267,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 4,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.8
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-12-01",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "ciągła historia jest krótsza niż 42 dni"
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": null,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-12-01",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "ciągła historia jest krótsza niż 42 dni"
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": null,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "brak planu w okresie"
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 369,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "calosc",
+    "okres": {
+     "od": "2026-10-01",
+     "do": "2026-10-31"
+    },
+    "liczbaBiegow": 4,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": null,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "za mało danych: jest 0, trzeba 5 (spokojnych biegów z tętnem w 90 dniach)"
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z004",
+   "nazwa": "Zawodnik 004",
+   "stanDanych": "dane kompletne",
+   "ostatniTrening": "2026-12-20",
+   "dniOdTreningu": 0,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 273212,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 23,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": -3,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 23,
+   "dniAktywnych": 27,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 3487,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 29,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 126,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-05-04",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -14,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "obciążenie",
+    "okres": {
+     "od": "2026-05-04",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 96,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 24,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 288,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 13,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 0.9,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 48,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.941
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z005",
+   "nazwa": "Zawodnik 005",
+   "stanDanych": "brak pomiarów",
+   "ostatniTrening": "2026-12-19",
+   "dniOdTreningu": 1,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 78769,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 13,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 12,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 13,
+   "dniAktywnych": 13,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 1003,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 13,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 32.6,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": 0.4,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "neutralna",
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 100,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 12,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 357,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 8,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": null,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "za mało danych: jest 0, trzeba 5 (spokojnych biegów z tętnem w 90 dniach)"
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z006",
+   "nazwa": "Zawodnik 006",
+   "stanDanych": "dane kompletne",
+   "ostatniTrening": "2026-12-20",
+   "dniOdTreningu": 0,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 126408,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 14,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": -4,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 14,
+   "dniAktywnych": 14,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 1724,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 14,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 63,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-21",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -21.8,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "obciążenie",
+    "okres": {
+     "od": "2026-09-21",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 88,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 380,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 9,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 0.3,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 36,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z008",
+   "nazwa": "Zawodnik 008",
+   "stanDanych": "dane kompletne",
+   "ostatniTrening": "2026-12-20",
+   "dniOdTreningu": 0,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 287780,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 24,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 13,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 24,
+   "dniAktywnych": 28,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 3876,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 30,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 130.7,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-05-04",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -15.2,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "obciążenie",
+    "okres": {
+     "od": "2026-05-04",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 100,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 24,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 298,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 11,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 0.5,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 44,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.936
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z010",
+   "nazwa": "Zawodnik 010",
+   "stanDanych": "brak pomiarów",
+   "ostatniTrening": "2026-12-20",
+   "dniOdTreningu": 0,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 144052,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 15,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 0,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 15,
+   "dniAktywnych": 15,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 1645,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 15,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 55,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -11.9,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "obciążenie",
+    "okres": {
+     "od": "2026-09-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 94,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 16,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 298,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 9,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": null,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 0,
+    "kompletnosc": {
+     "stan": "brak",
+     "pokrycie": null
+    },
+    "powodBraku": "za mało danych: jest 0, trzeba 5 (spokojnych biegów z tętnem w 90 dniach)"
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z012",
+   "nazwa": "Zawodnik 012",
+   "stanDanych": "dane kompletne",
+   "ostatniTrening": "2026-12-20",
+   "dniOdTreningu": 0,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 278261,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 23,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 8,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 23,
+   "dniAktywnych": 27,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 3903,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 29,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 129.2,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-05-04",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -17.2,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "obciążenie",
+    "okres": {
+     "od": "2026-05-04",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 96,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 24,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 306,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 13,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 1.6,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 45,
+    "kompletnosc": {
+     "stan": "częściowe",
+     "pokrycie": 0.938
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  },
+  {
+   "id": "z013",
+   "nazwa": "Zawodnik 013",
+   "stanDanych": "dane kompletne",
+   "ostatniTrening": "2026-12-19",
+   "dniOdTreningu": 1,
+   "dystans": {
+    "nazwa": "dystans",
+    "wartosc": 67479,
+    "jednostka": "m",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 11,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "zmianaDystansu": {
+    "nazwa": "zmiana dystansu",
+    "wartosc": 39,
+    "jednostka": "%",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "biegow": 11,
+   "dniAktywnych": 11,
+   "obciazenie": {
+    "nazwa": "obciążenie",
+    "wartosc": 948,
+    "jednostka": "pkt",
+    "zrodlo": "dziennik One",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 11,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "forma": {
+    "nazwa": "forma (42 dni)",
+    "wartosc": 30.6,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "swiezosc": {
+    "nazwa": "świeżość",
+    "wartosc": -2.4,
+    "jednostka": "pkt/dzień",
+    "zrodlo": "forma.mjs (One)",
+    "podstawa": "neutralna",
+    "okres": {
+     "od": "2026-06-09",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": null,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "plan": {
+    "nazwa": "realizacja planu",
+    "wartosc": 83,
+    "jednostka": "%",
+    "zrodlo": "plan z rozliczeniem (One)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-11-23",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 12,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "tempoSpokojnych": {
+    "nazwa": "tempo spokojnych biegów",
+    "wartosc": 379,
+    "jednostka": "s/km",
+    "zrodlo": "nauka-okresow.mjs (One)",
+    "podstawa": "ruch",
+    "okres": {
+     "od": "2026-11-01",
+     "do": "2026-11-30"
+    },
+    "liczbaBiegow": 5,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": null
+    },
+    "powodBraku": null
+   },
+   "wydolnosc": {
+    "nazwa": "trend efektywności tlenowej",
+    "wartosc": 6.1,
+    "jednostka": "% na 90 dni",
+    "zrodlo": "spokojne biegi z tętnem: prędkość ÷ tętno, regresja liniowa (reguly-treningow.mjs)",
+    "podstawa": null,
+    "okres": {
+     "od": "2026-09-22",
+     "do": "2026-12-20"
+    },
+    "liczbaBiegow": 33,
+    "kompletnosc": {
+     "stan": "pełne",
+     "pokrycie": 1
+    },
+    "powodBraku": null
+   },
+   "sygnaly": [],
+   "progi": "policzone"
+  }
+ ]
+}

@@ -1,0 +1,393 @@
+{
+ "szablon": {
+  "nazwa": "6 × 1000 m w strefie 4, przerwa 2 min",
+  "kroki": [
+   {
+    "rodzaj": "rozgrzewka",
+    "sekundy": 900,
+    "cel": {
+     "rodzaj": "tetno",
+     "strefa": 2
+    }
+   },
+   {
+    "rodzaj": "praca",
+    "powtorzen": 6,
+    "metry": 1000,
+    "cel": {
+     "rodzaj": "tempo",
+     "strefa": 4
+    },
+    "zamiennie": [
+     {
+      "rodzaj": "tetno",
+      "strefa": 4
+     }
+    ],
+    "przerwa": {
+     "sekundy": 120
+    }
+   },
+   {
+    "rodzaj": "schlodzenie",
+    "sekundy": 600
+   }
+  ]
+ },
+ "wynik": {
+  "kontrakt": "biegamy-warsztat-trenera-v1",
+  "rodzaj": "trening-grupowy",
+  "zrodlo": "biegamy-sport-science-v1",
+  "nazwa": "6 × 1000 m w strefie 4, przerwa 2 min",
+  "zawodnikow": 5,
+  "gotowych": 3,
+  "zZamiennikiem": 0,
+  "niepelnych": 2,
+  "brakujaceProgi": {
+   "tętno maksymalne": [
+    "z003",
+    "z005"
+   ]
+  },
+  "zawodnicy": [
+   {
+    "id": "z001",
+    "nazwa": "Zawodnik 001",
+    "stan": "gotowy",
+    "brakuje": [],
+    "kroki": [
+     {
+      "nr": 1,
+      "rodzaj": "rozgrzewka",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 900,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tetno",
+       "jednostka": "ud./min",
+       "od": 113,
+       "do": 132,
+       "zCzego": {
+        "prog": "tętno maksymalne",
+        "wartosc": 188,
+        "zrodlo": "podane przez zawodnika",
+        "dzien": null
+       },
+       "jak": "strefa 2 tętna"
+      },
+      "zamiennik": false
+     },
+     {
+      "nr": 2,
+      "rodzaj": "praca",
+      "powtorzen": 6,
+      "metry": 1000,
+      "sekundy": null,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tempo",
+       "jednostka": "s/km",
+       "od": 368,
+       "do": 394,
+       "zCzego": {
+        "prog": "tempo progowe",
+        "wartosc": 372,
+        "zrodlo": "tempo na godzinę biegu, wzór Riegela z wyniku: 5 km 1772 s (zawody, 2026-12-06)",
+        "dzien": "2026-12-06"
+       },
+       "jak": "strefa 4 tempa"
+      },
+      "zamiennik": false,
+      "przerwa": {
+       "metry": null,
+       "sekundy": 120,
+       "cel": {
+        "stan": "bez celu"
+       }
+      }
+     },
+     {
+      "nr": 3,
+      "rodzaj": "schlodzenie",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 600,
+      "cel": {
+       "stan": "bez celu"
+      },
+      "zamiennik": false
+     }
+    ]
+   },
+   {
+    "id": "z002",
+    "nazwa": "Zawodnik 002",
+    "stan": "gotowy",
+    "brakuje": [],
+    "kroki": [
+     {
+      "nr": 1,
+      "rodzaj": "rozgrzewka",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 900,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tetno",
+       "jednostka": "ud./min",
+       "od": 109,
+       "do": 127,
+       "zCzego": {
+        "prog": "tętno maksymalne",
+        "wartosc": 181,
+        "zrodlo": "podane przez zawodnika",
+        "dzien": null
+       },
+       "jak": "strefa 2 tętna"
+      },
+      "zamiennik": false
+     },
+     {
+      "nr": 2,
+      "rodzaj": "praca",
+      "powtorzen": 6,
+      "metry": 1000,
+      "sekundy": null,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tempo",
+       "jednostka": "s/km",
+       "od": 391,
+       "do": 419,
+       "zCzego": {
+        "prog": "tempo progowe",
+        "wartosc": 395,
+        "zrodlo": "tempo na godzinę biegu, wzór Riegela z wyniku: 5 km 1888 s (dziennik, 2026-10-05)",
+        "dzien": "2026-10-05"
+       },
+       "jak": "strefa 4 tempa"
+      },
+      "zamiennik": false,
+      "przerwa": {
+       "metry": null,
+       "sekundy": 120,
+       "cel": {
+        "stan": "bez celu"
+       }
+      }
+     },
+     {
+      "nr": 3,
+      "rodzaj": "schlodzenie",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 600,
+      "cel": {
+       "stan": "bez celu"
+      },
+      "zamiennik": false
+     }
+    ]
+   },
+   {
+    "id": "z003",
+    "nazwa": "Zawodnik 003",
+    "stan": "niepełny",
+    "brakuje": [
+     "tętno maksymalne"
+    ],
+    "kroki": [
+     {
+      "nr": 1,
+      "rodzaj": "rozgrzewka",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 900,
+      "cel": {
+       "stan": "brak progu",
+       "rodzaj": "tetno",
+       "brakuje": "tętno maksymalne",
+       "powod": "nie podano: tętno maksymalne"
+      },
+      "zamiennik": false
+     },
+     {
+      "nr": 2,
+      "rodzaj": "praca",
+      "powtorzen": 6,
+      "metry": 1000,
+      "sekundy": null,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tempo",
+       "jednostka": "s/km",
+       "od": 369,
+       "do": 395,
+       "zCzego": {
+        "prog": "tempo progowe",
+        "wartosc": 373,
+        "zrodlo": "tempo na godzinę biegu, wzór Riegela z wyniku: 10 km 3743 s (dziennik, 2026-09-20)",
+        "dzien": "2026-09-20"
+       },
+       "jak": "strefa 4 tempa"
+      },
+      "zamiennik": false,
+      "przerwa": {
+       "metry": null,
+       "sekundy": 120,
+       "cel": {
+        "stan": "bez celu"
+       }
+      }
+     },
+     {
+      "nr": 3,
+      "rodzaj": "schlodzenie",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 600,
+      "cel": {
+       "stan": "bez celu"
+      },
+      "zamiennik": false
+     }
+    ]
+   },
+   {
+    "id": "z004",
+    "nazwa": "Zawodnik 004",
+    "stan": "gotowy",
+    "brakuje": [],
+    "kroki": [
+     {
+      "nr": 1,
+      "rodzaj": "rozgrzewka",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 900,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tetno",
+       "jednostka": "ud./min",
+       "od": 110,
+       "do": 129,
+       "zCzego": {
+        "prog": "tętno maksymalne",
+        "wartosc": 184,
+        "zrodlo": "podane przez zawodnika",
+        "dzien": null
+       },
+       "jak": "strefa 2 tętna"
+      },
+      "zamiennik": false
+     },
+     {
+      "nr": 2,
+      "rodzaj": "praca",
+      "powtorzen": 6,
+      "metry": 1000,
+      "sekundy": null,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tempo",
+       "jednostka": "s/km",
+       "od": 233,
+       "do": 249,
+       "zCzego": {
+        "prog": "tempo progowe",
+        "wartosc": 235,
+        "zrodlo": "tempo na godzinę biegu, wzór Riegela z wyniku: 10 km 2276 s (zawody, 2026-11-15)",
+        "dzien": "2026-11-15"
+       },
+       "jak": "strefa 4 tempa"
+      },
+      "zamiennik": false,
+      "przerwa": {
+       "metry": null,
+       "sekundy": 120,
+       "cel": {
+        "stan": "bez celu"
+       }
+      }
+     },
+     {
+      "nr": 3,
+      "rodzaj": "schlodzenie",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 600,
+      "cel": {
+       "stan": "bez celu"
+      },
+      "zamiennik": false
+     }
+    ]
+   },
+   {
+    "id": "z005",
+    "nazwa": "Zawodnik 005",
+    "stan": "niepełny",
+    "brakuje": [
+     "tętno maksymalne"
+    ],
+    "kroki": [
+     {
+      "nr": 1,
+      "rodzaj": "rozgrzewka",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 900,
+      "cel": {
+       "stan": "brak progu",
+       "rodzaj": "tetno",
+       "brakuje": "tętno maksymalne",
+       "powod": "nie podano: tętno maksymalne"
+      },
+      "zamiennik": false
+     },
+     {
+      "nr": 2,
+      "rodzaj": "praca",
+      "powtorzen": 6,
+      "metry": 1000,
+      "sekundy": null,
+      "cel": {
+       "stan": "policzony",
+       "rodzaj": "tempo",
+       "jednostka": "s/km",
+       "od": 368,
+       "do": 394,
+       "zCzego": {
+        "prog": "tempo progowe",
+        "wartosc": 372,
+        "zrodlo": "tempo na godzinę biegu, wzór Riegela z wyniku: 5 km 1772 s (zawody, 2026-12-06)",
+        "dzien": "2026-12-06"
+       },
+       "jak": "strefa 4 tempa"
+      },
+      "zamiennik": false,
+      "przerwa": {
+       "metry": null,
+       "sekundy": 120,
+       "cel": {
+        "stan": "bez celu"
+       }
+      }
+     },
+     {
+      "nr": 3,
+      "rodzaj": "schlodzenie",
+      "powtorzen": 1,
+      "metry": null,
+      "sekundy": 600,
+      "cel": {
+       "stan": "bez celu"
+      },
+      "zamiennik": false
+     }
+    ]
+   }
+  ]
+ }
+}

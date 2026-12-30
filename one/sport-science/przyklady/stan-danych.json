@@ -1,0 +1,138 @@
+{
+ "daneKompletne": {
+  "kontrakt": "biegamy-warsztat-trenera-v1",
+  "rodzaj": "stan-danych",
+  "dzis": "2026-12-20",
+  "wniosek": "dane kompletne",
+  "aktywnosc": {
+   "stan": "aktywny",
+   "ostatni": "2026-12-20",
+   "dni": 0
+  },
+  "synchronizacja": {
+   "stan": "aktualna",
+   "dostawca": "intervals",
+   "ostatnia": "2026-12-20T06:00:00Z",
+   "godzin": 6
+  },
+  "pomiary": {
+   "okres": {
+    "od": "2026-11-23",
+    "do": "2026-12-20"
+   },
+   "biegow": 23,
+   "pokrycie": {
+    "tetno": 1,
+    "czasRuchu": 1,
+    "dystans": 1,
+    "kadencja": 1,
+    "rodzaj": 1
+   },
+   "brakuje": []
+  },
+  "wyjasnienie": "są treningi z ostatnich 7 dni i pomiary w większości biegów"
+ },
+ "brakAktywnosci": {
+  "kontrakt": "biegamy-warsztat-trenera-v1",
+  "rodzaj": "stan-danych",
+  "dzis": "2027-01-01",
+  "wniosek": "brak aktywności",
+  "aktywnosc": {
+   "stan": "brak aktywności",
+   "ostatni": "2026-12-20",
+   "dni": 12
+  },
+  "synchronizacja": {
+   "stan": "aktualna",
+   "dostawca": "intervals",
+   "ostatnia": "2027-01-01T06:00:00Z",
+   "godzin": 6
+  },
+  "pomiary": {
+   "okres": {
+    "od": "2026-12-05",
+    "do": "2027-01-01"
+   },
+   "biegow": 14,
+   "pokrycie": {
+    "tetno": 1,
+    "czasRuchu": 1,
+    "dystans": 1,
+    "kadencja": 1,
+    "rodzaj": 1
+   },
+   "brakuje": []
+  },
+  "wyjasnienie": "źródło danych działa albo osoba wpisuje ręcznie, a ostatni wpis jest sprzed 12 dni"
+ },
+ "nieaktualnaSynchronizacja": {
+  "kontrakt": "biegamy-warsztat-trenera-v1",
+  "rodzaj": "stan-danych",
+  "dzis": "2027-01-01",
+  "wniosek": "nieaktualna synchronizacja",
+  "aktywnosc": {
+   "stan": "nie wiadomo",
+   "ostatni": "2026-12-20",
+   "dni": 12
+  },
+  "synchronizacja": {
+   "stan": "nieaktualna",
+   "dostawca": "intervals",
+   "ostatnia": "2026-12-20T06:00:00Z",
+   "godzin": 294
+  },
+  "pomiary": {
+   "okres": {
+    "od": "2026-12-05",
+    "do": "2027-01-01"
+   },
+   "biegow": 14,
+   "pokrycie": {
+    "tetno": 1,
+    "czasRuchu": 1,
+    "dystans": 1,
+    "kadencja": 1,
+    "rodzaj": 1
+   },
+   "brakuje": []
+  },
+  "wyjasnienie": "ostatnia udana synchronizacja była 294 h temu, a po niej nie ma wpisów: nie wiadomo, czy osoba trenuje"
+ },
+ "brakPomiarow": {
+  "kontrakt": "biegamy-warsztat-trenera-v1",
+  "rodzaj": "stan-danych",
+  "dzis": "2026-12-20",
+  "wniosek": "brak pomiarów",
+  "aktywnosc": {
+   "stan": "aktywny",
+   "ostatni": "2026-12-15",
+   "dni": 5
+  },
+  "synchronizacja": {
+   "stan": "brak źródła",
+   "dostawca": null,
+   "ostatnia": null,
+   "godzin": null
+  },
+  "pomiary": {
+   "okres": {
+    "od": "2026-11-23",
+    "do": "2026-12-20"
+   },
+   "biegow": 6,
+   "pokrycie": {
+    "tetno": 0,
+    "czasRuchu": 0,
+    "dystans": 1,
+    "kadencja": 0,
+    "rodzaj": 0.5
+   },
+   "brakuje": [
+    "tetno",
+    "czasRuchu",
+    "kadencja"
+   ]
+  },
+  "wyjasnienie": "treningi są, ale mniej niż połowa biegów z 28 dni ma: tetno, czasRuchu, kadencja"
+ }
+}

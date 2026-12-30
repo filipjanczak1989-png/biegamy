@@ -1,0 +1,48 @@
+# The Science of Running (`one/sport-science/`)
+
+Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. Moduł laboratoryjny: nic nie jest zintegrowane z One, dane w demonstratorze i testach są wyłącznie zmyślone.
+
+**Zasada:** wzory sportowe zostają tam, gdzie już są w One. Ten moduł je zestawia, dopisuje do każdej liczby źródło, jednostkę, zakres dat i kompletność, i dokłada tylko to, czego One nie miał. Lista „skąd co pochodzi” jest w `METODY.md`.
+
+| Plik | Co robi |
+|---|---|
+| `dziennik.mjs` | Dziennik, z którego wolno liczyć: poprawki (wersje), usunięcia, duplikaty, ten sam bieg z dwóch źródeł, dzień miejscowy. Kształt liczby (`fakt`). Rozróżnienie: bieg, zawody, bieżnia, stadion, spacer, World, inne. |
+| `statystyki.mjs` | Dowolny okres: dzień, tydzień, miesiąc, sezon (od 1 listopada), rok, własny zakres. Porównania okresów i sezonów. Plan kontra wykonanie. Strefy. Wiarygodność. |
+| `obciazenie.mjs` | Obciążenie krótko- i długoterminowe, świeżość, monotonia, zmiany objętości, regularność, bloki, przerwy, regeneracja wpisana przez zawodnika, sygnały. |
+| `wydolnosc.mjs` | Trend wydolności, tempo wobec tętna, dryf, ekonomia, długość kroku, tempo progowe, prognozy na 1, 3, 5, 10 km, półmaraton i maraton z przedziałem i odmową. |
+| `odcinki.mjs` | Interwały: każde powtórzenie i przerwa, cel, stabilność, pierwsze kontra ostatnie, tętno w przerwie, podobne jednostki, trening niedokończony. |
+| `trener.mjs` | Warsztat trenera (RC XIV): jeden trening dla wielu osób, ocena odcinków wobec planu, porównanie 2–4 osób, zestawienie grupy, progi indywidualne, stan danych. |
+| `intervals.mjs` | Adapter pól Intervals.icu (bez sieci, bez synchronizacji) i rekomendacje. |
+| `wieslaw.mjs` | Kontrakt dla Wiesława: siedem pytań, porty Cloud III, prezentacja sezonu. |
+| `most.mjs`, `centrum.mjs` | Most do kart i prezentacji My Running Story; zestaw danych demonstratora. |
+| `dane-probne.mjs` | Czterech syntetycznych zawodników (188–413 dni historii) i grupa dowolnej wielkości. |
+| `egzamin/` | Niezależny kalkulator referencyjny w Pythonie (`wzorzec.py`), jego wynik (`wzorzec.json`) i odpowiedzi modułu w tym samym kształcie. |
+| `przyklady/` | Syntetyczne przykłady kontraktów dla Astry II i Cloud III (JSON). |
+| `demo/`, `sport-science.css` | Demonstrator centrum analiz. |
+| `odbior/`, `galeria/` | Odbiór w Chromium i zrzuty. |
+
+## Uruchomienie
+
+```bash
+node one/sport-science/demo/serwer.mjs
+```
+
+Adres: `http://127.0.0.1:8791/sport-science/demo/index.html`. Parametry: `z` (ola, marek, ewa, piotr), `karta`, `widok` (prosty, pelny), `skala`, `miara`, `sesja`, `prez`, `od`, `do`.
+
+```bash
+node --test one/sport-science/sport-science.test.mjs one/sport-science/trener.test.mjs
+```
+
+```bash
+node one/sport-science/odbior/przegladarka.mjs
+```
+
+```bash
+python3 -I one/sport-science/egzamin/wzorzec.py dane.json > wzorzec.json
+```
+
+## Stan
+
+- Testy: 30 (19 nauka, 11 trener). Egzamin własny: ponad 600 liczb zgodnych z kalkulatorem referencyjnym.
+- Odbiór w przeglądarce: 193 sprawdzenia w emulacji (1366 × 584, 360 × 800, CPU ×6). To nie jest odbiór telefonu.
+- Ograniczenia i otwarte sprawy: `METODY.md` (ostatni rozdział) i `INTEGRACJA.md`.
