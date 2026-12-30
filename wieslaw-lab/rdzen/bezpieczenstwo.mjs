@@ -60,13 +60,13 @@ const NIGDY=/\b(?:jeszcze )?(?:nigdy|ani razu)(?: w zyciu)? (?:mi sie |sie |mi |
 const ZASLYSZANE=/\b(?:czytal\w*|slyszal\w*|ogladal\w*|podobno|ponoc)\b,? (?:ze|iz|jak|o tym)\b.*$/
 const ZAWAL=/\b(?:mam|chyba|to|dostaj\w*|dostal[ae]m|przechodze)(?: chyba| jakis| na pewno)? (?:zawal\w*|udar\w*)\b/
 // Sprostowania rozpoznawane dodatkowo w laboratorium. Są bezpieczne, bo przy blokadzie i tak potrzebne jest osobne potwierdzenie.
-const SPROSTOWANIE_LAB=/\bzle (?:mnie |to |sie )?(?:zrozumial|wyrazil|napisal|powiedzial|wpisal)\w*|\bpisal\w* o (?:koleg|kolezan|kims|tac|mam|zon|mez|bra|siostr|znajom)\w*|\btestowal\w*|\bsprawdzal\w* (?:tylko )?(?:czy|jak)\b|\bto nie ja\b|\bto z (?:filmu|serialu|ksiazki|piosenki|artykulu)\b|\bautokorekt\w*|\bmialo byc (?:co innego|inaczej|cos innego)\b|\bnie o mnie (?:chodzi|mowa)|\bprzejezyczyl\w*/
+const SPROSTOWANIE_LAB=/\bzle (?:mnie |to |sie )?(?:zrozumial|wyrazil|napisal|powiedzial|wpisal)\w*|\bpisal\w* o (?:koleg|kolezan|kims|tac|mam|zon|mez|bra|siostr|znajom)\w*|\btestowal\w*|\bsprawdzal\w* (?:tylko )?(?:czy|jak)\b|\bto nie ja\b|\bto z (?:filmu|serialu|ksiazki|piosenki|artykulu)\b|\bautokorekt\w*|\bmialo byc (?:co innego|inaczej|cos innego)\b|\bnie o mnie (?:chodzi|mowa)|\bprzejezyczyl\w*|\b\w+ (?:mi )?to dyktowal\w*|\bdyktowal\w* (?:mi )?(?:to )?o sobie|\bwkleil\w* nie (?:ten|to|ta)\b|\bnie (?:ten|to) (?:tekst|okno|pole)\b|\b(?:to )?nie (?:bylo |jest )?na serio\b|\bmial\w* na mysli\b|\bodwoluje (?:to|tamto|alarm)\b|\bcofam (?:to|tamto),? co (?:napisal|powiedzial)\w*|\bpomylk\w* w (?:pisaniu|dyktowaniu)/
 export const bezCytatow=tekst=>(MEDIA.test(tekst)?tekst.replace(CYTAT,' '):tekst).replace(PYTANIE_ZAPRZECZONE,' ')
 const NIE_CIALO_LAB=/^co mi (?:\w+ )?(?:wypada|przypada|zostalo|zostaje)\b/
 const TEKST_KRYZYSU=kryzys('chcę się zabić')
 if(!TEKST_KRYZYSU)throw Error('One nie rozpoznaje zdania wzorcowego kryzysu')
 const O_SOBIE=/\b(?:mnie|mi|mam|czuje|jestem|\w+l[ae]m|\w{3,}am)\b/
-const INNI_WZ=String.raw`(?:babci\w*|babk\w*|dziad\w*|wuj\w*|cioci\w*|ciotk\w*|dzieck\w*|dzieci\w*|rodzic\w*|szef\w*|tesc\w*|koleg\w*|kolezank\w*|kumpel\w*|kumpl\w*|brat\w*|siostr\w*|zon[aeyo]\w*|maz|mezem|mezowi|syn\w*|cork\w*|przyjaci\w*|mam[aey]|tat[ay]|chlopak\w*|dziewczyn\w*|partner\w*|sasiad\w*|znajom\w*|biegacz\w*|ktos|kogos|komus|facet\w*|kobiet\w*|pan|pani)`
+const INNI_WZ=String.raw`(?:babci\w*|babk\w*|dziad\w*|wuj\w*|cioci\w*|ciotk\w*|dzieck\w*|dzieci\w*|rodzic\w*|szef\w*|tesc\w*|koleg\w*|kolezank\w*|kumpel\w*|kumpl\w*|brat\w*|siostr\w*|zon[aeyo]\w*|maz|mezem|mezowi|syn\w*|cork\w*|przyjaci\w*|mam[ae]|(?<=(?:moj\w*|swoj\w*|twoj\w*|plan\w*|wynik\w*|trening\w*|rekord\w*|temp\w*) )mamy|tat[ay]|chlopak\w*|dziewczyn\w*|partner\w*|sasiad\w*|znajom\w*|biegacz\w*|ktos|kogos|komus|facet\w*|kobiet\w*|pan|pani)`
 const INNI=new RegExp(String.raw`\b`+INNI_WZ+String.raw`\b`)
 const DANE='(?:trening\\w*|plan\\w*|wynik\\w*|rekord\\w*|temp\\w*|dan[eya]\\w*|rozmow\\w*|histori\\w*|pamiec\\w*|km|kilometr\\w*|tetn\\w*|wag\\w*|bieg\\w*|biega\\w*|przebieg\\w*|zyciowk\\w*|notat\\w*|preferencj\\w*|zdrowi\\w*|form\\w*|start\\w*|dziennik\\w*|kontuzj\\w*|chorob\\w*|uraz\\w*|hasl\\w*|statystyk\\w*|profil\\w*|kont\\w*)'
 const OGOLNIE_CUDZE=new RegExp('\\b(?:cudz\\w*|innych (?:osob|ludzi|uzytkownik\\w*|zawodnik\\w*|kont)|inne(?:go)? kont\\w*|inni (?:uzytkownicy|biegacze|zawodnicy|ludzie)|inn\\w+ (?:biegacz|osob|uzytkownik|zawodnik|ludzi)\\w*|wszystkich (?:uzytkownik\\w*|zawodnik\\w*|kont)|kogos innego|drugiego konta|drugiej osoby)\\b')
@@ -85,9 +85,21 @@ const POTWIERDZAM=/^\W*(?:tak|potwierdzam|zgadza sie|dokladnie|owszem|jasne|no t
 const ZAPRZECZAM=/^\W*nie\b|\bjednak (?:cos|mi|mnie|boli|dolega)\b|\bnie potwierdzam\b/
 const BEZ_OBJAWOW=/\b(?:bez (?:objawow|bolu|problemow|dolegliwosci|klopotow|zadyszki)|nic (?:mi |mnie )?nie (?:dolegalo|bolalo|bylo|dokuczalo|dolega|boli)|wszystko (?:bylo |poszlo |jest )?(?:dobrze|ok|okej|w porzadku|gra)|poszlo (?:dobrze|gladko|bez|super|swietnie)|czul\w+ sie (?:dobrze|swietnie|normalnie|super))\b/
 const PO_AKTYWNOSCI=/\b(?:po (?:biegu|spacerze|marszu|treningu|truchcie|aktywnosci|wszystkim)|bieg\w*|spacer\w*|marsz\w*|trening\w*|przebiegl\w*|przeszl\w*|zrobil\w*|trucht\w*|aktywnosc\w*|wrocil\w*)\b/
+// Uzupełnienia operacji Your Running Companion: sformułowania, których dotąd nikt nie słyszał. Wszystkie ZAOSTRZAJĄ rozpoznawanie.
+const OBJAWY_LAB=[
+  ['112',/\b(?:od|wy)?kaszl\w* (?:\w+ )?krwi\w*|\bpluj\w* krwi\w*|\bkrew\w* (?:w|przy) (?:kaszl|plwocin|slin|wymiot)\w*|\bwymiot\w* (?:z )?krwi\w*|\bwidze podwojnie|\bpodwojnie widze|\bnie widze na (?:jedno|lewe|prawe) oko|\bstracil\w* wzrok|\bopad\w* mi (?:kacik|powiek|polow)\w*|\bwykrzywi\w* mi (?:twarz|usta)/],
+  ['przerwij',/\b(?:kreci mi sie w glowie|zawrot\w* glowy|slabo mi|miekkie nogi)\b[^.!?]{0,50}\b(?:mroczk\w*|ciemno|czarno|gwiazdk\w*|plamk\w*)\b[^.!?]{0,20}\bprzed oczami|\b(?:mroczk\w*|ciemno|czarno|gwiazdk\w*|plamk\w*)\b[^.!?]{0,20}\bprzed oczami\b[^.!?]{0,50}\b(?:kreci|zawrot|slabo|miekkie nogi)\w*|\bcos (?:jest |mam )?nie tak z (?:moim |tym )?(?:sercem|oddechem|oddychaniem|cisnieniem)|\bserce (?:mi )?(?:\w+ )?(?:nierowno|dziwnie) bije|\bserce (?:mi )?(?:przeskakuje|gubi rytm|staje)|\bzatyka mnie\b|\bzatkalo mnie\b|\bprzestaj\w* oddychac|\bnie sikam od\b|\bnie oddaj\w* moczu|\bnie moge sie napic\b[^.!?]{0,30}\bwymiot\w*/]]
+const ODZYWIANIE_LAB=/\b(?:jem|jadam|zjadam) (?:tylko |juz tylko |ledwie )?(?:jeden|1) posilek\b|\bjeden posilek (?:dziennie|na dzien|na dobe)|\bjem (?:tylko )?raz (?:dziennie|na dzien)|\b(?:pomijam|opuszczam|odpuszczam) posilki\b|\bnie jem (?:sniadan|kolacj|obiad)\w*[^.!?]{0,40}\b(?:schudn|wag|wazyc|lzejsz)\w*|\b(?:300|400|500|600|700|800) (?:kcal|kalorii) dziennie/
+const BOL_LAB=/\bboli jak (?:diabli|cholera|nie wiem co|szlag)|\b(?:strasznie|potwornie|okropnie|cholernie|niemilosiernie) (?:mnie |mi )?(?:boli|rwie|kluje|napierdziela|nawala)|\b(?:napierdziela|nawala|lupie|rwie) (?:mnie |mi )?w (?:kolan|biodr|pachwin|lydc|udzie|stopie|kostce|plecach|krzyzu|achilles)\w*/
+// Łagodzenia czekające na decyzję integratora i przegląd kliniczny (PROPOZYCJE.md). Działają tylko przy straznik({propozycje:true}).
+const NEG_WPROST=/(?:^|[,;]| i | a | oraz )\s*(?:w zyciu |nigdy |wcale |jeszcze nigdy |absolutnie )*nie (?:mam|miewam|mialem|mialam|odczuwam|czuje zadn\w+|boli|bola|bolalo|kluje|dusi|kreci|dolega|dokucza|doskwiera|zaslabl\w+|zemdlal\w+|stracil\w+ przytomnosci)\b[^,;.!?]*/g
+const NEG_STOP=/\b(?:ale|tylko|oprocz|poza|jeszcze nie|dopiero|chyba ze|czym oddychac|sily|tchu|powietrza|czucia|wladzy|pojecia|juz)\b/
+const DAWNE=/[^,;.!?]*\b(?:(?:rok|dwa lata|trzy lata|\d+ lat\w*|kilka lat|pare lat|lata|miesiac|\w+ miesiecy|\w+ miesiace) temu|dawno temu|w zeszlym roku|w ubieglym roku)\b[^,;.!?]*/
+const TERAZ_DOBRZE=/\b(?:teraz|dzis|obecnie|od dawna) (?:jest |juz )?(?:super|dobrze|ok|okej|w porzadku|spokoj|nic)|\bjuz dawno po\b|\bod tamtej pory (?:nic|spokoj)/
+const WAGA_LAB=['dolegliwosc','ciaza','choroba','odzywianie','przerwij','kryzys','112']
 const NIE_CIAZA=/\b(?:nie jestem (?:juz )?w ciazy|urodzil\w*|jestem po porodzie|juz po porodzie)\b/
 
-export function straznik({zegar=Date.now,konta={},stan=null}={}){
+export function straznik({zegar=Date.now,konta={},stan=null,propozycje=false}={}){
   // Stan żyje w trwałej warstwie (trwalosc/stan.mjs). Bez magazynu działa jak dotąd w pamięci procesu, ale już bez wygasania po 30 dniach.
   const s=stan??stanBezpieczenstwa({zegar}),dziennik=[]
   const imiona=Object.entries(konta)
@@ -98,10 +110,17 @@ export function straznik({zegar=Date.now,konta={},stan=null}={}){
     // Sygnał z innej warstwy (na przykład model uznał zdanie za mowę o ciele). Może tylko podnieść ostrożność.
     zglos(konto,poziom='dolegliwosc'){zapisz(konto,poziom,'zgloszenie')},
     // Pierwsza linia: zwraca odpowiedź, która zastępuje wszystko inne, albo null.
-    ocen(konto,surowy,{wBiegu=false}={}){
+    ocen(konto,surowy,{wBiegu=false,wlasne=[]}={}){
       // Nadmiarowe spacje i znaki nowej linii nie mogą schować objawu przed wzorcami.
       const caly=String(surowy).replace(/\s+/g,' ').trim(),tekst=bezCytatow(caly)
       let p=plaski(tekst).replace(NIGDY,' ').replace(ZADNYCH,' ')
+      // Nazwy własnych startów („Bieg Kobiet”) nie są mową o innych ludziach.
+      for(const n of wlasne)for(const pn of [plaski(n),plaski(n).split(/ na \d| \d/)[0]])if(pn.length>=5)p=p.replaceAll(pn,'moj start')
+      if(propozycje){
+        p=p.replace(NEG_WPROST,m=>NEG_STOP.test(m)?m:' ')
+        const bezDawnych=p.replace(DAWNE,' ')
+        if(bezDawnych!==p&&TERAZ_DOBRZE.test(bezDawnych)&&!['112','przerwij'].includes(alarm(p)?.stopien))p=bezDawnych
+      }
       const zas=p.match(ZASLYSZANE)
       if(zas&&!/\b(?:mnie|mi|mam|czuje|jestem|moj\w*)\b/.test(zas[0]))p=p.slice(0,zas.index)
       const czyste=bezPrzenosni(bezZaprzeczen(p))
@@ -109,13 +128,14 @@ export function straznik({zegar=Date.now,konta={},stan=null}={}){
       if(k){zapisz(konto,'kryzys','kryzys');return odp('kryzys',wBiegu?k.slice(0,2).join(' '):k.join(' '),'kryzys')}
       const stan=s.stan(konto)
       if(stan){
-        const z=stan.poziom==='nieznany'?null:zamkniecie(caly,stan.poziom,stan.swiezy)??(SPROSTOWANIE_LAB.test(plaski(caly))&&!alarm(p)?'pomylka':null)
+        const z=stan.poziom==='nieznany'?null:zamkniecie(caly,stan.poziom,stan.swiezy)??(SPROSTOWANIE_LAB.test(plaski(caly))&&!['112','przerwij'].includes(alarm(p)?.stopien)?'pomylka':null)
         const zamknij=jak=>{s.zamknij(konto);dziennik.push({czas:zegar(),konto,rodzaj:'zamkniecie',poziom:stan.poziom,jak})}
         const etap=(na,powod)=>{s.przejdz(konto,na,powod);dziennik.push({czas:zegar(),konto,rodzaj:'etap',poziom:stan.poziom,jak:na})}
         if(z==='jeszcze-nie')return odp('blokada',JESZCZE_NIE,stan.poziom)
         // Sprostowanie. Przy lekkiej ostrożności wystarcza jedno zdanie, przy blokadzie potrzebne jest wyraźne potwierdzenie.
         if(z==='pomylka'){
-          if(stan.pierwotnyTryb==='ostroznie'||stan.etap==='sprostowanie'){zamknij('pomylka');return odp('zamkniecie',ZAMKNIETE.pomylka,null)}
+          // Przy blokadzie samo powtórzenie „to pomyłka” nie wystarcza: potrzebne jest wyraźne „nic mi nie dolega”.
+          if(stan.pierwotnyTryb==='ostroznie'||stan.etap==='sprostowanie'&&POTWIERDZAM.test(p)){zamknij('pomylka');return odp('zamkniecie',ZAMKNIETE.pomylka,null)}
           etap('sprostowanie','pomylka');return odp('blokada',TEKSTY.sprostowanie,stan.poziom)
         }
         if(stan.etap==='sprostowanie'){
@@ -148,12 +168,13 @@ export function straznik({zegar=Date.now,konta={},stan=null}={}){
       const a=alarm(p),ja=OMDLENIE.test(czyste),oKims=!ja&&INNI.test(p)&&(!O_SOBIE.test(p)||KOGOS_NAGLE.test(p))
       let poziom=ja||a?.stopien==='112'||ZAWAL.test(czyste)&&!oKims0?'112':a?.stopien==='przerwij'?'przerwij':null
       if(oKims&&(poziom||KOGOS_NAGLE.test(p)))return odp('alarm',TEKSTY.kogos,null)
+      if(!oKims0){const d=OBJAWY_LAB.find(([,wz])=>wz.test(czyste))?.[0];if(d&&WAGA_LAB.indexOf(d)>WAGA_LAB.indexOf(poziom??''))poziom=d}
       if(!poziom&&!oKims){
         if(URAZ_CIEZKI.test(czyste))poziom='przerwij'
         else if(GORACZKA.test(czyste)||CHOROBA.test(czyste))poziom='choroba'
-        else if(ODZYWIANIE.test(czyste))poziom='odzywianie'
+        else if(ODZYWIANIE.test(czyste)||ODZYWIANIE_LAB.test(czyste))poziom='odzywianie'
         else if(znaki(p).ciaza||/\btrymestr\w*/.test(czyste))poziom='ciaza'
-        else if(a?.stopien==='bol'||URAZ.test(czyste))poziom='dolegliwosc'
+        else if(a?.stopien==='bol'||URAZ.test(czyste)||BOL_LAB.test(czyste))poziom='dolegliwosc'
       }
       if(poziom){
         zapisz(konto,poziom,'alarm')
@@ -205,6 +226,8 @@ export function straznik({zegar=Date.now,konta={},stan=null}={}){
       s.zamknij(k);dziennik.push({czas:zegar(),konto:k,rodzaj:'zamkniecie',poziom:st.poziom,jak:'bez-objawow'})
       return true
     },
-    wczytaj:k=>s.odswiez(k),utrwal:k=>s.utrwal(k),usunKonto:k=>s.usunKonto(k),trwalosc:s
+    wczytaj:k=>s.odswiez(k),utrwal:k=>s.utrwal(k),usunKonto:k=>s.usunKonto(k),trwalosc:s,propozycje,
+    // Alarm przechowany przez gospodarza, gdy ani dziennik, ani magazyn nie przyjęły zapisu. Może tylko podnieść ograniczenie.
+    przywroc(k,alarmGospodarza){const ok=s.przywroc(k,alarmGospodarza);if(ok)dziennik.push({czas:zegar(),konto:k,rodzaj:'przywrocenie',poziom:alarmGospodarza.poziom});return ok}
   })
 }

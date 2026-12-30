@@ -11,7 +11,7 @@ export const RODZAJE_AKTYWNOSCI=Object.freeze(['plan','skrocony','swobodny','int
 export const PRZERWA_DNI=14
 export const START=/\b(?:ide|wychodze|lece|wyskakuje|zbieram sie|wybieram sie|ruszam|chce|chcial\w+|mam ochote)(?: sobie| dzis| dzisiaj| zaraz| teraz| troche)* (?:po|prze)?(?:biegac|biec|na (?:bieg|trening|bieganie|trucht|przebiezke))\b|\bzaproponuj (?:mi )?(?:cos|trening|bieg) na (?:dzis|dzisiaj|teraz)\b|\bco (?:mam|moge) (?:dzis|dzisiaj) (?:zrobic|pobiegac)\b/
 export const KONIEC=/\b(?:skonczyl\w*|wrocil\w*|juz po (?:biegu|treningu|spacerze|wszystkim)|po (?:biegu|treningu|spacerze)\b|zrobione|zaliczone|koniec (?:biegu|treningu)|jestem z powrotem)\b/
-const MINUTY=[[/\b(\d{1,3}) ?(?:min\w*|m)\b/,m=>Number(m[1])],[/\bpol godziny\b|\bpolgodzin\w*/,()=>30],[/\bkwadrans\w*/,()=>15],[/\btrzy kwadranse\b/,()=>45],[/\b(?:poltorej|1,5) godz\w*/,()=>90],[/\b(?:dwie|2) godz\w*/,()=>120],[/\bgodzin\w*\b/,()=>60],
+const MINUTY=[[/\b(\d{1,3}) ?(?:min\w*|m)\b/,m=>Number(m[1])],[/\bpol godziny\b|\bpolgodzin\w*/,()=>30],[/\btrzy kwadranse\b/,()=>45],[/\bkwadrans\w*/,()=>15],[/\b(?:poltorej|1,5) godz\w*/,()=>90],[/\b(?:dwie|2) godz\w*/,()=>120],[/\bgodzin\w*\b/,()=>60],
   [/\b(?:malo|niewiele|krotko|nie mam) czasu\b|\bspiesze sie\b|\bna szybko\b|\bszybki\w* (?:bieg|trening)\b/,()=>25],[/\b(?:ile trzeba|bez limitu|duzo czasu|caly dzien|mam czas|nie spiesze)\b/,()=>Infinity]]
 // Odczyt odpowiedzi człowieka: samopoczucie, czas i życzenie. Każde pole może zostać puste.
 export function czytaj(kanon){

@@ -11,6 +11,7 @@
 // Wywołujący używają `await`, więc implementacja serwerowa może być asynchroniczna.
 // Każdy rekord należy do jednego konta. Nie ma metody, która czyta bez konta ani listuje cudze rekordy.
 import {createHash} from 'node:crypto'
+import {dziennikWPamieci} from './dziennik.mjs'
 import {mkdirSync,readFileSync,writeFileSync,renameSync,rmSync,existsSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 
@@ -85,6 +86,9 @@ export function magazynWPlikach(katalog){
 //   'niedostepny' (nic nie działa), 'czytaj-niedostepny', 'zapisz-niedostepny', 'uszkodzony' (odczyt zwraca błąd uszkodzenia),
 //   'po-zapisie' (najbliższy zapis się udaje, ale piszący dostaje błąd; jednorazowe), 'stara-kopia' (odczyty zwracają stan z chwili przełączenia),
 //   null (sprawny).
+// Dodatki laboratoryjne dla świata prób: jedna instancja na „urządzenie”, przeżywa restart procesu Wiesława.
+// WIESLAW_PROPOZYCJE=1 włącza łagodzenia czekające na decyzję integratora (dokumenty/PROPOZYCJE.md), domyślnie są wyłączone.
+export function dodatkiLaboratoryjne(){return {dziennik:dziennikWPamieci(),propozycje:process.env.WIESLAW_PROPOZYCJE==='1'}}
 export function zAwariami(m){
   const licznik={czytaj:0,zapisz:0}
   let tryb=null,migawka=null

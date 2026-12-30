@@ -57,6 +57,7 @@ export function sloty(d={}){
 }
 
 // alarm: funkcja gospodarza zwracająca prawdę, gdy konto ma aktywne ograniczenie bezpieczeństwa (wieslaw.ograniczenia). Sprawdzana przy każdym zdarzeniu.
+export const PO_ZDROWIU=Object.freeze(['bezpieczenstwo','pauza','gps','pomiar','zakonczenie']),TRYB_CICHY=Object.freeze(['bezpieczenstwo','pomiar','gps','pauza'])
 export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,tryb=null,ustawienia=USTAWIENIA,alarm=null}={}){
   if(tryb){if(!Object.hasOwn(TRYBY,tryb))throw Error('Nieznany tryb '+tryb);({cisza,gadatliwosc}=TRYBY[tryb])}
   const wpisy=bank(),losuj=los(ziarno),u=ustawienia
@@ -88,7 +89,10 @@ export function dyrygent({ziarno=1,gadatliwosc=2,osobowosc=1,cisza=false,tryb=nu
     if(cel===null)return milcz('połączone z następnym komunikatem')
     const [kat,typ]=cel,pr=KATEGORIE[kat].priorytet,t=z.t
     // Zdrowie i wiarygodność pomiaru przed wszystkim innym.
-    if(stan.zdrowie&&(TEMPO.includes(kat)||['motywacja','ostatnie-metry','pochwala'].includes(kat)||kat==='interwaly'&&typ!=='koniec'))return milcz('sygnał zdrowotny')
+    // Po sygnale zdrowotnym zostają tylko komunikaty bezpieczeństwa i stanu pomiaru. Kilometry, tempo, odcinki i zachęty milkną do końca sesji.
+    if(stan.zdrowie&&!PO_ZDROWIU.includes(kat))return milcz('sygnał zdrowotny')
+    // Tryb cichy: wyłącznie bezpieczeństwo, pomiar, GPS i pauza. Nawet start i meta są bez głosu.
+    if(cisza&&!TRYB_CICHY.includes(kat))return milcz('tryb ciszy')
     if(kat==='gps')stan.pomiarNiepewny=typ==='utrata'
     if(kat==='pomiar'){
       if(typ==='pewny'&&!stan.pomiarNiepewny)return milcz('nie było czego odwoływać')

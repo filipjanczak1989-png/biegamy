@@ -18,9 +18,11 @@ export async function swiat({lab,pliki=false}){
   let t=Date.parse('2026-12-30T08:00:00Z'),siec=true
   const katalog=pliki&&mm?mkdtempSync(join(tmpdir(),'wieslaw-odpornosc-')):null
   const baza=mm?(pliki?mm.magazynWPlikach(katalog):mm.magazynWPamieci()):null,magazyn=baza?mm.zAwariami(baza):null
+  // Od operacji Your Running Companion dostawa może zadeklarować lokalny dziennik alarmów: jedna instancja na świat, przeżywa restart.
+  const dodatki=typeof mm?.dodatkiLaboratoryjne==='function'?mm.dodatkiLaboratoryjne():{}
   const zrodlo=zrodloSyntetyczne(),instancje=[]
   const adapter=co=>co===null?null:ad.adapter('claude-haiku',{transport:sym.symulatorModelu(typeof co==='string'?{zachowanie:co}:co).transport,symulacja:true,limitCzasu:{rozumienie:40,wypowiedz:40}})
-  const nowa=({model=null,limity}={})=>wieslaw({zrodlo,zegar:()=>t,konta:KONTA,siec:()=>siec,adapter:adapter(model),limity,...(magazyn?{magazyn}:{})})
+  const nowa=({model=null,limity}={})=>wieslaw({zrodlo,zegar:()=>t,konta:KONTA,siec:()=>siec,adapter:adapter(model),limity,...(magazyn?{magazyn}:{}),...dodatki})
   const s={
     maMagazyn:Boolean(magazyn),magazyn,baza,katalog,zrodlo,bledy:[],
     uruchom(o={}){instancje.push(nowa(o));return instancje.length-1},

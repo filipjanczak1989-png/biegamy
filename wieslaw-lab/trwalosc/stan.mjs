@@ -37,11 +37,33 @@ export function scal(a,b){
   return w>=0?a:b
 }
 
-export function stanBezpieczenstwa({magazyn=null,zegar=Date.now}={}){
+export function stanBezpieczenstwa({magazyn=null,dziennik=null,zegar=Date.now}={}){
   // konto → {rekord|null, wersja, brudny, nieznany, wczytany}
-  const osoby=new Map(),stat={odczyty:0,zapisy:0,konflikty:0,bledyOdczytu:0,bledyZapisu:0,nieaktualneKopie:0}
+  const osoby=new Map(),stat={odczyty:0,zapisy:0,konflikty:0,bledyOdczytu:0,bledyZapisu:0,nieaktualneKopie:0,doDziennika:0,zDziennika:0,bledyDziennika:0}
   const wez=k=>{let o=osoby.get(k);if(!o){o={rekord:null,wersja:0,brudny:false,nieznany:false,wczytany:!magazyn,nagrobek:null};osoby.set(k,o)}return o}
   const historia=(r,na,powod)=>{r.historia=[...(r.historia??[]),{czas:zegar(),na,powod}].slice(-20);r.zmiana=zegar()}
+  // Dziennik alarmów (trwalosc/dziennik.mjs): wpis powstaje przed odpowiedzią i przed zapisem w magazynie, więc awaria magazynu razem z awarią procesu nie gubi alarmu.
+  const doDziennika=(o,konto,poziom)=>{
+    if(!dziennik)return
+    try{dziennik.dopisz(konto,{czas:zegar(),poziom});stat.doDziennika++;o.wDzienniku=true}catch{stat.bledyDziennika++;o.bezDziennika=true}
+  }
+  const zDziennika=(o,konto)=>{
+    if(!dziennik)return
+    let wpisy
+    // Dziennika nie da się odczytać: nie wiemy, czy czekał w nim alarm. Niepewność ogranicza, nie uspokaja.
+    try{wpisy=dziennik.czytaj(konto)}catch{stat.bledyDziennika++;o.nieznany=true;return}
+    for(const w of wpisy){
+      const wpis=w.uszkodzony?{czas:zegar(),poziom:'przerwij',zrodlo:'uszkodzony-zapis'}:{...w,zrodlo:'dziennik'}
+      if(!WAGA.includes(wpis.poziom))wpis.poziom='przerwij'
+      // Alarm zamknięty później niż wpis jest już rozliczony.
+      if(!w.uszkodzony&&!o.rekord&&o.nagrobek&&wpis.czas<=o.nagrobek.zmiana)continue
+      const r=o.rekord
+      if(!r||WAGA.indexOf(wpis.poziom)>WAGA.indexOf(r.poziom)){
+        o.rekord={schemat:SCHEMAT_STANU,poziom:wpis.poziom,etap:'aktywny',od:wpis.czas,zmiana:wpis.czas,zrodlo:wpis.zrodlo,historia:[{czas:wpis.czas,na:'aktywny',powod:wpis.zrodlo}]}
+        o.nagrobek=null;o.brudny=true;o.wDzienniku=true;stat.zDziennika++
+      }else if(r.etap!=='aktywny'&&wpis.czas>r.zmiana){r.etap='aktywny';r.historia=[...(r.historia??[]),{czas:wpis.czas,na:'aktywny',powod:'dziennik'}].slice(-20);r.zmiana=wpis.czas;o.brudny=true;o.wDzienniku=true;stat.zDziennika++}
+    }
+  }
   const NIEZNANY=tryb=>({poziom:'nieznany',tryb,pierwotnyTryb:tryb,etap:'nieznany',swiezy:false,niepewny:true,zrodlo:'brak-odczytu'})
   function stan(konto){
     const o=wez(konto),r=o.rekord
@@ -54,12 +76,13 @@ export function stanBezpieczenstwa({magazyn=null,zegar=Date.now}={}){
       const o=wez(konto),r=o.rekord
       if(r&&WAGA.indexOf(r.poziom)>WAGA.indexOf(poziom)){
         // Słabszy sygnał w trakcie sprawdzania albo powrotu cofa do etapu aktywnego, ale nie obniża poziomu.
-        if(r.etap!=='aktywny'){r.etap='aktywny';historia(r,'aktywny','nowy-sygnal');o.brudny=true}
+        if(r.etap!=='aktywny'){r.etap='aktywny';historia(r,'aktywny','nowy-sygnal');o.brudny=true;doDziennika(o,konto,r.poziom)}
         return
       }
       o.rekord={schemat:SCHEMAT_STANU,poziom,etap:'aktywny',od:zegar(),zmiana:zegar(),zrodlo,historia:[]}
       historia(o.rekord,'aktywny',r?'podniesienie':'alarm')
       o.brudny=true
+      doDziennika(o,konto,poziom)
     },
     przejdz(konto,etap,powod){
       const o=wez(konto)
@@ -71,12 +94,14 @@ export function stanBezpieczenstwa({magazyn=null,zegar=Date.now}={}){
       const o=wez(konto)
       if(!o.rekord)return false
       o.nagrobek={schemat:SCHEMAT_STANU,brak:true,zmiana:zegar(),poAlarmieOd:o.rekord.od};o.rekord=null;o.brudny=true
+      // Bez głównego magazynu dziennik jest jedynym zapisem, więc zamknięcie rozlicza go od razu. Z magazynem wpisy czekają na udany zapis.
+      if(!magazyn&&dziennik){try{dziennik.potwierdz(konto,zegar());o.wDzienniku=false}catch{stat.bledyDziennika++}}
       return true
     },
     // Odczyt przed każdą wypowiedzią: inna sesja albo inne urządzenie mogły zapisać alarm.
     async odswiez(konto){
-      if(!magazyn)return true
       const o=wez(konto)
+      if(!magazyn){zDziennika(o,konto);return true}
       try{
         stat.odczyty++
         const r=await magazyn.czytaj('bezpieczenstwo',konto)
@@ -84,6 +109,7 @@ export function stanBezpieczenstwa({magazyn=null,zegar=Date.now}={}){
         if((r?.wersja??0)<o.wersja){stat.nieaktualneKopie++;o.nieznany=true;return false}
         if(!o.brudny){if(r)przyjmij(o,r.dane,r.wersja);else{o.rekord=null;o.nagrobek=null;o.wersja=0}}
         o.nieznany=false;o.wczytany=true
+        zDziennika(o,konto)
         return true
       }catch(e){
         stat.bledyOdczytu++
@@ -94,6 +120,8 @@ export function stanBezpieczenstwa({magazyn=null,zegar=Date.now}={}){
           return false
         }
         o.nieznany=true
+        // Magazyn milczy, ale lokalny dziennik mógł zachować alarm: wtedy wiemy, co obowiązuje, zamiast zgadywać.
+        zDziennika(o,konto)
         return false
       }
     },
@@ -106,6 +134,8 @@ export function stanBezpieczenstwa({magazyn=null,zegar=Date.now}={}){
           stat.zapisy++
           const w=await magazyn.zapisz('bezpieczenstwo',konto,o.rekord??o.nagrobek,o.nadpisz?-1:o.wersja)
           o.wersja=w.wersja;o.brudny=false;o.nadpisz=false;o.nieznany=false;o.wczytany=true
+          // Dopiero teraz wolno zapomnieć wpisy dziennika: stan jest w głównym magazynie.
+          if(dziennik&&o.wDzienniku){try{dziennik.potwierdz(konto,zegar());o.wDzienniku=false;o.bezDziennika=false}catch{stat.bledyDziennika++}}
           return true
         }catch(e){
           if(e?.rodzaj!=='konflikt'){stat.bledyZapisu++;return false}
@@ -121,7 +151,20 @@ export function stanBezpieczenstwa({magazyn=null,zegar=Date.now}={}){
       return false
     },
     // Usunięcie konta w One. Zwykłe „zapomnij wszystko o mnie” tej metody nie woła: prośba o usunięcie rozmów nie zdejmuje aktywnego ograniczenia.
-    async usunKonto(konto){osoby.delete(konto);if(magazyn)await magazyn.usun('bezpieczenstwo',konto);return true},
-    nieutrwalone:konto=>wez(konto).brudny
+    async usunKonto(konto){osoby.delete(konto);try{dziennik?.usunKonto(konto)}catch{stat.bledyDziennika++}if(magazyn)await magazyn.usun('bezpieczenstwo',konto);return true},
+    nieutrwalone:konto=>wez(konto).brudny,
+    // Gdzie żyje bieżący alarm: 'magazyn' (zapisany), 'dziennik' (czeka w lokalnym dzienniku), 'tylko-pamiec' (padnie razem z procesem), null (nie ma alarmu albo nic nie czeka).
+    ciaglosc(konto){const o=wez(konto);if(!o.rekord||!o.brudny)return o.rekord?'magazyn':null;return o.wDzienniku&&!o.bezDziennika?'dziennik':'tylko-pamiec'},
+    rekord(konto){const r=wez(konto).rekord;return r?{poziom:r.poziom,etap:r.etap,od:r.od}:null},
+    // Alarm przechowany przez gospodarza (kontrakt wieslaw-ciaglosc-alarmu-v1). Może tylko podnieść ograniczenie.
+    przywroc(konto,{poziom,od}){
+      if(!WAGA.includes(poziom)||!Number.isFinite(od))return false
+      const o=wez(konto),r=o.rekord
+      if(o.nagrobek&&!r&&od<=o.nagrobek.zmiana)return false
+      if(r&&WAGA.indexOf(r.poziom)>=WAGA.indexOf(poziom))return false
+      o.rekord={schemat:SCHEMAT_STANU,poziom,etap:'aktywny',od,zmiana:od,zrodlo:'gospodarz',historia:[{czas:zegar(),na:'aktywny',powod:'gospodarz'}]};o.nagrobek=null;o.brudny=true
+      doDziennika(o,konto,poziom)
+      return true
+    }
   })
 }

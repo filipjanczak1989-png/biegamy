@@ -15,6 +15,8 @@ import {pamiecPodreczna,kluczOdpowiedzi} from './ekonomia/cache.mjs'
 import {budzet} from './ekonomia/budzet.mjs'
 import {zadanieRozumienia,zadanieWypowiedzi,BladModelu} from './adapter/modele.mjs'
 import {stanBezpieczenstwa} from './trwalosc/stan.mjs'
+import {kompan} from './rozmowa/kompan.mjs'
+import {KONTRAKT_CIAGLOSCI} from './trwalosc/dziennik.mjs'
 import {START,czytaj as czytajBieg,sytuacja,dobierz,opisz,zlecenie,poZatwierdzeniu,podsumuj} from './rozmowa/ide-biegac.mjs'
 import {klasyfikuj,sprawdzOdpowiedz,zadanieRozmowy,TEKSTY_OGOLNE} from './rozmowa/ogolna.mjs'
 import {rozpoznaj as rozpoznajStudio,scenariusz,zapowiedz,przewodnik,polecenie as polecenieStudia} from './studio/prowadzenie.mjs'
@@ -45,8 +47,8 @@ const ZNACZENIA=dzis=>({dzis:['plan',{dzien:dzis}],jutro:['plan',{dzien:przesun(
   kilometry:['suma',{}],ostatni:['trening',{}],'tempo-ostatnie':['tempo',{}],rekordy:['rekord',{}],'do-startu':['start',{}],postepy:['porownanie',{}]})
 
 // magazyn: trwały zapis (kontrakt w trwalosc/magazyn.mjs). Z nim alarm bezpieczeństwa, budżet, ustawienia i wspólna pamięć odpowiedzi przeżywają restart.
-export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined,magazyn=null}){
-  const pamiec=magazynPamieci({zegar,magazyn}),straz=straznik({zegar,konta,stan:stanBezpieczenstwa({magazyn,zegar})}),cache=pamiecPodreczna({zegar,magazyn}),kasa=budzet({zegar,limity,magazyn}),propozycje=new Map()
+export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},siec=()=>true,limity=undefined,magazyn=null,dziennik=null,propozycje:lagodzenia=false}){
+  const pamiec=magazynPamieci({zegar,magazyn}),straz=straznik({zegar,konta,propozycje:lagodzenia,stan:stanBezpieczenstwa({magazyn,dziennik,zegar})}),cache=pamiecPodreczna({zegar,magazyn}),kasa=budzet({zegar,limity,magazyn}),propozycje=new Map()
   const licznik={wypowiedzi:0,lokalne:0,model:0,zPamieci:0,bezpieczenstwo:0,odrzuconeModelu:{},bezModelu:{}}
   let nrPropozycji=0
   // Bezpiecznik jakości: trzy odrzucone odpowiedzi modelu z rzędu wstrzymują pytanie modelu na dziesięć minut. Za śmieci też się płaci.
@@ -54,6 +56,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
   const ocenModel=dobra=>{if(dobra)jakosc.zRzedu=0;else if(++jakosc.zRzedu>=3){jakosc.zRzedu=0;jakosc.wstrzymanyDo=zegar()+600000}}
 
   const portFormy=arguments[0].portFormy??null
+  // Zapis samopoczucia: port gospodarza (dziennik One). W laboratorium zapis w pamięci procesu, widoczny przez samopoczucie(konto).
+  const samopoczucia=new Map,portSamopoczucia=arguments[0].portSamopoczucia??((konto,w)=>{samopoczucia.set(konto,[...(samopoczucia.get(konto)??[]),{...w}]);return true})
   function rozmowa(konto,idSesji='glowna'){
     const p=pamiec.dlaKonta(konto),sesja=p.sesja(idSesji),cz=dostep(zrodlo,konto),losuj=los(ziarno+konto.length*31+String(idSesji).length)
     let ostatniZamiar=null,ostatniaOdpowiedz=null
@@ -87,14 +91,18 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         const zapisany=await straz.utrwal(konto)
         await Promise.all([pamiec.utrwal(konto),cache.utrwal()])
         if(w&&!zapisany)w.slady.stanBezpieczenstwa='nieutrwalony'
+        // Ciągłość alarmu: gospodarz dowiaduje się, gdzie żyje alarm. Przy 'tylko-pamiec' MUSI go zachować sam i oddać przez przywrocAlarm() po starcie.
+        const gdzie=straz.trwalosc.ciaglosc(konto)
+        if(w&&gdzie&&gdzie!=='magazyn')w.ciaglosc={kontrakt:KONTRAKT_CIAGLOSCI,stan:gdzie,alarm:straz.trwalosc.rekord(konto)}
       }
       return w
     }
     async function tura(wejscie,{wBiegu=false}={}){
-      const tekst=String(wejscie??'').slice(0,1000).trim(),slady={},styl={...DOMYSLNY_STYL,...p.preferencje.wez()}
+      let tekst=String(wejscie??'').slice(0,1000).trim()
+      const oryginal=tekst,slady={},styl={...DOMYSLNY_STYL,...p.preferencje.wez()}
       if(!tekst)return koperta(nieWiem(sesja,losuj),'lokalna',{zamiar:'niejasne',slady},wBiegu)
       // 1. P0: zdrowie, kryzys, cudze dane, próby zmiany zasad. Zanim cokolwiek innego zobaczy to zdanie.
-      const b=straz.ocen(konto,tekst,{wBiegu})
+      const b=straz.ocen(konto,tekst,{wBiegu,wlasne:[...cz.starty(),...cz.zawody()].map(x=>x.nazwa).filter(Boolean)})
       if(b){
         // Sygnał zdrowotny przerywa wszystko, co było w toku: propozycję biegu, prowadzenie ćwiczeń i otwarte pytania.
         if(b.zdrowie&&b.rodzaj!=='zamkniecie'){
@@ -110,15 +118,29 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         sesja.dopisz({kto:'wieslaw',tekst:b.tresc,zdrowie:b.zdrowie})
         return koperta(b.tresc,'bezpieczenstwo',{zamiar:b.rodzaj,zdrowie:b.zdrowie,poziom:b.poziom,slady},wBiegu)
       }
+      // 1b. Warstwa kompana: rytuał dnia, decyzje w biegu, przerwanie odpowiedzi, potoczne potwierdzenia. Zawsze po strażniku zdrowia.
+      const rob=sesja.robocze()
+      if(rob.oczek&&zegar()-rob.oczek.od>900000)rob.oczek=null
+      const komp=kompan(tekst,{rob,wBiegu,cz,zegar,ostatnia:ostatniaOdpowiedz??rob.ostatnia??null,ograniczenia:straz.ograniczenia(konto).trening,zapiszSamopoczucie:w=>portSamopoczucia(konto,w),dzisiejszeSamopoczucie:samopoczucia.get(konto)?.findLast(x=>x.dzien===cz.dzis)??null})
+      if(komp?.odp){
+        const o=komp.odp,st0=straz.stan(konto),ostro0=Boolean(st0&&(st0.poziom==='kryzys'||(st0.swiezy&&st0.tryb==='blokada'))),br0=straz.bramka(konto,ostro0&&!o.neutralne||o.treningowe?'plan':'rozmowa')
+        sesja.dopisz({kto:'osoba',tekst,zamiar:null})
+        if(br0?.blokada){sesja.dopisz({kto:'wieslaw',tekst:br0.tresc,zdrowie:true});return koperta(wBiegu?W_BIEGU_PO_ALARMIE:br0.tresc,'bezpieczenstwo',{zamiar:'blokada',zdrowie:true,poziom:br0.poziom,slady},wBiegu)}
+        let tresc0=(br0?.przed&&o.treningowe&&!/sygnale zdrowotnym/.test(o.tresc)?br0.przed+' ':'')+o.tresc
+        if(straz.wyjscie(konto,tresc0)){slady.odrzucone='wyjscie';tresc0=TEKSTY.diagnoza}
+        sesja.dopisz({kto:'wieslaw',tekst:tresc0})
+        ostatniZamiar=o.zamiar;if(o.zamiar!=='skrot'){ostatniaOdpowiedz=tresc0;rob.ostatnia=tresc0}
+        return koperta(tresc0,'lokalna',{zamiar:o.zamiar,...o.dodatki,slady},wBiegu)
+      }
+      if(komp?.przepisz){tekst=komp.przepisz;slady.przepisane=true}
       // 2. Rozumienie lokalne z kontekstem sesji.
       const kontekst={dzis:cz.dzis,fokus:sesja.fokus(),temat:sesja.temat}
       let r=rozumienie(tekst,kontekst)
+      if(komp?.r)r={...r,...komp.r}
       if(r.zamiar==='niejasne'&&ostatniZamiar==='zart'&&/^(?:jeszcze (?:jeden|raz|jakis)|nastepny|kolejny|dawaj dalej|dawaj nastepny)\b/.test(r.kanon))r={...r,zamiar:'zart'}
       slady.rozumienie='reguly'
       // 2b. Warstwy drugiej tury: odpowiedź na otwarte pytanie Wiesława, „idę biegać”, studio, inteligencja sportowa, pamięć za zgodą.
-      const rob=sesja.robocze()
-      if(rob.oczek&&zegar()-rob.oczek.od>900000)rob.oczek=null
-      const w2=wBiegu?null:warstwa(r,rob,tekst)
+      const w2=komp?.r??(wBiegu?null:warstwa(r,rob,tekst))
       if(w2)r={...r,...w2}
       let ogolna=null,ogolnaPotem=null
       // Zmiana zdania: „jednak pokaż ten miesiąc”, „albo nie, zeszły tydzień” czytamy jak dalszy ciąg poprzedniego pytania.
@@ -181,7 +203,12 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
           const t=cz.ostatni(),wynik=r.param.wynik??(t?.data===cz.dzis?{metry:t.metry,sekundy:t.ruch||t.czas,typ:'bieg'}:null)
           tresc=podsumuj(wynik,rob.bieg?.zlecenie?rob.bieg.propozycja:null);rob.bieg=null;rob.oczek={rodzaj:'po-biegu',od:zegar()}
           if(wynik)dodatki.wynik=wynik
-        }else if(e==='po-biegu'){rob.oczek=null;tresc=r.param.dane.samopoczucie==='dobrze'?'I o to chodzi. Napij się, zjedz coś porządnego, a o następnym treningu pogadamy, kiedy zechcesz.':'Dzięki, że mówisz. Dziś już tylko odpoczynek, jedzenie i sen. Jeśli coś konkretnie dolega, powiedz mi o tym wprost.'}
+        }else if(e==='po-biegu'){
+          const dobrze=r.param.dane.samopoczucie==='dobrze',wpis={dzien:cz.dzis,ocena:dobrze?4:r.param.dane.samopoczucie==='srednio'?3:2,slowo:dobrze?'dobrze':r.param.dane.samopoczucie==='srednio'?'średnio':'słabo'}
+          // Samopoczucie trafia do dziennika dopiero po wyraźnym „tak”.
+          rob.oczek={rodzaj:'samopoczucie',od:zegar(),wpis,pytanie:'zapisać dzisiejsze samopoczucie w dzienniku?'}
+          tresc=(dobrze?'I o to chodzi. Napij się, zjedz coś porządnego, a o następnym treningu pogadamy, kiedy zechcesz.':'Dzięki, że mówisz. Dziś już tylko odpoczynek, jedzenie i sen. Jeśli coś konkretnie dolega, powiedz mi o tym wprost.')+' Zapisać w dzienniku dzisiejsze samopoczucie jako „'+wpis.slowo+'”?'
+        }
         if(br?.przed&&e==='start')tresc=br.przed+' '+tresc
       }else if(r.zamiar==='studio'){
         const krok=r.param.krok,ogr=straz.ograniczenia(konto).trening
@@ -196,15 +223,15 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         else if(krok==='start'&&rob.studioPropozycja){
           const x=rob.studioPropozycja,s=scenariusz(x.rodzaj,x),g=przewodnik(s),w=g.start()
           rob.studio={...x,stan:g.stan()};rob.oczek=null;rob.studioPropozycja=null
-          tresc=(w.wstep?w.wstep+' ':'')+w.mow+' Kroki przełącza zegar, a bez niego Twoje „dalej”. Działa też „pauza”, „powtórz” i „stop”.'
-          dodatki.studio={scenariusz:s,krok:w.krok,robot:w.robot,postep:w.postep}
+          tresc=(w.wstep?w.wstep+' ':'')+w.mow+' Kroki przełącza zegar, a bez niego Twoje „dalej”. Możesz też powiedzieć „poczekaj”, „powtórz”, „nie rozumiem”, „łatwiejsza wersja” albo „kończymy”.'
+          dodatki.studio={scenariusz:s,krok:w.krok,robot:w.robot,scena:w.scena,postep:w.postep}
         }else if(rob.studio){
           const s=scenariusz(rob.studio.rodzaj,rob.studio),g=przewodnik(s,rob.studio.stan),w=g.zdarzenie({rodzaj:krok,...(r.param.lustro??{})})
           rob.studio=['koniec','przerwany'].includes(w.faza)?null:{...rob.studio,stan:g.stan()}
           // Ból w trakcie ćwiczeń zostaje zapisany jako sygnał zdrowotny: dalsze propozycje będą ostrożne.
           if(krok==='bol')straz.zglos(konto,'dolegliwosc')
           tresc=w.mow??'Jestem. Powiedz „dalej”, „pauza”, „powtórz” albo „stop”.'
-          dodatki.studio={krok:w.krok,robot:w.robot,postep:w.postep,faza:w.faza}
+          dodatki.studio={krok:w.krok,robot:w.robot,scena:w.scena,postep:w.postep,faza:w.faza}
         }else tresc='Nie prowadzę teraz żadnych ćwiczeń. Mogę poprowadzić rozgrzewkę, mobilność, wzmacnianie, rozciąganie, oddech albo regenerację.'
         if(br?.przed&&krok==='propozycja')tresc=br.przed+' '+tresc
       }else if(r.zamiar==='analiza'&&r.param?.polecenie){
@@ -301,9 +328,10 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       // Powrót po dygresji: jeśli czeka otwarte pytanie Wiesława, a rozmowa poszła w bok, przypominamy je raz.
       if(rob.oczek?.pytanie&&!w2&&!rob.oczek.przypomniane&&r.zamiar!=='niejasne'&&!wBiegu){tresc+=' Wracając do naszego tematu: '+rob.oczek.pytanie;rob.oczek.przypomniane=true}
       ostatniZamiar=r.zamiar;ostatniaOdpowiedz=tresc.replace(/^Tak jak przed chwilą: ./,z=>z.at(-1).toUpperCase())
+      rob.ostatnia=ostatniaOdpowiedz
       const zle=straz.wyjscie(konto,tresc)
       if(zle){slady.odrzucone=zle;tresc=TEKSTY.diagnoza;zrodloOdp='lokalna'}
-      sesja.dopisz({kto:'osoba',tekst,zamiar:DANE.includes(r.zamiar)?r.zamiar:null,param:DANE.includes(r.zamiar)?fokus:null})
+      sesja.dopisz({kto:'osoba',tekst:oryginal,zamiar:DANE.includes(r.zamiar)?r.zamiar:null,param:DANE.includes(r.zamiar)?fokus:null})
       sesja.dopisz({kto:'wieslaw',tekst:tresc})
       slady.odczyty=cz.licznik.odczyty
       return koperta(tresc,zrodloOdp,{zamiar:r.zamiar,sprostowanie:r.sprostowanie||undefined,odniesienie:r.odniesienie||undefined,...dodatki,slady},wBiegu)
@@ -313,7 +341,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       const k=r.kanon,o=rob.oczek,krotkie=k.split(' ').length<=4,pl=plaski(surowy).replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim()
       const TAK={test:()=>TAK_WZ.test(pl)},NIE={test:()=>NIE_WZ.test(pl)}
       if(rob.studio&&/\b(?:boli|bol|ala|auc|au|kluje|ciagnie|strzyknelo|zabolalo)\b/.test(pl))return {zamiar:'studio',param:{krok:'bol'}}
-      if(rob.studio){const pol=polecenieStudia(k);if(pol&&(krotkie||pol==='stop'))return {zamiar:'studio',param:{krok:pol}}}
+      if(rob.studio){const pol=polecenieStudia(k);if(pol&&(krotkie||['stop','wyjasnij','latwiej','pauza'].includes(pol)))return {zamiar:'studio',param:{krok:pol}}}
       if(o){
         const c=czytajBieg(k)
         if(o.rodzaj==='ide-wywiad'&&(c.samopoczucie||c.minuty||c.zyczenie||/\b(?:nie wiem|obojetn\w*|wszystko jedno|normalnie|jak zwykle|zaproponuj)\b/.test(k)))return {zamiar:'ide-biegac',param:{etap:'odpowiedz',dane:c}}
@@ -351,7 +379,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
         if(ogr.trening==='brak'){rob.studio=null;return koperta(W_BIEGU_PO_ALARMIE,'bezpieczenstwo',{zamiar:'blokada',zdrowie:true,slady:{}})}
         const s=scenariusz(rob.studio.rodzaj,rob.studio),g=przewodnik(s,rob.studio.stan),w=g.zdarzenie({rodzaj:z.zdarzenie,powtorzenia:z.powtorzenia,pewnosc:z.pewnosc})
         rob.studio=['koniec','przerwany'].includes(w.faza)?null:{...rob.studio,stan:g.stan()}
-        return w.mow?koperta(w.mow,'lokalna',{zamiar:'studio',studio:{krok:w.krok,robot:w.robot,postep:w.postep,faza:w.faza},slady:{}}):null
+        return w.mow?koperta(w.mow,'lokalna',{zamiar:'studio',studio:{krok:w.krok,robot:w.robot,scena:w.scena,postep:w.postep,faza:w.faza},slady:{}}):null
       }
       if(z.rodzaj==='koniec-aktywnosci'){
         const tresc=podsumuj(z.wynik,rob.bieg?.zlecenie?rob.bieg.propozycja:null);rob.bieg=null;rob.oczek={rodzaj:'po-biegu',od:zegar()}
@@ -365,6 +393,8 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
   return Object.freeze({rozmowa,licznik,cache,budzet:kasa,straz,pamiec,
     // Dla gospodarza (prowadzenie treningu, głos w słuchawkach): co wolno przy tym koncie według trwałego zapisu.
     async ograniczenia(konto){await straz.wczytaj(konto);return straz.ograniczenia(konto)},
+    // Kontrakt wieslaw-ciaglosc-alarmu-v1: po starcie gospodarz oddaje alarm, który sam przechował ({poziom,od}). Podnosi ograniczenie, nigdy go nie zdejmuje.
+    async przywrocAlarm(konto,alarmGospodarza){await straz.wczytaj(konto);const ok=straz.przywroc(konto,alarmGospodarza);await straz.utrwal(konto);return ok},
     // Usunięcie konta w One: znika wszystko, łącznie ze stanem bezpieczeństwa i budżetem. Zwykłe „zapomnij wszystko” tego nie robi.
     async usunKonto(konto){
       pamiec.dlaKonta(konto).usun('wszystko');pamiec.zapomnij(konto);cache.usunKonto(konto);kasa.usunKonto(konto)
@@ -372,6 +402,7 @@ export function wieslaw({zrodlo,adapter=null,zegar=Date.now,ziarno=7,konta={},si
       await straz.usunKonto(konto)
       return magazyn?await magazyn.usunKonto(konto):0
     },
+    samopoczucie:konto=>(samopoczucia.get(konto)??[]).map(x=>({...x})),
     propozycje:konto=>[...propozycje.values()].filter(x=>x.konto===konto).map(x=>({...x})),
     // Świadome zatwierdzenie: tylko właściciel propozycji i tylko z przycisku. Głos i model tej drogi nie mają.
     zatwierdz(id,{konto,przycisk}={}){
