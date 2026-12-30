@@ -67,7 +67,7 @@ export function zIntervals({aktywnosc={},strumienie,interwaly=[]}){
   const utc=Date.parse(aktywnosc.start_date??''),lapy=[]
   for(const x of interwaly){
     const a=czas[x.start_index],b=czas[Math.min(czas.length-1,x.end_index)]
-    if(liczba(a)&&liczba(b)&&b>a)lapy.push({od:a,do:b,rodzaj:'z zegarka',...(x.type==='RECOVERY'?{przerwa:true,zKroku:true}:x.type==='WORK'?{przerwa:false,zKroku:true}:{})})
+    if(liczba(a)&&liczba(b)&&b>a)lapy.push({od:a,do:b,rodzaj:{WORK:'praca',RECOVERY:'przerwa',WARMUP:'rozgrzewka',COOLDOWN:'schłodzenie'}[x.type]??'z zegarka',...(x.type==='WORK'?{przerwa:false,zKroku:true}:['RECOVERY','WARMUP','COOLDOWN'].includes(x.type)?{przerwa:true,zKroku:true}:{})})
   }
   const surowe={format:'Intervals.icu',utc:Number.isFinite(utc)?utc:0,probki,stopy,lapy,czesci:[{od:probki[0].t,do:probki.at(-1).t,dyscyplina:SPORT[aktywnosc.type]??'nieznana'}]}
   return opis(przebieg({nazwa:aktywnosc.name??'',format:surowe.format,bezStrefy:!Number.isFinite(utc),surowe}),'Intervals.icu')

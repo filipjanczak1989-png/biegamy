@@ -20,8 +20,8 @@ export function sciezka(punkty,tryb='petla'){
 }
 const luk=(sx,sy,r,od,ile,n=90)=>Array.from({length:n+1},(_,i)=>{const k=od+ile*i/n;return [sx+r*Math.cos(k),sy+r*Math.sin(k)]})
 export const KSZTALTY={
-  // Bieżnia 400 m: dwie proste po 84,39 m i dwa łuki o promieniu 36,5 m.
-  stadion:()=>sciezka([...luk(84.39,36.5,36.5,-Math.PI/2,Math.PI),...luk(0,36.5,36.5,Math.PI/2,Math.PI)].slice(0,-1)),
+  // Bieżnia 400 m: dwie proste po 84,39 m i dwa łuki. Linia biegu leży 30 cm od krawężnika, stąd promień 36,8 m.
+  stadion:()=>sciezka([...luk(84.39,36.8,36.8,-Math.PI/2,Math.PI),...luk(0,36.8,36.8,Math.PI/2,Math.PI)].slice(0,-1)),
   petla:(metry=2500)=>{const r=metry/(2*Math.PI);return sciezka(luk(0,r,r,-Math.PI/2,2*Math.PI,360).slice(0,-1))},
   wahadlo:(metry=1000,kat=.5)=>sciezka([[0,0],[metry*Math.cos(kat),metry*Math.sin(kat)]],'wahadlo'),
   // Osiedlowa pętla z ostrymi rogami i krótkim dobiegiem tą samą ulicą w obie strony.
@@ -82,5 +82,5 @@ export function doIntervals({utc,probki,lapy},{typ='Run',nazwa='Trening zmyślon
   for(const [k,n] of [['tetno','heartrate'],['wys','altitude']])if(probki.some(p=>p[k]!==undefined))s.push({type:n,data:kol(k)})
   if(probki.some(p=>p.kad!==undefined))s.push({type:'cadence',data:probki.map(p=>p.kad===undefined?null:p.kad/2)})
   const i=t=>probki.findIndex(p=>p.t>=t)
-  return {aktywnosc:{type:typ,name:nazwa,start_date:new Date(utc).toISOString()},strumienie:s,interwaly:interwaly?lapy.filter(x=>!x.stop).map(x=>({start_index:i(x.od),end_index:i(x.do),type:x.praca?'WORK':'RECOVERY'})):[]}
+  return {aktywnosc:{type:typ,name:nazwa,start_date:new Date(utc).toISOString()},strumienie:s,interwaly:interwaly?lapy.filter(x=>!x.stop).map((x,nr,l)=>({start_index:i(x.od),end_index:i(x.do),type:x.praca?'WORK':nr===0?'WARMUP':nr===l.length-1?'COOLDOWN':'RECOVERY'})):[]}
 }

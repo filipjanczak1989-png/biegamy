@@ -1,0 +1,14 @@
+/* Wygląd mapy trasy. Kolory bierze ze wspólnego arkusza One (design3/one.css), więc jasny i ciemny motyw działają bez osobnych reguł. */
+.mapa-trasy{display:grid;gap:10px;min-width:0}
+.mapa-rama{position:relative;border:1px solid var(--linia);border-radius:var(--promien,14px);overflow:hidden;background:var(--papier2);height:clamp(300px,56vh,620px)}
+.mapa-rama canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+.mapa-rama canvas:active{cursor:grabbing}
+.mapa-rama canvas:focus-visible{outline:3px solid var(--ds-pop)}
+.mapa-przyciski{position:absolute;top:10px;right:10px;display:grid;gap:6px}
+.mapa-przyciski button{width:44px;height:44px;min-width:44px;padding:0;border-radius:10px;border:1px solid var(--linia);background:var(--papier);color:var(--ds-ink);font:700 20px/1 Arial,sans-serif;cursor:pointer}
+.mapa-przyciski button:hover{border-color:var(--ds-ink)}
+.mapa-podpowiedz{position:absolute;inset:auto 12px 46px 12px;margin:0;padding:8px 12px;border-radius:8px;background:var(--papier);color:var(--ds-ink);border:1px solid var(--linia);font-size:.86rem;text-align:center;pointer-events:none}
+.mapa-legenda{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:.86rem;color:var(--cichy);min-height:1.4em}
+.mapa-legenda b{color:var(--ds-ink);font-weight:700}
+.mapa-pozycja{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mapa-pozycja i{display:inline-block;width:18px;height:10px;border-radius:3px;flex:none}

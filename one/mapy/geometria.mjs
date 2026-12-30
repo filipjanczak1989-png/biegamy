@@ -59,8 +59,23 @@ export const BARWIENIE={
 export function klasy(p,co,ile=5){
   const b=BARWIENIE[co],l=p.probki.filter(q=>q.lat!==undefined),w=l.map(q=>q[b.pole]===undefined?null:b.z(q[b.pole])),jest=w.filter(v=>v!==null).sort((x,y)=>x-y)
   if(jest.length<2)return {co,jednostka:b.jednostka,opis:b.opis,stan:'brak',klasa:new Int8Array(l.length).fill(-1),granice:[],pokrycie:0}
-  const a=jest[Math.floor(jest.length*.05)],z=jest[Math.min(jest.length-1,Math.floor(jest.length*.95))],krok=(z-a)/ile||1
+  let a=jest[Math.floor(jest.length*.05)],z=jest[Math.min(jest.length-1,Math.floor(jest.length*.95))]
+  // Nachylenie ma kierunek, więc skala jest symetryczna wokół zera: środkowa klasa to teren płaski.
+  if(co==='nachylenie'){z=Math.max(Math.abs(a),Math.abs(z),1);a=-z}
+  // Równy bieg nie ma czego barwić: zakres węższy niż najmniejszy sensowny rozszerzamy wokół środka, żeby szum pomiaru nie udawał zmian tempa.
+  const najmniej={tempo:40,tetno:15,wysokosc:10,nachylenie:2}[co]
+  if(z-a<najmniej){const sr=(a+z)/2;a=sr-najmniej/2;z=sr+najmniej/2}
+  const krok=(z-a)/ile||1
   const klasa=Int8Array.from(w,v=>{if(v===null)return -1;const k=Math.max(0,Math.min(ile-1,Math.floor((v-a)/krok)));return b.wiecejToSilniej?k:ile-1-k})
+  // Pojedyncze próbki na granicy klas migotałyby na mapie. Klasa punktu to najczęstsza klasa w oknie 9 próbek.
+  for(let i=0,kopia=klasa.slice(),licz=new Int16Array(ile);i<klasa.length;i++){
+    if(kopia[i]<0)continue
+    licz.fill(0)
+    for(let j=Math.max(0,i-4);j<=Math.min(klasa.length-1,i+4);j++)if(kopia[j]>=0)licz[kopia[j]]++
+    let naj=kopia[i]
+    for(let k=0;k<ile;k++)if(licz[k]>licz[naj])naj=k
+    klasa[i]=naj
+  }
   const granice=Array.from({length:ile+1},(_,i)=>a+krok*i)
   return {co,jednostka:b.jednostka,opis:b.opis,stan:'policzone',klasa,granice:b.wiecejToSilniej?granice:granice.reverse(),pokrycie:jest.length/l.length,ile}
 }

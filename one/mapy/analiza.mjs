@@ -25,14 +25,14 @@ export function luki(p){
     const x=l[i]
     if(x.lat===undefined){bez++;continue}
     const dt=a?x.t-a.t:x.t,prosta=a?odleglosc(a,x):0
-    if(!a){if(x.t>10&&bez)w.push({od:0,do:x.t,rodzaj:'brak położenia',metry:p.metry===null?null:x.d-l[0].d,prosta:null,odA:null,doB:{lat:x.lat,lon:x.lon}})}
+    if(!a){if(x.t>10&&bez)w.push({od:0,do:x.t,rodzaj:p.ukryte?.some(q=>q.od<=1)?'ukryte':'brak położenia',metry:p.metry===null?null:x.d-l[0].d,prosta:null,odA:null,doB:{lat:x.lat,lon:x.lon}})}
     else if(x.skok||dt>10&&!(stal(a.t,x.t)&&prosta<30)){
       const zapis=p.lukiZapisu?.some(q=>q.od<=a.t+1&&q.do>=x.t-1)
       w.push({od:a.t,do:x.t,rodzaj:p.ukryte?.some(q=>q.od<=a.t+1&&q.do>=x.t-1)?'ukryte':dt<=10&&!bez?'przeskok':bez&&!zapis?'brak położenia':'brak zapisu',metry:p.metry===null?null:x.d-a.d,prosta,odA:{lat:a.lat,lon:a.lon},doB:{lat:x.lat,lon:x.lon}})
     }
     a=x;bez=0
   }
-  if(a&&bez&&l.at(-1).t-a.t>10)w.push({od:a.t,do:l.at(-1).t,rodzaj:'brak położenia',metry:p.metry===null?null:l.at(-1).d-a.d,prosta:null,odA:{lat:a.lat,lon:a.lon},doB:null})
+  if(a&&bez&&l.at(-1).t-a.t>10)w.push({od:a.t,do:l.at(-1).t,rodzaj:p.ukryte?.some(q=>q.do>=l.at(-1).t-1)?'ukryte':'brak położenia',metry:p.metry===null?null:l.at(-1).d-a.d,prosta:null,odA:{lat:a.lat,lon:a.lon},doB:null})
   return w
 }
 // Położenie w chwili t. W luce i poza śladem: null. Na postoju: miejsce postoju.
@@ -82,9 +82,10 @@ export function strefyTetna(p,tetno){
 }
 
 // ── Plan natywnego biegu a wykonanie ──
-// Odcinki planu native-run-v1 idą po kolei: {rodzaj, metry} albo {rodzaj, sekundy}, opcjonalnie tempo [szybkie, wolne] w s/km.
+// Plan native-run-v1 to {id, wersja, odcinki}. Odcinki idą po kolei: {rodzaj, metry} albo {rodzaj, sekundy}, opcjonalnie tempo [szybkie, wolne] w s/km.
 // Odcinek, którego bieg nie objął, ma stan 'nie zaczęty' albo 'przerwany' i nie dostaje oceny tempa.
-export function planNatywny(p,odcinki){
+export function planNatywny(p,plan){
+  const odcinki=Array.isArray(plan)?plan:plan?.odcinki
   if(!Array.isArray(odcinki)||!odcinki.length||p.metry===null)return null
   let t=0
   return odcinki.map((o,i)=>{
@@ -107,7 +108,7 @@ export function analiza(p,{tetno=null,plan=null,dystanse=DYSTANSE}={}){
   const polozenie=p.slad?Math.min(1,zPol/Math.max(1,p.czas)):null
   const wys=l.filter(x=>x.wys!==undefined).map(x=>x.wys),wysPok=wys.length/l.length
   const szac=p.natywny?.stan?.metrySzacowane>0?1-p.natywny.stan.metrySzacowane/Math.max(1,p.metry):null
-  const km=p.metry>0&&p.metry/1000<=1000?kilometry(p).map(x=>{const s=g?skorygowane(p,x.od,x.do):null;return {...x,tempoSkorygowane:s?.tempo??null}}):[]
+  const km=p.metry>0&&p.metry/1000<=1000?kilometry(p).filter(x=>!(x.niepelny&&x.metry<10)).map(x=>{const s=g?skorygowane(p,x.od,x.do):null;return {...x,tempoSkorygowane:s?.tempo??null}}):[]
   let interwaly=null
   try{interwaly=podzial(p)}catch{interwaly=null}
   const planOne=plan?.one&&interwaly?planIWykonanie(plan.one,interwaly):null
