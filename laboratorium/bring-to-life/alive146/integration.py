@@ -1,0 +1,31 @@
+from playwright.sync_api import sync_playwright
+import os
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ p=b.new_page(viewport=dict(width=360,height=800),is_mobile=True,has_touch=True,reduced_motion='reduce')
+ p.set_default_timeout(5500)
+ p.on('pageerror',lambda e: print('error',e))
+ p.goto(os.getenv('LAB','http://127.0.0.1:8625'))
+ def snap(s):
+  print(s,p.inner_text('h1:visible'),p.evaluate('document.getAnimations().length'))
+  assert p.evaluate('!document.getAnimations().length && document.documentElement.scrollWidth===innerWidth')
+  p.screenshot(path='server-'+s+'.png')
+ def state(s):p.locator(f'body[data-pose={s}]').wait_for()
+ p.click('summary');p.fill('#message','Odpowiadaj krótko');p.click('form button')
+ p.click('#remember');p.wait_for_timeout(500);snap('memory')
+ print(p.inner_text('#known'))
+ assert 'krótko' in p.inner_text('#known')
+ p.click('#back');assert p.inner_text('#known')==''
+ p.click('#talk');state('listen');p.click('#joke');state('smile');snap('smile')
+ p.click('#talk');state('pause');p.click('#alarm');p.locator('body[data-held]').wait_for();snap('alarm')
+ p.reload();p.locator('body[data-held]').wait_for();snap('reload')
+ assert not p.is_visible('#remember') and not p.is_visible('#talk')
+ p.click('#resolve button');p.locator('#resolve button').nth(1).click()
+ snap('confirm');p.get_by_text('Wróć',exact=True).click()
+ p.locator('#resolve button').nth(1).click()
+ p.get_by_text('Tak, potwierdzam',exact=True).click()
+ p.locator('#talk').wait_for();snap('clear')
+ p.click('#remember');p.click('#stop');p.wait_for_timeout(650);snap('stop')
+ assert not p.is_visible('#memory') and not p.inner_text('#known')
+ assert 'Brak potwierdzenia' in p.inner_text('#receipt')
+ print('PASS')

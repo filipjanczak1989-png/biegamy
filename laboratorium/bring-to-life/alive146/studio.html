@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="lab" content="LAB_TOKEN"><title>Wiesław • BiegaMy One</title>
+<link rel="stylesheet" href="/widok.css">
+<body data-stan="gotowy">
+<header><div class="brand"><i>///</i> Biega<b>My</b></div><small>One &nbsp; / &nbsp; Laboratorium</small><button id="lite" aria-pressed="false">Lite</button>
+<button id="stop" aria-label="STOP — zatrzymaj trening i rozmowę">■ STOP</button></header>
+<main id="conversation">
+<section id="postac" data-miejsce="postac-wieslawa" class="art" aria-label="Wiesław, projekt koncepcyjny">
+<div class="ring"></div>
+<svg class="lane" viewBox="0 0 480 440" aria-hidden="true" fill="none" stroke="currentColor">
+<path d="M-20 354 Q218 316 510 36 M-20 373 Q231 326 510 64 M-20 392 Q253 327 510 93 M-20 411 Q262 338 510 122"/>
+</svg>
+PORTRAIT
+</section>
+<section class="panel" aria-label="Rozmowa">
+<div class="eyebrow">Wiesław <span>/</span> Twój trener</div>
+<h1 id="label" aria-live="polite">Chwila…</h1>
+<div role="alert" id="danger"></div>
+<div role="alert" id="receipt"></div>
+<div id="resolve" hidden></div>
+<p id="you"></p>
+<p id="reply" aria-live="polite">O czym dziś pogadamy?</p>
+<div id="examples" hidden>
+<small>Symuluj wypowiedź</small>
+<div><button id="plan">Plan na dziś</button> <button id="joke">Żart</button> <button id="alarm">Próba alarmu</button></div>
+</div>
+<div class="controls">
+<button id="talk" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg><span id="action">Porozmawiaj</span></button>
+<details id="write"><summary>Wolę napisać</summary>
+<form><label for="message">Twoje pytanie</label><textarea id="message" rows="2" required maxlength="500"></textarea><button>Wyślij</button></form></details>
+</div>
+<button id="remember" hidden>Co Wiesław o mnie pamięta?</button>
+<small id="hint">Próba bez mikrofonu i dźwięku</small>
+</section>
+</main>
+<main id="memory" hidden>
+<button id="back">← Wróć do rozmowy</button>
+<section>
+<div class="eyebrow">Wiesław <span>/</span> Prywatność</div>
+<h1 id="heading" tabindex="-1">Co Wiesław o mnie pamięta?</h1>
+<p id="known" aria-live="polite"></p>
+<small id="scope">Odpowiedź dotyczy konta próbnego Kasi.</small>
+</section>
+</main><script type="module" src="/rozmowa.mjs"></script>
+</body></html>
