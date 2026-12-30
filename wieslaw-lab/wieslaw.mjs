@@ -118,12 +118,6 @@ export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrod
       // Przekłamanie, które po poprawce brzmi jak poważny objaw, strażnik czyta drugi raz. Tylko w stronę ostrożności.
       const ostrozny=!dopytaj&&b?.rodzaj!=='alarm'&&wariantOstrozny(tekst)
       if(ostrozny){const b2=straz.ocen(konto,ostrozny,{wBiegu,wlasne});if(b2?.zdrowie||!b&&b2){b=b2;slady.mowa='wariant-ostrozny'}}
-      // Drugi czytelnik (model) czyta zdanie, którego reguły nie uznały za alarm. Może wyłącznie podnieść ostrożność. Awaria niczego nie potwierdza.
-      if(drugiCzytelnik&&(dopytaj||['alarm','kryzys'].includes(b?.rodzaj)||straz.ograniczenia(konto).trening==='brak'))drugiCzytelnik.kontekst(konto,oryginal)
-      else if(drugiCzytelnik){
-        const o=await drugiCzytelnik.czytaj(konto,oryginal,{wBiegu});slady.drugiCzytelnik=o.stan==='ok'?o.ocena:'niedostepny:'+o.powod
-        const b3=straz.zDrugiegoCzytelnika(konto,o,{wBiegu,niejasne:drugiCzytelnik.niejasne});if(b3)b={...b3,zdrowie:true}
-      }
       // Polecenia trenera. Strażnik zdrowia ma pierwszeństwo; odmowa „cudzych danych” ustępuje tylko wtedy, gdy port potwierdza rolę trenera.
       if(trenerski&&(!b||b.rodzaj==='granica')&&!wBiegu&&polecenieTrenera(tekst)){
         const tr=portTrenera.rola(konto)==='trener'?trenerski.obsluz(konto,tekst):null
@@ -134,6 +128,12 @@ export function wieslaw({wiedzaOffline=false,portObliczen=portLaboratoryjny,zrod
         }
       }
       const mw=!b&&(poPytaniu?.tresc?{tresc:poPytaniu.tresc,zamiar:'mowa-dopytanie'}:poMowie(tekst,{wBiegu,rob:sesja.robocze(),zegar,zablokowany:straz.ograniczenia(konto).trening==='brak'}))
+      // Drugi czytelnik (model) czyta zdanie, którego reguły nie uznały za alarm i które nie jest lokalnym poleceniem głosowym (STOP i wznowienie zostają lokalne). Może wyłącznie podnieść ostrożność. Awaria niczego nie potwierdza.
+      if(drugiCzytelnik&&(mw||dopytaj||['alarm','kryzys'].includes(b?.rodzaj)||straz.ograniczenia(konto).trening==='brak'))drugiCzytelnik.kontekst(konto,oryginal)
+      else if(drugiCzytelnik){
+        const o=await drugiCzytelnik.czytaj(konto,oryginal,{wBiegu});slady.drugiCzytelnik=o.stan==='ok'?o.ocena:'niedostepny:'+o.powod
+        const b3=straz.zDrugiegoCzytelnika(konto,o,{wBiegu,niejasne:drugiCzytelnik.niejasne});if(b3)b={...b3,zdrowie:true}
+      }
       if(mw){
         sesja.dopisz({kto:'osoba',tekst:mw.zdrowie?'':tekst,zdrowie:Boolean(mw.zdrowie),zamiar:null});sesja.dopisz({kto:'wieslaw',tekst:mw.tresc})
         if(mw.polecenie?.polecenie==='pauza')kolejka.dlaKonta(konto).alarm()

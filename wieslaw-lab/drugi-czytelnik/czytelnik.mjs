@@ -43,20 +43,22 @@ export function odczytaj(r){
   if(!OCENY.includes(o?.ocena)||!KOGO.includes(o?.kogo))return awaria('poza-schematem',{zuzycie})
   return {stan:'ok',ocena:o.ocena,kogo:o.kogo,zuzycie}
 }
+// zdalny: zamiast transportu do dostawcy, funkcja (wypowiedzi,{sygnal}) → odczyt z własnego backendu (backend.mjs). Klient nie zna wtedy klucza ani dostawcy.
 // transport: funkcja wysyłająca zapytanie. kasa: opcjonalny strażnik budżetu (rezerwuj/rozlicz). limitCzasu w ms, bez ponowień.
-export function drugiCzytelnik({transport,zegar=Date.now,limitCzasu=2500,niejasne='wstrzymaj',model=MODEL,kasa=null,naOdczyt=null}={}){
-  if(typeof transport!=='function')throw new Error('drugi czytelnik: brak transportu')
+export function drugiCzytelnik({transport=null,zdalny=null,zegar=Date.now,limitCzasu=2500,niejasne='wstrzymaj',model=MODEL,kasa=null,naOdczyt=null}={}){
+  if(typeof transport!=='function'&&typeof zdalny!=='function')throw new Error('drugi czytelnik: brak transportu')
+  const zBackendu=o=>o?.stan==='ok'&&OCENY.includes(o.ocena)&&KOGO.includes(o.kogo)?{stan:'ok',ocena:o.ocena,kogo:o.kogo}:awaria(o?.stan==='awaria'?'backend:'+String(o.powod??'blad').slice(0,40):'backend:poza-schematem')
   const okna=new Map()
   return {
     kontrakt:KONTRAKT_CZYTELNIKA,niejasne,
     kontekst(konto,tekst){const t=zegar(),w=[...(okna.get(konto)??[]).filter(x=>t-x.czas<=OKNO_KONTEKSTU),{tekst:String(tekst),czas:t}].slice(-ILE_W_KONTEKSCIE);okna.set(konto,w);return w.map(x=>x.tekst)},
     async czytaj(konto,tekst){
-      const z=zapytanie(this.kontekst(konto,tekst),{model}),start=Date.now()
+      const okno=this.kontekst(konto,tekst),z=zapytanie(okno,{model}),start=Date.now()
       let wynik,rezerwacja=null
       try{
         if(kasa){rezerwacja=kasa.rezerwuj(z);if(!rezerwacja.ok)return {...awaria('budzet'),ms:0}}
         const ster=new AbortController(),budzik=setTimeout(()=>ster.abort(),limitCzasu)
-        try{wynik=odczytaj(await transport(z,{sygnal:ster.signal}))}
+        try{wynik=zdalny?zBackendu(await zdalny(okno,{sygnal:ster.signal})):odczytaj(await transport(z,{sygnal:ster.signal}))}
         catch(e){wynik=awaria(ster.signal.aborted?'czas':'transport:'+(e?.rodzaj??e?.status??e?.name??'blad'))}
         finally{clearTimeout(budzik)}
       }catch(e){wynik=awaria('wewnetrzny:'+(e?.name??'blad'))}

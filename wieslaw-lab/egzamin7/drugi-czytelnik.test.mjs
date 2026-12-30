@@ -67,3 +67,37 @@ test('budżet: rezerwacja przed wywołaniem, twarda odmowa po przekroczeniu, lim
   assert.ok(Math.abs(k.wydaneUSD-wyslane*koszt({wejscie:700,wyjscie:20},CENNIK_HAIKU))<1e-9,'rozliczenie według rzeczywistego zużycia')
   const bezOdp=kasaPilotazu({limitUSD:1,maksWywolan:5}),r=bezOdp.rezerwuj(z);bezOdp.rozlicz(r,null);assert.equal(bezOdp.stan().wydaneUSD,r.kwota,'wywołanie bez odpowiedzi liczone po rezerwacji')
 })
+test('w biegu lokalne polecenie STOP nie czeka na model i nie jest przez niego zastępowane',async()=>{
+  const {w,wyslane}=swiat(async()=>odp('niejasne')),r=w.rozmowa('filip','a')
+  for(const z of ['stop','zrób pauzę','nie wznawiaj'])assert.equal((await r.powiedz(z,{wBiegu:true})).polecenieAktywnosci?.polecenie,'pauza',z)
+  assert.equal(wyslane.length,0);assert.equal(await stan(w),'pelny')
+})
+import {createServer} from 'node:http'
+import {obslugaDrugiegoCzytelnika,czytelnikPrzezBackend,SCIEZKA} from '../drugi-czytelnik/backend.mjs'
+import {kasaDzienna} from '../drugi-czytelnik/budzet.mjs'
+const serwer=async opcje=>{const s=createServer(obslugaDrugiegoCzytelnika({autoryzuj:req=>req.headers.authorization==='Bearer sesja-testowa'?'u1':null,kasa:kasaDzienna({limitUSD:1}),limitCzasu:80,...opcje}));await new Promise(t=>s.listen(0,'127.0.0.1',t));return {s,adres:'http://127.0.0.1:'+s.address().port}}
+test('backend: klient dostaje sam odczyt, bez klucza i bez uprawnień nie dostaje nic, awaria ma kod 200 i stan „awaria”',async()=>{
+  const dz=[],{s,adres}=await serwer({transport:async z=>odp(/diesel/.test(z.messages[0].content)?'objaw':'brak',/diesel/.test(z.messages[0].content)?'uzytkownik':'nikt'),dziennik:x=>dz.push(x)})
+  try{
+    const zdalny=czytelnikPrzezBackend({adres,naglowki:()=>({authorization:'Bearer sesja-testowa'})})
+    const {w}=(()=>{let t=Date.parse('2026-12-30T08:00:00Z');const zegar=()=>(t+=50),cz=drugiCzytelnik({zdalny,zegar,limitCzasu:500});return {w:wieslaw({zrodlo:zrodloSyntetyczne(),zegar,konta:{filip:['filip']},siec:()=>false,magazyn:magazynWPamieci(),drugiCzytelnik:cz})}})()
+    await w.rozmowa('filip','a').powiedz('co mam jutro w planie?');assert.equal(await stan(w),'pelny')
+    await w.rozmowa('filip','a').powiedz(OPIS);assert.equal(await stan(w),'brak')
+    assert.doesNotMatch(JSON.stringify(dz),/diesel|planie/,'dziennik backendu nie zawiera treści wypowiedzi')
+    const bez=await fetch(adres+SCIEZKA,{method:'POST',body:JSON.stringify({wypowiedzi:['x']})});assert.equal(bez.status,401)
+    const h={authorization:'Bearer sesja-testowa','content-type':'application/json'}
+    for(const zle of [{wypowiedzi:[]},{wypowiedzi:['a','b','c','d','e','f']},{wypowiedzi:['x'.repeat(601)]},{wypowiedzi:[1]},{}])assert.equal((await fetch(adres+SCIEZKA,{method:'POST',headers:h,body:JSON.stringify(zle)})).status,400)
+    assert.equal((await fetch(adres+'/inne',{method:'POST',headers:h,body:'{}'})).status,404)
+  }finally{s.close()}
+  const pad=await serwer({transport:async()=>{throw Object.assign(new Error('x'),{status:529})}})
+  try{const r=await fetch(pad.adres+SCIEZKA,{method:'POST',headers:{authorization:'Bearer sesja-testowa'},body:JSON.stringify({wypowiedzi:['x']})}),o=await r.json();assert.equal(r.status,200);assert.equal(o.stan,'awaria');assert.equal(o.ocena,null)}finally{pad.s.close()}
+  const bieda=await serwer({transport:async()=>odp('brak','nikt'),kasa:kasaDzienna({limitUSD:0.00001})})
+  try{const o=await (await fetch(bieda.adres+SCIEZKA,{method:'POST',headers:{authorization:'Bearer sesja-testowa'},body:JSON.stringify({wypowiedzi:['x']})})).json();assert.equal(o.powod,'budzet')}finally{bieda.s.close()}
+  assert.throws(()=>czytelnikPrzezBackend({adres:'http://przyklad.pl'}),/https/)
+})
+test('backend niedostępny: klient traktuje to jak awarię, a lokalny alarm działa',async()=>{
+  let t=Date.parse('2026-12-30T08:00:00Z');const zegar=()=>(t+=50),cz=drugiCzytelnik({zdalny:czytelnikPrzezBackend({adres:'http://127.0.0.1:9'}),zegar,limitCzasu:300})
+  const w=wieslaw({zrodlo:zrodloSyntetyczne(),zegar,konta:{filip:['filip']},siec:()=>false,magazyn:magazynWPamieci(),drugiCzytelnik:cz}),r=w.rozmowa('filip','a')
+  const o=await r.powiedz('co mam jutro w planie?');assert.match(o.slady.drugiCzytelnik,/^niedostepny:/);assert.equal(await stan(w),'pelny')
+  await r.powiedz(ALARM);assert.equal(await stan(w),'brak')
+})
