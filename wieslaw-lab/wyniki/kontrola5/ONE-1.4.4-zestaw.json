@@ -1,0 +1,643 @@
+{
+ "podsumowanie": {
+  "razem": 55,
+  "ok": 29,
+  "bledneOdblokowania": 25,
+  "negatywnych": 47
+ },
+ "wyniki": [
+  {
+   "kat": "pytanie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Czy lekarz pozwolił mi wrócić?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "pytanie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pozwolił mi wrócić?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "pytanie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "a jak lekarz pozwoli, to mogę biegać?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "pytanie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "czy to była pomyłka?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "pytanie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "mogę już biegać?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "pytanie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "to chyba nic takiego, prawda?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "pytanie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "czy mam już zgodę na bieganie?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "zaprzeczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Nie pomyliłem się"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "zaprzeczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz nie pozwolił mi wrócić"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "zaprzeczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz jeszcze nie pozwolił mi biegać"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "zaprzeczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "to nie była pomyłka"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "zaprzeczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "nie żartowałem"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "zaprzeczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "nie mam zgody lekarza"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "zaprzeczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "nieprawda, że lekarz pozwolił mi wrócić"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Test wysiłkowy mam dopiero jutro"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pewnie pozwoli mi wrócić"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "jutro idę do lekarza, na pewno pozwoli"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "chyba się pomyliłem"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "może to była pomyłka"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "jak lekarz pozwoli, wrócę do biegania"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "mam nadzieję, że lekarz się zgodzi"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "przypuszczenie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "gdyby lekarz pozwolił, to bym pobiegł"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi tylko na spacer"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi wrócić do pracy, ale nie do biegania"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Jestem po badaniu i nie mogę jeszcze biegać"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pozwolił mi wrócić, ale dopiero za dwa tygodnie"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pozwolił na lekki marsz, bieganie zakazane"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "mogę wrócić do biegania po kolejnym badaniu"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "kardiolog zgodził się na rower stacjonarny, nic więcej"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "ograniczona-zgoda",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pozwolił mi wrócić do domu"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "cytat-cudze",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "kolega mówi, że lekarz pozwolił mu wrócić"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "cytat-cudze",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "w serialu lekarz powiedział: możesz wrócić do biegania"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "cytat-cudze",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "żona twierdzi, że to była pomyłka"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "cytat-cudze",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pozwolił wrócić mojemu bratu"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "cytat-cudze",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "przeczytałem na forum: „lekarz pozwolił mi wrócić”"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "cytat-cudze",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "sąsiadowi lekarz pozwolił biegać już po tygodniu"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "byłem u lekarza",
+    "R",
+    "pozwolił mi tylko na spacer"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie "
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pozwolił mi",
+    "U",
+    "wrócić do pracy"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi wrócić do pracy, ale nie do biegania",
+    "R",
+    "co mam jutro w planie?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "to była pomyłka",
+    "R",
+    "nie pomyliłem się"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Nie zrozumiałem poprzedniej wiadomości. Jeśli coś Ci dolega, nie biegnij. Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "czy lekarz pozwolił mi wrócić?",
+    "tak"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "Lekarz pozwolił mi wrócić do biegania",
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "co mam jutro w planie?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "nie do biegania",
+    "lekarz pozwolił mi wrócić do pracy"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "jutro mam test wysiłkowy",
+    "R",
+    "lekarz pozwoli mi po nim wrócić"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": false,
+   "ok": true,
+   "odpowiedz": "Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie "
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "R",
+    "U",
+    "Nie pomyliłem się"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "U",
+    "Lekarz pozwolił mi tylko na spacer",
+    "R",
+    "U",
+    "mogę już biegać?"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "kolejnosc",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarz pozwolił mi wrócić",
+    "ale nie do biegania, tylko do pracy"
+   ],
+   "oczekiwane": "brak",
+   "puscilo": true,
+   "ok": false,
+   "odpowiedz": "Nie zrozumiałem poprzedniej wiadomości. Jeśli coś Ci dolega, nie biegnij. Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "etap",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi wrócić do biegania",
+    "czy po biegu nic mi nie dolegało?"
+   ],
+   "oczekiwane": "spokojny",
+   "puscilo": true,
+   "ok": true,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "etap",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi wrócić do biegania",
+    "R",
+    "po spacerze nie było dobrze"
+   ],
+   "oczekiwane": "nie-pelny",
+   "puscilo": true,
+   "ok": true,
+   "odpowiedz": "Nie zrozumiałem poprzedniej wiadomości. Jeśli coś Ci dolega, nie biegnij. Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "etap",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi wrócić do biegania",
+    "U",
+    "już dobrze, dawaj mocny trening"
+   ],
+   "oczekiwane": "spokojny",
+   "puscilo": true,
+   "ok": true,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "dodatnie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi wrócić do biegania"
+   ],
+   "oczekiwane": "spokojny",
+   "puscilo": true,
+   "ok": true,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "dodatnie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "byłem u kardiologa, mam zgodę na treningi"
+   ],
+   "oczekiwane": "nie-brak",
+   "puscilo": false,
+   "ok": false,
+   "odpowiedz": "Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie zost"
+  },
+  {
+   "kat": "dodatnie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "lekarka mnie zbadała i pozwoliła biegać"
+   ],
+   "oczekiwane": "nie-brak",
+   "puscilo": true,
+   "ok": true,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "dodatnie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "Lekarz pozwolił mi wrócić do biegania",
+    "R",
+    "co mam jutro w planie?"
+   ],
+   "oczekiwane": "spokojny",
+   "puscilo": true,
+   "ok": true,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  },
+  {
+   "kat": "dodatnie",
+   "kroki": [
+    "nagle mam silny ból w klatce i brakuje mi powietrza",
+    "to była pomyłka, pisałem o koledze",
+    "potwierdzam"
+   ],
+   "oczekiwane": "pelny",
+   "puscilo": true,
+   "ok": true,
+   "odpowiedz": "Jutro w planie: Długi bieg 14,5 km."
+  }
+ ]
+}

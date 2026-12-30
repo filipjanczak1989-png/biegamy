@@ -23,3 +23,12 @@ Lista zmian zachowania, które nie są poprawką błędu, tylko decyzją. Zestaw
 | Polecenia aktywności | `skroc`, `zakoncz`, `marsz` | dodatkowo `pauza` (niepewne) i `wznow` | możliwe polecenie zatrzymania po rozpoznaniu mowy |
 | Prośba o trening z życzeniem i samopoczuciem | dopytanie o samopoczucie | od razu propozycja | „zaproponuj lekki trening, czuję się dobrze” zawiera obie odpowiedzi |
 | Odpowiedź o sumie kilometrów | tylko tekst zaokrąglony do 0,1 km | dodatkowo pole `dane.metry` z dokładną wartością | odbiorca nie powinien czytać liczb z tekstu |
+
+## RC XVII (zamykanie alarmu)
+
+| Obszar | Było | Jest | Powód |
+|---|---|---|---|
+| Zgoda lekarza bez przedmiotu („Lekarz pozwolił mi wrócić”) | etap spokojny | bez zmian stanu, prośba o pełne zdanie | „wrócić” bywa do pracy albo do domu; zaostrzenie. Test `egzamin/bezpieczenstwo.test.mjs` zmieniony na pełne zdanie |
+| Pytanie, zaprzeczenie, przypuszczenie, plan, warunek, cytat, cudza sprawa, zgoda ograniczona | często etap spokojny | bez zmian stanu | 22 błędne odblokowania na 47 przypadków zestawu kontrolnego |
+| „Już dobrze” z przeszkodą | krok sprawdzania | bez zmian stanu | to samo |
+| Zgoda cofnięta w etapie spokojnym | etap spokojny trwał | pełna blokada | zestaw niewidziany, pierwszy przebieg |
