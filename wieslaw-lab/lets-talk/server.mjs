@@ -33,6 +33,7 @@ export function serve(app){
      switch(action){
        case 'state':break
        case 'stop':answer=room.stop();break
+       case 'revoke':room.revoke();break
        case 'interrupt':room.cancel();break
        case 'forget':room.forget();answer={text:'Usunięto rozmowę. Ochrona i ustawienia pozostają.',source:'lokalna'};break
        case 'confirm':answer=await room.confirm(id);break

@@ -31,6 +31,7 @@ async function request(action,text,id){
    if(!r)return
    if(action==='forget'||/^usuń rozmow/i.test(text??''))chat.replaceChildren()
    const box=line('Wiesław • '+r.source+(r.intent?' • '+r.intent:''),r.text)
+   if(r.evidence)box.append('\nŹródło: '+r.evidence.source)
    if(r.report)box.append('\n'+JSON.stringify(r.report,null,2))
    if(r.proposal){
      const btn=document.createElement('button');btn.textContent='Zatwierdź przekazanie'
@@ -64,7 +65,7 @@ el('stop').onclick=()=>interrupt('stop')
 el('interrupt').onclick=()=>interrupt()
 el('forget').onclick=()=>{field.value='';interrupt('forget')}
 el('notes').onclick=()=>{silence();request('ask','usuń notatki')}
-consent.onchange=()=>interrupt()
+consent.onchange=()=>interrupt(consent.checked?'interrupt':'revoke')
 voice.onchange=()=>interrupt()
 account.onchange=()=>{
  silence();voice.checked=consent.checked=false;field.value=''
