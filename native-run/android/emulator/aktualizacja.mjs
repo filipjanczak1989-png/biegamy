@@ -79,7 +79,7 @@ try{
   zapisz('plik podsumowania: One go przyjmuje, trasy w nim nie ma',/Podsumowanie zapisane/.test(podsum)&&przyjete&&!/lat|52[.]/.test(JSON.stringify(o)),JSON.stringify(o.trening))
   if(!await znajdz(/^Usuń trening$/,2))przewin();await dotknij(/^Usuń trening$/);await dotknij(/^Tak, usuń$/);await spij(1500);await lista();const w2=await przywroc()
   zapisz('usunięty trening nie wraca z kopii',/nie wróciły: 1/.test(w2)&&/Były już w telefonie: 1/.test(w2),w2.split('\n').filter(x=>/\d/.test(x)).join(' '))
-  const log=adb('logcat','-d');zapisz('w logach aplikacji nie ma współrzędnych, hasła ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|Probne|[0-9a-f]{8}-[0-9a-f]{4}/.test(w))&&!log.includes('FATAL EXCEPTION'))
+  const log=adb('logcat','-d');zapisz('w logach aplikacji nie ma współrzędnych, hasła ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/\d{2}\.\d{3}|Probne|[0-9a-f]{8}-[0-9a-f]{4}/.test(w.replace(/^\d\d-\d\d \d\d:\d\d:\d\d\.\d+ +/,'')))&&!log.includes('FATAL EXCEPTION'))
   kod=l.every(x=>x.ok)?0:1
 }catch(e){
   console.log('PRZERWANE '+e.stack);zdjecie('awaria')

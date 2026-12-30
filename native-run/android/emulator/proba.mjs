@@ -127,7 +127,10 @@ try{
   const karta=spokojnie('run-as',P,'cat','files/sesje/'+drugi.replace('.zapis','.proba'));writeFileSync(join(wyniki,'karta.json'),karta)
   zapisz('głos (informacja: emulator nie ma dźwięku, a często też polskiego głosu)',true,karta)
   const log=sh('logcat','-d');writeFileSync(join(wyniki,'logcat-nativerun.txt'),log.split('\n').filter(w=>/NativeRun|AndroidRuntime/.test(w)).join('\n'))
-  zapisz('w logach aplikacji nie ma współrzędnych ani identyfikatorów',!log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0|lokalny-|[0-9a-f]{8}-[0-9a-f]{4}/.test(w)))
+  // Sama treść wpisu. Z godziną na początku wiersza „03:41:52.123” wyglądało jak szerokość geograficzna.
+  const tresci=log.split('\n').filter(w=>/NativeRun/.test(w)).map(w=>w.replace(/^\d\d-\d\d \d\d:\d\d:\d\d\.\d+ +/,'')),zle=tresci.filter(w=>/\d{2}\.\d{3}|17\.0|lokalny-|[0-9a-f]{8}-[0-9a-f]{4}/.test(w))
+  zapisz('w logach aplikacji nie ma współrzędnych ani identyfikatorów',tresci.length>0&&!zle.length,tresci.length+' wpisów'+(zle.length?': '+zle.slice(0,5).join(' | '):''))
+  if(log.split('\n').some(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0/.test(w)))console.log('GODZINA PODOBNA DO WSPÓŁRZĘDNEJ '+log.split('\n').filter(w=>/NativeRun/.test(w)&&/52\.\d{3}|17\.0/.test(w)).slice(0,3).join(' | '))
   writeFileSync(join(wyniki,'stan.json'),JSON.stringify({stan:s,komunikaty},null,2))
   kod=l.every(x=>x.ok)?0:1
 }catch(e){
