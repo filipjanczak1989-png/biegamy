@@ -1,0 +1,36 @@
+# IV • koszty na 30 dni
+
+[CSV](koszt.csv) i przeliczalny [kalkulator Python](koszt.py). Prognoza zapotrzebowania przed ograniczeniami. Faktycznie wydano 0 USD. W TEST limit AI pozostaje 0. Stawki infrastrukturalne w modelu domyślnie zerowe tylko dla już posiadanej wolnej puli. Przekroczenie zasobów lub limitu bezpłatnego blokuje start, przy 1000 osobach już sam dysk przekracza wolne miejsce M3.
+
+| Osoby | CPU rdzenia / RAM MiB | Dysk / kopie GiB | Transfer GiB | Log MiB | Haiku USD | Czytnik USD | Razem USD bez promocji |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0.051 / 432 | 2.09 / 0.82 | 3.81 | 2.93 | 0.260 | 0.227 | 0.486 |
+| 2 | 0.051 / 432 | 2.15 / 1.37 | 6.45 | 5.86 | 0.519 | 0.454 | 0.973 |
+| 10 | 0.051 / 432 | 2.64 / 5.74 | 27.54 | 29.30 | 2.597 | 2.268 | 4.865 |
+| 50 | 0.105 / 432 | 5.10 / 27.62 | 133.01 | 146.48 | 12.983 | 11.340 | 24.323 |
+| 100 | 0.184 / 1032 | 8.17 / 54.96 | 264.84 | 292.97 | 25.967 | 22.680 | 48.647 |
+| 1000 | 1.84 / 10320 | 63.48 / 547.15 | 2637.89 | 2929.69 | 259.668 | 226.800 | 486.468 |
+
+- Źródło [RC XXIII](https://github.com/filipjanczak1989-png/biegamy/tree/6dda969453583d4c2ee7ee95a03767faffa5f889/laboratorium/wicedyrektor/rc23). Powtórzone 130 tur na wariant. Sekwencja maraton ma 36 tur. Wariant II 33 żądania i 36 945 znaków JSON system + messages. III długa 30 i 170 623, III krótka 31 i 172 300. W tej próbie skrócenie pamięci nie obniżyło kosztu. Domyślnie jedna długa sekwencja na osobę dziennie. 2,2 znaku na token i 60 tokenów odpowiedzi to przybliżenia. Sprawdzić również 3/30 i 1,6/100. Pomiary znaków pochodzą z atrapy. Nie są billingowym usage.
+- [Haiku 5.5](https://platform.claude.com/docs/en/about-claude/pricing) do 100 tys. tokenów, stawka standardowa 0,10 i 0,50 USD za milion wejścia i wyjścia, bez cache. [Drugi czytnik](https://github.com/filipjanczak1989-png/biegamy/blob/5a907db40aaf6aa55e4ce9df214033a46cc40292/wieslaw-lab/dokumenty/DRUGI-CZYTELNIK.md) osobno, konserwatywnie 36 odczytów × 0,00021 USD na sekwencję według prognozy autora. To rezerwa planistyczna. Bez dodatkowych zamknięć sesji, głosu, podatków, narzędzi i ponowień. Kurs 4 PLN/USD wyłącznie przykładowy.
+- [POMIAR.json 1.4.5](https://github.com/filipjanczak1989-png/biegamy/blob/9ed3b0cbcf952614b4c6026b0c611b89d56666ab/one/hosting/POMIAR.json) na Xeon, 60 s, 300 biegów na osobę. Do 10 użyto obwiedni pomiaru dla 20 jednoczesnych osób, dla 50 większej z RAM dla 20 i 50, dla 100 rzeczywistej wartości testu, dla 1000 liniowo ×10. To szacunki aplikacji bez narzutu pozostałych usług, bez gwarancji na ARM. Nie oznaczają kwalifikacji obciążeniowej.
+- Parametry planistyczne danych 10 MiB stałe + 20 MiB na osobę. Dysk 2 GiB na wydania + 3 zestawy danych (bieżący, roboczy i kopia lokalna) + logi 100 KiB/os./dzień. Dopasować mnożnik do faktycznej retencji lokalnej, doliczyć APK i bufor przed GO. Zewnętrznie 28 pełnych kopii co 6 h. Ruch 10 MiB/os./dzień + 120 pełnych wysyłek bez kompresji. Ponowne wysyłki, archiwa dodatkowe i pobrania APK zwiększają transfer. Kolumna logów to wolumen generowany, journald ograniczony do 32 MiB i rotowany. Stawki USD za rdzeń lub GiB w okresie, transfer i ingest za GiB. Przy częściowej puli stosować ceny efektywne do części płatnej.
+- Kredyt domyślnie 0. Po potwierdzeniu salda, kwalifikacji obu torów i daty w Console podać wyłącznie dostępną część. Model rozkłada ruch równo i odejmuje raz minimum salda i kosztu kwalifikowanych dni przed granicą. Bez odnowienia, automatycznego doładowania i przenoszenia kredytu między scenariuszami. Po wygaśnięciu pełna cena przy zatwierdzonym budżecie płatnym albo 0 USD przy wyłączonym API. Przykład hipotetyczny poniżej.
+
+```bash
+python3 -IB koszt.py --help
+python3 -IB koszt.py --wariant krotka --czytnik 0
+python3 -IB koszt.py --od 2027-01-01 --do 2027-01-11 --kredytUSD 1 --kurs 4
+python3 -IB koszt.py --znaki 1.6 --wyjscie 100
+```
+
+# V • Wiesław
+
+**BLOCK zewnętrznego AI.** `bash rc23.sh /ścieżka/do/repo` w izolacji, z obiektami Git i Node 24.22.3. Reprodukcja 5/5 sum i 8 ścieżek HTTP. W badanym 5a907db4 XXIII-01 ujawnia lokalny wpis po „zapamiętaj” w command i laterContext. XXIII-02 przekazuje plan przez poprzednią odpowiedź w sportOff i sportRevoked. Kontrole plain i noContext ujemne, positive i sportOn dodatnie. Symulator bez sieci zewnętrznej. Przed odbiorem oba błędy muszą zniknąć na zintegrowanym SHA, łącznie z ponownym otwarciem bazy.
+
+1. One uwierzytelnia sesję. Brama wiąże organizację, konto, rolę, cel i pokój z serwerem. Osobne domyślnie wyłączone zgody na model, trwały zapis, przekazywanie pamięci, sport, drugi czytnik. Zapis lokalny bez zgody na model otrzymuje nieusuwalną przy edycji etykietę local. Tylko jawne share konkretnej wersji pozwala udostępnić dany wpis. Odpowiedź asystenta, korekta, skrót, przywrócenie i historia dziedziczą sumę ograniczeń wszystkich źródeł. Nieznane pochodzenie blokuje fragment. Filtrować cały payload obu torów, także instrukcję, narzędzia i cache. Żadnej pamięci współdzielonej między kontami.
+2. Przed kolejką zapisać rewizję sesji, uprawnień, treści i zgodę. Ponownie sprawdzić po oczekiwaniu, przed transportem, zapisem i mową. Cofnięcie, zapomnienie, wylogowanie lub STOP zwiększa rewizję, kasuje oczekujące zadania na wszystkich urządzeniach, przerywa strumień i głos. Spóźniona odpowiedź nie wraca. Usunięcia obejmują historię, fakty, streszczenia, wektory, cache i rejestr dla kopii. Nie da się wycofać wysłanych już bajtów. Przy ryzyku zachować lokalną ścieżkę pomocy. Brak oceny nie sygnalizuje bezpieczeństwa.
+3. Jeden koordynator i trwała księga bez treści. Atomowo rezerwować w nano-USD osobno na każdy tor według pewnej górnej granicy tokenów. Bez takiej granicy odmowa. Sprawdzić globalny i osobisty limit dnia i miesiąca, limity wywołań, obie rezerwacje i bieżące saldo. Przed wysyłką held → released po anulowaniu. Po przekazaniu sent → settled dokładnie raz z usage albo unknown z zachowaniem całej rezerwy do uzgodnienia z dostawcą. Restart zwalnia wyłącznie pewne niewysłane. Porównywać sumy z Console. Alarm i STOP przy anomalii. Raportować tylko tokeny wejścia, wyjścia, zapisu/odczytu cache, tor, koszt, rezerwy i liczbę odmów. Bez promptów i identyfikatorów w panelu.
+4. Izolowany adapter z [zasadami sekretów](../etap-IV/AI.md) i kluczem wyłącznie w zaszyfrowanym credential systemd. Weryfikować politykę, datę, saldo i STOP przed każdą wysyłką. Brak potwierdzenia, błąd rozliczenia, wyczerpanie środków lub awaryjny wyłącznik zamykają obydwa tory i zewnętrzny transport. Po restarcie domyślnie OFF. Rdzeń One działa bez klucza. Zachować lokalne plany, zgłoszenia bólu, wiadomości i reguły bezpieczeństwa z czytelnym statusem braku analizy AI. Bez kolejki do późniejszego wysłania, bez zmiany modelu.
+
+**Co sprawdzono.** `wieslaw.py` to osobny model polityki, 4 testy syntetyczne. Sprawdza dziedziczenie zakazów, cudze konto, przeliczenie usage, podwójne rozliczenie, oba limity, wyczerpanie i STOP w trakcie komunikacji. Testy etapu V uzupełniają anulowanie w kolejce, restart i późny alarm. To nie jest poprawka demonstratora ani zintegrowany backend. Trwałe przechowywanie zgód, synchronizacja wielu procesów, odwołanie na drugim urządzeniu, taryfa rzeczywistego usage i sieć dostawcy wymagają oddzielnego odbioru.

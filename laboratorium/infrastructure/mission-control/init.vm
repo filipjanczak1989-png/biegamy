@@ -1,0 +1,40 @@
+#!/bin/sh
+[ "$$" = 1 ] || exit 1
+export PATH=/bin
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+grep -qw mc_lab=1 /proc/cmdline || exit 1
+trap 'poweroff -f' EXIT
+set -ex
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mount -t tmpfs -o size=2m,nr_inodes=256 tmpfs /data
+mount -t tmpfs -o size=64k tmpfs /logs
+mount -t cgroup2 none /cg
+echo '+cpu +memory +pids' >/cg/cgroup.subtree_control
+mkdir /cg/test
+cd /cg/test
+echo '25000 100000' >cpu.max
+echo 16777216 >memory.max
+echo 4 >pids.max
+echo 0 >memory.swap.max
+echo 'chronione' >/sentinel
+chmod 700 /sentinel
+set +x
+/bin/sh -c 'echo $$ >cgroup.procs; exec /probe cpu'
+cat cpu.stat
+grep -Eq '^nr_throttled [1-9]' cpu.stat
+echo PASS CPU
+/bin/sh -c 'echo $$ >cgroup.procs; exec /probe ram' && exit 1
+cat memory.events
+grep -Eq '^oom_kill [1-9]' memory.events
+echo PASS RAM
+/bin/sh -c 'echo $$ >cgroup.procs; exec /probe pids'
+cat pids.events
+grep -Eq '^max [1-9]' pids.events
+echo PASS PIDS
+chmod 755 /
+chmod 777 /logs /data
+/bin/sh -c 'echo $$ >cgroup.procs; exec /probe fault'
+test "$(cat /sentinel)" = chronione
+echo PASS VM COMPLETE
