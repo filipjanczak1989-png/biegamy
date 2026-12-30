@@ -1,0 +1,12 @@
+✔ HTTPS wymaga dokładnego zatwierdzonego origin, bez ramek (1.129629ms)
+✔ Wyłącznie lokalny tryb i ponowne odpytanie po instalacji (1.576344ms)
+✔ Rozróżniamy przyczyny odmowy i błędy wejścia (0.166862ms)
+✔ Cisza wymaga sygnału i tekstu, przerwa zegara nie kończy tury (0.305883ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.859317

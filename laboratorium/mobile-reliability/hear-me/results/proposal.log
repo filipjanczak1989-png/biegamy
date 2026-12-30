@@ -1,0 +1,13 @@
+✔ ACK wymaga bijekcji (1.538808ms)
+✔ HTTP 200 nie zastępuje licznika (0.831157ms)
+✔ dwie etykiety, bez fikcyjnej godziny (0.795033ms)
+✔ FIT brak LAP = false (79.239831ms)
+✔ FIT brak LAP = true (58.162494ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.628534

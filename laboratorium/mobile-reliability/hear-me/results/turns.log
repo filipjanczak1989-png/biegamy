@@ -1,0 +1,6 @@
+0 awarie i anulowanie 10/10, utrata onend OK
+http://127.0.0.1:8137 {"wyslano": 40, "unikalne": 40, "odczyty": 40, "echo": 0, "otwarte": 0, "starty": 40}
+1 awarie i anulowanie 10/10, utrata onend OK
+http://localhost:8238 {"wyslano": 40, "unikalne": 40, "odczyty": 40, "echo": 0, "otwarte": 0, "starty": 40}
+2 awarie i anulowanie 10/10, utrata onend OK
+https://telefon.test:8443 {"wyslano": 40, "unikalne": 40, "odczyty": 40, "echo": 0, "otwarte": 0, "starty": 40}
