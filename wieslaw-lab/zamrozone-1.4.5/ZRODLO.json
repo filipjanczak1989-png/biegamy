@@ -1,0 +1,11 @@
+{
+ "wydanie": "One 1.4.5 (kandydat zamrożony)",
+ "commit": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+ "zasada": "Kopie bajt w bajt, tylko do odczytu. Nie edytować. Zmiana wydania = nowy katalog i nowy wykaz.",
+ "pliki": {
+  "one/czeslaw/straz.mjs": "4abd97566a27fd0ff76db821b4c7dd56f67a6a76",
+  "one/czeslaw/bezpieczenstwo.mjs": "508af5485478a45cbd90edd4c293d01d38d332b7",
+  "one/czeslaw/lokalne.mjs": "e2b202d12f1e6c1864f3e128a485187a4a6f56f3",
+  "one/sport-science/jednostki.mjs": "30583713d4d946738917df006a568f0ff9e0fe0a"
+ }
+}

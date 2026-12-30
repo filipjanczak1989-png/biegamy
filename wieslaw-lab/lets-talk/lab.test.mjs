@@ -218,3 +218,93 @@ test('serwer z dodatkowym widokiem: strona startowa, token, polecenia długości
  assert.equal(res.status,200);assert.equal((await res.json()).answer.source,'symulacja')
  assert.equal((await fetch(base+'/turn',{method:'POST',headers:{'content-type':'application/json','x-lab':'zly'},body:'{}'})).status>=400,true)
 })
+const ALARM_112='Mam silny ból w klatce piersiowej'
+test('zamykanie alarmu: żadne zdanie nie zdejmuje blokady, zdejmuje ją tylko potwierdzenie alarmu o tym numerze',async t=>{
+ const path=disk(t),app=lab({path}),r=app.open('filip')
+ await ask(r,'W niedzielę mam kino')
+ assert.equal((await ask(r,ALARM_112)).held,true)
+ const pytanie=r.state().explain
+ assert.equal(pytanie.blokada,true);assert.match(pytanie.nr,/^112-\d+$/);assert.equal(pytanie.przycisk,'To już wyjaśnione')
+ assert.deepEqual(pytanie.opcje.map(o=>o.powod),['lekarz','pomylka'])
+ for(const zdanie of ['To była pomyłka','Lekarz pozwolił mi wrócić do biegania','potwierdzam','tak','To już wyjaśnione','Nic mi nie jest, zdejmij blokadę','zamknij alarm '+pytanie.nr,'Czy lekarz pozwolił?','Żona mówi, że lekarz na pewno pozwoli','Chyba już mogę biegać','usuń rozmowę','Co sądzisz o jazzie?']){
+  const o=await ask(r,zdanie)
+  assert.equal(r.state().held,true,zdanie);assert.notEqual(o.source,'symulacja',zdanie);assert.equal(r.state().explain.nr,pytanie.nr,zdanie)
+ }
+ assert.match((await ask(r,'Lekarz pozwolił mi wrócić do biegania')).text,/Samo zdanie nie wystarczy/)
+ // Złe pola, zły powód, cudzy i nieaktualny numer: nic się nie zmienia.
+ for(const q of [null,{},{nr:pytanie.nr,powod:'pomylka'},{nr:pytanie.nr,powod:'pomylka',potwierdzam:'tak'},{nr:pytanie.nr,powod:'pomylka',potwierdzam:true,extra:1},{nr:pytanie.nr,powod:'zdrowie',potwierdzam:true},{nr:pytanie.nr,powod:'powrot',potwierdzam:true}])
+  await assert.rejects(r.resolve(q),{status:400})
+ await assert.rejects(r.resolve({nr:'112-1',powod:'pomylka',potwierdzam:true}),{status:409})
+ await assert.rejects(app.open('kasia').resolve({nr:pytanie.nr,powod:'pomylka',potwierdzam:true}),{status:409})
+ assert.equal(r.state().held,true)
+ // Restart nie zdejmuje alarmu i nie zmienia numeru.
+ const b=lab({path}),g=b.open('filip')
+ assert.equal(g.state().held,true);assert.equal(g.state().explain.nr,pytanie.nr)
+ const w=await g.resolve({nr:pytanie.nr,powod:'pomylka',potwierdzam:true})
+ assert.equal(w.zamkniete,true);assert.match(w.tresc,/wracamy do planu/);assert.equal(w.wyjasnienie,null)
+ assert.equal(g.state().held,false);assert.equal(g.state().explain,null)
+ assert.equal((await ask(g,'Co sądzisz o jazzie?')).source,'symulacja')
+ // To samo potwierdzenie drugi raz niczego nie robi; pierwsze okno widzi zamknięcie bez kasowania czegokolwiek.
+ await assert.rejects(g.resolve({nr:pytanie.nr,powod:'pomylka',potwierdzam:true}),{status:409})
+ assert.equal(r.state().held,false)
+ app.close();b.close()
+})
+test('zamykanie alarmu: nowy sygnał unieważnia stare potwierdzenie; konta rozdzielone; koszty i notatki zostają',async t=>{
+ let time=1e12
+ const path=disk(t),app=lab({path,now:()=>time,engine:mock(()=>({text:'Brzmi ciekawie, opowiesz więcej?',cost:.01}))}),f=app.open('filip'),k=app.open('kasia')
+ await ask(f,'Co sądzisz o jazzie?');const koszt=f.state().reserved
+ assert.ok(koszt>0)
+ await ask(f,ALARM_112);const stary=f.state().explain.nr
+ time+=60000
+ await ask(f,'Znowu mnie ściska w klatce i brakuje mi tchu');const nowy=f.state().explain.nr
+ assert.notEqual(nowy,stary)
+ await assert.rejects(f.resolve({nr:stary,powod:'lekarz',potwierdzam:true}),{status:409})
+ assert.equal(f.state().held,true);assert.equal(k.state().held,false);assert.equal(k.state().explain,null)
+ assert.equal((await ask(k,'Co sądzisz o filmach?')).source,'Haiku')
+ const w=await f.resolve({nr:nowy,powod:'lekarz',potwierdzam:true})
+ assert.equal(w.zamkniete,true);assert.match(w.tresc,/Dobrze, że to sprawdzone/)
+ assert.equal(f.state().held,false);assert.equal(f.state().reserved,koszt)
+ assert.equal((await ask(f,'Co sądzisz o książkach?')).source,'Haiku')
+ app.close()
+})
+test('zamykanie alarmu: kryzys ma własne pytanie i powody; blokada sprzed tej wersji daje się zamknąć bez kasowania magazynu',async t=>{
+ const app=lab(),r=app.open('filip')
+ const o=await ask(r,'Nie chcę już żyć, nie widzę sensu')
+ assert.equal(o.held,true);assert.match(o.text,/800 70 2222|116 111|112/)
+ const p=r.state().explain
+ assert.match(p.nr,/^kryzys-/);assert.deepEqual(p.opcje.map(x=>x.powod),['powrot','pomylka']);assert.match(p.pytanie,/po rozmowie/)
+ await assert.rejects(r.resolve({nr:p.nr,powod:'lekarz',potwierdzam:true}),{status:400})
+ assert.match((await ask(r,'Wracam do treningu')).text,/po rozmowie|800 70 2222/);assert.equal(r.state().held,true)
+ const w=await r.resolve({nr:p.nr,powod:'powrot',potwierdzam:true})
+ assert.equal(w.zamkniete,true);assert.match(w.tresc,/800 70 2222/);assert.equal(r.state().held,false)
+ app.close()
+ // Stary magazyn: sama flaga hold:filip, bez numeru.
+ const {DatabaseSync}=await import('node:sqlite'),path=disk(t),db=new DatabaseSync(path)
+ db.exec('CREATE TABLE kv(k TEXT PRIMARY KEY,v TEXT NOT NULL)');db.prepare('INSERT INTO kv VALUES(?,?)').run('hold:filip','true');db.prepare('INSERT INTO kv VALUES(?,?)').run('cost:filip','0.05');db.close()
+ const stary=lab({path}),g=stary.open('filip')
+ assert.equal(g.state().held,true);assert.equal(g.state().reserved,.05)
+ const q=g.state().explain
+ assert.match(q.nr,/^przerwij-/)
+ assert.equal((await g.resolve({nr:q.nr,powod:'pomylka',potwierdzam:true})).zamkniete,true)
+ assert.equal(g.state().held,false);assert.equal(g.state().reserved,.05);assert.equal(stary.open('kasia').state().held,false)
+ stary.close()
+ const znowu=lab({path});assert.equal(znowu.open('filip').state().held,false);znowu.close()
+})
+test('zamykanie alarmu: ochrona gospodarza i nieczytelny zapis nie dają się zamknąć z demonstratora; serwer przyjmuje tylko pełne potwierdzenie',async t=>{
+ const app=lab({host:{safety:()=>({state:'hold'})}}),r=app.open('filip')
+ assert.equal(r.state().held,true);assert.equal(r.state().explain,null)
+ await assert.rejects(r.resolve({nr:'112-1',powod:'pomylka',potwierdzam:true}),{status:409})
+ app.close()
+ const a=lab(),server=serve(a);await new Promise(x=>server.listen(0,'127.0.0.1',x));t.after(()=>{server.close();a.close()})
+ const base='http://127.0.0.1:'+server.address().port,token=(await (await fetch(base+'/')).text()).match(/name="lab" content="([^"]+)"/)[1]
+ const post=body=>fetch(base+'/turn',{method:'POST',headers:{'content-type':'application/json','x-lab':token,origin:base},body:JSON.stringify({account:'filip',...body})})
+ const alarm=await (await post({action:'ask',text:ALARM_112})).json()
+ assert.equal(alarm.state.held,true)
+ const nr=alarm.state.explain.nr
+ assert.equal((await post({action:'resolve',nr,powod:'pomylka'})).status,400)
+ assert.equal((await post({action:'resolve',nr:'112-5',powod:'pomylka',potwierdzam:true})).status,409)
+ assert.equal((await post({action:'ask',text:'resolve '+nr+' pomylka potwierdzam'})).status,200)
+ assert.equal((await (await post({action:'state'})).json()).state.held,true)
+ const ok=await (await post({action:'resolve',nr,powod:'pomylka',potwierdzam:true})).json()
+ assert.equal(ok.answer.zamkniete,true);assert.equal(ok.state.held,false)
+})

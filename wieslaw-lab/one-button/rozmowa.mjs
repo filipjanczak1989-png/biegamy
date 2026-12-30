@@ -11,13 +11,13 @@ const POWODY={
   'pakiet-do-pobrania':'Chrome nie ma jeszcze pakietu mowy polskiej. Zainstaluj go w ustawieniach głosu albo napisz.','pakiet-pobierany':'Chrome pobiera pakiet mowy polskiej. Spróbuj za chwilę albo napisz.',
   pakiet:'Ten Chrome nie rozpoznaje polskiej mowy lokalnie. Możesz pisać.','brak-rozpoznawania':'Ta przeglądarka nie ma lokalnego rozpoznawania mowy. Możesz pisać.',
   bezczynnosc:'Długo było cicho, więc wyłączyłem mikrofon. Kliknij, żeby rozmawiać dalej.',halas:'Słabo Cię słyszę. Spróbuj w cichszym miejscu albo napisz.',
-  ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112.',stop:'STOP. Rozmowa wstrzymana.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
+  ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
   'limit-sesji':'Sesja trwała długo, więc ją zakończyłem. Mikrofon wyłączony.','zmiana-konta':'Zmieniono konto. Mikrofon wyłączony.','karta-ukryta':'Karta była w tle. Mikrofon wyłączony.'
 }
 async function serwer(action,dane={}){
   const kto=konto.value,e=epoka
   const res=await fetch('/turn',{method:'POST',headers:{'content-type':'application/json','x-lab':meta('lab')},body:JSON.stringify({account:kto,action,consent:zgoda.checked,offline:!navigator.onLine,...dane})})
-  if(!res.ok)throw Error('serwer')
+  if(!res.ok)throw Object.assign(Error('serwer'),{status:res.status})
   const {answer,state}=await res.json()
   if(e!==epoka||kto!==konto.value)return {stale:true}
   pokazStanSerwera(state)
@@ -25,9 +25,38 @@ async function serwer(action,dane={}){
 }
 function pokazStanSerwera(s){
   document.body.dataset.ochrona=s.held?'tak':'nie'
+  pokazWyjasnienie(s)
   el('tryb').textContent='Tryb: '+s.mode+' • '+(s.held?'aktywna ochrona':zgoda.checked?'model dozwolony':'tylko lokalnie')
   el('koszt').textContent='Koszt tej rozmowy '+s.spent.toFixed(6)+' USD • konto z rezerwami '+s.reserved.toFixed(6)+' USD'
 }
+// Zamknięcie alarmu: tylko z ekranu, dwoma świadomymi kliknięciami, pełnym zdaniem i dla alarmu o tym numerze. Głos i tekst rozmowy tu nie sięgają.
+let alarmNr=null
+function pokazWyjasnienie(s){
+  const w=s.explain,pudlo=el('wyjasnij')
+  pudlo.hidden=!w
+  if(!w){alarmNr=null;el('potwierdzenie').hidden=true;if(s.held)el('podpowiedz').textContent='Ochrona jest aktywna i nie da się jej teraz sprawdzić. Trening czeka. W razie zagrożenia dzwoń pod 112.';return}
+  if(w.nr===alarmNr)return
+  alarmNr=w.nr
+  el('wyjasnione').textContent=w.przycisk;el('potwierdzenie').hidden=true;el('pytanieAlarmu').textContent=w.pytanie
+  el('opcje').replaceChildren(...w.opcje.map(o=>{
+    const b=document.createElement('button');b.type='button';b.textContent=o.tekst
+    b.onclick=async()=>{
+      for(const x of el('opcje').children)x.disabled=true
+      try{
+        const odp=await serwer('resolve',{nr:w.nr,powod:o.powod,potwierdzam:true})
+        if(odp.tresc)wpis({kto:'wieslaw',tekst:odp.tresc,zrodlo:'lokalna'})
+        if(odp.zamkniete)el('podpowiedz').textContent='Sprawa zamknięta. Kliknij, żeby wrócić do rozmowy.'
+      }catch(e){
+        el('podpowiedz').textContent=e.status===409?'W międzyczasie coś się zmieniło. Przeczytaj pytanie jeszcze raz.':'Nie udało się tego zapisać. Trening dalej czeka.'
+        alarmNr=null;serwer('state').catch(()=>{})
+      }
+      for(const x of el('opcje').children)x.disabled=false
+    }
+    return b
+  }))
+}
+el('wyjasnione').onclick=()=>{s.zakoncz('uzytkownik');el('potwierdzenie').hidden=!el('potwierdzenie').hidden}
+el('nieteraz').onclick=()=>{el('potwierdzenie').hidden=true}
 function wpis(z){
   const a=document.createElement('article'),m=document.createElement('small')
   a.className=z.kto==='ty'?'ty':'on';m.textContent=z.kto==='ty'?'Ty'+(z.niepewny?' • niepewny zapis':''):'Wiesław'+(z.zrodlo?' • '+z.zrodlo:'')

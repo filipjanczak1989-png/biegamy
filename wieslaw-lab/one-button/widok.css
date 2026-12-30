@@ -17,6 +17,9 @@ button,summary,select{cursor:pointer}button:focus-visible,summary:focus-visible,
 .glowny:hover{background:var(--akcent2)}
 body:not([data-stan=gotowy]):not([data-stan=zakonczona]):not([data-stan=wstrzymana]) .glowny{background:#2a333d;color:var(--tekst);border:2px solid var(--akcent);box-shadow:none}
 .cichy{background:none;color:var(--cichy)}
+.wyjasnij{width:min(100%,460px);display:flex;flex-direction:column;gap:8px}.wyjasnij>button{border-color:var(--akcent2);font-weight:700}
+#potwierdzenie{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--linia);border-radius:14px;padding:12px;background:#10161c}
+#potwierdzenie p{margin:0;font-weight:600}#opcje{display:flex;flex-direction:column;gap:8px}#opcje button{text-align:left;border-color:var(--akcent2)}
 .zgoda{font-size:.85rem;color:var(--cichy);max-width:460px;text-align:left;display:flex;gap:8px;align-items:flex-start}.zgoda input{margin-top:.3rem;accent-color:var(--akcent)}
 .podpowiedz{margin:0;color:var(--cichy);font-size:.92rem;min-height:1.4rem}
 .ostatnie{background:var(--panel);border:1px solid var(--linia);border-radius:18px;padding:14px 18px}

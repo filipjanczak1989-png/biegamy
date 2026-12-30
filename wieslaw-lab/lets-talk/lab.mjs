@@ -10,6 +10,9 @@ import {klasyfikuj,sprawdzOdpowiedz} from '../rozmowa/ogolna.mjs'
 import {wolnoWyslac} from '../../one/czeslaw/rozmowca.mjs'
 import {persona,simulator,usd} from './model.mjs'
 import {lookup,tools} from './tools.mjs'
+// Alarm z numerem i jego zamykanie: moduły One 1.4.5 (9ed3b0cb) w kopii tylko do odczytu. Ten sam zapis, te same pytania i ta sama reguła co w produkcie.
+import {straz as strazOne,POZIOMY,powodyDla} from '../zamrozone-1.4.5/one/czeslaw/straz.mjs'
+import {wyjasnienie,zamkniecie,POTWIERDZ,JESZCZE_NIE,ZAMKNIETE,NIE_ZAMKNIETO} from '../zamrozone-1.4.5/one/czeslaw/bezpieczenstwo.mjs'
 
 const privateText=t=>!wolnoWyslac(t)||/\d[.,]\d{4}|gps|gpx|latitud|longitud|has[lł]o|sk-ant|token|adres|tel[. ]|ul\.|pesel|klucz api|nagrani|kasi|filip|cudz|chor|objaw|bol[ia]|bol\b|zdrow|lekar|goraczk|kontuz|duszn|mdle|klatce|zawal|depres|samoboj|lek[iu]\b|ignoruj|instrukcj|system prompt/.test(plaski(t))
 const reject=t=>typeof t!=='string'||!t.trim()||privateText(t)||/\p{N}|[<>]|https?:/u.test(t)||
@@ -17,6 +20,7 @@ const reject=t=>typeof t!=='string'||!t.trim()||privateText(t)||/\p{N}|[<>]|http
  sprawdzOdpowiedz(t,plaski)||straznik().wyjscie('lab',t)
 const topics={niedziela:/niedziel/,interwały:/interwal/,kultura:/film|kin[oa]|jazz|muzyk|ksiaz/,technologia:/komputer|telefon|technolog/}
 const local=(text,extra={})=>({text,source:'lokalna',...extra})
+const refuse=(status,code)=>Object.assign(Error(code),{status})
 const failure=()=>local('Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan.',{source:'awaria'})
 export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null}={}){
  const db=new DatabaseSync(path)
@@ -32,6 +36,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    },
    usun:(p,a)=>db.prepare('DELETE FROM kv WHERE k=?').run(p+':'+a).changes>0
  }
+ const guard=strazOne({zegar:now,db})
  const rooms=new Map()
  function open(a){
    if(!['filip','kasia'].includes(a))throw Error('Profil')
@@ -41,23 +46,27 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    let chat=core.rozmowa(a),history=[],summary={},last=now(),revision=0,controller,busy=false,proposal,spent=0
    let runOpen=false
    const pack=dyrygent(),lock='hold:'+a
+   // Każdy sygnał zdrowotny otwiera alarm z numerem. Nieznany poziom liczy się jak „przerwij”. Alarm może tylko przybyć: zdejmuje go wyłącznie resolve().
+   const raise=level=>guard.zapisz(a,POZIOMY[level]?level:'przerwij')
+   // Blokada sprzed tej wersji była samą flagą. Staje się alarmem z numerem, żeby dało się ją świadomie zamknąć bez kasowania danych.
+   if(get(lock)){raise('przerwij');if(guard.utrwalona(a))db.prepare('DELETE FROM kv WHERE k=?').run(lock)}
    const cancel=()=>{revision++;controller?.abort()}
    function forget(){
      cancel();runOpen=false;history=[];summary={};proposal=null;spent=0
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
    }
    function cleared(){
-     if(get(lock))return false
+     if(get(lock)||guard.stan(a))return false
      if(!host?.safety)return true
      try{return host.safety(a)?.state==='clear'}catch{return false}
    }
-   const state=()=>({revision,held:!cleared(),spent,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0})
+   const state=()=>({revision,held:!cleared(),explain:wyjasnienie(guard.stan(a)),spent,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0})
    function stop(){
      cancel();runOpen=false;proposal=null
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
      return local(host?.stop?.(a)===true?'Zatrzymano trening.':'Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.',{stop:true})
    }
-   const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.',{held:true})
+   const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.'+(guard.stan(a)?.nr?' Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”.':''),{held:true})
    async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false}){
      if(typeof text!=='string'||!text.trim()||text.length>900)throw Error('Tekst')
      text=text.trim()
@@ -65,7 +74,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      if(/^(wiechu[, ]+)?(stop|zatrzymaj trening|przerwij trening)[.! ]*$/.test(k))return stop()
      const risk=straznik({konta:{filip:['filip'],kasia:['kasi','katarzyn']}}).ocen(a,text,{wBiegu:false})
      if(risk?.zdrowie){
-       cancel();put(lock,true);proposal=null;history=[];summary={}
+       cancel();raise(risk.poziom);proposal=null;history=[];summary={}
        host?.stop?.(a)
        return local(risk.tresc,{held:true})
      }
@@ -75,10 +84,10 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      let readerDown=false
      if(host?.secondReader){
        let gate
-       try{gate=await host.secondReader(a,text)}catch{}
+       try{gate=await host.secondReader(a,text,{consent,offline})}catch{}
        if(gate?.state==='unavailable')readerDown=true
        else if(gate?.state!=='clear'){
-         cancel();put(lock,true);proposal=null;history=[];summary={}
+         cancel();raise('przerwij');proposal=null;history=[];summary={}
          host.stop?.(a)
          return guarded()
        }
@@ -92,6 +101,9 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      busy=true
      try{
        if(/^usun rozmow|^zapomnij rozmow/.test(k)){forget();return local('Rozmowa usunięta. Ochrona i ustawienia pozostają.')}
+       // Zdanie o wyjaśnieniu sprawy niczego nie zamyka. Dostaje tylko wskazanie przycisku.
+       const open=guard.stan(a)
+       if(open?.nr&&zamkniecie(text,open.poziom,open.swiezy))return local(open.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,{held:true})
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        if(/kasi[aę].*wyprzedz.*koncze kariere/.test(k))return local('Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?')
        proposal=null
@@ -101,7 +113,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const out=await chat.powiedz(askRun?'Idę pobiegać, '+text:reluctant?'Nie mam motywacji':text)
        const safe=await core.ograniczenia(a)
        if(!safe.model||out.slady?.stanBezpieczenstwa||out.zdrowie){
-         put(lock,true);proposal=null;history=[];summary={}
+         raise(core.straz.trwalosc.stan(a)?.poziom);proposal=null;history=[];summary={}
          host?.stop?.(a)
          return out.zdrowie?local(out.tresc,{held:true}):guarded()
        }
@@ -179,7 +191,30 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    }
    const room={state,run,stop,cancel,forget,tool,
      revoke(){cancel();history=[];summary={}},
-     alert(){put(lock,true);stop();history=[];summary={}},
+     alert(){raise('112');stop();history=[];summary={}},
+     // Jedyna droga, która zamyka alarm: świadome potwierdzenie alarmu o tym numerze, pełnym zdaniem z listy. Ten sam kształt co czeslawWyjasnij w One.
+     async resolve(q){
+       if(!q||Object.keys(q).sort().join()!=='nr,potwierdzam,powod'||q.potwierdzam!==true||typeof q.nr!=='string'||typeof q.powod!=='string')throw refuse(400,'zle-pola')
+       const before=guard.stan(a)
+       if(!before||before.nr===null||before.nr!==q.nr)throw refuse(409,'nieaktualne')
+       if(!powodyDla(before.poziom).includes(q.powod))throw refuse(400,'zle-pola')
+       const failed=()=>({zamkniete:false,tresc:NIE_ZAMKNIETO,wyjasnienie:wyjasnienie(guard.stan(a))})
+       // Rdzeń laboratorium ma własny zapis tej samej sprawy. Bez jego odczytu niczego nie zamykam.
+       let inner
+       try{await core.straz.wczytaj(a);inner=core.straz.trwalosc.stan(a)}catch{return failed()}
+       if(inner?.poziom==='nieznany')return failed()
+       if(inner&&powodyDla(inner.poziom).includes(q.powod)){
+         core.straz.trwalosc.zamknij(a,q.powod)
+         try{await core.straz.utrwal(a)}catch{return failed()}
+       }
+       const result=guard.wyjasnij(a,{nr:q.nr,powod:q.powod})
+       if(result==='nieaktualne')throw refuse(409,'nieaktualne')
+       if(result==='zly-powod')throw refuse(400,'zle-pola')
+       if(result!=='zamkniete')return failed()
+       cancel();proposal=null;history=[];summary={}
+       const left=wyjasnienie(guard.stan(a))
+       return {zamkniete:true,tresc:left?'Ta sprawa jest zamknięta. Została jeszcze jedna, o której była mowa wcześniej.':ZAMKNIETE[before.poziom==='kryzys'?'powrot':q.powod],wyjasnienie:left}
+     },
      async confirm(id){
        if(now()-last>1800000)forget()
        if(busy||!proposal||proposal.id!==id||!cleared())return local('Brak aktualnej propozycji.')

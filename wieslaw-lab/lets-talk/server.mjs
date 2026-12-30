@@ -29,7 +29,7 @@ export function serve(app,{extra=new Map(),index='/index.html'}={}){
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
-     const {account,action,text,consent,voice,offline,id,detail,brief}=JSON.parse(raw)
+     const {account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam}=JSON.parse(raw)
      const room=app.open(account)
      let answer
      switch(action){
@@ -39,12 +39,14 @@ export function serve(app,{extra=new Map(),index='/index.html'}={}){
        case 'interrupt':room.cancel();break
        case 'forget':room.forget();answer={text:'Usunięto rozmowę. Ochrona i ustawienia pozostają.',source:'lokalna'};break
        case 'confirm':answer=await room.confirm(id);break
+       // Zamknięcie alarmu: tylko z przycisku, z numerem alarmu i pełnym potwierdzeniem. Tekst rozmowy tu nie trafia.
+       case 'resolve':answer=await room.resolve({nr,powod,potwierdzam});break
        case 'ask':answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true});break
        default:throw Error()
      }
      res.setHeader('content-type','application/json')
      res.end(JSON.stringify({answer,state:room.state()}))
-   }catch{res.writeHead(400);res.end('{}')}
+   }catch(e){res.writeHead(e?.status===409?409:400);res.end(JSON.stringify(e?.status?{blad:e.message}:{}))}
  })
 }
 if(import.meta.main){

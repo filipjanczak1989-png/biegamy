@@ -14,7 +14,7 @@ registerHooks({resolve(name,context,next){
 }})
 await import('./serwer.mjs')
 for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs','rozmowa.html','rozmowa.mjs','widok.css','sterownik.mjs','ucho-chrome.mjs','usta-chrome.mjs','atrapy.mjs','proba.mjs',
-  'Start.cmd','Haiku.ps1','README.md','INSTRUKCJE.md','sterownik.test.mjs','proba-przegladarka.mjs',
+  'Start.cmd','Haiku.ps1','README.md','INSTRUKCJE.md','sterownik.test.mjs','proba-przegladarka.mjs','czytnik.test.mjs','../zamrozone-1.4.5/ZRODLO.json','../zamrozone-1.4.5/zamrozone.test.mjs',
   '../lets-talk/index.html','../lets-talk/ui.mjs','../lets-talk/lab.css','../lets-talk/Privacy.md','../lets-talk/Personality.md','../lets-talk/lab.test.mjs','../lets-talk/reader.mjs'])
   files.add(fileURLToPath(new URL(x,import.meta.url)))
 for(const f of files){
