@@ -36,10 +36,14 @@ To pomoc w integracji, a nie odbiór. Ostatnie słowo mają autorzy prób na zam
 | Astra I, alarmy i dostęp, `nr145/alarm.mjs`, 9 prób | BLOCK | 9 z 9. Pierwszy przebieg znalazł prawdziwy błąd LATE-RESTART |
 | Astra III, synchronizacja, 24 próby | 12 | 23. Zostaje S14, dokładna godzina: wymaga nowej zgody |
 | Astra III, FIT, 15 prób | 6 i 2 do oceny | 15. F07 i F12 nadal do oceny człowieka |
-| Cloud II, macierz liczb, 68 pytań | 17 | 68 |
+| Cloud II, macierz liczb, 68 pytań, potem 88 | 17 z 68 | 88 z 88 |
 | Cloud III, nowe zdania o objawach, 50 | | 50 z 50 budzi alarm. Trzy spokojne zdania nadal traktowane ostrożnie |
 
 Pierwszy stan do prób, `720dde0d`, odrzuciłem sam: regresja 2362 z 2370, siedem błędów. Poprawianie literówek gubiło alarm „łapię powietrze jak ryba”, a pytanie o jednostkę bieżni przechwytywało rezerwację stanowiska. Oba naprawione przed zamrożeniem, literówka może teraz tylko podnieść ocenę.
+
+Drugi stan, `54fbad9d`: regresja 2369 z 2370, zero błędów, Windows 10 z 10, siedem regresji Linuksa zielonych. Nie zamroziłem go, bo próba na Windows znalazła wyścig przy powrocie do karty (TEST-13), a Cloud III błąd w czasie podanym słowami (LICZ-01).
+
+Klaudiusz Cloud III zmierzył `720dde0d` na zdaniach bez słów kluczowych: w zestawie 117 przypadków 49, a w zestawie 156 przypadków 47 nadal nie budzi alarmu (WIE-19). To granica reguł. Poprawki 1.4.5 dotyczą tego, co dzieje się po rozpoznaniu objawu, a nie samego rozpoznawania takich opisów.
 
 ### Instrukcja dla każdego
 
