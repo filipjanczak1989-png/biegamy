@@ -22,3 +22,8 @@ if (out/'Coach.html').exists():
  coach=(out/'Coach.html').read_text().split('<template id="studioDemo">')[0]
  lite=(out/'Studio-World-Lite.html').read_text().replace("location.hash==='#library'","true")
  (out/'Coach.html').write_text(coach+'<template id="studioDemo">'+markup.escape(lite)+'</template>')
+# RC XVII · osobny przebieg tego samego Studia. Brak odtwarzacza treningu.
+portrait=html.split('<template id="wieslaw">')[1].split('</template>')[0]
+safe_css=Path('safe.css').read_text().replace('../../one/design3/media/stride.ttf','data:font/ttf;base64,'+base64.b64encode((media/'stride.ttf').read_bytes()).decode())
+safe=Path('safe.html').read_text().replace('/*STYLE*/',safe_css).replace('<!--PORTRAIT-->',portrait).replace('/*FLOW*/',Path('safe.js').read_text())
+(out/'Wieslaw-RC17.html').write_text(safe+'<!--'+(media/'OFL.txt').read_text()+'-->')
