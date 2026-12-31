@@ -1,0 +1,148 @@
+baza 0
+baza 100
+baza 200
+baza 300
+baza 400
+✔ baza (20055.806703ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20059.434581
+zmiany 0
+zmiany 100
+zmiany 200
+zmiany 300
+zmiany 400
+SIGKILL OK
+{
+  i: 0,
+  group: 'alarm',
+  A: 1,
+  B: 1,
+  plan: 0,
+  urgent: 1,
+  old: 200,
+  other: 403
+} Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno p
+restart 0
+{
+  i: 1,
+  group: 'cofniecie',
+  A: 0,
+  B: 0,
+  plan: 0,
+  urgent: 0,
+  old: 403,
+  other: 403
+} Dziś nie masz treningu w planie.
+{
+  i: 2,
+  group: 'zmiana',
+  A: 0,
+  B: 0,
+  plan: 0,
+  urgent: 0,
+  old: 403,
+  other: 200
+} Dziś nie masz treningu w planie.
+{
+  i: 3,
+  group: 'zamkniety',
+  A: 0,
+  B: 0,
+  plan: 1,
+  urgent: 0,
+  old: 200,
+  other: 403
+} Dziś w planie: Interwały 6,2 km.
+{
+  i: 4,
+  group: 'kontrola',
+  A: 0,
+  B: 0,
+  plan: 1,
+  urgent: 0,
+  old: 200,
+  other: 403
+} Dziś w planie: Interwały 6,2 km.
+restart 100
+restart 200
+restart 300
+restart 400
+✔ restart (34539.300689ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34544.278899
+{
+  i: 0,
+  group: 'alarm',
+  A: 0,
+  B: 0,
+  plan: 1,
+  urgent: 0,
+  old: 200,
+  other: 403
+} Dziś w planie: Interwały 6,2 km.
+kopia 0
+{
+  i: 1,
+  group: 'cofniecie',
+  A: 0,
+  B: 0,
+  plan: 1,
+  urgent: 0,
+  old: 200,
+  other: 403
+} Dziś w planie: Interwały 6,2 km.
+{
+  i: 2,
+  group: 'zmiana',
+  A: 0,
+  B: 0,
+  plan: 1,
+  urgent: 0,
+  old: 200,
+  other: 403
+} Dziś w planie: Interwały 6,2 km.
+{
+  i: 3,
+  group: 'zamkniety',
+  A: 1,
+  B: 1,
+  plan: 0,
+  urgent: 1,
+  old: 200,
+  other: 403
+} Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno p
+{
+  i: 4,
+  group: 'kontrola',
+  A: 0,
+  B: 0,
+  plan: 1,
+  urgent: 0,
+  old: 200,
+  other: 403
+} Dziś w planie: Interwały 6,2 km.
+kopia 100
+kopia 200
+kopia 300
+kopia 400
+✔ kopia (36132.033015ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36136.317587
