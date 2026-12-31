@@ -1,0 +1,231 @@
+diff --git a/one/alarm-w-drodze.test.mjs b/one/alarm-w-drodze.test.mjs
+new file mode 100644
+index 00000000..be64c91f
+--- /dev/null
++++ b/one/alarm-w-drodze.test.mjs
+@@ -0,0 +1,69 @@
++// J17-02 (Janusz XVII): alarm zgłoszony przy zajętej bazie ginął po restarcie i plan wracał. Teraz czeka w dzienniku obok bazy.
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {DatabaseSync} from 'node:sqlite'
++import {mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync,appendFileSync,existsSync} from 'node:fs'
++import {tmpdir} from 'node:os'
++import {join} from 'node:path'
++import {straz} from './czeslaw/straz.mjs'
++import {dziennikAlarmow} from './dziennik-alarmow.mjs'
++import {swiat} from './convergence/swiat-fit.mjs'
++const PLAN=/\d(?:,\d+)? km|\d ?[x×] ?\d/,NIE=/Nie udało mi się tego zapisać/
++function scena(t){
++  const k=mkdtempSync(join(tmpdir(),'droga-')),plik=join(k,'k.sqlite'),dz=dziennikAlarmow(join(k,'d')),otwarte=[]
++  const db=(o={})=>{const d=new DatabaseSync(plik,{timeout:5000,...o});otwarte.push(d);return d}
++  t.after(()=>{for(const d of otwarte)try{d.close()}catch{};rmSync(k,{recursive:true,force:true})})
++  const x={teraz:1e12,k,dz,db,pliki:()=>existsSync(join(k,'d'))?readdirSync(join(k,'d')):[],nowa:(o={})=>straz({zegar:()=>x.teraz,db:db(),dziennik:dz,...o})}
++  x.zajmij=()=>{const d=db();d.exec('BEGIN IMMEDIATE');return ()=>d.exec('ROLLBACK')}
++  return x
++}
++for(const [n,alarm] of [['112','Mam silny ból w klatce piersiowej'],['kryzys','Nie chcę już żyć'],['przerwij','Nagły silny ból brzucha']])
++  test('serwer, '+n+': numer pada przy zajętej bazie, a po restarcie plan nie wraca bez osobnego potwierdzenia',async t=>{
++    const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok,post}=x.s,pytaj=async()=>(await ok('czeslaw',{tekst:'Co mam dziś w planie?',miejsce:'ogolne'},await x.wejdz('ania'))).tresc
++    await ok('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Interwały',metry:6200,wersja:0},await x.wejdz('piotr','trener'))
++    assert.match(await pytaj(),PLAN,'kontrola dodatnia')
++    const a=await x.wejdz('ania'),d=new DatabaseSync(x.s.pliki.klub);d.exec('BEGIN IMMEDIATE')
++    const od=performance.now(),r=await post('czeslaw',{tekst:alarm,miejsce:'ogolne',powierzchnia:'one'},a),ms=performance.now()-od
++    d.exec('ROLLBACK');d.close()
++    assert.equal(r.s,200);assert.match(r.j.tresc,/112/);assert.ok(ms<4000,'bez czekania na bazę: '+Math.round(ms)+' ms')
++    assert.doesNotMatch(r.j.tresc,NIE,'alarm jest w dzienniku, więc nie prosimy o powtórzenie')
++    await x.restart()
++    assert.doesNotMatch(await pytaj(),PLAN)
++    await x.restart()
++    assert.doesNotMatch(await pytaj(),PLAN,'po przejęciu do bazy zostaje także po drugim restarcie')
++  })
++test('straż: dziennik oddaje alarm nowemu procesowi, a po zapisie w bazie znika',t=>{
++  const x=scena(t),a=x.nowa(),pusc=x.zajmij()
++  a.zapisz('ania','112');a.zapisz('ania','dolegliwosc')
++  assert.equal(a.stan('ania').poziom,'112');assert.equal(a.utrwalona('ania'),true);assert.equal(x.pliki().length,1)
++  pusc()
++  x.teraz+=60000
++  const b=x.nowa()
++  assert.deepEqual([b.stan('ania').poziom,b.stan('ania').nr],['112','112-1000000000000'],'z pierwotną godziną')
++  assert.equal(b.stan('ela'),null,'nikomu innemu');assert.deepEqual(x.pliki(),[])
++  assert.deepEqual(b.kopia('ania').map(w=>w.rodzaj).sort(),['112','dolegliwosc'])
++})
++test('straż: sprawa zamknięta później niż wpis nie wraca, a zgłoszona po zamknięciu wraca',t=>{
++  const x=scena(t),a=x.nowa()
++  a.zapisz('ania','112');const {nr}=a.stan('ania')
++  x.dz.dopisz('ania',['112'],x.teraz)
++  x.teraz+=1000;assert.equal(a.wyjasnij('ania',{nr,powod:'lekarz'}),'zamkniete')
++  x.dz.dopisz('ania',['112'],x.teraz-500)
++  assert.equal(x.nowa().stan('ania'),null)
++  x.dz.dopisz('ania',['112'],x.teraz+1)
++  x.teraz+=10;assert.equal(x.nowa().stan('ania').poziom,'112')
++})
++test('straż: urwany wpis i nieczytelny dziennik wstrzymują trening, a potwierdzenie działa dalej',t=>{
++  const x=scena(t);x.dz.dopisz('ania',['112'],x.teraz)
++  const f=join(x.k,'d',x.pliki()[0]);writeFileSync(f,readFileSync(f,'utf8').slice(0,-7))
++  const a=x.nowa(),s=a.stan('ania');assert.deepEqual([s.poziom,s.tryb],['przerwij','blokada'])
++  assert.equal(a.wyjasnij('ania',{nr:s.nr,powod:'pomylka'}),'zamkniete');assert.equal(a.stan('ania'),null)
++  const b=x.nowa({dziennik:{...x.dz,czytaj(){throw Error('EIO')}}});assert.equal(b.stan('ania').tryb,'blokada')
++})
++test('straż: bez dziennika na dysku człowiek słyszy, że zapisu nie ma, a alarm trwa w pamięci. Usunięcie danych czyści dziennik',t=>{
++  const x=scena(t),a=x.nowa({dziennik:{dopisz(){throw Error('ENOSPC')},czytaj:()=>[],usun(){}}}),b=x.nowa({db:x.db({timeout:50})}),pusc=x.zajmij()
++  a.zapisz('ania','112');assert.equal(a.stan('ania').poziom,'112');assert.equal(a.utrwalona('ania'),false)
++  b.zapisz('ela','kryzys');assert.equal(x.pliki().length,1)
++  assert.equal(b.wymaz('ela'),false,'przy zajętej bazie usunięcie się nie udaje i alarm zostaje');assert.equal(x.pliki().length,1)
++  pusc();assert.equal(b.wymaz('ela',{slad:false}),true);assert.deepEqual(x.pliki(),[]);assert.equal(b.stan('ela'),null)
++})
+diff --git a/one/czeslaw-most.mjs b/one/czeslaw-most.mjs
+index b052d454..5e70d815 100644
+--- a/one/czeslaw-most.mjs
++++ b/one/czeslaw-most.mjs
+@@ -94,7 +94,8 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
+         const calosc=await odpowiedz(await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})})),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
+         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
+         const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{}),...(doUtrwalenia?{doUtrwalenia:true}:{})}:{}
+-        if(powierzchnia==='one'){const s=await cz.ostroznosc(u),j=o==='asystent'?await cz.wyjasnienie(u):null;if(s)dopisek.ostroznosc=s;if(j)dopisek.wyjasnienie=j}
++        // Dopisek nie może zabrać człowiekowi gotowej odpowiedzi z numerem alarmowym (J17-02: odpowiedź była, a wyszło HTTP 500).
++        if(powierzchnia==='one')try{const s=await cz.ostroznosc(u),j=o==='asystent'?await cz.wyjasnienie(u):null;if(s)dopisek.ostroznosc=s;if(j)dopisek.wyjasnienie=j}catch(e){if(!w.pilne&&!w.zdrowie)throw e}
+         if(powierzchnia==='one'){
+           // Karta wiedzy: ogólne objaśnienie ze źródłami, bez danych osoby. Diagnostykę widać tylko w warsztacie na własnym komputerze.
+           const s=cz.slad(calosc)
+diff --git a/one/czeslaw/straz.mjs b/one/czeslaw/straz.mjs
+index 1dfed968..1a7e9d64 100644
+--- a/one/czeslaw/straz.mjs
++++ b/one/czeslaw/straz.mjs
+@@ -26,7 +26,8 @@ const dlugo=r=>r.startsWith('znak-')?ZNAKI[r.slice(5)]:PAMIEC_DNI*DOBA
+ // db: na dysku serwera, bez słów o objawie. Alarm przeżywa restart i zamkniętą kartę, a drugi proces i drugie urządzenie widzą go od razu.
+ // Bez db (próby jednostkowe) wszystko zostaje w pamięci. Gdy zapis się nie uda, alarm obowiązuje z pamięci i zapisuje się przy pierwszej okazji.
+ // poBlokadzie(osoba): sygnał dla reszty One, że trening właśnie wstrzymano. Bez poziomu i bez słów.
+-export function straz({zegar=Date.now,ile=5000,db=null,poBlokadzie=()=>{}}={}){
++// dziennik: alarmy w drodze do bazy (../dziennik-alarmow.mjs). Z nim alarm przeżywa także restart przy zajętej bazie (J17-02).
++export function straz({zegar=Date.now,ile=5000,db=null,dziennik=null,poBlokadzie=()=>{}}={}){
+   // zamkniete: kiedy osoba ostatnio wyczyściła rozmowę albo zamknęła sprawę. Służy otwartym kartom: stara karta nie przywraca zapisu usuniętego na innym
+   // urządzeniu, także po restarcie serwera (Astra I, LATE-RESTART). To sama godzina. Powstaje przy każdym czyszczeniu rozmowy, więc nie mówi, że był alarm.
+   const pamiec=new Map(),zamkniete=new Map()
+@@ -59,13 +60,38 @@ export function straz({zegar=Date.now,ile=5000,db=null,poBlokadzie=()=>{}}={}){
+       throw e
+     }
+   }
++  // Alarm jest już w dzienniku, więc na zajętą bazę nie czekamy pięciu sekund przy każdym pytaniu. Człowiek z bólem w klatce ma dostać numer od razu.
++  const krotko=praca=>{
++    if(!dziennik)return praca()
++    const {timeout:ile}=db.prepare('PRAGMA busy_timeout').get()
++    db.exec('PRAGMA busy_timeout='+Math.min(ile,100))
++    try{return praca()}finally{db.exec('PRAGMA busy_timeout='+ile)}
++  }
++  // Wpisy, których nie zdążył przejąć poprzedni proces. Sprawa zamknięta później niż wpis nie wraca. Nieczytelny wpis to alarm nieznanej wagi.
++  const zDziennika=osoba=>{
++    if(!dziennik||!sql)return true
++    let wpisy
++    try{wpisy=dziennik.czytaj(osoba)}catch{return false}
++    if(!wpisy.length)return true
++    const m=new Map(pamiec.get(osoba)),granica=ostatnio(osoba)
++    for(const w of wpisy){
++      const r=w.uszkodzony||!WAGA.includes(w.rodzaj)&&!Object.hasOwn(ZNAKI,w.rodzaj.replace(/^znak-/,''))?'przerwij':w.rodzaj,od=w.uszkodzony?zegar():w.od
++      if((w.uszkodzony||granica===Infinity||od>granica)&&!(m.get(r)>=od))m.set(r,od)
++    }
++    if(m.size)pamiec.set(osoba,m);else try{dziennik.usun(osoba)}catch{}
++    return true
++  }
+   const naDysk=osoba=>{
+     const m=pamiec.get(osoba)
+     if(!sql||!m)return true
+-    try{razem(osoba,()=>{for(const [r,od] of m)sql.zapisz.run(osoba,r,od)});pamiec.delete(osoba);return true}catch{return false}
++    try{krotko(()=>razem(osoba,()=>{for(const [r,od] of m)sql.zapisz.run(osoba,r,od)}))}catch{return false}
++    pamiec.delete(osoba)
++    try{dziennik?.usun(osoba)}catch{}
++    return true
+   }
+   // null: nie udało się odczytać dysku, a w pamięci nic nie ma. Brak odczytu to nie dowód, że wszystko w porządku.
+   function otwarte(osoba){
++    if(!zDziennika(osoba)&&!pamiec.has(osoba))return null
+     naDysk(osoba)
+     const m=new Map()
+     if(sql)try{for(const [r,od] of zDysku(osoba))m.set(r,od)}catch{if(!pamiec.has(osoba))return null}
+@@ -78,6 +104,9 @@ export function straz({zegar=Date.now,ile=5000,db=null,poBlokadzie=()=>{}}={}){
+     if(!rodzaje.length)return
+     const m=new Map(pamiec.get(osoba))
+     for(const r of rodzaje)m.set(r,od)
++    try{if(sql)dziennik?.dopisz(osoba,rodzaje,od)}catch{}
++    zDziennika(osoba)
++    for(const [r,kiedy] of pamiec.get(osoba)??[])if(!(m.get(r)>=kiedy))m.set(r,kiedy)
+     pamiec.delete(osoba)
+     pamiec.set(osoba,m)
+     naDysk(osoba)
+@@ -106,8 +135,8 @@ export function straz({zegar=Date.now,ile=5000,db=null,poBlokadzie=()=>{}}={}){
+       dodaj(osoba,[poziom],od>0&&od<=zegar()?od:zegar())
+       return true
+     },
+-    // Czy trwający alarm jest na dysku. Bez bazy nie ma czego obiecywać, więc nie ma też o czym mówić.
+-    utrwalona:osoba=>!sql||!pamiec.has(osoba),
++    // Czy trwający alarm jest na dysku, w bazie albo w dzienniku. Bez bazy nie ma czego obiecywać, więc nie ma też o czym mówić.
++    utrwalona:osoba=>{if(!sql||!pamiec.has(osoba))return true;try{return !!dziennik?.czytaj(osoba).length}catch{return false}},
+     // Potwierdzenie dotyczy alarmu o tym numerze. Jeśli w międzyczasie doszło coś nowego, na innym urządzeniu albo w innej karcie, niczego nie zamyka.
+     // Nieudany zapis nie zdejmuje alarmu: inaczej wróciłby po restarcie, a człowiek myślałby, że sprawa jest załatwiona.
+     wyjasnij(osoba,{nr,powod}){
+@@ -117,7 +146,7 @@ export function straz({zegar=Date.now,ile=5000,db=null,poBlokadzie=()=>{}}={}){
+       if(sql)try{razem(osoba,()=>{for(const r of rodzaje)sql.usun.run(osoba,r);sql.czyste.run(osoba,zegar())})}catch{return 'nieudane'}
+       const m=pamiec.get(osoba)
+       for(const r of rodzaje)m?.delete(r)
+-      if(!m?.size)pamiec.delete(osoba)
++      if(!m?.size){pamiec.delete(osoba);try{dziennik?.usun(osoba)}catch{}}
+       zamknieto(osoba)
+       return 'zamkniete'
+     },
+@@ -125,6 +154,7 @@ export function straz({zegar=Date.now,ile=5000,db=null,poBlokadzie=()=>{}}={}){
+     // Usunięte konto nie zostawia nawet godziny.
+     wymaz(osoba,{slad=true}={}){
+       if(sql)try{razem(osoba,()=>{sql.wszystko.run(osoba);if(slad)sql.czyste.run(osoba,zegar());else sql.bezSladu.run(osoba)})}catch{return false}
++      try{dziennik?.usun(osoba)}catch{return false}
+       pamiec.delete(osoba)
+       zamknieto(osoba)
+       return true
+diff --git a/one/dziennik-alarmow.mjs b/one/dziennik-alarmow.mjs
+new file mode 100644
+index 00000000..03ff73bf
+--- /dev/null
++++ b/one/dziennik-alarmow.mjs
+@@ -0,0 +1,23 @@
++// Alarmy w drodze do bazy (J17-02). Gdy baza jest zajęta, a serwer padnie, zanim ją zwolni, alarm z samej pamięci procesu znika i plan wraca.
++// Ten plik powstaje przed zapisem w bazie i znika po nim. W środku jest tylko rodzaj sprawy i godzina, w nazwie skrót konta. Bez słów z rozmowy.
++import {appendFileSync,closeSync,existsSync,fsyncSync,mkdirSync,openSync,readFileSync,rmSync} from 'node:fs'
++import {createHash} from 'node:crypto'
++import {join} from 'node:path'
++const skrot=t=>createHash('sha256').update(t).digest('hex')
++export function dziennikAlarmow(katalog){
++  const plik=konto=>join(katalog,skrot('alarm|'+konto).slice(0,32)+'.log')
++  return Object.freeze({
++    // Wraca dopiero wtedy, gdy wpis jest na dysku.
++    dopisz(konto,rodzaje,od){
++      mkdirSync(katalog,{recursive:true,mode:0o700})
++      const fd=openSync(plik(konto),'a',0o600)
++      try{appendFileSync(fd,rodzaje.map(r=>{const t=r+' '+od;return t+' '+skrot(t).slice(0,12)+'\n'}).join(''));fsyncSync(fd)}finally{closeSync(fd)}
++    },
++    // Urwana linia to ślad po alarmie, którego nie da się odczytać. Wraca jako uszkodzona, a nie znika.
++    czytaj(konto){
++      if(!existsSync(plik(konto)))return []
++      return readFileSync(plik(konto),'utf8').split('\n').filter(Boolean).map(l=>{const [r,od,suma]=l.split(' ');return suma===skrot(r+' '+od).slice(0,12)?{rodzaj:r,od:Number(od)}:{uszkodzony:true}})
++    },
++    usun(konto){rmSync(plik(konto),{force:true})}
++  })
++}
+diff --git a/one/klub.mjs b/one/klub.mjs
+index d9f04a54..da563435 100644
+--- a/one/klub.mjs
++++ b/one/klub.mjs
+@@ -17,6 +17,7 @@ import {operacjePlanu,kalendarzOkresu} from './operacje-planu.mjs'
+ import {dziennikBolu} from './bol.mjs'
+ import {czeslaw as silnikCzeslawa} from './czeslaw/silnik.mjs'
+ import {straz as strazZdrowia} from './czeslaw/straz.mjs'
++import {dziennikAlarmow} from './dziennik-alarmow.mjs'
+ import {preferencje as preferencjeWieslawa} from './czeslaw/preferencje.mjs'
+ import {ustawienia as ustawieniaWieslawa,sposob} from './czeslaw/wieslaw.mjs'
+ import {porownywarka} from './porownywarka.mjs'
+@@ -185,7 +186,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
+     // Jedna straż treningu na serwer: Wiesław zapisuje w niej alarm, a kalendarz i wysyłka na zegarek pytają o niego tuż przed działaniem (RC XXXIV).
+     // Bez Wiesława i bez dawnych alarmów w bazie nie powstają nawet jej tabele.
+     let straznik=null
+-    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,poBlokadzie:konto=>{for(const f of poBlokadzie)try{f(konto)}catch{}}})
++    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,dziennik:plik===':memory:'?null:dziennikAlarmow(plik+'-alarmy'),poBlokadzie:konto=>{for(const f of poBlokadzie)try{f(konto)}catch{}}})
+     const bylyAlarmy=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='czeslaw_alarmy'").get()
+     const treningWstrzymany=konto=>(straznik!==null||bylyAlarmy())&&czuwanie().stan(konto)?.tryb==='blokada'
+     const planOsoby=planZawodnika(db,{wstrzymany:treningWstrzymany,bol:(...a)=>bole.trwajace(...a),terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
