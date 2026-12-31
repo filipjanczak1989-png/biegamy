@@ -3,6 +3,7 @@
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {METODY} from '../metody.mjs'
+import {WSTRZYMANE} from '../../heritage/fakty-odznak.mjs'
 import {PRZYPADKI} from '../przypadki-pomiaru.mjs'
 const ONE=new URL('../../',import.meta.url),TU=new URL('../',import.meta.url),pam=new Map(),czyt=p=>pam.get(p)??pam.set(p,readFileSync(new URL(p,ONE),'utf8')).get(p)
 export const SILNIK='37a8c607edd7fa7e181346180ee07abf129f47ae'
@@ -83,7 +84,7 @@ export function kontrakt(){return {
   kontrakt:'biegamy-sport-koncowy-v1',stan:'2026-12-31',silnik:SILNIK,zastepuje:Object.keys(DOKUMENTY.zastapione),mapa:mapa(),modulyUzywanePrzezOne:uzywane(),statystyki:STATYSTYKI,
   brakPomiaru:'null albo osobny licznik (bezDystansu, bezPomiaruRuchu), nigdy 0',dzien:{dziennik:'dzień w miejscu biegu',rekordy:'dzień w miejscu biegu',trener:'dzień w miejscu biegu',odznaki:'dzień w Polsce',akcje:'dzień w Polsce',pojedynki:'dzień w Polsce'},
   jedenWysilek:{przypadki:PRZYPADKI.length,plik:'przypadki-pomiaru.mjs',uruchomienie:'odbior/droga-pomiaru.mjs'},
-  odznaki:{zasady:['decyduje data treningu','data importu i otwarcia nie ma znaczenia','zdobyta zostaje','jeden wysiłek liczy się raz','pierwsze przeliczenie bez lawiny powiadomień','jedno podsumowanie odzyskanych','odznaki z danych zdrowotnych wstrzymane','zamrożone wyniki akcji nienaruszone'],wstrzymane:['kiepski_dzien','7_usmiechow','wieczny_optymista','pierwszy_koment'],bezReguly:'ukryte, dopóki osoba ich nie ma (łatka 05)',kolekcjaDlaInnych:'bez odznak wstrzymanych (łatka 07)'},
+  odznaki:{zasady:['decyduje data treningu','data importu i otwarcia nie ma znaczenia','zdobyta zostaje','jeden wysiłek liczy się raz','pierwsze przeliczenie bez lawiny powiadomień','jedno podsumowanie odzyskanych','odznaki z danych zdrowotnych wstrzymane','zamrożone wyniki akcji nienaruszone'],wstrzymane:[...WSTRZYMANE],bezReguly:'ukryte, dopóki osoba ich nie ma (łatka 05)',kolekcjaDlaInnych:'bez odznak wstrzymanych (łatka 07)'},
   wieslaw:{zrodloLiczb:'odczyty '+N+' sesją pytającego albo rachunek z liczb z pytania',model:'objaśnia, nie liczy i nie ustanawia faktów',pamiecLiczb:'brak: wątek pamięta temat i dzień, a liczbę czyta od nowa',
     uniewaznia:[['poprawka, ukrycie, przywrócenie, późny import','następne pytanie czyta nowe dane'],['zmiana zgody','sesje obu stron wygasają, nowa nie dostaje danych'],['zmiana trenera','jak zmiana zgody'],['odejście z klubu','sesja traci dostęp; dane klubu przestają być czytane']],dowod:'zgodnosc-ekranow.test.mjs',cloudIII:'wieslaw-towarzysz-v1, punkt 6: dane sportowe sesją pytającego, bez szerszego dostępu'},
   nieIdzieZaPoprawka:[['zamknięte akcje (heritage_zamkniete)','wynik zamrożony decyzją Dyrektora'],['kilometry osób, które odeszły (heritage_akcja_odeszli)','sama suma, bez osoby'],['rekord wpisany ręcznie (rekordy_osobiste)','poprawia go osoba'],['odznaki i medale','zostają decyzją Dyrektora']],

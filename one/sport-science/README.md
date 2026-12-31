@@ -1,6 +1,8 @@
 # The Science of Running (`one/sport-science/`)
 
-Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. Moduł laboratoryjny: nic nie jest zintegrowane z One, dane w demonstratorze i testach są wyłącznie zmyślone.
+Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. One używa z tego katalogu pięciu plików; reszta to laboratorium, testy i odbiór. Dane w demonstratorze i testach są wyłącznie zmyślone.
+
+**Zacznij tutaj:** `MAPA-SILNIKA-SPORTOWEGO.md` (co jest w One), `kontrakt-koncowy.json` (jedyny obowiązujący kontrakt), `dostawa-odznaki/INSTRUKCJA.md` (łatki), `SPORTS-BRAIN-8.md` (raport). Plik z napisem „Zastąpiony” albo „Zapis historyczny” na górze nie jest instrukcją.
 
 **Zasada:** wzory sportowe zostają tam, gdzie już są w One. Ten moduł je zestawia, dopisuje do każdej liczby źródło, jednostkę, zakres dat i kompletność, i dokłada tylko to, czego One nie miał. Lista „skąd co pochodzi” jest w `METODY.md`.
 
@@ -22,6 +24,18 @@ Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. Moduł laborato
 | `przyklady/` | Syntetyczne przykłady kontraktów dla Astry II i Cloud III (JSON). |
 | `demo/`, `sport-science.css` | Demonstrator centrum analiz. |
 | `odbior/`, `galeria/` | Odbiór w Chromium i zrzuty. |
+
+## Sports Brain VII i VIII
+
+| Plik | Co robi |
+|---|---|
+| `odbior/generuj-sb8.mjs` | Mapa silnika, macierz metod i kontrakt końcowy, z dowodem w kodzie One. |
+| `przypadki-pomiaru.mjs`, `odbior/droga-pomiaru.mjs` | 31 przypadków „jeden wysiłek, jeden wynik” na prawdziwej bramce One. |
+| `zgodnosc-ekranow.test.mjs` | Te same liczby w dzienniku, u trenera, w odznakach i u Wiesława, także po cofnięciu zgód. |
+| `odbior/dziesiec-lat*.mjs`, `.py` | 500 osób przez dziesięć lat i niezależny rachunek w Pythonie. |
+| `odbior/audyt-korekt.mjs` | Co się zmienia po poprawce jednego treningu. |
+| `pochodzenie-kilometra.mjs` | Skąd jest każdy metr roku. |
+| `wyjasnienie-zmiany.mjs`, `demo/wyjasnienie.html` | Propozycja ekranu „Dlaczego mój wynik się zmienił”. |
 
 ## Sports Brain V (Fair Play)
 

@@ -1,61 +1,59 @@
-# Dostawa odznak dla Klaudiusza I
+# Łatki sportowe dla Klaudiusza I
 
-**Łatki 01 i 02 są już przyjęte** przez Klaudiusza I (commit `8a223bf7`, z jego poprawkami). Zostaje **łatka 03**, przygotowana na `62696d5b`. Dyrektor zatwierdził wszystkie trzy. Pliki 01 i 02 są tu tylko dla porządku: nie nakładaj ich ponownie, a przeliczenie prowadź według `one/heritage/PRZELICZENIE-ODZNAK.md` na gałęzi Klaudiusza I.
+Przygotowane i sprawdzone na `37a8c607` (`codex/claudius-stabilizacja-133`). Łatki 01 i 02 są już w One; ich pliki zostały tylko dla porządku. **Nie nakładaj ich ponownie.**
 
-| Łatka | Co robi |
-|---|---|
-| `01-dziewiec-odznak.patch` | podaje brakujące liczby; pięć odznak działa, cztery są wstrzymane |
-| `02-odznaki-okresowe.patch` | 26 odznak według daty treningu, włącznik, jedno podsumowanie, wycofanie; wymaga 01 |
-| `03-przestawiony-zegar.patch` | One pyta, gdy ten sam bieg przyszedł drugi raz z zegarem przestawionym o równe godziny; nie zależy od 01 i 02 |
+| Łatka | Co robi | Zgoda |
+|---|---|---|
+| `03-przestawiony-zegar` | pyta, gdy ten sam bieg przyszedł drugi raz z zegarem przestawionym o 1–3 godziny | jest |
+| `04-zegar-z-domu` | pyta także wtedy, gdy zegarek w podróży został na polskiej godzinie; wymaga 03 | potrzebna: rozszerza przyjętą zasadę |
+| `05-odznaki-bez-reguly` | ukrywa 31 odznak, których nie da się zdobyć; posiadacz widzi swoją | potrzebna |
+| `06-podpis-czasu` | w pliku CSV trendów podpisuje, z jakiego czasu liczy | wystarczy Twoja |
+| `07-odznaki-zdrowotne-prywatne` | odznak z samopoczucia i komentarzy nie widzą inni | mieści się w zasadzie 7 Dyrektora; **najpilniejsza** |
+
+Nakładaj w kolejności numerów. Bez zgody na 04 lub 05 pomiń je: 03, 06 i 07 działają same. Łatka 07 dopisuje test za testem z 05, więc bez 05 dodaj do niej `--exclude=one/heritage-beta.test.mjs`.
+
+Zgoda na 03, słowa Dyrektora z 31.12.2026: „Niech One pyta”, „Dyrektor akceptuje zasadę pytania zawodnika o podejrzane przesunięcie godziny treningu.”, „Dokończ integracyjne wsparcie dla łatki 03.” Spis 1.4.7 mówi, że ta decyzja do Ciebie nie dotarła.
 
 ## Przyjęcie
 
-1. `git apply` samej łatki 03.
-2. `TZ=Europe/Warsaw node --test one/odznaki-fakty.test.mjs one/odznaki-okresowe.test.mjs one/ten-sam-bieg.test.mjs one/rc3-dziennik.test.mjs one/zmiany-zrodla.test.mjs`, potem zwykły zestaw testów. Bez `TZ=Europe/Warsaw` testy odznak padają.
-3. Łatki 01 i 02 wypuść razem (są już razem na gałęzi). Po wgraniu samej 01 pięć nowych odznak przyszłoby zwykłymi powiadomieniami.
-4. Samo wgranie nie zmienia odznak okresowych. Przeliczenie włącza osobne polecenie: `PROCEDURA-PRZELICZENIA.md`.
+W katalogu repozytorium:
 
-## Co zmieniają łatki
+```bash
+for n in 03-przestawiony-zegar 04-zegar-z-domu 05-odznaki-bez-reguly 06-podpis-czasu 07-odznaki-zdrowotne-prywatne; do git apply --check one/sport-science/dostawa-odznaki/$n.patch && git apply one/sport-science/dostawa-odznaki/$n.patch || break; done
+```
 
-| Plik | Zmiana |
-|---|---|
-| `heritage/fakty-odznak.mjs` (nowy) | liczby dla odznak, bez treści |
-| `heritage/przeliczenie.mjs` (nowy) | włącznik, rejestr odzyskanych, wycofanie |
-| `heritage/jazdy.mjs` (nowy) | jazdy z zegarka: start i czas |
-| `przelicz-odznaki.mjs` (nowy) | narzędzie operatora |
-| `sport-science/odznaki-okresy.mjs` (nowy) | silnik; korzysta z Twojego `zasady-wysilku.mjs` |
-| `heritage/historia.mjs`, `reguly.mjs`, `most.mjs` | nowa ocena, data treningu, ciche odzyskane, podsumowanie |
-| `klub.mjs`, `serwer.mjs` | dwa porty |
-| `convergence/mapa-danych.mjs`, `migracja/powrot.mjs` | nowe tabele w kopii danych, usuwaniu konta i powrocie |
-| `ustawienia-powiadomien.mjs`, `widok-rozmow.mjs` | nowy rodzaj zdarzenia: jeden wiersz z listą i przyciskiem „Zobacz odznaki” |
+Potem testy. Bez `TZ=Europe/Warsaw` testy odznak padają.
 
-Dochodzą dwie tabele w bazie Heritage: `heritage_przeliczenia` i `heritage_odzyskane`. Tworzą się same i są puste do włączenia.
+```bash
+TZ=Europe/Warsaw node --test one/ten-sam-bieg.test.mjs one/heritage-beta.test.mjs one/heritage-most.test.mjs one/odznaki-fakty.test.mjs one/odznaki-okresowe.test.mjs one/rc3-dziennik.test.mjs one/zmiany-zrodla.test.mjs one/wzorce-usterek.test.mjs one/sport-rachunek.test.mjs
+```
 
-## Przestawiony zegar (łatka 03)
+Zgodność ekranów, trenera i Wiesława oraz 31 przypadków pomiaru na złożonym One (`ONE` to katalog `one` do sprawdzenia):
 
-One pyta, gdy zgadza się wszystko naraz:
+```bash
+ONE=$PWD/one TZ=Europe/Warsaw node --test one/sport-science/zgodnosc-ekranow.test.mjs
+```
 
-- oba zapisy mają start z urządzenia i ten sam rodzaj aktywności,
-- starty dzieli 1, 2 albo 3 godziny, z dokładnością do dwóch minut,
-- dystans różni się najwyżej o 5% albo 300 m (Twoje `tenSamDystans`),
-- czas różni się najwyżej o 1% albo 10 sekund,
-- nie są to dwa zapisy z aplikacji w telefonie: jeden telefon nie nagra tego samego biegu dwa razy.
+```bash
+ONE=$PWD/one TZ=Europe/Warsaw node one/sport-science/odbior/droga-pomiaru.mjs
+```
 
-Reguła jest w `ten-sam-bieg.mjs`, więc działa dla zegarka, telefonu, plików i przejścia z BiegaMy.run. One niczego samo nie łączy. Do odpowiedzi drugi zapis nie wchodzi do dziennika, a po odpowiedzi „osobny trening” One nie pyta ponownie. Przy pytaniu widać, o ile godzin różni się start.
+Ma wyjść 31 z 31. Uruchom też `convergence-beta23` i `hosting-diagnostyka`: u mnie nie kończą się w kontenerze.
 
-Poprawka godziny startu z zegarka (`zmianaZrodla`) nie zatrzymuje się na podobnym biegu o równe godziny obok. Tam osoba już wybrała, a odmowa nie dawałaby jej odpowiedzi. Pilnuje tego nowy test.
+## Wycofanie
 
-Reguła działa przy nowym imporcie i przy przejściu z BiegaMy.run. W przejściu oba biegi wchodzą do dziennika tak, jak były, a osoba dostaje pytanie. O pary, które już są w dzienniku One, nie zapyta. Dlatego w trzech testach przejścia oczekiwana liczba pytań rośnie o jedno. Kontrola w `migracja/rozliczenie.mjs` ma własny warunek podobieństwa i tych par nie sprawdza; nie zmieniałem jej. Do `migracja/mutacje-kilometrow.mjs` doszło dziewięć celowych usterek, a wzorce dwóch dawnych dostosowałem do nowej nazwy funkcji.
+Te same pliki w odwrotnej kolejności, 07 → 03, tylko te, które zostały nałożone (sprawdzone: po wycofaniu pięciu łatek kod jest identyczny z `37a8c607`):
 
-Gdy osoba weźmie nowy pomiar, wpis zachowuje swoją godzinę startu, tak jak dotąd. Jeśli to dziennik miał złą godzinę, sama się nie poprawi.
+```bash
+for n in 07-odznaki-zdrowotne-prywatne 06-podpis-czasu 05-odznaki-bez-reguly 04-zegar-z-domu 03-przestawiony-zegar; do git apply -R one/sport-science/dostawa-odznaki/$n.patch || break; done
+```
 
-## Wstrzymane do odbioru prywatności
+Żadna z łatek 03–07 nie zmienia bazy danych. Po wycofaniu 03 i 04 odpowiedzi osób zostają, a One przestaje pytać o nowe takie pary. Wycofanie 07 przywraca przeciek, więc zostaw ją, jeśli się da.
 
-Kiepski dzień, 7 uśmiechów, Wieczny optymista i **Pierwszy komentarz**. Czwarta też tu należy, bo w One komentarz zawodnika jest tekstem przy ocenie treningu i podlega tej samej zgodzie. Serwer nie czyta dla nich tabel z ocenami. Kto zdobył je w BiegaMy.run, zachowuje je. Po odbiorze włącza je `faktyOdznak(db,{odczucia:true})` w `klub.mjs`; ta droga ma testy. Uwaga: ich pierwsze przyznanie nie wejdzie wtedy do podsumowania, trzeba dopisać je do `NOWE_FAKTY` w `historia.mjs`.
+Przeliczenie 26 odznak to osobny krok operatora: `one/heritage/PRZELICZENIE-ODZNAK.md`, najpierw próba na kopii.
 
-## Jeden wysiłek, jedna odznaka
+## Szczegóły 03 i 04
 
-- Kilka urządzeń w tym samym czasie to jeden trening. Kawałki połączone wspólnym zapisem też, z sumą kilometrów.
-- Biegu nie liczymy, gdy co najmniej połowę jego czasu zegarek zapisał jako jazdę na rowerze. Połowa to mój próg techniczny: chroni zakładkę rower i bieg. Usunięcie jazdy z dziennika przywraca bieg.
-- Scalanie dotyczy 26 odznak okresowych. Pozostałych odznak, kilometrów i dziennika nie ruszałem.
-- Jazda musi pochodzić z zegarka. Wpis ręczny nie ma godziny startu.
+One pyta, gdy zgadza się wszystko naraz: ten sam rodzaj, dystans do 5% albo 300 m, czas do 1% albo 10 sekund, oba starty z urządzenia i nie są to dwa zapisy z telefonu. Przy 03 starty dzielą 1, 2 albo 3 godziny, ±2 minuty. Przy 04 dzieli je dokładnie różnica między strefą biegu a Polską, do 14 godzin.
+
+One nigdy nie łączy samo. Po odpowiedzi „osobny trening” nie pyta ponownie. Par, które już są w dzienniku, nie rusza.
