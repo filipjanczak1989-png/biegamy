@@ -192,3 +192,18 @@ Reguły rozpoznawania zdrowia w laboratorium i zestawy innych programistów nie 
 | Drugi czytnik | umowa v1 | v1 bez zmian; próbna v2 wyłączona domyślnie | porównanie na atrapach |
 
 Przyjęte reguły `rozpoznanie-147.mjs`, umowa v1 i oczekiwania dawnych testów nie zostały zmienione. Wiesław VI pozostaje zamrożony.
+
+## WIESŁAW IX
+
+Wszystko poniżej działa tylko z opcją `ochrona` (`--ochrona`). Bez niej zachowanie jest takie jak w VIII.
+
+| Sprawa | Przed (VIII) | Teraz | Powód |
+|---|---|---|---|
+| Komunikat przy trwającej ochronie | jedno zdanie o 112 dla każdego poziomu | zdanie i numery właściwe dla poziomu | zlecenie IX, punkt 4 |
+| Czytnik po łagodnym ostrzeżeniu | nie był pytany | pytany za osobną zgodą | zlecenie IX, punkt 3 |
+| Czekanie na czytnik | tura czekała na odczyt | czeka tylko model rozmowy i przekazanie treningu | zlecenie IX, punkt 6 |
+| Brak serwera | komunikat o braku połączenia | karta sama ostrzega i później dosyła poziom | zlecenie IX, punkt 1 |
+| Okno zdań czytnika | przetrwało usunięcie rozmowy, do 10 minut | czyszczone przy usunięciu i cofnięciu zgody | luka prywatności znaleziona w IX |
+| Reguły v8 | tylko propozycja | dokładka w trybie `ochrona`, tylko podnosi | zlecenie IX; do One nadal nie weszły |
+
+Przyjęte reguły, umowa Alive VI, zamrożone zestawy i oczekiwania dawnych testów nie zostały zmienione.

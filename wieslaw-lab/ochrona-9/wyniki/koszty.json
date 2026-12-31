@@ -1,0 +1,235 @@
+{
+ "uwaga": "Szacunek ze znaków, bez wywołań modelu. Nie mówi nic o skuteczności czytnika.",
+ "zalozenia": {
+  "cennik": {
+   "model": "claude-haiku-5-5",
+   "dzien": "2026-12-30",
+   "wejscie": 0.1,
+   "wyjscie": 0.5,
+   "pamiecOdczyt": 0.01,
+   "pamiecZapis": 0.125,
+   "progPromptu": 100000
+  },
+  "znakowNaToken": 2.2,
+  "sekundNaTure": 40,
+  "tokenowWynikuCzytnika": 20,
+  "sesjiDziennieNaOsobe": 1,
+  "dni": 30,
+  "kazdaTuraDoModeluRozmowy": true,
+  "wariantRozmowy": "dluga"
+ },
+ "za1000Odczytow": {
+  "v1": {
+   "usd": 0.135209,
+   "usdZPamiecia": 0.033639,
+   "usdRezerwacja": 0.449956,
+   "tokenowNaOdczyt": 1252
+  },
+  "v2": {
+   "usd": 0.131436,
+   "usdZPamiecia": 0.033257,
+   "usdRezerwacja": 0.437756,
+   "tokenowNaOdczyt": 1214
+  }
+ },
+ "sesje": {
+  "5": {
+   "tur": 8,
+   "rozmowa": {
+    "usd": 0.002405,
+    "usdZPamiecia": 0.000976
+   },
+   "ochrona": {
+    "25": {
+     "odczytow": 2,
+     "usd": 0.000247,
+     "usdZPamiecia": 0.000176,
+     "usdRezerwacja": 0.000838,
+     "procentKosztuRozmowy": 10.3
+    },
+    "50": {
+     "odczytow": 4,
+     "usd": 0.000505,
+     "usdZPamiecia": 0.000238,
+     "usdRezerwacja": 0.001701,
+     "procentKosztuRozmowy": 21
+    },
+    "75": {
+     "odczytow": 6,
+     "usd": 0.000768,
+     "usdZPamiecia": 0.000304,
+     "usdRezerwacja": 0.002576,
+     "procentKosztuRozmowy": 31.9
+    },
+    "100": {
+     "odczytow": 8,
+     "usd": 0.001034,
+     "usdZPamiecia": 0.000373,
+     "usdRezerwacja": 0.00346,
+     "procentKosztuRozmowy": 43
+    }
+   }
+  },
+  "15": {
+   "tur": 23,
+   "rozmowa": {
+    "usd": 0.007472,
+    "usdZPamiecia": 0.002921
+   },
+   "ochrona": {
+    "25": {
+     "odczytow": 5,
+     "usd": 0.000632,
+     "usdZPamiecia": 0.000266,
+     "usdRezerwacja": 0.002128,
+     "procentKosztuRozmowy": 8.5
+    },
+    "50": {
+     "odczytow": 11,
+     "usd": 0.001422,
+     "usdZPamiecia": 0.000466,
+     "usdRezerwacja": 0.004755,
+     "procentKosztuRozmowy": 19
+    },
+    "75": {
+     "odczytow": 17,
+     "usd": 0.002212,
+     "usdZPamiecia": 0.000667,
+     "usdRezerwacja": 0.007387,
+     "procentKosztuRozmowy": 29.6
+    },
+    "100": {
+     "odczytow": 23,
+     "usd": 0.003003,
+     "usdZPamiecia": 0.000868,
+     "usdRezerwacja": 0.010021,
+     "procentKosztuRozmowy": 40.2
+    }
+   }
+  },
+  "30": {
+   "tur": 45,
+   "rozmowa": {
+    "usd": 0.015499,
+    "usdZPamiecia": 0.006549
+   },
+   "ochrona": {
+    "25": {
+     "odczytow": 11,
+     "usd": 0.001406,
+     "usdZPamiecia": 0.00045,
+     "usdRezerwacja": 0.004718,
+     "procentKosztuRozmowy": 9.1
+    },
+    "50": {
+     "odczytow": 22,
+     "usd": 0.002862,
+     "usdZPamiecia": 0.000825,
+     "usdRezerwacja": 0.009554,
+     "procentKosztuRozmowy": 18.5
+    },
+    "75": {
+     "odczytow": 33,
+     "usd": 0.004312,
+     "usdZPamiecia": 0.001194,
+     "usdRezerwacja": 0.014382,
+     "procentKosztuRozmowy": 27.8
+    },
+    "100": {
+     "odczytow": 45,
+     "usd": 0.005896,
+     "usdZPamiecia": 0.001598,
+     "usdRezerwacja": 0.019655,
+     "procentKosztuRozmowy": 38
+    }
+   }
+  },
+  "60": {
+   "tur": 90,
+   "rozmowa": {
+    "usd": 0.032055,
+    "usdZPamiecia": 0.014105
+   },
+   "ochrona": {
+    "25": {
+     "odczytow": 22,
+     "usd": 0.002824,
+     "usdZPamiecia": 0.000786,
+     "usdRezerwacja": 0.009463,
+     "procentKosztuRozmowy": 8.8
+    },
+    "50": {
+     "odczytow": 45,
+     "usd": 0.005874,
+     "usdZPamiecia": 0.001576,
+     "usdRezerwacja": 0.019589,
+     "procentKosztuRozmowy": 18.3
+    },
+    "75": {
+     "odczytow": 67,
+     "usd": 0.008777,
+     "usdZPamiecia": 0.002316,
+     "usdRezerwacja": 0.029251,
+     "procentKosztuRozmowy": 27.4
+    },
+    "100": {
+     "odczytow": 90,
+     "usd": 0.011813,
+     "usdZPamiecia": 0.003091,
+     "usdRezerwacja": 0.039358,
+     "procentKosztuRozmowy": 36.9
+    }
+   }
+  }
+ },
+ "miesiac": {
+  "2": {
+   "rozmowa": 0.45,
+   "ochrona 25%": 0.04,
+   "ochrona 50%": 0.09,
+   "ochrona 75%": 0.13,
+   "ochrona 100%": 0.18,
+   "ochrona 100% z pamięcią (prognoza)": 0.05,
+   "rezerwacja 100%": 0.6
+  },
+  "10": {
+   "rozmowa": 2.24,
+   "ochrona 25%": 0.19,
+   "ochrona 50%": 0.43,
+   "ochrona 75%": 0.66,
+   "ochrona 100%": 0.9,
+   "ochrona 100% z pamięcią (prognoza)": 0.26,
+   "rezerwacja 100%": 3.01
+  },
+  "100": {
+   "rozmowa": 22.42,
+   "ochrona 25%": 1.9,
+   "ochrona 50%": 4.27,
+   "ochrona 75%": 6.64,
+   "ochrona 100%": 9.01,
+   "ochrona 100% z pamięcią (prognoza)": 2.6,
+   "rezerwacja 100%": 30.06
+  },
+  "500": {
+   "rozmowa": 112.08,
+   "ochrona 25%": 9.48,
+   "ochrona 50%": 21.33,
+   "ochrona 75%": 33.18,
+   "ochrona 100%": 45.05,
+   "ochrona 100% z pamięcią (prognoza)": 13.02,
+   "rezerwacja 100%": 150.31
+  },
+  "1000": {
+   "rozmowa": 224.16,
+   "ochrona 25%": 18.96,
+   "ochrona 50%": 42.66,
+   "ochrona 75%": 66.36,
+   "ochrona 100%": 90.09,
+   "ochrona 100% z pamięcią (prognoza)": 26.04,
+   "rezerwacja 100%": 300.63
+  }
+ },
+ "lagodnePozaUdzialem": {
+  "na każdy 1% tur z łagodnym ostrzeżeniem, za 1000 tur, USD": 0.000986
+ }
+}

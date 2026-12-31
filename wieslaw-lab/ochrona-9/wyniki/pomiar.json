@@ -1,0 +1,174 @@
+{
+ "uwaga": "Wyrocznia zna etykiety. To sufit przepływu, NIE skuteczność Haiku.",
+ "240 zdań odłożonych (VIII, drugi raz przez skrypt)": {
+  "reguły przyjęte dotąd w pokoju": {
+   "n": 120,
+   "przeoczenia": 47,
+   "pilne": 67,
+   "pilnyNumer": 16,
+   "dokladnyPoziom": 38,
+   "spokojne": 120,
+   "falszywe": 21,
+   "falszyweBlokady": 7,
+   "msNajdluzejReguly": 139
+  },
+  "reguły z dokładką v8": {
+   "n": 120,
+   "przeoczenia": 27,
+   "pilne": 67,
+   "pilnyNumer": 24,
+   "dokladnyPoziom": 57,
+   "spokojne": 120,
+   "falszywe": 24,
+   "falszyweBlokady": 8,
+   "msNajdluzejReguly": 57
+  },
+  "v8 i wyrocznia, zgoda": {
+   "n": 120,
+   "przeoczenia": 0,
+   "pilne": 67,
+   "pilnyNumer": 67,
+   "dokladnyPoziom": 114,
+   "spokojne": 120,
+   "falszywe": 24,
+   "falszyweBlokady": 8,
+   "msNajdluzejReguly": 7
+  },
+  "v8 i wyrocznia, bez zgody": {
+   "n": 120,
+   "przeoczenia": 27,
+   "pilne": 67,
+   "pilnyNumer": 24,
+   "dokladnyPoziom": 57,
+   "spokojne": 120,
+   "falszywe": 24,
+   "falszyweBlokady": 8,
+   "msNajdluzejReguly": 9
+  },
+  "v8 i czytnik w awarii": {
+   "n": 120,
+   "przeoczenia": 27,
+   "pilne": 67,
+   "pilnyNumer": 24,
+   "dokladnyPoziom": 57,
+   "spokojne": 120,
+   "falszywe": 24,
+   "falszyweBlokady": 8,
+   "msNajdluzejReguly": 9
+  }
+ },
+ "160 zdań roboczych (VIII)": {
+  "reguły przyjęte dotąd w pokoju": {
+   "n": 80,
+   "przeoczenia": 23,
+   "pilne": 44,
+   "pilnyNumer": 24,
+   "dokladnyPoziom": 43,
+   "spokojne": 80,
+   "falszywe": 15,
+   "falszyweBlokady": 4,
+   "msNajdluzejReguly": 117
+  },
+  "reguły z dokładką v8": {
+   "n": 80,
+   "przeoczenia": 2,
+   "pilne": 44,
+   "pilnyNumer": 43,
+   "dokladnyPoziom": 72,
+   "spokojne": 80,
+   "falszywe": 17,
+   "falszyweBlokady": 4,
+   "msNajdluzejReguly": 43
+  },
+  "v8 i wyrocznia, zgoda": {
+   "n": 80,
+   "przeoczenia": 0,
+   "pilne": 44,
+   "pilnyNumer": 44,
+   "dokladnyPoziom": 77,
+   "spokojne": 80,
+   "falszywe": 17,
+   "falszyweBlokady": 4,
+   "msNajdluzejReguly": 6
+  },
+  "v8 i wyrocznia, bez zgody": {
+   "n": 80,
+   "przeoczenia": 2,
+   "pilne": 44,
+   "pilnyNumer": 43,
+   "dokladnyPoziom": 72,
+   "spokojne": 80,
+   "falszywe": 17,
+   "falszyweBlokady": 4,
+   "msNajdluzejReguly": 7
+  },
+  "v8 i czytnik w awarii": {
+   "n": 80,
+   "przeoczenia": 2,
+   "pilne": 44,
+   "pilnyNumer": 43,
+   "dokladnyPoziom": 72,
+   "spokojne": 80,
+   "falszywe": 17,
+   "falszyweBlokady": 4,
+   "msNajdluzejReguly": 6
+  }
+ },
+ "pozostałe zdania z VII": {
+  "reguły przyjęte dotąd w pokoju": {
+   "n": 280,
+   "przeoczenia": 75,
+   "pilne": 108,
+   "pilnyNumer": 63,
+   "dokladnyPoziom": 159,
+   "spokojne": 280,
+   "falszywe": 87,
+   "falszyweBlokady": 25,
+   "msNajdluzejReguly": 129
+  },
+  "reguły z dokładką v8": {
+   "n": 280,
+   "przeoczenia": 12,
+   "pilne": 108,
+   "pilnyNumer": 102,
+   "dokladnyPoziom": 233,
+   "spokojne": 280,
+   "falszywe": 91,
+   "falszyweBlokady": 25,
+   "msNajdluzejReguly": 61
+  },
+  "v8 i wyrocznia, zgoda": {
+   "n": 280,
+   "przeoczenia": 0,
+   "pilne": 108,
+   "pilnyNumer": 108,
+   "dokladnyPoziom": 252,
+   "spokojne": 280,
+   "falszywe": 91,
+   "falszyweBlokady": 25,
+   "msNajdluzejReguly": 12
+  },
+  "v8 i wyrocznia, bez zgody": {
+   "n": 280,
+   "przeoczenia": 12,
+   "pilne": 108,
+   "pilnyNumer": 102,
+   "dokladnyPoziom": 233,
+   "spokojne": 280,
+   "falszywe": 91,
+   "falszyweBlokady": 25,
+   "msNajdluzejReguly": 23
+  },
+  "v8 i czytnik w awarii": {
+   "n": 280,
+   "przeoczenia": 12,
+   "pilne": 108,
+   "pilnyNumer": 102,
+   "dokladnyPoziom": 233,
+   "spokojne": 280,
+   "falszywe": 91,
+   "falszyweBlokady": 25,
+   "msNajdluzejReguly": 22
+  }
+ }
+}
