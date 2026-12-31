@@ -13,6 +13,16 @@ const start=ms=>({start_date:new Date(ms).toISOString(),start_date_local:new Dat
 const importy=x=>x.baza(db=>db.prepare('SELECT * FROM przyjete_importy ORDER BY nr').all().map(w=>({...w})))
 const ocen=(x,s,id,feel,comment,wersja=0,dlaTrenera=true)=>x.s.ok('ocenaTreningu',{dostawca:'intervals',id,feel,comment,wersja,dlaTrenera},s)
 
+test('poprawka startu o godzinę nie zatrzymuje się na równym biegu obok, a nowy bieg z takim samym przesunięciem dalej pyta',async t=>{
+  const x=await swiat(t),{icu}=x,ola=await x.wejdz('ola'),a=icu.dodaj('i7',rano(5),6000,1800),b=icu.dodaj('i7',rano(5)+5*H,6000,1800)
+  await x.polacz(ola,'i7')
+  icu.zmien('i7',b,start(rano(5)+3*H))
+  let st=await x.pobierz(ola)
+  const r=await zmien(x,ola,st,st.uwagi.find(w=>w.id===b),'zrodlo');assert.equal(r.s,200,JSON.stringify(r))
+  icu.dodaj('i7',rano(5)-H,6000,1800);st=await x.pobierz(ola)
+  assert.deepEqual(st.czekaja.map(w=>w.kolizje.map(k=>[k.wpis,k.zegar])),[[[a,1]]])
+})
+
 test('przesunięty start: różnica na ekranie, dziennik bez zmian do wyboru; po przyjęciu ocena, odpowiedź trenera i historia idą za treningiem',async t=>{
   const x=await swiat(t),{s,icu}=x
   await x.zgoda()

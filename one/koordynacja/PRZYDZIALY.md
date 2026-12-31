@@ -5,6 +5,8 @@ Stan na 31 grudnia 2026, wieczorem. 1.4.6 ma BLOCK, 1.4.7 w pracy. Prowadzi Klau
 
 ## Przydziały
 
+**Podział obowiązujący od 31.12.2026 (Dyrektor), zastępuje wiersze Cloud I i II w tabeli niżej:** Cloud I mapy, trasy GPS, historia biegowa i Replay. Cloud II matematyka sportowa, Sports Brain, odznaki, rekordy i integralność wyników. Cloud III Wiesław, rozmowa, pamięć i inteligencja. Stan wszystkich dostaw: `FINAL-ASSEMBLY.md`.
+
 | Kto | Zakres | Czego nie rusza | Gałąź robocza |
 |---|---|---|---|
 | Klaudiusz I | architektura, integracja, wydania, zgodność danych, nawigacja, migracja, Native Run: Kotlin, silnik GPS i APK | | `codex/claudius-stabilizacja-133` |

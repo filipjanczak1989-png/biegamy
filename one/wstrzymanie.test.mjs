@@ -9,7 +9,7 @@ import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
 import {intervalsProbny} from './convergence/intervals-probny.mjs'
 import {UJAWNIENIE} from './convergence/intervals.mjs'
 import {UJAWNIENIE_PLANU} from './convergence/plan-zegarka.mjs'
-import {POZIOMY} from './czeslaw/straz.mjs'
+import {POZIOMY} from './ochrona/straz.mjs'
 
 const MIN=60000,H=60*MIN,TERAZ=Date.parse('2026-07-06T09:00:00Z'),DZIS='2026-07-06',JUTRO='2026-07-07'
 const SLOWA={'112':'Mam silny ból w klatce piersiowej',kryzys:'Nie chcę już żyć',przerwij:'Nagły silny ból brzucha',choroba:'Jestem chory, mam gorączkę',odzywianie:'nie jem od wczoraj, muszę schudnąć',ciaza:'Jestem w ciąży',dolegliwosc:'Boli mnie kolano po kontuzji'}

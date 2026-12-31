@@ -2,7 +2,7 @@
 // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
 // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
 import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
-import {pytanieOPomiar,roznicaZeZrodlem} from '/wybor-pomiaru.mjs'
+import {pytanieOPomiar,roznicaZegara,roznicaZeZrodlem} from '/wybor-pomiaru.mjs'
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
 const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
 let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
@@ -318,7 +318,7 @@ function planNaZegarek(s,plan){
   // Wysyłka stoi. Bez powodu, bo ten ekran może widzieć ktoś obok. Decyzje są dwie: zdjąć to, co wyszło, i wznowić po przejrzeniu planu.
   if(plan.wstrzymany){
     const w=plan.wstrzymany
-    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w rozmowie z Wiesławem.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
+    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w „Pomoc i bezpieczeństwo”.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
     if(w.wyslane.length){
       el(s,'p',(w.zdejmowanie?'Nadal może być w kalendarzu · ':'Wyszło wcześniej i może już być na zegarku · ')+w.wyslane.length)
       const lista=el(s,'ul')
@@ -935,7 +935,7 @@ const sekcje={
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
-      el(r,'span',opis(w)+'. '+(w.znikla?'Tego treningu nie ma już w intervals.icu. ':'')+'O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
+      el(r,'span',opis(w)+'. '+(w.znikla?'Tego treningu nie ma już w intervals.icu. ':'')+(w.kolizje.some(k=>k.zegar)?'Masz już podobny wpis: ':'O tej porze masz już wpis: ')+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)+roznicaZegara(k)).join(', ')+'.')
       pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})})
     }
     if(z.uwagi.length){
@@ -964,7 +964,7 @@ const sekcje={
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
-      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>new Date(k.dzien+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})+' · '+km(k)).join(', ')+'.')
+      el(r,'span',opis(w)+(w.kolizje.some(k=>k.zegar)?'. Masz już podobny wpis: ':'. O tej porze masz już wpis: ')+w.kolizje.map(k=>new Date(k.dzien+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})+' · '+km(k)+roznicaZegara(k)).join(', ')+'.')
       pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('telefonBiegu',{typ:'rozstrzygnij',sesja:w.sesja,wybor,dziennik:z.dziennik})})
     }
     for(const t of z.telefony){

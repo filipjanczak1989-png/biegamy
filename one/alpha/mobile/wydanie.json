@@ -13,9 +13,10 @@
     "migration": "none"
   },
   "changes": [
-    "Gdy napiszesz Wiesławowi o nagłym zagrożeniu, numer 112 jest w pierwszej odpowiedzi, a trening stoi także po awarii i na innym telefonie.",
-    "Po odtworzeniu danych z kopii nie wracają cofnięte zgody, stare plany ani zamknięte alarmy.",
-    "Ten sam bieg z dwóch urządzeń: widzisz oba pomiary i wybierasz, który zostaje.",
+    "Nowy ekran „Pomoc i bezpieczeństwo”: numery pomocy i przycisk, który wstrzymuje treningi. Wyjaśnisz tam też zgłoszoną sprawę, na każdym swoim telefonie.",
+    "BiegaMy One działa w całości bez Wiesława. W tym wydaniu jest wyłączony.",
+    "Ten sam bieg z dwóch urządzeń: widzisz oba pomiary i wybierasz, który zostaje. Także gdy zegar był przestawiony o godzinę.",
+    "Po odtworzeniu danych z kopii wracają też nowsze treningi i wiadomości, a cofnięte zgody i stare plany nie wracają.",
     "Zdobyta odznaka zostaje także po poprawieniu treningu."
   ]
 }

@@ -1,11 +1,12 @@
-# Stan na 31 grudnia 2026
+# Stan na 1 stycznia 2027
 
 Jedyna strona, którą Dyrektor musi czytać. Funkcje i ich stany: `PODSTAWY.md`. Zadania: `TASKS.md`. Gotowe polecenia: `ZLECENIA.md`. Usterki: `KNOWN-ISSUES.md`. Kto nad czym pracuje: `PRZYDZIALY.md`. Głos: `KONTRAKT-GLOSU.md`. Wyniki odbioru całego zespołu: `ODBIOR.md`.
 
 ## Które wydanie
 
-- **Do odbioru:** nic. 1.4.6 ma BLOCK. W 1.4.7 trzy z czterech P0 mają PASS Wicedyrektora w jego zakresie, J17-01 jest otwarte.
-- **1.4.7, sekwencja 24, SAFETY FIRST:** gałąź robocza `codex/claudius-stabilizacja-133`, nienominowane. Alarm przeżywa awarię bazy i zapasu, starsza kopia nie cofa zgód, alarmów ani planów, cztery zasady pomiaru, odznaki z historii, wybór przy zmianie w intervals.icu, osobny wyłącznik rekomendacji Wiesława. Co otwarte: `SPIS-1.4.7.md`. Dowody: `MAPA-1.4.7.md`.
+- **Cały zespół, stan dostaw i decyzje:** `FINAL-ASSEMBLY.md`. Uruchomienie i powrót: `WYDANIE-1.4.7.md`.
+- **Do odbioru:** 1.4.6 ma BLOCK. 1.4.7 ma dwa osobne odbiory: podstawowe One bez Wiesława (`WERDYKT-ONE-1.4.7.md`) i Wiesław (`WERDYKT-WIESLAW-1.4.7.md`, BLOCK przez J17-01).
+- **1.4.7, sekwencja 24, SAFETY FIRST:** gałąź robocza `codex/claudius-stabilizacja-133`, nienominowane. Alarm przeżywa awarię bazy i zapasu, starsza kopia nie cofa zgód, alarmów ani planów, cztery zasady pomiaru, odznaki z historii, wybór przy zmianie w intervals.icu, osobny wyłącznik rekomendacji Wiesława. Wiesław domyślnie wyłączony, a zgłoszenie problemu, stan ochrony i zamknięcie sprawy są w podstawowym One. Co otwarte: `SPIS-1.4.7.md`. Dowody: `MAPA-1.4.7.md`.
 - **1.4.6, sekwencja 23:** odrzucone, werdykt BLOCK (Janusz XVII, Wicedyrektor, Astra I). Zamrożone `db578595` jako wersja BEFORE.
 - **1.4.5, sekwencja 22, SAFETY & INTEGRITY:** zastąpione przez 1.4.6, zamrożone `9ed3b0cb`, gałąź `wydanie/one-1.4.5`. Regresja bez błędów, Linux 36 z 36, Windows 10 z 10. Alarm oddzielony od rozmowy i zamykany tylko świadomym potwierdzeniem, propozycje sprzed alarmu nieważne, Intervals i FIT bez cichych pomyłek, mile i prędkości. Lista: WIE-11 do WIE-16, XVII, XV-05, INT-04 do INT-07, FIT-01, SER-01 w `KNOWN-ISSUES.md`. Wyniki i instrukcja: `ODBIOR.md`. Wicedyrektor: XVII-01 do XVII-05, 23 z 23 PASS. Astra III: odbiór częściowy. Otwarte: werdykt Janusza, rozpoznawanie objawów bez słów kluczowych (WIE-19, WIE-21) i cztery ustalenia RC XV dla trenera (RC15-02 do RC15-05). Bez werdyktu Janusza nie jest gotowe.
 - **1.4.4, sekwencja 21:** zamrożone `e7702923`, wynik wspólny BLOCK, zastępuje je 1.4.5. 1.4.3 oraz potwierdzenia Intervals, trwały alarm, poprawki trenera z RC XV i liczenie odcinków. Lista: INT, WIE-02, WIE-08, WIE-09, XV i TEST-11 w `KNOWN-ISSUES.md`. Wyniki dokładnego numeru dopiszę po próbach.
@@ -42,10 +43,10 @@ Dwa fizyczne telefony. Safari. Dźwięk i mikrofon na Windows. Miganie na komput
 | Silny ból z formularza: czy ma wstrzymywać trening (XXXIV-03), decyzja z lekarzem | dziś ból stoi przed planem, ale niczego nie blokuje |
 | Ciąża i dolegliwość: czy mają zatrzymywać wysyłkę na zegarek, decyzja z lekarzem | dziś nie zatrzymują |
 | Trening wysłany przed 112: zdejmować samemu czy zostawić przycisk | dziś zdejmuje osoba |
-| Bieg z zegarem przestawionym o równe godziny: czy pytać „czy to ten sam?” (łatka 03 Cloud II) | taki bieg liczy się dwa razy bez pytania |
-| Czy 1.4.7 wychodzi z rekomendacjami Wiesława, czy bez (`czeslaw/REKOMENDACJE.md`) | domyślnie są włączone |
+| Zegarek zostawiony przy polskiej godzinie w podróży i ukrycie 31 odznak bez reguły (łatki 04 i 05 Cloud II): zgodę podaje gałąź Cloud II, potrzebne potwierdzenie Dyrektora | obie są włączone, da się je cofnąć osobno |
+| Kiedy i komu włączyć Wiesława | podstawowe One wychodzi bez niego. Rekomendacje mają nadal osobny wyłącznik (`czeslaw/REKOMENDACJE.md`) |
 | Cztery odznaki z danych o samopoczuciu: treść zgody | nie da się ich zdobyć w One, dawne zostają |
-| Reguły rozpoznania zagrożeń: lekarz i psycholog | 1.4.7 nie może ich wydać |
+| Reguły rozpoznania zagrożeń: lekarz i psycholog | blokuje Wiesława, nie One |
 | Fizjoterapeuta do przeglądu 130 ćwiczeń | biblioteka Astry I nie wejdzie do Studia |
 | Jak Wiesław ma rozumieć zwykłą mowę (`dokumenty/WIESLAW-WARIANTY.md`) | bez modelu rozumie mniej więcej co trzecie nowe zdanie |
 | Uruchomienie audytu liczników akcji, tylko odczyt (`migracja/MIGRACJA.md`) | nie wiadomo, czy i o ile publiczny licznik jest zawyżony |

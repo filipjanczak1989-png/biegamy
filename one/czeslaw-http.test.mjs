@@ -147,7 +147,7 @@ test('poza laboratorium Wiesława nie ma: serwer bez tożsamości laboratoryjnej
   const origin='http://127.0.0.1:'+http.address().port
   for(const typ of POLECENIA_CZESLAWA){
     const r=await fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q:{miejsce:'ogolne'},sesja:'0'.repeat(64),rewizja:0})})
-    assert.ok(r.status>=400&&r.status<500,typ+': '+r.status)
+    assert.equal(r.status,503,typ+': moduł jest wyłączony')
     assert.doesNotMatch(await r.text(),/Wiesław|osobowosc|powitanie/)
   }
   assert.doesNotMatch(await (await fetch(origin+'/')).text(),/data-czeslaw/)

@@ -61,7 +61,7 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
   for(const p of PAKIETY)db.prepare('INSERT OR IGNORE INTO studio_pakiety VALUES(?,?,?,1)').run(p.id,p.nazwa,JSON.stringify(p.funkcje))
   // Pełny pakiet, którego operator nie zmieniał, dostaje też funkcje dodane w nowszym wydaniu.
   db.prepare("UPDATE studio_pakiety SET funkcje=? WHERE id='pelny' AND wersja=1").run(JSON.stringify(Object.keys(FUNKCJE)))
-  const straz={otwarte:false},widoczne=()=>Object.fromEntries(Object.entries(FUNKCJE).filter(([f])=>straz.otwarte||!NOWE.includes(f)))
+  const straz={otwarte:false,pomocnik:true},widoczne=()=>Object.fromEntries(Object.entries(FUNKCJE).filter(([f])=>(straz.otwarte||!NOWE.includes(f))&&(straz.pomocnik||f!=='wieslaw')))
   const marka=db.prepare('SELECT * FROM studio_marka WHERE org=?'),pakiet=db.prepare('SELECT * FROM studio_pakiety WHERE id=?'),org=db.prepare('SELECT * FROM studio_organizacje WHERE org=?')
   // Nowa organizacja próbuje wszystkiego. Operator może ją przenieść do węższego pakietu.
   const pakietOrg=id=>pakiet.get(org.get(id)?.pakiet??'pelny')??pakiet.get('pelny')
@@ -143,6 +143,9 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
     }]
   }
   return {polecenia,funkcje,markaOne,widokMarki,zegar,pakietOrg,
+    // Opcjonalny Wiesław: bez niego nie ma też funkcji „Wiesław” w pakietach, niezależnie od ustawień operatora.
+    pomocnik(tak){straz.pomocnik=tak},
+    maPomocnika:()=>straz.pomocnik,
     otworz(tak){
       straz.otwarte=tak
       if(!tak)return

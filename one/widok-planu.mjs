@@ -26,7 +26,7 @@ export const odcinkiDnia=l=>l.map(w=>{
   return [(n>1?n+' × ':'')+ile,[w.rodzaj.toLowerCase()+(w.tempo?' po '+czas(w.tempo)+(w.tempoDo?' do '+czas(w.tempoDo):'')+'/km':''),n>1&&przerwa?'między nimi '+przerwa:'',w.strefa?'strefa tętna '+w.strefa:'',w.kadencja?w.kadencja+' kroków/min':''].filter(Boolean).join(', ')]
 })
 const STANY={wykonany:'Wykonany',niewykonany:'Niewykonany',zaplanowany:'Zaplanowany','brak danych':'Brak danych o wykonaniu',odpoczynek:''}
-const SPOSOBY={plik:'z pliku FIT',wybór:'wskazany przez zawodnika',automat:'rozpoznany po dniu i rodzaju',seria:'mobilność z Wiesławem'}
+const SPOSOBY={plik:'z pliku FIT',wybór:'wskazany przez zawodnika',automat:'rozpoznany po dniu i rodzaju',seria:'potwierdzone ćwiczenia mobilności'}
 export const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c)
 const wpis=w=>[dzienPl(w.dzien),w.grupa==='bieg'?'Bieg'+(w.rodzaj?' '+w.rodzaj:''):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),
   w.utc?new Date(w.utc).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'}):''].filter(Boolean).join(' · ')
@@ -256,7 +256,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
   function uwagiPlanu(p,t,cel){
     const uwaga=(id,...zdania)=>{const u=el(p,'div','','uwaga');u.dataset.uwaga=id;for(const z of zdania)el(u,'p',z);return u}
     if(t.niepotwierdzony)uwaga('niepotwierdzony',cel?'Dane wróciły z kopii zapasowej i nie da się potwierdzić, czy to ostatnia wersja tego planu. Zawodnik na razie go nie dostaje, a zegarek nie dostaje treningów. Sprawdź plan i zapisz go jeszcze raz, choćby jeden trening: to potwierdzi całość.':'Dane wróciły z kopii zapasowej i nie da się potwierdzić, czy to ostatnia wersja planu. Poczekaj, aż trener zapisze go jeszcze raz. Własny plan zapisz jeszcze raz tutaj.')
-    else if(t.wstrzymane)uwaga('wstrzymane','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w rozmowie z Wiesławem. Trener widzi plan tak jak zwykle i nie dostaje od nas informacji o wstrzymaniu.')
+    else if(t.wstrzymane)uwaga('wstrzymane','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w „Pomoc i bezpieczeństwo”. Trener widzi plan tak jak zwykle i nie dostaje od nas informacji o wstrzymaniu.')
     if(cel&&t.bolTrwa)uwaga('bol',t.bolTrwa===1?'Zawodnik pokazał Ci zgłoszenie bólu, które trwa. Przeczytaj je, zanim zatwierdzisz trening.':'Zawodnik pokazał Ci zgłoszenia bólu, które trwają ('+t.bolTrwa+'). Przeczytaj je, zanim zatwierdzisz trening.')
     else if(t.bolTrwa?.length)uwaga('bol','Masz zgłoszony ból, który trwa: '+t.bolTrwa.map(b=>b.miejsce.toLowerCase()+' ('+b.nasilenie.toLowerCase()+')').join(', ')+'. Plan mógł powstać wcześniej i tego nie uwzględniać.')
     if(t.sprzedPrzerwy){

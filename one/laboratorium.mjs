@@ -7,8 +7,12 @@ export const LABORATORIUM={
 export const zamkniety=nazwa=>(globalThis.document?.documentElement?.dataset?.zamkniete??'').split('|').includes(nazwa)
 // Wejście do World spoza sekcji Laboratorium: „Dziś” i rozmowa z Wiesławem. Oznaczenie idzie razem z wejściem, a wyłączony moduł wejścia nie ma.
 export const wejscieDoWorld=otworz=>otworz&&!zamkniety('World')?{nazwa:'Jezioro Świetlik',oznaczenie:'Laboratorium · gra',otworz}:null
+// Bez opcjonalnego pomocnika One nie wspomina o nim wcale: ani w wejściach, ani jako „teraz wyłączony”.
+export const bezPomocnika=()=>zamkniety('Wiesław')
 export const ZAMKNIETY='Ten moduł jest teraz wyłączony. Reszta One działa bez zmian.'
 export function laboratorium(root,{el,przycisk},moduly,otworz){
+  if(bezPomocnika())moduly=moduly.filter(n=>n!=='Wiesław Next')
+  if(!moduly.length)return null
   const s=el(root,'section','','laboratorium')
   el(s,'h2','Poznaj kolejne funkcje')
   el(s,'p','Pokazy, a nie część Twojego treningu. Niczego nie dopisują do dziennika ani planu.','sub')

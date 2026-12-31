@@ -3,7 +3,7 @@
 // zanim zostanie fizycznie skasowany. Kasuje go każde dopisanie oraz sprzątanie, które serwer woła sam, bez udziału użytkownika. Usuwanie: osoba kasuje rozmowę albo wszystkie
 // jednym poleceniem; usunięcie konta kasuje wszystko. Kopia danych oddaje całość. Pamięć nie trafia do modelu: brama AI nie przyjmuje
 // historii rozmowy, więc każde pytanie do modelu jest osobne.
-import {kasowanie} from './kasowanie.mjs'
+import {kasowanie} from '../ochrona/kasowanie.mjs'
 
 export const RETENCJA=30*86400000,LIMIT_WPISOW=200,LIMIT_TEKSTU=4000
 export function pamiec(db,{zegar=Date.now}={}){

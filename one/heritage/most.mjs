@@ -1,3 +1,4 @@
+import {WSTRZYMANE} from './fakty-odznak.mjs'
 import {sezon} from './sezony.mjs'
 import {wybor} from './ciaglosc.mjs'
 import {publikacje} from './publikacje.mjs'
@@ -101,7 +102,8 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     const zapisane=new Set(JSON.parse(komunikaty.lista).filter(x=>x.typ==='Zdobyta odznaka').map(x=>x.nr))
     const lista=historia(db,{org,konto}).odczyt().lista.filter(b=>b.stan==='ważna')
     const widoczne=zdarzenia(org,{kto:konto,osoby:[],relacje:[],wpisy:[],pojedynki:[]},lista,[],[])
-    return lista.filter((b,i)=>zapisane.has(widoczne[i].nr)&&definicje.some(o=>o.id===b.id&&!o.hidden))
+    // Odznaki z samopoczucia i komentarzy widzi tylko osoba, także gdy udostępnia kolekcję.
+    return lista.filter((b,i)=>zapisane.has(widoczne[i].nr)&&!WSTRZYMANE.includes(b.id)&&definicje.some(o=>o.id===b.id&&!o.hidden))
       .reverse().slice(0,3).map(b=>b.id)
   }
   async function wykonaj(s,q){
@@ -205,7 +207,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         historia:medale.map(b=>({...b,ocena:polityka(b,{
           spelniona:wynik.spelnione.includes(b.id),
           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,
-        katalog:definicje.filter(b=>!b.hidden||wynik.lista.some(x=>x.id===b.id)),
+        katalog:definicje.filter(b=>!b.hidden&&!b.bez_reguly||wynik.lista.some(x=>x.id===b.id)),
         cele,post,biegi:biegi.map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
     }
     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))

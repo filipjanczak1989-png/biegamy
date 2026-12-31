@@ -5,7 +5,8 @@
 //
 //   <katalog>/<numer>-decyzje.sqlite   wpisy dziennika z ostatnich 90 dni: tyle samo, ile żyje rejestr usunięć obok kopii. Starszej kopii i tak nie wolno odtworzyć.
 //   <katalog>/<numer>-plany.sqlite     wersje planów treningowych (swiadek-planow.mjs).
-//   <katalog>/<numer>-ochrona.sqlite   zapas ochrony po objawie (zapas-ochrony.mjs), z tego samego powodu w tym samym miejscu.
+//   <katalog>/<numer>-wpisy.sqlite     treningi i wiadomości z ostatnich 90 dni (swiadek-wpisow.mjs).
+//   <katalog>/<numer>-ochrona.sqlite   zapas ochrony po objawie (ochrona/zapas.mjs), z tego samego powodu w tym samym miejscu.
 //
 // numer to początek skrótu pierwszego wpisu, więc kopia tej samej bazy trafia do tego samego świadka, a obca nigdy.
 //
@@ -95,7 +96,7 @@ export const ODMOWY=Object.freeze({
 })
 export const jestSwiadek=(katalog,id)=>existsSync(plikDecyzji(katalog,id))
 // Bazy albo świadek zmieniły miejsce. Bierzemy kopię wiedzy z dawnego i niczego w nim nie zmieniamy, bo może tam pracować inny serwer.
-export function przejmij(skad,dokad,id,pliki=['-ochrona.sqlite','-plany.sqlite','-decyzje.sqlite']){
+export function przejmij(skad,dokad,id,pliki=['-ochrona.sqlite','-plany.sqlite','-wpisy.sqlite','-decyzje.sqlite']){
   if(!skad||resolve(skad)===resolve(dokad)||!pliki.some(n=>existsSync(join(skad,id+n))))return false
   mkdirSync(dokad,{recursive:true,mode:0o700})
   for(const n of pliki){

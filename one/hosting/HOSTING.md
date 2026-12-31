@@ -54,11 +54,13 @@ Próba znalazła tu prawdziwy błąd: pierwsza wersja pliku przechodziła walida
 - Kopie i rejestr podpisuje klucz serwera. Kto dostanie się do drugiej lokalizacji, nie podłoży własnych.
 - Odtworzenie nigdy nie nadpisuje istniejących baz. Bez pewności, że rejestr usunięć jest aktualny, odmawia, zanim cokolwiek wgra.
 
-## Świadek: starsze bazy nie cofają decyzji (`swiadek.mjs`, `swiadek-planow.mjs`, `zapas-ochrony.mjs`)
+## Świadek: starsze bazy nie cofają decyzji ani treningów (`swiadek.mjs`, `swiadek-planow.mjs`, `swiadek-wpisow.mjs`, `ochrona/zapas.mjs`)
 
 - Katalog `<kopie>/ochrona`. Zapisuje go działający serwer, po każdej decyzji. Nie kasuj go razem z bazami.
 - Przy starcie serwer dopisuje bazom to, czego im brakuje. Gdy nie da się tego rozstrzygnąć, nie wstaje i mówi dlaczego.
 - Wtedy człowiek sprawdza stan i podaje własne oświadczenie: `node one/hosting/polecenie.mjs uzgodnij <bazy> <kopie> "<oświadczenie>"`. Plany osób czekają potem na ponowny zapis trenera.
+- Treningi, inne aktywności, poprawki i wiadomości z ostatnich 90 dni wracają do starszej bazy przy starcie, po jednym razie. Dziennik usługi mówi ile: `wpisy-od-swiadka`. Gdy ten świadek nie działa, One pracuje dalej i mówi o tym `swiadek-wpisow`.
+- Nie wracają: oceny, notatki, ból, jedzenie, zdjęcia, starty, siłownia, studio i społeczność zapisane po kopii. Odznaki liczą się na nowo z treningów. Ostatni wpis sprzed samej awarii może nie zdążyć do świadka, jeśli proces zginie między bazą a świadkiem. Jest wtedy w bieżącej bazie, ale nie w kopii.
 - Czego nie ma: świadek nie wychodzi jeszcze do drugiej lokalizacji. Trzeba to dopisać do `lustro.mjs`, zanim na serwer trafi pierwsza prawdziwa osoba.
 
 ## Usunięte konto nie wraca (`usuniecia.mjs`, `kopie.mjs`, `lustro.mjs`)

@@ -6,7 +6,7 @@
 // Przeterminowana nie wychodzi w kopii danych, także zanim sprzątanie ją skasuje.
 import {randomBytes} from 'node:crypto'
 import {sprawdzPropozycje} from './narzedzia.mjs'
-import {kasowanie} from './kasowanie.mjs'
+import {kasowanie} from '../ochrona/kasowanie.mjs'
 
 export const WAZNOSC=86400000,LIMIT_CZEKAJACYCH=20,SLAD=30*WAZNOSC
 const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})

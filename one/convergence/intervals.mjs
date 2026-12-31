@@ -500,7 +500,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           await praca.get('plan/'+k.konto)
           osoba(sesja,rewizja)
           const odmowa=naZegarek.wznow(k.konto,q.odcisk)
-          wymagaj(odmowa!=='blokada',409,'Najpierw wyjaśnij sprawę w rozmowie z Wiesławem.')
+          wymagaj(odmowa!=='blokada',409,'Najpierw wyjaśnij sprawę w „Pomoc i bezpieczeństwo”.')
           wymagaj(!odmowa,409,'Plan zmienił się w międzyczasie. Przejrzyj go jeszcze raz.')
           await wyslijPlan(k.konto)
           return {wznowiono:true}

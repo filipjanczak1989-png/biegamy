@@ -74,7 +74,7 @@ if(process.argv.includes('--zegarek')){
 const heritage=new DatabaseSync(pliki.heritage)
 var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(ustawienia?{zegarek:h=>straznik=zegarekIntervals(ustawienia,{laboratorium:true})(h)}:{})}),null,heritage,
   tozsamosc(g,dane,{demo:true,beta:process.argv.includes('--beta')?'Zamknięta Beta':null,dokumenty:process.argv.includes('--regulamin')?dokumenty():null,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,dane.katalog),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>ustawienia&&odlozOdwolanie(pliki.klub,ustawienia.klucz,k)}),
-    uwierzytelnienie:sesje(g,{dostawcy:[dostawca],laboratorium:!konta,miejsca})}))
+    uwierzytelnienie:sesje(g,{dostawcy:[dostawca],laboratorium:!konta,miejsca})}),null,{wieslaw:process.env.BM_BEZ_WIESLAWA!=='1'&&!process.argv.includes('--bez-wieslawa')})
 http.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+http.address().port+'\n'+JSON.stringify(opis)+(icu?'\n'+icu.adresy().zgoda.replace('/oauth/authorize',''):'')))
 process.stdin.once('end',async()=>{await straznik?.zatrzymaj();http.closeAllConnections();http.close(async()=>{await wydawca?.zamknij();await icu?.zamknij();rmSync(dir,{recursive:true,force:true});process.exit(0)})})
 // Polecenia dla próby kont: zmiana hasła i blokada u próbnego wydawcy, tak jakby zrobiła je osoba albo obsługa w BiegaMy.run.

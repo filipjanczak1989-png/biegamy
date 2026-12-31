@@ -44,15 +44,18 @@ const H=3600000
 // beta: nazwa środowiska na ekranach. Poza próbą nie ma zmyślonych biegów ani słów o danych testowych.
 // offline: strona zapasowa bez internetu (convergence/PWA.md). false wyłącza ją i sprząta telefony, które już ją mają.
 // wylaczone: moduły niezależne, których ten serwer nie pokazuje, na przykład ["world"] (one/moduly.mjs).
+// poTerminieOchrony: „wraca” albo „potwierdz”, co po 30 dniach od zgłoszenia zdrowotnego (ochrona/straz.mjs).
+// wieslaw: opcjonalny pomocnik. Bez tego pola go nie ma, a One jest kompletne (INDEPENDENT ONE).
 // domena i strona: strony bez konta (one/tresci/TRESCI.md). strona.tresc to katalog z treścią poza wydaniem, strona.indeksuj wpuszcza wyszukiwarki, a to wolno tylko Becie.
 // dziennikBledow: katalog dziennika błędów (DIAGNOSTYKA.md). Leży obok kopii zapasowych, a nie w nich, więc nie wchodzi do kopii ani do drugiej lokalizacji, a powrót do poprzedniego wydania go nie rusza.
 // akcjeOsoby: port organizatora wydarzeń, który przed usunięciem konta zachowuje jego wkład. Tylko próba, bo trwałego rejestru uczestników jeszcze nie ma (moduly.mjs).
 // Regulamin, politykę i zgody na dane o zdrowiu widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
-export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],domena=null,strona={},dziennikBledow=join(dirname(kopie),'diagnostyka'),commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],wieslaw=false,poTerminieOchrony='wraca',domena=null,strona={},dziennikBledow=join(dirname(kopie),'diagnostyka'),commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   // Literówka w wyłączniku modułu zatrzymuje start, zanim otworzą się bazy.
   dopuszczenia(wylaczone)
+  wymagaj(typeof wieslaw==='boolean',503,'Pole wieslaw to true albo false')
   wymagaj(strona.indeksuj!==true||tryb==='beta',503,'Wyszukiwarki wolno wpuścić tylko do Bety')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
   const laboratorium=tryb==='proba',log=(co,dodatek={})=>pisz({czas:new Date(zegar()).toISOString(),co,...dodatek})
@@ -146,9 +149,12 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   // Brak katalogu z treścią nie zatrzymuje One: strony pokazują wtedy treść z wydania, a powód jest w dzienniku.
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
-  const uslugi=klub(pliki.klub,{swiadek:g.swiadek,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
+  const uslugi=klub(pliki.klub,{swiadek:g.swiadek,poTerminieOchrony,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})})
-  const http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
+  const wpisy=uslugi.wrociloWpisow
+  if(wpisy?.blad)log('swiadek-wpisow',{powod:'Świadek treningów i wiadomości nie działa. One pracuje, ale starsza kopia nie odda wpisów z ostatnich godzin.'})
+  else if(wpisy?.dopisano||wpisy?.sporne)log('wpisy-od-swiadka',{ile:wpisy.dopisano,sporne:wpisy.sporne})
+  const http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{wylaczone,wieslaw,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
   // Budowa baz zmienia się tylko przy starcie. Wydanie, którego mapa ich nie zna, odpada już przy próbie na kopii.
   const nieznane=osobowe.nieznane()
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.

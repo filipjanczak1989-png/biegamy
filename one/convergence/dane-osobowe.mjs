@@ -1,5 +1,6 @@
-import {usunZOchrony} from '../zapas-ochrony.mjs'
+import {usunZOchrony} from '../ochrona/zapas.mjs'
 import {usunZPlanow} from '../swiadek-planow.mjs'
+import {odswiezWpisy} from '../swiadek-wpisow.mjs'
 import {randomUUID} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from '../genesis/genesis.mjs'
@@ -93,6 +94,7 @@ export function wyczyscPliki(pliki,konto,swiadek=null){
     }finally{db.close()}
   }
   wymagaj(usunZPlanow(swiadek,konto),503,'Nie da się usunąć planu od świadka')
+  wymagaj(odswiezWpisy(swiadek,pliki.klub,konto),503,'Nie da się usunąć wpisów od świadka')
   wymagaj(usunZOchrony(pliki.klub,konto,swiadek),503,'Nie da się usunąć zapisu ochrony')
   const slady=pozostalosci(pliki,konto)
   wymagaj(!slady.length,500,'Numer konta nadal występuje: '+slady.join(', '))
@@ -199,6 +201,7 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     let blad=null
     try{zarejestruj(wpisCofniecia({konto,kategoria,nr}))}catch(e){blad=e}
     wyczyscZdrowie(pliki,konto,kategoria)
+    wymagaj(odswiezWpisy(g.swiadek,pliki.klub,konto),503,'Nie da się odświeżyć wpisów u świadka')
     if(kategoria==='bol')wymagaj(usunZPlanow(g.swiadek,konto,{tylkoBol:true}),503,'Nie da się usunąć śladu zgłoszenia od świadka')
     if(blad)throw blad
     g.odnotujWyczyszczenieZdrowia(SYSTEM,{konto,kategoria,nr,mapa:WERSJA_MAPY})

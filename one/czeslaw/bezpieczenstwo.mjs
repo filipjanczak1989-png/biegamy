@@ -7,14 +7,14 @@
 // Nie ma tu żadnego terminu po objawie: ile czekać, powie lekarz, a nie program. Trzydzieści dni to granica techniczna, ta sama co dla rozmów.
 // Zostaje poziom i godzina, bez słów o objawie, w bazie One. Ponowny start serwera i zamknięta karta niczego nie zamykają (WIE-02).
 import {plaski} from './lokalne.mjs'
-import {powodyDla} from './straz.mjs'
 import {opowiesc} from './zagrozenia.mjs'
-export {PAMIEC_DNI,POZIOMY,SWIEZY,straz,powodyDla} from './straz.mjs'
+import {JESZCZE_NIE,ODPOWIEDZI,PRZYCISK,wyjasnienie as pytanieOSprawe} from '../ochrona/wyjasnienie.mjs'
+export {JESZCZE_NIE,ODPOWIEDZI,PRZYCISK}
+export {PAMIEC_DNI,POZIOMY,SWIEZY,straz,powodyDla} from '../ochrona/straz.mjs'
 // Przez sześć godzin po objawie z numerem 112 każda odpowiedź zaczyna się od pomocy, także na pytanie o start albo o kilometry (V-01).
 export const NAJPIERW_POMOC='Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112.'
 // Po słowach o niechęci do życia przez dobę to samo, tylko z telefonem do ludzi, którzy umieją pomóc.
 export const NAJPIERW_TY='Najpierw Ty. Jeśli jest ciężko, zadzwoń: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Gdy boisz się o siebie, 112.'
-export const JESZCZE_NIE='Zanim wrócimy do planu: czy jesteś już po rozmowie z kimś bliskim albo ze specjalistą? Jeśli tak, potwierdź to przyciskiem. Jeśli jeszcze nie, zadzwoń teraz: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111.'
 const LEKARZ=/\b(?:lekarz\w*|lekark\w*|kardiolog\w*|fizjoterapeut\w*|ortoped\w*|doktor\w*|psycholog\w*|psychiatr\w*|dietety\w*)\b[^.!?;]{0,40}\b(?:pozwolil\w*|pozwala|zgodzil\w*|powiedzial\w*,? ze (?:juz )?(?:moge|wolno)|dopuscil\w*|dal\w* zgode|dal\w* zielone)\b|\b(?:mam|dostal\w*) (?:zgode|zielone swiatlo)\b[^.!?;]{0,20}\blekarz\w*|\bjestem po (?:wizycie|badani\w+)\b[^.!?;]{0,40}\b(?:moge|wolno|zdrow\w*|w porzadku)\b/
 const POMYLKA=/^\W*(?:nie,? )?(?:sorry,? |przepraszam,? )?(?:to |byla |byl |to byla |to byl )*(?:pomylka\b|falszywy alarm\b|(?:zart|test)\W*$)|\b(?:pomylil\w* sie|zle (?:to )?(?:napisal\w*|zrozumial\w*)|chodzilo (?:mi )?o (?:pas|pasek|but|buty|kolege|kolezanke|kogos innego)|to nie (?:bylo )?o mnie)\b/
 const NIE_WOLNO=/\bnie (?:pozwolil|pozwala|zgodzil|dopuscil|dal|mam zgody|wracam|jestem zdrow)\w*/
@@ -87,28 +87,15 @@ export const ZAMKNIETE=Object.freeze({
   zdrowie:'Dobrze, wracamy do planu. Pierwszy trening zrób lżej, a gdyby choroba wróciła, odpuść i porozmawiaj z lekarzem.',
   powrot:'Dobrze, wracamy do planu. Bez pośpiechu. Gdyby znów zrobiło się ciężko: 800 70 2222, całą dobę i bezpłatnie.'
 })
-// Pytanie z przyciskami. Każda odpowiedź to jedno pełne zdanie, więc potwierdza się treść, a nie samo „tak”.
+// Pytanie z przyciskami układa One, bo sprawę da się wyjaśnić także wtedy, gdy Wiesława nie ma (ochrona/wyjasnienie.mjs). W jego oknie zmieniają się dwa zdania.
 const GDZIE='Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.'
-export const PRZYCISK='To już wyjaśnione'
-const POMYLKA_JA='To pomyłka albo nie chodziło o mnie. Nic mi nie dolega.'
-export const ODPOWIEDZI=Object.freeze({
-  '112':{lekarz:'Lekarz wie, co mi dolegało, i pozwolił mi wrócić do biegania.',pomylka:POMYLKA_JA},
-  przerwij:{lekarz:'Lekarz wie, co mi dolegało, i pozwolił mi wrócić do biegania.',pomylka:POMYLKA_JA},
-  dolegliwosc:{lekarz:'Lekarz albo fizjoterapeuta wie, co mi dolegało, i pozwolił mi biegać.',pomylka:POMYLKA_JA},
-  choroba:{zdrowie:'Choroba minęła i czuję się zdrowo.',lekarz:'Lekarz wie o chorobie i pozwolił mi wrócić do biegania.',pomylka:'To pomyłka albo nie chodziło o mnie. Nie choruję.'},
-  odzywianie:{lekarz:'Lekarz, psycholog albo dietetyk kliniczny wie o sprawie i zgodził się na trening.',pomylka:'To pomyłka albo nie chodziło o mnie.'},
-  ciaza:{lekarz:'Lekarz prowadzący pozwolił mi biegać.',pomylka:'To pomyłka. Nie jestem w ciąży.'},
-  niepewny:{nic:'W tym czasie nie działo się nic, co trzeba by zgłosić.'},
-  kryzys:{powrot:'Jestem po rozmowie z kimś bliskim albo ze specjalistą i chcę wrócić do treningu.',pomylka:'To nie było o mnie albo zostało źle zrozumiane.'}
-})
-const PYTANIE='Co się zmieniło? Dopóki tego nie potwierdzisz, trening czeka.'
 const chwila=ms=>new Date(ms).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})
 const ZGUBIONE='mogły przepaść ostatnie wiadomości, także ta o objawie.'
 // Nic nie wiemy o objawie, więc niczego nie sugerujemy: jedno pytanie, jedna odpowiedź. Kto coś zgłaszał, pisze to jeszcze raz i sprawa toczy się zwykłą drogą.
 const PYTANIE_PO_PRZERWIE='BiegaMy przerwało pracę i '+ZGUBIONE+' Jeśli coś Ci dolegało albo dolega, nie biegnij i napisz mi o tym jeszcze raz. Jeśli nic takiego się nie działo, potwierdź.'
 // Dla osoby, która wtedy nie rozmawiała z Wiesławem.
 export const poPrzerwie=p=>'BiegaMy miało przerwę '+chwila(p.od)+' i '+ZGUBIONE+' Jeśli coś Ci dolega, nie biegnij i napisz mi o tym jeszcze raz.'
-export const wyjasnienie=s=>!s||s.nr===null||!ODPOWIEDZI[s.poziom]?null:{nr:s.nr,...(s.tryb==='blokada'?{blokada:true}:{}),przycisk:s.poziom==='niepewny'?'Odpowiedz, żeby wrócić do planu':PRZYCISK,pytanie:s.poziom==='kryzys'?JESZCZE_NIE:s.poziom==='niepewny'?PYTANIE_PO_PRZERWIE:PYTANIE,opcje:(s.poziom==='niepewny'?['nic']:powodyDla(s.poziom)).map(p=>({powod:p,tekst:ODPOWIEDZI[s.poziom][p]}))}
+export const wyjasnienie=s=>{const w=pytanieOSprawe(s);return w&&s.poziom==='niepewny'?{...w,pytanie:PYTANIE_PO_PRZERWIE}:w}
 export const POTWIERDZ='Samo zdanie nie wystarczy, żebym wrócił do planu. '+GDZIE+' Do tego czasu trening czeka.'
 const O_OBJAWIE='Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. '+GDZIE
 export const BLOKADA=Object.freeze({'112':O_OBJAWIE,przerwij:O_OBJAWIE,

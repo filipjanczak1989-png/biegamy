@@ -28,7 +28,7 @@ export function zapamietaj(konto,stan){
   return true
 }
 let zegar=null
-const TEKST='Rozpoznałem alarm zdrowotny, ale serwer nie potwierdził jeszcze zapisu. Pamięta go to urządzenie. Na innym powiedz mi o tym jeszcze raz. Nie zaczynaj treningu. W razie zagrożenia dzwoń pod 112.'
+const TEKST='Trwa alarm zdrowotny, ale serwer nie potwierdził jeszcze zapisu. Pamięta go to urządzenie. Na innym zgłoś to jeszcze raz. Nie zaczynaj treningu. W razie zagrożenia dzwoń pod 112.'
 function belka(pokaz){
   const d=globalThis.document,stara=d?.querySelector('.ochrona-urzadzenia')
   if(!pokaz){stara?.remove();return}
@@ -48,7 +48,7 @@ export async function oddaj(konto,api){
   const o=otwarta(konto)
   if(!o){belka(false);return 'nic'}
   let w=null
-  try{w=await api('czeslawStart',{miejsce:'ogolne',ostroznosc:o})}catch{}
+  try{w=await api('ochrona',{ostroznosc:o})}catch{}
   if(w&&!zapamietaj(konto,w.ostroznosc)){belka(false);globalThis.dispatchEvent?.(new Event('one:wstrzymanie'));return 'oddana'}
   belka(true)
   zegar=setTimeout(()=>void oddaj(konto,api),PONOW)

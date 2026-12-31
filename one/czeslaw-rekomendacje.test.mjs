@@ -78,8 +78,8 @@ test('dziennik, planowanie, wiadomości i propozycje sprzed wyłączenia: wyłą
   assert.equal((await s.ok('tydzienPlanu',{od:'2026-12-21'},ania)).jednostki.filter(j=>j.typ!=='Dzień wolny').length,2)
 })
 test('wyłącznik jest osobnym modułem, a każda propozycja ma świadomą decyzję, czy jest radą',()=>{
-  assert.equal(dopuszczenia([]).dziala('wieslaw-rekomendacje'),true)
-  const d=dopuszczenia(['wieslaw-rekomendacje']);assert.deepEqual([d.dziala('wieslaw-rekomendacje'),d.dziala('czeslaw-rozmowa'),d.polecenie('czeslaw'),d.zamkniete],[false,true,false,[]])
+  assert.equal(dopuszczenia([],{wieslaw:true}).dziala('wieslaw-rekomendacje'),true)
+  const d=dopuszczenia(['wieslaw-rekomendacje'],{wieslaw:true});assert.deepEqual([d.dziala('wieslaw-rekomendacje'),d.dziala('czeslaw-rozmowa'),d.polecenie('czeslaw'),d.zamkniete],[false,true,false,[]])
   const RADY=['dodaj-trening','przesun-trening','cel-tygodnia','zlec-trening','zmien-dzien','zmien-dystans','zamien-trening','zamien-dni']
   assert.deepEqual(Object.keys(PROPOZYCJE).filter(n=>!BEZ_RADY.has(n)).sort(),RADY.sort(),'nowe narzędzie trzeba tu przypisać')
 })

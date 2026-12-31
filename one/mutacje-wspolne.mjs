@@ -88,7 +88,7 @@ const lista=[
   ["serwer.mjs","||uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu',","||['tydzienPlanu',",G],
   ["serwer.mjs","||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow','zapiszAktywnosc',","||['zapiszAktywnosc',",G],
   // Polecenie podpięte bez decyzji o danych zdrowotnych.
-  ["klub.mjs","trener:{...szkice.polecenia","trener:{poleceniePodpieteBezDecyzji:()=>({}),...szkice.polecenia",Z],
+  ["klub.mjs","trener:{...ochronaOsoby,...szkice.polecenia","trener:{poleceniePodpieteBezDecyzji:()=>({}),...ochronaOsoby,...szkice.polecenia",Z],
   // Warsztat trenera: szkice, zatwierdzanie, cofanie.
   ["warsztat.mjs","(w.data===teraz||zajete.some(dotkniety))","w.data===teraz",W],
   ["warsztat.mjs","!v.aktualna||dotkniety(x)||","!v.aktualna||x.data<dzis()||",W],

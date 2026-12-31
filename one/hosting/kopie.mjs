@@ -3,7 +3,7 @@ import {closeSync,copyFileSync,existsSync,fsyncSync,mkdirSync,openSync,readFileS
 import {basename,dirname,join,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
-import {ochronaDoBazy,ochronaPoKopii,plikiOchrony} from '../zapas-ochrony.mjs'
+import {ochronaDoBazy,ochronaPoKopii,plikiOchrony} from '../ochrona/zapas.mjs'
 import {jestSwiadek,plikDecyzji,zapomnijSwiadka} from '../swiadek.mjs'
 import {ZDROWIE,COFNIETE_ZGODY,OBOWIAZUJACE_ZGODY,blad,dziennik,wpisCofniecia,wpisZgody,wymagaj} from '../genesis/zdarzenia.mjs'
 import {pozostalosci,sladyZdrowia,wyczyscPliki,wyczyscZdrowie} from '../convergence/dane-osobowe.mjs'

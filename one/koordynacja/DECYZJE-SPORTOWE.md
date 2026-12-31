@@ -17,9 +17,12 @@ Właściciel: Klaudiusz I. Decyzje obowiązują zawodnika, trenera, Wiesława i 
 | 11 | Postoje, od 1.4.1 | Liczą się wszystkie biegi z czasem, także bez dystansu. „Bez postojów” tylko przy pełnym pomiarze | Bieg na bieżni bez dystansu z przerwą znikał z rachunku | `rodzaje.mjs` (`pomiarTempa`) | `esc/dogrywka.test.mjs` |
 | 12 | Odznaki tygodniowe i miesięczne, od 1.4.7. Dyrektor, 31.12.2026 | 26 odznak liczy się z całej dostępnej i uprawnionej historii, według daty treningu. Zdobyte zostają. Zamkniętych klasyfikacji, zamrożonych wyników i rozstrzygnięć organizatora nie przeliczamy | Kto nie otworzył aplikacji przed końcem tygodnia, tracił odznakę | `heritage/przeliczenie.mjs` | `odznaki-okresowe.test.mjs` |
 | 13 | Trening usunięty albo przesunięty u dostawcy, od 1.4.7. Dyrektor, 31.12.2026 | One nie kasuje i nie przesuwa sam. Pokazuje różnicę, a wybiera osoba. Ręczne korekty i historia zostają | Dziennik należy do zawodnika, a nie do dostawcy | `convergence/intervals.mjs`, `bramka-fit.mjs` | `zmiany-zrodla.test.mjs` |
+| 14 | Ten sam bieg z zegarem przestawionym o 1, 2 albo 3 godziny, od 1.4.7. Dyrektor, 31.12.2026, 23:12 | One pyta i niczego nie łączy samo. Do odpowiedzi drugi zapis nie liczy się nigdzie. Dwa zapisy z jednego telefonu to dwa biegi | Zmiana czasu i zła strefa dawały dwa biegi z jednego (RC XXXIX: 24 km zamiast 12) | `ten-sam-bieg.mjs` | `jeden-bieg.test.mjs`, `ten-sam-bieg.test.mjs` |
 
 Punkt 3 Janusz ocenia według progu 21 098 m, więc jego próba dalej pokaże różnicę. To świadoma decyzja, a nie przeoczenie. Dyrektor może ją zmienić.
 
 W punkcie 8 zostaje jeden świadomy kompromis. Kto rano i wieczorem przebiegł dokładnie tyle samo metrów w tyle samo sekund, a jeden z biegów wpisał z ręki, do swojej odpowiedzi zobaczy jeden bieg i pytanie. Dawna aplikacja nie zapisywała godziny wpisu, więc program tych dwóch przypadków nie rozróżni. Nic nie ginie, odpowiedź „to dwa treningi” przywraca oba. Dwa biegi z zegarka liczą się zawsze oba.
 
 Punkt 8 ma też część poza One: publiczny licznik akcji prowadzi stara baza i sumuje każdy zapis. Skalę pokaże `migracja/audyt-licznikow.sql`, który tylko czyta. Korekta licznika wymaga decyzji Dyrektora.
+
+Od 1 stycznia 2027 punkt 14 obejmuje też zegarek zostawiony przy polskiej godzinie w dalekiej podróży. One pyta, gdy starty dzieli dokładnie różnica między strefą biegu a polską, do 14 godzin. Nadal nigdy nie łączy samo. Odznak bez działającej reguły nie pokazujemy osobie, która ich nie ma, a odznaki z samopoczucia i komentarzy widzi tylko ich właściciel (łatki 04, 05 i 07 Cloud II).
