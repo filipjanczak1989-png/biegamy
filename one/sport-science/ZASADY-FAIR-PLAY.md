@@ -2,7 +2,7 @@
 
 Specyfikacja dla One 1.4.7. Podstawa: cztery zasady Dyrektora z 31.12.2026. Tu są zapisane tak dokładnie, żeby dwie osoby napisały ten sam program. Wzorzec: `zasady-wysilku.mjs`.
 
-**Zapis w dzienniku i dopuszczenie to dwie różne rzeczy.** Dziennik należy do osoby i przyjmuje każdy pomiar. Rekord i nagroda mają własny stan: *dopuszczony*, *do wyjaśnienia* albo *nie dotyczy*.
+**Zapis w dzienniku i dopuszczenie to dwie różne rzeczy.** Dziennik należy do osoby i przyjmuje każdy pomiar. Rekord i klasyfikacja mają własny stan: *dopuszczony*, *do wyjaśnienia* albo *nie dotyczy*.
 
 ## 1. Pomiar
 
@@ -30,11 +30,11 @@ Cały wysiłek: wybierz pomiar, usuń go i wszystkie, które się z nim nakłada
 
 Kolejność importu nie występuje w żadnym kroku.
 
-**Nagroda nie zależy od wyboru osoby.** Dziennik i rekord biorą wybór z `wybory`. Do nagrody ten sam wysiłek wybiera się drugi raz, tak jakby `wybory` było puste. Inaczej wystarczyłoby wskazać urządzenie, które pokazało więcej. Kolumna „Nagroda” w punkcie 4 dotyczy pomiarów z tego drugiego wyboru.
+**Klasyfikacja nie zależy od wyboru osoby.** Dziennik i rekord biorą wybór z `wybory`. Do klasyfikacji ten sam wysiłek wybiera się drugi raz, tak jakby `wybory` było puste. Inaczej wystarczyłoby wskazać urządzenie, które pokazało więcej. Kolumna „Klasyfikacja” w punkcie 4 dotyczy pomiarów z tego drugiego wyboru.
 
 ## 4. Dopuszczenie
 
-| Warunek dla wybranego pomiaru | Rekord | Nagroda |
+| Warunek dla wybranego pomiaru | Rekord | Klasyfikacja |
 |---|---|---|
 | dyscyplina inna niż bieg | nie dotyczy | nie dotyczy |
 | **ślad sprzeczny** i niepotwierdzony (F16, F20) | do wyjaśnienia | do wyjaśnienia |
@@ -47,15 +47,15 @@ Kolejność importu nie występuje w żadnym kroku.
 
 **Potwierdzenie:** w tym samym wysiłku jest inny pomiar, nie ręczny, nakładający się, sam niesprzeczny, a 50 × |jego metry − `metry`| ≤ `metry`.
 
-**Wyjaśnienie.** Osoba potwierdza własny rekord (`potwierdzone`). O nagrodzie rozstrzyga organizator (`zgodaOrganizatora`). Wtedy stan to *dopuszczony*, a powód zostaje zapisany.
+**Wyjaśnienie.** Osoba potwierdza własny rekord (`potwierdzone`). O klasyfikacji rozstrzyga organizator (`zgodaOrganizatora`). Wtedy stan to *dopuszczony*, a powód zostaje zapisany.
 
-**Drugi pomiar tego samego wysiłku**, który osoba oznaczyła jako `osobny`, zostaje w dzienniku. Jeżeli nie jest wybrany do dziennika, do rekordu nie wchodzi nigdy (*nie dotyczy*). Jeżeli nie jest wybrany do nagrody, jest *do wyjaśnienia*, a po zgodzie organizatora *dopuszczony* (rower: *nie dotyczy*). Zgoda znaczy, że organizator uznał dwa różne wysiłki, więc liczą się oba.
+**Drugi pomiar tego samego wysiłku**, który osoba oznaczyła jako `osobny`, zostaje w dzienniku. Jeżeli nie jest wybrany do dziennika, do rekordu nie wchodzi nigdy (*nie dotyczy*). Jeżeli nie jest wybrany do klasyfikacji, jest *do wyjaśnienia*, a po zgodzie organizatora *dopuszczony* (rower: *nie dotyczy*). Zgoda znaczy, że organizator uznał dwa różne wysiłki, więc liczą się oba.
 
 **Kilka powodów naraz:** stan jest *do wyjaśnienia*, jeżeli daje go którykolwiek wiersz.
 
 ## 5. Akcja
 
-Suma metrów pomiarów dopuszczonych do nagrody według lokalnego dnia początku (Europe/Warsaw), od pierwszego do ostatniego dnia akcji włącznie. W każdym dniu najwyżej limit dnia. Oczekujące pokazuje się osobno.
+Suma metrów pomiarów dopuszczonych do klasyfikacji według lokalnego dnia początku (Europe/Warsaw), od pierwszego do ostatniego dnia akcji włącznie. W każdym dniu najwyżej limit dnia. Oczekujące pokazuje się osobno.
 
 Miejsca: malejąco po metrach, tylko wyniki większe od zera, remis daje 1, 1, 3.
 
@@ -66,3 +66,13 @@ Czas **całkowity**. Dystanse 5000, 10 000, 21 097,5 i 42 195 m. Pomiar jest na 
 Klasy nie konkurują ze sobą: `zawody` (tylko wynik organizatora, dystans nominalny), `bieżnia` (miejsce bieżnia), `trening` (pozostałe). Liczą się pomiary dopuszczone do rekordu. Remis: wcześniejszy dzień, potem mniejsze `id`.
 
 Oficjalny maraton to wyłącznie klasa `zawody`. W stanie na chwilę T liczą się wyniki organizatora, których dzień (od 00:00 UTC) zaczął się najpóźniej w T.
+
+## 7. Akcja zamknięta
+
+1. Ogłoszony wynik zostaje na zawsze jako wersja 0. Każde przeliczenie dopisuje nową wersję i niczego nie kasuje.
+2. Każda wersja ma przyczynę, datę i autora. Bez któregokolwiek z nich nie powstaje.
+3. Pomiary *do wyjaśnienia* nie wchodzą do końcowej sumy. Uczestnik może się odwołać. Po uwzględnieniu odwołania pomiar wchodzi, a akcja dostaje nową wersję.
+4. Akcja zamrożona (Wirtualny Bieg Mikołajkowy) nie ma żadnej wersji poza 0.
+5. Regulamin akcji ma pierwszeństwo. Przeliczenie wymaga potwierdzenia, że regulamin sprawdzono i że na to pozwala.
+6. Przeliczenie, które nic nie zmienia, nie dopisuje wersji.
+7. Przeliczenie dotyczy kilometrów i miejsc. Odznak ani kamieni akcji nie dotyka.

@@ -1,4 +1,4 @@
-// Fair Play (Sports Brain V): jeden wysiłek, wiele pomiarów. Oddziela ZAPIS w dzienniku od DOPUSZCZENIA do rekordów i nagród. Specyfikacja: ZASADY-FAIR-PLAY.md.
+// Fair Play (Sports Brain V): jeden wysiłek, wiele pomiarów. Oddziela ZAPIS w dzienniku od DOPUSZCZENIA do rekordów i klasyfikacji. Specyfikacja: ZASADY-FAIR-PLAY.md.
 // Wzorzec dla 1.4.7, bez zależności od One i bez zapisu. Niezależny odpowiednik w Pythonie (odbior/fair-play-wzorzec.py) napisano ze specyfikacji, nie z tego pliku.
 // Pomiar: {id, zapisano, utc, czas, ruch|null, metry, zrodlo:'sprzet'|'gps'|'recznie', dyscyplina:'bieg'|'rower', miejsce:'teren'|'stadion'|'bieżnia'|'trenażer', luki: s bez zapisu,
 //   slad: metry po śladzie GPS|null, poprawki:[{zapisano, typ:'dystans'|'czas'|'wycofaj'|'przywroc', metry?, czas?}]}. Chwile w ms, czasy w s, dystanse w całych metrach.
@@ -39,35 +39,35 @@ export const sladSprzeczny=p=>p.slad!==null&&p.slad!==undefined&&p.miejsce!=='bi
 // Drugi pomiar potwierdza licznik: inne źródło tego samego wysiłku, samo niesprzeczne, dystans w granicy 2%.
 const potwierdza=(p,l)=>l.some(q=>q!==p&&q.zrodlo!=='recznie'&&nakladaja(p,q)&&!sladSprzeczny(q)&&50*Math.abs(q.metry-p.metry)<=p.metry)
 export function dopuszczenie(p,wysilek,rowery=[]){
-  if(p.dyscyplina!=='bieg')return {rekord:{stan:'nie dotyczy',powody:['rower']},nagroda:{stan:'nie dotyczy',powody:['rower']}}
+  if(p.dyscyplina!=='bieg')return {rekord:{stan:'nie dotyczy',powody:['rower']},klasyfikacja:{stan:'nie dotyczy',powody:['rower']}}
   const r=[],n=[]
   if(sladSprzeczny(p)&&!potwierdza(p,wysilek)){r.push('slad');n.push('slad')}
   if(rowery.some(q=>nakladaja(p,q))){r.push('dyscyplina');n.push('dyscyplina')}
   if(p.metry*10<p.czas*4||p.metry*10>p.czas*78){r.push('predkosc');n.push('predkosc')}
   if(p.zrodlo!=='recznie'&&50*(p.metry-p.metryZrodla)>p.metryZrodla)n.push('poprawka')
-  return {rekord:{stan:r.length?'do wyjaśnienia':'dopuszczony',powody:r},nagroda:{stan:n.length?'do wyjaśnienia':'dopuszczony',powody:n}}
+  return {rekord:{stan:r.length?'do wyjaśnienia':'dopuszczony',powody:r},klasyfikacja:{stan:n.length?'do wyjaśnienia':'dopuszczony',powody:n}}
 }
-// potwierdzone: id pomiarów, które osoba sama wyjaśniła (dotyczy jej rekordu). zgodaOrganizatora: id dopuszczone do nagród.
-// decyzje: id → 'osobny' | 'duplikat': co osoba chce widzieć w dzienniku. Dziennik jest jej; do rekordów i nagród liczy się wysiłek.
+// potwierdzone: id pomiarów, które osoba sama wyjaśniła (dotyczy jej rekordu). zgodaOrganizatora: id dopuszczone do klasyfikacji.
+// decyzje: id → 'osobny' | 'duplikat': co osoba chce widzieć w dzienniku. Dziennik jest jej; do rekordów i klasyfikacji liczy się wysiłek.
 export function przeglad(pomiary,{chwila=Infinity,wybory=new Set(),decyzje={},potwierdzone=new Set(),zgodaOrganizatora=new Set()}={}){
   const l=pomiary.map(p=>stanPomiaru(p,chwila)).filter(p=>p?.aktywny),rowery=l.filter(p=>p.dyscyplina!=='bieg')
   return [...podzielNaWysilki(l.filter(p=>p.dyscyplina==='bieg')),...podzielNaWysilki(rowery)].sort((a,b)=>a[0].utc-b[0].utc||(a[0].id<b[0].id?-1:1)).map(w=>{
     const z=zostaja(w,wybory),zn=zostaja(w),osobne=p=>decyzje[p.id]==='osobny',biegnie=p=>p.dyscyplina==='bieg'
     const czesci=z.map(p=>{const {rekord}=dopuszczenie(p,w,rowery);return {pomiar:p,rekord:rekord.stan==='do wyjaśnienia'&&potwierdzone.has(p.id)?{stan:'dopuszczony',powody:rekord.powody,wyjasnil:'osoba'}:rekord}})
-    // Nagroda: wybór bez udziału osoby, bo inaczej wystarczyłoby wskazać urządzenie, które pokazało więcej.
-    const nagrody=zn.map(p=>{const {nagroda}=dopuszczenie(p,w,rowery);return {pomiar:p,nagroda:nagroda.stan==='do wyjaśnienia'&&zgodaOrganizatora.has(p.id)?{stan:'dopuszczony',powody:nagroda.powody,wyjasnil:'organizator'}:nagroda}})
-    // Drugi pomiar tej samej chwili, oznaczony jako osobny: w dzienniku tak, do rekordu nigdy, do nagrody po zgodzie organizatora.
+    // Klasyfikacja: wybór bez udziału osoby, bo inaczej wystarczyłoby wskazać urządzenie, które pokazało więcej.
+    const doKlasyfikacji=zn.map(p=>{const {klasyfikacja}=dopuszczenie(p,w,rowery);return {pomiar:p,klasyfikacja:klasyfikacja.stan==='do wyjaśnienia'&&zgodaOrganizatora.has(p.id)?{stan:'dopuszczony',powody:klasyfikacja.powody,wyjasnil:'organizator'}:klasyfikacja}})
+    // Drugi pomiar tej samej chwili, oznaczony jako osobny: w dzienniku tak, do rekordu nigdy, do klasyfikacji po zgodzie organizatora.
     for(const p of w.filter(osobne)){if(!z.includes(p))czesci.push({pomiar:p,drugi:true,rekord:{stan:'nie dotyczy',powody:['drugi pomiar']}})
-      if(!zn.includes(p))nagrody.push({pomiar:p,drugi:true,nagroda:!biegnie(p)?{stan:'nie dotyczy',powody:['rower']}:zgodaOrganizatora.has(p.id)?{stan:'dopuszczony',powody:['drugi pomiar'],wyjasnil:'organizator'}:{stan:'do wyjaśnienia',powody:['drugi pomiar']}})}
-    return {od:Math.min(...w.map(p=>p.utc)),pomiarow:w.length,dziennik:czesci.map(c=>c.pomiar.id),czesci,nagrody,odlozone:w.filter(p=>!z.includes(p)&&!osobne(p)).map(p=>p.id)}
+      if(!zn.includes(p))doKlasyfikacji.push({pomiar:p,drugi:true,klasyfikacja:!biegnie(p)?{stan:'nie dotyczy',powody:['rower']}:zgodaOrganizatora.has(p.id)?{stan:'dopuszczony',powody:['drugi pomiar'],wyjasnil:'organizator'}:{stan:'do wyjaśnienia',powody:['drugi pomiar']}})}
+    return {od:Math.min(...w.map(p=>p.utc)),pomiarow:w.length,dziennik:czesci.map(c=>c.pomiar.id),czesci,doKlasyfikacji,odlozone:w.filter(p=>!z.includes(p)&&!osobne(p)).map(p=>p.id)}
   })
 }
 const formaty=new Map();export function dzienLokalny(ms,strefa='Europe/Warsaw'){let f=formaty.get(strefa);if(!f)formaty.set(strefa,f=new Intl.DateTimeFormat('sv-SE',{timeZone:strefa,year:'numeric',month:'2-digit',day:'2-digit'}));return f.format(ms)}
 // Wkład do akcji: dopuszczone metry według lokalnego dnia startu, z limitem dnia. Oczekujące osobno, żeby było je widać.
 export function wkladAkcji(wysilki,{od,do:kon,limitDniaM=Infinity,bieznia=true}){
   const dni=new Map,czeka=[]
-  for(const w of wysilki)for(const c of w.nagrody){const p=c.pomiar,d=p.dzien??dzienLokalny(p.utc,p.strefa);if(d<od||d>kon||!bieznia&&p.miejsce==='bieżnia')continue
-    if(c.nagroda.stan==='dopuszczony')dni.set(d,(dni.get(d)??0)+p.metry);else if(c.nagroda.stan==='do wyjaśnienia')czeka.push({id:p.id,metry:p.metry,powody:c.nagroda.powody})}
+  for(const w of wysilki)for(const c of w.doKlasyfikacji){const p=c.pomiar,d=p.dzien??dzienLokalny(p.utc,p.strefa);if(d<od||d>kon||!bieznia&&p.miejsce==='bieżnia')continue
+    if(c.klasyfikacja.stan==='dopuszczony')dni.set(d,(dni.get(d)??0)+p.metry);else if(c.klasyfikacja.stan==='do wyjaśnienia')czeka.push({id:p.id,metry:p.metry,powody:c.klasyfikacja.powody})}
   return {metry:[...dni.values()].reduce((n,m)=>n+Math.min(m,limitDniaM),0),czeka}
 }
 export const NOMINALNE={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
@@ -80,8 +80,8 @@ export function rekordyWysilkow(wysilki,zawody=[]){
   return r
 }
 export function ranking(wyniki){const l=[...wyniki].filter(x=>x.metry>0).sort((a,b)=>b.metry-a.metry||(a.id<b.id?-1:1));let m=0;return l.map((x,i)=>{if(!i||x.metry!==l[i-1].metry)m=i+1;return {...x,miejsce:m}})}
-// Przeliczenie zamkniętej akcji: nowe miejsca obok ogłoszonych. Nagród nie rusza: podaje, kto zyskał, a kto stracił miejsce nagradzane.
-export function porownajRankingi(ogloszony,nowy,{nagradzane=3}={}){
+// Nowe miejsca obok ogłoszonych: kto zmienił miejsce, kto wszedł do czołówki i kto z niej wypadł.
+export function porownajRankingi(ogloszony,nowy,{czolowka=3}={}){
   const a=new Map(ogloszony.map(x=>[x.id,x])),b=new Map(nowy.map(x=>[x.id,x])),z=[];for(const id of new Set([...a.keys(),...b.keys()])){const x=a.get(id),y=b.get(id);if(x?.miejsce!==y?.miejsce||x?.metry!==y?.metry)z.push({id,bylo:x?.miejsce??null,jest:y?.miejsce??null,metryBylo:x?.metry??0,metryJest:y?.metry??0})}
-  const w=(r)=>new Set(r.filter(x=>x.miejsce<=nagradzane).map(x=>x.id)),p=w(ogloszony),n=w(nowy);return {zmiany:z,zmienioneMiejsca:z.filter(x=>x.bylo!==x.jest).length,wchodza:[...n].filter(i=>!p.has(i)).sort(),wypadaja:[...p].filter(i=>!n.has(i)).sort()}
+  const w=(r)=>new Set(r.filter(x=>x.miejsce<=czolowka).map(x=>x.id)),p=w(ogloszony),n=w(nowy);return {zmiany:z,zmienioneMiejsca:z.filter(x=>x.bylo!==x.jest).length,wchodza:[...n].filter(i=>!p.has(i)).sort(),wypadaja:[...p].filter(i=>!n.has(i)).sort()}
 }

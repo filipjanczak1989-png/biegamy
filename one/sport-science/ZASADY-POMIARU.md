@@ -6,7 +6,7 @@ Dyrektor przyjął cztery zasady 31.12.2026. Ten plik jest dla Klaudiusza I. One
 
 1. **Jeden bieg z kilku urządzeń.** Zostaje pomiar pełniejszy, potem z lepszego źródła (urządzenie, GPS telefonu, wpis ręczny), potem najbliższy środkowemu. Osoba widzi oba i może wybrać inny. Kolejność importu nie ma znaczenia.
 2. **Maraton.** Trening od pełnych 42 195 m, bez tolerancji. Oficjalny maraton tylko z wyniku zawodów.
-3. **Akcje i nagrody.** W jednym czasie liczy się jeden bieg. Pomiar oznaczony przez osobę jako osobny czeka na organizatora i wchodzi do sumy dopiero po jego zgodzie.
+3. **Akcje i klasyfikacje.** W jednym czasie liczy się jeden bieg. Pomiar oznaczony przez osobę jako osobny czeka na organizatora i wchodzi do sumy dopiero po jego zgodzie.
 4. **Czas.** Rekordy i klasyfikacje według czasu całkowitego. Czas ruchu tylko do tempa spokojnego biegu.
 
 ## Co się zmienia w One
@@ -34,10 +34,8 @@ Dyrektor przyjął cztery zasady 31.12.2026. Ten plik jest dla Klaudiusza I. One
 
 **Decyzja Dyrektora z 31.12.2026: „Przelicz także dawne”.** Nowe zasady obejmują też istniejące rekordy i zakończone akcje. Sposób przeliczenia, wzorzec i skutki: `ZASADY-FAIR-PLAY.md` i `SPORTS-BRAIN-5.md`.
 
-**Decyzja Dyrektora z 31.12.2026: „Wydane nagrody zostają”.** Przeliczenie zmienia miejsca w klasyfikacji, ale nikomu nie odbiera nagrody już wydanej.
+**Doprecyzowanie Dyrektora z 31.12.2026.** BiegaMy nie wysyła nagród rzeczowych. Moje wcześniejsze pytania o „wydane nagrody” opierały się na błędnym założeniu i są nieaktualne. Zasady dotyczą tylko kilometrów, duplikatów, rekordów i klasyfikacji.
 
-## Jeszcze nierozstrzygnięte
+**Akcja zamknięta:** sporne pomiary nie wchodzą do końcowej sumy, z możliwością odwołania. Wyniki Wirtualnego Biegu Mikołajkowego są nienaruszalne. Każda korekta ma przyczynę, datę i autora, a regulamin akcji ma pierwszeństwo.
 
-- **Nowe osoby na miejscach nagradzanych.** Decyzja nie mówi, czy ktoś, kto wszedł tam dopiero po przeliczeniu, też dostaje nagrodę.
-- **Zdobyte kamienie akcji.** Nie wiadomo, czy przeliczenie może je cofnąć.
-- **Brak odpowiedzi organizatora.** Proponuję, żeby po zamknięciu akcji sporny pomiar nie wchodził do sumy.
+Odznaki i kamienie akcji są poza zakresem do czasu osobnej decyzji.

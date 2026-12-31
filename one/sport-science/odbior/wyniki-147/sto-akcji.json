@@ -1,0 +1,42 @@
+{
+ "opis": "100 zamkniętych akcji, 500 osób, dane zmyślone. Ogłoszenie według zasad 1.4.6, potem przeliczenie i odwołania.",
+ "akcji": 100,
+ "przeliczone": 94,
+ "zamrozone": 1,
+ "regulaminZabrania": 3,
+ "regulaminNiesprawdzony": 2,
+ "zmianaPierwszejTrojki": 93,
+ "wypadajaZPierwszejTrojki": 201,
+ "zmienioneMiejsca": 44565,
+ "odwolan": 33444,
+ "uwzglednionych": 5617,
+ "akcjeZDrugaWersja": 94,
+ "wersji": 288,
+ "wpisowHistorii": 67176,
+ "wpisyBezPodpisu": 0,
+ "ogloszoneNaruszone": 0,
+ "powtorzenieDopisalo": 0,
+ "spornychKmPozaSuma": 342674,
+ "spornePomiary": {
+  "roznych": 5082,
+  "odNieuczciwych": 1437,
+  "slad": 1078,
+  "drugiPomiar": 3647,
+  "dyscyplina": 187,
+  "poprawka": 170,
+  "predkosc": 150,
+  "naOsobeRocznie": 5.1
+ },
+ "wzorzec": {
+  "bezOdwolan": {
+   "sprawdzen": 102100,
+   "rozbieznosci": 0,
+   "przyklady": []
+  },
+  "poOdwolaniach": {
+   "sprawdzen": 102100,
+   "rozbieznosci": 0,
+   "przyklady": []
+  }
+ }
+}

@@ -2,6 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {KONTRAKT_FAIR_PLAY,PROGI,POWODY,NOMINALNE,przeglad,wkladAkcji,rekordyWysilkow} from '../zasady-wysilku.mjs'
 import {KONTRAKT_ZRODLA,zrodloLiczby} from '../zrodlo-liczby.mjs'
+import {kontraktZamkniecia} from '../zamkniecie-akcji.mjs'
 import {PRZYJETE} from '../pomiary.mjs'
 const P=p=>new URL(p,import.meta.url),J=p=>JSON.parse(readFileSync(P(p),'utf8')),U=Date.UTC(2026,5,7,6),b=(id,metry,czas,o={})=>({id,zapisano:U+9e6,utc:U,czas,ruch:null,metry,zrodlo:'sprzet',dyscyplina:'bieg',miejsce:'teren',luki:0,slad:null,poprawki:[],...o})
 const G={zrodlo:'gps'},MIN=60000
@@ -28,16 +29,16 @@ export const wynikPrzypadku=([opis,pomiary,o={}])=>{const w=przeglad(pomiary,{wy
 const PYTANIA=[['Maszeruję 4,5 km/h przez godzinę. Ile to kilometrów?'],['Gdybym szła 4,5 km/h, ile to minut na kilometr?'],['A ile to km/h?','pytanie'],['Ile to będzie w km/h?'],['Jaka była prędkość mojego ostatniego biegu?'],['Czy wczoraj biegłem szybciej niż 5:30?']]
 export const kontrakt=()=>{const f=J('./wyniki-147/fair-play.json'),z=J('./wyniki-147/zrodlo-zamrozony-pierwszy.json').suma,p=J('./wyniki-147/podstawianie-zamrozony.json')
   return {kontrakt:KONTRAKT_FAIR_PLAY,odbiorca:'Klaudiusz I (dziennik, rekordy, akcje, rozmowa), do 1.4.7',specyfikacja:'ZASADY-FAIR-PLAY.md',wzorce:{js:'zasady-wysilku.mjs',python:'odbior/fair-play-wzorzec.py'},przyjeteZasady:PRZYJETE,progi:PROGI,powody:POWODY,dystanse:NOMINALNE,
-    stany:{rekord:['dopuszczony','do wyjaśnienia','nie dotyczy'],nagroda:['dopuszczony','do wyjaśnienia','nie dotyczy'],ktoWyjasnia:{rekord:'osoba',nagroda:'organizator akcji'}},
+    stany:{rekord:['dopuszczony','do wyjaśnienia','nie dotyczy'],klasyfikacja:['dopuszczony','do wyjaśnienia','nie dotyczy'],ktoWyjasnia:{rekord:'osoba',klasyfikacja:'organizator akcji'}},
     zmianyWOne:[
       {plik:'one/dziennik.mjs',dzis:'zostaje pierwszy zapisany pomiar; usunięcie go nie przywraca odłożonego',maByc:'wszystkie pomiary zostają zapisane, a wybór liczy się przy odczycie z całego wysiłku; usunięcie źródła samo odsłania następny pomiar'},
       {plik:'one/lapy.mjs',dzis:'sprzeczny ślad daje tylko zdanie ostrzeżenia',maByc:'długość śladu zapisana przy pomiarze (pole slad), próg bez zmian: 300 m i 25%'},
       {plik:'one/rekordy.mjs',dzis:'każdy wpis z dziennika staje do rekordu',maByc:'tylko czesci z rekord.stan = dopuszczony; oczekujące widoczne osobno; próg pełnego dystansu bez zmian'},
-      {plik:'one/akcje.mjs',dzis:'suma wszystkich wpisów; okno zamknięte zwraca metry: null; zapisany kamień nie wraca po korekcie sumy',maByc:'suma z nagrody.stan = dopuszczony; osobna funkcja przeliczenia zamkniętej akcji; kamień po przeliczeniu wymaga decyzji Dyrektora'},
+      {plik:'one/akcje.mjs',dzis:'suma wszystkich wpisów; okno zamknięte zwraca metry: null; zapisany kamień nie wraca po korekcie sumy',maByc:'suma z doKlasyfikacji, gdzie klasyfikacja.stan = dopuszczony; osobna historia wersji zamkniętej akcji (zamkniecie-akcji.mjs); kamienie bez zmian'},
       {plik:'one/czeslaw/rachunek.mjs, jednostki()',dzis:'pytanie o jednostkę bez rozpoznanego dystansu czyta ostatni bieg',maByc:'najpierw zrodloLiczby(tekst, {poprzednie}); dziennik tylko dla „dziennik”, dla „poprzednie” ostatni rachunek z rozmowy, dla „niejasne” dopytanie'}],
-    przeliczenieDawnych:['1. Zapisz ogłoszony ranking i dawne rekordy jako niezmienną migawkę.','2. Policz nową wersję przeglad() ze wszystkich pomiarów, także odłożonych.','3. porownajRankingi(ogłoszony, nowy) i różnice rekordów pokaż przed zatwierdzeniem.','4. Po zatwierdzeniu nowa wersja obowiązuje, migawka zostaje w historii z datą i powodem.','5. Ponowne przeliczenie tych samych danych nic nie zmienia.','6. Nagrody już wydane zostają u osób, które je dostały, także gdy straciły miejsce (decyzja Dyrektora z 31.12.2026).','7. Zapisanych kamieni algorytm nie rusza do czasu decyzji.'],
+    przeliczenieDawnych:kontraktZamkniecia(),
     granicePrzeliczenia:['Dawny pomiar bez zapisanego śladu nie może dostać powodu „slad”: wymaga ponownego odczytu pliku FIT albo zostaje dopuszczony.','Wyniki z zamrożonym regulaminem (Wirtualny Bieg Mikołajkowy) mają wyjątki organizatora, których wzorzec nie zna.'],
     przypadki:PRZYPADKI.map(wynikPrzypadku),
     zrodloLiczby:{kontrakt:KONTRAKT_ZRODLA,przyklady:PYTANIA.map(([t,poprzednie])=>({pytanie:t,...(poprzednie?{poprzednie}:{}),...zrodloLiczby(t,{poprzednie})})),zmierzone:{zbior:'200 pytań niewidzianych przy budowie, pierwszy pomiar',...z,podstawienia146:Object.fromEntries(Object.entries(p).map(([k,x])=>[k,{pytan:x.pytan,liczbaZDziennika:x.liczbaZDziennika,poBramce:x.poBramce.liczbaZDziennika}]))}},
-    symulacja:f,nieRozstrzyga:['czy osoba, która weszła na miejsce nagradzane dopiero po przeliczeniu, też dostaje nagrodę','czy zapisany kamień akcji można cofnąć','co z oczekującym pomiarem, gdy organizator nie odpowie do zamknięcia akcji']}}
+    symulacja:f,symulacja100:J('./wyniki-147/sto-akcji.json'),pozaZakresem:['nagrody rzeczowe: BiegaMy ich nie wysyła','odznaki, medale i kamienie akcji: bez zmian do czasu decyzji Dyrektora']}}
 if(import.meta.url==='file://'+process.argv[1])writeFileSync(P('../kontrakt-fair-play.json'),JSON.stringify(kontrakt(),null,1)+'\n')

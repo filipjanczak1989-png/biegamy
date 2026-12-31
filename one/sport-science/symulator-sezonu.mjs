@@ -2,6 +2,8 @@
 // Zna prawdę o każdym wysiłku (ile naprawdę przebiegnięto), więc widać, kto dostał za dużo albo za mało. Częstości zdarzeń i błędy urządzeń to ZAŁOŻENIA, nie pomiary.
 import {dzienLokalny} from './zasady-wysilku.mjs'
 export const ZALOZENIA=Object.freeze({bladZegarka:'średnio 0,2%, odchylenie 0,6%',bladTelefonu:'średnio 0,8%, odchylenie 1,2%',bladCzujnika:'średnio 0%, odchylenie 1%',urwanyZapis:.03,luka:.03,skokGps:.01,stalaPozycja:.006,podwojonySlad:.004,poznyImport:.03,poprawka:.02,usuniecieZrodla:.01,oznaczoneJakoOsobne:.03,nieuczciwych:.01,przesunietyZegar:.002,zlaDyscyplina:.05})
+// Limit dnia jak domyślny w One: 100 km na osobę (one/AKCJE.md).
+export const LIMIT_DNIA_M=100000
 export const KONIEC=Date.UTC(2027,2,1,12)
 const URZ=[['zegarek','sprzet',.002,.006],['telefon','gps',.008,.012],['czujnik','sprzet',0,.01]]
 export function losuj(ziarno){let x=ziarno>>>0||1;const u=()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return (x+.5)/2**32};for(let i=0;i<8;i++)u();return {u,n:(m,s)=>m+s*Math.sqrt(-2*Math.log(u()))*Math.cos(2*Math.PI*u()),z:p=>u()<p,k:l=>l[Math.floor(u()*l.length)]}}
@@ -46,6 +48,12 @@ export function osoba(nr,{ziarno=2026,kolejnosc='losowa',lata=2}={}){
 const pn=(r,m)=>r+'-'+String(m).padStart(2,'0'),polnoc=d=>{let t=Date.parse(d+'T00:00Z')+864e5-3*36e5;while(dzienLokalny(t)<=d)t+=18e5;return t}
 export function akcje(lata=2){
   const l=[];for(let r=2025;r<2025+lata;r++){for(let m=1;m<=12;m++){const od=pn(r,m)+'-01',kon=new Date(Date.UTC(r,m,0)).toISOString().slice(0,10);l.push({nazwa:'miesiąc '+pn(r,m),od,do:kon})}l.push({nazwa:'rok '+r,od:r+'-01-01',do:r+'-12-31'})}
-  return l.map(a=>({...a,limitDniaM:30000,chwile:[polnoc(a.do),KONIEC]}))
+  return l.map(a=>({...a,limitDniaM:LIMIT_DNIA_M,chwile:[polnoc(a.do),KONIEC]}))
 }
 export const sezon=({ile=500,...o}={})=>Array.from({length:ile},(_,i)=>osoba(i+1,o))
+// Sto akcji: 24 miesięczne, 2 roczne i 74 o losowym początku i długości od 7 do 90 dni. Jedna jest zamrożona jak Bieg Mikołajkowy, trzy mają regulamin, który zabrania przeliczania, dwie niesprawdzony.
+export function stoAkcji(ziarno=2026){
+  const r=losuj(ziarno*31),l=akcje(),d0=Date.UTC(2025,0,1),D=n=>new Date(d0+n*864e5).toISOString().slice(0,10)
+  for(let i=1;i<=74;i++){const dl=7+Math.floor(r.u()*84),p=Math.floor(r.u()*(730-dl)),kon=D(p+dl-1);l.push({nazwa:'akcja '+String(i).padStart(2,'0'),od:D(p),do:kon,limitDniaM:LIMIT_DNIA_M,chwile:[polnoc(kon),KONIEC]})}
+  return l.map((a,i)=>({...a,zamrozona:i===30,regulamin:[31,32,33].includes(i)?'zabrania':[34,35].includes(i)?'niesprawdzony':'pozwala'}))
+}

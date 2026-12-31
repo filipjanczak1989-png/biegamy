@@ -9,46 +9,63 @@ Wzorzec i kontrakt dla 1.4.7. W One nic nie zmieniono. Zmierzone na nominacji 1.
 | Osoby, których roczna suma zależy od tego, które urządzenie zapisało się pierwsze | 309 z 500 | 0 |
 | Osoby, których rekord od tego zależy | 287 z 500 | 0 |
 | Osobolata zawyżone o ponad 10% wobec prawdy | 10 z 1000 | 0 |
-| Kilometry ponad prawdę, razem | 17 534 | 4 346 |
+| Kilometry ponad prawdę, razem | 19 455 | 4 457 |
 | Zgodność z niezależnym wzorcem w Pythonie | — | 29 052 porównania, 0 różnic |
 
 Symulator: 500 osób, 2 lata, 185 643 wysiłki, 289 855 pomiarów, 9 267 poprawek. **Częstości zdarzeń i błędy urządzeń to moje założenia** (`ZALOZENIA` w `symulator-sezonu.mjs`), więc tabela pokazuje mechanizm, a nie przewiduje liczb u prawdziwych użytkowników. Model „dziś” dał te same metry co niezmieniony `dziennik.mjs` nominacji dla 100 osób w dwóch kolejnościach importu.
 
-Reszta 4 346 km to zwykły błąd urządzeń. Żadna zasada go nie usunie.
+Reszta 4 457 km to zwykły błąd urządzeń. Żadna zasada go nie usunie.
 
 ## F16 i F20
 
-**Rozstrzygnięcie:** aktywność zostaje w dzienniku z dystansem z licznika. Rekord i nagroda dostają stan *do wyjaśnienia*.
+**Rozstrzygnięcie:** aktywność zostaje w dzienniku z dystansem z licznika. Rekord i klasyfikacja dostają stan *do wyjaśnienia*.
 
 - Próg zostaje ten, którym One już ostrzega: co najmniej 300 m i 25%. Zgodność z `lapy.mjs` na 108 przypadkach przy granicy: pełna.
 - Drugi pomiar tego samego biegu zgodny do 2% wyjaśnia sprawę sam. Bieżnia nie podlega próbie.
-- Rekord wyjaśnia osoba, nagrodę organizator. Jedno nie zastępuje drugiego.
+- Rekord wyjaśnia osoba, miejsce w klasyfikacji organizator. Jedno nie zastępuje drugiego.
 - W symulacji 1 511 wybranych pomiarów miało sprzeczny ślad: 430 potwierdziło drugie urządzenie, 649 wyjaśniono ręcznie, 432 czekały.
 
 **Czego to nie wykrywa:** błędu mniejszego niż 25%, na przykład GPS dłuższego o 10%, gdy osoba ma jedno urządzenie.
 
 ## Klasyfikacja historyczna
 
-Symulacja 26 zakończonych akcji (24 miesięczne, 2 roczne), po trzy miejsca nagradzane, razem 78:
+26 zakończonych akcji (24 miesięczne, 2 roczne), pierwsza trójka, limit 100 km na dobę jak w One:
 
 | Co zmienia wynik | Akcje ze zmianą w pierwszej trójce | Osoby, które wypadły |
 |---|---|---|
-| sama zmiana zasad | 26 z 26 | 57, w tym 53 od ośmiu osób liczących urządzenia podwójnie |
-| tylko późne importy i poprawki po zamknięciu | 18 z 26 | 22, w tym 1 taka |
-| razem | 26 z 26 | 59, w tym 54 takie |
+| sama zmiana zasad | 26 z 26 | 55, w tym 50 od ośmiu osób liczących urządzenia podwójnie |
+| tylko późne importy i poprawki po zamknięciu | 15 z 26 | 18, w tym 1 taka |
+| razem | 26 z 26 | 57, w tym 51 takich |
 
-Drugi wiersz jest ważny: przeliczanie zmienia czołówkę także u uczciwych osób, bo bieg doszedł później albo ktoś go poprawił. Dlatego kontrakt wymaga migawki ogłoszonych wyników i pokazania różnic przed zatwierdzeniem.
+Poprawki zmieniają czołówkę także u uczciwych osób, bo bieg doszedł później albo ktoś go poprawił.
+
+## Akcja zamknięta: 100 akcji, 500 osób
+
+`zamkniecie-akcji.mjs`: ogłoszony wynik zostaje jako wersja 0, a każda korekta jest nową wersją z przyczyną, datą i autorem. Sporne pomiary nie wchodzą do końcowej sumy, można się odwołać. Pierwszeństwo: akcja zamrożona, potem regulamin, potem te zasady.
+
+| Sprawdzenie | Wynik |
+|---|---|
+| Akcje przeliczone | 94 |
+| Odmowy: zamrożona, regulamin zabrania, regulamin niesprawdzony | 1, 3 i 2 |
+| Ogłoszone wyniki zmienione lub skasowane | 0 |
+| Wpisy historii bez przyczyny, daty albo autora | 0 z 67 176 |
+| Powtórzone przeliczenie, które coś dopisało | 0 |
+| Zgodność ze wzorcem w Pythonie, przed i po odwołaniach | 2 × 102 100 porównań, 0 różnic |
+
+Testy sprawdzają wszystkie 1800 kombinacji: zamrożenie, regulamin, rodzaj pomiaru, odwołanie, podpis i zdarzenie po zamknięciu. Wzorzec w Pythonie liczy sumy i miejsca; historii wersji nie obejmuje.
+
+**Koszt dla organizatora:** 5 082 różne sporne pomiary w dwa lata na 500 osób, około 5 na osobę rocznie. Najwięcej (3 647) to drugie urządzenie oznaczone jako osobny bieg. W One warto najpierw dopytać osobę, a do organizatora wysyłać tylko odwołania.
 
 ## „Przelicz także dawne” (decyzja Dyrektora)
 
-Zapisana w `ZASADY-POMIARU.md` i w kontrakcie. Przeszkody w obecnym One:
+Przeszkody w obecnym One:
 
-1. `akcje.mjs` dla zamkniętego okna zwraca `metry: null`. Potrzebna jest osobna funkcja przeliczenia.
-2. Zapisanego kamienia akcji korekta nie cofa. To obecna, świadoma zasada, sprzeczna z decyzją.
-3. Dawne pomiary nie mają zapisanej długości śladu. F16 i F20 da się ocenić wstecz tylko po ponownym odczycie pliku FIT.
-4. Wirtualny Bieg Mikołajkowy ma zamrożone wyniki i wyjątki organizatora.
+1. `akcje.mjs` dla zamkniętego okna zwraca `metry: null`, a `heritage/akcje.mjs` trzyma dla zamkniętej akcji tylko sumę i kamienie, bez miejsc i wersji. Historia wymaga nowej tabeli.
+2. Dawne pomiary nie mają zapisanej długości śladu. F16 i F20 da się ocenić wstecz tylko po ponownym odczycie pliku FIT.
+3. Wirtualny Bieg Mikołajkowy pozostaje nienaruszony.
+4. Regulamin każdej dawnej akcji musi sprawdzić człowiek.
 
-**Decyzja Dyrektora z 31.12.2026: „Wydane nagrody zostają”.** Przeliczenie zmienia miejsca w klasyfikacji, ale nikomu nie odbiera nagrody już wydanej.
+**Sprostowanie.** Wcześniej pisałem tu o „nagrodach” i „miejscach nagradzanych”. BiegaMy nie wysyła nagród rzeczowych, a to słowo było moim skrótem na dopuszczenie kilometrów do klasyfikacji. Usunąłem je z zasad, kodu i kontraktu. Kamienie w One są wspólne dla całej akcji, a nie osobiste; niczego w nich nie zmieniam. Odznaki, medale i kamienie są poza zakresem do decyzji Dyrektora.
 
 ## Podstawianie z dziennika (J17-04)
 
@@ -67,15 +84,11 @@ Zapisana w `ZASADY-POMIARU.md` i w kontrakcie. Przeszkody w obecnym One:
 
 - Pierwszy pomiar podstawiania szukał w odpowiedzi samego „11,3 km/h”. Dało to fałszywy alarm w zbiorze roboczym: 7 mil na godzinę to naprawdę 11,3 km/h. Zostały znaki jednoznaczne. Logi pierwszych przebiegów są w `odbior/wyniki-147/`.
 - Autor wzorca w Pythonie znalazł lukę w specyfikacji: rower mógł wyprzeć bieg. Bieg i rower są teraz osobnymi wysiłkami.
-- Pierwsza wersja liczyła do nagrody pomiar wybrany przez osobę, więc opłacało się wskazać dłuższy. Teraz wybór osoby nie wpływa na nagrodę.
+- Pierwsza wersja liczyła do klasyfikacji pomiar wybrany przez osobę, więc opłacało się wskazać dłuższy. Teraz wybór osoby na nią nie wpływa.
+- Symulator nadał odwołaniom cofające się daty. Moduł je odrzucił, poprawiłem symulator.
+- Limit 30 km na dobę był moim błędnym założeniem. One ma domyślnie 100 km, więc przeliczyłem wszystko od nowa.
 - Pierwsze porównanie z Pythonem: 432 różnice. W obejrzanych przykładach chodziło o to, od kiedy obowiązuje wynik organizatora. Po dopisaniu reguły do specyfikacji i wzorca: 0. Tę jedną regułę wpisałem do Pythona sam, więc w niej wzorzec nie jest niezależny.
-- Dwie z 21 mutacji przeżyły. Do jednej dopisałem test. Druga zmieniała tylko kolejność importu, która z założenia nie wpływa na wynik.
-
-## Nie rozstrzygam
-
-- Czy osoba, która weszła na miejsce nagradzane dopiero po przeliczeniu, też dostaje nagrodę.
-- Czy zapisany kamień akcji można cofnąć.
-- Co z oczekującym pomiarem, gdy organizator nie odpowie do zamknięcia akcji.
+- Dwie z pierwszych 21 mutacji przeżyły. Do jednej dopisałem test. Druga zmieniała tylko kolejność importu, która z założenia nie wpływa na wynik.
 
 ## Pliki
 
@@ -84,10 +97,11 @@ Zapisana w `ZASADY-POMIARU.md` i w kontrakcie. Przeszkody w obecnym One:
 | `ZASADY-FAIR-PLAY.md` | dokładna specyfikacja |
 | `zasady-wysilku.mjs`, `odbior/fair-play-wzorzec.py` | dwa wzorce obliczeń |
 | `symulator-sezonu.mjs`, `odbior/fair-play.mjs` | symulator i porównanie |
+| `zamkniecie-akcji.mjs`, `odbior/sto-akcji.mjs` | akcja zamknięta i symulacja 100 akcji |
 | `zrodlo-liczby.mjs`, `odbior/podstawianie-146.mjs` | J17-04 |
 | `odbior/slad-146.mjs`, `odbior/model-146.mjs` | zgodność z niezmienioną nominacją |
 | `kontrakt-fair-play.json` | kontrakt 1.4.7: 18 przypadków, miejsca zmian, kolejność przeliczenia |
-| `sports-brain-5.test.mjs` | 18 testów |
+| `sports-brain-5.test.mjs` | 21 testów |
 
 ```bash
 node one/sport-science/odbior/fair-play.mjs --wejscie=/tmp/we.jsonl > /dev/null

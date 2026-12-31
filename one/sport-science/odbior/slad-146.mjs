@@ -10,7 +10,7 @@ test('granica 300 m i 25% taka sama w One i w Fair Play',()=>{
     const one=!!sladObokLicznika(probki(l,s)),my=sladSprzeczny({metry:l,slad:s,miejsce:'teren'});assert.equal(my,one,JSON.stringify({l,s,one,my}));n++}
   assert.ok(n>90);console.log('SPRAWDZEŃ',n)
 })
-test('F16 i F20: aktywność zostaje, rekord i nagroda czekają',()=>{
+test('F16 i F20: aktywność zostaje, rekord i klasyfikacja czekają',()=>{
   const p=(slad,metry=5000)=>({id:'a',zapisano:0,utc:0,czas:1500,ruch:null,metry,zrodlo:'sprzet',dyscyplina:'bieg',miejsce:'teren',luki:0,slad,poprawki:[]})
-  for(const [n,x] of [['F16: pozycja zamrożona',p(0)],['F20: ślad podwojony',p(10000)]]){const [w]=przeglad([x]);assert.deepEqual(w.dziennik,['a'],n);assert.equal(w.czesci[0].rekord.stan,'do wyjaśnienia',n);assert.equal(w.nagrody[0].nagroda.stan,'do wyjaśnienia',n)}
+  for(const [n,x] of [['F16: pozycja zamrożona',p(0)],['F20: ślad podwojony',p(10000)]]){const [w]=przeglad([x]);assert.deepEqual(w.dziennik,['a'],n);assert.equal(w.czesci[0].rekord.stan,'do wyjaśnienia',n);assert.equal(w.doKlasyfikacji[0].klasyfikacja.stan,'do wyjaśnienia',n)}
 })

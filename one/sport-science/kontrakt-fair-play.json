@@ -16,8 +16,7 @@
   "wklad": "doWyjasnienia",
   "czas": "calkowity",
   "tempoSpokojne": "ruch",
-  "dawne": "przelicz",
-  "wydaneNagrody": "zostaja"
+  "dawne": "przelicz"
  },
  "progi": {
   "startMs": 120000,
@@ -50,14 +49,14 @@
    "do wyjaśnienia",
    "nie dotyczy"
   ],
-  "nagroda": [
+  "klasyfikacja": [
    "dopuszczony",
    "do wyjaśnienia",
    "nie dotyczy"
   ],
   "ktoWyjasnia": {
    "rekord": "osoba",
-   "nagroda": "organizator akcji"
+   "klasyfikacja": "organizator akcji"
   }
  },
  "zmianyWOne": [
@@ -79,7 +78,7 @@
   {
    "plik": "one/akcje.mjs",
    "dzis": "suma wszystkich wpisów; okno zamknięte zwraca metry: null; zapisany kamień nie wraca po korekcie sumy",
-   "maByc": "suma z nagrody.stan = dopuszczony; osobna funkcja przeliczenia zamkniętej akcji; kamień po przeliczeniu wymaga decyzji Dyrektora"
+   "maByc": "suma z doKlasyfikacji, gdzie klasyfikacja.stan = dopuszczony; osobna historia wersji zamkniętej akcji (zamkniecie-akcji.mjs); kamienie bez zmian"
   },
   {
    "plik": "one/czeslaw/rachunek.mjs, jednostki()",
@@ -87,15 +86,35 @@
    "maByc": "najpierw zrodloLiczby(tekst, {poprzednie}); dziennik tylko dla „dziennik”, dla „poprzednie” ostatni rachunek z rozmowy, dla „niejasne” dopytanie"
   }
  ],
- "przeliczenieDawnych": [
-  "1. Zapisz ogłoszony ranking i dawne rekordy jako niezmienną migawkę.",
-  "2. Policz nową wersję przeglad() ze wszystkich pomiarów, także odłożonych.",
-  "3. porownajRankingi(ogłoszony, nowy) i różnice rekordów pokaż przed zatwierdzeniem.",
-  "4. Po zatwierdzeniu nowa wersja obowiązuje, migawka zostaje w historii z datą i powodem.",
-  "5. Ponowne przeliczenie tych samych danych nic nie zmienia.",
-  "6. Nagrody już wydane zostają u osób, które je dostały, także gdy straciły miejsce (decyzja Dyrektora z 31.12.2026).",
-  "7. Zapisanych kamieni algorytm nie rusza do czasu decyzji."
- ],
+ "przeliczenieDawnych": {
+  "kontrakt": "biegamy-zamkniecie-akcji-v1",
+  "modul": "zamkniecie-akcji.mjs",
+  "kolejnosc": [
+   "1. zamknij(akcja, ogłoszony ranking, data): wersja 0, nigdy nie zmieniana.",
+   "2. Policz sumy od nowa: przeglad() i wkladAkcji() ze wszystkich pomiarów. Sporne nie wchodzą.",
+   "3. porownajRankingi(ogłoszony, nowy): pokaż różnice organizatorowi przed zatwierdzeniem.",
+   "4. przelicz(akcja, wyniki, {przyczyna, data, autor}): nowa wersja obok starej.",
+   "5. odwolaj() i rozpatrz(); po uwzględnieniu zgody() trafiają do zgodaOrganizatora i przelicza się ponownie."
+  ],
+  "odmowy": {
+   "zamrozona": "wyniki tej akcji są zamrożone",
+   "zabrania": "regulamin akcji zabrania przeliczania",
+   "niesprawdzony": "najpierw trzeba sprawdzić regulamin akcji",
+   "wpis": "korekta wymaga przyczyny, daty i autora",
+   "kolejnosc": "data korekty jest wcześniejsza niż poprzednia",
+   "odwolanie": "nie ma takiego otwartego odwołania"
+  },
+  "pierwszenstwo": [
+   "zamrożona akcja",
+   "regulamin akcji",
+   "te zasady"
+  ],
+  "wymagania": [
+   "Regulamin każdej dawnej akcji sprawdza człowiek. Domyślnie jest „niesprawdzony” i blokuje przeliczenie.",
+   "One (one/heritage/akcje.mjs) ma dziś dla zamkniętej akcji jedną sumę i kamienie, bez miejsc i bez historii wersji. Historia wymaga nowej tabeli.",
+   "Dawny pomiar bez zapisanego śladu nie może dostać powodu „slad”: wymaga ponownego odczytu pliku FIT albo zostaje dopuszczony."
+  ]
+ },
  "granicePrzeliczenia": [
   "Dawny pomiar bez zapisanego śladu nie może dostać powodu „slad”: wymaga ponownego odczytu pliku FIT albo zostaje dopuszczony.",
   "Wyniki z zamrożonym regulaminem (Wirtualny Bieg Mikołajkowy) mają wyjątki organizatora, których wzorzec nie zna."
@@ -887,59 +906,59 @@
     "osobyZInnymWklademRocznym": 309,
     "osobyZInnymRekordem": 287,
     "maratonZTreninguZaleznyOdKolejnosci": 44,
-    "zmienioneMiejscaRok2026": 467
+    "zmienioneMiejscaRok2026": 459
    }
   },
   "wobecPrawdy": {
    "osobolat": 1000,
    "nowe": {
-    "sredniProcent": -0.51,
-    "mediana": 0.79,
+    "sredniProcent": -0.5,
+    "mediana": 0.82,
     "p95": 2.89,
     "ponad10Procent": 0,
     "ponizej10Procent": 0,
-    "nadmiarKm": 4346,
-    "nadmiarNieuczciwychKm": -395
+    "nadmiarKm": 4457,
+    "nadmiarNieuczciwychKm": -392
    },
    "dzis": {
-    "sredniProcent": 0.1,
+    "sredniProcent": 0.2,
     "mediana": 1.16,
-    "p95": 3.45,
+    "p95": 3.59,
     "ponad10Procent": 10,
     "ponizej10Procent": 0,
-    "nadmiarKm": 17534,
-    "nadmiarNieuczciwychKm": 10200
+    "nadmiarKm": 19455,
+    "nadmiarNieuczciwychKm": 11420
    }
   },
   "historia": {
    "samaZmianaZasady": {
     "akcji": 26,
     "zMiejscami": 26,
-    "zmienioneMiejsca": 11723,
+    "zmienioneMiejsca": 11746,
     "zmianaPierwszejTrojki": 26,
-    "wypadaja": 57,
-    "wypadajaNieuczciwi": 53,
-    "wchodza": 57,
+    "wypadaja": 55,
+    "wypadajaNieuczciwi": 50,
+    "wchodza": 55,
     "najwiekszaZmiana": 300
    },
    "sameKorektyPoZamknieciu": {
     "akcji": 26,
     "zMiejscami": 26,
-    "zmienioneMiejsca": 12292,
-    "zmianaPierwszejTrojki": 18,
-    "wypadaja": 22,
+    "zmienioneMiejsca": 12283,
+    "zmianaPierwszejTrojki": 15,
+    "wypadaja": 18,
     "wypadajaNieuczciwi": 1,
-    "wchodza": 22,
-    "najwiekszaZmiana": 182
+    "wchodza": 18,
+    "najwiekszaZmiana": 198
    },
    "razemOgloszoneIPrzeliczone": {
     "akcji": 26,
     "zMiejscami": 26,
-    "zmienioneMiejsca": 12411,
+    "zmienioneMiejsca": 12406,
     "zmianaPierwszejTrojki": 26,
-    "wypadaja": 59,
-    "wypadajaNieuczciwi": 54,
-    "wchodza": 59,
+    "wypadaja": 57,
+    "wypadajaNieuczciwi": 51,
+    "wchodza": 57,
     "najwiekszaZmiana": 305
    },
    "rekordy": {
@@ -958,9 +977,50 @@
    "przyklady": []
   }
  },
- "nieRozstrzyga": [
-  "czy osoba, która weszła na miejsce nagradzane dopiero po przeliczeniu, też dostaje nagrodę",
-  "czy zapisany kamień akcji można cofnąć",
-  "co z oczekującym pomiarem, gdy organizator nie odpowie do zamknięcia akcji"
+ "symulacja100": {
+  "opis": "100 zamkniętych akcji, 500 osób, dane zmyślone. Ogłoszenie według zasad 1.4.6, potem przeliczenie i odwołania.",
+  "akcji": 100,
+  "przeliczone": 94,
+  "zamrozone": 1,
+  "regulaminZabrania": 3,
+  "regulaminNiesprawdzony": 2,
+  "zmianaPierwszejTrojki": 93,
+  "wypadajaZPierwszejTrojki": 201,
+  "zmienioneMiejsca": 44565,
+  "odwolan": 33444,
+  "uwzglednionych": 5617,
+  "akcjeZDrugaWersja": 94,
+  "wersji": 288,
+  "wpisowHistorii": 67176,
+  "wpisyBezPodpisu": 0,
+  "ogloszoneNaruszone": 0,
+  "powtorzenieDopisalo": 0,
+  "spornychKmPozaSuma": 342674,
+  "spornePomiary": {
+   "roznych": 5082,
+   "odNieuczciwych": 1437,
+   "slad": 1078,
+   "drugiPomiar": 3647,
+   "dyscyplina": 187,
+   "poprawka": 170,
+   "predkosc": 150,
+   "naOsobeRocznie": 5.1
+  },
+  "wzorzec": {
+   "bezOdwolan": {
+    "sprawdzen": 102100,
+    "rozbieznosci": 0,
+    "przyklady": []
+   },
+   "poOdwolaniach": {
+    "sprawdzen": 102100,
+    "rozbieznosci": 0,
+    "przyklady": []
+   }
+  }
+ },
+ "pozaZakresem": [
+  "nagrody rzeczowe: BiegaMy ich nie wysyła",
+  "odznaki, medale i kamienie akcji: bez zmian do czasu decyzji Dyrektora"
  ]
 }

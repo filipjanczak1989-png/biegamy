@@ -156,29 +156,29 @@ def potwierdzony(s, wysilek):
 
 
 def dopuszczenie(s, wysilek, rowery, os):
-    """(rekord, nagroda) według tabeli z §4. rowery: wszystkie aktywne, także niewybrane."""
+    """(rekord, klasyfikacja) według tabeli z §4. rowery: wszystkie aktywne, także niewybrane."""
     if s.dyscyplina != "bieg":
         return NIE, NIE
-    rekord = nagroda = TAK
+    rekord = klasyfikacja = TAK
     if sprzeczny(s) and not potwierdzony(s, wysilek):
-        rekord = nagroda = CZEKA
+        rekord = klasyfikacja = CZEKA
     if any(nakladaja(s, r) for r in rowery):
-        rekord = nagroda = CZEKA
+        rekord = klasyfikacja = CZEKA
     if s.metry * 10 < s.czas * 4 or s.metry * 10 > s.czas * 78:
-        rekord = nagroda = CZEKA
+        rekord = klasyfikacja = CZEKA
     if s.zrodlo != "recznie" and 50 * (s.metry - s.metry_zrodla) > s.metry_zrodla:
-        nagroda = CZEKA
+        klasyfikacja = CZEKA
     if rekord == CZEKA and s.id in os.potwierdzone:
         rekord = TAK
-    if nagroda == CZEKA and s.id in os.zgoda:
-        nagroda = TAK
-    return rekord, nagroda
+    if klasyfikacja == CZEKA and s.id in os.zgoda:
+        klasyfikacja = TAK
+    return rekord, klasyfikacja
 
 
 def ocen(stany, os):
-    """(liczba wysiłków, [(stan, rekord, nagroda, czy w dzienniku)]).
+    """(liczba wysiłków, [(stan, rekord, klasyfikacja, czy w dzienniku)]).
 
-    Dziennik i rekord biorą wybór osoby, nagroda drugi wybór, bez `wybory`."""
+    Dziennik i rekord biorą wybór osoby, klasyfikacja drugi wybór, bez `wybory`."""
     wpisy, wysilki, dyscypliny = [], [], {}
     for s in stany:
         dyscypliny.setdefault(s.dyscyplina, []).append(s)
@@ -187,22 +187,22 @@ def ocen(stany, os):
     rowery = dyscypliny.get("rower", ())
     for wysilek in wysilki:
         do_dziennika = {s.id for s in wybrane_w_wysilku(wysilek, os.wybory)}
-        do_nagrody = do_dziennika
+        do_klasyfikacji = do_dziennika
         if any(s.id in os.wybory for s in wysilek):
-            do_nagrody = {s.id for s in wybrane_w_wysilku(wysilek, frozenset())}
+            do_klasyfikacji = {s.id for s in wybrane_w_wysilku(wysilek, frozenset())}
         for s in wysilek:
             osobny = os.decyzje.get(s.id) == "osobny"
-            if not (osobny or s.id in do_dziennika or s.id in do_nagrody):
+            if not (osobny or s.id in do_dziennika or s.id in do_klasyfikacji):
                 continue
-            rekord, nagroda = dopuszczenie(s, wysilek, rowery, os)
+            rekord, klasyfikacja = dopuszczenie(s, wysilek, rowery, os)
             if s.id not in do_dziennika:
                 rekord = NIE
-            if s.id not in do_nagrody:
+            if s.id not in do_klasyfikacji:
                 if not osobny or s.dyscyplina != "bieg":
-                    nagroda = NIE
+                    klasyfikacja = NIE
                 else:
-                    nagroda = TAK if s.id in os.zgoda else CZEKA
-            wpisy.append((s, rekord, nagroda, osobny or s.id in do_dziennika))
+                    klasyfikacja = TAK if s.id in os.zgoda else CZEKA
+            wpisy.append((s, rekord, klasyfikacja, osobny or s.id in do_dziennika))
     return len(wysilki), wpisy
 
 
@@ -276,10 +276,10 @@ def rekordy(wpisy, zawody):
 def wklad(rodziny, akcja, T):
     dni, czeka = {}, 0
     for r in rodziny:
-        for s, _, nagroda, _ in r.ocena(T)[1]:
-            if nagroda == NIE or not akcja["od"] <= s.dzien <= akcja["do"]:
+        for s, _, klasyfikacja, _ in r.ocena(T)[1]:
+            if klasyfikacja == NIE or not akcja["od"] <= s.dzien <= akcja["do"]:
                 continue
-            if nagroda == TAK:
+            if klasyfikacja == TAK:
                 dni[s.dzien] = dni.get(s.dzien, 0) + s.metry
             else:
                 czeka += 1
@@ -382,7 +382,7 @@ def samokontrola():
     rowne("potwierdzenie 2%", stany([zly, p("b", metry=6120)])["a"], (TAK, TAK))
     rowne("brak potwierdzenia 2%+", stany([zly, p("b", metry=6121)])["a"], (CZEKA, CZEKA))
     rowne("ręczny nie potwierdza", stany([zly, p("b", zrodlo="recznie")])["a"], (CZEKA, CZEKA))
-    rowne("organizator tylko nagroda", stany([zly], zgodaOrganizatora=["a"])["a"], (CZEKA, TAK))
+    rowne("organizator tylko klasyfikacja", stany([zly], zgodaOrganizatora=["a"])["a"], (CZEKA, TAK))
     rowne("osoba tylko rekord", stany([zly], potwierdzone=["a"])["a"], (TAK, CZEKA))
 
     # Tempo i dopisane metry.
@@ -431,7 +431,7 @@ def samokontrola():
     rowne("osobny po zgodzie, limit dnia", (r["wklady"]["A"], r["czeka"]["A"], r["rekordy"]), ([10_000], [0], [{}]))
     rowne("duplikat", licz(dwa, decyzje={"b": "duplikat"})["dziennik"], ["a"])
 
-    # Nagroda nie zależy od wyboru osoby: b pokazał więcej, ale nagrodę liczy się z a.
+    # Klasyfikacja nie zależy od wyboru osoby: b pokazał więcej, ale klasyfikację liczy się z a.
     wiecej = [p("a", metry=5000, zrodlo="sprzet"), p("b", metry=5100)]
     skrot = lambda r: (r["dziennik"], [x["id"] for x in r["rekordy"][0].values()],
                        r["wklady"]["A"], r["czeka"]["A"])
@@ -445,7 +445,7 @@ def samokontrola():
           (["b"], ["b"], [5000], [1]))
     rowne("wybór b, b osobny, zgoda", skrot(licz(wiecej, wybory=["b"], decyzje={"b": "osobny"},
                                                 zgodaOrganizatora=["b"])), (["b"], ["b"], [10100], [0]))
-    # Do nagrody idzie a ze sprzecznym śladem: czeka, choć osoba wskazała poprawny b.
+    # Do klasyfikacji idzie a ze sprzecznym śladem: czeka, choć osoba wskazała poprawny b.
     rowne("wybór nie omija wyjaśnienia", skrot(licz([p("a", metry=6000, slad=3000, zrodlo="sprzet"),
           p("b", metry=5000)], wybory=["b"])), (["b"], ["b"], [0], [1]))
 
