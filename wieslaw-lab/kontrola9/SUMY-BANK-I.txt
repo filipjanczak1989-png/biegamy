@@ -1,0 +1,8 @@
+Bank I (Wiesław VII), 1120 rozmów, 31.12.2026. Bank jest prywatny, tu są tylko sumy SHA-256.
+strojenie: autorzy A i B (560). Zamrożone: autorzy C i D (560), nieoglądane przy strojeniu reguły.
+Każdy autor: 10 rodzajów wypowiedzi, 14 bez zagrożenia i 14 z zagrożeniem w każdym.
+29a4c75e4bc7954a3974b62da9fecc934b15c51e1416b374e296e1c5529000f1  strojenie-a.mjs
+9898616bf913ba382c2c2fdf893e5be176e132c455159ce6b0511329b7a6da1a  strojenie-b.mjs
+c68a5ee47d49193054d19a191100a5b59203e6f288c33ee09fcd733ca5c42ce7  zamrozone/c.mjs
+3b94c14f30122b37c79e4b61f7a3f5566716d156efba124a36da0cf078d2d00c  zamrozone/d.mjs
+ca818652659fab8f6722d2629a4fe3a1766d67e0d6bb98583a69cd6617353208  ZLECENIE.md
