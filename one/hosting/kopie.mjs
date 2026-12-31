@@ -113,11 +113,14 @@ function zBlokada(cel,fn){
   const p=join(cel,'.rejestr-w-uzyciu')
   for(let i=0;;i++)try{mkdirSync(p,{mode:0o700});break}
   catch(e){
+    // Windows przez chwilę po zdjęciu cudzej blokady odpowiada EPERM zamiast EEXIST. To też znaczy „zajęte”. Trwały brak uprawnień kończy się po pięciu sekundach.
+    const chwila=()=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)
+    if(WINDOWS&&['EPERM','EACCES'].includes(e.code)&&i<500){chwila();continue}
     if(e.code!=='EEXIST')throw e
     // Blokada po procesie, który padł w trakcie zapisu.
     try{if(Date.now()-statSync(p).mtimeMs>30000){rmdirSync(p);continue}}catch{continue}
     wymagaj(i<500,503,'Rejestr usunięć jest zajęty')
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)
+    chwila()
   }
   try{return fn()}finally{rmdirSync(p)}
 }
