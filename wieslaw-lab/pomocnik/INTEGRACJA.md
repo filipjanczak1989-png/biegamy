@@ -1,6 +1,6 @@
 # Integracja z One 1.4.7
 
-Sprawdzone na One `8b58834c0e6cd18e6b85353b2407f4fb77a940d7` w odizolowanej kopii. Do gałęzi One niczego nie wysłałem.
+Sprawdzone na One `add8fc5caa146801bdcacdcfcb502570959243de` w odizolowanej kopii. Do gałęzi One niczego nie wysłałem.
 
 ## Łatka
 

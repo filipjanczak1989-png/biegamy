@@ -21,7 +21,7 @@ const kopia=n=>new URL('../sports-brain-8/'+n,import.meta.url),TAK={model:true,s
 const zrodlo=(prof={filip:'progresja',kasia:'kontuzja'})=>{const h=Object.fromEntries(Object.entries(prof).map(([k,v])=>[k,historia(v)])),baza=zrodloSyntetyczne({dzis:h.filip.dzis});return {...baza,dzis:h.filip.dzis,h,dziennik:k=>({...h[k]})}}
 test('kopia Sports Brain IV jest nietknięta i nie ma w niej nic spoza wykazu',()=>{
   const m=JSON.parse(readFileSync(kopia('MANIFEST.json'),'utf8'))
-  assert.equal(m.sha,'53f581b34d831358568efa17b91e10c3cacbc995');assert.equal(SPORTS_BRAIN_8.sha,m.sha)
+  assert.equal(m.sha,'f4bc22a48a840d1587ed968de1fac01cf44e5192');assert.equal(SPORTS_BRAIN_8.sha,m.sha)
   for(const [p,s] of Object.entries(m.pliki))assert.equal(createHash('sha256').update(readFileSync(kopia(p))).digest('hex'),s,p)
   assert.equal(readdirSync(kopia('.'),{recursive:true,withFileTypes:true}).filter(e=>e.isFile()&&e.name!=='MANIFEST.json').length,Object.keys(m.pliki).length)
 })

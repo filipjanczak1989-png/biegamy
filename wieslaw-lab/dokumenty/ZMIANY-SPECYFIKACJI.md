@@ -241,6 +241,6 @@ Reguł ochrony zdrowotnej i oczekiwań istniejących testów nie zmieniałem.
 | Rezerwacja po awarii | mogła blokować limit bez końca | „niepotwierdzona”, liczona tylko w swoim dniu i miesiącu | zlecenie XII, punkt VIII |
 | „Daj mi chwilę”, „nie zadawaj pytań” bez zgody na model | ogólna odpowiedź | „Jasne.”, „Dobrze, bez pytań.” | zlecenie XII, punkt III |
 | Imię rozmówcy | „Rozmówca”, gdy nieznane | pomijane | One nie przekazuje imienia |
-| Sports Brain | VI, `802c4da9` | VIII, `53f581b3` | najnowszy kontrakt Cloud II |
+| Sports Brain | VI, `802c4da9` | VIII, `f4bc22a4` | najnowszy kontrakt Cloud II |
 
 Reguł ochrony zdrowotnej i oczekiwań istniejących testów nie zmieniałem.

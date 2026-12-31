@@ -25,7 +25,7 @@ Jeden spis jest w kodzie: `OBOWIAZUJE` w `silnik.mjs`. Usługa podaje go operacj
 | Silnik rozmowy | `lets-talk/lab.mjs` + `dusza/umysl.mjs` |
 | Sterownik audio | `one-button/sterownik.mjs` + `pomocnik/glos.mjs` |
 | Pamięć | `dusza/pamiec.mjs` |
-| Narzędzia sportowe | `sports-brain/most8.mjs`, kopia Cloud II `53f581b3` w `sports-brain-8/` |
+| Narzędzia sportowe | `sports-brain/most8.mjs`, kopia Cloud II `f4bc22a4` w `sports-brain-8/` |
 | Bezpieczeństwo | straż One jest właścicielem; `ochrona-9/` może tylko podnieść poziom |
 | Kontrakt z One | `towarzysz/kontrakt.mjs`, `wieslaw-towarzysz-v1` |
 | Adapter One | `pomocnik/one.mjs` + `pomocnik/latka/one-1.4.7.patch` |

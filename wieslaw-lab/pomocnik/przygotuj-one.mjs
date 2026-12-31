@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {existsSync,mkdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {resolve} from 'node:path'
-export const SHA_ONE='8b58834c0e6cd18e6b85353b2407f4fb77a940d7'
+export const SHA_ONE='add8fc5caa146801bdcacdcfcb502570959243de'
 const cel=resolve(process.argv[2]??''),sha=process.argv[3]??SHA_ONE,repo=fileURLToPath(new URL('../../',import.meta.url)),latka=fileURLToPath(new URL('./latka/one-1.4.7.patch',import.meta.url))
 if(!process.argv[2]||existsSync(cel))throw Error('Podaj nowy katalog docelowy')
 if(!/^[0-9a-f]{40}$/.test(sha))throw Error('Podaj pełny SHA')

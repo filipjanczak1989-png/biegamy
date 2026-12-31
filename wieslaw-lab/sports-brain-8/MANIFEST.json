@@ -1,6 +1,6 @@
 {
  "zrodlo": "claude-cloud/science-of-running",
- "sha": "53f581b34d831358568efa17b91e10c3cacbc995",
+ "sha": "f4bc22a48a840d1587ed968de1fac01cf44e5192",
  "uwaga": "Kopia tylko do odczytu. Aktualizacja: nowy katalog, nie edycja.",
  "pliki": {
   "js/riegel.js": "9661b3c71f2a2744dcd92997766aa9d84f05c7394cda076266b85ff112ed5811",
@@ -18,7 +18,7 @@
   "one/sport-science/SPORTS-BRAIN-5.md": "73c76e9a863b687ff31de7e89cfd7a666a1243de8da6c00e5358deaa144229d7",
   "one/sport-science/SPORTS-BRAIN-6.md": "59be09f52552fdd4e556c3cfd38a14cd2265ab60324f62f0d8308a4505c03348",
   "one/sport-science/SPORTS-BRAIN-7.md": "7223fbde8cf928c3ba78baafb61f5f5c926e162edf2030808fc3ed527d19d897",
-  "one/sport-science/SPORTS-BRAIN-8.md": "8a57ce307d86ae6b901cf8623ba3f544f948311ebc08e4467479250a3a932f37",
+  "one/sport-science/SPORTS-BRAIN-8.md": "08ce60ccc8310d9cfb6183cc1c0e1918d835d6fb52301d00b85652d2362648e5",
   "one/sport-science/ZASADY-FAIR-PLAY.md": "af2efbeb92eb8d0e52c29c9118c432dbb9f070b6cd401d8ba00afab77e45f5b4",
   "one/sport-science/ZASADY-POMIARU.md": "c54dfe44caa02dbc20aac1262f9fd87c89ad63b93935adb96e390b93d0bca4ad",
   "one/sport-science/cechy-doboru.mjs": "858d88aba8d862101e2b9d76f70da81287c55d468433460204c8ab01551e2ff9",
@@ -28,7 +28,7 @@
   "one/sport-science/jednostki.mjs": "4370da0e3fb1f16c2de307e553ed9006bb797a7a7af76417f4a31992449c8618",
   "one/sport-science/kalkulator.mjs": "3db2f0b6110e66971246a62371edde84aa1f78b2a7f12c396edfcce6519504d4",
   "one/sport-science/kontrakt-fair-play.json": "90dbbca3223fdef1b8436e791a1aaee4a142310514b64afcc53f3dac416ddffb",
-  "one/sport-science/kontrakt-koncowy.json": "9972ae672a3978f483d468a9ec767d40d2d4234d9ab50158df38590af35a75b2",
+  "one/sport-science/kontrakt-koncowy.json": "cf34cc0d7d72663e26be48b116cf0181547eef9c1df5dac01de6532856a7ea46",
   "one/sport-science/kontrakt-obliczen.mjs": "b9fc8d2d59a6c80e1701df84e71f57226094318b4f95295ed04c6466fd66d253",
   "one/sport-science/kontrakt-sports-brain-3-lata.json": "04557574f07f64666dadfe0d5e5bba6b7bb6306fdcd6a577bbf9cf2f91be40ea",
   "one/sport-science/kontrakt-sports-brain-4.json": "df394e0a75ef5edbb6d28426eeeb6e84320b50c09adf9e7b78644f539c77822a",

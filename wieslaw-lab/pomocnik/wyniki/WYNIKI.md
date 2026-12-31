@@ -22,6 +22,14 @@ Dwa dodatkowe błędy pierwszego przebiegu spowodowała łatka: `diagnostyka` (n
 
 Większość pozostałych błędów wynikała z braku strefy `Europe/Warsaw` w kontenerze. 17 pozostałych występuje także w One bez łatki; ich przyczyn nie badałem.
 
+## Najnowsze One
+
+W trakcie pracy One przeszło na `add8fc5c`, a Sports Brain na `f4bc22a4` (zmiana tylko w dokumentach). Łatka nakłada się bez zmian.
+
+- 60 prób pomocnika na `add8fc5c`: 60 zaliczonych.
+- 9 plików testów One najbliższych łatce (`TZ=Europe/Warsaw`): 95 zaliczonych i 8 błędów, identycznie z łatką i bez niej.
+- Pełnego porównania 316 plików na `add8fc5c` nie powtarzałem.
+
 ## Błędy znalezione i poprawione w tej operacji
 
 1. Odpowiedź, której człowiek nie zobaczył, po awarii procesu wracała do modelu.
