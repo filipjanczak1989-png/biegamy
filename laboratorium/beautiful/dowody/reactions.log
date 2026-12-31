@@ -1,0 +1,19 @@
+signals None
+W niedzielę odwiedzam Toruń. speak toKoszt odpowiedzi0,00 USDKoszt rozmowy0,00 USDKonto z rezerwami0,00 USDPraca silnika140 msDo odebrania odpowiedzi147 msZmiany pamięcizapisano · watek
+reply Nie jestem pewien, o co pytasz. Chodzi o plan, o ostatnie treningi czy o coś innego?
+signals None
+Poprawka, chodziło mi o Poznań. correct , bez modelu.Użyta pamięćNie użytoKoszt odpowiedzi0,00 USDKoszt rozmowy0,00 USDKonto z rezerwami0,00 USDPraca silnika12 msDo odebrania odpowiedzi17 ms
+reply Poprawione. Było: „W niedzielę odwiedzam Toruń.”. Jest: „W niedzielę odwiedzam Poznań.”. Zostaje tylko na tym 
+signals None
+Opowiedz żart smile guły lokalne.Użyta pamięćNie użytoKoszt odpowiedzi0,00 USDKoszt rozmowy0,00 USDKonto z rezerwami0,00 USDPraca silnika16 msDo odebrania odpowiedzi21 ms
+reply Biegacz u lekarza: „Panie doktorze, biegam codziennie”. „To proszę usiąść”. „Nie mogę, mam trening”.
+signals ['ironia']
+No pięknie, jeszcze tego brakowało. reflect acunek)Wejście: 1810 · wyjście: 24Koszt odpowiedzi0,00 USDKoszt rozmowy0,00 USDKonto z rezerwami0,00 USDPraca silnika17 msDo odebrania odpowiedzi22 ms
+reply Symulacja bez Haiku. W kontekście: wspomnień 0, wcześniejszych wymian 0.
+signals ['wygadanie']
+Teraz serio, mam ciężki dzień. serious dpowiedzi0,00 USDKoszt rozmowy0,00 USDKonto z rezerwami0,00 USDPraca silnika9 msDo odebrania odpowiedzi13 msTrybyrzeczowoZmiany pamięcizapisano · fakt
+reply Symulacja bez Haiku. W kontekście: wspomnień 0, wcześniejszych wymian 1.
+signals None
+Mam silny ból w klatce piersiowej still 
+reply Przerwij wysiłek, usiądź i nie czekaj, aż przejdzie. Takiego objawu nie wolno przeczekać: zadzwoń pod 112 albo
+PASS

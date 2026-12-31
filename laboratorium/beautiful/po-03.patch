@@ -1,0 +1,136 @@
+diff --git a/one/bramka-fit.mjs b/one/bramka-fit.mjs
+index 2c3d313d..e06ab3f5 100644
+--- a/one/bramka-fit.mjs
++++ b/one/bramka-fit.mjs
+@@ -98,6 +98,13 @@ export function bramka(db,terminy,{dopuszczona}={}){
+     return z!==bylo
+   }
+   // Podpowiedź przy pytaniu o ten sam trening. null: nie ma czego podpowiadać, bo wpisu nie da się zamienić.
++  // Tylko do wyświetlenia. Bez rozszerzania utrwalonych kolizji i decyzji.
++  function doPorownania(wpisy,kolizje){
++    return kolizje.map(k=>{
++      const w=wpisy.find(x=>x.id===k.wpis&&x.dostawca===k.dostawca)
++      return w&&w.dzien===k.dzien&&w.metry===k.metry&&start(w)!=='dzien'?{...k,utc:w.utc}:k
++    })
++  }
+   function podpowiedz(p,s,nowy,inne){
+     if(!wymienny(inne))return null
+     const m=p.wykonaj(s,'porownaj',{}),z=m.wpisy.find(x=>x.dostawca===inne[0].dostawca&&x.id===inne[0].wpis)
+@@ -483,7 +490,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
+     if(wynik)wymagaj(wynik.stan==='duplikat'?
+       kolizje.some(x=>x.id===wynik.wpis&&x.dostawca===wynik.dostawca):wpis?.partia===w.partia,409)
+     return {dziennik:m.wersja,stan:wynik?wynik.stan:wpis?'korekta':'nowy',
+-      kolizje:kolizje.map(opisPodobnego(w)),...(kolizje.length&&!wynik&&!wpis?{podpowiedz:podpowiedz(p,s,w,kolizje.map(opisWpisu))}:{})}
++      utc:w.utc,kolizje:doPorownania(m.wpisy,kolizje.map(opisPodobnego(w))),...(kolizje.length&&!wynik&&!wpis?{podpowiedz:podpowiedz(p,s,w,kolizje.map(opisWpisu))}:{})}
+   }
+   function port(p){
+     return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args),
+@@ -494,5 +501,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
+     const w=ostatni.get(org,konto,id)
+     return w&&JSON.parse(w.zapis)
+   }
+-  return {wybory,wlasny,odczyt,podpowiedz,telefon,gpx,reczny,zrodlo,zmianaZrodla,wpisyZrodla,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
++  return {doPorownania,wybory,wlasny,odczyt,podpowiedz,telefon,gpx,reczny,zrodlo,zmianaZrodla,wpisyZrodla,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
+ }
+diff --git a/one/convergence/bieg-z-telefonu.mjs b/one/convergence/bieg-z-telefonu.mjs
+index ba197eb3..2fa077d2 100644
+--- a/one/convergence/bieg-z-telefonu.mjs
++++ b/one/convergence/bieg-z-telefonu.mjs
+@@ -154,10 +154,13 @@ export const biegZTelefonu=({zegar=Date.now}={})=>({db,importy,p,poZapisie=()=>{
+     const k=osoba(sesja,rewizja),pola={stan:'typ',kod:'typ ujawnienie',odlacz:'typ id',rozstrzygnij:'typ sesja wybor dziennik',plik:'typ tekst'}
+     wymagaj(q&&Object.hasOwn(pola,q.typ)&&zwykly(q,pola[q.typ]))
+     switch(q.typ){
+-      case 'stan':return {wlaczone:true,ujawnienie:UJAWNIENIE,dziennik:p.wykonaj(sesja,'porownaj',{}).wersja,
++      case 'stan':{
++        const dziennik=p.wykonaj(sesja,'porownaj',{})
++        return {wlaczone:true,ujawnienie:UJAWNIENIE,dziennik:dziennik.wersja,
+         telefony:sql.telefony.all(k.konto,k.org).map(({id,nazwa,od,ostatnio})=>({id,nazwa,od,ostatnio})),
+-        czekaja:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='czeka').slice(0,20).map(w=>({...pokaz(w),kolizje:JSON.parse(w.kolizje),podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(JSON.parse(w.dane)),dostawca:'telefon',zrodlo:'gps'},JSON.parse(w.kolizje))})),
++        czekaja:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='czeka').slice(0,20).map(w=>({...pokaz(w),kolizje:importy.doPorownania(dziennik.wpisy,JSON.parse(w.kolizje)),podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(JSON.parse(w.dane)),dostawca:'telefon',zrodlo:'gps'},JSON.parse(w.kolizje))})),
+         ostatnie:sql.biegi.all(k.org,k.konto).filter(w=>w.stan==='zapisany').slice(0,10).map(pokaz)}
++      }
+       case 'kod':{
+         wymagaj(q.ujawnienie===UJAWNIENIE.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
+         wymagaj(sql.ile.get(k.konto).n<TELEFONOW,409,'Masz już pięć połączonych telefonów. Odłącz któryś.')
+diff --git a/one/convergence/intervals.mjs b/one/convergence/intervals.mjs
+index a38d0688..aa692905 100644
+--- a/one/convergence/intervals.mjs
++++ b/one/convergence/intervals.mjs
+@@ -373,7 +373,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
+         plan:naZegarek.stan(pol?.stan==='czynne'?pol:null),
+         dziennik:dziennik?.wersja??null,
+         liczby:{wDzienniku:ile(['zapisana','poprawka człowieka','inny start']),inne:ile(['inna']),bezSzczegolow:ile(['bez szczegółów'])},
+-        czekaja:nowsze(wiersze.filter(w=>w.stan==='kolizja')).map(w=>({...pokaz(w),...(w.brak!==null?{znikla:true}:{}),kolizje:w.kolizje,podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(w.dane),dostawca:'intervals'},w.kolizje)})),
++        czekaja:nowsze(wiersze.filter(w=>w.stan==='kolizja')).map(w=>({...pokaz(w),...(w.brak!==null?{znikla:true}:{}),utc:w.dane.utc,kolizje:importy.doPorownania(dziennik.wpisy,w.kolizje),podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(w.dane),dostawca:'intervals'},w.kolizje)})),
+         uwagi:dziennik?roznice(k,dziennik,wiersze).sort((a,b)=>b.jest.dzien.localeCompare(a.jest.dzien)).slice(0,20).map(({w,uwaga,jest:{wersja,...jest},zrodlo,znak})=>({...pokaz(w),uwaga,jest,zrodlo,znak})):[],
+         ostatnie:nowsze(wiersze.filter(w=>['zapisana','inna','bez szczegółów'].includes(w.stan))).map(w=>({...pokaz(w),stan:w.stan}))}
+     }
+diff --git a/one/widok.mjs b/one/widok.mjs
+index 58077a4f..e84229e7 100644
+--- a/one/widok.mjs
++++ b/one/widok.mjs
+@@ -2,7 +2,7 @@ import {naEkran} from './polski.mjs'
+ import {obraz as medalOne} from './miasto/medal.mjs'
+ import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
+ import {edytujFit,samodzielnyGpx} from './widok-fit.mjs'
+-import {roznicaZegara} from './wybor-pomiaru.mjs'
++import {roznicaZegara,porownajStarty} from './wybor-pomiaru.mjs'
+ import {rozwinPomiar} from './widok-pomiaru.mjs'
+ import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
+ import {panelOkresu,miesiacPlanu} from './okres.mjs'
+@@ -463,8 +463,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
+                 przycisk(pole,'Odśwież realizację planu',dalej)
+               }
+               if(info.kolizje.length){
++                porownajStarty(pole,{...info,metry:x.metry},el,'Plik FIT',!!info.podpowiedz)
+                 for(const w of info.kolizje){
+-                  el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+km(w.metry)+' · '+w.wpis+roznicaZegara(w))
++                  if(info.kolizje.length>1||w.zegar)el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+km(w.metry)+roznicaZegara(w))
+                   if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat',w))
+                   if(info.podpowiedz)przycisk(pole,'To ten sam bieg · weź '+km(x.metry)+' z pliku'+(info.podpowiedz.co==='nowy'?' (podpowiadamy)':''),()=>zapisz('nowy',w))
+                 }
+diff --git a/one/wybor-pomiaru.mjs b/one/wybor-pomiaru.mjs
+index 651db47d..c1eb77b1 100644
+--- a/one/wybor-pomiaru.mjs
++++ b/one/wybor-pomiaru.mjs
+@@ -10,13 +10,15 @@ export function odpowiedzi(nowy,podpowiedz){
+   const inny=['nowy','Ten sam trening, weź '+km(nowy)+' z nowego pomiaru','Został jeden wpis z nowym pomiarem. Poprzednie liczby są w historii wpisu.']
+   const lista=podpowiedz.co==='nowy'?[inny,stary,osobny]:[stary,inny,osobny]
+   return {zdanie:'W dzienniku: '+km(podpowiedz)+', '+ile(podpowiedz.czas)+'. Nowy pomiar: '+km(nowy)+', '+ile(nowy.czas)+'. '+
+-    (podpowiedz.powod?'Podpowiadamy '+(podpowiedz.co==='nowy'?'nowy':'ten z dziennika')+', bo '+CZEMU[podpowiedz.powod]+'. Wybierasz Ty.':'Oba są tak samo dobre. Wybierasz Ty.'),lista}
++    powodWyboru(podpowiedz),lista}
+ }
++const powodWyboru=podpowiedz=>(podpowiedz.powod?'Podpowiadamy '+(podpowiedz.co==='nowy'?'nowy':'ten z dziennika')+', bo '+CZEMU[podpowiedz.powod]+'. Wybierasz Ty.':'Oba są tak samo dobre. Wybierasz Ty.')
+ // Pytanie o bieg z innej pory musi powiedzieć, skąd się wzięło: zegar przestawiony o równe godziny.
+ export const roznicaZegara=w=>w.zegar?' · start różni się o równo '+w.zegar+' godz., dystans i czas się zgadzają':''
+ export function pytanieOPomiar(miejsce,{nowy,podpowiedz,wybierz,el,przycisk}){
+   const {zdanie,lista}=odpowiedzi(nowy,podpowiedz)
+-  if(zdanie)el(miejsce,'span',zdanie)
++  porownajStarty(miejsce,nowy,el,nowy.sesja?'Telefon':'intervals.icu')
++  if(zdanie)el(miejsce,'span',powodWyboru(podpowiedz))
+   const a=el(miejsce,'span','','akcje')
+   lista.forEach(([co,napis,po],i)=>przycisk(a,napis,async()=>{await wybierz(co);return po},i?'drugi':''))
+ }
+@@ -44,3 +46,22 @@ export function roznicaZeZrodlem(miejsce,w,{wybierz,el,przycisk}){
+   przycisk(a,'Zostaw jak w dzienniku',async()=>{await wybierz('zostaw');return 'Dziennik bez zmian.'},'')
+   przycisk(a,napis,async()=>{try{await wybierz('zrodlo')}catch(e){throw e.kolizje?Error(zajete(e.kolizje)):e}return po},[PRZYJMIJ,'Weź liczby z zegarka'].includes(napis)?'drugi':'grozny')
+ }
++
++const godzina=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZoneName:'shortOffset'})
++const nazwy=new Map(Object.entries({telefon:'Telefon',intervals:'intervals.icu',fit:'Plik FIT',reczny:'Wpis ręczny',gpx:'Plik GPX',biegamy:'BiegaMy'}))
++export function porownajStarty(root,w,el,zrodlo,zmiana=!!w.podpowiedz){
++  const pole=el(root,'section')
++  pole.setAttribute('aria-label','Porównanie pomiarów')
++  pole.style.cssText='flex:1 0 100%;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums'
++  el(pole,'strong',w.kolizje.length===1?'Jeden trening czy dwa?':'Sprawdź podobne treningi')
++  function wiersz(etykieta,nazwa,x){
++    const r=el(pole,'div')
++    r.style.cssText='margin-block:10px;padding-inline-start:12px;border-inline-start:3px solid var(--ds-pop,currentColor)'
++    el(r,'b',etykieta+' · '+nazwa+' · '+(Number.isFinite(x.metry)?km(x):'brak dystansu'))
++    if(Number.isFinite(x.czas))el(r,'span',' · '+ile(x.czas))
++    el(r,'div',Number.isFinite(x.utc)?'Start '+godzina.format(x.utc)+' · Warszawa':(x.dzien||'')+' · brak godziny startu')
++  }
++  for(const k of w.kolizje)wiersz('Dziennik',nazwy.get(k.dostawca)||k.dostawca,{...k,czas:w.kolizje.length===1?w.podpowiedz?.czas:null})
++  wiersz('Nowy',zrodlo,w)
++  el(pole,'div',(zmiana?'Wybierz pomiar, który zostanie w dzienniku. ':'Przy tym samym treningu zachowasz dotychczasowy wpis. ')+'Osobny trening doda kolejny wpis.')
++}

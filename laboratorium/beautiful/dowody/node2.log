@@ -1,0 +1,74 @@
+(node:36478) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ łączenie: kod jednorazowy, na dziesięć minut, z aktualną informacją o danych; klucz i kod nie leżą w bazie jawnie (1116.763544ms)
+✔ bieg zapisuje się raz: powtórka, utracona odpowiedź, drugi telefon i plik dają jeden trening (655.317563ms)
+✔ zamknięta lista pól: ślad trasy, właściciel, zła strefa i ruch równy zero odrzucają całość (983.921351ms)
+✔ NR02-02: trening z jutra nie wchodzi do salda, a telefon poznaje powód (870.906893ms)
+✔ NR02-02 w bramce: trening z jutra odrzuca sam zapis, niezależnie od adaptera (16.050123ms)
+✔ NR02-01: jeden plan tego dnia i bieg z telefonu to wykonany plan, a przy dwóch planach wybiera osoba (961.980702ms)
+✔ podobny bieg z ręki: pytanie, żadnego podwójnego liczenia, obie odpowiedzi działają i są ostateczne dla ponowień (1831.056121ms)
+✔ wycofanie przed wysłaniem, po wysłaniu i po decyzji: spóźniona wysyłka nie wskrzesza (547.66767ms)
+✔ korekta i ukrycie w One wygrywają z ponowioną wysyłką (846.396001ms)
+✔ inne konto: bieg Oli nie trafi do Ewy, odłączony telefon nie wchodzi, utrata roli wstrzymuje (720.786733ms)
+✔ usunięte konto zabiera telefony i biegi, a kopia danych nie zawiera klucza (823.165611ms)
+✔ po restarcie serwera połączenie, numer wycofanego i decyzja zostają (603.725601ms)
+(node:36481) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę (1207.95216ms)
+✔ import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje (841.164345ms)
+✔ odsiew i chwila startu takie jak w produkcji (2.563218ms)
+✔ korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują (998.141104ms)
+✔ nakładanie się treningów czeka na decyzję zawodnika (894.902551ms)
+✔ dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową (1102.394036ms)
+✔ uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania (1181.878529ms)
+✔ limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza (846.740033ms)
+✔ limit dzienny osoby nie zabiera dnia innym (1310.999703ms)
+✔ powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie (763.506644ms)
+✔ sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa (669.399751ms)
+✔ rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają (709.023248ms)
+✔ konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie (599.554372ms)
+✔ odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze (536.679957ms)
+✔ rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów (467.495869ms)
+✔ sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom (1383.530259ms)
+✔ zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa (546.445792ms)
+✔ bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane (515.116018ms)
+✔ zegarek nie odblokowuje bramki FIT ani źródeł spoza listy (398.054357ms)
+✔ ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS (0.551071ms)
+✔ mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd (714.016681ms)
+✔ duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera (1533.574259ms)
+ℹ import 1.0 s, najdłuższe czekanie innej osoby 77 ms, Heritage 294 ms
+✔ odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart (688.333514ms)
+✔ VI-M11 i VI-M12: źródło zmienia start o dwie minuty albo strefę. Dziennik zachowuje pierwszą godzinę, a osoba dostaje o tym uwagę (448.157657ms)
+✔ ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigdy nie wystarczają (20.51774ms)
+✔ zegar przestawiony o równe godziny: pytanie, nigdy cichy wniosek (0.991667ms)
+✔ ten sam trening: progi, rodzaje i poszlaki (5.964707ms)
+(node:36506) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ zegarek 42 195 m i telefon 42 192 m: w obu kolejnościach podpowiedź wskazuje zegarek, a wpis po wyborze jest jeden
+  ✔ najpierw zegarek (366.206398ms)
+✔ zegarek 42 195 m i telefon 42 192 m: w obu kolejnościach podpowiedź wskazuje zegarek, a wpis po wyborze jest jeden (630.050731ms)
+▶ pełniejszy pomiar wygrywa z lepszym źródłem, a dłuższy z powodu skoku GPS nie wygrywa
+  ✔ rozładowany zegarek (277.105419ms)
+✔ pełniejszy pomiar wygrywa z lepszym źródłem, a dłuższy z powodu skoku GPS nie wygrywa (596.76943ms)
+✔ pomiaru nie przejmuje wpis z pliku FIT ani kilka wpisów naraz, a dłuższy nie zachodzi na inny bieg (366.964587ms)
+✔ ekran: podpowiadany pomiar stoi pierwszy, oba dystanse widać, a osobny trening jest zawsze do wyboru (6.304854ms)
+(node:36565) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ poprawka startu o godzinę nie zatrzymuje się na równym biegu obok, a nowy bieg z takim samym przesunięciem dalej pyta (1639.979743ms)
+✔ przesunięty start: różnica na ekranie, dziennik bez zmian do wyboru; po przyjęciu ocena, odpowiedź trenera i historia idą za treningiem (1230.114251ms)
+✔ „Zostaw” zamyka tę jedną zmianę: dziennik bez zmian i bez ponownego pytania, a następna zmiana pyta znowu (1008.297453ms)
+✔ usunięcie u źródła: wpis znika dopiero po wyborze, da się go przywrócić i nie wraca sam (915.521876ms)
+✔ ręczna poprawka zostaje przy przesuniętym treningu, a liczby z zegarka osoba może przyjąć osobno (887.213802ms)
+✔ nowa chwila zajęta przez inny trening: odmowa z wyjaśnieniem, nic się nie zmienia; przerwany zapis nie zostawia połowy (1009.083469ms)
+✔ osobne treningi z jednej pory zostają osobne po przesunięciu, a bieg, który u źródła stał się rowerem, wraca jako propozycja (903.311585ms)
+✔ rower z dziennika: zmiana, usunięcie i zamiana w bieg u źródła też czekają na wybór (700.347933ms)
+✔ przesunięcie przez dzień nadania zgody nie odsłania trenerowi dawnej oceny (546.181854ms)
+✔ ekran: co jest w dzienniku, co u źródła i dwa przyciski; różnica stref jest widoczna (6.654882ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18646.506038
