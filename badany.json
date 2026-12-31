@@ -1,12 +1,11 @@
 {
- "sha": "0a7266d7b85f0ca4dfb98048726164baa5599e45",
+ "sha": "79a575de45c6204b383b96220769583469d3dd47",
  "odbior": false,
  "usterki": [],
  "proby": [
-  "odswiezenie",
   "wstrzymanie",
-  "flagship",
-  "domyslna"
+  "sesja",
+  "ochrona"
  ],
  "godziny": [
   29,
