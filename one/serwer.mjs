@@ -120,7 +120,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Biegi z aplikacji pomiaru na telefonie. Bez adaptera tej drogi nie ma.
   const biegi=tozsamosc?uslugi.biegZTelefonu?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
   // Wiesław: tylko w laboratoryjnym One. Czyta i proponuje wyłącznie poleceniami tego serwera, sesją pytającego (czeslaw-most.mjs).
-  const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi,{paraOne}):null
+  const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi,{paraOne,rekomendacje:moduly.dziala('wieslaw-rekomendacje')}):null
   // Przeterminowane rozmowy i propozycje znikają także wtedy, gdy nikt z serwera nie korzysta.
   const sprzatanieCzeslawa=czeslaw?setInterval(()=>{try{czeslaw.sprzataj()}catch(e){diagnostyka?.zglos(e,{praca:'pamięć Wiesława'})}},3600000):null
   sprzatanieCzeslawa?.unref()

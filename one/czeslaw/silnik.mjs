@@ -24,6 +24,7 @@ import {watekZ,odcinekZ,niejasne,oPropozycji,DO_WYBORU,DOPYTAJ} from './watek.mj
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
+import {BEZ_RADY,bezRekomendacji,odprawaBezRad,podpowiedzBezRad,zdanieWylaczenia} from './rekomendacje.mjs'
 import {rozpoznajDzialanie,dokoncz,dokancza,popraw,poprawia} from './dzialania.mjs'
 import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,rodzajOdzewu} from './odzew.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
@@ -65,7 +66,7 @@ const pytanieODzien=(watek,dzis)=>{
 }
 // rozmowca: {rozumienie,wypowiedz} (rozmowca.mjs). null: Wiesław z samych reguł. Działa tylko razem z bramą i routerem.
 const O_ZAPISIE=/^\W*(?:a |i |to |no )*(?:czy )?(?:ta |te |moja |moje )?(?:zmian[ay]|przesuniecie|propozycja)(?: \w+){0,3} (?:zapisan|zatwierdzon|potwierdzon|wprowadzon|przyjet)\w*\W*$|^\W*(?:czy )?(?:potwierdzasz|zapisales|zapisalas|zatwierdziles|wprowadziles)(?: \w+){0,2} (?:zmian|propozycj|przesuniec)\w*\W*$|^\W*czy to(?: \w+){0,2} (?:zmienilo|zapisalo|przesunelo)\b[^?]{0,20}\W*$|^\W*(?:czy )?to(?: jest)?(?: juz)? (?:zapisane|zatwierdzone|potwierdzone)\W*$/
-export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now,straznik=null}){
+export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now,straznik=null,rekomendacje=true}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
@@ -223,6 +224,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     return w
   }
   // Propozycja przygotowana przed alarmem traci ważność: „Zatwierdź” wpisywało interwały do planu osoby, która przed chwilą zgłosiła ból w klatce.
+  // Propozycja zmiany treningu sprzed wyłączenia rekomendacji nie czeka już na nikogo.
+  const aktualne=k=>prop.lista(k).filter(p=>rekomendacje||BEZ_RADY.has(p.narzedzie))
   const wstrzymane=k=>k.rola==='zawodnik'&&czuwa.stan(k.konto)?.tryb==='blokada'
   const wstrzymajPropozycje=k=>{if(wstrzymane(k))for(const p of prop.lista(k))if(!BEZ_WYSILKU.has(p.narzedzie))try{prop.odrzuc(k,p.id)}catch{}}
   // Strzępy jednej wypowiedzi: cztery ostatnie krótkie wiadomości z trzech minut, tylko w pamięci procesu. Znikają po alarmie, po wyczyszczeniu rozmowy i po restarcie.
@@ -345,6 +348,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     return 'Masz zgłoszony ból, który trwa: '+b.miejsce.toLowerCase()+strona+', '+b.nasilenie.toLowerCase()+(l.length>1?', i '+(l.length===2?'jeszcze jedno zgłoszenie':'więcej zgłoszeń'):'')+'. '+OSTROZNIE.dolegliwosc
   }
   const silnik=Object.freeze({
+    rekomendacje,
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
     // Poziom ostrożności dla otwartej karty tej samej osoby. Bez słów o objawie. Karta oddaje go przy następnym pytaniu, na wypadek starszej kopii bazy.
@@ -604,6 +608,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
           if(pierwsza)czesci.push({rodzaj:'rekomendacja',tekst:'Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.'})
           wynik={tresc:trescCzesci(uloz(czesci)),zrodlo:'lokalna',czesci:uloz(czesci),...(pierwsza?{propozycja:pierwsza,prosba:{dzis,gotowa:nowe}}:{})}
         }
+        else if(!rekomendacje&&dzialanie&&(dzialanie.brak?niePoAlarmie({tresc:''},oryginal):!BEZ_RADY.has(dzialanie.narzedzie)))wynik={tresc:zdanieWylaczenia(q.osobowosc),zrodlo:'brak'}
         else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak),...(dzialanie.pytanie&&osobiste?{prosba:{kanon:T,oryginal,dzis,tekst:dzialanie.brak[0].tekst,skad:dzialanie.skad,dwaDni:dzialanie.dwaDni,zamiast:rozm.zamiast}}:{})}
         else if(dzialanie){
           const p=prop.zaproponuj(k,dzialanie.narzedzie,dzialanie.dane)
@@ -800,6 +805,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
           najpierw(w,nastroj.ton==='ciaza'?PLAN_W_CIAZY:TO_ZE_W_PLANIE)
         }
         if(osobistyAlarm&&nastroj.niejasna&&podajePlan(w)&&w.zrodlo==='lokalna'&&!w.tresc.includes(TO_ZE_W_PLANIE))najpierw(w,GDY_DOLEGA)
+        // Wariant wydania bez rekomendacji treningowych (rekomendacje.mjs). Stoi po ostrożności, więc niczego z niej nie zdejmuje.
+        if(!rekomendacje){
+          const o=bezRekomendacji(w,{tekst:oryginal,osobowosc:q.osobowosc,narzedzie:w.propozycja?prop.lista(k).find(p=>p.id===w.propozycja.id)?.narzedzie:null})
+          if(o.w.wylaczone){if(w.propozycja)try{prop.odrzuc(k,w.propozycja.id)}catch{}wybor=null;kartaWiedzy=undefined}
+          w=o.w
+          delete w.wylaczone
+        }
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
         const przed=stan
         stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie&&!odcinekZ(plaski(p))?rozm.watek:watekZ(p,dzis,rozm.watek)}
@@ -856,14 +868,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       const zartRozmowy=odpowiedzi.find(w=>w.zartRozmowy)?.zartRozmowy??null
       for(const pole of ['sygnaly','zartRozmowy'])delete wynik[pole]
       const powaga=powazna(wynik)||Boolean(trudna)||zBolu||Boolean(wynik.propozycja)||/\b(zgod|platno|prywat|goraczk|wycof|kryzys|pieniad|konto|reklamac)/.test(plaski(mowa))
-      const zart=krotko?null:dobierzZart(kontekstHumoru({sygnaly,u:{...U,docinki:U.docinki&&cel===null},powierzchnia,powaga,cisza:nastroj.cisza>0,odZartu:nastroj.odZartu,ostatnie:zarty.ostatnie(k)}),ziarno)
+      const zart=krotko||!rekomendacje?null:dobierzZart(kontekstHumoru({sygnaly,u:{...U,docinki:U.docinki&&cel===null},powierzchnia,powaga,cisza:nastroj.cisza>0,odZartu:nastroj.odZartu,ostatnie:zarty.ostatnie(k)}),ziarno)
       if(zart){
         wynik.puenta=zImieniem(zart.tekst,U,ziarno)
         zarty.zapisz(k,zart.id)
       }
-      const otwarcie=zart?null:wstepWieslawa({u:U,sygnaly,wynik,powaga:powaga||nastroj.cisza>0,odWstepu:nastroj.odWstepu,ostatni:nastroj.ostatniWstep},ziarno)
+      const otwarcie=zart||!rekomendacje?null:wstepWieslawa({u:U,sygnaly,wynik,powaga:powaga||nastroj.cisza>0,odWstepu:nastroj.odWstepu,ostatni:nastroj.ostatniWstep},ziarno)
       if(otwarcie)wynik.wstep=otwarcie
-      if(!powaga&&!zart&&!krotko&&!nastroj.cisza&&osobiste&&q.osobowosc==='asystent'&&powierzchnia==='one'&&!wynik.propozycja){
+      if(rekomendacje&&!powaga&&!zart&&!krotko&&!nastroj.cisza&&osobiste&&q.osobowosc==='asystent'&&powierzchnia==='one'&&!wynik.propozycja){
         const ton=tonAnalizy(U,wynik,nastroj,ziarno)
         if(ton)wynik.wstep=ton
       }
@@ -900,7 +912,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       const k=await kto(sesja),o=osobowosc(k,q?.osobowosc)
       const stan=q?.osobowosc==='asystent'?czuwa.stan(k.konto):null
       if(stan?.tryb==='blokada')return {tresc:BLOKADA[stan.poziom],czesci:[{rodzaj:'uwaga',tekst:BLOKADA[stan.poziom]}]}
-      const dzien=odprawa(q.osobowosc,await kontekst(sesja,k,o),{godzina:Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false})),propozycji:prop.lista(k).length})
+      const dzien=(rekomendacje?x=>x:odprawaBezRad)(odprawa(q.osobowosc,await kontekst(sesja,k,o),{godzina:Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false})),propozycji:aktualne(k).length}))
       if(dzien&&stan)najpierw(dzien,OSTROZNIE[stan.poziom])
       else if(dzien&&q?.osobowosc==='asystent'&&k.rola==='zawodnik'&&podajePlan(dzien)){const boli=await zglosonyBol(sesja);if(boli)najpierw(dzien,boli)}
       return dzien
@@ -910,11 +922,12 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       if(!q||Object.keys(q).sort().join()!=='dane,narzedzie')throw blad(400,'zle-pola')
       const k=await kto(sesja)
       if(wstrzymane(k)&&!BEZ_WYSILKU.has(q.narzedzie))throw blad(423,'trening-wstrzymany')
+      if(!rekomendacje&&!BEZ_RADY.has(q.narzedzie))throw blad(409,'rekomendacje-wylaczone')
       return prop.zaproponuj(k,q.narzedzie,q.dane)
     },
     // Trener może mieć propozycje o kilku osobach naraz. Każda mówi, o kogo chodzi: bez tego zatwierdziłby zmianę nie w tym planie.
     async propozycje(sesja){
-      const k=await kto(sesja),l=prop.lista(k)
+      const k=await kto(sesja),l=aktualne(k)
       if(!l.some(p=>p.cel))return l
       const r=await wykonaj(sesja,'rozmowy',{}).catch(()=>null),nazwy=new Map((r?.j?.podopieczni??[]).map(a=>[a.id,a.nazwa]))
       return l.map(p=>p.cel?{...p,osoba:nazwy.get(p.cel)??null}:p)
@@ -923,6 +936,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       if(typeof q?.id!=='string')throw blad(400,'zle-pola')
       const k=await kto(sesja),czeka=prop.lista(k).find(p=>p.id===q.id)
       if(czeka&&wstrzymane(k)&&!BEZ_WYSILKU.has(czeka.narzedzie)){prop.odrzuc(k,q.id);throw blad(423,'trening-wstrzymany')}
+      if(czeka&&!rekomendacje&&!BEZ_RADY.has(czeka.narzedzie)){prop.odrzuc(k,q.id);throw blad(409,'rekomendacje-wylaczone')}
       return prop.zatwierdz(k,q.id,(typ,dane)=>wykonaj(sesja,typ,dane))
     },
     async odrzuc(sesja,q){
@@ -978,7 +992,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     async podpowiedzi(sesja){
       const k=await kto(sesja)
       if(k.rola==='zawodnik'&&czuwa.stan(k.konto)?.tryb==='blokada')return []
-      return podp.wybierz(k,await sytuacje(sesja,k)).map(dlaCzlowieka)
+      return podp.wybierz(k,await sytuacje(sesja,k)).map(p=>dlaCzlowieka(rekomendacje?p:podpowiedzBezRad(p)))
     },
     // Decyzja człowieka. Przyjęcie oddaje następny krok; niczego nie wykonuje. Sytuacja, która już nie zachodzi, nie da się przyjąć.
     async rozstrzygnijPodpowiedz(sesja,q){

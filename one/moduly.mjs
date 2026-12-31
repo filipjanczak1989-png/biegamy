@@ -21,6 +21,10 @@ export const MODULY=Object.freeze([
   // Rozmowa jest częścią wydania, a nie przypiętym plikiem. Serwer włącza ją wyłącznie w laboratorium (serwer.mjs), więc w Becie jej nie ma.
   {id:'czeslaw-rozmowa',nazwa:'Wiesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II (inteligencja, osobowość), Klaudiusz I (złożenie)',galaz:'codex/czeslaw-next-intelligence',commit:'2d00ed02f2fc73c3e7212a9c34fd165eadbd8f54',wlasne:true,
     czyta:'to, co pytający sam widzi w One, jego sesją',zapisuje:'rozmowę na 30 dni, propozycje, które zatwierdza człowiek, preferencje zapisane za jego zgodą i decyzje o podpowiedziach',polecenia:['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawWyjasnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'],testy:['czeslaw','czeslaw-alarmy','czeslaw-bezpieczenstwo','czeslaw-codziennie','czeslaw-dokonczenie','czeslaw-dzialania','czeslaw-egzamin','czeslaw-egzamin2','czeslaw-glos','czeslaw-http','czeslaw-jezyk','czeslaw-kontrakty','czeslaw-kryzys','czeslaw-kontrola','czeslaw-odcinek','czeslaw-nagle','czeslaw-domysl','czeslaw-negocjacje','czeslaw-objawy','czeslaw-okresy','czeslaw-osoby','czeslaw-pamiec','czeslaw-poczatek','czeslaw-proaktywny','czeslaw-router','czeslaw-sport','czeslaw-sportpro','czeslaw-trening','czeslaw-wariant','czeslaw-wiedza','czeslaw-zagrozenia','czeslaw-zagrozenia-bez','czeslaw-zrodlo','czeslaw-zmiany-planu','fundament','tozsamosc-wieslawa','wieslaw','wieslaw-galeria'].map(n=>'one/'+n+'.test.mjs'),proby:['czeslaw'],adresy:['/widok-czeslawa.mjs']},
+  // Część rozmowy z osobnym wyłącznikiem (Dyrektor, 31.12.2026, J17-01): bez niej Wiesław czyta plan i dziennik i pilnuje alarmów, ale nie radzi, jak trenować.
+  // Zależności i zakres: czeslaw/REKOMENDACJE.md. Dziennik, plan, wiadomości i pozostałe funkcje jej nie używają.
+  {id:'wieslaw-rekomendacje',nazwa:'Rekomendacje treningowe Wiesława',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz I (wyłącznik), Cloud III (treść)',galaz:'codex/claudius-stabilizacja-133',commit:'8a223bf73ca65cdb4219a44aee66a7a6f618d915',wlasne:true,
+    czyta:'to, co rozmowa Wiesława',zapisuje:'propozycje zmian w planie, które zatwierdza człowiek',polecenia:[],testy:['one/czeslaw-rekomendacje.test.mjs'],proby:[]},
   {id:'studio-os',nazwa:'Studio OS',stan:'dopuszczony',wlasciciel:'Klaudiusz IV, zespół Studio OS',galaz:'codex/studio-os-intelligent-gym',commit:'6d9b081eae8192fb453eb9925c9d118c60963b3c',wlasne:true,zapowiedz:'Studio, które prowadzi klientów w One',
     czyta:'role i osoby swojej organizacji z Genesis, grafik i wizyty z dziennika One, nazwę i kroki treningu, gdy zawodnik sam ustawi swój plan na maszynie',zapisuje:'kartoteki, karnety, rezerwacje, wejścia i urządzenia w tabelach studio_*. Obecność na zajęciach wyłącznie w dzienniku wizyt One',
     polecenia:['studioOs','urzadzenie'],testy:['centrum','dostep','granice','innowacje','karnety','obiekt','produkt','urzadzenia','zywe'].map(n=>'one/studio-os-'+n+'.test.mjs'),proby:['studio-os'],adresy:['/studio/','/stanowisko']},
@@ -53,6 +57,7 @@ export function dopuszczenia(wylaczone=[],{dziala=sprawny,polityka=null}={}){
   return {
     // Tylko moduły, które mają swoje ekrany. O pozostałych nie ma czego mówić osobie.
     zamkniete:zamkniete.filter(m=>m.adresy).map(m=>m.nazwa),
+    dziala:id=>!zamkniete.some(m=>m.id===id),
     adres:a=>zamkniete.some(m=>nalezy(m,a)),
     polecenie:t=>zamkniete.some(m=>m.polecenia?.includes(t)),
     lista:()=>MODULY.map(m=>({id:m.id,nazwa:m.nazwa,stan:powody.get(m)?'niedopuszczony':m.stan,...(powody.get(m)?{powod:powody.get(m)}:{})}))
