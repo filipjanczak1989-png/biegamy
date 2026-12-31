@@ -1,0 +1,39 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none';connect-src 'none'">
+<title>Koszt One i Wiesława V</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:24px;color:#153333;background:#edf3f0;font:16px/1.5 system-ui;font-variant-numeric:tabular-nums}h1{font-size:clamp(28px,5vw,46px);margin:14px 0 0;letter-spacing:-.04em}h2{font-size:18px;margin:0 0 8px}article,header{background:white;border:1px solid #d5e0dc;border-radius:20px;padding:22px;margin-top:16px}header{background:#123c3c;color:white;border:0}header b{font-size:13px;letter-spacing:.13em;color:#a8e8d0}p{margin:8px 0}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}.controls{display:flex;flex-wrap:wrap;gap:16px}label{flex:1;min-width:120px;font-size:14px}select{font:inherit;width:100%;margin-top:5px;border:1px solid #b1c9bf;border-radius:9px;padding:10px 6px;background:white;color:#163737}strong{font-size:28px;display:block;margin-bottom:8px}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:10px 4px;border-bottom:1px solid #d8e6e2}th:first-child,td:first-child{text-align:left}small{color:#426560}meter{width:100%;height:18px}footer{margin-top:18px}@media(max-width:620px){section{display:block}body{padding:10px}article,header{padding:15px}table{font-size:13px}td,th{padding:9px 2px}}
+</style>
+<header><b>MISSION CONTROL V　 /　 OFFLINE</b><h1>One i Wiesław</h1><p>Pilot Filipa i Kasi kosztuje 0 zł dodatkowo. Oba tory AI są wyłączone.</p></header>
+<article><h2>Symulacja przyszłej usługi</h2><div class="controls" id="inputs"></div><small>Jedna sesja dziennie na aktywne konto, 30 dni. Kwoty w USD.</small></article>
+<section>
+<article><h2>Infrastruktura</h2><strong id="infra"></strong><p id="items"></p><small>Przykładowe limity i ceny nadwyżek z Mission Control IV. Bez potwierdzenia dostępnej puli.</small></article>
+<article><h2>Dodatkowy koszt czytnika</h2><strong id="reader"></strong><p id="calls"></p><small>Osobne wywołanie na każdą turę. Bez zniżki za cache czytnika.</small></article>
+</section>
+<article><h2>Koszt miesięczny</h2><table><thead><tr><th>Scenariusz</th><th>Samo AI</th><th>Z infrastrukturą</th><th>Na osobę</th></tr></thead><tbody id="results"></tbody></table>
+<p id="savings"></p><small>Cache jest prognozą. Do planowania budżetu przyjmij wariant bez cache. Ceny i przeliczenie znaków na tokeny według założeń Wiesława V. Bez promocji i VAT.</small></article>
+<footer>Wariant dluga jest domyślny. Zmiana parametrów tylko przelicza widok. Ten plik nie otwiera połączeń i nie uruchamia AI.</footer>
+<script>
+const data=DATASET
+const by=id=>document.getElementById(id)
+const f=n=>Number(n).toLocaleString('pl-PL',{minimumFractionDigits:4,maximumFractionDigits:4})
+const fields=[['Aktywne osoby',[2,10,100,500,1000]],['Minuty dziennie',[15,5,30,60]],['Wariant',['dluga','zwiezla','oszczedna']],['Miesiąc usługi',[12,1,60]]].map(([label,choices])=>{
+ const l=document.createElement('label'),s=document.createElement('select')
+ l.append(label,s);for(const v of choices)s.add(new Option(v,v))
+ by('inputs').append(l);return s
+})
+function show(){
+ const [n,m,v,t]=fields.map(x=>x.value),[infra,compute,disk,backup,transfer,calls,chat,cache,reader,high]=data[[n,m,v,t]]
+ by('infra').textContent=f(infra)+' USD'
+ by('items').textContent='Serwer '+f(compute)+' · dysk '+f(disk)+' · kopie '+f(backup)+' · transfer '+f(transfer)
+ by('reader').textContent='+'+f(reader)+' USD'
+ by('calls').textContent=calls+' dodatkowych wywołań. Ostrożny szacunek '+f(high)+' USD.'
+ by('results').replaceChildren()
+ for(const [name,ai] of [['Bez cache',chat],['Bez cache + czytnik',chat+reader],['Cache',cache],['Cache + czytnik',cache+reader]]){
+   const tr=by('results').insertRow()
+   for(const x of [name,f(ai),f(ai+infra),f((ai+infra)/n)])tr.insertCell().textContent=x
+ }
+ by('savings').textContent='Prognozowana oszczędność na rozmowie dzięki cache wynosi '+f(chat-cache)+' USD miesięcznie.'
+}
+by('inputs').onchange=show;show()
+</script></html>
