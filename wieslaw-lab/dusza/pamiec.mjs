@@ -14,7 +14,8 @@ export const RETENCJA=Object.freeze({fakt:null,zainteresowanie:null,preferencja:
 export const KONFIGURACJE=Object.freeze({
   krotka:{pary:6,znakowTury:500,wspomnien:3,epizodow:1,watkow:1,zartow:0,kart:4},
   // kart: ile faktów i upodobań naraz. Przy małej pamięci idą wszystkie, bo parafrazę („jednoślad” o rowerze) rozpozna model, nie dopasowanie słów.
-  dluga:{pary:12,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40},
+  // bezPowtorzen (VI): zdanie, które stoi już wyżej w tym samym żądaniu, nie jedzie drugi raz. Instrukcja, okno rozmowy i limity pamięci są pełne.
+  dluga:{pary:12,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40,bezPowtorzen:true},
   // Te same limity pamięci co „dluga”: nic nie jest krócej przechowywane, gorzej wyszukiwane ani rzadziej podawane. Różnice: zwięzła instrukcja (rdzen),
   // zdania bez powtórzeń w bloku kontekstu (bezPowtorzen), rozmowa skracana porcjami, żeby jej początek był stały dla pamięci podręcznej dostawcy (porcja, cache).
   oszczedna:{pary:12,porcja:6,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40,rdzen:true,cache:true,bezPowtorzen:true},

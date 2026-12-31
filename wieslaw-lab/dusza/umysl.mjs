@@ -91,9 +91,15 @@ const KODY_ONE=['one','dlaczego','kalkulator','narzedzie','propozycja','zamiar-l
 const zOne=(kod,r,sport)=>sport===true||KODY_ONE.includes(kod)||Boolean(r?.evidence||r?.proposal||r?.report)||/\d/.test(r?.text??'')||SPORTOWE.test(plaski(r?.text??''))
 const km=m=>(m/1000).toFixed(1).replace('.',',')+' km',czas=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')}
 // Pamięć sportowa: nic nie jest kopiowane do pamięci rozmów. To odczyt z One w chwili pytania, sformatowany bez przeliczeń.
-export function sportZOne(tool){
+// Bez podanych działów: wszystko (ekran i nieokreślone pytania). Z działami: tylko to, o czym mowa.
+export function dzialySportu(k){
+  const d=[[/\brekord|zyciow/,'records'],[/\bzawod(y|ow|ami|ach|om)|\bstart|maraton/,'races'],[/\bplan|jutr|pojutr|w tym tygodniu/,'week'],[/wczoraj|przedwczoraj|ostatni\w* (trening|bieg)/,'recent']].filter(([r])=>r.test(k)).map(([,n])=>n)
+  return d.length?d:null
+}
+export function sportZOne(tool,dzialy=null){
   const w=[],wiersz=r=>r.data+(r.metry>0?' '+km(r.metry):'')+((r.ruch??r.czas)>0?' w '+czas(r.ruch??r.czas):'')
   for(const [nazwa,opis,ile] of [['recent','Ostatnie treningi',4],['week','Plan na ten tydzień',7],['races','Starty',3],['records','Rekordy',4]]){
+    if(dzialy&&!dzialy.includes(nazwa))continue
     let r
     try{r=tool(nazwa)}catch{continue}
     if(Array.isArray(r?.data)&&r.data.length)w.push(opis+': '+r.data.slice(-ile).map(wiersz).join('; '))
@@ -230,7 +236,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         if(!dl&&klasyfikuj(kDoTematu,text)?.rodzaj==='lokalna')return stoi('temat-lokalny')
         // Rozmowa o tym, co One przed chwilą policzyło („i co o tym myślisz?”): model dostaje wynik z rozdzielonymi faktami, hipotezami i brakami.
         const oWyniku=()=>{if(!ostatni||!zg.sport||!p.ostatniaZOne()||!(CIAG_DALSZY.test(k)||O_WYNIKU.test(k)))return null;try{return ostatni(()=>({model:zgodaNaModel,sport:p.zgody().sport===true,zdrowie:false}))?.linie??null}catch{return null}}
-        const daneOne=dl?dl.fakty:wlasne?['One odpowiada na to pytanie: '+fallback.text,...sportZOne(tool)]:(luzno?null:oWyniku())??(zg.sport&&oSporcie?sportZOne(tool):null)
+        const daneOne=dl?dl.fakty:wlasne?['One odpowiada na to pytanie: '+fallback.text,...sportZOne(tool,dzialySportu(k))]:(luzno?null:oWyniku())??(zg.sport&&oSporcie?sportZOne(tool,dzialySportu(k)):null)
         const ctx=p.dobierz(text,{imie:IMIONA[konto]??konto,tryb:voice?'glos':'tekst',sport:daneOne,pomin})
         const krotko=brief||tryby.has('krotko')
         // Pytanie o rzecz, którą Wiesław zna tylko lokalnie (powiedzianą bez zgody na model): model jej nie dostanie, więc odpowiedziałby „nie wiem”.
