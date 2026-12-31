@@ -40,6 +40,7 @@ def main(mode,sha,out,versions):
         job('working',py+[A/'working.py',pinned, out/'working',*versions],3600)
     else:job('official',py+[A.parent/'nr6/after6.py',sha,out/'working',*versions],3600)
     job('probes',py+[A/'rc.py',sha,out/'rc'])
+    job('transfer',py+[A/'transfer.py',sha])
     job('recipient',py+[A/'recipient.py',sha])
     job('three',py+[A/'three.py',sha,out/'three'])
     job('cold',node+[A.parent/'nr146/cold.mjs',sha])

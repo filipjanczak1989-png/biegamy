@@ -121,6 +121,15 @@ def build(e,sha):
     gate('XXIX-COLD',cp[-1]['status']==403 and not cp[-1]['seen'],'cold-copy.mjs','copy2.log','KOP-01 · po odtworzeniu nadal odmowa dostępu','P1 odtworzenie')
     add('VII-CONTRACT','PASS' if suite('contract.log',55) else 'INCOMPLETE','node --test one/alarm-trwaly.test.mjs one/plan-na-zegarek.test.mjs','contract.log','55 prób bez błędów i pominięć',title='Regresja produktowa. Nie obejmuje spójności modułów')
     add('VII-INTERVALS','PASS' if suite('intervals.log',24) else 'INCOMPLETE','node --test one/convergence-intervals.test.mjs','intervals.log','24 próby bez pominięć',title='Import Intervals')
+    hand=raw('transfer.log')
+    assert log('transfer.log').startswith(sha+' 4aedb260e921fa0f023cb898ec5a6e6d6fd9bc65') and len(hand)==7
+    day,=[r for r in hand if r['variant']=='wolne']
+    assert day['before']['calendar']==[['Dzień wolny',None]]
+    gate('XXXV-01',all(day[k]['calendar']==day['before']['calendar'] for k in ('after','restart')),'transfer.py · rc35/konflikt.mjs','transfer.log','Nie zastępować dnia wolnego dawnymi interwałami bez świadomej decyzji')
+    form={r['variant']:r for r in hand if 'code' in r}
+    assert set(form)=={'same','transfer','restart'}
+    gate('VII-OLD',form['same']['code']==409 and form['same']['meters']==[9000] and all(form[k]['before']==401 for k in ('transfer','restart')),'transfer.py · old.mjs','transfer.log','Odrzucić stare sesje i spóźnioną zmianę bez transferu')
+    gate('XXXV-02',all(form[k]['code']==409 and 12000 not in form[k]['meters'] for k in ('transfer','restart')),'transfer.py · old.mjs','transfer.log','Odrzucić wersję formularza z poprzedniego okresu współpracy po ponownym logowaniu')
     assert not issues&{'coverage','SHA','out-set','in-set','roll-set'}
     return header,d,now
 BASE145='9ed3b0cbcf952614b4c6026b0c611b89d56666ab'

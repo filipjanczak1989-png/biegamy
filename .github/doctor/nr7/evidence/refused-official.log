@@ -1,0 +1,22 @@
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr7/run7.py", line 55, in <module>
+    if __name__=='__main__':sys.exit(main(sys.argv[1],sys.argv[2],Path(sys.argv[3]).resolve(),sys.argv[4:]))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr7/run7.py", line 25, in main
+    record=proof()
+           ^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr7/run7.py", line 20, in proof
+    record=qualify(sha)
+           ^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr6/after6.py", line 13, in qualify
+    return iv.run.check('after',sha)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr146/run.py", line 36, in check
+    return dict(registry=remote,nomination=qualify(doc,sha))
+                                           ^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr146/run.py", line 24, in qualify
+    require(r['schema']==1 and r['kandydat']==sha and sha!=BASE,'Brak nominacji')
+  File "/workspace/pa/nlb/.github/doctor/nr145/doctor.py", line 16, in require
+    if not ok:raise ValueError(why)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: Brak nominacji
