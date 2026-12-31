@@ -4,6 +4,8 @@ import {rozmowaGlosowa,STANY,TRYBY} from './sterownik.mjs'
 import {lacze} from './lacze.mjs'
 const el=id=>document.getElementById(id),meta=n=>document.querySelector('[name='+n+']').content
 const PROBA=meta('proba')==='tak'
+// Operacja IX: reguły lokalne w karcie. Ładowane tylko wtedy, gdy serwer włączył ochronę IX; bez niej strona działa jak dotąd.
+const karta=document.querySelector('[name=ochrona9]')?(await import('/kod/wieslaw-lab/ochrona-9/lokalne.mjs')).ochronaKarty:null
 const {ucho,usta}=PROBA?await import('./proba.mjs'):{ucho:(await import('./ucho-chrome.mjs')).uchoChrome(),usta:(await import('./usta-chrome.mjs')).ustaChrome()}
 const zegar={teraz:()=>performance.now(),sciana:()=>Date.now(),za:(ms,fn)=>{const id=setTimeout(fn,ms);return()=>clearTimeout(id)}}
 const konto=el('konto'),zgoda=el('zgoda'),lista=el('lista')
@@ -25,15 +27,24 @@ const POWODY={
 }
 // Każde żądanie niesie konto i zgodę z chwili wysłania; wynik unieważnionej tury nie trafia na ekran ani do lektora (lacze.mjs).
 const l=lacze({token:meta('lab'),konto:konto.value,naStan:(st,k)=>{if(k===konto.value)pokazStanSerwera(st)},
-  naLacze:z=>{if(z.stop==='potwierdzony'){const p=el('potwierdzenieStop');p.hidden=false;p.textContent='Serwer potwierdził zaległy STOP.'}}})
+  lokalnie:karta,naOchrone:o=>s.ochrona(o),
+  naLacze:z=>{if(z.odczyt)pokazOdczyt(z.odczyt);if(z.zgoda==='cofnieta'){zgoda.checked=el('zgodaOchrony').checked=false}if(z.stop==='potwierdzony'){const p=el('potwierdzenieStop');p.hidden=false;p.textContent='Serwer potwierdził zaległy STOP.'}}})
 const serwer=(action,dane)=>l.wyslij(action,dane)
 function pokazStanSerwera(s){
   document.body.dataset.ochrona=s.held?'tak':'nie'
   el('ochrona').hidden=!s.held
+  if(s.ochrona)pokazPoziom(s.ochrona);if(s.koszty)el('koszty9').textContent='Rozmowa '+s.koszty.rozmowaUSD.toFixed(6)+' USD • ochrona '+s.koszty.ochronaUSD.toFixed(6)+' USD'
   pokazWyjasnienie(s)
   el('tryb').textContent='Tryb: '+s.mode+' • '+(s.held?'aktywna ochrona':zgoda.checked?'model dozwolony':'tylko lokalnie')
   el('koszt').textContent='Koszt tej rozmowy '+s.spent.toFixed(6)+' USD • konto z rezerwami '+s.reserved.toFixed(6)+' USD'
 }
+// Dokładny poziom z meldunku (kontrakt wieslaw-ochrona-v1). Widok niczego nie czyta z treści zdań.
+function pokazPoziom(m){
+  document.body.dataset.poziom=m.poziom??'brak'
+  if(m.ekran){el('ochrona').hidden=false;el('ochrona').textContent=(m.aktywna?'Ochrona jest aktywna. ':'')+m.ekran}
+}
+const OPIS_ODCZYTU={gotowy:'Drugie sprawdzenie zakończone. To nie jest ocena lekarza.','brak-zgody':'Bez zgody na drugie sprawdzenie działają reguły na tym komputerze.',offline:'Brak sieci: działają reguły na tym komputerze.',budzet:'Budżet ochrony wyczerpany: działają reguły na tym komputerze.','limit-osoby':'Dzienny limit sprawdzeń wyczerpany: działają reguły na tym komputerze.',czas:'Drugie sprawdzenie nie zdążyło: działają reguły na tym komputerze.',awaria:'Drugie sprawdzenie nie działa: działają reguły na tym komputerze.',przerwa:'Drugie sprawdzenie ma przerwę po awariach: działają reguły na tym komputerze.'}
+function pokazOdczyt(o){el('odczyt9').textContent=o.stan==='w-toku'?'Drugie sprawdzenie trwa…':OPIS_ODCZYTU[o.powod??o.stan]??''}
 // Zamknięcie alarmu: tylko z ekranu, dwoma świadomymi kliknięciami, pełnym zdaniem i dla alarmu o tym numerze. Głos i tekst rozmowy tu nie sięgają.
 let alarmNr=null
 function pokazWyjasnienie(s){
@@ -69,7 +80,7 @@ function wpis(z){
   if(z.kto==='ty'){el('pytanie').textContent=z.tekst;return}
   if(z.cisza||!z.tekst){a.lastChild.remove?.();a.append(z.przepadla?'(ta odpowiedź przepadła)':'(milczy)')}
   el('odpowiedz').textContent=z.przepadla?'(ta odpowiedź została unieważniona i przepadła)':z.cisza||!z.tekst?'(Wiesław milczy)':z.tekst
-  skad(z.diag)
+  skad(z.diag);if(z.meldunek)pokazPoziom(z.meldunek)
   // Kontrakt z Astrą II: ton żartu dla mimiki bierze się z rozpoznanej intencji, nie z analizy tekstu.
   document.body.dataset.ton=z.diag?.zamiar==='zart'?'zart':'zwykly'
   const d=el('dodatki');d.replaceChildren()
@@ -92,8 +103,8 @@ function skad(d){
   for(const [k,v] of Object.entries(w))if(v){const t=document.createElement('dt'),o=document.createElement('dd');t.textContent=NAZWY[k];o.textContent=v;dl.append(t,o)}
 }
 // Wyłącznie próba słuchawkowa. Checkbox nie potwierdza sprzętowego AEC.
-const s=rozmowaGlosowa({ucho,usta,zegar,ustawienia:{przerywanieGlosem:true},
-  pytaj:(text,o)=>l.pytaj(text,{voice:!o.pisane,detail:o.rozwin,brief:o.krotko}),
+const s=rozmowaGlosowa({ucho,usta,zegar,lokalnie:karta?t=>karta(konto.value,t):null,ustawienia:{przerywanieGlosem:true},
+  pytaj:async(text,o)=>{const r=await l.pytaj(text,{voice:!o.pisane,detail:o.rozwin,brief:o.krotko});if(r.odczyt)pokazOdczyt(r.odczyt);return r},
   anuluj:()=>l.przerwij(),
   stopTreningu:async()=>{const o=await l.stop();const p=el('potwierdzenieStop');p.hidden=false;p.textContent=o?.text??'STOP. Brak potwierdzenia zatrzymania treningu.';return o},
   naStan(x){
@@ -124,6 +135,7 @@ el('stop').onclick=()=>s.stop()
 el('formularz').onsubmit=e=>{e.preventDefault();const t=el('tekst').value.trim();if(t&&s.napisz(t))el('tekst').value=''}
 el('tekst').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();el('formularz').requestSubmit()}}
 // Cofnięcie zgody: czekająca tura przepada od razu po obu stronach, mikrofon staje. Odpowiedź, która już wróciła z serwera, nie zostanie pokazana ani przeczytana.
+if(karta){el('ochrona9').hidden=false;el('zgodaOchrony').onchange=()=>l.ustawZgodeOchrony(el('zgodaOchrony').checked)}
 zgoda.onchange=()=>{if(!zgoda.checked)s.uniewaznij('zgoda');l.ustawZgode(zgoda.checked)}
 // Utrata sieci przy rozmowie z modelem: mikrofon staje i nic nie rusza samo po powrocie. Zaległy STOP idzie do serwera jako pierwszy.
 window.addEventListener('offline',()=>{if(zgoda.checked)s.uniewaznij('polaczenie')})
@@ -145,7 +157,7 @@ konto.onchange=()=>{
   utrataTrasy()
   try{sessionStorage.setItem('wieslaw-konto',konto.value)}catch{}
   el('pamiec').href='/pamiec.html#'+konto.value;el('potwierdzenieStop').hidden=true;skad(null)
-  zgoda.checked=false;lista.replaceChildren();el('pytanie').textContent=el('odpowiedz').textContent='—';el('dodatki').replaceChildren()
+  zgoda.checked=el('zgodaOchrony').checked=false;el('odczyt9').textContent='';lista.replaceChildren();el('pytanie').textContent=el('odpowiedz').textContent='—';el('dodatki').replaceChildren()
   l.zmienKonto(konto.value)
 }
 document.onvisibilitychange=()=>{if(document.hidden)utrataTrasy()}

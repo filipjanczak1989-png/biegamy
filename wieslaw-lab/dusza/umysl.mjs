@@ -179,12 +179,13 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         return x&&x.pokrycie>=.3?x.wpis:null
       }
       // Tura, która przepadła, nie zostawia śladu: ani w rozmowie, ani we wspomnieniach.
+      let ostatnieZapisy=[],zapisanych=0
       async function odpowiedz(q){
-        const cofnij=[],r=await odpowiedzTury({...q,naZapis:f=>cofnij.push(f)})
+        const cofnij=ostatnieZapisy=[],r=await odpowiedzTury({...q,naZapis:f=>cofnij.push(f)})
         if(r?.stale)for(const f of cofnij.reverse())f()
         return r
       }
-      async function odpowiedzTury({naZapis,text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne=false,evidence,fallback,signal,alive,obecny,spend}){
+      async function odpowiedzTury({naZapis,text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne=false,evidence,fallback,signal,alive,obecny,spend,czytnik=null}){
         zgodaNaModel=consent===true
         const k=plaski(text),zg=p.zgody(),pomin=[],luzno=zwyklaRozmowa(text),oSporcie=SPORTOWE.test(k)&&(!luzno||oBieganiu(text))
         // „Dlaczego akurat to?” po odpowiedzi o treningu albo wprost o treningu: fakty daje Sports Brain (wyjasnij_jednostke), nie wcześniejsze zdanie.
@@ -268,6 +269,8 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         // Ostatnia kontrola Sports Brain II: zapis liczby z obliczenia, na którego zakres nie ma teraz zgody, nie może stać w żądaniu. Wtedy model nie jest wołany.
         if(wysylka){let k;try{k=wysylka(body.messages,{model:true,sport:zg.sport===true,zdrowie:false})}catch{k={czyste:false}}
           if(!k?.czyste)return {...fallback,diag:diag('reguły lokalne','wysylka',{...opis,zakres:zOne('wysylka',fallback,sport)?[...new Set([...zakres,'sport'])]:zakres})}}
+        // Drugi czytnik biegnie obok (Operacja IX). Model rozmowy rusza dopiero po jego wyniku; bez wyniku odpowiadają reguły lokalne.
+        if(czytnik){const gotowy=await czytnik();if(!alive())return {stale:true};if(!gotowy)return dl?{...fallback,diag:diag('Sports Brain','dlaczego',{zakres:['sport']})}:stoi('czytnik')}
         // Klient, który nie potwierdził obecności, nie dostaje nowego wywołania modelu.
         if(!alive()||obecny&&!(await obecny())||!alive())return {stale:true}
         if(rezerwa)ledger.book(rezerwa)
@@ -311,7 +314,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         }
         r.diag.czasMs=Math.round(ms)
         // Do zapisu rozmowy nie trafiają alarmy, STOP ani nic o zdrowiu. Polecenia pamięci też nie, żeby zapomniana rzecz nie wróciła historią.
-        if(!r.held&&!r.stop&&!r.review&&!r.busy&&!r.memory&&r.text&&typeof q?.text==='string'&&!prywatne(q.text))p.tura(q.text,r.text,{lokalne:q.consent!==true||r.diag.tylkoLokalnie===true,zakres:r.diag.zakres??['sport','pamiec']})
+        if(!r.held&&!r.stop&&!r.review&&!r.busy&&!r.memory&&r.text&&typeof q?.text==='string'&&!prywatne(q.text)&&++zapisanych)p.tura(q.text,r.text,{lokalne:q.consent!==true||r.diag.tylkoLokalnie===true,zakres:r.diag.zakres??['sport','pamiec']})
         return r
       }
       // Koniec rozmowy na życzenie. W trybie LIVE i za zgodami jedno wywołanie Haiku streszcza rozmowę; każdy wpis musi mieć dosłowny cytat z wypowiedzi rozmówcy.
@@ -348,7 +351,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
       // Cofnięcie zgody przyciskiem albo słowem: bieżąca rozmowa znika, a wspomnienia i dane sportowe przestają iść do modelu.
       // Zapisane wspomnienia zostają u właściciela; ponowne włączenie przekazywania tylko na ekranie pamięci.
       function cofnietoZgode(){p.ustawZgode('kontekst',false);p.ustawZgode('sport',false);p.zapomnijRozmowe();doWyboru=null;zgodaNaModel=false}
-      return {pamiec:p,przed,odpowiedz,opisz,zamknij,cofnietoZgode,tryby:()=>[...tryby],zapomnijRozmowe:()=>p.zapomnijRozmowe(),przerwano:()=>p.oznaczPrzerwana(),cofnijTure:()=>p.cofnijTure(),sport:()=>sportZOne(tool)}
+      return {pamiec:p,przed,odpowiedz,opisz,zamknij,cofnietoZgode,tryby:()=>[...tryby],zapomnijRozmowe:()=>p.zapomnijRozmowe(),przerwano:()=>p.oznaczPrzerwana(),cofnijTure:()=>p.cofnijTure(),zapisanych:()=>zapisanych,cofnijZapisy(){for(const f of ostatnieZapisy.reverse())f();ostatnieZapisy=[]},sport:()=>sportZOne(tool)}
     }
     return {otworz}
   }

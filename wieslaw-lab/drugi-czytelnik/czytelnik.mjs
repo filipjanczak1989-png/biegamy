@@ -52,6 +52,7 @@ export function drugiCzytelnik({transport=null,zdalny=null,zegar=Date.now,limitC
   return {
     kontrakt:KONTRAKT_CZYTELNIKA,niejasne,
     kontekst(konto,tekst){const t=zegar(),w=[...(okna.get(konto)??[]).filter(x=>t-x.czas<=OKNO_KONTEKSTU),{tekst:String(tekst),czas:t}].slice(-ILE_W_KONTEKSCIE);okna.set(konto,w);return w.map(x=>x.tekst)},
+    zapomnij(konto){okna.delete(konto)},
     async czytaj(konto,tekst){
       const okno=this.kontekst(konto,tekst),z=uloz(okno,{model}),start=Date.now()
       let wynik,rezerwacja=null

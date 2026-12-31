@@ -54,7 +54,7 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
      let raw=''
      req.setEncoding('utf8')
      for await(const part of req){raw+=part;if(raw.length>4096)throw Error()}
-     const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam,ack,receipts,zgodaNr}=dane
+     const dane=JSON.parse(raw),{account,action,text,consent,voice,offline,id,detail,brief,nr,powod,potwierdzam,ack,receipts,zgodaNr,zgodaOchrony,poziom}=dane
      const room=app.open(account)
      // Klient potwierdza, że poprzednią odpowiedź pokazał albo odczytał. Bez potwierdzenia tamta wymiana wygaśnie przy następnej turze.
      if(Number.isInteger(ack))room.ack?.(ack)
@@ -68,6 +68,10 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
        case 'state':break
        case 'stop':answer=room.stop();break
        case 'revoke':room.revoke();break
+       // Operacja IX: wynik drugiego czytnika dla tury o tym numerze, poziom rozpoznany w karcie bez serwera i cofnięcie samej zgody na sprawdzanie.
+       case 'odczyt':answer=await room.odczyt(nr);break
+       case 'ochrona':answer=room.przyjmijOchrone(String(poziom));break
+       case 'revoke-ochrona':room.cofnijZgodeOchrony();break
        case 'interrupt':room.cancel();break
        case 'forget':room.forget();answer={text:'Usunięto rozmowę. Ochrona i ustawienia pozostają.',source:'lokalna'};break
        case 'confirm':answer=await room.confirm(id);break
@@ -87,7 +91,7 @@ export function serve(app,{extra=new Map(),index='/index.html',routes=new Map(),
          if(zKarty)wToku.set(karta+' '+tura,porzuc)
          const zegar=setTimeout(porzuc,limit),zerwane=()=>{if(!res.writableEnded)porzuc()}
          res.on('close',zerwane)
-         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true,receipts:receipts===true,...(zgodaNr===undefined?{}:{zgodaNr}),...(kanal?{present:async()=>!porzucona&&await zapytaj(kanal,zKarty?tura:null)&&!porzucona}:obecnosc==='wymagana'||bezKarty?{present:false}:{})})}
+         try{answer=await room.run({text,consent:consent===true,voice:voice===true,offline:offline===true,detail:detail===true,brief:brief===true,receipts:receipts===true,...(zgodaOchrony===true?{zgodaOchrony}:{}),...(zgodaNr===undefined?{}:{zgodaNr}),...(kanal?{present:async()=>!porzucona&&await zapytaj(kanal,zKarty?tura:null)&&!porzucona}:obecnosc==='wymagana'||bezKarty?{present:false}:{})})}
          finally{trwa=false;if(zKarty)wToku.delete(karta+' '+tura);sprzatnij();clearTimeout(zegar);res.off('close',zerwane)}
          break
        }

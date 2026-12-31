@@ -11,7 +11,7 @@ export function czytnikDemonstratora({klucz=null,transport=null,ksiega=null,limi
   const kasa=kasaPilotazu({plik:ksiega,limitUSD,maksWywolan})
   const czytelnik=drugiCzytelnik({transport:transport??transportHaiku({klucz,limitWywolan:maksWywolan,pobierz:(url,opt)=>fetch(url,{...opt,redirect:'error'})}),kasa,limitCzasu,zegar,...(kontrakt===2?V2:{})})
   return {
-    kasa,
+    kasa,czytaj:(konto,tekst)=>czytelnik.czytaj(konto,tekst),zapomnij:konto=>czytelnik.zapomnij(konto),
     async secondReader(konto,tekst,{consent=false,offline=false}={}){
       // Bez zgody albo bez sieci tekst nie opuszcza komputera. To nie jest potwierdzenie bezpieczeństwa.
       if(consent!==true||offline)return {state:'unavailable'}

@@ -60,7 +60,8 @@ function trybZOtoczenia(){
   try{const m=globalThis.document?.querySelector('meta[name="wieslaw-tryb"]')?.content;if(Object.hasOwn(TRYBY,m))return m}catch{}
   return 'rozmowa'
 }
-export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar,naStan=()=>{},naZapis=()=>{},naZdarzenie=()=>{},naDiagnoze=()=>{},ustawienia={}}){
+// lokalnie(tekst): reguły w karcie (Operacja IX). Rozpoznane zagrożenie idzie na ekran i do lektora od razu, zanim odpowie serwer; serwer może je tylko podnieść.
+export function rozmowaGlosowa({ucho,usta,pytaj,lokalnie=null,anuluj=()=>{},stopTreningu,zegar,naStan=()=>{},naZapis=()=>{},naZdarzenie=()=>{},naDiagnoze=()=>{},ustawienia={}}){
   const u={...USTAWIENIA,...ustawienia}
   let tryb=Object.hasOwn(TRYBY,u.tryb)?u.tryb:trybZOtoczenia()
   // Dziennik techniczny mowy: początek, koniec i błędy syntezy oraz rozpoznawania. Bez treści wypowiedzi, tylko długości, kody i czasy.
@@ -69,7 +70,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   let stan='gotowy',powod=null,sesja=0,tura=0,nasluch=null,mowa=null,zegary=new Set()
   let tekst='',koncowy=false,pewnosc=null,ostatniWynik=0,poczatek=0,rytm=0,cichoOd=0,ostrzezono=false
   let ostatniaOdpowiedz='',mowione='',koniecMowy=-Infinity,niepewne=0,wznowienia=[],start=0,klik=-Infinity,krotko=false,rozwin=false
-  const licznik={wyslane:0,odpowiedzi:0,odrzuconeSpoznione:0,echo:0,szum:0,stop:0,stopPowtorzone:0,przerwania:0,dopytania:0}
+  const licznik={wyslane:0,odpowiedzi:0,odrzuconeSpoznione:0,echo:0,szum:0,stop:0,stopPowtorzone:0,przerwania:0,dopytania:0,pozneAlarmy:0}
   const za=(ms,fn)=>{const s=sesja;let anulujTo=zegar.za(ms,()=>{zegary.delete(odwolaj);if(s===sesja&&!obudzony())fn()});const odwolaj=()=>{anulujTo?.();anulujTo=null;zegary.delete(odwolaj)};zegary.add(odwolaj);return odwolaj}
   // Powrót z uśpienia: komputer albo karta stały dłużej niż uspieniePo, więc sesja jest sprzed przerwy. Mikrofon sam nie wraca, czekająca tura przepada.
   // Dwa zegary, bo na części komputerów performance.now stoi we śnie. Zegar ścienny sterownik bierze sam, gdy widok go nie poda (runda X Astry III).
@@ -90,7 +91,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   let zegarMowy=null,poAlarmie=null,zegarLektora=null,stopWToku=false
   const zamknijUsta=()=>{zegarMowy?.();zegarMowy=null;poAlarmie=null;const m=mowa;mowa=null;if(m&&!m.pisane&&!m.zgloszone)diag('synteza','przerwana');try{m?.przerwij()}catch{}}
   // Sam lektor, poza sesją głosową: odpowiedź na wiadomość wpisaną klawiaturą i test lektora. Ta droga nigdy nie otwiera mikrofonu.
-  function przeczytaj(t,{test=false}={}){
+  function przeczytaj(t,{test=false,o=null}={}){
     zamknijUsta()
     return new Promise(gotowe=>{
       const od=zegar.teraz(),glos=usta?.nazwa?.()??null,znak=test?{test:true}:{pisane:true}
@@ -112,12 +113,30 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       diag('synteza','start',{znakow:t.length,glos,...znak})
       zegarLektora=zegar.za(Math.min(120000,Math.max(12000,5000+t.length*150)),()=>{zegarLektora=null;try{odtwarzacz?.przerwij()}catch{};koniec('blad','brak-zakonczenia')})
       pilnujSnu()
-      try{odtwarzacz=usta.mow(t,{naStart:()=>{if(doGlosu===null&&!moje.zgloszone){doGlosu=Math.round(zegar.teraz()-od);diag('synteza','slychac',{ms:doGlosu,...znak})}},naKoniec:()=>koniec('ok'),naBlad:k=>koniec('blad',String(k??'nieznany'))})}
+      try{odtwarzacz=usta.mow(t,{...zPoziomem(o),naStart:()=>{if(doGlosu===null&&!moje.zgloszone){doGlosu=Math.round(zegar.teraz()-od);diag('synteza','slychac',{ms:doGlosu,...znak})}},naKoniec:()=>koniec('ok'),naBlad:k=>koniec('blad',String(k??'nieznany'))})}
       catch{koniec('blad','start')}
       odswiez()
     })
   }
   const zapis=(kto,t,dodatki={})=>naZapis({kto,tekst:t,...dodatki})
+  // Dokładny poziom idzie za komunikatem do widoku i do lektora. Bez meldunku pole nie powstaje, a dawne „ochrona: tak/nie” zostaje.
+  const zPoziomem=o=>o?.ochrona?{meldunek:o.ochrona}:{}
+  const wKarcie=t=>{let o=null;try{o=lokalnie?.(t)??null}catch{};return o?.held===true?o:null}
+  // Karta już ostrzegła. Odpowiedź serwera do tej samej wypowiedzi pokazuję tylko wtedy, gdy ochrona wzrosła albo dotyczy kogoś obok.
+  const poKarcie=(tu,obietnica)=>obietnica.then(o=>{if(o?.held&&(o.ochrona?.stopien??0)>tu.ochrona.stopien)ochrona(o)},()=>{})
+  let pisanaPozaSesja=false,ostatniAlarm=null
+  // Spóźniony wynik drugiego czytnika. Może przerwać odpowiedź i zatrzymać rozmowę; nie otwiera mikrofonu i niczego nie wznawia.
+  // Po STOP, po uśpieniu i po zakończonej rozmowie komunikat zostaje na ekranie: tamte stany uciszyły lektora świadomie.
+  function ochrona(o){
+    const t=String(o?.text??'').trim();if(!t)return false
+    const m=o.ochrona,klucz=(m?.nr??'')+'|'+m?.poziom+'|'+m?.dotyczy
+    if(m?.nr&&klucz===ostatniAlarm)return false
+    ostatniAlarm=klucz;licznik.pozneAlarmy++;obudzony()
+    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),pozny:true,...zPoziomem(o)})
+    if(['gotowy','zakonczona'].includes(stan)){tura++;zamknijUsta();if(pisanaPozaSesja&&tryb!=='pisze')przeczytaj(t,{o});return true}
+    if(stan==='wstrzymana'){if(o.held&&powod==='uniewazniona')ustaw('wstrzymana','ochrona');return true}
+    porzucTure();powiedz(t,{potem:()=>wstrzymaj('ochrona'),o});return true
+  }
 
   function sluchaj(tryb='rozmowa',odNowa=true){
     // tryb nasłuchu 'rozmowa': zbieram wypowiedź. tryb 'polecenia': słyszę tylko STOP, „czekaj” i koniec rozmowy (podczas czekania na model albo mowy).
@@ -225,8 +244,12 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   }
   function porzucTure(){tura++;zegarOdpowiedzi?.();zegarOdpowiedzi=null;try{anuluj()}catch{}}
   function zapytaj(t){
-    const mojaTura=++tura,s=sesja
+    const mojaTura=++tura,s=sesja,tu=wKarcie(t)
     licznik.wyslane++
+    if(tu){
+      let w;try{w=Promise.resolve(pytaj(t,{tura:mojaTura,krotko,rozwin}))}catch(e){w=Promise.reject(e)}
+      poKarcie(tu,w);return odpowiedz(tu)
+    }
     ustaw('przetwarzam')
     sluchaj('polecenia')
     zegarOdpowiedzi=za(u.limitOdpowiedzi,()=>{if(mojaTura===tura){porzucTure();powiedzLokalnie('Nie mam teraz odpowiedzi. Spróbuj jeszcze raz za chwilę.')}})
@@ -251,20 +274,20 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       powiedzLokalnie('Nie mam połączenia z rozmową. Zatrzymuję się. STOP działa dalej.',{potem:()=>wstrzymaj('polaczenie')})
     })
   }
-  const zapisOchrony=o=>zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:true,propozycja:null,raport:null,diag:o.diag??null})
+  const zapisOchrony=o=>zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:true,propozycja:null,raport:null,diag:o.diag??null,...zPoziomem(o)})
   function odpowiedz(o){
     licznik.odpowiedzi++
     // Milczenie jest odpowiedzią: nic nie czytam i od razu słucham dalej.
     if(o.silent){zapis('wieslaw','',{zrodlo:o.source,cisza:true,diag:o.diag??null});koniecMowy=zegar.teraz();return sluchaj('rozmowa')}
     const t=String(o.text??'').trim()
-    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,zrodloDanych:o.evidence?.source??null,diag:o.diag??null})
+    zapis('wieslaw',t,{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,zrodloDanych:o.evidence?.source??null,diag:o.diag??null,...zPoziomem(o)})
     // Alarm: komunikat ochrony ma być usłyszany, a potem rozmowa staje. Sama nie rusza i niczego nie wznawia.
-    if(o.held)return powiedz(t,{potem:()=>wstrzymaj('ochrona')})
+    if(o.held){ostatniAlarm=(o.ochrona?.nr??'')+'|'+o.ochrona?.poziom+'|'+o.ochrona?.dotyczy;return powiedz(t,{potem:()=>wstrzymaj('ochrona'),o})}
     if(o.stop)return powiedz(t,{potem:()=>wstrzymaj('stop')})
     powiedz(t||'Nie mam na to odpowiedzi.')
   }
   function powiedzLokalnie(t,{potem=null,zapamietaj=true}={}){zapis('wieslaw',t,{zrodlo:'lokalna'});powiedz(t,{potem,zapamietaj})}
-  function powiedz(t,{potem=null,zapamietaj=true}={}){
+  function powiedz(t,{potem=null,zapamietaj=true,o=null}={}){
     zamknijUsta();zegarPauzy?.();zegarCiszy?.()
     if(zapamietaj)ostatniaOdpowiedz=t
     mowione=t
@@ -297,7 +320,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     }
     zegarMowy=za(Math.min(120000,Math.max(12000,5000+t.length*150)),()=>awaria('brak-zakonczenia'))
     try{
-      odtwarzacz=usta.mow(t,{naStart:()=>{if(mowa===moje&&!slychac){slychac=true;diag('synteza','slychac',{ms:Math.round(zegar.teraz()-od)})}},
+      odtwarzacz=usta.mow(t,{...zPoziomem(o),naStart:()=>{if(mowa===moje&&!slychac){slychac=true;diag('synteza','slychac',{ms:Math.round(zegar.teraz()-od)})}},
         naKoniec:()=>{if(mowa===moje){moje.zgloszone=true;diag('synteza','koniec',{ms:Math.round(zegar.teraz()-od)});dalej()}},naBlad:awaria})
     }catch{awaria('start')}
     if(mowa!==moje)return
@@ -316,6 +339,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   }
   // STOP treningu: osobna droga, bez modelu i bez czekania na trwającą turę. Rozmowa po nim staje.
   function stop(zrodlo='przycisk'){
+    pisanaPozaSesja=false
     licznik.stop++
     const trwala=!['gotowy','zakonczona'].includes(stan)
     porzucTure()
@@ -336,6 +360,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     // Mikrofon rusza wyłącznie w trybie rozmowy i wyłącznie z przycisku.
     if(tryb!=='rozmowa')return
     zamknijUsta()
+    pisanaPozaSesja=false
     const s=++sesja
     start=zegar.teraz();niepewne=0;wznowienia=[];tura++
     ustaw('slucham','sprawdzam')
@@ -374,7 +399,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       if(stan==='odpowiadam'){licznik.przerwania++;const koniec=poAlarmie;zamknijUsta();if(koniec)return koniec();koniecMowy=zegar.teraz();sluchaj('rozmowa')}
       else if(stan==='przetwarzam'){licznik.przerwania++;porzucTure();sluchaj('rozmowa')}
     },
-    zakoncz,stop,
+    zakoncz,stop,...(lokalnie?{ochrona}:{}),
     // Unieważnienie z zewnątrz (cofnięta zgoda, utrata połączenia): czekająca tura przepada, mikrofon i lektor stają od razu,
     // rozmowa czeka na świadome wznowienie. Niczego nie wysyła i niczego nie zatrzymuje w treningu.
     uniewaznij(p='uniewazniona'){
@@ -394,10 +419,12 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       if(['gotowy','zakonczona','wstrzymana'].includes(stan)){
         const p=rozpoznajPolecenie(czysty)
         if(p==='stop'){stop('tekst');return true}
-        zamknijUsta();zapis('ty',czysty);const mojaTura=++tura,wyslano=chwila();licznik.wyslane++
+        zamknijUsta();zapis('ty',czysty);pisanaPozaSesja=true;const mojaTura=++tura,wyslano=chwila();licznik.wyslane++
+        const tu=wKarcie(czysty)
+        if(tu){poKarcie(tu,Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,pisane:true})));zapisOchrony(tu);if(tryb!=='pisze')przeczytaj(tu.text,{o:tu});return true}
         Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{
           if(mojaTura===tura&&o&&!o.stale&&przespano(wyslano)){licznik.odrzuconeSpoznione++;return o.held?zapisOchrony(o):zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true})}
-          if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null});if(tryb!=='pisze'&&o.silent!==true&&String(o.text??'').trim())przeczytaj(String(o.text).trim())}else{licznik.odrzuconeSpoznione++
+          if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null,...zPoziomem(o)});if(tryb!=='pisze'&&o.silent!==true&&String(o.text??'').trim())przeczytaj(String(o.text).trim(),{o})}else{licznik.odrzuconeSpoznione++
           // Tura unieważniona po stronie serwera albo łącza, gdy sterownik jeszcze na nią czekał: widok dostaje pusty zapis z oznaczeniem, żeby przestał czekać.
           if(mojaTura===tura&&o?.stale)zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true})}},()=>{if(mojaTura!==tura)return;if(przespano(wyslano))return zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true});const t='Nie mam połączenia z rozmową. Plan i STOP działają dalej.';zapis('wieslaw',t,{zrodlo:'lokalna'});if(tryb!=='pisze')przeczytaj(t)})
         return true

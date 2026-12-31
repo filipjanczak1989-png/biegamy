@@ -4,6 +4,8 @@
 // --tryb     domyślny sposób rozmowy na stronach (piszę i czytam; piszę, Wiesław odpowiada głosem; rozmawiam swobodnie). Strona może go zmienić.
 // --widok technika   stroną główną jest widok techniczny z wyborem trybu, testem lektora i diagnostyką mowy
 // --proba    atrapy mikrofonu i lektora (bez sprzętu), baza w pamięci
+// --ochrona  ochrona z Operacji IX: reguły także w karcie, dokładny poziom, drugi czytnik obok rozmowy (../ochrona-9). --udzial 25|50|75|100
+//            --atrapa-czytnika  czytnik udawany, tylko do oglądania przepływu; żywy czytnik wymaga --live --czytnik jak dotąd
 // --live     Claude Haiku; działa tylko z WIESLAW_LAB_PLATNE=tak-place i kluczem w środowisku (uruchamia Haiku.ps1), z limitami kosztu i liczby wywołań
 // --cache    znaczniki pamięci podręcznej dostawcy także w wariancie referencyjnym (ma znaczenie wyłącznie z --live)
 // Adresy: /            widok Alive III (jedyny widok rozmowy)   /technika.html   widok techniczny z pełną diagnostyką   /pamiec.html   pamięć
@@ -16,6 +18,7 @@ import {lab} from '../lets-talk/lab.mjs'
 import {haiku} from '../lets-talk/model.mjs'
 import {widok as widok3,pamiecHttp} from '../one-button-3/serwer.mjs'
 import {czytnikDemonstratora} from '../one-button/czytnik.mjs'
+import {ochronaSerwera,plikiReguly} from '../ochrona-9/serwer.mjs'
 import {dusza} from '../dusza/umysl.mjs'
 import {WERSJA_DNA} from '../dusza/dna.mjs'
 import {KONFIGURACJE} from '../dusza/pamiec.mjs'
@@ -56,15 +59,17 @@ export function uruchom({argv=[],env=process.env,sciezka=null}={}){
   // Tylko w próbie bez sprzętu: sztuczne opóźnienie odpowiedzi symulatora, żeby dało się sprawdzić zachowanie przy spóźnionej odpowiedzi.
   const zwloka=proba?Math.min(10000,Number(env.WIESLAW_PROBA_OPOZNIENIE)||0):0
   const engine=live?haiku(env):zwloka?{...symulator3,ask:async b=>{await new Promise(r=>setTimeout(r,zwloka));return symulator3.ask(b)}}:symulator3
-  const czytnik=live&&ma('--czytnik')?czytnikDemonstratora({klucz:env.ANTHROPIC_API_KEY,ksiega:join(sciezka??'.','czytnik-ksiega.json')}):null
+  const nowa=ma('--ochrona')?ochronaSerwera({lacznieUSD:LIMITY.lacznieUSD,klucz:live&&ma('--czytnik')?env.ANTHROPIC_API_KEY:null,atrapa:!live&&ma('--atrapa-czytnika'),sciezka,udzial:({25:.25,50:.5,75:.75})[argv[argv.indexOf('--udzial')+1]]??1}):null
+  const czytnik=!nowa&&live&&ma('--czytnik')?czytnikDemonstratora({klucz:env.ANTHROPIC_API_KEY,ksiega:join(sciezka??'.','czytnik-ksiega.json')}):null
   const source=zrodloSyntetyczne({dniWstecz:760}),trzy=env.WIESLAW_SPORTS_BRAIN==='3',SPORTS_BRAIN=trzy?SPORTS_BRAIN_3:SPORTS_BRAIN_4,{ports}=(trzy?portySportsBrain3:portySportsBrain4)(source)
-  const app=lab({path:proba||!sciezka?':memory:':join(sciezka,'wieslaw4.db'),engine,source,ports,cap:LIMITY.naKontoUSD,total:LIMITY.lacznieUSD,
+  const app=lab({path:proba||!sciezka?':memory:':join(sciezka,'wieslaw4.db'),engine,source,ports,cap:LIMITY.naKontoUSD,total:nowa?nowa.budzet.rozmowaUSD:LIMITY.lacznieUSD,ochrona:nowa?.ochrona??null,
     host:czytnik?{secondReader:czytnik.secondReader}:null,soul:dusza({konfiguracja,cache:ma('--cache')?true:null})})
   const t=argv[argv.indexOf('--tryb')+1],tryb=argv.includes('--tryb')&&['pisze','pisze-glos','rozmowa'].includes(t)?t:null
   const {pliki,index,alive}=widok({proba,technika:argv[argv.indexOf('--widok')+1]==='technika'&&argv.includes('--widok')})
+  if(nowa){for(const [k,v] of plikiReguly())pliki.set(k,v);const t=pliki.get('/technika.html');if(t)pliki.set('/technika.html',Buffer.from(t.toString().replace('<meta name="lab"','<meta name="ochrona9" content="tak"><meta name="lab"')))}
   const server=serve(app,{extra:pliki,index,tryb,routes:new Map([['/memory',pamiecHttp()]])})
   const opis=[WYDANIE,live?'LIVE '+engine.model+' (limit '+LIMITY.lacznieUSD+' USD, '+LIMITY.wywolan+' wywołań)':'symulator, bez klucza i bez kosztów','pamięć '+konfiguracja,WERSJA_DNA,
-    'Sports Brain '+(trzy?'III':'IV')+' Cloud II ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',tryb?'tryb '+tryb:'',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
+    'Sports Brain '+(trzy?'III':'IV')+' Cloud II ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',tryb?'tryb '+tryb:'',nowa?.opis??'',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
   return {app,server,opis,live,alive}
 }
 if(import.meta.main){

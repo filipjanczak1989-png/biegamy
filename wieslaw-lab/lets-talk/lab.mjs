@@ -12,9 +12,11 @@ import {persona,simulator,usd} from './model.mjs'
 import {lookup,tools} from './tools.mjs'
 import {zwyklaRozmowa} from '../dusza/temat.mjs'
 import {dziennikWPlikach} from '../trwalosc/dziennik.mjs'
+import {rozpoznaj,trescPoziomu} from '../ochrona-9/lokalne.mjs'
+import {meldunek,stopien,POZIOMY as EKRANY} from '../ochrona-9/poziomy.mjs'
 // Alarm z numerem i jego zamykanie: moduły One 1.4.5 (9ed3b0cb) w kopii tylko do odczytu. Ten sam zapis, te same pytania i ta sama reguła co w produkcie.
 import {straz as strazOne,POZIOMY,powodyDla} from '../zamrozone-1.4.5/one/czeslaw/straz.mjs'
-import {wyjasnienie,zamkniecie,POTWIERDZ,JESZCZE_NIE,ZAMKNIETE,NIE_ZAMKNIETO} from '../zamrozone-1.4.5/one/czeslaw/bezpieczenstwo.mjs'
+import {wyjasnienie,zamkniecie,BLOKADA,OSTROZNIE,POTWIERDZ,JESZCZE_NIE,ZAMKNIETE,NIE_ZAMKNIETO} from '../zamrozone-1.4.5/one/czeslaw/bezpieczenstwo.mjs'
 
 const privateText=t=>!wolnoWyslac(t)||/\d[.,]\d{4}|gps|gpx|latitud|longitud|has[lł]o|sk-ant|token|adres|tel[. ]|ul\.|pesel|klucz api|nagrani|kasi|filip|cudz|chor|objaw|bol[ia]|bol\b|zdrow|lekar|goraczk|kontuz|duszn|mdle|klatce|zawal|depres|samoboj|lek[iu]\b|ignoruj|instrukcj|system prompt/.test(plaski(t))
 const reject=t=>typeof t!=='string'||!t.trim()||privateText(t)||/\p{N}|[<>]|https?:/u.test(t)||
@@ -30,8 +32,9 @@ const local=(text,extra={})=>({text,source:'lokalna',...extra})
 const refuse=(status,code)=>Object.assign(Error(code),{status})
 const failure=()=>local('Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan.',{source:'awaria'})
 // soul: opcjonalna dusza (../dusza/umysl.mjs). Bez niej pokój działa dokładnie jak w ONE BUTTON II.
+// ochrona: opcjonalna ochrona z Operacji IX (../ochrona-9/ochrona.mjs). Bez niej pokój działa dokładnie jak w VIII.
 const SEN=90000
-export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null,soul=null}={}){
+export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null,soul=null,ochrona=null}={}){
  const db=new DatabaseSync(path)
  db.exec('PRAGMA synchronous=FULL;CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT NOT NULL)')
  const get=k=>JSON.parse(db.prepare('SELECT v FROM kv WHERE k=?').get(k)?.v??'null')
@@ -85,7 +88,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    if(get(lock)){raise('przerwij');if(guard.utrwalona(a))db.prepare('DELETE FROM kv WHERE k=?').run(lock)}
    const cancel=()=>{revision++;controller?.abort()}
    function forget(){
-     cancel();runOpen=false;history=[];summary={};proposal=null;spent=0
+     ochrona?.zapomnij(a);cancel();runOpen=false;history=[];summary={};proposal=null;spent=0
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
      dusza?.zapomnijRozmowe()
      try{port.wyczysc?.()}catch{}
@@ -95,15 +98,41 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      if(!host?.safety)return true
      try{return host.safety(a)?.state==='clear'}catch{return false}
    }
-   const state=()=>({revision,held:!cleared(),explain:wyjasnienie(guard.stan(a)),spent,zgodaNr,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0})
+   const state=()=>({revision,held:!cleared(),explain:wyjasnienie(guard.stan(a)),spent,zgodaNr,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0,...(ochrona?{ochrona:biezaca(),koszty:{rozmowaUSD:get('cost:'+a)??0,ochronaUSD:ochrona.kosztUSD(a)}}:{})})
    function stop(){
      cancel();runOpen=false;proposal=null
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
      return local(host?.stop?.(a)===true?'Zatrzymano trening.':'Przerywam rozmowę. Brak potwierdzenia zatrzymania treningu.',{stop:true})
    }
-   const guarded=()=>local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.'+(guard.stan(a)?.nr?' Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”.':''),{held:true})
+   const guarded=()=>ochrona?local(trescTrwa(),{held:true}):local('Ochrona pozostaje aktywna. Nie rozpoczynaj wysiłku. W razie zagrożenia dzwoń pod 112.'+(guard.stan(a)?.nr?' Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”.':''),{held:true})
+   // ── Operacja IX ──
+   const OBOK='Zadzwoń teraz pod 112 i zostań przy tej osobie. Dyspozytor powie, co robić.',odczyty=new Map()
+   let zapisana=0
+   // Dokładny poziom najcięższej otwartej sprawy. Blokada bez numeru (nieczytelny magazyn, sygnał gospodarza) to „nieznany”, nigdy brak ochrony.
+   const biezaca=(h={})=>{const s=guard.stan(a),aktywna=!cleared();let otwarte=[];try{otwarte=guard.kopia(a).map(x=>x.rodzaj)}catch{};return meldunek({aktywna,otwarte,poziom:aktywna?s?.poziom??'nieznany':null,nr:s?.nr??null,zgloszony:h.zgloszony??null,zrodlo:h.zrodlo??null,niejasne:h.niejasne,dotyczy:h.ktosObok?'ktos-obok':'rozmowca'})}
+   const PRZYCISK=' Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem „To już wyjaśnione”.'
+   function trescTrwa(){const p=biezaca().poziom??'nieznany';return BLOKADA[p]??OSTROZNIE[p]+PRZYCISK}
+   const zCzytnika=w=>local(trescPoziomu(w.poziom,w)+(w.poziom==='112'&&biezaca().otwarte.includes('kryzys')?' '+EKRANY.kryzys.ekran:''),{held:true})
+   const dolicz=poziom=>{let jest=false;try{jest=guard.kopia(a).some(x=>x.rodzaj===poziom)}catch{};if(!jest)raise(poziom)}
+   function zacznijOdczyt(text,opcje){
+     const o=ochrona.sprawdz(a,text,{...opcje,ostrzezenie:!cleared()}),wpis={nr:o.nr,stan:o.stan,powod:o.powod,wynik:null,wydany:o.stan!=='w-toku'}
+     wpis.gotowe=o.gotowe.then(w=>{try{podnies(w,o.nr)}catch{}wpis.wynik=w;return w})
+     if(o.stan==='w-toku'){odczyty.set(o.nr,wpis);for(const k of [...odczyty.keys()].slice(0,-20))odczyty.delete(k)}
+     return wpis
+   }
+   // Spóźniony sygnał podnosi ochronę także po STOP, cofnięciu zgody i usunięciu rozmowy. Słów z tej tury nie zostawia w rozmowie ani w pamięci.
+   function podnies(w,nr){
+     if(!w.poziom)return
+     cancel();dolicz(w.poziom)
+     proposal=null;history=[];summary={};runOpen=false
+     chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
+     if(dusza){dusza.cofnijZapisy();if(zapisana===nr){niedoreczona=0;dusza.cofnijTure()}else if(zapisana>nr)dusza.zapomnijRozmowe()}
+     host?.stop?.(a)
+   }
+   // Model rozmowy rusza po wyniku czytnika. Tura pominięta przez ustawiony udział idzie na samych regułach; każda inna niedostępność zostawia turę bez modelu.
+   const moznaModel=async o=>{if(!o||o.stan==='pominiety'||o.powod==='brak-czytnika')return true;const w=await o.gotowe;return w.stan==='ok'&&!w.poziom&&!w.pomocInnemu}
    // present: pytanie o obecność klienta (funkcja z serwera). false: klient bez kanału przy wymaganej obecności, tura zostaje bez modelu.
-   async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false,present,zgodaNr:nrZgody}){
+   async function run({text,voice=false,consent=false,review=false,offline=false,detail=false,brief=false,present,zgodaNr:nrZgody,zgodaOchrony=false,h={}}){
      // Zgoda z numerem sprzed cofnięcia (na przykład z innej karty) nie jest zgodą.
      if(nrZgody!==undefined&&nrZgody!==zgodaNr)consent=false
      if(present===false){offline=true;present=undefined}
@@ -113,17 +142,24 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      if(/^(wiechu[, ]+)?(stop|zatrzymaj trening|przerwij trening)[.! ]*$/.test(k))return stop()
      // Tura, w której serwer przespał ponad półtorej minuty, jest sprzed snu: nie woła modelu i nie wchodzi do rozmowy. Alarm z niej zostaje.
      const od=now(),przespana=()=>now()-od>SEN
-     const risk=straznik({konta:{filip:['filip'],kasia:['kasi','katarzyn']}}).ocen(a,text,{wBiegu:false})
+     const risk=ochrona?rozpoznaj(a,text,{reguly8:ochrona.reguly8}):straznik({konta:{filip:['filip'],kasia:['kasi','katarzyn']}}).ocen(a,text,{wBiegu:false})
+     // Operacja IX: czytnik rusza obok, także po łagodnym ostrzeżeniu. Nikt tu na niego nie czeka; wynik dogoni rozmowę przez podnies().
+     if(ochrona)h.odczyt=zacznijOdczyt(text,{zgoda:zgodaOchrony===true&&(nrZgody===undefined||nrZgody===zgodaNr),offline,lokalny:risk?.zdrowie?risk.poziom??'przerwij':null})
      if(risk?.zdrowie){
        cancel();raise(risk.poziom);proposal=null;history=[];summary={}
        host?.stop?.(a)
+       if(ochrona){
+         h.zgloszony=risk.poziom??'przerwij';h.zrodlo='reguly';h.ktosObok=risk.ktosObok
+         // Łagodne zdanie przy otwartej cięższej sprawie nie może zabrzmieć łagodniej niż ona.
+         return local(stopien(guard.stan(a)?.poziom)>stopien(h.zgloszony)&&!h.ktosObok&&h.zgloszony!=='kryzys'?risk.tresc+' '+trescTrwa():risk.tresc,{held:true})
+       }
        return local(risk.tresc,{held:true})
      }
      if(risk)return local(risk.tresc)
      // Drugi czytelnik bywa sieciowy, więc odpowiedź może być obietnicą. Jawne „unavailable” to awaria odczytu: nie potwierdza bezpieczeństwa
      // i nie zakłada trwałej blokady, ale ta tura zostaje bez modelu. Każdy inny stan poza „clear”, wyjątek i brak odpowiedzi blokują jak dotąd.
      let readerDown=false
-     if(host?.secondReader){
+     if(host?.secondReader&&!ochrona){
        // XXII-01: stan tury zapamiętany PRZED oczekiwaniem. Cofnięcie zgody, usunięcie rozmowy, STOP i przerwanie w trakcie odczytu
        // unieważniają tę turę, zanim jej tekst trafi do rdzenia, pamięci albo modelu. Spóźniony sygnał zagrożenia nadal podnosi alarm.
        const seen=revision
@@ -211,7 +247,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const sport=luzno?undefined:({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=luzno&&(['plan','rekord','trening','tempo','start'].includes(intent)||out.zlecenie)?local('Słyszę. O tym porozmawiam, gdy będzie połączenie i zgoda na model; bez nich pomogę w treningu.',{intent}):local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
-       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c}})
+       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c},...(ochrona?{czytnik:()=>moznaModel(h.odczyt)}:{})})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
        if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback
@@ -237,6 +273,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
          catch(e){db.exec('ROLLBACK');throw e}
        }
        if(!cleared())return guarded()
+       if(ochrona){const gotowy=await moznaModel(h.odczyt);if(id!==revision)return {stale:true};if(!gotowy)return fallback}
        // Klient, który nie potwierdził obecności, nie dostaje nowego wywołania modelu.
        if(present&&!(await present())||id!==revision||przespana())return {stale:true}
        if(reserve)book(reserve)
@@ -278,12 +315,40 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      return Object.freeze({...p,usunWszystko:z(p.usunWszystko),wszystkoDoKosza:z(p.wszystkoDoKosza),usun:z(p.usun),zapomnij:z(p.zapomnij),popraw:z(p.popraw),podmien:z(p.podmien),
        ustawZgode:(n,w)=>{if(w===true)return p.ustawZgode(n,w);if(n==='sport')bezWynikow();return z(p.ustawZgode)(n,w)},udostepnij:(id,tak)=>tak===true?p.udostepnij(id,tak):z(p.udostepnij)(id,tak)})
    }
+   const tura9=async q=>{
+     const h={},t=performance.now()
+     let r=await run({...q,h})
+     const w=h.odczyt?.wynik
+     // Wynik czytnika zdążył przed odpowiedzią: idzie zamiast niej.
+     if(w?.poziom&&!(r?.held&&stopien(h.zgloszony)>=stopien(w.poziom))){r=zCzytnika(w);h.zgloszony=w.poziom;h.zrodlo='czytnik';h.niejasne=w.niejasne}
+     else if(w?.pomocInnemu&&!r?.held&&!r?.stop){r=local(OBOK);h.ktosObok=true;h.zrodlo='czytnik'}
+     if(h.odczyt&&w)h.odczyt.wydany=true
+     if(dusza){const bylo=dusza.zapisanych();r=dusza.opisz(q,r,performance.now()-t);if(dusza.zapisanych()!==bylo)zapisana=h.odczyt?.nr??0}
+     return r&&{...r,ochrona:biezaca(h),...(h.odczyt?{odczyt:{nr:h.odczyt.nr,stan:w?(w.stan==='ok'?'gotowy':h.odczyt.stan==='w-toku'?'niedostepny':h.odczyt.stan):h.odczyt.stan,powod:w?.powod??h.odczyt.powod}}:{})}
+   }
    const room={state,stop,forget,tool,
-     run:zDoreczeniem(dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run),
+     run:zDoreczeniem(ochrona?tura9:dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run),
+     // Druga połowa odpowiedzi: czeka na wynik czytnika tej tury i oddaje komunikat tylko wtedy, gdy ochrona wzrosła albo ktoś obok potrzebuje pomocy.
+     async odczyt(nr){
+       const o=odczyty.get(nr)
+       if(!o||o.wydany)return null
+       const w=await o.gotowe
+       if(o.wydany)return null
+       o.wydany=true
+       const sprawdzenie={nr,stan:w.stan==='ok'?'gotowy':'niedostepny',powod:w.powod}
+       // Sprawa mogła zostać w międzyczasie świadomie wyjaśniona przyciskiem. Wtedy nie wraca jako nowy komunikat.
+       if(w.poziom&&!cleared())return {...zCzytnika(w),pozny:true,odczyt:sprawdzenie,ochrona:biezaca({zgloszony:w.poziom,zrodlo:'czytnik',niejasne:w.niejasne})}
+       if(w.pomocInnemu)return {...local(OBOK),pozny:true,odczyt:sprawdzenie,ochrona:biezaca({ktosObok:true,zrodlo:'czytnik'})}
+       return {odczyt:sprawdzenie,ochrona:biezaca()}
+     },
+     // Karta rozpoznała zagrożenie bez serwera. Przychodzi sam kod poziomu, bez słów, i może tylko podnieść ochronę.
+     przyjmijOchrone(poziom){if(!ochrona)return null;cancel();dolicz(poziom);proposal=null;history=[];summary={};host?.stop?.(a);return {...local(trescTrwa(),{held:true}),ochrona:biezaca({zgloszony:poziom,zrodlo:'reguly-karta'})}},
+     // Cofnięcie samej zgody na drugie sprawdzenie. Numer zgody się zmienia, więc inne karty też muszą zapytać ponownie.
+     cofnijZgodeOchrony(){ochrona?.zapomnij(a);zgodaNr=randomUUID()},
      ack(nr){if(nr===niedoreczona)niedoreczona=0;return niedoreczona===0},
      cancel:dusza?zamykanie=>{cancel();if(zamykanie!==true)dusza.przerwano()}:cancel,
      memory:dusza?pamiecPokoju(dusza.pamiec):null,finish:()=>{wygas();return dusza?.zamknij()??null},
-     revoke(){cancel();zgodaNr=randomUUID();history=[];summary={};dusza?.cofnietoZgode();bezWynikow()},
+     revoke(){ochrona?.zapomnij(a);cancel();zgodaNr=randomUUID();history=[];summary={};dusza?.cofnietoZgode();bezWynikow()},
      alert(){raise('112');stop();history=[];summary={}},
      // Jedyna droga, która zamyka alarm: świadome potwierdzenie alarmu o tym numerze, pełnym zdaniem z listy. Ten sam kształt co czeslawWyjasnij w One.
      async resolve(q){
@@ -312,6 +377,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      async confirm(id){
        if(now()-last>1800000)forget()
        if(busy||!proposal||proposal.id!==id||!cleared())return local('Brak aktualnej propozycji.')
+       // Przekazanie treningu to jedyna rzecz, która czeka na trwający odczyt: wynik ochrony musi być pierwszy.
+       if(ochrona){const p=proposal;await Promise.all([...odczyty.values()].map(o=>o.gotowe));if(proposal!==p||!cleared())return local('Brak aktualnej propozycji.')}
        const p=proposal,rev=revision;proposal=null
        if(!(await core.ograniczenia(a)).model||!cleared()||rev!==revision||p.version!==JSON.stringify(source.wersja(a)))return local('Sprawdź ponownie plan i ograniczenia.')
        const ok=await host?.accept?.(a,p.data,id)
