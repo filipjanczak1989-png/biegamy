@@ -21,8 +21,9 @@ import {WERSJA_DNA} from '../dusza/dna.mjs'
 import {KONFIGURACJE} from '../dusza/pamiec.mjs'
 import {symulator3} from '../dusza/model.mjs'
 import {zrodloSyntetyczne} from '../rdzen/dane.mjs'
-import {portySportsBrain3 as portySportsBrain,SPORTS_BRAIN_3 as SPORTS_BRAIN} from '../sports-brain/most3.mjs'
-export const WYDANIE='THE REAL WIESŁAW VI'
+import {portySportsBrain3,SPORTS_BRAIN_3} from '../sports-brain/most3.mjs'
+import {portySportsBrain4,SPORTS_BRAIN_4} from '../sports-brain/most4.mjs'
+export const WYDANIE='THE REAL WIESŁAW VII'
 // Limity żywej próby: dolary na konto i łącznie (pokój odmawia przed wysłaniem, gdy rezerwacja ich nie mieści) oraz 100 wywołań na uruchomienie.
 export const LIMITY=Object.freeze({naKontoUSD:.15,lacznieUSD:.25,wywolan:100})
 const ALIVE=new URL('../alive-iii/',import.meta.url)
@@ -56,14 +57,14 @@ export function uruchom({argv=[],env=process.env,sciezka=null}={}){
   const zwloka=proba?Math.min(10000,Number(env.WIESLAW_PROBA_OPOZNIENIE)||0):0
   const engine=live?haiku(env):zwloka?{...symulator3,ask:async b=>{await new Promise(r=>setTimeout(r,zwloka));return symulator3.ask(b)}}:symulator3
   const czytnik=live&&ma('--czytnik')?czytnikDemonstratora({klucz:env.ANTHROPIC_API_KEY,ksiega:join(sciezka??'.','czytnik-ksiega.json')}):null
-  const source=zrodloSyntetyczne({dniWstecz:760}),{ports}=portySportsBrain(source)
+  const source=zrodloSyntetyczne({dniWstecz:760}),trzy=env.WIESLAW_SPORTS_BRAIN==='3',SPORTS_BRAIN=trzy?SPORTS_BRAIN_3:SPORTS_BRAIN_4,{ports}=(trzy?portySportsBrain3:portySportsBrain4)(source)
   const app=lab({path:proba||!sciezka?':memory:':join(sciezka,'wieslaw4.db'),engine,source,ports,cap:LIMITY.naKontoUSD,total:LIMITY.lacznieUSD,
     host:czytnik?{secondReader:czytnik.secondReader}:null,soul:dusza({konfiguracja,cache:ma('--cache')?true:null})})
   const t=argv[argv.indexOf('--tryb')+1],tryb=argv.includes('--tryb')&&['pisze','pisze-glos','rozmowa'].includes(t)?t:null
   const {pliki,index,alive}=widok({proba,technika:argv[argv.indexOf('--widok')+1]==='technika'&&argv.includes('--widok')})
   const server=serve(app,{extra:pliki,index,tryb,routes:new Map([['/memory',pamiecHttp()]])})
   const opis=[WYDANIE,live?'LIVE '+engine.model+' (limit '+LIMITY.lacznieUSD+' USD, '+LIMITY.wywolan+' wywołań)':'symulator, bez klucza i bez kosztów','pamięć '+konfiguracja,WERSJA_DNA,
-    'Sports Brain III Cloud II ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',tryb?'tryb '+tryb:'',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
+    'Sports Brain '+(trzy?'III':'IV')+' Cloud II ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',tryb?'tryb '+tryb:'',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
   return {app,server,opis,live,alive}
 }
 if(import.meta.main){

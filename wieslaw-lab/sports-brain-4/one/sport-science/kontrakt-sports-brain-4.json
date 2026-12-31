@@ -1,0 +1,709 @@
+{
+ "kontrakt": "biegamy-sports-brain-4-v1",
+ "odbiorca": "Klaudiusz Cloud III (sterownik rozmowy)",
+ "uwaga": "Uzupełnia kontrakt-sports-brain-3-lata.json: okresy, narzędzia, rodzaje twierdzeń i pakiet zostają bez zmian. Ten plik mówi, jak dobrać narzędzie i co zrobić, gdy dane, zgoda albo klub zmienią się w trakcie rozmowy. Przykłady są syntetyczne. Moduł nie jest głosem, osobowością ani pamięcią rozmów.",
+ "kolejnoscTury": [
+  "1. Zdarzenia od ostatniej tury: dla każdego rejestr = rejestrPo(rejestr, zdarzenie), a gdy skutki(zdarzenie).pamiec.wolaj nie jest puste — wywołaj tę funkcję.",
+  "2. dobor = wybierzNarzedzia(tekst, {zgody, stan, rejestr}). Tryb „dobrane”: wyślij pełne opisy z pola narzedzia i katalog. Tryb „katalog”: sam katalog.",
+  "3. Model podaje nazwę i argumenty. Gdy wybierze coś z katalogu, dośle się schemat: schematNarzedzia(nazwa, {zgody}).",
+  "4. wynik = zPamieci(pamiec, {osoba, narzedzie, argumenty, odbiorca, relacja, zgody, dane}, () => krok(...).wynik).",
+  "5. Wynik do modelu: pakietDlaModelu. Wypowiedź sprawdza sprawdzWypowiedz. Jeśli skutki(...).powiedz nie jest puste, to zdanie idzie przed nową liczbą."
+ ],
+ "dobor": {
+  "kontrakt": "biegamy-dobor-narzedzi-v2",
+  "limit": 6,
+  "pokrycie": 0.95,
+  "wagi": {
+   "plik": "wagi-doboru.json",
+   "cech": 35512,
+   "uczoneNa": {
+    "pytan": 2702,
+    "zbiory": {
+     "robocza-1.jsonl": "bdf5123ac815a725",
+     "robocza-2.jsonl": "441099b6d9d10744",
+     "robocza-3.jsonl": "c9c1ae1c34e50e31",
+     "robocza-4.jsonl": "c0a02ec8b0e716bf",
+     "robocza-5.jsonl": "eb22db3b760c8eca",
+     "robocza-6.jsonl": "7325cbb4d69f32c7"
+    }
+   }
+  },
+  "wejscie": "(tekst,{zgody,stan,rejestr})",
+  "wyjscie": "{tryb,narzedzia,katalog,dostepne,pewnosc,pierwsze}",
+  "tryby": {
+   "dobrane": "wyślij pełne opisy z pola narzedzia i dołącz katalog; pierwsze to najpewniejszy wybór, nie rozkaz",
+   "katalog": "najpewniej żadne narzędzie nie pasuje: wyślij sam katalog"
+  },
+  "zasady": [
+   "wybór tylko spośród narzędzi dozwolonych przez zgody i stan wiedzy",
+   "narzędzia odniesienia i korekty wymagają obliczenia w rejestrze",
+   "pewnosc to ocena mechanizmu, a nie prawdopodobieństwo sprawdzone na ludziach",
+   "każde dozwolone narzędzie jest w pakiecie albo w katalogu",
+   "o wywołaniu narzędzia nadal decyduje model albo sterownik; dobór niczego nie wywołuje"
+  ],
+  "zmierzone": {
+   "gdzie": "zamrozony-2: 300 pytań niewidzianych przy budowie, zmierzone raz",
+   "pierwszyWybor": 94.7,
+   "wPakiecie": 98.7,
+   "osiagalne": 100,
+   "zbedneDopytanie": 1.1,
+   "falszywyWybor": 0,
+   "tokenyNarzedzi": 1414,
+   "tokenyKatalogu": 2754,
+   "styl": {
+    "zwykly": 90.1,
+    "potoczny": 95.2,
+    "dyktowanie": 95.2,
+    "bezogonkow": 97.5,
+    "zmiana_tematu": 88,
+    "niepelne": 100,
+    "dopowiedzenie": 100
+   }
+  },
+  "innyAutor": {
+   "opis": "dwa dawne zestawy innego autora, liczba trafień",
+   "pytania-sb3": {
+    "pytan": 44,
+    "model": {
+     "pierwszy": 35,
+     "wPakiecie": 39
+    },
+    "slownik": {
+     "pierwszy": 32,
+     "wPakiecie": 37
+    }
+   },
+   "pytania-sb3-lata": {
+    "pytan": 37,
+    "model": {
+     "pierwszy": 27,
+     "wPakiecie": 35
+    },
+    "slownik": {
+     "pierwszy": 10,
+     "wPakiecie": 23
+    }
+   }
+  },
+  "ograniczenie": "na pytaniach innego autora trafność pierwszego wyboru jest niższa (innyAutor), a prawdziwych ludzi nie badano; dlatego katalog idzie zawsze. pierwsze to podpowiedź. Wywołania bez modelu tylko na jej podstawie nie wolno robić: bramką jest rozpoznaj() albo model."
+ },
+ "zdarzenia": {
+  "kontrakt": "biegamy-zdarzenia-danych-v1",
+  "daty": {
+   "dzien": "lokalny dzień rozpoczęcia biegu; decyduje o okresie, tygodniu, sezonie i rekordzie roku",
+   "zapisano": "chwila zapisu w One; mówi, czy bieg doszedł po zamknięciu okresu i czy trener miał go już przed zgodą"
+  },
+  "zdarzenia": {
+   "nowy bieg": "bieg z dzisiaj albo z wczoraj",
+   "późny import": "bieg zapisany później niż dzień po wykonaniu; liczy się do dnia wykonania",
+   "korekta pomiaru": "poprawiony dystans, czas, czas ruchu albo data; liczy się ostatnia wersja",
+   "wycofanie biegu": "bieg ukryty; historia wersji zostaje",
+   "rozstrzygnięte powtórzenie": "dwa pomiary jednego biegu: został inny pomiar albo oba",
+   "zmiana planu": "jednostka dodana, zmieniona, odwołana albo powiązana z biegiem",
+   "nowy dzień": "okna „ostatnie N dni”, bieżący tydzień, miesiąc i rok przesuwają się",
+   "wycofana zgoda": "dane sportowe albo zdrowotne nie mogą już trafić do modelu ani do trenera",
+   "udzielona zgoda": "nowy zakres działa od tej chwili; o historii sprzed zgody rozstrzyga One, nie rozmowa",
+   "zmiana klubu": "koniec relacji z trenerem i początek nowej"
+  },
+  "funkcje": {
+   "skutki": "(zdarzenie,{dzis}) → {okresy,rekordy,pamiec,rejestr,powiedz}",
+   "rejestrPo": "(rejestr,zdarzenie) → rejestr",
+   "okresyDnia": "(dzien,dzis) → okresy obejmujące dzień"
+  },
+  "przyklady": [
+   {
+    "opis": "Import z zegarka po miesiącu",
+    "zdarzenie": {
+     "typ": "późny import",
+     "dzien": "2026-10-30",
+     "zapisano": 1797753600000
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "późny import",
+     "okresy": [
+      {
+       "rodzaj": "rok",
+       "od": "2026-01-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "sezon",
+       "nazwa": "2025/2026",
+       "od": "2025-11-01",
+       "do": "2026-10-31",
+       "dni": 365,
+       "zamkniety": true
+      },
+      {
+       "rodzaj": "miesiąc",
+       "od": "2026-10-01",
+       "do": "2026-10-31",
+       "zamkniety": true
+      },
+      {
+       "rodzaj": "ostatnie 90 dni",
+       "od": "2026-09-22",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 365 dni",
+       "od": "2025-12-21",
+       "do": "2026-12-20",
+       "zamkniety": false
+      }
+     ],
+     "rekordy": [
+      "rekord życiowy",
+      "rekord roku",
+      "rekord sezonu",
+      "rekord na tej samej trasie"
+     ],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": "Od poprzedniej odpowiedzi zmieniły się dane, także w okresie, który był już zamknięty. Liczę jeszcze raz."
+    }
+   },
+   {
+    "opis": "Bieg z zeszłego sezonu i zeszłego roku",
+    "zdarzenie": {
+     "typ": "późny import",
+     "dzien": "2025-10-31",
+     "zapisano": 1797753600000
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "późny import",
+     "okresy": [
+      {
+       "rodzaj": "rok",
+       "od": "2025-01-01",
+       "do": "2025-12-31",
+       "zamkniety": true
+      },
+      {
+       "rodzaj": "sezon",
+       "nazwa": "2024/2025",
+       "od": "2024-11-01",
+       "do": "2025-10-31",
+       "dni": 365,
+       "zamkniety": true
+      },
+      {
+       "rodzaj": "miesiąc",
+       "od": "2025-10-01",
+       "do": "2025-10-31",
+       "zamkniety": true
+      }
+     ],
+     "rekordy": [
+      "rekord życiowy",
+      "rekord roku",
+      "rekord sezonu",
+      "rekord na tej samej trasie"
+     ],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": "Od poprzedniej odpowiedzi zmieniły się dane, także w okresie, który był już zamknięty. Liczę jeszcze raz."
+    }
+   },
+   {
+    "opis": "Zegarek poprawił dystans wczorajszego biegu",
+    "zdarzenie": {
+     "typ": "korekta pomiaru",
+     "dzien": "2026-12-19",
+     "zapisano": 1797753600000
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "korekta pomiaru",
+     "okresy": [
+      {
+       "rodzaj": "rok",
+       "od": "2026-01-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "sezon",
+       "nazwa": "2026/2027",
+       "od": "2026-11-01",
+       "do": "2027-10-31",
+       "dni": 365,
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "miesiąc",
+       "od": "2026-12-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 7 dni",
+       "od": "2026-12-14",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 28 dni",
+       "od": "2026-11-23",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 90 dni",
+       "od": "2026-09-22",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 365 dni",
+       "od": "2025-12-21",
+       "do": "2026-12-20",
+       "zamkniety": false
+      }
+     ],
+     "rekordy": [
+      "rekord życiowy",
+      "rekord roku",
+      "rekord sezonu",
+      "rekord na tej samej trasie"
+     ],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": "Od poprzedniej odpowiedzi zmieniły się dane. Liczę jeszcze raz."
+    }
+   },
+   {
+    "opis": "Poprawiona data: z listopada na grudzień",
+    "zdarzenie": {
+     "typ": "korekta pomiaru",
+     "dzien": "2026-12-01",
+     "dzienPrzed": "2026-11-30",
+     "zapisano": 1796198400000
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "korekta pomiaru",
+     "okresy": [
+      {
+       "rodzaj": "rok",
+       "od": "2026-01-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "sezon",
+       "nazwa": "2026/2027",
+       "od": "2026-11-01",
+       "do": "2027-10-31",
+       "dni": 365,
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "miesiąc",
+       "od": "2026-12-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 28 dni",
+       "od": "2026-11-23",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 90 dni",
+       "od": "2026-09-22",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 365 dni",
+       "od": "2025-12-21",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "miesiąc",
+       "od": "2026-11-01",
+       "do": "2026-11-30",
+       "zamkniety": true
+      }
+     ],
+     "rekordy": [
+      "rekord życiowy",
+      "rekord roku",
+      "rekord sezonu",
+      "rekord na tej samej trasie"
+     ],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": "Od poprzedniej odpowiedzi zmieniły się dane, także w okresie, który był już zamknięty. Liczę jeszcze raz."
+    }
+   },
+   {
+    "opis": "Osoba wskazała, że telefon i zegarek to jeden bieg",
+    "zdarzenie": {
+     "typ": "rozstrzygnięte powtórzenie",
+     "dzien": "2026-12-13",
+     "zapisano": 1797753600000
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "rozstrzygnięte powtórzenie",
+     "okresy": [
+      {
+       "rodzaj": "rok",
+       "od": "2026-01-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "sezon",
+       "nazwa": "2026/2027",
+       "od": "2026-11-01",
+       "do": "2027-10-31",
+       "dni": 365,
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "miesiąc",
+       "od": "2026-12-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 28 dni",
+       "od": "2026-11-23",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 90 dni",
+       "od": "2026-09-22",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 365 dni",
+       "od": "2025-12-21",
+       "do": "2026-12-20",
+       "zamkniety": false
+      }
+     ],
+     "rekordy": [
+      "rekord życiowy",
+      "rekord roku",
+      "rekord sezonu",
+      "rekord na tej samej trasie"
+     ],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": "Od poprzedniej odpowiedzi zmieniły się dane. Liczę jeszcze raz."
+    }
+   },
+   {
+    "opis": "Bieg ukryty",
+    "zdarzenie": {
+     "typ": "wycofanie biegu",
+     "dzien": "2026-12-10",
+     "zapisano": 1797753600000
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "wycofanie biegu",
+     "okresy": [
+      {
+       "rodzaj": "rok",
+       "od": "2026-01-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "sezon",
+       "nazwa": "2026/2027",
+       "od": "2026-11-01",
+       "do": "2027-10-31",
+       "dni": 365,
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "miesiąc",
+       "od": "2026-12-01",
+       "do": "2026-12-31",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 28 dni",
+       "od": "2026-11-23",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 90 dni",
+       "od": "2026-09-22",
+       "do": "2026-12-20",
+       "zamkniety": false
+      },
+      {
+       "rodzaj": "ostatnie 365 dni",
+       "od": "2025-12-21",
+       "do": "2026-12-20",
+       "zamkniety": false
+      }
+     ],
+     "rekordy": [
+      "rekord życiowy",
+      "rekord roku",
+      "rekord sezonu",
+      "rekord na tej samej trasie"
+     ],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": "Od poprzedniej odpowiedzi zmieniły się dane. Liczę jeszcze raz."
+    }
+   },
+   {
+    "opis": "Trener zmienił jutrzejszą jednostkę",
+    "zdarzenie": {
+     "typ": "zmiana planu"
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "zmiana planu",
+     "okresy": [],
+     "rekordy": [],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": "Od poprzedniej odpowiedzi zmieniły się dane. Liczę jeszcze raz."
+    }
+   },
+   {
+    "opis": "Minęła północ",
+    "zdarzenie": {
+     "typ": "nowy dzień"
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "nowy dzień",
+     "okresy": [],
+     "rekordy": [],
+     "pamiec": {
+      "jak": "odcisk",
+      "wolaj": null
+     },
+     "rejestr": "obliczenia z danych sportowych tracą ważność; rachunki na liczbach z pytania zostają",
+     "powiedz": null
+    }
+   },
+   {
+    "opis": "Osoba cofnęła zgodę na dane sportowe",
+    "zdarzenie": {
+     "typ": "wycofana zgoda",
+     "zgoda": "sport"
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "wycofana zgoda",
+     "okresy": [],
+     "rekordy": [],
+     "pamiec": {
+      "jak": "usuń wszystko osoby",
+      "wolaj": "wycofanoZgode(pamiec,osoba)"
+     },
+     "rejestr": "obliczenia z cofniętego zakresu znikają",
+     "powiedz": null
+    }
+   },
+   {
+    "opis": "Osoba cofnęła zgodę na dane zdrowotne",
+    "zdarzenie": {
+     "typ": "wycofana zgoda",
+     "zgoda": "zdrowie"
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "wycofana zgoda",
+     "okresy": [],
+     "rekordy": [],
+     "pamiec": {
+      "jak": "usuń wszystko osoby",
+      "wolaj": "wycofanoZgode(pamiec,osoba)"
+     },
+     "rejestr": "obliczenia z cofniętego zakresu znikają",
+     "powiedz": null
+    }
+   },
+   {
+    "opis": "Osoba udzieliła zgody",
+    "zdarzenie": {
+     "typ": "udzielona zgoda",
+     "zgoda": "sport"
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "udzielona zgoda",
+     "okresy": [],
+     "rekordy": [],
+     "pamiec": {
+      "jak": "inny klucz",
+      "wolaj": null
+     },
+     "rejestr": "bez zmian",
+     "powiedz": null
+    }
+   },
+   {
+    "opis": "Osoba przeszła do innego klubu",
+    "zdarzenie": {
+     "typ": "zmiana klubu",
+     "relacja": "klub A / trener 1"
+    },
+    "skutki": {
+     "kontrakt": "biegamy-zdarzenia-danych-v1",
+     "typ": "zmiana klubu",
+     "okresy": [],
+     "rekordy": [],
+     "pamiec": {
+      "jak": "usuń wyniki tamtego trenera",
+      "wolaj": "zakonczonoRelacje(pamiec,osoba,relacja)"
+     },
+     "rejestr": "rozmowa trenera kończy się z relacją; rozmowa zawodnika zostaje",
+     "powiedz": null
+    }
+   }
+  ]
+ },
+ "pamiec": {
+  "kontrakt": "biegamy-pamiec-wynikow-v1",
+  "klucz": [
+   "osoba",
+   "narzędzie",
+   "argumenty (kolejność pól bez znaczenia)",
+   "odbiorca",
+   "relacja (klub i trener; dla trenera obowiązkowa)",
+   "zgoda sport",
+   "zgoda zdrowie"
+  ],
+  "odcisk": "dzień dziś + wszystkie wersje zapisów, plan, niedostępności, zgłoszenia; albo rewizja z One",
+  "zasady": [
+   "wynik z pamięci jest identyczny z policzonym na nowo: sprawdza to odbior/obciazenie-lata.mjs na każdym wyniku",
+   "każda zmiana danych osoby unieważnia wszystkie jej wyniki: unieważnianie jest zgrubne, ale nie może zostawić starej liczby",
+   "zmiana zgody albo odbiorcy to inny klucz: wynik policzony za zgodą nie jest oddawany bez niej",
+   "po wycofaniu zgody sterownik woła wycofanoZgode: w pamięci nie zostaje żaden wynik osoby",
+   "pamięć jest w procesie, bez zapisu na dysk i bez wysyłania",
+   "wyniki są zamrożone"
+  ],
+  "funkcje": {
+   "nowaPamiec": "({limit})",
+   "zPamieci": "(pamiec,{osoba,narzedzie,argumenty,odbiorca,relacja?,zgody,dane,rewizja?},licz) → {wynik,zrodlo: pamięć|policzone,powod}",
+   "wycofanoZgode": "(pamiec,osoba) → liczba usuniętych",
+   "zakonczonoRelacje": "(pamiec,osoba,relacja) → liczba usuniętych",
+   "odciskDanych": "(dane) → tekst"
+  }
+ },
+ "dwieDaty": {
+  "wykonanie": {
+   "pole": "dzien (z utc i strefy)",
+   "decydujeO": [
+    "okres, tydzień, sezon",
+    "rekord roku i sezonu",
+    "kolejność biegów w analizie"
+   ]
+  },
+  "zapis": {
+   "pole": "zapisano",
+   "decydujeO": [
+    "czy bieg doszedł po zamknięciu okresu (poZamknieciu)",
+    "co było wiadomo danego dnia (stanNa)",
+    "czy trener może widzieć wpis sprzed zgody"
+   ]
+  },
+  "stanWOne146": "dziennik One ma zapisano i sprzedZgody wewnątrz, ale opis treningu w odpowiedzi „treningi” nie podaje zapisano. Most do Sports Brain musi je dołączyć (SB3-02).",
+  "bezZapisano": "narzędzia nie zgadują: pomijają zdanie o wpisach po zamknięciu okresu i nie twierdzą, że ich nie było"
+ },
+ "zgody": {
+  "klucz": "zgoda na sport i zdrowie jest częścią klucza pamięci i wyboru narzędzi",
+  "wycofanie": "działa od następnej tury: narzędzia znikają z wyboru, wyniki z pamięci, wpisy z rejestru",
+  "historiaSprzedZgody": "czy trener widzi biegi sprzed zgody, rozstrzyga One (historiaUdostepniona); rozmowa tego nie zmienia",
+  "wypowiedziane": "zdania już wypowiedzianego nie da się cofnąć; sterownik nie powtarza liczby z cofniętego zakresu"
+ },
+ "klub": {
+  "relacja": "identyfikator pary klub + trener; dla odbiorcy innego niż zawodnik obowiązkowy",
+  "poZmianie": "zakonczonoRelacje usuwa wyniki tamtego trenera; nowy trener zaczyna od pustego klucza i własnych zgód",
+  "bezRelacji": "wynik jest liczony, ale nie trafia do pamięci"
+ },
+ "rekordy": {
+  "zrodlo": "rekordy.mjs One; Sports Brain nie ma własnej listy",
+  "poKorekcie": "rekord liczy się od nowa z wszystkich ważnych wersji, więc może też zniknąć; wtedy mówi się, że zmieniły się dane, a nie że ktoś stracił formę",
+  "zasadyPomiaru": {
+   "kontrakt": "biegamy-pomiary-jednego-biegu-v1",
+   "przyjete": {
+    "dzien": "2026-12-31",
+    "kto": "Dyrektor",
+    "pomiar": "osoba",
+    "podpowiedz": "jakosc",
+    "rekord": "pelny",
+    "oficjalny": "organizator",
+    "wklad": "doWyjasnienia",
+    "czas": "calkowity",
+    "tempoSpokojne": "ruch"
+   },
+   "warianty": {
+    "pomiar": {
+     "pierwszy": "zostaje pomiar, który przyszedł pierwszy (One 1.4.6)",
+     "najdluzszy": "zostaje najdłuższy dystans",
+     "jakosc": "zostaje pomiar pełniejszy, potem z lepszego źródła, potem najbliższy środkowemu; nigdy dlatego, że dłuższy",
+     "osoba": "wybiera osoba, a „jakosc” jest podpowiedzią"
+    },
+    "rekord": {
+     "pelny": "od pełnych metrów dystansu do 2% więcej (One 1.4.6)",
+     "tolerancja": "także pomiar krótszy o podany ułamek",
+     "organizator": "maraton i półmaraton tylko z wyniku zawodów; trening ma osobną nazwę"
+    },
+    "wklad": {
+     "suma": "każdy wpis uznany przez osobę za osobny (One 1.4.6)",
+     "jedenNaCzas": "w jednym czasie biegnie się jeden bieg: z pomiarów nakładających się liczy się jeden",
+     "doWyjasnienia": "liczy się jeden, a reszta czeka na organizatora i dopiero po jego zgodzie wchodzi do sumy"
+    },
+    "czas": {
+     "calkowity": "od startu do mety, z postojami (rekordy One 1.4.6)",
+     "ruch": "bez postojów"
+    }
+   },
+   "stan": "przyjęte przez Dyrektora, jeszcze niewdrożone w One: do wdrożenia rozmowa opisuje to, co One naprawdę liczy, czyli zasady 1.4.6"
+  }
+ },
+ "nieRobi": [
+  "nie wywołuje narzędzia samo",
+  "nie utrwala wyników ani rozmów",
+  "nie wykrywa zdarzeń: zgłasza je One albo sterownik",
+  "nie zmienia planu, rekordów, nagród ani zgód"
+ ],
+ "liczbaZdarzen": 10,
+ "poprzedni": "biegamy-sports-brain-3-lata-v1"
+}

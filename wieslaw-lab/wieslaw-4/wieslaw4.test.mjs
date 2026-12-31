@@ -27,7 +27,7 @@ test('strona główna to widok Alive III bez zmian względem dostawy Astry II; w
 })
 test('symulator bez klucza: plan z One, „dlaczego” z zapisów Sports Brain, rachunek z kalkulatora, pamięć i ochrona; żadnego żywego modelu',async t=>{
   const s=await wstan(t,['--proba'],{})
-  assert.equal(s.live,false);assert.match(s.opis,/symulator, bez klucza/);assert.match(s.opis,/Sports Brain III Cloud II \(91455b15\)/)
+  assert.equal(s.live,false);assert.match(s.opis,/symulator, bez klucza/);assert.match(s.opis,/Sports Brain IV Cloud II \(d60effc8\)/)
   const plan=await s.pytaj('Co mam jutro?');assert.match(plan.text,/Jutro/);assert.equal(plan.diag.kod,'one')
   const dl=await s.pytaj('Dlaczego akurat to?');assert.equal(dl.diag.zrodlo,'Sports Brain');assert.match(dl.text,/nie będę zgadywał/)
   const m=await s.pytaj('Zapamiętaj, że mój pies wabi się Korek.');assert.match(m.text,/Zapamiętane/);assert.match(m.text,/tylko na tym komputerze/)
@@ -47,4 +47,8 @@ test('LIVE wyłącznie świadomie: bez zgody w środowisku albo bez klucza serwe
   const u=uruchom({argv:['--live','--wariant','oszczedna'],env:{ANTHROPIC_API_KEY:'x'.repeat(40),WIESLAW_LAB_PLATNE:'tak-place'}})
   assert.equal(u.live,true);assert.match(u.opis,/LIVE claude-haiku-5-5 \(limit 0\.25 USD, 100 wywołań\)/);assert.match(u.opis,/pamięć oszczedna/);u.app.close()
   assert.deepEqual(LIMITY,{naKontoUSD:.15,lacznieUSD:.25,wywolan:100})
+})
+test('powrót do Sports Brain III jedną zmienną środowiska',async()=>{
+  const s=uruchom({argv:['--proba'],env:{WIESLAW_SPORTS_BRAIN:'3'}});assert.match(s.opis,/Sports Brain III Cloud II \(91455b15\)/)
+  assert.match((await s.app.open('filip').run({text:'Ile przebiegłem w tym roku?',consent:true})).text,/km/);s.app.close()
 })

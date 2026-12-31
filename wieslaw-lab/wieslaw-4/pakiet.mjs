@@ -19,7 +19,7 @@ const katalog=x=>{const d=fileURLToPath(new URL(x,import.meta.url));for(const n 
 for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs',
   'serwer.mjs','Start.cmd','Glos.cmd','Proba.cmd','Proba-Glos.cmd','Haiku.ps1','README.md','GLOS.md','INSTRUKCJE.md','PRZED-PO.md','INTEGRACJA.md','EKONOMIA.md','proba-przegladarka.mjs','proba-glos.mjs','wieslaw4.test.mjs',
   '../lets-talk/obecnosc.mjs','../one-button/tryby.test.mjs','../regresja-rc/astra3.sh',
-  'WIESLAW-5.md','WIESLAW-6.md','../lets-talk/obecnosc.test.mjs','../sports-brain/most3.test.mjs','../sports-brain/most2.mjs','../sports-brain/most2.test.mjs','../dusza/charakter.test.mjs','../dusza/koszty.mjs','../regresja-rc/rok-znajomosci.test.mjs',
+  'WIESLAW-5.md','WIESLAW-6.md','WIESLAW-7.md','../sports-brain/most4.test.mjs','../lets-talk/obecnosc.test.mjs','../sports-brain/most3.test.mjs','../sports-brain/most2.mjs','../sports-brain/most2.test.mjs','../dusza/charakter.test.mjs','../dusza/koszty.mjs','../regresja-rc/rok-znajomosci.test.mjs',
   '../one-button-3/rozmowa.html','../one-button-3/rozmowa3.mjs','../one-button-3/widok3.css','../one-button-3/pamiec.html','../one-button-3/pamiec.mjs','../one-button-3/Start.cmd','../one-button-3/Haiku.ps1','../one-button-3/Egzamin.ps1',
   '../one-button-3/README.md','../one-button-3/INSTRUKCJE.md','../one-button-3/WIESLAW-DNA.md','../one-button-3/KONTRAKT-INTEGRACJI.md','../one-button-3/PRZED-PO.md','../one-button-3/proba-przegladarka.mjs',
   '../dusza/dusza.test.mjs','../dusza/ekonomia.test.mjs','../sports-brain/most.test.mjs',
@@ -29,7 +29,7 @@ for(const x of ['../../one/mowa.mjs','../../one/glos.mjs','../../one/wymowa.mjs'
   '../zamrozone-1.4.5/ZRODLO.json','../zamrozone-1.4.5/zamrozone.test.mjs',
   '../lets-talk/index.html','../lets-talk/ui.mjs','../lets-talk/lab.css','../lets-talk/Privacy.md','../lets-talk/Personality.md','../lets-talk/lab.test.mjs','../lets-talk/reader.mjs',
   '../dokumenty/ZMIANY-SPECYFIKACJI.md'])dodaj(x)
-katalog('../alive-iii/');katalog('../sports-brain-1.4.6/');katalog('../sports-brain-2/');katalog('../sports-brain-3/');katalog('../kontrakt-alive-vi/');katalog('../rozmowy-6/');katalog('../slepy-odbior/');katalog('../wyniki/wieslaw-4/');katalog('../wyniki/wieslaw-5/');for(const x of ['astra3-vii','astra3-viii','rozmowy-6','ekonomia-6','idiomy-6'])katalog('../wyniki/'+x+'/')
+katalog('../alive-iii/');katalog('../sports-brain-1.4.6/');katalog('../sports-brain-2/');katalog('../sports-brain-3/');katalog('../sports-brain-4/');katalog('../odbior-7/');katalog('../kontrakt-alive-vi/');katalog('../rozmowy-6/');katalog('../slepy-odbior/');katalog('../wyniki/wieslaw-4/');katalog('../wyniki/wieslaw-5/');for(const x of ['astra3-vii','astra3-viii','rozmowy-6','ekonomia-6','idiomy-6'])katalog('../wyniki/'+x+'/')
 for(const f of files){
   const rel=relative(root,f)
   if(rel.startsWith('..'))throw Error('Poza projektem')

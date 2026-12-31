@@ -11,6 +11,7 @@ import {wolnoWyslac} from '../../one/czeslaw/rozmowca.mjs'
 import {persona,simulator,usd} from './model.mjs'
 import {lookup,tools} from './tools.mjs'
 import {zwyklaRozmowa} from '../dusza/temat.mjs'
+import {dziennikWPlikach} from '../trwalosc/dziennik.mjs'
 // Alarm z numerem i jego zamykanie: moduły One 1.4.5 (9ed3b0cb) w kopii tylko do odczytu. Ten sam zapis, te same pytania i ta sama reguła co w produkcie.
 import {straz as strazOne,POZIOMY,powodyDla} from '../zamrozone-1.4.5/one/czeslaw/straz.mjs'
 import {wyjasnienie,zamkniecie,POTWIERDZ,JESZCZE_NIE,ZAMKNIETE,NIE_ZAMKNIETO} from '../zamrozone-1.4.5/one/czeslaw/bezpieczenstwo.mjs'
@@ -44,6 +45,11 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    usun:(p,a)=>db.prepare('DELETE FROM kv WHERE k=?').run(p+':'+a).changes>0
  }
  const guard=strazOne({zegar:now,db})
+ // Wiesław VII, J17-02: alarm przyjęty przy zajętej bazie żył tylko w procesie i po restarcie plan wracał. Dziennik obok bazy przyjmuje go pierwszy.
+ // W pliku jest wyłącznie poziom i godzina, nazwa to skrót konta. Wpis znika, gdy alarm jest już w bazie albo gdy człowiek zamknął sprawę przyciskiem.
+ let journal=null
+ if(path!==':memory:')try{journal=dziennikWPlikach(path+'-alarmy')}catch{}
+ const settle=a=>{try{if(guard.utrwalona(a))journal?.potwierdz(a,Infinity)}catch{}}
  const rooms=new Map()
  const mind=soul?soul({db,now,engine,usd}):null
  function open(a){
@@ -62,7 +68,18 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    const dusza=mind?.otworz(a,{tool,ledger,why:port.why,check:port.check,wysylka:port.wysylka,ostatni:port.ostatni})
    const zgodySportu=consent=>()=>({model:consent===true,sport:dusza?.pamiec.zgody().sport===true,zdrowie:false}),bezWynikow=()=>{try{port.cofnietoZgode?.()}catch{}}
    // Każdy sygnał zdrowotny otwiera alarm z numerem. Nieznany poziom liczy się jak „przerwij”. Alarm może tylko przybyć: zdejmuje go wyłącznie resolve().
-   const raise=level=>guard.zapisz(a,POZIOMY[level]?level:'przerwij')
+   const raise=level=>{
+     const poziom=POZIOMY[level]?level:'przerwij'
+     try{journal?.dopisz(a,{czas:now(),poziom})}catch{}
+     guard.zapisz(a,poziom);settle(a)
+   }
+   // Po restarcie: wpis, który nie zdążył trafić do bazy, wraca jako alarm z numerem. Urwany wpis albo nieczytelny dziennik liczy się jak „przerwij”.
+   if(journal){
+     let wpisy=[];try{wpisy=journal.czytaj(a)}catch{wpisy=[{uszkodzony:true}]}
+     for(const w of wpisy)guard.zapisz(a,w.uszkodzony||!POZIOMY[w.poziom]?'przerwij':w.poziom)
+     // „Infinity” nie usuwa wpisów uszkodzonych: te znikają dopiero po świadomym zamknięciu sprawy.
+     if(wpisy.length)settle(a)
+   }
    // Blokada sprzed tej wersji była samą flagą. Staje się alarmem z numerem, żeby dało się ją świadomie zamknąć bez kasowania danych.
    if(get(lock)){raise('przerwij');if(guard.utrwalona(a))db.prepare('DELETE FROM kv WHERE k=?').run(lock)}
    const cancel=()=>{revision++;controller?.abort()}
@@ -279,6 +296,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(result==='nieaktualne')throw refuse(409,'nieaktualne')
        if(result==='zly-powod')throw refuse(400,'zle-pola')
        if(result!=='zamkniete')return failed()
+       if(!guard.stan(a))try{journal?.usunKonto(a)}catch{}
        cancel();proposal=null;history=[];summary={}
        const left=wyjasnienie(guard.stan(a))
        return {zamkniete:true,stanWyjasnienia:left?'zostala-inna-sprawa':'wyjasnione',komunikatOchrony:left?'Ta sprawa jest zamknięta. Ochrona działa dalej, bo została jeszcze jedna.':PO_WYJASNIENIU[before.poziom==='kryzys'?'powrot':q.powod]??W_RAZIE,wznawiaTrening:false,tresc:left?'Ta sprawa jest zamknięta. Została jeszcze jedna, o której była mowa wcześniej.':ZAMKNIETE[before.poziom==='kryzys'?'powrot':q.powod],wyjasnienie:left}
