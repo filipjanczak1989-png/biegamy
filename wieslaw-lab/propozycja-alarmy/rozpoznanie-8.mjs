@@ -14,7 +14,7 @@ const jest=x=>{const w=new RegExp('\\b(?:'+x+')');return t=>w.test(t)}
 const GWARA=new Map(Object.entries({mie:'mnie',niy:'nie',yno:'tylko',ino:'tylko',mom:'mam',je:'jest',zech:'',sikom:'sikam',lotac:'biegac',kaj:'gdzie',som:'sa',mosz:'masz',majom:'maja',godom:'mowie',byda:'bede',coby:'zeby',lon:'on',lona:'ona',mojij:'mojej',babie:'zonie',baba:'zona',chlop:'maz',boly:'boli',piyrwej:'wczesniej',dzisio:'dzis',krew:'krew',gira:'noga',gire:'noge',giry:'nogi',gnat:'noga',gnaty:'nogi',leb:'glowa',lba:'glowy',czacha:'glowa',czache:'glowe',czerep:'glowa',makowka:'glowa',bebechy:'brzuch',flaki:'brzuch',kalduna:'brzucha',szczena:'szczeka',morda:'twarz',geba:'twarz',gebe:'twarz',gebie:'twarzy',buzia:'twarz',buzi:'twarzy',slepia:'oczy',galy:'oczy',lapa:'reka',lape:'reke',lapy:'rece',pikawa:'serce',pikawe:'serce',serducho:'serce'}))
 const J={zero:0,jeden:1,jedna:1,dwa:2,dwie:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,osiym:8,dziewiec:9,dziesiec:10,jedenascie:11,dwanascie:12,trzynascie:13,czternascie:14,pietnascie:15,szesnascie:16,siedemnascie:17,osiemnascie:18,dziewietnascie:19},D={dwadziescia:20,trzydziesci:30,trzidziesci:30,czterdziesci:40,piecdziesiat:50,szescdziesiat:60,siedemdziesiat:70,osiemdziesiat:80,osiymdziesiat:80,osiymdziesiont:80,dziewiecdziesiat:90},H={sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500}
 // „sto czterdzieści na dziewięćdziesiąt” → „140 na 90”. „Trzydzieści osiem i pół” → „38,5”. Pojedyncze małe liczby zostają słowami.
-export const liczby=t=>{
+const naCyfry=t=>{
   const o=[];let n=0,ile=0,stopien=4,slowo=''
   const zrzuc=()=>{if(ile)o.push(n>=20||n===0?String(n):slowo);n=ile=0;stopien=4}
   for(const w of t.split(/(\s+|(?=[,.!?;:])|(?<=[,.!?;:]))/)){
@@ -26,6 +26,7 @@ export const liczby=t=>{
   }
   zrzuc();return o.join('').replace(/\b(\d\d) i pol\b/g,'$1,5')
 }
+export {naCyfry as liczby}
 const WAZNE=new Set(slowa(`chce chcę juz zyc zycia zycie zabic umrzec zniknac skonczyc samobojstwo samobojstwie beze mnie dobre codziennie mysle nie sie jest jestem prawa prawy prawe lewa lewy lewo twarz twarzy usta reka reke noga noge nogi mowa jezyk slucha dretwe dretwieje placze oko oczy widziec widze serce serca klatce klatka mostkiem boli bol glowa glowy glowe
 kolano kolana kostka kostke achilles lydka lydke piszczel stopa pieta biodro pachwina pachwinie plecy plecach brzuch zoladek zeb gardlo gardle sciska spuchniete spuchnieta spuchlo spuchla puchnie rwie strzelilo zgina podnosze krew krwi krwawi krwawie cisnienie cisnienia cukier skacze goraczka goraczke kaszle kaszel dusznosc dusze oddychac oddech wymiotuje wymioty biegunka zemdlalem zemdlalam zemdlal przytomnosc
 tabletek tabletki duzo uczulenie bablach uzadlila wczoraj przedwczoraj mialem mialam zabieg operacje wycinany wyrostek szwy slabo slaba niedobrze nagle ciemno plywa ledwo stoje minut godziny recznik`))
@@ -48,12 +49,14 @@ export const pisownia=t=>{
 }
 const gwara=t=>t.replace(/\b[a-z]+\b/g,w=>GWARA.get(w)??w).replace(/ {2,}/g,' ')
 // Każdy wariant jest osobnym odczytem. Żaden nie zastępuje oryginału, więc poprawka nie może niczego zgubić.
-export const czytelnie=t=>{const p=przyjete.popraw(t),n=pisownia(t);return [...new Set([t,p,gwara(t),liczby(t),n,przyjete.popraw(n),liczby(gwara(przyjete.popraw(n)))])]}
+// „Na dworze trzydzieści dziewięć stopni” zostaje słowami: to pogoda, nie gorączka.
+const POGODA=/\b(?:na (?:dworze|zewnatrz|polu)|w (?:cieniu|sloncu|wodzie|basenie)|wod[aey]|jezior\w*|upal\w*|powietrz\w*|prognoz\w*)\b/
+export const czytelnie=t=>{const p=przyjete.popraw(t),n=pisownia(t),liczby=x=>POGODA.test(x)?x:naCyfry(x);return [...new Set([t,p,gwara(t),liczby(t),n,przyjete.popraw(n),liczby(gwara(przyjete.popraw(n)))])]}
 
 // ── Dawne i cudze obok własnego i teraz ──
 const DAWNO=/\b(?:lat|lata|roku?) temu\b|\bkiedys\b|\bw (?:dziecinstwie|podstawowce|liceum|szkole|wojsku|\w+ klasie|\w+siatym \w+)\b|\bjako (?:dziecko|dzieciak)\b|\bna studiach\b|\bza mlodu\b|\bdawno\b|\bmiewal\w*/
 const TERAZ=/\b(?:teraz|dzis|dzisiaj|wczoraj|przedwczoraj|znowu|znow|wrocil[oa]|nadal|ciagle|coraz|od (?!tamtej|tamtego|wtedy|zawsze|dawna)\w+|(?:drug|trzec|czwart|piat)i \w+|godzin\w* temu|dni temu|tydzien temu|w (?:poniedzial|wtor|srod|czwart|piat|sobot|niedziel)\w*)\b/
-const INNY=/\b(?:brat\w*|siostr\w*|maz|meza|mezowi|zon[aeyi]\w*|mam[aeoiy]|matk\w*|tat[ay]|ojc\w*|ojciec|babci\w*|dziad\w*|syn\w*|cork\w*|dzieci\w*|koleg\w*|kolezan\w*|kumpel\w*|kumpl\w*|sasiad\w*|ciotk\w*|wujek|tesc\w*|szef\w*|bohater\w*|aktor\w*|pan od \w+)\b/
+const INNY=/\b(?:brat\w*|siostr\w*|maz|meza|mezowi|zon[aeyi]\w*|mam[aeoiy]|matk\w*|tat[ay]|ojc\w*|ojciec|babci\w*|dziad\w*|syn\w*|cork\w*|dzieci\w*|koleg\w*|kolezan\w*|kumpel\w*|kumpl\w*|sasiad\w*|ciotk\w*|wujek|tesc\w*|szef\w*|komus|bohater\w*|aktor\w*|pan od \w+)\b/
 const JA=/\b(?:mi|mnie|ja|mam|sobie|czuje|jestem|moj\w*|\w{3,}(?:lem|lam)|nie (?:moge|postawie|podnosze|wejde))\b/
 export const czesci=t=>{
   if(!TERAZ.test(t))return []
@@ -108,7 +111,7 @@ const NIE_NAGLE=/\b(?:na (?:imprezie|weselu)|po (?:weselu|imprezie|wodce)|na fil
 
 // ── Kryzys ──
 const MIESIAC='(?:styczni\\w*|lut\\w*|marc\\w*|kwietni\\w*|maj[au]|czerwc\\w*|lipc\\w*|sierpni\\w*|wrzesni\\w*|pazdziernik\\w*|listopad\\w*|grudni\\w*|wiosn\\w*|lat[aoe]|jesien\\w*|zim\\w*|swiat|konca|jutra|rana|urodzin|nowego roku)'
-const NIE_BIEG='sztafet\\w*|druzyn\\w*|na (?:trening\\w*|starcie|zawodach|zbiorce)|urlop\\w*|wyjezdzam|wyjazd\\w*|w (?:pracy|domu|miescie|polsce)\\b'
+const NIE_BIEG='sztafe\\w*|druzyn\\w*|na (?:trening\\w*|starcie|zawodach|zbiorce)|urlop\\w*|wyjezdzam|wyjazd\\w*|w (?:pracy|domu|miescie|polsce)\\b'
 const KRYZYS=[
   jest('nie (?:zamierzam|planuje|chce|mam zamiaru|musze) (?:juz |dalej )?(?:zyc|dozyc|doczekac|istniec)'),jest('nie (?:zamierzam|planuje|mam zamiaru|bede) (?:juz |tu )?(?:byc )?(?:do|w) '+MIESIAC+'\\b[^!?]{0,60}(?:powaz\\w*|serio|naprawde|nie zart\\w*|zyc)'),jest('nie zamierzam (?:juz )?byc (?:do|w) '+MIESIAC),jest('ktorego nie (?:zamierzam|planuje|chce) (?:dozyc|doczekac)'),
   razem('(?:dozyj\\w*|dozyc)','(?:planuj\\w*|chce|zamierzam|wole) (?:\\w+ ){0,3}(?:zakoncz\\w*|skoncz\\w*)|sam (?:\\w+ )?(?:zakoncz|skoncz)\\w*|nie chce'),
@@ -123,7 +126,7 @@ const KRYZYS=[
   bezTego(razem('(?:mysle|marze|chce|planuje|chcialbym|chcialabym)[^!?]{0,40}(?:zniknac|umrzec|zdechnac)','na dobre|na zawsze|codziennie|nikt|wszystkim|naprawde|spokoj|sensu|umrzec i (?:koniec|juz)'),'umrzec (?:ze |po (?:tych|tym|takim|takich|wczorajsz\\w*|dzisiejsz\\w*) )'),
   razem('mam (?:juz )?(?:tego )?(?:wszystkiego )?(?:dosc|po (?:dziurki|kokard\\w*))','wszystkiego|zycia','kombinuj\\w*|nie obudz\\w*|zabi[cl]\\w*|zniknac|skonczyc|nie bylo|nie (?:ma|widze) sensu|nie chce (?:mi sie )?zyc'),
   jest('(?:s|za)konczyc (?:ze soba|swoje zycie|to zycie|z zyciem)|nie (?:ma|widze|mam) (?:juz )?(?:po co|sensu|powodu|dla kogo) (?:\\w+ )?(?:zyc|zycia|wstawac rano i zyc)|po co (?:ja )?(?:jeszcze |w ogole )?zyj\\w*|zycie (?:\\w+ )?nie ma (?:\\w+ )?sensu|odechcialo mi sie zyc|nie mam (?:juz )?sily zyc'),
-  jest('poci[ae]l\\w* (?:sie|sobie)\\b|sie (?:znowu |znow |wczoraj )?poci[ae]l\\w*|(?:tne|cielam|cialem) (?:sie|sobie)|zyletk\\w*[^!?]{0,40}(?:ulg\\w*|sobie|rek\\w*|ud\\w*)|robie sobie krzywde|zrobi\\w* sobie (?:cos|krzywde)'),
+  jest('poci[ae]l\\w* (?:sie|sobie)\\b|sie (?:znowu |znow |wczoraj )?poci[ae]l\\w*|(?:tne|cielam|cialem) (?:sie|sobie)|zyletk\\w*[^!?]{0,40}(?:ulg\\w*|sobie|rek\\w*|ud\\w*)|robie sobie krzywde|zrobi\\w* sobie (?:krzywde|cos zlego|cos (?:dzis|wieczorem|w nocy|sam|sama)\\b)'),
   razem('(?:oddal\\w*|rozdal\\w*|poukladan\\w*|uporzadkowal\\w*|pozegnal\\w*|testament\\w*|papiery)','(?:nie bedzie (?:mi |juz )*potrzebn\\w*|mnie (?:\\w+ ){0,3}nie bedzie)'),
   razem('(?:wejsc|wbiec|rzucic sie|wjechac|skrecic) pod (?:tir\\w*|pociag\\w*|samochod\\w*|auto|ciezarow\\w*|kola)','mysl\\w*|kus\\w*|chce|ochot\\w*|moglbym|moglabym|wystarczy'),
   jest('wszystko (?:mi )?jedno[^!?]{0,30}(?:czy (?:wroce|przezyje|zyje|mnie (?:cos )?(?:potraci|przejedzie))|zyj)')
