@@ -4,7 +4,7 @@ import {skrotKodu,wydajKody} from '../genesis/uwierzytelnienie.mjs'
 import {BRAMKA_FIT} from '../genesis/most-fit.mjs'
 import {PLATFORMA,TRYBY,ZDROWIE} from '../genesis/zdarzenia.mjs'
 import {MIEJSCA,trybFit} from './decyzje.mjs'
-import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,przeniesRejestr,spisKopii,sprawdzKopie,wKwarantannie,zrobKopie,zwolnij} from './kopie.mjs'
+import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,przeniesRejestr,spisKopii,sprawdzKopie,swiadekPrzyKopiach,uzgodnij,wKwarantannie,zrobKopie,zwolnij} from './kopie.mjs'
 import {glowa,kluczKopii,napis,nowszy,zNapisu} from './usuniecia.mjs'
 import {diagnostyka} from '../diagnostyka.mjs'
 import {realpathSync} from 'node:fs'
@@ -57,11 +57,13 @@ const polecenia={
     const dowod=swiadekZ(swiadek),pobrany=czytajRejestr(skad,{klucz}),tutejszy=jestRejestr(kopie)?czytajRejestr(kopie,{klucz}):null
     const rejestr=tutejszy?nowszy(tutejszy,pobrany):pobrany
     if(!rejestr)throw Error('Obok kopii tego serwera leży rejestr usunięć, który wyklucza się z podanym. Wskaż pusty katalog kopii.')
-    const w=odtworz({kopia,cel,rejestr,dowod,kwarantanna:!dowod,klucz})
+    const w=odtworz({kopia,cel,rejestr,dowod,kwarantanna:!dowod,klucz,swiadek:swiadekPrzyKopiach(kopie)})
     if(rejestr!==tutejszy)przeniesRejestr(skad,kopie,{klucz})
     return w
   }},
   zwolnij:{uzycie:'<bazy w kwarantannie> <kopie> <świadek|bez-swiadka> [oświadczenie]',fn:(bazy,kopie,swiadek,oswiadczenie)=>zwolnij({katalog:bazy,kopie,klucz,dowod:swiadekZ(swiadek),oswiadczenie})},
+  // Serwer nie wstał, bo świadek decyzji zaginął albo nie zgadza się z bazami. Tylko wtedy, gdy ktoś wie, że to są bieżące bazy.
+  uzgodnij:{uzycie:'<bazy> <kopie> <oświadczenie>',fn:(bazy,kopie,oswiadczenie)=>uzgodnij({katalog:bazy,kopie,oswiadczenie})},
   swiadek:{uzycie:'<kopie>',fn:kopie=>napis(glowa(czytajRejestr(kopie,{klucz})))},
   'odbuduj-rejestr':{uzycie:'<bazy> <kopie> <świadek|bez-swiadka> [oświadczenie]',fn:(bazy,kopie,swiadek,oswiadczenie)=>napis(odbudujRejestr({katalog:bazy,kopie,klucz,dowod:swiadekZ(swiadek),oswiadczenie}))},
   oczysc:{uzycie:'<kopie>',fn:kopie=>oczyscKopie({cel:kopie,klucz,rejestr:czytajRejestr(kopie,{klucz})})},

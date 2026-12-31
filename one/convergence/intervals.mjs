@@ -342,7 +342,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
         plan:naZegarek.stan(pol?.stan==='czynne'?pol:null),
         dziennik:tu?p.wykonaj(sesja,'porownaj',{}).wersja:null,
         liczby:{wDzienniku:ile(['zapisana','poprawka człowieka','inny start']),inne:ile(['inna']),bezSzczegolow:ile(['bez szczegółów'])},
-        czekaja:nowsze(wiersze.filter(w=>w.stan==='kolizja')).map(w=>({...pokaz(w),kolizje:w.kolizje})),
+        czekaja:nowsze(wiersze.filter(w=>w.stan==='kolizja')).map(w=>({...pokaz(w),kolizje:w.kolizje,podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(w.dane),dostawca:'intervals'},w.kolizje)})),
         uwagi:nowsze(wiersze.filter(w=>['inny start','inny rodzaj','poprawka człowieka'].includes(w.stan)||w.brak!==null&&w.stan!=='inna'))
           .map(w=>({...pokaz(w),uwaga:w.brak!==null?'zniknęła u źródła':w.stan})),
         ostatnie:nowsze(wiersze.filter(w=>['zapisana','inna','bez szczegółów'].includes(w.stan))).map(w=>({...pokaz(w),stan:w.stan}))}
@@ -494,7 +494,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
         }
         case 'rozstrzygnij':{
           const w=db.prepare("SELECT dane FROM intervals_aktywnosci WHERE org=? AND konto=? AND id=? AND stan='kolizja'").get(k.org,k.konto,String(q.id))
-          wymagaj(w&&['osobny','duplikat'].includes(q.wybor)&&Number.isSafeInteger(q.dziennik),409)
+          wymagaj(w&&['osobny','duplikat','nowy'].includes(q.wybor)&&Number.isSafeInteger(q.dziennik),409)
           const r=JSON.parse(w.dane)
           const [wynik]=importy.zrodlo(p,sesja,'intervals',[{...doBramki(r),decyzja:{wybor:q.wybor,dziennik:q.dziennik}}],([x])=>
             sql.zapisz.run(k.org,k.konto,r.id,x.stan,podpis(r),r.dzien,JSON.stringify(r),x.kolizje?JSON.stringify(x.kolizje):null))

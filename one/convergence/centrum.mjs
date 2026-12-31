@@ -2,6 +2,7 @@
 // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
 // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
 import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
+import {pytanieOPomiar} from '/wybor-pomiaru.mjs'
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
 const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
 let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
@@ -935,9 +936,7 @@ const sekcje={
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
       el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
-      const a=el(r,'span','','akcje'),wybierz=wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})
-      przycisk(a,'To ten sam trening',async()=>{await wybierz('duplikat');return 'Został jeden wpis.'})
-      przycisk(a,'To osobny trening',async()=>{await wybierz('osobny');return 'Dodano osobny wpis.'},'drugi')
+      pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})})
     }
     if(z.uwagi.length)el(s,'h3','Zmiany u źródła')
     for(const w of z.uwagi){
@@ -968,9 +967,7 @@ const sekcje={
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
       el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>new Date(k.dzien+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})+' · '+km(k)).join(', ')+'.')
-      const a=el(r,'span','','akcje'),wybierz=wybor=>one('telefonBiegu',{typ:'rozstrzygnij',sesja:w.sesja,wybor,dziennik:z.dziennik})
-      przycisk(a,'To ten sam trening',async()=>{await wybierz('duplikat');return 'Został jeden wpis.'})
-      przycisk(a,'To osobny trening',async()=>{await wybierz('osobny');return 'Dodano osobny wpis.'},'drugi')
+      pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('telefonBiegu',{typ:'rozstrzygnij',sesja:w.sesja,wybor,dziennik:z.dziennik})})
     }
     for(const t of z.telefony){
       const r=el(s,'div','','wiersz')

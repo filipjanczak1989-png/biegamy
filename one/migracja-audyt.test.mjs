@@ -106,6 +106,7 @@ test('plik licznika mówi o nadwyżce, a usuwa ją dopiero po decyzji dyrektora 
 test('trzy kopie jednego biegu: po odpowiedzi zawodnika i decyzji dyrektora licznik schodzi z 12 771 m do 4257 m, a zapisy zostają',{skip:pomin,timeout:120000},async()=>{
   const naLiczniku=()=>Number(s.pg.zapytaj("select public.akcja_km_okna(id,start,(now() at time zone 'Europe/Warsaw')::date) km from public.akcje where slug='dla-fabianka'")[0].km),przed=naLiczniku()
   for(const [i,zr] of ['zegarek','reka','strava'].entries())wpis(990001+i,zr,'2026-12-18T08:00Z')
+  const pierwotne=s.pg.zapytaj(`select external_type from public.training_logs where id in ('${uid(990001)}','${uid(990002)}','${uid(990003)}') order by id`).map(r=>r.external_type)
   const katalog=s.nowy(),paczka=()=>s.eksportuj(T).paczka,zegar=()=>T+MIN
   await wczytaj({paczka:paczka(),katalog,zegar,strava:'prywatnie',wlasciciel:ath('trener')})
   const n=(powtorzenia='zostaw')=>licznik({paczka:paczka(),katalog,zegar,powtorzenia}),{raport}=n()
@@ -119,5 +120,22 @@ test('trzy kopie jednego biegu: po odpowiedzi zawodnika i decyzji dyrektora licz
   assert.deepEqual([n().raport.nadwyzka.potwierdzone,n().raport.nadwyzka.potwierdzoneKm],[2,8.514])
   for(let i=0;i<2;i++){s.pg.zapytaj(n('wylacz').sql);assert.equal(Math.round((naLiczniku()-przed)*1000),4257,'po decyzji jeden bieg, także po powtórzeniu')}
   assert.equal(Number(s.pg.zapytaj(`select count(*) n from public.training_logs where id::text >= '${uid(990001)}' and id::text <= '${uid(990003)}' and distance_km=4.257`)[0].n),3,'trzy zapisy zostają')
+  // MIG-UNDO (Astra I): zawodnik zmienia odpowiedź na trzy osobne biegi, a potem z powrotem na jeden. Akcja idzie za jego dziennikiem w obie strony, co do metra.
+  const typy=()=>s.pg.zapytaj(`select external_type from public.training_logs where id in ('${uid(990001)}','${uid(990002)}','${uid(990003)}') order by id`).map(r=>r.external_type),odpowiedz=async licza=>{
+    const o=otworzOne(katalog,{zegar}),id=o.p.otworz(k,'biegamy','zawodnik'),pytaj=q=>o.historia.polecenie(id,o.p.kontekst(id).rewizja,q),{odpowiedzi:[p],wersja}=await pytaj({typ:'pytania'})
+    await pytaj({typ:'powtorzenia',wersja,odpowiedzi:[{nr:p.nr,licza:licza(p)}]})
+    const metry=o.p.wykonaj(id,'porownaj',{}).wpisy.filter(w=>w.dzien==='2026-12-18'&&w.metry===4257).length*4257
+    o.p.zamknij(id);o.zamknij()
+    return metry
+  }
+  for(const [ile,licza] of [[12771,p=>p.zapisy.map(z=>z.klucz)],[4257,p=>[p.zapisy[0].klucz]],[12771,p=>p.zapisy.map(z=>z.klucz)]]){
+    assert.equal(await odpowiedz(licza),ile,'dziennik One')
+    const r=n('wylacz')
+    if(ile===12771)assert.deepEqual([r.raport.wlaczone,r.raport.nadwyzka.potwierdzone],[2,0])
+    for(let i=0;i<2;i++){s.pg.zapytaj(n('wylacz').sql);assert.equal(Math.round((naLiczniku()-przed)*1000),ile,'licznik akcji po odpowiedzi '+ile)}
+  }
+  assert.deepEqual(typy(),pierwotne,'pierwotny typ każdego zapisu wraca')
+  // Ten sam powrót działa też w pliku bez zgody na wyłączanie: oddaje tylko to, co wcześniej wyłączono.
+  assert.equal(n().raport.wlaczone,0)
   usun()
 })

@@ -459,6 +459,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
                 for(const w of info.kolizje){
                   el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+km(w.metry)+' · '+w.wpis)
                   if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat',w))
+                  if(info.podpowiedz)przycisk(pole,'To ten sam bieg · weź '+km(x.metry)+' z pliku'+(info.podpowiedz.co==='nowy'?' (podpowiadamy)':''),()=>zapisz('nowy',w))
                 }
                 przycisk(pole,'Potwierdzam osobny bieg FIT',()=>zapisz('osobny'))
               }else przycisk(pole,info.stan==='korekta'?'Zatwierdź korektę FIT':'Potwierdzam dodanie FIT do dziennika',()=>zapisz(),'glowny')

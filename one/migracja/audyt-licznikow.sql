@@ -42,7 +42,7 @@ with akcje as (
   from dni group by 1
 )
 select a.slug as akcja, a.zakonczona, round(public.akcja_km_okna(a.id, a.start, a.do_dnia), 2) as licznik_km, round(coalesce(s.razem, 0), 2) as kontrola_km,
-       coalesce(s.pewne, 0) as pewne_powtorzenia, coalesce(s.osoby, 0) as osob, round(coalesce(s.razem - s.bez_pewnych, 0), 2) as nadwyzka_km,
-       coalesce(s.podobne, 0) as do_sprawdzenia, round(coalesce(s.bez_pewnych - s.bez_podobnych, 0), 2) as do_sprawdzenia_km
+       coalesce(s.pewne, 0) as pewne_powtorzenia, coalesce(s.osoby, 0) as osob, round(coalesce(s.razem - s.bez_pewnych, 0), 3) as nadwyzka_km,
+       coalesce(s.podobne, 0) as do_sprawdzenia, round(coalesce(s.bez_pewnych - s.bez_podobnych, 0), 3) as do_sprawdzenia_km
   from akcje a left join sumy s on s.akcja = a.id order by a.start desc, a.slug;
 commit;

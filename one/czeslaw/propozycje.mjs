@@ -41,6 +41,8 @@ export function propozycje(db,{zegar=Date.now}={}){
       dodaj.run(k.org,k.konto,k.rola,id,narzedzie,w.n.typ,JSON.stringify(polecenie),tresc,zegar())
       return {id,opis:tresc}
     },
+    // Co stało się z ostatnią propozycją z ostatniej doby. Pytanie „czy to już zapisane?” ma dostać odpowiedź z zapisu, a nie z rozmowy.
+    ostatnia:k=>db.prepare("SELECT opis,stan FROM czeslaw_propozycje WHERE org=? AND konto=? AND rola=? AND stan<>'czeka' AND rozstrzygnieto>? ORDER BY rozstrzygnieto DESC,id LIMIT 1").get(k.org,k.konto,k.rola,swieze())??null,
     lista:k=>czekajace.all(k.org,k.konto,k.rola,swieze()).map(({cel,...p})=>({...p,...(cel?{cel}:{}),wygasa:p.utworzono+WAZNOSC})),
     // wykonaj: polecenie serwera wołane sesją człowieka. Stan zmienia się przed wykonaniem, w jednym zapisie, więc dwa równoczesne
     // zatwierdzenia nie wykonają polecenia dwa razy.

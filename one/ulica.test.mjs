@@ -165,3 +165,18 @@ test('zamknięta ulica nie przyjmuje zapisów, a licznik nie rekonstruuje wyniku
   const w=await widok('ania')
   assert.deepEqual([w.ulica.stan,w.ulica.metry,w.udzial.otwarta],['archiwum',null,false])
 })
+
+test('w jednym czasie liczy się jeden bieg: trzy zapisy po 10 km dają 10 km, dwa czekają na organizatora, a drugi trening tego dnia liczy się osobno',async t=>{
+  const {x,s,widok,udzial}=await miasto(t),sesja=await x.wejdz('ola')
+  assert.equal((await udzial('ola','dolacz',true)).s,200)
+  assert.equal((await widok('ola')).wklad.czeka,undefined)
+  const dodaj=async(godz,metry,osobny)=>s.ok('zapiszReczny',{utc:utc('2026-12-22T'+godz+'Z'),metry,czas:3000,wersja:(await s.ok('porownaj',{},sesja)).wersja,potwierdzam:true,...(osobny?{osobny:true}:{})},sesja)
+  await dodaj('07:00:00',10000);await dodaj('07:00:30',10010,true);await dodaj('07:01:00',10020,true)
+  let w=(await widok('ola')).wklad
+  assert.deepEqual([w.metry,w.czeka],[3000+10010,20020],'środkowy z trzech, dwa czekają')
+  await dodaj('17:00:00',8000)
+  w=(await widok('ola')).wklad
+  assert.deepEqual([w.metry,w.czeka],[3000+10010+8000,20020])
+  // Dziennik osoby zostaje pełny: to jej decyzja, że wpisy są osobne.
+  assert.equal((await s.ok('porownaj',{},sesja)).wpisy.length,5)
+})

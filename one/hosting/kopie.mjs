@@ -3,7 +3,9 @@ import {closeSync,copyFileSync,existsSync,fsyncSync,mkdirSync,openSync,readFileS
 import {basename,dirname,join,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
-import {ZDROWIE,blad,dziennik,wpisCofniecia,wymagaj} from '../genesis/zdarzenia.mjs'
+import {ochronaDoBazy,ochronaPoKopii,plikiOchrony} from '../zapas-ochrony.mjs'
+import {jestSwiadek,plikDecyzji,zapomnijSwiadka} from '../swiadek.mjs'
+import {ZDROWIE,COFNIETE_ZGODY,OBOWIAZUJACE_ZGODY,blad,dziennik,wpisCofniecia,wpisZgody,wymagaj} from '../genesis/zdarzenia.mjs'
 import {pozostalosci,sladyZdrowia,wyczyscPliki,wyczyscZdrowie} from '../convergence/dane-osobowe.mjs'
 import {WERSJA_MAPY} from '../convergence/mapa-danych.mjs'
 import {dopisz,dzien,glowa,napis,nowszy,obejmuje,odcisk,podpisz,podstawa,poprawnaGlowa,poprawnyRejestr,pusty,rejestrZ,skroc,zgodnyPodpis} from './usuniecia.mjs'
@@ -21,6 +23,8 @@ const MANIFEST='manifest.json',REJESTR='usuniecia.json',KWARANTANNA='kwarantanna
 // Tyle dni żyje wpis w rejestrze usunięć. Kopii starszej niż początek rejestru nie wolno już odtworzyć.
 export const RETENCJA_REJESTRU=90
 const NAZWA=/^kopia-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(\d{3})Z-[0-9a-f]{4}$/
+// Świadek decyzji i zapas ochrony (swiadek.mjs) leżą obok kopii i rejestru usunięć: poza katalogiem danych i w tym, co trafia do drugiej lokalizacji.
+export const swiadekPrzyKopiach=kopie=>join(kopie,'ochrona')
 export const plikiW=katalog=>Object.fromEntries(BAZY.map(n=>[n,join(katalog,n+'.sqlite')]))
 const skrotPliku=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
 // Na Windows odbywają się wyłącznie próby (gospodarz.mjs). Tam wymuszenie zapisu wymaga uchwytu z prawem zapisu, a katalogu nie da się wymusić wcale.
@@ -113,11 +117,14 @@ function zBlokada(cel,fn){
   const p=join(cel,'.rejestr-w-uzyciu')
   for(let i=0;;i++)try{mkdirSync(p,{mode:0o700});break}
   catch(e){
+    // Windows przez chwilę po zdjęciu cudzej blokady odpowiada EPERM zamiast EEXIST. To też znaczy „zajęte”. Trwały brak uprawnień kończy się po pięciu sekundach.
+    const chwila=()=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)
+    if(WINDOWS&&['EPERM','EACCES'].includes(e.code)&&i<500){chwila();continue}
     if(e.code!=='EEXIST')throw e
     // Blokada po procesie, który padł w trakcie zapisu.
     try{if(Date.now()-statSync(p).mtimeMs>30000){rmdirSync(p);continue}}catch{continue}
     wymagaj(i<500,503,'Rejestr usunięć jest zajęty')
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,10)
+    chwila()
   }
   try{return fn()}finally{rmdirSync(p)}
 }
@@ -159,7 +166,8 @@ export const zapisanoRejestr=cel=>JSON.parse(readFileSync(join(cel,REJESTR),'utf
 // Usunięcia zapisane w samej bazie Genesis, także w wersji, której ten kod nie umie otworzyć: konta i cofnięte zgody na dane o zdrowiu.
 export const usunieciaZBazy=plik=>odczyt(plik,db=>[
   ...(jestTabela(db,'g_usuniecia')?db.prepare('SELECT konto,czas FROM g_usuniecia ORDER BY czas,konto').all().map(u=>({...u})):[]),
-  ...(jestTabela(db,'g_zdrowie_cofniecia')?db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas})):[])])
+  ...(jestTabela(db,'g_zdrowie_cofniecia')?db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas})):[]),
+  ...(jestTabela(db,'g_zgody')&&jestTabela(db,'g_usuniecia')?db.prepare(COFNIETE_ZGODY).all().map(c=>({konto:wpisZgody(c),czas:c.czas})):[])])
 const jestTabela=(db,t)=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t)
 
 // Konta z tej bazy, które rejestr każe usunąć, a baza jeszcze o tym nie wie albo nie dokończyła czyszczenia.
@@ -186,6 +194,9 @@ function cofnieteZgody(pliki,usuniete,{kopia=false,naStart=false}={}){
   })
   return lista.filter(c=>c.zapisz||sladyZdrowia(pliki,c.konto,c.kategoria).length)
 }
+// Zgody dla trenera, które ta baza uważa za obowiązujące, a rejestr mówi, że osoba je cofnęła (KOP-01). Zachowanych kopii nie przerabiamy: zgoda to nie są
+// dane o zdrowiu, a cofnięcie i tak zadziała, zanim ktokolwiek otworzy odtworzoną bazę.
+const zgodyDoCofniecia=(pliki,usuniete,{kopia=false}={})=>kopia?[]:odczyt(pliki.genesis,db=>jestTabela(db,'g_zgody')?db.prepare(OBOWIAZUJACE_ZGODY).all().filter(z=>usuniete(wpisZgody(z))).map(z=>({...z})):[])
 const zRejestru=(r,klucz)=>{const znane=new Set(r.map(u=>u.odcisk));return id=>znane.has(odcisk(id,klucz))}
 const budowa=db=>({wersja:db.prepare('PRAGMA user_version').get().user_version,obiekty:db.prepare("SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all().map(o=>({...o}))})
 // Kopia ma zostać kopią swojego wydania. Nowszy kod przy otwarciu podnosi bazę Genesis, a starszy już by jej nie otworzył, więc
@@ -202,6 +213,17 @@ function oddajBudowe(plik,przed){
     db.exec('PRAGMA user_version='+przed.wersja)
     db.exec(taka()?'COMMIT':'ROLLBACK')
   }finally{db.close()}
+}
+// Numer bazy, ten sam, pod którym zna ją świadek. null: to jeszcze nie jest baza Genesis.
+const numerBazy=plik=>existsSync(plik)?odczyt(plik,db=>jestTabela(db,'g_zdarzenia')?db.prepare('SELECT skrot FROM g_zdarzenia WHERE nr=1').get()?.skrot.slice(0,32)??null:null):null
+// Późniejsze decyzje osób wracają do starszej bazy, zanim rejestr usunięć dopisze do niej cokolwiek nowego. Odwrotna kolejność rozdzieliłaby dzienniki.
+function odSwiadka(pliki,swiadek,zegar){
+  const id=swiadek&&numerBazy(pliki.genesis)
+  if(!id||!jestSwiadek(swiadek,id))return 0
+  const przed=odczyt(pliki.genesis,budowa),g=genesis(pliki.genesis,{zegar,swiadek}),ile=g.swiadek.przywrocone
+  g.zamknij()
+  oddajBudowe(pliki.genesis,przed)
+  return ile
 }
 // Ponawia usunięcia na bazach, które ich nie znają (kopia sprzed usunięcia), i kończy czyszczenie przerwane w chwili kopii.
 function usunPonownie(pliki,usuniete,zegar,o={}){
@@ -230,6 +252,8 @@ function usunPonownie(pliki,usuniete,zegar,o={}){
       g.odnotujWyczyszczenieZdrowia(SYSTEM,{...c,mapa:WERSJA_MAPY})
       ile++
     }
+    // Dopiero teraz: usunięcie konta kończy jego współpracę, a z nią zgody.
+    for(const z of zgodyDoCofniecia(pliki,usuniete,o)){g.cofnijZgodePoKopii(SYSTEM,z);ile++}
     const stan=g.sprawdz()
     wymagaj(stan.ok,500,'Po ponowieniu usunięć dziennik Genesis jest niespójny')
   }finally{g.zamknij()}
@@ -243,7 +267,7 @@ function usunPonownie(pliki,usuniete,zegar,o={}){
 }
 
 const KOPIA={kopia:true}
-const zaleglosci=(pliki,usuniete,o)=>duchy(pliki.genesis,usuniete).length>0||cofnieteZgody(pliki,usuniete,o).length>0
+const zaleglosci=(pliki,usuniete,o)=>duchy(pliki.genesis,usuniete).length>0||cofnieteZgody(pliki,usuniete,o).length>0||zgodyDoCofniecia(pliki,usuniete,o).length>0
 
 // Usunięte konta i dane bez zgody znikają z zachowanych kopii. Każda kopia jest przebudowywana obok i podmieniana gotowa.
 // Kopia, której nie da się sprawdzić, nie jest po cichu pomijana. konta: numery z bazy, rejestr: odczytany czytajRejestr().
@@ -295,10 +319,11 @@ const odlozone=cel=>existsSync(cel)?readdirSync(cel).filter(n=>n.startsWith('odl
 //   rejestr      z czytajRejestr() albo lista z bazy. Nie wierzymy mu na słowo: dołączamy rejestr leżący obok kopii i usunięcia z baz,
 //                z których kopia powstała, jeżeli jeszcze istnieją. Pominięty albo nieaktualny argument nikogo więc nie wskrzesi.
 //   dowod        głowa rejestru od niezależnego świadka. Rejestr musi zawierać wszystko, co świadek widział.
+//   swiadek      katalog świadka decyzji tego serwera. Bez niego kopia nie zna zgód i współprac z czasu po jej wykonaniu, poza cofniętymi zgodami z rejestru.
 //   kwarantanna  true: brak dowodu nie jest odmową, ale bazy trafiają do podkatalogu, którego żaden serwer nie otwiera.
 // Dowodem aktualności jest świadek albo pierwotne bazy, które poszły dalej niż kopia. Bez jednego i drugiego: odmowa, zanim cokolwiek
 // zostanie wgrane.
-export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Date.now,klucz=null,przedUsunieciem=null}){
+export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Date.now,klucz=null,przedUsunieciem=null,swiadek=null}){
   const w=sprawdzKopie(kopia,{klucz})
   wymagaj(w.ok,409,'Nie odtwarzam: '+w.powod)
   const {aktualny,pierwotne}=znajdzRejestr({kopia,rejestr,klucz,manifest:w.manifest})
@@ -318,10 +343,11 @@ export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Da
   }
   try{
     // Praca zawsze zaczyna się w kwarantannie. Pod właściwe nazwy trafiają dopiero bazy, w których ponowiono i sprawdzono usunięcia.
-    opiszKwarantanne(cel,{od:zegar(),powod:pewny?'odtwarzanie w toku':'nie da się potwierdzić, że rejestr usunięć jest aktualny',kopia:basename(kopia),rejestr:napis(glowa(aktualny))})
+    opiszKwarantanne(cel,{od:zegar(),powod:pewny?'odtwarzanie w toku':'nie da się potwierdzić, że rejestr usunięć jest aktualny',kopia:basename(kopia),rejestr:napis(glowa(aktualny)),czasKopii:w.manifest.czas,...(pierwotne?{pierwotne:dirname(w.manifest.zrodlo)}:{})})
     for(const n of BAZY)copyFileSync(join(kopia,n+'.sqlite'),plikiW(obok)[n])
+    odSwiadka(plikiW(obok),swiadek,zegar)
     const ponowione=usunPonownie(plikiW(obok),zRejestru(aktualny,klucz),zegar,{przedUsunieciem})
-    if(pewny)przenies(cel)
+    if(pewny)przenies(cel,swiadek)
     return {czas:w.manifest.czas,commit:w.manifest.commit,ponowioneUsuniecia:ponowione,kwarantanna:!pewny}
   }catch(e){
     rmSync(obok,{recursive:true,force:true})
@@ -365,9 +391,15 @@ export function wKwarantannie(katalog){
 }
 const opiszKwarantanne=(katalog,opis)=>zapiszAtomowo(join(katalog,KWARANTANNA,OPIS),JSON.stringify(opis))
 // Sprawdzone bazy wychodzą z kwarantanny. Gdy serwer padnie w połowie, etap w opisie pozwala dokończyć przeniesienie.
-function przenies(katalog){
+function przenies(katalog,swiadek=null){
   const k=join(katalog,KWARANTANNA)
-  opiszKwarantanne(katalog,{...wKwarantannie(katalog),etap:'przenoszenie'})
+  const opis=wKwarantannie(katalog)
+  opiszKwarantanne(katalog,{...opis,etap:'przenoszenie'})
+  // Alarmów późniejszych niż kopia w niej nie ma. Ochrona, która leży obok pierwotnych baz, przechodzi razem z osobami, a bez niej każdy potwierdza raz (KOP-01).
+  // Świadek, który był przy tym cały czas, wie o alarmach wszystko i nie ma o co pytać.
+  const id=swiadek&&numerBazy(plikiW(existsSync(plikiW(k).genesis)?k:katalog).genesis)
+  if(id&&existsSync(plikiOchrony('',{katalog:swiadek,id}).baza))ochronaDoBazy(plikiW(existsSync(plikiW(k).klub)?k:katalog).klub,{katalog:swiadek,id})
+  else ochronaPoKopii(plikiW(katalog).klub,{od:opis?.czasKopii??0,poprzednia:opis?.pierwotne?plikiW(opis.pierwotne).klub:null})
   for(const [n,p] of Object.entries(plikiW(k)))if(existsSync(p))renameSync(p,plikiW(katalog)[n])
   naDysk(katalog)
   rmSync(k,{recursive:true})
@@ -377,19 +409,21 @@ const zdanie=t=>typeof t==='string'&&t.trim().length>=20
 const oswiadcz=(kopie,wpis)=>writeFileSync(join(kopie,OSWIADCZENIA),JSON.stringify(wpis)+'\n',{flag:'a',mode:0o600})
 // Koniec kwarantanny: świadek potwierdza rejestr albo człowiek bierze decyzję na siebie. Oświadczenie zostaje obok kopii.
 export function zwolnij({katalog,kopie,klucz=null,rejestr=czytajRejestr(kopie,{klucz}),dowod=null,oswiadczenie=null,zegar=Date.now,przedUsunieciem=null}){
-  const k=wKwarantannie(katalog)
+  const k=wKwarantannie(katalog),swiadek=swiadekPrzyKopiach(kopie)
   wymagaj(k,409,'Te bazy nie są w kwarantannie')
   if(dowod)sprawdzDowod(rejestr,dowod)
   else wymagaj(zdanie(oswiadczenie),409,'Podaj świadka albo oświadczenie: skąd wiadomo, że nikt więcej nie usunął konta')
+  odSwiadka(plikiW(join(katalog,KWARANTANNA)),swiadek,zegar)
   const ponowione=usunPonownie(plikiW(join(katalog,KWARANTANNA)),zRejestru(rejestr,klucz),zegar,{przedUsunieciem})
   if(!dowod)oswiadcz(kopie,{czas:zegar(),kwarantanna:k,rejestr:napis(glowa(rejestr)),oswiadczenie:oswiadczenie.trim()})
-  przenies(katalog)
+  przenies(katalog,swiadek)
   return {ponowioneUsuniecia:ponowione,podstawa:dowod?'świadek':'oświadczenie'}
 }
 // Przed otwarciem baz. Kwarantanna i brak rejestru zatrzymują start. Usunięcia, których bazy nie znają, są ponawiane, zanim ktokolwiek
 // wejdzie. Dotyczy też baz wgranych ręcznie, z pominięciem odtworz().
 export function przedStartem({katalog,kopie,klucz=null,zegar=Date.now,przedUsunieciem=null}){
-  if(wKwarantannie(katalog)?.etap==='przenoszenie')przenies(katalog)
+  const swiadek=swiadekPrzyKopiach(kopie)
+  if(wKwarantannie(katalog)?.etap==='przenoszenie')przenies(katalog,swiadek)
   const k=wKwarantannie(katalog),pliki=plikiW(katalog)
   wymagaj(!k,503,'Bazy są w kwarantannie: '+k?.powod)
   let konta=0
@@ -402,7 +436,11 @@ export function przedStartem({katalog,kopie,klucz=null,zegar=Date.now,przedUsuni
   wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok nie ma rejestru usunięć. Nie wiadomo, czy ktoś z nich nie usunął konta.')
   if(!jestRejestr(kopie))zapiszRejestr(kopie,[],{zegar,klucz})
   const usuniete=zRejestru(czytajRejestr(kopie,{klucz}),klucz)
-  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true,przedUsunieciem}):0
+  if(konta)odSwiadka(pliki,swiadek,zegar)
+  if(!konta||!zaleglosci(pliki,usuniete,{naStart:true}))return 0
+  // Baza nie wie o czymś, co rejestr pamięta, więc ktoś wgrał starszą. Ochrona leżąca obok zostaje, a gdy jej nie ma, alarmy z tego czasu są nieznane.
+  if(!existsSync(plikiOchrony(pliki.klub).baza)&&!existsSync(plikiOchrony('',{katalog:swiadek,id:numerBazy(pliki.genesis)}).baza))ochronaPoKopii(pliki.klub,{od:zegar()-30*86400000,zegar})
+  return usunPonownie(pliki,usuniete,zegar,{naStart:true,przedUsunieciem})
 }
 // Rejestr w pierwszej postaci: lista {konto,czas} bez podpisu, sprzed tej poprawki. Przyjmujemy go tylko z własnego katalogu kopii.
 function przepiszStary(kopie,{klucz,zegar}){
@@ -413,6 +451,19 @@ function przepiszStary(kopie,{klucz,zegar}){
   if(!Array.isArray(r)||!r.every(u=>typeof u?.konto==='string'&&Number.isSafeInteger(u.czas)))return
   renameSync(p,join(kopie,'zastapiony-'+zegar()+'-'+REJESTR))
   zapiszRejestr(kopie,r,{zegar,klucz})
+}
+// Świadek decyzji zaginął albo poszedł inną drogą niż bazy, więc serwer nie wstaje. Człowiek mówi, skąd wie, że to są bieżące bazy, i bierze to na siebie.
+// Dawny świadek zostaje pod inną nazwą. Alarmów to nie dotyczy: jeżeli zapas ochrony zginął razem ze świadkiem, każda osoba potwierdza raz, że nic się nie działo.
+export function uzgodnij({katalog,kopie,oswiadczenie,zegar=Date.now}){
+  const pliki=plikiW(katalog),swiadek=swiadekPrzyKopiach(kopie),id=numerBazy(pliki.genesis)
+  wymagaj(id&&!wKwarantannie(katalog),409,'Nie ma tu baz, które można uzgodnić')
+  wymagaj(zdanie(oswiadczenie),409,'Podaj oświadczenie: skąd wiadomo, że te bazy są bieżące i nikt później nie cofnął zgody ani nie zmienił trenera')
+  const p=plikDecyzji(swiadek,id),odlozony=existsSync(p)?'odlozony-'+zegar()+'-'+basename(p):null
+  if(odlozony)renameSync(p,join(swiadek,odlozony))
+  const ochrona=existsSync(plikiOchrony('',{katalog:swiadek,id}).baza)?'zachowana':ochronaPoKopii(pliki.klub,{od:zegar()-30*86400000,zegar})
+  zapomnijSwiadka(pliki.genesis)
+  oswiadcz(kopie,{czas:zegar(),swiadekDecyzji:odlozony??'zaginął',oswiadczenie:oswiadczenie.trim()})
+  return {odlozony,ochrona}
 }
 // Rejestr zaginął albo jest uszkodzony, a serwer ma żywe bazy: odbudowa z baz. Uszkodzony plik zostaje pod inną nazwą.
 export function odbudujRejestr({katalog,kopie,klucz=null,dowod=null,oswiadczenie=null,zegar=Date.now}){

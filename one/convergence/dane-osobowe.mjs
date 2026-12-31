@@ -1,3 +1,5 @@
+import {usunZOchrony} from '../zapas-ochrony.mjs'
+import {usunZPlanow} from '../swiadek-planow.mjs'
 import {randomUUID} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from '../genesis/genesis.mjs'
@@ -60,7 +62,8 @@ export function pozostalosci(pliki,konto){
   return [...new Set(wynik)]
 }
 
-export function wyczyscPliki(pliki,konto){
+// swiadek: gdzie leży zapas ochrony pracującego serwera (genesis().swiadek). Kopie i bazy odtworzone go nie mają.
+export function wyczyscPliki(pliki,konto,swiadek=null){
   wymagaj(idKonta(konto))
   const lista=numery(pliki,konto),parametry={k:konto,numery:JSON.stringify(lista)}
   const znaki=new Map(),znak=org=>{if(!znaki.has(org))znaki.set(org,'byly-'+randomUUID());return znaki.get(org)}
@@ -89,6 +92,8 @@ export function wyczyscPliki(pliki,konto){
       db.exec('VACUUM')
     }finally{db.close()}
   }
+  wymagaj(usunZPlanow(swiadek,konto),503,'Nie da się usunąć planu od świadka')
+  wymagaj(usunZOchrony(pliki.klub,konto,swiadek),503,'Nie da się usunąć zapisu ochrony')
   const slady=pozostalosci(pliki,konto)
   wymagaj(!slady.length,500,'Numer konta nadal występuje: '+slady.join(', '))
   return {wiersze}
@@ -175,6 +180,7 @@ const PONOWIENIE=600000
 export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarejestruj=()=>{},poUsunieciu=()=>{},zglos=console.error}){
   wymagaj(PLIKI.every(p=>typeof pliki?.[p]==='string'),503)
   const nieudane=new Map()
+  let wRejestrze=0
   // odejscie: to, co serwer musi zachować z danych osoby, zanim znikną (wkład w ulicę Miasta Dobra).
   function wyczysc(konto,zapomnij,odejscie){
     zapomnij(konto)
@@ -182,7 +188,7 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     try{zarejestruj(konto)}catch(e){blad=e}
     odejscie(konto)
     przedUsunieciem(konto)
-    const wynik=wyczyscPliki(pliki,konto)
+    const wynik=wyczyscPliki(pliki,konto,g.swiadek)
     // Dane już zniknęły, ale bez wpisu w rejestrze usunięcie nie jest skończone. Zostaje na liście i będzie ponowione.
     if(blad)throw blad
     g.odnotujWyczyszczenie(SYSTEM,{konto,mapa:WERSJA_MAPY})
@@ -193,6 +199,7 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     let blad=null
     try{zarejestruj(wpisCofniecia({konto,kategoria,nr}))}catch(e){blad=e}
     wyczyscZdrowie(pliki,konto,kategoria)
+    if(kategoria==='bol')wymagaj(usunZPlanow(g.swiadek,konto,{tylkoBol:true}),503,'Nie da się usunąć śladu zgłoszenia od świadka')
     if(blad)throw blad
     g.odnotujWyczyszczenieZdrowia(SYSTEM,{konto,kategoria,nr,mapa:WERSJA_MAPY})
     poUsunieciu(konto,kategoria)
@@ -211,6 +218,9 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     // innych, zostaje na liście zaległych, którą widzi nadzór, i jest ponawiane najwyżej co dziesięć minut.
     dokoncz(zapomnij,odejscie=()=>{}){
       let gotowe=0
+      // Cofnięta zgoda dla trenera działa od razu, a rejestr poza bazami pilnuje, żeby nie wróciła ze starszą kopią (KOP-01).
+      const cofniete=g.ileCofnietychZgod()
+      if(cofniete!==wRejestrze&&!(zegar()-(nieudane.get('zgody')??-Infinity)<1000))try{zarejestruj();wRejestrze=cofniete;nieudane.delete('zgody')}catch(e){nieudane.set('zgody',zegar());zglos('Rejestr cofniętych zgód wstrzymany: '+e.message)}
       const zadania=[...g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).map(konto=>[konto,()=>wyczysc(konto,zapomnij,odejscie)]),...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])]
       for(const [co,zrob] of zadania){
         if(zegar()-(nieudane.get(co)??-Infinity)<PONOWIENIE)continue
@@ -229,7 +239,7 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     gotoweZdrowie:(konto,kategoria)=>!cofniecia().some(c=>c.konto===konto&&c.kategoria===kategoria),
     // Dane zapisane, zanim ktokolwiek zapytał o zgodę. Osoba ma się o nich dowiedzieć i zdecydować.
     saDaneOZdrowiu:(konto,kategoria)=>sladyZdrowia(pliki,konto,kategoria).length>0,
-    zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length+cofniecia().length,
+    zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length+cofniecia().length+(g.ileCofnietychZgod()===wRejestrze?0:1),
     // Czego mapa nie zna w bazach, które właśnie otworzyło to wydanie. Przy takiej bazie pobranie i usunięcie danych odpowiedzą odmową.
     nieznane:()=>PLIKI.flatMap(n=>{const db=otworz(pliki[n]);try{return rozbieznosci(db,n)}finally{db.close()}})
   }

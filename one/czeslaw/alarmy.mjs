@@ -2,6 +2,7 @@
 // Powód: „Ściska mnie w klatce” i „Nie mogę nabrać powietrza” dostawały dzisiejszy plan biegu (przegląd PA3-10, 28.12.2026).
 // Wejście: zdanie po plaski(), czyli małe litery bez polskich znaków. Trzy stopnie: '112', 'przerwij', 'bol'. null: nic nie słychać.
 // Reguły nie poznają każdego zdania. Dlatego silnik ma drugą linię: zdanie o ciele, którego nie rozumie (oCiele), i ostrożność w następnej wiadomości.
+import {dodatkowy,popraw,zwykle} from './rozpoznanie.mjs'
 import {opisObjawu,sklej} from './opisy.mjs'
 const albo=(...l)=>new RegExp('(?:'+l.join('|')+')')
 const KLATKA='(?:klat(?:ce|ka|ke|ki|kach|a|e)|klacie|mostk(?:u|iem|a|owi)|mostek|piersi(?:ach|ami)?|serc[aeu]?|sercem|srodku klatki)'
@@ -50,6 +51,7 @@ const OSOBA=/\b(?:mi|mnie|mna|sobie|wlasn\w+|mam|czuje|moj|moja|moje|mojej|mojeg
 const NAZWY='(?:krwawienia|krwawien|plamienia|plamien|krwi|skurczow|goraczki|temperatury|kaszlu|kataru|przeziebienia|infekcji|grypy|covidu?|wymiotow|kontuzji|urazu|urazow|bolu|bole|ucisku|scisku|dusznosci|klucia|pieczenia|zawrotow|nudnosci|mroczkow|kolatania|objawow|drgawek|problemow z oddychaniem|problemow z oddechem)'
 const ZAPRZECZENIE=new RegExp('\\b(?:nie (?:mam|czuje|mialem|mialam|odczuwam|ma)|bez|zero|brak)(?: juz| teraz| zadn\\w+| wiecej| tego)* '+NAZWY+'(?: (?:w klatce(?: piersiowej)?|za mostkiem|w piersiach|glowy|serca|w \\w+))?(?:(?: ani| i| czy|,)+ (?:zadn\\w+ )?'+NAZWY+'(?: (?:w klatce(?: piersiowej)?|glowy|serca))?)*'
   +'|\\b(?:nic |juz |wcale )*(?:mnie |mi )?nie (?:boli|bola|uciska|sciska|piecze|kluje|dusi|gniecie|kolacze)(?: juz)?(?: mnie| mi)?(?: (?:w klatce(?: piersiowej)?|za mostkiem|serce|w piersiach))?'
+  +'|\\b(?:zadn\\w+|zero|ani) (?:sladu )?(?:bol\\w*|kontuzj\\w*|goraczk\\w*)|\\bnikt\\b[^.!?;]{0,30}\\bnie (?:choruje|kaszle|goraczkuje|kicha)'
   +'|\\bnie (?:juz |teraz )?(?:krwawi\\w*|plami\\w*|kaszle|kaszl[ea]m|kicham|wymiotuje|goraczkuje)\\b'
   +'|\\bnie (?:jestem|jest|czuje sie|bylam|bylem) (?:juz |wcale |teraz |zadn\\w+ )?(?:chor[aye]\\w*|przeziebion\\w*|kontuzjowan\\w*|w (?:\\w+ )?ciazy|ciezarn\\w*)\\b','g')
 export const bezZaprzeczen=t=>t.replace(ZAPRZECZENIE,' ')
@@ -110,7 +112,7 @@ const razem=t=>polozniczy(t)?'ciaza':ZATRUCIE.test(t)?'zatrucie':KRWOTOK.test(t)
 // sama: czy w pytaniu o słowo pada nazwa objawu. Wtedy odpowiedź mówi, co to słowo uruchamia.
 export const oSlowie=plaskie=>/\b(?:haslo|hasla|slownik\w*|definicj\w*|co (?:to )?(?:znaczy|oznacza))\b/.test(plaskie)&&!/\b(?:mnie|mi|mam|czuje|moj\w*|jestem|boli)\b/.test(plaskie)
 // Przenośnie: boli cena, porażka albo motyle w brzuchu.
-const PRZENOSNIA=/\bbol\w* (?:mnie |mi )?(?:\w+ )?(?:cen[ay]|portfel|rachunek|kieszen|porazk\w*|przegran\w*|strat\w*|ze )[^.!?;]{0,30}|\bbol\w* glowy (?:z|przez) (?:tym|ten|ta|planem|planowaniem)\b[^.!?;]{0,20}|\bmotyl\w* w brzuchu\b|\bmotyl\w* mam w brzuchu\b/g
+const PRZENOSNIA=/\bbol\w* (?:mnie |mi )?(?:\w+ )?(?:cen[ay]|portfel|rachunek|kieszen|porazk\w*|przegran\w*|strat\w*|ze )[^.!?;]{0,30}|\bbol\w* glowy (?:z|przez) (?:tym|ten|ta|planem|planowaniem)\b[^.!?;]{0,20}|\bmotyl\w* w brzuchu\b|\bmotyl\w* mam w brzuchu\b|\bprzyprawia\w* (?:mnie |mi )?o bol\w* glowy|\bumieram z(?:e)? (?:ciekawosci|nudow|smiechu|glodu|niecierpliwosci)|\b(?:kredyt|rata|raty|dlug\w*|robota|praca|szef\w*|terminy|korpo) (?:mnie |mi )?(?:dus[zi]\w*|przygniata\w*|przytlacza\w*)|\bgoraczk\w* (?:przedstartow|zakupow|zlota|sobotniej)\w*/g
 export const bezPrzenosni=t=>t.replace(PRZENOSNIA,' ')
 // Sama nazwa miejsca bez odczucia: „coś mi jest w klatce piersiowej”. Ćwiczenia na klatkę piersiową to siłownia.
 const PIERSIOWA=/\bklat\w* piersiow\w*/,SILOWNIA=/\b(?:cwicz|wzmoc|wzmac|rozciag|miesni|obwod|trening|pompk|wycisk|masaz)\w*/
@@ -132,7 +134,14 @@ function poprawSlowo(w){
   return w
 }
 // Poprawka literówek tylko podnosi ocenę do 112. Zdanie, które i bez niej jest alarmem („łapię powietrze jak ryba”), nigdy go przez nią nie traci.
+// Rozpoznanie dodatkowe może tylko podnieść: gdy reguły powyżej dały już 112, nie jest pytane.
 export function alarm(zdanie){
+  const w=alarmZRegul(zdanie)
+  if(w?.stopien==='112')return w
+  const p=popraw(zdanie)
+  return dodatkowy(zdanie)==='112'||p!==zdanie&&alarmZRegul(p)?.stopien==='112'?{stopien:'112'}:w
+}
+function alarmZRegul(zdanie){
   const w=zNazw(sklej(zdanie))
   if(w?.stopien==='112')return w
   const t=pisownia(zdanie),o=oSlowie(t)?null:opisObjawu(bezPrzenosni(bezZaprzeczen(t)))
@@ -159,6 +168,8 @@ function ocen(zdanie){
 const NIE_STAN=/\b(?:gor|dol)\w* ciala\b|\bmas\w* ciala\b/
 const STAN=/\b(?:zle|fatalnie|okropnie|strasznie|dziwnie|nieswojo|kiepsko|marnie|niewyrazn\w*|slabo)\b|\b(?:telepie|trzes\w+|trzasc|drza|drzy|dreszcz\w*|bierze mnie|mnie bierze|padne|padam|odlece|odlatuj\w*|odplywa\w*)\b|\bnie tak\b|\b(?:cos|co) (?:sie )?(?:ze mna|mi|we mnie)\b|\bdziej\w*\b[^.!?;]{0,12}\b(?:ze mna|mi)\b|\b(?:cial\w*|organizm\w*|czuci\w*|uczuci\w*)\b/
 export function oCiele(plaskie){
+  if(dodatkowy(plaskie)==='cialo')return true
+  if(zwykle(plaskie))return false
   if(oSlowie(plaskie))return false
   const t=bezPrzenosni(bezZaprzeczen(plaskie)).replace(NIE_CIALO,' ')
   return !SPRZET.test(t)&&!NIE_STAN.test(t)&&!/\bszczesci\w*|\bnog\w* jak z waty|\bpadam z nog|\bnie czuje nog\b|\bstrzelil\w* do glowy|\bradosc\w*|\brekord\w*|\bnogi mnie niosl\w*|\bmalym palcu\b/.test(t)&&(STAN.test(t)||new RegExp('\\b'+CZESCI).test(t))&&(OSOBA.test(t)||/\b(?:sie|jestem|w srodku)\b/.test(t))

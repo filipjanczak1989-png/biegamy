@@ -18,7 +18,7 @@ export const poniedzialek=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%
 const suma=(l,f)=>l.reduce((n,x)=>n+(f(x)??0),0)
 export const skrot=w=>({dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,grupa:w.grupa,rodzaj:w.rodzaj??null,metry:w.metry??null,czas:w.czas})
 
-export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[],wstrzymany=()=>false,bol=null}){
+export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[],wstrzymany=()=>false,planNiepewny=()=>false,bol=null}){
   db.exec(`CREATE TABLE IF NOT EXISTS wykonania_planu(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,jednostka INTEGER NOT NULL,plan INTEGER NOT NULL,nr INTEGER NOT NULL,
     stan TEXT NOT NULL CHECK(stan IN ('wykonany','niewykonany','cofnij')),dostawca TEXT,wpis TEXT,odbiorca TEXT,zapisano INTEGER NOT NULL,
@@ -87,7 +87,7 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[],wstrzymany=()=>f
     if(stoi)for(const j of jednostki)if(j.stan==='zaplanowany'&&j.data>=dzis())j.wstrzymany=true
     const boli=bol?.(p,s,z.konto)
     const sprzeczne=sprzeczneDni(jednostki.filter(j=>j.data>=dzis())),przerwa=z.trener?[]:terminy.sprzedPrzerwy(p,s).filter(j=>wTygodniu(j.data)&&j.data>=dzis())
-    return {...(sprzeczne.length?{sprzeczne}:{}),...(przerwa.length?{sprzedPrzerwy:przerwa.map(({data,typ,metry,minuty,odcinki,opis})=>({data,typ,metry,minuty,odcinki,opis}))}:{}),...(stoi?{wstrzymane:true}:{}),...(z.trener?boli?{bolTrwa:boli}:{}:boli?.length?{bolTrwa:boli}:{}),od,do:koniec,dzis:dzis(),trener:!!z.relacja,sam:z.relacja===z.konto,typy:RODZAJE_BIEGU,wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},jednostki,
+    return {...(sprzeczne.length?{sprzeczne}:{}),...(przerwa.length?{sprzedPrzerwy:przerwa.map(({data,typ,metry,minuty,odcinki,opis})=>({data,typ,metry,minuty,odcinki,opis}))}:{}),...(stoi?{wstrzymane:true}:{}),...(planNiepewny(z.konto)?{niepotwierdzony:true}:{}),...(z.trener?boli?{bolTrwa:boli}:{}:boli?.length?{bolTrwa:boli}:{}),od,do:koniec,dzis:dzis(),trener:!!z.relacja,sam:z.relacja===z.konto,typy:RODZAJE_BIEGU,wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},jednostki,
       pozaPlanem:w.pozaPlanem.filter(x=>wTygodniu(x.dzien)).sort((a,b)=>a.utc-b.utc).map(skrot),
       ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{odwolane:z.wlasne.odwolane.filter(j=>wTygodniu(j.data)),
         dawne:terminy.dawne(p,s).filter(j=>wTygodniu(j.data)).map(({data,typ,metry,minuty,odcinki,opis,wykonano})=>({data,typ,metry,minuty,odcinki,opis,wykonano}))})}

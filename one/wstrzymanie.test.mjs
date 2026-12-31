@@ -4,6 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {channel} from 'node:diagnostics_channel'
 import {randomBytes} from 'node:crypto'
+import {DatabaseSync} from 'node:sqlite'
 import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
 import {intervalsProbny} from './convergence/intervals-probny.mjs'
 import {UJAWNIENIE} from './convergence/intervals.mjs'
@@ -168,4 +169,19 @@ test('XXXIV-02 i 03: kalendarz właściciela mówi o wstrzymaniu, trener nie dos
   assert.equal((await u(await x.piotr(),{cel:'ania'})).bolTrwa,undefined,'niepokazane zgłoszenie nie istnieje dla trenera')
   await x.ok('zapiszBol',{...bol,wersja:1,stan:'ustąpił',koniec:DZIS,dlaTrenera:false},await x.ania())
   assert.match(await x.powiedz('Co mam dziś w planie?'),/^Dziś w planie/)
+})
+
+// J17-02 z podłączonym zegarkiem (Astra III, RC XXXVI). Zapis „wstrzymaj wysyłkę” szedł do zajętej bazy i zatrzymywał odpowiedź z numerem 112 na pięć sekund.
+test('zajęta baza i włączona wysyłka planu: numer 112 pada od razu, a po zwolnieniu bazy, restarcie i nowym planie nic nie wychodzi na zegarek',async t=>{
+  const x=await scena(t),a=await x.ania(),rewizja=(await x.s.surowe('kontekst',{},a)).j.rewizja,zamek=new DatabaseSync(x.s.pliki.klub)
+  zamek.exec('BEGIN IMMEDIATE')
+  const od=performance.now(),r=await x.s.surowe('czeslaw',{miejsce:'ogolne',tekst:SLOWA['112']},a,rewizja),trwalo=performance.now()-od
+  zamek.exec('ROLLBACK');zamek.close()
+  assert.equal(r.s,200)
+  assert.match(r.j.tresc,/zadzwoń pod 112/)
+  assert.ok(trwalo<2500,'odpowiedź po '+Math.round(trwalo)+' ms')
+  await x.restart()
+  await x.zlec(6200)
+  await x.tura();await x.tura(61*MIN)
+  assert.deepEqual([x.kalendarz(),(await x.plan()).wstrzymany.trwa],[[],true])
 })

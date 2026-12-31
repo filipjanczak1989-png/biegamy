@@ -156,7 +156,8 @@ import {wyjasnij} from './heritage/akcje.mjs'
 test('decyzja One dotyczy tylko importu, rozjemca ma pierwszeństwo, limit nie dowodzi wpłaty',()=>{
   const b={id:'a',stan:'ważna',decyzje:[]}
   const z={id:'a',zrodlo:'import',status:'unieważniona'}
-  assert.equal(uzgodnij([b],[z])[0].stan,z.status)
+  // „Odznaka zostaje” (Dyrektor, 31.12.2026): korekta treningu nie odbiera odznaki, a ocena z dziennika stoi obok.
+  assert.deepEqual([uzgodnij([b],[z])[0].stan,uzgodnij([b],[z])[0].one],['ważna',z])
   assert.equal(uzgodnij([b],[{...z,zrodlo:'mobilność'}])[0].stan,b.stan)
   assert.equal(uzgodnij([{...b,decyzje:[{}]}],[z])[0].stan,b.stan)
   const r=wyjasnij({stan:'otwarte',brutto:{gps:2000,sprzet:4000,recznie:500},metry:5000})

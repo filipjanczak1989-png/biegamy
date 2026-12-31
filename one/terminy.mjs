@@ -78,7 +78,8 @@ export function sprzeczneDni(jednostki){
 }
 
 // Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
-export function terminy(db,wycofajImport,wlasnyFit){
+// zapisano([org,konto,trener]): właśnie powstaje nowa wersja planu. Tak dowiaduje się o niej świadek poza bazą (swiadek-planow.mjs).
+export function terminy(db,wycofajImport,wlasnyFit,{zapisano=()=>{}}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS plan_biegow(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,
     wersja INTEGER NOT NULL,id INTEGER NOT NULL,data TEXT NOT NULL,
@@ -170,7 +171,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
     AND ${aktualny} AND decyzja<>'odwołano' ORDER BY id`)
   const poNumerze=zapytanie(`SELECT id,data,typ,metry,decyzja, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
-  const dopisz=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?,?)')
+  const nowaWersja=db.prepare('INSERT INTO plan_biegow VALUES(?,?,?,?,?,?,?,?,?,?)'),dopisz={run(...w){zapisano(w.slice(0,3));return nowaWersja.run(...w)}}
   function zakres(p,s,cel){
     const k=p.kontekst(s)
     const trener=k.rola==='trener'
@@ -347,7 +348,8 @@ export function terminy(db,wycofajImport,wlasnyFit){
     try{
       for(const {org,konto,trener,okres} of nowe){
         const klucz=[org,konto,trener],ostatnia=lista.get(...klucz)?.wersja??0
-        if(!zastane&&okres>1&&ostatnia){
+        // Także wtedy, gdy ten trener nie zapisał jeszcze niczego: formularz nowego treningu ma wtedy wersję 0 i bez znaku przechodził po powrocie (Astra I, wersja 0).
+        if(!zastane&&okres>1){
           const czas=Date.now(),przyszle=aktywne.all(...klucz).filter(w=>w.decyzja!=='odwołano'&&w.data>=dzis)
           let nr=ostatnia
           for(const w of przyszle){
@@ -364,6 +366,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
           ile+=przyszle.length
         }
         zapiszOkres.run(org,konto,dzis,kluczOkresu(trener,okres),okres)
+        zapisano(klucz)
       }
       db.exec('COMMIT')
     }catch(e){

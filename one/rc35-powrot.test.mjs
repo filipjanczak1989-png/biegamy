@@ -52,6 +52,26 @@ test('XXXV-02: formularz sprzed przerwy nie dopisuje, nie zmienia, nie odwołuje
   })
 })
 
+test('wersja 0: formularz nowego treningu otwarty, zanim trener cokolwiek zapisał, nie przechodzi po zastępstwie i nowym logowaniu',async t=>{
+  for(const restart of [false,true])await t.test(restart?'z restartem':'bez restartu',async t=>{
+    const x=await scena(t),stary=await x.trener('piotr'),formularz=x.bieg({data:JUTRO,metry:12000}),tydzien={cel,wersja:0,tydzien:Array.from({length:7},(_,i)=>({data:'2026-07-'+(13+i),typ:'Spokojny bieg',metry:5000}))}
+    assert.equal((await x.ok('historiaBiegow',{cel,kalendarz:true},stary)).biegi.wersja,0)
+    x.zmien('piotr','tola')
+    await x.ok('zlecBieg',x.bieg({data:JUTRO,metry:9000}),await x.trener('tola'))
+    x.zmien('tola','piotr')
+    if(restart)await x.restart()
+    assert.equal(await x.st('zlecBieg',formularz,stary),401,'dawna sesja')
+    const s=await x.trener('piotr')
+    assert.deepEqual([await x.st('zlecBieg',formularz,s),await x.st('zlecBieg',tydzien,s)],[409,409])
+    const m=await x.moj()
+    assert.deepEqual([m.plan,m.dawne],[[],[['Interwały',9000]]])
+    const b=(await x.ok('historiaBiegow',{cel,kalendarz:true},s)).biegi
+    assert.deepEqual([b.plan,b.odwolane,b.historia.map(w=>!!w.nowyOkres)],[[],[],[true]],'znak okresu nie udaje treningu')
+    await x.ok('zlecBieg',x.bieg({data:JUTRO,metry:7000,wersja:b.wersja}),s)
+    assert.deepEqual((await x.moj()).plan,[['Interwały',7000]],'kontrola dodatnia: świeży formularz zapisuje')
+  })
+})
+
 test('XXXV: cofnięcie i ponowne udzielenie zgody temu samemu trenerowi to nie jest nowy okres. Zastępca nie rusza niczyjego planu',async t=>{
   const x=await scena(t)
   await x.ok('zlecBieg',x.bieg({data:JUTRO}),await x.trener('piotr'))
@@ -66,7 +86,7 @@ test('XXXV: cofnięcie i ponowne udzielenie zgody temu samemu trenerowi to nie j
 test('XXXV: pierwsze uruchomienie tego wydania niczego nie odwołuje trenerowi, który wrócił wcześniej i ułożył nowy plan',async t=>{
   const x=await scena(t)
   x.zmien('piotr','tola');await x.moj();x.zmien('tola','piotr')
-  await x.ok('zlecBieg',x.bieg({data:JUTRO}),await x.trener('piotr'))
+  await x.ok('zlecBieg',x.bieg({data:JUTRO,wersja:1}),await x.trener('piotr'))
   await x.s.stop()
   const db=new DatabaseSync(plikiW(x.s.katalog).klub)
   assert.ok(db.prepare("DELETE FROM zdarzenia WHERE rodzaj='okresWspolpracy'").run().changes>0)

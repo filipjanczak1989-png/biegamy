@@ -48,12 +48,14 @@ export function zdarzenia(org,stan,medale,cele,wyzwania){
   return lista
 }
 // Nigdy nie mieszaj decyzji dotyczącej importu z medalem za mobilność.
+// Zdobyta odznaka zostaje w gablocie także po korekcie treningu (Dyrektor, 31.12.2026). Ocena z dziennika jest obok, w polu one, a odebrać odznakę
+// może tylko osobne rozstrzygnięcie organizatora (heritage_decyzje).
 export function uzgodnij(lista,zmiany){
   const ostatnie=new Map(zmiany.filter(z=>z.zrodlo==='import').map(z=>[z.id,z]))
   return lista.map(b=>{
     const z=ostatnie.get(b.id)
     if(!z||b.decyzje.length)return b
-    return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}
+    return {...b,one:z}
   })
 }
 // Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage.

@@ -610,7 +610,7 @@ test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego 
   assert.deepEqual([(await h.stan()).od,wersja(),h.nazwa()],[od,77,['Wiola']])
   h.wydanie(A)
   const c=await cofnij({...h.o,sha:A,kopia,zDanymi:true})
-  assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan())?.commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,[]])
+  assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan())?.commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,['Wiola']],'treningi są z kopii, a konto, zgody i współpraca idą dalej od świadka')
   assert.ok(existsSync(join(h.kopie,c.bazy.odlozone,'genesis.sqlite')),'zapisy z czasu po aktualizacji leżą obok')
   assert.equal(oPowrocie(c),null)
 })

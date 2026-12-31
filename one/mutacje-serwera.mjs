@@ -7,7 +7,46 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw.
 const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs',S='alpha/mobile/szkic.test.mjs',M='alpha/mobile/mobile.test.mjs',R='koordynacja/wydanie.test.mjs',DP='koordynacja/dopuszczenie.test.mjs',T='zywe/parowanie.test.mjs'
+const SW='swiadek.test.mjs',KP='kop01-kopia.test.mjs',SP='swiadek-planow.test.mjs',ZP='zasady-pomiaru.test.mjs'
 const lista=[
+  // KOP-01: świadek decyzji i zapas ochrony poza katalogiem danych.
+  ["genesis/genesis.mjs","      db.exec('COMMIT')\n      odnotujUSwiadka()\n","      db.exec('COMMIT')\n",SW],
+  ["genesis/genesis.mjs","    if(brakuje.length)transakcja(()=>{","    if(false)transakcja(()=>{",SW],
+  ["genesis/genesis.mjs","    wymagaj(rozjazd===undefined,503,ODMOWY.rozjazd)\n","",SW],
+  ["genesis/genesis.mjs","    wymagaj(luka===undefined,503,ODMOWY.luka)\n","",SW],
+  ["genesis/genesis.mjs","    wymagaj(jestSwiadek(swiadek,id)||!dawniej||przejmij(dawniej,swiadek,id)&&jestSwiadek(swiadek,id),503,ODMOWY.zaginal)\n","",SW],
+  ["genesis/genesis.mjs","      for(const k of konta)q('UPDATE g_usuniecia SET mapa=NULL,wyczyszczone=NULL WHERE konto=?').run(k)\n","",SW],
+  ["genesis/genesis.mjs","        if(z.typ==='konto.usuniete')log.wymaz(z.podmiot,z.nr)\n","",SW],
+  ["swiadek.mjs","for(const {nr} of dotyczace.all(wpis.nr,wpis.podmiot))bezTresci.run(nr)","{}",SW],
+  ["swiadek.mjs","        p('DELETE FROM decyzje WHERE czas<? AND nr<(SELECT max(nr) FROM decyzje)').run(zegar()-PAMIEC_SWIADKA*DOBA)\n","",SW],
+  ["swiadek.mjs","z.autor==='system'&&ODBIERA.has(z.typ)&&","ODBIERA.has(z.typ)&&",SW],
+  ["swiadek.mjs","(!SKUTEK.has(z.typ)||zna.has(kogo(z))||konta.has(z.podmiot))","true",SW],
+  ["klub.mjs","zapasOchrony(plik,{gdzie:swiadek})","zapasOchrony(plik)",SW],
+  ["hosting/kopie.mjs","    odSwiadka(plikiW(obok),swiadek,zegar)\n","",KP],
+  ["hosting/kopie.mjs","  if(konta)odSwiadka(pliki,swiadek,zegar)\n","",KP],
+  ["hosting/kopie.mjs",".baza))ochronaDoBazy(",".baza))void(",KP],
+  ["sprzet.mjs","&&naMiejscu(x,szczegoly?.teren)","",'sprzet.test.mjs'],
+  // Zasady pomiaru (Dyrektor, 31.12.2026).
+  ["bramka-fit.mjs","{co:n===b?'nowy':'duplikat'","{co:'duplikat'",ZP],
+  ["bramka-fit.mjs","luki:(w.lukaMs??0)/1000,metry:w.metry,zrodlo:klasa(w)","luki:0,metry:w.metry,zrodlo:'gps'",ZP],
+  ["bramka-fit.mjs","inne.length===1&&inne[0].dostawca!=='fit'","inne.length>0",ZP],
+  ["bramka-fit.mjs","if(nowy.metry!==z.metry)zapisz(","if(false)zapisz(",ZP],
+  ["bramka-fit.mjs","if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z=","if(false)zapisz(k,z=",ZP],
+  ["bramka-fit.mjs","            przejmij(k,m,w,inne)\n","",ZP],
+  ["wybor-pomiaru.mjs","podpowiedz.co==='nowy'?[inny,stary,osobny]:","false?[]:",ZP],
+  ["heritage/ulica-one.mjs",":zmiany.filter(z=>!odpada.has(z.id))",":zmiany",'ulica.test.mjs'],
+  ["heritage/ulica-one.mjs","czeka:k?.konto===konto?","czeka:false?",'ulica.test.mjs'],
+  ["heritage/most.mjs","    return {...b,one:z}","    return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}",'heritage-most.test.mjs'],
+  // XXXVII-01: plan po cofnięciu bazy.
+  ["swiadek-planow.mjs","      if(nr<s.nr)dopisz.push([k,nr])\n      else if","      if",SP],
+  ["swiadek-planow.mjs","{spor.push([k,nr]);continue}\n      if(nr<s.nr)","{continue}\n      if(nr<s.nr)",SP],
+  ["swiadek-planow.mjs","if(zginal)spor.push([k,nr]);else zapisano(k)","zapisano(k)",SP],
+  ["swiadek-planow.mjs","        pewny.run(...k)\n","",SP],
+  ["swiadek-planow.mjs","if((ostatniBol(konto)??-1)<kiedy)poBolu(konto)","{}",SP],
+  ["swiadek-planow.mjs","      for(const t of ['plany','niepotwierdzone','okresy_planu'])w.prepare('DELETE FROM '+t+' WHERE konto=?').run(konto)\n","",SP],
+  ["terminy.mjs","dopisz={run(...w){zapisano(w.slice(0,3));return nowaWersja.run(...w)}}","dopisz=nowaWersja",SP],
+  ["klub.mjs","||planNiepewny(konto))&&czuwanie()",")&&czuwanie()",SP],
+  ["czeslaw/straz.mjs","planNiepewny(osoba))return","false)return",SP],
   // Czego dziennik nie może znać.
   ["diagnostyka.mjs","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??INNY","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??tresc",D],
   ["diagnostyka.mjs","  if(!pola||!pola.every(p=>WZORY[p](w[p])))return null\n","  if(!pola)return null\n",D],
@@ -129,7 +168,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // porównanie właściciela klucza w szkic.mjs (konto wchodzi też do nazwy i do sumy kontrolnej kopii, więc cudzy klucz niczego nie otwiera),
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=[D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

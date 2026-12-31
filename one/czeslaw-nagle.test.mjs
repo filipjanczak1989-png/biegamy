@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
+import {rmSync} from 'node:fs'
+import {plikiOchrony} from './zapas-ochrony.mjs'
 import {swiat,wyjasnij,wyjasnijWszystko} from './convergence/swiat-fit.mjs'
 import {objawy,poziomObjawu} from './czeslaw/glos.mjs'
 import {trudnaChwila} from './czeslaw/wieslaw.mjs'
@@ -168,9 +170,11 @@ test('po objawie z numerem 112 i przy chorobie rozmowa o treningu też czeka w c
 test('WIE-02: po restarcie serwera otwarta karta przywraca ostrożność, tylko sobie i tylko w górę',async t=>{
   const {x,ok,pyta,ania,piotr}=await rozmowa(t),{ostroznosc}=await pyta('Nie chcę już żyć')
   assert.deepEqual(Object.keys(ostroznosc).sort(),['dla','nr','poziom'])
+  const ochrona=plikiOchrony(x.s.pliki.klub,x.g.swiadek)
   // Alarm jest dziś na dysku (alarm-trwaly.test.mjs). Karta zostaje drugim zabezpieczeniem: działa także wtedy, gdy serwer wstał ze starszej kopii.
   await x.s.stop()
   const db=new DatabaseSync(x.s.pliki.klub);db.exec('DELETE FROM czeslaw_ostroznosc;DELETE FROM czeslaw_alarmy');db.close()
+  for(const p of Object.values(ochrona))rmSync(p,{force:true})
   await x.s.start()
   const nowa=await x.wejdz('ania'),zapytaj=(tekst,o,sesja=nowa)=>ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',...(o?{ostroznosc:o}:{})},sesja)
   assert.equal(ostroznosc.dla,'ania')

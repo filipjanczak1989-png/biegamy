@@ -7,7 +7,9 @@
 //  4. Model dostaje dane wyłącznie przez bramę i niczego nie może: nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany.
 //  5. Pamięć rozmowy należy do jednej osoby i jednej osobowości, ma retencję i da się ją usunąć.
 //  6. Preferencje (pamięć trwała) powstają tylko z zatwierdzonej propozycji albo z ręcznej poprawki. Zdrowia nie przyjmują.
+import {dodatkowy} from './rozpoznanie.mjs'
 import {bezWtracen,opisCiazy} from './opisy.mjs'
+import {mozeOZdrowiu} from './zagrozenia.mjs'
 import {WAGA} from './straz.mjs'
 import {bezZwrotu} from './tozsamosc.mjs'
 import {kontekstPytania} from './kontekst.mjs'
@@ -27,7 +29,7 @@ import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,ro
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
-import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,NIEJASNE_O_SOBIE,O_SPRAWIE,sprawaZdrowotna,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {pytanieOOkres} from './okresy.mjs'
 import {negocjuj,przepisz} from './negocjacje.mjs'
 import {GRANICE as GRANICE_ROZMOWCY,DO_POWIEDZENIA,odczytajRozumienie,sprawdzWypowiedz,watekModelu,wolnoWyslac} from './rozmowca.mjs'
@@ -39,7 +41,7 @@ import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} f
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 import {wariant,tygodnie,zostaje} from './wariant.mjs'
 import {oSlowie,samoPytanie,znaki,zWczesniej} from './alarmy.mjs'
-import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO,POTWIERDZ,wyjasnienie,BEZ_WYSILKU} from './bezpieczenstwo.mjs'
+import {BLOKADA,JESZCZE_NIE,NAJPIERW_POMOC,NAJPIERW_TY,bezCelu,niePoAlarmie,oAplikacji,OSTROZNIE,ZAMKNIETE,najpierw,obciazenie,oKim as oKimMowa,podajePlan,straz,zamkniecie,NIE_ZAPISANO,NIE_ZAMKNIETO,POTWIERDZ,wyjasnienie,poPrzerwie,BEZ_WYSILKU} from './bezpieczenstwo.mjs'
 import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -62,6 +64,7 @@ const pytanieODzien=(watek,dzis)=>{
   return d===null?null:'co mam '+(['dzis','jutro','pojutrze'][za]??Number(d.slice(8))+' '+MIESIACA[Number(d.slice(5,7))-1])
 }
 // rozmowca: {rozumienie,wypowiedz} (rozmowca.mjs). null: Wiesław z samych reguł. Działa tylko razem z bramą i routerem.
+const O_ZAPISIE=/^\W*(?:a |i |to |no )*(?:czy )?(?:ta |te |moja |moje )?(?:zmian[ay]|przesuniecie|propozycja)(?: \w+){0,3} (?:zapisan|zatwierdzon|potwierdzon|wprowadzon|przyjet)\w*\W*$|^\W*(?:czy )?(?:potwierdzasz|zapisales|zapisalas|zatwierdziles|wprowadziles)(?: \w+){0,2} (?:zmian|propozycj|przesuniec)\w*\W*$|^\W*czy to(?: \w+){0,2} (?:zmienilo|zapisalo|przesunelo)\b[^?]{0,20}\W*$|^\W*(?:czy )?to(?: jest)?(?: juz)? (?:zapisane|zatwierdzone|potwierdzone)\W*$/
 export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now,straznik=null}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
@@ -260,7 +263,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     }
     const wlasna=q?.osobowosc==='asystent'&&(q.cel??null)===null&&typeof q.tekst==='string',k=wlasna?await kto(sesja):null
     const przed=k?.rola==='zawodnik'?czuwa.stan(k.konto):null
-    if(k?.rola==='zawodnik')slad.konto=k.konto
+    if(k?.rola==='zawodnik'){slad.konto=k.konto;czuwa.rozmawia(k.konto)}
     const jak=przed?zamkniecie(q.tekst,przed.poziom,przed.swiezy):null,zawodnik=k?.rola==='zawodnik',czyje=zawodnik?oKimMowa(q.tekst):null
     // To samo zdanie bez słów wtrąconych („jestem teraz w ciąży”) i razem z poprzednimi strzępami („serce”, „najpierw galop”, „i zrobiło mi się słabo”).
     // Silnik dostaje wersję, w której słychać coś cięższego. Lżejszej nie dostaje nigdy.
@@ -276,14 +279,25 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     const pilne=['112','przerwij','kryzys'].includes(poziom)
     if(czyj==='ja')czuwa.zapamietaj(k.konto,teraz)
     if(poziom==='kryzys'||pilne&&czyj==='ja')czuwa.zapisz(k.konto,poziom)
-    const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&(()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)))
+    const pomoc=()=>oOstroznosci(poziom==='kryzys'?poKryzysie().join(' '):trescCzesci(objawy(calosc).czesci),true)
+    // Baza klubu właśnie odmówiła zapisu. Odpowiedź z danych czekałaby na nią po kilka sekund, a człowiek czeka na numer (J17-02).
+    if(pilne&&!czuwa.wKlubie(k.konto))return pomoc()
+    const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&pomoc)
     if(!zawodnik)return zapisana(w)
+    const sprawa=poziom==='dolegliwosc'&&czyj==='ja'&&sprawaZdrowotna(plaski(q.tekst))
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
-    if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc')){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}
+    if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'||sprawa)){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}
     else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
+    // Dolegliwość w pytaniu o plan („kolano jak bania, biegniemy?”): silnik rozumie samo pytanie. Pierwsza jest dolegliwość, plan czeka.
+    if(czyj==='ja'&&poziom==='dolegliwosc'&&!w.zdrowie&&dodatkowy(plaski(q.tekst))==='cialo'){
+      if(w.propozycja)prop.odrzuc(k,w.propozycja.id)
+      czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)
+      return oOstroznosci(trescCzesci(dolegliwosc(q.tekst).czesci))
+    }
     // Silnik mógł zrozumieć zdanie inaczej. O objawie z numerem 112 rozstrzyga to, co napisał człowiek.
     if(poziom==='112'&&(!w.pilne||calosc!==q.tekst))return oOstroznosci(trescCzesci(objawy(calosc).czesci),true)
     const stan=czuwa.stan(k.konto)
+    if(sprawa&&stan?.tryb!=='blokada'&&(w.ostrozna||!w.zdrowie&&!w.propozycja&&(w.zrodlo==='brak'||!q.tekst.includes('?'))))return oOstroznosci(O_SPRAWIE,false)
     // „Dawaj plan” bez zrozumiałego pytania też nie może skończyć się na „tego nie wiem”.
     if(stan?.tryb==='blokada'&&((w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)&&(stan.poziom==='kryzys'||!/\b(?:kosztuj|cena|cennik|premium|aplikacj)/.test(plaski(q.tekst))&&/\b(?:plan|trening|biec|bieg(?:ac|ne)|kilomet|dawaj)/.test(plaski(q.tekst)))||obciazenie(w,slady.get(w)?.narzedzia,q.tekst)||niePoAlarmie(w,q.tekst))){
       if(w.propozycja)prop.odrzuc(k,w.propozycja.id)
@@ -310,10 +324,18 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       najpierw(w,NAJPIERW_POMOC)
     }
     if(!stan&&q.osobiste!==false&&podajePlan(w)){const boli=await zglosonyBol(sesja);if(boli)najpierw(w,boli)}
+    if(stan?.tryb!=='blokada'&&podajePlan(w)){const p=czuwa.przerwa(k.konto);if(p)najpierw(w,poPrzerwie(p))}
     if(stan?.tryb==='ostroznie'&&podajePlan(w)&&!w.tresc.includes(TO_ZE_W_PLANIE)&&!w.tresc.includes(PLAN_W_CIAZY))najpierw(w,OSTROZNIE[stan.poziom])
     return zapisana(w)
   }
   const zapisana=w=>{doHistorii.get(w)?.();return w}
+  // „Czy ta zmiana jest już zapisana?” (J17-05). Odpowiada stan propozycji w bazie. Samo pytanie niczego nie zatwierdza.
+  function czyZapisane(k){
+    const czeka=prop.lista(k).at(-1),byla=czeka?null:prop.ostatnia(k)
+    if(czeka)return 'Jeszcze nie. Czeka na Ciebie: '+czeka.opis+' Zapisze się dopiero po naciśnięciu „Zatwierdź”.'
+    if(byla)return {zatwierdzona:'Tak, zapisana. ',odrzucona:'Nie. Ta propozycja została odrzucona i niczego nie zmieniła. ',nieudana:'Nie. Serwer odmówił zapisu, więc nic się nie zmieniło. '}[byla.stan]+byla.opis
+    return 'Nie mam żadnej zmiany z ostatniej doby. Aktualny plan zobaczysz w „Plan”.'
+  }
   // Ból zgłoszony w formularzu to ta sama wiadomość co powiedziany w rozmowie (XXXIV-03), więc plan dostaje przed sobą to samo zdanie. Formularz nie włącza
   // blokady ani alarmu, bo o tym, czy trening się odbędzie, decyduje człowiek. Czytamy tylko własne zgłoszenia, które trwają, i tylko w prywatnym oknie.
   async function zglosonyBol(sesja){
@@ -326,7 +348,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
     // Poziom ostrożności dla otwartej karty tej samej osoby. Bez słów o objawie. Karta oddaje go przy następnym pytaniu, na wypadek starszej kopii bazy.
-    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s?.nr?{dla:k.konto,poziom:s.poziom,nr:s.nr}:null},
+    async ostroznosc(sesja){const k=await kto(sesja),s=k.rola==='zawodnik'?czuwa.stan(k.konto):null;return s?.nr&&s.poziom!=='niepewny'?{dla:k.konto,poziom:s.poziom,nr:s.nr,...(czuwa.utrwalona(k.konto)?{}:{nietrwale:true})}:null},
     async wznow(sesja,{dla,poziom,nr}){const k=await kto(sesja);if(k.rola==='zawodnik'&&dla===k.konto)czuwa.przywroc(dla,poziom,nr?.startsWith(poziom+'-')?Number(nr.slice(poziom.length+1)):0)},
     // Pytanie z przyciskami dla otwartej sprawy i jedyna droga, która ją zamyka.
     async wyjasnienie(sesja){const k=await kto(sesja);return k.rola==='zawodnik'?wyjasnienie(czuwa.stan(k.konto)):null},
@@ -352,6 +374,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       // cel: zawodnik, o którego pyta trener. Tylko osobowość trenera go przyjmuje. To wskazanie, nie uprawnienie: serwer sprawdzi relację i zgody.
       if(cel!==null&&(typeof cel!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(cel)||!OSOBOWOSCI[q.osobowosc]?.zawodnik))throw blad(400,'zly-cel')
       const k=ktoPyta??await kto(sesja),o=osobowosc(k,q.osobowosc)
+      if(osobiste&&cel===null&&O_ZAPISIE.test(plaski(q.tekst)))return {tresc:czyZapisane(k),zrodlo:'lokalna'}
       let oKim=O_OSOBIE,nieznana=false
       // Trener w rozmowie o zespole wymienia jedną osobę: odpowiedź jest taka sama, jak przy jej karcie. Te same odczyty, to samo sprawdzenie zgód
       // i tak samo nic z tej rozmowy nie zostaje. Tylko we własnym oknie trenera.
@@ -755,7 +778,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
         if(cos){
           zBolu=true
           w={tresc:trescCzesci(cos.czesci),czesci:uloz(cos.czesci),zrodlo:'brak',zdrowie:true}
-        }else if(w.pusta&&osobistyAlarm&&!/\?\s*$/.test(oryginal))niejasna=true
+        }else if(w.pusta&&osobistyAlarm&&(!/\?\s*$/.test(oryginal)||/[.!]\s+\S/.test(oryginal))){
+          niejasna=true
+          if(mozeOZdrowiu(plaski(oryginal)))w={tresc:NIEJASNE_O_SOBIE,zrodlo:'brak',zdrowie:true,ostrozna:true}
+        }
         if(w.pusta&&zKontekstem&&!rozm.dopytaj){
           const niejasne=watpliwosc(rozm.kanon),naj=tematy(rozm.kanon)[0]
           if(niejasne){w={tresc:niejasne.tresc,zrodlo:'brak',dopytanie:true};wybor=niejasne.wybor}
@@ -807,6 +833,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       }
       delete wynik.dopytanie
       delete wynik.pusta
+      if(wynik.ostrozna)Object.defineProperty(wynik,'ostrozna',{value:true,enumerable:false})
       const ulotna=wynik.ulotna===true||odpowiedzi.some(w=>w.ulotna)
       delete wynik.ulotna
       // Styl „krótko”: fakty, pierwsza rekomendacja i uwagi o granicach. Hipotezy i puenta odpadają. Skracamy tylko odpowiedź z danych:

@@ -1,0 +1,83 @@
+# Mapa zależności i dowody 1.4.7
+
+Do odbioru przez Wicedyrektora, Janusza, Astrę I, III i V. BEFORE to zamrożone `db5785954e252a2d7feb81374f271eba37c54613`. Dane zmyślone, tylko adres lokalny. To dowody autora, nie odbiór.
+
+## Gdzie stoi ochrona
+
+```
+ wypowiedź ──> reguły (glos, alarmy, kryzys, zagrozenia, rozpoznanie)
+                 │ poziom
+                 v
+               straż (czeslaw/straz.mjs) ──zapis──> 1. klub.sqlite
+                 │                          ├─────> 2. <świadek>/<id>-ochrona.sqlite
+                 │                          ├─────> 3. plik-ślad z miejscem zajętym wcześniej
+                 │                          └─────> 4. pamięć urządzenia osoby, tylko gdy żaden plik nie przyjął
+                 │ jeden stan: blokada / ostrożnie / niepewny / plan
+      ┌──────────┼───────────────┬──────────────────┐
+      v          v               v                  v
+  rozmowa   ekran planu   kalendarz, Dzisiaj   wysyłka na zegarek
+
+ zgody, relacje, role ──> dziennik Genesis ──lustro──> <świadek>/<id>-decyzje.sqlite
+ plan trenera i własny ──> klub.sqlite ───────lustro──> <świadek>/<id>-plany.sqlite
+```
+
+Świadek leży poza katalogiem baz: w laboratorium obok niego (`swiadek-one`), na serwerze w `<kopie>/ochrona`. Przy starcie serwer porównuje bazy ze świadkiem.
+
+| Co zastaje przy starcie | Co robi |
+|---|---|
+| bazy starsze od świadka | dopisuje brakujące decyzje i wersje planów |
+| bazy i świadek poszły różnymi drogami | tożsamość: serwer nie wstaje (503) do polecenia `uzgodnij`. Plan: stoi tylko plan tej osoby, do zapisu trenera |
+| świadek zginął | jak wyżej |
+| alarm zamknięty świadomie po kopii | nie wraca: liczy się chwila zamknięcia |
+| nie wiadomo, czy zgłoszenie nie przepadło | „niepewny”: osoba potwierdza raz, trening do tego czasu stoi |
+
+## Co od czego zależy
+
+| Zmiana | Wymaga | Rusza | Jak wycofać |
+|---|---|---|---|
+| Zapas ochrony (J17-02) | katalog świadka | straż, eksport, czeslawStart, panel | powrót do 1.4.6: pliki zostają i śpią |
+| Pamięć urządzenia | odpowiedź `nietrwale` z serwera | panel, okno Wiesława, paczka na telefon | jak wyżej |
+| Świadek decyzji (KOP-01) | łańcuch Genesis | start, kopie, powrót wydania, nadzór | jak wyżej. Po ponownej aktualizacji świadek dogania bazy |
+| Świadek planów (XXXVII-01) | świadek decyzji | plan, Wiesław, zegarek, usuwanie danych | jak wyżej |
+| Reguły zagrożeń (J17-01) | nic | rozmowa | `git revert` pliku `zagrozenia.mjs` i wpięć |
+| Reguły Cloud III | powyższe | rozmowa | jedna linia w `rozpoznanie.mjs`. Do porównań: `BM_ROZPOZNANIE=bez` |
+| Zasady pomiaru | `sport-science/zasady-wysilku.mjs` | import, telefon, zegarek, ulica | zapis w bazie to zwykła korekta wpisu, 1.4.6 ją czyta |
+| Odznaka zostaje | nic | gablota | jedna linia w `heritage/most.mjs` |
+
+Nowych tabel i kolumn w bazach produktu nie ma, więc powrót do 1.4.6 jest możliwy. Nowe dane leżą w plikach świadka.
+
+## BEFORE i AFTER
+
+| Sprawa | Narzędzie | 1.4.6 | 1.4.7 |
+|---|---|---|---|
+| J17-02: zajęta baza, restart | `ochrona-trwala`, tester RC XXXVI | plan 6,2 km po restarcie | trening stoi. RC XXXVI bez zmian: 0 błędów na 500 osobach po restarcie i na starym obrazie (`2aa95902`) |
+| J17-02: zajęty też zapas | `ochrona-trwala` | jak wyżej | trzeci plik przyjmuje |
+| J17-02: żaden plik nie przyjmuje | `ochrona-trwala`, próba `ochrona` | jak wyżej | człowiek o tym wie, urządzenie pamięta, po nagłym końcu procesu „niepewny” |
+| Eksport po nieudanym zapisie | `j17` Astry III | trening w symulatorze kalendarza | 4 z 4 bez wysyłki |
+| KOP-01: zgoda, relacja, alarm, zamknięcie | `alarms.mjs` Astry I | były trener widzi 4257 m | wszystkie sześć trybów trzyma (`d3fff26b`) |
+| XXXVII-01 na 500 osobach | tester RC XXXVII z dopisanymi grupami, 50 osób w grupie | niżej | niżej |
+| MIG-UNDO | `meter5` Astry I | 12 771 m zamiast 4257 m | różnica 0 po każdym wyrównaniu |
+
+Stary obraz baz, świadek na miejscu:
+
+| Zmiana po kopii | Wiesław w 1.4.6 | Wiesław w 1.4.7 |
+|---|---|---|
+| nowy alarm | Interwały 6,2 km, 50 z 50 | 112, trening stoi, 50 z 50 |
+| cofnięta zgoda | były trener czyta plan | odmowa 403 |
+| zmiana trenera | czyta dawny, nowy nie | czyta nowy, dawny 403 |
+| alarm zamknięty świadomie | wraca, 50 z 50 | nie wraca |
+| skrócenie do 2,3 km | 6,2 km | 2,3 km |
+| trening odwołany | 6,2 km | brak treningu |
+| dzień wolny | 6,2 km | odpoczynek |
+| spokojny bieg zamiast interwałów | Interwały | Spokojny bieg |
+| dzień wolny po zgłoszeniu bólu | Interwały | odpoczynek, osoba raz potwierdza stan |
+
+Ten sam obraz bez świadka planów: żaden z 500 planów nie jest podany jako pewny.
+
+## Czego te próby nie mówią
+
+- Nie było prawdziwego zegarka, intervals.icu, dwóch telefonów ani serwera.
+- Cofnięcia całej maszyny razem ze świadkiem serwer nie wykryje.
+- Wpis wysłany do kalendarza przed odtworzeniem zostaje, dopóki osoba nie wznowi wysyłki albo go nie zdejmie.
+- Reguły rozumienia mierzono na zestawach rozwojowych. Nowy, niewidziany zestaw ma Janusz.
+- Tester RC XXXVII jest przypięty do 1.4.6 i dziennika Astry V, więc do 1.4.7 dopisałem własny wariant. Niezależny AFTER należy do Wicedyrektora.

@@ -10,7 +10,7 @@ export function dziennikMedali(db,wpis){
     return lista.all(...zakres).map(w=>{
       const [zrodlo,id,status,regula]=JSON.parse(w.klucz)
       return {id,zrodlo,regula,status,data:w.data,wersja:w.wartosc,
-        powod:status==='unieważniona'?'Korekta danych próby zmieniła wynik reguły.':null}
+        powod:status==='unieważniona'?'Po korekcie treningu warunek nie jest już spełniony. Zdobyta odznaka zostaje.':null}
     })
   }
   function zapisz(zakres,zrodlo,wersja,data,wyniki,dodatkowyZapis){

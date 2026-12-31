@@ -239,7 +239,8 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
 // Tabela tworzona dopiero przy pierwszym użyciu nie istnieje przy starcie i powyższy test jej nie widzi. Tak umknęły tabele
 // odznak: po pierwszej ocenie eksport i usunięcie konta stawały (znalazła to Astra Cloud, black-box B10/C13).
 // Dlatego czytamy też źródła wszystkich modułów, do których działający serwer ma drogę.
-const POZA_MAPA={}
+// Pliki świadka poza pięcioma bazami. Konto usunięte znika z nich przez usunZOchrony() i dopisz() (próby niżej, swiadek.test.mjs i ochrona-trwala.test.mjs).
+const POZA_MAPA={decyzje:'swiadek.mjs',...Object.fromEntries(['ochrona','zamkniecia','rozmowy','niepewni','przerwy','potwierdzili','biegi'].map(t=>[t,'zapas-ochrony.mjs'])),...Object.fromEntries(['plany','okresy_planu','zmiany_bolu','niepotwierdzone'].map(t=>[t,'swiadek-planow.mjs']))}
 test('każda tabela, którą serwer może utworzyć, jest w mapie danych',()=>{
   const katalog=import.meta.dirname,kolej=[join(katalog,'hosting','gospodarz.mjs')],widziane=new Set(),tabele=new Map()
   while(kolej.length){

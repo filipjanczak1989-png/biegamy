@@ -3,17 +3,31 @@
   "opis": "Jedyne miejsce, z którego Centrum, Janusz i ludzie dowiadują się, które wydanie uruchamiać i oceniać. Zmienia je tylko główny integrator, osobnym commitem po zamrożeniu numeru. Zasady: ZASADY.md. Sprawdza: wydanie.mjs.",
   "biezace": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
   "wyjatek": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
-  "kandydat": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "kandydat": null,
   "wydania": [
+    {
+      "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+      "wersja": "1.4.6",
+      "sekwencja": 23,
+      "stan": "odrzucone",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.4.6",
+      "odbior": {
+        "kto": "Astra Cloud IV (Janusz XVII)",
+        "wynik": "BLOCK",
+        "dowod": "codex/janusz-xvii-odbior-146 1886f82c, janusz/ODBIOR-1.4.6-JANUSZ-XVII.md. Podtrzymał Wicedyrektor, RC XXXVI fa2f13ff i RC XXXVII ecdee87b. Astra I, Never Regress X 8e498759: BLOCK"
+      },
+      "uwagi": "Werdykt BLOCK: J17-01 i J17-02, potem KOP-01 i XXXVII-01. Zamrożone jako BEFORE. Następca: 1.4.7, sekwencja 24, nienominowany, SPIS-1.4.7.md. Dowody autora, nie odbiór. Regresja 2474 z 2475, zero błędów, jeden test tylko dla Windows pominięty. Linux 52912084596: 35 z 36, po jednej powtórce 36 z 36. Windows 52912088386: 9 z 10, druga próba 8 z 10, czysta powtórka 10 z 10. Aktualizacja 1.4.4, 1.4.5, 1.4.6, powrót do 1.4.5 i ponownie 1.4.6 na dwóch profilach, wpisy zostały. Baza bez nowych tabel i kolumn. Bez modelu, głosu ciągłego i drugiego czytelnika. Znane ograniczenia: opisy objawów bez słów kluczowych (WIE-19), bieg sprzed zgody dopisany po niej (RC15-04), pora dnia w zegarku (INT-03). Niesprawdzone: fizyczne telefony, dźwięk i mikrofon Windows, prawdziwe Intervals.icu i zegarek, prawdziwy serwer. Otwarte pozycje: SPIS-1.4.6.md. Wyniki zespołu: ODBIOR.md."
+    },
     {
       "sha": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
       "wersja": "1.4.5",
       "sekwencja": 22,
-      "stan": "kandydat",
+      "stan": "zastąpione",
       "integrator": "Klaudiusz I",
       "galaz": "wydanie/one-1.4.5",
       "odbior": null,
-      "uwagi": "Dowody autora, nie odbiór. Regresja 2372 z 2373, zero błędów, jeden test tylko dla Windows pominięty. Linux 52796317024: 36 z 36. Windows 52796323658: 10 z 10. Oba bez powtórek. Aktualizacja 1.4.3, 1.4.4, 1.4.5 i powrót do 1.4.4 na dwóch profilach. Znane ograniczenia: opisy objawów bez słów kluczowych często nie budzą alarmu (WIE-19), pora dnia nie trafia do zegarka (INT-03), S14. Niesprawdzone: fizyczne telefony, dźwięk i mikrofon Windows, prawdziwe Intervals.icu i zegarek, prawdziwy serwer. Wersje 1.4.1 do 1.4.4 nie były nominowane. Wyniki zespołu: ODBIOR.md."
+      "uwagi": "Dowody autora, nie odbiór. Regresja 2372 z 2373, zero błędów, jeden test tylko dla Windows pominięty. Linux 52796317024: 36 z 36. Windows 52796323658: 10 z 10. Oba bez powtórek. Aktualizacja 1.4.3, 1.4.4, 1.4.5 i powrót do 1.4.4 na dwóch profilach. Znane ograniczenia: opisy objawów bez słów kluczowych często nie budzą alarmu (WIE-19), pora dnia nie trafia do zegarka (INT-03), S14. Niesprawdzone: fizyczne telefony, dźwięk i mikrofon Windows, prawdziwe Intervals.icu i zegarek, prawdziwy serwer. Wersje 1.4.1 do 1.4.4 nie były nominowane. Wyniki zespołu: ODBIOR.md. Zastępuje je 1.4.6: XXXIV-01 i IV-SHARED są obecne także w 1.4.5. Bez werdyktu Janusza."
     },
     {
       "sha": "67ac501016b0b6adc14a75a888d15707eaa6a471",

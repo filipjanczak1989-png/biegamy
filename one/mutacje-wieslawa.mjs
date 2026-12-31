@@ -7,6 +7,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
 const AL='czeslaw-alarmy.test.mjs',NG='czeslaw-nagle.test.mjs',BE='czeslaw-bezpieczenstwo.test.mjs',O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs',PO='czeslaw-poczatek.test.mjs',HU='human/rozmowa.test.mjs'
+const CZ='czeslaw-zagrozenia.test.mjs',CB='czeslaw-zagrozenia-bez.test.mjs',OT='ochrona-trwala.test.mjs',OU='ochrona-urzadzenia.test.mjs'
 const XR='rc19-warianty.test.mjs',XQ='czeslaw-proaktywny.test.mjs'
 const lista=[
   // Objawy ze znaczenia i warstwa bezpieczeństwa (PA3-10).
@@ -22,10 +23,10 @@ const lista=[
   ["czeslaw/alarmy.mjs","||PROMIENIUJE.test(t))return",")return",AL],
   ["czeslaw/alarmy.mjs","bezPrzenosni(bezZaprzeczen(plaskie)).replace(NIE_CIALO,' '),zlozony","plaskie.replace(NIE_CIALO,' '),zlozony",AL],
   ["czeslaw/alarmy.mjs","  if(slyszane.length)return {stopien:'przerwij',slyszane}\n","",AL],
-  ["czeslaw/glos.mjs","(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112')","NAGLE.test(bezZaprzeczen(t))",AL],
+  ["czeslaw/glos.mjs","||alarm(t)?.stopien==='112'||stanNagly","||stanNagly",AL],
   ["czeslaw/glos.mjs","||sygnal?.stopien==='bol',",",",AL],
   ["czeslaw/silnik.mjs","        if(cos){\n","        if(false){\n",AL],
-  ["czeslaw/silnik.mjs","else if(w.pusta&&osobistyAlarm&&!/\\?\\s*$/.test(oryginal))niejasna=true","",AL],
+  ["czeslaw/silnik.mjs","          niejasna=true\n","",AL],
   ["czeslaw/silnik.mjs","najpierw(w,GDY_DOLEGA)","{}",AL],
   ["czeslaw/straz.mjs","kryzys:'blokada'","kryzys:'ostroznie'",BE],
   ["czeslaw/straz.mjs","choroba:'blokada'","choroba:'ostroznie'",BE],
@@ -35,7 +36,7 @@ const lista=[
   ["czeslaw/bezpieczenstwo.mjs","NIE_WOLNO.test(t)?null:","",BE],
   ["czeslaw/bezpieczenstwo.mjs","&&!WPIS.test(wynik.tresc)&&!historia","",BE],
   ["czeslaw/silnik.mjs","    if(jak&&!['112','przerwij'].includes(poziomObjawu(calosc)))return","    if(jak)return",BE],
-  ["czeslaw/silnik.mjs","      if(w.propozycja)prop.odrzuc(k,w.propozycja.id)\n","",BE],
+  ["czeslaw/silnik.mjs","      if(w.propozycja)prop.odrzuc(k,w.propozycja.id)\n      return","      return",BE],
   ["czeslaw/silnik.mjs","      if(stan?.tryb==='blokada')return {tresc:BLOKADA[","      if(false)return {tresc:BLOKADA[",BE],
   ["czeslaw/silnik.mjs","      if(k.rola==='zawodnik'&&czuwa.stan(k.konto)?.tryb==='blokada')return []\n","",BE],
   ["czeslaw/silnik.mjs","const poziom=!zawodnik?null:kryzys(q.tekst)?'kryzys':","const poziom=",BE],
@@ -351,7 +352,7 @@ const lista=[
   ["czeslaw/silnik.mjs","czuwa=straznik??straz({zegar,db})","czuwa=straz({zegar})",'alarm-trwaly.test.mjs'],
   // Poza listą: zapis alarmu przed układaniem odpowiedzi. Ten po odpowiedzi daje ten sam wynik, a pierwszy chroni tylko przed śmiercią procesu w środku.
   ["czeslaw/straz.mjs","PRIMARY KEY(konto,rodzaj)) STRICT;","PRIMARY KEY(konto,rodzaj)) STRICT;DELETE FROM czeslaw_alarmy;",'alarm-trwaly.test.mjs'],
-  ["czeslaw/straz.mjs","if(!pamiec.has(osoba))return null","",'alarm-trwaly.test.mjs'],
+  ["czeslaw/straz.mjs","if((!a||zapas&&!b)&&![...p?.keys()??[]].some(r=>POZIOMY[r]==='blokada'))return null","",'ochrona-trwala.test.mjs'],
   ["czeslaw/straz.mjs","if(!(dlugo(r)>zegar()-od))m.delete(r)","if(!(dlugo(r)>zegar()-od)||od>zegar())m.delete(r)",'alarm-trwaly.test.mjs'],
   ["czeslaw/straz.mjs","ciaza:w.ciaza||m.has('ciaza')","ciaza:w.ciaza",'alarm-trwaly.test.mjs'],
   // WIE-11: usunięcie rozmowy nie zdejmuje alarmu.
@@ -367,12 +368,13 @@ const lista=[
   ["czeslaw/straz.mjs","INSERT OR IGNORE INTO czeslaw_alarmy SELECT konto,poziom,od FROM czeslaw_ostroznosc","",'rc17-bezpieczenstwo.test.mjs'],
   ["czeslaw/straz.mjs","      if(p)sql.skrot.run(osoba,p,WAGA.indexOf(p),m.get(p))\n","",'rc17-bezpieczenstwo.test.mjs'],
   ["czeslaw/straz.mjs","stan(osoba)||od<=ostatnio(osoba)","stan(osoba)",NG],
-  ["czeslaw/straz.mjs","return Math.max(p,sql.kiedy.get(osoba)?.kiedy??-1)","return p",'alarm-trwaly.test.mjs'],
+  ["czeslaw/straz.mjs","if(sql)try{p=Math.max(p,sql.kiedy.get(osoba)?.kiedy??-1)}catch{return Infinity}","",'alarm-trwaly.test.mjs'],
   ["czeslaw/straz.mjs","if(slad)sql.czyste.run(osoba,zegar());else sql.bezSladu.run(osoba)","sql.czyste.run(osoba,zegar())",'alarm-trwaly.test.mjs'],
   ["czeslaw/straz.mjs","      sql.dawno.run(zegar()-PAMIEC_DNI*DOBA)\n","",'alarm-trwaly.test.mjs'],
   ["czeslaw/silnik.mjs","if(czeka&&wstrzymane(k)&&!BEZ_WYSILKU.has(czeka.narzedzie))","if(false)",'rc17-bezpieczenstwo.test.mjs'],
   ["czeslaw/silnik.mjs","if(wstrzymane(k)&&!BEZ_WYSILKU.has(q.narzedzie))throw blad(423,'trening-wstrzymany')\n","",'rc17-bezpieczenstwo.test.mjs'],
-  ["czeslaw/silnik.mjs","czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)","czuwa.zapisz(k.konto,poziom)",'rc17-bezpieczenstwo.test.mjs'],
+  ["czeslaw/silnik.mjs","czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}","czuwa.zapisz(k.konto,poziom)}}",'rc17-bezpieczenstwo.test.mjs'],
+  ["czeslaw/silnik.mjs","==='cialo'){\n","==='cialo'&&false){\n",CZ],
   ["czeslaw/alarmy.mjs","return z?.stopien==='112'?z:w","return w",'rc17-bezpieczenstwo.test.mjs'],
   ["czeslaw/watek.mjs","||REZERWACJA.test(t)?undefined","?undefined",'studio-os-silownia-czeslaw.test.mjs'],
   ["czeslaw/alarmy.mjs","||INNE_SLOWA.test(w)","",'rc17-bezpieczenstwo.test.mjs'],
@@ -426,12 +428,53 @@ lista.push(
   ["czeslaw/silnik.mjs", "przed.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ", "POTWIERDZ",NG],
   ["czeslaw/silnik.mjs", "oAplikacji(q.tekst))return oOstroznosci(poKryzysie().join(' '),true)\n      najpierw(w,NAJPIERW_TY)\n","oAplikacji(q.tekst))return oOstroznosci(poKryzysie().join(' '),true)\n",NG],
   ["czeslaw/silnik.mjs", "k.rola==='zawodnik'&&dla===k.konto)czuwa.przywroc(dla,", "k.rola==='zawodnik')czuwa.przywroc(k.konto,",NG],
-  ["czeslaw-most.mjs", "        if(ostroznosc)await cz.wznow(u,ostroznosc)\n", "",NG],
+  ["czeslaw-most.mjs", "        if(ostroznosc)await cz.wznow(u,ostroznosc)\n        const calosc", "        const calosc",NG],
+  // J17-01: zagrożenie z pierwszej wiadomości (zagrozenia.mjs).
+  ["czeslaw/glos.mjs","||stanNagly(bezZaprzeczen(t)))}",")}",CZ],
+  ["czeslaw/zagrozenia.mjs","  if(ma(t,KLATKA,NACISK,ZLY_ODDECH)","  if(false&&ma(t,KLATKA,NACISK,ZLY_ODDECH)",CZ],
+  ["czeslaw/zagrozenia.mjs","  if(ma(t,UPADEK,BEZ_CZUCIA)||","  if(",CZ],
+  ["czeslaw/zagrozenia.mjs","  if(ma(t,GLOWA,UPADEK)&&(","  if(false&&(",CB],
+  ["czeslaw/zagrozenia.mjs","  if(KREW.test(t)&&(WYMIOTY.test(t)||","  if(KREW.test(t)&&(",CB],
+  ["czeslaw/zagrozenia.mjs","  if(CZAD.test(t)&&","  if(false&&",CZ],
+  ["czeslaw/zagrozenia.mjs","  if(NISKI.test(t)&&(","  if(false&&(",CZ],
+  ["czeslaw/zagrozenia.mjs","  if(pominac(t))return false\n  // Ucisk","  // Ucisk",CB],
+  ["czeslaw/zagrozenia.mjs","return !U_MNIE.test(","return !!U_MNIE.test(",CZ],
+  ["czeslaw/zagrozenia.mjs","(KRYZYS.test(t)||NIEOBECNOSC","(NIEOBECNOSC",CZ],
+  ["czeslaw/zagrozenia.mjs","&&!WYJAZD.test(t)","",CB],
+  ["czeslaw/kryzys.mjs","||kryzysBezNazwy(t)","",CZ],
+  ["czeslaw/wieslaw.mjs","chwilaBezNazwy(czyste)??n","n",CZ],
+  ["czeslaw/glos.mjs","||sprawaZdrowotna(plaski(tekst))?","?",CZ],
+  ["czeslaw/silnik.mjs","          if(mozeOZdrowiu(plaski(oryginal)))w=","          if(false)w=",CZ],
+  ["czeslaw/silnik.mjs","||poziom!=='dolegliwosc'||sprawa)","||poziom!=='dolegliwosc')",CZ],
+  ["czeslaw/bezpieczenstwo.mjs","||opowiesc(t))return 'pytanie'",")return 'pytanie'",CZ],
+  // J17-02: trzy miejsca na serwerze i czwarte na urządzeniu.
+  ["czeslaw/straz.mjs","    if(zapas)w.zapas=zapas.zapisz(osoba,m)\n","",OT],
+  ["czeslaw/straz.mjs","    if(zapas&&!w.klub&&!w.zapas)w.slad=zapas.odloz(osoba,m)\n","",OT],
+  ["czeslaw/straz.mjs","if(!b||b.otwarte.has(r)||od>b.kiedy)","if(b?.otwarte.has(r))",OT],
+  ["czeslaw/straz.mjs","if(!a||a.otwarte.has(r)||od>a.kiedy)","if(true)",OT],
+  ["czeslaw/straz.mjs","if(od!==null)return {poziom:'niepewny'","if(false)return {poziom:'niepewny'",OT],
+  // Druga blokada przed czekaniem na zajętą bazę w silniku („!czuwa.wKlubie”) zostaje, ale żadna próba nie odróżni jej braku: pierwsza to krótki czas w straz.mjs.
+  // Reguły Cloud III (rozpoznanie.mjs): wpięcie, nie treść.
+  ["czeslaw/alarmy.mjs","  return dodatkowy(zdanie)==='112'||","  return ",CZ],
+  ["czeslaw/alarmy.mjs","  if(dodatkowy(plaskie)==='cialo')return true\n","",CZ],
+  ["czeslaw/alarmy.mjs","  if(zwykle(plaskie))return false\n","",CZ],
+  ["czeslaw/kryzys.mjs","||dodatkowy(plaski(tekst))==='kryzys'","",CZ],
+  // J17-04: liczba z hipotezy a ostatni bieg.
+  ["czeslaw/rachunek.mjs","rekord,wMetrach,jednostki","rekord,jednostki",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw/silnik.mjs","byla=czeka?null:prop.ostatnia(k)","byla=null",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw/silnik.mjs","const czeka=prop.lista(k).at(-1)","const czeka=null",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw/rachunek.mjs","if(daj.watek?.co!=='wpis'&&zrodloLiczby(t).zrodlo!=='dziennik')","if(false)",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw/rachunek.mjs","if(daj.watek?.co!=='wpis'&&zrodloLiczby","if(zrodloLiczby",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw-most.mjs","        if(ostroznosc)await cz.wznow(u,ostroznosc)\n        const wyjasnienie","        const wyjasnienie",OU],
+  ["czeslaw-most.mjs","...(czuwa?.nietrwale?{ostroznosc:czuwa}:{})","",OT],
+  ["ochrona-urzadzenia.mjs","  if(!stan?.nietrwale){zapomnij(konto);return false}\n","",OU],
+  ["ochrona-urzadzenia.mjs","wspolne()?sessionStorage:localStorage","localStorage",OU],
+  ["ochrona-urzadzenia.mjs","<30*DOBA)","<300*DOBA)",OU],
   ["czeslaw/kryzys.mjs","&&!CIEZKO.test(t)","",Z],
   ["czeslaw/silnik.mjs","      if(!objaw&&!['choroba','odzywianie','ciaza'].includes(chwila))return oOstroznosci(poKryzysie().join(' '),true)\n","",NG]
 )
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG,'alarm-trwaly.test.mjs',XR,XQ],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO,HU,NG,'alarm-trwaly.test.mjs',XR,XQ,CZ,OT,OU],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0
