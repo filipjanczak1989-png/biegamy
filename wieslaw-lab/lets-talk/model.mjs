@@ -26,14 +26,15 @@ export function haiku(env=process.env,fetcher=fetch){
       if(!res.ok||(await res.json()).id!==model)throw Error('Model niedostępny')
       verified=true
     }
-    const r=await send(body,{sygnal:signal})
+    // Haiku 5.5 domyślnie myśli, a myślenie zjada ten sam limit co odpowiedź (240–520 tokenów): rozmowa wracałaby urwana albo pusta.
+    const r=await send(model.startsWith('claude-haiku-5')?{thinking:{type:'disabled'},...body,output_config:{effort:'low',...body.output_config}}:body,{sygnal:signal})
     calls++
     if(r.model!==model||!['end_turn','max_tokens'].includes(r.stop_reason)||!Array.isArray(r.content))throw Error('Format')
     const {input_tokens:i,output_tokens:o}=r.usage
     if(![i,o].every(x=>Number.isSafeInteger(x)&&x>0))throw Error('Usage')
     // Zapis i odczyt pamięci podręcznej dostawcy liczą się do kosztu, gdy kiedyś zostanie włączona (zapis 1,25 stawki wejścia, odczyt 0,1).
     const cw=Number(r.usage.cache_creation_input_tokens)||0,cr=Number(r.usage.cache_read_input_tokens)||0
-    return {input:i+cw+cr,output:o,cacheRead:cr,cacheWrite:cw,cost:usd(model,i+cw*1.25+cr*.1,o),text:r.stop_reason==='end_turn'&&r.content.length===1&&r.content[0].type==='text'?r.content[0].text:''}
+    return {input:i+cw+cr,output:o,cacheRead:cr,cacheWrite:cw,cost:usd(model,i+cw*1.25+cr*.1,o),text:r.stop_reason==='end_turn'&&r.content.filter(x=>x.type==='text').length===1&&r.content.every(x=>['text','thinking'].includes(x.type))?r.content.find(x=>x.type==='text').text:''}
   }}
 }
 export const simulator={model:'sym',live:false,async ask(body){

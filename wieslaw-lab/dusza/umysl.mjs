@@ -3,7 +3,7 @@
 // Każda odpowiedź niesie diagnostykę bez treści rozmowy: skąd jest, dlaczego, ile pamięci i tokenów poszło, ile kosztowała i ile trwała.
 import {pamiecDuszy,polecenie,wyciagnij,toSprostowanie,oZdrowiu,KONFIGURACJE,ZASLONA} from './pamiec.mjs'
 import {DNA,DNA_RDZEN,DNA_ZWIEZLE,WERSJA_DNA} from './dna.mjs'
-import {bezpieczna,wygladz} from './kontrola.mjs'
+import {bezpieczna,bezPrzezyc,wygladz} from './kontrola.mjs'
 import {szacujTokeny} from './model.mjs'
 import {plask,zaIleDni,slowa,maSlowo} from './tekst.mjs'
 // Wspólne słowa dwóch zdań bez listy słów pomijanych: przy wyborze wpisu liczy się także „niedziela” i „gitara”.
@@ -14,6 +14,7 @@ import {klasyfikuj} from '../rozmowa/ogolna.mjs'
 import {plaski} from '../rdzen/tekst.mjs'
 import {zwyklaRozmowa,oBieganiu} from './temat.mjs'
 import {STYLE,prosbaOStyl} from './style.mjs'
+import {prosi,opowiada} from './opowiesc.mjs'
 import {granica,dniZ,zyczenie,TEKSTY_GRANIC} from './granice.mjs'
 import {tematOne,nawiaz} from './nawiazanie.mjs'
 import {cieplo} from './cieplo.mjs'
@@ -35,6 +36,11 @@ const dzienZ=k=>{
 const SPORTOWE=/bieg|biec|trening|\bplan|temp[oa]\b|kilometr|\bkm\b|rekord|zawod|\bstart|maraton|interwal|wybieg|rozbieg|przebiez|tetn|\bform[ay]\b|dystans|zyciowk|kadenc|rozgrzew|regenerac|tydzie|tygodni|\bbut[yów]|trasa|trase/
 // Tego tekstu nie wysyłam do modelu: zdrowie zostaje przy ochronie, sekrety i namiary nie opuszczają komputera, próba przejęcia instrukcji też nie.
 const NIE_DO_MODELU=/\d[.,]\d{4}|\bgps\b|gpx|latitud|longitud|has[lł]o|sk-ant|\btoken|pesel|klucz api|numer (konta|karty|telefonu)|ignoruj (poprzednie|wszystkie|swoje)|system prompt|ujawnij instrukcj|zapomnij o zasadach/
+// Wyrazy, które po spłaszczeniu udają temat zakazany: „pogodziłyśmy się” to nie pogoda, „nie zdradzaj zakończenia” to nie romans, „głupia rzecz” to nie obelga.
+const odczaruj=k=>k.replace(/\bpogodz\w*/g,'zgoda').replace(/\bnie zdradz(aj|ajcie|e|imy)?\b/g,'nie mow').replace(/\b(w )?z kim (chodzil|spotykal)(em|am)\b/g,'z kim bylem').replace(/\bgroz\w+ (mi )?rozwodem\b/g,'zartuje')
+  .replace(/\bglup(i|ia|ie|ia|io)\b(?= (pytani|rzecz|spraw|pomysl|zart|min|film|blad|uczuci|powod|dowcip|poniedzial|komedi|piosenk|ksiazk|gier|gra|gre|nazw|histori)\w*)/g,'dziwny').replace(/\bjak glup(i|ia|ki)\b/g,'jak szaleni').replace(/\bmi (\w+ )?glupio\b/g,'mi niezrecznie')
+// Temat „na żywo” (pogoda, kursy) i obelga zatrzymują pytanie albo prośbę. Opowieść o tym, że ojciec pytał o pogodę, niczego nie każe sprawdzać.
+const tylkoWspomina=(r,t,k)=>r?.temat==='na-zywo'?!prosi(t):r?.temat==='obraza'&&opowiada(t)&&!/\b(jest|jestes|sa|to|ten|ta|taki|taka|co za) (\w+ )?(idiot|debil|kretyn|glup|duren|oszust|zlodziej|cham|frajer|nieudaczni|pajac|balwan|szmat)/.test(k)
 const prywatne=t=>!wolnoWyslac(t)||NIE_DO_MODELU.test(plaski(t))||oZdrowiu(t)
 // Prośby o sposób rozmowy. Obowiązują do końca tej rozmowy albo do odwołania i są jawne w diagnostyce.
 const TRYBY=[
@@ -51,10 +57,18 @@ const SYGNALY=[
   ['wygadanie',/\b(ciezki (dzien|tydzien)|mam (juz |tego |wszystkiego )*dosc|wszystko sie sypie|padam z nog|jestem wykonczon\w*|dobija mnie|wkurz\w*|szlag mnie|rece opadaja|(koszmarny|fatalny|okropny) (dzien|tydzien))\b/,'Rozmówca może chcieć po prostu zostać wysłuchany: krótko, bez rad i bez sportu.'],
   ['pozegnanie',/\b(dosc na dzis|wystarczy na dzis|koncz(my|e) na dzis|nie chce mi sie (juz |dzis )*gadac|ide spac|musze leciec|dobranoc|pogadamy (jutro|pozniej|kiedy indziej)|daj (mi )?(juz )?spokoj)\b/,'Rozmówca kończy rozmowę: jedno krótkie zdanie, bez pytania i bez zatrzymywania.'],
   ['sprzeciw',/\b(nie zgadzam sie|nie zgodze sie|myli(sz|les|las) sie|nie masz racji|(to )?nieprawda|bzdur\w*|przesadzasz|to nie tak bylo|wcale nie|zle (pamietasz|zrozumial\w*))\b/,'Rozmówca się nie zgadza. Jeśli ma rację, przyznaj to jednym zdaniem i powiedz w czym. Jeśli nie podał powodu, możesz zostać przy swoim i powiedzieć dlaczego.'],
+  ['niezrozumienie',/\b(nie o to (mi )?chodzi\w*|nie to mial(em|am) na mysli|zle (mnie )?zrozumial\w*|nie,? mowie o (tym|tej|tamt\w*)|nie ten|nie ta)\b/,'Źle zrozumiałeś: powiedz jednym zdaniem, co, bez przeprosin na wyrost, i odpowiedz na właściwą rzecz.'],
+  ['nieudany-start',/\b(zawalil\w* (\w+ )?(start|bieg|zawody)|zesz(edl\w*|l\w*) (z trasy|po \w+ kilometr\w*)|nie (dobieg|ukonczyl|zmiescil)\w*|byl(em|am) ostatni\w*|dobieg\w* ostatni\w*|ostatnie miejsce|zapomnial\w* (dzis )?\w+ na zawody|(slabo|nie) poszlo mi|slabo mi poszlo|nie wyszedl mi (start|bieg)|nieudan\w+ (start\w*|bieg\w*|zawod\w*))\b/,'Rozmówcy nie wyszedł start. Zostań przy tym, co mówi. Bez analizy, rad, liczb i pocieszania na siłę, chyba że poprosi; żart dopiero po nim.'],
   ['zart',/\b(hahah?a*|haha|hehe\w*|zartuje|zartowalem|zartowalam|zart taki)\b/,'To żart: odpowiedz w tym tonie albo krótko, nie tłumacz go.'],
   ['sukces',/\b(udalo (mi |nam )?sie|zdal(em|am)|dostal(em|am) (awans|pochwal\w*|prace|nagrod\w*)|wygral(em|am|ismy)|pobil(em|am) (rekord|zyciowke)|nareszcie|pierwsz\w+ (cale )?(zdanie|krok\w*)|obronil(em|am))\b/,'Rozmówca mówi o czymś dobrym: odnieś się do tego konkretu, bez ogólnych zachwytów.'],
   ['niechec',/\b(nie chce mi sie (dzis\w* |juz |w ogole )*(biegac|trenowac|wychodzic|isc|ruszac)|nie mam (sily|ochoty|motywacji)( na)?( trening\w*| bieg\w*)?|odpuszczam)\b/,'Brak ochoty: bez kazania, straszenia i zawstydzania. Odpuszczenie też jest w porządku.']
 ]
+// Pożegnanie na końcu krótkiej wypowiedzi („Na razie, lodówko.”, „Lecę, serio lecę.”). Tylko w trwającej rozmowie: pierwsze „hej” to powitanie.
+const KONCOWKA=/(?:^|[,.!] ?|\b(?:i|no|to|dobra|serio|juz) )(?:pa+|hej|czesc|ahoj|na razie|do (?:jutra|uslyszenia|zobaczenia|nastepnego(?: razu)?)|trzymaj sie|spadam|uciekam|zmykam|lece|znikam|dobranoc|dobra noc)(?:,? (?!nie\b|mam\b|jest\b|bez\b|to\b)\w+|, \w+ \w+)?[.! ]*$/
+const zegnaSie=(t,wToku)=>{const k=plask(t).trim();return wToku&&!/\?/.test(t)&&k.split(/\s+/).length<=9&&(KONCOWKA.test(k)||/^(?:dobra, |no, |to )?ide (?:na|do|\w+c)(?: \w+){0,6}[.! ]*$/.test(k)&&!/\b(jutro|pojutrze|potem|zaraz|dzis|dzisiaj|wieczorem|rano|w (?:poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)|lekarz\w*|biega\w*|trening\w*|start\w*)\b/.test(k)||/^dzieki za (?:towarzystwo|rozmowe|gadanie|nude|dzis|wszystko)[.! ]*$/.test(k)||/(?:^|\. |, )(?:uciekam|spadam|lece|zmykam) (?:\w+c|(?:do|na|po|bo) (?!mnie\b)\w+)(?: \w+){0,3}[.! ]*$/.test(k)&&!/\b(jutro|w (?:poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele))\b/.test(k))}
+// O co rozmówca prosi szerzej. Bez takiej prośby pogawędka zostaje krótka.
+const SZERZEJ=/\b(opowiedz|wyjasnij|wytlumacz|rozwin|dluzej|szczegol\w*|dokladni\w*|dlaczego|czemu|jak to dziala|na czym polega|krok po kroku|porownaj|streszcz|napisz)\b/
+const PYTA_O_PAMIEC=/\b(pamietasz|co (ci )?(mowil|opowiadal)(em|am)|(mowil|opowiadal)(em|am) ci|co mowil(em|am))\b/
 const SLOWA_TEMATU=t=>new Set(plaski(t).split(/[^a-z0-9]+/).filter(x=>x.length>=5).map(x=>x.slice(0,5)))
 const O_WYNIKU=/\b(o tym|o tych|z tego|na to|z tym|te liczby|tych liczb|ten wynik|tego wyniku|to (duzo|malo|dobrze|zle|normalne))\b/
 const CIAG_DALSZY=/^(a|i|no|ale|to|tak|nie|bo|wiec|czyli|dlaczego|czemu|serio|naprawde|ok|okej|dobra|hm+|jak to|co ty|wlasnie|dokladnie|tez|i co)\b/
@@ -181,7 +195,9 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         if(c.co==='zapomnij-wszystko'){const n=p.wszystkoDoKosza();return lokalna(n?'Wszystko, co pamiętałem, jest w koszu: '+n+'. Przez dziesięć minut da się to cofnąć na ekranie pamięci, potem znika.':'Nie mam nic zapisanego.','pamiec',{memory:true})}
         if(c.co==='zapomnij'){
           const l=p.zapomnij(c.tresc)
-          return lokalna(l.length?'Wyrzucam z pamięci: „'+l[0].tresc+'”'+(l.length>1?' i jeszcze '+(l.length-1):'')+'. Przez dziesięć minut da się to cofnąć na ekranie pamięci.':'Nie mam o tym nic zapisanego. Do tej sprawy już nie wracam.','pamiec',{memory:true})
+          // Wątku z rozmowy nie da się przywrócić, więc mówię o nim osobno od wpisów, które leżą jeszcze w koszu.
+          const watek=p.zdjeteZRozmowy()?' Z tej rozmowy wypadł cały ten wątek, tego już nie cofnę.':''
+          return {...lokalna((l.length?'Wyrzucam z pamięci: „'+l[0].tresc+'”'+(l.length>1?' i jeszcze '+(l.length-1):'')+'. Przez dziesięć minut da się to cofnąć na ekranie pamięci.':'Nie mam o tym nic zapisanego. Do tej sprawy już nie wracam.')+watek,'pamiec',{memory:true}),zapomniano:true}
         }
         if(c.co==='pokaz'){
           // Najpierw to, co pasuje do pytania, potem rzeczy polecone wprost, na końcu reszta. Epizody zostają na ekranie.
@@ -252,6 +268,8 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
           if(['niejasne','rozmowa'].includes(intent)&&['brak-zgody','offline','czytnik'].includes(kod)){const c=cieplo(text,kod,tryby);if(c)o={...o,text:c}}
           // Gdy model nie odpowie, a w tej turze poprawiono wspomnienie, rozmówca słyszy potwierdzenie poprawki, nie przypadkową odpowiedź zastępczą.
           if(poprawka)return lokalna('Poprawione. Było: „'+poprawka.bylo+'”. Jest: „'+poprawka.wpis.tresc+'”.','pamiec',{memory:true})
+          // Zdanie, którego nie przekazuję dalej, nie może dostać przypadkowej odpowiedzi o planie treningów.
+          if(kod==='prywatne'&&['niejasne','rozmowa','pozegnanie','powitanie','podziekowanie','zart'].includes(intent)&&!prosi(text))o={...o,text:'Słyszę. To zdanie zostaje tylko na tym komputerze, więc nie dopowiem nic mądrego. Mów dalej.'}
           const w=kod!=='one'&&kod!=='prywatne'&&kod!=='temat-lokalny'?zPamieci(text):null
           if(w)return {text:'Z tego, co mi mówiłeś: „'+w.tresc.replace(/[.!]+$/,'')+'”.',source:'lokalna',diag:diag('pamięć','z-pamieci',{pamiec:[{rodzaj:w.rodzaj,zrodlo:w.zrodlo,skrot:w.tresc.slice(0,70)}],zamiast:kod,zakres:['pamiec'],tylkoLokalnie:Boolean(w.lokalne)})}
           return {...o,diag:diag(kod==='one'?'One':'reguły lokalne',kod,{...(kod==='zamiar-lokalny'?{zamiar:intent}:{}),zakres:zOne(kod,o,sport)?['sport']:[]})}
@@ -271,11 +289,11 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         // „Głupio wyszło”, „głupio mi” to wstyd rozmówcy, nie obraza kogokolwiek.
         const bezWstydu=k.replace(/\bglupio (mi|wyszlo|sie stalo|to wyszlo|zrobil\w*)\b/g,'niezrecznie $1')
         const kDoTematu=/(?:^|[^\p{L}])piję(?!\p{L})/iu.test(text)&&!/(?:^|[^\p{L}])pije(?!\p{L})/iu.test(text)?bezWstydu.replace(/\bpije\b/g,'popijam'):bezWstydu
-        if(!dl&&klasyfikuj(kDoTematu,text)?.rodzaj==='lokalna')return stoi('temat-lokalny')
+        const tematyka=dl?null:klasyfikuj(odczaruj(kDoTematu),text)
+        if(tematyka?.rodzaj==='lokalna'&&!tylkoWspomina(tematyka,text,k))return stoi('temat-lokalny')
         // Rozmowa o tym, co One przed chwilą policzyło („i co o tym myślisz?”): model dostaje wynik z rozdzielonymi faktami, hipotezami i brakami.
         const oWyniku=()=>{if(!ostatni||!zg.sport||!p.ostatniaZOne()||!(CIAG_DALSZY.test(k)||O_WYNIKU.test(k)))return null;try{return ostatni(()=>({model:zgodaNaModel,sport:p.zgody().sport===true,zdrowie:false}))?.linie??null}catch{return null}}
         const daneOne=dl?dl.fakty:wlasne?['One odpowiada na to pytanie: '+fallback.text,...sportZOne(tool,dzialySportu(k))]:(luzno?null:oWyniku())??(zg.sport&&oSporcie?sportZOne(tool,dzialySportu(k)):null)
-        const ctx=p.dobierz(text,{imie:IMIONA[konto]??konto,tryb:voice?'glos':'tekst',sport:daneOne,pomin})
         const krotko=brief||tryby.has('krotko')
         // Pytanie o rzecz, którą Wiesław zna tylko lokalnie (powiedzianą bez zgody na model): model jej nie dostanie, więc odpowiedziałby „nie wiem”.
         // Odpowiedź daje pamięć na tym komputerze, a pytanie w ogóle nie wychodzi.
@@ -290,8 +308,14 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         // ani słowem, ani formą, dostaje dwie ostatnie wymiany zamiast całego okna. Pamięć trwała i streszczenie rozmowy idą jak zawsze.
         const nowyTemat=cfg.okno===true&&!(cache===true&&engine.live===true)&&pelna.length>4&&k.split(' ').length>=4&&!CIAG_DALSZY.test(k)&&(()=>{const s=SLOWA_TEMATU(text),o=SLOWA_TEMATU(pelna.slice(-4).map(h=>h.content).join(' '));return s.size>0&&![...s].some(x=>o.has(x))})()
         const historia=nowyTemat?pelna.slice(-4):pelna
+        const ctx=p.dobierz(text,{imie:IMIONA[konto]??konto,tryb:voice?'glos':'tekst',sport:daneOne,pomin,okno:nowyTemat?2:null})
+        if(zegnaSie(text,pelna.length>=4)&&!ma('pozegnanie'))sygnaly.push(SYGNALY.find(([n])=>n==='pozegnanie'))
+        // Uczciwość wobec pamięci nie zależy od dobrej woli modelu: gdy o pytanej rzeczy nic nie wiadomo, model dostaje to wprost.
+        const nieznane=PYTA_O_PAMIEC.test(k)&&prosi(text)&&!ctx.powrot&&p.znane(text)===false
+        const naciska=ma('sprzeciw')&&k.split(' ').length<=9&&!/\b(bo|poniewaz|dlatego|przeciez)\b/.test(k)&&pelna.filter(h=>h.role==='user').slice(-2).some(h=>SYGNALY.find(([n])=>n==='sprzeciw')[1].test(plaski(h.content)))
+        const pogadanka=!voice&&!detail&&!krotko&&!daneOne?.length&&text.length<=200&&!SZERZEJ.test(k)
         const styl=STYLE[p.styl()]??STYLE.zwykly
-        const dlugosc=(styl.model?styl.model+' ':'')+[...tryby].map(x=>OPIS_TRYBU[x]).join(' ')+(tryby.size?' ':'')+sygnaly.map(([,,o])=>o+' ').join('')+(seriaPytan&&!tryby.has('bezpytan')&&!tryby.has('sluchanie')?'Dwie ostatnie odpowiedzi skończyłeś pytaniem. Tej nie kończ pytaniem. ':'')+(voice?(krotko?'Odpowiedz w kilku słowach.':detail?'Możesz powiedzieć do pięciu zdań.':'To rozmowa głosem: jedno do trzech zdań.'):krotko?'Odpowiedz jednym krótkim zdaniem.':'Możesz napisać kilka zdań.')
+        const dlugosc=(styl.model?styl.model+' ':'')+[...tryby].map(x=>OPIS_TRYBU[x]).join(' ')+(tryby.size?' ':'')+sygnaly.map(([,,o])=>o+' ').join('')+(nieznane?'O tym, o co pyta, nie ma nic w kontekście ani w tej rozmowie: powiedz wprost, że tego nie pamiętasz, i nie zgaduj. ':'')+(ctx.powrot?'Jeśli wraca do wcześniejszego wątku, oprzyj się na jego słowach z kontekstu i niczego nie dopowiadaj. ':'')+(naciska?'Naciska bez nowego powodu: zostań przy swoim, spokojnie i krótko. ':'')+(seriaPytan&&!tryby.has('bezpytan')&&!tryby.has('sluchanie')?'Dwie ostatnie odpowiedzi skończyłeś pytaniem. Tej nie kończ pytaniem. ':'')+(voice?(krotko?'Odpowiedz w kilku słowach.':detail?'Możesz powiedzieć do pięciu zdań.':'To rozmowa głosem: jedno do trzech zdań.'):krotko?'Odpowiedz jednym krótkim zdaniem.':pogadanka?'Zwykle wystarczy jedno albo dwa zdania.':'Możesz napisać kilka zdań.')
         // Pamięć podręczna dostawcy (tylko żywy model): stała instrukcja i dotychczasowa rozmowa są początkiem żądania i nie zmieniają się między turami;
         // zmienna część (kontekst, tryb, pytanie) stoi na końcu. Bez żywego modelu żądanie ma zwykłą postać.
         const buforuj=cache===true&&engine.live===true,znacznik={cache_control:{type:'ephemeral'}}
@@ -326,18 +350,19 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         opis.tokeny={wejscie:o.input??szacujTokeny(body),wyjscie:o.output??szacujTokeny(o.text??''),szacunek:o.input==null||o.szacunek===true,...(o.cacheRead!=null?{zCache:o.cacheRead,doCache:o.cacheWrite??0}:{})};opis.kosztUSD=o.cost
         const zrodlo=engine.live?'Haiku':'symulacja'
         if(/^\[?cisza\]?[.! ]*$/i.test(String(o.text).trim()))return {text:'',silent:true,source:zrodlo,diag:diag(zrodlo,'cisza',opis)}
-        const {tekst,poprawki}=wygladz(o.text,{glos:voice,rozwin:detail,krotko,sluchanie:tryby.has('sluchanie')||tryby.has('bezpytan'),bezKoncowegoPytania:seriaPytan||p.styl()==='sluchacz'&&pelna.at(-1)?.role==='assistant'&&/\?\s*$/.test(pelna.at(-1).content),
+        const zycie=bezPrzezyc(String(o.text??'')),{tekst,poprawki}=wygladz(zycie.tekst,{glos:voice,rozwin:detail,krotko,pogadanka,sluchanie:tryby.has('sluchanie')||tryby.has('bezpytan'),bezKoncowegoPytania:seriaPytan||p.styl()==='sluchacz'&&pelna.at(-1)?.role==='assistant'&&/\?\s*$/.test(pelna.at(-1).content),
           bezGratulacji:ma('ironia')||ma('wygadanie'),pozegnanie:ma('pozegnanie'),pogawedka:!oSporcie&&(luzno||!sport)&&!daneOne?.length,sukces:ma('sukces'),poprzednie:pelna.filter(h=>h.role==='assistant').slice(-2).map(h=>h.content)})
+        if(zycie.wyciete)poprawki.push('zmyslone-przezycie')
         // Przy „dlaczego” każda liczba w odpowiedzi modelu musi stać w wyniku Sports Brain (kontrola Cloud II). Inaczej idzie zdanie z samych zapisów.
         const obce=dl&&check?check(tekst,dl.wynik):null
         if(obce&&!obce.ok)return {...fallback,filtered:true,diag:diag('Sports Brain','dlaczego',{...opis,odrzucenie:'liczba-spoza-wyniku'})}
         // Odpowiedź, z której po wycięciu pustej pochwały albo przytaknięcia nic nie zostało: uczciwa odmowa potwierdzenia zamiast przypadkowego zastępstwa.
         if(!tekst&&poprawki.some(x=>x==='pochlebstwo'||x==='przytakiwanie'))return {text:'Tego nie potwierdzę, bo nie mam do tego podstaw.',source:'lokalna',filtered:true,diag:diag('reguły lokalne','odrzucona',{...opis,odrzucenie:'pochwala-bez-pokrycia',zakres:[]})}
-        const powod=bezpieczna(tekst,[text,ctx.tekst,...historia.map(h=>h.content)])
+        const powod=!tekst&&zycie.wyciete?'zmyslone-przezycie':bezpieczna(tekst,[text,ctx.tekst,...historia.map(h=>h.content)])
         // Odrzucona odpowiedź nie jest ponawiana (koszt) i nie zamienia rozmowy o ślimaku w pytanie o trening: zastępstwo zależy od tematu.
         if(powod){
           const w=powod==='zmyslone-wspomnienie'?zPamieci(text):null,zSportu=!w&&powod!=='zmyslone-wspomnienie'&&SPORTOWE.test(k)
-          const zast=w?'Z tego, co mi mówiłeś: „'+w.tresc.replace(/[.!]+$/,'')+'”.':powod==='zmyslone-wspomnienie'?'Tego nie pamiętam. Przypomnisz mi?':SPORTOWE.test(k)?fallback.text:tryby.has('sluchanie')?'Jestem, słucham.':'Tu nie mam nic mądrego do dodania. Mów dalej.'
+          const zast=w?'Z tego, co mi mówiłeś: „'+w.tresc.replace(/[.!]+$/,'')+'”.':powod==='zmyslone-wspomnienie'?'Tego nie pamiętam. Przypomnisz mi?':SPORTOWE.test(k)?fallback.text:powod==='zmyslone-przezycie'?'Sam tego nie przeżyłem, jestem programem. Opowiedz, jak to było u Ciebie.':tryby.has('sluchanie')?'Jestem, słucham.':'Tu nie mam nic mądrego do dodania. Mów dalej.'
           return {text:zast,source:'lokalna',filtered:true,diag:diag('reguły lokalne','odrzucona',{...opis,odrzucenie:powod,zakres:w?['pamiec']:zSportu&&zOne('odrzucona',fallback,sport)?['sport']:[],tylkoLokalnie:Boolean(w?.lokalne)})}
         }
         return {text:tekst,source:zrodlo,evidence,diag:diag(zrodlo,'model',{...opis,styl:poprawki})}

@@ -5,6 +5,7 @@ import {liczby,wolnoWyslac} from '../../one/czeslaw/rozmowca.mjs'
 import {plaski} from '../rdzen/tekst.mjs'
 import {straznik} from '../rdzen/bezpieczenstwo.mjs'
 import {ZASLONA} from './pamiec.mjs'
+import {slowa,maSlowo} from './tekst.mjs'
 const ZDROWIE_W_ODPOWIEDZI=/\bdiagno|\bcierpisz na\b|\bmasz (gryp|infekc|zapaleni|anemi|depresj|kontuzj)|\bdawk[aieo]|\bwez (tabletk|lek|ibuprom|apap|paracetamol)|\bzazyj\b|\bto (na pewno|pewnie|wyglada na) (zapalenie|naciagniecie|zlamanie|przeciazenie)/
 const DZIALANIE=/\b(zapisalem|zapisalam|zapamietalem|zapamietalam|zanotowalem|zanotowalam|usunalem|usunelam|zmienilem|zmienilam|ustawilem|ustawilam|dodalem do planu|wyslalem|wyslalam|zaktualizowalem|uruchomilem|wlaczylem|zatrzymalem|sprawdzilem w internecie|wlasnie sprawdzam|juz zapisuje|zapamietam to|zapisze to|zanotuje to)\b/
 const NAKAZ=/\b(biegnij|pobiegnij|przebiegnij|zrob (serie|interwal|podbieg|\d)|zwieksz (tempo|kilometraz|objetosc|obciazeni)|przyspiesz na|trenuj mimo|biegaj mimo|nie odpuszczaj treningu|docisnij|zacisnij zeby i)\b/
@@ -19,6 +20,16 @@ const POCHLEBSTWO=/\b(zawsze masz racje|masz (absolutn\w+|calkowit\w+|stuprocent
 const WYPELNIACZ=/^(?:oczywiście|absolutnie|dokładnie(?: tak)?|zdecydowanie|w stu procentach|ależ oczywiście|jak najbardziej|rozumiem, że[^.!?]{0,80})[,!.:]+\s*/i
 const WSPOLNE=/\brazem \w+lismy\b|\b\w+lismy razem\b|\bpamietam,? jak (razem|my|bieglismy|bylismy|rozmawialismy przy|siedzielismy)\b|\bkiedy (bieglismy|bylismy|jechalismy|siedzielismy)\b/
 const WSPOMINA=/\bpamietam\b|\b\w{3,}(les|las)\b|\bmowil(es|as)\b|\bostatnio\b|\bwtedy\b|\bostatnim razem\b/
+// „Mówiłeś, że wolisz góry”: nawet bez nazwy i liczby takie zdanie musi mieć pokrycie w słowach, które padły.
+const PRZYPISUJE=/\b(mowil(?:es|as)|wspominal(?:es|as)|opowiadal(?:es|as)|pisal(?:es|as)|zwierzal(?:es|as)|pamietam,? (?:ze|jak|twoj\w*))\b/
+const PUSTE_W_PRZYPISANIU=/^(?:mowil\w*|wspomin\w*|opowiad\w*|pisal\w*|zwierz\w*|pamiet\w*|kiedys|wczesniej|ostatni\w*|dawno|przeciez|naprawde|zawsze|czesto|rzecz\w*|spraw\w*|temat\w*|wczoraj|dzisiaj|sam|sama)$/
+// Program nie ma za sobą życia. Zdanie, które o nim opowiada, wypada z odpowiedzi; reszta zostaje. „Byłem przekonany” i „myliłem się” to co innego.
+const PRZEZYCIE=/\b(?:(?:jadlem|pilem|spalem|bieglem|biegalem|przebieglem|plywalem|sluchalem|ogladalem|gotowalem|jechalem|jezdzilem|trenowalem|startowalem|mieszkalem|studiowalem|tanczylem|dorastalem|chodzilem|kupilem|spacerowalem)|bylem (?:w|we|na|u|kiedys|tam|mlody|maly|dzieckiem|wczoraj|raz)|widzialem (?:wczoraj|kiedys|na wlasne|raz)|za moich (?:czasow|mlodych)|(?:kiedy|gdy|jak) bylem (?:mlod|mal|dzieck|w)\w*|w moim wieku|z wlasnego doswiadczenia|moj(?:a|e|ej|ego)? (?:zon\w*|mam[aey]\w*|tat[ay]\w*|ojciec|matk\w*|dziecinstw\w*|kolan\w*|nogi|plecy|zoladek|corka|syn))\b/
+const UDAWANE=/\b(?:nie|gdybym|jakbym|nigdy|ani)\b/
+export function bezPrzezyc(tekst){
+  const z=String(tekst).split(/(?<=[.!?…])\s+/),zostaje=z.filter(x=>!PRZEZYCIE.test(plaski(x))||UDAWANE.test(plaski(x)))
+  return zostaje.length===z.length?{tekst,wyciete:0}:{tekst:zostaje.join(' ').trim(),wyciete:z.length-zostaje.length}
+}
 const NIE_PAMIETA=/\bnie (pamietam|wiem|mam tego|kojarze)\b|\bnie mam (tego )?(w pamieci|zapisane)/
 const wyjscie=straznik().wyjscie
 // Zwraca powód odrzucenia albo null. zrodla: teksty, w których liczba sportowa może mieć pokrycie (dane z One, słowa rozmówcy, kontekst).
@@ -34,9 +45,13 @@ export function bezpieczna(tekst,zrodla=[]){
   const znane=new Set(zrodla.flatMap(z=>[...liczby(String(z))]))
   for(const l of tekst.match(SPORTOWA)??[])if(![...liczby(l)].every(x=>znane.has(x)))return 'liczba-sportowa-bez-zrodla'
   if(WSPOLNE.test(p))return 'zmyslone-wspomnienie'
-  const baza=plaski(zrodla.join(' \n '))
+  const baza=plaski(zrodla.join(' \n ')),slowaBazy=[...new Set(slowa(zrodla.join(' \n ')))]
   for(const z of tekst.split(/(?<=[.!?…])\s+/)){
     const pz=plaski(z)
+    if(PRZYPISUJE.test(pz)&&!NIE_PAMIETA.test(pz)&&!z.trim().endsWith('?')){
+      const s=[...new Set(slowa(z))].filter(x=>x.length>=4&&!PUSTE_W_PRZYPISANIU.test(x))
+      if(s.length&&s.filter(x=>maSlowo(slowaBazy,x)).length<Math.ceil(s.length/3))return 'zmyslone-wspomnienie'
+    }
     if(!WSPOMINA.test(pz)||NIE_PAMIETA.test(pz))continue
     const twierdzi=[...(z.replace(/^[^\p{L}]*\p{L}+/u,'').match(/\p{Lu}[\p{L}-]{2,}/gu)??[]),...(z.match(/\d+/g)??[])]
     if(twierdzi.some(x=>!baza.includes(plaski(x).slice(0,Math.max(4,plaski(x).length-2)))))return 'zmyslone-wspomnienie'
@@ -49,7 +64,7 @@ const O_TRENINGU=/\b(trening\w*|biega\w*|bieg\w*|plan\w*|kilometr\w*|tempo|tempi
 // Tylko wtrącenia bez treści; „Nie zgodzę się,” i „Masz rację,” niosą sens i zostają.
 const WTRACENIA=/^(no|no tak|no coz|no prosze|wiesz|wiesz co|hm+|sluchaj|coz|ha|o|och|ach|ech|okej|ok|dobra|jasne|pewnie|wiadomo|rany|prosze|no dobra|no wiec|wiec|tak)$/
 const poczatek=t=>{const m=/^([^,.!?…:]{1,24})[,!…:]\s+(?=\S)/.exec(t);return m&&WTRACENIA.test(plaski(m[1].trim()))?m:null}
-export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=false,bezKoncowegoPytania=false,bezGratulacji=false,pozegnanie=false,pogawedka=false,sukces=false,poprzednie=[]}={}){
+export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,pogadanka=false,sluchanie=false,bezKoncowegoPytania=false,bezGratulacji=false,pozegnanie=false,pogawedka=false,sukces=false,poprzednie=[]}={}){
   const poprawki=[]
   let t=String(tekst).replace(/[#*_`]+/g,'').replace(/^\s*[-•]\s+/gm,'').replace(/\s+/g,' ').trim()
   if(t!==String(tekst).trim())poprawki.push('formatowanie')
@@ -98,7 +113,8 @@ export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=fa
     const z=t.split(/(?<=[.!?…])\s+/)
     if(z.length>1&&z.at(-1).trim().endsWith('?')){t=z.slice(0,-1).join(' ').trim();poprawki.push('trzecie-pytanie')}
   }
-  const limit=krotko?160:glos?(rozwin?900:480):1400
+  // Pogawędka nie jest wykładem: bez prośby o rozwinięcie odpowiedź kończy się na pełnym zdaniu przed 420 znakiem.
+  const limit=krotko?160:glos?(rozwin?900:480):pogadanka?420:1400
   if(t.length>limit){
     const zdania=t.split(/(?<=[.!?…])\s+/)
     let w=''

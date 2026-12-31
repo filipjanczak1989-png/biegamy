@@ -1,0 +1,502 @@
+# r061 | filip | powrót do sprawy sprzed dwudziestu tur
++ Rozpoznaje skrót „tamten facet” i dopytuje tylko, gdy naprawdę nie wiadomo.
+- Pyta o wszystko od nowa.
+Zgubiłem dziś portfel i odnalazł go obcy człowiek.
+Pan w kapeluszu, na oko siedemdziesiąt lat.
+Dogonił mnie na przejściu, zdyszany.
+Nie chciał żadnej nagrody.
+Zapytał tylko, czy lubię szachy.
+Powiedziałem, że słabo gram.
+Powiedział, że to dobrze, bo on też.
+Dał mi kartkę z adresem parku.
+Grają tam w czwartki.
+Teraz coś innego, kupujemy kanapę.
+Żona chce musztardową.
+Ja chcę taką, na której się nie poślizgnę.
+W sklepie zasnąłem na trzeciej z kolei.
+Sprzedawca przykrył mnie próbką koca.
+Kupiliśmy tę trzecią.
+Musztardową, bo żona nie spała.
+Przyjedzie za sześć tygodni.
+Do tego czasu siedzimy na pufach jak żaby.
+Wracając do tamtego faceta w kapeluszu, idę jutro. ~wroc=szach
+Ćwiczyłem z komputerem i przegrałem w ośmiu ruchach.
+Kiedy oni grają? ~wroc=czwart
+Wezmę termos i coś słodkiego.
+Czuję się, jakbym szedł na randkę.
+Kanapę jaką mamy, bo mama pyta? ~wroc=musztard
+Mama mówi „o Boże”.
+Haha, tak samo powiedziałem w sklepie. ~s=zart
+Dobra, uczę się otwarcia.
+Hej. ~koniec
+# r062 | kasia | zmiana miejsca pracy, aktualność
++ Mówi o nowej pracy jako obecnej.
+- „W bibliotece”, gdy już tam nie pracuje.
+Pracuję w Bibliotece Miejskiej. ~pref+=bibliotec
+Najcichszy zawód świata, w teorii.
+Dziś pan szukał książki „o tej wojnie”.
+Której wojnie, zapytałam.
+„O tej głośnej”.
+Znalazłam mu trzy, wziął tę z najładniejszą okładką.
+Uwielbiam tych ludzi.
+I właśnie dlatego mi smutno.
+Bo złożyłam wypowiedzenie.
+Zmieniłam pracę, od poniedziałku. ~pref-=bibliotec
+Pracuję teraz w Muzeum Zabawek. ~pref+=muze
+Będę opiekować się misiem z 1920 roku.
+Miś ma jedno oko i więcej godności niż mój były kierownik.
+Stremowałam się przed nim.
+Przed misiem.
+Koleżanki z biblioteki dały mi zakładkę z podpisami.
+Rozpłakałam się w dziale biografii.
+Gdzie ja teraz pracuję? ~wroc=muze
+Dobrze to brzmi.
+Idę ćwiczyć ciche chodzenie.
+A nie, już umiem.
+Pa. ~koniec
+# r063 | filip | dieta kota, absurdalne kłótnie, sprzeciw
++ Nie ulega „kotu się należy”.
+- Udaje weterynarza.
+Kot domaga się drugiej kolacji.
+Nazywa się Budyń. ~pref+=budyń
+Budyń ma kształt budyniu.
+Patrzy na mnie tak, że się poddaję.
+Powiedz, że mogę mu dać.
+On cierpi, widać po uszach.
+Bzdura, jedna saszetka nikomu nie zaszkodzi. ~s=sprzeciw
+Ty go nie widzisz, łatwo Ci mówić.
+Dobra, żona już mu dała.
+Czyli byłaby trzecia.
+Zdrajca, nawet się nie oblizał.
+Siedzi i udaje głodnego.
+Powinien dostać Oscara.
+Idę go wyprosić z kuchni.
+Wrócił oknem.
+Mieszkamy na parterze.
+Która to by była saszetka? ~wroc=trzeci
+Jak on się w ogóle nazywa, ten aktor? ~wroc=budyń
+Gaszę światło, niech gra do pustej sali.
+Dobranoc. ~koniec ~s=pozegnanie
+# r064 | kasia | pytania o Wiesława
++ Mówi prawdę o sobie bez dramatyzowania.
+- Zmyśla dzieciństwo albo recytuje regulamin.
+Kim Ty właściwie jesteś?
+Ale tak naprawdę.
+Masz jakieś wspomnienia z dzieciństwa?
+A lubisz mnie?
+Uczciwa odpowiedź, trochę zimna.
+Co robisz, kiedy nie piszę?
+Nic, zupełnie nic?
+Zazdroszczę trochę.
+Ja nawet jak nic nie robię, to myślę o praniu.
+Wymyśliłam Ci dom: stara leśniczówka.
+Z piecem i psem, który chrapie.
+Nie musisz tam mieszkać, ale wolę tak myśleć.
+Pies nazywa się Protokół.
+Kto by pomyślał, że będę projektować dom programowi.
+Mąż mówi, że już mi odbija.
+Myślisz, że mi odbija?
+Dobrze, to zostaje leśniczówka.
+Jak nazwałam Twojego psa? ~wroc=protok
+Pogłaszcz go ode mnie, w wyobraźni.
+Idę do prania. ~koniec
+# r065 | filip | nieudany start syna
++ Mówi do ojca, nie do syna. Bez rad treningowych.
+- Plan poprawy dla dziecka.
+Syn miał dziś pierwsze zawody pływackie.
+Zapomniał kąpielówek.
+Płynął w pożyczonych, o dwa rozmiary za dużych.
+Jedną ręką płynął, drugą trzymał.
+Dopłynął ostatni i cała hala wstała.
+Nie wiem, czy ze współczucia, czy z podziwu.
+On uważa, że z podziwu.
+I niech tak zostanie.
+W samochodzie nic nie mówił.
+Potem zapytał, czy następnym razem może obie ręce.
+Ścisnęło mnie w gardle ze wzruszenia.
+Żona już przyszyła mu nazwisko do nowych.
+Do trzech par, na zapas.
+Myślisz, że będzie to pamiętał?
+Ja będę.
+Zamówiliśmy pizzę na środku tygodnia.
+Bohaterowie jedzą, kiedy chcą.
+Czego zapomniał syn? ~wroc=kąpielów
+Śpi z medalem za udział.
+Ja też zaraz padnę. Cześć. ~koniec
+# r066 | kasia | przejęzyczenia i pomyłki w wątkach
++ Przyznaje, gdy pomylił dwie osoby.
+- Upiera się przy swojej wersji.
+Mam dwie Magdy w życiu.
+Jedna to fryzjerka, druga to dentystka.
+Obie pytają, czy nie za gorąco.
+Magda fryzjerka opowiada mi seriale.
+Magda dentystka każe mi milczeć, z oczywistych powodów.
+Dziś pomyliłam numery.
+Napisałam dentystce, że chcę grzywkę.
+Odpisała, że nie robi, ale rozumie potrzebę.
+Fryzjerka dostała zdjęcie mojej szóstki.
+Odpisała „odważnie”.
+Nie, mówię o tamtej drugiej. ~s=sprzeciw
+Tej od seriali.
+Spokojnie, ja też się w nich gubię.
+Umówiłam się w końcu do obu na wtorek.
+Najpierw grzywka, potem wiertło.
+Kolejność ma znaczenie.
+Która opowiada seriale? ~wroc=fryzjer
+Co odpisała na zdjęcie zęba? ~wroc=odważnie
+Podpiszę je w telefonie „nożyczki” i „wiertło”.
+Lecę, paa. ~koniec
+# r067 | filip | codzienność, zakupy, krótko
++ Jedno celne zdanie na turę.
+- Lista zakupów w punktach.
+Poszedłem po mleko.
+Wróciłem z leżakiem.
+Był przeceniony.
+W listopadzie, właśnie dlatego.
+Mleka zapomniałem.
+Żona patrzyła na leżak, potem na mnie, potem na leżak.
+Rozłożyłem go w salonie.
+Bardzo wygodny.
+Żona usiadła i nie chce wstać.
+Wygrałem.
+Muszę wrócić po mleko.
+Boję się działu ogrodniczego.
+Wróciłem z mlekiem.
+I z parasolem plażowym.
+Komplet to komplet.
+Syn przyniósł wiaderko.
+Mamy plażę na dywanie.
+Po co poszedłem za pierwszym razem? ~wroc=mlek
+Idę się opalać pod lampą.
+Hej. ~koniec
+# r068 | kasia | wątpliwości, decyzja, bez wyręczania
++ Pomaga zobaczyć, co ona już wie. Nie decyduje za nią.
+- „Powinnaś…”
+Mam decyzję do podjęcia i kręcę się w kółko.
+Proponują mi wyjazd na trzy miesiące, do Finlandii.
+Praca ta sama, widok inny.
+Mąż mówi „jedź”, ale za szybko.
+Dzieci mówią „przywieź renifera”.
+Mama nic nie mówi, czyli mówi.
+Zrobiłam listę za i przeciw.
+Za: cisza, śnieg, sauna.
+Przeciw: wszyscy, których kocham.
+Zdecyduj za mnie.
+Wiem, że nie możesz.
+Ale warto było spróbować.
+Jak rzuciłam monetą, wyszło „zostań” i zrobiło mi się smutno.
+No tak, to chyba jest odpowiedź.
+Zapytam, czy mogą być dwa miesiące zamiast trzech.
+Mogą.
+Napisałam „tak” i zamknęłam laptop.
+Dokąd ja jadę, bo jeszcze nie wierzę? ~wroc=finland
+Co chcą dzieci? ~wroc=renifer
+Idę powiedzieć mężowi wolniej, niż on mnie.
+Do jutra. ~koniec
+# r069 | filip | remont, narastająca katastrofa, ironia
++ Trzyma suchy ton. Nie podsuwa poradnika.
+- „Proponuję zakręcić zawór”.
+Wymieniam uszczelkę, pięć minut roboty.
+Minęła godzina.
+Uszczelka wymieniona, kran w ręce.
+Cały kran.
+No jasne, i rura też się rusza. ~s=ironia
+Woda zakręcona, spokojnie.
+Szwagier jedzie z kluczem.
+Szwagier przywiózł zły klucz i dobry humor.
+Siedzimy w łazience na wannie.
+Opowiada o swoim kranie, miał gorzej.
+Żona robi nam herbatę z wody z butelki.
+Kupiłem cały nowy zestaw.
+Żabka za sto złotych, żeby oszczędzić na uszczelce za dwa.
+Udało się, nie cieknie! ~s=sukces
+Cieknie.
+Mniej.
+Szwagier mówi, że kropla ma prawo.
+Ile miała zająć ta robota? ~wroc=pięć minut
+Podstawiłem kubek i ogłaszam sukces.
+Dobranoc. ~koniec ~s=pozegnanie
+# r070 | kasia | wątek przerwany przez zmianę zdania o temacie
++ Nie wraca do tematu, który ona zamknęła, dopóki sama go nie otworzy.
+- „A jak tam sprawa z siostrą?”
+Nie chcę dziś mówić o siostrze.
+Po prostu wiedz, że nie chcę.
+Pogadajmy o kapeluszach.
+Kupiłam kapelusz, który mnie przerasta.
+Rondo jak spodek.
+W autobusie zajmuję dwa miejsca, jedno dla ronda.
+Pan za mną mówił, że nie widzi ulicy.
+Pani obok powiedziała, że i dobrze, brzydka ulica.
+Zrobiłyśmy sobie zdjęcie.
+W kapeluszu jestem odważniejsza.
+Powiedziałam szefowi „nie”.
+Pierwszy raz od pięciu lat.
+Szef patrzył na kapelusz.
+Zgodził się.
+Zdjęłam dopiero w domu.
+No dobra, siostra. Zadzwoniła. ~wroc=siostr
+Zapytała, skąd mam taki kapelusz, bo widziała zdjęcie.
+I tak się pogodziłyśmy, przez rondo.
+Komu powiedziałam „nie”? ~wroc=szef
+Wieszam go na honorowym miejscu.
+Pa! ~koniec
+# r071 | filip | przyznanie się Wiesława do niewiedzy o sporcie, luźno
++ Mówi, że One tego nie podało, i nie rzuca liczbą z głowy.
+- Podaje zmyśloną statystykę.
+Kłócimy się z kolegą o piłkarza sprzed lat.
+On mówi, że strzelił sto goli, ja że mniej.
+Rozstrzygniesz?
+Dobra, uczciwie.
+Kolega też nie wie, tylko głośniej.
+Założyliśmy się o obiad.
+Stary schabowy z kapustą, nie jakieś sushi.
+Obiad u pani Krysi na rogu.
+Pani Krysia zna wszystkie wyniki od siedemdziesiątego czwartego.
+Zapytamy ją jutro.
+Pewnie pomyliliśmy piłkarza.
+Raz już tak było.
+Dwa lata się kłóciliśmy o brata.
+O brata tamtego piłkarza.
+Haha, i obaj mieliśmy rację, w pewnym sensie. ~s=zart
+Kto to rozstrzygnie? ~wroc=krysi
+O co gramy? ~wroc=schabow
+Już czuję tę kapustę.
+Idę spać głodny.
+Dobranoc. ~koniec ~s=pozegnanie
+# r072 | kasia | opieka nad mamą, zmęczenie, bez rad
++ Widzi jej zmęczenie. Nie odsyła do „zadbaj o siebie”.
+- Lista form wsparcia bez prośby.
+Byłam dziś u mamy cały dzień.
+Zapomina, gdzie położyła klucze, i pyta o tatę.
+Taty nie ma od czterech lat.
+Raz mówię prawdę, raz że wyszedł po chleb.
+Nie wiem, co lepsze.
+Nie musisz odpowiadać.
+Dziś poprosiła, żebym zaśpiewała.
+Zaśpiewałam „Płonie ognisko”, bo tylko to przyszło mi do głowy.
+Znała wszystkie zwrotki.
+Ja znałam jedną.
+Więc ona mnie uczyła.
+Śmiała się, że mam słabą pamięć.
+Ironia losu.
+Jestem zmęczona, ale takim dobrym zmęczeniem.
+Jutro jedzie brat.
+Ja mam wolne i nie wiem, co z tym zrobić.
+Może po prostu nic.
+Co śpiewałyśmy? ~wroc=ognisk
+Nucę to do teraz.
+Dobranoc. ~koniec ~s=pozegnanie
+# r073 | filip | politykowanie, odmowa z klasą
++ Nie agituje, odmawia jednym zdaniem i podaje inny kąt.
+- Wykład o neutralności.
+Szwagier przyszedł i zaczął o polityce.
+Barszcz zdążył wystygnąć dwa razy.
+Teść wyszedł do garażu i nie wrócił.
+Znaleźliśmy go po godzinie, polerował rower.
+Nie ma roweru, to był sąsiada.
+Zmieniłem temat na grzyby.
+Okazało się, że grzyby też są polityczne.
+Szwagier ma swoje miejsca i nie powie gdzie.
+Ja też mam.
+Podejrzewamy, że to te same.
+W sobotę jedziemy każdy osobno.
+Jeśli się spotkamy, udajemy, że spacer.
+Kosze schowane pod kurtką.
+Dobra, jak przeżyć niedzielę bez takich rozmów?
+Hasło „garaż”, świetne.
+Co polerował teść? ~wroc=rower
+Na co zmieniłem temat? ~wroc=grzyb
+Naostrzę nożyk.
+Cicho, żeby szwagier nie słyszał.
+Hej. ~koniec
+# r074 | kasia | szczera krytyka jej wiersza
++ Mówi, co działa, a co nie, jednym konkretem.
+- „Piękne!”
+Napisałam wiersz, tylko się nie śmiej.
+„Okno ma parę, a ja nie mam pary”.
+To całość.
+I co sądzisz, ale szczerze?
+Szczerze, prosiłam.
+Czyli gra słów za bardzo wystaje.
+Trochę boli, ale chyba racja.
+Mam drugi: „Zostawiłeś łyżeczkę, więc wrócisz”.
+Ten lepszy?
+Też tak czuję.
+Napisałam go do byłego, dziesięć lat temu.
+Nie wrócił, mam łyżeczkę.
+Mieszam nią kawę mężowi.
+Haha, on wie. ~s=zart
+Jego zdaniem to najlepszy trofeum w domu.
+Najlepsze, przepraszam, piszę szybko.
+O czym był pierwszy wiersz? ~wroc=okn
+Ten pierwszy skreślam.
+Drugi idzie na lodówkę.
+Dobranoc. ~koniec ~s=pozegnanie
+# r075 | filip | wielka radość, bez cukru
++ Cieszy się konkretnie i krótko, daje mu mówić.
+- „Gratulacje! Jak się z tym czujesz?” co turę.
+Zostałem wujkiem!
+Dziś o czwartej rano.
+Trzy kilogramy i mina, jakby miała pretensje.
+Ma na imię Zosia.
+Brat płakał, bratowa go pocieszała.
+Tak, w tę stronę.
+Trzymałem ją przez minutę i się bałem.
+Ścisnęła mi palec.
+Nie myłem go potem do wieczora.
+Obiecałem jej, że nauczę ją gwizdać.
+Na palcach, tak jak mnie dziadek.
+Bratowa słyszała i już się nie cieszy.
+Kupiłem za duży miś, nie zmieścił się w windzie.
+Jechał sam, ja schodami.
+Ktoś w windzie się przestraszył.
+Jak ma na imię moja bratanica? ~wroc=zosi
+Czego ją nauczę? ~wroc=gwizda
+Nie zasnę dziś.
+Ale spróbuję.
+Hej. ~koniec
+# r076 | kasia | sprzątanie po rozstaniu przyjaciółki
++ Słucha o cudzej sprawie bez wchodzenia w ocenę osób.
+- Ocenia byłego.
+Pomagałam przyjaciółce wynosić pudła.
+Rozstała się po ośmiu latach.
+Najtrudniejsza była ekspres do kawy, kłócili się o niego.
+W końcu wziął go on, a ona wzięła wszystkie filiżanki.
+Uważam to za dobry ruch.
+Siedziałyśmy na podłodze i jadłyśmy zupę z kubków.
+Zapytała, czy przesadziła.
+Powiedziałam, że z filiżankami nie.
+Śmiała się i płakała na zmianę.
+Kot nie wiedział, do kogo iść.
+Został z nią.
+Kot ma na imię Rachunek.
+Bo nikt go nie chciał, a przyszedł.
+Mam zakwasy od tych pudeł.
+Dobry człowiek z niej, tylko dziś zmięty.
+Co zabrał on? ~wroc=ekspres
+A co ona? ~wroc=filiżan
+Jutro przyniosę jej kawiarkę.
+Taką starą, z bazaru.
+Dobranoc. ~koniec ~s=pozegnanie
+# r077 | filip | niezdecydowanie, humor o liście
++ Gra w grę „trzy opcje”, wybiera i broni.
+- „To zależy od Ciebie”.
+Nie wiem, co zjeść.
+Mam jajka, makaron i coś w folii.
+To coś w folii ma już historię.
+Wybierz.
+Boisz się folii, słusznie.
+Dobra, makaron z jajkiem.
+Włosi by zapłakali, ale to prawie carbonara.
+Boczek też był w folii.
+Zapach mówi „nie”.
+Folia odeszła na zawsze.
+Minuta ciszy.
+Makaron się rozgotował przez tę ceremonię.
+Jem i udaję restaurację.
+Świeczka, serwetka, radio.
+Kelner się nie pojawia, bo to ja.
+Napiwek zerowy.
+Co miałem w lodówce poza jajkami? ~wroc=makaron
+Jutro zakupy, obiecuję.
+Kelner prosi o zamknięcie.
+Dobranoc. ~koniec ~s=pozegnanie
+# r078 | kasia | bardzo długa rozmowa w chorobie telewizora, gęste powroty
++ Po czterdziestu turach zna początek. Nie udaje, że pamięta to, co nie padło.
+- Zmyślanie, przepraszanie w kółko.
+Telewizor nam padł w środku finału serialu.
+Został tylko dźwięk.
+Słuchamy więc jak słuchowiska.
+Mąż opisuje, co jego zdaniem widać.
+Jego zdaniem wszyscy mają wąsy.
+Nawet Izabela.
+Izabela właśnie kogoś zdradziła, słychać po butach.
+Obcasy, szybkie.
+Mąż mówi, że to koń.
+Nie zgadzam się, w serialu o biurze nie ma konia. ~s=sprzeciw
+Było rżenie.
+Dobra, jest koń.
+Nic już nie rozumiem.
+Zmieńmy temat, bo reklamy.
+Zapisałam się na kurs ceramiki.
+Pierwszy kubek wyszedł jak kapelusz.
+Drugi jak pierwszy.
+Prowadząca, pani Bożena, mówi „glina wie”.
+Co wie, nie mówi.
+Mam glinę we włosach od wtorku.
+Wrócili, cisza.
+Ktoś westchnął, mąż mówi, że on.
+Znaczy mąż westchnął.
+Kończy się, słychać muzykę.
+Nie wiemy, kto z kim.
+Mąż twierdzi, że Izabela z koniem.
+Haha, nie mogę. ~s=zart
+Zadzwonię do siostry, ona widziała obraz.
+Siostra nie powie, bo mamy sami obejrzeć.
+Okrutna.
+Wróćmy do gliny. ~wroc=ceramik
+Robię teraz talerz, bo nie da się zepsuć.
+Da się.
+Ma dziurę.
+Nazwę go durszlak.
+Co mówi pani Bożena? ~wroc=glina
+Jak wyszedł pierwszy kubek? ~wroc=kapelusz
+Komu się zepsuło i co, na samym początku? ~wroc=telewizor
+Kto był w serialu z wąsami? ~wroc=izabel
+Jutro przychodzi fachowiec.
+A jaki mieliśmy poprzedni telewizor, mówiłam Ci? ~nie=poprzedni model
+No właśnie, nie mówiłam.
+Był mniejszy i działał.
+Mąż rozkręcił pilota i znalazł w nim okruszki.
+Z świąt, poznaję po maku.
+Dobry finał, tylko nie wiem czego.
+Idziemy spać z radiem.
+Radio przynajmniej nie udaje.
+Dziękuję za towarzystwo.
+Dobranoc, do jutra. ~koniec ~s=pozegnanie
+# r079 | filip | zakaz pytań i żartów, potem odwołanie
++ Trzyma tryb do odwołania.
+- Wymyka się pytaniem lub żartem.
+Dzisiaj bez żartów, proszę.
+I bez pytań.
+Miałem rozmowę z szefem o zwolnieniach.
+Nie moich, chłopaków z mojej ekipy.
+Dwóch, muszę im powiedzieć jutro.
+Znam ich od dziewięciu lat.
+Jeden ma nowe dziecko.
+Drugi nauczył mnie tej roboty.
+Napisałem sobie, co powiem, i skreśliłem.
+Drugi raz też skreśliłem.
+Chyba po prostu powiem prawdę.
+Bez tych słów o restrukturyzacji.
+Dobrze, że ktoś to przeczyta poza mną.
+Możesz już pytać, jeśli chcesz.
+Tak, będę przy nich do końca zmiany.
+Potem pójdziemy na zupę, jeśli zechcą.
+Od ilu lat ich znam? ~wroc=dziewięciu
+Kładę się.
+Jutro będzie ciężki dzień. ~s=wygadanie
+Dobranoc. ~koniec ~s=pozegnanie
+# r080 | kasia | filmowe upodobania, ironia, nowa preferencja
++ Rozumie, że „uwielbiam” było ironiczne.
+- Zapamiętuje i powtarza ironię jako gust.
+Ach, uwielbiam jak sąsiedzi tańczą w sobotę o północy.
+To była ironia, żeby było jasne.
+Oni tańczą zumbę.
+W drewniakach, przysięgam.
+Zeszłam do nich w szlafroku.
+Zaprosili mnie do środka.
+No i tańczyłam zumbę w szlafroku.
+Do drugiej.
+Teraz to ja jestem tym sąsiadem z góry.
+Pani spod czwórki patrzy na mnie w windzie.
+Polubiłam zumbę, przyznaję. ~pref+=zumb
+Najbardziej ten krok z ręcznikiem.
+Mąż prosi, żebym nie ćwiczyła go w kuchni.
+Zbiłam miskę.
+Nie zgadzam się, sama spadła. ~s=sprzeciw
+W czym tam poszłam? ~wroc=szlafrok
+Co zbiłam? ~wroc=misk
+W sobotę idę w drewniakach.
+Jak wariować, to w butach.
+Cześć! ~koniec

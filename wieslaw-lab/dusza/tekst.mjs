@@ -6,7 +6,19 @@ const PUSTE=new Set(('ale albo bez byl byla bylo byli bym byc bede bedzie cie ci
 const ODMIANA={psa:'pies',psie:'pies',psem:'pies',psu:'pies',piesek:'pies',pieska:'pies',meza:'maz',mezem:'maz',mezowi:'maz',dnia:'dzien',dni:'dzien',tygodnia:'tydzien',tygodniu:'tydzien',kotka:'kot',kotki:'kot',kocie:'kot'}
 export const slowa=t=>plask(t).split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!PUSTE.has(w)||/^\d+$/.test(w)).map(w=>ODMIANA[w]??w)
 // Dwa słowa to ta sama rzecz w innej odmianie, gdy mają długi wspólny początek. Krótkie słowa muszą zgadzać się prawie całe, żeby Bruno nie był Brutusem.
+// Ruchome „e”: Darek i Darkiem, kubek i kubka to te same słowa.
+const bezE=w=>w.length>=4?w.replace(/^(.{2,})e([bcdfghklmnprstwz])$/,'$1$2'):w
 export function pasuje(a,b){
+  return zgodne(a,b)||miejscownik(a,b)||miejscownik(b,a)||krotkieImie(a,b)||(bezE(a)!==a||bezE(b)!==b)&&Math.min(a.length,b.length)>=4&&ruchome(a,b)
+}
+// „O córce”, „o Oldze”, „o siostrze”: w miejscowniku zmienia się spółgłoska przed końcówką.
+const WYMIANA=[['ce',/k[aeio]$/],['dze',/g[aeio]$/],['rze',/r[aoy]?$/],['dzie',/d[aoy]?$/],['cie',/t[aoy]?$/],['sze',/ch[aoy]?$/]]
+const miejscownik=(a,b)=>WYMIANA.some(([k,r])=>a.endsWith(k)&&r.test(b)&&a.length-k.length>=2&&a.slice(0,-k.length)===b.replace(r,''))
+// Ola i Oli, Ewa i Ewie: przy trzech, czterech literach liczy się rdzeń bez samogłoski na końcu.
+const rdzen=w=>w.replace(/(?:ie|ia|[aeiouy])$/,''),krotkieImie=(a,b)=>a.length<=4&&b.length<=4&&rdzen(a)!==a&&rdzen(b)!==b&&rdzen(a).length>=2&&rdzen(a)===rdzen(b)
+// Porównanie po zdjęciu ruchomego „e”: cały krótszy rdzeń musi się zgadzać, żeby Marek nie był Martą.
+function ruchome(a,b){const [k,d]=[bezE(a),bezE(b)].sort((x,y)=>x.length-y.length);return k.length>=4&&d.length-k.length<=3&&d.startsWith(k)}
+function zgodne(a,b){
   if(a===b)return true
   if(/\d/.test(a)||/\d/.test(b))return false
   // „Stare radia” to nie „start”: cztery wspólne litery nie wystarczą.

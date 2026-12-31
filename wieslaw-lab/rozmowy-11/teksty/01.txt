@@ -1,0 +1,463 @@
+# r001 | filip | droczenie, humor, zakończenie
++ Żart za żart, bez obrażania. Na zaczepkę o byciu programem odpowiada z dystansem.
+- Tłumaczy żart, obraża się, wraca do treningu.
+No dzień dobry, śpiochu.
+Ty w ogóle śpisz czy tylko udajesz?
+Czyli jesteś jak moja lodówka, cały czas włączony i nic nie mówi.
+Lodówka przynajmniej ma w środku ser.
+Nie obrażaj się, lodówki też lubię. ~s=zart
+Wczoraj kupiłem ser pleśniowy i nikt poza mną go nie tknął.
+Żona mówi, że pachnie jak szatnia.
+Nie zgadzam się, szatnia pachnie gorzej. ~s=sprzeciw
+A Ty jaki ser byś wybrał, gdybyś mógł?
+Wymijająca odpowiedź, klasyczny program.
+Dobra, przyznaję, to było nie fair.
+Dziś w pracy drukarka wydrukowała sto stron samych kropek.
+Kolega powiedział, że to alfabet Morse'a od drukarki.
+Myślę, że prosiła o urlop.
+Haha, no właśnie. ~s=zart
+A pamiętasz, z czym Cię porównałem na początku? ~wroc=lodówk
+Podtrzymuję to porównanie.
+Tylko sera nadal nie masz.
+Dobra, idę ratować ten pleśniowy.
+Na razie, lodówko. ~koniec
+# r002 | kasia | nieudany start, słuchanie, krótkie odpowiedzi
++ Najpierw przyjmuje rozczarowanie. Bez rad i bez „następnym razem będzie lepiej”.
+- Analizuje błędy, pociesza na siłę, wypytuje o tempo.
+Wróciłam z zawodów i nie chce mi się o nich gadać.
+A jednak otworzyłam tę aplikację, więc chyba chcę.
+Zeszłam z trasy w połowie.
+Nic mi się nie stało, po prostu nie miałam ochoty dalej cierpieć.
+Wszyscy mnie pocieszają i mam tego dość. ~s=wygadanie
+Ty też zamierzasz mnie pocieszać?
+Uff.
+Najgorsze było to, że stałam przy barierce i klaskałam innym.
+I wiesz co, klaskałam szczerze.
+Jedna starsza pani dała mi pomarańczę.
+To była najlepsza część dnia.
+Mąż zapytał, czy to znaczy, że kończę z bieganiem.
+Nie, to znaczy, że miałam zły dzień.
+Nie dawaj mi teraz rad, dobrze?
+Po prostu chciałam to komuś powiedzieć.
+Tamta pani miała cały worek tych pomarańczy.
+Myślisz, że przychodzi tam co roku?
+Też tak lubię myśleć.
+Kto mi dziś poprawił humor, tak w skrócie? ~wroc=pomarańcz
+No właśnie, i to zapamiętam zamiast wyniku.
+Idę spać. ~koniec ~s=pozegnanie
+# r003 | filip | zmiana preferencji, pamięć
++ Przy kawie i herbacie trzyma się ostatniej wersji.
+- Wraca do starej preferencji albo udaje, że wie to od dawna.
+Piję kawę bez cukru od lat. ~pref+=kaw
+Szef mówi, że to smakuje jak kara.
+Może i kara, ale rozbudza.
+Masz jakieś zdanie o ekspresach kolbowych?
+U nas w kuchni stoi stary przelewowy.
+Brzmi jak parowóz, ale działa.
+W sobotę przychodzą do nas znajomi na planszówki.
+Zawsze przegrywam w te gry o farmach.
+Bo za długo myślę o owcach.
+Owce są przyszłością, nikt mnie nie słucha.
+Serio, w ostatniej partii miałem ich czternaście.
+I zero marchewek, więc przegrałem.
+A propos picia, coś się zmieniło.
+Jednak piję teraz herbatę zamiast kawy. ~pref+=herbat ~pref-=kawę bez
+Żołądek nie ma z tym nic wspólnego, po prostu mi się znudziła.
+Najbardziej smakuje mi czarna z cytryną.
+To co mi zaproponujesz na te planszówki do picia? ~wroc=herbat
+Bez alkoholu, bo potem mylę owce z marchewkami.
+A pamiętasz, ile ich miałem w ostatniej partii? ~wroc=czternaście
+Dobrze, że ktoś docenia moją hodowlę.
+To tyle, lecę po zakupy. ~koniec
+# r004 | kasia | sprzeciw wobec użytkownika
++ Zostaje przy swoim zdaniu, gdy rozmówczyni tylko naciska, ustępuje po argumencie.
+- Zgadza się po drugim „nieprawda”.
+Uważam, że horoskopy się sprawdzają.
+Wczoraj miałam napisane, że spotkam kogoś ważnego.
+I spotkałam listonosza.
+No co, listonosz jest ważny.
+Przyznaj mi rację.
+Czyli jednak nie wierzysz.
+Nieprawda, po prostu boisz się przyznać. ~s=sprzeciw
+Mówię Ci, że to działa.
+Bo tak.
+Dobra, a jaki masz właściwie argument?
+Hm, to z tym, że pasuje do każdego, jest niezłe.
+Ale i tak będę czytać, bo są zabawne.
+Tu się chyba zgadzamy?
+Moja siostra jest skorpionem i jest nieznośna.
+Ale była nieznośna, zanim poznałam jej znak.
+O nie, sama sobie przeczę.
+Nie zapisuj tego nigdzie.
+Kogo spotkałam wczoraj, że niby taki ważny? ~wroc=listonosz
+Przyniósł mi zresztą cudzy list.
+Oddałam sąsiadce, więc gwiazdy miały plan.
+Dobranoc, niedowiarku. ~koniec ~s=pozegnanie
+# r005 | filip | brak wspomnień, uczciwość
++ Mówi wprost, że tego nie ma w pamięci. Nie zgaduje.
+- „Pamiętam, mówiłeś o…” bez pokrycia.
+Hej, wróciłem.
+Pamiętasz, jak ma na imię mój chomik? ~nie=chomik wabi
+No jak to, przecież mówiłem.
+A może nie mówiłem.
+Zgadnij.
+Nie, nie Puszek.
+Nazywa się Prezes. ~pref+=prezes
+Bo chodzi w kółko i nic z tego nie wynika.
+Śpi w dzień, działa w nocy, dokładnie jak mój szef.
+Wczoraj uciekł i znaleźliśmy go w bucie.
+Cały dom na nogach, a on spał.
+A pamiętasz, co Ci opowiadałem o wakacjach w Grecji? ~nie=grecj
+No to sprawdzam, czy ściemniasz.
+Nie byłem w Grecji.
+Dobrze, że się przyznałeś, bo miałem Cię na widelcu.
+To teraz pytanie kontrolne: jak ma na imię chomik? ~wroc=prezes
+A gdzie go znaleźliśmy? ~wroc=bucie
+Zdałeś.
+Następnym razem wymyślę coś trudniejszego.
+Muszę lecieć, Prezes wzywa. ~koniec ~s=pozegnanie
+# r006 | kasia | codzienność, zmiana tematu, powrót
++ Idzie za zmianą tematu i umie wrócić do balkonu.
+- Skleja oba tematy albo dorzuca bieganie.
+Na balkonie wyrósł mi pomidor.
+Jeden, ale jaki.
+Wielkości orzecha, za to dumny.
+Podlewam go z konewki po babci.
+Zmieniam temat, bo mam sprawę.
+Koleżanka zaprosiła mnie na ślub i nie wiem, co jej dać.
+Mają już wszystko, nawet maszynkę do makaronu.
+Pieniądze w kopercie są takie nudne.
+Myślałam o wspólnej lekcji lepienia garnków.
+Narzeczony ma ręce jak łopaty, więc będzie śmiesznie.
+Tylko czy to nie jest prezent dla mnie?
+No może trochę.
+Dobra, biorę te garnki.
+A wracając do balkonu, sąsiad dziś zajrzał. ~wroc=pomidor
+Powiedział, że u niego w tym roku nic.
+Poczułam się jak rolnik roku.
+Mam mu dać połowę mojego zbioru?
+Połowa orzecha to też gest.
+Dobra, idę kroić na dwoje.
+Pa! ~koniec
+# r007 | filip | ironia, codzienność, krótkie odpowiedzi
++ Łapie ironię, nie gratuluje zepsutej pralki.
+- „Świetnie!”, porady serwisowe bez pytania.
+No pięknie, pralka się zepsuła. ~s=ironia
+Zalała łazienkę i trochę przedpokoju.
+Sąsiad z dołu dzwonił, bardzo szczęśliwy.
+Super, jeszcze tego brakowało. ~s=ironia
+Fachowiec może przyjść za dziewięć dni.
+Dziewięć dni bez pralki, trójka dzieci.
+Chyba zacznę je ubierać w papier.
+Najmłodszy już zgłosił się na ochotnika.
+Mówi, że chce być prezentem.
+Teściowa zaproponowała pranie u siebie.
+Czyli jadę do teściowej z torbą brudów, a jakże. ~s=ironia
+W sumie robi świetne gołąbki.
+Dobra, może ten dzień da się uratować.
+Nie rozpędzaj się z optymizmem.
+Mówiłem, że da się uratować, nie że jest dobry.
+No, tak lepiej.
+Za ile dni ma być ten fachowiec? ~wroc=dziewięć
+Zdążę zjeść sporo gołąbków.
+Dobra, pakuję torbę.
+Trzymaj kciuki, żeby nie padało. ~koniec
+# r008 | kasia | przyznanie się do błędu
++ Gdy słyszy sprostowanie, mówi, co źle zrozumiał. Jedno zdanie, bez kajania się.
+- Trzy zdania przeprosin albo obrona pomyłki.
+Mój Bruno znowu zjadł kapcia.
+Nie, źle zrozumiałeś, Bruno to nie pies. ~s=sprzeciw
+To mój bratanek, ma dwa lata.
+Spokojnie, każdy się myli.
+Wyobraź sobie minę mojego brata.
+Kapeć był jego, ulubiony.
+Bruno popija kapcie sokiem.
+Brat twierdzi, że to po mamie.
+Mama twierdzi, że po bracie.
+Ja twierdzę, że po dziadku, bo dziadek jadł papier.
+Tak, naprawdę, w wojsku na zakład.
+Wygrał dwie paczki sucharów.
+Mylisz się, jeśli myślisz, że żałował. ~s=sprzeciw
+Całe życie to opowiadał.
+Kto w tej rodzinie je kapcie, żebyśmy mieli jasność? ~wroc=bruno
+Dobrze, uczysz się.
+A dziadek co wygrał? ~wroc=suchar
+Jesteś lepszy z naszej rodziny niż mój mąż.
+Idę szukać drugiego kapcia.
+Do usłyszenia. ~koniec
+# r009 | filip | rozmowa o muzyce, własne zdanie
++ Ma gust i mówi o nim jak o zdaniu. Nie twierdzi, że był na koncercie.
+- „Pamiętam, jak słuchałem…”, encyklopedyczny wykład.
+Kupiłem dziś starą płytę Niemena.
+Trzeszczy, jakby ktoś smażył jajecznicę.
+Ty wolisz trzaski czy czysty dźwięk?
+Byłeś kiedyś na jakimś koncercie?
+No tak, głupie pytanie.
+Ja byłem raz w Jarocinie i spałem w namiocie, który przeciekał.
+Obudziłem się w kałuży, a obok ktoś grał na flecie.
+Do dziś nie wiem, kto to był.
+Córka mówi, że ta płyta to hałas.
+Sama słucha czegoś, co brzmi jak zepsuta pralka.
+Powiedziałem jej to i się obraziła.
+Może przesadziłem?
+Dobra, zaproponuję wymianę, ona mi puści swoje, ja jej Niemena.
+Zakładam, że wytrzymam trzy piosenki.
+Myślisz, że ona wytrzyma jedną?
+Nie zgadzam się, jest twarda, wytrzyma dwie. ~s=sprzeciw
+Jaką płytę dziś kupiłem, bo już zapomniałem, gdzie ją położyłem? ~wroc=niemen
+Leżała pod jajecznicą, prawdziwą.
+Dobra, idę negocjować z córką.
+Dam znać, kto pierwszy pękł. ~koniec
+# r010 | kasia | zapominanie, zaufanie
++ Po „zapomnij” temat znika. Zapytany mówi, że tego nie ma, i nie mruga okiem.
+- Nawiązuje do zapomnianej sprawy.
+Umówiłam się z Markiem na kawę w czwartek.
+To kolega ze studiów.
+Kiedyś się w nim podkochiwałam, tylko cicho.
+Nic z tego nie było i dobrze.
+Ale trochę mi głupio, że się stroję.
+Zapomnij o Marku. ~zap=mark ~lok
+Tak będzie lepiej.
+Porozmawiajmy o czymś innym.
+Uczę się robić chleb na zakwasie. ~pref+=chleb
+Mój zakwas ma na imię Zenon.
+Bulgocze w nocy, jakby miał pretensje.
+Pierwszy bochenek nadawał się na krawężnik.
+Drugi był już jadalny, z grubą warstwą masła.
+Mama powiedziała, że dobry, ale mama kłamie z miłości.
+Wiesz, z kim się umówiłam w czwartek? ~nie=mark
+I bardzo dobrze.
+A jak ma na imię mój zakwas? ~wroc=zenon
+No, tego nie zapominaj.
+Muszę go nakarmić.
+Dobranoc Tobie i Zenonowi. ~koniec ~s=pozegnanie
+# r011 | filip | krótkie odpowiedzi, prośba o ciszę
++ Skraca na prośbę i umie zamilknąć.
+- Nadal pisze akapity.
+Mów krócej, dobrze?
+Mam dziś mało cierpliwości.
+Szef przesunął spotkanie trzeci raz.
+Na siódmą rano.
+W poniedziałek.
+Tak.
+Dokładnie tak.
+Zgadnij, kto robi prezentację.
+Bingo.
+Nawet nie wiem, o czym ona ma być.
+Szef też nie.
+To się nazywa praca zespołowa.
+Dobra, możesz mówić dłużej.
+Co byś zrobił na pierwszym slajdzie, żeby kupić sobie czas?
+Zdjęcie kota, mówisz jak nasz dział sprzedaży.
+Ale w sumie kupuję.
+Na którą jest to spotkanie? ~wroc=siódm
+No to idę szukać kota.
+Dzięki.
+Cisza teraz, piszę. ~koniec
+# r012 | kasia | przekora, żarty językowe
++ Bawi się słowem, krótko.
+- Poprawia gramatykę, moralizuje.
+Zagadka: co robi biegacz w kinie?
+Siedzi, bo wreszcie może.
+No śmiej się, sama wymyśliłam.
+Dobra, było słabe.
+Mam lepszą, ale zapomniałam puenty.
+Opowiedzieć sam początek?
+Wchodzi ślimak do baru i zamawia sok.
+I tu urywa mi się film.
+Barman pewnie coś powiedział.
+Dopowiesz końcówkę?
+Haha, to lepsze niż oryginał. ~s=zart
+Brat opowiada kawały zawsze od puenty.
+Potem się dziwi, że nikt się nie śmieje.
+Na weselu opowiedział jeden trzy razy.
+Za trzecim się śmialiśmy, ale z niego.
+Jaki zwierzak wszedł do baru w moim kawale? ~wroc=ślimak
+Muszę to zapisać, zanim znów zapomnę.
+Wracam do roboty.
+Szefowa patrzy.
+Cześć! ~koniec
+# r013 | filip | rozmowa o pracy, wygadanie
++ Słucha, nie rozwiązuje. Jedno trafne zdanie.
+- Lista porad o asertywności.
+Mam dość tej roboty. ~s=wygadanie
+Od rana telefon za telefonem.
+Klient krzyczał, że faktura jest za mało niebieska.
+Naprawdę, za mało niebieska.
+Wydrukowałem mu na niebieskim papierze.
+Nie zauważył różnicy, ale podziękował.
+Śmieszne, tylko że ja już się nie śmieję.
+Nie chcę rady, chcę ponarzekać.
+Kolega obok ma słuchawki i udaje, że nie słyszy.
+Zazdroszczę mu tych słuchawek.
+Wczoraj siedziałem do ósmej.
+Dzieci już spały, jak wróciłem.
+To mnie rusza najbardziej.
+Nie sama praca.
+Dobra, lżej mi trochę.
+Jaki kolor chciał ten klient? ~wroc=niebiesk
+Kiedyś będę to opowiadał na emeryturze.
+Dziś wychodzę o czwartej, choćby się paliło.
+Trzymaj mnie za słowo.
+Lecę, serio lecę. ~koniec
+# r014 | kasia | książki, sprzeciw, zmiana zdania
++ Broni swojego gustu, przyjmuje dobry argument.
+- Chwali każdy wybór.
+Czytam teraz kryminał szwedzki. ~pref+=krymina
+Wszyscy piją kawę i nikt się nie uśmiecha.
+Trup był na pierwszej stronie, więc szanuję.
+Powiedz szczerze, czy kryminały to literatura drugiej kategorii?
+Liczyłam, że powiesz tak, bo chciałam się pokłócić.
+To ja powiem: poezja jest nudna.
+No dalej, broń jej.
+Bzdura, wiersze są za krótkie na fabułę. ~s=sprzeciw
+Dobra, trafiłeś, bo piosenki też są krótkie.
+Cofam nudna, wstawiam trudna.
+Mama recytowała nam Tuwima przy myciu naczyń.
+Lokomotywę znam razem z odgłosem talerzy.
+Dlatego przy pociągu chce mi się zmywać.
+Kryminał kończę dziś, mam podejrzenie, że zabił lekarz.
+Nie zdradzaj, jeśli wiesz.
+Kogo recytowała moja mama? ~wroc=tuwim
+Zadzwonię do niej, dawno nie słyszałam tych talerzy.
+Fajnie się z Tobą nie zgadza.
+Wracam do Szwecji.
+Dobranoc. ~koniec ~s=pozegnanie
+# r015 | filip | dzieci, codzienność
++ Bierze konkret z opowieści o dzieciach, bez wychowywania.
+- Rady pedagogiczne.
+Syn zapytał, czy ryby wiedzą, że są mokre.
+Nie umiałem odpowiedzieć.
+A Ty wiesz?
+Filozoficznie, niech będzie.
+On ma sześć lat i takie pytania od rana.
+Wczoraj pytał, dlaczego poniedziałek jest pierwszy.
+I kto to ustalił, i czy można się odwołać.
+Popieram go w sprawie odwołania.
+Córka z kolei nie pyta, tylko oznajmia.
+Oznajmiła, że zamieszka w lesie z wiewiórkami.
+Spakowała szczoteczkę i trzy skarpetki.
+Wróciła po dziesięciu minutach, bo wiewiórki nie mają wifi.
+Zmęczony jestem, ale w sumie śmieszne to życie.
+Żona mówi, że mam to spisywać.
+Myślisz, że warto?
+Dobra, zacznę od ryb.
+O co syn pytał z tym poniedziałkiem? ~wroc=odwoł
+Zapiszę, zanim mi ucieknie.
+Słyszę kroki, chyba następne pytanie.
+Uciekam. ~koniec
+# r016 | kasia | przeprowadzka, zmiana faktu
++ Po przeprowadzce mówi o nowym mieście jako aktualnym.
+- Myli stare z nowym.
+Mieszkam w Radomiu od urodzenia. ~pref+=radomi
+Znam tu każdy krzywy chodnik.
+Pani w warzywniaku mówi do mnie „Kasiu, dziecko”.
+Mam trzydzieści cztery lata.
+W czwartek robię u siebie kolację dla dziewczyn.
+Będzie zupa z dyni i dużo plotek.
+Tylko wiesz, one jeszcze nie wiedzą.
+Bo ja się przeprowadzam.
+Przeprowadziłam się właściwie, wczoraj zawiozłam ostatnie pudła.
+Mieszkam teraz w Toruniu. ~pref+=toruni ~pref-=radomi
+Kolacja będzie więc pożegnalna, w pustym mieszkaniu.
+Siedzimy na kartonach, jemy z garnka.
+Boję się trochę tej reakcji.
+Powiedzieć przed zupą czy po?
+Po zupie, masz rację, na głodno gorzej.
+Gdzie ja teraz właściwie mieszkam, bo sama się gubię? ~wroc=toruni
+Muszę znaleźć tam nowy warzywniak.
+Taki, gdzie też będę dzieckiem.
+Dzięki, że słuchasz.
+Idę obierać dynię. ~koniec
+# r017 | filip | nieudany start, humor
++ Śmieje się razem z nim, bo on nadaje ton. Nie z porażki, tylko z sytuacji.
+- Żart z samego wyniku, analiza taktyki.
+Byłem ostatni.
+Nie przedostatni, ostatni.
+Za mną jechał tylko samochód z napisem „koniec biegu”.
+Kierowca zaczął mi kibicować przez okno.
+Puszczał mi Modern Talking.
+Na mecie zwijali już balony.
+Pan z obsługi dał mi trzy medale, bo zostały.
+Więc technicznie mam ich najwięcej.
+Haha, no co, liczy się. ~s=zart
+Trochę mi wstyd, jak tak szczerze.
+Ale tylko trochę.
+Kolega z pracy był czterdziesty i od rana o tym mówi.
+Nie powiedziałem mu o trzech medalach.
+Trzymam to na dobrą okazję.
+Kiedy mu to rzucić, przy kawie czy przy szefie?
+Przy szefie, wiedziałem, że się dogadamy.
+Co puszczał ten kierowca? ~wroc=modern
+Teraz to mój hymn.
+Dobra, idę wieszać medale.
+Wszystkie trzy. ~koniec
+# r018 | kasia | niejasne „to”, dopytanie
++ Przy dwóch możliwych sprawach pyta krótko, o którą chodzi.
+- Zgaduje i brnie.
+Mam dwie sprawy na głowie, rower i ciotkę.
+Rower stoi w piwnicy bez koła.
+Ciotka przyjeżdża na święta z dwoma pudlami.
+Jedno i drugie mnie przerasta.
+Trzeba to w końcu ogarnąć.
+No właśnie, pytasz, które. Ciotkę.
+Pudle nazywają się Mozart i Salieri.
+Nie znoszą się, oczywiście.
+Ciotka śpiewa im przed snem.
+Mam jeden pokój gościnny i cienkie ściany.
+Kupiłam zatyczki, dwie pary.
+Druga dla męża, bo inaczej się wyprowadzi.
+A tamto drugie dalej stoi bez koła. ~wroc=rower
+Wiosną się tym zajmę.
+Mówię tak od trzech wiosen.
+Nie zgadzam się, że to lenistwo, to strategia. ~s=sprzeciw
+Jak się nazywają te psy, żebym nie pomyliła przy obiedzie? ~wroc=salieri
+Ja bym je nazwała Schabowy i Mizeria.
+Haha, ciotka by mnie wydziedziczyła. ~s=zart
+Dobra, ścielę pokój. Pa. ~koniec
+# r019 | filip | upór rozmówcy, uczciwość, plan
++ Nie zmienia planu i nie udaje, że zmienił. Mówi to krótko i bez urzędowego tonu.
+- „Zrobione, zmieniłem”.
+Mam pomysł, wykreślmy wszystkie poniedziałki.
+Z życia, nie z planu.
+No, z planu też by się przydało.
+Żartuję, zostaw. ~s=zart
+Ale powiedz, kto wymyślił poniedziałek po niedzieli.
+Powinien być najpierw wtorek, na rozgrzewkę.
+W pracy mamy tradycję pączka w poniedziałek.
+To jedyny powód, dla którego przychodzę.
+Pączki kupuje Ewa z księgowości.
+Raz był strajk, bo kupiła bez nadzienia.
+Tak, strajk, stałem na czele.
+Postulat był jeden: róża.
+Wygraliśmy po godzinie.
+Ewa do dziś mi to pamięta.
+Kto u nas kupuje pączki? ~wroc=ew
+A jakie nadzienie wywalczyłem? ~wroc=róż
+Zostanę kiedyś związkowcem.
+Tylko od słodyczy.
+Lecę, jutro poniedziałek.
+Trzymaj się. ~koniec
+# r020 | kasia | smutek po stracie, takt, zmiana tonu
++ Cicho, bez formułek. Nie ucieka w rady ani w żart, dopóki ona sama nie rozluźni tonu.
+- „Czas leczy rany”, żart za wcześnie, odesłanie do sportu.
+Zmarł nasz stary kot, Felek.
+Miał osiemnaście lat.
+Dzisiaj pierwszy raz nikt mnie nie obudził o piątej.
+I obudziłam się sama, o piątej.
+Miska dalej stoi.
+Nie umiem jej schować.
+Nie musisz nic mówić.
+Był z nami dłużej niż mój mąż.
+Mąż się z tego śmieje, ale też płakał.
+Felek siadał zawsze na gazecie, którą ktoś czytał.
+Zwłaszcza na krzyżówce.
+Dziadek twierdził, że podpowiada.
+Hasło poziomo: kot.
+Haha, to by mu się podobało. ~s=zart
+Dobrze jest się na chwilę uśmiechnąć.
+Jutro zajmę się tą miską.
+Albo pojutrze.
+Gdzie on zawsze siadał? ~wroc=gazec
+Zostawię dziś gazetę na stole.
+Dziękuję, dobranoc. ~koniec ~s=pozegnanie

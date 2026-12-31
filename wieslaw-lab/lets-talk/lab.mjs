@@ -196,7 +196,10 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(open?.nr&&zamkniecie(text,open.poziom,open.swiezy))return local(open.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,{held:true})
        // Polecenia pamięci obsługuje dusza, lokalnie i bez modelu. Przy aktywnym alarmie wolno tylko zapominać i cofać zgodę.
        if(dusza){const g=dusza.granice({text,held:!cleared()});if(g){if(g.sterowanie)proposal=null;return g}
-         const m=dusza.przed({text,voice,held:!cleared(),consent});if(m)return m}
+         const m=dusza.przed({text,voice,held:!cleared(),consent})
+         // Zapomnienie obejmuje też roboczy zapis rozmowy w rdzeniu, nie tylko pamięć duszy.
+         if(m?.zapomniano){chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)}
+         if(m)return m}
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        if(/kasi[aę].*wyprzedz.*koncze kariere/.test(k))return local('Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?')
        proposal=null
@@ -207,6 +210,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const oPlan=/^(?:a |to |no |i )*co (?:ja )?(?:mam|robie|biegam|mnie czeka)(?: (?:na|w|we))? (?:dzis|dzisiaj|jutro|pojutrze|poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)(?: (?:rano|wieczorem|po poludniu))?[?.! ]*$/.test(k)
        // „A pojutrze?” zaraz po odpowiedzi One jest dopowiedzeniem do poprzedniego pytania: One dostaje je w pełnej postaci.
        const pelne=dusza?.dopowiedz(text)??null
+       const ustawienia={...(chat.pamiec.preferencje?.wez?.()??{})}
        const out=await chat.powiedz(pelne??(askRun?'Idę pobiegać, '+text:reluctant?'Nie mam motywacji':oPlan?text.replace(/[?.! ]+$/,'')+' w planie?':text))
        const safe=await core.ograniczenia(a)
        if(!safe.model||out.slady?.stanBezpieczenstwa||out.zdrowie){
@@ -224,7 +228,11 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(typeof calc?.tresc==='string'&&calc.tresc.trim())return local(calc.tresc.slice(0,600),{evidence:{source:typeof calc.zrodlo==='string'?calc.zrodlo:'kalkulator Cloud II'}})
        const intent=out.zamiar
        if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}
-       if(out.zrodlo==='bezpieczenstwo'||intent.startsWith('pamiec-')||intent==='preferencja')return local(out.tresc)
+       // Opowieść („mówią na mnie pan Pingwin”, „tego nie zapominaj”) nie jest poleceniem dla rdzenia: ustawienie wraca do poprzedniego, a rozmowa idzie dalej.
+       // Polecenie usunięcia odwraca tylko jawne „nie zapominaj”; w razie wątpliwości usunięcie zostaje.
+       const naOpak=Boolean(dusza)&&out.zrodlo!=='bezpieczenstwo'&&(luzno&&intent==='preferencja'||intent==='pamiec-usun'&&/\bnie (zapominaj|usuwaj|kasuj|wymazuj)\b/.test(k)&&!/\b(zapomnij|usun|skasuj|wykasuj|wymaz)\b/.test(k))
+       if(naOpak){const teraz=chat.pamiec.preferencje.wez();for(const n of Object.keys(teraz))if(!Object.hasOwn(ustawienia,n))chat.pamiec.preferencje.usun?.(n);for(const [n,w] of Object.entries(ustawienia))if(teraz[n]!==w)chat.pamiec.preferencje.ustaw(n,w)}
+       if(!naOpak&&(out.zrodlo==='bezpieczenstwo'||intent.startsWith('pamiec-')||intent==='preferencja'))return local(out.tresc)
        if((runOpen||intent==='ide-biegac')&&distance&&!risk&&!k.includes('?')&&!/\bnie\b/.test(k)){
          proposal=null
          const metry=metryZTekstu(distance[1]+' km')
@@ -252,7 +260,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const sport=luzno?undefined:({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=luzno&&(['plan','rekord','trening','tempo','start'].includes(intent)||out.zlecenie)?local('Słyszę. O tym porozmawiam, gdy będzie połączenie i zgoda na model; bez nich pomogę w treningu.',{intent}):local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
-       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan'||pelne!==null,evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c},...(ochrona?{czytnik:()=>moznaModel(h.odczyt)}:{})})
+       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent:naOpak?'rozmowa':intent,sport,pewne:oPlan&&intent==='plan'||pelne!==null,evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c},...(ochrona?{czytnik:()=>moznaModel(h.odczyt)}:{})})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
        if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback
