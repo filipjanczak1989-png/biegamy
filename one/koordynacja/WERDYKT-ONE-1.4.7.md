@@ -1,6 +1,6 @@
 # Werdykt A: BiegaMy One 1.4.7
 
-Stan na 31 grudnia 2026. Przygotował Klaudiusz I jako autor. **To karta do niezależnego odbioru, a nie werdykt.** Wystawia go Janusz, po próbach Wicedyrektora i odbiorze osobistym Filipa i Kasi. Wiesława ocenia osobna karta: `WERDYKT-WIESLAW-1.4.7.md`.
+Stan na 1 stycznia 2027. Przygotował Klaudiusz I jako autor. **To karta do niezależnego odbioru, a nie werdykt.** Wystawia go Janusz, po próbach Wicedyrektora i odbiorze osobistym Filipa i Kasi. Wiesława ocenia osobna karta: `WERDYKT-WIESLAW-1.4.7.md`.
 
 ## Co podlega odbiorowi
 
@@ -42,6 +42,10 @@ Z tego samego powodu nie przeniosłem do One reguł Cloud III rozpoznających ob
 ## Awaria Wiesława, gdy ktoś go włączy
 
 Silnik, który nie wstaje, rzuca wyjątki, nie odpowiada nigdy albo ma zepsute tabele, nie zatrzymuje żadnego polecenia One. Brak modelu i wyczerpany budżet niczego nie zmieniają, bo One z modelu nie korzysta. Granica: Wiesław działa w tym samym procesie, więc kod, który zająłby procesor w pętli, zatrzymałby także One. Przy wyłączonym Wiesławie to nie grozi. Osobny proces to warunek z karty B.
+
+## Zestaw testów bez Wiesława
+
+Cały zestaw na `0106a71b` z `BM_BEZ_WIESLAWA=1`: 2604 testy, 2283 przeszły, 319 nie, 2 pominięte. Tych 319 pyta Wiesława albo sprawdza jego tabele i ekrany. Prawie wszystkie kończą się odmową 503, dwadzieścia dwa inne przejrzałem po kolei. Żaden nie wskazał usterki podstawowego One. Droga 23 kroków (`convergence-beta23`) od tego przebiegu działa w obu ustawieniach, od założenia konta do jego usunięcia. Ograniczenie: testy alarmu i świadków, które zakładają alarm rozmową, nie mówią nic o One bez Wiesława. Tę drogę sprawdzają `niezalezne-one` i próby `niezalezne`.
 
 ## Bramki One
 
