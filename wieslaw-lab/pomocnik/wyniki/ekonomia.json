@@ -1,0 +1,70 @@
+{
+ "uwaga": "Długości zmierzone na żądaniach do atrap. Tokeny i dolary są przeliczeniem, a pamięć podręczna prognozą. Żywego Haiku nie wołano.",
+ "cennik": {
+  "model": "claude-haiku-5-5",
+  "dzien": "2026-12-30",
+  "wejscie": 0.1,
+  "wyjscie": 0.5,
+  "pamiecOdczyt": 0.01,
+  "pamiecZapis": 0.125,
+  "progPromptu": 100000
+ },
+ "tur": 21,
+ "obslugaLokalna": {
+  "tur": 7,
+  "udzialProcent": 33,
+  "usdNaTure": 0,
+  "przyklady": [
+   "Co mam dziś w planie?",
+   "A jutro?",
+   "A pojutrze?",
+   "Ile przebiegłem w zeszłym tygodniu?",
+   "Skąd to wiesz?",
+   "Zapamiętaj, że moja córka ma na imię Zosia."
+  ]
+ },
+ "rozmowaModelowa": {
+  "wywolan": 14,
+  "sredniaZnakowWejscia": 7232,
+  "tokenowOkolo": 3287,
+  "instrukcjaZnakow": 5047,
+  "historiaSredniaZnakow": 1177,
+  "historiaNajdluzszaZnakow": 1489,
+  "usdNaWywolanie": 0.0003587
+ },
+ "drugiCzytnik": {
+  "wywolan": 21,
+  "sredniaZnakow": 2501,
+  "tokenowOkolo": 1137,
+  "usdNaWywolanie": 0.0001262
+ },
+ "pamiecPodreczna": {
+  "prognoza": true,
+  "stalyPoczatekZnakow": 5047,
+  "usdNaWywolanieZTrafieniem": 0.0001522,
+  "oszczednoscProcent": 58
+ },
+ "pamiecDlugoterminowa": {
+  "kontekstSredniZnakow": 255,
+  "kontekstNajdluzszyZnakow": 1261,
+  "usdNaWywolanie": 0.0000116
+ },
+ "narzedzia": {
+  "wywolanModelu": 0,
+  "uwaga": "Obliczenia Sports Brain i dane One działają lokalnie. Do modelu idzie najwyżej gotowy wynik, wliczony w wejście rozmowy."
+ },
+ "diagnostyka": {
+  "wywolanModelu": 0,
+  "dodatkoweZnakiDoModelu": 0
+ },
+ "calaRozmowaUSD": {
+  "rozmowa": 0.0050218,
+  "czytnik": 0.0026502,
+  "razem": 0.007672
+ },
+ "czasBezModeluMs": {
+  "mediana": 8.1,
+  "najdluzszy": 210.4
+ },
+ "maksWyjscia": 520
+}

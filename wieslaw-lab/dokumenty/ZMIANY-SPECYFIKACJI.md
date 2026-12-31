@@ -229,3 +229,18 @@ Przyjęte reguły, umowa Alive VI, zamrożone zestawy i oczekiwania dawnych test
 | Myślenie Haiku 5.5 | domyślne | wyłączone | zjadało limit odpowiedzi; niesprawdzone z API |
 
 Reguł ochrony zdrowotnej i oczekiwań istniejących testów nie zmieniałem.
+
+## Operacja XII (prawdziwe One)
+
+| Zmiana | Było | Jest | Powód |
+|---|---|---|---|
+| Punkt uruchomienia | kilka demonstratorów | `pomocnik/`, reszta tylko do regresji | zlecenie XII, punkt I |
+| Odpowiedź nieprzyjęta przez One | zostawała w rozmowie, po awarii procesu wracała do modelu | znika przed następną turą, nie trafia na dysk | wykryte w próbie przerwania; zgłoszenie Astry III |
+| Usunięcie wspomnienia przyciskiem | do kosza na 10 minut | od razu; kosz zostaje dla „zapomnij” powiedzianego słowem | przycisk ma potwierdzenie |
+| Zlecone usunięcie konta | zwykłe „usuń pamięć” mogło je osłabić | usunięcie konta ma pierwszeństwo i jest ponawiane | wykryte przy adapterze |
+| Rezerwacja po awarii | mogła blokować limit bez końca | „niepotwierdzona”, liczona tylko w swoim dniu i miesiącu | zlecenie XII, punkt VIII |
+| „Daj mi chwilę”, „nie zadawaj pytań” bez zgody na model | ogólna odpowiedź | „Jasne.”, „Dobrze, bez pytań.” | zlecenie XII, punkt III |
+| Imię rozmówcy | „Rozmówca”, gdy nieznane | pomijane | One nie przekazuje imienia |
+| Sports Brain | VI, `802c4da9` | VIII, `53f581b3` | najnowszy kontrakt Cloud II |
+
+Reguł ochrony zdrowotnej i oczekiwań istniejących testów nie zmieniałem.
