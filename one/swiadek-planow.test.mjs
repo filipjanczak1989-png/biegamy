@@ -72,6 +72,22 @@ test('po cofnięciu bazy na zegarek wychodzi bieżący plan, a odwołany nie wyc
   }
   await x.tura();await x.tura(61*60000)
   assert.deepEqual(icu.kalendarz('i7').map(e=>e.description),['- Bieg 2.3km'])
+  // Świadek planów zaginął. Nikt nie rozmawiał z Wiesławem, a nowy trening i tak nie wychodzi, dopóki trener nie potwierdzi planu.
+  await x.zlec('ania',{data:JUTRO,typ:'Spokojny bieg',metry:4000})
+  await x.s.stop()
+  const sw=join(x.k,'swiadek-one'),n=readdirSync(sw).find(n=>n.endsWith('-plany.sqlite'))
+  rmSync(join(sw,n))
+  x.g=await x.s.start(x.zasiej)
+  await x.tura(62*60000);await x.tura(130*60000)
+  assert.deepEqual(icu.kalendarz('i7').map(e=>e.description),['- Bieg 2.3km'])
+  await x.zlec('ania',{data:JUTRO,typ:'Spokojny bieg',metry:4500,id:(await x.wersja('ania')).plan.find(w=>w.data===JUTRO).id})
+  await x.tura();
+  // Po wstrzymaniu nic nie rusza samo: osoba widzi listę i sama wznawia wysyłkę.
+  const {wstrzymany}=(await ok('zegarek',{typ:'stan'},await x.kto('ania'))).plan
+  assert.deepEqual([wstrzymany.trwa,wstrzymany.biegi.map(b=>b.opis)],[false,['- Bieg 2.3km','- Bieg 4.5km']])
+  await ok('zegarek',{typ:'planWznow',odcisk:wstrzymany.odcisk},await x.kto('ania'));await x.s.zegarek().gotowe()
+  await x.tura(200*60000);await x.tura(270*60000)
+  assert.deepEqual(icu.kalendarz('i7').map(e=>e.description).sort(),['- Bieg 2.3km','- Bieg 4.5km'],'kontrola: po potwierdzeniu wychodzi')
 })
 
 test('planu nie da się potwierdzić: stoi tylko ta osoba, na wszystkich drogach, do nowego zapisu trenera. Druga trenuje dalej',async t=>{

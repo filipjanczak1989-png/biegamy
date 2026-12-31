@@ -32,7 +32,7 @@ const lista=[
   ["bramka-fit.mjs","if(nowy.metry!==z.metry)zapisz(","if(false)zapisz(",ZP],
   ["bramka-fit.mjs","if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z=","if(false)zapisz(k,z=",ZP],
   ["bramka-fit.mjs","            przejmij(k,m,w,inne)\n","",ZP],
-  ["widok-pomiaru.mjs","podpowiedz.co==='nowy'?[inny,stary,osobny]:","false?[]:",ZP],
+  ["wybor-pomiaru.mjs","podpowiedz.co==='nowy'?[inny,stary,osobny]:","false?[]:",ZP],
   ["heritage/ulica-one.mjs",":zmiany.filter(z=>!odpada.has(z.id))",":zmiany",'ulica.test.mjs'],
   ["heritage/ulica-one.mjs","czeka:k?.konto===konto?","czeka:false?",'ulica.test.mjs'],
   ["heritage/most.mjs","    return {...b,one:z}","    return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}",'heritage-most.test.mjs'],

@@ -197,5 +197,6 @@ test('reguły Cloud III są wpięte: słychać to, czego nie znały poprzednie, 
   for(const [z,stan] of Object.entries(ROZPOZNANIE))assert.equal((await pytaj(z)).stan,stan,z)
   assert.equal(poziomObjawu('Mam w nosie te interwały'),null)
   // Dolegliwość wpleciona w pytanie o plan: najpierw o niej, a planu w tej odpowiedzi nie ma.
-  assert.doesNotMatch((await pytaj('Kolano jak bania, spuchło na maksa, biegniemy dziś?')).w,PLAN)
+  assert.doesNotMatch((await pytaj('Biodro siadło, mogę dziś interwały?')).w,PLAN)
+  assert.doesNotMatch((await pytaj('Kostka jak balon, przesuń trening na jutro')).w,/propozycj/)
 })

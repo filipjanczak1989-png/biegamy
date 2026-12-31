@@ -2,7 +2,7 @@
 // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
 // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
 import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
-import {pytanieOPomiar} from '/widok-pomiaru.mjs'
+import {pytanieOPomiar} from '/wybor-pomiaru.mjs'
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
 const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
 let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null

@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {klub} from './klub.mjs'
-import {odpowiedzi} from './widok-pomiaru.mjs'
+import {odpowiedzi} from './wybor-pomiaru.mjs'
 import {skrot} from './rekordy.mjs'
 
 const T=Date.UTC(2026,5,7,6),ORG='bm'

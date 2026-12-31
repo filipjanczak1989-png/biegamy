@@ -75,8 +75,11 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
             expect(widok).to_contain_text('W dzienniku: 61 · inne dyscypliny: 2 · bez szczegółów: 1')
             assert a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'strona nie wystaje poza telefon'
             foto(a, 'zegarek-lista')
-            klik(a, 'To ten sam trening')
-            expect(a.locator('#komunikat')).to_have_text('Został jeden wpis.')
+            expect(widok).to_contain_text('Wybierasz Ty.')
+            expect(widok.get_by_role('button', name=re.compile('^Ten sam trening, weź .* z nowego pomiaru$'))).to_have_count(1)
+            expect(widok.get_by_role('button', name='To osobny trening', exact=True)).to_have_count(1)
+            klik(a, re.compile('^Ten sam trening, zostaw .* z dziennika$'))
+            expect(a.locator('#komunikat')).to_have_text('Został jeden wpis. Pomiar w dzienniku bez zmian.')
             expect(widok).not_to_contain_text('Czekają na Twoją decyzję')
             # Te same biegi w One: dziennik na ekranie głównym i porównanie z planem w historii.
             o = karta(b, 390, 844)
