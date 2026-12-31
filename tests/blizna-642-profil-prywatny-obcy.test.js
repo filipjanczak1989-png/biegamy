@@ -94,10 +94,20 @@ test('(c) loadProfileFriends: zaproszenie od prywatnego profilu ma wiersz (imię
   assert.ok(bezFunkcji.includes('Biegacz') && bezFunkcji.some((t) => /Akceptuj/.test(t)), 'bez funkcji wiersz i tak jest, jako „Biegacz”');
 });
 
-test('(d) migracja: tylko id, full_name, avatar_url, tylko przy wierszu friendships, bez anon', () => {
+test('(d) migracja: tylko id, full_name, avatar_url; tylko pending/accepted w friendships; bez blokad; pusty search_path; kontrola na początku; bez anon', () => {
   const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261285_wizytowka_relacji.sql'), 'utf8');
-  assert.match(sql, /returns table \(id uuid, full_name text, avatar_url text\)/);
-  assert.match(sql, /from public\.friendships f/);
+  const cialo = sql.slice(sql.indexOf('create or replace function public.wizytowka_relacji'), sql.indexOf('revoke all'));
+  assert.match(cialo, /returns table \(id uuid, full_name text, avatar_url text\)/);
+  assert.match(cialo, /language sql\nstable\nsecurity definer\nset search_path = ''\n/);
+  assert.match(cialo, /from public\.friendships f/);
+  assert.match(cialo, /where f\.status in \('pending', 'accepted'\)/, 'tylko zaproszenie oczekujące i znajomość');
+  assert.match(cialo, /and not \(a\.id = any \(\(select public\.kontakt_zablokowani_moje\(\)\)::uuid\[\]\)\)/, 'blokada w którąkolwiek stronę');
+  assert.match(cialo, /join public\.athletes ja on ja\.user_id = \(select auth\.uid\(\)\)/);
+  assert.doesNotMatch(cialo, /search_path = public/, 'bez search_path z public (jak w C3)');
+  const kontrola = sql.slice(sql.indexOf('begin;'), sql.indexOf('create or replace function'));
+  assert.match(kontrola, /to_regprocedure\('public\.kontakt_zablokowani_moje\(\)'\) is null or to_regclass\('public\.friendships'\) is null/);
+  assert.match(kontrola, /raise exception '20261285: .*nic nie zmienione'/, 'brak zależności = wyjątek przed jakąkolwiek zmianą');
+  assert.ok(sql.indexOf('raise exception') < sql.indexOf('create or replace function'), 'kontrola przed funkcją');
   assert.match(sql, /revoke all on function public\.wizytowka_relacji\(uuid\[\]\) from public, anon;/);
   assert.match(sql, /grant execute on function public\.wizytowka_relacji\(uuid\[\]\) to authenticated;/);
 });
