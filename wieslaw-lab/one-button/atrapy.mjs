@@ -6,6 +6,8 @@ export function zegarWirtualny(start=0){
   return {
     teraz:()=>teraz,
     za(ms,fn){const z={kiedy:teraz+Math.max(0,ms),fn,nr:nr++};kolejka.push(z);return()=>{const i=kolejka.indexOf(z);if(i>=0)kolejka.splice(i,1)}},
+    // Uśpienie: czas mija, a zegary stoją. Ruszają dopiero przy następnym plyn().
+    uspij(ms){teraz+=ms},
     // Przesuwa czas i wykonuje zegary w kolejności. Po każdym oddaje sterowanie, żeby obietnice zdążyły się rozstrzygnąć.
     async plyn(ms){
       const cel=teraz+ms

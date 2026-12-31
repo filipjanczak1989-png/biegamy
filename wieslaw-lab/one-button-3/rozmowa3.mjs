@@ -5,7 +5,7 @@ import {lacze} from './lacze.mjs'
 const el=id=>document.getElementById(id),meta=n=>document.querySelector('[name='+n+']').content
 const PROBA=meta('proba')==='tak'
 const {ucho,usta}=PROBA?await import('./proba.mjs'):{ucho:(await import('./ucho-chrome.mjs')).uchoChrome(),usta:(await import('./usta-chrome.mjs')).ustaChrome()}
-const zegar={teraz:()=>performance.now(),za:(ms,fn)=>{const id=setTimeout(fn,ms);return()=>clearTimeout(id)}}
+const zegar={teraz:()=>performance.now(),sciana:()=>Date.now(),za:(ms,fn)=>{const id=setTimeout(fn,ms);return()=>clearTimeout(id)}}
 const konto=el('konto'),zgoda=el('zgoda'),lista=el('lista')
 // Konto próbne przeżywa odświeżenie strony (ustalenie Astry II). W One konto pochodzi z uprawnionej sesji, nie z tego pola.
 try{const k=sessionStorage.getItem('wieslaw-konto');if(['filip','kasia'].includes(k))konto.value=k}catch{}
@@ -18,6 +18,7 @@ const POWODY={
   bezczynnosc:'Długo było cicho, więc wyłączyłem mikrofon. Kliknij, żeby rozmawiać dalej.',halas:'Słabo Cię słyszę. Spróbuj w cichszym miejscu albo napisz.',
   ochrona:'Ochrona jest aktywna. Trening czeka. W razie zagrożenia dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem poniżej.',stop:'STOP. Rozmowa wstrzymana.',uzytkownik:'Mikrofon wyłączony.',glos:'Mikrofon wyłączony.',
   uniewazniona:'Ta odpowiedź została unieważniona i przepadła. Mikrofon wyłączony. Kliknij, żeby wrócić do rozmowy.',zgoda:'Zgoda cofnięta. Czekająca odpowiedź przepadła. Mikrofon wyłączony.',
+  uspienie:'Urządzenie było uśpione. Mikrofon wyłączony. Kliknij, żeby wrócić do rozmowy.',
   polaczenie:'Brak połączenia z serwerem rozmowy. Mikrofon wyłączony. Po powrocie sieci nic nie ruszy samo.',
   'inna-karta':'Wiesław słucha już w innej karcie tej przeglądarki. Zakończ rozmowę tam albo pisz tutaj.',tryb:'Zmieniono sposób rozmowy. Mikrofon wyłączony.',
   'limit-sesji':'Sesja trwała długo, więc ją zakończyłem. Mikrofon wyłączony.','zmiana-konta':'Zmieniono konto. Mikrofon wyłączony.','karta-ukryta':'Karta była w tle. Mikrofon wyłączony.'

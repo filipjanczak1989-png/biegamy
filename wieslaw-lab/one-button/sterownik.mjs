@@ -10,7 +10,7 @@ export const STANY=Object.freeze({gotowy:'Gotowy do rozmowy',slucham:'Słucham',
 export const USTAWIENIA=Object.freeze({
   pauza:1100,pauzaMin:800,pauzaMax:4200,krotkaOdpowiedz:650,poWahaniu:1600,poPoprawce:1200,niedokonczone:300,
   maksWypowiedz:45000,maksZnakow:880,poMowie:450,echoOkno:1500,czekamPo:8000,ostrzezeniePo:45000,wstrzymajPo:60000,
-  limitOdpowiedzi:20000,maksSesji:45*60000,ostrzezenieSesji:60000,odbicieKlikniecia:350,progPewnosci:.5,niepewnychPodRzad:3,wznowienUcha:6,
+  limitOdpowiedzi:20000,uspieniePo:90000,maksSesji:45*60000,ostrzezenieSesji:60000,odbicieKlikniecia:350,progPewnosci:.5,niepewnychPodRzad:3,wznowienUcha:6,
   przerywanieGlosem:false,
   // Tryb: 'pisze' (piszę i czytam: bez mikrofonu i bez lektora), 'pisze-glos' (piszę, Wiesław odpowiada głosem: bez mikrofonu),
   // 'rozmowa' (rozmawiam swobodnie jednym przyciskiem; odpowiedź na wiadomość wpisaną poza sesją też jest czytana, mikrofon przy tym nie rusza).
@@ -71,6 +71,9 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   let ostatniaOdpowiedz='',mowione='',koniecMowy=-Infinity,niepewne=0,wznowienia=[],start=0,klik=-Infinity,krotko=false,rozwin=false
   const licznik={wyslane:0,odpowiedzi:0,odrzuconeSpoznione:0,echo:0,szum:0,stop:0,stopPowtorzone:0,przerwania:0,dopytania:0}
   const za=(ms,fn)=>{const s=sesja;let anulujTo=zegar.za(ms,()=>{zegary.delete(odwolaj);if(s===sesja)fn()});const odwolaj=()=>{anulujTo?.();anulujTo=null;zegary.delete(odwolaj)};zegary.add(odwolaj);return odwolaj}
+  // Powrót z uśpienia: komputer albo karta stały dłużej niż uspieniePo, więc sesja jest sprzed przerwy. Mikrofon sam nie wraca, czekająca tura przepada.
+  const sciana=()=>zegar.sciana?.()??zegar.teraz()
+  function czuwaj(){let tik=sciana();const krok=()=>za(2000,()=>{const t=sciana();if(t-tik>u.uspieniePo)return stan==='wstrzymana'?undefined:wstrzymaj('uspienie');tik=t;if(stan!=='wstrzymana')krok()});krok()}
   const bezZegarow=()=>{for(const o of [...zegary])o()}
   let zegarPauzy=null,zegarCiszy=null,zegarOdpowiedzi=null
   const odswiez=()=>naStan({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa),tryb})
@@ -332,6 +335,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     }
     za(Math.max(0,u.maksSesji-u.ostrzezenieSesji),()=>naZdarzenie({rodzaj:'ostrzezenie',tekst:'Za minutę zakończę tę sesję. Możesz zacząć nową jednym kliknięciem.'}))
     za(u.maksSesji,()=>zakoncz('limit-sesji'))
+    czuwaj()
     sluchaj('rozmowa')
   }
   return Object.freeze({

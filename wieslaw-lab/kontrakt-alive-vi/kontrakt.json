@@ -1,0 +1,43 @@
+{
+  "nazwa": "rozmowa-wieslaw",
+  "wersja": "6.0",
+  "dla": "Alive VI (Astra II)",
+  "zasada": "Widok pokazuje stan i przekazuje kliknięcia. Kolejność rozmowy, mikrofon, unieważnianie i ochronę prowadzą moduły tego laboratorium.",
+  "zgodnosc": "W wersji 6.x pola i stany mogą dochodzić, żadne nie znika i nie zmienia znaczenia. Nieznany powód widok pokazuje jako „Rozmowa wstrzymana”.",
+  "przycisk": {
+    "glowny": "kliknij",
+    "opisy": {"gotowy": "Porozmawiaj z Wiesławem", "zakonczona": "Porozmawiaj z Wiesławem", "wstrzymana": "Wróć do rozmowy", "slucham": "Zakończ rozmowę", "slysze": "Zakończ rozmowę", "czekam": "Zakończ rozmowę", "przetwarzam": "Zakończ rozmowę", "odpowiadam": "Zakończ rozmowę"},
+    "osobne": {"stop": "STOP treningu: zawsze widoczny, w każdym stanie, także bez sieci", "przerwij": "pokazywany tylko przy przetwarzam, odpowiadam i gdy mowienie=true"}
+  },
+  "sterownik": {
+    "metody": ["kliknij", "przerwij", "zakoncz", "stop", "uniewaznij", "napisz", "ustawTryb", "tryb", "testLektora", "dziennik", "stan", "licznik"],
+    "stany": ["gotowy", "slucham", "slysze", "przetwarzam", "odpowiadam", "czekam", "wstrzymana", "zakonczona"],
+    "tryby": ["pisze", "pisze-glos", "rozmowa"],
+    "stan": ["stan", "opis", "powod", "tryb", "sluchanie", "mowienie", "czasSesji"],
+    "powody": ["sprawdzam", "odmowa", "mikrofon", "pakiet", "pakiet-do-pobrania", "pakiet-pobierany", "brak-rozpoznawania", "bezczynnosc", "halas", "ochrona", "stop", "uzytkownik", "glos", "uniewazniona", "zgoda", "polaczenie", "inna-karta", "tryb", "limit-sesji", "zmiana-konta", "karta-ukryta", "lektor", "uspienie"]
+  },
+  "lacze": {
+    "metody": ["konto", "zgoda", "zaleglyStop", "pytaj", "stan", "wyslij", "przerwij", "zmienKonto", "ustawZgode", "usunRozmowe", "stop"],
+    "zdarzenia": [{"stop": "niepotwierdzony"}, {"stop": "potwierdzony"}, {"zgoda": "cofnieta"}]
+  },
+  "obecnosc": {"globalna": "wieslawObecnosc", "metody": ["karta", "uniewaznij", "czeka"], "limitMs": 500},
+  "odpowiedz": {
+    "zawsze": ["text", "source"],
+    "opcjonalne": ["held", "stop", "stale", "silent", "proposal", "report", "evidence", "receipt", "limit", "filtered", "diag"],
+    "stale": "Odpowiedź przepadła. Widok nic nie pokazuje i nic nie czyta."
+  },
+  "stanSerwera": ["revision", "held", "explain", "spent", "zgodaNr", "mode", "reserved"],
+  "wyjasnienieAlarmu": {
+    "zadanie": {"action": "resolve", "pola": ["nr", "powod", "potwierdzam"]},
+    "pola": ["zamkniete", "stanWyjasnienia", "komunikatOchrony", "wznawiaTrening", "tresc", "wyjasnienie"],
+    "stanWyjasnienia": ["wyjasnione", "zostala-inna-sprawa", "nie-zamknieto"],
+    "uwaga": "Alive VI pokazuje i czyta komunikatOchrony. Pole tresc jest tekstem produktu One i mówi o powrocie do planu; nie używać go w głosie. wznawiaTrening ma zawsze wartość false."
+  },
+  "pamiec": {
+    "adres": "/memory",
+    "akcje": ["list", "summary", "consent", "edit", "delete", "restore", "confirm", "share", "style", "deleteAll", "finish", "export"],
+    "wpis": ["id", "rodzaj", "tresc", "zrodlo", "od", "zmiana", "aktualnosc", "nieaktualneOd", "zgoda", "wazne", "lokalne"],
+    "aktualnosc": ["aktualne", "do sprawdzenia", "nieaktualne", "wspomnienie rozmowy", "czeka", "kosz"],
+    "style": ["zwykly", "kumpel", "konkret", "sluchacz", "trener"]
+  }
+}

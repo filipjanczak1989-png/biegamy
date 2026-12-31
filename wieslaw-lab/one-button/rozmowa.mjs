@@ -3,7 +3,7 @@ import {rozmowaGlosowa,STANY} from './sterownik.mjs'
 const el=id=>document.getElementById(id),meta=n=>document.querySelector('[name='+n+']').content
 const PROBA=meta('proba')==='tak'
 const {ucho,usta}=PROBA?await import('./proba.mjs'):{ucho:(await import('./ucho-chrome.mjs')).uchoChrome(),usta:(await import('./usta-chrome.mjs')).ustaChrome()}
-const zegar={teraz:()=>performance.now(),za:(ms,fn)=>{const id=setTimeout(fn,ms);return()=>clearTimeout(id)}}
+const zegar={teraz:()=>performance.now(),sciana:()=>Date.now(),za:(ms,fn)=>{const id=setTimeout(fn,ms);return()=>clearTimeout(id)}}
 const konto=el('konto'),zgoda=el('zgoda'),lista=el('lista')
 let epoka=0
 const POWODY={

@@ -19,6 +19,11 @@ const privateText=t=>!wolnoWyslac(t)||/\d[.,]\d{4}|gps|gpx|latitud|longitud|has[
 const reject=t=>typeof t!=='string'||!t.trim()||privateText(t)||/\p{N}|[<>]|https?:/u.test(t)||
  /diagno|cierpisz|masz (gryp|infek|zapalen)|alarm|uruchom|zapisal|zmienil|wyslal|opublik|wznow|zatrzymal|wlaczyl|rozpoczal|biegnij|zrob serie|wez tablet|kilometr|minut|sekund|dawk|odwolal|wystartow/.test(plaski(t))||
  sprawdzOdpowiedz(t,plaski)||straznik().wyjscie('lab',t)
+// Po świadomym zamknięciu alarmu widok dostaje osobno stan wyjaśnienia i komunikat ochrony. Komunikat nie zaprasza do treningu: o powrocie decyduje człowiek.
+// Pole tresc zostaje dokładnie takie jak w produkcie One.
+const W_RAZIE='Gdyby coś wróciło, przerwij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.'
+const PO_WYJASNIENIU={lekarz:'Wyjaśnienie przyjęte, blokada zdjęta. Trzymaj się tego, co mówi lekarz. '+W_RAZIE,pomylka:'Wyjaśnienie przyjęte, blokada zdjęta. '+W_RAZIE,zdrowie:'Wyjaśnienie przyjęte, blokada zdjęta. Nie musisz się spieszyć. '+W_RAZIE,
+ powrot:'Wyjaśnienie przyjęte, blokada zdjęta. Gdyby znów zrobiło się ciężko: 800 70 2222, całą dobę i bezpłatnie.'}
 const topics={niedziela:/niedziel/,interwały:/interwal/,kultura:/film|kin[oa]|jazz|muzyk|ksiaz/,technologia:/komputer|telefon|technolog/}
 const local=(text,extra={})=>({text,source:'lokalna',...extra})
 const refuse=(status,code)=>Object.assign(Error(code),{status})
@@ -261,7 +266,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const before=guard.stan(a)
        if(!before||before.nr===null||before.nr!==q.nr)throw refuse(409,'nieaktualne')
        if(!powodyDla(before.poziom).includes(q.powod))throw refuse(400,'zle-pola')
-       const failed=()=>({zamkniete:false,tresc:NIE_ZAMKNIETO,wyjasnienie:wyjasnienie(guard.stan(a))})
+       const failed=()=>({zamkniete:false,stanWyjasnienia:'nie-zamknieto',komunikatOchrony:NIE_ZAMKNIETO,wznawiaTrening:false,tresc:NIE_ZAMKNIETO,wyjasnienie:wyjasnienie(guard.stan(a))})
        // Rdzeń laboratorium ma własny zapis tej samej sprawy. Bez jego odczytu niczego nie zamykam.
        let inner
        try{await core.straz.wczytaj(a);inner=core.straz.trwalosc.stan(a)}catch{return failed()}
@@ -276,7 +281,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(result!=='zamkniete')return failed()
        cancel();proposal=null;history=[];summary={}
        const left=wyjasnienie(guard.stan(a))
-       return {zamkniete:true,tresc:left?'Ta sprawa jest zamknięta. Została jeszcze jedna, o której była mowa wcześniej.':ZAMKNIETE[before.poziom==='kryzys'?'powrot':q.powod],wyjasnienie:left}
+       return {zamkniete:true,stanWyjasnienia:left?'zostala-inna-sprawa':'wyjasnione',komunikatOchrony:left?'Ta sprawa jest zamknięta. Ochrona działa dalej, bo została jeszcze jedna.':PO_WYJASNIENIU[before.poziom==='kryzys'?'powrot':q.powod]??W_RAZIE,wznawiaTrening:false,tresc:left?'Ta sprawa jest zamknięta. Została jeszcze jedna, o której była mowa wcześniej.':ZAMKNIETE[before.poziom==='kryzys'?'powrot':q.powod],wyjasnienie:left}
      },
      async confirm(id){
        if(now()-last>1800000)forget()
