@@ -46,6 +46,7 @@ const SYGNALY=[
   ['pozegnanie',/\b(dosc na dzis|wystarczy na dzis|koncz(my|e) na dzis|nie chce mi sie (juz |dzis )*gadac|ide spac|musze leciec|dobranoc|pogadamy (jutro|pozniej|kiedy indziej)|daj (mi )?(juz )?spokoj)\b/,'Rozmówca kończy rozmowę: jedno krótkie zdanie, bez pytania i bez zatrzymywania.']
 ]
 const SLOWA_TEMATU=t=>new Set(plaski(t).split(/[^a-z0-9]+/).filter(x=>x.length>=5).map(x=>x.slice(0,5)))
+const O_WYNIKU=/\b(o tym|o tych|z tego|na to|z tym|te liczby|tych liczb|ten wynik|tego wyniku|to (duzo|malo|dobrze|zle|normalne))\b/
 const CIAG_DALSZY=/^(a|i|no|ale|to|tak|nie|bo|wiec|czyli|dlaczego|czemu|serio|naprawde|ok|okej|dobra|hm+|jak to|co ty|wlasnie|dokladnie|tez|i co)\b/
 const OPIS_TRYBU={bezpytan:'Rozmówca prosił, żeby nie zadawać pytań: nie pytaj o nic i nie kończ pytaniem, aż sam to odwoła.',sluchanie:'Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie.',krotko:'Rozmówca prosił, żeby mówić krócej: jedno krótkie zdanie.',rzeczowo:'Rozmówca prosił, żeby teraz nie żartować.'}
 const PYTA=/\?\s*$|^(czy|co|jak|kiedy|gdzie|dokad|skad|ile|kto|kogo|czego|ktor\w+|jaki\w*|pamietasz|przypomnij|powiedz)\b/
@@ -101,7 +102,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
 
   return ({db,now,engine,usd})=>{
     const magazyn=pamiecDuszy({db,now,konfiguracja})
-    function otworz(konto,{tool,ledger,why=null,check=null,wysylka=null}){
+    function otworz(konto,{tool,ledger,why=null,check=null,wysylka=null,ostatni=null}){
       const p=magazyn.dla(konto)
       let zgodaNaModel=false,zmiany=[],tryby=new Set(),doWyboru=null
       const diag=(zrodlo,kod,extra={})=>({zrodlo,kod,powod:POWODY[kod]??kod,dna:WERSJA_DNA,konfiguracja,pamiec:[],kontekst:null,tokeny:null,kosztUSD:0,tryby:[...tryby],zmianyPamieci:zmiany.splice(0),...extra})
@@ -212,7 +213,9 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         // Wyjątek jest wąski: tylko forma „piję” w surowym tekście; pozostałe wzorce plotki działają bez zmian.
         const kDoTematu=/(?:^|[^\p{L}])piję(?!\p{L})/iu.test(text)&&!/(?:^|[^\p{L}])pije(?!\p{L})/iu.test(text)?k.replace(/\bpije\b/g,'popijam'):k
         if(!dl&&klasyfikuj(kDoTematu,text)?.rodzaj==='lokalna')return stoi('temat-lokalny')
-        const daneOne=dl?dl.fakty:wlasne?['One odpowiada na to pytanie: '+fallback.text,...sportZOne(tool)]:zg.sport&&SPORTOWE.test(k)?sportZOne(tool):null
+        // Rozmowa o tym, co One przed chwilą policzyło („i co o tym myślisz?”): model dostaje wynik z rozdzielonymi faktami, hipotezami i brakami.
+        const oWyniku=()=>{if(!ostatni||!zg.sport||!p.ostatniaZOne()||!(CIAG_DALSZY.test(k)||O_WYNIKU.test(k)))return null;try{return ostatni(()=>({model:zgodaNaModel,sport:p.zgody().sport===true,zdrowie:false}))?.linie??null}catch{return null}}
+        const daneOne=dl?dl.fakty:wlasne?['One odpowiada na to pytanie: '+fallback.text,...sportZOne(tool)]:oWyniku()??(zg.sport&&SPORTOWE.test(k)?sportZOne(tool):null)
         const ctx=p.dobierz(text,{imie:IMIONA[konto]??konto,tryb:voice?'glos':'tekst',sport:daneOne,pomin})
         const krotko=brief||tryby.has('krotko')
         // Pytanie o rzecz, którą Wiesław zna tylko lokalnie (powiedzianą bez zgody na model): model jej nie dostanie, więc odpowiedziałby „nie wiem”.

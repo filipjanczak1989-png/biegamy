@@ -2,4 +2,5 @@
 alive-iii/** -text
 sports-brain-1.4.6/** -text
 sports-brain-2/** -text
+sports-brain-3/** -text
 *.cmd text eol=crlf

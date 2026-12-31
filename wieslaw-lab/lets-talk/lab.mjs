@@ -53,7 +53,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      try{for(const n of ['cost:'+a,'all'])put(n,(get(n)??0)+amount);db.exec('COMMIT')}
      catch(e){db.exec('ROLLBACK');throw e}
    }}
-   const dusza=mind?.otworz(a,{tool,ledger,why:port.why,check:port.check,wysylka:port.wysylka})
+   const dusza=mind?.otworz(a,{tool,ledger,why:port.why,check:port.check,wysylka:port.wysylka,ostatni:port.ostatni})
+   const zgodySportu=consent=>()=>({model:consent===true,sport:dusza?.pamiec.zgody().sport===true,zdrowie:false}),bezWynikow=()=>{try{port.cofnietoZgode?.()}catch{}}
    // Każdy sygnał zdrowotny otwiera alarm z numerem. Nieznany poziom liczy się jak „przerwij”. Alarm może tylko przybyć: zdejmuje go wyłącznie resolve().
    const raise=level=>guard.zapisz(a,POZIOMY[level]?level:'przerwij')
    // Blokada sprzed tej wersji była samą flagą. Staje się alarmem z numerem, żeby dało się ją świadomie zamknąć bez kasowania danych.
@@ -147,7 +148,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        // Liczby sportowe z kalkulatora Cloud II, gdy gospodarz go podłączył. Zdanie jest gotowe, model go nie dotyka.
        let calc
-       try{calc=port.calc?.(text,{glos:voice===true})}catch{}
+       try{calc=port.calc?.(text,{glos:voice===true,zgody:zgodySportu(consent)})}catch{}
        if(typeof calc?.tresc==='string'&&calc.tresc.trim())return local(calc.tresc.slice(0,600),{evidence:{source:typeof calc.zrodlo==='string'?calc.zrodlo:'kalkulator Cloud II'}})
        const intent=out.zamiar
        if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}
@@ -242,14 +243,14 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    function pamiecPokoju(p){
      const z=f=>(...a)=>{cancel();history=[];summary={};return f(...a)}
      return Object.freeze({...p,usunWszystko:z(p.usunWszystko),wszystkoDoKosza:z(p.wszystkoDoKosza),usun:z(p.usun),zapomnij:z(p.zapomnij),popraw:z(p.popraw),podmien:z(p.podmien),
-       ustawZgode:(n,w)=>w===true?p.ustawZgode(n,w):z(p.ustawZgode)(n,w),udostepnij:(id,tak)=>tak===true?p.udostepnij(id,tak):z(p.udostepnij)(id,tak)})
+       ustawZgode:(n,w)=>{if(w===true)return p.ustawZgode(n,w);if(n==='sport')bezWynikow();return z(p.ustawZgode)(n,w)},udostepnij:(id,tak)=>tak===true?p.udostepnij(id,tak):z(p.udostepnij)(id,tak)})
    }
    const room={state,stop,forget,tool,
      run:zDoreczeniem(dusza?async q=>{const t=performance.now();return dusza.opisz(q,await run(q),performance.now()-t)}:run),
      ack(nr){if(nr===niedoreczona)niedoreczona=0;return niedoreczona===0},
      cancel:dusza?zamykanie=>{cancel();if(zamykanie!==true)dusza.przerwano()}:cancel,
      memory:dusza?pamiecPokoju(dusza.pamiec):null,finish:()=>{wygas();return dusza?.zamknij()??null},
-     revoke(){cancel();zgodaNr=randomUUID();history=[];summary={};dusza?.cofnietoZgode()},
+     revoke(){cancel();zgodaNr=randomUUID();history=[];summary={};dusza?.cofnietoZgode();bezWynikow()},
      alert(){raise('112');stop();history=[];summary={}},
      // Jedyna droga, która zamyka alarm: świadome potwierdzenie alarmu o tym numerze, pełnym zdaniem z listy. Ten sam kształt co czeslawWyjasnij w One.
      async resolve(q){
