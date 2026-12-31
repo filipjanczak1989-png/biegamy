@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url'
 process.env.TZ='Europe/Warsaw'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -97,7 +98,7 @@ test('narzędzie operatora: próba na kopii nie dotyka oryginału, włączenie w
   const przed=odciski(katalog),p=await proba(katalog,{zegar:()=>T+5000});assert.equal(p.dobrze,true,JSON.stringify(p));assert.ok(p.odzyskanych>=4);assert.equal(p.wycofanie.usuniete+p.wycofanie.zostaly,p.odzyskanych);assert.deepEqual(odciski(katalog),przed)
   assert.doesNotMatch(JSON.stringify(p),/ania/)
   const tmp=mkdtempSync(join(tmpdir(),'odznaki-test-'));t.after(()=>rmSync(tmp,{recursive:true,force:true}))
-  const uruchom=(...a)=>spawnSync(process.execPath,['--no-warnings',new URL('./przelicz-odznaki.mjs',import.meta.url).pathname,katalog,...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})
+  const uruchom=(...a)=>spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('./przelicz-odznaki.mjs',import.meta.url)),katalog,...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})
   assert.equal(uruchom('wlacz').status,2);assert.deepEqual(odciski(katalog),przed)
   const kopia=join(tmp,'przed.sqlite'),r=uruchom('wlacz','--kopia',kopia);assert.equal(r.status,0,r.stderr);assert.ok(existsSync(kopia));assert.equal(JSON.parse(r.stdout).stan,'czynne')
   assert.equal(uruchom('wycofaj','--kopia',join(tmp,'b.sqlite')).status,2,'bez potwierdzenia');assert.equal(uruchom('wycofaj','--kopia',kopia,'--potwierdzam').status,1,'kopii nie nadpisujemy')

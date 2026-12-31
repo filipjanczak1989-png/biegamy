@@ -599,3 +599,79 @@ main.pf .pf-add .dr-tempo:empty{display:none}
  & .rc6-moment+.rc6-moment{border-top:1px solid var(--pm-rule);margin-top:12px}
 }
 :root body main.pf .pf-screen .rozmowa-one .rc6-pomoc{padding:10px 12px;color:var(--ds-ink);line-height:1.5;border-inline-start:3px solid var(--ds-pop)}
+
+/* One Beautiful · rytm 4/8/16. Zachowujemy paletę obu motywów. */
+:root body:has(main.pf,main[data-rola="trener"]){
+ --ob-hit:44px;
+ --ob-focus:var(--ds-pop,#ff934f);
+ & :is(button,a,summary,input,textarea,select):focus-visible{outline:3px solid var(--ob-focus);outline-offset:2px;scroll-margin-block:72px 100px}
+ & main :is(button,summary,.sig-przycisk){min-height:var(--ob-hit);line-height:1.28;overflow-wrap:anywhere}
+ & main :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){min-height:44px;font-size:max(16px,1rem);max-width:100%;border-radius:12px}
+ & main :is(.uwaga,[role=alert],.blad):not(:empty){overflow-wrap:anywhere;line-height:1.48;text-align:start}
+ & main :is(.uwaga,.blad):not(:empty){border-inline-start:4px solid currentColor;padding-inline-start:12px}
+ & main :is(.wiersz,.zapis,figcaption,table,progress,meter){font-variant-numeric:tabular-nums}
+ & main :is(h1,h2,h3){text-wrap:balance;overflow-wrap:anywhere}
+ & main[aria-busy=true]{cursor:progress}
+ & dialog[open]{overscroll-behavior:contain;scroll-padding-block:68px 24px}
+ & dialog.pf-add .dr-zrodla button{border-radius:12px}
+ & .pf-screen .pf-grid .pf-hero>small:first-child{border:0;padding-left:0}
+ & .pf-screen .pf-grid .pf-next{border-color:transparent;background:var(--papier);color:var(--tekst)}
+ & .pf-screen .pf-grid .pf-next:hover{border-color:var(--ds-pop)}
+ & .pf-screen .pf-grid .pf-next>span:last-child{font-size:20px;color:var(--ds-pop)}
+ & .pf-screen .pf-grid .pf-last>button{width:100%;margin:0}
+ & .pf-screen .pf-grid .pf-last>button:has(b){padding:12px 16px}
+ & .pf-screen .pf-grid .pf-last small{margin-inline-end:6px}
+ & .pf-screen .pf-grid .pf-last b{margin:4px 0 0}
+ & main[data-ekran="Pomoc i bezpieczeństwo"] section[aria-label="Numery pomocy"]{
+   padding:16px;border-radius:16px;background:var(--papier);color:var(--tekst);border-color:var(--ds-pop)}
+ & section[aria-label="Numery pomocy"] a[href^="tel:"]{display:flex;align-items:center;justify-content:center;flex:1 1 152px;padding:12px;min-height:48px}
+ & section[aria-label="Numery pomocy"] a[href="tel:112"]{background:#ff803f;color:#15100b!important;font-weight:800}
+}
+@media(min-width:1000px){
+ :root body main.pf .pf-screen .pf-grid:has(>.pf-side>.pf-week:only-child):has(>.pf-last:not(:empty)){
+   grid-template-columns:minmax(0,1.58fr) minmax(340px,1fr);
+   grid-template-rows:auto 1fr auto;
+   &>.pf-hero{grid-area:1/1/3/2}
+   &>.pf-side{grid-area:1/2/2/3}
+   &>.pf-next{grid-area:3/1/4/2}
+   &>.pf-last{grid-area:2/2/4/3;align-content:start;display:grid;grid-template-columns:minmax(0,1fr)}
+   &>.pf-last button:has(b){display:block;text-align:left}
+   &>.pf-last button b{display:block;margin:4px 0 0}
+ }
+}
+@media(max-width:540px){
+ :root body:has(main.pf)>header:has(.pf-account:not([open])){
+   display:grid;grid-template-columns:auto 44px 1fr minmax(48px,72px);gap:2px 6px;padding:4px 10px;
+   &>svg{width:78px;max-width:100%;height:auto}
+   &>strong{display:none}
+   &>.ds-motyw{margin:0}
+   &>span{grid-area:2/1/3/3;border:none;padding:0;line-height:1.2;font-size:max(12px,.75rem);text-align:left;max-width:none;margin:0}
+   &>nav{grid-area:1/3/3/4;min-width:0;margin:0;justify-content:center}
+   &>nav summary,&>a{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:.8125rem;overflow-wrap:anywhere;margin:0;padding:4px}
+   &>a{grid-area:1/4/3/5;max-width:100%}
+ }
+ :root body main.pf .pf-screen.pf-skrot>.pf-links:has([data-plan=historia]){
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-inline:0;
+   & button{width:100%;margin:0;padding-inline:5px}
+ }
+ :root body main.pf .pf-screen .pf-grid .pf-hero{padding:16px;min-height:0}
+ :root body main.pf .pf-screen .pf-grid .pf-hero .pf-today button{min-height:48px}
+}
+@media(prefers-contrast:more){
+ :root body main.pf :is(button,summary,.sig-przycisk){border:2px solid currentColor}
+ :root body main.pf .pf-screen .pf-grid .pf-hero{background:#08090b;color:white}
+}
+@media(prefers-reduced-motion:reduce){
+ :root body main.pf :is(button,summary,dialog,.pf-hero,.pf-screen){transition:none;animation:none;scroll-behavior:auto}
+}
+@media(max-width:540px){
+ :root body:has(main.pf)>header:has(.pf-account:not([open])){container:ob-head / inline-size}
+ @container ob-head (width < 18rem){
+   :root body:has(main.pf)>header:has(.pf-account:not([open])){
+     &>span{grid-area:1/3/2/5;min-width:0;line-height:1.15;text-align:center}
+     &>nav{grid-area:2/1/3/3;width:100%;min-width:0}
+     &>nav details{min-width:0;max-width:100%}
+     &>a{grid-area:2/3/3/5;max-width:none}
+   }
+ }
+}

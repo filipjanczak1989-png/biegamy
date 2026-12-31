@@ -46,7 +46,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
     return s
   }
   const kat=filtr('Kategoria',['Wszystkie',...new Set(widoczne.map(b=>b.cat))])
-  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia',...(document.documentElement.hasAttribute('data-beta')?[]:['Próby One']),'Bez aktywnej reguły','Odkryte ukryte odznaki'])
+  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia',...(document.documentElement.hasAttribute('data-beta')?[]:['Próby One']),...(widoczne.some(b=>b.bez_reguly)?['Bez aktywnej reguły']:[]),'Odkryte ukryte odznaki'])
   const temat=filtr('Kolekcja',['Wszystkie',...new Set(widoczne.map(seria))])
   const rzadkie=filtr('Rzadkość',['Wszystkie',...new Set(widoczne.map(rzadkosc))])
   const metal=filtr('Wykończenie',['Dowolne',...metale])

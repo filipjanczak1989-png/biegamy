@@ -24,3 +24,5 @@ Punkt 3 Janusz ocenia według progu 21 098 m, więc jego próba dalej pokaże r�
 W punkcie 8 zostaje jeden świadomy kompromis. Kto rano i wieczorem przebiegł dokładnie tyle samo metrów w tyle samo sekund, a jeden z biegów wpisał z ręki, do swojej odpowiedzi zobaczy jeden bieg i pytanie. Dawna aplikacja nie zapisywała godziny wpisu, więc program tych dwóch przypadków nie rozróżni. Nic nie ginie, odpowiedź „to dwa treningi” przywraca oba. Dwa biegi z zegarka liczą się zawsze oba.
 
 Punkt 8 ma też część poza One: publiczny licznik akcji prowadzi stara baza i sumuje każdy zapis. Skalę pokaże `migracja/audyt-licznikow.sql`, który tylko czyta. Korekta licznika wymaga decyzji Dyrektora.
+
+Od 1 stycznia 2027 punkt 14 obejmuje też zegarek zostawiony przy polskiej godzinie w dalekiej podróży. One pyta, gdy starty dzieli dokładnie różnica między strefą biegu a polską, do 14 godzin. Nadal nigdy nie łączy samo. Odznak bez działającej reguły nie pokazujemy osobie, która ich nie ma, a odznaki z samopoczucia i komentarzy widzi tylko ich właściciel (łatki 04, 05 i 07 Cloud II).

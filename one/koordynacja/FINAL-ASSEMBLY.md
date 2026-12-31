@@ -1,6 +1,6 @@
 # FINAL ASSEMBLY: jeden produkt, jeden rejestr
 
-Stan na 31 grudnia 2026, noc. Prowadzi Klaudiusz I. Punkt wyjścia: tablica Wicedyrektora `wicedyrektor/mission-assembly`, `2eda9fe0`. Gałęzie sprawdzone ponownie o 23:50. Numery integracji to zapisy na `codex/claudius-stabilizacja-133`. Samo istnienie plików nie jest tu integracją, a demonstrator nie jest funkcją.
+Stan na 1 stycznia 2027, 00:30. Prowadzi Klaudiusz I. Punkt wyjścia: tablica Wicedyrektora `wicedyrektor/mission-assembly`, `2eda9fe0`. Gałęzie sprawdzone ponownie 1 stycznia o 00:20. Numery integracji to zapisy na `codex/claudius-stabilizacja-133`. Samo istnienie plików nie jest tu integracją, a demonstrator nie jest funkcją.
 
 Podział od 31.12 (Dyrektor): **Cloud I** mapy, trasy, historia, Replay. **Cloud II** matematyka, Sports Brain, odznaki, rekordy. **Cloud III** Wiesław, rozmowa, pamięć.
 
@@ -18,16 +18,18 @@ Podział od 31.12 (Dyrektor): **Cloud I** mapy, trasy, historia, Replay. **Cloud
 |---|---|---|---|---|---|---|---|
 | Cloud II, 9 odznak i 26 okresowych | `claude-cloud/science-of-running`, `307a5c1a` | ZINTEGROWANE | `8a223bf7` | łatki 01 i 02 | cztery odznaki z danymi o samopoczuciu: OCZEKUJE NA DECYZJĘ (prywatność) | Cloud II, Astra I | wyłącznik przeliczenia i `przed-powrotem`, bez zmiany baz 1.4.6 |
 | Cloud II, zegar przestawiony | ta sama, `802c4da9` | ZINTEGROWANE | `8b58834c` | łatka 03 w całości, z opisem „około” Astry III | nic | Wicedyrektor, Astra III na zamrożonym numerze | cofnięcie zapisu. Wpisy z decyzją „osobny” zostają |
+| Cloud II, Sports Brain VIII | ta sama, `f4bc22a4` | ZINTEGROWANE | 1.4.7, zapis z 1 stycznia | łatki 04 (zegarek przy godzinie z domu), 05 (31 odznak bez reguły ukryte, posiadacz widzi swoją), 06 (podpis czasu w CSV), 07 (odznak z samopoczucia i komentarzy nie widzą inni) | osiem pytań Cloud II: OCZEKUJE NA DECYZJĘ. Zgodę na 04 i 05 znam tylko z gałęzi Cloud II, Dyrektor ją potwierdza albo cofa | Cloud II, Wicedyrektor RC XL | `git apply -R` w kolejności 07 do 04. 07 nie cofać: wraca przeciek |
 | Cloud II, Fair Play | ta sama, `ZASADY-FAIR-PLAY.md` | CZĘŚCIOWO ZINTEGROWANE | 1.4.7 | cztery zasady Dyrektora, sprzeczny ślad FIT bez automatycznego rekordu (F16, F20) | prędkość, rower, przeliczanie zamkniętych akcji: OCZEKUJE NA DECYZJĘ | Cloud II | znacznik `doWyjasnienia`, starsze wydanie go pomija |
 | Wicedyrektor RC XXXVI do XXXIX | `wicedyrektor/rc36` do `rc39`, `d22b940c` | ZINTEGROWANE | `b51dba66` do `8b58834c` | świadek decyzji, planów i wpisów, wyjaśnienie alarmu bez rozmowy, wariant po 30 dobach | wybór wariantu: OCZEKUJE NA DECYZJĘ | Wicedyrektor, jeden zamrożony numer | świadek leży poza bazami, starsze wydanie go nie czyta |
 | Astra V, Mission Control VI do VIII | `astra-cloud-v/ruszamy-infrastructure`, `6a45129c` | CZĘŚCIOWO ZINTEGROWANE | `8b58834c` | zasady uzgadniania, jedna odpowiedź na jeden klucz, oddzielny zapis ograniczeń, planów i wpisów | odbudowa przyrostowa bloków i sejf: narzędzie laboratoryjne, wymaga wspólnej epoki pięciu baz. ODŁOŻONE do prawdziwego serwera. Niczego nie instalujemy na Maszynie3 | Astra V na izolowanej maszynie | nie dotyczy |
 | Astra I, NR XI | `astra-cloud-i/nothing-left-behind-II`, `b08bf059` | ZINTEGROWANE jako narzędzie odbioru | 20 spraw niżej | lista spraw i bramki | kod nie wchodzi do produktu | jeden pełny AFTER po nominacji | nie dotyczy |
 | Astra II, stała pomoc przy alarmie | `astra-cloud-ii/alarm-147`, `5616f052` | ZINTEGROWANE | 1.4.7 | układ z numerem poza przewijaniem | nic | Astra II | cofnięcie zapisu |
+| Astra II, One Beautiful Product | `astra-cloud-ii/one-beautiful-product`, `b180a861` | CZĘŚCIOWO ZINTEGROWANE | 1.4.7, zapis z 1 stycznia | układ „Dzisiaj”, formularze, kontrast 112, wejście do pomocy z „Dzisiaj” (`obszary.css`, `pierwsze.mjs`) | `po-03.patch` z godzinami obu startów: GOTOWE DO INTEGRACJI w następnym wydaniu, zmienia odczyt importów | telefon 360 px i komputer Dyrektora | cofnięcie dwóch plików |
 | Astra III, XI | `astra-cloud-iii/never-lose-a-run`, `8a26078d` | CZĘŚCIOWO ZINTEGROWANE | 1.4.7 | F16 i F20 bez automatycznego rekordu, opis pytania | głos: poza One | `after.sh` na zamrożonym numerze | jak Fair Play |
-| Cloud I, mapy | `claude-cloud/maps-and-sports-intelligence`, `438744a0`, nowsza wersja w `a4d8bfd1` | GOTOWE DO INTEGRACJI, następne wydanie | brak `one/mapy` w One | nic | patrz „Mapa treningu” | niezależny odbiór RC XIII | moduł na wyłączniku |
+| Mapy i trasy (praca Astry Cloud I na podstawie Cloud I) | `astra-cloud-i/maps-replay-one`, `d0034efb`. Źródła: `438744a0`, `a4d8bfd1` | GOTOWE DO INTEGRACJI, następne wydanie | brak `one/mapy` w One | nic | dostawa z 23:57, na 1.4.7 bez próby na całym serwerze i na telefonie. Podpina się dokładnie w `widok-przebiegu.mjs` | Astra III, telefon M12 | odwrócenie jednej łatki, bez bazy |
 | Cloud I, historia i Replay | `claude-cloud/my-running-story`, `a4d8bfd1` | ODŁOŻONE | brak | nic | opcjonalne. Nie blokuje zapisu treningu | po mapie | moduł na wyłączniku |
-| Cloud III, towarzysz i Wiesław XI | `claude-cloud/your-running-companion`, `af9e65eb` | ZABLOKOWANE (J17-01) | `WERDYKT-WIESLAW-1.4.7.md` | kontrakt: ostrzeżenia, ich zamykanie i zatwierdzanie należą do One | usługa, model, przełącznik na osobę | Janusz, lekarz, psycholog | Wiesław jest domyślnie wyłączony |
-| Astra II, Alive VIII | `astra-cloud-ii/alive-viii`, `a31e5294` | OCZEKUJE NA DOSTAWĘ | nic | nic | przypina rdzeń `2c5dc664`, a jest już `af9e65eb`. Patrz „Zgodność Wiesława” | para o jednym rdzeniu | poza One |
+| Cloud III, towarzysz i Wiesław XII | `claude-cloud/your-running-companion`, `ca1fa182` | ZABLOKOWANE (J17-01) | `WERDYKT-WIESLAW-1.4.7.md` | kontrakt: ostrzeżenia, ich zamykanie i zatwierdzanie należą do One | adapter do One 1.4.7 (`pomocnik/latka/one-1.4.7.patch`), usługa, model, przełącznik na osobę | Janusz, lekarz, psycholog | Wiesław jest domyślnie wyłączony |
+| Astra II, Alive VIII | `astra-cloud-ii/alive-viii`, `a31e5294` | OCZEKUJE NA DOSTAWĘ | nic | nic | przypina rdzeń `2c5dc664`, a jest już `ca1fa182`. Patrz „Zgodność Wiesława” | para o jednym rdzeniu | poza One |
 | Klaudiusz I, Native Run | `codex/native-run-integration`, `0be0bd7a` | CZĘŚCIOWO ZINTEGROWANE | po zamrożeniu | most One na 1.4.6 | cztery różnice z tablicy: niżej | Astra III, potem telefon Filipa | poprzednie APK |
 | Astra Lokalna, Centrum i telefony | `codex/local-one-personal-alpha` | OCZEKUJE NA DOSTAWĘ | poza drzewem One | nic | uruchamia zamrożony numer | dwa telefony, Windows, dźwięk | „Przywróć wersję” |
 | Janusz | `codex/janusz-xvii-odbior-146`, `1886f82c` | OCZEKUJE NA DOSTAWĘ | J17-01 do J17-05 | uwagi z XVII | raportów XVIII i XIX nie ma na GitHubie | werdykt na zamrożonym numerze | nie dotyczy |
@@ -48,14 +50,14 @@ Rozwiązanie: scalam zamrożony numer One do gałęzi Native Run w całości. Ni
 
 ## Mapa treningu: jedno miejsce
 
-One ma już ekran trasy z pliku: `one/widok-przebiegu.mjs`, dane przygotowuje `one/przebieg.mjs`. Trasa zostaje w przeglądarce i nigdzie się nie zapisuje. **To jest jedyne miejsce, w które wejdzie mapa Cloud I**: zastąpi rysunek kształtu trasy, a dane weźmie z `przebieg.mjs`. Drugiego zapisu trasy nie ma i nie powstanie. Podkład z internetu tylko po zgodzie. Minimum na pierwszy bieg jest już dziś: kształt trasy, tempo, wysokość i okrążenia, bez podkładu.
+One ma już ekran trasy z pliku: `one/widok-przebiegu.mjs`, dane przygotowuje `one/przebieg.mjs`. Trasa zostaje w przeglądarce i nigdzie się nie zapisuje. **To jest jedyne miejsce, w które wejdzie mapa**: zastąpi rysunek kształtu trasy, a dane weźmie z `przebieg.mjs`. Drugiego zapisu trasy nie ma i nie powstanie. Podkład z internetu tylko po zgodzie. Minimum na pierwszy bieg jest już dziś: kształt trasy, tempo, wysokość i okrążenia, bez podkładu.
 
 Nie wchodzi do 1.4.7, bo to nowa duża funkcja w wydaniu stabilizacyjnym. Bez niej zapis treningu działa.
 
 ## Zgodność Wiesława
 
 Warunki dla Cloud III i Astry II, zanim cokolwiek wróci do One:
-1. jeden numer rdzenia przypięty w obu paczkach. Dziś są dwa: `2c5dc664` i `af9e65eb`,
+1. jeden numer rdzenia przypięty w obu paczkach. Dziś są trzy: Alive VIII na `2c5dc664`, osobny Alive Astry II na `af9e65eb`, a najnowszy rdzeń to `ca1fa182`,
 2. kontrakt `wieslaw-towarzysz-v1`, bez operacji zmieniającej plan, zgodę albo trening,
 3. sterownik głosu jako osobna część: brak mikrofonu albo głosu nie zatrzymuje rozmowy tekstem,
 4. wybudzenie po śnie kończy się ciszą (Astra III, XI) na tej samej parze numerów,
@@ -108,3 +110,4 @@ Nie deklaruję zerowej utraty. Próba RC XXXIX bez zmian w testerze: po każdym 
 5. **Miejsce uruchomienia dla Filipa i Kasi:** domowy komputer albo prywatny serwer. Od tego zależy prawdziwe codzienne użycie.
 6. **Przejście ze starej aplikacji:** ukryty bieg, nadwyżka 8514 m, dawne dane o zdrowiu.
 7. **Klucz podpisu APK:** tworzony lokalnie przez Dyrektora.
+8. **Łatki 04 i 05 Cloud II:** gałąź podaje Twoją zgodę. Potwierdź, że ją dałeś, albo je cofam.

@@ -13,7 +13,7 @@ export function odpowiedzi(nowy,podpowiedz){
     (podpowiedz.powod?'Podpowiadamy '+(podpowiedz.co==='nowy'?'nowy':'ten z dziennika')+', bo '+CZEMU[podpowiedz.powod]+'. Wybierasz Ty.':'Oba są tak samo dobre. Wybierasz Ty.'),lista}
 }
 // Pytanie o bieg z innej pory musi powiedzieć, skąd się wzięło: zegar przestawiony o równe godziny.
-export const roznicaZegara=w=>w.zegar?' · start różni się o około '+w.zegar+' godz., dystans i czas są zbliżone':''
+export const roznicaZegara=w=>w.zegar?' · start różni się o około '+String(w.zegar).replace('.',',')+' godz., dystans i czas są zbliżone':''
 export function pytanieOPomiar(miejsce,{nowy,podpowiedz,wybierz,el,przycisk}){
   const {zdanie,lista}=odpowiedzi(nowy,podpowiedz)
   if(zdanie)el(miejsce,'span',zdanie)

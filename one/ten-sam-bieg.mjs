@@ -42,12 +42,15 @@ function poDniu(a,b){
 // Godzina zapisana bez strefy, odczytana jako polska, jest prawdziwa tylko wtedy, gdy drugi zapis też jest z miejsca o polskiej godzinie.
 const czasMiejscowy=(ms,strefa)=>new Date(ms).toLocaleString('sv-SE',{timeZone:strefa})
 const zgodnaGodzina=(a,b)=>!a.bezStrefy||!b.strefa||czasMiejscowy(b.utc,b.strefa)===czasMiejscowy(b.utc,WARSZAWA)
-// Zegar przestawiony o równe godziny (zmiana czasu, zła strefa): ten sam rodzaj, dystans i czas, a starty dzieli 1, 2 albo 3 godziny co do dwóch minut.
+// W podróży zegarek bywa zostawiony przy godzinie z domu. Wtedy starty dzieli dokładnie różnica między strefą biegu a polską, na przykład 7 godzin w Tokio.
+// bezStrefy: false to wpis ze starej aplikacji z godziną już poprawioną, więc pewną.
+const odDomu=w=>w.strefa?Math.abs(Date.parse(czasMiejscowy(w.utc,w.strefa)+'Z')-Date.parse(czasMiejscowy(w.utc,WARSZAWA)+'Z'))/H:0
+// Zegar przestawiony o równe godziny (zmiana czasu, zła strefa): ten sam rodzaj, dystans i czas, a starty dzieli 1, 2 albo 3 godziny, albo więcej, gdy to dokładnie różnica od polskiej godziny, co do dwóch minut.
 // Wynik to liczba godzin albo 0. To powód, żeby zapytać, a nigdy dowód (decyzja Dyrektora): dwa równe biegi też się zdarzają.
 // Aplikacja w telefonie nie nagra jednego biegu dwa razy, więc dwa jej zapisy to dwa biegi. Zegarka to nie dotyczy: jego plik bywa wysłany drugą drogą.
 export function przestawionyZegar(a,b){
-  const roznica=Math.abs(a.utc-b.utc),godziny=Math.round(roznica/H)
-  return !(a.dostawca==='telefon'&&b.dostawca==='telefon')&&start(a)==='urzadzenie'&&start(b)==='urzadzenie'&&jaki(a)===jaki(b)&&godziny>=1&&godziny<=3&&Math.abs(roznica-godziny*H)<=2*MIN&&tenSamDystans(a,b)&&zgodnyCzas(a,b,10,.01)?godziny:0
+  const roznica=Math.abs(a.utc-b.utc),dalej=roznica>3*H+2*MIN,godziny=!dalej?Math.round(roznica/H):roznica<=14*H&&a.bezStrefy!==false&&b.bezStrefy!==false?[a,b].map(odDomu).find(h=>Math.abs(roznica-h*H)<=2*MIN)??0:0
+  return !(a.dostawca==='telefon'&&b.dostawca==='telefon')&&start(a)==='urzadzenie'&&start(b)==='urzadzenie'&&jaki(a)===jaki(b)&&(dalej||godziny>=1&&godziny<=3)&&Math.abs(roznica-godziny*H)<=2*MIN&&tenSamDystans(a,b)&&zgodnyCzas(a,b,10,.01)?godziny:0
 }
 export function porownaj(a,b){
   if(a.utc-koniec(b)>2*DOBA||b.utc-koniec(a)>2*DOBA)return 'inny'

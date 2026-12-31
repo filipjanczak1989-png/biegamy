@@ -88,3 +88,23 @@ test('nierozstrzygnięty bieg nie zmienia niczego poza pytaniem: statystyki, rek
   assert.equal((await x.dziennik(await ola())).wpisy.length,2)
   assert.equal((await x.pobierz(await ola())).czekaja.length,0,'o tę parę nikt już nie pyta')
 })
+
+test('telefon kończy pierwszy, zegarek synchronizuje później, a na końcu plik FIT: trzy pomiary jednego biegu to jeden wpis, a drugi bieg tego dnia wchodzi osobno',t=>{
+  const segment=(utc,metry,czas)=>[(utc-Date.UTC(1989,11,31))/1000,czas*1000,null,metry*100,null,null,null,null,null]
+  for(const wybor of ['ten sam','nowy pomiar z pliku']){
+    const k=klub(join(mkdtempSync(join(tmpdir(),'trzy-')),'klub.db'),laboratoriumFit),p=platforma(dane,Date.now,null,null,k.korekty,k.wyniki,k.importy.odczyt),a=p.otworz('b2','bm','zawodnik'),stan=()=>p.wykonaj(a,'porownaj'),metry=()=>stan().wpisy.map(w=>w.metry).sort((x,y)=>x-y)
+    try{
+      k.importy.telefon(p,a,{id:'spacer',utc:ZWYKLY,strefa:'Europe/Warsaw',metry:10000,czas:3300,ruch:3290})
+      const [z]=k.importy.zrodlo(p,a,'intervals',[{id:'i1',utc:ZWYKLY+20000,strefa:'Europe/Warsaw',metry:10120,czas:3340,ruch:3300,zrodlo:'sprzet'}])
+      // Zegarek i telefon ruszyły razem i zmierzyły to samo: One rozpoznaje albo pyta, ale drugiego biegu nie dopisuje.
+      assert.ok(['kolizja','duplikat'].includes(z.stan),z.stan);assert.deepEqual(metry(),[10000])
+      const plik=o=>k.importy.gpx(p,a,{lapy:[segment(ZWYKLY+20000,10120,3340)],wersja:stan().wersja,potwierdzam:true,...o},'fit')
+      assert.throws(()=>plik({}),e=>e.kod===409&&e.kolizje.length===1&&e.kolizje[0].dostawca==='telefon')
+      assert.deepEqual(metry(),[10000])
+      if(wybor!=='ten sam'){plik({zamiast:true});assert.deepEqual(metry(),[10120],'nowy pomiar w tym samym wpisie')}
+      // Prawdziwy drugi bieg wieczorem: bez pytania.
+      k.importy.telefon(p,a,{id:'wieczor',utc:ZWYKLY+12*H,strefa:'Europe/Warsaw',metry:5000,czas:1700,ruch:1700})
+      assert.equal(metry().length,2)
+    }finally{k.zamknij()}
+  }
+})

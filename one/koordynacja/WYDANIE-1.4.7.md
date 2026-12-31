@@ -6,9 +6,11 @@ Sekwencja 24. Numer i stan: `REJESTR-WYDAN.json` na gałęzi `codex/claudius-mas
 
 - **Pomoc i bezpieczeństwo.** Numery pomocy, przycisk „Coś mi dolega. Wstrzymaj treningi” i świadome wyjaśnienie sprawy. Bez rozmowy, bez AI, na każdym telefonie tej osoby. Numery stoją też na stronie bez internetu.
 - **Wiesław jest opcjonalny i wyłączony.** Reszta działa bez niego.
-- **Jeden bieg, jeden wpis.** Gdy telefon, zegarek i plik mierzyły to samo, One pyta, także przy zegarze przestawionym o 1 do 3 godzin. Wybierasz pomiar, oceny i komentarze zostają.
+- **Jeden bieg, jeden wpis.** Gdy telefon, zegarek i plik mierzyły to samo, One pyta, także przy zegarze przestawionym o 1 do 3 godzin albo zostawionym przy polskiej godzinie w podróży. Wybierasz pomiar, oceny i komentarze zostają.
 - **Trening usunięty albo przesunięty w intervals.icu** niczego sam nie kasuje. Widzisz różnicę i wybierasz.
 - **Odznaki tygodniowe i miesięczne** liczą się z całej historii według daty treningu, gdy operator to włączy. Zdobyte zostają.
+- **„Dzisiaj” czytelniejsze**, z wejściem do pomocy bez szukania w menu.
+- **Odznaki z samopoczucia i komentarzy** widzisz tylko Ty, także gdy udostępniasz kolekcję.
 - **Plik ze sprzecznym śladem GPS** liczy się w dzienniku, ale sam nie ustanawia rekordu.
 
 ## Co nowego pod spodem
