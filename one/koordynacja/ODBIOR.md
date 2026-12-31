@@ -2,6 +2,56 @@
 
 Prowadzi Klaudiusz I. Każdy wynik należy do jednego pełnego numeru i nie przechodzi na następny. Kolumna „Kto” to autor wyniku, nie autor poprawki. Moje próby nie są niezależnym odbiorem.
 
+## 1.4.6, gałąź `wydanie/one-1.4.6`
+
+Numer zamrożony: `db5785954e252a2d7feb81374f271eba37c54613`, wersja 1.4.6, sekwencja 23. **Czeka na niezależny odbiór.** Nominacja nie jest dopuszczeniem. Instrukcja dla każdego: `ODBIOR-1.4.6.md`. Otwarte pozycje: `SPIS-1.4.6.md`.
+
+### Dowody autora
+
+| Próba | Wynik na dokładnym numerze | Dowód |
+|---|---|---|
+| Regresja | 2474 z 2475, zero błędów, jeden test tylko dla Windows pominięty | log lokalny |
+| Linux, 36 zadań: siedem pór, 76 prób w Chrome, celowe usterki | 35 z 36, po jednej powtórce 36 z 36 | Actions 52912084596, powtórka jednego zadania 52925217586 |
+| Windows, 10 zadań | 9 z 10, druga próba 8 z 10, czysta powtórka 10 z 10 | Actions 52912088386, 52920458323, 52925220933 |
+| Aktualizacja 1.4.4, 1.4.5, 1.4.6, powrót do 1.4.5 i ponownie 1.4.6, dwa profile | PASS, dawne i nowe wpisy zostały | `proba-wydan.py`, ostatni krok dodany w kopii próby |
+
+### Czerwone zadania na tym numerze i ich przyczyny
+
+Pierwsze wyniki zostają. Powtórka była jedna na platformę, po rozpoznaniu przyczyn.
+
+| Przebieg | Co padło | Przyczyna |
+|---|---|---|
+| Windows 52912088386, `testy 8/8` | ośmiu piszących naraz do rejestru usuniętych kont, jeden dostał błąd | SER-02, prawdziwa usterka tylko na Windows, obecna też w 1.4.5. Odtworzona: 13 z 12 000 zapisów pod obciążeniem, zawsze jawny błąd, zero zgubionych wpisów |
+| Linux 52912084596, `proby +87 h` | próba `https`, Caddy zakończył pracę przed startem | po stronie próby. Najpewniej zajęty port, próba nie zapisała powodu. TEST-16 |
+| Windows 52920458323, `zywe` | jedno 503 na otwarcie okna Wiesława po restarcie | umówione „spróbuj za chwilę” przy odczycie dłuższym niż 4 s, TEST-10. Próba traktuje je jak błąd |
+| Windows 52920458323, `testy 5/8` | zerwane połączenie w teście dziennika błędów | przyczyna niepewna, obciążona maszyna. TEST-16 |
+| Windows 52920458323, `testy 5/8` | `inwentaryzacja.test.mjs` | mój błąd: dołożyłem plik diagnostyczny do badanej gałęzi |
+
+### Próby zespołu puszczone przez integratora na tym numerze
+
+To pomoc w integracji, a nie odbiór. Każdy zespół powtarza swoje próby sam.
+
+| Zestaw | Wynik |
+|---|---|
+| Wicedyrektor, RC XXXIV, `zegarek.mjs` | po 112 zero nowych wysyłek. Kontrola i kolano: jedna, jak dziś przyjęto |
+| Wicedyrektor, RC XXXV, `konflikt.mjs`, `zegarek.mjs` | dawny plan nie wraca sam, stary formularz 409 |
+| Wicedyrektor, RC XXXIII, `cases.mjs` | 10 z 10 |
+| Astra I, zimny start, prywatność, relacje, awarie, alarmy, spójność, przekazanie | 3, 3, 3, 2, 9, 8 i 7, bez błędów |
+| Astra I, `ui.py` i `typing_probe.py` w Chrome | 16 z 16, 4 z 4 i sześć dodatkowych powtórek przypadku „plan” |
+| Astra III, `vii/health.mjs`, `stale.mjs`, dawne wpisy | bez błędów. Alarm przed wysyłką: zero wpisów. Alarm w trakcie wysyłki: wpis zostaje, dalsze stoją |
+
+### Niezależny odbiór
+
+| Kto | Wynik na `db578595` |
+|---|---|
+| Janusz | nie otrzymano, blokuje dopuszczenie |
+| Wicedyrektor | nie otrzymano |
+| Astra Cloud I, II, III | nie otrzymano |
+| Klaudiusz Cloud II, III | nie otrzymano |
+| Astra Lokalna | nie otrzymano |
+
+Poprzednie stany robocze odrzuciłem sam. `9ccb2a7a` przeszedł regresję i Windows, a mimo to RC XXXIV i XXXV pokazały na nim prawdziwe usterki: nowy trening szedł na zegarek przy 112, a dawny plan wracał po zastępstwie. Powtórki próby Astry I znalazły potem jeszcze dwie drogi utraty szkicu. `da00795a`: regresja i Windows zielone, na Linuksie dziesięć czerwonych zadań, TEST-14. `92ffaebd`: regresji nie dokończono, Windows zielony, Linux 34 z 36, TEST-15, tylko po stronie próby. Kod aplikacji w `92ffaebd` i w zamrożonym numerze jest ten sam.
+
 ## 1.4.4, `e770292384c13fb8a69a72b2d4702ec649bf8480`
 
 Wynik wspólny: **BLOCK**. Numer zamrożony, bez zmian. Poprawki są w następcy.
@@ -25,7 +75,7 @@ Wynik wspólny: **BLOCK**. Numer zamrożony, bez zmian. Poprawki są w następcy
 
 ## 1.4.5, gałąź `wydanie/one-1.4.5`
 
-Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekwencja 22. **Odbiór w toku.** Stan w rejestrze wydań pozostaje „kandydat”, dopóki nie ma werdyktu Janusza.
+Numer zamrożony: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab`, wersja 1.4.5, sekwencja 22. **Zastępuje je 1.4.6.** Odbioru nie dokończono, werdyktu Janusza nie było.
 
 ### Dowody autora
 

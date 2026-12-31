@@ -1,6 +1,6 @@
 # Kto nad czym pracuje, z jakiego numeru i co jest włączone
 
-Stan na 30 grudnia 2026, noc. Prowadzi Klaudiusz I, jedyny integrator. Zespół nie widzi nawzajem swoich rozmów, więc obowiązuje to, co jest tutaj i w `TASKS.md`.
+Stan na 31 grudnia 2026, rano. Do odbioru: 1.4.6, numer w `REJESTR-WYDAN.json`. Prowadzi Klaudiusz I, jedyny integrator. Zespół nie widzi nawzajem swoich rozmów, więc obowiązuje to, co jest tutaj i w `TASKS.md`.
 „Włączone” znaczy, że numer jest w historii gałęzi `codex/claudius-stabilizacja-133`. Nie znaczy, że ktoś to odebrał.
 
 ## Przydziały
@@ -17,7 +17,8 @@ Stan na 30 grudnia 2026, noc. Prowadzi Klaudiusz I, jedyny integrator. Zespół 
 | Astra Cloud III | OCR, import, PWA, silnik głosu | rozumienie języka | `astra-cloud-iii/voice-without-friction` |
 | Astra Cloud IV (Janusz) | niezależny odbiór nominowanego numeru | poprawki | `codex/janusz-v` |
 | Astra Lokalna | Centrum, Windows, telefony, dźwięk | pliki w `one/` poza `delivery` i `pwa` | `codex/local-one-personal-alpha` |
-| Wicedyrektor | niezależne kontrole liczb i wydania | poprawki | |
+| Wicedyrektor | niezależne kontrole liczb i wydania | poprawki | `wicedyrektor/rc18` do `rc35` |
+| Astra Cloud V | infrastruktura, serwer próbny, awarie | kod produktu | `astra-cloud-v/ruszamy-infrastructure` |
 
 Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. Kształty, w których wchodzą moduły Cloud II i III, oraz zgody, których jeszcze nie ma: `MIEJSCA-INTEGRACJI.md`.
 
@@ -25,6 +26,12 @@ Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. K
 
 | Dostawa | Numer | Stan | Uwagi integratora |
 |---|---|---|---|
+| RC XXXI do XXXV, Wicedyrektor | 4aedb260 | naprawione w 1.4.6, czeka na odbiór | decyzje medyczne i nagrody w `SPIS-1.4.6.md` |
+| Never Regress VII, Astra Cloud I | 4ad3d492 | narzędzie odbioru, niewłączane | KOP-01 otwarte |
+| Alive VI, Astra Cloud II | 6c82db59 | układ ekranów wzięty jako wzór | demonstrator zostaje na gałęzi |
+| Never Lose a Run VII, Astra Cloud III | 35670dd8 | narzędzie odbioru, niewłączane | INT-09 po restarcie naprawione, dwa P0 rozmowy na żywo poza One |
+| Mission Control IV, Astra Cloud V | fb6af9ac | jeden raport naraz zrobiony na serwerze One | reszta czeka na zgodę na serwer |
+| Sports Brain III, Klaudiusz Cloud II | 91455b15 | poprawki liczb włączone wcześniej | rozmowa i sezon poza One |
 | Pakiet 1.4.5, Klaudiusz Cloud III | a3cc2ed9 | przeczytany, krok 1 włączony | kroki 2 do 6 (kalkulator, drugi czytelnik, zgoda na chmurę, luźna rozmowa) to nowe funkcje, po odbiorze 1.4.5 |
 | Let's Talk, laboratorium rozmowy z modelem | fbed13c1 | demonstrator, niewłączany | silnikiem rozmowy zostaje One |
 | Kalkulator sportowy, Klaudiusz Cloud II | ccd4fce8 | włączony tylko parser czasu i dystansu | osiem plików kalkulatora po odbiorze 1.4.5 |
