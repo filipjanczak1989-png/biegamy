@@ -242,3 +242,18 @@ test('alarm zamknięty, gdy zapas był zajęty: po restarcie nie wraca z zapasu,
   assert.equal(wynik,'zamkniete')
   o.koniec()
 })
+
+test('usunięcie konta przy działającym serwerze, którego tętno się spóźnia (uśpiona maszyna): nikt inny nie dostaje pytania, a prawdziwa przerwa nadal je daje',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const plik=join(dir,'klub.sqlite');let teraz=Date.now()-3600000
+  const zegar=()=>teraz,z=zapasOchrony(plik,{zegar})
+  z.rozmawia('ela');z.rozmawia('ania');z.zapisz('ania',new Map([['112',teraz]]));z.odloz('ola',new Map([['112',teraz]]))
+  teraz=Date.now()
+  assert.equal(usunZOchrony(plik,'ania'),true)
+  assert.deepEqual([z.niepewny('ela'),z.przerwa('ela'),[...z.czytaj('ania').otwarte]],[null,null,[]])
+  assert.match(readFileSync(plikiOchrony(plik).slad,'utf8'),/"k":"ola"/,'odłożony alarm innej osoby zostaje')
+  // Kontrola: serwer zginął bez pożegnania, a konto usunięto na zimnych plikach. Pytanie ma paść przy następnym starcie.
+  const n=zapasOchrony(plik,{zegar}),od=n.niepewny('ela')
+  n.zamknij();z.zamknij()
+  assert.notEqual(od,null)
+})
