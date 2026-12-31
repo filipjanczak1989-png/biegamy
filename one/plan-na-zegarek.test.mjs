@@ -462,6 +462,20 @@ test('nieudana zmiana treningu nie gubi numeru zdarzenia, po którym umiemy je u
   assert.equal(numer(),String(nasz.id))
 })
 
+test('trening z wczoraj nie liczy się jako „jest w kalendarzu”, zanim ruszy następna wysyłka',async t=>{
+  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.wlacz(ola)
+  await x.zlec(dz(1),'Spokojny bieg',8000)
+  await x.zlec(dz(4),'Spokojny bieg',9000)
+  await x.tura()
+  const ile=async()=>{const {plan}=await x.zeg(await x.wejdz('ola'),{typ:'stan'});return [plan.ile,plan.do]}
+  assert.deepEqual(await ile(),[2,dz(4)])
+  const koniec=dz(4)
+  x.czas.skok+=2*24*60*MIN
+  assert.deepEqual(await ile(),[1,koniec])
+})
+
 test('kadencja nie znika z treningu, a dwa biegi jednego dnia da się odróżnić bez podawania pory',async t=>{
   const jeden=naZegarek({data:'2027-01-12',typ:'Interwały',odcinki:[odc('Interwał',{metry:800,powtorzenia:3,tempo:300,strefa:3,kadencja:174}),odc('Schłodzenie',{sekundy:600})]}).description
   assert.match(jeden,/^Kadencja · Interwał, 800 m: 174 kroków\/min\n\n/)
