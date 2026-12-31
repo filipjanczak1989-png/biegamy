@@ -1,0 +1,14 @@
+OK formularz czeka po 310 s
+OK formularz czeka po godzinie
+OK pola wróciły w tej samej karcie
+OK inna osoba na tym samym telefonie nie widzi biegu ani informacji o nim
+OK zamknięta aplikacja: bieg dokończony z ekranu Dzisiaj, jeden wpis, kopia usunięta
+OK urządzenie wspólne: bez kopii, limit 5 minut zachowany
+OK sieć zniknęła przed otwarciem formularza, karta zamknięta: bieg czeka na ekranie Dzisiaj
+OK bez sieci od sześciu minut: bieg wpisany i dokończony później
+OK dwie karty: po oznaczeniu urządzenia jako wspólnego żadna karta nie zostawia kopii, także w trakcie zapisu
+OK schowany formularz: krótki limit od chwili oznaczenia urządzenia
+OK odcinki, czas w ruchu i wyliczone tempo wracają po zamknięciu karty i zapisują się z biegiem
+OK dwa formularze naraz: dwie kopie, oba biegi zapisane po jednym razie, wybór odznak zachowany
+OK plan siłowy trenera wraca po pół godzinie bez sieci: 52 pól, kolejność ćwiczeń i zapis
+OK: niedokończony bieg nie ginie, a wspólny telefon nie zdradza cudzego

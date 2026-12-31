@@ -1,0 +1,22 @@
+(node:78303) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rozpoznanie: dziewięć rodzajów preferencji ze zwykłych zdań; pytanie, polecenie i zdanie o czymś innym preferencją nie są (41.657367ms)
+✔ zdrowie nie wchodzi do preferencji: ani ze zdania, ani z wyraźnej prośby, ani jako sama wartość, ani ręcznie, ani przez propozycję (6.457922ms)
+✔ wartość: lista rodzajów zamknięta, długość ograniczona, dni w kolejności tygodnia, styl z listy, bez znaków sterujących i znaczników (3.957398ms)
+✔ zapis: jedna wartość na rodzaj, nowa zastępuje starą; zakres osoby i organizacji; po 180 dniach zapis czeka na potwierdzenie i nie wpływa na odpowiedzi (3.037949ms)
+✔ sprzeczności z profilem: dni spoza preferowanych w planie trenera, cel bez takiego startu, jednostka dłuższa niż dostępny czas (4.18848ms)
+✔ poza rozmowę wychodzą dwie odpowiedzi: czy żartować i czy mówić krócej (1493.177602ms)
+✔ prawdziwy serwer: nic nie zapisuje się bez zatwierdzenia; odrzucona i wygasła propozycja nie zostawiają zapisu; nowa wartość zastępuje starą (724.706099ms)
+✔ prawdziwy serwer: zdrowie nie trafia do pamięci żadną drogą, a odpowiedź z odmową nie zostaje w historii rozmów (442.700493ms)
+✔ prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, poprawia i usuwa; usunięta preferencja nie zostaje w propozycjach ani w odpowiedzi „co pamiętasz” (1320.69212ms)
+✔ prawdziwy serwer: preferencje należą do jednej osoby. Druga zawodniczka, trener, właścicielka i brak sesji nie czytają ich ani nie zmieniają (1047.58341ms)
+✔ prawdziwy serwer: personalizacja. Styl „krótko” zdejmuje hipotezy i puentę, preferowane dni dają uwagę przy zmianie planu, zapis sprzed pół roku przestaje działać (1126.497573ms)
+✔ prawdziwy serwer: dane dostępne czasowo są osobną częścią pamięci. Po cofnięciu zgody obraz mówi „niedostępne”, a preferencje zostają nietknięte (1037.081726ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7699.147255
