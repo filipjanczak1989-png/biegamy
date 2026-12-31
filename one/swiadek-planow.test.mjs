@@ -103,6 +103,7 @@ test('świadek planów zaginął: dotychczasowe plany czekają na potwierdzenie,
   const sw=join(x.k,'swiadek-one'),n=readdirSync(sw).find(n=>n.endsWith('-plany.sqlite'))
   rmSync(join(sw,n))
   x.g=await x.s.start(x.zasiej)
+  assert.equal((await x.ok('tydzienPlanu',{},await x.kto('ania'))).wstrzymane,true,'ekran planu stoi od pierwszego wejścia, także zanim ktokolwiek otworzy rozmowę')
   assert.match(await x.mowi('ania'),/nie da się potwierdzić/)
   await x.zlec('ela')
   assert.match(await x.mowi('ela'),/6,2 km/)

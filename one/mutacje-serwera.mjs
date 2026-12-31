@@ -7,7 +7,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw.
 const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs',S='alpha/mobile/szkic.test.mjs',M='alpha/mobile/mobile.test.mjs',R='koordynacja/wydanie.test.mjs',DP='koordynacja/dopuszczenie.test.mjs',T='zywe/parowanie.test.mjs'
-const SW='swiadek.test.mjs',KP='kop01-kopia.test.mjs',SP='swiadek-planow.test.mjs'
+const SW='swiadek.test.mjs',KP='kop01-kopia.test.mjs',SP='swiadek-planow.test.mjs',ZP='zasady-pomiaru.test.mjs'
 const lista=[
   // KOP-01: świadek decyzji i zapas ochrony poza katalogiem danych.
   ["genesis/genesis.mjs","      db.exec('COMMIT')\n      odnotujUSwiadka()\n","      db.exec('COMMIT')\n",SW],
@@ -25,6 +25,17 @@ const lista=[
   ["hosting/kopie.mjs","    odSwiadka(plikiW(obok),swiadek,zegar)\n","",KP],
   ["hosting/kopie.mjs","  if(konta)odSwiadka(pliki,swiadek,zegar)\n","",KP],
   ["hosting/kopie.mjs",".baza))ochronaDoBazy(",".baza))void(",KP],
+  // Zasady pomiaru (Dyrektor, 31.12.2026).
+  ["bramka-fit.mjs","{co:n===b?'nowy':'duplikat'","{co:'duplikat'",ZP],
+  ["bramka-fit.mjs","luki:(w.lukaMs??0)/1000,metry:w.metry,zrodlo:klasa(w)","luki:0,metry:w.metry,zrodlo:'gps'",ZP],
+  ["bramka-fit.mjs","inne.length===1&&inne[0].dostawca!=='fit'","inne.length>0",ZP],
+  ["bramka-fit.mjs","if(nowy.metry!==z.metry)zapisz(","if(false)zapisz(",ZP],
+  ["bramka-fit.mjs","if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z=","if(false)zapisz(k,z=",ZP],
+  ["bramka-fit.mjs","            przejmij(k,m,w,inne)\n","",ZP],
+  ["widok-pomiaru.mjs","podpowiedz.co==='nowy'?[inny,stary,osobny]:","false?[]:",ZP],
+  ["heritage/ulica-one.mjs",":zmiany.filter(z=>!odpada.has(z.id))",":zmiany",'ulica.test.mjs'],
+  ["heritage/ulica-one.mjs","czeka:k?.konto===konto?","czeka:false?",'ulica.test.mjs'],
+  ["heritage/most.mjs","    return {...b,one:z}","    return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}",'heritage-most.test.mjs'],
   // XXXVII-01: plan po cofnięciu bazy.
   ["swiadek-planow.mjs","      if(nr<s.nr)dopisz.push([k,nr])\n      else if","      if",SP],
   ["swiadek-planow.mjs","{spor.push([k,nr]);continue}\n      if(nr<s.nr)","{continue}\n      if(nr<s.nr)",SP],
@@ -156,7 +167,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // porównanie właściciela klucza w szkic.mjs (konto wchodzi też do nazwy i do sumy kontrolnej kopii, więc cudzy klucz niczego nie otwiera),
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=[SW,KP,SP,D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

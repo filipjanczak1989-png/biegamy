@@ -11,7 +11,7 @@ export function rejestr({historia,zmiany,nieustalone},medale){
   for(const w of wpisy.values()){
     const okna=new Map(w.zmiany.map(z=>[JSON.stringify([z.zrodlo,z.data]),z.status]))
     w.stan=!w.nadania.length?'brak zapisu nadania':!okna.size?'starszy zapis bez metadanych':
-      [...okna.values()].includes('przyznana')?'przyznana':'unieważniona'
+      [...okna.values()].includes('przyznana')?'przyznana':'przyznana · po korekcie'
   }
   const znane=new Set(medale.map(m=>m.id))
   return {nieustalone,proby:[...wpisy.values()].map(w=>({...w,wspolna:znane.has(w.id)}))}

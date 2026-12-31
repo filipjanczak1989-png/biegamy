@@ -6,6 +6,7 @@ import {opisWpisu,tempaWpisu,zCzego} from './tempo.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 import {DYSTANS,REZERWACJA,odcinekZ} from './watek.mjs'
 import {dystansSlowem,przeliczenie} from '../sport-science/jednostki.mjs'
+import {zrodloLiczby} from '../sport-science/zrodlo-liczby.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'}),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c),biegow=n=>ile(n,'bieg','biegi','biegów')
@@ -94,6 +95,8 @@ async function jednostki(t,daj){
   if(!kmgodz&&!sekKm&&!mile&&!wSek&&!minut&&!szybciej||/\bplan|\bjutr|\bcel\b/.test(t)||dystansZ(t)&&!/\bostatni|\bwczoraj/.test(t))return null
   // „Różnica w sekundach” nie jest prośbą o czas ostatniego biegu.
   if((wSek||sekKm)&&/\b(roznic|urwac|zerwac|zysk|strat|brakuj|odrob|popraw)\w*/.test(t))return lok('Które dwa wyniki mam porównać? Podaj dystans i oba czasy.')
+  // J17-04: „gdybym szła 4,5 km/h” nie jest pytaniem o ostatni bieg. Dziennik tylko wtedy, gdy pytanie o niego prosi albo rozmowa już o nim jest (reguła Cloud II).
+  if(daj.watek?.co!=='wpis'&&zrodloLiczby(t).zrodlo!=='dziennik')return {...lok('Nie wiem, których liczb użyć. Podaj dystans i czas albo tempo, a przeliczę. Mogę też wziąć Twój ostatni bieg, tylko napisz to wprost.'),dopytanie:true}
   const {w}=await bieg(t,daj)
   if(!w)return null
   if(mile&&/\btemp|min ?\/ ?mi|na mile\b|mph|predkosc/.test(t)){

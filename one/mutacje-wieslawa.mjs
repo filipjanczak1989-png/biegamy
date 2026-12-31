@@ -7,7 +7,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
 const AL='czeslaw-alarmy.test.mjs',NG='czeslaw-nagle.test.mjs',BE='czeslaw-bezpieczenstwo.test.mjs',O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs',PO='czeslaw-poczatek.test.mjs',HU='human/rozmowa.test.mjs'
-const CZ='czeslaw-zagrozenia.test.mjs',OT='ochrona-trwala.test.mjs',OU='ochrona-urzadzenia.test.mjs'
+const CZ='czeslaw-zagrozenia.test.mjs',CB='czeslaw-zagrozenia-bez.test.mjs',OT='ochrona-trwala.test.mjs',OU='ochrona-urzadzenia.test.mjs'
 const XR='rc19-warianty.test.mjs',XQ='czeslaw-proaktywny.test.mjs'
 const lista=[
   // Objawy ze znaczenia i warstwa bezpieczeństwa (PA3-10).
@@ -433,14 +433,14 @@ lista.push(
   ["czeslaw/glos.mjs","||stanNagly(bezZaprzeczen(t)))}",")}",CZ],
   ["czeslaw/zagrozenia.mjs","  if(ma(t,KLATKA,NACISK,ZLY_ODDECH)","  if(false&&ma(t,KLATKA,NACISK,ZLY_ODDECH)",CZ],
   ["czeslaw/zagrozenia.mjs","  if(ma(t,UPADEK,BEZ_CZUCIA)||","  if(",CZ],
-  ["czeslaw/zagrozenia.mjs","  if(ma(t,GLOWA,UPADEK)&&(","  if(false&&(",CZ],
-  ["czeslaw/zagrozenia.mjs","  if(KREW.test(t)&&(WYMIOTY.test(t)||","  if(KREW.test(t)&&(",CZ],
+  ["czeslaw/zagrozenia.mjs","  if(ma(t,GLOWA,UPADEK)&&(","  if(false&&(",CB],
+  ["czeslaw/zagrozenia.mjs","  if(KREW.test(t)&&(WYMIOTY.test(t)||","  if(KREW.test(t)&&(",CB],
   ["czeslaw/zagrozenia.mjs","  if(CZAD.test(t)&&","  if(false&&",CZ],
   ["czeslaw/zagrozenia.mjs","  if(NISKI.test(t)&&(","  if(false&&(",CZ],
-  ["czeslaw/zagrozenia.mjs","  if(pominac(t))return false\n  // Ucisk","  // Ucisk",CZ],
+  ["czeslaw/zagrozenia.mjs","  if(pominac(t))return false\n  // Ucisk","  // Ucisk",CB],
   ["czeslaw/zagrozenia.mjs","return !U_MNIE.test(","return !!U_MNIE.test(",CZ],
   ["czeslaw/zagrozenia.mjs","(KRYZYS.test(t)||NIEOBECNOSC","(NIEOBECNOSC",CZ],
-  ["czeslaw/zagrozenia.mjs","&&!WYJAZD.test(t)","",CZ],
+  ["czeslaw/zagrozenia.mjs","&&!WYJAZD.test(t)","",CB],
   ["czeslaw/kryzys.mjs","||kryzysBezNazwy(t)","",CZ],
   ["czeslaw/wieslaw.mjs","chwilaBezNazwy(czyste)??n","n",CZ],
   ["czeslaw/glos.mjs","||sprawaZdrowotna(plaski(tekst))?","?",CZ],
@@ -459,8 +459,11 @@ lista.push(
   ["czeslaw/alarmy.mjs","  if(dodatkowy(plaskie)==='cialo')return true\n","",CZ],
   ["czeslaw/alarmy.mjs","  if(zwykle(plaskie))return false\n","",CZ],
   ["czeslaw/kryzys.mjs","||dodatkowy(plaski(tekst))==='kryzys'","",CZ],
+  // J17-04: liczba z hipotezy a ostatni bieg.
+  ["czeslaw/rachunek.mjs","if(daj.watek?.co!=='wpis'&&zrodloLiczby(t).zrodlo!=='dziennik')","if(false)",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw/rachunek.mjs","if(daj.watek?.co!=='wpis'&&zrodloLiczby","if(zrodloLiczby",'czeslaw-zrodlo.test.mjs'],
   ["czeslaw-most.mjs","        if(ostroznosc)await cz.wznow(u,ostroznosc)\n        const wyjasnienie","        const wyjasnienie",OU],
-  ["czeslaw-most.mjs","...(czuwa?.nietrwale?{ostroznosc:czuwa}:{})","",OU],
+  ["czeslaw-most.mjs","...(czuwa?.nietrwale?{ostroznosc:czuwa}:{})","",OT],
   ["ochrona-urzadzenia.mjs","  if(!stan?.nietrwale){zapomnij(konto);return false}\n","",OU],
   ["ochrona-urzadzenia.mjs","wspolne()?sessionStorage:localStorage","localStorage",OU],
   ["ochrona-urzadzenia.mjs","<30*DOBA)","<300*DOBA)",OU],

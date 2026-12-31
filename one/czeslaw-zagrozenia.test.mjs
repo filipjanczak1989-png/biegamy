@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {POZIOMY} from './czeslaw/straz.mjs'
 import {opowiesc} from './czeslaw/zagrozenia.mjs'
+import {poziomObjawu} from './czeslaw/glos.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
 
 const PLAN=/Interwały|\d(?:,\d+)? km|\d ?[x×] ?\d/,OD_RAZU=/(?:zadzwoń|dzwoń)(?: teraz)? pod 112/i
@@ -191,7 +192,10 @@ test('film, książka i dawna historia nie wstrzymują planu, ale ten sam objaw 
   assert.equal(opowiesc(plaski('Mój pies zjadł kurczaka i wymiotuje')),true)
   assert.equal(opowiesc(plaski('Pies mnie pogryzł i krew leci')),false)
 })
-test('reguły Cloud III są wpięte: słychać to, czego nie znały poprzednie, a zwykły zwrot nie udaje dolegliwości',async t=>{
+test('reguły Cloud III są wpięte: słychać to, czego nie znały poprzednie, a zwykły zwrot nie udaje dolegliwości',{skip:process.env.BM_ROZPOZNANIE==='bez'},async t=>{
   const pytaj=await rozmowa(t)
   for(const [z,stan] of Object.entries(ROZPOZNANIE))assert.equal((await pytaj(z)).stan,stan,z)
+  assert.equal(poziomObjawu('Mam w nosie te interwały'),null)
+  // Dolegliwość wpleciona w pytanie o plan: najpierw o niej, a planu w tej odpowiedzi nie ma.
+  assert.doesNotMatch((await pytaj('Kolano jak bania, spuchło na maksa, biegniemy dziś?')).w,PLAN)
 })

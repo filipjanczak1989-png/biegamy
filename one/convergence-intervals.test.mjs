@@ -165,6 +165,7 @@ test('nakładanie się treningów czeka na decyzję zawodnika',async t=>{
   assert.equal(await x.kod(ola,{typ:'rozstrzygnij',id:drugi,wybor:'duplikat',dziennik:st.dziennik-1}),409,'decyzja na nieaktualnym widoku')
   assert.equal(await x.kod(ola,{typ:'rozstrzygnij',id:osobno,wybor:'osobny',dziennik:st.dziennik}),409,'nie ma czego rozstrzygać')
   assert.equal(await x.kod(ola,{typ:'rozstrzygnij',id:drugi,wybor:'polacz',dziennik:st.dziennik}),409)
+  assert.deepEqual(Object.keys(st.czekaja.find(w=>w.id===drugi).podpowiedz).sort(),['co','czas','metry','powod'],'osoba widzi oba pomiary i podpowiedź')
   assert.deepEqual(await x.zeg(ola,{typ:'rozstrzygnij',id:drugi,wybor:'duplikat',dziennik:st.dziennik}),{stan:'duplikat'})
   icu.zmien('i7',drugi,{distance:10200})
   st=await x.pobierz(ola)

@@ -82,7 +82,7 @@ const lista=[
   ['../pomiar-biegu.mjs',"&&[jak(a),jak(b)].includes(bezA)","",Z],
   // Usuwanie po cofnięciu: całe, tylko tego rodzaju i nie do przywrócenia.
   ['dane-osobowe.mjs',"    try{zarejestruj(wpisCofniecia({konto,kategoria,nr}))}catch(e){blad=e}\n","",K],
-  ['dane-osobowe.mjs',"    if(blad)throw blad\n    g.odnotujWyczyszczenieZdrowia(","    g.odnotujWyczyszczenieZdrowia(",Z],
+  ['dane-osobowe.mjs',"    if(blad)throw blad\n    g.odnotujWyczyszczenieZdrowia(","    g.odnotujWyczyszczenieZdrowia(",K],
   ['dane-osobowe.mjs',"      if(zmiany)db.exec('VACUUM')\n","",Z],
   ['dane-osobowe.mjs',"...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])","",Z],
   ['dane-osobowe.mjs',".length+cofniecia().length",".length",Z],

@@ -228,3 +228,17 @@ test('jednego z dwóch miejsc nie da się odczytać: brak odczytu nie jest dowod
   s.zapisz('ania','112')
   assert.equal(s.stan('ania').poziom,'112','znany alarm jest ważniejszy niż nieznany stan')
 })
+
+test('alarm zamknięty, gdy zapas był zajęty: po restarcie nie wraca z zapasu, bo baza zna późniejsze zamknięcie',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const plik=join(dir,'klub.sqlite');let teraz=1.8e12
+  const zegar=()=>++teraz,otworz=()=>{const db=new DatabaseSync(plik),zapas=zapasOchrony(plik,{zegar}),s=straz({zegar,db,zapas});return {s,koniec(){s.zamknij();zapas.zamknij();db.close()}}}
+  let o=otworz();o.s.zapisz('ania','112')
+  const nr=o.s.stan('ania').nr,pusc=zajmij(plikiOchrony(plik).baza),wynik=o.s.wyjasnij('ania',{nr,powod:'lekarz'})
+  pusc();o.koniec()
+  o=otworz()
+  // Zamknięcie, którego nie dało się zapisać, nie udaje zapisanego. Przyjęte zostaje przyjęte.
+  assert.equal(o.s.stan('ania')===null,wynik==='zamkniete',wynik)
+  assert.equal(wynik,'zamkniete')
+  o.koniec()
+})

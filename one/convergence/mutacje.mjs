@@ -638,7 +638,7 @@ const lista=[
   ["../bramka-fit.mjs","      }\n      wymagaj(wersja===m.wersja,409)\n      zapisz(k,{...w,...(zrodlo==='ocr'","      }\n      zapisz(k,{...w,...(zrodlo==='ocr'",M],
   ["../bramka-fit.mjs","rodzaj&&oznaczenie?.rodzaj!==rodzaj?{roznica","false?{roznica",'rc3-korekta-pliki.test.mjs'],
   ["../bramka-fit.mjs","wersja:oznaczenie?.wersja??0}}}:{})}","wersja:0}}}:{})}",'rc3-korekta-pliki.test.mjs'],
-  ["../bramka-fit.mjs","...(zrodlo?{zrodloImportu:zrodlo}:{})","...(zrodlo==='tcx'?{zrodloImportu:'tcx'}:{})",'rc3-korekta-pliki.test.mjs'],
+  ["../bramka-fit.mjs","zapisz(k,{...w,...(zrodlo?{zrodloImportu:zrodlo}:{})","...(zrodlo==='tcx'?{zrodloImportu:'tcx'}:{})",'rc3-korekta-pliki.test.mjs'],
   ["../lapy.mjs","w.length===9&&w.slice(4).every(n=>n===null)),'Plik zawiera","w.length===9),'Plik zawiera",'rc3-korekta-pliki.test.mjs'],
   ["../lapy.mjs",",lukaMs:Math.max(0,ms-lapy.reduce((a,w)=>a+w[1],0)),ruch}",",lukaMs:0,ruch:null}",'rc3-korekta-pliki.test.mjs'],
   ["../bramka-fit.mjs","      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())\n","",M],

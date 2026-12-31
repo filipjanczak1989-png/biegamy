@@ -151,4 +151,8 @@ test('kopia odtworzona bez świadka: ogon z rejestru usunięć ustępuje ciągow
   zObrazu()
   g=genesis(plik);g.usunKonto('os1',{konto:'os1',powod:'decyzja-uzytkownika'});g.zamknij()
   assert.throws(()=>genesis(plik,{swiadek:sw}),e=>e.kod===503)
+  // To samo usunięcie zna i świadek, ale na kopii zrobiła je sama osoba, a nie rejestr. Skoro ktoś na niej pracował, rozstrzyga człowiek.
+  zObrazu()
+  g=genesis(plik);g.usunKonto('os0',{konto:'os0',powod:'decyzja-uzytkownika'});g.zamknij()
+  assert.throws(()=>genesis(plik,{swiadek:sw}),e=>e.kod===503)
 })

@@ -213,9 +213,10 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
 const NAZWY={gpx:'plik GPX',fit:'plik FIT',telefon:'telefon',reczny:'wpis ręczny',intervals:'zegarek',biegamy:'BiegaMy.run'}
 export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
 // Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
-export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
+export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz,wez=null){
   miejsce.replaceChildren()
   el(miejsce,'p','Masz już podobny trening: '+opisPodobnych(kolizje)+'. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
+  if(wez&&kolizje.length===1&&kolizje[0].dostawca!=='fit')przycisk(miejsce,'To ten sam trening, ale weź pomiar z pliku',wez)
   przycisk(miejsce,'To osobny trening, zapisz go',zapisz)
 }
 export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
@@ -250,17 +251,17 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
     for(const z of zdaniaJakosci(slad.jakosc))el(panel,'p',z,'uwaga')
     const wynik=el(panel,'div')
-    const zapisz=async(osobny,wersjaPliku=null)=>{
+    const zapisz=async(osobny,wersjaPliku=null,zamiast=false)=>{
       if(proba!==nr)return
       if(wersjaPliku){lapy=wersjaPliku;w=podsumujFit(lapy)}
       plik.disabled=true
       try{
-        const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(drugi?{wPlikuCm:drugi}:{})})
-        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
+        const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(zamiast?{zamiast}:{}),...(drugi?{wPlikuCm:drugi}:{})})
+        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':r.zamiast?'Wpis w dzienniku ma teraz pomiar z pliku · '+km(w.metry)+'. Poprzednie liczby są w jego historii.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
         await poZapisie()
       }catch(e){
-        if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true))
+        if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true),()=>zapisz(false,null,true))
         wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
       }finally{plik.disabled=false}
