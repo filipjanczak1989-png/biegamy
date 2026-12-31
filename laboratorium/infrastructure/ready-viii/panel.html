@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>One • Konsola Dyrektora</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#142d30;font:16px/1.5 system-ui}main,header{max-width:1070px;margin:auto;padding:20px 24px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{background:#102e33;color:white}header b{font-size:21px}header span,small{font-size:12px;letter-spacing:1.5px;font-weight:700}header span{color:#abe9cb}h1{font-size:clamp(28px,4vw,40px);margin:7px 0 0;letter-spacing:-1.3px}p{margin:6px 0 15px;color:#496467}code{overflow-wrap:anywhere;font-size:13px}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:17px 0}
+article,details{background:white;border:1px solid #d6e0df;border-radius:15px;padding:20px}h2{font-size:17px;margin:0 0 14px}strong{font-size:24px}label{display:block;font-size:14px;margin-top:12px}label b{float:right}progress{width:100%;height:9px;accent-color:#147461}
+button,select{color:inherit;background:white;border:1px solid #b5c5c6;border-radius:9px;font:inherit;padding:9px 13px;cursor:pointer}button{background:#aa3036;color:white;border:0;font-weight:600}button+button{background:#184851}small{color:#516f70}.banner{background:#d6f1e4;padding:18px;border-radius:13px;margin:18px 0}.warn{background:#ffe5cf;color:#77330b}.off{background:#dae4ee}summary{cursor:pointer;font-weight:650}li{margin:10px 0}details{margin-top:12px}#why{display:block}footer{margin-top:15px;font-size:14px;color:#52686a}hr{border:none;border-top:1px solid #e4ebea;margin:12px 0}
+@media(max-width:750px){section{grid-template-columns:1fr}main{padding:14px}button{flex-grow:1}}
+
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:15px;margin-top:18px}
+article{min-width:0}article strong{display:block;color:#12695d}article p{font-size:14px;color:#425962}
+aside{padding:18px;border-left:5px solid #ca7000;background:#fff2db;border-radius:10px}
+h2{font-size:16px}code{overflow-wrap:anywhere}select{max-width:100%}header{flex-wrap:wrap}
+</style><nav><header><b>BiegaMy One</b><span>MISSION CONTROL VIII • OFFLINE</span></header></nav>
+<main><div class="row"><h1>Panel Dyrektora</h1><select aria-label="Źródło danych" id="choice"></select></div>
+<p id="source"></p><aside id="action"></aside><section id="cards"></section>
+<details><summary>Jak odświeżyć stan i bezpiecznie zakończyć próbę</summary>
+<p>W katalogu operatora wykonaj <code>python3 mc.py status</code> i otwórz ponownie wygenerowany panel. Zatrzymanie przez <code>python3 mc.py stop</code> zamyka usługę i tworzy kopię. Sprawdź ją poleceniem <code>python3 mc.py restore</code>. Przy awarii zachowaj katalog i zastosuj procedurę HOLD.</p></details>
+<p>Wyłącznie laboratorium • bez sterowania serwerem i połączeń z siecią</p></main>
+<script>
+const real=/*TELEMETRY*/null
+const fmt=t=>t?new Date(t*1000).toLocaleString('pl-PL'):'brak pomiaru'
+const list=[['Przykład • sesja',{active:true,health:'ok',bytes:42000000,ai:false,pending:true,backlog:3}],['Przykład • awaria',{crash:true,bytes:60000000}]]
+if(real)list.unshift(['Pomiar • ostatni odczyt',real])
+const choice=document.querySelector('#choice')
+for(const [label] of list)choice.add(new Option(label))
+function paint(){
+ const d=list[choice.selectedIndex][1],live=d===real,pass=d.test&&d.test.generation===d.generation
+ document.querySelector('#source').textContent=live?'POMIAR LAB • '+fmt(d.observed)+' • SHA '+d.sha.slice(0,12)+' • stan w chwili odczytu':'DANE PRZYKŁADOWE • symulacja bez połączenia'
+ document.querySelector('#action').textContent=d.crash||d.health==='ERROR'?'HOLD • Zabezpiecz dane. Nie wznawiaj pracy.':d.pending?'Ostatnie zmiany wymagają zamknięcia sesji i sprawdzenia kopii.':'Decyzja Dyrektora • prywatne użycie nadal wstrzymane. Dopuszczone tylko próby syntetyczne.'
+ const rows=[
+ ['Aplikacja',d.active?(d.health==='ok'?'Działa':'Wymaga kontroli'):'Zatrzymana',d.active?'Stan nadzoru One • '+d.health:'Brak aktywnej sesji'],
+ ['Dane próby',(d.bytes/1048576).toFixed(2)+' MiB','Bieżący katalog wraz z lokalnymi kopiami One'],
+ ['Ostatnia kopia',fmt(d.backup),d.pending?'Po tej kopii mogły nastąpić zmiany':'Zaszyfrowany magazyn lokalny'],
+ ['Odtworzenie',pass?'Sprawdzone offline':'Brak aktualnej próby',pass?fmt(d.test.time)+' • tylko kwarantanna':'Wykonaj próbę po STOP'],
+ ['Wiesław i AI','Wyłączone','Działa podstawowe One'],
+ ['Synchronizacja','Wyłączona','Brak połączenia z telefonem i zegarkiem'],
+ ['Zaległe operacje',d.backlog??'Brak pełnego pomiaru','Oczekujące usunięcia • '+(d.deletions??'brak odczytu')],
+ ['Koszt dodatkowy','0 zł','Laboratorium na własnym sprzęcie • bez wyceny prądu']]
+ const cards=document.querySelector('#cards');cards.replaceChildren()
+ for(const row of rows){const a=document.createElement('article');row.forEach((v,i)=>{const e=document.createElement(['h2','strong','p'][i]);e.textContent=v;a.append(e)});cards.append(a)}
+}
+choice.onchange=paint;paint()
+</script></html>
