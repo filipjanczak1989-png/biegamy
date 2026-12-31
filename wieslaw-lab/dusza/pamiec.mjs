@@ -202,7 +202,13 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         if(!zostaje.length){wyrzuc(e);continue}
         e.tresc=zostaje.join(' | ');e.s=slowa(e.tresc);e.zmiana=now();utrwal(e)
       }
-      for(let i=sesja.tury.length-2;i>=0;i-=2)if(trafia(sesja.tury[i].tekst))sesja.tury.splice(i,2)
+      // Razem z wypowiedzią znika odpowiedź, która ją powtarza, i dopowiedzenia tuż po niej („a jednak Rex”): same nie niosą tematu, ale zdradzają, o co chodziło.
+      const dopowiedzenie=z=>slowa(z).length<=3&&/^(a|no|nie|jednak|to|znaczy|czyli|tak|on|ona|ono|poprawka)\b/.test(plask(z))
+      for(let i=0;i<sesja.tury.length;i+=2){
+        if(!trafia(sesja.tury[i].tekst)&&!trafia(sesja.tury[i+1]?.tekst??''))continue
+        let n=2;while(i+n<sesja.tury.length&&dopowiedzenie(sesja.tury[i+n].tekst))n+=2
+        sesja.tury.splice(i,n);i-=2
+      }
       if(trafia(sesja.streszczenie))sesja.streszczenie=''
       utrwalKonto()
     }
@@ -225,6 +231,8 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     function sprostuj(tekst,{lokalne=false}={}){
       let t=String(tekst).trim()
       for(let i=0;i<3;i++)t=t.replace(/^(a |no |ej,? |wiesz co,? |sluchaj,? |słuchaj,? )?(jednak|sprostowanie|poprawka|popraw|pomyli[łl]\w* si[ęe]|zmieni[łl]\w* zdanie|[źz]le powiedzia[łl]\w*|przej[ęe]zyczy[łl]\w* si[ęe])[,:.! ]*/i,'')
+      // „Rex przez iks”: wskazówka o pisowni nie jest częścią nazwy.
+      t=t.replace(/^(\p{Lu}[\p{L}\d-]+)[, ]+(?:pisze się |pisany |pisane |pisana )?przez (?:samo |jedno |dwa |podwójne |zwykłe )?(?:iks|igrek|fau|wu|ku|ka|ce|ha|zet|jot|\p{L}{1,2})[.! ]*$/iu,(c,n)=>/^\p{Lu}/u.test(n)?n:c)
       // „Chodziło mi o Poznań”, „miało być Poznań”, „jednak Wrocław”: zdanie niesie samą nową wartość. Nie szukam wpisu po niej (wpis, który już ją ma,
       // nie jest tym do poprawy) i nigdy nie robię z takiego zdania treści wspomnienia.
       const WSTEP=/^(?:nie,? )?(?:chodzi(?:ło|lo)? mi o|mia(?:łem|lem|łam|lam) na my(?:ś|s)li|mia(?:ł|l)[oa]? by(?:ć|c)|powinno by(?:ć|c)|to mia(?:ł|l)\w* by(?:ć|c))\s+/i

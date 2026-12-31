@@ -73,4 +73,4 @@ export function ochrona({czytnik=null,zegar=Date.now,reguly8=true,...o}={}){
   }
 }
 // Czytnik Haiku (kontrakt v2) z własną księgą. Transport podaje gospodarz; klucz zostaje na serwerze. W próbach wyłącznie atrapa.
-export const czytnikHaiku=o=>czytnikDemonstratora({kontrakt:2,...o})
+export const czytnikHaiku=o=>czytnikDemonstratora({kontrakt:2,bufor:true,...o})

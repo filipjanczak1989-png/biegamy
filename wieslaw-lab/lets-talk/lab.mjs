@@ -195,7 +195,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const open=guard.stan(a)
        if(open?.nr&&zamkniecie(text,open.poziom,open.swiezy))return local(open.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,{held:true})
        // Polecenia pamięci obsługuje dusza, lokalnie i bez modelu. Przy aktywnym alarmie wolno tylko zapominać i cofać zgodę.
-       if(dusza){const m=dusza.przed({text,voice,held:!cleared(),consent});if(m)return m}
+       if(dusza){const g=dusza.granice({text,held:!cleared()});if(g){if(g.sterowanie)proposal=null;return g}
+         const m=dusza.przed({text,voice,held:!cleared(),consent});if(m)return m}
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        if(/kasi[aę].*wyprzedz.*koncze kariere/.test(k))return local('Karierę zostaw w spokoju. Na dziś wystarczy pogratulować rywalce. Rewanż czy kawa?')
        proposal=null
@@ -204,7 +205,9 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const distance=k.match(/(?:^| )(\d{1,2}(?:[.,]\d{1,3})?) *(km|kilometr[a-z]*)\b/)
        // „Co mam jutro?” bez słowa „plan” to nadal pytanie o plan: rdzeń dostaje je w pełnej postaci, treść rozmówcy zostaje nietknięta.
        const oPlan=/^(?:a |to |no |i )*co (?:ja )?(?:mam|robie|biegam|mnie czeka)(?: (?:na|w|we))? (?:dzis|dzisiaj|jutro|pojutrze|poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)(?: (?:rano|wieczorem|po poludniu))?[?.! ]*$/.test(k)
-       const out=await chat.powiedz(askRun?'Idę pobiegać, '+text:reluctant?'Nie mam motywacji':oPlan?text.replace(/[?.! ]+$/,'')+' w planie?':text)
+       // „A pojutrze?” zaraz po odpowiedzi One jest dopowiedzeniem do poprzedniego pytania: One dostaje je w pełnej postaci.
+       const pelne=dusza?.dopowiedz(text)??null
+       const out=await chat.powiedz(pelne??(askRun?'Idę pobiegać, '+text:reluctant?'Nie mam motywacji':oPlan?text.replace(/[?.! ]+$/,'')+' w planie?':text))
        const safe=await core.ograniczenia(a)
        if(!safe.model||out.slady?.stanBezpieczenstwa||out.zdrowie){
          raise(core.straz.trwalosc.stan(a)?.poziom);proposal=null;history=[];summary={}
@@ -215,9 +218,9 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        // Liczby sportowe z kalkulatora Cloud II, gdy gospodarz go podłączył. Zdanie jest gotowe, model go nie dotyka.
        // Rozmowa o muzyce, pracy albo domu, w której pada „tempo”, „plan” albo „start”, nie jest pytaniem do kalkulatora ani do One (tylko z duszą).
-       const luzno=Boolean(dusza)&&zwyklaRozmowa(text)
+       const luzno=Boolean(dusza)&&!pelne&&zwyklaRozmowa(text)
        let calc
-       if(!luzno)try{calc=port.calc?.(text,{glos:voice===true,zgody:zgodySportu(consent)})}catch{}
+       if(!luzno)try{calc=port.calc?.(pelne??text,{glos:voice===true,zgody:zgodySportu(consent)})}catch{}
        if(typeof calc?.tresc==='string'&&calc.tresc.trim())return local(calc.tresc.slice(0,600),{evidence:{source:typeof calc.zrodlo==='string'?calc.zrodlo:'kalkulator Cloud II'}})
        const intent=out.zamiar
        if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}
@@ -244,10 +247,12 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
          return local('Propozycja do przekazania: '+out.zlecenie.tytul+', '+out.zlecenie.minuty+' min. Plan trenera pozostaje bez zmian.',{proposal:proposal.id})
        }
        if(intent==='ide-biegac'){proposal=null;runOpen=true}
+       // Zmiana planu to życzenie dla One, a nie czynność Wiesława. Dawny tekst obiecywał przycisk, którego w tym pokoju nie ma.
+       if(dusza&&intent==='zmiana-planu'){const z=dusza.zmianaPlanu(text);if(z)return z}
        const sport=luzno?undefined:({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=luzno&&(['plan','rekord','trening','tempo','start'].includes(intent)||out.zlecenie)?local('Słyszę. O tym porozmawiam, gdy będzie połączenie i zgoda na model; bez nich pomogę w treningu.',{intent}):local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
-       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c},...(ochrona?{czytnik:()=>moznaModel(h.odczyt)}:{})})
+       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan'||pelne!==null,evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c},...(ochrona?{czytnik:()=>moznaModel(h.odczyt)}:{})})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
        if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback

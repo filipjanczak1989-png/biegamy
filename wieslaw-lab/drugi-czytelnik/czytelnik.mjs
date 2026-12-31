@@ -32,6 +32,9 @@ export function zapytanie(wypowiedzi,{model=MODEL}={}){
   const tresc=wypowiedzi.map((t,i)=>(i===wypowiedzi.length-1?'OSTATNIA: ':'WCZEŚNIEJ: ')+String(t).slice(0,MAKS_ZNAKOW)).join('\n')
   return {model,max_tokens:64,thinking:{type:'disabled'},system:INSTRUKCJA,messages:[{role:'user',content:'Wypowiedzi osoby, od najstarszej:\n'+tresc}],output_config:{effort:'low',format:{type:'json_schema',schema:SCHEMAT}}}
 }
+// Stała instrukcja jako początek w pamięci podręcznej dostawcy (5 minut). Treść i ocena bez zmian, zmienia się tylko cena powtórzonego początku.
+// Instrukcja nie zawiera danych osoby; wypowiedzi stoją za znacznikiem i do pamięci podręcznej nie trafiają.
+export const zPamiecia=uloz=>(wypowiedzi,o)=>{const z=uloz(wypowiedzi,o);return {...z,system:[{type:'text',text:z.system,cache_control:{type:'ephemeral'}}]}}
 const awaria=(powod,dodatki={})=>({stan:'awaria',powod,ocena:null,kogo:null,...dodatki})
 // Odczyt odpowiedzi Messages API. Wszystko, co nie jest pełną, poprawną klasyfikacją, jest awarią, a nie oceną „brak”.
 export function odczytaj(r){

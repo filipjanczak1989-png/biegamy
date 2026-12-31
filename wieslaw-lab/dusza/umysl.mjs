@@ -14,6 +14,9 @@ import {klasyfikuj} from '../rozmowa/ogolna.mjs'
 import {plaski} from '../rdzen/tekst.mjs'
 import {zwyklaRozmowa,oBieganiu} from './temat.mjs'
 import {STYLE,prosbaOStyl} from './style.mjs'
+import {granica,dniZ,zyczenie,TEKSTY_GRANIC} from './granice.mjs'
+import {tematOne,nawiaz} from './nawiazanie.mjs'
+import {cieplo} from './cieplo.mjs'
 
 // Zamiary rdzenia, przy których rozmawia model. Pozostałe (plan, start treningu, zmiana planu, wiedza treningowa) zostają przy regułach i One.
 const ROZMOWNE=['rozmowa','niejasne','motywacja','pozegnanie','powitanie','podziekowanie','zart','o-mnie']
@@ -81,6 +84,7 @@ const POWODY={
   ochrona:'Aktywna ochrona. Rozmowa z modelem stoi.',
   stop:'STOP. Droga lokalna, bez modelu.',
   cisza:'Wiesław uznał, że nie trzeba nic mówić.',
+  granica:'Sprawa, której Wiesław sam nie rozstrzyga i nie wykonuje, albo prośba o wyłączenie. Lokalnie, bez modelu.',
   regula:'Odpowiedź z reguł lokalnych rdzenia.',
   przerwana:'Tura przerwana albo zastąpiona nowszą.'
 }
@@ -122,6 +126,35 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
       const diag=(zrodlo,kod,extra={})=>({zrodlo,kod,powod:POWODY[kod]??kod,dna:WERSJA_DNA,konfiguracja,pamiec:[],kontekst:null,tokeny:null,kosztUSD:0,tryby:[...tryby],zmianyPamieci:zmiany.splice(0),...extra})
       const lokalna=(text,kod,extra={})=>({text,source:'lokalna',...extra,diag:diag('pamięć',kod)})
       const duze=t=>t.charAt(0).toUpperCase()+t.slice(1)
+      // Ostatnie pytanie, na które odpowiedziało One, i niedokończona prośba o trening bez podanego dnia. Żyją do następnej tury.
+      let temat=null,bezDnia=null,pelne=null
+      // Granice pomocnika: wyłączenie na życzenie działa zawsze, także przy aktywnej ochronie. Reszta tylko bez niej. Niczego nie wykonuje.
+      function granice({text,held}){
+        const g=granica(text),czeka=bezDnia,wtedy=temat,prosil=poProsbie;bezDnia=null;poProsbie=false
+        const lok=(co,tekst=TEKSTY_GRANIC[co],extra={})=>({text:tekst,source:'lokalna',...extra,diag:diag('reguły lokalne','granica',{granica:co})})
+        if(['wylacz','koniec','jak-wylaczyc'].includes(g?.co))return lok(g.co,TEKSTY_GRANIC[g.co]+(held&&g.co!=='jak-wylaczyc'?' Ostrzeżenie zostaje, dopóki nie wyjaśnisz go przyciskiem.':''),{memory:true,...(g.co==='jak-wylaczyc'?{}:{sterowanie:g.co})})
+        if(held)return null
+        // Odpowiedź na „O który trening chodzi?”: sam dzień dopełnia poprzednią prośbę.
+        const dni=dniZ(text)
+        if(czeka&&!g&&dni.length===1&&text.trim().split(/\s+/).length<=5)return prosba(czeka.usun?'usun-trening':'zmiana',czeka.slowa,dni[0],lok)
+        // Rozmyślenie się zaraz po prośbie: One ma ją wycofać. Bez prośby to zwykłe zdanie.
+        if(prosil&&/^(?:nie|jednak|dobra|no|a|to|czekaj|ok)?[, ]*(?:nie[, ]+|jednak |to )*(?:zostaw\w*|niewazne|anuluj|cofnij|nie trzeba|nie przekladaj|nie zmieniaj|niech zostanie)(?: (?:to|go|jak jest|tak jak jest|juz))*[.! ]*$/.test(plaski(text)))return lok('cofnieta','Dobrze, zostaje tak, jak jest.',{cofnijZyczenie:true})
+        if(!g)return null
+        if(g.co==='ktory'){
+          if(wtedy?.typ==='plan'&&!wtedy.pusty)return prosba(g.usun?'usun-trening':'zmiana',text,wtedy.dzien,lok)
+          // „Usuń to” bez treningu w rozmowie może dotyczyć wspomnienia, a „zmień to” czegokolwiek. Pytam tylko wtedy, gdy zdanie mówi o dniu albo dystansie.
+          if(g.usun||!dni.length&&!/\b(km|kilometr\w*|minut\w*)\b/.test(plaski(text)))return null
+          bezDnia={slowa:text,usun:false};return lok('ktory')
+        }
+        if(g.co==='usun-trening')return zapamietajProsbe(lok(g.co,undefined,{zyczenie:zyczenie(g.co,text,dni[0]??null)}))
+        return g.co==='zmiana'?null:lok(g.co)
+      }
+      const zmianaPlanu=text=>granica(text)?.co!=='zmiana'&&!(oBieganiu(text)&&/\b(?:przeloz|przesun|zamien|zmien|skroc|wydluz|przenies|dodaj|dorzuc|wstaw)\b/.test(plaski(text)))?null:zapamietajProsbe({text:TEKSTY_GRANIC.zmiana,source:'lokalna',zyczenie:zyczenie('zmiana',text,dniZ(text)[0]??null),diag:diag('reguły lokalne','granica',{granica:'zmiana',zakres:['sport']})})
+      let poProsbie=false
+      const zapamietajProsbe=o=>{poProsbie=true;return o}
+      const prosba=(co,slowa,dzien,lok)=>zapamietajProsbe(lok(co,'Rozumiem, że chodzi o trening: '+dzien.replace('środę','środa').replace('sobotę','sobota').replace('niedzielę','niedziela')+'. '+TEKSTY_GRANIC[co],{zyczenie:zyczenie(co,slowa,dzien)}))
+      // Dopowiedzenie do poprzedniego pytania do One. Zwraca pełne pytanie albo null.
+      const dopowiedz=text=>pelne=nawiaz(text,temat)
       // consent: zgoda na model w tej turze. Wszystko, co pamięć zapisze albo poprawi bez niej, zostaje lokalne (RC XXIII-01).
       function przed({text,voice,held,consent}){
         const lokalne=consent!==true,tylkoTu=lokalne?' Zostaje tylko na tym komputerze, bo ta wypowiedź padła bez zgody na rozmowę z modelem.':''
@@ -215,12 +248,16 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         }
         const pytaOne=!dl&&!luzno&&sport&&(pewne||SPORTOWE.test(k))
         const stoi=(kod,o=fallback)=>{
+          // Bez modelu na zwykłą rozmowę odpowiada kilka zdań przygotowanych z góry: ciepłych i uczciwych co do tego, czego bez modelu nie umiem.
+          if(['niejasne','rozmowa'].includes(intent)&&['brak-zgody','offline','czytnik'].includes(kod)){const c=cieplo(text,kod,tryby);if(c)o={...o,text:c}}
           // Gdy model nie odpowie, a w tej turze poprawiono wspomnienie, rozmówca słyszy potwierdzenie poprawki, nie przypadkową odpowiedź zastępczą.
           if(poprawka)return lokalna('Poprawione. Było: „'+poprawka.bylo+'”. Jest: „'+poprawka.wpis.tresc+'”.','pamiec',{memory:true})
           const w=kod!=='one'&&kod!=='prywatne'&&kod!=='temat-lokalny'?zPamieci(text):null
           if(w)return {text:'Z tego, co mi mówiłeś: „'+w.tresc.replace(/[.!]+$/,'')+'”.',source:'lokalna',diag:diag('pamięć','z-pamieci',{pamiec:[{rodzaj:w.rodzaj,zrodlo:w.zrodlo,skrot:w.tresc.slice(0,70)}],zamiast:kod,zakres:['pamiec'],tylkoLokalnie:Boolean(w.lokalne)})}
           return {...o,diag:diag(kod==='one'?'One':'reguły lokalne',kod,{...(kod==='zamiar-lokalny'?{zamiar:intent}:{}),zakres:zOne(kod,o,sport)?['sport']:[]})}
         }
+        // Dopowiedzenie do pytania o One: odpowiedź policzyło One, model nie ma tu nic do dodania.
+        if(pelne&&!['niejasne','rozmowa'].includes(intent))return stoi('one')
         // Pytanie sportowe, o którym rozmówca sam coś wcześniej mówił (cel, miejsce startu): One podaje fakt, a Haiku dostaje go razem ze wspomnieniem.
         const wlasne=pytaOne&&zg.kontekst&&zg.sport&&consent&&!offline&&!readerDown&&!prywatne(text)&&p.znajdz(text,{rodzaje:['fakt','zainteresowanie','preferencja','watek']}).some(x=>x.pokrycie>=.2||x.trafione.length>=2)
         if(pytaOne&&!wlasne)return stoi('one')
@@ -313,6 +350,9 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
           r={...r,diag:diag(kod==='kalkulator'?'kalkulator Cloud II':kod==='ochrona'?'ochrona':kod==='narzedzie'?'One':'reguły lokalne',kod,{zakres:zOne(kod,r)?['sport']:[]})}
         }
         r.diag.czasMs=Math.round(ms)
+        temat=['one','kalkulator','zamiar-lokalny'].includes(r.diag.kod)||r.evidence?tematOne(pelne??q?.text??''):null;pelne=null
+        // Dnia bez treningu nie da się przełożyć: „go” po takiej odpowiedzi jest niejasne.
+        if(temat?.typ==='plan'&&/nie masz|brak trening|wolne/.test(plask(r.text)))temat.pusty=true
         // Do zapisu rozmowy nie trafiają alarmy, STOP ani nic o zdrowiu. Polecenia pamięci też nie, żeby zapomniana rzecz nie wróciła historią.
         if(!r.held&&!r.stop&&!r.review&&!r.busy&&!r.memory&&r.text&&typeof q?.text==='string'&&!prywatne(q.text)&&++zapisanych)p.tura(q.text,r.text,{lokalne:q.consent!==true||r.diag.tylkoLokalnie===true,zakres:r.diag.zakres??['sport','pamiec']})
         return r
@@ -351,7 +391,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
       // Cofnięcie zgody przyciskiem albo słowem: bieżąca rozmowa znika, a wspomnienia i dane sportowe przestają iść do modelu.
       // Zapisane wspomnienia zostają u właściciela; ponowne włączenie przekazywania tylko na ekranie pamięci.
       function cofnietoZgode(){p.ustawZgode('kontekst',false);p.ustawZgode('sport',false);p.zapomnijRozmowe();doWyboru=null;zgodaNaModel=false}
-      return {pamiec:p,przed,odpowiedz,opisz,zamknij,cofnietoZgode,tryby:()=>[...tryby],zapomnijRozmowe:()=>p.zapomnijRozmowe(),przerwano:()=>p.oznaczPrzerwana(),cofnijTure:()=>p.cofnijTure(),zapisanych:()=>zapisanych,cofnijZapisy(){for(const f of ostatnieZapisy.reverse())f();ostatnieZapisy=[]},sport:()=>sportZOne(tool)}
+      return {pamiec:p,przed,granice,dopowiedz,zmianaPlanu,odpowiedz,opisz,zamknij,cofnietoZgode,tryby:()=>[...tryby],zapomnijRozmowe:()=>p.zapomnijRozmowe(),przerwano:()=>p.oznaczPrzerwana(),cofnijTure:()=>p.cofnijTure(),zapisanych:()=>zapisanych,cofnijZapisy(){for(const f of ostatnieZapisy.reverse())f();ostatnieZapisy=[]},sport:()=>sportZOne(tool)}
     }
     return {otworz}
   }

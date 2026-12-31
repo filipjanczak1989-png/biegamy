@@ -8,6 +8,8 @@ export const CENNIK_HAIKU=Object.freeze({model:'claude-haiku-5-5',dzien:'2026-12
 export const koszt=(z,c=CENNIK_HAIKU)=>((z.wejscie??0)*c.wejscie+(z.wyjscie??0)*c.wyjscie+(z.pamiecOdczyt??0)*c.pamiecOdczyt+(z.pamiecZapis??0)*c.pamiecZapis)/1e6
 // Górne oszacowanie tokenów wejścia: jeden token na dwa znaki plus zapas na schemat i narzut. Polski tekst zwykle wypada taniej.
 export const gornySzacunekWejscia=z=>Math.ceil(JSON.stringify([z.system,z.messages,z.output_config?.format??null]).length/2)+400
+// Pierwsze wywołanie z pamięcią podręczną płaci stawkę zapisu, wyższą od zwykłego wejścia. Rezerwacja zakłada ją zawsze.
+const najgorszy=(z,we)=>Array.isArray(z.system)?{pamiecZapis:we,wyjscie:z.max_tokens??0}:{wejscie:we,wyjscie:z.max_tokens??0}
 // Kasa backendu: dzienny limit w pamięci procesu, ten sam interfejs rezerwuj/rozlicz. Po wyczerpaniu odczyty są awarią „budzet”, a ochrona z reguł działa dalej.
 export function kasaDzienna({limitUSD,zegar=Date.now,cennik=CENNIK_HAIKU}={}){
   if(!(limitUSD>0))throw new Error('budżet: brak dziennego limitu')
@@ -15,7 +17,7 @@ export function kasaDzienna({limitUSD,zegar=Date.now,cennik=CENNIK_HAIKU}={}){
   const nowyDzien=()=>{const d=new Date(zegar()).toISOString().slice(0,10);if(d!==dzien){dzien=d;wydane=0;zarezerwowane=0;wywolan=0}}
   return {
     stan(){nowyDzien();return {dzien,wydaneUSD:wydane,zarezerwowaneUSD:zarezerwowane,wywolan,limitUSD}},
-    rezerwuj(z){nowyDzien();const we=gornySzacunekWejscia(z);if(we>=cennik.progPromptu)return {ok:false,powod:'prompt-za-dlugi'};const kwota=koszt({wejscie:we,wyjscie:z.max_tokens??0},cennik);if(wydane+zarezerwowane+kwota>limitUSD)return {ok:false,powod:'limit'};wywolan++;zarezerwowane+=kwota;return {ok:true,kwota}},
+    rezerwuj(z){nowyDzien();const we=gornySzacunekWejscia(z);if(we>=cennik.progPromptu)return {ok:false,powod:'prompt-za-dlugi'};const kwota=koszt(najgorszy(z,we),cennik);if(wydane+zarezerwowane+kwota>limitUSD)return {ok:false,powod:'limit'};wywolan++;zarezerwowane+=kwota;return {ok:true,kwota}},
     rozlicz(r,zuzycie){zarezerwowane=Math.max(0,zarezerwowane-r.kwota);wydane+=zuzycie&&(zuzycie.wejscie||zuzycie.wyjscie)?koszt(zuzycie,cennik):r.kwota}
   }
 }
@@ -29,7 +31,7 @@ export function kasaPilotazu({plik=null,limitUSD,maksWywolan,cennik=CENNIK_HAIKU
     rezerwuj(z){
       const we=gornySzacunekWejscia(z)
       if(we>=cennik.progPromptu){ks.odmow++;zapisz();return {ok:false,powod:'prompt-za-dlugi'}}
-      const kwota=koszt({wejscie:we,wyjscie:z.max_tokens??0},cennik)
+      const kwota=koszt(najgorszy(z,we),cennik)
       if(ks.wywolan>=maksWywolan||ks.wydaneUSD+ks.zarezerwowaneUSD+kwota>limitUSD){ks.odmow++;zapisz();return {ok:false,powod:'limit'}}
       ks.wywolan++;ks.zarezerwowaneUSD+=kwota;zapisz()
       return {ok:true,kwota}
