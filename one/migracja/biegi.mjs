@@ -11,7 +11,8 @@ export function numerZOne(...czesci){
   const h=createHash('sha256').update('one\n'+czesci.join('\n')).digest('hex')
   return h.slice(0,8)+'-'+h.slice(8,12)+'-8'+h.slice(13,16)+'-'+'89ab'[parseInt(h[16],16)%4]+h.slice(17,20)+'-'+h.slice(20,32)
 }
-export const km=m=>Math.round(m/10)/100
+// Co do metra, jak w dzienniku One. Zaokrąglenie do dziesięciu metrów zostawiało różnicę po każdej poprawce dystansu (W5 Astry I).
+export const km=m=>Math.round(m)/1000
 // Znaczniki w external_type. Licznik akcji pomija trening, którego typu nie zna, a sam wiersz zostaje w historii osoby.
 export const DO_DECYZJI='do-decyzji',PO_AKCJI='po-zamknieciu-akcji',POWTORZENIE='powtorzenie',SCHOWANY='schowany-w-one'
 const NASZE=[DO_DECYZJI,POWTORZENIE,SCHOWANY]
