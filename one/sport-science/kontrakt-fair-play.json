@@ -59,6 +59,20 @@
    "klasyfikacja": "organizator akcji"
   }
  },
+ "decyzjaOdznaki": {
+  "data": "2026-12-31",
+  "autor": "Dyrektor",
+  "punkty": [
+   "Zdobyte odznaki i medale zostają w gablocie po korekcie treningu.",
+   "Korekta aktualizuje kilometry, statystyki, rekordy i klasyfikacje.",
+   "Wspólne kamienie milowe zostają zachowane.",
+   "Potwierdzone oszustwo wymaga osobnego rozstrzygnięcia organizatora.",
+   "Zamrożone wyniki Biegu Mikołajkowego są nietknięte.",
+   "Nie projektujemy nagród rzeczowych, wysyłek ani rekompensat."
+  ],
+  "audyt": "ODZNAKI-AUDYT.md",
+  "noweZasadyZdobywania": false
+ },
  "zmianyWOne": [
   {
    "plik": "one/dziennik.mjs",
@@ -78,7 +92,7 @@
   {
    "plik": "one/los-medalu.mjs, one/heritage/most.mjs (uzgodnij), one/heritage/ciaglosc.mjs",
    "dzis": "po korekcie treningu odznaka dostaje stan „unieważniona”",
-   "maByc": "zdobyta odznaka zostaje ważna mimo korekty (decyzja Dyrektora z 31.12.2026); historia ocen i decyzja audytora o nadużyciu bez zmian; testy oczekujące unieważnienia po korekcie zmienia integrator z powołaniem na tę decyzję"
+   "maByc": "zdobyta odznaka zostaje ważna mimo korekty (decyzja Dyrektora z 31.12.2026); historia ocen i osobne rozstrzygnięcie organizatora o oszustwie bez zmian; testy oczekujące unieważnienia po korekcie zmienia integrator z powołaniem na tę decyzję"
   },
   {
    "plik": "one/akcje.mjs",

@@ -38,6 +38,13 @@ Dyrektor przyjął cztery zasady 31.12.2026. Ten plik jest dla Klaudiusza I. One
 
 **Akcja zamknięta:** sporne pomiary nie wchodzą do końcowej sumy, z możliwością odwołania. Wyniki Wirtualnego Biegu Mikołajkowego są nienaruszalne. Każda korekta ma przyczynę, datę i autora, a regulamin akcji ma pierwszeństwo.
 
-**Decyzja Dyrektora z 31.12.2026: „Odznaka zostaje”.** Zdobyta odznaka w One zostaje, także gdy poprawka treningu odbierze jej podstawę. Kilometry, rekordy i miejsca liczą się wtedy od nowa, odznaka nie. Decyzja nie mówi o nadużyciach: osobna decyzja audytora w One (`heritage/historia.mjs`) zostaje bez zmian.
+**Decyzja Dyrektora z 31.12.2026: „Odznaka zostaje”.**
 
-Kamienie akcji zostają bez zmian: są wspólne i już dziś korekta ich nie cofa.
+1. Zdobyte odznaki i medale zostają w gablocie po korekcie treningu.
+2. Korekta aktualizuje kilometry, statystyki, rekordy i klasyfikacje.
+3. Wspólne kamienie milowe zostają zachowane.
+4. Potwierdzone oszustwo wymaga osobnego rozstrzygnięcia organizatora.
+5. Zamrożone wyniki Biegu Mikołajkowego są nietknięte.
+6. Nie projektujemy nagród rzeczowych, wysyłek ani rekompensat.
+
+Audyt 144 odznak: `ODZNAKI-AUDYT.md`. Nie wprowadza nowych zasad zdobywania.

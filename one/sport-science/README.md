@@ -27,6 +27,8 @@ Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. Moduł laborato
 
 Jeden wysiłek, wiele pomiarów; zapis oddzielony od dopuszczenia do rekordów i klasyfikacji; źródło liczby w rozmowie. Raport: `SPORTS-BRAIN-5.md`; specyfikacja: `ZASADY-FAIR-PLAY.md`; kontrakt 1.4.7: `kontrakt-fair-play.json`.
 
+Audyt 144 odznak starego BiegaMy: `ODZNAKI-AUDYT.md`, dane `audyt-odznak.json`.
+
 ## Sports Brain IV
 
 | Plik | Co robi |
