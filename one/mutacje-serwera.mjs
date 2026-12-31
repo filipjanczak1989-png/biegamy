@@ -91,7 +91,7 @@ const lista=[
   ["platforma.mjs","wymagaj(pokryte&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)","wymagaj(pokryte&&!z.lista.includes(k.id),409)",N],
   ["dziennik-aktywnosci.mjs","&&pola(stara)===pola({...w,zegarek:stara.zegarek}))return {id,nowy:false}","&&false)return {id,nowy:false}",N],
   // Niezapisany bieg na telefonie, kanał wydań i rejestr, który mówi Centrum, co uruchamiać.
-  ["alpha/mobile/klucz.mjs","||k.rola!=='zawodnik'","",S],
+  ["alpha/mobile/klucz.mjs","||!['zawodnik','trener'].includes(k.rola)","",S],
   ["alpha/mobile/klucz.mjs","plik?readFileSync(plik):doZamkniecia","readFileSync(plik)",S],
   ["alpha/mobile/szkic.mjs","if(wspolne(store)||!jakas(store))return null","if(!jakas(store))return null",S],
   ["alpha/mobile/szkic.mjs","doKiedy<=czas()||","",S],

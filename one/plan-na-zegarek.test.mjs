@@ -85,7 +85,7 @@ test('włączenie: osobna zgoda i osobny zakres, potem biegi na 14 dni idą za p
   const byly=x.icu.kalendarz('i7').map(e=>e.id)
   await x.tura()
   assert.deepEqual(x.kalendarz(),[[dz(3),'Długi bieg','- Bieg 16km'],[dz(5),'Interwały','- Interwał 800mtr'],[dz(6),'Spokojny bieg','- Bieg 6km'],[dz(13),'Spokojny bieg','- Bieg 7km']])
-  assert.equal(x.zdarzen(),spokoj+2,'jeden zapis i jedno sprawdzenie w kalendarzu')
+  assert.equal(x.zdarzen(),spokoj+3,'jedno spojrzenie przed zmianą, jeden zapis i jedno sprawdzenie w kalendarzu')
   assert.ok(byly.every(id=>x.icu.kalendarz('i7').some(e=>e.id===id)),'zmieniony trening to ten sam wpis, a nie drugi')
   await x.decyzja(dlugi,'odwołano')
   await x.tura()
@@ -144,7 +144,8 @@ test('awarie: nic nie ginie i nic się nie dubluje, a odmowa zapisu wyłącza wy
   await x.wlacz(ola)
   const awarie=[[{kod:500},16*MIN],[{kod:200,tresc:{}},16*MIN],[{kod:200,tresc:[]},16*MIN],['cisza',16*MIN],['urwana',16*MIN],[{kod:401},H+MIN],[{kod:429,naglowki:{'retry-after':'1800'}},31*MIN]]
   for(const [i,[awaria,czekaj]] of awarie.entries()){
-    x.icu.awaria(awaria)
+    // Od drugiego biegu tego samego dnia zmienia się nazwa pierwszego („1 z 2”), więc przed zapisem jest odczyt. Awaria ma trafić w zapis.
+    x.icu.awaria(...(i?[null]:[]),awaria)
     await x.zlec(dz(3),'Spokojny bieg',9000+100*i)
     await x.tura()
     const {plan}=await x.zeg(ola,{typ:'stan'})
@@ -364,7 +365,8 @@ test('potwierdzenie obcego treningu, innego dnia albo dwa razy tego samego nie j
   assert.deepEqual([x.kalendarz().length,plan.ile,/Spróbujemy ponownie/.test(plan.blad)],[0,0,true])
   const [a,b]=await moje()
   for(const zla of [[a,a],[a,{...b,start_date_local:dz(9)+'T00:00:00'}],[{...a,id:null},b]]){
-    x.icu.awaria({kod:200,tresc:zla})
+    // Trening przyjęty, lecz niewidoczny, najpierw sprawdzamy odczytem. Zła odpowiedź ma trafić w zapis.
+    x.icu.awaria(...(plan.wyslano?[null]:[]),{kod:200,tresc:zla})
     await x.tura(16*MIN)
     ;({plan}=await x.zeg(ola,{typ:'stan'}))
     assert.deepEqual([x.kalendarz().length,plan.ile,!!plan.blad],[0,0,true],JSON.stringify(zla))
@@ -475,68 +477,160 @@ test('kadencja nie znika z treningu, a dwa biegi jednego dnia da się odróżni�
   assert.ok(wpisy.every(e=>e.start_date_local.endsWith('T00:00:00'))&&!/rano|wieczor/i.test(JSON.stringify(wpisy)),'pory dnia zgoda nie wymienia, więc nie wychodzi')
 })
 
-test('INT-09: intervals.icu mówi „zapisane”, a w kalendarzu nic nie ma. One tego nie potwierdza, wysyła jeszcze raz i nie powiela',async t=>{
+const stanPlanu=async x=>(await x.zeg(await x.wejdz('ola'),{typ:'stan'})).plan,trzy=p=>[p.ile,p.wyslano,p.doSprawdzenia.map(w=>w.powod)]
+async function dwaBiegi(t){
+  const x=await scena(t),ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.wlacz(ola)
+  x.a=await x.zlec(x.dz(2),'Spokojny bieg',5000);x.b=await x.zlec(x.dz(3),'Spokojny bieg',7000)
+  return x
+}
+const opisy=x=>x.kalendarz().map(w=>w[2])
+
+test('INT-09: „zapisane” bez wpisu w kalendarzu to „wysłano”, a nie „potwierdzono”. Ponowienie nie powiela, także po restarcie i w odwrotnej kolejności',async t=>{
   for(const odwrotnie of [false,true]){
-    const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
-    await x.polacz(ola,'i7')
-    await x.wlacz(ola)
-    await x.zlec(dz(2),'Spokojny bieg',5000);await x.zlec(dz(3),'Spokojny bieg',7000)
+    const x=await dwaBiegi(t)
     x.icu.awaria({kod:503})
     await x.tura()
+    assert.deepEqual(trzy(await stanPlanu(x)),[0,0,[]],'w kolejce')
     const lista=x.baza(db=>db.prepare('SELECT numer,dzien FROM intervals_plan ORDER BY dzien').all().map((w,i)=>({id:900+i,external_id:w.numer,start_date_local:w.dzien+'T00:00:00'})))
-    assert.equal(lista.length,2)
     x.icu.awaria({kod:200,tresc:odwrotnie?lista.toReversed():lista})
     await x.tura(17*MIN)
-    let {plan}=await x.zeg(ola,{typ:'stan'})
-    assert.deepEqual([x.kalendarz().length,plan.ile],[0,0])
-    assert.match(plan.blad,/nie ma go w kalendarzu/)
+    assert.deepEqual([x.kalendarz().length,...trzy(await stanPlanu(x))],[0,0,2,[]])
+    const ile=()=>x.icu.dziennik.filter(q=>q.metoda==='POST'&&q.sciezka.endsWith('/events/bulk')).length,wyslan=ile()
+    await x.tura(4*MIN)
+    assert.equal(ile(),wyslan,'przez kwadrans tylko sprawdzamy')
     await x.restart()
     await x.tura(H+MIN)
-    plan=(await x.zeg(await x.wejdz('ola'),{typ:'stan'})).plan
-    assert.deepEqual([x.kalendarz().map(w=>w[0]),plan.ile,plan.blad],[[dz(2),dz(3)],2,null])
+    const p=await stanPlanu(x)
+    assert.deepEqual([x.kalendarz().map(w=>w[0]),...trzy(p),p.blad],[[x.dz(2),x.dz(3)],2,0,[],null])
   }
 })
 
-test('INT-09: zapis się udał, a sprawdzić się nie da. Chwilowy błąd ponawiamy bez powielania, brak prawa do odczytu mówimy wprost',async t=>{
-  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
-  await x.polacz(ola,'i7')
-  await x.wlacz(ola)
-  await x.zlec(dz(2),'Spokojny bieg',5000)
-  x.icu.awaria(null,{kod:503})
+test('INT-09: wpis widać dopiero po kilku minutach. Czekamy bez drugiego zapisu i bez błędu, także przy poprawce, gdy kalendarz pokazuje jeszcze starą wersję',async t=>{
+  const x=await dwaBiegi(t),zapisy=()=>x.icu.dziennik.filter(q=>q.metoda==='POST'&&q.sciezka.endsWith('/events/bulk')).length
+  x.icu.awaria(null,{kod:200,tresc:[]})
   await x.tura()
-  let {plan}=await x.zeg(ola,{typ:'stan'})
-  assert.deepEqual([x.kalendarz().length,plan.ile],[1,0])
-  assert.match(plan.blad,/nie udało się sprawdzić/)
-  await x.tura(17*MIN)
-  plan=(await x.zeg(ola,{typ:'stan'})).plan
-  assert.deepEqual([x.kalendarz().length,plan.ile,plan.blad],[1,1,null])
-  await x.zlec(dz(3),'Spokojny bieg',7000)
+  let p=await stanPlanu(x)
+  assert.deepEqual([...trzy(p),p.blad,zapisy()],[0,2,[],null,1])
+  await x.tura(4*MIN)
+  assert.deepEqual([...trzy(await stanPlanu(x)),zapisy()],[2,0,[],1])
+  const stara=structuredClone(x.icu.kalendarz('i7'))
+  await x.zlec(x.dz(2),'Spokojny bieg',6000,{id:x.a})
+  x.icu.awaria(null,null,{kod:200,tresc:stara})
+  await x.tura()
+  assert.deepEqual([...trzy(await stanPlanu(x)),zapisy()],[1,1,[],2],'stara wersja to opóźnienie, a nie cudza zmiana')
+  await x.tura(4*MIN)
+  assert.deepEqual([...trzy(await stanPlanu(x)),zapisy(),opisy(x)],[2,0,[],2,['- Bieg 6km','- Bieg 7km']])
+})
+
+test('INT-09: zapisu nie widać mimo ponowień. Po godzinie trening wymaga sprawdzenia i nie zalewamy intervals.icu zapytaniami',async t=>{
+  const x=await dwaBiegi(t)
+  // Usługa za każdym razem przyjmuje zapis i za każdym razem go gubi.
+  x.icu.osoba('i7').kalendarz.set=()=>{}
+  const przebieg=[]
+  for(let n=0;n<30;n++){await x.tura(5*MIN);przebieg.push(trzy(await stanPlanu(x)))}
+  assert.deepEqual(przebieg[0],[0,2,[]])
+  assert.deepEqual(przebieg.at(-1),[0,0,['niewidoczny','niewidoczny']])
+  assert.ok(przebieg.every(p=>p[0]===0),'nigdy „potwierdzone”')
+  const ile=x.zdarzen()
+  assert.ok(ile<=25,'zapytań do poddania się: '+ile)
+  await x.tura(H+MIN);await x.tura(H+MIN)
+  assert.equal(x.zdarzen(),ile,'potem dwa razy na dobę, a nie co godzinę')
+  delete x.icu.osoba('i7').kalendarz.set
+  await x.zeg(await x.wejdz('ola'),{typ:'planPonow'})
+  assert.deepEqual(trzy(await stanPlanu(x)),[2,0,[]])
+})
+
+test('INT-09: wpis zmieniony w kalendarzu. One tego nie potwierdza, nie nadpisuje i mówi o tym. Ponownie wysyła dopiero osoba',async t=>{
+  for(const [co,zmien,powod] of [['treść',e=>{e.description='- Bieg 19km'},'inna'],['godzina',e=>{e.start_date_local=e.start_date_local.slice(0,10)+'T19:00:00'},'inna'],['strefa',e=>{e.timezone='America/New_York'},'inna'],['usunięty',(e,k)=>k.delete(e.id),'brak']])
+    for(const poprawka of [false,true]){
+      const x=await dwaBiegi(t),k=x.icu.osoba('i7').kalendarz
+      await x.tura()
+      const obcy=x.icu.zaplanuj('i7',{oauth_client_id:'inna',external_id:'inny',start_date_local:x.dz(2)+'T09:00:00',name:'Obcy',description:'cudze'})
+      assert.deepEqual(trzy(await stanPlanu(x)),[2,0,[]])
+      const e=x.icu.kalendarz('i7').find(e=>e.description==='- Bieg 5km')
+      zmien(e,k)
+      if(poprawka)await x.zlec(x.dz(2),'Spokojny bieg',6000,{id:x.a})
+      await x.tura(poprawka?2*MIN:13*H)
+      await x.tura(4*MIN)
+      const zostalo=structuredClone(x.icu.kalendarz('i7').filter(w=>w.id!==obcy))
+      let p=await stanPlanu(x)
+      assert.deepEqual([...trzy(p),!!p.blad],[1,0,[powod],true],co+(poprawka?', po poprawce trenera':''))
+      await x.restart()
+      await x.tura(13*H)
+      p=await stanPlanu(x)
+      assert.deepEqual([...trzy(p),x.icu.kalendarz('i7').filter(w=>w.id!==obcy)],[1,0,[powod],zostalo],'po restarcie nic się samo nie zmienia')
+      const ola=await x.wejdz('ola')
+      assert.deepEqual(await x.zeg(ola,{typ:'planPonow'}),{ponowiono:true})
+      p=await stanPlanu(x)
+      assert.deepEqual([...trzy(p),p.blad,opisy(x).filter(o=>o!=='cudze')],[2,0,[],null,[poprawka?'- Bieg 6km':'- Bieg 5km','- Bieg 7km']])
+      assert.equal(x.icu.osoba('i7').kalendarz.get(obcy).description,'cudze')
+      assert.equal(await x.kod(ola,{typ:'planPonow'}),409,'nie ma czego ponawiać')
+    }
+})
+
+test('INT-09: jedna pusta odpowiedź nie znaczy, że treningi zniknęły, a własna kopia znika bez ruszania cudzych wpisów',async t=>{
+  const x=await dwaBiegi(t)
+  await x.tura()
+  // Pierwsze zapytanie po przerwie dotyczy treningów z zegarka, dopiero drugie kalendarza.
+  x.icu.awaria(null,{kod:200,tresc:[]})
+  await x.tura(13*H)
+  assert.deepEqual([...trzy(await stanPlanu(x)),x.icu.dziennik.at(-1).metoda],[2,0,[],'GET'])
+  await x.tura(4*MIN)
+  assert.deepEqual([...trzy(await stanPlanu(x)),x.kalendarz().length],[2,0,[],2])
+  const [e]=x.icu.kalendarz('i7'),k=x.icu.osoba('i7').kalendarz
+  for(const [id,oauth_client_id] of [[9001,x.icu.klient],[9002,'inna'],[9003,null]])x.icu.zaplanuj('i7',{...e,id,oauth_client_id})
+  await x.tura(13*H)
+  assert.deepEqual([k.has(9001),k.has(e.id),k.has(9002),k.has(9003)],[false,true,true,true])
+  assert.deepEqual(trzy(await stanPlanu(x)),[2,0,[]])
+})
+
+test('INT-09: zapis się udał, a sprawdzić się nie da. Chwilowy błąd i limit ponawiamy bez powielania, brak prawa do odczytu mówimy wprost',async t=>{
+  for(const awaria of [{kod:503},{kod:429,naglowki:{'retry-after':'600'}},'cisza']){
+    const x=await dwaBiegi(t)
+    x.icu.awaria(null,awaria)
+    await x.tura()
+    let p=await stanPlanu(x)
+    assert.deepEqual([x.kalendarz().length,...trzy(p)],[2,0,2,[]])
+    assert.match(p.blad,/nie udało się sprawdzić/)
+    await x.tura(17*MIN)
+    p=await stanPlanu(x)
+    assert.deepEqual([x.kalendarz().length,...trzy(p),p.blad],[2,2,0,[],null])
+  }
+  const x=await dwaBiegi(t)
   x.icu.awaria(null,{kod:403})
   await x.tura()
-  plan=(await x.zeg(ola,{typ:'stan'})).plan
-  assert.deepEqual([x.kalendarz().length,plan.ile],[2,2])
-  assert.match(plan.blad,/nie pozwala nam sprawdzić, czy jest w kalendarzu/)
-  // Trening, który osoba sama potem usunie, zostaje usunięty.
-  x.icu.osoba('i7').kalendarz.delete(x.icu.kalendarz('i7')[0].id)
+  const p=await stanPlanu(x)
+  assert.deepEqual([x.kalendarz().length,...trzy(p)],[2,0,2,[]])
+  assert.match(p.blad,/nie pozwala nam sprawdzić, czy jest w kalendarzu/)
+})
+
+test('INT-09: zapis z wydania 1.4.5 nie jest dowodem. Po aktualizacji sprawdzamy go w kalendarzu, a powrót do 1.4.5 niczego nie psuje',async t=>{
+  const {stanWpisu}=await import('./convergence/plan-zegarka.mjs')
+  const x=await dwaBiegi(t),podpisy=()=>x.baza(db=>db.prepare('SELECT numer,podpis FROM intervals_plan ORDER BY dzien').all())
+  await x.tura()
+  const po=podpisy()
+  assert.ok(po.every(w=>stanWpisu(w.podpis).stan==='potwierdzono'))
+  await x.s.stop()
+  // Tak zapisywało 1.4.5: sam skrót, także dla treningu, którego w kalendarzu nigdy nie było.
+  const {DatabaseSync}=await import('node:sqlite'),db=new DatabaseSync(x.s.pliki.klub)
+  for(const w of po)db.prepare('UPDATE intervals_plan SET podpis=? WHERE numer=?').run(stanWpisu(w.podpis).lokalny,w.numer)
+  db.close()
+  x.icu.osoba('i7').kalendarz.delete(x.icu.kalendarz('i7')[1].id)
+  await x.s.start()
+  x.zetony.ola=await x.s.zetonDla('sub-ola')
+  assert.deepEqual(trzy(await stanPlanu(x)),[0,2,[]],'do sprawdzenia, a nie „potwierdzone”')
   await x.tura(H+MIN)
-  await x.tura(H+MIN)
-  assert.deepEqual(x.kalendarz().map(w=>w[0]),[dz(3)])
+  await x.tura(4*MIN)
+  assert.deepEqual(trzy(await stanPlanu(x)),[1,0,['brak']])
 })
 
 test('INT-09: w kalendarzu jest nasz numer, ale pod innym dniem. To nie jest potwierdzenie',async t=>{
-  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
-  await x.polacz(ola,'i7')
-  await x.wlacz(ola)
-  await x.zlec(dz(2),'Spokojny bieg',5000)
-  x.icu.awaria({kod:503})
+  const x=await dwaBiegi(t),k=x.icu.osoba('i7').kalendarz
   await x.tura()
-  const numer=x.baza(db=>db.prepare('SELECT numer FROM intervals_plan').get().numer),wpis=n=>[{id:900,external_id:numer,oauth_client_id:x.icu.klient,start_date_local:dz(n)+'T00:00:00'}]
-  x.icu.awaria({kod:200,tresc:wpis(2)},{kod:200,tresc:wpis(4)})
-  await x.tura(17*MIN)
-  let {plan}=await x.zeg(ola,{typ:'stan'})
-  assert.equal(plan.ile,0)
-  assert.match(plan.blad,/nie ma go w kalendarzu/)
-  await x.tura(17*MIN)
-  plan=(await x.zeg(ola,{typ:'stan'})).plan
-  assert.deepEqual([x.kalendarz().map(w=>w[0]),plan.ile,plan.blad],[[dz(2)],1,null])
+  const e=x.icu.kalendarz('i7')[0]
+  e.start_date_local=x.dz(5)+'T00:00:00'
+  await x.tura(13*H)
+  assert.deepEqual([...trzy(await stanPlanu(x)),k.size],[1,0,['inna'],2])
 })

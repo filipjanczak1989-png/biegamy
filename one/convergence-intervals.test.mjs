@@ -617,3 +617,15 @@ test('odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomien
   await s.zegarek().tura()
   assert.deepEqual([icu.ile(),(await wpisy(ola)).length],[zapytan,6])
 })
+
+test('VI-M11 i VI-M12: źródło zmienia start o dwie minuty albo strefę. Dziennik zachowuje pierwszą godzinę, a osoba dostaje o tym uwagę',async t=>{
+  const x=await swiat(t),{icu}=x,ola=await x.wejdz('ola'),[a,b,c]=[1,2,3].map(n=>icu.dodaj('i7',rano(n),10000,3000))
+  await x.polacz(ola,'i7')
+  icu.zmien('i7',a,{start_date:new Date(rano(1)+120000).toISOString(),moving_time:2900})
+  icu.zmien('i7',b,{timezone:'America/New_York'})
+  icu.zmien('i7',c,{start_date:new Date(rano(3)+20000).toISOString()})
+  const st=await x.pobierz(ola),h=new Map((await x.dziennik(ola)).historia.map(w=>[w.id,w.wersje.at(-1)]))
+  assert.deepEqual([[h.get(a).utc,h.get(a).ruch],[h.get(b).utc,h.get(b).strefa],h.get(c).utc],[[rano(1),2900],[rano(2),'Europe/Warsaw'],rano(3)])
+  assert.deepEqual(st.uwagi.map(w=>[w.id,w.uwaga]).sort(),[[a,'inny start'],[b,'inny start']].sort(),'dwadzieścia sekund to zaokrąglenie')
+  assert.equal(st.liczby.wDzienniku,3)
+})

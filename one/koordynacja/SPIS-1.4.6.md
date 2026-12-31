@@ -1,18 +1,18 @@
 # Spis ustaleń dla 1.4.6
 
-Stan na 30 grudnia 2026, 23:26. Prowadzi Klaudiusz I. Pełna historia: `KNOWN-ISSUES.md`. Tu jest wszystko, co dotyczy odbioru 1.4.6: najpierw otwarte, potem naprawione i czekające na niezależny odbiór. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał.
+Stan na 31 grudnia 2026, 01:44. Prowadzi Klaudiusz I. Pełna historia: `KNOWN-ISSUES.md`. Tu jest wszystko, co dotyczy odbioru 1.4.6: najpierw otwarte, potem naprawione i czekające na niezależny odbiór. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał.
 
 ## Przeczytane dostawy
 
 | Zespół | Gałąź | Głowa | Co z niej wynika |
 |---|---|---|---|
-| Wicedyrektor | `wicedyrektor/rc18`, `rc19`, `rc21`, `rc22`, `rc23`, `rc24` | `26dad14b`, `44d447bd`, `50cb0f31`, `ced69355`, `6dda9694`, `fd156d1e` | XIX-01, XXII-01, XXIII, XXIV-01. Rok pracy 500 osób bez różnic w kilometrach |
-| Astra Cloud I | `astra-cloud-i/nothing-left-behind-II` | `3bb42d4a` | COLD-LIST, IV-SHARED, IV-FULL, bramki MIG |
-| Astra Cloud II | `astra-cloud-ii/bring-wieslaw-to-life` | `99c93796`, w tym Alive III `04dd0d0d` | ekran demonstratora, bez zmian w One |
-| Astra Cloud III | `astra-cloud-iii/never-lose-a-run` | `1e43194c`, w tym `9116ad77` | INT-09, INT-10, ZG-01, potwierdzenie XXIII |
-| Astra Cloud V | `astra-cloud-v/ruszamy-infrastructure` | `874af628` | M3 zablokowany, pilot na osobnej maszynie po nominacji |
-| Klaudiusz Cloud II | `claude-cloud/science-of-running` | `249da528` | moduły `jednostki` i `ocena` włączone, SB2-01. Rozmowa rachunkowa zostaje na gałęzi |
-| Klaudiusz Cloud III | `claude-cloud/your-running-companion` | `871b44ff` | One Button IV: naprawia XXIII-01, XXIII-02 i ZG-01 u autora. Poza One |
+| Wicedyrektor | `wicedyrektor/rc18` do `rc30` (rc20 nie istnieje) | `44d447bd`, `50cb0f31`, `ced69355`, `6dda9694`, `fd156d1e`, `a35aba88`, `567ec030`, `cbe269a5`, `dfaf0bca`, `f6169230`, `605c432c` | XIX-01, XXV-01, XXVI-01, XXVII-01, XXVIII, XXIX-01, XXX-01. Sezon, maraton, zmiana kadry i migracja 500 osób bez zgubionych kilometrów |
+| Astra Cloud I | `astra-cloud-i/nothing-left-behind-II` | `b04d111e` | COLD-LIST, IV-SHARED, IV-FULL, XXV-01 w Chrome, VI-M09 do VI-M12, bramki MIG |
+| Astra Cloud II | `astra-cloud-ii/bring-wieslaw-to-life` | `0036afe8`, Alive V | ekran demonstratora, bez zmian w One |
+| Astra Cloud III | `astra-cloud-iii/never-lose-a-run` | `e79b913c` | INT-09, INT-10, VI-M11, F15, F16, F20, P0 drugiej karty w demonstratorze |
+| Astra Cloud V | `astra-cloud-v/ruszamy-infrastructure` | `8b091415` | M3 zablokowany, pilot na osobnej maszynie po nominacji |
+| Klaudiusz Cloud II | `claude-cloud/science-of-running` | `942e68d7`, Sports Brain II i III | `jednostki`, `ocena`, dokładny próg monotonii i sprint włączone. Rozmowa rachunkowa i analiza sezonu zostają na gałęzi, bo One nie ma jeszcze ekranu, który z nich korzysta |
+| Klaudiusz Cloud III | `claude-cloud/your-running-companion` | `1106241d`, One Button IV i Give Him a Voice | XXIII-01 i XXIII-02 potwierdzone niezależnie przez Astrę III. Druga karta nadal otwarta. Poza One |
 | Janusz, Astra Lokalna | brak wyniku dla 1.4.5 i 1.4.6 | | czekamy |
 
 ## Otwarte w podstawowym One
@@ -29,12 +29,23 @@ Stan na 30 grudnia 2026, 23:26. Prowadzi Klaudiusz I. Pełna historia: `KNOWN-IS
 | WIE-20 | P2 | integrator | Dyrektor, prawnik | 1.4.5, 1.4.6 | usuń zapis alarmu osobnym przyciskiem | czeka na decyzję |
 | FIT-02 | P2 | Cloud II | Dyrektor, Cloud II | 1.4.4 do 1.4.6 | FIT bez okrążeń, powtórzenia krótsze niż 90 s | reguła sportowa, czeka na decyzję |
 | GPX-01 | P2 | Cloud II | Klaudiusz I, Cloud II | każda | GPX z niewygładzonym śladem, `sondy/proba-gpx-lab.mjs` | otwarte, łatka gubi nawroty |
+| XXIX-01, SB3-01 | P2 | Wicedyrektor, Cloud II | Klaudiusz I | każda | dziesięć raportów zespołu naraz i zapis bólu | otwarte: opóźnienie do 1,6 s, bez utraty |
+| XXVII-01 | P2 | Wicedyrektor | Dyrektor, Cloud II | każda | dwa pomiary maratonu, 42 195 i 42 192 m | decyzja: który pomiar zostaje |
+| F15, F16, F20 | P2 | Astra III | Cloud II, Klaudiusz I | każda | FIT z kadencją 496 albo śladem GPS niezgodnym z dystansem | otwarte: brak ostrzeżenia, kilometry poprawne |
+| XXX-01 | P3 | Wicedyrektor | Astra II | każda | zmiana telefonu ze szkicem | otwarte |
 | INT-10 | P3 | Astra III | Klaudiusz I | 1.4.6 | restart serwera przy dawnych wpisach | otwarte. Ekran mówi „sprawdzamy” do następnego odczytu |
 | WIE-18 | P3 | Cloud III | Cloud III | 1.4.4 do 1.4.6 | „Mdli mnie od tych reklam” | bezpieczna strona błędu |
 | SB2-01 (świeżość), SB2-02 do SB2-05 | P3 | Cloud II | Cloud II, Klaudiusz I | każda | `SPORTS-BRAIN-2.md` | drobne różnice w tabeli wspólnej z pierwszą aplikacją |
 | ESC-08, ESC-10, ESC-11 | P3 | Cloud II | Cloud II, Klaudiusz I | 1.4.5, 1.4.6 | pytanie o procent planu, podział bez okrążeń | brak odpowiedzi, bez błędnej liczby |
 
 P0 w podstawowym One: ostatnie znane, IV-SHARED, jest naprawione i czeka na odbiór. Innego otwartego nie znam. To zdanie autora, nie werdykt.
+
+## Otwarte przed prawdziwym serwerem
+
+| Nr | Waga | Źródło | Właściciel | Jak odtworzyć | Stan |
+|---|---|---|---|---|---|
+| KOP-01 | P1 | Wicedyrektor, Astra I | Klaudiusz I | zrób kopię, cofnij zgodę dla trenera, odtwórz kopię | otwarte: zgoda wraca. Konta usunięte i zgody zdrowotne nie wracają |
+| WIE-02 | decyzja | integrator | Dyrektor, prawnik | zapis alarmu na serwerze | czeka na podstawę prawną |
 
 ## Otwarte przed przejściem ze starej aplikacji
 
@@ -53,33 +64,37 @@ One 1.4.6 nie ma tego kodu. Te pozycje blokują jego włączenie, nie blokują o
 
 | Nr | Waga | Źródło | Właściciel | Wersja | Jak odtworzyć | Stan |
 |---|---|---|---|---|---|---|
-| XXIII-01 | P1 | Wicedyrektor, Astra III | Cloud III | `5a907db4` | „Zapamiętaj” bez zgody na model, włącz zgodę, zapytaj o coś innego: notatka jest w żądaniu | naprawione w `871b44ff`, czeka na odbiór |
-| XXIII-02 | P1 | jak wyżej | Cloud III | `5a907db4` | zapytaj o plan bez zgody sportowej, potem o jazz: plan jest w historii żądania | naprawione w `871b44ff`, czeka na odbiór |
+| XXIII-01 | P1 | Wicedyrektor, Astra III | Cloud III | `5a907db4` | „Zapamiętaj” bez zgody na model, włącz zgodę, zapytaj o coś innego: notatka jest w żądaniu | naprawione w `871b44ff`, potwierdzone przez Astrę III 9 z 9 |
+| XXIII-02 | P1 | jak wyżej | Cloud III | `5a907db4` | zapytaj o plan bez zgody sportowej, potem o jazz: plan jest w historii żądania | naprawione w `871b44ff`, potwierdzone przez Astrę III 9 z 9 |
 | ZG-01 | P1 | Astra III | Cloud III, Astra II | `0c52b359` na `5a907db4` | cofnij zgodę przy wstrzymanej odpowiedzi, poczekaj 21 s: nasłuch włącza się sam | naprawione w `871b44ff`, czeka na odbiór. Alive III na nowym rdzeniu: W4-01 u Astry II |
-| W4-02 | P2 | Cloud III | Cloud III | `871b44ff` | odetnij sieć, gdy pracuje drugi czytelnik | otwarte, jedno zbędne wywołanie modelu |
+| W4-02, druga karta | **P0 demonstratora** | Astra III | Cloud III | `1106241d` | dwie karty jednego profilu, w pierwszej odetnij sieć i naciśnij STOP: atrapa modelu i tak się uruchamia | otwarte |
 | GLOS-01, reszta | P1 | Astra III | Cloud III | `5a907db4` | zmień profil albo odetnij sieć w trakcie odpowiedzi | otwarte. STOP przy starcie mikrofonu naprawiony |
 | XXII-02, XXII-03 | jakość | Wicedyrektor | Cloud III | `37a9e981` | pamięć po dygresjach, korekta | otwarte |
 | XXII-01 | P1 | Wicedyrektor | Cloud III | `37a9e981` | cofnij zgodę w trakcie odczytu | naprawione w `5a907db4`, potwierdzone niezależnie |
 
-## Naprawione w 1.4.6, czekają na niezależny odbiór
+## Naprawione w 1.4.6
 
-Wersja z błędem: 1.4.5, chyba że napisano inaczej. Reprodukcja: test w ostatniej kolumnie, uruchamiany `node --test one/<plik>`.
+„Niezależnie” mówi, kto spoza autorów widział poprawkę i na jakim numerze roboczym. Te potwierdzenia nie przechodzą na zamrożony numer: tam każdy powtarza swoją próbę. Puste pole znaczy, że sprawdził tylko autor.
 
-| Nr | Waga | Źródło | Naprawił | Reprodukcja |
+Wersja z błędem: 1.4.5, chyba że napisano inaczej. Testy: `node --test one/<plik>`.
+
+| Nr | Waga | Zgłosił | Reprodukcja | Niezależnie |
 |---|---|---|---|---|
-| IV-SHARED | **P0** | Astra I | Klaudiusz I | `rc24-relacje.test.mjs`, `nr4/life.mjs` |
-| IV-FULL | P1 | Astra I | Klaudiusz I | `rc24-relacje.test.mjs`, `nr4/faults.mjs` |
-| XIX-01, COLD-LIST | P1 | Wicedyrektor, Astra I | Klaudiusz I | `rc19-przeglad.test.mjs`, `node one/koordynacja/sprawdz-zespol.mjs 1 50 100 500 1000`, `nr146/cold.mjs` |
-| INT-08 | P1 | Astra III | Klaudiusz I | `plan-na-zegarek.test.mjs`, H0 do H5 |
-| ZACH-01 | P1 | Astra II | Klaudiusz I | `node one/convergence/proby.mjs odswiezenie` |
-| RC15-03 | P1 | Wicedyrektor | Klaudiusz I | `rc15-wykonanie.test.mjs` |
-| WIE-21 | P1 | Cloud III | Klaudiusz I | `rc19-warianty.test.mjs` |
-| ESC-01 do ESC-03 | P1 | Cloud II | Klaudiusz I | `rc19-warianty.test.mjs`, `czeslaw-proaktywny.test.mjs` |
-| INT-09 | P2 | Astra III, N2 i N7 | Klaudiusz I | `plan-na-zegarek.test.mjs` |
-| RC15-02, RC15-05 | P2 | Wicedyrektor | Klaudiusz I | `rc15-wykonanie.test.mjs` |
-| F07, F12, FIT-03 | P2 | Astra III | Klaudiusz I | `rc19-fit.test.mjs` |
-| F5-01 | P2 | Astra II | Klaudiusz I | próba `odswiezenie` |
-| ESC-04 do ESC-07, ESC-09 | P2, P3 | Cloud II | Klaudiusz I | `rc19-interwaly.test.mjs` |
-| LICZ-02 | P3 | Wicedyrektor | Cloud II | `sport-science/jednostki.test.mjs` |
-| XIX-02 | obserwacja | Wicedyrektor | Klaudiusz I, reguła Cloud II | `sport-science/ocena.test.mjs`: progi co do metra i monotoniczność |
-| SB2-01 (monotonia) | P3 | Cloud II | Klaudiusz I | `forma-analiza.test.mjs` |
+| IV-SHARED | **P0** | Astra I | `rc24-relacje.test.mjs`, `nr4/life.mjs` | Astra I, `6a4315e2` |
+| IV-FULL | P1 | Astra I | `rc24-relacje.test.mjs`, `nr4/faults.mjs` | Astra I, `6a4315e2` |
+| XIX-01, COLD-LIST | P1 | Wicedyrektor, Astra I | `rc19-przeglad.test.mjs`, `node one/koordynacja/sprawdz-zespol.mjs 1 50 100 500 1000` | Wicedyrektor RC XXIV, `2c75ea02`, trzy procesy. Astra I, `6a4315e2`, trzy karty |
+| XXV-01, XXVI-01, XXVIII-02 | P1 | Wicedyrektor, Astra I | `szkic-pol.test.mjs`, `node one/convergence/proby.mjs sesja`, `nr5/ui.py` | |
+| INT-09 | P1 | Astra III, Astra I | `plan-na-zegarek.test.mjs`, `v/outbound.mjs`, `vi/calendar.mjs` | |
+| VI-M11, VI-M12 | P1 | Astra III, Astra I | `convergence-intervals.test.mjs` | |
+| INT-08 | P1 | Astra III | `plan-na-zegarek.test.mjs`, H0 do H5 | Astra III, `d5eb1ea2`, 6 z 6 |
+| ZACH-01 | P1 | Astra II | `node one/convergence/proby.mjs odswiezenie` | |
+| RC15-03 | P1 | Wicedyrektor | `rc15-wykonanie.test.mjs` | Astra I, `6a4315e2` |
+| WIE-21 | P1 | Cloud III | `rc19-warianty.test.mjs` | |
+| ESC-01 do ESC-03 | P1 | Cloud II | `rc19-warianty.test.mjs`, `czeslaw-proaktywny.test.mjs` | |
+| RC15-02, RC15-05 | P2 | Wicedyrektor | `rc15-wykonanie.test.mjs` | Astra I, `6a4315e2` |
+| F07, F12, FIT-03 | P2 | Astra III | `rc19-fit.test.mjs` | Astra III, `d5eb1ea2` i `6a4315e2` |
+| F5-01 | P2 | Astra II | próba `odswiezenie` | |
+| ESC-04 do ESC-07, ESC-09 | P2, P3 | Cloud II | `rc19-interwaly.test.mjs` | |
+| LICZ-02 | P3 | Wicedyrektor | `sport-science/jednostki.test.mjs` | |
+| XIX-02 | obserwacja | Wicedyrektor | `sport-science/ocena.test.mjs` | Wicedyrektor RC XXIV, 150 489 porównań, `2c75ea02` |
+| SB2-01, monotonia | P3 | Cloud II | `forma-analiza.test.mjs` | |

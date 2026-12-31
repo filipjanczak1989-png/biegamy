@@ -118,6 +118,7 @@ test('1, 50, 100, 500 i 1000 osób: kolejność zmienia się co stronę i co str
     let ziarno=n,znak=null,najdluzszy=0
     const los=()=>(ziarno=ziarno*48271%2147483647)/2147483647,potasuj=()=>wszyscy.map(a=>[los(),a]).sort((a,b)=>a[0]-b[0]).map(p=>p[1])
     for(let nr=0,stron=1;nr<stron;nr++){
+      assert.ok(nr<=n/12+1,'stron nie przybywa: '+n)
       const w=stronaPrzegladu(kto,potasuj(),znak,nr,12,wszyscy)
       assert.equal(w.odNowa,undefined,n+' osób, strona '+nr)
       assert.equal(w.strona,nr)

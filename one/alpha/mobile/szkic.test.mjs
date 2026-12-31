@@ -54,7 +54,7 @@ test('Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy',asyn
  const otworz=(p={})=>kluczSzkicu({...osoba,...p},1,plik)
  const {kod,owner}=otworz()
  assert.equal(kontekst(osoba),owner)
- for(const p of [{rewizja:2},{rola:'trener'},{konto:''}])assert.throws(()=>otworz(p))
+ for(const p of [{rewizja:2},{rola:'wlasciciel'},{konto:''}])assert.throws(()=>otworz(p))
  const store=pamiec()
  await (await sejf(kod,owner,store,()=>0)).zapisz(pola)
  for(const p of [{konto:'f'},{org:'y'}]){
@@ -86,7 +86,9 @@ test('bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta'
  assert.equal(kluczSzkicu(k,2,undefined).kod,kod)
  assert.notEqual(kluczSzkicu({...k,konto:'inny'},2,undefined).kod,kod)
  assert.equal(owner,kontekst(k))
- for(const rola of ['trener','pracownik','wlasciciel'])assert.throws(()=>kluczSzkicu({...k,rola},2,undefined),{kod:403})
+ for(const rola of ['pracownik','wlasciciel'])assert.throws(()=>kluczSzkicu({...k,rola},2,undefined),{kod:403})
+ // Trener chroni nim pola formularza po utracie sesji. To inny klucz niż ten, który ta sama osoba ma jako zawodnik.
+ assert.notEqual(kluczSzkicu({...k,rola:'trener'},2,undefined).kod,kod)
 })
 test('ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania',async()=>{
  const p=pamiec(),pytania=[]
