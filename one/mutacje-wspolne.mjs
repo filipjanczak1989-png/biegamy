@@ -411,7 +411,7 @@ const lista=[
   ["alpha/mobile/klucz.mjs","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto,k.rola])","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto])",SP],
   ["genesis/most-one.mjs", "trenerzy.length===1?trenerzy[0]:''", "trenerzy[0]??''",'rc24-relacje.test.mjs'],
   ["genesis/most-one.mjs", "return t?.stan==='udzielona'?t.czas:0", "return t?.stan==='udzielona'&&t.wersja>1?t.czas:0",'rc24-relacje.test.mjs'],
-  ["rozmowa-treningu.mjs", "w.odbiorca===z.odbiorca&&sprzedZgody(w,z.odZgody)", "w.odbiorca===z.odbiorca",XW],
+  ["rozmowa-treningu.mjs", "w.odbiorca===z.odbiorca&&sprzedZgody(w,z.odZgody)", "w.odbiorca===z.odbiorca",'rc24-relacje.test.mjs'],
   ["lapy.mjs", "a.cm-b.cm>=JAKOSC.cofniecieCm", "false",XF],
   ["lapy.mjs", "bez=b.t-a.t-wPostoju", "bez=b.t-a.t",XF],
   ["lapy.mjs", "bez>=JAKOSC.lukaS&&", "",XF],

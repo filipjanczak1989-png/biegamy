@@ -70,6 +70,21 @@ test('ciąża i krwawienie podane w osobnych wiadomościach też się łączą, 
   assert.match((await pyta('jestem w ciąży',ela)).tresc,/Zadzwoń teraz pod 112/)
 })
 
+test('ciąża i krwawienie łączą się także po dziesięciu minutach i po restarcie serwera, gdy pamięci rozmowy już nie ma',async t=>{
+  // Wiadomości z ostatnich trzech minut łączy pamięć procesu. Dłużej pamiętają już tylko znaki zapisane na dysku.
+  for(const restart of [false,true])for(const [pierwsze,drugie] of [['Jestem w ciąży','krwawię'],['krwawię','Jestem w ciąży']])await t.test(pierwsze+(restart?', restart':', dziesięć minut'),async t=>{
+    const {x}=await rozmowa(t),start=Date.parse('2026-12-23T17:00:00Z')
+    x.czas(start)
+    const pyta=async tekst=>x.s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one'},await x.wejdz('ania'))
+    assert.notEqual((await pyta(pierwsze)).pilne,true)
+    x.czas(start+600000)
+    if(restart)await x.restart()
+    const o=await pyta(drugie)
+    assert.equal(o.pilne,true)
+    assert.match(o.tresc,/Zadzwoń teraz pod 112/)
+  })
+})
+
 test('V-02 i V-03: zaprzeczona choroba nie zamyka planu, a powrót do pytania działa. Prawdziwa choroba dalej go zamyka',async t=>{
   const {pyta,ok,ania}=await rozmowa(t)
   for(const z of ['Nie mam gorączki ani kaszlu. Co na dziś?','Co konkretnie mam w dzisiejszym planie?','Kiedy zawody?','A wracając do poprzedniego pytania o plan na dziś?']){
