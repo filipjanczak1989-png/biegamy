@@ -84,9 +84,12 @@ Ten sam obraz bez świadka planów: żaden z 500 planów nie jest podany jako pe
 | nowe celowe usterki | `39789098` | wykryte wszystkie |
 | Linux na GitHubie 53000195386 | `39789098` | regresja na siedmiu godzinach dobra. Zadania z próbami czerwone przez `odswiezenie` |
 | Linux 53020628969, cztery poprawione próby na siedmiu godzinach | `0a7266d7` | 27 z 28. Raz `wstrzymanie`: próba otwierała następny ekran, gdy poprzednia czynność jeszcze trwała. Powtórzone na wolnym łączu, poprawione |
-| Windows 53020602922 | `0a7266d7` | wcześniej dwie części wisiały, bo próby usuwały katalog przed zamknięciem bazy. Poprawione. Wynik niżej |
+| Windows 53028206207 | `79a575de` | 10 z 10. Wcześniej dwie części wisiały, bo próby usuwały katalog przed zamknięciem bazy, a raz nadzór zgłosił 503 i przyczyny już nie poznałem. Teraz próba ją wypisze |
+| Linux 53028210110, trzy próby na siedmiu godzinach | `79a575de` | 21 z 21 |
 
 To nie jest zestaw do nominacji. Przed nią wszystko idzie jeszcze raz na jednym, zamrożonym numerze.
+
+Od `39789098` zmieniały się tylko próby i dokumenty, kod produktu nie.
 
 ## Czego te próby nie mówią
 

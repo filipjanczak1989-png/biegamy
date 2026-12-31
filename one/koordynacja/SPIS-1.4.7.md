@@ -89,4 +89,5 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Astra V, SAFE RESTORE VI i VIII | `14de1293`, `25a02f45` | zasady uzgadniania. Własne rozwiązanie w One, bo narzędzie jest przypięte do 1.4.6 |
 | Cloud II | `d60effc8`, `0f28f504` | cztery zasady, „Odznaka zostaje”, źródło liczby |
 | Cloud III | `099bd7d6`, `5692156e` | reguły rozpoznania. Przycisk, dokładka v8 i drugi czytnik nie |
-| Cloud II, Sports Brain VI | `dd212b6e` | jeszcze nieprzeczytane |
+| Cloud II, odznaki | `dd212b6e`, `307a5c1a` | nic. Trzy z dziewięciu odznak liczą się z ocen samopoczucia, a to dane z osobną zgodą. Najpierw treść zgody i słowo Dyrektora |
+| Cloud III, Wiesław IX | `c4a6bdd4` | przyszło na koniec dnia, jeszcze nieprzeczytane |
