@@ -454,11 +454,26 @@ test('nieudana zmiana treningu nie gubi numeru zdarzenia, po którym umiemy je u
   await x.tura()
   const numer=()=>x.baza(db=>db.prepare('SELECT zdarzenie FROM intervals_plan').get().zdarzenie),[nasz]=x.icu.kalendarz('i7')
   assert.equal(numer(),String(nasz.id))
-  x.icu.awaria({kod:503})
+  // Pierwsze zapytanie to odczyt kalendarza. Nie udać ma się dopiero zapis.
+  x.icu.awaria(null,{kod:503})
   await x.zlec(dz(3),'Spokojny bieg',9000,{id})
   await x.tura()
   assert.ok((await x.zeg(ola,{typ:'stan'})).plan.blad,'wysyłka była i się nie udała')
   assert.equal(numer(),String(nasz.id))
+})
+
+test('trening z wczoraj nie liczy się jako „jest w kalendarzu”, zanim ruszy następna wysyłka',async t=>{
+  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.wlacz(ola)
+  await x.zlec(dz(1),'Spokojny bieg',8000)
+  await x.zlec(dz(4),'Spokojny bieg',9000)
+  await x.tura()
+  const ile=async()=>{const {plan}=await x.zeg(await x.wejdz('ola'),{typ:'stan'});return [plan.ile,plan.do]}
+  assert.deepEqual(await ile(),[2,dz(4)])
+  const koniec=dz(4)
+  x.czas.skok+=2*24*60*MIN
+  assert.deepEqual(await ile(),[1,koniec])
 })
 
 test('kadencja nie znika z treningu, a dwa biegi jednego dnia da się odróżnić bez podawania pory',async t=>{

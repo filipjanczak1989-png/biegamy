@@ -496,7 +496,7 @@ function lista(p,nazwa,opcje,v){
 }
 // Odczyty całego zespołu i odpowiedzi Wiesława. Pierwszy po starcie serwera liczy wszystko od nowa, więc na wolnym komputerze trwa kilka sekund.
 // Kopia planu na tym urządzeniu ma wiedzieć o wstrzymaniu treningu od razu, a nie przy następnym otwarciu tygodnia.
-addEventListener('one:wstrzymanie',()=>void Promise.all([api('kontekst'),import('/bez-internetu.mjs')]).then(([k,m])=>k.rola==='zawodnik'&&m.odswiezPlan(k,api,{wymus:true})).catch(()=>{}))
+addEventListener('one:wstrzymanie',()=>beta&&void Promise.all([api('kontekst'),import('/bez-internetu.mjs')]).then(([k,m])=>k.rola==='zawodnik'&&m.odswiezPlan(k,api,{wymus:true})).catch(()=>{}))
 const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
 const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
 let trwaAPI=0

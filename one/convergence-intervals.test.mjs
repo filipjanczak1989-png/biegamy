@@ -140,7 +140,7 @@ test('korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, za�
   assert.equal((await h(a)).wersje.at(-1).metry,9100)
   // Garmin odcina dane: przychodzi zaślepka. Zmiana godziny startu, zmiana na rower i usunięcie u źródła to tylko uwagi.
   icu.zmien('i7',e,{distance:0,moving_time:0,elapsed_time:0,icu_training_load:null})
-  icu.zmien('i7',f,{start_date:new Date(rano(6)+20*60000).toISOString()})
+  icu.zmien('i7',f,{start_date:new Date(rano(6)+20*60000).toISOString(),distance:8800})
   icu.zmien('i7',b,{type:'Ride'})
   icu.usun('i7',c)
   st=await x.pobierz(ola)
