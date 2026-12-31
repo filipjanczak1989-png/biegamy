@@ -1,0 +1,172 @@
+diff --git a/one/heritage/historia.mjs b/one/heritage/historia.mjs
+index 0c30f4b4..1ade0f0d 100644
+--- a/one/heritage/historia.mjs
++++ b/one/heritage/historia.mjs
+@@ -1,4 +1,4 @@
+-import {projekcja,wersja,wymagaj} from './reguly.mjs'
++import {projekcja,okresowe,wersja,wymagaj} from './reguly.mjs'
+ 
+ const pamiec=new WeakMap()
+ function ewaluator(db,org,konto){
+@@ -30,7 +30,8 @@ export function historia(db,{org,konto}){
+   }
+   async function ocen({nr,teraz,zmiany,fakty,sprawdz,bezPowtorzen=false}){
+     wymagaj(Number.isSafeInteger(nr)&&nr>0)
+-    const ids=await ewaluator(db,org,konto)(zmiany,teraz,fakty)
++    const kiedy=okresowe(zmiany,teraz)
++    const ids=[...new Set([...await ewaluator(db,org,konto)(zmiany,teraz,fakty),...kiedy.keys()])].sort()
+     const wynik=JSON.stringify(ids)
+     db.exec('BEGIN IMMEDIATE')
+     try{
+@@ -40,7 +41,7 @@ export function historia(db,{org,konto}){
+       else{
+         wymagaj(nr===(p?.nr??0)+1&&(!p||teraz>=p.czas))
+         if(!bezPowtorzen||p?.wynik!==wynik||p.reguly!==wersja)dodaj.run(org,konto,nr,teraz,wersja,wynik)
+-        for(const id of ids)medal.run(org,konto,id,nr,teraz)
++        for(const id of ids)medal.run(org,konto,id,nr,kiedy.get(id)??teraz) // odznaka okresowa ma dzień treningu, nie dzień otwarcia aplikacji
+       }
+       db.exec('COMMIT')
+     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
+diff --git a/one/heritage/reguly.mjs b/one/heritage/reguly.mjs
+index 8d47e987..a9f965de 100644
+--- a/one/heritage/reguly.mjs
++++ b/one/heritage/reguly.mjs
+@@ -5,6 +5,7 @@ import {readFileSync,existsSync} from 'node:fs'
+ import {createHash} from 'node:crypto'
+ import {runInNewContext} from 'node:vm'
+ import {katalog,wyzwania} from '../odznaki.mjs'
++import {osiagniecia} from '../sport-science/odznaki-okresy.mjs'
+ import {isRunType,rodzajBiegu} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+ 
+ const root=new URL('../../',import.meta.url)
+@@ -67,11 +68,14 @@ const program=[
+   funkcja,'_checkBadgeRules(logs,ctx)'
+ ].join('\n')
+ 
++const doOceny=(zmiany,teraz)=>aktywnosci(zmiany,teraz).filter(z=>isRunType(z.typ)||
++  (z.typ==='Mobilność'&&z.metry===0&&z.zrodlo==='recznie'))
++// Tygodnie i miesiące, także minione. Te same warunki, sprawdzone po każdej aktywności według jej daty. Wynik: odznaka i chwila, w której padł warunek.
++export const okresowe=(zmiany,teraz)=>new Map(osiagniecia(doOceny(zmiany,teraz),{teraz}).map(x=>[x.id,x.utc]))
+ // Tylko liczniki serwera. Brak danych nie jest podstawą do cofania decyzji.
+ export async function ocena(zmiany,teraz,fakty={}){
+   wymagaj(Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Warsaw')
+-  const logs=logi(aktywnosci(zmiany,teraz).filter(z=>isRunType(z.typ)||
+-    (z.typ==='Mobilność'&&z.metry===0&&z.zrodlo==='recznie')))
++  const logs=logi(doOceny(zmiany,teraz))
+   const ids=new Set()
+   const licznik=k=>{const n=fakty[k]??null;wymagaj(n===null||Number.isSafeInteger(n)&&n>=0);return n}
+   const ctx={znajomi:licznik('znajomi'),signups:licznik('signups')}
+diff --git a/one/odznaki-okresowe.test.mjs b/one/odznaki-okresowe.test.mjs
+new file mode 100644
+index 00000000..7728b511
+--- /dev/null
++++ b/one/odznaki-okresowe.test.mjs
+@@ -0,0 +1,21 @@
++process.env.TZ='Europe/Warsaw'
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {DatabaseSync} from 'node:sqlite'
++import {swiat,utc} from './convergence/swiat-fit.mjs'
++// Dostawa EARNED IS EARNED na prawdziwym serwerze One: Genesis, klub i Heritage przez HTTP. Wszystkie konta i treści zmyślone.
++const baza=(p,f)=>{const db=new DatabaseSync(p,{timeout:5000});try{return f(db)}finally{db.close()}}
++const swiatO=t=>swiat(t,{teraz:utc('2026-12-23T17:00:00Z'),srodowisko:{beta:'Zamknięta Beta'}})
++async function biegi(x,s,lista){let {wersja}=await x.dziennik(s);for(const [start,metry=5000,czas=1800] of lista){await x.s.ok('zapiszReczny',{utc:utc(start),metry,czas,wersja,potwierdzam:true},s);wersja=(await x.dziennik(s)).wersja}}
++
++test('odznaki okresowe: aplikacja otwarta dopiero po końcu miesiąca i roku, bez drugiej odznaki przy ponowieniu',async t=>{
++  const x=await swiatO(t),ania=await x.wejdz('ania')
++  await biegi(x,ania,[['2026-11-02T10:00:00Z',21000,7000],['2026-11-04T10:00:00Z',21000,7000],['2026-11-07T10:00:00Z',10000,3500],['2026-11-08T10:00:00Z',10000,3500]])
++  const s=await x.sport(ania),b=id=>s.historia.find(b=>b.id===id),dzien=b=>new Date(b.czas).toISOString().slice(0,10)
++  assert.equal(dzien(b('60km_tydzien')),'2026-11-08');assert.equal(dzien(b('40km_tydzien')),'2026-11-04');assert.equal(dzien(b('50km_miesiaca')),'2026-11-07');assert.equal(dzien(b('weekend_runner')),'2026-11-08');assert.equal(b('80km_tydzien'),undefined)
++  const przed=baza(x.s.pliki.heritage,db=>db.prepare("SELECT id,czas FROM heritage_medale WHERE konto='ania' ORDER BY id").all().map(x=>({...x})))
++  x.czas(utc('2027-02-10T10:00:00Z'));await x.restart();await x.sport(await x.wejdz('ania'));await x.sport(await x.wejdz('ania'))
++  assert.deepEqual(baza(x.s.pliki.heritage,db=>db.prepare("SELECT id,czas FROM heritage_medale WHERE konto='ania' ORDER BY id").all().map(x=>({...x}))),przed)
++  await biegi(x,await x.wejdz('ania'),[['2026-12-28T10:00:00Z',14000,5000],['2027-01-03T10:00:00Z',66000,24000]])
++  const r=await x.sport(await x.wejdz('ania'));assert.equal(dzien(r.historia.find(b=>b.id==='80km_tydzien')),'2027-01-03','tydzień na przełomie roku')
++})
+diff --git a/one/sport-science/odznaki-okresy.mjs b/one/sport-science/odznaki-okresy.mjs
+new file mode 100644
+index 00000000..22d2de5a
+--- /dev/null
++++ b/one/sport-science/odznaki-okresy.mjs
+@@ -0,0 +1,81 @@
++// 26 odznak tygodniowych i miesięcznych liczonych z daty aktywności, a nie z chwili otwarcia aplikacji. Warunki są te same co w zawodnik.html
++// (_checkBadgeRules), zmienia się tylko chwila sprawdzenia: po każdej aktywności, w kolejności ich dat. Wynik zależy więc od treningów, a nie od
++// kolejności importu, telefonu ani tego, kiedy ktoś zajrzał do aplikacji. Moduł tylko liczy. Bez zapisu, sieci i zegara.
++import {isRunType,rodzajBiegu} from '../../supabase/functions/_shared/reguly-treningow.mjs'
++export const KONTRAKT_OKRESOW='biegamy-odznaki-okresowe-v1'
++const km=n=>s=>s.metry>=n*1000,ile=n=>s=>s.n>=n
++export const REGULY=Object.freeze({
++  tydzien:{
++    tydzien_mocy:ile(3),'5_dni_ruchu':s=>s.dni>=5,forma_rosnie:ile(4),weekend_runner:s=>s.weekend>=2,szybki_tydzien:s=>s.tempo+s.interwaly>=2,interwalowy_tydz:s=>s.interwaly>=2,
++    mieszany_ogien:s=>s.tempo>=1&&s.interwaly>=1&&s.spokojny>=1,'20km_tydzien':km(20),'40km_tydzien':km(40),'60km_tydzien':km(60),'80km_tydzien':km(80),'3_dni_pod_rzad':s=>s.seria>=3,
++    bez_skipa:s=>s.dni>=4&&s.przerwa<=2,maraton_tygodnia:km(42),polmaraton_tydz:km(21),rakieta:s=>s.n>=2&&s.srednie>0&&s.poprzednie>0&&s.srednie<s.poprzednie},
++  miesiac:{
++    maraton_m:km(42),'50km_miesiaca':km(50),'100km_miesiaca':km(100),ultra_m:km(150),granice:km(250),'200km_miesiaca':km(200),'300km_miesiaca':km(300),
++    '15_treningow':ile(15),'20_treningow':ile(20),'25_treningow':ile(25)},
++})
++export const ODZNAKI=Object.freeze(Object.values(REGULY).flatMap(r=>Object.keys(r)))
++const DOBA=864e5,format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'}),pamiec=new Map()
++// Doba warszawska. W obrębie jednej godziny UTC data się nie zmienia, więc formatter pytamy raz na godzinę.
++export function dzienWarszawy(utc){
++  const g=Math.floor(utc/36e5);let d=pamiec.get(g)
++  if(!d){if(pamiec.size>200000)pamiec.clear();pamiec.set(g,d=format.format(g*36e5))}
++  return d
++}
++const nrDnia=d=>Date.parse(d+'T00:00Z')/DOBA
++export const poniedzialek=d=>new Date((nrDnia(d)-(nrDnia(d)+3)%7)*DOBA).toISOString().slice(0,10)
++const wymagaj=(ok,t)=>{if(!ok)throw RangeError(t)}
++// Tempo zaokrąglone do sekundy na kilometr, jak w zapisie treningu starej aplikacji.
++const tempoKm=a=>a.sekundy>0&&a.metry>0?Math.round(a.sekundy*1000/a.metry):0
++const pusty=()=>({n:0,dni:0,weekend:0,tempo:0,interwaly:0,spokojny:0,metry:0,seria:0,biezaca:0,przerwa:0,ostatni:null,suma:0,mTempa:0,srednie:0,poprzednie:0})
++function dolicz(s,a,d){
++  s.n++;const nr=nrDnia(d)
++  if(s.ostatni!==nr){const luka=s.ostatni===null?0:nr-s.ostatni;s.dni++;s.przerwa=Math.max(s.przerwa,luka);s.biezaca=luka===1?s.biezaca+1:1;s.seria=Math.max(s.seria,s.biezaca);s.ostatni=nr}
++  if((nr+3)%7>=5)s.weekend++
++  const r=rodzajBiegu(a.typ);if(r==='tempo'||r==='interwaly'||r==='spokojny')s[r]++
++  if(isRunType(a.typ))s.metry+=a.metry
++  const t=tempoKm(a);if(t){s.suma+=t*a.metry;s.mTempa+=a.metry;s.srednie=s.suma/s.mTempa}
++}
++// aktywnosci: to, co One już przyjęło do dziennika: [{id,utc,metry,sekundy|null,typ}], jeden zapis na jeden bieg. teraz: późniejszych jeszcze nie liczymy.
++// od: pierwszy dzień (RRRR-MM-DD), od którego okres może dać odznakę; null: cała historia. Okres zaczęty wcześniej nie liczy się wcale.
++export function osiagniecia(aktywnosci,{teraz,od=null}){
++  wymagaj(Number.isSafeInteger(teraz),'Brak chwili oceny.');wymagaj(od===null||/^\d{4}-\d\d-\d\d$/.test(od),'Zła data początku.')
++  const ids=new Set(),l=[]
++  for(const a of aktywnosci){
++    wymagaj(typeof a.id==='string'&&a.id&&Number.isSafeInteger(a.utc)&&Number.isSafeInteger(a.metry)&&a.metry>=0&&typeof a.typ==='string'&&(a.sekundy==null||a.sekundy>0),'Niepełna aktywność.')
++    wymagaj(!ids.has(a.id),'Ta sama aktywność dwa razy.');ids.add(a.id)
++    if(a.utc<=teraz)l.push(a)
++  }
++  l.sort((a,b)=>a.utc-b.utc||(a.id<b.id?-1:1))
++  const wynik=[],czeka={tydzien:Object.entries(REGULY.tydzien),miesiac:Object.entries(REGULY.miesiac)}
++  let t={klucz:null,s:null},m={klucz:null,s:null}
++  for(let i=0;i<l.length;i++){
++    const a=l[i],d=dzienWarszawy(a.utc),pn=poniedzialek(d),mi=d.slice(0,7)
++    if(t.klucz!==pn){const sasiad=t.klucz!==null&&nrDnia(pn)-nrDnia(t.klucz)===7;t={klucz:pn,s:{...pusty(),poprzednie:sasiad?t.s.srednie:0}}}
++    if(m.klucz!==mi)m={klucz:mi,s:pusty()}
++    dolicz(t.s,a,d);dolicz(m.s,a,d)
++    if(l[i+1]?.utc===a.utc)continue   // dwa zapisy z tą samą chwilą oceniamy razem, żeby id nie decydowało
++    for(const [okres,x,poczatek] of [['tydzien',t,pn],['miesiac',m,mi+'-01']]){
++      if(!czeka[okres].length||od!==null&&poczatek<od)continue
++      czeka[okres]=czeka[okres].filter(([id,warunek])=>{
++        if(!warunek(x.s))return true
++        wynik.push({id,okres,od:poczatek,dzien:d,utc:a.utc,aktywnosc:a.id});return false
++      })
++    }
++  }
++  return wynik
++}
++// Księga zdobytych odznak jednej osoby. Dopisuje brakujące i nigdy niczego nie usuwa ani nie przesuwa daty pierwszego wpisu, więc powtórny import,
++// druga kopia telefonu i ponowne przeliczenie nie tworzą drugiej odznaki. Korekta zmienia tylko pole „teraz” w zestawieniu.
++export function dopisz(ksiega,spelnione,{zapisano}){
++  wymagaj(Number.isSafeInteger(zapisano),'Brak chwili zapisu.')
++  const ma=new Set(ksiega.map(x=>x.id)),nowe=[]
++  for(const x of spelnione)if(!ma.has(x.id)){ma.add(x.id);nowe.push(Object.freeze({...x,zapisano}))}
++  return {ksiega:nowe.length?[...ksiega,...nowe]:ksiega,nowe}
++}
++export function zestawienie(ksiega,spelnione){const s=new Set(spelnione.map(x=>x.id));return ksiega.map(x=>({...x,teraz:s.has(x.id)?'warunek spełniony':'zostaje po korekcie'}))}
++// Księgi z dwóch miejsc (telefon offline, stara aplikacja): suma zbiorów, przy tej samej odznace wcześniejszy dzień. Kolejność łączenia nie ma znaczenia.
++export function polacz(...ksiegi){
++  const m=new Map(),klucz=x=>x.dzien+'\n'+String(x.zapisano).padStart(16,'0')+'\n'+(x.aktywnosc??'')
++  for(const x of ksiegi.flat()){const y=m.get(x.id);if(!y||klucz(x)<klucz(y))m.set(x.id,x)}
++  return [...m.values()].sort((a,b)=>a.dzien<b.dzien?-1:a.dzien>b.dzien?1:a.id<b.id?-1:1)
++}

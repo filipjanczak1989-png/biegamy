@@ -1,0 +1,187 @@
+diff --git a/one/heritage/most.mjs b/one/heritage/most.mjs
+index 99d74025..9f20f6c1 100644
+--- a/one/heritage/most.mjs
++++ b/one/heritage/most.mjs
+@@ -179,7 +179,10 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
+         wyslane:stan.pojedynki.filter(d=>d.od===m.konto).length,
+         wygrane:stan.pojedynki.filter(d=>d.stan==='koniec'&&d.wygrana===(m.konto===d.od?'autor':'adresat')).length,
+         znajomi:stan.osoby.filter(o=>o.znajomy).length,
+-        obserwowani:stan.osoby.filter(o=>o.obserwuje).length})
++        obserwowani:stan.osoby.filter(o=>o.obserwuje).length,
++        zaakceptowane:stan.relacje.filter(r=>r.typ==='znajomi'&&r.do===m.konto).length,
++        dawne:stan.relacje.filter(r=>r.typ==='znajomi'&&r.kiedy<t-365*86400000).length,
++        ...porty.fakty?.(s.id)})
+       m.sprawdzAktualnosc()
+       const biegi=aktywnosci(m.zmiany,t)
+       // Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage. Cel zmieniony później nie ocenia dawnego tygodnia.
+diff --git a/one/klub.mjs b/one/klub.mjs
+index cc555c2b..b39eabd4 100644
+--- a/one/klub.mjs
++++ b/one/klub.mjs
+@@ -6,6 +6,7 @@ import {terminy} from './terminy.mjs'
+ import {dziennikAktywnosci} from './dziennik-aktywnosci.mjs'
+ import {planZawodnika} from './plan-zawodnika.mjs'
+ import {rozmowaTreningu} from './rozmowa-treningu.mjs'
++import {faktyOdznak} from './heritage/fakty-odznak.mjs'
+ import {samodzielny} from './samodzielny.mjs'
+ import {zawody} from './zawody.mjs'
+ import {konsultacje} from './konsultacje.mjs'
+@@ -516,6 +517,6 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
+     // Kto wyłączył żarty albo woli krócej, ma tak samo przy lustrze i na maszynie w studiu. Studio dostaje dwie odpowiedzi „tak” albo „nie”, nic więcej.
+     let zapisane=null
+     const sposobOsoby=(org,konto)=>{zapisane??=preferencjeWieslawa(db);return sposob(ustawieniaWieslawa(zapisane.aktualne({org,konto})))}
+-    return {czeslaw:host=>silnikCzeslawa({db,straznik:czuwanie(),...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()}
++    return {czeslaw:host=>silnikCzeslawa({db,straznik:czuwanie(),...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()}
+   }catch(e){try{plany?.zamknij()}catch{}zapas?.zamknij();db.close();throw e}
+ }
+diff --git a/one/serwer.mjs b/one/serwer.mjs
+index 7a939d72..9b0fc1d7 100644
+--- a/one/serwer.mjs
++++ b/one/serwer.mjs
+@@ -112,7 +112,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
+     const dawne=await historia?.akcje(k)??null,teraz=zywaUlica?.akcje(k)??null
+     return dawne&&teraz?{...dawne,bezUlicy:undefined,...teraz}:teraz??dawne
+   }:null
+-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty}:{}),...(akcje?{akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
++  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty}:{}),...(akcje?{akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{}),fakty:s=>uslugi.faktyOdznak?.(p,s)})
+   if(heritage)tozsamosc?.podlaczNazwe?.(heritage.nazwaKonta)
+   if(bazaHeritage&&tozsamosc)uslugi.rozmowyOsob.polacz(wymagany('./heritage/znajomi.mjs').znajomi(bazaHeritage))
+   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
+diff --git a/one/heritage/reguly.mjs b/one/heritage/reguly.mjs
+index 86534300..8d47e987 100644
+--- a/one/heritage/reguly.mjs
++++ b/one/heritage/reguly.mjs
+@@ -99,6 +99,10 @@ export async function ocena(zmiany,teraz,fakty={}){
+   if(licznik('wygrane')>=1)ids.add('zwyciezca_pojedynku')
+   if(licznik('wygrane')>=10)ids.add('mistrz_pojedynkow')
+   if(fakty.logo===true)ids.add('easter_egg')
++  // Odczucia przychodzą jako dwie liczby, bez treningu i bez treści. Progi z _checkBadgeRules, zawodnik.html 15572–15575 i 15681–15682.
++  if(licznik('zle')>=1)ids.add('kiepski_dzien')
++  if(licznik('dobre')>=7)ids.add('7_usmiechow')
++  if(licznik('dobre')>=10)ids.add('wieczny_optymista')
+   return [...ids].sort()
+ }
+ 
+diff --git a/one/heritage/fakty-odznak.mjs b/one/heritage/fakty-odznak.mjs
+new file mode 100644
+index 00000000..50651e35
+--- /dev/null
++++ b/one/heritage/fakty-odznak.mjs
+@@ -0,0 +1,42 @@
++// Fakty dla dziewięciu odznak, których One dotąd nie mogło przyznać. Same liczby: treść wiadomości, komentarzy i ocen nie opuszcza bazy klubu.
++// Progi i warunki zostają w regułach (zawodnik.html i heritage/reguly.mjs). Tu jest tylko odpowiedź na pytanie „ile”.
++const odmowa=()=>{throw Object.assign(Error(),{kod:403})}
++export function faktyOdznak(db){
++  const jest=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?"),stale=new Map()
++  // Tabela historii powstaje dopiero przy przejściu z BiegaMy.run. Bez niej liczą się same dane One.
++  const wez=(tabela,sql)=>{if(!jest.get(tabela))return null;if(!stale.has(sql))stale.set(sql,db.prepare(sql));return stale.get(sql)}
++  const ile=(tabela,sql,...a)=>wez(tabela,sql)?.get(...a).n??0
++  const DAWNE="FROM dawne WHERE org=? AND stan<>'skasowany' AND "
++  return (p,s)=>{
++    const k=p.kontekst(s);if(k.rola!=='zawodnik')odmowa()
++    const kto=[k.org,k.konto]
++    // Ostatnia wersja oceny. Ocena biegu wycofanego z dziennika nie liczy się, tak jak skasowany trening w starej aplikacji.
++    const klucz=JSON.stringify.bind(JSON),dziennik=p.wykonaj(s,'porownaj',{}).historia.map(a=>{const w=a.wersje.at(-1);return {id:klucz([a.dostawca,a.id]),aktywny:w.aktywny,plan:a.dostawca==='fit'?klucz([w.trener,w.plan]):null}})
++    const wycofane=new Set(dziennik.filter(a=>!a.aktywny).map(a=>a.id))
++    const slowa=(wez('odczucia_treningu',`SELECT dostawca,wpis,feel,comment<>'' AS tekst FROM odczucia_treningu o WHERE org=? AND konto=?
++      AND wersja=(SELECT MAX(wersja) FROM odczucia_treningu n WHERE (n.org,n.konto,n.dostawca,n.wpis)=(o.org,o.konto,o.dostawca,o.wpis))`)?.all(...kto)??[])
++      .filter(o=>!wycofane.has(klucz([o.dostawca,o.wpis])))
++    // Bieg z pliku FIT przypisany do planu ma ocenę przy odcinkach, a nie w odczucia_treningu. Po zmianie trenera może mieć obie: liczy się raz.
++    const ocenione=new Set(slowa.map(o=>klucz([o.dostawca,o.wpis]))),pominPlan=k=>{const l=dziennik.filter(a=>a.plan===k);return l.length>0&&(l.every(a=>!a.aktywny)||l.some(a=>ocenione.has(a.id)))}
++    const przyPlanie=(wez('oceny_biegu',`SELECT trener,plan,feel,comment<>'' AS tekst FROM oceny_biegu o WHERE org=? AND konto=?
++      AND wersja=(SELECT MAX(wersja) FROM oceny_biegu n WHERE (n.org,n.konto,n.trener,n.plan)=(o.org,o.konto,o.trener,o.plan))
++      AND NOT EXISTS(SELECT 1 FROM plan_biegow b WHERE (b.org,b.konto,b.trener,b.wersja)=(o.org,o.konto,o.trener,o.plan) AND b.decyzja='odwołano')`)?.all(...kto)??[]).filter(o=>!pominPlan(klucz([o.trener,o.plan])))
++    const oceny=[...slowa,...przyPlanie]
++    const doOsob=new Map(),dolicz=l=>{for(const w of l??[])doOsob.set(w.kto,(doOsob.get(w.kto)??0)+w.n)}
++    dolicz(wez('wiadomosci_zawodnikow',"SELECT adresat AS kto,count(*) AS n FROM wiadomosci_zawodnikow WHERE org=? AND autor=? AND stan='jest' GROUP BY adresat")?.all(...kto))
++    dolicz(wez('dawne',"SELECT inny AS kto,count(*) AS n "+DAWNE+"konto=? AND rodzaj='rozmowa' AND json_extract(dane,'$.od')='ja' AND inny IS NOT NULL GROUP BY inny")?.all(...kto))
++    return {
++      zle:oceny.filter(o=>o.feel==='bad').length,
++      dobre:oceny.filter(o=>['good','great'].includes(o.feel)).length,
++      komentarzeTreningu:oceny.filter(o=>o.tekst).length+
++        ile('dawne',"SELECT count(*) AS n "+DAWNE+"rodzaj='komentarz' AND (konto=? AND json_extract(dane,'$.od')='ja' OR inny=?)",k.org,k.konto,k.konto),
++      // Cała rozmowa z trenerem, w obie strony, dokładnie jak liczy dzisiejsza reguła.
++      wiadomosci:ile('zdarzenia',"SELECT count(*) AS n FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='wiadomosc'",...kto)+
++        ile('dawne',"SELECT count(*) AS n "+DAWNE+"konto=? AND rodzaj='wiadomosc'",...kto),
++      doJednejOsoby:Math.max(0,...doOsob.values()),
++      // Zapis przeniesiony z BiegaMy.run stoi też w startach zawodnika, więc nie dodajemy obu liczb.
++      signups:Math.max(ile('starty_zawodnika',"SELECT count(*) AS n FROM starty_zawodnika WHERE org=? AND konto=? AND stan IN ('zapisany','ukończony','DNF','DNS')",...kto),
++        ile('dawne',"SELECT count(*) AS n "+DAWNE+"konto=? AND rodzaj='zapis'",...kto)),
++    }
++  }
++}
+diff --git a/one/odznaki-fakty.test.mjs b/one/odznaki-fakty.test.mjs
+new file mode 100644
+index 00000000..8b9add5d
+--- /dev/null
++++ b/one/odznaki-fakty.test.mjs
+@@ -0,0 +1,69 @@
++process.env.TZ='Europe/Warsaw'
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {DatabaseSync} from 'node:sqlite'
++import {swiat,utc,znajomosc} from './convergence/swiat-fit.mjs'
++import {faktyOdznak} from './heritage/fakty-odznak.mjs'
++import {zatwierdzenie} from './convergence/fit-probny.mjs'
++// Dostawa EARNED IS EARNED na prawdziwym serwerze One: Genesis, klub i Heritage przez HTTP. Wszystkie konta i treści zmyślone.
++const DZIEWIEC=['pierwszy_koment','kiepski_dzien','7_usmiechow','wieczny_optymista','pierwszy_start','stary_druh','pliszka','coach_whisperer','spam_friend'],klucz=n=>n.toString(16).padStart(32,'0')
++const baza=(p,f)=>{const db=new DatabaseSync(p,{timeout:5000});try{return f(db)}finally{db.close()}}
++const wazne=w=>w.historia.filter(b=>b.stan==='ważna').map(b=>b.id)
++const swiatO=t=>swiat(t,{teraz:utc('2026-12-23T17:00:00Z'),srodowisko:{beta:'Zamknięta Beta'}})
++async function biegi(x,s,lista){let {wersja}=await x.dziennik(s);for(const [start,metry=5000,czas=1800] of lista){await x.s.ok('zapiszReczny',{utc:utc(start),metry,czas,wersja,potwierdzam:true},s);wersja=(await x.dziennik(s)).wersja}}
++
++test('dziewięć odznak: próg i tuż pod progiem, przez HTTP; w fakcie są tylko liczby',async t=>{
++  const x=await swiatO(t),{ok}=x.s,ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
++  await biegi(x,ania,Array.from({length:12},(_,i)=>['2026-12-'+String(i+8).padStart(2,'0')+'T10:00:00Z']))
++  await biegi(x,ela,[['2026-12-20T10:00:00Z']])
++  let w=wazne(await x.sport(ania));assert.deepEqual(w.filter(id=>DZIEWIEC.includes(id)),[])
++  await znajomosc(x,ania,ela)
++  assert.ok(!wazne(await x.sport(ania)).includes('pliszka'),'zaproszenie wysłała Ania');assert.ok(wazne(await x.sport(ela)).includes('pliszka'))
++  const wpisy=[...(await ok('treningi',{},ania)).wpisy,...(await ok('treningi',{od:10},ania)).wpisy],ocen=(w,feel,comment='')=>ok('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel,comment,wersja:0,dlaTrenera:false},ania)
++  for(const w of wpisy.slice(0,6))await ocen(w,'good')
++  assert.ok(!wazne(await x.sport(ania)).includes('7_usmiechow'))
++  await ocen(wpisy[6],'great');w=wazne(await x.sport(ania));assert.ok(w.includes('7_usmiechow')&&!w.includes('wieczny_optymista')&&!w.includes('pierwszy_koment')&&!w.includes('kiepski_dzien'))
++  for(const w of wpisy.slice(7,10))await ocen(w,'good','Zmyślony wpis pod treningiem')
++  await ocen(wpisy[10],'bad');w=wazne(await x.sport(ania));for(const id of ['wieczny_optymista','pierwszy_koment','kiepski_dzien'])assert.ok(w.includes(id),id)
++  const start={id:klucz(1),wersja:0,nazwa:'Bieg Wiosny',dzien:'2027-03-21',metry:10000,cel:null}
++  await ok('zapiszStart',start,ania);assert.ok(!wazne(await x.sport(ania)).includes('pierwszy_start'),'sam plan to nie zapis')
++  baza(x.s.pliki.klub,db=>db.prepare("UPDATE starty_zawodnika SET stan='zapisany'").run());assert.ok(wazne(await x.sport(ania)).includes('pierwszy_start'))
++  // Reguła liczy całą rozmowę z trenerem, w obie strony.
++  for(let i=0;i<25;i++)await ok('wiadomosc',{klucz:klucz(100+i),tekst:'Pytanie '+i},ania)
++  const piotr=await x.wejdz('piotr','trener');for(let i=0;i<24;i++)await ok('wiadomosc',{cel:'ania',klucz:klucz(200+i),tekst:'Odpowiedź '+i},piotr)
++  assert.ok(!wazne(await x.sport(ania)).includes('coach_whisperer'));await ok('wiadomosc',{klucz:klucz(300),tekst:'Pięćdziesiąta'},ania);assert.ok(wazne(await x.sport(ania)).includes('coach_whisperer'))
++  for(let i=0;i<99;i++)await ok('napisz',{do:'ela',klucz:klucz(400+i),tekst:'Cześć '+i},ania)
++  assert.ok(!wazne(await x.sport(ania)).includes('spam_friend'));await ok('napisz',{do:'ela',klucz:klucz(499),tekst:'Setna'},ania)
++  const s=await x.sport(ania);assert.ok(wazne(s).includes('spam_friend'));assert.doesNotMatch(JSON.stringify(s),/Zmyślony wpis|Setna|Odpowiedź|"feel"/)
++  assert.ok(!wazne(await x.sport(ela)).includes('spam_friend'),'liczą się wiadomości wysłane')
++  assert.ok(!wazne(s).includes('stary_druh'));x.czas(utc('2027-12-24T17:00:00Z'));const potem=await x.sport(await x.wejdz('ania'));assert.ok(wazne(potem).includes('stary_druh'))
++  assert.deepEqual(DZIEWIEC.filter(id=>!wazne(potem).includes(id)),['pliszka'])
++})
++test('ocena biegu wycofanego z dziennika nie liczy się, a zdobyta odznaka zostaje',async t=>{
++  const x=await swiatO(t),{ok}=x.s,ania=await x.wejdz('ania')
++  await biegi(x,ania,[['2026-12-21T10:00:00Z'],['2026-12-22T10:00:00Z']])
++  const [a]=(await ok('treningi',{},ania)).wpisy;await ok('ocenaTreningu',{dostawca:a.dostawca,id:a.id,feel:'bad',comment:'',wersja:0,dlaTrenera:false},ania)
++  assert.ok(wazne(await x.sport(ania)).includes('kiepski_dzien'))
++  await ok('koryguj',{wersja:(await x.dziennik(ania)).wersja,id:a.id,dostawca:a.dostawca,operacja:'wycofaj'},ania)
++  const s=await x.sport(ania);assert.ok(wazne(s).includes('kiepski_dzien'));assert.ok(!s.spelnione.includes('kiepski_dzien'))
++})
++test('bieg z planu FIT: ocena przy odcinkach liczy się raz, także po drugiej ocenie i po wycofaniu',async t=>{
++  const x=await swiatO(t),{ok}=x.s,ania=await x.wejdz('ania'),w=await x.bieg('ania',ania,utc('2026-12-22T07:00:00Z'))
++  await x.s.her(ania,zatwierdzenie(w,'k1'));await ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'bad',comment:'Zmyślony wpis',dlaTrenera:false},ania)
++  const s=await x.sport(ania);assert.ok(wazne(s).includes('kiepski_dzien')&&wazne(s).includes('pierwszy_koment'));assert.doesNotMatch(JSON.stringify(s),/Zmyślony wpis/)
++  const {historia}=await x.dziennik(ania),licz=h=>baza(x.s.pliki.klub,db=>faktyOdznak(db)({kontekst:()=>({org:'bm',konto:'ania',rola:'zawodnik'}),wykonaj:()=>({historia:h})},'s'))
++  assert.equal(licz(historia).zle,1);assert.equal(licz(historia.map(a=>({...a,wersje:[{...a.wersje.at(-1),aktywny:false}]}))).zle,0)
++  baza(x.s.pliki.klub,db=>db.prepare("INSERT INTO odczucia_treningu VALUES('bm','ania','fit',?,1,'bad','',NULL,1)").run(w.id));assert.equal(licz(historia).zle,1,'nowy trener, ten sam bieg')
++})
++test('historia z BiegaMy.run dolicza się bez podwajania, a brak tabel nie zatrzymuje oceny',()=>{
++  const db=new DatabaseSync(':memory:'),p={kontekst:()=>({org:'bm',konto:'ania',rola:'zawodnik'}),wykonaj:()=>({historia:[]})},f=faktyOdznak(db)
++  assert.deepEqual(f(p,'s'),{zle:0,dobre:0,komentarzeTreningu:0,wiadomosci:0,doJednejOsoby:0,signups:0})
++  db.exec('CREATE TABLE dawne(org TEXT,konto TEXT,rodzaj TEXT,id TEXT,dzien TEXT,inny TEXT,stan TEXT,odcisk TEXT,dane TEXT)')
++  const w=db.prepare('INSERT INTO dawne VALUES(?,?,?,?,?,?,?,?,?)');let n=0
++  const d=(rodzaj,o={},ile=1)=>{for(let i=0;i<ile;i++)w.run(o.org??'bm',o.konto??'ania',rodzaj,'d'+n++,'2025-05-05',o.inny??null,o.stan??'jest','x',JSON.stringify(o.dane??{}))}
++  d('wiadomosc',{},50);d('wiadomosc',{stan:'skasowany'},3);d('wiadomosc',{konto:'ela'},9);d('wiadomosc',{org:'inna'},9)
++  d('rozmowa',{inny:'ela',dane:{od:'ja'}},60);d('rozmowa',{inny:'ola',dane:{od:'ja'}},40);d('rozmowa',{inny:'ela',dane:{od:'inny'}},70)
++  d('komentarz',{dane:{od:'ja'}});d('komentarz',{dane:{od:'trener'}});d('zapis',{},2)
++  assert.deepEqual(f(p,'s'),{zle:0,dobre:0,komentarzeTreningu:1,wiadomosci:50,doJednejOsoby:60,signups:2})
++  assert.throws(()=>f({...p,kontekst:()=>({org:'bm',konto:'piotr',rola:'trener'})},'s'),e=>e.kod===403)
++})

@@ -29,6 +29,8 @@ Jeden wysiłek, wiele pomiarów; zapis oddzielony od dopuszczenia do rekordów i
 
 Audyt 144 odznak starego BiegaMy: `ODZNAKI-AUDYT.md`, dane `audyt-odznak.json`.
 
+Odznaki według daty aktywności i dostawa dla dziewięciu odznak: `SPORTS-BRAIN-6.md`, łatki i instrukcja `dostawa-odznaki/`, silnik `odznaki-okresy.mjs`, wyłączone propozycje `odznaki-z-biegow.mjs`, tabela 26 odznak `ODZNAKI-OKRESOWE.md`, kontrakt `kontrakt-odznaki.json`.
+
 ## Sports Brain IV
 
 | Plik | Co robi |

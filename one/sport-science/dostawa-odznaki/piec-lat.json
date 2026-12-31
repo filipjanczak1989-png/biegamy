@@ -1,0 +1,77 @@
+{
+ "osob": 500,
+ "ziarno": 2026,
+ "lat": 5,
+ "pomiarow": 722433,
+ "wysilkow": 464148,
+ "pytanDoOryginalu": 440865,
+ "roznicWobecOryginalu": 0,
+ "bledy": {},
+ "dzisZdobyte": 9743,
+ "wedlugDaty": 11082,
+ "stracone": 1335,
+ "osobZeStrata": 345,
+ "straconePoOdznakach": {
+  "80km_tydzien": 183,
+  "25_treningow": 85,
+  "ultra_m": 52,
+  "20_treningow": 56,
+  "60km_tydzien": 161,
+  "200km_miesiaca": 61,
+  "weekend_runner": 140,
+  "granice": 86,
+  "5_dni_ruchu": 97,
+  "15_treningow": 43,
+  "300km_miesiaca": 19,
+  "szybki_tydzien": 23,
+  "interwalowy_tydz": 77,
+  "40km_tydzien": 34,
+  "maraton_tygodnia": 43,
+  "mieszany_ogien": 103,
+  "3_dni_pod_rzad": 12,
+  "bez_skipa": 28,
+  "forma_rosnie": 18,
+  "100km_miesiaca": 10,
+  "tydzien_mocy": 3,
+  "rakieta": 1
+ },
+ "straconePoNawyku": {
+  "raz w tygodniu": {
+   "osob": 169,
+   "naOsobe": 2.1
+  },
+  "po każdym treningu": {
+   "osob": 170,
+   "naOsobe": 0.2
+  },
+  "raz na kwartał": {
+   "osob": 52,
+   "naOsobe": 8.2
+  },
+  "raz w miesiącu": {
+   "osob": 109,
+   "naOsobe": 4.7
+  }
+ },
+ "dzisPonadWynik": 2,
+ "spoznionePonadTydzien": 4929,
+ "najwiecejNaRaz": 14,
+ "osobPoMigracji": 154,
+ "zostajePoKorekcie": 6,
+ "powtorzonychPlikow": 23820,
+ "naPrzelomieRoku": 1510,
+ "ponadPrawde": {
+  "jedenWysilek": 32,
+  "kazdyPomiarOsobno": 1242
+ },
+ "brakWobecPrawdy": 23,
+ "propozycje": {
+  "maratonczyk/A": 457,
+  "maratonczyk/B": 450,
+  "poranek_5/A": 500,
+  "poranek_5/B": 500,
+  "noc_marathon/A": 466,
+  "ultra_mindset/A": 21,
+  "ultra_mindset/B": 21
+ }
+}

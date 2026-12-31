@@ -1,0 +1,197 @@
+{
+ "kontrakt": "biegamy-odznaki-okresowe-v1",
+ "stan": "do decyzji Dyrektora i odbioru Klaudiusza I; nic nie jest włączone w produkcie",
+ "podstawa": "codex/claudius-stabilizacja-133 @ 39789098",
+ "dostawa": [
+  {
+   "latka": "01-dziewiec-odznak.patch",
+   "zakres": "fakty dla dziewięciu odznak, warunki bez zmian",
+   "decyzja": "rekomendowana przez Dyrektora 31.12.2026",
+   "odznaki": {
+    "pierwszy_koment": "pierwszy własny komentarz pod treningiem",
+    "kiepski_dzien": "jedna ocena „ciężko”",
+    "7_usmiechow": "siedem ocen „dobrze” lub „świetnie”",
+    "wieczny_optymista": "dziesięć ocen „dobrze” lub „świetnie”",
+    "pierwszy_start": "pierwszy zapis na zawody",
+    "pliszka": "przyjęte zaproszenie do znajomych",
+    "stary_druh": "znajomość dłuższa niż rok",
+    "coach_whisperer": "50 wiadomości w rozmowie z trenerem, w obie strony",
+    "spam_friend": "100 wiadomości do jednej osoby"
+   }
+  },
+  {
+   "latka": "02-odznaki-okresowe.patch",
+   "zakres": "26 odznak tygodniowych i miesięcznych według daty aktywności",
+   "decyzja": "czeka na Dyrektora",
+   "wymaga": "01"
+  }
+ ],
+ "pominiete": [
+  "odznaka urodzinowa",
+  "kliknięcia w logo"
+ ],
+ "okresy": {
+  "tydzien": [
+   "tydzien_mocy",
+   "5_dni_ruchu",
+   "forma_rosnie",
+   "weekend_runner",
+   "szybki_tydzien",
+   "interwalowy_tydz",
+   "mieszany_ogien",
+   "20km_tydzien",
+   "40km_tydzien",
+   "60km_tydzien",
+   "80km_tydzien",
+   "3_dni_pod_rzad",
+   "bez_skipa",
+   "maraton_tygodnia",
+   "polmaraton_tydz",
+   "rakieta"
+  ],
+  "miesiac": [
+   "maraton_m",
+   "50km_miesiaca",
+   "100km_miesiaca",
+   "ultra_m",
+   "granice",
+   "200km_miesiaca",
+   "300km_miesiaca",
+   "15_treningow",
+   "20_treningow",
+   "25_treningow"
+  ],
+  "strefa": "Europe/Warsaw",
+  "tydzienOd": "poniedziałek"
+ },
+ "gwarancje": [
+  "warunek sprawdzany po każdej aktywności, w kolejności dat aktywności",
+  "data odznaki to dzień aktywności, która spełniła warunek",
+  "kolejność importu, telefon i chwila otwarcia aplikacji nie zmieniają wyniku",
+  "odznaka raz zdobyta nie znika i nie zmienia daty",
+  "powtórzony import nie daje drugiej odznaki",
+  "jeden wysiłek liczy się raz, nawet z trzech urządzeń"
+ ],
+ "propozycjeWylaczone": {
+  "wlaczone": [],
+  "warianty": {
+   "maratonczyk": {
+    "A": {
+     "opis": "bieg od 42 km, jak mówi opis w katalogu",
+     "zalecany": true
+    },
+    "B": {
+     "opis": "bieg od 42,195 km",
+     "zalecany": false
+    }
+   },
+   "poranek_5": {
+    "A": {
+     "opis": "5 biegów zaczętych między 4:00 a 6:59",
+     "zalecany": true
+    },
+    "B": {
+     "opis": "5 biegów zaczętych między 0:00 a 6:59",
+     "zalecany": false
+    }
+   },
+   "noc_marathon": {
+    "A": {
+     "opis": "10 biegów zaczętych między 22:00 a 1:59, jak „nocny_wojownik”",
+     "zalecany": true
+    },
+    "B": {
+     "opis": "10 biegów zaczętych między 22:00 a 23:59",
+     "zalecany": false
+    }
+   },
+   "ultra_mindset": {
+    "A": {
+     "opis": "bieg trwający od 6 godzin, z postojami",
+     "zalecany": true
+    },
+    "B": {
+     "opis": "bieg od 6 godzin albo od 50 km",
+     "zalecany": false
+    }
+   }
+  }
+ },
+ "symulacja": {
+  "osob": 500,
+  "ziarno": 2026,
+  "lat": 5,
+  "pomiarow": 722433,
+  "wysilkow": 464148,
+  "pytanDoOryginalu": 440865,
+  "roznicWobecOryginalu": 0,
+  "bledy": {},
+  "dzisZdobyte": 9743,
+  "wedlugDaty": 11082,
+  "stracone": 1335,
+  "osobZeStrata": 345,
+  "straconePoOdznakach": {
+   "80km_tydzien": 183,
+   "25_treningow": 85,
+   "ultra_m": 52,
+   "20_treningow": 56,
+   "60km_tydzien": 161,
+   "200km_miesiaca": 61,
+   "weekend_runner": 140,
+   "granice": 86,
+   "5_dni_ruchu": 97,
+   "15_treningow": 43,
+   "300km_miesiaca": 19,
+   "szybki_tydzien": 23,
+   "interwalowy_tydz": 77,
+   "40km_tydzien": 34,
+   "maraton_tygodnia": 43,
+   "mieszany_ogien": 103,
+   "3_dni_pod_rzad": 12,
+   "bez_skipa": 28,
+   "forma_rosnie": 18,
+   "100km_miesiaca": 10,
+   "tydzien_mocy": 3,
+   "rakieta": 1
+  },
+  "straconePoNawyku": {
+   "raz w tygodniu": {
+    "osob": 169,
+    "naOsobe": 2.1
+   },
+   "po każdym treningu": {
+    "osob": 170,
+    "naOsobe": 0.2
+   },
+   "raz na kwartał": {
+    "osob": 52,
+    "naOsobe": 8.2
+   },
+   "raz w miesiącu": {
+    "osob": 109,
+    "naOsobe": 4.7
+   }
+  },
+  "dzisPonadWynik": 2,
+  "spoznionePonadTydzien": 4929,
+  "najwiecejNaRaz": 14,
+  "osobPoMigracji": 154,
+  "zostajePoKorekcie": 6,
+  "powtorzonychPlikow": 23820,
+  "naPrzelomieRoku": 1510,
+  "ponadPrawde": {
+   "jedenWysilek": 32,
+   "kazdyPomiarOsobno": 1242
+  },
+  "brakWobecPrawdy": 23,
+  "propozycje": {
+   "maratonczyk/A": 457,
+   "maratonczyk/B": 450,
+   "poranek_5/A": 500,
+   "poranek_5/B": 500,
+   "noc_marathon/A": 466,
+   "ultra_mindset/A": 21,
+   "ultra_mindset/B": 21
+  }
+ }
+}

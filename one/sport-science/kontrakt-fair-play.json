@@ -91,7 +91,7 @@
   },
   {
    "plik": "one/los-medalu.mjs, one/heritage/most.mjs (uzgodnij), one/heritage/ciaglosc.mjs",
-   "dzis": "po korekcie treningu odznaka dostaje stan „unieważniona”",
+   "dzis": "w 1.4.6 po korekcie treningu odznaka dostaje stan „unieważniona”; na gałęzi 1.4.7 (39789098) Klaudiusz I już to zmienił",
    "maByc": "zdobyta odznaka zostaje ważna mimo korekty (decyzja Dyrektora z 31.12.2026); historia ocen i osobne rozstrzygnięcie organizatora o oszustwie bez zmian; testy oczekujące unieważnienia po korekcie zmienia integrator z powołaniem na tę decyzję"
   },
   {
