@@ -1,0 +1,86 @@
+OBS {"id":"phantom","hit":1,"before":{"count":2,"error":false,"rows":[],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[],"other":true,"requests":["POST"]}}
+✖ phantom (850.479165ms)
+OBS {"id":"partial","hit":1,"before":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"]],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"]],"other":true,"requests":["POST"]}}
+✖ partial (401.651604ms)
+OBS {"id":"lost","hit":0,"before":{"count":0,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST"]}}
+✔ lost (410.095907ms)
+OBS {"id":"edit","hit":0,"before":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 6km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 6km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST"]}}
+✖ edit (419.585874ms)
+OBS {"id":"conflict","hit":1,"before":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST"]}}
+✖ conflict (415.872712ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2715.82008
+
+✖ failing tests:
+
+test at outbound.mjs:44:101
+✖ phantom (850.479165ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(before.count<=before.rows.length)
+  
+      at TestContext.<anonymous> (file:///tmp/tmp06kn3s1w/laboratorium/mobile-reliability/v/outbound.mjs:96:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at outbound.mjs:44:101
+✖ partial (401.651604ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(before.count<=before.rows.length)
+  
+      at TestContext.<anonymous> (file:///tmp/tmp06kn3s1w/laboratorium/mobile-reliability/v/outbound.mjs:96:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at outbound.mjs:44:101
+✖ edit (419.585874ms)
+  AssertionError [ERR_ASSERTION]: remote conflict not surfaced
+      at TestContext.<anonymous> (file:///tmp/tmp06kn3s1w/laboratorium/mobile-reliability/v/outbound.mjs:94:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at outbound.mjs:44:101
+✖ conflict (415.872712ms)
+  AssertionError [ERR_ASSERTION]: remote conflict not surfaced
+      at TestContext.<anonymous> (file:///tmp/tmp06kn3s1w/laboratorium/mobile-reliability/v/outbound.mjs:94:39)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

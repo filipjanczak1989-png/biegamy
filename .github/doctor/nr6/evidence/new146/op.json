@@ -1,0 +1,15 @@
+{
+  "user": "op",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "h": [
+    "ORGANIZACJE",
+    "Dziennik operatora"
+  ],
+  "buttons": [
+    "Zmień konto",
+    "Pulpit",
+    "Studio OS · pakiety funkcji",
+    "Zastosuj"
+  ],
+  "paths": {}
+}

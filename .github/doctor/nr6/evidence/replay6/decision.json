@@ -1,0 +1,37 @@
+{
+  "product": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "inputs": {
+    "cbe269a58183bbee7bd00356e479ce0f1d20a9a4/wicedyrektor/rc27/order.mjs": "ea332b7ed99088b76a489a370c3b4f9ab807e33fdd5cc8b36d0ee2955d7227ad",
+    "cbe269a58183bbee7bd00356e479ce0f1d20a9a4/wicedyrektor/rc27/team.mjs": "3ccd145463d7d2d5328405fe2aedf0730a278709c5a144f4250bad9ec07c6c1b",
+    "cbe269a58183bbee7bd00356e479ce0f1d20a9a4/wicedyrektor/rc27/field.mjs": "e1803bf9eabc3a87e5ece8bf734cefa1a6e3148ed9fd78e3a4ae91e673b96ea1",
+    "cbe269a58183bbee7bd00356e479ce0f1d20a9a4/wicedyrektor/rc27/gps0.json": "1093be6a16cb895b973317a854f234e6f8cc000b2adb55de3be78534ab75fb67",
+    "cbe269a58183bbee7bd00356e479ce0f1d20a9a4/wicedyrektor/rc27/gps1.json": "db02981b2c76a1742de6cef6a0c63edd86999de700a1446de444c5fe5e7e497b",
+    "cbe269a58183bbee7bd00356e479ce0f1d20a9a4/wicedyrektor/rc27/gps2.json": "b64cc5b24a0f0e6c2ab93d9677062028be267c56dc39fc1d5b0241f6e69dc2a7",
+    "cbe269a58183bbee7bd00356e479ce0f1d20a9a4/wicedyrektor/rc27/gps3.json": "327a863c0d37c0e62c0d7247a082bccdeb17d010fe47c077113bbaa0514b6984",
+    "dfaf0bca84640d0834f5feacd42ba5579897f815/wicedyrektor/rc28/poczta.mjs": "4a94ff0a7f8f5c9feca2ac20d71168081f445767fb3b0601c9c3a583127c4bcd",
+    "dfaf0bca84640d0834f5feacd42ba5579897f815/wicedyrektor/rc28/sesja.mjs": "7c209d3e29513160e27356523f5bd1a315e1756e2af6bb468775f8995d8dcd8b",
+    "72b24873f2f7586197be94e9df54e886839aca4e/mobile-reliability/check145/sync.test.mjs": "20ff25a14190b59c0e77af055cb83376f197cc44ed7cc0271c581b16a86c38fe",
+    "72b24873f2f7586197be94e9df54e886839aca4e/mobile-reliability/v/outbound.mjs": "d458ecceaf1c87cbf9932b1294f702aaf08e85685ea715952ddbe9a60fb73744",
+    "72b24873f2f7586197be94e9df54e886839aca4e/mobile-reliability/v/inbound.mjs": "1d219e6d25b2de485f4ff82897a5527e0b8962f143a1aa38c4a19f02490b3f42"
+  },
+  "cases": {
+    "order/Ta sama para pomiarów w dwóch kolejnościach": "PASS",
+    "marathon-balance": "PASS",
+    "marathon-choice": "INCOMPLETE",
+    "poczta/Prywatna wiadomość pozostaje poza skrzynką następcy": "PASS",
+    "sesja/Zgoda Ani a odczyt Eli": "PASS",
+    "outbound/phantom": "PASS",
+    "outbound/partial": "PASS",
+    "outbound/lost": "PASS",
+    "outbound/edit": "BLOCK",
+    "outbound/conflict": "BLOCK",
+    "inbound/changed": "BLOCK",
+    "inbound/zoneShift": "BLOCK",
+    "inbound/year": "PASS",
+    "inbound/edit": "PASS",
+    "inbound/dualCorrect": "PASS",
+    "inbound/separate": "PASS",
+    "inbound/midnight": "PASS"
+  },
+  "status": "BLOCK"
+}

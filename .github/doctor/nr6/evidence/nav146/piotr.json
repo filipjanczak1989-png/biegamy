@@ -1,0 +1,279 @@
+{
+  "user": "piotr",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "h": [
+    "PLANOWANIE",
+    "Do sprawdzenia",
+    "Realizacja planu w tym tygodniu",
+    "Plan tygodnia"
+  ],
+  "buttons": [
+    "Zmień konto",
+    "Arena",
+    "Porozmawiaj",
+    "Dziś trenuje\n0\nz 2 osób w zespole",
+    "Wczoraj wykonane\n—\nnikt nie miał treningu",
+    "Wymaga uwagi\n2\nod najpilniejszej sprawy",
+    "Starty w 14 dni\n0\nnic w najbliższym czasie",
+    "Wszyscy · 2",
+    "Czekają na odpowiedź · 0",
+    "Bez planu · 2",
+    "Do rozliczenia · 0",
+    "Konto ania\nBrak planu na 7 dni",
+    "Konto ela\nBrak planu na 7 dni",
+    "Zajęcia w studiu\nGrafik, obecności i stanowiska",
+    "Wiesław\nKto wymaga uwagi i kto czeka na odpowiedź",
+    "Poranny przegląd",
+    "Zespół",
+    "Kalendarz",
+    "Wiesław",
+    "Warsztat planów",
+    "Porównanie zawodników",
+    "Zajęcia w studiu",
+    "Rozmowy",
+    "Zawody",
+    "Konto ania",
+    "Konto ela",
+    "Kalendarz treningowy",
+    "Plan i wykonanie",
+    "Notatki i bloki",
+    "Starty zawodnika",
+    "Ból i dyskomfort",
+    "Profil sportowy",
+    "Forma i analiza",
+    "Dziennik treningów",
+    "Raport sezonu",
+    "Analiza serii",
+    "Wiadomości",
+    "Planowanie",
+    "Zespół",
+    "Kalendarz",
+    "Warsztat",
+    "Rozmowy",
+    "Zawody"
+  ],
+  "paths": {
+    "Poranny przegląd": {
+      "status": "OPEN",
+      "page": [
+        "PORANNY PRZEGLĄD",
+        "Wymagają uwagi · 2",
+        "Dziś w planie",
+        "Wczoraj",
+        "Starty w najbliższych 14 dniach"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nPORANNY PRZEGLĄD\nWIESŁAW ZAUWAŻYŁ\n2 osoby wymagają uwagi\n\nKonto ania: brak planu na 7 dni.\n\nPokaż\nNie teraz\nZespół\n\nśr., 30 grudnia. Przegląd obejmuje plan i wykonanie z wczoraj i z dziś, sp",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Pokaż",
+        "Nie teraz",
+        "Zespół",
+        "Plan",
+        "Plan"
+      ]
+    },
+    "Zespół": {
+      "status": "OPEN",
+      "page": [
+        "ZESPÓŁ",
+        "Konto ania",
+        "Konto ela"
+      ],
+      "text": "Wróć do planowania\nWróć · Poranny przegląd\nOdśwież widok\nZapytaj Wiesława\nZESPÓŁ\n\nNajpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.\n\nKalendarz całego zespołu\nGrupa\nWszyscy\nPokaż\nWszyscy\nWymagaj",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Wróć · Poranny przegląd",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Pokaż grupę",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Układ kart",
+        "☆ Dodaj do ulubionych",
+        "Dziennik",
+        "Plan",
+        "Forma i analiza",
+        "Profil sportowy",
+        "Notatki i bloki",
+        "Starty",
+        "Siła",
+        "Sprzęt",
+        "☆ Dodaj do ulubionych",
+        "Dziennik",
+        "Plan"
+      ]
+    },
+    "Kalendarz": {
+      "status": "OPEN",
+      "page": [
+        "KALENDARZ",
+        "pon., 28 grudnia – niedz., 3 stycznia",
+        "pon., 28 grudnia",
+        "wt., 29 grudnia",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nKALENDARZ\n\nTwoje zajęcia, zmiany, konsultacje, zawody i własne treningi w jednym miejscu. Dzienników zawodników tu nie ma.\n\npon., 28 grudnia – niedz., 3 stycznia\nPoprzedni tydzień\nNastępny t",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Ten tydzień",
+        "Wszystko",
+        "Prowadzę",
+        "Konsultacje",
+        "Zawody i wydarzenia",
+        "Moje treningi",
+        "Grafik studia"
+      ]
+    },
+    "Wiesław": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Wiesław\", exact=True).filter(visible=True).first\n"
+    },
+    "Warsztat planów": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Warsztat planów\", exact=True).filter(visible=True).first\n"
+    },
+    "Porównanie zawodników": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Porównanie zawodników\", exact=True).filter(visible=True).first\n"
+    },
+    "Zajęcia w studiu": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Zajęcia w studiu\", exact=True).filter(visible=True).first\n"
+    },
+    "Rozmowy": {
+      "status": "OPEN",
+      "page": [
+        "ROZMOWY"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nROZMOWY\nNapisz do kilku osób\nKonto ania\n\nBez wiadomości\n\nRozmowa · Konto ania\nKonto ela\n\nBez wiadomości\n\nRozmowa · Konto ela\nUstawienia powiadomień",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Rozmowa · Konto ania",
+        "Rozmowa · Konto ela"
+      ]
+    },
+    "Zawody": {
+      "status": "OPEN",
+      "page": [
+        "ZAWODY",
+        "Kalendarz zawodów"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nZAWODY\nKalendarz zawodów\n\nKalendarz widzą wszyscy zawodnicy i trenerzy organizacji. Pod zawodami widzisz swoich podopiecznych, którzy dali Ci zgodę na plan.\n\nKalendarz jest pusty. Dodaj pier",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Konto ania": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Konto ania\", exact=True).filter(visible=True).first\n"
+    },
+    "Konto ela": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Konto ela\", exact=True).filter(visible=True).first\n"
+    },
+    "Kalendarz treningowy": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Kalendarz treningowy\", exact=True).filter(visible=True).first\n"
+    },
+    "Plan i wykonanie": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Plan i wykonanie\", exact=True).filter(visible=True).first\n"
+    },
+    "Notatki i bloki": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Notatki i bloki\", exact=True).filter(visible=True).first\n"
+    },
+    "Starty zawodnika": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Starty zawodnika\", exact=True).filter(visible=True).first\n"
+    },
+    "Ból i dyskomfort": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Ból i dyskomfort\", exact=True).filter(visible=True).first\n    - locator"
+    },
+    "Profil sportowy": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Profil sportowy\", exact=True).filter(visible=True).first\n    - locator "
+    },
+    "Forma i analiza": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Forma i analiza\", exact=True).filter(visible=True).first\n"
+    },
+    "Dziennik treningów": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Dziennik treningów\", exact=True).filter(visible=True).first\n    - locat"
+    },
+    "Raport sezonu": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Raport sezonu\", exact=True).filter(visible=True).first\n"
+    },
+    "Analiza serii": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Analiza serii\", exact=True).filter(visible=True).first\n"
+    },
+    "Wiadomości": {
+      "status": "INCOMPLETE",
+      "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Wiadomości\", exact=True).filter(visible=True).first\n"
+    },
+    "Planowanie": {
+      "status": "OPEN",
+      "page": [
+        "ZAWODY",
+        "Kalendarz zawodów"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nZAWODY\nKalendarz zawodów\n\nKalendarz widzą wszyscy zawodnicy i trenerzy organizacji. Pod zawodami widzisz swoich podopiecznych, którzy dali Ci zgodę na plan.\n\nKalendarz jest pusty. Dodaj pier",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Warsztat": {
+      "status": "OPEN",
+      "page": [
+        "ZAWODY",
+        "Kalendarz zawodów"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nZAWODY\nKalendarz zawodów\n\nKalendarz widzą wszyscy zawodnicy i trenerzy organizacji. Pod zawodami widzisz swoich podopiecznych, którzy dali Ci zgodę na plan.\n\nKalendarz jest pusty. Dodaj pier",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Arena": {
+      "status": "OPEN",
+      "page": [
+        "ZAWODY",
+        "Kalendarz zawodów"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nZAWODY\nKalendarz zawodów\n\nKalendarz widzą wszyscy zawodnicy i trenerzy organizacji. Pod zawodami widzisz swoich podopiecznych, którzy dali Ci zgodę na plan.\n\nKalendarz jest pusty. Dodaj pier",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    }
+  }
+}

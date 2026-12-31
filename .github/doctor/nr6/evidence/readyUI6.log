@@ -1,0 +1,16 @@
+run-revoke PASS 
+message-revoke BLOCK 
+pain-revoke BLOCK 
+plan-revoke BLOCK 
+run-expire PASS 
+message-expire BLOCK 
+pain-expire BLOCK 
+plan-expire BLOCK 
+message-tabs BLOCK 
+run-switch PASS 
+message-switch PASS 
+pain-switch PASS 
+run-loss PASS 
+message-loss PASS 
+plan-loss PASS 
+pain-loss PASS 

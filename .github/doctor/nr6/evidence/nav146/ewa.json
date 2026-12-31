@@ -1,0 +1,130 @@
+{
+  "user": "ewa",
+  "sha": "6a4315e289ae2a9e2dde44dfd549f31049bbfd1f",
+  "h": [
+    "MIŁO CIĘ WIDZIEĆ!",
+    "Grafik zajęć",
+    "Stanowiska"
+  ],
+  "buttons": [
+    "Zmień konto",
+    "Pulpit",
+    "Arena",
+    "Studio OS\nKalendarz, recepcja, stanowiska i raporty",
+    "Wiesław\nWolne miejsca, stanowiska i sprzęt",
+    "Oprowadź gościa",
+    "Podcast Studio",
+    "Zarezerwuj",
+    "Zarezerwuj",
+    "Symuluj parowanie",
+    "Symuluj parowanie",
+    "Zapisz wygląd",
+    "Wykorzystanie pakietu"
+  ],
+  "paths": {
+    "Pulpit": {
+      "status": "INCOMPLETE",
+      "page": [
+        "MIŁO CIĘ WIDZIEĆ!",
+        "Grafik zajęć",
+        "Stanowiska"
+      ],
+      "text": "ORGANIZACJA SYNTETYCZNA / WŁAŚCICIEL\nMIŁO CIĘ WIDZIEĆ!\nStudio OS\nKalendarz, recepcja, stanowiska i raporty\nWiesław\nWolne miejsca, stanowiska i sprzęt\nOprowadź gościa\nPodcast Studio\nGrafik zajęć\nStanowiska\nKarnety\n2\nObecności\n0\nUrządzenia w ",
+      "errors": [],
+      "actions": [
+        "Studio OS\nKalendarz, recepcja, stanowiska i raporty",
+        "Wiesław\nWolne miejsca, stanowiska i sprzęt",
+        "Oprowadź gościa",
+        "Podcast Studio",
+        "Zarezerwuj",
+        "Zarezerwuj",
+        "Symuluj parowanie",
+        "Symuluj parowanie",
+        "Zapisz wygląd",
+        "Wykorzystanie pakietu"
+      ]
+    },
+    "Arena": {
+      "status": "OPEN",
+      "page": [
+        "ARENA · 800 M"
+      ],
+      "text": "ARENA · 800 M\n\nWirtualny trening grupowy · Polska · bieg lub rower · odczyty nieweryfikowane. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.\n\nUtwórz pokój i podaj jego kod biegaczo",
+      "errors": [],
+      "actions": [
+        "Utwórz pokój",
+        "Dołącz studio",
+        "Obserwuj",
+        "Wróć"
+      ]
+    },
+    "Oprowadź gościa": {
+      "status": "OPEN",
+      "page": [
+        "Wiesław oprowadza",
+        "Wybierz trasę i uruchom pokaz"
+      ],
+      "text": "Wiesław oprowadza\nTrasa pokazu\nPoznaj BiegaMy\nKrótka wizyta\nProwadzenie\nGłos i tekst\nTylko tekst\nPełny ekran\nWróć do studia\nWybierz trasę i uruchom pokaz\n\nPokaz bez danych klientów. Dźwięk jest opcjonalny.\n\nRozpocznij pokaz\nGłos\nAutomatyczn",
+      "errors": [],
+      "actions": [
+        "Pełny ekran",
+        "Wróć do studia",
+        "Rozpocznij pokaz"
+      ]
+    },
+    "Podcast Studio": {
+      "status": "OPEN",
+      "page": [
+        "WIESŁAW SPOTYKA WIESŁAWA",
+        "Scenariusz",
+        "Dziennik plansz · 0"
+      ],
+      "text": "Wróć do studia\nPodcast Studio · próba fikcyjna\nWIESŁAW SPOTYKA WIESŁAWA\n\nTylko wymyślone postacie. Bez danych osób, mikrofonu, nagrywania i publikacji.\n\nOtwórz okno OBS\nGłos\nAutomatyczny · lokalny\nTempo\nSpokojne\nNormalne\nŻwawe\nBrak lokalneg",
+      "errors": [],
+      "actions": [
+        "Wróć do studia",
+        "Otwórz okno OBS",
+        "Pauza",
+        "Wycisz",
+        "Stop",
+        "Odsłuch",
+        "Zdejmij napis",
+        "Przerwij",
+        "Pokaż reakcję",
+        "Następne pytanie",
+        "Zmień gościa i wycofaj zgodę",
+        "Zatwierdź próbę napisów",
+        "Edytuj",
+        "Zatwierdź pytanie",
+        "Edytuj",
+        "W górę",
+        "Zatwierdź pytanie",
+        "Edytuj",
+        "W górę",
+        "Zatwierdź pytanie"
+      ]
+    },
+    "Wykorzystanie pakietu": {
+      "status": "INCOMPLETE",
+      "page": [
+        "MIŁO CIĘ WIDZIEĆ!",
+        "Grafik zajęć",
+        "Stanowiska"
+      ],
+      "text": "ORGANIZACJA SYNTETYCZNA / WŁAŚCICIEL\nMIŁO CIĘ WIDZIEĆ!\nStudio OS\nKalendarz, recepcja, stanowiska i raporty\nWiesław\nWolne miejsca, stanowiska i sprzęt\nOprowadź gościa\nPodcast Studio\nGrafik zajęć\nStanowiska\nKarnety\n2\nObecności\n0\nUrządzenia w ",
+      "errors": [],
+      "actions": [
+        "Studio OS\nKalendarz, recepcja, stanowiska i raporty",
+        "Wiesław\nWolne miejsca, stanowiska i sprzęt",
+        "Oprowadź gościa",
+        "Podcast Studio",
+        "Zarezerwuj",
+        "Zarezerwuj",
+        "Symuluj parowanie",
+        "Symuluj parowanie",
+        "Zapisz wygląd",
+        "Wykorzystanie pakietu"
+      ]
+    }
+  }
+}

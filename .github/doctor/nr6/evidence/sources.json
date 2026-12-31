@@ -1,0 +1,96 @@
+{
+  "rc18": {
+    "source": "26dad14b4d8acd48ff305ea8f6981cb3801fc453",
+    "folder": "laboratorium/wicedyrektor/rc18/",
+    "tree": "e9937fe52a984fe86f266dbff892ed252e60473f",
+    "files": 12
+  },
+  "rc19": {
+    "source": "44d447bdda93343768cb38cae52966bdd995e560",
+    "folder": "laboratorium/wicedyrektor/rc19/",
+    "tree": "f45cd0e6f7b46c233dd461044a6f38cee3b54f83",
+    "files": 43
+  },
+  "rc21": {
+    "source": "50cb0f31e043d505868a6431ee77b0e4716128e5",
+    "folder": "laboratorium/wicedyrektor/rc21/",
+    "tree": "acc4399eb8b1e4424267fb0ee63edb605b1ffc61",
+    "files": 15
+  },
+  "rc22": {
+    "source": "ced69355662e1ccd8e4a5c2ca33033fd6ef6773e",
+    "folder": "laboratorium/wicedyrektor/rc22/",
+    "tree": "5939f378e3502ab0f1a1f2d159d92915207f124a",
+    "files": 7
+  },
+  "rc23": {
+    "source": "6dda969453583d4c2ee7ee95a03767faffa5f889",
+    "folder": "laboratorium/wicedyrektor/rc23/",
+    "tree": "4f1ba730646dddfbe311e96dfa4f3fc871a73214",
+    "files": 11
+  },
+  "rc24": {
+    "source": "fd156d1e8af5c7bfa033e5c88ab416d3d50b4c64",
+    "folder": "laboratorium/wicedyrektor/rc24/",
+    "tree": "9b1bfd4b8b6e41f6057874ba9b7ec73bc8dec0ec",
+    "files": 19
+  },
+  "rc25": {
+    "source": "a35aba880b3e503a27187dbd4568d3a10ff92d05",
+    "folder": "laboratorium/wicedyrektor/rc25/",
+    "tree": "3a628458170eb62a4839f82f89e348cea884f0fb",
+    "files": 17
+  },
+  "rc26": {
+    "source": "567ec030d1c8d6cbd2d81593241dbcc6b559ab21",
+    "folder": "laboratorium/wicedyrektor/rc26/",
+    "tree": "bc516ed5820d47b602e52c972d63b2b8cd45ab21",
+    "files": 24
+  },
+  "rc27": {
+    "source": "cbe269a58183bbee7bd00356e479ce0f1d20a9a4",
+    "folder": "laboratorium/wicedyrektor/rc27/",
+    "tree": "282b55317ef18635da8a824ae71dfbf531283fe4",
+    "files": 26
+  },
+  "rc28": {
+    "source": "dfaf0bca84640d0834f5feacd42ba5579897f815",
+    "folder": "laboratorium/wicedyrektor/rc28/",
+    "tree": "03b2372b96adb96ba1c5a3fc4fc0b940bc2995b9",
+    "files": 6
+  },
+  "rc29": {
+    "source": "f6169230b68dfa88fa9d472a88c4fba5b3496c9f",
+    "folder": "laboratorium/wicedyrektor/rc29/",
+    "tree": "37bbf17a52d0fc92fdfcbb446aaca18b92aaa612",
+    "files": 11,
+    "alone": {
+      "n": 30,
+      "p95": 65
+    },
+    "parallel": {
+      "n": 30,
+      "p95": 1571
+    },
+    "serial": {
+      "n": 30,
+      "p95": 80
+    },
+    "revoked": {
+      "n": 20,
+      "p95": 10
+    },
+    "stillRevoked": {
+      "n": 20,
+      "p95": 11
+    }
+  },
+  "Astra-III": {
+    "source": "72b24873f2f7586197be94e9df54e886839aca4e",
+    "folder": "laboratorium/mobile-reliability/v",
+    "refs": [
+      "voice=1106241dba1abaae9c9e369143dc29b7fe3f0d0b",
+      "one=6a4315e289ae2a9e2dde44dfd549f31049bbfd1f"
+    ]
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "user": "piotr",
+  "sha": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+  "h": [
+    "PLANOWANIE",
+    "Do sprawdzenia",
+    "Realizacja planu w tym tygodniu",
+    "Plan tygodnia"
+  ],
+  "buttons": [
+    "Zmień konto",
+    "Arena",
+    "Porozmawiaj",
+    "Dziś trenuje\n0\nz 2 osób w zespole",
+    "Wczoraj wykonane\n—\nnikt nie miał treningu",
+    "Wymaga uwagi\n2\nod najpilniejszej sprawy",
+    "Starty w 14 dni\n0\nnic w najbliższym czasie",
+    "Wszyscy · 2",
+    "Czekają na odpowiedź · 0",
+    "Bez planu · 2",
+    "Do rozliczenia · 0",
+    "Konto ania\nBrak planu na 7 dni",
+    "Konto ela\nBrak planu na 7 dni",
+    "Zajęcia w studiu\nGrafik, obecności i stanowiska",
+    "Wiesław\nKto wymaga uwagi i kto czeka na odpowiedź",
+    "Poranny przegląd",
+    "Zespół",
+    "Kalendarz",
+    "Wiesław",
+    "Warsztat planów",
+    "Porównanie zawodników",
+    "Zajęcia w studiu",
+    "Rozmowy",
+    "Zawody",
+    "Konto ania",
+    "Konto ela",
+    "Kalendarz treningowy",
+    "Plan i wykonanie",
+    "Notatki i bloki",
+    "Starty zawodnika",
+    "Ból i dyskomfort",
+    "Profil sportowy",
+    "Forma i analiza",
+    "Dziennik treningów",
+    "Raport sezonu",
+    "Analiza serii",
+    "Wiadomości",
+    "Planowanie",
+    "Zespół",
+    "Kalendarz",
+    "Warsztat",
+    "Rozmowy",
+    "Zawody"
+  ],
+  "paths": {
+    "Poranny przegląd": {
+      "status": "OPEN",
+      "page": [
+        "PORANNY PRZEGLĄD",
+        "Wymagają uwagi · 2",
+        "Dziś w planie",
+        "Wczoraj",
+        "Starty w najbliższych 14 dniach"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nPORANNY PRZEGLĄD\nWIESŁAW ZAUWAŻYŁ\n2 osoby wymagają uwagi\n\nKonto ania: brak planu na 7 dni.\n\nPokaż\nNie teraz\nZespół\n\nśr., 30 grudnia. Przegląd obejmuje plan i wykonanie z wczoraj i z dziś, sp",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Pokaż",
+        "Nie teraz",
+        "Zespół",
+        "Plan",
+        "Plan"
+      ]
+    },
+    "Zespół": {
+      "status": "OPEN",
+      "page": [
+        "ZESPÓŁ",
+        "Konto ania",
+        "Konto ela"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nZESPÓŁ\n\nNajpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.\n\nKalendarz całego zespołu\nGrupa\nWszyscy\nPokaż\nWszyscy\nWymagają uwagi\nUlubieni\nBez pla",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Pokaż grupę",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Układ kart",
+        "☆ Dodaj do ulubionych",
+        "Dziennik",
+        "Plan",
+        "Forma i analiza",
+        "Profil sportowy",
+        "Notatki i bloki",
+        "Starty",
+        "Siła",
+        "Sprzęt",
+        "☆ Dodaj do ulubionych",
+        "Dziennik",
+        "Plan",
+        "Forma i analiza"
+      ]
+    },
+    "Kalendarz": {
+      "status": "OPEN",
+      "page": [
+        "KALENDARZ",
+        "pon., 28 grudnia – niedz., 3 stycznia",
+        "pon., 28 grudnia",
+        "wt., 29 grudnia",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nKALENDARZ\n\nTwoje zajęcia, zmiany, konsultacje, zawody i własne treningi w jednym miejscu. Dzienników zawodników tu nie ma.\n\npon., 28 grudnia – niedz., 3 stycznia\nPoprzedni tydzień\nNastępny t",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Ten tydzień",
+        "Wszystko",
+        "Prowadzę",
+        "Konsultacje",
+        "Zawody i wydarzenia",
+        "Moje treningi",
+        "Grafik studia"
+      ]
+    },
+    "Wiesław": {
+      "status": "OPEN",
+      "page": [
+        "WIESŁAW",
+        "Wiesław podpowiada"
+      ],
+      "text": "Wróć\nOdśwież widok\nWIESŁAW\nRozmowa\n\nJestem Wiesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.\n\nDzisiejsza odprawa\nCześć!\n\nDziś nikt z 2 zawodników nie ma treningu w planie.\n\nUwagi wymagają 2 osoby: Konto ania (brak planu na 7 dni), ",
+      "errors": [],
+      "actions": [
+        "Wróć",
+        "Odśwież widok",
+        "Przyjmij",
+        "Odłóż",
+        "Odrzuć",
+        "Kto wymaga uwagi?",
+        "Kto czeka na odpowiedź?",
+        "Kto dziś trenuje?",
+        "Zapytaj",
+        "Usuń tę rozmowę"
+      ]
+    },
+    "Warsztat planów": {
+      "status": "OPEN",
+      "page": [
+        "WARSZTAT PLANÓW",
+        "Moje szkice i szablony",
+        "Zatwierdzone plany"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nWARSZTAT PLANÓW\n\nSzkice i szablony widzisz tylko Ty. Zawodnik zobaczy trening dopiero, gdy zatwierdzisz plan dla niego.\n\nNowy szkic lub szablon\nUłóż szkic generatorem\nZrób szkic z planu zawodnika\nMoje szkice",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok"
+      ]
+    },
+    "Porównanie zawodników": {
+      "status": "OPEN",
+      "page": [
+        "PORÓWNANIE ZAWODNIKÓW"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nPORÓWNANIE ZAWODNIKÓW\n\nWidać tylko podopiecznych ze zgodą na treningi, od początku ich obecnej zgody. Porównanie nie obejmuje danych o zdrowiu i nie jest pokazywane zawodnikom.\n\nWybierz od 2 do 6 osób\nKonto ",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Porównaj wybrane"
+      ]
+    },
+    "Zajęcia w studiu": {
+      "status": "OPEN",
+      "page": [
+        "KALENDARZ",
+        "Wiesław",
+        "pon., 28 gru",
+        "wt., 29 gru",
+        "śr., 30 gru",
+        "czw., 31 gru",
+        "pt., 1 sty",
+        "sob., 2 sty"
+      ],
+      "text": "Wróć\nOrganizacja syntetyczna\nWiesław\nDziś\nKalendarz\nNa żywo\nArena\nPlany siłowe\nMapa\nPraca\nOpieka\nZespół\nKlub\nKALENDARZ\nWiesław\n\nWiesław ma przerwę na herbatę. Wraca o 13:30.\n\nPoprzedni tydzień\n28 gru – 3 sty\nNastępny tydzień\npon., 28 gru\nwt",
+      "errors": [],
+      "actions": [
+        "Wróć",
+        "Wiesław",
+        "Kalendarz",
+        "Na żywo",
+        "Arena",
+        "Plany siłowe",
+        "Mapa",
+        "Opieka",
+        "Zespół",
+        "Klub",
+        "Poprzedni tydzień",
+        "Następny tydzień"
+      ]
+    },
+    "Rozmowy": {
+      "status": "OPEN",
+      "page": [
+        "ROZMOWY"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nROZMOWY\nNapisz do kilku osób\nKonto ania\n\nBez wiadomości\n\nRozmowa · Konto ania\nKonto ela\n\nBez wiadomości\n\nRozmowa · Konto ela\nUstawienia powiadomień",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Rozmowa · Konto ania",
+        "Rozmowa · Konto ela"
+      ]
+    },
+    "Zawody": {
+      "status": "OPEN",
+      "page": [
+        "ZAWODY",
+        "Kalendarz zawodów"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława\nZAWODY\nKalendarz zawodów\n\nKalendarz widzą wszyscy zawodnicy i trenerzy organizacji. Pod zawodami widzisz swoich podopiecznych, którzy dali Ci zgodę na plan.\n\nKalendarz jest pusty. Dodaj pier",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Konto ania": {
+      "status": "INCOMPLETE",
+      "page": [
+        "PLANOWANIE",
+        "Do sprawdzenia",
+        "Realizacja planu w tym tygodniu",
+        "Plan tygodnia"
+      ],
+      "text": "ORGANIZACJA SYNTETYCZNA / TRENER\nPLANOWANIE\n\nDziś nikt nie ma treningu w planie · wczoraj bez treningów w planie · wymaga uwagi 2 osoby.\n\nWIESŁAW / ZESPÓŁ\n\nDziś nikt z 2 zawodników nie ma treningu w planie.\n\nCała odprawa\nPorozmawiaj\nDziś tr",
+      "errors": [],
+      "actions": [
+        "Porozmawiaj",
+        "Dziś trenuje\n0\nz 2 osób w zespole",
+        "Wczoraj wykonane\n—\nnikt nie miał treningu",
+        "Wymaga uwagi\n2\nod najpilniejszej sprawy",
+        "Starty w 14 dni\n0\nnic w najbliższym czasie",
+        "Wszyscy · 2",
+        "Czekają na odpowiedź · 0",
+        "Bez planu · 2",
+        "Do rozliczenia · 0",
+        "Konto ania\nBrak planu na 7 dni",
+        "Konto ela\nBrak planu na 7 dni",
+        "Zajęcia w studiu\nGrafik, obecności i stanowiska",
+        "Wiesław\nKto wymaga uwagi i kto czeka na odpowiedź",
+        "Poranny przegląd",
+        "Zespół",
+        "Kalendarz",
+        "Wiesław",
+        "Warsztat planów",
+        "Porównanie zawodników",
+        "Zajęcia w studiu"
+      ]
+    },
+    "Konto ela": {
+      "status": "INCOMPLETE",
+      "page": [
+        "PLANOWANIE",
+        "Do sprawdzenia",
+        "Realizacja planu w tym tygodniu",
+        "Plan tygodnia"
+      ],
+      "text": "ORGANIZACJA SYNTETYCZNA / TRENER\nPLANOWANIE\n\nDziś nikt nie ma treningu w planie · wczoraj bez treningów w planie · wymaga uwagi 2 osoby.\n\nWIESŁAW / ZESPÓŁ\n\nDziś nikt z 2 zawodników nie ma treningu w planie.\n\nCała odprawa\nPorozmawiaj\nDziś tr",
+      "errors": [],
+      "actions": [
+        "Porozmawiaj",
+        "Dziś trenuje\n0\nz 2 osób w zespole",
+        "Wczoraj wykonane\n—\nnikt nie miał treningu",
+        "Wymaga uwagi\n2\nod najpilniejszej sprawy",
+        "Starty w 14 dni\n0\nnic w najbliższym czasie",
+        "Wszyscy · 2",
+        "Czekają na odpowiedź · 0",
+        "Bez planu · 2",
+        "Do rozliczenia · 0",
+        "Konto ania\nBrak planu na 7 dni",
+        "Konto ela\nBrak planu na 7 dni",
+        "Zajęcia w studiu\nGrafik, obecności i stanowiska",
+        "Wiesław\nKto wymaga uwagi i kto czeka na odpowiedź",
+        "Poranny przegląd",
+        "Zespół",
+        "Kalendarz",
+        "Wiesław",
+        "Warsztat planów",
+        "Porównanie zawodników",
+        "Zajęcia w studiu"
+      ]
+    },
+    "Kalendarz treningowy": {
+      "status": "OPEN",
+      "page": [
+        "PLAN TRENINGOWY",
+        "Konto ania"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nPLAN TRENINGOWY\nKonto ania\nZaplanuj bieg\nZaplanuj pojedynczy dzień\nZaplanuj cały tydzień\n\nWybierz tydzień od poniedziałku do niedzieli lub dodaj jeden trening.\n\nWybierz dzień w miesiącu",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zaplanuj bieg",
+        "Zaplanuj pojedynczy dzień",
+        "Zaplanuj cały tydzień"
+      ]
+    },
+    "Plan i wykonanie": {
+      "status": "OPEN",
+      "page": [
+        "PLAN I WYKONANIE",
+        "Konto ania · pon., 28 grudnia – niedz., 3 stycznia",
+        "pon., 28 grudnia",
+        "wt., 29 grudnia",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława o zawodnika\nZaplanuj dzień zawodnika\nPLAN I WYKONANIE\n\nPlan i jego wykonanie. Własne treningi zawodnika widzisz od chwili, gdy dał Ci zgodę na plan. Brak danych nie oznacza opuszczonego tren",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława o zawodnika",
+        "Zaplanuj dzień zawodnika",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Ten tydzień",
+        "Pon\n28",
+        "Wt\n29",
+        "Śr\n30",
+        "Czw\n31",
+        "Pt\n1",
+        "Sob\n2",
+        "Ndz\n3",
+        "Otwórz dziennik treningów",
+        "",
+        "",
+        "Pokaż raport",
+        "Drukuj albo zapisz PDF",
+        "Pobierz tygodnie (CSV)"
+      ]
+    },
+    "Notatki i bloki": {
+      "status": "OPEN",
+      "page": [
+        "NOTATKI I BLOKI",
+        "Konto ania",
+        "Bloki planu",
+        "Notatki",
+        "Grupy"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nNOTATKI I BLOKI\nKonto ania\nBloki planu\n\nNie ma jeszcze bloków.\n\nNowy blok\nNotatki\n\nZawodnik nie widzi notatek na ekranie. Ma jednak prawo dostępu do danych o sobie, więc może je otrzymać: trafiają do kopii j",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapisz grupę"
+      ]
+    },
+    "Starty zawodnika": {
+      "status": "OPEN",
+      "page": [
+        "STARTY ZAWODNIKA",
+        "Konto ania · cele startowe",
+        "Statystyki startów"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nSTARTY ZAWODNIKA\nKonto ania · cele startowe\n\nWidzisz starty zapisane w okresie Twojej zgody na plan.\n\nNie ma zaplanowanych startów.\nStatystyki startów\n\nNie ma jeszcze zapisanych wyników.",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok"
+      ]
+    },
+    "Ból i dyskomfort": {
+      "status": "OPEN",
+      "page": [
+        "BÓL I DYSKOMFORT"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nBÓL I DYSKOMFORT\n\nKonto ania\n\nWidzisz tylko zgłoszenia, które zawodnik Ci pokazał. To jego opis, a nie rozpoznanie. One nie ocenia, czy można trenować.\n\nNie ma zgłoszeń pokazanych Tobie.",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok"
+      ]
+    },
+    "Profil sportowy": {
+      "status": "OPEN",
+      "page": [
+        "PROFIL SPORTOWY",
+        "Od zawodnika",
+        "Z dziennika",
+        "Rekordy",
+        "Najbliższe starty"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława o zawodnika\nPROFIL SPORTOWY\n\nTo, co zawodnik mówi o sobie, i to, co wynika z dziennika z okresu Twojej zgody.\n\nKonto ania\n\nOd zawodnika\n\nZawodnik jeszcze niczego nie wpisał.\n\nZ dziennika\n\nW ",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława o zawodnika",
+        "Forma i analiza"
+      ]
+    },
+    "Forma i analiza": {
+      "status": "OPEN",
+      "page": [
+        "FORMA I ANALIZA",
+        "Forma",
+        "Obciążenie tydzień po tygodniu",
+        "Profil biegowy",
+        "Wskaźniki",
+        "Rekordy i przewidywane czasy",
+        "Raport tygodnia i miesiąca",
+        "pon., 28 grudnia – śr., 30 grudnia · trwa"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława o zawodnika\nFORMA I ANALIZA\n\nKonto ania\n\nForma\nFormy jeszcze nie liczymy\n\nW dzienniku nie ma treningów.\n\nJak to liczymy i czego to nie mówi\nObciążenie tydzień po tygodniu\nTygodnie w liczbach",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława o zawodnika",
+        "Pokaż okres",
+        "Poprzedni okres",
+        "Bieżący okres"
+      ]
+    },
+    "Dziennik treningów": {
+      "status": "OPEN",
+      "page": [
+        "DZIENNIK TRENINGÓW",
+        "Konto ania"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nZapytaj Wiesława o zawodnika\nDZIENNIK TRENINGÓW\n\nTreningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.\n\nAnaliza treningu z pliku FIT, GPX lub TCX",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zapytaj Wiesława o zawodnika"
+      ]
+    },
+    "Raport sezonu": {
+      "status": "OPEN",
+      "page": [
+        "RAPORT SEZONU",
+        "Konto ania · 2026"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nRAPORT SEZONU\nKonto ania · 2026\n\nZapisane sesje mobilności · 0 / Z komentarzem · 0\n\nWedług daty zapisu w Polsce. Raport obejmuje tylko sesje przypisane do Ciebie.\n\nBrak zapisów i decyzji w tym roku.",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok"
+      ]
+    },
+    "Analiza serii": {
+      "status": "OPEN",
+      "page": [
+        "HISTORIA",
+        "Kalendarz biegów · Konto ania",
+        "Mobilność",
+        "Zapisane serie podopiecznego · aktualny tydzień"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nHISTORIA\nKalendarz biegów · Konto ania\nZaplanuj bieg\nZaplanuj pojedynczy dzień\nZaplanuj cały tydzień\n\nNie ma jeszcze zaplanowanych biegów.\n\nWybierz dzień w miesiącu\n\nMobilność\n\nTydzień od 28 grudnia 2026\n\nW ",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Zaplanuj bieg",
+        "Zaplanuj pojedynczy dzień",
+        "Zaplanuj cały tydzień"
+      ]
+    },
+    "Wiadomości": {
+      "status": "OPEN",
+      "page": [
+        "WIADOMOŚCI",
+        "Rozmowa"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nWIADOMOŚCI\nRozmowa\n\nRozmowa · z podopiecznym. Oznaczenie odczytu zobaczy rozmówca.\n\nWłasna wiadomość (do 1000 znaków)\nWiadomość\nCzy możemy omówić ten tydzień?\nPotrzebuję wyjaśnienia planu.\nZajrzyjmy razem do",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok",
+        "Wyślij"
+      ]
+    },
+    "Planowanie": {
+      "status": "INCOMPLETE",
+      "page": [
+        "PLANOWANIE",
+        "Do sprawdzenia",
+        "Realizacja planu w tym tygodniu",
+        "Plan tygodnia"
+      ],
+      "text": "ORGANIZACJA SYNTETYCZNA / TRENER\nPLANOWANIE\n\nDziś nikt nie ma treningu w planie · wczoraj bez treningów w planie · wymaga uwagi 2 osoby.\n\nWIESŁAW / ZESPÓŁ\n\nDziś nikt z 2 zawodników nie ma treningu w planie.\n\nCała odprawa\nPorozmawiaj\nDziś tr",
+      "errors": [],
+      "actions": [
+        "Porozmawiaj",
+        "Dziś trenuje\n0\nz 2 osób w zespole",
+        "Wczoraj wykonane\n—\nnikt nie miał treningu",
+        "Wymaga uwagi\n2\nod najpilniejszej sprawy",
+        "Starty w 14 dni\n0\nnic w najbliższym czasie",
+        "Wszyscy · 2",
+        "Czekają na odpowiedź · 0",
+        "Bez planu · 2",
+        "Do rozliczenia · 0",
+        "Konto ania\nBrak planu na 7 dni",
+        "Konto ela\nBrak planu na 7 dni",
+        "Zajęcia w studiu\nGrafik, obecności i stanowiska",
+        "Wiesław\nKto wymaga uwagi i kto czeka na odpowiedź",
+        "Poranny przegląd",
+        "Zespół",
+        "Kalendarz",
+        "Wiesław",
+        "Warsztat planów",
+        "Porównanie zawodników",
+        "Zajęcia w studiu"
+      ]
+    },
+    "Warsztat": {
+      "status": "OPEN",
+      "page": [
+        "WARSZTAT PLANÓW",
+        "Moje szkice i szablony",
+        "Zatwierdzone plany"
+      ],
+      "text": "Wróć do planowania\nOdśwież widok\nWARSZTAT PLANÓW\n\nSzkice i szablony widzisz tylko Ty. Zawodnik zobaczy trening dopiero, gdy zatwierdzisz plan dla niego.\n\nNowy szkic lub szablon\nUłóż szkic generatorem\nZrób szkic z planu zawodnika\nMoje szkice",
+      "errors": [],
+      "actions": [
+        "Wróć do planowania",
+        "Odśwież widok"
+      ]
+    },
+    "Arena": {
+      "status": "OPEN",
+      "page": [
+        "ARENA · 800 M"
+      ],
+      "text": "ARENA · 800 M\n\nWirtualny trening grupowy · Polska · bieg lub rower · odczyty nieweryfikowane. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.\n\nUtwórz pokój i podaj jego kod biegaczo",
+      "errors": [],
+      "actions": [
+        "Utwórz pokój",
+        "Dołącz studio",
+        "Obserwuj",
+        "Wróć"
+      ]
+    }
+  }
+}
