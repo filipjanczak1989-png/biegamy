@@ -48,7 +48,7 @@ export function pocket(root){
   button.hidden=blocked||get('remember').hidden
   const mic=powod==='sprawdzam'?'Sprawdzam mikrofon…':sluchanie?
    (stan==='odpowiadam'||stan==='przetwarzam'?'Mikrofon · polecenia':'Mikrofon włączony'):'Mikrofon wyłączony'
-  show('mic',mic)
+  show('mic',sluchanie?'Symulacja słuchania':'Laboratorium')
   show('mode',(get('consent').checked?'Symulator lokalny':'Lokalnie')+' · bez chmury · 0 USD')
   root.toggleAttribute('data-mic',Boolean(sluchanie))
   root.toggleAttribute('data-pending',pending)

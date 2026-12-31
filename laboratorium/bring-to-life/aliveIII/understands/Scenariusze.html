@@ -1,0 +1,263 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BiegaMy · Powrót</title>
+<style>:root{color-scheme:dark;--ink:#f6f5f1;--muted:#c0c3cb;--club:#ff903f;--line:#393b41;--bg:#101114}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.48 system-ui;overflow-wrap:anywhere}
+header,nav,.row,.tools{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header{margin:auto;padding:.6rem 4%;border-bottom:1px solid var(--line);gap:1rem}
+strong{font-size:1.28rem;letter-spacing:-.05em}
+i,em,b,label{color:var(--club);font-style:normal}
+i{font-weight:1000;letter-spacing:-.08em}
+header nav{margin-left:auto}
+a,button,select{color:inherit;text-decoration:none;background:#27292f;border:none;font:inherit;font-weight:600;min-height:44px;padding:.65rem .95rem;border-radius:.85rem;cursor:pointer;max-width:100%;display:inline-block}
+nav a,.back{background:transparent;color:var(--muted)}
+:is(button,a):hover{background:#393b43}
+:focus-visible{outline:3px solid #99d5ff;outline-offset:2px}
+.primary,.primary:hover,[aria-current=page]{background:var(--club);color:#1b1009}
+main{width:min(1120px,92%);margin:1rem auto 6rem}
+h1,h2,p{margin:.5rem 0 1rem}
+h1{font-size:clamp(1.95rem,4vw,3.8rem);letter-spacing:-.055em;line-height:1.04}
+h2{font-size:1.3rem;letter-spacing:-.02em;line-height:1.2}
+small,.muted,time{color:var(--muted)}
+small{font-size:.89rem}
+.row{justify-content:space-between}
+article,aside{padding:clamp(1rem,2.4vw,2rem);background:#1b1d22;border-radius:1.4rem}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:1rem;margin:1rem 0}
+.grid>*{min-width:0}
+.hero{background:radial-gradient(ellipse at 98% 0%,#723519,transparent 58%),linear-gradient(130deg,#231f1e,#231c1b);position:relative}
+.hero b{color:#ffd4b1}
+.eye{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{max-width:13ch;margin:1rem 0}
+.hero p{max-width:40ch}
+li{margin-bottom:.55rem}
+ul{padding-left:1.2rem}
+p{max-width:60ch}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem;margin:.75rem 0}
+.week div{border-top:3px solid #474950;padding:.6rem .25rem}
+.week .mark{border-color:var(--club);background:#2c2420}
+.week span{display:block;font-weight:600}
+#network:empty,#notice:empty{display:none}
+#network,#notice{color:#ffd3ad}
+#network{padding:.75rem;background:#3a261c}
+.ticket{display:grid;grid-template-columns:1.2fr 2fr 1fr auto;width:100%;gap:.6rem;align-items:center;text-align:left;background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:.65rem .2rem}
+.ticket b{font-size:.9rem}
+.ticket span:last-child{color:#ffac6f}
+.tools{margin:.6rem 0}
+input,textarea{font:inherit;background:#141519;color:white;border:1px solid #787980;border-radius:.7rem;max-width:100%;padding:.65rem}
+textarea{display:block;width:100%;margin:.5rem 0}
+label{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;max-width:100%}
+label>*{min-width:0}
+.page{max-width:780px;margin:1rem auto}
+.page h1,.team h1{font-size:2rem}
+hr{border:none;border-top:1px solid var(--line);margin:1rem 0}
+@media(max-width:720px){
+.grid{display:flex;flex-direction:column}
+header{gap:.4rem;justify-content:space-between}header nav{margin:0}
+nav a{padding:.6rem .5rem}
+.ticket{grid-template-columns:1fr 1.5fr;font-size:.95rem}
+.tools label{flex:1 1 8rem}
+.tools input,.tools select{width:100%}
+main{margin-top:.65rem}
+}
+h1:focus{outline:none}
+.portrait{width:min(11rem,55%);margin:0 auto 1rem;border-radius:50%;overflow:hidden;background:linear-gradient(150deg,#ff9f3f,#c14211)}
+.portrait svg{display:block;width:100%}
+.hero:after{content:'';position:absolute;inset:auto 0 0 auto;width:32%;height:100%;background:repeating-radial-gradient(ellipse at 115% 110%,transparent 0 20px,#ffbb8722 21px 22px);pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000)}
+nav a[aria-current=page]:hover{background:#ffab69;color:#17100d}
+.team .row h1{margin:.35rem 0}
+#lead a{padding:.52rem .9rem}
+.ticket{grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) minmax(0,1fr) auto}
+@media(max-width:720px){.ticket{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
+main{container-type:inline-size}
+@container(max-width:19em){
+ .ticket{display:flex;flex-direction:column;align-items:flex-start;gap:.12em;padding:.6em 0}
+ .tools label{flex-basis:100%}
+}
+</style>
+<header><strong><i>///</i> Biega<em>My</em></strong><small>SYMULACJA · dane fikcyjne</small>
+<nav aria-label="Scenariusz"><a href="#day">Zawodnik</a><a href="#team">Trener</a><a href="#studio">Alive VI</a></nav></header>
+<template id="face">
+<svg class="coach" viewBox="0 0 430 470" role="img" aria-label="Wiesław · koncepcja rysunkowa trenera z siwym wąsem i pomarańczową opaską">
+<defs>
+<linearGradient id="warm" x2="1" y2=".3"><stop stop-color="#f8b884"/><stop offset=".48" stop-color="#f7ad79"/><stop offset="1" stop-color="#c5694a"/></linearGradient>
+<linearGradient id="jacket" x2="1" y2=".5"><stop stop-color="#396073"/><stop offset=".6" stop-color="#182e40"/><stop offset="1" stop-color="#0b1828"/></linearGradient>
+<linearGradient id="stripe"><stop stop-color="#ffac46"/><stop offset=".6" stop-color="#ff681b"/><stop offset="1" stop-color="#bb3f19"/></linearGradient>
+</defs>
+<g class="bust">
+<path fill="url(#jacket)" d="M5 470L24 370Q30 337 84 321L160 294H277L355 320Q402 332 413 392L429 470Z"/>
+<path fill="#101e2c" d="M81 322L136 306 199 407 307 305 358 322 317 439 317 470H88Z"/>
+<path fill="#f46a20" d="M5 470L22 375Q27 343 74 327L130 307 140 328 63 361 39 470ZM427 470L408 372Q402 345 365 329L302 308 291 332 366 361 399 470Z"/>
+<path fill="none" stroke="#fdd79c" stroke-width="5" d="M44 471L69 370 143 337M387 470L358 369 283 337"/>
+<path fill="#a24e37" d="M151 241V311L204 380 277 307 266 243Z"/>
+<path fill="#e18a5c" d="M151 272V311L205 370 255 302Q189 321 151 272"/>
+<path fill="#284456" stroke="#102333" stroke-width="4" d="M209 406L105 322 122 267 205 362 291 267 316 321Z"/>
+<path d="M124 277 205 369 291 277M205 369V470" fill="none" stroke="#ff8836" stroke-width="6"/>
+<path fill="#e9eadf" d="M197 383h16v26h-16Z"/>
+<text x="255" y="406" fill="#fffcf1" font-family="Sport, sans-serif" font-size="29">Biega<tspan fill="#ff8035">My</tspan></text>
+<g class="face">
+<path fill="#3c3540" d="M99 145Q66 69 132 38L124 16 171 24Q191 4 258 16L244 26Q336 15 317 145L304 219H119Z"/>
+<path fill="#d0d4cc" d="M104 85Q80 41 156 32L140 16 196 23 222 6 214 19 285 25 257 34Q323 36 314 99Z"/>
+<path fill="#777d82" d="M116 71Q161 38 204 39L178 51 272 33 239 53Q290 49 308 75Z"/>
+<path fill="#ee9563" d="M116 156Q77 126 86 178Q91 209 120 208M296 154Q341 127 328 182Q320 213 292 211"/>
+<path fill="url(#warm)" d="M107 110Q111 46 217 49Q310 52 303 130L292 221Q287 268 230 291L182 290Q123 271 117 221Z"/>
+<path fill="#b85d45" opacity=".65" d="M276 97L299 128 290 225Q283 261 238 283L246 259 277 218Z"/>
+<path fill="#f9c48e" d="M120 159L137 123 172 123 148 140 134 196Z"/>
+<path fill="#777d82" d="M104 119L116 183 128 193 126 125ZM298 100L281 185 293 174 310 131Z"/>
+<path fill="#592d26" d="M95 117Q198 87 312 123L310 135Q191 101 99 133Z"/>
+<path fill="url(#stripe)" d="M93 84Q186 50 315 86L314 127Q209 94 95 125Z"/>
+<path fill="#212531" d="M183 99L199 77H210L194 99ZM201 99L217 77H228L212 99Z"/>
+<g fill="none" stroke="#4d3832" stroke-width="10" stroke-linecap="round" class="brows"><path d="M139 146Q157 134 180 143M222 143Q246 132 267 147"/></g>
+<g class="eyes"><g fill="#fff5da"><ellipse cx="161" cy="168" rx="19" ry="14"/><ellipse cx="242" cy="168" rx="19" ry="14"/></g>
+<g fill="#202c39"><circle cx="161" cy="167" r="11"/><circle cx="241" cy="167" r="11"/></g>
+<g fill="white"><circle cx="157" cy="163" r="3.6"/><circle cx="237" cy="163" r="3.6"/></g></g>
+<path d="M201 161 188 193Q202 202 214 194" fill="#dd8056" stroke="#a2513a" stroke-width="3" stroke-linecap="round"/>
+<path fill="#964335" d="M167 223Q201 243 236 222Q206 271 167 223" class="mouth"/>
+<path fill="#fff2db" d="M170 226Q203 235 231 225Q211 246 170 226"/>
+<path fill="#767277" d="M201 207Q188 195 165 211L143 232Q176 235 202 220Q233 240 263 232L239 210Q213 196 201 207"/>
+<path fill="#e5e3d9" d="M201 207Q181 194 155 219L144 225Q173 230 202 215Q228 231 260 226L239 211Q216 196 201 207"/>
+<path fill="#d1cdc3" d="M169 257Q198 277 235 256L218 278 191 278Z"/>
+<path d="M130 178l10 4m122 0 9-5M305 174Q304 218 272 225" fill="none" stroke="#212e3a" stroke-width="4"/>
+<rect fill="#1e2936" x="293" y="143" width="21" height="48" rx="10"/><rect fill="#172334" x="255" y="216" width="27" height="17" rx="8"/>
+</g></g></svg>
+</template><main><p id="network" role="status"></p><div id="view"></div><p id="notice" role="status"></p></main>
+<script type="module">// Fixed synthetic scenarios. No product credentials, writes, or clinical classification.
+const el=id=>document.getElementById(id)
+const store=(k,v)=>{try{sessionStorage.setItem('vi.lab.'+k,JSON.stringify(v))}catch{}}
+const get=(k,def)=>{try{return JSON.parse(sessionStorage.getItem('vi.lab.'+k))??def}catch{return def}}
+const a=(to,text,style='')=>`<a href="#${to}" class="${style}">${text}</a>`
+const button=(id,text,style='')=>`<button id="${id}" class="${style}">${text}</button>`
+const tools=(...items)=>'<div class="tools">'+items.join('')+'</div>'
+const page=(title,body,back='day')=>`<div class="page">${a(back,'← Wróć','back')}<article><h1>${title}</h1>${body}</article></div>`
+const week='<div class="week">'+['8 km','—','5 km','—','8 km','—','12 km'].map((km,i)=>`<div class="${i?'':'mark'}"><time>${['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'][i]} · ${6+i}</time><span>${km==='—'?'Bez wpisu':km+' · wstrzymane'}</span></div>`).join('')+'</div>'
+const status='Alarm 112 · aktywny'
+const help='Przerwij wysiłek. Zadzwoń pod 112. Nie czekaj na odpowiedź trenera.'
+const note='To prywatna rozmowa. Nie przesyłamy trenerowi jej treści ani przyczyny alarmu.'
+function athlete(route){
+ const reviewed=get('request',false)
+ const portrait='<div class="portrait">'+el('face').innerHTML+'</div>'
+ const pages={
+ denied:page('Szkic niedostępny','<p>Nie przywrócono treści. Sprawdź konto i dostęp. Po odświeżeniu niezapisane zmiany nie są dostępne.</p>','team'),
+ studio:page('Rozmowa z Wiesławem',portrait+'<b>Osobna sesja laboratoryjna</b><p>Scenariusz kontuzji pozostaje wstrzymany. Tutaj używasz osobnego profilu testowego. Ta rozmowa nie zmienia planu ani ochrony zawodnika.</p><p>Bez dźwięku i mikrofonu. Wybierz „Porozmawiaj”, a potem przykładową wypowiedź, albo wpisz własne pytanie na fikcyjnych danych.</p><p>Pełny symulator jest w pakiecie Windows. Uruchom Start.cmd i wybierz Alive VI.</p>'),
+ day:`<div class="row"><b class="eye">Kasia　 /　poniedziałek, 6 lipca</b>${a('privacy','Prywatność i urządzenie')}</div>
+ <div class="grid"><article class="hero"><b>●　${status}</b><h1>Trening wstrzymany</h1><p>${help}</p>
+ ${tools(a('brief','Odprawa','primary'),a('explain','Wyjaśnij alarm'))}</article>
+ <aside><small>Wcześniejszy plan　 /　dzisiaj</small><h2>Interwały · 8 km</h2><p>Wpis zachowany. Nie rozpoczynaj tego treningu.</p>
+ ${a('review',reviewed?'Sprawdź prośbę':'Ponowna ocena planu')}<hr><b>Zegarek · brak potwierdzenia</b><p>Stary wpis może nadal być na urządzeniu.</p>${a('watch','Sprawdź wysyłkę')}</aside></div>
+ <div class="row"><h2>6–12 lipca · plan wstrzymany</h2>${a('week','Cały tydzień →')}</div>${week}`,
+ week:page('Plan tygodnia',`<b>${status}</b><p>6–12 lipca. Jednostki są widoczne wyłącznie jako zapis planu.</p>${week}<p>Poniedziałek · 8 km trenera oraz własne 5 km w szkicu. Obie pozycje wymagają ponownego sprawdzenia.</p>${a('review','Sprawdź plan')}`),
+ brief:page('Odprawa',`<b>${status}</b><p>${help}</p><p>Plan i wskazówki treningowe pozostają wstrzymane. ${note}</p>${tools(a('guard','Wiesław','primary'),a('watch','Zegarek'))}`),
+ guard:page('Wiesław',`${portrait}<b>${status}</b><p>${help}</p><p>${note} Usunięcie rozmowy nie kończy ochrony.</p>${tools(a('explain','Wyjaśnij alarm'),a('privacy','Kto co widzi?'))}<hr><small>Podgląd stanu ochronnego. Alive VI to osobna sesja próbna z własnym stanem.</small>`,'brief'),
+ watch:page('Co jest na zegarku?',`<b>Nowe wysyłki wstrzymane</b><p>Tak ma działać blokada w tym projekcie. Rzeczywisty eksport wymaga poprawki po stronie serwera.</p><hr>
+ <small>06:50 · przed alarmem</small><h2>Interwały · 8 km</h2><p>Pośrednik odebrał plan. Zegarek nie potwierdził odbioru ani usunięcia. Sprawdź urządzenie. Nie uruchamiaj starego wpisu.</p>${button('verify','Sprawdź ponownie')}<p role="status" id="result"></p>`),
+ explain:page('Wyjaśnij alarm',`<b>${status}</b><p>${help}</p><p>Przy błędnym rozpoznaniu możesz zgłosić pomyłkę. Nie usuwa to rozmowy ani nie przywraca planu.</p>${tools(a('day','Zostaw ochronę','primary'),a('confirm','Zgłoś pomyłkę'))}`),
+ confirm:page('Czy to była pomyłka?',`<p>Potwierdzasz tylko błędne zgłoszenie. Decyzja o stanie ochrony wymaga odpowiedzi systemu.</p>${tools(a('day','Anuluj'),button('mistake','Potwierdzam pomyłkę'))}<p role="status" id="result"></p>`,'explain'),
+ review:page('Ponowna ocena planu',`<b>${status}</b><p>Nie wznawiamy treningów automatycznie, również po wygaśnięciu alarmu. Ocena planu nie potwierdza zdolności do wysiłku.</p><hr>
+ <small>Odbiorca · Tola, klub BiegaMy · zgoda na plan</small><h2>„Proszę o ponowne sprawdzenie planu na 6–12 lipca.”</h2><p>Trenerka zobaczy wyłącznie tę prośbę. Bez historii rozmowy, bólu i alarmu.</p>
+ ${reviewed?'<b>Symulacja · oczekuje na ocenę. Plan wstrzymany.</b>':button('request','Wyślij prośbę w symulacji','primary')}<p role="status" id="result"></p>`),
+ privacy:page('Kto co widzi?',`<p>${note}</p><p>Zgłoszenie bólu w formularzu jest osobną czynnością. Sprawdź odbiorcę i zgodę przed wysłaniem.</p><hr><h2>Zmieniasz telefon?</h2><p>Dokończ lokalne szkice i potwierdź zapis przed wyczyszczeniem telefonu. Na nowym urządzeniu pobierz kopię planu ponownie.</p><p>Na urządzeniu wspólnym szkice i kopie offline mogą przestać być dostępne.</p>${a('late','Zaległy bieg i zmiana trenera')}`),
+ late:page('Bieg sprzed zgody',`<p>Bieg z 7 lipca dodajesz 11 lipca. Zgoda dla Toli obowiązuje od 10 lipca. W obecnym One zapis może ujawnić ten wpis.</p><p>Projekt · udostępnij wyłącznie datę, bieg, 5 km i 26:00, bez trasy i notatek.</p>${tools(a('privacy','Wróć bez zapisu'),button('share','Udostępnij Toli w symulacji'))}<p role="status" id="result"></p>`,'privacy')
+ }
+ return pages[route]||pages.day
+}
+const types=[
+ ['Pilne','Zgłoszenie z formularza','Udostępniony sygnał bólu · plan 8 km. Sprawdź wiadomość przed zmianą planu. Brak danych z prywatnej rozmowy.','Przygotuj kontakt'],
+ ['Dziś','Sprzeczny dzień','Trener · dzień wolny. Zawodnik · bieg 5 km. Zachowaj oba wpisy do wyjaśnienia.','Poproś o wyjaśnienie'],
+ ['Dziś','Konflikt wersji','Wersja 7 · 5 km w szkicu. Wersja 8 · 6 km na serwerze. Niczego nie nadpisuj.','Porównaj z aktualnym planem'],
+ ['Dziś','Prośba o ocenę','Proszę o ponowne sprawdzenie planu na 6–12 lipca.','Przejrzyj plan'],
+ ['Sprawdź','Spóźniony bieg','Bieg z 7 lipca dodany 11 lipca. Zawodnik wyraźnie udostępnił ten wpis. 5 km · 26:00. Nie przypisano go do żadnej jednostki.','Sprawdź przypisanie'],
+ ['Sprawdź','Zmiana trenera','Nowa relacja · od 10 lipca. Bez poprzednich rozmów, planów i historii zdrowia.','Sprawdź nowy zakres'],
+ ['Sprawdź','Nakładające się pomiary','Trzy źródła z tym samym czasem startu. Zachowaj oryginały w dzienniku. Osobno wyjaśnij wkład do Pucharu.','Przekaż do weryfikacji'],
+ ['Sprawdź','Brak potwierdzenia','Sprawdź aktualną wersję przed ponowieniem. Raport grupowy może poczekać.','Sprawdź wynik zapisu']
+]
+const next=['Szkic kontaktu · „Czy możemy omówić Twój plan?”','Szkic · „Czy zostawiamy wolne, czy chcesz omówić własny wpis?”','Serwer · 6 km. Twoja kopia · 5 km. Otwórz kopię tylko jako szkic.','Poniedziałek · 8 km. Środa · 5 km. Bez automatycznej publikacji.','Jeden wynik pasuje do dwóch jednostek. Potrzebne wyjaśnienie przed przypisaniem.','Tylko plan od 10 lipca. Sprawdź aktualną zgodę przed publikacją.','Do wyjaśnienia w klasyfikacji. Dziennik pozostaje bez zmian.','Serwer potwierdził wersję 8. Nie ponawiaj zapisu.']
+let s=get('team',{size:50,type:-1,q:'',offset:0,done:[],blocked:[],scroll:0})
+let locked=get('locked',false),draft='',selected=0
+const save=()=>store('team',s)
+const name=i=>['Ania','Bartek','Ela','Igor','Maja','Olek','Zosia','Jan'][Math.floor((i-1)/8)%8]+' #'+String(i).padStart(3,'0')
+const type=i=>(i-1)%types.length
+const active=i=>Number.isInteger(i)&&i>=1&&i<=s.size&&!s.blocked.includes(i)
+function list(){
+ const all=Array.from({length:s.size},(_,i)=>i+1).filter(i=>active(i)&&!s.done.includes(i))
+ const filtered=all.filter(i=>(s.type<0||type(i)===s.type)&&name(i).toLowerCase().includes(s.q.toLowerCase())).sort((x,y)=>type(x)-type(y)||x-y)
+ const first=filtered[0]
+ el('lead').innerHTML=first?a('case-'+first,'Najpierw · '+name(first)+' →','primary'):''
+ if(s.offset>=filtered.length)s.offset=Math.max(0,Math.floor((filtered.length-1)/20)*20)
+ el('count').textContent=filtered.length+' spraw w widoku · pilne w zespole: '+all.filter(i=>type(i)===0).length
+ el('tickets').innerHTML=filtered.slice(s.offset,s.offset+20).map(i=>{
+ const [level,issue]=types[type(i)]
+ return a('case-'+i,`<span>${name(i)}</span><span>${issue}</span><b>${level}</b><span>Otwórz →</span>`,'ticket')
+ }).join('')||'<p>Brak spraw w tym widoku. Zmień filtr lub wielkość zespołu.</p>'
+ el('pages').innerHTML=tools(s.offset?button('prev','← Poprzednie'):'',first?`${s.offset+1}–${Math.min(filtered.length,s.offset+20)} z ${filtered.length}`:'',s.offset+20<filtered.length?button('next','Następne →'):'')
+ save()
+}
+function team(id){
+ if(locked)return page('Sesja wygasła',`<p>Treść szkicu jest ukryta. Po ponownym logowaniu sprawdź konto, klub i dostęp. Odświeżenie usuwa niewysłaną treść w tym laboratorium.</p>${tools(button('same','Piotr · ten sam klub','primary'),button('other','Inne konto lub brak praw'))}`,'day')
+ if(id){
+ if(!active(id))return page('Brak dostępu','Wybierz inną sprawę.','team')
+ const [priority,title,desc,action]=types[type(id)]
+ return page(title,`<b>${priority} · ${name(id)}</b><p>${desc}</p>
+ ${button('open',action,'primary')}<section id="step" hidden><hr><p>${next[type(id)]}</p><label>Robocza notatka<textarea id="draft" maxlength="400"></textarea></label>
+ <small>Tylko w tym widoku. Bez wysyłki i publikacji.</small>${button('done','Oznacz jako przejrzane')}</section>
+ <hr><small>Sprawdź przerwanie pracy · symulacja</small>${tools(button('expire','Utrata sesji'),button('revoke','Cofnięcie zgody'),button('change','Zmiana trenera'))}`,'team')
+ }
+ return `<section class="team"><div class="row"><h1>Sprawy zespołu</h1><div id="lead"></div></div>
+ <div class="tools"><label>Zespół<select id="size">${[50,100,500].map(n=>`<option>${n}</option>`).join('')}</select></label>
+ <label>Sprawy<select id="filter"><option value="-1">Wszystkie</option>${types.map((t,i)=>`<option value="${i}">${t[1]}</option>`).join('')}</select></label>
+ <label>Szukaj<input type="search" placeholder="Imię lub numer" id="search"></label>${button('clear','Wyczyść filtry')}</div>
+ <div class="row"><b id="count" role="status"></b><small>Piotr · trener / BiegaMy</small></div>
+ <div id="tickets"></div><div id="pages"></div></section>`
+}
+let route='',id=0
+function render(){
+ route=location.hash.slice(1)||'day'
+ id=/^case-\d+$/.test(route)?Number(route.slice(5)):0
+ const coach=route==='team'||!!id
+ if(!coach&&locked){draft='';selected=0}
+ if((id!==selected||!coach)&&!locked){draft='';selected=id}
+ document.querySelectorAll('nav a').forEach(l=>{if(l.hash===(coach?'#team':route==='studio'?'#studio':'#day'))l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')})
+ el('view').innerHTML=coach?team(id):athlete(route)
+ el('notice').textContent=''
+ if(el('tickets')){
+ el('size').value=s.size;el('filter').value=s.type;el('search').value=s.q
+ el('size').onchange=el('filter').onchange=el('search').oninput=()=>{
+ s.size=+el('size').value;s.type=+el('filter').value;s.q=el('search').value.slice(0,80);s.offset=s.scroll=0;list()}
+ list()
+ }
+ const h=document.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true})
+ scrollTo(0,el('tickets')?s.scroll:0)
+}
+document.addEventListener('click',e=>{
+ const k=e.target.closest('button')?.id
+ if(!k)return
+ const note=t=>el('notice').textContent=t
+ if(['verify','share','request','mistake'].includes(k)){
+ if(!navigator.onLine){el('result').textContent='Brak sieci. Nie wysłano. Spróbuj ponownie po odzyskaniu połączenia.';return}
+ if(k==='request'){store('request',true);render();return}
+ el('result').textContent={verify:'Nadal brak potwierdzenia z urządzenia.',share:'Symulacja · wybrano jeden bieg dla Toli.',mistake:'Symulacja · oczekujemy na weryfikację. Alarm pozostaje aktywny.'}[k]
+ return
+ }
+ if(k==='clear'){s.type=-1;s.q='';s.scroll=s.offset=0;render()}
+ if(['prev','next'].includes(k)){s.offset+=k==='next'?20:-20;s.scroll=0;render()}
+ if(k==='open'){el('step').hidden=false;el('draft').focus()}
+ if(k==='expire'){draft=el('draft').value;locked=true;store('locked',true);render()}
+ if(k==='same'||k==='other'){
+ if(k==='same'&&!navigator.onLine){note('Brak sieci. Nie można potwierdzić dostępu.');return}
+ const restore=k==='same'&&selected&&active(selected)
+ locked=k==='other';store('locked',locked)
+ if(!restore){draft='';selected=0;location.hash='denied';render();return}
+ location.hash='case-'+selected;render()
+ if(draft){el('step').hidden=false;el('draft').value=draft;el('draft').focus();note('Przywrócono kopię do sprawdzenia. Porównaj z bieżącą wersją przed zapisem.')}
+ }
+ if(['revoke','change','done'].includes(k)){
+ if(k!=='done'){s.blocked.push(id);s.q=''}else s.done.push(id)
+ draft='';save();location.hash='team'
+ }
+})
+history.scrollRestoration='manual'
+function position(){if(el('tickets')&&location.hash==='#team'){s.scroll=scrollY;save()}}
+window.addEventListener('scroll',position)
+window.addEventListener('pagehide',position)
+window.addEventListener('hashchange',render)
+function network(){el('network').textContent=navigator.onLine?'':'Offline · widzisz symulację. Bez wysyłki i potwierdzeń.'}
+for(const event of ['offline','online','pageshow'])window.addEventListener(event,network)
+network();render()
+</script></html>

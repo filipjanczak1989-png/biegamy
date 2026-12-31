@@ -41,7 +41,7 @@ export function persona(root,liteButton){
  function nextLook(){
   lookTimer=setTimeout(()=>{
    if(!visible())return
-   if(!root.dataset.paused&&!['focus','think'].includes(root.dataset.pose)){
+   if(!root.dataset.paused&&!['focus','think','quiet','speak','smile'].includes(root.dataset.pose)){
     const x=(Math.random()<.5?-1:1)*(root.dataset.pose==='listen'?1.2:2.4)
     for(const a of gaze??[])a.cancel()
     gaze=pupils.map(g=>g.animate([{translate:'0px'},{translate:x+'px 0.8px',offset:.12},{translate:x+'px 0.8px',offset:.72},{translate:'0px'}],{duration:800,easing:'ease-out'}))

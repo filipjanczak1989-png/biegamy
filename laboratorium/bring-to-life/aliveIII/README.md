@@ -1,35 +1,14 @@
-# Wiesław • Alive V · Make Him Alive for Real
+# BiegaMy · One That Understands You / Alive VI
 
-Lokalne laboratorium BiegaMy z kontami próbnymi. Korzystaj wyłącznie z danych przykładowych. Nie podawaj klucza. Odpowiedzi pochodzą z lokalnych reguł One i opcjonalnego symulatora Cloud III. Pakiet nie łączy się z płatnym modelem.
+Rozpakuj cały folder na Windows x64 i uruchom Start.cmd. Zostaw okno konsoli otwarte. W pakiecie jest Node.js 24.12.0 z licencją. W razie potrzeby otwórz adres localhost z konsoli w Chrome. Zamknij poprzednią kartę przed otwarciem nowej. Zatrzymanie lokalnego serwera przez Ctrl+C.
 
-## Pierwsze uruchomienie na Windows x64
+Wyłącznie laboratorium. Wszystkie dane są syntetyczne. Nie wpisuj informacji prywatnych. Brak sprzętowego mikrofonu, odtwarzania dźwięku, połączenia z zegarkiem i usług płatnych. Alarm w scenariuszu jest fikcyjny. Demonstrator nie wzywa służb i nie steruje treningiem.
 
-1. Rozpakuj cały ZIP do osobnego folderu i uruchom Start.cmd. W paczce jest przenośny Node.js 24.12.0 z licencją. Wymagany aktualny Chrome. Jeśli otworzy się inna przeglądarka, przeklej lokalny adres z konsoli do Chrome. Zostaw konsolę otwartą.
-2. Wybierz **Test głosu**. Próba korzysta z lokalnej syntezy i nie włącza mikrofonu. W **Głos i tempo** sprawdzisz, dlaczego włączył się Lite lub tryb statyczny. W menu u góry zmienisz mimikę. Wybór ręczny dotyczy bieżącego adresu lokalnego. Ograniczenie ruchu w systemie ma zawsze pierwszeństwo.
-3. Wypróbuj **Porozmawiaj** albo **Wolę napisać**. W Głos i tempo są trzy tryby Cloud III. „Piszę i czytam” wyłącza automatyczny odczyt. „Piszę, Wiesław odpowiada głosem” czyta bez nasłuchu. „Rozmawiam swobodnie” pozwala również mówić po naciśnięciu przycisku. Jeśli przycisk rozmowy zniknął, sprawdź ten wybór.
-4. **Przerwij** zatrzymuje odpowiedź. **STOP** osobno kończy rozmowę i zgłasza żądanie zatrzymania treningu. Bez potwierdzenia urządzenia sprawdź stan na zegarku. W razie utraty łączności pozostaw kartę otwartą, by sterownik mógł ponowić STOP.
-5. O jest nadal domyślny. Przycisk **Portret A** zmienia wyłącznie wygląd. Powrót przez **Portret O**. Historia ostatnich 30 par w tej karcie jest oddzielona od trwałych wspomnień i czyszczona m.in. po ukryciu karty. Pamięć próbna używa lokalnej bazy Pocket IV.
+1. Zawodnik · obejrzyj wstrzymany plan, odprawę, zegarek i prośbę do trenerki. Przejdź do wyjaśnienia pomyłki. Stan ochronny w tej makiecie jest stały.
+2. Trener · zmień liczbę osób, otwórz pierwszą sprawę i wprowadź przykładową notatkę. Wybierz utratę sesji i zasymuluj powrót. Szkic w tym widoku istnieje tylko w RAM. Zmiana kontekstu lub F5 usuwa treść. Dane kolejki i wybór filtrów wracają w tej karcie. Nowa niezależna sesja przeglądarki zeruje scenariusze.
+3. Alive VI · otwórz osobny symulator. Użyj „Porozmawiaj” i przykładowej wypowiedzi lub „Wolę napisać”. „Dłuższa próba mimiki” pokazuje ruch podczas symulowanego odczytu. Wypróbuj przerwanie i STOP. Portret O jest domyślny. Zmniejsz ruch w systemie, aby sprawdzić tryb statyczny. Ochrona i pamięć w tym module należą do sterownika Cloud III, osobnego od makiety powrotu. Dane próbne rozmowy korzystają z odrębnej bazy w %LOCALAPPDATA%\.BiegaMy-AliveVI.
+4. Galeria.html działa również bez serwera. W Specyfikacja.md opisano wyniki i zależności integracji.
 
-## Odsłuch z Filipem
-
-Zacznij od Adama z tempem 0,95× i wysokością 1×. W drugim odsłuchu porównaj 1× i ten sam tekst. Zmień tylko jeden parametr naraz. Porównaj Paulinę, jeżeli jest zainstalowana. Głośność, wysokość i tempo dotyczą kolejnych odczytów. Głos systemowy może ograniczać zmianę wysokości. Zapisz ocenę naturalności i czy końcówki są wyraźne. Nie oceniaj jakości głosu wyłącznie na podstawie ruchu ust.
-
-Brak głosu na liście oznacza, że Chrome nie zgłasza go jako polskiego głosu lokalnego. Dodaj go w ustawieniach mowy Windows i uruchom Chrome ponownie. Sprawdź poziom głośności, wyciszenie karty i wyjście dźwięku. Gdy brakuje pakietu rozpoznawania mowy, nadal można pisać. Diagnostyka głosu pokazuje czasy i zdarzenia bez zapisu wypowiedzi. W razie zajętego mikrofonu zakończ rozmowę w drugiej karcie.
-
-## Astra Lokalna • odbiór urządzeń
-
-- Windows 1366 × 584. Sprawdź wybór automatyczny i ręczny, start Adama, brak ruchu przed pierwszym zdarzeniem, powrót spojrzenia, żart, długie zdanie, przerwę i STOP w połowie zdania. Powtórz z wyłączonymi animacjami systemowymi. Nie wyłączaj preferencji dostępności wbrew użytkownikowi.
-- Samsung M12. Na własnym urządzeniu testowym z autoryzowanym USB użyj przekierowania portu localhost w Chrome DevTools lub adb reverse tcp:PORT tcp:PORT, gdzie PORT to numer z konsoli. Otwórz ten sam adres 127.0.0.1 w Chrome telefonu. Po teście usuń przekierowanie. Nie wystawiaj serwera na sieć publiczną. Sprawdź dostępne lokalnie głosy telefonu, dotyk, powrót z tła i tekst 200%. Nie zakładaj dostępności Microsoft Adam na Androidzie.
-- Po 10 i 30 minutach zanotuj zmęczenie wzroku w skali 0–10. Przerwij w razie dyskomfortu. Zapisz urządzenie, tryb, nazwę głosu, tempo, wysokość, czas startu, ewentualny kod błędu i wynik STOP. Nie przekazuj treści rozmów.
-
-## Integracja
-
-Punkt wyjścia Pocket II 75aa8276c8e24acaef3ebe74acc2807a452a0710. Cloud III GIVE HIM A VOICE 1106241dba1abaae9c9e369143dc29b7fe3f0d0b. Własny serwer montuje oryginalne lab, dusza, portySportsBrain, pamiecHttp, symulator3 i limity. Sterownik rozmowaGlosowa prowadzi także próbę i odczyt wiadomości z klawiatury. Widok obserwuje zdarzenia i nie tworzy własnej kolejki audio. Stan modelu i koszt są widoczne na ekranie, a szczegóły w diagnostyce odpowiedzi. Sygnał przepadla i wycofanie zgody zwalniają pole wpisywania.
-
-Z repozytorium polecenie node build.mjs ŚCIEŻKA_DO_CZYSTEJ_BAZY_CLOUD_III NOWY_KATALOG buduje aplikację bez binariów. Pakiet Windows dodatkowo zawiera Galeria.html, dowody oraz win-x64/node.exe i LICENSE z oficjalnego archiwum node-v24.12.0-win-x64.zip. Na Linuxie użyj node server.mjs z katalogu paczki. Nie uruchamiaj samych modułów core.
-
-### Przyszła synteza lokalna
-
-expression(root, window, settings, notify) udostępnia port zdania i frame(owner, sample). Integrator przekazuje jako owner bieżący obiekt zdania powstały przez port.SpeechSynthesisUtterance. Adapter przyszłego lektora powinien przekazywać zdarzenia start, pause, resume, end oraz error na osi odtwarzania. Dopiero po start wolno wywołać frame z obiektem {amplitude: 0.6} albo {viseme: 'round'}. Obsługiwane kształty to closed, open, round i wide. Amplituda jest ograniczana do 0–1. To energia głosu lektora, nigdy sygnał mikrofonu. false oznacza pominiętą próbkę, m.in. obce zdanie, pauzę, statyczny widok lub zbyt mały odstęp. Po pierwszej przyjętej próbce sterowanie kształtem ust należy do sygnału zewnętrznego do końca zdania. Bez tego sygnału akcenty wyznaczają granice słów, a przed nimi ograniczona czasem szacunkowa sekwencja ruchów. Nie są to zmierzone fonemy.
+Budowa z repozytorium wymaga Node 24 i czystego checkoutu Cloud III na SHA z versions.mjs. Uruchom node build.mjs ŚCIEŻKA_DO_BAZY NOWY_KATALOG i z wynikowego katalogu node server.mjs. Portable Node i dowody są dodatkami do ZIP.
 
 🟣 ASTRA CLOUD II — PRODUCT DESIGN & EXPERIENCE

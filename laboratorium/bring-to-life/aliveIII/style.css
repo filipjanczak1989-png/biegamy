@@ -349,3 +349,10 @@ body[data-static] .face .cheek{opacity:.23}
 }
 #lipTrace{display:block;font-variant-numeric:tabular-nums}
 [data-voicing]:not([data-static]) .coach .mouth{fill:url(#lips)}
+.vi-back{display:inline-block;color:#ffc292;padding:.65rem .15rem;text-decoration:none}
+.vi-back:focus-visible{outline:3px solid white}
+#reply{white-space:pre-line;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=full][data-interrupted]:not([data-stop],[data-held]) .coach .face{animation:ack .42s ease-out}
+ @keyframes ack{0%,100%{translate:0 0}40%{translate:0 2px}}
+}

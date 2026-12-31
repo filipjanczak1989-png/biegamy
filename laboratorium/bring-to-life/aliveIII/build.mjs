@@ -25,3 +25,6 @@ for(const file of files){
 for(const name of ['Start.cmd','versions.mjs','server.mjs','style.css','studio.html','persona.mjs','view.mjs','pocket.mjs','memory.mjs','expression.mjs','portrait.mjs','diagnostics.mjs','README.md'])
  copyFileSync(new URL(name,import.meta.url),join(out,name))
 writeFileSync(join(out,'portrait.svg'),readFileSync(new URL('../index.html',import.meta.url),'utf8').split('<template id="wieslaw">')[1].split('</template>')[0])
+mkdirSync(join(out,'understands'))
+for(const name of ['one.html','one.css','one.mjs','visual.mjs'])
+ copyFileSync(new URL('understands/'+name,import.meta.url),join(out,'understands',name))

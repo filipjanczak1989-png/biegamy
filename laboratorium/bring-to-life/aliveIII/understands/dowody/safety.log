@@ -1,0 +1,10 @@
+PASS session offline and other account
+PASS transfer back and reload
+PASS no automatic clearance / no device receipt
+long sample window 0 32
+long sample window 1 34
+long sample window 2 34
+PASS alarm persists after F5
+PASS controller two steps Alarm wyjaśniony. Sprawdź plan ponownie. Wyjaśnienie nie oznacza gotowości do wysiłku.
+Gdyby jednak coś Ci dolegało, przerwij, a p
+PASS stop

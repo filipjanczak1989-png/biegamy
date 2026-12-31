@@ -1,0 +1,6 @@
+1366 2 50 50 spraw w widoku · pilne w zespole: 7 0
+1366 2 100 100 spraw w widoku · pilne w zespole: 13 0
+1366 2 500 500 spraw w widoku · pilne w zespole: 63 0
+F5 scroll 480 480
+after simulated freeze ['visible', None]
+PASS 1366 2

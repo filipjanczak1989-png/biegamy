@@ -4,22 +4,13 @@ import {diagnostics} from './diagnostics.mjs'
 import {persona} from './persona.mjs'
 import {memoryView} from './memory.mjs'
 import {rozmowaGlosowa,STANY,TRYBY} from './sterownik.mjs'
-import {expression} from './expression.mjs'
+import {face,ucho,usta} from './visual.mjs'
 const el=id=>document.getElementById(id)
 const zegar={teraz:()=>performance.now(),za:(ms,f)=>{const id=setTimeout(f,ms);return()=>clearTimeout(id)}}
 const test=document.querySelector('[name=test]').content==='yes'
 const screen=pocket(document.body)
 let playback='',testing=false,failure='',notice=''
 const audioSettings=()=>({pitch:el('pitch').valueAsNumber,rate:el('speed').valueAsNumber,volume:el('volume').valueAsNumber})
-const face=expression(document.body,window,audioSettings,event=>{
- playback=event
- if(event==='error')failure='Nie udało się odtworzyć głosu. Sprawdź głośność i wybrany głos.'
- speaker()
-})
-const {ucho,usta}=test?await import('./proba.mjs'):{
- ucho:(await import('./ucho-chrome.mjs')).uchoChrome(),
- usta:(await import('./usta-chrome.mjs')).ustaChrome(face.port)
-}
 let account='kasia'
 try{if(sessionStorage.getItem('alive-account')==='filip')account='filip'}catch{}
 el('account').value=account
@@ -96,7 +87,7 @@ function protect(){
 function render(){
  const {stan,powod,tryb}=current
  const extraRead=current.mowienie&&stan!=='odpowiadam'
- paint(extraRead?{stan:'odpowiadam'}:current,{held,stopped,joke,uncertain,serious,silent})
+ paint(pending?{stan:'przetwarzam'}:extraRead?{stan:'odpowiadam'}:current,{held,stopped,joke,uncertain,serious,silent})
  const busy=['przetwarzam','odpowiadam'].includes(stan)
  const listening=['slucham','slysze','czekam'].includes(stan)
  const blocked=held||stopped||!ready
@@ -105,7 +96,7 @@ function render(){
  el('talk').disabled=!ready&&!busy
  el('action').textContent=busy?'Przerwij odpowiedź':listening?'Zakończ rozmowę':'Porozmawiaj'
  if(extraRead||pending)el('action').textContent=extraRead?'Przerwij odczyt':'Przerwij oczekiwanie'
- if(extraRead&&!held&&!stopped)el('label').textContent=testing?'Próba głosu':'Czytam odpowiedź'
+ if(extraRead&&!held&&!stopped)el('label').textContent=testing?'Próba mimiki':'Czytam odpowiedź'
  el('examples').hidden=!test||blocked||!listening||!current.sluchanie
  el('remember').hidden=!ready||busy||listening||pending||!!extraRead
  screen.refresh({state:current,blocked,pending})
@@ -118,13 +109,14 @@ function render(){
  el('sampleResult').hidden=blocked||busy||listening||pending||extraRead
  el('account').disabled=stopped
  el('settings').hidden=false
- el('phones').closest('label').hidden=busy||listening||pending||!!extraRead
+ el('phones').closest('label').hidden=true
+
  el('audioTools').hidden=blocked||busy||listening||pending||!!extraRead
  el('preview').hidden=held||stopped
  el('withdraw').hidden=blocked||!el('consent').checked||!(busy||listening||pending||extraRead)
  speaker()
  el('consent').disabled=held||stopped
- el('hint').textContent=held||stopped?'':notice||help[powod]||(test?'Próba głosu · bez sprzętu':'')
+ el('hint').textContent=held||stopped?'':notice||help[powod]||''
  if(silent&&!extraRead&&!blocked&&!busy)el('label').textContent='Jestem obok'
  if(!extraRead&&stan==='gotowy'&&el('reply').textContent&&!held&&!stopped&&!pending&&el('you').textContent)el('label').textContent='Wiesław'
 
@@ -197,6 +189,11 @@ function check(){
  }).catch(()=>{if(turn===epoch)el('label').textContent='Nie znam stanu ochrony. Sprawdź połączenie i odśwież stronę.'})
 }
 el('talk').onclick=()=>{
+ if(current.mowienie&&!held&&!stopped){
+  face.stop()
+  document.body.dataset.interrupted=''
+  setTimeout(()=>delete document.body.dataset.interrupted,700)
+ }
  notice=failure=''
  if(current.mowienie&&current.stan!=='odpowiadam'){controller.przerwij();return}
  if(pending){pending=false;turnId++;controller.uniewaznij();link.przerwij();render();return}
@@ -260,7 +257,7 @@ modes.onchange=()=>{
 }
 function speaker(){
  const name=usta.nazwa?.()||el('voices').value
- const message=test?'Próba bez sprzętu':failure||(!usta.dostepne()?'Brak polskiego głosu · odpowiedzi na ekranie':
+ const message=test?(current.mowienie?'Symulacja odczytu · bez dźwięku':'Bez mikrofonu i dźwięku'):failure||(!usta.dostepne()?'Brak polskiego głosu · odpowiedzi na ekranie':
  !audioSettings().volume?'Lektor wyciszony · głośność 0%':
  playback==='lost'?'Brak sygnału od lektora. Możesz przerwać odczyt.':playback==='speaking'?'Mówi '+name:playback==='paused'?'Lektor wstrzymany':
  playback==='waiting'?'Czekam na lektora. Jeśli nadal jest cicho, przerwij i sprawdź wybrany głos.':
@@ -279,8 +276,8 @@ function voices(){
  if(selected)select.value=selected
  else select.selectedIndex=-1
  el('sample').disabled=!audioSettings().volume
- el('sample').textContent=names.length?'Test głosu':'Jak włączyć głos?'
- el('voiceInfo').textContent=names.length?'Test nie włącza mikrofonu. Zmiany dotyczą kolejnego odczytu.':'W Windows dodaj polski głos w ustawieniach mowy, a na telefonie pobierz polski głos w ustawieniach zamiany tekstu na mowę. Uruchom przeglądarkę ponownie. Potrzebny jest głos dostępny lokalnie.'
+ el('sample').textContent=test?'Dłuższa próba mimiki':names.length?'Test głosu':'Jak włączyć głos?'
+ el('voiceInfo').textContent=test?'Odczyt i słuchanie są symulowane. Możesz przerwać w dowolnej chwili.':names.length?'Test nie włącza mikrofonu. Zmiany dotyczą kolejnego odczytu.':'W Windows dodaj polski głos w ustawieniach mowy, a na telefonie pobierz polski głos w ustawieniach zamiany tekstu na mowę. Uruchom przeglądarkę ponownie. Potrzebny jest głos dostępny lokalnie.'
  render()
 }
 el('voices').onchange=()=>{failure='';usta.wybierz?.(el('voices').value);speaker()}
@@ -301,7 +298,10 @@ el('sample').onclick=async()=>{
  }
  testing=true;failure='';joke=false
  el('talk').focus({preventScroll:true})
- const r=await controller.testLektora('Cześć, tu Wiesław. Jak mnie słyszysz?')
+ const passage='Cześć, tu Wiesław. Zostanę tutaj, jeśli chcesz coś dopowiedzieć. Możesz zadać pytanie, przerwać mi w połowie zdania albo po prostu chwilę pomilczeć.'
+ el('reply').textContent=passage
+ el('you').textContent='Próba mimiki'
+ const r=await controller.testLektora(passage)
  testing=false
  el('sampleResult').textContent=r.wynik==='ok'?
   [r.glos,r.msDoGlosu==null?'Brak sygnału startu':'Start po '+r.msDoGlosu+' ms','Całość '+r.ms+' ms'].filter(Boolean).join(' · '):
@@ -315,9 +315,9 @@ function badge(){
 }
 finish.addEventListener('change',badge)
 preview.onclick=()=>{finish.value=finish.value==='A'?'O':'A';finish.dispatchEvent(new Event('change'))}
-window.speechSynthesis?.addEventListener('voiceschanged',voices)
+
 voices()
-navigator.mediaDevices?.addEventListener('devicechange',()=>{resetAudio();controller.zakoncz('uzytkownik')})
+
 el('message').onkeydown=e=>{
  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}
 }
@@ -337,11 +337,24 @@ window.addEventListener('offline',()=>{
  notice=help.polaczenie;render()
 })
 window.addEventListener('online',()=>{if(!stopped&&!held){notice='';check()}})
-document.onvisibilitychange=()=>{
- if(document.hidden){resetAudio();showChoices(null);closeMemory(false);clearTurn();el('reply').textContent=el('you').textContent='';epoch++;pending=ready=false;controller.zakoncz('karta-ukryta');render()}
- else check()
+let suspended=false
+function sleep(){
+ if(suspended)return
+ suspended=true
+ resetAudio();showChoices(null);closeMemory(false);clearTurn()
+ el('reply').textContent=el('you').textContent=''
+ epoch++;pending=ready=false;controller.zakoncz('karta-ukryta');render()
 }
-window.onpagehide=()=>{resetAudio();closeMemory(false);clearTurn();controller.zakoncz('karta-ukryta')}
+function wake(){
+ if(document.hidden||!suspended)return
+ suspended=false
+ check()
+}
+document.addEventListener('visibilitychange',()=>document.hidden?sleep():wake())
+document.addEventListener('freeze',sleep)
+document.addEventListener('resume',wake)
+window.addEventListener('pagehide',sleep)
+window.addEventListener('pageshow',wake)
 check()
 
 // Numery, treść, dostępność opcji i wynik decyzji dostarcza ONE BUTTON IV.
@@ -376,7 +389,9 @@ function showChoices(info){
       held=false
       delete document.body.dataset.held
       el('danger').textContent=''
-      el('reply').textContent=answer.tresc
+      // Preserve the controller's caution, without suggesting automatic return to exercise.
+      const caution=String(answer.tresc??'').replace(/^Dobrze, wracamy do planu\.\s*/u,'')
+      el('reply').textContent='Alarm wyjaśniony. Sprawdź plan ponownie. Wyjaśnienie nie oznacza gotowości do wysiłku.\n'+caution
       showChoices(null)
       render()
       el('talk').focus()
