@@ -1,9 +1,10 @@
 // Serwer demonstratora centrum analiz. Uruchomienie: node one/sport-science/demo/serwer.mjs [port]. Pliki podaje serwer demonstratora map (cały katalog one/),
-// a ten plik dokłada dwa adresy z danymi liczonymi po stronie serwera. Dane są wyłącznie syntetyczne (dane-probne.mjs).
+// a ten plik dokłada adresy z danymi liczonymi po stronie serwera. Dane są wyłącznie syntetyczne (dane-probne.mjs).
 import http from 'node:http'
 import {serwer as pliki} from '../../mapy/demo/serwer.mjs'
 import {zawodnik,ZAWODNICY,DZIS} from '../dane-probne.mjs'
 import {centrum,okresDowolny} from '../centrum.mjs'
+import {przyklady} from '../odbior/przyklady-wyjasnienia.mjs'
 const DATA=/^\d{4}-\d{2}-\d{2}$/
 export function serwer(){
   const reszta=pliki().listeners('request')[0],pamiec=new Map
@@ -14,6 +15,7 @@ export function serwer(){
     if(q.method!=='GET')return json(405,'{"blad":"tylko odczyt"}')
     const k=u.searchParams.get('z')
     if(u.pathname==='/sport-science/api/zawodnicy')return json(200,JSON.stringify({dzis:DZIS,zawodnicy:ZAWODNICY.map(x=>({klucz:x,nazwa:dane(x).z.nazwa,opis:dane(x).z.opis}))}))
+    if(u.pathname==='/sport-science/api/wyjasnienia')return json(200,JSON.stringify(przyklady()))
     if(!ZAWODNICY.includes(k))return json(404,'{"blad":"nie ma takiego zawodnika"}')
     if(u.pathname==='/sport-science/api/centrum')return json(200,dane(k).c)
     if(u.pathname==='/sport-science/api/okres'){

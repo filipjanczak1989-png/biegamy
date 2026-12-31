@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Sports Brain V: Fair Play
 
 Wzorzec i kontrakt dla 1.4.7. W One nic nie zmieniono. Zmierzone na nominacji 1.4.6 (`db578595`), bez modelu językowego i bez prawdziwych danych.

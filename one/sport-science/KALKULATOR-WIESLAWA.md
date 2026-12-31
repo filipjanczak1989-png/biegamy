@@ -1,3 +1,5 @@
+> **Zastąpiony 31.12.2026.** Nie wdrażaj z tego pliku. Obowiązuje `kontrakt-koncowy.json`.
+
 # Kalkulator sportowy Wiesława: kontrakt i integracja
 
 > 1.4.6: kontrakt ma wersję `biegamy-kalkulator-wieslawa-v2`. Doszły `porownaj`, `przewyzszenia`, `ocena_wykonania`, wątek obliczeń i `dopowiedz`; wyniki funkcji z v1 mają te same liczby i dodatkowe pole `watek`. Opis zmian: `KONTRAKT-NARZEDZI-1.4.6.md`.

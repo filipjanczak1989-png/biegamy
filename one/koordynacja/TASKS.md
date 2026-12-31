@@ -20,21 +20,6 @@ Baza dla wszystkich: najnowszy numer gałęzi `codex/claudius-master-integration
 | SI-01 | Klaudiusz Cloud II | P2 | przydzielone, gałęzi nie widać | Analiza trasy i statystyki jako czyste funkcje na `przebieg()`, z jedną definicją tempa. Miejsca: `MIEJSCA-INTEGRACJI.md` | nowy tekst zgody przed użyciem tras i tętna z Intervals |
 | WI-01 | Klaudiusz Cloud III | P2 | w pracy, potwierdzone: 0315862b | Lepsze rozumienie i mowa Wiesława przez `rozmowca`, bez drugiego silnika. Bez klucza działa jak dziś | wynik próby Haiku Dyrektora |
 
-## Operation Native Run
-
-Osobny projekt laboratoryjny, osobna gałąź `codex/native-run-integration`. Zakres plików, kontrakt, kolejność i kryteria: `NATIVE-RUN.md`.
-
-| ID | Kto | Stan | Co ma być prawdą na końcu |
-|---|---|---|---|
-| NR-00 | Klaudiusz I | w pracy | Kontrakt, baza dla zespołu, szkielet, integracja |
-| NR-01 | Klaudiusz Cloud | gotowe do wzięcia, baza 1 | Niezależny wzorzec z bazy 1, potem Kotlin z bazy 2 |
-| NR-02 | Astra Cloud I | gotowe do wzięcia, baza 1 | Awarie dziennika i synchronizacja bez duplikatów |
-| NR-03 | Astra Cloud II | gotowe do wzięcia, baza 1 | Ekran aktywnego treningu na atrapie mostu |
-| NR-04 | Astra Cloud III | gotowe do wzięcia, baza 2 | Usługa i dziennik działające bez ekranu |
-| NR-05 | Astra Cloud IV, Janusz | gotowe do wzięcia, baza 1 | Scenariusze awarii, potem niezależny werdykt |
-| NR-06 | Astra Lokalna | gotowe do wzięcia: sam spis komputera | Stanowisko i fizyczne urządzenie po zgodach |
-| NR-07 | Wicedyrektor | gotowe do wzięcia | Audyty i egzamin z niespodzianką |
-
 ## Operacja jednego wydania: 1.4.0
 
 Zamrożone 1.3.3 (`50cdf1cc`, gałąź `wydanie/one-1.3.3`) zostaje punktem odniesienia. Praca: `codex/claudius-stabilizacja-133`.

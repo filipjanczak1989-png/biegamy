@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Odbiór sportowy 1.4.5: Every Second Counts
 
 Badany numer: `9ed3b0cbcf952614b4c6026b0c611b89d56666ab` (`origin/wydanie/one-1.4.5`), odłączona kopia, bez zmian. Dane syntetyczne. Autor: Klaudiusz Cloud II. Nie poprawiałem kodu produktu.

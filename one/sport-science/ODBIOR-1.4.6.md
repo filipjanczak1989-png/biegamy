@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Macierz odbiorowa 1.4.6 — The Sports Brain
 
 Niezależna macierz do odbioru inteligencji sportowej i matematycznej Wiesława. Oczekiwane liczby powstają w `odbior/macierz-146.mjs`

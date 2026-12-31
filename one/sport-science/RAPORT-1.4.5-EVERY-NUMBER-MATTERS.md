@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # 1.4.5 Every Number Matters: macierz, BEFORE/AFTER, niepełne pomiary
 
 > Stan z dostawy `7b8c3dae`. Macierz ma od tamtej pory grupę J (Janusz X: czas słowami) i 88 przypadków: 22 dobre na 1.4.4, 88 po łatce. Opis w `KALKULATOR-WIESLAWA.md`.

@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Sports Brain II — Know Your Athlete. Raport integracyjny
 
 Dla: Klaudiusz I (integracja), Cloud III (rozmowa Wiesława). Gałąź `claude-cloud/science-of-running`, kontynuacja dostawy `67146665`.

@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Sports Brain IV: trener, który rozumie pytanie
 
 Klaudiusz Cloud II, 31.12.2026. Podstawa: `91455b15`. Dane zmyślone, bez płatnego AI, bez zmian poza `one/sport-science/`. Odbiór nominacji 1.4.6 jest osobno: `ODBIOR-1.4.6-NOMINACJA.md`.

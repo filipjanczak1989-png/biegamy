@@ -13,9 +13,9 @@ test('144 odznaki, 111 reguł działa i trzyma próg w starej aplikacji',()=>{
   assert.ok(z.every(x=>x.stara&&!x.podProgiem&&!x.onePodProgiem))
   assert.deepEqual(po(x=>x.stara===undefined&&!['brak','baza'].includes(x.regula)),[])
 })
-test('One podaje regułom cztery liczby i dlatego nie przyzna jedenastu odznak',()=>{
-  assert.deepEqual(faktyOne,['wyslane','wygrane','znajomi','obserwowani']);assert.equal(oneMaOdczucia,false)
-  assert.equal(po(x=>x.one===false).length,11);assert.equal(po(x=>x.dostepnosc==='tak').length,98)
+test('One podaje regułom dziewięć liczb i nie przyzna sześciu odznak: czterech wstrzymanych i dwóch pominiętych',()=>{
+  assert.deepEqual([...faktyOne].sort(),['dawne','doJednejOsoby','obserwowani','signups','wiadomosci','wygrane','wyslane','zaakceptowane','znajomi']);assert.equal(oneMaOdczucia,false)
+  assert.deepEqual(po(x=>x.one===false).sort(),['7_usmiechow','easter_egg','kiepski_dzien','pierwszy_koment','urodzinowy_run','wieczny_optymista']);assert.equal(po(x=>x.dostepnosc==='tak').length,103)
 })
 test('31 odznak bez reguły ma grupę, uwagę i propozycję',()=>{
   const bez=po(x=>x.regula==='brak');assert.equal(bez.length,31)

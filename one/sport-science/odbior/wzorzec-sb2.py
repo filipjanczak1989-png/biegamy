@@ -467,7 +467,7 @@ def znajdz(lo, hi):
                 d = [a, a, a, a, a - c, b, a]
                 m = mono_dokl(d)
                 if m and lo < m < hi: return d
-prog_mono('monotonia dokładna tuż ponad 2 (między 2,00 a 2,05)', znajdz(2.005, 2.045), znane='SB2-01')
+prog_mono('monotonia dokładna tuż ponad 2 (między 2,00 a 2,05)', znajdz(2.005, 2.045))
 prog_mono('monotonia 2,06: sygnał', znajdz(2.055, 2.09))
 prog_mono('monotonia 1,97: bez sygnału', znajdz(1.955, 1.99))
 prog_mono('jednakowe dni: monotonia 4, sygnał', [70] * 7)

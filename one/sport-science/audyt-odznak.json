@@ -3,7 +3,12 @@
   "wyslane",
   "wygrane",
   "znajomi",
-  "obserwowani"
+  "obserwowani",
+  "zaakceptowane",
+  "dawne",
+  "wiadomosci",
+  "doJednejOsoby",
+  "signups"
  ],
  "oneMaOdczucia": false,
  "odznaki": [
@@ -1774,12 +1779,11 @@
    "propozycja": "Podłączyć dane w One, reguła bez zmian. Źródło: starty zawodnika.",
    "stara": true,
    "podProgiem": false,
-   "one": false,
+   "one": true,
    "onePodProgiem": false,
    "rower": false,
    "tylkoWOkresie": false,
-   "brakWOne": "zapis na zawody",
-   "dostepnosc": "nie: One nie podaje regułom danych (zapis na zawody)"
+   "dostepnosc": "tak"
   },
   {
    "id": "5_startow",
@@ -1943,12 +1947,11 @@
    "propozycja": "Podłączyć dane w One, reguła bez zmian. One zna datę znajomości.",
    "stara": true,
    "podProgiem": false,
-   "one": false,
+   "one": true,
    "onePodProgiem": false,
    "rower": false,
    "tylkoWOkresie": false,
-   "brakWOne": "wiek znajomości",
-   "dostepnosc": "nie: One nie podaje regułom danych (wiek znajomości)"
+   "dostepnosc": "tak"
   },
   {
    "id": "coach_whisperer",
@@ -1962,12 +1965,11 @@
    "propozycja": "Podłączyć dane w One, reguła bez zmian. Liczyć tylko własne wiadomości albo poprawić opis.",
    "stara": true,
    "podProgiem": false,
-   "one": false,
+   "one": true,
    "onePodProgiem": false,
    "rower": false,
    "tylkoWOkresie": false,
-   "brakWOne": "liczba wiadomości do trenera",
-   "dostepnosc": "nie: One nie podaje regułom danych (liczba wiadomości do trenera)"
+   "dostepnosc": "tak"
   },
   {
    "id": "spam_friend",
@@ -1981,12 +1983,11 @@
    "propozycja": "Podłączyć dane w One, reguła bez zmian. Sama liczba, bez treści.",
    "stara": true,
    "podProgiem": false,
-   "one": false,
+   "one": true,
    "onePodProgiem": false,
    "rower": false,
    "tylkoWOkresie": false,
-   "brakWOne": "liczba wiadomości do jednej osoby",
-   "dostepnosc": "nie: One nie podaje regułom danych (liczba wiadomości do jednej osoby)"
+   "dostepnosc": "tak"
   },
   {
    "id": "pliszka",
@@ -2000,12 +2001,11 @@
    "propozycja": "Podłączyć dane w One, reguła bez zmian. One zna przyjęte zaproszenia.",
    "stara": true,
    "podProgiem": false,
-   "one": false,
+   "one": true,
    "onePodProgiem": false,
    "rower": false,
    "tylkoWOkresie": false,
-   "brakWOne": "przyjęte zaproszenia",
-   "dostepnosc": "nie: One nie podaje regułom danych (przyjęte zaproszenia)"
+   "dostepnosc": "tak"
   },
   {
    "id": "pierwszy_pojedynek",

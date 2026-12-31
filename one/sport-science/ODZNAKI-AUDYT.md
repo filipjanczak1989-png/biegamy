@@ -1,52 +1,211 @@
-# Audyt 144 odznak BiegaMy
+# Audyt 144 odznak po integracji
 
-Stan z 31.12.2026. Reguły i katalog w mojej gałęzi są identyczne z badaną nominacją. Audyt niczego nie przyznaje i nie wprowadza nowych zasad. Każda propozycja czeka na decyzję Dyrektora.
+Stan z 31.12.2026, One `37a8c607`. Każdą odznakę przepuściłem przez prawdziwą historię odznak One na bazie danych: przyznanie, próg, poprawka, restart, powtórka i przeniesienie ze starej aplikacji. Dane są zmyślone, zasad zdobywania nie zmieniałem.
 
 ## Wynik
 
 | | Liczba |
 |---|---|
 | Odznaki w katalogu | 144 |
-| Mają działającą regułę | 111 (w tym 2 wrześniowe z zamkniętym oknem) |
-| Nadała baza starej aplikacji | 2 |
-| Bez reguły, nikt nie może ich zdobyć | 31 |
-| Da się dziś zdobyć w One | 98 |
-| Mają regułę, ale One nie podaje jej danych | 11 |
+| Da się dziś zdobyć w One | 103 |
+| Wrześniowe 2026, okno zamknięte | 2 |
+| Wstrzymane do odbioru prywatności | 4 |
+| Pominięte decyzją Dyrektora (urodziny, klikanie logo) | 2 |
+| Nadawała baza starej aplikacji | 2 |
+| Bez reguły, nikt ich nie zdobędzie | 31 |
 
-Wszystkie 111 reguł sprawdziłem uruchomieniem: historia spełniająca warunek daje odznakę, historia tuż pod progiem jej nie daje. To samo zrobiłem drogą, którą One podaje dane regułom. Dane były syntetyczne, bez kont zawodników.
+| Sprawdzenie | Wynik |
+|---|---|
+| Przyznana poniżej progu | 0 |
+| Przyznana za rower albo za World | 0 |
+| Utracona po poprawce treningu | 0 |
+| Zmieniona po restarcie | 0 |
+| Przyznana dwa razy | 0 |
+| Przeniesiona ze starej aplikacji ze swoją datą | 144 z 144 |
+| Przepada bez otwarcia aplikacji w terminie | 2, tylko wrześniowe (przed przeliczeniem: 28) |
 
-## Najważniejsze ustalenia
+## Co wymaga decyzji
 
-1. **One nie może przyznać 11 odznak.** Ekran podaje regułom tylko cztery liczby: wysłane pojedynki, wygrane pojedynki, znajomych i obserwowanych. Brakuje odczuć, zapisu na zawody, komentarzy, wiadomości, przyjętych zaproszeń, wieku znajomości i daty urodzin. Odznaki zdobyte w starej aplikacji przechodzą do One mimo to.
-2. **Galeria One pokazuje 31 odznak, których nie da się zdobyć,** z podpisem „Brak aktywnej reguły”. Stara aplikacja je ukrywa. Zawyżają też liczbę wszystkich odznak w gablocie.
-3. **13 odznak biegowych stara aplikacja daje także za rower.** One liczy tylko biegi, więc tego błędu nie ma.
-4. **26 odznak tygodniowych i miesięcznych zależy od otwarcia aplikacji w tym okresie.** Kto wejdzie dopiero później, nie dostanie ich mimo spełnionego warunku.
-5. **Trening siłowy i rower podtrzymują serię dni w starej aplikacji, w One nie.** Ta sama osoba może mieć w One krótszą serię.
-6. **Opis i reguła mówią co innego** przy kilku odznakach, między innymi `po_kontuzji`, `pierwszy_fan` i `coach_whisperer`. Szczegóły są w tabeli.
+1. **Data w gablocie.** 26 odznak tygodniowych i miesięcznych ma datę treningu. Pozostałe 79 ma chwilę otwarcia aplikacji, choć przyznaje je ten sam trening. Zasada „decyduje data treningu” brzmi ogólnie, a zgoda na przeliczenie objęła 26.
+2. **31 odznak bez reguły widać w galerii One**, choć nikt ich nie zdobędzie. Łatka 05 je ukrywa. Kto już ma taką odznakę, nadal ją widzi.
+3. **Odznaki, które nagradzają brak odpoczynku:** `14_dni_challenge`, `30_dni_challenge`, `bez_dnia_przerwy`, `maraton_dni`, `streak_30`, `streak_50`, `streak_100`, `streak_365`. Działają i nikomu ich nie odbieram. Do oceny jest dalsze przyznawanie. Osobno `po_kontuzji`: nagradza powrót po przerwie, ale nazwa mówi o urazie.
+
+## Bezpieczny wariant domyślny
+
+- Odznaki z samopoczucia (`kiepski_dzien`, `7_usmiechow`, `wieczny_optymista`) i `pierwszy_koment` są wstrzymane. Serwer nie czyta dla nich ocen ani komentarzy. Zdobyte wcześniej zostają.
+- Odznaki bez reguły są ukryte i nigdy nie są przyznawane.
+- `silna_glowa`, `upal`, `mroz`, `lodowy_biegacz`, `snieg`, `deszcz` i `nie_ma_wymowek` radzę zostawić wyłączone na stałe: zachęcają do biegu mimo złych warunków albo zmęczenia. To opinia, a nie wynik badania.
 
 ## 31 odznak bez reguły
 
-| Grupa | Ile | Odznaki | Co z nimi |
-|---|---|---|---|
-| Powtarzają działającą odznakę | 3 | `2000km_total`, `wczesny_ptak`, `sowa` | Zostawić w archiwum |
-| Wystarczy sam pomiar biegu | 4 | `maratonczyk`, `poranek_5`, `noc_marathon`, `ultra_mindset` | Najłatwiejsze do uruchomienia |
-| One ma dane, trzeba je podłączyć | 17 | pogoda i temperatura (6), równe tempo (2), rekord (2), wpisy (2), wiadomości (2), brawa (2), ukończone zawody (1) | Do wyboru |
-| Najpierw trzeba ustalić znaczenie albo zapis | 7 | `plan_ukonczony`, `silna_glowa`, `lider`, `cytat_dnia`, trzy za wyzwania | Nie uruchamiać bez definicji |
+| Grupa | Ile | Co z nimi |
+|---|---|---|
+| Powtarzają działającą odznakę: `2000km_total`, `wczesny_ptak`, `sowa` | 3 | zostają ukryte |
+| Wystarczy sam bieg: `maratonczyk`, `poranek_5`, `noc_marathon`, `ultra_mindset` | 4 | można uruchomić z istniejących danych; propozycja jest wyłączona |
+| One ma dane, trzeba je podłączyć: równe tempo, rekord, wpisy, wiadomości, brawa, ukończone zawody | 11 | można uzupełnić po decyzji |
+| Pogoda i temperatura | 6 | radzę nie uruchamiać |
+| Brak definicji: `plan_ukonczony`, `silna_glowa`, `lider`, `cytat_dnia`, trzy za wyzwania | 7 | ukryte, dopóki nie ma definicji |
 
-Wśród nich są cztery pary o tym samym warunku: deszcz, mróz, rekord i szybsza druga połowa. Z każdej pary wystarczy jedna.
+## Prywatność
 
-Według pomiaru zapisanego w starym repozytorium 7.10.2026 nikt nie miał żadnej z tych 31 odznak. Tego pomiaru nie powtarzałem.
+- Gablotę widzi osoba. Inni widzą najwyżej trzy odznaki i tylko po włączeniu kolekcji w publicznym profilu.
+- **Znaleziony przeciek:** wśród tych trzech mogła być wcześniej zdobyta odznaka z samopoczucia, na przykład `kiepski_dzien` („Trening po oznaczeniu nastroju jako źle”), albo `pierwszy_koment`. Łatka 07 pokazuje je tylko właścicielowi. Test najpierw padał bez łatki.
+- Powiadomienie i podsumowanie odzyskanych trafiają tylko do osoby.
 
-`upal` i `silna_glowa` radzę zostawić wyłączone, bo zachęcają do biegu w upale i mimo zmęczenia. To moja opinia trenerska, a nie wynik badania.
+## Każda odznaka po integracji
 
-## Decyzje dla Dyrektora
+<!-- po integracji -->
+| Id | Dane | Przyznana | Data w gablocie | Bez otwarcia w terminie | Zostaje po poprawce | Restart i powtórka | Ze starej aplikacji | Wariant domyślny |
+|---|---|---|---|---|---|---|---|---|
+| pierwszy_krok | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| wracam_do_gry | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 3_z_rzedu | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| pierwsze_10km | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| plan_ukonczony | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| streak_7 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| streak_30 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| streak_100 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| nie_zatrzymuje | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| rutyna_mistrza | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dystans_50 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dystans_100 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dystans_250 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dystans_500 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dystans_1000 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dystans_2000 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dystans_5000 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| tempo_killer | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| interwalowiec | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| nowy_rekord | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| negative_split | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| nocny_wojownik | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| early_bird | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| nie_ma_wymowek | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| lodowy_biegacz | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| silna_glowa | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| bez_wymowek | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| powrot_silniejszy | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| tydzien_mocy | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 5_dni_ruchu | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| weekend_runner | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| szybki_tydzien | biegi: dystans, czas, rodzaj, data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| interwalowy_tydz | biegi: dystans, czas, rodzaj, data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| mieszany_ogien | biegi: dystans, czas, rodzaj, data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 20km_tydzien | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 40km_tydzien | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 60km_tydzien | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 80km_tydzien | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| bez_skipa | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 3_dni_pod_rzad | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| forma_rosnie | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 50km_miesiaca | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 100km_miesiaca | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 200km_miesiaca | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 300km_miesiaca | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 15_treningow | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 20_treningow | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| 25_treningow | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| maraton_m | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| ultra_m | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| pierwszy_koment | słowa przy treningu | nie | — | — | — | — | tak | wstrzymana, tabele nieczytane; zdobyta wcześniej zostaje |
+| motywator | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| lider | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| wsparcie | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| bez_dnia_przerwy | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| ultra_mindset | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| granice | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| swiateczny | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| nowy_rok | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| letnia_forma | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| zimowy_wojownik | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 7_dni_challenge | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 14_dni_challenge | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 30_dni_challenge | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| sub_5min_km | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| sub_4min_km | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| sub_3_30_km | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| tempo_negatyw | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| mistrz_tempa | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| pierwsza_5tka | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dwucyfrowy | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| half_marathon | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| maratonczyk | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| ultra | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 2000km_total | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| wczesny_ptak | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| sowa | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| poranek_5 | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| noc_marathon | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| mroz | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| upal | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| deszcz | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| snieg | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| pierwszy_kumpel | znajomi | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| krag_5 | znajomi | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| krag_25 | znajomi | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| krag_50 | znajomi | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| pierwsza_wiad | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| gadula | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| pierwszy_post | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| 10_postow | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| cytat_dnia | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| tydzien_50km | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| tydzien_100km | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| tydzien_150km | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| streak_50 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| streak_365 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 4_w_tygodniu | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 6_w_tygodniu | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| po_kontuzji | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| kiepski_dzien | samopoczucie | nie | — | — | — | — | tak | wstrzymana, tabele nieczytane; zdobyta wcześniej zostaje |
+| 7_usmiechow | samopoczucie | nie | — | — | — | — | tak | wstrzymana, tabele nieczytane; zdobyta wcześniej zostaje |
+| pierwsze_wyzwanie | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| 5_wyzwan | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| 10_wyzwan | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| 100km_wrzesien_2026 | biegi: dystans i data | tak | chwila otwarcia aplikacji | przepada | tak | tak | tak | tylko zdobyta wcześniej |
+| razem_wrzesien_2026 | biegi: dystans i data | tak | chwila otwarcia aplikacji | przepada | tak | tak | tak | tylko zdobyta wcześniej |
+| pierwszy_start | starty | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| 5_startow | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| pb_run | — | nie, brak reguły | — | — | — | — | tak | ukryta, dopóki nie ma reguły |
+| gorace_tempo | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| sub_25 | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| sub_50 | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| sub_2 | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| sub_4 | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| maszyna_biegania | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| pierwszy_fan | obserwowani | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| stary_druh | znajomi | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| coach_whisperer | liczba wiadomości | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| spam_friend | liczba wiadomości | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| pliszka | znajomi | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| pierwszy_pojedynek | pojedynki | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| zwyciezca_pojedynku | pojedynki | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| mistrz_pojedynkow | pojedynki | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| maraton_dni | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| mr_13 | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| pi_day | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| maraton_tygodnia | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| polmaraton_tydz | biegi: dystans i data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| setka_dokladna | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| easy_rider | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| rakieta | biegi: dystans, czas, rodzaj, data | tak | data treningu | zostaje | tak | tak | tak | działa |
+| czterolistna_koniczyna | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| solo_artist | biegi: dystans, czas, rodzaj, data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| tylko_jeden | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dzien_kobiet | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| walentynki_solo | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| urodzinowy_run | data urodzin | nie | — | — | — | — | tak | pominięta decyzją Dyrektora; zdobyta wcześniej zostaje |
+| easter_egg | kliknięcia logo | nie | — | — | — | — | tak | pominięta decyzją Dyrektora; zdobyta wcześniej zostaje |
+| pierwsza_z_pierwszych | — | nie, brak reguły | — | — | — | — | tak | tylko zdobyta wcześniej |
+| pionier_biegamy | — | nie, brak reguły | — | — | — | — | tak | tylko zdobyta wcześniej |
+| wieczny_optymista | samopoczucie | nie | — | — | — | — | tak | wstrzymana, tabele nieczytane; zdobyta wcześniej zostaje |
+| swiety_mikolaj | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+| dzien_biegacza | biegi: dystans i data | tak | chwila otwarcia aplikacji | zostaje | tak | tak | tak | działa |
+<!-- koniec po integracji -->
 
-1. Czy podłączyć w One brakujące dane dla 9 z 11 odznak? Zasady zdobywania zostają te same. Dwie radzę pominąć: urodzinową i ukrytą za klikanie logo.
-2. Czy ukryć w One 31 odznak bez reguły, tak jak w starej aplikacji?
-3. Które z 21 możliwych odznak uruchomić? Zacząłbym od `maratonczyk`.
-4. Czy odznaki tygodniowe i miesięczne mają się liczyć także po fakcie?
+## Reguły i opisy
 
-## Pełna tabela
+Warunek, miejsce reguły w starym kodzie i uwagi. Kolumna „Dostępna w One” wynika z uruchomienia.
 
 <!-- tabela -->
 | Id | Nazwa | Warunek z katalogu | Reguła w kodzie | Dostępna w One | Co wykazał audyt | Propozycja (do decyzji) |
@@ -158,7 +317,7 @@ Według pomiaru zapisanego w starym repozytorium 7.10.2026 nikt nie miał żadne
 | 10_wyzwan | Mistrz wyzwań | Ukończ 10 wyzwań | **brak** | nie: brak reguły | One pokazuje bieżące wyzwania tygodnia i miesiąca, ale nie zapisuje, ile ich ukończono. | Najpierw zapis ukończonych wyzwań, potem reguła. |
 | 100km_wrzesien_2026 | 100 km dla Kasi | 100 km między 1 a 20 września 2026 | zawodnik.html:15254 | tylko historia, okno zamknięte 20.09.2026 | zgodna z opisem | bez zmian |
 | razem_wrzesien_2026 | Razem | Przebiegnij choć 1 km dla Kasi | zawodnik.html:15254 | tylko historia, okno zamknięte 20.09.2026 | zgodna z opisem | bez zmian |
-| pierwszy_start | Pierwszy start | Zapisz się na pierwsze zawody | zawodnik.html:15621 | nie: One nie podaje regułom danych (zapis na zawody) | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. Źródło: starty zawodnika. |
+| pierwszy_start | Pierwszy start | Zapisz się na pierwsze zawody | zawodnik.html:15621 | tak | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. Źródło: starty zawodnika. |
 | 5_startow | Bywalec startów | Ukończ 5 zawodów | **brak** | nie: brak reguły | Stara aplikacja znała tylko zapisy. One ma stan „ukończenie” dla startów z historii. | Można uruchomić dla startów z potwierdzonym ukończeniem. |
 | pb_run | Nowy rekord | Pobicie życiówki | **brak** | nie: brak reguły | Obie mają ten sam warunek. One ma rekordy z podziałem na zawody, trening i bieżnię. | Uruchomić najwyżej jedną z pary, najlepiej „nowy_rekord”; drugą zostawić w archiwum. Ustalić, czy tylko zawody. Pierwszy wynik nie jest poprawą. |
 | gorace_tempo | Gorące tempo | Bieg 5+ km poniżej 5:00/km | zawodnik.html:15422 | tak | Stara aplikacja daje ją też za rower. One liczy tylko biegi. | W starej aplikacji ograniczyć regułę do biegów. |
@@ -168,10 +327,10 @@ Według pomiaru zapisanego w starym repozytorium 7.10.2026 nikt nie miał żadne
 | sub_4 | Sub-4 | Maraton poniżej 4 godzin | zawodnik.html:15452 | tak | Stara aplikacja daje ją też za rower. Liczy się tylko trening od 42 do 43,69 km. | W starej aplikacji ograniczyć regułę do biegów. |
 | maszyna_biegania | Maszyna do biegania | 10 treningów < 5:00/km | zawodnik.html:15459 | tak | Stara aplikacja daje ją też za rower. One liczy tylko biegi. | W starej aplikacji ograniczyć regułę do biegów. |
 | pierwszy_fan | Pierwszy fan | Pierwszy follow | zawodnik.html:15701 | tak | Nazwa sugeruje, że ktoś obserwuje Ciebie. Reguła daje ją, gdy Ty obserwujesz kogoś. | Poprawić opis: zacznij kogoś obserwować. |
-| stary_druh | Stary druh | 1 rok obserwacji znajomego | zawodnik.html:15721 | nie: One nie podaje regułom danych (wiek znajomości) | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. One zna datę znajomości. |
-| coach_whisperer | Coach Whisperer | 50 wiadomości do trenera | zawodnik.html:15730 | nie: One nie podaje regułom danych (liczba wiadomości do trenera) | Opis mówi o wiadomościach do trenera, reguła liczy całą rozmowę, także odpowiedzi trenera. | Podłączyć dane w One, reguła bez zmian. Liczyć tylko własne wiadomości albo poprawić opis. |
-| spam_friend | Spam Friend | 100 wiadomości do znajomego | zawodnik.html:15743 | nie: One nie podaje regułom danych (liczba wiadomości do jednej osoby) | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. Sama liczba, bez treści. |
-| pliszka | Pliszka | Pierwsza akceptacja zaproszenia | zawodnik.html:15710 | nie: One nie podaje regułom danych (przyjęte zaproszenia) | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. One zna przyjęte zaproszenia. |
+| stary_druh | Stary druh | 1 rok obserwacji znajomego | zawodnik.html:15721 | tak | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. One zna datę znajomości. |
+| coach_whisperer | Coach Whisperer | 50 wiadomości do trenera | zawodnik.html:15730 | tak | Opis mówi o wiadomościach do trenera, reguła liczy całą rozmowę, także odpowiedzi trenera. | Podłączyć dane w One, reguła bez zmian. Liczyć tylko własne wiadomości albo poprawić opis. |
+| spam_friend | Spam Friend | 100 wiadomości do znajomego | zawodnik.html:15743 | tak | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. Sama liczba, bez treści. |
+| pliszka | Pliszka | Pierwsza akceptacja zaproszenia | zawodnik.html:15710 | tak | zgodna z opisem | Podłączyć dane w One, reguła bez zmian. One zna przyjęte zaproszenia. |
 | pierwszy_pojedynek | Pierwszy pojedynek | Wyzwij znajomego 1v1 | zawodnik.html:13827 | tak | zgodna z opisem | bez zmian |
 | zwyciezca_pojedynku | Zwycięzca pojedynku | Wygraj 1v1 | zawodnik.html:13668 | tak | zgodna z opisem | bez zmian |
 | mistrz_pojedynkow | Mistrz pojedynków | Wygraj 10 razy 1v1 | zawodnik.html:13672 | tak | zgodna z opisem | bez zmian |
@@ -204,4 +363,4 @@ Według pomiaru zapisanego w starym repozytorium 7.10.2026 nikt nie miał żadne
 - Wyglądu galerii na telefonie.
 - Odznak akcji spoza katalogu 144 (`akcja-…`, `bieg-…`): po przeniesieniu są w historii zawodnika w One.
 
-Powtórzenie: `TZ=Europe/Warsaw node one/sport-science/odbior/audyt-odznak.mjs`
+Powtórzenie: `TZ=Europe/Warsaw node one/sport-science/odbior/audyt-odznak.mjs`, potem `odznaki-po-integracji.mjs`.

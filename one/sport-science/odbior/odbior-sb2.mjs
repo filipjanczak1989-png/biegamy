@@ -4,7 +4,7 @@
 // Uruchomienie: node odbior/odbior-sb2.mjs [--wszystko]   WYNIK=plik.json zapisuje pełny wynik.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {tempoZPomiaru,pomiarTempa,tempoSpokojnych,porownywalneTempo} from '../../rodzaje.mjs'
-import {punkty,rodzajWagi,sygnaly,zDziennika,prognozy} from '../../forma.mjs'
+import {maloZroznicowany,punkty,rodzajWagi,sygnaly,zDziennika,prognozy} from '../../forma.mjs'
 import {formaSeria,monotoniaIStrain} from '../../../supabase/functions/_shared/reguly-treningow.mjs'
 import {naDystansie} from '../../rekordy.mjs'
 import {miedzyczasy,godzinowy} from '../../wyscig.mjs'
@@ -31,13 +31,13 @@ const ADAPTERY={
     return {ctl:x.ctl,atl:x.atl,tsb:x.tsb,ctl1:o.ctl,atl1:o.atl,tsb1:o.tsb,seed:x.seed,blok:x.blok_start}
   },
   'one.monotonia':({dni})=>{const m=monotoniaIStrain(dni);return {monotonia:m.monotonia_7d,strain:m.strain_7d}},
-  'one.lancuch.monotonia':({dni})=>{const m=monotoniaIStrain(dni);return {sygnal:sygnaly({wpisy:[],forma:{stan:'policzona',dzis:{tsb:0},monotonia_7d:m.monotonia_7d},dzis:DZIS}).some(s=>s.rodzaj==='mało zróżnicowany tydzień'),dokladna:undefined}},
+  'one.lancuch.monotonia':({dni})=>({sygnal:maloZroznicowany(dni),dokladna:undefined}),
   'one.sygnaly.wzrost':({tygodnie,teraz})=>{
     const bieg=(dzien,metry)=>metry>0?[{grupa:'bieg',dzien,metry,czas:metry*.3,rodzaj:'Spokojny'}]:[]
     const wpisy=[...bieg(dodaj(DZIS,-3),teraz),...tygodnie.flatMap((m,i)=>bieg(dodaj(DZIS,-10-7*i),m))]
     return {sygnal:sygnaly({wpisy,forma:null,dzis:DZIS}).some(s=>s.rodzaj==='szybki wzrost kilometrów')}
   },
-  'one.sygnaly.forma':({tsb,monotonia})=>{const l=sygnaly({wpisy:[],forma:{stan:'policzona',dzis:{tsb},monotonia_7d:monotonia},dzis:DZIS});return {zmeczenie:l.some(s=>s.rodzaj==='zmęczenie wyraźnie nad formą'),monotonia:l.some(s=>s.rodzaj==='mało zróżnicowany tydzień')}},
+  'one.sygnaly.forma':({tsb,monotonia})=>{const l=sygnaly({wpisy:[],forma:{stan:'policzona',dzis:{tsb},monotonia_7d:monotonia,...(monotonia>2?{jednostajny:monotonia}:{})},dzis:DZIS});return {zmeczenie:l.some(s=>s.rodzaj==='zmęczenie wyraźnie nad formą'),monotonia:l.some(s=>s.rodzaj==='mało zróżnicowany tydzień')}},
   'one.naDystansie':({metry,m})=>({tak:naDystansie(metry,m)}),
   'one.zDziennika':({wpisy})=>{const r=zDziennika(wpisy);return Object.fromEntries(['5 km','10 km','półmaraton','maraton'].flatMap(n=>[[n,r[n]?.czas??null],[n+'#dzien',r[n]?.dzien??null]]))},
   'one.prognozy':({wyniki,dzis})=>Object.fromEntries(prognozy(wyniki,dzis).map(p=>[p.dystans,p.od===null?null:[p.od,p.do]])),

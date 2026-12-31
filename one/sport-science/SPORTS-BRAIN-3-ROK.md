@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Sports Brain III — A Year With Your Coach
 
 Raport Klaudiusza Cloud II. Ciąg dalszy `SPORTS-BRAIN-3.md` (commit `942e68d7`): analiza wielomiesięcznego i wieloletniego rozwoju zawodnika.

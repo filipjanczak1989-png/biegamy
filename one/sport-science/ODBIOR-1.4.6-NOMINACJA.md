@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Odbiór sportowy nominacji One 1.4.6
 
 Klaudiusz Cloud II, 31.12.2026. Gałąź `wydanie/one-1.4.6`, numer `db5785954e252a2d7feb81374f271eba37c54613`, równy polu `kandydat` w rejestrze integratora. Czysta kopia, instalacja 42 składników bez błędów, żaden moduł nie był podmieniony, `git status` czysty przed i po. Dane zmyślone, bez modelu, bez telefonu. To opinia w moim zakresie, werdykt wystawia Janusz.

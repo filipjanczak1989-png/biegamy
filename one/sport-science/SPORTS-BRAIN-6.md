@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Sports Brain VI: zdobyte zostaje zdobyte
 
 Dostawa dla 1.4.7, sprawdzona na kopii gałęzi Klaudiusza I (`62696d5b`). Wspólny produkt nie został zmieniony. Wszystkie dane są zmyślone. Bez modelu językowego.

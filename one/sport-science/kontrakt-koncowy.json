@@ -1,0 +1,630 @@
+{
+ "kontrakt": "biegamy-sport-koncowy-v1",
+ "stan": "2026-12-31",
+ "silnik": "37a8c607edd7fa7e181346180ee07abf129f47ae",
+ "zastepuje": [
+  "INTEGRACJA.md",
+  "KONTRAKTY.md",
+  "KALKULATOR-WIESLAWA.md",
+  "KONTRAKT-DANYCH-WIESLAWA.md",
+  "KONTRAKT-NARZEDZI-1.4.6.md",
+  "PODLACZENIE-ONE-BUTTON.md",
+  "kalkulator-kontrakt.json",
+  "wieslaw-dane-kontrakt.json",
+  "kontrakt-sports-brain-2.json",
+  "kontrakt-sports-brain-3.json",
+  "kontrakt-sports-brain-3-lata.json",
+  "kontrakt-sports-brain-4.json",
+  "kontrakt-fair-play.json",
+  "kontrakt-odznaki.json",
+  "ZASADY-POMIARU.md"
+ ],
+ "mapa": [
+  {
+   "funkcja": "Tempo, dystans i czas biegu",
+   "stan": "w One",
+   "kod": "rodzaje.mjs",
+   "dane": "dziennik",
+   "ekran": "widok-treningow.mjs",
+   "wieslaw": [
+    "ostatnie-treningi",
+    "dziennik-dalej"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Czas całkowity i czas w ruchu osobno",
+   "stan": "w One",
+   "kod": "rodzaje.mjs",
+   "dane": "dziennik; czas w ruchu tylko z urządzenia",
+   "ekran": "widok-treningow.mjs",
+   "wieslaw": [
+    "okres",
+    "zakres"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Tydzień, miesiąc i dowolny zakres dni",
+   "stan": "w One",
+   "kod": "okres.mjs",
+   "dane": "dziennik i plan",
+   "ekran": "widok-analizy.mjs",
+   "wieslaw": [
+    "okres",
+    "zakres"
+   ],
+   "zgoda": "treningi, plan"
+  },
+  {
+   "funkcja": "Trendy: tygodnie, miesiące, lata, bloki, przerwy, regularność",
+   "stan": "w One",
+   "kod": "nauka-okresow.mjs",
+   "dane": "dziennik i plan",
+   "ekran": "widok-trendow.mjs",
+   "wieslaw": [
+    "trendy"
+   ],
+   "zgoda": "treningi, plan"
+  },
+  {
+   "funkcja": "Rok do roku i miesiące roku",
+   "stan": "w One",
+   "kod": "zawody.mjs",
+   "dane": "dziennik",
+   "ekran": "widok-startow.mjs",
+   "wieslaw": [
+    "rok"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Rekordy: życiowy, rok, sezon",
+   "stan": "w One",
+   "kod": "rekordy.mjs",
+   "dane": "całe biegi na pełnym dystansie, czas całkowity",
+   "ekran": "widok-startow.mjs",
+   "wieslaw": [
+    "rekordy",
+    "rekordy-historia",
+    "rekordy-pelne"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Prognozy 5 km do maratonu",
+   "stan": "w One",
+   "kod": "forma.mjs",
+   "dane": "świeży wynik na dystansie",
+   "ekran": "widok-analizy.mjs",
+   "wieslaw": [
+    "forma"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Forma, zmęczenie, świeżość",
+   "stan": "w One",
+   "kod": "forma.mjs",
+   "dane": "czas i rodzaj każdego treningu z 42 dni",
+   "ekran": "widok-analizy.mjs",
+   "wieslaw": [
+    "forma"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Punkty obciążenia i monotonia",
+   "stan": "w One",
+   "kod": "forma.mjs",
+   "dane": "czas i rodzaj treningu",
+   "ekran": "widok-analizy.mjs",
+   "wieslaw": [
+    "forma"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Realizacja planu",
+   "stan": "w One",
+   "kod": "wykonanie.mjs",
+   "dane": "plan i dziennik",
+   "ekran": "widok-planu.mjs",
+   "wieslaw": [
+    "plan-tygodnia",
+    "plan-wstecz",
+    "okres"
+   ],
+   "zgoda": "plan, treningi"
+  },
+  {
+   "funkcja": "Odcinki i interwały",
+   "stan": "w One",
+   "kod": "interwaly.mjs",
+   "dane": "plik FIT z okrążeniami",
+   "ekran": "widok-pomiaru.mjs",
+   "wieslaw": [
+    "odcinki"
+   ],
+   "zgoda": "treningi; tętno: osobna zgoda"
+  },
+  {
+   "funkcja": "Kadencja i moc",
+   "stan": "w One",
+   "kod": "lapy.mjs",
+   "dane": "plik FIT, tylko odcinki; sum tygodnia nie ma",
+   "ekran": "widok-przebiegu.mjs",
+   "wieslaw": [
+    "odcinki"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Przewyższenia jednego pliku",
+   "stan": "w One",
+   "kod": "przebieg.mjs",
+   "dane": "plik FIT, TCX albo GPX w chwili oglądania; dziennik ich nie zapisuje",
+   "ekran": "widok-przebiegu.mjs",
+   "wieslaw": null,
+   "zgoda": "plik osoby"
+  },
+  {
+   "funkcja": "Przewyższenia tygodnia, miesiąca, roku",
+   "stan": "brak danych",
+   "kod": null,
+   "dane": "dziennik nie przechowuje podejść",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "—"
+  },
+  {
+   "funkcja": "Suma kilometrów sezonu od 1 listopada",
+   "stan": "brak ekranu",
+   "kod": null,
+   "dane": "dziennik ma dane; sezon jest dziś tylko w rekordach, a sumę da dowolny zakres dni",
+   "ekran": null,
+   "wieslaw": [
+    "zakres"
+   ],
+   "zgoda": "treningi"
+  },
+  {
+   "funkcja": "Zespół w dowolnym okresie",
+   "stan": "w One",
+   "kod": "zespol-trenera.mjs",
+   "dane": "dziennik i plan osób ze zgodą",
+   "ekran": "widok-kalendarza-zespolu.mjs",
+   "wieslaw": [
+    "zespol-okres"
+   ],
+   "zgoda": "treningi, plan, osobno dla każdej osoby"
+  },
+  {
+   "funkcja": "Jeden wysiłek, jeden wynik",
+   "stan": "w One",
+   "kod": "ten-sam-bieg.mjs",
+   "dane": "start, dystans i czas każdego zapisu",
+   "ekran": "wybor-pomiaru.mjs",
+   "wieslaw": null,
+   "zgoda": "osoba odpowiada sama"
+  },
+  {
+   "funkcja": "Wybór lepszego pomiaru (Fair Play)",
+   "stan": "w One",
+   "kod": "bramka-fit.mjs",
+   "dane": "rodzaj źródła i luki w zapisie",
+   "ekran": "wybor-pomiaru.mjs",
+   "wieslaw": null,
+   "zgoda": "osoba odpowiada sama"
+  },
+  {
+   "funkcja": "Pytanie o zegar przestawiony o 1–3 godziny",
+   "stan": "łatka 03",
+   "kod": null,
+   "dane": "start z urządzenia",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "osoba odpowiada sama"
+  },
+  {
+   "funkcja": "Pytanie o zegarek na godzinie z domu",
+   "stan": "łatka 04",
+   "kod": null,
+   "dane": "strefa biegu",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "osoba odpowiada sama"
+  },
+  {
+   "funkcja": "26 odznak tygodniowych i miesięcznych według daty treningu",
+   "stan": "w One",
+   "kod": "heritage/historia.mjs",
+   "dane": "dziennik",
+   "ekran": "heritage/galeria.mjs",
+   "wieslaw": null,
+   "zgoda": "konto osoby; włącza operator"
+  },
+  {
+   "funkcja": "Rachunek z liczb podanych w pytaniu",
+   "stan": "w One",
+   "kod": "czeslaw/rachunek.mjs",
+   "dane": "pytanie",
+   "ekran": null,
+   "wieslaw": [
+    "(rachunek, bez odczytu)"
+   ],
+   "zgoda": "brak danych osoby"
+  },
+  {
+   "funkcja": "Skąd wolno wziąć liczbę: pytanie czy dziennik",
+   "stan": "w One",
+   "kod": "czeslaw/rachunek.mjs",
+   "dane": "pytanie",
+   "ekran": null,
+   "wieslaw": [
+    "(reguła rozmowy)"
+   ],
+   "zgoda": "brak danych osoby"
+  },
+  {
+   "funkcja": "Pochodzenie każdego kilometra",
+   "stan": "laboratorium",
+   "kod": "sport-science/pochodzenie-kilometra.mjs",
+   "dane": "historia wpisu; bez nazwy urządzenia i odrzuconych zapisów",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "konto osoby"
+  },
+  {
+   "funkcja": "„Dlaczego mój wynik się zmienił”",
+   "stan": "laboratorium",
+   "kod": "sport-science/wyjasnienie-zmiany.mjs",
+   "dane": "różnica wyników przed poprawką i po niej",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "konto osoby"
+  },
+  {
+   "funkcja": "Klasyfikacja po zamknięciu z wersjami korekt",
+   "stan": "laboratorium",
+   "kod": "sport-science/zamkniecie-akcji.mjs",
+   "dane": "udziały akcji",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "wspólne wyniki grupy"
+  },
+  {
+   "funkcja": "Analizy wieloletnie z rodzajami twierdzeń",
+   "stan": "laboratorium",
+   "kod": "sport-science/lata.mjs",
+   "dane": "dziennik, plan, starty",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "jak odczyty One"
+  },
+  {
+   "funkcja": "Pamięć wyników z unieważnianiem",
+   "stan": "laboratorium",
+   "kod": "sport-science/pamiec-wynikow.mjs",
+   "dane": "zdarzenia zmian",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "klucz zawiera zgody"
+  },
+  {
+   "funkcja": "Trend wydolności, dryf, tętno wobec tempa",
+   "stan": "laboratorium",
+   "kod": "sport-science/wydolnosc.mjs",
+   "dane": "dziennik One nie zapisuje tętna biegu",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "osobna zgoda na tętno"
+  },
+  {
+   "funkcja": "Centrum analiz (demonstrator)",
+   "stan": "laboratorium",
+   "kod": "sport-science/centrum.mjs",
+   "dane": "dane zmyślone",
+   "ekran": null,
+   "wieslaw": null,
+   "zgoda": "—"
+  }
+ ],
+ "modulyUzywanePrzezOne": {
+  "jednostki.mjs": [
+   "czeslaw/rachunek.mjs",
+   "czeslaw/watek.mjs"
+  ],
+  "ocena.mjs": [
+   "wykonanie.mjs"
+  ],
+  "odznaki-okresy.mjs": [
+   "heritage/historia.mjs",
+   "heritage/reguly.mjs"
+  ],
+  "zasady-wysilku.mjs": [
+   "bramka-fit.mjs",
+   "heritage/ulica-one.mjs"
+  ],
+  "zrodlo-liczby.mjs": [
+   "czeslaw/rachunek.mjs"
+  ]
+ },
+ "statystyki": [
+  {
+   "nazwa": "dystans biegu",
+   "rodzaj": "zmierzone",
+   "zrodlo": "dziennik: wybrany pomiar albo poprawka osoby",
+   "jednostka": "m",
+   "okres": "jeden bieg",
+   "zaokraglenie": "km do 0,1 (Wiesław przy porównaniach do 0,01)",
+   "ograniczenie": "GPS myli się zwykle o 1–2%"
+  },
+  {
+   "nazwa": "suma dystansu",
+   "rodzaj": "obliczone",
+   "zrodlo": "dziennik",
+   "jednostka": "m",
+   "okres": "dzień, tydzień od poniedziałku, miesiąc, rok, dowolny zakres; dzień w miejscu biegu",
+   "zaokraglenie": "km do 0,1 dopiero przy wypisaniu",
+   "ograniczenie": "biegi bez dystansu są policzone osobno, nie jako 0 km"
+  },
+  {
+   "nazwa": "czas całkowity",
+   "rodzaj": "zmierzone",
+   "zrodlo": "dziennik",
+   "jednostka": "s",
+   "okres": "jeden bieg i suma okresu",
+   "zaokraglenie": "pełne sekundy",
+   "ograniczenie": "razem z postojami; z niego powstają rekordy"
+  },
+  {
+   "nazwa": "czas w ruchu",
+   "rodzaj": "zmierzone",
+   "zrodlo": "urządzenie",
+   "jednostka": "s",
+   "okres": "jeden bieg i suma okresu",
+   "zaokraglenie": "pełne sekundy",
+   "ograniczenie": "brak pomiaru to brak, nie zero; zależy od autopauzy"
+  },
+  {
+   "nazwa": "czas biegu w trendach (plik CSV)",
+   "rodzaj": "obliczone",
+   "zrodlo": "czas w ruchu, a bez pomiaru całkowity",
+   "jednostka": "s",
+   "okres": "tydzień, miesiąc, rok",
+   "zaokraglenie": "minuty",
+   "ograniczenie": "inna podstawa niż w dzienniku; łatka 06 podpisuje kolumnę"
+  },
+  {
+   "nazwa": "tempo okresu",
+   "rodzaj": "obliczone",
+   "zrodlo": "suma czasów przez sumę dystansów",
+   "jednostka": "s/km",
+   "okres": "jak suma dystansu",
+   "zaokraglenie": "pełne sekundy na końcu",
+   "ograniczenie": "nigdy średnia z temp; zawsze z nazwą podstawy"
+  },
+  {
+   "nazwa": "przewyższenie",
+   "rodzaj": "zmierzone",
+   "zrodlo": "plik oglądany przez osobę",
+   "jednostka": "m",
+   "okres": "jeden plik",
+   "zaokraglenie": "pełne metry",
+   "ograniczenie": "nie ma sum okresu: dziennik go nie zapisuje"
+  },
+  {
+   "nazwa": "kadencja",
+   "rodzaj": "zmierzone",
+   "zrodlo": "plik FIT",
+   "jednostka": "kroki/min",
+   "okres": "odcinek",
+   "zaokraglenie": "pełne kroki",
+   "ograniczenie": "ponad 260 One odrzuca jako błąd pliku"
+  },
+  {
+   "nazwa": "rekord",
+   "rodzaj": "obliczone",
+   "zrodlo": "dziennik i starty",
+   "jednostka": "s",
+   "okres": "życiowy, rok, sezon",
+   "zaokraglenie": "pełne sekundy",
+   "ograniczenie": "cały bieg od pełnego dystansu do 2% dłuższego; fragment dłuższego biegu się nie liczy"
+  },
+  {
+   "nazwa": "realizacja planu",
+   "rodzaj": "obliczone",
+   "zrodlo": "plan i dziennik",
+   "jednostka": "%",
+   "okres": "jednostka, tydzień",
+   "zaokraglenie": "0,1%",
+   "ograniczenie": "nie ocenia, czy trening był dobrze dobrany"
+  },
+  {
+   "nazwa": "punkty obciążenia",
+   "rodzaj": "heurystyka",
+   "zrodlo": "minuty ruchu × waga rodzaju",
+   "jednostka": "punkty BiegaMy",
+   "okres": "dzień, tydzień",
+   "zaokraglenie": "pełne punkty",
+   "ograniczenie": "skala umowna; bez rodzaju treningu brak punktów"
+  },
+  {
+   "nazwa": "forma, zmęczenie, świeżość",
+   "rodzaj": "heurystyka",
+   "zrodlo": "punkty z 42 i 7 dni",
+   "jednostka": "punkty BiegaMy",
+   "okres": "dziś",
+   "zaokraglenie": "0,1",
+   "ograniczenie": "opisuje trening, nie zdrowie ani ryzyko urazu"
+  },
+  {
+   "nazwa": "monotonia",
+   "rodzaj": "heurystyka",
+   "zrodlo": "punkty z 7 dni",
+   "jednostka": "bez jednostki",
+   "okres": "7 dni",
+   "zaokraglenie": "0,1",
+   "ograniczenie": "próg 2 to umowa BiegaMy, a nie wynik badań"
+  },
+  {
+   "nazwa": "regularność",
+   "rodzaj": "obliczone",
+   "zrodlo": "dni z treningiem",
+   "jednostka": "dni na tydzień",
+   "okres": "4 tygodnie wobec 4 poprzednich",
+   "zaokraglenie": "0,1",
+   "ograniczenie": "nie mówi, ile trzeba trenować"
+  },
+  {
+   "nazwa": "trend",
+   "rodzaj": "obliczone",
+   "zrodlo": "pełne tygodnie, miesiące, lata",
+   "jednostka": "zależnie od miary",
+   "okres": "pełne okresy",
+   "zaokraglenie": "jak miara",
+   "ograniczenie": "mówi, co było, a nie co będzie"
+  },
+  {
+   "nazwa": "prognoza czasu",
+   "rodzaj": "prognoza",
+   "zrodlo": "świeży rekord i wzór Riegela",
+   "jednostka": "s",
+   "okres": "dziś",
+   "zaokraglenie": "pełne sekundy, zawsze przedział",
+   "ograniczenie": "szacunek przy treningu pod dystans; w maratonie bywa zbyt szybka"
+  }
+ ],
+ "brakPomiaru": "null albo osobny licznik (bezDystansu, bezPomiaruRuchu), nigdy 0",
+ "dzien": {
+  "dziennik": "dzień w miejscu biegu",
+  "rekordy": "dzień w miejscu biegu",
+  "trener": "dzień w miejscu biegu",
+  "odznaki": "dzień w Polsce",
+  "akcje": "dzień w Polsce",
+  "pojedynki": "dzień w Polsce"
+ },
+ "jedenWysilek": {
+  "przypadki": 31,
+  "plik": "przypadki-pomiaru.mjs",
+  "uruchomienie": "odbior/droga-pomiaru.mjs"
+ },
+ "odznaki": {
+  "zasady": [
+   "decyduje data treningu",
+   "data importu i otwarcia nie ma znaczenia",
+   "zdobyta zostaje",
+   "jeden wysiłek liczy się raz",
+   "pierwsze przeliczenie bez lawiny powiadomień",
+   "jedno podsumowanie odzyskanych",
+   "odznaki z danych zdrowotnych wstrzymane",
+   "zamrożone wyniki akcji nienaruszone"
+  ],
+  "wstrzymane": [
+   "kiepski_dzien",
+   "7_usmiechow",
+   "wieczny_optymista",
+   "pierwszy_koment"
+  ],
+  "bezReguly": "ukryte, dopóki osoba ich nie ma (łatka 05)",
+  "kolekcjaDlaInnych": "bez odznak wstrzymanych (łatka 07)"
+ },
+ "wieslaw": {
+  "zrodloLiczb": "odczyty czeslaw/narzedzia.mjs sesją pytającego albo rachunek z liczb z pytania",
+  "model": "objaśnia, nie liczy i nie ustanawia faktów",
+  "pamiecLiczb": "brak: wątek pamięta temat i dzień, a liczbę czyta od nowa",
+  "uniewaznia": [
+   [
+    "poprawka, ukrycie, przywrócenie, późny import",
+    "następne pytanie czyta nowe dane"
+   ],
+   [
+    "zmiana zgody",
+    "sesje obu stron wygasają, nowa nie dostaje danych"
+   ],
+   [
+    "zmiana trenera",
+    "jak zmiana zgody"
+   ],
+   [
+    "odejście z klubu",
+    "sesja traci dostęp; dane klubu przestają być czytane"
+   ]
+  ],
+  "dowod": "zgodnosc-ekranow.test.mjs",
+  "cloudIII": "wieslaw-towarzysz-v1, punkt 6: dane sportowe sesją pytającego, bez szerszego dostępu"
+ },
+ "nieIdzieZaPoprawka": [
+  [
+   "zamknięte akcje (heritage_zamkniete)",
+   "wynik zamrożony decyzją Dyrektora"
+  ],
+  [
+   "kilometry osób, które odeszły (heritage_akcja_odeszli)",
+   "sama suma, bez osoby"
+  ],
+  [
+   "rekord wpisany ręcznie (rekordy_osobiste)",
+   "poprawia go osoba"
+  ],
+  [
+   "odznaki i medale",
+   "zostają decyzją Dyrektora"
+  ]
+ ],
+ "latki": [
+  "03-przestawiony-zegar",
+  "04-zegar-z-domu",
+  "05-odznaki-bez-reguly",
+  "06-podpis-czasu",
+  "07-odznaki-zdrowotne-prywatne"
+ ],
+ "dokumenty": {
+  "aktualne": {
+   "MAPA-SILNIKA-SPORTOWEGO.md": "co jest w One, a co w laboratorium",
+   "kontrakt-koncowy.json": "jedyny obowiązujący kontrakt",
+   "SPORTS-BRAIN-8.md": "raport i zgodność z integratorem",
+   "SPORTS-BRAIN-7.md": "dziesięć lat, poprawki, pochodzenie kilometra",
+   "MACIERZ-METOD.md": "metody, źródła, ograniczenia",
+   "dostawa-odznaki/INSTRUKCJA.md": "łatki, kolejność, wycofanie",
+   "ODZNAKI-AUDYT.md": "144 odznaki po integracji",
+   "ZASADY-FAIR-PLAY.md": "specyfikacja zasad jednego wysiłku",
+   "METODY.md": "wzory szczegółowo",
+   "ODZNAKI-OKRESOWE.md": "tabela 26 odznak",
+   "REKOMENDACJA-BRAK-LAP.md": "otwarta decyzja FIT-02"
+  },
+  "zastapione": {
+   "INTEGRACJA.md": "MAPA-SILNIKA-SPORTOWEGO.md",
+   "KONTRAKTY.md": "kontrakt-koncowy.json",
+   "KALKULATOR-WIESLAWA.md": "kontrakt-koncowy.json",
+   "KONTRAKT-DANYCH-WIESLAWA.md": "kontrakt-koncowy.json",
+   "KONTRAKT-NARZEDZI-1.4.6.md": "kontrakt-koncowy.json",
+   "PODLACZENIE-ONE-BUTTON.md": "kontrakt-koncowy.json",
+   "kalkulator-kontrakt.json": "kontrakt-koncowy.json",
+   "wieslaw-dane-kontrakt.json": "kontrakt-koncowy.json",
+   "kontrakt-sports-brain-2.json": "kontrakt-koncowy.json",
+   "kontrakt-sports-brain-3.json": "kontrakt-koncowy.json",
+   "kontrakt-sports-brain-3-lata.json": "kontrakt-koncowy.json",
+   "kontrakt-sports-brain-4.json": "kontrakt-koncowy.json",
+   "kontrakt-fair-play.json": "kontrakt-koncowy.json",
+   "kontrakt-odznaki.json": "kontrakt-koncowy.json",
+   "ZASADY-POMIARU.md": "ZASADY-FAIR-PLAY.md"
+  },
+  "zapisHistoryczny": [
+   "KONTRAKT-JEDNOSTKI.md",
+   "KONTRAKT-REALIZACJA.md",
+   "ODBIOR-1.4.5-FINAL.md",
+   "ODBIOR-1.4.6.md",
+   "ODBIOR-1.4.6-NOMINACJA.md",
+   "RAPORT-1.4.5-EVERY-NUMBER-MATTERS.md",
+   "SPORTS-BRAIN-2.md",
+   "SPORTS-BRAIN-3.md",
+   "SPORTS-BRAIN-3-ROK.md",
+   "SPORTS-BRAIN-4.md",
+   "SPORTS-BRAIN-5.md",
+   "SPORTS-BRAIN-6.md",
+   "WIARYGODNOSC.md"
+  ]
+ }
+}

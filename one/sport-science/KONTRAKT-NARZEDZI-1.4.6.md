@@ -1,3 +1,5 @@
+> **Zastąpiony 31.12.2026.** Nie wdrażaj z tego pliku. Obowiązuje `kontrakt-koncowy.json`.
+
 # Kontrakt narzędzi sportowych 1.4.6 — dla Cloud III (One Button)
 
 Kontrakty: `biegamy-kalkulator-wieslawa-v2`, `biegamy-watek-obliczen-v1`, `biegamy-kalkulator-one-button-v2`, `biegamy-ocena-wykonania-v1`.

@@ -23,10 +23,10 @@ const kroki=(l,dane=null)=>{let r=nowyRejestr(),k=null;for(const [n,a] of l){k=k
 const rozmowa=(zdania,dane=null)=>{let r=nowyRejestr();const w=[];for(const t of zdania){const o=odpowiedzRozmowy(t,{rejestr:r,dane});r=o.rejestr;w.push(o)}return {w,r}}
 const python=spawnSync('python3',['--version']).status===0
 
-test('audyt matematyki: 246 przypadków wobec niezależnego wzorca, jedna opisana różnica', ()=>{
+test('audyt matematyki: 246 przypadków wobec niezależnego wzorca, zero różnic (SB2-01 poprawione w One 1.4.7)', ()=>{
   const w=przebieg(),zle=w.filter(x=>!x.zgodny)
   assert.equal(w.length,246)
-  assert.deepEqual(zle.map(x=>x.id+':'+x.znane),['SY01:SB2-01'])
+  assert.deepEqual(zle.map(x=>x.id+':'+x.znane),[])
   assert.ok(new Set(w.map(x=>x.grupa)).size>=15)
 })
 test('macierz ma co najmniej 300 przypadków i żaden się nie powtarza', ()=>{

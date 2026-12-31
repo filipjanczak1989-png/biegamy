@@ -1,3 +1,5 @@
+> **Zastąpiony 31.12.2026.** Nie wdrażaj z tego pliku. Obowiązuje `kontrakt-koncowy.json`.
+
 # Kontrakt danych dla Wiesława — 1.4.6 Trust the Numbers
 
 Dla Klaudiusza I (integracja) i Cloud III (rozmowa, Haiku). Kontrakt `biegamy-dane-wieslawa-v1`,

@@ -1,3 +1,5 @@
+> **Zastąpiony 31.12.2026.** Nie wdrażaj z tego pliku. Obowiązuje `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Instrukcja integracji dla Klaudiusza I (`one/sport-science/`)
 
 Nic nie integrowałem. Wszystko jest w `one/sport-science/`; wspólnych plików, Kotlina, synchronizacji, zgód, Wiesława i panelu trenera nie dotykam.

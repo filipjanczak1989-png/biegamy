@@ -1,0 +1,39 @@
+diff --git a/one/heritage-beta.test.mjs b/one/heritage-beta.test.mjs
+index 52ef3e65..d18573bb 100644
+--- a/one/heritage-beta.test.mjs
++++ b/one/heritage-beta.test.mjs
+@@ -72,6 +72,8 @@ test('Beta • jawny wybór kolekcji, prywatność, blokada, brak zgody domyśln
+   const jawne=(await widok()).odznaki
+   assert.ok(jawne.length>0&&jawne.length<=3)
+   for(const id of jawne)assert.ok(sport.katalog.some(o=>o.id===id&&!o.hidden))
++  // Odznaki bez reguły nikt nie zdobędzie, więc katalog ich nie obiecuje. Zostają tylko u tego, kto już je ma.
++  const maja=new Set(sport.historia.map(h=>h.id));assert.ok(sport.katalog.every(b=>!b.bez_reguly||maja.has(b.id)))
+   p.wykonaj(a.id,'rozstrzygnij',{wersja:2,decyzja:'cofnij'})
+   await assert.rejects(h(a,{typ:'sport'}),{kod:409})
+   await profil(a,'prywatny','nie')
+diff --git a/one/heritage/galeria.mjs b/one/heritage/galeria.mjs
+index 58cf1f84..1fb488d9 100644
+--- a/one/heritage/galeria.mjs
++++ b/one/heritage/galeria.mjs
+@@ -46,7 +46,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
+     return s
+   }
+   const kat=filtr('Kategoria',['Wszystkie',...new Set(widoczne.map(b=>b.cat))])
+-  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia',...(document.documentElement.hasAttribute('data-beta')?[]:['Próby One']),'Bez aktywnej reguły','Odkryte ukryte odznaki'])
++  const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia',...(document.documentElement.hasAttribute('data-beta')?[]:['Próby One']),...(widoczne.some(b=>b.bez_reguly)?['Bez aktywnej reguły']:[]),'Odkryte ukryte odznaki'])
+   const temat=filtr('Kolekcja',['Wszystkie',...new Set(widoczne.map(seria))])
+   const rzadkie=filtr('Rzadkość',['Wszystkie',...new Set(widoczne.map(rzadkosc))])
+   const metal=filtr('Wykończenie',['Dowolne',...metale])
+diff --git a/one/heritage/most.mjs b/one/heritage/most.mjs
+index e45fe71f..afbd8c37 100644
+--- a/one/heritage/most.mjs
++++ b/one/heritage/most.mjs
+@@ -205,7 +205,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
+         historia:medale.map(b=>({...b,ocena:polityka(b,{
+           spelniona:wynik.spelnione.includes(b.id),
+           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,
+-        katalog:definicje.filter(b=>!b.hidden||wynik.lista.some(x=>x.id===b.id)),
++        katalog:definicje.filter(b=>!b.hidden&&!b.bez_reguly||wynik.lista.some(x=>x.id===b.id)),
+         cele,post,biegi:biegi.map(({id,metry,sekundy,zrodlo,utc})=>({id,metry,sekundy,zrodlo,utc}))}
+     }
+     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))

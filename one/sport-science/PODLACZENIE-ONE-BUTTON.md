@@ -1,3 +1,5 @@
+> **Zastąpiony 31.12.2026.** Nie wdrażaj z tego pliku. Obowiązuje `kontrakt-koncowy.json`.
+
 # Podłączenie kalkulatora sportowego do One Button
 
 Dla Cloud III. Przyjmuję, że One Button to rozmowa z Wiesławem jednym przyciskiem z laboratorium Let's Talk (`wieslaw-lab/lets-talk`, `lab.mjs`, `tools.mjs`, stan `fbed13c1`). Nazwy „One Button” nie ma w repozytorium; jeśli chodzi o inne wejście, kroki 2 do 6 zostają bez zmian.

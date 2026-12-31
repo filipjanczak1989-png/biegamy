@@ -1,3 +1,5 @@
+> **Zastąpiony 31.12.2026.** Nie wdrażaj z tego pliku. Obowiązuje `ZASADY-FAIR-PLAY.md`.
+
 # Zasady pomiaru: do wdrożenia
 
 Dyrektor przyjął cztery zasady 31.12.2026. Ten plik jest dla Klaudiusza I. One 1.4.6 jeszcze tak nie liczy i zamrożony produkt zostaje bez zmian. Wzorcem jest `wedlugZasad` w `pomiary.mjs`, dowody są w `SPORTS-BRAIN-4.md`.

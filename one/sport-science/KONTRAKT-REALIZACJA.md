@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Kontrakt: wykonanie jednostki a realizacja dystansu
 
 Dla Klaudiusza I. Kontrakt `biegamy-rozliczenie-planu-v1`, moduł `one/sport-science/plan.mjs` (`rozliczJednostke`, `rozliczenie`). Przykład czytelny maszynowo: `przyklady/realizacja-5-z-8.json`, odtwarza go `node przyklady/generuj-realizacje.mjs`.

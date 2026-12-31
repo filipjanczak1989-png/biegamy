@@ -4,8 +4,10 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
 import {fileURLToPath} from 'node:url'
+import {DatabaseSync} from 'node:sqlite'
 import {isRunType,rodzajBiegu,kluczDaty} from '../../../supabase/functions/_shared/reguly-treningow.mjs'
 import {definicje,ocena} from '../../heritage/reguly.mjs'
+import {faktyOdznak,WSTRZYMANE} from '../../heritage/fakty-odznak.mjs'
 import {PROPOZYCJE,UWAGI} from './odznaki-propozycje.mjs'
 
 const czytaj=p=>readFileSync(new URL(p,import.meta.url),'utf8').replaceAll('\r','')
@@ -13,9 +15,12 @@ const strona=czytaj('../../../zawodnik.html'),most=czytaj('../../heritage/most.m
 const wez=re=>strona.match(re)[0]
 const program=[...['OKNO_OD','OKNO_DO','PROG_INDYW'].map(k=>wez(new RegExp('const SPOL_'+k+'[^;]+;'))),wez(/const WYZWANIA = \[[\s\S]*?\n\];/),
   wez(/window\._odznakaWOknie = function \(id\) \{[\s\S]*?\n\};/),wez(/async function _checkBadgeRules\(logs, ctx\) \{[\s\S]*?\n\}/),'_checkBadgeRules(logs,ctx)'].join('\n')
-// Fakty społeczne, które One naprawdę podaje regułom: odczytane z wywołania w most.mjs, nie wpisane z pamięci.
-const wywolanie=most.match(/h\.ocenMigawke\(m,t,\{([\s\S]*?)\}\)\n/)[1]
-export const faktyOne=[...wywolanie.matchAll(/(?:^|\n|,)\s*(\w+):stan\./g)].map(m=>m[1])
+// Fakty, które One naprawdę podaje regułom: nazwy z wywołania w most.mjs i z uruchomionego faktyOdznak, tak jak składa je klub.mjs. Nic wpisanego z pamięci.
+const wywolanie=most.match(/h\.ocenMigawke\(m,t,\{([\s\S]*?)\.\.\.porty\.fakty/)[1]
+const zKlubu=czytaj('../../klub.mjs').match(/faktyOdznak\(db(?:,\{[^}]*\})?\)/)[0],pusta=new DatabaseSync(':memory:')
+if(zKlubu!=='faktyOdznak(db)')throw Error('Klub włączył odczucia. Sprawdź odbiór prywatności: '+zKlubu)
+export const faktyOne=[...[...wywolanie.matchAll(/(?:^|\n|,)\s*(\w+):stan\./g)].map(m=>m[1]),...Object.keys(faktyOdznak(pusta)({kontekst:()=>({org:'x',konto:'x',rola:'zawodnik'})},'x'))]
+export {WSTRZYMANE}
 export const oneMaOdczucia=/feel/.test(dziennik)
 
 const D=(dzien,h=12,m=0)=>{const [r,mi,d]=dzien.split('-').map(Number);return new Date(r,mi-1,d,h,m).getTime()}

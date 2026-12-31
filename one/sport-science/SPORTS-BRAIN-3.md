@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Sports Brain III — The Coach Who Knows Why
 
 Kontynuacja od `249da528`. Gałąź `claude-cloud/science-of-running`, wyłącznie `one/sport-science/`. Dane syntetyczne, bez modelu, bez płatnych wywołań, bez zmian wspólnych silników.

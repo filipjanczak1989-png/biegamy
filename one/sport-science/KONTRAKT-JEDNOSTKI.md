@@ -1,3 +1,5 @@
+> **Zapis historyczny.** To raport z tamtego etapu, a nie instrukcja. Stan obecny: `MAPA-SILNIKA-SPORTOWEGO.md`.
+
 # Jednostki odcinka: kontrakt i integracja (RC XVII-03–05)
 
 Kontrakt `biegamy-jednostki-odcinka-v1`, moduł `jednostki.mjs`. Czyta z pytania dystans i tempo w dowolnych jednostkach i liczy wyłącznie przez `portObliczen` (kontrakt `wieslaw-port-obliczen-v1`). Bez danych osoby, bez zdrowia, bez zmian w silniku rozmów.

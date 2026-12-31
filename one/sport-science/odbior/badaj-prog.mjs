@@ -18,8 +18,8 @@ export function pytaniaOZegar(nr,ziarno){
   for(const [i,a] of l.entries())for(let j=i-1;j>=0&&a.utc-l[j].utc<=3*36e5+12e4;j--)if(przesuniety(a,l[j]))w[nrW(a.id)===nrW(l[j].id)?'slusznych':'oDwaBiegi']++
   return w
 }
-const poPytaniu=o=>{const w=[];for(const a of poPoprawce(o).sort((a,b)=>a.utc-b.utc))if(!w.some(b=>przesuniety(a,b)&&nrW(a.id)===nrW(b.id)))w.push(a);return w}
-const bieg=p=>({id:p.id,utc:p.utc,metry:p.metry,sekundy:p.czas,typ:p.typ})
+export const poPytaniu=o=>{const w=[];for(const a of poPoprawce(o).sort((a,b)=>a.utc-b.utc))if(!w.some(b=>przesuniety(a,b)&&nrW(a.id)===nrW(b.id)))w.push(a);return w}
+export const bieg=p=>({id:p.id,utc:p.utc,metry:p.metry,sekundy:p.czas,typ:p.typ})
 const ids=l=>new Set(osiagniecia(l,{teraz:KONIEC}).map(x=>x.id))
 export function zbadaj(nr,ziarno){
   const o=osobaPieciuLat(nr,{ziarno}),bylo=o.prawda.filter(x=>!x.rower),P=new Map(bylo.map(x=>[x.nr,x])),pr=ids(bylo.map(x=>({id:'p'+x.nr,utc:x.utc,metry:x.metry,sekundy:x.czas,typ:o.typ.get(x.nr)})))

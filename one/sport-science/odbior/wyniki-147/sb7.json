@@ -1,0 +1,1890 @@
+{
+ "silnik": "37a8c607",
+ "uwaga": "dane zmyślone; udziały zdarzeń są założeniami symulacji, a nie pomiarem prawdziwych osób",
+ "dziesiecLat": [
+  {
+   "osob": 500,
+   "ziarno": 2027,
+   "lat": 10,
+   "treningow": 966241,
+   "pomiarow": 1239131,
+   "kmPrawdziwych": 9750526,
+   "dziś": {
+    "dziennik": {
+     "osobolat": 5000,
+     "odchylenie": {
+      "mediana": 0.89,
+      "p95": 2.71,
+      "najwieksze": 8.72
+     },
+     "ponad10proc": 0,
+     "przyczyny": {
+      "dokładność urządzenia": {
+       "ile": 909337,
+       "kmPlus": 49369,
+       "kmMinus": 32910
+      },
+      "urwany zapis": {
+       "ile": 15042,
+       "kmPlus": 0,
+       "kmMinus": 64514
+      },
+      "jazda jako bieg, bez drugiego zapisu": {
+       "ile": 632,
+       "kmPlus": 18092,
+       "kmMinus": 0
+      },
+      "utrata GPS": {
+       "ile": 14697,
+       "kmPlus": 5,
+       "kmMinus": 17148
+      },
+      "jazda jako bieg, choć zegarek zapisał jazdę": {
+       "ile": 316,
+       "kmPlus": 9012,
+       "kmMinus": 0
+      },
+      "ukryty przez osobę": {
+       "ile": 698,
+       "kmPlus": 0,
+       "kmMinus": 6912
+      },
+      "skok GPS": {
+       "ile": 1711,
+       "kmPlus": 3583,
+       "kmMinus": 0
+      },
+      "zapis w dwóch częściach": {
+       "ile": 10557,
+       "kmPlus": 532,
+       "kmMinus": 3005
+      },
+      "ten sam bieg dwa razy: zegar po podróży": {
+       "ile": 310,
+       "kmPlus": 2657,
+       "kmMinus": 0
+      },
+      "poprawka osoby": {
+       "ile": 1146,
+       "kmPlus": 2212,
+       "kmMinus": 17
+      },
+      "ten sam bieg dwa razy: zegar bez zmiany czasu": {
+       "ile": 178,
+       "kmPlus": 1343,
+       "kmMinus": 0
+      },
+      "zegar po podróży": {
+       "ile": 1308,
+       "kmPlus": 55,
+       "kmMinus": 44
+      },
+      "ponowny import": {
+       "ile": 260,
+       "kmPlus": 8,
+       "kmMinus": 65
+      },
+      "zegar bez zmiany czasu": {
+       "ile": 950,
+       "kmPlus": 36,
+       "kmMinus": 34
+      },
+      "ten sam bieg dwa razy: zapis w dwóch częściach": {
+       "ile": 14,
+       "kmPlus": 44,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: urwany zapis": {
+       "ile": 10,
+       "kmPlus": 41,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: utrata GPS": {
+       "ile": 6,
+       "kmPlus": 37,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: ponowny import": {
+       "ile": 2,
+       "kmPlus": 7,
+       "kmMinus": 0
+      }
+     }
+    },
+    "trener": {
+     "sumRoznychOdDziennika": 0
+    },
+    "doby": {
+     "biegow": 2905,
+     "tygodni": 272,
+     "miesiecy": 114,
+     "lat": 17,
+     "osobolat": 34
+    },
+    "rekordy": {
+     "bieg za długi": 106,
+     "zgodny": 905,
+     "inny bieg": 527,
+     "bieg za krótki": 344,
+     "brak": 70,
+     "nie ma i nie było": 12,
+     "z jazdy": 36
+    },
+    "odznaki": {
+     "zdobytych": 11824,
+     "niezasluzonych": 38,
+     "ktore": {
+      "80km_tydzien": 6,
+      "300km_miesiaca": 3,
+      "25_treningow": 11,
+      "200km_miesiaca": 1,
+      "60km_tydzien": 4,
+      "20_treningow": 5,
+      "granice": 4,
+      "15_treningow": 3,
+      "ultra_m": 1
+     },
+     "powody": {
+      "pominięta: dystans z urządzenia lub poprawki": 22,
+      "niesłuszna: jazda jako bieg": 9,
+      "niesłuszna: zapis w dwóch częściach": 20,
+      "niesłuszna: dystans z urządzenia lub poprawki": 6,
+      "pominięta: brak zapisu": 5,
+      "niesłuszna: ten sam bieg dwa razy": 2,
+      "niesłuszna: kilka naraz": 1
+     },
+     "pominietych": 27,
+     "wInnymOkresie": 457
+    },
+    "akcje": {
+     "miesiecy": 120,
+     "kmPrawdziwych": 9750519,
+     "kmOgloszonych": 9469172,
+     "kmDoszloPozniej": 247998,
+     "kmUbyloPozniej": 4267
+    },
+    "klasyfikacje": {
+     "trojkaInnaNizPrawdziwa": 79,
+     "trojkaInnaPoPozniejszychZapisach": 71
+    },
+    "pytania": {
+     "razem": 203777,
+     "zbednych": 144,
+     "zbednychODwaPodobne": 139,
+     "oPrzestawionyZegar": {
+      "slusznych": 0,
+      "zbednych": 0
+     },
+     "osobMa50iWiecejJednegoDnia": 90,
+     "najwiecejJednegoDnia": 97
+    },
+    "pochodzenie": {
+     "latZRozniaca": 0,
+     "kmSkad": {
+      "pomiar": 8632919,
+      "drugi": 1002938,
+      "osoba": 77047
+     }
+    }
+   },
+   "z łatką 03": {
+    "dziennik": {
+     "osobolat": 5000,
+     "odchylenie": {
+      "mediana": 0.88,
+      "p95": 2.69,
+      "najwieksze": 8.72
+     },
+     "ponad10proc": 0,
+     "przyczyny": {
+      "dokładność urządzenia": {
+       "ile": 909404,
+       "kmPlus": 49392,
+       "kmMinus": 32910
+      },
+      "urwany zapis": {
+       "ile": 15072,
+       "kmPlus": 0,
+       "kmMinus": 64578
+      },
+      "jazda jako bieg, bez drugiego zapisu": {
+       "ile": 632,
+       "kmPlus": 18092,
+       "kmMinus": 0
+      },
+      "utrata GPS": {
+       "ile": 14718,
+       "kmPlus": 5,
+       "kmMinus": 17161
+      },
+      "jazda jako bieg, choć zegarek zapisał jazdę": {
+       "ile": 316,
+       "kmPlus": 9012,
+       "kmMinus": 0
+      },
+      "ukryty przez osobę": {
+       "ile": 698,
+       "kmPlus": 0,
+       "kmMinus": 6912
+      },
+      "skok GPS": {
+       "ile": 1712,
+       "kmPlus": 3584,
+       "kmMinus": 0
+      },
+      "zapis w dwóch częściach": {
+       "ile": 10557,
+       "kmPlus": 532,
+       "kmMinus": 3005
+      },
+      "poprawka osoby": {
+       "ile": 1144,
+       "kmPlus": 2212,
+       "kmMinus": 17
+      },
+      "ten sam bieg dwa razy: zegar po podróży": {
+       "ile": 199,
+       "kmPlus": 1804,
+       "kmMinus": 0
+      },
+      "zegar po podróży": {
+       "ile": 1269,
+       "kmPlus": 54,
+       "kmMinus": 44
+      },
+      "ten sam bieg dwa razy: zegar bez zmiany czasu": {
+       "ile": 14,
+       "kmPlus": 89,
+       "kmMinus": 0
+      },
+      "ponowny import": {
+       "ile": 260,
+       "kmPlus": 8,
+       "kmMinus": 65
+      },
+      "zegar bez zmiany czasu": {
+       "ile": 879,
+       "kmPlus": 35,
+       "kmMinus": 33
+      },
+      "ten sam bieg dwa razy: zapis w dwóch częściach": {
+       "ile": 14,
+       "kmPlus": 44,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: urwany zapis": {
+       "ile": 10,
+       "kmPlus": 41,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: utrata GPS": {
+       "ile": 6,
+       "kmPlus": 37,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: ponowny import": {
+       "ile": 2,
+       "kmPlus": 7,
+       "kmMinus": 0
+      }
+     }
+    },
+    "trener": {
+     "sumRoznychOdDziennika": 0
+    },
+    "doby": {
+     "biegow": 2903,
+     "tygodni": 271,
+     "miesiecy": 114,
+     "lat": 17,
+     "osobolat": 34
+    },
+    "rekordy": {
+     "bieg za długi": 106,
+     "zgodny": 906,
+     "inny bieg": 527,
+     "bieg za krótki": 343,
+     "brak": 70,
+     "nie ma i nie było": 12,
+     "z jazdy": 36
+    },
+    "odznaki": {
+     "zdobytych": 11823,
+     "niezasluzonych": 38,
+     "ktore": {
+      "80km_tydzien": 6,
+      "300km_miesiaca": 3,
+      "25_treningow": 11,
+      "200km_miesiaca": 1,
+      "60km_tydzien": 4,
+      "20_treningow": 5,
+      "granice": 4,
+      "15_treningow": 3,
+      "ultra_m": 1
+     },
+     "powody": {
+      "pominięta: dystans z urządzenia lub poprawki": 23,
+      "niesłuszna: jazda jako bieg": 9,
+      "niesłuszna: zapis w dwóch częściach": 20,
+      "niesłuszna: dystans z urządzenia lub poprawki": 6,
+      "pominięta: brak zapisu": 5,
+      "niesłuszna: ten sam bieg dwa razy": 2,
+      "niesłuszna: kilka naraz": 1
+     },
+     "pominietych": 28,
+     "wInnymOkresie": 447
+    },
+    "akcje": {
+     "miesiecy": 120,
+     "kmPrawdziwych": 9750519,
+     "kmOgloszonych": 9467165,
+     "kmDoszloPozniej": 247842,
+     "kmUbyloPozniej": 4265
+    },
+    "klasyfikacje": {
+     "trojkaInnaNizPrawdziwa": 79,
+     "trojkaInnaPoPozniejszychZapisach": 71
+    },
+    "pytania": {
+     "razem": 207814,
+     "zbednych": 3906,
+     "zbednychODwaPodobne": 3901,
+     "oPrzestawionyZegar": {
+      "slusznych": 276,
+      "zbednych": 3764
+     },
+     "osobMa50iWiecejJednegoDnia": 90,
+     "najwiecejJednegoDnia": 97
+    },
+    "pochodzenie": {
+     "latZRozniaca": 0,
+     "kmSkad": {
+      "pomiar": 8634359,
+      "drugi": 999325,
+      "osoba": 77058
+     }
+    }
+   },
+   "z łatkami 03 i 04": {
+    "dziennik": {
+     "osobolat": 5000,
+     "odchylenie": {
+      "mediana": 0.87,
+      "p95": 2.67,
+      "najwieksze": 8.72
+     },
+     "ponad10proc": 0,
+     "przyczyny": {
+      "dokładność urządzenia": {
+       "ile": 909467,
+       "kmPlus": 49395,
+       "kmMinus": 32915
+      },
+      "urwany zapis": {
+       "ile": 15072,
+       "kmPlus": 0,
+       "kmMinus": 64578
+      },
+      "jazda jako bieg, bez drugiego zapisu": {
+       "ile": 632,
+       "kmPlus": 18092,
+       "kmMinus": 0
+      },
+      "utrata GPS": {
+       "ile": 14717,
+       "kmPlus": 5,
+       "kmMinus": 17161
+      },
+      "jazda jako bieg, choć zegarek zapisał jazdę": {
+       "ile": 316,
+       "kmPlus": 9012,
+       "kmMinus": 0
+      },
+      "ukryty przez osobę": {
+       "ile": 698,
+       "kmPlus": 0,
+       "kmMinus": 6912
+      },
+      "skok GPS": {
+       "ile": 1712,
+       "kmPlus": 3584,
+       "kmMinus": 0
+      },
+      "zapis w dwóch częściach": {
+       "ile": 10557,
+       "kmPlus": 532,
+       "kmMinus": 3005
+      },
+      "poprawka osoby": {
+       "ile": 1144,
+       "kmPlus": 2212,
+       "kmMinus": 17
+      },
+      "ten sam bieg dwa razy: zegar po podróży": {
+       "ile": 23,
+       "kmPlus": 150,
+       "kmMinus": 0
+      },
+      "zegar po podróży": {
+       "ile": 1207,
+       "kmPlus": 53,
+       "kmMinus": 42
+      },
+      "ten sam bieg dwa razy: zegar bez zmiany czasu": {
+       "ile": 14,
+       "kmPlus": 89,
+       "kmMinus": 0
+      },
+      "ponowny import": {
+       "ile": 260,
+       "kmPlus": 8,
+       "kmMinus": 65
+      },
+      "zegar bez zmiany czasu": {
+       "ile": 879,
+       "kmPlus": 35,
+       "kmMinus": 33
+      },
+      "ten sam bieg dwa razy: zapis w dwóch częściach": {
+       "ile": 14,
+       "kmPlus": 44,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: urwany zapis": {
+       "ile": 10,
+       "kmPlus": 41,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: utrata GPS": {
+       "ile": 6,
+       "kmPlus": 37,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: ponowny import": {
+       "ile": 2,
+       "kmPlus": 7,
+       "kmMinus": 0
+      }
+     }
+    },
+    "trener": {
+     "sumRoznychOdDziennika": 0
+    },
+    "doby": {
+     "biegow": 2856,
+     "tygodni": 270,
+     "miesiecy": 112,
+     "lat": 17,
+     "osobolat": 34
+    },
+    "rekordy": {
+     "bieg za długi": 106,
+     "zgodny": 906,
+     "inny bieg": 527,
+     "bieg za krótki": 343,
+     "brak": 70,
+     "nie ma i nie było": 12,
+     "z jazdy": 36
+    },
+    "odznaki": {
+     "zdobytych": 11821,
+     "niezasluzonych": 36,
+     "ktore": {
+      "80km_tydzien": 5,
+      "300km_miesiaca": 3,
+      "25_treningow": 11,
+      "200km_miesiaca": 1,
+      "60km_tydzien": 4,
+      "20_treningow": 5,
+      "granice": 4,
+      "15_treningow": 3
+     },
+     "powody": {
+      "pominięta: dystans z urządzenia lub poprawki": 23,
+      "niesłuszna: jazda jako bieg": 9,
+      "niesłuszna: zapis w dwóch częściach": 20,
+      "niesłuszna: dystans z urządzenia lub poprawki": 6,
+      "pominięta: brak zapisu": 5,
+      "niesłuszna: kilka naraz": 1
+     },
+     "pominietych": 28,
+     "wInnymOkresie": 446
+    },
+    "akcje": {
+     "miesiecy": 120,
+     "kmPrawdziwych": 9750519,
+     "kmOgloszonych": 9465594,
+     "kmDoszloPozniej": 247757,
+     "kmUbyloPozniej": 4265
+    },
+    "klasyfikacje": {
+     "trojkaInnaNizPrawdziwa": 79,
+     "trojkaInnaPoPozniejszychZapisach": 71
+    },
+    "pytania": {
+     "razem": 207988,
+     "zbednych": 3904,
+     "zbednychODwaPodobne": 3900,
+     "oPrzestawionyZegar": {
+      "slusznych": 456,
+      "zbednych": 3764
+     },
+     "osobMa50iWiecejJednegoDnia": 90,
+     "najwiecejJednegoDnia": 97
+    },
+    "pochodzenie": {
+     "latZRozniaca": 0,
+     "kmSkad": {
+      "pomiar": 8631520,
+      "drugi": 1000508,
+      "osoba": 77058
+     }
+    }
+   },
+   "odznakiADoba": {
+    "tylkoPrzyWarszawskiej": {},
+    "tylkoPrzyDobieMiejsca": {},
+    "wInnymOkresie": 25
+   },
+   "dwaPodobne": {
+    "osob": 72,
+    "par": 55182,
+    "odstepy": {
+     "3–6 h": 13907,
+     "ponad 6 h": 23991,
+     "równo 1, 2 albo 3 h (złośliwe)": 8134,
+     "do 3 h": 9150
+    },
+    "dziś": {
+     "pytan": 139,
+     "parZPytaniem": 139,
+     "wTymZwyklych": 52,
+     "straconychBiegow": 0,
+     "straconychKm": 0
+    },
+    "z łatką 03": {
+     "pytan": 3901,
+     "parZPytaniem": 3901,
+     "wTymZwyklych": 336,
+     "straconychBiegow": 0,
+     "straconychKm": 0
+    },
+    "z łatkami 03 i 04": {
+     "pytan": 3900,
+     "parZPytaniem": 3900,
+     "wTymZwyklych": 336,
+     "straconychBiegow": 0,
+     "straconychKm": 0
+    },
+    "z łatkami, co 20. odpowiedź błędna": {
+     "pytan": 3950,
+     "parZPytaniem": 3908,
+     "wTymZwyklych": 337,
+     "straconychBiegow": 158,
+     "straconychKm": 964
+    }
+   }
+  },
+  {
+   "osob": 500,
+   "ziarno": 77,
+   "lat": 10,
+   "treningow": 990630,
+   "pomiarow": 1257981,
+   "kmPrawdziwych": 9839552,
+   "dziś": {
+    "dziennik": {
+     "osobolat": 5000,
+     "odchylenie": {
+      "mediana": 0.92,
+      "p95": 2.76,
+      "najwieksze": 9.12
+     },
+     "ponad10proc": 0,
+     "przyczyny": {
+      "dokładność urządzenia": {
+       "ile": 931703,
+       "kmPlus": 47237,
+       "kmMinus": 34884
+      },
+      "urwany zapis": {
+       "ile": 15827,
+       "kmPlus": 0,
+       "kmMinus": 66031
+      },
+      "jazda jako bieg, bez drugiego zapisu": {
+       "ile": 621,
+       "kmPlus": 17709,
+       "kmMinus": 0
+      },
+      "utrata GPS": {
+       "ile": 15371,
+       "kmPlus": 4,
+       "kmMinus": 17612
+      },
+      "jazda jako bieg, choć zegarek zapisał jazdę": {
+       "ile": 371,
+       "kmPlus": 10883,
+       "kmMinus": 0
+      },
+      "ukryty przez osobę": {
+       "ile": 658,
+       "kmPlus": 0,
+       "kmMinus": 6494
+      },
+      "zapis w dwóch częściach": {
+       "ile": 10735,
+       "kmPlus": 482,
+       "kmMinus": 3181
+      },
+      "skok GPS": {
+       "ile": 1770,
+       "kmPlus": 3517,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: zegar po podróży": {
+       "ile": 271,
+       "kmPlus": 2560,
+       "kmMinus": 0
+      },
+      "poprawka osoby": {
+       "ile": 1183,
+       "kmPlus": 2240,
+       "kmMinus": 24
+      },
+      "ten sam bieg dwa razy: zegar bez zmiany czasu": {
+       "ile": 187,
+       "kmPlus": 1421,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: zapis w dwóch częściach": {
+       "ile": 24,
+       "kmPlus": 100,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: urwany zapis": {
+       "ile": 21,
+       "kmPlus": 97,
+       "kmMinus": 0
+      },
+      "zegar po podróży": {
+       "ile": 1208,
+       "kmPlus": 47,
+       "kmMinus": 44
+      },
+      "zegar bez zmiany czasu": {
+       "ile": 876,
+       "kmPlus": 37,
+       "kmMinus": 30
+      },
+      "ponowny import": {
+       "ile": 294,
+       "kmPlus": 9,
+       "kmMinus": 44
+      },
+      "ten sam bieg dwa razy: utrata GPS": {
+       "ile": 5,
+       "kmPlus": 36,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: ponowny import": {
+       "ile": 4,
+       "kmPlus": 17,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: inna": {
+       "ile": 1,
+       "kmPlus": 11,
+       "kmMinus": 0
+      }
+     }
+    },
+    "trener": {
+     "sumRoznychOdDziennika": 0
+    },
+    "doby": {
+     "biegow": 3029,
+     "tygodni": 312,
+     "miesiecy": 117,
+     "lat": 11,
+     "osobolat": 21
+    },
+    "rekordy": {
+     "inny bieg": 506,
+     "bieg za krótki": 321,
+     "zgodny": 935,
+     "bieg za długi": 135,
+     "brak": 53,
+     "z jazdy": 34,
+     "nie ma i nie było": 16
+    },
+    "odznaki": {
+     "zdobytych": 11863,
+     "niezasluzonych": 59,
+     "ktore": {
+      "80km_tydzien": 7,
+      "25_treningow": 19,
+      "granice": 5,
+      "300km_miesiaca": 9,
+      "60km_tydzien": 5,
+      "20_treningow": 9,
+      "ultra_m": 3,
+      "15_treningow": 2
+     },
+     "powody": {
+      "niesłuszna: jazda jako bieg": 16,
+      "niesłuszna: zapis w dwóch częściach": 29,
+      "pominięta: brak zapisu": 3,
+      "niesłuszna: dystans z urządzenia lub poprawki": 6,
+      "pominięta: dystans z urządzenia lub poprawki": 23,
+      "niesłuszna: ten sam bieg dwa razy": 7,
+      "pominięta: kilka naraz": 3,
+      "niesłuszna: kilka naraz": 1
+     },
+     "pominietych": 29,
+     "wInnymOkresie": 495
+    },
+    "akcje": {
+     "miesiecy": 120,
+     "kmPrawdziwych": 9839540,
+     "kmOgloszonych": 9547966,
+     "kmDoszloPozniej": 253718,
+     "kmUbyloPozniej": 4081
+    },
+    "klasyfikacje": {
+     "trojkaInnaNizPrawdziwa": 90,
+     "trojkaInnaPoPozniejszychZapisach": 68
+    },
+    "pytania": {
+     "razem": 197259,
+     "zbednych": 193,
+     "zbednychODwaPodobne": 191,
+     "oPrzestawionyZegar": {
+      "slusznych": 0,
+      "zbednych": 0
+     },
+     "osobMa50iWiecejJednegoDnia": 105,
+     "najwiecejJednegoDnia": 103
+    },
+    "pochodzenie": {
+     "latZRozniaca": 0,
+     "kmSkad": {
+      "pomiar": 8719319,
+      "osoba": 78309,
+      "drugi": 999987
+     }
+    }
+   },
+   "z łatką 03": {
+    "dziennik": {
+     "osobolat": 5000,
+     "odchylenie": {
+      "mediana": 0.91,
+      "p95": 2.75,
+      "najwieksze": 9.12
+     },
+     "ponad10proc": 0,
+     "przyczyny": {
+      "dokładność urządzenia": {
+       "ile": 931781,
+       "kmPlus": 47249,
+       "kmMinus": 34888
+      },
+      "urwany zapis": {
+       "ile": 15843,
+       "kmPlus": 0,
+       "kmMinus": 66065
+      },
+      "jazda jako bieg, bez drugiego zapisu": {
+       "ile": 621,
+       "kmPlus": 17709,
+       "kmMinus": 0
+      },
+      "utrata GPS": {
+       "ile": 15391,
+       "kmPlus": 4,
+       "kmMinus": 17629
+      },
+      "jazda jako bieg, choć zegarek zapisał jazdę": {
+       "ile": 371,
+       "kmPlus": 10883,
+       "kmMinus": 0
+      },
+      "ukryty przez osobę": {
+       "ile": 658,
+       "kmPlus": 0,
+       "kmMinus": 6494
+      },
+      "zapis w dwóch częściach": {
+       "ile": 10735,
+       "kmPlus": 482,
+       "kmMinus": 3190
+      },
+      "skok GPS": {
+       "ile": 1772,
+       "kmPlus": 3521,
+       "kmMinus": 0
+      },
+      "poprawka osoby": {
+       "ile": 1183,
+       "kmPlus": 2240,
+       "kmMinus": 24
+      },
+      "ten sam bieg dwa razy: zegar po podróży": {
+       "ile": 153,
+       "kmPlus": 1620,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: zapis w dwóch częściach": {
+       "ile": 24,
+       "kmPlus": 100,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: urwany zapis": {
+       "ile": 21,
+       "kmPlus": 97,
+       "kmMinus": 0
+      },
+      "zegar po podróży": {
+       "ile": 1172,
+       "kmPlus": 46,
+       "kmMinus": 43
+      },
+      "ten sam bieg dwa razy: zegar bez zmiany czasu": {
+       "ile": 14,
+       "kmPlus": 77,
+       "kmMinus": 0
+      },
+      "zegar bez zmiany czasu": {
+       "ile": 795,
+       "kmPlus": 35,
+       "kmMinus": 29
+      },
+      "ponowny import": {
+       "ile": 294,
+       "kmPlus": 9,
+       "kmMinus": 44
+      },
+      "ten sam bieg dwa razy: utrata GPS": {
+       "ile": 3,
+       "kmPlus": 22,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: ponowny import": {
+       "ile": 4,
+       "kmPlus": 17,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: inna": {
+       "ile": 1,
+       "kmPlus": 11,
+       "kmMinus": 0
+      }
+     }
+    },
+    "trener": {
+     "sumRoznychOdDziennika": 0
+    },
+    "doby": {
+     "biegow": 3028,
+     "tygodni": 312,
+     "miesiecy": 117,
+     "lat": 11,
+     "osobolat": 21
+    },
+    "rekordy": {
+     "inny bieg": 506,
+     "bieg za krótki": 321,
+     "zgodny": 935,
+     "bieg za długi": 135,
+     "brak": 53,
+     "z jazdy": 34,
+     "nie ma i nie było": 16
+    },
+    "odznaki": {
+     "zdobytych": 11861,
+     "niezasluzonych": 57,
+     "ktore": {
+      "80km_tydzien": 7,
+      "25_treningow": 19,
+      "granice": 4,
+      "300km_miesiaca": 9,
+      "60km_tydzien": 5,
+      "ultra_m": 3,
+      "20_treningow": 8,
+      "15_treningow": 2
+     },
+     "powody": {
+      "niesłuszna: jazda jako bieg": 16,
+      "niesłuszna: zapis w dwóch częściach": 29,
+      "pominięta: brak zapisu": 3,
+      "niesłuszna: dystans z urządzenia lub poprawki": 6,
+      "pominięta: dystans z urządzenia lub poprawki": 23,
+      "niesłuszna: ten sam bieg dwa razy": 5,
+      "pominięta: kilka naraz": 3,
+      "niesłuszna: kilka naraz": 1
+     },
+     "pominietych": 29,
+     "wInnymOkresie": 490
+    },
+    "akcje": {
+     "miesiecy": 120,
+     "kmPrawdziwych": 9839540,
+     "kmOgloszonych": 9545742,
+     "kmDoszloPozniej": 253596,
+     "kmUbyloPozniej": 4081
+    },
+    "klasyfikacje": {
+     "trojkaInnaNizPrawdziwa": 90,
+     "trojkaInnaPoPozniejszychZapisach": 68
+    },
+    "pytania": {
+     "razem": 201630,
+     "zbednych": 4270,
+     "zbednychODwaPodobne": 4268,
+     "oPrzestawionyZegar": {
+      "slusznych": 298,
+      "zbednych": 4078
+     },
+     "osobMa50iWiecejJednegoDnia": 105,
+     "najwiecejJednegoDnia": 103
+    },
+    "pochodzenie": {
+     "latZRozniaca": 0,
+     "kmSkad": {
+      "pomiar": 8719331,
+      "osoba": 78308,
+      "drugi": 997630
+     }
+    }
+   },
+   "z łatkami 03 i 04": {
+    "dziennik": {
+     "osobolat": 5000,
+     "odchylenie": {
+      "mediana": 0.9,
+      "p95": 2.74,
+      "najwieksze": 9.12
+     },
+     "ponad10proc": 0,
+     "przyczyny": {
+      "dokładność urządzenia": {
+       "ile": 931805,
+       "kmPlus": 47251,
+       "kmMinus": 34890
+      },
+      "urwany zapis": {
+       "ile": 15843,
+       "kmPlus": 0,
+       "kmMinus": 66065
+      },
+      "jazda jako bieg, bez drugiego zapisu": {
+       "ile": 621,
+       "kmPlus": 17709,
+       "kmMinus": 0
+      },
+      "utrata GPS": {
+       "ile": 15391,
+       "kmPlus": 4,
+       "kmMinus": 17629
+      },
+      "jazda jako bieg, choć zegarek zapisał jazdę": {
+       "ile": 371,
+       "kmPlus": 10883,
+       "kmMinus": 0
+      },
+      "ukryty przez osobę": {
+       "ile": 658,
+       "kmPlus": 0,
+       "kmMinus": 6494
+      },
+      "zapis w dwóch częściach": {
+       "ile": 10735,
+       "kmPlus": 482,
+       "kmMinus": 3190
+      },
+      "skok GPS": {
+       "ile": 1772,
+       "kmPlus": 3521,
+       "kmMinus": 0
+      },
+      "poprawka osoby": {
+       "ile": 1183,
+       "kmPlus": 2240,
+       "kmMinus": 24
+      },
+      "ten sam bieg dwa razy: zegar po podróży": {
+       "ile": 15,
+       "kmPlus": 131,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: zapis w dwóch częściach": {
+       "ile": 24,
+       "kmPlus": 100,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: urwany zapis": {
+       "ile": 21,
+       "kmPlus": 97,
+       "kmMinus": 0
+      },
+      "zegar po podróży": {
+       "ile": 1149,
+       "kmPlus": 46,
+       "kmMinus": 44
+      },
+      "ten sam bieg dwa razy: zegar bez zmiany czasu": {
+       "ile": 14,
+       "kmPlus": 77,
+       "kmMinus": 0
+      },
+      "zegar bez zmiany czasu": {
+       "ile": 795,
+       "kmPlus": 35,
+       "kmMinus": 29
+      },
+      "ponowny import": {
+       "ile": 294,
+       "kmPlus": 9,
+       "kmMinus": 44
+      },
+      "ten sam bieg dwa razy: utrata GPS": {
+       "ile": 3,
+       "kmPlus": 22,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: ponowny import": {
+       "ile": 4,
+       "kmPlus": 17,
+       "kmMinus": 0
+      },
+      "ten sam bieg dwa razy: inna": {
+       "ile": 1,
+       "kmPlus": 11,
+       "kmMinus": 0
+      }
+     }
+    },
+    "trener": {
+     "sumRoznychOdDziennika": 0
+    },
+    "doby": {
+     "biegow": 2986,
+     "tygodni": 311,
+     "miesiecy": 116,
+     "lat": 11,
+     "osobolat": 21
+    },
+    "rekordy": {
+     "inny bieg": 506,
+     "bieg za krótki": 321,
+     "zgodny": 935,
+     "bieg za długi": 135,
+     "brak": 53,
+     "z jazdy": 34,
+     "nie ma i nie było": 16
+    },
+    "odznaki": {
+     "zdobytych": 11857,
+     "niezasluzonych": 53,
+     "ktore": {
+      "80km_tydzien": 5,
+      "25_treningow": 19,
+      "granice": 4,
+      "300km_miesiaca": 9,
+      "60km_tydzien": 4,
+      "ultra_m": 2,
+      "20_treningow": 8,
+      "15_treningow": 2
+     },
+     "powody": {
+      "niesłuszna: jazda jako bieg": 16,
+      "niesłuszna: zapis w dwóch częściach": 29,
+      "pominięta: brak zapisu": 3,
+      "niesłuszna: dystans z urządzenia lub poprawki": 6,
+      "pominięta: dystans z urządzenia lub poprawki": 23,
+      "pominięta: kilka naraz": 3,
+      "niesłuszna: ten sam bieg dwa razy": 1,
+      "niesłuszna: kilka naraz": 1
+     },
+     "pominietych": 29,
+     "wInnymOkresie": 489
+    },
+    "akcje": {
+     "miesiecy": 120,
+     "kmPrawdziwych": 9839540,
+     "kmOgloszonych": 9544308,
+     "kmDoszloPozniej": 253538,
+     "kmUbyloPozniej": 4079
+    },
+    "klasyfikacje": {
+     "trojkaInnaNizPrawdziwa": 89,
+     "trojkaInnaPoPozniejszychZapisach": 66
+    },
+    "pytania": {
+     "razem": 201768,
+     "zbednych": 4269,
+     "zbednychODwaPodobne": 4267,
+     "oPrzestawionyZegar": {
+      "slusznych": 436,
+      "zbednych": 4079
+     },
+     "osobMa50iWiecejJednegoDnia": 105,
+     "najwiecejJednegoDnia": 103
+    },
+    "pochodzenie": {
+     "latZRozniaca": 0,
+     "kmSkad": {
+      "pomiar": 8716892,
+      "osoba": 78294,
+      "drugi": 998594
+     }
+    }
+   },
+   "odznakiADoba": {
+    "tylkoPrzyWarszawskiej": {},
+    "tylkoPrzyDobieMiejsca": {
+     "200km_miesiaca": 1,
+     "25_treningow": 1
+    },
+    "wInnymOkresie": 7
+   },
+   "dwaPodobne": {
+    "osob": 76,
+    "par": 64099,
+    "odstepy": {
+     "ponad 6 h": 27859,
+     "do 3 h": 10575,
+     "3–6 h": 16341,
+     "równo 1, 2 albo 3 h (złośliwe)": 9324
+    },
+    "dziś": {
+     "pytan": 191,
+     "parZPytaniem": 191,
+     "wTymZwyklych": 85,
+     "straconychBiegow": 0,
+     "straconychKm": 0
+    },
+    "z łatką 03": {
+     "pytan": 4268,
+     "parZPytaniem": 4268,
+     "wTymZwyklych": 397,
+     "straconychBiegow": 0,
+     "straconychKm": 0
+    },
+    "z łatkami 03 i 04": {
+     "pytan": 4267,
+     "parZPytaniem": 4267,
+     "wTymZwyklych": 397,
+     "straconychBiegow": 0,
+     "straconychKm": 0
+    },
+    "z łatkami, co 20. odpowiedź błędna": {
+     "pytan": 4308,
+     "parZPytaniem": 4276,
+     "wTymZwyklych": 398,
+     "straconychBiegow": 155,
+     "straconychKm": 959
+    }
+   }
+  }
+ ],
+ "poprawki": {
+  "macierz": {
+   "dystans w dół": {
+    "dziennik": 9,
+    "okresy": 3,
+    "trend": 0,
+    "cel": 1,
+    "rekord": 3,
+    "prognoza": 2,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 1,
+    "gablota": 0,
+    "akcja": 1,
+    "kamien": 1,
+    "archiwum": 0,
+    "miejsce": 2,
+    "pojedynek": 2,
+    "plan": 1,
+    "sprzet": 1
+   },
+   "dystans w górę": {
+    "dziennik": 9,
+    "okresy": 3,
+    "trend": 0,
+    "cel": 1,
+    "rekord": 3,
+    "prognoza": 2,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 1,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 2,
+    "pojedynek": 2,
+    "plan": 1,
+    "sprzet": 1
+   },
+   "czas dłuższy": {
+    "dziennik": 5,
+    "okresy": 0,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 3,
+    "prognoza": 2,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 1,
+    "plan": 0,
+    "sprzet": 0
+   },
+   "sam czas w ruchu": {
+    "dziennik": 3,
+    "okresy": 6,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 1,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 0
+   },
+   "sama nazwa": {
+    "dziennik": 0,
+    "okresy": 0,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 0
+   },
+   "rodzaj biegu": {
+    "dziennik": 0,
+    "okresy": 5,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 1,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 0
+   },
+   "ukrycie biegu": {
+    "dziennik": 18,
+    "okresy": 9,
+    "trend": 0,
+    "cel": 1,
+    "rekord": 3,
+    "prognoza": 2,
+    "forma": 1,
+    "profil": 0,
+    "warunek": 1,
+    "gablota": 0,
+    "akcja": 1,
+    "kamien": 1,
+    "archiwum": 0,
+    "miejsce": 2,
+    "pojedynek": 3,
+    "plan": 1,
+    "sprzet": 1
+   },
+   "przywrócenie biegu": {
+    "dziennik": 18,
+    "okresy": 12,
+    "trend": 1,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 1,
+    "profil": 1,
+    "warunek": 2,
+    "gablota": 2,
+    "akcja": 1,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 2,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 1
+   },
+   "pomiar z drugiego urządzenia": {
+    "dziennik": 12,
+    "okresy": 9,
+    "trend": 0,
+    "cel": 1,
+    "rekord": 3,
+    "prognoza": 2,
+    "forma": 1,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 1,
+    "kamien": 1,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 2,
+    "plan": 1,
+    "sprzet": 1
+   },
+   "późny import z tego miesiąca": {
+    "dziennik": 18,
+    "okresy": 11,
+    "trend": 1,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 1,
+    "profil": 1,
+    "warunek": 4,
+    "gablota": 4,
+    "akcja": 1,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 2,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 1
+   },
+   "późny import sprzed roku": {
+    "dziennik": 18,
+    "okresy": 6,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 1
+   },
+   "drugi zapis tego samego biegu ukryty": {
+    "dziennik": 0,
+    "okresy": 0,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 0
+   },
+   "start przesunięty na inny dzień": {
+    "dziennik": 12,
+    "okresy": 0,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 3,
+    "prognoza": 0,
+    "forma": 1,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 1,
+    "sprzet": 0
+   },
+   "poprawka biegu sprzed roku": {
+    "dziennik": 9,
+    "okresy": 2,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 1
+   },
+   "dwie poprawki, które się znoszą": {
+    "dziennik": 0,
+    "okresy": 0,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 0,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 0
+   },
+   "zegarek zapisał w tym czasie jazdę": {
+    "dziennik": 0,
+    "okresy": 0,
+    "trend": 0,
+    "cel": 0,
+    "rekord": 0,
+    "prognoza": 0,
+    "forma": 0,
+    "profil": 0,
+    "warunek": 1,
+    "gablota": 0,
+    "akcja": 0,
+    "kamien": 0,
+    "archiwum": 0,
+    "miejsce": 0,
+    "pojedynek": 0,
+    "plan": 0,
+    "sprzet": 0
+   }
+  },
+  "symulacja": {
+   "osob": 500,
+   "poprawek": 1499,
+   "typy": {
+    "dystans": 867,
+    "wycofaj": 227,
+    "czas": 292,
+    "przywroc": 113
+   },
+   "zmienionychWynikow": {
+    "mediana": 13,
+    "p95": 31,
+    "najwiecej": 46
+   },
+   "rodzinyProc": {
+    "dziennik": 100,
+    "okresy": 91.7,
+    "profil": 84.3,
+    "sprzet": 80.5,
+    "trend": 61.9,
+    "forma": 24.1,
+    "akcja": 18.5,
+    "pojedynek": 17.3,
+    "rekord": 2.8,
+    "prognoza": 1.4,
+    "warunek": 0.6,
+    "gablota": 0.5
+   },
+   "zmianPozaOkresemBiegu": 0,
+   "odznakUbyloZGabloty": 0,
+   "odznakPrzybylo": 8,
+   "warunkowKtorePrzestalyBycSpelnione": 2
+  }
+ },
+ "siedem": [
+  {
+   "osoba": 3,
+   "odznaka": "granice",
+   "przyczyna": "dystans",
+   "okres": "2027-04-01",
+   "dzien": "2027-04-27",
+   "progM": 250000,
+   "zmierzone": 254255,
+   "prawdziwe": 249832,
+   "biegow": 19,
+   "nadmiarProc": 1.77,
+   "najwieksze": [
+    {
+     "dzien": "2027-04-02",
+     "urzadzenie": "telefon",
+     "zmierzone": 13571,
+     "prawdziwe": 10161,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 3410
+    },
+    {
+     "dzien": "2027-04-27",
+     "urzadzenie": "zegarek",
+     "zmierzone": 10111,
+     "prawdziwe": 9860,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 251
+    },
+    {
+     "dzien": "2027-04-13",
+     "urzadzenie": "telefon",
+     "zmierzone": 15264,
+     "prawdziwe": 15068,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 196
+    },
+    {
+     "dzien": "2027-04-01",
+     "urzadzenie": "zegarek",
+     "zmierzone": 7545,
+     "prawdziwe": 7423,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 122
+    }
+   ]
+  },
+  {
+   "osoba": 189,
+   "odznaka": "300km_miesiaca",
+   "przyczyna": "dystans",
+   "okres": "2029-09-01",
+   "dzien": "2029-09-30",
+   "progM": 300000,
+   "zmierzone": 301043,
+   "prawdziwe": 296500,
+   "biegow": 26,
+   "nadmiarProc": 1.53,
+   "najwieksze": [
+    {
+     "dzien": "2029-09-28",
+     "urzadzenie": "telefon",
+     "zmierzone": 17415,
+     "prawdziwe": 16297,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 1118
+    },
+    {
+     "dzien": "2029-09-12",
+     "urzadzenie": "telefon",
+     "zmierzone": 12987,
+     "prawdziwe": 11919,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 1068
+    },
+    {
+     "dzien": "2029-09-29",
+     "urzadzenie": "telefon",
+     "zmierzone": 19624,
+     "prawdziwe": 18741,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 883
+    },
+    {
+     "dzien": "2029-09-15",
+     "urzadzenie": "telefon",
+     "zmierzone": 16917,
+     "prawdziwe": 17470,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": -553
+    }
+   ]
+  },
+  {
+   "osoba": 246,
+   "odznaka": "60km_tydzien",
+   "przyczyna": "dystans",
+   "okres": "2029-04-16",
+   "dzien": "2029-04-22",
+   "progM": 60000,
+   "zmierzone": 60376,
+   "prawdziwe": 59964,
+   "biegow": 5,
+   "nadmiarProc": 0.69,
+   "najwieksze": [
+    {
+     "dzien": "2029-04-21",
+     "urzadzenie": "zegarek",
+     "zmierzone": 17494,
+     "prawdziwe": 17343,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 151
+    },
+    {
+     "dzien": "2029-04-16",
+     "urzadzenie": "czujnik",
+     "zmierzone": 10626,
+     "prawdziwe": 10492,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 134
+    },
+    {
+     "dzien": "2029-04-22",
+     "urzadzenie": "zegarek",
+     "zmierzone": 12558,
+     "prawdziwe": 12457,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 101
+    },
+    {
+     "dzien": "2029-04-19",
+     "urzadzenie": "czujnik",
+     "zmierzone": 9743,
+     "prawdziwe": 9708,
+     "rower": false,
+     "drugiPomiar": true,
+     "roznica": 35
+    }
+   ]
+  },
+  {
+   "osoba": 321,
+   "odznaka": "granice",
+   "przyczyna": "jazda zapisana jako bieg",
+   "okres": "2027-01-01",
+   "dzien": "2027-01-29",
+   "progM": 250000,
+   "zmierzone": 254416,
+   "prawdziwe": 228329,
+   "biegow": 20,
+   "nadmiarProc": 11.43,
+   "najwieksze": [
+    {
+     "dzien": "2027-01-24",
+     "urzadzenie": "telefon",
+     "zmierzone": 29414,
+     "prawdziwe": 0,
+     "rower": true,
+     "drugiPomiar": false,
+     "roznica": 29414
+    },
+    {
+     "dzien": "2027-01-08",
+     "urzadzenie": "telefon",
+     "zmierzone": 6530,
+     "prawdziwe": 11036,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": -4506
+    },
+    {
+     "dzien": "2027-01-15",
+     "urzadzenie": "telefon",
+     "zmierzone": 14613,
+     "prawdziwe": 14152,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 461
+    },
+    {
+     "dzien": "2027-01-16",
+     "urzadzenie": "telefon",
+     "zmierzone": 9436,
+     "prawdziwe": 9200,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 236
+    }
+   ]
+  },
+  {
+   "osoba": 427,
+   "odznaka": "300km_miesiaca",
+   "przyczyna": "jazda zapisana jako bieg",
+   "okres": "2026-11-01",
+   "dzien": "2026-11-30",
+   "progM": 300000,
+   "zmierzone": 302873,
+   "prawdziwe": 270179,
+   "biegow": 22,
+   "nadmiarProc": 12.1,
+   "najwieksze": [
+    {
+     "dzien": "2026-11-27",
+     "urzadzenie": "telefon",
+     "zmierzone": 28955,
+     "prawdziwe": 0,
+     "rower": true,
+     "drugiPomiar": false,
+     "roznica": 28955
+    },
+    {
+     "dzien": "2026-11-29",
+     "urzadzenie": "telefon",
+     "zmierzone": 43348,
+     "prawdziwe": 42386,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 962
+    },
+    {
+     "dzien": "2026-11-02",
+     "urzadzenie": "telefon",
+     "zmierzone": 15759,
+     "prawdziwe": 15407,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 352
+    },
+    {
+     "dzien": "2026-11-11",
+     "urzadzenie": "telefon",
+     "zmierzone": 15292,
+     "prawdziwe": 14962,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 330
+    }
+   ]
+  },
+  {
+   "osoba": 434,
+   "odznaka": "80km_tydzien",
+   "przyczyna": "jazda zapisana jako bieg",
+   "okres": "2027-11-29",
+   "dzien": "2027-12-04",
+   "progM": 80000,
+   "zmierzone": 87101,
+   "prawdziwe": 59995,
+   "biegow": 6,
+   "nadmiarProc": 45.18,
+   "najwieksze": [
+    {
+     "dzien": "2027-12-04",
+     "urzadzenie": "telefon",
+     "zmierzone": 26840,
+     "prawdziwe": 0,
+     "rower": true,
+     "drugiPomiar": false,
+     "roznica": 26840
+    },
+    {
+     "dzien": "2027-11-29",
+     "urzadzenie": "telefon",
+     "zmierzone": 19994,
+     "prawdziwe": 19792,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 202
+    },
+    {
+     "dzien": "2027-12-01",
+     "urzadzenie": "telefon",
+     "zmierzone": 12798,
+     "prawdziwe": 12730,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 68
+    },
+    {
+     "dzien": "2027-12-03",
+     "urzadzenie": "telefon",
+     "zmierzone": 4998,
+     "prawdziwe": 5035,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": -37
+    }
+   ]
+  },
+  {
+   "osoba": 471,
+   "odznaka": "200km_miesiaca",
+   "przyczyna": "kilka naraz",
+   "okres": "2026-08-01",
+   "dzien": "2026-08-31",
+   "progM": 200000,
+   "zmierzone": 200040,
+   "prawdziwe": 199790,
+   "biegow": 20,
+   "nadmiarProc": 0.13,
+   "najwieksze": [
+    {
+     "dzien": "2026-08-13",
+     "urzadzenie": "telefon",
+     "zmierzone": 9848,
+     "prawdziwe": 10822,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": -974
+    },
+    {
+     "dzien": "2026-08-21",
+     "urzadzenie": "telefon",
+     "zmierzone": 12779,
+     "prawdziwe": 13087,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": -308
+    },
+    {
+     "dzien": "2026-08-05",
+     "urzadzenie": "telefon",
+     "zmierzone": 14975,
+     "prawdziwe": 14692,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 283
+    },
+    {
+     "dzien": "2026-08-26",
+     "urzadzenie": "telefon",
+     "zmierzone": 11084,
+     "prawdziwe": 10830,
+     "rower": false,
+     "drugiPomiar": false,
+     "roznica": 254
+    }
+   ]
+  }
+ ],
+ "wzorzecPython": {
+  "osob": 500,
+  "porownan": 122500,
+  "roznic": 0
+ }
+}

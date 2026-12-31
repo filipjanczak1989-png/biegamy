@@ -1,3 +1,5 @@
+> **Zastąpiony 31.12.2026.** Nie wdrażaj z tego pliku. Obowiązuje `kontrakt-koncowy.json`.
+
 # Kontrakty danych
 
 Jednostki wszędzie: metry, sekundy, s/km, ud./min, punkty, daty `RRRR-MM-DD` (dzień w miejscu biegu). Przykłady: `przyklady/*.json` (dane zmyślone, test pilnuje aktualności).

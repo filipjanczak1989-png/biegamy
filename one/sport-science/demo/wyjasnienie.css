@@ -1,0 +1,18 @@
+.wz{max-width:36rem;margin:0 auto;padding:1rem;display:grid;gap:1rem}
+.wz article{display:grid;gap:1.1rem;padding:1.1rem}
+.wz section{display:grid;gap:.6rem}
+.wz h1{font-size:1.5rem;line-height:1.2;margin:0;text-wrap:balance}
+.wz h2{font-size:1rem;margin:0 0 .5rem}
+.wz p{margin:0}
+.wz-wybor{display:grid;gap:.25rem}
+.wz-wybor select{width:100%;min-height:44px;font:inherit}
+.wz-trening{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.wz-trening s{font-size:1.1rem;opacity:.75}
+.wz dl{margin:0;display:grid}
+.wz dl>div{display:grid;grid-template-columns:1fr 1fr;gap:.1rem 1rem;padding:.65rem 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.wz dt{grid-column:1/-1;font-size:.9rem;opacity:.8}
+.wz dd{margin:0;font-variant-numeric:tabular-nums}
+.wz dd.jest{font-weight:700;text-align:right}
+.wz small{grid-column:1/-1;opacity:.8}
+.wz ul{margin:0;padding-left:1.1rem;display:grid;gap:.4rem}
+.wz summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
