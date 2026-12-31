@@ -1,0 +1,79 @@
+db5785954e252a2d7feb81374f271eba37c54613
+(node:129786) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"S01","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+✔ S01 scope cancel (1226.232932ms)
+OBS {"id":"S02","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+✔ S02 scope cancel (686.863134ms)
+OBS {"id":"S03","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+✔ S03 scope revoke (803.978425ms)
+OBS {"id":"S04","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+✔ S04 scope revoke (676.027062ms)
+OBS {"id":"S05","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET"]}
+✔ S05 scope end (732.141963ms)
+OBS {"id":"S06","own":1001,"foreign":1002,"first":[1002],"final":[1002],"http":["POST","GET","PUT","GET","PUT","GET"]}
+✔ S06 scope retry (773.571075ms)
+OBS {"id":"S07","before":[0,true,0],"after":[2,2,2]}
+✔ S07 ACK duplicate (1199.930256ms)
+OBS {"id":"S08","before":[0,true,0],"after":[2,2,2]}
+✔ S08 ACK foreign (1045.272792ms)
+OBS {"id":"S09","before":[0,true,0],"after":[2,2,2]}
+✔ S09 ACK bad-date (1870.126821ms)
+OBS {"id":"S10","before":[0,true,0],"after":[2,2,2]}
+✔ S10 ACK client (809.273925ms)
+OBS {"id":"S11","before":[0,true,0],"after":[2,2,2]}
+✔ S11 ACK zero (702.432865ms)
+OBS {"id":"S12","keys":2,"remaining":[1002]}
+✔ S12 same day and cancellation (897.809389ms)
+OBS {"id":"S13","labels":[["2027-01-02T00:00:00","Spokojny bieg (1 z 2) · BiegaMy","- Bieg 5km"],["2027-01-02T00:00:00","Spokojny bieg (2 z 2) · BiegaMy","- Bieg 5km"]]}
+✔ S13 same day labels (604.748757ms)
+OBS {"id":"S14","http":400,"starts":[]}
+✖ S14 exact local hour (683.773807ms)
+OBS {"id":"S15","target":"PACE","description":"Kadencja · Bieg, 3 km: 174 kroków/min\n\n- Bieg 3km 5:00/km Pace Z3 HR"}
+✔ S15 cadence (821.64129ms)
+OBS {"id":"S16","ids":[1001,1001,1001,1001],"count":1}
+✔ S16 lost response x3 (863.158215ms)
+OBS {"id":"S17","responseHeld":true,"early":false,"first":0,"after":0,"one":0,"enabled":false,"http":["POST","GET","PUT","GET"]}
+✔ S17 delayed reply revoke (907.034576ms)
+OBS {"id":"S18","responseHeld":true,"early":true,"first":1,"after":0,"one":0,"enabled":true,"http":["POST","GET","PUT","GET"]}
+✔ S18 delayed reply cancel (1125.635907ms)
+OBS {"id":"S19","responseHeld":true,"early":false,"first":1,"after":1,"one":1,"enabled":true,"http":["POST","GET","GET"]}
+✔ S19 delayed reply repeat (1675.815918ms)
+OBS {"id":"S20","acknowledged":false,"before":[1,true,1],"after":[0,0]}
+✔ S20 double zero then restart (1578.01046ms)
+OBS {"id":"S21","before":[1,true,1],"after":[0,0]}
+✔ S21 double zero then restart (916.369477ms)
+OBS {"id":"S22","before":[1,true,1],"after":[0,0]}
+✔ S22 double zero then restart (1849.999285ms)
+OBS {"id":"S23","enabled":false,"after":0,"one":0,"http":["POST","GET","PUT","GET"]}
+✔ S23 revoke while accepted request waits for calendar write (3383.600898ms)
+OBS {"id":"S24","before":0,"after":1,"foreign":true,"own":1}
+✔ S24 foreign calendar event cannot substitute for missing own ACK (1852.06982ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 23
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28025.76748
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/check146/sync.mjs:105:1
+✖ S14 exact local hour (683.773807ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  400 !== 200
+
+      at TestContext.<anonymous> (file:///tmp/tmp60oeuna8/laboratorium/mobile-reliability/check146/sync.mjs:111:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
