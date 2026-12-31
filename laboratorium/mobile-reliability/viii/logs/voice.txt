@@ -1,0 +1,68 @@
+logs/frozen/3279b02d-http.log 11 11
+logs/frozen/3279b02d-ui.log 7 7
+logs/frozen/3279b02d-voice.log 2 2
+logs/adapted/3279b02d-http.log 11 11
+logs/adapted/3279b02d-ui.log 5 5
+logs/adapted/3279b02d-voice.log 12 12
+logs/retry/3279b02d-http.log 11 11
+logs/retry/3279b02d-ui.log 27 27
+logs/strict/3279b02d-http.log 11 11
+logs/strict/3279b02d-ui.log 2 2
+logs/strict/3279b02d-voice.log 2 2
+original
+positive calls 1 history True memory False next True tts 1 mic 0 reservation [0.007912] balance 0 peer 0 0
+solo calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+two calls 1 history True memory False next True tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+three calls 1 history True memory False next True tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+five calls 1 history True memory False next True tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+window calls 1 history True memory False next True tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+isolated calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+other calls 1 history True memory False next True tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+offlineRevoke calls 1 history True memory False next True tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+deleteAll calls 1 history True memory False next True tts 1 mic 0 reservation [0.007912] balance 0 peer 0 0
+uiDelete calls 1 history True memory False next True tts 1 mic 0 reservation [0.007912] balance 0 peer 0 0
+revoke calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+forget calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+online calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+account calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+close calls 0 history False memory False next False tts None mic None reservation [] balance 0 peer 0 0
+reload calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+recover calls 1 history True memory False next True tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+stock-vi
+positive calls 1 history True memory False next True tts 1 mic 0 reservation [0.007291] balance 0 peer 0 0
+solo calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+two calls 1 history True memory False next False tts 0 mic 0 reservation [0.007291] balance 0 peer 0 0
+three calls 1 history True memory False next False tts 0 mic 0 reservation [0.007291] balance 0 peer 0 0
+five calls 1 history True memory False next False tts 0 mic 0 reservation [0.007291] balance 0 peer 0 0
+window calls 1 history True memory False next False tts 0 mic 0 reservation [0.007291] balance 0 peer 0 0
+isolated calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+other calls 1 history True memory False next False tts 0 mic 0 reservation [0.007291] balance 0 peer 0 0
+offlineRevoke calls 1 history True memory False next False tts 0 mic 0 reservation [0.007291] balance 0 peer 0 0
+deleteAll calls 1 history True memory False next True tts 1 mic 0 reservation [0.007291] balance 0 peer 0 0
+uiDelete calls 1 history True memory False next True tts 1 mic 0 reservation [0.007291] balance 0 peer 0 0
+revoke calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+forget calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+online calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+account calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+close calls 0 history False memory False next False tts None mic None reservation [] balance 0 peer 0 0
+reload calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+recover calls 1 history True memory False next False tts 0 mic 0 reservation [0.007291] balance 0 peer 0 0
+joint-vi
+positive calls 1 history True memory False next True tts 1 mic 0 reservation [0.007912] balance 0 peer 0 0
+solo calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+two calls 1 history True memory False next False tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+three calls 1 history True memory False next False tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+five calls 1 history True memory False next False tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+window calls 1 history True memory False next False tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+isolated calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+other calls 1 history True memory False next False tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+offlineRevoke calls 1 history True memory False next False tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0
+deleteAll calls 1 history True memory False next True tts 1 mic 0 reservation [0.007912] balance 0 peer 0 0
+uiDelete calls 1 history True memory False next True tts 1 mic 0 reservation [0.007912] balance 0 peer 0 0
+revoke calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+forget calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+online calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+account calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+close calls 0 history False memory False next False tts None mic None reservation [] balance 0 peer 0 0
+reload calls 0 history False memory False next False tts 0 mic 0 reservation [] balance 0 peer 0 0
+recover calls 1 history True memory False next False tts 0 mic 0 reservation [0.007912] balance 0 peer 0 0

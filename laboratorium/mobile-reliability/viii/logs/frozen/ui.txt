@@ -1,0 +1,14 @@
+3279b02d-http.log 0
+Traceback (most recent call last):
+  File "/tmp/nr8/frozen/laboratorium/mobile-reliability/check146/iv/ui.py", line 111, in <module>
+    try:failures+=not check()
+                      ^^^^^^^
+  File "/tmp/nr8/frozen/laboratorium/mobile-reliability/check146/iv/ui.py", line 56, in check
+    else:assert read()=='done'
+                ^^^^^^
+  File "/tmp/nr8/frozen/laboratorium/mobile-reliability/check146/iv/ui.py", line 5, in read
+    assert select.select([proc.stdout],[],[],6)[0], 'barrier timeout'
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+AssertionError: barrier timeout
+3279b02d-ui.log 1
+exit=1

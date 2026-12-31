@@ -1,0 +1,11 @@
+--- ../check146/iv/race.mjs	2026-12-30 21:07:59.433560971 +0100
++++ /tmp/nr8/adapted/laboratorium/mobile-reliability/check146/iv/race.mjs	2026-12-31 12:09:40.656247670 +0100
+@@ -31,7 +31,7 @@
+    return {cost:0,text:'Opowiadaj dalej.'}
+  }}})
+  const s=serve(app,{extra:widok(),index:'/rozmowa.html'})
+- s.on('request',(req,res)=>{if(req.url==='/turn')res.on('finish',()=>{if(lost&&!first&&calls.length&&!finished){finished=true;notify('done')}})})
++ s.on('request',(req,res)=>{if(req.url==='/turn')res.on('finish',()=>{if(lost&&!first&&!finished){finished=true;notify('done')}})})
+  s.listen(0,'127.0.0.1')
+  await once(s,'listening')
+  const origin='http://127.0.0.1:'+s.address().port

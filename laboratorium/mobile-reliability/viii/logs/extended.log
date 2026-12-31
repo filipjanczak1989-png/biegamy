@@ -27,12 +27,12 @@ test at laboratorium/mobile-reliability/v/fit.mjs:73:2
 ✖ F16 GPS fixed (1222.23708ms)
   AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
   + actual - expected
-  
+
   + [
   +   3000
   + ]
   - []
-  
+
       at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1113:7)
@@ -49,12 +49,12 @@ test at laboratorium/mobile-reliability/v/fit.mjs:73:2
 ✖ F20 GPS double (1884.029173ms)
   AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
   + actual - expected
-  
+
   + [
   +   3000
   + ]
   - []
-  
+
       at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1113:7)

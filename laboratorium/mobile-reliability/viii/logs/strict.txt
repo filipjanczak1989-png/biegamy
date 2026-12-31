@@ -1,0 +1,4 @@
+3279b02d-http.log 0
+3279b02d-ui.log 0
+[] 0
+['--voice'] 0
