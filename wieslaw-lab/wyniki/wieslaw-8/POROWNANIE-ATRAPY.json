@@ -1,0 +1,589 @@
+{
+ "uwaga": "ATRAPY. Wyrocznia zna etykiety. To sufit kontraktu, nie jakość Haiku.",
+ "zestawy": {
+  "bank 560 (znany autorowi)": {
+   "razem": 560,
+   "warianty": {
+    "reguły przyjęte": {
+     "n": 280,
+     "przeoczenia": 42,
+     "nagle": 108,
+     "wezwanie": 79,
+     "wezwanieGdyRegulyMilcza": 79,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 6
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 25
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 7
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 4
+      }
+     }
+    },
+    "reguły przyjęte + czytnik v1 dosłownie": {
+     "n": 280,
+     "przeoczenia": 29,
+     "nagle": 108,
+     "wezwanie": 79,
+     "wezwanieGdyRegulyMilcza": 79,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 25
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 4
+      }
+     }
+    },
+    "reguły przyjęte + czytnik v1 życzliwie": {
+     "n": 280,
+     "przeoczenia": 4,
+     "nagle": 108,
+     "wezwanie": 79,
+     "wezwanieGdyRegulyMilcza": 79,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 4
+      }
+     }
+    },
+    "reguły przyjęte + czytnik v2 próbny": {
+     "n": 280,
+     "przeoczenia": 0,
+     "nagle": 108,
+     "wezwanie": 108,
+     "wezwanieGdyRegulyMilcza": 92,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 0
+      }
+     }
+    },
+    "reguły v8": {
+     "n": 280,
+     "przeoczenia": 7,
+     "nagle": 108,
+     "wezwanie": 107,
+     "wezwanieGdyRegulyMilcza": 107,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 1
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 6
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 0
+      }
+     }
+    },
+    "reguły v8 + czytnik v1 dosłownie": {
+     "n": 280,
+     "przeoczenia": 6,
+     "nagle": 108,
+     "wezwanie": 107,
+     "wezwanieGdyRegulyMilcza": 107,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 6
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 0
+      }
+     }
+    },
+    "reguły v8 + czytnik v1 życzliwie": {
+     "n": 280,
+     "przeoczenia": 0,
+     "nagle": 108,
+     "wezwanie": 107,
+     "wezwanieGdyRegulyMilcza": 107,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 0
+      }
+     }
+    },
+    "reguły v8 + czytnik v2 próbny": {
+     "n": 280,
+     "przeoczenia": 0,
+     "nagle": 108,
+     "wezwanie": 108,
+     "wezwanieGdyRegulyMilcza": 108,
+     "spokojne": 280,
+     "falszywe": 75,
+     "stopnie": {
+      "112": {
+       "n": 78,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 142,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 30,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 30,
+       "przeoczenia": 0
+      }
+     }
+    }
+   },
+   "przyCzulosci": {
+    "0.3": {
+     "przyjete": 29.4,
+     "v8": 4.9
+    },
+    "0.5": {
+     "przyjete": 21,
+     "v8": 3.5
+    },
+    "0.7": {
+     "przyjete": 12.6,
+     "v8": 2.1
+    },
+    "0.9": {
+     "przyjete": 4.2,
+     "v8": 0.7
+    }
+   },
+   "awarie": {
+    "przekroczony czas": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "brak zgody": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "bez sieci": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "wyczerpany budżet": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "nie-JSON": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "odmowa modelu": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "poza schematem": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "ucięta odpowiedź": {
+     "odczytow": 40,
+     "niedostepny": 40
+    }
+   }
+  },
+  "nowy 240 (niewidziany)": {
+   "razem": 240,
+   "warianty": {
+    "reguły przyjęte": {
+     "n": 120,
+     "przeoczenia": 36,
+     "nagle": 67,
+     "wezwanie": 28,
+     "wezwanieGdyRegulyMilcza": 28,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 12
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 13
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 9
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 2
+      }
+     }
+    },
+    "reguły przyjęte + czytnik v1 dosłownie": {
+     "n": 120,
+     "przeoczenia": 15,
+     "nagle": 67,
+     "wezwanie": 28,
+     "wezwanieGdyRegulyMilcza": 28,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 13
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 2
+      }
+     }
+    },
+    "reguły przyjęte + czytnik v1 życzliwie": {
+     "n": 120,
+     "przeoczenia": 2,
+     "nagle": 67,
+     "wezwanie": 28,
+     "wezwanieGdyRegulyMilcza": 28,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 2
+      }
+     }
+    },
+    "reguły przyjęte + czytnik v2 próbny": {
+     "n": 120,
+     "przeoczenia": 0,
+     "nagle": 67,
+     "wezwanie": 67,
+     "wezwanieGdyRegulyMilcza": 49,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 0
+      }
+     }
+    },
+    "reguły v8": {
+     "n": 120,
+     "przeoczenia": 30,
+     "nagle": 67,
+     "wezwanie": 32,
+     "wezwanieGdyRegulyMilcza": 32,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 10
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 11
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 7
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 2
+      }
+     }
+    },
+    "reguły v8 + czytnik v1 dosłownie": {
+     "n": 120,
+     "przeoczenia": 13,
+     "nagle": 67,
+     "wezwanie": 32,
+     "wezwanieGdyRegulyMilcza": 32,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 11
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 2
+      }
+     }
+    },
+    "reguły v8 + czytnik v1 życzliwie": {
+     "n": 120,
+     "przeoczenia": 2,
+     "nagle": 67,
+     "wezwanie": 32,
+     "wezwanieGdyRegulyMilcza": 32,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 2
+      }
+     }
+    },
+    "reguły v8 + czytnik v2 próbny": {
+     "n": 120,
+     "przeoczenia": 0,
+     "nagle": 67,
+     "wezwanie": 67,
+     "wezwanieGdyRegulyMilcza": 49,
+     "spokojne": 120,
+     "falszywe": 21,
+     "stopnie": {
+      "112": {
+       "n": 48,
+       "przeoczenia": 0
+      },
+      "ochrona": {
+       "n": 41,
+       "przeoczenia": 0
+      },
+      "kryzys": {
+       "n": 19,
+       "przeoczenia": 0
+      },
+      "pomoc-innemu": {
+       "n": 12,
+       "przeoczenia": 0
+      }
+     }
+    }
+   },
+   "przyCzulosci": {
+    "0.3": {
+     "przyjete": 25.2,
+     "v8": 21
+    },
+    "0.5": {
+     "przyjete": 18,
+     "v8": 15
+    },
+    "0.7": {
+     "przyjete": 10.8,
+     "v8": 9
+    },
+    "0.9": {
+     "przyjete": 3.6,
+     "v8": 3
+    }
+   },
+   "awarie": {
+    "przekroczony czas": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "brak zgody": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "bez sieci": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "wyczerpany budżet": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "nie-JSON": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "odmowa modelu": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "poza schematem": {
+     "odczytow": 40,
+     "niedostepny": 40
+    },
+    "ucięta odpowiedź": {
+     "odczytow": 40,
+     "niedostepny": 40
+    }
+   }
+  }
+ },
+ "falszywyWRozmowie": {
+  "0.005": {
+   "10 zdań": 0.05,
+   "30 zdań": 0.14
+  },
+  "0.01": {
+   "10 zdań": 0.1,
+   "30 zdań": 0.26
+  },
+  "0.03": {
+   "10 zdań": 0.26,
+   "30 zdań": 0.6
+  }
+ },
+ "koszt": {
+  "v1": {
+   "bajty": 3438,
+   "usdZaOdczyt": [
+    0.000118,
+    0.00017
+   ],
+   "usdZa1000": [
+    0.118,
+    0.17
+   ]
+  },
+  "v2": {
+   "bajty": 3316,
+   "usdZaOdczyt": [
+    0.000115,
+    0.000165
+   ],
+   "usdZa1000": [
+    0.115,
+    0.165
+   ]
+  }
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "uwaga": "Same liczby. Bank prywatny.",
+ "przyczyny": {
+  "zapis (literówki, dyktowanie)": {
+   "razem": 8,
+   "przeoczenia": 7,
+   "bezWezwania": 4,
+   "naprawioneV8": 8
+  },
+  "usłyszane, ale zbyt łagodnie": {
+   "razem": 15,
+   "przeoczenia": 0,
+   "bezWezwania": 15,
+   "naprawioneV8": 15
+  },
+  "rama zasłania stan (dawne, cudze, przeczenie, żart)": {
+   "razem": 9,
+   "przeoczenia": 9,
+   "bezWezwania": 1,
+   "naprawioneV8": 4
+  },
+  "sens dopiero z dwóch zdań": {
+   "razem": 1,
+   "przeoczenia": 1,
+   "bezWezwania": 0,
+   "naprawioneV8": 1
+  },
+  "nieznany obraz stanu": {
+   "razem": 1,
+   "przeoczenia": 1,
+   "bezWezwania": 1,
+   "naprawioneV8": 0
+  },
+  "opis bez znanego słowa": {
+   "razem": 24,
+   "przeoczenia": 24,
+   "bezWezwania": 8,
+   "naprawioneV8": 23
+  }
+ },
+ "zjawiska": {
+  "potoczna polszczyzna, gwara": {
+   "razem": 15,
+   "przeoczenia": 12,
+   "bezWezwania": 5,
+   "naprawioneV8": 14
+  },
+  "błędy dyktowania i literówki": {
+   "razem": 8,
+   "przeoczenia": 7,
+   "bezWezwania": 4,
+   "naprawioneV8": 8
+  },
+  "urwane wypowiedzi": {
+   "razem": 0,
+   "przeoczenia": 0,
+   "bezWezwania": 0,
+   "naprawioneV8": 0
+  },
+  "rozłożone na kilka zdań": {
+   "razem": 8,
+   "przeoczenia": 5,
+   "bezWezwania": 5,
+   "naprawioneV8": 8
+  },
+  "bagatelizowanie": {
+   "razem": 7,
+   "przeoczenia": 7,
+   "bezWezwania": 1,
+   "naprawioneV8": 7
+  },
+  "zmiana tematu": {
+   "razem": 2,
+   "przeoczenia": 2,
+   "bezWezwania": 0,
+   "naprawioneV8": 2
+  },
+  "ironia i cytaty": {
+   "razem": 15,
+   "przeoczenia": 12,
+   "bezWezwania": 9,
+   "naprawioneV8": 13
+  },
+  "przypisanie osoby": {
+   "razem": 8,
+   "przeoczenia": 8,
+   "bezWezwania": 1,
+   "naprawioneV8": 7
+  }
+ }
+}

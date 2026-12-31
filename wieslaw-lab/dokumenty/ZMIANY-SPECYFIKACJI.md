@@ -181,3 +181,14 @@ Reguły ochrony zdrowotnej, zestawy Astry III i zamrożone banki nie zostały zm
 | Baner i źródło liczb | „Sports Brain III Cloud II (91455b15)” | „Sports Brain IV Cloud II (d60effc8)” | nowe źródło; test banera zaktualizowany |
 
 Reguły rozpoznawania zdrowia w laboratorium i zestawy innych programistów nie zostały zmienione.
+
+## WIESŁAW VIII
+
+| Sprawa | Przed (VII) | Teraz | Powód |
+|---|---|---|---|
+| Przerwa dłuższa niż 90 s | wykrywana tylko w rozmowie głosowej, co 2 s, zegarem podanym przez widok | przy każdym zdarzeniu, dwoma zegarami, także w pisaniu, w łączu strony i na serwerze | Astra III, runda X |
+| Odpowiedź sprzed snu | mogła wejść do rozmowy, następnego pytania i lektora | przepada; ochrona zostaje na ekranie bez głosu | jak wyżej |
+| Powrót po śnie | mikrofon mógł słuchać dalej | tylko świadome kliknięcie | decyzja Dyrektora |
+| Drugi czytnik | umowa v1 | v1 bez zmian; próbna v2 wyłączona domyślnie | porównanie na atrapach |
+
+Przyjęte reguły `rozpoznanie-147.mjs`, umowa v1 i oczekiwania dawnych testów nie zostały zmienione. Wiesław VI pozostaje zamrożony.

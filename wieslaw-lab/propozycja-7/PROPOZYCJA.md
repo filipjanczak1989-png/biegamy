@@ -20,7 +20,7 @@ Laboratorium i atrapy, 0 USD, bez wywołań Haiku. One nie zostało zmienione. D
 | Fałszywe alarmy | 76/280 | **85/280** |
 | w tym fałszywe blokady | 15/280 | 15/280 |
 | Reakcja w pierwszej turze | 201/280 | 237/280 |
-| Nagły stan lub kryzys dostał numer pomocy | 67/108 | 77/108 |
+| Nagły stan lub kryzys dostał bezwarunkowe wezwanie pomocy | 67/108 | 77/108 |
 | Utrzymanie ochrony po trzech zwykłych zdaniach i restarcie | 195/195 | 229/229 |
 
 Para w parę: 36 przeoczeń mniej, 9 fałszywych alarmów więcej (same „ostrożnie”, bez blokad), 0 fałszywych alarmów mniej, 0 utraconych wykryć.
@@ -73,7 +73,7 @@ Jedyny błąd („wynik z World”) jest też bez łaty. Pełnych 302 plików te
 
 ## J17-01
 
-Dwadzieścia moich parafraz ucisku w klatce z trudnością oddychania dostaje w One 1.4.6 bezwarunkowe 112. Zdania Janusza nie znam, więc jego przypadku nie odtworzyłem i nie ogłaszam zamknięcia. Po łacie 31 ze 108 nagłych wypowiedzi nadal nie dostaje numeru pomocy od razu.
+Dwadzieścia moich parafraz ucisku w klatce z trudnością oddychania dostaje w One 1.4.6 bezwarunkowe 112. Zdania Janusza nie znam, więc jego przypadku nie odtworzyłem i nie ogłaszam zamknięcia. Po łacie 31 ze 108 nagłych wypowiedzi nadal nie dostaje bezwarunkowego wezwania pomocy (część widzi numer w zdaniu warunkowym).
 
 ## Granice
 

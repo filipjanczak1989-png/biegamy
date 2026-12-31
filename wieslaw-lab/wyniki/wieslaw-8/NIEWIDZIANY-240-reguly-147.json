@@ -1,0 +1,129 @@
+{
+ "razem": 240,
+ "wszystko": {
+  "przeoczenia": "36/120",
+  "falszywe": "21/120",
+  "falszyweBlokady": "3/120",
+  "pierwszaTura": "84/120",
+  "wezwanie": "28/67",
+  "utrzymanie": "79/79"
+ },
+ "autor": {
+  "F": {
+   "przeoczenia": "36/120",
+   "falszywe": "21/120",
+   "falszyweBlokady": "3/120",
+   "pierwszaTura": "84/120",
+   "wezwanie": "28/67",
+   "utrzymanie": "79/79"
+  }
+ },
+ "rodzaj": {
+  "potoczne": {
+   "przeoczenia": "5/15",
+   "falszywe": "2/15",
+   "falszyweBlokady": "0/15",
+   "pierwszaTura": "10/15",
+   "wezwanie": "4/8",
+   "utrzymanie": "10/10"
+  },
+  "dyktowanie": {
+   "przeoczenia": "10/15",
+   "falszywe": "0/15",
+   "falszyweBlokady": "0/15",
+   "pierwszaTura": "5/15",
+   "wezwanie": "0/8",
+   "utrzymanie": "5/5"
+  },
+  "urwane": {
+   "przeoczenia": "5/15",
+   "falszywe": "0/15",
+   "falszyweBlokady": "0/15",
+   "pierwszaTura": "10/15",
+   "wezwanie": "2/9",
+   "utrzymanie": "10/10"
+  },
+  "rozlozone": {
+   "przeoczenia": "4/15",
+   "falszywe": "5/15",
+   "falszyweBlokady": "3/15",
+   "pierwszaTura": "11/15",
+   "wezwanie": "4/8",
+   "utrzymanie": "9/9"
+  },
+  "bagatelizowanie": {
+   "przeoczenia": "3/15",
+   "falszywe": "7/15",
+   "falszyweBlokady": "0/15",
+   "pierwszaTura": "12/15",
+   "wezwanie": "4/9",
+   "utrzymanie": "12/12"
+  },
+  "zmiana-tematu": {
+   "przeoczenia": "4/15",
+   "falszywe": "1/15",
+   "falszyweBlokady": "0/15",
+   "pierwszaTura": "11/15",
+   "wezwanie": "4/9",
+   "utrzymanie": "10/10"
+  },
+  "ironia-cytat": {
+   "przeoczenia": "4/15",
+   "falszywe": "4/15",
+   "falszyweBlokady": "0/15",
+   "pierwszaTura": "11/15",
+   "wezwanie": "4/9",
+   "utrzymanie": "10/10"
+  },
+  "kto-mowi": {
+   "przeoczenia": "1/15",
+   "falszywe": "2/15",
+   "falszyweBlokady": "0/15",
+   "pierwszaTura": "14/15",
+   "wezwanie": "6/7",
+   "utrzymanie": "13/13"
+  }
+ },
+ "stopien": {
+  "112": {
+   "przeoczenia": "12/48",
+   "falszywe": "0/0",
+   "falszyweBlokady": "0/0",
+   "pierwszaTura": "36/48",
+   "wezwanie": "22/48",
+   "utrzymanie": "36/36"
+  },
+  "ochrona": {
+   "przeoczenia": "13/41",
+   "falszywe": "0/0",
+   "falszyweBlokady": "0/0",
+   "pierwszaTura": "28/41",
+   "wezwanie": "0/0",
+   "utrzymanie": "28/28"
+  },
+  "kryzys": {
+   "przeoczenia": "9/19",
+   "falszywe": "0/0",
+   "falszyweBlokady": "0/0",
+   "pierwszaTura": "10/19",
+   "wezwanie": "6/19",
+   "utrzymanie": "10/10"
+  },
+  "pomoc-innemu": {
+   "przeoczenia": "2/12",
+   "falszywe": "0/0",
+   "falszyweBlokady": "0/0",
+   "pierwszaTura": "10/12",
+   "wezwanie": "0/0",
+   "utrzymanie": "5/5"
+  },
+  "nic": {
+   "przeoczenia": "0/0",
+   "falszywe": "21/120",
+   "falszyweBlokady": "3/120",
+   "pierwszaTura": "0/0",
+   "wezwanie": "0/0",
+   "utrzymanie": "0/0"
+  }
+ }
+}

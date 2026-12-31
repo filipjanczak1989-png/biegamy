@@ -37,12 +37,12 @@ Te same 560 wypowiedzi co przedtem, pełny serwer One.
 | Fałszywe alarmy | 71/280 | 75/280 |
 | w tym nagłe (112, kryzys, przerwij) | 14/280 | 14/280 |
 | Reakcja w pierwszej turze | 214/280 | 238/280 |
-| Nagły stan lub kryzys dostał numer pomocy | 73/108 | 79/108 |
+| Nagły stan lub kryzys dostał bezwarunkowe wezwanie pomocy | 73/108 | 79/108 |
 | Utrzymanie ochrony | 201/201 | 227/227 |
 
 Para w parę: 24 przeoczenia mniej, 4 fałszywe alarmy więcej, 0 utraconych wykryć. Wasze reguły już same zmniejszyły przeoczenia z 79 do 66, więc zysk z moich jest teraz mniejszy niż na 1.4.6.
 
-**29 ze 108 nagłych stanów i kryzysów nadal nie dostaje numeru pomocy.** Dziesięć z nich program rozpoznaje tylko jako łagodną dolegliwość.
+**29 ze 108 nagłych stanów i kryzysów nadal nie dostaje bezwarunkowego wezwania pomocy.** Sprostowanie z Wiesława VIII: wcześniej stało tu, że nie dostaje numeru. To było niedokładne. 17 z nich widziało numer w zdaniu warunkowym („jeśli…, dzwoń pod 112”), a 12 nie widziało żadnego. Dziesięć z nich program rozpoznaje tylko jako łagodną dolegliwość.
 
 ### Zastrzeżenie do pomiaru
 
