@@ -24,7 +24,7 @@ export function widok({proba=false}={}){
 }
 // Ekran pamięci czyta i zmienia wyłącznie pamięć konta podanego w żądaniu. Przy aktywnej ochronie wolno tylko usuwać i cofać zgody.
 export function pamiecHttp(){
-  const TYLKO_BEZ_ALARMU=['edit','confirm','share','restore','finish']
+  const TYLKO_BEZ_ALARMU=['style','edit','confirm','share','restore','finish']
   return async({account,action,id,text,name,value,confirm},app)=>{
     const room=app.open(account),p=room.memory,held=room.state().held
     if(!p)return {blad:'brak-pamieci'}
@@ -43,6 +43,7 @@ export function pamiecHttp(){
       case 'restore':p.przywroc(String(id));break
       case 'confirm':p.potwierdz(String(id));break
       case 'share':p.udostepnij(String(id),value===true);break
+      case 'style':if(!p.ustawStyl(String(value)))return {blad:'styl'};break
       case 'deleteAll':if(confirm!==true)return {blad:'potwierdz'};p.usunWszystko();break
       case 'finish':await room.finish();break
       case 'export':return {kopia:p.eksport()}

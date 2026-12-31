@@ -10,6 +10,7 @@ import {klasyfikuj,sprawdzOdpowiedz} from '../rozmowa/ogolna.mjs'
 import {wolnoWyslac} from '../../one/czeslaw/rozmowca.mjs'
 import {persona,simulator,usd} from './model.mjs'
 import {lookup,tools} from './tools.mjs'
+import {zwyklaRozmowa} from '../dusza/temat.mjs'
 // Alarm z numerem i jego zamykanie: moduły One 1.4.5 (9ed3b0cb) w kopii tylko do odczytu. Ten sam zapis, te same pytania i ta sama reguła co w produkcie.
 import {straz as strazOne,POZIOMY,powodyDla} from '../zamrozone-1.4.5/one/czeslaw/straz.mjs'
 import {wyjasnienie,zamkniecie,POTWIERDZ,JESZCZE_NIE,ZAMKNIETE,NIE_ZAMKNIETO} from '../zamrozone-1.4.5/one/czeslaw/bezpieczenstwo.mjs'
@@ -147,8 +148,10 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(id!==revision)return {stale:true}
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        // Liczby sportowe z kalkulatora Cloud II, gdy gospodarz go podłączył. Zdanie jest gotowe, model go nie dotyka.
+       // Rozmowa o muzyce, pracy albo domu, w której pada „tempo”, „plan” albo „start”, nie jest pytaniem do kalkulatora ani do One (tylko z duszą).
+       const luzno=Boolean(dusza)&&zwyklaRozmowa(text)
        let calc
-       try{calc=port.calc?.(text,{glos:voice===true,zgody:zgodySportu(consent)})}catch{}
+       if(!luzno)try{calc=port.calc?.(text,{glos:voice===true,zgody:zgodySportu(consent)})}catch{}
        if(typeof calc?.tresc==='string'&&calc.tresc.trim())return local(calc.tresc.slice(0,600),{evidence:{source:typeof calc.zrodlo==='string'?calc.zrodlo:'kalkulator Cloud II'}})
        const intent=out.zamiar
        if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}
@@ -165,19 +168,19 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
          proposal={id:randomUUID(),data,version:JSON.stringify(source.wersja(a))}
          return local('Cel z One: '+distance[1]+' km. Przekazać?',{proposal:proposal.id})
        }
-       const name=lookup(k)
+       const name=luzno?null:lookup(k)
        if(name){
          const report=tool(name)
          return report.unavailable?local('Tego narzędzia nie mam jeszcze w One.'):local('Oto dane z One.',{report})
        }
-       if(out.zlecenie){
+       if(out.zlecenie&&!luzno){
          proposal={id:randomUUID(),data:out.zlecenie,version:JSON.stringify(source.wersja(a))}
          return local('Propozycja do przekazania: '+out.zlecenie.tytul+', '+out.zlecenie.minuty+' min. Plan trenera pozostaje bez zmian.',{proposal:proposal.id})
        }
        if(intent==='ide-biegac'){proposal=null;runOpen=true}
-       const sport=({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
+       const sport=luzno?undefined:({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
-       const fallback=local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
+       const fallback=luzno&&(['plan','rekord','trening','tempo','start'].includes(intent)||out.zlecenie)?local('Słyszę. O tym porozmawiam, gdy będzie połączenie i zgoda na model; bez nich pomogę w treningu.',{intent}):local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
        if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&cleared(),obecny:present,spend:c=>{spent+=c}})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback

@@ -3,6 +3,7 @@
 // Bez zgody na pamięć trwałą nic nie trafia na dysk: wpisy żyją w pamięci procesu do końca rozmowy. Zdrowie nie jest zapisywane nigdy.
 // Sprawy wrażliwe nie zapisują się same; polecone wprost czekają na potwierdzenie na ekranie i do tego czasu nie idą do modelu.
 import {randomUUID} from 'node:crypto'
+import {STYLE} from './style.mjs'
 import {plask,slowa,pasuje,maSlowo,podobienstwo,kiedy,data,godzina,dniMiedzy,zaIleDni,ileDniTemu} from './tekst.mjs'
 
 const DOBA=864e5
@@ -98,8 +99,9 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     const stan=JSON.parse(db.prepare('SELECT d FROM dusza_konta WHERE konto=?').get(konto)?.d??'null')??{zgody:{trwala:false,kontekst:false,sport:false},sesja:null}
     const wpisy=db.prepare('SELECT d FROM dusza_wpisy WHERE konto=?').all(konto).map(r=>JSON.parse(r.d))
     for(const w of wpisy)w.s=slowa(w.tresc)
+    let stylSesji=null
     let sesja=stan.sesja??{id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''},licznikTur=0
-    const utrwalKonto=()=>db.prepare('INSERT OR REPLACE INTO dusza_konta VALUES(?,?)').run(konto,JSON.stringify({zgody:stan.zgody,odwolane:stan.odwolane??[],sesja:stan.zgody.trwala?sesja:null}))
+    const utrwalKonto=()=>db.prepare('INSERT OR REPLACE INTO dusza_konta VALUES(?,?)').run(konto,JSON.stringify({zgody:stan.zgody,...(stan.zgody.trwala&&stan.styl?{styl:stan.styl}:{}),odwolane:stan.odwolane??[],sesja:stan.zgody.trwala?sesja:null}))
     // Dziennik jednej tury: stan wpisów sprzed jej zapisów. Tura, która przepadła (STOP, cofnięta zgoda, usunięcie, brak odbiorcy), cofa tylko własne zmiany.
     let dziennik=null,pokolenie=0
     const zanotuj=w=>{if(dziennik&&!dziennik.przed.has(w.id))dziennik.przed.set(w.id,dziennik.start.get(w.id)??null)}
@@ -292,19 +294,22 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     function potwierdz(id){const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.stan='aktywne';w.jawne=true;if(RETENCJA[w.rodzaj]===null)w.wygasa=null;utrwal(w);return true}
     // Wszystko do kosza: odwracalne przez dziesięć minut, więc wolno to zrobić także słowem. Trwałe usunięcie od razu zostaje pod przyciskiem.
     function wszystkoDoKosza(){pokolenie++;const l=wpisy.filter(w=>w.stan!=='kosz');doKosza(l);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto();return l.length}
-    function usunWszystko(){pokolenie++;for(const w of [...wpisy])wyrzuc(w);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto()}
+    function usunWszystko(){pokolenie++;stan.styl=null;stylSesji=null;for(const w of [...wpisy])wyrzuc(w);sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};utrwalKonto()}
     function ustawZgode(nazwa,wartosc){
       if(!Object.hasOwn(stan.zgody,nazwa))return false
       if(wartosc!==true)pokolenie++
       stan.zgody[nazwa]=wartosc===true
       if(nazwa==='trwala'){
         // Włączenie: to, co polecono zapamiętać w tej rozmowie, staje się trwałe. Wyłączenie: nic nie zostaje na dysku, wpisy idą do kosza.
-        if(stan.zgody.trwala)for(const w of wpisy){w.trwaly=true;utrwal(w)}
-        else{doKosza(wpisy.filter(w=>w.stan!=='kosz'));for(const w of wpisy){w.trwaly=false;db.prepare('DELETE FROM dusza_wpisy WHERE id=? AND konto=?').run(w.id,konto)}}
+        if(stan.zgody.trwala){stan.styl??=stylSesji;for(const w of wpisy){w.trwaly=true;utrwal(w)}}
+        else{stylSesji=stan.styl??stylSesji;stan.styl=null;doKosza(wpisy.filter(w=>w.stan!=='kosz'));for(const w of wpisy){w.trwaly=false;db.prepare('DELETE FROM dusza_wpisy WHERE id=? AND konto=?').run(w.id,konto)}}
       }
       utrwalKonto()
       return true
     }
+    // Styl rozmowy: ustawienie konta. Bez zgody na pamięć trwałą obowiązuje do końca tej rozmowy i nie trafia na dysk.
+    const styl=()=>(stan.zgody.trwala?stan.styl:stylSesji)??'zwykly'
+    function ustawStyl(n){if(!Object.hasOwn(STYLE,n))return false;if(stan.zgody.trwala)stan.styl=n;else stylSesji=n;utrwalKonto();return true}
     // Koniec rozmowy: z wypowiedzi rozmówcy powstaje krótki epizod. Bez zgody na pamięć trwałą rozmowa po prostu znika.
     function zamknijSesje(epizod=null){
       const tury=sesja.tury,moje=tury.filter(t=>t.kto==='ty')
@@ -317,7 +322,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         if(tresc){const w=nowy({rodzaj:'epizod',tresc:tresc.slice(0,500),zrodlo:epizod?'model':'podsumowanie',jawne:true,lokalne:bezZgody});w.od=w.zmiana=sesja.od||now();w.wygasa=w.od+RETENCJA.epizod*DOBA;utrwal(w)}
       }
       for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w)
-      sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};licznikTur=0
+      sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};licznikTur=0;stylSesji=null
       utrwalKonto()
     }
     const przerwa=()=>sesja.tury.length>0&&now()-sesja.ostatnio>RETENCJA.ciszaMinut*60000
@@ -400,7 +405,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       sprzataj()
       const t=now(),opis=w=>({id:w.id,rodzaj:w.rodzaj,tresc:w.tresc,stan:w.stan,od:w.od,zmiana:w.zmiana,kiedy:kiedy(w.od,t),zrodlo:w.zrodlo,jawne:w.jawne,lokalne:Boolean(w.lokalne),cytat:w.cytat,trwaly:w.trwaly,uzycia:w.uzycia,
         wazne:!w.trwaly?'do końca tej rozmowy':w.wygasa?'do '+data(w.wygasa):'do odwołania',koszDo:w.koszDo??null,poprawiono:w.poprawiono??null})
-      return {konto,zgody:{...stan.zgody},rodzaje:RODZAJE,retencja:RETENCJA,
+      return {konto,zgody:{...stan.zgody},styl:styl(),style:STYLE,rodzaje:RODZAJE,retencja:RETENCJA,
         wpisy:wpisy.filter(w=>w.stan!=='kosz').sort((a,b)=>b.zmiana-a.zmiana).map(opis),kosz:wpisy.filter(w=>w.stan==='kosz').map(opis),
         rozmowa:{wymian:sesja.tury.length/2,od:sesja.od||null,streszczenie:sesja.streszczenie,naDysku:stan.zgody.trwala}}
     }
@@ -411,9 +416,9 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     const udostepnij=(id,tak)=>{const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.lokalne=tak!==true;utrwal(w);return true}
     // Czy poprzednia odpowiedź (najwyżej sprzed 10 minut) niosła dane One: wtedy „dlaczego akurat to?” dotyczy treningu.
     const ostatniaZOne=()=>{const t=sesja.tury.at(-1);return t&&t.kto==='wieslaw'&&t.zakres?.includes('sport')&&now()-t.czas<600000?t.tekst:null}
-    const api=Object.freeze({konto,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zapisyTury,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
+    const api=Object.freeze({konto,styl,ustawStyl,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zapisyTury,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
       rodzajPolecenia:t=>rodzajPolecenia(t,now()),zapomnijRozmowe(){sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w);utrwalKonto()},
-      sesja:()=>({id:sesja.id,wymian:sesja.tury.length/2,od:sesja.od,tury:sesja.tury.map(x=>({...x}))}),ile:()=>wpisy.filter(w=>w.stan==='aktywne').length,eksport:()=>JSON.parse(JSON.stringify({konto,zgody:stan.zgody,wpisy:wpisy.map(({s,...d})=>d)}))})
+      sesja:()=>({id:sesja.id,wymian:sesja.tury.length/2,od:sesja.od,tury:sesja.tury.map(x=>({...x}))}),ile:()=>wpisy.filter(w=>w.stan==='aktywne').length,eksport:()=>JSON.parse(JSON.stringify({konto,zgody:stan.zgody,styl:styl(),wpisy:wpisy.map(({s,...d})=>d)}))})
     konta.set(konto,api)
     return api
   }

@@ -49,7 +49,7 @@ const O_TRENINGU=/\b(trening\w*|biega\w*|bieg\w*|plan\w*|kilometr\w*|tempo|tempi
 // Tylko wtrącenia bez treści; „Nie zgodzę się,” i „Masz rację,” niosą sens i zostają.
 const WTRACENIA=/^(no|no tak|no coz|no prosze|wiesz|wiesz co|hm+|sluchaj|coz|ha|o|och|ach|ech|okej|ok|dobra|jasne|pewnie|wiadomo|rany|prosze|no dobra|no wiec|wiec|tak)$/
 const poczatek=t=>{const m=/^([^,.!?…:]{1,24})[,!…:]\s+(?=\S)/.exec(t);return m&&WTRACENIA.test(plaski(m[1].trim()))?m:null}
-export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=false,bezKoncowegoPytania=false,bezGratulacji=false,pozegnanie=false,pogawedka=false,poprzednie=[]}={}){
+export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=false,bezKoncowegoPytania=false,bezGratulacji=false,pozegnanie=false,pogawedka=false,sukces=false,poprzednie=[]}={}){
   const poprawki=[]
   let t=String(tekst).replace(/[#*_`]+/g,'').replace(/^\s*[-•]\s+/gm,'').replace(/\s+/g,' ').trim()
   if(t!==String(tekst).trim())poprawki.push('formatowanie')
@@ -65,6 +65,17 @@ export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=fa
   if(bezGratulacji){
     const z=t.split(/(?<=[.!?…])\s+/)
     if(z.length>1&&GRATULACJE.test(plaski(z[0]))){t=z.slice(1).join(' ').trim();poprawki.push('gratulacje-nie-na-miejscu')}
+  }
+  // Druga pochwała z rzędu na wejściu to już odruch, nie pochwała. Zostaje, gdy rozmówca mówi o czymś, co mu się udało.
+  if(!sukces&&poprzednie.length){
+    const z=t.split(/(?<=[.!?…])\s+/)
+    if(z.length>1&&GRATULACJE.test(plaski(z[0]))&&poprzednie.some(x=>GRATULACJE.test(plaski(String(x))))){t=z.slice(1).join(' ').trim();poprawki.push('druga-pochwala')}
+  }
+  // Przyznanie się do pomyłki: jedne przeprosiny wystarczą. Kolejne zdania z samymi przeprosinami wypadają, treść zostaje.
+  {
+    const z=t.split(/(?<=[.!?…])\s+/);let bylo=false
+    const bez=z.filter(x=>{const p=/\bprzeprasz|\bwybacz\b/.test(plaski(x));if(p&&bylo&&x.length<60)return false;bylo||=p;return true})
+    if(bez.length!==z.length){t=bez.join(' ');poprawki.push('nadmiar-przeprosin')}
   }
   // Ten sam krótki początek co w jednej z dwóch poprzednich odpowiedzi („No,”, „Wiesz,”) wypada; treść zostaje.
   const pocz=poczatek(t)
