@@ -1,6 +1,6 @@
 # Mapa silnika sportowego
 
-Stan z 31.12.2026, One `8b58834c`. Plik generuje `odbior/generuj-sb8.mjs`: każdy wiersz „w One” ma sprawdzony plik obliczenia i ekran.
+Stan z 31.12.2026, One `0106a71b`. Plik generuje `odbior/generuj-sb8.mjs`: każdy wiersz „w One” ma sprawdzony plik obliczenia i ekran.
 
 W One działa 20 z 30 pozycji. 7 są tylko w laboratorium, 1 czeka jako łatka. Dla przewyższeń okresu nie ma danych, a suma sezonu nie ma ekranu.
 

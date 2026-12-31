@@ -1,15 +1,15 @@
 # Łatki sportowe dla Klaudiusza I
 
-Przygotowane i sprawdzone na `8b58834c` (`codex/claudius-stabilizacja-133`). **Łatki 01, 02 i 03 są już w One. Nie nakładaj ich ponownie**; ich pliki zostały tylko dla porządku. Do przyjęcia są cztery: 04–07.
+Przygotowane i sprawdzone na `0106a71b` (`codex/claudius-stabilizacja-133`). **Łatki 01, 02 i 03 są już w One. Nie nakładaj ich ponownie**; ich pliki zostały tylko dla porządku. Do przyjęcia są cztery: 04–07.
 
 | Łatka | Co robi | Zgoda |
 |---|---|---|
-| `04-zegar-z-domu` | pyta także wtedy, gdy zegarek w podróży został na polskiej godzinie; rozwija regułę z łatki 03 | potrzebna: rozszerza przyjętą zasadę |
-| `05-odznaki-bez-reguly` | ukrywa 31 odznak, których nie da się zdobyć; posiadacz widzi swoją | potrzebna |
+| `04-zegar-z-domu` | pyta także wtedy, gdy zegarek w podróży został na polskiej godzinie; rozwija regułę z łatki 03 | **jest**, Dyrektor 31.12.2026 |
+| `05-odznaki-bez-reguly` | ukrywa 31 odznak, których nie da się zdobyć; posiadacz widzi swoją | **jest**, Dyrektor 31.12.2026 |
 | `06-podpis-czasu` | w pliku CSV trendów podpisuje, z jakiego czasu liczy | wystarczy Twoja |
 | `07-odznaki-zdrowotne-prywatne` | odznak z samopoczucia i komentarzy nie widzą inni | mieści się w zasadzie 7 Dyrektora; **najpilniejsza** |
 
-Nakładaj w kolejności numerów. Bez zgody na 04 lub 05 pomiń je: 06 i 07 działają same. Łatka 07 dopisuje test za testem z 05, więc bez 05 dodaj do niej `--exclude=one/heritage-beta.test.mjs`.
+Nakładaj w kolejności numerów. Słowa Dyrektora: „Zatwierdzam 04 i 05”. Wszystkie cztery można przyjąć od razu.
 
 ## Przyjęcie
 
@@ -39,7 +39,7 @@ Ma wyjść 31 z 31. Uruchom też `convergence-beta23` i `hosting-diagnostyka`: u
 
 ## Wycofanie
 
-Te same pliki w odwrotnej kolejności, 07 → 04, tylko te, które zostały nałożone (sprawdzone: po wycofaniu czterech łatek kod jest identyczny z `8b58834c`):
+Te same pliki w odwrotnej kolejności, 07 → 04, tylko te, które zostały nałożone (sprawdzone: po wycofaniu czterech łatek kod jest identyczny z `0106a71b`):
 
 ```bash
 for n in 07-odznaki-zdrowotne-prywatne 06-podpis-czasu 05-odznaki-bez-reguly 04-zegar-z-domu; do git apply -R one/sport-science/dostawa-odznaki/$n.patch || break; done

@@ -1,6 +1,6 @@
 # Sports Brain VIII: każda liczba ma znaczenie
 
-31.12.2026. Integrator: `8b58834c0e6cd18e6b85353b2407f4fb77a940d7` (`codex/claudius-stabilizacja-133`). Dane zmyślone, bez płatnych wywołań. Cudzych gałęzi i produkcji nie zmieniałem.
+31.12.2026. Integrator: `0106a71b0dded2b96f577757691be11158c3da8b` (`codex/claudius-stabilizacja-133`). Dane zmyślone, bez płatnych wywołań. Cudzych gałęzi i produkcji nie zmieniałem.
 
 **Część sportowa jest gotowa do integracji.** Klaudiusz I przyjął już łatkę 03. Do przyjęcia są cztery małe łatki. Najpilniejsza jest 07.
 
@@ -24,7 +24,7 @@
 
 ## Jeden wysiłek, jeden wynik
 
-31 przypadków na prawdziwej bramce One: telefon, zegarek, FIT, synchronizacja, wpis ręczny, korekta, stara aplikacja, utrata urządzenia, kopia, strefy, zmiana czasu, północ, przerwy, bieg wielodniowy. Wynik zgodny z opisem: 31 z 31, na `8b58834c` i z łatką 04. Zgodny z opisem nie znaczy zawsze idealny: część przypadków opisuje znane ograniczenie, na przykład wznowiony bieg jako dwa treningi.
+31 przypadków na prawdziwej bramce One: telefon, zegarek, FIT, synchronizacja, wpis ręczny, korekta, stara aplikacja, utrata urządzenia, kopia, strefy, zmiana czasu, północ, przerwy, bieg wielodniowy. Wynik zgodny z opisem: 31 z 31, na `0106a71b` i z łatką 04. Zgodny z opisem nie znaczy zawsze idealny: część przypadków opisuje znane ograniczenie, na przykład wznowiony bieg jako dwa treningi.
 
 ## Te same liczby wszędzie
 
@@ -34,17 +34,17 @@ Kontrakt zgadza się z `wieslaw-towarzysz-v1` Cloud III (czytany na `af9e65eb`):
 
 ## Zgodność z integratorem
 
-- Cztery łatki nakładają się czysto w kolejności 04–07. Po wycofaniu kod jest identyczny z `8b58834c`.
+- Cztery łatki nakładają się czysto w kolejności 04–07. Po wycofaniu kod jest identyczny z `0106a71b`.
 - Testy One związane z łatkami przechodzą (20 plików), a testy mojego modułu 18 z 18. Trzy pliki są czerwone tak samo z łatkami i bez nich: `convergence-duchy`, `convergence-manifest`, `convergence-siec`.
 - `convergence-beta23` i `hosting-diagnostyka` nie kończą się w moim kontenerze. Powinien je uruchomić Klaudiusz I.
 - Pełnego odbioru nie robiłem: RC XL należy do Wicedyrektora. Prawdziwych plików z zegarków i telefonu nie badałem.
 
 ## Decyzje Dyrektora
 
+**Zatwierdzone 31.12.2026:** łatka 04 i łatka 05 („Zatwierdzam 04 i 05”). Pozostałe pytania są otwarte:
+
 | Pytanie | Moja rekomendacja |
 |---|---|
-| Czy pytać także o zegarek, który w podróży został na polskiej godzinie (łatka 04)? | tak: w symulacji podwójne biegi po podróży spadły ze 199 do 23, bez nowych zbędnych pytań |
-| Czy ukryć 31 odznak nie do zdobycia (łatka 05)? | tak |
 | Czy pozostałe 79 odznak też ma mieć datę treningu zamiast daty otwarcia aplikacji? | tak, tylko dla nowych |
 | Czy dalej przyznawać osiem odznak za bieganie codziennie bez odpoczynku? | wstrzymać nowe, zdobyte zostają |
 | Czy uruchomić cztery odznaki, do których wystarczy sam bieg: `maratonczyk`, `poranek_5`, `noc_marathon`, `ultra_mindset`? | może poczekać |

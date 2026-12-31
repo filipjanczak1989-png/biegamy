@@ -6,7 +6,7 @@ import {METODY} from '../metody.mjs'
 import {WSTRZYMANE} from '../../heritage/fakty-odznak.mjs'
 import {PRZYPADKI} from '../przypadki-pomiaru.mjs'
 const ONE=new URL('../../',import.meta.url),TU=new URL('../',import.meta.url),pam=new Map(),czyt=p=>pam.get(p)??pam.set(p,readFileSync(new URL(p,ONE),'utf8')).get(p)
-export const SILNIK='8b58834c0e6cd18e6b85353b2407f4fb77a940d7'
+export const SILNIK='0106a71b0dded2b96f577757691be11158c3da8b'
 const N='czeslaw/narzedzia.mjs'
 // [funkcja, stan, plik i wzorzec obliczenia, dane, [ekran, wzorzec]|null, [odczyty Wiesława]|null, zgoda]
 const W=[

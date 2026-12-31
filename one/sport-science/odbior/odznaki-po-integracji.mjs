@@ -63,7 +63,7 @@ const T=x=>x===undefined?'—':x?'tak':'nie'
 export const tabelaPo=w=>['| Id | Dane | Przyznana | Data w gablocie | Bez otwarcia w terminie | Zostaje po poprawce | Restart i powtórka | Ze starej aplikacji | Wariant domyślny |','|---|---|---|---|---|---|---|---|---|',...w.map(r=>'| '+[r.id,r.dane??'—',r.przyznana===undefined?'nie, brak reguły':T(r.przyznana),r.dataWGablocie??'—',r.przyznana?(r.pozniej?'zostaje':'przepada'):'—',r.przyznana?T(r.poPoprawce):'—',r.przyznana?T(r.poRestarcie&&r.jedenRaz):'—',T(r.przeniesionaZostaje),r.domyslnie].join(' | ')+' |')].join('\n')
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const w=await sprawdzOdznaki(),bez=await sprawdzOdznaki({okresowe:false}),md=new URL('../ODZNAKI-AUDYT.md',import.meta.url),t=readFileSync(md,'utf8')
-  const wynik={silnik:'8b58834c',przeliczenieWlaczone:podsumuj(w),przeliczenieWylaczone:podsumuj(bez),ostroznie:OSTROZNIE,odznaki:w};writeFileSync(new URL('../odznaki-po-integracji.json',import.meta.url),JSON.stringify(wynik,null,1)+'\n')
+  const wynik={silnik:'0106a71b',przeliczenieWlaczone:podsumuj(w),przeliczenieWylaczone:podsumuj(bez),ostroznie:OSTROZNIE,odznaki:w};writeFileSync(new URL('../odznaki-po-integracji.json',import.meta.url),JSON.stringify(wynik,null,1)+'\n')
   if(t.includes('<!-- po integracji -->'))writeFileSync(md,t.replace(/<!-- po integracji -->[\s\S]*<!-- koniec po integracji -->/,()=>'<!-- po integracji -->\n'+tabelaPo(w)+'\n<!-- koniec po integracji -->'))
   console.log(JSON.stringify([wynik.przeliczenieWlaczone,wynik.przeliczenieWylaczone],null,1))
 }

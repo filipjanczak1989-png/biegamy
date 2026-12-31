@@ -1,6 +1,6 @@
 # Audyt 144 odznak po integracji
 
-Stan z 31.12.2026, One `8b58834c`. Każdą odznakę przepuściłem przez prawdziwą historię odznak One na bazie danych: przyznanie, próg, poprawka, restart, powtórka i przeniesienie ze starej aplikacji. Dane są zmyślone, zasad zdobywania nie zmieniałem.
+Stan z 31.12.2026, One `0106a71b`. Każdą odznakę przepuściłem przez prawdziwą historię odznak One na bazie danych: przyznanie, próg, poprawka, restart, powtórka i przeniesienie ze starej aplikacji. Dane są zmyślone, zasad zdobywania nie zmieniałem.
 
 ## Wynik
 
@@ -27,7 +27,7 @@ Stan z 31.12.2026, One `8b58834c`. Każdą odznakę przepuściłem przez prawdzi
 ## Co wymaga decyzji
 
 1. **Data w gablocie.** 26 odznak tygodniowych i miesięcznych ma datę treningu. Pozostałe 79 ma chwilę otwarcia aplikacji, choć przyznaje je ten sam trening. Zasada „decyduje data treningu” brzmi ogólnie, a zgoda na przeliczenie objęła 26.
-2. **31 odznak bez reguły widać w galerii One**, choć nikt ich nie zdobędzie. Łatka 05 je ukrywa. Kto już ma taką odznakę, nadal ją widzi.
+2. **31 odznak bez reguły widać w galerii One**, choć nikt ich nie zdobędzie. Dyrektor zatwierdził ukrycie (łatka 05). Kto już ma taką odznakę, nadal ją widzi.
 3. **Odznaki, które nagradzają brak odpoczynku:** `14_dni_challenge`, `30_dni_challenge`, `bez_dnia_przerwy`, `maraton_dni`, `streak_30`, `streak_50`, `streak_100`, `streak_365`. Działają i nikomu ich nie odbieram. Do oceny jest dalsze przyznawanie. Osobno `po_kontuzji`: nagradza powrót po przerwie, ale nazwa mówi o urazie.
 
 ## Bezpieczny wariant domyślny

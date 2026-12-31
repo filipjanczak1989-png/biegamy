@@ -64,15 +64,15 @@ index 7148cc3e..deb735f1 100644
    assert.deepEqual([[10000,10300],[10000,10540],[100000,104900],[5000,0]].map(([a,b])=>tenSamDystans({metry:a},{metry:b})),[true,false,true,false])
    assert.deepEqual([[5000,5500],[5000,5600],[20000,22000],[20000,22300]].map(([a,b])=>podobnyDystans({metry:a},{metry:b})),[true,false,true,false])
 diff --git a/one/wybor-pomiaru.mjs b/one/wybor-pomiaru.mjs
-index 651db47d..7a5d570e 100644
+index 1497ea89..be509205 100644
 --- a/one/wybor-pomiaru.mjs
 +++ b/one/wybor-pomiaru.mjs
 @@ -13,7 +13,7 @@ export function odpowiedzi(nowy,podpowiedz){
      (podpowiedz.powod?'Podpowiadamy '+(podpowiedz.co==='nowy'?'nowy':'ten z dziennika')+', bo '+CZEMU[podpowiedz.powod]+'. Wybierasz Ty.':'Oba są tak samo dobre. Wybierasz Ty.'),lista}
  }
  // Pytanie o bieg z innej pory musi powiedzieć, skąd się wzięło: zegar przestawiony o równe godziny.
--export const roznicaZegara=w=>w.zegar?' · start różni się o równo '+w.zegar+' godz., dystans i czas się zgadzają':''
-+export const roznicaZegara=w=>w.zegar?' · start różni się o równo '+String(w.zegar).replace('.',',')+' godz., dystans i czas się zgadzają':''
+-export const roznicaZegara=w=>w.zegar?' · start różni się o około '+w.zegar+' godz., dystans i czas są zbliżone':''
++export const roznicaZegara=w=>w.zegar?' · start różni się o około '+String(w.zegar).replace('.',',')+' godz., dystans i czas są zbliżone':''
  export function pytanieOPomiar(miejsce,{nowy,podpowiedz,wybierz,el,przycisk}){
    const {zdanie,lista}=odpowiedzi(nowy,podpowiedz)
    if(zdanie)el(miejsce,'span',zdanie)
