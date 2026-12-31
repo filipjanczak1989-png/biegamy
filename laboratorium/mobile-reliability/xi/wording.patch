@@ -1,0 +1,5 @@
+--- a/one/wybor-pomiaru.mjs
++++ b/one/wybor-pomiaru.mjs
+@@ -16 +16 @@
+-export const roznicaZegara=w=>w.zegar?' · start różni się o równo '+w.zegar+' godz., dystans i czas się zgadzają':''
++export const roznicaZegara=w=>w.zegar?' · start różni się o około '+w.zegar+' godz., dystans i czas są zbliżone':''

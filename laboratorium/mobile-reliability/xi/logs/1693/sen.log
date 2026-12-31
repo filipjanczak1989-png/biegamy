@@ -1,0 +1,48 @@
+✔ performance.now stoi, sen 2 min: nasłuch (18.76551ms)
+✔ performance.now stoi, sen 2 min: słowo złapane zaraz po obudzeniu nie rusza tury (5.538782ms)
+✔ performance.now stoi, sen 2 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania (13.317715ms)
+✔ performance.now stoi, sen 2 min: błąd połączenia po obudzeniu nie mówi i nie słucha (11.617733ms)
+✔ performance.now stoi, sen 2 min: odczyt odpowiedzi (17.721049ms)
+✔ performance.now stoi, sen 2 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana (6.357602ms)
+✔ performance.now stoi, sen 2 min: pisanie: lektor w połowie odpowiedzi milknie (10.314565ms)
+✔ performance.now stoi, sen 2 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu (17.131948ms)
+✔ performance.now stoi, sen 2 min: dopiero kliknięcie otwiera jedną nową turę (18.053043ms)
+✔ performance.now stoi, sen 480 min: nasłuch (6.408338ms)
+✔ performance.now stoi, sen 480 min: słowo złapane zaraz po obudzeniu nie rusza tury (4.368832ms)
+✔ performance.now stoi, sen 480 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania (11.040649ms)
+✔ performance.now stoi, sen 480 min: błąd połączenia po obudzeniu nie mówi i nie słucha (12.172823ms)
+✔ performance.now stoi, sen 480 min: odczyt odpowiedzi (15.942832ms)
+✔ performance.now stoi, sen 480 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana (4.357175ms)
+✔ performance.now stoi, sen 480 min: pisanie: lektor w połowie odpowiedzi milknie (11.013849ms)
+✔ performance.now stoi, sen 480 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu (17.203265ms)
+✔ performance.now stoi, sen 480 min: dopiero kliknięcie otwiera jedną nową turę (15.99376ms)
+✔ oba zegary idą, sen 2 min: nasłuch (5.166425ms)
+✔ oba zegary idą, sen 2 min: słowo złapane zaraz po obudzeniu nie rusza tury (4.052684ms)
+✔ oba zegary idą, sen 2 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania (11.09112ms)
+✔ oba zegary idą, sen 2 min: błąd połączenia po obudzeniu nie mówi i nie słucha (11.53024ms)
+✔ oba zegary idą, sen 2 min: odczyt odpowiedzi (15.856743ms)
+✔ oba zegary idą, sen 2 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana (3.92486ms)
+✔ oba zegary idą, sen 2 min: pisanie: lektor w połowie odpowiedzi milknie (8.983195ms)
+✔ oba zegary idą, sen 2 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu (14.403373ms)
+✔ oba zegary idą, sen 2 min: dopiero kliknięcie otwiera jedną nową turę (15.627596ms)
+✔ oba zegary idą, sen 480 min: nasłuch (5.992244ms)
+✔ oba zegary idą, sen 480 min: słowo złapane zaraz po obudzeniu nie rusza tury (5.352481ms)
+✔ oba zegary idą, sen 480 min: odpowiedź przychodzi od razu po obudzeniu, przed zegarem czuwania (10.967799ms)
+✔ oba zegary idą, sen 480 min: błąd połączenia po obudzeniu nie mówi i nie słucha (12.917841ms)
+✔ oba zegary idą, sen 480 min: odczyt odpowiedzi (16.433922ms)
+✔ oba zegary idą, sen 480 min: pisanie: stara odpowiedź nie jest czytana ani pokazywana (4.877672ms)
+✔ oba zegary idą, sen 480 min: pisanie: lektor w połowie odpowiedzi milknie (11.382571ms)
+✔ oba zegary idą, sen 480 min: ochrona zgłoszona przed snem zostaje na ekranie, bez głosu (17.878082ms)
+✔ oba zegary idą, sen 480 min: dopiero kliknięcie otwiera jedną nową turę (15.433417ms)
+✔ sen w trakcie zgody na mikrofon: mikrofon nie otwiera się sam (9.95415ms)
+✔ zwykła rozmowa, krótka przerwa i cofnięty zegar nie wstrzymują (38.62069ms)
+✔ STOP działa po obudzeniu, zanim cokolwiek innego się odezwie (5.553014ms)
+✔ we śnie zegar ścienny cofnięto (zmiana czasu, synchronizacja): wystarcza drugi zegar (7.528514ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 555.781938

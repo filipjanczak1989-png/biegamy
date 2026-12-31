@@ -1,0 +1,26 @@
+(node:183902) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F00","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F00 control (3285.358902ms)
+OBS {"id":"F07","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F07 record rollback (3630.007996ms)
+OBS {"id":"F12","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F12 missing middle records (1940.01881ms)
+OBS {"id":"F15","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F15 cadence 496 (1716.774093ms)
+OBS {"id":"F16","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F16 GPS fixed (1339.529792ms)
+OBS {"id":"F17","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F17 auto pause (2162.929791ms)
+OBS {"id":"F18","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F18 counter and gap (2286.145342ms)
+OBS {"id":"F20","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F20 GPS double (2639.963244ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20154.718839

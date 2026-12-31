@@ -1,0 +1,30 @@
+(node:182767) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"phantom","hit":1,"before":{"count":0,"error":false,"rows":[],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1004,"2026-01-06T00:00:00","- Bieg 5km"],[1005,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","POST","GET"]}}
+✔ phantom (2445.755273ms)
+OBS {"id":"partial","hit":1,"before":{"count":1,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1004,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","POST","GET"]}}
+✔ partial (2034.924781ms)
+OBS {"id":"delay","hit":1,"before":{"count":0,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]}}
+✔ delay (1497.389678ms)
+OBS {"id":"lost","hit":0,"before":{"count":0,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ lost (984.53138ms)
+OBS {"id":"cut","hit":0,"before":{"count":0,"error":true,"rows":[],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ cut (1015.681294ms)
+OBS {"id":"429","hit":0,"before":{"count":0,"error":true,"rows":[],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ 429 (1204.975913ms)
+OBS {"id":"token","hit":0,"before":{"count":0,"error":true,"rows":[],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ token (2164.269891ms)
+OBS {"id":"expired","hit":0,"stale":401,"before":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]}}
+✔ expired (2378.583422ms)
+OBS {"id":"edit","hit":0,"before":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]},"after":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","GET"]}}
+✔ edit (1463.68371ms)
+OBS {"id":"conflict","hit":1,"before":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]}}
+✔ conflict (808.162368ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16469.56445

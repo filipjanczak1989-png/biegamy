@@ -1,0 +1,14 @@
+(node:185485) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+CHOICE {"wybor":"duplikat","hint":" · start różni się o równo 1 godz., dystans i czas się zgadzają","options":{"zdanie":"W dzienniku: 5,00 km, 0:26:30. Nowy pomiar: 5,00 km, 0:26:30. Oba są tak samo dobre. Wybierasz Ty.","lista":[["duplikat","Ten sam trening, zostaw 5,00 km z dziennika","Został jeden wpis. Pomiar w dzienniku bez zmian."],["nowy","Ten sam trening, weź 5,00 km z nowego pomiaru","Został jeden wpis z nowym pomiarem. Poprzednie liczby są w historii wpisu."],["osobny","To osobny trening","Dodano osobny wpis."]]},"calls":[200,409,409],"before":1,"after":1,"pending":0}
+✔ duplikat (1042.443852ms)
+CHOICE {"wybor":"osobny","hint":" · start różni się o równo 1 godz., dystans i czas się zgadzają","options":{"zdanie":"W dzienniku: 5,00 km, 0:26:30. Nowy pomiar: 5,00 km, 0:26:30. Oba są tak samo dobre. Wybierasz Ty.","lista":[["duplikat","Ten sam trening, zostaw 5,00 km z dziennika","Został jeden wpis. Pomiar w dzienniku bez zmian."],["nowy","Ten sam trening, weź 5,00 km z nowego pomiaru","Został jeden wpis z nowym pomiarem. Poprzednie liczby są w historii wpisu."],["osobny","To osobny trening","Dodano osobny wpis."]]},"calls":[200,409,409],"before":1,"after":2,"pending":0}
+✔ osobny (494.112583ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1754.108946

@@ -1,0 +1,74 @@
+(node:180838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PAIR {"name":"autumn","a":"fit","b":"fit","delta":3600,"utc":1792887000000,"local":["25.10.2026, 02:10:00","25.10.2026, 02:10:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"spring","a":"fit","b":"fit","delta":3600,"utc":1774744200000,"local":["29.03.2026, 01:30:00","29.03.2026, 03:30:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"night","a":"fit","b":"fit","delta":3600,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"same","a":"fit","b":"fit","delta":0,"utc":1783892400000,"local":["12.07.2026, 23:40:00","12.07.2026, 23:40:00"],"code":"ten sam","expect":"ten sam"}
+PAIR {"name":"2h","a":"fit","b":"fit","delta":7200,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 01:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"3h","a":"fit","b":"fit","delta":10800,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 02:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"4h","a":"fit","b":"fit","delta":14400,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 03:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h120","a":"fit","b":"fit","delta":3720,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h121","a":"fit","b":"fit","delta":3721,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:01"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-120","a":"fit","b":"fit","delta":3480,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:38:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-121","a":"fit","b":"fit","delta":3479,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:37:59"],"code":"inny","expect":"inny"}
+PAIR {"name":"autumn","a":"fit","b":"intervals","delta":3600,"utc":1792887000000,"local":["25.10.2026, 02:10:00","25.10.2026, 02:10:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"spring","a":"fit","b":"intervals","delta":3600,"utc":1774744200000,"local":["29.03.2026, 01:30:00","29.03.2026, 03:30:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"night","a":"fit","b":"intervals","delta":3600,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"same","a":"fit","b":"intervals","delta":0,"utc":1783892400000,"local":["12.07.2026, 23:40:00","12.07.2026, 23:40:00"],"code":"ten sam","expect":"ten sam"}
+PAIR {"name":"2h","a":"fit","b":"intervals","delta":7200,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 01:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"3h","a":"fit","b":"intervals","delta":10800,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 02:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"4h","a":"fit","b":"intervals","delta":14400,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 03:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h120","a":"fit","b":"intervals","delta":3720,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h121","a":"fit","b":"intervals","delta":3721,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:01"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-120","a":"fit","b":"intervals","delta":3480,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:38:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-121","a":"fit","b":"intervals","delta":3479,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:37:59"],"code":"inny","expect":"inny"}
+PAIR {"name":"autumn","a":"intervals","b":"telefon","delta":3600,"utc":1792887000000,"local":["25.10.2026, 02:10:00","25.10.2026, 02:10:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"spring","a":"intervals","b":"telefon","delta":3600,"utc":1774744200000,"local":["29.03.2026, 01:30:00","29.03.2026, 03:30:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"night","a":"intervals","b":"telefon","delta":3600,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"same","a":"intervals","b":"telefon","delta":0,"utc":1783892400000,"local":["12.07.2026, 23:40:00","12.07.2026, 23:40:00"],"code":"ten sam","expect":"ten sam"}
+PAIR {"name":"2h","a":"intervals","b":"telefon","delta":7200,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 01:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"3h","a":"intervals","b":"telefon","delta":10800,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 02:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"4h","a":"intervals","b":"telefon","delta":14400,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 03:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h120","a":"intervals","b":"telefon","delta":3720,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h121","a":"intervals","b":"telefon","delta":3721,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:01"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-120","a":"intervals","b":"telefon","delta":3480,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:38:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-121","a":"intervals","b":"telefon","delta":3479,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:37:59"],"code":"inny","expect":"inny"}
+PAIR {"name":"autumn","a":"intervals","b":"intervals","delta":3600,"utc":1792887000000,"local":["25.10.2026, 02:10:00","25.10.2026, 02:10:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"spring","a":"intervals","b":"intervals","delta":3600,"utc":1774744200000,"local":["29.03.2026, 01:30:00","29.03.2026, 03:30:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"night","a":"intervals","b":"intervals","delta":3600,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"same","a":"intervals","b":"intervals","delta":0,"utc":1783892400000,"local":["12.07.2026, 23:40:00","12.07.2026, 23:40:00"],"code":"ten sam","expect":"ten sam"}
+PAIR {"name":"2h","a":"intervals","b":"intervals","delta":7200,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 01:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"3h","a":"intervals","b":"intervals","delta":10800,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 02:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"4h","a":"intervals","b":"intervals","delta":14400,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 03:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h120","a":"intervals","b":"intervals","delta":3720,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h121","a":"intervals","b":"intervals","delta":3721,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:01"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-120","a":"intervals","b":"intervals","delta":3480,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:38:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-121","a":"intervals","b":"intervals","delta":3479,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:37:59"],"code":"inny","expect":"inny"}
+PAIR {"name":"autumn","a":"telefon","b":"telefon","delta":3600,"utc":1792887000000,"local":["25.10.2026, 02:10:00","25.10.2026, 02:10:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"spring","a":"telefon","b":"telefon","delta":3600,"utc":1774744200000,"local":["29.03.2026, 01:30:00","29.03.2026, 03:30:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"night","a":"telefon","b":"telefon","delta":3600,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"same","a":"telefon","b":"telefon","delta":0,"utc":1783892400000,"local":["12.07.2026, 23:40:00","12.07.2026, 23:40:00"],"code":"ten sam","expect":"ten sam"}
+PAIR {"name":"2h","a":"telefon","b":"telefon","delta":7200,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 01:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"3h","a":"telefon","b":"telefon","delta":10800,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 02:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"4h","a":"telefon","b":"telefon","delta":14400,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 03:40:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h120","a":"telefon","b":"telefon","delta":3720,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h121","a":"telefon","b":"telefon","delta":3721,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:42:01"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-120","a":"telefon","b":"telefon","delta":3480,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:38:00"],"code":"inny","expect":"inny"}
+PAIR {"name":"1h-121","a":"telefon","b":"telefon","delta":3479,"utc":1783892400000,"local":["12.07.2026, 23:40:00","13.07.2026, 00:37:59"],"code":"inny","expect":"inny"}
+✔ UTC matrix (18.966884ms)
+FLOW {"base":1792887000000,"delta":3600,"choice":"duplikat","status":200,"pre":[12000,12000],"response":["stan","dziennik"],"after":[12000,12000]}
+✔ FIT 1792887000000 3600 (1098.776012ms)
+FLOW {"base":1774744200000,"delta":3600,"choice":"osobny","status":200,"pre":[12000,12000],"response":["stan","dziennik"],"after":[12000,12000]}
+✔ FIT 1774744200000 3600 (494.369732ms)
+FLOW {"base":1783892400000,"delta":3720,"choice":"duplikat","status":200,"pre":[12000,12000],"response":["stan","dziennik"],"after":[12000,12000]}
+✔ FIT 1783892400000 3720 (412.695001ms)
+FLOW {"base":1783892400000,"delta":3721,"choice":"osobny","status":200,"pre":[12000,12000],"response":["stan","dziennik"],"after":[12000,12000]}
+✔ FIT 1783892400000 3721 (441.831901ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2758.121113
