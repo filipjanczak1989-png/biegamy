@@ -376,3 +376,24 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
  :root body>header:has(.pf-account)>a{flex:none;max-width:4.2em;line-height:1.15;font-size:13px}
  :root body .pf-account summary{max-width:5.4em;padding:7px 2px;font-size:13px;line-height:1.15}
 }
+
+/* Alarm. Numer poza przewijanym wątkiem i w otwartym dialogu. */
+:root body main .cz-okno:not([data-wstrzymany]) .cz-ratunek{display:none}
+:root body main .cz-okno[data-wstrzymany] .cz-ratunek{
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ font:750 1rem/1.1 var(--ds-font);background:#ffd4bd;color:#301207;
+ padding:3px 6px;border-radius:10px;text-decoration:underline;overflow-wrap:anywhere
+}
+:root body main .cz-ratunek:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
+:root body main.pf .rozmowa-one[data-wstrzymany]{
+ grid-template-rows:auto auto minmax(0,1fr);
+ & .cz-gora{flex-wrap:wrap}
+ & .cz-gora .cz-ratunek{flex-basis:100%}
+ & .cz-alarm-status:not(:empty){padding:8px;border-inline-start:4px solid var(--ds-pop)}
+ & .cz-strumien{padding-block:6px}
+ & .cz-czat{display:block;overflow:auto;overscroll-behavior:contain}
+ & .cz-strumien{overflow:visible}
+ & .cz-sprawa button{overflow-wrap:anywhere;white-space:normal}
+}
+:root body main.pf .rozmowa-one[data-wstrzymany]:has(dialog[open])>.cz-ratunek{visibility:hidden}
+:root body main.pf .rozmowa-one[data-wstrzymany] .cz-dymek .cz-telefony a[href="tel:112"]{display:none}
