@@ -16,7 +16,8 @@
   "wklad": "doWyjasnienia",
   "czas": "calkowity",
   "tempoSpokojne": "ruch",
-  "dawne": "przelicz"
+  "dawne": "przelicz",
+  "wydaneNagrody": "zostaja"
  },
  "progi": {
   "startMs": 120000,
@@ -92,7 +93,8 @@
   "3. porownajRankingi(ogłoszony, nowy) i różnice rekordów pokaż przed zatwierdzeniem.",
   "4. Po zatwierdzeniu nowa wersja obowiązuje, migawka zostaje w historii z datą i powodem.",
   "5. Ponowne przeliczenie tych samych danych nic nie zmienia.",
-  "6. Nagród już wydanych ani zapisanych kamieni algorytm nie rusza."
+  "6. Nagrody już wydane zostają u osób, które je dostały, także gdy straciły miejsce (decyzja Dyrektora z 31.12.2026).",
+  "7. Zapisanych kamieni algorytm nie rusza do czasu decyzji."
  ],
  "granicePrzeliczenia": [
   "Dawny pomiar bez zapisanego śladu nie może dostać powodu „slad”: wymaga ponownego odczytu pliku FIT albo zostaje dopuszczony.",
@@ -957,7 +959,7 @@
   }
  },
  "nieRozstrzyga": [
-  "co z nagrodą już wydaną, gdy przeliczenie zmienia miejsce",
+  "czy osoba, która weszła na miejsce nagradzane dopiero po przeliczeniu, też dostaje nagrodę",
   "czy zapisany kamień akcji można cofnąć",
   "co z oczekującym pomiarem, gdy organizator nie odpowie do zamknięcia akcji"
  ]

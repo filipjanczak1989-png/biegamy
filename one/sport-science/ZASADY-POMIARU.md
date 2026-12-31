@@ -34,7 +34,10 @@ Dyrektor przyjął cztery zasady 31.12.2026. Ten plik jest dla Klaudiusza I. One
 
 **Decyzja Dyrektora z 31.12.2026: „Przelicz także dawne”.** Nowe zasady obejmują też istniejące rekordy i zakończone akcje. Sposób przeliczenia, wzorzec i skutki: `ZASADY-FAIR-PLAY.md` i `SPORTS-BRAIN-5.md`.
 
+**Decyzja Dyrektora z 31.12.2026: „Wydane nagrody zostają”.** Przeliczenie zmienia miejsca w klasyfikacji, ale nikomu nie odbiera nagrody już wydanej.
+
 ## Jeszcze nierozstrzygnięte
 
-- **Nagrody już wydane.** Po przeliczeniu zmieniają się miejsca nagradzane. Decyzja nie mówi, co z nagrodą kogoś, kto miejsce stracił.
+- **Nowe osoby na miejscach nagradzanych.** Decyzja nie mówi, czy ktoś, kto wszedł tam dopiero po przeliczeniu, też dostaje nagrodę.
+- **Zdobyte kamienie akcji.** Nie wiadomo, czy przeliczenie może je cofnąć.
 - **Brak odpowiedzi organizatora.** Proponuję, żeby po zamknięciu akcji sporny pomiar nie wchodził do sumy.

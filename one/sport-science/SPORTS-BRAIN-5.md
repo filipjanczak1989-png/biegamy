@@ -48,6 +48,8 @@ Zapisana w `ZASADY-POMIARU.md` i w kontrakcie. Przeszkody w obecnym One:
 3. Dawne pomiary nie mają zapisanej długości śladu. F16 i F20 da się ocenić wstecz tylko po ponownym odczycie pliku FIT.
 4. Wirtualny Bieg Mikołajkowy ma zamrożone wyniki i wyjątki organizatora.
 
+**Decyzja Dyrektora z 31.12.2026: „Wydane nagrody zostają”.** Przeliczenie zmienia miejsca w klasyfikacji, ale nikomu nie odbiera nagrody już wydanej.
+
 ## Podstawianie z dziennika (J17-04)
 
 **Potwierdzone.** Przyczyna: `jednostki()` w `czeslaw/rachunek.mjs`. Gdy pytanie o jednostkę nie ma rozpoznanego dystansu, funkcja bierze ostatni bieg. Nie sprawdza, czy pytanie jest hipotetyczne, i nie zna poprzedniego rachunku z rozmowy.
@@ -71,7 +73,7 @@ Zapisana w `ZASADY-POMIARU.md` i w kontrakcie. Przeszkody w obecnym One:
 
 ## Nie rozstrzygam
 
-- Co z nagrodą już wydaną, gdy przeliczenie zmienia miejsce.
+- Czy osoba, która weszła na miejsce nagradzane dopiero po przeliczeniu, też dostaje nagrodę.
 - Czy zapisany kamień akcji można cofnąć.
 - Co z oczekującym pomiarem, gdy organizator nie odpowie do zamknięcia akcji.
 
