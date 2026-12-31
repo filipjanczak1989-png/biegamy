@@ -1,0 +1,23 @@
+(node:30441) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS One: jednostka 8 km po biegu 5 km → wykonany, 62.5%
+PASS Science of Running na danych One: tydzień → jednostki 2 z 2 (100%), w tym z niepełnym dystansem 1, dystans 15000 z 18000 m (83.3%)
+PASS Wiesław: Czy wykonałem plan w poniedziałek? → Fakty: Nie do końca. Spokojny bieg z 2026-12-21: 5 km, 28:20, 5:40/km. Plan: 8 km, zrobione 62,5%, o 3 km mniej. Rekomendacja: Następny w planie: dziś Spokojny bieg 6 km.
+PASS Wiesław: Czy zrobiłem poniedziałkowy trening? → W poniedziałek z planu: Spokojny bieg 8 km, zrobione częściowo, 5 km.
+PASS Wiesław: Czy wykonałem plan we wtorek? → Fakty: Tak. Spokojny bieg z 2026-12-22: 10 km, 55:00, 5:30/km. Plan: 10 km, czyli zrobione zgodnie z nim. Rekomendacja: Następny w planie: dziś Spokojny bieg 6 km.
+PASS Wiesław: Jak wygląda realizacja planu w tym tygodniu? → Fakty: Plan w tym tygodniu (2026-12-21 do 2026-12-23): 3 jednostki, wykonane 2, w tym częściowo 1, niewykonane 0. Przed Tobą do niedzieli: 1 jednostka. Poza planem i z planem łącznie: 2 biegi, 15 km.
+PASS Wiesław: Podsumuj ten tydzień → Fakty: W tym tygodniu: 2 biegi, 15 km z 30 km celu. Z planu zrobione 2 z 2, dystansem 15 km z 18 km (83,3%). Przed Tobą: dziś Spokojny bieg 6 km. Razem wyjdzie 21 km, do celu zabraknie 9 km.
+FAIL Wiesław: Ile procent planu wykonałem w tym tygodniu? → W tygodniu od 2026-12-21 masz 2 biegi, razem 15 km. Twój cel tygodnia to 30 km.
+FAIL Wiesław: Czy realizuję plan? → Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.
+PASS Przypomnienie o treningu: suma tygodnia → W tym tygodniu wykonane 15 km z 24 km planu.
+RAZEM 8/10
+✔ realizacja (1355.78148ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1951.710218
+kod 0

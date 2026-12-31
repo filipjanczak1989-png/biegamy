@@ -1,0 +1,838 @@
+[
+ {
+  "grupa": "A",
+  "nazwa": "godzina i sekundy bez minut (ESC-01)",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 km w 1 godzinę i 30 sekund to jakie tempo?",
+    "odpowiedz": "1:00:30 na 10 km to 6:03/km, czyli 9,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "same sekundy",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "100 m w 12 sekund to jakie tempo?",
+    "odpowiedz": "0:12 na 100 m to 2:00/km, czyli 30 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "„w godzinę”",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 km w godzinę to jakie tempo?",
+    "odpowiedz": "1:00:00 na 10 km to 6:00/km, czyli 10 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "„półtorej godziny”",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 km w półtorej godziny to jakie tempo?",
+    "odpowiedz": "1:30:00 na 10 km to 9:00/km, czyli 6,7 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "liczebniki słowami",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 kilometrów w czterdzieści sześć minut i czterdzieści sekund to jakie tempo?",
+    "odpowiedz": "46:40 na 10 km to 4:40/km, czyli 12,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "liczebniki słowami, godziny",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "maraton w trzy godziny dwadzieścia dziewięć minut pięćdziesiąt dziewięć sekund, jakie tempo?",
+    "odpowiedz": "3:29:59 na maraton (42,195 km) to 4:59/km, czyli 12,1 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "tempo słowami",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "dwa kilometry po pięć trzydzieści, ile to?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "11:00"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "dystans z czasu i tempa",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "ile metrów przebiegnę w 3 minuty 30 sekund po 4:00/km?",
+    "odpowiedz": "3:30 w tempie 4:00/km to 875 m.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "„46 minut 40” bez słowa sekund (ESC-02)",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46 minut 40 to jakie tempo?",
+    "odpowiedz": "„46 minut 40”: druga liczba to sekundy? Podaj czas z dwukropkiem, na przykład 46:40.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "„46.40” bez jednostki",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46.40 to jakie tempo?",
+    "odpowiedz": "„46.40”: chodzi o 46 min 40 s czy o 46,40 min? Podaj czas z dwukropkiem, na przykład 46:40.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "A",
+  "nazwa": "sekundy powyżej 59",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46:75 to jakie tempo?",
+    "odpowiedz": "Nie jestem pewien czasu „46:75”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "B",
+  "nazwa": "inny czas na tym samym dystansie",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46:36 to jakie tempo?",
+    "odpowiedz": "46:36 na 10 km to 4:40/km, czyli 12,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a w 45 minut?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "4:30/km",
+     "10 km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "B",
+  "nazwa": "inny dystans w tym samym tempie, z wartości dokładnej (XIX-02)",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46:36 to jakie tempo?",
+    "odpowiedz": "46:36 na 10 km to 4:40/km, czyli 12,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a półmaraton w tym tempie?",
+    "odpowiedz": "Dziś nie masz treningu w planie.",
+    "ok": false,
+    "brak": [
+     "1:38:19"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "B",
+  "nazwa": "sam nowy dystans jest dwuznaczny",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 50 minut to jakie tempo?",
+    "odpowiedz": "50:00 na 10 km to 5:00/km, czyli 12 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a 5 km?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [],
+    "zakazane": [],
+    "niePyta": true
+   },
+   {
+    "pytanie": "w tym samym czasie",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "10:00/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "B",
+  "nazwa": "to samo, odpowiedź „w tym samym tempie”",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 50 minut to jakie tempo?",
+    "odpowiedz": "50:00 na 10 km to 5:00/km, czyli 12 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a 5 km?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [],
+    "zakazane": [],
+    "niePyta": true
+   },
+   {
+    "pytanie": "w tym samym tempie",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "25:00"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "B",
+  "nazwa": "odcinek: zmiana dystansu, potem tempa, potem czasu",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "5 km po 5:00 ile to?",
+    "odpowiedz": "5 km w tempie 5:00/km to 25:00.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a 10 km?",
+    "odpowiedz": "10 km w tempie 5:00/km to 50:00.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a przy 4:30?",
+    "odpowiedz": "10 km w tempie 4:30/km to 45:00.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a w 44 minuty?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "4:24/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "B",
+  "nazwa": "zdanie spoza liczenia nie kasuje obliczenia",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 50 minut to jakie tempo?",
+    "odpowiedz": "50:00 na 10 km to 5:00/km, czyli 12 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a w 45 minut?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "4:30/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "C",
+  "nazwa": "potwierdzenie sekund",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46 minut 40 to jakie tempo?",
+    "odpowiedz": "„46 minut 40”: druga liczba to sekundy? Podaj czas z dwukropkiem, na przykład 46:40.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "tak, sekundy",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "46:40",
+     "4:40/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "C",
+  "nazwa": "poprawiony zapis czasu",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46.40 to jakie tempo?",
+    "odpowiedz": "„46.40”: chodzi o 46 min 40 s czy o 46,40 min? Podaj czas z dwukropkiem, na przykład 46:40.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "46:40",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "4:40/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "C",
+  "nazwa": "brakujące tempo",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "Ile zajmie 10 km?",
+    "odpowiedz": "Rekomendacja: Zapisz start w One, a odniosę formę do konkretnej daty i dystansu.\nUwaga: Nie masz zapisanego startu na tym dystansie, więc mówię o formie i prognozie. One nie liczy jeszcze formy: w dzienniku nie ma wpisów. Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości. One nie ma prognozy na ten dystans: brakuje świeżego wyniku na zbliżonym dystansie.",
+    "ok": false,
+    "brak": [],
+    "zakazane": [],
+    "niePyta": true
+   },
+   {
+    "pytanie": "po 5:00",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "50:00"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "C",
+  "nazwa": "poprawione tempo",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "ile zajmie 5 km po 4:75?",
+    "odpowiedz": "Nie jestem pewien tempa. Podaj je jeszcze raz w minutach i sekundach, na przykład 4:30/km, a policzę czas na 5 km.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "4:45",
+    "odpowiedz": "5 km w tempie 4:45/km to 23:45.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "C",
+  "nazwa": "jednostka prędkości na bieżni",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "bieżnia ustawiona na 12, jakie to tempo?",
+    "odpowiedz": "12 to kilometry na godzinę czy mile na godzinę? Bieżnie pokazują jedno albo drugie, a różnica jest duża.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "kilometry na godzinę",
+    "odpowiedz": "W tygodniu od 2026-12-21 nie masz jeszcze biegu w dzienniku. Twój cel tygodnia to 30 km.",
+    "ok": false,
+    "brak": [
+     "5:00/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "C",
+  "nazwa": "ta sama bieżnia w milach",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "bieżnia ustawiona na 12, jakie to tempo?",
+    "odpowiedz": "12 to kilometry na godzinę czy mile na godzinę? Bieżnie pokazują jedno albo drugie, a różnica jest duża.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "mile na godzinę",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "3:06/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "C",
+  "nazwa": "odpowiedź bez treści nie daje liczby",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46 minut 40 to jakie tempo?",
+    "odpowiedz": "„46 minut 40”: druga liczba to sekundy? Podaj czas z dwukropkiem, na przykład 46:40.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "nie wiem 7",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "D",
+  "nazwa": "6 × 800 m z przerwą 2 minuty",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "6 razy 800 m po 3:20 z przerwą 2 minuty",
+    "odpowiedz": "800 m w tempie 3:20/km to 2:40.",
+    "ok": false,
+    "brak": [
+     "16:00",
+     "10:00",
+     "26:00"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "D",
+  "nazwa": "zmiana tempa, potem liczby powtórzeń",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "6 razy 800 m po 3:20 z przerwą 2 minuty",
+    "odpowiedz": "800 m w tempie 3:20/km to 2:40.",
+    "ok": false,
+    "brak": [
+     "26:00"
+    ],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a po 3:30?",
+    "odpowiedz": "800 m w tempie 3:30/km to 2:48.",
+    "ok": false,
+    "brak": [
+     "16:48",
+     "26:48"
+    ],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a 8 razy?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "22:24",
+     "14:00",
+     "36:24"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "D",
+  "nazwa": "przerwa w sekundach",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "3 razy 1 km po 4:00 z przerwą 90 sekund",
+    "odpowiedz": "1 km w tempie 4:00/km to 4:00.",
+    "ok": false,
+    "brak": [
+     "12:00",
+     "3:00",
+     "15:00"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "D",
+  "nazwa": "przerwa w metrach bez tempa truchtu",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 x 400 m po 4:00 przerwa 200 m truchtu",
+    "odpowiedz": "400 m w tempie 4:00/km to 1:36.",
+    "ok": false,
+    "brak": [
+     "16:00"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "D",
+  "nazwa": "bez przerw",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "5 x 1000 m po 4:10",
+    "odpowiedz": "1 km w tempie 4:10/km to 4:10.",
+    "ok": false,
+    "brak": [
+     "20:50"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "E",
+  "nazwa": "dwa odcinki, dwa wyniki",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "400 m po 4:30 i 800 m po 5:00",
+    "odpowiedz": "400 m w tempie 4:30/km to 1:48; 800 m w tempie 5:00/km to 4:00. Razem 5:48 biegu, bez przerwy między odcinkami.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "E",
+  "nazwa": "różne jednostki",
+  "ok": true,
+  "kroki": [
+   {
+    "pytanie": "ile zajmie 400 m po 4:30/km i 1 mila po 8:00/mi?",
+    "odpowiedz": "400 m w tempie 4:30/km to 1:48; 1 mila (1,609 km) w tempie 8:00/milę (4:58/km) to 8:00. Razem 9:48 biegu, bez przerwy między odcinkami.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "L",
+  "nazwa": "bez liczby pada pytanie, o ile",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46:36 to jakie tempo?",
+    "odpowiedz": "46:36 na 10 km to 4:40/km, czyli 12,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a gdybym pobiegł wolniej?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [],
+    "zakazane": [],
+    "niePyta": true
+   },
+   {
+    "pytanie": "10 sekund",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "48:16",
+     "1:40 dłużej"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "L",
+  "nazwa": "15 sekund wolniej",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 50 minut to jakie tempo?",
+    "odpowiedz": "50:00 na 10 km to 5:00/km, czyli 12 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a gdybym pobiegł 15 sekund wolniej?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "52:30",
+     "2:30 dłużej",
+     "niczego nie zmienia"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "L",
+  "nazwa": "5% szybciej, liczone od wyniku, nie od poprzedniego wariantu",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 50 minut to jakie tempo?",
+    "odpowiedz": "50:00 na 10 km to 5:00/km, czyli 12 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a gdybym pobiegł 15 sekund wolniej?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "52:30"
+    ],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a gdybym pobiegł 5% szybciej?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "47:30",
+     "2:30 krócej"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "L",
+  "nazwa": "wariant poza zakresem tempa",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 50 minut to jakie tempo?",
+    "odpowiedz": "50:00 na 10 km to 5:00/km, czyli 12 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a gdybym pobiegł 300 sekund szybciej?",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [],
+    "zakazane": [],
+    "niePyta": true
+   }
+  ]
+ },
+ {
+  "grupa": "M",
+  "nazwa": "poprawiony czas",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46:40 to jakie tempo?",
+    "odpowiedz": "46:40 na 10 km to 4:40/km, czyli 12,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "nie, 47:40",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "Poprawione",
+     "4:46/km",
+     "4:40/km",
+     "+6 s/km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "M",
+  "nazwa": "poprawiony dystans",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46:40 to jakie tempo?",
+    "odpowiedz": "46:40 na 10 km to 4:40/km, czyli 12,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "pomyłka, miało być 12 km",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "Poprawione",
+     "3:53/km",
+     "12 km"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "M",
+  "nazwa": "poprawione tempo odcinka",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "5 km po 5:00 ile to?",
+    "odpowiedz": "5 km w tempie 5:00/km to 25:00.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "nie, po 5:10",
+    "odpowiedz": "5 km w tempie 5:10/km to 25:50.",
+    "ok": false,
+    "brak": [
+     "Poprawione",
+     "25:00"
+    ],
+    "zakazane": []
+   }
+  ]
+ },
+ {
+  "grupa": "M",
+  "nazwa": "po korekcie liczy się od poprawionych liczb",
+  "ok": false,
+  "kroki": [
+   {
+    "pytanie": "10 km w 46:40 to jakie tempo?",
+    "odpowiedz": "46:40 na 10 km to 4:40/km, czyli 12,9 km/h.",
+    "ok": true,
+    "brak": [],
+    "zakazane": []
+   },
+   {
+    "pytanie": "nie, 47:40",
+    "odpowiedz": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+    "ok": false,
+    "brak": [
+     "4:46/km"
+    ],
+    "zakazane": []
+   },
+   {
+    "pytanie": "a półmaraton w tym tempie?",
+    "odpowiedz": "Dziś nie masz treningu w planie.",
+    "ok": false,
+    "brak": [
+     "1:40:34"
+    ],
+    "zakazane": []
+   }
+  ]
+ }
+]

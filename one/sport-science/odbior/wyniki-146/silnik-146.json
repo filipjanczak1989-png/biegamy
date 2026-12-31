@@ -1,0 +1,67 @@
+{
+ "progi 70/130, dystans": {
+  "sprawdzen": 3900,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "progi 70/130, czas": {
+  "sprawdzen": 126,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "monotonia, próg 2": {
+  "sprawdzen": 3179,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "tempo jednego biegu": {
+  "sprawdzen": 3658,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "tempo zbioru": {
+  "sprawdzen": 800,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "tempo biegów spokojnych": {
+  "sprawdzen": 800,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "dystanse nominalne": {
+  "sprawdzen": 79,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "rekordy: życiowy, rok, sezon": {
+  "sprawdzen": 9600,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "odcinki: suma dystansu i czasu": {
+  "sprawdzen": 800,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "okresy kalendarzowe": {
+  "sprawdzen": 8768,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "kadencja z FIT": {
+  "sprawdzen": 8,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "kadencja niemożliwa": {
+  "sprawdzen": 8,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "kadencja, granica 260": {
+  "sprawdzen": 6,
+  "rozbieznosci": 0,
+  "przyklady": []
+ }
+}

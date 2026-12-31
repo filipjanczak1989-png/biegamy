@@ -1,0 +1,14 @@
+PASS progi 70/130, dystans: 3900 sprawdzeń, rozbieżności 0
+PASS progi 70/130, czas: 126 sprawdzeń, rozbieżności 0
+PASS monotonia, próg 2: 3179 sprawdzeń, rozbieżności 0
+PASS tempo jednego biegu: 3658 sprawdzeń, rozbieżności 0
+PASS tempo zbioru: 800 sprawdzeń, rozbieżności 0
+PASS tempo biegów spokojnych: 800 sprawdzeń, rozbieżności 0
+PASS dystanse nominalne: 79 sprawdzeń, rozbieżności 0
+PASS rekordy: życiowy, rok, sezon: 9600 sprawdzeń, rozbieżności 0
+PASS odcinki: suma dystansu i czasu: 800 sprawdzeń, rozbieżności 0
+PASS okresy kalendarzowe: 8768 sprawdzeń, rozbieżności 0
+PASS kadencja z FIT: 8 sprawdzeń, rozbieżności 0
+PASS kadencja niemożliwa: 8 sprawdzeń, rozbieżności 0
+PASS kadencja, granica 260: 6 sprawdzeń, rozbieżności 0
+RAZEM 31732 sprawdzeń, rozbieżności 0

@@ -23,6 +23,17 @@ Zaplecze analityczne BiegaMy dla zawodnika, trenera i Wiesława. Moduł laborato
 | `demo/`, `sport-science.css` | Demonstrator centrum analiz. |
 | `odbior/`, `galeria/` | Odbiór w Chromium i zrzuty. |
 
+## Sports Brain IV
+
+| Plik | Co robi |
+|---|---|
+| `dobor-model.mjs`, `cechy-doboru.mjs`, `wagi-doboru.json` | Dobór narzędzi do pytania z nauczonych wag, bez modelu językowego. Zastępuje pierwszy wybór ze słownika `dobor.mjs`. |
+| `zdarzenia-danych.mjs` | Co przestaje być prawdą po późnym imporcie, korekcie, zmianie zgody albo klubu. |
+| `pomiary.mjs` | Warianty zasad dla kilku pomiarów jednego biegu, do decyzji Dyrektora. |
+| `kontrakt-sports-brain-4.json` | Kontrakt dla Cloud III, generowany z kodu (`odbior/generuj-sb4.mjs`). |
+| `odbior/bank-sb4/` | Bank pytań: zbiory robocze i dwa zamrożone, skróty plików, pomiary. |
+| `SPORTS-BRAIN-4.md`, `ODBIOR-1.4.6-NOMINACJA.md` | Raport etapów i odbiór nominacji. |
+
 ## Uruchomienie
 
 ```bash

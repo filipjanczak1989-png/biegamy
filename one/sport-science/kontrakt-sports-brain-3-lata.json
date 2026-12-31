@@ -239,6 +239,7 @@
    "narzędzie",
    "argumenty (kolejność pól bez znaczenia)",
    "odbiorca",
+   "relacja (klub i trener; dla trenera obowiązkowa)",
    "zgoda sport",
    "zgoda zdrowie"
   ],
@@ -253,8 +254,9 @@
   ],
   "funkcje": {
    "nowaPamiec": "({limit})",
-   "zPamieci": "(pamiec,{osoba,narzedzie,argumenty,odbiorca,zgody,dane,rewizja?},licz) → {wynik,zrodlo: pamięć|policzone,powod}",
+   "zPamieci": "(pamiec,{osoba,narzedzie,argumenty,odbiorca,relacja?,zgody,dane,rewizja?},licz) → {wynik,zrodlo: pamięć|policzone,powod}",
    "wycofanoZgode": "(pamiec,osoba) → liczba usuniętych",
+   "zakonczonoRelacje": "(pamiec,osoba,relacja) → liczba usuniętych",
    "odciskDanych": "(dane) → tekst"
   }
  },

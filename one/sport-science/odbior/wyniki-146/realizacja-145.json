@@ -1,0 +1,119 @@
+[
+ {
+  "co": "One: jednostka 8 km po biegu 5 km",
+  "jest": "wykonany, 62.5%",
+  "oczekiwane": "wykonany, 62.5%",
+  "ok": true
+ },
+ {
+  "co": "Science of Running na danych One: tydzień",
+  "jest": "jednostki 2 z 2 (100%), w tym z niepełnym dystansem 1, dystans 15000 z 18000 m (83.3%)",
+  "oczekiwane": "jednostki 2 z 2 (100%), w tym z niepełnym dystansem 1, dystans 15000 z 18000 m (83.3%)",
+  "ok": true
+ },
+ {
+  "co": "Wiesław: Czy wykonałem plan w poniedziałek?",
+  "jest": "Fakty: Nie do końca. Spokojny bieg z 2026-12-21: 5 km, 28:20, 5:40/km. Plan: 8 km, zrobione 62,5%, o 3 km mniej.\nRekomendacja: Następny w planie: dziś Spokojny bieg 6 km.",
+  "oczekiwane": {
+   "ma": [
+    "5 km",
+    "8 km"
+   ],
+   "jedno": [
+    "62,5%",
+    "63%"
+   ],
+   "nie": [
+    "Tak."
+   ]
+  },
+  "ok": true
+ },
+ {
+  "co": "Wiesław: Czy zrobiłem poniedziałkowy trening?",
+  "jest": "W poniedziałek z planu: Spokojny bieg 8 km, zrobione częściowo, 5 km.",
+  "oczekiwane": {
+   "ma": [
+    "częściowo",
+    "5 km"
+   ],
+   "nie": [
+    "plan jest już zrobiony"
+   ]
+  },
+  "ok": true
+ },
+ {
+  "co": "Wiesław: Czy wykonałem plan we wtorek?",
+  "jest": "Fakty: Tak. Spokojny bieg z 2026-12-22: 10 km, 55:00, 5:30/km. Plan: 10 km, czyli zrobione zgodnie z nim.\nRekomendacja: Następny w planie: dziś Spokojny bieg 6 km.",
+  "oczekiwane": {
+   "ma": [
+    "Tak",
+    "10 km"
+   ]
+  },
+  "ok": true
+ },
+ {
+  "co": "Wiesław: Jak wygląda realizacja planu w tym tygodniu?",
+  "jest": "Fakty: Plan w tym tygodniu (2026-12-21 do 2026-12-23): 3 jednostki, wykonane 2, w tym częściowo 1, niewykonane 0. Przed Tobą do niedzieli: 1 jednostka. Poza planem i z planem łącznie: 2 biegi, 15 km.",
+  "oczekiwane": {
+   "ma": [
+    "wykonane 2"
+   ],
+   "jedno": [
+    "15 km z 18 km",
+    "83,3%",
+    "83%",
+    "częściowo",
+    "niepełn"
+   ]
+  },
+  "ok": true
+ },
+ {
+  "co": "Wiesław: Podsumuj ten tydzień",
+  "jest": "Fakty: W tym tygodniu: 2 biegi, 15 km z 30 km celu. Z planu zrobione 2 z 2, dystansem 15 km z 18 km (83,3%). Przed Tobą: dziś Spokojny bieg 6 km. Razem wyjdzie 21 km, do celu zabraknie 9 km.",
+  "oczekiwane": {
+   "ma": [
+    "2 z 2"
+   ],
+   "jedno": [
+    "15 km z 18 km",
+    "83,3%",
+    "83%",
+    "częściowo",
+    "niepełn"
+   ]
+  },
+  "ok": true
+ },
+ {
+  "co": "Wiesław: Ile procent planu wykonałem w tym tygodniu?",
+  "jest": "W tygodniu od 2026-12-21 masz 2 biegi, razem 15 km. Twój cel tygodnia to 30 km.",
+  "oczekiwane": {
+   "jedno": [
+    "83,3%",
+    "83%"
+   ]
+  },
+  "ok": false
+ },
+ {
+  "co": "Wiesław: Czy realizuję plan?",
+  "jest": "Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.",
+  "oczekiwane": {
+   "jedno": [
+    "2 z 2",
+    "wykonane 2"
+   ]
+  },
+  "ok": false
+ },
+ {
+  "co": "Przypomnienie o treningu: suma tygodnia",
+  "jest": "W tym tygodniu wykonane 15 km z 24 km planu.",
+  "oczekiwane": "wykonane 15 km (zrobione metry), a nie 18 km (metry zaplanowane w jednostkach oznaczonych jako wykonane)",
+  "ok": true
+ }
+]

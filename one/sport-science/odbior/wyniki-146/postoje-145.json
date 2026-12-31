@@ -1,0 +1,943 @@
+[
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90,
+   "przerw": 4,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 996,
+   "przerwa": 91,
+   "przerw": 4,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 996,
+   "przerwa": 91,
+   "przerw": 4,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 30 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 30
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 30,
+   "przerw": 4,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 30 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 30
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 996,
+   "przerwa": 31,
+   "przerw": 4,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 30 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 30
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 996,
+   "przerwa": 31,
+   "przerw": 4,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "6 × 1000 m po 4:00/km, przerwa 180 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 180
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 180,
+   "przerw": 5,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 6/6"
+ },
+ {
+  "bieg": "6 × 1000 m po 4:00/km, przerwa 180 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 180
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 6,
+   "czas": 239,
+   "metry": 996,
+   "przerwa": 181,
+   "przerw": 5,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 6/6"
+ },
+ {
+  "bieg": "6 × 1000 m po 4:00/km, przerwa 180 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 180
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 6,
+   "czas": 239,
+   "metry": 996,
+   "przerwa": 181,
+   "przerw": 5,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 6/6"
+ },
+ {
+  "bieg": "3 × 1000 m po 4:00/km, przerwa 60 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 3,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 3,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 60,
+   "przerw": 2,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 3/3"
+ },
+ {
+  "bieg": "3 × 1000 m po 4:00/km, przerwa 60 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 3,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 3,
+   "czas": 239,
+   "metry": 997,
+   "przerwa": 61,
+   "przerw": 2,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 3/3"
+ },
+ {
+  "bieg": "3 × 1000 m po 4:00/km, przerwa 60 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 3,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 3,
+   "czas": 239,
+   "metry": 997,
+   "przerwa": 61,
+   "przerw": 2,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 3/3"
+ },
+ {
+  "bieg": "2 × 2000 m po 4:30/km, przerwa 120 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 2,
+   "czas": 540,
+   "metry": 2000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 2,
+   "czas": 540,
+   "metry": 2000,
+   "przerwa": 120,
+   "przerw": 1,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 2/2"
+ },
+ {
+  "bieg": "2 × 2000 m po 4:30/km, przerwa 120 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 2,
+   "czas": 540,
+   "metry": 2000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 2,
+   "czas": 540,
+   "metry": 1997,
+   "przerwa": 121,
+   "przerw": 1,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 2/2"
+ },
+ {
+  "bieg": "2 × 2000 m po 4:30/km, przerwa 120 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 2,
+   "czas": 540,
+   "metry": 2000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 2,
+   "czas": 540,
+   "metry": 1997,
+   "przerwa": 121,
+   "przerw": 1,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 2/2"
+ },
+ {
+  "bieg": "10 × 400 m po 4:00/km, przerwa 60 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 10,
+   "czas": 96,
+   "metry": 400,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 10,
+   "czas": 96,
+   "metry": 400,
+   "przerwa": 60,
+   "przerw": 9,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 10/10"
+ },
+ {
+  "bieg": "10 × 400 m po 4:00/km, przerwa 60 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 10,
+   "czas": 96,
+   "metry": 400,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 10,
+   "czas": 95,
+   "metry": 396,
+   "przerwa": 61,
+   "przerw": 9,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 10/10"
+ },
+ {
+  "bieg": "10 × 400 m po 4:00/km, przerwa 60 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 10,
+   "czas": 96,
+   "metry": 400,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 10,
+   "czas": 95,
+   "metry": 396,
+   "przerwa": 61,
+   "przerw": 9,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 10/10"
+ },
+ {
+  "bieg": "8 × 200 m po 3:20/km, przerwa 60 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 8,
+   "czas": 40,
+   "metry": 200,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 8,
+   "czas": 40,
+   "metry": 200,
+   "przerwa": 60,
+   "przerw": 7,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 8/8"
+ },
+ {
+  "bieg": "8 × 200 m po 3:20/km, przerwa 60 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 8,
+   "czas": 40,
+   "metry": 200,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 8,
+   "czas": 39,
+   "metry": 196,
+   "przerwa": 61,
+   "przerw": 7,
+   "metryPrzerwy": 5
+  },
+  "ok": true,
+  "plan": "zgodne 8/8"
+ },
+ {
+  "bieg": "8 × 200 m po 3:20/km, przerwa 60 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 8,
+   "czas": 40,
+   "metry": 200,
+   "przerwa": 60
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 8,
+   "czas": 39,
+   "metry": 196,
+   "przerwa": 61,
+   "przerw": 7,
+   "metryPrzerwy": 5
+  },
+  "ok": true,
+  "plan": "zgodne 8/8"
+ },
+ {
+  "bieg": "4 × 2000 m po 4:30/km, przerwa 120 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 4,
+   "czas": 540,
+   "metry": 2000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 4,
+   "czas": 540,
+   "metry": 1999,
+   "przerwa": 120,
+   "przerw": 3,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 4/4"
+ },
+ {
+  "bieg": "4 × 2000 m po 4:30/km, przerwa 120 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 4,
+   "czas": 540,
+   "metry": 2000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 4,
+   "czas": 539,
+   "metry": 1996,
+   "przerwa": 121,
+   "przerw": 3,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 4/4"
+ },
+ {
+  "bieg": "4 × 2000 m po 4:30/km, przerwa 120 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 4,
+   "czas": 540,
+   "metry": 2000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 4,
+   "czas": 539,
+   "metry": 1996,
+   "przerwa": 121,
+   "przerw": 3,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 4/4"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 45 s w staniu i 45 s marszu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90,
+   "przerw": 4,
+   "metryPrzerwy": 68
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 45 s w staniu i 45 s marszu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 994,
+   "przerwa": 92,
+   "przerw": 4,
+   "metryPrzerwy": 76
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 45 s w staniu i 45 s marszu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 994,
+   "przerwa": 92,
+   "przerw": 4,
+   "metryPrzerwy": 76
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s z zatrzymanym stoperem",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90,
+   "przerw": 4,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s z zatrzymanym stoperem",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": "brak podziału",
+  "ok": false
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s z zatrzymanym stoperem",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": "brak podziału",
+  "ok": false
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s w staniu, bez rozgrzewki i schłodzenia",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90,
+   "przerw": 4,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s w staniu, bez rozgrzewki i schłodzenia",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": "brak podziału",
+  "ok": false
+ },
+ {
+  "bieg": "5 × 1000 m po 4:00/km, przerwa 90 s w staniu, bez rozgrzewki i schłodzenia",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 90
+  },
+  "jest": "brak podziału",
+  "ok": false
+ },
+ {
+  "bieg": "5 × 1000 m coraz szybciej (od 4:10/km, co powtórzenie 2%), przerwa 90 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 998,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 998,
+   "przerwa": 90,
+   "przerw": 4,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m coraz szybciej (od 4:10/km, co powtórzenie 2%), przerwa 90 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 998,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 995,
+   "przerwa": 91,
+   "przerw": 4,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 1000 m coraz szybciej (od 4:10/km, co powtórzenie 2%), przerwa 90 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 240,
+   "metry": 998,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 239,
+   "metry": 995,
+   "przerwa": 91,
+   "przerw": 4,
+   "metryPrzerwy": 4
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 3 min po 5:30/km przy rozgrzewce 7:00/km, przerwa 90 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 545,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 546,
+   "przerwa": 90,
+   "przerw": 4,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 3 min po 5:30/km przy rozgrzewce 7:00/km, przerwa 90 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 545,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 179,
+   "metry": 543,
+   "przerwa": 91,
+   "przerw": 4,
+   "metryPrzerwy": 3
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 3 min po 5:30/km przy rozgrzewce 7:00/km, przerwa 90 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 545,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 5,
+   "czas": 179,
+   "metry": 543,
+   "przerwa": 91,
+   "przerw": 4,
+   "metryPrzerwy": 3
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 3 min po 5:45/km przy rozgrzewce 6:15/km (różnica 9%), przerwa 90 s w staniu",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 522,
+   "przerwa": 90
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 522,
+   "przerwa": 90,
+   "przerw": 4,
+   "metryPrzerwy": 0
+  },
+  "ok": true,
+  "plan": "zgodne 5/5"
+ },
+ {
+  "bieg": "5 × 3 min po 5:45/km przy rozgrzewce 6:15/km (różnica 9%), przerwa 90 s w staniu",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 522,
+   "przerwa": 90
+  },
+  "jest": "brak podziału",
+  "ok": false
+ },
+ {
+  "bieg": "5 × 3 min po 5:45/km przy rozgrzewce 6:15/km (różnica 9%), przerwa 90 s w staniu",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 5,
+   "czas": 180,
+   "metry": 522,
+   "przerwa": 90
+  },
+  "jest": "brak podziału",
+  "ok": false
+ },
+ {
+  "bieg": "6 × 1000 m po 4:00/km, przerwa 120 s w truchcie 7:00/km (kontrola)",
+  "zapis": "z LAP",
+  "oczekiwane": {
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 120,
+   "przerw": 5,
+   "metryPrzerwy": 286
+  },
+  "ok": true,
+  "plan": "zgodne 6/6"
+ },
+ {
+  "bieg": "6 × 1000 m po 4:00/km, przerwa 120 s w truchcie 7:00/km (kontrola)",
+  "zapis": "bez LAP",
+  "oczekiwane": {
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 6,
+   "czas": 241,
+   "metry": 1000,
+   "przerwa": 119,
+   "przerw": 5,
+   "metryPrzerwy": 285
+  },
+  "ok": true,
+  "plan": "zgodne 6/6"
+ },
+ {
+  "bieg": "6 × 1000 m po 4:00/km, przerwa 120 s w truchcie 7:00/km (kontrola)",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": {
+   "powtorzen": 6,
+   "czas": 240,
+   "metry": 1000,
+   "przerwa": 120
+  },
+  "jest": {
+   "skad": "tempo",
+   "powtorzen": 6,
+   "czas": 241,
+   "metry": 1000,
+   "przerwa": 119,
+   "przerw": 5,
+   "metryPrzerwy": 285
+  },
+  "ok": true,
+  "plan": "zgodne 6/6"
+ },
+ {
+  "bieg": "bieg ciągły 10 km po 5:30/km z trzema postojami po 45 s (kontrola: to nie interwały)",
+  "zapis": "z LAP",
+  "oczekiwane": "brak podziału",
+  "jest": {
+   "skad": "okrążenia",
+   "powtorzen": 4,
+   "czas": 825,
+   "metry": 2500,
+   "przerwa": 45,
+   "przerw": 3,
+   "metryPrzerwy": 0
+  },
+  "ok": false
+ },
+ {
+  "bieg": "bieg ciągły 10 km po 5:30/km z trzema postojami po 45 s (kontrola: to nie interwały)",
+  "zapis": "bez LAP",
+  "oczekiwane": "brak podziału",
+  "jest": "brak podziału",
+  "ok": true
+ },
+ {
+  "bieg": "bieg ciągły 10 km po 5:30/km z trzema postojami po 45 s (kontrola: to nie interwały)",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": "brak podziału",
+  "jest": "brak podziału",
+  "ok": true
+ },
+ {
+  "bieg": "bieg ciągły 40 min po 5:30/km z jednym postojem 120 s (kontrola: to nie interwały)",
+  "zapis": "z LAP",
+  "oczekiwane": "brak podziału",
+  "jest": "brak podziału",
+  "ok": true
+ },
+ {
+  "bieg": "bieg ciągły 40 min po 5:30/km z jednym postojem 120 s (kontrola: to nie interwały)",
+  "zapis": "bez LAP",
+  "oczekiwane": "brak podziału",
+  "jest": "brak podziału",
+  "ok": true
+ },
+ {
+  "bieg": "bieg ciągły 40 min po 5:30/km z jednym postojem 120 s (kontrola: to nie interwały)",
+  "zapis": "jeden LAP na całość",
+  "oczekiwane": "brak podziału",
+  "jest": "brak podziału",
+  "ok": true
+ }
+]

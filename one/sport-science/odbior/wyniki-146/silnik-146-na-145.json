@@ -1,0 +1,580 @@
+{
+ "progi 70/130, dystans": {
+  "sprawdzen": 3900,
+  "rozbieznosci": 3220,
+  "przyklady": [
+   {
+    "jest": 2099,
+    "mialo": 3000,
+    "znaki": [
+     -1,
+     -1,
+     -1
+    ],
+    "klasa": "częściowo",
+    "p": 69.96666666666667,
+    "procent": 70,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 2101,
+    "mialo": 3000,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 70.03333333333333,
+    "procent": 70,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 2999,
+    "mialo": 3000,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 99.96666666666667,
+    "procent": 100,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 3001,
+    "mialo": 3000,
+    "znaki": [
+     1,
+     1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 100.03333333333333,
+    "procent": 100,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 3899,
+    "mialo": 3000,
+    "znaki": [
+     1,
+     1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 129.96666666666667,
+    "procent": 130,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 3901,
+    "mialo": 3000,
+    "znaki": [
+     1,
+     1,
+     1
+    ],
+    "klasa": "ponad plan",
+    "p": 130.03333333333333,
+    "procent": 130,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 3498,
+    "mialo": 5000,
+    "znaki": [
+     -1,
+     -1,
+     -1
+    ],
+    "klasa": "częściowo",
+    "p": 69.96,
+    "procent": 70,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 3499,
+    "mialo": 5000,
+    "znaki": [
+     -1,
+     -1,
+     -1
+    ],
+    "klasa": "częściowo",
+    "p": 69.98,
+    "procent": 70,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 3501,
+    "mialo": 5000,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 70.02,
+    "procent": 70,
+    "stan": "wykonany"
+   },
+   {
+    "jest": 3502,
+    "mialo": 5000,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 70.04,
+    "procent": 70,
+    "stan": "wykonany"
+   }
+  ]
+ },
+ "progi 70/130, czas": {
+  "sprawdzen": 126,
+  "rozbieznosci": 24,
+  "przyklady": [
+   {
+    "jest": 1679,
+    "mialo": 2400,
+    "znaki": [
+     -1,
+     -1,
+     -1
+    ],
+    "klasa": "częściowo",
+    "p": 69.95833333333333,
+    "procent": 70
+   },
+   {
+    "jest": 1681,
+    "mialo": 2400,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 70.04166666666667,
+    "procent": 70
+   },
+   {
+    "jest": 2399,
+    "mialo": 2400,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 99.95833333333333,
+    "procent": 100
+   },
+   {
+    "jest": 2401,
+    "mialo": 2400,
+    "znaki": [
+     1,
+     1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 100.04166666666667,
+    "procent": 100
+   },
+   {
+    "jest": 3119,
+    "mialo": 2400,
+    "znaki": [
+     1,
+     1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 129.95833333333334,
+    "procent": 130
+   },
+   {
+    "jest": 3121,
+    "mialo": 2400,
+    "znaki": [
+     1,
+     1,
+     1
+    ],
+    "klasa": "ponad plan",
+    "p": 130.04166666666666,
+    "procent": 130
+   },
+   {
+    "jest": 2519,
+    "mialo": 3600,
+    "znaki": [
+     -1,
+     -1,
+     -1
+    ],
+    "klasa": "częściowo",
+    "p": 69.97222222222223,
+    "procent": 70
+   },
+   {
+    "jest": 2521,
+    "mialo": 3600,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 70.02777777777777,
+    "procent": 70
+   },
+   {
+    "jest": 3599,
+    "mialo": 3600,
+    "znaki": [
+     1,
+     -1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 99.97222222222223,
+    "procent": 100
+   },
+   {
+    "jest": 3601,
+    "mialo": 3600,
+    "znaki": [
+     1,
+     1,
+     -1
+    ],
+    "klasa": "wykonany",
+    "p": 100.02777777777777,
+    "procent": 100
+   }
+  ]
+ },
+ "monotonia, próg 2": {
+  "sprawdzen": 3179,
+  "rozbieznosci": 3179,
+  "przyklady": [
+   {
+    "dni": [
+     18,
+     72,
+     60,
+     14,
+     97,
+     93,
+     76
+    ],
+    "ponad": false,
+    "m2": 3.9285258998002806
+   },
+   {
+    "dni": [
+     38,
+     74,
+     77,
+     93,
+     14,
+     40,
+     111
+    ],
+    "ponad": true,
+    "m2": 4.036871666397285
+   },
+   {
+    "dni": [
+     95,
+     103,
+     61,
+     25,
+     65,
+     10,
+     79
+    ],
+    "ponad": false,
+    "m2": 3.8385689703469525
+   },
+   {
+    "dni": [
+     27,
+     99,
+     116,
+     64,
+     15,
+     104,
+     112
+    ],
+    "ponad": false,
+    "m2": 3.934092769440655
+   },
+   {
+    "dni": [
+     47,
+     101,
+     87,
+     47,
+     124,
+     48,
+     22
+    ],
+    "ponad": true,
+    "m2": 4.054108216432866
+   },
+   {
+    "dni": [
+     90,
+     46,
+     8,
+     71,
+     51,
+     32,
+     77
+    ],
+    "ponad": true,
+    "m2": 4.197761194029851
+   },
+   {
+    "dni": [
+     122,
+     99,
+     69,
+     48,
+     109,
+     1,
+     102
+    ],
+    "ponad": false,
+    "m2": 3.9932939064315134
+   },
+   {
+    "dni": [
+     44,
+     38,
+     93,
+     83,
+     14,
+     112,
+     108
+    ],
+    "ponad": false,
+    "m2": 3.9559405131557446
+   },
+   {
+    "dni": [
+     72,
+     3,
+     32,
+     67,
+     101,
+     73,
+     85
+    ],
+    "ponad": true,
+    "m2": 4.0114895802131025
+   },
+   {
+    "dni": [
+     36,
+     22,
+     52,
+     123,
+     102,
+     74,
+     127
+    ],
+    "ponad": false,
+    "m2": 3.8793378163061383
+   }
+  ]
+ },
+ "tempo jednego biegu": {
+  "sprawdzen": 3658,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "tempo zbioru": {
+  "sprawdzen": 800,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "tempo biegów spokojnych": {
+  "sprawdzen": 800,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "dystanse nominalne": {
+  "sprawdzen": 79,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "rekordy: życiowy, rok, sezon": {
+  "sprawdzen": 9600,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "odcinki: suma dystansu i czasu": {
+  "sprawdzen": 800,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "okresy kalendarzowe": {
+  "sprawdzen": 8768,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "kadencja z FIT": {
+  "sprawdzen": 8,
+  "rozbieznosci": 0,
+  "przyklady": []
+ },
+ "kadencja niemożliwa": {
+  "sprawdzen": 8,
+  "rozbieznosci": 8,
+  "przyklady": [
+   {
+    "v": 2.2,
+    "jest": {
+     "srednia": 332,
+     "min": 332,
+     "max": 332,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     1980,
+     1980
+    ]
+   },
+   {
+    "v": 2.5,
+    "jest": {
+     "srednia": 336,
+     "min": 336,
+     "max": 336,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     2250,
+     2250
+    ]
+   },
+   {
+    "v": 2.8,
+    "jest": {
+     "srednia": 340,
+     "min": 340,
+     "max": 340,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     2520,
+     2520
+    ]
+   },
+   {
+    "v": 3.1,
+    "jest": {
+     "srednia": 344,
+     "min": 344,
+     "max": 344,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     2790,
+     2790
+    ]
+   },
+   {
+    "v": 3.4,
+    "jest": {
+     "srednia": 352,
+     "min": 352,
+     "max": 352,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     3060,
+     3060
+    ]
+   },
+   {
+    "v": 3.8,
+    "jest": {
+     "srednia": 356,
+     "min": 356,
+     "max": 356,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     3420,
+     3420
+    ]
+   },
+   {
+    "v": 4.2,
+    "jest": {
+     "srednia": 364,
+     "min": 364,
+     "max": 364,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     3780,
+     3780
+    ]
+   },
+   {
+    "v": 4.8,
+    "jest": {
+     "srednia": 372,
+     "min": 372,
+     "max": 372,
+     "pokrycie": 1
+    },
+    "uwagi": [],
+    "d": [
+     4320,
+     4320
+    ]
+   }
+  ]
+ },
+ "kadencja, granica 260": {
+  "sprawdzen": 6,
+  "rozbieznosci": 6,
+  "przyklady": [
+   {
+    "k": 180
+   },
+   {
+    "k": 259
+   },
+   {
+    "k": 260
+   },
+   {
+    "k": 261
+   },
+   {
+    "k": 340
+   },
+   "zera"
+  ]
+ }
+}

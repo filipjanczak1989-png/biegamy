@@ -1,0 +1,363 @@
+{
+ "opis": "Skutki wariantów zasad pomiaru na danych zmyślonych. Rozkład błędu urządzenia to założenie, nie pomiar zegarków.",
+ "pomiar": [
+  {
+   "nazwa": "RC XXVII: zegarek 42 195 m, telefon 42 192 m",
+   "pierwszy": {
+    "zostaje": [
+     42195,
+     42192
+    ],
+    "maraton": [
+     true,
+     false
+    ],
+    "zaleznyOdKolejnosci": true
+   },
+   "najdluzszy": {
+    "zostaje": [
+     42195
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   },
+   "jakosc": {
+    "zostaje": [
+     42195
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   }
+  },
+  {
+   "nazwa": "odwrotnie: zegarek 42 192 m, telefon 42 195 m",
+   "pierwszy": {
+    "zostaje": [
+     42192,
+     42195
+    ],
+    "maraton": [
+     false,
+     true
+    ],
+    "zaleznyOdKolejnosci": true
+   },
+   "najdluzszy": {
+    "zostaje": [
+     42195
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   },
+   "jakosc": {
+    "zostaje": [
+     42192
+    ],
+    "maraton": [
+     false
+    ],
+    "zaleznyOdKolejnosci": false
+   }
+  },
+  {
+   "nazwa": "trzy zegarki: 42 150, 42 310 i 42 480 m",
+   "pierwszy": {
+    "zostaje": [
+     42150,
+     42310,
+     42480
+    ],
+    "maraton": [
+     false,
+     true
+    ],
+    "zaleznyOdKolejnosci": true
+   },
+   "najdluzszy": {
+    "zostaje": [
+     42480
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   },
+   "jakosc": {
+    "zostaje": [
+     42310
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   }
+  },
+  {
+   "nazwa": "zegarek rozładował się na 35 km, telefon ma całość 42 260 m",
+   "pierwszy": {
+    "zostaje": [
+     35020,
+     42260
+    ],
+    "maraton": [
+     false,
+     true
+    ],
+    "zaleznyOdKolejnosci": true
+   },
+   "najdluzszy": {
+    "zostaje": [
+     42260
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   },
+   "jakosc": {
+    "zostaje": [
+     42260
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   }
+  },
+  {
+   "nazwa": "telefon z luką 660 s i 39 900 m, zegarek 42 230 m",
+   "pierwszy": {
+    "zostaje": [
+     39900,
+     42230
+    ],
+    "maraton": [
+     false,
+     true
+    ],
+    "zaleznyOdKolejnosci": true
+   },
+   "najdluzszy": {
+    "zostaje": [
+     42230
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   },
+   "jakosc": {
+    "zostaje": [
+     42230
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   }
+  },
+  {
+   "nazwa": "telefon przeskoczył: 45 100 m, zegarek 42 240 m",
+   "pierwszy": {
+    "zostaje": [
+     45100,
+     42240
+    ],
+    "maraton": [
+     false,
+     true
+    ],
+    "zaleznyOdKolejnosci": true
+   },
+   "najdluzszy": {
+    "zostaje": [
+     45100
+    ],
+    "maraton": [
+     false
+    ],
+    "zaleznyOdKolejnosci": false
+   },
+   "jakosc": {
+    "zostaje": [
+     42240
+    ],
+    "maraton": [
+     true
+    ],
+    "zaleznyOdKolejnosci": false
+   }
+  }
+ ],
+ "progMaratonu": [
+  {
+   "blad": "średnio -0,5%, odchylenie 0,3%",
+   "regula": "pełny dystans (dziś)",
+   "maratonczycyUznani": 0.0462,
+   "krotsiUznani": 0.0005
+  },
+  {
+   "blad": "średnio -0,5%, odchylenie 0,3%",
+   "regula": "tolerancja 0,1%",
+   "maratonczycyUznani": 0.093,
+   "krotsiUznani": 0.0013
+  },
+  {
+   "blad": "średnio -0,5%, odchylenie 0,3%",
+   "regula": "tolerancja 0,5%",
+   "maratonczycyUznani": 0.4935,
+   "krotsiUznani": 0.027
+  },
+  {
+   "blad": "średnio -0,5%, odchylenie 0,3%",
+   "regula": "tolerancja 1%",
+   "maratonczycyUznani": 0.9528,
+   "krotsiUznani": 0.2188
+  },
+  {
+   "blad": "średnio -0,5%, odchylenie 0,3%",
+   "regula": "tylko wynik organizatora",
+   "maratonczycyUznani": 0,
+   "krotsiUznani": 0
+  },
+  {
+   "blad": "średnio 0%, odchylenie 0,3%",
+   "regula": "pełny dystans (dziś)",
+   "maratonczycyUznani": 0.4935,
+   "krotsiUznani": 0.0268
+  },
+  {
+   "blad": "średnio 0%, odchylenie 0,3%",
+   "regula": "tolerancja 0,1%",
+   "maratonczycyUznani": 0.6321,
+   "krotsiUznani": 0.0467
+  },
+  {
+   "blad": "średnio 0%, odchylenie 0,3%",
+   "regula": "tolerancja 0,5%",
+   "maratonczycyUznani": 0.9528,
+   "krotsiUznani": 0.2169
+  },
+  {
+   "blad": "średnio 0%, odchylenie 0,3%",
+   "regula": "tolerancja 1%",
+   "maratonczycyUznani": 0.9999,
+   "krotsiUznani": 0.5435
+  },
+  {
+   "blad": "średnio 0%, odchylenie 0,3%",
+   "regula": "tylko wynik organizatora",
+   "maratonczycyUznani": 0,
+   "krotsiUznani": 0
+  },
+  {
+   "blad": "średnio 0,5%, odchylenie 0,3%",
+   "regula": "pełny dystans (dziś)",
+   "maratonczycyUznani": 0.9528,
+   "krotsiUznani": 0.2142
+  },
+  {
+   "blad": "średnio 0,5%, odchylenie 0,3%",
+   "regula": "tolerancja 0,1%",
+   "maratonczycyUznani": 0.9771,
+   "krotsiUznani": 0.2801
+  },
+  {
+   "blad": "średnio 0,5%, odchylenie 0,3%",
+   "regula": "tolerancja 0,5%",
+   "maratonczycyUznani": 0.9999,
+   "krotsiUznani": 0.5395
+  },
+  {
+   "blad": "średnio 0,5%, odchylenie 0,3%",
+   "regula": "tolerancja 1%",
+   "maratonczycyUznani": 1,
+   "krotsiUznani": 0.8535
+  },
+  {
+   "blad": "średnio 0,5%, odchylenie 0,3%",
+   "regula": "tylko wynik organizatora",
+   "maratonczycyUznani": 0,
+   "krotsiUznani": 0
+  }
+ ],
+ "puchar": [
+  {
+   "zasada": "suma",
+   "wkladM": 30000,
+   "czekaja": 0,
+   "miejsce": 1,
+   "sumaM": 2567249,
+   "poZgodzieOrganizatoraNaJeden": 30000,
+   "dwaPrawdziweBiegi": 18000
+  },
+  {
+   "zasada": "jedenNaCzas",
+   "wkladM": 10010,
+   "czekaja": 2,
+   "miejsce": 3,
+   "sumaM": 2547259,
+   "poZgodzieOrganizatoraNaJeden": 10010,
+   "dwaPrawdziweBiegi": 18000
+  },
+  {
+   "zasada": "doWyjasnienia",
+   "wkladM": 10010,
+   "czekaja": 2,
+   "miejsce": 3,
+   "sumaM": 2547259,
+   "poZgodzieOrganizatoraNaJeden": 20010,
+   "dwaPrawdziweBiegi": 18000
+  }
+ ],
+ "czas": {
+  "osob": 500,
+  "zPostojem": 116,
+  "zmienioneMiejsca": 497,
+  "najwiekszyAwansWRuchu": 80,
+  "podium": {
+   "calkowity": [
+    0,
+    34,
+    372
+   ],
+   "ruch": [
+    0,
+    34,
+    372,
+    406
+   ]
+  },
+  "ponizej45TylkoWRuchu": 10,
+  "przyklad": {
+   "calkowity": 2733,
+   "ruch": 2677
+  }
+ },
+ "nominacja": {
+  "kolejnosc": [
+   {
+    "pierwszy": "zegarek",
+    "zostaje": [
+     42195
+    ],
+    "maraton": true
+   },
+   {
+    "pierwszy": "telefon",
+    "zostaje": [
+     42192
+    ],
+    "maraton": false
+   }
+  ],
+  "trzyDuplikat": 10000,
+  "trzyOsobne": 30030
+ }
+}

@@ -1,0 +1,14 @@
+FAIL progi 70/130, dystans: 3900 sprawdzeń, rozbieżności 3220 [{"jest":2099,"mialo":3000,"znaki":[-1,-1,-1],"klasa":"częściowo","p":69.96666666666667,"procent":70,"stan":"wykonany"},{"jest":2101,"mialo":3000,"znaki":[1,-1,-1],"klasa":"wykonany","p":70.03333333333333,"procent":70,"stan":"wykonany"},{"jest":2999,"mialo":3000,"znaki":[1,-1,-1],"klasa":"wykonany","p":99.96666666666667,"procent":100,"stan":"wykonany"}]
+FAIL progi 70/130, czas: 126 sprawdzeń, rozbieżności 24 [{"jest":1679,"mialo":2400,"znaki":[-1,-1,-1],"klasa":"częściowo","p":69.95833333333333,"procent":70},{"jest":1681,"mialo":2400,"znaki":[1,-1,-1],"klasa":"wykonany","p":70.04166666666667,"procent":70},{"jest":2399,"mialo":2400,"znaki":[1,-1,-1],"klasa":"wykonany","p":99.95833333333333,"procent":100}]
+FAIL monotonia, próg 2: 3179 sprawdzeń, rozbieżności 3179 [{"dni":[18,72,60,14,97,93,76],"ponad":false,"m2":3.9285258998002806},{"dni":[38,74,77,93,14,40,111],"ponad":true,"m2":4.036871666397285},{"dni":[95,103,61,25,65,10,79],"ponad":false,"m2":3.8385689703469525}]
+PASS tempo jednego biegu: 3658 sprawdzeń, rozbieżności 0
+PASS tempo zbioru: 800 sprawdzeń, rozbieżności 0
+PASS tempo biegów spokojnych: 800 sprawdzeń, rozbieżności 0
+PASS dystanse nominalne: 79 sprawdzeń, rozbieżności 0
+PASS rekordy: życiowy, rok, sezon: 9600 sprawdzeń, rozbieżności 0
+PASS odcinki: suma dystansu i czasu: 800 sprawdzeń, rozbieżności 0
+PASS okresy kalendarzowe: 8768 sprawdzeń, rozbieżności 0
+PASS kadencja z FIT: 8 sprawdzeń, rozbieżności 0
+FAIL kadencja niemożliwa: 8 sprawdzeń, rozbieżności 8 [{"v":2.2,"jest":{"srednia":332,"min":332,"max":332,"pokrycie":1},"uwagi":[],"d":[1980,1980]},{"v":2.5,"jest":{"srednia":336,"min":336,"max":336,"pokrycie":1},"uwagi":[],"d":[2250,2250]},{"v":2.8,"jest":{"srednia":340,"min":340,"max":340,"pokrycie":1},"uwagi":[],"d":[2520,2520]}]
+FAIL kadencja, granica 260: 6 sprawdzeń, rozbieżności 6 [{"k":180},{"k":259},{"k":260}]
+RAZEM 31732 sprawdzeń, rozbieżności 6437

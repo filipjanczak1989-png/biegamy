@@ -1,0 +1,30 @@
+// Generuje kontrakt Sports Brain III/IV dla Klaudiusza Cloud III z kodu: node one/sport-science/odbior/generuj-sb4.mjs. Test sprawdza zgodność pliku z kodem.
+import {writeFileSync,readFileSync} from 'node:fs'
+import {kontraktZdarzen,skutki,ZDARZENIA} from '../zdarzenia-danych.mjs'
+import {kontraktPamieci} from '../pamiec-wynikow.mjs'
+import {kontraktDoboru4} from '../dobor-model.mjs'
+import {kontrakt as kontraktLat3} from './generuj-sb3-lata.mjs'
+import {ZASADY,KONTRAKT_POMIAROW} from '../pomiary.mjs'
+const P=p=>new URL(p,import.meta.url),DZIS='2026-12-20',ms=s=>Date.parse(s)
+const PRZYKLADY=[
+  ['Import z zegarka po miesiącu',{typ:'późny import',dzien:'2026-10-30',zapisano:ms('2026-12-20T08:00:00Z')}],
+  ['Bieg z zeszłego sezonu i zeszłego roku',{typ:'późny import',dzien:'2025-10-31',zapisano:ms('2026-12-20T08:00:00Z')}],
+  ['Zegarek poprawił dystans wczorajszego biegu',{typ:'korekta pomiaru',dzien:'2026-12-19',zapisano:ms('2026-12-20T08:00:00Z')}],
+  ['Poprawiona data: z listopada na grudzień',{typ:'korekta pomiaru',dzien:'2026-12-01',dzienPrzed:'2026-11-30',zapisano:ms('2026-12-02T08:00:00Z')}],
+  ['Osoba wskazała, że telefon i zegarek to jeden bieg',{typ:'rozstrzygnięte powtórzenie',dzien:'2026-12-13',zapisano:ms('2026-12-20T08:00:00Z')}],
+  ['Bieg ukryty',{typ:'wycofanie biegu',dzien:'2026-12-10',zapisano:ms('2026-12-20T08:00:00Z')}],
+  ['Trener zmienił jutrzejszą jednostkę',{typ:'zmiana planu'}],['Minęła północ',{typ:'nowy dzień'}],
+  ['Osoba cofnęła zgodę na dane sportowe',{typ:'wycofana zgoda',zgoda:'sport'}],['Osoba cofnęła zgodę na dane zdrowotne',{typ:'wycofana zgoda',zgoda:'zdrowie'}],['Osoba udzieliła zgody',{typ:'udzielona zgoda',zgoda:'sport'}],
+  ['Osoba przeszła do innego klubu',{typ:'zmiana klubu',relacja:'klub A / trener 1'}]]
+export const kontrakt=()=>{const {'zamrozony-2':{model:{suma:m1,styl:s1}},dawneZestawy}=JSON.parse(readFileSync(P('./bank-sb4/pomiar-koncowy.json'),'utf8')),s=x=>({pierwszyWybor:x.pierwszy,wPakiecie:x.wPakiecie})
+  return {kontrakt:'biegamy-sports-brain-4-v1',odbiorca:'Klaudiusz Cloud III (sterownik rozmowy)',uwaga:'Uzupełnia kontrakt-sports-brain-3-lata.json: okresy, narzędzia, rodzaje twierdzeń i pakiet zostają bez zmian. Ten plik mówi, jak dobrać narzędzie i co zrobić, gdy dane, zgoda albo klub zmienią się w trakcie rozmowy. Przykłady są syntetyczne. Moduł nie jest głosem, osobowością ani pamięcią rozmów.',
+  kolejnoscTury:['1. Zdarzenia od ostatniej tury: dla każdego rejestr = rejestrPo(rejestr, zdarzenie), a gdy skutki(zdarzenie).pamiec.wolaj nie jest puste — wywołaj tę funkcję.','2. dobor = wybierzNarzedzia(tekst, {zgody, stan, rejestr}). Tryb „dobrane”: wyślij pełne opisy z pola narzedzia i katalog. Tryb „katalog”: sam katalog.','3. Model podaje nazwę i argumenty. Gdy wybierze coś z katalogu, dośle się schemat: schematNarzedzia(nazwa, {zgody}).','4. wynik = zPamieci(pamiec, {osoba, narzedzie, argumenty, odbiorca, relacja, zgody, dane}, () => krok(...).wynik).','5. Wynik do modelu: pakietDlaModelu. Wypowiedź sprawdza sprawdzWypowiedz. Jeśli skutki(...).powiedz nie jest puste, to zdanie idzie przed nową liczbą.'],
+  dobor:{...kontraktDoboru4(),zmierzone:{gdzie:'zamrozony-2: 300 pytań niewidzianych przy budowie, zmierzone raz',...s(m1),osiagalne:m1.osiagalne,zbedneDopytanie:m1.zbedneDopytanie,falszywyWybor:m1.falszywyWybor,tokenyNarzedzi:m1.tokenyNarzedzi,tokenyKatalogu:m1.tokenyKatalogu,styl:Object.fromEntries(Object.entries(s1).map(([k,v])=>[k,v.pierwszy]))},innyAutor:{opis:'dwa dawne zestawy innego autora, liczba trafień',...dawneZestawy},ograniczenie:'na pytaniach innego autora trafność pierwszego wyboru jest niższa (innyAutor), a prawdziwych ludzi nie badano; dlatego katalog idzie zawsze. pierwsze to podpowiedź. Wywołania bez modelu tylko na jej podstawie nie wolno robić: bramką jest rozpoznaj() albo model.'},
+  zdarzenia:{...kontraktZdarzen(),przyklady:PRZYKLADY.map(([opis,z])=>({opis,zdarzenie:z,skutki:skutki(z,{dzis:DZIS})}))},pamiec:kontraktPamieci(),
+  dwieDaty:{wykonanie:{pole:'dzien (z utc i strefy)',decydujeO:['okres, tydzień, sezon','rekord roku i sezonu','kolejność biegów w analizie']},zapis:{pole:'zapisano',decydujeO:['czy bieg doszedł po zamknięciu okresu (poZamknieciu)','co było wiadomo danego dnia (stanNa)','czy trener może widzieć wpis sprzed zgody']},
+    stanWOne146:'dziennik One ma zapisano i sprzedZgody wewnątrz, ale opis treningu w odpowiedzi „treningi” nie podaje zapisano. Most do Sports Brain musi je dołączyć (SB3-02).',bezZapisano:'narzędzia nie zgadują: pomijają zdanie o wpisach po zamknięciu okresu i nie twierdzą, że ich nie było'},
+  zgody:{klucz:'zgoda na sport i zdrowie jest częścią klucza pamięci i wyboru narzędzi',wycofanie:'działa od następnej tury: narzędzia znikają z wyboru, wyniki z pamięci, wpisy z rejestru',historiaSprzedZgody:'czy trener widzi biegi sprzed zgody, rozstrzyga One (historiaUdostepniona); rozmowa tego nie zmienia',wypowiedziane:'zdania już wypowiedzianego nie da się cofnąć; sterownik nie powtarza liczby z cofniętego zakresu'},
+  klub:{relacja:'identyfikator pary klub + trener; dla odbiorcy innego niż zawodnik obowiązkowy',poZmianie:'zakonczonoRelacje usuwa wyniki tamtego trenera; nowy trener zaczyna od pustego klucza i własnych zgód',bezRelacji:'wynik jest liczony, ale nie trafia do pamięci'},
+  rekordy:{zrodlo:'rekordy.mjs One; Sports Brain nie ma własnej listy',poKorekcie:'rekord liczy się od nowa z wszystkich ważnych wersji, więc może też zniknąć; wtedy mówi się, że zmieniły się dane, a nie że ktoś stracił formę',zasadyDoDecyzji:{kontrakt:KONTRAKT_POMIAROW,warianty:ZASADY,stan:'czeka na decyzję Dyrektora; do tego czasu obowiązują zasady One 1.4.6'}},
+  nieRobi:['nie wywołuje narzędzia samo','nie utrwala wyników ani rozmów','nie wykrywa zdarzeń: zgłasza je One albo sterownik','nie zmienia planu, rekordów, nagród ani zgód'],liczbaZdarzen:Object.keys(ZDARZENIA).length,poprzedni:kontraktLat3().kontrakt}}
+if(import.meta.url==='file://'+process.argv[1])writeFileSync(P('../kontrakt-sports-brain-4.json'),JSON.stringify(kontrakt(),null,1)+'\n')
