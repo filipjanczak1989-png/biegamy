@@ -349,7 +349,7 @@ const lista=[
   ["plan-zegarka.mjs","    for(const w of minione)usun.run(konto,w.numer)\n","",PZ],
   ["plan-zegarka.mjs","        if(r.status!==403||pol.plan)return blad(r)\n","        return blad(r)\n",PZ],
   ["plan-zegarka.mjs","plan_blad:uwaga,","plan_blad:null,",PZ],
-  ["plan-zegarka.mjs","filter(w=>w.podpis&&w.dzien>=dzien(zegar()))","filter(w=>w.dzien>=dzien(zegar()))",PZ],
+  ["plan-zegarka.mjs","const wszystkie=pol?wyslane.all(pol.konto).filter(w=>w.dzien>=dzien(zegar()))","const wszystkie=pol?wyslane.all(pol.konto)",PZ],
   ["plan-zegarka.mjs","if(r.status===403)return koniec({plan:null,","if(r.status===403)return koniec({",PZ],
   ["plan-zegarka.mjs","ma.size&&pol.plan_przejecie!==dzis","ma.size",PZ],
   ["plan-zegarka.mjs","kandydaci.filter(e=>dawnyNasz(e,klienci)&&","kandydaci.filter(e=>",PZ],

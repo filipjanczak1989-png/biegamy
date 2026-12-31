@@ -943,7 +943,7 @@ const sekcje={
     for(const w of z.uwagi){
       const r=el(s,'div','','wiersz'),ukryj=['zniknęła u źródła','inny rodzaj'].includes(w.uwaga)
       el(r,'span',opis(w)+'. '+{'zniknęła u źródła':'Tego treningu nie ma już w intervals.icu. W dzienniku nadal jest.','inny rodzaj':'W intervals.icu to już nie jest bieg. W dzienniku nadal jest.',
-        'inny start':'W intervals.icu zmieniła się godzina startu albo strefa czasowa. Dziennik zachowuje pierwszą, a dystans i czas są nowe, jeśli się zmieniły.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
+        'inny start':'W intervals.icu zmieniła się godzina startu albo strefa czasowa. Dziennik zachowuje pierwszą. Gdy różnica jest większa niż dwie minuty, nie zmieniamy też dystansu ani czasu: porównaj je i w razie potrzeby popraw.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
       if(ukryj)przycisk(r,'Ukryj w dzienniku',async()=>{await one('koryguj',{wersja:z.dziennik,id:w.id,dostawca:'intervals',operacja:'wycofaj'});await one('zegarek',{typ:'synchronizuj'}).catch(()=>{});return 'Ukryto wpis.'},'grozny')
     }
     if(z.ostatnie.length){

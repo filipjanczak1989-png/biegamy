@@ -454,7 +454,8 @@ test('nieudana zmiana treningu nie gubi numeru zdarzenia, po którym umiemy je u
   await x.tura()
   const numer=()=>x.baza(db=>db.prepare('SELECT zdarzenie FROM intervals_plan').get().zdarzenie),[nasz]=x.icu.kalendarz('i7')
   assert.equal(numer(),String(nasz.id))
-  x.icu.awaria({kod:503})
+  // Pierwsze zapytanie to odczyt kalendarza. Nie udać ma się dopiero zapis.
+  x.icu.awaria(null,{kod:503})
   await x.zlec(dz(3),'Spokojny bieg',9000,{id})
   await x.tura()
   assert.ok((await x.zeg(ola,{typ:'stan'})).plan.blad,'wysyłka była i się nie udała')

@@ -370,7 +370,7 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
   }
   const OPIS={brak:'nie ma go w kalendarzu',inna:'w kalendarzu ma inną treść albo godzinę',niewidoczny:'intervals.icu przyjęło go, ale się nie pojawił'}
   const stan=pol=>{
-    const wszystkie=pol?wyslane.all(pol.konto).filter(w=>w.podpis&&w.dzien>=dzien(zegar())).map(w=>({dzien:w.dzien,...stanWpisu(w.podpis)})):[],z=n=>wszystkie.filter(w=>w.stan===n)
+    const wszystkie=pol?wyslane.all(pol.konto).filter(w=>w.dzien>=dzien(zegar())).map(w=>({dzien:w.dzien,...stanWpisu(w.podpis)})):[],z=n=>wszystkie.filter(w=>w.stan===n)
     const l=z('potwierdzono'),wyslano=wszystkie.filter(w=>['wysłano','niesprawdzony','podejrzany'].includes(w.stan)),doSprawdzenia=z('wymaga sprawdzenia').sort((a,b)=>a.dzien<b.dzien?-1:1).map(w=>({dzien:w.dzien,powod:w.powod,opis:OPIS[w.powod]??OPIS.brak}))
     return {ujawnienie:UJAWNIENIE_PLANU,prawo:(pol?.zakres??'').includes(ZAKRES_PLANU),wlaczony:!!pol?.plan,...stanWstrzymania(pol),od:pol?.plan_od??null,ostatnio:pol?.plan_ostatnio??null,
       blad:pol?.plan_blad??(doSprawdzenia.length?'Plan w One i kalendarz intervals.icu się różnią. Sprawdź treningi poniżej.':null),

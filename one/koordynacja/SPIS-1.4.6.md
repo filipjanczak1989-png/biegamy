@@ -1,6 +1,6 @@
 # Centralny rejestr ustaleń dla 1.4.6
 
-Stan na 31 grudnia 2026, 03:48. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 i P2 dla odbioru 1.4.6. Historia: `KNOWN-ISSUES.md`. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał. Zamyka zawsze ktoś inny niż autor poprawki.
+Stan na 31 grudnia 2026, 05:20. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 i P2 dla odbioru 1.4.6. Historia: `KNOWN-ISSUES.md`. „Naprawione” znaczy, że autor ma zielony test, który bez poprawki jest czerwony. Nie znaczy, że ktoś to odebrał. Zamyka zawsze ktoś inny niż autor poprawki.
 
 ## W skrócie
 
