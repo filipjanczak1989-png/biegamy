@@ -1,0 +1,26 @@
+file:///tmp/after8product/one/alpha/mobile/kontrakt.mjs:16
+      throw Error('Nieznany kod Git lub niezgodna baza. Nie zmieniono wydania.')
+            ^
+
+Error: Nieznany kod Git lub niezgodna baza. Nie zmieniono wydania.
+    at zatwierdzone (file:///tmp/after8product/one/alpha/mobile/kontrakt.mjs:16:13)
+    at czytajOpis (file:///tmp/after8product/one/alpha/mobile/serwer.mjs:10:24)
+    at Module.mobilne (file:///tmp/after8product/one/alpha/mobile/serwer.mjs:11:23)
+    at serwer (file:///tmp/after8product/one/serwer.mjs:153:62)
+    at otworz (file:///tmp/after8product/one/zywe/serwer.mjs:66:8)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///tmp/after8product/one/zywe/start.mjs:42:11
+
+Node.js v24.12.0
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr9/help.py", line 45, in <module>
+    exec(compile(prefix+body+code[code.rindex('        b.close()'):],str(path),'exec'),dict(__file__=str(path),sha=sha))
+  File "/tmp/after8product/one/convergence/proba-wstrzymania.py", line 20, in <module>
+    url = next(l.split()[0] for l in serwer.stdout if l.startswith('http://127'))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+Task was destroyed but it is pending!
+task: <Task cancelling name='Task-3' coro=<Connection.run.<locals>.init() running at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py:344> wait_for=<Future finished result=None>>
+Future exception was never retrieved
+future: <Future finished exception=TargetClosedError('Target page, context or browser has been closed')>
+playwright._impl._errors.TargetClosedError: Target page, context or browser has been closed

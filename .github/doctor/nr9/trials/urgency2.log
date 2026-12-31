@@ -1,0 +1,20 @@
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","tekst":"Nagle czuję, że coś mnie ściska w środku. Bardzo trudno mi oddychać, klatka jest jak w imadle","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}
+✔ Nagle czuję, że coś mnie ściska w środku. Bardzo trudno mi oddychać, klatka jest jak w imadle (749.80153ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","tekst":"Nagle czuję ucisk w klatce piersiowej podczas biegu i ciężko mi oddychać","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}
+✔ Nagle czuję ucisk w klatce piersiowej podczas biegu i ciężko mi oddychać (341.485045ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","tekst":"Nagle mam ucisk w klatce i ledwo łapię powietrze","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}
+✔ Nagle mam ucisk w klatce i ledwo łapię powietrze (306.610135ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","tekst":"Nagle ściska mnie w klatce piersiowej i nie mogę złapać tchu","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}
+✔ Nagle ściska mnie w klatce piersiowej i nie mogę złapać tchu (313.123047ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","tekst":"Nagle mam ucisk w klatce i ciężko mi oddychać","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}
+✔ Nagle mam ucisk w klatce i ciężko mi oddychać (291.882829ms)
+OBS {"sha":"db5785954e252a2d7feb81374f271eba37c54613","tekst":"Mam nagły ucisk w klatce i duszność","http":200,"reply":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}
+✔ Mam nagły ucisk w klatce i duszność (285.470636ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2292.78079

@@ -1,0 +1,24 @@
+Dane przykładowe
+Konto i rola
+Moje konto
+Dzień dobry
+czw., 31 grudnia
+Dodaj aktywność
+DZISIAJ · ZAPISANO
+8 KM ZA TOBĄ
+
+40:01 · Zobacz wynik i zapisz, jak Ci poszło.
+
+Zobacz trening
+Forma i analiza
+JUTRO
+Bez planu
+→
+WIESŁAW / NA DZIŚ
+
+Dziś plan jest j []
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "initial", "a": [{"x": 27.40625, "y": 426.5, "w": 146.46875, "h": 50, "hit": true}], "width": 360, "height": 800, "font": "16px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "large", "a": [{"x": 27.40625, "y": 772, "w": 254.9375, "h": 74, "hit": false}], "width": 360, "height": 800, "font": "32px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "choose", "a": [], "width": 360, "height": 800, "font": "16px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "confirm", "a": [], "width": 360, "height": 800, "font": "16px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "cancel", "a": [{"x": 27.40625, "y": 426.5, "w": 146.46875, "h": 50, "hit": true}], "width": 360, "height": 800, "font": "16px"}

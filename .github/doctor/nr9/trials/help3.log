@@ -1,0 +1,6 @@
+relogin after F5
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "initial", "a": [{"x": 42.40625, "y": 878.78125, "w": 146.46875, "h": 50, "hit": false}], "width": 360, "height": 800, "font": "16px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "large", "a": [{"x": 42.40625, "y": 1788.484375, "w": 254.9375, "h": 74, "hit": false}], "width": 360, "height": 800, "font": "32px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "choose", "a": [], "width": 360, "height": 800, "font": "16px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "confirm", "a": [], "width": 360, "height": 800, "font": "16px"}
+UI {"sha": "db5785954e252a2d7feb81374f271eba37c54613", "stage": "cancel", "a": [{"x": 42.40625, "y": 878.78125, "w": 146.46875, "h": 50, "hit": false}], "width": 360, "height": 800, "font": "16px"}
