@@ -1,0 +1,37 @@
+create lokalne, u pośrednika, potwierdzone 10 0 0
+send lokalne, u pośrednika, potwierdzone 10 0 0
+flight lokalne, u pośrednika, potwierdzone 10 10 10
+ack lokalne, u pośrednika, potwierdzone 10 10 10
+lost lokalne, u pośrednika, potwierdzone 10 10 0
+restart lokalne, u pośrednika, potwierdzone 10 10 10
+late lokalne, u pośrednika, potwierdzone 10 10 10
+distance [5000] [[1001, '2026-07-09T00:00:00', None, '- Bieg 19km']] 0 True
+hour [5000] [[1001, '2026-07-09T19:00:00', None, '- Bieg 5km']] 0 True
+zone [5000] [[1001, '2026-07-09T00:00:00', 'America/New_York', '- Bieg 5km']] 0 True
+move [5000] [[1001, '2026-07-10T00:00:00', None, '- Bieg 5km']] 0 True
+both [6000] [[1001, '2026-07-09T00:00:00', None, '- Bieg 19km']] 0 True
+remove [5000] [] 0 True
+bothDelete [6000] [] 0 True
+steady pierwsze zero 732
+reboot pierwsze zero 61
+localEdit pierwsze zero 61
+control ostrzeżenie False kadencja 174
+cad0 ostrzeżenie False kadencja 0
+cad2 ostrzeżenie False kadencja 2
+cad248 ostrzeżenie False kadencja 247
+cad250 ostrzeżenie False kadencja 249
+cad252 ostrzeżenie False kadencja 251
+cad494 ostrzeżenie True kadencja None
+cad496 ostrzeżenie True kadencja None
+cad498 ostrzeżenie True kadencja None
+cad506 ostrzeżenie True kadencja None
+cad508 ostrzeżenie True kadencja None
+gps0 ostrzeżenie True kadencja 174
+gps0.001 ostrzeżenie True kadencja 174
+gps0.5 ostrzeżenie True kadencja 174
+gps0.99 ostrzeżenie False kadencja 174
+gps1.01 ostrzeżenie False kadencja 174
+gps1.5 ostrzeżenie True kadencja 174
+gps1.99 ostrzeżenie True kadencja 174
+gps2 ostrzeżenie True kadencja 174
+gps2.01 ostrzeżenie True kadencja 174

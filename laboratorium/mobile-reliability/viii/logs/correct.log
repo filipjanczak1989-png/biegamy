@@ -1,0 +1,20 @@
+(node:137446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F07","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F07 record rollback (4548.544734ms)
+OBS {"id":"F12","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F12 missing middle records (2765.956499ms)
+OBS {"id":"F15","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F15 cadence 496 (3293.52169ms)
+OBS {"id":"F16","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F16 GPS fixed (4892.186943ms)
+OBS {"id":"F20","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F20 GPS double (3757.721457ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20922.325449

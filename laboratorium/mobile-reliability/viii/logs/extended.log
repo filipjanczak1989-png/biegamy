@@ -1,0 +1,68 @@
+(node:135921) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F15","label":"cadence 496","sha":"5369d5454209a46218ed815e51b6ac07d7eebcdb59c74991434f4843a32a069d","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nKadencja w pliku to około 496 kroków na minutę. Tak się nie da biec, więc nie bierzemy jej do analizy. Dystans i czas zostają.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F15 cadence 496 (3336.712812ms)
+OBS {"id":"F16","label":"GPS fixed","sha":"9b370c96bc7d2e7f85191c7a0dedf5cecdb3e81b35d2107f061f2e01640f1b7e","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nŚlad GPS i licznik zegarka się nie zgadzają: po śladzie 0 km, według licznika 3 km. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✖ F16 GPS fixed (1222.23708ms)
+OBS {"id":"F17","label":"auto pause","sha":"6e225029666440bc5622e548dcd0e71d872c2abaf2d0e4104219579f3535446a","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F17 auto pause (1313.453723ms)
+OBS {"id":"F18","label":"counter and gap","sha":"fa49fa6e6dd2c4994c717ffdbf01b3760f83888079020428d23122a45f618ff8","session":3000,"duration":1020,"record":3000,"samples":511,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nW 13:38 licznik dystansu w zegarku cofnął się z 2,32 km do 0 km, chociaż nie było postoju. Dystans całego biegu zostaje z podsumowania, ale tempa z tego miejsca nie da się ocenić.\n\nMiędzy 2:29 a 10:01 w pliku nie ma zapisu przez 7:32, a przybyło 1,31 km. To nie jest postój. Nie wiadomo, jak wyglądał ten fragment, więc nic o nim nie dopisujemy.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✔ F18 counter and gap (1449.032069ms)
+OBS {"id":"F19","label":"tail missing","sha":"15d88ffd99d36f7c2d1e819529830c1576fb1bcc38dcc3d354044efc61aff8d5","session":2196.67,"duration":779,"record":2196.67,"samples":662,"preview":"10.01.2026, 06:15:00 (Warszawa) · 2,197 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 6:50 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nLiczby w tym pliku się nie zgadzają. Okrążenia dają 2,197 km w 17:00, a podsumowanie zegarka 2,197 km w 12:59. Co ma trafić do dziennika?\n\nCały bieg, 2,197 km w 12:59Suma okrążeń, 2,197 km w 17:00Anuluj zapis FIT","offered":false,"persisted":[],"saved":[]}
+✔ F19 tail missing (1743.408871ms)
+OBS {"id":"F20","label":"GPS double","sha":"95d914f79b5ede594d981f1245e47477cb05af37190888ce03f6c49ec1c6d579","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nŚlad GPS i licznik zegarka się nie zgadzają: po śladzie 6 km, według licznika 3 km. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✖ F20 GPS double (1884.029173ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12133.281058
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/v/fit.mjs:73:2
+✖ F16 GPS fixed (1222.23708ms)
+  AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
+  + actual - expected
+  
+  + [
+  +   3000
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3000 ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/v/fit.mjs:73:2
+✖ F20 GPS double (1884.029173ms)
+  AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
+  + actual - expected
+  
+  + [
+  +   3000
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3000 ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
