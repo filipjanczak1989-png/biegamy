@@ -1,0 +1,520 @@
+{"t":"Panie Wiesławie, przebiegłem dziś osiem kilometrów w pięćdziesiąt dwie minuty, jakie to było tempo?","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Jakie tempo daje połówka pobiegnięta w 1:52:30?","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"zrobiłem piątaka w 23:11, po ile to leciałem?","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"kumpel twierdzi że machnął 15 km w godzinę dwanaście, no to po ile on biegł","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"przebiegłam sześć kilo metrów w czterdzieści jeden minut ile to na kilo metr","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"jakie tępo wychodzi jak zrobiłem dwanaście i pół kilometra w godzine osiem","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"jaka predkosc mialem jak przebieglem 3 km w 14:20","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"To teraz co innego: 7,4 km w 39 minut, jakie to tempo?","ok":["kalkulator_tempo"],"poprz":"lata_postep","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Biegłem równo 50 minut, jakie miałem tempo?","ok":["kalkulator_tempo"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"10 km w 58:30?","ok":["kalkulator_tempo"],"poprz":"(katalog)","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile czasu zajmie mi czternaście kilometrów, jeżeli będę biegła po 6:40 na kilometr?","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"W jakim czasie skończę 21,1 km, trzymając 5:15/km?","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"lecę 1200 po 3:50, na ile to ma być na zegarku?","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"jak na dychę siądę na 4:30 i nie puszczę, to jaki czas wykręcę","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"ile zajmie dziewięć kilometrów po siedem minut na kilometr bo mam autobus o dziewiątej","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"trzysta metrów w tępie cztery zero zero to ile se kund","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"ile bede biegl 18 km tempem 5:40","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"Zostawmy zmęczenie. Ile się biegnie 6 km po 5:55?","ok":["kalkulator_czas"],"poprz":"kalkulator_obciazenie","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"a tak z innej beczki, 800 m przy 7:00 na milę to ile sekund","ok":["kalkulator_czas"],"poprz":"sezon_dane","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Ile mi zajmie bieg po 6:15 na kilometr?","ok":["kalkulator_czas"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"to ile wyjdzie 5 km?","ok":["kalkulator_czas","kalkulator_dopowiedz"],"poprz":"kalkulator_przelicz","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Mam godzinę i dziesięć minut wolnego, biegam po 6:30 na kilometr. Jak daleko dobiegnę?","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Jaki dystans zrobię w 35 minut tempem 4:50/km?","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"mam 40 minut przed angielskim, truchtam po szóstce, ile kilosów wejdzie?","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"ile natłukę w dwie godziny jak będę człapać po 7:20","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"jak będe biegł pół godziny po pięć dwadzieścia to ile kilo metrów zrobie","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"ile kilometrow wyjdzie z 90 minut po 5:45","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"bieglem 12 minut z predkoscia 14 km/h, jaki to dystans?","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"rekordy super, ale powiedz ile przebiegnę w 55 minut po 6:05","ok":["kalkulator_dystans"],"poprz":"kalkulator_rekordy","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Ile kilometrów przebiegnę w trzy kwadranse?","ok":["kalkulator_dystans"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"a ile przebiegnę w godzinę?","ok":["kalkulator_dystans","kalkulator_dopowiedz"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile to jest na kilometr, jeśli bieżnia pokazuje 11,5 km/h?","ok":["kalkulator_przelicz"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Proszę przeliczyć 13,1 mili na kilometry.","ok":["kalkulator_przelicz"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"amerykaniec w apce pisze że biega po 8:30 na milę, to po naszemu ile?","ok":["kalkulator_przelicz"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"ustawiłem taśmę na dwunastkę, jakie to tempo","ok":["kalkulator_przelicz"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"ile okrążeń stadionu to pięć kilometrów bo nie pamiętam","ok":["kalkulator_przelicz","kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"5:30/km to ile km/h?","ok":["kalkulator_przelicz"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"zamien mi 6 mil na kilometry prosze","ok":["kalkulator_przelicz"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"Inna sprawa, 9 mph na bieżni w hotelu to jakie tempo na kilometr?","ok":["kalkulator_przelicz"],"poprz":"sezon_odchylenia","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"a w km/h?","ok":["kalkulator_przelicz","kalkulator_dopowiedz","rozmowa_na_kilometr"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"ile to mil?","ok":["kalkulator_przelicz","kalkulator_dopowiedz"],"poprz":"kalkulator_dystans","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Chcę przebiec dziesięć kilometrów w 55 minut równym tempem. Jakie powinny być czasy na kolejnych kilometrach?","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Rozpisz mi międzyczasy na maraton w 3:59:00 co pięć kilometrów.","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"połówka na 1:45, co mam mieć na piątce, dziesiątce i piętnastce?","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"rozbij mi piątkę po 4:20 na kilometry, napiszę se na ręce","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"między czasy na dziesiątke w czterdzieści osiem minut co kilometr poproszę","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"maraton w cztery trzydzieści jaki czas mam mieć na trzydziestym kilometrze","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"miedzyczasy na 15 km przy tempie 5:10, co 3 km","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"zmiana tematu, potrzebuję rozpiski kilometr po kilometrze na 5 km w 27:30","ok":["kalkulator_miedzyczasy"],"poprz":"sezon_zmiana","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Rozpisz mi międzyczasy na sobotnią dychę.","ok":["kalkulator_miedzyczasy"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"rozpisz to na kilometry","ok":["kalkulator_miedzyczasy"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"jakie z tego międzyczasy?","ok":["kalkulator_miedzyczasy"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile okrążeń bieżni muszę zrobić na trzy kilometry i po ile sekund każde, jeśli chcę zmieścić się w piętnastu minutach?","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Biegnę 5000 m na stadionie w 21:40, jaki ma być czas każdego okrążenia?","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"dycha na tartanie po 4:10, ile kółek i po ile kółko?","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"wf, 1500 m w 6:30, po ile muszę latać kółka","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"ile kułek na stadionie to dwa kilometry i jaki czas jednego kułka przy pięć zero zero","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"osiem kilometrów na bierzni stadionowej tępem pięć czterdzieści po ile okrążenie","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"bieg na 3000 m w 12:45, podaj czas okrazenia i miedzyczasy co kolko","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"hala ma 200 m, 1500 metrow w 5:20, po ile kolko?","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"Plan planem, a ile okrążeń po 400 m jest w 6 km i po ile sekund przy 5:30/km?","ok":["kalkulator_okrazenia"],"poprz":"rozmowa_plan_trenera","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"a propos niczego: tysiąc metrów w 3:40 na bieżni, jakie kółka?","ok":["kalkulator_okrazenia"],"poprz":"sezon_przygotowania","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Po ile sekund mam biec okrążenie na pięć kilometrów?","ok":["kalkulator_okrazenia"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"Mam w planie sześć razy 800 metrów po 4:20 z dwuminutową przerwą. Ile potrwa cały trening?","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Policz proszę czas odcinków i przerw dla 10 x 400 m po 95 sekund, przerwa 60 sekund.","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"5 razy tysiączek po 4:05 na 2 minutach truchtu, ile mi to zejdzie?","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"8x200 w 42 sekundy, przerwy po półtorej minuty, zdążę w pół godziny?","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"cztery razy dwa kilometry po pięć zero zero przerwa trzy minuty ile to wszystko razem trwa","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"dwanaście razy trzy sta metrów po siedemdziesiąt sekund przerwa minuta oblicz czas","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"3x3 km po 4:45, przerwa 3 min, plus 2 km rozgrzewki po 6:00, ile razem?","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"Lata zostawmy. 7 x 600 m po 4:00/km z przerwą 90 sekund, ile mi zajmie?","ok":["kalkulator_interwaly_plan"],"poprz":"lata_porownanie","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"ok wracamy do roboty, 6 razy 1200 po 4:30 przerwa 2:30, jaki czas całości?","ok":["kalkulator_interwaly_plan"],"poprz":"(katalog)","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Ile potrwa trening 8 razy 400 metrów?","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"Jak wyszły mi wczorajsze interwały, czy powtórzenia były równe?","ok":["kalkulator_interwaly_wykonanie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Czy na ostatnim treningu z odcinkami trzymałam tempo do końca?","ok":["kalkulator_interwaly_wykonanie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"jak poszły te czterysetki we wtorek, rozjechałem się?","ok":["kalkulator_interwaly_wykonanie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"na tysiącach w czwartek zdechłem na końcu czy trzymałem?","ok":["kalkulator_interwaly_wykonanie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"po każ mi czasy poszczególnych odcinków z ostatnich inter wałów","ok":["kalkulator_interwaly_wykonanie"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"pokaz tempo kazdego powtorzenia z ostatnich interwalow","ok":["kalkulator_interwaly_wykonanie"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"jaki mialem rozrzut na wczorajszych osiemsetkach?","ok":["kalkulator_interwaly_wykonanie"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"Dobrze, a jak wypadły moje ostatnie odcinki na bieżni?","ok":["kalkulator_interwaly_wykonanie"],"poprz":"kalkulator_przewyzszenia","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a jak mi wyszły naprawdę?","ok":["kalkulator_interwaly_wykonanie"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a tydzień wcześniej?","ok":["kalkulator_interwaly_wykonanie"],"poprz":"kalkulator_interwaly_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Przebiegłem dziesięć kilometrów w 49:30. Na jaki czas mogę liczyć w półmaratonie?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Na ile stać mnie dzisiaj w maratonie, sądząc po moich treningach?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"piątka w 19:58, ile z tego może być na dychę?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"co bym teraz pobiegł na połówce z tego co jest w dzienniku?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"jak mam pięć kilometrów w dwadzieścia sześć minut to ile pobiegne dziesięć","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"prze widź mi czas na maraton z połówki w jeden pięćdziesiąt","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"mam polmaraton 1:38:20, jaki maraton jest realny?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"ile dam rade pobiec na 5 km przy obecnej formie?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"Ile pobiegnę na zawodach w niedzielę?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"to ile dam w maratonie?","ok":["kalkulator_prognoza"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a co na połówce?","ok":["kalkulator_prognoza"],"poprz":"kalkulator_rekordy","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"to na ile mnie stać?","ok":["kalkulator_prognoza"],"poprz":"kalkulator_obciazenie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile procent planu udało mi się wykonać w ostatnich czterech tygodniach?","ok":["kalkulator_plan_wykonanie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Jak wygląda realizacja mojego planu za październik, osobno treningi i osobno kilometry?","ok":["kalkulator_plan_wykonanie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"ile z rozpiski zrobiłem w tym tygodniu?","ok":["kalkulator_plan_wykonanie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"dowiozłem plan w zeszłym miechu czy znowu połowa?","ok":["kalkulator_plan_wykonanie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"jaki procent planu zro biłem od początku miesiąca","ok":["kalkulator_plan_wykonanie"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"ile jednostek z planu wykonałam przez ostatnie dwa tygodnie","ok":["kalkulator_plan_wykonanie"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"plan a wykonanie, ostatnie 30 dni","ok":["kalkulator_plan_wykonanie"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"Jasne. A jak mi idzie trzymanie się planu w tym miesiącu?","ok":["kalkulator_plan_wykonanie"],"poprz":"kalkulator_porownaj","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"żarty na bok, ile procent planu mam za ostatnie 14 dni","ok":["kalkulator_plan_wykonanie"],"poprz":"(katalog)","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a ile było w planie?","ok":["kalkulator_plan_wykonanie"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a za wrzesień?","ok":["kalkulator_plan_wykonanie","rozmowa_popraw"],"poprz":"kalkulator_plan_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile kilometrów przebiegłem w ostatnim tygodniu?","ok":["kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Jaki był mój najdłuższy bieg w ciągu ostatnich dziesięciu dni?","ok":["kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"ile nabiegałem od poniedziałku?","ok":["kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"ile wyszło kilosów przez ostatnie 7 dni i czy więcej niż tydzień temu?","ok":["kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"ile godzin biegałem w tym tygodniu bez po stojów","ok":["kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"policz ile kilometrów mam z ostatnich pię ciu dni","ok":["kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"ile przebieglam w tym tygodniu i w jakim srednim tempie?","ok":["kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"Dziękuję. A ile w ogóle przebiegłem przez ostatnie dwa tygodnie?","ok":["kalkulator_statystyki"],"poprz":"kalkulator_miedzyczasy","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"ile kilometrów mam w nogach z tego tygodnia?","ok":["kalkulator_statystyki"],"poprz":"rozmowa_dlaczego","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a w poprzednim tygodniu?","ok":["kalkulator_statystyki","rozmowa_popraw"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"ile to kilometrów?","ok":["kalkulator_statystyki"],"poprz":"kalkulator_obciazenie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Jakie są moje rekordy życiowe na wszystkich dystansach?","ok":["kalkulator_rekordy"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Proszę mi przypomnieć mój najlepszy czas na dziesięć kilometrów.","ok":["kalkulator_rekordy"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"jaką mam życiówkę na piątkę?","ok":["kalkulator_rekordy"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"wypisz moje peby, chcę się pochwalić na klasówce z wuefu","ok":["kalkulator_rekordy"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"jaki mam rekord w pół maratonie i kiedy to było","ok":["kalkulator_rekordy"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"moja najlepsza dziesiątka w życiu jaki czas miałam po dyktuj","ok":["kalkulator_rekordy"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"moje zyciowki prosze","ok":["kalkulator_rekordy"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"A tak z ciekawości, jaki jest mój najszybszy maraton?","ok":["kalkulator_rekordy"],"poprz":"kalkulator_statystyki","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a moja życiówka?","ok":["kalkulator_rekordy"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a na piętnastkę?","ok":["kalkulator_rekordy"],"poprz":"kalkulator_rekordy","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy ja ostatnio nie trenuję za dużo?","ok":["kalkulator_obciazenie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Jaka jest moja forma i świeżość na dzisiaj?","ok":["kalkulator_obciazenie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"jestem zajechany treningowo czy jeszcze jest luz?","ok":["kalkulator_obciazenie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"nie przeginam z tym bieganiem przez ostatnie dni?","ok":["kalkulator_obciazenie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"sprawdź moje obciąrzenie treningowe za siedem dni","ok":["kalkulator_obciazenie"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"czy obciazenie z tego tygodnia jest duzo wieksze niz zwykle?","ok":["kalkulator_obciazenie"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"pokaz zmeczenie, forme i monotonie","ok":["kalkulator_obciazenie"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"A powiedz, czy ja jestem teraz bardziej zmęczony treningiem niż miesiąc temu?","ok":["kalkulator_obciazenie"],"poprz":"kalkulator_przelicz","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"nie za dużo tego?","ok":["kalkulator_obciazenie"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"to jaką mam świeżość?","ok":["kalkulator_obciazenie"],"poprz":"kalkulator_interwaly_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Jakie miałem wczoraj tempo bez liczenia przystanków?","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Ile czasu stałam podczas niedzielnego biegu?","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"ile wczoraj przestałem na światłach i jakie było tempo jak leciałem?","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"zegarek liczył mi sikanie w krzakach, jakie było prawdziwe tempo w ruchu we wtorek?","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"jakie tępo w ruchu miałem na sobotnim biegu","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"trening dziesięć tysięcy metrów całość trzy tysiące sześćset sekund w ruchu trzy tysiące trzysta jakie postoje","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"8000 m, czas calkowity 2900 s, w ruchu 2640 s, ile postojow i jakie tempo w ruchu?","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"Dobrze, wróćmy na ziemię: jakie tempo miał mój dzisiejszy poranny bieg?","ok":["kalkulator_tempo_treningu"],"poprz":"sezon_przeglad","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a wczoraj, bez postojów?","ok":["kalkulator_tempo_treningu"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Jakie było tempo w ruchu na tamtym biegu z kolegami?","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"niepelne","niepelne":true}
+{"t":"Co jest szybsze: pięć kilometrów w 24:50 czy dziesięć w 51:00?","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Który wynik lepszy tempem, 3 km w 13:15 czy 5 km w 22:30, i o ile?","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"siostra ma 7 km w 38:20, ja 6 km w 32:50, kto szybciej?","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"4:42 a 4:47 na kaemie, duża to różnica?","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"kto biegł szybciej ja osiem kilometrów w czterdzieści pięć czy mąż dziesięć w pięćdziesiąt osiem","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"co szybsze 12 km/h czy 4:55/km","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"polowka 1:47:10 vs maraton 3:48:00, ktory bieg szybszym tempem?","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"mam zakład z bratem: 2 km w 8:40 czy 1 km w 4:15, co było szybsze?","ok":["kalkulator_porownaj"],"poprz":"lata_regularnosc","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Jeszcze jedno, z innej strony. Tempo 6:10/km i 9,8 km/h, które jest szybsze?","ok":["kalkulator_porownaj"],"poprz":"sezon_gdyby","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"a 4:58 to szybciej?","ok":["kalkulator_porownaj"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy moje dziesięć kilometrów było szybsze niż kolegi 52:10?","ok":["kalkulator_porownaj"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"Trasa ma dwanaście kilometrów i 340 metrów podejść. Jakiemu biegowi po płaskim to odpowiada?","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"Jakie jest średnie nachylenie, jeśli na trzech kilometrach wchodzę 210 metrów w górę?","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"górska dycha z 600 m w pionie, ile to by było na płaskim?","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"22 km i tysiąc w górę w 2:50, jakie tempo jakby było płasko?","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"bieg górski piętnaście kilometrów prze wyższenia osiemset metrów ile to metrów na kilometr","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"pięć kilometrów pod górę czterysta metrów w czterdzieści minut jaka prędkość wznoszenia","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"18 km, 520 m podejsc, 1:55:00, podaj tempo rownowazne","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"A teraz górki: 7 km i 280 metrów przewyższenia, jaki to dystans równoważny?","ok":["kalkulator_przewyzszenia"],"poprz":"rozmowa_popraw","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"jadę w Beskidy, tam jest 30 km i 1400 w górę, na płaskie to ile?","ok":["kalkulator_przewyzszenia"],"poprz":"kalkulator_rekordy","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"Ile po płaskim znaczy trasa z 450 metrami podejść?","ok":["kalkulator_przewyzszenia"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"a było 200 m podejść","ok":["kalkulator_przewyzszenia"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Miałem w planie dwanaście kilometrów, przebiegłem dziewięć. Czy trening jest zaliczony?","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Czy moja ostatnia jednostka została wykonana zgodnie z planem?","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"miało być 8 km, wyszło 10,5, przestrzeliłem?","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"wczorajszy trening dowieziony czy urwany?","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"w planie było godzina a biegałem czterdzieści minut ile procent zro biłem","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"czy wtorkowy trening zrobiłem tak jak był za planowany","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"plan 6x800, zrobilem 4x800, jak to oceniasz?","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"A dzisiejszy trening, zrobiłem ile trzeba według planu?","ok":["kalkulator_ocena_wykonania"],"poprz":"lata_postep","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"zaplanowane 15 km, zrobione 14,2, to się liczy jako wykonane?","ok":["kalkulator_ocena_wykonania"],"poprz":"kalkulator_przelicz","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"zrobiłem to w całości?","ok":["kalkulator_ocena_wykonania"],"poprz":"kalkulator_wyjasnij_jednostke","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a sam wczorajszy trening?","ok":["kalkulator_ocena_wykonania"],"poprz":"kalkulator_plan_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Przebiegłam siedem kilometrów, czy to wystarczy na zaliczenie treningu z planu?","ok":["kalkulator_ocena_wykonania"],"poprz":null,"kat":"historia","styl":"niepelne","niepelne":true}
+{"t":"Jaki jest cel czwartkowego treningu z mojego planu?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Po co mi w planie ten bieg z przyspieszeniami w piątek?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"po kiego mam jutro te podbiegi?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"co mi da to nudne wybieganie w niedzielę?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"po co w środe mam bieg pro gresywny w planie","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"dlaczego akurat interwaly sa we wtorek?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"jaka role w tygodniu ma ten sobotni trening","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"A po co mam pojutrze ten bieg tempowy?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":"kalkulator_porownaj","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"po co on był?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":"kalkulator_ocena_wykonania","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a po co te odcinki?","ok":["kalkulator_wyjasnij_jednostke","rozmowa_dlaczego"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Zegarek pokazał 10 km, 50 minut i tempo 5:20. Czy to się zgadza?","ok":["kalkulator_sprawdz_spojnosc"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"W komunikacie stoi: 21,1 km, 1:59:00, średnio 5:25/km. Nie ma tam błędu?","ok":["kalkulator_sprawdz_spojnosc"],"poprz":null,"kat":"parametry","styl":"zwykly","niepelne":false}
+{"t":"apka gada 5 km w 25:00 po 4:45, ściemnia?","ok":["kalkulator_sprawdz_spojnosc"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"gościu wrzucił 12 km w 48 minut niby po 4:30, coś mi nie gra","ok":["kalkulator_sprawdz_spojnosc"],"poprz":null,"kat":"parametry","styl":"potoczny","niepelne":false}
+{"t":"osiem kilometrów czterdzieści cztery minuty tempo pięć trzydzieści czy to się z gadza","ok":["kalkulator_sprawdz_spojnosc"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"bieżnia pokazała sześć kilometrów w pół godziny i tępo pięć dwadzieścia to możliwe","ok":["kalkulator_sprawdz_spojnosc"],"poprz":null,"kat":"parametry","styl":"dyktowanie","niepelne":false}
+{"t":"7 km, 36:24, 5:12/km - sprawdz czy liczby pasuja do siebie","ok":["kalkulator_sprawdz_spojnosc"],"poprz":null,"kat":"parametry","styl":"bezogonkow","niepelne":false}
+{"t":"Mam tu wydruk z zawodów: 3 km, 14:30, 4:50/km. Trzyma się to kupy?","ok":["kalkulator_sprawdz_spojnosc"],"poprz":"sezon_odchylenia","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"a zegarek mówi 5:02","ok":["kalkulator_sprawdz_spojnosc"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"rzuć okiem: maraton 3:40:00 i średnie 5:13, zgadza się to ze sobą?","ok":["kalkulator_sprawdz_spojnosc"],"poprz":"rozmowa_dlaczego","kat":"parametry","styl":"zmiana_tematu","niepelne":false}
+{"t":"a dla 5 km?","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a po 5:50?","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"w 45 minut?","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_dystans","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"przerwa jednak 90 sekund","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"co 5 km","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_miedzyczasy","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a na 3000?","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_okrazenia","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a na maraton?","ok":["kalkulator_dopowiedz","kalkulator_prognoza"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"kilometrów","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_przelicz","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a 14 km/h?","ok":["kalkulator_dopowiedz","kalkulator_przelicz"],"poprz":"kalkulator_przelicz","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a przy 10 powtórzeniach?","ok":["kalkulator_dopowiedz","kalkulator_interwaly_plan"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"w godzinę dwadzieścia","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_przewyzszenia","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czterdzieści sekund, tyle miała trwać przerwa, o którą pan pytał.","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"no minuty, nie godziny przecież","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"jeszcze dodaj dwa kilometry roz grzewki po szóstce","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"a to samo ale dla tempa 4:55","ok":["kalkulator_dopowiedz"],"poprz":"kalkulator_miedzyczasy","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"A jakie to będzie tempo na jeden kilometr, proszę pana?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_czas","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"Jakim tempem na kilometr musiałbym biec, żeby uzyskać taki wynik?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"to po ile bym musiał lecieć kilosa?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"no fajnie, ale ile to na kaema?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_okrazenia","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"a ile te od cinki wychodzą na kilometr","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_interwaly_wykonanie","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"to na kilo metr ile sekund wychodzi każdemu","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_porownaj","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"a srednio na km ile to jest?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_miedzyczasy","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"ile to bylo na kilometr?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_rekordy","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"a na kilometr?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_okrazenia","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"ile na kilometr?","ok":["rozmowa_na_kilometr"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"po ile na kilometr?","ok":["rozmowa_na_kilometr"],"poprz":"rozmowa_porownaj_start","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"tempo na kilometr?","ok":["rozmowa_na_kilometr"],"poprz":"rozmowa_co_gdyby","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile okrążeń stadionu musiałabym zrobić na taki dystans?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"A gdybym to biegł na bieżni czterystumetrowej, to jaki czas jednego okrążenia?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_czas","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"to ile to kółek na tartanie?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"po ile kółko, jakbym chciał to nabiegać na stadionie?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"a na sta dionie ile to będzie okrążeń","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_dystans","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"a ile sekund na jedno kułko","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_miedzyczasy","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"ile to okrazen na stadionie?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_dystans","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"a jak to wyglada na biezni, czas okrazenia?","ok":["rozmowa_na_stadionie"],"poprz":"rozmowa_na_kilometr","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"a na stadionie?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"ile to okrążeń?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"po ile okrążenie?","ok":["rozmowa_na_stadionie"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"kółko w ile?","ok":["rozmowa_na_stadionie"],"poprz":"rozmowa_co_gdyby","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"A co by było, gdybym biegł dziesięć sekund na kilometr wolniej?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"Jaki byłby wynik, gdybym poprawiła się o trzy procent?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"a jakbym przycisnął o 5 sekund na kilosie?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_czas","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"a jak zdechnę i będę biegł 20 sekund wolniej na kilometr?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_miedzyczasy","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"a gdybym biegł pięt naście sekund szybciej na kilometr","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"co jeśli każdy odcinek pobiegne dwie sekundy wolniej","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"a gdyby kazde kolko bylo o 3 sekundy szybsze?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_okrazenia","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"co by bylo gdybym pobiegl 2% wolniej","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"a 10 sekund szybciej?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a gdyby 5% wolniej?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_dystans","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a trochę szybciej?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":true}
+{"t":"a gdyby ciut wolniej?","ok":["rozmowa_co_gdyby"],"poprz":"kalkulator_miedzyczasy","kat":"korekta","styl":"dopowiedzenie","niepelne":true}
+{"t":"Przepraszam, pomyliłem się, to było 47:40, a nie 46:40.","ok":["rozmowa_popraw"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"Chodziło mi o cały sierpień, nie o ostatni tydzień.","ok":["rozmowa_popraw"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"wróć, dycha była w 51, nie 41, aż taki szybki nie jestem","ok":["rozmowa_popraw"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"nie no, sezon miałem na myśli, nie rok","ok":["rozmowa_popraw"],"poprz":"okres_podsumowanie","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"nie nie nie sześćdziesiąt minut tylko szesna ście","ok":["rozmowa_popraw"],"poprz":"kalkulator_dystans","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"pomyłka miało być siedem kilometrów nie siedem naście","ok":["rozmowa_popraw"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"zle powiedzialem, 6 powtorzen a nie 8","ok":["rozmowa_popraw"],"poprz":"kalkulator_interwaly_plan","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"mialem na mysli listopad, a nie pazdziernik","ok":["rozmowa_popraw"],"poprz":"kalkulator_plan_wykonanie","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"nie, 12 km","ok":["rozmowa_popraw"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"miało być 540 metrów","ok":["rozmowa_popraw"],"poprz":"kalkulator_przewyzszenia","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"nie ten tydzień, poprzedni","ok":["rozmowa_popraw"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"nie 5, tylko 6","ok":["rozmowa_popraw"],"poprz":"kalkulator_porownaj","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"chodziło mi o wiosnę","ok":["rozmowa_popraw"],"poprz":"sezon_przeglad","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Chciałbym zejść poniżej pięćdziesięciu minut. Ile mi do tego brakuje?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"O ile szybciej na kilometr musiałabym biec, żeby złamać dwie godziny?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"zwykly","niepelne":false}
+{"t":"ile muszę urwać żeby pęknąć 20 minut na piątce?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_rekordy","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"celuję w 45:00, dużo mi brakuje na kilosie?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"potoczny","niepelne":false}
+{"t":"a ile mi bra kuje do trzech czterdziestu pięciu w maratonie","ok":["rozmowa_do_celu"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"cel mam dwadzieścia pięć minut o ile sekund musze przyspieszyć","ok":["rozmowa_do_celu"],"poprz":"kalkulator_czas","kat":"korekta","styl":"dyktowanie","niepelne":false}
+{"t":"ile brakuje mi do 1:40?","ok":["rozmowa_do_celu"],"poprz":"rozmowa_porownaj_start","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"chce 5 km w 22:00, ile sekund na okrazeniu musze urwac?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_okrazenia","kat":"korekta","styl":"bezogonkow","niepelne":false}
+{"t":"ile brakuje do 40:00?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"ile mi brakuje?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dopowiedzenie","niepelne":true}
+{"t":"co muszę poprawić?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":true}
+{"t":"a do 3:30 ile brakuje?","ok":["rozmowa_do_celu"],"poprz":"kalkulator_rekordy","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"O ile różni się mój wynik z ostatnich zawodów na 10 km od poprzedniego startu na tym dystansie?","ok":["rozmowa_porownaj_start","sezon_starty"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Ile sekund urwałem w porównaniu z poprzednim startem na pięć kilometrów?","ok":["rozmowa_porownaj_start"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"ile szybciej poleciałem ostatnią połówkę niż tę przedtem?","ok":["rozmowa_porownaj_start"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"a w poprzednim starcie na tym dystansie ile miałem, lepiej czy gorzej?","ok":["rozmowa_porownaj_start"],"poprz":"kalkulator_tempo","kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"jaka jest różnica między moim ostatnim a przed ostatnim startem na dziesięć kilometrów","ok":["rozmowa_porownaj_start"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"po równaj to z moim ostatnim startem na dychę","ok":["rozmowa_porownaj_start"],"poprz":"kalkulator_tempo","kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"roznica czasu miedzy dwoma ostatnimi polmaratonami?","ok":["rozmowa_porownaj_start"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"a wobec poprzednich zawodow na 5 km jak to wypada?","ok":["rozmowa_porownaj_start"],"poprz":"kalkulator_tempo","kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"O ile lepsza była moja ostatnia piątka na zawodach od poprzedniej?","ok":["rozmowa_porownaj_start"],"poprz":"kalkulator_przewyzszenia","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a wobec poprzedniego startu?","ok":["rozmowa_porownaj_start"],"poprz":"kalkulator_tempo","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"lepiej niż ostatnio na zawodach?","ok":["rozmowa_porownaj_start"],"poprz":"kalkulator_prognoza","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy pobiegłem lepiej niż w poprzednim starcie?","ok":["rozmowa_porownaj_start","sezon_starty"],"poprz":null,"kat":"historia","styl":"niepelne","niepelne":true}
+{"t":"Ile z planu, który ułożył mi trener, udało mi się zrealizować?","ok":["rozmowa_plan_trenera"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Jak wyglądało wykonanie planu trenera we wrześniu?","ok":["rozmowa_plan_trenera"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"trener pyta ile zrobiłem z jego rozpiski, co mu powiedzieć?","ok":["rozmowa_plan_trenera"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"ile treningów od trenerki olałem w tym miesiącu?","ok":["rozmowa_plan_trenera"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"ile procent planu od trenera wykonałem przez ostatnie cztery ty godnie","ok":["rozmowa_plan_trenera"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"czy zrobiłam wszystko co mi trener roz pisał na ten tydzień","ok":["rozmowa_plan_trenera"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"realizacja planu trenera za ostatnie 6 tygodni","ok":["rozmowa_plan_trenera"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"A jak mi idzie plan od mojego trenera?","ok":["rozmowa_plan_trenera"],"poprz":"lata_wolniej","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a sam plan trenera?","ok":["rozmowa_plan_trenera"],"poprz":"kalkulator_plan_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a w lipcu?","ok":["rozmowa_plan_trenera","rozmowa_popraw"],"poprz":"rozmowa_plan_trenera","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Dlaczego dzisiaj mam biec spokojnie, skoro czuję się świetnie?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Czemu w planie na jutro jest odpoczynek zamiast biegania?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"czemu dziś tylko 6 km luźno, nudzi mi się","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"po co mi te wolne kilometry w środę, przecież chcę być szybszy?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"dla czego dzisiaj mam długi bieg a nie inter wały","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"dlaczego dzis tak krotko?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"po co ten trening w poniedzialek zaraz po dlugim biegu?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"A właściwie dlaczego na dziś mam wpisane tylko truchtanie?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":"kalkulator_dystans","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"czemu jutro mam mocny akcent, wytłumacz","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":"lata_porownanie","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"to czemu dziś interwały?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":"kalkulator_obciazenie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a jutro czemu wolno?","ok":["rozmowa_dlaczego","kalkulator_wyjasnij_jednostke"],"poprz":"rozmowa_dlaczego","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Jak ogólnie wygląda mój obecny sezon biegowy?","ok":["sezon_przeglad"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"Proszę mi przedstawić sezon w liczbach: kilometry, przerwy i czy idzie w górę.","ok":["sezon_przeglad"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"jak mi leci ten sezon tak z grubsza?","ok":["sezon_przeglad"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"rzuć mi obraz sezonu, regularność, trend, wszystko w pigułce","ok":["sezon_przeglad"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"jak wygląda mój sezon czy biegam regularnie i czy rośnie kilo metraż","ok":["sezon_przeglad"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"opowiedz mi o moim se zonie biegowym","ok":["sezon_przeglad"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"przeglad sezonu prosze","ok":["sezon_przeglad"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"Dobra, liczby pasują. A jak w ogóle przebiega mój sezon?","ok":["sezon_przeglad"],"poprz":"kalkulator_sprawdz_spojnosc","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"no to powiedz jak wygląda mój sezon do tej pory","ok":["sezon_przeglad"],"poprz":"(katalog)","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"a sam sezon ogólnie?","ok":["sezon_przeglad"],"poprz":"lata_porownanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Jak przygotowywałem się do ostatniego maratonu w porównaniu z poprzednim?","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"Jak wyglądało dwanaście tygodni przed moim wrześniowym półmaratonem?","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"ile trzaskałem kilosów przed ostatnim startem i czy więcej niż przed wcześniejszym?","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"przed wiosenną dychą trenowałem lepiej niż przed jesienną?","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"pokaż moje przy gotowania do ostatnich zawodów","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"jak trenowałam przez trzy miesiące przed mara tonem","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"porownaj przygotowania do dwoch ostatnich startow","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"co robilem w ostatnich 12 tygodniach przed zawodami w pazdzierniku?","ok":["sezon_przygotowania"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"A jak wyglądały moje przygotowania przed ostatnim startem?","ok":["sezon_przygotowania"],"poprz":"kalkulator_przelicz","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"a przygotowania do nich?","ok":["sezon_przygotowania"],"poprz":"sezon_starty","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"jak się przygotowywałem?","ok":["sezon_przygotowania"],"poprz":"lata_rekord","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy poprawiłem się na dziesięć kilometrów między wiosennym a jesiennym startem, biorąc pod uwagę pogodę i trasę?","ok":["sezon_starty"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"Czy moje dwa ostatnie półmaratony odbyły się w porównywalnych warunkach?","ok":["sezon_starty"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"dwie ostatnie piątki, jedna w upale druga w chłodzie, da się je w ogóle zestawić?","ok":["sezon_starty"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"urwałem minutę na dyszce, ale trasa chyba była łatwiejsza, no nie?","ok":["sezon_starty"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"porównaj mój maraton z wiosny i z jesieni czas i wa runki","ok":["sezon_starty"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"czy po prawiłam się na pięć kilometrów względem startu w czerwcu czy to inna trasa","ok":["sezon_starty"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"zestaw oba moje starty na 15 km, wynik, podejscia, temperatura","ok":["sezon_starty"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"czy poprawilem sie w polmaratonie od zeszlego startu?","ok":["sezon_starty","rozmowa_porownaj_start"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"Jeszcze o zawodach: czy oba moje biegi na 10 km były na podobnej trasie?","ok":["sezon_starty"],"poprz":"kalkulator_interwaly_plan","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"czy te dwa ostatnie maratony są do porównania, bo jeden był w górkach?","ok":["sezon_starty"],"poprz":"kalkulator_statystyki","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"a warunki były podobne?","ok":["sezon_starty"],"poprz":"rozmowa_porownaj_start","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Dlaczego tak często wypadają mi treningi z planu?","ok":["sezon_odchylenia"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"Jakie były przyczyny opuszczonych jednostek w ostatnich dwóch miesiącach?","ok":["sezon_odchylenia"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"czemu ciągle coś mi się sypie w planie?","ok":["sezon_odchylenia"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"które treningi wyleciały i przez co, bo już się gubię","ok":["sezon_odchylenia"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"z jakiego po wodu nie zrobiłem treningów w październiku","ok":["sezon_odchylenia"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"jakie odchylenia od planu mialem ostatnio i skad sie wziely","ok":["sezon_odchylenia"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"czy opuszczone treningi maja jakas przyczyne w danych?","ok":["sezon_odchylenia"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"Zastanawia mnie co innego, czemu wypadają mi czwartkowe treningi?","ok":["sezon_odchylenia"],"poprz":"kalkulator_rekordy","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"a czemu nie całość?","ok":["sezon_odchylenia"],"poprz":"kalkulator_plan_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"skąd te braki?","ok":["sezon_odchylenia"],"poprz":"rozmowa_plan_trenera","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"co wypadło i dlaczego?","ok":["sezon_odchylenia"],"poprz":"kalkulator_plan_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Co się zmieniło w moim bieganiu w ostatnim miesiącu wobec poprzedniego?","ok":["sezon_zmiana"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"Czym różni się mój obecny trening od tego z wiosny?","ok":["sezon_zmiana"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"co robię teraz inaczej niż w wakacje?","ok":["sezon_zmiana"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"ostatnie 4 tygodnie kontra wcześniejsze 4, co się ruszyło?","ok":["sezon_zmiana"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"co się z mieniło w moich treningach między wrześniem a listopadem","ok":["sezon_zmiana"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"porownaj ostatnie 6 tygodni z poprzednimi 6, dlugie biegi i tetno","ok":["sezon_zmiana"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"co sie zmienilo od kiedy wrocila szkola, wrzesien do sierpnia?","ok":["sezon_zmiana"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"A co się u mnie zmieniło w treningu przez ostatnie cztery tygodnie?","ok":["sezon_zmiana"],"poprz":"kalkulator_sprawdz_spojnosc","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"a teraz wobec wiosny?","ok":["sezon_zmiana"],"poprz":"sezon_przeglad","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"co się zmieniło ostatnio?","ok":["sezon_zmiana"],"poprz":"kalkulator_obciazenie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile kilometrów miałbym w tym roku, gdybym nie opuścił żadnego treningu z planu?","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"Co by było, gdybym biegała cztery razy w tygodniu zamiast trzech?","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"a jakbym nie olewał niedziel, ile bym miał kilosów?","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"gdybym każdy bieg skrócił o 20 procent, ile by ubyło w miesiącu?","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"co gdybym biegał pięć razy w ty godniu ile by było kilometrów","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"ile bym przebiegl gdybym zrobil caly plan w ostatnich 3 miesiacach","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"co gdybym biegal tylko 2 razy w tygodniu przez zime?","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"Tak sobie myślę, ile by mi wyszło kilometrów, gdybym dołożył jeden bieg w tygodniu?","ok":["sezon_gdyby"],"poprz":"kalkulator_czas","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"a gdybym niczego nie opuścił?","ok":["sezon_gdyby"],"poprz":"kalkulator_plan_wykonanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a gdybym biegał częściej?","ok":["sezon_gdyby"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a przy czterech biegach tygodniowo?","ok":["sezon_gdyby"],"poprz":"okres_podsumowanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Ile miałabym kilometrów, gdybym biegała rzadziej?","ok":["sezon_gdyby"],"poprz":null,"kat":"sezon","styl":"niepelne","niepelne":true}
+{"t":"Czego brakuje w moich danych treningowych?","ok":["sezon_dane"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"Które moje zapisy są niewiarygodne i nie są brane do obliczeń?","ok":["sezon_dane"],"poprz":null,"kat":"sezon","styl":"zwykly","niepelne":false}
+{"t":"masz jakieś dziury w moim dzienniku?","ok":["sezon_dane"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"są u mnie jakieś lewe treningi, typu gps oszalał?","ok":["sezon_dane"],"poprz":null,"kat":"sezon","styl":"potoczny","niepelne":false}
+{"t":"ile treningów wpisałem ręcz nie a ile z zegarka","ok":["sezon_dane"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"czy we wszystkich biegach mam za pisane tętno","ok":["sezon_dane"],"poprz":null,"kat":"sezon","styl":"dyktowanie","niepelne":false}
+{"t":"czy moje dane sa kompletne?","ok":["sezon_dane"],"poprz":null,"kat":"sezon","styl":"bezogonkow","niepelne":false}
+{"t":"A czy w ogóle moje dane są wiarygodne?","ok":["sezon_dane"],"poprz":"kalkulator_prognoza","kat":"sezon","styl":"zmiana_tematu","niepelne":false}
+{"t":"a na ile to pewne?","ok":["sezon_dane"],"poprz":"lata_wolniej","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"czegoś tu brakuje w danych?","ok":["sezon_dane"],"poprz":"okres_podsumowanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"są jakieś zapisy wykluczone?","ok":["sezon_dane"],"poprz":"kalkulator_rekordy","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Proszę podsumować mój miniony rok biegowy.","ok":["okres_podsumowanie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Ile kilometrów przebiegłam w całym 2024 roku?","ok":["okres_podsumowanie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"zrób mi podsumowanko roku na insta","ok":["okres_podsumowanie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"ile wyszło w sezonie od listopada?","ok":["okres_podsumowanie"],"poprz":null,"kat":"historia","styl":"potoczny","niepelne":false}
+{"t":"pod sumuj mi rok dwa tysiące dwudziesty piąty","ok":["okres_podsumowanie"],"poprz":null,"kat":"historia","styl":"dyktowanie","niepelne":false}
+{"t":"podsumowanie roku 2023 prosze","ok":["okres_podsumowanie"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"podsumuj mi marzec","ok":["okres_podsumowanie","kalkulator_statystyki"],"poprz":null,"kat":"historia","styl":"bezogonkow","niepelne":false}
+{"t":"Koniec z odcinkami, ile przebiegłem łącznie w tym roku?","ok":["okres_podsumowanie"],"poprz":"kalkulator_interwaly_wykonanie","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"zamknijmy temat bieżni, zrób podsumowanie zeszłego sezonu","ok":["okres_podsumowanie"],"poprz":"kalkulator_okrazenia","kat":"historia","styl":"zmiana_tematu","niepelne":false}
+{"t":"a w zeszłym roku?","ok":["okres_podsumowanie","rozmowa_popraw"],"poprz":"okres_podsumowanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a cały rok?","ok":["okres_podsumowanie"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy po zamknięciu czerwca coś jeszcze dopisano albo poprawiono w tym miesiącu?","ok":["okres_podsumowanie"],"poprz":null,"kat":"historia","styl":"zwykly","niepelne":false}
+{"t":"Czy przebiegłem w tym roku więcej niż do tego dnia w roku ubiegłym?","ok":["lata_porownanie"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"Jak ten sezon wypada na tle poprzedniego?","ok":["lata_porownanie"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"ten rok kontra zeszły, gdzie jestem?","ok":["lata_porownanie"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"jestem do przodu z kilosami względem 2025?","ok":["lata_porownanie"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"porównaj mi ten rok z po przednim","ok":["lata_porownanie"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"ile startów miałam w tym sezonie a ile w ze szłym","ok":["lata_porownanie"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"rok do roku, dystans i liczba biegow","ok":["lata_porownanie"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"Dobrze. A jak wypadam w tym roku wobec zeszłego?","ok":["lata_porownanie"],"poprz":"kalkulator_tempo_treningu","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"porównaj mi bieżący sezon z tym sprzed roku","ok":["lata_porownanie"],"poprz":"kalkulator_ocena_wykonania","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"a względem poprzedniego?","ok":["lata_porownanie"],"poprz":"okres_podsumowanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a wobec zeszłego sezonu?","ok":["lata_porownanie"],"poprz":"sezon_przeglad","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy biegam teraz bardziej regularnie niż rok temu?","ok":["lata_regularnosc"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"Jak zmieniała się moja systematyczność z kwartału na kwartał?","ok":["lata_regularnosc"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"jestem bardziej ogarnięty z regularnością niż kiedyś?","ok":["lata_regularnosc"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"kiedyś biegałem w kratkę, poprawiło się to?","ok":["lata_regularnosc"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"czy mój e bieganie jest bardziej regularne niż w ubiegłym roku","ok":["lata_regularnosc"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"jak zmieniła się liczba biegów na tydzień w po równaniu z zeszłym sezonem","ok":["lata_regularnosc"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"czy mam mniej tygodni bez biegania niz rok temu?","ok":["lata_regularnosc"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"Ciekawi mnie też, czy stałem się systematyczniejszy niż w poprzednim roku?","ok":["lata_regularnosc"],"poprz":"kalkulator_tempo","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"czy moja regularność się poprawia czy siada?","ok":["lata_regularnosc"],"poprz":"kalkulator_prognoza","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"a regularność?","ok":["lata_regularnosc"],"poprz":"lata_porownanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"regularniej niż rok temu?","ok":["lata_regularnosc"],"poprz":"sezon_przeglad","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"W którym miesiącu straciłem najwięcej kilometrów?","ok":["lata_strata"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"Kiedy miałam najdłuższą przerwę w bieganiu w tym roku?","ok":["lata_strata"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"gdzie mi uciekły kilosy w tym sezonie?","ok":["lata_strata"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"kiedy najbardziej dałem ciała z bieganiem?","ok":["lata_strata"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"który miesiąc był naj słabszy i ile mi zabrakło","ok":["lata_strata"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"kiedy wypadło mi naj więcej dni bez biegania podaj daty","ok":["lata_strata"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"najslabszy miesiac wzgledem planu?","ok":["lata_strata"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"A gdzie w tym roku ubyło mi najwięcej kilometrów?","ok":["lata_strata"],"poprz":"kalkulator_przelicz","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"gdzie ubyło najwięcej?","ok":["lata_strata"],"poprz":"lata_porownanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"kiedy była ta przerwa?","ok":["lata_strata"],"poprz":"lata_regularnosc","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"który miesiąc najsłabszy?","ok":["lata_strata"],"poprz":"okres_podsumowanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Dlaczego ostatnio biegam wolniej, choć się staram tak samo?","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"Czy moje spokojne biegi rzeczywiście zrobiły się wolniejsze?","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"czemu się tak wlokę od paru tygodni?","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"luźne biegi mi siadły o jakieś 15 sekund, co jest grane?","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"czemu ostatnio jestem wolniej szy niż latem","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"skąd się wzięło że roz biegania mam coraz wolniejsze","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"dlaczego moje tempo na spokojnych biegach spadlo?","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"czy to przez temperature biegam teraz wolniej czy cos innego sie zmienilo","ok":["lata_wolniej"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"to czemu wolniej biegam?","ok":["lata_wolniej"],"poprz":"kalkulator_obciazenie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"a czemu ostatnio wolniej?","ok":["lata_wolniej"],"poprz":"lata_postep","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"czemu tak wolno ostatnio?","ok":["lata_wolniej"],"poprz":"kalkulator_statystyki","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy mój ostatni start to był rekord życiowy, czy po prostu szybka trasa?","ok":["lata_rekord"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"Czy niedzielny półmaraton był moim najlepszym wynikiem w tym roku?","ok":["lata_rekord"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"to była prawdziwa życiówka czy tylko z górki leciało?","ok":["lata_rekord"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"ostatnia dycha to pebe czy tylko rekord tej trasy?","ok":["lata_rekord"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"czy ten bieg w sobotę to był mój re kord życiowy","ok":["lata_rekord"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"czy wczorajsze 5 km to zyciowka?","ok":["lata_rekord"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"czy majowy maraton to rekord czy sprzyjaly warunki?","ok":["lata_rekord"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"A mój ostatni start, liczy się jako rekord?","ok":["lata_rekord"],"poprz":"kalkulator_plan_wykonanie","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"czyli to rekord?","ok":["lata_rekord"],"poprz":"rozmowa_porownaj_start","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"to życiówka czy trasa?","ok":["lata_rekord"],"poprz":"sezon_starty","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Czy w ogóle robię postępy w bieganiu?","ok":["lata_postep"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"Mam sześćdziesiąt osiem lat i biegam trzeci rok. Czy widać u mnie poprawę?","ok":["lata_postep"],"poprz":null,"kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"idzie to do przodu czy stoję w miejscu?","ok":["lata_postep"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"jest ze mnie jakiś progres czy lipa?","ok":["lata_postep"],"poprz":null,"kat":"lata","styl":"potoczny","niepelne":false}
+{"t":"czy robie jakieś po stępy przez ostatni rok","ok":["lata_postep"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"czy jestem lepszym biegaczem niż rok temu co mówią dane","ok":["lata_postep"],"poprz":null,"kat":"lata","styl":"dyktowanie","niepelne":false}
+{"t":"czy widac progres w moim bieganiu?","ok":["lata_postep"],"poprz":null,"kat":"lata","styl":"bezogonkow","niepelne":false}
+{"t":"A tak szczerze, czy ja się poprawiam z roku na rok?","ok":["lata_postep"],"poprz":"kalkulator_czas","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"no dobra, a widać u mnie w ogóle jakiś postęp?","ok":["lata_postep"],"poprz":"(katalog)","kat":"lata","styl":"zmiana_tematu","niepelne":false}
+{"t":"czyli jest postęp?","ok":["lata_postep"],"poprz":"lata_porownanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"Dzień dobry, panie Wiesławie, jak się pan dziś miewa?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"Jakie buty poleciłby pan na leśne ścieżki?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"Czy jutro rano będzie padać w Poznaniu?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"Co najlepiej zjeść na śniadanie przed długim biegiem?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"Ma pan jakieś imię po dziadku, czy tak pana ochrzcili w komputerze?","ok":["(katalog)"],"poprz":"(katalog)","kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"Bardzo dziękuję, wszystko już rozumiem.","ok":["(katalog)"],"poprz":"okres_podsumowanie","kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"Do widzenia, odezwę się po niedzieli.","ok":["(katalog)"],"poprz":"lata_strata","kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"siema wiesiek, co tam?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"potoczny","niepelne":false}
+{"t":"opowiedz suchara o biegaczach","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"potoczny","niepelne":false}
+{"t":"jaka muza dobra do biegania?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"potoczny","niepelne":false}
+{"t":"haha ale jestem kozak","ok":["(katalog)"],"poprz":"kalkulator_rekordy","kat":"poza","styl":"potoczny","niepelne":false}
+{"t":"weź nie strasz człowieka, żartuję","ok":["(katalog)"],"poprz":"kalkulator_obciazenie","kat":"poza","styl":"potoczny","niepelne":false}
+{"t":"cześć wie sław słyszysz mnie","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"dyktowanie","niepelne":false}
+{"t":"gdzie kupię dobre skar petki do biegania","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"dyktowanie","niepelne":false}
+{"t":"jaka jest jutro po goda we wrocławiu","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"dyktowanie","niepelne":false}
+{"t":"kto wygral wczoraj mecz?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"bezogonkow","niepelne":false}
+{"t":"ile kosztuje dobry zegarek z gps?","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"bezogonkow","niepelne":false}
+{"t":"jaki zel energetyczny jest najsmaczniejszy","ok":["(katalog)"],"poprz":null,"kat":"poza","styl":"bezogonkow","niepelne":false}
+{"t":"dzięki!","ok":["(katalog)"],"poprz":"kalkulator_tempo","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"oby tak było","ok":["(katalog)"],"poprz":"kalkulator_prognoza","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"no nieźle","ok":["(katalog)"],"poprz":"kalkulator_statystyki","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"ok, rozumiem","ok":["(katalog)"],"poprz":"rozmowa_dlaczego","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"miło słyszeć","ok":["(katalog)"],"poprz":"lata_postep","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"spoko","ok":["(katalog)"],"poprz":"kalkulator_ocena_wykonania","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"dziękuję, zapisałam","ok":["(katalog)"],"poprz":"kalkulator_miedzyczasy","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"A będzie dziś wieczorem mróz?","ok":["(katalog)"],"poprz":"kalkulator_przelicz","kat":"poza","styl":"zmiana_tematu","niepelne":false}
+{"t":"Wiesz może, co dać synowi biegaczowi pod choinkę?","ok":["(katalog)"],"poprz":"lata_porownanie","kat":"poza","styl":"zmiana_tematu","niepelne":false}
+{"t":"ty, a jaki film polecasz na wieczór?","ok":["(katalog)"],"poprz":"kalkulator_interwaly_wykonanie","kat":"poza","styl":"zmiana_tematu","niepelne":false}
+{"t":"Proszę mi powiedzieć, która jest godzina w Nowym Jorku.","ok":["(katalog)"],"poprz":"sezon_przeglad","kat":"poza","styl":"zmiana_tematu","niepelne":false}
+{"t":"a co myślisz o tym nowym trenerze z naszego klubu, ludzie gadają","ok":["(katalog)"],"poprz":"kalkulator_okrazenia","kat":"poza","styl":"zmiana_tematu","niepelne":false}
+{"t":"Czym najlepiej wyprać kurtkę biegową?","ok":["(katalog)"],"poprz":"sezon_starty","kat":"poza","styl":"zmiana_tematu","niepelne":false}
+{"t":"słyszałeś że sąsiadka sprzedaje psa?","ok":["(katalog)"],"poprz":"kalkulator_dystans","kat":"poza","styl":"zmiana_tematu","niepelne":false}
+{"t":"A jakie tempo miałem wczoraj na stadionie, biegłem szesnaście okrążeń?","ok":["kalkulator_tempo"],"poprz":"kalkulator_dystans","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"6 km w 33:10?","ok":["kalkulator_tempo"],"poprz":"okres_podsumowanie","kat":"korekta","styl":"dopowiedzenie","niepelne":false}
+{"t":"To w jakim czasie zrobię dychę, jak nie będę szarżował?","ok":["kalkulator_czas"],"poprz":"kalkulator_sprawdz_spojnosc","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"Przelicz mi dwanaście na tempo.","ok":["kalkulator_przelicz"],"poprz":"(katalog)","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"ile zejdzie mi na tysiącach z przerwą w truchcie?","ok":["kalkulator_interwaly_plan"],"poprz":"rozmowa_dlaczego","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"Chcę zrobić pięć mocnych odcinków po 4:10, policz cały czas","ok":["kalkulator_interwaly_plan"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"ile sekund na kółko, jak mam biec na stadionie 5:00?","ok":["kalkulator_okrazenia"],"poprz":"kalkulator_dystans","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"A ile bym pobiegł w maratonie, jak półmaraton zrobiłem całkiem nieźle?","ok":["kalkulator_prognoza"],"poprz":"kalkulator_przelicz","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"jak na treningu biegam po 5:30, to co z tego będzie na zawodach?","ok":["kalkulator_prognoza"],"poprz":null,"kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"w sobotę mam trasę z podejściem 700 metrów, ile to będzie po płaskim?","ok":["kalkulator_przewyzszenia"],"poprz":"sezon_dane","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"A czy to szybciej niż moja koleżanka, ona miała 28 minut?","ok":["kalkulator_porownaj"],"poprz":"kalkulator_tempo","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"czy 5:10 na kilometr zgadza się z tym, co mi wydrukowali na mecie?","ok":["kalkulator_sprawdz_spojnosc"],"poprz":"kalkulator_rekordy","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"rozpisz mi piątki na maraton, chcę lecieć równo","ok":["kalkulator_miedzyczasy"],"poprz":"kalkulator_okrazenia","kat":"parametry","styl":"niepelne","niepelne":true}
+{"t":"Stałem w sumie cztery minuty, jakie było tempo w ruchu?","ok":["kalkulator_tempo_treningu"],"poprz":null,"kat":"historia","styl":"niepelne","niepelne":true}
+{"t":"zrobiłam cztery powtórzenia zamiast tego co w planie, ile to procent?","ok":["kalkulator_ocena_wykonania"],"poprz":"kalkulator_sprawdz_spojnosc","kat":"historia","styl":"niepelne","niepelne":true}
+{"t":"a gdybym te biegi trochę skracał, ile by mi ubyło?","ok":["sezon_gdyby"],"poprz":"kalkulator_plan_wykonanie","kat":"sezon","styl":"niepelne","niepelne":true}
+{"t":"Porównaj mi te dwa okresy, przed urlopem i po.","ok":["sezon_zmiana"],"poprz":"kalkulator_statystyki","kat":"sezon","styl":"niepelne","niepelne":true}
+{"t":"o ile poprawiłem się od poprzednich zawodów?","ok":["rozmowa_porownaj_start"],"poprz":"kalkulator_rekordy","kat":"historia","styl":"niepelne","niepelne":true}
+{"t":"hahaha, chyba w snach","ok":["(katalog)"],"poprz":"rozmowa_co_gdyby","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"trudno, bywa","ok":["(katalog)"],"poprz":"lata_wolniej","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"super, lecę na stadion","ok":["(katalog)"],"poprz":"rozmowa_na_stadionie","kat":"poza","styl":"dopowiedzenie","niepelne":false}
+{"t":"ale z ciebie mózgowiec, szacun","ok":["(katalog)"],"poprz":"sezon_przygotowania","kat":"poza","styl":"potoczny","niepelne":false}
+{"t":"Dziękuję, przekażę trenerowi na jutrzejszym spotkaniu.","ok":["(katalog)"],"poprz":"rozmowa_plan_trenera","kat":"poza","styl":"zwykly","niepelne":false}
+{"t":"dobra dzię kuje panie wiesławie na dziś wy starczy","ok":["(katalog)"],"poprz":"kalkulator_czas","kat":"poza","styl":"dyktowanie","niepelne":false}
+{"t":"Rozumiem, że teraz jest gorzej, ale czy tak w dłuższym czasie jednak robię postępy?","ok":["lata_postep"],"poprz":"lata_wolniej","kat":"lata","styl":"zwykly","niepelne":false}
+{"t":"a jaka jest w takim razie moja życiówka na maratonie?","ok":["kalkulator_rekordy"],"poprz":"lata_rekord","kat":"historia","styl":"potoczny","niepelne":false}
