@@ -1,0 +1,38 @@
+(node:60554) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60561) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 4958084, system: 2498019 }, rss: 365456, errors: 0 }
+{"name":"23-59","n":510,"elapsed":1687,"counts":{"200":510},"ms200":[983,1536,1597,1607]}
+{"name":"00-00-retry","n":500,"elapsed":555,"counts":{"200":500},"ms200":[318,494,507,509]}
+{"name":"00-20","n":510,"elapsed":1090,"counts":{"200":510},"ms200":[563,1027,1068,1077]}
+{"name":"expired","n":500,"elapsed":203,"counts":{"401":500},"ms200":[null,null,null,null]}
+{"name":"00-40-replay","n":500,"elapsed":501,"counts":{"200":500},"ms200":[281,420,431,434]}
+{"name":"before","n":50,"elapsed":198,"counts":{"200":50},"ms200":[116,190,195,195]}
+✔ RC26 (18286.40654ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18291.472229
+(node:60634) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 4486534, system: 1546119 }, rss: 321912, errors: 0 }
+{"name":"after","n":50,"elapsed":212,"counts":{"200":50},"ms200":[116,203,210,210]}
+{"name":"annual","n":500,"elapsed":1873,"counts":{"200":500},"ms200":[1048,1770,1834,1847]}
+{"name":"january","n":500,"elapsed":1230,"counts":{"200":500},"ms200":[612,1160,1207,1218]}
+{"name":"week","n":10,"elapsed":1534,"counts":{"200":10},"ms200":[766,1533,1533,1533]}
+{"name":"january-coach","n":10,"elapsed":1507,"counts":{"200":10},"ms200":[727,1507,1507,1507]}
+errors 0 []
+✔ RC26 (11618.780467ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11622.834854

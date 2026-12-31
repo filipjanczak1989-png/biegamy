@@ -1,0 +1,99 @@
+(node:58012) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 6362149, system: 2660404 }, rss: 396136, errors: 0 }
+{"name":"setup","n":100,"elapsed":349,"counts":{"200":100},"ms200":[181,294,315,320]}
+{"name":"18h","n":510,"elapsed":1872,"counts":{"200":510},"ms200":[921,1387,1625,1818]}
+{"name":"retry","n":500,"elapsed":428,"counts":{"200":500},"ms200":[233,403,408,410]}
+{"name":"race","n":20,"elapsed":34,"counts":{"200":10,"409":10},"ms200":[19,32,32,32]}
+{"name":"allowed","n":10,"elapsed":23,"counts":{"200":10},"ms200":[14,23,23,23]}
+{"name":"inflight","n":350,"elapsed":113,"counts":{"401":350},"ms200":[null,null,null,null]}
+{"name":"revoked","n":10,"elapsed":2,"counts":{"401":10},"ms200":[null,null,null,null]}
+✔ RC25 (17380.409355ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17387.046005
+(node:60236) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 5315211, system: 1817081 }, rss: 326524, errors: 0 }
+{"name":"renewed","n":10,"elapsed":9,"counts":{"403":10},"ms200":[null,null,null,null]}
+{"name":"control","n":10,"elapsed":31,"counts":{"200":10},"ms200":[20,31,31,31]}
+{"name":"wrongTeam","n":10,"elapsed":5,"counts":{"403":10},"ms200":[null,null,null,null]}
+{"name":"lost","n":100,"elapsed":39,"counts":{"200":1,"AbortError":99},"ms200":[31,31,31,31]}
+{"name":"retryLost","n":100,"elapsed":337,"counts":{"200":100},"ms200":[271,306,330,331]}
+{"name":"crash","n":250,"elapsed":48,"counts":{"200":2,"UND_ERR_SOCKET":1,"ECONNRESET":247},"ms200":[18,19,19,19]}
+exit [ null, 'SIGKILL' ]
+(node:60450) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 4631922, system: 1581259 }, rss: 335556, errors: 0 }
+{"name":"recovered","n":250,"elapsed":398,"counts":{"200":250},"ms200":[198,375,388,391]}
+{"name":"retryCrash","n":250,"elapsed":474,"counts":{"200":250},"ms200":[256,449,465,468]}
+{"name":"runs","n":350,"elapsed":552,"counts":{"200":350},"ms200":[235,527,541,544]}
+{"name":"fits","n":100,"elapsed":50,"counts":{"200":100},"ms200":[29,46,47,48]}
+{"name":"pain","n":10,"elapsed":14,"counts":{"200":10},"ms200":[8,13,13,13]}
+{"name":"plans","n":10,"elapsed":8,"counts":{"200":10},"ms200":[5,7,7,7]}
+{"name":"revokedCold","n":10,"elapsed":3,"counts":{"403":10},"ms200":[null,null,null,null]}
+{"name":"edits","n":40,"elapsed":71,"counts":{"200":40},"ms200":[35,67,70,70]}
+✔ RC25 (6826.304743ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6832.089277
+(node:60476) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 3982534, system: 1551761 }, rss: 315880, errors: 0 }
+{"name":"checkEdits","n":40,"elapsed":95,"counts":{"200":40},"ms200":[50,91,94,94]}
+{
+  cpu: [
+    { userMs: 143.603, systemMs: 49.35, maxRssKiB: 396136, errors: 0 },
+    {
+      userMs: 588.234,
+      systemMs: 207.023,
+      maxRssKiB: 396136,
+      errors: 0
+    },
+    { userMs: 226.18, systemMs: 54.412, maxRssKiB: 327292, errors: 0 },
+    {
+      userMs: 1012.748,
+      systemMs: 322.141,
+      maxRssKiB: 361092,
+      errors: 0
+    },
+    { userMs: 73.281, systemMs: 20.492, maxRssKiB: 316264, errors: 0 }
+  ],
+  crash: [],
+  badRuns: [],
+  badFits: [],
+  badPain: [],
+  race: [
+    [ 20, 200, 409, 2, [Array], 0 ],
+    [ 70, 409, 200, 2, [], 1 ],
+    [ 120, 200, 409, 2, [Array], 0 ],
+    [ 170, 409, 200, 2, [], 1 ],
+    [ 220, 200, 409, 2, [Array], 0 ],
+    [ 270, 409, 200, 2, [], 1 ],
+    [ 320, 200, 409, 2, [Array], 0 ],
+    [ 370, 409, 200, 2, [], 1 ],
+    [ 420, 200, 409, 2, [Array], 0 ],
+    [ 470, 409, 200, 2, [], 1 ]
+  ],
+  badAccess: 0,
+  badEdits: []
+}
+✔ RC25 (4978.91161ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4982.277086

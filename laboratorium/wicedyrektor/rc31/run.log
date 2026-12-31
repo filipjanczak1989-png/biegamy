@@ -1,0 +1,85 @@
+(node:33688) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+seed 100
+seed 200
+seed 300
+seed 400
+seed 500
+✔ seed (29116.922198ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29121.94224
+(node:34089) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 156.0.8078.79
+pairs 25
+pairs 50
+pairs 75
+pairs 100
+pairs 125
+pairs 150
+pairs 175
+pairs 200
+pairs 225
+pairs 250
+✔ phones (152426.110434ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152430.092803
+(node:59617) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+player view 403
+✔ Dorosły w dwóch rolach i cofnięcie zgody podopiecznej (729.795269ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 733.100244
+0 [True, 'Wspólne', 0, False] [True, 0]
+1 [True, 'Wspólne', 0, False] [True, 0]
+2 [True, 'Wspólne', 0, False] [True, 0]
+3 [True, 'Wspólne', 0, False] [True, 0]
+4 [True, 'Wspólne', 0, False] [True, 0]
+5 [True, 'Wspólne', 0, False] [True, 0]
+6 [True, 'Wspólne', 0, False] [True, 0]
+7 [True, 'Wspólne', 0, False] [True, 0]
+8 [True, 'Wspólne', 0, False] [True, 0]
+9 [True, 'Wspólne', 0, False] [True, 0]
+10 [True, 'Wspólne', 0, False] [True, 0]
+11 [True, 'Wspólne', 0, False] [True, 0]
+(node:60413) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rozpoznanie: dziewięć rodzajów preferencji ze zwykłych zdań; pytanie, polecenie i zdanie o czymś innym preferencją nie są (12.460844ms)
+✔ zdrowie nie wchodzi do preferencji: ani ze zdania, ani z wyraźnej prośby, ani jako sama wartość, ani ręcznie, ani przez propozycję (2.148925ms)
+✔ wartość: lista rodzajów zamknięta, długość ograniczona, dni w kolejności tygodnia, styl z listy, bez znaków sterujących i znaczników (0.74886ms)
+✔ zapis: jedna wartość na rodzaj, nowa zastępuje starą; zakres osoby i organizacji; po 180 dniach zapis czeka na potwierdzenie i nie wpływa na odpowiedzi (1.732292ms)
+✔ sprzeczności z profilem: dni spoza preferowanych w planie trenera, cel bez takiego startu, jednostka dłuższa niż dostępny czas (19.738944ms)
+✔ poza rozmowę wychodzą dwie odpowiedzi: czy żartować i czy mówić krócej (1023.662236ms)
+✔ prawdziwy serwer: nic nie zapisuje się bez zatwierdzenia; odrzucona i wygasła propozycja nie zostawiają zapisu; nowa wartość zastępuje starą (460.003406ms)
+✔ prawdziwy serwer: zdrowie nie trafia do pamięci żadną drogą, a odpowiedź z odmową nie zostaje w historii rozmów (391.234823ms)
+✔ prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, poprawia i usuwa; usunięta preferencja nie zostaje w propozycjach ani w odpowiedzi „co pamiętasz” (512.470253ms)
+✔ prawdziwy serwer: preferencje należą do jednej osoby. Druga zawodniczka, trener, właścicielka i brak sesji nie czytają ich ani nie zmieniają (2075.956532ms)
+✔ prawdziwy serwer: personalizacja. Styl „krótko” zdejmuje hipotezy i puentę, preferowane dni dają uwagę przy zmianie planu, zapis sprzed pół roku przestaje działać (951.364406ms)
+✔ prawdziwy serwer: dane dostępne czasowo są osobną częścią pamięci. Po cofnięciu zgody obraz mówi „niedostępne”, a preferencje zostają nietknięte (399.992678ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6151.116794
+RC31 OK

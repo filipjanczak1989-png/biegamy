@@ -1,0 +1,42 @@
+(node:33745) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+restFirst [ 200, 200 ] [ 'Dzień wolny', 'Spokojny bieg' ] 1
+▶ Kolizje, przekazanie i cofnięcie zgody
+  ✔ restFirst (928.967456ms)
+runFirst [ 200, 200 ] [ 'Dzień wolny', 'Spokojny bieg' ] 1
+  ✔ runFirst (417.660147ms)
+coachOnly [ 200, 409 ] [ 'Dzień wolny' ] 0
+  ✔ coachOnly (532.123242ms)
+athleteOnly [ 200, 409 ] [ 'Dzień wolny' ] 0
+  ✔ athleteOnly (464.233102ms)
+sameRun [ 200, 200 ] [ 'Spokojny bieg', 'Spokojny bieg' ] 1
+  ✔ sameRun (481.965692ms)
+repeat [ 200, 200 ] [ 'Interwały' ] 0
+  ✔ repeat (514.115536ms)
+painFirst [ 200, 200 ] [ 'Interwały' ] 0
+  ✔ painFirst (700.016598ms)
+painAfter [ 200, 200 ] [ 'Interwały' ] 0
+  ✔ painAfter (775.688771ms)
+{
+  other: 403,
+  first: 200,
+  stale: 401,
+  noConsent: 403,
+  sub: 200,
+  staleSub: 401,
+  returnNoConsent: 403,
+  back: { active: [], past: [ 9000 ] },
+  revoked: 401,
+  relogin: 403,
+  end: { active: [], past: [ 9000 ] }
+}
+  ✔ Zastępstwo i powrót (695.079484ms)
+✔ Kolizje, przekazanie i cofnięcie zgody (5513.894657ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5517.25893

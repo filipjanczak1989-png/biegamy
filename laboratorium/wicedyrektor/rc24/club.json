@@ -1,0 +1,1291 @@
+{
+  "periods": [
+    {
+      "tr": "piotr",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9940470,
+      "count": 1247,
+      "plans": 1322,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1247,
+        "metry": 9940470,
+        "jednostek": 1322,
+        "wykonane": 1247,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "piotr",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9705479,
+      "count": 1220,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1220,
+        "metry": 9705479,
+        "jednostek": 1336,
+        "wykonane": 1220,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1247,
+          "metry": 9940470
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "piotr",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10152174,
+      "count": 1271,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1271,
+        "metry": 10152174,
+        "jednostek": 1350,
+        "wykonane": 1271,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1234,
+          "metry": 9820077
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "piotr",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10187477,
+      "count": 1274,
+      "plans": 1351,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1274,
+        "metry": 10187477,
+        "jednostek": 1351,
+        "wykonane": 1274,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1271,
+          "metry": 10152174
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "tola",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9940993,
+      "count": 1248,
+      "plans": 1321,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1248,
+        "metry": 9940993,
+        "jednostek": 1321,
+        "wykonane": 1248,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "tola",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9822032,
+      "count": 1226,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1226,
+        "metry": 9822032,
+        "jednostek": 1336,
+        "wykonane": 1226,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1248,
+          "metry": 9940993
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "tola",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10142004,
+      "count": 1275,
+      "plans": 1351,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1275,
+        "metry": 10142004,
+        "jednostek": 1351,
+        "wykonane": 1275,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1239,
+          "metry": 9926240
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "tola",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10201521,
+      "count": 1274,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1274,
+        "metry": 10201521,
+        "jednostek": 1350,
+        "wykonane": 1274,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1275,
+          "metry": 10142004
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach0",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9911183,
+      "count": 1247,
+      "plans": 1322,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1247,
+        "metry": 9911183,
+        "jednostek": 1322,
+        "wykonane": 1247,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach0",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9759531,
+      "count": 1220,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1220,
+        "metry": 9759531,
+        "jednostek": 1336,
+        "wykonane": 1220,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1247,
+          "metry": 9911183
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach0",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10187852,
+      "count": 1274,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1274,
+        "metry": 10187852,
+        "jednostek": 1350,
+        "wykonane": 1274,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1234,
+          "metry": 9871926
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach0",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10130471,
+      "count": 1273,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1273,
+        "metry": 10130471,
+        "jednostek": 1350,
+        "wykonane": 1273,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1274,
+          "metry": 10187852
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach1",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9959281,
+      "count": 1247,
+      "plans": 1321,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1247,
+        "metry": 9959281,
+        "jednostek": 1321,
+        "wykonane": 1247,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach1",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9754680,
+      "count": 1221,
+      "plans": 1335,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1221,
+        "metry": 9754680,
+        "jednostek": 1335,
+        "wykonane": 1221,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1247,
+          "metry": 9959281
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach1",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10086834,
+      "count": 1271,
+      "plans": 1349,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1271,
+        "metry": 10086834,
+        "jednostek": 1349,
+        "wykonane": 1271,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1235,
+          "metry": 9867077
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach1",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10202960,
+      "count": 1274,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1274,
+        "metry": 10202960,
+        "jednostek": 1350,
+        "wykonane": 1274,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1271,
+          "metry": 10086834
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach2",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9893648,
+      "count": 1246,
+      "plans": 1321,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1246,
+        "metry": 9893648,
+        "jednostek": 1321,
+        "wykonane": 1246,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach2",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9799381,
+      "count": 1224,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1224,
+        "metry": 9799381,
+        "jednostek": 1336,
+        "wykonane": 1224,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1246,
+          "metry": 9893648
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach2",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10200512,
+      "count": 1278,
+      "plans": 1351,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1278,
+        "metry": 10200512,
+        "jednostek": 1351,
+        "wykonane": 1278,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1236,
+          "metry": 9894583
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach2",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10162401,
+      "count": 1275,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1275,
+        "metry": 10162401,
+        "jednostek": 1350,
+        "wykonane": 1275,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1278,
+          "metry": 10200512
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach3",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9969871,
+      "count": 1248,
+      "plans": 1322,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1248,
+        "metry": 9969871,
+        "jednostek": 1322,
+        "wykonane": 1248,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach3",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9715987,
+      "count": 1220,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1220,
+        "metry": 9715987,
+        "jednostek": 1336,
+        "wykonane": 1220,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1248,
+          "metry": 9969871
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach3",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10171892,
+      "count": 1271,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1271,
+        "metry": 10171892,
+        "jednostek": 1350,
+        "wykonane": 1271,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1235,
+          "metry": 9837987
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach3",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10153074,
+      "count": 1272,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1272,
+        "metry": 10153074,
+        "jednostek": 1350,
+        "wykonane": 1272,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1271,
+          "metry": 10171892
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach4",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9964927,
+      "count": 1247,
+      "plans": 1321,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1247,
+        "metry": 9964927,
+        "jednostek": 1321,
+        "wykonane": 1247,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach4",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9791666,
+      "count": 1224,
+      "plans": 1335,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1224,
+        "metry": 9791666,
+        "jednostek": 1335,
+        "wykonane": 1224,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1247,
+          "metry": 9964927
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach4",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10143869,
+      "count": 1275,
+      "plans": 1349,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1275,
+        "metry": 10143869,
+        "jednostek": 1349,
+        "wykonane": 1275,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1236,
+          "metry": 9884059
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach4",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10117002,
+      "count": 1273,
+      "plans": 1349,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1273,
+        "metry": 10117002,
+        "jednostek": 1349,
+        "wykonane": 1273,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1275,
+          "metry": 10143869
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach5",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9934269,
+      "count": 1247,
+      "plans": 1322,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1247,
+        "metry": 9934269,
+        "jednostek": 1322,
+        "wykonane": 1247,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach5",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9687044,
+      "count": 1219,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1219,
+        "metry": 9687044,
+        "jednostek": 1336,
+        "wykonane": 1219,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1247,
+          "metry": 9934269
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach5",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10203389,
+      "count": 1273,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1273,
+        "metry": 10203389,
+        "jednostek": 1350,
+        "wykonane": 1273,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1233,
+          "metry": 9801642
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach5",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10143544,
+      "count": 1273,
+      "plans": 1351,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1273,
+        "metry": 10143544,
+        "jednostek": 1351,
+        "wykonane": 1273,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1273,
+          "metry": 10203389
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach6",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9981781,
+      "count": 1248,
+      "plans": 1321,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1248,
+        "metry": 9981781,
+        "jednostek": 1321,
+        "wykonane": 1248,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach6",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9773308,
+      "count": 1225,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1225,
+        "metry": 9773308,
+        "jednostek": 1336,
+        "wykonane": 1225,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1248,
+          "metry": 9981781
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach6",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10169394,
+      "count": 1274,
+      "plans": 1351,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1274,
+        "metry": 10169394,
+        "jednostek": 1351,
+        "wykonane": 1274,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1239,
+          "metry": 9885516
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach6",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10183886,
+      "count": 1273,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1273,
+        "metry": 10183886,
+        "jednostek": 1350,
+        "wykonane": 1273,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1274,
+          "metry": 10169394
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach7",
+      "od": "2026-01-01",
+      "do": "2026-03-31",
+      "meters": 9917394,
+      "count": 1245,
+      "plans": 1322,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1245,
+        "metry": 9917394,
+        "jednostek": 1322,
+        "wykonane": 1245,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 0,
+          "metry": 0
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach7",
+      "od": "2026-04-01",
+      "do": "2026-06-30",
+      "meters": 9772486,
+      "count": 1222,
+      "plans": 1336,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1222,
+        "metry": 9772486,
+        "jednostek": 1336,
+        "wykonane": 1222,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1245,
+          "metry": 9917394
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach7",
+      "od": "2026-07-01",
+      "do": "2026-09-30",
+      "meters": 10192051,
+      "count": 1275,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1275,
+        "metry": 10192051,
+        "jednostek": 1350,
+        "wykonane": 1275,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1235,
+          "metry": 9876882
+        }
+      },
+      "errors": []
+    },
+    {
+      "tr": "coach7",
+      "od": "2026-10-01",
+      "do": "2026-12-31",
+      "meters": 10123263,
+      "count": 1274,
+      "plans": 1350,
+      "actual": {
+        "osob": 50,
+        "trenowalo": 50,
+        "treningi": 1274,
+        "metry": 10123263,
+        "jednostek": 1350,
+        "wykonane": 1274,
+        "przedNami": 0,
+        "poprzednio": {
+          "treningi": 1275,
+          "metry": 10192051
+        }
+      },
+      "errors": []
+    }
+  ],
+  "annual": [
+    {
+      "id": "ania",
+      "m": 790579,
+      "ath": 790579,
+      "coach": 790579,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw49",
+      "m": 805390,
+      "ath": 805390,
+      "coach": 805390,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw50",
+      "m": 773187,
+      "ath": 773187,
+      "coach": 773187,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw99",
+      "m": 804396,
+      "ath": 804396,
+      "coach": 804396,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw100",
+      "m": 775389,
+      "ath": 775389,
+      "coach": 775389,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw149",
+      "m": 797794,
+      "ath": 797794,
+      "coach": 797794,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw150",
+      "m": 754590,
+      "ath": 754590,
+      "coach": 754590,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw199",
+      "m": 778989,
+      "ath": 778989,
+      "coach": 778989,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw200",
+      "m": 773186,
+      "ath": 773186,
+      "coach": 773186,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw249",
+      "m": 809795,
+      "ath": 809795,
+      "coach": 809795,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw250",
+      "m": 775387,
+      "ath": 775387,
+      "coach": 775387,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw299",
+      "m": 807399,
+      "ath": 807399,
+      "coach": 807399,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw300",
+      "m": 748194,
+      "ath": 748194,
+      "coach": 748194,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw349",
+      "m": 768590,
+      "ath": 768590,
+      "coach": 768590,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw350",
+      "m": 795579,
+      "ath": 795579,
+      "coach": 795579,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw399",
+      "m": 810990,
+      "ath": 810990,
+      "coach": 810990,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw400",
+      "m": 778787,
+      "ath": 778787,
+      "coach": 778787,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw449",
+      "m": 812998,
+      "ath": 812998,
+      "coach": 812998,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw450",
+      "m": 780992,
+      "ath": 780992,
+      "coach": 780992,
+      "unlinked": 0
+    },
+    {
+      "id": "zaw499",
+      "m": 805793,
+      "ath": 805793,
+      "coach": 805793,
+      "unlinked": 0
+    }
+  ],
+  "pages": [],
+  "permissions": [
+    {
+      "id": "zaw7",
+      "tr": "piotr",
+      "next": "tola",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 818989,
+      "expected": 818989,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw57",
+      "tr": "tola",
+      "next": "coach0",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 806992,
+      "expected": 806992,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw107",
+      "tr": "coach0",
+      "next": "coach1",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 809196,
+      "expected": 809196,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw157",
+      "tr": "coach1",
+      "next": "coach2",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 792990,
+      "expected": 792990,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw207",
+      "tr": "coach2",
+      "next": "coach3",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 809391,
+      "expected": 809391,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw257",
+      "tr": "coach3",
+      "next": "coach4",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 811593,
+      "expected": 811593,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw307",
+      "tr": "coach4",
+      "next": "coach5",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 787392,
+      "expected": 787392,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw357",
+      "tr": "coach5",
+      "next": "coach6",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 810989,
+      "expected": 810989,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw407",
+      "tr": "coach6",
+      "next": "coach7",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 801992,
+      "expected": 801992,
+      "previousStatus": 403
+    },
+    {
+      "id": "zaw457",
+      "tr": "coach7",
+      "next": "piotr",
+      "revoked": [
+        401,
+        null
+      ],
+      "former": [
+        403,
+        null
+      ],
+      "after": [
+        200,
+        0
+      ],
+      "owner": 803596,
+      "expected": 803596,
+      "previousStatus": 403
+    }
+  ],
+  "recovery": [
+    {
+      "tr": "piotr",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "tola",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach0",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach1",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach2",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach3",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach4",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach5",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach6",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    },
+    {
+      "tr": "coach7",
+      "n": 49,
+      "missing": [],
+      "extra": []
+    }
+  ]
+}

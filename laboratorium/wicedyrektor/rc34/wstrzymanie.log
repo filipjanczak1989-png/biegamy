@@ -1,0 +1,27 @@
+▶ XXXIV-01: każda z pięciu blokad zatrzymuje nowy plan przed wysłaniem, także po restarcie. Ostrożność i brak sprawy nie zatrzymują
+  ✔ 112 (1988.086968ms)
+  ✔ kryzys (1333.925244ms)
+  ✔ przerwij (717.30751ms)
+  ✔ odzywianie (1145.297029ms)
+  ✔ choroba (1169.690415ms)
+  ✔ ciaza (1056.090218ms)
+  ✔ dolegliwosc (1442.645611ms)
+  ✔ kontrola (1301.485221ms)
+✔ XXXIV-01: każda z pięciu blokad zatrzymuje nowy plan przed wysłaniem, także po restarcie. Ostrożność i brak sprawy nie zatrzymują (10158.598453ms)
+▶ XXXIV-01: alarm w każdej chwili wysyłki. Nic nie idzie drugi raz, a osoba wie, co mogło już wyjść
+  ✔ przed zapisem u pośrednika i przed odpowiedzią (978.527133ms)
+  ✔ w trakcie spojrzenia w kalendarz przed zmianą (1435.86842ms)
+  ✔ włączenie wysyłki przy trwającej sprawie też czeka (993.006933ms)
+  ✔ odpowiedź zginęła (1201.627199ms)
+  ✔ po potwierdzeniu: zmiana planu nie wychodzi, odwołanie tak (1247.0435ms)
+✔ XXXIV-01: alarm w każdej chwili wysyłki. Nic nie idzie drugi raz, a osoba wie, co mogło już wyjść (5857.541592ms)
+✔ XXXIV-01: zdjęcie wysłanych rusza tylko własne, a wznowienie wymaga wyjaśnienia i przejrzenia tego samego planu (1954.803977ms)
+✔ XXXIV-02 i 03: kalendarz właściciela mówi o wstrzymaniu, trener nie dostaje żadnego śladu, a zgłoszony ból stoi przed planem (1230.507593ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19538.2288

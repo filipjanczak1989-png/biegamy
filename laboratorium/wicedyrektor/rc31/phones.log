@@ -1,0 +1,20 @@
+Chromium 156.0.8078.79
+pairs 25
+pairs 50
+pairs 75
+pairs 100
+pairs 125
+pairs 150
+pairs 175
+pairs 200
+pairs 225
+pairs 250
+✔ phones (152426.110434ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152430.092803

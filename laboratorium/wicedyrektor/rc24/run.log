@@ -1,0 +1,149 @@
+(node:1412) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{ people: 50, bytes: 4251648, rss: 177451008, elapsed: 26278 }
+{ people: 100, bytes: 7348224, rss: 182280192, elapsed: 64811 }
+{ people: 150, bytes: 10510336, rss: 200429568, elapsed: 101824 }
+{ people: 200, bytes: 13680640, rss: 201084928, elapsed: 144440 }
+{ people: 250, bytes: 16846848, rss: 201216000, elapsed: 178409 }
+{ people: 300, bytes: 20008960, rss: 201064448, elapsed: 213969 }
+{ people: 350, bytes: 23195648, rss: 201322496, elapsed: 235262 }
+{ people: 400, bytes: 26374144, rss: 201322496, elapsed: 254481 }
+{ people: 450, bytes: 29552640, rss: 201322496, elapsed: 272001 }
+{ people: 500, bytes: 32731136, rss: 200949760, elapsed: 303064 }
+(node:39732) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39927) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40113) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  jednostek: 27,
+  wykonane: 25,
+  czesciowe: 5,
+  niewykonane: 0,
+  brakDanych: 2,
+  przedNami: 0,
+  metry: 213000,
+  obciazenie: { punkty: 0, jednostek: 27, bezCzasu: 27 }
+} {
+  osob: 50,
+  trenowalo: 50,
+  treningi: 1247,
+  metry: 9940470,
+  jednostek: 1322,
+  wykonane: 1247,
+  przedNami: 0,
+  poprzednio: { treningi: 0, metry: 0 }
+} undefined
+piotr 8665 235597824
+tola 10267 251850752
+coach0 11330 265351168
+coach1 12787 277803008
+coach2 13772 291041280
+coach3 15328 328486912
+coach4 16350 352866304
+coach5 17448 356274176
+coach6 18602 358371328
+coach7 19491 358502400
+✔ 500 (32818.237504ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33172.663437
+(node:46279) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 500 (34714.522975ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34718.709068
+(node:51238) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 500 (939.624363ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 972.741843
+(node:51491) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 500 (20137.557274ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20153.261962
+(node:55077) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 500 (14802.624475ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15691.097774
+Kontrole integralności OK. Do decyzji — widoczność wpisów historycznych:
+lateOnly [
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ],
+  [ 200, 7000 ]
+]
+repeatFlag [
+  true, true, true,
+  true, true, true,
+  true, true, true,
+  true
+]
+transferLate [
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ],
+  [ 200, 4444 ]
+]
+transferFlag [
+  true, true, true,
+  true, true, true,
+  true, true, true,
+  true
+]
+final [
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ],
+  [ 200, 13444 ]
+]

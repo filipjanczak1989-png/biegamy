@@ -1,0 +1,120 @@
+0 {
+  i: 0,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+50 {
+  i: 50,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+100 {
+  i: 100,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+150 {
+  i: 150,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+200 {
+  i: 200,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+250 {
+  i: 250,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+300 {
+  i: 300,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+350 {
+  i: 350,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+400 {
+  i: 400,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+450 {
+  i: 450,
+  gr: 'kontrola',
+  alarm: '-',
+  http: 200,
+  kalendarz: 1,
+  trener: 1,
+  odprawa: 1,
+  czat: 1,
+  pilne: 0
+}
+razem 500
+✔ RC XXXIV (66576.632842ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66581.825571

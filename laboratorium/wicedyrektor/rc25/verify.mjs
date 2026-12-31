@@ -1,0 +1,27 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const json=p=>JSON.parse(readFileSync(p+'.json'))
+const a=json('audit'),w=json('waves')
+const data=readFileSync('requests.csv','utf8').trim().split('\n').slice(1).map(l=>l.split(','))
+const rows=name=>data.filter(r=>r[0]===name)
+const wave=name=>w.find(r=>r.name===name)
+assert.equal(w.reduce((s,x)=>x.n+s,0),data.length)
+for(const v of w){
+ const subset=rows(v.name)
+ assert.equal(subset.length,v.n)
+ for(const [code,n] of Object.entries(v.counts))assert.equal(subset.filter(r=>r[4]===code).length,n)
+}
+for(const [name,n] of Object.entries({setup:100,'18h':510,retry:500,allowed:10,control:10,retryLost:100,recovered:250,retryCrash:250,runs:350,fits:100,pain:10,plans:10,edits:40,checkEdits:40}))assert.deepEqual(wave(name).counts,{200:n},name)
+assert.ok(rows('retry').every(r=>r[6]==='true'))
+assert.equal(new Set(rows('18h').map(r=>r[2])).size,510)
+for(const name of ['renewed','wrongTeam','revokedCold'])assert.deepEqual(wave(name).counts,{403:10})
+assert.equal(wave('revoked').counts[200],undefined)
+assert.equal(a.crash.length,250)
+assert.ok(a.crash.some(r=>r[1]===200)&&a.crash.some(r=>r[1]!==200))
+for(const [,status,n] of a.crash)assert.ok(n===1||(status!==200&&n===0))
+for(const key of ['badRuns','badFits','badPain','badEdits'])assert.deepEqual(a[key],[])
+assert.equal(a.badAccess,0)
+assert.equal(a.race.length,10)
+for(const [id,m,d,v,meters,cancel] of a.race)assert.deepEqual([m,d,v,meters,cancel],m===200?[200,409,2,[5300],0]:[409,200,2,[],1],String(id))
+assert.ok(a.cpu.every(r=>!r.errors))
+console.log('PASS',data.length,'requests',a.crash.filter(r=>r[1]!==200&&r[2]===1).length,'committed without 200')

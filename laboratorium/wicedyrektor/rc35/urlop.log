@@ -1,0 +1,71 @@
+day 0
+day 0
+day 7
+day 14
+day 20
+day 21
+sub {"od":"2026-07-27","do":"2026-08-02","dzis":"2026-07-27","trener":true,"sam":false,"typy":["Spokojny bieg","Rytmy","Bieg ciągły","Długi bieg","Interwały","Progresja","Podbiegi","Fartlek","Trening mieszany"],"wersje":{"trener":1,"wlasny":0},"jednostki":[],"pozaPlanem":[],"odwolane":[],"dawne":[{"data":"2026-07-27","typ":"Interwały","metry":8000}]}
+sub {"wstrzymane":true,"od":"2026-07-27","do":"2026-08-02","dzis":"2026-07-27","trener":true,"sam":false,"typy":["Spokojny bieg","Rytmy","Bieg ciągły","Długi bieg","Interwały","Progresja","Podbiegi","Fartlek","Trening mieszany"],"wersje":{"trener":4,"wlasny":0},"jednostki":[{"wersja":4,"id":4,"data":"2026-07-27","typ":"Interwały","metry":9000,"czas":1785081600000,"decyzja":0,"cel":{"metry":9000,"sekundy":null},"stan":"zaplanowany","kandydaci":[],"autor":"trener","reczna":false,"wstrzymany":true}],"pozaPlanem":[],"odwolane":[],"dawne":[{"data":"2026-07-27","typ":"Interwały","metry":8000}]}
+back {"od":"2026-07-27","do":"2026-08-02","dzis":"2026-07-27","trener":true,"sam":false,"typy":["Spokojny bieg","Rytmy","Bieg ciągły","Długi bieg","Interwały","Progresja","Podbiegi","Fartlek","Trening mieszany"],"wersje":{"trener":3,"wlasny":0},"jednostki":[],"pozaPlanem":[],"podopieczny":"Konto ania"} {
+  i: 0,
+  cel: 'ania',
+  id: 1,
+  v: 1,
+  old: 403,
+  before: 403,
+  inherited: 0,
+  read0: 200,
+  write0: 200,
+  read7: 403,
+  write7: 403,
+  read14: 403,
+  write14: 403,
+  read20: 403,
+  write20: 403,
+  sun: '-',
+  sunPast: 1,
+  sub: 403,
+  back: 403,
+  active: '-',
+  current: 3,
+  past: '-',
+  stale: 409,
+  calendar: '-',
+  alarm: '-'
+}
+back {"od":"2026-07-27","do":"2026-08-02","dzis":"2026-07-27","trener":true,"sam":false,"typy":["Spokojny bieg","Rytmy","Bieg ciągły","Długi bieg","Interwały","Progresja","Podbiegi","Fartlek","Trening mieszany"],"wersje":{"trener":3,"wlasny":0},"jednostki":[],"pozaPlanem":[],"podopieczny":"Konto ela"} {
+  i: 1,
+  cel: 'ela',
+  id: 1,
+  v: 1,
+  old: 403,
+  before: 403,
+  inherited: 0,
+  read0: 200,
+  write0: 200,
+  read7: 200,
+  write7: 200,
+  read14: 200,
+  write14: 200,
+  read20: 200,
+  write20: 200,
+  sun: '9000',
+  sunPast: 1,
+  sub: 403,
+  back: 403,
+  active: '-',
+  current: 3,
+  past: '9000',
+  stale: 409,
+  calendar: '-',
+  alarm: '112'
+}
+✔ RC35 (61631.553573ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61636.080346

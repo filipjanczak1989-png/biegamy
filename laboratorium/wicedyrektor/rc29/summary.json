@@ -1,0 +1,107 @@
+{
+  "seed": {
+    "counts": {
+      "200": 500
+    },
+    "p95ms": 2347
+  },
+  "alone": {
+    "counts": {
+      "200": 30
+    },
+    "p95ms": 113
+  },
+  "parallel": {
+    "counts": {
+      "200": 30
+    },
+    "p95ms": 432
+  },
+  "reports": {
+    "counts": {
+      "200": 10
+    },
+    "p95ms": 2028
+  },
+  "serial": {
+    "counts": {
+      "200": 30
+    },
+    "p95ms": 77
+  },
+  "crashReports": {
+    "counts": {
+      "200": 9,
+      "401": 1
+    },
+    "p95ms": 1246
+  },
+  "crash": {
+    "counts": {
+      "200": 100,
+      "UND_ERR_SOCKET": 1,
+      "ECONNRESET": 499
+    },
+    "p95ms": 1417
+  },
+  "postCrash": {
+    "counts": {
+      "200": 600
+    },
+    "p95ms": 3278
+  },
+  "retry": {
+    "counts": {
+      "200": 500
+    },
+    "p95ms": 2524
+  },
+  "duplicate": {
+    "counts": {
+      "200": 60
+    },
+    "p95ms": 138
+  },
+  "revoked": {
+    "counts": {
+      "403": 20
+    },
+    "p95ms": null
+  },
+  "owner": {
+    "counts": {
+      "200": 500
+    },
+    "p95ms": 2113
+  },
+  "coach": {
+    "counts": {
+      "200": 490
+    },
+    "p95ms": 2073
+  },
+  "ownerPain": {
+    "counts": {
+      "200": 190
+    },
+    "p95ms": 138
+  },
+  "coachPain": {
+    "counts": {
+      "200": 190
+    },
+    "p95ms": 163
+  },
+  "stillRevoked": {
+    "counts": {
+      "403": 20
+    },
+    "p95ms": null
+  },
+  "restore": {
+    "counts": {
+      "200": 500
+    },
+    "p95ms": 1747
+  }
+}

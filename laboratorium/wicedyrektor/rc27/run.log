@@ -1,0 +1,53 @@
+(node:60701) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 5182260, system: 2122460 }, rss: 346556, errors: 0 }
+{"name":"gun","n":500,"elapsed":476,"counts":{"200":500},"ms200":[315,346,355,356]}
+{"name":"crash","n":50,"elapsed":72,"counts":{"200":10,"UND_ERR_SOCKET":1,"ECONNRESET":39},"ms200":[40,40,40,40]}
+(node:60742) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 4857194, system: 1798033 }, rss: 327084, errors: 0 }
+{"name":"pending","n":10,"elapsed":26,"counts":{"200":10},"ms200":[15,24,24,24]}
+{"name":"painRetry","n":50,"elapsed":112,"counts":{"200":50},"ms200":[50,106,109,109]}
+{"name":"phone","n":450,"elapsed":1152,"counts":{"200":450},"ms200":[608,1061,1091,1097]}
+{"name":"sources","n":100,"elapsed":202,"counts":{"200":100},"ms200":[89,178,185,187]}
+sources [ 0, [ [ 'intervals', 42195 ] ], 1 ] [ 5, [ [ 'telefon', 42193 ] ], 1 ]
+{"name":"status","n":100,"elapsed":60,"counts":{"200":100},"ms200":[35,52,53,54]}
+questions 50
+{"name":"resolve","n":50,"elapsed":67,"counts":{"200":50},"ms200":[36,63,65,65]}
+{"name":"watchState","n":100,"elapsed":58,"counts":{"200":100},"ms200":[38,52,54,54]}
+{"name":"resolveWatch","n":50,"elapsed":91,"counts":{"200":50},"ms200":[46,86,89,89]}
+{"name":"watchRetry","n":100,"elapsed":39,"counts":{"200":100},"ms200":[22,35,36,36]}
+{"name":"watchAfter","n":100,"elapsed":95,"counts":{"200":100},"ms200":[42,78,83,84]}
+{"name":"fileRetry","n":450,"elapsed":289,"counts":{"200":450},"ms200":[157,222,232,234]}
+{"name":"conflict","n":10,"elapsed":5,"counts":{"200":10},"ms200":[3,5,5,5]}
+{"name":"invalid","n":10,"elapsed":6,"counts":{"400":10},"ms200":[null,null,null,null]}
+{"name":"resolved","n":100,"elapsed":127,"counts":{"200":100},"ms200":[66,119,123,125]}
+resolved [ 0, [ [ 'intervals', 42195 ] ], 1 ] [ 5, [ [ 'telefon', 42193 ] ], 1 ]
+{"name":"late","n":50,"elapsed":112,"counts":{"200":50},"ms200":[58,106,110,110]}
+{"name":"lateRetry","n":50,"elapsed":18,"counts":{"200":50},"ms200":[9,15,16,16]}
+✔ RC27 (23264.660277ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23268.589576
+(node:60825) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ready { cpu: { user: 3810634, system: 1468686 }, rss: 325768, errors: 0 }
+{"name":"final","n":500,"elapsed":783,"counts":{"200":500},"ms200":[388,722,765,771]}
+{"name":"other","n":10,"elapsed":6,"counts":{"403":10},"ms200":[null,null,null,null]}
+{"name":"coach","n":10,"elapsed":1073,"counts":{"200":10},"ms200":[608,1072,1072,1072]}
+{"name":"painCold","n":10,"elapsed":23,"counts":{"200":10},"ms200":[11,22,22,22]}
+multiple 0 missing 0
+✔ RC27 (6497.07678ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6505.969986

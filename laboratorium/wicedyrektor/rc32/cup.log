@@ -1,0 +1,19 @@
+(node:22704) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+pending [ 10000 ] 10000 2547249 3
+two [ 10010, 10000 ] 20010 2557259 1
+three [ 10020, 10010, 10000 ] 30000 2567249 1
+restart [ 10020, 10010, 10000 ] 30000 2567249 1
+correction [ 6000, 10010, 10000 ] 26010 2563259 1
+withdraw1 [ 10010, 10000 ] 20010 2557259 1
+withdraw2 [ 10000 ] 10000 2547249 3
+final [ 10000 ] 10000 2547249 3
+✔ 500 zawodników (58051.565714ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58061.965506

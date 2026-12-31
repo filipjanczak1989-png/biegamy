@@ -1,0 +1,15 @@
+(node:1388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ Ten sam bieg przed zgodą, trzy historie relacji
+  ✔ pierwsza (1036.070277ms)
+  ✔ ponowna (519.68079ms)
+  ✔ transfer (613.521818ms)
+✔ Ten sam bieg przed zgodą, trzy historie relacji (2170.58627ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2450.218411

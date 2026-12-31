@@ -1,0 +1,14 @@
+✔ kwadrans, pół doby, restart i nowe zgłoszenie bólu w trakcie: przegląd idzie dalej i nikt nie jest pominięty (4109.549773ms)
+✔ wyszukiwania w drugiej sesji nie wypierają trwającego przeglądu, a wyparta kolejność nie udaje dalszego ciągu (2610.862061ms)
+✔ kalendarz zespołu i pulpit: ta sama zasada, a wskazana osoba zostaje na ekranie (2891.639582ms)
+✔ 1, 50, 100, 500 i 1000 osób: kolejność zmienia się co stronę i co stronę ginie pamięć, a każda osoba jest pokazana dokładnie raz (199.733316ms)
+✔ dopisek: kto w tym czasie wypadł z filtra, zostawia puste miejsce; inny skład zespołu i zepsuty dopisek niczego nie udają (1.096801ms)
+✔ w trakcie przeglądu ktoś odchodzi z zespołu: po kwadransie i po dwunastu wyszukiwaniach w drugiej sesji przegląd idzie dalej bez przerwy (3023.677149ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13758.146233

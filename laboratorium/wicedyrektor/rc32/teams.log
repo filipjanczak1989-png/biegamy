@@ -1,0 +1,14 @@
+(node:33368) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+pending 2547249 [ 271224, 266225 ] 2547,24 zł
+two 2557259 [ 281234, 266225 ] 2557,25 zł
+three 2567249 [ 291224, 266225 ] 2567,24 zł
+restart 2567249 [ 291224, 266225 ] 2567,24 zł
+correction 2563259 [ 287234, 266225 ] 2563,25 zł
+withdraw1 2557259 [ 281234, 266225 ] 2557,25 zł
+withdraw2 2547249 [ 271224, 266225 ] 2547,24 zł
+final 2547249 [ 271224, 266225 ] 2547,24 zł
+transfer 2547249 [ 251224, 286225 ] 2547,24 zł
+transferThree 2567249 [ 271224, 286225 ] 2567,24 zł
+split 2547249 [ 256224, 266225 ] 2547,24 zł
+splitThree 2567249 [ 276224, 266225 ] 2567,24 zł
