@@ -1,5 +1,5 @@
-// Kilka pomiarów jednego biegu: warianty zasad do decyzji Dyrektora (Sports Brain IV, etap IV; RC XXVII i XXXII). Moduł bez zależności, nic nie zapisuje.
-// Nie wybiera zasady: liczy skutek każdej. Pomiar: {id, utc (ms), czas (s), ruch|null, metry, zrodlo: 'sprzet'|'gps'|'recznie', luki: s bez zapisu}.
+// Kilka pomiarów jednego biegu: warianty zasad i zasady przyjęte przez Dyrektora 31.12.2026 (Sports Brain IV, etap IV; RC XXVII i XXXII). Moduł bez zależności, nic nie zapisuje.
+// Funkcje niżej liczą skutek każdego wariantu, a wedlugZasad stosuje przyjęte. One 1.4.6 ich jeszcze nie ma. Pomiar: {id, utc (ms), czas (s), ruch|null, metry, zrodlo: 'sprzet'|'gps'|'recznie', luki: s bez zapisu}.
 export const KONTRAKT_POMIAROW='biegamy-pomiary-jednego-biegu-v1'
 export const ZASADY=Object.freeze({
   pomiar:{pierwszy:'zostaje pomiar, który przyszedł pierwszy (One 1.4.6)',najdluzszy:'zostaje najdłuższy dystans',jakosc:'zostaje pomiar pełniejszy, potem z lepszego źródła, potem najbliższy środkowemu; nigdy dlatego, że dłuższy',osoba:'wybiera osoba, a „jakosc” jest podpowiedzią'},
@@ -40,4 +40,13 @@ export function wkladDoAkcji(pomiary,{zasada='suma',decyzje={},zgodaOrganizatora
 export const czasWyniku=(p,zasada='calkowity')=>zasada==='ruch'&&p.ruch>0&&p.ruch<=p.czas?p.ruch:p.czas
 export function miejsca(wyniki){ // rosnąco po czasie, remis 1, 1, 3
   const l=[...wyniki].sort((a,b)=>a.czas-b.czas);return new Map(l.map(w=>[w.id,1+l.findIndex(x=>x.czas===w.czas)]))
+}
+// Zasady przyjęte przez Dyrektora 31.12.2026. Wdrożenie w dzienniku, rekordach i akcjach One należy do integratora (ZASADY-POMIARU.md).
+export const PRZYJETE=Object.freeze({dzien:'2026-12-31',kto:'Dyrektor',pomiar:'osoba',podpowiedz:'jakosc',rekord:'pelny',oficjalny:'organizator',wklad:'doWyjasnienia',czas:'calkowity',tempoSpokojne:'ruch'})
+// Jeden zestaw pomiarów → co zostaje w dzienniku, co uznaje rekord i ile wchodzi do akcji. wybory: zbiór id wskazanych przez osobę;
+// decyzje i zgodaOrganizatora jak w wkladDoAkcji. Wybór osoby zmienia dziennik i rekord, a do akcji nie dodaje drugiego pomiaru tego samego biegu.
+export function wedlugZasad(pomiary,{wybory=new Set(),decyzje={},zgodaOrganizatora=new Set(),limitDniaM=Infinity,nominalny=42195}={}){
+  const biegi=grupyPomiarow(pomiary).map(g=>{const podpowiedz=wybierzPomiar(g,PRZYJETE.podpowiedz),p=g.find(x=>wybory.has(x.id))??podpowiedz
+    return {zostaje:p.id,podpowiedz:podpowiedz.id,wybralaOsoba:p!==podpowiedz,metry:p.metry,czasRekordu:czasWyniku(p,PRZYJETE.czas),dystansZTreningu:naDystansie(p.metry,nominalny,{zasada:PRZYJETE.rekord}),oficjalny:false,inne:g.filter(x=>x!==p).map(x=>x.id)}})
+  return {biegi,akcja:wkladDoAkcji(pomiary,{zasada:PRZYJETE.wklad,decyzje,zgodaOrganizatora,limitDniaM,pomiar:PRZYJETE.podpowiedz})}
 }

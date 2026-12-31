@@ -4,7 +4,7 @@ import {kontraktZdarzen,skutki,ZDARZENIA} from '../zdarzenia-danych.mjs'
 import {kontraktPamieci} from '../pamiec-wynikow.mjs'
 import {kontraktDoboru4} from '../dobor-model.mjs'
 import {kontrakt as kontraktLat3} from './generuj-sb3-lata.mjs'
-import {ZASADY,KONTRAKT_POMIAROW} from '../pomiary.mjs'
+import {ZASADY,PRZYJETE,KONTRAKT_POMIAROW} from '../pomiary.mjs'
 const P=p=>new URL(p,import.meta.url),DZIS='2026-12-20',ms=s=>Date.parse(s)
 const PRZYKLADY=[
   ['Import z zegarka po miesiącu',{typ:'późny import',dzien:'2026-10-30',zapisano:ms('2026-12-20T08:00:00Z')}],
@@ -25,6 +25,6 @@ export const kontrakt=()=>{const {'zamrozony-2':{model:{suma:m1,styl:s1}},dawneZ
     stanWOne146:'dziennik One ma zapisano i sprzedZgody wewnątrz, ale opis treningu w odpowiedzi „treningi” nie podaje zapisano. Most do Sports Brain musi je dołączyć (SB3-02).',bezZapisano:'narzędzia nie zgadują: pomijają zdanie o wpisach po zamknięciu okresu i nie twierdzą, że ich nie było'},
   zgody:{klucz:'zgoda na sport i zdrowie jest częścią klucza pamięci i wyboru narzędzi',wycofanie:'działa od następnej tury: narzędzia znikają z wyboru, wyniki z pamięci, wpisy z rejestru',historiaSprzedZgody:'czy trener widzi biegi sprzed zgody, rozstrzyga One (historiaUdostepniona); rozmowa tego nie zmienia',wypowiedziane:'zdania już wypowiedzianego nie da się cofnąć; sterownik nie powtarza liczby z cofniętego zakresu'},
   klub:{relacja:'identyfikator pary klub + trener; dla odbiorcy innego niż zawodnik obowiązkowy',poZmianie:'zakonczonoRelacje usuwa wyniki tamtego trenera; nowy trener zaczyna od pustego klucza i własnych zgód',bezRelacji:'wynik jest liczony, ale nie trafia do pamięci'},
-  rekordy:{zrodlo:'rekordy.mjs One; Sports Brain nie ma własnej listy',poKorekcie:'rekord liczy się od nowa z wszystkich ważnych wersji, więc może też zniknąć; wtedy mówi się, że zmieniły się dane, a nie że ktoś stracił formę',zasadyDoDecyzji:{kontrakt:KONTRAKT_POMIAROW,warianty:ZASADY,stan:'czeka na decyzję Dyrektora; do tego czasu obowiązują zasady One 1.4.6'}},
+  rekordy:{zrodlo:'rekordy.mjs One; Sports Brain nie ma własnej listy',poKorekcie:'rekord liczy się od nowa z wszystkich ważnych wersji, więc może też zniknąć; wtedy mówi się, że zmieniły się dane, a nie że ktoś stracił formę',zasadyPomiaru:{kontrakt:KONTRAKT_POMIAROW,przyjete:PRZYJETE,warianty:ZASADY,stan:'przyjęte przez Dyrektora, jeszcze niewdrożone w One: do wdrożenia rozmowa opisuje to, co One naprawdę liczy, czyli zasady 1.4.6'}},
   nieRobi:['nie wywołuje narzędzia samo','nie utrwala wyników ani rozmów','nie wykrywa zdarzeń: zgłasza je One albo sterownik','nie zmienia planu, rekordów, nagród ani zgód'],liczbaZdarzen:Object.keys(ZDARZENIA).length,poprzedni:kontraktLat3().kontrakt}}
 if(import.meta.url==='file://'+process.argv[1])writeFileSync(P('../kontrakt-sports-brain-4.json'),JSON.stringify(kontrakt(),null,1)+'\n')

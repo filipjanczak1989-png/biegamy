@@ -13,7 +13,7 @@ import {historia} from './profile-lata.mjs'
 import {podsumowanieOkresu,miesiac,ostatnie,rokKalendarzowy,sezonSportowy,chwilaZamkniecia} from './okresy.mjs'
 import {ZDARZENIA,skutki,rejestrPo,okresyDnia} from './zdarzenia-danych.mjs'
 import {nowaPamiec,zPamieci,zakonczonoRelacje,wycofanoZgode,kluczWyniku} from './pamiec-wynikow.mjs'
-import {grupyPomiarow,wybierzPomiar,naDystansie,wkladDoAkcji,czasWyniku,miejsca} from './pomiary.mjs'
+import {wedlugZasad,PRZYJETE,grupyPomiarow,wybierzPomiar,naDystansie,wkladDoAkcji,czasWyniku,miejsca} from './pomiary.mjs'
 import {wynikZasad} from './odbior/zasady-pomiarow.mjs'
 import {zmierz,czytajBank} from './odbior/pomiar-doboru.mjs'
 import {ucz,rzadkie,pliki,NAZWY} from './odbior/ucz-dobor.mjs'
@@ -102,6 +102,15 @@ test('wkład do akcji: jeden bieg z trzech urządzeń, dwa prawdziwe biegi i zgo
 test('czas: całkowity i ruch, błędny czas ruchu nie skraca wyniku, remis daje 1, 1, 3', ()=>{
   assert.equal(czasWyniku({czas:2733,ruch:2677}),2733);assert.equal(czasWyniku({czas:2733,ruch:2677},'ruch'),2677);assert.equal(czasWyniku({czas:2733,ruch:2800},'ruch'),2733);assert.equal(czasWyniku({czas:2733,ruch:0},'ruch'),2733)
   assert.deepEqual([...miejsca([{id:'a',czas:10},{id:'b',czas:9},{id:'c',czas:9}]).entries()].sort(),[['a',3],['b',1],['c',1]])
+})
+test('przyjęte zasady: wynik nie zależy od kolejności importu, wybór osoby działa, a akcja nie liczy jednego biegu dwa razy', ()=>{
+  assert.deepEqual([PRZYJETE.podpowiedz,PRZYJETE.rekord,PRZYJETE.oficjalny,PRZYJETE.wklad,PRZYJETE.czas],['jakosc','pelny','organizator','doWyjasnienia','calkowity'])
+  const z=b('zegarek',42195,11242,'sprzet',{ruch:11000}),t=b('telefon',42192,11242,'gps')
+  for(const l of [[z,t],[t,z]]){const w=wedlugZasad(l);assert.equal(w.biegi.length,1);assert.deepEqual([w.biegi[0].zostaje,w.biegi[0].dystansZTreningu,w.biegi[0].oficjalny,w.biegi[0].czasRekordu],['zegarek',true,false,11242]);assert.equal(w.akcja.metry,42195)
+    const o=wedlugZasad(l,{wybory:new Set(['telefon'])}).biegi[0];assert.deepEqual([o.zostaje,o.podpowiedz,o.wybralaOsoba,o.dystansZTreningu],['telefon','zegarek',true,false])}
+  const g=[b('g',10000,3200),b('c',10010,3201),b('p',10020,3202)],decyzje={c:'osobny',p:'osobny'}
+  assert.deepEqual(wedlugZasad(g,{decyzje}).akcja,{metry:10010,czekaja:['c','p']});assert.equal(wedlugZasad(g,{decyzje,zgodaOrganizatora:new Set(['c'])}).akcja.metry,20010)
+  const dwa=wedlugZasad([b('r',10000,3200),{...b('w',8000,2700),utc:T+9*36e5}]);assert.equal(dwa.biegi.length,2);assert.equal(dwa.akcja.metry,18000)
 })
 test('pliki generowane z kodu są aktualne: kontrakt Sports Brain III/IV i skutki zasad pomiaru', async()=>{
   const g=await import('./odbior/generuj-sb4.mjs');assert.equal(readFileSync(tu('kontrakt-sports-brain-4.json'),'utf8'),JSON.stringify(g.kontrakt(),null,1)+'\n')

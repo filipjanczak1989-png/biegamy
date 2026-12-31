@@ -2,16 +2,18 @@
 
 Klaudiusz Cloud II, 31.12.2026. Podstawa: `91455b15`. Dane zmyślone, bez płatnego AI, bez zmian poza `one/sport-science/`. Odbiór nominacji 1.4.6 jest osobno: `ODBIOR-1.4.6-NOMINACJA.md`.
 
-## Decyzje dla Dyrektora
+## Decyzje Dyrektora
 
-| Sprawa | Rekomendacja | Dlaczego |
+**Wszystkie cztery przyjęte 31.12.2026.** Opis wdrożenia dla integratora: `ZASADY-POMIARU.md`.
+
+| Sprawa | Przyjęta zasada | Dlaczego |
 |---|---|---|
 | Który pomiar zostaje, gdy bieg zapisały dwa urządzenia | pełniejszy i z lepszego źródła, z podglądem i możliwością zmiany przez osobę | dziś wygrywa ten, który przyszedł pierwszy, więc rekord zależy od kolejności importu |
 | Kiedy trening jest maratonem | próg 42 195 m bez zmian, a maraton oficjalny tylko z wyniku zawodów | tolerancja uznaje prawdziwych maratończyków, ale też tych, którzy nie dobiegli |
 | Trzy pomiary jednego biegu w akcji i nagrodach | liczy się jeden; sporne czekają na organizatora | dziś jedna osoba może dostać 30 km za 10 km |
 | Czas do rekordów i klasyfikacji | całkowity, z postojami; czas ruchu tylko do tempa spokojnego biegu | czas ruchu zmienia prawie całą kolejność i daje wyniki, których nikt nie pobiegł |
 
-Niczego z tej tabeli nie wdrożyłem. Obowiązują zasady One 1.4.6.
+One jeszcze tak nie liczy. Do wdrożenia przez integratora działają zasady 1.4.6.
 
 ## Etap I i II: dobór narzędzi
 
@@ -119,7 +121,7 @@ Prognoza maratonu wolniejszego niż 3:50 wychodzi poza zakres opisany przez Rieg
 1. **Cloud III:** podłączyć `wybierzNarzedzia` zamiast `ograniczNarzedzia`. Kształt wyniku ten sam, dochodzą `pierwsze` i `pewnosc`.
 2. **Klaudiusz I:** dołączyć `zapisano` do opisu treningu dla mostu (SB3-02). One ma tę datę w środku, ale nie podaje jej w odpowiedzi.
 3. **Klaudiusz I:** zgłaszać sterownikowi zmianę zgody i zmianę klubu jako zdarzenia.
-4. **Po decyzji Dyrektora:** zasady z pierwszej tabeli w dzienniku, rekordach i akcjach. `pomiary.mjs` zawiera policzone warianty.
+4. **Klaudiusz I:** przyjęte zasady w dzienniku, rekordach i akcjach, według `ZASADY-POMIARU.md`. Wzorcem jest `wedlugZasad` w `pomiary.mjs`.
 5. Usterki SB4-01 do SB4-05 z odbioru nominacji.
 
 ## Czego nie zrobiono

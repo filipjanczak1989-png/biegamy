@@ -660,8 +660,19 @@
  "rekordy": {
   "zrodlo": "rekordy.mjs One; Sports Brain nie ma własnej listy",
   "poKorekcie": "rekord liczy się od nowa z wszystkich ważnych wersji, więc może też zniknąć; wtedy mówi się, że zmieniły się dane, a nie że ktoś stracił formę",
-  "zasadyDoDecyzji": {
+  "zasadyPomiaru": {
    "kontrakt": "biegamy-pomiary-jednego-biegu-v1",
+   "przyjete": {
+    "dzien": "2026-12-31",
+    "kto": "Dyrektor",
+    "pomiar": "osoba",
+    "podpowiedz": "jakosc",
+    "rekord": "pelny",
+    "oficjalny": "organizator",
+    "wklad": "doWyjasnienia",
+    "czas": "calkowity",
+    "tempoSpokojne": "ruch"
+   },
    "warianty": {
     "pomiar": {
      "pierwszy": "zostaje pomiar, który przyszedł pierwszy (One 1.4.6)",
@@ -684,7 +695,7 @@
      "ruch": "bez postojów"
     }
    },
-   "stan": "czeka na decyzję Dyrektora; do tego czasu obowiązują zasady One 1.4.6"
+   "stan": "przyjęte przez Dyrektora, jeszcze niewdrożone w One: do wdrożenia rozmowa opisuje to, co One naprawdę liczy, czyli zasady 1.4.6"
   }
  },
  "nieRobi": [
