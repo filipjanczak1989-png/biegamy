@@ -1,0 +1,501 @@
+id,coach,group,status,lastRepeat,athlete,coachPlan,states
+0,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+1,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+2,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+3,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+4,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+5,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+6,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+7,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+8,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+9,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+10,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+11,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+12,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+13,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+14,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+15,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+16,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+17,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+18,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+19,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+20,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+21,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+22,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+23,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+24,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+25,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+26,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+27,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+28,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+29,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+30,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+31,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+32,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+33,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+34,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+35,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+36,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+37,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+38,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+39,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+40,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+41,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+42,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+43,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+44,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+45,piotr,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+46,piotr,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+47,piotr,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+48,piotr,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+49,piotr,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+50,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+51,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+52,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+53,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+54,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+55,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+56,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+57,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+58,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+59,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+60,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+61,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+62,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+63,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+64,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+65,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+66,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+67,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+68,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+69,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+70,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+71,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+72,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+73,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+74,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+75,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+76,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+77,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+78,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+79,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+80,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+81,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+82,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+83,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+84,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+85,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+86,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+87,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+88,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+89,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+90,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+91,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+92,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+93,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+94,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+95,tola,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+96,tola,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+97,tola,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+98,tola,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+99,tola,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+100,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+101,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+102,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+103,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+104,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+105,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+106,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+107,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+108,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+109,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+110,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+111,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+112,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+113,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+114,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+115,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+116,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+117,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+118,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+119,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+120,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+121,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+122,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+123,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+124,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+125,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+126,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+127,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+128,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+129,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+130,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+131,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+132,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+133,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+134,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+135,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+136,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+137,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+138,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+139,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+140,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+141,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+142,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+143,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+144,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+145,coach0,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+146,coach0,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+147,coach0,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+148,coach0,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+149,coach0,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+150,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+151,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+152,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+153,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+154,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+155,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+156,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+157,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+158,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+159,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+160,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+161,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+162,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+163,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+164,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+165,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+166,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+167,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+168,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+169,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+170,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+171,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+172,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+173,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+174,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+175,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+176,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+177,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+178,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+179,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+180,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+181,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+182,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+183,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+184,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+185,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+186,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+187,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+188,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+189,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+190,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+191,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+192,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+193,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+194,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+195,coach1,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+196,coach1,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+197,coach1,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+198,coach1,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+199,coach1,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+200,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+201,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+202,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+203,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+204,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+205,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+206,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+207,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+208,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+209,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+210,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+211,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+212,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+213,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+214,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+215,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+216,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+217,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+218,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+219,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+220,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+221,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+222,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+223,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+224,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+225,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+226,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+227,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+228,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+229,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+230,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+231,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+232,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+233,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+234,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+235,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+236,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+237,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+238,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+239,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+240,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+241,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+242,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+243,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+244,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+245,coach2,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+246,coach2,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+247,coach2,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+248,coach2,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+249,coach2,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+250,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+251,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+252,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+253,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+254,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+255,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+256,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+257,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+258,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+259,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+260,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+261,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+262,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+263,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+264,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+265,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+266,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+267,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+268,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+269,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+270,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+271,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+272,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+273,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+274,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+275,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+276,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+277,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+278,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+279,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+280,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+281,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+282,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+283,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+284,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+285,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+286,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+287,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+288,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+289,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+290,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+291,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+292,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+293,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+294,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+295,coach3,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+296,coach3,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+297,coach3,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+298,coach3,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+299,coach3,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+300,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+301,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+302,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+303,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+304,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+305,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+306,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+307,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+308,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+309,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+310,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+311,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+312,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+313,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+314,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+315,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+316,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+317,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+318,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+319,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+320,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+321,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+322,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+323,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+324,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+325,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+326,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+327,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+328,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+329,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+330,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+331,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+332,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+333,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+334,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+335,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+336,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+337,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+338,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+339,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+340,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+341,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+342,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+343,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+344,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+345,coach4,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+346,coach4,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+347,coach4,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+348,coach4,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+349,coach4,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+350,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+351,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+352,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+353,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+354,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+355,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+356,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+357,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+358,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+359,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+360,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+361,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+362,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+363,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+364,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+365,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+366,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+367,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+368,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+369,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+370,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+371,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+372,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+373,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+374,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+375,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+376,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+377,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+378,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+379,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+380,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+381,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+382,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+383,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+384,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+385,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+386,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+387,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+388,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+389,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+390,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+391,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+392,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+393,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+394,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+395,coach5,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+396,coach5,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+397,coach5,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+398,coach5,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+399,coach5,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+400,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+401,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+402,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+403,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+404,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+405,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+406,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+407,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+408,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+409,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+410,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+411,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+412,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+413,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+414,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+415,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+416,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+417,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+418,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+419,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+420,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+421,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+422,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+423,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+424,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+425,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+426,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+427,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+428,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+429,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+430,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+431,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+432,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+433,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+434,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+435,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+436,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+437,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+438,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+439,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+440,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+441,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+442,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+443,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+444,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+445,coach6,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+446,coach6,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+447,coach6,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+448,coach6,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+449,coach6,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+450,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+451,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+452,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+453,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+454,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+455,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+456,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+457,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+458,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+459,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+460,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+461,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+462,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+463,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+464,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+465,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+466,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+467,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+468,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+469,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+470,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+471,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+472,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+473,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+474,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+475,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+476,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+477,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+478,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+479,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+480,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+481,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+482,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+483,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+484,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+485,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+486,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+487,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+488,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+489,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+490,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+491,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+492,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+493,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+494,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany
+495,coach7,threeSessions,200|409|409,,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+496,coach7,threePlusOwn,200|200|200|200,false,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/5000|2026-07-06/Spokojny bieg/9000,2026-07-06/Interwały/8000|2026-07-06/Rytmy/10000|2026-07-06/Spokojny bieg/9000,zaplanowany|zaplanowany|zaplanowany|zaplanowany
+497,coach7,restAndOwn,200|200,false,2026-07-06/Dzień wolny/|2026-07-06/Spokojny bieg/5000,2026-07-06/Dzień wolny/,odpoczynek|zaplanowany
+498,coach7,painAndPlan,200|200,false,2026-07-06/Interwały/8000,2026-07-06/Interwały/8000,zaplanowany
+499,coach7,editAndRetry,200|409|200,true,2026-07-06/Interwały/6000,2026-07-06/Interwały/6000,zaplanowany

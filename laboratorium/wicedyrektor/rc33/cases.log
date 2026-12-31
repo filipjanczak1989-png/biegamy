@@ -1,0 +1,40 @@
+restFirst [ 200, 200 ] [ 'Dzień wolny', 'Spokojny bieg' ] 0
+▶ Kolizje, przekazanie i cofnięcie zgody
+  ✔ restFirst (669.203796ms)
+runFirst [ 200, 200 ] [ 'Dzień wolny', 'Spokojny bieg' ] 0
+  ✔ runFirst (331.377575ms)
+coachOnly [ 200, 409 ] [ 'Dzień wolny' ] 0
+  ✔ coachOnly (297.144467ms)
+athleteOnly [ 200, 409 ] [ 'Dzień wolny' ] 0
+  ✔ athleteOnly (310.023307ms)
+sameRun [ 200, 200 ] [ 'Spokojny bieg', 'Spokojny bieg' ] 0
+  ✔ sameRun (306.454131ms)
+repeat [ 200, 200 ] [ 'Interwały' ] 0
+  ✔ repeat (324.400791ms)
+painFirst [ 200, 200 ] [ 'Interwały' ] 0
+  ✔ painFirst (307.208818ms)
+painAfter [ 200, 200 ] [ 'Interwały' ] 0
+  ✔ painAfter (332.154164ms)
+{
+  other: 403,
+  first: 200,
+  stale: 401,
+  noConsent: 403,
+  sub: 200,
+  staleSub: 401,
+  returnNoConsent: 403,
+  back: { active: [ 8000 ], past: [ 9000 ] },
+  revoked: 401,
+  relogin: 403,
+  end: { active: [ 8000 ], past: [ 9000 ] }
+}
+  ✔ Zastępstwo i powrót (375.605307ms)
+✔ Kolizje, przekazanie i cofnięcie zgody (3256.749889ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3260.403366
