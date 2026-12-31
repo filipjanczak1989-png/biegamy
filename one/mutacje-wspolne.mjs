@@ -7,7 +7,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
 const IS='integralnosc-sportowa.test.mjs',A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs',JC='convergence-cel.test.mjs',PU='publiczne.test.mjs'
-const XP='rc19-przeglad.test.mjs',XW='rc15-wykonanie.test.mjs',XF='rc19-fit.test.mjs',XI='rc19-interwaly.test.mjs'
+const SP='szkic-pol.test.mjs',XP='rc19-przeglad.test.mjs',XW='rc15-wykonanie.test.mjs',XF='rc19-fit.test.mjs',XI='rc19-interwaly.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -401,6 +401,14 @@ const lista=[
   ["zespol-trenera.mjs", ".map(x=>({od:x.od,do:x.do,rodzaj:x.rodzaj}))", "",XW],
   ["wykonanie.mjs", "if(PROGI.every(g=>Math.sign(jest*100-g*mialo)===Math.sign(z-g)))return z", "return z",XW],
   ["rozmowa-treningu.mjs", "w.odbiorca!==undefined&&w.odbiorca!==z.odbiorca", "false",XW],
+  ["szkic-pol.mjs","if(kopia&&kopia.kto!==owner){zapomnij();return}","",SP],
+  ["szkic-pol.mjs","if(!r||r.kto!==owner)return zapomnij()","if(!r)return",SP],
+  ["szkic-pol.mjs","additionalData:dodatek","additionalData:new Uint8Array(1)",SP],
+  ["szkic-pol.mjs","    if(wspolne())return schowaj()\n","",SP],
+  ["szkic-pol.mjs","kopia.ekran!==miejsce.ekran||(kopia.osoba??null)!==(miejsce.osoba??null)","kopia.ekran!==miejsce.ekran",SP],
+  ["szkic-pol.mjs","&&teraz<r.do","",SP],
+  ["szkic-pol.mjs","do:teraz()+(wspolne()?WSPOLNE:WLASNE),...rekord}\n    if(!kopia)","do:teraz()+WLASNE,...rekord}\n    if(!kopia)",SP],
+  ["alpha/mobile/klucz.mjs","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto,k.rola])","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto])",SP],
   ["genesis/most-one.mjs", "trenerzy.length===1?trenerzy[0]:''", "trenerzy[0]??''",'rc24-relacje.test.mjs'],
   ["genesis/most-one.mjs", "return t?.stan==='udzielona'?t.czas:0", "return t?.stan==='udzielona'&&t.wersja>1?t.czas:0",'rc24-relacje.test.mjs'],
   ["rozmowa-treningu.mjs", "w.odbiorca===z.odbiorca&&sprzedZgody(w,z.odZgody)", "w.odbiorca===z.odbiorca",XW],

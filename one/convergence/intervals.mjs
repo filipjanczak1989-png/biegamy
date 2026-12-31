@@ -196,7 +196,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
         wymagaj(pol2?.stan==='czynne'&&pol2.od===pol.od&&pol2.org===pol.org,409,'Połączenie zmieniło się w trakcie')
         const zapisz=(r,stan,kolizje=null)=>sql.zapisz.run(pol.org,pol.konto,r.id,stan,podpis(r),r.dzien,JSON.stringify(r),kolizje&&JSON.stringify(kolizje))
         for(const [r,stan] of pozostale)zapisz(r,stan)
-        for(const w of wyniki)zapisz(wedlugId.get(w.id),['bez zmian','poprawiona'].includes(w.stan)?'zapisana':w.stan,w.kolizje)
+        for(const w of wyniki)zapisz(wedlugId.get(w.id),['bez zmian','poprawiona'].includes(w.stan)?w.start==='inny'?'inny start':'zapisana':w.stan,w.kolizje)
       }
       if(doDziennika.length)p.wTle(pol.konto,pol.org,s=>{
         importy.zrodlo(p,s,'intervals',doDziennika.map(doBramki),zanotuj)
@@ -403,7 +403,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       return {planWlaczony:true}
     }
     async function polecenie(sesja,rewizja,q){
-      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planWylacz:''}
+      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planPonow:'',planWylacz:''}
       wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(pola,q.typ)&&
         Object.keys(q).filter(x=>x!=='typ').sort().join(' ')===pola[q.typ].split(' ').filter(Boolean).sort().join(' '))
       const pol=sql.polaczenie.get(k.konto)
@@ -442,6 +442,16 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           if(!(pol.zakres??'').includes(ZAKRES_PLANU))return polacz(k,q,ZAKRES+','+ZAKRES_PLANU,UJAWNIENIE_PLANU)
           wymagaj(q.ujawnienie===UJAWNIENIE_PLANU.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
           return wlaczPlan(pol)
+        // Trening, który wymaga sprawdzenia, wysyła jeszcze raz tylko osoba. Zastępuje to, co stoi w kalendarzu pod naszym numerem.
+        case 'planPonow':{
+          wymagaj(pol?.stan==='czynne'&&pol.plan&&pol.org===k.org,409,'Plan nie trafia na zegarek')
+          await praca.get('plan/'+k.konto)
+          osoba(sesja,rewizja)
+          wymagaj(naZegarek.ponow(k.konto),409,'Nie ma treningów do ponownego wysłania')
+          zmien(k.konto,pol.od,{plan_blad:null,plan_odcisk:null})
+          await wyslijPlan(k.konto)
+          return {ponowiono:true}
+        }
         case 'planWylacz':{
           wymagaj(pol?.stan==='czynne'&&pol.plan,409,'Plan nie trafia na zegarek')
           await praca.get('plan/'+k.konto)

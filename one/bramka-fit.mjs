@@ -128,7 +128,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
         let z=wersje.at(-1)
         if(!z.aktywny)return wynik('ukryta')
         if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny start')
-        if(w.metry===z.metry&&w.czas===z.czas&&w.ruch===z.ruch)return wynik('bez zmian')
+        // Start i strefa zostają z pierwszego pomiaru, ale człowiek ma wiedzieć, że źródło podaje dziś inne (VI-M11, VI-M12). Od minuty, żeby nie zgłaszać zaokrągleń.
+        const inaczej=wersje[0].start!=='dzien'&&(Math.abs(w.utc-wersje[0].utc)>=60000||w.strefa!==wersje[0].strefa)?{start:'inny'}:{}
+        if(w.metry===z.metry&&w.czas===z.czas&&w.ruch===z.ruch)return wynik('bez zmian',inaczej)
         if(poprawiony(wersje))return wynik('poprawka człowieka')
         const inne=kolizje({...z,czas:w.czas})
         if(inne.length>kolizje(z).length)return wynik('kolizja',{kolizje:inne})
@@ -140,7 +142,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         if(w.czas!==z.czas||w.ruch!==z.ruch)rewizja('opis',undefined,{nazwa:z.nazwa??'',czas:w.czas,ruch:w.ruch})
         aktywne[aktywne.findIndex(x=>tenSam(x,z))]=z
         znane.set(z.id,[...wersje,z])
-        return wynik('poprawiona')
+        return wynik('poprawiona',inaczej)
       })
       zanotuj(wyniki)
       return wyniki

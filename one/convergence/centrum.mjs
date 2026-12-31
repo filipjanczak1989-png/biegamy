@@ -314,7 +314,18 @@ function planNaZegarek(s,plan){
     przycisk(s,'Zgadzam się, wysyłaj plan na zegarek',async()=>plan.prawo?(await one('zegarek',q),gotowe):polaczZegarek(q,gotowe,'Plan nie trafia na zegarek. Połączenie zegarka zostało bez zmian.'))
     return
   }
-  el(s,'p',plan.ile?'Wysłane biegi: '+plan.ile+', ostatni '+plan.do+'. Zegarek pobierze je przy synchronizacji.':'W planie na najbliższe 14 dni nie ma biegów do wysłania.')
+  // Trzy różne rzeczy: przyjęte przez intervals.icu, widoczne w kalendarzu i takie, przy których One i kalendarz się różnią. Żadna nie mówi, że zegarek już je ma.
+  if(plan.ile)el(s,'p','Potwierdzone w kalendarzu intervals.icu · '+plan.ile+', ostatni '+plan.do+'. Zegarek pobierze je przy swojej synchronizacji.')
+  if(plan.wyslano)el(s,'p','Wysłane, czekają na potwierdzenie · '+plan.wyslano+'. Sprawdzamy to co kilka minut.','sub')
+  if(plan.doSprawdzenia.length){
+    el(s,'p','Wymaga sprawdzenia · '+plan.doSprawdzenia.length)
+    const lista=el(s,'ul')
+    for(const w of plan.doSprawdzenia)el(lista,'li',w.dzien+' · '+w.opis)
+    el(s,'p','Jeśli to Twoja zmiana w intervals.icu, nic nie rób. Niczego tam sami nie poprawiamy.','sub')
+    pewny(s,'Wyślij te treningi jeszcze raz','Zastąpimy je wersją z planu w One. Twoje zmiany w tych wpisach znikną.','Tak, wyślij jeszcze raz',
+      async()=>{await one('zegarek',{typ:'planPonow'});return 'Wysłano jeszcze raz. Stan każdego treningu zobaczysz tutaj.'})
+  }
+  if(!plan.ile&&!plan.wyslano&&!plan.doSprawdzenia.length)el(s,'p','W planie na najbliższe 14 dni nie ma biegów do wysłania.')
   if(plan.ostatnio)el(s,'p','Ostatnia zmiana '+kiedy(plan.ostatnio)+'.','cichy')
   przycisk(s,'Przestań wysyłać plan',async()=>{
     const w=await one('zegarek',{typ:'planWylacz'})
@@ -909,7 +920,7 @@ const sekcje={
     for(const w of z.uwagi){
       const r=el(s,'div','','wiersz'),ukryj=['zniknęła u źródła','inny rodzaj'].includes(w.uwaga)
       el(r,'span',opis(w)+'. '+{'zniknęła u źródła':'Tego treningu nie ma już w intervals.icu. W dzienniku nadal jest.','inny rodzaj':'W intervals.icu to już nie jest bieg. W dzienniku nadal jest.',
-        'inny start':'W intervals.icu zmieniła się godzina startu. Dziennik zachowuje pierwszą.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
+        'inny start':'W intervals.icu zmieniła się godzina startu albo strefa czasowa. Dziennik zachowuje pierwszą, a dystans i czas są nowe, jeśli się zmieniły.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
       if(ukryj)przycisk(r,'Ukryj w dzienniku',async()=>{await one('koryguj',{wersja:z.dziennik,id:w.id,dostawca:'intervals',operacja:'wycofaj'});await one('zegarek',{typ:'synchronizuj'}).catch(()=>{});return 'Ukryto wpis.'},'grozny')
     }
     if(z.ostatnie.length){
