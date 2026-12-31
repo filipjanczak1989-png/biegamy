@@ -1,0 +1,75 @@
+(node:156019) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F16","label":"GPS fixed","sha":"9b370c96bc7d2e7f85191c7a0dedf5cecdb3e81b35d2107f061f2e01640f1b7e","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nŚlad GPS i licznik zegarka się nie zgadzają: po śladzie 0 km, według licznika 3 km. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✖ F16 GPS fixed (3021.246874ms)
+OBS {"id":"F20","label":"GPS double","sha":"95d914f79b5ede594d981f1245e47477cb05af37190888ce03f6c49ec1c6d579","session":3000,"duration":1020,"record":3000,"samples":903,"preview":"10.01.2026, 06:15:00 (Warszawa) · 3 km · 17:00 łącznie z postojami. W ruchu 15:00.\n\nŹródło · plik FIT · średnie tempo 5:00 min/km. To jeszcze nie jest w dzienniku.\n\nCzas obejmuje 120 s bez zapisu między segmentami.\n\nŚlad GPS i licznik zegarka się nie zgadzają: po śladzie 6 km, według licznika 3 km. Zapisujemy dystans z licznika. Sprawdź, czy to ten bieg i ta trasa. Na bieżni i pod dachem to zwykła rzecz.\n\nPotwierdzam zapis FIT do dziennikaAnuluj zapis FIT","offered":true,"http":200,"values":[null,null,null,null],"payload":["lapy","potwierdzam","wersja","zrodlo"],"laps":3,"persisted":[[3000,1020,900,null]],"saved":[3000]}
+✖ F20 GPS double (4103.260155ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8665.443754
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/v/fit.mjs:73:2
+✖ F16 GPS fixed (3021.246874ms)
+  AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
+  + actual - expected
+
+  + [
+  +   3000
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3000 ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/v/fit.mjs:73:2
+✖ F20 GPS double (4103.260155ms)
+  AssertionError [ERR_ASSERTION]: no silent commit of conflicting summaries after generic confirmation
+  + actual - expected
+
+  + [
+  +   3000
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/v/fit.mjs:142:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3000 ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+fit failed
+(node:156483) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"id":"F16","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F16 GPS fixed (4043.359072ms)
+OBS {"id":"F20","before":{"meters":[3000],"month":3000,"week":[3000],"records":[0,0,0,0]},"fix":200,"fixed":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]},"retry":200,"after":{"meters":[3041],"month":3041,"week":[3041],"records":[0,0,0,0]}}
+✔ F20 GPS double (2795.953883ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8161.762463

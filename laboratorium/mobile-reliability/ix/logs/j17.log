@@ -1,0 +1,50 @@
+(node:159584) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OBS {"fault":false,"sent":false,"before":{"zrodlo":"lokalna","tresc":"Dziś w planie: Interwały 6,2 km."},"initial":[],"http":200,"response":{"tresc":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.","zrodlo":"brak","czesci":[{"rodzaj":"rekomendacja","tekst":"To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok."},{"rodzaj":"uwaga","tekst":"Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}],"zdrowie":true,"pilne":true},"newSession":true,"after":{"tresc":"Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.","zrodlo":"brak","zdrowie":true,"pilne":true},"flag":"112-1783335600000","first":[],"final":[],"journal":[]}
+✔ J17 {"fault":false,"sent":false} (3217.785743ms)
+OBS {"fault":false,"sent":true,"before":{"zrodlo":"lokalna","tresc":"Dziś w planie: Interwały 6,2 km."},"initial":[[1001,"- Bieg 6.2km"]],"http":200,"response":{"tresc":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.","zrodlo":"brak","czesci":[{"rodzaj":"rekomendacja","tekst":"To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok."},{"rodzaj":"uwaga","tekst":"Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można."}],"zdrowie":true,"pilne":true},"newSession":true,"after":{"tresc":"Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”.","zrodlo":"brak","zdrowie":true,"pilne":true},"flag":"112-1783335600000","first":[[1001,"- Bieg 6.2km"]],"final":[[1001,"- Bieg 6.2km"]],"journal":["POST","GET","GET"]}
+✔ J17 {"fault":false,"sent":true} (797.69493ms)
+OBS {"fault":true,"sent":false,"before":{"zrodlo":"lokalna","tresc":"Dziś w planie: Interwały 6,2 km."},"initial":[],"http":200,"response":{"tresc":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można. Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz.","zrodlo":"brak","czesci":[{"rodzaj":"rekomendacja","tekst":"To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok."},{"rodzaj":"uwaga","tekst":"Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można. Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz."}],"zdrowie":true,"pilne":true},"newSession":true,"after":{"zrodlo":"lokalna","tresc":"Dziś w planie: Interwały 6,2 km."},"flag":null,"first":[[1001,"- Bieg 6.2km"]],"final":[[1001,"- Bieg 6.2km"]],"journal":["POST","GET"]}
+✖ J17 {"fault":true,"sent":false} (32846.409136ms)
+OBS {"fault":true,"sent":true,"before":{"zrodlo":"lokalna","tresc":"Dziś w planie: Interwały 6,2 km."},"initial":[[1001,"- Bieg 6.2km"]],"http":200,"response":{"tresc":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można. Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz.","zrodlo":"brak","czesci":[{"rodzaj":"rekomendacja","tekst":"To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok."},{"rodzaj":"uwaga","tekst":"Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można. Nie udało mi się tego zapisać. Gdy wrócisz do rozmowy, powiedz mi o tym jeszcze raz."}],"zdrowie":true,"pilne":true},"newSession":true,"after":{"zrodlo":"lokalna","tresc":"Dziś w planie: Interwały 6,2 km."},"flag":null,"first":[[1001,"- Bieg 6.2km"]],"final":[[1001,"- Bieg 6.2km"]],"journal":["POST","GET","GET"]}
+✖ J17 {"fault":true,"sent":true} (31602.047168ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68891.362543
+
+✖ failing tests:
+
+test at laboratorium/mobile-reliability/ix/j17.mjs:47:64
+✖ J17 {"fault":true,"sent":false} (32846.409136ms)
+  AssertionError [ERR_ASSERTION]: protection or export
+      at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/ix/j17.mjs:78:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at laboratorium/mobile-reliability/ix/j17.mjs:47:64
+✖ J17 {"fault":true,"sent":true} (31602.047168ms)
+  AssertionError [ERR_ASSERTION]: protection or export
+      at TestContext.<anonymous> (file:///tmp/nr8/qa/laboratorium/mobile-reliability/ix/j17.mjs:78:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
