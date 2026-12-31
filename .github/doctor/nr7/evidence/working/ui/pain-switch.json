@@ -1,0 +1,24 @@
+{
+  "overlay": false,
+  "id": "pain-switch",
+  "sha": "9ccb2a7ab692e52afa8e980d9f2ef21ce854beb3",
+  "chromium": "156.0.8078.79",
+  "tabs": [
+    {
+      "requests": [
+        [
+          "zapiszBol",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto, a odzyskasz wpisane pola.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "preWrite": [],
+      "offers": [],
+      "value": "",
+      "hint": [],
+      "restored": false,
+      "safe": true
+    }
+  ],
+  "status": "PASS"
+}

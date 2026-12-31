@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/tmp/nr6pinned/.github/doctor/nr6/validate.py", line 79, in <module>
+    if __name__=='__main__':main(Path(sys.argv[1]),sys.argv[2])
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/nr6pinned/.github/doctor/nr6/validate.py", line 45, in main
+    base=baseline(folder,sha)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/nr6pinned/.github/doctor/nr6/validate.py", line 40, in baseline
+    assert all(r['cases']['outbound/'+k]=='PASS' for k in ('phantom','partial','lost'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

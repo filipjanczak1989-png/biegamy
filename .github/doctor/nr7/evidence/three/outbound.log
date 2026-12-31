@@ -1,0 +1,18 @@
+OBS {"id":"phantom","hit":1,"before":{"count":0,"sent":2,"review":[],"error":false,"rows":[],"other":true,"requests":["POST","GET"]},"after":{"count":2,"sent":0,"review":[],"error":false,"rows":[[1004,"2026-01-06T00:00:00","- Bieg 5km"],[1005,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","POST","GET"]}}
+✔ phantom (891.309322ms)
+OBS {"id":"partial","hit":1,"before":{"count":1,"sent":1,"review":[],"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"sent":0,"review":[],"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1004,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","POST","GET"]}}
+✔ partial (536.895311ms)
+OBS {"id":"lost","hit":0,"before":{"count":0,"sent":0,"review":[],"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST"]},"after":{"count":2,"sent":0,"review":[],"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ lost (528.159435ms)
+OBS {"id":"edit","hit":0,"before":{"count":1,"sent":0,"review":["inna"],"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]},"after":{"count":1,"sent":0,"review":["inna"],"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","GET"]}}
+✔ edit (513.072242ms)
+OBS {"id":"conflict","hit":1,"before":{"count":1,"sent":0,"review":["inna"],"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":1,"sent":0,"review":["inna"],"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]}}
+✔ conflict (525.473356ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3220.2749

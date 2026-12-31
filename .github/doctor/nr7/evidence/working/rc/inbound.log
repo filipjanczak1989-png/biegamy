@@ -1,0 +1,22 @@
+OBS {"id":"edit","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7411,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":["poprawka człowieka"],"error":null,"count":1}}
+✔ edit (1045.240117ms)
+OBS {"id":"midnight","before":{"rows":[["i1001",7315,2640,2580,1767308100000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767308100000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1}}
+✔ midnight (442.282073ms)
+OBS {"id":"year","before":{"rows":[["i1001",7315,2640,2580,1767221700000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7411,2640,2580,1767221700000,"Europe/Warsaw","Garmin A"]],"warn":["poprawka człowieka"],"error":null,"count":1}}
+✔ year (530.556754ms)
+OBS {"id":"dualCorrect","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7411,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":["poprawka człowieka"],"error":null,"count":1}}
+✔ dualCorrect (412.583366ms)
+OBS {"id":"zoneShift","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":["inny start"],"error":null,"count":1}}
+✔ zoneShift (446.595097ms)
+OBS {"id":"separate","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"],["i1002",7315,2640,2580,1767366000000,"Europe/Warsaw","Garmin COROS B"]],"warn":[],"error":null,"count":2},"after":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"],["i1002",7315,2640,2580,1767366000000,"Europe/Warsaw","Garmin COROS B"]],"warn":[],"error":null,"count":2}}
+✔ separate (397.050708ms)
+OBS {"id":"changed","before":{"rows":[["i1001",7315,2640,2580,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":[],"error":null,"count":1},"after":{"rows":[["i1001",7315,2640,2530,1767351600000,"Europe/Warsaw","Garmin A"]],"warn":["inny start"],"error":null,"count":1}}
+✔ changed (454.628151ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3942.623078

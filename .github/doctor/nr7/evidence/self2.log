@@ -1,0 +1,23 @@
+observed ['XXXIV-01', 'XXXIV-02', 'XXXIV-03']
+coverage ['coverage']
+SHA ['SHA']
+pain ['pain', 'restart']
+history ['history', 'restart']
+plans ['plans', 'restart']
+restart ['history', 'restart']
+protection ['protection', 'restart']
+XXXIV-01 ['XXXIV-01', 'restart']
+XXXIV-02 ['XXXIV-02', 'plans', 'restart']
+XXXIV-03 ['XXXIV-03']
+ack ['ack']
+remote ['remote']
+warning ['warning']
+rollback ['rollback']
+rollback ['rollback']
+receipt ['receipt']
+VI statuses on corrupt copy PASS
+receipt ['receipt']
+VI statuses on corrupt copy PASS
+receipt ['receipt']
+VI statuses on corrupt copy PASS
+detected 18 / 18 FP 0 /16

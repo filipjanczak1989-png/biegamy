@@ -1,0 +1,18 @@
+OBS {"id":"phantom","hit":1,"before":{"count":0,"error":false,"rows":[],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1004,"2026-01-06T00:00:00","- Bieg 5km"],[1005,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","POST","GET"]}}
+✔ phantom (933.784036ms)
+OBS {"id":"partial","hit":1,"before":{"count":1,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"]],"other":true,"requests":["POST","GET"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1004,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","POST","GET"]}}
+✔ partial (455.445648ms)
+OBS {"id":"lost","hit":0,"before":{"count":0,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST"]},"after":{"count":2,"error":false,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 5km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","POST","GET"]}}
+✔ lost (487.434469ms)
+OBS {"id":"edit","hit":0,"before":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]},"after":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET","GET"]}}
+✔ edit (402.46055ms)
+OBS {"id":"conflict","hit":1,"before":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET"]},"after":{"count":1,"error":true,"rows":[[1002,"2026-01-06T00:00:00","- Bieg 19km"],[1003,"2026-01-07T00:00:00","- Bieg 7km"]],"other":true,"requests":["POST","GET","GET"]}}
+✔ conflict (409.046039ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2930.387124

@@ -1,0 +1,28 @@
+✖ KOP-01 snapshot before revocation (3.702062ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18.066121
+
+✖ failing tests:
+
+test at ../../workspace/pa/nlb/.github/doctor/nr7/cold-copy.mjs:13:1
+✖ KOP-01 snapshot before revocation (3.702062ms)
+  Error: unable to open database file
+      at genesis (file:///tmp/seven146/one/genesis/genesis.mjs:37:12)
+      at Object.start (file:///tmp/seven146/one/convergence/srodowisko.mjs:57:7)
+      at swiat (file:///tmp/seven146/one/convergence/swiat-fit.mjs:25:31)
+      at phase (file:///workspace/pa/nlb/.github/doctor/nr7/cold-copy.mjs:18:17)
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr7/cold-copy.mjs:28:25)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 14,
+    errstr: 'unable to open database file'
+  }

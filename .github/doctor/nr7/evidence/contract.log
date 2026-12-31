@@ -1,0 +1,67 @@
+✔ alarm bez otwartej karty: po restarcie serwera inne urządzenie nadal nie dostaje planu, a zgoda lekarza zamyka sprawę na stałe (1458.36361ms)
+✔ zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, granica trzydziestu dni i cofnięty zegar (23.756ms)
+✔ awaria zapisu: alarm obowiązuje, przyznaje się do niej i zapisuje przy pierwszej okazji; nieudane zamknięcie nie zdejmuje alarmu (13.221388ms)
+✔ zapis, którego nie da się odczytać, to nie brak alarmu (8.599438ms)
+▶ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany
+  ✔ stoją (41.469833ms)
+  ✔ padają (31.891737ms)
+✔ odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany (74.01881ms)
+✔ gdy alarmu nie udało się zapisać, człowiek słyszy to w odpowiedzi (26.071261ms)
+✔ usunięcie rozmowy nie zdejmuje alarmu, a zapis ostrożności znika tylko osobną decyzją (WIE-11) (731.709425ms)
+✔ zajęta baza: usunięcie zapisu ostrożności kończy się błędem, a nie obietnicą (23.713719ms)
+✔ usunięcie i zamknięcie działają po restarcie, a godzina bez alarmu nie mówi, że był (1.614123ms)
+✔ zapis kroków: te same kilometry co w planie, składnia sprawdzona na zegarku, a słowa trenera nie udają kroków (2.072349ms)
+✔ włączenie: osobna zgoda i osobny zakres, potem biegi na 14 dni idą za planem trenera i własnym (1393.979562ms)
+✔ koniec współpracy, rozłączenie i usunięcie konta: przyszłe treningi znikają z zegarka, zanim odwołamy dostęp (1565.671333ms)
+✔ awarie: nic nie ginie i nic się nie dubluje, a odmowa zapisu wyłącza wysyłanie z wyjaśnieniem (655.400578ms)
+✔ trening w drodze: odwołany przed ponowieniem albo rozłączony w trakcie nie zostaje w kalendarzu na zawsze (776.70743ms)
+✔ wyłączenie planu i utrata roli: przyszłe treningi znikają także po awarii, a miniony zostaje w kalendarzu osoby (621.269142ms)
+✔ wyłączenie po odebraniu prawa do kalendarza mówi wprost, że treningi trzeba usunąć tam samemu (449.731194ms)
+✔ trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z One (578.586542ms)
+▶ dawny wpis bez potwierdzonego właściciela zostaje w kalendarzu, a osoba dostaje prośbę o sprawdzenie
+  ✔ cudza aplikacja (547.611874ms)
+  ✔ bez właściciela (527.285448ms)
+  ✔ nie znamy dawnej aplikacji (537.398502ms)
+  ✔ nasza dawna (506.915453ms)
+  ✔ ta sama aplikacja co dziś (487.486016ms)
+✔ dawny wpis bez potwierdzonego właściciela zostaje w kalendarzu, a osoba dostaje prośbę o sprawdzenie (2607.777371ms)
+✔ kopia danych mówi, co wysłaliśmy i na jakiej zgodzie (401.088406ms)
+✔ intervals.icu odpowiada 200, ale nie usuwa: One nie mówi, że usunęło, i próbuje dalej (493.251186ms)
+▶ kalendarza nie da się odczytać po usunięciu: wynik jest niepewny, a nie udany
+  ✔ {"kod":503} (436.933746ms)
+  ✔ {"kod":403} (429.617153ms)
+  ✔ "urwana" (405.908107ms)
+  ✔ {"kod":200,"tresc":{}} (392.021873ms)
+✔ kalendarza nie da się odczytać po usunięciu: wynik jest niepewny, a nie udany (1665.398777ms)
+✔ odwołany trening, którego intervals.icu nie usunęło, nie znika z rachunku One (503.15847ms)
+✔ potwierdzenie obcego treningu, innego dnia albo dwa razy tego samego nie jest przyjęciem planu (488.496432ms)
+✔ odpowiedź bez naszych numerów rozstrzyga odczyt kalendarza, a nie domysł (478.53707ms)
+✔ rozłączenie nie odwołuje dostępu, dopóki przyszłe treningi stoją w kalendarzu (435.00129ms)
+▶ wpis innej aplikacji z takim samym numerem zostaje w kalendarzu: przy wyłączeniu, odwołaniu i rozłączeniu
+  ✔ pole klienta jest · wylacz (428.071593ms)
+  ✔ pole klienta jest · odwolaj (662.910465ms)
+  ✔ pole klienta jest · rozlacz (456.357084ms)
+  ✔ pola klienta nie ma · wylacz (416.187727ms)
+  ✔ pola klienta nie ma · odwolaj (416.085258ms)
+  ✔ pola klienta nie ma · rozlacz (543.460478ms)
+✔ wpis innej aplikacji z takim samym numerem zostaje w kalendarzu: przy wyłączeniu, odwołaniu i rozłączeniu (2924.443857ms)
+✔ trening wysłany przez 1.4.4 nie ma zapisanego numeru zdarzenia: gdy zwykłe usunięcie nie zadziała, One mówi prawdę i nie kasuje w ciemno (507.832993ms)
+✔ dwa treningi z jednym numerem zdarzenia to nie jest przyjęcie planu (467.915201ms)
+✔ nieudana zmiana treningu nie gubi numeru zdarzenia, po którym umiemy je usunąć (479.56962ms)
+✔ kadencja nie znika z treningu, a dwa biegi jednego dnia da się odróżnić bez podawania pory (430.505913ms)
+✔ INT-09: „zapisane” bez wpisu w kalendarzu to „wysłano”, a nie „potwierdzono”. Ponowienie nie powiela, także po restarcie i w odwrotnej kolejności (1166.311489ms)
+✔ INT-09: wpis widać dopiero po kilku minutach. Czekamy bez drugiego zapisu i bez błędu, także przy poprawce, gdy kalendarz pokazuje jeszcze starą wersję (534.326937ms)
+✔ INT-09: zapisu nie widać mimo ponowień. Po godzinie trening wymaga sprawdzenia i nie zalewamy intervals.icu zapytaniami (661.381951ms)
+✔ INT-09: wpis zmieniony w kalendarzu. One tego nie potwierdza, nie nadpisuje i mówi o tym. Ponownie wysyła dopiero osoba (4052.973491ms)
+✔ INT-09: jedna pusta odpowiedź nie znaczy, że treningi zniknęły, a własna kopia znika bez ruszania cudzych wpisów (406.810234ms)
+✔ INT-09: zapis się udał, a sprawdzić się nie da. Chwilowy błąd i limit ponawiamy bez powielania, brak prawa do odczytu mówimy wprost (1674.22456ms)
+✔ INT-09: zapis z wydania 1.4.5 nie jest dowodem. Po aktualizacji sprawdzamy go w kalendarzu, a powrót do 1.4.5 niczego nie psuje (482.145759ms)
+✔ INT-09: w kalendarzu jest nasz numer, ale pod innym dniem. To nie jest potwierdzenie (438.314575ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27724.183674
