@@ -2,6 +2,8 @@
 
 Laboratorium i atrapy, 0 USD, bez wywołań Haiku. One nie zostało zmienione. Decyzja o włączeniu należy do integratora.
 
+> **Aktualizacja 31.12.2026:** decyzja Dyrekcji, łata dla bieżącego 1.4.7 i warunki dopuszczenia są w `DECYZJA-I-ODBIOR.md`. Poniżej pozostaje pierwotny pomiar na 1.4.6.
+
 ## Najkrócej
 
 1. **Fałszywych alarmów ta propozycja nie naprawia.** Na części niewidzianej jest ich więcej: 85 zamiast 76 na 280. Znika tylko rodzina „Źle mnie zrozumiałeś” i kilka zwrotów.
