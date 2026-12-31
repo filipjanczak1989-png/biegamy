@@ -41,7 +41,7 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // ulica: opis ulicy Miasta Dobra liczonej z dzienników (heritage/ulica-one.mjs). Znak usunięcia podaje próba.
 // zBledami: próba celowo wywołuje błąd serwera. Bez tego każdy wyjątek, którego kod nie przewidział, kończy próbę niepowodzeniem.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{wieslaw=process.env.BM_BEZ_WIESLAWA!=='1',silnikWieslawa=null,director=false,beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,telefonBiegu=null,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false,katalogProby=null,swiadekProby=null}={}){
+export function srodowisko(t,{wieslaw=process.env.BM_BEZ_WIESLAWA!=='1',silnikWieslawa=null,poTerminieOchrony,director=false,beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,telefonBiegu=null,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false,katalogProby=null,swiadekProby=null}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -61,7 +61,7 @@ export function srodowisko(t,{wieslaw=process.env.BM_BEZ_WIESLAWA!=='1',silnikWi
     g=genesis(join(dir,'genesis.sqlite'),{swiadek:swiadekProby??(katalogProby?obokDanych(dir):join(dir,'swiadek-one'))})
     przygotuj?.(g)
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'),{timeout:5000})
-    const uslugi=klub(join(dir,'klub.sqlite'),{swiadek:g.swiadek,dopuszczona:k=>decyzjaFit(g,k).ok,...(telefonBiegu?{biegZTelefonu:biegZTelefonu(telefonBiegu)}:{}),
+    const uslugi=klub(join(dir,'klub.sqlite'),{swiadek:g.swiadek,poTerminieOchrony,dopuszczona:k=>decyzjaFit(g,k).ok,...(telefonBiegu?{biegZTelefonu:biegZTelefonu(telefonBiegu)}:{}),
       ...(zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})})
     if(silnikWieslawa)uslugi.czeslaw=silnikWieslawa(uslugi.czeslaw)
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))

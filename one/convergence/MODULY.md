@@ -40,7 +40,8 @@ World, Wiesław Next i inne moduły powstają obok One, mają własnych właści
 ## Jak wyłączyć moduł
 
 - **Na serwerze, od ręki:** `"wylaczone": ["world"]` w `konfiguracja.json` i ponowny start. Serwer może moduł wyłączyć, ale nie włączy takiego, którego nie dopuszcza wydanie.
-- **Same rekomendacje Wiesława:** `"wylaczone": ["wieslaw-rekomendacje"]`. Rozmowa i ochrona zostają. Zakres i zależności: `czeslaw/REKOMENDACJE.md`.
+- **Wiesław jest opcjonalny i domyślnie wyłączony** (INDEPENDENT ONE, 31.12.2026). Włącza go tylko `"wieslaw": true`, a na własnym komputerze `BM_WIESLAW=1`. Bez tego One jest kompletne: `koordynacja/WERDYKT-ONE-1.4.7.md`.
+- **Same rekomendacje Wiesława, gdy jest włączony:** `"wylaczone": ["wieslaw-rekomendacje"]`. Rozmowa i ochrona zostają. Zakres i zależności: `czeslaw/REKOMENDACJE.md`.
 - **W wydaniu:** `stan:'niedopuszczony'` i `powod` w `one/moduly.mjs`. Od tej chwili próby tego modułu nie zatrzymują odbioru całości (`convergence/kandydat.mjs`), a pozostałe są nadal obowiązkowe.
 
 Osoba nie traci niczego swojego: dawne wyniki World widać dalej, a plan, dziennik i konto nie zależą od modułów. Po wyłączeniu Studio OS zostają zapisy na zajęcia, obecności, lokalizacje i zapłacone karnetem wejścia, bo prowadzi je dziennik wizyt One. Znikają ekrany obiektu i strona `/stanowisko`, a urządzenia dostają odmowę.

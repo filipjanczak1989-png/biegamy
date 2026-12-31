@@ -31,10 +31,13 @@ const dlugo=r=>r.startsWith('znak-')?ZNAKI[r.slice(5)]:PAMIEC_DNI*DOBA
 // Gdy zapis się nie uda nigdzie, alarm obowiązuje z pamięci, a próby trwają co dwie sekundy, aż się uda.
 // planNiepewny(osoba): plan w bazie może być starszy od tego, który osoba ostatnio widziała.
 // poBlokadzie(osoba): sygnał dla reszty One, że trening właśnie wstrzymano. Bez poziomu i bez słów.
-export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()=>{},planNiepewny=()=>false}={}){
+// poTerminie: co po 30 dniach, gdy informacja o sprawie znika (RC XXXVIII-01). „wraca”: plan wraca sam, tak było zawsze. „potwierdz”: rodzaj i godzina znikają
+// tak samo, a trening stoi do jednego świadomego potwierdzenia. Wybór należy do Dyrektora, lekarza i prawnika (SPIS-1.4.7), kod niczego nie rozstrzyga.
+export const PO_TERMINIE=Object.freeze(['wraca','potwierdz'])
+export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poTerminie='wraca',poBlokadzie=()=>{},planNiepewny=()=>false}={}){
   // zamkniete: kiedy osoba ostatnio wyczyściła rozmowę albo zamknęła sprawę. Służy otwartym kartom: stara karta nie przywraca zapisu usuniętego na innym
   // urządzeniu, także po restarcie serwera (Astra I, LATE-RESTART). To sama godzina. Powstaje przy każdym czyszczeniu rozmowy, więc nie mówi, że był alarm.
-  const pamiec=new Map(),zamkniete=new Map()
+  const pamiec=new Map(),zamkniete=new Map(),potwierdzany=poTerminie==='potwierdz'&&!!zapas
   const zamknieto=osoba=>{zamkniete.delete(osoba);zamkniete.set(osoba,zegar());while(zamkniete.size>ile)zamkniete.delete(zamkniete.keys().next().value)}
   // czeslaw_ostroznosc to tabela z 1.4.4. Trzyma najcięższą otwartą sprawę, żeby powrót do tamtego wydania nie zgubił alarmu.
   db?.exec(`CREATE TABLE IF NOT EXISTS czeslaw_ostroznosc(konto TEXT PRIMARY KEY,poziom TEXT NOT NULL,waga INTEGER NOT NULL,od INTEGER NOT NULL) STRICT;
@@ -125,7 +128,7 @@ export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()
     const m=zlacz(osoba)
     if(!m)return null
     // Zegar cofnięty przed chwilę alarmu niczego nie zamyka.
-    for(const [r,od] of m)if(!(dlugo(r)>zegar()-od))m.delete(r)
+    for(const [r,od] of m)if(!(dlugo(r)>zegar()-od)){m.delete(r);if(potwierdzany&&POZIOMY[r]==='blokada')zapas.zapamietajPowrot(osoba)}
     return m
   }
   function dodaj(osoba,rodzaje,od=zegar()){
@@ -144,6 +147,7 @@ export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()
     const poziom=najciezszy(m)
     // Serwer zginął nagle albo wrócił z kopii: nie wiadomo, czy nie przepadło zgłoszenie. Trening stoi do jednego potwierdzenia, chyba że i tak stoi z pewnego powodu.
     if(zapas&&POZIOMY[poziom]!=='blokada'){const od=zapas.niepewny(osoba);if(od!==null)return {poziom:'niepewny',tryb:'blokada',swiezy:false,nr:'niepewny-'+Math.max(0,od),od}}
+    if(potwierdzany&&POZIOMY[poziom]!=='blokada'&&zapas.czekaNaPowrot(osoba))return {poziom:'powrot',tryb:'blokada',swiezy:false,nr:'powrot-0'}
     // Po odtworzeniu danych nie wiadomo, czy plan w bazie jest ostatni (XXXVII-01). Tego nie rozstrzygnie osoba, tylko nowy zapis planu.
     if(POZIOMY[poziom]!=='blokada'&&planNiepewny(osoba))return {poziom:'plan',tryb:'blokada',swiezy:false,nr:null}
     return poziom&&{poziom,tryb:POZIOMY[poziom],swiezy:zegar()-m.get(poziom)<(SWIEZE[poziom]??0),nr:poziom+'-'+m.get(poziom)}
@@ -182,6 +186,7 @@ export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()
       const s=stan(osoba)
       if(!s||s.nr===null||s.nr!==nr)return 'nieaktualne'
       if(s.poziom==='niepewny')return powod!=='nic'?'zly-powod':zapas.potwierdz(osoba)?'zamkniete':'nieudane'
+      if(s.poziom==='powrot')return powod!=='wracam'?'zly-powod':zapas.wrocil(osoba)?'zamkniete':'nieudane'
       const rodzaje=ZAMYKA[s.poziom]?.[powod]
       if(!rodzaje)return 'zly-powod'
       if(!sql){
@@ -218,6 +223,7 @@ export function straz({zegar=Date.now,ile=5000,db=null,zapas=null,poBlokadzie=()
       let n=0
       if(zapas){
         zapas.sprzataj(PAMIEC_DNI)
+        if(potwierdzany)for(const konto of new Set([...zapas.osoby(),...sql.osoby.all().map(w=>w.konto)]))otwarte(konto)
         for(const konto of zapas.osoby()){const m=zapas.czytaj(konto)?.otwarte;if(m&&[...m].some(([r,od])=>!(dlugo(r)>zegar()-od)))zapas.zapisz(konto,new Map([...m].filter(([r,od])=>dlugo(r)>zegar()-od)))}
       }
       sql.dawno.run(zegar()-PAMIEC_DNI*DOBA)

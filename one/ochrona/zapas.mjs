@@ -29,6 +29,8 @@ const TABELE=`CREATE TABLE IF NOT EXISTS ochrona(konto TEXT NOT NULL,rodzaj TEXT
   CREATE TABLE IF NOT EXISTS przerwy(nr INTEGER PRIMARY KEY,od INTEGER NOT NULL,do INTEGER NOT NULL,wszyscy INTEGER NOT NULL) STRICT;
   CREATE TABLE IF NOT EXISTS potwierdzili(konto TEXT NOT NULL,przerwa INTEGER NOT NULL,PRIMARY KEY(konto,przerwa)) STRICT;
   CREATE TABLE IF NOT EXISTS biegi(id TEXT PRIMARY KEY,tetno INTEGER NOT NULL) STRICT`
+// Tylko w wariancie „potwierdz” (straz.mjs): kto po upływie terminu ma jeszcze świadomie wrócić do treningów. Samo konto, bez rodzaju sprawy i bez godziny.
+const POWROTY='CREATE TABLE IF NOT EXISTS powroty(konto TEXT PRIMARY KEY) STRICT'
 
 // Miejsce na zgłoszenia, gdy bazy odmawiają. Nadpisujemy zajęte już bajty, więc działa także na pełnym dysku.
 function slad(plik){
@@ -149,6 +151,7 @@ export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null,gosc=fa
   if(pozostawione?.uszkodzone)przerwa(zegar()-ROZMOWA,zegar())
   const puls=gosc?null:setInterval(zyje,tetno)
   puls?.unref?.()
+  const saPowroty=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='powroty'").get()
   const rozmawiali=new Map(),trwajace=()=>sql.przerwy.all().filter(p=>p.do>zegar()-(p.wszyscy?30*DOBA:DOBA))
   return Object.freeze({
     pozostawione:pozostawione?.wpisy??[],
@@ -158,7 +161,10 @@ export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null,gosc=fa
       try{return {otwarte:new Map(sql.sprawy.all(konto).map(w=>[w.rodzaj,w.od])),kiedy:sql.kiedy.get(konto)?.kiedy??-1}}catch{return null}
     },
     // Czy w ogóle jest o co pytać. Bez tego baza bez Wiesława dostawałaby jego tabele.
-    wie(konto){const s=this.czytaj(konto);return !s||s.otwarte.size>0||this.niepewny(konto)!==null},
+    wie(konto){const s=this.czytaj(konto);return !s||s.otwarte.size>0||this.niepewny(konto)!==null||this.czekaNaPowrot(konto)},
+    czekaNaPowrot(konto){if(!polacz())return true;try{return saPowroty()&&!!db.prepare('SELECT 1 FROM powroty WHERE konto=?').get(konto)}catch{return true}},
+    zapamietajPowrot:konto=>razem(()=>{db.exec(POWROTY);db.prepare('INSERT OR IGNORE INTO powroty VALUES(?)').run(konto)}),
+    wrocil:konto=>razem(()=>{if(saPowroty())db.prepare('DELETE FROM powroty WHERE konto=?').run(konto)}),
     // Cały stan osoby naraz. kiedy: chwila zamknięcia sprawy, jeśli to ono jest powodem zapisu.
     zapisz:(konto,m,kiedy=null)=>razem(()=>{
       sql.usun.run(konto)
@@ -169,6 +175,7 @@ export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null,gosc=fa
       rozmawiali.delete(konto)
       const w=razem(()=>{
         sql.usun.run(konto);sql.pewny.run(konto)
+        if(saPowroty())db.prepare('DELETE FROM powroty WHERE konto=?').run(konto)
         if(zostaje)return sql.zamknij.run(konto,zegar())
         sql.bezZamkniecia.run(konto)
         for(const t of ['rozmowy','potwierdzili'])db.prepare('DELETE FROM '+t+' WHERE konto=?').run(konto)

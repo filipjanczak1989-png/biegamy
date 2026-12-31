@@ -20,9 +20,10 @@ import {dziennikBolu} from './bol.mjs'
 import {createRequire} from 'node:module'
 import {ochrona} from './ochrona/polecenia.mjs'
 import {retencja} from './ochrona/retencja.mjs'
-import {straz as strazZdrowia,PAMIEC_DNI} from './ochrona/straz.mjs'
+import {straz as strazZdrowia,PAMIEC_DNI,PO_TERMINIE} from './ochrona/straz.mjs'
 import {zapasOchrony} from './ochrona/zapas.mjs'
 import {swiadekPlanow} from './swiadek-planow.mjs'
+import {swiadekWpisow} from './swiadek-wpisow.mjs'
 import {porownywarka} from './porownywarka.mjs'
 import {profilSportowy} from './profil-sportowy.mjs'
 import {analiza} from './analiza.mjs'
@@ -49,9 +50,10 @@ const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia pla
 // zegarek: adapter zewnętrznego źródła treningów. Dostaje bazę i bramkę importów, a osłonę sesji dopiero od serwera.
 // swiadek: {katalog,id} z genesis().swiadek, gdzie leży zapas ochrony po objawie.
 // dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
-export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null,swiadek=null}={}){
+export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null,swiadek=null,poTerminieOchrony='wraca'}={}){
+  if(!PO_TERMINIE.includes(poTerminieOchrony))throw Object.assign(Error('poTerminieOchrony to wraca albo potwierdz'),{kod:503})
   const db=new DatabaseSync(plik,{timeout:5000})
-  let zapas=null,plany=null
+  let zapas=null,plany=null,wpisy=null
   try{
     const id=db.prepare('PRAGMA application_id').get().application_id
     const v=db.prepare('PRAGMA user_version').get().user_version
@@ -206,7 +208,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
       db.exec('PRAGMA busy_timeout=150')
       try{fn()}catch{}finally{db.exec('PRAGMA busy_timeout='+czekanie)}
     }
-    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,planNiepewny,poBlokadzie:konto=>{for(const f of poBlokadzie)bezCzekania(()=>f(konto))}})
+    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,poTerminie:poTerminieOchrony,planNiepewny,poBlokadzie:konto=>{for(const f of poBlokadzie)bezCzekania(()=>f(konto))}})
     const bylyAlarmy=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='czeslaw_alarmy'").get()
     const bywalo=konto=>straznik!==null||bylyAlarmy()||!!zapas?.wie(konto)||planNiepewny(konto),ochronaOsoby=ochrona(czuwanie,{bywalo})
     const treningWstrzymany=konto=>bywalo(konto)&&czuwanie().stan(konto)?.tryb==='blokada'
@@ -525,6 +527,9 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
       sposobOsoby=(org,konto)=>sposob(ustaw(zapisane.aktualne({org,konto})))
       return silnik
     }
-    return {czeslaw:wieslaw,sprzatajPamiec:retencja(db,{ochrona:()=>{if(straznik!==null||bylyAlarmy())return czuwanie().sprzataj();zapas?.sprzataj(PAMIEC_DNI);return 0}}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby:(...a)=>sposobOsoby(...a)}),zegarek:zegarek&&(host=>zegarek({db,importy,aktywnosci,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),jazdy:jazdyZZegarka(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...ochronaOsoby,...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()}
-  }catch(e){try{plany?.zamknij()}catch{}zapas?.zamknij();db.close();throw e}
+    // Treningi i wiadomości potwierdzone po tej kopii (RC XXXIX). Dopiero teraz, gdy moduły założyły już swoje tabele. Bez tego świadka One działa dalej, tylko starsza kopia ich nie odda.
+    let wrociloWpisow=null
+    if(plany)try{wpisy=swiadekWpisow(db,swiadek,{plik});wrociloWpisow=wpisy.przywroc()}catch(e){try{wpisy?.zamknij()}catch{};wpisy=null;wrociloWpisow={blad:e}}
+    return {czeslaw:wieslaw,sprzatajPamiec:retencja(db,{ochrona:()=>{if(straznik!==null||bylyAlarmy())return czuwanie().sprzataj();zapas?.sprzataj(PAMIEC_DNI);return 0}}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby:(...a)=>sposobOsoby(...a)}),zegarek:zegarek&&(host=>zegarek({db,importy,aktywnosci,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),jazdy:jazdyZZegarka(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...ochronaOsoby,...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();wpisy?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()||!!wpisy?.zalega(),wrociloWpisow}
+  }catch(e){try{plany?.zamknij()}catch{}try{wpisy?.zamknij()}catch{}zapas?.zamknij();db.close();throw e}
 }

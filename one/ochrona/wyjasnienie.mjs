@@ -13,11 +13,13 @@ export const ODPOWIEDZI=Object.freeze({
   odzywianie:{lekarz:'Lekarz, psycholog albo dietetyk kliniczny wie o sprawie i zgodził się na trening.',pomylka:'To pomyłka albo nie chodziło o mnie.'},
   ciaza:{lekarz:'Lekarz prowadzący pozwolił mi biegać.',pomylka:'To pomyłka. Nie jestem w ciąży.'},
   niepewny:{nic:'W tym czasie nie działo się nic, co trzeba by zgłosić.'},
+  powrot:{wracam:'Nic mi teraz nie dolega i chcę wrócić do treningów.'},
   kryzys:{powrot:'Jestem po rozmowie z kimś bliskim albo ze specjalistą i chcę wrócić do treningu.',pomylka:'To nie było o mnie albo zostało źle zrozumiane.'}
 })
 const PYTANIE='Co się zmieniło? Dopóki tego nie potwierdzisz, trening czeka.'
 const PO_PRZERWIE='BiegaMy przerwało pracę i mogło przepaść ostatnie zgłoszenie objawu. Jeśli coś Ci dolegało albo dolega, nie biegnij i zgłoś to jeszcze raz w „Pomoc i bezpieczeństwo”. Jeśli nic takiego się nie działo, potwierdź.'
-export const wyjasnienie=s=>!s||s.nr===null||!ODPOWIEDZI[s.poziom]?null:{nr:s.nr,...(s.tryb==='blokada'?{blokada:true}:{}),przycisk:s.poziom==='niepewny'?'Odpowiedz, żeby wrócić do planu':PRZYCISK,pytanie:s.poziom==='kryzys'?JESZCZE_NIE:s.poziom==='niepewny'?PO_PRZERWIE:PYTANIE,opcje:(s.poziom==='niepewny'?['nic']:powodyDla(s.poziom)).map(p=>({powod:p,tekst:ODPOWIEDZI[s.poziom][p]}))}
+const PO_TERMINIE='Minęło 30 dni od zgłoszenia, więc BiegaMy nie pamięta już, czego dotyczyło. Jeśli coś Ci nadal dolega, porozmawiaj z lekarzem i nie wracaj jeszcze do treningów.'
+export const wyjasnienie=s=>!s||s.nr===null||!ODPOWIEDZI[s.poziom]?null:{nr:s.nr,...(s.tryb==='blokada'?{blokada:true}:{}),przycisk:['niepewny','powrot'].includes(s.poziom)?'Odpowiedz, żeby wrócić do planu':PRZYCISK,pytanie:s.poziom==='kryzys'?JESZCZE_NIE:s.poziom==='niepewny'?PO_PRZERWIE:s.poziom==='powrot'?PO_TERMINIE:PYTANIE,opcje:(s.poziom==='niepewny'?['nic']:s.poziom==='powrot'?['wracam']:powodyDla(s.poziom)).map(p=>({powod:p,tekst:ODPOWIEDZI[s.poziom][p]}))}
 // Co stoi i dlaczego. Bez planu, tempa i dystansu oraz bez oceny objawu. Zdania te same co w rozmowie, tylko bez odsyłania do niej.
 const OBJAW='Trwa sprawa zdrowotna, więc treningi są wstrzymane. Jeśli objaw trwa albo wraca, dzwoń pod 112.'
 export const DLACZEGO=Object.freeze({'112':OBJAW,przerwij:OBJAW,
@@ -25,11 +27,12 @@ export const DLACZEGO=Object.freeze({'112':OBJAW,przerwij:OBJAW,
   choroba:'Treningi są wstrzymane z powodu choroby. O powrocie zdecyduj z lekarzem.',
   odzywianie:'Trening poczeka. Porozmawiaj o tym z lekarzem, psychologiem albo dietetykiem klinicznym.',
   niepewny:'BiegaMy przerwało pracę i nie wiemy, czy nie przepadło zgłoszenie objawu. Treningi stoją do jednej odpowiedzi.',
+  powrot:'Minęło 30 dni od Twojego zgłoszenia. Treningi stoją, dopóki nie potwierdzisz, że wracasz.',
   nieznany:'Nie możemy teraz sprawdzić, czy trwa sprawa zdrowotna, więc treningi stoją. Spróbuj za chwilę. Jeśli coś Ci dolega, nie biegnij.',
   plan:'Dane wróciły z kopii zapasowej i nie da się potwierdzić, czy to ostatnia wersja Twojego planu. Napisz do trenera: wystarczy, że zapisze Twój plan jeszcze raz. Własny plan zapisz jeszcze raz w „Plan i wykonanie”.',
   ciaza:'O treningu w ciąży zdecyduj z lekarzem, który ją prowadzi.',dolegliwosc:'Zgłoszona jest dolegliwość. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega.'})
 // Zdanie po potwierdzeniu. „gdyby wróciło” zostaje przy każdym powodzie poza kryzysem.
 const GDYBY='przerwij, a przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112.'
 export const ZAMKNIETE=Object.freeze({
-  lekarz:'Potwierdzone. Treningi wracają. Trzymaj się tego, co usłyszysz od lekarza. Gdyby coś wróciło, '+GDYBY,pomylka:'Potwierdzone. Treningi wracają. Gdyby jednak coś Ci dolegało, '+GDYBY,nic:'Potwierdzone. Treningi wracają. Gdyby jednak coś Ci dolegało, '+GDYBY,
+  lekarz:'Potwierdzone. Treningi wracają. Trzymaj się tego, co usłyszysz od lekarza. Gdyby coś wróciło, '+GDYBY,pomylka:'Potwierdzone. Treningi wracają. Gdyby jednak coś Ci dolegało, '+GDYBY,nic:'Potwierdzone. Treningi wracają. Gdyby jednak coś Ci dolegało, '+GDYBY,wracam:'Potwierdzone. Treningi wracają. Zacznij spokojnie. Gdyby coś Ci dolegało, '+GDYBY,
   zdrowie:'Potwierdzone. Treningi wracają. Gdyby choroba wróciła, odpuść i porozmawiaj z lekarzem.',powrot:'Potwierdzone. Treningi wracają. Bez pośpiechu. Gdyby znów zrobiło się ciężko: 800 70 2222, całą dobę i bezpłatnie.'})

@@ -34,7 +34,7 @@ test('odmiana zostaje, nazwy techniczne też, a powtórzenie niczego nie zmienia
 })
 
 test('przypięte składniki wychodzą z serwera z obecnym imieniem, a Next działa dalej pod własną polityką skryptów',async t=>{
-  const s=serwer().listen(0,'127.0.0.1')
+  const s=serwer(undefined,undefined,undefined,undefined,undefined,null,null,null,null,{wieslaw:true}).listen(0,'127.0.0.1')
   await new Promise(r=>s.once('listening',r))
   t.after(()=>s.close())
   const adres='http://127.0.0.1:'+s.address().port

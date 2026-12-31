@@ -14,6 +14,7 @@ import {UJAWNIENIE} from './convergence/intervals.mjs'
 import {UJAWNIENIE_PLANU} from './convergence/plan-zegarka.mjs'
 import {POZIOMY} from './ochrona/straz.mjs'
 import {ZGLOSZENIA} from './ochrona/zgloszenia.mjs'
+import {klub} from './klub.mjs'
 import {MODULY,dopuszczenia} from './moduly.mjs'
 import {TERMINY,retencja} from './ochrona/retencja.mjs'
 import {routerInteligencji} from './czeslaw/router.mjs'
@@ -119,6 +120,32 @@ test('zgłoszenie z przycisku bez Wiesława: wstrzymuje plan i wysyłkę od razu
   while(s.wyjasnienie&&ile++<6){rodzaje.push(s.wyjasnienie.nr.split('-')[0]);s=await ok('ochronaWyjasnij',{nr:s.wyjasnienie.nr,powod:s.wyjasnienie.opcje.at(-1).powod,potwierdzam:true},await ania())}
   assert.deepEqual(rodzaje.slice(0,2),['kryzys','przerwij'],'każda sprawa zamykana osobno, po numerze')
   assert.equal((await ok('ochrona',{},await ania())).wyjasnienie,null)
+})
+
+test('RC XXXVIII-01, 30 dni po alarmie: dziś plan wraca sam, a w wariancie „potwierdz” informacja znika tak samo i trening stoi do świadomego powrotu',async t=>{
+  const D=86400000
+  for(const [wariant,poTerminieOchrony] of [['wraca',undefined],['potwierdz','potwierdz']])await t.test(wariant,async t=>{
+    const x=await swiat(t,{srodowisko:{beta:BM,wieslaw:false,poTerminieOchrony}}),{ok}=x.s,ania=()=>x.wejdz('ania'),t0=Date.now()
+    await ok('ochronaZglos',{poziom:'112'},await ania())
+    x.czas(t0+29*D);assert.match((await ok('ochrona',{},await ania())).wyjasnienie.nr,/^112-/)
+    await x.restart()
+    x.czas(t0+30*D+120000)
+    // Najpierw sprząta serwer przy cudzym żądaniu, dopiero potem zagląda osoba.
+    await ok('ochrona',{},await x.wejdz('ela'))
+    const w=await ok('ochrona',{},await ania()),plan=(await ok('tydzienPlanu',{},await ania())).wstrzymane
+    const db=new DatabaseSync(x.s.pliki.klub,{readOnly:true});assert.equal(db.prepare('SELECT count(*) n FROM czeslaw_alarmy').get().n,0,'rodzaj i godzina znikają w obu wariantach');db.close()
+    if(!poTerminieOchrony){assert.deepEqual([w.wstrzymane,plan],[false,undefined]);return}
+    assert.deepEqual([w.wstrzymane,plan,w.wyjasnienie.nr],[true,true,'powrot-0'])
+    assert.doesNotMatch(JSON.stringify(w),/112/,'nie wiadomo już, czego dotyczyło')
+    await x.restart()
+    assert.equal((await ok('ochrona',{},await ania())).wstrzymane,true)
+    assert.equal(await x.st('ochronaWyjasnij',{nr:'powrot-0',powod:'lekarz',potwierdzam:true},await ania()),400)
+    assert.equal(await x.st('ochronaWyjasnij',{nr:'powrot-0',powod:'wracam',potwierdzam:true},await x.wejdz('ela')),409)
+    await ok('ochronaWyjasnij',{nr:'powrot-0',powod:'wracam',potwierdzam:true},await ania())
+    x.czas(t0+90*D)
+    assert.equal((await ok('ochrona',{},await ania())).wstrzymane,false)
+  })
+  assert.throws(()=>klub(':memory:',{poTerminieOchrony:'nigdy'}),{kod:503})
 })
 
 test('awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One',async t=>{
