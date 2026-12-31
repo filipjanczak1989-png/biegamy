@@ -87,7 +87,8 @@ export function szkicPol({api,magazyn,wspolne,pasek,teraz=()=>Date.now()}){
   function utrata(rekord,niepewny=false,zapis=null){
     if(rekord&&konto)kopia={v:1,kto:konto,czas:teraz(),do:teraz()+(wspolne()?WSPOLNE:WLASNE),...rekord}
     if(!kopia)return false
-    kopia={...kopia,poUtracie:true,niepewny,...(zapis?{zapis}:{})}
+    // Druga utrata z rzędu (sygnał, a potem 401) nie może zapomnieć, że zapis był niepewny.
+    kopia={...kopia,poUtracie:true,niepewny:niepewny||!rekord&&!!kopia.niepewny,...(zapis?{zapis}:{})}
     if(!wspolne()&&/^[a-f0-9]{32}$/.test(ochrona??'')){
       const moj=++nr,k=ochrona,kto=konto,r=kopia
       void zamknij(k,kto,r).then(z=>{if(moj===nr)try{magazyn.setItem(NAZWA,z)}catch{}})
