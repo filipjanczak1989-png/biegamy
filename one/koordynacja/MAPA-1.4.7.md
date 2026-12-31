@@ -78,11 +78,13 @@ Ten sam obraz bez świadka planów: żaden z 500 planów nie jest podany jako pe
 
 | Zestaw | Numer | Wynik |
 |---|---|---|
-| pełna regresja | `f1bfdce4` | 2535: 2533 dobre, 0 błędów, 2 pominięte (tylko Windows; reguły Cloud III przy świadomym wyłączeniu) |
+| pełna regresja | `f1bfdce4`, powtórzona na `0a7266d7` | 2535: 2533 dobre, 0 błędów, 2 pominięte (tylko Windows; reguły Cloud III przy świadomym wyłączeniu) |
 | próby w Chrome | `39789098` | 74 dobre, 2 złe: `domyslna`, `odswiezenie`. Obie z winy próby, poprawione w `f1bfdce4` i powtórzone z dobrym wynikiem |
 | aktualizacja 1.4.5, 1.4.6, 1.4.7, powrót do 1.4.6 i ponownie 1.4.7 | `f1bfdce4` | dwa profile, wpisy zostały |
 | nowe celowe usterki | `39789098` | wykryte wszystkie |
-| Linux na GitHubie 53000195386 | `39789098` | czerwone zadania z próbami przez `odswiezenie`. Po jednym razie padły też `flagship` i `wstrzymanie`. Tej drugiej nie umiem powtórzyć: 12 z 12 dobrych u mnie, także o tej samej godzinie |
+| Linux na GitHubie 53000195386 | `39789098` | regresja na siedmiu godzinach dobra. Zadania z próbami czerwone przez `odswiezenie` |
+| Linux 53020628969, cztery poprawione próby na siedmiu godzinach | `0a7266d7` | 27 z 28. Raz `wstrzymanie`: próba otwierała następny ekran, gdy poprzednia czynność jeszcze trwała. Powtórzone na wolnym łączu, poprawione |
+| Windows 53020602922 | `0a7266d7` | wcześniej dwie części wisiały, bo próby usuwały katalog przed zamknięciem bazy. Poprawione. Wynik niżej |
 
 To nie jest zestaw do nominacji. Przed nią wszystko idzie jeszcze raz na jednym, zamrożonym numerze.
 

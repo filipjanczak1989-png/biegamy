@@ -63,7 +63,8 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         szkic = lambda p: p.locator('.szkic-pol').filter(visible=True)
         odzyskaj = lambda p: szkic(p).get_by_role('button', name='Odzyskaj szkic').click()
         kopia = lambda p: p.evaluate("sessionStorage.getItem('one-szkic-pol')")
-        idz = lambda p, t: (p.evaluate("n=>document.querySelector('main').pf.idz(n)", t), gotowe(p, 900))
+        # Dopóki trwa poprzednia czynność, ekran nie przyjmuje następnej. Człowiek też czeka, aż przyciski ożyją.
+        idz = lambda p, t: (p.wait_for_selector('main[aria-busy=false]'), p.evaluate("n=>document.querySelector('main').pf.idz(n)", t), gotowe(p, 900))
         pole = lambda p: p.get_by_label('Własna wiadomość').first
 
         a = wejdz('Kasia', 'Wejdź')
