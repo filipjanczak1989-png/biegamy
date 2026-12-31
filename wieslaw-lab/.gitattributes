@@ -1,4 +1,5 @@
 # Kopie cudzych dostaw sprawdzane sumami kontrolnymi: bez zamiany końców wierszy przy pobraniu.
 alive-iii/** -text
 sports-brain-1.4.6/** -text
+sports-brain-2/** -text
 *.cmd text eol=crlf

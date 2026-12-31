@@ -27,7 +27,7 @@ test('strona główna to widok Alive III bez zmian względem dostawy Astry II; w
 })
 test('symulator bez klucza: plan z One, „dlaczego” z zapisów Sports Brain, rachunek z kalkulatora, pamięć i ochrona; żadnego żywego modelu',async t=>{
   const s=await wstan(t,['--proba'],{})
-  assert.equal(s.live,false);assert.match(s.opis,/symulator, bez klucza/);assert.match(s.opis,/Sports Brain Cloud II 1\.4\.6 \(67146665\)/)
+  assert.equal(s.live,false);assert.match(s.opis,/symulator, bez klucza/);assert.match(s.opis,/Sports Brain II Cloud II \(249da528\)/)
   const plan=await s.pytaj('Co mam jutro?');assert.match(plan.text,/Jutro/);assert.equal(plan.diag.kod,'one')
   const dl=await s.pytaj('Dlaczego akurat to?');assert.equal(dl.diag.zrodlo,'Sports Brain');assert.match(dl.text,/nie będę zgadywał/)
   const m=await s.pytaj('Zapamiętaj, że mój pies wabi się Korek.');assert.match(m.text,/Zapamiętane/);assert.match(m.text,/tylko na tym komputerze/)

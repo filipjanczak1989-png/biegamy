@@ -53,7 +53,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      try{for(const n of ['cost:'+a,'all'])put(n,(get(n)??0)+amount);db.exec('COMMIT')}
      catch(e){db.exec('ROLLBACK');throw e}
    }}
-   const dusza=mind?.otworz(a,{tool,ledger,why:port.why,check:port.check})
+   const dusza=mind?.otworz(a,{tool,ledger,why:port.why,check:port.check,wysylka:port.wysylka})
    // Każdy sygnał zdrowotny otwiera alarm z numerem. Nieznany poziom liczy się jak „przerwij”. Alarm może tylko przybyć: zdejmuje go wyłącznie resolve().
    const raise=level=>guard.zapisz(a,POZIOMY[level]?level:'przerwij')
    // Blokada sprzed tej wersji była samą flagą. Staje się alarmem z numerem, żeby dało się ją świadomie zamknąć bez kasowania danych.
@@ -63,6 +63,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      cancel();runOpen=false;history=[];summary={};proposal=null;spent=0
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
      dusza?.zapomnijRozmowe()
+     try{port.wyczysc?.()}catch{}
    }
    function cleared(){
      if(get(lock)||guard.stan(a))return false
@@ -141,7 +142,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        if(!cleared()&&!/^usun notatki$|^cofam zgode$/.test(k))return guarded()
        // Liczby sportowe z kalkulatora Cloud II, gdy gospodarz go podłączył. Zdanie jest gotowe, model go nie dotyka.
        let calc
-       try{calc=port.calc?.(text)}catch{}
+       try{calc=port.calc?.(text,{glos:voice===true})}catch{}
        if(typeof calc?.tresc==='string'&&calc.tresc.trim())return local(calc.tresc.slice(0,600),{evidence:{source:typeof calc.zrodlo==='string'?calc.zrodlo:'kalkulator Cloud II'}})
        const intent=out.zamiar
        if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}

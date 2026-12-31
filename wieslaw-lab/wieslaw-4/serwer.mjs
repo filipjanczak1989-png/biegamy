@@ -21,7 +21,7 @@ import {WERSJA_DNA} from '../dusza/dna.mjs'
 import {KONFIGURACJE} from '../dusza/pamiec.mjs'
 import {symulator3} from '../dusza/model.mjs'
 import {zrodloSyntetyczne} from '../rdzen/dane.mjs'
-import {portySportsBrain,SPORTS_BRAIN} from '../sports-brain/most.mjs'
+import {portySportsBrain2 as portySportsBrain,SPORTS_BRAIN_2 as SPORTS_BRAIN} from '../sports-brain/most2.mjs'
 export const WYDANIE='THE REAL WIESŁAW IV'
 // Limity żywej próby: dolary na konto i łącznie (pokój odmawia przed wysłaniem, gdy rezerwacja ich nie mieści) oraz 100 wywołań na uruchomienie.
 export const LIMITY=Object.freeze({naKontoUSD:.15,lacznieUSD:.25,wywolan:100})
@@ -63,7 +63,7 @@ export function uruchom({argv=[],env=process.env,sciezka=null}={}){
   const {pliki,index,alive}=widok({proba,technika:argv[argv.indexOf('--widok')+1]==='technika'&&argv.includes('--widok')})
   const server=serve(app,{extra:pliki,index,tryb,routes:new Map([['/memory',pamiecHttp()]])})
   const opis=[WYDANIE,live?'LIVE '+engine.model+' (limit '+LIMITY.lacznieUSD+' USD, '+LIMITY.wywolan+' wywołań)':'symulator, bez klucza i bez kosztów','pamięć '+konfiguracja,WERSJA_DNA,
-    'Sports Brain Cloud II 1.4.6 ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',tryb?'tryb '+tryb:'',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
+    'Sports Brain II Cloud II ('+SPORTS_BRAIN.sha.slice(0,8)+')',alive?'widok Alive III':'widok techniczny (brak plików Alive III)',tryb?'tryb '+tryb:'',proba?'PRÓBA BEZ SPRZĘTU':''].filter(Boolean).join(' | ')
   return {app,server,opis,live,alive}
 }
 if(import.meta.main){

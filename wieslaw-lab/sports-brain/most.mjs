@@ -13,7 +13,7 @@ export function daneKonta(source,konto){
   return {dzis,treningi:[],
     zapisy:tr.map(t=>({dostawca:'biegamy',wersja:1,strefa:'Europe/Warsaw',id:String(t.id),zrodlo:'gps',utc:Date.parse(t.data+'T17:00:00Z'),dzien:t.data,metry:t.metry,czas:t.czas,ruch:t.ruch??null,grupa:t.grupa??'bieg',rodzaj:typ(t.rodzaj),szczegoly:{}})),
     jednostki:plan.map(j=>{const w=tr.find(t=>t.data===j.data),t=typ(j.rodzaj)
-      return {id:'j-'+konto+'-'+j.data,data:j.data,typ:PLAN[t]??t,cel:{metry:j.metry??null,sekundy:null},stan:w?'wykonany':j.data<dzis?'niewykonany':'zaplanowany',...(w?{wykonanie:{metry:w.metry,sekundy:w.ruch??w.czas}}:{})}})}
+      return {id:'j-'+konto+'-'+j.data,data:j.data,typ:PLAN[t]??t,cel:{metry:j.metry??null,sekundy:null},stan:w?'wykonany':j.data<dzis?'niewykonany':'zaplanowany',...(typeof j.autor==='string'?{autor:j.autor}:{}),...(w?{wykonanie:{metry:w.metry,sekundy:w.ruch??w.czas}}:{})}})}
 }
 const DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],MIES=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia']
 const dzienSlowem=(d,dzis)=>{const x=new Date(d+'T12:00:00Z'),r=Math.round((x-new Date(dzis+'T12:00:00Z'))/864e5);return (r===0?'dziś, ':r===1?'jutro, ':r===-1?'wczoraj, ':'')+DNI[x.getUTCDay()]+' '+x.getUTCDate()+' '+MIES[x.getUTCMonth()]}

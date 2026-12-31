@@ -1,7 +1,7 @@
 // Umysł Wiesława: wybiera źródło odpowiedzi, dobiera pamięć i kontekst, woła Haiku i sprawdza to, co wróci. Wpinany w pokój Let’s Talk
 // parametrem soul. Ochrona zdrowotna, STOP, alarm, propozycje i kalkulator działają w pokoju PRZED umysłem i nie zależą od modelu.
 // Każda odpowiedź niesie diagnostykę bez treści rozmowy: skąd jest, dlaczego, ile pamięci i tokenów poszło, ile kosztowała i ile trwała.
-import {pamiecDuszy,polecenie,wyciagnij,toSprostowanie,oZdrowiu,KONFIGURACJE} from './pamiec.mjs'
+import {pamiecDuszy,polecenie,wyciagnij,toSprostowanie,oZdrowiu,KONFIGURACJE,ZASLONA} from './pamiec.mjs'
 import {DNA,DNA_RDZEN,WERSJA_DNA} from './dna.mjs'
 import {bezpieczna,wygladz} from './kontrola.mjs'
 import {szacujTokeny} from './model.mjs'
@@ -41,6 +41,7 @@ const TRYBY=[
 const OPIS_TRYBU={bezpytan:'Rozmówca prosił, żeby nie zadawać pytań: nie pytaj o nic i nie kończ pytaniem, aż sam to odwoła.',sluchanie:'Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie.',krotko:'Rozmówca prosił, żeby mówić krócej: jedno krótkie zdanie.',rzeczowo:'Rozmówca prosił, żeby teraz nie żartować.'}
 const PYTA=/\?\s*$|^(czy|co|jak|kiedy|gdzie|dokad|skad|ile|kto|kogo|czego|ktor\w+|jaki\w*|pamietasz|przypomnij|powiedz)\b/
 const POWODY={
+  wysylka:'W pytaniu stoi liczba z obliczenia sportowego, na którego przekazanie modelowi nie ma zgody. Model nie został wywołany.',
   model:'Rozmowa swobodna. Jest zgoda i sieć, a treść nie jest prywatna, więc odpowiada model.',
   one:'Pytanie o dane sportowe. Odpowiada One, dokładnie i bez modelu.',
   dlaczego:'Pytanie „dlaczego akurat to?”. Fakty i liczby podaje Sports Brain Cloud II; uzasadnienia trenera One nie przechowuje.',
@@ -91,7 +92,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
 
   return ({db,now,engine,usd})=>{
     const magazyn=pamiecDuszy({db,now,konfiguracja})
-    function otworz(konto,{tool,ledger,why=null,check=null}){
+    function otworz(konto,{tool,ledger,why=null,check=null,wysylka=null}){
       const p=magazyn.dla(konto)
       let zgodaNaModel=false,zmiany=[],tryby=new Set(),doWyboru=null
       const diag=(zrodlo,kod,extra={})=>({zrodlo,kod,powod:POWODY[kod]??kod,dna:WERSJA_DNA,konfiguracja,pamiec:[],kontekst:null,tokeny:null,kosztUSD:0,tryby:[...tryby],zmianyPamieci:zmiany.splice(0),...extra})
@@ -196,7 +197,9 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         // Pytanie o rzecz, którą Wiesław zna tylko lokalnie (powiedzianą bez zgody na model): model jej nie dostanie, więc odpowiedziałby „nie wiem”.
         // Odpowiedź daje pamięć na tym komputerze, a pytanie w ogóle nie wychodzi.
         if(!dl&&zPamieci(text)?.lokalne)return stoi('wpis-lokalny')
-        const historia=p.historia()
+        // Wcześniejsza tura, w której stoi zapis liczby z obliczenia sportowego bez aktualnej zgody (także własne słowa rozmówcy, który ją przytoczył), jest zasłaniana.
+        const wolnaTura=h=>{if(!wysylka)return true;try{return wysylka(h.content,{model:true,sport:zg.sport===true,zdrowie:false})?.czyste===true}catch{return false}}
+        const historia=p.historia().map(h=>wolnaTura(h)?h:{role:h.role,content:h.role==='user'?'(To pytanie zawierało dane sportowe i nie ma go w tym zapisie.)':ZASLONA})
         // Trzecie pytanie z rzędu na końcu odpowiedzi to już przesłuchanie: krótka uwaga dla modelu, a gdy nie pomoże, końcowe pytanie wypada.
         const seriaPytan=historia.filter(h=>h.role==='assistant').slice(-2).filter(h=>/\?\s*$/.test(h.content)).length===2
         const dlugosc=[...tryby].map(x=>OPIS_TRYBU[x]).join(' ')+(tryby.size?' ':'')+(seriaPytan&&!tryby.has('bezpytan')&&!tryby.has('sluchanie')?'Dwie ostatnie odpowiedzi skończyłeś pytaniem. Tej nie kończ pytaniem. ':'')+(voice?(krotko?'Odpowiedz w kilku słowach.':detail?'Możesz powiedzieć do pięciu zdań.':'To rozmowa głosem: jedno do trzech zdań.'):krotko?'Odpowiedz jednym krótkim zdaniem.':'Możesz napisać kilka zdań.')
@@ -211,6 +214,9 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         const rezerwa=engine.live?usd(engine.model,Buffer.byteLength(JSON.stringify(body))+1024,body.max_tokens):0
         if(ledger.used()+rezerwa>ledger.cap||ledger.all()+rezerwa>ledger.total)return {...fallback,text:'Limit laboratorium. '+fallback.text,limit:true,diag:diag('reguły lokalne','limit',{...opis,zakres:zOne('limit',fallback,sport)?[...new Set([...zakres,'sport'])]:zakres})}
         if(engine.left&&engine.left()<=0)return {...fallback,text:'Limit wywołań tej próby jest wykorzystany. '+fallback.text,limit:true,diag:diag('reguły lokalne','limit',{...opis,zakres:zOne('limit',fallback,sport)?[...new Set([...zakres,'sport'])]:zakres})}
+        // Ostatnia kontrola Sports Brain II: zapis liczby z obliczenia, na którego zakres nie ma teraz zgody, nie może stać w żądaniu. Wtedy model nie jest wołany.
+        if(wysylka){let k;try{k=wysylka(body.messages,{model:true,sport:zg.sport===true,zdrowie:false})}catch{k={czyste:false}}
+          if(!k?.czyste)return {...fallback,diag:diag('reguły lokalne','wysylka',{...opis,zakres:zOne('wysylka',fallback,sport)?[...new Set([...zakres,'sport'])]:zakres})}}
         // Klient, który nie potwierdził obecności, nie dostaje nowego wywołania modelu.
         if(!alive()||obecny&&!(await obecny())||!alive())return {stale:true}
         if(rezerwa)ledger.book(rezerwa)
