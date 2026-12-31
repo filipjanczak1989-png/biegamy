@@ -115,6 +115,10 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         # Aplikacja wraca sama najwyżej raz na minutę, a to drugi raz. Człowiek naciska wtedy „Zaloguj się”.
         a.wait_for_timeout(1500)
         if a.sesja == stara:
+            # „Zaloguj się” przy martwej sesji to powrót, a nie wylogowanie. Wylogowanie kasowało szkic, który ekran przed chwilą obiecał (NR5, typing_probe).
+            nacisnij(a, 'Zaloguj się')
+            a.wait_for_timeout(600)
+            sprawdz('„Zaloguj się” po utracie sesji nie kasuje szkicu', kopia(a) is not None, a.locator('body').inner_text()[:300])
             a.evaluate("sessionStorage.removeItem('one-wrocil')")
             a.goto(url)
         wrocila(a, stara)
@@ -124,6 +128,23 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         a.get_by_role('button', name='Wyślij tekst', exact=True).first.click()
         gotowe(a, 1200)
         sprawdz('ponowienie bez zmian nie tworzy drugiej wiadomości', ile('Szkic próbny Topaz') == 1, ile('Szkic próbny Topaz'))
+
+        # Dostęp znika, gdy ktoś właśnie pisze: ostatnie litery nie doczekały się jeszcze kopii, a karta niczego nie nacisnęła.
+        a.evaluate("sessionStorage.removeItem('one-wrocil')")
+        if a.evaluate("document.querySelector('main').dataset.ekran") != 'Wiadomości':
+            idz(a, 'Wiadomości')
+        pole(a).click()
+        stara = a.sesja
+        for porcja in ['Szkic próbny ', 'Beryl ', 'do ', 'końca']:
+            pole(a).press_sequentially(porcja, delay=60)
+        zabij(a)
+        wrocila(a, stara)
+        idz(a, 'Wiadomości')
+        sprawdz('szkic pisany w chwili utraty dostępu wraca w całości', szkic(a).count() == 1, a.locator('body').inner_text()[:300])
+        odzyskaj(a)
+        sprawdz('razem z ostatnimi literami', pole(a).input_value() == 'Szkic próbny Beryl do końca', pole(a).input_value())
+        a.get_by_role('button', name='Wyślij tekst', exact=True).first.click()
+        gotowe(a, 1200)
 
         # Inna osoba w tej samej karcie. Zostawiamy jej wszystko, co mogło zostać po poprzedniej.
         wiadomosc('Szkic próbny Rubin')

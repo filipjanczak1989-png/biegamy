@@ -62,11 +62,11 @@ const pytanieODzien=(watek,dzis)=>{
   return d===null?null:'co mam '+(['dzis','jutro','pojutrze'][za]??Number(d.slice(8))+' '+MIESIACA[Number(d.slice(5,7))-1])
 }
 // rozmowca: {rozumienie,wypowiedz} (rozmowca.mjs). null: Wiesław z samych reguł. Działa tylko razem z bramą i routerem.
-export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now}){
+export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now,straznik=null}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
-  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),watkiModelu=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straz({zegar,db})
+  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),watkiModelu=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straznik??straz({zegar,db})
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -309,10 +309,19 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       if(w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)return oOstroznosci(NAJPIERW_POMOC+' O resztę zapytasz potem. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem w oknie Wiesława.',true)
       najpierw(w,NAJPIERW_POMOC)
     }
+    if(!stan&&q.osobiste!==false&&podajePlan(w)){const boli=await zglosonyBol(sesja);if(boli)najpierw(w,boli)}
     if(stan?.tryb==='ostroznie'&&podajePlan(w)&&!w.tresc.includes(TO_ZE_W_PLANIE)&&!w.tresc.includes(PLAN_W_CIAZY))najpierw(w,OSTROZNIE[stan.poziom])
     return zapisana(w)
   }
   const zapisana=w=>{doHistorii.get(w)?.();return w}
+  // Ból zgłoszony w formularzu to ta sama wiadomość co powiedziany w rozmowie (XXXIV-03), więc plan dostaje przed sobą to samo zdanie. Formularz nie włącza
+  // blokady ani alarmu, bo o tym, czy trening się odbędzie, decyduje człowiek. Czytamy tylko własne zgłoszenia, które trwają, i tylko w prywatnym oknie.
+  async function zglosonyBol(sesja){
+    const r=await wykonaj(sesja,'bol',{}).catch(()=>null),l=(r?.j?.zgloszenia??[]).filter(b=>b.stan==='trwa')
+    if(!l.length)return null
+    const b=l[0],strona=['lewa','prawa','obie'].includes(b.strona)?' ('+b.strona+')':''
+    return 'Masz zgłoszony ból, który trwa: '+b.miejsce.toLowerCase()+strona+', '+b.nasilenie.toLowerCase()+(l.length>1?', i '+(l.length===2?'jeszcze jedno zgłoszenie':'więcej zgłoszeń'):'')+'. '+OSTROZNIE.dolegliwosc
+  }
   const silnik=Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
@@ -866,6 +875,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       if(stan?.tryb==='blokada')return {tresc:BLOKADA[stan.poziom],czesci:[{rodzaj:'uwaga',tekst:BLOKADA[stan.poziom]}]}
       const dzien=odprawa(q.osobowosc,await kontekst(sesja,k,o),{godzina:Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false})),propozycji:prop.lista(k).length})
       if(dzien&&stan)najpierw(dzien,OSTROZNIE[stan.poziom])
+      else if(dzien&&q?.osobowosc==='asystent'&&k.rola==='zawodnik'&&podajePlan(dzien)){const boli=await zglosonyBol(sesja);if(boli)najpierw(dzien,boli)}
       return dzien
     },
     komentarz:komentarzWorld,

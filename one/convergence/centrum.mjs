@@ -314,6 +314,29 @@ function planNaZegarek(s,plan){
     przycisk(s,'Zgadzam się, wysyłaj plan na zegarek',async()=>plan.prawo?(await one('zegarek',q),gotowe):polaczZegarek(q,gotowe,'Plan nie trafia na zegarek. Połączenie zegarka zostało bez zmian.'))
     return
   }
+  // Wysyłka stoi. Bez powodu, bo ten ekran może widzieć ktoś obok. Decyzje są dwie: zdjąć to, co wyszło, i wznowić po przejrzeniu planu.
+  if(plan.wstrzymany){
+    const w=plan.wstrzymany
+    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w rozmowie z Wiesławem.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
+    if(w.wyslane.length){
+      el(s,'p',(w.zdejmowanie?'Nadal może być w kalendarzu · ':'Wyszło wcześniej i może już być na zegarku · ')+w.wyslane.length)
+      const lista=el(s,'ul')
+      for(const x of w.wyslane)el(lista,'li',x.dzien+' · '+x.stan)
+      el(s,'p','Nie wiemy, co pokazuje sam zegarek. Sprawdź go i nie zaczynaj treningu z tej listy.','sub')
+      if(!w.zdejmowanie)przycisk(s,'Zdejmij te treningi z intervals.icu',async()=>{
+        const r=await one('zegarek',{typ:'planZdejmij'})
+        return r.uwaga??'Zdjęto z kalendarza intervals.icu. Zegarek usunie je przy swojej synchronizacji, więc sprawdź go.'
+      })
+    }
+    if(!w.trwa){
+      const lista=el(s,'ul')
+      for(const b of w.biegi)el(lista,'li',b.dzien+' · '+b.nazwa)
+      if(!w.biegi.length)el(s,'p','Na najbliższe 14 dni nie ma w planie biegów.','sub')
+      pewny(s,'Wznów wysyłanie tego planu','Do intervals.icu pójdzie dokładnie ta lista, a potem dalsze zmiany planu.','Tak, wysyłaj',async()=>{await one('zegarek',{typ:'planWznow',odcisk:w.odcisk});return 'Wznowiono. Stan każdego treningu zobaczysz tutaj.'})
+    }
+    przycisk(s,'Przestań wysyłać plan',async()=>{const r=await one('zegarek',{typ:'planWylacz'});return 'Wyłączono. '+(r.uwaga??'Przyszłe treningi zniknęły z kalendarza intervals.icu.')},'drugi')
+    return
+  }
   // Trzy różne rzeczy: przyjęte przez intervals.icu, widoczne w kalendarzu i takie, przy których One i kalendarz się różnią. Żadna nie mówi, że zegarek już je ma.
   if(plan.ile)el(s,'p','Potwierdzone w kalendarzu intervals.icu · '+plan.ile+', ostatni '+plan.do+'. Zegarek pobierze je przy swojej synchronizacji.')
   if(plan.wyslano)el(s,'p','Wysłane, czekają na potwierdzenie · '+plan.wyslano+'. Sprawdzamy to co kilka minut.','sub')

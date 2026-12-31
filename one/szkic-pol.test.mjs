@@ -107,9 +107,20 @@ test('zapisany formularz nie zostawia szkicu, a niepewny zapis pamięta numer do
   await x.s.pamietaj(rekord)
   x.kto=null
   x.s.utrata(rekord,true,zapis)
+  // Zaraz po sygnale o zmianie dostępu przychodzi jeszcze odpowiedź 401, już bez pól na ekranie.
+  assert.equal(x.s.utrata(null),true)
+  assert.deepEqual([x.s.jest(),x.s.odzyskaj===undefined],[true,false])
   await chwila()
   x.strona()
   await x.wejdz(osoba('ania'))
   assert.deepEqual([x.widac.niepewny,x.widac.zapis],[true,zapis])
+  // To samo bez przeładowania strony: druga utrata nie zapomina, że zapis był niepewny.
+  const y=karta()
+  await y.wejdz(osoba('ania'))
+  await y.s.pamietaj(rekord)
+  y.s.utrata(rekord,true,zapis)
+  y.s.utrata(null)
+  await y.wejdz(osoba('ania'))
+  assert.deepEqual([y.widac.niepewny,y.widac.zapis],[true,zapis])
   assert.equal(ownerSzkicu(osoba('ania')),kluczSzkicu(osoba('ania'),1,undefined).owner)
 })

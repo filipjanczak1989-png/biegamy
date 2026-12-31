@@ -495,6 +495,8 @@ function lista(p,nazwa,opcje,v){
   return s
 }
 // Odczyty całego zespołu i odpowiedzi Wiesława. Pierwszy po starcie serwera liczy wszystko od nowa, więc na wolnym komputerze trwa kilka sekund.
+// Kopia planu na tym urządzeniu ma wiedzieć o wstrzymaniu treningu od razu, a nie przy następnym otwarciu tygodnia.
+addEventListener('one:wstrzymanie',()=>void Promise.all([api('kontekst'),import('/bez-internetu.mjs')]).then(([k,m])=>k.rola==='zawodnik'&&m.odswiezPlan(k,api,{wymus:true})).catch(()=>{}))
 const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
 const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
 let trwaAPI=0
@@ -690,6 +692,7 @@ function ukryjSzkic(niepewny=false){
 }
 function wyczysc(){
   schowek?.zakoncz()
+  clearTimeout(zegarSzkicu)
   schowek=edycja=ukryty=null
   pasek.inert=false
   if(skroty)skroty.inert=false
@@ -748,12 +751,16 @@ const szkic=lokalny?null:szkicPol({api:typ=>wywolajOne(typ),magazyn:sessionStora
   kartaSzkicu.append(komunikat)
 }})
 if(szkic)addEventListener('one-wyjscie',()=>szkic.zapomnij())
-const pilnujPol=()=>{if(!szkic||schowek)return;clearTimeout(zegarSzkicu);zegarSzkicu=setTimeout(()=>{if(!schowek&&sesja)void szkic.pamietaj(rekordPol())},400)}
+const pilnujPol=()=>{if(!szkic||schowek)return;clearTimeout(zegarSzkicu);zegarSzkicu=setTimeout(zachowajPola,400)}
+// Teraz, bez czekania. Widok schowany na chwilę to nie jest puste pole: spóźniony zegar kasował wtedy kopię osobie, która właśnie pisała.
+const zachowajPola=()=>{clearTimeout(zegarSzkicu);if(szkic&&!schowek&&!ukryty&&sesja)void szkic.pamietaj(rekordPol())}
+// Szkic razem z tym, czy poprzedni zapis mógł dotrzeć i pod jakim numerem go ponowić.
+const naUtrate=()=>szkic?.utrata(schowek?null:rekordPol(),zapisanoWCzynnosci||schowekNiepewny||!!niepewnyZapis,niepewnyZapis)
 // Sesja wygasła albo cofnięto zgodę. Najpierw zachowujemy to, co człowiek wpisał, potem zamykamy widok tak samo jak dotąd.
 function pozegnanie(){
   clearTimeout(zegarSzkicu)
   const reczny=edycja?.isConnected&&zmieniono()&&edycja.closest('.reczny')?.dataset.kopia==='tak',niepewny=zapisanoWCzynnosci||schowekNiepewny||!!niepewnyZapis
-  const jest=szkic?.utrata(schowek?null:rekordPol(),niepewny,niepewnyZapis)
+  const jest=naUtrate()
   schowekNiepewny=false
   if(reczny)return 'Sesja wygasła. '+(niepewny?'Nie wiem, czy bieg się zapisał. Sprawdź dziennik.':'Nie zapisano tego biegu.')+' Po zalogowaniu na to samo konto otwórz „Dodaj bieg ręcznie” i wybierz „Przywróć ten bieg”.'
   if(jest)return niepewny?'Sesja wygasła, a nie wiem, czy poprzedni zapis dotarł. Zaloguj się na to samo konto i najpierw sprawdź listę. Wpisane pola są zachowane.':'Sesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto, a odzyskasz wpisane pola.'
@@ -791,6 +798,7 @@ let ukryty=null
 function schowajWidok(){
   if(ukryty)return true
   if(!beta||!sesja||schowek||!pasek.childNodes.length||!root.childNodes.length||!wCierpliwosci())return false
+  zachowajPola()
   const okna=[...root.querySelectorAll('dialog[open]')]
   for(const d of okna)d.removeAttribute('open')
   ukryty={zawartosc:[...root.childNodes],okna,y:scrollY,v:rewizja,nr:generacja}
@@ -1990,6 +1998,8 @@ async function obserwuj(sygnal){
         return
       }
       if(blokada){setTimeout(odswiez,50);return}
+      // Sygnał o zmianie dostępu wyprzedza odpowiedź 401. Pola zapisujemy, zanim widok zniknie, inaczej przepadało to, co wpisano przed chwilą.
+      naUtrate()
       wyczysc()
       if(!document.hidden)document.body.classList.remove('ukryte')
       wykonaj(async()=>{
@@ -2090,8 +2100,10 @@ async function kontrola(){
       if(cisza&&(ukryjSzkic()||schowajWidok()))return
       const rolaPrzed=root.dataset.rola,pozegnaj=e.message==='401'?(zapisWCzynnosci=zapisanoWCzynnosci=false,pozegnanie()):null
       wyczysc()
+      // Serwer nie zna już tej sesji. „Zaloguj się” ma wtedy wpuścić z powrotem, a nie wylogować: wylogowanie kasuje szkic i zapamiętane konto.
+      if(e.message==='401')sesja=null
       stan.textContent=pozegnaj&&szkic.jest()?pozegnaj:'Nie można potwierdzić dostępu. Widok został zamknięty.'
-      przycisk(root,'Sprawdź dostęp',pokaz)
+      przycisk(root,'Sprawdź dostęp',()=>sesja?pokaz():wejscie())
       if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed)){
         // Formularz bez sieci nie wstrzymuje powrotu. Otwarty, z wpisywanym biegiem, pilnuje się sam (convergence/pwa.mjs).
         dispatchEvent(new Event('one-przerwa'))

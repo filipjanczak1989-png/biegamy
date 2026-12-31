@@ -6,12 +6,17 @@ Sekwencja 23. Numer i stan: `REJESTR-WYDAN.json`. Odbiór i jego podział: `ODBI
 
 **Zdrowie**
 - Przy trwającym alarmie odświeżona strona pokazuje słowa ochrony i „Zadzwoń · 112”. Nie ma obok nich zachęt do treningu.
+- Gdy trening jest wstrzymany, plan zostaje, ale ma napis „Wstrzymany, na razie go nie zaczynaj”. Nic nowego nie idzie na zegarek. Trener o tym nie wie. Po wyjaśnieniu wysyłkę wznawia osoba.
+- Zgłoszony ból, który trwa, stoi przed planem. Trener ze zgodą widzi go tuż przed zatwierdzeniem treningu.
 - Wiesław rozpoznaje więcej potocznych opisów objawów, objaw rozłożony na kilka wiadomości i ciążę w różnym szyku zdania. Nadal nie rozpozna wszystkiego.
 
 **Trener**
 - Przegląd zespołu nie gubi nikogo: po przerwie, po wyszukiwaniach w drugiej karcie i po restarcie serwera.
 - Trening zrobiony częściowo liczy się częściowo. Osobno widać, że się odbył, i osobno, ile z planu zrobiono.
 - Trening wpisany po czasie i inny niż plan ma własny sygnał, z dniem treningu i dniem zapisu.
+- Gdy trener wraca po zastępstwie, jego dawne treningi czekają na decyzję, zamiast wrócić same. Formularz otwarty przed przerwą nie zapisze.
+- Dzień wolny od trenera i własny trening tego samego dnia to widoczny konflikt. Żaden wpis nie znika.
+- Raporty zespołu liczą się po jednym, więc nie wstrzymują zapisów i rozmowy.
 - Kalendarz grupy ostrzega o planie w dniu niedostępności.
 - Po odświeżeniu pulpit wraca do tej samej osoby.
 
@@ -20,7 +25,7 @@ Sekwencja 23. Numer i stan: `REJESTR-WYDAN.json`. Odbiór i jego podział: `ODBI
 - Gdy sesja wygaśnie albo ktoś cofnie zgodę w trakcie pisania, wpisane pola zostają. Wracają tylko temu samemu kontu, u tej samej osoby i po naciśnięciu „Odzyskaj szkic”.
 - Gdy zegarek poda później inną godzinę albo strefę treningu, dziennik zachowuje pierwszą i mówi o tym.
 - Dawne treningi z BiegaMy.run usuwamy z tego kalendarza tylko wtedy, gdy na pewno są nasze.
-- Plik FIT z luką albo cofniętym licznikiem dystansu dostaje ostrzeżenie przed zapisem.
+- Plik FIT z luką, cofniętym licznikiem, niemożliwą kadencją albo śladem niezgodnym z dystansem dostaje ostrzeżenie przed zapisem.
 - Przy biegu sprzed zgody zawodnik widzi, że trener go dostał, bo zapisał się po niej. Także po zmianie trenera.
 - Nie da się przypisać osobie drugiego trenera. Wcześniej taka pomyłka blokowała wejścia i start serwera.
 

@@ -123,5 +123,11 @@ export function dziennikBolu(db){
     const l=dlaTrenera(org,konto,odbiorca(p,s,konto),od(p,s,konto)),trwa=l.filter(w=>w.stan==='trwa')
     return {ile:l.length,nowe:l.filter(w=>w.nowe).length,trwa:trwa.length,od:trwa.map(w=>w.dzien).sort()[0]??null}
   }
-  return {stanOsoby,polecenia:{bol,zapiszBol,usunBol,odczytBolu,noweBole}}
+  // Zgłoszenia, które trwają, przy planie. Właściciel widzi swoje, trener tylko ich liczbę i tylko te, które mu pokazano.
+  function trwajace(p,s,konto){
+    const k=p.kontekst(s)
+    if(k.rola==='trener')return stanOsoby(p,s,k.org,konto).trwa
+    return poId(wszystkie.all(k.org,konto)).map(([w])=>w).filter(w=>w.stan==='trwa').map(({dzien,miejsce,strona,nasilenie})=>({dzien,miejsce,strona,nasilenie}))
+  }
+  return {stanOsoby,trwajace,polecenia:{bol,zapiszBol,usunBol,odczytBolu,noweBole}}
 }

@@ -56,6 +56,11 @@ Osobna zgoda na ekranie Zegarek, z własną wersją tekstu, i osobne prawo do ka
 | intervals.icu odpowiada „zapisane” | trening jest **wysłany**. **Potwierdzony** staje się dopiero wtedy, gdy odczyt kalendarza pokaże nasz wpis z tym samym dniem i treścią, jaką oddało przy zapisie |
 | Wpisu jeszcze nie widać | zostaje „wysłany”. Czytamy kalendarz co 3 minuty, po 10 minutach co kwadrans. Drugi zapis najwcześniej po kwadransie i pod tym samym numerem. Po godzinie „wymaga sprawdzenia” |
 | Ktoś zmienił albo usunął wpis w kalendarzu | „wymaga sprawdzenia”. Nie nadpisujemy i nie odtwarzamy, także gdy trener poprawi plan. Osoba może wysłać jeszcze raz. Jedna pusta odpowiedź nie wystarcza: rozstrzyga drugi odczyt |
+| Wiesław ma otwartą sprawę, która wstrzymuje trening (112, kryzys, przerwij, choroba, odżywianie) | nic nowego ani zmienionego nie wychodzi, także ponowienie i wysyłka po restarcie. Sprawdzamy to przed każdą paczką. Odwołany trening nadal usuwamy |
+| Co wyszło wcześniej | zostaje. Osoba widzi listę i może ją zdjąć przyciskiem. Cudzego i ręcznie zmienionego wpisu nie ruszamy. Trening, który był w drodze, też jest na liście, choćby jako „niepewny” |
+| Sprawa wyjaśniona albo wygasła | wysyłka dalej stoi. Osoba przegląda najbliższe biegi i wznawia. Gdy plan zmienił się po przejrzeniu, prosimy o to jeszcze raz |
+| Kto wie o wstrzymaniu | tylko ta osoba i bez podania powodu. Trener i intervals.icu nie dostają nic |
+| Pierwszy pusty odczyt | trening przestaje być „potwierdzony” i zapisujemy to w bazie, więc częsty restart serwera tego nie kasuje |
 | Uzgadnianie bez zmian w planie | jeden odczyt co 12 godzin i pierwszy po restarcie serwera |
 | Odpowiedź zginęła w drodze | numer treningu zapisujemy przed wysłaniem, więc wpis, którego nikt nie potwierdził, też potrafimy poprawić albo usunąć |
 | Koniec współpracy z trenerem | jego przyszłe treningi schodzą z zegarka najpóźniej po godzinie, własne zostają |

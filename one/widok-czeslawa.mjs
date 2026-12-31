@@ -212,7 +212,9 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const sprawa=el(czat,'section','','cz-sprawa')
   sprawa.setAttribute('aria-label','Sprawa zdrowotna')
   rozmowa.after(sprawa)
+  let wstrzymany=false
   const pokazSprawe=(w,pokaz=false)=>{
+    if(!osoba.cel&&!!w?.blokada!==wstrzymany){wstrzymany=!wstrzymany;dispatchEvent(new Event('one:wstrzymanie'))}
     sprawa.replaceChildren()
     sprawa.hidden=!w
     // Dopóki trening jest wstrzymany, obok rozmowy nie ma zachęt do planu. Także po odświeżeniu strony.

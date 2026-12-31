@@ -407,6 +407,7 @@ const lista=[
   ["szkic-pol.mjs","    if(wspolne())return schowaj()\n","",SP],
   ["szkic-pol.mjs","kopia.ekran!==miejsce.ekran||(kopia.osoba??null)!==(miejsce.osoba??null)","kopia.ekran!==miejsce.ekran",SP],
   ["szkic-pol.mjs","&&teraz<r.do","",SP],
+  ["szkic-pol.mjs","niepewny:niepewny||!rekord&&!!kopia.niepewny,","niepewny,",SP],
   ["szkic-pol.mjs","do:teraz()+(wspolne()?WSPOLNE:WLASNE),...rekord}\n    if(!kopia)","do:teraz()+WLASNE,...rekord}\n    if(!kopia)",SP],
   ["alpha/mobile/klucz.mjs","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto,k.rola])","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto])",SP],
   ["genesis/most-one.mjs", "trenerzy.length===1?trenerzy[0]:''", "trenerzy[0]??''",'rc24-relacje.test.mjs'],

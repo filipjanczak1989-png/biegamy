@@ -20,6 +20,7 @@ import {ADRES,strona as ograniczenia} from './ograniczenia.mjs'
 import {EKRANY,DUZE} from './studio/index.mjs'
 import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 import {mostCzeslawa} from './czeslaw-most.mjs'
+import {CIEZKIE,kolejkaRaportow} from './kolejka-raportow.mjs'
 import {LIMIT_TRESCI as LIMIT_BIEGU} from './convergence/bieg-z-telefonu.mjs'
 import {paczkaPostaci} from './paczka-postaci.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
@@ -50,6 +51,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   if(uslugi.studioOs)tozsamosc?.podlaczObiekt?.(uslugi.studioOs.struktura)
   // Inteligentna siłownia: nowe rodzaje danych czekają na danych zmyślonych, aż opisze je polityka prywatności (moduly.mjs, zapowiedz).
   uslugi.studioOs?.otworzSilownie(!!tozsamosc&&!moduly.polecenie('studioOs:silownia'))
+  if(uslugi.terminy?.okresy)tozsamosc?.podlaczRelacje?.(uslugi.terminy.okresy)
   const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined)
   // Dane usuniętych osób znikają dopiero, gdy ulica potrafi zachować ich wkład, także przy starcie po przerwanym usuwaniu.
   if(ulica&&tozsamosc)tozsamosc.wstrzymajCzyszczenie()
@@ -151,7 +153,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const telefon=kanal&&wymagany('./alpha/mobile/serwer.mjs').mobilne(kanal,{pliki:new Map([...pliki,...strony]),skladnik,moduly,tresc,publicznie,app:tozsamosc.aplikacja,katalog:wymagany('./odznaki.mjs').katalog})
   const piper=adapter(process.env.BM_PIPER)
   // Jedna kontrola uprawnień na sesję. Numer karty służy wyłącznie do zastąpienia jej własnego żądania.
-  const czuwanie=new Map()
+  const czuwanie=new Map(),raporty=kolejkaRaportow()
   function obserwuj(id,wersja,res,karta=''){
     const k=p.kontekst(id)
     if(typeof karta!=='string'||(karta!==''&&!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(karta)))return res.writeHead(400).end()
@@ -337,7 +339,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
        req.headers['content-type']!=='application/json') return res.writeHead(403).end()
     res.setHeader('Content-Type','application/json')
     // Do dziennika błędów idą tylko nazwa polecenia i rodzaj błędu (diagnostyka.mjs), nigdy treść żądania.
-    let polecenie={}
+    let polecenie={},zwolnij=raporty.zwykle()
     try{
       let tekst='',zadanie
       req.setEncoding('utf8')
@@ -355,6 +357,14 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto')&&typ!=='wyslijZdjecie'&&!(typ==='studioOs'&&DUZE.includes(q?.typ)))return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)
       if(moduly.polecenie(typ))return res.writeHead(503).end('{}')
+      // Raport grupy czeka na swoją kolej. Najpierw sama sesja, żeby nikt bez dostępu nie zajął miejsca, a po odczekaniu wszystkie bramki od nowa,
+      // bo zgoda i rola mogły się w tym czasie zmienić.
+      if(CIEZKIE.has(typ)){
+        p.kontekst(sesja)
+        zwolnij()
+        zwolnij=await raporty.wejdz(()=>res.destroyed)??(()=>{})
+        if(res.destroyed)return
+      }
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
       if(czeslaw?.typy.includes(typ)||uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow','zapiszAktywnosc','przyjmijZZegarka','wycofajAktywnosc','rodzajBiegu','treningi','ocenaTreningu','odpowiedzTreningu','odczytTreningu','zapiszReczny','zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia','studioOs','mojKalendarz'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
@@ -608,7 +618,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(!res.headersSent)res.writeHead(kod)
       res.end(JSON.stringify(e.kolizje?{kolizje:e.kolizje}:numer?{numer}:{}))
     }
-    finally{for(const [id,karty] of czuwanie)sprawdz(id,karty)}
+    finally{zwolnij();for(const [id,karty] of czuwanie)sprawdz(id,karty)}
   }
   // Błąd poza obsługą polecenia kończy jedno żądanie, a nie cały serwer.
   const lokalny=http.createServer((req,res)=>void obsluz(req,res).catch(e=>{

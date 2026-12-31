@@ -146,17 +146,18 @@ export const tylkoDla=konto=>{
 const dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const dodaj=(d,n)=>new Date(Date.parse(d)+n*DOBA).toISOString().slice(0,10)
 
-export async function odswiezPlan(k,api,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs')}={}){
+// wymus: trening właśnie wstrzymano albo zwolniono, więc kopia sprzed chwili mówi nieprawdę.
+export async function odswiezPlan(k,api,{teraz=Date.now(),wymus=false,odcinki=()=>import('/odcinki.mjs')}={}){
   const {konto,org,nazwa}=k
   if(alfa())return polacz(k,api)
   tylkoDla(konto)
   const w=odczyt()
-  if(!w||w.plan?.org===org&&teraz-w.plan.zapisano<SWIEZY&&teraz>=w.plan.zapisano)return false
+  if(!w||!wymus&&w.plan?.org===org&&teraz-w.plan.zapisano<SWIEZY&&teraz>=w.plan.zapisano)return false
   const {celBiegu,czasPlanu,rozpisz}=await odcinki(),od=dzien(teraz),koniec=dodaj(od,DNI-1),dni=Object.fromEntries(Array.from({length:DNI},(_,i)=>[dodaj(od,i),[]]))
   const pierwszy=await api('tydzienPlanu',{}),tygodnie=[pierwszy]
   for(let t=dodaj(pierwszy.od,7);t<=koniec;t=dodaj(t,7))tygodnie.push(await api('tydzienPlanu',{od:t}))
   for(const j of tygodnie.flatMap(t=>t.jednostki))dni[j.data]?.push({co:[j.typ,j.minuty?j.minuty+' min':celBiegu(j.metry,czasPlanu(j))].filter(Boolean).join(' · '),
-    ...(j.odcinki?{odcinki:rozpisz(j.odcinki).opis}:{}),...(j.opis?{opis:true}:{}),...(j.stan==='wykonany'?{zrobione:true}:{})})
+    ...(j.odcinki?{odcinki:rozpisz(j.odcinki).opis}:{}),...(j.opis?{opis:true}:{}),...(j.stan==='wykonany'?{zrobione:true}:{}),...(j.wstrzymany?{wstrzymany:true}:{})})
   // Osoba mogła to w międzyczasie wyłączyć albo wyjść.
   return wlaczony(konto)&&zapis({w:1,konto,plan:{org,klub:nazwa,zapisano:teraz,dni}})
 }
@@ -221,7 +222,7 @@ function jednostka(j,m){
   const czas=m.czasPlanu({odcinki})
   const cel=Number.isSafeInteger(j.minuty)?j.minuty+' min':m.celBiegu(Number.isSafeInteger(j.metry)?j.metry:null,czas)
   const pora=['rano','w południe','wieczorem'].includes(j.pora)?j.pora:null
-  return {...(pora?{pora}:{}),co:[typ,cel,pora].filter(Boolean).join(' · '),...(odcinki?{odcinki:m.rozpisz(odcinki).opis}:{})}
+  return {...(pora?{pora}:{}),co:[typ,cel,pora].filter(Boolean).join(' · '),...(odcinki?{odcinki:m.rozpisz(odcinki).opis}:{}),...(j.wstrzymany?{wstrzymany:true}:{})}
 }
 const tenSam=(k,w)=>k.rola==='zawodnik'&&k.konto===w.konto&&k.org===w.org
 // Jeden zapis po sprawdzeniu wszystkich tygodni. Odczyty wykonuje panel wraz ze swoją kontrolą rewizji.

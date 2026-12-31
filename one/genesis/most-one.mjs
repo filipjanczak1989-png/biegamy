@@ -118,9 +118,10 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
       a.okresy=Object.fromEntries(ZAKRESY_TRENERSKIE.map(z=>[z,decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0]))
       a.poczatki=poczatkiZakresow(wszystkieDecyzje,a.trener)
       a.zgodaOd=zgodaTreningow(wszystkieDecyzje,a.trener)
+      a.wspolpraca=a.trener?g.okresWspolpracy(SYSTEM,{org:id,zawodnik:a.id,trener:a.trener}):0
       if(pamiec){
         if(!pamiec.has(id))pamiec.set(id,new Map())
-        pamiec.get(id).set(a.id,structuredClone({trener:a.trener,zgoda:a.zgoda,okresy:a.okresy,poczatki:a.poczatki,zgodaOd:a.zgodaOd}))
+        pamiec.get(id).set(a.id,structuredClone({trener:a.trener,zgoda:a.zgoda,okresy:a.okresy,poczatki:a.poczatki,zgodaOd:a.zgodaOd,wspolpraca:a.wspolpraca}))
       }
       }
       a.nazwa=konteksty.get(a.id).nazwa

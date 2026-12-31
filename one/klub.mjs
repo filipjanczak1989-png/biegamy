@@ -16,6 +16,7 @@ import {teczka} from './teczka.mjs'
 import {operacjePlanu,kalendarzOkresu} from './operacje-planu.mjs'
 import {dziennikBolu} from './bol.mjs'
 import {czeslaw as silnikCzeslawa} from './czeslaw/silnik.mjs'
+import {straz as strazZdrowia} from './czeslaw/straz.mjs'
 import {preferencje as preferencjeWieslawa} from './czeslaw/preferencje.mjs'
 import {ustawienia as ustawieniaWieslawa,sposob} from './czeslaw/wieslaw.mjs'
 import {porownywarka} from './porownywarka.mjs'
@@ -181,7 +182,13 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
     const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
     const aktywnosci=dziennikAktywnosci(db)
     const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
-    const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
+    // Jedna straż treningu na serwer: Wiesław zapisuje w niej alarm, a kalendarz i wysyłka na zegarek pytają o niego tuż przed działaniem (RC XXXIV).
+    // Bez Wiesława i bez dawnych alarmów w bazie nie powstają nawet jej tabele.
+    let straznik=null
+    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,poBlokadzie:konto=>{for(const f of poBlokadzie)try{f(konto)}catch{}}})
+    const bylyAlarmy=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='czeslaw_alarmy'").get()
+    const treningWstrzymany=konto=>(straznik!==null||bylyAlarmy())&&czuwanie().stan(konto)?.tryb==='blokada'
+    const planOsoby=planZawodnika(db,{wstrzymany:treningWstrzymany,bol:(...a)=>bole.trwajace(...a),terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
     const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a),teczka:(...a)=>teczkaOsob.cicho(...a),teczkaOsoby:(...a)=>teczkaOsob.teczkaOsoby(...a)})
     const bole=dziennikBolu(db)
     const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),przerwy:(...a)=>teczkaOsob.cicho(...a),bol:bole.stanOsoby,
@@ -491,6 +498,6 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
     // Kto wyłączył żarty albo woli krócej, ma tak samo przy lustrze i na maszynie w studiu. Studio dostaje dwie odpowiedzi „tak” albo „nie”, nic więcej.
     let zapisane=null
     const sposobOsoby=(org,konto)=>{zapisane??=preferencjeWieslawa(db);return sposob(ustawieniaWieslawa(zapisane.aktualne({org,konto})))}
-    return {czeslaw:host=>silnikCzeslawa({db,...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
+    return {czeslaw:host=>silnikCzeslawa({db,straznik:czuwanie(),...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
   }catch(e){db.close();throw e}
 }

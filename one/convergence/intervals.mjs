@@ -8,7 +8,7 @@ import {RUN_ACT,ACT_MAP,rawActivityType,strumienieAktywnosci,trenazerAktywnosci}
 import {czyWydmuszka,wydmuszkaGarmina,zeStravy} from '../../supabase/functions/_shared/wydmuszka.mjs'
 import {DNI_OKNA,DNI_PELNY} from '../../supabase/functions/_shared/okno-syncu.mjs'
 import '../../js/zrodlo-zegarka.mjs'
-import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunIPotwierdz,wysylkaPlanu} from './plan-zegarka.mjs'
+import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunIPotwierdz,wstrzymanie,wysylkaPlanu} from './plan-zegarka.mjs'
 
 // Zegarek przez intervals.icu we wspólnym dzienniku One. Próba w Convergence, właścicielem importów jest One.
 //   dane     wchodzą wyłącznie z API intervals.icu, tokenem tej osoby. Webhook tylko mówi "zajrzyj", niczego nie wpisuje;
@@ -134,7 +134,7 @@ export function sprawdzUstawienia(u,{laboratorium=false}={}){
 
 export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pobierz=fetch,zglos=()=>{}}={})=>{
   const u=sprawdzUstawienia(ustawienia,{laboratorium}),kasa=sejf(u.klucz)
-  return ({db,importy,terminy,p,poZapisie=()=>{}})=>{
+  return ({db,importy,terminy,p,poZapisie=()=>{},wstrzymany=()=>false,naBlokade=()=>{}})=>{
     db.exec(`CREATE TABLE IF NOT EXISTS intervals_polaczenia(
       konto TEXT PRIMARY KEY,org TEXT NOT NULL,atleta TEXT NOT NULL UNIQUE,zeton TEXT,stan TEXT NOT NULL CHECK(stan IN ('czynne','wygaslo')),
       ujawnienie TEXT NOT NULL,od INTEGER NOT NULL,ostatnio INTEGER,nastepna INTEGER NOT NULL,historia TEXT,odmowa INTEGER,blad TEXT) STRICT;
@@ -276,7 +276,8 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       zmien(konto,pol.od,{ostatnio:teraz,nastepna:teraz+CO_ILE,odmowa:null,blad:null})
       return 'gotowe'
     }
-    const naZegarek=wysylkaPlanu({klient:u.klient,klientDawny:u.klientDawny??null,db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo})
+    const naZegarek=wysylkaPlanu({klient:u.klient,klientDawny:u.klientDawny??null,db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo,wstrzymany})
+    naBlokade(naZegarek.wstrzymaj)
     // Jedna synchronizacja naraz. Druga prośba o tę samą osobę dołącza do trwającej. Plan ma własną pozycję w tej samej kolejce.
     const praca=new Map()
     let kolej=Promise.resolve()
@@ -403,7 +404,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       return {planWlaczony:true}
     }
     async function polecenie(sesja,rewizja,q){
-      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planPonow:'',planWylacz:''}
+      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planPonow:'',planZdejmij:'',planWznow:'odcisk',planWylacz:''}
       wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(pola,q.typ)&&
         Object.keys(q).filter(x=>x!=='typ').sort().join(' ')===pola[q.typ].split(' ').filter(Boolean).sort().join(' '))
       const pol=sql.polaczenie.get(k.konto)
@@ -447,10 +448,32 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           wymagaj(pol?.stan==='czynne'&&pol.plan&&pol.org===k.org,409,'Plan nie trafia na zegarek')
           await praca.get('plan/'+k.konto)
           osoba(sesja,rewizja)
+          wymagaj(!wstrzymanie(sql.polaczenie.get(k.konto)),409,'Wysyłka planu jest wstrzymana')
           wymagaj(naZegarek.ponow(k.konto),409,'Nie ma treningów do ponownego wysłania')
           zmien(k.konto,pol.od,{plan_blad:null,plan_odcisk:null})
           await wyslijPlan(k.konto)
           return {ponowiono:true}
+        }
+        // Wysyłka stoi po alarmie. Osoba może zdjąć z kalendarza to, co wyszło wcześniej, a po wyjaśnieniu sprawy wznowić wysyłkę planu, który przed chwilą przejrzała.
+        case 'planZdejmij':{
+          wymagaj(pol?.stan==='czynne'&&pol.plan&&wstrzymanie(pol)&&pol.org===k.org,409,'Wysyłka planu nie jest wstrzymana')
+          await praca.get('plan/'+k.konto)
+          osoba(sesja,rewizja)
+          naZegarek.wstrzymaj(k.konto,'zdejmij')
+          zmien(k.konto,pol.od,{plan_blad:null})
+          await wyslijPlan(k.konto)
+          const uwaga=sql.polaczenie.get(k.konto)?.plan_blad
+          return {zdjete:!uwaga,...(uwaga?{uwaga}:{})}
+        }
+        case 'planWznow':{
+          wymagaj(pol?.stan==='czynne'&&pol.plan&&wstrzymanie(pol)&&pol.org===k.org,409,'Wysyłka planu nie jest wstrzymana')
+          await praca.get('plan/'+k.konto)
+          osoba(sesja,rewizja)
+          const odmowa=naZegarek.wznow(k.konto,q.odcisk)
+          wymagaj(odmowa!=='blokada',409,'Najpierw wyjaśnij sprawę w rozmowie z Wiesławem.')
+          wymagaj(!odmowa,409,'Plan zmienił się w międzyczasie. Przejrzyj go jeszcze raz.')
+          await wyslijPlan(k.konto)
+          return {wznowiono:true}
         }
         case 'planWylacz':{
           wymagaj(pol?.stan==='czynne'&&pol.plan,409,'Plan nie trafia na zegarek')

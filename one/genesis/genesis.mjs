@@ -823,6 +823,12 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       wymagaj(autor===SYSTEM||czynne(autor)&&(autor===zawodnik||operator(autor)||maRole(org,autor,ZARZADCY)),403)
       return s.relacjeZawodnika.all(org,zawodnik).map(r=>r.trener)
     },
+    // Numer okresu współpracy: rośnie przy każdym końcu i każdym nowym początku. Ten sam trener po przerwie ma więc inny okres (RC XXXV).
+    okresWspolpracy(autor,{org,zawodnik,trener}){
+      wymagaj(autor===SYSTEM,403)
+      const r=s.relacja.get(org,zawodnik,trener)
+      return r?.stan==='aktywna'?r.wersja:0
+    },
     podopieczni(trener,org,zakres){
       wymagaj(ZAKRESY.includes(zakres))
       if(!czynne(trener)||!aktywne(org,trener,'trener'))return []

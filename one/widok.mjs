@@ -361,6 +361,22 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(przed!==null)zakres.przed=przed
     const h=tylkoPlan?await api('historiaBiegow',{cel,kalendarz:true}):await api('historiaSerii',zakres)
     const pomiaryWersji=new Map()
+    // Tuż przed przyciskiem „Zatwierdź” pytamy o ból od nowa: zawodnik mógł go pokazać, gdy formularz był już otwarty (XXXIII-02). Bez zgody na „ból”
+    // serwer odmawia i ekran o niczym nie wspomina. Zatwierdzenia to nie blokuje, bo decyzja należy do trenera.
+    const bolPrzedDecyzja=async miejsce=>{
+      const uwaga=el(miejsce,'p','','uwaga')
+      uwaga.hidden=true
+      try{
+        const trwa=(await api('bol',{cel})).zgloszenia.filter(b=>b.stan==='trwa')
+        if(!trwa.length)return uwaga.remove()
+        uwaga.textContent='Trwa zgłoszony ból · '+trwa.map(b=>b.miejsce+', '+b.nasilenie.toLowerCase()+', od '+b.dzien).join(' · ')+'. Sprawdź, czy ten trening nadal pasuje.'
+        uwaga.hidden=false
+      }catch(e){
+        if(['403','428'].includes(e.message))return uwaga.remove()
+        uwaga.textContent='Nie udało się sprawdzić, czy zawodnik zgłosił ból.'
+        uwaga.hidden=false
+      }
+    }
     const historiaFit=!cel&&Object.hasOwn(h,'biegi')&&el(root,'section','','zapis')
     const wynikiFit=historiaFit&&el(historiaFit,'div')
     const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
@@ -555,6 +571,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           }
           el(decyzja,'h3',h.podopieczny)
           for(const x of wpisy)el(decyzja,'p',opis(x))
+          void bolPrzedDecyzja(decyzja)
           przycisk(decyzja,tydzien?'Zatwierdź tydzień':'Zatwierdź trening',async()=>{
             try{
               await api('zlecBieg',{cel,wersja,...(tydzien?{tydzien:wpisy}:{id:kopia?null:w.id??null,...wpisy[0]})})
@@ -738,6 +755,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value,...sklad,...(uwagi.value.trim()?{opis:uwagi.value.trim()}:{})}
           if(w?.id&&!kopia&&opis(w)===opis(q))return 'Nie ma zmian do zapisania.'
           el(decyzja,'p',h.podopieczny+' · '+opis(q))
+          void bolPrzedDecyzja(decyzja)
           przycisk(decyzja,'Zatwierdź bieg',async()=>{
             await api('zlecBieg',q)
             await dalej()
@@ -846,6 +864,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(h.biegi.odwolane?.length){
         const lista=el(blok,'details')
         el(lista,'summary','Odwołane biegi · '+h.biegi.odwolane.length)
+        if(cel&&h.biegi.odwolane.some(w=>w.sprzedPrzerwy)){
+          el(blok,'p','Współpraca zaczęła się od nowa. Treningi, które były w planie wcześniej, nie wróciły same, bo w międzyczasie plan mógł się zmienić. Przejrzyj je w „Odwołane biegi” i przywróć te, które nadal obowiązują.','uwaga')
+          lista.open=true
+        }
         for(const w of h.biegi.odwolane){
           const wpis=el(lista,'div','','linia')
           el(wpis,'b',opis(w))
