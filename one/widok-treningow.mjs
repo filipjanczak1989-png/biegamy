@@ -237,6 +237,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':w.zrodloImportu==='fit'?'plik FIT':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     if(w.tylkoMoj)el(blok,'p','Widzisz to tylko Ty. Ten trening jest sprzed zgody, którą ma teraz trener, więc on go nie dostał.','sub')
     if(w.sprzedZgody)el(blok,'p','Trener widzi ten trening. Jest sprzed Twojej obecnej zgody, ale zapisał się po niej.','sub')
+    if(w.doWyjasnienia)el(blok,'p','Ślad GPS i licznik zegarka się nie zgadzały. Bieg liczy się w dzienniku, ale sam nie ustanawia rekordu. Jeśli dystans jest dobry, popraw go tutaj albo wpisz rekord ręcznie.','sub')
     if(w.wPlikuCm)el(blok,'p','W pliku zegarka były dwa dystanse. Zapisany jest ten, który wybrano, drugi to '+km(w.wPlikuCm/100)+'.','sub')
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}

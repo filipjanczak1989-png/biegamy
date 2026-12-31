@@ -39,3 +39,21 @@ test('dziennik pamięta różnicę, a zgodny plik i inne formaty jej nie przyjmu
   const w=(await ok('treningi',{},s)).wpisy.find(w=>w.id===r.id)
   assert.deepEqual([w.metry,w.wPlikuCm],[11000,1200000])
 })
+
+test('F16 i F20, sprzeczny ślad: bieg liczy się w dzienniku i tygodniu, ale sam nie ustanawia rekordu. Zdejmuje to poprawka człowieka albo świadomy wpis rekordu',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s,s=await x.wejdz('ania'),wersja=async()=>(await ok('porownaj',{},s)).wersja
+  const lap=(utc,m)=>[[(utc-Date.UTC(1989,11,31))/1000,1200000,null,m*100,null,null,null,null,null]],dzis=Date.parse('2026-12-23T08:00:00Z'),dodaj=async(utc,m,o)=>ok('zapiszGpx',{lapy:lap(utc,m),wersja:await wersja(),zrodlo:'fit',potwierdzam:true,...o},s)
+  const rekord=async()=>(await ok('analiza',{},s)).rekordy.find(r=>r.dystans==='5 km')?.wyniki[0]??null,tydzien=async()=>(await ok('analiza',{},s)).tygodnie.at(-1).metry
+  for(const zle of [{slad:false},{slad:'tak'},{slad:1}])assert.equal(await x.st('zapiszGpx',{lapy:lap(dzis,5000),wersja:await wersja(),zrodlo:'fit',potwierdzam:true,...zle},s),400,JSON.stringify(zle))
+  assert.equal(await x.st('zapiszGpx',{lapy:lap(dzis,5000),wersja:await wersja(),potwierdzam:true,slad:true},s),400,'tylko plik FIT zna licznik i ślad naraz')
+  const r=await dodaj(dzis,5000,{slad:true}),w=(await ok('treningi',{},s)).wpisy.find(q=>q.id===r.id)
+  assert.deepEqual([w.doWyjasnienia,await tydzien()],[true,5000])
+  assert.equal(await rekord(),null,'bez automatycznego rekordu')
+  await ok('koryguj',{operacja:'opis',dostawca:'gpx',id:r.id,wersja:await wersja(),opis:{nazwa:'Poranny',czas:1200,ruch:null}},s)
+  assert.equal(await rekord(),null,'sama nazwa niczego nie wyjaśnia')
+  await ok('koryguj',{operacja:'dystans',dostawca:'gpx',id:r.id,wersja:await wersja(),metry:5010},s)
+  assert.ok(await rekord()!==null,'dystans podał człowiek')
+  // Kontrola: ten sam plik bez sprzeczności daje rekord od razu.
+  await dodaj(dzis-86400000,10000,{})
+  assert.ok((await ok('analiza',{},s)).rekordy.find(q=>q.dystans==='10 km')?.wyniki[0])
+})
