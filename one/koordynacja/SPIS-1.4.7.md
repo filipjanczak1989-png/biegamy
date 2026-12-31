@@ -1,0 +1,90 @@
+# Centralny rejestr ustaleń dla 1.4.7
+
+Stan na 31 grudnia 2026. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 i P2 dla 1.4.7. Zastępuje `SPIS-1.4.6.md`. 1.4.6 (`db578595`) ma werdykt BLOCK i zostaje zamrożone jako wersja BEFORE. 1.4.7 nie jest nominowane.
+
+„Naprawione” znaczy: autor ma test, który bez poprawki jest czerwony. Zamyka ktoś inny niż autor. Jak każda poprawka łączy się z resztą i co pokazały próby przed i po: `MAPA-1.4.7.md`.
+
+## P0 podstawowego One
+
+| Nr | Co było w 1.4.6 | Stan w 1.4.7 | Kto zamyka |
+|---|---|---|---|
+| J17-01 | nagły ucisk w klatce: numer 112 dopiero w drugiej odpowiedzi | naprawione przez autora. Reguły czekają na lekarza i psychologa | Janusz |
+| J17-02 | zajęta baza: po restarcie zwykłe interwały mimo alarmu | naprawione przez autora | Janusz, Wicedyrektor, Astra III |
+| KOP-01, XXXVI | starszy obraz baz przywracał cofnięte zgody, gubił alarmy i wskrzeszał zamknięte | naprawione przez autora | Wicedyrektor, Astra V, Astra I |
+| XXXVII-01 | po odtworzeniu 6200 m zamiast 2300 m, także na zegarek | naprawione przez autora | Wicedyrektor |
+
+Wszystkie cztery czekają na niezależny AFTER. Do tego czasu liczą się jako otwarte i nominacji nie ma.
+
+## Naprawione, P1 i P2
+
+| Nr | Waga | Co się zmieniło | Test |
+|---|---|---|---|
+| J17-03 | P1 | film, książka i dawna historia nie wstrzymują planu. Ten sam objaw u osoby, która pisze, wygrywa z opowieścią | `czeslaw-zagrozenia` |
+| J17-04 | P1 | liczba z hipotezy nie zamienia się w ostatni bieg. Reguła Cloud II | `czeslaw-zrodlo` |
+| J17-05 | P2 | prośba o metry dostaje metry. „Czy zmiana jest zapisana?” odpowiada stan w bazie. Ekran ratunkowy mówi, że nikogo nie powiadamia | `czeslaw-zrodlo` |
+| 112 przy 200 %, dwa P1 Astry II | P1 | numer stoi poza przewijaną treścią, także przy potwierdzaniu | próba `ochrona` |
+| Formularz w wersji 0 | P1 | dawny formularz nowego treningu dostaje 409 po zmianie relacji | `rc35-powrot` |
+| MIG-UNDO | P0 migracji | cofnięcie decyzji o powtórzeniu wraca do licznika co do metra | `migracja-audyt`, `meter5 undo` |
+| MIG-EDIT | P1 migracji | po poprawce i wyrównaniu różnica 0 m | `meter5 edit` |
+| XXVII-01, XXXII-01 | P1, P2 | cztery zasady pomiaru, niżej | `zasady-pomiaru`, `ulica` |
+| Odznaka zostaje | decyzja | korekta treningu nie odbiera zdobytej odznaki | `heritage-most`, `heritage-vii` |
+| Z04, Z05 | P1 | stadion nie dopisuje się do bieżni, ulica do trenażera | `sprzet` |
+| Paczka na telefon | P1 | brakowało w niej nowego modułu ochrony, aplikacja by nie wstała. Wykryła to pełna regresja | `android`, `android-pakiet` |
+
+## Zasady pomiaru w One
+
+1. Jeden bieg z dwóch urządzeń: osoba widzi oba pomiary, podpowiedziany stoi pierwszy, wybiera ona. Wpis zostaje jeden, z oceną, komentarzami i planem. Dawne liczby są w jego historii.
+2. Maraton z treningu od 42 195 m, oficjalny tylko z wyniku zawodów. Tak było.
+3. Ulica liczy jeden bieg w jednym czasie. Drugi pomiar czeka na organizatora i nie wchodzi do sumy.
+4. Rekordy według czasu całkowitego. Tak było.
+
+Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany pomiaru, tylko „ten sam” albo „osobny”. Organizator nie ma jeszcze ekranu, na którym dopuści drugi pomiar. Dopóki go nie ma, taki pomiar nie wchodzi do sumy. Dawnych rozstrzygnięć ani zakończonych akcji nie przeliczam: Cloud II przekazał decyzję „Przelicz także dawne”, a w poleceniach do mnie obowiązuje „Nie przeliczaj historii”. Czeka na jedno zdanie Dyrektora.
+
+## Otwarte. Podstawowe One
+
+| Nr | Waga | Właściciel | Stan | Kiedy zamykamy |
+|---|---|---|---|---|
+| WIE-19 | P1 | Klaudiusz I, Cloud III, lekarz, psycholog | reguły Cloud III (099bd7d6) włączone w gałęzi roboczej warunkowo. Według ich autora na jego zestawie pominięcia spadają z 66 do 42 na 280, fałszywe alarmy rosną z 71 do 75, a 29 ze 108 nagłych opisów nadal nie dostaje numeru | nowy, niewidziany zestaw u Janusza, ocena lekarza i psychologa, próg przyjęty przez Dyrektora |
+| Reguły Cloud III | warunek wydania | Janusz, lekarz, psycholog | `czeslaw/rozpoznanie.mjs`. Bez zgody wycofuje je jedna linia, a reszta ochrony działa dalej (`czeslaw-zagrozenia-bez`) | trzy zgody na piśmie |
+| ALFA-04, GLOS-02 | P1 | Astra Lokalna | dwa telefony i dyktowanie na Windows niesprawdzone | wynik ze sprzętu |
+| RC15-04, XXIV-01, XXVIII-01 | P1, decyzja | Dyrektor | bieg sprzed zgody, dopisany po niej, widzi trener | wybór wpisany do `DECYZJE-SPORTOWE.md` |
+| XXXIV-03 | P2, decyzja | Dyrektor, lekarz | silny ból z formularza nie wstrzymuje planu | decyzja |
+| WIE-17 | P2, decyzja | Dyrektor, lekarz | „lekarz pozwolił” od razu przywraca pełny plan | zasady powrotu na piśmie |
+| WIE-20 | P2, decyzja | Dyrektor, prawnik, lekarz | alarm znika po 30 dniach | okres i podstawa |
+| FIT-02, GPX-01 | P2 | Dyrektor, Cloud II, Klaudiusz I | bez zmian od 1.4.6 | reguła i test |
+| Cofnięcie całej maszyny | P2 | Klaudiusz I, Astra V | gdy razem z bazami cofnie się także świadek, serwer sam tego nie zauważy. Alarm odda wtedy tylko urządzenie osoby, jeśli serwer nie potwierdził zapisu | świadek w drugiej lokalizacji, przed prawdziwym serwerem |
+| Reszta danych po kopii | P2 | Klaudiusz I | wracają zgody, relacje, alarmy i plany. Wiadomości, wykonane biegi i starty z godzin po kopii nie wracają | decyzja, czy świadek ma obejmować więcej |
+| D09 po F5 | P2 | Klaudiusz I | formularz zamyka się po odświeżeniu, szkic zostaje | próba otwierająca formularz |
+
+## Otwarte. Poza podstawowym One
+
+| Grupa | Nr | Waga | Właściciel | Stan |
+|---|---|---|---|---|
+| Zegarek | XXXIV-01, reszta | P2, decyzja | Dyrektor | trening wysłany przed alarmem albo przed odtworzeniem zostaje w kalendarzu. Osoba widzi listę |
+| Zegarek | ciąża i dolegliwość a wysyłka | P2, decyzja | Dyrektor, lekarz | nie zatrzymują |
+| Zegarek | INT-03, S14, INT-09 | P2 | Dyrektor, Astra III | bez zmian |
+| Rozmowa z modelem | W4-02, pamięć w trakcie tury | **P0** | Cloud III, Astra II | poza One. Astra III na Alive VII: 54 z 54, ale powrót ze snu NO GO |
+| Rozmowa z modelem | „To nie o zdrowiu” | eksperyment | Cloud III, Astra II | niewłączone. Czeka na Janusza, lekarza i psychologa |
+| Serwer | świadek w drugiej lokalizacji | P1 przed serwerem | Klaudiusz I | `lustro.mjs` wysyła kopie i rejestr usunięć, a katalogu `ochrona` jeszcze nie |
+| Serwer | ALFA-01, WIE-02 | P1, decyzja | Dyrektor, prawnik | zakup i podstawa prawna zapisu alarmu |
+| Przejście | MIG-DATE | P1, decyzja | Dyrektor | suma się zgadza. Po zmianie startu u źródła o więcej niż dwie minuty One zostawia pierwszy dzień i mówi o tym osobie |
+| Przejście | MIG-REMOVE | P1, decyzja | Dyrektor | bieg usunięty u źródła zostaje w One z uwagą. Czy ma znikać sam |
+| Przejście | bieg ukryty w One | P1, decyzja | Dyrektor | nie wychodzi ze starego licznika akcji |
+| Przejście | RC3-AKCJA | **P0** | Dyrektor | audyt licznika tylko do odczytu czeka na zgodę |
+| Przejście | H01 do H30, XIV-10 | P1, decyzja | Dyrektor, prawnik | 30 rodzajów dawnych danych poza przejściem, w tym notatki i zdrowie |
+| Akcje | zgoda organizatora na drugi pomiar | P2 | Klaudiusz I | brak ekranu |
+| Odznaki | audyt 144 (Cloud II) | decyzja | Dyrektor | cztery pytania w `ODZNAKI-AUDYT.md` na gałęzi Cloud II |
+| Fair Play | ślad GPS, prędkość, rower, przeliczanie zamkniętych akcji | decyzja | Dyrektor | specyfikacja Cloud II, szersza niż cztery przyjęte zasady. Niewłączone |
+
+## Przeczytane dostawy
+
+| Zespół | Numer | Co z niej weszło |
+|---|---|---|
+| Wicedyrektor RC XXXVI, XXXVII | `fa2f13ff`, `ecdee87b` | świadek decyzji i planów. Testery użyte bez zmian albo z dopisanymi grupami |
+| Janusz XVII | `1886f82c` | J17-01 do J17-05 |
+| Astra I, NR IX i X | `e7d00642`, `8e498759` | MIG, wersja 0, sprzęt |
+| Astra II | `5616f052` | numer 112 poza przewijaniem |
+| Astra III | `402ba6bd`, `ce61aedd` | próba eksportu po nieudanym zapisie alarmu |
+| Astra V, SAFE RESTORE VI i VIII | `14de1293`, `25a02f45` | zasady uzgadniania. Własne rozwiązanie w One, bo narzędzie jest przypięte do 1.4.6 |
+| Cloud II | `d60effc8`, `0f28f504` | cztery zasady, „Odznaka zostaje”, źródło liczby |
+| Cloud III | `099bd7d6` | reguły rozpoznania. Przycisk nie |

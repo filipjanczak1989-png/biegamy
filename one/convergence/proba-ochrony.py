@@ -166,6 +166,20 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         k.get_by_role('button', name='Tak, potwierdzam').click()
         k.wait_for_selector('.cz-okno:not([data-wstrzymany])')
         sprawdz('po wyjaśnieniu numer znika, a rozmowa wraca do zwykłego układu', not k.locator('.cz-ratunek').first.is_visible())
+
+        # XXXVII-01: plan, którego po odtworzeniu nie da się potwierdzić. Odpowiedź serwera sprawdza swiadek-planow.test.mjs, tu widać ją na ekranie.
+        def niepewny(trasa):
+            q = trasa.request.post_data_json or {}
+            if q.get('typ') != 'tydzienPlanu':
+                return trasa.fallback()
+            r = trasa.fetch()
+            trasa.fulfill(response=r, json={**r.json(), 'wstrzymane': True, 'niepotwierdzony': True})
+        k.evaluate("document.documentElement.style.removeProperty('font-size')")
+        k.context.route('**/v1', niepewny)
+        idz(k, 'Plan i wykonanie')
+        k.wait_for_selector('main [data-uwaga=niepotwierdzony]')
+        sprawdz('niepotwierdzony plan: zawodnik wie dlaczego i mieści się to w ekranie', 'nie da się potwierdzić' in tekst(k) and miesci(k), tekst(k)[:500])
+        foto(k, 'plan-niepotwierdzony')
         sprawdz('bez błędów strony', not bledy, bledy)
         print('PROBA ochrona: 112 przy 200 %, dwa kroki wyjaśnienia, alarm z urządzenia, brak odpowiedzi serwera, kontrpróba')
         k.context.unroute_all(behavior='ignoreErrors')
