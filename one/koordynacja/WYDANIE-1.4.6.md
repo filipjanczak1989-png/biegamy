@@ -16,7 +16,9 @@ Sekwencja 23. Numer i stan: `REJESTR-WYDAN.json`. Odbiór i jego podział: `ODBI
 - Po odświeżeniu pulpit wraca do tej samej osoby.
 
 **Dane**
-- Plan jest „wysłany” na zegarek dopiero wtedy, gdy naprawdę jest w kalendarzu Intervals.icu.
+- Plan na zegarek ma trzy stany: wysłano, potwierdzono i wymaga sprawdzenia. Potwierdza dopiero odczyt kalendarza Intervals.icu z tą samą treścią. Zmiany zrobionej w kalendarzu nie nadpisujemy bez pytania.
+- Gdy sesja wygaśnie albo ktoś cofnie zgodę w trakcie pisania, wpisane pola zostają. Wracają tylko temu samemu kontu, u tej samej osoby i po naciśnięciu „Odzyskaj szkic”.
+- Gdy zegarek poda później inną godzinę albo strefę treningu, dziennik zachowuje pierwszą i mówi o tym.
 - Dawne treningi z BiegaMy.run usuwamy z tego kalendarza tylko wtedy, gdy na pewno są nasze.
 - Plik FIT z luką albo cofniętym licznikiem dystansu dostaje ostrzeżenie przed zapisem.
 - Przy biegu sprzed zgody zawodnik widzi, że trener go dostał, bo zapisał się po niej. Także po zmianie trenera.
@@ -34,6 +36,7 @@ Stan każdej funkcji wobec pierwszej aplikacji: `PODSTAWY.md`. Moduły i ich dop
 | Obszar | W 1.4.6 | Bez internetu |
 |---|---|---|
 | Dzisiaj i plan | pełne | plan z ostatniego odczytu, za osobną zgodą i z hasłem, do 14 dni |
+| Szkic po utracie sesji | każdy formularz zawodnika i trenera, do 12 godzin w tej samej karcie, na urządzeniu wspólnym do 5 minut | zostaje w karcie |
 | Dziennik i wpis biegu | pełne | zaczęty wpis nie ginie. Zapis czeka na połączenie |
 | Import FIT, TCX, GPX | pełne | nie |
 | Trener: pulpit, zespół, kalendarz, przegląd | pełne | nie |

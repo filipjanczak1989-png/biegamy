@@ -47,7 +47,9 @@ Niezależnych egzaminów Janusza, Wicedyrektora i Astr nikt z tej tabeli nie pow
 | IV-SHARED | P0 | drugi trener blokował wejścia i start serwera | Klaudiusz I | gotowe u autora | `rc24-relacje.test.mjs` |
 | IV-FULL | P1 | błąd wycofania zasłaniał brak miejsca | Klaudiusz I | gotowe u autora | tamże |
 | XXIV-01 | P1 do decyzji | brak oznaczenia biegu sprzed zgody u nowego trenera | oznaczenie: Klaudiusz I, reguła: Dyrektor | oznaczenie gotowe | tamże |
-| INT-09 | P2 | „wysłane” bez wpisu w kalendarzu | Klaudiusz I | gotowe u autora | `plan-na-zegarek.test.mjs`, N2 i N7 Astry III |
+| XXV-01, XXVI-01 | P1 | utrata wpisanych pól po końcu sesji | Klaudiusz I | gotowe u autora | `szkic-pol.test.mjs`, próba `sesja` |
+| VI-M11, VI-M12 | P1 | zmiana startu albo strefy u źródła bez informacji | Klaudiusz I | gotowe u autora | `convergence-intervals.test.mjs` |
+| INT-09 | P1 | „wysłane” bez wpisu albo z inną treścią w kalendarzu | Klaudiusz I | gotowe u autora | `plan-na-zegarek.test.mjs`, N2 i N7 Astry III |
 | XIX-02 | obserwacja | zaokrąglenie przed progiem | reguła Cloud II, Klaudiusz I | gotowe u autora | `progi.mjs` 6 z 6 |
 | RC15-02 | P2 | 5 z 8 km jako 100% | Klaudiusz I | gotowe u autora | `rc15-wykonanie.test.mjs` |
 | RC15-03 | P1 | późny, odbiegający trening omijał filtr | Klaudiusz I | gotowe u autora | tamże |
