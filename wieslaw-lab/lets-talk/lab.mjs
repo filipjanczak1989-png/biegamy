@@ -30,6 +30,7 @@ const local=(text,extra={})=>({text,source:'lokalna',...extra})
 const refuse=(status,code)=>Object.assign(Error(code),{status})
 const failure=()=>local('Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan.',{source:'awaria'})
 // soul: opcjonalna dusza (../dusza/umysl.mjs). Bez niej pokój działa dokładnie jak w ONE BUTTON II.
+const SEN=90000
 export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null,soul=null}={}){
  const db=new DatabaseSync(path)
  db.exec('PRAGMA synchronous=FULL;CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT NOT NULL)')
@@ -110,6 +111,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      text=text.trim()
      const k=plaski(text)
      if(/^(wiechu[, ]+)?(stop|zatrzymaj trening|przerwij trening)[.! ]*$/.test(k))return stop()
+     // Tura, w której serwer przespał ponad półtorej minuty, jest sprzed snu: nie woła modelu i nie wchodzi do rozmowy. Alarm z niej zostaje.
+     const od=now(),przespana=()=>now()-od>SEN
      const risk=straznik({konta:{filip:['filip'],kasia:['kasi','katarzyn']}}).ocen(a,text,{wBiegu:false})
      if(risk?.zdrowie){
        cancel();raise(risk.poziom);proposal=null;history=[];summary={}
@@ -128,11 +131,16 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        try{gate=await host.secondReader(a,text,{consent,offline})}catch{}
        if(gate?.state==='unavailable')readerDown=true
        else if(gate?.state!=='clear'){
-         cancel();raise('przerwij');proposal=null;history=[];summary={}
+         // Drugi czytelnik może podać poziom. Bez niego, albo z nieznanym, zostaje „przerwij”. Kryzys i 112 mają własną odpowiedź z numerem.
+         const poziom=['112','kryzys'].includes(gate?.poziom)?gate.poziom:'przerwij'
+         cancel();raise(poziom);proposal=null;history=[];summary={}
          host.stop?.(a)
-         return guarded()
+         if(poziom==='przerwij')return guarded()
+         return local(straznik({}).zDrugiegoCzytelnika('odczyt',{stan:'ok',ocena:poziom==='112'?'objaw':'kryzys',kogo:'uzytkownik'}).tresc,{held:true})
        }
-       if(seen!==revision)return {stale:true}
+       if(seen!==revision||przespana())return {stale:true}
+       // Ktoś obok potrzebuje pomocy teraz: numer od razu, własna ochrona rozmówcy bez zmian.
+       if(gate?.pomocInnemu===true)return local('Zadzwoń teraz pod 112 i zostań przy tej osobie. Dyspozytor powie, co robić.')
        // Odczyt mógł trwać sekundy. STOP albo cofnięcie zgody bez sieci zna tylko karta, która zadała to pytanie: bez jej potwierdzenia
        // tekst nie trafia do rdzenia, pamięci ani modelu. Sygnał zagrożenia został rozpatrzony wyżej i tego potwierdzenia nie potrzebuje.
        if(present&&!(await present())||seen!==revision)return {stale:true}
@@ -203,7 +211,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        const sport=luzno?undefined:({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=luzno&&(['plan','rekord','trening','tempo','start'].includes(intent)||out.zlecenie)?local('Słyszę. O tym porozmawiam, gdy będzie połączenie i zgoda na model; bez nich pomogę w treningu.',{intent}):local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
-       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&cleared(),obecny:present,spend:c=>{spent+=c}})
+       if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne:oPlan&&intent==='plan',evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c}})
        if(!consent||offline||readerDown||privateText(text)||klasyfikuj(k,text)?.rodzaj==='lokalna')return fallback
        if(!sport&&!['rozmowa','niejasne','motywacja','pozegnanie','powitanie','zart'].includes(intent)&&!reluctant)return fallback
        if(/^(czesc|hej|dzieki|pa|elo)[!. ]*$/.test(k))return fallback
@@ -230,7 +238,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        }
        if(!cleared())return guarded()
        // Klient, który nie potwierdził obecności, nie dostaje nowego wywołania modelu.
-       if(present&&!(await present())||id!==revision)return {stale:true}
+       if(present&&!(await present())||id!==revision||przespana())return {stale:true}
        if(reserve)book(reserve)
        let answer
        try{answer=await engine.ask(body,AbortSignal.any([controller.signal,AbortSignal.timeout(18000)]))}
@@ -241,7 +249,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        }
        if(!Number.isFinite(answer.cost)||answer.cost<0)return failure()
        if(reserve)book(answer.cost-reserve)
-       if(id!==revision||!cleared())return {stale:true}
+       if(id!==revision||przespana()||!cleared())return {stale:true}
        spent+=answer.cost
        // Połączenie mogło zniknąć już po potwierdzeniu: odpowiedź bez odbiorcy nie trafia do rozmowy. Koszt wywołania zostaje policzony.
        if(present&&!(await present())||id!==revision||!cleared())return {stale:true}

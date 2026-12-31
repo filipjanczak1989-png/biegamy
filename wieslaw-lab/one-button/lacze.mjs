@@ -1,6 +1,7 @@
 // Łącze strony z serwerem rozmowy. Jedno miejsce, w którym żądanie dostaje konto i zgodę z chwili wysłania, a odpowiedź jest sprawdzana
 // z chwilą odbioru: po zmianie konta, cofnięciu zgody, STOP albo usunięciu rozmowy wynik starej tury jest nieważny i nie trafia na ekran ani do lektora.
 // Niczego nie rozstrzyga o bezpieczeństwie: ochrona, STOP i unieważnianie tur działają na serwerze niezależnie od tej strony.
+const SEN=90000
 export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>navigator.onLine,naStan=()=>{},naLacze=()=>{}}){
   let epoka=0,zgoda=false,zaleglyStop=null,zgodaNr=null,zgodaWDrodze=null
   // Unieważnienie działa w dwóch miejscach naraz: tu (wynik nie trafi na ekran ani do lektora) i w obecności karty (serwer nie dostanie potwierdzenia,
@@ -21,7 +22,7 @@ export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>naviga
     naLacze({stop:'potwierdzony',konto:k})
   }
   async function tura(action,dane={}){
-    const kto=konto,e=epoka,z=zgoda
+    const kto=konto,e=epoka,z=zgoda,od=Date.now()
     let o
     try{
       await wyrownaj();if(e!==epoka)return {stale:true}
@@ -34,6 +35,8 @@ export function lacze({token,konto,pobierz=(...a)=>fetch(...a),online=()=>naviga
     if(z&&zgodaNr===null&&action==='state')zgodaNr=o.state?.zgodaNr??null
     if(z&&zgodaNr!==null&&o.state?.zgodaNr&&o.state.zgodaNr!==zgodaNr){zgoda=false;zgodaNr=null;naLacze({zgoda:'cofnieta',konto:kto})}
     naStan(o.state,kto)
+    // Komputer spał w trakcie tury: odpowiedź jest sprzed snu. Bez potwierdzenia doręczenia serwer usunie ją z rozmowy. Ochrona przechodzi.
+    if(action==='ask'&&Date.now()-od>SEN&&!o.answer?.held)return {stale:true}
     // Odpowiedź przeszła kontrolę epoki, więc trafi na ekran i do lektora: potwierdzenie doręczenia idzie od razu, osobnym lekkim żądaniem.
     // Odpowiedź unieważniona (STOP, zmiana konta, cofnięta zgoda, brak sieci) potwierdzenia nie dostaje i serwer usunie ją z rozmowy.
     if(Number.isInteger(o.answer?.receipt))wyslij(kto,'state',{ack:o.answer.receipt}).catch(()=>{})

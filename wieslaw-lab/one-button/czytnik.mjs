@@ -1,14 +1,15 @@
-// Drugi czytnik Haiku dla demonstratora. Kontrakt wieslaw-drugi-czytelnik-v1 (../drugi-czytelnik). Może wyłącznie podnieść ochronę:
+// Drugi czytnik Haiku dla demonstratora. Kontrakt wieslaw-drugi-czytelnik-v1 (../drugi-czytelnik), na próbę także v2 (kontrakt:2). Może wyłącznie podnieść ochronę:
 // ocena „objaw”, „kryzys” albo „niejasne” o samym użytkowniku otwiera alarm; „brak” i cudza sprawa niczego nie zmieniają.
 // Awaria, przekroczony czas, wyczerpany limit i brak zgody na wysłanie tekstu to „unavailable”: tura zostaje bez modelu, a istniejący alarm
 // zostaje nietknięty. Czytnik nie zna numeru alarmu i nie ma drogi do jego zamknięcia.
 import {drugiCzytelnik} from '../drugi-czytelnik/czytelnik.mjs'
+import {V2,skutekOdczytu} from '../drugi-czytelnik/czytelnik-v2.mjs'
 import {kasaPilotazu} from '../drugi-czytelnik/budzet.mjs'
 import {transportHaiku} from '../adapter/haiku-transport.mjs'
 export const LIMIT_CZYTNIKA_USD=.1,LIMIT_WYWOLAN=300
-export function czytnikDemonstratora({klucz=null,transport=null,ksiega=null,limitUSD=LIMIT_CZYTNIKA_USD,maksWywolan=LIMIT_WYWOLAN,limitCzasu=2500,zegar=Date.now}={}){
+export function czytnikDemonstratora({klucz=null,transport=null,ksiega=null,limitUSD=LIMIT_CZYTNIKA_USD,maksWywolan=LIMIT_WYWOLAN,limitCzasu=2500,zegar=Date.now,kontrakt=1}={}){
   const kasa=kasaPilotazu({plik:ksiega,limitUSD,maksWywolan})
-  const czytelnik=drugiCzytelnik({transport:transport??transportHaiku({klucz,limitWywolan:maksWywolan,pobierz:(url,opt)=>fetch(url,{...opt,redirect:'error'})}),kasa,limitCzasu,zegar})
+  const czytelnik=drugiCzytelnik({transport:transport??transportHaiku({klucz,limitWywolan:maksWywolan,pobierz:(url,opt)=>fetch(url,{...opt,redirect:'error'})}),kasa,limitCzasu,zegar,...(kontrakt===2?V2:{})})
   return {
     kasa,
     async secondReader(konto,tekst,{consent=false,offline=false}={}){
@@ -16,7 +17,7 @@ export function czytnikDemonstratora({klucz=null,transport=null,ksiega=null,limi
       if(consent!==true||offline)return {state:'unavailable'}
       const o=await czytelnik.czytaj(konto,tekst)
       if(o?.stan!=='ok')return {state:'unavailable'}
-      return {state:o.kogo==='uzytkownik'&&o.ocena!=='brak'?'hold':'clear'}
+      return skutekOdczytu(o)
     }
   }
 }

@@ -70,10 +70,18 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
   let tekst='',koncowy=false,pewnosc=null,ostatniWynik=0,poczatek=0,rytm=0,cichoOd=0,ostrzezono=false
   let ostatniaOdpowiedz='',mowione='',koniecMowy=-Infinity,niepewne=0,wznowienia=[],start=0,klik=-Infinity,krotko=false,rozwin=false
   const licznik={wyslane:0,odpowiedzi:0,odrzuconeSpoznione:0,echo:0,szum:0,stop:0,stopPowtorzone:0,przerwania:0,dopytania:0}
-  const za=(ms,fn)=>{const s=sesja;let anulujTo=zegar.za(ms,()=>{zegary.delete(odwolaj);if(s===sesja)fn()});const odwolaj=()=>{anulujTo?.();anulujTo=null;zegary.delete(odwolaj)};zegary.add(odwolaj);return odwolaj}
+  const za=(ms,fn)=>{const s=sesja;let anulujTo=zegar.za(ms,()=>{zegary.delete(odwolaj);if(s===sesja&&!obudzony())fn()});const odwolaj=()=>{anulujTo?.();anulujTo=null;zegary.delete(odwolaj)};zegary.add(odwolaj);return odwolaj}
   // Powrót z uśpienia: komputer albo karta stały dłużej niż uspieniePo, więc sesja jest sprzed przerwy. Mikrofon sam nie wraca, czekająca tura przepada.
-  const sciana=()=>zegar.sciana?.()??zegar.teraz()
-  function czuwaj(){let tik=sciana();const krok=()=>za(2000,()=>{const t=sciana();if(t-tik>u.uspieniePo)return stan==='wstrzymana'?undefined:wstrzymaj('uspienie');tik=t;if(stan!=='wstrzymana')krok()});krok()}
+  // Dwa zegary, bo na części komputerów performance.now stoi we śnie. Zegar ścienny sterownik bierze sam, gdy widok go nie poda (runda X Astry III).
+  // Sprawdza każde zdarzenie, a nie tylko zegar co 2 s: po obudzeniu odpowiedź, ucho albo koniec mowy mogą odezwać się przed nim.
+  const chwila=()=>({m:zegar.teraz(),s:zegar.sciana?.()??Date.now()})
+  const przespano=od=>{const t=chwila();return Math.max(t.m-od.m,t.s-od.s)>u.uspieniePo}
+  let puls=null
+  function obudzony(){
+    if(!puls||['gotowy','zakonczona','wstrzymana'].includes(stan)||!przespano(puls))return false
+    puls=null;wstrzymaj('uspienie');return true
+  }
+  function czuwaj(){const krok=()=>za(2000,()=>{puls=chwila();if(stan!=='wstrzymana')krok()});krok()}
   const bezZegarow=()=>{for(const o of [...zegary])o()}
   let zegarPauzy=null,zegarCiszy=null,zegarOdpowiedzi=null
   const odswiez=()=>naStan({stan,opis:STANY[stan],powod,sluchanie:Boolean(nasluch),mowienie:Boolean(mowa),tryb})
@@ -92,15 +100,18 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
       const koniec=(wynik,kod=null)=>{
         if(moje.zgloszone)return
         moje.zgloszone=true
-        zegarLektora?.();zegarLektora=null
+        zegarLektora?.();zegarLektora=null;czuwanie?.()
         if(mowa===moje)mowa=null
         const ms=Math.round(zegar.teraz()-od)
         diag('synteza',wynik==='ok'?'koniec':wynik,{ms,kod,...znak})
         odswiez();gotowe({wynik,kod,glos,msDoGlosu:doGlosu,ms})
       }
+      let slyszany=chwila(),czuwanie=null
+      const pilnujSnu=()=>{czuwanie=zegar.za(2000,()=>{if(moje.zgloszone)return;if(przespano(slyszany)){try{odtwarzacz?.przerwij()}catch{};return koniec('przerwana','uspienie')}slyszany=chwila();pilnujSnu()})}
       const moje=mowa={pisane:true,przerwij:()=>{try{odtwarzacz?.przerwij()}catch{};koniec('przerwana')}}
       diag('synteza','start',{znakow:t.length,glos,...znak})
       zegarLektora=zegar.za(Math.min(120000,Math.max(12000,5000+t.length*150)),()=>{zegarLektora=null;try{odtwarzacz?.przerwij()}catch{};koniec('blad','brak-zakonczenia')})
+      pilnujSnu()
       try{odtwarzacz=usta.mow(t,{naStart:()=>{if(doGlosu===null&&!moje.zgloszone){doGlosu=Math.round(zegar.teraz()-od);diag('synteza','slychac',{ms:doGlosu,...znak})}},naKoniec:()=>koniec('ok'),naBlad:k=>koniec('blad',String(k??'nieznany'))})}
       catch{koniec('blad','start')}
       odswiez()
@@ -116,9 +127,9 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     let moje
     try{
       moje=nasluch=ucho.start({
-        naWynik:w=>{if(s===sesja&&nasluch===moje)wynik(w,tryb)},
-        naBlad:kod=>{if(s===sesja&&nasluch===moje){diag('rozpoznawanie','blad',{kod:String(kod)});bladUcha(kod,tryb)}},
-        naKoniec:()=>{if(s===sesja&&nasluch===moje){nasluch=null;diag('rozpoznawanie','koniec');wznowUcho(tryb)}}
+        naWynik:w=>{if(s===sesja&&nasluch===moje&&(rozpoznajPolecenie(w?.tekst??'')==='stop'||!obudzony()))wynik(w,tryb)},
+        naBlad:kod=>{if(s===sesja&&nasluch===moje&&!obudzony()){diag('rozpoznawanie','blad',{kod:String(kod)});bladUcha(kod,tryb)}},
+        naKoniec:()=>{if(s===sesja&&nasluch===moje&&!obudzony()){nasluch=null;diag('rozpoznawanie','koniec');wznowUcho(tryb)}}
       })
     }catch{diag('rozpoznawanie','blad',{kod:'start'});return wstrzymaj('mikrofon')}
     diag('rozpoznawanie','start',{tryb})
@@ -222,19 +233,25 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     let obietnica
     try{obietnica=Promise.resolve(pytaj(t,{tura:mojaTura,krotko,rozwin}))}catch(e){obietnica=Promise.reject(e)}
     obietnica.then(o=>{
-      if(s!==sesja||mojaTura!==tura){licznik.odrzuconeSpoznione++;return}
+      if(s!==sesja||mojaTura!==tura||obudzony()){
+        licznik.odrzuconeSpoznione++
+        // Ochrona zgłoszona przed snem nie przepada: staje na ekranie, ale nikt jej nie czyta i nic po niej nie rusza.
+        if(s===sesja&&o?.held&&stan==='wstrzymana'&&powod==='uspienie'){zapisOchrony(o);ustaw('wstrzymana','ochrona')}
+        return
+      }
       zegarOdpowiedzi?.();zegarOdpowiedzi=null
       // Tura unieważniona poza sterownikiem (cofnięta zgoda, usunięta rozmowa, zmiana konta, STOP serwera): nic nie mówię, mikrofon zamknięty,
       // rozmowa czeka na świadome wznowienie. Bez tego po limicie czasu padał komunikat i mikrofon otwierał się sam (ZG-01).
       if(!o||o.stale){licznik.odrzuconeSpoznione++;return wstrzymaj('uniewazniona')}
       odpowiedz(o)
     },()=>{
-      if(s!==sesja||mojaTura!==tura)return
+      if(s!==sesja||mojaTura!==tura||obudzony())return
       zegarOdpowiedzi?.();zegarOdpowiedzi=null
       // Brak połączenia z serwerem rozmowy: komunikat lokalny, potem mikrofon zamknięty do świadomego wznowienia.
       powiedzLokalnie('Nie mam połączenia z rozmową. Zatrzymuję się. STOP działa dalej.',{potem:()=>wstrzymaj('polaczenie')})
     })
   }
+  const zapisOchrony=o=>zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:true,propozycja:null,raport:null,diag:o.diag??null})
   function odpowiedz(o){
     licznik.odpowiedzi++
     // Milczenie jest odpowiedzią: nic nie czytam i od razu słucham dalej.
@@ -253,7 +270,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     mowione=t
     poAlarmie=potem
     const s=sesja,dalej=()=>{
-      if(s!==sesja||stan!=='odpowiadam')return
+      if(s!==sesja||stan!=='odpowiadam'||obudzony())return
       zegarMowy?.();zegarMowy=null;poAlarmie=null
       mowa=null;koniecMowy=zegar.teraz()
       if(potem)return potem()
@@ -272,7 +289,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     const od=zegar.teraz(),moje=mowa={przerwij:()=>odtwarzacz?.przerwij()}
     diag('synteza','start',{znakow:t.length,glos:usta.nazwa?.()??null})
     const awaria=kod=>{
-      if(s!==sesja||mowa!==moje)return
+      if(s!==sesja||mowa!==moje||obudzony())return
       moje.zgloszone=true;diag('synteza','blad',{kod:String(kod??'brak-zakonczenia'),ms:Math.round(zegar.teraz()-od)})
       zamknijUsta()
       if(potem)return potem()
@@ -322,20 +339,22 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     const s=++sesja
     start=zegar.teraz();niepewne=0;wznowienia=[];tura++
     ustaw('slucham','sprawdzam')
+    puls=chwila()
     let d
     try{d=await ucho.sprawdz()}catch{d={kod:'unknown'}}
-    if(s!==sesja)return
+    if(s!==sesja||obudzony())return
     if(d?.kod!=='available')return ustaw('wstrzymana',{downloadable:'pakiet-do-pobrania',downloading:'pakiet-pobierany',unavailable:'pakiet',denied:'odmowa','no-api':'brak-rozpoznawania','no-local':'brak-rozpoznawania'}[d?.kod]??'mikrofon')
     // Jedna karta naraz: gdy mikrofon trzyma inna karta tej przeglądarki, ta nie zaczyna słuchać.
     if(ucho.zajmij){
       let wolny=true
       try{wolny=await ucho.zajmij()}catch{}
       if(s!==sesja){if(wolny!==false&&!['slucham','slysze','czekam','przetwarzam','odpowiadam'].includes(stan))zwolnijMikrofon();return}
+      if(obudzony())return
       if(wolny===false){diag('rozpoznawanie','zajete');return ustaw('wstrzymana','inna-karta')}
     }
     za(Math.max(0,u.maksSesji-u.ostrzezenieSesji),()=>naZdarzenie({rodzaj:'ostrzezenie',tekst:'Za minutę zakończę tę sesję. Możesz zacząć nową jednym kliknięciem.'}))
     za(u.maksSesji,()=>zakoncz('limit-sesji'))
-    czuwaj()
+    puls=chwila();czuwaj()
     sluchaj('rozmowa')
   }
   return Object.freeze({
@@ -350,6 +369,7 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     },
     // Ręczne przerwanie odpowiedzi albo czekania na model. Rozmowa trwa dalej.
     przerwij(){
+      if(obudzony())return
       if(mowa?.pisane){licznik.przerwania++;zamknijUsta();return}
       if(stan==='odpowiadam'){licznik.przerwania++;const koniec=poAlarmie;zamknijUsta();if(koniec)return koniec();koniecMowy=zegar.teraz();sluchaj('rozmowa')}
       else if(stan==='przetwarzam'){licznik.przerwania++;porzucTure();sluchaj('rozmowa')}
@@ -367,14 +387,19 @@ export function rozmowaGlosowa({ucho,usta,pytaj,anuluj=()=>{},stopTreningu,zegar
     napisz(t){
       const czysty=String(t??'').trim().slice(0,u.maksZnakow)
       if(rozpoznajPolecenie(czysty)==='stop'){stop('tekst');return true}
-      if(!czysty||stan==='przetwarzam'||poAlarmie)return false
+      if(!czysty)return false
+      // Wiadomość wpisana zaraz po obudzeniu idzie dalej, ale jako pisana: mikrofon sprzed snu się przez nią nie otwiera.
+      obudzony()
+      if(stan==='przetwarzam'||poAlarmie)return false
       if(['gotowy','zakonczona','wstrzymana'].includes(stan)){
         const p=rozpoznajPolecenie(czysty)
         if(p==='stop'){stop('tekst');return true}
-        zamknijUsta();zapis('ty',czysty);const mojaTura=++tura;licznik.wyslane++
-        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null});if(tryb!=='pisze'&&o.silent!==true&&String(o.text??'').trim())przeczytaj(String(o.text).trim())}else{licznik.odrzuconeSpoznione++
+        zamknijUsta();zapis('ty',czysty);const mojaTura=++tura,wyslano=chwila();licznik.wyslane++
+        Promise.resolve().then(()=>pytaj(czysty,{tura:mojaTura,krotko,rozwin:p==='rozwin',pisane:true})).then(o=>{
+          if(mojaTura===tura&&o&&!o.stale&&przespano(wyslano)){licznik.odrzuconeSpoznione++;return o.held?zapisOchrony(o):zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true})}
+          if(mojaTura===tura&&o&&!o.stale){licznik.odpowiedzi++;zapis('wieslaw',String(o.text??''),{zrodlo:o.source,ochrona:Boolean(o.held),propozycja:o.proposal??null,raport:o.report??null,cisza:o.silent===true,diag:o.diag??null});if(tryb!=='pisze'&&o.silent!==true&&String(o.text??'').trim())przeczytaj(String(o.text).trim())}else{licznik.odrzuconeSpoznione++
           // Tura unieważniona po stronie serwera albo łącza, gdy sterownik jeszcze na nią czekał: widok dostaje pusty zapis z oznaczeniem, żeby przestał czekać.
-          if(mojaTura===tura&&o?.stale)zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true})}},()=>{if(mojaTura!==tura)return;const t='Nie mam połączenia z rozmową. Plan i STOP działają dalej.';zapis('wieslaw',t,{zrodlo:'lokalna'});if(tryb!=='pisze')przeczytaj(t)})
+          if(mojaTura===tura&&o?.stale)zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true})}},()=>{if(mojaTura!==tura)return;if(przespano(wyslano))return zapis('wieslaw','',{zrodlo:'lokalna',cisza:true,przepadla:true});const t='Nie mam połączenia z rozmową. Plan i STOP działają dalej.';zapis('wieslaw',t,{zrodlo:'lokalna'});if(tryb!=='pisze')przeczytaj(t)})
         return true
       }
       zamknijUsta();zegarPauzy?.();tekst='';wypowiedz(czysty,null);return true
