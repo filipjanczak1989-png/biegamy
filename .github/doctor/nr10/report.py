@@ -145,7 +145,7 @@ def finish(out,meta,rows,h,obs,bundles,browser,modules,spec):
         if k in 'VI-retro RC15-04 S19 S20'.split() or any('Dyrektor' in c for a,b,c in links[k]):tags.append('decyzja')
         if any(s=='BRAK' for _,s,_ in links[k]):tags.append('brak wg specyfikacji')
         if k.startswith('H') and k[1:].isdigit() and v=='FAIL':tags.append('wyłączenie migracji')
-        if v=='PASS':tags.append('tylko wejście' if k.startswith('VI-UI') or path in ('mobile133.log','day133.log') else 'laboratoryjny dowód czynności' if path.startswith(('ui/','navigation/')) or path in ('chromium.log','extra/scan6.log','extra/journey7.log','extra/calc133.log','typing_probe.log') else 'test bez odbioru użytkownika')
+        if v=='PASS':tags.append('tylko wejście' if k.startswith('VI-UI') or path in ('mobile133.log','day133.log') else 'laboratoryjny dowód czynności' if path.startswith(('ui/','navigation/','chrome/')) or path in ('chromium.log','session.log','extra/scan6.log','extra/journey7.log','extra/calc133.log','typing_probe.log') else 'test bez odbioru użytkownika')
         if not tags:tags.append('wymaga sprawdzenia' if v=='NOT TESTED' else 'regresja lub niepełny dowód')
         detail=' / '.join(a+' · '+b+' · '+c for a,b,c in links[k])
         if k in related:

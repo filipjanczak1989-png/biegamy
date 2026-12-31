@@ -43,6 +43,9 @@ def main(sha,out):
     for k,files in [('node',Path('one').glob('*.test.mjs')),('sub',(f for f in Path('one').rglob('*.test.mjs') if f.parent!=Path('one')))]:
         job(k,node+['--test','--test-reporter=spec','--test-concurrency='+('3' if k=='node' else '1'),*sorted(files)])
     job('micro',py+[D/'nr6/micro.py',sha,out/'micro'])
+    job('integrity',node+[D/'nr5/integrity.mjs',sha])
+    job('midnight',py+[D/'nr5/midnight.py',sha])
+    job('rc',py+[D/'nr7/rc.py',sha,out/'rc'])
     job('three',py+[D/'nr7/three.py',sha,out/'three'])
     job('recipient',py+[D/'nr7/recipient.py',sha])
     for name in ['instrument','bridge']:job(name,py+[A/'extended.py',name,sha,os.environ['NR10_145']])

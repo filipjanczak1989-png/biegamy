@@ -142,3 +142,30 @@ def repeat(out,sha,read,rows,log,objects,put,obs,summary):
     form={x['variant']:x for x in objects('ix/transfer.log')}
     if {'same','transfer','restart'}<=form.keys() and form['same']['code']==409 and form['same']['meters']==[9000] and all(form[k]['before']==401 for k in ('transfer','restart')):
         put('VII-OLD','PASS','ix/transfer.log','Stara sesja 401, bez zmiany autora konflikt 409')
+    if summary(log('integrity.log')).get('pass')==1 and log('integrity.rc').strip()=='0':
+        put('V-cold','PASS','integrity.log','COUNT-COLD · odczyt po restarcie')
+    if 'before 31.12.2026\nafter 01.01.2027' in log('midnight.log') and log('midnight.rc').strip()=='0':
+        put('V-refresh','PASS','midnight.log','Odświeżenie daty przy zmianie roku')
+    if log('session.rc').strip()=='0' and all(t in log('session.log') for t in ('trener widzi ból nad przyciskiem „Zatwierdź”','prywatny opis bólu nie stoi przy planie')):
+        put('XXXIII-02','PASS','session.log','UI · sygnał przed zatwierdzeniem bez opisu')
+    if not (out/'rc/run.json').is_file():return
+    rc=read(out/'rc/run.json')
+    assert rc['product']==sha
+    def clean(f,n):
+        return rc['exit'].get(f)==0 and summary(log('rc/'+f+'.log')).get('pass')==n
+    if clean('devices',2):
+        for k in ('VI-RACE','VI-ACK'):
+            put(k,'PASS','rc/devices.log','RC29 · dwa urządzenia i potwierdzenie')
+    if clean('roles',1) and 'player view 403' in log('rc/roles.log'):
+        put('XXXI-roles','PASS','rc/roles.log','Rozdzielenie ról · 403')
+    if clean('cases',10) and all(read(out/'rc/cases.json')[k]['status']==[200,409] for k in ('coachOnly','athleteOnly')):
+        put('VII-AUTHOR','PASS','rc/cases.json','Ten sam autor · drugi zapis 409')
+    if clean('edge',3):
+        put('VII-MATCH','PASS','rc/edge.log','Jeden wynik rozlicza jedną jednostkę')
+    if clean('powrot',2):
+        p=objects('rc/powrot.log')
+        if p[1]['sesjaPoZmianie']==401 and p[2]['stary']==403 and p[2]['alarm']==p[3]['poZdaniu']=='112' and p[4]['poPotwierdzeniu']=='-':
+            put('VII-TRANSFER','PASS','rc/powrot.log','Zmiana trenera i utrzymanie alarmu')
+        put('VII-TTL','INCOMPLETE','rc/powrot.log','Decyzja o granicy 30 dni')
+    if rc['exit'].get('offline')==0:
+        put('XXX-01','INCOMPLETE','rc/offline.log','Lokalny szkic i zmiana urządzenia do oceny')
