@@ -380,7 +380,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
   assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
   assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])
-  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi,\{paraOne\}\):null/,'Wiesław poza laboratorium')
+  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi,\{paraOne,rekomendacje:moduly\.dziala\('wieslaw-rekomendacje'\)\}\):null/,'Wiesław poza laboratorium')
   const mapa=readFileSync(new URL('convergence/mapa-danych.mjs',one),'utf8')
   for(const t of ['czeslaw_rozmowy','czeslaw_propozycje'])assert.match(mapa,new RegExp(t+':\\{kolumny:'),t)
 })
