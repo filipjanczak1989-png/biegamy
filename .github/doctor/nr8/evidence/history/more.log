@@ -1,0 +1,24 @@
+✔ tryb docelowy: wejście tylko przez dostawcę, kod operatora nie działa (714.499729ms)
+✔ rejestracja i zaproszenie: nowa osoba wchodzi bez operatora i bez restartu (545.896762ms)
+✔ laboratorium: kod operatora działa jako osobny dostawca i jest oznaczony (366.100726ms)
+✔ usunięcie konta: treść osobowa znika z pliku co do bajtu, dziennik i projekcje pozostają zgodne (65.624256ms)
+✔ kto może usunąć konto: osoba tylko siebie, operator i system tylko z własnym powodem (59.365596ms)
+✔ treść wpisana przez usuniętą osobę o kimś innym też znika, a fakt i autorstwo pod numerem zostają (54.78311ms)
+✔ organizacja nie zostaje bez właściciela, a platforma bez operatora (58.276035ms)
+✔ usunięte konto nie wraca: ani przez polecenia, ani przez stare klucze, ani przez ponowną migrację (58.507871ms)
+✔ awaria w trakcie usuwania niczego nie zostawia w połowie (49.338942ms)
+✔ wyczyszczenie modułów: każde usunięcie czeka na potwierdzenie według wersji mapy danych (70.018672ms)
+✔ manipulacja treścią obok dziennika jest wykrywana (133.291576ms)
+✔ zobowiązania: ta sama treść daje różne skróty, a każde pole z treścią o osobie jest na liście usuwalnych (83.485495ms)
+✔ eksport tożsamości: komplet własnych danych, bez nazw, numerów i odcisków innych osób (78.177113ms)
+✔ Brak miejsca w SQLite • zachowaj powód błędu, starą ulicę i możliwość ponowienia po otwarciu (15.309363ms)
+✔ Dzień w Warszawie • stały format bez zapamiętywania dnia, północ, zmiana czasu i przełom roku (0.929964ms)
+✔ Puste ulice • stan i brak nagród zgodne z oryginalnym oknem Warszawy także na granicach (9.311971ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3123.455855

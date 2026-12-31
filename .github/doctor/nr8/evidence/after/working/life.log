@@ -1,0 +1,37 @@
+product db5785954e252a2d7feb81374f271eba37c54613 v24.12.0
+{
+  code: 409,
+  trainers: [ 'piotr' ],
+  before: [ 200, 200, 200 ],
+  after: [ 200, 200, 200 ]
+}
+{ restart: [ 200, 200, 200 ], restored: [ 'piotr' ] }
+✔ SHARED (728.921116ms)
+{
+  code: 409,
+  trainers: [ 'piotr' ],
+  before: [ 200, 200, 200 ],
+  after: [ 200, 200, 200 ]
+}
+{ restart: [ 200, 200, 200 ], restored: [ 'piotr' ] }
+✔ RECOVER (604.322781ms)
+{ denied: 403 }
+[
+  'format',
+  'wersja',
+  'mapa',
+  'wykonano',
+  'tozsamosc',
+  'dane',
+  'objasnienia'
+] true
+{ reg: 200 }
+✔ LIFE (504.639422ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1842.342306

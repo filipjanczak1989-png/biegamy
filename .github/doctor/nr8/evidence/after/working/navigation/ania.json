@@ -1,0 +1,862 @@
+{
+  "user": "ania",
+  "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+  "h": [
+    "MÓJ TYDZIEŃ",
+    "DZIEŃ BEZ PLANU",
+    "Twój dziennik biegów",
+    "Poznaj kolejne funkcje",
+    "Dostęp trenera"
+  ],
+  "buttons": [
+    "Zmień konto",
+    "Arena",
+    "Układ dnia",
+    "Zaplanuj trening",
+    "Pon\n28",
+    "Wt\n29",
+    "Śr\n30",
+    "Czw\n31",
+    "Pt\n1",
+    "Sob\n2",
+    "Ndz\n3",
+    "Porozmawiaj",
+    "Nowe zdarzenia · 2",
+    "Wiesław\nZapytaj o trening, formę albo start",
+    "Moje studio\nZajęcia, stanowiska i karnet",
+    "Jezioro Świetlik\nLaboratorium · gra",
+    "Miasto Dobra\nKilometry, które budują ulice",
+    "Cel tygodnia\n0 KM\nz 30 km\n0%",
+    "Plan tygodnia\n—\nbrak treningów w planie",
+    "Forma\n—\nZapisz pierwszy trening",
+    "Najbliższy start\n—\nwybierz bieg, który Cię kręci",
+    "Jedzenie dziś\n—\nbez wpisów, a to nie zero",
+    "Otwórz dziennik",
+    "Zaplanuj",
+    "Wypełnij profil",
+    "Mój dzień",
+    "Wiesław",
+    "Moje wizyty",
+    "Moje studio",
+    "Kalendarz",
+    "Plan i wykonanie",
+    "Dziennik treningów",
+    "Generator planu",
+    "Siła",
+    "Starty",
+    "Sprzęt",
+    "Historia",
+    "Forma i analiza",
+    "Profil sportowy",
+    "Porównywarka",
+    "Cele",
+    "Wyzwania",
+    "Odznaki",
+    "Jedzenie",
+    "Dziennik żywieniowy",
+    "Ból i dyskomfort",
+    "Wiadomości",
+    "Powiadomienia",
+    "Społeczność",
+    "Pojedynki",
+    "Miasto Dobra",
+    "Profil",
+    "Wiesław Next",
+    "World",
+    "Cofnij dostęp trenerowi",
+    "Tydzień",
+    "Plan",
+    "Dziennik",
+    "Forma",
+    "Żywienie"
+  ],
+  "paths": {
+    "Arena": {
+      "status": "OPEN",
+      "page": [
+        "ARENA · 800 M"
+      ],
+      "text": "ARENA · 800 M\n\nWirtualny trening grupowy · Polska · bieg lub rower · odczyty nieweryfikowane. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.\n\nKod pokoju poda Ci trener albo studio.",
+      "errors": [],
+      "actions": [
+        "Zgadzam się i startuję",
+        "Obserwuj",
+        "Wróć"
+      ]
+    },
+    "Zaplanuj trening": {
+      "status": "OPEN",
+      "page": [
+        "PLAN I WYKONANIE",
+        "pon., 28 grudnia – niedz., 3 stycznia",
+        "pon., 28 grudnia",
+        "wt., 29 grudnia",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nPLAN I WYKONANIE\n\nTwój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Tren",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Ten tydzień",
+        "Pon\n28",
+        "Wt\n29",
+        "Śr\n30",
+        "Czw\n31",
+        "Pt\n1",
+        "Sob\n2",
+        "Ndz\n3",
+        "Otwórz dziennik treningów",
+        "",
+        "",
+        "Pokaż raport",
+        "Drukuj albo zapisz PDF",
+        "Pobierz tygodnie (CSV)"
+      ]
+    },
+    "Otwórz dziennik": {
+      "status": "OPEN",
+      "page": [
+        "DZIENNIK TRENINGÓW"
+      ],
+      "text": "Dodaj bieg z pliku do dziennika\nWróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nDZIENNIK TRENINGÓW\n\nBieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.\n\nAnaliza treningu z pliku FIT, GP",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Wypełnij profil": {
+      "status": "OPEN",
+      "page": [
+        "PROFIL SPORTOWY",
+        "O mnie",
+        "Z dziennika",
+        "Rekordy",
+        "Najbliższe starty"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nPROFIL SPORTOWY\n\nDzięki temu trener zna Twój cel i dni, w które możesz trenować. Zobaczy ten profil, gdy ma od Ciebie zgodę na plan i treningi. Inni zawodnicy go nie widzą.\n\nO mnie\n\nProfil jes",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Forma i analiza",
+        "Starty",
+        "Porównywarka",
+        "Nazwa, zdjęcie i widoczność"
+      ]
+    },
+    "Mój dzień": {
+      "status": "OPEN",
+      "page": [
+        "MÓJ DZIEŃ",
+        "DZIEŃ BEZ PLANU",
+        "POZNAJ KOLEJNE FUNKCJE",
+        "Cel tygodnia",
+        "Jedzenie",
+        "Miasto Dobra"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nMÓJ DZIEŃ\nKONTO ANIA · ŚR., 30 GRUDNIA\n\nCześć!\n\nDZIEŃ BEZ PLANU\nKalendarz\nJedzenie\nPon\nBez planu\nWt\nBez planu\nŚr\nBez planu\nCzw\nBez planu\nPt\nBez planu\nSob\nBez planu\nNdz\nBez planu\nDziennik treningów\nHistoria\nOdz",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Kalendarz",
+        "Jedzenie",
+        "Dziennik treningów",
+        "Historia",
+        "Odznaki",
+        "Społeczność",
+        "Wiadomości",
+        "Wiesław Next",
+        "Zobacz ulicę"
+      ]
+    },
+    "Wiesław": {
+      "status": "OPEN",
+      "page": [
+        "WIESŁAW"
+      ],
+      "text": "Wróć\nOdśwież widok\nWIESŁAW\nRozmowa\n\nJestem Wiesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.\n\nDzisiejsza odprawa\nCześć!\n\nDziś nie masz treningu w planie.\n\nStyl i humor\n\nZmienisz je też jednym zdaniem, na",
+      "errors": [],
+      "actions": [
+        "Wróć",
+        "Odśwież widok",
+        "Styl i humor",
+        "Co mam dziś w planie?",
+        "Jak wygląda moja forma przed startem?",
+        "O czym porozmawiać z trenerem?",
+        "Zapytaj",
+        "Usuń tę rozmowę",
+        "Co Wiesław pamięta"
+      ]
+    },
+    "Moje wizyty": {
+      "status": "OPEN",
+      "page": [
+        "MOJE WIZYTY",
+        "Grafik i lista oczekujących",
+        "08:30 · Mobilność",
+        "17:00 · Stabilizacja"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nMOJE WIZYTY\n\nPozostałe wejścia na karnecie · 4\n\nBrak rezerwacji.\n\nGrafik i lista oczekujących\n08:30 · Mobilność\n\nWolne miejsca · 1\n\nZarezerwuj · 08:30\n17:00 · Stabilizacja\n\nWolne miejsca · 6\n\nZarezerwuj · 17:0",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zarezerwuj · 08:30",
+        "Zarezerwuj · 17:00"
+      ]
+    },
+    "Moje studio": {
+      "status": "OPEN",
+      "page": [
+        "DZIŚ",
+        "Wiesław",
+        "Wejście do studia",
+        "Karnet",
+        "Twoje zapisy",
+        "Plan od trenera na stanowisko",
+        "Kiedy jest spokojnie"
+      ],
+      "text": "Wróć\nOrganizacja syntetyczna\nWiesław\nDziś\nSiła\nMapa\nZajęcia\nStanowiska\nArena\nNa żywo\nRazem\nKonto\nO mnie\nDZIŚ\nWiesław\n\nWiesław ma przerwę na herbatę. Wraca o 13:30.\n\nCześć, Konto! Nie masz dziś nic zarezerwowanego. Wybierz wolne stanowisko a",
+      "errors": [],
+      "actions": [
+        "Wróć",
+        "Wiesław",
+        "Dziś",
+        "Siła",
+        "Mapa",
+        "Zajęcia",
+        "Stanowiska",
+        "Arena",
+        "Na żywo",
+        "Razem",
+        "Konto",
+        "O mnie",
+        "Zobacz wolne stanowiska",
+        "Pokaż mój kod"
+      ]
+    },
+    "Kalendarz": {
+      "status": "OPEN",
+      "page": [
+        "KALENDARZ",
+        "pon., 28 grudnia – niedz., 3 stycznia",
+        "pon., 28 grudnia",
+        "wt., 29 grudnia",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nKALENDARZ\n\nPlan od trenera, własne treningi, starty, zajęcia w studiu, konsultacje i wydarzenia w jednym miejscu.\n\npon., 28 grudnia – niedz., 3 stycznia\nPoprzedni tydzień\nNastępny tydzień\nTen ",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Ten tydzień",
+        "Wszystko",
+        "Treningi",
+        "Starty i wydarzenia",
+        "Zajęcia i spotkania"
+      ]
+    },
+    "Plan i wykonanie": {
+      "status": "OPEN",
+      "page": [
+        "PLAN I WYKONANIE",
+        "pon., 28 grudnia – niedz., 3 stycznia",
+        "pon., 28 grudnia",
+        "wt., 29 grudnia",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nPLAN I WYKONANIE\n\nTwój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Tren",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Ten tydzień",
+        "Pon\n28",
+        "Wt\n29",
+        "Śr\n30",
+        "Czw\n31",
+        "Pt\n1",
+        "Sob\n2",
+        "Ndz\n3",
+        "Otwórz dziennik treningów",
+        "",
+        "",
+        "Pokaż raport",
+        "Drukuj albo zapisz PDF",
+        "Pobierz tygodnie (CSV)"
+      ]
+    },
+    "Dziennik treningów": {
+      "status": "OPEN",
+      "page": [
+        "DZIENNIK TRENINGÓW"
+      ],
+      "text": "Dodaj bieg z pliku do dziennika\nWróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nDZIENNIK TRENINGÓW\n\nBieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.\n\nAnaliza treningu z pliku FIT, GP",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Generator planu": {
+      "status": "OPEN",
+      "page": [
+        "GENERATOR PLANU"
+      ],
+      "text": "Wróć do tygodnia\nGENERATOR PLANU\n\nPlan powstaje z tego, co tu wpiszesz. Do kalendarza trafi dopiero, gdy go zapiszesz. Trener nie jest do tego potrzebny.\n\nDystans\n5 km\n10 km\nPółmaraton\nMaraton\nTreningi w tygodniu\n3\n4\n5\n6\nData zawodów\nObecne",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "",
+        "Ułóż plan"
+      ]
+    },
+    "Siła": {
+      "status": "OPEN",
+      "page": [
+        "SIŁA",
+        "Zestawy",
+        "Wykonane"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nSIŁA\n\nUłóż zestaw, zapisz serie podczas treningu i zobacz swoje rekordy. Kilogramów nie zamieniamy na kilometry.\n\nZestawy\n\nNie masz jeszcze zestawu.\n\nNowy zestaw\nWykonane\n\nBrak zapisanych serii.",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok"
+      ]
+    },
+    "Starty": {
+      "status": "OPEN",
+      "page": [
+        "STARTY",
+        "Moje cele startowe",
+        "Kalendarz zawodów",
+        "Statystyki startów"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nSTARTY\nProfil\nSpołeczność\nWyzwania\nPojedynki\nCele\nStarty\nOdznaki\nMoje cele startowe\n\nDodaj zawody, do których się przygotowujesz. Trener zobaczy je, jeśli ma Twoją zgodę na plan.\n\nNie ma zapla",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Sprzęt": {
+      "status": "OPEN",
+      "page": [
+        "SPRZĘT"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nSPRZĘT\n\nPrzebieg liczy się sam z dziennika. Gdy poprawisz albo usuniesz trening, kilometry też się poprawią. Limit ustalasz samodzielnie: to przypomnienie, a nie ocena stanu butów.\n\nNie masz jeszcze zapisanego",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok"
+      ]
+    },
+    "Historia": {
+      "status": "OPEN",
+      "page": [
+        "HISTORIA",
+        "Kalendarz biegów",
+        "Mobilność",
+        "Zapisane serie"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nHISTORIA\nMoje wpisy FIT i GPX\nDodaj bieg z pliku do dziennika\nKalendarz biegów\n\nNie ma jeszcze zaplanowanych biegów.\n\nWybierz dzień w miesiącu\n\nMobilność\n\nTydzień od 28 grudnia 2026\n\nW tym tygodniu nie ma mobi",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Moje wpisy FIT i GPX"
+      ]
+    },
+    "Forma i analiza": {
+      "status": "OPEN",
+      "page": [
+        "FORMA I ANALIZA",
+        "Forma",
+        "Obciążenie tydzień po tygodniu",
+        "Profil biegowy",
+        "Wskaźniki",
+        "Rekordy i przewidywane czasy",
+        "Raport tygodnia i miesiąca",
+        "pon., 28 grudnia – śr., 30 grudnia · trwa"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nFORMA I ANALIZA\nForma\nFormy jeszcze nie liczymy\n\nW dzienniku nie ma treningów.\n\nJak to liczymy i czego to nie mówi\nObciążenie tydzień po tygodniu\nTygodnie w liczbach\nProfil biegowy\n\nProfil pow",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Pokaż okres",
+        "Poprzedni okres",
+        "Bieżący okres",
+        "",
+        "Zapisz pomiar",
+        "Usuń pomiar"
+      ]
+    },
+    "Profil sportowy": {
+      "status": "OPEN",
+      "page": [
+        "PROFIL SPORTOWY",
+        "O mnie",
+        "Z dziennika",
+        "Rekordy",
+        "Najbliższe starty"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nPROFIL SPORTOWY\n\nDzięki temu trener zna Twój cel i dni, w które możesz trenować. Zobaczy ten profil, gdy ma od Ciebie zgodę na plan i treningi. Inni zawodnicy go nie widzą.\n\nO mnie\n\nProfil jes",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Forma i analiza",
+        "Starty",
+        "Porównywarka",
+        "Nazwa, zdjęcie i widoczność"
+      ]
+    },
+    "Porównywarka": {
+      "status": "OPEN",
+      "page": [
+        "PORÓWNYWARKA",
+        "Co pokazuję znajomym",
+        "Znajomi do porównania"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nPORÓWNYWARKA\n\nPorównujesz się tylko ze znajomymi i tylko w tym, co oboje włączyliście. Domyślnie wszystko jest wyłączone. Nigdy nie pokazujemy tętna, odczuć, bólu, żywienia ani regeneracji.\n\nCo pokazuję znajom",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapisz wybór"
+      ]
+    },
+    "Cele": {
+      "status": "OPEN",
+      "page": [
+        "CELE",
+        "Tydzień od 28 grudnia 2026",
+        "Miesiąc od 1 grudnia 2026",
+        "Rok 2026"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nCELE\nProfil\nSpołeczność\nWyzwania\nPojedynki\nCele\nStarty\nOdznaki\nTen tydzień\n—\nz 30 km\n0%\nTen miesiąc\n—\nbez zapisanych biegów\nTen rok\n—\nbez zapisanych biegów\n\nWkład do celu One w tygodniu importu · 0 km · 0%\n\nTy",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Uzupełnij profil"
+      ]
+    },
+    "Wyzwania": {
+      "status": "OPEN",
+      "page": [
+        "WYZWANIA",
+        "Poziom 1 · 0 XP",
+        "Gablotka wypraw · tylko World",
+        "Ten tydzień",
+        "20 km / tydzień",
+        "80+ km / tydzień",
+        "Bez skipa",
+        "Ten miesiąc"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nWYZWANIA\nProfil\nSpołeczność\nWyzwania\nPojedynki\nCele\nStarty\nOdznaki\nSEZON 2026 · 10 XP ZA AKTYWNY DZIEŃ\nPoziom 1 · 0 XP\n\nDziś · odpoczynek też jest częścią planu / Tydzień · 0 z 3 dni\n\nMiesiąc · 0/3 aktywne tyg",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapisz wybór"
+      ]
+    },
+    "Odznaki": {
+      "status": "OPEN",
+      "page": [
+        "ODZNAKI",
+        "MOJA GABLOTA",
+        "Historia przyznań · 0",
+        "Pierwszy krok",
+        "Wracam do gry",
+        "3 z rzędu",
+        "Pierwsze 10 km",
+        "Plan ukończony"
+      ],
+      "text": "Wróć do tygodnia\nODZNAKI\nProfil\nSpołeczność\nWyzwania\nPojedynki\nCele\nStarty\nOdznaki\nBIEGAMY / OSIĄGNIĘCIA\nMOJA GABLOTA\n\n0 z 130 widocznych odznak · ważne przyznania\n\nTu pojawi się Twój pierwszy medal. Poniżej możesz obejrzeć wzory i warunki.",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "Następne odznaki"
+      ]
+    },
+    "Jedzenie": {
+      "status": "OPEN",
+      "page": [
+        "JEDZENIE",
+        " · Brak planu",
+        "Posiłki · środa, 30 grudnia",
+        "Archiwum posiłków",
+        "Bilans 7 dni"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nJEDZENIE\nKONTO ANIA · ŚR., 30 GRUDNIA\n\nPodpowiedź na dziś i szybki wpis. Produkty, nawodnienie i jadłospis na cały tydzień są w dzienniku żywieniowym.\n\nOtwórz dziennik żywieniowy\n · Brak planu\n\nNie masz dziś n",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Otwórz dziennik żywieniowy",
+        "Dodaj posiłek",
+        "Produkty, przepisy i cel",
+        "",
+        "Pokaż posiłki",
+        "",
+        "Podsumuj tydzień",
+        "7 dni wcześniej",
+        "Do dzisiaj"
+      ]
+    },
+    "Dziennik żywieniowy": {
+      "status": "OPEN",
+      "page": [
+        "DZIENNIK ŻYWIENIOWY",
+        "śr., 30 grudnia",
+        "Nawodnienie",
+        "Jadłospis",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nDZIENNIK ŻYWIENIOWY\nDzień\nPokaż dzień\nPoprzedni dzień\nśr., 30 grudnia\n\nBrak wpisów w tym dniu. To nie znaczy zero kalorii.\n\nŚniadanie\n+\ndodaj\nObiad\n+\ndodaj\nKolacja\n+\ndodaj\nPrzekąska\n+\ndodaj\nNa",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "",
+        "Pokaż dzień",
+        "Poprzedni dzień",
+        "Śniadanie\n+\ndodaj",
+        "Obiad\n+\ndodaj",
+        "Kolacja\n+\ndodaj",
+        "Przekąska\n+\ndodaj",
+        "+200 ml",
+        "+250 ml",
+        "+500 ml",
+        "Wcześniejszy tydzień",
+        "Następny tydzień"
+      ]
+    },
+    "Ból i dyskomfort": {
+      "status": "OPEN",
+      "page": [
+        "BÓL I DYSKOMFORT"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nBÓL I DYSKOMFORT\n\nBiegaMy One zapisuje Twoje słowa. Niczego nie rozpoznaje i nie doradza leczenia. Gdy ból jest silny, nie mija albo Cię niepokoi, skontaktuj się z lekarzem lub fizjoterapeutą. Przy bólu w klat",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok"
+      ]
+    },
+    "Wiadomości": {
+      "status": "OPEN",
+      "page": [
+        "WIADOMOŚCI",
+        "Zawodnicy",
+        "Trener",
+        "Sport i społeczność"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nWIADOMOŚCI\nZawodnicy\n\nPisać możesz ze znajomymi. Zaprosisz ich w „Profil”, w części „Osoby w organizacji”.\n\nTrener\n\nRozmowa · z trenerem. Oznaczenie odczytu zobaczy rozmówca.\n\nWłasna wiadomość (do 1000 znaków)",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Wyślij",
+        "Przeczytano · Przypisano trenera",
+        "Przeczytano · Nadano rolę w organizacji",
+        "Wszystkie powiadomienia"
+      ]
+    },
+    "Powiadomienia": {
+      "status": "OPEN",
+      "page": [
+        "POWIADOMIENIA",
+        "Co nowego?"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nPOWIADOMIENIA\nCo nowego?\n\nPrzypisano trenera · 30.12.2026, 13:00\n\nPrzeczytano · Przypisano trenera\n\nNadano rolę w organizacji · 30.12.2026, 13:00\n\nPrzeczytano · Nadano rolę w organizacji\nOznacz zdarzenia jako ",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Przeczytano · Przypisano trenera",
+        "Przeczytano · Nadano rolę w organizacji",
+        "Oznacz zdarzenia jako przeczytane · 2"
+      ]
+    },
+    "Społeczność": {
+      "status": "OPEN",
+      "page": [
+        "SPOŁECZNOŚĆ",
+        "Treningi znajomych",
+        "Mobilność grupy · tydzień od 28 grudnia 2026"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nMój dziennik treningów\nMój profil\nSPOŁECZNOŚĆ\nProfil\nSpołeczność\nWyzwania\nPojedynki\nCele\nStarty\nOdznaki\nTreningi znajomych\nZacznij od uzupełnienia profilu.\n\nWybierzesz nazwę i to, kto Cię widzi. Domyślnie nikt",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Mój dziennik treningów",
+        "Mój profil",
+        "Uzupełnij profil"
+      ]
+    },
+    "Pojedynki": {
+      "status": "OPEN",
+      "page": [
+        "POJEDYNKI"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nPOJEDYNKI\nProfil\nSpołeczność\nWyzwania\nPojedynki\nCele\nStarty\nOdznaki\n\nWybierz osobę i rozwiń „Opcje znajomości”. Po przyjęciu zaproszenia porównamy tylko wyniki z okresu pojedynku.\n\nBrak pojedynków.\n\nWybierz os",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Znajdź rywala"
+      ]
+    },
+    "Miasto Dobra": {
+      "status": "OPEN",
+      "page": [
+        "MIASTO DOBRA",
+        "Ulice Miasta Dobra",
+        "Przykłady z BiegaMy",
+        "Bieg Wirtualny",
+        "Ulica Szkolna",
+        "Ulica Urodzinowa",
+        "Ulica Słoneczna",
+        "Archiwum · Wirtualny Bieg Mikołajkowy"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nMój dziennik treningów\nMIASTO DOBRA\nUlice Miasta Dobra\nPoznaj światy Miasta Dobra\nHistoria wydarzeń\nMoje uczestnictwo\n\nBrak zatwierdzonego zestawienia ulic.\n\nSkąd pochodzą kilometry i poziomy?\nPrzykłady z Bieg",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Mój dziennik treningów"
+      ]
+    },
+    "Profil": {
+      "status": "OPEN",
+      "page": [
+        "PROFIL",
+        "TWÓJ PROFIL",
+        "Rekordy",
+        "Kto co widzi",
+        "Uzupełnij profil",
+        "Osoby w organizacji"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nPROFIL\nProfil\nSpołeczność\nWyzwania\nPojedynki\nCele\nStarty\nOdznaki\nTWÓJ PROFIL\n\nOrganizacja syntetyczna · jeszcze nieuzupełniony\n\nW tym roku\n—\ndziennik jest pusty\nOdznaki\n0\npierwsza czeka\nUkończone starty\n0\ndoda",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "W tym roku\n—\ndziennik jest pusty",
+        "Odznaki\n0\npierwsza czeka",
+        "Ukończone starty\n0\ndodaj pierwszy",
+        "Zobacz i uzupełnij",
+        "Zapisz profil"
+      ]
+    },
+    "Wiesław Next": {
+      "status": "OPEN",
+      "page": [],
+      "text": "Wróć do tygodnia\nKONTO ANIA · WIESŁAW NEXT\nPokaz · dane przykładowe\n\nPokaz przyszłego asystenta na przykładowych danych. Nie zna Twoich treningów, niczego nie zapisuje i nie daje porad dla Ciebie.\n\nOsobne dane demonstracyjne Next. Kamera, m",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia"
+      ]
+    },
+    "World": {
+      "status": "OPEN",
+      "page": [],
+      "text": "Wróć do tygodnia\nKONTO ANIA · WORLD\nPełny ekran\nWorld · wynik wirtualny\n\nGra. Zna tylko opis Twojego planu na dziś i długości jego odcinków. Punkty i metry są wirtualne: nie trafiają do dziennika, odznak, planu ani Miasta Dobra.",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Pełny ekran"
+      ]
+    },
+    "Tydzień": {
+      "status": "INCOMPLETE",
+      "page": [
+        "MÓJ TYDZIEŃ",
+        "DZIEŃ BEZ PLANU",
+        "Twój dziennik biegów",
+        "Poznaj kolejne funkcje",
+        "Dostęp trenera"
+      ],
+      "text": "ORGANIZACJA SYNTETYCZNA / ZAWODNIK\nMÓJ TYDZIEŃ\n\nDziś · Bez planu · śr., 30 grudnia\n\nPOPOŁUDNIE · ŚRODA, 30 GRUDNIA\n\nDZIEŃ BEZ PLANU\n\nOdpocznij albo dopisz własny trening.\n\nZaplanuj trening\nPon\n28\nWt\n29\nŚr\n30\nCzw\n31\nPt\n1\nSob\n2\nNdz\n3\nWybierz ",
+      "errors": [],
+      "actions": [
+        "Zaplanuj trening",
+        "Pon\n28",
+        "Wt\n29",
+        "Śr\n30",
+        "Czw\n31",
+        "Pt\n1",
+        "Sob\n2",
+        "Ndz\n3",
+        "Porozmawiaj",
+        "Nowe zdarzenia · 2",
+        "Wiesław\nZapytaj o trening, formę albo start",
+        "Moje studio\nZajęcia, stanowiska i karnet",
+        "Jezioro Świetlik\nLaboratorium · gra",
+        "Miasto Dobra\nKilometry, które budują ulice",
+        "Cel tygodnia\n0 KM\nz 30 km\n0%",
+        "Plan tygodnia\n—\nbrak treningów w planie",
+        "Forma\n—\nZapisz pierwszy trening",
+        "Najbliższy start\n—\nwybierz bieg, który Cię kręci",
+        "Jedzenie dziś\n—\nbez wpisów, a to nie zero",
+        "Otwórz dziennik"
+      ]
+    },
+    "Plan": {
+      "status": "OPEN",
+      "page": [
+        "PLAN I WYKONANIE",
+        "pon., 28 grudnia – niedz., 3 stycznia",
+        "pon., 28 grudnia",
+        "wt., 29 grudnia",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nPLAN I WYKONANIE\n\nTwój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Tren",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Poprzedni tydzień",
+        "Następny tydzień",
+        "Ten tydzień",
+        "Pon\n28",
+        "Wt\n29",
+        "Śr\n30",
+        "Czw\n31",
+        "Pt\n1",
+        "Sob\n2",
+        "Ndz\n3",
+        "Otwórz dziennik treningów",
+        "",
+        "",
+        "Pokaż raport",
+        "Drukuj albo zapisz PDF",
+        "Pobierz tygodnie (CSV)"
+      ]
+    },
+    "Dziennik": {
+      "status": "OPEN",
+      "page": [
+        "DZIENNIK TRENINGÓW"
+      ],
+      "text": "Dodaj bieg z pliku do dziennika\nWróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nDZIENNIK TRENINGÓW\n\nBieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.\n\nAnaliza treningu z pliku FIT, GP",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława"
+      ]
+    },
+    "Forma": {
+      "status": "OPEN",
+      "page": [
+        "FORMA I ANALIZA",
+        "Forma",
+        "Obciążenie tydzień po tygodniu",
+        "Profil biegowy",
+        "Wskaźniki",
+        "Rekordy i przewidywane czasy",
+        "Raport tygodnia i miesiąca",
+        "pon., 28 grudnia – śr., 30 grudnia · trwa"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nFORMA I ANALIZA\nForma\nFormy jeszcze nie liczymy\n\nW dzienniku nie ma treningów.\n\nJak to liczymy i czego to nie mówi\nObciążenie tydzień po tygodniu\nTygodnie w liczbach\nProfil biegowy\n\nProfil pow",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "Pokaż okres",
+        "Poprzedni okres",
+        "Bieżący okres",
+        "",
+        "Zapisz pomiar",
+        "Usuń pomiar"
+      ]
+    },
+    "Żywienie": {
+      "status": "OPEN",
+      "page": [
+        "DZIENNIK ŻYWIENIOWY",
+        "śr., 30 grudnia",
+        "Nawodnienie",
+        "Jadłospis",
+        "śr., 30 grudnia · dziś",
+        "czw., 31 grudnia",
+        "pt., 1 stycznia",
+        "sob., 2 stycznia"
+      ],
+      "text": "Wróć do tygodnia\nOdśwież widok\nZapytaj Wiesława\nDZIENNIK ŻYWIENIOWY\nDzień\nPokaż dzień\nPoprzedni dzień\nśr., 30 grudnia\n\nBrak wpisów w tym dniu. To nie znaczy zero kalorii.\n\nŚniadanie\n+\ndodaj\nObiad\n+\ndodaj\nKolacja\n+\ndodaj\nPrzekąska\n+\ndodaj\nNa",
+      "errors": [],
+      "actions": [
+        "Wróć do tygodnia",
+        "Odśwież widok",
+        "Zapytaj Wiesława",
+        "",
+        "Pokaż dzień",
+        "Poprzedni dzień",
+        "Śniadanie\n+\ndodaj",
+        "Obiad\n+\ndodaj",
+        "Kolacja\n+\ndodaj",
+        "Przekąska\n+\ndodaj",
+        "+200 ml",
+        "+250 ml",
+        "+500 ml",
+        "Wcześniejszy tydzień",
+        "Następny tydzień"
+      ]
+    }
+  }
+}

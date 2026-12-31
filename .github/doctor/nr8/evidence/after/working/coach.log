@@ -1,0 +1,32 @@
+✔ XIV-01: zmiana nazwy i rodzaju bloku zostawia cele tygodni, także po ponowieniu i restarcie (1006.178212ms)
+✔ XIV-01: cały blok przesuwa się razem z celami, a inna liczba kilometrów albo długość to świadoma zmiana (446.579171ms)
+✔ XIV-01: inna liczba kilometrów zastępuje cele tygodni jednym (411.283144ms)
+✔ XIV-01: ekran uprzedza, zanim zastąpi różne cele jednym (0.230684ms)
+✔ XIV-02: „bez planu” dotyczy wybranego tygodnia, a najbliższe siedem dni to osobny filtr (394.858463ms)
+✔ XIV-02: własny trening zawodnika nie jest planem od trenera, a zaplanowany odpoczynek jest (411.54164ms)
+✔ XIV-03: po cofnięciu zgody na treningi przegląd mówi o braku zgody, a nie o braku planu (386.522941ms)
+✔ XIV-03: rzeczywisty brak planu brzmi jak dotąd (343.085244ms)
+✔ XIV-03: Wiesław też odróżnia brak zgody od dnia wolnego (1.203501ms)
+✔ przegląd nie zdradza, że w Zespole jest zgłoszenie o zdrowiu (473.43892ms)
+✔ przeglądanie listy, z której ktoś wypada i do której ktoś dochodzi: każdy pokazany dokładnie raz (2.263448ms)
+✔ Zespół, kalendarz zespołu i pulpit przyjmują układ, a cudze numery niczego nie odsłaniają (883.838712ms)
+✔ pulpit pokazuje wskazaną osobę po numerze, a gdy jej nie ma, mówi to zamiast podstawić inną (432.843129ms)
+✔ Wiesław liczy osoby po numerze: dwa treningi jednej osoby to jedna osoba, a dwie o tym samym imieniu to dwie (1.044224ms)
+✔ zgoda cofnięta, gdy Wiesław układa odpowiedź trenerowi: policzona odpowiedź nie wychodzi (4.973501ms)
+✔ miejsce po odświeżeniu: ta sama osoba, dziesięć minut, bez nazwisk i szukanego słowa (0.659321ms)
+✔ spóźnione wykonanie: bieg dosłany po kilku dniach zalicza swój dzień, a pominięty trening nie milczy o podobnym biegu (565.040655ms)
+✔ miejsce trenera obejmuje pulpit z wybraną osobą i kalendarz zespołu, a rozmowy z Wiesławem nie zapamiętuje (0.356711ms)
+✔ RC15-02: 5 z 8 km to trening zrobiony częściowo. Mówi to brief, panel i realizacja okresu (1030.856713ms)
+✔ RC15-03: krótszy trening dopisany dwa dni później stoi w panelu z dniem treningu i dniem zapisu, a potem znika (519.406062ms)
+✔ RC15-03: wczorajszy trening wpisany dziś jest zwykłym wykonaniem, a nie zapisem po czasie (456.454587ms)
+✔ RC15-05: kalendarz grupy i brief ostrzegają o planie w dniu niedostępności, bez nazwy, i tylko ze zgodą na plan (422.52708ms)
+✔ RC15-04: zawodnik widzi przy wpisie, że trener go nie dostał albo że dostał trening sprzed obecnej zgody. Trener tych oznaczeń nie dostaje (394.412633ms)
+✔ XIX-02: próg 70% i 130% liczy się z metrów, a nie z zaokrąglonego procentu (365.448776ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4099.618164

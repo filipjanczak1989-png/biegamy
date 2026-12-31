@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr8/audit.py", line 57, in <module>
+    if __name__=='__main__':test()
+                            ^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr8/audit.py", line 27, in test
+    print('NR7',sorted(oracle.detect(d,S)),'NR8',sorted(check(d)))
+                                                        ^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr8/audit.py", line 17, in check
+    if not all(v['old']['total']==v['old']['unique']==v['n']==v['fresh']['total']==v['fresh']['unique'] and not any(w[k] for w in [v['old'],v['fresh']] for k in ('duplicate','missing')) and sorted(v['fresh']['pain'])==sorted(v['reporters']) for v in d['team']) or sorted(v['n'] for v in d['team'])!=[1,2,12,13,50,125,250,500,1000]:flags.add('team')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr8/audit.py", line 17, in <genexpr>
+    if not all(v['old']['total']==v['old']['unique']==v['n']==v['fresh']['total']==v['fresh']['unique'] and not any(w[k] for w in [v['old'],v['fresh']] for k in ('duplicate','missing')) and sorted(v['fresh']['pain'])==sorted(v['reporters']) for v in d['team']) or sorted(v['n'] for v in d['team'])!=[1,2,12,13,50,125,250,500,1000]:flags.add('team')
+                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr8/audit.py", line 17, in <genexpr>
+    if not all(v['old']['total']==v['old']['unique']==v['n']==v['fresh']['total']==v['fresh']['unique'] and not any(w[k] for w in [v['old'],v['fresh']] for k in ('duplicate','missing')) and sorted(v['fresh']['pain'])==sorted(v['reporters']) for v in d['team']) or sorted(v['n'] for v in d['team'])!=[1,2,12,13,50,125,250,500,1000]:flags.add('team')
+                                                                                                                    ~^^^
+KeyError: 'duplicate'

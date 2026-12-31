@@ -1,0 +1,37 @@
+✔ 144 identyfikatory, źródło decyzji i oryginalne grafiki (3.079526ms)
+✔ zgodność z One, zamknięcie okna, kontekst relacji i zakaz medali World (10.572261ms)
+✔ SQLite wycofuje przerwane przyznanie, zachowuje historię po korekcie i restarcie (22.579265ms)
+✔ kwalifikacja funkcjonalna każdego ID z regułą, bez odznak bazy i wyłączonych (20.327978ms)
+✔ granice tempa, dystansu, znajomych, wiadomości i zwycięstw (2.612602ms)
+✔ manifest 144 pozycji, 82 odzyskane miniatury, tylko lokalne oryginały dla aktywnych reguł (12.117838ms)
+✔ oryginalne 144 identyfikatory w 16 kategoriach i bramki wykluczeń (5.611039ms)
+✔ ponowna ocena po korekcie i usunięciu, konflikt, restart i izolacja (265.57112ms)
+✔ utrata relacji nie usuwa osiągnięcia, okno i historia mają osobne zasady (0.331723ms)
+✔ cofnięcie zgody i zawieszenie dostępu nie zmieniają historii próby (26.944541ms)
+✔ oryginalny próg i okno wyzwania również w dniu przyznania (9.50228ms)
+✔ dwa żądania, odrzucony import, cofnięcie, ponowienie i historia po restarcie (264.135301ms)
+(node:13745) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13752) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13762) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13769) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13776) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13783) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13784) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13797) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ przerwanie każdego z pięciu zapisów pozostawia pustą próbę, dwa procesy przyznają raz (500.821261ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2127.932716

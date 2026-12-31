@@ -1,0 +1,29 @@
+✔ mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez martwych wpisów (672.53943ms)
+✔ każda tabela, którą serwer może utworzyć, jest w mapie danych (18.010666ms)
+✔ usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali nie tracą niczego (2339.669953ms)
+✔ usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to, co trener miał dla siebie (883.727922ms)
+✔ przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znika dopiero na końcu (3523.948619ms)
+✔ każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa (8163.767417ms)
+ℹ reguły sprawdzone: 139 z 139
+✔ kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób (950.254724ms)
+✔ kopia danych: wynik pojedynku zgadza się z ekranem, także remis i pojedynek w toku (0.472674ms)
+✔ usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali pracują dalej, także po restarcie (954.882789ms)
+✔ awaria w trakcie czyszczenia, w pierwszym pliku: konto jest już zamknięte, a start serwera kończy pracę (546.396987ms)
+✔ awaria w trakcie czyszczenia, w ostatnim pliku: konto jest już zamknięte, a start serwera kończy pracę (688.31508ms)
+✔ Genesis zna Regenerację jako rodzaj danych i jako zakres dla trenera, a migracje liczą na dawnej liście (1.663606ms)
+✔ obowiązujący tekst nie ma Regeneracji: nie ma jej na ekranie, nie da się na nią zgodzić ani dać jej trenerowi, a One jej nie przyjmuje (1103.799441ms)
+✔ z zatwierdzonym rozdziałem: zgoda z wersją, zapis, zmiana tekstu wymaga ponownego potwierdzenia, cofnięcie usuwa dane, historia zostaje (568.340117ms)
+✔ zgody na AI: bez zatwierdzonego tekstu nie da się zgodzić i żadna zgoda nie jest ważna, nawet zapisana wprost w Genesis (339.918309ms)
+✔ zgody na AI z tekstem próbnym: osobno dla celu, tylko sama osoba, wersja, ponowne potwierdzenie, cofnięcie i historia (360.103739ms)
+✔ tekst zgód na AI: projekt, miejsce do uzupełnienia, brak dostawcy i nieznany rozdział nie przechodzą (0.344855ms)
+✔ projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki jest projektem, One go nie przyjmuje i nic go nie wczytuje (132.721736ms)
+✔ każdy cel bramy AI ma swoją zgodę w Genesis (0.22165ms)
+✔ początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne nadanie ostro od swojej, a kolejny trener nie sięga przed swoją pierwszą zgodę (53.365649ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22190.379265

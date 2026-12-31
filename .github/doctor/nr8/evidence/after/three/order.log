@@ -1,0 +1,31 @@
+[
+  {
+    first: 'watch',
+    phone: 42192,
+    watch: 42195,
+    dostawca: 'intervals',
+    metry: 42195,
+    coach: 42195,
+    marathon: true,
+    http: [ [Object] ]
+  },
+  {
+    first: 'phone',
+    phone: 42192,
+    watch: 42195,
+    dostawca: 'telefon',
+    metry: 42192,
+    coach: 42192,
+    marathon: false,
+    http: []
+  }
+]
+✔ Ta sama para pomiarów w dwóch kolejnościach (950.769463ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1194.683475

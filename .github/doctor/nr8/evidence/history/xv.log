@@ -1,0 +1,51 @@
+product db5785954e252a2d7feb81374f271eba37c54613 v24.12.0
+✖ XV-01 (1110.102988ms)
+✖ Integrator XV-05 (1899.550586ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3013.303415
+
+✖ failing tests:
+
+test at ../after8tool/.github/doctor/nr145/after/xv01.mjs:18:25
+✖ XV-01 (1110.102988ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^[A-Za-z0-9_-]{16}$/. Input:
+  
+  'Mm3VvXnDMjv9Hhql.Mm3VvQAB_w8AAAAAAA'
+  
+      at page (file:///tmp/after8tool/.github/doctor/nr145/after/xv01.mjs:36:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/after8tool/.github/doctor/nr145/after/xv01.mjs:45:27)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Mm3VvXnDMjv9Hhql.Mm3VvQAB_w8AAAAAAA',
+    expected: /^[A-Za-z0-9_-]{16}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at ../after8tool/.github/doctor/nr145/after/xv01.mjs:18:25
+✖ Integrator XV-05 (1899.550586ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^[A-Za-z0-9_-]{16}$/. Input:
+  
+  'zHlAcrSo6hZ69l5u.zHlAcgAB_w8AAAAAAAAAAAAAAAAAAA'
+  
+      at page (file:///tmp/after8tool/.github/doctor/nr145/after/xv01.mjs:36:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/after8tool/.github/doctor/nr145/after/xv01.mjs:45:27)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'zHlAcrSo6hZ69l5u.zHlAcgAB_w8AAAAAAAAAAAAAAAAAAA',
+    expected: /^[A-Za-z0-9_-]{16}$/,
+    operator: 'match',
+    diff: 'simple'
+  }

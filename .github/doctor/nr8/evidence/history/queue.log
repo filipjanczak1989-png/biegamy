@@ -1,0 +1,11 @@
+✔ raporty idą po jednym, w kolejności zgłoszeń. Rozłączony zwalnia miejsce, a powtórne zwolnienie nikogo nie wpuszcza (15.560277ms)
+✔ zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi raportu, a pełna kolejka odmawia od razu (188.148573ms)
+✔ serwer: dziesięć raportów naraz, a zgłoszenie bólu i zdanie o 112 wracają przed ostatnim. Cofnięta zgoda działa także na raport, który czekał (738.402044ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9001.383843

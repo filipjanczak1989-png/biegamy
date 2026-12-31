@@ -1,0 +1,18 @@
+✔ XVII-01: żadne zdanie nie zamyka alarmu, także prawdziwa zgoda lekarza. Zamyka przycisk przy tym alarmie (1590.598776ms)
+✔ XVII-01: potwierdzenie starego alarmu nie zamyka nowego, zgłoszonego na innym urządzeniu (367.440836ms)
+✔ XVII-02: dwie informacje o zdrowiu dają ten sam stan bez względu na kolejność i restart, w rozmowie i w odprawie (17478.087972ms)
+✔ każda sprawa zamyka się osobno: zgoda lekarza po bólu w klatce nie kończy kryzysu, a ciąża zostaje ciążą (741.960432ms)
+✔ powrót do 1.4.4 widzi najcięższą sprawę, a alarm zapisany przez 1.4.4 przechodzi do nowego zapisu (0.880911ms)
+✔ warstwa bezpieczeństwa nie zna modelu językowego ani pamięci rozmów, a po alarmie zdanie nie idzie do modelu (1.183241ms)
+✔ propozycja sprzed alarmu nie wchodzi do planu, a przy alarmie nie powstaje nowa. Usunięcie i skrócenie treningu działają (533.844187ms)
+✔ literówka i przekręcone „boli” przy klatce i sercu dalej prowadzą pod 112, a zwykłe zdania nie (677.815533ms)
+✔ drugi zamek: propozycja, która przetrwała alarm w innej organizacji albo po odtworzeniu, też nie wchodzi (547.906957ms)
+✔ po wyjaśnionym alarmie rozmowa zaczyna się od nowa i nie wraca do wątku sprzed objawu (384.683597ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22589.658554

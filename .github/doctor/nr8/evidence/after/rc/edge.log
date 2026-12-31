@@ -1,0 +1,15 @@
+auto [ 'wykonany', 'zaplanowany' ]
+match 0 200 [ 'wykonany', 'zaplanowany' ]
+match 1 409 [ 'wykonany', 'zaplanowany' ]
+restart [ 'wykonany', 'zaplanowany' ]
+✔ Jedna aktywność i dwie jednostki po 5 km (859.487801ms)
+✔ Po utracie odpowiedzi ponowienie zapisu przez trenera (357.666214ms)
+✔ Zgoda cofnięta po pobraniu rewizji, przed publikacją (349.53737ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1571.387775

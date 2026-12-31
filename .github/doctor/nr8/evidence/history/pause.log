@@ -1,0 +1,43 @@
+✔ XXXV-01: po powrocie trenera dzień wolny nie zmienia się w interwały. Trener przywraca swój trening świadomie (913.394391ms)
+▶ XXXV-02: formularz sprzed przerwy nie dopisuje, nie zmienia, nie odwołuje i nie kopiuje, także gdy został tylko trening miniony
+  ✔ 2026-07-07 (376.715688ms)
+  ✔ 2026-07-05 (476.776498ms)
+✔ XXXV-02: formularz sprzed przerwy nie dopisuje, nie zmienia, nie odwołuje i nie kopiuje, także gdy został tylko trening miniony (854.867753ms)
+✔ XXXV: cofnięcie i ponowne udzielenie zgody temu samemu trenerowi to nie jest nowy okres. Zastępca nie rusza niczyjego planu (493.152736ms)
+✔ XXXV: pierwsze uruchomienie tego wydania niczego nie odwołuje trenerowi, który wrócił wcześniej i ułożył nowy plan (390.140217ms)
+▶ XXXIII-01: wolne od trenera i własny bieg to konflikt widoczny dla obu stron, w obu kolejnościach. Bez zgody na plan trener go nie widzi
+  ✔ trener (377.391613ms)
+  ✔ zawodnik (335.669422ms)
+✔ XXXIII-01: wolne od trenera i własny bieg to konflikt widoczny dla obu stron, w obu kolejnościach. Bez zgody na plan trener go nie widzi (1041.459502ms)
+✔ szyfr: otwiera tylko klucz właściciela, a podmieniony zapis nie daje się odczytać (10.227121ms)
+✔ sesja ginie, logowanie jest osobną stroną: ten sam człowiek dostaje szkic, a treść nie leży jawnie w karcie (35.77944ms)
+✔ inne konto, inna rola, wylogowanie, upływ czasu i podłożony zapis kasują szkic bez czytania (353.168983ms)
+✔ urządzenie wspólne: kopii nie ma wcale, a pamięć otwartej karty trwa pięć minut (42.188879ms)
+✔ zapisany formularz nie zostawia szkicu, a niepewny zapis pamięta numer do ponowienia (43.558048ms)
+▶ XXXIV-01: każda z pięciu blokad zatrzymuje nowy plan przed wysłaniem, także po restarcie. Ostrożność i brak sprawy nie zatrzymują
+  ✔ 112 (901.389044ms)
+  ✔ kryzys (518.996659ms)
+  ✔ przerwij (571.649888ms)
+  ✔ odzywianie (461.144553ms)
+  ✔ choroba (446.168669ms)
+  ✔ ciaza (503.796893ms)
+  ✔ dolegliwosc (454.885188ms)
+  ✔ kontrola (659.780423ms)
+✔ XXXIV-01: każda z pięciu blokad zatrzymuje nowy plan przed wysłaniem, także po restarcie. Ostrożność i brak sprawy nie zatrzymują (4519.781941ms)
+▶ XXXIV-01: alarm w każdej chwili wysyłki. Nic nie idzie drugi raz, a osoba wie, co mogło już wyjść
+  ✔ przed zapisem u pośrednika i przed odpowiedzią (429.196265ms)
+  ✔ w trakcie spojrzenia w kalendarz przed zmianą (512.878294ms)
+  ✔ włączenie wysyłki przy trwającej sprawie też czeka (454.132737ms)
+  ✔ odpowiedź zginęła (692.953921ms)
+  ✔ po potwierdzeniu: zmiana planu nie wychodzi, odwołanie tak (481.513929ms)
+✔ XXXIV-01: alarm w każdej chwili wysyłki. Nic nie idzie drugi raz, a osoba wie, co mogło już wyjść (2571.550279ms)
+✔ XXXIV-01: zdjęcie wysłanych rusza tylko własne, a wznowienie wymaga wyjaśnienia i przejrzenia tego samego planu (849.333993ms)
+✔ XXXIV-02 i 03: kalendarz właściciela mówi o wstrzymaniu, trener nie dostaje żadnego śladu, a zgłoszony ból stoi przed planem (860.282963ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13574.148146

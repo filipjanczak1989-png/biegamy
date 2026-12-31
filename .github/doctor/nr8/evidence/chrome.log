@@ -1,0 +1,19 @@
+41145cd1d7b45a1e6138cb5dd57af3ceadd500693c011638c9befc8be8cede84  /tmp/chrome8.deb
+[1231/121013.058071:WARNING:chrome/app/chrome_main_linux.cc:84] Read channel stable from /tmp/chrome8/opt/google/chrome/CHROME_VERSION_EXTRA
+Google Chrome 159.0.8154.112 
+run-revoke PASS 
+message-revoke PASS 
+pain-revoke PASS 
+plan-revoke PASS 
+run-expire PASS 
+message-expire PASS 
+pain-expire PASS 
+plan-expire PASS 
+message-tabs PASS 
+run-switch PASS 
+message-switch PASS 
+pain-switch PASS 
+run-loss PASS 
+message-loss PASS 
+plan-loss PASS 
+pain-loss PASS 

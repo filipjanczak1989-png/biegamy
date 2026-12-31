@@ -1,0 +1,41 @@
+{"sha":"db5785954e252a2d7feb81374f271eba37c54613","label":"seed","status":200,"seen":[4257]}
+{"sha":"db5785954e252a2d7feb81374f271eba37c54613","label":"revoke","status":403,"seen":[]}
+{"sha":"db5785954e252a2d7feb81374f271eba37c54613","label":"restart","status":403,"seen":[]}
+{"sha":"db5785954e252a2d7feb81374f271eba37c54613","label":"restored","status":200,"seen":[4257]}
+✖ KOP-01 snapshot before revocation (844.946249ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 848.261111
+
+✖ failing tests:
+
+test at ../after8tool/.github/doctor/nr7/cold-copy.mjs:13:1
+✖ KOP-01 snapshot before revocation (844.946249ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   200,
+  +   [
+  +     4257
+  +   ]
+  -   403,
+  -   []
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/after8tool/.github/doctor/nr7/cold-copy.mjs:33:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

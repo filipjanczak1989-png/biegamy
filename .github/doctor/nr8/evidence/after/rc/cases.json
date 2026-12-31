@@ -1,0 +1,308 @@
+{
+  "restFirst": {
+    "status": [
+      200,
+      200
+    ],
+    "last": {
+      "id": 1000000001,
+      "wersja": 1,
+      "ponowienie": false
+    },
+    "week": [
+      [
+        "Dzień wolny",
+        null,
+        "odpoczynek",
+        "trener"
+      ],
+      [
+        "Spokojny bieg",
+        5000,
+        "zaplanowany",
+        "zawodnik"
+      ]
+    ],
+    "coach": [
+      "Dzień wolny",
+      "Spokojny bieg"
+    ],
+    "conflicts": [
+      {
+        "dzien": "2026-07-06",
+        "rodzaj": "wolne",
+        "wpisy": [
+          0,
+          1
+        ]
+      }
+    ],
+    "calendar": [
+      [
+        "trening",
+        "odpoczynek"
+      ],
+      [
+        "trening",
+        "zaplanowany"
+      ]
+    ]
+  },
+  "runFirst": {
+    "status": [
+      200,
+      200
+    ],
+    "last": {
+      "id": 1,
+      "wersja": 1,
+      "ponowienie": false
+    },
+    "week": [
+      [
+        "Dzień wolny",
+        null,
+        "odpoczynek",
+        "trener"
+      ],
+      [
+        "Spokojny bieg",
+        5000,
+        "zaplanowany",
+        "zawodnik"
+      ]
+    ],
+    "coach": [
+      "Dzień wolny",
+      "Spokojny bieg"
+    ],
+    "conflicts": [
+      {
+        "dzien": "2026-07-06",
+        "rodzaj": "wolne",
+        "wpisy": [
+          0,
+          1
+        ]
+      }
+    ],
+    "calendar": [
+      [
+        "trening",
+        "odpoczynek"
+      ],
+      [
+        "trening",
+        "zaplanowany"
+      ]
+    ]
+  },
+  "coachOnly": {
+    "status": [
+      200,
+      409
+    ],
+    "last": {},
+    "week": [
+      [
+        "Dzień wolny",
+        null,
+        "odpoczynek",
+        "trener"
+      ]
+    ],
+    "coach": [
+      "Dzień wolny"
+    ],
+    "conflicts": [],
+    "calendar": [
+      [
+        "trening",
+        "odpoczynek"
+      ]
+    ]
+  },
+  "athleteOnly": {
+    "status": [
+      200,
+      409
+    ],
+    "last": {},
+    "week": [
+      [
+        "Dzień wolny",
+        null,
+        "odpoczynek",
+        "zawodnik"
+      ]
+    ],
+    "coach": [
+      "Dzień wolny"
+    ],
+    "conflicts": [],
+    "calendar": [
+      [
+        "trening",
+        "odpoczynek"
+      ]
+    ]
+  },
+  "sameRun": {
+    "status": [
+      200,
+      200
+    ],
+    "last": {
+      "id": 1000000001,
+      "wersja": 1,
+      "ponowienie": false
+    },
+    "week": [
+      [
+        "Spokojny bieg",
+        5000,
+        "zaplanowany",
+        "trener"
+      ],
+      [
+        "Spokojny bieg",
+        5000,
+        "zaplanowany",
+        "zawodnik"
+      ]
+    ],
+    "coach": [
+      "Spokojny bieg",
+      "Spokojny bieg"
+    ],
+    "conflicts": [
+      {
+        "dzien": "2026-07-06",
+        "rodzaj": "powtórka",
+        "wpisy": [
+          0,
+          1
+        ]
+      }
+    ],
+    "calendar": [
+      [
+        "trening",
+        "zaplanowany"
+      ],
+      [
+        "trening",
+        "zaplanowany"
+      ]
+    ]
+  },
+  "repeat": {
+    "status": [
+      200,
+      200
+    ],
+    "last": {
+      "id": 1,
+      "wersja": 1,
+      "ponowienie": true
+    },
+    "week": [
+      [
+        "Interwały",
+        8000,
+        "zaplanowany",
+        "trener"
+      ]
+    ],
+    "coach": [
+      "Interwały"
+    ],
+    "conflicts": [],
+    "calendar": [
+      [
+        "trening",
+        "zaplanowany"
+      ]
+    ]
+  },
+  "painFirst": {
+    "status": [
+      200,
+      200
+    ],
+    "last": {
+      "id": 1,
+      "wersja": 1,
+      "ponowienie": false
+    },
+    "week": [
+      [
+        "Interwały",
+        8000,
+        "zaplanowany",
+        "trener"
+      ]
+    ],
+    "coach": [
+      "Interwały"
+    ],
+    "conflicts": [],
+    "calendar": [
+      [
+        "trening",
+        "zaplanowany"
+      ]
+    ]
+  },
+  "painAfter": {
+    "status": [
+      200,
+      200
+    ],
+    "last": {
+      "wersja": 1,
+      "ponowienie": false
+    },
+    "week": [
+      [
+        "Interwały",
+        8000,
+        "zaplanowany",
+        "trener"
+      ]
+    ],
+    "coach": [
+      "Interwały"
+    ],
+    "conflicts": [],
+    "calendar": [
+      [
+        "trening",
+        "zaplanowany"
+      ]
+    ]
+  },
+  "transfer": {
+    "other": 403,
+    "first": 200,
+    "stale": 401,
+    "noConsent": 403,
+    "sub": 200,
+    "staleSub": 401,
+    "returnNoConsent": 403,
+    "back": {
+      "active": [],
+      "past": [
+        9000
+      ]
+    },
+    "revoked": 401,
+    "relogin": 403,
+    "end": {
+      "active": [],
+      "past": [
+        9000
+      ]
+    }
+  }
+}

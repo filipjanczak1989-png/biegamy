@@ -1,0 +1,27 @@
+✖ BRIDGE (467.578084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 502.029971
+
+✖ failing tests:
+
+test at ../../workspace/pa/nlb/.github/doctor/nr8/bridge.mjs:16:1
+✖ BRIDGE (467.578084ms)
+  Error: Poza kontraktem Genesis
+      at blad (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file:///workspace/pa/after145/one/genesis/zdarzenia.mjs:39:16)
+      at file:///workspace/pa/after145/one/genesis/genesis.mjs:384:9
+      at file:///workspace/pa/after145/one/genesis/genesis.mjs:211:7
+      at transakcja (file:///workspace/pa/after145/one/genesis/genesis.mjs:187:15)
+      at operacja (file:///workspace/pa/after145/one/genesis/genesis.mjs:198:12)
+      at Object.utworzOrganizacje (file:///workspace/pa/after145/one/genesis/genesis.mjs:383:14)
+      at file:///workspace/pa/nlb/.github/doctor/nr8/bridge.mjs:30:6
+      at Object.start (file:///workspace/pa/after145/one/convergence/srodowisko.mjs:58:16)
+      at TestContext.<anonymous> (file:///workspace/pa/nlb/.github/doctor/nr8/bridge.mjs:26:19) {
+    kod: 403
+  }

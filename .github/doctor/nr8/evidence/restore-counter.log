@@ -1,0 +1,35 @@
+✔ dokładny atak z raportów: kopia sprzed usunięcia i rejestr aktualny, pominięty, pusty oraz prawdziwy starszy (2565.146603ms)
+✔ sesje i dowody wydane przed usunięciem nie działają po usunięciu, restarcie ani po odtworzeniu (890.057709ms)
+✔ kwarantanna na żądanie: bazy leżą osobno i żadna droga do nich nie prowadzi (1057.44315ms)
+✔ awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostawia otwartych danych (900.646887ms)
+✔ pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają przed otwarciem portu (1026.121123ms)
+✔ cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć (1677.642905ms)
+✔ potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte (1592.623324ms)
+✔ usunięcie przerwane w połowie jest w rejestrze, zanim zacznie się czyszczenie (950.403978ms)
+✔ zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadrabia wszystko (1123.77527ms)
+✔ wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej (1510.859011ms)
+✔ migracja: stary rejestr, starsza mapa danych i kopia ze starszym dziennikiem (1264.009569ms)
+✔ jednoczesne operacje: zdjęcie w drodze, podwójne usunięcie, eksport i kopia z innego procesu (1297.389291ms)
+✔ retencja: rejestr nie zawiera numerów kont, a po terminie zapomina i nie przyjmuje starszych kopii (758.213917ms)
+✔ konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do migawki przy zapisie kogoś innego (445.652087ms)
+✔ kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym katalogu (764.647013ms)
+✔ kopie z tej samej sekundy zachowują kolejność wykonania, a ostatnia jest naprawdę ostatnia (668.775693ms)
+✔ uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona (476.577304ms)
+✔ przerwana kopia nie udaje gotowej (396.023385ms)
+✔ usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje usunięcie przy odtworzeniu (875.413824ms)
+✔ kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w budowie, którą to wydanie otworzy (1068.784345ms)
+✔ rotacja: gęsto przez dwie doby, potem raz na dobę, ostatnia sprawna kopia zostaje zawsze (724.927666ms)
+✔ rejestr usunięć: łańcuch, świadek i podpis serwera (877.488847ms)
+✔ druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują (3978.26101ms)
+✔ ktoś czyta bazę w chwili zapisu: odmowa niczego nie zostawia otwartego, a następny zapis jest trwały (32.503767ms)
+✔ korekta wpływa na raport obu ról, odznakę i cel, wycofanie i przywrócenie po restarcie (400.321632ms)
+✔ Korekta jest związana z konkretnym wpisem. Stara komenda dotyczy tylko pierwotnej próby (302.825902ms)
+✔ Opis importu • dwie role, konflikt, odtworzenie i cofnięcie zgody (247.684149ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29112.509882

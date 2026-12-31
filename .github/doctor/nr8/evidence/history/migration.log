@@ -1,0 +1,32 @@
+✔ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (4936.713535ms)
+✔ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (1509.661961ms)
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (3.999667ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.459183ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.65229ms)
+✔ zamek: prawdziwe dane i brak wskazanego właściciela zatrzymują wczytanie, zanim cokolwiek powstanie (1095.9277ms)
+✔ wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach (256.230981ms)
+✔ rozliczenie wykrywa każde celowe uszkodzenie (6724.990393ms)
+✔ przerwanie w dowolnym miejscu: następna próba kończy pracę na tych samych kontach i bez powtórek (4490.756566ms)
+✔ usunięte w One nie wraca z żadnej paczki, a ślady osoby znikają także z historii innych (544.755947ms)
+✔ konto założone w One przed przejściem dostaje historię, a jego dane i odznaki zostają (1090.028907ms)
+✔ fale: najpierw wybrane osoby razem ze swoim trenerem, potem reszta, bez różnicy w wyniku (1413.430576ms)
+✔ poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg pilnuje już zegarek połączony w One (434.058794ms)
+✔ rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmiana z One zostaje, a taki sam trening wpisany w One jest pytaniem (973.117273ms)
+✔ plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osobno, a kto zmienił go w One, ten ma pierwszeństwo (1679.538748ms)
+✔ decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie (436.385954ms)
+✔ historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cudzego (78.695771ms)
+✔ historia: każdy wpis każdej osoby daje się przeczytać (121.565054ms)
+✔ dogrywka: zmiany ze starej aplikacji między dwoma wczytaniami wchodzą raz, a decyzje z One zostają (2184.370449ms)
+✔ powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, bez powiadomień i bez poszerzania widoczności (3755.130031ms)
+✔ powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu ruszonego w obu miejscach plik nie zmienia (4678.542398ms)
+✔ powrót mówi, których modułów stara aplikacja w ogóle nie zna i ilu osób to dotyczy (1353.0725ms)
+✔ starty: przyszły zapis i cel są na liście startów One, bez dystansu czekają na osobę, a wycofane w starej aplikacji znikają (5809.122252ms)
+✔ prawdziwy serwer: stare hasło otwiera konto z całym dorobkiem, a dogrywka działa przy pracującym One (5581.633536ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59075.152762

@@ -1,0 +1,22 @@
+file:///tmp/after8product/one/skan/start.mjs:8
+if(!existsSync(new URL('./node_modules/tesseract.js/dist/worker.min.js',import.meta.url)))throw Error('Przygotuj pakiety w one/skan zgodnie z instrukcją.')
+                                                                                                ^
+
+Error: Przygotuj pakiety w one/skan zgodnie z instrukcją.
+    at file:///tmp/after8product/one/skan/start.mjs:8:97
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.12.0
+Blokady zewnętrzne 0
+Traceback (most recent call last):
+  File "/tmp/after8tool/.github/doctor/scan6.py", line 21, in <module>
+    runpy.run_path('one/skan/odbior.py',run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "one/skan/odbior.py", line 15, in <module>
+    url = next(s.split()[0].rstrip("/") for s in proc.stdout if s.startswith("http://127.0.0.1:"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration

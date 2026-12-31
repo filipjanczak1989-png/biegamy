@@ -1,0 +1,89 @@
+✔ dokładny atak z raportów: kopia sprzed usunięcia i rejestr aktualny, pominięty, pusty oraz prawdziwy starszy (2213.136034ms)
+✔ sesje i dowody wydane przed usunięciem nie działają po usunięciu, restarcie ani po odtworzeniu (938.754152ms)
+✔ kwarantanna na żądanie: bazy leżą osobno i żadna droga do nich nie prowadzi (1209.328554ms)
+✔ awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostawia otwartych danych (962.426117ms)
+✔ pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają przed otwarciem portu (1132.969281ms)
+✖ cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć (668.926951ms)
+✖ potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte (656.956241ms)
+✔ usunięcie przerwane w połowie jest w rejestrze, zanim zacznie się czyszczenie (737.487034ms)
+✔ zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadrabia wszystko (1123.528253ms)
+✔ wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej (971.569363ms)
+✔ migracja: stary rejestr, starsza mapa danych i kopia ze starszym dziennikiem (1210.016196ms)
+✔ jednoczesne operacje: zdjęcie w drodze, podwójne usunięcie, eksport i kopia z innego procesu (924.858897ms)
+✔ retencja: rejestr nie zawiera numerów kont, a po terminie zapomina i nie przyjmuje starszych kopii (505.36363ms)
+✔ konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do migawki przy zapisie kogoś innego (414.999805ms)
+✔ kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym katalogu (552.555376ms)
+✔ kopie z tej samej sekundy zachowują kolejność wykonania, a ostatnia jest naprawdę ostatnia (493.881417ms)
+✔ uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona (448.187062ms)
+✔ przerwana kopia nie udaje gotowej (382.62048ms)
+✔ usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje usunięcie przy odtworzeniu (794.459076ms)
+✔ kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w budowie, którą to wydanie otworzy (576.467526ms)
+✔ rotacja: gęsto przez dwie doby, potem raz na dobę, ostatnia sprawna kopia zostaje zawsze (628.176759ms)
+✔ rejestr usunięć: łańcuch, świadek i podpis serwera (607.324571ms)
+✖ druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują (452.136499ms)
+✔ ktoś czyta bazę w chwili zapisu: odmowa niczego nie zostawia otwartego, a następny zapis jest trwały (18.684343ms)
+✔ korekta wpływa na raport obu ról, odznakę i cel, wycofanie i przywrócenie po restarcie (552.313522ms)
+✔ Korekta jest związana z konkretnym wpisem. Stara komenda dotyczy tylko pierwotnej próby (288.405474ms)
+✔ Opis importu • dwie role, konflikt, odtworzenie i cofnięcie zgody (254.980634ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 24
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20989.222467
+
+✖ failing tests:
+
+test at one/convergence-duchy.test.mjs:294:1
+✖ cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć (668.926951ms)
+  Error: Druga lokalizacja nie odpowiada. Bez niej nie wiadomo, czy rejestr usunięć jest aktualny.
+      at blad (file:///tmp/after8product/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file:///tmp/after8product/one/genesis/zdarzenia.mjs:39:16)
+      at potwierdzStart (file:///tmp/after8product/one/hosting/lustro.mjs:138:3)
+      at async TestContext.<anonymous> (file:///tmp/after8product/one/convergence-duchy.test.mjs:306:17)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    kod: 503
+  }
+
+test at one/convergence-duchy.test.mjs:333:1
+✖ potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte (656.956241ms)
+  Error: Druga lokalizacja nie odpowiada. Bez niej nie wiadomo, czy rejestr usunięć jest aktualny.
+      at blad (file:///tmp/after8product/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file:///tmp/after8product/one/genesis/zdarzenia.mjs:39:16)
+      at potwierdzStart (file:///tmp/after8product/one/hosting/lustro.mjs:138:3)
+      at async TestContext.<anonymous> (file:///tmp/after8product/one/convergence-duchy.test.mjs:341:3)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    kod: 503
+  }
+
+test at one/hosting-kopie.test.mjs:271:1
+✖ druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują (452.136499ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   false,
+  +   0,
+  +   [
+  +     'spis: 127'
+  +   ]
+  -   true,
+  -   1,
+  -   []
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/after8product/one/hosting-kopie.test.mjs:284:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ false, 0, [ 'spis: 127' ] ],
+    expected: [ true, 1, [] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

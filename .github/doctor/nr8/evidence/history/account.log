@@ -1,0 +1,32 @@
+✔ migracja danych próbnych One: plan, wykonanie, powtórzenie bez zmian i zgodność decyzji z One (35.461309ms)
+✔ braki źródła nie są zgadywane: bez decyzji operatora rekordy zostają pominięte z powodem (20.052218ms)
+✔ zachowanie po migracji odpowiada platformie One przy cofnięciu i ponowieniu zgody (13.220906ms)
+✔ drugie źródło: te same konta w One i Heritage dają jedno konto z rolami w obu organizacjach (22.673206ms)
+✔ migracja odmawia: brak oznaczenia, dane wyglądające na rzeczywiste, zmienione źródło, błąd w środku (17.019997ms)
+✔ po migracji zmiany wprowadzane przez użytkowników nie kolidują z ponowieniem paczki (13.869461ms)
+✔ restart: stan, rewizje, historia i łańcuch są identyczne po zamknięciu i ponownym otwarciu (118.921626ms)
+✔ przerwanie w dowolnym punkcie operacji nie zostawia częściowego zapisu (50.647939ms)
+✔ zabicie procesu w trakcie serii zapisów: po otwarciu łańcuch jest spójny i odtwarzalny (810.422586ms)
+✔ manipulacja bazą poza Genesis jest wykrywana przez łańcuch i odtworzenie projekcji (74.700504ms)
+✔ obca lub nowsza baza nie jest otwierana ani modyfikowana (14.892249ms)
+✔ bazy zapisane starszym kodem są podnoszone do wersji 8: dziennik nietknięty, nikt nie dostaje dostępu (267.125332ms)
+✔ baza w wersji 5 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian (21.041525ms)
+✔ baza w wersji 6 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian (19.223698ms)
+✔ baza w wersji 7 dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian (18.288179ms)
+✔ dwa otwarte uchwyty tej samej bazy nie rozwidlają dziennika (35.361746ms)
+✔ odczyt ról jednego konta nie czyta członkostw wszystkich ludzi na serwerze, także w bazie założonej przez starsze wydanie (59.56324ms)
+✔ jedna nazwa: zmiana w Moim koncie jest od razu u trenera, w studiu, w społeczności i w kopii danych, a własnego pseudonimu nie rusza (1140.278469ms)
+✔ jeden kalendarz i jeden dziennik: ten sam bieg, trening i start widzi zawodniczka, jej trener i Wiesław, a cofnięta zgoda zamyka je naraz (533.000322ms)
+✔ jeden kalendarz w dwóch organizacjach: trener w jednej, studio w drugiej, a każda widzi tylko swoje (646.409192ms)
+✔ porównanie z koleżanką działa w każdej organizacji i podaje te same kilometry co dziennik (494.936075ms)
+✔ jedne uprawnienia: zawieszone konto i odebrana rola zamykają wszystkie moduły jednym ruchem (620.236486ms)
+✔ kto odchodzi, oddaje tylko to, co przed nim: wczorajsza rezerwacja i zapis zostają w historii studia (434.81697ms)
+✔ jedno usunięcie: po skasowaniu konta nie zna go żaden moduł, a w plikach baz nie ma jego nazwy (522.233978ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6344.380505

@@ -1,0 +1,18 @@
+OK   · przed alarmem Dzisiaj pokazuje trening
+OK   · Dzisiaj: treningi wstrzymane, bez nazwy treningu i bez powodu
+OK   · Dzisiaj mieści się na telefonie
+OK   · przycisk prowadzi do rozmowy
+OK   · plan zostaje, a trening ma napis
+OK   · napis o wstrzymaniu stoi nad listą dni
+OK   · plan mieści się na telefonie
+OK   · trener widzi plan bez śladu wstrzymania
+OK   · po wyjaśnieniu Dzisiaj znów pokazuje plan
+OK   · zgłoszony ból stoi nad planem
+OK   · Wiesław mówi o bólu przed planem
+OK   · trener widzi ból nad przyciskiem „Zatwierdź”
+OK   · prywatny opis bólu nie stoi przy planie
+OK   · sprzeczny dzień ma pytanie, a oba wpisy zostają
+OK   · bez błędów strony
+PROBA wstrzymanie: alarm, plan, trener, wyjaśnienie, ból przed zatwierdzeniem, dzień wolny obok własnego biegu
+PROBA wstrzymanie        kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Wszystkie próby czyste: 1

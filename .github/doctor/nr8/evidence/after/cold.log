@@ -1,0 +1,26 @@
+product db5785954e252a2d7feb81374f271eba37c54613 v24.12.0
+{
+  last: 'runner57',
+  old: 401,
+  fresh: 'runner57',
+  active: true,
+  revoked: false,
+  total: 50,
+  unique: 50,
+  missing: [],
+  verify: [
+    { complete: true, pain: false, marker: false },
+    { complete: true, pain: false, marker: false }
+  ]
+}
+✔ COLD-LIST (1.189182ms)
+✔ COLD-PAIN (0.105547ms)
+✔ COLD-SCOPE (0.130325ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7.265282

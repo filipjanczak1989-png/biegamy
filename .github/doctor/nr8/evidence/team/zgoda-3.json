@@ -1,0 +1,24 @@
+[
+  {
+    "label": "po zgodzie",
+    "owner": 8034,
+    "coach": 8034,
+    "team": 8034
+  },
+  {
+    "label": "korekta",
+    "owner": 8134,
+    "coach": 8134,
+    "team": 8134
+  },
+  {
+    "label": "restart",
+    "owner": 8134,
+    "coach": 8134,
+    "team": 8134
+  },
+  {
+    "denied": 403,
+    "team": 0
+  }
+]

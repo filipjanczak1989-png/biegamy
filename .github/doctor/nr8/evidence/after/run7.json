@@ -1,0 +1,34 @@
+{
+  "product": "db5785954e252a2d7feb81374f271eba37c54613",
+  "tool": "4ad3d4921cc293262324f85f379895648272a750",
+  "proof": {
+    "registry": "0e238c274fb0aeb5de69ba3fc8b09de04668524f",
+    "nomination": {
+      "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+      "wersja": "1.4.6",
+      "sekwencja": 23,
+      "stan": "kandydat",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.4.6",
+      "odbior": null,
+      "uwagi": "Dowody autora, nie odbi\u00f3r. Regresja 2474 z 2475, zero b\u0142\u0119d\u00f3w, jeden test tylko dla Windows pomini\u0119ty. Linux 52912084596: 35 z 36, po jednej powt\u00f3rce 36 z 36. Windows 52912088386: 9 z 10, druga pr\u00f3ba 8 z 10, czysta powt\u00f3rka 10 z 10. Aktualizacja 1.4.4, 1.4.5, 1.4.6, powr\u00f3t do 1.4.5 i ponownie 1.4.6 na dw\u00f3ch profilach, wpisy zosta\u0142y. Baza bez nowych tabel i kolumn. Bez modelu, g\u0142osu ci\u0105g\u0142ego i drugiego czytelnika. Znane ograniczenia: opisy objaw\u00f3w bez s\u0142\u00f3w kluczowych (WIE-19), bieg sprzed zgody dopisany po niej (RC15-04), pora dnia w zegarku (INT-03). Niesprawdzone: fizyczne telefony, d\u017awi\u0119k i mikrofon Windows, prawdziwe Intervals.icu i zegarek, prawdziwy serwer. Otwarte pozycje: SPIS-1.4.6.md. Wyniki zespo\u0142u: ODBIOR.md."
+    }
+  },
+  "exit": {
+    "official": 1,
+    "probes": 0,
+    "transfer": 0,
+    "recipient": 0,
+    "three": 1,
+    "cold": 0,
+    "contract": 0,
+    "intervals": 0,
+    "restart-1": 0,
+    "restart-2": 0,
+    "restart-3": 0,
+    "restore": 0,
+    "inplace": 0,
+    "copy2": 1,
+    "review": 1
+  }
+}

@@ -1,0 +1,15 @@
+✔ zwykły bieg i zwykły błąd GPS nie dostają uwagi, a ślad stojący w miejscu albo dwa razy za długi tak (23.254449ms)
+✔ kadencja, z którą nie da się biec, dostaje uwagę i nie wchodzi do średniej ani do długości kroku. Sprint i pojedynczy skok zostają (10.188514ms)
+✔ cały zapis z dwoma postojami i zapis co kilka sekund nie dostają żadnej uwagi (52.342084ms)
+✔ F07: cofnięty licznik bez postoju jest nazwany, z miejscem i liczbami, a okrążenia zostają bez zmian (56.149035ms)
+✔ F12: pięć minut bez próbek przy idącym stoperze to nie postój; nic nie jest dopisane (10.997326ms)
+✔ postój ze stoperem, krótka luka i drobne cofnięcie nie są ostrzeżeniem (0.506334ms)
+✔ FIT-03: podsumowanie i pierwsze okrążenie zaczynają się o innej porze i obie pory są znane przed wyborem (6.407426ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 265.902735

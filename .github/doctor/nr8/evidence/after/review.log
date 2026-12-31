@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/tmp/after8tool/.github/doctor/nr7/matrix.py", line 162, in <module>
+    if __name__=='__main__':sys.exit(publish(Path(sys.argv[1]),sys.argv[2]))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/after8tool/.github/doctor/nr7/matrix.py", line 137, in publish
+    header,d,now=build(e,sha)
+                 ^^^^^^^^^^^^
+  File "/tmp/after8tool/.github/doctor/nr7/matrix.py", line 122, in build
+    add('VII-CONTRACT','PASS' if suite('contract.log',55) else 'INCOMPLETE','node --test one/alarm-trwaly.test.mjs one/plan-na-zegarek.test.mjs','contract.log','55 prób bez błędów i pominięć',title='Regresja produktowa. Nie obejmuje spójności modułów')
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/after8tool/.github/doctor/nr7/matrix.py", line 10, in suite
+    return iv.run.suite(n,log(name),0)=='PASS'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/after8tool/.github/doctor/nr146/run.py", line 39, in suite
+    require(all(counts.get(k)=='0' for k in ('skipped','todo','cancelled')) and counts.get('tests')==str(n),'Niepełny zestaw lub zmiana liczby prób')
+  File "/tmp/after8tool/.github/doctor/nr145/doctor.py", line 16, in require
+    if not ok:raise ValueError(why)
+              ^^^^^^^^^^^^^^^^^^^^^
+ValueError: Niepełny zestaw lub zmiana liczby prób

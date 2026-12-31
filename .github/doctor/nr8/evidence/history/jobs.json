@@ -1,0 +1,74 @@
+{
+  "product": "db5785954e252a2d7feb81374f271eba37c54613",
+  "tool": "4ad3d4921cc293262324f85f379895648272a750",
+  "jobs": {
+    "alarm": {
+      "rc": 0,
+      "seconds": 4.632
+    },
+    "sport": {
+      "rc": 0,
+      "seconds": 2.076
+    },
+    "privacy": {
+      "rc": 0,
+      "seconds": 2.122
+    },
+    "xv": {
+      "rc": 1,
+      "seconds": 3.232
+    },
+    "scale": {
+      "rc": 0,
+      "seconds": 70.744
+    },
+    "restore": {
+      "rc": 1,
+      "seconds": 21.069
+    },
+    "more": {
+      "rc": 0,
+      "seconds": 3.18
+    },
+    "account": {
+      "rc": 0,
+      "seconds": 6.391
+    },
+    "migration": {
+      "rc": 0,
+      "seconds": 59.146
+    },
+    "memory": {
+      "rc": 0,
+      "seconds": 7.13
+    },
+    "medals": {
+      "rc": 0,
+      "seconds": 2.18
+    },
+    "accountPlus": {
+      "rc": 0,
+      "seconds": 22.259
+    },
+    "pause": {
+      "rc": 0,
+      "seconds": 13.638
+    },
+    "coach": {
+      "rc": 0,
+      "seconds": 6.446
+    },
+    "queue": {
+      "rc": 0,
+      "seconds": 9.058
+    },
+    "fit": {
+      "rc": 0,
+      "seconds": 0.316
+    },
+    "limits": {
+      "rc": 0,
+      "seconds": 22.666
+    }
+  }
+}

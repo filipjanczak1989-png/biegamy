@@ -1,0 +1,23 @@
+NR7 ['XXXIV-02', 'XXXIV-03'] NR8 []
+1 coverage ['coverage']
+2 history ['history', 'restart']
+3 history ['history', 'restart']
+4 plans ['hold', 'plans']
+5 hold ['hold']
+6 hold ['hold']
+7 hold ['hold']
+8 pain-warning ['pain-warning']
+9 team ['team']
+10 team ['team']
+11 consent ['consent']
+12 continuity ['continuity']
+13 continuity ['continuity']
+14 receipt ['receipt']
+15 ack ['ack']
+16 warning ['warning']
+17 rollback ['rollback']
+18 rollback ['rollback']
+detected 18 of 18 FP 0/16 permutations
+lost entry: NR6 label PASS NR7 receipt ['XXXIV-02', 'XXXIV-03', 'receipt']
+foreign plan: VII XXXV-02 accepts True VIII accepts False
+646 Counter({'PASS': 334, 'BLOCK': 10, 'INCOMPLETE': 10, 'NOT APPLICABLE': 6, 'FAIL': 3, 'NOT TESTED': 1})

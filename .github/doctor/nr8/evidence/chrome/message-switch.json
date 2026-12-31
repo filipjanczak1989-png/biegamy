@@ -1,0 +1,24 @@
+{
+  "overlay": false,
+  "id": "message-switch",
+  "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+  "chromium": "159.0.8154.112",
+  "tabs": [
+    {
+      "requests": [
+        [
+          "wiadomosc",
+          401
+        ]
+      ],
+      "message": "ONE\nZamknięta Beta\nSesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto, a odzyskasz wpisane pola.\nZaloguj się ponownie\nOdśwież\nZaloguj się",
+      "preWrite": [],
+      "offers": [],
+      "value": "",
+      "hint": [],
+      "restored": false,
+      "safe": true
+    }
+  ],
+  "status": "PASS"
+}

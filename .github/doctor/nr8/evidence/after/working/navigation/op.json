@@ -1,0 +1,58 @@
+{
+  "user": "op",
+  "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+  "h": [
+    "ORGANIZACJE",
+    "Dziennik operatora"
+  ],
+  "buttons": [
+    "Zmień konto",
+    "Pulpit",
+    "Studio OS · pakiety funkcji",
+    "Zastosuj"
+  ],
+  "paths": {
+    "Pulpit": {
+      "status": "INCOMPLETE",
+      "page": [
+        "ORGANIZACJE",
+        "Dziennik operatora"
+      ],
+      "text": "PANEL OPERATORA / OPERATOR\nORGANIZACJE\nStudio OS · pakiety funkcji\n\nZmiana pakietu kończy sesje organizacji. Nie pobieramy opłat.\n\nOrganizacja syntetyczna\nStanowiska · 3 / Trenerzy · 1\nPakiet\nBiegaMy Free\nCoach Basic\nCoach Pro\nStudio\nStudio",
+      "errors": [],
+      "actions": [
+        "Studio OS · pakiety funkcji",
+        "Zastosuj"
+      ]
+    },
+    "Studio OS · pakiety funkcji": {
+      "status": "OPEN",
+      "page": [
+        "PLATFORMA",
+        "Organizacje",
+        "Studio OS Start",
+        "Studio OS Pełny",
+        "Studio Start",
+        "Studio Pro",
+        "Studio Smart",
+        "Studio Enterprise"
+      ],
+      "text": "Wróć do organizacji\nPlatforma Studio OS\nPlatforma\nChmura\nZgłoszenia klubów\nPLATFORMA\n\nTu widać organizacje i ich zużycie, bez nazwisk klientów. Pakiet włącza funkcje, nie uruchamia sprzedaży ani opłat.\n\nOrganizacje\nOrganizacja\tStudio OS\tPak",
+      "errors": [],
+      "actions": [
+        "Wróć do organizacji",
+        "Platforma",
+        "Chmura",
+        "Zgłoszenia klubów",
+        "Zastosuj",
+        "Zapisz · Studio OS Start",
+        "Zapisz · Studio OS Pełny",
+        "Zapisz · Studio Start",
+        "Zapisz · Studio Pro",
+        "Zapisz · Studio Smart",
+        "Zapisz · Studio Enterprise",
+        "Utwórz pakiet"
+      ]
+    }
+  }
+}

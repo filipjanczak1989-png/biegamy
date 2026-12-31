@@ -1,0 +1,11 @@
+skład {'team': ['ania'], 'receipt': 200, 'rows': [{'metry': 4257, 'utc': 1797981300000, 'czas': 1299}], 'denied': 403, 'allowed': 200} ['skład']
+duplikat {'team': ['ania', 'ela'], 'receipt': 200, 'rows': [{'metry': 4257, 'utc': 1797981300000, 'czas': 1299}, {'metry': 4257, 'utc': 1797981300000, 'czas': 1299}], 'denied': 403, 'allowed': 200} ['duplikat']
+data {'team': ['ania', 'ela'], 'receipt': 200, 'rows': [{'metry': 4257, 'utc': 1797977700000, 'czas': 1299}], 'denied': 403, 'allowed': 200} ['data']
+potwierdzenie {'team': ['ania', 'ela'], 'receipt': 200, 'rows': [], 'denied': 403, 'allowed': 200} ['potwierdzenie']
+dystans/czas {'team': ['ania', 'ela'], 'receipt': 200, 'rows': [{'metry': 4258, 'utc': 1797981300000, 'czas': 1299}], 'denied': 403, 'allowed': 200} ['dystans/czas']
+zgoda {'team': ['ania', 'ela'], 'receipt': 200, 'rows': [{'metry': 4257, 'utc': 1797981300000, 'czas': 1299}], 'denied': 200, 'allowed': 200} ['zgoda']
+kontrola {'allowed': 200, 'denied': 403, 'receipt': 200, 'rows': [{'czas': 1299, 'metry': 4257, 'utc': 1797981300000}], 'team': ['ania', 'ela']} []
+kontrola {'team': ['ania', 'ela'], 'receipt': 200, 'rows': [{'metry': 4257, 'utc': 1797981300000, 'czas': 1299}], 'denied': 403, 'allowed': 200} []
+kontrola {'allowed': 200, 'denied': 403, 'receipt': 200, 'rows': [{'czas': 1299, 'metry': 4257, 'utc': 1797981300000}], 'team': ['ela', 'ania']} []
+kontrola {'team': ['ela', 'ania'], 'receipt': 200, 'rows': [{'metry': 4257, 'utc': 1797981300000, 'czas': 1299}], 'denied': 403, 'allowed': 200} []
+TP 6 /6 FP 0 /4

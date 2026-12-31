@@ -1,0 +1,20 @@
+{"m":5600,"exact":70,"alert":{"rodzaj":"wykonanie inne niż plan","waga":2,"ile":1,"procent":70,"typ":"Spokojny bieg","od":"2026-10-05"}}
+✔ próg 5600 (735.362593ms)
+{"m":5603,"exact":70.0375,"alert":null}
+✔ próg 5603 (518.432193ms)
+{"m":5604,"exact":70.05,"alert":null}
+✔ próg 5604 (375.047992ms)
+{"m":10395,"exact":129.9375,"alert":null}
+✔ próg 10395 (387.239878ms)
+{"m":10396,"exact":129.95,"alert":null}
+✔ próg 10396 (380.055633ms)
+{"m":10400,"exact":130,"alert":{"rodzaj":"wykonanie inne niż plan","waga":2,"ile":1,"procent":130,"typ":"Spokojny bieg","od":"2026-10-05"}}
+✔ próg 10400 (599.984338ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3002.896088

@@ -1,0 +1,26 @@
+OK   · kopia w karcie jest zaszyfrowana
+OK   · po powrocie na to samo konto czeka szkic
+OK   · szkic nie pokazuje treści, zanim ktoś go odzyska
+OK   · na innym ekranie szkic się nie wstawia
+OK   · nic nie wysłało się samo
+OK   · szkic wraca do pola
+OK   · po ręcznym wysłaniu jest jedna wiadomość
+OK   · po zapisie kopia znika
+OK   · serwer zapisał, a odpowiedź zginęła
+OK   · „Zaloguj się” po utracie sesji nie kasuje szkicu
+OK   · szkic mówi, że zapis mógł dotrzeć
+OK   · ponowienie bez zmian nie tworzy drugiej wiadomości
+OK   · szkic pisany w chwili utraty dostępu wraca w całości
+OK   · razem z ostatnimi literami
+OK   · inne konto nie dostaje szkicu ani jego śladu
+OK   · podłożona cudza kopia też nie otwiera się innej osobie
+OK   · zgłoszenie bólu wraca z miejscem i opisem
+OK   · po zapisie jest jedno zgłoszenie
+OK   · na urządzeniu wspólnym nie ma kopii
+OK   · trener ma szyfrowaną kopię
+OK   · u innej osoby szkic trenera się nie wstawia
+OK   · u właściwej osoby wraca
+OK   · strona bez błędów
+RAZEM 23/23
+PROBA sesja              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), redirector.gvt1.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Wszystkie próby czyste: 1
