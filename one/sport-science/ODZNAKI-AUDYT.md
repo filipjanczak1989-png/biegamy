@@ -1,6 +1,6 @@
 # Audyt 144 odznak po integracji
 
-Stan z 31.12.2026, One `37a8c607`. Każdą odznakę przepuściłem przez prawdziwą historię odznak One na bazie danych: przyznanie, próg, poprawka, restart, powtórka i przeniesienie ze starej aplikacji. Dane są zmyślone, zasad zdobywania nie zmieniałem.
+Stan z 31.12.2026, One `8b58834c`. Każdą odznakę przepuściłem przez prawdziwą historię odznak One na bazie danych: przyznanie, próg, poprawka, restart, powtórka i przeniesienie ze starej aplikacji. Dane są zmyślone, zasad zdobywania nie zmieniałem.
 
 ## Wynik
 

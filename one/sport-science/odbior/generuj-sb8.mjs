@@ -6,7 +6,7 @@ import {METODY} from '../metody.mjs'
 import {WSTRZYMANE} from '../../heritage/fakty-odznak.mjs'
 import {PRZYPADKI} from '../przypadki-pomiaru.mjs'
 const ONE=new URL('../../',import.meta.url),TU=new URL('../',import.meta.url),pam=new Map(),czyt=p=>pam.get(p)??pam.set(p,readFileSync(new URL(p,ONE),'utf8')).get(p)
-export const SILNIK='37a8c607edd7fa7e181346180ee07abf129f47ae'
+export const SILNIK='8b58834c0e6cd18e6b85353b2407f4fb77a940d7'
 const N='czeslaw/narzedzia.mjs'
 // [funkcja, stan, plik i wzorzec obliczenia, dane, [ekran, wzorzec]|null, [odczyty Wiesława]|null, zgoda]
 const W=[
@@ -28,7 +28,7 @@ const W=[
   ['Zespół w dowolnym okresie','w One',['zespol-trenera.mjs','export'],'dziennik i plan osób ze zgodą',['widok-kalendarza-zespolu.mjs',"'zestawienieZespolu'"],['zespol-okres'],'treningi, plan, osobno dla każdej osoby'],
   ['Jeden wysiłek, jeden wynik','w One',['ten-sam-bieg.mjs','export function porownaj'],'start, dystans i czas każdego zapisu',['wybor-pomiaru.mjs','Wybierasz Ty'],null,'osoba odpowiada sama'],
   ['Wybór lepszego pomiaru (Fair Play)','w One',['bramka-fit.mjs','zasady-wysilku.mjs'],'rodzaj źródła i luki w zapisie',['wybor-pomiaru.mjs','Podpowiadamy'],null,'osoba odpowiada sama'],
-  ['Pytanie o zegar przestawiony o 1–3 godziny','łatka 03',null,'start z urządzenia',null,null,'osoba odpowiada sama'],
+  ['Pytanie o zegar przestawiony o 1–3 godziny','w One',['ten-sam-bieg.mjs','export function przestawionyZegar'],'start z urządzenia',['wybor-pomiaru.mjs','godzin'],null,'osoba odpowiada sama'],
   ['Pytanie o zegarek na godzinie z domu','łatka 04',null,'strefa biegu',null,null,'osoba odpowiada sama'],
   ['26 odznak tygodniowych i miesięcznych według daty treningu','w One',['heritage/historia.mjs','odznaki-okresy.mjs'],'dziennik',['heritage/galeria.mjs','przyznane'],null,'konto osoby; włącza operator'],
   ['Rachunek z liczb podanych w pytaniu','w One',['czeslaw/rachunek.mjs','sport-science/jednostki.mjs'],'pytanie',null,['(rachunek, bez odczytu)'],'brak danych osoby'],
@@ -88,7 +88,7 @@ export function kontrakt(){return {
   wieslaw:{zrodloLiczb:'odczyty '+N+' sesją pytającego albo rachunek z liczb z pytania',model:'objaśnia, nie liczy i nie ustanawia faktów',pamiecLiczb:'brak: wątek pamięta temat i dzień, a liczbę czyta od nowa',
     uniewaznia:[['poprawka, ukrycie, przywrócenie, późny import','następne pytanie czyta nowe dane'],['zmiana zgody','sesje obu stron wygasają, nowa nie dostaje danych'],['zmiana trenera','jak zmiana zgody'],['odejście z klubu','sesja traci dostęp; dane klubu przestają być czytane']],dowod:'zgodnosc-ekranow.test.mjs',cloudIII:'wieslaw-towarzysz-v1, punkt 6: dane sportowe sesją pytającego, bez szerszego dostępu'},
   nieIdzieZaPoprawka:[['zamknięte akcje (heritage_zamkniete)','wynik zamrożony decyzją Dyrektora'],['kilometry osób, które odeszły (heritage_akcja_odeszli)','sama suma, bez osoby'],['rekord wpisany ręcznie (rekordy_osobiste)','poprawia go osoba'],['odznaki i medale','zostają decyzją Dyrektora']],
-  latki:['03-przestawiony-zegar','04-zegar-z-domu','05-odznaki-bez-reguly','06-podpis-czasu','07-odznaki-zdrowotne-prywatne'],
+  latki:['04-zegar-z-domu','05-odznaki-bez-reguly','06-podpis-czasu','07-odznaki-zdrowotne-prywatne'],
   dokumenty:DOKUMENTY}}
 const T=(g,l)=>['| '+g.join(' | ')+' |','|'+g.map(()=>'---').join('|')+'|',...l.map(w=>'| '+w.map(x=>String(x??'—').replace(/\|/g,'/')).join(' | ')+' |')].join('\n')
 export function dokumentMapy(){const k=kontrakt(),ile=s=>k.mapa.filter(x=>x.stan===s).length
@@ -96,7 +96,7 @@ export function dokumentMapy(){const k=kontrakt(),ile=s=>k.mapa.filter(x=>x.stan
 
 Stan z 31.12.2026, One \`${SILNIK.slice(0,8)}\`. Plik generuje \`odbior/generuj-sb8.mjs\`: każdy wiersz „w One” ma sprawdzony plik obliczenia i ekran.
 
-W One działa ${ile('w One')} z ${k.mapa.length} pozycji. ${ile('laboratorium')} są tylko w laboratorium, 2 czekają jako łatki. Dla przewyższeń okresu nie ma danych, a suma sezonu nie ma ekranu.
+W One działa ${ile('w One')} z ${k.mapa.length} pozycji. ${ile('laboratorium')} są tylko w laboratorium, 1 czeka jako łatka. Dla przewyższeń okresu nie ma danych, a suma sezonu nie ma ekranu.
 
 ${T(['Funkcja','Stan','Liczy','Dane','Ekran','Wiesław','Zgoda'],k.mapa.map(x=>[x.funkcja,x.stan==='w One'?x.stan:'**'+x.stan+'**',x.kod,x.dane,x.ekran,x.wieslaw?.join(', '),x.zgoda]))}
 

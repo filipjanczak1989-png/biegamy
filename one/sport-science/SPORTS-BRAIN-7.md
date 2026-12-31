@@ -1,6 +1,6 @@
 # Sports Brain VII: prawda o każdym kilometrze
 
-31.12.2026, One `37a8c607`. Dane zmyślone, bez płatnych wywołań, bez zmian zasad.
+31.12.2026. Symulacja na One `37a8c607`, czyli jeszcze bez łatki 03; dziś 03 jest już w One. Dane zmyślone, bez płatnych wywołań, bez zmian zasad.
 
 **Najważniejsze:** suma u trenera zawsze równa się sumie w dzienniku, a każdy kilometr roku ma swój wpis. Kilometry psują się wcześniej: gdy zegar w podróży jest przestawiony, gdy zapis się urwie albo gdy jazda zostanie zapisana jako bieg.
 
@@ -8,7 +8,7 @@
 
 966 241 treningów, 1 239 131 pomiarów, 9,75 mln km. Drugi przebieg z innym ziarnem dał ten sam obraz. **Częstość awarii i podróży to moje założenia**, a nie pomiar prawdziwych osób. Liczby pokazują, co One robi w danym przypadku, a nie jak często to się zdarza.
 
-| | Dziś | Z łatką 03 | Z 03 i 04 |
+| | Bez łatek | Z łatką 03 | Z 03 i 04 |
 |---|---|---|---|
 | Ten sam bieg policzony dwa razy po podróży | 310 | 199 | 23 |
 | To samo, bo zegar nie zmienił czasu na letni lub zimowy | 178 | – | 14 |

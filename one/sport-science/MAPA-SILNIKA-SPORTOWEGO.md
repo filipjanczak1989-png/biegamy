@@ -1,8 +1,8 @@
 # Mapa silnika sportowego
 
-Stan z 31.12.2026, One `37a8c607`. Plik generuje `odbior/generuj-sb8.mjs`: każdy wiersz „w One” ma sprawdzony plik obliczenia i ekran.
+Stan z 31.12.2026, One `8b58834c`. Plik generuje `odbior/generuj-sb8.mjs`: każdy wiersz „w One” ma sprawdzony plik obliczenia i ekran.
 
-W One działa 19 z 30 pozycji. 7 są tylko w laboratorium, 2 czekają jako łatki. Dla przewyższeń okresu nie ma danych, a suma sezonu nie ma ekranu.
+W One działa 20 z 30 pozycji. 7 są tylko w laboratorium, 1 czeka jako łatka. Dla przewyższeń okresu nie ma danych, a suma sezonu nie ma ekranu.
 
 | Funkcja | Stan | Liczy | Dane | Ekran | Wiesław | Zgoda |
 |---|---|---|---|---|---|---|
@@ -24,7 +24,7 @@ W One działa 19 z 30 pozycji. 7 są tylko w laboratorium, 2 czekają jako łatk
 | Zespół w dowolnym okresie | w One | zespol-trenera.mjs | dziennik i plan osób ze zgodą | widok-kalendarza-zespolu.mjs | zespol-okres | treningi, plan, osobno dla każdej osoby |
 | Jeden wysiłek, jeden wynik | w One | ten-sam-bieg.mjs | start, dystans i czas każdego zapisu | wybor-pomiaru.mjs | — | osoba odpowiada sama |
 | Wybór lepszego pomiaru (Fair Play) | w One | bramka-fit.mjs | rodzaj źródła i luki w zapisie | wybor-pomiaru.mjs | — | osoba odpowiada sama |
-| Pytanie o zegar przestawiony o 1–3 godziny | **łatka 03** | — | start z urządzenia | — | — | osoba odpowiada sama |
+| Pytanie o zegar przestawiony o 1–3 godziny | w One | ten-sam-bieg.mjs | start z urządzenia | wybor-pomiaru.mjs | — | osoba odpowiada sama |
 | Pytanie o zegarek na godzinie z domu | **łatka 04** | — | strefa biegu | — | — | osoba odpowiada sama |
 | 26 odznak tygodniowych i miesięcznych według daty treningu | w One | heritage/historia.mjs | dziennik | heritage/galeria.mjs | — | konto osoby; włącza operator |
 | Rachunek z liczb podanych w pytaniu | w One | czeslaw/rachunek.mjs | pytanie | — | (rachunek, bez odczytu) | brak danych osoby |

@@ -1,7 +1,7 @@
 {
  "kontrakt": "biegamy-sport-koncowy-v1",
  "stan": "2026-12-31",
- "silnik": "37a8c607edd7fa7e181346180ee07abf129f47ae",
+ "silnik": "8b58834c0e6cd18e6b85353b2407f4fb77a940d7",
  "zastepuje": [
   "INTEGRACJA.md",
   "KONTRAKTY.md",
@@ -219,10 +219,10 @@
   },
   {
    "funkcja": "Pytanie o zegar przestawiony o 1–3 godziny",
-   "stan": "łatka 03",
-   "kod": null,
+   "stan": "w One",
+   "kod": "ten-sam-bieg.mjs",
    "dane": "start z urządzenia",
-   "ekran": null,
+   "ekran": "wybor-pomiaru.mjs",
    "wieslaw": null,
    "zgoda": "osoba odpowiada sama"
   },
@@ -574,7 +574,6 @@
   ]
  ],
  "latki": [
-  "03-przestawiony-zegar",
   "04-zegar-z-domu",
   "05-odznaki-bez-reguly",
   "06-podpis-czasu",

@@ -16,7 +16,7 @@ test('dziesięć lat jednej osoby jest powtarzalne, a suma trenera i pochodzenie
   const a=rozlicz500(5,2027),b=rozlicz500(5,2027);assert.deepEqual(json(a),json(b))
   for(const [n,t] of Object.entries(a))if(t?.pochodzenieRozne!==undefined)assert.equal(t.pochodzenieRozne,0,n)
 })
-test('model symulacji odpowiada tak samo jak prawdziwa bramka One',async()=>{const w=await zPrawdziwaBramka([1],120);assert.deepEqual(w.roznice,[]);assert.ok(w.pytan>0);assert.ok(w.pomiarow>=100)})
+test('model symulacji odpowiada tak samo jak prawdziwa bramka One',async()=>{const w=await zPrawdziwaBramka([1],120,{zegar:true});assert.deepEqual(w.roznice,[]);assert.ok(w.pytan>0);assert.ok(w.pomiarow>=100)})
 test('zapisane wyniki: 500 osób, dwa ziarna, żadna suma trenera ani pochodzenie się nie rozjeżdża',()=>{
   assert.equal(W.dziesiecLat.length,2)
   for(const r of W.dziesiecLat){assert.equal(r.osob,500);for(const t of ['dziś','z łatką 03','z łatkami 03 i 04']){assert.equal(r[t].trener.sumRoznychOdDziennika,0);assert.equal(r[t].pochodzenie.latZRozniaca,0)}}
