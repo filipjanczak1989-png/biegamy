@@ -1,0 +1,36 @@
+start Jestem tutaj Symulacja gotowa rest []
+listen Słucham Symulacja gotowa listen []
+laugh Odpowiadam Symulacja · Adam smile []
+voice Jestem tutaj Symulacja gotowa rest []
+run Czytam odpowiedź Symulacja · Paulina speak []
+Źródło, czas i koszt
+Źródło
+reguły lokalne
+Dlaczego
+Odpowiedź z reguł lokalnych rdzenia.
+Dane
+Sports Brain II Cloud II • statystyki
+Użyta pamięć
+Nie użyto
+Koszt odpowiedzi
+0,00 USD
+Koszt rozmowy
+0,00 USD
+Konto z rezerwami
+0,00 USD
+Praca silnika
+21 ms
+Do odebrania odpowiedzi
+25 ms
+Czas do tekstu nie obejmuje odtwarzania głosu. Rezerwacja może przewyższać ostateczny koszt. Dystans: 18,5 km; biegi: 3; tempo całkowite: 6:12/km; tempo w ruchu: 6:06/km; czas całkowity: 1:54:34. Tempo okresu to suma czasów
+source Wiesław Symulacja gotowa rest []
+history Wiesław Symulacja gotowa rest []
+interrupted x5
+offline Rozmowa wstrzymana Brak połączenia rest []
+halt Rozmowa przerwana Odczyt zatrzymany still []
+error Wiesław Błąd symulacji głosu. Możesz czytać odpowiedź. rest []
+pause10 Jestem obok Symulacja gotowa quiet []
+pause55 Rozmowa wstrzymana Symulacja gotowa rest []
+pause1800 Rozmowa wstrzymana Symulacja gotowa rest []
+large Rozmowa wstrzymana Symulacja gotowa rest []
+PASS

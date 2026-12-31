@@ -1,0 +1,22 @@
+(node:8826) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ kopia Sports Brain II jest nietknięta (sha256 z MANIFEST.json) i nie ma w niej nic spoza wykazu (2.35744ms)
+✔ rejestr obok rozmowy: obliczenie, wariant z pytaniem uzupełniającym, poprawka i odniesienie do ostatniego wyniku (39.83311ms)
+✔ pytanie bez punktu odniesienia kończy się pytaniem, a nie zgadywaniem (1.586661ms)
+✔ odpowiedź głosem jest krótka i nie ma w niej liczby spoza wyniku (7.741283ms)
+✔ brak danych jest nazwany: plan bez autora nie jest planem trenera, start bez oznaczenia nie jest startem (3.118953ms)
+✔ stan wiedzy: co One ma, czego nie ma; bez liczb z dziennika (41.551177ms)
+✔ „dlaczego akurat to?” zostaje przy dotychczasowej drodze, a plan na jutro przy One (19.219578ms)
+✔ narzędzia dla modelu: bez zgody sportowej tylko arytmetyka, bez zgody na model nic; wynik idzie jako pakiet przycięty do zgód (55.858843ms)
+✔ kontrola wysyłki: zapis liczby z obliczenia sportowego nie wychodzi bez aktualnej zgody; po jej nadaniu wychodzi (1.640191ms)
+✔ filtr historii Cloud II: po cofnięciu zgody sportowej stare fragmenty sportowe nie wychodzą, nieoznaczone też nie (1.060408ms)
+✔ w pokoju: liczby i poprawki odpowiada Sports Brain II lokalnie, bez modelu; usunięcie rozmowy czyści rejestr (168.699762ms)
+✔ w pokoju: liczba z dziennika przytoczona w pytaniu do modelu nie wychodzi bez zgody sportowej; ze zgodą wychodzi (90.159394ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 625.594687
