@@ -318,7 +318,7 @@ function planNaZegarek(s,plan){
   // Wysyłka stoi. Bez powodu, bo ten ekran może widzieć ktoś obok. Decyzje są dwie: zdjąć to, co wyszło, i wznowić po przejrzeniu planu.
   if(plan.wstrzymany){
     const w=plan.wstrzymany
-    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w rozmowie z Wiesławem.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
+    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w „Pomoc i bezpieczeństwo”.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
     if(w.wyslane.length){
       el(s,'p',(w.zdejmowanie?'Nadal może być w kalendarzu · ':'Wyszło wcześniej i może już być na zegarku · ')+w.wyslane.length)
       const lista=el(s,'ul')

@@ -125,7 +125,7 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         # Serwer nie odpowiada na oddanie alarmu: nad ekranem stoi ostrzeżenie z numerem.
         k.evaluate("n=>localStorage.setItem('one-ochrona',n)", zapis)
         cz = {'zly': True}
-        k.context.route('**/v1', lambda r: r.fulfill(status=503, json={}) if cz['zly'] and (r.request.post_data_json or {}).get('typ') == 'czeslawStart' else r.fallback())
+        k.context.route('**/v1', lambda r: r.fulfill(status=503, json={}) if cz['zly'] and (r.request.post_data_json or {}).get('typ') == 'ochrona' else r.fallback())
         k.reload()
         gotowe(k, 2500)
         sprawdz('bez odpowiedzi serwera ostrzeżenie z numerem 112 stoi nad każdym ekranem', k.locator('.ochrona-urzadzenia a[href="tel:112"]').is_visible() and widac(k) and miesci(k))

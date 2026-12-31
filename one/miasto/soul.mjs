@@ -47,17 +47,18 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
   const s=el(scena,'section','','so-karta so-start')
   const d=ustawienia(a),pierwotne={...d}
   let krok=0,styl='',zgoda=false
+  const pomocnik=document.documentElement.hasAttribute('data-czeslaw')
   function rysuj(){
    s.replaceChildren()
    btn(s,'Pomiń',()=>{zastosuj(pierwotne);s.remove();api.pominieto=k.konto}).style.float='right'
    el(s,'small','BIEGAMY   /   '+(sport?'ZAWODNIK':trener?'TRENER':'STUDIO')+'   /   0'+(krok+1)+' — 03')
    const blad=el(s,'p');blad.setAttribute('role','status')
    if(!krok){
-    if(!d.cisza){
+    if(!d.cisza&&pomocnik){
      const img=el(s,'img','','so-wieslaw');img.src='/media/czeslaw.webp';img.alt='Wiesław';img.style.clear='right'
     }
     el(s,'h2',trener?'Twój zespół':sport?'Twój pierwszy krok':'Twoje studio')
-    el(s,'p',trener?'Zacznij od planu. Dane zawodnika zobaczysz w granicach udzielonych zgód.':sport?'Wiesław pomoże Ci czytać plan i dziennik. Ty wybierasz tempo.':'Zacznij od grafiku i sprawdź, co czeka dziś Twój klub.')
+    el(s,'p',trener?'Zacznij od planu. Dane zawodnika zobaczysz w granicach udzielonych zgód.':sport?(pomocnik?'Wiesław pomoże Ci czytać plan i dziennik. ':'Plan i dziennik są w jednym miejscu. ')+'Ty wybierasz tempo.':'Zacznij od grafiku i sprawdź, co czeka dziś Twój klub.')
     if(sport){
      const p=wybor(s,'Mój poziom',poziomy,d.poziom)
      const opis=el(s,'p')
@@ -70,10 +71,10 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
     }
    }else if(krok===1){
     el(s,'h2','Po Twojemu')
-    for(const [n,p] of [['Jasny motyw','jasny'],['Oszczędny ruch','lekki'],['Wycisz podpowiedzi Wiesława','cisza']]){
+    for(const [n,p] of [['Jasny motyw','jasny'],['Oszczędny ruch','lekki'],...(pomocnik?[['Wycisz podpowiedzi Wiesława','cisza']]:[])]){
      const c=check(s,n,d[p]);c.onchange=()=>{d[p]=c.checked;zastosuj(d)}
     }
-    if(sport){
+    if(sport&&pomocnik){
      const w=wybor(s,'Styl Wiesława',['Bez zmian','przyjazny','swojski','analityk','minimalista','motywator'])
      w.value=styl||'Bez zmian';w.onchange=()=>{styl=w.selectedIndex?w.value:'';zgoda=false;rysuj()}
      if(styl){const c=check(s,'Chcę zapisać ten wybór w pamięci Wiesława.',zgoda);c.onchange=()=>{zgoda=c.checked}}

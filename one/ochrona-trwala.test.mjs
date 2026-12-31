@@ -8,7 +8,7 @@ import {copyFileSync,existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} fro
 import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {straz,PAMIEC_DNI} from './czeslaw/bezpieczenstwo.mjs'
-import {ochronaPoKopii,plikiOchrony,usunZOchrony,zapasOchrony} from './zapas-ochrony.mjs'
+import {ochronaPoKopii,plikiOchrony,usunZOchrony,zapasOchrony} from './ochrona/zapas.mjs'
 import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
 import {intervalsProbny} from './convergence/intervals-probny.mjs'
 import {UJAWNIENIE} from './convergence/intervals.mjs'
@@ -85,7 +85,7 @@ test('nie przyjmuje żaden plik: człowiek o tym wie, karta dostaje alarm do odd
 test('nagły koniec procesu, gdy nie zapisywał żaden plik: osoba z tamtej rozmowy potwierdza raz, reszta widzi zdanie',t=>{
   const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite'),T=1.8e12
-  const kod=`import {DatabaseSync} from 'node:sqlite';import {straz} from ${JSON.stringify(new URL('czeslaw/straz.mjs',import.meta.url).href)};import {zapasOchrony,plikiOchrony} from ${JSON.stringify(new URL('zapas-ochrony.mjs',import.meta.url).href)}
+  const kod=`import {DatabaseSync} from 'node:sqlite';import {straz} from ${JSON.stringify(new URL('ochrona/straz.mjs',import.meta.url).href)};import {zapasOchrony,plikiOchrony} from ${JSON.stringify(new URL('ochrona/zapas.mjs',import.meta.url).href)}
     let teraz=${T};const zegar=()=>teraz,db=new DatabaseSync(${JSON.stringify(plik)}),zapas=zapasOchrony(${JSON.stringify(plik)},{zegar}),s=straz({zegar,db,zapas});s.rozmawia('ania');s.rozmawia('ola')
     const zajmij=p=>{const b=new DatabaseSync(p);b.exec('BEGIN IMMEDIATE')};zajmij(${JSON.stringify(plik)});zajmij(plikiOchrony(${JSON.stringify(plik)}).baza)
     if(process.argv[1]==='alarm')s.zapisz('ania','112');process.kill(process.pid,'SIGKILL')`

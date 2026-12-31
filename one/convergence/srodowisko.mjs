@@ -35,11 +35,13 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // trybFit: na jakich danych pracuje środowisko. Bez niego: syntetyczne.
 // dokumenty: regulamin i polityka, jak poza laboratorium. Może być funkcją, gdy próba zmienia ich treść między startami.
 // wylaczone: moduły niezależne wyłączone na tym serwerze (moduly.mjs). Może być funkcją, gdy próba zmienia je między startami.
+// wieslaw: opcjonalny pomocnik. W próbach jest włączony, a BM_BEZ_WIESLAWA=1 puszcza ten sam zestaw na podstawowym One (INDEPENDENT ONE).
+// silnikWieslawa: podmiana jego silnika, wyłącznie do prób awarii.
 // dziala: odpowiedź na pytanie o pliki modułów przypiętych. Bramka ról podaje „tak”, bo w CI nikt nie pobiera silnika World.
 // ulica: opis ulicy Miasta Dobra liczonej z dzienników (heritage/ulica-one.mjs). Znak usunięcia podaje próba.
 // zBledami: próba celowo wywołuje błąd serwera. Bez tego każdy wyjątek, którego kod nie przewidział, kończy próbę niepowodzeniem.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{director=false,beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,telefonBiegu=null,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false,katalogProby=null,swiadekProby=null}={}){
+export function srodowisko(t,{wieslaw=process.env.BM_BEZ_WIESLAWA!=='1',silnikWieslawa=null,director=false,beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,telefonBiegu=null,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false,katalogProby=null,swiadekProby=null}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -61,12 +63,13 @@ export function srodowisko(t,{director=false,beta=null,tryby,docelowy=false,kody
     const heritage=new DatabaseSync(join(dir,'heritage.sqlite'),{timeout:5000})
     const uslugi=klub(join(dir,'klub.sqlite'),{swiadek:g.swiadek,dopuszczona:k=>decyzjaFit(g,k).ok,...(telefonBiegu?{biegZTelefonu:biegZTelefonu(telefonBiegu)}:{}),
       ...(zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})})
+    if(silnikWieslawa)uslugi.czeslaw=silnikWieslawa(uslugi.czeslaw)
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
     const wspolna=tozsamosc(g,wzorzec,{beta,trybFit,dokumenty:typeof dokumenty==='function'?dokumenty():dokumenty,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>{przedUsunieciem?.(k,{pliki:{genesis:join(dir,'genesis.sqlite'),...pliki}});return zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     const zamknij=()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}
     try{
-      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{director,wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone,dziala,diagnostyka:dziennikProby,ulica:ulica&&{opis:ulica,znak:k=>'znak-usuniecia-'+createHash('sha256').update('proba:'+k).digest('hex')}})
+      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{director,wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone,wieslaw:typeof wieslaw==='function'?wieslaw():wieslaw,dziala,diagnostyka:dziennikProby,ulica:ulica&&{opis:ulica,znak:k=>'znak-usuniecia-'+createHash('sha256').update('proba:'+k).digest('hex')}})
     }catch(e){
       uslugi.zamknij()
       zamknij()

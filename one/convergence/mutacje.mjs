@@ -738,7 +738,7 @@ const lista=[
   ["plan-zegarka.mjs","else if(od===undefined)wpisz(zapisStanu('~',teraz+':'+st.lokalny,st.zdalny))","",PZ],
   ["intervals.mjs","          wymagaj(!wstrzymanie(sql.polaczenie.get(k.konto)),409,'Wysyłka planu jest wstrzymana')\n","",'wstrzymanie.test.mjs'],
   ["intervals.mjs","    naBlokade(naZegarek.wstrzymaj)\n","",'wstrzymanie.test.mjs'],
-  ["../klub.mjs","(straznik!==null||bylyAlarmy()||zapas?.wie(konto)||planNiepewny(konto))&&czuwanie().stan(konto)?.tryb==='blokada'","straznik!==null&&czuwanie().stan(konto)?.poziom==='112'",'wstrzymanie.test.mjs'],
+  ["../klub.mjs","bywalo(konto)&&czuwanie().stan(konto)?.tryb==='blokada'","straznik!==null&&czuwanie().stan(konto)?.poziom==='112'",'wstrzymanie.test.mjs'],
   ["../klub.mjs","strazZdrowia({db,zapas,planNiepewny,poBlokadzie:","strazZdrowia({poBlokadzie:",'wstrzymanie.test.mjs'],
   ["../plan-zawodnika.mjs","const stoi=!z.trener&&wstrzymany(z.konto)","const stoi=wstrzymany(z.konto)",'wstrzymanie.test.mjs'],
   ["../plan-zawodnika.mjs","if(j.stan==='zaplanowany'&&j.data>=dzis())j.wstrzymany=true","j.wstrzymany=undefined",'wstrzymanie.test.mjs'],

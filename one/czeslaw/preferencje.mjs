@@ -4,7 +4,7 @@
 // Zakres: jedna osoba w jednej organizacji. Nikt inny tego nie czyta, także trener i właściciel. Do modelu nie trafia.
 // Zdrowie: preferencje nie przyjmują informacji o zdrowiu ani z rozmowy, ani z ręcznej poprawki. Pilnuje tego sam zapis.
 // Aktualność: zapis niepotwierdzony od 180 dni nie wpływa na odpowiedzi, dopóki osoba go nie potwierdzi albo nie poprawi.
-import {kasowanie} from './kasowanie.mjs'
+import {kasowanie} from '../ochrona/kasowanie.mjs'
 
 export const WAZNOSC_PREFERENCJI=180*86400000,LIMIT_WARTOSCI=160
 export const RODZAJE=Object.freeze({dni:'Preferowane dni treningowe',czas:'Dostępny czas',cel:'Cel sportowy',dystanse:'Ulubione dystanse',styl:'Długość odpowiedzi',

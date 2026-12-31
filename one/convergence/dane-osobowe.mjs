@@ -1,4 +1,4 @@
-import {usunZOchrony} from '../zapas-ochrony.mjs'
+import {usunZOchrony} from '../ochrona/zapas.mjs'
 import {usunZPlanow} from '../swiadek-planow.mjs'
 import {randomUUID} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'

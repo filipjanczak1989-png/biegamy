@@ -11,7 +11,7 @@
 // z danymi (kontekstHumoru), dopiero potem dobierane są słowa. Tę samą listę dostanie w przyszłości model językowy.
 import {chwilaBezNazwy} from './zagrozenia.mjs'
 import {createHash} from 'node:crypto'
-import {kasowanie} from './kasowanie.mjs'
+import {kasowanie} from '../ochrona/kasowanie.mjs'
 import {bezPrzenosni,bezZaprzeczen} from './alarmy.mjs'
 import {IMIE,ZDROBNIENIA} from './tozsamosc.mjs'
 

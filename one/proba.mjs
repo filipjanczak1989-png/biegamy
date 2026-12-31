@@ -26,7 +26,7 @@ const duzy=serwer(null,null,grupa(500)).listen(0,'127.0.0.1')
 await once(duzy,'listening')
 const adresDuzy='http://127.0.0.1:'+duzy.address().port
 const bazaCyklu=process.argv.includes('--cykl')?(await import('./seria-sqlite.mjs')).seriaSQLite(join(mkdtempSync(join(tmpdir(),'one-cykl-www-')),'proba.sqlite')):undefined
-const http=serwer(undefined,bazaCyklu,undefined,undefined,(await import('./klub.mjs')).klub(':memory:',laboratoriumFit)).listen(0,'127.0.0.1')
+const http=serwer(undefined,bazaCyklu,undefined,undefined,(await import('./klub.mjs')).klub(':memory:',laboratoriumFit),null,null,null,null,{wieslaw:true}).listen(0,'127.0.0.1')
 await once(http,'listening')
 const adres='http://127.0.0.1:'+http.address().port
 const profil=mkdtempSync(join(tmpdir(),'one-proba-'))

@@ -20,6 +20,9 @@ POMIN = re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń konto
 obce, bledy, wady = [], [], []
 # Część przeglądu, np. las/zawodnik/b2. Z „bez:” na początku wszystko poza nią. Bez argumentu cały przegląd.
 tylko = sys.argv[1] if len(sys.argv) > 1 else ''
+# INDEPENDENT ONE: ten sam przegląd bez Wiesława. Wtedy jego imienia nie może być nigdzie: ani w tekście, ani w opisach dla czytnika.
+NIEZALEZNE = os.environ.get('BM_BEZ_WIESLAWA') == '1'
+WIESLAW = re.compile(r'Wies.aw|Czes.aw', re.I)
 bez = tylko.removeprefix('bez:') if tylko.startswith('bez:') else None
 
 def wyslij(typ, q, sesja=None):
@@ -103,6 +106,11 @@ def obejrzyj(p, gdzie):
     for w in tekst.splitlines():
         if LABORATORIUM.search(w) and not GLOS.search(w) and w.strip().casefold() not in OZNACZENIA:
             wady.append((gdzie, w.strip()[:200]))
+    if NIEZALEZNE:
+        opisy = p.evaluate("() => [...document.querySelectorAll('[aria-label],[title],[alt],[placeholder]')].filter(e => e.getClientRects().length).flatMap(e => ['aria-label','title','alt','placeholder'].map(a => e.getAttribute(a)).filter(Boolean))")
+        for w in [*tekst.splitlines(), *opisy]:
+            if WIESLAW.search(w):
+                wady.append((gdzie, 'pomocnik: ' + w.strip()[:200]))
     if not p.evaluate('document.documentElement.scrollWidth <= innerWidth'):
         wady.append((gdzie, 'przewijanie w bok'))
 

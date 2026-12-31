@@ -17,7 +17,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {closeSync,existsSync,fsyncSync,openSync,readSync,renameSync,rmSync,writeSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
 import {join} from 'node:path'
-import {WAGA} from './czeslaw/straz.mjs'
+import {WAGA} from './straz.mjs'
 const DOBA=86400000,MIEJSC=128,ROZMIAR=512,PUSTE=Buffer.alloc(ROZMIAR,32)
 export const TETNO=5000,PRZERWA=12000,ROZMOWA=2*3600000,CZEKANIE=120
 // gdzie: {katalog,id} świadka poza katalogiem danych (swiadek.mjs). Bez niego pliki leżą obok bazy.

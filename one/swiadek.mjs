@@ -5,7 +5,7 @@
 //
 //   <katalog>/<numer>-decyzje.sqlite   wpisy dziennika z ostatnich 90 dni: tyle samo, ile żyje rejestr usunięć obok kopii. Starszej kopii i tak nie wolno odtworzyć.
 //   <katalog>/<numer>-plany.sqlite     wersje planów treningowych (swiadek-planow.mjs).
-//   <katalog>/<numer>-ochrona.sqlite   zapas ochrony po objawie (zapas-ochrony.mjs), z tego samego powodu w tym samym miejscu.
+//   <katalog>/<numer>-ochrona.sqlite   zapas ochrony po objawie (ochrona/zapas.mjs), z tego samego powodu w tym samym miejscu.
 //
 // numer to początek skrótu pierwszego wpisu, więc kopia tej samej bazy trafia do tego samego świadka, a obca nigdy.
 //

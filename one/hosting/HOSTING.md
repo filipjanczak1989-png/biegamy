@@ -54,7 +54,7 @@ Próba znalazła tu prawdziwy błąd: pierwsza wersja pliku przechodziła walida
 - Kopie i rejestr podpisuje klucz serwera. Kto dostanie się do drugiej lokalizacji, nie podłoży własnych.
 - Odtworzenie nigdy nie nadpisuje istniejących baz. Bez pewności, że rejestr usunięć jest aktualny, odmawia, zanim cokolwiek wgra.
 
-## Świadek: starsze bazy nie cofają decyzji (`swiadek.mjs`, `swiadek-planow.mjs`, `zapas-ochrony.mjs`)
+## Świadek: starsze bazy nie cofają decyzji (`swiadek.mjs`, `swiadek-planow.mjs`, `ochrona/zapas.mjs`)
 
 - Katalog `<kopie>/ochrona`. Zapisuje go działający serwer, po każdej decyzji. Nie kasuj go razem z bazami.
 - Przy starcie serwer dopisuje bazom to, czego im brakuje. Gdy nie da się tego rozstrzygnąć, nie wstaje i mówi dlaczego.

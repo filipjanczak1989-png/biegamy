@@ -25,7 +25,7 @@ const dlugo=r=>r.startsWith('znak-')?ZNAKI[r.slice(5)]:PAMIEC_DNI*DOBA
 
 // db: na dysku serwera, bez słów o objawie. Alarm przeżywa restart i zamkniętą kartę, a drugi proces i drugie urządzenie widzą go od razu.
 // Bez db (próby jednostkowe) wszystko zostaje w pamięci.
-// zapas: drugi plik z tym samym stanem i trzeci na zgłoszenia, których nie przyjął żaden (zapas-ochrony.mjs, J17-02). Alarm obowiązuje, gdy zna go choć jedno miejsce.
+// zapas: drugi plik z tym samym stanem i trzeci na zgłoszenia, których nie przyjął żaden (ochrona/zapas.mjs, J17-02). Alarm obowiązuje, gdy zna go choć jedno miejsce.
 // Rozstrzyga chwila: sprawy, której w jednym miejscu brakuje, nie ma tylko wtedy, gdy zamknięto ją tam później, niż powstała. Dlatego każdy udany zapis
 // niesie cały stan osoby, a nie samą zmianę.
 // Gdy zapis się nie uda nigdzie, alarm obowiązuje z pamięci, a próby trwają co dwie sekundy, aż się uda.

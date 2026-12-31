@@ -8,7 +8,7 @@ Do odbioru przez Wicedyrektora, Janusza, Astrę I, III i V. BEFORE to zamrożone
  wypowiedź ──> reguły (glos, alarmy, kryzys, zagrozenia, rozpoznanie)
                  │ poziom
                  v
-               straż (czeslaw/straz.mjs) ──zapis──> 1. klub.sqlite
+               straż (ochrona/straz.mjs) ──zapis──> 1. klub.sqlite
                  │                          ├─────> 2. <świadek>/<id>-ochrona.sqlite
                  │                          ├─────> 3. plik-ślad z miejscem zajętym wcześniej
                  │                          └─────> 4. pamięć urządzenia osoby, tylko gdy żaden plik nie przyjął

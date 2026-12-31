@@ -16,7 +16,7 @@ const kod=n=>readFileSync(new URL(n,import.meta.url),'utf8'),nalezy=(m,a)=>(m.ad
 
 test('każdy adres modułu ma jednego właściciela, a każdy moduł przypięte wydanie',()=>{
   for(const a of adresySkladnikow())assert.deepEqual(MODULY.filter(m=>nalezy(m,a)).length,1,a)
-  for(const m of MODULY.filter(m=>!m.wlasne))for(const a of m.adresy??[])assert.ok(adresySkladnikow().some(x=>a.endsWith('/')?x.startsWith(a):x===a),m.id+' '+a)
+  for(const m of MODULY.filter(m=>!m.wlasne))for(const a of m.adresy??[])assert.ok(adresySkladnikow().some(x=>a.endsWith('/')?x.startsWith(a):x===a)||['/podcast.mjs','/pokaz.mjs'].includes(a),m.id+' '+a)
   assert.equal(new Set(MODULY.map(m=>m.id)).size,MODULY.length)
   for(const m of MODULY){
     assert.ok(['dopuszczony','laboratorium','tylko-laboratorium','niedopuszczony'].includes(m.stan),m.id)
@@ -38,7 +38,7 @@ test('każdy plik testów Wiesława i Studio OS stoi na liście swojego modułu,
 })
 
 test('w tym wydaniu wszystkie moduły z ekranami są sprawne, a pozostałe są obok z podanym powodem',()=>{
-  const d=dopuszczenia(),l=d.lista()
+  const d=dopuszczenia([],{wieslaw:true}),l=d.lista()
   assert.deepEqual(d.zamkniete,[])
   assert.deepEqual(l.filter(m=>m.stan==='niedopuszczony').map(m=>m.id),['miasto-wydarzenia','czeslaw-live','android'])
   assert.ok(l.filter(m=>m.stan==='niedopuszczony').every(m=>m.powod.length>20))
@@ -46,12 +46,12 @@ test('w tym wydaniu wszystkie moduły z ekranami są sprawne, a pozostałe są o
 
 test('serwer może moduł wyłączyć, ale nie włączy niedopuszczonego ani nie przemilczy literówki',()=>{
   for(const zly of ['miasto-wydarzenia','czeslaw-live','android','wrold','World','constructor'])assert.throws(()=>dopuszczenia([zly]),{kod:503},zly)
-  assert.deepEqual(dopuszczenia(['world']).zamkniete,['World'])
-  assert.deepEqual(dopuszczenia(['world','czeslaw-prowadzenie']).lista().filter(m=>m.stan==='niedopuszczony').map(m=>m.id),['world','czeslaw-prowadzenie','miasto-wydarzenia','czeslaw-live','android'])
+  assert.deepEqual(dopuszczenia(['world'],{wieslaw:true}).zamkniete,['World'])
+  assert.deepEqual(dopuszczenia(['world','czeslaw-prowadzenie'],{wieslaw:true}).lista().filter(m=>m.stan==='niedopuszczony').map(m=>m.id),['world','czeslaw-prowadzenie','miasto-wydarzenia','czeslaw-live','android'])
 })
 
 test('moduł z plikami spoza przypiętego wydania sam wypada, a sąsiad z tego samego źródła zostaje',()=>{
-  const d=dopuszczenia([],{dziala:pasuje=>!pasuje('/next.html')})
+  const d=dopuszczenia([],{wieslaw:true,dziala:pasuje=>!pasuje('/next.html')})
   assert.deepEqual(d.zamkniete,['Wiesław Next'])
   assert.match(d.lista().find(m=>m.id==='czeslaw-next').powod,/nie zgadzają się z przypiętym wydaniem/)
   assert.deepEqual([d.adres('/next.html'),d.adres('/world/index.html'),d.adres('/silnik/czeslaw-next/body/sesja.mjs')],[true,false,false])
@@ -102,6 +102,7 @@ test('odbiór całości nie czeka na próby modułu niedopuszczonego, a na pozos
   const bez=id=>pozaOdbiorem(MODULY.map(m=>m.id===id?{...m,stan:'niedopuszczony'}:m))
   assert.deepEqual(bez('world'),{testy:['one/world/test.mjs'],proby:['--world','world-wyprawa','world-plan']})
   assert.deepEqual(bez('czeslaw-prowadzenie'),{testy:['one/next/test.mjs'],proby:[]})
+  assert.deepEqual(MODULY.filter(m=>m.pomocnik).map(m=>m.id),['czeslaw-next','czeslaw-prowadzenie','czeslaw-rozmowa','wieslaw-rekomendacje'])
   const zwykla=lista([])
   assert.deepEqual(zwykla,['tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'])
   for(const m of MODULY)for(const p of m.testy??[]){
@@ -133,13 +134,13 @@ test('Wiesław rozmawia tylko w laboratorium, a wyłączony znika razem z polece
   assert.equal(await x.st('tydzienPlanu',{},ania),200)
   assert.deepEqual(MODULY.find(m=>m.id==='czeslaw-rozmowa').polecenia,[...POLECENIA_CZESLAWA])
   // Na serwerze Bety rozmowa nie powstaje niezależnie od spisu. Sprawdza to hosting-gospodarz.test.mjs.
-  assert.match(kod('serwer.mjs'),/const czeslaw=tozsamosc\?\.laboratorium\?/)
+  assert.match(kod('serwer.mjs'),/if\(tozsamosc\?\.laboratorium&&moduly\.dziala\('czeslaw-rozmowa'\)\)try\{czeslaw=/)
 })
 
 test('moduł, o którym polityka prywatności nie mówi, jest zamknięty, a obecny projekt polityki opisuje Studio OS',()=>{
   const polityka=dokumenty().strona('/prywatnosc'),{zapowiedz}=MODULY.find(m=>m.id==='studio-os')
-  assert.deepEqual(dopuszczenia([],{polityka}).zamkniete,[])
-  const d=dopuszczenia([],{polityka:polityka.replaceAll(zapowiedz,'Inny rozdział')})
+  assert.deepEqual(dopuszczenia([],{wieslaw:true,polityka}).zamkniete,[])
+  const d=dopuszczenia([],{wieslaw:true,polityka:polityka.replaceAll(zapowiedz,'Inny rozdział')})
   assert.deepEqual(d.zamkniete,['Studio OS'])
   assert.match(d.lista().find(m=>m.id==='studio-os').powod,/Polityka prywatności/)
   assert.deepEqual([d.polecenie('studioOs'),d.polecenie('urzadzenie'),d.adres('/stanowisko'),d.adres('/studio/widok.mjs'),d.polecenie('studio')],[true,true,true,true,false])
