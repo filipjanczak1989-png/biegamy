@@ -207,7 +207,7 @@ test('żywienie: cofnięcie zabiera posiłki, porcje i kuchnię jednej osoby, a 
   await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['zywienie'],klucz:'z'},sesja.ania)
   sesja.ania=await x.wejdz('ania')
   assert.equal(await dieta(),403,'dzisiejsza treść zgody mówi, że trener posiłków nie widzi')
-  const wierszy=k=>baza(s.pliki.klub,db=>[db.prepare('SELECT count(*) n FROM zdarzenia WHERE konto=?').get(k).n,db.prepare('SELECT count(*) n FROM prywatna_kuchnia WHERE konto=?').get(k).n])
+  const wierszy=k=>baza(s.pliki.klub,db=>[db.prepare('SELECT count(*) n FROM zdarzenia WHERE konto=? AND rodzaj<>\'okresWspolpracy\'').get(k).n,db.prepare('SELECT count(*) n FROM prywatna_kuchnia WHERE konto=?').get(k).n])
   assert.deepEqual([wierszy('ania'),wierszy('ela')],[[4,1],[3,1]])
   await x.cofnij('ania','zywienie')
   assert.deepEqual([wierszy('ania'),wierszy('ela')],[[1,0],[3,1]])

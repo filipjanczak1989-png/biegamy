@@ -37,7 +37,7 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[],teczkaOsoby
   const maDawne=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dawne'")
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const zawodnik=(p,s)=>{
     const k=p.kontekst(s)

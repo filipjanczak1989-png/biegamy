@@ -19,6 +19,16 @@ export const portWzorcowy=Object.freeze({zrodlo:'wzorzec-kontraktu',
 
 const plaski=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[?!;]+/g,' ').replace(/\s+/g,' ').trim()
 const liczba=s=>Number(String(s).replace(',','.'))
+// Liczebniki słowami (0–999) i zwroty czasu zamieniamy na cyfry przed czytaniem, bo mowa zamieniona na tekst często je tak zapisuje.
+// „czterdzieści sześć minut i czterdzieści sekund” → „46 minut i 40 sekund”, „po cztery trzydzieści” → „po 4:30”, „w półtorej godziny” → „w 1 godzine 30 minut”.
+const JEDNOSCI={zero:0,jeden:1,jedna:1,jedno:1,jednego:1,dwa:2,dwie:2,dwoch:2,trzy:3,trzech:3,cztery:4,czterech:4,piec:5,pieciu:5,szesc:6,szesciu:6,siedem:7,siedmiu:7,osiem:8,osmiu:8,dziewiec:9,dziewieciu:9,dziesiec:10,dziesieciu:10,jedenascie:11,dwanascie:12,trzynascie:13,czternascie:14,
+  pietnascie:15,pietnastu:15,szesnascie:16,siedemnascie:17,osiemnascie:18,dziewietnascie:19},DZIESIATKI={dwadziescia:20,dwudziestu:20,trzydziesci:30,trzydziestu:30,czterdziesci:40,czterdziestu:40,piecdziesiat:50,piecdziesieciu:50,szescdziesiat:60,siedemdziesiat:70,osiemdziesiat:80,dziewiecdziesiat:90},
+  SETKI={sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600,siedemset:700,osiemset:800,dziewiecset:900}
+const SLOWO=new RegExp('\\b(?:(?:'+Object.keys(SETKI).join('|')+')(?: (?:'+Object.keys(DZIESIATKI).join('|')+'))?(?: (?:'+Object.keys(JEDNOSCI).join('|')+'))?|(?:'+Object.keys(DZIESIATKI).join('|')+')(?: (?:'+Object.keys(JEDNOSCI).join('|')+'))?|(?:'+Object.keys(JEDNOSCI).filter(k=>!['jeden','jedna','jedno','jednego'].includes(k)).join('|')+')|(?:jeden|jedna|jedno|jednego)(?= (?:km|kilometr|metr|mil|minut|sekund|godzin|okrazen|raz)))\\b','g')
+export const cyframi=t=>t.replace(SLOWO,x=>String(x.split(' ').reduce((n,w)=>n+(SETKI[w]??DZIESIATKI[w]??JEDNOSCI[w]??0),0)))
+  .replace(/\bpoltorej godziny\b/g,'1 godzine 30 minut').replace(/\bpol godziny\b/g,'30 minut').replace(/\bkwadrans\w*/g,'15 minut').replace(/\b(w|za) godzine\b(?! \d)/g,'$1 1 godzine').replace(/\b(w|za) minute\b(?! \d)/g,'$1 1 minute')
+  .replace(/\b(po|tempie|tempo|przy) (\d{1,2}) (\d{2})\b(?! ?(?:km|kilometr|m\b|metr|mil|min|s\b|sek|h\b|godz|x\b|razy))/g,'$1 $2:$3').replace(/(?<![\d:.,])(\d{1,2}) (\d{2}) (?=na (?:km|kilometr|mile)\b)/g,'$1:$2 ')
+export const czytelny=t=>cyframi(plaski(t))
 const lp=(n,m)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
 const L='(\\d{1,4}(?:[.,]\\d{1,3})?)',CZAS='(\\d{1,2})[:.](\\d{2})(?![\\d:])',PRZED='(?<![\\d:.,])'
 // ── Prezentacja ──
@@ -117,12 +127,13 @@ const PYTANIA={
   'brak tempa':z=>'W jakim tempie? Podaj je, na przykład 5:00/km, a policzę czas na '+z+'.',
   'czas':z=>'Nie jestem pewien czasu „'+z+'”: minut i sekund może być najwyżej 59. Podaj go jeszcze raz, na przykład 1:12:30 albo 21:30.',
   'zapis czasu':z=>'„'+z+'”: chodzi o '+z.replace(/[.,]/,' min ')+' s czy o '+z.replace('.',',')+' min? Podaj czas z dwukropkiem, na przykład 46:40.',
+  'sekundy bez jednostki':z=>'„'+z+'”: druga liczba to sekundy? Podaj czas z dwukropkiem, na przykład 46:40.',
   'brak dystansu':()=>'Na jakim dystansie? Podaj go w metrach, kilometrach, milach albo okrążeniach.'}
 
 // byl: poprzedni wynik tej funkcji (pole watek) albo null. Zwraca stan 'policzone', 'dopytaj' albo null, gdy pytanie nie jest o odcinek.
 // watek po 'dopytaj' jest dokładnie tym, co weszło: błędne dopowiedzenie nie zmienia poprzedniego odcinka.
 export function odcinek(tekst,{byl=null,port=portWzorcowy}={}){
-  const t=plaski(tekst)
+  const t=czytelny(tekst)
   if(NIE_O_ODCINKU.test(t))return null
   const tempo=tempoZ(t,port),dystans=dystansZ(tempo?.reszta??t)
   // Zapis w pytaniu zwrotnym wraca z polskimi znakami: czytamy tekst bez nich, ale człowiekowi oddajemy jego słowa.
@@ -152,6 +163,10 @@ export function odcinek(tekst,{byl=null,port=portWzorcowy}={}){
 const I='(?:,| i)? ?',NIE_TEMPO='(?! ?(?:\\/|na (?:km|kilometr|mil|100|setk|okrazen|kolk)))'
 const TRWANIE=[
   {slownie:true,r:new RegExp('(?<![\\d:.,])(\\d{1,2}) ?(?:h|godz\\w*)'+I+'(\\d{1,2}) ?min\\w*(?:'+I+'(\\d{1,2}) ?(?:s|sek\\w*)\\b)?'+NIE_TEMPO),s:x=>+x[1]*3600+ +x[2]*60+(x[3]?+x[3]:0),zle:x=>+x[2]>59||+x[3]>59,zapis:x=>x[0].trim()},
+  // Godzina i sekundy bez minut („1 godzinę i 30 sekund”): sekundy nie mogą zniknąć (ESC-01).
+  {slownie:true,r:new RegExp('(?<![\\d:.,])(\\d{1,2}) ?(?:h|godz\\w*)'+I+'(\\d{1,2}) ?(?:s|sek\\w*)\\b'),s:x=>+x[1]*3600+ +x[2],zle:x=>+x[2]>59,zapis:x=>x[0].trim()},
+  // „46 minut 40” bez słowa po drugiej liczbie: to mogą być sekundy, ale nikt tego nie powiedział (ESC-02).
+  {r:/(?<![\d:.,])(\d{1,3}) ?min\w* (?:i )?(\d{1,2})(?![\d:.,]| ?(?:km|kilometr|m\b|metr|mil|mi\b|s\b|sek|min|h\b|godz|proc|%|x\b|razy|okraz|kolk))/,s:()=>null,zle:()=>true,co:'sekundy bez jednostki',zapis:x=>x[0].trim()},
   {slownie:true,r:new RegExp('(?<![\\d:.,])(\\d{1,3}) ?min\\w*'+I+'(\\d{1,2}) ?(?:s|sek\\w*)\\b'+NIE_TEMPO),s:x=>+x[1]*60+ +x[2],zle:x=>+x[2]>59,zapis:x=>x[0].trim()},
   {slownie:true,r:/(?<![\d:.,])(\d{1,3})['’] ?(\d{1,2})(?:''|"|”|’’)?(?![\d:])/,s:x=>+x[1]*60+ +x[2],zle:x=>+x[2]>59,zapis:x=>x[0].trim()},
   // „w 46.40” albo „w 46,40” bez jednostki: 46 minut 40 sekund czy 46,4 minuty. Nie zgadujemy.
@@ -160,7 +175,8 @@ const TRWANIE=[
   {r:/(?:\b(?:w|za|na|czas\w*|wynik\w*) )(\d{1,3}):(\d{2})(?![\d:])(?! ?(?:\/|na (?:km|kilometr|mil|100|setk|okrazen|kolk)))/,s:x=>+x[1]*60+ +x[2],zle:x=>+x[2]>59,zapis:x=>x[1]+':'+x[2]},
   {r:/^\W*(\d{1,3}):(\d{2})(?![\d:]) na (?=\d|pol|maraton|okrazen|kolk)/,s:x=>+x[1]*60+ +x[2],zle:x=>+x[2]>59,zapis:x=>x[1]+':'+x[2]},
   {r:/\bw (\d{1,2}) ?(?:h|godz\w*)(?: (\d{1,2}) ?min\w*)?/,s:x=>+x[1]*3600+(x[2]?+x[2]*60:0),zle:x=>x[2]>59,zapis:x=>x[0].slice(2)},
-  {r:/\bw (\d{1,3}) ?min(?:ut\w*)?(?: (\d{1,2}) ?s(?:ek\w*)?)?\b(?! ?(?:\/|na ))/,s:x=>+x[1]*60+(x[2]?+x[2]:0),zle:x=>x[2]>59,zapis:x=>x[0].slice(2)}]
+  {r:/\bw (\d{1,3}) ?min(?:ut\w*)?(?: (\d{1,2}) ?s(?:ek\w*)?)?\b(?! ?(?:\/|na ))/,s:x=>+x[1]*60+(x[2]?+x[2]:0),zle:x=>x[2]>59,zapis:x=>x[0].slice(2)},
+  {slownie:true,r:/\bw (\d{1,3}) ?(?:s|sek\w*)\b(?! ?(?:\/|na ))/,s:x=>+x[1],zle:()=>false,zapis:x=>x[0].slice(2)}]
 function czasTrwaniaZ(t){
   for(const w of TRWANIE){const x=w.r.exec(t);if(x)return w.zle(x)?{stan:'dopytaj',co:w.co??'czas',zapis:w.zapis(x),reszta:t.replace(x[0],' ')}:{sekundy:w.s(x),reszta:t.replace(x[0],' '),...(w.slownie?{slownie:true}:{})}}
   return null
@@ -174,11 +190,19 @@ const CEL=/\btemp|km ?\/ ?h|\bkmh\b|\bpredkosc|na godzine|kilometr|\bkm\b|\bmil|
 const jednoMiejsce=m=>Number.isInteger(m)&&m%100===0
 const PYTA_O_DYSTANS=/\bto ile\b|\bile to\b|\bile (?:kilometr\w*|km|metr\w*|mil\w*) (?:to|ma|maja|jest)\b|\bw (?:kilometrach|milach|metrach)\b|\bna (?:kilometry|mile|metry)\b/
 const O_DZIENNIKU=/\b(wczoraj\w*|ostatni\w*|dzis\w*|jutr\w*|plan\w*|rekord\w*|zyciow\w*|dodaj|dopisz|wpisz|zapisz|zaplanuj|zmien|ustaw|przesun|cel\w*)\b/
-export function przeliczenie(tekst,{port=portWzorcowy}={}){
+// samodzielnie: true, gdy za modułem nie stoją reguły One (port tekstowy One Button). Wtedy liczy też „10 km w 46:40”, które w One 1.4.5 zostaje przy regułach wydania.
+export function przeliczenie(tekst,{port=portWzorcowy,samodzielnie=false}={}){
   // Słowo o dzienniku, planie albo zapisie oddaje pytanie regułom One. Sam czasownik („przebiegłem 10 km w 46 minut i 40 sekund, jakie to tempo?”)
   // nie: liczby stoją w pytaniu, więc tempo z czasu da się policzyć bez dziennika. Pozostałe przeliczenia przy czasowniku zostają przy regułach One.
-  const t=plaski(tekst),wlasny=NIE_O_ODCINKU.test(t)
+  const t=czytelny(tekst),wlasny=NIE_O_ODCINKU.test(t),slowami=t!==plaski(tekst)
   if(O_DZIENNIKU.test(t))return null
+  // Dwa odcinki w jednym pytaniu („400 m po 4:30 i 800 m po 5:00”): oba wyniki, każdy policzony osobno (LICZ-02). Trzeciego nie zgadujemy.
+  const czesci=t.split(/ i potem | a potem |, potem | oraz | i (?=\d|pol|maraton|dych|piatk|jedn)|;/).map(x=>x.trim()).filter(Boolean)
+  if(czesci.length===2&&!wlasny){
+    const w=czesci.map(c=>{const o=odcinek(c,{port});return o?.stan==='policzone'&&dystansZ(c)&&tempoZ(c,port)&&!tempoZ(c,port).stan?o:null})
+    if(w.every(Boolean))return {kontrakt:KONTRAKT_JEDNOSTEK,rodzaj:'dwa odcinki',stan:'policzone',zrodlo:port.zrodlo??null,odcinki:w.map(o=>({metry:o.metry,tempoS:o.tempoS,sekundy:o.sekundy,pokazane:o.pokazane})),sekundy:w[0].sekundy+w[1].sekundy,metry:w[0].metry+w[1].metry,
+      zdanie:w.map(o=>o.zdanie.replace(/\.$/,'')).join('; ')+'. Razem '+czasSlowem(w[0].sekundy+w[1].sekundy)+' biegu, bez przerwy między odcinkami.'}
+  }
   const pytaj=(co,zapis)=>({kontrakt:KONTRAKT_JEDNOSTEK,rodzaj:'przeliczenie',stan:'dopytaj',co,zapis,zdanie:PYTANIA[co](zapis)}),gotowe=(rodzaj,pola,zdanie)=>({kontrakt:KONTRAKT_JEDNOSTEK,rodzaj,stan:'policzone',zrodlo:port.zrodlo??null,...pola,zdanie})
   // 1. Tempo i prędkość w innych jednostkach. Tylko zapis z jednostką: samo „4:30” nie jest pytaniem o przeliczenie.
   const tp=tempoZ(t,port)
@@ -194,16 +218,27 @@ export function przeliczenie(tekst,{port=portWzorcowy}={}){
   if(trwanie){
     const d=dystansZ(trwanie.reszta)
     if(d?.stan)return pytaj(d.co,d.zapis)
-    if(d&&(trwanie.stan||O_TEMPO.test(t))){
+    if(d&&(trwanie.stan||O_TEMPO.test(t)||samodzielnie&&!/\b(?:ile|jaki|jaka|jak) (?:to )?(?:metr|kilometr|km|dystans|daleko)/.test(t))){
       if(trwanie.stan)return pytaj(trwanie.co,trwanie.zapis)
       if(!(d.metry>=GRANICE.metryOd&&d.metry<=GRANICE.metryDo))return pytaj('zakres dystansu',opisDystansu(d))
       const obce=d.czesci.some(c=>!['m','km'].includes(c.jednostka))
-      if(!obce&&jednoMiejsce(d.metry)&&!trwanie.slownie&&!wlasny)return null
+      if(!obce&&jednoMiejsce(d.metry)&&!trwanie.slownie&&!wlasny&&!slowami&&!samodzielnie)return null
       const sKm=port.tempoOdcinka({metry:d.metry,sekundy:trwanie.sekundy})
-      if(!(sKm>=GRANICE.tempoOd&&sKm<=GRANICE.tempoDo))return pytaj('zakres tempa',tempoSlowem(sKm))
+      // Na odcinku do 400 m dopuszczalny jest sprint (od 1:30/km); na dłuższym tempo szybsze niż 2:00/km jest pomyłką w danych.
+      if(!(sKm>=(d.metry<=400?90:GRANICE.tempoOd)&&sKm<=GRANICE.tempoDo))return pytaj('zakres tempa',tempoSlowem(sKm))
       const kmh=lp(port.dystans({sekundy:3600,tempoS:sKm})/1000,1)+' km/h',wMilach=d.czesci.some(c=>c.jednostka==='mila')
       return gotowe('tempo z czasu',{metry:d.metry,sekundy:trwanie.sekundy,tempoS:sKm,pokazane:{dystans:opisDystansu(d),czas:czasSlowem(trwanie.sekundy),tempo:tempoSlowem(sKm)}},
         czasSlowem(trwanie.sekundy)+' na '+opisDystansu(d)+' to '+(wMilach?czasSlowem(port.tempoOdcinka({metry:d.metry/MILA*1000,sekundy:trwanie.sekundy}))+'/milę, czyli '+tempoSlowem(sKm)+' ('+kmh+').':tempoSlowem(sKm)+', czyli '+kmh+'.'))
+    }
+  }
+  // 2b. Dystans z czasu i tempa („ile metrów przebiegnę w 3 minuty 30 sekund po 4:00/km?”).
+  if(tp&&!tp.stan&&tp.reszta!==undefined&&/\bile (?:to )?(?:metr|kilometr|km)|\bjaki dystans|\bjak daleko|\bile przebiegn/.test(t)){
+    const c=czasTrwaniaZ(tp.reszta)
+    if(c&&!dystansZ(c.reszta??tp.reszta)){
+      if(c.stan)return pytaj(c.co,c.zapis)
+      if(!(tp.sKm>=GRANICE.tempoOd&&tp.sKm<=GRANICE.tempoDo))return pytaj('zakres tempa',tp.zapis)
+      const metry=port.dystans({sekundy:c.sekundy,tempoS:tp.sKm})
+      return gotowe('dystans z czasu',{metry,sekundy:c.sekundy,tempoS:tp.sKm},czasSlowem(c.sekundy)+' w tempie '+tp.zapis+(tp.jednostka==='min/km'?'':' ('+tempoSlowem(tp.sKm)+')')+' to '+dystansSlowem(metry)+'.')
     }
   }
   // 3. Dystans w innych jednostkach. Tylko gdy ktoś wprost pyta o przeliczenie: samo słowo „maraton” albo „mi” w zdaniu to za mało.
@@ -224,6 +259,7 @@ export function przeliczenie(tekst,{port=portWzorcowy}={}){
 // Trzy liczby treningu: dystans, czas całkowity i czas w ruchu. Każda jest pomiarem albo jej nie ma: zero, null, tekst, NaN, wartość ujemna i ruch dłuższy
 // od całego czasu nie stają się liczbą. Tempo całkowite i tempo w ruchu stoją osobno, a brak mówi, czego nie da się powiedzieć i dlaczego.
 const POMIAR={metry:10000000,sekundy:366*86400},wazne=(x,g)=>typeof x==='number'&&Number.isFinite(x)&&x>0&&x<=g,puste=x=>x==null||x===0
+export {plaski,tempoZ as tempoZTekstu,dystansZ as dystansZTekstu,czasTrwaniaZ,opisDystansu,PYTANIA}
 export function tempoTreningu(w,{port=portWzorcowy}={}){
   const m=wazne(w?.metry,POMIAR.metry)?w.metry:null,c=wazne(w?.czas,POMIAR.sekundy)?w.czas:null,r=wazne(w?.ruch,POMIAR.sekundy)&&!(c!==null&&w.ruch>c)?w.ruch:null
   const braki=[...(m===null?[puste(w?.metry)?'brak dystansu':'dystans odrzucony']:[]),...(c===null?[puste(w?.czas)?'brak czasu':'czas odrzucony']:[]),...(r===null?[puste(w?.ruch)?'brak czasu w ruchu':c!==null&&w.ruch>c?'czas w ruchu dłuższy od całego':'czas w ruchu odrzucony']:[])]

@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto'
+import {dzienW} from './dzien-polski.mjs'
 import {zmiana} from './odczucia.mjs'
 
 // Odczucia zawodnika i odpowiedź trenera pod każdym treningiem z dziennika: bieg z zegarka, z pliku, z ręki, z planem i bez planu, rower, siła i pozostałe.
@@ -45,7 +46,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
       const wynik=fn()
       db.exec('COMMIT')
       return wynik
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   // Trener dostaje tylko treningi z bieżącego okresu zgody, dokładnie te same, co w raporcie biegów.
   function strona(p,s,cel){
@@ -65,6 +66,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     const z={k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
       ukryte:trener&&zakresy.odczucia===false,
       // Ocena zapisana przed ponownym nadaniem zakresu „odczucia” nie wraca do trenera sama. Zawodnik może ją zapisać jeszcze raz.
+      odZgody:trener?0:p.chwilaZgody?.(s,konto)??0,
       odOdczuc:p.poczatekZakresu?.(s,konto,'odczucia')??0}
     // Rodzaj biegu: najpierw słowo zawodnika, potem plik, na końcu jednostka planu, którą ten bieg wykonał, także
     // z planu poprzedniego trenera. Inaczej zostaje nieoznaczony.
@@ -95,10 +97,13 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
       historia:lista.slice(1).filter((v,i)=>v.feel!==lista[i].feel||v.comment!==lista[i].comment).map(({feel,comment,czas})=>({feel:feel||null,comment,czas})),
       odpowiedzi:odp.map(x=>({nr:x.nr,tekst:x.tekst,czas:x.czas,nowa:!x.odczyt,aktualna:widoczna&&x.wersja===n?.wersja}))}
   }
+  const sprzedZgody=(w,od)=>od>0&&(w.start==='dzien'?w.dzien<dzienW(od):w.utc<od)
   function opis(z,w){
     const b=przyOdcinkach(z,w)
     return {...(w.zrodloImportu?{zrodloImportu:w.zrodloImportu}:{}),...(w.odcinkiReczne?{odcinkiReczne:w.odcinkiReczne}:{}),...(w.wPlikuCm?{wPlikuCm:w.wPlikuCm}:{}),dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,metry:w.metry,czas:w.czas,ruch:w.ruch,nazwa:w.nazwa??'',
-      grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?.startsWith('stara/')?{dawny:true}:w.zegarek?{zegarek:true}:{}),
+      // Trener ma dziś zgodę, ale tego wpisu nie dostał: jest sprzed niej albo powstał, gdy jej nie było.
+      ...(!z.trener&&z.odbiorca&&w.odbiorca!==undefined&&w.odbiorca!==z.odbiorca?{tylkoMoj:true}:{}),
+      ...(!z.trener&&z.odbiorca&&w.odbiorca===z.odbiorca&&sprzedZgody(w,z.odZgody)?{sprzedZgody:true}:{}),grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?.startsWith('stara/')?{dawny:true}:w.zegarek?{zegarek:true}:{}),
       ...(b?{odcinki:b}:{mozna:!!z.odbiorca,...rozmowa(z,w)})}
   }
   const znajdz=(z,q)=>{

@@ -212,12 +212,21 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const sprawa=el(czat,'section','','cz-sprawa')
   sprawa.setAttribute('aria-label','Sprawa zdrowotna')
   rozmowa.after(sprawa)
+  let wstrzymany=false
   const pokazSprawe=(w,pokaz=false)=>{
+    if(!osoba.cel&&!!w?.blokada!==wstrzymany){wstrzymany=!wstrzymany;dispatchEvent(new Event('one:wstrzymanie'))}
     sprawa.replaceChildren()
     sprawa.hidden=!w
     // Dopóki trening jest wstrzymany, obok rozmowy nie ma zachęt do planu. Także po odświeżeniu strony.
     okno.toggleAttribute('data-wstrzymany',!!w?.blokada)
     if(!w)return
+    // Po odświeżeniu strony rozmowa bywa pusta. Słowa ochrony i telefon muszą stać na ekranie bez zadawania pytania.
+    const uwaga=w.blokada&&!pokaz&&!rozmowa.childElementCount?start.odprawa?.czesci?.[0]?.tekst:null
+    if(uwaga){
+      el(sprawa,'p',uwaga)
+      const dzwon=el(sprawa,'div','','cz-telefony')
+      for(const [n,nr] of Object.entries(TELEFONY))if(uwaga.includes(n))el(dzwon,'a','Zadzwoń · '+n,'sig-przycisk').href='tel:'+nr
+    }
     if(!pokaz){przycisk(sprawa,w.przycisk,()=>{pokazSprawe(w,true)});return}
     el(sprawa,'p',w.pytanie)
     const zamknij=o=>async()=>{
@@ -570,6 +579,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     rozmowa.after(zacheta)
     pisz.before(pasek)
     const narzedzia=panel('Plan i pytania')
+    narzedzia.b.classList.add('cz-planpytania')
     const szybkie=narzedzia.ok
     const przejscia=root.querySelector(':scope>.pf-links')
     if(przejscia)szybkie.append(przejscia)

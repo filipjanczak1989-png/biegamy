@@ -11,8 +11,9 @@ export function zalozKlucz(katalog){
   try{writeFileSync(plik,randomBytes(32),{flag:'wx',mode:0o600})}catch(e){if(e.code!=='EEXIST')throw e}
   return plik
 }
+// Zawodnik chroni nim niezapisany bieg, a zawodnik i trener pola formularza po utracie sesji (szkic-pol.mjs). Klucz jest osobny dla konta, klubu i roli.
 export function kluczSzkicu(k,rewizja,plik=process.env.BM_ALPHA_DRAFT_SECRET){
-  if(!k?.konto||!k.org||k.rola!=='zawodnik'||rewizja==null||k.rewizja!==rewizja)
+  if(!k?.konto||!k.org||!['zawodnik','trener'].includes(k.rola)||rewizja==null||k.rewizja!==rewizja)
     throw Object.assign(Error('Brak dostępu'),{kod:403})
   const secret=plik?readFileSync(plik):doZamkniecia
   if(secret.length!==32)throw Object.assign(Error('Nieprawidłowa konfiguracja'),{kod:503})

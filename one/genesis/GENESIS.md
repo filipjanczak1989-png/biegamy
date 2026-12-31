@@ -58,7 +58,7 @@ Prawdziwych danych, połączenia z produkcyjnym logowaniem, terminu przechowywan
 
 ## Ograniczenia mostu
 
-- One zna jednego trenera i jedną flagę zgody na zawodnika. Dwóch trenerów w Genesis zatrzymuje `daneOne` z kodem 409.
+- One zna jednego trenera i jedną flagę zgody na zawodnika. Druga relacja dostaje 409 przed zapisem. Gdy dawna baza ma już dwie, `daneOne` nie wskazuje żadnego trenera, dopóki właściciel nie rozłączy jednej.
 - Flaga `zgoda` w danych One odpowiada zakresowi `treningi`. Zakres `plan` egzekwuje dopiero straż sesji.
 - Dane One są migawką. Po zmianie w Genesis straż zamyka sesję, a nową platformę trzeba zbudować z aktualnych danych.
 

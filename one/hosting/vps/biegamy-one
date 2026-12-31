@@ -211,11 +211,11 @@ zestaw() {
   [ ! -f "$R$E/$S/zegarek.json" ] || powiedz "klucz zegarków: $(pole "$R$E/$S/zegarek.json" klucz)"
 }
 zegarek() {
-  local klient sekret webhook p=$R$E/$S/zegarek.json klucz
+  local klient dawny sekret webhook p=$R$E/$S/zegarek.json klucz
   if [ -f "$p" ]; then klucz=$(pole "$p" klucz); else klucz=$(openssl rand -hex 32); fi
-  klient=$(pytaj 'Numer aplikacji intervals.icu (client_id):'); sekret=$(tajne 'Sekret aplikacji:'); webhook=$(tajne 'Sekret powiadomień (webhook):')
-  [[ $klient$sekret$webhook =~ ^[A-Za-z0-9._~-]+$ ]] || blad 'nieoczekiwane znaki'
-  (umask 077; printf '{\n "klient": "%s",\n "sekret": "%s",\n "sekretWebhooka": "%s",\n "powrot": "https://%s/zegarek",\n "klucz": "%s"\n}\n' "$klient" "$sekret" "$webhook" "$(pole "$R$E/$S/konfiguracja.json" domena)" "$klucz" > "$p")
+  klient=$(pytaj 'Numer aplikacji intervals.icu (client_id):'); dawny=$(pytaj 'Numer dawnej aplikacji BiegaMy.run w intervals.icu (Enter, jeśli ta sama):'); sekret=$(tajne 'Sekret aplikacji:'); webhook=$(tajne 'Sekret powiadomień (webhook):')
+  [[ $klient$dawny$sekret$webhook =~ ^[A-Za-z0-9._~-]+$ ]] || blad 'nieoczekiwane znaki'
+  (umask 077; printf '{\n "klient": "%s",\n "klientDawny": "%s",\n "sekret": "%s",\n "sekretWebhooka": "%s",\n "powrot": "https://%s/zegarek",\n "klucz": "%s"\n}\n' "$klient" "${dawny:-$klient}" "$sekret" "$webhook" "$(pole "$R$E/$S/konfiguracja.json" domena)" "$klucz" > "$p")
   chmod 640 "$p"; wlasciciel "root:$U" "$p"
   sed -i 's/^ "zegarek": false$/ "zegarek": true/' "$R$E/$S/konfiguracja.json"
   systemctl restart "biegamy-one@$S"

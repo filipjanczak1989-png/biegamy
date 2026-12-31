@@ -96,3 +96,11 @@ test('spóźnione wykonanie: bieg dosłany po kilku dniach zalicza swój dzień,
   await ok('wykonanieTreningu',{id:j.id,wersja:j.wersja,nr:1,stan:'wykonany',dostawca:p[1].kandydaci[0].dostawca,wpis:p[1].kandydaci[0].id},await x.wejdz('ania'))
   assert.deepEqual((await plan()).map(v=>[v.stan,v.podobny]),[['wykonany',undefined],['wykonany',undefined]])
 })
+
+test('miejsce trenera obejmuje pulpit z wybraną osobą i kalendarz zespołu, a rozmowy z Wiesławem nie zapamiętuje',()=>{
+  const p=zZapisu(JSON.stringify(doZapisu({typ:'Planowanie',cel:'ania',zespol:{strona:2,uklad:'AAAAbbbbCCCC1234'}},'x',1000)),'x',2000)
+  assert.deepEqual([p.typ,p.cel,p.zespol.strona,p.zespol.uklad],['Planowanie','ania',2,'AAAAbbbbCCCC1234'])
+  const k=zZapisu(JSON.stringify(doZapisu({typ:'Zespół',zespol:{strona:0,kalendarz:{od:'2026-12-21',dni:14,grupa:'Poranna',strona:1,uklad:'<b>',osoba:'ania',lewo:120.6}}},'x',1000)),'x',2000).zespol.kalendarz
+  assert.deepEqual([k.od,k.dni,k.grupa,k.strona,k.uklad,k.osoba,k.lewo],['2026-12-21',14,'Poranna',1,null,'ania',121])
+  assert.equal(doZapisu({typ:'Wiesław',cel:'ania'},'x',1),null)
+})

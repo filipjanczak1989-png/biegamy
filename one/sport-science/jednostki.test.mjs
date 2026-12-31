@@ -239,7 +239,34 @@ test('kontrakt wymienia jednostki, powody pytań i zaokrąglenia',()=>{
   const k=kontraktJednostek()
   assert.equal(k.kontrakt,'biegamy-jednostki-odcinka-v1')
   assert.deepEqual(k.port.funkcje,['czasOdcinka','tempoOdcinka','dystans','tempoNaKm'])
-  assert.deepEqual(k.dopytaj,['tempo','jednostka tempa','jednostka prędkości','jednostka dystansu','zakres tempa','zakres dystansu','brak tempa','czas','zapis czasu','brak dystansu'])
+  assert.deepEqual(k.dopytaj,['tempo','jednostka tempa','jednostka prędkości','jednostka dystansu','zakres tempa','zakres dystansu','brak tempa','czas','zapis czasu','sekundy bez jednostki','brak dystansu'])
   assert.deepEqual(Object.keys(k.funkcje),['odcinek','przeliczenie','tempoTreningu','odcinekObcy'])
   assert.deepEqual(k.stale,{MILA:1609.344,OKRAZENIE:400,POLMARATON:21097.5,MARATON:42195})
+})
+test('1.4.6: sekundy nie giną, liczebniki słowami stają się cyframi, dwa odcinki dają dwa wyniki',()=>{
+  const z=t=>przeliczenie(t)?.zdanie??null
+  // 3630 s ÷ 10 km = 363 s/km = 6:03/km (ESC-01). 12 s ÷ 0,1 km = 120 s/km. 3600 s ÷ 10 km = 6:00/km. 5400 s ÷ 10 km = 9:00/km.
+  assert.equal(z('10 km w 1 godzinę i 30 sekund to jakie tempo?'),'1:00:30 na 10 km to 6:03/km, czyli 9,9 km/h.')
+  assert.equal(z('100 m w 12 sekund to jakie tempo?'),'0:12 na 100 m to 2:00/km, czyli 30 km/h.')
+  assert.equal(z('10 km w godzinę to jakie tempo?'),'1:00:00 na 10 km to 6:00/km, czyli 10 km/h.')
+  assert.equal(z('10 km w półtorej godziny to jakie tempo?'),'1:30:00 na 10 km to 9:00/km, czyli 6,7 km/h.')
+  assert.equal(z('10 kilometrów w czterdzieści sześć minut i czterdzieści sekund to jakie tempo?'),'46:40 na 10 km to 4:40/km, czyli 12,9 km/h.')
+  assert.equal(z('maraton w trzy godziny dwadzieścia dziewięć minut pięćdziesiąt dziewięć sekund, jakie tempo?'),'3:29:59 na maraton (42,195 km) to 4:59/km, czyli 12,1 km/h.')
+  // „46 minut 40”: nikt nie powiedział, że 40 to sekundy (ESC-02). Pytanie zamiast 4:36/km.
+  const p=przeliczenie('10 km w 46 minut 40 to jakie tempo?')
+  assert.deepEqual([p.stan,p.co,/4:36|4:40/.test(p.zdanie)],['dopytaj','sekundy bez jednostki',false])
+  assert.equal(przeliczenie('10 km w 46 minut 40 sekund to jakie tempo?').tempoS,280)
+  // Sprint do 400 m: 11 s na 100 m to 110 s na kilometr. Na dłuższym odcinku takie tempo to pomyłka.
+  assert.equal(przeliczenie('100 m w 11 sekund to jakie tempo?',{samodzielnie:true}).tempoS,110)
+  assert.equal(przeliczenie('10 km w 15 minut to jakie tempo?',{samodzielnie:true}).co,'zakres tempa')
+  // Dwa odcinki (LICZ-02): 0,4 × 270 = 108 s i 0,8 × 300 = 240 s, razem 348 s.
+  const d=przeliczenie('400 m po 4:30 i 800 m po 5:00')
+  assert.deepEqual([d.rodzaj,d.odcinki.map(o=>o.sekundy),d.sekundy,d.zdanie],['dwa odcinki',[108,240],348,'400 m w tempie 4:30/km to 1:48; 800 m w tempie 5:00/km to 4:00. Razem 5:48 biegu, bez przerwy między odcinkami.'])
+  assert.equal(przeliczenie('ile zajmie 400 m po 4:30/km i 1 mila po 8:00/mi?').odcinki[1].sekundy,480)
+  // Zdania, w których „i” nie łączy dwóch odcinków, zostają po staremu.
+  for(const t of ['Opowiedz mi coś o maratonie w Bostonie i o tym jednym biegu','5 km przy 8:00 na godzinę','12 km na godzinę to jakie tempo?','rozgrzewka i 5 km po 5:00'])assert.notEqual(przeliczenie(t)?.rodzaj,'dwa odcinki',t)
+  assert.equal(odcinek('dwa kilometry po pięć trzydzieści, ile to?').zdanie,'2 km w tempie 5:30/km to 11:00.')
+  // Dystans z czasu i tempa: 210 s ÷ 240 s/km = 0,875 km. 2700 s ÷ 330 s/km = 8,1818 km.
+  assert.equal(z('ile metrów przebiegnę w 3 minuty 30 sekund po 4:00/km?'),'3:30 w tempie 4:00/km to 875 m.')
+  assert.equal(przeliczenie('jaki dystans zrobię w 45 minut po 5:30/km?').metry.toFixed(1),'8181.8')
 })

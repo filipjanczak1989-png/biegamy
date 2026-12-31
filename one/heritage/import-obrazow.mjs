@@ -44,7 +44,7 @@ export async function przeniesObrazy({db,org,konta,wpisy,odczytaj,teraz}){
         wynik[w?'zdjecia':'awatary']++
       }
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   for(const w of wpisy){
     const s=w.zdjecie_sciezka

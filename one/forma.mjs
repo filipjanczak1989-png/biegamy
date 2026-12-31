@@ -28,6 +28,17 @@ export function punkty(w){
 }
 const doSerii=w=>({training_type:rodzajWagi(w.rodzaj),duration:String(sekundyTreningu(w)/60),logged_at:w.dzien})
 
+// Próg monotonii na liczbach dokładnych. Wspólna tabela zaokrągla wynik do 0,1, więc tydzień z monotonią 2,03 nie dawał sygnału (Cloud II, SB2-01).
+// Punkty są całkowite: średnia ponad p odchyleń to S² × (1 + p²) > 7 × p² × suma kwadratów. Bez dzielenia i bez pierwiastka. Sam próg się nie zmienia.
+export function maloZroznicowany(punktyDni,prog=PROGI.monotonia){
+  const w=punktyDni.slice(-7),S=suma(w)
+  return w.length===7&&S*S*(1+prog*prog)>7*prog*prog*suma(w,x=>x*x)
+}
+// Zapis, który nie przeczy sygnałowi: jedno miejsce, a tuż przy progu tyle, żeby było widać, że wartość jest wyższa.
+function dokladnaMonotonia(punktyDni){
+  const w=punktyDni.slice(-7),sr=suma(w)/7,sd=Math.sqrt(suma(w,x=>(x-sr)**2)/7),m=sd>0?Math.min(sr/sd,4):4
+  return [1,2,3,4].map(n=>Math.round(m*10**n)/10**n).find(z=>z>PROGI.monotonia)??m
+}
 // Wartości liczymy od początku ostatniego ciągłego okresu treningów, żeby ta sama data miała zawsze tę samą formę.
 export function forma(wpisy,jednostki,doDnia){
   const l=wpisy.filter(w=>w.dzien<=doDnia).sort((a,b)=>a.dzien<b.dzien?-1:1),od=dodaj(doDnia,1-HISTORIA)
@@ -48,7 +59,7 @@ export function forma(wpisy,jednostki,doDnia){
   const dzien=n=>{const v=x.seria.at(-1-n);return v&&v.dzien>=dodaj(blokSerii,HISTORIA-1)?{dzien:v.dzien,ctl:v.ctl,atl:v.atl,tsb:v.tsb}:null}
   return wynik({stan:'policzona',od:blokSerii,dzis:dzien(0),dawniej:[7,28].map(dzien).filter(Boolean),opis:x.forma,
     seria:x.seria.slice(-HISTORIA).filter(v=>v.dzien>=dodaj(blokSerii,HISTORIA-1)).map(({dzien,ctl,atl,tsb})=>({dzien,ctl,atl,tsb})),
-    ...monotoniaIStrain(x.seria.map(v=>v.trimp))})
+    ...monotoniaIStrain(x.seria.map(v=>v.trimp)),...(maloZroznicowany(x.seria.map(v=>v.trimp))?{jednostajny:dokladnaMonotonia(x.seria.map(v=>v.trimp))}:{})})
 }
 export function obciazenie(wpisy,od,koniec){
   const l=wpisy.filter(w=>w.dzien>=od&&w.dzien<=koniec),p=l.map(punkty)
@@ -106,7 +117,7 @@ export function sygnaly({wpisy,oceny=null,forma:f,dzis}){
   if(ciezkie.length>=PROGI.odczucia)l.push({rodzaj:'kilka ciężkich treningów',ile:ciezkie.length,ocen:oceny.filter(o=>o.feel&&o.dzien>=tydzien&&o.dzien<=dzis).length})
   if(f?.stan==='policzona'){
     if(f.dzis.tsb<TSB_PROGI.przeciazenie)l.push({rodzaj:'zmęczenie wyraźnie nad formą',tsb:f.dzis.tsb,prog:TSB_PROGI.przeciazenie})
-    if(f.monotonia_7d>PROGI.monotonia)l.push({rodzaj:'mało zróżnicowany tydzień',monotonia:f.monotonia_7d})
+    if(f.jednostajny)l.push({rodzaj:'mało zróżnicowany tydzień',monotonia:f.jednostajny})
   }
   return l
 }

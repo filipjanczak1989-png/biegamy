@@ -553,3 +553,8 @@ main .cz-kto>.w-postac{width:clamp(86px,8vw,126px);height:auto;aspect-ratio:1;ov
 .cz-dymek .wi-skad>summary{cursor:pointer;color:var(--cichy);font-size:.88rem;min-height:32px;display:flex;align-items:center}
 .cz-dymek .wi-skad>summary::before{content:'›';margin-right:6px;transition:transform .15s}
 .cz-dymek .wi-skad[open]>summary::before{transform:rotate(90deg)}
+.szkic-pol{max-width:44rem;margin:12px auto;padding:16px 18px;border:1px solid var(--kreska,#cbd2cf);border-left:4px solid var(--ds-pop,#e85d04);border-radius:10px;background:var(--papier2,#fff);line-height:1.5}
+.szkic-pol[hidden]{display:none}
+.szkic-pol p{margin:6px 0 12px}
+.szkic-pol p:empty{display:none}
+.szkic-pol button{min-height:48px;margin:0 10px 8px 0}

@@ -62,7 +62,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
           CREATE TABLE IF NOT EXISTS g_zdrowie(konto TEXT NOT NULL,kategoria TEXT NOT NULL,stan TEXT NOT NULL,wersja TEXT,czas INTEGER NOT NULL,PRIMARY KEY(konto,kategoria)) STRICT;
           CREATE TABLE IF NOT EXISTS g_zdrowie_cofniecia(konto TEXT NOT NULL,kategoria TEXT NOT NULL,nr INTEGER NOT NULL,czas INTEGER NOT NULL,mapa INTEGER,wyczyszczone INTEGER,PRIMARY KEY(konto,kategoria,nr)) STRICT;
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
-      }catch(e){db.exec('ROLLBACK');throw e}
+      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     }
     // O role jednego konta pyta każde żądanie. Bez indeksu baza czytałaby za każdym razem członkostwa wszystkich ludzi na serwerze.
     db.exec('CREATE INDEX IF NOT EXISTS g_czlonkostwa_konta ON g_czlonkostwa(konto)')
@@ -188,7 +188,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       punkt('przed-commit')
       db.exec('COMMIT')
       return w
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     finally{wTransakcji=false}
   }
   const autorId=a=>a===SYSTEM?'system':a
@@ -719,6 +719,9 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         regula(autor===SYSTEM||operator(autor)||maRole(org,autor,ZARZADCY),403)
         regula(aktywne(org,zawodnik,'zawodnik')&&aktywne(org,trener,'trener'),409,'Wymagane role zawodnika i trenera w tej organizacji')
         regula(s.relacja.get(org,zawodnik,trener)?.stan!=='aktywna',409,'Relacja istnieje')
+        // One prowadzi zawodnika z jednym trenerem. Druga relacja zapisywała się mimo odmowy, a potem blokowała wejścia i start serwera (IV-SHARED, Astra I).
+        // Odmowa musi zapaść tutaj, przed zapisem. Wystarczyły dwie otwarte karty Centrum, w których ktoś dwa razy połączył tę samą osobę.
+        regula(!s.relacjeZawodnika.all(org,zawodnik).length,409,'Ten zawodnik ma już trenera. Użyj „Zmień trenera”.')
         emituj('relacja.utworzona',org,zawodnik,{trener})
       })
     },
@@ -819,6 +822,12 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     trenerzy(autor,{org,zawodnik}){
       wymagaj(autor===SYSTEM||czynne(autor)&&(autor===zawodnik||operator(autor)||maRole(org,autor,ZARZADCY)),403)
       return s.relacjeZawodnika.all(org,zawodnik).map(r=>r.trener)
+    },
+    // Numer okresu współpracy: rośnie przy każdym końcu i każdym nowym początku. Ten sam trener po przerwie ma więc inny okres (RC XXXV).
+    okresWspolpracy(autor,{org,zawodnik,trener}){
+      wymagaj(autor===SYSTEM,403)
+      const r=s.relacja.get(org,zawodnik,trener)
+      return r?.stan==='aktywna'?r.wersja:0
     },
     podopieczni(trener,org,zakres){
       wymagaj(ZAKRESY.includes(zakres))

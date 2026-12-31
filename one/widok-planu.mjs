@@ -95,6 +95,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
   let wybor=odDnia
   if(!prosto)el(root,'p',cel?'Plan i jego wykonanie. Własne treningi zawodnika widzisz od chwili, gdy dał Ci zgodę na plan. Brak danych nie oznacza opuszczonego treningu.':
     'Twój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Trener nie jest do tego potrzebny.')
+  const uwagi=el(root,'div')
+  uwagi.dataset.uwagi=''
   const belka=el(root,'div','','wiersz'),blad=el(root,'p'),spis=el(root,'div'),raport=el(root,'section','','zapis')
   blad.setAttribute('role','status')
   let od=odDnia,odswiezRaport
@@ -220,7 +222,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     b.dataset.stan=j.stan
     const autor=j.autor==='trener'?(cel?'Twój plan':'Trener'):cel?'Własny trening zawodnika':'Własny trening'
     el(b,'b',opis(j)).style.overflowWrap='anywhere'
-    el(b,'p',[autor,czesciowo(j)?'Zrobiony częściowo':STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie?.zlozony&&'razem z '+j.wykonanie.zlozony+' wpisów',j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
+    el(b,'p',[autor,j.wstrzymany?'Wstrzymany, na razie go nie zaczynaj':czesciowo(j)?'Zrobiony częściowo':STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie?.zlozony&&'razem z '+j.wykonanie.zlozony+' wpisów',j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
     if(j.podobny)el(b,'p',cel?'Zawodnik oznaczył ten trening jako pominięty, ale w dzienniku jest z tego dnia podobny trening. Zapytaj, zanim go rozliczysz.':'W dzienniku masz z tego dnia podobny trening. Jeśli to ten, wskaż go poniżej.','uwaga')
     if(!cel&&j.autor==='zawodnik'&&t.trener)el(b,'p',j.dlaTrenera?'Trener widzi ten trening w planie.':'Trener nie widzi tego treningu. Zobaczy go, jeśli zapiszesz go ponownie przy zgodzie na plan.','sub')
     if(j.przesunieto)el(b,'p',(cel?'Zawodnik przesunął z dnia ':'Przesunięto z dnia ')+dzienPl(j.przesunieto)+'.','sub')
@@ -228,7 +230,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
       const s=el(b,'details')
       el(s,'summary','Struktura treningu')
       podgladBudowy(s,j.budowa,{el})
-      przycisk(s,'Pobierz trening na zegarek (FIT)',async()=>{
+      if(!j.wstrzymany)przycisk(s,'Pobierz trening na zegarek (FIT)',async()=>{
         const [{fitTreningu},{pobierz}]=await Promise.all([import('./wymiana.mjs'),import('./eksport.mjs')])
         try{const f=fitTreningu(j.budowa,{nazwa:opis(j).slice(0,38),sport:POZABIEGOWE.includes(j.typ)?j.typ:'bieg'});pobierz('trening-'+j.data+'.fit',f.bajty,'application/octet-stream');return 'Pobrano plik · kroków '+f.krokow+(f.wNotatkach.length?'. Jako notatka przy kroku: '+f.wNotatkach.join(', '):'')+'. Plik trzeba samemu wgrać do zegarka.'}catch(e){if(e.kod!==400)throw e;return e.message}
       })
@@ -250,6 +252,19 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     formularzWlasny(b,t,j)
     przycisk(b,'Usuń z planu',()=>prosto&&!confirm('Usunąć trening „'+j.typ+'” z dnia '+dzienPl(j.data)+'? Możesz go przywrócić pod tygodniem.')?undefined:zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'odwołano'},'Usunięto własny trening z planu. Możesz go przywrócić pod tygodniem.'))
   }
+  // Co trzeba wiedzieć, zanim spojrzy się na dni: wstrzymanie, ból, treningi sprzed przerwy ze współpracą i dzień, w którym dwa plany się różnią.
+  function uwagiPlanu(p,t,cel){
+    const uwaga=(id,...zdania)=>{const u=el(p,'div','','uwaga');u.dataset.uwaga=id;for(const z of zdania)el(u,'p',z);return u}
+    if(t.wstrzymane)uwaga('wstrzymane','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w rozmowie z Wiesławem. Trener widzi plan tak jak zwykle i nie dostaje od nas informacji o wstrzymaniu.')
+    if(cel&&t.bolTrwa)uwaga('bol',t.bolTrwa===1?'Zawodnik pokazał Ci zgłoszenie bólu, które trwa. Przeczytaj je, zanim zatwierdzisz trening.':'Zawodnik pokazał Ci zgłoszenia bólu, które trwają ('+t.bolTrwa+'). Przeczytaj je, zanim zatwierdzisz trening.')
+    else if(t.bolTrwa?.length)uwaga('bol','Masz zgłoszony ból, który trwa: '+t.bolTrwa.map(b=>b.miejsce.toLowerCase()+' ('+b.nasilenie.toLowerCase()+')').join(', ')+'. Plan mógł powstać wcześniej i tego nie uwzględniać.')
+    if(t.sprzedPrzerwy){
+      const u=uwaga('przerwa','Trener wrócił po przerwie. Treningi, które zapisał wcześniej, nie wracają same. Zobaczysz je w planie dopiero wtedy, gdy trener je potwierdzi.')
+      for(const j of t.sprzedPrzerwy)el(u,'p',dzienPl(j.data)+' · '+opis(j),'sub')
+    }
+    // Zawodnik ma to samo na liście konfliktów z kalendarza (kolizjeTygodnia).
+    if(cel)for(const s of t.sprzeczne??[])uwaga('sprzeczne',dzienPl(s.data)+' · '+(s.rodzaj==='wolne'?'Dzień wolny i trening stoją w dwóch planach: Twoim i zawodnika. Ustalcie, co obowiązuje.':'Ten sam trening jest w Twoim planie i w planie zawodnika. Sprawdźcie, czy to nie jeden trening zapisany dwa razy.'))
+  }
   async function pokaz(){
     const [t,kalendarz]=await Promise.all([api('tydzienPlanu',{...zakres,...(od?{od}:{})}),cel?null:api('mojKalendarz',od?{od}:{})])
     if(!spis.isConnected)return
@@ -264,7 +279,9 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
     const nastepny=t.jednostki.filter(j=>!j.wykonanie&&j.data>=t.dzis&&j.stan==='zaplanowany').sort((a,b)=>a.data.localeCompare(b.data))[0]
-    if(nastepny)przycisk(belka,'Najbliższy w tym tygodniu · '+dzienPl(nastepny.data),()=>{
+    uwagi.replaceChildren()
+    uwagiPlanu(uwagi,t,cel)
+    if(nastepny&&!t.wstrzymane)przycisk(belka,'Najbliższy w tym tygodniu · '+dzienPl(nastepny.data),()=>{
       const karta=[...spis.querySelectorAll('[data-jednostka]')].find(x=>x.dataset.jednostka===String(nastepny.id))
       if(karta){karta.tabIndex=-1;karta.focus();karta.scrollIntoView({block:'center'})}
     })
@@ -455,7 +472,7 @@ export function planRaportu(r,p,{el}){
   if(!p.jednostek)return el(r,'p','Bez planu w tym okresie.')
   const pas=el(r,'div','','rc-miary')
   const miara=(n,v,t)=>{const a=el(pas,'div');el(a,'span',n);el(a,'strong',v);el(a,'span',t)}
-  miara('Wykonane jednostki',p.wykonane+' z '+p.jednostek,'Nie wykonano · '+p.niewykonane+' · bez danych · '+p.brakDanych+' · przed nami · '+p.przedNami)
+  miara('Wykonane jednostki',p.wykonane+' z '+p.jednostek,(p.czesciowe?'W tym częściowo · '+p.czesciowe+' · ':'')+'Nie wykonano · '+p.niewykonane+' · bez danych · '+p.brakDanych+' · przed nami · '+p.przedNami)
   for(const [n,m,f] of [['Dystans',p.dystans,km],['Czas',p.czas,czas]]){
     if(m.jednostek&&m.plan>0)miara(n+' w wykonanych jednostkach',procentMiary(m),f(m.wykonano)+' z '+f(m.plan)+' · porównano '+m.jednostek)
   }

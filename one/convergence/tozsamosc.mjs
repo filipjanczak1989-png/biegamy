@@ -46,6 +46,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   let zPrzykladow=new Set()
   // Studio OS podaje strukturę obiektu. Podłącza go serwer przed pierwszym odczytem danych.
   let obiekt=()=>null
+  // Kto kogo prowadzi i w którym okresie. Dostaje to plan (terminy.mjs), żeby po powrocie trenera jego dawne treningi nie wróciły same (RC XXXV).
+  let poRelacji=()=>{},relacje=[]
   // Jedna nazwa osoby. Kto w społeczności występuje pod nazwą konta, po jej zmianie ma tę samą także tam. Pseudonimu wybranego osobno nie ruszamy.
   let poNazwie=()=>null
   // Zachowanie wkładu osoby przed skasowaniem jej danych. Gdy serwer zapowie, że to zrobi, czyszczenie czeka na jego gotowość. Bez tego usunięcie
@@ -59,6 +61,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     if(!tylko){pamiec.clear();odczytana=g.glowa()}
     const o=daneOne(g,wzorzec,{tylko,konta,pamiec,numer,przyklady:org=>zPrzykladow.has(org),obiekt:org=>obiekt(org),...(pakiety?{pakiet:pakiety.pakiet}:{})})
     for(const x of o.organizacje)pakietyOne.set(x.id,pakiety?.pakiet(x.id))
+    relacje=o.organizacje.flatMap(x=>x.osoby.filter(a=>a.trener).map(a=>({org:x.id,konto:a.id,trener:a.trener,okres:a.wspolpraca})))
+    // Numer okresu jest potrzebny tylko planowi. Platforma go nie zna i nie może go nikomu pokazać.
+    for(const x of o.organizacje)for(const a of x.osoby)delete a.wspolpraca
     return {...o,probki:beta===null}
   }
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
@@ -73,6 +78,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       const z=glowa<0?null:zmianyOd(g,glowa,{pamiec,organizacjeKonta:surowa.organizacjeKonta})
       for(const [org,pakiet] of z?pakietyOne:[])if(pakiety?.pakiet(org)!==pakiet)z.orgi.add(org)
       surowa.przyjmij(z?dane(undefined,z.orgi,z.konta):dane())
+      poRelacji(relacje)
       glowa=n
       zalegle=!!osobowe?.zalegle()
     }
@@ -102,6 +108,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   function oslona(p){
     surowa=p
     glowa=odczytana
+    poRelacji(relacje)
     zapomnij=konto=>{
       for(const [id,u] of [...uchwyty])if(u.konto===konto)zamknij(id)
       p.zapomnij(konto)
@@ -502,7 +509,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},wstrzymajCzyszczenie(){czekaNaSerwer=true},podlaczOdejscie(f){odejscie=f;czekaNaSerwer=false;if(surowa)dokoncz()},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczRelacje:f=>{poRelacji=f},podlaczNazwe:f=>{poNazwie=f},wstrzymajCzyszczenie(){czekaNaSerwer=true},podlaczOdejscie(f){odejscie=f;czekaNaSerwer=false;if(surowa)dokoncz()},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

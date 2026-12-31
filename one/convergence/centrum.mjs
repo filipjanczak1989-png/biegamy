@@ -304,6 +304,8 @@ async function polaczZegarek(pytanie,udane='Połączono zegarek. Pobieramy treni
 function planNaZegarek(s,plan){
   el(s,'h3','Plan na zegarek')
   if(plan.blad)el(s,'p',plan.blad)
+  if(plan.sprawdzamy)el(s,'p','Sprawdzamy jeszcze, czy w Twoim kalendarzu intervals.icu nie zostały dawne treningi z BiegaMy.run. Do tego czasu niczego z nich nie usuwamy.','sub')
+  if(plan.niepewne)el(s,'p','W Twoim kalendarzu intervals.icu '+(plan.niepewne===1?'jest trening, który wygląda':'są treningi, które wyglądają')+' na dawne z BiegaMy.run ('+plan.niepewne+'), ale nie mamy pewności, że są nasze. Nie ruszamy ich. Jeśli któryś się powtarza, usuń go tam samodzielnie.')
   if(!plan.wlaczony){
     el(s,'p','Biegi z planu mogą same trafiać na zegarek. Zanim się zgodzisz:')
     const lista=el(s,'ul')
@@ -312,7 +314,41 @@ function planNaZegarek(s,plan){
     przycisk(s,'Zgadzam się, wysyłaj plan na zegarek',async()=>plan.prawo?(await one('zegarek',q),gotowe):polaczZegarek(q,gotowe,'Plan nie trafia na zegarek. Połączenie zegarka zostało bez zmian.'))
     return
   }
-  el(s,'p',plan.ile?'Wysłane biegi: '+plan.ile+', ostatni '+plan.do+'. Zegarek pobierze je przy synchronizacji.':'W planie na najbliższe 14 dni nie ma biegów do wysłania.')
+  // Wysyłka stoi. Bez powodu, bo ten ekran może widzieć ktoś obok. Decyzje są dwie: zdjąć to, co wyszło, i wznowić po przejrzeniu planu.
+  if(plan.wstrzymany){
+    const w=plan.wstrzymany
+    el(s,'p',w.trwa?'Wysyłanie planu jest wstrzymane. Nic nowego nie trafi do intervals.icu ani na zegarek. Dalszy krok jest w rozmowie z Wiesławem.':'Wysyłanie planu nadal stoi. Zanim je wznowisz, przejrzyj plan. Jeśli coś się zmieniło, najpierw uzgodnij go z trenerem.')
+    if(w.wyslane.length){
+      el(s,'p',(w.zdejmowanie?'Nadal może być w kalendarzu · ':'Wyszło wcześniej i może już być na zegarku · ')+w.wyslane.length)
+      const lista=el(s,'ul')
+      for(const x of w.wyslane)el(lista,'li',x.dzien+' · '+x.stan)
+      el(s,'p','Nie wiemy, co pokazuje sam zegarek. Sprawdź go i nie zaczynaj treningu z tej listy.','sub')
+      if(!w.zdejmowanie)przycisk(s,'Zdejmij te treningi z intervals.icu',async()=>{
+        const r=await one('zegarek',{typ:'planZdejmij'})
+        return r.uwaga??'Zdjęto z kalendarza intervals.icu. Zegarek usunie je przy swojej synchronizacji, więc sprawdź go.'
+      })
+    }
+    if(!w.trwa){
+      const lista=el(s,'ul')
+      for(const b of w.biegi)el(lista,'li',b.dzien+' · '+b.nazwa)
+      if(!w.biegi.length)el(s,'p','Na najbliższe 14 dni nie ma w planie biegów.','sub')
+      pewny(s,'Wznów wysyłanie tego planu','Do intervals.icu pójdzie dokładnie ta lista, a potem dalsze zmiany planu.','Tak, wysyłaj',async()=>{await one('zegarek',{typ:'planWznow',odcisk:w.odcisk});return 'Wznowiono. Stan każdego treningu zobaczysz tutaj.'})
+    }
+    przycisk(s,'Przestań wysyłać plan',async()=>{const r=await one('zegarek',{typ:'planWylacz'});return 'Wyłączono. '+(r.uwaga??'Przyszłe treningi zniknęły z kalendarza intervals.icu.')},'drugi')
+    return
+  }
+  // Trzy różne rzeczy: przyjęte przez intervals.icu, widoczne w kalendarzu i takie, przy których One i kalendarz się różnią. Żadna nie mówi, że zegarek już je ma.
+  if(plan.ile)el(s,'p','Potwierdzone w kalendarzu intervals.icu · '+plan.ile+', ostatni '+plan.do+'. Zegarek pobierze je przy swojej synchronizacji.')
+  if(plan.wyslano)el(s,'p','Wysłane, czekają na potwierdzenie · '+plan.wyslano+'. Sprawdzamy to co kilka minut.','sub')
+  if(plan.doSprawdzenia.length){
+    el(s,'p','Wymaga sprawdzenia · '+plan.doSprawdzenia.length)
+    const lista=el(s,'ul')
+    for(const w of plan.doSprawdzenia)el(lista,'li',w.dzien+' · '+w.opis)
+    el(s,'p','Jeśli to Twoja zmiana w intervals.icu, nic nie rób. Niczego tam sami nie poprawiamy.','sub')
+    pewny(s,'Wyślij te treningi jeszcze raz','Zastąpimy je wersją z planu w One. Twoje zmiany w tych wpisach znikną.','Tak, wyślij jeszcze raz',
+      async()=>{await one('zegarek',{typ:'planPonow'});return 'Wysłano jeszcze raz. Stan każdego treningu zobaczysz tutaj.'})
+  }
+  if(!plan.ile&&!plan.wyslano&&!plan.doSprawdzenia.length)el(s,'p','W planie na najbliższe 14 dni nie ma biegów do wysłania.')
   if(plan.ostatnio)el(s,'p','Ostatnia zmiana '+kiedy(plan.ostatnio)+'.','cichy')
   przycisk(s,'Przestań wysyłać plan',async()=>{
     const w=await one('zegarek',{typ:'planWylacz'})
@@ -826,7 +862,11 @@ const sekcje={
     if(wolni.length&&trenerzy.length){
       el(s,'h3','Nowa relacja')
       const z=wybor(s,'Zawodnik',wolni.map(o=>[o.konto,o.nazwa])),t=wybor(s,'Trener',trenerzy.map(o=>[o.konto,o.nazwa]))
-      przycisk(s,'Połącz',async()=>{await gen({typ:'polacz',zawodnik:z.value,trener:t.value,klucz:klucz()});return 'Połączono. Trener zobaczy dane dopiero po zgodzie zawodnika.'})
+      przycisk(s,'Połącz',async()=>{
+        try{await gen({typ:'polacz',zawodnik:z.value,trener:t.value,klucz:klucz()})}
+        catch(e){throw e.kod===409?Object.assign(Error('Nie połączono. Ta osoba ma już trenera albo ktoś z tej pary nie jest już w organizacji. Odśwież stronę i użyj „Zmień trenera”.'),{kod:409}):e}
+        return 'Połączono. Trener zobaczy dane dopiero po zgodzie zawodnika.'
+      })
     }
   },
   async Zgody(s){
@@ -903,7 +943,7 @@ const sekcje={
     for(const w of z.uwagi){
       const r=el(s,'div','','wiersz'),ukryj=['zniknęła u źródła','inny rodzaj'].includes(w.uwaga)
       el(r,'span',opis(w)+'. '+{'zniknęła u źródła':'Tego treningu nie ma już w intervals.icu. W dzienniku nadal jest.','inny rodzaj':'W intervals.icu to już nie jest bieg. W dzienniku nadal jest.',
-        'inny start':'W intervals.icu zmieniła się godzina startu. Dziennik zachowuje pierwszą.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
+        'inny start':'W intervals.icu zmieniła się godzina startu albo strefa czasowa. Dziennik zachowuje pierwszą, a dystans i czas są nowe, jeśli się zmieniły.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
       if(ukryj)przycisk(r,'Ukryj w dzienniku',async()=>{await one('koryguj',{wersja:z.dziennik,id:w.id,dostawca:'intervals',operacja:'wycofaj'});await one('zegarek',{typ:'synchronizuj'}).catch(()=>{});return 'Ukryto wpis.'},'grozny')
     }
     if(z.ostatnie.length){

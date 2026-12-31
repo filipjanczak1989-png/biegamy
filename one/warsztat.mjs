@@ -39,7 +39,7 @@ export function warsztat(db,{terminy,plan}){
   const oznaczCofniete=db.prepare('UPDATE wdrozenia_planu SET cofnieto=1 WHERE org=? AND trener=? AND nr=? AND konto=?')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function trener(p,s){
     const k=p.kontekst(s)

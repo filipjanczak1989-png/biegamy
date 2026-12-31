@@ -297,7 +297,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       }
       p.sprawdz?.()
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     return czytaj({...p,sprawdz:undefined},null,false)
   }
   // Wyłącznie dla zaufanego serwera moderacji. Bez odtwarzania usuniętej treści.
@@ -326,7 +326,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
       sprawdz(autoryzuj(org)===kto,403)
       zapisz()
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   return {czytaj,zmien,moderuj,wpis:(p,id)=>zakres(p).wpis(id)}
 }

@@ -1,7 +1,7 @@
-import {kalendarzBiegow,RODZAJE_BIEGU} from './terminy.mjs'
+import {kalendarzBiegow,RODZAJE_BIEGU,sprzeczneDni} from './terminy.mjs'
 import {powiazania} from './plan-importu.mjs'
 import {wykonanie,para,moze} from './wykonanie.mjs'
-import {GRUPY,grupaPlanu} from './rodzaje.mjs'
+import {GRUPY,grupaPlanu,czesciowo} from './rodzaje.mjs'
 import {dzis} from './dzien-polski.mjs'
 
 // Tydzień z planem trenera i własnym planem zawodnika obok wykonania, decyzje zawodnika o wykonaniu oraz raport wszystkich aktywności.
@@ -18,7 +18,7 @@ export const poniedzialek=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%
 const suma=(l,f)=>l.reduce((n,x)=>n+(f(x)??0),0)
 export const skrot=w=>({dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,grupa:w.grupa,rodzaj:w.rodzaj??null,metry:w.metry??null,czas:w.czas})
 
-export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
+export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[],wstrzymany=()=>false,bol=null}){
   db.exec(`CREATE TABLE IF NOT EXISTS wykonania_planu(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,jednostka INTEGER NOT NULL,plan INTEGER NOT NULL,nr INTEGER NOT NULL,
     stan TEXT NOT NULL CHECK(stan IN ('wykonany','niewykonany','cofnij')),dostawca TEXT,wpis TEXT,odbiorca TEXT,zapisano INTEGER NOT NULL,
@@ -82,7 +82,12 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
         ...(z.trener?{kandydaci:undefined}:{decyzja:nr.get(j.id)?.nr??0,reczna:!!nr.get(j.id)&&nr.get(j.id).stan!=='cofnij'&&nr.get(j.id).wersja===j.wersja,
           kandydaci:j.kandydaci?.map(k=>skrot(dziennik.get(k)))})}
     }).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.id-b.id)
-    return {od,do:koniec,dzis:dzis(),trener:!!z.relacja,sam:z.relacja===z.konto,typy:RODZAJE_BIEGU,wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},jednostki,
+    // Wstrzymanie nie zmienia planu ani historii: mówi tylko właścicielowi, że trening jest zapisany, ale na razie nie do wykonania. Trener się o tym nie dowiaduje.
+    const stoi=!z.trener&&wstrzymany(z.konto)
+    if(stoi)for(const j of jednostki)if(j.stan==='zaplanowany'&&j.data>=dzis())j.wstrzymany=true
+    const boli=bol?.(p,s,z.konto)
+    const sprzeczne=sprzeczneDni(jednostki.filter(j=>j.data>=dzis())),przerwa=z.trener?[]:terminy.sprzedPrzerwy(p,s).filter(j=>wTygodniu(j.data)&&j.data>=dzis())
+    return {...(sprzeczne.length?{sprzeczne}:{}),...(przerwa.length?{sprzedPrzerwy:przerwa.map(({data,typ,metry,minuty,odcinki,opis})=>({data,typ,metry,minuty,odcinki,opis}))}:{}),...(stoi?{wstrzymane:true}:{}),...(z.trener?boli?{bolTrwa:boli}:{}:boli?.length?{bolTrwa:boli}:{}),od,do:koniec,dzis:dzis(),trener:!!z.relacja,sam:z.relacja===z.konto,typy:RODZAJE_BIEGU,wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},jednostki,
       pozaPlanem:w.pozaPlanem.filter(x=>wTygodniu(x.dzien)).sort((a,b)=>a.utc-b.utc).map(skrot),
       ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{odwolane:z.wlasne.odwolane.filter(j=>wTygodniu(j.data)),
         dawne:terminy.dawne(p,s).filter(j=>wTygodniu(j.data)).map(({data,typ,metry,minuty,odcinki,opis,wykonano})=>({data,typ,metry,minuty,odcinki,opis,wykonano}))})}
@@ -116,7 +121,7 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
       }
       db.exec('COMMIT')
       return {nowy:!ta}
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const przesunTrening=(p,s,q)=>terminy.przesunTrening(p,s,q,id=>strona(p,s).wynik.jednostki.find(j=>j.id===id)?.wykonanie!==undefined)
 
@@ -137,7 +142,7 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
       const l=wyk.filter(x=>x.cel[plan]&&x.wykonanie?.[jest]!=null)
       return {jednostek:l.length,plan:suma(l,x=>x.cel[plan]),wykonano:suma(l,x=>x.wykonanie[jest])}
     }
-    return {grupy,plan:{jednostek:j.length,wykonane:wyk.length,niewykonane:stan('niewykonany').length,brakDanych:stan('brak danych').length,przedNami:stan('zaplanowany').length,
+    return {grupy,plan:{jednostek:j.length,wykonane:wyk.length,czesciowe:wyk.filter(czesciowo).length,niewykonane:stan('niewykonany').length,brakDanych:stan('brak danych').length,przedNami:stan('zaplanowany').length,
       zaplanowane:{metry:suma(j,x=>x.cel.metry),sekundy:suma(j,x=>x.cel.sekundy)},dystans:wMierze('metry','metry'),czas:wMierze('sekundy','sekundy')}}
   }
   function raportTreningow(p,s,q){

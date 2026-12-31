@@ -65,7 +65,7 @@ export const ODCZYTY=Object.freeze({
     prognozy:(r.prognozy??[]).filter(p=>p.od).map(p=>({dystans:p.dystans,od:p.od,do:p.do,zrodlo:wybierz(p.zrodlo,['dystans','czas','dzien'])})),
     wagi:Object.fromEntries(Object.entries(r.wagi??{}).filter(([,v])=>typeof v==='number'))})},
   'okres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>{const [rodzaj,d]=String(c.arg??'').split('/');return {rodzaj,dzien:dzien(d)&&d<c.dzis?d:c.dzis}},wynik:r=>{
-    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane','niewykonane','brakDanych','przedNami']),
+    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane','czesciowe','niewykonane','brakDanych','przedNami']),
       obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,tempo:tempoDoOdczytu(o.tempo),postoje:postojeDoOdczytu(o.pomiar?.postoje),ctl:o.forma?.dzis?.ctl??null})
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   // Dowolne dni od–do z dziennika (okresy.mjs). Same sumy biegów, plan i najdłuższy bieg.

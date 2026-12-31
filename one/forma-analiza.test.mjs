@@ -67,7 +67,7 @@ test('sygnały niosą liczby i nie wychodzą z pustych danych',()=>{
   const oceny=[{dzien:d(-1),feel:'bad'},{dzien:d(-5),feel:'bad'},{dzien:d(-6),feel:'good'},{dzien:d(-20),feel:'bad'}]
   assert.deepEqual(sygnaly({wpisy:[bieg(0)],oceny,dzis:DZIS}),[{rodzaj:'kilka ciężkich treningów',ile:2,ocen:3}])
   assert.deepEqual(sygnaly({wpisy:[bieg(0)],oceny:null,dzis:DZIS}),[])
-  assert.deepEqual(sygnaly({wpisy:[bieg(0)],forma:{stan:'policzona',dzis:{tsb:-31},monotonia_7d:2.1},dzis:DZIS}).map(x=>x.rodzaj),['zmęczenie wyraźnie nad formą','mało zróżnicowany tydzień'])
+  assert.deepEqual(sygnaly({wpisy:[bieg(0)],forma:{stan:'policzona',dzis:{tsb:-31},monotonia_7d:2.1,jednostajny:2.1},dzis:DZIS}).map(x=>x.rodzaj),['zmęczenie wyraźnie nad formą','mało zróżnicowany tydzień'])
   const sen=Array.from({length:4},(_,i)=>({dzien:d(-i),sen:480-i*20,hrv:null}))
   assert.deepEqual([trendPomiaru(sen,'sen',DZIS),trendPomiaru(sen,'hrv',DZIS)],[{tydzien:{pomiarow:4,srednia:450},wczesniej:{pomiarow:0,srednia:null}},{tydzien:{pomiarow:0,srednia:null},wczesniej:{pomiarow:0,srednia:null}}])
 })
@@ -126,4 +126,27 @@ test('zawodnik i trener: ta sama forma, raport okresu, rekordy, sygnały i grani
   assert.deepEqual((await ok('regeneracja',{},ania)).dni,[])
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['treningi']})
   assert.equal(await x.st('analiza',{cel:'ania'},await x.wejdz('piotr','trener')),403)
+})
+
+test('SB2-01: próg monotonii liczy się z wartości dokładnej, zapis nie przeczy sygnałowi, a każdy krok w stronę równych dni podnosi monotonię',async()=>{
+  const {maloZroznicowany}=await import('./forma.mjs'),{monotoniaIStrain}=await import('../supabase/functions/_shared/reguly-treningow.mjs')
+  // Policzone ręcznie, suma i suma kwadratów: S=215, K=8225; 5·S²=231125 i 28·K=230300. Ponad progiem, choć zapis do 0,1 to „2”.
+  assert.deepEqual([maloZroznicowany([40,40,40,40,15,0,40]),monotoniaIStrain([40,40,40,40,15,0,40]).monotonia_7d],[true,2])
+  assert.deepEqual([[0,0,0,0,0,0,0],[60,0,0,0,0,0,0],[40,40,40,40,40,0,0],[40,40,40,40,40,40,0],[40,40,40,40,40,40,40]].map(x=>maloZroznicowany(x)),[false,false,false,true,true])
+  assert.equal(maloZroznicowany([40,40,40]),false,'za mało dni')
+  // Osiem tygodni po siedem dni: ostatni dzień rośnie od zera do średniej, sygnał włącza się raz i już nie gaśnie.
+  let bylo=false,wlaczen=0
+  for(let x=0;x<=40;x++){
+    const jest=maloZroznicowany([40,40,40,40,40,x,x])
+    assert.ok(jest||!bylo,'x='+x)
+    if(jest&&!bylo)wlaczen++
+    bylo=jest
+  }
+  assert.equal(wlaczen,1)
+  const wpisy=Array.from({length:56},(_,i)=>({n:55-i,p:[40,40,40,40,15,0,40][(i)%7]})).filter(o=>o.p).map(o=>({...bieg(-o.n),czas:o.p*60,ruch:null,metry:o.p*200,rodzaj:'Spokojny'})),f=forma(wpisy,[],DZIS)
+  assert.equal(f.stan,'policzona')
+  if(f.monotonia_7d===2){
+    assert.ok(f.jednostajny>2&&f.jednostajny<2.1)
+    assert.ok(sygnaly({wpisy,forma:f,dzis:DZIS}).some(s=>s.rodzaj==='mało zróżnicowany tydzień'&&s.monotonia===f.jednostajny))
+  }else assert.fail('przykład przestał leżeć przy progu: '+f.monotonia_7d)
 })

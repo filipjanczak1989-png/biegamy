@@ -46,7 +46,7 @@ function atomowo(db,fn){
     sprawdz(db)
     db.exec('COMMIT')
     return r
-  }catch(e){db.exec('ROLLBACK');throw e}
+  }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
 }
 
 export function archiwum(plik){

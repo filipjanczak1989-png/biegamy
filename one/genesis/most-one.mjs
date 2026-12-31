@@ -51,6 +51,13 @@ export function poczatkiZakresow(wszystkie,trener){
     return [z,o?.stan!=='udzielona'?0:o.wersja>1?o.czas:o.czas-.5]
   }))
 }
+// Chwila obecnej zgody na treningi albo zero. Służy tylko do powiedzenia zawodnikowi, że trener widzi trening sprzed niej, bo zapisano go po niej (RC15-04).
+// Tak samo przy pierwszej zgodzie, ponownej i dla nowego trenera (XXIV-01).
+// Osobno od zakresów zdrowotnych, bo tam taka liczba rozstrzyga o dostępie, a tutaj nie.
+export function zgodaTreningow(wszystkie,trener){
+  const t=wszystkie.filter(z=>z.odbiorca===trener&&z.zakres==='treningi').at(-1)
+  return t?.stan==='udzielona'?t.czas:0
+}
 export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,obiekt:zrodlo=()=>null,tylko=null,konta:wskazane=[],pamiec=null}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
   // Pakiet należy do One: stała nazwa albo funkcja org -> pakiet dostarczona przez One.
@@ -101,17 +108,20 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
       if(w)Object.assign(a,structuredClone(w))
       else{
       const trenerzy=g.trenerzy(SYSTEM,{org:id,zawodnik:a.id})
-      wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+id+'/'+a.id)
-      a.trener=trenerzy[0]??''
+      // Dwie relacje może mieć tylko baza sprzed 1.4.6. Nie zgadujemy, kto jest trenerem: nikt nie widzi danych tej osoby, dopóki właściciel nie rozłączy
+      // jednej relacji w Centrum. Wcześniej jedna taka osoba zatrzymywała cały serwer.
+      a.trener=trenerzy.length===1?trenerzy[0]:''
       a.zgoda=trenerzy.length===1&&ktorykolwiek(g,id,a.trener,a.id)
       // Okres zgody per zakres: numer ostatniej decyzji zawodnika wobec bieżącego trenera.
       // Każde udzielenie i cofnięcie daje nowy numer, więc ponowna zgoda nie odsłania starych danych.
       const wszystkieDecyzje=g.zgody(SYSTEM,{org:id,zawodnik:a.id}),decyzje=wszystkieDecyzje.filter(z=>z.odbiorca===a.trener)
       a.okresy=Object.fromEntries(ZAKRESY_TRENERSKIE.map(z=>[z,decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0]))
       a.poczatki=poczatkiZakresow(wszystkieDecyzje,a.trener)
+      a.zgodaOd=zgodaTreningow(wszystkieDecyzje,a.trener)
+      a.wspolpraca=a.trener?g.okresWspolpracy(SYSTEM,{org:id,zawodnik:a.id,trener:a.trener}):0
       if(pamiec){
         if(!pamiec.has(id))pamiec.set(id,new Map())
-        pamiec.get(id).set(a.id,structuredClone({trener:a.trener,zgoda:a.zgoda,okresy:a.okresy,poczatki:a.poczatki}))
+        pamiec.get(id).set(a.id,structuredClone({trener:a.trener,zgoda:a.zgoda,okresy:a.okresy,poczatki:a.poczatki,zgodaOd:a.zgodaOd,wspolpraca:a.wspolpraca}))
       }
       }
       a.nazwa=konteksty.get(a.id).nazwa

@@ -156,3 +156,12 @@ trenera o sobie; czy kopia danych zawodnika zawiera tę treść; retencja; czy w
 - Lista słów o zdrowiu daje fałszywe alarmy („okresu” jako okres przygotowawczy, „staw” jako zbiornik wodny).
 - Usunięcie konta kasuje preferencje przez mapę danych One. Opuszczenie organizacji bez usunięcia konta ich nie kasuje, tak samo jak
   historii rozmów; to wspólne ograniczenie obu tabel.
+
+## Krótkie wiadomości sprzed chwili (1.4.6)
+
+„w piersiach”, a zaraz potem „gniecie mnie” to jedno zdanie. Dlatego silnik pamięta do czterech ostatnich krótkich wiadomości (najwyżej 80 znaków), przez trzy minuty.
+
+- Tylko w pamięci procesu. Nic nie trafia na dysk, do kopii, eksportu ani dziennika błędów.
+- Osobno dla każdego konta w organizacji. Trener ich nie widzi.
+- Służą wyłącznie do rozpoznania pilnego objawu i kryzysu. Mogą podnieść alarm, nigdy go obniżyć.
+- Znikają po alarmie, po usunięciu rozmowy, po trzech minutach i po restarcie.

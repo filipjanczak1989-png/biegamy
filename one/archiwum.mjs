@@ -52,7 +52,7 @@ export function archiwum(plik){
         db.exec('COMMIT')
         return wynik
       }catch(e){
-        db.exec('ROLLBACK')
+        if(db.isTransaction)db.exec('ROLLBACK')
         throw e
       }
     }

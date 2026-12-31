@@ -39,6 +39,10 @@ Nowy zakres zdrowotny dostaje regułę z samego wpisania do `ZDROWIE`. Autor now
 | żywienie | posiłki zapisane po nadaniu, co do milisekundy, także dopisane za wcześniejsze dni. Poprawiony dawny posiłek pozostaje dawny | nie ma takiej drogi. Edycja celowo nią nie jest |
 | regeneracja | nic: trener nie ma drogi odczytu | — |
 
+## Treningi po ponownej zgodzie (RC15-04)
+
+Dla treningów decyduje chwila zapisu, a nie dzień biegu. Bieg sprzed ponownej zgody, dopisany po niej, trafia do trenera. Czy tak ma być, rozstrzyga Dyrektor razem z treścią zgody. Od 1.4.6 zawodnik widzi przy wpisie jedno z dwóch zdań: że trener go widzi, choć jest sprzed ponownej zgody, albo że trener go nie dostał. Trener tych oznaczeń nie dostaje.
+
 ## Gdzie reguła jest zastosowana
 
 | Plik | Co |

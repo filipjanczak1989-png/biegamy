@@ -25,7 +25,8 @@ const dlugo=r=>r.startsWith('znak-')?ZNAKI[r.slice(5)]:PAMIEC_DNI*DOBA
 
 // db: na dysku serwera, bez słów o objawie. Alarm przeżywa restart i zamkniętą kartę, a drugi proces i drugie urządzenie widzą go od razu.
 // Bez db (próby jednostkowe) wszystko zostaje w pamięci. Gdy zapis się nie uda, alarm obowiązuje z pamięci i zapisuje się przy pierwszej okazji.
-export function straz({zegar=Date.now,ile=5000,db=null}={}){
+// poBlokadzie(osoba): sygnał dla reszty One, że trening właśnie wstrzymano. Bez poziomu i bez słów.
+export function straz({zegar=Date.now,ile=5000,db=null,poBlokadzie=()=>{}}={}){
   // zamkniete: kiedy osoba ostatnio wyczyściła rozmowę albo zamknęła sprawę. Służy otwartym kartom: stara karta nie przywraca zapisu usuniętego na innym
   // urządzeniu, także po restarcie serwera (Astra I, LATE-RESTART). To sama godzina. Powstaje przy każdym czyszczeniu rozmowy, więc nie mówi, że był alarm.
   const pamiec=new Map(),zamkniete=new Map()
@@ -80,6 +81,7 @@ export function straz({zegar=Date.now,ile=5000,db=null}={}){
     pamiec.delete(osoba)
     pamiec.set(osoba,m)
     naDysk(osoba)
+    if(rodzaje.some(r=>POZIOMY[r]==='blokada'))poBlokadzie(osoba)
     while(pamiec.size>ile)pamiec.delete(pamiec.keys().next().value)
   }
   const stan=osoba=>{

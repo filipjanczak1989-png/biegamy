@@ -43,7 +43,7 @@ export function otworzOne(katalog,{zegar=Date.now,dopuszczona}={}){
 const polacz=plik=>new DatabaseSync(plik,{timeout:5000})
 function razem(db,fn){
   db.exec('BEGIN IMMEDIATE')
-  try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+  try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
 }
 
 // Tożsamość: istniejące logowanie prowadzi do konta One. Kto usunął konto w One, nie wraca z żadnej paczki.

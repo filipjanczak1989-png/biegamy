@@ -53,8 +53,9 @@ test('zmiana w Genesis jest widoczna w kolejnym zestawie danych One',()=>{
   assert.throws(()=>p.otworz('recepcja','bm','pracownik'),kod(403))
   assert.throws(()=>p.wykonaj(p.otworz('demo','bm','trener'),'raportSerii',{cel:'b2'}),kod(403))
   g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
-  g.polaczZTrenerem('demo',{org:'bm',zawodnik:'b2',trener:'solo'})
-  assert.throws(()=>daneOne(g,dane),e=>e.kod===409&&e.message.includes('bm/b2'))
+  // Druga relacja zapisywała się i dopiero daneOne odmawiało, więc jedna osoba zatrzymywała cały serwer (IV-SHARED). Odmowa zapada teraz przed zapisem.
+  assert.throws(()=>g.polaczZTrenerem('demo',{org:'bm',zawodnik:'b2',trener:'solo'}),kod(409))
+  assert.equal(daneOne(g,dane).organizacje[0].osoby.find(a=>a.id==='b2').trener,'demo')
   g.opuscOrganizacje('b2',{org:'bm'})
   const po=daneOne(g,dane)
   assert.deepEqual(po.organizacje[0].osoby.map(a=>a.id),['demo'],'profil bez roli zawodnika znika z danych One')

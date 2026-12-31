@@ -84,7 +84,7 @@ export function wyczyscPliki(pliki,konto){
           }
         }
         db.exec('COMMIT')
-      }catch(e){db.exec('ROLLBACK');throw e}
+      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
       // Przebudowa pliku usuwa też ślady wcześniejszych wersji wierszy z wolnych stron.
       db.exec('VACUUM')
     }finally{db.close()}
@@ -127,7 +127,7 @@ export function wyczyscZdrowie(pliki,konto,kategoria){
           }
         }
         db.exec('COMMIT')
-      }catch(e){db.exec('ROLLBACK');throw e}
+      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
       // Tak samo jak przy usuwaniu konta: przebudowa pliku zabiera też ślady z wolnych stron.
       if(zmiany)db.exec('VACUUM')
       wiersze+=zmiany

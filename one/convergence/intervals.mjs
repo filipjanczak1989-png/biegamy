@@ -8,7 +8,7 @@ import {RUN_ACT,ACT_MAP,rawActivityType,strumienieAktywnosci,trenazerAktywnosci}
 import {czyWydmuszka,wydmuszkaGarmina,zeStravy} from '../../supabase/functions/_shared/wydmuszka.mjs'
 import {DNI_OKNA,DNI_PELNY} from '../../supabase/functions/_shared/okno-syncu.mjs'
 import '../../js/zrodlo-zegarka.mjs'
-import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunIPotwierdz,wysylkaPlanu} from './plan-zegarka.mjs'
+import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunIPotwierdz,wstrzymanie,wysylkaPlanu} from './plan-zegarka.mjs'
 
 // Zegarek przez intervals.icu we wspólnym dzienniku One. Próba w Convergence, właścicielem importów jest One.
 //   dane     wchodzą wyłącznie z API intervals.icu, tokenem tej osoby. Webhook tylko mówi "zajrzyj", niczego nie wpisuje;
@@ -115,13 +115,15 @@ export function odlozOdwolanie(plik,klucz,konto,teraz=Date.now()){
     db.exec('PRAGMA busy_timeout=5000')
     if(!db.prepare("SELECT 1 FROM sqlite_master WHERE name='intervals_polaczenia'").get())return
     db.exec('BEGIN IMMEDIATE')
-    try{doOdwolania(db,sejf(klucz),konto,teraz);db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
+    try{doOdwolania(db,sejf(klucz),konto,teraz);db.exec('COMMIT')}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }finally{db.close()}
 }
 
 // ustawienia: {klient, sekret, sekretWebhooka, powrot, klucz(32 bajty), adresy?}. Inne adresy niż intervals.icu tylko w laboratorium.
 export function sprawdzUstawienia(u,{laboratorium=false}={}){
   wymagaj(u&&/^[\w-]{1,64}$/.test(u.klient??'')&&typeof u.sekret==='string'&&u.sekret.length>=8,503,'Brak danych aplikacji intervals.icu')
+  // klientDawny: numer aplikacji, którą używało BiegaMy.run. Bez niego dawne treningi zostają w kalendarzu, a osoba dostaje prośbę o sprawdzenie.
+  wymagaj(u.klientDawny===undefined||/^[\w-]{1,64}$/.test(u.klientDawny),503,'Zły numer dawnej aplikacji intervals.icu')
   wymagaj(u.sekretWebhooka===undefined||typeof u.sekretWebhooka==='string'&&u.sekretWebhooka.length>0,503,'Pusty sekret powiadomień')
   const adresy={...ADRESY,...u.adresy},powrot=new URL(u.powrot)
   const lokalny=x=>/^http:\/\/127\.0\.0\.1:\d+(\/|$)/.test(x)
@@ -132,7 +134,7 @@ export function sprawdzUstawienia(u,{laboratorium=false}={}){
 
 export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pobierz=fetch,zglos=()=>{}}={})=>{
   const u=sprawdzUstawienia(ustawienia,{laboratorium}),kasa=sejf(u.klucz)
-  return ({db,importy,terminy,p,poZapisie=()=>{}})=>{
+  return ({db,importy,terminy,p,poZapisie=()=>{},wstrzymany=()=>false,naBlokade=()=>{}})=>{
     db.exec(`CREATE TABLE IF NOT EXISTS intervals_polaczenia(
       konto TEXT PRIMARY KEY,org TEXT NOT NULL,atleta TEXT NOT NULL UNIQUE,zeton TEXT,stan TEXT NOT NULL CHECK(stan IN ('czynne','wygaslo')),
       ujawnienie TEXT NOT NULL,od INTEGER NOT NULL,ostatnio INTEGER,nastepna INTEGER NOT NULL,historia TEXT,odmowa INTEGER,blad TEXT) STRICT;
@@ -154,7 +156,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
     }
     const transakcja=fn=>{
       db.exec('BEGIN IMMEDIATE')
-      try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+      try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     }
     const koniec=new AbortController()
     let przerwaDo=0,oszczednieDo=0
@@ -194,7 +196,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
         wymagaj(pol2?.stan==='czynne'&&pol2.od===pol.od&&pol2.org===pol.org,409,'Połączenie zmieniło się w trakcie')
         const zapisz=(r,stan,kolizje=null)=>sql.zapisz.run(pol.org,pol.konto,r.id,stan,podpis(r),r.dzien,JSON.stringify(r),kolizje&&JSON.stringify(kolizje))
         for(const [r,stan] of pozostale)zapisz(r,stan)
-        for(const w of wyniki)zapisz(wedlugId.get(w.id),['bez zmian','poprawiona'].includes(w.stan)?'zapisana':w.stan,w.kolizje)
+        for(const w of wyniki)zapisz(wedlugId.get(w.id),['bez zmian','poprawiona'].includes(w.stan)?w.start==='inny'?'inny start':'zapisana':w.stan,w.kolizje)
       }
       if(doDziennika.length)p.wTle(pol.konto,pol.org,s=>{
         importy.zrodlo(p,s,'intervals',doDziennika.map(doBramki),zanotuj)
@@ -274,7 +276,8 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       zmien(konto,pol.od,{ostatnio:teraz,nastepna:teraz+CO_ILE,odmowa:null,blad:null})
       return 'gotowe'
     }
-    const naZegarek=wysylkaPlanu({klient:u.klient,db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo})
+    const naZegarek=wysylkaPlanu({klient:u.klient,klientDawny:u.klientDawny??null,db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo,wstrzymany})
+    naBlokade(naZegarek.wstrzymaj)
     // Jedna synchronizacja naraz. Druga prośba o tę samą osobę dołącza do trwającej. Plan ma własną pozycję w tej samej kolejce.
     const praca=new Map()
     let kolej=Promise.resolve()
@@ -401,7 +404,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       return {planWlaczony:true}
     }
     async function polecenie(sesja,rewizja,q){
-      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planWylacz:''}
+      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planPonow:'',planZdejmij:'',planWznow:'odcisk',planWylacz:''}
       wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(pola,q.typ)&&
         Object.keys(q).filter(x=>x!=='typ').sort().join(' ')===pola[q.typ].split(' ').filter(Boolean).sort().join(' '))
       const pol=sql.polaczenie.get(k.konto)
@@ -440,6 +443,38 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           if(!(pol.zakres??'').includes(ZAKRES_PLANU))return polacz(k,q,ZAKRES+','+ZAKRES_PLANU,UJAWNIENIE_PLANU)
           wymagaj(q.ujawnienie===UJAWNIENIE_PLANU.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
           return wlaczPlan(pol)
+        // Trening, który wymaga sprawdzenia, wysyła jeszcze raz tylko osoba. Zastępuje to, co stoi w kalendarzu pod naszym numerem.
+        case 'planPonow':{
+          wymagaj(pol?.stan==='czynne'&&pol.plan&&pol.org===k.org,409,'Plan nie trafia na zegarek')
+          await praca.get('plan/'+k.konto)
+          osoba(sesja,rewizja)
+          wymagaj(!wstrzymanie(sql.polaczenie.get(k.konto)),409,'Wysyłka planu jest wstrzymana')
+          wymagaj(naZegarek.ponow(k.konto),409,'Nie ma treningów do ponownego wysłania')
+          zmien(k.konto,pol.od,{plan_blad:null,plan_odcisk:null})
+          await wyslijPlan(k.konto)
+          return {ponowiono:true}
+        }
+        // Wysyłka stoi po alarmie. Osoba może zdjąć z kalendarza to, co wyszło wcześniej, a po wyjaśnieniu sprawy wznowić wysyłkę planu, który przed chwilą przejrzała.
+        case 'planZdejmij':{
+          wymagaj(pol?.stan==='czynne'&&pol.plan&&wstrzymanie(pol)&&pol.org===k.org,409,'Wysyłka planu nie jest wstrzymana')
+          await praca.get('plan/'+k.konto)
+          osoba(sesja,rewizja)
+          naZegarek.wstrzymaj(k.konto,'zdejmij')
+          zmien(k.konto,pol.od,{plan_blad:null})
+          await wyslijPlan(k.konto)
+          const uwaga=sql.polaczenie.get(k.konto)?.plan_blad
+          return {zdjete:!uwaga,...(uwaga?{uwaga}:{})}
+        }
+        case 'planWznow':{
+          wymagaj(pol?.stan==='czynne'&&pol.plan&&wstrzymanie(pol)&&pol.org===k.org,409,'Wysyłka planu nie jest wstrzymana')
+          await praca.get('plan/'+k.konto)
+          osoba(sesja,rewizja)
+          const odmowa=naZegarek.wznow(k.konto,q.odcisk)
+          wymagaj(odmowa!=='blokada',409,'Najpierw wyjaśnij sprawę w rozmowie z Wiesławem.')
+          wymagaj(!odmowa,409,'Plan zmienił się w międzyczasie. Przejrzyj go jeszcze raz.')
+          await wyslijPlan(k.konto)
+          return {wznowiono:true}
+        }
         case 'planWylacz':{
           wymagaj(pol?.stan==='czynne'&&pol.plan,409,'Plan nie trafia na zegarek')
           await praca.get('plan/'+k.konto)

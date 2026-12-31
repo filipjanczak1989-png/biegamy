@@ -34,7 +34,7 @@ test('jeden trening bez okrążeń: plan, tempo, poprzednie takie same, odczucie
   assert.doesNotMatch((await pyta('Przeanalizuj trening z 15 grudnia')).tresc,/Zadane tempo/)
   // „Jak poszły” to krótka odpowiedź, bez ogólnych zastrzeżeń z rozbioru.
   assert.equal(czesc(wtorek,'granica'),'')
-  assert.match(fakty(await pyta('Co poszło dobrze, a co źle w długim biegu?')),/^Długi bieg z 2026-12-20: 12,9 km.*Plan: 14,5 km, zrobione 89%, o 1,6 km mniej\./)
+  assert.match(fakty(await pyta('Co poszło dobrze, a co źle w długim biegu?')),/^Długi bieg z 2026-12-20: 12,9 km.*Plan: 14,5 km, zrobione 89,2%, o 1,6 km mniej\./)
 })
 
 test('bieg w tygodniu bez planu porównuje się z wcześniejszymi tego samego rodzaju, a nie z tymi, które przyszły po nim',async t=>{

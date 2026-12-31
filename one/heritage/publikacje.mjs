@@ -196,7 +196,7 @@ export function publikacje(db,p,one,grupa){
           .run(org,crypto.randomUUID(),id,JSON.stringify({foto:id,tak:q.tak,powod:powodFoto,konto,rola,czas:Date.now()}))
         moderator(s)
         db.exec('COMMIT')
-      }catch(e){db.exec('ROLLBACK');throw e}
+      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
       return {ok:true}
     }
     if(typ==='decyzja'){

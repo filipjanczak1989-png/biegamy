@@ -24,7 +24,7 @@ export function dziennikJedzenia(db,{dzien}){
   const kuchnia=db.prepare('SELECT dane FROM prywatna_kuchnia WHERE org=? AND konto=?')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const zawodnik=(p,s)=>{
     const k=p.kontekst(s)

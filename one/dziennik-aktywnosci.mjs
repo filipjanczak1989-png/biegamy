@@ -42,7 +42,7 @@ export function dziennikAktywnosci(db){
       const wynik=fn()
       db.exec('COMMIT')
       return wynik
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function zawodnik(p,s){
     const k=p.kontekst(s)
@@ -54,7 +54,7 @@ export function dziennikAktywnosci(db){
     const m=new Map()
     for(const w of wszystkie.all(org,konto))m.set(w.id,w)
     return [...m.values()].map(w=>({dostawca:'aktywnosc',id:w.id,dzien:w.dzien,utc:Date.parse(w.dzien+'T12:00:00Z'),start:'dzien',metry:w.metry,czas:w.czas,ruch:null,
-      grupa:AKTYWNOSCI[w.rodzaj].grupa,rodzaj:w.rodzaj,rewizja:w.wersja,zegarek:w.zegarek,aktywna:w.aktywna===1,odbiorca:w.odbiorca}))
+      grupa:AKTYWNOSCI[w.rodzaj].grupa,rodzaj:w.rodzaj,rewizja:w.wersja,zegarek:w.zegarek,aktywna:w.aktywna===1,odbiorca:w.odbiorca,zapisano:w.zapisano}))
   }
   function oznaczenia(org,konto){
     return new Map(rodzaje.all(org,konto).map(w=>[w.dostawca+'/'+w.wpis,{rodzaj:w.rodzaj,rewizja:w.wersja}]))

@@ -111,6 +111,8 @@ function ustawWidok(root,typ,punkt){
 }
 export function dzisiaj({t,tr,startDzis}){
  if(!t)return ['Nie udało się odczytać planu','Spróbuj odświeżyć dzień.','Odśwież',DOM]
+ // Wstrzymany trening jest ważniejszy niż plan, start i wynik. Powodu tu nie ma, bo ekran widzą też inni.
+ if(t.wstrzymane)return ['Treningi są wstrzymane','Plan zostaje w kalendarzu, ale na razie nie zaczynaj żadnego treningu. Dalszy krok jest w rozmowie z Wiesławem.','Otwórz rozmowę','Wiesław']
  const plan=t.jednostki.filter(j=>j.data===t.dzis),w=tr?.wpisy[0]
  const bieg=w?.dzien===t.dzis?w:plan.find(j=>j.wykonanie)?.wykonanie??t.pozaPlanem.find(j=>j.dzien===t.dzis)
  const czeka=plan.find(j=>['zaplanowany','brak danych'].includes(j.stan))
@@ -121,7 +123,7 @@ export function dzisiaj({t,tr,startDzis}){
  }
  if(bieg||plan.some(j=>j.stan==='wykonany'))return [bieg?.metry?km(bieg.metry)+' za Tobą':'Trening za Tobą',[bieg?.czas?czas(bieg.czas):'Zapisano wykonanie',czeka?'Sprawdź też pozostały plan.':'Zobacz wynik i zapisz, jak Ci poszło.'].join(' · '),'Zobacz trening',HIST,'wynik']
  if(startDzis)return [startDzis.nazwa,'Dziś start. Sprawdź szczegóły zawodów.','Zobacz start','Starty']
- if(czeka)return [czeka.typ,opis(czeka).split(' · ').slice(1).join(' · ')||'Sprawdź szczegóły i zapisz wykonanie.','Otwórz trening',PLAN]
+ if(czeka)return [czeka.typ,(t.bolTrwa?.length?'Masz zgłoszony ból, który trwa. Plan mógł go nie uwzględnić. / ':'')+(opis(czeka).split(' · ').slice(1).join(' · ')||'Sprawdź szczegóły i zapisz wykonanie.'),'Otwórz trening',PLAN]
  if(plan.some(j=>j.stan==='niewykonany'))return ['Zmiana planów','Trening oznaczono jako pominięty. Sprawdź kolejny dzień.','Przejrzyj tydzień',PLAN]
  if(plan.length)return ['Dzień odpoczynku','Dziś masz wolne. Możesz zajrzeć do planu na kolejne dni.','Zobacz tydzień',PLAN]
  if(tr?.ile===0)return ['Zacznij od spaceru','Nie masz jeszcze treningów. Po spacerze wystarczy wpisać, ile minut trwał.','Wybierz dzień',PLAN,'poczatek']
@@ -738,12 +740,15 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
  if(signal.aborted)return
  const punkt=powrotDoSekcji(kto)
  const powrot=punkt&&sekcje[punkt.nr]
+ // Odświeżenie w trakcie powrotu zapisuje miejsce, do którego strona wraca, a nie ekran startowy.
+ let wraca=powrot?punkt:null
+ addEventListener('pointerdown',()=>{wraca=null},{once:true,capture:true,signal})
  const zachowajMiejsce=trwale=>{
    try{
      if(!trwale)sessionStorage.removeItem(kluczSekcji)
      if(!prywatne())localStorage.removeItem(kluczSekcji)
-     if(!kto||root.inert||root.querySelector('dialog[open]'))return
-     const miejsce=pozycjaWidoku(root,stan())
+     if(!kto||!wraca&&(root.inert||root.querySelector('dialog[open]')))return
+     const miejsce=wraca??pozycjaWidoku(root,stan())
      if(miejsce.nr<0)return
      if(!trwale)sessionStorage.setItem(kluczSekcji,JSON.stringify({...miejsce,kto,czas:Date.now()}))
      if(prywatne())localStorage.setItem(kluczSekcji,JSON.stringify({...naUrzadzenie(miejsce),kto,czas:Date.now()}))
@@ -767,6 +772,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      ustawWidok(root,powrot,punkt)
    }
  }
+ wraca=null
 
 }
 export function zakladki(root,typ){
@@ -835,6 +841,9 @@ function uproscPlan(ekran,idz){
  // Pełny edytor zachowuje oryginalne elementy i ich stan. Nie rozpoznajemy akcji po napisach.
  const panel=el(ekran,'div','','pf-daty')
  linki.after(panel)
+ // Wstrzymanie, ból i sprzeczny dzień mają stać przed listą dni, a nie pod nią.
+ const uwagi=ekran.querySelector('[data-uwagi]')
+ if(uwagi)linki.after(uwagi)
  // Cały tydzień naraz, tak jak w pierwszym BiegaMy: co, ile i czy zrobione. Dotknięcie otwiera dzień pod listą.
  const dni=el(panel,'div','','pf-tygodnie')
  const tydzien=el(panel,'ol','','pf-tydzien')

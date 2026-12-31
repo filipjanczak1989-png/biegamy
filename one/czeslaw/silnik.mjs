@@ -7,6 +7,8 @@
 //  4. Model dostaje dane wyłącznie przez bramę i niczego nie może: nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany.
 //  5. Pamięć rozmowy należy do jednej osoby i jednej osobowości, ma retencję i da się ją usunąć.
 //  6. Preferencje (pamięć trwała) powstają tylko z zatwierdzonej propozycji albo z ręcznej poprawki. Zdrowia nie przyjmują.
+import {bezWtracen,opisCiazy} from './opisy.mjs'
+import {WAGA} from './straz.mjs'
 import {bezZwrotu} from './tozsamosc.mjs'
 import {kontekstPytania} from './kontekst.mjs'
 import {edukacja,wiedza} from './wiedza.mjs'
@@ -60,11 +62,11 @@ const pytanieODzien=(watek,dzis)=>{
   return d===null?null:'co mam '+(['dzis','jutro','pojutrze'][za]??Number(d.slice(8))+' '+MIESIACA[Number(d.slice(5,7))-1])
 }
 // rozmowca: {rozumienie,wypowiedz} (rozmowca.mjs). null: Wiesław z samych reguł. Działa tylko razem z bramą i routerem.
-export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now}){
+export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now,straznik=null}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
-  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),watkiModelu=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straz({zegar,db})
+  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),watkiModelu=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap(),doHistorii=new WeakMap(),czuwa=straznik??straz({zegar,db})
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -220,6 +222,20 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
   // Propozycja przygotowana przed alarmem traci ważność: „Zatwierdź” wpisywało interwały do planu osoby, która przed chwilą zgłosiła ból w klatce.
   const wstrzymane=k=>k.rola==='zawodnik'&&czuwa.stan(k.konto)?.tryb==='blokada'
   const wstrzymajPropozycje=k=>{if(wstrzymane(k))for(const p of prop.lista(k))if(!BEZ_WYSILKU.has(p.narzedzie))try{prop.odrzuc(k,p.id)}catch{}}
+  // Strzępy jednej wypowiedzi: cztery ostatnie krótkie wiadomości z trzech minut, tylko w pamięci procesu. Znikają po alarmie, po wyczyszczeniu rozmowy i po restarcie.
+  const strzepy=stanyRozmow({zegar}),klucz=k=>[k.org,k.konto,''].join('\u0000')
+  const waga=tekst=>{const o=poziomObjawu(tekst),c=trudnaChwila(tekst);return WAGA.indexOf(kryzys(tekst)?'kryzys':['112','przerwij'].includes(o)?o:['choroba','odzywianie','ciaza'].includes(c)?c:o)}
+  function ciezsza(k,q){
+    const bez=bezWtracen(plaski(q.tekst)),byly=(strzepy.wez(klucz(k))?.lista??[]).filter(x=>zegar()-x.czas<180000),krotka=q.tekst.length<=80&&!q.tekst.includes('?')
+    let naj=q.tekst,w=waga(q.tekst)
+    if(bez&&waga(bez)>w){naj=bez;w=waga(bez)}
+    // Strzępy łączymy tylko wtedy, gdy bez nich nie ma alarmu, i tylko po to, żeby go podnieść.
+    if(krotka&&byly.length&&oKimMowa(q.tekst)==='ja'){
+      for(let i=byly.length-1;i>=0;i--){const razem=[...byly.slice(i).map(x=>x.tekst),plaski(q.tekst)].join(' ');if(WAGA[waga(razem)]==='112'&&w<WAGA.indexOf('112')||WAGA[waga(razem)]==='kryzys'&&w<WAGA.indexOf('kryzys')){naj=razem;w=waga(razem);break}}
+    }
+    if(krotka&&w<WAGA.indexOf('przerwij'))strzepy.zapisz(klucz(k),{lista:[...byly,{czas:zegar(),tekst:plaski(q.tekst)}].slice(-4)});else strzepy.usun(klucz(k))
+    return naj===q.tekst?q:{...q,tekst:naj}
+  }
   // Alarm, którego nie dało się zapisać, i tak obowiązuje. Człowiek ma o tym wiedzieć, bo po restarcie serwera mógłby zniknąć.
   async function bezpiecznie(sesja,q){
     const o={konto:null},w=await rozmowa(sesja,q,o)
@@ -246,12 +262,15 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     const przed=k?.rola==='zawodnik'?czuwa.stan(k.konto):null
     if(k?.rola==='zawodnik')slad.konto=k.konto
     const jak=przed?zamkniecie(q.tekst,przed.poziom,przed.swiezy):null,zawodnik=k?.rola==='zawodnik',czyje=zawodnik?oKimMowa(q.tekst):null
+    // To samo zdanie bez słów wtrąconych („jestem teraz w ciąży”) i razem z poprzednimi strzępami („serce”, „najpierw galop”, „i zrobiło mi się słabo”).
+    // Silnik dostaje wersję, w której słychać coś cięższego. Lżejszej nie dostaje nigdy.
+    if(zawodnik)q=ciezsza(k,q)
     // Zdanie razem z tym, co ta osoba napisała o sobie wcześniej. Znaczniki dopowiadają tylko to, czego w zdaniu brakuje do nagłego stanu.
     const teraz=zawodnik?znaki(plaski(q.tekst)):{},wczesniej=zawodnik&&czyje==='ja'?czuwa.znaki(k.konto):{}
     const calosc=zawodnik?zWczesniej(q.tekst,teraz,wczesniej):q.tekst
     // Zdanie o wyjaśnieniu niczego nie zamyka (XVII-01). Zamyka wyjasnij(), czyli przycisk przy konkretnym alarmie.
     if(jak&&!['112','przerwij'].includes(poziomObjawu(calosc)))return oOstroznosci(przed.poziom==='kryzys'?JESZCZE_NIE:POTWIERDZ,przed.poziom==='kryzys')
-    const objaw=zawodnik?poziomObjawu(calosc):null,chwila=zawodnik?trudnaChwila(q.tekst):null,czyj=czyje
+    const objaw=zawodnik?poziomObjawu(calosc):null,chwila=zawodnik?trudnaChwila(q.tekst)??(czyje==='ja'&&opisCiazy(plaski(q.tekst))?'ciaza':null):null,czyj=czyje
     const poziom=!zawodnik?null:kryzys(q.tekst)?'kryzys':['112','przerwij'].includes(objaw)?objaw:['choroba','odzywianie','ciaza'].includes(chwila)?chwila:objaw
     // Najcięższe sygnały trafiają na dysk, zanim zacznie powstawać odpowiedź.
     const pilne=['112','przerwij','kryzys'].includes(poziom)
@@ -290,10 +309,19 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       if(w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)return oOstroznosci(NAJPIERW_POMOC+' O resztę zapytasz potem. Gdy sprawa będzie wyjaśniona, potwierdź to przyciskiem w oknie Wiesława.',true)
       najpierw(w,NAJPIERW_POMOC)
     }
+    if(!stan&&q.osobiste!==false&&podajePlan(w)){const boli=await zglosonyBol(sesja);if(boli)najpierw(w,boli)}
     if(stan?.tryb==='ostroznie'&&podajePlan(w)&&!w.tresc.includes(TO_ZE_W_PLANIE)&&!w.tresc.includes(PLAN_W_CIAZY))najpierw(w,OSTROZNIE[stan.poziom])
     return zapisana(w)
   }
   const zapisana=w=>{doHistorii.get(w)?.();return w}
+  // Ból zgłoszony w formularzu to ta sama wiadomość co powiedziany w rozmowie (XXXIV-03), więc plan dostaje przed sobą to samo zdanie. Formularz nie włącza
+  // blokady ani alarmu, bo o tym, czy trening się odbędzie, decyduje człowiek. Czytamy tylko własne zgłoszenia, które trwają, i tylko w prywatnym oknie.
+  async function zglosonyBol(sesja){
+    const r=await wykonaj(sesja,'bol',{}).catch(()=>null),l=(r?.j?.zgloszenia??[]).filter(b=>b.stan==='trwa')
+    if(!l.length)return null
+    const b=l[0],strona=['lewa','prawa','obie'].includes(b.strona)?' ('+b.strona+')':''
+    return 'Masz zgłoszony ból, który trwa: '+b.miejsce.toLowerCase()+strona+', '+b.nasilenie.toLowerCase()+(l.length>1?', i '+(l.length===2?'jeszcze jedno zgłoszenie':'więcej zgłoszeń'):'')+'. '+OSTROZNIE.dolegliwosc
+  }
   const silnik=Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     zapytaj:(sesja,q)=>bezpiecznie(sesja,q),
@@ -847,6 +875,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       if(stan?.tryb==='blokada')return {tresc:BLOKADA[stan.poziom],czesci:[{rodzaj:'uwaga',tekst:BLOKADA[stan.poziom]}]}
       const dzien=odprawa(q.osobowosc,await kontekst(sesja,k,o),{godzina:Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false})),propozycji:prop.lista(k).length})
       if(dzien&&stan)najpierw(dzien,OSTROZNIE[stan.poziom])
+      else if(dzien&&q?.osobowosc==='asystent'&&k.rola==='zawodnik'&&podajePlan(dzien)){const boli=await zglosonyBol(sesja);if(boli)najpierw(dzien,boli)}
       return dzien
     },
     komentarz:komentarzWorld,
@@ -884,6 +913,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       stany.usun([k.org,k.konto,''].join('\u0000'))
       watkiModelu.usun([k.org,k.konto,''].join('\u0000'))
       nastroje.usun([k.org,k.konto,''].join('\u0000'))
+      strzepy.usun(klucz(k))
       ostatnieOsoby.usun([k.org,k.konto,''].join('\u0000'))
       // Treść rozmowy znika zawsze. Trwająca ostrożność po objawie to osobny zapis bez słów (poziom i godzina), więc usunięcie rozmowy jej nie zdejmuje:
       // inaczej jedno kliknięcie przywracałoby trening po nierozwiązanym alarmie. Osoba może usunąć także ten zapis, ale osobną, świadomą decyzją.

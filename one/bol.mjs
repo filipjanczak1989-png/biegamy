@@ -29,7 +29,7 @@ export function dziennikBolu(db){
   const przeczytaj=db.prepare('UPDATE zgloszenia_bolu SET odczyt=? WHERE org=? AND konto=? AND id=? AND wersja<=? AND dla=? AND odczyt IS NULL')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const zawodnik=(p,s)=>{
     const k=p.kontekst(s)
@@ -123,5 +123,11 @@ export function dziennikBolu(db){
     const l=dlaTrenera(org,konto,odbiorca(p,s,konto),od(p,s,konto)),trwa=l.filter(w=>w.stan==='trwa')
     return {ile:l.length,nowe:l.filter(w=>w.nowe).length,trwa:trwa.length,od:trwa.map(w=>w.dzien).sort()[0]??null}
   }
-  return {stanOsoby,polecenia:{bol,zapiszBol,usunBol,odczytBolu,noweBole}}
+  // Zgłoszenia, które trwają, przy planie. Właściciel widzi swoje, trener tylko ich liczbę i tylko te, które mu pokazano.
+  function trwajace(p,s,konto){
+    const k=p.kontekst(s)
+    if(k.rola==='trener')return stanOsoby(p,s,k.org,konto).trwa
+    return poId(wszystkie.all(k.org,konto)).map(([w])=>w).filter(w=>w.stan==='trwa').map(({dzien,miejsce,strona,nasilenie})=>({dzien,miejsce,strona,nasilenie}))
+  }
+  return {stanOsoby,trwajace,polecenia:{bol,zapiszBol,usunBol,odczytBolu,noweBole}}
 }

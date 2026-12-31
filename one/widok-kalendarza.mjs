@@ -30,7 +30,7 @@ export function kolizjeTygodnia(p,k,{el}){
   const l=el(u,'ul')
   for(const c of k.kolizje){
     const [a,b]=c.wpisy.map(i=>k.wpisy[i]),gdzie=a.organizacja!==b.organizacja,opis=w=>[w.godzina?kiedy(w):'',w.nazwa,gdzie&&w.organizacja?'('+w.organizacja+')':''].filter(Boolean).join(' ')
-    el(l,'li',dzienPl(c.dzien)+' · '+(c.rodzaj==='start'?opis(a)+' jest tego samego dnia co '+opis(b):opis(a)+' i '+opis(b)))
+    el(l,'li',dzienPl(c.dzien)+' · '+(c.rodzaj==='start'?opis(a)+' jest tego samego dnia co '+opis(b):c.rodzaj==='wolne'?opis(a)+' od trenera i '+opis(b)+' z własnego planu. Ustalcie, co obowiązuje.':c.rodzaj==='powtórka'?opis(a)+' stoi w obu planach. Sprawdź, czy to nie jeden trening zapisany dwa razy.':opis(a)+' i '+opis(b)))
   }
   return u
 }
@@ -78,6 +78,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api,pozycja={}},id
     przerysujMiesiac()
     // Konflikt widać zawsze w całości, także gdy filtr chowa jedną z jego stron.
     uwagi.replaceChildren()
+    if(k.wpisy.some(w=>w.wstrzymany))el(uwagi,'p','Treningi są wstrzymane. Plan zostaje, ale na razie nie zaczynaj żadnego z nich. Dalszy krok jest w rozmowie z Wiesławem.','uwaga')
     kolizjeTygodnia(uwagi,k,{el})
     const wKonflikcie=new Set(k.kolizje.flatMap(c=>c.wpisy))
     siatka.replaceChildren()
@@ -102,6 +103,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api,pozycja={}},id
     el(g,'small',rodzaj(w)+(konflikt?' · konflikt':''))
     el(r,'b',w.nazwa).style.overflowWrap='anywhere'
     const s=szczegoly(w)
+    if(w.wstrzymany)el(r,'p','Wstrzymany, na razie go nie zaczynaj')
     if(s)el(r,'p',s,'sub')
     for(const t of [w.odcinki?rozpisz(w.odcinki).opis:'',w.opis])if(t)el(r,'p',t).style.overflowWrap='anywhere'
     if(wiele||w.rola==='zawodnik')el(r,'p',[wiele?w.organizacja:'',w.rola==='zawodnik'?'w roli zawodnika':''].filter(Boolean).join(' · '),'sub')
