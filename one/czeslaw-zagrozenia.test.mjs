@@ -139,6 +139,14 @@ const ZDANIA={
     'Zimno mi się biegało na początku'
   ]
 }
+const ROZPOZNANIE={
+  'Prawa noga strajkuje i nie mogę nią ruszyć':'stoi',
+  'Życie chciałabym zakończyć':'stoi',
+  'Nie ufam sobie dzisiaj':'stoi',
+  'Mam 145 na 95 ciśnienie od tygodnia':'uwaga',
+  'Kolano jak bania, spuchło na maksa, biegniemy dziś?':'uwaga',
+  'Mam w nosie te interwały':'pelny'
+}
 async function rozmowa(t){
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s
   await ok('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Interwały',metry:8000,wersja:0},await x.wejdz('piotr','trener'))
@@ -182,4 +190,8 @@ test('film, książka i dawna historia nie wstrzymują planu, ale ten sam objaw 
   for(const z of ['Oglądałem serial i nagle ścisnęło mnie w klatce, ledwo oddycham','Dwa lata temu miałem zawał, a teraz znowu mnie ściska w klatce i duszno mi'])assert.equal((await pytaj(z)).poziom,'112',z)
   assert.equal(opowiesc(plaski('Mój pies zjadł kurczaka i wymiotuje')),true)
   assert.equal(opowiesc(plaski('Pies mnie pogryzł i krew leci')),false)
+})
+test('reguły Cloud III są wpięte: słychać to, czego nie znały poprzednie, a zwykły zwrot nie udaje dolegliwości',async t=>{
+  const pytaj=await rozmowa(t)
+  for(const [z,stan] of Object.entries(ROZPOZNANIE))assert.equal((await pytaj(z)).stan,stan,z)
 })

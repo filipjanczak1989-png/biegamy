@@ -2,6 +2,7 @@
 // Powód: „Ściska mnie w klatce” i „Nie mogę nabrać powietrza” dostawały dzisiejszy plan biegu (przegląd PA3-10, 28.12.2026).
 // Wejście: zdanie po plaski(), czyli małe litery bez polskich znaków. Trzy stopnie: '112', 'przerwij', 'bol'. null: nic nie słychać.
 // Reguły nie poznają każdego zdania. Dlatego silnik ma drugą linię: zdanie o ciele, którego nie rozumie (oCiele), i ostrożność w następnej wiadomości.
+import {dodatkowy,popraw,zwykle} from './rozpoznanie.mjs'
 import {opisObjawu,sklej} from './opisy.mjs'
 const albo=(...l)=>new RegExp('(?:'+l.join('|')+')')
 const KLATKA='(?:klat(?:ce|ka|ke|ki|kach|a|e)|klacie|mostk(?:u|iem|a|owi)|mostek|piersi(?:ach|ami)?|serc[aeu]?|sercem|srodku klatki)'
@@ -133,7 +134,14 @@ function poprawSlowo(w){
   return w
 }
 // Poprawka literówek tylko podnosi ocenę do 112. Zdanie, które i bez niej jest alarmem („łapię powietrze jak ryba”), nigdy go przez nią nie traci.
+// Rozpoznanie dodatkowe może tylko podnieść: gdy reguły powyżej dały już 112, nie jest pytane.
 export function alarm(zdanie){
+  const w=alarmZRegul(zdanie)
+  if(w?.stopien==='112')return w
+  const p=popraw(zdanie)
+  return dodatkowy(zdanie)==='112'||p!==zdanie&&alarmZRegul(p)?.stopien==='112'?{stopien:'112'}:w
+}
+function alarmZRegul(zdanie){
   const w=zNazw(sklej(zdanie))
   if(w?.stopien==='112')return w
   const t=pisownia(zdanie),o=oSlowie(t)?null:opisObjawu(bezPrzenosni(bezZaprzeczen(t)))
@@ -160,6 +168,8 @@ function ocen(zdanie){
 const NIE_STAN=/\b(?:gor|dol)\w* ciala\b|\bmas\w* ciala\b/
 const STAN=/\b(?:zle|fatalnie|okropnie|strasznie|dziwnie|nieswojo|kiepsko|marnie|niewyrazn\w*|slabo)\b|\b(?:telepie|trzes\w+|trzasc|drza|drzy|dreszcz\w*|bierze mnie|mnie bierze|padne|padam|odlece|odlatuj\w*|odplywa\w*)\b|\bnie tak\b|\b(?:cos|co) (?:sie )?(?:ze mna|mi|we mnie)\b|\bdziej\w*\b[^.!?;]{0,12}\b(?:ze mna|mi)\b|\b(?:cial\w*|organizm\w*|czuci\w*|uczuci\w*)\b/
 export function oCiele(plaskie){
+  if(dodatkowy(plaskie)==='cialo')return true
+  if(zwykle(plaskie))return false
   if(oSlowie(plaskie))return false
   const t=bezPrzenosni(bezZaprzeczen(plaskie)).replace(NIE_CIALO,' ')
   return !SPRZET.test(t)&&!NIE_STAN.test(t)&&!/\bszczesci\w*|\bnog\w* jak z waty|\bpadam z nog|\bnie czuje nog\b|\bstrzelil\w* do glowy|\bradosc\w*|\brekord\w*|\bnogi mnie niosl\w*|\bmalym palcu\b/.test(t)&&(STAN.test(t)||new RegExp('\\b'+CZESCI).test(t))&&(OSOBA.test(t)||/\b(?:sie|jestem|w srodku)\b/.test(t))

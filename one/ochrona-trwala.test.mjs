@@ -72,6 +72,7 @@ test('nie przyjmuje żaden plik: człowiek o tym wie, karta dostaje alarm do odd
   assert.match(w.tresc,/zadzwoń pod 112.*Nie udało mi się tego zapisać/s)
   assert.deepEqual([w.ostroznosc.poziom,w.ostroznosc.nietrwale],['112',true])
   await x.stoi('z pamięci procesu')
+  assert.equal((await x.ok('czeslawStart',{miejsce:'ogolne'},await x.wejdz('ania'))).ostroznosc?.nietrwale,true,'także wejście do rozmowy mówi, że zapisu nie ma')
   a();b()
   await pauza(3200)
   assert.equal((await x.pytaj('Co mam dziś w planie?')).ostroznosc.nietrwale,undefined,'zapisał się sam')

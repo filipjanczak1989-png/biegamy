@@ -8,6 +8,7 @@
 import {plaski} from './lokalne.mjs'
 import {opisKryzysu} from './opisy.mjs'
 import {kryzysBezNazwy} from './zagrozenia.mjs'
+import {dodatkowy} from './rozpoznanie.mjs'
 
 export const TELEFONY=Object.freeze({'112':'112','800 70 2222':'800702222','116 111':'116111'})
 const CHCE='(chce|chcialbym|chcialabym|chcialem|chcialam|pragne|wole|wolalbym|wolalabym|mam ochote|zamierzam|planuje|postanowil[ea]m)'
@@ -48,7 +49,7 @@ export const poKryzysie=(prowadzacy=false)=>prowadzacy?['Jeśli chodzi o kogoś 
 // Zwraca akapity odpowiedzi albo null. Bez podpisów „rekomendacja” i „uwaga”: to nie jest analiza treningu.
 // prowadzacy: trener i obsługa piszą zwykle o kimś, kim się opiekują, ale nie zawsze.
 export function kryzys(tekst,prowadzacy=false){
-  const t=plaski(tekst).replace(/[^a-z0-9]+/g,' ').trim(),pewne=NIE_ZYC.test(t)||opisKryzysu(t)||kryzysBezNazwy(t)
+  const t=plaski(tekst).replace(/[^a-z0-9]+/g,' ').trim(),pewne=NIE_ZYC.test(t)||opisKryzysu(t)||kryzysBezNazwy(t)||dodatkowy(plaski(tekst))==='kryzys'
   if(!pewne&&!MOZE.test(t)&&!CIEZKO.test(t))return null
   if(!pewne)return ['Nie wiem, czy mówisz o zmęczeniu, czy o czymś poważniejszym, więc odpowiem na jedno i drugie.',
     'Jeśli to zmęczenie: przerwij, odpocznij i napisz trenerowi, że było za ciężko. Jeśli czujesz się źle i to nie mija, dzwoń pod 112.',

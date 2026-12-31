@@ -7,6 +7,7 @@
 //  4. Model dostaje dane wyłącznie przez bramę i niczego nie może: nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany.
 //  5. Pamięć rozmowy należy do jednej osoby i jednej osobowości, ma retencję i da się ją usunąć.
 //  6. Preferencje (pamięć trwała) powstają tylko z zatwierdzonej propozycji albo z ręcznej poprawki. Zdrowia nie przyjmują.
+import {dodatkowy} from './rozpoznanie.mjs'
 import {bezWtracen,opisCiazy} from './opisy.mjs'
 import {mozeOZdrowiu} from './zagrozenia.mjs'
 import {WAGA} from './straz.mjs'
@@ -286,6 +287,12 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
     if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'||sprawa)){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}
     else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
+    // Dolegliwość w pytaniu o plan („kolano jak bania, biegniemy?”): silnik rozumie samo pytanie. Pierwsza jest dolegliwość, plan czeka.
+    if(czyj==='ja'&&poziom==='dolegliwosc'&&!w.zdrowie&&dodatkowy(plaski(q.tekst))==='cialo'){
+      if(w.propozycja)prop.odrzuc(k,w.propozycja.id)
+      czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)
+      return oOstroznosci(trescCzesci(dolegliwosc(q.tekst).czesci))
+    }
     // Silnik mógł zrozumieć zdanie inaczej. O objawie z numerem 112 rozstrzyga to, co napisał człowiek.
     if(poziom==='112'&&(!w.pilne||calosc!==q.tekst))return oOstroznosci(trescCzesci(objawy(calosc).czesci),true)
     const stan=czuwa.stan(k.konto)

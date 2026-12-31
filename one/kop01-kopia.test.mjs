@@ -80,6 +80,15 @@ test('stare bazy wgrane ręcznie na miejsce: start sam cofa zgody, a alarm trzym
   assert.deepEqual([trenerzy(u.zywe,'ela'),w.x.g.sprawdz().ok],[['tola'],true])
 })
 
+test('stare bazy bez świadka: cofnięte zgody trzyma sam rejestr usunięć, a trening stoi do potwierdzenia',async t=>{
+  const u=await utrata(t)
+  for(const [n,p] of Object.entries(plikiW(u.zywe)))cpSync(join(u.kopia,n+'.sqlite'),p)
+  rmSync(swiadekPrzyKopiach(u.kopie),{recursive:true});rmSync(join(u.zywe,'swiadek.json'))
+  assert.ok(przedStartem({katalog:u.zywe,kopie:u.kopie,klucz,zegar:Date.now})>0)
+  const w=await widok(t,u.zywe)
+  assert.deepEqual([w.treningi.ania,w.treningi.klub,w.sprawa],[403,403,'niepewny'])
+})
+
 test('kontrola: bez rejestru cofnięć ta sama kopia oddaje dostęp, więc próba umie wykryć usterkę',async t=>{
   const u=await utrata(t)
   for(const [n,p] of Object.entries(plikiW(u.zywe)))cpSync(join(u.kopia,n+'.sqlite'),p)
