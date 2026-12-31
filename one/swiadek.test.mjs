@@ -2,14 +2,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {cpSync,existsSync,mkdirSync,mkdtempSync,readdirSync,renameSync,rmSync} from 'node:fs'
-import {tmpdir} from 'node:os'
+import {cpSync,existsSync,mkdirSync,readdirSync,renameSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {obokDanych,PAMIEC_SWIADKA} from './swiadek.mjs'
+import {katalogProby} from './convergence/katalog-proby.mjs'
 
-const katalog=t=>{const k=mkdtempSync(join(tmpdir(),'swiadek-'));t.after(()=>rmSync(k,{recursive:true,force:true}));mkdirSync(join(k,'dane'));return k}
+const katalog=t=>{const k=katalogProby('swiadek-');mkdirSync(join(k,'dane'));return k}
 const DZIS='2026-07-06',BOL='Mam silny ból w klatce piersiowej',PLAN='Co mam dziś w planie?',ZAKRESY=['plan','treningi','odczucia','bol']
 const opcje=dir=>({teraz:Date.parse(DZIS+'T16:00Z'),zakresy:ZAKRESY,srodowisko:{beta:'Zamknięta Beta',katalogProby:dir}})
 const czat=(x,s,tekst)=>x.s.ok('czeslaw',{miejsce:'ogolne',tekst},s)

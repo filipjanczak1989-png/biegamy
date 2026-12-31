@@ -2,8 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
-import {cpSync,mkdirSync,mkdtempSync,readdirSync,renameSync,rmSync} from 'node:fs'
-import {tmpdir} from 'node:os'
+import {cpSync,mkdirSync,readdirSync,renameSync,rmSync} from 'node:fs'
 import {join} from 'node:path'
 import {randomBytes} from 'node:crypto'
 import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
@@ -11,11 +10,11 @@ import {intervalsProbny} from './convergence/intervals-probny.mjs'
 import {UJAWNIENIE} from './convergence/intervals.mjs'
 import {UJAWNIENIE_PLANU} from './convergence/plan-zegarka.mjs'
 import {SYSTEM} from './genesis/genesis.mjs'
+import {katalogProby} from './convergence/katalog-proby.mjs'
 
 const DZIS='2026-07-06',JUTRO='2026-07-07',ZAKRESY=['plan','treningi','odczucia','bol'],org='bm'
 async function scena(t,{zegarek=false}={}){
-  const k=mkdtempSync(join(tmpdir(),'plany-')),dane=join(k,'dane'),obraz=join(k,'obraz');mkdirSync(dane)
-  t.after(()=>rmSync(k,{recursive:true,force:true}))
+  const k=katalogProby('plany-'),dane=join(k,'dane'),obraz=join(k,'obraz');mkdirSync(dane)
   let icu=null,skok=3600000
   if(zegarek){icu=intervalsProbny();await icu.start();t.after(()=>icu.zamknij())}
   const x=await swiat(t,{teraz:Date.parse(DZIS+'T09:00Z'),zakresy:ZAKRESY,srodowisko:{beta:'Zamknięta Beta',katalogProby:dane,

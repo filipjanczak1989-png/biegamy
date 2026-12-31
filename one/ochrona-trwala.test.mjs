@@ -4,8 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
-import {tmpdir} from 'node:os'
+import {copyFileSync,existsSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {straz,PAMIEC_DNI} from './czeslaw/bezpieczenstwo.mjs'
@@ -14,6 +13,7 @@ import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
 import {intervalsProbny} from './convergence/intervals-probny.mjs'
 import {UJAWNIENIE} from './convergence/intervals.mjs'
 import {UJAWNIENIE_PLANU} from './convergence/plan-zegarka.mjs'
+import {katalogProby} from './convergence/katalog-proby.mjs'
 const DOBA=86400000,DZIS='2026-12-23',PLAN=/\d(?:,\d+)? km|\d ?[x×] ?\d/,BOL='Mam silny ból w klatce piersiowej'
 const zajmij=plik=>{const b=new DatabaseSync(plik);b.exec('BEGIN IMMEDIATE');return ()=>{b.exec('ROLLBACK');b.close()}}
 const pauza=ms=>new Promise(ok=>setTimeout(ok,ms))
@@ -83,7 +83,7 @@ test('nie przyjmuje żaden plik: człowiek o tym wie, karta dostaje alarm do odd
 
 // Osobny proces: wszystko odmawia, a potem serwer ginie bez pożegnania. Zegar podaje próba.
 test('nagły koniec procesu, gdy nie zapisywał żaden plik: osoba z tamtej rozmowy potwierdza raz, reszta widzi zdanie',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite'),T=1.8e12
   const kod=`import {DatabaseSync} from 'node:sqlite';import {straz} from ${JSON.stringify(new URL('czeslaw/straz.mjs',import.meta.url).href)};import {zapasOchrony,plikiOchrony} from ${JSON.stringify(new URL('zapas-ochrony.mjs',import.meta.url).href)}
     let teraz=${T};const zegar=()=>teraz,db=new DatabaseSync(${JSON.stringify(plik)}),zapas=zapasOchrony(${JSON.stringify(plik)},{zegar}),s=straz({zegar,db,zapas});s.rozmawia('ania');s.rozmawia('ola')
@@ -114,7 +114,7 @@ test('nagły koniec procesu, gdy nie zapisywał żaden plik: osoba z tamtej rozm
 })
 
 test('nagły koniec i szybki powrót przy sprawnych plikach: żadnych pytań, bo zgłoszenia były zapisane',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite');let teraz=1.8e12
   const zegar=()=>teraz,a=zapasOchrony(plik,{zegar});t.after(()=>a.zamknij())
   a.rozmawia('ania')
@@ -124,7 +124,7 @@ test('nagły koniec i szybki powrót przy sprawnych plikach: żadnych pytań, bo
 })
 
 test('starsza baza w miejscu nowszej: późniejszy alarm zostaje, a sprawa zamknięta po kopii nie wraca. Dawne wydanie bez zapasu niczego nie psuje',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite'),stara=join(dir,'stara.sqlite');let teraz=1.8e12
   const zegar=()=>++teraz,otworz=(zZapasem=true)=>{const db=new DatabaseSync(plik),zapas=zZapasem?zapasOchrony(plik,{zegar}):null,s=straz({zegar,db,zapas});return {s,koniec(){s.zamknij();zapas?.zamknij();db.close()}}}
   let o=otworz()
@@ -149,7 +149,7 @@ test('starsza baza w miejscu nowszej: późniejszy alarm zostaje, a sprawa zamkn
 })
 
 test('odtworzenie z kopii: ochrona z poprzednich baz przechodzi, a bez nich każda osoba potwierdza raz',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite'),nowa=join(dir,'nowa.sqlite'),pusta=join(dir,'pusta.sqlite');let teraz=1.8e12
   const zegar=()=>teraz,z=zapasOchrony(plik,{zegar})
   z.zapisz('ania',new Map([['112',teraz]]));z.zamknij()
@@ -168,7 +168,7 @@ test('odtworzenie z kopii: ochrona z poprzednich baz przechodzi, a bez nich każ
 })
 
 test('czas przechowywania i usuwanie takie same jak w bazie: po terminie, po „Usuń zapis” i po usunięciu konta nie zostaje nic',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite'),p=plikiOchrony(plik);let teraz=1.8e12
   const zegar=()=>teraz,db=new DatabaseSync(plik),zapas=zapasOchrony(plik,{zegar}),s=straz({zegar,db,zapas}),wiersze=t=>{const b=new DatabaseSync(p.baza,{readOnly:true});try{return b.prepare('SELECT count(*) n FROM '+t).get().n}finally{b.close()}}
   s.rozmawia('ania-tajna');s.zapisz('ania-tajna','112');s.zapisz('ola','choroba')
@@ -185,7 +185,7 @@ test('czas przechowywania i usuwanie takie same jak w bazie: po terminie, po „
 })
 
 test('zepsuty zapas nie blokuje One na zawsze i nie udaje, że nic nie było',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite');writeFileSync(plikiOchrony(plik).baza,'to nie jest baza '.repeat(500))
   const z=zapasOchrony(plik)
   assert.notEqual(z.niepewny('ania'),null)
@@ -230,7 +230,7 @@ test('jednego z dwóch miejsc nie da się odczytać: brak odczytu nie jest dowod
 })
 
 test('alarm zamknięty, gdy zapas był zajęty: po restarcie nie wraca z zapasu, bo baza zna późniejsze zamknięcie',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite');let teraz=1.8e12
   const zegar=()=>++teraz,otworz=()=>{const db=new DatabaseSync(plik),zapas=zapasOchrony(plik,{zegar}),s=straz({zegar,db,zapas});return {s,koniec(){s.zamknij();zapas.zamknij();db.close()}}}
   let o=otworz();o.s.zapisz('ania','112')
@@ -244,7 +244,7 @@ test('alarm zamknięty, gdy zapas był zajęty: po restarcie nie wraca z zapasu,
 })
 
 test('usunięcie konta przy działającym serwerze, którego tętno się spóźnia (uśpiona maszyna): nikt inny nie dostaje pytania, a prawdziwa przerwa nadal je daje',t=>{
-  const dir=mkdtempSync(join(tmpdir(),'ochrona-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const dir=katalogProby('ochrona-')
   const plik=join(dir,'klub.sqlite');let teraz=Date.now()-3600000
   const zegar=()=>teraz,z=zapasOchrony(plik,{zegar})
   z.rozmawia('ela');z.rozmawia('ania');z.zapisz('ania',new Map([['112',teraz]]));z.odloz('ola',new Map([['112',teraz]]))

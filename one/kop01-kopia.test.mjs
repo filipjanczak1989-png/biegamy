@@ -2,9 +2,8 @@
 // Przebieg jak w próbie Astry V: kopia, potem cofnięcia, alarm i usunięcie konta, potem utrata serwera i odtworzenie.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cpSync,mkdtempSync,readFileSync,renameSync,rmSync} from 'node:fs'
+import {cpSync,readFileSync,renameSync,rmSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
-import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {randomBytes} from 'node:crypto'
 import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
@@ -12,14 +11,15 @@ import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {ZAKRESY} from './genesis/zdarzenia.mjs'
 import {czytajRejestr,odtworz,plikiW,przedStartem,swiadekPrzyKopiach,usunieciaZBazy,uzgodnij,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa} from './hosting/usuniecia.mjs'
+import {katalogProby} from './convergence/katalog-proby.mjs'
 const klucz=randomBytes(32).toString('hex'),T=Date.parse('2026-12-23T17:00:00Z')
 const zgoda=(g,kto,trener='piotr',org='bm')=>g.udzielZgody(kto,{org,odbiorca:trener,zakresy:ZAKRESY,tekst:'syntetyczna'})
 
 const trenerzy=(katalog,kto)=>{const db=new DatabaseSync(plikiW(katalog).genesis,{readOnly:true});try{return db.prepare("SELECT trener FROM g_relacje WHERE zawodnik=? AND stan='aktywna'").all(kto).map(r=>r.trener)}finally{db.close()}}
 
 async function utrata(t){
-  const dir=mkdtempSync(join(tmpdir(),'kop01-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  const zywe=join(dir,'zywe'),kopie=join(dir,'kopie');cpSync(mkdtempSync(join(tmpdir(),'pusty-')),zywe,{recursive:true})
+  const dir=katalogProby('kop01-')
+  const zywe=join(dir,'zywe'),kopie=join(dir,'kopie');cpSync(katalogProby('pusty-'),zywe,{recursive:true})
   const x=await swiat(t,{zakresy:ZAKRESY,srodowisko:{beta:'Zamknięta Beta',katalogProby:zywe,swiadekProby:swiadekPrzyKopiach(kopie)}}),{s,g}=x
   for(const id of ['klub','usun']){g.utworzKonto(SYSTEM,{id,nazwa:'Próba '+id});g.nadajRole('ewa',{org:'bm',konto:id,rola:'zawodnik'});g.polaczZTrenerem('ewa',{org:'bm',zawodnik:id,trener:'piotr'});zgoda(g,id)}
   await s.ok('zapiszReczny',{utc:Date.parse('2026-12-22T09:00Z'),metry:4257,czas:1299,wersja:0,potwierdzam:true},await x.wejdz('ania'))
