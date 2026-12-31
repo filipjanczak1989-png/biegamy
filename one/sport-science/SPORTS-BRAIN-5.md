@@ -65,7 +65,9 @@ Przeszkody w obecnym One:
 3. Wirtualny Bieg Mikołajkowy pozostaje nienaruszony.
 4. Regulamin każdej dawnej akcji musi sprawdzić człowiek.
 
-**Sprostowanie.** Wcześniej pisałem tu o „nagrodach” i „miejscach nagradzanych”. BiegaMy nie wysyła nagród rzeczowych, a to słowo było moim skrótem na dopuszczenie kilometrów do klasyfikacji. Usunąłem je z zasad, kodu i kontraktu. Kamienie w One są wspólne dla całej akcji, a nie osobiste; niczego w nich nie zmieniam. Odznaki, medale i kamienie są poza zakresem do decyzji Dyrektora.
+**Sprostowanie.** Wcześniej pisałem tu o „nagrodach” i „miejscach nagradzanych”. BiegaMy nie wysyła nagród rzeczowych, a to słowo było moim skrótem na dopuszczenie kilometrów do klasyfikacji. Usunąłem je z zasad, kodu i kontraktu. Kamienie w One są wspólne dla całej akcji, a nie osobiste; niczego w nich nie zmieniam. 
+
+**Decyzja Dyrektora z 31.12.2026: „Odznaka zostaje”.** Zdobyta odznaka w One zostaje, także gdy poprawka treningu odbierze jej podstawę. Kilometry, rekordy i miejsca liczą się wtedy od nowa, odznaka nie. Decyzja nie mówi o nadużyciach: osobna decyzja audytora w One (`heritage/historia.mjs`) zostaje bez zmian. Dziś One po korekcie pokazuje odznakę jako „unieważniona” (`los-medalu.mjs`, `heritage/most.mjs`), więc zmiana należy do Klaudiusza I.
 
 ## Podstawianie z dziennika (J17-04)
 

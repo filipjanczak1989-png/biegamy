@@ -76,6 +76,11 @@
    "maByc": "tylko czesci z rekord.stan = dopuszczony; oczekujące widoczne osobno; próg pełnego dystansu bez zmian"
   },
   {
+   "plik": "one/los-medalu.mjs, one/heritage/most.mjs (uzgodnij), one/heritage/ciaglosc.mjs",
+   "dzis": "po korekcie treningu odznaka dostaje stan „unieważniona”",
+   "maByc": "zdobyta odznaka zostaje ważna mimo korekty (decyzja Dyrektora z 31.12.2026); historia ocen i decyzja audytora o nadużyciu bez zmian; testy oczekujące unieważnienia po korekcie zmienia integrator z powołaniem na tę decyzję"
+  },
+  {
    "plik": "one/akcje.mjs",
    "dzis": "suma wszystkich wpisów; okno zamknięte zwraca metry: null; zapisany kamień nie wraca po korekcie sumy",
    "maByc": "suma z doKlasyfikacji, gdzie klasyfikacja.stan = dopuszczony; osobna historia wersji zamkniętej akcji (zamkniecie-akcji.mjs); kamienie bez zmian"
@@ -1021,6 +1026,6 @@
  },
  "pozaZakresem": [
   "nagrody rzeczowe: BiegaMy ich nie wysyła",
-  "odznaki, medale i kamienie akcji: bez zmian do czasu decyzji Dyrektora"
+  "nowe odznaki, medale i kamienie: nic nie dodajemy"
  ]
 }
