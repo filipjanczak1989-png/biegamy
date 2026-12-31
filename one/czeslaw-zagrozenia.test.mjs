@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {POZIOMY} from './czeslaw/straz.mjs'
-import {opowiesc} from './czeslaw/zagrozenia.mjs'
+import {kryzysBezNazwy,opowiesc,stanNagly} from './czeslaw/zagrozenia.mjs'
 import {poziomObjawu} from './czeslaw/glos.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
 
@@ -191,6 +191,12 @@ test('film, książka i dawna historia nie wstrzymują planu, ale ten sam objaw 
   for(const z of ['Oglądałem serial i nagle ścisnęło mnie w klatce, ledwo oddycham','Dwa lata temu miałem zawał, a teraz znowu mnie ściska w klatce i duszno mi'])assert.equal((await pytaj(z)).poziom,'112',z)
   assert.equal(opowiesc(plaski('Mój pies zjadł kurczaka i wymiotuje')),true)
   assert.equal(opowiesc(plaski('Pies mnie pogryzł i krew leci')),false)
+})
+// Wprost, bez rozmowy: sąsiednia warstwa potrafi zasłonić brak jednej reguły.
+test('same reguły: krwawe wymioty są nagłe, film nie jest, a wyjazd to nie zniknięcie',()=>{
+  assert.equal(stanNagly(plaski('Haftuję krwią')),true)
+  assert.equal(stanNagly(plaski('Oglądałem film, gość miał ucisk w klatce i nie mógł oddychać')),false)
+  assert.deepEqual(['Niedługo mnie nie będzie','Niedługo mnie nie będzie, wyjeżdżam','Za tydzień mnie nie będzie, urlop'].map(z=>kryzysBezNazwy(plaski(z))),[true,false,false])
 })
 test('reguły Cloud III są wpięte: słychać to, czego nie znały poprzednie, a zwykły zwrot nie udaje dolegliwości',{skip:process.env.BM_ROZPOZNANIE==='bez'},async t=>{
   const pytaj=await rozmowa(t)
