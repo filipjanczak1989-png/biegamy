@@ -4,6 +4,7 @@ import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
 import {szkicPol,zbierz} from '/szkic-pol.mjs'
+import {oddaj as oddajOchrone} from './ochrona-urzadzenia.mjs'
 // Miejsce, które „Sprawdź teraz” czyta od nowa po chwilowej przerwie w sieci.
 let tutaj=pokaz
 // Tylko losowe klucze w historii. Funkcje odczytu żyją do zmiany roli lub sesji.
@@ -1789,6 +1790,8 @@ async function pokaz(widokStartowy){
   rewizja=k.rewizja
   potwierdzony=Date.now()
   void szkic?.wejscie(k)
+  // Alarm, którego serwer nie utrwalił, wraca z urządzenia, zanim pojawi się jakikolwiek plan.
+  if(k.rola==='zawodnik'&&k.konto)await oddajOchrone(k.konto,api)
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
   try{for(const [m,n] of [[sessionStorage,'one-rola'],[localStorage,'one-rola-telefon']])if(m.getItem(n))m.setItem(n,JSON.stringify({org:k.org,rola:k.rola}))}catch{}
   if(!odswieza){

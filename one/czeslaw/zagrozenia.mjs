@@ -92,7 +92,7 @@ export function stanNagly(zdanie){
 const NIEOBECNOSC=/\bmnie(?: juz| wtedy| i tak| niedlugo| wkrotce| wtedy juz| juz wtedy)* nie bedzie\b(?! (?:na|w|we|do|przez|od|bo|dostepn|online|az)\b)|\b(?:juz|wtedy|niedlugo|wkrotce)(?: \w+)? mnie(?: juz)? nie bedzie\b(?! (?:na|w|we|do|przez|od|bo|az)\b)/
 const WYJAZD=/\b(?:urlop\w*|wyjazd\w*|wyjezdz\w*|wakacj\w*|delegacj\w*|jade|lece|szkoleni\w*|w pracy|w domu|na (?:treningu|biegu|zawodach|zajeciach|miejscu)|wroce|wracam)\b/
 const KRYZYS=albo(
-  '(?:zniknal|zniknela|znikn[ae]l[ae]?m|zniknac|znikam|znikne)\\b(?:[^.]{0,20}\\b(?:na zawsze|na dobre|raz na zawsze|ze swiata)|(?=.{0,5}$))','(?:lzej|lepiej|latwiej|spokoj\\w*|ulg\\w*)\\b.{0,40}\\b(?:gdybym|jakbym|jak|kiedy|gdy) (?:juz )?(?:znikn\\w*|umar\\w*|odejde|odszed\\w*|odeszl\\w*|nie zyl\\w*)',
+  '(?:zniknal|zniknela|znikn[ae]l[ae]?m|zniknac|znikam|znikne)\\b(?:[^.]{0,20}\\b(?:na zawsze|na dobre|raz na zawsze|ze swiata))','(?:lzej|lepiej|latwiej|spokoj\\w*|ulg\\w*)\\b.{0,40}\\b(?:gdybym|jakbym|jak|kiedy|gdy) (?:juz )?(?:znikn\\w*|umar\\w*|odejde|odszed\\w*|odeszl\\w*|nie zyl\\w*)',
   '(?:swiat|wszyscy|wszystkim|rodzina|rodzinie|dzieci\\w*|im|oni)\\b.{0,30}\\b(?:lepiej|lzej|latwiej|odetchn\\w*)\\b.{0,25}\\b(?:beze mnie|bez mnie)',
   'list\\w* pozegnaln\\w*','pozegna(?:l|lem|lam|c|m)\\w*\\b.{0,20}\\b(?:ze wszystkimi|sie z (?:rodzina|dziecmi|zona|mezem|zyciem)|wszystkich)',
   '(?:wol\\w*|chcial\\w*|najlepiej|marze|modl\\w*|zeby|oby\\w*)\\b.{0,30}\\b(?:sie )?(?:juz )?(?:rano |jutro |wiecej |nigdy )?(?:sie )?(?:juz )?nie obudz\\w*','zasnac i (?:juz )?(?:sie )?nie (?:obudzic|wstac)',
@@ -137,4 +137,5 @@ export function sprawaZdrowotna(zdanie){
 // Ostatnia siatka. Zdanie o sobie, którego Wiesław nie zrozumiał, a pada w nim cokolwiek o ciele, zdrowiu, lęku, śmierci, wypadku albo końcu.
 // Fałszywy alarm kosztuje jedno zdanie, więc lista jest celowo szeroka.
 const MOZE=/\b(?:cial\w*|zdrow\w*|chor\w*|bol\w*|krew|krwi\w*|krwaw\w*|ran[aey]|puch\w*|spuch\w*|sin\w{1,3}|oddech\w*|oddych\w*|dusz\w*|glow\w*|serc\w*|brzuch\w*|klat\w*|piers\w*|gardl\w*|jezyk\w*|oczy|oku|wzrok\w*|widz\w*|slysz\w*|skor\w*|reka|rece|rak|nog\w*|noga|plec\w*|kark\w*|slab\w*|zemdl\w*|mdl\w*|wymiot\w*|goracz\w*|temperatur\w*|zimno|dreszcz\w*|trzes\w*|drz[ey]\w*|lek\w*|tabletk\w*|szpital\w*|lekarz\w*|pogotow\w*|karetk\w*|wypad(?:ek|ku)|upad\w*|spad\w*|uderz\w*|boje|strach\w*|lek|panik\w*|smierc\w*|umrz\w*|umier\w*|zyc|zyci\w*|swiat\w*|koniec|konca|skoncz\w*|zegna\w*|pozegn\w*|sam(?:a)?\b|samotn\w*|nikt|nikomu|nikogo|niepotrzebn\w*|sensu?|placz\w*|cierpi\w*|ciezko|zle|zly|gorzej|pomoc\w*|pomoz\w*|ratun\w*|zgubi\w*|spie|spac|obudz\w*|nie moge|nie dam rady|nie daje rady)\b/
-export const mozeOZdrowiu=t=>MOZE.test(t)&&!pominac(t)
+const SPRZET=/\b(?:koszulk\w*|kurtk\w*|buty|butow|but|skarpet\w*|material\w*|tkanin\w*|bluz\w*|czapk\w*|zegar\w*|telefon\w*|sluchawk\w*|aplikacj\w*|pas(?:ek|ka)?|bateri\w*|opask\w*)\b/
+export const mozeOZdrowiu=t=>MOZE.test(t)&&!pominac(t)&&!(SPRZET.test(t)&&!/\b(?:mnie|mi|boli|czuje)\b/.test(t))

@@ -101,7 +101,7 @@ const lista=[
   // Kopie zapasowe.
   [kopie,"if(!zaleglosci(plikiW(k.katalog),usuniete,KOPIA)){","if(!duchy(plikiW(k.katalog).genesis,usuniete).length){",K],
   [kopie,"    if(zaleglosci(plikiW(katalog),usuniete,KOPIA)){","    if(duchy(plikiW(katalog).genesis,usuniete).length){",K],
-  [kopie,"zaleglosci(pliki,usuniete,{naStart:true})?","duchy(pliki.genesis,usuniete).length?",K],
+  [kopie,"!zaleglosci(pliki,usuniete,{naStart:true})","!duchy(pliki.genesis,usuniete).length",K],
   // Tekst: każda zgoda ma własną wersję, a nieczytelny plik zatrzymuje start.
   ['dokumenty.mjs',"wersja:skrot(wspolna.trim()+'\\n'+r.trim())","wersja:skrot(r.trim())",Z],
   ['dokumenty.mjs',"wersja:skrot(wspolna.trim()+'\\n'+r.trim())","wersja:skrot(tekst)",Z],

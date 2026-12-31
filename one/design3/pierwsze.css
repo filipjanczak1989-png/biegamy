@@ -376,3 +376,30 @@ body:has(main.pf[data-ekran="Wiesław"])>aside[role=status]{max-height:12dvh;ove
  :root body>header:has(.pf-account)>a{flex:none;max-width:4.2em;line-height:1.15;font-size:13px}
  :root body .pf-account summary{max-width:5.4em;padding:7px 2px;font-size:13px;line-height:1.15}
 }
+
+/* Alarm. Numer poza przewijanym wątkiem i w otwartym dialogu. */
+:root body main .cz-okno:not([data-wstrzymany]) .cz-ratunek{display:none}
+:root body main .cz-okno[data-wstrzymany] .cz-ratunek{
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ font:750 1rem/1.1 var(--ds-font);background:#ffd4bd;color:#301207;
+ padding:3px 6px;border-radius:10px;text-decoration:underline;overflow-wrap:anywhere
+}
+:root body main .cz-ratunek:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
+:root body main.pf .rozmowa-one[data-wstrzymany]{
+ grid-template-rows:auto auto minmax(0,1fr);
+ & .cz-gora{flex-wrap:wrap}
+ & .cz-gora .cz-ratunek{flex-basis:100%}
+ & .cz-alarm-status:not(:empty){padding:8px;border-inline-start:4px solid var(--ds-pop)}
+ & .cz-strumien{padding-block:6px}
+ & .cz-czat{display:block;overflow:auto;overscroll-behavior:contain}
+ & .cz-strumien{overflow:visible}
+ & .cz-sprawa button{overflow-wrap:anywhere;white-space:normal}
+}
+:root body main.pf .rozmowa-one[data-wstrzymany]:has(dialog[open])>.cz-ratunek{visibility:hidden}
+:root body main.pf .rozmowa-one[data-wstrzymany] .cz-dymek .cz-telefony a[href="tel:112"]{display:none}
+
+/* Alarm, którego serwer nie utrwalił. Stoi nad każdym ekranem, dopóki nie ma potwierdzenia. */
+.ochrona-urzadzenia{position:relative;z-index:50;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0;padding:12px 16px;background:#301207;color:#ffe9dd;font:500 1rem/1.4 var(--ds-font,system-ui)}
+.ochrona-urzadzenia p{margin:0;flex:1 1 16rem}
+.ochrona-urzadzenia a{display:inline-flex;align-items:center;min-height:44px;padding:4px 16px;border-radius:10px;background:#ffd4bd;color:#301207;font-weight:750}
+.ochrona-urzadzenia a:focus-visible{outline:3px solid #ffe9dd;outline-offset:2px}

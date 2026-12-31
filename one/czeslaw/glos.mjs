@@ -109,7 +109,7 @@ const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
 const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
 // Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
 // i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
-const nagle=z=>{const t=pisownia(z);return !oSlowie(t)&&(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112'||stanNagly(t))}
+const nagle=z=>{const t=pisownia(z);return !oSlowie(t)&&(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112'||stanNagly(bezZaprzeczen(t)))}
 // Ciąża z krwawieniem, silnym bólem brzucha albo bez ruchów dziecka: najpierw pomoc, jednym zdaniem. Trening nie pada wcale.
 const W_CIAZY_TERAZ=Object.freeze({
   ja:['Zadzwoń teraz pod 112. W ciąży krwawienie, silny ból brzucha, odejście wód albo brak ruchów dziecka trzeba sprawdzić od razu.','Powiedz dyspozytorowi, że jesteś w ciąży i co się dzieje. Poproś kogoś, żeby przy Tobie został. Nie prowadź samochodu i nie czekaj, aż przejdzie.'],

@@ -122,3 +122,30 @@ test('świadek pamięta tyle co rejestr usunięć. Baza starsza od jego pamięci
   assert.throws(otworz,e=>e.kod===503&&/starsze niż pamięć/.test(e.message))
   assert.ok(existsSync(plik))
 })
+
+test('kopia odtworzona bez świadka: ogon z rejestru usunięć ustępuje ciągowi od świadka. Usunięcie, którego świadek nie zna, zatrzymuje start',t=>{
+  const k=katalog(t),dane=join(k,'dane'),plik=join(dane,'genesis.sqlite'),sw=obokDanych(dane)
+  zalozone(plik,sw).zamknij()
+  cpSync(dane,join(k,'obraz'),{recursive:true})
+  let g=genesis(plik,{swiadek:sw})
+  g.usunKonto(SYSTEM,{konto:'os0',powod:'decyzja-operatora'})
+  g.utworzKonto(SYSTEM,{id:'nowa',nazwa:'Nowa'})
+  const koniec=g.stan()
+  g.zamknij()
+  const zObrazu=()=>{rmSync(dane,{recursive:true});cpSync(join(k,'obraz'),dane,{recursive:true})}
+  // Rejestr usunięć zna usunięcie os0, ale nie wie o nowym koncie.
+  zObrazu()
+  g=genesis(plik);g.usunKonto(SYSTEM,{konto:'os0',powod:'odtworzenie-kopii'});g.zamknij()
+  g=genesis(plik,{swiadek:sw})
+  assert.deepEqual([g.stan(),g.usuniete('os0'),g.spis(SYSTEM).konta.includes('nowa'),g.sprawdz().ok],[koniec,true,true,true])
+  g.odtworz()
+  g.zamknij()
+  // Rejestr zna usunięcie, o którym świadek nie słyszał. Odcięcie tego ogona przywróciłoby konto.
+  zObrazu()
+  g=genesis(plik);g.usunKonto(SYSTEM,{konto:'os1',powod:'odtworzenie-kopii'});g.zamknij()
+  assert.throws(()=>genesis(plik,{swiadek:sw}),e=>e.kod===503&&/różnymi drogami/.test(e.message))
+  // Osoba zdążyła coś zrobić na odtworzonej kopii. Tego też nie wolno po cichu wyrzucić.
+  zObrazu()
+  g=genesis(plik);g.usunKonto('os1',{konto:'os1',powod:'decyzja-uzytkownika'});g.zamknij()
+  assert.throws(()=>genesis(plik,{swiadek:sw}),e=>e.kod===503)
+})
