@@ -1,0 +1,46 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One · Gotowość wydania</title>
+<style>
+*{box-sizing:border-box}body{background:#101820;color:#eff4f9;margin:3vw;font:16px/1.48 system-ui}header{border-top:5px solid #ff904d;padding-top:1rem}h1{font-size:clamp(23px,3vw,44px);margin:0}code{overflow-wrap:anywhere}a,.PASS{color:#65dfce}.FAIL,.BLOCK,strong{color:#ffa56d}button,input,select{margin:.35rem .25rem .35rem 0;padding:.6rem;font:inherit;color:inherit;background:#20394b;border:1px solid #738e9f;border-radius:.3rem}button[aria-pressed=true]{color:#10202a;background:#ffb075}button{cursor:pointer}section{overflow:auto;max-height:58vh}td,th{padding:.75rem;vertical-align:top;min-width:9rem;text-align:left;border-bottom:1px solid #405063}td{overflow-wrap:anywhere}td:nth-child(2),td:nth-child(6){min-width:18rem}th{position:sticky;top:0;background:#283d4c}td:first-child{position:sticky;left:0;background:#132330;min-width:7rem}label{display:inline-block}p{max-width:95ch;margin:.5rem 0}output{color:#a1e5e3}details{margin:.7rem 0}summary{cursor:pointer}pre{white-space:pre-wrap}
+</style><header><small>ASTRA CLOUD I　/　RELEASE DOCTOR　/　X</small>
+<h1>Gotowość BiegaMy One · <strong id="verdict"></strong></h1>
+<code id="sha"></code><p id="all"></p><p id="debt"></p>
+<p>Wiersze mogą współdzielić próbę. PASS dotyczy wyłącznie opisanego zakresu na danych syntetycznych. Wejście do ekranu nie potwierdza zapisu. VIII i IX to archiwum.</p>
+<details><summary>Testy Node i pierwsza seria Chromium</summary><pre id="stats"></pre></details>
+<a href="matrix.csv">Pełna historia CSV</a> · <a href="modules.csv">Moduły</a> · <a href="tests.csv">Testy bez oceny UI</a> · <a href="code.csv">Pliki i importy</a> · <a href="routes.csv">Dawne strony</a> · <a href="spec.csv">Specyfikacje</a> · <a href="decision.json">JSON</a></header>
+<nav><button>Kontrole</button><button>Moduły</button><button>Specyfikacje</button></nav>
+<label>Szukaj <input id="q" type="search"></label>
+<label id="state">Wynik X <select id="s"><option value="">Wszystkie</option></select></label>
+<label id="prev"><input id="lag" type="checkbox">633 bez powtórki w IX</label> <output id="n"></output>
+<section tabindex="0" aria-label="Wyniki"><table><thead></thead><tbody></tbody></table></section>
+<script>
+const [doc,...sets]=/*DATA*/,el=id=>document.getElementById(id)
+let view=0
+const counts=a=>Object.entries(a).map(([k,v])=>v+' '+k).join(' · ')
+el('all').textContent='675 kontroli  /  '+counts(doc.total)
+el('debt').textContent='633 bez powtórki w IX  /  '+counts(doc.debt633)
+el('verdict').textContent=doc.status
+el('sha').textContent=doc.product
+el('stats').textContent=JSON.stringify({Node:doc.node,Chromium:doc.browser},null,2)
+for(let k of Object.keys(doc.total))el('s').add(new Option(k,k))
+const btn=[...document.querySelectorAll('button')]
+function render(){
+ const [head,...rows]=sets[view]
+ btn.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===view)))
+ for(let id of ['prev','state'])el(id).style.display=view?'none':'inline-block'
+ const visible=rows.filter(r=>(view||(!el('lag').checked||r[8]==='NOT TESTED')&&(!el('s').value||el('s').value===r[2]))&&r.join(' ').toLowerCase().includes(el('q').value.toLowerCase()))
+ el('n').textContent=visible.length+' / '+rows.length
+ function line(row,tag){
+ const tr=document.createElement('tr')
+ row.forEach((v,i)=>{const td=document.createElement(tag);td.textContent=v
+ if(!view&&i===2)td.className=v
+ if(!view&&i===6&&tag==='td'&&/^[a-zA-Z0-9_./-]+$/.test(v)&&!v.startsWith('/')&&!v.includes('..')){const a=document.createElement('a');a.textContent=v;a.href=v;td.replaceChildren(a)}
+ tr.append(td)})
+ return tr}
+ document.querySelector('thead').replaceChildren(line(head,'th'))
+ document.querySelector('tbody').replaceChildren(...visible.map(r=>line(r,'td')))
+}
+btn.forEach((b,i)=>b.onclick=()=>{view=i;el('q').value='';render()})
+for(let id of ['q','lag','s'])el(id).oninput=render
+render()
+</script></html>
