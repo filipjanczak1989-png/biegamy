@@ -203,7 +203,7 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   assert.deepEqual([cz.kopia('ania').rozmowy.length,cz.kopia('ela').rozmowy.length],[0,2],'usunięcie rozmowy Ani nie rusza rozmowy Eli')
   await cz.zaproponuj(e2,{narzedzie:'dodaj-start',dane:{nazwa:'Start Eli',dzien:'2027-05-01',metry:5000}})
   assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0,podpowiedzi:0,zarty:0})
-  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[],zarty:[]})
+  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[],zarty:[],ostroznosc:[]})
 })
 
 test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje tylko pola celu, a jego tekst niczego nie uruchamia',async t=>{
@@ -335,8 +335,8 @@ test('sprzątanie przez most: serwer woła je sam, najwyżej raz na minutę, a c
   assert.equal(most.sprzataj(t0+60000),3)
   assert.equal(most.sprzataj(t0-5),4,'zegar cofnięty')
   const serwer=readFileSync(new URL('serwer.mjs',import.meta.url),'utf8')
-  assert.match(serwer,/const \{typ,q=\{\},sesja,rewizja,karta\}=zadanie\n[^\n]*\n[^\n]*\n\s+czeslaw\?\.sprzataj\(\)/,'sprzątanie przed każdym poleceniem')
-  assert.match(serwer,/setInterval\(\(\)=>\{try\{czeslaw\.sprzataj\(\)\}catch\(e\)\{diagnostyka\?\.zglos\(e,\{praca:'pamięć Wiesława'\}\)\}\},3600000\)/)
+  assert.match(serwer,/const \{typ,q=\{\},sesja,rewizja,karta\}=zadanie\n[^\n]*\n[^\n]*\n\s+if\(tozsamosc\)sprzataj\(\)/,'sprzątanie przed każdym poleceniem')
+  assert.match(serwer,/try\{if\(czeslaw\)return czeslaw\.sprzataj\(\)\}catch\(e\)[^\n]*\n\s+try\{return uslugi\.sprzatajPamiec\?\.\(\)\}[\s\S]{0,120}setInterval\(sprzataj,3600000\)/)
   assert.match(serwer,/sprzatanieCzeslawa\?\.unref\(\)/)
   assert.match(serwer,/clearInterval\(sprzatanieCzeslawa\)/)
 })
@@ -358,9 +358,9 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['alarmy.mjs','bezpieczenstwo.mjs','domysl.mjs','dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontekst.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','negocjacje.mjs','odzew.mjs','okresy.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','poczatek.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','tempo.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wiedza.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
+  assert.deepEqual(pliki.sort(),['alarmy.mjs','bezpieczenstwo.mjs','domysl.mjs','dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kontekst.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','negocjacje.mjs','odzew.mjs','okresy.mjs','opisy.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','poczatek.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','rekomendacje.mjs','router.mjs','rozmowa.mjs','rozmowca.mjs','rozpoznanie.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','tempo.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wiedza.mjs','wieslaw.mjs','wprost.mjs','zagrozenia.mjs','zespol.mjs'])
   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
-  const OBLICZENIA={'sport.mjs':['../rodzaje.mjs','../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs'],'watek.mjs':['../rodzaje.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
+  const OBLICZENIA={'sport.mjs':['../rodzaje.mjs','../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs'],'watek.mjs':['../rodzaje.mjs','../sport-science/jednostki.mjs'],'rachunek.mjs':['../sport-science/jednostki.mjs','../sport-science/zrodlo-liczby.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
   while(kolejka.length){
     const adres=kolejka.pop()
     if(czyste.has(adres))continue
@@ -372,7 +372,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')
-    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto'||OBLICZENIA[n]?.includes(z),n+' importuje spoza silnika: '+z)
+    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto'||/^\.\.\/ochrona\/(straz|wyjasnienie|kasowanie)\.mjs$/.test(z)||OBLICZENIA[n]?.includes(z),n+' importuje spoza silnika: '+z)
   }
   // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
   // Listy celowych usterek wymieniają pliki z nazwy, ale niczego nie uruchamiają.
@@ -380,7 +380,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
   assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
   assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])
-  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi,\{paraOne\}\):null/,'Wiesław poza laboratorium')
+  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/if\(tozsamosc\?\.laboratorium&&moduly\.dziala\('czeslaw-rozmowa'\)\)try\{czeslaw=wymagany\('\.\/czeslaw-most\.mjs'\)\.mostCzeslawa\(uslugi,\{paraOne,rekomendacje:moduly\.dziala\('wieslaw-rekomendacje'\)\}\)\}/,'Wiesław poza laboratorium')
   const mapa=readFileSync(new URL('convergence/mapa-danych.mjs',one),'utf8')
   for(const t of ['czeslaw_rozmowy','czeslaw_propozycje'])assert.match(mapa,new RegExp(t+':\\{kolumny:'),t)
 })

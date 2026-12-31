@@ -64,7 +64,7 @@ test('rower i siła z planu trenera rozliczają się z dziennikiem u zawodnika i
   assert.equal(await x.st('wykonanieTreningu',{id:1,wersja:1,nr:2,stan:'wykonany',dostawca:'aktywnosc',wpis:nr(2)},x.ania),400,'spacer to nie siła')
   assert.equal(await x.st('wykonanieTreningu',{id:1,wersja:1,nr:2,stan:'wykonany',dostawca:'aktywnosc',wpis:nr(9)},x.ania),404)
   const r=await ok('raportTreningow',{cel:'ania',od:PON,do:'2026-12-27'},x.piotr)
-  assert.deepEqual(r.plan,{jednostek:3,wykonane:1,niewykonane:0,brakDanych:1,przedNami:1,zaplanowane:{metry:0,sekundy:7800},dystans:{jednostek:0,plan:0,wykonano:0},czas:{jednostek:1,plan:3600,wykonano:4500}})
+  assert.deepEqual(r.plan,{jednostek:3,wykonane:1,czesciowe:0,niewykonane:0,brakDanych:1,przedNami:1,zaplanowane:{metry:0,sekundy:7800},dystans:{jednostek:0,plan:0,wykonano:0},czas:{jednostek:1,plan:3600,wykonano:4500}})
   assert.deepEqual([r.grupy.rower.ile,r.grupy.rower.metry,r.grupy.inne.bezDystansu,r.grupy.bieg.ile,r.pozaPlanem,r.tygodnie.length],[1,30000,1,0,1,1])
   assert.deepEqual(await ok('raportTreningow',{od:PON,do:'2026-12-27'},x.ania),(({podopieczny,...z})=>z)(r))
 })

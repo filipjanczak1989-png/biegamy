@@ -235,6 +235,9 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     blok.dataset.grupa=w.grupa
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],w.grupa==='bieg'&&w.ruch>0&&w.ruch!==w.czas?'w ruchu '+czas(w.ruch):null,
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':w.zrodloImportu==='ocr'?'OCR':w.zrodloImportu==='tcx'?'TCX · szacunek':w.zrodloImportu==='fit'?'plik FIT':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
+    if(w.tylkoMoj)el(blok,'p','Widzisz to tylko Ty. Ten trening jest sprzed zgody, którą ma teraz trener, więc on go nie dostał.','sub')
+    if(w.sprzedZgody)el(blok,'p','Trener widzi ten trening. Jest sprzed Twojej obecnej zgody, ale zapisał się po niej.','sub')
+    if(w.wPlikuCm)el(blok,'p','W pliku zegarka były dwa dystanse. Zapisany jest ten, który wybrano, drugi to '+km(w.wPlikuCm/100)+'.','sub')
     // Najpierw to, co o treningu mówią ludzie: odczucie i odpowiedź trenera. Poprawki i dodatki stoją niżej, w jednym rzędzie.
     const odswiez=()=>jeden(blok,w),uzupelnij=gdzie=>{szczegolyTreningu(gdzie,w,teczka,narzedzia,odswiez,cel);polacz(gdzie,w)}
     if(beta)komentarzeFragmentow(blok,w,teczka.fragmenty,narzedzia,odswiez,cel)
@@ -308,6 +311,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     skroty.replaceChildren()
     spis.replaceChildren()
     stopka.replaceChildren()
+    // Trener musi widzieć, czyj to dziennik, także po odświeżeniu strony i wejściu z linku.
+    if(cel&&r.podopieczny)el(skroty,'h2',r.podopieczny).style.overflowWrap='anywhere'
     if(cel)czekaja=el(skroty,'div')
     pokazCzekajace(r.czekaja)
     if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')
@@ -315,6 +320,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(!cel&&!od){
       if(document.documentElement.hasAttribute('data-heritage'))wpisReczny(skroty,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:()=>strona(0),idz})
       formularzAktywnosci(skroty,'Dodaj trening inny niż bieg')
+      if(r.zegarekCzeka){
+        const p=el(skroty,'p',r.zegarekCzeka===1?'Jeden trening w intervals.icu różni się od dziennika. ':'Treningi, które w intervals.icu różnią się od dziennika · '+r.zegarekCzeka+'. ','uwaga')
+        el(p,'a','Zobacz i wybierz','centrum-link').href='/genesis#zegarek'
+      }
       if(r.propozycje.length)zZegarka(r.propozycje)
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')

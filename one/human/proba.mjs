@@ -7,7 +7,7 @@ test('Syntetyczne rozmowy przez HTTP',async t=>{
  writeFileSync(out,'')
  const tr=await s.zaloguj('tr','bm','trener')
  for(const [i,tury] of lista.entries()){
-   await api('czeslawZapomnij',{potwierdzam:true})
+   await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true})
    for(const a of tury){
      t.mock.timers.tick(1000)
      const t0=performance.now()

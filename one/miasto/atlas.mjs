@@ -14,6 +14,7 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false,szlak}={}){
   el(metry,'span',p===1?'Ukończono':km(z.celM-z.metry)+' do celu')
  }else el(metry,'span',u?'Wynik wspólny jest niedostępny.':'Brak aktywnej ulicy.')
  if(m.wklad)el(metry,'strong','Twój wkład · '+km(m.wklad.metry))
+ if(m.wklad?.czeka)el(metry,'span','Czeka na organizatora · '+km(m.wklad.czeka)+'. To drugi pomiar z tego samego czasu, dlatego nie wchodzi do sumy.')
  if(m.wklad?.pozycje?.length){
   const miesiace=new Map()
   for(const a of m.wklad.pozycje){

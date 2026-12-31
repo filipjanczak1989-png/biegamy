@@ -8,6 +8,8 @@ Co Wiesław pamięta, skąd to ma, jak długo i jak to usunąć. Stan po etapie 
 |---|---|---|---|---|---|---|
 | Bieżąca rozmowa | temat i dzień ostatniego pytania, bez treści. Po prośbie o zmianę planu, startu, celu albo rezerwacji także słowa tej prośby. Po objawie i po trudnych słowach ile wiadomości minęło i jeden z czterech rodzajów (złość, zwątpienie, jedzenie, ciąża), bez ich treści | pamięć procesu | 30 minut ciszy, a słowa prośby do następnej wiadomości | nikt, to stan roboczy | „Usuń tę rozmowę”, restart | nie (stan roboczy) |
 | Historia rozmów | pytania i odpowiedzi bez danych o zdrowiu | `czeslaw_rozmowy` | 30 dni, do 200 wpisów | tylko osoba | „Usuń tę rozmowę”, usunięcie konta | tak |
+| Ostrożność po objawie | rodzaj sprawy (na przykład „112”, „ciąża”, „choroba”), znaki ważne dla oceny (na przykład „krwawi”) i godzina, bez słów. To dane o zdrowiu | `czeslaw_alarmy`, skrót najcięższej w `czeslaw_ostroznosc` | do wyjaśnienia, najdłużej 30 dni, znaki od doby do 30 dni | tylko osoba. Trener nie widzi | „To już wyjaśnione” z potwierdzeniem, „Usuń także ten zapis”, usunięcie konta | tak |
+| Kiedy wyczyszczono rozmowę | sama godzina ostatniego wyczyszczenia rozmowy bez otwartej sprawy albo zamknięcia sprawy. Dzięki niej stara karta na innym urządzeniu nie przywraca usuniętego | `czeslaw_wyczyszczono` | 30 dni | tylko osoba | usunięcie konta | tak |
 | Zatwierdzone preferencje | dziewięć rodzajów, jedna wartość na rodzaj | `czeslaw_preferencje` | do usunięcia; po 180 dniach bez potwierdzenia przestaje działać | tylko osoba | „Usuń” przy zapisie, „Usuń wszystkie preferencje”, usunięcie konta | tak |
 | Profil sportowy | plan, dziennik, starty, rekordy, cel tygodnia | One, nie Wiesław | według zasad One | według zgód One | w One | według One |
 | Dane dostępne czasowo | sen, HRV, tętno, posiłki | One, nie Wiesław | dopóki trwa zgoda | według zgód One | cofnięcie zgody w One | według One |
@@ -154,3 +156,12 @@ trenera o sobie; czy kopia danych zawodnika zawiera tę treść; retencja; czy w
 - Lista słów o zdrowiu daje fałszywe alarmy („okresu” jako okres przygotowawczy, „staw” jako zbiornik wodny).
 - Usunięcie konta kasuje preferencje przez mapę danych One. Opuszczenie organizacji bez usunięcia konta ich nie kasuje, tak samo jak
   historii rozmów; to wspólne ograniczenie obu tabel.
+
+## Krótkie wiadomości sprzed chwili (1.4.6)
+
+„w piersiach”, a zaraz potem „gniecie mnie” to jedno zdanie. Dlatego silnik pamięta do czterech ostatnich krótkich wiadomości (najwyżej 80 znaków), przez trzy minuty.
+
+- Tylko w pamięci procesu. Nic nie trafia na dysk, do kopii, eksportu ani dziennika błędów.
+- Osobno dla każdego konta w organizacji. Trener ich nie widzi.
+- Służą wyłącznie do rozpoznania pilnego objawu i kryzysu. Mogą podnieść alarm, nigdy go obniżyć.
+- Znikają po alarmie, po usunięciu rozmowy, po trzech minutach i po restarcie.

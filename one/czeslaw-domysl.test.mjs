@@ -24,7 +24,7 @@ test('niepewne znaczenie wraca jako pytanie, a „tak”, „2” i nazwa je roz
 test('w rozmowie: bliższe znaczenie wygrywa z pojedynczym słowem, a po bólu i trudnej chwili nic nie jest zgadywane',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),z=await x.wejdz('ania')
   await x.s.ok('zapiszReczny',{utc:utc('2026-12-22T07:00:00Z'),metry:8000,czas:2640,wersja:0,potwierdzam:true},z)
-  const rozmowa=async(...l)=>{await x.s.ok('czeslawZapomnij',{potwierdzam:true},z);let o;for(const tekst of l)o=await x.s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},z);return o}
+  const rozmowa=async(...l)=>{await x.s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},z);let o;for(const tekst of l)o=await x.s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},z);return o}
   assert.match((await rozmowa('kto wczoraj biegał ze znajomych')).tresc,/^O znajomych nie opowiadam/)
   assert.match((await rozmowa('zapisz że wczoraj biegałem 5 km')).tresc,/^Biegu nie zapisuję z rozmowy/)
   const pyta=await rozmowa('co tam na dziś przewidziałeś')

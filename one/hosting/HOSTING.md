@@ -54,6 +54,13 @@ Próba znalazła tu prawdziwy błąd: pierwsza wersja pliku przechodziła walida
 - Kopie i rejestr podpisuje klucz serwera. Kto dostanie się do drugiej lokalizacji, nie podłoży własnych.
 - Odtworzenie nigdy nie nadpisuje istniejących baz. Bez pewności, że rejestr usunięć jest aktualny, odmawia, zanim cokolwiek wgra.
 
+## Świadek: starsze bazy nie cofają decyzji (`swiadek.mjs`, `swiadek-planow.mjs`, `ochrona/zapas.mjs`)
+
+- Katalog `<kopie>/ochrona`. Zapisuje go działający serwer, po każdej decyzji. Nie kasuj go razem z bazami.
+- Przy starcie serwer dopisuje bazom to, czego im brakuje. Gdy nie da się tego rozstrzygnąć, nie wstaje i mówi dlaczego.
+- Wtedy człowiek sprawdza stan i podaje własne oświadczenie: `node one/hosting/polecenie.mjs uzgodnij <bazy> <kopie> "<oświadczenie>"`. Plany osób czekają potem na ponowny zapis trenera.
+- Czego nie ma: świadek nie wychodzi jeszcze do drugiej lokalizacji. Trzeba to dopisać do `lustro.mjs`, zanim na serwer trafi pierwsza prawdziwa osoba.
+
 ## Usunięte konto nie wraca (`usuniecia.mjs`, `kopie.mjs`, `lustro.mjs`)
 
 Pełny opis i dowody: `one/convergence/ZERO-DUCHOW.md`. Dla obsługi ważne są trzy rzeczy:

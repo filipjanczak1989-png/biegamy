@@ -39,11 +39,12 @@ export function intervalsProbny({klient='probny-klient',sekret='probny-sekret-ap
   const zmien=(atleta,id,pola)=>Object.assign(osoba(atleta).aktywnosci.get(id),pola)
   const usun=(atleta,id)=>osoba(atleta).aktywnosci.delete(id)
   async function obsluz(req,res){
-    let urwana=false
+    let urwana=false,bezNumerow=false
     const a=new URL(req.url,'http://x'),wyslij=(kod,tresc,naglowki={})=>urwana?res.destroy():res.writeHead(kod,{'content-type':'application/json',connection:'close',...naglowki}).end(tresc===undefined?'':JSON.stringify(tresc))
     dziennik.push({metoda:req.method,sciezka:a.pathname,pytanie:a.search})
     const awaria=awarie.shift()
     if(awaria==='urwana')urwana=true
+    else if(awaria==='bez numerów')bezNumerow=true
     else if(awaria)return awaria(req,res,wyslij)
     if(req.method==='GET'&&a.pathname==='/oauth/authorize'){
       const q=Object.fromEntries(a.searchParams)
@@ -94,12 +95,12 @@ export function intervalsProbny({klient='probny-klient',sekret='probny-sekret-ap
       if(req.method==='POST'&&a.pathname.endsWith('/bulk')&&a.searchParams.get('upsert')==='true')return wyslij(200,lista.map(e=>{
         const stare=moje(e.external_id),w={...stare,...e,id:stare?.id??++nr,oauth_client_id:klient}
         kalendarz.set(w.id,w)
-        return w
+        return bezNumerow?{id:w.id}:w
       }))
       if(req.method==='PUT'&&a.pathname.endsWith('/bulk-delete')){
         let ile=0
         for(const x of lista){const e=x.id?kalendarz.get(x.id):moje(x.external_id);if(e&&kalendarz.delete(e.id))ile++}
-        return wyslij(200,{deleted:ile})
+        return wyslij(200,{eventsDeleted:ile})
       }
     }
     wyslij(404,{error:'Not found'})
@@ -111,7 +112,7 @@ export function intervalsProbny({klient='probny-klient',sekret='probny-sekret-ap
     kalendarz:atleta=>[...osoba(atleta).kalendarz.values()].sort((x,y)=>x.start_date_local<y.start_date_local?-1:x.start_date_local>y.start_date_local?1:x.id-y.id),
     // Kolejne żądania dostaną podane odpowiedzi zamiast właściwych. null przepuszcza, 'cisza' zrywa połączenie od razu, a 'urwana' dopiero
     // po wykonaniu żądania: zmiana jest, odpowiedzi nie ma.
-    awaria:(...lista)=>awarie.push(...lista.map(x=>x===null||x==='urwana'?x:x==='cisza'?(q,r)=>r.destroy():(q,r,wyslij)=>wyslij(x.kod,x.tresc??{},x.naglowki))),
+    awaria:(...lista)=>awarie.push(...lista.map(x=>x===null||['urwana','bez numerów'].includes(x)?x:x==='cisza'?(q,r)=>r.destroy():(q,r,wyslij)=>wyslij(x.kod,x.tresc??{},x.naglowki))),
     // Następna lista aktywności, już przygotowana, albo następna zmiana w kalendarzu, jeszcze niewykonana, czeka na zwróconą funkcję.
     wstrzymaj(){
       let pusc

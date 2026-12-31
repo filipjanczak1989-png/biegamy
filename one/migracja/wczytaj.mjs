@@ -43,7 +43,7 @@ export function otworzOne(katalog,{zegar=Date.now,dopuszczona}={}){
 const polacz=plik=>new DatabaseSync(plik,{timeout:5000})
 function razem(db,fn){
   db.exec('BEGIN IMMEDIATE')
-  try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+  try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
 }
 
 // Tożsamość: istniejące logowanie prowadzi do konta One. Kto usunął konto w One, nie wraca z żadnej paczki.
@@ -195,7 +195,7 @@ const ZRODLA_ONE={telefon:'Telefon',gpx:'Plik GPX',fit:'Plik FIT',reczny:'Wpis r
 function ulozWszystkie({db,w,konta,org,pytania,teraz}){
   const odp=odpowiedzi(db.prepare(ODPOWIEDZI).all(org)),poKoncie=new Map(),dopisz=(konto,a,b)=>poKoncie.set(konto,[...(poKoncie.get(konto)??[]),[a,b]])
   const wDzienniku=db.prepare('SELECT zapis FROM przyjete_importy WHERE org=? AND konto=? AND dostawca=? AND id=? ORDER BY wersja DESC LIMIT 1')
-  const zOne=t=>({klucze:[t.klucz,...(t.stary!==undefined?['stary/'+t.stary]:[])],dzien:t.x.dzien,utc:t.x.utc,metry:t.x.metry,czas:t.x.ruch??t.x.czas,start:start(t.x),stoi:t.x.dostawca==='fit',ukryty:!t.x.aktywny,
+  const zOne=t=>({klucze:[t.klucz,...(t.stary!==undefined?['stary/'+t.stary]:[])],dzien:t.x.dzien,utc:t.x.utc,metry:t.x.metry,czas:t.x.ruch||t.x.czas,start:start(t.x),stoi:t.x.dostawca==='fit',ukryty:!t.x.aktywny,
     skad:t.x.dostawca==='intervals'?'Zegarek'+(t.x.urzadzenie?' · '+t.x.urzadzenie:''):ZRODLA_ONE[t.x.dostawca]??'One'})
   const zeStarej=(ath,id,doDziennika=false)=>{
     const x=w.historia.get(ath)?.find(x=>x.rodzaj==='trening'&&x.id===id)

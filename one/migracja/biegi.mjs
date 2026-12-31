@@ -11,10 +11,16 @@ export function numerZOne(...czesci){
   const h=createHash('sha256').update('one\n'+czesci.join('\n')).digest('hex')
   return h.slice(0,8)+'-'+h.slice(8,12)+'-8'+h.slice(13,16)+'-'+'89ab'[parseInt(h[16],16)%4]+h.slice(17,20)+'-'+h.slice(20,32)
 }
-export const km=m=>Math.round(m/10)/100
+// Co do metra, jak w dzienniku One. Zaokrąglenie do dziesięciu metrów zostawiało różnicę po każdej poprawce dystansu (W5 Astry I).
+export const km=m=>Math.round(m)/1000
 // Znaczniki w external_type. Licznik akcji pomija trening, którego typu nie zna, a sam wiersz zostaje w historii osoby.
 export const DO_DECYZJI='do-decyzji',PO_AKCJI='po-zamknieciu-akcji',POWTORZENIE='powtorzenie',SCHOWANY='schowany-w-one'
 const NASZE=[DO_DECYZJI,POWTORZENIE,SCHOWANY]
+// Zapis samej starej bazy, wyłączony jako powtórzenie, niesie w znaczniku swój pierwotny typ. Bez tego nie dałoby się go oddać, gdy osoba zmieni odpowiedź
+// (MIG-UNDO, Astra I): „powtorzenie:Run” wraca jako „Run”, a samo „powtorzenie” jako brak typu.
+export const wylaczony=typ=>typ===POWTORZENIE||String(typ??'').startsWith(POWTORZENIE+':')
+export const zeZnacznikiem=typ=>typ===null||typ===undefined?POWTORZENIE:POWTORZENIE+':'+typ
+export const pierwotnyTyp=typ=>typ===POWTORZENIE?null:typ.slice(POWTORZENIE.length+1)
 const zegarek=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
 const tempo=(m,s)=>{if(!(m>0))return null;const t=Math.round(s*1000/m);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 const iso=ms=>new Date(ms).toISOString(),DOBA=86400000
@@ -54,7 +60,7 @@ export function osobyZOne({d,czytaj,org}){
 export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const stare=new Map(d.training_logs.map(l=>[l.id,l])),poNumerze=new Map(d.training_logs.filter(l=>l.external_id).map(l=>[l.athlete_id+'\n'+l.external_id,l.id]))
   const przeniesione=new Map(czytaj('klub',"SELECT konto,id,dane FROM dawne WHERE org=? AND rodzaj='trening' AND stan='dziennik'",org).map(r=>{const b=JSON.parse(r.dane).bieg;return [r.konto+'\n'+b.dostawca+'\n'+b.id,r.id]}))
-  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)??x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],innyRodzaj:[],pytania:[]}
+  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)||x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],innyRodzaj:[],pytania:[]}
   // Wersja 0 to rodzaj, który przyszedł razem z biegiem ze starej aplikacji. Od wersji 1 podała go osoba w One.
   const oznaczenia=czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='rodzaje_biegow'").length?
     czytaj('klub','SELECT konto,dostawca,wpis,wersja,rodzaj FROM rodzaje_biegow WHERE org=?',org).map(r=>({...r,klucz:r.konto+'\n'+r.dostawca+'\n'+r.wpis})):[]
@@ -176,6 +182,11 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
     const czas=czasS(s.duration),jak=v=>Math.abs(v.metry-1000*s.distance_km)<=10&&(czas===null||czas===sekundy(v)),dystans=wersje.some(v=>v!==x&&v.metry!==x.metry)
     if(!poprawiony(wersje)||jak(x)||!dystans&&!wersje.some(v=>v.czas!==x.czas))continue
     zmiana(wersje.some(v=>v!==x&&(jak(v)||!!t.polaczone&&tenSamDystans(v,t.polaczone[0]))))
+  }
+  // Zawodnik zmienił odpowiedź: zapis wyłączony wcześniej jako powtórzenie jest dziś osobnym biegiem w jego dzienniku, więc w starej bazie ma się znowu liczyć.
+  for(const t of treningi){
+    const l=t.x.aktywny&&t.stary!==undefined?stare.get(t.stary):null
+    if(l&&wylaczony(l.external_type))w.zmiany.push({tabela:'training_logs',id:l.id,pola:{external_type:pierwotnyTyp(l.external_type)},gdy:{external_type:l.external_type},zgodne:true,kiedy:l.logged_at,typ:l.training_type,znacznik:null})
   }
   // Zapisy, o których sam zawodnik powiedział, że powtarzają inny bieg.
   w.potwierdzone=w.ukryte.filter(id=>odp.odpada(kontoOsoby.get(stare.get(id).athlete_id),['stary/'+id]))

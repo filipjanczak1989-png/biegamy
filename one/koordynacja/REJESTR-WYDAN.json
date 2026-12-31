@@ -1,129 +1,153 @@
 {
- "schema": 1,
- "opis": "Jedyne miejsce, z którego Centrum, Janusz i ludzie dowiadują się, które wydanie uruchamiać i oceniać. Zmienia je tylko główny integrator, osobnym commitem po zamrożeniu numeru. Zasady: ZASADY.md. Sprawdza: wydanie.mjs.",
- "biezace": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
- "wyjatek": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
- "kandydat": "67ac501016b0b6adc14a75a888d15707eaa6a471",
- "wydania": [
-  {
-   "sha": "67ac501016b0b6adc14a75a888d15707eaa6a471",
-   "wersja": "1.4.0",
-   "sekwencja": 17,
-   "stan": "kandydat",
-   "integrator": "Klaudiusz I",
-   "galaz": "codex/claudius-master-integration",
-   "odbior": null,
-   "uwagi": "Dowody autora, nie odbiór. Windows GitHub Actions 52585260976: dziesięć z dziesięciu. Linux 52585246630: 33 zadania z 36 zielone, w tym wszystkie dwadzieścia grup celowych usterek i siedem regresji. Trzy czerwone (próby +58 h, +145 h i odbiór zbiorczy) mają jedną przyczynę: próba „szkic” dotyka przycisku zapisu w chwili, gdy aplikacja na urządzeniu wspólnym celowo chowa formularz po utracie sieci. Zmierzone 0,2–1,8 s, tak samo w 1.3.7. Pola nie giną. Próba poprawiona po zamrożeniu. Aktualizacja 1.0.2, 1.3.3, 1.4.0 i powrót na dwóch profilach. Znane błędy tego numeru: tempo treningu złożonego z części jest za szybkie (E-02), Wiesław rozumie mniej więcej co trzecie nowe, potoczne zdanie. Niesprawdzone: fizyczne telefony, Safari, dźwięk i mikrofon Windows, prawdziwa rozmowa głosowa, miganie na komputerze Dyrektora, prawdziwy serwer i zegarek."
-  },
-  {
-   "sha": "e2dbe4bac5204daa7b7a05bf10558a624999e177",
-   "wersja": "1.3.7",
-   "sekwencja": 16,
-   "stan": "zastąpione",
-   "integrator": "Klaudiusz I",
-   "galaz": "codex/claudius-stabilizacja-133",
-   "odbior": null,
-   "uwagi": "Nienominowane. Windows 52556701474 zielony, Linux 52556677830: jeden błąd 500 w nasłuchu dostępu zabierał otwarty formularz."
-  },
-  {
-   "sha": "0b7b19c182ebc90972280793eb5a30a73c1f9093",
-   "wersja": "1.3.6",
-   "sekwencja": 15,
-   "stan": "zastąpione",
-   "integrator": "Klaudiusz I",
-   "galaz": "codex/claudius-stabilizacja-133",
-   "odbior": null,
-   "uwagi": "Nienominowane. Próby 52529929279 i 52529936112."
-  },
-  {
-   "sha": "d3617f9e8ec7ee3351771a27522d618a5e8830f0",
-   "wersja": "1.3.5",
-   "sekwencja": 14,
-   "stan": "zastąpione",
-   "integrator": "Klaudiusz I",
-   "galaz": "codex/claudius-stabilizacja-133",
-   "odbior": null,
-   "uwagi": "Nienominowane. Wersja sprawdzona osobiście przez Dyrektora 29.12.2026: miganie i odmowa dyktowania."
-  },
-  {
-   "sha": "c80e41ce24da238b5608997a4f97f1223bb71d90",
-   "wersja": "1.3.4",
-   "sekwencja": 13,
-   "stan": "zastąpione",
-   "integrator": "Klaudiusz I",
-   "galaz": "codex/claudius-stabilizacja-133",
-   "odbior": null,
-   "uwagi": "Nienominowane."
-  },
-  {
-   "sha": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca",
-   "wersja": "1.3.3",
-   "sekwencja": 12,
-   "stan": "odrzucone",
-   "integrator": "Klaudiusz I",
-   "galaz": "codex/claudius-master-integration",
-   "odbior": {
-    "kto": "Astra Cloud IV (Janusz V)",
-    "wynik": "BLOCK",
-    "dowod": "codex/janusz-v 4f9ee11f, janusz/odbior-1.3.3/ODBIOR.md"
-   },
-   "uwagi": "Dowody autora, nie odbiór: Linux GitHub Actions 52452906449, wszystkie próby okien na siedmiu zegarach, siedem regresji, dwadzieścia grup celowych usterek. Grupa 15 za pierwszym razem padła na niezawodnosc.test.mjs bez zapisanego powodu, powtórzona raz przeszła, a 110 powtórzeń lokalnych nie odtworzyło błędu. Windows 52452910616: dziesięć z dziesięciu. Aktualizacja 1.0.2, 1.3.0, 1.3.3 i powrót do 1.3.0 na dwóch profilach. Niesprawdzone: fizyczne telefony, Safari, dźwięk i mikrofon Windows, miganie na komputerze Dyrektora, prawdziwy serwer i zegarek."
-  },
-  {
-   "sha": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
-   "wersja": "1.3.0",
-   "sekwencja": 9,
-   "stan": "odrzucone",
-   "integrator": "Klaudiusz I",
-   "galaz": "codex/claudius-master-integration",
-   "uwagi": "Zastępuje je 1.3.1. Bez odbioru Astry Cloud IV.",
-   "odbior": {
-    "kto": "Wicedyrektor",
-    "wynik": "BLOCK",
-    "dowod": "PA3-10, 28.12.2026: rozmowa o zdrowiu, utrata biegu bez sieci, urządzenie współdzielone"
-   }
-  },
-  {
-   "sha": "dacf4d5c570be938074902d90e1e5195750438e3",
-   "wersja": "1.2.4",
-   "sekwencja": 8,
-   "stan": "zastąpione",
-   "integrator": "Astra Cloud I",
-   "galaz": "codex/personal-alpha-ii-integration",
-   "odbior": {
-    "kto": "Klaudiusz I",
-    "wynik": "BLOCK",
-    "dowod": "GitHub Actions 52353621882 i pytania o zdrowie w AUDYT.md"
-   },
-   "uwagi": "Bez 22 poprawek z fc6af077, w tym zachowania po objawie. Bez odbioru Janusza na tym numerze."
-  },
-  {
-   "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
-   "wersja": "1.2.3",
-   "sekwencja": 7,
-   "stan": "odrzucone",
-   "integrator": "Astra Cloud I",
-   "galaz": "codex/personal-alpha-ii-integration",
-   "odbior": {
-    "kto": "Astra Cloud IV (Janusz II)",
-    "wynik": "BLOCK",
-    "dowod": "codex/janusz-ii 6e6759b7, janusz/ii/ODBIOR.md"
-   },
-   "uwagi": "JAN-003, J2-006, J2-007, J2-008. Osobny przycisk w Centrum 7e5ca93f."
-  },
-  {
-   "sha": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
-   "wersja": "1.0.2",
-   "sekwencja": 3,
-   "stan": "odrzucone",
-   "integrator": "nieustalony, wspólna baza zespołu",
-   "galaz": "codex/one-personal-alpha",
-   "odbior": {
-    "kto": "Klaudiusz I",
-    "wynik": "BLOCK",
-    "dowod": "28.12.2026: po „Boli mnie w klatce” i „co mam robić?” podaje plan biegu. JAN-003 także obecne"
-   },
-   "uwagi": "Główny przycisk Centrum 7e5ca93f."
-  }
- ]
+  "schema": 1,
+  "opis": "Jedyne miejsce, z którego Centrum, Janusz i ludzie dowiadują się, które wydanie uruchamiać i oceniać. Zmienia je tylko główny integrator, osobnym commitem po zamrożeniu numeru. Zasady: ZASADY.md. Sprawdza: wydanie.mjs.",
+  "biezace": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
+  "wyjatek": "Bez pozytywnego odbioru i z usterką GC2-01 w rozmowie o zdrowiu. Centrum uruchamia je tylko na danych przykładowych, dopóki kandydat nie przejdzie odbioru.",
+  "kandydat": null,
+  "wydania": [
+    {
+      "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+      "wersja": "1.4.6",
+      "sekwencja": 23,
+      "stan": "odrzucone",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.4.6",
+      "odbior": {
+        "kto": "Astra Cloud IV (Janusz XVII)",
+        "wynik": "BLOCK",
+        "dowod": "codex/janusz-xvii-odbior-146 1886f82c, janusz/ODBIOR-1.4.6-JANUSZ-XVII.md. Podtrzymał Wicedyrektor, RC XXXVI fa2f13ff i RC XXXVII ecdee87b. Astra I, Never Regress X 8e498759: BLOCK"
+      },
+      "uwagi": "Werdykt BLOCK: J17-01 i J17-02, potem KOP-01 i XXXVII-01. Zamrożone jako BEFORE. Następca: 1.4.7, sekwencja 24, nienominowany, SPIS-1.4.7.md. Dowody autora, nie odbiór. Regresja 2474 z 2475, zero błędów, jeden test tylko dla Windows pominięty. Linux 52912084596: 35 z 36, po jednej powtórce 36 z 36. Windows 52912088386: 9 z 10, druga próba 8 z 10, czysta powtórka 10 z 10. Aktualizacja 1.4.4, 1.4.5, 1.4.6, powrót do 1.4.5 i ponownie 1.4.6 na dwóch profilach, wpisy zostały. Baza bez nowych tabel i kolumn. Bez modelu, głosu ciągłego i drugiego czytelnika. Znane ograniczenia: opisy objawów bez słów kluczowych (WIE-19), bieg sprzed zgody dopisany po niej (RC15-04), pora dnia w zegarku (INT-03). Niesprawdzone: fizyczne telefony, dźwięk i mikrofon Windows, prawdziwe Intervals.icu i zegarek, prawdziwy serwer. Otwarte pozycje: SPIS-1.4.6.md. Wyniki zespołu: ODBIOR.md."
+    },
+    {
+      "sha": "9ed3b0cbcf952614b4c6026b0c611b89d56666ab",
+      "wersja": "1.4.5",
+      "sekwencja": 22,
+      "stan": "zastąpione",
+      "integrator": "Klaudiusz I",
+      "galaz": "wydanie/one-1.4.5",
+      "odbior": null,
+      "uwagi": "Dowody autora, nie odbiór. Regresja 2372 z 2373, zero błędów, jeden test tylko dla Windows pominięty. Linux 52796317024: 36 z 36. Windows 52796323658: 10 z 10. Oba bez powtórek. Aktualizacja 1.4.3, 1.4.4, 1.4.5 i powrót do 1.4.4 na dwóch profilach. Znane ograniczenia: opisy objawów bez słów kluczowych często nie budzą alarmu (WIE-19), pora dnia nie trafia do zegarka (INT-03), S14. Niesprawdzone: fizyczne telefony, dźwięk i mikrofon Windows, prawdziwe Intervals.icu i zegarek, prawdziwy serwer. Wersje 1.4.1 do 1.4.4 nie były nominowane. Wyniki zespołu: ODBIOR.md. Zastępuje je 1.4.6: XXXIV-01 i IV-SHARED są obecne także w 1.4.5. Bez werdyktu Janusza."
+    },
+    {
+      "sha": "67ac501016b0b6adc14a75a888d15707eaa6a471",
+      "wersja": "1.4.0",
+      "sekwencja": 17,
+      "stan": "zastąpione",
+      "integrator": "Klaudiusz I",
+      "galaz": "codex/claudius-master-integration",
+      "odbior": null,
+      "uwagi": "Dowody autora, nie odbiór. Windows GitHub Actions 52585260976: dziesięć z dziesięciu. Linux 52585246630: 33 zadania z 36 zielone, w tym wszystkie dwadzieścia grup celowych usterek i siedem regresji. Trzy czerwone (próby +58 h, +145 h i odbiór zbiorczy) mają jedną przyczynę: próba „szkic” dotyka przycisku zapisu w chwili, gdy aplikacja na urządzeniu wspólnym celowo chowa formularz po utracie sieci. Zmierzone 0,2–1,8 s, tak samo w 1.3.7. Pola nie giną. Próba poprawiona po zamrożeniu. Aktualizacja 1.0.2, 1.3.3, 1.4.0 i powrót na dwóch profilach. Znane błędy tego numeru: tempo treningu złożonego z części jest za szybkie (E-02), Wiesław rozumie mniej więcej co trzecie nowe, potoczne zdanie. Niesprawdzone: fizyczne telefony, Safari, dźwięk i mikrofon Windows, prawdziwa rozmowa głosowa, miganie na komputerze Dyrektora, prawdziwy serwer i zegarek."
+    },
+    {
+      "sha": "e2dbe4bac5204daa7b7a05bf10558a624999e177",
+      "wersja": "1.3.7",
+      "sekwencja": 16,
+      "stan": "zastąpione",
+      "integrator": "Klaudiusz I",
+      "galaz": "codex/claudius-stabilizacja-133",
+      "odbior": null,
+      "uwagi": "Nienominowane. Windows 52556701474 zielony, Linux 52556677830: jeden błąd 500 w nasłuchu dostępu zabierał otwarty formularz."
+    },
+    {
+      "sha": "0b7b19c182ebc90972280793eb5a30a73c1f9093",
+      "wersja": "1.3.6",
+      "sekwencja": 15,
+      "stan": "zastąpione",
+      "integrator": "Klaudiusz I",
+      "galaz": "codex/claudius-stabilizacja-133",
+      "odbior": null,
+      "uwagi": "Nienominowane. Próby 52529929279 i 52529936112."
+    },
+    {
+      "sha": "d3617f9e8ec7ee3351771a27522d618a5e8830f0",
+      "wersja": "1.3.5",
+      "sekwencja": 14,
+      "stan": "zastąpione",
+      "integrator": "Klaudiusz I",
+      "galaz": "codex/claudius-stabilizacja-133",
+      "odbior": null,
+      "uwagi": "Nienominowane. Wersja sprawdzona osobiście przez Dyrektora 29.12.2026: miganie i odmowa dyktowania."
+    },
+    {
+      "sha": "c80e41ce24da238b5608997a4f97f1223bb71d90",
+      "wersja": "1.3.4",
+      "sekwencja": 13,
+      "stan": "zastąpione",
+      "integrator": "Klaudiusz I",
+      "galaz": "codex/claudius-stabilizacja-133",
+      "odbior": null,
+      "uwagi": "Nienominowane."
+    },
+    {
+      "sha": "50cdf1ccb0f2f9414a4f47531252896050dcc9ca",
+      "wersja": "1.3.3",
+      "sekwencja": 12,
+      "stan": "odrzucone",
+      "integrator": "Klaudiusz I",
+      "galaz": "codex/claudius-master-integration",
+      "odbior": {
+        "kto": "Astra Cloud IV (Janusz V)",
+        "wynik": "BLOCK",
+        "dowod": "codex/janusz-v 4f9ee11f, janusz/odbior-1.3.3/ODBIOR.md"
+      },
+      "uwagi": "Dowody autora, nie odbiór: Linux GitHub Actions 52452906449, wszystkie próby okien na siedmiu zegarach, siedem regresji, dwadzieścia grup celowych usterek. Grupa 15 za pierwszym razem padła na niezawodnosc.test.mjs bez zapisanego powodu, powtórzona raz przeszła, a 110 powtórzeń lokalnych nie odtworzyło błędu. Windows 52452910616: dziesięć z dziesięciu. Aktualizacja 1.0.2, 1.3.0, 1.3.3 i powrót do 1.3.0 na dwóch profilach. Niesprawdzone: fizyczne telefony, Safari, dźwięk i mikrofon Windows, miganie na komputerze Dyrektora, prawdziwy serwer i zegarek."
+    },
+    {
+      "sha": "ea8fa7f424daedb1ae213eaa5b138ef66a346fa4",
+      "wersja": "1.3.0",
+      "sekwencja": 9,
+      "stan": "odrzucone",
+      "integrator": "Klaudiusz I",
+      "galaz": "codex/claudius-master-integration",
+      "uwagi": "Zastępuje je 1.3.1. Bez odbioru Astry Cloud IV.",
+      "odbior": {
+        "kto": "Wicedyrektor",
+        "wynik": "BLOCK",
+        "dowod": "PA3-10, 28.12.2026: rozmowa o zdrowiu, utrata biegu bez sieci, urządzenie współdzielone"
+      }
+    },
+    {
+      "sha": "dacf4d5c570be938074902d90e1e5195750438e3",
+      "wersja": "1.2.4",
+      "sekwencja": 8,
+      "stan": "zastąpione",
+      "integrator": "Astra Cloud I",
+      "galaz": "codex/personal-alpha-ii-integration",
+      "odbior": {
+        "kto": "Klaudiusz I",
+        "wynik": "BLOCK",
+        "dowod": "GitHub Actions 52353621882 i pytania o zdrowie w AUDYT.md"
+      },
+      "uwagi": "Bez 22 poprawek z fc6af077, w tym zachowania po objawie. Bez odbioru Janusza na tym numerze."
+    },
+    {
+      "sha": "435b9ed0ec85294e34c8fb07e8a5224a76eb23fc",
+      "wersja": "1.2.3",
+      "sekwencja": 7,
+      "stan": "odrzucone",
+      "integrator": "Astra Cloud I",
+      "galaz": "codex/personal-alpha-ii-integration",
+      "odbior": {
+        "kto": "Astra Cloud IV (Janusz II)",
+        "wynik": "BLOCK",
+        "dowod": "codex/janusz-ii 6e6759b7, janusz/ii/ODBIOR.md"
+      },
+      "uwagi": "JAN-003, J2-006, J2-007, J2-008. Osobny przycisk w Centrum 7e5ca93f."
+    },
+    {
+      "sha": "6dc69308bc083f9a7c6237d6fa47b196776a35fe",
+      "wersja": "1.0.2",
+      "sekwencja": 3,
+      "stan": "odrzucone",
+      "integrator": "nieustalony, wspólna baza zespołu",
+      "galaz": "codex/one-personal-alpha",
+      "odbior": {
+        "kto": "Klaudiusz I",
+        "wynik": "BLOCK",
+        "dowod": "28.12.2026: po „Boli mnie w klatce” i „co mam robić?” podaje plan biegu. JAN-003 także obecne"
+      },
+      "uwagi": "Główny przycisk Centrum 7e5ca93f."
+    }
+  ]
 }

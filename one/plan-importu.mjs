@@ -64,8 +64,8 @@ export function zestaw(plany,wpisy){
       return {id:w.id,dostawca:w.dostawca,data,utc:start(w)==='dzien'?null:w.utc,metry:w.metry,domkniecie:id,planned_training_id:id,
         decyzja:id?'wybrano':w.przypisanie?'nieaktualne':'bez planu'}
     }
-    // Bieg z zegarka i ze starej aplikacji przychodzi bez wskazania planu. Dzień i reguła wyboru są te same co w domknij-plan.
-    if(w.dostawca==='fit'||w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy'].includes(w.dostawca)){
+    // Bieg z zegarka, z telefonu i ze starej aplikacji przychodzi bez wskazania planu. Dzień i reguła wyboru są te same co w domknij-plan.
+    if(w.dostawca==='fit'||w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy','telefon'].includes(w.dostawca)){
       const id=celeFit.get(w)??null
       return {id:w.id,dostawca:w.dostawca,metry:w.metry,data,domkniecie:id,planned_training_id:id}
     }

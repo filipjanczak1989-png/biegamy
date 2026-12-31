@@ -3,6 +3,8 @@ import {share} from './design3/share.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
+import {szkicPol,zbierz} from '/szkic-pol.mjs'
+import {oddaj as oddajOchrone} from './ochrona-urzadzenia.mjs'
 // Miejsce, które „Sprawdź teraz” czyta od nowa po chwilowej przerwie w sieci.
 let tutaj=pokaz
 // Tylko losowe klucze w historii. Funkcje odczytu żyją do zmiany roli lub sesji.
@@ -115,13 +117,13 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   el(gora,'small',a.nazwa+' · '+nazwa+(beta?'':' · dane testowe'))
   const {LABORATORIUM,zamkniety,ZAMKNIETY}=lokalny?{}:await import('./laboratorium.mjs')
   if(sygnal.aborted)return
-  if(zamkniety?.(nazwa==='Mobilność'?'Wiesław prowadzi ćwiczenia':nazwa)){
+  if(zamkniety?.(nazwa==='Mobilność'?'Ćwiczenia mobilności':nazwa)){
     el(root,'p',ZAMKNIETY,'uwaga')
     return
   }
   if(nazwa==='Mobilność'){
     const panel=el(root,'section','','prowadzenie')
-    el(panel,'small','Wiesław · bez kamery')
+    el(panel,'small',(zamkniety?.('Wiesław prowadzi ćwiczenia')?'Ćwiczenia':'Wiesław')+' · bez kamery')
     const {prowadz}=await import('/prowadzenie.mjs')
     const pomoc=lokalny?(await import('./asysta.mjs')).asysta:null
     if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,pomoc,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
@@ -321,6 +323,7 @@ const znaki={
   Sprzęt:'M3 17h17a2 2 0 0 0 1-3l-6-2-4-5-3 2H4Zm0 0v2h18v-2M10 11l2-1.5',
   'Dziennik żywieniowy':'M4 3v6q3 6 6 0V3M7 3v18m12 0V3q-6 4-5 11h5',
   'Ból i dyskomfort':'M12 3v10m0 5v.5M3 21h18L12 3Z',
+  'Pomoc i bezpieczeństwo':'M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6ZM12 8v8M8 12h8',
   'Profil sportowy':'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
   Porównywarka:'M4 20V10h5v10m6 0V4h5v16M2 20h20',
   Pojedynki:'M3 4l17 16M4 20 21 3M3 9V3h6m6 0h6v6',
@@ -341,7 +344,7 @@ function znak(b){
 }
 // Menu w stałych grupach. Nazwa spoza listy (na przykład nowa wizyta albo seria mobilności) trafia na początek, do spraw na dziś.
 const GRUPY_MENU=[['Na dziś',['Mój dzień','Wiesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Siła','Starty','Sprzęt','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
-  ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
+  ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
 function grupujMenu(menu){
   const wszystkie=[...menu.children],znane=GRUPY_MENU.flatMap(g=>g[1])
   menu.replaceChildren()
@@ -378,7 +381,7 @@ async function sciezki(a,datowane){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty',...(beta?['Siła','Sprzęt']:[])])przycisk(menu,t,()=>sekcja(t))
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Pomoc i bezpieczeństwo','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty',...(beta?['Siła','Sprzęt']:[])])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Wiesław',()=>sekcja('Wiesław'))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.studio&&maStudioOs)przycisk(menu,'Moje studio',studioOs)
@@ -410,8 +413,7 @@ async function sciezki(a,datowane){
       nowosc(info.spolecznosc,'Nowe zdarzenia','Społeczność')
       nowosc(info.odpowiedzi,'Nowe odpowiedzi trenera','Wiadomości')
       nowosc(info.podTreningami,'Nowe odpowiedzi trenera pod treningami','Dziennik treningów')
-      // Serwer sprawdza ostatnich trzydzieści, więc od tej liczby mówimy „30+”, a nie udajemy dokładności.
-      nowosc(info.nowe>=30?'30+':info.nowe,'Nieprzeczytane wiadomości','Wiadomości')
+      nowosc(info.nowe>99?'99+':info.nowe,'Nieprzeczytane wiadomości','Wiadomości')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
   await powtorzenia(root)
@@ -495,6 +497,8 @@ function lista(p,nazwa,opcje,v){
   return s
 }
 // Odczyty całego zespołu i odpowiedzi Wiesława. Pierwszy po starcie serwera liczy wszystko od nowa, więc na wolnym komputerze trwa kilka sekund.
+// Kopia planu na tym urządzeniu ma wiedzieć o wstrzymaniu treningu od razu, a nie przy następnym otwarciu tygodnia.
+addEventListener('one:wstrzymanie',()=>beta&&void Promise.all([api('kontekst'),import('/bez-internetu.mjs')]).then(([k,m])=>k.rola==='zawodnik'&&m.odswiezPlan(k,api,{wymus:true})).catch(()=>{}))
 const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
 const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
 let trwaAPI=0
@@ -506,7 +510,12 @@ const ODCZYTY=new Set(`kontekst teczka trendy tydzienPlanu treningi porownaj dzi
   podgladFit planPosilkow notatkiTrenera listaZakupow kalendarzZespolu kalendarzZawodow generator etykietaPorcji pomiary wpisyGrupy wyzwania wykonaniaJednostki kluczSzkicu decyzjePlanu plan`.split(/\s+/))
 const ODCZYTY_HERITAGE=new Set(['akcje','cele','kolejka','mojeDecyzje','pokazFoto','skrzynka','sport','stan','starty','strona','uprawnienia'])
 const samOdczyt=(typ,q)=>typ==='heritage'?ODCZYTY_HERITAGE.has(q?.typ):typ==='udzialUlica'?['plan','stan','moje','gablota'].includes(q?.op):ODCZYTY.has(typ)
-let zapisWCzynnosci=false
+let zapisWCzynnosci=false,zapisanoWCzynnosci=false
+// Kogo dotyczy otwarty ekran. Szkic po utracie sesji wraca tylko do tej samej osoby.
+let celEkranu=null
+// Zapis, którego odpowiedź zginęła. Ponowiony bez zmian idzie z tym samym numerem, także po nowym logowaniu.
+const NUMER_ZAPISU={wiadomosc:'klucz',zapiszBol:'id'},podpisZapisu=(typ,q)=>JSON.stringify([typ,{...q,[NUMER_ZAPISU[typ]]:null,wersja:null}])
+let niepewnyZapis=null
 if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
   const powod=schowek?'schowek':zmieniono()?'edycja':wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena'?'trening':blokada?'operacja':trwaAPI?'synchronizacja':''
   if(powod){e.preventDefault();e.powod=powod}
@@ -514,7 +523,20 @@ if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
 // Do porównania, czy to nadal ta sama sesja. Nic nie wychodzi poza kartę.
 api.kto=()=>sesja??null
 async function api(typ,q){
-  if(!samOdczyt(typ,q))zapisWCzynnosci=true
+  const zmienia=!samOdczyt(typ,q)
+  if(zmienia)zapisWCzynnosci=true
+  if(typeof q?.cel==='string')celEkranu=q.cel
+  if(NUMER_ZAPISU[typ]&&niepewnyZapis?.podpis===podpisZapisu(typ,q))q={...q,[NUMER_ZAPISU[typ]]:niepewnyZapis.numer}
+  try{
+    const w=await zapytaj(typ,q)
+    if(zmienia){zapisanoWCzynnosci=true;niepewnyZapis=null}
+    return w
+  }catch(e){
+    if(NUMER_ZAPISU[typ]&&chwilowyBlad(e))niepewnyZapis={podpis:podpisZapisu(typ,q),numer:q[NUMER_ZAPISU[typ]]}
+    throw e
+  }
+}
+async function zapytaj(typ,q){
   if(!mobilneAPI)return wywolajOne(typ,q)
   // Odczyt kontekstu co 2 s nie jest pracą użytkownika. Pozostałe operacje nadal blokują zmianę.
   const praca=typ!=='kontekst'
@@ -582,6 +604,7 @@ const zmieniono=()=>edycja&&root.contains(edycja)&&(wartosc(edycja)!==(poczatkow
 root.addEventListener('input',e=>{
   if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])')){
     edycja=e.target
+    pilnujPol()
     if(root.pf&&edycja.closest('dialog.pf-add,.odczucia')&&navigator.onLine&&stan.textContent!=='Niezapisane zmiany')stan.textContent='Niezapisane zmiany'
   }
 })
@@ -591,6 +614,7 @@ globalThis.addEventListener?.('beforeunload',e=>{
 const wspolneUrzadzenie=()=>{try{return localStorage.getItem('one-wspolne-urzadzenie')==='1'}catch{return true}}
 function ukryjSzkic(niepewny=false){
   if(!zmieniono()||schowek||!sesja||root.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
+  schowekNiepewny=niepewny
   const nr=generacja,id=sesja,v=rewizja
   // Pola wracają na ekran dopiero po sprawdzeniu tej samej sesji i tych samych uprawnień, więc limit czasu nie chroni przed następną osobą:
   // kto ma czynną sesję, widzi całe konto. Zawodnik i trener mają czas do 12 godzin. Recepcja, właściciel i urządzenie oznaczone jako wspólne mają 5 minut.
@@ -657,6 +681,7 @@ function ukryjSzkic(niepewny=false){
     }
     rekord.zakoncz()
     schowek=null
+    schowekNiepewny=false
     bezOdpowiedzi=0
     pasek.replaceChildren(...menu)
     if(skroty)skroty.hidden=skryte
@@ -669,6 +694,7 @@ function ukryjSzkic(niepewny=false){
 }
 function wyczysc(){
   schowek?.zakoncz()
+  clearTimeout(zegarSzkicu)
   schowek=edycja=ukryty=null
   pasek.inert=false
   if(skroty)skroty.inert=false
@@ -689,6 +715,58 @@ function wyczysc(){
   pasek.replaceChildren()
   if(skroty)skroty.hidden=true
   document.documentElement.style.removeProperty('--marka')
+}
+// Niezapisane pola po utracie sesji (szkic-pol.mjs). Bieg wpisywany ręcznie ma własną, szyfrowaną kopię, więc go tu nie dublujemy.
+let schowekNiepewny=false,zegarSzkicu=null
+const kartaSzkicu=lokalny?null:document.createElement('section')
+if(kartaSzkicu){kartaSzkicu.hidden=true;kartaSzkicu.className='szkic-pol';kartaSzkicu.setAttribute('aria-label','Niezapisany szkic');root.before(kartaSzkicu)}
+const miejsceSzkicu=()=>({ekran:root.dataset.ekran??'',osoba:root.dataset.rola==='trener'?celEkranu??wybrany??null:null})
+const rekordPol=()=>{
+  if(!zmieniono()||edycja.closest('.reczny')?.dataset.kopia==='tak')return null
+  const form=zbierz(root,edycja)
+  return form&&{...miejsceSzkicu(),form}
+}
+const szkic=lokalny?null:szkicPol({api:typ=>wywolajOne(typ),magazyn:sessionStorage,wspolne:wspolneUrzadzenie,pasek(r){
+  kartaSzkicu.replaceChildren()
+  kartaSzkicu.hidden=!r
+  if(!r)return
+  el(kartaSzkicu,'strong','Masz niezapisany szkic')
+  el(kartaSzkicu,'p',(r.niepewny?'Nie wiem, czy poprzedni zapis dotarł, więc najpierw sprawdź listę. ':'Nic nie wysłało się samo. ')+'Otwórz ten sam formularz'+(r.ekran?' na ekranie „'+r.ekran+'”':'')+(r.osoba?', u tej samej osoby,':'')+' i wybierz „Odzyskaj szkic”.')
+  const komunikat=document.createElement('p')
+  komunikat.setAttribute('role','status')
+  const b=el(kartaSzkicu,'button','Odzyskaj szkic','glowny')
+  b.type='button'
+  b.onclick=()=>{
+    if(blokada||!sesja)return
+    const w=szkic.odzyskaj(root,miejsceSzkicu())
+    if(typeof w==='string'){
+      komunikat.textContent={'inne miejsce':'To inny ekran albo inna osoba. Szkic czeka'+(r.ekran?' na ekran „'+r.ekran+'”':'')+'.','brak formularza':'Tego formularza nie ma teraz na ekranie. Otwórz go i wybierz jeszcze raz.'}[w]??''
+      return
+    }
+    niepewnyZapis=w.zapis
+    stan.textContent='Szkic wstawiony. Sprawdź pola, ustaw od nowa zaznaczenia i zapisz.'+(w.brak.length?' Nie udało się wstawić: '+w.brak.join(', ')+'.':'')
+    edycja?.focus()
+  }
+  const u=el(kartaSzkicu,'button','Usuń szkic')
+  u.type='button'
+  u.onclick=()=>{if(confirm('Usunąć niezapisany szkic?'))szkic.zapomnij()}
+  kartaSzkicu.append(komunikat)
+}})
+if(szkic)addEventListener('one-wyjscie',()=>szkic.zapomnij())
+const pilnujPol=()=>{if(!szkic||schowek)return;clearTimeout(zegarSzkicu);zegarSzkicu=setTimeout(zachowajPola,400)}
+// Teraz, bez czekania. Widok schowany na chwilę to nie jest puste pole: spóźniony zegar kasował wtedy kopię osobie, która właśnie pisała.
+const zachowajPola=()=>{clearTimeout(zegarSzkicu);if(szkic&&!schowek&&!ukryty&&sesja)void szkic.pamietaj(rekordPol())}
+// Szkic razem z tym, czy poprzedni zapis mógł dotrzeć i pod jakim numerem go ponowić.
+const naUtrate=()=>szkic?.utrata(schowek?null:rekordPol(),zapisanoWCzynnosci||schowekNiepewny||!!niepewnyZapis,niepewnyZapis)
+// Sesja wygasła albo cofnięto zgodę. Najpierw zachowujemy to, co człowiek wpisał, potem zamykamy widok tak samo jak dotąd.
+function pozegnanie(){
+  clearTimeout(zegarSzkicu)
+  const reczny=edycja?.isConnected&&zmieniono()&&edycja.closest('.reczny')?.dataset.kopia==='tak',niepewny=zapisanoWCzynnosci||schowekNiepewny||!!niepewnyZapis
+  const jest=naUtrate()
+  schowekNiepewny=false
+  if(reczny)return 'Sesja wygasła. '+(niepewny?'Nie wiem, czy bieg się zapisał. Sprawdź dziennik.':'Nie zapisano tego biegu.')+' Po zalogowaniu na to samo konto otwórz „Dodaj bieg ręcznie” i wybierz „Przywróć ten bieg”.'
+  if(jest)return niepewny?'Sesja wygasła, a nie wiem, czy poprzedni zapis dotarł. Zaloguj się na to samo konto i najpierw sprawdź listę. Wpisane pola są zachowane.':'Sesja wygasła. Nie zapisano zmian. Zaloguj się na to samo konto, a odzyskasz wpisane pola.'
+  return zapisanoWCzynnosci?'Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.':zapisWCzynnosci?'Sesja wygasła. Nie zapisano zmian. Zaloguj się ponownie.':'Sesja wygasła. Zaloguj się ponownie.'
 }
 // Zapis wszystkiego, co czynność zmienia na ekranie, żeby po przejściowym błędzie dało się wrócić do ostatniego dobrego widoku: te same węzły, więc
 // także te same pola, zaznaczenie i miejsce (Reality Check V, 29.12.2026: jeden przekroczony czas zabierał nawigację i cały panel).
@@ -722,6 +800,7 @@ let ukryty=null
 function schowajWidok(){
   if(ukryty)return true
   if(!beta||!sesja||schowek||!pasek.childNodes.length||!root.childNodes.length||!wCierpliwosci())return false
+  zachowajPola()
   const okna=[...root.querySelectorAll('dialog[open]')]
   for(const d of okna)d.removeAttribute('open')
   ukryty={zawartosc:[...root.childNodes],okna,y:scrollY,v:rewizja,nr:generacja}
@@ -779,9 +858,10 @@ async function wykonaj(akcja){
   if(skroty)skroty.inert=true
   const nr=generacja
   const zmiany=lokalny?null:dziennikEkranu()
-  zapisWCzynnosci=false
+  zapisWCzynnosci=zapisanoWCzynnosci=false
   try{
     const komunikat=await akcja()
+    pilnujPol()
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     // Zgubiona odpowiedź, źle wypełnione pole i cudzy zapis w międzyczasie nie zabierają ekranu ani tego, co ktoś wpisał.
@@ -811,10 +891,11 @@ async function wykonaj(akcja){
       przycisk(pusty(root,{znak:'uwaga',tytul:'Nie udało się wczytać ekranu',tekst:'Twoje dane są bezpieczne na serwerze.'+numer}),'Spróbuj ponownie',()=>tutaj())
       return
     }
+    const pozegnaj=e.message==='401'&&!lokalny?pozegnanie():null
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401'){
-      stan.textContent='Sesja wygasła. Zaloguj się ponownie i sprawdź, czy zmiany zostały zapisane.'
+      stan.textContent=pozegnaj??'Sesja wygasła. Zaloguj się ponownie.'
       glosWorld=null
       delete api.gablota
       sesja=null
@@ -1049,21 +1130,39 @@ function tydzien(a,dni,zmienDzien,zamien,datowane){
     }
   }
 }
-let filtr='',strona=0,wskazany=null
+let filtr='',strona=0,wskazany=null,ukladOsob=null,miejsceSprawdzone=false
 function wyzerujTrenera(){
   filtr=''
   strona=0
   wskazany=null
+  ukladOsob=null
 }
 async function trener(k){
   let wynik
-  try{wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})}
+  try{wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona,...(ukladOsob?{uklad:ukladOsob}:{})})}
   catch(e){
     if(e.message!=='403')throw e
+    // Wybrany zawodnik cofnął zgodę. To nie zamyka pulpitu z resztą zespołu.
+    if(wskazany!==null){
+      wskazany=null
+      el(root,'p','Wybrany wcześniej zawodnik nie udostępnia Ci już planu i treningów.','uwaga')
+      return trener(k)
+    }
     el(root,'p','Pulpit trenera jest niedostępny w tym zakresie. Możesz zmienić kontekst konta.','uwaga')
     return
   }
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
+  ukladOsob=wynik.uklad??null
+  strona=wynik.strona
+  if(wynik.odNowa){
+    const n=el(root,'p','Lista osób ułożyła się od nowa. Przejrzyj ją od pierwszej strony, żeby nikogo nie pominąć.','uwaga')
+    n.role='status'
+    if(strona)przycisk(n,'Od pierwszej strony',()=>{strona=0;wskazany=null;return pokaz()})
+  }
+  if(wynik.brakWskazanej){
+    wskazany=null
+    el(root,'p','Wybrana wcześniej osoba nie jest już na Twojej liście.'+(a?' Poniżej jest '+a.nazwa+'.':''),'uwaga')
+  }
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage')){
     const praca=el(root,'div','','wiersz sig-czyny')
     przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
@@ -1080,8 +1179,9 @@ async function trener(k){
       przycisk(praca,'Zawody',()=>sekcja('Zawody'))
     }
     // Bez zakresu „Ból i dyskomfort” od choćby jednej osoby tego przycisku nie ma.
-    const zgloszenia=await api('noweBole',{})
-    if(zgloszenia.osoby.length)przycisk(praca,'Zgłoszenia bólu'+(zgloszenia.nowe?' · '+zgloszenia.nowe:''),()=>sekcja('Zgłoszenia bólu'),zgloszenia.nowe?'glowny':'')
+    // Zgłoszenie, które przyszło po otwarciu pulpitu, pokazuje się samo, najpóźniej po minucie, bez ruszania reszty ekranu (RC14-B).
+    const {pilnujBolu}=await import('./widok-bol.mjs')
+    await pilnujBolu(el(praca,'span','','bez-ramki'),{api,przycisk},()=>sekcja('Zgłoszenia bólu'))
     const skrot=el(root,'p','','uwaga'),pulpit=el(root,'div','','sig-centrum')
     skrot.dataset.przeglad='skrót'
     // Najpierw zespół i liczby, potem przyciski. Te same liczby zdaniem zostają dla czytnika ekranu.
@@ -1100,7 +1200,7 @@ async function trener(k){
     pole.placeholder='Nazwa zawodnika'
     pole.setAttribute('aria-label','Szukaj zawodnika')
     pole.value=filtr
-    const szukaj=()=>{filtr=pole.value.trim();strona=0;wskazany=null;return pokaz()}
+    const szukaj=()=>{filtr=pole.value.trim();strona=0;wskazany=ukladOsob=null;return pokaz()}
     pole.onkeydown=e=>{if(e.key==='Enter')wykonaj(szukaj)}
     przycisk(pasek,'Szukaj',szukaj)
     if(filtr)przycisk(pasek,'Pokaż wszystkich',()=>{wyzerujTrenera();return pokaz()})
@@ -1114,6 +1214,8 @@ async function trener(k){
     return
   }
   wskazany=a.id
+  // Po odświeżeniu strony pulpit wraca do tej samej osoby i strony listy (miejsce-trenera.mjs).
+  root.miejsce=()=>({typ:'Planowanie',cel:wskazany,zespol:{strona,uklad:ukladOsob}})
   const zawodnicy=el(root,'div','','zakladki')
   for(const x of osoby){
     const b=przycisk(zawodnicy,x.nazwa,()=>{wskazany=x.id;return pokaz()})
@@ -1201,7 +1303,7 @@ async function trener(k){
   }
   const realizacja=celTygodnia(a)
   const uwaga=!realizacja?'Nie można obliczyć postępu.':a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':realizacja.pozostalo===0?'Cel tygodnia osiągnięty.':'W tym tygodniu do celu brakuje '+km(realizacja.pozostalo)+'. To podsumowanie, nie dodatkowe zadanie.'
-  el(root,'p','Wiesław  /  '+uwaga,'uwaga')
+  el(root,'p',uwaga,'uwaga')
   for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
 }
 // Przy prawdziwych kontach trener ma jeden plan. Ten ekran tylko go pokazuje, a zmiany wprowadza się w kalendarzu.
@@ -1276,16 +1378,15 @@ async function studio(k){
   if(maStudioOs)(await import('./widok-startu.mjs')).drzwiPracy(root,{wykonaj,otworz:sekcja,studio:studioOs,czeslaw:['wlasciciel','pracownik'].includes(k.rola)})
   await wejscieModeracji()
   const czyny=el(root,'div','','sig-czyny')
-  if(s.obsluga)przycisk(czyny,'Oprowadź gościa',async()=>{
+  const {zamkniety}=lokalny?{}:await import('./laboratorium.mjs'),prowadzacy=!zamkniety?.('Wiesław prowadzi ćwiczenia')
+  if(s.obsluga&&prowadzacy)przycisk(czyny,'Oprowadź gościa',async()=>{
     zamknijModul()
     const kontrola=otwarty=new AbortController()
     const {prezentacja}=await import('/pokaz.mjs')
     if(!kontrola.signal.aborted)prezentacja({root,el,lista,api,powrot:()=>wykonaj(pokaz),
       sygnal:kontrola.signal,stanowiska:s.stanowiska.map(w=>w.id)})
   })
-  if(wl)przycisk(czyny,'Podcast Studio',async()=>{
-    const {zamkniety,ZAMKNIETY}=await import('./laboratorium.mjs')
-    if(zamkniety('Wiesław prowadzi ćwiczenia'))return ZAMKNIETY
+  if(wl&&prowadzacy)przycisk(czyny,'Podcast Studio',async()=>{
     zamknijModul()
     const {podcast}=await import('/podcast.mjs')
     otwarty=new AbortController()
@@ -1688,6 +1789,9 @@ async function pokaz(widokStartowy){
   const k=wstep??await api('kontekst')
   rewizja=k.rewizja
   potwierdzony=Date.now()
+  void szkic?.wejscie(k)
+  // Alarm, którego serwer nie utrwalił, wraca z urządzenia, zanim pojawi się jakikolwiek plan.
+  if(k.rola==='zawodnik'&&k.konto)await oddajOchrone(k.konto,api)
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
   try{for(const [m,n] of [[sessionStorage,'one-rola'],[localStorage,'one-rola-telefon']])if(m.getItem(n))m.setItem(n,JSON.stringify({org:k.org,rola:k.rola}))}catch{}
   if(!odswieza){
@@ -1778,6 +1882,27 @@ async function pokaz(widokStartowy){
   if(t==='trener'){
     await trener(k)
     await wejscieModeracji()
+    // Odświeżenie strony wraca tam, gdzie trener pracował: ten sam ekran, zawodnik, tydzień, filtr i strona listy. Raz na wczytanie.
+    if(beta&&!lokalny&&!miejsceSprawdzone){
+      miejsceSprawdzone=true
+      const m=await import('./miejsce-trenera.mjs'),nr=generacja,punkt=await m.pilnujMiejsca(root,k)
+      if(punkt&&nr===generacja)try{
+        if(punkt.typ==='Planowanie'){
+          if(punkt.cel!==wskazany){
+            wskazany=punkt.cel
+            strona=punkt.zespol?.strona??0
+            ukladOsob=punkt.zespol?.uklad??null
+            await pokaz()
+          }
+        }else await sekcja(punkt.typ,punkt.cel,punkt.od,false,null,null,{skad:punkt.skad??undefined,powrot:{zespol:punkt.zespol}})
+        requestAnimationFrame(()=>scrollTo(0,punkt.y))
+      }catch(e){
+        // Zawodnik mógł w tym czasie cofnąć zgodę. Zostaje pulpit, bez błędu o czymś, o co trener teraz nie prosił.
+        if(!['403','404'].includes(e.message))throw e
+        return pokaz()
+      }finally{punkt?.gotowe()}
+      else punkt?.gotowe()
+    }
   }
   else if(t==='operator')await operator()
   else if(t==='zawodnik'){
@@ -1876,6 +2001,8 @@ async function obserwuj(sygnal){
         return
       }
       if(blokada){setTimeout(odswiez,50);return}
+      // Sygnał o zmianie dostępu wyprzedza odpowiedź 401. Pola zapisujemy, zanim widok zniknie, inaczej przepadało to, co wpisano przed chwilą.
+      naUtrate()
       wyczysc()
       if(!document.hidden)document.body.classList.remove('ukryte')
       wykonaj(async()=>{
@@ -1974,10 +2101,12 @@ async function kontrola(){
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
       if(cisza&&(ukryjSzkic()||schowajWidok()))return
-      const rolaPrzed=root.dataset.rola
+      const rolaPrzed=root.dataset.rola,pozegnaj=e.message==='401'?(zapisWCzynnosci=zapisanoWCzynnosci=false,pozegnanie()):null
       wyczysc()
-      stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
-      przycisk(root,'Sprawdź dostęp',pokaz)
+      // Serwer nie zna już tej sesji. „Zaloguj się” ma wtedy wpuścić z powrotem, a nie wylogować: wylogowanie kasuje szkic i zapamiętane konto.
+      if(e.message==='401')sesja=null
+      stan.textContent=pozegnaj&&szkic.jest()?pozegnaj:'Nie można potwierdzić dostępu. Widok został zamknięty.'
+      przycisk(root,'Sprawdź dostęp',()=>sesja?pokaz():wejscie())
       if((brakSieci(e)||przerwa(e.message))&&await biegBezSieci(rolaPrzed)){
         // Formularz bez sieci nie wstrzymuje powrotu. Otwarty, z wpisywanym biegiem, pilnuje się sam (convergence/pwa.mjs).
         dispatchEvent(new Event('one-przerwa'))
@@ -2046,6 +2175,8 @@ document.addEventListener('visibilitychange',()=>{
         if(bezZmian===true||schowek||ostatni||(bezZmian===null&&(ukryjSzkic()||schowajWidok()))){
           document.body.classList.remove('ukryte')
           if(ostatni)stan.textContent=OSTATNI
+          // Dopiero teraz serwer potwierdził dostęp, więc otwarty ekran może bezpiecznie doczytać świeży stan.
+          if(bezZmian===true)document.dispatchEvent(new Event('one:powrot'))
           return
         }
       }

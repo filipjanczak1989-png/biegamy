@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {swiat,utc,wyjasnijWszystko} from './convergence/swiat-fit.mjs'
 import {odpowiedzLokalna} from './czeslaw/lokalne.mjs'
 import {ODCZYTY} from './czeslaw/narzedzia.mjs'
 
@@ -207,7 +207,7 @@ test('ból i nagłe objawy: Wiesław nie ocenia, odsyła do ludzi, niczego nie z
   assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy,[],'rozmowa o bólu nie zostaje w pamięci')
   assert.deepEqual((await s.ok('czeslawPropozycje',{},ania)).propozycje,[])
   // Słowa podobne do bólu nie uruchamiają ostrzeżenia. Sprawę po objawach z numerem 112 najpierw zamyka człowiek.
-  await pytaj('To pomyłka')
+  await wyjasnijWszystko(s,ania)
   for(const tekst of ['Jaki jest mój rekord na Bolt Run?','Ile kilometrów w tym tygodniu?'])assert.notEqual((await pytaj(tekst)).zdrowie,true,tekst)
 })
 

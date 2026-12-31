@@ -22,8 +22,8 @@ function tydzienTutaj(p,s,{od,koniec,teraz},{plan,starty,stanowiska,studio,konsu
   const wpisy=[],brakuje=[],tydzien=d=>d>=od&&d<=koniec,czesc=czesci(brakuje)
   czesc('plan',()=>{
     // Własny plan osoby, więc z opisem od trenera i z odcinkami. Do innej organizacji tej samej osoby idzie to samo, bo patrzy tylko ona.
-    const t=plan(p,s,{od})
-    for(const {id,data,typ,metry,minuty,stan,autor,opis,odcinki,wykonanie:w} of t.jednostki)wpisy.push({co:'trening',id,dzien:data,godzina:null,nazwa:typ,metry:metry??null,minuty:minuty??null,stan,autor,...(opis?{opis}:{}),...(odcinki?{odcinki}:{}),
+    const t=plan(p,s,{od}),sprzeczny=new Set((t.sprzeczne??[]).flatMap(x=>x.id))
+    for(const {id,data,typ,metry,minuty,stan,autor,opis,odcinki,wstrzymany,wykonanie:w} of t.jednostki)wpisy.push({co:'trening',id,dzien:data,godzina:null,nazwa:typ,metry:metry??null,minuty:minuty??null,stan,autor,...(wstrzymany?{wstrzymany:true}:{}),...(sprzeczny.has(id)?{sprzeczny:t.sprzeczne.find(x=>x.id.includes(id)).rodzaj}:{}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{}),
       ...(w?.id?{zrobione:{metry:w.metry??null,sekundy:w.sekundy}}:{})})
     // To, co zrobione, a nie było w planie, też należy do tygodnia. Bez tego bieg spoza planu widział trener, a jego autor nie.
     for(const w of t.pozaPlanem??[])wpisy.push({co:'aktywnosc',id:w.dostawca+'/'+w.id,dzien:w.dzien,godzina:null,nazwa:w.rodzaj??NAZWA_GRUPY[w.grupa]??'Aktywność',metry:null,minuty:null,stan:'wykonany',zrobione:{metry:w.metry,sekundy:w.czas}})
@@ -85,6 +85,9 @@ export function kolizje(wpisy){
   }
   for(const [i,w] of wpisy.entries())if(w.co==='start'&&['plan','zapisany'].includes(w.stan))for(const b of zajete)
     if(b.w.dzien===w.dzien&&['prowadze','indywidualny','konsultacja','zmiana'].includes(b.w.co))wynik.push({dzien:w.dzien,rodzaj:'start',wpisy:[i,b.i]})
+  // Dzień wolny od trenera i własny trening albo ten sam trening zapisany przez obie osoby (terminy.mjs, sprzeczneDni).
+  for(const [i,a] of wpisy.entries())if(a.sprzeczny&&a.autor==='trener')for(const [n,b] of wpisy.entries())
+    if(b.sprzeczny===a.sprzeczny&&b.autor==='zawodnik'&&b.dzien===a.dzien&&b.organizacja===a.organizacja)wynik.push({dzien:a.dzien,rodzaj:a.sprzeczny,wpisy:[i,n]})
   return wynik.sort((a,b)=>a.dzien<b.dzien?-1:a.dzien>b.dzien?1:0)
 }
 // inne(fn,role): wywołuje fn sesją tej samej osoby w każdej innej jej roli z podanych (tozsamosc.mjs). Domyślnie takich nie ma.

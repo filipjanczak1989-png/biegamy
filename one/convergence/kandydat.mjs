@@ -157,7 +157,8 @@ export const BRAMKI=[
   // 41/56 przed końcem 3000 s na 53731dd5. Zachowaj limity każdej próby
   // i osobny dowód każdego zestawu, tak aby wznowić tylko przerwaną część.
   ...[0,15,30,45,60].flatMap((od,i)=>{
-    const lista=nazwyProb.slice(od,od+15).filter(n=>!OBOK.proby.includes(n))
+    // Ostatnia część bierze resztę, żeby dopisana próba nie wypadła z odbioru po cichu.
+    const lista=nazwyProb.slice(od,od===60?undefined:od+15).filter(n=>!OBOK.proby.includes(n))
     if(!lista.length)return []
     return [{nazwa:'Chromium pod izolacją, część '+(i+1),polecenie:node('one/convergence/proby.mjs',...lista),dowod:log=>{
       const wykonane=[...log.matchAll(/^PROBA (.+?) +kod 0 · nieoczekiwane brak · inne /gm)].map(m=>m[1])
@@ -184,7 +185,7 @@ export const MUTACJE=[
   ['mutacje Genesis','one/genesis/mutacje.mjs'],
   ...CZESCI.map((c,i)=>['mutacje Convergence, część '+(i+1),'one/convergence/mutacje.mjs',czesc(c),c.join('-')]),
   ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
-  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs'],['mutacje wspólnego złożenia','one/mutacje-wspolne.mjs'],['mutacje serwera','one/mutacje-serwera.mjs'],['mutacje Studio OS','one/studio/mutacje.mjs'],['mutacje narzędzi','one/mutacje-narzedzi.mjs'],['mutacje Wiesława','one/mutacje-wieslawa.mjs'],['mutacje World i Areny w przeglądarce','one/world/qa/mutacje.mjs']
+  ['mutacje One','one/mutacje.mjs'],['mutacje rozmówcy','one/mutacje-rozmowcy.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs'],['mutacje wspólnego złożenia','one/mutacje-wspolne.mjs'],['mutacje serwera','one/mutacje-serwera.mjs'],['mutacje Studio OS','one/studio/mutacje.mjs'],['mutacje narzędzi','one/mutacje-narzedzi.mjs'],['mutacje Wiesława','one/mutacje-wieslawa.mjs'],['mutacje World i Areny w przeglądarce','one/world/qa/mutacje.mjs']
 ].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))
 
 // Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii

@@ -56,7 +56,7 @@ function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
       const c=el(p,'blockquote',x.opis,'sig-cytat')
       el(c,'cite',x.autor==='trener'?'Od trenera':'Twoja notatka')
     }
-    if(x.wykonanie)el(p,'p','Zrobione · '+(x.wykonanie.id?wynik(x.wykonanie):'mobilność z Wiesławem'),'sig-zrobione')
+    if(x.wykonanie)el(p,'p','Zrobione · '+(x.wykonanie.id?wynik(x.wykonanie):'potwierdzone ćwiczenia mobilności'),'sig-zrobione')
     else if(x.stan==='niewykonany')el(p,'p','Oznaczony jako niewykonany.')
   }
   if(!j.length){
@@ -255,7 +255,7 @@ export function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,
   el(t,'strong',metry.toLocaleString('pl-PL')+' m wirtualnie')
   el(t,'p',(odcinki>1?ile(odcinki,'odcinek','odcinki','odcinków')+' · ':'')+punkty.toLocaleString('pl-PL')+' pkt · '+(zrodlo==='gra'?'sterowanie z klawiatury':'ruch z symulatora napędu'))
   if(wykonanie)el(t,'p',wykonanie)
-  el(t,'p','Wiesław: ta trasa zostaje w historii World. Dziennik, cel tygodnia i rekordy liczą tylko prawdziwe biegi.')
+  el(t,'p','Ta trasa zostaje w historii World. Dziennik, cel tygodnia i rekordy liczą tylko prawdziwe biegi.')
   const r=el(t,'div','','wiersz')
   przycisk(r,'Wpisz prawdziwy trening',()=>otworz('Dziennik treningów'))
   const jezioro=wejscieDoWorld(doWorld)
@@ -385,9 +385,11 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     return b
   }
   void odprawa(p,api,przycisk,otworz,{trener:true,nastroj:stanZespolu({uwagi:b.uwaga.length,osob:b.osob})})
+  // Zero osób z planem i brak wglądu w plan to dwie różne odpowiedzi.
+  const widac=b.pelnyWglad,nic=b.osob>0&&!widac,czesc=widac<b.osob
   const r=plytki(p),dzis=new Set(b.planDzis.map(x=>x.id)).size,w=s=>b.planWczoraj.filter(x=>x.stan===s).length
-  kafel(r,{nazwa:'Dziś trenuje',wartosc:String(dzis),opis:'z '+ile(b.osob,'osoby','osób','osób')+' w zespole',znak:'bieg',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
-  const k=kafel(r,{nazwa:'Wczoraj wykonane',wartosc:b.planWczoraj.length?w('wykonany')+' z '+b.planWczoraj.length:'—',opis:b.planWczoraj.length?'':'nikt nie miał treningu',znak:'gotowe',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
+  kafel(r,{nazwa:'Dziś trenuje',wartosc:nic?'—':String(dzis),opis:nic?'nie widać niczyjego planu':'z '+ile(widac,'osoby','osób','osób')+(czesc?' z pełną zgodą':' w zespole'),znak:'bieg',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
+  const k=kafel(r,{nazwa:'Wczoraj wykonane',wartosc:b.planWczoraj.length?w('wykonany')+' z '+b.planWczoraj.length:'—',opis:b.planWczoraj.length?'':nic?'nie widać niczyjego planu':czesc?'nikt z pełną zgodą nie miał treningu':'nikt nie miał treningu',znak:'gotowe',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
   if(b.planWczoraj.length)pasekPlanu(k,{wykonane:w('wykonany'),niewykonane:w('niewykonany'),brakDanych:w('brak danych')})
   kafel(r,{nazwa:'Wymaga uwagi',wartosc:String(b.uwaga.length),opis:b.uwaga.length?'od najpilniejszej sprawy':'nikt nie czeka',znak:'uwaga',ton:b.uwaga.length?'uwaga':'',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
   kafel(r,{nazwa:'Starty w 14 dni',wartosc:String(b.starty.length),opis:b.starty[0]?dzienPl(b.starty[0].dzien)+' · '+b.starty[0].nazwa:'nic w najbliższym czasie',znak:'start',akcja:()=>wykonaj(()=>otworz(beta?'Zawody':'Poranny przegląd'))})
@@ -404,7 +406,7 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
   const u=karta(siatka,'Do sprawdzenia',{znak:'uwaga'})
   const grupy=el(u,'div','','wiersz')
   const osobyUW=el(u,'div')
-  const kategorie=[['Wszyscy',null],['Czekają na odpowiedź',['czeka na odpowiedź']],['Bez planu',['brak planu na 7 dni']],['Do rozliczenia',['niewykonane treningi','brak danych o wykonaniu','wykonanie inne niż plan']]]
+  const kategorie=[['Wszyscy',null],['Czekają na odpowiedź',['czeka na odpowiedź']],['Bez planu',['brak planu na 7 dni']],['Do rozliczenia',['niewykonane treningi','brak danych o wykonaniu','późny zapis inny niż plan','wykonanie inne niż plan']]]
   function pokazUwagi(wybor){
     osobyUW.replaceChildren()
     const rodzaje=kategorie[wybor][1]
@@ -433,7 +435,7 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
   for(const o of osoby){
     const plan=o.tydzien.plan,bieg=o.tydzien.grupy.bieg,l=el(t,'div','','sig-realizacja')
     el(l,'b',o.nazwa)
-    el(l,'span',(plan.jednostek?plan.wykonane+' z '+plan.jednostek:'bez planu')+(bieg?.metry?' · '+km(bieg.metry):''))
+    el(l,'span',(plan.jednostek?plan.wykonane+' z '+plan.jednostek+(plan.czesciowe?', częściowo '+plan.czesciowe:''):'bez planu')+(bieg?.metry?' · '+km(bieg.metry):''))
     if(plan.jednostek)pasekPlanu(l,plan,{podpis:false})
   }
   if(osoby.length){

@@ -7,6 +7,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
 const IS='integralnosc-sportowa.test.mjs',A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs',JC='convergence-cel.test.mjs',PU='publiczne.test.mjs'
+const SP='szkic-pol.test.mjs',XP='rc19-przeglad.test.mjs',XW='rc15-wykonanie.test.mjs',XF='rc19-fit.test.mjs',XI='rc19-interwaly.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -87,7 +88,7 @@ const lista=[
   ["serwer.mjs","||uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu',","||['tydzienPlanu',",G],
   ["serwer.mjs","||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow','zapiszAktywnosc',","||['zapiszAktywnosc',",G],
   // Polecenie podpięte bez decyzji o danych zdrowotnych.
-  ["klub.mjs","trener:{...szkice.polecenia","trener:{poleceniePodpieteBezDecyzji:()=>({}),...szkice.polecenia",Z],
+  ["klub.mjs","trener:{...ochronaOsoby,...szkice.polecenia","trener:{poleceniePodpieteBezDecyzji:()=>({}),...ochronaOsoby,...szkice.polecenia",Z],
   // Warsztat trenera: szkice, zatwierdzanie, cofanie.
   ["warsztat.mjs","(w.data===teraz||zajete.some(dotkniety))","w.data===teraz",W],
   ["warsztat.mjs","!v.aktualna||dotkniety(x)||","!v.aktualna||x.data<dzis()||",W],
@@ -355,7 +356,69 @@ const lista=[
   ["convergence/powrot.html",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
   ["convergence/dokumenty.mjs",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
   ["design3/one.css",'@import url("./sport.css");\n',"",WY],
-  ["design3/motyw.mjs","==='jasny'","==='ciemny'",WY]
+  ["design3/motyw.mjs","==='jasny'","==='ciemny'",WY],
+  // Reality Check XIV: cele tygodni bloku, wybrany tydzień i brak zgody, który nie jest brakiem planu.
+  ["zespol-trenera.mjs","?byl.cele_tygodni:null}))","?null:null}))",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","&&dlugosc(byl)===dlugosc(q)?","?",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","byl.metry_tygodnia===q.metryTygodnia&&","",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","'bez planu':a=>a.bezPlanuTygodnia,","'bez planu':a=>ma(a,'brak planu na 7 dni'),",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","planTrenera:x.wynik.jednostki.some(v=>!v.wlasny&&","planTrenera:x.wynik.jednostki.some(v=>",'rc14-trener.test.mjs'],
+  ["zespol-trenera.mjs","...(nieSprawdzono?{nieSprawdzono}:{}),","",'rc14-trener.test.mjs'],
+  ["widok-trenera.mjs","  if(n&&n===b.osob)return 'Nie wiadomo, kto","  if(false)return 'Nie wiadomo, kto",'rc14-trener.test.mjs'],
+  ["widok-trenera.mjs","n?'Dziś nie widać w planie żadnego treningu':","",'rc14-trener.test.mjs'],
+  ["czeslaw/lokalne.mjs","z.osoby.filter(a=>!a.sygnaly?.includes('brak zgody')&&","z.osoby.filter(a=>",'rc14-trener.test.mjs'],
+  // SOLID FOUNDATION: układ list, osoba po numerze, zgoda w trakcie odpowiedzi, miejsce i spóźnione wykonanie.
+  ["uklad.mjs","[...(uklad??[]),...osoby.filter(a=>!znane.has(a.id)).map(a=>a.id)]","osoby.map(a=>a.id)",'rc15-trener.test.mjs'],
+  ["uklad.mjs","flatMap(id=>obecne.get(id)??[])","map(id=>obecne.get(id)??{id})",'rc15-trener.test.mjs'],
+  ["platforma.mjs","const a=wskazana??wiersze[0],","const a=wiersze[0],",'rc15-trener.test.mjs'],
+  ["czeslaw-most.mjs","if(o==='trener')await osobowosc(u);return w","return w",'rc15-trener.test.mjs'],
+  ["czeslaw/lokalne.mjs","const dzis=new Set(p.planDzis.map(a=>a.id)).size\n    return (dzis?","const dzis=p.planDzis.length\n    return (dzis?",'rc15-trener.test.mjs'],
+  ["miejsce-trenera.mjs","p&&p.kto===kto&&","p&&",'rc15-trener.test.mjs'],
+  ["miejsce-trenera.mjs","&&teraz-p.czas<WAZNE","",'rc15-trener.test.mjs'],
+  ["wykonanie.mjs","...(podobny(j)?{podobny:true}:{}),","",'rc15-trener.test.mjs'],
+  // Astra III, 60ff09c6: plik FIT bez części okrążeń. XV-05: kolejność listy należy do trenera.
+  ["lapy.mjs",">=Math.max(prog,Math.max(a,b)/100)",">0",'fit-calosc.test.mjs'],
+  ["lapy.mjs","&&slad.sesjaMs<=172800000?slad.sesjaMs:odLapu","&&false?slad.sesjaMs:odLapu",'fit-calosc.test.mjs'],
+  ["bramka-fit.mjs","...(wPlikuCm!==undefined&&wPlikuCm!==cm?{wPlikuCm}:{})","...({})",'fit-calosc.test.mjs'],
+  ["lapy.mjs","||inaczej(a.ms,b.ms,30000)","",'fit-calosc.test.mjs'],
+  ["lapy.mjs","slad.startS<=lapy[0][0]?","true?",'fit-calosc.test.mjs'],
+  ["interwaly.mjs","dzieli(v.filter(x=>x>.8))??dzieli(v)","dzieli(v)",'przebieg.test.mjs'],
+  ["interwaly.mjs","(x-szybkie[i-1]>1||luka(szybkie[i-1]))","true",'przebieg.test.mjs'],
+  ["uklad.mjs","Math.abs(teraz-w.czas)<wazne","true",'rc15-trener.test.mjs'],
+  ["platforma.mjs","znakUkladu('pulpit/'+o.id+'/'+s.konto,","znakUkladu('pulpit/'+o.id,",'rc15-trener.test.mjs'],
+  ["uklad.mjs", "const uklad=zywyUklad(kto,nr,osoby,strona>0,ile,wszyscy),odNowa=strona>0&&nr!==null&&!uklad", "const uklad=zywyUklad(kto,nr,osoby,strona>0,ile,wszyscy),odNowa=false",XP],
+  ["uklad.mjs", "dalsza&&dopisek?odtworzUklad(dopisek,osoby,ile,wszyscy):null", "null",XP],
+  ["uklad.mjs", "||!b.subarray(0,4).equals(odcisk(ids))", "",XP],
+  ["uklad.mjs", "osoby.filter(a=>!byly.has(a.id)).map(a=>a.id)]\n", "osoby.map(a=>a.id)]\n",XP],
+  ["uklad.mjs", "uklad.slice(0,(strona+1)*ile)", "uklad.slice(0,(strona+2)*ile)",XP],
+  ["uklad.mjs", "odNowa?0:strona,ile)", "strona,ile)",XP],
+  ["uklad.mjs", "dalsza?PRZEGLAD:WAZNE", "WAZNE",XP],
+  ["uklad.mjs", "[...moje].find(([,w])=>w.jedna)?.[0]??", "",XP],
+  ["platforma.mjs", "(wskazana?stron>1:strona>0)?{odNowa:true}:{}", "(wskazana?stron>1:false)?{odNowa:true}:{}",XP],
+  ["zespol-trenera.mjs", "n+(czesciowo(v)?procentPlanu(v)/100:1)", "n+1",XW],
+  ["zespol-trenera.mjs", "&&zapisany>dodaj(t,-CISZA)", "",XW],
+  ["zespol-trenera.mjs", "zapisany>dodaj(v.data,1)&&", "",XW],
+  ["zespol-trenera.mjs", ".map(x=>({od:x.od,do:x.do,rodzaj:x.rodzaj}))", "",XW],
+  ["wykonanie.mjs", "if(PROGI.every(g=>Math.sign(jest*100-g*mialo)===Math.sign(z-g)))return z", "return z",XW],
+  ["rozmowa-treningu.mjs", "w.odbiorca!==undefined&&w.odbiorca!==z.odbiorca", "false",XW],
+  ["szkic-pol.mjs","if(kopia&&kopia.kto!==owner){zapomnij();return}","",SP],
+  ["szkic-pol.mjs","if(!r||r.kto!==owner)return zapomnij()","if(!r)return",SP],
+  ["szkic-pol.mjs","additionalData:dodatek","additionalData:new Uint8Array(1)",SP],
+  ["szkic-pol.mjs","    if(wspolne())return schowaj()\n","",SP],
+  ["szkic-pol.mjs","kopia.ekran!==miejsce.ekran||(kopia.osoba??null)!==(miejsce.osoba??null)","kopia.ekran!==miejsce.ekran",SP],
+  ["szkic-pol.mjs","&&teraz<r.do","",SP],
+  ["szkic-pol.mjs","niepewny:niepewny||!rekord&&!!kopia.niepewny,","niepewny,",SP],
+  ["szkic-pol.mjs","do:teraz()+(wspolne()?WSPOLNE:WLASNE),...rekord}\n    if(!kopia)","do:teraz()+WLASNE,...rekord}\n    if(!kopia)",SP],
+  ["alpha/mobile/klucz.mjs","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto,k.rola])","const owner=JSON.stringify(['one-szkic-1-',k.org,k.konto])",SP],
+  ["genesis/most-one.mjs", "trenerzy.length===1?trenerzy[0]:''", "trenerzy[0]??''",'rc24-relacje.test.mjs'],
+  ["genesis/most-one.mjs", "return t?.stan==='udzielona'?t.czas:0", "return t?.stan==='udzielona'&&t.wersja>1?t.czas:0",'rc24-relacje.test.mjs'],
+  ["rozmowa-treningu.mjs", "w.odbiorca===z.odbiorca&&sprzedZgody(w,z.odZgody)", "w.odbiorca===z.odbiorca",'rc24-relacje.test.mjs'],
+  ["lapy.mjs", "a.cm-b.cm>=JAKOSC.cofniecieCm", "false",XF],
+  ["lapy.mjs", "bez=b.t-a.t-wPostoju", "bez=b.t-a.t",XF],
+  ["lapy.mjs", "bez>=JAKOSC.lukaS&&", "",XF],
+  ["interwaly.mjs", "szybkie.length>2&&szybkie[1]-szybkie[0]===1&&", "false&&",XI],
+  ["interwaly.mjs", "if(o&&!o.praca&&!x.praca)o.do=x.do;else", "",XI],
+  ["interwaly.mjs", "luka=i=>lapy[i+1].od-lapy[i].do>=PROGI.przerwa", "luka=i=>false",XI],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
@@ -369,7 +432,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
 // - właściciel konsultacji przy odwołaniu (rozmowa dwóch osób i tak rozpoznaje tylko te dwie),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,JC,PU,WY],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,JC,PU,WY,'rc14-trener.test.mjs','rc15-trener.test.mjs',XP,XW,XF,XI],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

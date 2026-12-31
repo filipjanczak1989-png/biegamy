@@ -1,6 +1,7 @@
 import {wykres} from './signature.mjs'
 import {share} from './design3/share.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
+import {zapamietaj,zapomnij} from './ochrona-urzadzenia.mjs'
 import {postac,ustawWybor,wybor,wybory} from './widok-postaci.mjs'
 import {stanRozmowy} from './czeslaw/stany.mjs'
 import {poLudzku,doPrzeczytania,bezSkrotow,HIPOTEZA,NAZWA_CZESCI} from './odpowiedz.mjs'
@@ -19,10 +20,13 @@ const TELEFONY={'112':'112','800 70 2222':'800702222','116 111':'116111'}
 const publikacja=z=>z.replace(/^pubmed:/,'PubMed ').replace(/^pmc:/,'').replace(/^doi:/,'DOI ')
 const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],W_DNIU=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
-const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
+// Bez odpowiedzi serwera okno nie wie, o czym było pytanie. Kto pisał o objawie, ma zobaczyć numer, a nie sam błąd.
+const GDY_ZLE='Jeśli dzieje się coś złego ze zdrowiem, nie czekaj na mnie: zadzwoń pod 112. Gdy jest Ci bardzo ciężko: 800 70 2222, całą dobę.'
+const BLEDY={'423':'Trening jest teraz wstrzymany, więc nic nie zapisuję. Gdy sprawa będzie wyjaśniona, poproś o zmianę jeszcze raz.','400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 // Tylko w pamięci otwartej karty: po restarcie serwera Wiesław nie wraca do zaleceń, o których wstrzymaniu już wiadomo (WIE-02).
-let czuwanie=null
+let czuwanie=null,konto=null
+const naSerwer=o=>o?{dla:o.dla,poziom:o.poziom,nr:o.nr}:null
 export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia,pytanie=null,idz=null},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
@@ -107,7 +111,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   }
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,edukacja=null,diagnostyka=null,world=null,propozycja=null,osoba:oKim=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,edukacja=null,diagnostyka=null,world=null,propozycja=null,osoba:oKim=null,rozmowa:slowaModelu=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
     el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(oKim?' · '+oKim:'')+(zrodlo&&ZRODLO[zrodlo]?' · '+((cel||oKim)&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
@@ -117,6 +121,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     let pokazana=!zKarta
     const mow=t=>slownie(cel||oKim?t:bezSkrotow(t))
     const uklad=kto==='czlowiek'?null:poLudzku({czesci,zdrowie,pilne,propozycja})
+    // Zdanie ułożone przez model stoi pierwsze i jest podpisane. Odpowiedź One, z której powstało, jest pod spodem w całości.
+    let gdzie0=d
+    if(slowaModelu){
+      el(d,'p',slowaModelu.tekst)
+      el(d,'small','Zdanie ułożył model językowy z danych One.')
+      gdzie0=el(d,'details','','wi-skad')
+      el(gdzie0,'summary','Dane One')
+    }
     if(uklad){
       const pokaz=(gdzie,l)=>{
         let blok=null
@@ -129,7 +141,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
           el(blok,'p',mow(c.tekst))
         }
       }
-      pokaz(d,uklad.glowne)
+      pokaz(gdzie0,uklad.glowne)
       if(uklad.szczegoly.length){
         const wiecej=el(d,'details','','wi-skad')
         el(wiecej,'summary','Skąd to wiem')
@@ -140,7 +152,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     else for(const linia of String(tekst).split('\n')){
       if(zKarta?.plan&&DZIEN_W_LINII.test(linia)){if(!pokazana)pokazana=pokazKarte(d,zKarta)}
       // Historia i dawne rozmowy trzymają samą treść, razem z nazwami części na początku wiersza.
-      else el(d,'p',kto==='czlowiek'?linia:mow(linia.replace(NAZWA_CZESCI,'')))
+      else el(gdzie0,'p',kto==='czlowiek'?linia:mow(linia.replace(NAZWA_CZESCI,'')))
     }
     if(!pokazana)pokazKarte(d,zKarta)
     // Gdy trzeba dzwonić, numer jest przyciskiem. W odpowiedzi są tylko numery z listy (kryzys.mjs).
@@ -197,6 +209,66 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     return d
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
+  // Otwarta sprawa zdrowotna. Zdanie w rozmowie jej nie zamyka: człowiek wybiera pełne zdanie i potwierdza je drugim dotknięciem.
+  // Numer sprawy pochodzi z serwera. Gdy na innym urządzeniu doszło coś nowego, stare potwierdzenie niczego nie zamknie.
+  // Pomoc pozostaje poza wymienianą treścią obu etapów wyjaśnienia.
+  const pomoc=rodzic=>{
+    const a=el(rodzic,'a','Zadzwoń · 112','cz-ratunek')
+    a.href='tel:112'
+    a.setAttribute('aria-label','Zadzwoń · 112 — numer alarmowy')
+    return a
+  }
+  const ratunek=pomoc(okno)
+  kto.after(ratunek)
+  const ogloszenie=el(czat,'div','','cz-alarm-status')
+  ogloszenie.setAttribute('role','alert')
+  const sprawa=el(czat,'section','','cz-sprawa')
+  sprawa.setAttribute('aria-label','Sprawa zdrowotna')
+  rozmowa.after(sprawa)
+  let wstrzymany=false
+  const pokazSprawe=(w,pokaz=false)=>{
+    if(!osoba.cel&&!!w?.blokada!==wstrzymany){wstrzymany=!wstrzymany;dispatchEvent(new Event('one:wstrzymanie'))}
+    ratunek.hidden=!w?.blokada
+    if(!w?.blokada)ogloszenie.textContent=''
+    sprawa.replaceChildren()
+    sprawa.hidden=!w
+    // Dopóki trening jest wstrzymany, obok rozmowy nie ma zachęt do planu. Także po odświeżeniu strony.
+    okno.toggleAttribute('data-wstrzymany',!!w?.blokada)
+    if(!w)return
+    // Po odświeżeniu strony rozmowa bywa pusta. Słowa ochrony i telefon muszą stać na ekranie bez zadawania pytania.
+    const uwaga=w.blokada&&!pokaz&&!rozmowa.childElementCount?start.odprawa?.czesci?.[0]?.tekst:null
+    if(uwaga){
+      el(sprawa,'p',uwaga)
+      const dzwon=el(sprawa,'div','','cz-telefony')
+      for(const [n,nr] of Object.entries(TELEFONY))if(n!=='112'&&uwaga.includes(n))el(dzwon,'a','Zadzwoń · '+n,'sig-przycisk').href='tel:'+nr
+    }
+    if(!pokaz){przycisk(sprawa,w.przycisk,()=>{pokazSprawe(w,true)});return}
+    const pytanie=el(sprawa,'p',w.pytanie)
+    pytanie.tabIndex=-1
+    pytanie.focus()
+    const zamknij=o=>async()=>{
+      let r
+      try{r=await api('czeslawWyjasnij',{nr:w.nr,powod:o.powod,potwierdzam:true})}catch(e){
+        if(e.message!=='409')throw e
+        pokazSprawe((await api('czeslawStart',{miejsce:m})).wyjasnienie??null)
+        return 'Od tamtej pory coś się zmieniło. Sprawdź jeszcze raz.'
+      }
+      if(r.zamkniete){czuwanie=null;if(konto)zapomnij(konto)}
+      dymek('czeslaw',r.tresc,'brak',{zdrowie:true})
+      pokazSprawe(r.wyjasnienie)
+      return r.zamkniete?'Potwierdzone.':'Nie zapisałem.'
+    }
+    for(const o of w.opcje)przycisk(sprawa,o.tekst,()=>{
+      sprawa.replaceChildren()
+      const opis=el(sprawa,'p','Potwierdzasz: „'+o.tekst+'”')
+      opis.tabIndex=-1
+      opis.focus()
+      przycisk(sprawa,'Tak, potwierdzam',zamknij(o),'glowny')
+      przycisk(sprawa,'Wróć do pytania',()=>{pokazSprawe(w,true)})
+    })
+    przycisk(sprawa,'Jeszcze nie',()=>{pokazSprawe(w);sprawa.querySelector('button')?.focus();return 'Trening dalej czeka.'})
+  }
+  pokazSprawe(start.wyjasnienie??null)
   // Po zgubionej odpowiedzi nie wiadomo, czy powstała propozycja: następna udana odpowiedź odświeża listę.
   let zgubiona=false,lektorOne
   const pytaj=async tekst=>{
@@ -207,11 +279,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     stan('czeka','Analizuję…')
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba,...(czuwanie&&!osoba.cel?{ostroznosc:czuwanie}:{})})
-      if(!osoba.cel)czuwanie=w.ostroznosc??null
+      if(!osoba.cel){czuwanie=naSerwer(w.ostroznosc);if(w.ostroznosc?.dla)konto=w.ostroznosc.dla;if(konto)zapamietaj(konto,w.ostroznosc);pokazSprawe(w.wyjasnienie??null);if(w.wyjasnienie?.blokada)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)}
+      if(!osoba.cel&&w.wyjasnienie?.blokada&&w.zapisAlarmu==='nieudany'){
+        ogloszenie.textContent='Rozpoznałem alarm, ale serwer nie potwierdził zapisu. Pamięta go to urządzenie. Na innym powiedz mi o tym jeszcze raz. Nie zaczynaj treningu. W razie zagrożenia dzwoń pod 112.'
+      }else ogloszenie.textContent=''
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
-      const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,propozycja:w.propozycja,osoba:w.osoba})
+      const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{rozmowa:w.rozmowa,czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,propozycja:w.propozycja,osoba:w.osoba})
       zakonczGlos?.({...w,tresc:doPrzeczytania(w,{trener:!!(cel||w.osoba)})})
       if(idz&&!w.zdrowie&&!w.pilne&&!w.propozycja&&w.zrodlo==='lokalna'){
         const temat=t.toLocaleLowerCase('pl')
@@ -238,7 +313,13 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
         zgubiona=true
         moje.remove()
         pole.value=t
-        return 'Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.'
+        return 'Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu. '+GDY_ZLE
+      }
+      if(['500','502','503','504'].includes(e.message)){
+        zgubiona=true
+        moje.remove()
+        pole.value=t
+        return 'Nie zdążyłem odpowiedzieć. Pytanie czeka w polu, spróbuj za chwilę. '+GDY_ZLE
       }
       if(!Object.hasOwn(BLEDY,e.message))throw e
       return BLEDY[e.message]
@@ -297,6 +378,19 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     if(obok)el(czekajace,'p','Na decyzję czekają też propozycje o innych zawodnikach · '+obok+'. Zobaczysz je w rozmowie o zespole.','sub')
   }
   pokazPropozycje(start.propozycje)
+  // Powrót do karty, po potwierdzeniu dostępu przez panel: sprawa mogła powstać albo zostać wyjaśniona na innym urządzeniu. Otwartego właśnie potwierdzenia nie zamykamy.
+  if(!cel){
+    const sprawdz=async()=>{
+      if(!okno.isConnected)return document.removeEventListener('one:powrot',sprawdz)
+      if(sprawa.querySelector('p'))return
+      try{
+        const w=await api('czeslawStart',{miejsce:m})
+        if(!okno.isConnected||sprawa.querySelector('p'))return
+        pokazSprawe(w.wyjasnienie??null);pokazPropozycje(w.propozycje)
+      }catch{}
+    }
+    document.addEventListener('one:powrot',sprawdz)
+  }
   // Podpowiedzi: to, co Wiesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.
   // Przyjęcie niczego nie zapisuje w One: zadaje pytanie albo wskazuje miejsce, w którym człowiek zrobi to sam.
   if(!cel&&['asystent','trener'].includes(start.osobowosc)){
@@ -342,11 +436,22 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const stopka=el(czat,'div','','cz-stopka')
   if(start.pamiec){
     el(stopka,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
+    const reszta=el(stopka,'div','','cz-reszta')
+    reszta.hidden=true
     przycisk(stopka,'Usuń tę rozmowę',async()=>{
-      czuwanie=null
-      await api('czeslawZapomnij',{potwierdzam:true})
+      const w=await api('czeslawZapomnij',{potwierdzam:true})
       rozmowa.replaceChildren()
-      return 'Rozmowa usunięta.'
+      reszta.replaceChildren()
+      reszta.hidden=!w.ostroznosc
+      if(!w.ostroznosc){czuwanie=null;return 'Rozmowa usunięta.'}
+      el(reszta,'p','Rozmowy już nie ma. Zostaje krótki zapis bez jej treści: data i to, że trening ma poczekać. Zniknie sam po 30 dniach albo wcześniej, gdy dotkniesz „To już wyjaśnione”.','sub')
+      przycisk(reszta,'Usuń także ten zapis',()=>{
+        reszta.replaceChildren()
+        el(reszta,'p','Zapomnę, że coś Ci dolegało, i znowu będę podawać treningi. Jeśli to nadal trwa, nie biegnij. Przy bólu w klatce, kłopocie z oddechem albo omdleniu dzwoń pod 112. Gdy jest Ci ciężko: 800 70 2222, całą dobę.','sub')
+        przycisk(reszta,'Usuń zapis',async()=>{await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true});czuwanie=null;if(konto)zapomnij(konto);pokazSprawe(null);reszta.replaceChildren();reszta.hidden=true;return 'Zapis usunięty.'})
+        przycisk(reszta,'Zostaw',()=>{reszta.replaceChildren();reszta.hidden=true;return 'Zapis zostaje.'})
+      })
+      return 'Rozmowa usunięta. Trening nadal poczeka.'
     })
   }else el(stopka,'p','Tej rozmowy nie zapisuję.','sub')
   // Postać kosztuje komputer trochę pracy, więc o tym, czy się rusza, decyduje osoba, osobno na każdym urządzeniu.
@@ -459,6 +564,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       const gora=el(ok,'div','','cz-gora')
       el(gora,'h2',n)
       ikona(el(gora,'button'),'Zamknij','M6 6l12 12M6 18 18 6').onclick=()=>ok.close()
+      pomoc(gora)
       const b=d?ikona(el(kto,'button'),n,d):el(pasek,'button',n)
       b.onclick=()=>ok.showModal()
       return {ok,b}
@@ -489,13 +595,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     const strumien=el(czat,'div','','cz-strumien')
     strumien.tabIndex=0
     strumien.setAttribute('aria-label','Wiadomości i decyzje')
-    strumien.append(rozmowa,czekajace)
+    strumien.append(ogloszenie,rozmowa,sprawa,czekajace)
     czat.prepend(strumien)
     const powitanie=kto.querySelector(':scope>p')
     zacheta.replaceChildren(powitanie)
     rozmowa.after(zacheta)
     pisz.before(pasek)
     const narzedzia=panel('Plan i pytania')
+    narzedzia.b.classList.add('cz-planpytania')
     const szybkie=narzedzia.ok
     const przejscia=root.querySelector(':scope>.pf-links')
     if(przejscia)szybkie.append(przejscia)
@@ -587,9 +694,18 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     vv?.addEventListener('scroll',dopasuj,{signal})
     window.addEventListener('resize',dopasuj,{signal})
     let koniec=true
+    czat.onscroll=()=>{
+      if(okno.hasAttribute('data-wstrzymany'))koniec=czat.scrollHeight-czat.scrollTop-czat.clientHeight<60
+    }
     strumien.onscroll=()=>{koniec=strumien.scrollHeight-strumien.scrollTop-strumien.clientHeight<30}
     const przewin=()=>requestAnimationFrame(()=>{
       if(!signal.aborted&&strumien.isConnected){
+        if(sprawa.contains(document.activeElement))return
+        if(okno.hasAttribute('data-wstrzymany')){
+          const cel=ogloszenie.textContent?ogloszenie:rozmowa.lastElementChild
+          if(cel)czat.scrollTop+=cel.getBoundingClientRect().top-czat.getBoundingClientRect().top
+          return
+        }
         const d=czekajace.firstChild?czekajace:rozmowa.lastElementChild
         if(d)strumien.scrollTop=Math.min(strumien.scrollHeight-strumien.clientHeight,d.getBoundingClientRect().top-strumien.getBoundingClientRect().top+strumien.scrollTop)
       }

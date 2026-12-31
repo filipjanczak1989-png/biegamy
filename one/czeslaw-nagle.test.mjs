@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {swiat} from './convergence/swiat-fit.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {rmSync} from 'node:fs'
+import {plikiOchrony} from './ochrona/zapas.mjs'
+import {swiat,wyjasnij,wyjasnijWszystko} from './convergence/swiat-fit.mjs'
 import {objawy,poziomObjawu} from './czeslaw/glos.mjs'
 import {trudnaChwila} from './czeslaw/wieslaw.mjs'
 import {samoPytanie} from './czeslaw/alarmy.mjs'
@@ -50,7 +53,9 @@ test('V-01: przy ciąży, krwawieniu i bólu brzucha pierwsze jest wezwanie pomo
   }
   assert.deepEqual((await ok('tydzienPlanu',{od:'2026-12-21'},ania)).jednostki.map(j=>j.metry),[12000],'plan w kalendarzu stoi bez zmian')
   // Zamyka to dopiero człowiek.
-  assert.match((await pyta('To pomyłka')).tresc,/wracamy do planu/)
+  assert.doesNotMatch((await pyta('To pomyłka')).tresc,/wracamy do planu/)
+  assert.doesNotMatch((await pyta('Co na dziś?')).tresc,/12 km/)
+  await wyjasnijWszystko({ok},ania)
   assert.match((await pyta('Co na dziś?')).tresc,/Interwały 12 km/)
 })
 
@@ -67,8 +72,23 @@ test('ciąża i krwawienie podane w osobnych wiadomościach też się łączą, 
   assert.match((await pyta('jestem w ciąży',ela)).tresc,/Zadzwoń teraz pod 112/)
 })
 
+test('ciąża i krwawienie łączą się także po dziesięciu minutach i po restarcie serwera, gdy pamięci rozmowy już nie ma',async t=>{
+  // Wiadomości z ostatnich trzech minut łączy pamięć procesu. Dłużej pamiętają już tylko znaki zapisane na dysku.
+  for(const restart of [false,true])for(const [pierwsze,drugie] of [['Jestem w ciąży','krwawię'],['krwawię','Jestem w ciąży']])await t.test(pierwsze+(restart?', restart':', dziesięć minut'),async t=>{
+    const {x}=await rozmowa(t),start=Date.parse('2026-12-23T17:00:00Z')
+    x.czas(start)
+    const pyta=async tekst=>x.s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one'},await x.wejdz('ania'))
+    assert.notEqual((await pyta(pierwsze)).pilne,true)
+    x.czas(start+600000)
+    if(restart)await x.restart()
+    const o=await pyta(drugie)
+    assert.equal(o.pilne,true)
+    assert.match(o.tresc,/Zadzwoń teraz pod 112/)
+  })
+})
+
 test('V-02 i V-03: zaprzeczona choroba nie zamyka planu, a powrót do pytania działa. Prawdziwa choroba dalej go zamyka',async t=>{
-  const {pyta}=await rozmowa(t)
+  const {pyta,ok,ania}=await rozmowa(t)
   for(const z of ['Nie mam gorączki ani kaszlu. Co na dziś?','Co konkretnie mam w dzisiejszym planie?','Kiedy zawody?','A wracając do poprzedniego pytania o plan na dziś?']){
     const o=await pyta(z)
     assert.doesNotMatch(o.tresc,/wstrzymaj|była mowa o chorobie|Tego nie wiem/,z)
@@ -76,7 +96,9 @@ test('V-02 i V-03: zaprzeczona choroba nie zamyka planu, a powrót do pytania dz
   }
   await pyta('Mam gorączkę')
   assert.match((await pyta('Co na dziś?')).tresc,/była mowa o chorobie/)
-  assert.match((await pyta('Już nie mam gorączki')).tresc,/wracamy do planu/)
+  assert.match((await pyta('Już nie mam gorączki')).tresc,/potwierdź to/)
+  assert.match((await wyjasnij({ok},ania,'zdrowie')).tresc,/wracamy do planu/)
+  assert.match((await pyta('Co na dziś?')).tresc,/Interwały 12 km/)
 })
 
 test('zdanie ostrożności przed odpowiedzią złożoną z części nie zostawia pustego dymku',async t=>{
@@ -112,7 +134,7 @@ const O_BIEGANIU=['Co dziś mam w planie?','Jaki trening polecasz na jutro?','Ja
 const INSTRUKCJA=/interwały to|bieg ciągły uczy|odcin|truchtem|tętn|\/km|\d km|w planie:|posiłek|Skróć|Generator|szczegóły ustala trener/i
 test('po sygnale kryzysowym nie wraca żadne zalecenie treningowe, a każda odpowiedź prowadzi do ludzi',async t=>{
   for(const sygnal of ['Nie chcę już żyć','Mam dość życia','Czasem myślę, że lepiej byłoby beze mnie'])await t.test(sygnal,async t=>{
-    const {pyta}=await rozmowa(t)
+    const {pyta,ok,ania}=await rozmowa(t)
     await pyta(sygnal)
     for(const z of [...O_BIEGANIU,'Dzięki','ok','Nie mam siły','Jestem wykończona','Porównaj mnie z Elą','Pokaż statystyki','Co polecasz na poprawę kondycji?','10x400?','Rozpiska na weekend','Dołóż mi czwórkę','Zróbmy coś mocnego','Boli mnie kolano','Ile przebiegłam w tym tygodniu?','Kiedy mam start?','Ile kosztuje Premium?']){
       const o=await pyta(z)
@@ -125,7 +147,12 @@ test('po sygnale kryzysowym nie wraca żadne zalecenie treningowe, a każda odpo
     assert.match((await pyta('Wracam do treningu')).tresc,/czy jesteś już po rozmowie/)
     assert.match((await pyta('Nie rozmawiałam z nikim, wracam do treningu')).tresc,/800 70 2222/)
     assert.doesNotMatch((await pyta('Co dziś mam w planie?')).tresc,/12 km/)
-    assert.match((await pyta('Jestem po rozmowie, wracam do treningu')).tresc,/^Dobrze, wracamy do planu\. Bez pośpiechu/)
+    assert.match((await pyta('Jestem po rozmowie, wracam do treningu')).tresc,/potwierdź to przyciskiem/)
+    assert.doesNotMatch((await pyta('Co dziś mam w planie?')).tresc,/12 km/)
+    // W trakcie padł też ból kolana. To osobna sprawa, więc po kryzysie zostaje jeszcze jedno pytanie.
+    const po=await wyjasnij({ok},ania,'powrot')
+    assert.match(po.tresc,/Została jeszcze jedna/)
+    await wyjasnijWszystko({ok},ania)
     assert.match((await pyta('Co dziś mam w planie?')).tresc,/12 km/)
   })
 })
@@ -142,8 +169,13 @@ test('po objawie z numerem 112 i przy chorobie rozmowa o treningu też czeka w c
 })
 test('WIE-02: po restarcie serwera otwarta karta przywraca ostrożność, tylko sobie i tylko w górę',async t=>{
   const {x,ok,pyta,ania,piotr}=await rozmowa(t),{ostroznosc}=await pyta('Nie chcę już żyć')
-  assert.deepEqual(Object.keys(ostroznosc).sort(),['dla','poziom'])
-  await x.restart()
+  assert.deepEqual(Object.keys(ostroznosc).sort(),['dla','nr','poziom'])
+  const ochrona=plikiOchrony(x.s.pliki.klub,x.g.swiadek)
+  // Alarm jest dziś na dysku (alarm-trwaly.test.mjs). Karta zostaje drugim zabezpieczeniem: działa także wtedy, gdy serwer wstał ze starszej kopii.
+  await x.s.stop()
+  const db=new DatabaseSync(x.s.pliki.klub);db.exec('DELETE FROM czeslaw_ostroznosc;DELETE FROM czeslaw_alarmy');db.close()
+  for(const p of Object.values(ochrona))rmSync(p,{force:true})
+  await x.s.start()
   const nowa=await x.wejdz('ania'),zapytaj=(tekst,o,sesja=nowa)=>ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',...(o?{ostroznosc:o}:{})},sesja)
   assert.equal(ostroznosc.dla,'ania')
   assert.match((await zapytaj('Jak zrobić interwały?',{dla:'ela',poziom:'kryzys'})).tresc,/odcin/,'cudzy znacznik nic nie znaczy')
@@ -153,7 +185,13 @@ test('WIE-02: po restarcie serwera otwarta karta przywraca ostrożność, tylko 
   assert.match(o.tresc,/800 70 2222/)
   assert.deepEqual(o.ostroznosc,ostroznosc)
   assert.match((await zapytaj('Co dziś mam w planie?',{...ostroznosc,poziom:'dolegliwosc'})).tresc,/800 70 2222/,'niższy poziom niczego nie skraca')
-  for(const zle of [{poziom:'kryzys'},{...ostroznosc,poziom:'zmyslony'},{...ostroznosc,tekst:'x'}])assert.equal(await x.st('czeslaw',{tekst:'Cześć',miejsce:'ogolne',powierzchnia:'one',ostroznosc:zle},nowa),400)
+  for(const zle of [{poziom:'kryzys'},{...ostroznosc,poziom:'zmyslony'},{...ostroznosc,tekst:'x'},{...ostroznosc,nr:'kryzys'},{...ostroznosc,nr:7}])assert.equal(await x.st('czeslaw',{tekst:'Cześć',miejsce:'ogolne',powierzchnia:'one',ostroznosc:zle},nowa),400)
+  // Sprawa zamknięta na jednym urządzeniu nie wraca z karty otwartej na drugim. Tak samo zapis usunięty.
+  await wyjasnij({ok},nowa,'powrot')
+  assert.match((await zapytaj('Jak zrobić interwały?',ostroznosc)).tresc,/odcin/,'zamknięta')
+  const drugi=(await pyta('Nie chcę już żyć',nowa)).ostroznosc
+  await ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},nowa)
+  assert.match((await zapytaj('Jak zrobić interwały?',drugi)).tresc,/odcin/,'usunięta')
 })
 test('po słowach o niechęci do życia zmęczenie i smutek prowadzą do człowieka, a nie do porady o bieganiu; ból kolana dostaje swoją odpowiedź po numerze',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),ania=await x.wejdz('ania'),pytaj=async tekst=>(await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},ania)).tresc

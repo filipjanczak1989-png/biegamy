@@ -79,7 +79,7 @@ export async function powrot(s,{api,port,idz,lista,przycisk},id=null){
  const plan=await port({op:'plan'})
  const u=plan.ulice.find(x=>x.wpisy?.some(z=>z.id===b.id&&z.metry>0))
  const we= u?.wpisy.find(z=>z.id===b.id)
- const sposob=await api('czeslawPamiec',{}).then(x=>x.sposob).catch(()=>null)
+ const sposob=document.documentElement.hasAttribute('data-czeslaw')?await api('czeslawPamiec',{}).then(x=>x.sposob).catch(()=>null):null
  if(!s.isConnected)return
  const t=sport.cele.find(c=>c.okres==='tydzien')
  const cel=t&&sport.celOne>0&&t.metry>=sport.celOne

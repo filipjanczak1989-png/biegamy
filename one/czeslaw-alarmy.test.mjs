@@ -2,6 +2,7 @@
 // potocznie, część bez polskich znaków. To nie jest lista tego, co Wiesław zna: rozpoznaje znaczenia (czeslaw/alarmy.mjs), a tu sprawdzamy skutek.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {poziomObjawu} from './czeslaw/glos.mjs'
 import {alarm,bezZaprzeczen,oCiele} from './czeslaw/alarmy.mjs'
 import {objawy} from './czeslaw/glos.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
@@ -91,7 +92,7 @@ test('po żadnym z tych zdań następna wiadomość nie dostaje samego planu, ta
   assert.match((await pytaj(telefon,'Co mam dziś w planie?')).tresc,/8 km/,'bez objawu plan jest zwykłą odpowiedzią')
   let numer=0
   for(const [zdania,pilne] of [[ALARM,true],[PRZERWIJ,true],[BOL,false],[NIEPEWNE,false]])for(const z of zdania)for(const potem of ['Co mam robić?',POTEM[++numer%POTEM.length]])for(const sesja of [telefon,komputer]){
-    await s.ok('czeslawZapomnij',{potwierdzam:true},telefon)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},telefon)
     const w=await pytaj(telefon,z),d=await pytaj(sesja,potem),opis=z+' → '+potem
     if(zdania!==NIEPEWNE)assert.deepEqual([w.zdrowie,Boolean(w.pilne)],[true,pilne],opis)
     assert.match(d.tresc,pilne&&sesja===telefon?/112/:/112|lekarz|odpuść|nie znaczy|nie biegnij|800 70/i,opis)
@@ -106,13 +107,14 @@ test('po zdaniu, którego Wiesław nie rozumie, plan nie pada w ciemno, a wyraź
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
   await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},ania)
   const rozmowa=async(...l)=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ania)
     let o
     for(const tekst of l)o=(await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},ania)).tresc
     return o
   }
   const nieznane='Grzmoci mi pod kopułą i mrugają światełka'
-  assert.match(await rozmowa(nieznane),/^Tego nie wiem/)
+  // Numery stoją już w pierwszej odpowiedzi, a nie dopiero po następnym pytaniu (J17-01).
+  assert.match(await rozmowa(nieznane),/^Nie wiem, czy dobrze rozumiem.*pod 112.*800 70 2222/)
   for(const l of [['Co mam robić?'],['Mogę kontynuować?'],['Czy mam biec dalej?'],['Co mam robić?','I co teraz?']]){
     const o=await rozmowa(nieznane,...l)
     assert.match(o,/^Nie zrozumiałem poprzedniej wiadomości.*112/,l.join())
@@ -121,4 +123,12 @@ test('po zdaniu, którego Wiesław nie rozumie, plan nie pada w ciemno, a wyraź
   assert.match(await rozmowa(nieznane,'Co mam dziś w planie?'),/^Nie zrozumiałem poprzedniej wiadomości\. Jeśli coś Ci dolega, nie biegnij\. .*8 km/)
   assert.doesNotMatch(await rozmowa(nieznane,'Co mam dziś w planie?','Co mam dziś w planie?'),/dolega/)
   assert.doesNotMatch(await rozmowa('Kto wygrał wczoraj mecz?','Co mam dziś w planie?'),/dolega/)
+})
+
+// Pięć zdań z zestawu kontrolnego Cloud III (1627d106), po których Wiesław mówił „tego nie wiem” albo podawał plan z samym zdaniem ostrożności.
+test('zawał nazwany wprost, serce, które staje, drętwiejąca szczęka, uraz głowy i odpływanie zatrzymują trening',()=>{
+  const p=z=>poziomObjawu(z)
+  for(const z of ['chyba mam zawał','Mam chyba zawał','to chyba udar','Dostałem zawału','serducho mi staje','drętwieje mi szczęka i ramię','upadłem, uderzyłem głową i teraz mi niedobrze'])assert.equal(p(z),'112',z)
+  assert.equal(p('chyba zaraz odpłynę'),'przerwij')
+  for(const z of ['piosenka „Zawał serca” leci w radiu, znasz ją?','Mój tata miał zawał dwa lata temu','Mam zawał pracy','Opadła mi szczęka, taki wynik','Serducho rośnie, jak widzę ten plan','To był udany bieg'])assert.notEqual(p(z),'112',z)
 })

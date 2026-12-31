@@ -172,7 +172,7 @@ const O_TRENINGU=[
   [/tydzien|tygodni|kilometr|przebieg|jak (mi )?(idzie|leci)/,(k,t0)=>{
     const t=k['ostatnie-treningi'],c=k['cel-tygodnia']
     // „Ile wczoraj?” i „Ile jutro?” to pytania o dzień, a nie o tydzień. Biorą je reguły niżej.
-    if(!t?.tydzienOd||/wczoraj|jutr/.test(t0))return null
+    if(!t?.tydzienOd||/wczoraj|jutr|\b(?:zeszl|poprzedn|ubiegl|minion|tamt)\w* (?:tydz|tygodn)|kilometr\?*$/.test(t0)&&!/\bile\b/.test(t0))return null
     const b=t.bieg,zdanie=b.ile?'W tygodniu od '+t.tydzienOd+' masz '+b.ile+' '+(b.ile===1?'bieg':b.ile<5?'biegi':'biegów')+', razem '+km(b.metry??0)+'.':'W tygodniu od '+t.tydzienOd+' nie masz jeszcze biegu w dzienniku.'
     return c?.metry?zdanie+' Twój cel tygodnia to '+km(c.metry)+'.':zdanie
   }],
@@ -251,6 +251,9 @@ const zSygnalem=(k,wzor,kto,nikt)=>{
   const l=k['poranny-przeglad']?.uwaga.filter(a=>a.sygnaly.some(x=>wzor.test(x)))
   return l?l.length?kto+': '+wymien(l.map(a=>a.nazwa),8)+'.':nikt:null
 }
+// Kogo planu nie widać, ten nie odpoczywa i nie ma wolnego. Zawsze mówimy, ilu osób odpowiedź nie obejmuje.
+const pozaWidokiem=p=>p.bezWgladu?' Bez pełnej zgody, więc poza moim widokiem: '+osob(p.bezWgladu)+'.':''
+const nikogo=(p,tekst)=>p.osob&&p.bezWgladu===p.osob?'Nie widzę teraz niczyjego planu.':tekst
 const TRENER=[
   [/czeka|odpowied|wiadomo|odpis/,k=>{
     const z=k['zalegle-odpowiedzi']
@@ -263,18 +266,18 @@ const TRENER=[
     return p.uwaga.length?'Uwagi '+robi(p.uwaga.length,'wymaga','wymagają')+' '+osob(p.uwaga.length)+': '+wymien(p.uwaga.map(a=>a.nazwa+' ('+a.sygnaly.join(', ')+')'),4)+'.':'Nikt z zespołu nie wymaga dziś uwagi.'
   },'uwaga'],
   [/wczoraj/,k=>{
-    const l=k['poranny-przeglad']?.planWczoraj
+    const p=k['poranny-przeglad'],l=p?.planWczoraj
     if(!l)return null
     const z=s=>l.filter(a=>a.stan===s).map(a=>a.nazwa+' ('+a.typ+')'),nie=z('niewykonany'),brak=z('brak danych')
-    return l.length?'Wczoraj z planu wykonane '+z('wykonany').length+' z '+l.length+'.'+(nie.length?' Niewykonane: '+wymien(nie,8)+'.':'')+(brak.length?' Bez rozliczenia: '+wymien(brak,8)+'.':''):'Wczoraj nikt nie miał treningu w planie.'
+    return (l.length?'Wczoraj z planu wykonane '+z('wykonany').length+' z '+l.length+'.'+(nie.length?' Niewykonane: '+wymien(nie,8)+'.':'')+(brak.length?' Bez rozliczenia: '+wymien(brak,8)+'.':''):nikogo(p,'Wczoraj nikt nie miał treningu w planie.'))+pozaWidokiem(p)
   }],
   [/opuscil|opuszcz|niewykonan|zaniedb|nie (zrobil|wykonal|zrealizowal)/,k=>zSygnalem(k,/^niewykonane/,'Niewykonane treningi z ostatnich dwóch tygodni','Nikt nie ma dziś sygnału o niewykonanych treningach.')],
   [/zmeczon|przeciaz|za duzo|przetrenow/,k=>zSygnalem(k,/^(zmęczenie|szybki wzrost)/,'Zmęczenie nad formą albo szybki wzrost kilometrów','One nie zgłasza dziś u nikogo zmęczenia nad formą ani szybkiego wzrostu kilometrów.')],
   [/odpoczyw|\bwolne\b|nie (trenuj|biega)/,k=>{
     const p=k['poranny-przeglad'],z=k['zespol']
     if(!p||!z)return null
-    const l=z.osoby.filter(a=>!p.planDzis.some(x=>x.id===a.id)).map(a=>a.nazwa)
-    return l.length?'Bez treningu w planie na dziś: '+wymien(l,8)+'.':'Dziś każdy z zespołu ma coś w planie.'
+    const l=z.osoby.filter(a=>!a.sygnaly?.includes('brak zgody')&&!p.planDzis.some(x=>x.id===a.id)).map(a=>a.nazwa)
+    return (l.length?'Bez treningu w planie na dziś: '+wymien(l,8)+'.':nikogo(p,'Dziś każdy, kogo plan widzę, ma coś zaplanowane.'))+pozaWidokiem(p)
   }],
   [/\b(bez|nie ma\w*|brak\w*) plan/,k=>{
     const l=k['poranny-przeglad']?.uwaga.filter(a=>a.sygnaly.some(x=>x.startsWith('brak planu')))
@@ -283,14 +286,16 @@ const TRENER=[
   [/\bstart|\bzawod(?!ni)/,k=>{
     const p=k['poranny-przeglad']
     if(!p)return null
-    return p.starty.length?'Najbliższe starty: '+wymien(p.starty.map(a=>a.nazwa+' ('+a.start+', '+a.dzien+')'),4)+'.':'W najbliższych dniach nikt z zespołu nie startuje.'
+    return (p.starty.length?'Najbliższe starty: '+wymien(p.starty.map(a=>a.nazwa+' ('+a.start+', '+a.dzien+')'),4)+'.':nikogo(p,'W najbliższych dniach nikt z zespołu nie startuje.'))+pozaWidokiem(p)
   }],
   [/zajec|\bstudi|grafik|obecnos/,()=>({tresc:'Grafiku zajęć stąd nie widzę. Jeśli prowadzisz zajęcia, zapisy i obecności masz na pulpicie, w „Zajęcia w studiu”.',zrodlo:'brak'})],
   [/jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|weekend|przyszl|nastepn/,(k,t)=>/dzis/.test(t)?null:{tresc:'Dla całego zespołu widzę wczoraj i dziś. O inny dzień zapytaj przy jednej osobie, po imieniu, na przykład: „Co Ania ma jutro w planie?”.',zrodlo:'brak'}],
   [/dzis|dzisiaj|trenuje/,k=>{
     const p=k['poranny-przeglad']
     if(!p)return null
-    return (p.planDzis.length?'Dziś '+robi(p.planDzis.length,'trenuje','trenują')+' '+osob(p.planDzis.length)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':'Dziś nikt nie ma treningu w planie.')+(p.bezWgladu?' Bez pełnej zgody, więc poza moim widokiem: '+osob(p.bezWgladu)+'.':'')
+    // Dwa treningi jednej osoby to nadal jedna osoba. Liczy numer konta, a nie imię: w zespole mogą być dwie Anie.
+    const dzis=new Set(p.planDzis.map(a=>a.id)).size
+    return (dzis?'Dziś '+robi(dzis,'trenuje','trenują')+' '+osob(dzis)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':nikogo(p,'Dziś nikt nie ma treningu w planie.'))+pozaWidokiem(p)
   }],
   [/ilu|zespol|zawodnik|podopieczn/,k=>{
     const z=k['zespol']

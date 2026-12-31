@@ -278,7 +278,14 @@ export function noweZdarzenia(p,zdarzenia,{el,przycisk,przeczytaj,dalej,odznaki}
   for(const [typ,l] of Object.entries(Object.groupBy(zdarzenia.filter(z=>z.nowa),z=>z.typ))){
     const a=el(p,'div','','wiersz sig-wiersz'),ost=l.map(z=>z.czas).filter(Boolean).sort().at(-1)
     el(a,'p',(l.length>1?(WIELE[typ]??typ)+' · '+l.length:typ)+(ost?' · '+kiedy(ost):''))
-    if(typ==='Zdobyta odznaka'&&odznaki)przycisk(a,'Zobacz odznaki',odznaki)
+    const odzyskane=l.flatMap(z=>z.odznaki??[])
+    if(odzyskane.length){
+      const d=el(a,'details')
+      el(d,'summary','Odznaki z dawnych treningów · '+odzyskane.length)
+      const ul=el(d,'ul')
+      for(const o of odzyskane)el(ul,'li',o.nazwa+' · '+o.dzien.split('-').reverse().join('.'))
+    }
+    if((typ==='Zdobyta odznaka'||odzyskane.length)&&odznaki)przycisk(a,'Zobacz odznaki',odznaki)
     przycisk(a,'Przeczytano · '+typ,async()=>{for(const z of l)await przeczytaj(z.nr);await dalej()})
   }
 }

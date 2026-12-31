@@ -1,4 +1,5 @@
 import {dokumentSerii} from './seria-sqlite.mjs'
+import {tabelePrzeliczenia} from './heritage/przeliczenie.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {copyFileSync,existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
@@ -69,6 +70,9 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'czeslaw_propozycje',[{...o,rola:'zawodnik',id:'p'+nr,narzedzie:'dodaj-start',typ:'zapiszStart',polecenie:JSON.stringify({nazwa:K('start od Wiesława')}),opis:K('opis propozycji'),stan:'czeka',utworzono:1},
       {org:ORG,konto:TOM,rola:'trener',id:'t'+nr,narzedzie:'notatka-o-zawodniku',typ:'zapiszNotatke',polecenie:JSON.stringify({cel:k,tekst:K('notatka z propozycji')}),opis:K('opis notatki'),stan:'czeka',utworzono:1}])
     wiersze(db,'czeslaw_preferencje',[{...o,rodzaj:'cel',wartosc:K('preferencja u Wiesława'),zrodlo:'reczne',zapisano:1,potwierdzono:1}])
+    wiersze(db,'czeslaw_ostroznosc',[{konto:o.konto,poziom:K('ostroznosc'),waga:6,od:1}])
+    wiersze(db,'czeslaw_wyczyszczono',[{konto:o.konto,kiedy:1}])
+    wiersze(db,'czeslaw_alarmy',[{konto:o.konto,rodzaj:K('rodzaj sprawy'),od:1}])
     wiersze(db,'czeslaw_zarty',[{...o,zart:K('zart'),czas:1}])
     wiersze(db,'czeslaw_podpowiedzi',[{...o,rola:'zawodnik',klucz:'start:'+nr,rodzaj:K('rodzaj podpowiedzi'),stan:'odrzucona',pokazano:1,rozstrzygnieto:1}])
     wiersze(db,'profile_sportowe',[{...o,wersja:1,dane:JSON.stringify({uwagi:K('profil')}),zapisano:1}])
@@ -79,6 +83,9 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'odpowiedzi_treningu',[{...o,dostawca:'reczny',wpis:'bieg-'+nr,wersja:1,trener:TOM,tekst:K('odpowiedź'),czas:1}])
     wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1,plan:'intervals-plan-1',plan_od:1}])
     wiersze(db,'intervals_plan',[{konto:k,numer:'one-'+String(nr).repeat(32),dzien:'2026-12-27',podpis:'p',kiedy:1}])
+    wiersze(db,'telefony_biegu',[{...o,id:K('numer telefonu'),klucz:K('klucz telefonu'),nazwa:K('telefon biegu'),ujawnienie:'u',od:1,ostatnio:1}])
+    wiersze(db,'telefony_kody',[{...o,kod:K('kod telefonu'),ujawnienie:'u',wygasa:1}])
+    wiersze(db,'biegi_z_telefonu',[{...o,sesja:'s'+nr,stan:'zapisany',odcisk:'o',dane:JSON.stringify({rodzaj:K('bieg z telefonu')}),czas:1}])
     wiersze(db,'intervals_aktywnosci',[{...o,id:'i'+nr,stan:'inna',podpis:'p',dzien:'2026-12-20',dane:JSON.stringify({nazwa:'Rower',urzadzenie:K('zegarek')})}])
     wiersze(db,'intervals_zgody',[{stan:'skrot-'+nr,...o,ujawnienie:'intervals-1',wygasa:1}])
     // Historia z BiegaMy.run: własny trening, wiadomość od drugiej osoby i komentarz u niej.
@@ -167,6 +174,8 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'heritage_podstawy',[{nr,podstawa:'ocena'}])
     wiersze(db,'heritage_oceny',[{...o,nr,czas:1,reguly:'v1',wynik:'[]'}])
     wiersze(db,'heritage_medale',[{...o,nr,id:'easy_rider',czas:1}])
+    tabelePrzeliczenia(db)
+    wiersze(db,'heritage_odzyskane',[{...o,id:'60km_tydzien',nr,czas:1,zapisano:2,wlasna:0}])
     wiersze(db,'heritage_import',[{...o,para:K('para'),n:1,podpis:'p',pomiar:'2026-12-20 5000 m'}])
     wiersze(db,'heritage_stan',[{...o,v:1,h:K('stan')}])
     wiersze(db,'heritage_sygnaly',[{...o,lista:JSON.stringify([K('sygnal sportowy')])}])
@@ -189,7 +198,7 @@ function osoba(pliki,k,druga,nr){
 const profil=(zakres,k)=>({zakres,wersja:3,plan:Array(7).fill('Wolne'),zgoda:false,okresZgody:0,zlecenia:Array(7).fill(0),szkic:null,okresPlanu:0,okresTreningow:0,
   historia:[{typ:'zatwierdz',wersja:1,autor:TOM,kiedy:1,przed:Array(7).fill('Wolne'),propozycja:Array(7).fill(kan(k,'propozycja'))}]})
 async function swiat(t){
-  const s=srodowisko(t,{zegarek:ZEGAREK,ulica:{siec:[],soul:true,identity:true}})
+  const s=srodowisko(t,{zegarek:ZEGAREK,telefonBiegu:{},ulica:{siec:[],soul:true,identity:true}})
   await s.start()
   await s.stop()
   baza(s.pliki.klub,db=>{db.exec(TABELA_KONSULTACJI);wiersze(db,'intervals_odwolania',[{zeton:'token-bez-osoby',od:1,nastepna:1}])})
@@ -211,7 +220,7 @@ const bajty=pliki=>Object.fromEntries(PLIKI.map(n=>[n,readFileSync(pliki[n])]))
 const spis=pliki=>Object.fromEntries(PLIKI.flatMap(n=>baza(pliki[n],db=>Object.keys(MAPA[n]).map(t=>[n+'.'+t,db.prepare('SELECT * FROM '+t).all().map(w=>JSON.stringify(w,(k,v)=>v instanceof Uint8Array?Buffer.from(v).toString('latin1'):v))]))))
 
 test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez martwych wpisów',async t=>{
-  const s=srodowisko(t,{zegarek:ZEGAREK})
+  const s=srodowisko(t,{zegarek:ZEGAREK,telefonBiegu:{}})
   await s.start()
   await s.stop()
   for(const n of PLIKI)baza(s.pliki[n],db=>{
@@ -233,7 +242,8 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
 // Tabela tworzona dopiero przy pierwszym użyciu nie istnieje przy starcie i powyższy test jej nie widzi. Tak umknęły tabele
 // odznak: po pierwszej ocenie eksport i usunięcie konta stawały (znalazła to Astra Cloud, black-box B10/C13).
 // Dlatego czytamy też źródła wszystkich modułów, do których działający serwer ma drogę.
-const POZA_MAPA={}
+// Pliki świadka poza pięcioma bazami. Konto usunięte znika z nich przez usunZOchrony() i dopisz() (próby niżej, swiadek.test.mjs i ochrona-trwala.test.mjs).
+const POZA_MAPA={decyzje:'swiadek.mjs',...Object.fromEntries(['ochrona','zamkniecia','rozmowy','niepewni','przerwy','potwierdzili','biegi'].map(t=>[t,'ochrona/zapas.mjs'])),...Object.fromEntries(['plany','okresy_planu','zmiany_bolu','niepotwierdzone'].map(t=>[t,'swiadek-planow.mjs']))}
 test('każda tabela, którą serwer może utworzyć, jest w mapie danych',()=>{
   const katalog=import.meta.dirname,kolej=[join(katalog,'hosting','gospodarz.mjs')],widziane=new Set(),tabele=new Map()
   while(kolej.length){
@@ -351,8 +361,9 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
   const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
   for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
-    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','pytanie o trening','tekst od trenera','tekst do trenera','aktywność','wykonanie','szkic','wdrożenie','grupa','notatka','blok','rodzaj biegu','odczucie','odpowiedź'])assert.ok(tekst.includes(kan(OLA,co)),co)
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','telefon biegu','bieg z telefonu','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','pytanie o trening','tekst od trenera','tekst do trenera','aktywność','wykonanie','szkic','wdrożenie','grupa','notatka','blok','rodzaj biegu','odczucie','odpowiedź'])assert.ok(tekst.includes(kan(OLA,co)),co)
   assert.ok(!tekst.includes(kan(OLA,'token')),'token zegarka nie trafia do kopii danych')
+  for(const co of ['klucz telefonu','kod telefonu'])assert.ok(!tekst.includes(kan(OLA,co)),co+' nie trafia do kopii danych')
   assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
   const sekcjaWpisow=(lista,co)=>lista.find(x=>x.sekcja.startsWith('Dziennik:')).wiersze.filter(r=>r.tresc?.includes(co)).map(r=>[r.autor,r.zawodnik??null])
   assert.deepEqual([sekcjaWpisow(kopia,'tekst od trenera'),sekcjaWpisow(kopia,'tekst do trenera')],[[['trener 1',null]],[['zawodnik',null]]],'wiadomo, czyje to słowa')

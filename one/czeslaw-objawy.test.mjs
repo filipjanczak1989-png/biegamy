@@ -95,7 +95,7 @@ test('trener pyta o zapisy bólu, a nie zgłasza objaw; zwykłe słowa podobne d
 test('„ok”, „dzięki” i zdanie, którego Wiesław nie rozumie, zaraz po objawie albo trudnej chwili dostają spokojną odpowiedź',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
   const rozmowa=async(sesja,...l)=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},sesja)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},sesja)
     let o
     for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
     return o
@@ -120,7 +120,7 @@ test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje plan
   await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},ania)
   await s.ok('wlasnyTrening',{id:null,wersja:1,data:'2026-12-24',typ:'Interwały',metry:6000},ania)
   const rozmowa=async(sesja,...l)=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},sesja)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},sesja)
     for(const {id} of (await s.ok('czeslawPropozycje',{},sesja)).propozycje)await s.ok('czeslawOdrzuc',{id},sesja)
     let o
     for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
@@ -167,7 +167,7 @@ test('jedzenie, gorączka w stopniach, ciąża i ugryzienie: bez liczb, bez plan
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
   await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},ania)
   const rozmowa=async(...l)=>{
-    await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},ania)
     let o
     for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},ania)
     return o
@@ -198,7 +198,7 @@ test('po objawie z numerem 112 także z drugiego urządzenia nie powstaje propoz
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,telefon=await x.wejdz('ania'),komputer=await x.wejdz('ania')
   const pytaj=(sesja,tekst)=>s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
   for(const prosba of ['Dodaj bieg 6 km jutro','Zaplanuj interwały na piątek'])for(const sesja of [telefon,komputer]){
-    await s.ok('czeslawZapomnij',{potwierdzam:true},telefon)
+    await s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},telefon)
     await pytaj(telefon,'Boli mnie w klatce')
     const o=await pytaj(sesja,prosba)
     assert.match(o.tresc,/112/,prosba)

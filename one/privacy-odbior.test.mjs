@@ -5,6 +5,7 @@
 // Wszystko idzie przez prawdziwy serwer HTTP w trybie Bety z tekstami zgód. Dane wyłącznie syntetyczne.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {UJAWNIENIE as UJAWNIENIE_BIEGU} from './convergence/bieg-z-telefonu.mjs'
 import {cpSync,existsSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {basename,dirname,join} from 'node:path'
@@ -41,7 +42,7 @@ async function swiatBety(t,{zakresy=['plan','treningi','odczucia'],przedUsunieci
   const dir=mkdtempSync(join(tmpdir(),'ps-zgody-'))
   cpSync(tu('dokumenty/'),dir,{recursive:true})
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir),przedUsunieciem}}),{s}=x
+  const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir),przedUsunieciem,telefonBiegu:{}}}),{s}=x
   const zeton={}
   for(const k of LUDZIE){
     x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
@@ -672,6 +673,9 @@ async function daneEtapow(x){
   const w=await s.ok('zlecBieg',{cel:'ania',id:null,wersja:wersje.trener,data:'2027-05-05',typ:'Spokojny bieg',metry:7000,opis:'ANIA-START-ZALECENIE'},await x.piotr())
   x.naraz={wersja:w.wersja,id:[w.id],co:'objetosc',procent:50}
   await s.ok('zapiszZakupy',{wersja:0,wlasne:[{nazwa:'ANIA-ZAKUP-TAJNY',kupione:false}]},ania)
+  // Telefon do biegania: nazwę urządzenia widzi tylko jego właścicielka.
+  const {kod}=await s.ok('telefonBiegu',{typ:'kod',ujawnienie:UJAWNIENIE_BIEGU.wersja},ania)
+  assert.equal((await fetch(s.adres()+'/v1/bieg-z-telefonu',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({v:1,typ:'polacz',kod,nazwa:'ANIA-TELEFON-TAJNY'})})).status,200)
   // World zna tylko kod drużyny, który osoba wpisała sama. Nikt spoza tej drużyny nie ma go zobaczyć.
   await s.ok('atlas',{op:'klub',klub:'ANIA-WORLD',ramka:'miedz'},ania)
   await s.ok('napisz',{do:'ela',klucz:'a'.repeat(32),tekst:'ANIA-ROZMOWA-DO-ELI'},ania)

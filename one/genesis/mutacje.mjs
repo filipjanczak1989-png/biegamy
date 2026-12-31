@@ -89,7 +89,7 @@ const lista=[
   ['genesis.mjs',"        if(z.autor===konto)continue\n",""],
   ['genesis.mjs',"if(!czynne(konto)||!s.roleWOrg.all(org,konto).length)return []",""],
   ['most-one.mjs',"    const wynik=p.wykonaj(id,typ,q)\n    sprawdz(id)","    const wynik=p.wykonaj(id,typ,q)"],
-  ['most-one.mjs',"wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+id+'/'+a.id)",""],
+  ['genesis.mjs',"        regula(!s.relacjeZawodnika.all(org,zawodnik).length,409,'Ten zawodnik ma już trenera. Użyj „Zmień trenera”.')\n",""],
   ['most-one.mjs',"wymagaj(k.stan==='aktywne'&&k.role.some(r=>r.org===org&&r.rola===rola),403,'Rola niedostępna w Genesis')",""],
   ['most-one.mjs',"    uchwyty.delete(id)\n    p.zamknij(id)","    uchwyty.delete(id)"],
   ['zrodla.mjs',"export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===modul","export const mozePisac=(modul,domena)=>!!zrodlo(domena)"],

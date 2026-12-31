@@ -6,6 +6,8 @@ import {terminy} from './terminy.mjs'
 import {dziennikAktywnosci} from './dziennik-aktywnosci.mjs'
 import {planZawodnika} from './plan-zawodnika.mjs'
 import {rozmowaTreningu} from './rozmowa-treningu.mjs'
+import {faktyOdznak} from './heritage/fakty-odznak.mjs'
+import {jazdyZZegarka} from './heritage/jazdy.mjs'
 import {samodzielny} from './samodzielny.mjs'
 import {zawody} from './zawody.mjs'
 import {konsultacje} from './konsultacje.mjs'
@@ -15,9 +17,12 @@ import {zespol} from './zespol-trenera.mjs'
 import {teczka} from './teczka.mjs'
 import {operacjePlanu,kalendarzOkresu} from './operacje-planu.mjs'
 import {dziennikBolu} from './bol.mjs'
-import {czeslaw as silnikCzeslawa} from './czeslaw/silnik.mjs'
-import {preferencje as preferencjeWieslawa} from './czeslaw/preferencje.mjs'
-import {ustawienia as ustawieniaWieslawa,sposob} from './czeslaw/wieslaw.mjs'
+import {createRequire} from 'node:module'
+import {ochrona} from './ochrona/polecenia.mjs'
+import {retencja} from './ochrona/retencja.mjs'
+import {straz as strazZdrowia,PAMIEC_DNI} from './ochrona/straz.mjs'
+import {zapasOchrony} from './ochrona/zapas.mjs'
+import {swiadekPlanow} from './swiadek-planow.mjs'
 import {porownywarka} from './porownywarka.mjs'
 import {profilSportowy} from './profil-sportowy.mjs'
 import {analiza} from './analiza.mjs'
@@ -31,6 +36,7 @@ import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
 import {celeBezDystansu,dawne} from './convergence/dawne.mjs'
 import {DatabaseSync} from 'node:sqlite'
+const wymagany=createRequire(import.meta.url)
 import '../js/jedzenie-paliwo.mjs'
 import '../js/odznaki-akcji.mjs'
 import '../js/miasto.mjs'
@@ -41,9 +47,11 @@ const wymagaj=(ok,kod=400)=>{
 
 const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia planu.','Zajrzyjmy razem do planu.','Dzięki za wiadomość.']
 // zegarek: adapter zewnętrznego źródła treningów. Dostaje bazę i bramkę importów, a osłonę sesji dopiero od serwera.
+// swiadek: {katalog,id} z genesis().swiadek, gdzie leży zapas ochrony po objawie.
 // dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
-export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={}){
+export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null,swiadek=null}={}){
   const db=new DatabaseSync(plik,{timeout:5000})
+  let zapas=null,plany=null
   try{
     const id=db.prepare('PRAGMA application_id').get().application_id
     const v=db.prepare('PRAGMA user_version').get().user_version
@@ -94,7 +102,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
       // Chwila pierwszego zapisu posiłku, z zegara serwera. Wpisy sprzed tej kolumny jej nie mają i żadna późniejsza zmiana jej nie dopisuje.
       if(!pola.includes('zapisano'))db.exec('ALTER TABLE zdarzenia ADD COLUMN zapisano INTEGER')
       db.exec('COMMIT')
-    }catch(e){db.exec('ROLLBACK');throw e}
+    }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     const wiadomosc=db.prepare(`INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek)
       VALUES(?,?,'wiadomosc',?,?,?,-1,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING`)
     const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,zapisano) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
@@ -104,6 +112,10 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         AND r.autor=CASE WHEN z.autor=? THEN ? ELSE ? END AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
       AND (watek IS NULL OR watek=?) AND nr<? ORDER BY nr DESC LIMIT 31`)
+    // Liczniki patrzą na całą rozmowę, a nie na jej ostatnią stronę. Inaczej wiadomość trenera znikała z licznika po trzydziestu następnych, nadal nieprzeczytana.
+    const ileNowych=db.prepare(`SELECT count(*) AS n FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor=? AND (watek IS NULL OR watek=?) AND nr<?
+      AND NOT EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto AND r.autor=? AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano')`)
+    const ostatniaOd=db.prepare("SELECT data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor=? AND (watek IS NULL OR watek=?) ORDER BY nr DESC LIMIT 1")
     const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj,zapisano FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
@@ -174,16 +186,37 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
       }))}
     }
     const podcast=odcinek(db)
-    const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
+    const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args),{zapisano:k=>plany?.zapisano(k)})
     const aktywnosci=dziennikAktywnosci(db)
     const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
-    const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
+    // Jedna straż treningu na serwer: Wiesław zapisuje w niej alarm, a kalendarz i wysyłka na zegarek pytają o niego tuż przed działaniem (RC XXXIV).
+    // Bez Wiesława i bez dawnych alarmów w bazie nie powstają nawet jej tabele.
+    let straznik=null
+    // Obok bazy leży drugi egzemplarz jej stanu (ochrona/zapas.mjs): przeżywa zajętą bazę i powrót starszej kopii.
+    zapas=plik===':memory:'||plik===''?null:zapasOchrony(plik,{gdzie:swiadek})
+    // Plan, który wrócił ze starszej kopii, dostaje brakujące wersje, zanim ktokolwiek o niego zapyta (XXXVII-01).
+    if(zapas&&swiadek){
+      plany=swiadekPlanow(db,swiadek,{plik,poBolu:konto=>zapas.oznaczOsobe(konto)})
+      plany.przywroc()
+    }
+    const planNiepewny=konto=>plany?.niepotwierdzony(konto)===true
+    // Zegarek zapisuje sobie wstrzymanie w tej samej bazie. Gdy jest zajęta, człowiek nie może na to czekać: przed każdą wysyłką stan i tak jest sprawdzany.
+    const bezCzekania=fn=>{
+      const czekanie=Object.values(db.prepare('PRAGMA busy_timeout').get())[0]
+      db.exec('PRAGMA busy_timeout=150')
+      try{fn()}catch{}finally{db.exec('PRAGMA busy_timeout='+czekanie)}
+    }
+    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,planNiepewny,poBlokadzie:konto=>{for(const f of poBlokadzie)bezCzekania(()=>f(konto))}})
+    const bylyAlarmy=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='czeslaw_alarmy'").get()
+    const bywalo=konto=>straznik!==null||bylyAlarmy()||!!zapas?.wie(konto)||planNiepewny(konto),ochronaOsoby=ochrona(czuwanie,{bywalo})
+    const treningWstrzymany=konto=>bywalo(konto)&&czuwanie().stan(konto)?.tryb==='blokada'
+    const planOsoby=planZawodnika(db,{wstrzymany:treningWstrzymany,planNiepewny,bol:(...a)=>bole.trwajace(...a),terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
     const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a),teczka:(...a)=>teczkaOsob.cicho(...a),teczkaOsoby:(...a)=>teczkaOsob.teczkaOsoby(...a)})
-    const bole=dziennikBolu(db)
-    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby,
+    const bole=dziennikBolu(db,{zmieniono:konto=>plany?.bol(konto)})
+    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),przerwy:(...a)=>teczkaOsob.cicho(...a),bol:bole.stanOsoby,
       pisal(p,s,konto){
         const org=p.kontekst(s).org,strona=parySkrzynki(org,konto,p.rozmowa(s,konto))
-        return stronaSkrzynki(org,konto,strona('trener'),strona('zawodnik'),p.odbiorcaOceny(s,konto)).find(w=>w.autor===strona('trener'))?.data??null
+        return ostatniaOd.get(org,konto,strona('trener'),p.odbiorcaOceny(s,konto))?.data??null
       }})
     const samemu=samodzielny(db,{terminy:kalendarz,plan:planOsoby,szkice,prognozy:analizy.prognozyOsoby,zmianaZawodow:w=>oZawodach.zmiana(w),dawneCele:celeBezDystansu(db)})
     const oZawodach=zawody(db,{terminy:kalendarz,plan:planOsoby,starty:samemu.starty,rekordy:analizy.rekordy})
@@ -197,13 +230,14 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
       const pierwotna=(org==='bm'&&['demo','b2'].includes(konto)&&rozmowca==='demo')||(org==='klub'&&konto==='s1'&&rozmowca==='solo'),sufiks=pierwotna?'':':'+rozmowca
       return rola=>rola+sufiks
     }
+    const noweW=(org,konto,autor,druga,watek,przed=Number.MAX_SAFE_INTEGER)=>ileNowych.get(org,konto,druga,watek,przed,autor).n
     const stronaSkrzynki=(org,konto,autor,druga,watek,przed=Number.MAX_SAFE_INTEGER)=>ostatnie.all(autor,druga,autor,org,konto,autor,druga,watek,przed)
     const rozmowyOsob=rozmowy(db,{wyslij:(p,s,q)=>wykonaj(p,s,'wiadomosc',q),poWiadomosci:naTelefon.zdarzenie,wyciszona:ustawienia.wyciszona,
       // Skrót rozmowy trener–zawodnik na listę rozmów, z tej samej skrzynki i z tym samym stanem odczytu.
       skrzynka(p,s,konto){
         const k=p.kontekst(s),strona=parySkrzynki(k.org,konto,p.rozmowa(s,konto)),autor=strona(k.rola),druga=strona(k.rola==='trener'?'zawodnik':'trener')
-        const l=stronaSkrzynki(k.org,konto,autor,druga,p.odbiorcaOceny(s,konto)),w=l[0]
-        return {nowe:l.slice(0,30).filter(x=>x.autor===druga&&!x.odczyt).length,ostatnia:w?{nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:(w.tresc??zdania[w.wartosc]).slice(0,80)}:null}
+        const watek=p.odbiorcaOceny(s,konto),w=stronaSkrzynki(k.org,konto,autor,druga,watek)[0]
+        return {nowe:noweW(k.org,konto,autor,druga,watek),ostatnia:w?{nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:(w.tresc??zdania[w.wartosc]).slice(0,80)}:null}
       }})
     const porownania=porownywarka(db,{plan:planOsoby,znajomi:rozmowyOsob.znajomi,rekordy:analizy.rekordy}),oSobie=profilSportowy(db,{plan:planOsoby,rekordy:analizy.rekordy,starty:samemu.starty.widoczne})
     function wykonaj(p,s,typ,q){
@@ -249,7 +283,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
           db.exec('COMMIT')
           return wynik
         }catch(e){
-          db.exec('ROLLBACK')
+          if(db.isTransaction)db.exec('ROLLBACK')
           throw e
         }
       }
@@ -286,7 +320,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
       }))
       if(typ==='powiadomienia'){
         pola([])
-        const info={dostepne:true,nowe:wiadomosci().slice(0,30).filter(w=>w.nowa).length}
+        const info={dostepne:true,nowe:noweW(org,konto,autor,druga,watek)}
         if(!trener){
           const liczba=kalendarz.sygnaly(p,s)
           if(liczba)info.odpowiedzi=liczba
@@ -299,14 +333,17 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
       }
       if(typ==='przeczytano'){
         pola(Object.hasOwn(q,'przed')?['nr','przed']:['nr'])
-        const wpis=wiadomosci().slice(0,30).find(w=>w.nr===q.nr&&!w.wlasna)
+        // Potwierdza tę wiadomość i wcześniejsze z tej samej strony, bo tylko je człowiek ma przed sobą. Starsze strony zostają nieprzeczytane.
+        const strona=wiadomosci().slice(0,30),wpis=strona.find(w=>w.nr===q.nr&&!w.wlasna)
         wymagaj(wpis,409)
-        return dodaj('czytam-'+q.nr,q.nr,wpis.dzien)
+        const wynik=dodaj('czytam-'+q.nr,q.nr,wpis.dzien)
+        for(const w of strona)if(w.nowa&&w.nr<q.nr)dodaj('czytam-'+w.nr,w.nr,w.dzien)
+        return wynik
       }
       if(typ==='skrzynka'){
         pola(Object.hasOwn(q,'przed')?['przed']:[])
         const strona=wiadomosci()
-        return {zdania,wiadomosci:strona.slice(0,30),...(strona.length>30?{przed:strona[29].nr}:{})}
+        return {zdania,wiadomosci:strona.slice(0,30),...(strona.length>30?{przed:strona[29].nr,starszeNowe:noweW(org,konto,autor,druga,watek,strona[29].nr)}:{})}
       }
       if(typ==='wiadomosc'){
         if(Object.hasOwn(q,'tekst')){
@@ -359,7 +396,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
           db.exec('COMMIT')
           return wynik
         }catch(e){
-          db.exec('ROLLBACK')
+          if(db.isTransaction)db.exec('ROLLBACK')
           throw e
         }
       }
@@ -438,7 +475,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
           }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1,null)
           db.exec('COMMIT')
           return r
-        }catch(e){db.exec('ROLLBACK');throw e}
+        }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
       }
       if(typ==='posilek'){
         pola(['pora','kcal','klucz','data'])
@@ -481,8 +518,13 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
       }
     }
     // Kto wyłączył żarty albo woli krócej, ma tak samo przy lustrze i na maszynie w studiu. Studio dostaje dwie odpowiedzi „tak” albo „nie”, nic więcej.
-    let zapisane=null
-    const sposobOsoby=(org,konto)=>{zapisane??=preferencjeWieslawa(db);return sposob(ustawieniaWieslawa(zapisane.aktualne({org,konto})))}
-    return {czeslaw:host=>silnikCzeslawa({db,...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
-  }catch(e){db.close();throw e}
+    // Wiesław jest opcjonalny: jego pliki ładują się dopiero wtedy, gdy serwer go włączy. Bez niego One nie zna żadnego z nich.
+    let sposobOsoby=()=>null
+    const wieslaw=host=>{
+      const silnik=wymagany('./czeslaw/silnik.mjs').czeslaw({db,straznik:czuwanie(),...host}),{preferencje}=wymagany('./czeslaw/preferencje.mjs'),{ustawienia:ustaw,sposob}=wymagany('./czeslaw/wieslaw.mjs'),zapisane=preferencje(db)
+      sposobOsoby=(org,konto)=>sposob(ustaw(zapisane.aktualne({org,konto})))
+      return silnik
+    }
+    return {czeslaw:wieslaw,sprzatajPamiec:retencja(db,{ochrona:()=>{if(straznik!==null||bylyAlarmy())return czuwanie().sprzataj();zapas?.sprzataj(PAMIEC_DNI);return 0}}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby:(...a)=>sposobOsoby(...a)}),zegarek:zegarek&&(host=>zegarek({db,importy,aktywnosci,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),jazdy:jazdyZZegarka(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...ochronaOsoby,...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()}
+  }catch(e){try{plany?.zamknij()}catch{}zapas?.zamknij();db.close();throw e}
 }

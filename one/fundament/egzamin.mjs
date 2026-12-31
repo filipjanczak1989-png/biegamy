@@ -8,7 +8,7 @@ test('Próba przekrojowa',async t=>{
  let temat,n=0
  for(const l of readFileSync(new URL('egzamin.txt',import.meta.url),'utf8').trim().split('\n')){
   if(l.startsWith('#')){temat=l.slice(2);continue}
-  if(n%2===0)await api('czeslawZapomnij',{potwierdzam:true})
+  if(n%2===0)await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true})
   const [tekst,reszta]=l.split(/\|(.+)/),[wzor,cel]=reszta.split(';')
   t.mock.timers.tick(1000)
   const w=await pytaj(tekst),p=(await api('czeslawPropozycje')).propozycje

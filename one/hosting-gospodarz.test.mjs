@@ -174,8 +174,15 @@ test('cofnięta zgoda na dane o zdrowiu przy pracującym serwerze: najpierw wpis
   assert.match(polecenie('kniematakiego2','odczucia').stderr,/Nie ma takiego konta/)
   assert.equal(polecenie(ania.konto,'odczucia').status,0)
   assert.match(polecenie(ania.konto,'odczucia').stderr,/już cofnięta/)
+  // TEST-12: kopia przez chwilę nie do odczytania. Dziennik podaje powód, a druga próba kończy czyszczenie bez czekania na następną okazję.
+  const [{katalog}]=spisKopii(kopie),manifest=readdirSync(katalog).find(n=>n.endsWith('.json')),nieudane=()=>dziennik.find(x=>x.co==='kopie-oczyszczone'&&x.bledy)
+  renameSync(join(katalog,manifest),join(bazy,'odlozony'))
   u.odswiez()
+  for(let i=0;i<200&&!nieudane();i++)await new Promise(r=>setTimeout(r,50))
+  renameSync(join(bazy,'odlozony'),join(katalog,manifest))
+  assert.ok(nieudane().powod&&nieudane().proba===1)
   await u.oczyszczone()
+  assert.deepEqual([await stan(),u.sprawdz().uwagi],[200,[]],'gdy nadzór ma uwagi, próba mówi jakie')
   assert.deepEqual([u.g.zdrowie(ania.konto).odczucia.stan,u.sprawdz().zalegleUsuniecia,czytajRejestr(kopie,{klucz}).length],['cofnieta',0,2])
   const opis=JSON.stringify(dziennik)
   assert.ok(dziennik.some(x=>x.co==='dane-o-zdrowiu-usuniete')&&!dziennik.some(x=>x.co==='konto-usuniete'))
@@ -244,7 +251,7 @@ test('poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią 
     const konto=await (await fetch(host+'/genesis')).text(),pwa=await Promise.all(['/aplikacja.webmanifest','/ikona-512.png'].map(async x=>{const r=await fetch(host+x);return (r.headers.get('content-type')??'brak').split(';')[0]+' '+r.status}))
     assert.deepEqual([pwa,strona.includes('rel="manifest"'),konto.includes('rel="manifest"')],nazwa?[['application/manifest+json 200','image/png 200'],true,true]:[['brak 403','brak 403'],false,false])
     // Rozmowa z Wiesławem istnieje tylko w laboratorium (moduly.mjs). Serwer jej nie zna, nawet gdy strona wygląda jak próba.
-    assert.deepEqual([strona.includes('data-czeslaw'),[400,403,404].includes((await post('czeslawStart',{miejsce:'ogolne'},rewizja)).s)],[false,true])
+    assert.deepEqual([strona.includes('data-czeslaw'),[400,403,404,503].includes((await post('czeslawStart',{miejsce:'ogolne'},rewizja)).s)],[false,true])
     return [(await post('importuj',{},rewizja)).s,(await post('porownaj',{},rewizja)).j.wpisy.length,...['data-beta','<span>Zamknięta Beta</span>','Dane testowe','Panel testowy','<a href="/genesis#konto">Moje konto</a></header>'].map(x=>strona.includes(x))]
   }
   let u=await gospodarz({...opcje,beta:'Zamknięta Beta'})
@@ -563,7 +570,7 @@ test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przeł
   assert.equal((await wdroz({...h.o,sha:A})).wynik,'wdrozone')
   assert.equal(await h.zaloz(),200)
   const w=await wdroz({...h.o,sha:B})
-  assert.deepEqual([w.wynik,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['wdrozone',B,B,['Wiola']])
+  assert.deepEqual([w.wynik,biezace(h.dir),(await h.stan())?.commit,h.nazwa()],['wdrozone',B,B,['Wiola']])
   assert.ok(sprawdzKopie(join(h.kopie,w.kopia)).ok)
   await assert.rejects(wdroz({...h.o,sha:B}),kod(409))
   await assert.rejects(wdroz({...h.o,sha:'e'.repeat(40)}),kod(404))
@@ -577,10 +584,10 @@ test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przeł
   await assert.rejects(cofnij({...h.o,sha:C,kopia:join(h.kopie,w.kopia)}),kod(409))
   // Świadome cofnięcie bez zmiany wersji baz: dane zostają, zmienia się tylko kod.
   const c=await cofnij({...h.o,sha:A,kopia:join(h.kopie,w.kopia)})
-  assert.deepEqual([c.wynik,c.bazy,(await h.stan()).commit,h.nazwa()],['cofniete','bez zmian',A,['Wiola']])
+  assert.deepEqual([c.wynik,c.bazy,(await h.stan())?.commit,h.nazwa()],['cofniete','bez zmian',A,['Wiola']])
   // Awaria po zmianie wersji bazy: automatyczne wycofanie razem z danymi, a nowsze bazy są odłożone.
   const d=await wdroz({...h.o,sha:D})
-  assert.deepEqual([d.wynik,d.dziala,d.bazy.zmienione,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['wycofane',A,['genesis'],A,A,['Wiola']])
+  assert.deepEqual([d.wynik,d.dziala,d.bazy.zmienione,biezace(h.dir),(await h.stan())?.commit,h.nazwa()],['wycofane',A,['genesis'],A,A,['Wiola']])
   assert.ok(existsSync(join(h.kopie,d.bazy.odlozone,'genesis.sqlite'))&&d.bazy.brakZapisowOd>0)
   assert.deepEqual((await h.stan()).stan,'ok')
 })
@@ -603,7 +610,7 @@ test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego 
   assert.deepEqual([(await h.stan()).od,wersja(),h.nazwa()],[od,77,['Wiola']])
   h.wydanie(A)
   const c=await cofnij({...h.o,sha:A,kopia,zDanymi:true})
-  assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan()).commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,[]])
+  assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan())?.commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,['Wiola']],'treningi są z kopii, a konto, zgody i współpraca idą dalej od świadka')
   assert.ok(existsSync(join(h.kopie,c.bazy.odlozone,'genesis.sqlite')),'zapisy z czasu po aktualizacji leżą obok')
   assert.equal(oPowrocie(c),null)
 })
@@ -621,17 +628,17 @@ if(existsSync(p)){const db=new DatabaseSync(p,{readOnly:true}),n=db.prepare('PRA
   const pytanie=await cofnij({...h.o,sha:A,kopia})
   assert.deepEqual([pytanie.wynik,pytanie.dziala,pytanie.zmienione,pytanie.daneZ],['zgoda',B,[],sprawdzKopie(kopia).manifest.czas])
   assert.match(oPowrocie(pytanie),/^Poprzednie wydanie nie otworzy obecnych danych[\s\S]*Nic się jeszcze nie zmieniło[\s\S]*z-danymi/)
-  assert.equal((await h.stan()).od,od,'nikt nie zauważył próby')
+  assert.equal((await h.stan())?.od,od,'nikt nie zauważył próby')
   // Kopii nie da się zrobić, więc nie ma też próby. Stare wydanie nie wstaje na miejscu, a bez zgody wraca to, które pracowało.
   const bezKopii=await cofnij({...h.o,sha:A,kopia,usluga:{...h.usluga,kopia:async()=>{throw Error('brak miejsca')}}})
-  assert.deepEqual([bezKopii.wynik,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['zgoda',B,B,['Wiola']])
+  assert.deepEqual([bezKopii.wynik,biezace(h.dir),(await h.stan())?.commit,h.nazwa()],['zgoda',B,B,['Wiola']])
   const c=await cofnij({...h.o,sha:A,kopia,zDanymi:true})
-  assert.deepEqual([c.wynik,c.bazy.zmienione,c.bazy.brakZapisowOd,(await h.stan()).commit,h.nazwa()],['cofniete',[],pytanie.daneZ,A,['Wiola']])
+  assert.deepEqual([c.wynik,c.bazy.zmienione,c.bazy.brakZapisowOd,(await h.stan())?.commit,h.nazwa()],['cofniete',[],pytanie.daneZ,A,['Wiola']])
   assert.ok(existsSync(join(h.kopie,c.bazy.odlozone,'heritage.sqlite')))
   // Samoczynne wycofanie: D zdążyło zapisać taki wpis i padło. Stare wydanie dostaje dane sprzed aktualizacji bez niczyjej pomocy.
   h.wydanie(D,`if(!k.katalog.includes('.proba-')){${wpis};throw Error('padło')}`)
   const d=await wdroz({...h.o,sha:D})
-  assert.deepEqual([d.wynik,d.dziala,d.bazy.zmienione,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['wycofane',A,[],A,A,['Wiola']])
+  assert.deepEqual([d.wynik,d.dziala,d.bazy.zmienione,biezace(h.dir),(await h.stan())?.commit,h.nazwa()],['wycofane',A,[],A,A,['Wiola']])
 })
 
 test('wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót na takie bazy mówi, co czeka',{skip:tylkoSerwer},async t=>{
@@ -641,7 +648,7 @@ test('wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót 
   h.wydanie(C,obca)
   assert.equal((await wdroz({...h.o,sha:A})).wynik,'wdrozone')
   // C dodaje kolumnę, o której nikt nie zdecydował. Pobranie i usunięcie danych przestałyby działać, więc nie wchodzi.
-  assert.deepEqual([(await wdroz({...h.o,sha:C})).wynik,(await h.stan()).commit],['odrzucone',A])
+  assert.deepEqual([(await wdroz({...h.o,sha:C})).wynik,(await h.stan())?.commit],['odrzucone',A])
   // B dodaje ją już po starcie, więc sam o niej nie wie. Dla A to kolumna z przyszłości: wersja baz się nie zmieniła, zapisy zostają.
   const w=await wdroz({...h.o,sha:B})
   assert.equal(await h.zaloz(),200)

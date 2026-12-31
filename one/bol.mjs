@@ -16,7 +16,8 @@ const data=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T0
 const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const dodaj=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)
 
-export function dziennikBolu(db){
+// zmieniono(konto): świadek poza bazą zapamiętuje samą godzinę ostatniej zmiany.
+export function dziennikBolu(db,{zmieniono=()=>{}}={}){
   // Każda zmiana to nowa wersja. „dla” wskazuje trenera i okres zgody, więc pokazanie wygasa razem z nią. „odczyt” zapisuje trener, który przeczytał tę wersję.
   db.exec(`CREATE TABLE IF NOT EXISTS zgloszenia_bolu(
     org TEXT NOT NULL,konto TEXT NOT NULL,id TEXT NOT NULL,wersja INTEGER NOT NULL,dzien TEXT NOT NULL,miejsce TEXT NOT NULL,strona TEXT NOT NULL,
@@ -29,7 +30,7 @@ export function dziennikBolu(db){
   const przeczytaj=db.prepare('UPDATE zgloszenia_bolu SET odczyt=? WHERE org=? AND konto=? AND id=? AND wersja<=? AND dla=? AND odczyt IS NULL')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const zawodnik=(p,s)=>{
     const k=p.kontekst(s)
@@ -84,6 +85,7 @@ export function dziennikBolu(db){
       dopisz.run(k.org,k.konto,q.id,q.wersja+1,q.dzien,q.miejsce,q.strona,q.nasilenie,q.wplyw,q.opis,q.stan,q.koniec,dla,Date.now())
       return {wersja:q.wersja+1,ponowienie:false,odebrano:byl?.dla!=null&&dla===null}
     })
+    zmieniono(k.konto)
     // Zawodnik przestał pokazywać zgłoszenie. Otwarty ekran trenera odświeża się od razu.
     if(w.odebrano)p.zmienionoOcene(s)
     return {wersja:w.wersja,ponowienie:w.ponowienie}
@@ -96,6 +98,7 @@ export function dziennikBolu(db){
       wymagaj(!byl||byl.wersja===q.wersja,409)
       return {usunieto:usun.run(k.org,k.konto,q.id).changes>0,pokazane:byl?.dla!=null}
     })
+    zmieniono(k.konto)
     if(w.pokazane)p.zmienionoOcene(s)
     return {usunieto:w.usunieto}
   }
@@ -123,5 +126,11 @@ export function dziennikBolu(db){
     const l=dlaTrenera(org,konto,odbiorca(p,s,konto),od(p,s,konto)),trwa=l.filter(w=>w.stan==='trwa')
     return {ile:l.length,nowe:l.filter(w=>w.nowe).length,trwa:trwa.length,od:trwa.map(w=>w.dzien).sort()[0]??null}
   }
-  return {stanOsoby,polecenia:{bol,zapiszBol,usunBol,odczytBolu,noweBole}}
+  // Zgłoszenia, które trwają, przy planie. Właściciel widzi swoje, trener tylko ich liczbę i tylko te, które mu pokazano.
+  function trwajace(p,s,konto){
+    const k=p.kontekst(s)
+    if(k.rola==='trener')return stanOsoby(p,s,k.org,konto).trwa
+    return poId(wszystkie.all(k.org,konto)).map(([w])=>w).filter(w=>w.stan==='trwa').map(({dzien,miejsce,strona,nasilenie})=>({dzien,miejsce,strona,nasilenie}))
+  }
+  return {stanOsoby,trwajace,polecenia:{bol,zapiszBol,usunBol,odczytBolu,noweBole}}
 }

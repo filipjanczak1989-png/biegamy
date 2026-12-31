@@ -87,7 +87,9 @@ export function sprawny(pasuje){
   const adresy=adresySkladnikow().filter(pasuje)
   try{for(const a of adresy)dodatki.get(a)();return adresy.length>0}catch{return false}
 }
-export function skladnik(req,res){
+// Bez opcjonalnego Wiesława gra zostaje, a znika jej przewodnik: postać, imię i ustawienia. Pliki World są przypięte, więc robi to dopisany styl.
+const BEZ_PRZEWODNIKA='\n.trener,label:has(#stylC),label:has(#lekt),label:has(#trener3),label:has(#glosAt){display:none!important}\n'
+export function skladnik(req,res,{pomocnik=true}={}){
   const u=req.url
   if(!['GET','HEAD'].includes(req.method)||!dodatki.has(u))return false
   const typ={js:'text/javascript',mjs:'text/javascript',css:'text/css',html:'text/html',webp:'image/webp',png:'image/png'}[u.split('.').at(-1)]
@@ -101,7 +103,7 @@ export function skladnik(req,res){
   if(u.startsWith('/world/')&&req.headers.origin==='null')res.setHeader('Access-Control-Allow-Origin','null')
   // Przypięte pliki mają dawne imię trenera i zostają bez zmian. Człowiek dostaje obecne (czeslaw/JEDEN-WIESLAW.md, część 3).
   try{
-    const tresc=dodatki.get(u)()
+    const tresc=!pomocnik&&u==='/world/styl.css'?dodatki.get(u)()+BEZ_PRZEWODNIKA:dodatki.get(u)()
     res.end(typeof tresc==='string'?zamien(tresc):tresc)
   }
   catch{res.writeHead(503).end('Brak zgodnej wersji modułu. Uruchom node one/instaluj.mjs w świeżej kopii.')}

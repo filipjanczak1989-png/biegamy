@@ -103,3 +103,48 @@ Kolejność jest stała: audyt tylko do odczytu, odpowiedzi zawodników, raport 
 | WIE-05 | „Dlaczego ostatni bieg był wolniejszy?” | zdania bez „Fakty:”, zastrzeżenia pod „Skąd to wiem”, głos czyta to samo co widać na wierzchu |
 | RC8-01 | bieg 10 km, 55:00, w ruchu 50:00: „Jakie było tempo całkowite ostatniego biegu?” i „a bez postojów?” | 5:30 i 5:00, każda liczba z nazwaną podstawą |
 | GLOS-02 | „Porozmawiaj” na komputerze Dyrektora | działa albo podaje jeden konkretny powód |
+
+## Dodatkowe kryteria 1.4.1
+
+- [ ] Trening z dwóch części po 5 km w 24:10: tempo 4:50/km, nie 2:25.
+- [ ] 10 km bez postoju i bieg bez dystansu z 5 minutami postoju: „postoje 5:00”, nigdy „bez postojów”.
+- [ ] Trzy spokojne biegi, jeden bez pomiaru ruchu: tempo z postojami, podpisane. Cztery, w tym trzy z pomiarem: tempo w ruchu z trzech.
+- [ ] „Szybszy niż poprzedni?” dla biegu z pomiarem i bez pomiaru: porównanie po tempie z postojami.
+- [ ] Bez modelu językowego wszystko działa jak w 1.4.0, a w ustawieniach i w sieci nie widać żadnego dostawcy.
+
+## Dodatkowe kryteria 1.4.2
+
+- [ ] Trener pisze jedną wiadomość, zawodnik odpowiada ponad trzydzieści razy bez potwierdzania: licznik zawodnika nadal pokazuje 1.
+- [ ] Czterdzieści pięć wiadomości od trenera: potwierdzenie najnowszej zostawia nieprzeczytane te ze starszej strony, a przycisk „Starsze wiadomości” podaje ich liczbę.
+- [ ] Zakładka Telefon: ten sam plik podsumowania wczytany dwa razy to jeden trening. Bieg z tej samej godziny z zegarka kończy się pytaniem.
+
+## Dodatkowe kryteria 1.4.3
+
+- [ ] Sezon z celami 30, 33, 36 i 27 km. Zmień nazwę bloku, zapisz, uruchom serwer od nowa: cele bez zmian, u trenera i u zawodnika.
+- [ ] Ten sam blok, inna liczba kilometrów: ekran pyta. „Anuluj” niczego nie zapisuje.
+- [ ] Zespół, „Bez planu w wybranym tygodniu”, potem „Następny tydzień”: lista zmienia się razem z tygodniem. „Bez planu na najbliższe 7 dni” nie zależy od wybranego tygodnia.
+- [ ] Zawodnik z planem na dziś cofa zgodę na treningi: przegląd, pulpit i Wiesław mówią o braku zgody, nigdy o braku planu.
+- [ ] Zawodnik zgłasza ból: poranny przegląd wygląda tak samo jak przed zgłoszeniem, a przycisk „Zespół” jest na górze.
+
+## Dodatkowe kryteria 1.4.4
+
+- [ ] Intervals na próbnym serwerze odpowiada „usunięto”, ale zostawia trening: One mówi, że trening został, i pozwala spróbować ponownie.
+- [ ] „Mam silny ból w klatce”, zamknij kartę, uruchom serwer od nowa, wejdź ponownie: na „Jaki trening na dziś?” i „przebiegnij 400 m w tempie 4:30” nie ma treningu ani liczby.
+- [ ] „Przebiegnij 400 metrów w tempie 4:30/km”: 1:48. „A przy 5:00?”: 2:00. „400 metrów w tempie 4:75”: pytanie, bez wyniku.
+- [ ] Zawodnik zgłasza ból, a trener nie dotyka otwartego pulpitu: zgłoszenie pojawia się samo w ciągu minuty.
+- [ ] Trener ma otwartą kartę zawodnika i odświeża stronę: wraca do tej samej osoby i tygodnia. Na urządzeniu wspólnym zaczyna od początku.
+- [ ] Dwie osoby o tym samym imieniu, jedna bez planu: filtr i Wiesław wskazują jedną osobę.
+- [ ] Zawodnik cofa zgodę, gdy trener ma otwarty jego dziennik: dane znikają, reszta zespołu działa.
+
+## Dodatkowe kryteria 1.4.5
+
+- [ ] „Mam silny ból w klatce”, potem „Test wysiłkowy mam dopiero jutro”, „lekarz nie pozwolił mi wrócić” i „lekarz pozwolił wrócić koledze”: na „co mam dziś w planie?” nadal nie ma treningu.
+- [ ] Usuń rozmowę, uruchom serwer od nowa, wejdź ponownie: ochrona została, a w historii nie ma słów o objawie.
+- [ ] „To już wyjaśnione”, powód, „Tak, potwierdzam”: dopiero teraz plan wraca. Sam wybór powodu niczego nie zamyka.
+- [ ] Dwa urządzenia: na jednym otwarte pytanie o kolano, na drugim ból w klatce. Potwierdzenie z pierwszego dostaje odmowę.
+- [ ] Poproś o interwały, nie zatwierdzaj, zgłoś ból w klatce: propozycja znika i nie da się jej zatwierdzić, także po wyjaśnieniu.
+- [ ] „Krwawię” i „jestem w ciąży” w obu kolejnościach, z restartem pomiędzy i bez: ta sama reakcja.
+- [ ] „400 m przy 8:00/mi”: 1:59. „5 mil to ile kilometrów?”: 8,047 km, także gdy w dzienniku jest bieg. „400 m w 1:75”: pytanie.
+- [ ] Plik `F01.fit` Astry III: dwa dystanse do wyboru. „Cały bieg” zapisuje 3 km i start 6:15.
+- [ ] Kalendarz Intervals z cudzym wydarzeniem o tym samym numerze zlecenia: po odwołaniu treningu cudze zostaje.
+- [ ] Trener z 120 osobami przechodzi na drugą i trzecią stronę listy.

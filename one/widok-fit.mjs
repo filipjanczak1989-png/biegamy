@@ -1,4 +1,4 @@
-import {bezPomiarow,czyProbka,podsumujFit,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
+import {zdaniaJakosci,bezPomiarow,calyZapis,rozbieznosc,czyProbka,podsumujFit,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {czas} from './widok-planu.mjs'
 import {km} from './wartosci-treningu.mjs'
@@ -195,12 +195,13 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     if(f.size>limitPliku){komunikat.textContent='Limit pliku to 4 MiB.';return}
     try{
       const bajty=new Uint8Array(await f.arrayBuffer())
-      const zPliku=gpx?czytajGpx(bajty):czytajFit(bajty)
+      const slad={},zPliku=gpx?czytajGpx(bajty):czytajFit(bajty,slad)
       // Bez zgody tętno nie opuszcza przeglądarki.
       const lapy=r.zdrowie?.tetno===false?bezTetna(zPliku):zPliku
       const suma=await crypto.subtle.digest('SHA-256',bajty)
       if(nr!==wersja||!d.isConnected)return
       const hash=Array.from(new Uint8Array(suma),x=>x.toString(16).padStart(2,'0')).join('')
+      for(const z of zdaniaJakosci(slad.jakosc))el(podglad,'p',z,'uwaga')
       if(lapy.some((w,i)=>w!==zPliku[i]))prosbaOZgode(podglad,el,'tetno')
       przygotuj({lapy,hash,format:gpx?'gpx':'fit'})
     }catch(e){
@@ -212,9 +213,10 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
 const NAZWY={gpx:'plik GPX',fit:'plik FIT',telefon:'telefon',reczny:'wpis ręczny',intervals:'zegarek',biegamy:'BiegaMy.run'}
 export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
 // Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
-export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
+export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz,wez=null){
   miejsce.replaceChildren()
   el(miejsce,'p','Masz już podobny trening: '+opisPodobnych(kolizje)+'. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
+  if(wez&&kolizje.length===1&&kolizje[0].dostawca!=='fit')przycisk(miejsce,'To ten sam trening, ale weź pomiar z pliku',wez)
   przycisk(miejsce,'To osobny trening, zapisz go',zapisz)
 }
 export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
@@ -234,11 +236,12 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     const format=/\.(fit|gpx|tcx)$/i.exec(f.name)?.[1].toLowerCase(),znak=format?.toUpperCase()
     if(!format||f.size>limitPliku){panel.textContent='Wybierz plik .fit, .tcx albo .gpx do 4 MiB.';return}
     panel.textContent='Sprawdzam ślad…'
-    let lapy,w,wersja
+    let lapy,w,wersja,roznica=null,drugi=null,slad={}
     try{
       const bajty=new Uint8Array(await f.arrayBuffer())
-      lapy=format==='fit'?bezPomiarow(czytajFit(bajty)):format==='tcx'?czytajTcx(bajty):czytajGpx(bajty)
+      lapy=format==='fit'?bezPomiarow(czytajFit(bajty,slad)):format==='tcx'?czytajTcx(bajty):czytajGpx(bajty)
       w=format==='fit'?podsumujFit(lapy):podsumujGpx(lapy)
+      if(format==='fit')roznica=rozbieznosc(lapy,slad)
     }catch(e){if(nr===proba)panel.textContent=e.message;return}
     try{wersja=(await api('porownaj')).wersja}
     catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Wybierz plik ponownie po połączeniu.';return}
@@ -246,22 +249,33 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · '+(format==='fit'?'':'około ')+km(w.metry)+' · '+czas(Math.round(w.czas))+' łącznie z postojami. '+(w.ruch?'W ruchu '+czas(w.ruch)+'.':'Czas ruchu nieznany.')
     el(panel,'p','Źródło · plik '+znak+' · średnie tempo '+czas(Math.round((w.ruch||w.czas)*1000/w.metry))+' min/km. To jeszcze nie jest w dzienniku.')
     if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
+    for(const z of zdaniaJakosci(slad.jakosc))el(panel,'p',z,'uwaga')
     const wynik=el(panel,'div')
-    const zapisz=async osobny=>{
+    const zapisz=async(osobny,wersjaPliku=null,zamiast=false)=>{
       if(proba!==nr)return
+      if(wersjaPliku){lapy=wersjaPliku;w=podsumujFit(lapy)}
       plik.disabled=true
       try{
-        const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{})})
-        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
+        const r=await api('zapiszGpx',{lapy,wersja,...(format==='gpx'?{}:{zrodlo:format}),potwierdzam:true,...(osobny?{osobny}:{}),...(zamiast?{zamiast}:{}),...(drugi?{wPlikuCm:drugi}:{})})
+        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':r.zamiast?'Wpis w dzienniku ma teraz pomiar z pliku · '+km(w.metry)+'. Poprzednie liczby są w jego historii.':'Bieg '+znak+' zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
         await poZapisie()
       }catch(e){
-        if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true))
+        if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true),()=>zapisz(false,null,true))
         wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
       }finally{plik.disabled=false}
     }
-    przycisk(panel,'Potwierdzam zapis '+znak+' do dziennika',()=>zapisz(false))
+    if(roznica){
+      // Nie zgadujemy, który dystans jest prawdziwy. Człowiek widzi oba i wybiera, a w dzienniku zostaje ślad po różnicy.
+      const {okrazenia,calosci}=roznica,oryginal=lapy
+      // Zegarek bywa włączony wcześniej, niż zaczyna się pierwsze zapisane okrążenie. Gdy starty są różne, oba stoją przy wyborze (FIT-03).
+      const poczatek=x=>x.start??lapy[0][0],rozne=new Set([okrazenia,...calosci].map(poczatek)).size>1,godzina=s=>new Date(Date.UTC(1989,11,31)+s*1000).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'})
+      const opis=x=>km(x.cm/100)+' w '+czas(Math.round(x.ms/1000))+(rozne?', start '+godzina(poczatek(x)):'')
+      el(panel,'p','Liczby w tym pliku się nie zgadzają. Okrążenia dają '+opis(okrazenia)+', a podsumowanie zegarka '+calosci.map(opis).join(' albo ')+'. Co ma trafić do dziennika?')
+      for(const c of calosci)przycisk(panel,'Cały bieg, '+opis(c),()=>{drugi=okrazenia.cm===c.cm?null:okrazenia.cm;return zapisz(false,calyZapis(c,slad))})
+      przycisk(panel,'Suma okrążeń, '+opis(okrazenia),()=>{const inna=calosci.find(c=>c.cm!==okrazenia.cm);drugi=inna?.cm??null;return zapisz(false,oryginal)})
+    }else przycisk(panel,'Potwierdzam zapis '+znak+' do dziennika',()=>zapisz(false))
     przycisk(panel,'Anuluj zapis '+znak,()=>{nr++;plik.value='';panel.replaceChildren()})
   }
 }

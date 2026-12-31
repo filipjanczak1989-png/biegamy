@@ -53,6 +53,15 @@ Osobna zgoda na ekranie Zegarek, z własną wersją tekstu, i osobne prawo do ka
 | Co wysyłamy | biegi z planu trenera i z własnego, od dziś na 14 dni: dzień, rodzaj, dystans albo czas, odcinki i opis. Siły, roweru i odpoczynku nie |
 | Trener poprawia plan | minutę po ostatniej zmianie idzie jedna wysyłka. Bez zmian w planie nie ma żadnego zapytania |
 | Zmiana, inny dzień, odwołanie | ten sam wpis w kalendarzu się zmienia albo znika. Drugi nie powstaje. Trening przełożony poza 14 dni znika i wraca w swoim czasie |
+| intervals.icu odpowiada „zapisane” | trening jest **wysłany**. **Potwierdzony** staje się dopiero wtedy, gdy odczyt kalendarza pokaże nasz wpis z tym samym dniem i treścią, jaką oddało przy zapisie |
+| Wpisu jeszcze nie widać | zostaje „wysłany”. Czytamy kalendarz co 3 minuty, po 10 minutach co kwadrans. Drugi zapis najwcześniej po kwadransie i pod tym samym numerem. Po godzinie „wymaga sprawdzenia” |
+| Ktoś zmienił albo usunął wpis w kalendarzu | „wymaga sprawdzenia”. Nie nadpisujemy i nie odtwarzamy, także gdy trener poprawi plan. Osoba może wysłać jeszcze raz. Jedna pusta odpowiedź nie wystarcza: rozstrzyga drugi odczyt |
+| Wiesław ma otwartą sprawę, która wstrzymuje trening (112, kryzys, przerwij, choroba, odżywianie) | nic nowego ani zmienionego nie wychodzi, także ponowienie i wysyłka po restarcie. Sprawdzamy to przed każdą paczką. Odwołany trening nadal usuwamy |
+| Co wyszło wcześniej | zostaje. Osoba widzi listę i może ją zdjąć przyciskiem. Cudzego i ręcznie zmienionego wpisu nie ruszamy. Trening, który był w drodze, też jest na liście, choćby jako „niepewny” |
+| Sprawa wyjaśniona albo wygasła | wysyłka dalej stoi. Osoba przegląda najbliższe biegi i wznawia. Gdy plan zmienił się po przejrzeniu, prosimy o to jeszcze raz |
+| Kto wie o wstrzymaniu | tylko ta osoba i bez podania powodu. Trener i intervals.icu nie dostają nic |
+| Pierwszy pusty odczyt | trening przestaje być „potwierdzony” i zapisujemy to w bazie, więc częsty restart serwera tego nie kasuje |
+| Uzgadnianie bez zmian w planie | jeden odczyt co 12 godzin i pierwszy po restarcie serwera |
 | Odpowiedź zginęła w drodze | numer treningu zapisujemy przed wysłaniem, więc wpis, którego nikt nie potwierdził, też potrafimy poprawić albo usunąć |
 | Koniec współpracy z trenerem | jego przyszłe treningi schodzą z zegarka najpóźniej po godzinie, własne zostają |
 | Wyłączenie, rozłączenie, usunięcie konta | przyszłe treningi znikają z kalendarza, dopiero potem odwołujemy dostęp. Po awarii ponawiamy to jak samo odwołanie. Gdy osoba odebrała nam prawo do kalendarza w intervals.icu, ekran mówi, że wpisy trzeba usunąć tam samodzielnie |
@@ -65,7 +74,7 @@ Zapis kroków (`plan-zegarka.mjs`) używa składni, którą stara aplikacja spra
 
 ## Limity
 
-Limit intervals.icu jest wspólny dla całej aplikacji. One bierze mniej: 60 zapytań na osobę i 4000 na dobę, jedno pobieranie naraz. Odpowiedź 429 zatrzymuje wszystkich na czas podany przez serwer. Pojedyncza odmowa 401 nikogo nie rozłącza, dopiero druga po godzinie. Seria powiadomień to jedno pobranie najwcześniej po dziesięciu minutach.
+Limit intervals.icu jest wspólny dla całej aplikacji. Według forum usługi (stan z 23.10.2026, opisany tam jako projekt): 100 zapytań na osobę i dobę, 10 na sekundę z jednego adresu, a przy 429 nagłówek `Retry-After`. O opóźnieniu widoczności wpisów dokumentacja milczy. One bierze mniej: 60 zapytań na osobę i 4000 na dobę, jedno pobieranie naraz. Odpowiedź 429 zatrzymuje wszystkich na czas podany przez serwer. Pojedyncza odmowa 401 nikogo nie rozłącza, dopiero druga po godzinie. Seria powiadomień to jedno pobranie najwcześniej po dziesięciu minutach.
 
 Pierwsze połączenie pobiera okno 90 dni i osiem lat wstecz (dziewięć zapytań). Przerwane wraca od miejsca, w którym stanęło.
 

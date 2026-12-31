@@ -26,7 +26,7 @@ const duzy=serwer(null,null,grupa(500)).listen(0,'127.0.0.1')
 await once(duzy,'listening')
 const adresDuzy='http://127.0.0.1:'+duzy.address().port
 const bazaCyklu=process.argv.includes('--cykl')?(await import('./seria-sqlite.mjs')).seriaSQLite(join(mkdtempSync(join(tmpdir(),'one-cykl-www-')),'proba.sqlite')):undefined
-const http=serwer(undefined,bazaCyklu,undefined,undefined,(await import('./klub.mjs')).klub(':memory:',laboratoriumFit)).listen(0,'127.0.0.1')
+const http=serwer(undefined,bazaCyklu,undefined,undefined,(await import('./klub.mjs')).klub(':memory:',laboratoriumFit),null,null,null,null,{wieslaw:true}).listen(0,'127.0.0.1')
 await once(http,'listening')
 const adres='http://127.0.0.1:'+http.address().port
 const profil=mkdtempSync(join(tmpdir(),'one-proba-'))
@@ -1913,6 +1913,17 @@ try{
   }}
   await polecenie('Fetch.enable',{patterns:[{urlPattern:'*'}]})
   await polecenie('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'})
+  // Odświeżenie wraca, zanim zniknie stara strona. Pytanie zadane w tej chwili ginie razem z nią, więc czekamy na nowy dokument.
+  const odswiez=async()=>{
+    await js('globalThis.staraStrona=true')
+    await polecenie('Page.reload',{ignoreCache:true})
+    for(let i=0;i<100;i++){
+      try{if(await js("!globalThis.staraStrona&&document.readyState==='complete'"))return}
+      catch(e){if(!/navigated|context/i.test(e.message))throw e}
+      await czekaj(100)
+    }
+    throw Error('Strona nie wstała po odświeżeniu')
+  }
   const zamroz=async data=>(await polecenie('Page.addScriptToEvaluateOnNewDocument',{source:'Date.now=()=>'+Date.parse(data)})).identifier
   const pierwszaData=await zamroz('2026-01-04T22:59:00Z')
   await polecenie('Page.navigate',{url:baza})
@@ -1934,7 +1945,7 @@ try{
   await czekaj(5400)
   await klik('Potwierdź powtórzenie')
   await ekran('1 / 8')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await foto('android-offline','Wznów · Wt · 1/16')
   await ekran('Mój dzień')
   await klik('Historia')
@@ -1955,7 +1966,7 @@ try{
     await klik('Potwierdź powtórzenie')
     await ekran(i===8?'Przerwa ·':i+' / 8')
   }
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await klik('Wznów · Wt · 8/16')
   await ekran('Most')
   await czekaj(15500)
@@ -1966,7 +1977,7 @@ try{
   }
   await ekran('16 / 16')
   await ekran('Wynik zapisano tylko na tym urządzeniu.')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await klik('Podsumowanie · Wt · 16/16')
   await ekran('Mobilność ukończona')
   await ekran('Wynik zapisano tylko na tym urządzeniu.')
@@ -1982,7 +1993,7 @@ try{
   await polecenie('Page.removeScriptToEvaluateOnNewDocument',{identifier:pierwszaData})
   const poniedzialek=await zamroz('2026-01-04T23:01:00Z')
   await polecenie('Emulation.setTimezoneOverride',{timezoneId:'Asia/Tokyo'})
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('2026-01-05')
   await ekran('Ćwicz · Wt · 0/16')
   await ekran('Dziś nie ma jeszcze wpisów.')
@@ -2007,7 +2018,7 @@ try{
   await ekran('Kod zapisu · ')
   const kodZapisu=await js("document.querySelector('details.zapis [role=status]').textContent")
   assert.match(kodZapisu,/^Kod zapisu · [A-F0-9]{8}$/)
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('Mój dzień')
   await klik('Historia')
   await ekran('Sprawdź zapis na telefonie')
@@ -2022,7 +2033,7 @@ try{
   await js("document.querySelector('.odczucia select').value='mid';document.querySelector('.odczucia textarea').value='Własna notatka'")
   await klik('Zapisz ocenę')
   await ekran('Samopoczucie · Przeciętnie')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('Mój dzień')
   await klik('Historia')
   await ekran('Samopoczucie · Przeciętnie')
@@ -2079,7 +2090,7 @@ try{
   assert.equal(await js("document.body.innerText.toLocaleLowerCase('pl').includes('zapisana energia · 800 kcal')"),false)
   await klik('Do dzisiaj')
   await ekran('Zapisana energia · 800 kcal')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('Mój dzień')
   await klik('Jedzenie')
   await klik('Produkty, przepisy i cel')
@@ -2093,7 +2104,7 @@ try{
   await js("document.querySelectorAll('.kuchnia details')[1].querySelector('input[type=number]').value=100")
   await klik('Zapisz przepis')
   await ekran('Zapisano przepis.')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('Mój dzień')
   await klik('Jedzenie')
   await klik('Produkty, przepisy i cel')
@@ -2111,7 +2122,7 @@ try{
   await js("document.querySelector('.kuchnia details input[type=number]').value=320")
   await klik('Zapisz etykietę')
   await ekran('Płatki · 320 kcal')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('Mój dzień')
   await klik('Jedzenie')
   await klik('Produkty, przepisy i cel')
@@ -2133,7 +2144,7 @@ try{
   // Cofnięcie zegara na niedzielę nie może zmienić celu z poniedziałku.
   await polecenie('Page.removeScriptToEvaluateOnNewDocument',{identifier:poniedzialek})
   const niedziela=await zamroz('2026-01-04T22:59:00Z')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('2026-01-04')
   await klik('Jedzenie')
   await klik('Produkty, przepisy i cel')
@@ -2143,7 +2154,7 @@ try{
   await ekran('Cel dzienny w gramach · Białko 70 g')
   await polecenie('Page.removeScriptToEvaluateOnNewDocument',{identifier:niedziela})
   await zamroz('2026-01-04T23:01:00Z')
-  await polecenie('Page.reload',{ignoreCache:true})
+  await odswiez()
   await ekran('2026-01-05')
   await klik('Jedzenie')
   await klik('Produkty, przepisy i cel')

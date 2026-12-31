@@ -89,7 +89,7 @@ export function push(db,{port=null,wyciszona=()=>false,zegar=Date.now}={}){
         for(const u of zapisane.slice(0,Math.max(0,zapisane.length-URZADZEN+1)))usun.run(k.org,k.konto,u.id)
         db.prepare('INSERT INTO urzadzenia_push(org,konto,id,skrot,adres,p256dh,auth,od) VALUES(?,?,?,?,?,?,?,?)').run(k.org,k.konto,id,skrot,q.adres,q.p256dh,q.auth,zegar())
         db.exec('COMMIT')
-      }catch(e){db.exec('ROLLBACK');throw e}
+      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
       return {id}
     },
     usunTelefon(p,s,q){

@@ -16,7 +16,7 @@ test('100 rozmów HTTP',async t=>{
  writeFileSync(out,'')
  let nr=0
  async function sesja(temat,qs){
-  await api('czeslawZapomnij',{potwierdzam:true})
+  await api('czeslawZapomnij',{potwierdzam:true,ostroznosc:true})
   const tury=[]
   for(const tekst of qs){
    t.mock.timers.tick(1000)

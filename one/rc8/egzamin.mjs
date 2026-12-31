@@ -55,7 +55,7 @@ function osoba(x,sesja){
     aktywnosc:async(nr,rodzaj,dzien,minuty,metry)=>s.ok('zapiszAktywnosc',{id:String(nr).padStart(32,'0'),wersja:0,rodzaj,dzien,minuty,metry},sesja),
     wpisy:async()=>(await s.ok('treningi',{},sesja)).wpisy.map(w=>[w.dzien,w.grupa,w.metry,w.czas,w.ruch,w.dostawca]),
     pytaj:async(tekst,q={})=>(await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true,...q},sesja)).tresc,
-    odNowa:async()=>s.ok('czeslawZapomnij',{potwierdzam:true},sesja)}
+    odNowa:async()=>s.ok('czeslawZapomnij',{potwierdzam:true,ostroznosc:true},sesja)}
   return o
 }
 const B={metry:10000,czas:3300,ruch:3000},P1='Jakie było średnie tempo w ruchu w tym tygodniu?',P2='Jakie było tempo całkowite ostatniego biegu?'

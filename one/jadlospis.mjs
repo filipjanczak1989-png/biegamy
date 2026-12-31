@@ -30,7 +30,7 @@ export function jadlospis(db){
   const stanZakupow=db.prepare('SELECT wersja,dane FROM zakupy WHERE org=? AND konto=?'),zapiszZ=db.prepare('INSERT OR REPLACE INTO zakupy VALUES(?,?,?,?,?)'),kupione=db.prepare('UPDATE jadlospis SET kupione=? WHERE org=? AND konto=? AND id=?')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   const zawodnik=(p,s)=>{
     const k=p.kontekst(s)

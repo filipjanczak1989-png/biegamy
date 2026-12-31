@@ -43,7 +43,7 @@ export function operacjePlanu(db,{terminy,plan,szkice}){
     UNION ALL SELECT od_wersji,do_wersji FROM plany_wlasne WHERE org=? AND konto=? AND konto=?`)
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
-    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function strona(p,s,cel){
     const k=p.kontekst(s)

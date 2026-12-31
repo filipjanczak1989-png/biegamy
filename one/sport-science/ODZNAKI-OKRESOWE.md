@@ -1,5 +1,7 @@
 # 26 odznak tygodniowych i miesięcznych
 
+Opracowanie Cloud II (`307a5c1a`). Słowo „dziś” oznacza zachowanie sprzed przeliczenia, czyli 1.4.6 i 1.4.7 przed poleceniem `wlacz` ([procedura](../heritage/PRZELICZENIE-ODZNAK.md)).
+
 Dziś aplikacja pyta tylko o bieżący tydzień i bieżący miesiąc, i tylko w chwili otwarcia. Kto otworzy ją po niedzieli albo po końcu miesiąca, traci odznakę zdobytą wcześniej. Kolumna „przepadło” pochodzi z symulacji: 500 zmyślonych osób, 5 lat. Nawyki zaglądania do aplikacji są założeniem, więc to nie jest prognoza dla prawdziwych osób.
 
 | Odznaka | Warunek | Okres | Przepadło dziś | Uwaga |

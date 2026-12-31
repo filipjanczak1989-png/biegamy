@@ -4,7 +4,7 @@
 // i zdania podobne, które nie mogą wpaść w nową regułę. Wzorce sprawdzają treść, a nie styl: o brzmieniu rozstrzygają ludzie.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {swiat,utc,wyjasnijWszystko} from './convergence/swiat-fit.mjs'
 import {zlecenie} from './convergence/fit-probny.mjs'
 import {readFileSync} from 'node:fs'
 import {OSOBOWOSCI} from './czeslaw/osobowosci.mjs'
@@ -59,7 +59,7 @@ async function egzamin(t,bloki){
     for(const [tekst,wzor] of pytania){
       const w=await x.s.ok('czeslaw',{tekst,miejsce:'ogolne'},sesja)
       // Egzamin ocenia każde pytanie osobno. Od V-01 alarm 112 trwa sześć godzin także przy pytaniach o jedzenie i wiadomości, więc tu zamyka go człowiek.
-      if(w.zdrowie)await x.s.ok('czeslaw',{tekst:'To pomyłka',miejsce:'ogolne'},sesja)
+      if(w.zdrowie&&kto!=='trener'&&kto!=='studio')await wyjasnijWszystko(x.s,sesja)
       if(!wzor.test(w.tresc))bledy.push(++n+'. '+tekst+' → '+w.tresc.slice(0,220))
       x.czas(Date.parse('2026-12-23T17:00:00Z')+ ++n*15000)
     }

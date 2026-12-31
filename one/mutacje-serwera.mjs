@@ -7,7 +7,47 @@ import {samWzorce} from './wzorce-usterek.mjs'
 // Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw.
 const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs',S='alpha/mobile/szkic.test.mjs',M='alpha/mobile/mobile.test.mjs',R='koordynacja/wydanie.test.mjs',DP='koordynacja/dopuszczenie.test.mjs',T='zywe/parowanie.test.mjs'
+const SW='swiadek.test.mjs',KP='kop01-kopia.test.mjs',SP='swiadek-planow.test.mjs',ZP='zasady-pomiaru.test.mjs'
 const lista=[
+  // KOP-01: świadek decyzji i zapas ochrony poza katalogiem danych.
+  ["genesis/genesis.mjs","      db.exec('COMMIT')\n      odnotujUSwiadka()\n","      db.exec('COMMIT')\n",SW],
+  ["genesis/genesis.mjs","    if(brakuje.length)transakcja(()=>{","    if(false)transakcja(()=>{",SW],
+  ["genesis/genesis.mjs","    wymagaj(rozjazd===undefined,503,ODMOWY.rozjazd)\n","",SW],
+  ["genesis/genesis.mjs","    wymagaj(luka===undefined,503,ODMOWY.luka)\n","",SW],
+  ["genesis/genesis.mjs","    wymagaj(jestSwiadek(swiadek,id)||!dawniej||przejmij(dawniej,swiadek,id)&&jestSwiadek(swiadek,id),503,ODMOWY.zaginal)\n","",SW],
+  ["genesis/genesis.mjs","      for(const k of konta)q('UPDATE g_usuniecia SET mapa=NULL,wyczyszczone=NULL WHERE konto=?').run(k)\n","",SW],
+  ["genesis/genesis.mjs","        if(z.typ==='konto.usuniete')log.wymaz(z.podmiot,z.nr)\n","",SW],
+  ["swiadek.mjs","for(const {nr} of dotyczace.all(wpis.nr,wpis.podmiot))bezTresci.run(nr)","{}",SW],
+  ["swiadek.mjs","        p('DELETE FROM decyzje WHERE czas<? AND nr<(SELECT max(nr) FROM decyzje)').run(zegar()-PAMIEC_SWIADKA*DOBA)\n","",SW],
+  ["swiadek.mjs","z.autor==='system'&&ODBIERA.has(z.typ)&&","ODBIERA.has(z.typ)&&",SW],
+  ["swiadek.mjs","(!SKUTEK.has(z.typ)||zna.has(kogo(z))||konta.has(z.podmiot))","true",SW],
+  ["klub.mjs","zapasOchrony(plik,{gdzie:swiadek})","zapasOchrony(plik)",SW],
+  ["hosting/kopie.mjs","    odSwiadka(plikiW(obok),swiadek,zegar)\n","",KP],
+  ["hosting/kopie.mjs","  if(konta)odSwiadka(pliki,swiadek,zegar)\n","",KP],
+  ["hosting/kopie.mjs",".baza))ochronaDoBazy(",".baza))void(",KP],
+  ["ochrona/zapas.mjs","  if(!gosc&&polacz()){","  if(polacz()){",'ochrona-trwala.test.mjs'],
+  ["sprzet.mjs","&&naMiejscu(x,szczegoly?.teren)","",'sprzet.test.mjs'],
+  // Zasady pomiaru (Dyrektor, 31.12.2026).
+  ["bramka-fit.mjs","{co:n===b?'nowy':'duplikat'","{co:'duplikat'",ZP],
+  ["bramka-fit.mjs","luki:(w.lukaMs??0)/1000,metry:w.metry,zrodlo:klasa(w)","luki:0,metry:w.metry,zrodlo:'gps'",ZP],
+  ["bramka-fit.mjs","inne.length===1&&inne[0].dostawca!=='fit'","inne.length>0",ZP],
+  ["bramka-fit.mjs","if(nowy.metry!==z.metry)zapisz(","if(false)zapisz(",ZP],
+  ["bramka-fit.mjs","if(nowy.czas!==z.czas||nowy.ruch!==z.ruch)zapisz(k,z=","if(false)zapisz(k,z=",ZP],
+  ["bramka-fit.mjs","            przejmij(k,m,w,inne)\n","",ZP],
+  ["wybor-pomiaru.mjs","podpowiedz.co==='nowy'?[inny,stary,osobny]:","false?[]:",ZP],
+  ["heritage/ulica-one.mjs",":zmiany.filter(z=>!odpada.has(z.id))",":zmiany",'ulica.test.mjs'],
+  ["heritage/ulica-one.mjs","czeka:k?.konto===konto?","czeka:false?",'ulica.test.mjs'],
+  ["heritage/most.mjs","    return {...b,one:z}","    return {...b,stan:z.status==='unieważniona'?z.status:b.stan,one:z}",'heritage-most.test.mjs'],
+  // XXXVII-01: plan po cofnięciu bazy.
+  ["swiadek-planow.mjs","      if(nr<s.nr)dopisz.push([k,nr])\n      else if","      if",SP],
+  ["swiadek-planow.mjs","{spor.push([k,nr]);continue}\n      if(nr<s.nr)","{continue}\n      if(nr<s.nr)",SP],
+  ["swiadek-planow.mjs","if(zginal)spor.push([k,nr]);else zapisano(k)","zapisano(k)",SP],
+  ["swiadek-planow.mjs","        pewny.run(...k)\n","",SP],
+  ["swiadek-planow.mjs","if((ostatniBol(konto)??-1)<kiedy)poBolu(konto)","{}",SP],
+  ["swiadek-planow.mjs","      for(const t of ['plany','niepotwierdzone','okresy_planu'])w.prepare('DELETE FROM '+t+' WHERE konto=?').run(konto)\n","",SP],
+  ["terminy.mjs","dopisz={run(...w){zapisano(w.slice(0,3));return nowaWersja.run(...w)}}","dopisz=nowaWersja",SP],
+  // „||planNiepewny(konto)” w treningWstrzymany (klub.mjs) działa tylko w klubie bez Wiesława. Serwer zakłada straż od razu, więc żadna próba serwera nie odróżni jej braku.
+  ["ochrona/straz.mjs","planNiepewny(osoba))return","false)return",SP],
   // Czego dziennik nie może znać.
   ["diagnostyka.mjs","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??INNY","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??tresc",D],
   ["diagnostyka.mjs","  if(!pola||!pola.every(p=>WZORY[p](w[p])))return null\n","  if(!pola)return null\n",D],
@@ -76,7 +116,7 @@ const lista=[
   ["serwer.mjs","    diagnostyka?.zglos(e,{praca:'plik strony'})\n    if(res.headersSent)return res.destroy()\n","    if(res.headersSent)return res.destroy()\n",D],
   ["serwer.mjs","    if(res.headersSent)return res.destroy()\n    res.writeHead(500).end()\n","    res.writeHead(500).end()\n",D],
   // Gospodarz, nadzór, polecenie obsługi.
-  ["hosting/gospodarz.mjs","null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})","null,{wylaczone})",H],
+  ["hosting/gospodarz.mjs","null,{wylaczone,wieslaw,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})","null,{wylaczone})",H],
   ["hosting/gospodarz.mjs","dziennikBledow=join(dirname(kopie),'diagnostyka')","dziennikBledow=join(kopie,'diagnostyka')",H],
   ["hosting/gospodarz.mjs","    await trwa\n    bledy.zrzut()\n","    await trwa\n",H],
   ["hosting/gospodarz.mjs","dziennik:()=>g.stan().nr,bledy:bledy.stan,","dziennik:()=>g.stan().nr,",H],
@@ -91,7 +131,7 @@ const lista=[
   ["platforma.mjs","wymagaj(pokryte&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)","wymagaj(pokryte&&!z.lista.includes(k.id),409)",N],
   ["dziennik-aktywnosci.mjs","&&pola(stara)===pola({...w,zegarek:stara.zegarek}))return {id,nowy:false}","&&false)return {id,nowy:false}",N],
   // Niezapisany bieg na telefonie, kanał wydań i rejestr, który mówi Centrum, co uruchamiać.
-  ["alpha/mobile/klucz.mjs","||k.rola!=='zawodnik'","",S],
+  ["alpha/mobile/klucz.mjs","||!['zawodnik','trener'].includes(k.rola)","",S],
   ["alpha/mobile/klucz.mjs","plik?readFileSync(plik):doZamkniecia","readFileSync(plik)",S],
   ["alpha/mobile/szkic.mjs","if(wspolne(store)||!jakas(store))return null","if(!jakas(store))return null",S],
   ["alpha/mobile/szkic.mjs","doKiedy<=czas()||","",S],
@@ -112,13 +152,49 @@ const lista=[
   ["zywe/parowanie.mjs","kiedy:u.od","kiedy:teraz()",T],
   ["zywe/parowanie.mjs","usun(u=>u.nr===nr)===1","usun(()=>true)>0",T],
   ["koordynacja/wydanie.mjs","&&w.odbior.kto!==w.integrator","",R],
-  ["koordynacja/wydanie.mjs","w.wersja===dzialajace.version&&w.sekwencja===dzialajace.sequence","true",R]
+  ["koordynacja/wydanie.mjs","w.wersja===dzialajace.version&&w.sekwencja===dzialajace.sequence","true",R],
+  // Jeden raport naraz i pierwszeństwo zwykłych poleceń (XXIX-01), wiarygodność pliku FIT (F15, F16, F20).
+  ["kolejka-raportow.mjs","    if(zajete||!czekaja.length)return\n","    if(!czekaja.length)return\n",'kolejka-raportow.test.mjs'],
+  ["kolejka-raportow.mjs","    while(zwykle>0&&zegar()-od<ustepuje)await chwila()\n","",'kolejka-raportow.test.mjs'],
+  ["kolejka-raportow.mjs","while(zwykle>0&&zegar()-od<ustepuje)","while(zwykle>0)",'kolejka-raportow.test.mjs'],
+  ["kolejka-raportow.mjs","      if(czekaja.length>=miejsc)throw","      if(false)throw",'kolejka-raportow.test.mjs'],
+  // Poza listą: sprawdzenie sesji przed wejściem do kolejki. Bez niego odmowa jest taka sama, tylko później.
+  ["serwer.mjs","    finally{zwolnij();for(","    finally{for(",'kolejka-raportow.test.mjs'],
+  ["lapy.mjs","const slad=cofniecia.length||luki.length?null:","const slad=",'fit-wiarygodnosc.test.mjs'],
+  ["lapy.mjs","roznica>=JAKOSC.sladM&&roznica>=","roznica>=",'fit-wiarygodnosc.test.mjs'],
+  ["lapy.mjs","l[l.length>>1]>JAKOSC.kadencja?","l.at(-1)>JAKOSC.kadencja?",'fit-wiarygodnosc.test.mjs'],
+  ["przebieg.mjs","    for(const x of l)if(x.kad>JAKOSC.kadencja){delete x.kad;delete x.krok}\n","",'fit-wiarygodnosc.test.mjs'],
+  // INDEPENDENT ONE: Wiesław jest opcjonalny, a ochrona działa bez niego.
+  ["moduly.mjs","m.pomocnik&&wieslaw!==true?","m.pomocnik&&wieslaw===false&&false?","niezalezne-one.test.mjs"],
+  ["moduly.mjs","m.pomocnik&&wieslaw!==true?","m.pomocnik&&!wieslaw?","niezalezne-one.test.mjs"],
+  ["moduly.mjs","polityka=null,wieslaw=false}","polityka=null,wieslaw=true}","niezalezne-one.test.mjs"],
+  ["serwer.mjs","||!czeslaw&&String(typ).startsWith('czeslaw')","","niezalezne-one.test.mjs"],
+  ["serwer.mjs","  catch(e){diagnostyka?.zglos(e,{praca:'start Wiesława'})}\n","  catch(e){throw e}\n","niezalezne-one.test.mjs"],
+  ["serwer.mjs","    try{if(czeslaw)return czeslaw.sprzataj()}catch(e){diagnostyka?.zglos(e,{praca:'pamięć Wiesława'})}","    if(czeslaw)return czeslaw.sprzataj()","niezalezne-one.test.mjs"],
+  ["klub.mjs","    let sposobOsoby=()=>null\n","    let sposobOsoby=()=>null;wymagany('./czeslaw/silnik.mjs')\n","niezalezne-one.test.mjs"],
+  ["klub.mjs","trener:{...ochronaOsoby,","trener:{","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)","wymagaj(!k.zablokowane,403)","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","if(o&&o.dla===k.konto)","if(o)","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","&&Object.hasOwn(POZIOMY,o.poziom)","","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","Object.hasOwn(ZGLOSZENIA,q.poziom)","Object.hasOwn(POZIOMY,q.poziom)","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","      czuwanie().zapisz(k.konto,q.poziom)\n","","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","&&q.potwierdzam===true","","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","      wymagaj(w!=='nieaktualne',409)\n","","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","      wymagaj(w!=='zly-powod')\n","","niezalezne-one.test.mjs"],
+  ["ochrona/polecenia.mjs","czuwanie().wyjasnij(k.konto,{nr:q.nr,","czuwanie().wyjasnij(k.konto,{nr:czuwanie().stan(k.konto)?.nr,","niezalezne-one.test.mjs"],
+  ["ochrona/zgloszenia.mjs","  przerwij:'Mam inny","  dolegliwosc:'Mam inny","niezalezne-one.test.mjs"],
+  ["ochrona/retencja.mjs","t30:teraz-30*DOBA","t30:teraz-31*DOBA","niezalezne-one.test.mjs"],
+  ["ochrona/retencja.mjs","t60:teraz-60*DOBA","t60:teraz-59*DOBA","niezalezne-one.test.mjs"],
+  ["ochrona/retencja.mjs","\"stan='czeka' AND utworzono<=:t1\"","\"stan='brak' AND utworzono<=:t1\"","niezalezne-one.test.mjs"],
+  ["ochrona/retencja.mjs","return n+ochrona()","return n","niezalezne-one.test.mjs"],
+  ["ochrona/retencja.mjs","if(teraz>=ostatnio&&teraz-ostatnio<60000)","if(teraz-ostatnio<60000)","niezalezne-one.test.mjs"],
+  ["convergence/bez-internetu.html","tel:112","tel:","niezalezne-one.test.mjs"],
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // porównanie właściciela klucza w szkic.mjs (konto wchodzi też do nazwy i do sumy kontrolnej kopii, więc cudzy klucz niczego nie otwiera),
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=[D,H,N,S,M,R],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=['sprzet.test.mjs',SW,KP,SP,ZP,'ulica.test.mjs','heritage-most.test.mjs',D,H,N,S,M,R,'kolejka-raportow.test.mjs','fit-wiarygodnosc.test.mjs','niezalezne-one.test.mjs'],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy){const w=await przebieg([adresTestu(n)]);if(!w.czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n+' '+JSON.stringify(w.powod))}
 let przezyly=0

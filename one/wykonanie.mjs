@@ -1,3 +1,4 @@
+import {GRANICE_WYKONANIA} from './sport-science/ocena.mjs'
 import {czasPlanu} from './odcinki.mjs'
 import {POZABIEGOWE,WYKONUJE,zPlanu,zmierzonyRuch} from './rodzaje.mjs'
 import {wiarygodneWykonanie} from '../supabase/functions/_shared/domknij-plan.mjs'
@@ -24,7 +25,14 @@ export function moze(j,w){
   return j.typ===w.rodzaj&&w.grupa!=='bieg'||!!WYKONUJE[j.typ]?.includes(w.rodzaj)
 }
 const cel=j=>({metry:j.metry??null,sekundy:j.minuty?j.minuty*60:czasPlanu(j)})
-const procent=(jest,mialo)=>jest!=null&&mialo?Math.round(1000*jest/mialo)/10:null
+// Jedno miejsce po przecinku, a tuż przy progu tyle, żeby zaokrąglenie nie przeniosło treningu na drugą stronę: 5603 m z 8000 m to 70,04%, a nie 70%.
+// Dzięki temu „częściowo” i „inaczej niż w planie” wynikają z wartości dokładnej (XIX-02, reguła Cloud II w sport-science/ocena.mjs).
+const PROGI=[GRANICE_WYKONANIA.czesciowo,100,GRANICE_WYKONANIA.ponadPlan]
+export function procent(jest,mialo){
+  if(jest==null||!mialo)return null
+  for(let m=1;m<=4;m++){const z=Math.round(100*jest/mialo*10**m)/10**m;if(PROGI.every(g=>Math.sign(jest*100-g*mialo)===Math.sign(z-g)))return z}
+  return 100*jest/mialo
+}
 
 // plan: jednostki obu autorów. wpisy: dziennik z grupą i rodzajem. biegi: powiązania z pliku FIT i z wyboru biegu do planu trenera.
 // reczne: decyzje zawodnika {jednostka,wersja,stan,dostawca,wpis}. serie: dni z ukończoną mobilnością. dzis: dzień w Polsce.
@@ -82,10 +90,12 @@ export function wykonanie({plan,wpisy:zapisane,biegi=[],reczne=[],czesci=[],seri
   const czekaja=jednostki.filter(j=>!wynik.has(j.id)&&!niewykonane.has(j.id))
   const pary=czekaja.map(j=>[j,wolne(j,czekaja)]).filter(([,k])=>k.length===1)
   for(const [j,[w]] of pary)if(pozabiegowa(j)||!j.metry||wiarygodneWykonanie(j.metry/1000,(w.metry??0)/1000))lacz(j,w,'automat')
+  // Oznaczony jako pominięty, a zegarek dosłał później taki trening z tego samego dnia. Decyzji człowieka nie poprawiamy, tylko mówimy, że jest co sprawdzić.
+  const podobny=j=>niewykonane.has(j.id)&&wpisy.some(w=>w.dzien===j.data&&!wziete.has(para(w))&&moze(j,w)&&(pozabiegowa(j)||!j.metry||wiarygodneWykonanie(j.metry/1000,(w.metry??0)/1000)))
   const jednostka=j=>{
     const {w,sposob}=wynik.get(j.id)??{},c=cel(j),stan=w?'wykonany':niewykonane.has(j.id)?'niewykonany':
       j.typ==='Mobilność'&&serie.has(j.data)?'wykonany':j.data>=dzis?'zaplanowany':'brak danych'
-    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(zmierzonyRuch(w)?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
+    return {...j,cel:c,stan,...(podobny(j)?{podobny:true}:{}),...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,...(zmierzonyRuch(w)?{ruch:w.ruch}:{}),sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
       procent:{metry:procent(w.metry,c.metry),sekundy:c.metry?null:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
       // Wpisy, z których zawodnik może wskazać wykonanie. Obce dni dopiero przy jego własnym wyborze.
       ...(w||stan==='wykonany'?{}:{kandydaci:wpisy.filter(x=>!wziete.has(para(x))&&moze(j,x)&&odleglosc(j.data,x.dzien)<=DNI_WYBORU).map(para)})}

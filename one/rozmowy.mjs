@@ -88,7 +88,7 @@ export function rozmowy(db,{skrzynka,wyslij,poWiadomosci=()=>{},wyciszona=()=>fa
   }
   function wTransakcji(f){
     db.exec('BEGIN IMMEDIATE')
-    try{const w=f();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+    try{const w=f();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
   }
   function moderator(p,s){
     const u=p.moderator?.(s)

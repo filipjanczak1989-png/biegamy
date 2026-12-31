@@ -21,8 +21,19 @@ export function podzial(p){
   const lapy=p.okrazenia.filter(x=>x.do-x.od>=PROGI.najkrotsze)
   if(lapy.some(x=>x.zKroku&&x.przerwa)&&lapy.some(x=>x.zKroku&&!x.przerwa))return zloz(p,lapy.map(x=>({od:x.od,do:x.do,praca:!x.przerwa})),'kroki zegarka')
   if(lapy.length>=5&&lapy.some(x=>x.rodzaj==='ręczne')&&p.metry){
-    const v=lapy.map(x=>{const m=miary(p,x.od,x.do);return m.metry/m.czas}),g=dwieGrupy(v)
-    if(g&&g.szybko/g.wolno>=PROGI.roznica&&v.filter(x=>x>=g.prog).length>=2)return zloz(p,lapy.map((x,i)=>({od:x.od,do:x.do,praca:v[i]>=g.prog})),'okrążenia')
+    const v=lapy.map(x=>{const m=miary(p,x.od,x.do);return m.metry/m.czas})
+    // Przy przerwach w staniu drugą grupą było samo stanie, więc rozgrzewka i schłodzenie wchodziły do powtórzeń (Cloud II, 7b8c3dae: 7 zamiast 5).
+    // Najpierw dzielimy okrążenia przebiegnięte. Dopiero gdy same się nie dzielą, liczą się też postoje.
+    const dzieli=l=>{const g=l.length>1?dwieGrupy(l):null;return g&&g.szybko/g.wolno>=PROGI.roznica&&l.filter(x=>x>=g.prog).length>=2?g:null},g=dzieli(v.filter(x=>x>.8))??dzieli(v)
+    // Szybsze okrążenia jedno po drugim, bez ani jednej przerwy, to nie powtórzenia: tak wyglądał bieg z małą różnicą temp razem z przerwami.
+    const szybkie=g?v.flatMap((x,i)=>x>=g.prog?[i]:[]):[]
+    // Stoper zatrzymany na przerwę: okrążenia przerwy nie ma, jest luka w czasie między dwoma okrążeniami (ESC-05).
+    const luka=i=>lapy[i+1].od-lapy[i].do>=PROGI.przerwa
+    // Rozgrzewka albo schłodzenie w tempie zbliżonym do powtórzeń: skrajne okrążenie tuż obok innego szybkiego, o wyraźnie innej długości (ESC-04).
+    const dl=szybkie.map(i=>lapy[i].do-lapy[i].od).sort((a,b)=>a-b),sr=dl[dl.length>>1],inne=i=>{const t=lapy[i].do-lapy[i].od;return t<sr*.6||t>sr*1.6}
+    if(szybkie.length>2&&szybkie[1]-szybkie[0]===1&&!luka(szybkie[0])&&inne(szybkie[0]))szybkie.shift()
+    if(szybkie.length>2&&szybkie.at(-1)-szybkie.at(-2)===1&&!luka(szybkie.at(-2))&&inne(szybkie.at(-1)))szybkie.pop()
+    if(szybkie.some((x,i)=>i&&(x-szybkie[i-1]>1||luka(szybkie[i-1]))))return zloz(p,lapy.flatMap((x,i)=>[{od:x.od,do:x.do,praca:szybkie.includes(i)},...(i+1<lapy.length&&luka(i)?[{od:x.do,do:lapy[i+1].od,praca:false}]:[])]),'okrążenia')
   }
   return p.metry?zTempa(p):null
 }
@@ -44,8 +55,10 @@ function zTempa(p){
 function zloz(p,czesci,skad){
   const pierwsza=czesci.findIndex(x=>x.praca),ostatnia=czesci.findLastIndex(x=>x.praca),powtorzenia=[]
   if(pierwsza<0)return null
-  for(let i=pierwsza;i<=ostatnia;i++){
-    const x=czesci[i],m=miary(p,x.od,x.do)
+  // Przerwa z dwóch okrążeń, na przykład stanie i marsz, to jedna przerwa (ESC-06).
+  const zlaczone=czesci.slice(pierwsza,ostatnia+1).reduce((w,x)=>{const o=w.at(-1);if(o&&!o.praca&&!x.praca)o.do=x.do;else w.push({...x});return w},[])
+  for(const x of zlaczone){
+    const m=miary(p,x.od,x.do)
     if(x.praca)powtorzenia.push({nr:powtorzenia.length+1,...m,tetnoKonca:tetnoW(p,x.do),przerwa:null})
     else{const o=powtorzenia.at(-1);if(o)o.przerwa={...m,...regeneracja(p,x.od,x.do)}}
   }
@@ -64,7 +77,8 @@ export function analizaInterwalow(podzialu,{cel=null,poprzednie=null}={}){
   if(s.stan!=='policzone')return {...podzialu,powtorzenia,stan:'za mało powtórzeń',pytania:[]}
   // Nachylenie prostej przez kolejne tempa, w sekundach na kilometr na każde następne powtórzenie.
   const n=l.length,sx=(n+1)/2,st=srednia(l.map(x=>x.tempo)),nachylenie=l.reduce((a,x,i)=>a+(i+1-sx)*(x.tempo-st),0)/l.reduce((a,_,i)=>a+(i+1-sx)**2,0)
-  const metry=l.reduce((a,x)=>a+x.metry,0),lacznie=l.reduce((a,x)=>a+x.czas,0)/metry*1000
+  // Ta sama podstawa co w każdym powtórzeniu: czas w ruchu.
+  const metry=l.reduce((a,x)=>a+x.metry,0),lacznie=l.reduce((a,x)=>a+x.ruch,0)/metry*1000
   const w={...podzialu,powtorzenia,stan:'policzone',tempo:lacznie,rozrzut:s.rozrzut,najlepsze:s.najszybsze.raz,najslabsze:s.najwolniejsze.raz,nachylenie,cel}
   return {...w,pytania:pytania(w,l,poprzednie)}
 }

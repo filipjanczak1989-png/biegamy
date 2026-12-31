@@ -79,7 +79,7 @@ export const dawne=({db,importy,aktywnosci,terminy,starty:lista,p,poZapisie=()=>
           else sql.planZostaje.run(stan,JSON.stringify(dawna??null),powod,org,konto,trening)
         })
         db.exec('COMMIT')
-      }catch(e){db.exec('ROLLBACK');throw e}
+      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
     })
   }
   // Zapis i cel na przyszłe zawody wchodzą do listy startów One. Trener widzi je na tej samej zgodzie, co każdy inny start. Zapis dodany po celu

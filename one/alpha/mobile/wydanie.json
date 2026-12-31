@@ -2,8 +2,8 @@
   "schema": 1,
   "channel": "personal-alpha",
   "approved": true,
-  "version": "1.4.0",
-  "sequence": 17,
+  "version": "1.4.7",
+  "sequence": 24,
   "api": 1,
   "minClient": 1,
   "maxClient": 1,
@@ -13,10 +13,9 @@
     "migration": "none"
   },
   "changes": [
-    "„Wróć”, Wstecz i gest telefonu prowadzą w to samo miejsce: ten sam bieg, filtr, dzień i przewinięcie.",
-    "Wiesław mówi zdaniami, bez „Fakty:” i skrótów. Rozmawia o zmianie planu, zanim ją zatwierdzisz.",
-    "Tempo całkowite i tempo w ruchu mają swoje nazwy i nigdy się nie mieszają. Zero w czasie ruchu to brak pomiaru.",
-    "Dyktowanie mówi dokładnie, czego brakuje, i działa też na połączonym telefonie, jeśli ma polski pakiet.",
-    "Błąd serwera nie zabiera otwartego formularza."
+    "Gdy napiszesz Wiesławowi o nagłym zagrożeniu, numer 112 jest w pierwszej odpowiedzi, a trening stoi także po awarii i na innym telefonie.",
+    "Po odtworzeniu danych z kopii nie wracają cofnięte zgody, stare plany ani zamknięte alarmy.",
+    "Ten sam bieg z dwóch urządzeń: widzisz oba pomiary i wybierasz, który zostaje.",
+    "Zdobyta odznaka zostaje także po poprawieniu treningu."
   ]
 }

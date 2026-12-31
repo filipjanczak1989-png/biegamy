@@ -87,6 +87,11 @@ export const MAPA={
     czeslaw_preferencje:{kolumny:'org,konto,rodzaj,wartosc,zrodlo,zapisano,potwierdzono',usun:'konto=:k',kopia:zwykla('Co Wiesław o Tobie pamięta','konto=:k')},
     // Żarty, które osoba już słyszała (osobowość Wiesława): same identyfikatory zdań, żeby się nie powtarzać.
     czeslaw_zarty:{kolumny:'org,konto,zart,czas',usun:'konto=:k',kopia:zwykla('Żarty Wiesława, które już padły','konto=:k')},
+    // Ostrożność po objawie: sam poziom i godzina, bez słów. Trzyma ją serwer najwyżej trzydzieści dni albo do potwierdzenia przez osobę.
+    // Każda sprawa osobno, a do tego połówki nagłego stanu („krwawię”, „ciąża”). Tabela niżej to skrót dla wydania 1.4.4.
+    czeslaw_wyczyszczono:{kolumny:'konto,kiedy',usun:'konto=:k',kopia:zwykla('Kiedy ostatnio wyczyszczono rozmowę z Wiesławem','konto=:k')},
+    czeslaw_alarmy:{kolumny:'konto,rodzaj,od',usun:'konto=:k',kopia:zwykla('Ostrożność Wiesława po Twoim objawie','konto=:k')},
+    czeslaw_ostroznosc:{kolumny:'konto,poziom,waga,od',usun:'konto=:k',kopia:zwykla('Najcięższa z tych spraw','konto=:k',{pomin:['waga']})},
     // Decyzje o podpowiedziach Wiesława (etap 10): tylko klucz sytuacji i decyzja, bez treści i bez nazw innych osób.
     czeslaw_podpowiedzi:{kolumny:'org,konto,rola,klucz,rodzaj,stan,pokazano,rozstrzygnieto,odlozono_do',usun:'konto=:k',kopia:zwykla('Twoje decyzje o podpowiedziach Wiesława','konto=:k',{pomin:['klucz','odlozono_do']})},
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
@@ -119,9 +124,14 @@ export const MAPA={
     // Token nie trafia do kopii danych. Przed usunięciem konta przechodzi do odwołań (odlozOdwolanie), już bez wskazania osoby.
     intervals_polaczenia:{kolumny:'konto,org,atleta,zeton,stan,ujawnienie,od,ostatnio,nastepna,historia,odmowa,blad,zakres,plan,plan_od,plan_ostatnio,plan_nastepna,plan_odcisk,plan_przejecie,plan_blad',usun:'konto=:k',
       kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie,...(r.plan?{plan_na_zegarek_od:r.plan_od,plan_ostatnio_wyslany:r.plan_ostatnio,informacja_o_planie:r.plan}:{})})}},
-    intervals_plan:{kolumny:'konto,numer,dzien,podpis,kiedy',usun:'konto=:k',kopia:zwykla('Biegi z planu wysłane do intervals.icu','konto=:k',{pomin:['podpis']})},
+    intervals_plan:{kolumny:'konto,numer,dzien,podpis,kiedy,zdarzenie',usun:'konto=:k',kopia:zwykla('Biegi z planu wysłane do intervals.icu','konto=:k',{pomin:['podpis','zdarzenie']})},
     intervals_aktywnosci:{kolumny:'org,konto,id,stan,podpis,dzien,dane,kolizje,brak',usun:'konto=:k',kopia:zwykla('Aktywności z zegarka','konto=:k',{pomin:['podpis'],json:['dane','kolizje']})},
     intervals_zgody:{kolumny:'stan,konto,org,ujawnienie,wygasa',usun:'konto=:k',technika:'Jednorazowy znak łączenia zegarka, ważny dziesięć minut'},
+    // Klucz telefonu nie trafia do kopii danych, bo jest hasłem urządzenia.
+    telefony_biegu:{kolumny:'id,konto,org,klucz,nazwa,ujawnienie,od,ostatnio',usun:'konto=:k',
+      kopia:{etykieta:'Telefony wysyłające biegi',gdzie:'konto=:k',wiersz:r=>({nazwa:r.nazwa,polaczono:r.od,ostatnio:r.ostatnio,informacja_o_danych:r.ujawnienie})}},
+    telefony_kody:{kolumny:'konto,org,kod,ujawnienie,wygasa',usun:'konto=:k',technika:'Skrót jednorazowego kodu łączenia telefonu, ważny dziesięć minut'},
+    biegi_z_telefonu:{kolumny:'org,konto,sesja,stan,odcisk,dane,kolizje,czas',usun:'konto=:k',kopia:zwykla('Biegi wysłane z telefonu','konto=:k',{pomin:['odcisk'],json:['dane','kolizje']})},
     // Rekord, w którym występuje druga osoba, znika razem z jej kontem.
     dawne:{kolumny:'org,konto,rodzaj,id,dzien,inny,stan,odcisk,dane',usun:'konto=:k OR inny=:k',
       kopia:{etykieta:'Historia z BiegaMy.run',gdzie:"konto=:k OR inny=:k AND rodzaj='komentarz'",wiersz:(r,m)=>{
@@ -203,6 +213,8 @@ export const MAPA={
     heritage_decyzje:{kolumny:"nr,org,konto,id,stan,czas,autor,powod",usun:"konto=:k",zostaje:{autor:"Decyzja o cudzej odznace"},kopia:zwykla("Historia decyzji o odznakach","konto=:k",{pomin:["autor"]})},
     heritage_oceny:{kolumny:"org,konto,nr,czas,reguly,wynik",usun:"konto=:k",kopia:zwykla("Oceny odznak","konto=:k",{json:["wynik"]})},
     heritage_medale:{kolumny:"org,konto,id,nr,czas",usun:"konto=:k",kopia:zwykla("Przyznane odznaki","konto=:k")},
+    heritage_przeliczenia:{kolumny:"nazwa,stan,od,zmiana",powstaje:true,osobowe:false,powod:'Stan przeliczenia odznak, wspólny dla wszystkich'},
+    heritage_odzyskane:{kolumny:"org,konto,id,nr,czas,zapisano,wlasna",powstaje:true,usun:"konto=:k",kopia:zwykla("Odzyskane odznaki","konto=:k",{pomin:["wlasna"]})},
     heritage_import:{kolumny:'nr,org,konto,para,n,podpis,pomiar',usun:'konto=:k',kopia:zwykla('Aktywności widoczne dla Heritage','konto=:k',{pomin:['podpis'],json:['pomiar']})},
     heritage_stan:{kolumny:'org,konto,v,h',usun:'konto=:k',technika:'Numer wersji i skrót aktywności, bez treści'},
     heritage_sygnaly:{kolumny:'org,konto,lista',usun:'konto=:k',kopia:zwykla('Sygnały sportowe','konto=:k',{json:['lista']})},

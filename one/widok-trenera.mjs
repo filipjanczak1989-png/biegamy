@@ -14,6 +14,7 @@ export const SYGNALY={...SYGNALY_FORMY,
   'czeka na odpowiedź':x=>'Czeka na odpowiedź · '+x.ile+' · najstarszy trening '+dzienPl(x.od),
   'brak planu na 7 dni':x=>'Brak planu na 7 dni'+(x.do?' · ostatni trening w planie '+dzienPl(x.do):''),
   'wykonanie inne niż plan':x=>'Wczoraj inaczej niż w planie · '+x.typ+' · '+x.procent+'% zaplanowanej długości',
+  'późny zapis inny niż plan':x=>'Zapisane później, inaczej niż w planie · '+x.typ+' z '+dzienPl(x.od)+' · '+x.procent+'% zaplanowanej długości · zapis '+dzienPl(x.zapisany)+(x.ile>1?' · razem '+x.ile:''),
   'niewykonane treningi':x=>'Niewykonane w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak danych o wykonaniu':x=>'Bez danych o wykonaniu w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak wpisów w dzienniku':x=>x.od?'Ostatni wpis w dzienniku · '+dzienPl(x.od):'W dzienniku nie ma jeszcze wpisów',
@@ -28,16 +29,29 @@ const pierwsze=(b,l,tresc,{el},limit=8)=>{
   for(const x of l.slice(limit))el(d,'p',tresc(x))
 }
 const zadanie=x=>opis({typ:x.typ,...x.cel})+(x.wlasny?' · własny trening':'')
+// Puste miejsce w przeglądzie znaczy jedno z trzech: nikt nie ma planu, planu części osób nie widać albo nie widać niczyjego.
+const bezWgladu=b=>b.osob-(b.pelnyWglad??b.osob)||0
+export function puste(b){
+  const n=bezWgladu(b),dopisek=n?' Bez pełnej zgody '+(n===1?'jest':'są')+' '+ile(n,'osoba','osoby','osób')+', więc '+(n===1?'jej':'ich')+' to nie obejmuje.':''
+  const zdania={uwaga:'Nikt nie czeka na odpowiedź ani na plan.',dzis:'Na dziś nie ma żadnego treningu.',wczoraj:'Na wczoraj nie było treningów w planie.',starty:'Nikt nie zapisał startu w tym czasie.'}
+  return Object.fromEntries(Object.entries(zdania).map(([co,tekst])=>[co,b.osob===0?'Nie masz jeszcze podopiecznych ze zgodą.':n&&n===b.osob?'Nie wiadomo. Nikt nie udostępnia Ci teraz planu razem z treningami. Bez pełnej zgody · '+n+'.':tekst+dopisek]))
+}
+// Zakres jest stałym zdaniem. Nie może zależeć od tego, czy ktoś zgłosił coś o zdrowiu.
+export const zakresPrzegladu=b=>'Przegląd obejmuje plan i wykonanie z wczoraj i z dziś, sprawy z ostatnich 14 dni oraz starty w najbliższych 14 dniach. Pełny wgląd · '+b.pelnyWglad+' z '+ile(b.osob,'osoby','osób','osób')+'. O zdrowiu i samopoczuciu przegląd nigdy nic nie mówi. Pełny obraz każdej osoby jest w Zespole.'
 // Dzień w jednym zdaniu: ile osób trenuje, ile z wczoraj zrobiono, kto startuje. „Bez danych” to nie to samo, co „nie zrobiono”.
 export const skrotBriefu=b=>{
-  const w=stan=>b.planWczoraj.filter(x=>x.stan===stan).length,dnia=new Set(b.planDzis.map(x=>x.id)).size
-  return [b.planDzis.length?'Dziś trenuje '+ile(dnia,'osoba','osoby','osób'):'Dziś nikt nie ma treningu w planie',
-    b.planWczoraj.length?'wczoraj wykonane '+w('wykonany')+' z '+b.planWczoraj.length+(w('brak danych')?', bez danych '+w('brak danych'):''):'wczoraj bez treningów w planie',
-    b.uwaga.length?'wymaga uwagi '+ile(b.uwaga.length,'osoba','osoby','osób'):'',b.starty.length?'starty w 14 dni '+b.starty.length:''].filter(Boolean).join(' · ')+'.'
+  const n=bezWgladu(b)
+  if(n&&n===b.osob)return 'Nie wiadomo, kto dziś trenuje: nikt nie udostępnia Ci teraz planu razem z treningami.'
+  const w=stan=>b.planWczoraj.filter(x=>x.stan===stan).length,dnia=new Set(b.planDzis.map(x=>x.id)).size,czesc=b.planWczoraj.filter(x=>x.czesciowo).length
+  return [b.planDzis.length?'Dziś trenuje '+ile(dnia,'osoba','osoby','osób'):n?'Dziś nie widać w planie żadnego treningu':'Dziś nikt nie ma treningu w planie',
+    b.planWczoraj.length?'wczoraj wykonane '+w('wykonany')+' z '+b.planWczoraj.length+(czesc?', w tym częściowo '+czesc:'')+(w('brak danych')?', bez danych '+w('brak danych'):''):n?'':'wczoraj bez treningów w planie',
+    b.uwaga.length?'wymaga uwagi '+ile(b.uwaga.length,'osoba','osoby','osób'):'',b.starty.length?'starty w 14 dni '+b.starty.length:'',n?'bez pełnej zgody '+ile(n,'osoba','osoby','osób'):''].filter(Boolean).join(' · ')+'.'
 }
 export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=false}={}){
-  const b=await api('porannyBrief',{}),{nowe}=wiadomosci?await api('rozmowy',{}):{nowe:0}
-  el(root,'p',dzienPl(b.dzis)+'. Z planu i dziennika osób, które dały Ci dostęp. Bez odczuć, tętna i innych danych o zdrowiu: te sprawdzisz przy konkretnej osobie.')
+  // Przejście do Zespołu stoi na górze zawsze, także wtedy, gdy przegląd się nie wczyta. Z niczego, co wie serwer, nie wynika, czy warto tam zajrzeć.
+  przycisk(el(root,'div','','wiersz'),'Zespół',()=>otworz('Zespół',null))
+  const b=await api('porannyBrief',{}),{nowe}=wiadomosci?await api('rozmowy',{}):{nowe:0},brak=puste(b)
+  el(root,'p',dzienPl(b.dzis)+'. '+zakresPrzegladu(b))
   el(root,'p',skrotBriefu(b),'uwaga')
   const czesc=(nazwa,l,pusto,tresc)=>{
     const s=el(root,'section','','zapis')
@@ -47,7 +61,7 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
     else if(tresc)pierwsze(s,l,tresc,{el})
     return s
   }
-  const u=czesc('Wymagają uwagi',b.uwaga,'Nikt nie czeka na odpowiedź ani na plan.')
+  const u=czesc('Wymagają uwagi',b.uwaga,brak.uwaga)
   for(const a of b.uwaga.slice(0,12)){
     const w=el(u,'div','','linia')
     el(w,'b',a.nazwa)
@@ -57,30 +71,32 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
   }
   if(b.uwaga.length>12)el(u,'p','Pozostałe osoby zobaczysz w Zespole · '+(b.uwaga.length-12))
   if(nowe)przycisk(el(u,'div','','wiersz'),'Nowe wiadomości · '+nowe,()=>otworz('Rozmowy',null),'glowny')
-  czesc('Dziś w planie',b.planDzis,'Na dziś nie ma żadnego treningu.',x=>x.nazwa+' · '+zadanie(x)+(x.stan==='wykonany'?' · już wykonany':''))
-  const w=czesc('Wczoraj',b.planWczoraj,'Na wczoraj nie było treningów w planie.')
+  czesc('Dziś w planie',b.planDzis,brak.dzis,x=>x.nazwa+' · '+zadanie(x)+(x.stan==='wykonany'?x.czesciowo?' · zrobiony częściowo':' · już wykonany':'')+(x.przerwa?' · w dniu niedostępności':''))
+  const w=czesc('Wczoraj',b.planWczoraj,brak.wczoraj)
   for(const [stan,nazwa] of [['wykonany','Wykonane'],['niewykonany','Niewykonane'],['brak danych','Bez danych o wykonaniu']]){
     const l=b.planWczoraj.filter(x=>x.stan===stan)
     if(!l.length)continue
     el(w,'h3',nazwa+' · '+l.length)
-    pierwsze(w,l,x=>x.nazwa+' · '+zadanie(x)+(x.wykonano?' · zrobione '+[x.wykonano.metry?km(x.wykonano.metry):'',czas(x.wykonano.sekundy)].filter(Boolean).join(' · '):''),{el})
+    pierwsze(w,l,x=>x.nazwa+' · '+zadanie(x)+(x.wykonano?(x.czesciowo?' · częściowo ':' · zrobione ')+[x.wykonano.metry?km(x.wykonano.metry):'',czas(x.wykonano.sekundy)].filter(Boolean).join(' · '):''),{el})
   }
   if(b.pozaPlanem.length)el(w,'p','Poza planem trenowali · '+b.pozaPlanem.map(x=>x.nazwa).join(', '))
-  czesc('Starty w najbliższych 14 dniach',b.starty,'Nikt nie zapisał startu w tym czasie.',x=>dzienPl(x.dzien)+' · '+x.nazwa+' · '+x.start+' · '+km(x.metry))
+  czesc('Starty w najbliższych 14 dniach',b.starty,brak.starty,x=>dzienPl(x.dzien)+' · '+x.nazwa+' · '+x.start+' · '+km(x.metry))
   if(b.bezPlanu.length||b.bezTreningow.length||b.bezZgody){
     const s=czesc('Bez pełnego dostępu',[],'O tych osobach przegląd mówi mniej albo nic. To nie znaczy, że nie trenują.')
     if(b.bezPlanu.length)el(s,'p','Brak zgody na plan · '+b.bezPlanu.map(x=>x.nazwa).join(', '))
     if(b.bezTreningow.length)el(s,'p','Brak zgody na treningi · '+b.bezTreningow.map(x=>x.nazwa).join(', '))
     if(b.bezZgody)el(s,'p','Przypisani do Ciebie, ale bez żadnej zgody · '+b.bezZgody)
   }
-  przycisk(el(root,'div','','wiersz'),'Zespół',()=>otworz('Zespół',null))
 }
 
+// Kolejność przeglądu wygasła albo serwer wstał od nowa. Bez tego zdania trener myślałby, że ogląda dalszy ciąg listy.
+export const OD_NOWA='Lista ułożyła się od nowa. Przejrzyj ją od pierwszej strony, żeby nikogo nie pominąć.'
 export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otworz,pozycja={}){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
-  let {grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
-  let powrot=pozycja.zespol?.osoba
+  // uklad: kolejność osób z pierwszej strony (uklad.mjs). Nowy wybór układa listę od nowa.
+  let {grupa='',strona=0,uklad=null,od=null,szukaj='',sortuj='uwaga',filtr=''}=pozycja.zespol??{},widoki=null
+  let powrot=pozycja.zespol?.osoba,odNowa=false
   spis.classList.add('u-osoby')
   const kz=el(root,'details','','reczny')
   root.insertBefore(kz,belka)
@@ -93,20 +109,22 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
     },stan)
   }
   const przywroc=pozycja.zespol?.kalendarz
-  const FILTRY=[['','Wszyscy'],['uwaga','Wymagają uwagi'],['ulubieni','Ulubieni'],['bez planu','Bez planu w tym tygodniu'],['bez odpowiedzi','Czekają na odpowiedź'],['start','Start w pobliżu'],['nie trenuje','Bez treningu od dawna'],['dziś trenuje','Trenują dziś'],['wczoraj bez wykonania','Wczoraj bez wykonania'],['inne wykonanie','Wykonali co innego niż plan'],['plan się kończy','Plan się kończy'],['brak zgody','Bez części zgód']]
+  const FILTRY=[['','Wszyscy'],['uwaga','Wymagają uwagi'],['ulubieni','Ulubieni'],['bez planu','Bez planu w wybranym tygodniu'],['bez planu 7 dni','Bez planu na najbliższe 7 dni'],['bez odpowiedzi','Czekają na odpowiedź'],['start','Start w pobliżu'],['nie trenuje','Bez treningu od dawna'],['dziś trenuje','Trenują dziś'],['wczoraj bez wykonania','Wczoraj bez wykonania'],['inne wykonanie','Wykonali co innego niż plan'],['plan się kończy','Plan się kończy'],['brak zgody','Bez części zgód']]
   const PORZADEK=[['uwaga','Kto czeka'],['nazwa','Nazwa'],['start','Najbliższy start'],['kontakt','Najdawniejszy kontakt'],['realizacja','Najniższa realizacja'],['trening','Najdawniejszy trening']]
   async function pokaz(){
-    const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{}),...(szukaj?{szukaj}:{}),...(sortuj==='uwaga'?{}:{sortuj}),...(filtr?{filtr:[filtr]}:{})})
+    const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{}),...(szukaj?{szukaj}:{}),...(sortuj==='uwaga'?{}:{sortuj}),...(filtr?{filtr:[filtr]}:{}),...(uklad?{uklad}:{})})
     if(!spis.isConnected)return
     strona=p.strona
-    pozycja.zespol={grupa,strona,od,szukaj,sortuj,filtr}
+    uklad=p.uklad??null
+    odNowa=p.odNowa===true||odNowa&&!strona
+    pozycja.zespol={grupa,strona,uklad,od,szukaj,sortuj,filtr}
     for(const x of [belka,skrot,spis])x.replaceChildren()
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
     const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
-    const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
+    const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;uklad=null;return pokaz()})
     s.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pokazGrupe.click()}}
     if(szukaj||filtr||grupa||sortuj!=='uwaga')przycisk(belka,'Wyczyść filtry',()=>{
-      grupa=filtr=szukaj='';sortuj='uwaga';strona=0;return pokaz()
+      grupa=filtr=szukaj='';sortuj='uwaga';strona=0;uklad=null;return pokaz()
     })
     if(document.documentElement.hasAttribute('data-beta')){
       widoki??=(await api('teczka',{rodzaj:'widok'})).wpisy
@@ -114,7 +132,7 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
       el(d,'summary','Zapisane widoki'+(widoki.length?' · '+widoki.length:''))
       for(const w of widoki){
         const l=el(d,'div','','linia')
-        przycisk(l,'Otwórz widok · '+w.nazwa,()=>{grupa=w.grupa;filtr=w.filtr;sortuj=w.sortuj;szukaj='';strona=0;return pokaz()})
+        przycisk(l,'Otwórz widok · '+w.nazwa,()=>{grupa=w.grupa;filtr=w.filtr;sortuj=w.sortuj;szukaj='';strona=0;uklad=null;return pokaz()})
         przycisk(l,'Usuń',async()=>{await api('zapiszTeczke',{rodzaj:'widok',id:w.id,wersja:w.wersja,dane:null});widoki=null;await pokaz();return 'Usunięto widok.'}).setAttribute('aria-label','Usuń widok · '+w.nazwa)
       }
       const nazwa=Object.assign(el(el(d,'label','Nazwa widoku'),'input'),{maxLength:40})
@@ -126,12 +144,13 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
         return 'Zapisano widok.'
       })
     }
-    przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(p.od,-7);return pokaz()})
-    przycisk(belka,'Następny tydzień',()=>{od=dodaj(p.od,7);return pokaz()})
+    przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(p.od,-7);strona=0;uklad=null;return pokaz()})
+    przycisk(belka,'Następny tydzień',()=>{od=dodaj(p.od,7);strona=0;uklad=null;return pokaz()})
     el(belka,'b',dzienPl(p.od)+' – '+dzienPl(p.do))
     el(skrot,'b','Osoby · '+p.liczba)
     for(const [n,l] of Object.entries(p.razem))el(skrot,'p',n[0].toUpperCase()+n.slice(1)+' · '+ile(l,'osoba','osoby','osób'))
     if(p.bezZgody)el(skrot,'p','Przypisani do Ciebie, ale bez żadnej zgody · '+p.bezZgody+'. Nie pokazujemy ich nazwisk ani danych.')
+    if(p.nieSprawdzono)el(skrot,'p','Bez pełnej zgody · '+p.nieSprawdzono+'. Ich planu nie widać, więc nie ma ich na tej liście.')
     if(p.liczba&&!Object.keys(p.razem).length)el(skrot,'p','Nikt nie czeka, plany i dzienniki są uzupełnione.')
     for(const a of p.osoby){
       const b=el(spis,'section','','zapis')
@@ -150,7 +169,8 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
       for(const s of a.sygnaly){const w=el(b,'p',SYGNALY[s.rodzaj](s));w.dataset.sygnal=s.rodzaj}
       if(a.tydzien){
         const t=a.tydzien.plan
-        el(b,'p',t.jednostek?'Jednostki tygodnia · wykonane '+t.wykonane+' z '+t.jednostek+(t.brakDanych?' · bez danych '+t.brakDanych:'')+(t.niewykonane?' · niewykonane '+t.niewykonane:'')+(t.przedNami?' · przed nami '+t.przedNami:''):'W tym tygodniu nie ma planu.')
+        el(b,'p',t.jednostek?'Jednostki tygodnia · wykonane '+t.wykonane+' z '+t.jednostek+(t.czesciowe?', w tym częściowo '+t.czesciowe:'')+(t.brakDanych?' · bez danych '+t.brakDanych:'')+(t.niewykonane?' · niewykonane '+t.niewykonane:'')+(t.przedNami?' · przed nami '+t.przedNami:''):a.tydzien.planTrenera?'W tym tygodniu w planie jest tylko odpoczynek.':'W tym tygodniu nie ma planu.')
+        if(t.jednostek&&!a.tydzien.planTrenera)el(b,'p','To własne treningi zawodnika. Planu od trenera w tym tygodniu nie ma.')
         porownanie(b,a.tydzien.grupy,{el})
       }
       const o=[a.start?'Start '+dzienPl(a.start.dzien)+' · '+a.start.nazwa:'',a.kontakt?'Ostatni kontakt '+dzienPl(a.kontakt):'Bez zapisanego kontaktu'].filter(Boolean)
@@ -192,12 +212,13 @@ export async function widokZespolu({root,el,przycisk,lista,api,poWczytaniu},otwo
         b.parentElement.scope='row'
         b.type='button'
         b.onclick=()=>{karta.tabIndex=-1;karta.focus()}
-        el(w,'td',!plan?'—':plan.jednostek?plan.wykonane+' / '+plan.jednostek:'Bez planu')
+        el(w,'td',!plan?'—':plan.jednostek?plan.wykonane+' / '+plan.jednostek+(plan.czesciowe?' (częściowo '+plan.czesciowe+')':''):'Bez planu')
         el(w,'td',String(plan?.brakDanych??'—'))
         el(w,'td',a.sygnaly.map(s=>SYGNALY[s.rodzaj](s)).join(' · ')||'—')
       }
     }
-    if(!p.osoby.length)el(spis,'p',grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
+    if(odNowa)skrot.prepend(Object.assign(el(skrot,'p',OD_NOWA+(sortuj==='uwaga'?' Najpierw są osoby, które czekają.':'')),{role:'status'}))
+    if(!p.osoby.length)el(spis,'p',p.liczba?'Osoby z tej strony nie pasują już do tego wyboru. Pozostałe są na innych stronach.':grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){
       const r=el(belka,'div','','wiersz')
       r.setAttribute('role','group');r.setAttribute('aria-label','Strony zespołu')
@@ -458,8 +479,13 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api,poWczytaniu})
       const id=x?.id??klucz(),r=el(d,'div','','wiersz'),pole=poleW(r,el),nazwa=pole('Nazwa bloku','text',{maxLength:60,value:x?.nazwa??''}),rodzaj=lista(r,'Rodzaj bloku',b.rodzaje.map(t=>[t,t]),x?.rodzaj??b.rodzaje[0])
       const start=b.bloki.length?dodaj(b.bloki.at(-1).do,1):poniedzialekPo(dzis())
       const od=pole('Początek bloku','date',{value:x?.od??start}),koniec=pole('Koniec bloku','date',{value:x?.do??dodaj(start,27)}),cel=pole('Kilometry biegu na tydzień (opcjonalnie)','number',{required:false,min:.1,max:500,step:'any',value:x?.metryTygodnia?x.metryTygodnia/1000:''})
-      przycisk(d,x?'Zapisz blok':'Dodaj blok',()=>[nazwa,od,koniec,cel].every(p=>p.reportValidity())&&nazwa.value.trim()&&od.value<=koniec.value?
-        zmien('zapiszBlok',{id,wersja:x?.wersja??0,nazwa:nazwa.value.trim(),rodzaj:rodzaj.value,od:od.value,do:koniec.value,metryTygodnia:cel.value?Math.round(cel.valueAsNumber*1000):null},x?'Zmieniono blok.':'Dodano blok.'):'Podaj nazwę i poprawny okres.','glowny')
+      if(rozneCele(x))el(d,'p','Cele tygodni · '+celeSlowem(x)+'. Nowa nazwa, rodzaj i przesunięcie całego bloku ich nie zmieniają. Inna liczba kilometrów albo inna długość bloku zastąpi je jednym celem.')
+      przycisk(d,x?'Zapisz blok':'Dodaj blok',()=>{
+        if(![nazwa,od,koniec,cel].every(p=>p.reportValidity())||!nazwa.value.trim()||od.value>koniec.value)return 'Podaj nazwę i poprawny okres.'
+        const q={od:od.value,do:koniec.value,metryTygodnia:cel.value?Math.round(cel.valueAsNumber*1000):null}
+        if(zmianaCelow(x,q)&&!confirm('Zastąpić cele tygodni ('+celeSlowem(x)+') jednym celem'+(q.metryTygodnia?' '+km(q.metryTygodnia)+' na tydzień':'')+'?'))return 'Nie zapisano. Cele tygodni zostają.'
+        return zmien('zapiszBlok',{id,wersja:x?.wersja??0,nazwa:nazwa.value.trim(),rodzaj:rodzaj.value,...q},x?'Zmieniono blok.':'Dodano blok.')
+      },'glowny')
     }
     const nb=el(miejsce,'details','','reczny')
     el(nb,'summary','Nowy blok')
@@ -527,12 +553,16 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api,poWczytaniu})
   await pokaz()
   poWczytaniu?.(pokaz)
 }
+// Blok z sezonu ma osobny cel na każdy tydzień. Średnia z nich nie jest celem żadnego.
+const rozneCele=b=>!!b?.celeTygodni&&new Set(b.celeTygodni).size>1
+const celeSlowem=b=>b.celeTygodni.map(m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})).join(' / ')+' km'
+export const zmianaCelow=(b,q)=>rozneCele(b)&&(q.metryTygodnia!==b.metryTygodnia||Date.parse(q.do)-Date.parse(q.od)!==Date.parse(b.do)-Date.parse(b.od))
 export function blokiLista(root,bloki,{el},wiecej=()=>{}){
   for(const x of bloki){
     const r=el(root,'section','','zapis')
     r.dataset.blok=x.nazwa
     el(r,'b',x.nazwa+' · '+x.rodzaj).style.overflowWrap='anywhere'
-    el(r,'p',dzienPl(x.od)+' – '+dzienPl(x.do)+' · tygodni '+x.tygodni.toLocaleString('pl-PL')+(x.metryTygodnia?' · cel '+km(x.metryTygodnia)+' biegu na tydzień':''))
+    el(r,'p',dzienPl(x.od)+' – '+dzienPl(x.do)+' · tygodni '+x.tygodni.toLocaleString('pl-PL')+(rozneCele(x)?' · cele tygodni '+celeSlowem(x)+' biegu':x.metryTygodnia?' · cel '+km(x.metryTygodnia)+' biegu na tydzień':''))
     porownanie(r,x.grupy,{el})
     if(x.celMetry)el(r,'p','Cel bloku · '+km(x.celMetry)+' / w planie · '+km(x.grupy.bieg.plan.metry)+' / wykonano · '+km(x.grupy.bieg.metry))
     planRaportu(r,x.plan,{el})

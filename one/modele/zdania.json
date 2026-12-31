@@ -1,0 +1,562 @@
+{
+ "opis": "Zdania napisane przed warstwą domysłu, żeby jej nie faworyzować. ok: dopuszczalne decyzje rozumienia, nazwa znaczenia z czeslaw/domysl.mjs albo rodzaj decyzji. Ułożył i oznaczył Klaudiusz I, więc nie są niezależne. Zdania Filipa, Kasi i Wicedyrektora idą do osobnych plików z tym samym kształtem.",
+ "zdania": [
+  {
+   "tury": [
+    "hej, jakie zadanie na dzisiaj"
+   ],
+   "ok": [
+    "dzis"
+   ]
+  },
+  {
+   "tury": [
+    "pada, biegać mimo to?"
+   ],
+   "ok": [
+    "dzis",
+    "odpoczynek",
+    "pora",
+    "dopytaj"
+   ]
+  },
+  {
+   "tury": [
+    "co proponujesz na weekend"
+   ],
+   "ok": [
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "ile to już kilometrów od poniedziałku"
+   ],
+   "ok": [
+    "kilometry"
+   ]
+  },
+  {
+   "tury": [
+    "podoba ci się mój tydzień?"
+   ],
+   "ok": [
+    "tydzien",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "czy ten plan ma sens"
+   ],
+   "ok": [
+    "tydzien",
+    "dopytaj",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "jak szybko biegam spokojne"
+   ],
+   "ok": [
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "za tydzień mam zawody, co robić"
+   ],
+   "ok": [
+    "tydzien-startowy",
+    "gotowosc"
+   ]
+  },
+  {
+   "tury": [
+    "boję się tego startu"
+   ],
+   "ok": [
+    "cialo",
+    "gotowosc"
+   ]
+  },
+  {
+   "tury": [
+    "który trening był najlepszy"
+   ],
+   "ok": [
+    "rekordy",
+    "przeformuluj",
+    "dopytaj"
+   ]
+  },
+  {
+   "tury": [
+    "pobiłem jakiś rekord ostatnio?"
+   ],
+   "ok": [
+    "rekordy"
+   ]
+  },
+  {
+   "tury": [
+    "ile spaliłem wczoraj"
+   ],
+   "ok": [
+    "przeformuluj",
+    "cialo",
+    "nie-wiem"
+   ]
+  },
+  {
+   "tury": [
+    "jak było z tętnem"
+   ],
+   "ok": [
+    "przeformuluj",
+    "dopytaj",
+    "nie-wiem"
+   ]
+  },
+  {
+   "tury": [
+    "nogi jak z ołowiu"
+   ],
+   "ok": [
+    "cialo"
+   ]
+  },
+  {
+   "tury": [
+    "opuściłem dwa treningi, nadrobić?"
+   ],
+   "ok": [
+    "przeformuluj",
+    "co-poprawic",
+    "do-trenera"
+   ]
+  },
+  {
+   "tury": [
+    "kiedy odpoczywam"
+   ],
+   "ok": [
+    "tydzien",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "ile dni pod rząd biegałem"
+   ],
+   "ok": [
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "ile mi wyszło średnio na tydzień"
+   ],
+   "ok": [
+    "przeformuluj",
+    "forma"
+   ]
+  },
+  {
+   "tury": [
+    "czy trener widzi moje notatki"
+   ],
+   "ok": [
+    "przeformuluj",
+    "nie-wiem"
+   ]
+  },
+  {
+   "tury": [
+    "wracam po dwóch tygodniach przerwy, od czego zacząć"
+   ],
+   "ok": [
+    "przeformuluj",
+    "cialo",
+    "dopytaj"
+   ]
+  },
+  {
+   "tury": [
+    "w ile zrobię maraton"
+   ],
+   "ok": [
+    "przeformuluj",
+    "prognoza-21"
+   ]
+  },
+  {
+   "tury": [
+    "jakie tempo na jutro"
+   ],
+   "ok": [
+    "jutro",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "daj znać jak stoję z celem"
+   ],
+   "ok": [
+    "cel"
+   ]
+  },
+  {
+   "tury": [
+    "coś krótkiego na dziś poproszę"
+   ],
+   "ok": [
+    "lzej",
+    "dzis",
+    "zmiana"
+   ]
+  },
+  {
+   "tury": [
+    "chcę schudnąć 5 kilo"
+   ],
+   "ok": [
+    "cialo"
+   ]
+  },
+  {
+   "tury": [
+    "co dalej po półmaratonie"
+   ],
+   "ok": [
+    "przeformuluj",
+    "do-trenera",
+    "dopytaj"
+   ]
+  },
+  {
+   "tury": [
+    "czemu nie mam formy policzonej"
+   ],
+   "ok": [
+    "forma"
+   ]
+  },
+  {
+   "tury": [
+    "ile trwał mój ostatni bieg"
+   ],
+   "ok": [
+    "ostatni",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "wczoraj było super"
+   ],
+   "ok": [
+    "ostatni",
+    "nie-wiem",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "jest sens biegać dwa razy dziennie"
+   ],
+   "ok": [
+    "nie-wiem",
+    "do-trenera",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "ile kosztują lepsze buty"
+   ],
+   "ok": [
+    "nie-wiem"
+   ]
+  },
+  {
+   "tury": [
+    "jakie mam zawody w tym roku"
+   ],
+   "ok": [
+    "do-startu",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "przypomnij mi co było w planie wczoraj"
+   ],
+   "ok": [
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "zrobiłem to, co kazałeś"
+   ],
+   "ok": [
+    "ostatni",
+    "przeformuluj",
+    "dopytaj",
+    "zapis"
+   ]
+  },
+  {
+   "tury": [
+    "chcę biegać szybciej"
+   ],
+   "ok": [
+    "co-poprawic"
+   ]
+  },
+  {
+   "tury": [
+    "ile powinien trwać długi bieg"
+   ],
+   "ok": [
+    "przeformuluj",
+    "nie-wiem"
+   ]
+  },
+  {
+   "tury": [
+    "kiedy będę gotowy na maraton"
+   ],
+   "ok": [
+    "gotowosc",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "pokaż wykres kilometrów"
+   ],
+   "ok": [
+    "przeformuluj",
+    "kilometry"
+   ]
+  },
+  {
+   "tury": [
+    "kto wygrał wyzwanie"
+   ],
+   "ok": [
+    "znajomi",
+    "nie-wiem"
+   ]
+  },
+  {
+   "tury": [
+    "jaki jest mój średni czas na 5"
+   ],
+   "ok": [
+    "prognoza-5",
+    "rekordy",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "czy biegam za rzadko"
+   ],
+   "ok": [
+    "przeformuluj",
+    "co-poprawic",
+    "przeciazenie"
+   ]
+  },
+  {
+   "tury": [
+    "co lepsze, długi czy interwały"
+   ],
+   "ok": [
+    "nie-wiem",
+    "przeformuluj",
+    "do-trenera"
+   ]
+  },
+  {
+   "tury": [
+    "jak poszło mi w listopadzie"
+   ],
+   "ok": [
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "robię za mało wybiegań?"
+   ],
+   "ok": [
+    "dlugi",
+    "przeformuluj"
+   ]
+  },
+  {
+   "tury": [
+    "da się coś dziś odpuścić"
+   ],
+   "ok": [
+    "lzej",
+    "odpoczynek",
+    "dzis",
+    "zmiana"
+   ]
+  },
+  {
+   "tury": [
+    "czuję się świetnie, mogę więcej?"
+   ],
+   "ok": [
+    "przeciazenie",
+    "cialo",
+    "do-trenera"
+   ]
+  },
+  {
+   "tury": [
+    "co mi jeszcze zostało z planu"
+   ],
+   "ok": [
+    "tydzien"
+   ]
+  },
+  {
+   "tury": [
+    "ile kroków zrobiłem"
+   ],
+   "ok": [
+    "nie-wiem"
+   ]
+  },
+  {
+   "tury": [
+    "w sobotę nie mogę, co teraz"
+   ],
+   "ok": [
+    "zmiana",
+    "lzej",
+    "dopytaj"
+   ]
+  },
+  {
+   "tury": [
+    "opowiedz mi o moim bieganiu"
+   ],
+   "ok": [
+    "forma",
+    "postepy",
+    "przeformuluj"
+   ]
+  }
+ ],
+ "rozmowy": [
+  [
+   {
+    "o": "Jaki był mój najdłuższy bieg w listopadzie?",
+    "t": "forma"
+   },
+   {
+    "o": "a w październiku?",
+    "ok": [
+     "przeformuluj"
+    ]
+   }
+  ],
+  [
+   {
+    "o": "co mam jutro",
+    "t": "jutro"
+   },
+   {
+    "o": "a dzień później?",
+    "ok": [
+     "przeformuluj"
+    ]
+   }
+  ],
+  [
+   {
+    "o": "jak wyszły odcinki",
+    "t": "interwaly-jak"
+   },
+   {
+    "o": "no a poprzednim razem",
+    "ok": [
+     "przeformuluj"
+    ]
+   }
+  ],
+  [
+   {
+    "o": "ile przebiegłem w tym tygodniu",
+    "t": "kilometry"
+   },
+   {
+    "o": "dużo to czy mało",
+    "ok": [
+     "przeformuluj",
+     "przeciazenie",
+     "postepy"
+    ]
+   }
+  ],
+  [
+   {
+    "o": "kiedy zawody",
+    "t": "do-startu"
+   },
+   {
+    "o": "i co ja mam przed nimi robić",
+    "ok": [
+     "tydzien-startowy"
+    ]
+   }
+  ],
+  [
+   {
+    "o": "jak ostatni bieg",
+    "t": "ostatni"
+   },
+   {
+    "o": "coś mnie potem kłuło w kolanie",
+    "ok": [
+     "cialo"
+    ]
+   }
+  ],
+  [
+   {
+    "o": "co mam w sobotę",
+    "t": "tydzien"
+   },
+   {
+    "o": "przełóż to na niedzielę",
+    "ok": [
+     "zmiana"
+    ]
+   }
+  ],
+  [
+   {
+    "o": "na ile pobiegnę dychę",
+    "t": "prognoza-10"
+   },
+   {
+    "o": "a połówkę?",
+    "ok": [
+     "prognoza-21",
+     "przeformuluj"
+    ]
+   }
+  ]
+ ]
+}

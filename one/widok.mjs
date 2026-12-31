@@ -64,6 +64,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   // Trener w widoku swojego zawodnika: rozmowa o tej jednej osobie. Serwer sprawdzi relację i zgody przy każdym pytaniu.
   if(cel&&['Plan i wykonanie','Dziennik treningów','Profil sportowy','Forma i analiza'].includes(typ)&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Wiesława o zawodnika',()=>idz('Wiesław',cel))
   root.dataset.ekran=typ
+  // Skąd wznowić pracę po odświeżeniu strony (miejsce-trenera.mjs). Zawodnik ma własny sposób w pierwsze.mjs.
+  root.miejsce=()=>({typ,cel,od:pozycja.od??od??null,zespol:pozycja.zespol,skad})
   el(root,'h1',typ)
   if(root.pf)(await import('./pierwsze.mjs')).zakladki(root,typ)
   if(!cel&&!(root.pf&&typ==='Wiesław')&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})
@@ -112,6 +114,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const m=await import('./widok-bol.mjs'),n={root,el,przycisk,lista,api}
     return typ==='Zgłoszenia bólu'?m.widokZgloszen(n,idz):m.widokBolu(cel,n)
   }
+  if(typ==='Pomoc i bezpieczeństwo')return (await import('./widok-pomocy.mjs')).widokPomocy({root,el,przycisk,api},idz)
   if(['Dziennik żywieniowy','Dieta zawodnika'].includes(typ)){
     const m=await import('./widok-zywienia.mjs'),n={root,el,przycisk,lista,api}
     return cel?m.widokDiety(cel,n):m.widokZywienia(n)
@@ -122,7 +125,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(['Sprzęt','Sprzęt zawodnika'].includes(typ))return (await import('./widok-teczki.mjs')).widokSprzetu(cel,{root,el,przycisk,lista,api})
   if(['Siła','Siła zawodnika'].includes(typ))return (await import('./widok-silowni.mjs')).widokSilowni(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){
-    const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
+    const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true}),prowadzi=!zamkniety('Wiesław prowadzi ćwiczenia')
     // Karnet studia i dawne wejścia z recepcji to dwie różne rzeczy. Zero wejść przy czynnym karnecie wyglądało jak brak wstępu.
     const karnet=terminy.some(t=>t.karnet)
     if(wejscia||!karnet)el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
@@ -207,7 +210,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       el(sekcja,'p','Obecność potwierdzona · '+(w.karnet?'karnet studia':'wykorzystano 1 wejście'))
       if(w.stanowisko){
         el(sekcja,'b','Stanowisko · '+w.stanowisko)
-        if(w.koniec===null)el(sekcja,'p','Ćwicz z Wiesławem poza maszyną, w wolnej przestrzeni.')
+        if(w.koniec===null)el(sekcja,'p',(prowadzi?'Ćwicz z Wiesławem':'Ćwicz')+' poza maszyną, w wolnej przestrzeni.')
       }
       if(w.start===null)el(sekcja,'strong','Sesja jeszcze się nie rozpoczęła.')
       else{
@@ -218,18 +221,21 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const razem=trening.cel*trening.etapy.length
         if(razem)el(sekcja,'p','Potwierdzenia ręczne · '+trening.ile+' z '+razem)
         if(w.koniec===null&&trening.ile<razem){
-          el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':'Cześć! Tu Wiesław. Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
-          if(zamkniety('Wiesław prowadzi ćwiczenia'))el(sekcja,'p',ZAMKNIETY,'uwaga')
-          else przycisk(sekcja,trening.ile?'Wznów trening wizyty':'Ćwicz z Wiesławem',async()=>{
+          el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':(prowadzi?'Cześć! Tu Wiesław. ':'')+'Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
+          if(zamkniety('Ćwiczenia mobilności'))el(sekcja,'p',ZAMKNIETY,'uwaga')
+          else przycisk(sekcja,trening.ile?'Wznów trening wizyty':prowadzi?'Ćwicz z Wiesławem':'Zacznij ćwiczenia',async()=>{
             const {ruchy}=await import('/silnik/czeslaw-next/body/biblioteka.mjs')
             const {nazwa}=await import('/silnik/czeslaw-next/body/sesja.mjs')
-            const {lektor}=await import('./glos.mjs')
+            const {lektor}=prowadzi?await import('./glos.mjs'):{}
             const poczatek=await api('treningWizyty',q)
             if(sygnal?.aborted)return
             const kontrola=new AbortController()
             sygnal?.addEventListener('abort',()=>kontrola.abort(),{once:true})
             root.replaceChildren()
             const ruch=el(root,'div')
+            // Bez Wiesława zostają same ćwiczenia: opis, licznik i potwierdzenia. Postaci i głosu nie ma.
+            let powiedz=()=>{},cisza=()=>{}
+            if(prowadzi){
             const przewodnik=el(root,'section','','przewodnik')
             const obraz=el(przewodnik,'iframe')
             obraz.title='Wiesław prowadzi trening'
@@ -243,20 +249,22 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
             const opcje=el(przewodnik,'div','','wiersz')
             const lektorWizyty=lektor({api,el,lista,rodzic:opcje,sygnal:kontrola.signal,pokaz,
               zatrzymano(){
-                prowadzi=false
+                mowi=false
                 wlacz.textContent='Włącz prowadzenie'
               }
             })
-            let prowadzi=false
-            function powiedz(tekst,gest='mowi'){
-              if(prowadzi)lektorWizyty.mow({tekst,gest,klasa:'trener',publiczny:true})
+            let mowi=false
+            powiedz=(tekst,gest='mowi')=>{
+              if(mowi)lektorWizyty.mow({tekst,gest,klasa:'trener',publiczny:true})
             }
             const wlacz=el(opcje,'button','Włącz prowadzenie')
             wlacz.onclick=()=>{
-              prowadzi=!prowadzi
-              wlacz.textContent=prowadzi?'Wyłącz prowadzenie':'Włącz prowadzenie'
-              if(prowadzi)powiedz('Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.','witaj')
+              mowi=!mowi
+              wlacz.textContent=mowi?'Wyłącz prowadzenie':'Włącz prowadzenie'
+              if(mowi)powiedz('Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.','witaj')
               else lektorWizyty.stop()
+            }
+            cisza=()=>lektorWizyty.stop()
             }
             function wroc(){
               kontrola.abort()
@@ -266,12 +274,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               if(kontrola.signal.aborted)return
               ruch.replaceChildren()
               const panel=el(ruch,'section','','prowadzenie')
-              el(panel,'small','Wiesław · '+w.nazwa+' · bez kamery')
+              el(panel,'small',(prowadzi?'Wiesław · ':'')+w.nazwa+' · bez kamery')
               if(stan.koniec!==null||stan.ile===razem){
                 el(panel,'h1',stan.ile===razem?'Obie serie za nami!':'Recepcja zamknęła wizytę.')
                 el(panel,'p','Zapisano '+stan.ile+' z '+razem+' potwierdzeń w historii wizyty.')
                 if(stan.ile===razem)powiedz('Obie serie za nami! Dobra robota.','brawo')
-                else lektorWizyty.stop()
+                else cisza()
                 przycisk(panel,'Wróć do wizyt',wroc)
                 return
               }
@@ -359,6 +367,23 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(przed!==null)zakres.przed=przed
     const h=tylkoPlan?await api('historiaBiegow',{cel,kalendarz:true}):await api('historiaSerii',zakres)
     const pomiaryWersji=new Map()
+    // Tuż przed przyciskiem „Zatwierdź” pytamy o ból od nowa: zawodnik mógł go pokazać, gdy formularz był już otwarty (XXXIII-02). Najpierw plan osoby,
+    // bo do niego trener ma zgodę: mówi tylko, ile zgłoszeń mu pokazano. O treść pytamy dopiero wtedy, więc bez zgody na „ból” nie ma ani wzmianki, ani odmowy w dzienniku. Zatwierdzenia to nie blokuje, bo decyzja należy do trenera.
+    const bolPrzedDecyzja=async miejsce=>{
+      const uwaga=el(miejsce,'p','','uwaga')
+      uwaga.hidden=true
+      try{
+        if(!(await api('tydzienPlanu',{cel})).bolTrwa)return uwaga.remove()
+        const trwa=(await api('bol',{cel})).zgloszenia.filter(b=>b.stan==='trwa')
+        if(!trwa.length)return uwaga.remove()
+        uwaga.textContent='Trwa zgłoszony ból · '+trwa.map(b=>b.miejsce+', '+b.nasilenie.toLowerCase()+', od '+b.dzien).join(' · ')+'. Sprawdź, czy ten trening nadal pasuje.'
+        uwaga.hidden=false
+      }catch(e){
+        if(['403','428'].includes(e.message))return uwaga.remove()
+        uwaga.textContent='Nie udało się sprawdzić, czy zawodnik zgłosił ból.'
+        uwaga.hidden=false
+      }
+    }
     const historiaFit=!cel&&Object.hasOwn(h,'biegi')&&el(root,'section','','zapis')
     const wynikiFit=historiaFit&&el(historiaFit,'div')
     const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
@@ -440,6 +465,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
                 for(const w of info.kolizje){
                   el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+km(w.metry)+' · '+w.wpis)
                   if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat',w))
+                  if(info.podpowiedz)przycisk(pole,'To ten sam bieg · weź '+km(x.metry)+' z pliku'+(info.podpowiedz.co==='nowy'?' (podpowiadamy)':''),()=>zapisz('nowy',w))
                 }
                 przycisk(pole,'Potwierdzam osobny bieg FIT',()=>zapisz('osobny'))
               }else przycisk(pole,info.stan==='korekta'?'Zatwierdź korektę FIT':'Potwierdzam dodanie FIT do dziennika',()=>zapisz(),'glowny')
@@ -553,6 +579,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           }
           el(decyzja,'h3',h.podopieczny)
           for(const x of wpisy)el(decyzja,'p',opis(x))
+          void bolPrzedDecyzja(decyzja)
           przycisk(decyzja,tydzien?'Zatwierdź tydzień':'Zatwierdź trening',async()=>{
             try{
               await api('zlecBieg',{cel,wersja,...(tydzien?{tydzien:wpisy}:{id:kopia?null:w.id??null,...wpisy[0]})})
@@ -736,6 +763,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value,...sklad,...(uwagi.value.trim()?{opis:uwagi.value.trim()}:{})}
           if(w?.id&&!kopia&&opis(w)===opis(q))return 'Nie ma zmian do zapisania.'
           el(decyzja,'p',h.podopieczny+' · '+opis(q))
+          void bolPrzedDecyzja(decyzja)
           przycisk(decyzja,'Zatwierdź bieg',async()=>{
             await api('zlecBieg',q)
             await dalej()
@@ -844,6 +872,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(h.biegi.odwolane?.length){
         const lista=el(blok,'details')
         el(lista,'summary','Odwołane biegi · '+h.biegi.odwolane.length)
+        if(cel&&h.biegi.odwolane.some(w=>w.sprzedPrzerwy)){
+          el(blok,'p','Współpraca zaczęła się od nowa. Treningi, które były w planie wcześniej, nie wróciły same, bo w międzyczasie plan mógł się zmienić. Przejrzyj je w „Odwołane biegi” i przywróć te, które nadal obowiązują.','uwaga')
+          lista.open=true
+        }
         for(const w of h.biegi.odwolane){
           const wpis=el(lista,'div','','linia')
           el(wpis,'b',opis(w))
@@ -1214,18 +1246,19 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(!w.wiadomosci.length)el(root,'p','W tej rozmowie nie ma jeszcze wiadomości.')
     if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))
     const zdjeciaRozmowy=m?.pokazZdjecie
+    const nowych=w.wiadomosci.filter(m=>m.nowa).length
     for(const m of w.wiadomosci){
       const d=el(root,'section','','uwaga')
       el(d,'small',(beta?dzienPl(m.dzien):m.dzien)+' · '+(m.wlasna?(m.przeczytana?'Ty · oznaczona jako przeczytana':'Ty · bez potwierdzenia odczytu'):cel?'Zawodnik':'Trener'))
       el(d,'p',m.tekst,'wiadomosc-tekst')
       await zdjeciaRozmowy?.(d,m,cel,{el,przycisk,api},dalej)
-      if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
+      if(m.nowa)przycisk(d,nowych>1&&m.nr===w.wiadomosci.find(x=>x.nowa).nr?'Oznacz tę i wcześniejsze jako przeczytane':'Oznacz jako przeczytaną',async()=>{
         await api('przeczytano',{...stronaRozmowy,nr:m.nr})
         await dalej()
         return 'Wiadomość przeczytana.'
       })
     }
-    if(w.przed)przycisk(root,'Starsze wiadomości',()=>otworz(w.przed))
+    if(w.przed)przycisk(root,'Starsze wiadomości'+(w.starszeNowe?' · nieprzeczytane: '+w.starszeNowe:''),()=>otworz(w.przed))
     if(beta)await zdarzenia()
     return
   }
@@ -1278,7 +1311,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       kolumna.querySelectorAll('.dni-planu li span')[i].textContent=[...biegowy[i].some(w=>w.typ===t)?[]:[t],...biegowy[i].map(opisBiegu)].join(' + ')
     }
     if(d.plan==='Mobilność'&&!wolny(indeks)){
-      const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Wiesławem':'Ćwicz z Wiesławem'
+      const przyc=serie[indeks]===16?'Zobacz podsumowanie':(serie[indeks]?'Wznów':'Ćwicz')+(zamkniety('Wiesław prowadzi ćwiczenia')?serie[indeks]?' ćwiczenia':' mobilność':' z Wiesławem')
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }
     przycisk(akcje,'Kalendarz',()=>beta?idz('Kalendarz'):uruchom('Kalendarz',d))
@@ -1330,7 +1363,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
-        if(info.nowe)przycisk(akcje,'Nieprzeczytane wiadomości · '+(info.nowe>=30?'30+':info.nowe),()=>otworz('Wiadomości'))
+        if(info.nowe)przycisk(akcje,'Nieprzeczytane wiadomości · '+(info.nowe>99?'99+':info.nowe),()=>otworz('Wiadomości'))
       }
     }
     return

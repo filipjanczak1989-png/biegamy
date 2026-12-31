@@ -140,7 +140,7 @@ test('korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, za�
   assert.equal((await h(a)).wersje.at(-1).metry,9100)
   // Garmin odcina dane: przychodzi zaślepka. Zmiana godziny startu, zmiana na rower i usunięcie u źródła to tylko uwagi.
   icu.zmien('i7',e,{distance:0,moving_time:0,elapsed_time:0,icu_training_load:null})
-  icu.zmien('i7',f,{start_date:new Date(rano(6)+20*60000).toISOString()})
+  icu.zmien('i7',f,{start_date:new Date(rano(6)+20*60000).toISOString(),distance:8800})
   icu.zmien('i7',b,{type:'Ride'})
   icu.usun('i7',c)
   st=await x.pobierz(ola)
@@ -165,6 +165,7 @@ test('nakładanie się treningów czeka na decyzję zawodnika',async t=>{
   assert.equal(await x.kod(ola,{typ:'rozstrzygnij',id:drugi,wybor:'duplikat',dziennik:st.dziennik-1}),409,'decyzja na nieaktualnym widoku')
   assert.equal(await x.kod(ola,{typ:'rozstrzygnij',id:osobno,wybor:'osobny',dziennik:st.dziennik}),409,'nie ma czego rozstrzygać')
   assert.equal(await x.kod(ola,{typ:'rozstrzygnij',id:drugi,wybor:'polacz',dziennik:st.dziennik}),409)
+  assert.deepEqual(Object.keys(st.czekaja.find(w=>w.id===drugi).podpowiedz).sort(),['co','czas','metry','powod'],'osoba widzi oba pomiary i podpowiedź')
   assert.deepEqual(await x.zeg(ola,{typ:'rozstrzygnij',id:drugi,wybor:'duplikat',dziennik:st.dziennik}),{stan:'duplikat'})
   icu.zmien('i7',drugi,{distance:10200})
   st=await x.pobierz(ola)
@@ -616,4 +617,16 @@ test('odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomien
   x.czas.skok+=11*60000
   await s.zegarek().tura()
   assert.deepEqual([icu.ile(),(await wpisy(ola)).length],[zapytan,6])
+})
+
+test('VI-M11 i VI-M12: źródło zmienia start o dwie minuty albo strefę. Dziennik zachowuje pierwszą godzinę, a osoba dostaje o tym uwagę',async t=>{
+  const x=await swiat(t),{icu}=x,ola=await x.wejdz('ola'),[a,b,c]=[1,2,3].map(n=>icu.dodaj('i7',rano(n),10000,3000))
+  await x.polacz(ola,'i7')
+  icu.zmien('i7',a,{start_date:new Date(rano(1)+120000).toISOString(),moving_time:2900})
+  icu.zmien('i7',b,{timezone:'America/New_York'})
+  icu.zmien('i7',c,{start_date:new Date(rano(3)+20000).toISOString()})
+  const st=await x.pobierz(ola),h=new Map((await x.dziennik(ola)).historia.map(w=>[w.id,w.wersje.at(-1)]))
+  assert.deepEqual([[h.get(a).utc,h.get(a).ruch],[h.get(b).utc,h.get(b).strefa],h.get(c).utc],[[rano(1),2900],[rano(2),'Europe/Warsaw'],rano(3)])
+  assert.deepEqual(st.uwagi.map(w=>[w.id,w.uwaga]).sort(),[[a,'inny start'],[b,'inny start']].sort(),'dwadzieścia sekund to zaokrąglenie')
+  assert.equal(st.liczby.wDzienniku,3)
 })
