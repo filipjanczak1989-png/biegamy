@@ -1,11 +1,30 @@
 {
- "sha": "79a575de45c6204b383b96220769583469d3dd47",
- "odbior": false,
- "usterki": [],
+ "sha": "fafa86dd03392d9cad29f02edc623c8e6328d39c",
+ "odbior": true,
+ "usterki": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
  "proby": [
-  "wstrzymanie",
-  "sesja",
-  "ochrona"
+  "wszystkie"
  ],
  "godziny": [
   29,
@@ -16,5 +35,13 @@
   145,
   174
  ],
- "regresjaGodziny": []
+ "regresjaGodziny": [
+  29,
+  58,
+  87,
+  106,
+  125,
+  145,
+  174
+ ]
 }
