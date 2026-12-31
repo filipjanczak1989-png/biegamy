@@ -1,17 +1,18 @@
 # Dostawa odznak dla Klaudiusza I
 
-Podstawa: `codex/claudius-stabilizacja-133`, commit `0a7266d7`. Dyrektor zatwierdził obie łatki 31.12.2026. We wspólnym produkcie nic jeszcze nie zmieniono. Ta wersja zastępuje pliki z commitu `dd212b6e`.
+Podstawa: `codex/claudius-stabilizacja-133`, commit `b51dba66`. Dyrektor zatwierdził wszystkie trzy łatki. We wspólnym produkcie nic jeszcze nie zmieniono. Ta wersja zastępuje pliki z commitu `dd212b6e`.
 
 | Łatka | Co robi |
 |---|---|
 | `01-dziewiec-odznak.patch` | podaje brakujące liczby; pięć odznak działa, cztery są wstrzymane |
 | `02-odznaki-okresowe.patch` | 26 odznak według daty treningu, włącznik, jedno podsumowanie, wycofanie; wymaga 01 |
+| `03-przestawiony-zegar.patch` | One pyta, gdy ten sam bieg przyszedł drugi raz z zegarem przestawionym o równe godziny; nie zależy od 01 i 02 |
 
 ## Przyjęcie
 
-1. `git apply` obu łatek po kolei.
-2. `TZ=Europe/Warsaw node --test one/odznaki-fakty.test.mjs one/odznaki-okresowe.test.mjs`, potem zwykły zestaw testów. Bez `TZ=Europe/Warsaw` testy odznak padają.
-3. Obie łatki wypuść razem. Po wgraniu samej 01 pięć nowych odznak przyszłoby zwykłymi powiadomieniami.
+1. `git apply` trzech łatek po kolei.
+2. `TZ=Europe/Warsaw node --test one/odznaki-fakty.test.mjs one/odznaki-okresowe.test.mjs one/ten-sam-bieg.test.mjs one/rc3-dziennik.test.mjs`, potem zwykły zestaw testów. Bez `TZ=Europe/Warsaw` testy odznak padają.
+3. Łatki 01 i 02 wypuść razem. Po wgraniu samej 01 pięć nowych odznak przyszłoby zwykłymi powiadomieniami.
 4. Samo wgranie nie zmienia odznak okresowych. Przeliczenie włącza osobne polecenie: `PROCEDURA-PRZELICZENIA.md`.
 
 ## Co zmieniają łatki
@@ -29,6 +30,22 @@ Podstawa: `codex/claudius-stabilizacja-133`, commit `0a7266d7`. Dyrektor zatwier
 | `ustawienia-powiadomien.mjs`, `widok-rozmow.mjs` | nowy rodzaj zdarzenia: jeden wiersz z listą i przyciskiem „Zobacz odznaki” |
 
 Dochodzą dwie tabele w bazie Heritage: `heritage_przeliczenia` i `heritage_odzyskane`. Tworzą się same i są puste do włączenia.
+
+## Przestawiony zegar (łatka 03)
+
+One pyta, gdy zgadza się wszystko naraz:
+
+- oba zapisy mają start z urządzenia i ten sam rodzaj aktywności,
+- starty dzieli 1, 2 albo 3 godziny, z dokładnością do dwóch minut,
+- dystans różni się najwyżej o 5% albo 300 m (Twoje `tenSamDystans`),
+- czas różni się najwyżej o 1% albo 10 sekund,
+- nie są to dwa zapisy z aplikacji w telefonie: jeden telefon nie nagra tego samego biegu dwa razy.
+
+Reguła jest w `ten-sam-bieg.mjs`, więc działa dla zegarka, telefonu, plików i przejścia z BiegaMy.run. One niczego samo nie łączy. Do odpowiedzi drugi zapis nie wchodzi do dziennika, a po odpowiedzi „osobny trening” One nie pyta ponownie. Przy pytaniu widać, o ile godzin różni się start.
+
+Reguła działa przy nowym imporcie i przy przejściu z BiegaMy.run. W przejściu oba biegi wchodzą do dziennika tak, jak były, a osoba dostaje pytanie. O pary, które już są w dzienniku One, nie zapyta. Dlatego w trzech testach przejścia oczekiwana liczba pytań rośnie o jedno. Kontrola w `migracja/rozliczenie.mjs` ma własny warunek podobieństwa i tych par nie sprawdza; nie zmieniałem jej. Do `migracja/mutacje-kilometrow.mjs` doszło dziewięć celowych usterek, a wzorce dwóch dawnych dostosowałem do nowej nazwy funkcji.
+
+Gdy osoba weźmie nowy pomiar, wpis zachowuje swoją godzinę startu, tak jak dotąd. Jeśli to dziennik miał złą godzinę, sama się nie poprawi.
 
 ## Wstrzymane do odbioru prywatności
 

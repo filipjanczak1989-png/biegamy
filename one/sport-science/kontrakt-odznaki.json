@@ -1,7 +1,7 @@
 {
  "kontrakt": "biegamy-odznaki-okresowe-v1",
  "stan": "zatwierdzone przez Dyrektora 31.12.2026, do odbioru Klaudiusza I; nic nie jest włączone w produkcie",
- "podstawa": "codex/claudius-stabilizacja-133 @ 0a7266d7",
+ "podstawa": "codex/claudius-stabilizacja-133 @ b51dba66",
  "zasady": [
   "O osiągnięciu decyduje data wykonania treningu.",
   "Data importu i otwarcia aplikacji nie ma znaczenia.",
@@ -135,7 +135,20 @@
    }
   }
  },
- "propozycjaPytania": "ten sam bieg z zegarem przesuniętym o równe godziny: One dziś nie pyta, czy to powtórzenie; do decyzji",
+ "pytanieOZegar": {
+  "decyzja": "zatwierdzona przez Dyrektora",
+  "plik": "dostawa-odznaki/03-przestawiony-zegar.patch",
+  "godziny": [
+   1,
+   3
+  ],
+  "tolerancjaStartuS": 120,
+  "dystans": "5% albo 300 m",
+  "czas": "1% albo 10 s",
+  "laczySamo": false,
+  "pytanNa500OsobPrzez5Lat": 596,
+  "wSymulacjiZbednych": 0
+ },
  "badanieProgu": {
   "osob": 500,
   "ziarno": 2026,

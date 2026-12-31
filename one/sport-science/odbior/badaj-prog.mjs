@@ -11,9 +11,14 @@ const pelny=o=>przeglad(o.pomiary,{chwila:KONIEC,decyzje:o.decyzje}).flatMap(w=>
 // Tak widzi to One: bez długości śladu i bez przerw w zapisie.
 const wOne=o=>podzielNaWysilki(o.pomiary.map(p=>stanPomiaru(p,KONIEC)).filter(p=>p?.aktywny&&p.dyscyplina==='bieg').map(({luki,slad,...p})=>p)).flatMap(w=>zostaja(w))
 const poPoprawce=o=>{const l=o.pomiary.map(p=>stanPomiaru(p,KONIEC)).filter(p=>p?.aktywny);return jedenWysilek(l.filter(p=>p.dyscyplina==='bieg').map(p=>({...bieg(p),zrodlo:p.zrodlo})),l.filter(p=>p.dyscyplina==='rower')).map(a=>({...a,czas:a.sekundy}))}
-// Propozycja, nie zasada: ten sam bieg z zegarem przesuniętym o równe godziny. One o to dziś nie pyta. Tu osoba zawsze potwierdza.
-const przesuniety=(a,b)=>{const d=Math.abs(a.utc-b.utc),g=Math.round(d/36e5);return g>=1&&g<=3&&Math.abs(d-g*36e5)<=12e4&&100*Math.abs(a.sekundy-b.sekundy)<=a.sekundy&&20*Math.abs(a.metry-b.metry)<=a.metry}
-const poPytaniu=o=>{const w=[];for(const a of poPoprawce(o).sort((a,b)=>a.utc-b.utc))if(!w.some(b=>przesuniety(a,b)))w.push(a);return w}
+// Decyzja Dyrektora z 31.12.2026: One pyta o ten sam bieg z zegarem przestawionym o równe godziny. Warunek jest ten sam co w łatce 03 (przestawionyZegar). Tu osoba zawsze odpowiada zgodnie z prawdą.
+export const przesuniety=(a,b)=>{const d=Math.abs(a.utc-b.utc),g=Math.round(d/36e5),s=[a.sekundy,b.sekundy],m=[a.metry,b.metry],tel=x=>x.id.split('-')[2]==='telefon';return !(tel(a)&&tel(b))&&g>=1&&g<=3&&Math.abs(d-g*36e5)<=12e4&&Math.abs(s[0]-s[1])<=Math.max(10,.01*Math.max(...s))&&Math.abs(m[0]-m[1])<=Math.max(300,.05*Math.max(...m))}
+export function pytaniaOZegar(nr,ziarno){
+  const l=poPoprawce(osobaPieciuLat(nr,{ziarno})).sort((a,b)=>a.utc-b.utc),w={slusznych:0,oDwaBiegi:0}
+  for(const [i,a] of l.entries())for(let j=i-1;j>=0&&a.utc-l[j].utc<=3*36e5+12e4;j--)if(przesuniety(a,l[j]))w[nrW(a.id)===nrW(l[j].id)?'slusznych':'oDwaBiegi']++
+  return w
+}
+const poPytaniu=o=>{const w=[];for(const a of poPoprawce(o).sort((a,b)=>a.utc-b.utc))if(!w.some(b=>przesuniety(a,b)&&nrW(a.id)===nrW(b.id)))w.push(a);return w}
 const bieg=p=>({id:p.id,utc:p.utc,metry:p.metry,sekundy:p.czas,typ:p.typ})
 const ids=l=>new Set(osiagniecia(l,{teraz:KONIEC}).map(x=>x.id))
 export function zbadaj(nr,ziarno){

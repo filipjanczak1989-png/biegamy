@@ -6,7 +6,7 @@ const P=p=>new URL(p,import.meta.url),J=p=>JSON.parse(readFileSync(P(p),'utf8'))
 const badanie=(({przypadki,...b})=>b)(J('../dostawa-odznaki/badanie-progu.json')),audyt=J('../audyt-odznak.json'),sym=J('../dostawa-odznaki/piec-lat.json'),a=new Map((Array.isArray(audyt)?audyt:audyt.odznaki??Object.values(audyt)[0]).map(x=>[x.id,x]))
 // Dlaczego odznaka znika, gdy nikt nie otworzy aplikacji w porę.
 const UWAGA={bez_skipa:'może przepaść nawet w tym samym tygodniu, gdy pojawi się dłuższa przerwa',rakieta:'zależy od średniego tempa tygodnia, więc może przepaść po następnym biegu'}
-export const kontrakt=()=>({kontrakt:KONTRAKT_OKRESOW,stan:'zatwierdzone przez Dyrektora 31.12.2026, do odbioru Klaudiusza I; nic nie jest włączone w produkcie',podstawa:'codex/claudius-stabilizacja-133 @ 0a7266d7',
+export const kontrakt=()=>({kontrakt:KONTRAKT_OKRESOW,stan:'zatwierdzone przez Dyrektora 31.12.2026, do odbioru Klaudiusza I; nic nie jest włączone w produkcie',podstawa:'codex/claudius-stabilizacja-133 @ b51dba66',
   zasady:['O osiągnięciu decyduje data wykonania treningu.','Data importu i otwarcia aplikacji nie ma znaczenia.','Zdobyte odznaki zostają w gablocie.','Jeden wysiłek z kilku urządzeń liczy się raz.','Pierwsze przeliczenie z historii nie zasypuje powiadomieniami.','Zamiast tego jest jedno podsumowanie odzyskanych osiągnięć, z listą.','Odznaki z danych zdrowotnych są wstrzymane do odbioru prywatności.','Zamrożone wyniki historycznych akcji są nienaruszone.'],
   dostawa:[
     {latka:'01-dziewiec-odznak.patch',zakres:'fakty dla dziewięciu odznak, warunki bez zmian; pięć działa, cztery wstrzymane',decyzja:'zatwierdzona 31.12.2026',wstrzymane:['kiepski_dzien','7_usmiechow','wieczny_optymista','pierwszy_koment'],odznaki:{
@@ -17,7 +17,7 @@ export const kontrakt=()=>({kontrakt:KONTRAKT_OKRESOW,stan:'zatwierdzone przez D
   okresy:{tydzien:Object.keys(REGULY.tydzien),miesiac:Object.keys(REGULY.miesiac),strefa:'Europe/Warsaw',tydzienOd:'poniedziałek'},
   gwarancje:['warunek sprawdzany po każdej aktywności, w kolejności dat aktywności','data odznaki to dzień aktywności, która spełniła warunek','kolejność importu, telefon i chwila otwarcia aplikacji nie zmieniają wyniku','odznaka raz zdobyta nie znika i nie zmienia daty','powtórzony import nie daje drugiej odznaki','jeden wysiłek liczy się raz, nawet z trzech urządzeń'],
   propozycjeWylaczone:{wlaczone:WLACZONE,warianty:Object.fromEntries(Object.entries(WARIANTY).map(([id,w])=>[id,Object.fromEntries(Object.entries(w).map(([k,v])=>[k,{opis:v.opis,zalecany:!!v.zalecany}]))]))},
-  propozycjaPytania:'ten sam bieg z zegarem przesuniętym o równe godziny: One dziś nie pyta, czy to powtórzenie; do decyzji',
+  pytanieOZegar:{decyzja:'zatwierdzona przez Dyrektora',plik:'dostawa-odznaki/03-przestawiony-zegar.patch',godziny:[1,3],tolerancjaStartuS:120,dystans:'5% albo 300 m',czas:'1% albo 10 s',laczySamo:false,pytanNa500OsobPrzez5Lat:596,wSymulacjiZbednych:0},
   badanieProgu:badanie,symulacja:sym})
 export const tabela=()=>`# 26 odznak tygodniowych i miesięcznych
 
