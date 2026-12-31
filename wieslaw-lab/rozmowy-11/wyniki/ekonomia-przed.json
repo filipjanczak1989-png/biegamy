@@ -1,0 +1,87 @@
+{
+ "szacunek": "2,2 znaku na token, odpowiedź 60 tokenów, atrapa modelu; czytnik ochrony nie jest wliczony",
+ "dluga": {
+  "zmiennaCzescZnakowWTurze": {
+   "1": 153,
+   "5": 490,
+   "10": 884,
+   "15": 1244,
+   "20": 1430,
+   "30": 1882,
+   "40": 2062,
+   "50": 2115
+  },
+  "najwiecejZnakow": 2733,
+  "srednioZnakow": {
+   "instrukcja": 5047,
+   "historia": 586,
+   "kontekst": 343,
+   "uwagi": 32
+  },
+  "powroty": "159/166",
+  "usdNaRozmowe": {
+   "bezPamieciPodrecznej": 0.00654,
+   "zPamieciaPodreczna": 0.00234
+  },
+  "usdNa1000Tur": {
+   "bez": 0.3045,
+   "z": 0.1087
+  }
+ },
+ "oszczedna": {
+  "zmiennaCzescZnakowWTurze": {
+   "1": 153,
+   "5": 490,
+   "10": 884,
+   "15": 1077,
+   "20": 1404,
+   "30": 1672,
+   "40": 1927,
+   "50": 1787
+  },
+  "najwiecejZnakow": 2685,
+  "srednioZnakow": {
+   "instrukcja": 4006,
+   "historia": 497,
+   "kontekst": 379,
+   "uwagi": 32
+  },
+  "powroty": "158/166",
+  "usdNaRozmowe": {
+   "bezPamieciPodrecznej": 0.00547,
+   "zPamieciaPodreczna": 0.00214
+  },
+  "usdNa1000Tur": {
+   "bez": 0.2548,
+   "z": 0.0994
+  }
+ },
+ "zwiezla": {
+  "zmiennaCzescZnakowWTurze": {
+   "1": 153,
+   "5": 412,
+   "10": 573,
+   "15": 859,
+   "20": 1200,
+   "30": 1500,
+   "40": 1714,
+   "50": 1517
+  },
+  "najwiecejZnakow": 2108,
+  "srednioZnakow": {
+   "instrukcja": 2978,
+   "historia": 308,
+   "kontekst": 354,
+   "uwagi": 32
+  },
+  "powroty": "142/166",
+  "usdNaRozmowe": {
+   "bezPamieciPodrecznej": 0.00426,
+   "zPamieciaPodreczna": 0.00178
+  },
+  "usdNa1000Tur": {
+   "bez": 0.1983,
+   "z": 0.0828
+  }
+ }
+}

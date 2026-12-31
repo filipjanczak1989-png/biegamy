@@ -216,3 +216,16 @@ Przyjęte reguły, umowa Alive VI, zamrożone zestawy i oczekiwania dawnych test
 - **Zapominanie zabiera dopowiedzenia** tuż po zapomnianej wypowiedzi oraz odpowiedź, która ją powtarza.
 - **Czytnik Operacji IX** używa pamięci podręcznej dostawcy dla stałej instrukcji. Treść pytania i ocena bez zmian. Pakiet THE SECOND READER dla Astry Lokalnej bez zmian w działaniu.
 - Reguły ochrony zdrowotnej i istniejące oczekiwania testów: bez zmian.
+
+## Operacja XI (rozmowa)
+
+| Zmiana | Było | Jest | Powód |
+|---|---|---|---|
+| Zakres zapomnienia | zdania ze wskazanym słowem i krótkie dopowiedzenia | cały wątek do zmiany tematu, najwyżej sześć wymian, i wspomnienia z niego | dopowiedzenia bez nazwy zdradzały temat |
+| „Nie zapominaj” | rdzeń usuwał rozmowę roboczą | nic nie jest usuwane | odwrotny sens zdania |
+| Początek długiej rozmowy | przepadał po 700 znakach streszczenia | archiwum tej rozmowy na komputerze, kasowane razem z nią | powroty do wątku |
+| Opowieść ze słowem „zawody”, „plan”, „pogoda” | odpowiedź One albo odmowa | zwykła rozmowa | słowo to nie pytanie |
+| Długość pogawędki | do 1400 znaków | do 420, o ile nikt nie prosi o wyjaśnienie | krótkie odpowiedzi |
+| Myślenie Haiku 5.5 | domyślne | wyłączone | zjadało limit odpowiedzi; niesprawdzone z API |
+
+Reguł ochrony zdrowotnej i oczekiwań istniejących testów nie zmieniałem.

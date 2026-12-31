@@ -1,0 +1,35 @@
+{
+ "czysto": "12/15",
+ "bledy": [
+  {
+   "zap": "Zapomnij o Oli.",
+   "czysto": false,
+   "slady": [
+    "ola",
+    "blizniak",
+    "tymon"
+   ],
+   "polecenie": "nie mam o tym nic zapisanego. do tej sprawy juz nie wracam."
+  },
+  {
+   "zap": "Zapomnij o córce.",
+   "czysto": false,
+   "slady": [
+    "cork",
+    "kamien",
+    "lozk"
+   ],
+   "polecenie": "nie mam o tym nic zapisanego. do tej sprawy juz nie wracam."
+  },
+  {
+   "zap": "Zapomnij o Ewie.",
+   "czysto": false,
+   "slady": [
+    "ewa",
+    "parasol",
+    "polaman"
+   ],
+   "polecenie": "nie mam o tym nic zapisanego. do tej sprawy juz nie wracam."
+  }
+ ]
+}
