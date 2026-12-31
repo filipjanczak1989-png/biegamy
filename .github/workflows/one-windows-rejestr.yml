@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: osmiu piszacych do rejestru usuniec, sto rund
+      - name: osmiu piszacych do rejestru usuniec, pod obciazeniem
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/proba.mjs" <<'J'
@@ -24,9 +24,10 @@ jobs:
           import {tmpdir} from 'node:os'
           import {join} from 'node:path'
           import {pathToFileURL} from 'node:url'
-          const kopie=pathToFileURL(process.cwd()+'/one/hosting/kopie.mjs').href,{glowa,czytajRejestr}=await import(kopie)
+          const kopie=pathToFileURL(process.cwd()+'/one/hosting/kopie.mjs').href,{czytajRejestr}=await import(kopie),{glowa}=await import(pathToFileURL(process.cwd()+'/one/hosting/usuniecia.mjs').href)
+          const palnik=Array.from({length:6},()=>spawn(process.execPath,['-e','for(;;);'],{stdio:'ignore'}))
           const kto={};let zle=0,niespojne=0
-          for(let r=0;r<100;r++){
+          for(let r=0;r<250;r++){
             const cel=join(mkdtempSync(join(tmpdir(),'rej-')),'w')
             const kod=`import {zapiszRejestr} from ${JSON.stringify(kopie)};for(let i=0;i<6;i++)try{zapiszRejestr(${JSON.stringify(cel)},[{konto:'k'+process.argv[1]+'-'+i,czas:Date.now()}])}catch(e){console.log([e.code??e.kod,e.syscall??'',e.message.replace(/[A-Z]:.*/,'')].join(' '));process.exitCode=1}`
             const w=await Promise.all(Array.from({length:8},(_,i)=>new Promise(ok=>{let t='';const p=spawn(process.execPath,['--no-warnings','--input-type=module','-e',kod,String(i)],{stdio:['ignore','pipe','pipe']});p.stdout.on('data',d=>t+=d);p.stderr.on('data',d=>t+=d);p.on('close',k=>ok([k,t]))})))
@@ -36,6 +37,7 @@ jobs:
             let n=null;try{n=glowa(czytajRejestr(cel)).numer}catch(e){n=e.message}
             if(n!==48-bledy.length){niespojne++;console.log('runda',r,'wpisow',n,'bledow',bledy.length)}
           }
-          console.log('RUND 100 · z bledem',zle,'· niezgodna liczba wpisow',niespojne,JSON.stringify(kto,null,1))
+          for(const p of palnik)p.kill()
+          console.log('RUND 250 · z bledem',zle,'· niezgodna liczba wpisow',niespojne,JSON.stringify(kto,null,1))
           J
           node --no-warnings "$RUNNER_TEMP/proba.mjs"
