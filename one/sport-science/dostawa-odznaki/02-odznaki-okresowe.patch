@@ -1,52 +1,260 @@
+diff --git a/one/convergence-usuwanie.test.mjs b/one/convergence-usuwanie.test.mjs
+index d36ca3ae..69e2d60e 100644
+--- a/one/convergence-usuwanie.test.mjs
++++ b/one/convergence-usuwanie.test.mjs
+@@ -173,6 +173,7 @@ function osoba(pliki,k,druga,nr){
+     wiersze(db,'heritage_podstawy',[{nr,podstawa:'ocena'}])
+     wiersze(db,'heritage_oceny',[{...o,nr,czas:1,reguly:'v1',wynik:'[]'}])
+     wiersze(db,'heritage_medale',[{...o,nr,id:'easy_rider',czas:1}])
++    wiersze(db,'heritage_odzyskane',[{...o,id:'60km_tydzien',nr,czas:1,zapisano:2,wlasna:0}])
+     wiersze(db,'heritage_import',[{...o,para:K('para'),n:1,podpis:'p',pomiar:'2026-12-20 5000 m'}])
+     wiersze(db,'heritage_stan',[{...o,v:1,h:K('stan')}])
+     wiersze(db,'heritage_sygnaly',[{...o,lista:JSON.stringify([K('sygnal sportowy')])}])
+diff --git a/one/convergence/mapa-danych.mjs b/one/convergence/mapa-danych.mjs
+index 3fcf0b7b..29fdca29 100644
+--- a/one/convergence/mapa-danych.mjs
++++ b/one/convergence/mapa-danych.mjs
+@@ -213,6 +213,8 @@ export const MAPA={
+     heritage_decyzje:{kolumny:"nr,org,konto,id,stan,czas,autor,powod",usun:"konto=:k",zostaje:{autor:"Decyzja o cudzej odznace"},kopia:zwykla("Historia decyzji o odznakach","konto=:k",{pomin:["autor"]})},
+     heritage_oceny:{kolumny:"org,konto,nr,czas,reguly,wynik",usun:"konto=:k",kopia:zwykla("Oceny odznak","konto=:k",{json:["wynik"]})},
+     heritage_medale:{kolumny:"org,konto,id,nr,czas",usun:"konto=:k",kopia:zwykla("Przyznane odznaki","konto=:k")},
++    heritage_przeliczenia:{kolumny:"nazwa,stan,od,zmiana",osobowe:false,powod:'Stan przeliczenia odznak, wspólny dla wszystkich'},
++    heritage_odzyskane:{kolumny:"org,konto,id,nr,czas,zapisano,wlasna",usun:"konto=:k",kopia:zwykla("Odzyskane odznaki","konto=:k",{pomin:["wlasna"]})},
+     heritage_import:{kolumny:'nr,org,konto,para,n,podpis,pomiar',usun:'konto=:k',kopia:zwykla('Aktywności widoczne dla Heritage','konto=:k',{pomin:['podpis'],json:['pomiar']})},
+     heritage_stan:{kolumny:'org,konto,v,h',usun:'konto=:k',technika:'Numer wersji i skrót aktywności, bez treści'},
+     heritage_sygnaly:{kolumny:'org,konto,lista',usun:'konto=:k',kopia:zwykla('Sygnały sportowe','konto=:k',{json:['lista']})},
 diff --git a/one/heritage/historia.mjs b/one/heritage/historia.mjs
-index 0c30f4b4..1ade0f0d 100644
+index 0c30f4b4..58df8535 100644
 --- a/one/heritage/historia.mjs
 +++ b/one/heritage/historia.mjs
-@@ -1,4 +1,4 @@
+@@ -1,4 +1,10 @@
 -import {projekcja,wersja,wymagaj} from './reguly.mjs'
 +import {projekcja,okresowe,wersja,wymagaj} from './reguly.mjs'
++import {odzyskane,stanPrzeliczenia,tabelePrzeliczenia} from './przeliczenie.mjs'
++import {ODZNAKI} from '../sport-science/odznaki-okresy.mjs'
++
++const OKRESOWE=new Set(ODZNAKI)
++// Pięć odznak, którym One od tej dostawy podaje fakty. Ich pierwsze przyznanie po włączeniu też idzie do podsumowania.
++const NOWE_FAKTY=new Set(['pierwszy_start','stary_druh','pliszka','coach_whisperer','spam_friend'])
  
  const pamiec=new WeakMap()
  function ewaluator(db,org,konto){
-@@ -30,7 +30,8 @@ export function historia(db,{org,konto}){
+@@ -18,6 +24,7 @@ export function historia(db,{org,konto}){
+   const ostatnia=db.prepare('SELECT * FROM heritage_oceny WHERE org=? AND konto=? ORDER BY nr DESC LIMIT 1')
+   const dodaj=db.prepare('INSERT INTO heritage_oceny VALUES(?,?,?,?,?,?)')
+   const medal=db.prepare('INSERT INTO heritage_medale VALUES(?,?,?,?,?) ON CONFLICT(org,konto,id) DO NOTHING')
++  const dopiszOdzyskana=db.prepare('INSERT INTO heritage_odzyskane VALUES(?,?,?,?,?,?,?) ON CONFLICT DO NOTHING')
+   function odczyt(){
+     const lista=db.prepare('SELECT id,nr,czas FROM heritage_medale WHERE org=? AND konto=? ORDER BY nr,id').all(org,konto)
+     const decyzje=db.prepare('SELECT id,stan,czas,nr,podstawa FROM heritage_decyzje LEFT JOIN heritage_podstawy USING(nr) WHERE org=? AND konto=? ORDER BY nr').all(org,konto)
+@@ -28,19 +35,26 @@ export function historia(db,{org,konto}){
+     const p=ostatnia.get(org,konto)
+     return {lista,nr:p?.nr??0,spelnione:p?JSON.parse(p.wynik):[]}
    }
-   async function ocen({nr,teraz,zmiany,fakty,sprawdz,bezPowtorzen=false}){
+-  async function ocen({nr,teraz,zmiany,fakty,sprawdz,bezPowtorzen=false}){
++  async function ocen({nr,teraz,zmiany,fakty,sprawdz,rowery=[],bezPowtorzen=false}){
      wymagaj(Number.isSafeInteger(nr)&&nr>0)
 -    const ids=await ewaluator(db,org,konto)(zmiany,teraz,fakty)
-+    const kiedy=okresowe(zmiany,teraz)
-+    const ids=[...new Set([...await ewaluator(db,org,konto)(zmiany,teraz,fakty),...kiedy.keys()])].sort()
++    const dotychczas=await ewaluator(db,org,konto)(zmiany,teraz,fakty),przeliczenie=stanPrzeliczenia(db)
++    // Przy czynnym przeliczeniu odznaki okresowe daje tylko nowa ocena. Dawna liczyłaby ten sam bieg z dwóch urządzeń dwa razy.
++    const kiedy=przeliczenie?.stan==='czynne'?okresowe(zmiany,teraz,rowery):null
++    const ids=kiedy?[...dotychczas.filter(id=>!OKRESOWE.has(id)),...kiedy.keys()].sort():dotychczas
      const wynik=JSON.stringify(ids)
      db.exec('BEGIN IMMEDIATE')
      try{
-@@ -40,7 +41,7 @@ export function historia(db,{org,konto}){
+       sprawdz?.()
+-      const p=ostatnia.get(org,konto)
++      wymagaj(JSON.stringify(stanPrzeliczenia(db))===JSON.stringify(przeliczenie))
++      const p=ostatnia.get(org,konto),pierwsze=!!kiedy&&!!p&&p.czas<przeliczenie.od
+       if(nr===p?.nr)wymagaj(wynik===p.wynik&&teraz===p.czas&&wersja===p.reguly)
        else{
          wymagaj(nr===(p?.nr??0)+1&&(!p||teraz>=p.czas))
-         if(!bezPowtorzen||p?.wynik!==wynik||p.reguly!==wersja)dodaj.run(org,konto,nr,teraz,wersja,wynik)
+-        if(!bezPowtorzen||p?.wynik!==wynik||p.reguly!==wersja)dodaj.run(org,konto,nr,teraz,wersja,wynik)
 -        for(const id of ids)medal.run(org,konto,id,nr,teraz)
-+        for(const id of ids)medal.run(org,konto,id,nr,kiedy.get(id)??teraz) // odznaka okresowa ma dzień treningu, nie dzień otwarcia aplikacji
++        if(!bezPowtorzen||pierwsze||p?.wynik!==wynik||p.reguly!==wersja)dodaj.run(org,konto,nr,teraz,wersja,wynik)
++        for(const id of ids){
++          const czas=kiedy?.get(id)??teraz,nowa=medal.run(org,konto,id,nr,czas).changes>0
++          if(nowa&&(kiedy?.get(id)<przeliczenie?.od||pierwsze&&NOWE_FAKTY.has(id)))dopiszOdzyskana.run(org,konto,id,nr,czas,teraz,dotychczas.includes(id)?1:0)
++        }
        }
        db.exec('COMMIT')
      }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
+@@ -48,10 +62,10 @@ export function historia(db,{org,konto}){
+   }
+   // Powtórny podgląd tej samej oceny nie tworzy zdarzenia. Wersja źródła i
+   // numer decyzji są niezależne (np. po zmianie tygodnia, relacji lub roku).
+-  async function ocenMigawke(m,teraz,fakty){
++  async function ocenMigawke(m,teraz,fakty,rowery=[]){
+     wymagaj(m.org===org&&m.konto===konto&&m.zakres==='sport')
+     const p=odczyt()
+-    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,sprawdz:m.sprawdzAktualnosc,
++    return ocen({nr:p.nr+1,teraz,zmiany:m.zmiany.map(z=>z.bezTypuFIT?{...z,typ:'Wybieganie'}:z),fakty,rowery,sprawdz:m.sprawdzAktualnosc,
+       bezPowtorzen:true})
+   }
+   // Wyłącznie dla zaufanego rozjemcy. Nie wystawiaj jako polecenia zawodnika.
+@@ -72,10 +86,11 @@ export function historia(db,{org,konto}){
+       db.exec('COMMIT')
+     }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
+   }
+-  return {ocen,ocenMigawke,odczyt,decyzja}
++  return {ocen,ocenMigawke,odczyt,decyzja,odzyskane:()=>odzyskane(db,org,konto)}
+ }
+ 
+ export function utworzTabeleOdznak(db){
++  tabelePrzeliczenia(db)
+   db.exec(`CREATE TABLE IF NOT EXISTS heritage_decyzje(
+     nr INTEGER PRIMARY KEY,org TEXT,konto TEXT,id TEXT,stan TEXT,czas INTEGER,autor TEXT,powod TEXT);
+     CREATE TABLE IF NOT EXISTS heritage_podstawy(
+diff --git a/one/heritage/jazdy.mjs b/one/heritage/jazdy.mjs
+new file mode 100644
+index 00000000..b385506d
+--- /dev/null
++++ b/one/heritage/jazdy.mjs
+@@ -0,0 +1,14 @@
++import {AKTYWNOSCI,zZegarka} from '../rodzaje.mjs'
++// Jazdy na rowerze z zegarka, ze startem i czasem. Telefon potrafi zapisać tę samą jazdę jako bieg, a wtedy nie liczy się ona do odznak biegowych.
++// Jazda, którą osoba usunęła z dziennika, niczego nie wstrzymuje. Bez adaptera zegarka lista jest pusta.
++export function jazdyZZegarka(db){
++  const jest=t=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t)
++  return (p,s)=>{
++    const k=p.kontekst(s)
++    if(k.rola!=='zawodnik')throw Object.assign(Error(),{kod:403})
++    if(!jest('intervals_aktywnosci'))return []
++    const usuniete=new Set(jest('aktywnosci')?db.prepare('SELECT zegarek FROM aktywnosci a WHERE org=? AND konto=? AND zegarek IS NOT NULL AND aktywna=0 AND wersja=(SELECT max(wersja) FROM aktywnosci b WHERE (b.org,b.konto,b.id)=(a.org,a.konto,a.id))').all(k.org,k.konto).map(w=>w.zegarek):[])
++    return db.prepare("SELECT id,dane FROM intervals_aktywnosci WHERE org=? AND konto=? AND stan='inna' AND brak IS NULL ORDER BY id").all(k.org,k.konto).filter(w=>!usuniete.has(w.id))
++      .map(w=>JSON.parse(w.dane)).filter(d=>AKTYWNOSCI[zZegarka(d.nazwa)]?.grupa==='rower'&&Number.isSafeInteger(d.utc)&&d.czas>0).map(({utc,czas})=>({utc,czas}))
++  }
++}
+diff --git a/one/heritage/most.mjs b/one/heritage/most.mjs
+index 9f20f6c1..e45fe71f 100644
+--- a/one/heritage/most.mjs
++++ b/one/heritage/most.mjs
+@@ -47,6 +47,15 @@ export function zdarzenia(org,stan,medale,cele,wyzwania){
+   for(const w of wyzwania)if(w.procent>=100)dodaj('Ukończone wyzwanie',[w.okres,w.id,w.start])
+   return lista
+ }
++// Pierwsze przeliczenie z całej historii nie zasypuje skrzynki: odzyskane odznaki są ciche, a zamiast nich stoi jedno podsumowanie z listą.
++export function zPodsumowaniem(org,kto,sport,medale,odzyskane){
++  const wazne=new Map(medale.filter(b=>b.stan==='ważna').map(b=>[b.id,b])),l=odzyskane.filter(o=>wazne.has(o.id))
++  if(!l.length)return sport
++  const pusty={kto,osoby:[],relacje:[],wpisy:[],pojedynki:[]},ciche=new Set(zdarzenia(org,pusty,l.map(o=>wazne.get(o.id)),[],[]).map(z=>z.nr))
++  return [...sport.map(z=>ciche.has(z.nr)?{...z,cicha:true}:z),...Object.entries(Object.groupBy(l,o=>o.nr)).map(([partia,lista])=>({
++    nr:createHash('sha256').update(JSON.stringify([org,kto,'Odzyskane osiągnięcia',+partia])).digest('hex'),typ:'Odzyskane osiągnięcia',
++    odznaki:lista.map(o=>({id:o.id,nazwa:definicje.find(d=>d.id===o.id)?.name??o.id,dzien:kluczDaty(new Date(o.czas))}))}))]
++}
+ // Nigdy nie mieszaj decyzji dotyczącej importu z medalem za mobilność.
+ // Zdobyta odznaka zostaje w gablocie także po korekcie treningu (Dyrektor, 31.12.2026). Ocena z dziennika jest obok, w polu one, a odebrać odznakę
+ // może tylko osobne rozstrzygnięcie organizatora (heritage_decyzje).
+@@ -182,14 +191,15 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
+         obserwowani:stan.osoby.filter(o=>o.obserwuje).length,
+         zaakceptowane:stan.relacje.filter(r=>r.typ==='znajomi'&&r.do===m.konto).length,
+         dawne:stan.relacje.filter(r=>r.typ==='znajomi'&&r.kiedy<t-365*86400000).length,
+-        ...porty.fakty?.(s.id)})
++        ...porty.fakty?.(s.id)},porty.rowery?.(s.id))
+       m.sprawdzAktualnosc()
+       const biegi=aktywnosci(m.zmiany,t)
+       // Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage. Cel zmieniony później nie ocenia dawnego tygodnia.
+       const celDawny=biegi.length&&p.celeTygodni?celW(p.celeTygodni(s.id),poniedzialek(kluczDaty(new Date(biegi.at(-1).utc)))):m.cel
+       const medale=uzgodnij(wynik.lista,decyzje)
+       const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
+-      const sport=zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania)
++      const odzyskane=h.odzyskane()
++      const sport=zPodsumowaniem(m.org,stan.kto,zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania),medale,odzyskane)
+       db.prepare('INSERT OR REPLACE INTO heritage_sygnaly VALUES(?,?,?)').run(m.org,m.konto,JSON.stringify(sport))
+       return {sezon:sezon(biegi,t,cele[0].start),celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:celDawny,metry:tydzienImportu(biegi).map(b=>b.metry)}),
+         historia:medale.map(b=>({...b,ocena:polityka(b,{
+@@ -201,7 +211,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
+     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))
+     const args=[m.org,m.konto]
+     const sport=db.prepare('SELECT lista FROM heritage_sygnaly WHERE org=? AND konto=?').get(...args)
+-    const lista=zdarzenia(m.org,grupa.czytaj(podmiot,'skrzynka'),[],[],[]).concat(JSON.parse(sport?.lista??'[]'))
++    const lista=zdarzenia(m.org,grupa.czytaj(podmiot,'skrzynka'),[],[],[]).concat(JSON.parse(sport?.lista??'[]').filter(z=>!z.cicha))
+     m.sprawdzAktualnosc()
+     if(q.typ==='przeczytano')wymagaj(typeof q.nr==='string'&&lista.some(w=>w.nr===q.nr))
+     return wlasciciel.skrzynka(k,lista,q.nr,sprawdz)
+diff --git a/one/heritage/przeliczenie.mjs b/one/heritage/przeliczenie.mjs
+new file mode 100644
+index 00000000..07dacdc8
+--- /dev/null
++++ b/one/heritage/przeliczenie.mjs
+@@ -0,0 +1,52 @@
++// Włącznik i rejestr odznak okresowych liczonych według daty treningu (Dyrektor, 31.12.2026). Samo wgranie kodu niczego nie zmienia:
++// dopóki operator nie włączy przeliczenia, reguły działają po staremu. Przeliczenie odbywa się przy zwykłym odczycie sportu, w tej samej transakcji co przyznanie,
++// więc przerwanie w dowolnym miejscu zostawia konto albo przed, albo po, a ponowne uruchomienie niczego nie dubluje.
++//   czynne       odznaki okresowe liczą się z całej historii; te sprzed włączenia trafiają do rejestru odzyskanych i do jednego podsumowania
++//   wstrzymane   nic nowego nie przybywa, a wszystko, co przyznano, zostaje w gablocie
++//   wycofane     odzyskane odznaki zostały usunięte, bo przeliczenie było błędne. To wyjście awaryjne, a nie skutek korekty treningu
++const NAZWA='odznaki-okresowe-v1'
++const blad=(kod,t)=>Object.assign(Error(t),{kod})
++export function tabelePrzeliczenia(db){
++  db.exec(`CREATE TABLE IF NOT EXISTS heritage_przeliczenia(
++    nazwa TEXT PRIMARY KEY,stan TEXT NOT NULL CHECK(stan IN ('czynne','wstrzymane','wycofane')),od INTEGER NOT NULL,zmiana INTEGER NOT NULL);
++    CREATE TABLE IF NOT EXISTS heritage_odzyskane(
++    org TEXT,konto TEXT,id TEXT,nr INTEGER,czas INTEGER,zapisano INTEGER,wlasna INTEGER,PRIMARY KEY(org,konto,id))`)
++}
++export const stanPrzeliczenia=db=>{const w=db.prepare('SELECT stan,od,zmiana FROM heritage_przeliczenia WHERE nazwa=?').get(NAZWA);return w?{...w}:null}
++export const odzyskane=(db,org,konto)=>db.prepare('SELECT id,nr,czas,zapisano FROM heritage_odzyskane WHERE org=? AND konto=? ORDER BY nr,czas,id').all(org,konto).map(w=>({...w}))
++function transakcja(db,fn){
++  db.exec('BEGIN IMMEDIATE')
++  try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
++}
++const ustaw=(db,stan,od,teraz)=>db.prepare('INSERT INTO heritage_przeliczenia VALUES(?,?,?,?) ON CONFLICT(nazwa) DO UPDATE SET stan=excluded.stan,od=excluded.od,zmiana=excluded.zmiana').run(NAZWA,stan,od,teraz)
++// Drugie włączenie czynnego przeliczenia nie przesuwa granicy „sprzed włączenia”, więc restart w trakcie jest bezpieczny.
++export function wlacz(db,teraz){
++  if(!Number.isSafeInteger(teraz))throw blad(400,'Brak chwili włączenia.')
++  tabelePrzeliczenia(db)
++  return transakcja(db,()=>{const s=stanPrzeliczenia(db);if(s?.stan!=='czynne')ustaw(db,'czynne',teraz,teraz);return stanPrzeliczenia(db)})
++}
++export function wstrzymaj(db,teraz){
++  tabelePrzeliczenia(db)
++  return transakcja(db,()=>{const s=stanPrzeliczenia(db);if(s?.stan==='wycofane')throw blad(409,'Przeliczenie jest już wycofane.');if(s?.stan==='czynne')ustaw(db,'wstrzymane',s.od,teraz);return stanPrzeliczenia(db)})
++}
++// Usuwa wyłącznie to, co dopisało przeliczenie: wiersz niezmieniony od wpisania, bez decyzji rozjemcy i taki, którego dotychczasowa reguła sama by wtedy nie dała.
++// Odznaki z BiegaMy.run, zdobyte przed włączeniem i zdobyte na bieżąco po nim zostają. Historia ocen też zostaje.
++export function wycofaj(db,teraz,{potwierdzam}={}){
++  if(potwierdzam!==true)throw blad(400,'Wycofanie usuwa odzyskane odznaki. Potrzebne jest potwierdzenie.')
++  tabelePrzeliczenia(db)
++  return transakcja(db,()=>{
++    const s=stanPrzeliczenia(db);if(!s)throw blad(409,'Przeliczenia nie włączono.')
++    const wszystkie=db.prepare('SELECT count(*) AS n FROM heritage_odzyskane').get().n
++    const {changes}=db.prepare(`DELETE FROM heritage_medale AS m WHERE EXISTS(SELECT 1 FROM heritage_odzyskane o WHERE (o.org,o.konto,o.id,o.nr,o.czas)=(m.org,m.konto,m.id,m.nr,m.czas) AND o.wlasna=0)
++      AND NOT EXISTS(SELECT 1 FROM heritage_decyzje d WHERE (d.org,d.konto,d.id)=(m.org,m.konto,m.id))`).run()
++    db.exec(`DELETE FROM heritage_sygnaly WHERE EXISTS(SELECT 1 FROM heritage_odzyskane o WHERE (o.org,o.konto)=(heritage_sygnaly.org,heritage_sygnaly.konto));DELETE FROM heritage_odzyskane`)
++    ustaw(db,'wycofane',s.od,teraz)
++    return {usuniete:Number(changes),zostaly:wszystkie-Number(changes)}
++  })
++}
++// Same liczby do odbioru, bez kont.
++export function raport(db){
++  tabelePrzeliczenia(db)
++  const l=db.prepare('SELECT konto,org,count(*) AS n FROM heritage_odzyskane GROUP BY org,konto').all(),po=db.prepare('SELECT id,count(*) AS n FROM heritage_odzyskane GROUP BY id ORDER BY id').all()
++  return {stan:stanPrzeliczenia(db),odzyskanych:l.reduce((n,x)=>n+x.n,0),osob:l.length,najwiecej:Math.max(0,...l.map(x=>x.n)),odznaki:Object.fromEntries(po.map(x=>[x.id,x.n]))}
++}
 diff --git a/one/heritage/reguly.mjs b/one/heritage/reguly.mjs
-index 8d47e987..a9f965de 100644
+index 8d47e987..2d22d7a4 100644
 --- a/one/heritage/reguly.mjs
 +++ b/one/heritage/reguly.mjs
 @@ -5,6 +5,7 @@ import {readFileSync,existsSync} from 'node:fs'
  import {createHash} from 'node:crypto'
  import {runInNewContext} from 'node:vm'
  import {katalog,wyzwania} from '../odznaki.mjs'
-+import {osiagniecia} from '../sport-science/odznaki-okresy.mjs'
++import {jedenWysilek,osiagniecia} from '../sport-science/odznaki-okresy.mjs'
  import {isRunType,rodzajBiegu} from '../../supabase/functions/_shared/reguly-treningow.mjs'
  
  const root=new URL('../../',import.meta.url)
-@@ -67,11 +68,14 @@ const program=[
+@@ -67,11 +68,19 @@ const program=[
    funkcja,'_checkBadgeRules(logs,ctx)'
  ].join('\n')
  
 +const doOceny=(zmiany,teraz)=>aktywnosci(zmiany,teraz).filter(z=>isRunType(z.typ)||
 +  (z.typ==='Mobilność'&&z.metry===0&&z.zrodlo==='recznie'))
-+// Tygodnie i miesiące, także minione. Te same warunki, sprawdzone po każdej aktywności według jej daty. Wynik: odznaka i chwila, w której padł warunek.
-+export const okresowe=(zmiany,teraz)=>new Map(osiagniecia(doOceny(zmiany,teraz),{teraz}).map(x=>[x.id,x.utc]))
++// Tygodnie i miesiące, także minione: te same warunki po każdej aktywności, według jej daty. Jeden wysiłek z kilku urządzeń liczy się raz.
++// rowery: jazdy z zegarka [{utc,czas}]. Wynik: odznaka i chwila treningu, który spełnił warunek.
++export function okresowe(zmiany,teraz,rowery=[]){
++  const bezGodziny=new Set(zmiany.filter(z=>z.bezGodziny).map(z=>z.id))
++  const l=jedenWysilek(doOceny(zmiany,teraz).map(z=>bezGodziny.has(z.id)?{...z,bezGodziny:true}:z),rowery)
++  return new Map(osiagniecia(l,{teraz}).map(x=>[x.id,x.utc]))
++}
  // Tylko liczniki serwera. Brak danych nie jest podstawą do cofania decyzji.
  export async function ocena(zmiany,teraz,fakty={}){
    wymagaj(Intl.DateTimeFormat().resolvedOptions().timeZone==='Europe/Warsaw')
@@ -56,43 +264,260 @@ index 8d47e987..a9f965de 100644
    const ids=new Set()
    const licznik=k=>{const n=fakty[k]??null;wymagaj(n===null||Number.isSafeInteger(n)&&n>=0);return n}
    const ctx={znajomi:licznik('znajomi'),signups:licznik('signups')}
+diff --git a/one/klub.mjs b/one/klub.mjs
+index b39eabd4..e659b832 100644
+--- a/one/klub.mjs
++++ b/one/klub.mjs
+@@ -7,6 +7,7 @@ import {dziennikAktywnosci} from './dziennik-aktywnosci.mjs'
+ import {planZawodnika} from './plan-zawodnika.mjs'
+ import {rozmowaTreningu} from './rozmowa-treningu.mjs'
+ import {faktyOdznak} from './heritage/fakty-odznak.mjs'
++import {jazdyZZegarka} from './heritage/jazdy.mjs'
+ import {samodzielny} from './samodzielny.mjs'
+ import {zawody} from './zawody.mjs'
+ import {konsultacje} from './konsultacje.mjs'
+@@ -517,6 +518,6 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
+     // Kto wyłączył żarty albo woli krócej, ma tak samo przy lustrze i na maszynie w studiu. Studio dostaje dwie odpowiedzi „tak” albo „nie”, nic więcej.
+     let zapisane=null
+     const sposobOsoby=(org,konto)=>{zapisane??=preferencjeWieslawa(db);return sposob(ustawieniaWieslawa(zapisane.aktualne({org,konto})))}
+-    return {czeslaw:host=>silnikCzeslawa({db,straznik:czuwanie(),...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()}
++    return {czeslaw:host=>silnikCzeslawa({db,straznik:czuwanie(),...host}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),jazdy:jazdyZZegarka(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()}
+   }catch(e){try{plany?.zamknij()}catch{}zapas?.zamknij();db.close();throw e}
+ }
+diff --git a/one/migracja/powrot.mjs b/one/migracja/powrot.mjs
+index afa66bb2..4ffc89e6 100644
+--- a/one/migracja/powrot.mjs
++++ b/one/migracja/powrot.mjs
+@@ -174,7 +174,7 @@ export const ROZLICZONE=Object.freeze({
+   klub:`plan_biegow odcinki_biegu dopiski_planu wykonania_planu warsztat_trenera wdrozenia_planu plany_wlasne kopie_planow notatki_trenera bloki_planu rekordy_osobiste starty_zawodnika
+     aktywnosci rodzaje_biegow odczucia_treningu odpowiedzi_treningu profile_sportowe zgloszenia_bolu jadlospis partie_fit przyjete_importy decyzje_fit sygnaly_biegu
+     intervals_polaczenia intervals_plan intervals_aktywnosci dawne dawne_osoby dawne_pytania`.trim().split(/\s+/),
+-  heritage:'hv_wpisy hv_komentarze hv_reakcje hv_relacje hv_osoby hv_pojedynki hv_historia hv_media heritage_podstawy heritage_decyzje heritage_oceny heritage_medale heritage_import heritage_sygnaly'.split(' ')
++  heritage:'hv_wpisy hv_komentarze hv_reakcje hv_relacje hv_osoby hv_pojedynki hv_historia hv_media heritage_podstawy heritage_decyzje heritage_oceny heritage_medale heritage_odzyskane heritage_import heritage_sygnaly'.split(' ')
+ })
+ function resztaModulow(czytaj,org,osoba,dziennik){
+   const zostaje={},ile=(baza,sql,gdzie)=>[...osoba.keys()].filter(konto=>czytaj(baza,sql,{k:konto,...(gdzie?{org}:{})}).length).length
 diff --git a/one/odznaki-okresowe.test.mjs b/one/odznaki-okresowe.test.mjs
 new file mode 100644
-index 00000000..7728b511
+index 00000000..bdeaeb22
 --- /dev/null
 +++ b/one/odznaki-okresowe.test.mjs
-@@ -0,0 +1,21 @@
+@@ -0,0 +1,102 @@
 +process.env.TZ='Europe/Warsaw'
 +import test from 'node:test'
 +import assert from 'node:assert/strict'
++import {existsSync,mkdtempSync,rmSync} from 'node:fs'
++import {spawnSync} from 'node:child_process'
++import {dirname,join} from 'node:path'
++import {tmpdir} from 'node:os'
 +import {DatabaseSync} from 'node:sqlite'
 +import {swiat,utc} from './convergence/swiat-fit.mjs'
-+// Dostawa EARNED IS EARNED na prawdziwym serwerze One: Genesis, klub i Heritage przez HTTP. Wszystkie konta i treści zmyślone.
-+const baza=(p,f)=>{const db=new DatabaseSync(p,{timeout:5000});try{return f(db)}finally{db.close()}}
-+const swiatO=t=>swiat(t,{teraz:utc('2026-12-23T17:00:00Z'),srodowisko:{beta:'Zamknięta Beta'}})
++import {raport,stanPrzeliczenia,wlacz,wstrzymaj,wycofaj} from './heritage/przeliczenie.mjs'
++import {odciski,proba,przelicz,zmienione} from './przelicz-odznaki.mjs'
++import {noweZdarzenia} from './widok-rozmow.mjs'
++import {jestPostgres} from './supabase-test/postgres.mjs'
++import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
++import {opis,rozlicz} from './migracja/rozliczenie.mjs'
++import {MIN,TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
++// Decyzja „według daty treningu, z całej historii” na prawdziwym serwerze One przez HTTP. Wszystkie konta i treści zmyślone.
++const T=utc('2026-12-23T17:00:00Z'),baza=(p,f)=>{const db=new DatabaseSync(p,{timeout:5000});try{return f(db)}finally{db.close()}}
++const swiatO=t=>swiat(t,{teraz:T,srodowisko:{beta:'Zamknięta Beta'}})
 +async function biegi(x,s,lista){let {wersja}=await x.dziennik(s);for(const [start,metry=5000,czas=1800] of lista){await x.s.ok('zapiszReczny',{utc:utc(start),metry,czas,wersja,potwierdzam:true},s);wersja=(await x.dziennik(s)).wersja}}
++const LISTOPAD=[['2026-11-02T10:00:00Z',21000,7000],['2026-11-04T10:00:00Z',21000,7000],['2026-11-07T10:00:00Z',10000,3500],['2026-11-08T10:00:00Z',10000,3500]]
++const medale=x=>baza(x.s.pliki.heritage,db=>db.prepare('SELECT konto,id,nr,czas FROM heritage_medale ORDER BY konto,id').all().map(w=>({...w})))
++const ma=(x,konto='ania')=>new Map(medale(x).filter(m=>m.konto===konto).map(m=>[m.id,new Date(m.czas).toISOString().slice(0,10)]))
++const her=(x,fn)=>baza(x.s.pliki.heritage,fn),skrzynka=async(x,s)=>(await x.s.ok('zdarzenia',{},s)).zdarzenia
++const przeczytajWszystko=async(x,s)=>{for(const z of await skrzynka(x,s))if(z.nowa)await x.s.ok('zdarzenia',{nr:z.nr},s)}
 +
-+test('odznaki okresowe: aplikacja otwarta dopiero po końcu miesiąca i roku, bez drugiej odznaki przy ponowieniu',async t=>{
-+  const x=await swiatO(t),ania=await x.wejdz('ania')
-+  await biegi(x,ania,[['2026-11-02T10:00:00Z',21000,7000],['2026-11-04T10:00:00Z',21000,7000],['2026-11-07T10:00:00Z',10000,3500],['2026-11-08T10:00:00Z',10000,3500]])
-+  const s=await x.sport(ania),b=id=>s.historia.find(b=>b.id===id),dzien=b=>new Date(b.czas).toISOString().slice(0,10)
-+  assert.equal(dzien(b('60km_tydzien')),'2026-11-08');assert.equal(dzien(b('40km_tydzien')),'2026-11-04');assert.equal(dzien(b('50km_miesiaca')),'2026-11-07');assert.equal(dzien(b('weekend_runner')),'2026-11-08');assert.equal(b('80km_tydzien'),undefined)
-+  const przed=baza(x.s.pliki.heritage,db=>db.prepare("SELECT id,czas FROM heritage_medale WHERE konto='ania' ORDER BY id").all().map(x=>({...x})))
-+  x.czas(utc('2027-02-10T10:00:00Z'));await x.restart();await x.sport(await x.wejdz('ania'));await x.sport(await x.wejdz('ania'))
-+  assert.deepEqual(baza(x.s.pliki.heritage,db=>db.prepare("SELECT id,czas FROM heritage_medale WHERE konto='ania' ORDER BY id").all().map(x=>({...x}))),przed)
-+  await biegi(x,await x.wejdz('ania'),[['2026-12-28T10:00:00Z',14000,5000],['2027-01-03T10:00:00Z',66000,24000]])
-+  const r=await x.sport(await x.wejdz('ania'));assert.equal(dzien(r.historia.find(b=>b.id==='80km_tydzien')),'2027-01-03','tydzień na przełomie roku')
++test('samo wgranie niczego nie zmienia; po włączeniu wracają odznaki z datą treningu i jedno podsumowanie',async t=>{
++  const x=await swiatO(t),ania=await x.wejdz('ania');await biegi(x,ania,LISTOPAD);await x.sport(ania);await przeczytajWszystko(x,ania)
++  assert.ok(!ma(x).has('60km_tydzien'),'dziś przepada');const przed=medale(x)
++  her(x,db=>wlacz(db,T));x.czas(T+60000);const s=await x.sport(ania),m=ma(x)
++  assert.deepEqual(['60km_tydzien','40km_tydzien','50km_miesiaca','weekend_runner'].map(id=>m.get(id)),['2026-11-08','2026-11-04','2026-11-07','2026-11-08']);assert.ok(!m.has('80km_tydzien'))
++  assert.deepEqual(medale(x).filter(m=>przed.some(p=>p.konto===m.konto&&p.id===m.id)),przed,'wcześniejsze bez zmian');assert.ok(s.historia.some(b=>b.id==='60km_tydzien'))
++  const nowe=(await skrzynka(x,ania)).filter(z=>z.nowa);assert.deepEqual(nowe.map(z=>z.typ),['Odzyskane osiągnięcia']);const [z]=nowe
++  assert.equal(z.odznaki.length,medale(x).length-przed.length);assert.deepEqual(z.odznaki.find(o=>o.id==='60km_tydzien'),{id:'60km_tydzien',nazwa:'60 km / tydzień',dzien:'2026-11-08'})
++  assert.equal((await x.s.ok('powiadomienia',{},ania)).spolecznosc,1);await x.s.ok('zdarzenia',{nr:z.nr},ania);assert.equal((await x.s.ok('powiadomienia',{},ania)).spolecznosc,0)
++  // Bieżąca odznaka po włączeniu powiadamia jak zwykle.
++  x.czas(utc('2026-12-24T17:00:00Z'));const jutro=await x.wejdz('ania');await biegi(x,jutro,[['2026-12-24T08:00:00Z',22000,8000]]);await x.sport(jutro)
++  const po=(await skrzynka(x,jutro)).filter(z=>z.nowa).map(z=>z.typ);assert.ok(po.includes('Zdobyta odznaka')&&!po.includes('Odzyskane osiągnięcia'),po.join())
 +})
++test('ekran pokazuje podsumowanie jako jeden wiersz z listą i przyciskiem do gabloty',()=>{
++  const slowa=[],el=(p,tag,t='')=>{slowa.push(tag+':'+t);return {}},guziki=[]
++  noweZdarzenia({},[{nr:'1',typ:'Odzyskane osiągnięcia',nowa:true,odznaki:[{id:'a',nazwa:'60 km / tydzień',dzien:'2026-11-08'},{id:'b',nazwa:'Weekend runner',dzien:'2026-11-08'}]}],{el,przycisk:(p,t)=>guziki.push(t),przeczytaj(){},dalej(){},odznaki(){}})
++  assert.deepEqual(slowa.filter(s=>/^(p|summary|li):/.test(s)),['p:Odzyskane osiągnięcia','summary:Odznaki z dawnych treningów · 2','li:60 km / tydzień · 08.11.2026','li:Weekend runner · 08.11.2026']);assert.equal(guziki[0],'Zobacz odznaki')
++})
++test('tydzień na przełomie roku, późny import i korekta',async t=>{
++  const x=await swiatO(t);let ania=await x.wejdz('ania');await biegi(x,ania,[['2026-12-22T10:00:00Z',5000,1800]]);await x.sport(ania);her(x,db=>wlacz(db,T))
++  x.czas(utc('2027-02-10T10:00:00Z'));ania=await x.wejdz('ania');await biegi(x,ania,[['2027-01-03T10:00:00Z',66000,24000],['2026-12-28T10:00:00Z',14000,5000]]);await x.sport(ania)
++  assert.equal(ma(x).get('80km_tydzien'),'2027-01-03')
++  const w=(await x.dziennik(ania)).historia.find(h=>h.wersje.at(-1).metry===66000);await x.s.ok('koryguj',{wersja:(await x.dziennik(ania)).wersja,id:w.id,dostawca:w.dostawca,operacja:'wycofaj'},ania)
++  const s=await x.sport(ania);assert.ok(ma(x).has('80km_tydzien'),'zdobyta zostaje');assert.ok(!s.spelnione.includes('80km_tydzien'))
++})
++test('jeden wysiłek z dwóch urządzeń i jazda zapisana jako bieg liczą się poprawnie',async t=>{
++  const x=await swiatO(t),ania=await x.wejdz('ania'),ela=await x.wejdz('ela');await biegi(x,ania,[['2026-11-03T10:00:00Z',25000,9000]]);await biegi(x,ela,[['2026-11-03T10:00:00Z',25000,9000]])
++  const dopisz=(konto,id,start,metry,czas)=>baza(x.s.pliki.klub,db=>{const w=JSON.parse(db.prepare('SELECT zapis FROM przyjete_importy WHERE konto=?').get(konto).zapis);db.prepare('INSERT INTO przyjete_importy(org,konto,dostawca,id,wersja,zapis) VALUES(?,?,?,?,?,?)').run('bm',konto,'intervals',id,1,JSON.stringify({...w,id,dostawca:'intervals',zrodlo:'sprzet',utc:utc(start),metry,czas,ruch:null}))})
++  dopisz('ania','z1','2026-11-03T10:00:30Z',25300,9010);dopisz('ela','z2','2026-11-05T10:00:00Z',30000,4300)
++  // Ela: zegarek zapisał ten sam czas jako rower.
++  baza(x.s.pliki.klub,db=>{db.exec('CREATE TABLE IF NOT EXISTS intervals_aktywnosci(org TEXT,konto TEXT,id TEXT,stan TEXT,podpis TEXT,dzien TEXT,dane TEXT,kolizje TEXT,brak INTEGER)');db.prepare('INSERT INTO intervals_aktywnosci VALUES(?,?,?,?,?,?,?,?,?)').run('bm','ela','r1','inna','','2026-11-05',JSON.stringify({nazwa:'Rower',utc:utc('2026-11-05T10:00:10Z'),czas:4300,metry:30100}),null,null)})
++  her(x,db=>wlacz(db,T));x.czas(T+1000);await x.sport(ania);await x.sport(ela)
++  assert.deepEqual([ma(x).has('20km_tydzien'),ma(x).has('40km_tydzien')],[true,false]);assert.deepEqual([ma(x,'ela').has('20km_tydzien'),ma(x,'ela').has('40km_tydzien')],[true,false])
++})
++test('przerwanie w połowie, ponowne uruchomienie, wstrzymanie i wycofanie; wyniki akcji bez zmian',async t=>{
++  const x=await swiatO(t),ania=await x.wejdz('ania'),ela=await x.wejdz('ela'),katalog=dirname(x.s.pliki.heritage);await biegi(x,ania,LISTOPAD);await biegi(x,ela,LISTOPAD);await x.sport(ania);await x.sport(ela)
++  // Zamknięta akcja z zamrożonym wynikiem i ręczna decyzja rozjemcy.
++  her(x,db=>{db.exec('CREATE TABLE zamrozony_wynik_akcji(id TEXT,metry INTEGER)');db.prepare('INSERT INTO zamrozony_wynik_akcji VALUES(?,?)').run('mikolajkowy',123456)})
++  const przed=medale(x),d0=odciski(katalog);await x.s.stop()
++  her(x,db=>wlacz(db,T+1));const zegar=()=>T+5000
++  await assert.rejects(przelicz(katalog,{zegar,poKoncie:w=>{if(w.kont===1)throw Error('brak prądu')}}),/brak prądu/)
++  const polowa=her(x,raport);assert.equal(polowa.osob,1)
++  // Drugie włączenie po przerwie nie przesuwa granicy.
++  her(x,db=>assert.equal(wlacz(db,T+4000).od,T+1));await przelicz(katalog,{zegar});const r=her(x,raport),m1=medale(x);assert.equal(r.osob,2);assert.equal(r.odzyskanych,2*polowa.odzyskanych)
++  await przelicz(katalog,{zegar});assert.deepEqual(medale(x),m1);assert.deepEqual(zmienione(d0,odciski(katalog)),[])
++  her(x,db=>db.exec("CREATE TRIGGER stop BEFORE DELETE ON heritage_odzyskane WHEN old.konto='ela' BEGIN SELECT RAISE(ABORT,'przerwane'); END"))
++  assert.throws(()=>her(x,db=>wycofaj(db,T+5500,{potwierdzam:true})),/przerwane/);assert.deepEqual(medale(x),m1,'przerwane wycofanie nic nie usuwa');her(x,db=>db.exec('DROP TRIGGER stop'))
++  her(x,db=>{db.prepare("INSERT INTO heritage_decyzje(org,konto,id,stan,czas,autor,powod) VALUES('bm','ela','60km_tydzien','ważna',?,'ewa','próba')").run(T+5600);assert.throws(()=>wycofaj(db,T+6000),e=>e.kod===400);assert.equal(wstrzymaj(db,T+6000).stan,'wstrzymane')})
++  assert.deepEqual(medale(x),m1,'wstrzymanie zostawia odznaki')
++  const w=her(x,db=>wycofaj(db,T+7000,{potwierdzam:true}));assert.deepEqual(w,{usuniete:r.odzyskanych-1,zostaly:1});assert.deepEqual(medale(x).filter(m=>!(m.konto==='ela'&&m.id==='60km_tydzien')),przed)
++  assert.deepEqual(her(x,db=>wycofaj(db,T+8000,{potwierdzam:true})),{usuniete:0,zostaly:0});await przelicz(katalog,{zegar:()=>T+9000});assert.equal(medale(x).length,przed.length+1,'po wycofaniu działają dawne reguły')
++  her(x,db=>wlacz(db,T+10000));await przelicz(katalog,{zegar:()=>T+11000});assert.deepEqual(medale(x).map(({nr,...m})=>m),m1.map(({nr,...m})=>m),'ponowne włączenie daje ten sam wynik')
++  assert.equal(her(x,stanPrzeliczenia).stan,'czynne')
++})
++test('narzędzie operatora: próba na kopii nie dotyka oryginału, włączenie wymaga kopii',async t=>{
++  const x=await swiatO(t),ania=await x.wejdz('ania'),katalog=dirname(x.s.pliki.heritage);await biegi(x,ania,LISTOPAD);await x.sport(ania);await x.s.stop()
++  const przed=odciski(katalog),p=await proba(katalog,{zegar:()=>T+5000});assert.equal(p.dobrze,true,JSON.stringify(p));assert.ok(p.odzyskanych>=4);assert.equal(p.wycofanie.usuniete+p.wycofanie.zostaly,p.odzyskanych);assert.deepEqual(odciski(katalog),przed)
++  assert.doesNotMatch(JSON.stringify(p),/ania/)
++  const tmp=mkdtempSync(join(tmpdir(),'odznaki-test-'));t.after(()=>rmSync(tmp,{recursive:true,force:true}))
++  const uruchom=(...a)=>spawnSync(process.execPath,['--no-warnings',new URL('./przelicz-odznaki.mjs',import.meta.url).pathname,katalog,...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw'}})
++  assert.equal(uruchom('wlacz').status,2);assert.deepEqual(odciski(katalog),przed)
++  const kopia=join(tmp,'przed.sqlite'),r=uruchom('wlacz','--kopia',kopia);assert.equal(r.status,0,r.stderr);assert.ok(existsSync(kopia));assert.equal(JSON.parse(r.stdout).stan,'czynne')
++  assert.equal(uruchom('wycofaj','--kopia',join(tmp,'b.sqlite')).status,2,'bez potwierdzenia');assert.equal(uruchom('wycofaj','--kopia',kopia,'--potwierdzam').status,1,'kopii nie nadpisujemy')
++})
++test('po przejściu z BiegaMy.run: dawne odznaki i zamknięty Bieg Mikołajkowy bez zmian, a rozliczenie przejścia dalej się zgadza',{skip:jestPostgres?false:'brak Postgresa na tym komputerze',timeout:120000},async()=>{
++  const s=scena()
++  try{
++    const A=s.eksportuj(),katalog=s.nowy(),zegar=()=>TERAZ+10*MIN,pozniej=()=>TERAZ+20*MIN;await wczytaj({paczka:A.paczka,katalog,wlasciciel:ath('trener'),zegar})
++    const czytaj=sql=>baza(join(katalog,'heritage.sqlite'),db=>db.prepare(sql).all().map(w=>({...w}))),dawne=()=>czytaj('SELECT * FROM heritage_medale WHERE nr<0 ORDER BY konto,id')
++    const akcje=async()=>{const one=otworzOne(katalog,{zegar:pozniej});try{const {org,konto}=baza(one.pliki.klub,db=>db.prepare('SELECT org,konto FROM dawne_osoby WHERE zrodlo=?').get(ath('ala')));const id=one.p.otworz(konto,org,'zawodnik');return JSON.stringify(await one.spolecznosc({id,rewizja:one.p.kontekst(id).rewizja},{typ:'akcje'}))}finally{one.zamknij()}}
++    const p=await proba(katalog,{zegar:pozniej});assert.equal(p.dobrze,true,JSON.stringify(p));assert.ok(p.konta.kont>0)
++    await przelicz(katalog,{zegar:pozniej});const d=dawne(),a=await akcje(),o=odciski(katalog);assert.ok(d.length);assert.match(a,/Mikołajkowy/)
++    baza(join(katalog,'heritage.sqlite'),db=>wlacz(db,pozniej()));await przelicz(katalog,{zegar:()=>TERAZ+30*MIN})
++    assert.deepEqual(dawne(),d);assert.equal(await akcje(),a);assert.deepEqual(zmienione(o,odciski(katalog)),[]);const r=rozlicz({paczka:A.paczka,katalog});assert.ok(r.ok,opis(r))
++  }finally{s.zamknij()}
++})
+diff --git a/one/przelicz-odznaki.mjs b/one/przelicz-odznaki.mjs
+new file mode 100644
+index 00000000..b28d3393
+--- /dev/null
++++ b/one/przelicz-odznaki.mjs
+@@ -0,0 +1,83 @@
++// Narzędzie operatora do przeliczenia odznak z całej historii. Serwer One musi być zatrzymany przy każdym poleceniu poza stan i proba.
++//   node one/przelicz-odznaki.mjs <katalog baz> stan
++//   node one/przelicz-odznaki.mjs <katalog baz> proba                       cała droga na kopii: włączenie, przeliczenie, powtórka, wycofanie. Oryginał bez zmian
++//   node one/przelicz-odznaki.mjs <katalog baz> wlacz --kopia <plik>        kopia bazy odznak i włączenie. Konta przeliczą się przy najbliższym wejściu
++//   node one/przelicz-odznaki.mjs <katalog baz> przelicz                    to samo dla wszystkich kont od razu, można przerwać i powtórzyć
++//   node one/przelicz-odznaki.mjs <katalog baz> wstrzymaj                   nic nowego nie przybywa, przyznane zostają
++//   node one/przelicz-odznaki.mjs <katalog baz> wycofaj --kopia <plik> --potwierdzam
++// Wypisuje same liczby, bez kont i nazw.
++import {createHash} from 'node:crypto'
++import {existsSync,mkdtempSync,rmSync} from 'node:fs'
++import {tmpdir} from 'node:os'
++import {join} from 'node:path'
++import {fileURLToPath} from 'node:url'
++import {DatabaseSync} from 'node:sqlite'
++import {plikiW} from './hosting/kopie.mjs'
++import {otworzOne} from './migracja/wczytaj.mjs'
++import {raport,stanPrzeliczenia,wlacz,wstrzymaj,wycofaj} from './heritage/przeliczenie.mjs'
++
++const baza=(plik,fn,o={})=>{const db=new DatabaseSync(plik,{timeout:5000,...o});try{return fn(db)}finally{db.close()}}
++const kopiuj=(z,do_)=>{if(existsSync(do_))throw Error('Plik kopii już istnieje: '+do_);baza(z,db=>db.prepare('VACUUM INTO ?').run(do_),{readOnly:true})
++  if(baza(do_,db=>db.prepare('PRAGMA integrity_check').get().integrity_check,{readOnly:true})!=='ok')throw Error('Kopia jest uszkodzona.')}
++// Tabele, które wolno zmienić przeliczeniu i zwykłemu odczytowi sportu. Wszystko inne, z akcjami i ich zamkniętymi wynikami, ma zostać co do bajtu.
++const WOLNO=new Set(['heritage.heritage_medale','heritage.heritage_oceny','heritage.heritage_sygnaly','heritage.heritage_przeliczenia','heritage.heritage_odzyskane','heritage.heritage_import','heritage.heritage_stan','klub.zdarzenia'])
++export function odciski(katalog){
++  const w={}
++  for(const [nazwa,plik] of Object.entries(plikiW(katalog)))if(existsSync(plik))baza(plik,db=>{
++    for(const {name} of db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all()){
++      const h=createHash('sha256');for(const r of db.prepare(`SELECT * FROM "${name}"`).all().map(r=>JSON.stringify(r,(k,v)=>v instanceof Uint8Array?Buffer.from(v).toString('base64'):v)).sort())h.update(r+'\n')
++      w[nazwa+'.'+name]=h.digest('hex')
++    }},{readOnly:true})
++  return w
++}
++export const zmienione=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]&&!WOLNO.has(k)).sort()
++export async function przelicz(katalog,{zegar=Date.now,poKoncie=()=>{}}={}){
++  const one=otworzOne(katalog,{zegar}),w={kont:0,czeka:0,bezDostepu:0}
++  try{
++    const konta=baza(one.pliki.klub,db=>db.prepare('SELECT DISTINCT org,konto FROM przyjete_importy ORDER BY org,konto').all(),{readOnly:true})
++    for(const {org,konto} of konta){
++      let s
++      try{s=one.p.otworz(konto,org,'zawodnik');await one.spolecznosc({id:s,rewizja:one.p.kontekst(s).rewizja},{typ:'sport'});w.kont++}
++      // 409: nierozstrzygnięty import. 401 i 403: konto zamknięte albo bez dostępu. Takie konto przeliczy się samo, gdy osoba wejdzie do aplikacji.
++      catch(e){if(e.kod===409)w.czeka++;else if([401,403,404].includes(e.kod))w.bezDostepu++;else throw e}
++      finally{if(s)one.p.zamknij(s)}
++      await poKoncie(w)
++    }
++  }finally{one.zamknij()}
++  return w
++}
++const medale=katalog=>baza(plikiW(katalog).heritage,db=>JSON.stringify(db.prepare('SELECT * FROM heritage_medale ORDER BY org,konto,id').all()),{readOnly:true})
++export async function proba(katalog,{zegar=Date.now}={}){
++  const tmp=mkdtempSync(join(tmpdir(),'odznaki-proba-'))
++  try{
++    const pliki=plikiW(tmp);for(const [n,plik] of Object.entries(plikiW(katalog)))if(existsSync(plik))kopiuj(plik,pliki[n])
++    // Najpierw zwykły odczyt bez włączonego przeliczenia: to, co One i tak by dziś zapisało, nie obciąża wyniku próby.
++    await przelicz(tmp,{zegar})
++    const przed=odciski(tmp),m0=medale(tmp)
++    baza(pliki.heritage,db=>wlacz(db,zegar()))
++    const konta=await przelicz(tmp,{zegar}),m1=medale(tmp),r=baza(pliki.heritage,raport)
++    await przelicz(tmp,{zegar});const powtorka=medale(tmp)===m1&&baza(pliki.heritage,raport).odzyskanych===r.odzyskanych
++    const obce=zmienione(przed,odciski(tmp)),byly=new Map(JSON.parse(m0).map(x=>[x.org+'\n'+x.konto+'\n'+x.id,JSON.stringify(x)])),teraz=new Map(JSON.parse(m1).map(x=>[x.org+'\n'+x.konto+'\n'+x.id,JSON.stringify(x)]))
++    const nienaruszone=[...byly].every(([k,x])=>teraz.get(k)===x),w=baza(pliki.heritage,db=>wycofaj(db,zegar(),{potwierdzam:true}))
++    const poWycofaniu=new Set(JSON.parse(medale(tmp)).map(x=>x.org+'\n'+x.konto+'\n'+x.id))
++    const wynik={konta,...r,stan:undefined,wczesniejszeNienaruszone:nienaruszone,powtorkaNicNieZmienia:powtorka,zmienioneInneTabele:obce,wycofanie:{...w,wczesniejszeZostaly:[...byly.keys()].every(k=>poWycofaniu.has(k))}}
++    return {dobrze:nienaruszone&&powtorka&&!obce.length&&wynik.wycofanie.wczesniejszeZostaly,...wynik}
++  }finally{rmSync(tmp,{recursive:true,force:true})}
++}
++if(process.argv[1]===fileURLToPath(import.meta.url)){
++  const [katalog,polecenie,...reszta]=process.argv.slice(2),plik=reszta.includes('--kopia')?reszta[reszta.indexOf('--kopia')+1]:null
++  const heritage=katalog&&plikiW(katalog).heritage
++  if(!heritage||!existsSync(heritage)||!['stan','proba','wlacz','przelicz','wstrzymaj','wycofaj'].includes(polecenie)){console.error('Użycie: node one/przelicz-odznaki.mjs <katalog baz> stan|proba|wlacz|przelicz|wstrzymaj|wycofaj [--kopia plik] [--potwierdzam]');process.exit(2)}
++  if(Intl.DateTimeFormat().resolvedOptions().timeZone!=='Europe/Warsaw'){console.error('Uruchom z TZ=Europe/Warsaw.');process.exit(2)}
++  if(['wlacz','wycofaj'].includes(polecenie)){if(!plik){console.error('Podaj --kopia <plik>: bez kopii nie zaczynamy.');process.exit(2)}if(polecenie==='wycofaj'&&!reszta.includes('--potwierdzam')){console.error('Wycofanie wymaga --potwierdzam.');process.exit(2)}kopiuj(heritage,plik)}
++  const t=Date.now()
++  let w
++  if(polecenie==='stan')w=baza(heritage,raport)
++  if(polecenie==='proba')w=await proba(katalog)
++  if(polecenie==='wlacz')w=baza(heritage,db=>wlacz(db,t))
++  if(polecenie==='przelicz'){if(baza(heritage,stanPrzeliczenia)?.stan!=='czynne'){console.error('Przeliczenie nie jest włączone.');process.exit(2)}w={...await przelicz(katalog),...baza(heritage,raport)}}
++  if(polecenie==='wstrzymaj')w=baza(heritage,db=>wstrzymaj(db,t))
++  if(polecenie==='wycofaj')w=baza(heritage,db=>wycofaj(db,t,{potwierdzam:true}))
++  console.log(JSON.stringify(w,null,1))
++  if(polecenie==='proba'&&!w.dobrze)process.exit(1)
++}
+diff --git a/one/serwer.mjs b/one/serwer.mjs
+index 9b0fc1d7..7ef19c7b 100644
+--- a/one/serwer.mjs
++++ b/one/serwer.mjs
+@@ -112,7 +112,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
+     const dawne=await historia?.akcje(k)??null,teraz=zywaUlica?.akcje(k)??null
+     return dawne&&teraz?{...dawne,bezUlicy:undefined,...teraz}:teraz??dawne
+   }:null
+-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty}:{}),...(akcje?{akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{}),fakty:s=>uslugi.faktyOdznak?.(p,s)})
++  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty}:{}),...(akcje?{akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{}),fakty:s=>uslugi.faktyOdznak?.(p,s),rowery:s=>uslugi.jazdy?.(p,s)})
+   if(heritage)tozsamosc?.podlaczNazwe?.(heritage.nazwaKonta)
+   if(bazaHeritage&&tozsamosc)uslugi.rozmowyOsob.polacz(wymagany('./heritage/znajomi.mjs').znajomi(bazaHeritage))
+   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
 diff --git a/one/sport-science/odznaki-okresy.mjs b/one/sport-science/odznaki-okresy.mjs
 new file mode 100644
-index 00000000..22d2de5a
+index 00000000..050f1d15
 --- /dev/null
 +++ b/one/sport-science/odznaki-okresy.mjs
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,95 @@
 +// 26 odznak tygodniowych i miesięcznych liczonych z daty aktywności, a nie z chwili otwarcia aplikacji. Warunki są te same co w zawodnik.html
 +// (_checkBadgeRules), zmienia się tylko chwila sprawdzenia: po każdej aktywności, w kolejności ich dat. Wynik zależy więc od treningów, a nie od
 +// kolejności importu, telefonu ani tego, kiedy ktoś zajrzał do aplikacji. Moduł tylko liczy. Bez zapisu, sieci i zegara.
 +import {isRunType,rodzajBiegu} from '../../supabase/functions/_shared/reguly-treningow.mjs'
++import {podzielNaWysilki,zostaja,najlepszy} from './zasady-wysilku.mjs'
 +export const KONTRAKT_OKRESOW='biegamy-odznaki-okresowe-v1'
 +const km=n=>s=>s.metry>=n*1000,ile=n=>s=>s.n>=n
 +export const REGULY=Object.freeze({
@@ -125,6 +550,19 @@ index 00000000..22d2de5a
 +  const r=rodzajBiegu(a.typ);if(r==='tempo'||r==='interwaly'||r==='spokojny')s[r]++
 +  if(isRunType(a.typ))s.metry+=a.metry
 +  const t=tempoKm(a);if(t){s.suma+=t*a.metry;s.mTempa+=a.metry;s.srednie=s.suma/s.mTempa}
++}
++// Jeden wysiłek liczy się raz (Dyrektor, 31.12.2026). Zegarek, telefon i czujnik z tego samego czasu dają jeden trening, a zapis w kawałkach w obrębie
++// jednego wysiłku także jeden, z sumą kilometrów. Bieg, którego co najmniej połowę czasu inne urządzenie zapisało jako jazdę, nie liczy się jako bieg,
++// dopóki osoba nie poprawi dziennika. Wpis ze znanym samym dniem i trening bez kilometrów z niczym się nie łączą. rowery: [{utc,czas}].
++export function jedenWysilek(aktywnosci,rowery=[]){
++  const laczy=a=>isRunType(a.typ)&&a.metry>0&&a.sekundy>0&&!a.bezGodziny,osobne=aktywnosci.filter(a=>!laczy(a)),l=aktywnosci.filter(laczy)
++  const jazda=a=>{const k=a.utc+a.sekundy*1000;return rowery.some(r=>2*(Math.min(k,r.utc+r.czas*1000)-Math.max(a.utc,r.utc))>=a.sekundy*1000)}
++  const biegi=l.filter(a=>!rowery.length||!jazda(a)).map(a=>({id:a.id,utc:a.utc,czas:a.sekundy,metry:a.metry,zrodlo:a.zrodlo,a}))
++  return [...osobne,...podzielNaWysilki(biegi).map(w=>{
++    if(w.length===1)return w[0].a
++    const z=zostaja(w);if(z.length===1)return z[0].a
++    return {...z[0].a,typ:najlepszy(z).a.typ,metry:z.reduce((n,p)=>n+p.metry,0),sekundy:z.reduce((n,p)=>n+p.czas,0)}
++  })]
 +}
 +// aktywnosci: to, co One już przyjęło do dziennika: [{id,utc,metry,sekundy|null,typ}], jeden zapis na jeden bieg. teraz: późniejszych jeszcze nie liczymy.
 +// od: pierwszy dzień (RRRR-MM-DD), od którego okres może dać odznakę; null: cała historia. Okres zaczęty wcześniej nie liczy się wcale.
@@ -170,3 +608,36 @@ index 00000000..22d2de5a
 +  for(const x of ksiegi.flat()){const y=m.get(x.id);if(!y||klucz(x)<klucz(y))m.set(x.id,x)}
 +  return [...m.values()].sort((a,b)=>a.dzien<b.dzien?-1:a.dzien>b.dzien?1:a.id<b.id?-1:1)
 +}
+diff --git a/one/ustawienia-powiadomien.mjs b/one/ustawienia-powiadomien.mjs
+index 66a93de7..b09cdaa5 100644
+--- a/one/ustawienia-powiadomien.mjs
++++ b/one/ustawienia-powiadomien.mjs
+@@ -4,7 +4,7 @@ export const KATEGORIE=[['trener','Rozmowa z trenerem'],['znajomi','Wiadomości
+   ['spolecznosc','Zaproszenia, komentarze i pojedynki'],['osiagniecia','Odznaki, cele i wyzwania'],['konto','Konto, trener i zgody']]
+ export const STALE=['konto']
+ const SPOLECZNOSC=new Set(['Zaproszenie do znajomych','Nowy obserwujący','Przyjęte zaproszenie','Komentarz','Zaproszenie do pojedynku','Rozstrzygnięcie pojedynku'])
+-const OSIAGNIECIA=new Set(['Zdobyta odznaka','Osiągnięty cel','Ukończone wyzwanie'])
++const OSIAGNIECIA=new Set(['Zdobyta odznaka','Odzyskane osiągnięcia','Osiągnięty cel','Ukończone wyzwanie'])
+ // Zdarzenie, którego lista nie zna, idzie do „konto”, więc nie da się go przypadkiem wyciszyć.
+ export const kategoria=typ=>SPOLECZNOSC.has(typ)?'spolecznosc':OSIAGNIECIA.has(typ)?'osiagniecia':'konto'
+ const DLA={zawodnik:KATEGORIE.map(([k])=>k),trener:['trener']}
+diff --git a/one/widok-rozmow.mjs b/one/widok-rozmow.mjs
+index 86c756a7..b15024bc 100644
+--- a/one/widok-rozmow.mjs
++++ b/one/widok-rozmow.mjs
+@@ -278,7 +278,14 @@ export function noweZdarzenia(p,zdarzenia,{el,przycisk,przeczytaj,dalej,odznaki}
+   for(const [typ,l] of Object.entries(Object.groupBy(zdarzenia.filter(z=>z.nowa),z=>z.typ))){
+     const a=el(p,'div','','wiersz sig-wiersz'),ost=l.map(z=>z.czas).filter(Boolean).sort().at(-1)
+     el(a,'p',(l.length>1?(WIELE[typ]??typ)+' · '+l.length:typ)+(ost?' · '+kiedy(ost):''))
+-    if(typ==='Zdobyta odznaka'&&odznaki)przycisk(a,'Zobacz odznaki',odznaki)
++    const odzyskane=l.flatMap(z=>z.odznaki??[])
++    if(odzyskane.length){
++      const d=el(a,'details')
++      el(d,'summary','Odznaki z dawnych treningów · '+odzyskane.length)
++      const ul=el(d,'ul')
++      for(const o of odzyskane)el(ul,'li',o.nazwa+' · '+o.dzien.split('-').reverse().join('.'))
++    }
++    if((typ==='Zdobyta odznaka'||odzyskane.length)&&odznaki)przycisk(a,'Zobacz odznaki',odznaki)
+     przycisk(a,'Przeczytano · '+typ,async()=>{for(const z of l)await przeczytaj(z.nr);await dalej()})
+   }
+ }

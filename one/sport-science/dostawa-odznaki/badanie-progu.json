@@ -1,0 +1,667 @@
+{
+ "osob": 500,
+ "ziarno": 2026,
+ "pełne dane": {
+  "niezasłużona": {
+   "razem": 32,
+   "powody": {
+    "dystans": 4,
+    "jazda zapisana jako bieg": 18,
+    "jeden bieg w dwóch osobnych zapisach": 9,
+    "kilka naraz": 1
+   },
+   "odznaki": {
+    "granice": 6,
+    "300km_miesiaca": 4,
+    "80km_tydzien": 7,
+    "25_treningow": 2,
+    "200km_miesiaca": 4,
+    "20_treningow": 1,
+    "60km_tydzien": 4,
+    "ultra_m": 3,
+    "15_treningow": 1
+   },
+   "brakDoProguProc": {
+    "ile": 28,
+    "mediana": 5.55,
+    "najwiecej": 12.37
+   }
+  },
+  "pominięta": {
+   "razem": 23,
+   "powody": {
+    "bieg bez zapisu": 7,
+    "dystans": 14,
+    "kilka naraz": 2
+   },
+   "odznaki": {
+    "20_treningow": 2,
+    "granice": 8,
+    "200km_miesiaca": 3,
+    "15_treningow": 2,
+    "80km_tydzien": 4,
+    "ultra_m": 4
+   },
+   "brakDoProguProc": {
+    "ile": 19,
+    "mediana": 3.09,
+    "najwiecej": 22.38
+   }
+  }
+ },
+ "dane One": {
+  "niezasłużona": {
+   "razem": 31,
+   "powody": {
+    "dystans": 3,
+    "jazda zapisana jako bieg": 18,
+    "jeden bieg w dwóch osobnych zapisach": 9,
+    "kilka naraz": 1
+   },
+   "odznaki": {
+    "granice": 6,
+    "300km_miesiaca": 4,
+    "80km_tydzien": 6,
+    "25_treningow": 2,
+    "200km_miesiaca": 4,
+    "20_treningow": 1,
+    "60km_tydzien": 4,
+    "ultra_m": 3,
+    "15_treningow": 1
+   },
+   "brakDoProguProc": {
+    "ile": 27,
+    "mediana": 5.55,
+    "najwiecej": 12.37
+   }
+  },
+  "pominięta": {
+   "razem": 26,
+   "powody": {
+    "bieg bez zapisu": 7,
+    "dystans": 17,
+    "kilka naraz": 2
+   },
+   "odznaki": {
+    "20_treningow": 2,
+    "granice": 8,
+    "200km_miesiaca": 4,
+    "15_treningow": 2,
+    "300km_miesiaca": 1,
+    "80km_tydzien": 5,
+    "ultra_m": 4
+   },
+   "brakDoProguProc": {
+    "ile": 22,
+    "mediana": 2.63,
+    "najwiecej": 22.38
+   }
+  }
+ },
+ "po poprawce": {
+  "niezasłużona": {
+   "razem": 16,
+   "powody": {
+    "dystans": 3,
+    "jeden bieg w dwóch osobnych zapisach": 9,
+    "jazda zapisana jako bieg": 3,
+    "kilka naraz": 1
+   },
+   "odznaki": {
+    "granice": 3,
+    "25_treningow": 2,
+    "20_treningow": 1,
+    "300km_miesiaca": 2,
+    "60km_tydzien": 2,
+    "200km_miesiaca": 3,
+    "ultra_m": 1,
+    "15_treningow": 1,
+    "80km_tydzien": 1
+   },
+   "brakDoProguProc": {
+    "ile": 12,
+    "mediana": 3.52,
+    "najwiecej": 9.94
+   }
+  },
+  "pominięta": {
+   "razem": 26,
+   "powody": {
+    "bieg bez zapisu": 7,
+    "dystans": 17,
+    "kilka naraz": 2
+   },
+   "odznaki": {
+    "20_treningow": 2,
+    "granice": 8,
+    "200km_miesiaca": 4,
+    "15_treningow": 2,
+    "300km_miesiaca": 1,
+    "80km_tydzien": 5,
+    "ultra_m": 4
+   },
+   "brakDoProguProc": {
+    "ile": 22,
+    "mediana": 2.63,
+    "najwiecej": 22.38
+   }
+  }
+ },
+ "po poprawce i pytaniu": {
+  "niezasłużona": {
+   "razem": 7,
+   "powody": {
+    "dystans": 3,
+    "jazda zapisana jako bieg": 3,
+    "kilka naraz": 1
+   },
+   "odznaki": {
+    "granice": 2,
+    "300km_miesiaca": 2,
+    "60km_tydzien": 1,
+    "80km_tydzien": 1,
+    "200km_miesiaca": 1
+   },
+   "brakDoProguProc": {
+    "ile": 7,
+    "mediana": 1.17,
+    "najwiecej": 9.94
+   }
+  },
+  "pominięta": {
+   "razem": 27,
+   "powody": {
+    "bieg bez zapisu": 7,
+    "dystans": 18,
+    "kilka naraz": 2
+   },
+   "odznaki": {
+    "20_treningow": 2,
+    "granice": 9,
+    "200km_miesiaca": 4,
+    "15_treningow": 2,
+    "300km_miesiaca": 1,
+    "80km_tydzien": 5,
+    "ultra_m": 4
+   },
+   "brakDoProguProc": {
+    "ile": 23,
+    "mediana": 2.1,
+    "najwiecej": 22.38
+   }
+  }
+ },
+ "przypadki": [
+  {
+   "nr": 3,
+   "rodzaj": "niezasłużona",
+   "id": "granice",
+   "powod": "dystans",
+   "progM": 250000,
+   "zmierzone": 254255,
+   "prawdziwe": 249832
+  },
+  {
+   "nr": 4,
+   "rodzaj": "pominięta",
+   "id": "20_treningow",
+   "powod": "bieg bez zapisu"
+  },
+  {
+   "nr": 12,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "bieg bez zapisu",
+   "progM": 250000,
+   "zmierzone": 238324,
+   "prawdziwe": 252429
+  },
+  {
+   "nr": 13,
+   "rodzaj": "niezasłużona",
+   "id": "300km_miesiaca",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 300000,
+   "zmierzone": 310809,
+   "prawdziwe": 282827
+  },
+  {
+   "nr": 19,
+   "rodzaj": "pominięta",
+   "id": "200km_miesiaca",
+   "powod": "dystans",
+   "progM": 200000,
+   "zmierzone": 193828,
+   "prawdziwe": 203089
+  },
+  {
+   "nr": 19,
+   "rodzaj": "pominięta",
+   "id": "20_treningow",
+   "powod": "bieg bez zapisu"
+  },
+  {
+   "nr": 25,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "bieg bez zapisu",
+   "progM": 250000,
+   "zmierzone": 248851,
+   "prawdziwe": 252344
+  },
+  {
+   "nr": 36,
+   "rodzaj": "niezasłużona",
+   "id": "80km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 80000,
+   "zmierzone": 93798,
+   "prawdziwe": 72574
+  },
+  {
+   "nr": 51,
+   "rodzaj": "pominięta",
+   "id": "15_treningow",
+   "powod": "bieg bez zapisu"
+  },
+  {
+   "nr": 86,
+   "rodzaj": "pominięta",
+   "id": "80km_tydzien",
+   "powod": "dystans",
+   "progM": 80000,
+   "zmierzone": 79872,
+   "prawdziwe": 80128
+  },
+  {
+   "nr": 91,
+   "rodzaj": "pominięta",
+   "id": "80km_tydzien",
+   "powod": "dystans",
+   "progM": 80000,
+   "zmierzone": 78321,
+   "prawdziwe": 82269
+  },
+  {
+   "nr": 98,
+   "rodzaj": "pominięta",
+   "id": "200km_miesiaca",
+   "powod": "dystans",
+   "progM": 200000,
+   "zmierzone": 191896,
+   "prawdziwe": 205999
+  },
+  {
+   "nr": 109,
+   "rodzaj": "pominięta",
+   "id": "15_treningow",
+   "powod": "bieg bez zapisu"
+  },
+  {
+   "nr": 109,
+   "rodzaj": "pominięta",
+   "id": "ultra_m",
+   "powod": "dystans",
+   "progM": 150000,
+   "zmierzone": 142199,
+   "prawdziwe": 150386
+  },
+  {
+   "nr": 110,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "dystans",
+   "progM": 250000,
+   "zmierzone": 249270,
+   "prawdziwe": 250056
+  },
+  {
+   "nr": 118,
+   "rodzaj": "niezasłużona",
+   "id": "25_treningow",
+   "powod": "jeden bieg w dwóch osobnych zapisach"
+  },
+  {
+   "nr": 133,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "dystans",
+   "progM": 250000,
+   "zmierzone": 239688,
+   "prawdziwe": 253002
+  },
+  {
+   "nr": 139,
+   "rodzaj": "niezasłużona",
+   "id": "200km_miesiaca",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 200000,
+   "zmierzone": 200263,
+   "prawdziwe": 192622
+  },
+  {
+   "nr": 141,
+   "rodzaj": "pominięta",
+   "id": "ultra_m",
+   "powod": "dystans",
+   "progM": 150000,
+   "zmierzone": 149759,
+   "prawdziwe": 150136
+  },
+  {
+   "nr": 146,
+   "rodzaj": "niezasłużona",
+   "id": "granice",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 250000,
+   "zmierzone": 252431,
+   "prawdziwe": 224138
+  },
+  {
+   "nr": 157,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "kilka naraz",
+   "progM": 250000,
+   "zmierzone": 240726,
+   "prawdziwe": 251526
+  },
+  {
+   "nr": 159,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "dystans",
+   "progM": 250000,
+   "zmierzone": 248012,
+   "prawdziwe": 264146
+  },
+  {
+   "nr": 161,
+   "rodzaj": "niezasłużona",
+   "id": "80km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 80000,
+   "zmierzone": 97902,
+   "prawdziwe": 71681
+  },
+  {
+   "nr": 164,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "dystans",
+   "progM": 250000,
+   "zmierzone": 246385,
+   "prawdziwe": 254035
+  },
+  {
+   "nr": 178,
+   "rodzaj": "niezasłużona",
+   "id": "20_treningow",
+   "powod": "jeden bieg w dwóch osobnych zapisach"
+  },
+  {
+   "nr": 189,
+   "rodzaj": "niezasłużona",
+   "id": "300km_miesiaca",
+   "powod": "dystans",
+   "progM": 300000,
+   "zmierzone": 301043,
+   "prawdziwe": 296500
+  },
+  {
+   "nr": 193,
+   "rodzaj": "niezasłużona",
+   "id": "60km_tydzien",
+   "powod": "jeden bieg w dwóch osobnych zapisach",
+   "progM": 60000,
+   "zmierzone": 68929,
+   "prawdziwe": 55405
+  },
+  {
+   "nr": 206,
+   "rodzaj": "niezasłużona",
+   "id": "ultra_m",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 150000,
+   "zmierzone": 157218,
+   "prawdziwe": 145308
+  },
+  {
+   "nr": 211,
+   "rodzaj": "niezasłużona",
+   "id": "200km_miesiaca",
+   "powod": "jeden bieg w dwóch osobnych zapisach",
+   "progM": 200000,
+   "zmierzone": 201041,
+   "prawdziwe": 196066
+  },
+  {
+   "nr": 213,
+   "rodzaj": "pominięta",
+   "id": "ultra_m",
+   "powod": "bieg bez zapisu",
+   "progM": 150000,
+   "zmierzone": 142862,
+   "prawdziwe": 150561
+  },
+  {
+   "nr": 225,
+   "rodzaj": "niezasłużona",
+   "id": "80km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 80000,
+   "zmierzone": 89952,
+   "prawdziwe": 72689
+  },
+  {
+   "nr": 246,
+   "rodzaj": "niezasłużona",
+   "id": "60km_tydzien",
+   "powod": "dystans",
+   "progM": 60000,
+   "zmierzone": 60376,
+   "prawdziwe": 59964
+  },
+  {
+   "nr": 261,
+   "rodzaj": "niezasłużona",
+   "id": "25_treningow",
+   "powod": "jeden bieg w dwóch osobnych zapisach"
+  },
+  {
+   "nr": 268,
+   "rodzaj": "niezasłużona",
+   "id": "60km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 60000,
+   "zmierzone": 77876,
+   "prawdziwe": 52579
+  },
+  {
+   "nr": 268,
+   "rodzaj": "niezasłużona",
+   "id": "ultra_m",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 150000,
+   "zmierzone": 160044,
+   "prawdziwe": 144253
+  },
+  {
+   "nr": 276,
+   "rodzaj": "niezasłużona",
+   "id": "granice",
+   "powod": "jeden bieg w dwóch osobnych zapisach",
+   "progM": 250000,
+   "zmierzone": 252922,
+   "prawdziwe": 237216
+  },
+  {
+   "nr": 278,
+   "rodzaj": "pominięta",
+   "id": "ultra_m",
+   "powod": "dystans",
+   "progM": 150000,
+   "zmierzone": 143297,
+   "prawdziwe": 155432
+  },
+  {
+   "nr": 282,
+   "rodzaj": "niezasłużona",
+   "id": "granice",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 250000,
+   "zmierzone": 272011,
+   "prawdziwe": 245629
+  },
+  {
+   "nr": 290,
+   "rodzaj": "niezasłużona",
+   "id": "200km_miesiaca",
+   "powod": "jeden bieg w dwóch osobnych zapisach",
+   "progM": 200000,
+   "zmierzone": 206934,
+   "prawdziwe": 188908
+  },
+  {
+   "nr": 321,
+   "rodzaj": "niezasłużona",
+   "id": "granice",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 250000,
+   "zmierzone": 254416,
+   "prawdziwe": 228329
+  },
+  {
+   "nr": 325,
+   "rodzaj": "niezasłużona",
+   "id": "ultra_m",
+   "powod": "jeden bieg w dwóch osobnych zapisach",
+   "progM": 150000,
+   "zmierzone": 151766,
+   "prawdziwe": 145962
+  },
+  {
+   "nr": 328,
+   "rodzaj": "niezasłużona",
+   "id": "15_treningow",
+   "powod": "jeden bieg w dwóch osobnych zapisach"
+  },
+  {
+   "nr": 328,
+   "rodzaj": "niezasłużona",
+   "id": "60km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 60000,
+   "zmierzone": 66148,
+   "prawdziwe": 57769
+  },
+  {
+   "nr": 363,
+   "rodzaj": "pominięta",
+   "id": "granice",
+   "powod": "dystans",
+   "progM": 250000,
+   "zmierzone": 243434,
+   "prawdziwe": 262848
+  },
+  {
+   "nr": 372,
+   "rodzaj": "pominięta",
+   "id": "80km_tydzien",
+   "powod": "dystans",
+   "progM": 80000,
+   "zmierzone": 62094,
+   "prawdziwe": 81642
+  },
+  {
+   "nr": 392,
+   "rodzaj": "niezasłużona",
+   "id": "80km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 80000,
+   "zmierzone": 82902,
+   "prawdziwe": 73530
+  },
+  {
+   "nr": 408,
+   "rodzaj": "niezasłużona",
+   "id": "300km_miesiaca",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 300000,
+   "zmierzone": 301213,
+   "prawdziwe": 281022
+  },
+  {
+   "nr": 413,
+   "rodzaj": "niezasłużona",
+   "id": "granice",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 250000,
+   "zmierzone": 257103,
+   "prawdziwe": 226339
+  },
+  {
+   "nr": 415,
+   "rodzaj": "pominięta",
+   "id": "80km_tydzien",
+   "powod": "dystans",
+   "progM": 80000,
+   "zmierzone": 79872,
+   "prawdziwe": 80231
+  },
+  {
+   "nr": 427,
+   "rodzaj": "niezasłużona",
+   "id": "300km_miesiaca",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 300000,
+   "zmierzone": 302873,
+   "prawdziwe": 270179
+  },
+  {
+   "nr": 428,
+   "rodzaj": "niezasłużona",
+   "id": "80km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 80000,
+   "zmierzone": 83061,
+   "prawdziwe": 71656
+  },
+  {
+   "nr": 434,
+   "rodzaj": "niezasłużona",
+   "id": "80km_tydzien",
+   "powod": "jazda zapisana jako bieg",
+   "progM": 80000,
+   "zmierzone": 87101,
+   "prawdziwe": 77185
+  },
+  {
+   "nr": 439,
+   "rodzaj": "pominięta",
+   "id": "200km_miesiaca",
+   "powod": "kilka naraz",
+   "progM": 200000,
+   "zmierzone": 188796,
+   "prawdziwe": 200046
+  },
+  {
+   "nr": 471,
+   "rodzaj": "niezasłużona",
+   "id": "200km_miesiaca",
+   "powod": "kilka naraz",
+   "progM": 200000,
+   "zmierzone": 217166,
+   "prawdziwe": 199790
+  },
+  {
+   "nr": 480,
+   "rodzaj": "niezasłużona",
+   "id": "80km_tydzien",
+   "powod": "dystans",
+   "progM": 80000,
+   "zmierzone": 82384,
+   "prawdziwe": 79805
+  }
+ ]
+}

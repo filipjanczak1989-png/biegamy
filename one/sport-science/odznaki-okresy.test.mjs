@@ -2,7 +2,7 @@ process.env.TZ='Europe/Warsaw'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-const {osiagniecia,dopisz,polacz,zestawienie,ODZNAKI}=await import('./odznaki-okresy.mjs')
+const {jedenWysilek,osiagniecia,dopisz,polacz,zestawienie,ODZNAKI}=await import('./odznaki-okresy.mjs')
 const {policz,propozycje,WLACZONE,WARIANTY}=await import('./odznaki-z-biegow.mjs')
 const {PROBY}=await import('./odbior/audyt-odznak.mjs')
 const {kontrakt,tabela}=await import('./odbior/generuj-sb6.mjs')
@@ -45,6 +45,17 @@ test('korekta zmienia kilometry, a zdobyta odznaka zostaje; późniejszy i podw�
   assert.equal(osiagniecia(l,{teraz:l[0].utc}).some(x=>x.id==='60km_tydzien'),false);assert.throws(()=>osiagniecia([l[0],l[0]],{teraz:T}),RangeError)
   assert.ok(!osiagniecia(l,{teraz:T,od:'2026-11-03'}).some(x=>x.id==='60km_tydzien'),'okres zaczęty przed datą startu się nie liczy')
 })
+test('jeden wysiłek liczy się raz: trzy urządzenia, kawałki, jazda zapisana jako bieg; dwa treningi dziennie zostają dwoma',()=>{
+  const z=(id,czas,km,o={})=>b(id,czas,km,{zrodlo:'sprzet',...o}),D='2026-11-03T',suma=l=>[l.length,l.reduce((n,a)=>n+a.metry,0)]
+  assert.deepEqual(suma(jedenWysilek([z('a',D+'10:00Z',10),z('b',D+'10:00:20Z',10.1,{zrodlo:'gps'}),z('c',D+'10:00:10Z',9.9)])),[1,10000])
+  // Telefon nagrał całość z długą przerwą w środku, zegarek dwa kawałki: to nadal jeden trening.
+  const kaw=jedenWysilek([z('a',D+'10:00Z',5),z('b',D+'10:28Z',5,{zrodlo:'gps'}),z('c',D+'10:55Z',5)]);assert.equal(kaw.length,1);assert.equal(kaw[0].metry,10000)
+  assert.equal(jedenWysilek([z('a',D+'07:00Z',10),z('b',D+'19:00Z',10)]).length,2)
+  const t=Date.parse(D+'10:00Z'),bieg=[z('a',D+'10:00Z',10)];assert.equal(jedenWysilek(bieg,[{utc:t,czas:3600}]).length,0)
+  assert.equal(jedenWysilek(bieg,[{utc:t,czas:1800}]).length,0);assert.equal(jedenWysilek(bieg,[{utc:t,czas:1799}]).length,1);assert.equal(jedenWysilek(bieg,[{utc:t-3600e3,czas:3660}]).length,1,'zakładka: rower, potem bieg')
+  assert.equal(jedenWysilek([z('a',D+'10:00Z',10,{bezGodziny:true}),z('b',D+'10:00Z',10)]).length,2,'wpis bez godziny z niczym się nie łączy')
+  const l=[z('a',D+'10:00Z',10),z('b',D+'10:01Z',10.2,{zrodlo:'gps'}),z('d',D+'18:00Z',4)];assert.deepEqual(jedenWysilek([...l].reverse()).map(a=>a.id).sort(),jedenWysilek(l).map(a=>a.id).sort())
+})
 test('cztery propozycje są wyłączone; warianty mają pilnowane progi',()=>{
   assert.deepEqual(WLACZONE,[]);const w=(id,k,l)=>policz(l,{teraz:T,warianty:{[id]:k}}).length
   const m=[b('m','2026-10-11T07:00Z',42.1)];assert.deepEqual(propozycje(m,{teraz:T}),[]);assert.deepEqual([w('maratonczyk','A',m),w('maratonczyk','B',m)],[1,0])
@@ -57,4 +68,5 @@ test('kontrakt, tabela i łatki są zgodne z kodem, a symulacja jest czysta',()=
   const l=plik('./dostawa-odznaki/02-odznaki-okresowe.patch').replaceAll('\r',''),i=l.indexOf('+++ b/one/sport-science/odznaki-okresy.mjs'),cz=l.slice(i).split('\ndiff --git')[0]
   assert.equal(cz.split('\n').filter(x=>x.startsWith('+')&&!x.startsWith('+++')).map(x=>x.slice(1)).join('\n')+'\n',plik('./odznaki-okresy.mjs').replaceAll('\r',''))
   const s=JSON.parse(plik('./dostawa-odznaki/piec-lat.json'));assert.deepEqual([s.osob,s.lat,s.roznicWobecOryginalu,s.bledy],[500,5,0,{}])
+  const g=JSON.parse(plik('./dostawa-odznaki/badanie-progu.json'));assert.deepEqual([g['pełne dane'].niezasłużona.razem,g['pełne dane'].pominięta.razem],[32,23]);assert.ok(g['po poprawce'].niezasłużona.razem<=16)
 })

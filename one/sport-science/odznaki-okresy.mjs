@@ -2,6 +2,7 @@
 // (_checkBadgeRules), zmienia się tylko chwila sprawdzenia: po każdej aktywności, w kolejności ich dat. Wynik zależy więc od treningów, a nie od
 // kolejności importu, telefonu ani tego, kiedy ktoś zajrzał do aplikacji. Moduł tylko liczy. Bez zapisu, sieci i zegara.
 import {isRunType,rodzajBiegu} from '../../supabase/functions/_shared/reguly-treningow.mjs'
+import {podzielNaWysilki,zostaja,najlepszy} from './zasady-wysilku.mjs'
 export const KONTRAKT_OKRESOW='biegamy-odznaki-okresowe-v1'
 const km=n=>s=>s.metry>=n*1000,ile=n=>s=>s.n>=n
 export const REGULY=Object.freeze({
@@ -34,6 +35,19 @@ function dolicz(s,a,d){
   const r=rodzajBiegu(a.typ);if(r==='tempo'||r==='interwaly'||r==='spokojny')s[r]++
   if(isRunType(a.typ))s.metry+=a.metry
   const t=tempoKm(a);if(t){s.suma+=t*a.metry;s.mTempa+=a.metry;s.srednie=s.suma/s.mTempa}
+}
+// Jeden wysiłek liczy się raz (Dyrektor, 31.12.2026). Zegarek, telefon i czujnik z tego samego czasu dają jeden trening, a zapis w kawałkach w obrębie
+// jednego wysiłku także jeden, z sumą kilometrów. Bieg, którego co najmniej połowę czasu inne urządzenie zapisało jako jazdę, nie liczy się jako bieg,
+// dopóki osoba nie poprawi dziennika. Wpis ze znanym samym dniem i trening bez kilometrów z niczym się nie łączą. rowery: [{utc,czas}].
+export function jedenWysilek(aktywnosci,rowery=[]){
+  const laczy=a=>isRunType(a.typ)&&a.metry>0&&a.sekundy>0&&!a.bezGodziny,osobne=aktywnosci.filter(a=>!laczy(a)),l=aktywnosci.filter(laczy)
+  const jazda=a=>{const k=a.utc+a.sekundy*1000;return rowery.some(r=>2*(Math.min(k,r.utc+r.czas*1000)-Math.max(a.utc,r.utc))>=a.sekundy*1000)}
+  const biegi=l.filter(a=>!rowery.length||!jazda(a)).map(a=>({id:a.id,utc:a.utc,czas:a.sekundy,metry:a.metry,zrodlo:a.zrodlo,a}))
+  return [...osobne,...podzielNaWysilki(biegi).map(w=>{
+    if(w.length===1)return w[0].a
+    const z=zostaja(w);if(z.length===1)return z[0].a
+    return {...z[0].a,typ:najlepszy(z).a.typ,metry:z.reduce((n,p)=>n+p.metry,0),sekundy:z.reduce((n,p)=>n+p.czas,0)}
+  })]
 }
 // aktywnosci: to, co One już przyjęło do dziennika: [{id,utc,metry,sekundy|null,typ}], jeden zapis na jeden bieg. teraz: późniejszych jeszcze nie liczymy.
 // od: pierwszy dzień (RRRR-MM-DD), od którego okres może dać odznakę; null: cała historia. Okres zaczęty wcześniej nie liczy się wcale.

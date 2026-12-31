@@ -4,16 +4,16 @@
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
 import {writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {osiagniecia,dopisz,polacz,zestawienie,ODZNAKI,poniedzialek,dzienWarszawy} from '../odznaki-okresy.mjs'
+import {jedenWysilek,osiagniecia,dopisz,polacz,zestawienie,ODZNAKI,poniedzialek,dzienWarszawy} from '../odznaki-okresy.mjs'
 import {policz,WARIANTY} from '../odznaki-z-biegow.mjs'
-import {przeglad} from '../zasady-wysilku.mjs'
+import {stanPomiaru} from '../zasady-wysilku.mjs'
 import {losuj} from '../symulator-sezonu.mjs'
 import {osobaPieciuLat,DOBA,KONIEC} from './piec-lat-dane.mjs'
 import {wzorzec,log} from './wzorzec-okresow.mjs'
 
 const biegPomiaru=p=>({id:p.id,utc:p.utc,metry:p.metry,sekundy:p.czas,typ:p.typ,zrodlo:p.zrodlo})
-// Jeden wysiłek = jeden bieg. Drugi pomiar oznaczony jako osobny nie daje drugiego treningu do odznaki.
-const zWysilkow=(pomiary,chwila,o)=>przeglad(pomiary,{chwila,decyzje:o.decyzje}).flatMap(w=>w.czesci.filter(c=>!c.drugi&&c.pomiar.dyscyplina==='bieg').map(c=>biegPomiaru(c.pomiar)))
+// To samo scalanie, które dostaje One: wpisy dziennika z poprawkami, bez śladu i bez przerw w zapisie, a obok jazdy.
+const zWysilkow=(pomiary,chwila)=>{const l=pomiary.map(p=>stanPomiaru(p,chwila)).filter(p=>p?.aktywny);return jedenWysilek(l.filter(p=>p.dyscyplina==='bieg').map(biegPomiaru),l.filter(p=>p.dyscyplina==='rower'))}
 const naiwnie=(pomiary,chwila)=>pomiary.filter(p=>p.zapisano<=chwila&&p.dyscyplina==='bieg').map(biegPomiaru)
 const ids=l=>l.map(x=>x.id).sort().join()
 const obraz=l=>JSON.stringify([...l].sort((a,b)=>a.id<b.id?-1:1).map(x=>[x.id,x.dzien,x.utc]))

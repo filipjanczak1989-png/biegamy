@@ -1,13 +1,17 @@
 # Sports Brain VI: zdobyte zostaje zdobyte
 
-Dostawa dla 1.4.7, sprawdzona na kopii gałęzi Klaudiusza I (`39789098`). Wspólny produkt nie został zmieniony. Wszystkie dane są zmyślone. Bez modelu językowego.
+Dostawa dla 1.4.7, sprawdzona na kopii gałęzi Klaudiusza I (`0a7266d7`). Wspólny produkt nie został zmieniony. Wszystkie dane są zmyślone. Bez modelu językowego.
+
+## Decyzja Dyrektora z 31.12.2026
+
+26 odznak liczy się według daty treningu, z całej dostępnej i uprawnionej historii. Osiem zasad jest w `kontrakt-odznaki.json`.
 
 ## Wynik
 
-1. **Dziewięć odznak: gotowa łatka.** Warunki są bez zmian. One dostaje tylko brakujące liczby. Odznaka urodzinowa i klikanie logo pominięte.
-2. **26 odznak tygodniowych i miesięcznych: gotowy silnik i osobna łatka.** Czeka na decyzję, bo zmienia chwilę sprawdzania.
-3. **Cztery odznaki z biegów: policzone, wyłączone.** Każda ma dwa warianty.
-4. **Zdobyte odznaki zostają.** Klaudiusz I ma to już na gałęzi 1.4.7, więc nie dublowałem jego pracy.
+1. **Obie łatki są gotowe** na aktualnym stanie gałęzi Klaudiusza I (`0a7266d7`).
+2. **Z dziewięciu odznak działa pięć, a cztery są wstrzymane** do odbioru prywatności. Czwarta to „Pierwszy komentarz”, bo w One komentarz jest częścią oceny treningu.
+3. **Samo wgranie nic nie przelicza.** Włącza to osobne polecenie, po próbie na kopii.
+4. **Cztery propozycje z biegów** nadal są wyłączone.
 
 ## Dlaczego 26 odznak dziś przepada
 
@@ -29,20 +33,58 @@ Nowy silnik sprawdza te same warunki po każdej aktywności, według jej daty.
 | Co sprawdzono | Wynik |
 |---|---:|
 | Pomiary z urządzeń | 722 433 |
-| Pytania do oryginalnej funkcji starej aplikacji | 440 865 |
+| Pytania do oryginalnej funkcji starej aplikacji | 440 369 |
 | Różnice między silnikiem a oryginałem | 0 |
 | Zgubione, podwójne lub zmienione wpisy | 0 |
-| Odznaki zdobyte dziś, tylko przy otwarciu | 9 743 |
-| Odznaki według daty aktywności | 11 082 |
-| Odznaki, które dziś przepadają | 1 335, u 345 osób |
+| Odznaki zdobyte dziś, tylko przy otwarciu | 9 726 |
+| Odznaki według daty aktywności | 11 063 |
+| Odznaki, które dziś przepadają | 1 333, u 347 osób |
 | Najwięcej brakujących odznak u jednej osoby | 14 |
-| Przeliczenie pięciu lat jednej osoby, najwolniejsze | 17 ms |
+| Przeliczenie pięciu lat jednej osoby, najwolniejsze | 21 ms |
 
 Druga próba (100 innych osób) też nie dała różnic ani błędów.
 
-**Duplikaty.** Bieg z zegarka, telefonu i czujnika liczony trzy razy dałby 1 242 niezasłużone odznaki. Po scaleniu w jeden wysiłek zostają 32, a 23 zasłużone nie są przyznane. Powód: urządzenia mierzą dystans trochę inaczej niż prawdziwa trasa, więc wynik tuż przy progu może wypaść po złej stronie. To dotyczy zasad Fair Play, które One dopiero wdraża. Łatka 02 liczy to, co One ma w dzienniku.
-
 Liczba przepadających odznak zależy od założeń, jak często ludzie otwierają aplikację. To nie jest prognoza dla prawdziwych osób.
+
+## 32 niezasłużone i 23 pominięte
+
+**Sprostowanie.** Wcześniej napisałem, że to drobne różnice między urządzeniami. To była tylko część prawdy. Dla każdego przypadku podmieniłem jedną rzecz na prawdziwą i sprawdziłem, czy błąd znika.
+
+| Niezasłużone: przyczyna | Było | Jest |
+|---|---:|---:|
+| Telefon zapisał jazdę na rowerze jako bieg | 18 | 3 |
+| Ten sam bieg drugi raz, z zegarem przesuniętym o równe godziny | 9 | 9 |
+| Urządzenie zmierzyło za dużo | 4 | 3 |
+| Kilka rzeczy naraz | 1 | 1 |
+| **Razem** | **32** | **16** |
+
+- **Rower naprawiłem.** Gdy zegarek w tym samym czasie zapisał jazdę, bieg z telefonu się nie liczy. Zostały trzy jazdy, które zapisał tylko telefon: nie ma dowodu, że to rower.
+- **Przesunięty zegar zostawiłem.** One słusznie nie zgaduje, że dwa podobne biegi to jeden. Propozycja: gdy czas i dystans się zgadzają, a starty dzielą równe godziny, zapytać osobę. Gdyby zawsze odpowiadała, zostałoby 7 niezasłużonych.
+
+| Pominięte: przyczyna | Pełne dane | Dane, które ma One |
+|---|---:|---:|
+| Urządzenie zmierzyło za mało | 14 | 17 |
+| Biegu nikt nie zapisał | 7 | 7 |
+| Kilka rzeczy naraz | 2 | 2 |
+| **Razem** | **23** | **26** |
+
+One nie zna długości śladu ani przerw w zapisie, stąd trzy więcej. **Tych pominięć nie naprawiam:** trzeba by obniżyć progi albo dopisać kilometry, których nikt nie zmierzył. Osoba może poprawić dystans w dzienniku i odznaka przyjdzie z datą treningu.
+
+Druga próba, inne 500 osób: niezasłużone z 33 na 22, pominięte z 25 na 30. Przyczyny są te same.
+
+## Przeliczenie historyczne
+
+Kroki są w `dostawa-odznaki/PROCEDURA-PRZELICZENIA.md`. Sprawdzone na serwerze One z syntetycznymi kontami:
+
+| Próba | Wynik |
+|---|---|
+| Przerwanie w połowie i ponowne uruchomienie | bez zgubionych i podwójnych odznak |
+| Trzecie przeliczenie z rzędu | nic się nie zmienia |
+| Powiadomienia | jedno podsumowanie z listą |
+| Wycofanie | znikają tylko odznaki dopisane przez przeliczenie |
+| Przerwane wycofanie | nic nie znika |
+| Ponowne włączenie po wycofaniu | te same odznaki i daty |
+| Baza po przejściu z BiegaMy.run | dawne odznaki i zamknięty Bieg Mikołajkowy bez zmian |
 
 ## Cztery propozycje, wyłączone
 
@@ -55,26 +97,31 @@ Liczba przepadających odznak zależy od założeń, jak często ludzie otwieraj
 
 Liczby pokazują tylko, że liczenie działa. Godziny i dystanse w symulacji są sztuczne, więc nie mówią, jak rzadkie byłyby te odznaki. Godzina liczy się tylko z zegarka lub telefonu, a nie z wpisu ręcznego.
 
-## Do uwagi przy odbiorze
+## Czego nie sprawdziłem
 
-- **Prywatność.** Trzy z dziewięciu odznak korzystają z ocen treningu, a te są w One danymi o zdrowiu z osobną zgodą. Klaudiusz I powinien sprawdzić zakres zgody i to, kto widzi gablotę.
-- **Skrzynka.** Pierwsze przeliczenie może dać wiele odznak naraz. Instrukcja podaje, jak wyciszyć powiadomienia; tego kroku nie próbowałem.
-- Nie sprawdzałem telefonu ani prawdziwych kont.
+- Prawdziwych kont, prawdziwej bazy i telefonu.
+- Wyglądu podsumowania w przeglądarce. Sprawdziłem treść i przyciski, nie układ.
+- Zakresu zgody na oceny treningu. To należy do odbioru prywatności.
 
 ## Testy
 
-- Mój moduł: 202 z 202.
-- Testy One dotyczące odznak, importu, korekty i migracji: łatka 01 218 z 218, obie łatki 219 z 219.
-- Wszystkie testy One na kopii `39789098`: bez łatek 28 błędów, z łatkami te same 28 i jeden nowy. Nowy był mój: strażnik celowych usterek nie znalazł swojego wzorca w `serwer.mjs`. Przesunąłem dodatek na koniec linii i grupa z poprzedniego punktu, razem ze strażnikiem, jest zielona. Całego zestawu po tym przesunięciu nie powtarzałem.
-- Przynajmniej część z 28 wspólnych błędów wynika z braku plików Three w tym kontenerze. Wszystkich nie wyjaśniałem.
-- `convergence-beta23` i `hosting-diagnostyka` wiszą tu tak samo z łatkami i bez nich, więc ich wyniku nie znam. Klaudiusz I powinien je uruchomić u siebie.
-- Pierwszy pełny przebieg był nieważny, bo puściłem go bez warszawskiej strefy czasowej. Powtórzyłem go poprawnie.
+| Zestaw | Wynik |
+|---|---|
+| Moduł sportowy | 203 z 203 |
+| Nowe testy łatek | 11 z 11 |
+| Cały One z obiema łatkami, porównany z One bez łatek | żadnego nowego błędu |
+
+- Pełny przebieg znalazł jedną moją lukę: strażnik usuwania konta nie miał próbnych danych dla nowej tabeli. Dodałem je do łatki 02 i powtórzyłem ten plik: 11 z 11.
+- W tym kontenerze One ma 41 błędów i bez łatek. Z łatkami są te same.
+- Cztery pliki nie kończą się tu w 5 minut, z łatkami i bez: `convergence-beta23`, `hosting-diagnostyka`, `privacy-odbior`, `rc3-kilometry`. **Trzeba je puścić u Klaudiusza I.**
 
 ## Pliki
 
 | Plik | Do czego |
 |---|---|
-| `dostawa-odznaki/INSTRUKCJA.md` | kroki dla Klaudiusza I |
+| `dostawa-odznaki/INSTRUKCJA.md` | przyjęcie łatek przez Klaudiusza I |
+| `dostawa-odznaki/PROCEDURA-PRZELICZENIA.md` | próba, włączenie, wznowienie, wycofanie |
+| `dostawa-odznaki/badanie-progu.json` | każdy z 32 i 23 przypadków z przyczyną |
 | `dostawa-odznaki/01-…`, `02-…` | dwie osobne łatki z testami |
 | `odznaki-okresy.mjs`, `odznaki-z-biegow.mjs` | silnik 26 odznak; cztery wyłączone propozycje |
 | `kontrakt-odznaki.json`, `ODZNAKI-OKRESOWE.md` | kontrakt i tabela, generowane z kodu |

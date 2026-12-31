@@ -1,12 +1,28 @@
 {
  "kontrakt": "biegamy-odznaki-okresowe-v1",
- "stan": "do decyzji Dyrektora i odbioru Klaudiusza I; nic nie jest włączone w produkcie",
- "podstawa": "codex/claudius-stabilizacja-133 @ 39789098",
+ "stan": "zatwierdzone przez Dyrektora 31.12.2026, do odbioru Klaudiusza I; nic nie jest włączone w produkcie",
+ "podstawa": "codex/claudius-stabilizacja-133 @ 0a7266d7",
+ "zasady": [
+  "O osiągnięciu decyduje data wykonania treningu.",
+  "Data importu i otwarcia aplikacji nie ma znaczenia.",
+  "Zdobyte odznaki zostają w gablocie.",
+  "Jeden wysiłek z kilku urządzeń liczy się raz.",
+  "Pierwsze przeliczenie z historii nie zasypuje powiadomieniami.",
+  "Zamiast tego jest jedno podsumowanie odzyskanych osiągnięć, z listą.",
+  "Odznaki z danych zdrowotnych są wstrzymane do odbioru prywatności.",
+  "Zamrożone wyniki historycznych akcji są nienaruszone."
+ ],
  "dostawa": [
   {
    "latka": "01-dziewiec-odznak.patch",
-   "zakres": "fakty dla dziewięciu odznak, warunki bez zmian",
-   "decyzja": "rekomendowana przez Dyrektora 31.12.2026",
+   "zakres": "fakty dla dziewięciu odznak, warunki bez zmian; pięć działa, cztery wstrzymane",
+   "decyzja": "zatwierdzona 31.12.2026",
+   "wstrzymane": [
+    "kiepski_dzien",
+    "7_usmiechow",
+    "wieczny_optymista",
+    "pierwszy_koment"
+   ],
    "odznaki": {
     "pierwszy_koment": "pierwszy własny komentarz pod treningiem",
     "kiepski_dzien": "jedna ocena „ciężko”",
@@ -22,8 +38,10 @@
   {
    "latka": "02-odznaki-okresowe.patch",
    "zakres": "26 odznak tygodniowych i miesięcznych według daty aktywności",
-   "decyzja": "czeka na Dyrektora",
-   "wymaga": "01"
+   "decyzja": "zatwierdzona 31.12.2026, z całej dostępnej i uprawnionej historii",
+   "wymaga": "01",
+   "wlaczenie": "osobne polecenie operatora; samo wgranie kodu nic nie zmienia",
+   "wycofanie": "usuwa tylko wiersze dopisane przez przeliczenie"
   }
  ],
  "pominiete": [
@@ -117,42 +135,236 @@
    }
   }
  },
+ "propozycjaPytania": "ten sam bieg z zegarem przesuniętym o równe godziny: One dziś nie pyta, czy to powtórzenie; do decyzji",
+ "badanieProgu": {
+  "osob": 500,
+  "ziarno": 2026,
+  "pełne dane": {
+   "niezasłużona": {
+    "razem": 32,
+    "powody": {
+     "dystans": 4,
+     "jazda zapisana jako bieg": 18,
+     "jeden bieg w dwóch osobnych zapisach": 9,
+     "kilka naraz": 1
+    },
+    "odznaki": {
+     "granice": 6,
+     "300km_miesiaca": 4,
+     "80km_tydzien": 7,
+     "25_treningow": 2,
+     "200km_miesiaca": 4,
+     "20_treningow": 1,
+     "60km_tydzien": 4,
+     "ultra_m": 3,
+     "15_treningow": 1
+    },
+    "brakDoProguProc": {
+     "ile": 28,
+     "mediana": 5.55,
+     "najwiecej": 12.37
+    }
+   },
+   "pominięta": {
+    "razem": 23,
+    "powody": {
+     "bieg bez zapisu": 7,
+     "dystans": 14,
+     "kilka naraz": 2
+    },
+    "odznaki": {
+     "20_treningow": 2,
+     "granice": 8,
+     "200km_miesiaca": 3,
+     "15_treningow": 2,
+     "80km_tydzien": 4,
+     "ultra_m": 4
+    },
+    "brakDoProguProc": {
+     "ile": 19,
+     "mediana": 3.09,
+     "najwiecej": 22.38
+    }
+   }
+  },
+  "dane One": {
+   "niezasłużona": {
+    "razem": 31,
+    "powody": {
+     "dystans": 3,
+     "jazda zapisana jako bieg": 18,
+     "jeden bieg w dwóch osobnych zapisach": 9,
+     "kilka naraz": 1
+    },
+    "odznaki": {
+     "granice": 6,
+     "300km_miesiaca": 4,
+     "80km_tydzien": 6,
+     "25_treningow": 2,
+     "200km_miesiaca": 4,
+     "20_treningow": 1,
+     "60km_tydzien": 4,
+     "ultra_m": 3,
+     "15_treningow": 1
+    },
+    "brakDoProguProc": {
+     "ile": 27,
+     "mediana": 5.55,
+     "najwiecej": 12.37
+    }
+   },
+   "pominięta": {
+    "razem": 26,
+    "powody": {
+     "bieg bez zapisu": 7,
+     "dystans": 17,
+     "kilka naraz": 2
+    },
+    "odznaki": {
+     "20_treningow": 2,
+     "granice": 8,
+     "200km_miesiaca": 4,
+     "15_treningow": 2,
+     "300km_miesiaca": 1,
+     "80km_tydzien": 5,
+     "ultra_m": 4
+    },
+    "brakDoProguProc": {
+     "ile": 22,
+     "mediana": 2.63,
+     "najwiecej": 22.38
+    }
+   }
+  },
+  "po poprawce": {
+   "niezasłużona": {
+    "razem": 16,
+    "powody": {
+     "dystans": 3,
+     "jeden bieg w dwóch osobnych zapisach": 9,
+     "jazda zapisana jako bieg": 3,
+     "kilka naraz": 1
+    },
+    "odznaki": {
+     "granice": 3,
+     "25_treningow": 2,
+     "20_treningow": 1,
+     "300km_miesiaca": 2,
+     "60km_tydzien": 2,
+     "200km_miesiaca": 3,
+     "ultra_m": 1,
+     "15_treningow": 1,
+     "80km_tydzien": 1
+    },
+    "brakDoProguProc": {
+     "ile": 12,
+     "mediana": 3.52,
+     "najwiecej": 9.94
+    }
+   },
+   "pominięta": {
+    "razem": 26,
+    "powody": {
+     "bieg bez zapisu": 7,
+     "dystans": 17,
+     "kilka naraz": 2
+    },
+    "odznaki": {
+     "20_treningow": 2,
+     "granice": 8,
+     "200km_miesiaca": 4,
+     "15_treningow": 2,
+     "300km_miesiaca": 1,
+     "80km_tydzien": 5,
+     "ultra_m": 4
+    },
+    "brakDoProguProc": {
+     "ile": 22,
+     "mediana": 2.63,
+     "najwiecej": 22.38
+    }
+   }
+  },
+  "po poprawce i pytaniu": {
+   "niezasłużona": {
+    "razem": 7,
+    "powody": {
+     "dystans": 3,
+     "jazda zapisana jako bieg": 3,
+     "kilka naraz": 1
+    },
+    "odznaki": {
+     "granice": 2,
+     "300km_miesiaca": 2,
+     "60km_tydzien": 1,
+     "80km_tydzien": 1,
+     "200km_miesiaca": 1
+    },
+    "brakDoProguProc": {
+     "ile": 7,
+     "mediana": 1.17,
+     "najwiecej": 9.94
+    }
+   },
+   "pominięta": {
+    "razem": 27,
+    "powody": {
+     "bieg bez zapisu": 7,
+     "dystans": 18,
+     "kilka naraz": 2
+    },
+    "odznaki": {
+     "20_treningow": 2,
+     "granice": 9,
+     "200km_miesiaca": 4,
+     "15_treningow": 2,
+     "300km_miesiaca": 1,
+     "80km_tydzien": 5,
+     "ultra_m": 4
+    },
+    "brakDoProguProc": {
+     "ile": 23,
+     "mediana": 2.1,
+     "najwiecej": 22.38
+    }
+   }
+  }
+ },
  "symulacja": {
   "osob": 500,
   "ziarno": 2026,
   "lat": 5,
   "pomiarow": 722433,
   "wysilkow": 464148,
-  "pytanDoOryginalu": 440865,
+  "pytanDoOryginalu": 440369,
   "roznicWobecOryginalu": 0,
   "bledy": {},
-  "dzisZdobyte": 9743,
-  "wedlugDaty": 11082,
-  "stracone": 1335,
-  "osobZeStrata": 345,
+  "dzisZdobyte": 9726,
+  "wedlugDaty": 11063,
+  "stracone": 1333,
+  "osobZeStrata": 347,
   "straconePoOdznakach": {
-   "80km_tydzien": 183,
-   "25_treningow": 85,
-   "ultra_m": 52,
+   "80km_tydzien": 180,
+   "25_treningow": 86,
+   "ultra_m": 51,
    "20_treningow": 56,
-   "60km_tydzien": 161,
-   "200km_miesiaca": 61,
-   "weekend_runner": 140,
-   "granice": 86,
+   "60km_tydzien": 162,
+   "200km_miesiaca": 62,
+   "weekend_runner": 141,
+   "granice": 85,
    "5_dni_ruchu": 97,
    "15_treningow": 43,
-   "300km_miesiaca": 19,
    "szybki_tydzien": 23,
    "interwalowy_tydz": 77,
-   "40km_tydzien": 34,
-   "maraton_tygodnia": 43,
-   "mieszany_ogien": 103,
+   "40km_tydzien": 35,
+   "maraton_tygodnia": 44,
+   "mieszany_ogien": 104,
+   "300km_miesiaca": 16,
    "3_dni_pod_rzad": 12,
    "bez_skipa": 28,
    "forma_rosnie": 18,
    "100km_miesiaca": 10,
-   "tydzien_mocy": 3,
-   "rakieta": 1
+   "tydzien_mocy": 3
   },
   "straconePoNawyku": {
    "raz w tygodniu": {
@@ -173,20 +385,20 @@
    }
   },
   "dzisPonadWynik": 2,
-  "spoznionePonadTydzien": 4929,
+  "spoznionePonadTydzien": 4922,
   "najwiecejNaRaz": 14,
   "osobPoMigracji": 154,
   "zostajePoKorekcie": 6,
   "powtorzonychPlikow": 23820,
-  "naPrzelomieRoku": 1510,
+  "naPrzelomieRoku": 1507,
   "ponadPrawde": {
-   "jedenWysilek": 32,
+   "jedenWysilek": 16,
    "kazdyPomiarOsobno": 1242
   },
-  "brakWobecPrawdy": 23,
+  "brakWobecPrawdy": 26,
   "propozycje": {
-   "maratonczyk/A": 457,
-   "maratonczyk/B": 450,
+   "maratonczyk/A": 455,
+   "maratonczyk/B": 448,
    "poranek_5/A": 500,
    "poranek_5/B": 500,
    "noc_marathon/A": 466,
