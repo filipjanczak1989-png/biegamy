@@ -1,0 +1,68 @@
+{
+ "opis": "Jeden proces Node, jeden wątek, dane syntetyczne w pamięci; bez sieci, bazy, modelu i dysku. Czasy w milisekundach na osobę (14 narzędzi).",
+ "osob": 500,
+ "profili": 27,
+ "zapisow": 190214,
+ "jednostekPlanu": 198481,
+ "narzedziNaOsobe": 14,
+ "wynikowNarzedzi": 7000,
+ "bledowWywolania": 0,
+ "generowanieDanychMs": 1196.52,
+ "liczenieOdNowa": {
+  "mediana": 19.16,
+  "p95": 27.7,
+  "najwiecej": 47.48,
+  "suma": 9559.71
+ },
+ "liczenieDrugiRazBezPamieciWynikow": {
+  "mediana": 18.33,
+  "p95": 26.52,
+  "najwiecej": 45.09,
+  "suma": 9182.97
+ },
+ "odciskDanych": {
+  "mediana": 1.06,
+  "p95": 1.55,
+  "najwiecej": 7.45,
+  "suma": 538.19
+ },
+ "zPamieciWynikow": {
+  "mediana": 0.85,
+  "p95": 1.55,
+  "najwiecej": 4.76,
+  "suma": 450.09
+ },
+ "poKorekcieJednegoBiegu": {
+  "mediana": 20.38,
+  "p95": 29.03,
+  "najwiecej": 99.73,
+  "suma": 10231.43
+ },
+ "przyspieszenieZPamieci": 21.24,
+ "kosztKorektyWobecLiczeniaOdNowa": 1.07,
+ "zgodnosc": {
+  "wynikowZPamieciRoznychOdSwiezych": 0,
+  "oddanychZeZlegoZrodla": 0,
+  "osobZKorekta": 500,
+  "osobUKtorychKorektaZmienilaWynik": 500,
+  "uniewaznien": 7000,
+  "trafien": 7000,
+  "liczen": 14000,
+  "usunietychPoWycofaniuZgodyOsoby0": 14
+ },
+ "pamiec": {
+  "wpisow": 7000,
+  "wynikiJakoTekstMB": 42.34,
+  "srednioZnakowNaWynik": 6342,
+  "stertaMB": 250.14,
+  "stertaPoZwolnieniuMB": 223.35,
+  "rssMB": 536.02
+ },
+ "calyPrzebiegMs": 51197.34,
+ "srodowisko": {
+  "node": "v24.12.0",
+  "platforma": "linux/x64",
+  "rdzenie": 4
+ },
+ "uwaga": "Pierwsze 27 osób policzono na rozgrzewkę i odrzucono. „Drugi raz bez pamięci wyników” korzysta tylko z wewnętrznej pamięci przygotowania dziennika (ten sam obiekt danych). Odcisk liczony jest na nowym obiekcie danych, jak po odczycie z One. Czasy zależą od maszyny."
+}

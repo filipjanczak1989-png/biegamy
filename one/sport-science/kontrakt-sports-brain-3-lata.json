@@ -1,0 +1,1233 @@
+{
+ "kontrakt": "biegamy-sports-brain-3-lata-v1",
+ "uwaga": "Kontrakt „A Year With Your Coach”: okresy, analizy wieloletnie, rodzaje twierdzeń, pamięć wyników. Dane w profilach są syntetyczne. Moduł nie jest głosem, pamięcią rozmów ani osobowością Wiesława, nie podejmuje decyzji medycznych i nie zmienia planu.",
+ "okresy": {
+  "kontrakt": "biegamy-okresy-v1",
+  "ostatnieDni": [
+   7,
+   28,
+   90,
+   365
+  ],
+  "definicje": {
+   "rok": "1 stycznia – 31 grudnia",
+   "sezon": "1 listopada – 31 października (reguła One)",
+   "tydzien": "ISO 8601: od poniedziałku; tydzień 1 zawiera pierwszy czwartek roku",
+   "ostatnie": "dziś i N−1 dni wstecz",
+   "dzienBiegu": "lokalny dzień startu w strefie zapisu; bieg przez północ liczy się w całości do dnia startu",
+   "zamkniecie": "północ czasu Europe/Warsaw po ostatnim dniu okresu; wpis albo korekta zapisane później są liczone, a narzędzie mówi, ile ich jest i o ile zmieniły dystans"
+  },
+  "dystanseRekordow": {
+   "5 km": 5000,
+   "10 km": 10000,
+   "półmaraton": 21097.5,
+   "maraton": 42195
+  },
+  "zaokraglenia": {
+   "metry": "sumowane jako liczby całkowite z zapisów, bez zaokrągleń pośrednich",
+   "sekundy": "sumowane dokładnie (zapis może mieć dziesiąte); do pełnej sekundy zaokrągla dopiero zapis słowny, połówki w górę",
+   "kilometry": "zapis z trzema miejscami po przecinku; do obliczeń zawsze metry",
+   "procent": "liczony z wartości dokładnych; progi porównuje się przed zaokrągleniem",
+   "srednie": "suma ÷ liczba albo suma czasu ÷ suma dystansu; nigdy średnia ze średnich",
+   "rekord": "czas całego biegu w sekundach z zapisu; przy równych czasach wygrywa wcześniejszy dzień",
+   "tydzien": "tydzień ISO należy do roku swojego czwartku: 29–31 grudnia mogą należeć do tygodnia 1 następnego roku, a 1–3 stycznia do ostatniego tygodnia poprzedniego"
+  },
+  "wymaganePolaZapisu": [
+   "dostawca",
+   "id",
+   "wersja",
+   "aktywny",
+   "utc",
+   "strefa",
+   "metry",
+   "czas",
+   "ruch",
+   "grupa",
+   "rodzaj",
+   "zrodlo",
+   "szczegoly.zawody",
+   "szczegoly.teren",
+   "szczegoly.luzno",
+   "nazwa",
+   "pomiary.tetno",
+   "pomiary.podejscia",
+   "pomiary.temperatura",
+   "zapisano (dziś brak w One: SB3-02)"
+  ]
+ },
+ "lata": {
+  "kontrakt": "biegamy-analizy-wieloletnie-v1",
+  "rodzajeTwierdzen": {
+   "fakt": "udokumentowany fakt: stoi w zapisie albo w planie",
+   "obliczenie": "obliczenie z zapisów według jawnej definicji",
+   "hipoteza": "możliwe wyjaśnienie: współwystępuje w danych, nie jest dowiedzioną przyczyną",
+   "brak": "brak informacji: tego w danych nie ma"
+  },
+  "progi": {
+   "tempo": 3,
+   "temperatura": 5,
+   "podejscia": 5,
+   "tetno": 3,
+   "objetosc": 20,
+   "przerwa": 14,
+   "spokojnych": 3,
+   "ostatnieDni": 28
+  },
+  "narzedzia": [
+   {
+    "name": "okres_podsumowanie",
+    "description": "Podsumowanie okresu: rok kalendarzowy, sezon od 1 listopada, tydzień ISO, miesiąc, ostatnie N dni albo daty. Mówi też, co dopisano i poprawiono po zamknięciu okresu. Bez okresu: bieżący rok. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "okres": {
+       "type": "object",
+       "properties": {
+        "rodzaj": {
+         "enum": [
+          "rok",
+          "sezon",
+          "tydzien",
+          "miesiac",
+          "ostatnie"
+         ]
+        },
+        "rok": {
+         "type": "integer",
+         "minimum": 1900,
+         "maximum": 2200
+        },
+        "dzien": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dni": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 1100
+        },
+        "od": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "do": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+       },
+       "required": [],
+       "additionalProperties": false
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "lata_porownanie",
+    "description": "Rok do roku albo sezon do sezonu: ten okres do dziś wobec tej samej części poprzedniego. Dystans, biegi, regularność, starty, najlepsze wyniki. Podaje miary; nie ocenia, czy rok był „lepszy”. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "skala": {
+       "enum": [
+        "rok",
+        "sezon",
+        "ostatnie365"
+       ]
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "lata_regularnosc",
+    "description": "Jak zmieniła się regularność: udział tygodni z biegiem, biegi na tydzień, najdłuższa przerwa, zmienność tygodni — teraz i w poprzednim okresie, oraz kwartał po kwartale. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "skala": {
+       "enum": [
+        "rok",
+        "sezon",
+        "ostatnie365"
+       ]
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "lata_strata",
+    "description": "Gdzie ubyło najwięcej: miesiąc o największym niedoborze wobec planu, najsłabszy miesiąc wobec typowego i najdłuższe przerwy z datami. Liczy dystans i dni, nie formę. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "skala": {
+       "enum": [
+        "rok",
+        "sezon",
+        "ostatnie365"
+       ]
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "lata_wolniej",
+    "description": "Czy biegi spokojne są ostatnio wolniejsze i co jeszcze się zmieniło (temperatura, podejścia, objętość, długość biegów, urządzenie, tętno). Zmiany współwystępujące są hipotezami, nie przyczyną. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "dni": {
+       "type": "integer",
+       "minimum": 7,
+       "maximum": 180
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "lata_rekord",
+    "description": "Czy start jest rekordem życiowym, roku albo sezonu w dzienniku, czy tylko najlepszym wynikiem na tej samej trasie, i czy warunki były porównywalne. Bez daty: ostatni start. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "start": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      }
+     },
+     "required": [],
+     "additionalProperties": false
+    }
+   },
+   {
+    "name": "lata_postep",
+    "description": "Czy widać postępy: wyniki startów z ostatnich 365 dni wobec wcześniejszych, tempo i tętno biegów spokojnych wobec tych samych dni rok wcześniej, dystans. Gdy sygnały są rozbieżne, mówi to wprost. Wymaga dziennika albo planu osoby.",
+    "input_schema": {
+     "type": "object",
+     "properties": {},
+     "required": [],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "pola": {
+   "twierdzenia": "[{rodzaj: fakt|obliczenie|hipoteza|brak, tresc}] w kolejności, w jakiej należy je mówić",
+   "hipotezy": "treści twierdzeń rodzaju hipoteza (do pakietu: pole h)",
+   "nieWiadomo": "treści twierdzeń rodzaju brak (do pakietu: pole n)",
+   "werdykt": "krótka etykieta wyniku tam, gdzie narzędzie ją ma (lata_rekord, lata_postep)"
+  },
+  "zasady": [
+   "hipotezy nie wolno powiedzieć jako faktu: zawsze „możliwe”, „współwystępuje”, „dane tego nie dowodzą”",
+   "braku informacji nie wolno wypełniać domysłem",
+   "moduł nie ocenia, czy rok był lepszy, i nie mówi o zdrowiu",
+   "obliczenie zawsze ma jawny okres i definicję w polu podstawa liczby"
+  ]
+ },
+ "pamiec": {
+  "kontrakt": "biegamy-pamiec-wynikow-v1",
+  "klucz": [
+   "osoba",
+   "narzędzie",
+   "argumenty (kolejność pól bez znaczenia)",
+   "odbiorca",
+   "zgoda sport",
+   "zgoda zdrowie"
+  ],
+  "odcisk": "dzień dziś + wszystkie wersje zapisów, plan, niedostępności, zgłoszenia; albo rewizja z One",
+  "zasady": [
+   "wynik z pamięci jest identyczny z policzonym na nowo: sprawdza to odbior/obciazenie-lata.mjs na każdym wyniku",
+   "każda zmiana danych osoby unieważnia wszystkie jej wyniki: unieważnianie jest zgrubne, ale nie może zostawić starej liczby",
+   "zmiana zgody albo odbiorcy to inny klucz: wynik policzony za zgodą nie jest oddawany bez niej",
+   "po wycofaniu zgody sterownik woła wycofanoZgode: w pamięci nie zostaje żaden wynik osoby",
+   "pamięć jest w procesie, bez zapisu na dysk i bez wysyłania",
+   "wyniki są zamrożone"
+  ],
+  "funkcje": {
+   "nowaPamiec": "({limit})",
+   "zPamieci": "(pamiec,{osoba,narzedzie,argumenty,odbiorca,zgody,dane,rewizja?},licz) → {wynik,zrodlo: pamięć|policzone,powod}",
+   "wycofanoZgode": "(pamiec,osoba) → liczba usuniętych",
+   "odciskDanych": "(dane) → tekst"
+  }
+ },
+ "metody": {
+  "okres_podsumowanie": [
+   "okresy",
+   "wiarygodnosc"
+  ],
+  "lata_porownanie": [
+   "okresy",
+   "rokDoRoku"
+  ],
+  "lata_regularnosc": [
+   "okresy",
+   "rokDoRoku",
+   "sezon"
+  ],
+  "lata_strata": [
+   "okresy",
+   "odchylenia"
+  ],
+  "lata_wolniej": [
+   "wolniej",
+   "ruch"
+  ],
+  "lata_rekord": [
+   "rekordy",
+   "rekordTrasa",
+   "warunki"
+  ],
+  "lata_postep": [
+   "rokDoRoku",
+   "wolniej",
+   "rekordy"
+  ],
+  "sezon_gdyby": [
+   "odchylenia"
+  ]
+ },
+ "pakiet": {
+  "pola": {
+   "o": "numer obliczenia",
+   "f": "funkcja",
+   "s": "stan",
+   "k": "zakres zgody",
+   "l": "liczby: [nazwa, zapis]",
+   "b": "braki: [nazwa, powód]",
+   "z": "zastrzeżenia",
+   "n": "czego nie wiadomo",
+   "q": "pytanie zwrotne {co, opis, p propozycje, e przykłady}",
+   "r": "obliczenie, od którego liczono",
+   "x": "założenie pytania niezgodne z planem",
+   "j": "jednostka planu [dzień, typ, stan]",
+   "d": "kierunek różnicy",
+   "t": "twierdzenia: [rodzaj, treść]; rodzaj f fakt, o obliczenie, h hipoteza, b brak informacji",
+   "w": "etykieta wyniku narzędzia"
+  },
+  "instrukcja": "Liczby sportowe podajesz wyłącznie z pola l pakietu narzędzia, dokładnie w zapisie, który tam stoi. Nie liczysz, nie zaokrąglasz i nie szacujesz sam. Pole b to braki: mówisz, że liczby nie ma i dlaczego. Pole q to pytanie do osoby: zadajesz je zamiast odpowiadać; przykłady z pola e nazywasz przykładami. Pola z i n to zastrzeżenia: nie pomijasz ich przy prognozie i przy pytaniu o cel treningu. Prognoza jest szacunkiem, nie obietnicą. Nie oceniasz zdrowia, nie zmieniasz planu i nie zgadujesz zamiaru trenera. Pole t to twierdzenia z rodzajem: f fakt, o obliczenie, h hipoteza, b brak informacji. Hipotezę mówisz jako możliwość, nigdy jako przyczynę; braku nie wypełniasz domysłem i nie dodajesz własnych wyjaśnień.",
+  "twierdzenia": "pole t: [rodzaj, treść]; rodzaj f fakt, o obliczenie, h hipoteza, b brak informacji. Poziom krótki: najwyżej 3, normalny: 6, szczegółowy: wszystkie. Hipoteza nie wypada przed obliczeniem, a brak informacji nie znika pierwszy.",
+  "starszeNarzedzia": "twierdzeniaWyniku(wynik) daje te same cztery rodzaje dla narzędzi bez pola twierdzenia: liczba przepisana z zapisu to fakt, policzona to obliczenie, brak liczby i pole nieWiadomo to brak informacji"
+ },
+ "wywolanie": {
+  "funkcja": "krok(rejestr, nazwa, argumenty, {dane, odbiorca, zgody})",
+  "korekta": "rozmowa_popraw z polem okres: słowa („sezon”, „zeszły rok”, „ostatnie 60 dni”) albo zmiany (skala, dni, start, okres, procent, doMetrow); poprzedni wynik traci ważność",
+  "portTekstowy": "rozpoznaj(tekst,{dane}) zna osiem pytań z zamówienia; „Dlaczego trener zaplanował taki trening?” trafia do rozmowa_dlaczego, które mówi wprost, że zamiaru autora planu w danych nie ma",
+  "pamiec": "zPamieci(pamiec,{osoba,narzedzie,argumenty,odbiorca,zgody,dane},()=>krok(...).wynik)"
+ },
+ "osiemPytan": [
+  {
+   "pytanie": "Czy robię postępy?",
+   "narzedzie": "lata_postep",
+   "argumenty": {},
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "lata_postep",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "różnica: najlepszy start 10 km",
+      "−2:59"
+     ],
+     [
+      "zmiana tempa biegów spokojnych",
+      "−20,2 s/km"
+     ],
+     [
+      "zmiana tętna biegów spokojnych",
+      "+0,1 ud./min"
+     ],
+     [
+      "zmiana dystansu",
+      "−51,84 km"
+     ],
+     [
+      "ostatnie 365 dni: dystans",
+      "1870,517 km"
+     ]
+    ],
+    "z": [
+     "porównanie z tymi samymi dniami rok wcześniej ogranicza wpływ pory roku, ale go nie usuwa",
+     "wyniki startów zależą też od trasy i pogody (narzędzia sezon_starty i lata_rekord)"
+    ],
+    "t": [
+     [
+      "f",
+      "starty z ostatnich 365 dni wobec wcześniejszych: szybciej na 10 km; nie szybciej na żadnym"
+     ],
+     [
+      "o",
+      "biegi spokojne z ostatnich 90 dni wobec tych samych dni rok wcześniej: szybciej, tętno podobne"
+     ],
+     [
+      "o",
+      "dystans z ostatnich 365 dni jest mniejszy niż z poprzednich 365; sam dystans nie jest miarą postępu"
+     ],
+     [
+      "o",
+      "podsumowanie sygnałów (wyniki startów, tempo biegów spokojnych): sygnały wskazują postęp"
+     ],
+     [
+      "b",
+      "postęp w sensie celu osoby (np. konkretny czas albo ukończenie biegu) wymaga celu, którego One nie przechowuje"
+     ]
+    ],
+    "w": "sygnały wskazują postęp"
+   },
+   "odpowiedzNormalna": "Sygnały wskazują postęp. Różnica: najlepszy start 10 km: −2:59; zmiana tempa biegów spokojnych: −20,2 s/km; zmiana tętna biegów spokojnych: +0,1 ud./min; zmiana dystansu: −51,84 km; ostatnie 365 dni: dystans: 1870,517 km. Biegi spokojne z ostatnich 90 dni wobec tych samych dni rok wcześniej: szybciej, tętno podobne. Postęp w sensie celu osoby (np. konkretny czas albo ukończenie biegu) wymaga celu, którego One nie przechowuje.",
+   "odpowiedzKrotka": "Sygnały wskazują postęp. Różnica: najlepszy start 10 km minus 2:59, zmiana tempa biegów spokojnych minus 20,2 sekundy na kilometr.",
+   "twierdzenia": [
+    {
+     "rodzaj": "fakt",
+     "tresc": "starty z ostatnich 365 dni wobec wcześniejszych: szybciej na 10 km; nie szybciej na żadnym"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "biegi spokojne z ostatnich 90 dni wobec tych samych dni rok wcześniej: szybciej, tętno podobne"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "dystans z ostatnich 365 dni jest mniejszy niż z poprzednich 365; sam dystans nie jest miarą postępu"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "podsumowanie sygnałów (wyniki startów, tempo biegów spokojnych): sygnały wskazują postęp"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "postęp w sensie celu osoby (np. konkretny czas albo ukończenie biegu) wymaga celu, którego One nie przechowuje"
+    }
+   ]
+  },
+  {
+   "pytanie": "Dlaczego ostatnio biegam wolniej?",
+   "narzedzie": "lata_wolniej",
+   "argumenty": {},
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "lata_wolniej",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "zmiana tempa biegów spokojnych",
+      "+0,4 s/km"
+     ],
+     [
+      "teraz: tempo biegów spokojnych",
+      "5:32/km"
+     ],
+     [
+      "wcześniej: tempo biegów spokojnych",
+      "5:32/km"
+     ],
+     [
+      "zmiana wobec roku wcześniej",
+      "−19,6 s/km"
+     ],
+     [
+      "teraz: temperatura biegów",
+      "1,1 °C"
+     ]
+    ],
+    "z": [
+     "próg zmiany tempa 3 s/km i progi różnic warunków (5°C, 5 m/km, 20%) są umową modułu"
+    ],
+    "t": [
+     [
+      "o",
+      "biegi spokojne z ostatnich 28 dni wobec poprzednich 28: bez wyraźnej zmiany (próg zmiany: 3 s/km)"
+     ],
+     [
+      "o",
+      "dane nie potwierdzają, że biegi spokojne są wolniejsze: różnica to +0,4 s/km"
+     ],
+     [
+      "b",
+      "samopoczucia, snu, wiatru i nawierzchni nie ma w danych; moduł nie ocenia zdrowia"
+     ]
+    ],
+    "w": "biegi spokojne: bez wyraźnej zmiany",
+    "d": "bez wyraźnej zmiany"
+   },
+   "odpowiedzNormalna": "Biegi spokojne: bez wyraźnej zmiany. Zmiana tempa biegów spokojnych: +0,4 s/km; teraz: tempo biegów spokojnych: 5:32/km; wcześniej: tempo biegów spokojnych: 5:32/km; zmiana wobec roku wcześniej: −19,6 s/km; teraz: temperatura biegów: 1,1 °C. Dane nie potwierdzają, że biegi spokojne są wolniejsze: różnica to +0,4 s/km. Samopoczucia, snu, wiatru i nawierzchni nie ma w danych; moduł nie ocenia zdrowia.",
+   "odpowiedzKrotka": "Biegi spokojne: bez wyraźnej zmiany. Zmiana tempa biegów spokojnych plus 0,4 sekundy na kilometr, teraz: tempo biegów spokojnych 5:32 na kilometr.",
+   "twierdzenia": [
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "biegi spokojne z ostatnich 28 dni wobec poprzednich 28: bez wyraźnej zmiany (próg zmiany: 3 s/km)"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "dane nie potwierdzają, że biegi spokojne są wolniejsze: różnica to +0,4 s/km"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "samopoczucia, snu, wiatru i nawierzchni nie ma w danych; moduł nie ocenia zdrowia"
+    }
+   ]
+  },
+  {
+   "pytanie": "Czy ten rok był lepszy od poprzedniego?",
+   "narzedzie": "lata_porownanie",
+   "argumenty": {
+    "skala": "rok"
+   },
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "lata_porownanie",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "różnica: dystans",
+      "−81,245 km"
+     ],
+     [
+      "teraz: dystans",
+      "1798,965 km"
+     ],
+     [
+      "wcześniej: dystans",
+      "1880,21 km"
+     ],
+     [
+      "różnica: biegi",
+      "−1"
+     ],
+     [
+      "różnica: najlepszy start 10 km",
+      "−2:59"
+     ]
+    ],
+    "z": [
+     "więcej kilometrów albo biegów nie znaczy samo w sobie „lepiej”",
+     "wynik startu zależy też od trasy i pogody: porównanie warunków daje narzędzie sezon_starty"
+    ],
+    "t": [
+     [
+      "o",
+      "porównano rok 2026 do dnia 2026-12-20 z tą samą częścią okresu rok 2025 (2025-01-01 – 2025-12-20)"
+     ],
+     [
+      "o",
+      "więcej niż wcześniej: nic; mniej: dystans, biegi, dni z biegiem, najdłuższy bieg, realizacja jednostek planu; bez zmian: tygodnie z biegiem, najdłuższa przerwa, starty"
+     ],
+     [
+      "f",
+      "najlepsze starty na tych samych dystansach: 10 km: szybciej"
+     ],
+     [
+      "b",
+      "czy okres był „lepszy”, zależy od celu osoby; celu One nie przechowuje, więc moduł podaje miary i nie wydaje oceny"
+     ]
+    ]
+   },
+   "odpowiedzNormalna": "Różnica: dystans: −81,245 km; teraz: dystans: 1798,965 km; wcześniej: dystans: 1880,21 km; różnica: biegi: −1; różnica: najlepszy start 10 km: −2:59. Więcej niż wcześniej: nic; mniej: dystans, biegi, dni z biegiem, najdłuższy bieg, realizacja jednostek planu; bez zmian: tygodnie z biegiem, najdłuższa przerwa, starty. Czy okres był „lepszy”, zależy od celu osoby; celu One nie przechowuje, więc moduł podaje miary i nie wydaje oceny.",
+   "odpowiedzKrotka": "Różnica: dystans minus 81,245 km, teraz: dystans 1798,965 km.",
+   "twierdzenia": [
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "porównano rok 2026 do dnia 2026-12-20 z tą samą częścią okresu rok 2025 (2025-01-01 – 2025-12-20)"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "więcej niż wcześniej: nic; mniej: dystans, biegi, dni z biegiem, najdłuższy bieg, realizacja jednostek planu; bez zmian: tygodnie z biegiem, najdłuższa przerwa, starty"
+    },
+    {
+     "rodzaj": "fakt",
+     "tresc": "najlepsze starty na tych samych dystansach: 10 km: szybciej"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "czy okres był „lepszy”, zależy od celu osoby; celu One nie przechowuje, więc moduł podaje miary i nie wydaje oceny"
+    }
+   ]
+  },
+  {
+   "pytanie": "Jak zmieniła się moja regularność?",
+   "narzedzie": "lata_regularnosc",
+   "argumenty": {},
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "lata_regularnosc",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "zmiana: udział tygodni z biegiem",
+      "0 pkt proc."
+     ],
+     [
+      "teraz: udział tygodni z biegiem",
+      "100%"
+     ],
+     [
+      "wcześniej: udział tygodni z biegiem",
+      "100%"
+     ],
+     [
+      "zmiana: najdłuższa przerwa",
+      "0 dni"
+     ],
+     [
+      "zmiana: biegi na tydzień",
+      "0"
+     ]
+    ],
+    "t": [
+     [
+      "o",
+      "regularność policzono dla okresu rok 2026 do dnia 2026-12-20 i dla tej samej części okresu rok 2025"
+     ],
+     [
+      "o",
+      "udział tygodni z biegiem nie zmienił się; najdłuższa przerwa: 5 dni teraz, 5 dni wcześniej"
+     ],
+     [
+      "b",
+      "tydzień bez zapisu nie musi być tygodniem bez biegania: bieg bez zegarka i bez wpisu nie zostawia śladu"
+     ]
+    ]
+   },
+   "odpowiedzNormalna": "Zmiana: udział tygodni z biegiem: 0 pkt proc.; teraz: udział tygodni z biegiem: 100%; wcześniej: udział tygodni z biegiem: 100%; zmiana: najdłuższa przerwa: 0 dni; zmiana: biegi na tydzień: 0. Udział tygodni z biegiem nie zmienił się; najdłuższa przerwa: 5 dni teraz, 5 dni wcześniej. Tydzień bez zapisu nie musi być tygodniem bez biegania: bieg bez zegarka i bez wpisu nie zostawia śladu.",
+   "odpowiedzKrotka": "Zmiana: udział tygodni z biegiem 0 punktów proc., teraz: udział tygodni z biegiem 100 procent.",
+   "twierdzenia": [
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "regularność policzono dla okresu rok 2026 do dnia 2026-12-20 i dla tej samej części okresu rok 2025"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "udział tygodni z biegiem nie zmienił się; najdłuższa przerwa: 5 dni teraz, 5 dni wcześniej"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "tydzień bez zapisu nie musi być tygodniem bez biegania: bieg bez zegarka i bez wpisu nie zostawia śladu"
+    }
+   ]
+  },
+  {
+   "pytanie": "Gdzie straciłem najwięcej?",
+   "narzedzie": "lata_strata",
+   "argumenty": {},
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "lata_strata",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "największy niedobór wobec planu",
+      "24,434 km"
+     ],
+     [
+      "najsłabszy miesiąc wobec typowego",
+      "24,419 km"
+     ],
+     [
+      "dni w przerwach dłuższych niż 14 dni",
+      "0 dni"
+     ],
+     [
+      "typowy miesiąc: dystans",
+      "153,937 km"
+     ],
+     [
+      "największy niedobór wobec planu: dystans wykonany",
+      "139,366 km"
+     ]
+    ],
+    "t": [
+     [
+      "o",
+      "stratę policzono jako dystans niewybiegany wobec planu, a bez planu wobec typowego miesiąca; okres: 2025-12-21 – 2026-12-20"
+     ],
+     [
+      "o",
+      "największy niedobór wobec planu: 2026-10"
+     ],
+     [
+      "o",
+      "miesiąc o najmniejszym dystansie: 2026-07"
+     ],
+     [
+      "f",
+      "w okresie nie ma przerwy dłuższej niż 14 dni"
+     ],
+     [
+      "b",
+      "przyczyny słabszego miesiąca 2026-10 nie ma w danych"
+     ],
+     [
+      "b",
+      "przyczyny słabszego miesiąca 2026-07 nie ma w danych"
+     ]
+    ]
+   },
+   "odpowiedzNormalna": "Największy niedobór wobec planu: 24,434 km; najsłabszy miesiąc wobec typowego: 24,419 km; dni w przerwach dłuższych niż 14 dni: 0 dni; typowy miesiąc: dystans: 153,937 km; największy niedobór wobec planu: dystans wykonany: 139,366 km. Największy niedobór wobec planu: 2026-10. Przyczyny słabszego miesiąca 2026-10 nie ma w danych.",
+   "odpowiedzKrotka": "Największy niedobór wobec planu 24,434 km, najsłabszy miesiąc wobec typowego 24,419 km. Największy niedobór wobec planu: 2026-10.",
+   "twierdzenia": [
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "stratę policzono jako dystans niewybiegany wobec planu, a bez planu wobec typowego miesiąca; okres: 2025-12-21 – 2026-12-20"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "największy niedobór wobec planu: 2026-10"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "miesiąc o najmniejszym dystansie: 2026-07"
+    },
+    {
+     "rodzaj": "fakt",
+     "tresc": "w okresie nie ma przerwy dłuższej niż 14 dni"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "przyczyny słabszego miesiąca 2026-10 nie ma w danych"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "przyczyny słabszego miesiąca 2026-07 nie ma w danych"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "ile osoba straciła formy albo wyniku, tego z dziennika nie da się policzyć: moduł liczy tylko dystans i dni"
+    }
+   ]
+  },
+  {
+   "pytanie": "Dlaczego trener zaplanował taki trening?",
+   "narzedzie": "dlaczego",
+   "argumenty": {},
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "dlaczego",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "plan: dystans",
+      "12,8 km"
+     ],
+     [
+      "jednostki biegowe w tygodniu",
+      "4"
+     ],
+     [
+      "udział w planie tygodnia",
+      "39%"
+     ],
+     [
+      "dni od poprzedniej jednostki",
+      "2 dni"
+     ],
+     [
+      "7 dni wobec średniej 4 tygodni",
+      "1 ×"
+     ]
+    ],
+    "z": [
+     "funkcja podaje fakty z planu i dziennika; nie ocenia, czy jednostka jest dobrze dobrana",
+     "waga rodzaju opisuje, jak mocno minuta takiego treningu liczy się do obciążenia w One"
+    ],
+    "n": [
+     "One nie przechowuje uzasadnienia autora planu: nie wiadomo, dlaczego wybrano akurat tę jednostkę",
+     "jednostka nie ma tempa docelowego"
+    ],
+    "j": [
+     "2026-12-20",
+     "Długi bieg",
+     "wykonany"
+    ]
+   },
+   "odpowiedzNormalna": "Plan: dystans: 12,8 km; jednostki biegowe w tygodniu: 4; udział w planie tygodnia: 39%; dni od poprzedniej jednostki: 2 dni; 7 dni wobec średniej 4 tygodni: 1 ×. One nie przechowuje uzasadnienia autora planu: nie wiadomo, dlaczego wybrano akurat tę jednostkę. Jednostka nie ma tempa docelowego.",
+   "odpowiedzKrotka": "Plan: dystans 12,8 km, jednostki biegowe w tygodniu 4. One nie przechowuje uzasadnienia autora planu: nie wiadomo, dlaczego…",
+   "twierdzenia": [
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "plan: dystans: 12,8 km"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "waga rodzaju: 2,5 pkt/min"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "jednostki biegowe w tygodniu: 4"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "plan tygodnia: 32,8 km"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "udział w planie tygodnia: 39%"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "w tygodniu wykonano: 0 m"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "dni od poprzedniej jednostki: 2 dni"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "dni do następnej jednostki: 1 dni"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "7 dni wobec średniej 4 tygodni: 1 ×"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "świeżość: −2,8 pkt/dzień"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "One nie przechowuje uzasadnienia autora planu: nie wiadomo, dlaczego wybrano akurat tę jednostkę"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "jednostka nie ma tempa docelowego"
+    }
+   ]
+  },
+  {
+   "pytanie": "Co zmieniłoby skrócenie dystansu o 20 procent?",
+   "narzedzie": "sezon_gdyby",
+   "argumenty": {
+    "wariant": "skrocenie",
+    "procent": 20
+   },
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "sezon_gdyby",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "dystans na tydzień teraz",
+      "35,712 km"
+     ],
+     [
+      "dystans na tydzień po skróceniu",
+      "28,569 km"
+     ],
+     [
+      "różnica dystansu na tydzień",
+      "−7,142 km"
+     ],
+     [
+      "czas biegu na tydzień teraz",
+      "3:15:08"
+     ],
+     [
+      "czas biegu na tydzień po skróceniu",
+      "2:36:06"
+     ]
+    ],
+    "z": [
+     "założenie: tempo każdego biegu zostaje takie samo, zmienia się tylko dystans",
+     "to rachunek objętości i czasu: o planie decyduje osoba i trener"
+    ],
+    "t": [
+     [
+      "o",
+      "rachunek na biegach z okresu 2025-12-22 – 2026-12-20: każdy bieg krótszy o 20%, tempo bez zmian"
+     ],
+     [
+      "b",
+      "jak skrócenie wpłynęłoby na formę albo wynik, tego z dziennika nie da się policzyć"
+     ],
+     [
+      "b",
+      "po co trener albo osoba ustalili taki dystans, tego w danych nie ma"
+     ]
+    ]
+   },
+   "odpowiedzNormalna": "Dystans na tydzień teraz: 35,712 km; dystans na tydzień po skróceniu: 28,569 km; różnica dystansu na tydzień: −7,142 km; czas biegu na tydzień teraz: 3:15:08; czas biegu na tydzień po skróceniu: 2:36:06. Jak skrócenie wpłynęłoby na formę albo wynik, tego z dziennika nie da się policzyć. Po co trener albo osoba ustalili taki dystans, tego w danych nie ma.",
+   "odpowiedzKrotka": "Dystans na tydzień teraz 35,712 km, dystans na tydzień po skróceniu 28,569 km. Po co trener albo osoba ustalili taki dystans, tego w danych nie ma.",
+   "twierdzenia": [
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "rachunek na biegach z okresu 2025-12-22 – 2026-12-20: każdy bieg krótszy o 20%, tempo bez zmian"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "jak skrócenie wpłynęłoby na formę albo wynik, tego z dziennika nie da się policzyć"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "po co trener albo osoba ustalili taki dystans, tego w danych nie ma"
+    }
+   ]
+  },
+  {
+   "pytanie": "Czy poprawiłem rekord czy tylko wynik na podobnej trasie?",
+   "narzedzie": "lata_rekord",
+   "argumenty": {},
+   "stan": "policzone",
+   "pakiet": {
+    "o": "o1",
+    "f": "lata_rekord",
+    "s": "policzone",
+    "k": "sport",
+    "l": [
+     [
+      "start: czas",
+      "46:30"
+     ],
+     [
+      "różnica wobec poprzedniego najlepszego",
+      "+1:30"
+     ],
+     [
+      "poprzedni najlepszy start na 10 km: czas",
+      "45:00"
+     ],
+     [
+      "różnica wobec najlepszego na tej trasie",
+      "+1:30"
+     ],
+     [
+      "start: dystans zmierzony",
+      "10,04 km"
+     ]
+    ],
+    "z": [
+     "dystans z listy rekordów liczy się od pełnego dystansu w całych metrach do 2% ponad (reguła One)",
+     "ta sama trasa to start o tej samej nazwie bez roku i z dystansem zmierzonym różnym najwyżej o 2%: moduł nie porównuje śladów GPS"
+    ],
+    "t": [
+     [
+      "o",
+      "start nie jest szybszy od najlepszego wcześniejszego startu na 10 km"
+     ],
+     [
+      "b",
+      "rekord dotyczy wyników zapisanych w dzienniku One; starty sprzed dziennika i oficjalne czasy organizatora nie są tu znane"
+     ],
+     [
+      "o",
+      "na trasie o tej samej nazwie („Dycha nad rzeką”) start jest wolniejszy od najlepszego wcześniejszego"
+     ],
+     [
+      "h",
+      "możliwe, że część różnicy to warunki: między startami różni się temperatura; dane nie pozwalają rozdzielić formy od warunków"
+     ]
+    ],
+    "w": "bez rekordu"
+   },
+   "odpowiedzNormalna": "Bez rekordu. Start: czas: 46:30; różnica wobec poprzedniego najlepszego: +1:30; poprzedni najlepszy start na 10 km: czas: 45:00; różnica wobec najlepszego na tej trasie: +1:30; start: dystans zmierzony: 10,04 km. Na trasie o tej samej nazwie („Dycha nad rzeką”) start jest wolniejszy od najlepszego wcześniejszego. Możliwe, że część różnicy to warunki: między startami różni się temperatura; dane nie pozwalają rozdzielić formy od warunków.",
+   "odpowiedzKrotka": "Bez rekordu. Start: czas 46:30, różnica wobec poprzedniego najlepszego plus 1:30.",
+   "twierdzenia": [
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "start nie jest szybszy od najlepszego wcześniejszego startu na 10 km"
+    },
+    {
+     "rodzaj": "brak",
+     "tresc": "rekord dotyczy wyników zapisanych w dzienniku One; starty sprzed dziennika i oficjalne czasy organizatora nie są tu znane"
+    },
+    {
+     "rodzaj": "obliczenie",
+     "tresc": "na trasie o tej samej nazwie („Dycha nad rzeką”) start jest wolniejszy od najlepszego wcześniejszego"
+    },
+    {
+     "rodzaj": "hipoteza",
+     "tresc": "możliwe, że część różnicy to warunki: między startami różni się temperatura; dane nie pozwalają rozdzielić formy od warunków"
+    }
+   ]
+  }
+ ],
+ "profile": {
+  "okres": {
+   "od": "2024-12-23",
+   "do": "2026-12-20"
+  },
+  "grupy": {
+   "początkujący": [
+    "poczatek",
+    "skok"
+   ],
+   "ambitni amatorzy": [
+    "progresja",
+    "stadion",
+    "inaczej"
+   ],
+   "maratończycy": [
+    "maratonDwa",
+    "ultra"
+   ],
+   "wracający po przerwie": [
+    "kontuzja",
+    "cisza",
+    "urlop"
+   ],
+   "nieregularni": [
+    "nieregularny",
+    "opuszcza"
+   ],
+   "bez zegarka": [
+    "bezZegarka"
+   ],
+   "dwa urządzenia": [
+    "dwaZegarki"
+   ],
+   "niepełne pomiary": [
+    "niepelnePomiary",
+    "bezZegarka",
+    "bledy"
+   ],
+   "późne importy i korekty": [
+    "pozneImporty",
+    "poCzasie"
+   ],
+   "biegi przez północ": [
+    "nocne"
+   ]
+  },
+  "historie": [
+   {
+    "klucz": "bazaRowna",
+    "nazwa": "Równy sezon bez startów",
+    "opis": "Cztery biegi w tygodniu przez cały rok, stała objętość, własny plan, bez zawodów."
+   },
+   {
+    "klucz": "progresja",
+    "nazwa": "Stała progresja",
+    "opis": "Objętość rośnie o około 1% tygodniowo, tempo spokojne poprawia się przez cały sezon, dwa starty na 10 km."
+   },
+   {
+    "klucz": "maratonDwa",
+    "nazwa": "Dwa maratony w sezonie",
+    "opis": "Maraton wiosenny i jesienny z dwoma pełnymi przygotowaniami; drugie z większą objętością i dłuższymi biegami."
+   },
+   {
+    "klucz": "upal",
+    "nazwa": "Ten sam bieg w chłodzie i w upale",
+    "opis": "Dwa starty na 10 km na tej samej trasie: kwiecień przy 8°C i lipiec przy 27°C. Wynik lipcowy jest słabszy przy tym samym treningu."
+   },
+   {
+    "klucz": "trasa",
+    "nazwa": "Płaska trasa i trasa z podbiegami",
+    "opis": "Dwa półmaratony: płaski w marcu i pagórkowaty (410 m podejść) w październiku. Czas październikowy jest gorszy, tempo po płaskim lepsze."
+   },
+   {
+    "klucz": "kontuzja",
+    "nazwa": "Przerwa po zgłoszeniu",
+    "opis": "Regularny trening, w czerwcu zgłoszenie w dzienniku odczuć i sześć tygodni bez biegania przy planie, który biegł dalej; potem powrót od połowy objętości."
+   },
+   {
+    "klucz": "urlop",
+    "nazwa": "Zgłoszona niedostępność",
+    "opis": "Dwie zgłoszone przerwy (luty i sierpień), w których plan trenera biegł dalej. Poza nimi plan wykonywany prawie w całości."
+   },
+   {
+    "klucz": "cisza",
+    "nazwa": "Przerwy bez powodu w danych",
+    "opis": "Trzy okresy po 2–4 tygodnie bez żadnego wpisu i bez zgłoszenia. Plan własny biegł dalej."
+   },
+   {
+    "klucz": "poczatek",
+    "nazwa": "Pierwszy sezon od zera",
+    "opis": "Od stycznia marszobiegi, od wiosny trzy biegi w tygodniu, pierwsze 5 km w czerwcu i 10 km w październiku."
+   },
+   {
+    "klucz": "zmianaTrenera",
+    "nazwa": "Zmiana trenera w lipcu",
+    "opis": "Do 30 czerwca plan trenera A, od 1 lipca trenera B. Biegi sprzed zgody dla trenera B są oznaczone; trzy z nich dopisano po zmianie."
+   },
+   {
+    "klucz": "poCzasie",
+    "nazwa": "Wpisy dopisywane po czasie",
+    "opis": "Co czwarty bieg wpisany dwa dni po treningu. Rozliczenie liczy się z daty biegu, nie z daty wpisu."
+   },
+   {
+    "klucz": "inaczej",
+    "nazwa": "Robi co innego niż plan",
+    "opis": "Plan trenera wykonywany często krócej albo dłużej niż zapisano; co ósma jednostka przeniesiona na następny dzień."
+   },
+   {
+    "klucz": "opuszcza",
+    "nazwa": "Opuszcza co trzecią jednostkę",
+    "opis": "Plan trenera na pięć dni, wykonanie około 65%. Żadnych zgłoszeń ani niedostępności."
+   },
+   {
+    "klucz": "gory",
+    "nazwa": "Sezon górski",
+    "opis": "Trening w terenie około 60 m podejść na kilometr, dwa starty górskie na różnych trasach. Żadnego wyniku z płaskiej trasy."
+   },
+   {
+    "klucz": "stadion",
+    "nazwa": "Sezon na stadionie",
+    "opis": "Starty na 1500 m i 3000 m od maja do września, powtórzenia na stadionie, zimą hala."
+   },
+   {
+    "klucz": "bieznia",
+    "nazwa": "Zima na bieżni",
+    "opis": "Od grudnia do lutego wszystkie biegi na bieżni mechanicznej: bez GPS i bez przewyższeń. Od marca na zewnątrz."
+   },
+   {
+    "klucz": "bezZegarka",
+    "nazwa": "Cały sezon bez zegarka",
+    "opis": "Wpisy ręczne: dystans do pół kilometra, czas do minuty, co szósty wpis bez dystansu. Bez czasu ruchu, tętna i przewyższeń."
+   },
+   {
+    "klucz": "dwaZegarki",
+    "nazwa": "Zmiana zegarka i telefon obok",
+    "opis": "Do czerwca jeden zegarek, od lipca nowy; od września ten sam bieg zapisuje też telefon. Nowy zegarek mierzy dystans o 1,5% dłuższy."
+   },
+   {
+    "klucz": "bledy",
+    "nazwa": "Zegarek z błędami",
+    "opis": "W sezonie jest siedem zapisów niewiarygodnych: skok GPS, czas ruchu dłuższy od całkowitego, tętno 245, dwa nakładające się zapisy, zerowy dystans, 480 m podejść na kilometr."
+   },
+   {
+    "klucz": "nieregularny",
+    "nazwa": "Bardzo nieregularny sezon",
+    "opis": "Biega, kiedy może: średnio co trzeci zaplanowany dzień, z ciszą po kilka tygodni. Bez planu i startów."
+   },
+   {
+    "klucz": "skok",
+    "nazwa": "Gwałtowny wzrost objętości",
+    "opis": "Do sierpnia trzy biegi w tygodniu, od września pięć i dwukrotnie więcej kilometrów. Start w półmaratonie w listopadzie."
+   },
+   {
+    "klucz": "wieloboj",
+    "nazwa": "Bieganie obok roweru",
+    "opis": "Trzy biegi i dwa treningi rowerowe w tygodniu; w dni roweru plan biegowy bywa opuszczany."
+   },
+   {
+    "klucz": "ultra",
+    "nazwa": "Sezon ultra",
+    "opis": "Duża objętość, długie biegi do 40 km, start na 50 km w czerwcu i 80 km we wrześniu na różnych trasach."
+   },
+   {
+    "klucz": "bezPlanu",
+    "nazwa": "Bez planu, trzy starty na 5 km",
+    "opis": "Biega bez planu cztery razy w tygodniu; trzy starty na 5 km na tej samej płaskiej trasie przy podobnej pogodzie."
+   },
+   {
+    "klucz": "niepelnePomiary",
+    "nazwa": "Niepełne pomiary",
+    "opis": "Regularny trening z zegarkiem, który gubi pomiary: tętno w połowie biegów, wysokość w jednej trzeciej, czas ruchu w dwóch trzecich, bez temperatury."
+   },
+   {
+    "klucz": "pozneImporty",
+    "nazwa": "Późne importy i korekty",
+    "opis": "Co dziesiąty bieg trafia do dziennika po kilku tygodniach, część już po zamknięciu roku; trzy biegi z grudnia mają dystans poprawiony w styczniu (nowa wersja zapisu)."
+   },
+   {
+    "klucz": "nocne",
+    "nazwa": "Biegi przez północ",
+    "opis": "Biega późnym wieczorem: co piąty bieg zaczyna się przed północą i kończy po niej, także w sylwestra, w noc zmiany czasu i w ostatni dzień sezonu."
+   }
+  ],
+  "przypadkiCzasu": [
+   {
+    "klucz": "czas-przestepny2024",
+    "opis": "Rok przestępny: biegi 28 i 29 lutego oraz 1 marca; bieg 1 stycznia wypada z ostatnich 365 dni liczonych 31 grudnia, ale nie z roku."
+   },
+   {
+    "klucz": "czas-zwykly2023",
+    "opis": "Rok zwykły: ostatnie 365 dni liczone 31 grudnia pokrywają się z rokiem kalendarzowym."
+   },
+   {
+    "klucz": "czas-sylwester",
+    "opis": "RC XXVI: bieg od 23:55 w sylwestra przez 9 minut i bieg od 00:05 przez 6 minut; tydzień ISO 2026-W53 obejmuje oba lata."
+   },
+   {
+    "klucz": "czas-tydzienPierwszy",
+    "opis": "30 i 31 grudnia 2024 należą do tygodnia ISO 2025-W01, a do roku kalendarzowego 2024."
+   },
+   {
+    "klucz": "czas-zmianaCzasu",
+    "opis": "Biegi w noc zmiany czasu: wiosną start o 01:50 (doba ma 23 godziny), jesienią start o 02:30 w powtórzonej godzinie i start o 23:30 przed dniem 25-godzinnym."
+   },
+   {
+    "klucz": "czas-koniecSezonu",
+    "opis": "Bieg zaczęty 31 października o 23:50 kończy się 1 listopada: liczy się w całości do sezonu 2025/2026."
+   },
+   {
+    "klucz": "czas-korektaStyczen",
+    "opis": "RC XXVI: bieg z grudnia poprawiony w styczniu (wersja 2), drugi dopisany w styczniu, trzeci usunięty w styczniu. Rok 2025 zmienia się po zamknięciu."
+   },
+   {
+    "klucz": "czas-piecZOsmiu",
+    "opis": "RC XXVI „5 km z 8”: szybki bieg na 8 km nie jest rekordem na 5 km; 4999 m i 5101 m nie są na dystansie, 5000 m i 5100 m są; przy równym czasie wygrywa wcześniejszy; start luzem i bieżnia nie są rekordem."
+   },
+   {
+    "klucz": "czas-bezProbek",
+    "opis": "RC XXVI „brak próbek”: zapisy bez pomiarów i bez czasu ruchu, jeden bez dystansu, jeden bez czasu."
+   },
+   {
+    "klucz": "czas-innaStrefa",
+    "opis": "Bieg zapisany w innej strefie: 23:30 w Nowym Jorku to już następny dzień w Warszawie; liczy się lokalny dzień startu ze strefy zapisu."
+   },
+   {
+    "klucz": "czas-dwaUrzadzeniaPolnoc",
+    "opis": "Ten sam bieg przez północ z zegarka i telefonu: start różni się o minutę, zegarek zaczyna 23:59, telefon 00:00. Liczy się raz, w dniu wcześniejszego zapisu."
+   },
+   {
+    "klucz": "czas-pusty",
+    "opis": "Pusty dziennik."
+   },
+   {
+    "klucz": "czas-wolniejProg",
+    "opis": "Biegi spokojne wolniejsze dokładnie o 3 s/km (próg), cieplej o 6°C i inne urządzenie: dwie hipotezy."
+   },
+   {
+    "klucz": "czas-wolniejGranice",
+    "opis": "Wolniej o 3 s/km; cieplej dokładnie o 5°C (to jeszcze nie hipoteza), tętno niższe dokładnie o 3 ud./min (to już hipoteza)."
+   },
+   {
+    "klucz": "czas-wolniejNieDosc",
+    "opis": "Wolniej o 2,9 s/km: poniżej progu, dane nie potwierdzają spowolnienia."
+   },
+   {
+    "klucz": "czas-wolniejDluzsze",
+    "opis": "Wolniej o 3 s/km przy biegach dłuższych o 21%: hipotezy o długości biegu i o dystansie tygodnia."
+   },
+   {
+    "klucz": "czas-wolniejDwadziescia",
+    "opis": "Wolniej o 3 s/km przy biegach dłuższych dokładnie o 20%: to jeszcze nie hipoteza, więc brak wyjaśnienia w danych."
+   },
+   {
+    "klucz": "czas-wolniejPrzerwa",
+    "opis": "Wolniej po przerwie: biegi na początku wcześniejszego okresu i na końcu ostatniego, między nimi ponad 14 dni ciszy."
+   },
+   {
+    "klucz": "czas-trasaDystans",
+    "opis": "Trzy starty o tej samej nazwie: sprzed dwóch lat z dystansem krótszym o ponad 2% (to nie ta sama trasa i nie dystans z listy), sprzed roku na tej samej trasie i szybszy."
+   },
+   {
+    "klucz": "czas-medianaParzysta",
+    "opis": "Osiem pełnych miesięcy roku z dystansami 10–80 km: typowy miesiąc to średnia dwóch środkowych (45 km)."
+   },
+   {
+    "klucz": "czas-postepTetno",
+    "opis": "Biegi spokojne szybsze o 5 s/km niż rok wcześniej, ale tętno wyższe o 4 ud./min: to nie jest sygnał postępu. Bieg sprzed dokładnie 729 dni należy jeszcze do poprzednich 365 dni."
+   }
+  ]
+ }
+}

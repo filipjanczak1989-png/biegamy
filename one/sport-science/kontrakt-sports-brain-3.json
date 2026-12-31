@@ -188,20 +188,31 @@
    },
    {
     "name": "sezon_gdyby",
-    "description": "Rachunek „co by było, gdyby”: wariant wykonane (opuszczone jednostki planu zrobione) albo czestosc (inna liczba biegów w tygodniu). Liczy objętość i realizację, nie wynik sportowy. Wymaga dziennika albo planu osoby.",
+    "description": "Rachunek „co by było, gdyby”: wariant wykonane (opuszczone jednostki planu zrobione) , czestosc (inna liczba biegów w tygodniu) albo skrocenie (krótsze biegi: procent albo doMetrow). Liczy objętość, czas i realizację, nie wynik sportowy. Wymaga dziennika albo planu osoby.",
     "input_schema": {
      "type": "object",
      "properties": {
       "wariant": {
        "enum": [
         "wykonane",
-        "czestosc"
+        "czestosc",
+        "skrocenie"
        ]
       },
       "biegowNaTydzien": {
        "type": "number",
        "minimum": 1,
        "maximum": 14
+      },
+      "procent": {
+       "type": "number",
+       "minimum": 1,
+       "maximum": 90
+      },
+      "doMetrow": {
+       "type": "number",
+       "minimum": 1000,
+       "maximum": 100000
       },
       "od": {
        "type": "string",

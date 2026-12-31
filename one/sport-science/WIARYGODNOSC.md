@@ -59,7 +59,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - bez pomiaru czasu ruchu postoje są nieznane, a nie zerowe
 - rekord i wynik startu liczą się zawsze z czasu całkowitego
 
-**Funkcje, które z niej korzystają.** `statystyki`, `tempo_treningu`, `sezon_zmiana`
+**Funkcje, które z niej korzystają.** `statystyki`, `tempo_treningu`, `lata_wolniej`, `sezon_zmiana`
 
 ## Przewyższenia i dystans równoważny (`przewyzszenia`)
 
@@ -225,7 +225,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - dystans z GPS bywa o 1–2% inny niż atestowana trasa
 - bieżnia, World i starty treningowe nie wchodzą
 
-**Funkcje, które z niej korzystają.** `rekordy`, `porownaj_start`
+**Funkcje, które z niej korzystają.** `rekordy`, `porownaj_start`, `lata_rekord`, `lata_postep`
 
 ## Realizacja planu (`realizacja`)
 
@@ -264,6 +264,87 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 
 **Funkcje, które z niej korzystają.** brak
 
+## Okresy: rok, sezon, tydzień ISO, ostatnie N dni (`okresy`)
+
+**Wzór.** rok kalendarzowy 1.01–31.12; sezon 1.11–31.10; tydzień ISO od poniedziałku, tydzień 1 zawiera pierwszy czwartek roku; ostatnie N dni = dziś i N−1 dni wstecz; bieg należy do lokalnego dnia startu
+
+**Zakres zastosowania.** podsumowania dziennika w dowolnym okresie od 1900 do 2200 roku
+
+**Źródła.**
+
+- ISO 8601: numeracja tygodni (tydzień 1 zawiera 4 stycznia; rok ma 52 albo 53 tygodnie) i kalendarz gregoriański (rok przestępny: podzielny przez 4, lata setne tylko podzielne przez 400); normy nie czytano, wynik sprawdzono z biblioteką standardową Pythona (date.isocalendar) *(definicja)*
+- sezon od 1 listopada: reguła One (one/rekordy.mjs); bieg przez północ liczony w całości do dnia startu: reguła One potwierdzona w raporcie RC XXVI *(umowa BiegaMy)*
+- zamknięcie okresu = północ czasu Europe/Warsaw po ostatnim dniu; wpis późny = zapisany po tej chwili; bez pola zapisano przyjmuje się koniec biegu *(umowa BiegaMy)*
+
+**Ograniczenia.**
+
+- ostatnie 365 dni to nie rok kalendarzowy: w roku przestępnym rok ma 366 dni
+- tydzień ISO z przełomu roku należy do roku, w którym leży jego czwartek, więc suma tygodni ISO nie równa się rokowi kalendarzowemu bez przycięcia
+- dziennik One nie ma dziś pola zapisano (zgłoszone: SB3-02): bez niego późnego importu nie da się odróżnić od wpisu na czas
+- dzień biegu zależy od strefy czasowej zapisu
+
+**Funkcje, które z niej korzystają.** `okres_podsumowanie`, `lata_porownanie`, `lata_regularnosc`, `lata_strata`
+
+## Porównanie rok do roku (`rokDoRoku`)
+
+**Wzór.** okres bieżący do dziś wobec tej samej części okresu poprzedniego (ten sam dzień liczony od początku okresu); 90 dni wobec tych samych dni przesuniętych o 364 dni (52 tygodnie)
+
+**Zakres zastosowania.** opis zmian między dwoma okresami tej samej długości
+
+**Źródła.**
+
+- porównanie tej samej części okresu i przesunięcie o 52 tygodnie (te same dni tygodnia); wymagane pokrycie dziennika: pierwszy zapis najpóźniej 13 dni po początku wcześniejszego okresu *(umowa BiegaMy)*
+- werdykt postępu: zgodność dwóch sygnałów (najlepsze starty na tym samym dystansie; tempo biegów spokojnych z progiem 3 s/km przy tętnie nie wyższym o 3 ud./min); to heurystyka bez walidacji *(umowa BiegaMy)*
+
+**Ograniczenia.**
+
+- moduł nie ocenia, czy okres był lepszy: nie zna celu osoby
+- więcej kilometrów nie znaczy lepiej
+- pora roku wpływa na tempo i objętość; przesunięcie o 52 tygodnie ogranicza ten wpływ, ale go nie usuwa
+- gdy dziennik nie obejmuje całego wcześniejszego okresu, różnica może być brakiem zapisów
+
+**Funkcje, które z niej korzystają.** `lata_porownanie`, `lata_regularnosc`, `lata_postep`
+
+## Zmiana tempa biegów spokojnych i współwystępujące zmiany (`wolniej`)
+
+**Wzór.** tempo = suma czasu ÷ suma dystansu biegów spokojnych (bez bieżni) w ostatnich N dniach i w N dniach wcześniej; zmiana od 3 s/km; hipotezy: temperatura o ponad 5°C, podejścia o ponad 5 m/km, objętość albo długość biegu o ponad 20%, inne urządzenie, przerwa ponad 14 dni, niższe tętno o 3 ud./min
+
+**Zakres zastosowania.** sprawdzenie, czy osoba biega spokojne biegi wolniej, i lista zmian w danych z tego samego czasu
+
+**Źródła.**
+
+- progi 3 s/km, 5°C, 5 m/km, 20%, 14 dni, 3 ud./min i minimum 3 biegów spokojnych w każdym okresie: heurystyka bez walidacji *(umowa BiegaMy)*
+- kierunek wpływu ciepła na wynik: Ely i in. (2007), El Helou i in. (2012) — patrz metoda „warunki”; prace dotyczą maratonów, nie biegów spokojnych *(fragment wyszukiwarki)*
+
+**Ograniczenia.**
+
+- współwystępowanie nie jest przyczyną: każda taka zmiana jest podawana jako hipoteza
+- biegi spokojne rozpoznaje się po rodzaju wpisanym w dzienniku
+- samopoczucia, snu, wiatru i nawierzchni nie ma w danych
+- moduł nie ocenia zdrowia i nie wiąże wolniejszego tempa z chorobą ani przetrenowaniem
+
+**Funkcje, które z niej korzystają.** `lata_wolniej`, `lata_postep`
+
+## Rekord a wynik na tej samej trasie (`rekordTrasa`)
+
+**Wzór.** rekord: najkrótszy czas startu na dystansie z listy (od pełnego dystansu do 2% ponad) — życiowy, roku kalendarzowego, sezonu; ta sama trasa: ta sama nazwa bez roku i dystans zmierzony różny najwyżej o 2%
+
+**Zakres zastosowania.** starty zapisane w dzienniku One
+
+**Źródła.**
+
+- zakres dystansu rekordu i klasy wyników (zawody, trening, bieżnia): reguła One (one/rekordy.mjs) *(umowa BiegaMy)*
+- rozpoznanie trasy po nazwie i dystansie: heurystyka; moduł nie porównuje śladów GPS ani profilu *(umowa BiegaMy)*
+
+**Ograniczenia.**
+
+- rekord dotyczy tylko zapisów w dzienniku: wcześniejszych startów i czasów oficjalnych moduł nie zna
+- trasa o tej samej nazwie mogła się zmienić
+- zegarek mierzy dystans z błędem kilku procent, więc start tuż poniżej pełnego dystansu nie wejdzie na listę
+- różnicy warunków nie przelicza się na sekundy
+
+**Funkcje, które z niej korzystają.** `lata_rekord`
+
 ## Sezon: regularność i progresja (`sezon`)
 
 **Wzór.** trend = nachylenie prostej najmniejszych kwadratów przez tygodniowe dystanse; zmienność = odchylenie standardowe tygodni ÷ średnia; przerwa = najwięcej kolejnych dni bez biegu
@@ -274,7 +355,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 
 - regresja liniowa metodą najmniejszych kwadratów i współczynnik zmienności: definicje statystyczne *(definicja)*
 - okno 52 tygodni, tygodnie od poniedziałku, próg 8 biegów spokojnych na 56 dni dla trendu tempa *(umowa BiegaMy)*
-- Feely C., Smyth B., Caulfield B., Lawlor A. (2023). Estimating the cost of training disruptions on marathon performance. Front Sports Act Living 4:1096124: w zapisach 292 323 biegaczy przerwa co najmniej 7 dni bez zapisanej aktywności szła w parze z czasem maratonu gorszym o 5–8% u tej samej osoby; przyczyna przerwy nieznana *(fragment wyszukiwarki)*
+- Feely C., Smyth B., Caulfield B., Lawlor A. (2023). Estimating the cost of training disruptions on marathon performance. Front Sports Act Living 4:1096124: w zapisach 292 323 biegaczy przerwy w treningu trwające 7 dni i dłużej szły w parze z czasem maratonu gorszym o 5–8% niż u tej samej osoby przy przerwach krótszych niż 7 dni; przyczyna przerwy nieznana; operacyjnej definicji przerwy nie zweryfikowano *(fragment wyszukiwarki)*
 
 **Ograniczenia.**
 
@@ -284,7 +365,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - przerwa w zapisach nie musi być przerwą w bieganiu: bieg bez zegarka nie zostawia śladu
 - wynik pracy o przerwach dotyczy grupy; moduł nie przelicza przerwy osoby na stratę czasu
 
-**Funkcje, które z niej korzystają.** `sezon_przeglad`, `sezon_zmiana`
+**Funkcje, które z niej korzystają.** `lata_regularnosc`, `sezon_przeglad`, `sezon_zmiana`
 
 ## Przygotowanie do startu (`przygotowania`)
 
@@ -316,7 +397,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - progi porównywalności i reguła 10 m za metr podejścia *(umowa BiegaMy)*
 - Ely M.R., Cheuvront S.N., Roberts W.O., Montain S.J. (2007). Impact of weather on marathon-running performance. Med Sci Sports Exerc 39(3):487–493: wyniki maratonów pogarszają się stopniowo wraz ze wzrostem WBGT od 5 do 25°C, mocniej u wolniejszych biegaczy; streszczenie nie podaje jednej wartości na stopień *(fragment wyszukiwarki)*
 - El Helou N. i in. (2012). Impact of environmental parameters on marathon running performance. PLoS ONE 7(5):e37407: 1 791 972 wyniki; zależność prędkości od temperatury jest krzywą z optimum zależnym od poziomu biegacza; wartości optimum i straty na stopień nie zweryfikowano *(fragment wyszukiwarki)*
-- Gilgen-Ammann R., Schweizer T., Wyss T. (2020). Accuracy of distance recordings in eight positioning-enabled sport watches. JMIR Mhealth Uhealth 8(6):e17118: średni błąd bezwzględny dystansu 3,2–6,1% zależnie od zegarka; zaniżenie w mieście i lesie do 9%, lekkie zawyżenie na bieżni *(fragment wyszukiwarki)*
+- Gilgen-Ammann R., Schweizer T., Wyss T. (2020). Accuracy of distance recordings in eight positioning-enabled sport watches. JMIR Mhealth Uhealth 8(6):e17118: średni błąd bezwzględny dystansu 3,2–6,1% zależnie od zegarka (wszystkie tereny razem); zaniżenie w mieście i lesie, do 9%; na stadionie 6 z 8 zegarków lekko zawyżało *(fragment wyszukiwarki)*
 - Minetti A.E. i in. (2002). Energy cost of walking and running at extreme uphill and downhill slopes. J Appl Physiol 93(3):1039–1046: koszt biegu rośnie z nachyleniem (wielomian potwierdzony w pracy Minettiego i Paveiego z 2018 r.) *(źródło wtórne)*
 
 **Ograniczenia.**
@@ -327,7 +408,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - wiatr, nawierzchnia, tłok i samopoczucie nie są w danych
 - reguła 10 m jest ostrożniejsza niż literatura i nie liczy zbiegów: tempo równoważne służy do pokazania kierunku, nie do rankingu wyników
 
-**Funkcje, które z niej korzystają.** `sezon_starty`
+**Funkcje, które z niej korzystają.** `lata_rekord`, `sezon_starty`
 
 ## Odchylenia od planu i ich przyczyny w danych (`odchylenia`)
 
@@ -347,7 +428,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - zgłoszenie z dziennika odczuć jest faktem o danych, używanym tylko przy zgodzie na dane o zdrowiu; nie jest oceną zdrowia
 - bieg wykonany innego dnia niż plan liczy się jako przeniesienie tylko o jeden dzień i tylko w dniu bez innej jednostki
 
-**Funkcje, które z niej korzystają.** `sezon_przygotowania`, `sezon_odchylenia`, `sezon_gdyby`
+**Funkcje, które z niej korzystają.** `lata_strata`, `sezon_przygotowania`, `sezon_odchylenia`, `sezon_gdyby`
 
 ## Wiarygodność zapisów (`wiarygodnosc`)
 
@@ -366,7 +447,7 @@ Plik powstaje z rejestru metod (`metody.mjs`) poleceniem `node one/sport-science
 - zapis wykluczony nie jest usuwany z dziennika: nie wchodzi tylko do analiz sezonu
 - moduł nie ocenia jakości czujnika ani śladu GPS
 
-**Funkcje, które z niej korzystają.** `sezon_przeglad`, `sezon_odchylenia`, `sezon_dane`
+**Funkcje, które z niej korzystają.** `okres_podsumowanie`, `sezon_przeglad`, `sezon_odchylenia`, `sezon_dane`
 
 ## Stan wiedzy o zawodniku (`stanWiedzy`)
 

@@ -1,0 +1,110 @@
+{
+ "opis": "Dobór narzędzi na drugim, niewidzianym wcześniej zestawie pytań. Tokeny są szacunkiem z długości tekstu (2,2 znaku na token), nie pomiarem tokenizera. Modelu nie uruchamiano.",
+ "narzedziDostepnych": 42,
+ "limit": 6,
+ "definicje": {
+  "wszystkiePelne": 21603,
+  "wszystkieZwiezle": 17608,
+  "samKatalog": 2986,
+  "doborZLimitem": 1645,
+  "doborZLimitemIKatalogiemReszty": 4294,
+  "instrukcjaZnakow": 717
+ },
+ "pytania": {
+  "ile": 37,
+  "pierwszyPomiar": {
+   "trafioneOdRazu": 21,
+   "chybioneAleWKatalogu": 15,
+   "uwaga": "pomiar przed jakąkolwiek zmianą; liczby wpisane ręcznie z tego pomiaru"
+  },
+  "uwaga": "po pierwszym pomiarze zmieniono tylko mechanizm (wolne miejsca dzielone po równo między pasujące grupy); słownika nie strojono pod te pytania, więc wynik poniżej nie jest niezależnym pomiarem zmiany",
+  "trafioneOdRazu": 23,
+  "chybioneAleWKatalogu": 13,
+  "nieosiagalne": 0,
+  "srednioNarzedzi": 4.7,
+  "chybione": [
+   {
+    "pytanie": "Widać u mnie jakiś rozwój przez te dwa lata?",
+    "oczekiwane": "lata_postep",
+    "tryb": "katalog"
+   },
+   {
+    "pytanie": "Jest progres czy nie ma?",
+    "oczekiwane": "lata_postep",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Czemu moje tempo ostatnio siadło?",
+    "oczekiwane": "lata_wolniej",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Porównaj mi 2026 z 2025.",
+    "oczekiwane": "lata_porownanie",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Częściej opuszczam tygodnie niż kiedyś?",
+    "oczekiwane": "lata_regularnosc",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "W którym miesiącu najbardziej zawaliłem?",
+    "oczekiwane": "lata_strata",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Kiedy uciekło mi najwięcej kilometrów?",
+    "oczekiwane": "lata_strata",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Ile dni przepadło mi przez przerwy?",
+    "oczekiwane": "lata_strata",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Gdzie mam największą dziurę w treningu?",
+    "oczekiwane": "lata_strata",
+    "tryb": "katalog"
+   },
+   {
+    "pytanie": "Ile nabiegałem w całym 2025?",
+    "oczekiwane": "okres_podsumowanie",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Ile kilometrów mam z ostatnich 365 dni?",
+    "oczekiwane": "okres_podsumowanie",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Co by dało obcięcie długich wybiegań do 15 km?",
+    "oczekiwane": "sezon_gdyby",
+    "tryb": "dobrane"
+   },
+   {
+    "pytanie": "Jaki był zamysł tego treningu?",
+    "oczekiwane": "rozmowa_dlaczego",
+    "tryb": "katalog"
+   },
+   {
+    "pytanie": "Jaka dziś pogoda?",
+    "oczekiwane": "(katalog)",
+    "tryb": "dobrane"
+   }
+  ]
+ },
+ "zgody": {
+  "bezZgodySport": {
+   "narzedzi": 19,
+   "narzedziaZDanych": 0
+  },
+  "uwaga": "bez zgody na dane sportowe model nie dostaje żadnego narzędzia czytającego dziennik; dobór wybiera tylko z tego, co zostało"
+ },
+ "wynikNarzedziaWieloletniego": {
+  "pelnyWynik": 2477,
+  "pakietNormalny": 345,
+  "pakietKrotki": 223
+ }
+}

@@ -741,6 +741,58 @@
     "biegi z pomiarem: tętno",
     "biegi z pomiarem: przewyższenia"
    ],
+   "okres_podsumowanie": [
+    "dystans",
+    "biegi",
+    "czas biegu",
+    "dni z biegiem",
+    "zmiana dystansu po zamknięciu okresu",
+    "najdłuższy bieg"
+   ],
+   "lata_porownanie": [
+    "różnica: dystans",
+    "teraz: dystans",
+    "wcześniej: dystans",
+    "różnica: biegi",
+    "różnica: najlepszy start*",
+    "różnica: tygodnie z biegiem"
+   ],
+   "lata_regularnosc": [
+    "zmiana: udział tygodni z biegiem",
+    "teraz: udział tygodni z biegiem",
+    "wcześniej: udział tygodni z biegiem",
+    "zmiana: najdłuższa przerwa",
+    "zmiana: biegi na tydzień"
+   ],
+   "lata_strata": [
+    "największy niedobór wobec planu",
+    "najsłabszy miesiąc wobec typowego",
+    "najdłuższa przerwa",
+    "dni w przerwach dłuższych niż 14 dni",
+    "typowy miesiąc: dystans"
+   ],
+   "lata_wolniej": [
+    "zmiana tempa biegów spokojnych",
+    "teraz: tempo biegów spokojnych",
+    "wcześniej: tempo biegów spokojnych",
+    "zmiana wobec roku wcześniej",
+    "teraz: temperatura biegów",
+    "wcześniej: temperatura biegów"
+   ],
+   "lata_rekord": [
+    "start: czas",
+    "różnica wobec poprzedniego najlepszego",
+    "poprzedni najlepszy start*",
+    "różnica wobec najlepszego na tej trasie",
+    "start: dystans zmierzony"
+   ],
+   "lata_postep": [
+    "różnica: najlepszy start*",
+    "zmiana tempa biegów spokojnych",
+    "zmiana tętna biegów spokojnych",
+    "zmiana dystansu",
+    "ostatnie 365 dni: dystans"
+   ],
    "porownaj_start": [
     "różnica czasu",
     "różnica tempa",
@@ -781,7 +833,7 @@
     "zdrowie"
    ]
   },
-  "instrukcja": "Liczby sportowe podajesz wyłącznie z pola l pakietu narzędzia, dokładnie w zapisie, który tam stoi. Nie liczysz, nie zaokrąglasz i nie szacujesz sam. Pole b to braki: mówisz, że liczby nie ma i dlaczego. Pole q to pytanie do osoby: zadajesz je zamiast odpowiadać; przykłady z pola e nazywasz przykładami. Pola z i n to zastrzeżenia: nie pomijasz ich przy prognozie i przy pytaniu o cel treningu. Prognoza jest szacunkiem, nie obietnicą. Nie oceniasz zdrowia, nie zmieniasz planu i nie zgadujesz zamiaru trenera.",
+  "instrukcja": "Liczby sportowe podajesz wyłącznie z pola l pakietu narzędzia, dokładnie w zapisie, który tam stoi. Nie liczysz, nie zaokrąglasz i nie szacujesz sam. Pole b to braki: mówisz, że liczby nie ma i dlaczego. Pole q to pytanie do osoby: zadajesz je zamiast odpowiadać; przykłady z pola e nazywasz przykładami. Pola z i n to zastrzeżenia: nie pomijasz ich przy prognozie i przy pytaniu o cel treningu. Prognoza jest szacunkiem, nie obietnicą. Nie oceniasz zdrowia, nie zmieniasz planu i nie zgadujesz zamiaru trenera. Pole t to twierdzenia z rodzajem: f fakt, o obliczenie, h hipoteza, b brak informacji. Hipotezę mówisz jako możliwość, nigdy jako przyczynę; braku nie wypełniasz domysłem i nie dodajesz własnych wyjaśnień.",
   "pola": {
    "o": "numer obliczenia",
    "f": "funkcja",
@@ -795,7 +847,9 @@
    "r": "obliczenie, od którego liczono",
    "x": "założenie pytania niezgodne z planem",
    "j": "jednostka planu [dzień, typ, stan]",
-   "d": "kierunek różnicy"
+   "d": "kierunek różnicy",
+   "t": "twierdzenia: [rodzaj, treść]; rodzaj f fakt, o obliczenie, h hipoteza, b brak informacji",
+   "w": "etykieta wyniku narzędzia"
   },
   "zasady": [
    "model dostaje zapis liczby, nie wartość dokładną: nie ma z czego liczyć na nowo",
@@ -1099,6 +1153,94 @@
      "moduł nie mierzy zużycia tlenu: to nie jest ekonomia biegu w sensie laboratoryjnym"
     ]
    },
+   "okresy": {
+    "nazwa": "Okresy: rok, sezon, tydzień ISO, ostatnie N dni",
+    "wzor": "rok kalendarzowy 1.01–31.12; sezon 1.11–31.10; tydzień ISO od poniedziałku, tydzień 1 zawiera pierwszy czwartek roku; ostatnie N dni = dziś i N−1 dni wstecz; bieg należy do lokalnego dnia startu",
+    "zrodla": [
+     {
+      "opis": "ISO 8601: numeracja tygodni (tydzień 1 zawiera 4 stycznia; rok ma 52 albo 53 tygodnie) i kalendarz gregoriański (rok przestępny: podzielny przez 4, lata setne tylko podzielne przez 400); normy nie czytano, wynik sprawdzono z biblioteką standardową Pythona (date.isocalendar)",
+      "pewnosc": "definicja"
+     },
+     {
+      "opis": "sezon od 1 listopada: reguła One (one/rekordy.mjs); bieg przez północ liczony w całości do dnia startu: reguła One potwierdzona w raporcie RC XXVI",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "zamknięcie okresu = północ czasu Europe/Warsaw po ostatnim dniu; wpis późny = zapisany po tej chwili; bez pola zapisano przyjmuje się koniec biegu",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "podsumowania dziennika w dowolnym okresie od 1900 do 2200 roku",
+    "ograniczenia": [
+     "ostatnie 365 dni to nie rok kalendarzowy: w roku przestępnym rok ma 366 dni",
+     "tydzień ISO z przełomu roku należy do roku, w którym leży jego czwartek, więc suma tygodni ISO nie równa się rokowi kalendarzowemu bez przycięcia",
+     "dziennik One nie ma dziś pola zapisano (zgłoszone: SB3-02): bez niego późnego importu nie da się odróżnić od wpisu na czas",
+     "dzień biegu zależy od strefy czasowej zapisu"
+    ]
+   },
+   "rokDoRoku": {
+    "nazwa": "Porównanie rok do roku",
+    "wzor": "okres bieżący do dziś wobec tej samej części okresu poprzedniego (ten sam dzień liczony od początku okresu); 90 dni wobec tych samych dni przesuniętych o 364 dni (52 tygodnie)",
+    "zrodla": [
+     {
+      "opis": "porównanie tej samej części okresu i przesunięcie o 52 tygodnie (te same dni tygodnia); wymagane pokrycie dziennika: pierwszy zapis najpóźniej 13 dni po początku wcześniejszego okresu",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "werdykt postępu: zgodność dwóch sygnałów (najlepsze starty na tym samym dystansie; tempo biegów spokojnych z progiem 3 s/km przy tętnie nie wyższym o 3 ud./min); to heurystyka bez walidacji",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "opis zmian między dwoma okresami tej samej długości",
+    "ograniczenia": [
+     "moduł nie ocenia, czy okres był lepszy: nie zna celu osoby",
+     "więcej kilometrów nie znaczy lepiej",
+     "pora roku wpływa na tempo i objętość; przesunięcie o 52 tygodnie ogranicza ten wpływ, ale go nie usuwa",
+     "gdy dziennik nie obejmuje całego wcześniejszego okresu, różnica może być brakiem zapisów"
+    ]
+   },
+   "wolniej": {
+    "nazwa": "Zmiana tempa biegów spokojnych i współwystępujące zmiany",
+    "wzor": "tempo = suma czasu ÷ suma dystansu biegów spokojnych (bez bieżni) w ostatnich N dniach i w N dniach wcześniej; zmiana od 3 s/km; hipotezy: temperatura o ponad 5°C, podejścia o ponad 5 m/km, objętość albo długość biegu o ponad 20%, inne urządzenie, przerwa ponad 14 dni, niższe tętno o 3 ud./min",
+    "zrodla": [
+     {
+      "opis": "progi 3 s/km, 5°C, 5 m/km, 20%, 14 dni, 3 ud./min i minimum 3 biegów spokojnych w każdym okresie: heurystyka bez walidacji",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "kierunek wpływu ciepła na wynik: Ely i in. (2007), El Helou i in. (2012) — patrz metoda „warunki”; prace dotyczą maratonów, nie biegów spokojnych",
+      "pewnosc": "fragment wyszukiwarki"
+     }
+    ],
+    "zakres": "sprawdzenie, czy osoba biega spokojne biegi wolniej, i lista zmian w danych z tego samego czasu",
+    "ograniczenia": [
+     "współwystępowanie nie jest przyczyną: każda taka zmiana jest podawana jako hipoteza",
+     "biegi spokojne rozpoznaje się po rodzaju wpisanym w dzienniku",
+     "samopoczucia, snu, wiatru i nawierzchni nie ma w danych",
+     "moduł nie ocenia zdrowia i nie wiąże wolniejszego tempa z chorobą ani przetrenowaniem"
+    ]
+   },
+   "rekordTrasa": {
+    "nazwa": "Rekord a wynik na tej samej trasie",
+    "wzor": "rekord: najkrótszy czas startu na dystansie z listy (od pełnego dystansu do 2% ponad) — życiowy, roku kalendarzowego, sezonu; ta sama trasa: ta sama nazwa bez roku i dystans zmierzony różny najwyżej o 2%",
+    "zrodla": [
+     {
+      "opis": "zakres dystansu rekordu i klasy wyników (zawody, trening, bieżnia): reguła One (one/rekordy.mjs)",
+      "pewnosc": "umowa BiegaMy"
+     },
+     {
+      "opis": "rozpoznanie trasy po nazwie i dystansie: heurystyka; moduł nie porównuje śladów GPS ani profilu",
+      "pewnosc": "umowa BiegaMy"
+     }
+    ],
+    "zakres": "starty zapisane w dzienniku One",
+    "ograniczenia": [
+     "rekord dotyczy tylko zapisów w dzienniku: wcześniejszych startów i czasów oficjalnych moduł nie zna",
+     "trasa o tej samej nazwie mogła się zmienić",
+     "zegarek mierzy dystans z błędem kilku procent, więc start tuż poniżej pełnego dystansu nie wejdzie na listę",
+     "różnicy warunków nie przelicza się na sekundy"
+    ]
+   },
    "sezon": {
     "nazwa": "Sezon: regularność i progresja",
     "wzor": "trend = nachylenie prostej najmniejszych kwadratów przez tygodniowe dystanse; zmienność = odchylenie standardowe tygodni ÷ średnia; przerwa = najwięcej kolejnych dni bez biegu",
@@ -1112,7 +1254,7 @@
       "pewnosc": "umowa BiegaMy"
      },
      {
-      "opis": "Feely C., Smyth B., Caulfield B., Lawlor A. (2023). Estimating the cost of training disruptions on marathon performance. Front Sports Act Living 4:1096124: w zapisach 292 323 biegaczy przerwa co najmniej 7 dni bez zapisanej aktywności szła w parze z czasem maratonu gorszym o 5–8% u tej samej osoby; przyczyna przerwy nieznana",
+      "opis": "Feely C., Smyth B., Caulfield B., Lawlor A. (2023). Estimating the cost of training disruptions on marathon performance. Front Sports Act Living 4:1096124: w zapisach 292 323 biegaczy przerwy w treningu trwające 7 dni i dłużej szły w parze z czasem maratonu gorszym o 5–8% niż u tej samej osoby przy przerwach krótszych niż 7 dni; przyczyna przerwy nieznana; operacyjnej definicji przerwy nie zweryfikowano",
       "pewnosc": "fragment wyszukiwarki"
      }
     ],
@@ -1162,7 +1304,7 @@
       "pewnosc": "fragment wyszukiwarki"
      },
      {
-      "opis": "Gilgen-Ammann R., Schweizer T., Wyss T. (2020). Accuracy of distance recordings in eight positioning-enabled sport watches. JMIR Mhealth Uhealth 8(6):e17118: średni błąd bezwzględny dystansu 3,2–6,1% zależnie od zegarka; zaniżenie w mieście i lesie do 9%, lekkie zawyżenie na bieżni",
+      "opis": "Gilgen-Ammann R., Schweizer T., Wyss T. (2020). Accuracy of distance recordings in eight positioning-enabled sport watches. JMIR Mhealth Uhealth 8(6):e17118: średni błąd bezwzględny dystansu 3,2–6,1% zależnie od zegarka (wszystkie tereny razem); zaniżenie w mieście i lesie, do 9%; na stadionie 6 z 8 zegarków lekko zawyżało",
       "pewnosc": "fragment wyszukiwarki"
      },
      {
@@ -1323,6 +1465,37 @@
     "realizacja",
     "obciazenie"
    ],
+   "okres_podsumowanie": [
+    "okresy",
+    "wiarygodnosc"
+   ],
+   "lata_porownanie": [
+    "okresy",
+    "rokDoRoku"
+   ],
+   "lata_regularnosc": [
+    "okresy",
+    "rokDoRoku",
+    "sezon"
+   ],
+   "lata_strata": [
+    "okresy",
+    "odchylenia"
+   ],
+   "lata_wolniej": [
+    "wolniej",
+    "ruch"
+   ],
+   "lata_rekord": [
+    "rekordy",
+    "rekordTrasa",
+    "warunki"
+   ],
+   "lata_postep": [
+    "rokDoRoku",
+    "wolniej",
+    "rekordy"
+   ],
    "sezon_przeglad": [
     "sezon",
     "wiarygodnosc"
@@ -1368,7 +1541,13 @@
     "tempo_treningu",
     "sezon_przeglad",
     "sezon_zmiana",
-    "sezon_dane"
+    "sezon_dane",
+    "okres_podsumowanie",
+    "lata_porownanie",
+    "lata_regularnosc",
+    "lata_strata",
+    "lata_wolniej",
+    "lata_postep"
    ],
    "tempo w ruchu": [],
    "forma": [
@@ -1395,7 +1574,8 @@
    "starty": [
     "porownaj_start",
     "sezon_starty",
-    "sezon_przygotowania"
+    "sezon_przygotowania",
+    "lata_rekord"
    ]
   },
   "profile": [

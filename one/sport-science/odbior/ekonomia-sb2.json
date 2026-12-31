@@ -17,25 +17,25 @@
   "udzialPakietuNormalnego": "12.3%"
  },
  "definicjeNarzedzi": {
-  "liczba": 35,
-  "pelneZnaki": 44204,
-  "pelneTokeny": 20093,
-  "zwiezleZnaki": 35415,
-  "zwiezleTokeny": 16098,
-  "doborSrednioZnaki": 11418,
-  "doborSrednioTokeny": 5190,
+  "liczba": 42,
+  "pelneZnaki": 47527,
+  "pelneTokeny": 21603,
+  "zwiezleZnaki": 38738,
+  "zwiezleTokeny": 17608,
+  "doborSrednioZnaki": 11523,
+  "doborSrednioTokeny": 5238,
   "doborTrafiony": "30 z 30 przykładów",
   "bezZgodySportZnaki": 27089,
   "bezZgodySportTokeny": 12313
  },
  "instrukcja": {
-  "znaki": 511,
-  "tokeny": 232
+  "znaki": 717,
+  "tokeny": 326
  },
  "jednaTura": {
-  "przed": 21496,
-  "po": 5566,
-  "oszczednosc": "74.1%"
+  "przed": 23100,
+  "po": 5707,
+  "oszczednosc": "75.3%"
  },
  "zastrzezenia": [
   "dobór narzędzi stroiłem na 30 przykładowych pytaniach i 8 pytaniach operacji: na innych zdaniach skuteczności nie zmierzono; gdy żadna reguła nie pasuje, model dostaje wszystkie narzędzia",

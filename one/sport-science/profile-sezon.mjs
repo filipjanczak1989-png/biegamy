@@ -111,7 +111,7 @@ export function sezon(klucz,{dzis=DZIS_SEZONU,ziarno=0}={}){
       const surowe=Math.round(metryPlan*inne*(.96+r()*.08)*zegarek),bezDystansu=p.reczne&&p.ruch===false&&zapisy.length%6===5,metry=p.reczne?Math.max(500,Math.round(surowe/500)*500):surowe
       const ruch=Math.round(metry*tempo/1000/zegarek*(1+(r()-.5)*.04)),postoj=r()<.3?Math.round(20+r()*160):0,czas=p.reczne?Math.max(60,Math.round((ruch+postoj)/60)*60):ruch+postoj,u=chwila(d,dt>=5?9:17)
       const tetno=p.tetno?Math.round(p.tetno*({Tempo:1.14,Interwały:1.1,Rytmy:1.06,Podbiegi:1.08,Długi:1.02,Regeneracja:.95}[rodzaj]??1)+(p.pogoda&&temp>18?(temp-18)*.6:0)+(r()-.5)*4):null
-      const z=zapis({zrodlo:p.reczne?'recznie':naBiezni?'bieznia':'gps',utc:u,dzien:d,metry:bezDystansu?null:metry,czas,ruch:p.ruch===false||p.reczne?null:ruch,grupa:'bieg',rodzaj,szczegoly:{...(naBiezni?{teren:'Bieżnia'}:p.teren?{teren:p.teren}:{})},...wspolne(u),
+      const z=zapis({zrodlo:p.reczne?'recznie':naBiezni?'bieznia':'gps',utc:u,dzien:d,metry:bezDystansu?null:metry,czas,ruch:p.ruch===false||p.reczne?null:ruch,grupa:'bieg',rodzaj,szczegoly:{...(naBiezni?{teren:'Bieżnia mechaniczna'}:p.teren?{teren:p.teren}:{})},...wspolne(u),
         ...(tetno||p.podejscia||p.pogoda?{pomiary:{...(tetno?{tetno,tetnoMaks:Math.round(tetno*1.09)}:{}),...(naBiezni||p.reczne?{}:{podejscia:Math.round(metry/1000*(p.podejscia??5)*(.8+r()*.4))}),...(p.pogoda&&!naBiezni?{temperatura:temp}:{})}}:{})})
       const blad=p.bledy?.find(b=>b[0]===d)?.[1]
       if(blad==='skok')z.metry=metry*3

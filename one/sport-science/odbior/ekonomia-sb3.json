@@ -1,23 +1,23 @@
 {
  "opis": "Ograniczenie pakietu narzędzi dla modelu. Tokeny są szacunkiem z długości tekstu (2,2 znaku na token), nie pomiarem tokenizera. Modelu nie uruchamiano.",
- "narzedziDostepnych": 35,
+ "narzedziDostepnych": 42,
  "limit": 6,
  "definicje": {
-  "wszystkiePelne": 20093,
-  "wszystkieZwiezle": 16098,
-  "samKatalog": 2402,
-  "doborGrupamiSB2": 7362,
-  "doborZLimitemSB3": 1903,
-  "doborZLimitemIKatalogiemReszty": 4000
+  "wszystkiePelne": 21603,
+  "wszystkieZwiezle": 17608,
+  "samKatalog": 2986,
+  "doborGrupamiSB2": 7662,
+  "doborZLimitemSB3": 1843,
+  "doborZLimitemIKatalogiemReszty": 4506
  },
  "pytania": {
   "ile": 44,
-  "uwaga": "pytania napisano po regułach; reguł po pierwszym pomiarze nie zmieniano",
+  "uwaga": "pytania napisano po regułach; słownika reguł po pierwszym pomiarze nie zmieniano. Po drugim zestawie pytań (ekonomia-sb3-lata.json) zmieniono podział wolnych miejsc między pasujące grupy; wynik tego zestawu się nie zmienił (37 z 44)",
   "trafioneOdRazu": 37,
   "chybioneAleWKatalogu": 7,
   "nieosiagalne": 0,
-  "trafioneDoboremGrupamiSB2": 39,
-  "srednioNarzedzi": 4.5,
+  "trafioneDoboremGrupamiSB2": 38,
+  "srednioNarzedzi": 4.7,
   "chybione": [
    {
     "pytanie": "Ile tygodni miałem bez biegania?",
@@ -58,7 +58,7 @@
  },
  "wynikNarzedziaSezonu": {
   "pelnyWynik": 3244,
-  "pakietNormalny": 236,
-  "pakietKrotki": 144
+  "pakietNormalny": 237,
+  "pakietKrotki": 146
  }
 }

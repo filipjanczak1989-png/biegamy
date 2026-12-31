@@ -2,21 +2,38 @@
 """Niezależny wzorzec analizy sezonu (Sports Brain III). Liczy z opisu definicji (nagłówek sezon.mjs), nie czyta żadnego pliku One ani modułu.
 Wejście: zrzut samych danych profili (zrzut-sb3.mjs). Wyjście: dla każdego profilu i narzędzia nazwy liczb z wartościami (None = brak liczby).
 python3 -I wzorzec-sb3.py sezony.json > wzorzec-sb3.json"""
-import json, sys, math, datetime
+import json, sys, math, datetime, zoneinfo
 D = datetime.date.fromisoformat
 day = datetime.timedelta(days=1)
 JAKOSC = {'Tempo', 'Interwały', 'Rytmy', 'Podbiegi', 'Progresja'}
 
-def przygotuj(p, trener=False):
+def dzien_lokalny(ms, strefa='Europe/Warsaw'):
+    return (datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(milliseconds=ms)).astimezone(zoneinfo.ZoneInfo(strefa)).date()
+
+def zapisano(x):
+    return x['zapisano'] if x.get('zapisano') is not None else x['utc'] + (x['czas'] * 1000 if x['czas'] and x['czas'] > 0 else 0)
+
+def przygotuj(p, trener=False, stan_na=None, bez_flag=False):
     dzis = D(p['dzis'])
-    z = [x for x in p['zapisy'] if not x['duplikat'] and D(x['dzien']) <= dzis]
+    # poprawka jest wersją tego samego zapisu: zostaje najwyższa; usunięcie to wersja nieaktywna; dzień to lokalny dzień startu
+    ost = {}
+    for x in p['zapisy']:
+        if stan_na is not None and zapisano(x) > stan_na: continue
+        k = (x['dostawca'], x['id'])
+        if k not in ost or x.get('wersja', 1) > ost[k].get('wersja', 1): ost[k] = x
+    wersje = [dict(x, dzien=(x['dzien'] or dzien_lokalny(x['utc'], x.get('strefa', 'Europe/Warsaw')).isoformat())) for x in ost.values() if x.get('aktywny', True)]
+    oznaczone = sum(1 for x in wersje if x['duplikat'])
+    z = [x for x in wersje if not x['duplikat']]
     z.sort(key=lambda x: (x['dzien'], x['utc']))
+    wszystkie = len(z)
     # ten sam bieg z dwóch urządzeń: start do 2 minut, dystans do 3%; zostaje wcześniejszy
     akt = []
     for x in z:
         if any(y['dostawca'] != x['dostawca'] and abs(y['utc'] - x['utc']) <= 120000 and x['metry'] and y['metry'] and abs(y['metry'] - x['metry']) <= 0.03 * y['metry'] for y in akt): continue
         akt.append(x)
-    dup = len(p['zapisy']) - len([x for x in p['zapisy'] if D(x['dzien']) <= dzis]) + len([x for x in p['zapisy'] if D(x['dzien']) <= dzis]) - len(akt)
+    dup = oznaczone + wszystkie - len(akt)
+    akt = [x for x in akt if D(x['dzien']) <= dzis]
+    if bez_flag: return [{'d': D(x['dzien']), 'm': x['metry'] if x['metry'] and x['metry'] > 0 else None, 'c': x['czas'] if x['czas'] and x['czas'] > 0 else None} for x in akt if x['grupa'] == 'bieg']
     poza = [x for x in akt if x['sprzedZgody']] if trener else []
     wid = [x for x in akt if not (trener and x['sprzedZgody'])]
     biegi, wykl, ozn, ost = [], [], [], {}
@@ -29,7 +46,7 @@ def przygotuj(p, trener=False):
                 if t < (90 if m <= 400 else 120) or t > 1200: f.append('tempo')
             if w['ruch'] and c and w['ruch'] > c + 1: f.append('ruch')
         pop = ost.get(w['dostawca'])
-        if pop and w['utc'] < pop['utc'] + pop['czas'] * 1000: f.append('naklad')
+        if pop and w['utc'] < pop['utc'] + (pop['czas'] or 0) * 1000: f.append('naklad')
         if w['tetno'] is not None and (w['tetno'] < 30 or w['tetno'] > 230): f.append('tetno')
         if w['podejscia'] is not None and m and m > 0 and w['podejscia'] / m * 1000 > 300: f.append('podejscia')
         if w['zrodlo'] == 'recznie': f.append('reczny')
@@ -38,7 +55,7 @@ def przygotuj(p, trener=False):
         if any(x in ('zero', 'tempo', 'ruch', 'naklad') for x in f): wykl.append({'dzien': w['dzien'], 'flagi': f}); continue
         ost[w['dostawca']] = w
         if f: ozn.append({'dzien': w['dzien'], 'flagi': f})
-        biegi.append({'d': D(w['dzien']), 'm': m if m and m > 0 else None, 'c': c if c and c > 0 else None, 'r': w['ruch'] if w['ruch'] and w['ruch'] > 0 else None, 'rodzaj': w['rodzaj'], 'start': w['zawody'], 'nazwa': w['nazwa'], 'teren': w['teren'],
+        biegi.append({'d': D(w['dzien']), 'm': m if m and m > 0 else None, 'c': c if c and c > 0 else None, 'r': w['ruch'] if w['ruch'] and w['ruch'] > 0 else None, 'rodzaj': w['rodzaj'], 'start': (w['zawody'] or w['rodzaj'] == 'Start') and not w.get('bieznia', False), 'nazwa': w['nazwa'], 'teren': w['teren'], 'dostawca': w['dostawca'], 'bieznia': w.get('bieznia', False), 'luzno': w.get('luzno', False), 'utc': w['utc'], 'strefa': w.get('strefa', 'Europe/Warsaw'),
                       'hr': None if 'tetno' in f else w['tetno'], 'up': None if 'podejscia' in f else w['podejscia'], 'T': w['temperatura'], 'f': f})
     return {'dzis': dzis, 'biegi': biegi, 'wykl': wykl, 'ozn': ozn, 'inne': [D(x['dzien']) for x in wid if x['grupa'] != 'bieg'], 'poza': len(poza), 'dup': dup,
             'jedn': [dict(j, d=D(j['data'])) for j in p['jednostki'] if D(j['data']) <= dzis], 'nied': [(D(n['od']), D(n['do'])) for n in p['niedostepnosci']], 'zgl': [D(x['dzien']) for x in p['zgloszenia']], 'pierwszy': biegi[0]['d'] if biegi else None}
@@ -48,7 +65,7 @@ def okno(q): return pon(q['dzis'] - day * 357), q['dzis']
 def nach(x, y):
     n = len(x); mx, my = sum(x) / n, sum(y) / n; sxx = sum((v - mx) ** 2 for v in x)
     return sum((v - mx) * (y[i] - my) for i, v in enumerate(x)) / sxx if sxx else None
-def tsp(b): return (b['r'] or b['c']) * 1000 / b['m'] if b['rodzaj'] == 'Spokojny' and b['m'] and b['c'] and b['teren'] != 'Bieżnia' else None
+def tsp(b): return (b['r'] or b['c']) * 1000 / b['m'] if b['rodzaj'] == 'Spokojny' and b['m'] and b['c'] and not b['bieznia'] else None
 
 def przeglad(q):
     od, do = okno(q); b = [x for x in q['biegi'] if od <= x['d'] <= do]
@@ -191,15 +208,18 @@ def dane(q, trener=False):
     if trener: w['biegi sprzed zgody dla obecnego trenera'] = q['poza']
     return w
 
-clean = lambda w: None if w is None else {k: (v.isoformat() if isinstance(v, datetime.date) else v) for k, v in w.items()}
-out = {}
-for p in json.load(open(sys.argv[1])):
-    q = przygotuj(p); od, do = okno(q); A = (od, od + day * 83); B = (do - day * 83, do)
-    o = {'sezon_przeglad': przeglad(q), 'sezon_przygotowania': przygotowania(q), 'sezon_starty': starty(q), 'sezon_odchylenia': odchylenia(q), 'sezon_odchylenia+zdrowie': odchylenia(q, True), 'sezon_zmiana': zmiana(q),
-         'sezon_zmiana+okresy': zmiana(q, A, B), 'sezon_gdyby+wykonane': gdyby_wykonane(q), 'sezon_gdyby+czestosc': gdyby_czestosc(q, 5), 'sezon_dane': dane(q)}
-    if any(x['sprzedZgody'] for x in p['zapisy']):
-        t = przygotuj(p, True); o.update({'trener:sezon_przeglad': przeglad(t), 'trener:sezon_dane': dane(t, True), 'trener:sezon_starty': starty(t)})
-    out[p['klucz']] = {k: clean(v) for k, v in o.items()}
-    out[p['klucz']]['_okresy'] = {'a': [A[0].isoformat(), A[1].isoformat()], 'b': [B[0].isoformat(), B[1].isoformat()]}
-json.dump({'opis': 'Niezależny wzorzec analizy sezonu (Sports Brain III). Klucze z podkreśleniem to cechy wyniku, pozostałe to liczby po nazwie. Tolerancja 0,002.', 'profile': out}, sys.stdout, ensure_ascii=False, indent=1)
-print()
+def glowny(plik):
+    clean = lambda w: None if w is None else {k: (v.isoformat() if isinstance(v, datetime.date) else v) for k, v in w.items()}
+    out = {}
+    for p in json.load(open(plik)):
+        q = przygotuj(p); od, do = okno(q); A = (od, od + day * 83); B = (do - day * 83, do)
+        o = {'sezon_przeglad': przeglad(q), 'sezon_przygotowania': przygotowania(q), 'sezon_starty': starty(q), 'sezon_odchylenia': odchylenia(q), 'sezon_odchylenia+zdrowie': odchylenia(q, True), 'sezon_zmiana': zmiana(q),
+             'sezon_zmiana+okresy': zmiana(q, A, B), 'sezon_gdyby+wykonane': gdyby_wykonane(q), 'sezon_gdyby+czestosc': gdyby_czestosc(q, 5), 'sezon_dane': dane(q)}
+        if any(x['sprzedZgody'] for x in p['zapisy']):
+            t = przygotuj(p, True); o.update({'trener:sezon_przeglad': przeglad(t), 'trener:sezon_dane': dane(t, True), 'trener:sezon_starty': starty(t)})
+        out[p['klucz']] = {k: clean(v) for k, v in o.items()}
+        out[p['klucz']]['_okresy'] = {'a': [A[0].isoformat(), A[1].isoformat()], 'b': [B[0].isoformat(), B[1].isoformat()]}
+    json.dump({'opis': 'Niezależny wzorzec analizy sezonu (Sports Brain III). Klucze z podkreśleniem to cechy wyniku, pozostałe to liczby po nazwie. Tolerancja 0,002.', 'profile': out}, sys.stdout, ensure_ascii=False, indent=1)
+    print()
+
+if __name__ == '__main__': glowny(sys.argv[1])

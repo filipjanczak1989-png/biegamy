@@ -10,7 +10,9 @@ import {granice} from './statystyki.mjs'
 import {metryTreningu,czasTreningu,zPlanu} from '../rodzaje.mjs'
 import {OKRAZENIE,czasSlowem,dystansSlowem,portWzorcowy} from './jednostki.mjs'
 import {odpowiedzTekstem} from './one-button.mjs'
-import {NARZEDZIA_SEZONU,KOD_SEZONU} from './sezon.mjs'
+import {NARZEDZIA_SEZONU as N_SEZ,KOD_SEZONU as K_SEZ} from './sezon.mjs'
+import {NARZEDZIA_LAT,KOD_LAT,okresLatZeSlow,skalaZeSlow} from './lata.mjs'
+const NARZEDZIA_SEZONU=[...N_SEZ,...NARZEDZIA_LAT],KOD_SEZONU={...K_SEZ,...KOD_LAT}
 export const KONTRAKT_ROZMOWY='biegamy-rozmowa-sportowa-v1',KONTRAKT_REJESTRU='biegamy-rejestr-obliczen-v1',POJEMNOSC=8
 const kopia=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x)),z3=n=>Math.round(n*1000)/1000,lp=(n,m)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m})
 const DANE=new Set(FUNKCJE.filter(f=>f.dane).map(f=>f.nazwa)),Z_DANYCH=new Set(['porownaj_start','plan_trenera','dlaczego',...NARZEDZIA_SEZONU.map(f=>f.nazwa)])
@@ -103,7 +105,7 @@ const KOD={
   // przykłady, żeby model mógł pokazać skalę, nie udając, że zna zamiar osoby.
   co_gdyby(a,{rejestr,port}){
     const s=wskaz(rejestr,a.obliczenie);if(s.blad)return dopytaj('co_gdyby','brak obliczenia',s.blad)
-    if(KOD_SEZONU[s.wpis.funkcja])return odniesienie(dopytaj('co_gdyby','wariant','obliczenie '+s.wpis.id+' dotyczy sezonu: warianty sezonu liczy narzędzie sezon_gdyby (wykonane albo czestosc)',{propozycje:['sezon_gdyby: wykonane','sezon_gdyby: czestosc']}),s.wpis,s.uwagi)
+    if(KOD_SEZONU[s.wpis.funkcja])return odniesienie(dopytaj('co_gdyby','wariant','obliczenie '+s.wpis.id+' dotyczy sezonu: warianty sezonu liczy narzędzie sezon_gdyby (wykonane, czestosc albo skrocenie)',{propozycje:['sezon_gdyby: wykonane','sezon_gdyby: czestosc','sezon_gdyby: skrocenie']}),s.wpis,s.uwagi)
     const e=s.wpis,wielkosc=a.wielkosc??'tempo',plus=['wolniej','dluzej','dalej'].includes(a.kierunek)?1:-1,pole={tempo:'oSekundNaKm',czas:'oSekund',dystans:'oMetrow'}[wielkosc]
     if(!pole||!['wolniej','szybciej','dluzej','krocej','dalej','blizej'].includes(a.kierunek))return pusta('co_gdyby','błąd wywołania',{pytanie:{co:'argumenty',opis:'wielkosc: tempo, czas albo dystans; kierunek: wolniej, szybciej, dluzej, krocej, dalej, blizej'}})
     const licz=z=>dopowiedz(e.watek,{wzgledne:{[wielkosc]:z}},{port}),o=a.o??null
@@ -121,7 +123,14 @@ const KOD={
     const e=s.wpis,zmiany={...(a.zmiany??{})},usun=[...(a.usun??[])]
     if(KOD_SEZONU[e.funkcja]){
       const ma=Object.hasOwn(NARZEDZIA_SEZONU.find(x=>x.nazwa===e.funkcja).wejscie.properties,'od'),stare=e.argumenty??{}
-      if(a.okres!==undefined){
+      if(a.okres!==undefined&&KOD_LAT[e.funkcja]){
+        const slowa=typeof a.okres==='string',o=slowa?okresLatZeSlow(a.okres,dane?.dzis??''):a.okres,nie=t=>odniesienie(dopytaj('popraw','okres',t,{pole:'okres'}),e,s.uwagi)
+        if(e.funkcja==='okres_podsumowanie'){if(!o)return nie('nie rozpoznaję okresu: podaj rok, sezon, tydzień, miesiąc, ostatnie N dni albo daty od i do');zmiany.okres=o}
+        else if(e.funkcja==='lata_wolniej'){const n=o?.rodzaj==='ostatnie'?o.dni:o?.rodzaj==='miesiac'?30:o?.rodzaj==='tydzien'?7:null;if(!n)return nie('to porównanie liczy się w dniach: podaj liczbę dni od 7 do 180, tydzień albo miesiąc');zmiany.dni=n}
+        else if(['lata_rekord','lata_postep'].includes(e.funkcja))return nie('obliczenie '+e.id+' ('+e.funkcja+') nie ma okresu do poprawienia'+(e.funkcja==='lata_rekord'?': można poprawić datę startu (zmiany.start)':''))
+        else{const sk=slowa?skalaZeSlow(a.okres):null;if(!sk)return nie('to porównanie ma trzy skale: rok kalendarzowy, sezon od 1 listopada albo ostatnie 365 dni');zmiany.skala=sk}
+      }
+      if(a.okres!==undefined&&!KOD_LAT[e.funkcja]){
         if(e.funkcja==='sezon_zmiana'){
           const o=typeof a.okres==='string'?okresZeSlow(a.okres,dane?.dzis):a.okres
           if(!o?.od||!o?.do)return odniesienie(dopytaj('popraw','okres','nie rozpoznaję okresu: podaj daty od i do albo: poprzedni tydzień, poprzedni miesiąc, ostatnie N dni',{pole:'okres'}),e,s.uwagi)
@@ -268,6 +277,14 @@ const LICZBY_SLOWAMI={'pięć':5,'dziesięć':10,'piętnaście':15,'dwadzieścia
 export function rozpoznaj(tekst,{rejestr,dane}={}){
   const t=String(tekst).toLowerCase().replace(/[?!.„”"]/g,' ').replace(/\s+/g,' ').trim(),jest=!!rejestr?.wpisy?.some(x=>x.wazne)
   if(/(czego|co).*(brakuje|niewiarygodn|nie wiadomo).*(dan|zapis)|jakoś[ćc] danych|wiarygodn\w* (dan|zapis)/.test(t))return {nazwa:'sezon_dane',argumenty:{}}
+  if(/(skróc|krótsz|krócej)/.test(t)&&/(co|gdyb|zmieni|da[łl]oby)/.test(t)){const pr=/(\d+(?:[.,]\d+)?)\s*(%|procent)/.exec(t),km=/do (\d+(?:[.,]\d+)?)\s*(km|kilometr)/.exec(t);return {nazwa:'sezon_gdyby',argumenty:{wariant:'skrocenie',...(pr?{procent:+pr[1].replace(',','.')}:km?{doMetrow:+km[1].replace(',','.')*1000}:{})}}}
+  if(/rekord|życiówk/.test(t)&&/(czy|tylko|tras|podobn|poprawi|pobi)/.test(t))return {nazwa:'lata_rekord',argumenty:{}}
+  if(/(dlaczego|czemu|skąd|z czego).*(wolniej|słabiej|gorzej)|biegam (ostatnio |teraz )?(coraz )?wolniej/.test(t)){const o=dane?okresLatZeSlow(t,dane.dzis):null,n=o?.rodzaj==='ostatnie'?o.dni:o?.rodzaj==='miesiac'?30:null;return {nazwa:'lata_wolniej',argumenty:n>=7&&n<=180?{dni:n}:{}}}
+  if(/gdzie.*(strac|ubył|zgubi)|najwięcej (strac|ubył)|(który|kiedy).*(najsłabsz|najmniej (biega|przebieg))/.test(t))return {nazwa:'lata_strata',argumenty:skalaZeSlow(t)?{skala:skalaZeSlow(t)}:{}}
+  if(/(rok|sezon)\w*.*(lepsz|gorsz|lepiej|gorzej).*(poprzedni|zeszł|ubiegł|niż)|rok do roku|sezon do sezonu|(w porównaniu|porównaj|wobec).*(zeszł|poprzedni|ubiegł)\w* (rok|sezon)/.test(t))return {nazwa:'lata_porownanie',argumenty:{skala:/sezon/.test(t)?'sezon':'rok'}}
+  if(/(regularn|systematyczn)/.test(t)&&/(zmieni|bardziej|mniej|niż|wcześniej|poprzedni|zeszł|kiedyś)/.test(t))return {nazwa:'lata_regularnosc',argumenty:skalaZeSlow(t)?{skala:skalaZeSlow(t)}:{}}
+  if(/(czy|jak).*(robię|mam|widać|są|idą).*post[ęe]p|czy (się )?(rozwijam|poprawiam)|czy biegam (coraz )?lepiej|idę do przodu/.test(t)&&!/(start|zawod|wynik|rekord)/.test(t))return {nazwa:'lata_postep',argumenty:{}}
+  if(dane&&/(podsumuj|podsumowanie|ile.*(przebieg|biega|kilometr|km))/.test(t)&&/(\brok|roku|sezon|20\d\d)/.test(t)&&okresLatZeSlow(t,dane.dzis))return {nazwa:'okres_podsumowanie',argumenty:{okres:okresLatZeSlow(t,dane.dzis)}}
   if(/gdyb/.test(t)&&/(nie opuszcza|wykona\w* (wszystk|cały|caly)|zrobi\w* (wszystk|cały plan)|nie odpuszcza)/.test(t))return {nazwa:'sezon_gdyby',argumenty:{wariant:'wykonane'}}
   if(/gdyb/.test(t)&&/(\d+|dwa|trzy|cztery|pięć|sześć) raz\w* w tygodniu/.test(t)){const n=/(\d+|dwa|trzy|cztery|pięć|sześć) raz/.exec(t)[1];return {nazwa:'sezon_gdyby',argumenty:{wariant:'czestosc',biegowNaTydzien:{dwa:2,trzy:3,cztery:4,'pięć':5,'sześć':6}[n]??+n}}}
   if(/(dlaczego|czemu|skąd|z czego).*(opuszcza|odchyle|nie realizuj|nie wykon|odpuszcza|wypada)|przyczyn\w* odchyle/.test(t))return {nazwa:'sezon_odchylenia',argumenty:{}}
@@ -275,7 +292,7 @@ export function rozpoznaj(tekst,{rejestr,dane}={}){
   if(/przygotowa/.test(t)&&/(por[óo]wnaj|różni|wobec|poprzedni|jak wyglądał)/.test(t))return {nazwa:'sezon_przygotowania',argumenty:{}}
   if(/(czy|naprawdę).*(poprawi|lepiej|szybsz|postęp|progres).*(start|zawod|wynik)|czy (to|ten wynik) (jest )?(poprawa|postęp)|poprawi\w+ się.*czy.*(warunk|tras|pogod)|(warunk|tras|pogod)\w*.*czy.*poprawi/.test(t))return {nazwa:'sezon_starty',argumenty:{}}
   if(/(jak|podsumuj).*(sezon|rok)|sezon w liczbach|regularn|progresj/.test(t))return {nazwa:'sezon_przeglad',argumenty:{}}
-  if(/dlaczego|po co|czemu/.test(t)&&/(dzi(ś|siaj)|jutro|ten trening|akurat)/.test(t))return {nazwa:'dlaczego',argumenty:{...(/jutro/.test(t)&&dane?{dzien:dodaj(dane.dzis,1)}:{}),...(/spokojn|wolno|lekko|luźn/.test(t)?{oczekiwany:'spokojny'}:/mocn|ciężk|szybk|interwał/.test(t)?{oczekiwany:'mocny'}:{})}}
+  if(/dlaczego|po co|czemu/.test(t)&&/(dzi(ś|siaj)|jutro|ten trening|taki trening|akurat|zaplanowa)/.test(t))return {nazwa:'dlaczego',argumenty:{...(/jutro/.test(t)&&dane?{dzien:dodaj(dane.dzis,1)}:{}),...(/spokojn|wolno|lekko|luźn/.test(t)?{oczekiwany:'spokojny'}:/mocn|ciężk|szybk|interwał/.test(t)?{oczekiwany:'mocny'}:{})}}
   if(/plan\w* trenera|od trenera|trener\w* (plan|zada)/.test(t)&&/(realizuj|trzymam|wykonuj|robię|idzie)/.test(t)){const o=dane?okresZeSlow(t,dane.dzis):null;return {nazwa:'plan_trenera',argumenty:o?{od:o.od,do:o.do}:{}}}
   if(/por[óo]wnaj/.test(t)&&/start|zawod|wyścig/.test(t))return {nazwa:'porownaj_start',argumenty:jest&&/\b(to|ten wynik|ten czas)\b/.test(t)?{obliczenie:'ostatnie'}:{}}
   if(/(pomyli|chodziło mi o|miał[oa]? być|nie ten)/.test(t)&&okresZeSlow(t,dane?.dzis??'2000-01-01'))return {nazwa:'popraw',argumenty:{okres:dane?okresZeSlow(t,dane.dzis):String(tekst)}}

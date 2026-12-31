@@ -13,11 +13,11 @@ import {L,pusta,watekZ} from './kalkulator.mjs'
 import {dystansSlowem,czasSlowem} from './jednostki.mjs'
 export const KONTRAKT_SEZONU='biegamy-analiza-sezonu-v1'
 export const PROGI_SEZONU={przerwa:14,tempoOd:120,tempoSprint:90,sprintDo:400,tempoDo:1200,tetnoOd:30,tetnoDo:230,podejsciaNaKm:300,opoznienie:172800000,blok:84,spokojnychMin:8,spokojnychDni:56,dystans:.01,podejscia:5,temperatura:5,tenSamDystans:.02,czesciowo:70,ponad:130}
-const JAKOSC=new Set(['Tempo','Interwały','Rytmy','Podbiegi','Progresja']),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m}),suma=l=>l.reduce((a,b)=>a+b,0),srednia=l=>l.length?suma(l)/l.length:null
+export const JAKOSC=new Set(['Tempo','Interwały','Rytmy','Podbiegi','Progresja']),lp=(n,m=1)=>n.toLocaleString('pl-PL',{maximumFractionDigits:m}),suma=l=>l.reduce((a,b)=>a+b,0),srednia=l=>l.length?suma(l)/l.length:null
 const poniedzialek=d=>dodaj(d,-((new Date(d+'T12:00:00Z').getUTCDay()+6)%7))
 export const oknoSezonu=dzis=>({od:poniedzialek(dodaj(dzis,-357)),do:dzis})
-const N=(nazwa,v,j,podstawa,zrodlo,zapis)=>v===null||v===undefined||!Number.isFinite(v)?{nazwa,wartosc:null,jednostka:j,zapis:null,zrodlo,podstawa,niepewnosc:{stan:'brak liczby',opis:zapis??'brak danych'}}:{...L(nazwa,v,j,podstawa,{zrodlo}),...(zapis?{zapis}:j==='m'?{zapis:dystansSlowem(Math.round(v))}:{})}
-const znak=(v,t)=>(v>0?'+':v<0?'−':'')+t(Math.abs(v))
+export const N=(nazwa,v,j,podstawa,zrodlo,zapis)=>v===null||v===undefined||!Number.isFinite(v)?{nazwa,wartosc:null,jednostka:j,zapis:null,zrodlo,podstawa,niepewnosc:{stan:'brak liczby',opis:zapis??'brak danych'}}:{...L(nazwa,v,j,podstawa,{zrodlo}),...(zapis?{zapis}:j==='m'?{zapis:dystansSlowem(Math.round(v))}:{})}
+export const znak=(v,t)=>(v>0?'+':v<0?'−':'')+t(Math.abs(v))
 
 // ── Wiarygodność zapisów ──
 // Wykluczenie twarde: zapis nie wchodzi do żadnej analizy. Oznaczenie miękkie: zapis zostaje, a pomiar, którego dotyczy, jest pomijany albo opisany.
@@ -51,7 +51,7 @@ export function przygotuj(dane,{odbiorca='wlasciciel'}={}){
       ostatni.set(w.dostawca,w)
       if(f.length)oznaczone.push({dzien:w.dzien,id:w.dostawca+'/'+w.id,flagi:f})
       const p=w.pomiary??{}
-      biegi.push({dzien:w.dzien,utc:w.utc,metry:w.metry>0?w.metry:null,czas:w.czas>0?w.czas:null,ruch:w.ruch>0?w.ruch:null,rodzaj:w.rodzaj,start:srodowisko(w)==='zawody',nazwa:w.nazwa??null,teren:w.szczegoly?.teren??null,
+      biegi.push({dzien:w.dzien,utc:w.utc,metry:w.metry>0?w.metry:null,czas:w.czas>0?w.czas:null,ruch:w.ruch>0?w.ruch:null,rodzaj:w.rodzaj,start:srodowisko(w)==='zawody',bieznia:srodowisko(w)==='bieżnia',luzno:w.szczegoly?.luzno===true,strefa:w.strefa,dostawca:w.dostawca,nazwa:w.nazwa??null,teren:w.szczegoly?.teren??null,
         tetno:typeof p.tetno==='number'&&!f.includes('tetno')?p.tetno:null,podejscia:typeof p.podejscia==='number'&&!f.includes('podejscia')?p.podejscia:null,temperatura:typeof p.temperatura==='number'?p.temperatura:null,flagi:f})
     }
   }
@@ -69,7 +69,7 @@ const dataOk=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNa
 const blad=opis=>{const e=new Error(opis);e.stan='błąd wywołania';e.co='okres';return e}
 const sprawdzOkres=(od,dok,dzis)=>{if(!dataOk(od)||!dataOk(dok))throw blad('okres: data musi mieć postać RRRR-MM-DD i istnieć w kalendarzu');if(od>dok)throw blad('okres: od jest późniejsze niż do');if(od>dzis)throw blad('okres: zaczyna się po dniu dzisiejszym ('+dzis+'), a analiza dotyczy tego, co już było')}
 const okres=(a,dzis)=>{const o=oknoSezonu(dzis),od=a.od??o.od,dok=a.do??o.do;sprawdzOkres(od,dok,dzis);return {od,do:dok>dzis?dzis:dok}}
-const tempoSpokojne=b=>b.rodzaj==='Spokojny'&&b.metry&&b.czas&&b.teren!=='Bieżnia'?(b.ruch??b.czas)*1000/b.metry:null
+export const tempoSpokojne=b=>b.rodzaj==='Spokojny'&&b.metry&&b.czas&&!b.bieznia?(b.ruch??b.czas)*1000/b.metry:null
 function nachylenie(x,y){const n=x.length,mx=suma(x)/n,my=suma(y)/n,sxx=suma(x.map(v=>(v-mx)**2));return sxx?suma(x.map((v,i)=>(v-mx)*(y[i]-my)))/sxx:null}
 
 // ── 1. Sezon: objętość, regularność, progresja ──
@@ -100,7 +100,7 @@ function przeglad(a,{dane,odbiorca}){
 }
 
 // ── 2. Przygotowania do startów ──
-function klasaJednostki(j,p){
+export function klasaJednostki(j,p){
   const tego=p.biegi.filter(b=>b.dzien===j.data),cel=j.cel?.metry
   if(!tego.length)return {klasa:'niewykonana',metry:0,procent:null}
   const m=suma(tego.map(b=>b.metry??0));if(!m||!cel)return {klasa:'bez dystansu',metry:m,procent:null}
@@ -246,7 +246,20 @@ function gdyby(a,{dane,odbiorca}){
       N('dystans na tydzień przy podanej liczbie biegów',a.biegowNaTydzien*sr,'m','podana liczba biegów × średni dystans biegu',zr),{...N('różnica na tydzień',a.biegowNaTydzien*sr-teraz,'m','dystans przy podanej liczbie biegów − dystans teraz',zr),zapis:znak(a.biegowNaTydzien*sr-teraz,dystansSlowem)}]
     return {...pusta('sezon_gdyby','policzone'),zDanych:true,wejscie:{wariant:'czestosc',biegowNaTydzien:a.biegowNaTydzien,od,do:dok},liczby,uwagi:uwagiDanych(p,od,dok),zalozenia:['założenie: każdy bieg ma średni dystans z okresu','to rachunek objętości: nie mówi, czy taka zmiana jest dla osoby odpowiednia; o planie decyduje osoba i trener'],watek:watekZ('sezon_gdyby',{...a,od,do:dok},'policzone',liczby,null)}
   }
-  return pusta('sezon_gdyby','dopytaj',{pytanie:{co:'wariant',opis:'co miałoby być inaczej? Narzędzie liczy dwa warianty: wykonane (opuszczone jednostki planu zrobione) i czestosc (inna liczba biegów w tygodniu)',pole:'wariant',propozycje:['wykonane','czestosc']}})
+  if(a.wariant==='skrocenie'){
+    const proc=a.procent,cap=a.doMetrow
+    if(!(proc>0&&proc<=90)&&!(cap>=1000))return pusta('sezon_gdyby','dopytaj',{pytanie:{co:'o ile krócej',opis:'o ile skrócić? Podaj procent (od 1 do 90) albo najdłuższy dopuszczalny bieg w metrach (co najmniej 1000)',pole:'procent',propozycje:['procent: każdy bieg krótszy o podany procent','doMetrow: biegi dłuższe niż podany dystans przycięte do niego']}})
+    const b=wOknie(p.biegi,od,dok).filter(x=>x.metry&&x.czas),d=dni(od,dok)+1;if(!b.length)return pusta('sezon_gdyby','brak danych',{zDanych:true,pytanie:{co:'dane',opis:'w okresie nie ma biegu z dystansem i czasem'}})
+    const nowy=x=>proc>0?x.metry*(1-proc/100):Math.min(x.metry,cap),m0=suma(b.map(x=>x.metry)),m1=suma(b.map(nowy)),c0=suma(b.map(x=>x.czas)),c1=suma(b.map(x=>x.czas*nowy(x)/x.metry)),dl0=Math.max(...b.map(x=>x.metry)),dl1=Math.max(...b.map(nowy)),ile=b.filter(x=>nowy(x)<x.metry).length
+    const liczby=[N('dystans na tydzień teraz',m0/d*7,'m','dystans okresu ÷ dni okresu × 7',zr),N('dystans na tydzień po skróceniu',m1/d*7,'m','dystans biegów po skróceniu ÷ dni okresu × 7',zr),{...N('różnica dystansu na tydzień',(m1-m0)/d*7,'m','po skróceniu − teraz',zr),zapis:znak((m1-m0)/d*7,dystansSlowem)},
+      N('czas biegu na tydzień teraz',c0/d*7,'s','czas biegów okresu ÷ dni okresu × 7',zr),N('czas biegu na tydzień po skróceniu',c1/d*7,'s','czas każdego biegu × (dystans po skróceniu ÷ dystans): to samo tempo',zr),{...N('różnica czasu na tydzień',(c1-c0)/d*7,'s','po skróceniu − teraz',zr),zapis:znak((c1-c0)/d*7,czasSlowem)},
+      N('najdłuższy bieg teraz',dl0,'m','największy dystans jednego biegu',zr),N('najdłuższy bieg po skróceniu',dl1,'m','największy dystans jednego biegu po skróceniu',zr),N('biegi, które by się skróciły',ile,'szt.','biegi z dystansem większym niż po skróceniu',zr,ile+' z '+b.length)]
+    return {...pusta('sezon_gdyby','policzone'),zDanych:true,wejscie:{wariant:'skrocenie',...(proc>0?{procent:proc}:{doMetrow:cap}),od,do:dok},liczby,uwagi:uwagiDanych(p,od,dok),
+      twierdzenia:[{rodzaj:'obliczenie',tresc:'rachunek na biegach z okresu '+od+' – '+dok+': '+(proc>0?'każdy bieg krótszy o '+proc+'%':'biegi dłuższe niż '+dystansSlowem(cap)+' przycięte do tego dystansu')+', tempo bez zmian'},{rodzaj:'brak',tresc:'jak skrócenie wpłynęłoby na formę albo wynik, tego z dziennika nie da się policzyć'},{rodzaj:'brak',tresc:'po co trener albo osoba ustalili taki dystans, tego w danych nie ma'}],
+      nieWiadomo:['jak skrócenie wpłynęłoby na formę albo wynik, tego z dziennika nie da się policzyć','po co trener albo osoba ustalili taki dystans, tego w danych nie ma'],
+      zalozenia:['założenie: tempo każdego biegu zostaje takie samo, zmienia się tylko dystans','to rachunek objętości i czasu: o planie decyduje osoba i trener'],watek:watekZ('sezon_gdyby',{...a,od,do:dok},'policzone',liczby,null)}
+  }
+  return pusta('sezon_gdyby','dopytaj',{pytanie:{co:'wariant',opis:'co miałoby być inaczej? Narzędzie liczy trzy warianty: wykonane (opuszczone jednostki planu zrobione), czestosc (inna liczba biegów w tygodniu) i skrocenie (krótsze biegi)',pole:'wariant',propozycje:['wykonane','czestosc','skrocenie']}})
 }
 
 // ── 7. Wiarygodność i braki danych ──
@@ -268,7 +281,7 @@ export const NARZEDZIA_SEZONU=[
   {nazwa:'sezon_starty',dane:true,opis:'Dwa starty na tym samym dystansie: różnica wyniku oraz to, czy warunki (dystans zmierzony, podejścia, temperatura, teren) były porównywalne, różne czy nieznane. Dla pytań „czy się poprawiłem?”.',wejscie:S({start:DZIEN})},
   {nazwa:'sezon_odchylenia',dane:true,opis:'Realizacja planu i odchylenia z przyczynami, które są w danych: zgłoszona niedostępność, przeniesienie na sąsiedni dzień, start, inna aktywność, zapis niewiarygodny. Reszta to „brak przyczyny w danych”.',wejscie:S(OKRES)},
   {nazwa:'sezon_zmiana',dane:true,opis:'Co się zmieniło między dwoma okresami: dystans i biegi na tydzień, najdłuższy bieg, udział jakości, tempo i tętno biegów spokojnych, podejścia, realizacja planu. Bez okresów: ostatnie 28 dni wobec poprzednich 28.',wejscie:S({a:ZAKRES,b:ZAKRES})},
-  {nazwa:'sezon_gdyby',dane:true,opis:'Rachunek „co by było, gdyby”: wariant wykonane (opuszczone jednostki planu zrobione) albo czestosc (inna liczba biegów w tygodniu). Liczy objętość i realizację, nie wynik sportowy.',wejscie:S({wariant:{enum:['wykonane','czestosc']},biegowNaTydzien:{type:'number',minimum:1,maximum:14},...OKRES})},
+  {nazwa:'sezon_gdyby',dane:true,opis:'Rachunek „co by było, gdyby”: wariant wykonane (opuszczone jednostki planu zrobione) , czestosc (inna liczba biegów w tygodniu) albo skrocenie (krótsze biegi: procent albo doMetrow). Liczy objętość, czas i realizację, nie wynik sportowy.',wejscie:S({wariant:{enum:['wykonane','czestosc','skrocenie']},biegowNaTydzien:{type:'number',minimum:1,maximum:14},procent:{type:'number',minimum:1,maximum:90},doMetrow:{type:'number',minimum:1000,maximum:100000},...OKRES})},
   {nazwa:'sezon_dane',dane:true,opis:'Czego w danych brakuje i co jest niewiarygodne: zapisy wykluczone i oznaczone, pokrycie pomiarów (czas ruchu, tętno, wysokość, temperatura), wpisy ręczne i dopisane po czasie.',wejscie:S(OKRES)}]
 export const narzedziaSezonu=()=>NARZEDZIA_SEZONU.map(f=>({name:f.nazwa,description:f.opis+' Wymaga dziennika albo planu osoby.',input_schema:f.wejscie}))
 export const kontraktSezonu=()=>({kontrakt:KONTRAKT_SEZONU,progi:PROGI_SEZONU,flagi:FLAGI,przyczyny:PRZYCZYNY,narzedzia:narzedziaSezonu(),odbiorcy:{wlasciciel:'wszystkie zapisy osoby',trener:'bez biegów oznaczonych sprzedZgody, chyba że dane.historiaUdostepniona jest true (RC XXIV-01, XV-04)'},

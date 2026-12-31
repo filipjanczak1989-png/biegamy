@@ -277,7 +277,7 @@ test('ekonomia: dobór narzędzi do pytania zmniejsza definicje co najmniej o po
   const zw=narzedziaDlaModelu({zgody:ZGODA,zwiezle:true}),pe=narzedziaDlaModelu({zgody:ZGODA})
   assert.deepEqual(zw.map(n=>[n.name,Object.keys(n.input_schema.properties)]),pe.map(n=>[n.name,Object.keys(n.input_schema.properties)]),'zwięzłe schematy mają te same pola')
   const stan=stanWiedzy(profil('poczatkujaca')),n=narzedziaDlaModelu({zgody:ZGODA,stan}).map(x=>x.name)
-  assert.ok(!n.includes('rozmowa_plan_trenera')&&!n.includes('kalkulator_plan_wykonanie'));assert.ok(INSTRUKCJA.length<=600)
+  assert.ok(!n.includes('rozmowa_plan_trenera')&&!n.includes('kalkulator_plan_wykonanie'));assert.ok(INSTRUKCJA.length<=760,'instrukcja urosła o regułę czterech rodzajów twierdzeń (Sports Brain III): limit 600 → 760 znaków')
 })
 test('pliki generowane z kodu są aktualne: kontrakt, WIARYGODNOSC.md i pomiar ekonomii', async ()=>{
   const g=await import('./odbior/generuj-sb2.mjs')

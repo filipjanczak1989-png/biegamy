@@ -113,3 +113,14 @@ node one/sport-science/odbior/odbior-sb3.mjs
 node --expose-gc one/sport-science/odbior/obciazenie-500.mjs
 node one/sport-science/odbior/generuj-sb3.mjs
 ```
+
+## Sports Brain III (A Year With Your Coach)
+
+Analiza wielomiesięczna i wieloletnia. Raport: `SPORTS-BRAIN-3-ROK.md`; kontrakt dla Cloud III: `kontrakt-sports-brain-3-lata.json`.
+
+- `okresy.mjs` — rok, sezon od 1 listopada, tydzień ISO, ostatnie N dni, zamknięcie okresu, najlepsze wyniki okresu.
+- `lata.mjs` — `okres_podsumowanie`, `lata_porownanie`, `lata_regularnosc`, `lata_strata`, `lata_wolniej`, `lata_rekord`, `lata_postep`; cztery rodzaje twierdzeń.
+- `pamiec-wynikow.mjs` — ponowne użycie wyników z unieważnianiem po korekcie i zmianie zgody.
+- `profile-lata.mjs`, `przypadki-czasu.mjs` — 27 dwuletnich historii i 21 ręcznych dzienników (dane zmyślone).
+- `odbior/wzorzec-sb3-czas.py`, `odbior/wzorzec-sb3-lata.py` — niezależne wzorce; `odbior/zgodnosc-sb3.mjs` — zgodność podsumowań z One.
+
