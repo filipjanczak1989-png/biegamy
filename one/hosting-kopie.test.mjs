@@ -58,7 +58,7 @@ test('kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym k
   const g=await s.start()
   assert.ok(g.sprawdz().ok)
   g.odtworz()
-  assert.equal(g.kontekst(ELA).nazwa,'Ela Zostaje')
+  assert.equal(g.kontekst(ELA).nazwa,'Ela Później','tożsamość idzie dalej od świadka, a treningi są z chwili kopii')
   const ela=(await s.toz(await s.zetonDla('sub-ela'),{typ:'wejdz',org:'las',rola:'zawodnik'})).sesja
   assert.deepEqual((await s.ok('porownaj',{},ela)).wpisy.map(v=>v.metry),[5000])
   assert.deepEqual((await s.her(ela,{typ:'stan'})).wpisy.map(v=>v.tresc).sort(),['Wpis ania','Wpis ela'])

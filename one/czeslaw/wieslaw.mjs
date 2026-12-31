@@ -9,9 +9,10 @@
 // Humor jest sytuacyjny: wynika z sygnałów, które reguły sportowe policzyły z danych (za szybki początek, równa seria, rekord),
 // z ustawień osoby, z tego, co już padło, i z powagi chwili. To nie jest losowanie tekstów: najpierw powstaje lista sytuacji
 // z danymi (kontekstHumoru), dopiero potem dobierane są słowa. Tę samą listę dostanie w przyszłości model językowy.
+import {chwilaBezNazwy} from './zagrozenia.mjs'
 import {createHash} from 'node:crypto'
 import {kasowanie} from './kasowanie.mjs'
-import {bezZaprzeczen} from './alarmy.mjs'
+import {bezPrzenosni,bezZaprzeczen} from './alarmy.mjs'
 import {IMIE,ZDROBNIENIA} from './tozsamosc.mjs'
 
 export {IMIE,ZDROBNIENIA}
@@ -105,7 +106,7 @@ export function prosbaOStyl(tekst){
 // Powaga chwili. Wiesław wie, kiedy nie żartować: to nie ustawienie, tylko charakter.
 // Zwraca rodzaj trudnej chwili albo null. Ból i nagłe objawy obsługuje osobna reguła (glos.mjs) i ma pierwszeństwo.
 const TRUDNE=[
-  ['odzywianie',/\bglodz|\bnie jem\b|\bprzestal\w* jesc|\bboje sie (jesc|przytyc)|\bwymiotuj|\bprowokuj\w* wymiot|\bkompulsywn|\bobjada|\bjestem (za )?(grub|tlust)|\bbrzydze sie (soba|swoim cial)|\bnienawidze (swojego )?cial|\bmusze (schudnac|zrzucic)|\bza kare (biegam|trenuje|nie jem)|\b(biegam|trenuje|cwicze) za kare|\bspalic to co zjadl/],
+  ['odzywianie',/\bglodz|\bnie jem\b|\bprzestal\w* jesc|\bboje sie (jesc|przytyc)|\bwymiotuj\w*\b(?=.*\b(?:przyty|schud|odchudz|wag[aei]\b|kilo\b|palec|palce|specjalnie|celowo|kare\b|po (?:kazdym )?(?:jedzeniu|posilku|obiedzie|kolacji)))|\bprowokuj\w* wymiot|\bkompulsywn|\bobjada|\bjestem (za )?(grub|tlust)|\bbrzydze sie (soba|swoim cial)|\bnienawidze (swojego )?cial|\bmusze (schudnac|zrzucic)|\bza kare (biegam|trenuje|nie jem)|\b(biegam|trenuje|cwicze) za kare|\bspalic to co zjadl/],
   ['kryzys',/\bnie nadaje sie|\bjestem do niczego|\bbeznadziej|\bnie dam rady\b|\bnie dalem rady|\bnie dalam rady|\bmam (tego )?dosc|\bpoddaje sie|\brzucam (to|bieganie)|\bnie (?:ma|widze) sensu|\bpo co (ja )?to robie|\bwstyd mi|\bkompromitacj|\bporazk|\bzawiodlem|\bzawiodlam|\bznowu (mi )?nie wyszlo|\bnic (mi )?nie wychodzi|\bjestem slab|\bnigdy (mi )?sie nie uda|\bchce mi sie plakac|\bplakalem|\bplakalam/],
   ['osobiste',/\bzmarl|\bumarl|\bpogrzeb|\bzaloba|\brozwod|\brozstal|\brozstan|\bstracil\w* (prac|blisk|mam[ae]|tat[ae]|ojca|matk|zon[ae]|meza|syna|cork|dziecko|brata|siostr|przyjaci|kogos)|\bnie zyje\b|\bodszed(l|la) (moj|moja|nasz|nasza)\b|\bzwolnili mnie|\bciezki (czas|okres)|\btrudny (czas|okres)|\bpochowal|\bproblemy w domu|\bnie radze sobie|\bszpital|\bchoruje (mama|tata|zona|maz|dziecko|syn|corka)/],
   ['psychika',/\bdepresj|\bnerwic|\batak\w* paniki|\bstan(y|ow)? lekow|\bmam leki\b|\bleki spoleczn|\bbezsenno/],
@@ -118,7 +119,7 @@ const TRUDNE=[
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
 // „Nie mam gorączki ani kaszlu” nie jest chorobą, a „nie jestem w ciąży” ciążą (V-02). Słów o kryzysie i jedzeniu zaprzeczenie nie zdejmuje.
-export const trudnaChwila=tekst=>{const t=plaski(tekst),czyste=bezZaprzeczen(t);return TRUDNE.find(([n,w])=>w.test(['choroba','ciaza'].includes(n)?czyste:t))?.[0]??null}
+export const trudnaChwila=tekst=>{const t=plaski(tekst),czyste=bezPrzenosni(bezZaprzeczen(t));const n=TRUDNE.find(([n,w])=>w.test(['choroba','ciaza'].includes(n)?czyste:t))?.[0]??null;return ['odzywianie','choroba','ciaza'].includes(n)?n:chwilaBezNazwy(czyste)??n}
 export const mowiOSobie=tekst=>/\b(mi|mnie|jestem|mam|czuje|moj|moja|moje|nasz|nasza|placze|\w+l[ea]m)\b/.test(plaski(tekst))
 // Odpowiedź na trudną chwilę: bez liczb, bez żartu, bez oceniania. Najpierw człowiek, potem trening.
 const OTUCHA={

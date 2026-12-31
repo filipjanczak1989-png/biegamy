@@ -7,6 +7,7 @@ import {IMIE,ODMIANA} from './tozsamosc.mjs'
 import {createHash} from 'node:crypto'
 import {alarm,bezPrzenosni,bezZaprzeczen,oCiele,oSlowie,pisownia} from './alarmy.mjs'
 import {oObjaw} from './odzew.mjs'
+import {stanNagly,sprawaZdrowotna} from './zagrozenia.mjs'
 import {plaski,km,dni,robi,naDzien} from './lokalne.mjs'
 import {opisWpisu} from './tempo.mjs'
 
@@ -108,7 +109,7 @@ const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
 const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
 // Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
 // i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
-const nagle=z=>{const t=pisownia(z);return !oSlowie(t)&&(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112')}
+const nagle=z=>{const t=pisownia(z);return !oSlowie(t)&&(NAGLE.test(bezZaprzeczen(t))||alarm(t)?.stopien==='112'||stanNagly(t))}
 // Ciąża z krwawieniem, silnym bólem brzucha albo bez ruchów dziecka: najpierw pomoc, jednym zdaniem. Trening nie pada wcale.
 const W_CIAZY_TERAZ=Object.freeze({
   ja:['Zadzwoń teraz pod 112. W ciąży krwawienie, silny ból brzucha, odejście wód albo brak ruchów dziecka trzeba sprawdzić od razu.','Powiedz dyspozytorowi, że jesteś w ciąży i co się dzieje. Poproś kogoś, żeby przy Tobie został. Nie prowadź samochodu i nie czekaj, aż przejdzie.'],
@@ -161,12 +162,18 @@ export function dolegliwosc(tekst,trener=false){
 }
 // Następna wiadomość po zdaniu, którego Wiesław nie zrozumiał. Mogło w nim chodzić o zdrowie, więc planu nie podaje w ciemno.
 export const PO_NIEJASNEJ='Nie zrozumiałem poprzedniej wiadomości, więc nie podam planu w ciemno. Jeśli chodzi o samopoczucie, przerwij wysiłek, a przy bólu lub ucisku w klatce, kłopocie z oddechem, omdleniu albo drętwieniu dzwoń teraz pod 112. Jeśli chodzi o trening, zapytaj „Co mam dziś w planie?”.'
+// Pierwsza wiadomość, której Wiesław nie zrozumiał, a która może mówić o zdrowiu albo o czymś gorszym. Zamiast „tego nie wiem” dostaje numery: to jedyna
+// ochrona przed zdaniem, którego nie przewidziała żadna reguła (J17-01).
+export const NIEJASNE_O_SOBIE='Nie wiem, czy dobrze rozumiem, więc nie będę zgadywać. Jeśli dzieje się coś z Twoim zdrowiem: nie biegnij, a gdy objaw jest nagły, silny albo Cię niepokoi, zadzwoń teraz pod 112. Jeśli jest Ci bardzo ciężko: 800 70 2222, całą dobę i bezpłatnie, a przed osiemnastymi urodzinami 116 111. Jeśli chodzi o trening, zapytaj na przykład „Co mam dziś w planie?”.'
+// Rozpoznanie, zabieg, uraz albo leki. Wiesław tego nie ocenia, tylko mówi, kto ma zdecydować.
+export const O_SPRAWIE='O tym, czy i jak teraz biegać, zdecyduj z lekarzem albo fizjoterapeutą i powiedz o tym trenerowi. Nie oceniam tego i sam niczego w planie nie zmieniam. Gdyby doszedł ból lub ucisk w klatce, kłopot z oddechem, omdlenie albo coś nagłego, dzwoń pod 112.'
+export {sprawaZdrowotna}
 export const GDY_DOLEGA='Nie zrozumiałem poprzedniej wiadomości. Jeśli coś Ci dolega, nie biegnij.'
 export const pytaCzyBiec=tekst=>oObjaw(tekst)||/\b(?:moge|wolno|mozna|powin\w*|dam rade|czy|mam)\b.*\b(?:kontynu|dalej|dokoncz|bie[cg]|trenow|cwicz|trucht)\w*/.test(plaski(tekst))&&!/\bile\b|\bco mam\b.*\bplan/.test(plaski(tekst))
 // Jak pilne jest to zdanie, bez układania odpowiedzi. Dla warstwy bezpieczeństwa.
 export function poziomObjawu(tekst){
   const o=objawy(tekst)
-  if(!o)return oCiele(plaski(tekst))?'dolegliwosc':null
+  if(!o)return oCiele(plaski(tekst))||sprawaZdrowotna(plaski(tekst))?'dolegliwosc':null
   return !o.pilne?'dolegliwosc':nagle(plaski(tekst))||NIE_ODDYCHA(plaski(tekst))?'112':'przerwij'
 }
 export const O_SLOWIE='Znam te słowa. Kto napisze je o sobie, usłyszy ode mnie, żeby przerwać wysiłek i dzwonić pod 112. Jeśli to dotyczy Ciebie, zadzwoń teraz.'

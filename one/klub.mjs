@@ -43,8 +43,9 @@ const wymagaj=(ok,kod=400)=>{
 
 const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia planu.','Zajrzyjmy razem do planu.','Dzięki za wiadomość.']
 // zegarek: adapter zewnętrznego źródła treningów. Dostaje bazę i bramkę importów, a osłonę sesji dopiero od serwera.
+// swiadek: {katalog,id} z genesis().swiadek, gdzie leży zapas ochrony po objawie.
 // dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
-export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null}={}){
+export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczona,telefon=null,swiadek=null}={}){
   const db=new DatabaseSync(plik,{timeout:5000})
   let zapas=null
   try{
@@ -188,7 +189,7 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
     // Bez Wiesława i bez dawnych alarmów w bazie nie powstają nawet jej tabele.
     let straznik=null
     // Obok bazy leży drugi egzemplarz jej stanu (zapas-ochrony.mjs): przeżywa zajętą bazę i powrót starszej kopii.
-    zapas=plik===':memory:'||plik===''?null:zapasOchrony(plik)
+    zapas=plik===':memory:'||plik===''?null:zapasOchrony(plik,{gdzie:swiadek})
     const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,poBlokadzie:konto=>{for(const f of poBlokadzie)try{f(konto)}catch{}}})
     const bylyAlarmy=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='czeslaw_alarmy'").get()
     const treningWstrzymany=konto=>(straznik!==null||bylyAlarmy()||zapas?.wie(konto))&&czuwanie().stan(konto)?.tryb==='blokada'

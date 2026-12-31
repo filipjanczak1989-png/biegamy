@@ -26,7 +26,7 @@ import {dokumenty as dokumentyOne} from '../convergence/dokumenty.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {odcisk} from './usuniecia.mjs'
 import {zachowajPrzyUsunieciu} from '../heritage/akcje.mjs'
-import {oczyscKopie,czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {oczyscKopie,czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,swiadekPrzyKopiach,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
 import {zalozKlucz} from '../alpha/mobile/klucz.mjs'
 import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA,trybFit} from './decyzje.mjs'
 import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
@@ -85,7 +85,9 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const pewnosc=()=>lustro?potwierdzonyStart(stanLustra(lustro),czytajRejestr(kopie,{klucz}),{rozruch,teraz:zegar()}):{ok:true}
   const p=pewnosc()
   if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj})
-  const g=genesis(pliki.genesis,{zegar})
+  // Świadek decyzji leży obok kopii, poza katalogiem danych, i razem z rejestrem usunięć trafia do drugiej lokalizacji.
+  const g=genesis(pliki.genesis,{zegar,swiadek:swiadekPrzyKopiach(kopie)})
+  if(g.swiadek.przywrocone)log('decyzje-od-swiadka',{ile:g.swiadek.przywrocone})
   const rejestruj=(wlasnie=null)=>zapiszRejestr(kopie,[...g.usuniecia(SYSTEM),...g.cofnieciaDoRejestru(SYSTEM)],{zegar,klucz,wlasnie})
   rejestruj()
   const stan={ostatnia:null,wynik:'brak',nieoczyszczone:0}
@@ -144,7 +146,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   // Brak katalogu z treścią nie zatrzymuje One: strony pokazują wtedy treść z wydania, a powód jest w dzienniku.
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc,zasady:dokumenty})
-  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
+  const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{swiadek:g.swiadek,dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy,sekretSzkicow:zalozKlucz(katalog)})
   // Budowa baz zmienia się tylko przy starcie. Wydanie, którego mapa ich nie zna, odpada już przy próbie na kopii.
   const nieznane=osobowe.nieznane()
@@ -171,7 +173,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   else nadrob()
   const zegarKopii=setInterval(()=>kopia(),coKopia)
   // Polecenia obsługi działają w osobnym procesie. Serwer zauważa ich skutek najpóźniej po minucie, także bez ruchu.
-  const zegarZmian=setInterval(()=>{try{odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message});bledy.zglos(e,{praca:'odświeżenie zmian'})}},60000)
+  const zegarZmian=setInterval(()=>{try{g.dogonSwiadka();odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message});bledy.zglos(e,{praca:'odświeżenie zmian'})}},60000)
   // Gdy nikt się nie loguje, sami pytamy, czy logowanie żyje. Inaczej nadzór nie odróżniłby ciszy od awarii.
   const zegarLogowania=pytaj&&setInterval(()=>void pytaj.zdrowie(),600000)
   const zegarZegarka=straznik&&setInterval(()=>straznik.tura().catch(e=>{log('zegarek',{powod:e.message});bledy.zglos(e,{praca:'zegarek w tle'})}),60000)
@@ -192,7 +194,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const sprawdzDekoder=()=>execFile('python3',['-I','-c','import PIL.Image'],{timeout:20000},e=>{zdjecia=!e})
   sprawdzDekoder()
   const zegarDekodera=setInterval(sprawdzDekoder,coKopia)
-  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,bledy:bledy.stan,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
+  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,swiadek:()=>g.swiadek.zalega(),klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,bledy:bledy.stan,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
     ...(lustro?{lustro:()=>stanLustra(lustro),rejestr:()=>({lista:czytajRejestr(kopie,{klucz}),zapisano:zapisanoRejestr(kopie)})}:{})})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)

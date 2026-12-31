@@ -61,7 +61,8 @@ export function pozostalosci(pliki,konto){
   return [...new Set(wynik)]
 }
 
-export function wyczyscPliki(pliki,konto){
+// swiadek: gdzie leży zapas ochrony pracującego serwera (genesis().swiadek). Kopie i bazy odtworzone go nie mają.
+export function wyczyscPliki(pliki,konto,swiadek=null){
   wymagaj(idKonta(konto))
   const lista=numery(pliki,konto),parametry={k:konto,numery:JSON.stringify(lista)}
   const znaki=new Map(),znak=org=>{if(!znaki.has(org))znaki.set(org,'byly-'+randomUUID());return znaki.get(org)}
@@ -90,7 +91,7 @@ export function wyczyscPliki(pliki,konto){
       db.exec('VACUUM')
     }finally{db.close()}
   }
-  wymagaj(usunZOchrony(pliki.klub,konto),503,'Nie da się usunąć zapisu ochrony')
+  wymagaj(usunZOchrony(pliki.klub,konto,swiadek),503,'Nie da się usunąć zapisu ochrony')
   const slady=pozostalosci(pliki,konto)
   wymagaj(!slady.length,500,'Numer konta nadal występuje: '+slady.join(', '))
   return {wiersze}
@@ -185,7 +186,7 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     try{zarejestruj(konto)}catch(e){blad=e}
     odejscie(konto)
     przedUsunieciem(konto)
-    const wynik=wyczyscPliki(pliki,konto)
+    const wynik=wyczyscPliki(pliki,konto,g.swiadek)
     // Dane już zniknęły, ale bez wpisu w rejestrze usunięcie nie jest skończone. Zostaje na liście i będzie ponowione.
     if(blad)throw blad
     g.odnotujWyczyszczenie(SYSTEM,{konto,mapa:WERSJA_MAPY})

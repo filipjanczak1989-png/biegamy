@@ -50,6 +50,7 @@ const OSOBA=/\b(?:mi|mnie|mna|sobie|wlasn\w+|mam|czuje|moj|moja|moje|mojej|mojeg
 const NAZWY='(?:krwawienia|krwawien|plamienia|plamien|krwi|skurczow|goraczki|temperatury|kaszlu|kataru|przeziebienia|infekcji|grypy|covidu?|wymiotow|kontuzji|urazu|urazow|bolu|bole|ucisku|scisku|dusznosci|klucia|pieczenia|zawrotow|nudnosci|mroczkow|kolatania|objawow|drgawek|problemow z oddychaniem|problemow z oddechem)'
 const ZAPRZECZENIE=new RegExp('\\b(?:nie (?:mam|czuje|mialem|mialam|odczuwam|ma)|bez|zero|brak)(?: juz| teraz| zadn\\w+| wiecej| tego)* '+NAZWY+'(?: (?:w klatce(?: piersiowej)?|za mostkiem|w piersiach|glowy|serca|w \\w+))?(?:(?: ani| i| czy|,)+ (?:zadn\\w+ )?'+NAZWY+'(?: (?:w klatce(?: piersiowej)?|glowy|serca))?)*'
   +'|\\b(?:nic |juz |wcale )*(?:mnie |mi )?nie (?:boli|bola|uciska|sciska|piecze|kluje|dusi|gniecie|kolacze)(?: juz)?(?: mnie| mi)?(?: (?:w klatce(?: piersiowej)?|za mostkiem|serce|w piersiach))?'
+  +'|\\b(?:zadn\\w+|zero|ani) (?:sladu )?(?:bol\\w*|kontuzj\\w*|goraczk\\w*)|\\bnikt\\b[^.!?;]{0,30}\\bnie (?:choruje|kaszle|goraczkuje|kicha)'
   +'|\\bnie (?:juz |teraz )?(?:krwawi\\w*|plami\\w*|kaszle|kaszl[ea]m|kicham|wymiotuje|goraczkuje)\\b'
   +'|\\bnie (?:jestem|jest|czuje sie|bylam|bylem) (?:juz |wcale |teraz |zadn\\w+ )?(?:chor[aye]\\w*|przeziebion\\w*|kontuzjowan\\w*|w (?:\\w+ )?ciazy|ciezarn\\w*)\\b','g')
 export const bezZaprzeczen=t=>t.replace(ZAPRZECZENIE,' ')
@@ -110,7 +111,7 @@ const razem=t=>polozniczy(t)?'ciaza':ZATRUCIE.test(t)?'zatrucie':KRWOTOK.test(t)
 // sama: czy w pytaniu o słowo pada nazwa objawu. Wtedy odpowiedź mówi, co to słowo uruchamia.
 export const oSlowie=plaskie=>/\b(?:haslo|hasla|slownik\w*|definicj\w*|co (?:to )?(?:znaczy|oznacza))\b/.test(plaskie)&&!/\b(?:mnie|mi|mam|czuje|moj\w*|jestem|boli)\b/.test(plaskie)
 // Przenośnie: boli cena, porażka albo motyle w brzuchu.
-const PRZENOSNIA=/\bbol\w* (?:mnie |mi )?(?:\w+ )?(?:cen[ay]|portfel|rachunek|kieszen|porazk\w*|przegran\w*|strat\w*|ze )[^.!?;]{0,30}|\bbol\w* glowy (?:z|przez) (?:tym|ten|ta|planem|planowaniem)\b[^.!?;]{0,20}|\bmotyl\w* w brzuchu\b|\bmotyl\w* mam w brzuchu\b/g
+const PRZENOSNIA=/\bbol\w* (?:mnie |mi )?(?:\w+ )?(?:cen[ay]|portfel|rachunek|kieszen|porazk\w*|przegran\w*|strat\w*|ze )[^.!?;]{0,30}|\bbol\w* glowy (?:z|przez) (?:tym|ten|ta|planem|planowaniem)\b[^.!?;]{0,20}|\bmotyl\w* w brzuchu\b|\bmotyl\w* mam w brzuchu\b|\bprzyprawia\w* (?:mnie |mi )?o bol\w* glowy|\bumieram z(?:e)? (?:ciekawosci|nudow|smiechu|glodu|niecierpliwosci)|\b(?:kredyt|rata|raty|dlug\w*|robota|praca|szef\w*|terminy|korpo) (?:mnie |mi )?(?:dus[zi]\w*|przygniata\w*|przytlacza\w*)|\bgoraczk\w* (?:przedstartow|zakupow|zlota|sobotniej)\w*/g
 export const bezPrzenosni=t=>t.replace(PRZENOSNIA,' ')
 // Sama nazwa miejsca bez odczucia: „coś mi jest w klatce piersiowej”. Ćwiczenia na klatkę piersiową to siłownia.
 const PIERSIOWA=/\bklat\w* piersiow\w*/,SILOWNIA=/\b(?:cwicz|wzmoc|wzmac|rozciag|miesni|obwod|trening|pompk|wycisk|masaz)\w*/

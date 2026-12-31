@@ -8,6 +8,7 @@
 //  5. Pamięć rozmowy należy do jednej osoby i jednej osobowości, ma retencję i da się ją usunąć.
 //  6. Preferencje (pamięć trwała) powstają tylko z zatwierdzonej propozycji albo z ręcznej poprawki. Zdrowia nie przyjmują.
 import {bezWtracen,opisCiazy} from './opisy.mjs'
+import {mozeOZdrowiu} from './zagrozenia.mjs'
 import {WAGA} from './straz.mjs'
 import {bezZwrotu} from './tozsamosc.mjs'
 import {kontekstPytania} from './kontekst.mjs'
@@ -27,7 +28,7 @@ import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,ro
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys,poKryzysie} from './kryzys.mjs'
 import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
-import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_SLOWIE,O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poWysilku,poTrudnej,TO_ZE_W_PLANIE,PLAN_W_CIAZY,PO_NIEJASNEJ,NIEJASNE_O_SOBIE,O_SPRAWIE,sprawaZdrowotna,GDY_DOLEGA,dolegliwosc,poziomObjawu,pytaCzyBiec,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {pytanieOOkres} from './okresy.mjs'
 import {negocjuj,przepisz} from './negocjacje.mjs'
 import {GRANICE as GRANICE_ROZMOWCY,DO_POWIEDZENIA,odczytajRozumienie,sprawdzWypowiedz,watekModelu,wolnoWyslac} from './rozmowca.mjs'
@@ -281,12 +282,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     if(pilne&&!czuwa.wKlubie(k.konto))return pomoc()
     const w=await najpierwPomoc(silnik.uloz(sesja,q,k),pilne&&pomoc)
     if(!zawodnik)return zapisana(w)
+    const sprawa=poziom==='dolegliwosc'&&czyj==='ja'&&sprawaZdrowotna(plaski(q.tekst))
     // Pytanie ogólne i cudzy objaw dostają odpowiedź, ale własny plan osoby, która pyta, zostaje. O sobie i w kryzysie rozstrzyga ostrożność.
-    if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc')){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}
+    if(poziom==='kryzys'||czyj==='ja'){if(poziom&&(w.zdrowie||poziom!=='dolegliwosc'||sprawa)){czuwa.zapisz(k.konto,poziom);wstrzymajPropozycje(k)}}
     else if(poziom&&czyj==='pytanie'&&!przed)nastroje.usun([k.org,k.konto,''].join('\u0000'))
     // Silnik mógł zrozumieć zdanie inaczej. O objawie z numerem 112 rozstrzyga to, co napisał człowiek.
     if(poziom==='112'&&(!w.pilne||calosc!==q.tekst))return oOstroznosci(trescCzesci(objawy(calosc).czesci),true)
     const stan=czuwa.stan(k.konto)
+    if(sprawa&&stan?.tryb!=='blokada'&&(w.ostrozna||!w.zdrowie&&!w.propozycja&&(w.zrodlo==='brak'||!q.tekst.includes('?'))))return oOstroznosci(O_SPRAWIE,false)
     // „Dawaj plan” bez zrozumiałego pytania też nie może skończyć się na „tego nie wiem”.
     if(stan?.tryb==='blokada'&&((w.tresc===OSOBOWOSCI.asystent.brak||w.tresc===DOPYTAJ)&&(stan.poziom==='kryzys'||!/\b(?:kosztuj|cena|cennik|premium|aplikacj)/.test(plaski(q.tekst))&&/\b(?:plan|trening|biec|bieg(?:ac|ne)|kilomet|dawaj)/.test(plaski(q.tekst)))||obciazenie(w,slady.get(w)?.narzedzia,q.tekst)||niePoAlarmie(w,q.tekst))){
       if(w.propozycja)prop.odrzuc(k,w.propozycja.id)
@@ -759,7 +762,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
         if(cos){
           zBolu=true
           w={tresc:trescCzesci(cos.czesci),czesci:uloz(cos.czesci),zrodlo:'brak',zdrowie:true}
-        }else if(w.pusta&&osobistyAlarm&&!/\?\s*$/.test(oryginal))niejasna=true
+        }else if(w.pusta&&osobistyAlarm&&(!/\?\s*$/.test(oryginal)||/[.!]\s+\S/.test(oryginal))){
+          niejasna=true
+          if(mozeOZdrowiu(plaski(oryginal)))w={tresc:NIEJASNE_O_SOBIE,zrodlo:'brak',zdrowie:true,ostrozna:true}
+        }
         if(w.pusta&&zKontekstem&&!rozm.dopytaj){
           const niejasne=watpliwosc(rozm.kanon),naj=tematy(rozm.kanon)[0]
           if(niejasne){w={tresc:niejasne.tresc,zrodlo:'brak',dopytanie:true};wybor=niejasne.wybor}
@@ -811,6 +817,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       }
       delete wynik.dopytanie
       delete wynik.pusta
+      if(wynik.ostrozna)Object.defineProperty(wynik,'ostrozna',{value:true,enumerable:false})
       const ulotna=wynik.ulotna===true||odpowiedzi.some(w=>w.ulotna)
       delete wynik.ulotna
       // Styl „krótko”: fakty, pierwsza rekomendacja i uwagi o granicach. Hipotezy i puenta odpadają. Skracamy tylko odpowiedź z danych:

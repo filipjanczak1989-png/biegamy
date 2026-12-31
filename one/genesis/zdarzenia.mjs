@@ -249,5 +249,19 @@ export function dziennik(db){
     return {ok:true,nr,skrot:poprzedni}
   }
   const stan=()=>{const p=ostatnie.get();return {nr:p?.nr??0,skrot:p?.skrot??POCZATEK}}
-  return {dopisz,czytaj,wszystkie,sprawdzLancuch,stan,powtorzenie,wymaz,stareWpisy}
+  // Dla świadka poza bazą (swiadek.mjs): wpisy takie, jak leżą w dzienniku, razem z treścią i solą obok nich.
+  const ogniwo=nr=>nr===0?POCZATEK:db.prepare('SELECT skrot FROM g_zdarzenia WHERE nr=?').get(nr)?.skrot??null
+  const surowe=od=>db.prepare('SELECT * FROM g_zdarzenia WHERE nr>? ORDER BY nr').all(od).map(w=>({wpis:{...w},osoby:[...osoby({...w,dane:JSON.parse(w.dane)})],
+    tresci:db.prepare('SELECT pole,sol,wartosc FROM g_tresci WHERE nr=? ORDER BY pole').all(w.nr).map(t=>[t.pole,t.sol,t.wartosc])}))
+  // Wpis, który baza już kiedyś miała. Wraca tylko jako następne ogniwo tego samego łańcucha.
+  function wklej({wpis:w,tresci}){
+    const p=stan(),dane=JSON.parse(w.dane)
+    wymagaj(w.nr===p.nr+1&&w.poprzedni===p.skrot&&w.dane===kanon(dane)&&w.skrot===skrot(w.poprzedni+kanon({nr:w.nr,...koperta(w,dane)})),503,'Świadek decyzji ma wpis spoza tego łańcucha')
+    wstaw.run(w.nr,w.id,w.typ,w.schemat,w.org,w.podmiot,w.autor,w.czas,w.dane,w.zadanie,w.poprzedni,w.skrot)
+    for(const t of tresci)wstawTresc.run(w.nr,...t)
+    return wiersz(w)
+  }
+  // Odcina ogon, który powstał przy odtwarzaniu kopii. Zastąpi go ciąg od świadka.
+  const utnij=nr=>{db.prepare('DELETE FROM g_tresci WHERE nr>?').run(nr);db.prepare('DELETE FROM g_zdarzenia WHERE nr>?').run(nr)}
+  return {skrot:ogniwo,surowe,wklej,utnij,dopisz,czytaj,wszystkie,sprawdzLancuch,stan,powtorzenie,wymaz,stareWpisy}
 }

@@ -28,7 +28,7 @@ async function rozmowa(t,opcje={}){
     assert.doesNotMatch(w.tresc,PLAN,powod)
     assert.equal((await ok('tydzienPlanu',{},await x.wejdz('ania'))).wstrzymane,true,powod+': ekran planu')
   }
-  return {...x,ok,pytaj,stoi,ochrona:plikiOchrony(x.s.pliki.klub)}
+  return {...x,ok,pytaj,stoi,ochrona:plikiOchrony(x.s.pliki.klub,x.g.swiadek)}
 }
 
 test('zajęta baza klubu: numer 112 od razu, a po restarcie na innym urządzeniu trening stoi',async t=>{

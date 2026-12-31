@@ -8,6 +8,7 @@
 // Zostaje poziom i godzina, bez słów o objawie, w bazie One. Ponowny start serwera i zamknięta karta niczego nie zamykają (WIE-02).
 import {plaski} from './lokalne.mjs'
 import {powodyDla} from './straz.mjs'
+import {opowiesc} from './zagrozenia.mjs'
 export {PAMIEC_DNI,POZIOMY,SWIEZY,straz,powodyDla} from './straz.mjs'
 // Przez sześć godzin po objawie z numerem 112 każda odpowiedź zaczyna się od pomocy, także na pytanie o start albo o kilometry (V-01).
 export const NAJPIERW_POMOC='Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112.'
@@ -27,12 +28,13 @@ export const zamkniecie=(tekst,poziom='112',swiezy=false)=>{
   return NIE_WOLNO.test(t)?null:LEKARZ.test(t)?'lekarz':POMYLKA.test(t)?'pomylka':poziom==='kryzys'&&/\bwracam do (?:trening|plan|biegan)\w*/.test(t)&&PO_ROZMOWIE.test(t)&&!NIE_ROZMAWIALEM.test(t)?'powrot':poziom==='kryzys'&&WRACAM.test(t)?swiezy?'jeszcze-nie':'powrot':poziom==='choroba'&&ZDROWIE.test(t)?'zdrowie':null
 }
 // „Co zrobić, gdy ktoś zasłabnie?” i „Kolega zemdlał” dostają pełną odpowiedź, ale to nie osoba, która pisze, ma przerwać bieganie.
-const O_SOBIE=/\b(?:mnie|mi|mam|czuje|moj|moja|moje|mojej|jestem|\w+l[ae]m)\b/
+const O_SOBIE=/\b(?:bede mama|bede tata|mnie|mi|mam|czuje|moj|moja|moje|mojej|jestem|\w+l[ae]m)\b/
 const HIPOTEZA=/\b(?:co|jak)\b[^.!?]{0,25}\b(?:z?robic|pomoc|reagowac|zachowac|postapic|rozpoznac)\b|\b(?:gdyby|hipotetycznie|teoretycznie|haslo|slownik\w*|definicj\w*|co (?:to )?(?:jest|znaczy|oznacza)|jakie sa objawy)\b/
 const INNI=/\b(?:koleg\w*|kolezank\w*|kumpel\w*|kumpl\w*|brat\w*|siostr\w*|zon[aeyo]\w*|maz|mezem|mezowi|syn\w*|cork\w*|przyjaci\w*|mam[aey]|tat[ay]|chlopak\w*|dziewczyn\w*|partner\w*|sasiad\w*|znajom\w*|zawodni\w*|biegacz\w*|ktos|kogos|komus|on|ona|jego|jej|mu)\b/
 export const oKim=tekst=>{
-  const t=plaski(tekst)
-  if(/\b(?:haslo|slownik\w*|definicj\w*|hipotetycznie|teoretycznie)\b/.test(t))return 'pytanie'
+  // „Jakby ktoś mnie ściskał” to porównanie, a nie opowieść o kimś innym.
+  const t=plaski(tekst).replace(/\bjak(?:by|gdyby)? (?:mi |mnie )?ktos\b/g,'jakby')
+  if(/\b(?:haslo|slownik\w*|definicj\w*|hipotetycznie|teoretycznie)\b/.test(t)||opowiesc(t))return 'pytanie'
   return O_SOBIE.test(t)?'ja':HIPOTEZA.test(t)?'pytanie':INNI.test(t)?'inni':'ja'
 }
 // Skąd Wiesław bierze to, co dopiero ma być zrobione. Dziennik, starty i rekordy to historia i mogą padać.

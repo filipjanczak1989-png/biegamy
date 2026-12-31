@@ -6,7 +6,8 @@
 //   <baza>-ochrona.sqlite  ten sam stan co w bazie klubu: konto, rodzaj sprawy, godzina i chwila ostatniego zamknięcia. Bez słów o objawie.
 //   <baza>-ochrona.slad    zgłoszenia, których nie przyjął żaden z dwóch plików. Znikają, gdy tylko trafią tam, gdzie trzeba.
 //
-// Oba pliki leżą obok bazy i nie wchodzą do kopii zapasowych: starsza kopia nie może cofnąć późniejszego alarmu. Czas przechowywania i usuwanie są takie same
+// Oba pliki leżą u świadka, poza katalogiem danych (bez niego obok bazy), i nie wchodzą do kopii zapasowych: starsza kopia nie może cofnąć późniejszego alarmu ani
+// przywrócić zamkniętego. Czas przechowywania i usuwanie są takie same
 // jak w bazie. Konto usunięte znika z obu.
 //
 // Niepewność. Serwer może zginąć w chwili, gdy nie przyjmował zapisów żaden plik. Potem nikt już nie wie, co i komu przepadło. Dlatego działający serwer co pięć
@@ -15,9 +16,12 @@
 import {DatabaseSync} from 'node:sqlite'
 import {closeSync,existsSync,fsyncSync,openSync,readSync,renameSync,rmSync,writeSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
+import {join} from 'node:path'
+import {WAGA} from './czeslaw/straz.mjs'
 const DOBA=86400000,MIEJSC=128,ROZMIAR=512,PUSTE=Buffer.alloc(ROZMIAR,32)
 export const TETNO=5000,PRZERWA=12000,ROZMOWA=2*3600000,CZEKANIE=120
-export const plikiOchrony=plik=>{const p=String(plik).replace(/\.sqlite$/,'');return {baza:p+'-ochrona.sqlite',slad:p+'-ochrona.slad'}}
+// gdzie: {katalog,id} świadka poza katalogiem danych (swiadek.mjs). Bez niego pliki leżą obok bazy.
+export const plikiOchrony=(plik,gdzie=null)=>{const p=gdzie?join(gdzie.katalog,gdzie.id):String(plik).replace(/\.sqlite$/,'');return {baza:p+'-ochrona.sqlite',slad:p+'-ochrona.slad'}}
 const TABELE=`CREATE TABLE IF NOT EXISTS ochrona(konto TEXT NOT NULL,rodzaj TEXT NOT NULL,od INTEGER NOT NULL,PRIMARY KEY(konto,rodzaj)) STRICT;
   CREATE TABLE IF NOT EXISTS zamkniecia(konto TEXT PRIMARY KEY,kiedy INTEGER NOT NULL) STRICT;
   CREATE TABLE IF NOT EXISTS rozmowy(konto TEXT PRIMARY KEY,kiedy INTEGER NOT NULL) STRICT;
@@ -63,8 +67,34 @@ function slad(plik){
   }
 }
 
-export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO}={}){
-  const {baza,slad:plikSladu}=plikiOchrony(plik),trzeci=slad(plikSladu),id=randomBytes(8).toString('hex')
+// Zapas leżał obok bazy, a teraz ma leżeć u świadka: alarmy i zamknięcia przechodzą, a plik obok znika. Niepewność przechodzi tylko wtedy, gdy świadek
+// dopiero zaczyna. Świadek, który był przez cały czas, sam wie, co się działo.
+function przeniesDoSwiadka(plik,gdzie){
+  const obok=plikiOchrony(plik),tam=plikiOchrony(plik,gdzie)
+  if(!existsSync(obok.baza))return
+  if(!existsSync(tam.baza)){
+    const db=new DatabaseSync(obok.baza)
+    try{db.prepare('VACUUM INTO ?').run(tam.baza)}finally{db.close()}
+  }else{
+    const db=new DatabaseSync(tam.baza,{timeout:5000})
+    try{
+      db.prepare('ATTACH ? AS o').run(obok.baza)
+      if(db.prepare("SELECT 1 FROM o.sqlite_master WHERE name='zamkniecia'").get())db.exec(`BEGIN IMMEDIATE;
+        INSERT INTO main.ochrona SELECT konto,rodzaj,od FROM o.ochrona x WHERE od>coalesce((SELECT kiedy FROM main.zamkniecia WHERE konto=x.konto),-1) ON CONFLICT(konto,rodzaj) DO UPDATE SET od=max(od,excluded.od);
+        INSERT INTO main.zamkniecia SELECT konto,kiedy FROM o.zamkniecia WHERE true ON CONFLICT(konto) DO UPDATE SET kiedy=max(kiedy,excluded.kiedy);COMMIT`)
+    }finally{db.close()}
+  }
+  const stary=slad(obok.slad),w=existsSync(obok.slad)?stary.wczytaj():{wpisy:[]}
+  stary.zamknij()
+  const nowy=slad(tam.slad)
+  try{if(!w||!w.wpisy.every(([k,m])=>nowy.dopisz(k,m)))return}finally{nowy.zamknij()}
+  rmSync(obok.baza,{force:true})
+  rmSync(obok.slad,{force:true})
+}
+
+export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null}={}){
+  if(gdzie)try{przeniesDoSwiadka(plik,gdzie)}catch{}
+  const {baza,slad:plikSladu}=plikiOchrony(plik,gdzie),trzeci=slad(plikSladu),id=randomBytes(8).toString('hex')
   let db=null,sql=null,proba=-Infinity,zamkniety=false
   const zamknijBaze=()=>{try{db?.close()}catch{};db=null;sql=null}
   function polacz(){
@@ -186,11 +216,33 @@ export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO}={}){
   })
 }
 // Usunięte konto znika także stąd. Działa na plikach, bo usuwanie obejmuje też odtworzoną bazę, na której nie stoi żaden serwer.
-export function usunZOchrony(plik,konto){
-  const {baza}=plikiOchrony(plik)
+export function usunZOchrony(plik,konto,gdzie=null){
+  if(gdzie&&!usunZOchrony(plik,konto))return false
+  const {baza}=plikiOchrony(plik,gdzie)
   if(!existsSync(baza))return true
-  const z=zapasOchrony(plik)
+  const z=zapasOchrony(plik,{gdzie})
   try{return z.wymaz(konto,{slad:false})}finally{z.zamknij()}
+}
+// Baza klubu wróciła z kopii, a świadek zna stan bieżący. Wpisujemy go do bazy: starsze wydanie, które za chwilę może na niej stanąć, świadka nie zna i bez tego
+// podałoby plan osobie z trwającym alarmem.
+export function ochronaDoBazy(plik,gdzie){
+  const {baza}=plikiOchrony(plik,gdzie)
+  if(!existsSync(baza)||!existsSync(plik))return 0
+  const db=new DatabaseSync(plik,{timeout:5000})
+  try{
+    const jest=(gdzie,t)=>!!db.prepare('SELECT 1 FROM '+gdzie+".sqlite_master WHERE type='table' AND name=?").get(t)
+    db.prepare('ATTACH ? AS o').run(baza)
+    if(!jest('o','ochrona')||!jest('main','czeslaw_alarmy')||!jest('main','czeslaw_ostroznosc'))return 0
+    db.exec(`BEGIN IMMEDIATE;
+      DELETE FROM czeslaw_alarmy WHERE od<=(SELECT kiedy FROM o.zamkniecia z WHERE z.konto=czeslaw_alarmy.konto) AND NOT EXISTS(SELECT 1 FROM o.ochrona x WHERE x.konto=czeslaw_alarmy.konto AND x.rodzaj=czeslaw_alarmy.rodzaj);
+      INSERT INTO czeslaw_alarmy SELECT konto,rodzaj,od FROM o.ochrona WHERE true ON CONFLICT(konto,rodzaj) DO UPDATE SET od=max(od,excluded.od);
+      DELETE FROM czeslaw_ostroznosc`)
+    // Skrót czyta wydanie 1.4.4: jedna, najcięższa sprawa osoby.
+    const w=db.prepare('INSERT INTO czeslaw_ostroznosc VALUES(?,?,?,?) ON CONFLICT(konto) DO UPDATE SET poziom=excluded.poziom,waga=excluded.waga,od=excluded.od'),l=db.prepare('SELECT konto,rodzaj,od FROM czeslaw_alarmy').all().filter(x=>WAGA.includes(x.rodzaj)).sort((a,b)=>WAGA.indexOf(a.rodzaj)-WAGA.indexOf(b.rodzaj))
+    for(const x of l)w.run(x.konto,x.rodzaj,WAGA.indexOf(x.rodzaj),x.od)
+    db.exec('COMMIT')
+    return l.length
+  }catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}finally{db.close()}
 }
 // Baza wróciła z kopii. Późniejszych alarmów w niej nie ma, więc każda osoba potwierdza raz, że nic się nie działo. Ochrona z poprzednich baz, gdy jeszcze są,
 // przechodzi w całości i wtedy nie ma o co pytać.

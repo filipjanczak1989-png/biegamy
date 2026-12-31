@@ -7,7 +7,7 @@ import {glowa,obejmuje} from './usuniecia.mjs'
 // słowo stanu. Szczegóły są dostępne wyłącznie na tym komputerze i nigdy nie zawierają danych osób.
 const H=3600000
 export const NIEZNANE='mapa danych nie zna: '
-export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,mapa=()=>[],bledy=null,zegarek=null,lustro=null,rejestr=null,zdjecia=()=>null,progi={}}){
+export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,mapa=()=>[],bledy=null,zegarek=null,lustro=null,rejestr=null,swiadek=()=>false,zdjecia=()=>null,progi={}}){
   const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,odwolania:5,swiadek:H/2,lustro:26*H,bledy:20,...progi}
   const petla=monitorEventLoopDelay({resolution:20})
   petla.enable()
@@ -28,6 +28,7 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
       return k.nieoczyszczone?'kopie czekają na usunięcie danych: '+k.nieoczyszczone:null
     })
     pytaj('usunięcia',()=>{s.zalegleUsuniecia=zalegle();return s.zalegleUsuniecia?'niedokończone usunięcia kont: '+s.zalegleUsuniecia:null})
+    pytaj('świadek decyzji',()=>swiadek()?'ostatnie decyzje o zgodach nie są jeszcze zapisane poza bazami':null)
     pytaj('klucze',()=>{
       const k=klucze()
       s.klucze={kluczy:k.kluczy,udane:k.udane}
