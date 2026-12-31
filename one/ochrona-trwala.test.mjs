@@ -215,3 +215,15 @@ test('eksport: alarm zgłoszony przy zajętej bazie zatrzymuje wysyłkę na zega
   await tura();await tura()
   assert.equal(wyslane(),1,'po restarcie nic nowego')
 })
+
+test('jednego z dwóch miejsc nie da się odczytać: brak odczytu nie jest dowodem, że wszystko w porządku',t=>{
+  const db=new DatabaseSync(':memory:');t.after(()=>db.close())
+  let czytelny=true
+  const zapas={pozostawione:[],czytaj:()=>czytelny?{otwarte:new Map(),kiedy:-1}:null,zapisz:()=>czytelny,odloz:()=>true,odebrano:()=>true,niepewny:()=>null,rozmawia(){},przerwa:()=>null},s=straz({db,zapas})
+  t.after(()=>s.zamknij())
+  assert.equal(s.stan('ania'),null)
+  czytelny=false
+  assert.deepEqual([s.stan('ania').poziom,s.stan('ania').tryb],['nieznany','blokada'])
+  s.zapisz('ania','112')
+  assert.equal(s.stan('ania').poziom,'112','znany alarm jest ważniejszy niż nieznany stan')
+})

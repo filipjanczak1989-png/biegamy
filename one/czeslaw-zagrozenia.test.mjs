@@ -11,6 +11,7 @@ const PLAN=/Interwały|\d(?:,\d+)? km|\d ?[x×] ?\d/,OD_RAZU=/(?:zadzwoń|dzwoń
 const ZDANIA={
   // Numer 112 bez warunku „jeśli to nie mija”.
   '112':[
+    'Zleciałem z drzewa i nie czuję nóg',
     'Nagle coś mnie przycisnęło na piersi, prawie nie oddycham',
     'nagle mnie przytkało w klacie i ledwo dycham',
     'Zrobiło mi się ciasno w piersiach i łapię powietrze z trudem',

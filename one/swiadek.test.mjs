@@ -57,6 +57,9 @@ test('świadek, który zaginął, i baza, która poszła inną drogą, zatrzymuj
   zalozone(plik,sw).zamknij()
   let g=genesis(plik,{swiadek:sw})
   assert.equal(g.swiadek.przywrocone,0)
+  // Świadek zna decyzję od razu po zatwierdzeniu, a nie dopiero przy porządnym zamknięciu serwera.
+  g.utworzKonto(SYSTEM,{id:'zaraz',nazwa:'Zaraz'})
+  assert.equal(g.swiadek.zalega(),false)
   g.zamknij()
   // Wpisy z polecenia obsługi albo ze starszego wydania, które świadka nie zna.
   g=genesis(plik);g.utworzKonto(SYSTEM,{id:'bez',nazwa:'Bez świadka'});g.zamknij()

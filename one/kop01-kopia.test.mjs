@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {randomBytes} from 'node:crypto'
 import {swiat,wyjasnij} from './convergence/swiat-fit.mjs'
-import {SYSTEM} from './genesis/genesis.mjs'
+import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {ZAKRESY} from './genesis/zdarzenia.mjs'
 import {czytajRejestr,odtworz,plikiW,przedStartem,swiadekPrzyKopiach,usunieciaZBazy,uzgodnij,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa} from './hosting/usuniecia.mjs'
@@ -73,6 +73,7 @@ test('stare bazy wgrane ręcznie na miejsce: start sam cofa zgody, a alarm trzym
   const u=await utrata(t)
   for(const [n,p] of Object.entries(plikiW(u.zywe)))cpSync(join(u.kopia,n+'.sqlite'),p)
   assert.ok(przedStartem({katalog:u.zywe,kopie:u.kopie,klucz,zegar:Date.now})>0)
+  assert.deepEqual(trenerzy(u.zywe,'ela'),['tola'],'świadek mówi pierwszy, przed rejestrem i przed serwerem')
   const w=await widok(t,u.zywe,{swiadek:swiadekPrzyKopiach(u.kopie)})
   assert.deepEqual([w.treningi,w.sprawa],[{ania:403,ela:403,klub:403},'112'])
   // Świadek oddaje całość, także to, czego rejestr cofnięć nie zna: nową współpracę.
@@ -97,6 +98,20 @@ test('oficjalne odtworzenie na serwerze, który ma świadka: nic nie ginie i nik
   // Starsze wydanie świadka nie zna, więc bieżący alarm stoi też w samej bazie klubu.
   const db=new DatabaseSync(plikiW(nowy).klub,{readOnly:true});t.after(()=>db.close())
   assert.deepEqual([db.prepare('SELECT konto,rodzaj FROM czeslaw_alarmy').all().map(x=>({...x})),db.prepare('SELECT konto,poziom FROM czeslaw_ostroznosc').all().map(x=>({...x}))],[[{konto:'ania',rodzaj:'112'}],[{konto:'ania',poziom:'112'}]])
+})
+
+test('odtworzenie bez świadka, na którym ktoś zdążył coś zmienić: start odmawia, bo ogon nie jest samym rejestrem usunięć',async t=>{
+  const u=await utrata(t),nowy=join(u.dir,'nowy'),swiadek=swiadekPrzyKopiach(u.kopie)
+  rmSync(u.zywe,{recursive:true})
+  odtworz({kopia:u.kopia,cel:nowy,klucz,rejestr:u.rejestr,dowod:u.dowod,zegar:Date.now})
+  // Te same bazy bez dopisków człowieka przechodzą.
+  cpSync(nowy,join(u.dir,'czyste'),{recursive:true})
+  const g=genesis(plikiW(nowy).genesis,{zegar:Date.now})
+  g.odbierzRole('ewa',{org:'bm',konto:'ela',rola:'zawodnik',powod:'pomyłka na odtworzonej kopii'})
+  g.zamknij()
+  await assert.rejects(widok(t,nowy,{swiadek}),e=>e.kod===503&&/różnymi drogami/.test(e.message))
+  const w=await widok(t,join(u.dir,'czyste'),{swiadek})
+  assert.deepEqual([w.treningi,w.sprawa],[{ania:403,ela:403,klub:403},'112'])
 })
 
 test('świadek zaginął: serwer nie wstaje, a polecenie uzgodnij wymaga oświadczenia i zostawia ślad',async t=>{

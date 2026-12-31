@@ -190,7 +190,13 @@ export function klub(plik=':memory:',{zegarek=null,biegZTelefonu=null,dopuszczon
     let straznik=null
     // Obok bazy leży drugi egzemplarz jej stanu (zapas-ochrony.mjs): przeżywa zajętą bazę i powrót starszej kopii.
     zapas=plik===':memory:'||plik===''?null:zapasOchrony(plik,{gdzie:swiadek})
-    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,poBlokadzie:konto=>{for(const f of poBlokadzie)try{f(konto)}catch{}}})
+    // Zegarek zapisuje sobie wstrzymanie w tej samej bazie. Gdy jest zajęta, człowiek nie może na to czekać: przed każdą wysyłką stan i tak jest sprawdzany.
+    const bezCzekania=fn=>{
+      const czekanie=Object.values(db.prepare('PRAGMA busy_timeout').get())[0]
+      db.exec('PRAGMA busy_timeout=150')
+      try{fn()}catch{}finally{db.exec('PRAGMA busy_timeout='+czekanie)}
+    }
+    const poBlokadzie=[],czuwanie=()=>straznik??=strazZdrowia({db,zapas,poBlokadzie:konto=>{for(const f of poBlokadzie)bezCzekania(()=>f(konto))}})
     const bylyAlarmy=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE name='czeslaw_alarmy'").get()
     const treningWstrzymany=konto=>(straznik!==null||bylyAlarmy()||zapas?.wie(konto))&&czuwanie().stan(konto)?.tryb==='blokada'
     const planOsoby=planZawodnika(db,{wstrzymany:treningWstrzymany,bol:(...a)=>bole.trwajace(...a),terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
