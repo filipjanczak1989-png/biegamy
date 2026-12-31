@@ -25,6 +25,7 @@ const lista=[
   ["hosting/kopie.mjs","    odSwiadka(plikiW(obok),swiadek,zegar)\n","",KP],
   ["hosting/kopie.mjs","  if(konta)odSwiadka(pliki,swiadek,zegar)\n","",KP],
   ["hosting/kopie.mjs",".baza))ochronaDoBazy(",".baza))void(",KP],
+  ["zapas-ochrony.mjs","  if(!gosc&&polacz()){","  if(polacz()){",'ochrona-trwala.test.mjs'],
   ["sprzet.mjs","&&naMiejscu(x,szczegoly?.teren)","",'sprzet.test.mjs'],
   // Zasady pomiaru (Dyrektor, 31.12.2026).
   ["bramka-fit.mjs","{co:n===b?'nowy':'duplikat'","{co:'duplikat'",ZP],
@@ -45,7 +46,7 @@ const lista=[
   ["swiadek-planow.mjs","if((ostatniBol(konto)??-1)<kiedy)poBolu(konto)","{}",SP],
   ["swiadek-planow.mjs","      for(const t of ['plany','niepotwierdzone','okresy_planu'])w.prepare('DELETE FROM '+t+' WHERE konto=?').run(konto)\n","",SP],
   ["terminy.mjs","dopisz={run(...w){zapisano(w.slice(0,3));return nowaWersja.run(...w)}}","dopisz=nowaWersja",SP],
-  ["klub.mjs","||planNiepewny(konto))&&czuwanie()",")&&czuwanie()",SP],
+  // „||planNiepewny(konto)” w treningWstrzymany (klub.mjs) działa tylko w klubie bez Wiesława. Serwer zakłada straż od razu, więc żadna próba serwera nie odróżni jej braku.
   ["czeslaw/straz.mjs","planNiepewny(osoba))return","false)return",SP],
   // Czego dziennik nie może znać.
   ["diagnostyka.mjs","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??INNY","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??tresc",D],

@@ -92,7 +92,7 @@ function przeniesDoSwiadka(plik,gdzie){
   rmSync(obok.slad,{force:true})
 }
 
-export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null}={}){
+export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null,gosc=false}={}){
   if(gdzie)try{przeniesDoSwiadka(plik,gdzie)}catch{}
   const {baza,slad:plikSladu}=plikiOchrony(plik,gdzie),trzeci=slad(plikSladu),id=randomBytes(8).toString('hex')
   let db=null,sql=null,proba=-Infinity,zamkniety=false
@@ -136,7 +136,8 @@ export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null}={}){
   }
   const zyje=()=>{if(!zamkniety)razem(()=>sql.zyje.run(id,zegar()))}
   // Otwarcie: czy poprzednie uruchomienie skończyło się samo, czy ktoś je zatrzymał. Drugi działający proces ma świeże tętno i niczego nie psuje.
-  if(polacz()){
+  // gosc: ktoś tylko sprząta po usuniętym koncie, często obok pracującego serwera. Nie ocenia, czy była przerwa, i nie zostawia tętna.
+  if(!gosc&&polacz()){
     try{
       const nagle=db.prepare('SELECT id,tetno FROM biegi WHERE tetno<?').all(zegar()-PRZERWA)
       if(nagle.length&&przerwa(Math.min(...nagle.map(b=>b.tetno)),zegar()))razem(()=>{for(const b of nagle)db.prepare('DELETE FROM biegi WHERE id=?').run(b.id)})
@@ -144,10 +145,10 @@ export function zapasOchrony(plik,{zegar=Date.now,tetno=TETNO,gdzie=null}={}){
     zyje()
   }
   trzeci.przygotuj()
-  const pozostawione=trzeci.wczytaj()
+  const pozostawione=gosc?null:trzeci.wczytaj()
   if(pozostawione?.uszkodzone)przerwa(zegar()-ROZMOWA,zegar())
-  const puls=setInterval(zyje,tetno)
-  puls.unref?.()
+  const puls=gosc?null:setInterval(zyje,tetno)
+  puls?.unref?.()
   const rozmawiali=new Map(),trwajace=()=>sql.przerwy.all().filter(p=>p.do>zegar()-(p.wszyscy?30*DOBA:DOBA))
   return Object.freeze({
     pozostawione:pozostawione?.wpisy??[],
@@ -222,7 +223,7 @@ export function usunZOchrony(plik,konto,gdzie=null){
   if(gdzie&&!usunZOchrony(plik,konto))return false
   const {baza}=plikiOchrony(plik,gdzie)
   if(!existsSync(baza))return true
-  const z=zapasOchrony(plik,{gdzie})
+  const z=zapasOchrony(plik,{gdzie,gosc:true})
   try{return z.wymaz(konto,{slad:false})}finally{z.zamknij()}
 }
 // Baza klubu wróciła z kopii, a świadek zna stan bieżący. Wpisujemy go do bazy: starsze wydanie, które za chwilę może na niej stanąć, świadka nie zna i bez tego

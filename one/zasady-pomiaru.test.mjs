@@ -1,15 +1,18 @@
 // Cztery zasady pomiaru (Dyrektor, 31.12.2026; ZASADY-POMIARU.md, Cloud II) w prawdziwych ścieżkach One. BEFORE 1.4.6: zostawał pierwszy zapis, a akcja liczyła oba.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {swiat} from './convergence/swiat-fit.mjs'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {klub} from './klub.mjs'
 import {odpowiedzi} from './wybor-pomiaru.mjs'
 import {skrot} from './rekordy.mjs'
 
 const T=Date.UTC(2026,5,7,6),ORG='bm'
 async function osoba(t){
-  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}})
-  const db=klub(x.s.katalog+'/klub.sqlite');t.after(()=>db.zamknij())
+  const dir=mkdtempSync(join(tmpdir(),'pomiar-')),db=klub(join(dir,'klub.sqlite'))
+  // Najpierw baza, potem katalog: Windows nie usunie otwartego pliku.
+  t.after(()=>{db.zamknij();rmSync(dir,{recursive:true,force:true})})
   const p={kontekst:()=>({org:ORG,konto:'ania',rola:'zawodnik',rewizja:1}),odbiorcaOceny:()=>JSON.stringify(['piotr',0]),wykonaj(){
     const w=db.importy.odczyt(ORG,'ania'),h=new Map()
     for(const z of w){const k=z.dostawca+'/'+z.id;if(!h.has(k))h.set(k,{id:z.id,dostawca:z.dostawca,wersje:[]});h.get(k).wersje.push(z)}
