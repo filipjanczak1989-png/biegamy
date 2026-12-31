@@ -123,6 +123,8 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         const c=polecenie(text)
         if(!c||held&&!['zapomnij','zapomnij-wszystko'].includes(c.co)&&!(c.co==='zgoda'&&c.tresc===false))return null
         const ekran=' Pełna lista jest na ekranie „Co Wiesław o mnie pamięta”.'
+        // Rekord i wynik sportowy z liczbą nie są wspomnieniem: źródłem jest dziennik One. Pamięć ich nie przyjmuje ani na „zapamiętaj”, ani na „popraw”.
+        if(['zapamietaj','popraw'].includes(c.co)&&/\b(rekord\w*|zyciow\w*)\b/.test(kk)&&/\d/.test(text))return lokalna('Rekordów z rozmowy nie zapisuję ani nie zmieniam: biorę je z zapisów biegów w One. Jeśli któryś zapis jest błędny, popraw ten bieg w dzienniku One, a rekord przeliczy się sam.','pamiec',{memory:true})
         if(c.co==='zgoda')return c.tresc?lokalna('Pamięć trwałą włącza się jednym przełącznikiem na ekranie pamięci. Tam też widać wszystko, co pamiętam.','pamiec',{memory:true})
           :(p.ustawZgode('trwala',false),lokalna('Wyłączyłem pamięć trwałą. To, co pamiętałem, jest w koszu i zniknie za dziesięć minut.','pamiec',{memory:true}))
         if(c.co==='zapomnij-wszystko'){const n=p.wszystkoDoKosza();return lokalna(n?'Wszystko, co pamiętałem, jest w koszu: '+n+'. Przez dziesięć minut da się to cofnąć na ekranie pamięci, potem znika.':'Nie mam nic zapisanego.','pamiec',{memory:true})}

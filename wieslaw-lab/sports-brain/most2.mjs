@@ -22,6 +22,25 @@ function zdanieStanu(s){
   cz.push('Czego nie ma w zapisach, tego nie dopowiadam.')
   return cz.join(' ')
 }
+// Okresy, których port rozmowy Cloud II jeszcze nie nazywa: rok kalendarzowy, ostatnie 365 dni i sezon. To tylko granice dat; liczy Cloud II (statystyki).
+// Sezon zaczyna się 1 listopada (definicja z RC XXVI); odpowiedź zawsze mówi, jaki okres policzono.
+const MIES=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia']
+const dataSlowem=d=>+d.slice(8)+' '+MIES[+d.slice(5,7)-1]+' '+d.slice(0,4)
+const O_ILOSC=/\b(ile|jak\w*)\b.*\b(przebieg\w*|biega\w*|kilometr\w*|km|wybiega\w*|nabiega\w*)\b/i
+export function okresRoczny(tekst,dzis){
+  const t=String(tekst).toLowerCase(),rok=+dzis.slice(0,4),przed=n=>new Date(Date.parse(dzis+'T12:00:00Z')-n*864e5).toISOString().slice(0,10)
+  const sezonOd=dzis.slice(5)>='11-01'?rok:rok-1
+  let m
+  if(/\bw (zeszłym|ubiegłym|poprzednim|minionym) roku\b/.test(t))return {od:(rok-1)+'-01-01',do:(rok-1)+'-12-31',nazwa:'rok '+(rok-1)}
+  if(/\bw tym roku\b|\bod początku roku\b|\bod nowego roku\b/.test(t))return {od:rok+'-01-01',do:dzis,nazwa:'rok '+rok+' do dziś'}
+  if((m=/\bw (20\d\d)\b/.exec(t))&&+m[1]<=rok)return {od:m[1]+'-01-01',do:+m[1]===rok?dzis:m[1]+'-12-31',nazwa:'rok '+m[1]+(+m[1]===rok?' do dziś':'')}
+  if(/\b(ostatni\w* (365 dni|12 miesi\w+|rok\w*)|przez (ostatni )?rok)\b/.test(t))return {od:przed(364),do:dzis,nazwa:'ostatnie 365 dni'}
+  if(/\bw (zeszłym|ubiegłym|poprzednim|minionym) sezonie\b/.test(t))return {od:(sezonOd-1)+'-11-01',do:sezonOd+'-10-31',nazwa:'poprzedni sezon (liczony od 1 listopada)'}
+  if(/\bw tym sezonie\b|\bod początku sezonu\b/.test(t))return {od:sezonOd+'-11-01',do:dzis,nazwa:'ten sezon (liczony od 1 listopada) do dziś'}
+  return null
+}
+// Poprawka rekordu w rozmowie. Rekordy wynikają z zapisów biegów w One; rozmowa ich nie zmienia i Wiesław nie przyjmuje nowej liczby na słowo.
+const KOREKTA_REKORDU=/rekord|życiów/i,KOREKTA_SLOWA=/^\s*(nie[, ]|pomyłka|poprawka|popraw|źle|błąd|to nie tak)|tak naprawdę|powinno być|ma być|miało być|jest błędn|jest zł|nie zgadza się|popraw|pomyli/i
 // ports(konto) dla lab(): calc, why i check jak w moście 1.4.6, a do tego rejestr obliczeń, stan wiedzy i kontrola wysyłki.
 export function portySportsBrain2(source){
   const ports=konto=>{
@@ -42,6 +61,19 @@ export function portySportsBrain2(source){
           if(s)return {tresc:zdanieStanu(s),zrodlo:ZRODLO+' • stan wiedzy',stan:'policzone',zakres:'sport'}
         }
         let d;try{d=dane()}catch{d=null}
+        if(KOREKTA_REKORDU.test(tekst)&&KOREKTA_SLOWA.test(tekst)&&/\d/.test(tekst))
+          return {tresc:'Rekordów z rozmowy nie zmieniam: biorę je z zapisów biegów w One. Jeśli któryś zapis jest błędny, popraw ten bieg w dzienniku One, a rekord przeliczy się sam. Zapytaj potem o rekord, to powiem, co stoi w One.',zrodlo:ZRODLO+' • granica',stan:'odmowa',zakres:'pytanie'}
+        const okres=d&&O_ILOSC.test(tekst)?okresRoczny(tekst,d.dzis):null
+        if(okres){
+          let o;try{o=krok(rejestr,'statystyki',{od:okres.od,do:okres.do},{dane:d})}catch{o=null}
+          const tresc=o?wynikowa({wynik:o.wynik},glos?'krotka':'normalna'):null
+          if(tresc){
+            rejestr=o.rejestr
+            const pierwszy=d.zapisy.reduce((a,z)=>z.dzien<a?z.dzien:a,'9999-12-31')
+            return {tresc:'Okres: '+okres.nazwa+', od '+dataSlowem(okres.od)+' do '+dataSlowem(okres.do)+'. '+tresc+(pierwszy>okres.od&&pierwszy<='9999'?' Dziennik w One zaczyna się '+dataSlowem(pierwszy)+'; wcześniejszych biegów nie widzę.':''),
+              zrodlo:ZRODLO+' • statystyki',stan:o.wynik.stan,obliczenie:o.id,zakres:'sport'}
+          }
+        }
         // „Dlaczego akurat to?” zostaje przy dotychczasowej drodze (why), która pilnuje zgód i granicy wiedzy.
         if(rozpoznaj(tekst,{rejestr,dane:d})?.nazwa==='dlaczego')return null
         let o

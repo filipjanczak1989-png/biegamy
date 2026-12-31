@@ -205,8 +205,12 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       const kandydaci=tylkoWartosc?[]:znajdz(t,{rodzaje:['fakt','zainteresowanie','preferencja','watek','zart']}).filter(x=>x.trafione.length>=1)
       // „nie do Lizbony”, „a nie w Gdyni”, „nieaktualne z tym espresso”: wartość wprost odwołana. To najmocniejsza wskazówka, którego wpisu dotyczy poprawka.
       const odwolane=[...plask(t).matchAll(/(?:\b(?:a |ale |i |juz )?nie (?:do |w |we |na |z |ze |o |od )?|\bzamiast |\bnieaktualne z (?:tym |ta |tymi |tej )?)([a-z0-9 ]{3,40})/g)].flatMap(x=>slowa(x[1]).slice(0,2)).filter(x=>wpisy.some(w=>w.stan!=='kosz'&&w.rodzaj!=='epizod'&&maSlowo(w.s,x)))
+      // Przy równym wyniku wygrywa wpis, który zaczyna się tym samym słowem co poprawka („Pracuję teraz w…” poprawia „Pracuję w…”, a nie „Biegam po pracy”).
+      // Dotyczy tylko słów niosących treść (sześć liter i więcej: „pracuję”, „mieszkam”, „zbieram”); „mam”, „mój”, „lubię” niczego nie wskazują.
+      const pierwsze=slowa(t)[0],odTegoSamego=x=>pierwsze&&pierwsze.length>=6&&slowa(x.wpis.tresc)[0]?.slice(0,5)===pierwsze.slice(0,5)?1:0
+      kandydaci.sort((a,b)=>b.wynik-a.wynik||odTegoSamego(b)-odTegoSamego(a)||b.wpis.zmiana-a.wpis.zmiana)
       const cel=odwolane.length?kandydaci.find(x=>odwolane.some(o=>maSlowo(x.wpis.s,o)))??kandydaci[0]:kandydaci[0]
-      if(!cel||cel.pokrycie<.2&&cel.trafione.length<2&&!odwolane.some(o=>maSlowo(cel.wpis.s,o))){
+      if(!cel||cel.pokrycie<.2&&cel.trafione.length<2&&!odTegoSamego(cel)&&!odwolane.some(o=>maSlowo(cel.wpis.s,o))){
         // Poprawka, która podaje tylko nową wartość („chodziło mi o Poznań”). Jeśli w tej rozmowie padła jedna rzecz z nazwą własną, podmieniam w niej nazwę.
         // Jeśli kilka, nie zgaduję: zwracam kandydatów i umysł dopytuje (RC XXII: korekta jednego faktu nie rusza pozostałych).
         const wartosc=samaNazwa?[reszta]:nazwy(tylkoWartosc?'x '+reszta:t)
