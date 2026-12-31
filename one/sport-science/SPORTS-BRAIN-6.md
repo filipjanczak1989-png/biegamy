@@ -1,6 +1,6 @@
 # Sports Brain VI: zdobyte zostaje zdobyte
 
-Dostawa dla 1.4.7, sprawdzona na kopii gałęzi Klaudiusza I (`b51dba66`). Wspólny produkt nie został zmieniony. Wszystkie dane są zmyślone. Bez modelu językowego.
+Dostawa dla 1.4.7, sprawdzona na kopii gałęzi Klaudiusza I (`62696d5b`). Wspólny produkt nie został zmieniony. Wszystkie dane są zmyślone. Bez modelu językowego.
 
 ## Decyzja Dyrektora z 31.12.2026
 
@@ -8,7 +8,7 @@ Dostawa dla 1.4.7, sprawdzona na kopii gałęzi Klaudiusza I (`b51dba66`). Wspó
 
 ## Wynik
 
-1. **Trzy łatki są gotowe** na aktualnym stanie gałęzi Klaudiusza I (`b51dba66`).
+1. **Łatki 01 i 02 Klaudiusz I już przyjął** na swojej gałęzi (`8a223bf7`). Łatka 03 jest gotowa na `62696d5b`.
 2. **Z dziewięciu odznak działa pięć, a cztery są wstrzymane** do odbioru prywatności. Czwarta to „Pierwszy komentarz”, bo w One komentarz jest częścią oceny treningu.
 3. **Samo wgranie nic nie przelicza.** Włącza to osobne polecenie, po próbie na kopii.
 4. **Cztery propozycje z biegów** nadal są wyłączone.
@@ -112,11 +112,12 @@ Liczby pokazują tylko, że liczenie działa. Godziny i dystanse w symulacji są
 |---|---|
 | Moduł sportowy | 203 z 203 |
 | Celowe usterki reguły zegara | 9 z 9 wykrytych |
-| Cały One z trzema łatkami, porównany z One bez łatek | żadnego nowego błędu po poprawkach |
+| Cały One po przyjęciu 01 i 02, z łatką 03 i bez niej | żadnego nowego błędu |
 
 - Przebieg z łatką 01 i 02 znalazł jedną lukę: strażnik usuwania konta nie miał próbnych danych dla nowej tabeli. Dodałem je.
 - Przebieg z łatką 03 pokazał cztery różnice. Jedna była błędem mojej reguły: pytała o dwa biegi z tego samego telefonu. Poprawiłem regułę, a nie test.
 - Trzy pozostałe to jedno nowe pytanie w próbie przejścia ze starej aplikacji: dwa zapisy z zegarka po 5 km w 25 minut, dokładnie godzina po godzinie. Zmieniłem tam oczekiwaną liczbę pytań. Te trzy pliki przechodzą w całości.
+- Klaudiusz I dodał w międzyczasie poprawianie godziny startu z zegarka. Moja reguła blokowałaby tam zwykłą poprawkę, więc dostała wyjątek i test.
 - W tym kontenerze One ma 33 błędy także bez łatek. Z łatkami są te same.
 - Dwa pliki nie kończą się tu wcale, z łatkami i bez: `convergence-beta23` i `hosting-diagnostyka`. **Trzeba je puścić u Klaudiusza I.**
 

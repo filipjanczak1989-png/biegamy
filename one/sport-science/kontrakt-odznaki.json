@@ -1,7 +1,7 @@
 {
  "kontrakt": "biegamy-odznaki-okresowe-v1",
  "stan": "zatwierdzone przez Dyrektora 31.12.2026, do odbioru Klaudiusza I; nic nie jest włączone w produkcie",
- "podstawa": "codex/claudius-stabilizacja-133 @ b51dba66",
+ "podstawa": "codex/claudius-stabilizacja-133 @ 62696d5b",
  "zasady": [
   "O osiągnięciu decyduje data wykonania treningu.",
   "Data importu i otwarcia aplikacji nie ma znaczenia.",

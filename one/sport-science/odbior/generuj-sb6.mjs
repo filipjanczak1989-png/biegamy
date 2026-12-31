@@ -6,7 +6,7 @@ const P=p=>new URL(p,import.meta.url),J=p=>JSON.parse(readFileSync(P(p),'utf8'))
 const badanie=(({przypadki,...b})=>b)(J('../dostawa-odznaki/badanie-progu.json')),audyt=J('../audyt-odznak.json'),sym=J('../dostawa-odznaki/piec-lat.json'),a=new Map((Array.isArray(audyt)?audyt:audyt.odznaki??Object.values(audyt)[0]).map(x=>[x.id,x]))
 // Dlaczego odznaka znika, gdy nikt nie otworzy aplikacji w porę.
 const UWAGA={bez_skipa:'może przepaść nawet w tym samym tygodniu, gdy pojawi się dłuższa przerwa',rakieta:'zależy od średniego tempa tygodnia, więc może przepaść po następnym biegu'}
-export const kontrakt=()=>({kontrakt:KONTRAKT_OKRESOW,stan:'zatwierdzone przez Dyrektora 31.12.2026, do odbioru Klaudiusza I; nic nie jest włączone w produkcie',podstawa:'codex/claudius-stabilizacja-133 @ b51dba66',
+export const kontrakt=()=>({kontrakt:KONTRAKT_OKRESOW,stan:'zatwierdzone przez Dyrektora 31.12.2026, do odbioru Klaudiusza I; nic nie jest włączone w produkcie',podstawa:'codex/claudius-stabilizacja-133 @ 62696d5b',
   zasady:['O osiągnięciu decyduje data wykonania treningu.','Data importu i otwarcia aplikacji nie ma znaczenia.','Zdobyte odznaki zostają w gablocie.','Jeden wysiłek z kilku urządzeń liczy się raz.','Pierwsze przeliczenie z historii nie zasypuje powiadomieniami.','Zamiast tego jest jedno podsumowanie odzyskanych osiągnięć, z listą.','Odznaki z danych zdrowotnych są wstrzymane do odbioru prywatności.','Zamrożone wyniki historycznych akcji są nienaruszone.'],
   dostawa:[
     {latka:'01-dziewiec-odznak.patch',zakres:'fakty dla dziewięciu odznak, warunki bez zmian; pięć działa, cztery wstrzymane',decyzja:'zatwierdzona 31.12.2026',wstrzymane:['kiepski_dzien','7_usmiechow','wieczny_optymista','pierwszy_koment'],odznaki:{

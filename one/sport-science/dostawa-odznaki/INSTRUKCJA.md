@@ -1,6 +1,6 @@
 # Dostawa odznak dla Klaudiusza I
 
-Podstawa: `codex/claudius-stabilizacja-133`, commit `b51dba66`. Dyrektor zatwierdził wszystkie trzy łatki. We wspólnym produkcie nic jeszcze nie zmieniono. Ta wersja zastępuje pliki z commitu `dd212b6e`.
+**Łatki 01 i 02 są już przyjęte** przez Klaudiusza I (commit `8a223bf7`, z jego poprawkami). Zostaje **łatka 03**, przygotowana na `62696d5b`. Dyrektor zatwierdził wszystkie trzy. Pliki 01 i 02 są tu tylko dla porządku: nie nakładaj ich ponownie, a przeliczenie prowadź według `one/heritage/PRZELICZENIE-ODZNAK.md` na gałęzi Klaudiusza I.
 
 | Łatka | Co robi |
 |---|---|
@@ -10,9 +10,9 @@ Podstawa: `codex/claudius-stabilizacja-133`, commit `b51dba66`. Dyrektor zatwier
 
 ## Przyjęcie
 
-1. `git apply` trzech łatek po kolei.
-2. `TZ=Europe/Warsaw node --test one/odznaki-fakty.test.mjs one/odznaki-okresowe.test.mjs one/ten-sam-bieg.test.mjs one/rc3-dziennik.test.mjs`, potem zwykły zestaw testów. Bez `TZ=Europe/Warsaw` testy odznak padają.
-3. Łatki 01 i 02 wypuść razem. Po wgraniu samej 01 pięć nowych odznak przyszłoby zwykłymi powiadomieniami.
+1. `git apply` samej łatki 03.
+2. `TZ=Europe/Warsaw node --test one/odznaki-fakty.test.mjs one/odznaki-okresowe.test.mjs one/ten-sam-bieg.test.mjs one/rc3-dziennik.test.mjs one/zmiany-zrodla.test.mjs`, potem zwykły zestaw testów. Bez `TZ=Europe/Warsaw` testy odznak padają.
+3. Łatki 01 i 02 wypuść razem (są już razem na gałęzi). Po wgraniu samej 01 pięć nowych odznak przyszłoby zwykłymi powiadomieniami.
 4. Samo wgranie nie zmienia odznak okresowych. Przeliczenie włącza osobne polecenie: `PROCEDURA-PRZELICZENIA.md`.
 
 ## Co zmieniają łatki
@@ -42,6 +42,8 @@ One pyta, gdy zgadza się wszystko naraz:
 - nie są to dwa zapisy z aplikacji w telefonie: jeden telefon nie nagra tego samego biegu dwa razy.
 
 Reguła jest w `ten-sam-bieg.mjs`, więc działa dla zegarka, telefonu, plików i przejścia z BiegaMy.run. One niczego samo nie łączy. Do odpowiedzi drugi zapis nie wchodzi do dziennika, a po odpowiedzi „osobny trening” One nie pyta ponownie. Przy pytaniu widać, o ile godzin różni się start.
+
+Poprawka godziny startu z zegarka (`zmianaZrodla`) nie zatrzymuje się na podobnym biegu o równe godziny obok. Tam osoba już wybrała, a odmowa nie dawałaby jej odpowiedzi. Pilnuje tego nowy test.
 
 Reguła działa przy nowym imporcie i przy przejściu z BiegaMy.run. W przejściu oba biegi wchodzą do dziennika tak, jak były, a osoba dostaje pytanie. O pary, które już są w dzienniku One, nie zapyta. Dlatego w trzech testach przejścia oczekiwana liczba pytań rośnie o jedno. Kontrola w `migracja/rozliczenie.mjs` ma własny warunek podobieństwa i tych par nie sprawdza; nie zmieniałem jej. Do `migracja/mutacje-kilometrow.mjs` doszło dziewięć celowych usterek, a wzorce dwóch dawnych dostosowałem do nowej nazwy funkcji.
 

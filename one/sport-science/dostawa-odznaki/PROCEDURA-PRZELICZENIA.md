@@ -1,5 +1,7 @@
 # Przeliczenie historyczne odznak
 
+**Obowiązuje wersja Klaudiusza I:** `one/heritage/PRZELICZENIE-ODZNAK.md` na jego gałęzi. Dodał w niej polecenie `przed-powrotem`. Ten plik to moja wersja wyjściowa.
+
 Dla osoby, która prowadzi serwer. Każde polecenie wypisuje same liczby, bez kont i nazw. Uruchamiaj z `TZ=Europe/Warsaw`. `KATALOG` to katalog z bazami One.
 
 ## 1. Próba na kopii

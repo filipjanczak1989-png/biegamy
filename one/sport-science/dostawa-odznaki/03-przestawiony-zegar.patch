@@ -1,5 +1,5 @@
 diff --git a/one/bramka-fit.mjs b/one/bramka-fit.mjs
-index 43123579..cbc04fa6 100644
+index 39fa7770..2c3d313d 100644
 --- a/one/bramka-fit.mjs
 +++ b/one/bramka-fit.mjs
 @@ -6,7 +6,7 @@ import {kluczDnia} from '../supabase/functions/_shared/domknij-plan.mjs'
@@ -25,16 +25,27 @@ index 43123579..cbc04fa6 100644
    if(kolizje.length&&osobny!==true)throw Object.assign(Error('Masz już podobny trening. Czy to ten sam?'),{kod:409,kolizje})
    return kolizje.length?{decyzja:{wybor:'osobny',dziennik:m.wersja,kolizje:[...uznaneZaOsobne(w),...kolizje]}}:{}
  }
-@@ -140,7 +142,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
+@@ -158,7 +160,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
      return transakcja(p,s,(k,m)=>{
        const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
-       const znane=new Map(m.historia.filter(x=>x.dostawca===dostawca).map(x=>[x.id,x.wersje]))
+       const znane=wpisyZrodla(m,dostawca)
 -      const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisWpisu)
 +      const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisPodobnego(w))
        const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,prywatny=false,...pomiar})=>{
          const d=dziennik().otworz(k.org,k.konto)
          d.port(rodzaj,dostawca)(pomiar)
-@@ -416,7 +418,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
+@@ -221,8 +223,9 @@ export function bramka(db,terminy,{dopuszczona}={}){
+         if(w.czas!==z.czas||w.ruch!==z.ruch||(w.nazwa??'')!==(z.nazwa??''))rewizja('opis',undefined,{nazwa:w.nazwa??'',czas:w.czas,ruch:w.ruch})
+       }
+       z={...z,nazwa:z.nazwa??''}
++      // Podobny bieg o równe godziny obok nie zajmuje tej pory, więc nie zatrzymuje poprawki startu, którą osoba właśnie wybrała.
+       const wolne=w=>{
+-        const kolizje=m.wpisy.filter(x=>!tenSam(z,x)&&!osobne(z,x)&&!osobne(x,z)&&(co==='start'?pokrycie(w,x):start(x)!=='dzien'&&nakladanie(w,x))).map(opisWpisu)
++        const kolizje=m.wpisy.filter(x=>!tenSam(z,x)&&!osobne(z,x)&&!osobne(x,z)&&(co==='start'?pokrycie(w,x)&&(nakladanie(w,x)||!przestawionyZegar(w,x)):start(x)!=='dzien'&&nakladanie(w,x))).map(opisWpisu)
+         if(kolizje.length)throw Object.assign(Error('O tej porze jest już inny trening.'),{kod:409,kolizje})
+       }
+       if(co==='usun')rewizja('wycofaj')
+@@ -480,7 +483,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
      if(wynik)wymagaj(wynik.stan==='duplikat'?
        kolizje.some(x=>x.id===wynik.wpis&&x.dostawca===wynik.dostawca):wpis?.partia===w.partia,409)
      return {dziennik:m.wersja,stan:wynik?wynik.stan:wpis?'korekta':'nowy',
@@ -44,15 +55,15 @@ index 43123579..cbc04fa6 100644
    function port(p){
      return {kontekst:s=>p.kontekst(s),wykonaj:(...args)=>p.wykonaj(...args),
 diff --git a/one/convergence/centrum.mjs b/one/convergence/centrum.mjs
-index d245e6ad..f3012cf8 100644
+index 5742aa77..2ab63f07 100644
 --- a/one/convergence/centrum.mjs
 +++ b/one/convergence/centrum.mjs
 @@ -2,7 +2,7 @@
  // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
  // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
  import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
--import {pytanieOPomiar} from '/wybor-pomiaru.mjs'
-+import {pytanieOPomiar,roznicaZegara} from '/wybor-pomiaru.mjs'
+-import {pytanieOPomiar,roznicaZeZrodlem} from '/wybor-pomiaru.mjs'
++import {pytanieOPomiar,roznicaZegara,roznicaZeZrodlem} from '/wybor-pomiaru.mjs'
  const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
  const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
  let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
@@ -60,12 +71,12 @@ index d245e6ad..f3012cf8 100644
      if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
      for(const w of z.czekaja){
        const r=el(s,'div','','wiersz')
--      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
-+      el(r,'span',opis(w)+(w.kolizje.some(k=>k.zegar)?'. Masz już podobny wpis: ':'. O tej porze masz już wpis: ')+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)+roznicaZegara(k)).join(', ')+'.')
+-      el(r,'span',opis(w)+'. '+(w.znikla?'Tego treningu nie ma już w intervals.icu. ':'')+'O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
++      el(r,'span',opis(w)+'. '+(w.znikla?'Tego treningu nie ma już w intervals.icu. ':'')+(w.kolizje.some(k=>k.zegar)?'Masz już podobny wpis: ':'O tej porze masz już wpis: ')+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)+roznicaZegara(k)).join(', ')+'.')
        pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})})
      }
-     if(z.uwagi.length)el(s,'h3','Zmiany u źródła')
-@@ -966,7 +966,7 @@ const sekcje={
+     if(z.uwagi.length){
+@@ -964,7 +964,7 @@ const sekcje={
      if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
      for(const w of z.czekaja){
        const r=el(s,'div','','wiersz')
@@ -278,7 +289,7 @@ index 0afda14f..ccbf92ff 100644
                    if(info.podpowiedz)przycisk(pole,'To ten sam bieg · weź '+km(x.metry)+' z pliku'+(info.podpowiedz.co==='nowy'?' (podpowiadamy)':''),()=>zapisz('nowy',w))
                  }
 diff --git a/one/wybor-pomiaru.mjs b/one/wybor-pomiaru.mjs
-index a714a83c..b43b5e0d 100644
+index 853a73f6..651db47d 100644
 --- a/one/wybor-pomiaru.mjs
 +++ b/one/wybor-pomiaru.mjs
 @@ -12,6 +12,8 @@ export function odpowiedzi(nowy,podpowiedz){
@@ -290,3 +301,24 @@ index a714a83c..b43b5e0d 100644
  export function pytanieOPomiar(miejsce,{nowy,podpowiedz,wybierz,el,przycisk}){
    const {zdanie,lista}=odpowiedzi(nowy,podpowiedz)
    if(zdanie)el(miejsce,'span',zdanie)
+diff --git a/one/zmiany-zrodla.test.mjs b/one/zmiany-zrodla.test.mjs
+index 82a8c04d..c538064c 100644
+--- a/one/zmiany-zrodla.test.mjs
++++ b/one/zmiany-zrodla.test.mjs
+@@ -13,6 +13,16 @@ const start=ms=>({start_date:new Date(ms).toISOString(),start_date_local:new Dat
+ const importy=x=>x.baza(db=>db.prepare('SELECT * FROM przyjete_importy ORDER BY nr').all().map(w=>({...w})))
+ const ocen=(x,s,id,feel,comment,wersja=0,dlaTrenera=true)=>x.s.ok('ocenaTreningu',{dostawca:'intervals',id,feel,comment,wersja,dlaTrenera},s)
+ 
++test('poprawka startu o godzinę nie zatrzymuje się na równym biegu obok, a nowy bieg z takim samym przesunięciem dalej pyta',async t=>{
++  const x=await swiat(t),{icu}=x,ola=await x.wejdz('ola'),a=icu.dodaj('i7',rano(5),6000,1800),b=icu.dodaj('i7',rano(5)+5*H,6000,1800)
++  await x.polacz(ola,'i7')
++  icu.zmien('i7',b,start(rano(5)+3*H))
++  let st=await x.pobierz(ola)
++  const r=await zmien(x,ola,st,st.uwagi.find(w=>w.id===b),'zrodlo');assert.equal(r.s,200,JSON.stringify(r))
++  icu.dodaj('i7',rano(5)-H,6000,1800);st=await x.pobierz(ola)
++  assert.deepEqual(st.czekaja.map(w=>w.kolizje.map(k=>[k.wpis,k.zegar])),[[[a,1]]])
++})
++
+ test('przesunięty start: różnica na ekranie, dziennik bez zmian do wyboru; po przyjęciu ocena, odpowiedź trenera i historia idą za treningiem',async t=>{
+   const x=await swiat(t),{s,icu}=x
+   await x.zgoda()
