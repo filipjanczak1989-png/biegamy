@@ -1,0 +1,19 @@
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr11/after.py", line 38, in <module>
+    if __name__=='__main__':sys.exit(after(*sys.argv[1:]))
+                                     ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr11/after.py", line 17, in after
+    pin=guard()
+        ^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr11/after.py", line 14, in guard
+    pin=proof('after',sha)
+        ^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr9/collect.py", line 27, in proof
+    return dict(registry=reg,nomination=qualify(doc,sha,ref.get('refs/heads/wydanie/one-1.4.7'),descriptor))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr9/collect.py", line 11, in qualify
+    row,=[r for r in doc['wydania'] if r['sha']==sha]
+    ^^^^
+ValueError: not enough values to unpack (expected 1, got 0)

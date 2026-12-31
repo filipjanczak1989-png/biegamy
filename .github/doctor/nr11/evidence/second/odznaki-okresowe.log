@@ -1,0 +1,18 @@
+✔ samo wgranie niczego nie zmienia; po włączeniu wracają odznaki z datą treningu i jedno podsumowanie (626.691509ms)
+✔ ekran pokazuje podsumowanie jako jeden wiersz z listą i przyciskiem do gabloty (0.431474ms)
+✔ tydzień na przełomie roku, późny import i korekta (423.174575ms)
+✔ jeden wysiłek z dwóch urządzeń i jazda zapisana jako bieg liczą się poprawnie (394.872192ms)
+✔ bieżący tydzień po włączeniu: dawna reguła nie dubluje biegu z dwóch urządzeń, a wycofanie zostawia to, co dałaby sama (339.039204ms)
+✔ jazda usunięta przez osobę z dziennika niczego nie wstrzymuje (0.634716ms)
+✔ przerwanie w połowie, ponowne uruchomienie, wstrzymanie i wycofanie; wyniki akcji bez zmian (859.930353ms)
+✔ narzędzie operatora: próba na kopii nie dotyka oryginału, włączenie wymaga kopii (2050.771662ms)
+✔ po przejściu z BiegaMy.run: dawne odznaki i zamknięty Bieg Mikołajkowy bez zmian, a rozliczenie przejścia dalej się zgadza (3863.908538ms)
+✔ powrót do 1.4.6: bez włączenia baza nie ma nowych tabel, a po „przed-powrotem” znów ich nie ma. Odznaki zostają i nie wracają drugi raz (484.694665ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9523.505365

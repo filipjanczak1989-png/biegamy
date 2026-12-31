@@ -1,0 +1,16 @@
+▶ zegarek 42 195 m i telefon 42 192 m: w obu kolejnościach podpowiedź wskazuje zegarek, a wpis po wyborze jest jeden
+  ✔ najpierw zegarek (255.253854ms)
+✔ zegarek 42 195 m i telefon 42 192 m: w obu kolejnościach podpowiedź wskazuje zegarek, a wpis po wyborze jest jeden (452.418526ms)
+▶ pełniejszy pomiar wygrywa z lepszym źródłem, a dłuższy z powodu skoku GPS nie wygrywa
+  ✔ rozładowany zegarek (225.519097ms)
+✔ pełniejszy pomiar wygrywa z lepszym źródłem, a dłuższy z powodu skoku GPS nie wygrywa (459.197865ms)
+✔ pomiaru nie przejmuje wpis z pliku FIT ani kilka wpisów naraz, a dłuższy nie zachodzi na inny bieg (351.302646ms)
+✔ ekran: podpowiadany pomiar stoi pierwszy, oba dystanse widać, a osobny trening jest zawsze do wyboru (4.970392ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1414.032263

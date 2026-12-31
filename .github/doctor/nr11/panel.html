@@ -1,0 +1,41 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One · Co jeszcze zostaje w BiegaMy?</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:clamp(14px,3vw,48px);background:#101618;color:#f5f7f8;font:16px/1.5 system-ui;max-width:1800px}header{border-top:5px solid #ff8942;padding-top:1em}small{color:#ffae75;letter-spacing:.08em}h1{font-size:clamp(26px,4vw,48px);line-height:1.08;margin:.45em 0}code{overflow-wrap:anywhere}button,input,select,a{font:inherit;background:#203036;color:inherit;padding:.45rem .8rem;border:1px solid #627981;border-radius:6px;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#ff9044;color:#101618}nav,aside{display:flex;flex-wrap:wrap;gap:.45rem;margin:1em 0;align-items:center}section{overflow:auto;max-height:62vh;border:1px solid #51656e}table{border-collapse:separate;border-spacing:0;font-size:.92em}td,th{padding:.65rem;min-width:11rem;max-width:29rem;overflow-wrap:anywhere;border-bottom:1px solid #33454b;vertical-align:top}th{position:sticky;top:0;background:#284049;text-align:left}td:first-child{min-width:8rem;font-weight:650}tr:nth-child(even){background:#152125}.bad{color:#ffa286}.ok{color:#82e7b6}a{color:#ffe0b9}summary{cursor:pointer}:focus-visible{outline:3px solid #ffd076}
+</style>
+<header><small>ASTRA CLOUD I　 /　 NEVER REGRESS XI　 /　 OFFLINE</small>
+<h1>Co jeszcze zostaje w BiegaMy?</h1>
+<strong id="status"></strong> · <code id="sha"></code>
+<p id="lead"></p></header>
+<details><summary>Jak odczytać wyniki</summary>675 poprzednich kontroli, 206 pozycji specyfikacji i nowe bramki mogą się pokrywać. Nie sumuj ich jako funkcji. „Miejsce sprawdzenia” to wskazówka nawigacyjna. Potwierdzone przejścia są w Powrotach. Wiersze X są historyczne. Katalog dowodów jest potrzebny tylko do otwierania logów. Opis braków odnosi się do roboczego SHA.</details>
+<nav></nav><aside><input id="q" aria-label="Filtr" placeholder="Szukaj w całej tabeli"><select aria-label="Wynik" id="s"></select><output></output><a download id="csv">CSV</a><a href="pakiet.json" download>JSON</a></aside>
+<section tabindex="0" aria-label="Tabela przewijana"><table><thead></thead><tbody></tbody></table></section>
+<script>
+const pack=/*DATA*/,el=s=>document.querySelector(s),t=pack.data
+el('#sha').textContent=pack.product
+el('#status').textContent=pack.decision.result+' · ocena robocza'
+el('#lead').textContent='Zachowaj dostęp do historii. Sprawdź najpierw powtórzoną godzinę, saldo starej akcji i zakres kopii.'
+let key
+const nav={dyrektor:'Dla Dyrektora',bramki:'Bramki XI',mapa:'Mapa funkcji',migracja:'30 wyłączeń',obszary:'Obszary',powroty:'Powroty',kontekst:'Szczegóły i menu',elementy:'Indeks etykiet',dostawy:'Dostawy',integrator:'Rejestr roboczy',spec:'Specyfikacje X',routes:'Dawne wejścia',historia:'Historia 675'}
+function show(k){
+key=k;el('#q').value='';el('#csv').href=k+'.csv';el('section').scrollTo(0,0)
+for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.textContent===nav[k]))
+const [h,...r]=t[k],i={mapa:4,bramki:1,migracja:4,powroty:2,dyrektor:0,historia:43,obszary:3}[k]
+const sel=el('#s');sel.hidden=i===undefined;sel.replaceChildren(new Option('Wszystkie',''))
+if(!sel.hidden)for(const x of new Set(r.map(a=>a[i])))sel.add(new Option(x,x))
+function draw(){
+ const a=r.filter(x=>(!sel.value||x[i]===sel.value)&&x.join(' ').toLowerCase().includes(el('#q').value.toLowerCase()))
+ el('output').textContent=a.length+' / '+r.length
+ for(const [tag,rows] of [['thead',[h]],['tbody',a]]){
+ const dest=document.createDocumentFragment()
+ for(const row of rows){const tr=document.createElement('tr');for(const v of row){
+ const c=document.createElement(tag==='thead'?'th':'td');c.textContent=v||'—'
+ if(/^evidence\/[a-zA-Z0-9_./-]+\.log$/.test(v)&&!v.includes('..')){const a=document.createElement('a');a.textContent='Log';a.href=v;c.replaceChildren(a)}
+ if(['FAIL','BLOCK'].includes(v))c.className='bad';if(v==='PASS')c.className='ok';tr.append(c)}dest.append(tr)}
+ el(tag).replaceChildren(dest)}
+}
+sel.onchange=el('#q').oninput=draw;draw()
+}
+for(const [k,n] of Object.entries(nav)){let b=document.createElement('button');b.textContent=n;b.onclick=()=>show(k);el('nav').append(b)}
+show('dyrektor')
+</script></html>

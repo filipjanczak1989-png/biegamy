@@ -1,0 +1,42 @@
+✔ ponowne sprawdzenie nie przesuwa znacznika, nawet przy COMMIT zewnętrznej transakcji (2.879769ms)
+✖ rozjemca nie nadpisuje decyzji ani historii wraz z powrotem do 5 km (1.404932ms)
+✔ granice Warszawy, DST, wycofanie, przeniesienie startu i niepełny czas (1.031526ms)
+✔ para dostawca i id nie traci ukośników, prefiks i pomiar są niezmienne (2.893559ms)
+✖ One, zgoda na zakres, retry, komentarz i wycofanie dostępne przez jedną sesję (15.171814ms)
+✔ decyzja One dotyczy tylko importu, rozjemca ma pierwszeństwo, limit nie dowodzi wpłaty (0.284604ms)
+✔ dziewięć typów skrzynki, różne organizacje, odcięcie widoczności (1.016203ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 336.268944
+
+✖ failing tests:
+
+test at one/heritage-most.test.mjs:49:1
+✖ rozjemca nie nadpisuje decyzji ani historii wraz z powrotem do 5 km (1.404932ms)
+  RangeError: Niepełne lub sprzeczne dane Heritage
+      at wymagaj (file:///tmp/oneXI/one/heritage/reguly.mjs:32:42)
+      at przelicz (file:///tmp/oneXI/one/heritage/reguly.mjs:124:5)
+      at Object.ocen (file:///tmp/oneXI/one/heritage/historia.mjs:41:51)
+      at TestContext.<anonymous> (file:///tmp/oneXI/one/heritage-most.test.mjs:51:11)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+test at one/heritage-most.test.mjs:107:1
+✖ One, zgoda na zakres, retry, komentarz i wycofanie dostępne przez jedną sesję (15.171814ms)
+  RangeError: Niepełne lub sprzeczne dane Heritage
+      at wymagaj (file:///tmp/oneXI/one/heritage/reguly.mjs:32:42)
+      at postep (file:///tmp/oneXI/one/heritage/postep.mjs:12:3)
+      at wykonaj (file:///tmp/oneXI/one/heritage/most.mjs:185:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/oneXI/one/heritage-most.test.mjs:123:11)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)

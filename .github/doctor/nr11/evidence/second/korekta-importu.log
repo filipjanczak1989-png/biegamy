@@ -1,0 +1,11 @@
+✔ korekta wpływa na raport obu ról, odznakę i cel, wycofanie i przywrócenie po restarcie (348.425509ms)
+✔ Korekta jest związana z konkretnym wpisem. Stara komenda dotyczy tylko pierwotnej próby (256.78001ms)
+✔ Opis importu • dwie role, konflikt, odtworzenie i cofnięcie zgody (210.83308ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1006.261503

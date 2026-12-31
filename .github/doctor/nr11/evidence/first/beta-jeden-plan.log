@@ -1,0 +1,11 @@
+✔ przy prawdziwych kontach tydzień trenera, tydzień zawodnika i kalendarz to jeden plan (792.772219ms)
+✔ mobilność z kalendarza prowadzi się do końca, a u nowego trenera zaczyna od zera (460.949126ms)
+✔ bez zgody na plan trener nie dostaje tygodnia żadną drogą (383.245722ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1809.297921

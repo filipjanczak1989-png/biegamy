@@ -1,0 +1,30 @@
+Z|Wyłącznie autor notatki po osobnej podstawie zdrowotnej. Bez przeniesienia do nowego trenera.
+S|Stary trener zamyka otwarty wniosek. Nie tworzyć dwóch aktywnych decyzji.
+R|Oś zmian z autorem i godziną bez ponownego planowania.
+R|Komentarz przy dawnym treningu widoczny wyłącznie dla uprawnionego odbiorcy.
+Z|Samopoczucie tylko po zgodzie zdrowotnej, osobny zakres dla trenera.
+Z|Tętno bez automatycznej publikacji i bez dziedziczenia dawnej zgody.
+S|Zostawić plik u źródła do potwierdzenia właściciela, retencji i bezpiecznego eksportu. Nie kopiować URL.
+Z|Historia urazów wyłącznie do prywatnego profilu, bez automatycznej diagnozy.
+Z|Ankieta wymaga aktualności i osobnej zgody. Nie wypełniać nią bieżącej deklaracji zdrowia.
+Z|Historia regeneracji prywatna, bez automatycznego udostępnienia.
+Z|Import dziennika posiłków na życzenie właściciela z zachowaniem dnia i gramatury.
+Z|Potwierdzić aktualność alergii i celów przed użyciem ustawień diety.
+R|Pokazać raport z datą i autorem, bez generowania nowej rekomendacji.
+D|Organizator zatwierdza historyczną nazwę i zgodę publikacyjną firmy. Nie przywracać ekspozycji.
+Z|Energia z oznaczeniem szacunku i źródła, po zgodzie na dane zdrowotne.
+P|Nie reaktywować dawnego przypomnienia. Wymaga ustawienia na nowym urządzeniu.
+A|Prywatne ID ulubionych przepisów po mapowaniu katalogu, bez tworzenia kopii publicznej.
+D|Oddzielić własne przepisy od cudzych i zweryfikować prawa do treści oraz zdjęć.
+S|Radio pozostaje w starym serwisie, bez przenoszenia nagrań.
+R|Zamrożona klasyfikacja z datą i regulaminem, bez odtwarzania gry i przyznawania nagród.
+Z|Ślad lokalizacji prywatny. Osobna decyzja dla mapy i maskowanie końców.
+A|Wyłącznie odcinki czasu i dystansu bez GPS i tętna, po walidacji sum, kolejności i ID.
+Z|Kadencja z jednostką i pochodzeniem bez łączenia z nowym sensorem.
+P|Nie wytwarzać potwierdzenia przeczytania przez obecnego trenera. Zachować ślad źródłowy.
+R|Zachować fakt reakcji i datę, bez pobierania zewnętrznego GIF.
+R|Dawny regulamin oznaczony datą, bez nadania obowiązującego statusu.
+D|Okładka imprezy po sprawdzeniu praw. Bez automatycznego kopiowania obrazów.
+P|Nie przenosić zapisu na wysyłkę e-mail. Potrzebny nowy opt-in.
+R|Zamknięte cegiełki w oryginalnym rozliczeniu. Nie zmieniać ich w metry lub potwierdzenia wpłat.
+S|Prywatne polubienia dostępne ze starego radia do decyzji o jego przyszłości.

@@ -1,0 +1,15 @@
+Gałąź|SHA materiału|Odniesienie i kierunek kontroli|SHA produktu RC
+codex/claudius-master-integration|0e238c274fb0aeb5de69ba3fc8b09de04668524f|Rejestr wskazuje 1.4.6|patrz materiał
+codex/claudius-stabilizacja-133|37a8c607edd7fa7e181346180ee07abf129f47ae|STAN i SPIS 1.4.7 · brak nominacji|patrz materiał
+astra-cloud-ii/alarm-147|5616f052e0e1facdd2328286232b08a68e3f8a79|112 i 200% · osobna próba UI|patrz materiał
+astra-cloud-iii/never-lose-a-run|ce61aedd6a813d0438ff29c3f9912a3cf2b7c024|Wake up safe · brak kwalifikacji sprzętowej|patrz materiał
+astra-cloud-v/ruszamy-infrastructure|25a02f458767a357ed9c14a58bd5eda158f11203|SAFE RESTORE VIII jest osobnym prototypem|patrz materiał
+claude-cloud/science-of-running|802c4da9aadb45baa4d3115af1077995fde1a441|Łatka 03 · tylko porównanie Wicedyrektora|patrz materiał
+claude-cloud/your-running-companion|1693fa0b688fea8cdfb0dabd7bfaf4dfb6ba9d9a|Kontrakt inteligencji i kosztów · poza przyjęciem|patrz materiał
+codex/native-run-integration|0be0bd7a34913ba983884926fdb7792cb758d357|Osobny pomiar bez sieci · odbiór urządzenia wymagany|patrz materiał
+wicedyrektor/rc34|d69a467a99d8efbf7ca5117725813ccddc0b5fd7|Wstrzymanie wysyłki i komunikaty bólu → niezalezne-one|959be568bdd205a917904244a8965120da1cb895
+wicedyrektor/rc35|4aedb260e921fa0f023cb898ec5a6e6d6fd9bc65|Zmiana trenera i formularz → loop, IX-zero|9ccb2a7ab692e52afa8e980d9f2ef21ce854beb3
+wicedyrektor/rc36|fa2f13ff27c2c1a253eb92f9d82c8872c3e364f6|Odtworzenie uprawnień → kop01-kopia|db5785954e252a2d7feb81374f271eba37c54613
+wicedyrektor/rc37|ecdee87b4f9668e9adca71c3ccd09c204c04e480|Stary dystans i rozbieżne zegary → swiadek-planow, alarm-trwaly|db5785954e252a2d7feb81374f271eba37c54613
+wicedyrektor/rc38|9e74b2d7532c7556b062d07efeb7455a4d7b8338|Praca bez rozmowy → ui, safety|fafa86dd03392d9cad29f02edc623c8e6328d39c
+wicedyrektor/rc39|d22b940cba0f575e39f5580842fa62ce21ddaa62|Powtórzona godzina i pięć powrotów → clock, loop|37a8c607edd7fa7e181346180ee07abf129f47ae

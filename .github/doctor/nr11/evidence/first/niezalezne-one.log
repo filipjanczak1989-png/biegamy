@@ -1,0 +1,26 @@
+✔ Wiesław jest opcjonalny: bez „wieslaw: true” nie ma jego poleceń, stron ani znacznika, a reszta One działa w każdej roli (923.84334ms)
+✔ alarm powstały przy włączonym Wiesławie trwa po jego wyłączeniu i restarcie, wstrzymuje plan, a osoba wyjaśnia go sama w „Pomoc i bezpieczeństwo” (695.798872ms)
+✔ sprawa zapamiętana na urządzeniu wraca na serwer bez Wiesława i może tylko podnieść ostrożność (365.375859ms)
+✔ zgłoszenie z przycisku bez Wiesława: wstrzymuje plan i wysyłkę od razu, przeżywa restart, inny telefon i starszą kopię bazy, a zamyka je tylko osoba (560.255625ms)
+▶ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One
+  ✔ silnik nie wstaje (441.165787ms)
+  ✔ każda czynność rzuca wyjątek (417.272254ms)
+  ✔ sprzątanie rzuca wyjątek od drugiego razu (409.242283ms)
+  ✔ odpowiedź nie nadchodzi nigdy (955.447163ms)
+  ✔ zepsute tabele rozmów i pamięci (454.710398ms)
+✔ awaria Wiesława w trakcie pracy One: błąd startu, wyjątki, obietnica bez końca i zepsute tabele nie zatrzymują niczego w One (2679.01535ms)
+▶ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic
+  ✔ bez modelu (541.028754ms)
+  ✔ budżet zero (600.903147ms)
+✔ brak modelu i wyczerpany budżet: One nie zauważa różnicy, a Wiesław odpowiada z reguł i do modelu nie idzie nic (1142.716818ms)
+✔ numery pomocy są też na stronie bez internetu, a ekran pomocy ma je na stałe, zanim o cokolwiek zapyta serwer (0.275739ms)
+✔ retencja po Wiesławie działa także bez niego: te same terminy, treść znika z bazy, a świeże wpisy zostają (1.162663ms)
+✔ proces One bez Wiesława nie ładuje żadnego jego pliku z logiką, a bez tych plików na dysku działa tak samo (2020.418746ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8582.907284

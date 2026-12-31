@@ -1,0 +1,13 @@
+﹣ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (0.422919ms) # brak Postgresa na tym komputerze
+﹣ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (0.095812ms) # brak Postgresa na tym komputerze
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (5.034118ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.405763ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.476578ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 447.14629

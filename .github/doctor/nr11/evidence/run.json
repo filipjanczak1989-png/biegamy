@@ -1,0 +1,127 @@
+{
+  "sha": "37a8c607edd7fa7e181346180ee07abf129f47ae",
+  "rc39": "d22b940cba0f575e39f5580842fa62ce21ddaa62",
+  "node": "v24.12.0",
+  "runs": {
+    "loop": {
+      "exit": 0,
+      "seconds": 11.41,
+      "path": "first/loop.log"
+    },
+    "safety": {
+      "exit": 0,
+      "seconds": 1.03,
+      "path": "first/safety.log"
+    },
+    "clock": {
+      "exit": 0,
+      "seconds": 1.37,
+      "path": "first/clock.log"
+    },
+    "niezalezne-one": {
+      "exit": 0,
+      "seconds": 8.61,
+      "path": "first/niezalezne-one.log"
+    },
+    "kop01-kopia": {
+      "exit": 0,
+      "seconds": 5.16,
+      "path": "first/kop01-kopia.log"
+    },
+    "swiadek-planow": {
+      "exit": 0,
+      "seconds": 4.18,
+      "path": "first/swiadek-planow.log"
+    },
+    "los-medalu": {
+      "exit": 0,
+      "seconds": 0.41,
+      "path": "first/los-medalu.log"
+    },
+    "odznaki-okresowe": {
+      "exit": 0,
+      "path": "second/odznaki-okresowe.log"
+    },
+    "heritage-akcje": {
+      "exit": 0,
+      "seconds": 0.31,
+      "path": "first/heritage-akcje.log"
+    },
+    "migracja-licznik": {
+      "exit": 0,
+      "path": "third/migracja-licznik.log"
+    },
+    "beta-jeden-plan": {
+      "exit": 0,
+      "seconds": 1.83,
+      "path": "first/beta-jeden-plan.log"
+    },
+    "ui": {
+      "exit": 0,
+      "seconds": 92.86,
+      "path": "first/ui.log"
+    },
+    "coverage": {
+      "exit": 0,
+      "path": "first/coverage.log"
+    },
+    "journal": {
+      "exit": 0,
+      "path": "fourth/journal.log"
+    },
+    "undo": {
+      "exit": 1,
+      "path": "first/undo.log"
+    },
+    "remove": {
+      "exit": 1,
+      "path": "first/remove.log"
+    },
+    "edit": {
+      "exit": 1,
+      "path": "first/edit.log"
+    },
+    "paths": {
+      "exit": 0,
+      "path": "third/paths.log"
+    },
+    "zmiany-zrodla": {
+      "exit": 0,
+      "path": "first/zmiany-zrodla.log"
+    },
+    "heritage-universe": {
+      "exit": 0,
+      "path": "first/heritage-universe.log"
+    },
+    "date": {
+      "exit": 1,
+      "path": "first/date.log"
+    },
+    "zasady-pomiaru": {
+      "exit": 0,
+      "path": "second/zasady-pomiaru.log"
+    },
+    "sprzet": {
+      "exit": 0,
+      "path": "second/sprzet.log"
+    },
+    "ulica": {
+      "exit": 0,
+      "path": "second/ulica.log"
+    },
+    "heritage-most": {
+      "exit": 0,
+      "path": "third/heritage-most.log"
+    },
+    "korekta-importu": {
+      "exit": 0,
+      "path": "second/korekta-importu.log"
+    },
+    "alarm-trwaly": {
+      "exit": 0,
+      "path": "third/alarm-trwaly.log"
+    }
+  },
+  "collectorBase": "8e4987592120111d561fe5b7f2bf807df98384e8",
+  "origin": "XI · próby cząstkowe, surowe logi first–fourth"
+}

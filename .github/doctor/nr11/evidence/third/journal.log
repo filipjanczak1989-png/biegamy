@@ -1,0 +1,45 @@
+ONE
+Zamknięta Beta
+ŚRODOWISKO TESTOWE
+WYBIERZ PERSPEKTYWĘ
+Centrum odbioru
+
+Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.
+
+Studio • trzy role
+Zawodnik 02
+Pracownik recepcji
+Trener niezależny
+Zawodnik klubu
+Właściciel siłowni
+Administrator siłowni
+Klient siłowni
+Operator platformy
+['Studio • trzy role', 'Zawodnik 02', 'Pracownik recepcji', 'Trener niezależny', 'Zawodnik klubu', 'Właściciel siłowni', 'Administrator siłowni', 'Klient siłowni', 'Operator platformy']
+relogin after F5
+['Zapytaj o ten bieg']
+Dzień;Grupa;Rodzaj;Dystans (km);Czas (min);W ruchu (min);Tempo (min/km);Tempo liczone z;Źródło
+2026-12-29;bieg;;5,427;36;;6:38;czas całkowity;reczny
+
+37a8c607edd7fa7e181346180ee07abf129f47ae [[5427, 2160]]
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr11/journal.py", line 34, in <module>
+    p.get_by_role('button',name='Otwórz dziennik',exact=True).first.wait_for()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 20539, in wait_for
+    self._sync(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_locator.py", line 748, in wait_for
+    await self._frame.wait_for_selector(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_frame.py", line 394, in wait_for_selector
+    await self._channel.send(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Otwórz dziennik", exact=True).first to be visible
+

@@ -1,0 +1,18 @@
+✔ liczą się tylko kilometry osób, które zapisały zgodę; inni widzą sumę dopiero od trzech osób, a swój wkład widzi tylko właściciel (796.935732ms)
+✔ cofnięcie zgody działa od razu, a ponowne dołączenie liczy od nowa (681.508646ms)
+✔ otwarcie ekranu niczego nie zapisuje, dopóki nikt nie pobiegł, a nowy bieg to jeden zapis dla wszystkich (527.874869ms)
+✔ trener, właściciel i osoba z innej organizacji nie dołączą ani nie zobaczą ulicy; nieznana ulica i stara rewizja to odmowa (461.260037ms)
+✔ usunięcie konta zostawia w sumie jedną liczbę, bez osoby; kto stracił rolę, nie zatrzymuje licznika (646.799569ms)
+✔ kto ma dwa podobne biegi do rozstrzygnięcia, czeka ze swoimi kilometrami, a licznik reszty idzie dalej (472.614831ms)
+✔ osoba sama usuwa konto: do sumy trafia także bieg dopisany po ostatnim przeliczeniu (486.334508ms)
+✔ ulica istnieje tylko w laboratorium i tylko wtedy, gdy gospodarz ją poda; bez niej ekran działa jak dotąd (329.834928ms)
+✔ zamknięta ulica nie przyjmuje zapisów, a licznik nie rekonstruuje wyniku (412.914166ms)
+✔ w jednym czasie liczy się jeden bieg: trzy zapisy po 10 km dają 10 km, dwa czekają na organizatora, a drugi trening tego dnia liczy się osobno (589.456139ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5911.210103

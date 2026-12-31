@@ -1,0 +1,29 @@
+niezalezne-one|XXXIV, XXXVIII-02|K1|Pomoc i bezpieczeństwo|Dzień zawodnika i praca trenera bez Wiesława. Alarm bez czatu blokuje plan i nową wysyłkę.|zapis sprawy|ochrona po restarcie
+ui|XXXVIII-02|Astra II i K1|Pomoc → Zgłoś → Wyjaśnij → Potwierdź|Ostrzeżenie działa także bez serwera. Drugie urządzenie może wyjaśnić sprawę. Numer 112 przy 200%.|lokalnie, potem serwer|powrót łącza
+safety|XXXVIII-01, XXXIX|K1 i Dyrektor|Pomoc bez Wiesława|Aktywna sprawa w dobach 1, 10, 20, 29 i brak w 30. Zamknięta nie wraca. Polityka 30 dób do decyzji.|112 i wyjaśnienie|5 odtworzeń ze świadkiem
+alarm-trwaly|XXXVI, XXXVII|K1|Ochrona|Cofnięcie zegara o trzy dni nie usuwa sprawy. Błąd bazy nie znosi alarmu.|zapis po awarii|test procesu i zegara
+kop01-kopia|XXXVI|K1|Operator → odtworzenie|Starsza baza nie przywraca dostępu. Sprawdzić również brak świadka i nowy serwer.|cofnięcie zgody|restart z kopii
+swiadek-planow|XXXVII-01|K1 i Astra V|Plan i wykonanie → zegarek|Po cofnięciu obrazu bieżący plan także w eksporcie. Niepewność zatrzymuje publikację.|zmiana planu|starsza baza z aktualnym świadkiem
+beta-jeden-plan|XXXV|K1|Kalendarz zawodnika i trenera|Ten sam tydzień i wykonanie po zmianie. Stary formularz wersji 0 wymaga odrębnej kontroli IX-zero.|plan|zakres testu planu
+clock|XXXIX-01|Cloud II i K1|FIT → zatwierdzenie|Dwa 02:10. Drugie zatwierdzenie 409 do wyboru. Po 5 powtórkach 12 lub 24 km. Przesunięcia 1–3 h do decyzji, próg +120/+121 s.|dwa importy|ponowienie decyzji
+loop|XXXV–XXXIX|K1|Przywrócenie → dziennik i tydzień|5 rund po 5 osób. Po uzupełnieniu 15 biegów i 115020 m, niezmienne ID odznak, 2 odmowy, 1 nowy trener i 3 plany.|FIT i ręczne|5 kopii z aktualnym świadkiem
+history-after-copy|XXXVIII, XXXIX|K1 i Astra V|Operator → odzyskanie dziennika|Odzyskać albo jawnie uzgodnić zapisy po kopii. Oddzielić wynik przed ręcznym odtworzeniem.|ręcznie dodano 0/5/10/5/10|bez dopisywania brak pełnej historii
+los-medalu|XXXIX|K1|Odznaki → historia|Zachować 144 ID, historię decyzji i izolację.|historia decyzji|restart w teście
+odznaki-okresowe|XXXIX|Cloud II i K1|Odznaki → okresy|Przeliczenie po awarii nie narusza dawnych odznak i zamkniętego Biegu Mikołajkowego. Operator włącza okresy.|po włączeniu|przerwanie i rollback
+heritage-most|XXXIX|K1|Dziennik → korekta → gablota|Odznaka zostaje. Oddzielić bieżący warunek od historycznego zdobycia.|historia|nie badano oddzielnie
+heritage-akcje|XXXIX|K1|Akcja → archiwum|Zamkniętego wydarzenia nie wolno otwierać przez przeliczenie. World wyłączony.|archiwum|restart
+heritage-universe|Zakres laboratoryjny|K1 i Astra III|Pojedynki, World, Arena i organizator|Własne rozstrzygnięte pojedynki, izolacja organizacji, rekordy World, prywatność po usunięciu. Bez publikacji imprez.|laboratorium|restart World
+migracja-licznik|MIG|K1|Przejście → stara akcja|Limit jednego naliczenia w kontrolowanej migracji, brak zmiany zamkniętego wyniku.|PostgreSQL lokalny|ponowienie
+ulica|XXVII, XXXII|K1|Miasto Dobra → Ulica|Zgoda, wyjście, usunięcie, zamknięcie i brak potrójnego naliczenia. Tylko laboratorium.|metry|patrz test
+sprzet|Z04, Z05|K1|Dziennik → sprzęt|Stadion nie nalicza bieżni, ulica trenażera.|licznik sprzętu|nie badano
+zasady-pomiaru|XXXII|Cloud II|Dziennik → pomiary|Rozróżnić wyniki, proponowany pomiar i kredyt. Bez nagród rzeczowych.|reguła|nie badano
+korekta-importu|MIG|K1|Import → korekta|Raport obu ról, odznaka i cel odzwierciedlają zmianę.|korekta i wycofanie|przywrócenie po restarcie
+zmiany-zrodla|MIG-DATE, REMOVE|K1 i Astra III|Konto → zegarek → różnice|Zmiana lub usunięcie u źródła czeka na decyzję. Odróżnić synchronizację od migracji paczki.|zostaw albo przyjmij|przerwanie i ponowienie
+paths|UI|Astra II|Menu czterech ról|18 wejść i powrotów według nagłówków. Rozliczenie Studia ma komunikat w miejscu, sprawdzany oddzielnie.|nie dotyczy|nie dotyczy
+journal|UI|Astra II|Dziennik → ręcznie → analiza → CSV oraz Studio → Wykorzystanie pakietu|5427 m, 36 minut, 6:38, jedna pozycja po logowaniu. Licznik pakietu odpowiada bez płatności.|rekord i CSV|F5 i logowanie, nie restart procesu
+coverage|H01–30|K1 i Dyrektor|Przejście → mapa źródła|Sprawdzić, czy 30 wyłączeń wciąż występuje. PASS tej próby potwierdza lukę.|bez transferu|nie dotyczy
+undo|MIG-UNDO|K1|Dla Fabianka → rozjemca|Po wyrównaniu 4257 → 12771 → 4257 m, także przy powtórzeniu. Przed wyrównaniem różnice.|rozstrzygnięcie|ponowny import
+edit|MIG-EDIT|K1|Dla Fabianka → korekta|Po wyrównaniu 5021 m po zmianie dystansu i przywróceniu. Wycofanie ocenione osobno.|korekta|ponowienie
+withdraw|Decyzja o ukryciu|K1 i Dyrektor|Dla Fabianka → wycofaj|Oczekiwanie parytetu 0 m. Rozstrzygnąć czy ukrycie w One ma zmieniać starą akcję.|ukrycie|po wyrównaniu
+date|MIG-DATE|K1|Migracja paczki → data|Wyjaśnić różne dni przy tym samym dystansie. Podać wybór i skutki w paczce migracyjnej.|zmiana u źródła|powtórka bez wyboru
+remove|MIG-REMOVE|K1|Migracja paczki → usunięcie|Potwierdzić czynność wyboru w ścieżce migracji, nie usuwać automatycznie.|źródło 0, One 4257|powtórka bez wyboru

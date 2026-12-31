@@ -1,0 +1,39 @@
+✖ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (720.906184ms)
+✖ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (614.628729ms)
+✔ ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans (5.0425ms)
+✔ do starej bazy wracają tylko treningi osób, które w One nadal należą do tej organizacji (0.468287ms)
+✔ zegarek w starej aplikacji zasila licznik bez otwierania strony: import woła intervals.icu, a nie przeglądarka (0.678641ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3734.755679
+
+✖ failing tests:
+
+test at one/migracja-licznik.test.mjs:32:1
+✖ licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy trening liczy się raz (720.906184ms)
+  RangeError: Niepełne lub sprzeczne dane Heritage
+      at wymagaj (file:///tmp/oneXI/one/heritage/reguly.mjs:32:42)
+      at postep (file:///tmp/oneXI/one/heritage/postep.mjs:12:3)
+      at wykonaj (file:///tmp/oneXI/one/heritage/most.mjs:185:18)
+      at async wyciszSkrzynke (file:///tmp/oneXI/one/convergence/dawne.mjs:32:3)
+      at async wczytaj (file:///tmp/oneXI/one/migracja/wczytaj.mjs:336:11)
+      at async TestContext.<anonymous> (file:///tmp/oneXI/one/migracja-licznik.test.mjs:34:3)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at one/migracja-licznik.test.mjs:155:1
+✖ licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia (614.628729ms)
+  RangeError: Niepełne lub sprzeczne dane Heritage
+      at wymagaj (file:///tmp/oneXI/one/heritage/reguly.mjs:32:42)
+      at postep (file:///tmp/oneXI/one/heritage/postep.mjs:12:3)
+      at wykonaj (file:///tmp/oneXI/one/heritage/most.mjs:185:18)
+      at async wyciszSkrzynke (file:///tmp/oneXI/one/convergence/dawne.mjs:32:3)
+      at async wczytaj (file:///tmp/oneXI/one/migracja/wczytaj.mjs:336:11)
+      at async TestContext.<anonymous> (file:///tmp/oneXI/one/migracja-licznik.test.mjs:157:3)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)

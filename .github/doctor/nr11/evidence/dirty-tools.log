@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr11/after.py", line 37, in <module>
+    if __name__=='__main__':sys.exit(after(*sys.argv[1:]))
+                                     ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr11/after.py", line 16, in after
+    pin=guard()
+        ^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr11/after.py", line 14, in guard
+    assert not git('status','--porcelain',cwd=A)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
