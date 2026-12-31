@@ -146,12 +146,13 @@ export const tylkoDla=konto=>{
 const dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const dodaj=(d,n)=>new Date(Date.parse(d)+n*DOBA).toISOString().slice(0,10)
 
-export async function odswiezPlan(k,api,{teraz=Date.now(),odcinki=()=>import('/odcinki.mjs')}={}){
+// wymus: trening właśnie wstrzymano albo zwolniono, więc kopia sprzed chwili mówi nieprawdę.
+export async function odswiezPlan(k,api,{teraz=Date.now(),wymus=false,odcinki=()=>import('/odcinki.mjs')}={}){
   const {konto,org,nazwa}=k
   if(alfa())return polacz(k,api)
   tylkoDla(konto)
   const w=odczyt()
-  if(!w||w.plan?.org===org&&teraz-w.plan.zapisano<SWIEZY&&teraz>=w.plan.zapisano)return false
+  if(!w||!wymus&&w.plan?.org===org&&teraz-w.plan.zapisano<SWIEZY&&teraz>=w.plan.zapisano)return false
   const {celBiegu,czasPlanu,rozpisz}=await odcinki(),od=dzien(teraz),koniec=dodaj(od,DNI-1),dni=Object.fromEntries(Array.from({length:DNI},(_,i)=>[dodaj(od,i),[]]))
   const pierwszy=await api('tydzienPlanu',{}),tygodnie=[pierwszy]
   for(let t=dodaj(pierwszy.od,7);t<=koniec;t=dodaj(t,7))tygodnie.push(await api('tydzienPlanu',{od:t}))

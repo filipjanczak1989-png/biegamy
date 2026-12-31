@@ -841,6 +841,9 @@ function uproscPlan(ekran,idz){
  // Pełny edytor zachowuje oryginalne elementy i ich stan. Nie rozpoznajemy akcji po napisach.
  const panel=el(ekran,'div','','pf-daty')
  linki.after(panel)
+ // Wstrzymanie, ból i sprzeczny dzień mają stać przed listą dni, a nie pod nią.
+ const uwagi=ekran.querySelector('[data-uwagi]')
+ if(uwagi)linki.after(uwagi)
  // Cały tydzień naraz, tak jak w pierwszym BiegaMy: co, ile i czy zrobione. Dotknięcie otwiera dzień pod listą.
  const dni=el(panel,'div','','pf-tygodnie')
  const tydzien=el(panel,'ol','','pf-tydzien')

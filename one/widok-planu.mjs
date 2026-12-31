@@ -95,6 +95,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
   let wybor=odDnia
   if(!prosto)el(root,'p',cel?'Plan i jego wykonanie. Własne treningi zawodnika widzisz od chwili, gdy dał Ci zgodę na plan. Brak danych nie oznacza opuszczonego treningu.':
     'Twój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Trener nie jest do tego potrzebny.')
+  const uwagi=el(root,'div')
+  uwagi.dataset.uwagi=''
   const belka=el(root,'div','','wiersz'),blad=el(root,'p'),spis=el(root,'div'),raport=el(root,'section','','zapis')
   blad.setAttribute('role','status')
   let od=odDnia,odswiezRaport
@@ -260,7 +262,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
       const u=uwaga('przerwa','Trener wrócił po przerwie. Treningi, które zapisał wcześniej, nie wracają same. Zobaczysz je w planie dopiero wtedy, gdy trener je potwierdzi.')
       for(const j of t.sprzedPrzerwy)el(u,'p',dzienPl(j.data)+' · '+opis(j),'sub')
     }
-    for(const s of t.sprzeczne??[])uwaga('sprzeczne',dzienPl(s.data)+' · '+(s.rodzaj==='wolne'?cel?'Dzień wolny i trening w planach Twoim i zawodnika. Ustalcie, co obowiązuje.':'W jednym planie masz dzień wolny, a w drugim trening. Ustal z trenerem, co obowiązuje.':cel?'Ten sam trening jest w Twoim planie i w planie zawodnika. Sprawdźcie, czy to nie jeden trening zapisany dwa razy.':'Ten sam trening jest w planie od trenera i w Twoim. Sprawdź, czy to nie jeden trening zapisany dwa razy.'))
+    // Zawodnik ma to samo na liście konfliktów z kalendarza (kolizjeTygodnia).
+    if(cel)for(const s of t.sprzeczne??[])uwaga('sprzeczne',dzienPl(s.data)+' · '+(s.rodzaj==='wolne'?'Dzień wolny i trening stoją w dwóch planach: Twoim i zawodnika. Ustalcie, co obowiązuje.':'Ten sam trening jest w Twoim planie i w planie zawodnika. Sprawdźcie, czy to nie jeden trening zapisany dwa razy.'))
   }
   async function pokaz(){
     const [t,kalendarz]=await Promise.all([api('tydzienPlanu',{...zakres,...(od?{od}:{})}),cel?null:api('mojKalendarz',od?{od}:{})])
@@ -276,7 +279,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
     const nastepny=t.jednostki.filter(j=>!j.wykonanie&&j.data>=t.dzis&&j.stan==='zaplanowany').sort((a,b)=>a.data.localeCompare(b.data))[0]
-    uwagiPlanu(spis,t,cel)
+    uwagi.replaceChildren()
+    uwagiPlanu(uwagi,t,cel)
     if(nastepny&&!t.wstrzymane)przycisk(belka,'Najbliższy w tym tygodniu · '+dzienPl(nastepny.data),()=>{
       const karta=[...spis.querySelectorAll('[data-jednostka]')].find(x=>x.dataset.jednostka===String(nastepny.id))
       if(karta){karta.tabIndex=-1;karta.focus();karta.scrollIntoView({block:'center'})}

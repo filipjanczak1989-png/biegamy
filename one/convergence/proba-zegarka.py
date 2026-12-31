@@ -120,6 +120,31 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
             expect(widok).to_contain_text(re.compile('Wysłane biegi: |nie ma biegów do wysłania'))
             assert a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'strona nie wystaje poza telefon'
             foto(a, 'zegarek-plan')
+            # Alarm w rozmowie zatrzymuje wysyłkę. Ekran nie podaje powodu, a po wyjaśnieniu niczego sam nie wznawia (RC XXXIV).
+            wejscie = [json.loads(d) for u, d in adresy if u == url + '/v1' and '"sesja"' in d and '"rewizja"' in d][-1]
+            def one(typ, q):
+                r = o.context.request.post(url + '/v1', data={'typ': typ, 'q': q, 'sesja': wejscie['sesja'], 'rewizja': wejscie['rewizja']}, headers={'Origin': url})
+                assert r.status == 200, (typ, r.status, r.text()[:200])
+                return r.json()
+            assert one('kontekst', {})['rola'] == 'zawodnik'
+            one('czeslaw', {'miejsce': 'ogolne', 'tekst': 'Mam silny ból w klatce piersiowej'})
+            zakladka(a, 'Konto')
+            zakladka(a, 'Zegarek')
+            expect(widok).to_contain_text('Wysyłanie planu jest wstrzymane.')
+            assert not re.search('klat|112|alarm', widok.inner_text(), re.I), widok.inner_text()
+            assert a.get_by_role('button', name='Wznów wysyłanie tego planu').count() == 0
+            assert a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'strona nie wystaje poza telefon'
+            foto(a, 'zegarek-wstrzymany')
+            sprawa = one('czeslawStart', {'miejsce': 'ogolne'})['wyjasnienie']
+            one('czeslawWyjasnij', {'nr': sprawa['nr'], 'powod': 'lekarz', 'potwierdzam': True})
+            zakladka(a, 'Konto')
+            zakladka(a, 'Zegarek')
+            expect(widok).to_contain_text('Wysyłanie planu nadal stoi.')
+            foto(a, 'zegarek-do-wznowienia')
+            klik(a, 'Wznów wysyłanie tego planu')
+            klik(a, 'Tak, wysyłaj')
+            expect(a.locator('#komunikat')).to_have_text('Wznowiono. Stan każdego treningu zobaczysz tutaj.')
+            expect(widok).not_to_contain_text('Wysyłanie planu')
             klik(a, 'Przestań wysyłać plan')
             expect(a.locator('#komunikat')).to_have_text('Wyłączono. Przyszłe treningi zniknęły z kalendarza intervals.icu.')
             klik(a, 'Zgadzam się, wysyłaj plan na zegarek')

@@ -62,6 +62,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const o=daneOne(g,wzorzec,{tylko,konta,pamiec,numer,przyklady:org=>zPrzykladow.has(org),obiekt:org=>obiekt(org),...(pakiety?{pakiet:pakiety.pakiet}:{})})
     for(const x of o.organizacje)pakietyOne.set(x.id,pakiety?.pakiet(x.id))
     relacje=o.organizacje.flatMap(x=>x.osoby.filter(a=>a.trener).map(a=>({org:x.id,konto:a.id,trener:a.trener,okres:a.wspolpraca})))
+    // Numer okresu jest potrzebny tylko planowi. Platforma go nie zna i nie może go nikomu pokazać.
+    for(const x of o.organizacje)for(const a of x.osoby)delete a.wspolpraca
     return {...o,probki:beta===null}
   }
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
