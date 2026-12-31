@@ -114,6 +114,25 @@ export function dziennikAktywnosci(db){
     if(w.dawna)db.prepare("UPDATE dawne SET stan='aktywnosc' WHERE org=? AND konto=? AND rodzaj='trening' AND stan='aktywnosc-podobna' AND json_extract(dane,'$.aktywnosc.klucz')=?").run(k.org,k.konto,w.id)
     return zapiszWersje(p,s,k,q.id,0,{rodzaj:w.rodzaj,dzien:w.dzien,czas:w.czas,metry:AKTYWNOSCI[w.rodzaj].metry?w.metry:null,zegarek:w.id})
   }
+  // Aktywności przyjęte z zegarka: numer u źródła -> czynny wpis i wszystkie jego dawne liczby. Liczby, które wpis już kiedyś miał, nie są zmianą u źródła.
+  const odcisk=w=>JSON.stringify([w.rodzaj,w.dzien,w.czas,w.metry??null])
+  function zeZrodla(org,konto){
+    const m=new Map()
+    for(const w of wszystkie.all(org,konto))if(w.zegarek){const x=m.get(w.zegarek);m.set(w.zegarek,{...w,znane:(x?.znane??new Set()).add(odcisk(w))})}
+    return new Map([...m].filter(([,w])=>w.aktywna===1))
+  }
+  // Wybór osoby przy różnicy ze źródłem. w: null usuwa z dziennika (odwracalnie), a liczby ze źródła są kolejną wersją wpisu.
+  function zmianaZrodla(p,s,{zegarek,wersja,w},zanotuj=()=>{}){
+    const k=zawodnik(p,s)
+    return transakcja(()=>{
+      const jest=zeZrodla(k.org,k.konto).get(zegarek)
+      wymagaj(jest&&jest.wersja===wersja,409)
+      const z=w??jest
+      dopisz.run(k.org,k.konto,jest.id,jest.wersja+1,z.rodzaj,z.dzien,z.czas,z.metry??null,zegarek,w?1:0,jest.odbiorca,Date.now())
+      zanotuj({})
+      return {nowy:true}
+    })
+  }
   function wycofajAktywnosc(p,s,q){
     const k=zawodnik(p,s)
     wymagaj(klucze(q,'id','wersja','aktywna')&&nrWpisu(q.id)&&Number.isSafeInteger(q.wersja)&&typeof q.aktywna==='boolean')
@@ -147,5 +166,5 @@ export function dziennikAktywnosci(db){
       return [g,{ile:z.length,czas:z.reduce((n,x)=>n+x.czas,0),...(['bieg','rower'].includes(g)?{metry:z.reduce((n,x)=>n+(x.metry??0),0)}:{})}]
     }))}
   }
-  return {lista,oznaczenia,propozycje,tydzien,zDawnych,zapiszAktywnosc,przyjmijZZegarka,wycofajAktywnosc,rodzajBiegu}
+  return {lista,oznaczenia,propozycje,tydzien,zDawnych,zeZrodla,zmianaZrodla,odcisk,zapiszAktywnosc,przyjmijZZegarka,wycofajAktywnosc,rodzajBiegu}
 }

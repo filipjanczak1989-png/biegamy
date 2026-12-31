@@ -487,6 +487,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(['treningi','ocenaTreningu','odpowiedzTreningu','odczytTreningu'].includes(typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')
         wynik=uslugi.rozmowy[typ](p,sesja,q)
+        if(typ==='treningi'&&zegarek&&!Object.keys(q??{}).length){const n=zegarek.czeka(sesja);if(n)wynik={...wynik,zegarekCzeka:n}}
       }
       else if(['zapiszAktywnosc','przyjmijZZegarka','wycofajAktywnosc','rodzajBiegu'].includes(typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')

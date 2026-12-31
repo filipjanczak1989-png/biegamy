@@ -2,7 +2,7 @@
 // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
 // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
 import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
-import {pytanieOPomiar} from '/wybor-pomiaru.mjs'
+import {pytanieOPomiar,roznicaZeZrodlem} from '/wybor-pomiaru.mjs'
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
 const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
 let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
@@ -38,8 +38,8 @@ async function surowe(typ,q={},sesja,rewizja){
     // Brama telefonów: to urządzenie zostało odłączone. Dane z telefonu sprząta strona łączenia.
     if(r.status===403&&api&&(await r.clone().json().catch(()=>null))?.odlaczony)location.replace('/para')
     // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
-    const {numer}=r.status===500?await r.json().catch(()=>({})):{}
-    throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status})
+    const {numer,kolizje}=[409,500].includes(r.status)?await r.json().catch(()=>({})):{}
+    throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status,...(kolizje?{kolizje}:{})})
   }
   return r.json()
 }
@@ -935,16 +935,14 @@ const sekcje={
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
-      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
+      el(r,'span',opis(w)+'. '+(w.znikla?'Tego treningu nie ma już w intervals.icu. ':'')+'O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
       pytanieOPomiar(r,{nowy:w,podpowiedz:w.podpowiedz,el,przycisk,wybierz:wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})})
     }
-    if(z.uwagi.length)el(s,'h3','Zmiany u źródła')
-    for(const w of z.uwagi){
-      const r=el(s,'div','','wiersz'),ukryj=['zniknęła u źródła','inny rodzaj'].includes(w.uwaga)
-      el(r,'span',opis(w)+'. '+{'zniknęła u źródła':'Tego treningu nie ma już w intervals.icu. W dzienniku nadal jest.','inny rodzaj':'W intervals.icu to już nie jest bieg. W dzienniku nadal jest.',
-        'inny start':'W intervals.icu zmieniła się godzina startu albo strefa czasowa. Dziennik zachowuje pierwszą. Gdy różnica jest większa niż dwie minuty, nie zmieniamy też dystansu ani czasu: porównaj je i w razie potrzeby popraw.','poprawka człowieka':'Twoja poprawka w dzienniku różni się od zegarka i to ona obowiązuje.'}[w.uwaga])
-      if(ukryj)przycisk(r,'Ukryj w dzienniku',async()=>{await one('koryguj',{wersja:z.dziennik,id:w.id,dostawca:'intervals',operacja:'wycofaj'});await one('zegarek',{typ:'synchronizuj'}).catch(()=>{});return 'Ukryto wpis.'},'grozny')
+    if(z.uwagi.length){
+      el(s,'h3','Zmiany w intervals.icu')
+      el(s,'p','Dziennik zmienia się tylko wtedy, gdy tak wybierzesz.','cichy')
     }
+    for(const w of z.uwagi)roznicaZeZrodlem(el(s,'div','','wiersz roznica'),w,{el,przycisk,wybierz:wybor=>one('zegarek',{typ:'zmiana',id:w.id,uwaga:w.uwaga,wybor,znak:w.znak,dziennik:z.dziennik})})
     if(z.ostatnie.length){
       el(s,'h3','Ostatnie treningi z zegarka')
       const lista=el(s,'ul')
@@ -1130,10 +1128,11 @@ async function rysuj(){
 async function start(){
   // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli. Link „Moje konto” też zachowuje rolę.
   // Z ekranu One, który potrzebuje zgody na dane o zdrowiu, link prowadzi od razu do tych pytań.
-  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',zOne=doOne||oZdrowie||oZgody||location.hash==='#konto'
+  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',oZegarek=location.hash==='#zegarek',zOne=doOne||oZdrowie||oZgody||oZegarek||location.hash==='#konto'
   if(zapamietajStart(location.hash)||zOne)history.replaceState(null,'',location.pathname)
   if(oZdrowie)aktywna='Dane o zdrowiu'
   if(oZgody)aktywna='Zgody'
+  if(oZegarek)aktywna='Zegarek'
   await wznow()
   if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola')??localStorage.getItem(ROLA_TELEFONU))}catch{}
   await rysuj()

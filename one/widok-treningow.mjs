@@ -320,6 +320,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(!cel&&!od){
       if(document.documentElement.hasAttribute('data-heritage'))wpisReczny(skroty,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:()=>strona(0),idz})
       formularzAktywnosci(skroty,'Dodaj trening inny niż bieg')
+      if(r.zegarekCzeka){
+        const p=el(skroty,'p',r.zegarekCzeka===1?'Jeden trening w intervals.icu różni się od dziennika. ':'Treningi, które w intervals.icu różnią się od dziennika · '+r.zegarekCzeka+'. ','uwaga')
+        el(p,'a','Zobacz i wybierz','centrum-link').href='/genesis#zegarek'
+      }
       if(r.propozycje.length)zZegarka(r.propozycje)
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')

@@ -105,6 +105,31 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
                 foto(o, 'zegarek-one-' + ekran)
             klik(a, 'Pobierz teraz')
             expect(widok).to_contain_text('Ostatnio sprawdzono', timeout=20000)
+            # Ktoś przesunął i usunął bieg w intervals.icu. One pokazuje różnicę, a dziennik zmienia się dopiero po wyborze (Dyrektor, 31.12.2026).
+            for polecenie in ['przesun i77 5', 'usun i77 6']:
+                serwer.stdin.write(polecenie + '\n')
+                serwer.stdin.flush()
+                serwer.stdout.readline()
+            klik(a, 'Pobierz teraz')
+            expect(widok).to_contain_text('W intervals.icu zmieniła się chwila startu.', timeout=20000)
+            expect(widok).to_contain_text('Tego treningu nie ma już w intervals.icu.')
+            expect(widok).to_contain_text('Dziennik zmienia się tylko wtedy, gdy tak wybierzesz.')
+            expect(widok).to_contain_text('W dzienniku: 61')
+            expect(widok.get_by_role('button', name='Zostaw jak w dzienniku', exact=True)).to_have_count(2)
+            assert a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'strona nie wystaje poza telefon'
+            foto(a, 'zegarek-roznice')
+            o.reload()
+            expect(o.locator('main')).to_have_attribute('aria-busy', 'false', timeout=20000)
+            klik(a, 'Przyjmij zmianę')
+            expect(a.locator('#komunikat')).to_have_text('Przyjęto zmianę. Poprzednie dane zostają w historii dziennika.')
+            expect(widok).not_to_contain_text('zmieniła się chwila startu')
+            expect(widok).to_contain_text('W dzienniku: 61')
+            klik(a, 'Zostaw jak w dzienniku')
+            expect(a.locator('#komunikat')).to_have_text('Dziennik bez zmian.')
+            expect(widok).not_to_contain_text('Zmiany w intervals.icu')
+            klik(a, 'Pobierz teraz')
+            expect(widok).to_contain_text('Ostatnio sprawdzono', timeout=20000)
+            expect(widok).not_to_contain_text('Zmiany w intervals.icu')
             # Plan na zegarek: osobna zgoda i osobne prawo do kalendarza. Rezygnacja w połowie drogi zostawia połączenie bez zmian.
             expect(widok).to_contain_text('Siły, roweru i odpoczynku nie wysyłamy.')
             with a.context.expect_page():
@@ -170,7 +195,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
             pole.fill('zly-kod~zly-znak')
             expect(c.locator('#widok')).to_contain_text('Zgódź się w karcie intervals.icu')
             pole.fill(kod)
-            expect(c.locator('#widok')).to_contain_text('W dzienniku: 61', timeout=20000)
+            # Jeden z 61 biegów usunięto wyżej w tym samym próbnym intervals.icu.
+            expect(c.locator('#widok')).to_contain_text('W dzienniku: 60', timeout=20000)
             klik(c, 'Rozłącz zegarek')
             # Rezygnacja nie zostawia połączenia.
             with c.context.expect_page():
