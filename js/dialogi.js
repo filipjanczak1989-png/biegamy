@@ -4,6 +4,7 @@
      okno(tekst)                                   -> Promise<undefined>   zamykane przyciskiem OK, Escape albo kliknięciem tła
      potwierdz(tekst, {tak, nie, niebezpieczne})   -> Promise<boolean>     true = „tak”; Escape/tło/„nie” = false; niebezpieczne: czerwony przycisk, fokus na „nie”
      zapytaj(tekst, wartosc)                       -> Promise<string|null> null = anulowano (Escape/tło/Anuluj); Enter w polu = OK
+     kartaIntervals()                              -> Promise<boolean>     blizna-643: karta przed zgodą OAuth intervals.icu (dane, cel, AI, link do polityki); nakładana na WATCH.odpalOAuth
    Wygląd: okienko od dołu ze wzornika (css/styl-biegamy.css: .st-arkusz-tlo, .st-arkusz, .st-przycisk, .st-pole); tu tylko dodatki (kolejność, czerwony przycisk, zawijanie tekstu).
    Dostępność: role=dialog, aria-modal, aria-labelledby, fokus wchodzi do okna i wraca do poprzedniego elementu, Tab krąży w oknie, Escape zamyka.
    Tekst zawsze przez textContent (nigdy innerHTML): komunikaty błędów z serwera nie wstrzykną znaczników. */
@@ -18,6 +19,7 @@
     '.bmd-arkusz{width:100%;max-width:520px;max-height:88vh;overflow:auto;box-sizing:border-box;padding:12px 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--st-karta,var(--card,#0f0f14));border:1px solid var(--st-linia2,rgba(255,255,255,0.13));border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 20px 50px rgba(0,0,0,0.7);color:var(--st-tekst,var(--fg,#f0ede8));font-family:var(--st-font-tekst,"DM Sans",sans-serif);}' +
     '.bmd-arkusz::before{content:"";display:block;width:40px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--st-linia2,rgba(255,255,255,0.13));}' +
     '.bmd-tekst{margin:0 0 16px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--st-tekst,var(--fg,#f0ede8));}' +
+    '.bmd-tekst-link{margin:-6px 0 16px;font-size:14px;}.bmd-link{color:var(--st-akcent3,var(--accent,#ff7a3d));text-decoration:underline;}' +
     '.bmd-pole{display:block;width:100%;box-sizing:border-box;margin:0 0 16px;}' +
     '.bmd-przyciski{display:flex;flex-direction:column;gap:8px;}' +
     '.bmd-przyciski .st-przycisk{display:flex;width:100%;}' +
@@ -54,6 +56,17 @@
       p.id = id + '-t';
       p.textContent = String(opis.tekst == null ? '' : opis.tekst);
       ark.appendChild(p);
+      var link = null;
+      if (opis.link) {
+        link = element('a', 'bmd-link');
+        link.textContent = String(opis.link.tekst);
+        link.setAttribute('href', String(opis.link.href));
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener');
+        var akapitLinku = element('p', 'bmd-tekst bmd-tekst-link');
+        akapitLinku.appendChild(link);
+        ark.appendChild(akapitLinku);
+      }
       var pole = null;
       if (opis.pole) {
         pole = element('input', 'st-pole bmd-pole');
@@ -82,7 +95,7 @@
         if (poprzedni && typeof poprzedni.focus === 'function') { try { poprzedni.focus(); } catch (e) { /* element mógł zniknąć */ } }
         resolve(wynik);
       }
-      var fokusowalne = (pole ? [pole] : []).concat(przyciski);
+      var fokusowalne = (pole ? [pole] : []).concat(link ? [link] : [], przyciski);
       function naKlawisz(ev) {
         if (ev.key === 'Escape') {
           ev.preventDefault(); ev.stopPropagation();
@@ -148,7 +161,44 @@
     });
   }
 
-  var API = { okno: okno, potwierdz: potwierdz, zapytaj: zapytaj };
+  /* blizna-643 (31.12.2026, warunki API intervals.icu): przed przejściem do zgody OAuth krótka karta „Nowość”: jakie dane pobieramy i po co
+     (aktywności i ślad GPS, wskaźniki wellness, użycie w AI), z linkiem do polityki. Jedno miejsce dla wszystkich wejść (Dziś, onboarding,
+     profil, banery „Połącz ponownie”): okienka nakładamy na WATCH.odpalOAuth, więc każdy przycisk dostaje kartę bez zmian w sb.js.
+     „Nie teraz”, Escape i tło nie łączą niczego. Teksty stałe, bez danych użytkownika. */
+  var KARTA_ICU = {
+    tekst: 'Nowość: łączysz BiegaMy z intervals.icu. Pobierzemy z niego Twoje treningi z zegarka razem ze śladem GPS trasy, a jeśli się zgodzisz, także dzienne wskaźniki regeneracji: tętno spoczynkowe, HRV, czas snu i gotowość. Mogą też iść tam zaplanowane treningi, jeśli zgodzisz się na zapis w kalendarzu. Pokazujemy je Tobie i Twojemu trenerowi, a raporty i plany powstają z pomocą modeli AI (Anthropic, Google). Nie trenujemy modeli AI na Twoich danych. Odłączysz się w każdej chwili w Profilu.',
+    link: { tekst: 'Polityka prywatności', href: 'privacy.html#wellness' },
+    dalej: 'Dalej do intervals.icu',
+    nie: 'Nie teraz'
+  };
+  function kartaIntervals() {
+    return wKolejce({
+      tekst: KARTA_ICU.tekst,
+      link: KARTA_ICU.link,
+      przyciski: [
+        { etykieta: KARTA_ICU.dalej, klasa: 'st-przycisk', wynik: function () { return true; } },
+        { etykieta: KARTA_ICU.nie, klasa: 'st-przycisk st-przycisk--drugi', wynik: function () { return false; } }
+      ],
+      anuluj: function () { return false; }, fokus: 0, enter: 0
+    });
+  }
+  function zalozKarteIntervals() {
+    var W = g.WATCH;
+    if (!W || typeof W.odpalOAuth !== 'function' || W.odpalOAuth.bmKarta) return;
+    var oryginal = W.odpalOAuth;
+    var zKarta = function (returnTo) {
+      return kartaIntervals().then(function (tak) { if (tak) return oryginal.call(W, returnTo); });
+    };
+    zKarta.bmKarta = true;
+    W.odpalOAuth = zKarta;
+  }
+  zalozKarteIntervals();
+  if (g.document && typeof g.document.addEventListener === 'function') {
+    g.document.addEventListener('DOMContentLoaded', zalozKarteIntervals);
+    if (typeof g.addEventListener === 'function') g.addEventListener('load', zalozKarteIntervals);
+  }
+
+  var API = { okno: okno, potwierdz: potwierdz, zapytaj: zapytaj, kartaIntervals: kartaIntervals };
   g.BM_DIALOGI = API;
   if (typeof g.okno === 'undefined') g.okno = okno;
   if (typeof g.potwierdz === 'undefined') g.potwierdz = potwierdz;

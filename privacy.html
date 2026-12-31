@@ -91,11 +91,11 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
   <div class="meta-bar">
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      Obowiązuje od: 18 grudnia 2026
+      Obowiązuje od: 31 grudnia 2026
     </div>
     <div class="meta-item">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
-      Wersja 1.7 · <a href="#zmiany">co się zmieniło</a>
+      Wersja 1.8 · <a href="#zmiany">co się zmieniło</a>
     </div>
   </div>
 
@@ -141,7 +141,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
       <li id="trasy"><strong>Trasy treningów z zegarka</strong> — jeśli łączysz konto z zegarkiem (intervals.icu), od 1 grudnia 2026 z każdego treningu ze śladem GPS zapisujemy <strong>kształt trasy</strong>: sam rysunek linii, bez współrzędnych i bez informacji, w którym miejscu na mapie przebiega. Widzisz go Ty i Twój trener. Dla biegów zapisujemy też <strong>wersję publiczną</strong> tego kształtu, z której usunięty jest początek i koniec trasy (400–500 m wokół startu i mety). Innym osobom pokazujemy ją <strong>wyłącznie wtedy, gdy masz profil publiczny i wyrazisz na to osobną zgodę</strong> (pytanie w aplikacji albo przełącznik „Pokazuj moje trasy na mapie innym” w profilu; domyślnie jest wyłączony). Gdy zgoda jest włączona, zapisujemy dodatkowo <strong>linię trasy do pokazania na mapie innym</strong>: współrzędne już bez początku i końca trasy (te same 400–500 m), bez czasu i tempa. Zgodę cofasz tym samym przełącznikiem w profilu: od tej chwili Twoich tras nie pokazujemy nikomu poza Tobą i trenerem, a zapisane linie <strong>od razu usuwamy</strong>. <strong>Pełna mapa trasy</strong> (od startu do mety) w szczególe treningu jest tylko dla Ciebie i Twojego trenera: współrzędne pobieramy wtedy z intervals.icu na czas wyświetlenia mapy i <strong>nigdzie ich nie zapisujemy</strong>. Przy włączonej zgodzie inne osoby mogą zobaczyć na mapie wyłącznie linię bez początku i końca trasy, bez zaznaczonego startu i mety. Cel: pokazanie przebiegu treningu Tobie i trenerowi, a za Twoją zgodą także społeczności. Osobny przypadek śladu GPS uczestników wyprawy opisuje <a href="#akcja">sekcja 13</a>.</li>
       <li><strong>Komunikacja</strong> — wiadomości i komentarze między Tobą a trenerem oraz znajomymi, powiadomienia. Cel: komunikacja w ramach coachingu i społeczności.</li>
       <li><strong>Dane techniczne</strong> — dane sesji logowania oraz — jeśli włączysz powiadomienia — identyfikator subskrypcji push i typ przeglądarki. Cel: działanie i bezpieczeństwo aplikacji.</li>
-      <li><strong>Klucze integracji</strong> — jeśli łączysz konto z intervals.icu (a w przyszłości bezpośrednio z Garmin Connect), przechowujemy dane potrzebne do połączenia (patrz sekcja 5).</li>
+      <li><strong>Połączenia z integracjami</strong> — jeśli łączysz konto z intervals.icu (a w przyszłości bezpośrednio z Garmin Connect), przechowujemy token dostępu OAuth potrzebny do połączenia (patrz sekcja 5). Od 31 grudnia 2026 intervals.icu łączy się wyłącznie przez OAuth: kluczy API nie przyjmujemy i nie używamy.</li>
     </ul>
     <p>Konto w BiegaMy może założyć osoba, która ukończyła 16 lat. Młodsi korzystają z aplikacji za zgodą rodzica lub opiekuna.</p>
   </div>
@@ -166,12 +166,14 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <p>Aplikacja przetwarza <strong>dane dotyczące zdrowia</strong>, które w RODO są kategorią szczególną (art. 9). Są to, w zależności od tego, co sam wprowadzisz:</p>
     <ul>
       <li>tętno (z ręcznego wpisu lub importu z zegarka),</li>
+      <li>dzienne wskaźniki regeneracji z zegarka, jeśli połączysz intervals.icu i zgodzisz się na ich odczyt: tętno spoczynkowe, zmienność rytmu serca (HRV), czas snu i wskaźnik gotowości (opis niżej),</li>
       <li>waga, wzrost, podstawowa i całkowita przemiana materii (BMR/TDEE),</li>
       <li>kalorie i makroskładniki spożywanych posiłków,</li>
       <li>w miarę rozwoju planowana jest analiza zmienności rytmu serca (HRV),</li>
       <li>opcjonalnie w ankiecie wstępnej — <strong>zdjęcia/skany wyników badań krwi</strong>, jeśli sam zdecydujesz się je dołączyć.</li>
     </ul>
     <p id="analiza-czeslawa">Analiza Czesława działa tylko wtedy, gdy ją włączysz (karta „Nowość: Czesław analizuje Twoje treningi” albo przełącznik „Analiza Czesława” w Ustawieniach, sekcja Prywatność). Czesław porównuje wtedy Twój ostatni trening z planem i ze średnią z Twoich treningów tego samego rodzaju z ostatnich 4 tygodni (dystans, tempo, tętno i Twoje odczucie) i liczy kilometry z tego i poprzedniego tygodnia. Skrót tych danych, bez nazwiska i danych kontaktowych, trafia do modelu AI. Treści rozmowy nie zapisujemy. Twój trener widzi analizę tylko wtedy, gdy masz ją włączoną. Wyłączysz ją jednym kliknięciem w Ustawieniach; od tej chwili Czesław nie korzysta z Twoich danych o zdrowiu. Zapisujemy, kiedy i na jaki tekst karty się zgodziłeś.</p>
+    <p id="wellness"><strong>Wskaźniki regeneracji z zegarka (wellness).</strong> Ta funkcja działa tylko wtedy, gdy połączysz intervals.icu i na ekranie zgody intervals.icu zgodzisz się na odczyt wskaźników wellness (uprawnienie WELLNESS:READ). Przy synchronizacji pobieramy z ostatnich 7 dni cztery dzienne wartości: <strong>tętno spoczynkowe, zmienność rytmu serca (HRV), czas snu i wskaźnik gotowości</strong>, i zapisujemy je u siebie dzień po dniu. Waga, ocena snu, VO2max i saturacja (SpO2) z tego źródła nie są pobierane ani zapisywane. Po co: pokazać Ci regenerację obok treningów oraz uwzględnić Twoją formę w raportach, planach i porannym podsumowaniu; część z nich powstaje z użyciem modeli AI (sekcja 5). Kto widzi: Ty i Twój trener, nikt inny. Jak wyłączyć: odłącz intervals.icu w Profilu (okienko pyta, czy usunąć też pobrane dane o zdrowiu; domyślnie tak) albo cofnij uprawnienie wellness w ustawieniach połączeń intervals.icu; od tej chwili wskaźników nie pobieramy. Zapisane dane przechowujemy do czasu ich usunięcia przy odłączeniu albo razem z kontem (sekcja 9).</p>
     <div class="highlight">
       <p>Dane o zdrowiu przetwarzamy <strong>wyłącznie na podstawie Twojej wyraźnej zgody</strong> i tylko po to, by analizować Twoją formę i wspierać planowanie treningu oraz diety. Nie udostępniamy ich nikomu poza dostawcami wymienionymi w sekcji 5 i możesz je w każdej chwili usunąć. BiegaMy nie jest usługą medyczną i nie zastępuje porady lekarza.</p>
     </div>
@@ -190,12 +192,12 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
 
     <div class="svc">
       <div class="svc-name"><a href="https://intervals.icu/privacy" target="_blank" rel="noopener">intervals.icu</a> — import treningów z zegarka</div>
-      <div class="svc-desc">Jeśli połączysz konto, pobieramy Twoje aktywności z intervals.icu (dane z Garmin/Polar/Coros/Suunto, które sam tam podłączasz) i zapisujemy je jako treningi w BiegaMy. Twój klucz API jest przechowywany po stronie serwera i <strong>nigdy nie jest odczytywany przez przeglądarkę</strong>. Do intervals.icu nie wysyłamy żadnych Twoich danych poza tym, co potrzebne do połączenia (Twój identyfikator i klucz). Z intervals.icu pobieramy też ślad GPS treningu: do policzenia kształtu trasy (sekcja 2) oraz, gdy otwierasz mapę własnego treningu, na czas jej wyświetlenia.</div>
+      <div class="svc-desc">Jeśli połączysz konto, pobieramy Twoje aktywności z intervals.icu (dane z Garmin/Polar/Coros/Suunto, które sam tam podłączasz) i zapisujemy je jako treningi w BiegaMy. Łączysz się przez OAuth: zgodę wyrażasz na stronie intervals.icu, a token dostępu jest przechowywany po stronie serwera i <strong>nigdy nie jest odczytywany przez przeglądarkę</strong> (hasła do intervals.icu nie widzimy). Prosimy o trzy uprawnienia: odczyt aktywności (ACTIVITY:READ), odczyt wskaźników wellness (WELLNESS:READ, sekcja 4) i zapis w kalendarzu (CALENDAR:WRITE, do wysyłania zaplanowanych treningów na zegarek). Do intervals.icu nie wysyłamy żadnych Twoich danych poza tym, co potrzebne do połączenia (kod autoryzacji i token) oraz treningów, które sam wysyłasz na zegarek. Z intervals.icu pobieramy też ślad GPS treningu: do policzenia kształtu trasy (sekcja 2) oraz, gdy otwierasz mapę własnego treningu, na czas jej wyświetlenia.</div>
     </div>
 
     <div class="svc">
       <div class="svc-name">Dostawcy usług sztucznej inteligencji: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google</a> (modele Gemini) i <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic</a> (modele Claude) — podmioty przetwarzające na podstawie umowy</div>
-      <div class="svc-desc">Część funkcji działa z użyciem modeli AI tych dwóch dostawców, z którymi mamy umowę powierzenia przetwarzania. Trafia do nich wyłącznie to, co jest potrzebne do danej funkcji, zawsze po stronie serwera i bez Twojego adresu e-mail. <strong>Google (Gemini)</strong>: asystent „Okienko” — treść Twojego pytania, poprzednie wymiany w tej rozmowie oraz, gdy odpowiedź tego wymaga, dane z aplikacji potrzebne do odpowiedzi (np. Twoje ostatnie treningi), a przy wyszukiwaniu w sieci wyłącznie treść pytania; okładki zawodów — opis imprezy (typ, miejsce, pora roku), bez danych osobowych. <strong>Anthropic (Claude)</strong>: raporty, plany i analizy — odpowiednie dane treningowe i zdrowotne (w tym treningi zaimportowane z zegarka); rozpoznawanie zdjęć — zdjęcie treningu lub posiłku, które sam wysyłasz; sprawdzanie zdjęć we Wpisach — zdjęcie, które chcesz dołączyć do wpisu, zanim ktokolwiek je zobaczy; model dostaje tylko obraz (bez treści wpisu, imienia i adresu e-mail), a my zapisujemy wyłącznie wynik sprawdzenia, nie kopię obrazu. Żaden z dostawców AI nie dostaje kształtu ani współrzędnych Twoich tras. Dostawcy ci mają siedziby w Stanach Zjednoczonych i dane mogą być tam przetwarzane; przekazanie odbywa się na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję Europejską (art. 46 RODO) albo innego mechanizmu uznanego w RODO, zgodnie z umową z danym dostawcą.</div>
+      <div class="svc-desc">Część funkcji działa z użyciem modeli AI tych dwóch dostawców, z którymi mamy umowę powierzenia przetwarzania. Trafia do nich wyłącznie to, co jest potrzebne do danej funkcji, zawsze po stronie serwera i bez Twojego adresu e-mail. <strong>Google (Gemini)</strong>: asystent „Okienko” — treść Twojego pytania, poprzednie wymiany w tej rozmowie oraz, gdy odpowiedź tego wymaga, dane z aplikacji potrzebne do odpowiedzi (np. Twoje ostatnie treningi), a przy wyszukiwaniu w sieci wyłącznie treść pytania; okładki zawodów — opis imprezy (typ, miejsce, pora roku), bez danych osobowych. <strong>Anthropic (Claude)</strong>: raporty, plany i analizy — odpowiednie dane treningowe i zdrowotne (w tym treningi zaimportowane z zegarka); rozpoznawanie zdjęć — zdjęcie treningu lub posiłku, które sam wysyłasz; sprawdzanie zdjęć we Wpisach — zdjęcie, które chcesz dołączyć do wpisu, zanim ktokolwiek je zobaczy; model dostaje tylko obraz (bez treści wpisu, imienia i adresu e-mail), a my zapisujemy wyłącznie wynik sprawdzenia, nie kopię obrazu. Żaden z dostawców AI nie dostaje kształtu ani współrzędnych Twoich tras. Dostawcy ci mają siedziby w Stanach Zjednoczonych i dane mogą być tam przetwarzane; przekazanie odbywa się na podstawie standardowych klauzul umownych zatwierdzonych przez Komisję Europejską (art. 46 RODO) albo innego mechanizmu uznanego w RODO, zgodnie z umową z danym dostawcą. <strong>Nie trenujemy modeli AI na danych użytkowników.</strong></div>
     </div>
 
     <div class="svc">
@@ -254,7 +256,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <h4>Zabezpieczenia</h4>
     <ul>
       <li>Dostęp do danych chroni mechanizm zabezpieczeń na poziomie wierszy bazy (Row Level Security) — anonimowi użytkownicy nie mają dostępu do danych.</li>
-      <li>Klucz API do intervals.icu jest trzymany po stronie serwera i niedostępny dla przeglądarki.</li>
+      <li>Token dostępu OAuth do intervals.icu jest trzymany po stronie serwera i niedostępny dla przeglądarki.</li>
       <li>Zrzuty ekranu i skany badań przechowujemy w prywatnym, niepublicznym magazynie plików. Zdjęcia profilowe (avatary) są dostępne pod publicznym adresem — nie umieszczaj tam treści, których nie chcesz upubliczniać.</li>
     </ul>
     <h4>Kto widzi Twoje dane</h4>
@@ -268,7 +270,7 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
   <div class="section" id="retencja">
     <div class="section-num">07</div>
     <div class="section-title">Jak długo przechowujemy dane</div>
-    <p>Twoje dane przechowujemy tak długo, jak długo masz konto w BiegaMy. Gdy usuniesz konto, dane treningowe, zdrowotne i klucze integracji są <strong>usuwane natychmiast</strong> (szczegóły w sekcji 9).</p>
+    <p>Twoje dane przechowujemy tak długo, jak długo masz konto w BiegaMy. Gdy usuniesz konto, dane treningowe, zdrowotne i tokeny integracji są <strong>usuwane natychmiast</strong> (szczegóły w sekcji 9).</p>
     <p><strong>Trasy i zgody.</strong> Kształt trasy i jego wersję publiczną przechowujemy razem z treningiem: tak długo, jak trening jest na Twoim koncie, i usuwamy je razem z nim (także przy usunięciu konta). Współrzędnych pobieranych do mapy nie przechowujemy wcale. Informację o zgodzie na pokazywanie tras i datę Twojej odpowiedzi trzymamy w profilu, dopóki masz konto. Po cofnięciu zgody albo przejściu na profil prywatny linie tras zapisane do pokazania innym na mapie są <strong>od razu usuwane</strong>, a publiczny kształt przestaje być pokazywany. Ponowne włączenie zgody nie przywraca ich samo: linie powstają od nowa z ostatnich 30 dni i z kolejnych treningów.</p>
     <p>Kopie zapasowe infrastruktury mogą przez krótki czas zawierać dane, zanim zostaną nadpisane w zwykłym cyklu tworzenia backupów. Rejestrujemy jedynie techniczny fakt usunięcia konta (bez Twoich danych osobowych).</p>
   </div>
@@ -297,14 +299,14 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <p>Konto usuniesz samodzielnie: <strong>Profil → Ustawienia → Usuń konto</strong>. Dla bezpieczeństwa poprosimy o wpisanie frazy „USUŃ KONTO" (oraz hasła, jeśli logujesz się e-mailem).</p>
     <h4>Co dokładnie się dzieje</h4>
     <ul>
-      <li><strong>Trwale usuwamy:</strong> wszystkie treningi razem z kształtami ich tras (także w wersji publicznej) i liniami zapisanymi do mapy, dane diety i profilu żywieniowego, dane zdrowotne i ankietę wstępną (w tym skany badań krwi), rekordy, powiadomienia, subskrypcje push, dane mini-gier, <strong>klucz API intervals.icu (a w przyszłości tokeny Garmin Connect)</strong>, zapisy na zawody, posty i znajomości.</li>
+      <li><strong>Trwale usuwamy:</strong> wszystkie treningi razem z kształtami ich tras (także w wersji publicznej) i liniami zapisanymi do mapy, dane diety i profilu żywieniowego, dane zdrowotne i ankietę wstępną (w tym skany badań krwi), rekordy, powiadomienia, subskrypcje push, dane mini-gier, <strong>token połączenia z intervals.icu (a w przyszłości tokeny Garmin Connect)</strong>, zapisy na zawody, posty i znajomości.</li>
       <li><strong>Anonimizujemy Twój profil</strong> — dane osobowe są usuwane, a profil zostaje oznaczony jako „Usunięty użytkownik". Konto logowania jest dezaktywowane i pozbawione danych osobowych.</li>
       <li><strong>Pliki</strong> (zdjęcia, zrzuty ekranu, skany) są usuwane z magazynu.</li>
     </ul>
     <div class="highlight">
       <p>Celowo <strong>pozostają</strong> Twoje wiadomości i komentarze u ich odbiorców — ale podpisane już jako „Usunięty użytkownik", bez powiązania z Twoją tożsamością. Dzięki temu rozmowy innych osób pozostają spójne.</p>
     </div>
-    <p>Konta trenera nie można usunąć tą drogą — napisz do nas, a zajmiemy się tym ręcznie. Możesz też w każdej chwili odłączyć samą integrację (np. intervals.icu) bez usuwania konta — wtedy usuwamy klucz połączenia, a zaimportowane treningi pozostają. Jeśli cofniesz zgodę po stronie dostawcy (np. w Garmin Connect), dostaniemy o tym powiadomienie i usuniemy klucz połączenia tak samo; dane pobrane z Garmina usuwamy dodatkowo na Twoje żądanie.</p>
+    <p>Konta trenera nie można usunąć tą drogą — napisz do nas, a zajmiemy się tym ręcznie. Możesz też w każdej chwili odłączyć samą integrację (np. intervals.icu) bez usuwania konta — wtedy odwołujemy token u intervals.icu i usuwamy go u siebie, a zaimportowane treningi pozostają (okienko odłączenia pyta, czy usunąć też pobrane wskaźniki wellness i kopię szczegółów treningów; domyślnie tak). Jeśli cofniesz zgodę po stronie dostawcy (np. w Garmin Connect), dostaniemy o tym powiadomienie i usuniemy token połączenia tak samo; dane pobrane z Garmina usuwamy dodatkowo na Twoje żądanie.</p>
   </div>
 
   <!-- 10 -->
@@ -325,7 +327,13 @@ hr{border:none;border-top:1px solid var(--border);margin:32px 0;}
     <div class="section-num">11</div>
     <div class="section-title">Kontakt i zmiany</div>
     <p>Jeśli aktualizujemy tę politykę, zmienimy datę „Obowiązuje od" na górze, a o istotnych zmianach poinformujemy w aplikacji. Dalsze korzystanie z BiegaMy po zmianie oznacza zapoznanie się z nową wersją.</p>
-    <h4 id="zmiany">Co się zmieniło w wersji 1.7 (18 grudnia 2026)</h4>
+    <h4 id="zmiany">Co się zmieniło w wersji 1.8 (31 grudnia 2026)</h4>
+    <ul>
+      <li><strong>Połączenie z intervals.icu</strong> (sekcje 2, 5, 6, 7, 9): od 31 grudnia 2026 łączysz się wyłącznie przez OAuth. Zamiast klucza API przechowujemy po stronie serwera token dostępu, a zapisane wcześniej klucze API usunęliśmy. Opisaliśmy, o jakie uprawnienia prosimy i jak odłączyć integrację.</li>
+      <li><strong>Wskaźniki regeneracji z zegarka</strong> (sekcja 4): opisaliśmy, które cztery dzienne wartości pobieramy z intervals.icu (tętno spoczynkowe, HRV, czas snu, gotowość), po co, kto je widzi i jak to wyłączyć.</li>
+      <li><strong>Modele AI</strong> (sekcja 5): dopisaliśmy, że nie trenujemy modeli AI na danych użytkowników.</li>
+    </ul>
+    <h4 id="zmiany-1-7">Co się zmieniło w wersji 1.7 (18 grudnia 2026)</h4>
     <ul>
       <li><strong>Analiza Czesława</strong> (sekcja 4): opisaliśmy, że Czesław porównuje Twój ostatni trening także ze średnią z Twoich treningów tego samego rodzaju z ostatnich 4 tygodni i liczy kilometry z tego i poprzedniego tygodnia.</li>
     </ul>

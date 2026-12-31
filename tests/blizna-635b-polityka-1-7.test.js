@@ -35,25 +35,25 @@ test('(1) zdanie 1.7 słowo w słowo, raz, jako drugie zdanie akapitu analizy w 
   assert.equal(ile(EN, 'from the last 4 weeks'), 2, 'akapit i wpis w historii');
 });
 
-test('(2) nagłówek: wersja 1.7 z 18 grudnia 2026 w obu językach, jedna wersja i jedna data', () => {
-  assert.match(PL, /Obowiązuje od: 18 grudnia 2026\n/); assert.match(EN, /Effective: 18 December 2026\n/);
-  assert.match(PL, /Wersja 1\.7 · <a href="#zmiany">co się zmieniło<\/a>/); assert.match(EN, /Version 1\.7 · <a href="#zmiany">what changed<\/a>/);
+test('(2) nagłówek: od blizny 643 wersja 1.8 z 31 grudnia 2026 w obu językach (1.7 z 18 grudnia zostaje w historii), jedna wersja i jedna data', () => {
+  assert.match(PL, /Obowiązuje od: 31 grudnia 2026\n/); assert.match(EN, /Effective: 31 December 2026\n/);
+  assert.match(PL, /Wersja 1\.8 · <a href="#zmiany">co się zmieniło<\/a>/); assert.match(EN, /Version 1\.8 · <a href="#zmiany">what changed<\/a>/);
   assert.equal(ile(PL, 'Obowiązuje od:'), 1); assert.equal(ile(EN, 'Effective:'), 1);
-  assert.deepEqual(PL.match(/Wersja 1\.\d+/g), ['Wersja 1.7']); assert.deepEqual(EN.match(/Version 1\.\d+/g), ['Version 1.7']);
+  assert.deepEqual(PL.match(/Wersja 1\.\d+/g), ['Wersja 1.8']); assert.deepEqual(EN.match(/Version 1\.\d+/g), ['Version 1.8']);
 });
 
-test('(3) historia: 1.7 pod kotwicą zmiany (tam prowadzi „co się zmieniło”) z jednym wpisem, pod nią 1.6 pod zmiany-1-6, potem 1.5 i 1.4; kotwice unikalne', () => {
+test('(3) historia: 1.7 pod kotwicą zmiany-1-7 (od blizny 643 „co się zmieniło” prowadzi do 1.8) z jednym wpisem, pod nią 1.6 pod zmiany-1-6, potem 1.5 i 1.4; kotwice unikalne', () => {
   for (const [h, n17, wpis, n16, n15, n14] of [
-    [PL, '<h4 id="zmiany">Co się zmieniło w wersji 1.7 (18 grudnia 2026)</h4>', WPIS_PL, '<h4 id="zmiany-1-6">Co się zmieniło w wersji 1.6 (17 grudnia 2026)</h4>',
+    [PL, '<h4 id="zmiany-1-7">Co się zmieniło w wersji 1.7 (18 grudnia 2026)</h4>', WPIS_PL, '<h4 id="zmiany-1-6">Co się zmieniło w wersji 1.6 (17 grudnia 2026)</h4>',
       '<h4 id="zmiany-1-5">Co się zmieniło w wersji 1.5 (8 grudnia 2026)</h4>', '<h4 id="zmiany-1-4">Co się zmieniło w wersji 1.4 (2 grudnia 2026)</h4>'],
-    [EN, '<h4 id="zmiany">What changed in version 1.7 (18 December 2026)</h4>', WPIS_EN, '<h4 id="zmiany-1-6">What changed in version 1.6 (17 December 2026)</h4>',
+    [EN, '<h4 id="zmiany-1-7">What changed in version 1.7 (18 December 2026)</h4>', WPIS_EN, '<h4 id="zmiany-1-6">What changed in version 1.6 (17 December 2026)</h4>',
       '<h4 id="zmiany-1-5">What changed in version 1.5 (8 December 2026)</h4>', '<h4 id="zmiany-1-4">What changed in version 1.4 (2 December 2026)</h4>']]) {
     const kolejne = [n17, wpis, n16, n15, n14];
     for (const s of kolejne) assert.equal(ile(h, s), 1, s);
     const p = kolejne.map((s) => h.indexOf(s));
     assert.deepEqual([...p].sort((a, b) => a - b), p, 'kolejność: 1.7, jej wpis, 1.6, 1.5, 1.4');
     assert.equal(ile(h.slice(p[0], p[2]), '<li>'), 1, 'pod 1.7 dokładnie jeden punkt');
-    assert.equal(ile(h, 'id="zmiany"'), 1);
+    assert.equal(ile(h, 'id="zmiany"'), 1, 'kotwica zmiany stoi przy bieżącej wersji (1.8, pilnuje blizna-643)');
     const ids = [...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]); assert.equal(new Set(ids).size, ids.length, 'kotwice unikalne');
   }
 });
