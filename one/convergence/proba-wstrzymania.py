@@ -62,6 +62,12 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         k, t = wejdz('Kasia', 'Wejdź', 360, 800), wejdz('Filip', re.compile('^Trener$'), 1366, 768)
         cel = next(o['id'] for o in api(t, 'rozmowy', {})['podopieczni'] if 'Kasia' in o['nazwa'])
         dzis = api(k, 'tydzienPlanu', {})['dzis']
+        # W niektóre dni tygodnia przykładowa Kasia ma już dziś bieg i nowy trening byłby od razu „zrobiony”. Próba potrzebuje dnia bez biegu.
+        for w in [w for w in api(k, 'treningi', {})['wpisy'] if w['dzien'] == dzis]:
+            if w['dostawca'] == 'aktywnosc':
+                api(k, 'wycofajAktywnosc', {'id': w['id'], 'wersja': w['rewizja'], 'aktywna': False})
+            else:
+                api(k, 'koryguj', {'wersja': api(k, 'porownaj', {})['wersja'], 'id': w['id'], 'dostawca': w['dostawca'], 'operacja': 'wycofaj'})
         w = api(t, 'tydzienPlanu', {'cel': cel})
         for j in [j for j in w['jednostki'] if j['data'] == dzis and j['autor'] == 'trener']:
             w['wersje']['trener'] = api(t, 'decyzjaBiegu', {'cel': cel, 'id': j['id'], 'wersja': w['wersje']['trener'], 'decyzja': 'odwołano'})['wersja']

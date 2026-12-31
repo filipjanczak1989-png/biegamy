@@ -361,12 +361,13 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     if(przed!==null)zakres.przed=przed
     const h=tylkoPlan?await api('historiaBiegow',{cel,kalendarz:true}):await api('historiaSerii',zakres)
     const pomiaryWersji=new Map()
-    // Tuż przed przyciskiem „Zatwierdź” pytamy o ból od nowa: zawodnik mógł go pokazać, gdy formularz był już otwarty (XXXIII-02). Bez zgody na „ból”
-    // serwer odmawia i ekran o niczym nie wspomina. Zatwierdzenia to nie blokuje, bo decyzja należy do trenera.
+    // Tuż przed przyciskiem „Zatwierdź” pytamy o ból od nowa: zawodnik mógł go pokazać, gdy formularz był już otwarty (XXXIII-02). Najpierw plan osoby,
+    // bo do niego trener ma zgodę: mówi tylko, ile zgłoszeń mu pokazano. O treść pytamy dopiero wtedy, więc bez zgody na „ból” nie ma ani wzmianki, ani odmowy w dzienniku. Zatwierdzenia to nie blokuje, bo decyzja należy do trenera.
     const bolPrzedDecyzja=async miejsce=>{
       const uwaga=el(miejsce,'p','','uwaga')
       uwaga.hidden=true
       try{
+        if(!(await api('tydzienPlanu',{cel})).bolTrwa)return uwaga.remove()
         const trwa=(await api('bol',{cel})).zgloszenia.filter(b=>b.stan==='trwa')
         if(!trwa.length)return uwaga.remove()
         uwaga.textContent='Trwa zgłoszony ból · '+trwa.map(b=>b.miejsce+', '+b.nasilenie.toLowerCase()+', od '+b.dzien).join(' · ')+'. Sprawdź, czy ten trening nadal pasuje.'
