@@ -269,17 +269,17 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
       if(poZdjeciu)return poZdjeciu
     }
     // Co wysyłamy: nowe i zmienione, a przyjęte, lecz niewidoczne, dopiero po kwadransie. Wpisu, który wymaga sprawdzenia, sami nie ruszamy.
-    const nowe=stalo?[]:wPlanie.filter(e=>{
+    const doWyslania=stalo?[]:wPlanie.filter(e=>{
       const st=stany.get(e.external_id)
       if(!st||st.stan==='czeka')return true
       if(st.stan==='podejrzany')return false
       if(st.stan==='wymaga sprawdzenia')return st.powod==='niewidoczny'&&zmieniony(e)
       return zmieniony(e)||st.stan==='wysłano'&&!uwaga&&teraz-Math.max(jest.get(e.external_id).kiedy,pol.plan_ostatnio??0)>=ZWLOKA
     })
-    for(let i=0;i<nowe.length;i+=PACZKA){
+    for(let i=0;i<doWyslania.length;i+=PACZKA){
       // Alarm mógł przyjść w trakcie tej wysyłki. Sprawdzamy tuż przed każdą paczką, a to, co już wyszło, osoba zobaczy na liście.
       if(stoi(konto))break
-      const partia=nowe.slice(i,i+PACZKA),dawne=new Map(partia.map(e=>[e.external_id,stany.get(e.external_id)]))
+      const partia=doWyslania.slice(i,i+PACZKA),dawne=new Map(partia.map(e=>[e.external_id,stany.get(e.external_id)]))
       // Numer zapisujemy przed wysłaniem, bez podpisu. Gdy odpowiedź zginie, a trening zostanie odwołany albo osoba się rozłączy, wiemy, co usunąć.
       // Znany stan zostaje w pamięci: przerwana wysyłka wraca do kolejki jako „czeka” i idzie od nowa pod tym samym numerem.
       transakcja(()=>{for(const e of partia)if(dawne.get(e.external_id)?.stan!=='wysłano'||zmieniony(e))zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz,null)})
@@ -303,6 +303,8 @@ export function wysylkaPlanu({klient=null,klientDawny=null,db,terminy,p,zegar,dz
         if(!o)bezNumeru.add(e.external_id)
       }})
     }
+    // Gdy alarm przerwał wysyłkę, dalej liczy się tylko to, co naprawdę wyszło.
+    const nowe=doWyslania.filter(e=>wyslaneTeraz.has(e.external_id))
     // Dopiero kalendarz potwierdza zapis. Gdy wpisu jeszcze nie widać, trening zostaje „wysłany” i sprawdzamy go ponownie za chwilę, bez wysyłania.
     if(nowe.length&&uwaga!==BEZ_ODCZYTU){
       const k=await kalendarzOsoby(zapytaj,zJson,api,konto,klucz,dzis)

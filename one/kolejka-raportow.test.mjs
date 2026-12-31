@@ -27,7 +27,8 @@ test('zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi 
   assert.equal(wszedl,false,'raport ustępuje')
   koniec();koniec()
   ;(await r)()
-  const stale=k.zwykle(),od=performance.now(),pusc=await k.wejdz()
+  const stale=k.zwykle(),od=performance.now(),pusc=await Promise.race([k.wejdz(),new Promise(ok=>setTimeout(ok,3000,null))])
+  if(!pusc){stale();assert.fail('stały ruch zagłodził raport')}
   assert.ok(performance.now()-od>=55,'czekał na zwykłe polecenie')
   const czeka=[k.wejdz(),k.wejdz()]
   assert.throws(()=>k.wejdz(),e=>e.kod===503)
@@ -38,6 +39,9 @@ test('zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi 
 test('serwer: dziesięć raportów naraz, a zgłoszenie bólu i zdanie o 112 wracają przed ostatnim. Cofnięta zgoda działa także na raport, który czekał',{timeout:60000},async t=>{
   const x=await swiat(t,{zakresy:['plan','treningi','odczucia','bol'],srodowisko:{beta:'Zamknięta Beta'}}),{ok,post}=x.s
   const piotr=await x.wejdz('piotr','trener'),ania=await x.wejdz('ania'),q={od:'2026-12-21',do:'2026-12-27'}
+  // Każde polecenie, także odrzucone, zwalnia swoje miejsce. Inaczej drugi raport nie wszedłby nigdy.
+  const dwa=(async()=>{await post('zestawienieZespolu',{od:1},piotr);return (await post('zestawienieZespolu',q,piotr)).s})()
+  assert.equal(await Promise.race([dwa,new Promise(ok=>setTimeout(ok,8000,'stoi'))]),200)
   const kolej=[],raporty=Array.from({length:10},(_,i)=>post('zestawienieZespolu',q,piotr).then(r=>{kolej.push('raport');return r.s}))
   const bol=ok('zapiszBol',{id:'b'.repeat(32),wersja:0,dzien:'2026-12-23',miejsce:'Kolano',strona:'prawa',nasilenie:'Silny',wplyw:'Nie trenuję',opis:'',stan:'trwa',koniec:null,dlaTrenera:true},ania).then(()=>kolej.push('ból'))
   const pomoc=ok('czeslaw',{miejsce:'ogolne',tekst:'Mam silny ból w klatce piersiowej'},ania).then(w=>{assert.match(w.tresc,/112/);kolej.push('112')})

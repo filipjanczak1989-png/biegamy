@@ -729,7 +729,7 @@ const lista=[
   // RC XXXIII, XXXIV i XXXV, Never Lose a Run VII: wstrzymanie wysyłki, powrót trenera i sprzeczny dzień.
   ["plan-zegarka.mjs","    if(wstrzymany(konto))wstrzymaj(konto)\n","",'wstrzymanie.test.mjs'],
   ["plan-zegarka.mjs","      if(stoi(konto))break\n","",'wstrzymanie.test.mjs'],
-  ["plan-zegarka.mjs","    const nowe=stalo?[]:wPlanie.filter","    const nowe=wPlanie.filter",'wstrzymanie.test.mjs'],
+  ["plan-zegarka.mjs","    const nowe=doWyslania.filter(e=>wyslaneTeraz.has(e.external_id))\n","    const nowe=doWyslania\n",'wstrzymanie.test.mjs'],
   ["plan-zegarka.mjs","pola.plan_odcisk&&w?{...pola,plan_odcisk:'!'+w+' '+pola.plan_odcisk}:pola","pola",'wstrzymanie.test.mjs'],
   ["plan-zegarka.mjs","&&stanWpisu(w.podpis).powod!=='inna')","   )",'wstrzymanie.test.mjs'],
   ["plan-zegarka.mjs","    if(wstrzymany(konto))return 'blokada'\n","",'wstrzymanie.test.mjs'],
