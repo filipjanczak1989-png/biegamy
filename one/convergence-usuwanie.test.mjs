@@ -1,4 +1,5 @@
 import {dokumentSerii} from './seria-sqlite.mjs'
+import {tabelePrzeliczenia} from './heritage/przeliczenie.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {copyFileSync,existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
@@ -173,6 +174,8 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'heritage_podstawy',[{nr,podstawa:'ocena'}])
     wiersze(db,'heritage_oceny',[{...o,nr,czas:1,reguly:'v1',wynik:'[]'}])
     wiersze(db,'heritage_medale',[{...o,nr,id:'easy_rider',czas:1}])
+    tabelePrzeliczenia(db)
+    wiersze(db,'heritage_odzyskane',[{...o,id:'60km_tydzien',nr,czas:1,zapisano:2,wlasna:0}])
     wiersze(db,'heritage_import',[{...o,para:K('para'),n:1,podpis:'p',pomiar:'2026-12-20 5000 m'}])
     wiersze(db,'heritage_stan',[{...o,v:1,h:K('stan')}])
     wiersze(db,'heritage_sygnaly',[{...o,lista:JSON.stringify([K('sygnal sportowy')])}])

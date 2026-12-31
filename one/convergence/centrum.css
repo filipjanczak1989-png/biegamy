@@ -28,6 +28,7 @@ input,select,textarea{font:inherit;padding:9px 10px;border-radius:10px;border:1p
 .wiersz{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--linia)}
 .wiersz:first-of-type{border-top:0}
 .wiersz>span:first-child{flex:1 1 200px}
+.wiersz.roznica{display:grid;justify-items:start;gap:6px}
 .znak{display:inline-block;padding:2px 9px;border-radius:999px;font-size:13px;border:1px solid var(--linia);color:var(--cichy);margin:2px 4px 2px 0}
 .znak.tak{border-color:var(--ok);color:var(--ok)}
 .znak.nie{border-color:var(--linia)}

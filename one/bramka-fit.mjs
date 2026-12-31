@@ -30,6 +30,24 @@ function osobnyTrening(m,w,osobny){
   return kolizje.length?{decyzja:{wybor:'osobny',dziennik:m.wersja,kolizje:[...uznaneZaOsobne(w),...kolizje]}}:{}
 }
 
+// Usunięcie i przesunięcie u zewnętrznego dostawcy (Dyrektor, 31.12.2026): One pokazuje różnicę, a o dzienniku decyduje osoba. Start wpisu jest
+// podpisany w Heritage od pierwszej rewizji, także w 1.4.6, więc nie zmieniamy go w miejscu. Dawny wpis zostaje wycofany z całą historią, a nowy ma
+// numer źródła z dopiskiem __2, __3… Następne synchronizacje trafiają w ten, który obowiązuje.
+const zNumeru=id=>{const [,baza,n]=/^(.+)__(\d{1,3})$/.exec(id)??[,id,1];return {baza,n:+n}}
+// numer u źródła -> wpis, który dziś go reprezentuje: czynny, a gdy żaden nie jest czynny, ostatni.
+function wpisyZrodla(m,dostawca){
+  const mapa=new Map()
+  for(const {id,dostawca:d,wersje} of m.historia){
+    if(d!==dostawca)continue
+    const {baza,n}=zNumeru(id),byl=mapa.get(baza),aktywny=wersje.at(-1).aktywny,ostatni=Math.max(n,byl?.ostatni??0)
+    if(!byl||(aktywny===byl.aktywny?n>byl.n:aktywny))mapa.set(baza,{id,n,ostatni,aktywny,wersje})
+    else byl.ostatni=ostatni
+  }
+  return mapa
+}
+// Tabele, które wskazują wpis dziennika: rodzaj, ocena, odpowiedzi trenera i wykonanie planu. Idą za wpisem.
+const PRZY_WPISIE=['rodzaje_biegow','odczucia_treningu','odpowiedzi_treningu','wykonania_planu']
+
 // Zasada pomiaru 1 (Dyrektor, 31.12.2026; reguły w sport-science/zasady-wysilku.mjs, Cloud II). Dwa urządzenia zmierzyły jeden bieg: podpowiadamy
 // pomiar pełniejszy, potem z lepszego źródła, a wybiera osoba. Kolejność importu nie ma znaczenia. Gdy wybierze nowy pomiar, wpis w dzienniku zostaje
 // ten sam, razem z oceną, komentarzami i planem, a zmieniają się jego liczby. Dawne liczby są w historii wpisu.
@@ -139,12 +157,12 @@ export function bramka(db,terminy,{dopuszczona}={}){
     wymagaj(ZEWNETRZNE.includes(dostawca)&&Array.isArray(partia)&&partia.length>0&&partia.length<=500)
     return transakcja(p,s,(k,m)=>{
       const odbiorca=p.odbiorcaOceny(s,k.konto),aktywne=m.wpisy.slice()
-      const znane=new Map(m.historia.filter(x=>x.dostawca===dostawca).map(x=>[x.id,x.wersje]))
+      const znane=wpisyZrodla(m,dostawca)
       const kolizje=w=>aktywne.filter(x=>!tenSam(w,x)&&pokrycie(w,x)).map(opisWpisu)
       const wyniki=partia.map(({zrodlo:rodzaj,urzadzenie=null,decyzja=null,start:znany=null,prywatny=false,...pomiar})=>{
         const d=dziennik().otworz(k.org,k.konto)
         d.port(rodzaj,dostawca)(pomiar)
-        const [w]=d.wpisy(),wersje=w&&znane.get(w.id)
+        const [w]=d.wpisy(),wersje=w&&znane.get(w.id)?.wersje
         wymagaj(w&&[null,'dzien'].includes(znany)&&typeof prywatny==='boolean')
         // Wpis ze starej aplikacji, w którym zegarek dopisał się do ręcznego, zna dzień, a nie godzinę.
         if(znany)w.start=znany
@@ -161,7 +179,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
           if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})
           const nowy={...w,odbiorca:prywatny?null:odbiorca,wersja:1,typ:'import',aktywny:true,urzadzenie,...(decyzja?{decyzja:{...decyzja,kolizje:inne}}:{})}
           zapisz(k,nowy)
-          znane.set(w.id,[nowy])
+          znane.set(w.id,{id:w.id,n:1,ostatni:1,aktywny:true,wersje:[nowy]})
           aktywne.push(w)
           return wynik('zapisana')
         }
@@ -181,11 +199,57 @@ export function bramka(db,terminy,{dopuszczona}={}){
         if(w.metry!==z.metry)rewizja('dystans',w.metry)
         if(w.czas!==z.czas||w.ruch!==z.ruch)rewizja('opis',undefined,{nazwa:z.nazwa??'',czas:w.czas,ruch:w.ruch})
         aktywne[aktywne.findIndex(x=>tenSam(x,z))]=z
-        znane.set(z.id,[...wersje,z])
+        znane.set(w.id,{...znane.get(w.id),wersje:[...wersje,z]})
         return wynik('poprawiona',inaczej)
       })
       zanotuj(wyniki)
       return wyniki
+    })
+  }
+  // Wybór osoby przy różnicy ze źródłem. co: usun (trening zniknął albo przestał być biegiem), start (inna chwila), pomiar (źródło ma inne liczby niż
+  // poprawka człowieka). Zanim osoba wybierze, dziennik się nie zmienia. zanotuj() zapisuje decyzję adaptera w tej samej transakcji.
+  function zmianaZrodla(p,s,dostawca,{id,co,dziennik:wersja,pomiar=null},zanotuj=()=>{}){
+    wymagaj(ZEWNETRZNE.includes(dostawca)&&typeof id==='string'&&['usun','start','pomiar'].includes(co)&&(co==='usun')===(pomiar===null))
+    return transakcja(p,s,(k,m,stan)=>{
+      wymagaj(wersja===m.wersja,409)
+      const jest=wpisyZrodla(m,dostawca).get(id)
+      wymagaj(jest?.aktywny,409)
+      let z=odczyt(k.org,k.konto).findLast(x=>x.dostawca===dostawca&&x.id===jest.id)
+      const rewizja=(typ,...zmiana)=>zapisz(k,z={...z,...poKorekcie(z,typ,...zmiana)})
+      const liczby=w=>{
+        if(w.metry!==z.metry)rewizja('dystans',w.metry)
+        if(w.czas!==z.czas||w.ruch!==z.ruch||(w.nazwa??'')!==(z.nazwa??''))rewizja('opis',undefined,{nazwa:w.nazwa??'',czas:w.czas,ruch:w.ruch})
+      }
+      z={...z,nazwa:z.nazwa??''}
+      const wolne=w=>{
+        const kolizje=m.wpisy.filter(x=>!tenSam(z,x)&&!osobne(z,x)&&!osobne(x,z)&&(co==='start'?pokrycie(w,x):start(x)!=='dzien'&&nakladanie(w,x))).map(opisWpisu)
+        if(kolizje.length)throw Object.assign(Error('O tej porze jest już inny trening.'),{kod:409,kolizje})
+      }
+      if(co==='usun')rewizja('wycofaj')
+      else if(co==='pomiar'){
+        wolne({...z,czas:pomiar.czas})
+        liczby({...pomiar,nazwa:z.nazwa})
+      }else{
+        const {zrodlo:rodzaj,urzadzenie=null,...liczbyZrodla}=pomiar,d=dziennik().otworz(k.org,k.konto),dawny=z,reczne=poprawiony(jest.wersje),nowyId=id+'__'+(jest.ostatni+1)
+        wymagaj(nowyId.length<=48,409)
+        d.port(rodzaj,dostawca)({...liczbyZrodla,id:nowyId})
+        const [w]=d.wpisy(),odbiorca=p.odbiorcaOceny(s,k.konto)
+        wymagaj(w)
+        wolne(reczne?{...w,czas:z.czas}:w)
+        rewizja('wycofaj')
+        // Pary, które osoba uznała za osobne treningi, zostają osobne.
+        const osobneOd=[...uznaneZaOsobne(dawny),...m.wpisy.filter(x=>!tenSam(x,dawny)&&osobne(x,dawny)).map(opisWpisu)]
+        z={...w,nazwa:'',odbiorca:dawny.odbiorca===odbiorca?odbiorca:null,wersja:1,typ:'import',aktywny:true,urzadzenie,przeniesionyZ:dawny.id,
+          ...(osobneOd.length?{decyzja:{wybor:'osobny',dziennik:m.wersja,kolizje:osobneOd}}:{})}
+        zapisz(k,z)
+        // Poprawka człowieka zostaje przy treningu, jako jego kolejna rewizja.
+        if(reczne)liczby(dawny)
+        if(dawny.przypisanie&&dawny.dzien===z.dzien)zapisz(k,z={...z,typ:'przypisanie',wersja:z.wersja+1,przypisanie:dawny.przypisanie})
+        for(const t of PRZY_WPISIE)if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t))
+          db.prepare(`UPDATE ${t} SET wpis=? WHERE org=? AND konto=? AND dostawca=? AND wpis=?`).run(nowyId,k.org,k.konto,dostawca,dawny.id)
+      }
+      zanotuj({reczne:co==='start'&&(z.metry!==pomiar.metry||z.czas!==pomiar.czas||z.ruch!==pomiar.ruch)})
+      return {wersja:stan().wersja}
     })
   }
   // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go. zrodlo: skąd był plik (gpx bez znacznika, tcx albo fit).
@@ -427,5 +491,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const w=ostatni.get(org,konto,id)
     return w&&JSON.parse(w.zapis)
   }
-  return {wybory,wlasny,odczyt,podpowiedz,telefon,gpx,reczny,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
+  return {wybory,wlasny,odczyt,podpowiedz,telefon,gpx,reczny,zrodlo,zmianaZrodla,wpisyZrodla,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
 }

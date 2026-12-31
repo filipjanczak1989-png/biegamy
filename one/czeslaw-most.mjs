@@ -21,13 +21,15 @@ const PODPOWIEDZI={
 }
 const POWITANIE={asystent:'Jestem '+IMIE+'. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
   trener:'Jestem '+IMIE+'. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem '+IMIE+'. Znam grafik, stanowiska i urządzenia studia.'}
+// Pytania, na które odpowiedź jest radą. W wariancie bez rekomendacji ich nie podsuwamy.
+const O_RADE=new Set(['Czy zwiększam kilometraż zbyt szybko?','Czy kilometraż rośnie zbyt szybko?','Dlaczego ostatni trening poszedł gorzej?'])
 const blad=kod=>Object.assign(Error(IMIE),{kod})
 const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).sort().join()===nazwy.sort().join()
 
 // Pierwszy odczyt zespołu po starcie serwera liczy wszystkie osoby od nowa. Na wolnym komputerze trwa to dłużej niż zwykłe cztery sekundy,
 // a przerwany odczyt kończył się błędem całej odprawy. Teraz ma czas, a gdy i tego zabraknie, odpowiedzią jest „spróbuj za chwilę” (503).
 const DLUGIE=new Set(['porannyBrief','panelTrenera','zestawienieZespolu'])
-export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
+export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne,rekomendacje=true}={}){
   if(typeof uslugi?.czeslaw!=='function')return null
   // u: {id,rewizja,adres}. Silnik traktuje to jak nieprzezroczysty uchwyt sesji i tylko podaje dalej.
   const wykonaj=async(u,typ,q)=>{
@@ -40,7 +42,9 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
       throw e
     }
   }
-  const cz=uslugi.czeslaw({wykonaj})
+  const cz=uslugi.czeslaw({wykonaj,rekomendacje})
+  // Wariant bez rekomendacji: ekran wie o nim od pierwszej odpowiedzi, a gotowe pytania to same odczyty.
+  const BEZ_RAD=rekomendacje?{}:{rekomendacje:false},powitaj=t=>rekomendacje?t:t+' Rekomendacje treningowe są wyłączone.',pytania=l=>rekomendacje?l:l.filter(x=>!O_RADE.has(x))
   // Retencja bez udziału użytkownika. Serwer woła sprzątanie przy każdym żądaniu (także cudzym i także przed kopią danych) oraz co godzinę,
   // gdy nikt nic nie robi. Najwyżej raz na minutę; cofnięty zegar nie blokuje sprzątania.
   let ostatnio=-Infinity
@@ -68,12 +72,12 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000,paraOne}={}){
         if(!pola(reszta,'miejsce')&&!pola(reszta,'cel','miejsce')||ostroznosc!==undefined&&(reszta.cel!==undefined||!poprawna(ostroznosc)))throw blad(400)
         const m=miejsce(q.miejsce),o=await osobowosc(u),lista=await cz.osobowosci(u),pamiec=lista.find(x=>x.id===o).pamiec
         if((m==='zawodnik')!==(q.cel!==undefined)||m==='zawodnik'&&o!=='trener')throw blad(400)
-        if(m==='zawodnik')return {osobowosc:o,miejsce:m,cel:q.cel,powitanie:'Rozmawiamy o jednym zawodniku. Mówię tyle, ile wolno Ci dziś o nim zobaczyć.',podpowiedzi:PODPOWIEDZI.trener.zawodnik,pamiec:false,historia:[],
+        if(m==='zawodnik')return {osobowosc:o,miejsce:m,cel:q.cel,...BEZ_RAD,powitanie:powitaj('Rozmawiamy o jednym zawodniku. Mówię tyle, ile wolno Ci dziś o nim zobaczyć.'),podpowiedzi:pytania(PODPOWIEDZI.trener.zawodnik),pamiec:false,historia:[],
           propozycje:await cz.propozycje(u),odprawa:null}
         // Przy wstrzymanym treningu nie ma gotowych pytań o plan i formę. Ekran, który je kopiuje, nie ma wtedy czego skopiować (Astra II, d5300127).
         if(ostroznosc)await cz.wznow(u,ostroznosc)
         const wyjasnienie=o==='asystent'?await cz.wyjasnienie(u):null,czuwa=o==='asystent'?await cz.ostroznosc(u):null
-        return {osobowosc:o,miejsce:m,powitanie:POWITANIE[o],podpowiedzi:wyjasnienie?.blokada?[]:PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne,pamiec,
+        return {osobowosc:o,miejsce:m,...BEZ_RAD,powitanie:powitaj(POWITANIE[o]),podpowiedzi:wyjasnienie?.blokada?[]:pytania(PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne),pamiec,
           historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o}),...(o==='asystent'?{wyjasnienie}:{}),...(czuwa?.nietrwale?{ostroznosc:czuwa}:{})}
       }
       if(typ==='czeslaw'){

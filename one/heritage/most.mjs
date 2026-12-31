@@ -47,6 +47,15 @@ export function zdarzenia(org,stan,medale,cele,wyzwania){
   for(const w of wyzwania)if(w.procent>=100)dodaj('Ukończone wyzwanie',[w.okres,w.id,w.start])
   return lista
 }
+// Pierwsze przeliczenie z całej historii nie zasypuje skrzynki: odzyskane odznaki są ciche, a zamiast nich stoi jedno podsumowanie z listą.
+export function zPodsumowaniem(org,kto,sport,medale,odzyskane){
+  const wazne=new Map(medale.filter(b=>b.stan==='ważna').map(b=>[b.id,b])),l=odzyskane.filter(o=>wazne.has(o.id))
+  if(!l.length)return sport
+  const pusty={kto,osoby:[],relacje:[],wpisy:[],pojedynki:[]},ciche=new Set(zdarzenia(org,pusty,l.map(o=>wazne.get(o.id)),[],[]).map(z=>z.nr))
+  return [...sport.map(z=>ciche.has(z.nr)?{...z,cicha:true}:z),...Object.entries(Object.groupBy(l,o=>o.nr)).map(([partia,lista])=>({
+    nr:createHash('sha256').update(JSON.stringify([org,kto,'Odzyskane osiągnięcia',+partia])).digest('hex'),typ:'Odzyskane osiągnięcia',
+    odznaki:lista.map(o=>({id:o.id,nazwa:definicje.find(d=>d.id===o.id)?.name??o.id,dzien:kluczDaty(new Date(o.czas))}))}))]
+}
 // Nigdy nie mieszaj decyzji dotyczącej importu z medalem za mobilność.
 // Zdobyta odznaka zostaje w gablocie także po korekcie treningu (Dyrektor, 31.12.2026). Ocena z dziennika jest obok, w polu one, a odebrać odznakę
 // może tylko osobne rozstrzygnięcie organizatora (heritage_decyzje).
@@ -179,14 +188,18 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         wyslane:stan.pojedynki.filter(d=>d.od===m.konto).length,
         wygrane:stan.pojedynki.filter(d=>d.stan==='koniec'&&d.wygrana===(m.konto===d.od?'autor':'adresat')).length,
         znajomi:stan.osoby.filter(o=>o.znajomy).length,
-        obserwowani:stan.osoby.filter(o=>o.obserwuje).length})
+        obserwowani:stan.osoby.filter(o=>o.obserwuje).length,
+        zaakceptowane:stan.relacje.filter(r=>r.typ==='znajomi'&&r.do===m.konto).length,
+        dawne:stan.relacje.filter(r=>r.typ==='znajomi'&&r.kiedy<t-365*86400000).length,
+        ...porty.fakty?.(s.id)},porty.rowery?.(s.id))
       m.sprawdzAktualnosc()
       const biegi=aktywnosci(m.zmiany,t)
       // Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage. Cel zmieniony później nie ocenia dawnego tygodnia.
       const celDawny=biegi.length&&p.celeTygodni?celW(p.celeTygodni(s.id),poniedzialek(kluczDaty(new Date(biegi.at(-1).utc)))):m.cel
       const medale=uzgodnij(wynik.lista,decyzje)
       const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
-      const sport=zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania)
+      const odzyskane=h.odzyskane()
+      const sport=zPodsumowaniem(m.org,stan.kto,zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania),medale,odzyskane)
       db.prepare('INSERT OR REPLACE INTO heritage_sygnaly VALUES(?,?,?)').run(m.org,m.konto,JSON.stringify(sport))
       return {sezon:sezon(biegi,t,cele[0].start),celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:celDawny,metry:tydzienImportu(biegi).map(b=>b.metry)}),
         historia:medale.map(b=>({...b,ocena:polityka(b,{
@@ -198,7 +211,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     wymagaj(Object.keys(q).length===(q.typ==='skrzynka'?1:2))
     const args=[m.org,m.konto]
     const sport=db.prepare('SELECT lista FROM heritage_sygnaly WHERE org=? AND konto=?').get(...args)
-    const lista=zdarzenia(m.org,grupa.czytaj(podmiot,'skrzynka'),[],[],[]).concat(JSON.parse(sport?.lista??'[]'))
+    const lista=zdarzenia(m.org,grupa.czytaj(podmiot,'skrzynka'),[],[],[]).concat(JSON.parse(sport?.lista??'[]').filter(z=>!z.cicha))
     m.sprawdzAktualnosc()
     if(q.typ==='przeczytano')wymagaj(typeof q.nr==='string'&&lista.some(w=>w.nr===q.nr))
     return wlasciciel.skrzynka(k,lista,q.nr,sprawdz)

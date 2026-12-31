@@ -83,4 +83,11 @@ if(wydawca)createInterface({input:process.stdin}).on('line',t=>{
   if(co==='haslo')wydawca.zmienHaslo(email,reszta.join(' '))
   if(co==='sesje')console.log(wydawca.otwarteSesje())
 })
+// Próba zegarka: ktoś przesuwa o trzy godziny albo usuwa n-ty od końca bieg w swoim intervals.icu.
+else if(icu)createInterface({input:process.stdin}).on('line',t=>{
+  const [co,atleta,n]=t.split(' '),w=[...icu.osoba(atleta).aktywnosci.values()].filter(a=>a.type==='Run').sort((a,b)=>b.start_date.localeCompare(a.start_date))[n]
+  if(co==='usun')icu.usun(atleta,w.id)
+  if(co==='przesun'){const ms=Date.parse(w.start_date)-3*3600000;icu.zmien(atleta,w.id,{start_date:new Date(ms).toISOString(),start_date_local:new Date(ms).toLocaleString('sv-SE',{timeZone:w.timezone}).replace(' ','T')})}
+  console.log(w.id)
+})
 else process.stdin.resume()

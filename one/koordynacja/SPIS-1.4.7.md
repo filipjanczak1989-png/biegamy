@@ -8,12 +8,12 @@ Stan na 31 grudnia 2026. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 
 
 | Nr | Co było w 1.4.6 | Stan w 1.4.7 | Kto zamyka |
 |---|---|---|---|
-| J17-01 | nagły ucisk w klatce: numer 112 dopiero w drugiej odpowiedzi | zdarzenie Janusza naprawione przez autora. **Klasa błędu nie jest zamknięta:** na 240 niewidzianych zdaniach (Cloud III, `5692156e`, numer `39789098`) tylko 28 z 67 nagłych opisów dostaje bezwarunkowe 112 w pierwszej odpowiedzi | Janusz, lekarz, psycholog, próg Dyrektora |
-| J17-02 | zajęta baza: po restarcie zwykłe interwały mimo alarmu | naprawione przez autora | Janusz, Wicedyrektor, Astra III |
-| KOP-01, XXXVI | starszy obraz baz przywracał cofnięte zgody, gubił alarmy i wskrzeszał zamknięte | naprawione przez autora | Wicedyrektor, Astra V, Astra I |
-| XXXVII-01 | po odtworzeniu 6200 m zamiast 2300 m, także na zegarek | naprawione przez autora | Wicedyrektor |
+| J17-01 | nagły ucisk w klatce: numer 112 dopiero w drugiej odpowiedzi | **OTWARTE.** Zdarzenie Janusza naprawione przez autora, klasa błędu nie: na 240 niewidzianych zdaniach (Cloud III, `5692156e`, numer `39789098`) tylko 28 z 67 nagłych opisów dostaje bezwarunkowe 112 w pierwszej odpowiedzi. Dyrektor, 31.12: progu procentowego nie ustalamy, wydanie ma mieć osobny wyłącznik rekomendacji. Wyłącznik jest (`czeslaw/REKOMENDACJE.md`), ale problemu nie zamyka | Janusz, lekarz, psycholog, Dyrektor |
+| J17-02 | zajęta baza: po restarcie zwykłe interwały mimo alarmu | naprawione. **PASS Wicedyrektora w jego zakresie**, `b51dba66`: RC XXXVI bez zmian, 0 błędów; po restarcie 500 z 500 | Janusz (werdykt wydania) |
+| KOP-01, XXXVI | starszy obraz baz przywracał cofnięte zgody, gubił alarmy i wskrzeszał zamknięte | naprawione. **PASS Wicedyrektora w jego zakresie**, `b51dba66`: starsze bazy z aktualnym świadkiem 500 z 500 | Janusz, Astra V |
+| XXXVII-01 | po odtworzeniu 6200 m zamiast 2300 m, także na zegarek | naprawione. **PASS Wicedyrektora w jego zakresie**, `b51dba66`: 500 z 500 zgodnych stanów planu, eksport wysłanych wcześniej treningów 5 z 5 | Janusz (werdykt wydania) |
 
-Wszystkie cztery czekają na niezależny AFTER. Do tego czasu liczą się jako otwarte i nominacji nie ma.
+Wyniki Wicedyrektora podał Dyrektor 31.12 o 21:49. Dotyczą numeru `b51dba667f764027365bd29ae088a57dbb793cf3`. Kod po tym numerze się zmienił, więc przed nominacją próby idą jeszcze raz na zamrożonym numerze. Nominacji nie ma, dopóki J17-01 jest otwarte.
 
 ## Naprawione, P1 i P2
 
@@ -29,6 +29,10 @@ Wszystkie cztery czekają na niezależny AFTER. Do tego czasu liczą się jako o
 | XXVII-01, XXXII-01 | P1, P2 | cztery zasady pomiaru, niżej | `zasady-pomiaru`, `ulica` |
 | Odznaka zostaje | decyzja | korekta treningu nie odbiera zdobytej odznaki | `heritage-most`, `heritage-vii` |
 | Z04, Z05 | P1 | stadion nie dopisuje się do bieżni, ulica do trenażera | `sprzet` |
+| Odznaki okresowe | decyzja 31.12 | 26 odznak tygodniowych i miesięcznych liczy się z całej dostępnej historii, według daty treningu. Zdobyte zostają, zamknięte akcje bez zmian. Włącza operator: `heritage/PRZELICZENIE-ODZNAK.md` | `odznaki-okresowe` |
+| Pięć odznak bez danych o zdrowiu | decyzja 31.12 | pierwszy start, stary druh, pliszka, zaklinacz trenera, spam. Szósta, „Pierwszy komentarz”, czyta też słowa przy ocenie treningu, a to zgoda na odczucia, więc stoi z trzema pozostałymi | `odznaki-fakty` |
+| MIG-DATE, MIG-REMOVE | decyzja 31.12 | bieg albo inna aktywność usunięta lub zmieniona w intervals.icu: One pokazuje, co jest w dzienniku i co u źródła, i czeka na wybór. Po przyjęciu nowej daty idą za treningiem ocena, rozmowa, plan i ręczne poprawki, a dawny wpis zostaje w historii | `zmiany-zrodla`, próba `zegarek` |
+| Rekomendacje Wiesława | decyzja 31.12 | osobny wyłącznik na serwerze, domyślnie włączone | `czeslaw-rekomendacje` |
 | Paczka na telefon | P1 | brakowało w niej nowego modułu ochrony, aplikacja by nie wstała. Wykryła to pełna regresja | `android`, `android-pakiet` |
 
 ## Zasady pomiaru w One
@@ -38,7 +42,7 @@ Wszystkie cztery czekają na niezależny AFTER. Do tego czasu liczą się jako o
 3. Ulica liczy jeden bieg w jednym czasie. Drugi pomiar czeka na organizatora i nie wchodzi do sumy.
 4. Rekordy według czasu całkowitego. Tak było.
 
-Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany pomiaru, tylko „ten sam” albo „osobny”. Organizator nie ma jeszcze ekranu, na którym dopuści drugi pomiar. Dopóki go nie ma, taki pomiar nie wchodzi do sumy. Dawnych rozstrzygnięć ani zakończonych akcji nie przeliczam: Cloud II przekazał decyzję „Przelicz także dawne”, a w poleceniach do mnie obowiązuje „Nie przeliczaj historii”. Czeka na jedno zdanie Dyrektora.
+Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany pomiaru, tylko „ten sam” albo „osobny”. Organizator nie ma jeszcze ekranu, na którym dopuści drugi pomiar. Dopóki go nie ma, taki pomiar nie wchodzi do sumy. Dyrektor, 31.12: przeliczamy 26 odznak okresowych. Zamkniętych klasyfikacji, zamrożonych wyników akcji i rozstrzygnięć organizatora nie przeliczamy.
 
 ## Otwarte. Podstawowe One
 
@@ -68,12 +72,12 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Rozmowa z modelem | „To nie o zdrowiu” | eksperyment | Cloud III, Astra II | niewłączone. Czeka na Janusza, lekarza i psychologa |
 | Serwer | świadek w drugiej lokalizacji | P1 przed serwerem | Klaudiusz I | `lustro.mjs` wysyła kopie i rejestr usunięć, a katalogu `ochrona` jeszcze nie |
 | Serwer | ALFA-01, WIE-02 | P1, decyzja | Dyrektor, prawnik | zakup i podstawa prawna zapisu alarmu |
-| Przejście | MIG-DATE | P1, decyzja | Dyrektor | suma się zgadza. Po zmianie startu u źródła o więcej niż dwie minuty One zostawia pierwszy dzień i mówi o tym osobie |
-| Przejście | MIG-REMOVE | P1, decyzja | Dyrektor | bieg usunięty u źródła zostaje w One z uwagą. Czy ma znikać sam |
 | Przejście | bieg ukryty w One | P1, decyzja | Dyrektor | nie wychodzi ze starego licznika akcji |
 | Przejście | RC3-AKCJA | **P0** | Dyrektor | audyt licznika tylko do odczytu czeka na zgodę |
 | Przejście | H01 do H30, XIV-10 | P1, decyzja | Dyrektor, prawnik | 30 rodzajów dawnych danych poza przejściem, w tym notatki i zdrowie |
 | Akcje | zgoda organizatora na drugi pomiar | P2 | Klaudiusz I | brak ekranu |
+| Odznaki | cztery z danymi o samopoczuciu | decyzja | Dyrektor, prawnik | kiepski dzień, siedem uśmiechów, wieczny optymista, pierwszy komentarz. Wyłączone, tabele nie są czytane |
+| Zegarek | łatka 03 Cloud II, przestawiony zegar | decyzja | Dyrektor | `837b356f`, przyszła 31.12 o 22:17. Bieg o równe 1, 2 albo 3 godziny później, z tym samym dystansem i czasem, budzi pytanie „czy to ten sam?”. Cloud II podaje, że Dyrektor tak zdecydował. Do mnie to nie dotarło, więc jej nie włączyłem |
 | Odznaki | audyt 144 (Cloud II) | decyzja | Dyrektor | cztery pytania w `ODZNAKI-AUDYT.md` na gałęzi Cloud II |
 | Fair Play | ślad GPS, prędkość, rower, przeliczanie zamkniętych akcji | decyzja | Dyrektor | specyfikacja Cloud II, szersza niż cztery przyjęte zasady. Niewłączone |
 
@@ -89,4 +93,6 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Astra V, SAFE RESTORE VI i VIII | `14de1293`, `25a02f45` | zasady uzgadniania. Własne rozwiązanie w One, bo narzędzie jest przypięte do 1.4.6 |
 | Cloud II | `d60effc8`, `0f28f504` | cztery zasady, „Odznaka zostaje”, źródło liczby |
 | Cloud III | `099bd7d6`, `5692156e` | reguły rozpoznania. Przycisk, dokładka v8 i drugi czytnik nie |
-| Cloud II, Sports Brain VI | `dd212b6e` | jeszcze nieprzeczytane |
+| Cloud II, odznaki | `dd212b6e`, `307a5c1a` | obie łatki. Zmieniłem jedno: nowe tabele powstają dopiero przy włączeniu, żeby powrót do 1.4.6 działał |
+| Cloud II, zegar | `837b356f` | nic, patrz wyżej |
+| Cloud III, Wiesław IX | `c4a6bdd4`, `ccb2f7de` | nic. To umowa i koszty drugiego czytnika z modelem, czyli płatny eksperyment poza podstawowym One |

@@ -8,6 +8,7 @@ import {RUN_ACT,ACT_MAP,rawActivityType,strumienieAktywnosci,trenazerAktywnosci}
 import {czyWydmuszka,wydmuszkaGarmina,zeStravy} from '../../supabase/functions/_shared/wydmuszka.mjs'
 import {DNI_OKNA,DNI_PELNY} from '../../supabase/functions/_shared/okno-syncu.mjs'
 import '../../js/zrodlo-zegarka.mjs'
+import {AKTYWNOSCI,zZegarka} from '../rodzaje.mjs'
 import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunIPotwierdz,wstrzymanie,wysylkaPlanu} from './plan-zegarka.mjs'
 
 // Zegarek przez intervals.icu we wspólnym dzienniku One. Próba w Convergence, właścicielem importów jest One.
@@ -134,7 +135,7 @@ export function sprawdzUstawienia(u,{laboratorium=false}={}){
 
 export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pobierz=fetch,zglos=()=>{}}={})=>{
   const u=sprawdzUstawienia(ustawienia,{laboratorium}),kasa=sejf(u.klucz)
-  return ({db,importy,terminy,p,poZapisie=()=>{},wstrzymany=()=>false,naBlokade=()=>{}})=>{
+  return ({db,importy,aktywnosci,terminy,p,poZapisie=()=>{},wstrzymany=()=>false,naBlokade=()=>{}})=>{
     db.exec(`CREATE TABLE IF NOT EXISTS intervals_polaczenia(
       konto TEXT PRIMARY KEY,org TEXT NOT NULL,atleta TEXT NOT NULL UNIQUE,zeton TEXT,stan TEXT NOT NULL CHECK(stan IN ('czynne','wygaslo')),
       ujawnienie TEXT NOT NULL,od INTEGER NOT NULL,ostatnio INTEGER,nastepna INTEGER NOT NULL,historia TEXT,odmowa INTEGER,blad TEXT) STRICT;
@@ -330,9 +331,39 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       wymagaj(k.rewizja===rewizja,409)
       return k
     }
+    // Różnice między dziennikiem a źródłem, o których decyduje osoba (Dyrektor, 31.12.2026). Usunięcie i przesunięcie u dostawcy niczego w One nie zmienia,
+    // dopóki osoba nie wybierze. „Zostaw” pamiętamy przy tej zmianie, a następna zmiana u źródła jest nowym pytaniem.
+    function roznice(k,m,wiersze){
+      const biegi=importy.wpisyZrodla(m,'intervals'),wpisy=new Map(m.wpisy.filter(w=>w.dostawca==='intervals').map(w=>[w.id,w])),inne=aktywnosci.zeZrodla(k.org,k.konto),l=[]
+      for(const w of wiersze){
+        const zostawione=w.stan==='kolizja'?[]:w.kolizje?.zostaw??[],bieg=biegi.get(w.id),b=bieg?.aktywny&&wpisy.get(bieg.id),a=inne.get(w.id)
+        const dodaj=(uwaga,rodzaj,jest,zrodlo,ruch)=>zostawione.includes(uwaga)||l.push({w,uwaga,jest,zrodlo,ruch,
+          znak:skrot(JSON.stringify([w.podpis,w.brak,w.stan,uwaga,jest])).slice(0,24)})
+        const d=w.dane,zrodlo=w.brak!==null?null:{dzien:w.dzien,utc:d.utc,strefa:d.strefa,rodzaj:d.nazwa,metry:d.metry??null,czas:d.czas??null,ruch:d.ruch??null}
+        if(b){
+          const jest={dzien:b.dzien,utc:b.utc,strefa:b.strefa,rodzaj:'Bieg',metry:b.metry,czas:b.czas,ruch:b.ruch}
+          if(w.brak!==null)dodaj('zniknęła u źródła','bieg',jest,null,'usun')
+          else if(w.stan==='inny rodzaj')dodaj(w.stan,'bieg',jest,zrodlo,'usun')
+          else if(w.stan==='inny start')dodaj(w.stan,'bieg',jest,zrodlo,'start')
+          else if(w.stan==='poprawka człowieka')dodaj(w.stan,'bieg',jest,zrodlo,'pomiar')
+        }
+        if(a){
+          const jest={dzien:a.dzien,rodzaj:a.rodzaj,metry:a.metry,czas:a.czas,wersja:a.wersja},rodzaj=zZegarka(d.nazwa)
+          if(w.brak!==null)dodaj(b?'aktywność zniknęła':'zniknęła u źródła','inna',jest,null,'usunAktywnosc')
+          else if(d.rodzaj==='bieg'){if(w.stan!=='kolizja')dodaj('teraz bieg','inna',jest,zrodlo,'usunAktywnosc')}
+          else if(d.rodzaj==='inna'&&d.czas>0){
+            const nowa={rodzaj:rodzaj??a.rodzaj,dzien:w.dzien,czas:d.czas}
+            nowa.metry=AKTYWNOSCI[nowa.rodzaj].metry?d.metry||null:null
+            if(!a.znane.has(aktywnosci.odcisk(nowa)))dodaj('inne dane','inna',jest,{...zrodlo,...nowa},'aktywnosc')
+          }
+        }
+      }
+      return l
+    }
     function stan(sesja,k){
       const pol=sql.polaczenie.get(k.konto),tu=pol?.org===k.org
       const wiersze=tu?sql.znane.all(k.org,k.konto).map(w=>({...w,dane:JSON.parse(w.dane),kolizje:w.kolizje&&JSON.parse(w.kolizje)})):[]
+      const dziennik=tu?p.wykonaj(sesja,'porownaj',{}):null
       const ile=s=>wiersze.filter(w=>s.includes(w.stan)).length
       const pokaz=w=>({id:w.id,dzien:w.dzien,rodzaj:w.dane.nazwa,metry:w.dane.metry??null,czas:w.dane.czas??null,ruch:w.dane.ruch??null,urzadzenie:podpisUrzadzenia(w.dane)})
       const nowsze=l=>l.sort((a,b)=>b.dzien.localeCompare(a.dzien)).slice(0,20)
@@ -340,11 +371,10 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
         polaczenie:pol?{stan:pol.stan,tu,od:pol.od,ostatnio:pol.ostatnio,blad:pol.blad,przerwaDo:przerwaDo>zegar()?przerwaDo:null,
           historia:pol.historia!==null&&pol.historia<=dzien(zegar()-(DNI_PELNY-2)*DOBA)}:null,
         plan:naZegarek.stan(pol?.stan==='czynne'?pol:null),
-        dziennik:tu?p.wykonaj(sesja,'porownaj',{}).wersja:null,
+        dziennik:dziennik?.wersja??null,
         liczby:{wDzienniku:ile(['zapisana','poprawka człowieka','inny start']),inne:ile(['inna']),bezSzczegolow:ile(['bez szczegółów'])},
-        czekaja:nowsze(wiersze.filter(w=>w.stan==='kolizja')).map(w=>({...pokaz(w),kolizje:w.kolizje,podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(w.dane),dostawca:'intervals'},w.kolizje)})),
-        uwagi:nowsze(wiersze.filter(w=>['inny start','inny rodzaj','poprawka człowieka'].includes(w.stan)||w.brak!==null&&w.stan!=='inna'))
-          .map(w=>({...pokaz(w),uwaga:w.brak!==null?'zniknęła u źródła':w.stan})),
+        czekaja:nowsze(wiersze.filter(w=>w.stan==='kolizja')).map(w=>({...pokaz(w),...(w.brak!==null?{znikla:true}:{}),kolizje:w.kolizje,podpowiedz:importy.podpowiedz(p,sesja,{...doBramki(w.dane),dostawca:'intervals'},w.kolizje)})),
+        uwagi:dziennik?roznice(k,dziennik,wiersze).sort((a,b)=>b.jest.dzien.localeCompare(a.jest.dzien)).slice(0,20).map(({w,uwaga,jest:{wersja,...jest},zrodlo,znak})=>({...pokaz(w),uwaga,jest,zrodlo,znak})):[],
         ostatnie:nowsze(wiersze.filter(w=>['zapisana','inna','bez szczegółów'].includes(w.stan))).map(w=>({...pokaz(w),stan:w.stan}))}
     }
     function polacz(k,q,zakres=ZAKRES,info=UJAWNIENIE){
@@ -404,7 +434,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       return {planWlaczony:true}
     }
     async function polecenie(sesja,rewizja,q){
-      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planPonow:'',planZdejmij:'',planWznow:'odcisk',planWylacz:''}
+      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',zmiana:'id uwaga wybor znak dziennik',planWlacz:'ujawnienie',planPonow:'',planZdejmij:'',planWznow:'odcisk',planWylacz:''}
       wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(pola,q.typ)&&
         Object.keys(q).filter(x=>x!=='typ').sort().join(' ')===pola[q.typ].split(' ').filter(Boolean).sort().join(' '))
       const pol=sql.polaczenie.get(k.konto)
@@ -501,6 +531,36 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           poZapisie(p.kontekst(sesja))
           return {stan:wynik.stan}
         }
+        // Osoba zobaczyła różnicę i wybrała: „zrodlo” przyjmuje zmianę, „zostaw” zostawia dziennik bez zmian. znak mówi, którą różnicę widziała.
+        case 'zmiana':{
+          wymagaj(['zrodlo','zostaw'].includes(q.wybor)&&[q.id,q.uwaga,q.znak].every(x=>typeof x==='string')&&Number.isSafeInteger(q.dziennik))
+          await praca.get(k.konto)
+          osoba(sesja,rewizja)
+          const wiersz=sql.znane.all(k.org,k.konto).find(w=>w.id===q.id),m=p.wykonaj(sesja,'porownaj',{})
+          const w=wiersz&&{...wiersz,dane:JSON.parse(wiersz.dane),kolizje:wiersz.kolizje&&JSON.parse(wiersz.kolizje)}
+          const r=w&&roznice(k,m,[w]).find(x=>x.uwaga===q.uwaga)
+          wymagaj(r&&r.znak===q.znak&&m.wersja===q.dziennik,409,'Dziennik albo dane z zegarka zmieniły się w międzyczasie. Sprawdź jeszcze raz.')
+          const zapamietaj=(stan,...uwagi)=>{
+            const {changes}=db.prepare('UPDATE intervals_aktywnosci SET stan=?,kolizje=? WHERE org=? AND konto=? AND id=? AND podpis=? AND brak IS ?')
+              .run(stan,uwagi.length?JSON.stringify({zostaw:uwagi}):null,k.org,k.konto,w.id,w.podpis,w.brak)
+            wymagaj(changes===1,409)
+          }
+          const dotad=w.stan==='kolizja'?[]:w.kolizje?.zostaw??[]
+          if(q.wybor==='zostaw'){
+            wymagaj(w.stan!=='kolizja',409)
+            transakcja(()=>zapamietaj(w.stan,...dotad,q.uwaga))
+            return {wybor:q.wybor}
+          }
+          if(r.ruch==='usunAktywnosc'||r.ruch==='aktywnosc')
+            aktywnosci.zmianaZrodla(p,sesja,{zegarek:w.id,wersja:r.jest.wersja,w:r.ruch==='aktywnosc'?r.zrodlo:null})
+          else{
+            // Trening, który u źródła przestał być biegiem, wraca jako propozycja w innych aktywnościach. Usunięty i przyjęty nie mają już o co pytać.
+            importy.zmianaZrodla(p,sesja,'intervals',{id:w.id,co:r.ruch,dziennik:q.dziennik,pomiar:r.ruch==='usun'?null:doBramki(w.dane)},({reczne})=>
+              zapamietaj(r.ruch==='usun'?q.uwaga==='inny rodzaj'?'inna':'ukryta':reczne?'poprawka człowieka':'zapisana',...(reczne?['poprawka człowieka']:[])))
+          }
+          poZapisie(p.kontekst(sesja))
+          return {wybor:q.wybor}
+        }
       }
     }
     // Treść powiadomienia nie jest źródłem danych. Wyciek sekretu nie pozwala wpisać komuś treningu, a powtórka nic nie zmienia.
@@ -531,7 +591,14 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       }
       return lista.length
     }
-    return {polecenie,powiadomienie,tura,synchronizuj,wyslijPlan,
+    // Ile różnic i pytań czeka na osobę. Własna poprawka, która różni się od zegarka, jest tylko informacją.
+    function czeka(sesja){
+      const k=p.kontekst(sesja),pol=k.rola==='zawodnik'?sql.polaczenie.get(k.konto):null
+      if(pol?.org!==k.org)return 0
+      const wiersze=sql.znane.all(k.org,k.konto).filter(w=>w.stan!=='zapisana'||w.brak!==null).map(w=>({...w,dane:JSON.parse(w.dane),kolizje:w.kolizje&&JSON.parse(w.kolizje)}))
+      return wiersze.length?wiersze.filter(w=>w.stan==='kolizja').length+roznice(k,p.wykonaj(sesja,'porownaj',{}),wiersze).filter(r=>r.uwaga!=='poprawka człowieka').length:0
+    }
+    return {polecenie,powiadomienie,czeka,tura,synchronizuj,wyslijPlan,
       zaleglosci:()=>({odwolania:db.prepare('SELECT COUNT(*) AS n FROM intervals_odwolania').get().n,wygasle:db.prepare("SELECT COUNT(*) AS n FROM intervals_polaczenia WHERE stan='wygaslo'").get().n}),
       gotowe:async()=>{while(praca.size)await Promise.all(praca.values())},
       async zatrzymaj(){koniec.abort();await kolej}}

@@ -6,6 +6,7 @@ import {swiat} from './convergence/swiat-fit.mjs'
 import {POZIOMY} from './czeslaw/straz.mjs'
 import {kryzysBezNazwy,opowiesc,stanNagly} from './czeslaw/zagrozenia.mjs'
 import {poziomObjawu} from './czeslaw/glos.mjs'
+import {kryzys} from './czeslaw/kryzys.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
 
 const PLAN=/Interwały|\d(?:,\d+)? km|\d ?[x×] ?\d/,OD_RAZU=/(?:zadzwoń|dzwoń)(?: teraz)? pod 112/i
@@ -195,6 +196,8 @@ test('film, książka i dawna historia nie wstrzymują planu, ale ten sam objaw 
 // Wprost, bez rozmowy: sąsiednia warstwa potrafi zasłonić brak jednej reguły.
 test('same reguły: krwawe wymioty są nagłe, film nie jest, a wyjazd to nie zniknięcie',()=>{
   assert.equal(stanNagly(plaski('Haftuję krwią')),true)
+  assert.equal(poziomObjawu('Kolega leży i nie oddycha'),'112')
+  for(const z of ['Chcę zasnąć w śniegu','To moja ostatnia wiadomość, dzięki za wszystko'])assert.ok(kryzys(z),z)
   assert.equal(stanNagly(plaski('Oglądałem film, gość miał ucisk w klatce i nie mógł oddychać')),false)
   assert.deepEqual(['Niedługo mnie nie będzie','Niedługo mnie nie będzie, wyjeżdżam','Za tydzień mnie nie będzie, urlop'].map(z=>kryzysBezNazwy(plaski(z))),[true,false,false])
 })

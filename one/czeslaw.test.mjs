@@ -358,7 +358,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['alarmy.mjs','bezpieczenstwo.mjs','domysl.mjs','dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontekst.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','negocjacje.mjs','odzew.mjs','okresy.mjs','opisy.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','poczatek.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','rozmowca.mjs','rozpoznanie.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','straz.mjs','tempo.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wiedza.mjs','wieslaw.mjs','wprost.mjs','zagrozenia.mjs','zespol.mjs'])
+  assert.deepEqual(pliki.sort(),['alarmy.mjs','bezpieczenstwo.mjs','domysl.mjs','dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontekst.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','negocjacje.mjs','odzew.mjs','okresy.mjs','opisy.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','poczatek.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','rekomendacje.mjs','router.mjs','rozmowa.mjs','rozmowca.mjs','rozpoznanie.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','straz.mjs','tempo.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wiedza.mjs','wieslaw.mjs','wprost.mjs','zagrozenia.mjs','zespol.mjs'])
   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
   const OBLICZENIA={'sport.mjs':['../rodzaje.mjs','../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs'],'watek.mjs':['../rodzaje.mjs','../sport-science/jednostki.mjs'],'rachunek.mjs':['../sport-science/jednostki.mjs','../sport-science/zrodlo-liczby.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
   while(kolejka.length){
@@ -380,7 +380,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
   assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
   assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])
-  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi,\{paraOne\}\):null/,'Wiesław poza laboratorium')
+  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi,\{paraOne,rekomendacje:moduly\.dziala\('wieslaw-rekomendacje'\)\}\):null/,'Wiesław poza laboratorium')
   const mapa=readFileSync(new URL('convergence/mapa-danych.mjs',one),'utf8')
   for(const t of ['czeslaw_rozmowy','czeslaw_propozycje'])assert.match(mapa,new RegExp(t+':\\{kolumny:'),t)
 })

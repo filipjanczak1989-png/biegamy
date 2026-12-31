@@ -26,7 +26,7 @@ Astry są w rezerwie do odbiorów, Wicedyrektor prowadzi niezależne egzaminy. K
 
 | Dostawa | Numer | Stan | Uwagi integratora |
 |---|---|---|---|
-| RC XXXVI i XXXVII, Wicedyrektor | fa2f13ff, ecdee87b | naprawione w 1.4.7, czeka na AFTER | `MAPA-1.4.7.md` |
+| RC XXXVI i XXXVII, Wicedyrektor | fa2f13ff, ecdee87b | naprawione w 1.4.7, PASS w jego zakresie na `b51dba66` | `MAPA-1.4.7.md` |
 | Wiesław VII, Klaudiusz Cloud III | 099bd7d6 | reguły włączone warunkowo w gałęzi roboczej, przycisk nie | Janusz, lekarz, psycholog |
 | Sports Brain IV i V, audyt odznak, Klaudiusz Cloud II | d60effc8, 0f28f504 | cztery zasady, „Odznaka zostaje” i źródło liczby włączone | reszta Fair Play i 144 odznaki czekają na decyzje |
 | Stała pomoc przy alarmie, Astra Cloud II | 5616f052 | włączone | |
