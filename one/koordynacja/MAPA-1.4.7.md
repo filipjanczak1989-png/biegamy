@@ -50,7 +50,7 @@ Nowych tabel i kolumn w bazach produktu nie ma, więc powrót do 1.4.6 jest moż
 
 | Sprawa | Narzędzie | 1.4.6 | 1.4.7 |
 |---|---|---|---|
-| J17-02: zajęta baza, restart | `ochrona-trwala`, tester RC XXXVI | plan 6,2 km po restarcie | trening stoi. RC XXXVI bez zmian: 0 błędów na 500 osobach po restarcie i na starym obrazie (`2aa95902`) |
+| J17-02: zajęta baza, restart | `ochrona-trwala`, tester RC XXXVI | plan 6,2 km po restarcie | trening stoi. RC XXXVI bez zmian: 0 błędów na 500 osobach po restarcie i na starym obrazie (`029c05af`) |
 | J17-02: zajęty też zapas | `ochrona-trwala` | jak wyżej | trzeci plik przyjmuje |
 | J17-02: żaden plik nie przyjmuje | `ochrona-trwala`, próba `ochrona` | jak wyżej | człowiek o tym wie, urządzenie pamięta, po nagłym końcu procesu „niepewny” |
 | Eksport po nieudanym zapisie | `j17` Astry III | trening w symulatorze kalendarza | 4 z 4 bez wysyłki |
@@ -73,6 +73,18 @@ Stary obraz baz, świadek na miejscu:
 | dzień wolny po zgłoszeniu bólu | Interwały | odpoczynek, osoba raz potwierdza stan |
 
 Ten sam obraz bez świadka planów: żaden z 500 planów nie jest podany jako pewny.
+
+## Zestawy na numerze roboczym
+
+| Zestaw | Numer | Wynik |
+|---|---|---|
+| pełna regresja | `f1bfdce4` | 2535: 2533 dobre, 0 błędów, 2 pominięte (tylko Windows; reguły Cloud III przy świadomym wyłączeniu) |
+| próby w Chrome | `39789098` | 74 dobre, 2 złe: `domyslna`, `odswiezenie`. Obie z winy próby, poprawione w `f1bfdce4` i powtórzone z dobrym wynikiem |
+| aktualizacja 1.4.5, 1.4.6, 1.4.7, powrót do 1.4.6 i ponownie 1.4.7 | `f1bfdce4` | dwa profile, wpisy zostały |
+| nowe celowe usterki | `39789098` | wykryte wszystkie |
+| Linux na GitHubie 53000195386 | `39789098` | czerwone zadania z próbami przez `odswiezenie`. Po jednym razie padły też `flagship` i `wstrzymanie`. Tej drugiej nie umiem powtórzyć: 12 z 12 dobrych u mnie, także o tej samej godzinie |
+
+To nie jest zestaw do nominacji. Przed nią wszystko idzie jeszcze raz na jednym, zamrożonym numerze.
 
 ## Czego te próby nie mówią
 

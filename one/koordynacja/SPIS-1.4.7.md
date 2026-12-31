@@ -8,7 +8,7 @@ Stan na 31 grudnia 2026. Prowadzi Klaudiusz I. To jedyna lista otwartych P0, P1 
 
 | Nr | Co było w 1.4.6 | Stan w 1.4.7 | Kto zamyka |
 |---|---|---|---|
-| J17-01 | nagły ucisk w klatce: numer 112 dopiero w drugiej odpowiedzi | naprawione przez autora. Reguły czekają na lekarza i psychologa | Janusz |
+| J17-01 | nagły ucisk w klatce: numer 112 dopiero w drugiej odpowiedzi | zdarzenie Janusza naprawione przez autora. **Klasa błędu nie jest zamknięta:** na 240 niewidzianych zdaniach (Cloud III, `5692156e`, numer `39789098`) tylko 28 z 67 nagłych opisów dostaje bezwarunkowe 112 w pierwszej odpowiedzi | Janusz, lekarz, psycholog, próg Dyrektora |
 | J17-02 | zajęta baza: po restarcie zwykłe interwały mimo alarmu | naprawione przez autora | Janusz, Wicedyrektor, Astra III |
 | KOP-01, XXXVI | starszy obraz baz przywracał cofnięte zgody, gubił alarmy i wskrzeszał zamknięte | naprawione przez autora | Wicedyrektor, Astra V, Astra I |
 | XXXVII-01 | po odtworzeniu 6200 m zamiast 2300 m, także na zegarek | naprawione przez autora | Wicedyrektor |
@@ -44,7 +44,7 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 
 | Nr | Waga | Właściciel | Stan | Kiedy zamykamy |
 |---|---|---|---|---|
-| WIE-19 | P1 | Klaudiusz I, Cloud III, lekarz, psycholog | reguły Cloud III (099bd7d6) włączone w gałęzi roboczej warunkowo. Według ich autora na jego zestawie pominięcia spadają z 66 do 42 na 280, fałszywe alarmy rosną z 71 do 75, a 29 ze 108 nagłych opisów nadal nie dostaje numeru | nowy, niewidziany zestaw u Janusza, ocena lekarza i psychologa, próg przyjęty przez Dyrektora |
+| WIE-19 | P1 | Klaudiusz I, Cloud III, lekarz, psycholog | reguły Cloud III (099bd7d6) włączone w gałęzi roboczej warunkowo. Na niewidzianych 240 zdaniach 1.4.7 pomija 36 ze 120 zagrożeń, a fałszywie ostrzega 21 ze 120 razy. Dokładka v8 zmienia to na 30 ze 120 i 32 z 67, więc dopisywanie słów niewiele już daje. Nie włączyłem jej: jej autor czeka na te same trzy zgody. Etykiety zestawu nadał model, nie lekarz | nowy, niewidziany zestaw u Janusza, ocena lekarza i psychologa, próg przyjęty przez Dyrektora |
 | Reguły Cloud III | warunek wydania | Janusz, lekarz, psycholog | `czeslaw/rozpoznanie.mjs`. Bez zgody wycofuje je jedna linia, a reszta ochrony działa dalej (`czeslaw-zagrozenia-bez`) | trzy zgody na piśmie |
 | ALFA-04, GLOS-02 | P1 | Astra Lokalna | dwa telefony i dyktowanie na Windows niesprawdzone | wynik ze sprzętu |
 | RC15-04, XXIV-01, XXVIII-01 | P1, decyzja | Dyrektor | bieg sprzed zgody, dopisany po niej, widzi trener | wybór wpisany do `DECYZJE-SPORTOWE.md` |
@@ -54,6 +54,7 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | FIT-02, GPX-01 | P2 | Dyrektor, Cloud II, Klaudiusz I | bez zmian od 1.4.6 | reguła i test |
 | Cofnięcie całej maszyny | P2 | Klaudiusz I, Astra V | gdy razem z bazami cofnie się także świadek, serwer sam tego nie zauważy. Alarm odda wtedy tylko urządzenie osoby, jeśli serwer nie potwierdził zapisu | świadek w drugiej lokalizacji, przed prawdziwym serwerem |
 | Reszta danych po kopii | P2 | Klaudiusz I | wracają zgody, relacje, alarmy i plany. Wiadomości, wykonane biegi i starty z godzin po kopii nie wracają | decyzja, czy świadek ma obejmować więcej |
+| Usunięcie konta a uśpiona maszyna | P1 | Klaudiusz I | naprawione. Usunięcie jednego konta zadawało pytanie o przerwę wszystkim, którzy tego dnia rozmawiali. Wykryła to regresja, `ochrona-trwala`, `zywe-tydzien` | odbiór niezależny |
 | D09 po F5 | P2 | Klaudiusz I | formularz zamyka się po odświeżeniu, szkic zostaje | próba otwierająca formularz |
 
 ## Otwarte. Poza podstawowym One
@@ -87,4 +88,5 @@ Granice: wpis z pliku FIT i kilka nachodzących wpisów naraz nie dają zamiany 
 | Astra III | `402ba6bd`, `ce61aedd` | próba eksportu po nieudanym zapisie alarmu |
 | Astra V, SAFE RESTORE VI i VIII | `14de1293`, `25a02f45` | zasady uzgadniania. Własne rozwiązanie w One, bo narzędzie jest przypięte do 1.4.6 |
 | Cloud II | `d60effc8`, `0f28f504` | cztery zasady, „Odznaka zostaje”, źródło liczby |
-| Cloud III | `099bd7d6` | reguły rozpoznania. Przycisk nie |
+| Cloud III | `099bd7d6`, `5692156e` | reguły rozpoznania. Przycisk, dokładka v8 i drugi czytnik nie |
+| Cloud II, Sports Brain VI | `dd212b6e` | jeszcze nieprzeczytane |
