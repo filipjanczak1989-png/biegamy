@@ -1,0 +1,18 @@
+0 zaw9 zaw9 50 50 [] []
+✔ strony 0 (2617.041154ms)
+899 zaw9 zaw9 50 50 [] []
+✔ strony 899 (1798.165689ms)
+900 zaw9 zaw9 50 50 [] []
+✔ strony 900 (2598.725704ms)
+901 zaw9 zaw9 50 50 [] []
+✔ strony 901 (3176.752072ms)
+1200 zaw9 zaw9 50 50 [] []
+✔ strony 1200 (2866.587536ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13062.43389

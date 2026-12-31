@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr10/report.py", line 161, in <module>
+    sys.exit(build(Path(sys.argv[1]).resolve()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr10/report.py", line 103, in build
+    sync(out,sha,read,rows,log,objects,put,obs,summary)
+  File "/workspace/pa/nlb/.github/doctor/nr10/supplement.py", line 29, in sync
+    from oracle import lines,detect
+  File "/workspace/pa/nlb/.github/doctor/nr7/oracle.py", line 6, in <module>
+    from after6 import statuses
+  File "/workspace/pa/nlb/.github/doctor/nr6/after6.py", line 10, in <module>
+    from after import iv,notice,need,git
+  File "/workspace/pa/nlb/.github/doctor/nr5/after.py", line 6, in <module>
+    import release as iv
+  File "/workspace/pa/nlb/.github/doctor/nr4/release.py", line 3, in <module>
+    from decisions import *
+  File "/workspace/pa/nlb/.github/doctor/nr4/decisions.py", line 3, in <module>
+    from suites import *
+  File "/workspace/pa/nlb/.github/doctor/nr4/suites.py", line 7, in <module>
+    from doctor import git,require,write
+ModuleNotFoundError: No module named 'doctor'

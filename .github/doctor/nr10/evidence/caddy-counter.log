@@ -1,0 +1,43 @@
+✔ każda strona starej aplikacji ma swoje miejsce: ekran osoby albo strona, która zostaje (2.261206ms)
+✔ zmiana logowania albo zegarków nie gubi tego, co wpisano w konfiguracji ręcznie (2.476977ms)
+✔ przykładowy plik logowania: konta z BiegaMy.run i strona konta, która działa w obu trybach (0.449437ms)
+✔ One nie zna żadnego adresu starej aplikacji, więc nie zasłoni jej stron ani plików (760.355705ms)
+✔ plik Caddy: bez strony głównej taki jak dotąd, oba tryby przechodzą kontrolę, a nieznany szablon zatrzymuje (87.689837ms)
+✔ adres domeny pytamy u jej własnych serwerów nazw, także gdy www jest tylko inną nazwą (13.865792ms)
+✔ następca service workera: druga prośba o wpuszczenie, sprzątanie dawnych pamięci bez radia i żadnego przechwytywania żądań (1.452176ms)
+✔ stara aplikacja na serwerze składa się z tych samych plików co na GitHub Pages (0.475997ms)
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (585.887378ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2531.331221
+
+✖ failing tests:
+
+test at one/migracja-przejscie.test.mjs:134:1
+✖ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (585.887378ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /nie wskazuje na ten serwer/. Input:
+  
+  'Error: Caddy odrzucił nowy plik. Nic się nie zmieniło.'
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///tmp/after8product/one/migracja-przejscie.test.mjs:163:3)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Caddy odrzucił nowy plik. Nic się nie zmieniło.
+        at sprawdzony (file:///tmp/after8product/one/hosting/vps/obsluga.mjs:95:17)
+        at przelaczStrone (file:///tmp/after8product/one/hosting/vps/obsluga.mjs:110:3)
+        at TestContext.<anonymous> (file:///tmp/after8product/one/migracja-przejscie.test.mjs:163:24)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: /nie wskazuje na ten serwer/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

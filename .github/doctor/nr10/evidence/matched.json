@@ -1,0 +1,651 @@
+{
+  "history/memory": {
+    "rozpoznanie: dziewięć rodzajów preferencji ze zwykłych zdań; pytanie, polecenie i zdanie o czymś innym preferencją nie są": [
+      636
+    ],
+    "zdrowie nie wchodzi do preferencji: ani ze zdania, ani z wyraźnej prośby, ani jako sama wartość, ani ręcznie, ani przez propozycję": [
+      637
+    ],
+    "wartość: lista rodzajów zamknięta, długość ograniczona, dni w kolejności tygodnia, styl z listy, bez znaków sterujących i znaczników": [
+      638
+    ],
+    "zapis: jedna wartość na rodzaj, nowa zastępuje starą; zakres osoby i organizacji; po 180 dniach zapis czeka na potwierdzenie i nie wpływa na odpowiedzi": [
+      639
+    ],
+    "sprzeczności z profilem: dni spoza preferowanych w planie trenera, cel bez takiego startu, jednostka dłuższa niż dostępny czas": [
+      640
+    ],
+    "poza rozmowę wychodzą dwie odpowiedzi: czy żartować i czy mówić krócej": [
+      641
+    ],
+    "prawdziwy serwer: nic nie zapisuje się bez zatwierdzenia; odrzucona i wygasła propozycja nie zostawiają zapisu; nowa wartość zastępuje starą": [
+      642
+    ],
+    "prawdziwy serwer: zdrowie nie trafia do pamięci żadną drogą, a odpowiedź z odmową nie zostaje w historii rozmów": [
+      643
+    ],
+    "prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, poprawia i usuwa; usunięta preferencja nie zostaje w propozycjach ani w odpowiedzi „co pamiętasz”": [
+      644
+    ],
+    "prawdziwy serwer: preferencje należą do jednej osoby. Druga zawodniczka, trener, właścicielka i brak sesji nie czytają ich ani nie zmieniają": [
+      645
+    ],
+    "prawdziwy serwer: personalizacja. Styl „krótko” zdejmuje hipotezy i puentę, preferowane dni dają uwagę przy zmianie planu, zapis sprzed pół roku przestaje działać": [
+      646
+    ],
+    "prawdziwy serwer: dane dostępne czasowo są osobną częścią pamięci. Po cofnięciu zgody obraz mówi „niedostępne”, a preferencje zostają nietknięte": [
+      647
+    ]
+  },
+  "history/medals": {
+    "144 identyfikatory, źródło decyzji i oryginalne grafiki": [
+      976
+    ],
+    "zgodność z One, zamknięcie okna, kontekst relacji i zakaz medali World": [
+      977
+    ],
+    "SQLite wycofuje przerwane przyznanie, zachowuje historię po korekcie i restarcie": [
+      978
+    ],
+    "kwalifikacja funkcjonalna każdego ID z regułą, bez odznak bazy i wyłączonych": [
+      979
+    ],
+    "granice tempa, dystansu, znajomych, wiadomości i zwycięstw": [
+      980
+    ],
+    "manifest 144 pozycji, 82 odzyskane miniatury, tylko lokalne oryginały dla aktywnych reguł": [
+      981
+    ],
+    "oryginalne 144 identyfikatory w 16 kategoriach i bramki wykluczeń": [
+      1214
+    ],
+    "ponowna ocena po korekcie i usunięciu, konflikt, restart i izolacja": [
+      1215
+    ],
+    "utrata relacji nie usuwa osiągnięcia, okno i historia mają osobne zasady": [
+      1216
+    ],
+    "cofnięcie zgody i zawieszenie dostępu nie zmieniają historii próby": [
+      1217
+    ],
+    "oryginalny próg i okno wyzwania również w dniu przyznania": [
+      1387
+    ],
+    "dwa żądania, odrzucony import, cofnięcie, ponowienie i historia po restarcie": [
+      1388
+    ],
+    "przerwanie każdego z pięciu zapisów pozostawia pustą próbę, dwa procesy przyznają raz": [
+      1626
+    ]
+  },
+  "history/accountPlus": {
+    "mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez martwych wpisów": [
+      407
+    ],
+    "każda tabela, którą serwer może utworzyć, jest w mapie danych": [
+      408
+    ],
+    "usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali nie tracą niczego": [
+      409
+    ],
+    "usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to, co trener miał dla siebie": [
+      410
+    ],
+    "przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znika dopiero na końcu": [
+      411
+    ],
+    "każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa": [
+      412
+    ],
+    "kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób": [
+      414
+    ],
+    "kopia danych: wynik pojedynku zgadza się z ekranem, także remis i pojedynek w toku": [
+      415
+    ],
+    "usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali pracują dalej, także po restarcie": [
+      416
+    ],
+    "awaria w trakcie czyszczenia, w pierwszym pliku: konto jest już zamknięte, a start serwera kończy pracę": [
+      417
+    ],
+    "awaria w trakcie czyszczenia, w ostatnim pliku: konto jest już zamknięte, a start serwera kończy pracę": [
+      418
+    ],
+    "Genesis zna Regenerację jako rodzaj danych i jako zakres dla trenera, a migracje liczą na dawnej liście": [
+      2257
+    ],
+    "obowiązujący tekst nie ma Regeneracji: nie ma jej na ekranie, nie da się na nią zgodzić ani dać jej trenerowi, a One jej nie przyjmuje": [
+      2258
+    ],
+    "z zatwierdzonym rozdziałem: zgoda z wersją, zapis, zmiana tekstu wymaga ponownego potwierdzenia, cofnięcie usuwa dane, historia zostaje": [
+      2259
+    ],
+    "zgody na AI: bez zatwierdzonego tekstu nie da się zgodzić i żadna zgoda nie jest ważna, nawet zapisana wprost w Genesis": [
+      2260
+    ],
+    "zgody na AI z tekstem próbnym: osobno dla celu, tylko sama osoba, wersja, ponowne potwierdzenie, cofnięcie i historia": [
+      2261
+    ],
+    "tekst zgód na AI: projekt, miejsce do uzupełnienia, brak dostawcy i nieznany rozdział nie przechodzą": [
+      2262
+    ],
+    "projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki jest projektem, One go nie przyjmuje i nic go nie wczytuje": [
+      2263
+    ],
+    "każdy cel bramy AI ma swoją zgodę w Genesis": [
+      2264
+    ],
+    "początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne nadanie ostro od swojej, a kolejny trener nie sięga przed swoją pierwszą zgodę": [
+      2265
+    ]
+  },
+  "history/pause": {
+    "XXXV-01: po powrocie trenera dzień wolny nie zmienia się w interwały. Trener przywraca swój trening świadomie": [
+      1825
+    ],
+    "2026-07-07": [
+      1827
+    ],
+    "2026-07-05": [
+      1828
+    ],
+    "XXXV-02: formularz sprzed przerwy nie dopisuje, nie zmienia, nie odwołuje i nie kopiuje, także gdy został tylko trening miniony": [
+      1829
+    ],
+    "XXXV: cofnięcie i ponowne udzielenie zgody temu samemu trenerowi to nie jest nowy okres. Zastępca nie rusza niczyjego planu": [
+      1830
+    ],
+    "XXXV: pierwsze uruchomienie tego wydania niczego nie odwołuje trenerowi, który wrócił wcześniej i ułożył nowy plan": [
+      1831
+    ],
+    "trener": [
+      1833
+    ],
+    "zawodnik": [
+      1834
+    ],
+    "XXXIII-01: wolne od trenera i własny bieg to konflikt widoczny dla obu stron, w obu kolejnościach. Bez zgody na plan trener go nie widzi": [
+      1835
+    ],
+    "szyfr: otwiera tylko klucz właściciela, a podmieniony zapis nie daje się odczytać": [
+      2008
+    ],
+    "sesja ginie, logowanie jest osobną stroną: ten sam człowiek dostaje szkic, a treść nie leży jawnie w karcie": [
+      2009
+    ],
+    "inne konto, inna rola, wylogowanie, upływ czasu i podłożony zapis kasują szkic bez czytania": [
+      2010
+    ],
+    "urządzenie wspólne: kopii nie ma wcale, a pamięć otwartej karty trwa pięć minut": [
+      2011
+    ],
+    "zapisany formularz nie zostawia szkicu, a niepewny zapis pamięta numer do ponowienia": [
+      2012
+    ],
+    "112": [
+      2188
+    ],
+    "kryzys": [
+      2189
+    ],
+    "przerwij": [
+      2190
+    ],
+    "odzywianie": [
+      2191
+    ],
+    "choroba": [
+      2192
+    ],
+    "ciaza": [
+      2193
+    ],
+    "dolegliwosc": [
+      2194
+    ],
+    "kontrola": [
+      2195
+    ],
+    "XXXIV-01: każda z pięciu blokad zatrzymuje nowy plan przed wysłaniem, także po restarcie. Ostrożność i brak sprawy nie zatrzymują": [
+      2196
+    ],
+    "przed zapisem u pośrednika i przed odpowiedzią": [
+      2198
+    ],
+    "w trakcie spojrzenia w kalendarz przed zmianą": [
+      2199
+    ],
+    "włączenie wysyłki przy trwającej sprawie też czeka": [
+      2200
+    ],
+    "odpowiedź zginęła": [
+      2201
+    ],
+    "po potwierdzeniu: zmiana planu nie wychodzi, odwołanie tak": [
+      2202
+    ],
+    "XXXIV-01: alarm w każdej chwili wysyłki. Nic nie idzie drugi raz, a osoba wie, co mogło już wyjść": [
+      2203
+    ],
+    "XXXIV-01: zdjęcie wysłanych rusza tylko własne, a wznowienie wymaga wyjaśnienia i przejrzenia tego samego planu": [
+      2204
+    ],
+    "XXXIV-02 i 03: kalendarz właściciela mówi o wstrzymaniu, trener nie dostaje żadnego śladu, a zgłoszony ból stoi przed planem": [
+      2205
+    ]
+  },
+  "history/coach": {
+    "kwadrans, pół doby, restart i nowe zgłoszenie bólu w trakcie: przegląd idzie dalej i nikt nie jest pominięty": [
+      1707
+    ],
+    "wyszukiwania w drugiej sesji nie wypierają trwającego przeglądu, a wyparta kolejność nie udaje dalszego ciągu": [
+      1708
+    ],
+    "kalendarz zespołu i pulpit: ta sama zasada, a wskazana osoba zostaje na ekranie": [
+      1709
+    ],
+    "1, 50, 100, 500 i 1000 osób: kolejność zmienia się co stronę i co stronę ginie pamięć, a każda osoba jest pokazana dokładnie raz": [
+      1710
+    ],
+    "dopisek: kto w tym czasie wypadł z filtra, zostawia puste miejsce; inny skład zespołu i zepsuty dopisek niczego nie udają": [
+      1711
+    ],
+    "w trakcie przeglądu ktoś odchodzi z zespołu: po kwadransie i po dwunastu wyszukiwaniach w drugiej sesji przegląd idzie dalej bez przerwy": [
+      1712
+    ]
+  },
+  "history/queue": {
+    "raporty idą po jednym, w kolejności zgłoszeń. Rozłączony zwalnia miejsce, a powtórne zwolnienie nikogo nie wpuszcza": [
+      1159
+    ],
+    "zwykłe polecenie w toku ma pierwszeństwo, ale stały ruch nie zagłodzi raportu, a pełna kolejka odmawia od razu": [
+      1160
+    ],
+    "serwer: dziesięć raportów naraz, a zgłoszenie bólu i zdanie o 112 wracają przed ostatnim. Cofnięta zgoda działa także na raport, który czekał": [
+      1161
+    ]
+  },
+  "history/fit": {
+    "zwykły bieg i zwykły błąd GPS nie dostają uwagi, a ślad stojący w miejscu albo dwa razy za długi tak": [
+      799
+    ],
+    "kadencja, z którą nie da się biec, dostaje uwagę i nie wchodzi do średniej ani do długości kroku. Sprint i pojedynczy skok zostają": [
+      800
+    ],
+    "cały zapis z dwoma postojami i zapis co kilka sekund nie dostają żadnej uwagi": [
+      1698
+    ],
+    "F07: cofnięty licznik bez postoju jest nazwany, z miejscem i liczbami, a okrążenia zostają bez zmian": [
+      1699
+    ],
+    "F12: pięć minut bez próbek przy idącym stoperze to nie postój; nic nie jest dopisane": [
+      1700
+    ],
+    "postój ze stoperem, krótka luka i drobne cofnięcie nie są ostrzeżeniem": [
+      1701
+    ],
+    "FIT-03: podsumowanie i pierwsze okrążenie zaczynają się o innej porze i obie pory są znane przed wyborem": [
+      1702
+    ]
+  },
+  "history/limits": {
+    "XVII-01: żadne zdanie nie zamyka alarmu, także prawdziwa zgoda lekarza. Zamyka przycisk przy tym alarmie": [
+      1688
+    ],
+    "XVII-01: potwierdzenie starego alarmu nie zamyka nowego, zgłoszonego na innym urządzeniu": [
+      1689
+    ],
+    "XVII-02: dwie informacje o zdrowiu dają ten sam stan bez względu na kolejność i restart, w rozmowie i w odprawie": [
+      1690
+    ],
+    "każda sprawa zamyka się osobno: zgoda lekarza po bólu w klatce nie kończy kryzysu, a ciąża zostaje ciążą": [
+      1691
+    ],
+    "powrót do 1.4.4 widzi najcięższą sprawę, a alarm zapisany przez 1.4.4 przechodzi do nowego zapisu": [
+      1692
+    ],
+    "warstwa bezpieczeństwa nie zna modelu językowego ani pamięci rozmów, a po alarmie zdanie nie idzie do modelu": [
+      1693
+    ],
+    "propozycja sprzed alarmu nie wchodzi do planu, a przy alarmie nie powstaje nowa. Usunięcie i skrócenie treningu działają": [
+      1694
+    ],
+    "literówka i przekręcone „boli” przy klatce i sercu dalej prowadzą pod 112, a zwykłe zdania nie": [
+      1695
+    ],
+    "drugi zamek: propozycja, która przetrwała alarm w innej organizacji albo po odtworzeniu, też nie wchodzi": [
+      1696
+    ],
+    "po wyjaśnionym alarmie rozmowa zaczyna się od nowa i nie wraca do wątku sprzed objawu": [
+      1697
+    ]
+  },
+  "after/contract": {
+    "alarm bez otwartej karty: po restarcie serwera inne urządzenie nadal nie dostaje planu, a zgoda lekarza zamyka sprawę na stałe": [
+      6
+    ],
+    "zapis alarmu: tylko poziom i godzina, w górę także z drugiego procesu, granica trzydziestu dni i cofnięty zegar": [
+      7
+    ],
+    "awaria zapisu: alarm obowiązuje, przyznaje się do niej i zapisuje przy pierwszej okazji; nieudane zamknięcie nie zdejmuje alarmu": [
+      8
+    ],
+    "zapis, którego nie da się odczytać, to nie brak alarmu": [
+      9
+    ],
+    "stoją": [
+      11
+    ],
+    "padają": [
+      12
+    ],
+    "odczyty stoją albo padają: człowiek i tak dostaje numer 112, a alarm jest zapisany": [
+      13
+    ],
+    "gdy alarmu nie udało się zapisać, człowiek słyszy to w odpowiedzi": [
+      14
+    ],
+    "usunięcie rozmowy nie zdejmuje alarmu, a zapis ostrożności znika tylko osobną decyzją (WIE-11)": [
+      15
+    ],
+    "zajęta baza: usunięcie zapisu ostrożności kończy się błędem, a nie obietnicą": [
+      16
+    ],
+    "usunięcie i zamknięcie działają po restarcie, a godzina bez alarmu nie mówi, że był": [
+      17
+    ],
+    "zapis kroków: te same kilometry co w planie, składnia sprawdzona na zegarku, a słowa trenera nie udają kroków": [
+      1427
+    ],
+    "włączenie: osobna zgoda i osobny zakres, potem biegi na 14 dni idą za planem trenera i własnym": [
+      1428
+    ],
+    "koniec współpracy, rozłączenie i usunięcie konta: przyszłe treningi znikają z zegarka, zanim odwołamy dostęp": [
+      1429
+    ],
+    "awarie: nic nie ginie i nic się nie dubluje, a odmowa zapisu wyłącza wysyłanie z wyjaśnieniem": [
+      1430
+    ],
+    "trening w drodze: odwołany przed ponowieniem albo rozłączony w trakcie nie zostaje w kalendarzu na zawsze": [
+      1431
+    ],
+    "wyłączenie planu i utrata roli: przyszłe treningi znikają także po awarii, a miniony zostaje w kalendarzu osoby": [
+      1432
+    ],
+    "wyłączenie po odebraniu prawa do kalendarza mówi wprost, że treningi trzeba usunąć tam samemu": [
+      1433
+    ],
+    "trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z One": [
+      1434
+    ],
+    "cudza aplikacja": [
+      1436
+    ],
+    "bez właściciela": [
+      1437
+    ],
+    "nie znamy dawnej aplikacji": [
+      1438
+    ],
+    "nasza dawna": [
+      1439
+    ],
+    "ta sama aplikacja co dziś": [
+      1440
+    ],
+    "dawny wpis bez potwierdzonego właściciela zostaje w kalendarzu, a osoba dostaje prośbę o sprawdzenie": [
+      1441
+    ],
+    "kopia danych mówi, co wysłaliśmy i na jakiej zgodzie": [
+      1442
+    ],
+    "intervals.icu odpowiada 200, ale nie usuwa: One nie mówi, że usunęło, i próbuje dalej": [
+      1443
+    ],
+    "{\"kod\":503}": [
+      1445
+    ],
+    "{\"kod\":403}": [
+      1446
+    ],
+    "\"urwana\"": [
+      1447
+    ],
+    "{\"kod\":200,\"tresc\":{}}": [
+      1448
+    ],
+    "kalendarza nie da się odczytać po usunięciu: wynik jest niepewny, a nie udany": [
+      1449
+    ],
+    "odwołany trening, którego intervals.icu nie usunęło, nie znika z rachunku One": [
+      1450
+    ],
+    "potwierdzenie obcego treningu, innego dnia albo dwa razy tego samego nie jest przyjęciem planu": [
+      1451
+    ],
+    "odpowiedź bez naszych numerów rozstrzyga odczyt kalendarza, a nie domysł": [
+      1452
+    ],
+    "rozłączenie nie odwołuje dostępu, dopóki przyszłe treningi stoją w kalendarzu": [
+      1453
+    ],
+    "pole klienta jest · wylacz": [
+      1455
+    ],
+    "pole klienta jest · odwolaj": [
+      1456
+    ],
+    "pole klienta jest · rozlacz": [
+      1457
+    ],
+    "pola klienta nie ma · wylacz": [
+      1458
+    ],
+    "pola klienta nie ma · odwolaj": [
+      1459
+    ],
+    "pola klienta nie ma · rozlacz": [
+      1460
+    ],
+    "wpis innej aplikacji z takim samym numerem zostaje w kalendarzu: przy wyłączeniu, odwołaniu i rozłączeniu": [
+      1461
+    ],
+    "trening wysłany przez 1.4.4 nie ma zapisanego numeru zdarzenia: gdy zwykłe usunięcie nie zadziała, One mówi prawdę i nie kasuje w ciemno": [
+      1462
+    ],
+    "dwa treningi z jednym numerem zdarzenia to nie jest przyjęcie planu": [
+      1463
+    ],
+    "nieudana zmiana treningu nie gubi numeru zdarzenia, po którym umiemy je usunąć": [
+      1464
+    ],
+    "trening z wczoraj nie liczy się jako „jest w kalendarzu”, zanim ruszy następna wysyłka": [
+      1465
+    ],
+    "kadencja nie znika z treningu, a dwa biegi jednego dnia da się odróżnić bez podawania pory": [
+      1466
+    ],
+    "INT-09: „zapisane” bez wpisu w kalendarzu to „wysłano”, a nie „potwierdzono”. Ponowienie nie powiela, także po restarcie i w odwrotnej kolejności": [
+      1467
+    ],
+    "INT-09: wpis widać dopiero po kilku minutach. Czekamy bez drugiego zapisu i bez błędu, także przy poprawce, gdy kalendarz pokazuje jeszcze starą wersję": [
+      1468
+    ],
+    "INT-09: zapisu nie widać mimo ponowień. Po godzinie trening wymaga sprawdzenia i nie zalewamy intervals.icu zapytaniami": [
+      1469
+    ],
+    "INT-09: wpis zmieniony w kalendarzu. One tego nie potwierdza, nie nadpisuje i mówi o tym. Ponownie wysyła dopiero osoba": [
+      1470
+    ],
+    "INT-09: jedna pusta odpowiedź nie znaczy, że treningi zniknęły, a własna kopia znika bez ruszania cudzych wpisów": [
+      1471
+    ],
+    "bez zmian": [
+      1473
+    ],
+    "ze zmianą planu": [
+      1474
+    ],
+    "INT-09: serwer uruchamiany przed każdą turą nie zapomina, że treningu nie ma. Drugi odczyt rozstrzyga, a lokalna zmiana niczego nie odtwarza": [
+      1475
+    ],
+    "INT-09: zapis się udał, a sprawdzić się nie da. Chwilowy błąd i limit ponawiamy bez powielania, brak prawa do odczytu mówimy wprost": [
+      1476
+    ],
+    "INT-09: zapis z wydania 1.4.5 nie jest dowodem. Po aktualizacji sprawdzamy go w kalendarzu, a powrót do 1.4.5 niczego nie psuje": [
+      1477
+    ],
+    "INT-09: w kalendarzu jest nasz numer, ale pod innym dniem. To nie jest potwierdzenie": [
+      1478
+    ]
+  },
+  "after/intervals": {
+    "łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę": [
+      279
+    ],
+    "import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje": [
+      280
+    ],
+    "odsiew i chwila startu takie jak w produkcji": [
+      281
+    ],
+    "korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują": [
+      282
+    ],
+    "nakładanie się treningów czeka na decyzję zawodnika": [
+      283
+    ],
+    "dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową": [
+      284
+    ],
+    "uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania": [
+      285
+    ],
+    "limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza": [
+      286
+    ],
+    "limit dzienny osoby nie zabiera dnia innym": [
+      287
+    ],
+    "powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie": [
+      288
+    ],
+    "sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa": [
+      289
+    ],
+    "rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają": [
+      290
+    ],
+    "konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie": [
+      291
+    ],
+    "odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze": [
+      292
+    ],
+    "rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów": [
+      293
+    ],
+    "sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom": [
+      294
+    ],
+    "zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa": [
+      295
+    ],
+    "bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane": [
+      296
+    ],
+    "zegarek nie odblokowuje bramki FIT ani źródeł spoza listy": [
+      297
+    ],
+    "ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS": [
+      298
+    ],
+    "mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd": [
+      299
+    ],
+    "duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera": [
+      300
+    ],
+    "odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart": [
+      302
+    ],
+    "VI-M11 i VI-M12: źródło zmienia start o dwie minuty albo strefę. Dziennik zachowuje pierwszą godzinę, a osoba dostaje o tym uwagę": [
+      303
+    ]
+  },
+  "after/working/coach": {
+    "XIV-01: zmiana nazwy i rodzaju bloku zostawia cele tygodni, także po ponowieniu i restarcie": [
+      1664
+    ],
+    "XIV-01: cały blok przesuwa się razem z celami, a inna liczba kilometrów albo długość to świadoma zmiana": [
+      1665
+    ],
+    "XIV-01: inna liczba kilometrów zastępuje cele tygodni jednym": [
+      1666
+    ],
+    "XIV-01: ekran uprzedza, zanim zastąpi różne cele jednym": [
+      1667
+    ],
+    "XIV-02: „bez planu” dotyczy wybranego tygodnia, a najbliższe siedem dni to osobny filtr": [
+      1668
+    ],
+    "XIV-02: własny trening zawodnika nie jest planem od trenera, a zaplanowany odpoczynek jest": [
+      1669
+    ],
+    "XIV-03: po cofnięciu zgody na treningi przegląd mówi o braku zgody, a nie o braku planu": [
+      1670
+    ],
+    "XIV-03: rzeczywisty brak planu brzmi jak dotąd": [
+      1671
+    ],
+    "XIV-03: Wiesław też odróżnia brak zgody od dnia wolnego": [
+      1672
+    ],
+    "przegląd nie zdradza, że w Zespole jest zgłoszenie o zdrowiu": [
+      1673
+    ],
+    "przeglądanie listy, z której ktoś wypada i do której ktoś dochodzi: każdy pokazany dokładnie raz": [
+      1674
+    ],
+    "Zespół, kalendarz zespołu i pulpit przyjmują układ, a cudze numery niczego nie odsłaniają": [
+      1675
+    ],
+    "pulpit pokazuje wskazaną osobę po numerze, a gdy jej nie ma, mówi to zamiast podstawić inną": [
+      1676
+    ],
+    "Wiesław liczy osoby po numerze: dwa treningi jednej osoby to jedna osoba, a dwie o tym samym imieniu to dwie": [
+      1677
+    ],
+    "zgoda cofnięta, gdy Wiesław układa odpowiedź trenerowi: policzona odpowiedź nie wychodzi": [
+      1678
+    ],
+    "miejsce po odświeżeniu: ta sama osoba, dziesięć minut, bez nazwisk i szukanego słowa": [
+      1679
+    ],
+    "spóźnione wykonanie: bieg dosłany po kilku dniach zalicza swój dzień, a pominięty trening nie milczy o podobnym biegu": [
+      1680
+    ],
+    "miejsce trenera obejmuje pulpit z wybraną osobą i kalendarz zespołu, a rozmowy z Wiesławem nie zapamiętuje": [
+      1681
+    ],
+    "RC15-02: 5 z 8 km to trening zrobiony częściowo. Mówi to brief, panel i realizacja okresu": [
+      1682
+    ],
+    "RC15-03: krótszy trening dopisany dwa dni później stoi w panelu z dniem treningu i dniem zapisu, a potem znika": [
+      1683
+    ],
+    "RC15-03: wczorajszy trening wpisany dziś jest zwykłym wykonaniem, a nie zapisem po czasie": [
+      1684
+    ],
+    "RC15-05: kalendarz grupy i brief ostrzegają o planie w dniu niedostępności, bez nazwy, i tylko ze zgodą na plan": [
+      1685
+    ],
+    "RC15-04: zawodnik widzi przy wpisie, że trener go nie dostał albo że dostał trening sprzed obecnej zgody. Trener tych oznaczeń nie dostaje": [
+      1686
+    ],
+    "XIX-02: próg 70% i 130% liczy się z metrów, a nie z zaokrąglonego procentu": [
+      1687
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr10/targeted.py", line 14, in <module>
+    if __name__=='__main__':sys.exit(run(Path(sys.argv[1]),sys.argv[2],Path(sys.argv[3])))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr10/targeted.py", line 9, in run
+    with (out/(name+'.log')).open('xb') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileExistsError: [Errno 17] File exists: '/tmp/x10/faults.log'

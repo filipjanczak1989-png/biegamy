@@ -1,0 +1,11 @@
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+Traceback (most recent call last):
+  File "<stdin>", line 5, in <module>
+  File "/workspace/pa/nlb/.github/doctor/nr10/../nr9/collect.py", line 27, in proof
+    return dict(registry=reg,nomination=qualify(doc,sha,ref.get('refs/heads/wydanie/one-1.4.7'),descriptor))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr10/../nr9/collect.py", line 12, in qualify
+    assert re.fullmatch('[a-f0-9]{40}',sha) and sha==doc['kandydat']==ref
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

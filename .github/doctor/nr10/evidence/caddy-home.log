@@ -1,0 +1,17 @@
+✔ każda strona starej aplikacji ma swoje miejsce: ekran osoby albo strona, która zostaje (2.30711ms)
+✔ zmiana logowania albo zegarków nie gubi tego, co wpisano w konfiguracji ręcznie (3.495897ms)
+✔ przykładowy plik logowania: konta z BiegaMy.run i strona konta, która działa w obu trybach (0.315359ms)
+✔ One nie zna żadnego adresu starej aplikacji, więc nie zasłoni jej stron ani plików (747.379386ms)
+✔ plik Caddy: bez strony głównej taki jak dotąd, oba tryby przechodzą kontrolę, a nieznany szablon zatrzymuje (121.49539ms)
+✔ adres domeny pytamy u jej własnych serwerów nazw, także gdy www jest tylko inną nazwą (25.537907ms)
+✔ następca service workera: druga prośba o wpuszczenie, sprzątanie dawnych pamięci bez radia i żadnego przechwytywania żądań (1.636152ms)
+✔ stara aplikacja na serwerze składa się z tych samych plików co na GitHub Pages (0.533363ms)
+✔ przełączenie sprawdza prawdziwą odpowiedź, a gdy strona nie wstanie, wraca poprzednia (10564.235335ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12243.774553

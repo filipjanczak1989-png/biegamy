@@ -1,0 +1,7 @@
+plan-revoke INCOMPLETE Locator.click: Timeout 3200ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Zatwierdź trening", exact=True).filter(visible=True).first
+    - locator resolved to <button class="glowny">Zatwierdź trening</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+   

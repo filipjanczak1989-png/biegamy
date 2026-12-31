@@ -1,0 +1,449 @@
+product db5785954e252a2d7feb81374f271eba37c54613 v24.12.0
+c80e41ce24da238b5608997a4f97f1223bb71d90 seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+c80e41ce24da238b5608997a4f97f1223bb71d90 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+c80e41ce24da238b5608997a4f97f1223bb71d90 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+c80e41ce24da238b5608997a4f97f1223bb71d90 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+c80e41ce24da238b5608997a4f97f1223bb71d90 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-c80e41ce24da238b5608997a4f97f1223bb71d90 (1994.10855ms)
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+d3617f9e8ec7ee3351771a27522d618a5e8830f0 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-d3617f9e8ec7ee3351771a27522d618a5e8830f0 (1513.127688ms)
+0b7b19c182ebc90972280793eb5a30a73c1f9093 seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+0b7b19c182ebc90972280793eb5a30a73c1f9093 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+0b7b19c182ebc90972280793eb5a30a73c1f9093 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+0b7b19c182ebc90972280793eb5a30a73c1f9093 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+0b7b19c182ebc90972280793eb5a30a73c1f9093 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-0b7b19c182ebc90972280793eb5a30a73c1f9093 (1783.010925ms)
+e2dbe4bac5204daa7b7a05bf10558a624999e177 seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+e2dbe4bac5204daa7b7a05bf10558a624999e177 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+e2dbe4bac5204daa7b7a05bf10558a624999e177 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+e2dbe4bac5204daa7b7a05bf10558a624999e177 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+e2dbe4bac5204daa7b7a05bf10558a624999e177 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-e2dbe4bac5204daa7b7a05bf10558a624999e177 (1233.973891ms)
+67ac501016b0b6adc14a75a888d15707eaa6a471 seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+67ac501016b0b6adc14a75a888d15707eaa6a471 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+67ac501016b0b6adc14a75a888d15707eaa6a471 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+67ac501016b0b6adc14a75a888d15707eaa6a471 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+67ac501016b0b6adc14a75a888d15707eaa6a471 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-67ac501016b0b6adc14a75a888d15707eaa6a471 (1122.436844ms)
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-ea8fa7f424daedb1ae213eaa5b138ef66a346fa4 (1249.101504ms)
+dacf4d5c570be938074902d90e1e5195750438e3 seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+dacf4d5c570be938074902d90e1e5195750438e3 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+dacf4d5c570be938074902d90e1e5195750438e3 update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+dacf4d5c570be938074902d90e1e5195750438e3 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+dacf4d5c570be938074902d90e1e5195750438e3 rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-dacf4d5c570be938074902d90e1e5195750438e3 (1188.919329ms)
+6dc69308bc083f9a7c6237d6fa47b196776a35fe seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+6dc69308bc083f9a7c6237d6fa47b196776a35fe update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+6dc69308bc083f9a7c6237d6fa47b196776a35fe update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+6dc69308bc083f9a7c6237d6fa47b196776a35fe rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+6dc69308bc083f9a7c6237d6fa47b196776a35fe rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-6dc69308bc083f9a7c6237d6fa47b196776a35fe (1184.00619ms)
+435b9ed0ec85294e34c8fb07e8a5224a76eb23fc seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+435b9ed0ec85294e34c8fb07e8a5224a76eb23fc update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+435b9ed0ec85294e34c8fb07e8a5224a76eb23fc update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+435b9ed0ec85294e34c8fb07e8a5224a76eb23fc rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+435b9ed0ec85294e34c8fb07e8a5224a76eb23fc rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-435b9ed0ec85294e34c8fb07e8a5224a76eb23fc (1179.800109ms)
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+50cdf1ccb0f2f9414a4f47531252896050dcc9ca rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-50cdf1ccb0f2f9414a4f47531252896050dcc9ca (1293.514092ms)
+9ed3b0cbcf952614b4c6026b0c611b89d56666ab seed {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+9ed3b0cbcf952614b4c6026b0c611b89d56666ab update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+9ed3b0cbcf952614b4c6026b0c611b89d56666ab update {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+9ed3b0cbcf952614b4c6026b0c611b89d56666ab rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+previousSession 401
+9ed3b0cbcf952614b4c6026b0c611b89d56666ab rollback {
+  key: '[synthetic key omitted]',
+  dostawca: 'reczny',
+  metry: 4257,
+  czas: 1299,
+  utc: 1798016400000
+}
+✔ UP-9ed3b0cbcf952614b4c6026b0c611b89d56666ab (989.015502ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14918.605821

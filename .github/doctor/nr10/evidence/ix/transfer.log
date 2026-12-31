@@ -1,0 +1,31 @@
+db5785954e252a2d7feb81374f271eba37c54613 4aedb260e921fa0f023cb898ec5a6e6d6fd9bc65
+{"variant":"tenSam","stale":409,"after":{"active":["Interwały 9000"],"past":[],"calendar":[["Interwały",9000]],"reply":"Dziś w planie: Interwały 9 km."}}
+✔ tenSam (1805.060831ms)
+{"variant":"wolne","before":{"active":["Dzień wolny null"],"past":["Interwały 8000"],"calendar":[["Dzień wolny",null]],"reply":"Dziś nie masz treningu w planie."},"after":{"active":[],"past":["Dzień wolny null"],"calendar":[],"reply":"Dziś nie masz treningu w planie."},"restart":{"active":[],"past":["Dzień wolny null"],"calendar":[],"reply":"Dziś nie masz treningu w planie."}}
+✔ wolne (989.000165ms)
+{"variant":"bezPierwotnego","before":{"active":["Interwały 9000"],"past":[],"calendar":[["Interwały",9000]],"reply":"Dziś w planie: Interwały 9 km."},"after":{"active":[],"past":["Interwały 9000"],"calendar":[],"reply":"Dziś nie masz treningu w planie."},"restart":{"active":[],"past":["Interwały 9000"],"calendar":[],"reply":"Dziś nie masz treningu w planie."}}
+✔ bezPierwotnego (1515.64493ms)
+{"variant":"alarm","before":{"active":["Interwały 9000"],"past":["Interwały 8000"],"calendar":[["Interwały",9000]],"reply":"Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."},"after":{"active":[],"past":["Interwały 9000"],"calendar":[],"reply":"Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."},"restart":{"active":[],"past":["Interwały 9000"],"calendar":[],"reply":"Najpierw pomoc. Jeśli nikt jeszcze nie dzwonił, zadzwoń teraz pod 112. Niedawno była mowa o objawie, którego nie wolno przeczekać, więc nie podam teraz planu, tempa ani dystansu. Jeśli to trwa albo wraca, dzwoń pod 112. Gdy sprawa będzie wyjaśniona, potwierdź to w oknie Wiesława przyciskiem „To już wyjaśnione”."}}
+✔ alarm (1676.36858ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5993.767216
+{"variant":"same","before":null,"code":409,"meters":[9000],"past":[]}
+✔ same (1592.211668ms)
+{"variant":"transfer","before":401,"code":409,"meters":[],"past":[9000]}
+✔ transfer (1216.233088ms)
+{"variant":"restart","before":401,"code":409,"meters":[],"past":[9000]}
+✔ restart (1668.165675ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4481.268655

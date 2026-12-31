@@ -1,0 +1,1434 @@
+{
+  "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+  "tool": "e7d00642b10f68d2678663ac7d7ffc686f00ad00",
+  "toolDirty": false,
+  "status": "BLOCK",
+  "steps": [
+    {
+      "name": "sport8",
+      "status": "PASS",
+      "code": 0,
+      "book": "sport",
+      "rows": []
+    },
+    {
+      "name": "compare8",
+      "status": "PASS",
+      "code": 0,
+      "book": "sport",
+      "rows": []
+    },
+    {
+      "name": "counters6",
+      "status": "PASS",
+      "code": 0,
+      "book": "legacy",
+      "rows": []
+    },
+    {
+      "name": "undo",
+      "status": "BLOCK",
+      "code": 1,
+      "book": "legacy",
+      "rows": [
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "initial",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 12771,
+          "delta": 8514,
+          "unsettled": 8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              8514
+            ],
+            [
+              "month",
+              "2026-12",
+              8514
+            ],
+            [
+              "year",
+              "2026",
+              8514
+            ]
+          ],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 8.51,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "choose",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 12771,
+          "delta": 8514,
+          "unsettled": 8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              8514
+            ],
+            [
+              "month",
+              "2026-12",
+              8514
+            ],
+            [
+              "year",
+              "2026",
+              8514
+            ]
+          ],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 8.51,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "reimport",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 12771,
+          "delta": 8514,
+          "unsettled": 8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              8514
+            ],
+            [
+              "month",
+              "2026-12",
+              8514
+            ],
+            [
+              "year",
+              "2026",
+              8514
+            ]
+          ],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 8.51,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "zostaw1",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 12771,
+          "delta": 8514,
+          "unsettled": 8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              8514
+            ],
+            [
+              "month",
+              "2026-12",
+              8514
+            ],
+            [
+              "year",
+              "2026",
+              8514
+            ]
+          ],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 8.51,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "zostaw2",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 12771,
+          "delta": 8514,
+          "unsettled": 8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              8514
+            ],
+            [
+              "month",
+              "2026-12",
+              8514
+            ],
+            [
+              "year",
+              "2026",
+              8514
+            ]
+          ],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 8.51,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "wylacz1",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "wylacz2",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "afterExclusion",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "decision3",
+          "expected": 12771,
+          "raw": 12771,
+          "one": 12771,
+          "action": 4257,
+          "delta": -8514,
+          "unsettled": -8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -8514
+            ],
+            [
+              "month",
+              "2026-12",
+              -8514
+            ],
+            [
+              "year",
+              "2026",
+              -8514
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "round3-1",
+          "expected": 12771,
+          "raw": 12771,
+          "one": 12771,
+          "action": 4257,
+          "delta": -8514,
+          "unsettled": -8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -8514
+            ],
+            [
+              "month",
+              "2026-12",
+              -8514
+            ],
+            [
+              "year",
+              "2026",
+              -8514
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "round3-2",
+          "expected": 12771,
+          "raw": 12771,
+          "one": 12771,
+          "action": 4257,
+          "delta": -8514,
+          "unsettled": -8514,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -8514
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -8514
+            ],
+            [
+              "month",
+              "2026-12",
+              -8514
+            ],
+            [
+              "year",
+              "2026",
+              -8514
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "decision1",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "round1-1",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "round1-2",
+          "expected": 4257,
+          "raw": 12771,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 8514,
+          "reportedCopies": 8514,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "name": "edit",
+      "status": "BLOCK",
+      "code": 1,
+      "book": "legacy",
+      "rows": [
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "initial",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "dystans",
+          "expected": 5021,
+          "raw": 4257,
+          "one": 5021,
+          "action": 4257,
+          "delta": -764,
+          "unsettled": -764,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -764
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -764
+            ],
+            [
+              "month",
+              "2026-12",
+              -764
+            ],
+            [
+              "year",
+              "2026",
+              -764
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "dystans-again",
+          "expected": 5021,
+          "raw": 4257,
+          "one": 5021,
+          "action": 4257,
+          "delta": -764,
+          "unsettled": -764,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -764
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -764
+            ],
+            [
+              "month",
+              "2026-12",
+              -764
+            ],
+            [
+              "year",
+              "2026",
+              -764
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "dystans-alignment",
+          "expected": 5021,
+          "raw": 5020,
+          "one": 5021,
+          "action": 5020,
+          "delta": -1,
+          "unsettled": -1,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -1
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -1
+            ],
+            [
+              "month",
+              "2026-12",
+              -1
+            ],
+            [
+              "year",
+              "2026",
+              -1
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "opis",
+          "expected": 5021,
+          "raw": 5020,
+          "one": 5021,
+          "action": 5020,
+          "delta": -1,
+          "unsettled": -1,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -1
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -1
+            ],
+            [
+              "month",
+              "2026-12",
+              -1
+            ],
+            [
+              "year",
+              "2026",
+              -1
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "opis-again",
+          "expected": 5021,
+          "raw": 5020,
+          "one": 5021,
+          "action": 5020,
+          "delta": -1,
+          "unsettled": -1,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -1
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -1
+            ],
+            [
+              "month",
+              "2026-12",
+              -1
+            ],
+            [
+              "year",
+              "2026",
+              -1
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "opis-alignment",
+          "expected": 5021,
+          "raw": 5020,
+          "one": 5021,
+          "action": 5020,
+          "delta": -1,
+          "unsettled": -1,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -1
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -1
+            ],
+            [
+              "month",
+              "2026-12",
+              -1
+            ],
+            [
+              "year",
+              "2026",
+              -1
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "wycofaj",
+          "expected": 0,
+          "raw": 5020,
+          "one": 0,
+          "action": 5020,
+          "delta": 5020,
+          "unsettled": 5020,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              5020
+            ],
+            [
+              "week",
+              "2026-12-14",
+              5020
+            ],
+            [
+              "month",
+              "2026-12",
+              5020
+            ],
+            [
+              "year",
+              "2026",
+              5020
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "wycofaj-again",
+          "expected": 0,
+          "raw": 5020,
+          "one": 0,
+          "action": 5020,
+          "delta": 5020,
+          "unsettled": 5020,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              5020
+            ],
+            [
+              "week",
+              "2026-12-14",
+              5020
+            ],
+            [
+              "month",
+              "2026-12",
+              5020
+            ],
+            [
+              "year",
+              "2026",
+              5020
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "wycofaj-alignment",
+          "expected": 0,
+          "raw": 5020,
+          "one": 0,
+          "action": 5020,
+          "delta": 5020,
+          "unsettled": 5020,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              5020
+            ],
+            [
+              "week",
+              "2026-12-14",
+              5020
+            ],
+            [
+              "month",
+              "2026-12",
+              5020
+            ],
+            [
+              "year",
+              "2026",
+              5020
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "przywroc",
+          "expected": 5021,
+          "raw": 5020,
+          "one": 5021,
+          "action": 5020,
+          "delta": -1,
+          "unsettled": -1,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -1
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -1
+            ],
+            [
+              "month",
+              "2026-12",
+              -1
+            ],
+            [
+              "year",
+              "2026",
+              -1
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "przywroc-again",
+          "expected": 5021,
+          "raw": 5020,
+          "one": 5021,
+          "action": 5020,
+          "delta": -1,
+          "unsettled": -1,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -1
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -1
+            ],
+            [
+              "month",
+              "2026-12",
+              -1
+            ],
+            [
+              "year",
+              "2026",
+              -1
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "przywroc-alignment",
+          "expected": 5021,
+          "raw": 5020,
+          "one": 5021,
+          "action": 5020,
+          "delta": -1,
+          "unsettled": -1,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -1
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -1
+            ],
+            [
+              "month",
+              "2026-12",
+              -1
+            ],
+            [
+              "year",
+              "2026",
+              -1
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        }
+      ]
+    },
+    {
+      "name": "date",
+      "status": "BLOCK",
+      "code": 1,
+      "book": "legacy",
+      "rows": [
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "initial",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-12-13T21:15Z",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2026-12-13",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2026-12-07",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-12-13T21:15Z-again",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2026-12-13",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2026-12-07",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-11-30T22:15Z",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2026-11-30",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2026-11-30",
+              4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "month",
+              "2026-11",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-11-30T22:15Z-again",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2026-11-30",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2026-11-30",
+              4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "month",
+              "2026-11",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2025-12-31T22:40Z",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2025-12-31",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2025-12-29",
+              4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "month",
+              "2025-12",
+              4257
+            ],
+            [
+              "year",
+              "2026",
+              -4257
+            ],
+            [
+              "year",
+              "2025",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2025-12-31T22:40Z-again",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2025-12-31",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2025-12-29",
+              4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "month",
+              "2025-12",
+              4257
+            ],
+            [
+              "year",
+              "2026",
+              -4257
+            ],
+            [
+              "year",
+              "2025",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-01-01T10:00Z",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2026-01-01",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2025-12-29",
+              4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "month",
+              "2026-01",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-01-01T10:00Z-again",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "day",
+              "2026-01-01",
+              4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "week",
+              "2025-12-29",
+              4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "month",
+              "2026-01",
+              4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-12-18T08:00Z",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "2026-12-18T08:00Z-again",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 7.5,
+          "blocked": false
+        }
+      ]
+    },
+    {
+      "name": "remove",
+      "status": "BLOCK",
+      "code": 1,
+      "book": "legacy",
+      "rows": [
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "initial",
+          "expected": 4257,
+          "raw": 4257,
+          "one": 4257,
+          "action": 4257,
+          "delta": 0,
+          "unsettled": 0,
+          "distribution": [],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": false
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "deleteAtSource",
+          "expected": 0,
+          "raw": 0,
+          "one": 4257,
+          "action": 0,
+          "delta": 0,
+          "unsettled": -4257,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "year",
+              "2026",
+              -4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        },
+        {
+          "book": "legacy/dla-fabianka",
+          "stage": "repeatDelete",
+          "expected": 0,
+          "raw": 0,
+          "one": 4257,
+          "action": 0,
+          "delta": 0,
+          "unsettled": -4257,
+          "distribution": [
+            [
+              "day",
+              "2026-12-18",
+              -4257
+            ],
+            [
+              "week",
+              "2026-12-14",
+              -4257
+            ],
+            [
+              "month",
+              "2026-12",
+              -4257
+            ],
+            [
+              "year",
+              "2026",
+              -4257
+            ]
+          ],
+          "exactCopies": 0,
+          "reportedCopies": 0,
+          "precision": false,
+          "sqlEstimateKm": 0,
+          "blocked": true
+        }
+      ]
+    },
+    {
+      "name": "deletion4",
+      "status": "PASS",
+      "code": 0,
+      "book": "One/ulica-fabianka",
+      "rows": []
+    }
+  ]
+}

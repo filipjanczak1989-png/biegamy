@@ -1,0 +1,8 @@
+db5785954e252a2d7feb81374f271eba37c54613
+None po F5 ['Dzień dobry', 'BIEG CIĄGŁY']
+Ja po F5 ['Dzień dobry', 'BIEG CIĄGŁY']
+Forma i analiza po F5 ['Dzień dobry', 'BIEG CIĄGŁY']
+Traceback (most recent call last):
+  File "/tmp/after8tool/.github/doctor/return7.py", line 30, in <module>
+    raise AssertionError(f'D09 brak otwartego formularza po F5. Poprzednie ekrany {fail}')
+AssertionError: D09 brak otwartego formularza po F5. Poprzednie ekrany [None, 'Ja', 'Forma i analiza']

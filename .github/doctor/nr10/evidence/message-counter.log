@@ -1,0 +1,23 @@
+/tmp/one-odbior-FJ2d71
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (20653.933673ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20659.012833
+
+✖ failing tests:
+
+test at one/convergence/real-athlete.mjs:19:1
+✖ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (20653.933673ms)
+  Error: read ECONNRESET
+      at Pipe.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+PROBA atleta-wiadomosci  kod 1 · nieoczekiwane brak · inne brak
+Próby z błędem albo nieoczekiwanym ruchem

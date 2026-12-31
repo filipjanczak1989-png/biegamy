@@ -1,0 +1,9 @@
+{
+  "overlay": false,
+  "id": "plan-revoke",
+  "sha": "db5785954e252a2d7feb81374f271eba37c54613",
+  "chromium": "159.0.8154.112",
+  "tabs": [],
+  "status": "INCOMPLETE",
+  "error": "Locator.click: Timeout 3200ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=\"Zatwierdź trening\", exact=True).filter(visible=True).first\n    - locator resolved to <button class=\"glowny\">Zatwierdź trening</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n   "
+}

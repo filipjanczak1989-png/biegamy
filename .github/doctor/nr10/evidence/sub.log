@@ -1,0 +1,258 @@
+✔ ostatni zatwierdzony stan przetrwa brak miejsca i zmiany w innych kartach (115.980478ms)
+✔ nowszy format nie znika przy powrocie do starego czytnika (20.423412ms)
+✔ osobna zgoda dla formularza, zamknięcie po odmowie, brak załączników (25.747668ms)
+✔ wyścig nawigacji kończy się jednym montażem po ACL (1.736257ms)
+✔ brak klucza warsztatu i zmiana sesji podczas pobrania (0.683691ms)
+✔ bez zatwierdzenia (5.756239ms)
+✔ obcy kanał (0.196025ms)
+✔ błędna wersja (0.162595ms)
+✔ stary schemat (0.0725ms)
+✔ brak zmian (0.160972ms)
+✔ niezgodne API (0.279421ms)
+✔ zmienione pliki pod tą samą sekwencją (0.166722ms)
+✔ stara odpowiedź (0.108453ms)
+✔ cofnięcie bez zgody (15.953873ms)
+✔ brak CSS (9.488806ms)
+✔ uszkodzona suma (0.156446ms)
+✔ obcy adres (0.110477ms)
+✔ przejście poza katalog (0.150457ms)
+✔ próba włączenia API (0.073791ms)
+✔ brak plików (0.064397ms)
+✔ ujemna kolejność (0.065439ms)
+✔ brak tożsamości kompilacji (0.083946ms)
+✔ błędna zgoda na powrót (0.058148ms)
+✔ zatwierdzony powrót wymaga wyższej sekwencji (0.167492ms)
+✔ stary CSS i nowy JS (231.031896ms)
+✔ zamiast CSS strona logowania (6.164944ms)
+✔ błąd 503 (5.162383ms)
+✔ urwane pobranie (24.90666ms)
+✔ przekroczenie czasu (9.663369ms)
+✔ utrata miejsca (25.170278ms)
+✔ Alpha nie przejmuje kart podczas instalacji i przepuszcza prywatne odpowiedzi poza cache (30.846626ms)
+✔ kanał Git odrzuca utratę tożsamości i nieznaną migrację (4.083266ms)
+✔ C pamięta ostatnią kontrolę w profilu, powrót tylko z większą sekwencją (0.350698ms)
+✔ Voice PL • serwis sieciowy, sam interfejs i obcy język nie dają zgody (1.148091ms)
+✔ C • po pierwszej awarii przerywa cały transfer, ponowienie ma osobny sygnał (29.769533ms)
+✔ Brak postępu, anulowanie, HTTP 503 i pełna ponowna kontrola (34.960729ms)
+✔ kanał wydań: lekki numer zmienia się razem z wydaniem, pliki wersji zostają w pamięci, a wykaz nigdy (21.483843ms)
+✔ PA3-05 • hasło, zakres danych, niezgodny format, rozdzielenie kont (669.83889ms)
+✔ PA3-05 • brak miejsca, odmowa, zmiana wersji i niepełny tydzień zachowują poprzedni czas (21.599706ms)
+✔ PA3-05 • współdzielenie i cofnięcie zgody przy oczekiwaniu na odpowiedź (51.359577ms)
+✔ PA3-05 • Warszawa, północ, tydzień, zmiana roku oraz obie zmiany czasu (1422.138281ms)
+✔ Mobile Endurance • wersja w pamięci karty tylko po potwierdzonym zapisie planu (11.794098ms)
+✔ RC3-04 • 5 km rano i ponownie wieczorem, pora tylko w szyfrogramie (205.303891ms)
+✔ Przed powrotem ostrzegamy o szkicach także bez dostępu do danych konta (19.953494ms)
+✔ RC3-03 • szyfrowanie, kolejność i odtworzenie tempa (55.021933ms)
+✔ RC3-03 • wolno przerwać w połowie wpisywania, 100 wierszy, bez tekstu (0.824197ms)
+✔ JAN-003 • właściciel odzyska po 30 minutach i następnego dnia, po 48 godzinach odmowa (33.152896ms)
+✔ JAN-003 • zły kod, inne konto, organizacja, rola, podmiana treści (14.192702ms)
+✔ JAN-003 • konflikt kart, brak miejsca i usunięcie (4.064705ms)
+✔ Prywatny profil • aktualna rewizja, rola, oddzielne klucze i czasy (13.598277ms)
+✔ kluczSzkicu nie zwraca treści ani metryk, odmawia bez rewizji i przy błędnej konfiguracji (4.287887ms)
+✔ bez pliku klucz działa do zamknięcia serwera, osobny dla każdego konta (0.266487ms)
+✔ ekran Dzisiaj: niedokończony bieg widzi tylko jego właściciel, bez kopii serwer nie dostaje pytania (70.054226ms)
+✔ urządzenie wspólne: zapis, który był w toku, nie zostawia kopii (8.254566ms)
+✔ klucz pobrany po wejściu działa bez sieci tylko w tej samej sesji (9.684407ms)
+✔ 1.3.3 • pełny szkic Kasi z oceną, źródłem i wyłączonymi nagrodami (1.393065ms)
+✔ Wizytówka • powtórne przyznania jednego medalu pozostają pod jednym wizerunkiem (1.607435ms)
+✔ Kronika • wspólny bieg łączy progi, drugi bieg tego dnia nie łączy się z pierwszym (23.520638ms)
+✔ Profil • jeden trening zajmuje jedno miejsce, wszystkie progi pozostają czytelne (2.922023ms)
+✔ Profil • brak lub niejednoznaczność źródła uniemożliwia grupowanie (0.171866ms)
+✔ Profil • nie łącz dwóch biegów tego samego dnia, medali ani wspomnień (0.142582ms)
+Przed · 12 km → Kopia · 12,8 km · Bez zmian z powodu odcinków: 1 · Cały tydzień wychodzi 107%, a nie 110%
+Odczyt w metrach [ 8800, 4000 ]
+✔ Objętość 12 km przy 110% — podgląd i zapis (2080.940232ms)
+Przed · 12 km → Kopia · 16 km · Bez zmian z powodu odcinków: 1 · Cały tydzień wychodzi 133%, a nie 150%
+Odczyt w metrach [ 12000, 4000 ]
+✔ Objętość 12 km przy 150% — podgląd i zapis (1178.924269ms)
+✔ Karty zawodnika • odmiana liczby treningów i dni (1.594996ms)
+✔ Miesiąc i rok • dwa biegi tego samego dnia nie tworzą drugiego dnia (15.06873ms)
+✔ Arena • dwa syntetyczne konta, przerwa, powrót i dwie mety • bieg (20.313113ms)
+✔ Arena • dwa syntetyczne konta, przerwa, powrót i dwie mety • rower (2.097299ms)
+✔ Tor GATT → World • bieznia • 0.50 Hz (93.531881ms)
+✔ Tor GATT → World • rower • 0.50 Hz (49.637725ms)
+✔ Tor GATT → World • bieznia • 1.00 Hz (30.843332ms)
+✔ Tor GATT → World • rower • 1.00 Hz (18.371548ms)
+✔ Tor GATT → World • bieznia • 2.00 Hz (42.745296ms)
+✔ Tor GATT → World • rower • 2.00 Hz (16.67662ms)
+✔ Tor GATT → World • bieznia • 4.00 Hz (14.633271ms)
+✔ Tor GATT → World • rower • 4.00 Hz (19.924284ms)
+✔ Tor GATT → World • bieznia • 5.00 Hz (52.032436ms)
+✔ Tor GATT → World • rower • 5.00 Hz (35.831581ms)
+✔ Tor GATT → World • bieznia • 8.00 Hz (54.425386ms)
+✔ Tor GATT → World • rower • 8.00 Hz (28.729481ms)
+✔ Tor GATT → World • bieznia • 10.00 Hz (19.41191ms)
+✔ Tor GATT → World • rower • 10.00 Hz (48.057436ms)
+✔ Tor GATT → World • bieznia • 15.00 Hz (18.079823ms)
+✔ Tor GATT → World • rower • 15.00 Hz (17.68898ms)
+✔ Tor GATT → World • bieznia • 20.00 Hz (14.663967ms)
+✔ Tor GATT → World • rower • 20.00 Hz (13.706088ms)
+✔ bieznia • 0.50 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (110.442267ms)
+✔ bieznia • 0.50 Hz • jitter, utrata i bezpieczeństwo (0.749909ms)
+✔ rower • 0.50 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (124.050749ms)
+✔ rower • 0.50 Hz • jitter, utrata i bezpieczeństwo (0.350623ms)
+✔ bieznia • 1.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (143.652863ms)
+✔ bieznia • 1.00 Hz • jitter, utrata i bezpieczeństwo (0.145336ms)
+✔ rower • 1.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (128.992902ms)
+✔ rower • 1.00 Hz • jitter, utrata i bezpieczeństwo (0.145718ms)
+✔ bieznia • 2.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (188.350756ms)
+✔ bieznia • 2.00 Hz • jitter, utrata i bezpieczeństwo (0.251986ms)
+✔ rower • 2.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (95.50372ms)
+✔ rower • 2.00 Hz • jitter, utrata i bezpieczeństwo (0.168451ms)
+✔ bieznia • 4.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (254.286795ms)
+✔ bieznia • 4.00 Hz • jitter, utrata i bezpieczeństwo (0.173078ms)
+✔ rower • 4.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (247.205381ms)
+✔ rower • 4.00 Hz • jitter, utrata i bezpieczeństwo (0.18803ms)
+✔ bieznia • 5.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (502.794804ms)
+✔ bieznia • 5.00 Hz • jitter, utrata i bezpieczeństwo (0.131506ms)
+✔ rower • 5.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (300.107379ms)
+✔ rower • 5.00 Hz • jitter, utrata i bezpieczeństwo (0.103795ms)
+✔ bieznia • 8.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (799.805628ms)
+✔ bieznia • 8.00 Hz • jitter, utrata i bezpieczeństwo (0.088792ms)
+✔ rower • 8.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (794.784331ms)
+✔ rower • 8.00 Hz • jitter, utrata i bezpieczeństwo (0.08059ms)
+✔ bieznia • 10.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (835.068614ms)
+✔ bieznia • 10.00 Hz • jitter, utrata i bezpieczeństwo (0.292424ms)
+✔ rower • 10.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (482.081585ms)
+✔ rower • 10.00 Hz • jitter, utrata i bezpieczeństwo (0.079007ms)
+✔ bieznia • 15.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (565.897613ms)
+✔ bieznia • 15.00 Hz • jitter, utrata i bezpieczeństwo (1.049317ms)
+✔ rower • 15.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (670.140927ms)
+✔ rower • 15.00 Hz • jitter, utrata i bezpieczeństwo (21.280218ms)
+✔ bieznia • 20.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (618.803029ms)
+✔ bieznia • 20.00 Hz • jitter, utrata i bezpieczeństwo (0.119998ms)
+✔ rower • 20.00 Hz • 120 min zegara syntetycznego, World i kolejne kilometry (808.873514ms)
+✔ rower • 20.00 Hz • jitter, utrata i bezpieczeństwo (0.355287ms)
+✔ Świeża para w kolejce tuż przed kontrolą RAF, poprzedni pomiar ma już 150 ms (0.109983ms)
+✔ Po rzeczywistej luce w znacznikach i po utracie pętli nigdy nie nadrabiaj (0.129893ms)
+✔ Jedna sesja demonstracyjna przekracza kilometr i zachowuje próg przerwy (4.859149ms)
+✔ Dostępność bez pytania o urządzenia (3.104085ms)
+✔ Wybrany GATT, wiele źródeł, brak podwajania i usunięcie słuchaczy (3.541033ms)
+✔ Anulowanie wyboru nie otwiera GATT (0.220667ms)
+✔ Świadomy wybór spośród dwóch źródeł, bez samoczynnego przełączenia (0.272294ms)
+✔ Różne okresy dla szybkiego napędu, mocy i niezależnego pasa (0.18203ms)
+✔ Zegar demonstracyjny odrzuca obce żądania i kończy pracę po zamknięciu (127.235881ms)
+✔ Rozróżnienie odmowy, anulowania, zajętego radia i braku usług (0.880897ms)
+✔ FTMS bieżnia, wartości ujemne, brak, zero i dane tylko lokalne (5.017243ms)
+✔ FTMS trenażer, niezależne pola i pas z detekcją kontaktu (0.424009ms)
+✔ RSC, CSC i CPS, przepełnienia licznika, czas zdarzenia i brak podstaw do wyliczenia prędkości (0.374706ms)
+✔ ucięte powiadomienia nie produkują odczytu (0.892264ms)
+✔ wiek w transporcie i przy odświeżaniu mają osobne granice (0.341667ms)
+✔ World • bieżnia 1 Hz • postój, zmiany, stop, zanik i powrót (12.634392ms)
+✔ World • trenażer 2 Hz • postój, zmiany, stop, zanik i powrót (1.619402ms)
+✔ BM_STUDIO · wygaszenie subskrypcji i brak ponownej emisji starej próbki (2.378118ms)
+✔ 650 ms blokady przy starym znaczniku RAF, po wznowieniu bez długu (0.358832ms)
+✔ GSS v9 · opcjonalne tempo i opór nie przesuwają HR ani mocy, nigdy nie zgaduj układu (1.643348ms)
+{
+  tor: 1,
+  d: 400,
+  m: 399.99999715448195,
+  blad: -0.0000028455180540731817
+}
+{
+  tor: 2,
+  d: 407.03716754404115,
+  m: 407.0371647825312,
+  blad: -0.0000027615099611466576
+}
+{
+  tor: 3,
+  d: 414.70265361880024,
+  m: 414.70265094357575,
+  blad: -0.000002675224493486894
+}
+{
+  tor: 4,
+  d: 422.3681396935593,
+  m: 422.36813709916294,
+  blad: -0.0000025943963919417
+}
+{
+  tor: 5,
+  d: 430.0336257683184,
+  m: 430.03362324998244,
+  blad: -0.0000025183359753100376
+}
+{
+  tor: 6,
+  d: 437.6991118430775,
+  m: 437.69910939641426,
+  blad: -0.000002446663245336822
+}
+{
+  tor: 7,
+  d: 445.3645979178366,
+  m: 445.36459553915176,
+  blad: -0.000002378684825998789
+}
+{
+  tor: 8,
+  d: 453.0300839925957,
+  m: 453.03008167797657,
+  blad: -0.0000023146191097112023
+}
+1 Rozgrzewka 2000 2000.00 500.00
+2 Odcinek 1 400 2400.00 600.00
+3 Trucht 200 2600.00 650.00
+4 Odcinek 2 400 3000.00 750.00
+5 Trucht 200 3200.00 800.00
+6 Odcinek 3 400 3600.00 900.00
+7 Trucht 200 3800.00 950.00
+8 Odcinek 4 400 4200.00 1050.00
+9 Trucht 200 4400.00 1100.00
+10 Odcinek 5 400 4800.00 1200.00
+11 Trucht 200 5000.00 1250.00
+12 Odcinek 6 400 5400.00 1350.00
+13 Trucht 200 5600.00 1400.00
+14 Odcinek 7 400 6000.00 1500.00
+15 Trucht 200 6200.00 1550.00
+16 Odcinek 8 400 6600.00 1650.00
+17 Trucht 200 6800.00 1700.00
+18 Odcinek 9 400 7200.00 1800.00
+19 Trucht 200 7400.00 1850.00
+20 Odcinek 10 400 7800.00 1950.00
+21 Schłodzenie 2000 9800.00 2450.00
+100 100.000 25.000 0
+200 200.000 50.000 0
+400 400.000 100.000 1
+800 800.000 200.000 2
+1000 1000.000 250.000 2
+1500 1500.000 375.000 3
+1609.344 1609.344 402.336 4
+3000 3000.000 750.000 7
+5000 5000.000 1250.000 12
+10000 10000.000 2500.000 25
+Cooper 2880.000 720.000 7
+✔ Tor 1 • całkowanie 3D i starty WA (62.183643ms)
+✔ Tor 2 • całkowanie 3D i starty WA (45.885771ms)
+✔ Tor 3 • całkowanie 3D i starty WA (36.615307ms)
+✔ Tor 4 • całkowanie 3D i starty WA (34.382395ms)
+✔ Tor 5 • całkowanie 3D i starty WA (44.91462ms)
+✔ Tor 6 • całkowanie 3D i starty WA (35.547134ms)
+✔ Tor 7 • całkowanie 3D i starty WA (51.744622ms)
+✔ Tor 8 • całkowanie 3D i starty WA (40.709085ms)
+✔ Pozycje i powroty po kolejnych kilometrach (0.280787ms)
+✔ Swobodna droga przez łuk, prostą i zmianę torów (9.133419ms)
+✔ 9800 m · wszystkie odcinki i dziewięć przerw (6.247298ms)
+✔ Położenie lampy 4:00, pauza, restart, 500 ms i granica sektora (12.811885ms)
+✔ Sprawdziany, pełny międzyczas, FPS, Cooper i osiem torów (302.294247ms)
+✔ Programy, plan mieszany, postój i ochrona po zmianie planu (96.367568ms)
+✔ Atlas · 400 m przed końcem sektora, wznowienie i zapis bez punktów (44.418614ms)
+✔ Po zmianie toru 400 m drogi nie zalicza mety. Zawody blokują zmianę (10.398626ms)
+✔ Światła · 96 s na obieg, wynik 1500 m, wyłączenie i niezależny zegar planu (6.658327ms)
+✔ Duch • międzyczasy do 40 km, także na granicy i po wznowieniu (2.42661ms)
+✔ Alive 1A • ten sam zegar, cofnięcie zgody na widoczność, żadnych danych sesji w paczce (1.826409ms)
+✔ Alive 1A • awaria modelu nie przerywa treningu (0.308778ms)
+✔ Atlas • każdy punkt należy do istniejącej trasy, gotowe wyprawy używają legalnych krawędzi (0.200317ms)
+✔ Symulator • 500 ms dozwolone, 501 ms zatrzymuje przed zmianą dystansu (5.775578ms)
+✔ Intel UHD 605 • dwa złe okna, blokada, opóźniona poprawa, odrzucenie przerwy (5.730251ms)
+✔ One • czas, dystans, powtórzenie po postoju, progresja, symulator i powrót (1.203005ms)
+✔ Symulacja przyspieszona • 40 km, 50 sektorów, stan pilota przez wszystkie bramy (80.635521ms)
+ℹ tests 166
+ℹ suites 0
+ℹ pass 166
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19861.107172

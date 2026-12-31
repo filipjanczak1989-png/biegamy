@@ -1,0 +1,12 @@
+From https://github.com/filipjanczak1989-png/biegamy
+ * branch              codex/claudius-master-integration -> FETCH_HEAD
+Synthetic metadata control accepted
+Rejected kandydat db5785954e252a2d7feb81374f271eba37c54613
+Rejected 1 11111111
+Rejected 2 db5785954e252a2d7feb81374f271eba37c54613
+Rejected approved False
+Rejected sequence 23
+Rejected version 1.4.6
+0e238c274fb0aeb5de69ba3fc8b09de04668524f	refs/heads/codex/claudius-master-integration
+db5785954e252a2d7feb81374f271eba37c54613	refs/heads/wydanie/one-1.4.6
+1.4.6 rejected as AFTER 1.4.7

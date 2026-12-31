@@ -1,0 +1,51 @@
+db5785954e252a2d7feb81374f271eba37c54613
+{"action":"Stadion","before":{"Buty":0,"Bieżnia":0},"automatic":{"Buty":4257,"Bieżnia":4257},"explicit":{"Buty":4257,"Bieżnia":0}}
+✖ Domyślne urządzenie w pomieszczeniu a teren Stadion (2250.284031ms)
+{"action":"Ulica","before":{"Rower":0,"Trenażer":0},"automatic":{"Rower":40000,"Trenażer":40000},"explicit":{"Rower":40000,"Trenażer":0}}
+✖ Domyślne urządzenie w pomieszczeniu a teren Ulica (978.296865ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3236.716123
+
+✖ failing tests:
+
+test at ../xt9/.github/doctor/equipment7.mjs:16:2
+✖ Domyślne urządzenie w pomieszczeniu a teren Stadion (2250.284031ms)
+  AssertionError [ERR_ASSERTION]: Oczekiwanie odbiorowe: oznaczenie stadionu lub ulicy nie zwiększa przebiegu urządzenia stacjonarnego
+  
+  4257 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/xt9/.github/doctor/equipment7.mjs:40:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4257,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../xt9/.github/doctor/equipment7.mjs:16:2
+✖ Domyślne urządzenie w pomieszczeniu a teren Ulica (978.296865ms)
+  AssertionError [ERR_ASSERTION]: Oczekiwanie odbiorowe: oznaczenie stadionu lub ulicy nie zwiększa przebiegu urządzenia stacjonarnego
+  
+  40000 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/xt9/.github/doctor/equipment7.mjs:40:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 40000,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

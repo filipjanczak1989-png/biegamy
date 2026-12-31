@@ -1,0 +1,12 @@
+product db5785954e252a2d7feb81374f271eba37c54613 v24.12.0
+{"seq": ["ania", "ela", "test0002", "test0003", "test0004", "test0005", "test0006", "test0007", "test0008", "test0009", "test0010", "test0011", "test0012", "test0013", "test0014", "test0015", "test0016", "test0017", "test0018", "test0019", "test0020", "test0021", "test0022", "test0023", "test0024", "test0025", "test0026", "test0027", "test0028", "test0029", "test0030", "test0031", "test0032", "test0033", "test0034", "test0035", "test0036", "test0037", "test0038", "test0039", "test0040", "test0041", "test0042", "test0043", "test0044", "test0045", "test0046", "test0047", "test0048", "test0049"], "fresh": "test0049", "unique": 50, "chromium": "156.0.8078.79"}
+
+✔ TABS (7420.863953ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7427.468693

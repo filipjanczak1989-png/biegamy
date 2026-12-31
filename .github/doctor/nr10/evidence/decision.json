@@ -1,0 +1,145 @@
+{
+  "titles": {
+    "PASS": 1887,
+    "bez jednoznacznego powiązania": 160
+  },
+  "routes": {
+    "pierwsza aplikacja": 20,
+    "302 na start One": 23
+  },
+  "product": "db5785954e252a2d7feb81374f271eba37c54613",
+  "tool": "0ab24fb982a70be7685821dddd7e6fca8d3c0be8",
+  "status": "BLOCK",
+  "total": {
+    "PASS": 390,
+    "NOT TESTED": 194,
+    "FAIL": 42,
+    "BLOCK": 33,
+    "INCOMPLETE": 16
+  },
+  "debt633": {
+    "PASS": 382,
+    "NOT TESTED": 191,
+    "FAIL": 34,
+    "BLOCK": 10,
+    "INCOMPLETE": 16
+  },
+  "node": {
+    "node": {
+      "tests": 2069,
+      "suites": 0,
+      "pass": 2066,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 3,
+      "todo": 0
+    },
+    "sub": {
+      "tests": 166,
+      "suites": 0,
+      "pass": 166,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "alarm": {
+      "tests": 9,
+      "suites": 0,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "sport": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "privacy": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "life": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "tabs": {
+      "tests": 1,
+      "suites": 0,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "faults": {
+      "tests": 2,
+      "suites": 0,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "edges": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "cold": {
+      "tests": 3,
+      "suites": 0,
+      "pass": 3,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "scale": {
+      "tests": 10,
+      "suites": 0,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "browser": {
+    "kalendarz": "PASS",
+    "zegarek": "PASS",
+    "studio-os": "PASS",
+    "trening": "PASS",
+    "offline": "INCOMPLETE",
+    "fit": "PASS",
+    "atleta-wiadomosci": "INCOMPLETE",
+    "zdrowie": "PASS",
+    "dziennik": "PASS",
+    "--podcast": "PASS",
+    "silownia": "PASS",
+    "lustro": "PASS",
+    "beta-foto": "PASS"
+  },
+  "modules": 51,
+  "spec": 206
+}

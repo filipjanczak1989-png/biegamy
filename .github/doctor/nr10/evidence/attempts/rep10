@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspace/pa/nlb/.github/doctor/nr10/report.py", line 168, in <module>
+    sys.exit(build(Path(sys.argv[1]).resolve()))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/pa/nlb/.github/doctor/nr10/report.py", line 105, in build
+    repeat(out,sha,read,rows,log,objects,put,obs,summary)
+  File "/workspace/pa/nlb/.github/doctor/nr10/supplement.py", line 108, in repeat
+    put(k,'PASS','matched.json','Tylko wykonanie zestawu · '+file+' · '+str(len(names))+' dokładnych tytułów w node.log')
+  File "/workspace/pa/nlb/.github/doctor/nr10/report.py", line 30, in put
+    assert (out/path).is_file()
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError
