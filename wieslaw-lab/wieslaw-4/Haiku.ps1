@@ -1,7 +1,7 @@
 # Windows PowerShell. Żywy Claude Haiku: wyłącznie po świadomym wpisaniu HAIKU, z kluczem z istniejącego pliku DPAPI (CurrentUser),
 # z limitem kosztu (0,15 USD na konto, 0,25 USD łącznie) i 100 wywołań na uruchomienie. Tylko dane syntetyczne. Klucz nie trafia do plików ani na ekran.
 param([Parameter(Mandatory=$true)][string]$DpapiFile,
- [ValidateSet('dluga','krotka','oszczedna')][string]$Wariant='dluga',
+ [ValidateSet('dluga','krotka','oszczedna','zwiezla')][string]$Wariant='dluga',
  [switch]$Cache,
  [switch]$Glos,
  [ValidateSet('','pisze','pisze-glos','rozmowa')][string]$Tryb='',

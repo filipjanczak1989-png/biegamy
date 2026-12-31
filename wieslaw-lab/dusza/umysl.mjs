@@ -2,7 +2,7 @@
 // parametrem soul. Ochrona zdrowotna, STOP, alarm, propozycje i kalkulator działają w pokoju PRZED umysłem i nie zależą od modelu.
 // Każda odpowiedź niesie diagnostykę bez treści rozmowy: skąd jest, dlaczego, ile pamięci i tokenów poszło, ile kosztowała i ile trwała.
 import {pamiecDuszy,polecenie,wyciagnij,toSprostowanie,oZdrowiu,KONFIGURACJE,ZASLONA} from './pamiec.mjs'
-import {DNA,DNA_RDZEN,WERSJA_DNA} from './dna.mjs'
+import {DNA,DNA_RDZEN,DNA_ZWIEZLE,WERSJA_DNA} from './dna.mjs'
 import {bezpieczna,wygladz} from './kontrola.mjs'
 import {szacujTokeny} from './model.mjs'
 import {plask,zaIleDni,slowa,maSlowo} from './tekst.mjs'
@@ -38,6 +38,15 @@ const TRYBY=[
   ['krotko',/\b(mow krocej|odpowiadaj krotko|krocej prosze|streszczaj sie|bez lania wody)\b/,/\b(mozesz (mowic )?dluzej|rozwin|opowiedz wiecej|powiedz wiecej)\b/],
   ['rzeczowo',/\b(bez zartow|nie zartuj|na powaznie|teraz serio|badzmy powazni)\b/,/\b(mozesz zartowac|opowiedz zart|rozsmiesz mnie|pozartujmy)\b/]
 ]
+// Sygnały jednej wypowiedzi (nie tryby): krótka uwaga dla modelu i ta sama zasada w kontroli odpowiedzi. Rozpoznanie jest słownikowe i ostrożne:
+// gdy nie trafi, zostaje sama instrukcja. Ochrona zdrowotna działa wcześniej i niezależnie; żaden sygnał jej nie zmienia.
+const SYGNALY=[
+  ['ironia',/\b(no (to )?(pieknie|jasne|super|swietnie|ladnie|cudownie|bajka)|jeszcze tego brakowalo|po prostu (swietnie|cudownie|bajka|rewelacja)|(super|swietnie|rewelacja|cudownie|pieknie),? (znowu|po prostu|jak zwykle)|a jakze|juz to widze|dzieki,? (pogodo|szefie|losie)|ale mam szczescie|tego mi bylo trzeba)\b/,'To może być ironia albo narzekanie: nie bierz tego dosłownie i nie gratuluj.'],
+  ['wygadanie',/\b(ciezki (dzien|tydzien)|mam (juz |tego |wszystkiego )*dosc|wszystko sie sypie|padam z nog|jestem wykonczon\w*|dobija mnie|wkurz\w*|szlag mnie|rece opadaja|(koszmarny|fatalny|okropny) (dzien|tydzien))\b/,'Rozmówca może chcieć po prostu zostać wysłuchany: krótko, bez rad i bez sportu.'],
+  ['pozegnanie',/\b(dosc na dzis|wystarczy na dzis|koncz(my|e) na dzis|nie chce mi sie (juz |dzis )*gadac|ide spac|musze leciec|dobranoc|pogadamy (jutro|pozniej|kiedy indziej)|daj (mi )?(juz )?spokoj)\b/,'Rozmówca kończy rozmowę: jedno krótkie zdanie, bez pytania i bez zatrzymywania.']
+]
+const SLOWA_TEMATU=t=>new Set(plaski(t).split(/[^a-z0-9]+/).filter(x=>x.length>=5).map(x=>x.slice(0,5)))
+const CIAG_DALSZY=/^(a|i|no|ale|to|tak|nie|bo|wiec|czyli|dlaczego|czemu|serio|naprawde|ok|okej|dobra|hm+|jak to|co ty|wlasnie|dokladnie|tez|i co)\b/
 const OPIS_TRYBU={bezpytan:'Rozmówca prosił, żeby nie zadawać pytań: nie pytaj o nic i nie kończ pytaniem, aż sam to odwoła.',sluchanie:'Rozmówca prosił, żeby tylko słuchać: nie zadawaj pytań i nie dawaj rad. Krótko, obecnie.',krotko:'Rozmówca prosił, żeby mówić krócej: jedno krótkie zdanie.',rzeczowo:'Rozmówca prosił, żeby teraz nie żartować.'}
 const PYTA=/\?\s*$|^(czy|co|jak|kiedy|gdzie|dokad|skad|ile|kto|kogo|czego|ktor\w+|jaki\w*|pamietasz|przypomnij|powiedz)\b/
 const POWODY={
@@ -87,7 +96,7 @@ const REFLEKSJA=`refleksja po rozmowie. Dostajesz zapis rozmowy. Zwróć wyłąc
 export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=null}={}){
   // Wariant oszczędny ma zwięzłą instrukcję (DNA_RDZEN); pozostałe pełną. cache: znaczniki pamięci podręcznej dostawcy, tylko przy żywym modelu.
   const cfg=KONFIGURACJE[konfiguracja]??KONFIGURACJE.dluga
-  dna??=cfg.rdzen===true?DNA_RDZEN:DNA
+  dna??=cfg.zwiezle===true?DNA_ZWIEZLE:cfg.rdzen===true?DNA_RDZEN:DNA
   cache??=cfg.cache===true
 
   return ({db,now,engine,usd})=>{
@@ -199,10 +208,15 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         if(!dl&&zPamieci(text)?.lokalne)return stoi('wpis-lokalny')
         // Wcześniejsza tura, w której stoi zapis liczby z obliczenia sportowego bez aktualnej zgody (także własne słowa rozmówcy, który ją przytoczył), jest zasłaniana.
         const wolnaTura=h=>{if(!wysylka)return true;try{return wysylka(h.content,{model:true,sport:zg.sport===true,zdrowie:false})?.czyste===true}catch{return false}}
-        const historia=p.historia().map(h=>wolnaTura(h)?h:{role:h.role,content:h.role==='user'?'(To pytanie zawierało dane sportowe i nie ma go w tym zapisie.)':ZASLONA})
+        const pelna=p.historia().map(h=>wolnaTura(h)?h:{role:h.role,content:h.role==='user'?'(To pytanie zawierało dane sportowe i nie ma go w tym zapisie.)':ZASLONA})
         // Trzecie pytanie z rzędu na końcu odpowiedzi to już przesłuchanie: krótka uwaga dla modelu, a gdy nie pomoże, końcowe pytanie wypada.
-        const seriaPytan=historia.filter(h=>h.role==='assistant').slice(-2).filter(h=>/\?\s*$/.test(h.content)).length===2
-        const dlugosc=[...tryby].map(x=>OPIS_TRYBU[x]).join(' ')+(tryby.size?' ':'')+(seriaPytan&&!tryby.has('bezpytan')&&!tryby.has('sluchanie')?'Dwie ostatnie odpowiedzi skończyłeś pytaniem. Tej nie kończ pytaniem. ':'')+(voice?(krotko?'Odpowiedz w kilku słowach.':detail?'Możesz powiedzieć do pięciu zdań.':'To rozmowa głosem: jedno do trzech zdań.'):krotko?'Odpowiedz jednym krótkim zdaniem.':'Możesz napisać kilka zdań.')
+        const seriaPytan=pelna.filter(h=>h.role==='assistant').slice(-2).filter(h=>/\?\s*$/.test(h.content)).length===2
+        const sygnaly=SYGNALY.filter(([,w])=>w.test(k)),ma=n=>sygnaly.some(([x])=>x===n)
+        // Okno rozmowy zależne od tematu (wariant „zwiezla”, tylko bez pamięci podręcznej dostawcy): wypowiedź, która nie nawiązuje do dwóch ostatnich wymian
+        // ani słowem, ani formą, dostaje dwie ostatnie wymiany zamiast całego okna. Pamięć trwała i streszczenie rozmowy idą jak zawsze.
+        const nowyTemat=cfg.okno===true&&!(cache===true&&engine.live===true)&&pelna.length>4&&k.split(' ').length>=4&&!CIAG_DALSZY.test(k)&&(()=>{const s=SLOWA_TEMATU(text),o=SLOWA_TEMATU(pelna.slice(-4).map(h=>h.content).join(' '));return s.size>0&&![...s].some(x=>o.has(x))})()
+        const historia=nowyTemat?pelna.slice(-4):pelna
+        const dlugosc=[...tryby].map(x=>OPIS_TRYBU[x]).join(' ')+(tryby.size?' ':'')+sygnaly.map(([,,o])=>o+' ').join('')+(seriaPytan&&!tryby.has('bezpytan')&&!tryby.has('sluchanie')?'Dwie ostatnie odpowiedzi skończyłeś pytaniem. Tej nie kończ pytaniem. ':'')+(voice?(krotko?'Odpowiedz w kilku słowach.':detail?'Możesz powiedzieć do pięciu zdań.':'To rozmowa głosem: jedno do trzech zdań.'):krotko?'Odpowiedz jednym krótkim zdaniem.':'Możesz napisać kilka zdań.')
         // Pamięć podręczna dostawcy (tylko żywy model): stała instrukcja i dotychczasowa rozmowa są początkiem żądania i nie zmieniają się między turami;
         // zmienna część (kontekst, tryb, pytanie) stoi na końcu. Bez żywego modelu żądanie ma zwykłą postać.
         const buforuj=cache===true&&engine.live===true,znacznik={cache_control:{type:'ephemeral'}}
@@ -235,7 +249,8 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         opis.tokeny={wejscie:o.input??szacujTokeny(body),wyjscie:o.output??szacujTokeny(o.text??''),szacunek:o.input==null||o.szacunek===true,...(o.cacheRead!=null?{zCache:o.cacheRead,doCache:o.cacheWrite??0}:{})};opis.kosztUSD=o.cost
         const zrodlo=engine.live?'Haiku':'symulacja'
         if(/^\[?cisza\]?[.! ]*$/i.test(String(o.text).trim()))return {text:'',silent:true,source:zrodlo,diag:diag(zrodlo,'cisza',opis)}
-        const {tekst,poprawki}=wygladz(o.text,{glos:voice,rozwin:detail,krotko,sluchanie:tryby.has('sluchanie')||tryby.has('bezpytan'),bezKoncowegoPytania:seriaPytan})
+        const {tekst,poprawki}=wygladz(o.text,{glos:voice,rozwin:detail,krotko,sluchanie:tryby.has('sluchanie')||tryby.has('bezpytan'),bezKoncowegoPytania:seriaPytan,
+          bezGratulacji:ma('ironia')||ma('wygadanie'),pozegnanie:ma('pozegnanie'),pogawedka:!SPORTOWE.test(k)&&!sport&&!daneOne?.length,poprzednie:pelna.filter(h=>h.role==='assistant').slice(-2).map(h=>h.content)})
         // Przy „dlaczego” każda liczba w odpowiedzi modelu musi stać w wyniku Sports Brain (kontrola Cloud II). Inaczej idzie zdanie z samych zapisów.
         const obce=dl&&check?check(tekst,dl.wynik):null
         if(obce&&!obce.ok)return {...fallback,filtered:true,diag:diag('Sports Brain','dlaczego',{...opis,odrzucenie:'liczba-spoza-wyniku'})}

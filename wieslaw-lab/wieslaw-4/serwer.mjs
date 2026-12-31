@@ -1,6 +1,6 @@
 // THE REAL WIESŁAW IV: jeden serwer laboratoryjny. Łączy pokój i ochronę (lets-talk), sterownik głosu (one-button), duszę (charakter i pamięć),
 // Sports Brain Cloud II 1.4.6 i widok Alive III Astry II. Domyślnie symulator: bez klucza, bez sieci, bez kosztów.
-//   node serwer.mjs [--open] [--proba] [--wariant dluga|krotka|oszczedna] [--cache] [--live] [--czytnik] [--tryb pisze|pisze-glos|rozmowa] [--widok technika]
+//   node serwer.mjs [--open] [--proba] [--wariant dluga|krotka|oszczedna|zwiezla] [--cache] [--live] [--czytnik] [--tryb pisze|pisze-glos|rozmowa] [--widok technika]
 // --tryb     domyślny sposób rozmowy na stronach (piszę i czytam; piszę, Wiesław odpowiada głosem; rozmawiam swobodnie). Strona może go zmienić.
 // --widok technika   stroną główną jest widok techniczny z wyborem trybu, testem lektora i diagnostyką mowy
 // --proba    atrapy mikrofonu i lektora (bez sprzętu), baza w pamięci

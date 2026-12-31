@@ -15,7 +15,10 @@ export const KONFIGURACJE=Object.freeze({
   dluga:{pary:12,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40},
   // Te same limity pamięci co „dluga”: nic nie jest krócej przechowywane, gorzej wyszukiwane ani rzadziej podawane. Różnice: zwięzła instrukcja (rdzen),
   // zdania bez powtórzeń w bloku kontekstu (bezPowtorzen), rozmowa skracana porcjami, żeby jej początek był stały dla pamięci podręcznej dostawcy (porcja, cache).
-  oszczedna:{pary:12,porcja:6,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40,rdzen:true,cache:true,bezPowtorzen:true}
+  oszczedna:{pary:12,porcja:6,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40,rdzen:true,cache:true,bezPowtorzen:true},
+  // Jak „oszczedna”, z instrukcją zwięzłą i oknem rozmowy zależnym od tematu (okno): przy zmianie tematu idą dwie ostatnie wymiany, nie dwanaście.
+  // Pamięć trwała ma te same limity. Jakości odpowiedzi żywego modelu na zwięzłej instrukcji nie sprawdzono.
+  zwiezla:{pary:12,porcja:6,znakowTury:900,wspomnien:12,epizodow:3,watkow:4,zartow:6,kart:40,zwiezle:true,cache:true,bezPowtorzen:true,okno:true}
 })
 const ZDROWIE=/\bchor|objaw|\bbol[ia]|\bbol\b|zdrow|lekar|goraczk|kontuz|duszn|mdle|klatce|zawal|depres|samoboj|\blek(i|ow|u|iem)?\b|tablet|\bciaz|ciezarn|terapi|diagnoz|operacj|szpital|uraz|alergi|astm|cukrzyc|cisnieni|\bwaz[ey]\b|\bkg\b|kilogram|schud|przytyl|\bdiet|psychiatr|psycholog/
 const WRAZLIWE=/zarabiam|zarobk|pensj|wyplat|kredyt|\bdlug|pozyczk|oszczednosc|bankow|\braty?\b|\brat[ey]\b|podatk|komornik|bankrut|\bpremi|podwyzk|glosuj|glosowal|\bparti|polity|wybor(y|ach|ow)\b|prawic|lewic|\brzad|kosciol|kosciel|modl[ei]|religi|ateist|katoli|buddy|islam|muzulm|protestan|prawoslaw|judaizm|zydowsk|swiadk\w+ jehowy|medytuj|\bmsz[ayeę]|wierzac|\bbog[au]?\b|orientacj|\bgej|lesbij|\bseks|rozwod|rozwi[oe]d|rozsta[ln]|\bsad(u|zie)?\b|wyrok|policj|mandat|areszt|alkohol|narkotyk|hazard|\badres|\bulic[ay]|numer telefonu|moj numer to|pesel|\bhasl|\bpin\b|numer konta/
@@ -319,9 +322,9 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         const pasujace=znajdz(tekst,{rodzaje:KARTY}).filter(x=>wolne(x.wpis)).slice(0,cfg.wspomnien).map(x=>x.wpis)
         const tlo=aktywne(KARTY).filter(w=>wolne(w)&&!pasujace.includes(w)).sort((a,b)=>b.jawne-a.jawne||b.uzycia-a.uzycia||b.zmiana-a.zmiana).slice(0,Math.max(0,cfg.kart-pasujace.length))
         const oNim=[...pasujace,...tlo]
-        for(const [rodzaj,naglowek] of [['fakt','Co wiesz o rozmówcy z jego własnych słów:'],['zainteresowanie','Czym się interesuje (jego słowa):'],['preferencja','Co woli, a czego nie lubi (jego słowa):']]){
+        for(const [rodzaj,naglowek] of (cfg.zwiezle?[['fakt','O rozmówcy (wszystko niżej to jego słowa):'],['zainteresowanie','Interesuje się:'],['preferencja','Woli, nie lubi:']]:[['fakt','Co wiesz o rozmówcy z jego własnych słów:'],['zainteresowanie','Czym się interesuje (jego słowa):'],['preferencja','Co woli, a czego nie lubi (jego słowa):']])){
           const l=oNim.filter(w=>w.rodzaj===rodzaj)
-          if(l.length)wiersze.push(naglowek,...l.map(w=>dodaj(w,(w.poprawiono?'poprawione ':'powiedziane ')+kiedy(w.poprawiono??w.od,t))))
+          if(l.length)wiersze.push(naglowek,...l.map(w=>dodaj(w,(w.poprawiono?'poprawione ':cfg.zwiezle?'':'powiedziane ')+kiedy(w.poprawiono??w.od,t))))
         }
         const poTerminie=aktywne(['watek']).filter(w=>wolne(w)&&w.powrot&&w.powrot<=t&&((w.przypomnienia??0)<2||w.sesjaPrzypomnienia===sesja.id))
         const wWatku=znajdz(tekst,{rodzaje:['watek']}).map(x=>x.wpis).filter(w=>wolne(w)&&!poTerminie.includes(w))
@@ -330,10 +333,10 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
         // Limit dotyczy tła. Sprawa, o którą rozmówca właśnie pyta, wchodzi zawsze (najwyżej trzy), także w krótkiej pamięci:
         // inaczej poprawiony fakt znikał, gdy inna sprawa pasowała do pytania jednym słowem (RC XXIII, maraton krótkiej pamięci).
         const sprawy=[...new Set([...poTerminie.slice(0,cfg.watkow),...wWatku.slice(0,3),...wTle])].slice(0,Math.max(cfg.watkow,Math.min(3,wWatku.length)+Math.min(1,poTerminie.length)))
-        if(sprawy.length)wiersze.push('Otwarte sprawy rozmówcy:',...sprawy.map(w=>{
+        if(sprawy.length)wiersze.push(cfg.zwiezle?'Otwarte sprawy:':'Otwarte sprawy rozmówcy:',...sprawy.map(w=>{
           if(poTerminie.includes(w)&&w.sesjaPrzypomnienia!==sesja.id){w.przypomnienia=(w.przypomnienia??0)+1;w.sesjaPrzypomnienia=sesja.id}
           // Zaproszenie do pytania „jak poszło” idzie najwyżej w dwóch rozmowach. Potem sprawa zostaje w tle bez zachęty: Wiesław ją zna, ale sam do niej nie wraca.
-          return dodaj(w,'powiedziane '+kiedy(w.od,t)+(w.powrot?w.powrot>t?', jeszcze przed terminem':poTerminie.includes(w)?', termin już minął, możesz raz zapytać, jak poszło':', termin minął, już o to pytałeś, nie wracaj do tego sam':''))
+          return dodaj(w,(cfg.zwiezle?'':'powiedziane ')+kiedy(w.od,t)+(w.powrot?w.powrot>t?', jeszcze przed terminem':poTerminie.includes(w)?', termin już minął, możesz raz zapytać, jak poszło':', termin minął, już o to pytałeś, nie wracaj do tego sam':''))
         }))
         if(cfg.zartow){
           let zarty=znajdz(tekst,{rodzaje:['zart']}).map(x=>x.wpis).filter(wolne).slice(0,cfg.zartow)
@@ -354,7 +357,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
             const nowe=w.tresc.split(' | ').filter(z=>{const p=plask(z),jest=bylo.has(p)||[...bylo].some(b=>b.length>12&&(b.includes(p)||p.includes(b)));bylo.add(p);return !jest})
             if(nowe.length){const l=dodaj(w,kiedy(w.od,t));linie.push(l.slice(0,l.length-w.tresc.length)+nowe.join(' | '))}
           }
-          if(linie.length)wiersze.push('Z wcześniejszych rozmów (słowa rozmówcy):',...linie)
+          if(linie.length)wiersze.push(cfg.zwiezle?'Z wcześniejszych rozmów:':'Z wcześniejszych rozmów (słowa rozmówcy):',...linie)
         }else if(epizody.length)wiersze.push('Z wcześniejszych rozmów (słowa rozmówcy):',...epizody.map(w=>dodaj(w,kiedy(w.od,t))))
       }
       if(sesja.streszczenie)wiersze.push('Wcześniej w tej rozmowie rozmówca mówił: '+sesja.streszczenie)

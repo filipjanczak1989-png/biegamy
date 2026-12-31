@@ -94,7 +94,7 @@ if(import.meta.main){
     console.log(JSON.stringify({konfiguracja:cfg,bezCache:oszacuj(w,{cache:false}),zCache:oszacuj(w)},null,1))
   }else{
     const wynik={uwaga:'Szacunek z tekstów żądań, bez wywołań modelu. Pamięć podręczna dostawcy niepotwierdzona na żywo.',zalozenia:ZALOZENIA,warianty:{}}
-    for(const k of ['krotka','dluga','oszczedna']){
+    for(const k of ['krotka','dluga','oszczedna','zwiezla']){
       const p=await przebieg(k),bez=oszacuj(p.wywolania,{cache:false}),z=oszacuj(p.wywolania)
       wynik.warianty[k]={drogi:p.drogi,sondy:p.sondy.filter(s=>s.wKontekscie||s.lokalnie).length+'/'+p.sondy.length,bezCache:bez,zCache:z}
     }

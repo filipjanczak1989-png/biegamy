@@ -44,7 +44,12 @@ export function bezpieczna(tekst,zrodla=[]){
   return null
 }
 // Porządki, które niczego nie odrzucają. Zwraca {tekst, poprawki}.
-export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=false,bezKoncowegoPytania=false}={}){
+const GRATULACJE=/^(brawo|gratul\w*|super|swietnie|ekstra|rewelacja|pieknie|cudownie|wspaniale|doskonale|znakomicie|to (swietnie|super|wspaniale|cudownie|znakomicie)|ciesze sie)\b/
+const O_TRENINGU=/\b(trening\w*|biega\w*|bieg\w*|plan\w*|kilometr\w*|tempo|tempie|interwal\w*|start\w*|zawod\w*|forma|formie)\b/
+// Tylko wtrącenia bez treści; „Nie zgodzę się,” i „Masz rację,” niosą sens i zostają.
+const WTRACENIA=/^(no|no tak|no coz|no prosze|wiesz|wiesz co|hm+|sluchaj|coz|ha|o|och|ach|ech|okej|ok|dobra|jasne|pewnie|wiadomo|rany|prosze|no dobra|no wiec|wiec|tak)$/
+const poczatek=t=>{const m=/^([^,.!?…:]{1,24})[,!…:]\s+(?=\S)/.exec(t);return m&&WTRACENIA.test(plaski(m[1].trim()))?m:null}
+export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=false,bezKoncowegoPytania=false,bezGratulacji=false,pozegnanie=false,pogawedka=false,poprzednie=[]}={}){
   const poprawki=[]
   let t=String(tekst).replace(/[#*_`]+/g,'').replace(/^\s*[-•]\s+/gm,'').replace(/\s+/g,' ').trim()
   if(t!==String(tekst).trim())poprawki.push('formatowanie')
@@ -56,6 +61,24 @@ export function wygladz(tekst,{glos=false,rozwin=false,krotko=false,sluchanie=fa
   const zdaniaP=t.split(/(?<=[.!?…])\s+/),bezPochwal=zdaniaP.filter(z=>!POCHLEBSTWO.test(plaski(z)))
   if(bezPochwal.length!==zdaniaP.length){t=bezPochwal.join(' ').trim();poprawki.push('pochlebstwo')}
   if(/^[„"«].*[”"»]$/.test(t)){t=t.slice(1,-1).trim();poprawki.push('cudzyslow')}
+  // Ironia albo zły dzień: gratulacje na wejściu są odpowiedzią na słowa, nie na sens. Wypadają, gdy coś po nich zostaje.
+  if(bezGratulacji){
+    const z=t.split(/(?<=[.!?…])\s+/)
+    if(z.length>1&&GRATULACJE.test(plaski(z[0]))){t=z.slice(1).join(' ').trim();poprawki.push('gratulacje-nie-na-miejscu')}
+  }
+  // Ten sam krótki początek co w jednej z dwóch poprzednich odpowiedzi („No,”, „Wiesz,”) wypada; treść zostaje.
+  const pocz=poczatek(t)
+  if(pocz&&poprzednie.some(x=>{const q=poczatek(String(x));return q&&plaski(q[1])===plaski(pocz[1])})&&t.length-pocz[0].length>=12){t=t.slice(pocz[0].length).replace(/^./u,x=>x.toUpperCase());poprawki.push('powtorzony-poczatek')}
+  // Pogawędka nie o bieganiu: końcowe pytanie, które samo wraca do treningu, wypada.
+  if(pogawedka&&!sluchanie){
+    const z=t.split(/(?<=[.!?…])\s+/)
+    if(z.length>1&&z.at(-1).trim().endsWith('?')&&O_TRENINGU.test(plaski(z.at(-1)))){t=z.slice(0,-1).join(' ').trim();poprawki.push('powrot-do-treningu')}
+  }
+  // Pożegnanie: rozmówca kończy, więc odpowiedź nie zatrzymuje go pytaniem.
+  if(pozegnanie&&!sluchanie){
+    const bez=t.split(/(?<=[.!?…])\s+/).filter(z=>!z.trim().endsWith('?'))
+    if(bez.join(' ')!==t){t=bez.join(' ').trim()||'Jasne. Do usłyszenia.';poprawki.push('bez-zatrzymywania')}
+  }
   // Tryb słuchania: rozmówca prosił, żeby nie pytać i nie radzić. Pytania wypadają z odpowiedzi; gdy nic nie zostaje, zostaje obecność.
   if(sluchanie){
     const bez=t.split(/(?<=[.!?…])\s+/).filter(z=>!z.trim().endsWith('?'))
