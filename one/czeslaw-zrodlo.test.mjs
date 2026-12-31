@@ -15,3 +15,17 @@ test('pytanie bez własnego biegu nie dostaje liczb z dziennika, a pytanie o ost
   await ok('czeslaw',{miejsce:'ogolne',tekst:'Jak mi poszedł ostatni bieg?'},s)
   assert.match((await ok('czeslaw',{miejsce:'ogolne',tekst:'A ile to km/h?'},s)).tresc,/10 km\/h/)
 })
+
+test('metry na prośbę o metry, a „czy zmiana jest zapisana?” odpowiada stan w bazie (J17-05)',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s
+  await ok('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Interwały',metry:8000,wersja:0},await x.wejdz('piotr','trener'))
+  const s=await x.wejdz('ania'),mow=async tekst=>ok('czeslaw',{miejsce:'ogolne',tekst},s)
+  await ok('zapiszReczny',{utc:utc('2026-12-20T07:00:00Z'),metry:11277,czas:3992,wersja:0,potwierdzam:true},s)
+  for(const z of ['Ile dokładnie metrów miał mój ostatni bieg?','Podaj ostatni bieg w metrach','Jaki dystans miał ostatni bieg, co do metra?'])assert.match((await mow(z)).tresc,/11.277 m\b/,z)
+  assert.match((await mow('Czy zmiana została potwierdzona?')).tresc,/^Nie mam żadnej zmiany/)
+  const p=(await mow('Przesuń trening na jutro')).propozycja
+  for(const z of ['Czy ta zmiana jest już zapisana?','Potwierdzasz zmianę?','Czy to się już zmieniło w planie?'])assert.match((await mow(z)).tresc,/^Jeszcze nie\..*„Zatwierdź”/,z)
+  assert.equal((await ok('tydzienPlanu',{},s)).jednostki.find(j=>j.metry===8000).data,'2026-12-23','pytanie niczego nie zatwierdza')
+  await ok('czeslawZatwierdz',{id:p.id},s)
+  assert.match((await mow('Czy zmiana została potwierdzona?')).tresc,/^Tak, zapisana/)
+})

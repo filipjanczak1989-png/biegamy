@@ -44,7 +44,7 @@ const NIKT='Tej rozmowy nie widzi nikt poza Tobą i nikogo o niej nie powiadamia
 // Następna wiadomość po takiej odpowiedzi: „ok”, „nie mam do kogo”, „dzięki”. Dostawała pogawędkę albo „Tego nie wiem z danych”.
 // Wraca ta sama droga do ludzi, skrócona z odpowiedzi poniżej, więc przeczytać ją musi ta sama osoba.
 export const poKryzysie=(prowadzacy=false)=>prowadzacy?['Jeśli chodzi o kogoś innego: '+KTOS_INNY,'Jeśli chodzi o Ciebie, nie zostawaj z tym w pojedynkę. '+DZWON,NATYCHMIAST]
-  :['Nie musisz być z tym w pojedynkę, a ja jestem tylko programem. '+DZWON,NATYCHMIAST]
+  :['Nie musisz być z tym w pojedynkę, a ja jestem tylko programem. '+DZWON,NATYCHMIAST,NIKT]
 
 // Zwraca akapity odpowiedzi albo null. Bez podpisów „rekomendacja” i „uwaga”: to nie jest analiza treningu.
 // prowadzacy: trener i obsługa piszą zwykle o kimś, kim się opiekują, ale nie zawsze.

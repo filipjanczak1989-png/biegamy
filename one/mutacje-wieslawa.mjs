@@ -460,6 +460,9 @@ lista.push(
   ["czeslaw/alarmy.mjs","  if(zwykle(plaskie))return false\n","",CZ],
   ["czeslaw/kryzys.mjs","||dodatkowy(plaski(tekst))==='kryzys'","",CZ],
   // J17-04: liczba z hipotezy a ostatni bieg.
+  ["czeslaw/rachunek.mjs","rekord,wMetrach,jednostki","rekord,jednostki",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw/silnik.mjs","byla=czeka?null:prop.ostatnia(k)","byla=null",'czeslaw-zrodlo.test.mjs'],
+  ["czeslaw/silnik.mjs","const czeka=prop.lista(k).at(-1)","const czeka=null",'czeslaw-zrodlo.test.mjs'],
   ["czeslaw/rachunek.mjs","if(daj.watek?.co!=='wpis'&&zrodloLiczby(t).zrodlo!=='dziennik')","if(false)",'czeslaw-zrodlo.test.mjs'],
   ["czeslaw/rachunek.mjs","if(daj.watek?.co!=='wpis'&&zrodloLiczby","if(zrodloLiczby",'czeslaw-zrodlo.test.mjs'],
   ["czeslaw-most.mjs","        if(ostroznosc)await cz.wznow(u,ostroznosc)\n        const wyjasnienie","        const wyjasnienie",OU],

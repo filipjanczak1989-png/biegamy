@@ -64,6 +64,7 @@ const pytanieODzien=(watek,dzis)=>{
   return d===null?null:'co mam '+(['dzis','jutro','pojutrze'][za]??Number(d.slice(8))+' '+MIESIACA[Number(d.slice(5,7))-1])
 }
 // rozmowca: {rozumienie,wypowiedz} (rozmowca.mjs). null: Wiesław z samych reguł. Działa tylko razem z bramą i routerem.
+const O_ZAPISIE=/^\W*(?:a |i |to |no )*(?:czy )?(?:ta |te |moja |moje )?(?:zmian[ay]|przesuniecie|propozycja)(?: \w+){0,3} (?:zapisan|zatwierdzon|potwierdzon|wprowadzon|przyjet)\w*\W*$|^\W*(?:czy )?(?:potwierdzasz|zapisales|zapisalas|zatwierdziles|wprowadziles)(?: \w+){0,2} (?:zmian|propozycj|przesuniec)\w*\W*$|^\W*czy to(?: \w+){0,2} (?:zmienilo|zapisalo|przesunelo)\b[^?]{0,20}\W*$|^\W*(?:czy )?to(?: jest)?(?: juz)? (?:zapisane|zatwierdzone|potwierdzone)\W*$/
 export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=Date.now,straznik=null}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
@@ -328,6 +329,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
     return zapisana(w)
   }
   const zapisana=w=>{doHistorii.get(w)?.();return w}
+  // „Czy ta zmiana jest już zapisana?” (J17-05). Odpowiada stan propozycji w bazie. Samo pytanie niczego nie zatwierdza.
+  function czyZapisane(k){
+    const czeka=prop.lista(k).at(-1),byla=czeka?null:prop.ostatnia(k)
+    if(czeka)return 'Jeszcze nie. Czeka na Ciebie: '+czeka.opis+' Zapisze się dopiero po naciśnięciu „Zatwierdź”.'
+    if(byla)return {zatwierdzona:'Tak, zapisana. ',odrzucona:'Nie. Ta propozycja została odrzucona i niczego nie zmieniła. ',nieudana:'Nie. Serwer odmówił zapisu, więc nic się nie zmieniło. '}[byla.stan]+byla.opis
+    return 'Nie mam żadnej zmiany z ostatniej doby. Aktualny plan zobaczysz w „Plan”.'
+  }
   // Ból zgłoszony w formularzu to ta sama wiadomość co powiedziany w rozmowie (XXXIV-03), więc plan dostaje przed sobą to samo zdanie. Formularz nie włącza
   // blokady ani alarmu, bo o tym, czy trening się odbędzie, decyduje człowiek. Czytamy tylko własne zgłoszenia, które trwają, i tylko w prywatnym oknie.
   async function zglosonyBol(sesja){
@@ -366,6 +374,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,rozmowca=null,zegar=D
       // cel: zawodnik, o którego pyta trener. Tylko osobowość trenera go przyjmuje. To wskazanie, nie uprawnienie: serwer sprawdzi relację i zgody.
       if(cel!==null&&(typeof cel!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(cel)||!OSOBOWOSCI[q.osobowosc]?.zawodnik))throw blad(400,'zly-cel')
       const k=ktoPyta??await kto(sesja),o=osobowosc(k,q.osobowosc)
+      if(osobiste&&cel===null&&O_ZAPISIE.test(plaski(q.tekst)))return {tresc:czyZapisane(k),zrodlo:'lokalna'}
       let oKim=O_OSOBIE,nieznana=false
       // Trener w rozmowie o zespole wymienia jedną osobę: odpowiedź jest taka sama, jak przy jej karcie. Te same odczyty, to samo sprawdzenie zgód
       // i tak samo nic z tej rozmowy nie zostaje. Tylko we własnym oknie trenera.
