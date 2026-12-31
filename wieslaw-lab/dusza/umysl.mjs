@@ -12,6 +12,7 @@ const slowaWspolne=(a,b)=>{const sa=rdzenie(a);return rdzenie(b).filter(x=>sa.so
 import {wolnoWyslac} from '../../one/czeslaw/rozmowca.mjs'
 import {klasyfikuj} from '../rozmowa/ogolna.mjs'
 import {plaski} from '../rdzen/tekst.mjs'
+import {NIE_WIEM} from '../rdzen/osobowosc.mjs'
 import {zwyklaRozmowa,oBieganiu} from './temat.mjs'
 import {STYLE,prosbaOStyl} from './style.mjs'
 import {prosi,opowiada} from './opowiesc.mjs'
@@ -50,6 +51,8 @@ const TRYBY=[
   ['rzeczowo',/\b(bez zartow|nie zartuj|na powaznie|teraz serio|badzmy powazni)\b/,/\b(mozesz zartowac|opowiedz zart|rozsmiesz mnie|pozartujmy)\b/],
   ['bezkazan',/\b(nie praw (mi )?(kazan|moralow)|bez (kazan|moralizowania)|nie moralizuj|nie pouczaj( mnie)?)\b/,/\b(mozesz (mnie )?pouczyc|powiedz mi do sluchu|co powinienem)\b/]
 ]
+const CHWILA=/^(?:(?:wiechu|wieslaw\w*|no|ok|dobra|hej|sekunde)[, ]+)*(?:daj mi (?:chwil\w*|minut\w*|sekund\w*|moment\w*)|(?:poczekaj|zaczekaj|czekaj)(?: (?:chwil\w*|moment\w*|sekund\w*))?|chwileczke|chwilke|moment)(?: (?:prosze|musze pomyslec|zastanowie sie|zaraz wracam))?[.! ]*$/
+const POTWIERDZENIE={bezpytan:'Dobrze, bez pytań.',sluchanie:'Dobrze, słucham.',krotko:'Dobrze, krótko.',rzeczowo:'Dobrze, bez żartów.',bezkazan:'Dobrze, bez pouczania.'}
 // Sygnały jednej wypowiedzi (nie tryby): krótka uwaga dla modelu i ta sama zasada w kontroli odpowiedzi. Rozpoznanie jest słownikowe i ostrożne:
 // gdy nie trafi, zostaje sama instrukcja. Ochrona zdrowotna działa wcześniej i niezależnie; żaden sygnał jej nie zmienia.
 const SYGNALY=[
@@ -134,7 +137,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
 
   return ({db,now,engine,usd})=>{
     const magazyn=pamiecDuszy({db,now,konfiguracja})
-    function otworz(konto,{tool,ledger,why=null,check=null,wysylka=null,ostatni=null}){
+    function otworz(konto,{tool,ledger,why=null,check=null,wysylka=null,ostatni=null,imie=IMIONA[konto]??konto}){
       const p=magazyn.dla(konto)
       let zgodaNaModel=false,zmiany=[],tryby=new Set(),doWyboru=null
       const diag=(zrodlo,kod,extra={})=>({zrodlo,kod,powod:POWODY[kod]??kod,dna:WERSJA_DNA,konfiguracja,pamiec:[],kontekst:null,tokeny:null,kosztUSD:0,tryby:[...tryby],zmianyPamieci:zmiany.splice(0),...extra})
@@ -175,6 +178,13 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         if(p.przerwa()){p.zamknijSesje();tryby.clear();doWyboru=null}
         const kk=plaski(text)
         for(const [nazwa,wl,wyl] of TRYBY){if(wl.test(kk))tryby.add(nazwa);else if(wyl.test(kk))tryby.delete(nazwa)}
+        // Bez zgody na model: prośba o chwilę dostaje jedno słowo i spokój, a sposób rozmowy krótkie potwierdzenie. Ze zgodą odpowiada model.
+        if(!held&&lokalne&&CHWILA.test(kk))return lokalna('Jasne.','styl',{memory:true})
+        if(!held&&lokalne&&kk.split(/\s+/).length<=6&&!/\d/.test(kk)){
+          const wl=TRYBY.find(([,w])=>w.test(kk))?.[0],wyl=TRYBY.find(([,,w])=>w.test(kk))?.[0]
+          if(wl)return lokalna(POTWIERDZENIE[wl],'styl',{memory:true})
+          if(wyl==='bezpytan')return lokalna('Dobrze, będę dopytywał, kiedy czegoś nie zrozumiem.','styl',{memory:true})
+        }
         // Styl rozmowy jest ustawieniem konta. Przy aktywnej ochronie nic się tu nie zmienia.
         const styl=held?null:prosbaOStyl(kk)
         if(styl&&p.ustawStyl(styl))return lokalna(styl==='zwykly'?'Dobrze, wracam do zwykłego stylu.':'Dobrze. Styl rozmowy: '+STYLE[styl].nazwa.toLowerCase()+'.'+(p.zgody().trwala?'':' Tylko do końca tej rozmowy, bo pamięć trwała jest wyłączona.'),'styl',{memory:true})
@@ -237,6 +247,9 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
       async function odpowiedzTury({naZapis,text,voice,detail,brief,consent,offline,readerDown,intent,sport,pewne=false,evidence,fallback,signal,alive,obecny,spend,czytnik=null}){
         zgodaNaModel=consent===true
         const k=plaski(text),zg=p.zgody(),pomin=[],luzno=zwyklaRozmowa(text),oSporcie=SPORTOWE.test(k)&&(!luzno||oBieganiu(text))
+        if(CHWILA.test(k))fallback={...fallback,text:'Jasne.'}
+        // Poproszony, żeby nie pytać, nie pyta także wtedy, gdy nie zrozumiał i nie ma modelu.
+        if((tryby.has('bezpytan')||tryby.has('sluchanie'))&&NIE_WIEM.includes(fallback.text))fallback={...fallback,text:'Tego nie złapałem. Jeśli to ważne, napisz inaczej.'}
         // „Dlaczego akurat to?” po odpowiedzi o treningu albo wprost o treningu: fakty daje Sports Brain (wyjasnij_jednostke), nie wcześniejsze zdanie.
         // Bez zgody na model albo na dane sportowe odpowiedź jest lokalna i składa się wyłącznie z gotowych zapisów.
         let dl=null
@@ -308,7 +321,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         // ani słowem, ani formą, dostaje dwie ostatnie wymiany zamiast całego okna. Pamięć trwała i streszczenie rozmowy idą jak zawsze.
         const nowyTemat=cfg.okno===true&&!(cache===true&&engine.live===true)&&pelna.length>4&&k.split(' ').length>=4&&!CIAG_DALSZY.test(k)&&(()=>{const s=SLOWA_TEMATU(text),o=SLOWA_TEMATU(pelna.slice(-4).map(h=>h.content).join(' '));return s.size>0&&![...s].some(x=>o.has(x))})()
         const historia=nowyTemat?pelna.slice(-4):pelna
-        const ctx=p.dobierz(text,{imie:IMIONA[konto]??konto,tryb:voice?'glos':'tekst',sport:daneOne,pomin,okno:nowyTemat?2:null})
+        const ctx=p.dobierz(text,{imie,tryb:voice?'glos':'tekst',sport:daneOne,pomin,okno:nowyTemat?2:null})
         if(zegnaSie(text,pelna.length>=4)&&!ma('pozegnanie'))sygnaly.push(SYGNALY.find(([n])=>n==='pozegnanie'))
         // Uczciwość wobec pamięci nie zależy od dobrej woli modelu: gdy o pytanej rzeczy nic nie wiadomo, model dostaje to wprost.
         const nieznane=PYTA_O_PAMIEC.test(k)&&prosi(text)&&!ctx.powrot&&p.znane(text)===false
@@ -334,15 +347,15 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
         if(czytnik){const gotowy=await czytnik();if(!alive())return {stale:true};if(!gotowy)return dl?{...fallback,diag:diag('Sports Brain','dlaczego',{zakres:['sport']})}:stoi('czytnik')}
         // Klient, który nie potwierdził obecności, nie dostaje nowego wywołania modelu.
         if(!alive()||obecny&&!(await obecny())||!alive())return {stale:true}
-        if(rezerwa)ledger.book(rezerwa)
+        const nr=rezerwa?ledger.book(rezerwa,null,'rozmowa'):null
         let o
         try{o=await engine.ask(body,AbortSignal.any([signal,AbortSignal.timeout(18000)]))}
         catch(e){
-          if(rezerwa&&e?.lokalny===true)ledger.book(-rezerwa)
+          if(rezerwa&&e?.lokalny===true)ledger.book(-rezerwa,nr)
           return alive()?{text:'Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan.',source:'awaria',diag:diag('awaria','awaria',opis)}:{stale:true}
         }
         if(!Number.isFinite(o.cost)||o.cost<0)return {text:'Usługa rozmowy jest niedostępna. Możesz nadal sprawdzić swój plan.',source:'awaria',diag:diag('awaria','awaria',opis)}
-        if(rezerwa)ledger.book(o.cost-rezerwa)
+        if(rezerwa)ledger.book(o.cost-rezerwa,nr)
         if(!alive())return {stale:true}
         spend(o.cost)
         // Połączenie mogło zniknąć już po potwierdzeniu: odpowiedź bez odbiorcy nie trafia do rozmowy. Koszt wywołania zostaje policzony.
@@ -393,10 +406,10 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
           const body={model:engine.model,system:REFLEKSJA,max_tokens:500,messages:[{role:'user',content:zapis.slice(0,12000)}]}
           const rezerwa=usd(engine.model,Buffer.byteLength(JSON.stringify(body))+1024,body.max_tokens)
           if(ledger.used()+rezerwa<=ledger.cap&&ledger.all()+rezerwa<=ledger.total&&(!engine.left||engine.left()>0)){
-            ledger.book(rezerwa)
+            const nr=ledger.book(rezerwa,null,'refleksja')
             try{
               const o=await engine.ask(body,AbortSignal.timeout(20000))
-              ledger.book(o.cost-rezerwa);koszt=o.cost
+              ledger.book(o.cost-rezerwa,nr);koszt=o.cost
               const j=JSON.parse(String(o.text).slice(String(o.text).indexOf('{'),String(o.text).lastIndexOf('}')+1)),wszystko=plask(moje.join(' \n '))
               // Spóźniony wynik nie nadpisuje nowszego stanu: zgoda mogła zostać cofnięta, a rozmowa usunięta w trakcie wywołania.
               if(p.zgody().trwala&&p.sesja().id===s.id){
@@ -407,7 +420,7 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
                   if(nazwy.every(x=>wszystko.includes(plask(x).slice(0,Math.max(4,x.length-2))))&&sl.filter(x=>wszystko.includes(x)).length>=sl.length*.5)epizod=j.epizod.slice(0,400)
                 }
               }
-            }catch(e){if(e?.lokalny===true)ledger.book(-rezerwa)}
+            }catch(e){if(e?.lokalny===true)ledger.book(-rezerwa,nr)}
           }
         }
         if(p.sesja().id===s.id)p.zamknijSesje(epizod)
@@ -416,8 +429,8 @@ export function dusza({konfiguracja='dluga',refleksjaModelu=true,dna=null,cache=
       // Cofnięcie zgody przyciskiem albo słowem: bieżąca rozmowa znika, a wspomnienia i dane sportowe przestają iść do modelu.
       // Zapisane wspomnienia zostają u właściciela; ponowne włączenie przekazywania tylko na ekranie pamięci.
       function cofnietoZgode(){p.ustawZgode('kontekst',false);p.ustawZgode('sport',false);p.zapomnijRozmowe();doWyboru=null;zgodaNaModel=false}
-      return {pamiec:p,przed,granice,dopowiedz,zmianaPlanu,odpowiedz,opisz,zamknij,cofnietoZgode,tryby:()=>[...tryby],zapomnijRozmowe:()=>p.zapomnijRozmowe(),przerwano:()=>p.oznaczPrzerwana(),cofnijTure:()=>p.cofnijTure(),zapisanych:()=>zapisanych,cofnijZapisy(){for(const f of ostatnieZapisy.reverse())f();ostatnieZapisy=[]},sport:()=>sportZOne(tool)}
+      return {pamiec:p,przed,granice,dopowiedz,zmianaPlanu,odpowiedz,opisz,zamknij,cofnietoZgode,tryby:()=>[...tryby],zapomnijRozmowe:()=>p.zapomnijRozmowe(),przerwano:()=>p.oznaczPrzerwana(),cofnijTure:()=>p.cofnijTure(),odbior:p.odbior,odebrano:p.odebrano,zapisanych:()=>zapisanych,cofnijZapisy(){for(const f of ostatnieZapisy.reverse())f();ostatnieZapisy=[]},sport:()=>sportZOne(tool)}
     }
-    return {otworz}
+    return {otworz,usunKonto:magazyn.usunKonto}
   }
 }

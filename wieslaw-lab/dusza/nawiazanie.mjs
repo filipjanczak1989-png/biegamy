@@ -11,7 +11,10 @@ export function tematOne(tekst){
   if(dni.length===1&&dni[0]!=='wczoraj'&&/\b(co|jaki\w*|plan\w*|trening\w*)\b/.test(k)&&!okres)return {typ:'plan',dzien:dni[0]}
   return null
 }
-export function nawiaz(tekst,temat){
+// Poprawka własnych słów („nie, chodziło mi o pojutrze”) jest tym samym dopowiedzeniem, tylko inaczej powiedzianym.
+const POPRAWKA=/^(?:nie[,. ]+|sorry[, ]+|przepraszam[, ]+)?(?:chodzi(?:ło)? mi o|mia(?:łem|łam) na myśli|jednak|znaczy)[, ]+(?!nie\b)(.{3,30}?)[.! ]*$/i
+export function nawiaz(zdanie,temat){
+  const popr=String(zdanie).trim().match(POPRAWKA),tekst=popr?'A '+popr[1].replace(/^(ten |ta |to )/i,'')+'?':zdanie
   const k=plaski(tekst)
   if(!temat||k.split(' ').length>6||!/^(?:a|i|no a|to a|a co|a ile)\b.*\?$|^a\b/.test(k))return null
   const reszta=k.replace(/^(?:no |to )?(?:a|i)\b/,'').replace(/[?.! ]+$/,'').trim()

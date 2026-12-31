@@ -8,7 +8,7 @@ import {haslo} from './wiedza.mjs'
 const duza=t=>t[0].toUpperCase()+t.slice(1)
 const data=d=>{const [r,m,dd]=d.split('-').map(Number);return dd+' '+MIESIACA[m-1]+' '+r}
 const wpis=t=>t.rodzaj+', '+km(t.metry)+' w '+czas(t.ruch>0?t.ruch:t.czas)+', tempo '+naKm(tempoWpisu(t))
-const jednostka=j=>j.rodzaj+', '+km(j.metry)+(j.opis?' ('+j.opis+')':'')
+const jednostka=j=>j.rodzaj+(j.metry?', '+km(j.metry):'')+(j.opis?' ('+j.opis+')':'')
 const tenTydzien=dzis=>({od:poniedzialek(dzis),do:przesun(poniedzialek(dzis),6),nazwa:'w tym tygodniu'})
 const GRUPA={plan:'plan',trening:'dziennik',suma:'dziennik',tempo:'dziennik',porownanie:'dziennik',rekord:'rekord',start:'start',przelicz:'rachunek'}
 

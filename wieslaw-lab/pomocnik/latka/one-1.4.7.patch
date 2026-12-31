@@ -1,0 +1,49 @@
+--- a/one/serwer.mjs
++++ b/one/serwer.mjs
+@@ -123,6 +123,12 @@
+   let czeslaw=null
+   if(tozsamosc?.laboratorium&&moduly.dziala('czeslaw-rozmowa'))try{czeslaw=wymagany('./czeslaw-most.mjs').mostCzeslawa(uslugi,{paraOne,rekomendacje:moduly.dziala('wieslaw-rekomendacje')})}
+   catch(e){diagnostyka?.zglos(e,{praca:'start Wiesława'})}
++  // Pomocnik z osobnego procesu: tylko gdy podano jego adapter. Zastępuje most powyżej (sam most nie trzyma stanu ani zegarów). Gdy nie wstanie, zostaje Wiesław z reguł One.
++  if(czeslaw&&process.env.BM_POMOCNIK)try{
++    czeslaw=wymagany(process.env.BM_POMOCNIK).zUstawien()(wymagany('./czeslaw-most.mjs').mostCzeslawa)(uslugi,{paraOne,rekomendacje:moduly.dziala('wieslaw-rekomendacje')})??czeslaw
++    // Usunięcie konta w One usuwa też rozmowy i wspomnienia u pomocnika. Gdy jego proces nie działa, usunięcie czeka w pliku adaptera.
++    if(czeslaw.usunKonto){const pomocnik=czeslaw;tozsamosc.podlaczOdejscie(konto=>{zywaUlica?.przedUsunieciem(konto);pomocnik.usunKonto(konto).catch(()=>{})})}
++  }catch(e){diagnostyka?.zglos(e,{praca:'start Wiesława'})}
+   // Przeterminowane rozmowy, propozycje i sprawy zdrowotne znikają także wtedy, gdy nikt z serwera nie korzysta, a Wiesław jest wyłączony albo padł.
+   const sprzataj=()=>{
+     try{if(czeslaw)return czeslaw.sprzataj()}catch(e){diagnostyka?.zglos(e,{praca:'pamięć Wiesława'})}
+--- a/one/klub.mjs
++++ b/one/klub.mjs
+@@ -530,6 +530,8 @@
+     // Treningi i wiadomości potwierdzone po tej kopii (RC XXXIX). Dopiero teraz, gdy moduły założyły już swoje tabele. Bez tego świadka One działa dalej, tylko starsza kopia ich nie odda.
+     let wrociloWpisow=null
+     if(plany)try{wpisy=swiadekWpisow(db,swiadek,{plik});wrociloWpisow=wpisy.przywroc()}catch(e){try{wpisy?.zamknij()}catch{};wpisy=null;wrociloWpisow={blad:e}}
+-    return {czeslaw:wieslaw,sprzatajPamiec:retencja(db,{ochrona:()=>{if(straznik!==null||bylyAlarmy())return czuwanie().sprzataj();zapas?.sprzataj(PAMIEC_DNI);return 0}}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby:(...a)=>sposobOsoby(...a)}),zegarek:zegarek&&(host=>zegarek({db,importy,aktywnosci,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),jazdy:jazdyZZegarka(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...ochronaOsoby,...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();wpisy?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()||!!wpisy?.zalega(),wrociloWpisow}
++    // Wąskie okno dla pomocnika: czy trwa sprawa i dołożenie zgłoszenia. Zamknąć, przeczytać treści ani cofnąć niczego się tędy nie da.
++    const ochronaPomocnika={stan:konto=>{const s=czuwanie().stan(konto);return s&&{poziom:s.poziom,nr:s.nr}},podnies:(konto,poziom)=>{czuwanie().zapisz(konto,poziom)}}
++    return {ochronaPomocnika,czeslaw:wieslaw,sprzatajPamiec:retencja(db,{ochrona:()=>{if(straznik!==null||bylyAlarmy())return czuwanie().sprzataj();zapas?.sprzataj(PAMIEC_DNI);return 0}}),studioOs:studioOs(db,{terminy:kalendarz,sposobOsoby:(...a)=>sposobOsoby(...a)}),zegarek:zegarek&&(host=>zegarek({db,importy,aktywnosci,terminy:kalendarz,wstrzymany:treningWstrzymany,naBlokade:f=>poBlokadzie.push(f),...host})),biegZTelefonu:biegZTelefonu&&(host=>biegZTelefonu({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,faktyOdznak:faktyOdznak(db),jazdy:jazdyZZegarka(db),koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...ochronaOsoby,...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();straznik?.zamknij();plany?.zamknij();wpisy?.zamknij();zapas?.zamknij();db.close()},swiadekZalega:()=>!!plany?.zalega()||!!wpisy?.zalega(),wrociloWpisow}
+   }catch(e){try{plany?.zamknij()}catch{}try{wpisy?.zamknij()}catch{}zapas?.zamknij();db.close();throw e}
+ }
+--- a/one/czeslaw/silnik.mjs
++++ b/one/czeslaw/silnik.mjs
+@@ -372,8 +372,8 @@
+     async uloz(sesja,q,ktoPyta=null){
+       // osobiste: czy odpowiedź trafi do prywatnego okna (One, Wiesław Next). Na lustrze, w World i przy robocie Wiesław nie mówi
+       // o tym, co pamięta, i nie korzysta z preferencji: tam odpowiedź mogą zobaczyć albo usłyszeć inni.
+-      const {miejsce=null,cel=null,osobiste=true,tylkoRozmowa=false,powierzchnia=null,...reszta}=q??{}
+-      if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string'||typeof osobiste!=='boolean'||powierzchnia!==null&&typeof powierzchnia!=='string')throw blad(400,'zle-pytanie')
++      const {miejsce=null,cel=null,osobiste=true,tylkoRozmowa=false,powierzchnia=null,ulotna:bezZapisu=false,...reszta}=q??{}
++      if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string'||typeof osobiste!=='boolean'||typeof bezZapisu!=='boolean'||powierzchnia!==null&&typeof powierzchnia!=='string')throw blad(400,'zle-pytanie')
+       const bezNiego=bezWstepu(bezZwrotu(q.tekst)),mowa=bezZastrzezenia(bezZwrotu(bezNiego.tekst))
+       // cel: zawodnik, o którego pyta trener. Tylko osobowość trenera go przyjmuje. To wskazanie, nie uprawnienie: serwer sprawdzi relację i zgody.
+       if(cel!==null&&(typeof cel!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(cel)||!OSOBOWOSCI[q.osobowosc]?.zawodnik))throw blad(400,'zly-cel')
+@@ -846,7 +846,7 @@
+       delete wynik.dopytanie
+       delete wynik.pusta
+       if(wynik.ostrozna)Object.defineProperty(wynik,'ostrozna',{value:true,enumerable:false})
+-      const ulotna=wynik.ulotna===true||odpowiedzi.some(w=>w.ulotna)
++      const ulotna=bezZapisu||wynik.ulotna===true||odpowiedzi.some(w=>w.ulotna)
+       delete wynik.ulotna
+       // Styl „krótko”: fakty, pierwsza rekomendacja i uwagi o granicach. Hipotezy i puenta odpadają. Skracamy tylko odpowiedź z danych:
+       // odpowiedź o bólu (źródło „brak”) i odpowiedź z propozycją zostają w całości.

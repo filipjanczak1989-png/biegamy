@@ -14,7 +14,7 @@ export function gospodarz({wieslaw,ochrona,zapis,stop=null,przyjmijZyczenie=null
     if(osoby.has(k))return osoby.get(k)
     // Nieczytelny zapis przełącznika znaczy „wyłączony”: pomocnik jest dodatkiem, więc w razie wątpliwości go nie ma.
     let z=null;try{z=zapis?.czytaj(k)}catch{}
-    const o={wlaczony:z?.wlaczony===true,doUsuniecia:z?.doUsuniecia===true,zgody:{model:false,ochrona:false},epoka:0,tura:0,podRzad:0,przerwaDo:-Infinity,ster:null,nrSprawy:null}
+    const o={wlaczony:z?.wlaczony===true,doUsuniecia:['rozmowa','konto'].includes(z?.doUsuniecia)?z.doUsuniecia:z?.doUsuniecia===true,zgody:{model:false,ochrona:false},epoka:0,tura:0,podRzad:0,przerwaDo:-Infinity,ster:null,nrSprawy:null}
     osoby.set(k,o);return o
   }
   const utrwal=(k,o)=>{try{zapis?.pisz(k,{wlaczony:o.wlaczony,doUsuniecia:o.doUsuniecia});return true}catch{return false}}
@@ -37,7 +37,7 @@ export function gospodarz({wieslaw,ochrona,zapis,stop=null,przyjmijZyczenie=null
   const cicho=p=>p.then(()=>true,()=>false)
   // Nieudane usunięcie rozmów zostaje zapisane i musi się udać, zanim Wiesław dostanie następne słowo.
   async function dokonczUsuwanie(k,o){
-    const ok=await wyslij('zapomnij',{konto:k,wszystko:true},{limit:Math.min(limitCzasu,5000)}).then(r=>r?.ok===true,()=>false)
+    const ok=await wyslij(o.doUsuniecia==='konto'?'usun-konto':'zapomnij',{konto:k,wszystko:o.doUsuniecia!=='rozmowa'},{limit:Math.min(limitCzasu,5000)}).then(r=>r?.ok===true,()=>false)
     if(ok&&o.doUsuniecia){o.doUsuniecia=false;utrwal(k,o)}
     return ok
   }
@@ -45,11 +45,20 @@ export function gospodarz({wieslaw,ochrona,zapis,stop=null,przyjmijZyczenie=null
   function wylacz(k,{pamiec='zostaw'}={}){
     const o=osoba(k)
     o.wlaczony=false;o.epoka++;o.zgody={model:false,ochrona:false};o.ster?.abort();o.ster=null
-    if(pamiec==='usun')o.doUsuniecia=true
+    if(pamiec==='usun'&&o.doUsuniecia!=='konto')o.doUsuniecia=true
     const trwale=utrwal(k,o)
     if(pamiec==='usun')cicho(dokonczUsuwanie(k,o));else cicho(wyslij('cofnij-zgody',{konto:k},{limit:Math.min(limitCzasu,5000)}))
     zmiana(k)
     return {...stan(k),trwale,ochrona:meldunek(k)}
+  }
+  // Usunięcie samej rozmowy (wszystko:false), pamięci albo konta. Nieudane zostaje zapisane i musi się udać przed następnym słowem do Wiesława.
+  async function zapomnij(k,{wszystko=false,konto=false}={}){
+    const o=osoba(k),waga=x=>['rozmowa',true,'konto'].indexOf(x),co=konto?'konto':wszystko?true:'rozmowa'
+    o.epoka++;o.ster?.abort();o.ster=null
+    if(konto){o.wlaczony=false;o.zgody={model:false,ochrona:false}}
+    if(waga(co)>waga(o.doUsuniecia))o.doUsuniecia=co
+    const trwale=utrwal(k,o),usunieto=await dokonczUsuwanie(k,o)
+    return {usunieto,trwale}
   }
   function wlacz(k){const o=osoba(k);o.wlaczony=true;o.epoka++;o.podRzad=0;o.przerwaDo=-Infinity;const trwale=utrwal(k,o);zmiana(k);return {...stan(k),trwale}}
   function ustawZgody(k,{model,ochrona:druga}={}){
@@ -97,7 +106,7 @@ export function gospodarz({wieslaw,ochrona,zapis,stop=null,przyjmijZyczenie=null
     const zagrozenieZ=s=>s?.ok?s.odpowiedz.zagrozenie:s?.poziom?{poziom:s.poziom,nr:s.nr}:null
     const naPozno=w=>{licznik.spoznionych++;const s=sprawdzOdpowiedz(w,{tura});zglos(zagrozenieZ(s));if(s.ok&&s.odpowiedz.odczyt!==null)dogonOdczyt(k,o,s.odpowiedz.odczyt)}
     // Wiesław dowiaduje się o turze tylko tyle: tekst, zgody i numer. Dane sportowe czyta przez uprawnioną drogę One, nie stąd.
-    try{surowa=await wyslij('tura',{kontrakt:KONTRAKT_TOWARZYSZA,konto:k,tura,tekst,zgody:{...o.zgody}},{ster,naPozno})}catch(e){blad=e?.message==='czas'?'czas':'awaria'}
+    try{surowa=await wyslij('tura',{kontrakt:KONTRAKT_TOWARZYSZA,konto:k,tura,tekst,zgody:{...o.zgody},potwierdzenie:true,...(o.odebrano?{odebrano:o.odebrano}:{})},{ster,naPozno})}catch(e){blad=e?.message==='czas'?'czas':'awaria'}
     const s=blad?null:sprawdzOdpowiedz(surowa,{tura}),zagrozenie=zagrozenieZ(s)
     // 4. Najpierw zagrożenie, potem pytanie, czy ta tura jeszcze kogoś obchodzi.
     zglos(zagrozenie)
@@ -107,6 +116,8 @@ export function gospodarz({wieslaw,ochrona,zapis,stop=null,przyjmijZyczenie=null
     if(blad){cicho(wyslij('przerwij',{konto:k},{limit:2000}));return wynik('niedostepny',k,{tekst:BRAK,powod:awaria(o,blad)})}
     if(!s.ok){licznik.odrzuconych++;return zagrozenie?zOchrony(k):wynik('niedostepny',k,{tekst:s.powod==='udaje-czynnosc'?'W planie i dzienniku nic się nie zmieniło. Zmiany zatwierdzasz Ty, na ekranie planu.':BRAK,powod:awaria(o,s.powod)})}
     o.podRzad=0;licznik.odpowiedzi++
+    // Dopiero teraz ta wymiana naprawdę się odbyła. Numer idzie od razu i jeszcze raz z następną turą, bo mogłaby wyprzedzić potwierdzenie.
+    o.odebrano=s.odpowiedz.odbior??null;if(o.odebrano)cicho(wyslij('odebrano',{konto:k,nr:o.odebrano},{limit:2000}))
     const a=s.odpowiedz
     if(zagrozenie)return wynik('ochrona',k,{tekst:a.tekst||meldunek(k).ekran||'',zrodlo:a.zrodlo})
     if(a.sterowanie==='wylacz'){wylacz(k);return wynik('wylaczony',k,{tekst:a.tekst,sterowanie:'wylacz'})}
@@ -114,10 +125,10 @@ export function gospodarz({wieslaw,ochrona,zapis,stop=null,przyjmijZyczenie=null
     let propozycja=null
     if(a.zyczenie)try{propozycja=przyjmijZyczenie?.(k,a.zyczenie)??null}catch{}
     if(a.cofnijZyczenie)try{cofnijZyczenie?.(k)}catch{}
-    return wynik('odpowiedz',k,{tekst:a.tekst,cisza:a.cisza,zrodlo:a.zrodlo,zyczenie:a.zyczenie,propozycja,sterowanie:a.sterowanie,kosztUSD:a.kosztUSD})
+    return wynik('odpowiedz',k,{tekst:a.tekst,cisza:a.cisza,zrodlo:a.zrodlo,zyczenie:a.zyczenie,propozycja,sterowanie:a.sterowanie,kosztUSD:a.kosztUSD,...(a.oddajOne?{oddajOne:true}:{}),...(s.odpowiedz.odczyt!==null?{sprawdzenieTrwa:true}:{})})
   }
   // Człowiek zamknął sprawę w One (numer, powód i potwierdzenie sprawdziło One). Wiesław zamyka u siebie tylko tę sprawę, którą sam zgłosił.
   async function sprawaZamknieta(k,{powod}){const o=osoba(k),nr=o.nrSprawy;if(nr===null)return true;const ok=await wyslij('sprawa-zamknieta',{konto:k,nr,powod},{limit:5000}).then(r=>r?.ok===true,()=>false);if(ok&&o.nrSprawy===nr)o.nrSprawy=null;return ok}
   function przerwij(k){const o=osoba(k);o.epoka++;o.ster?.abort();o.ster=null;cicho(wyslij('przerwij',{konto:k},{limit:2000}))}
-  return Object.freeze({kontrakt:KONTRAKT_TOWARZYSZA,stan,wlacz,wylacz,ustawZgody,zapytaj,przerwij,sprawaZamknieta,licznik:()=>({...licznik})})
+  return Object.freeze({kontrakt:KONTRAKT_TOWARZYSZA,stan,wlacz,wylacz,ustawZgody,zapytaj,przerwij,zapomnij,sprawaZamknieta,wToku:k=>osoba(k).ster!==null,licznik:()=>({...licznik})})
 }

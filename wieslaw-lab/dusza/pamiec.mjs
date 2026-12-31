@@ -105,7 +105,10 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     for(const w of wpisy)w.s=slowa(w.tresc)
     let stylSesji=null
     let sesja=stan.sesja??{id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''},licznikTur=0
-    const utrwalKonto=()=>db.prepare('INSERT OR REPLACE INTO dusza_konta VALUES(?,?)').run(konto,JSON.stringify({zgody:stan.zgody,...(stan.zgody.trwala&&stan.styl?{styl:stan.styl}:{}),odwolane:stan.odwolane??[],sesja:stan.zgody.trwala?sesja:null}))
+    // Wymiana czekająca na potwierdzenie odbioru jest tylko w pamięci procesu. Na dysk trafia dopiero odebrana, więc po awarii nieodebrana nie wraca do modelu.
+    let czekaNaOdbior=false
+    const doZapisu=()=>sesja.tury.at(-1)?.nieodebrana?{...sesja,tury:sesja.tury.slice(0,-2)}:sesja
+    const utrwalKonto=()=>db.prepare('INSERT OR REPLACE INTO dusza_konta VALUES(?,?)').run(konto,JSON.stringify({zgody:stan.zgody,...(stan.zgody.trwala&&stan.styl?{styl:stan.styl}:{}),odwolane:stan.odwolane??[],sesja:stan.zgody.trwala?doZapisu():null}))
     // Dziennik jednej tury: stan wpisów sprzed jej zapisów. Tura, która przepadła (STOP, cofnięta zgoda, usunięcie, brak odbiorcy), cofa tylko własne zmiany.
     let dziennik=null,pokolenie=0
     const zanotuj=w=>{if(dziennik&&!dziennik.przed.has(w.id))dziennik.przed.set(w.id,dziennik.start.get(w.id)??null)}
@@ -400,7 +403,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
       const t=now()
       if(!sesja.tury.length)sesja.od=t
       sesja.ostatnio=t
-      sesja.tury.push({kto:'ty',tekst:String(ty).slice(0,900),czas:t,lokalne},{kto:'wieslaw',tekst:String(wieslaw).slice(0,900),czas:t,lokalne,zakres:[...zakres]})
+      sesja.tury.push({kto:'ty',tekst:String(ty).slice(0,900),czas:t,lokalne},{kto:'wieslaw',tekst:String(wieslaw).slice(0,900),czas:t,lokalne,zakres:[...zakres],...(czekaNaOdbior?{nieodebrana:true}:{})})
       // Starsze wymiany tej rozmowy skracają się do streszczenia z własnych słów rozmówcy.
       const max=cfg.pary*2
       if(sesja.tury.length>max){
@@ -440,7 +443,7 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     // Dobór wspomnień do jednej wypowiedzi. Do modelu idzie tylko to, co pasuje do tematu, plus odrobina stałego tła. Nigdy cała pamięć.
     function dobierz(tekst,{imie=konto,tryb='tekst',sport=null,pomin=[],okno=null}={}){
       sprzataj()
-      const t=now(),k=plask(tekst),uzyte=[],wiersze=['Dziś: '+data(t)+', godzina '+godzina(t)+'. Rozmówca: '+imie+'. Tryb: '+(tryb==='glos'?'rozmowa głosem':'pisanie')+'.']
+      const t=now(),k=plask(tekst),uzyte=[],wiersze=['Dziś: '+data(t)+', godzina '+godzina(t)+'.'+(imie?' Rozmówca: '+imie+'.':'')+' Tryb: '+(tryb==='glos'?'rozmowa głosem':'pisanie')+'.']
       const dodaj=(w,opis)=>{uzyte.push({id:w.id,rodzaj:w.rodzaj,zrodlo:w.zrodlo,skrot:skrot(w.tresc,70)});w.uzycia++;w.uzyto=t;utrwal(w);return '- ('+opis+') '+w.tresc}
       if(stan.zgody.kontekst){
         const wolne=w=>doApi(w)&&!pomin.includes(w.id)&&!uzyte.some(u=>u.id===w.id)
@@ -509,14 +512,17 @@ export function pamiecDuszy({db,now=Date.now,konfiguracja='dluga'}){
     function oznaczPrzerwana(){const o=sesja.tury.at(-1);if(o?.kto==='wieslaw'&&now()-o.czas<120000&&!o.przerwana){o.przerwana=true;o.tekst+=' [rozmówca przerwał tę odpowiedź i mógł nie usłyszeć całości]';utrwalKonto()}}
     // Wymiana, której rozmówca nie zobaczył ani nie usłyszał (brak potwierdzenia doręczenia), znika z rozmowy. Skróty starszych tur zostają.
     function cofnijTure(){const o=sesja.tury.at(-1),ty=sesja.tury.at(-2);if(o?.kto!=='wieslaw'||ty?.kto!=='ty')return false;sesja.tury.length-=2;licznikTur=Math.max(0,licznikTur-1);utrwalKonto();return true}
+    const odbior=tak=>{czekaNaOdbior=tak===true}
+    const odebrano=()=>{const o=sesja.tury.at(-1);if(o?.nieodebrana){delete o.nieodebrana;utrwalKonto()}}
     const udostepnij=(id,tak)=>{const w=wpisy.find(x=>x.id===id&&x.stan!=='kosz');if(!w)return false;w.lokalne=tak!==true;utrwal(w);return true}
     // Czy poprzednia odpowiedź (najwyżej sprzed 10 minut) niosła dane One: wtedy „dlaczego akurat to?” dotyczy treningu.
     const ostatniaZOne=()=>{const t=sesja.tury.at(-1);return t&&t.kto==='wieslaw'&&t.zakres?.includes('sport')&&now()-t.czas<600000?t.tekst:null}
-    const api=Object.freeze({konto,zdjeteZRozmowy:()=>zdjeteZRozmowy,zakonczTemat,styl,ustawStyl,ostatniaZOne,oznaczPrzerwana,cofnijTure,podmien,udostepnij,wszystkoDoKosza,zapisyTury,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,znane,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
+    const api=Object.freeze({konto,zdjeteZRozmowy:()=>zdjeteZRozmowy,zakonczTemat,styl,ustawStyl,ostatniaZOne,oznaczPrzerwana,cofnijTure,odbior,odebrano,podmien,udostepnij,wszystkoDoKosza,zapisyTury,zgody:()=>({...stan.zgody}),ustawZgode,zapisz,popraw,sprostuj,zapomnij,usun,przywroc,potwierdz,usunWszystko,znajdz,znane,dobierz,wykaz,tura,historia,przerwa,zamknijSesje,
       rodzajPolecenia:t=>rodzajPolecenia(t,now()),zapomnijRozmowe(){sesja={id:randomUUID(),od:0,ostatnio:0,tury:[],streszczenie:''};for(const w of wpisy.filter(x=>!x.trwaly))wyrzuc(w);utrwalKonto()},
       sesja:()=>({id:sesja.id,wymian:sesja.tury.length/2,od:sesja.od,tury:sesja.tury.map(x=>({...x}))}),ile:()=>wpisy.filter(w=>w.stan==='aktywne').length,eksport:()=>JSON.parse(JSON.stringify({konto,zgody:stan.zgody,styl:styl(),wpisy:wpisy.map(({s,...d})=>d)}))})
     konta.set(konto,api)
     return api
   }
-  return {dla}
+  function usunKonto(konto){konta.delete(konto);for(const t of ['dusza_wpisy','dusza_konta'])db.prepare('DELETE FROM '+t+' WHERE konto=?').run(konto)}
+  return {dla,usunKonto}
 }

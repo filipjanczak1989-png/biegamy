@@ -15,7 +15,7 @@ export function ustaChrome(okno=window){
     wybierz(nazwa){wybrany=nazwa;try{okno.localStorage?.setItem('wieslaw-glos',nazwa)}catch{}},
     nazwa:()=>glos()?.name??null,
     dostepne:()=>Boolean(syn&&glos()),
-    mow(tekst,{naKoniec,naBlad,naStart}){
+    mow(tekst,{naKoniec,naBlad,naStart,naGranica,naPauza,naWznowienie}){
       const moje=++nr,v=glos(),zdania=String(tekst).split(/(?<=[.!?…])\s+/).filter(Boolean)
       if(!v||!zdania.length)throw Error('Brak głosu')
       syn.cancel()
@@ -26,6 +26,10 @@ export function ustaChrome(okno=window){
         u.voice=v;u.lang='pl-PL'
         let gotowe=false
         u.onstart=()=>{if(moje===nr&&i===0)naStart?.()}
+        // Granice słów i pauzy: tylko prawdziwe zdarzenia syntezy, do animacji ust. Bez nich odczyt działa tak samo.
+        if(naGranica)u.onboundary=e=>{if(moje===nr&&!gotowe&&(e.name??'word')==='word')naGranica({zdanie:i,od:e.charIndex??0,dlugosc:e.charLength??null})}
+        if(naPauza)u.onpause=()=>{if(moje===nr&&!gotowe)naPauza()}
+        if(naWznowienie)u.onresume=()=>{if(moje===nr&&!gotowe)naWznowienie()}
         u.onend=()=>{
           if(gotowe||moje!==nr)return
           gotowe=true

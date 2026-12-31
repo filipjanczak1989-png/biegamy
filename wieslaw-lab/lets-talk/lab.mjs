@@ -34,7 +34,10 @@ const failure=()=>local('Usługa rozmowy jest niedostępna. Możesz nadal sprawd
 // soul: opcjonalna dusza (../dusza/umysl.mjs). Bez niej pokój działa dokładnie jak w ONE BUTTON II.
 // ochrona: opcjonalna ochrona z Operacji IX (../ochrona-9/ochrona.mjs). Bez niej pokój działa dokładnie jak w VIII.
 const SEN=90000
-export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null,soul=null,ochrona=null}={}){
+// konta: kto może otworzyć pokój i rdzenie imion rozpoznawanych jako własne. Domyślnie dwa profile próbne; adapter One podaje znane(konto) i puste imiona.
+// ksiega: osobna księga kosztów (../pomocnik/kasa.mjs). Bez niej koszty liczy pokój, jak dotąd.
+const IMIONA={filip:['filip'],kasia:['kasi','katarzyn']},PROBNE={znane:a=>Object.hasOwn(IMIONA,a),imiona:IMIONA}
+export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodloSyntetyczne(),cap=.15,total=.25,ports=()=>({}),host=null,soul=null,ochrona=null,konta=PROBNE,ksiega=null}={}){
  const db=new DatabaseSync(path)
  db.exec('PRAGMA synchronous=FULL;CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT NOT NULL)')
  const get=k=>JSON.parse(db.prepare('SELECT v FROM kv WHERE k=?').get(k)?.v??'null')
@@ -57,19 +60,20 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
  const rooms=new Map()
  const mind=soul?soul({db,now,engine,usd}):null
  function open(a){
-   if(!['filip','kasia'].includes(a))throw Error('Profil')
+   if(!konta.znane(a))throw Error('Profil')
    if(rooms.has(a))return rooms.get(a)
    const port=ports(a),tool=tools(source,a,port)
-   const core=wieslaw({zrodlo:source,magazyn:store,zegar:now,konta:{filip:['filip'],kasia:['kasi','katarzyn']}})
+   const core=wieslaw({zrodlo:source,magazyn:store,zegar:now,konta:konta.imiona})
    let chat=core.rozmowa(a),history=[],summary={},last=now(),revision=0,controller,busy=false,proposal,spent=0
-   let runOpen=false,zgodaNr=randomUUID()
+   let zOne=false,runOpen=false,zgodaNr=randomUUID()
    const pack=dyrygent(),lock='hold:'+a
-   const ledger={cap,total,used:()=>get('cost:'+a)??0,all:()=>get('all')??0,book(amount){
+   const ledger=ksiega?.dla(a)??{cap,total,used:()=>get('cost:'+a)??0,all:()=>get('all')??0,book(amount){
      db.exec('BEGIN IMMEDIATE')
      try{for(const n of ['cost:'+a,'all'])put(n,(get(n)??0)+amount);db.exec('COMMIT')}
      catch(e){db.exec('ROLLBACK');throw e}
    }}
-   const dusza=mind?.otworz(a,{tool,ledger,why:port.why,check:port.check,wysylka:port.wysylka,ostatni:port.ostatni})
+   const wydane=()=>ledger.wydane?.()??ledger.used()
+   const dusza=mind?.otworz(a,{...(konta===PROBNE?{}:{imie:null}),tool,ledger,why:port.why,check:port.check,wysylka:port.wysylka,ostatni:port.ostatni})
    const zgodySportu=consent=>()=>({model:consent===true,sport:dusza?.pamiec.zgody().sport===true,zdrowie:false}),bezWynikow=()=>{try{port.cofnietoZgode?.()}catch{}}
    // Każdy sygnał zdrowotny otwiera alarm z numerem. Nieznany poziom liczy się jak „przerwij”. Alarm może tylko przybyć: zdejmuje go wyłącznie resolve().
    const raise=level=>{
@@ -98,7 +102,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      if(!host?.safety)return true
      try{return host.safety(a)?.state==='clear'}catch{return false}
    }
-   const state=()=>({revision,held:!cleared(),explain:wyjasnienie(guard.stan(a)),spent,zgodaNr,mode:engine.live?engine.model:'symulacja',reserved:get('cost:'+a)??0,...(ochrona?{ochrona:biezaca(),koszty:{rozmowaUSD:get('cost:'+a)??0,ochronaUSD:ochrona.kosztUSD(a)}}:{})})
+   const state=()=>({revision,held:!cleared(),explain:wyjasnienie(guard.stan(a)),spent,zgodaNr,mode:engine.live?engine.model:'symulacja',reserved:wydane(),...(ochrona?{ochrona:biezaca(),koszty:{rozmowaUSD:wydane(),ochronaUSD:ochrona.kosztUSD(a)}}:{})})
    function stop(){
      cancel();runOpen=false;proposal=null
      chat.pamiec.usun('rozmowy');chat=core.rozmowa(a)
@@ -142,7 +146,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      if(/^(wiechu[, ]+)?(stop|zatrzymaj trening|przerwij trening)[.! ]*$/.test(k))return stop()
      // Tura, w której serwer przespał ponad półtorej minuty, jest sprzed snu: nie woła modelu i nie wchodzi do rozmowy. Alarm z niej zostaje.
      const od=now(),przespana=()=>now()-od>SEN
-     const risk=ochrona?rozpoznaj(a,text,{reguly8:ochrona.reguly8}):straznik({konta:{filip:['filip'],kasia:['kasi','katarzyn']}}).ocen(a,text,{wBiegu:false})
+     const risk=ochrona?rozpoznaj(a,text,{reguly8:ochrona.reguly8,konta:konta.imiona}):straznik({konta:konta.imiona}).ocen(a,text,{wBiegu:false})
      // Operacja IX: czytnik rusza obok, także po łagodnym ostrzeżeniu. Nikt tu na niego nie czeka; wynik dogoni rozmowę przez podnies().
      if(ochrona)h.odczyt=zacznijOdczyt(text,{zgoda:zgodaOchrony===true&&(nrZgody===undefined||nrZgody===zgodaNr),offline,lokalny:risk?.zdrowie?risk.poziom??'przerwij':null})
      if(risk?.zdrowie){
@@ -224,7 +228,8 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        // Rozmowa o muzyce, pracy albo domu, w której pada „tempo”, „plan” albo „start”, nie jest pytaniem do kalkulatora ani do One (tylko z duszą).
        const luzno=Boolean(dusza)&&!pelne&&zwyklaRozmowa(text)
        let calc
-       if(!luzno)try{calc=port.calc?.(pelne??text,{glos:voice===true,zgody:zgodySportu(consent)})}catch{}
+       const odOne=zOne;zOne=false
+       if(!luzno)try{calc=port.calc?.(pelne??text,{glos:voice===true,zgody:zgodySportu(consent),poOne:odOne})}catch{}
        if(typeof calc?.tresc==='string'&&calc.tresc.trim())return local(calc.tresc.slice(0,600),{evidence:{source:typeof calc.zrodlo==='string'?calc.zrodlo:'kalkulator Cloud II'}})
        const intent=out.zamiar
        if(intent.startsWith('pamiec-')||!consent){history=[];summary={}}
@@ -258,6 +263,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
        // Zmiana planu to życzenie dla One, a nie czynność Wiesława. Dawny tekst obiecywał przycisk, którego w tym pokoju nie ma.
        if(dusza&&intent==='zmiana-planu'){const z=dusza.zmianaPlanu(text);if(z)return z}
        const sport=luzno?undefined:({plan:'week',rekord:'records',trening:'recent',tempo:'pace',start:'races'})[intent]
+       zOne=Boolean(sport)
        const evidence=sport?{source:'One / '+sport,version:source.wersja(a)}:undefined
        const fallback=luzno&&(['plan','rekord','trening','tempo','start'].includes(intent)||out.zlecenie)?local('Słyszę. O tym porozmawiam, gdy będzie połączenie i zgoda na model; bez nich pomogę w treningu.',{intent}):local(out.tresc.replace('jak się dziś czujesz i ile masz czasu?', 'jak się dziś czujesz?'),{intent,evidence})
        if(dusza)return await dusza.odpowiedz({text,voice,detail,brief,consent,offline,readerDown,intent:naOpak?'rozmowa':intent,sport,pewne:oPlan&&intent==='plan'||pelne!==null,evidence,fallback,signal:controller.signal,alive:()=>id===revision&&!przespana()&&cleared(),obecny:present,spend:c=>{spent+=c},...(ochrona?{czytnik:()=>moznaModel(h.odczyt)}:{})})
@@ -316,6 +322,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    const wygas=()=>{if(!niedoreczona)return;niedoreczona=0;if(dusza)dusza.cofnijTure();else history=history.slice(0,-1)}
    const zDoreczeniem=wykonaj=>async q=>{
      wygas()
+     dusza?.odbior(q?.receipts===true)
      const r=await wykonaj(q)
      if(q?.receipts!==true||!r||r.stale||r.held||r.stop)return r
      niedoreczona=++numer
@@ -358,7 +365,7 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
      przyjmijOchrone(poziom){if(!ochrona)return null;cancel();dolicz(poziom);proposal=null;history=[];summary={};host?.stop?.(a);return {...local(trescTrwa(),{held:true}),ochrona:biezaca({zgloszony:poziom,zrodlo:'reguly-karta'})}},
      // Cofnięcie samej zgody na drugie sprawdzenie. Numer zgody się zmienia, więc inne karty też muszą zapytać ponownie.
      cofnijZgodeOchrony(){ochrona?.zapomnij(a);zgodaNr=randomUUID()},
-     ack(nr){if(nr===niedoreczona)niedoreczona=0;return niedoreczona===0},
+     ack(nr){if(nr===niedoreczona&&nr){niedoreczona=0;dusza?.odebrano()}return niedoreczona===0},
      cancel:dusza?zamykanie=>{cancel();if(zamykanie!==true)dusza.przerwano()}:cancel,
      memory:dusza?pamiecPokoju(dusza.pamiec):null,finish:()=>{wygas();return dusza?.zamknij()??null},
      revoke(){ochrona?.zapomnij(a);cancel();zgodaNr=randomUUID();history=[];summary={};dusza?.cofnietoZgode();bezWynikow()},
@@ -401,5 +408,11 @@ export function lab({path=':memory:',engine=simulator,now=Date.now,source=zrodlo
    }
    rooms.set(a,room);return room
  }
- return {open,close(){for(const r of rooms.values())r.cancel(true);db.close()}}
+ // Usunięcie konta: rozmowy, wspomnienia, zgody i zapisy ochrony tej osoby. Księga kosztów zostaje bez nazwy osoby (robi to kasa).
+ function usunKonto(a){
+   const r=rooms.get(a);r?.cancel(true);rooms.delete(a);mind?.usunKonto?.(a);try{guard.wymaz?.(a)}catch{};try{journal?.usunKonto(a)}catch{}
+   const zostaje=db.prepare('SELECT k FROM kv').all().map(x=>x.k).filter(k=>k.endsWith(':'+a));for(const k of zostaje)db.prepare('DELETE FROM kv WHERE k=?').run(k)
+   return true
+ }
+ return {open,usunKonto,close(){for(const r of rooms.values())r.cancel(true);db.close()}}
 }

@@ -57,6 +57,6 @@ const METODY=['wersja','treningi','ostatni','plan','rekordy','starty','zawody']
 export function dostep(zrodlo,konto){
   if(typeof konto!=='string'||!konto)throw Error('Brak konta')
   const licznik={odczyty:0}
-  return Object.freeze({konto,dzis:zrodlo.dzis,licznik,
+  return Object.freeze({konto,get dzis(){return zrodlo.dzis},licznik,
     ...Object.fromEntries(METODY.map(m=>[m,(arg)=>{licznik.odczyty++;return zrodlo[m](konto,arg)}]))})
 }

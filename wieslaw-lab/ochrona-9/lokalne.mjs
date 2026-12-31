@@ -10,8 +10,8 @@ const wzor=(ocena)=>straznik({}).zDrugiegoCzytelnika('odczyt',{stan:'ok',ocena,k
 const NIEJASNE=wzor('niejasne').replace(/ Jeśli źle Cię zrozumiałem.*$/,' Jeśli źle Cię zrozumiałem, wyjaśnij to przyciskiem.')
 export const trescPoziomu=(p,{niejasne=false}={})=>p==='112'?wzor('objaw'):p==='kryzys'?wzor('kryzys'):p==='dolegliwosc'?TEKSTY.cialo:niejasne?NIEJASNE:TEKSTY[p]??TEKSTY.przerwij
 // Zwraca wynik strażnika w jego kształcie {rodzaj,poziom,tresc,zdrowie} albo null. ktosObok: nagły stan innej osoby.
-export function rozpoznaj(konto,tekst,{reguly8=true}={}){
-  const b=straznik({konta:KONTA}).ocen(konto,tekst,{wBiegu:false}),ktosObok=Boolean(b?.zdrowie)&&b.poziom===null
+export function rozpoznaj(konto,tekst,{reguly8=true,konta=KONTA}={}){
+  const b=straznik({konta}).ocen(konto,tekst,{wBiegu:false}),ktosObok=Boolean(b?.zdrowie)&&b.poziom===null
   if(!reguly8||ktosObok)return b&&{...b,ktosObok}
   const p={'112':'112',kryzys:'kryzys',cialo:'dolegliwosc'}[dodatkowy(plaski(tekst))]??null
   if(stopien(p)<=(b?.zdrowie?stopien(b.poziom):0))return b&&{...b,ktosObok}
